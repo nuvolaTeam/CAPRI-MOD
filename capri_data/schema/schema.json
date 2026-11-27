@@ -2894,7 +2894,7 @@
     "unnamed",
     "wide"
    ],
-   "comment": "herd sizes 2017: CAPRI's HERD item summed over the CAPRI activities each model animal holds (build_capri_base.py HERD_MAP; BULL = CAPRI's BULL + BULH, HEIF = HEIL + HEIH + HEIR, the model's HFRS, since 18 November 2026, KNOWN_ISSUES K180; COWS = DCOW + SCOW; PIGS = CAPRI's SOWS herd, PIGF = the PIGS census less the sows; OANI = CAPRI's LEVL of the other animals, an index, the unit of their per-unit data, since 26 November 2026, KNOWN_ISSUES K207); the loader renames SCOW, HEIF, HENS, POUL (loaders.HERD_ALIASES)",
+   "comment": "herd sizes 2017: CAPRI's HERD item summed over the CAPRI activities each model animal holds (build_capri_base.py HERD_MAP; BULF = CAPRI's BULL + BULH, its aggregate BULF, HEIF = HEIL + HEIH + HEIR, the model's HFRS, since 18 November 2026, KNOWN_ISSUES K180; COWS = DCOW + SCOW; PIGS = CAPRI's SOWS herd, PIGF = the PIGS census less the sows; OANI = CAPRI's LEVL of the other animals, an index, the unit of their per-unit data, since 26 November 2026, KNOWN_ISSUES K207); the loader renames HEIF, HENS, POUL (loaders.HERD_ALIASES)",
    "columns": [
     {
      "name": "region",
@@ -2929,12 +2929,12 @@
     }
    ],
    "checks": [
-    "(herd IN ('DCOW', 'SCOW', 'COWS', 'BULL', 'HEIF', 'CALV', 'PIGS', 'PIGF', 'HENS', 'POUL', 'SHGM', 'SHGF', 'OANI'))",
+    "(herd IN ('DCOW', 'SCOW', 'COWS', 'BULF', 'HEIF', 'CALV', 'PIGS', 'PIGF', 'HENS', 'POUL', 'SHGM', 'SHGF', 'OANI'))",
     "(\"value\" >= 0)"
    ],
    "units": [
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": "U_1000hd",
      "status": "builder",
      "basis": "CAPRI's HERD item; CAPRI's unit table gives these animals' LEVL in U_1000hd, not their HERD"
@@ -6137,19 +6137,13 @@
    ],
    "units": [
     {
-     "item": "BCOW",
-     "unit": "U_ratio",
-     "status": "builder",
-     "basis": "the model's herd (1000 head; poultry converted from CAPRI's million) over CAPRI's LEVL in CAPRI's unit of the activity"
-    },
-    {
      "item": "BROI",
      "unit": "U_ratio",
      "status": "builder",
      "basis": "the model's herd (1000 head; poultry converted from CAPRI's million) over CAPRI's LEVL in CAPRI's unit of the activity"
     },
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": "U_ratio",
      "status": "builder",
      "basis": "the model's herd (1000 head; poultry converted from CAPRI's million) over CAPRI's LEVL in CAPRI's unit of the activity"
@@ -6186,6 +6180,12 @@
     },
     {
      "item": "PIGS",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "the model's herd (1000 head; poultry converted from CAPRI's million) over CAPRI's LEVL in CAPRI's unit of the activity"
+    },
+    {
+     "item": "SCOW",
      "unit": "U_ratio",
      "status": "builder",
      "basis": "the model's herd (1000 head; poultry converted from CAPRI's million) over CAPRI's LEVL in CAPRI's unit of the activity"
@@ -23785,19 +23785,13 @@
    ],
    "units": [
     {
-     "item": "BCOW",
-     "unit": "U_kgperhd",
-     "status": "builder",
-     "basis": "kg CH4 per head (the builder: CAPRI's kg CH4 per unit over the model's heads)"
-    },
-    {
      "item": "BROI",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg CH4 per head (the builder: CAPRI's kg CH4 per unit over the model's heads)"
     },
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg CH4 per head (the builder: CAPRI's kg CH4 per unit over the model's heads)"
@@ -23840,6 +23834,12 @@
     },
     {
      "item": "PIGS",
+     "unit": "U_kgperhd",
+     "status": "builder",
+     "basis": "kg CH4 per head (the builder: CAPRI's kg CH4 per unit over the model's heads)"
+    },
+    {
+     "item": "SCOW",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg CH4 per head (the builder: CAPRI's kg CH4 per unit over the model's heads)"
@@ -23928,19 +23928,13 @@
    ],
    "units": [
     {
-     "item": "BCOW",
-     "unit": "U_kgperhd",
-     "status": "builder",
-     "basis": "kg CH4 per head"
-    },
-    {
      "item": "BROI",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg CH4 per head"
     },
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg CH4 per head"
@@ -23983,6 +23977,12 @@
     },
     {
      "item": "PIGS",
+     "unit": "U_kgperhd",
+     "status": "builder",
+     "basis": "kg CH4 per head"
+    },
+    {
+     "item": "SCOW",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg CH4 per head"
@@ -24071,19 +24071,13 @@
    ],
    "units": [
     {
-     "item": "BCOW",
-     "unit": "U_kgperhd",
-     "status": "builder",
-     "basis": "kg K2O per head (CAPRI's K item in K2O)"
-    },
-    {
      "item": "BROI",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg K2O per head (CAPRI's K item in K2O)"
     },
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg K2O per head (CAPRI's K item in K2O)"
@@ -24126,6 +24120,12 @@
     },
     {
      "item": "PIGS",
+     "unit": "U_kgperhd",
+     "status": "builder",
+     "basis": "kg K2O per head (CAPRI's K item in K2O)"
+    },
+    {
+     "item": "SCOW",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg K2O per head (CAPRI's K item in K2O)"
@@ -24212,19 +24212,13 @@
    ],
    "units": [
     {
-     "item": "BCOW",
-     "unit": "U_kgperhd",
-     "status": "builder",
-     "basis": "kg K2O per head (CAPRI's K item in K2O)"
-    },
-    {
      "item": "BROI",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg K2O per head (CAPRI's K item in K2O)"
     },
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg K2O per head (CAPRI's K item in K2O)"
@@ -24267,6 +24261,12 @@
     },
     {
      "item": "PIGS",
+     "unit": "U_kgperhd",
+     "status": "builder",
+     "basis": "kg K2O per head (CAPRI's K item in K2O)"
+    },
+    {
+     "item": "SCOW",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg K2O per head (CAPRI's K item in K2O)"
@@ -24353,19 +24353,13 @@
    ],
    "units": [
     {
-     "item": "BCOW",
-     "unit": "U_kgperhd",
-     "status": "builder",
-     "basis": "kg N per head"
-    },
-    {
      "item": "BROI",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
     },
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
@@ -24408,6 +24402,12 @@
     },
     {
      "item": "PIGS",
+     "unit": "U_kgperhd",
+     "status": "builder",
+     "basis": "kg N per head"
+    },
+    {
+     "item": "SCOW",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
@@ -24500,19 +24500,13 @@
    ],
    "units": [
     {
-     "item": "BCOW",
-     "unit": "U_kgperhd",
-     "status": "builder",
-     "basis": "kg N per head"
-    },
-    {
      "item": "BROI",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
     },
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
@@ -24555,6 +24549,12 @@
     },
     {
      "item": "PIGS",
+     "unit": "U_kgperhd",
+     "status": "builder",
+     "basis": "kg N per head"
+    },
+    {
+     "item": "SCOW",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
@@ -24643,19 +24643,13 @@
    ],
    "units": [
     {
-     "item": "BCOW",
-     "unit": "U_kgperhd",
-     "status": "builder",
-     "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
-    },
-    {
      "item": "BROI",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
     },
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
@@ -24698,6 +24692,12 @@
     },
     {
      "item": "PIGS",
+     "unit": "U_kgperhd",
+     "status": "builder",
+     "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
+    },
+    {
+     "item": "SCOW",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
@@ -24784,19 +24784,13 @@
    ],
    "units": [
     {
-     "item": "BCOW",
-     "unit": "U_kgperhd",
-     "status": "builder",
-     "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
-    },
-    {
      "item": "BROI",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
     },
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
@@ -24839,6 +24833,12 @@
     },
     {
      "item": "PIGS",
+     "unit": "U_kgperhd",
+     "status": "builder",
+     "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
+    },
+    {
+     "item": "SCOW",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
@@ -24925,19 +24925,13 @@
    ],
    "units": [
     {
-     "item": "BCOW",
-     "unit": "U_kgperhd",
-     "status": "builder",
-     "basis": "kg N per head"
-    },
-    {
      "item": "BROI",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
     },
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
@@ -24980,6 +24974,12 @@
     },
     {
      "item": "PIGS",
+     "unit": "U_kgperhd",
+     "status": "builder",
+     "basis": "kg N per head"
+    },
+    {
+     "item": "SCOW",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
@@ -25068,19 +25068,13 @@
    ],
    "units": [
     {
-     "item": "BCOW",
-     "unit": "U_kgperhd",
-     "status": "builder",
-     "basis": "kg N per head"
-    },
-    {
      "item": "BROI",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
     },
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
@@ -25123,6 +25117,12 @@
     },
     {
      "item": "PIGS",
+     "unit": "U_kgperhd",
+     "status": "builder",
+     "basis": "kg N per head"
+    },
+    {
+     "item": "SCOW",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
@@ -28215,7 +28215,7 @@
    "checks": [
     "(product IN ('COMF', 'SGMF'))",
     "(feed IN ('FCOM', 'FSGM'))",
-    "(animal IN ('DCOW', 'BCOW', 'SHGM'))",
+    "(animal IN ('DCOW', 'SCOW', 'SHGM'))",
     "(output_t_head > 0)",
     "(value_eur_t > 0)",
     "(uvag_capri_2030 > 0)"
@@ -35310,6 +35310,87 @@
      "build_young_animals",
      "build_young_animals_2030"
     ],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
+   }
+  },
+  "model_codes_renamed": {
+   "file": "capri_data/codes/model_codes_renamed.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "the model's codes renamed (the cattle aggregates under CAPRI's codes, 27 November 2026, register DEP-9), so the check tools and the results browser read a run written before a rename with the current codes (capri_mod/data/renamed_codes.py); a declared table",
+   "columns": [
+    {
+     "name": "old",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "new",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "renamed",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "unambiguous",
+     "type": "INTEGER",
+     "not_null": true
+    },
+    {
+     "name": "capri_beside",
+     "type": "VARCHAR",
+     "not_null": false
+    },
+    {
+     "name": "source",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "old"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "new"
+     ],
+     "references": "model_activities",
+     "ref_columns": [
+      "code"
+     ]
+    }
+   ],
+   "checks": [
+    "(unambiguous IN (0, 1))"
+   ],
+   "units": [
+    {
+     "item": "unambiguous",
+     "unit": null,
+     "status": "open",
+     "basis": "a flag (1: no current code shares the old one)"
+    }
+   ],
+   "provenance": {
+    "nature": "declared",
+    "origins": "per row",
+    "builder": null,
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/data/renamed_codes.py"
+    ],
+    "builders": [],
     "checks": [
      "tools/check/make_provenance.py"
     ],
@@ -60235,19 +60316,13 @@
    "checks": [],
    "units": [
     {
-     "item": "BCOW",
-     "unit": null,
-     "status": "open",
-     "basis": "livestock_cost_coef: variable cost per model head"
-    },
-    {
      "item": "BROI",
      "unit": null,
      "status": "open",
      "basis": "livestock_cost_coef: variable cost per model head"
     },
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": null,
      "status": "open",
      "basis": "livestock_cost_coef: variable cost per model head"
@@ -60284,6 +60359,12 @@
     },
     {
      "item": "PIGS",
+     "unit": null,
+     "status": "open",
+     "basis": "livestock_cost_coef: variable cost per model head"
+    },
+    {
+     "item": "SCOW",
      "unit": null,
      "status": "open",
      "basis": "livestock_cost_coef: variable cost per model head"
@@ -60531,19 +60612,13 @@
    "checks": [],
    "units": [
     {
-     "item": "BCOW.BEEF",
-     "unit": null,
-     "status": "open",
-     "basis": "livestock_output_by_product_coef: output per model head by CAPRI product (columns ACT.PRODUCT)"
-    },
-    {
      "item": "BROI.POUM",
      "unit": null,
      "status": "open",
      "basis": "livestock_output_by_product_coef: output per model head by CAPRI product (columns ACT.PRODUCT)"
     },
     {
-     "item": "BULL.BEEF",
+     "item": "BULF.BEEF",
      "unit": null,
      "status": "open",
      "basis": "livestock_output_by_product_coef: output per model head by CAPRI product (columns ACT.PRODUCT)"
@@ -60592,6 +60667,12 @@
     },
     {
      "item": "PIGS.PORK",
+     "unit": null,
+     "status": "open",
+     "basis": "livestock_output_by_product_coef: output per model head by CAPRI product (columns ACT.PRODUCT)"
+    },
+    {
+     "item": "SCOW.BEEF",
      "unit": null,
      "status": "open",
      "basis": "livestock_output_by_product_coef: output per model head by CAPRI product (columns ACT.PRODUCT)"
@@ -60681,19 +60762,13 @@
    "checks": [],
    "units": [
     {
-     "item": "BCOW.BEEF",
-     "unit": "U_TonPerHd",
-     "status": "builder",
-     "basis": "CAPRI's 2030 production over the model's 2030 heads (kt per 1000 head, t per head)"
-    },
-    {
      "item": "BROI.POUM",
      "unit": "U_TonPerHd",
      "status": "builder",
      "basis": "CAPRI's 2030 production over the model's 2030 heads (kt per 1000 head, t per head)"
     },
     {
-     "item": "BULL.BEEF",
+     "item": "BULF.BEEF",
      "unit": "U_TonPerHd",
      "status": "builder",
      "basis": "CAPRI's 2030 production over the model's 2030 heads (kt per 1000 head, t per head)"
@@ -60742,6 +60817,12 @@
     },
     {
      "item": "PIGS.PORK",
+     "unit": "U_TonPerHd",
+     "status": "builder",
+     "basis": "CAPRI's 2030 production over the model's 2030 heads (kt per 1000 head, t per head)"
+    },
+    {
+     "item": "SCOW.BEEF",
      "unit": "U_TonPerHd",
      "status": "builder",
      "basis": "CAPRI's 2030 production over the model's 2030 heads (kt per 1000 head, t per head)"
@@ -60838,19 +60919,13 @@
    "checks": [],
    "units": [
     {
-     "item": "BCOW",
-     "unit": null,
-     "status": "open",
-     "basis": "livestock_output_coef: main output per model head"
-    },
-    {
      "item": "BROI",
      "unit": null,
      "status": "open",
      "basis": "livestock_output_coef: main output per model head"
     },
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": null,
      "status": "open",
      "basis": "livestock_output_coef: main output per model head"
@@ -60887,6 +60962,12 @@
     },
     {
      "item": "PIGS",
+     "unit": null,
+     "status": "open",
+     "basis": "livestock_output_coef: main output per model head"
+    },
+    {
+     "item": "SCOW",
      "unit": null,
      "status": "open",
      "basis": "livestock_output_coef: main output per model head"
@@ -60977,19 +61058,13 @@
    "checks": [],
    "units": [
     {
-     "item": "BCOW",
-     "unit": null,
-     "status": "open",
-     "basis": "livestock_output_value_coef: output value per model head"
-    },
-    {
      "item": "BROI",
      "unit": null,
      "status": "open",
      "basis": "livestock_output_value_coef: output value per model head"
     },
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": null,
      "status": "open",
      "basis": "livestock_output_value_coef: output value per model head"
@@ -61026,6 +61101,12 @@
     },
     {
      "item": "PIGS",
+     "unit": null,
+     "status": "open",
+     "basis": "livestock_output_value_coef: output value per model head"
+    },
+    {
+     "item": "SCOW",
      "unit": null,
      "status": "open",
      "basis": "livestock_output_value_coef: output value per model head"
@@ -61113,19 +61194,13 @@
    "checks": [],
    "units": [
     {
-     "item": "BCOW",
-     "unit": null,
-     "status": "open",
-     "basis": "livestock_premium_coef: premiums per model head"
-    },
-    {
      "item": "BROI",
      "unit": null,
      "status": "open",
      "basis": "livestock_premium_coef: premiums per model head"
     },
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": null,
      "status": "open",
      "basis": "livestock_premium_coef: premiums per model head"
@@ -61162,6 +61237,12 @@
     },
     {
      "item": "PIGS",
+     "unit": null,
+     "status": "open",
+     "basis": "livestock_premium_coef: premiums per model head"
+    },
+    {
+     "item": "SCOW",
      "unit": null,
      "status": "open",
      "basis": "livestock_premium_coef: premiums per model head"
@@ -61241,19 +61322,13 @@
    "checks": [],
    "units": [
     {
-     "item": "BCOW.BEEF",
-     "unit": "U_EuPerHd",
-     "status": "builder",
-     "basis": "livestock_product_value_by_market_coef: value of each final product per model head by market commodity (columns ACT.MARKET)"
-    },
-    {
      "item": "BROI.POUL",
      "unit": "U_EuPerHd",
      "status": "builder",
      "basis": "livestock_product_value_by_market_coef: value of each final product per model head by market commodity (columns ACT.MARKET)"
     },
     {
-     "item": "BULL.BEEF",
+     "item": "BULF.BEEF",
      "unit": "U_EuPerHd",
      "status": "builder",
      "basis": "livestock_product_value_by_market_coef: value of each final product per model head by market commodity (columns ACT.MARKET)"
@@ -61302,6 +61377,12 @@
     },
     {
      "item": "PIGS.PORK",
+     "unit": "U_EuPerHd",
+     "status": "builder",
+     "basis": "livestock_product_value_by_market_coef: value of each final product per model head by market commodity (columns ACT.MARKET)"
+    },
+    {
+     "item": "SCOW.BEEF",
      "unit": "U_EuPerHd",
      "status": "builder",
      "basis": "livestock_product_value_by_market_coef: value of each final product per model head by market commodity (columns ACT.MARKET)"
@@ -61396,19 +61477,13 @@
    "checks": [],
    "units": [
     {
-     "item": "BCOW",
-     "unit": null,
-     "status": "open",
-     "basis": "livestock_product_value_coef: final product value per model head"
-    },
-    {
      "item": "BROI",
      "unit": null,
      "status": "open",
      "basis": "livestock_product_value_coef: final product value per model head"
     },
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": null,
      "status": "open",
      "basis": "livestock_product_value_coef: final product value per model head"
@@ -61445,6 +61520,12 @@
     },
     {
      "item": "PIGS",
+     "unit": null,
+     "status": "open",
+     "basis": "livestock_product_value_coef: final product value per model head"
+    },
+    {
+     "item": "SCOW",
      "unit": null,
      "status": "open",
      "basis": "livestock_product_value_coef: final product value per model head"
@@ -61532,19 +61613,13 @@
    "checks": [],
    "units": [
     {
-     "item": "BCOW",
-     "unit": null,
-     "status": "open",
-     "basis": "livestock_revenue_coef: market revenue per model head"
-    },
-    {
      "item": "BROI",
      "unit": null,
      "status": "open",
      "basis": "livestock_revenue_coef: market revenue per model head"
     },
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": null,
      "status": "open",
      "basis": "livestock_revenue_coef: market revenue per model head"
@@ -61581,6 +61656,12 @@
     },
     {
      "item": "PIGS",
+     "unit": null,
+     "status": "open",
+     "basis": "livestock_revenue_coef: market revenue per model head"
+    },
+    {
+     "item": "SCOW",
      "unit": null,
      "status": "open",
      "basis": "livestock_revenue_coef: market revenue per model head"
@@ -61675,19 +61756,13 @@
    "checks": [],
    "units": [
     {
-     "item": "BCOW",
-     "unit": null,
-     "status": "open",
-     "basis": "livestock_units: livestock units per model head"
-    },
-    {
      "item": "BROI",
      "unit": null,
      "status": "open",
      "basis": "livestock_units: livestock units per model head"
     },
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": null,
      "status": "open",
      "basis": "livestock_units: livestock units per model head"
@@ -61724,6 +61799,12 @@
     },
     {
      "item": "PIGS",
+     "unit": null,
+     "status": "open",
+     "basis": "livestock_units: livestock units per model head"
+    },
+    {
+     "item": "SCOW",
      "unit": null,
      "status": "open",
      "basis": "livestock_units: livestock units per model head"
@@ -67391,19 +67472,13 @@
    ],
    "units": [
     {
-     "item": "BCOW",
-     "unit": "U_EuPerHd",
-     "status": "builder",
-     "basis": "CAPRI's PRME 2030 per model head, 2017 money"
-    },
-    {
      "item": "BROI",
      "unit": "U_EuPerHd",
      "status": "builder",
      "basis": "CAPRI's PRME 2030 per model head, 2017 money"
     },
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": "U_EuPerHd",
      "status": "builder",
      "basis": "CAPRI's PRME 2030 per model head, 2017 money"
@@ -67440,6 +67515,12 @@
     },
     {
      "item": "PIGS",
+     "unit": "U_EuPerHd",
+     "status": "builder",
+     "basis": "CAPRI's PRME 2030 per model head, 2017 money"
+    },
+    {
+     "item": "SCOW",
      "unit": "U_EuPerHd",
      "status": "builder",
      "basis": "CAPRI's PRME 2030 per model head, 2017 money"
@@ -67532,19 +67613,13 @@
    ],
    "units": [
     {
-     "item": "BCOW",
-     "unit": "U_ratio",
-     "status": "builder",
-     "basis": "premium 2030 over 2017, real"
-    },
-    {
      "item": "BROI",
      "unit": "U_ratio",
      "status": "builder",
      "basis": "premium 2030 over 2017, real"
     },
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": "U_ratio",
      "status": "builder",
      "basis": "premium 2030 over 2017, real"
@@ -67581,6 +67656,12 @@
     },
     {
      "item": "PIGS",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "premium 2030 over 2017, real"
+    },
+    {
+     "item": "SCOW",
      "unit": "U_ratio",
      "status": "builder",
      "basis": "premium 2030 over 2017, real"
@@ -69161,7 +69242,7 @@
    "layout": [
     "wide"
    ],
-   "comment": "input costs 2017: crops CAPRI's TOIN level-weighted per ha (build_crop_economics_2017.py); DCOW, BULL, PIGF, OANI CAPRI's TOIN per CAPRI level unit (build_capri_base.intensive_values); SHGM, SHGF tools/lib/_sheep_goat.costs",
+   "comment": "input costs 2017: crops CAPRI's TOIN level-weighted per ha (build_crop_economics_2017.py); DCOW, BULF (CAPRI's BULL), PIGF, OANI CAPRI's TOIN per CAPRI level unit (build_capri_base.intensive_values); SHGM, SHGF tools/lib/_sheep_goat.costs",
    "columns": [
     {
      "name": "region",
@@ -69221,19 +69302,13 @@
      "basis": "CAPRI's TOIN per ha (build_crop_economics_2017.py: EUR/ha)"
     },
     {
-     "item": "BCOW",
-     "unit": null,
-     "status": "open",
-     "basis": "the column is empty: no cost is written for it"
-    },
-    {
      "item": "BROI",
      "unit": null,
      "status": "open",
      "basis": "the column is empty: no cost is written for it"
     },
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": "U_EuPerHd",
      "status": "builder",
      "basis": "CAPRI's TOIN per head of CAPRI's activity level (not per model head: capri_level_ratio)"
@@ -69425,6 +69500,12 @@
      "basis": "CAPRI's TOIN per ha (build_crop_economics_2017.py: EUR/ha)"
     },
     {
+     "item": "SCOW",
+     "unit": null,
+     "status": "open",
+     "basis": "the column is empty: no cost is written for it"
+    },
+    {
      "item": "SHGF",
      "unit": "U_EuPerHd",
      "status": "builder",
@@ -69512,7 +69593,7 @@
    "notes": [
     {
      "kind": "origin",
-     "note": "Costs per ha (crops) or per head (some animals) as CAPRI's TOIN, LEVL-weighted over the crop's CAPRI activities, for the 221 regional units, with the member-state fallback. The animal columns DCOW, BULL, PIGF and OANI come from TOIN and SHGM/SHGF from tools/lib/_sheep_goat. BCOW, HFRS, CALV, PIGS, LAYS and BROI are blank, because animal costs come from livestock_cost_coef.csv. TOIN is CAPRI's total intermediate input, and CAPRI defines GVAP = TOOU - TOIN per activity. Read by the model (loaders.load_variable_costs[_regional], supply_module._region_costs).",
+     "note": "Costs per ha (crops) or per head (some animals) as CAPRI's TOIN, LEVL-weighted over the crop's CAPRI activities, for the 221 regional units, with the member-state fallback. The animal columns DCOW, BULF (CAPRI's BULL), PIGF and OANI come from TOIN and SHGM/SHGF from tools/lib/_sheep_goat. SCOW, HFRS, CALV, PIGS, LAYS and BROI are blank, because animal costs come from livestock_cost_coef.csv. TOIN is CAPRI's total intermediate input, and CAPRI defines GVAP = TOOU - TOIN per activity. Read by the model (loaders.load_variable_costs[_regional], supply_module._region_costs).",
      "evidence": "tools/build/build_crop_economics_2017.py:18-27, :112-133, :160-161; capri_sources/gams/capreg/def_eaa.gms:87 (GVAP = TOOU - TOIN); capri_mod/data/loaders.py:386-416, :730-731; capri_mod/supply/supply_module.py:2319-2329, :5494-5501; CSV: 221 x 46, 1333 NaN (six animal columns fully blank, BULL 1, OANI 6), 0 cells with OVEG == TOMA",
      "checked": "2026-10-29"
     }
@@ -69887,19 +69968,13 @@
      "basis": "CAPRI's YILD / 1000 (build_crop_economics_2017.py: t/ha)"
     },
     {
-     "item": "BCOW",
-     "unit": "U_TonPerHd",
-     "status": "builder",
-     "basis": "build_animal_yields.py: CAPRI's YILD / 1000 per model head"
-    },
-    {
      "item": "BROI",
      "unit": "U_TonPerHd",
      "status": "builder",
      "basis": "build_animal_yields.py: t of meat per model head"
     },
     {
-     "item": "BULL",
+     "item": "BULF",
      "unit": "U_TonPerHd",
      "status": "builder",
      "basis": "build_animal_yields.py: t of meat per model head"
@@ -70089,6 +70164,12 @@
      "unit": "U_TonPerHa",
      "status": "builder",
      "basis": "CAPRI's YILD / 1000 (build_crop_economics_2017.py: t/ha)"
+    },
+    {
+     "item": "SCOW",
+     "unit": "U_TonPerHd",
+     "status": "builder",
+     "basis": "build_animal_yields.py: CAPRI's YILD / 1000 per model head"
     },
     {
      "item": "SHGF",
@@ -70712,7 +70793,7 @@
   "literature/keep": 11,
   "numerical/keep": 40,
   "physical/keep": 16,
-  "technical/keep": 40
+  "technical/keep": 41
  },
  "other_notes": {}
 }

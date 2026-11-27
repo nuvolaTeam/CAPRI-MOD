@@ -71,13 +71,13 @@ class BridgeBlock:
         # Farm-to-Fork pig supply fell ~10% while the pork price changed by
         # exactly 0.0% (CAPRI: +43%). Each product is the sum of the
         # activities producing it, from their marketed gross output.
-        # The model's own animal codes (definitions.ANIMALS): BCOW suckler cows,
+        # The model's own animal codes (definitions.ANIMALS): SCOW suckler cows,
         # HFRS heifers, PIGF a second pig activity, SHGM / SHGF sheep and goats. An
         # earlier version of this map used HEIF/SCOW/SOWS/SHEP/GOAT, which do not
         # exist here, so beef came from bulls and calves only, pork from one pig
         # activity of two, and sheep and goat meat got nothing.
         livestock_maps = {
-            "BEEF": ("BULL", "BCOW", "HFRS", "CALV"),
+            "BEEF": ("BULF", "SCOW", "HFRS", "CALV"),
             "PORK": ("PIGS", "PIGF"),
             "POUL": ("BROI",),
             "EGGS": ("LAYS",),

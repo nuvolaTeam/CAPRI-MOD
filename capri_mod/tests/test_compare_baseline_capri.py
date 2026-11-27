@@ -48,15 +48,15 @@ def test_prices_against_capris_member_state_market_prices():
         mz = [r for r in csv.DictReader(fh) if r["product"] == "MAIZ"]
     assert len(mz) >= 20 and min(float(r["pmrk_eur_t"]) for r in mz) > 200.0
     ref = sum(float(r["pmrk_eur_t"]) * float(r["grof_kt"]) for r in mz) / sum(float(r["grof_kt"]) for r in mz)
-    o = {"act": ({},), "act_regional": ({"DE210000": {"BULL": 10.0}, "UKD00000": {"BULL": 99.0}},),
+    o = {"act": ({},), "act_regional": ({"DE210000": {"BULF": 10.0}, "UKD00000": {"BULF": 99.0}},),
          "base_market": {"price": {"CORN": ref}, "prod": {}, "cons": {}}}
     out = t.rows(o)
     mp = [r for r in out if r[0] == "market price" and r[1] == "CORN"]
     assert len(mp) == 1 and abs(mp[0][3] / mp[0][4] - 1.0) < 1e-12
     assert not any(r[0].startswith("price (relative)") or r[0].startswith("growth") for r in out)
     import pandas as pd
-    q = float(pd.read_csv(ROOT / "capri_data" / "2017" / "supply" / "capri_level_ratio.csv", index_col=0).at["DE210000", "BULL"])
-    bu = [r for r in out if r[0] == "activity (CAPRI units)" and r[1] == "BULL"]
+    q = float(pd.read_csv(ROOT / "capri_data" / "2017" / "supply" / "capri_level_ratio.csv", index_col=0).at["DE210000", "BULF"])
+    bu = [r for r in out if r[0] == "activity (CAPRI units)" and r[1] == "BULF"]
     assert len(bu) == 1 and abs(bu[0][3] - 10.0 / q) < 1e-9        # the EU units only, in CAPRI's units
 
 

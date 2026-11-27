@@ -251,7 +251,7 @@ class RegionData:
     young_value_factor: Optional[dict] = None
     #: CAPRI's dairy split DCOL/DCOH (share_low, d<item>_rel, q_low, q_high), the port of CAPRI's two dairy activities
     dairy_intensity: Optional[pd.Series] = None
-    #: CAPRI's bull and heifer splits {animal: Series} (BULL/BULH, HEIL/HEIH), the port of CAPRI's bull and heifer splits
+    #: CAPRI's bull and heifer splits {animal: Series} (BULF: BULL/BULH, HFRS: HEIL/HEIH), the port of CAPRI's bull and heifer splits
     cattle_intensity: Optional[dict] = None
     genetics_effects: Optional[dict] = None
     #: CAPRI's histosols: organic-soil shares, emission factors, fallowing cost terms

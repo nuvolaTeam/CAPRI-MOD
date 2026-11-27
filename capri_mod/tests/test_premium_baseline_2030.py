@@ -73,11 +73,11 @@ def test_the_animals_capris_2017_data_pay_none_take_capris_2030_premium_per_head
     d = {"livestock_premium_coef": lp.loc[regs].copy()}
     s = apply_capri_prices_2030(d, TRAJ, {}, {})
     out = d["livestock_premium_coef"]
-    cattle = ["DCOW", "BCOW", "BULL", "HFRS"]
+    cattle = ["DCOW", "SCOW", "BULF", "HFRS"]
     assert lp.loc["HR000000"].isna().all() and lp.loc["SE020000", cattle].isna().all()
     assert out.at["HR000000", "DCOW"] == pytest.approx(a30.at["HR000000", "DCOW"], rel=1e-12)
     assert out.at["HR000000", "DCOW"] == pytest.approx(108.721, abs=1e-3)
-    assert out.at["SE020000", "BULL"] == pytest.approx(a30.at["SE020000", "BULL"], rel=1e-12)
+    assert out.at["SE020000", "BULF"] == pytest.approx(a30.at["SE020000", "BULF"], rel=1e-12)
     assert out.at["DK000000", "DCOW"] == pytest.approx(lp.at["DK000000", "DCOW"] * lsk.at["DK000000", "DCOW"], rel=1e-12)
     assert out.at["EL110000", "DCOW"] == 0.0                     # the ratio's 0 kept (Greece's dairy cows, above)
     assert out.at["EL110000", "SHGF"] == pytest.approx(a30.at["EL110000", "SHGF"], rel=1e-12)

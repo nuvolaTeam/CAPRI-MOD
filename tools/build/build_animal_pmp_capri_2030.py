@@ -4,7 +4,7 @@ CAPRI's animal activities carry one PMP term each at the 2030 baseline calibrati
 (supply/supply_model.gms QUADRA_: 1/2 x_act^2 q_act; no cross terms between animals). The model's animals sum CAPRI's
 activities (tools/build/build_livestock_output_coef.CAPRI_TO_MODEL):
 
-  DCOW = DCOL + DCOH     BULL = BULL + BULH     HFRS = HEIL + HEIH + HEIR     BCOW = SCOW
+  DCOW = DCOL + DCOH     BULF = BULL + BULH     HFRS = HEIL + HEIH + HEIR     SCOW = SCOW
   CALV = CAMF + CAFF + CAMR + CAFR     PIGS = SOWS     PIGF = PIGF     LAYS = HENS     BROI = POUF
   SHGM = SHGM     SHGF = SHGF
 
@@ -68,17 +68,17 @@ REF = BASELINE_REF
 #: three (HEIL, HEIH and the replacement heifers HEIR) and the calves per sex (fattening against raising), for the
 #: model's cattle member splits (RegionalSupplyModel.use_cattle_member_splits, on by default since 17 November 2026;
 #: off from 22 October to 17 November 2026 while the young-animal markets per sex did not converge, KNOWN_ISSUES K65)
-MEMBERS = {"DCOW": [("DCOL", "DCOH")], "BULL": [("BULL", "BULH")], "HFRS": [("HEIL", "HEIH"), "HEIR"],
-           "BCOW": ["SCOW"], "CALV": ["CAMF", "CAFF", "CAMR", "CAFR"], "PIGS": ["SOWS"], "PIGF": ["PIGF"],
+MEMBERS = {"DCOW": [("DCOL", "DCOH")], "BULF": [("BULL", "BULH")], "HFRS": [("HEIL", "HEIH"), "HEIR"],
+           "SCOW": ["SCOW"], "CALV": ["CAMF", "CAFF", "CAMR", "CAFR"], "PIGS": ["SOWS"], "PIGF": ["PIGF"],
            "LAYS": ["HENS"], "BROI": ["POUF"], "SHGM": ["SHGM"], "SHGF": ["SHGF"]}
-MEMBERS_SPLITS = {"DCOW": [("DCOL", "DCOH")], "BULL": [("BULL", "BULH")], "HFRS": [("HEIL", "HEIH", "HEIR")],
-           "BCOW": ["SCOW"], "CALV": [("CAMF", "CAMR"), ("CAFF", "CAFR")], "PIGS": ["SOWS"], "PIGF": ["PIGF"],
+MEMBERS_SPLITS = {"DCOW": [("DCOL", "DCOH")], "BULF": [("BULL", "BULH")], "HFRS": [("HEIL", "HEIH", "HEIR")],
+           "SCOW": ["SCOW"], "CALV": [("CAMF", "CAMR"), ("CAFF", "CAFR")], "PIGS": ["SOWS"], "PIGF": ["PIGF"],
            "LAYS": ["HENS"], "BROI": ["POUF"], "SHGM": ["SHGM"], "SHGF": ["SHGF"]}
 ACTS = sorted({a for M in (MEMBERS, MEMBERS_SPLITS) for ms in M.values() for m in ms
                for a in (m if isinstance(m, tuple) else (m,))})
 #: the CAPRI activities capri_level_ratio.csv is taken on, where they are not the animal's members (BULF: CAPRI's
 #: database activity of fattened bulls, DACT_TO_PACT BULF.(BULL, BULH); HEIF likewise of HEIL, HEIH)
-BASIS = {"BULL": ("BULF",), "HFRS": ("HEIF", "HEIR")}
+BASIS = {"BULF": ("BULF",), "HFRS": ("HEIF", "HEIR")}
 LEVEL_ACTS = sorted(set(ACTS) | {b for bs in BASIS.values() for b in bs})
 
 

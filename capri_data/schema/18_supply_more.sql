@@ -620,7 +620,7 @@ CREATE TABLE sup_livestock_cost_coef (
     PRIMARY KEY (region, animal)
 );
 COMMENT ON TABLE sup_livestock_cost_coef IS 'CAPRI''s variable cost per model head (tools/build/build_livestock_output_coef.py)';
-INSERT INTO value_units SELECT 'sup_livestock_cost_coef', c, NULL, 'open', 'livestock_cost_coef: variable cost per model head' FROM (VALUES ('BCOW'), ('BROI'), ('BULL'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
+INSERT INTO value_units SELECT 'sup_livestock_cost_coef', c, NULL, 'open', 'livestock_cost_coef: variable cost per model head' FROM (VALUES ('SCOW'), ('BROI'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
 
 -- file: capri_data/2017/supply/livestock_output_by_product_coef.csv
 -- layout: wide, unnamed
@@ -631,7 +631,7 @@ CREATE TABLE sup_livestock_output_by_product_coef (
     PRIMARY KEY (region, activity_product)
 );
 COMMENT ON TABLE sup_livestock_output_by_product_coef IS 'CAPRI''s output per model head by CAPRI product (columns ACT.PRODUCT) (tools/build/build_livestock_products.py)';
-INSERT INTO value_units SELECT 'sup_livestock_output_by_product_coef', c, NULL, 'open', 'livestock_output_by_product_coef: output per model head by CAPRI product (columns ACT.PRODUCT)' FROM (VALUES ('BCOW.BEEF'), ('BROI.POUM'), ('BULL.BEEF'), ('CALV.BEEF'), ('DCOW.BEEF'), ('DCOW.COMI'), ('HFRS.BEEF'), ('LAYS.EGGS'), ('LAYS.POUM'), ('PIGF.PORK'), ('PIGS.PORK'), ('SHGF.SGMT'), ('SHGM.SGMI'), ('SHGM.SGMT')) x(c);
+INSERT INTO value_units SELECT 'sup_livestock_output_by_product_coef', c, NULL, 'open', 'livestock_output_by_product_coef: output per model head by CAPRI product (columns ACT.PRODUCT)' FROM (VALUES ('SCOW.BEEF'), ('BROI.POUM'), ('BULF.BEEF'), ('CALV.BEEF'), ('DCOW.BEEF'), ('DCOW.COMI'), ('HFRS.BEEF'), ('LAYS.EGGS'), ('LAYS.POUM'), ('PIGF.PORK'), ('PIGS.PORK'), ('SHGF.SGMT'), ('SHGM.SGMI'), ('SHGM.SGMT')) x(c);
 
 -- file: capri_data/baselines/capri_greendeal_ref/1730/supply/livestock_output_by_product_coef_2030.csv
 -- layout: wide, unnamed
@@ -642,7 +642,7 @@ CREATE TABLE sup_livestock_output_by_product_coef_2030 (
     PRIMARY KEY (region, activity_product)
 );
 COMMENT ON TABLE sup_livestock_output_by_product_coef_2030 IS 'CAPRI''s 2030 final-product output per model head (columns ACT.PRODUCT): CAPRI''s 2030 production, LEVL x DATA at 2030 of the 2030 reference over the animal''s CAPRI activities, over the model''s 2030 base heads; the 2030 market year''s outputs per head (register DEP-13 step 2; tools/build/build_livestock_output_2030.py)';
-INSERT INTO value_units SELECT 'sup_livestock_output_by_product_coef_2030', c, 'U_TonPerHd', 'builder', 'CAPRI''s 2030 production over the model''s 2030 heads (kt per 1000 head, t per head)' FROM (VALUES ('BCOW.BEEF'), ('BROI.POUM'), ('BULL.BEEF'), ('CALV.BEEF'), ('DCOW.BEEF'), ('DCOW.COMI'), ('HFRS.BEEF'), ('LAYS.EGGS'), ('LAYS.POUM'), ('PIGF.PORK'), ('PIGS.PORK'), ('SHGF.SGMT'), ('SHGM.SGMI'), ('SHGM.SGMT')) x(c);
+INSERT INTO value_units SELECT 'sup_livestock_output_by_product_coef_2030', c, 'U_TonPerHd', 'builder', 'CAPRI''s 2030 production over the model''s 2030 heads (kt per 1000 head, t per head)' FROM (VALUES ('SCOW.BEEF'), ('BROI.POUM'), ('BULF.BEEF'), ('CALV.BEEF'), ('DCOW.BEEF'), ('DCOW.COMI'), ('HFRS.BEEF'), ('LAYS.EGGS'), ('LAYS.POUM'), ('PIGF.PORK'), ('PIGS.PORK'), ('SHGF.SGMT'), ('SHGM.SGMI'), ('SHGM.SGMT')) x(c);
 
 -- file: capri_data/2017/supply/livestock_output_coef.csv
 -- layout: wide, unnamed
@@ -653,7 +653,7 @@ CREATE TABLE sup_livestock_output_coef (
     PRIMARY KEY (region, animal)
 );
 COMMENT ON TABLE sup_livestock_output_coef IS 'CAPRI''s main output per model head (tools/build/build_livestock_output_coef.py)';
-INSERT INTO value_units SELECT 'sup_livestock_output_coef', c, NULL, 'open', 'livestock_output_coef: main output per model head' FROM (VALUES ('BCOW'), ('BROI'), ('BULL'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
+INSERT INTO value_units SELECT 'sup_livestock_output_coef', c, NULL, 'open', 'livestock_output_coef: main output per model head' FROM (VALUES ('SCOW'), ('BROI'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
 
 -- file: capri_data/2017/supply/livestock_output_value_coef.csv
 -- layout: wide, unnamed
@@ -664,7 +664,7 @@ CREATE TABLE sup_livestock_output_value_coef (
     PRIMARY KEY (region, animal)
 );
 COMMENT ON TABLE sup_livestock_output_value_coef IS 'CAPRI''s output value per model head (tools/build/build_livestock_output_coef.py)';
-INSERT INTO value_units SELECT 'sup_livestock_output_value_coef', c, NULL, 'open', 'livestock_output_value_coef: output value per model head' FROM (VALUES ('BCOW'), ('BROI'), ('BULL'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
+INSERT INTO value_units SELECT 'sup_livestock_output_value_coef', c, NULL, 'open', 'livestock_output_value_coef: output value per model head' FROM (VALUES ('SCOW'), ('BROI'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
 
 -- file: capri_data/2017/supply/livestock_premium_coef.csv
 -- layout: wide, unnamed
@@ -675,7 +675,7 @@ CREATE TABLE sup_livestock_premium_coef (
     PRIMARY KEY (region, animal)
 );
 COMMENT ON TABLE sup_livestock_premium_coef IS 'CAPRI''s premiums per model head (tools/build/build_livestock_premium_coef.py)';
-INSERT INTO value_units SELECT 'sup_livestock_premium_coef', c, NULL, 'open', 'livestock_premium_coef: premiums per model head' FROM (VALUES ('BCOW'), ('BROI'), ('BULL'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
+INSERT INTO value_units SELECT 'sup_livestock_premium_coef', c, NULL, 'open', 'livestock_premium_coef: premiums per model head' FROM (VALUES ('SCOW'), ('BROI'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
 
 -- file: capri_data/2017/supply/livestock_product_value_by_market_coef.csv
 -- layout: wide, unnamed
@@ -686,7 +686,7 @@ CREATE TABLE sup_livestock_product_value_by_market_coef (
     PRIMARY KEY (region, activity_product)
 );
 COMMENT ON TABLE sup_livestock_product_value_by_market_coef IS 'CAPRI''s value of each final product per model head by market commodity (columns ACT.MARKET) (tools/build/build_livestock_products.py)';
-INSERT INTO value_units SELECT 'sup_livestock_product_value_by_market_coef', c, 'U_EuPerHd', 'builder', 'livestock_product_value_by_market_coef: value of each final product per model head by market commodity (columns ACT.MARKET)' FROM (VALUES ('BCOW.BEEF'), ('BROI.POUL'), ('BULL.BEEF'), ('CALV.BEEF'), ('DCOW.BEEF'), ('DCOW.MILK'), ('HFRS.BEEF'), ('LAYS.EGGS'), ('LAYS.POUL'), ('PIGF.PORK'), ('PIGS.PORK'), ('SHGF.SGMT'), ('SHGM.MILK'), ('SHGM.SGMT')) x(c);
+INSERT INTO value_units SELECT 'sup_livestock_product_value_by_market_coef', c, 'U_EuPerHd', 'builder', 'livestock_product_value_by_market_coef: value of each final product per model head by market commodity (columns ACT.MARKET)' FROM (VALUES ('SCOW.BEEF'), ('BROI.POUL'), ('BULF.BEEF'), ('CALV.BEEF'), ('DCOW.BEEF'), ('DCOW.MILK'), ('HFRS.BEEF'), ('LAYS.EGGS'), ('LAYS.POUL'), ('PIGF.PORK'), ('PIGS.PORK'), ('SHGF.SGMT'), ('SHGM.MILK'), ('SHGM.SGMT')) x(c);
 
 -- file: capri_data/2017/supply/livestock_product_value_coef.csv
 -- layout: wide, unnamed
@@ -697,7 +697,7 @@ CREATE TABLE sup_livestock_product_value_coef (
     PRIMARY KEY (region, animal)
 );
 COMMENT ON TABLE sup_livestock_product_value_coef IS 'CAPRI''s final product value per model head (tools/build/build_livestock_output_coef.py)';
-INSERT INTO value_units SELECT 'sup_livestock_product_value_coef', c, NULL, 'open', 'livestock_product_value_coef: final product value per model head' FROM (VALUES ('BCOW'), ('BROI'), ('BULL'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
+INSERT INTO value_units SELECT 'sup_livestock_product_value_coef', c, NULL, 'open', 'livestock_product_value_coef: final product value per model head' FROM (VALUES ('SCOW'), ('BROI'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
 
 -- file: capri_data/2017/supply/livestock_revenue_coef.csv
 -- layout: wide, unnamed
@@ -708,7 +708,7 @@ CREATE TABLE sup_livestock_revenue_coef (
     PRIMARY KEY (region, animal)
 );
 COMMENT ON TABLE sup_livestock_revenue_coef IS 'CAPRI''s market revenue per model head (tools/build/build_livestock_output_coef.py)';
-INSERT INTO value_units SELECT 'sup_livestock_revenue_coef', c, NULL, 'open', 'livestock_revenue_coef: market revenue per model head' FROM (VALUES ('BCOW'), ('BROI'), ('BULL'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
+INSERT INTO value_units SELECT 'sup_livestock_revenue_coef', c, NULL, 'open', 'livestock_revenue_coef: market revenue per model head' FROM (VALUES ('SCOW'), ('BROI'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
 
 -- file: capri_data/2017/supply/livestock_units.csv
 -- layout: wide, unnamed
@@ -719,7 +719,7 @@ CREATE TABLE sup_livestock_units (
     PRIMARY KEY (region, animal)
 );
 COMMENT ON TABLE sup_livestock_units IS 'CAPRI''s livestock units per model head (tools/build/build_livestock_units.py)';
-INSERT INTO value_units SELECT 'sup_livestock_units', c, NULL, 'open', 'livestock_units: livestock units per model head' FROM (VALUES ('BCOW'), ('BROI'), ('BULL'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
+INSERT INTO value_units SELECT 'sup_livestock_units', c, NULL, 'open', 'livestock_units: livestock units per model head' FROM (VALUES ('SCOW'), ('BROI'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
 
 -- file: capri_data/2017/supply/cap_premium_activity.csv
 CREATE TABLE sup_cap_premium_activity (

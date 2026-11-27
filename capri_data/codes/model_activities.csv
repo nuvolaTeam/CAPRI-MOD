@@ -38,8 +38,8 @@ ROOF,crop,ROOF,ROOF,CAPRI's own activity (PACT)
 VSET,crop,VSET,VSET,"CAPRI's own activity (PACT; CAPRI's SETA row, Set aside total, holds VSET: KNOWN_ISSUES K115)"
 FALL,crop,FALL,FALL,CAPRI's own activity (PACT)
 DCOW,animal,DCOL;DCOH,DCOL;DCOH,"CAPRI's PACT activities summed: DCOL (Dairy cows production activity low yield), DCOH (Dairy cows  production activityhigh yield)"
-BCOW,animal,SCOW,SCOW,CAPRI's activity SCOW (Suckler cows production activity) under the model's own code
-BULL,animal,BULL;BULH,BULL;BULH,"CAPRI's PACT activities summed: BULL (Male adult fattening activity low final weight), BULH (Male adult fattening activity high final weight)"
+SCOW,animal,SCOW,SCOW,CAPRI's activity SCOW (Suckler cows production activity)
+BULF,animal,BULL;BULH,BULL;BULH,"CAPRI's aggregate BULF (DAACT, sets.gms l. 249-254) of its PACT activities BULL (Male adult fattening activity low final weight) and BULH (Male adult fattening activity high final weight)"
 HFRS,animal,HEIL;HEIH;HEIR,HEIL;HEIH;HEIR,"CAPRI's PACT activities summed: HEIL (Heifers fattening activity low final weight), HEIH (Heifers fattening activity high final weight), HEIR (Heifers raising activity)"
 CALV,animal,CAMF;CAFF;CAMR;CAFR,CAMF;CAFF;CAMR;CAFR,"CAPRI's PACT activities summed: CAMF (Calves male fattening activity), CAFF (Calves female fattening activity), CAMR (Calves male raising activity), CAFR (Calves female raising activity)"
 SHGM,animal,SHGM,SHGM,CAPRI's own activity (PACT)

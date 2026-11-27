@@ -51,7 +51,7 @@ from paths import BASELINE_REF  # noqa: E402  (CAPRI's material outside the repo
 OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
 #: CAPRI's 2030 animal activities (MAACT) -> the model's animals (DCOW, BULF and HEIF are the sums of their intensity
 #: variants in dataOut: not read, as tools/build/build_young_animals_2030.MAP)
-MAP = {"DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "BCOW", "BULL": "BULL", "BULH": "BULL",
+MAP = {"DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "SCOW", "BULL": "BULF", "BULH": "BULF",
        "HEIL": "HFRS", "HEIH": "HFRS", "HEIR": "HFRS", "CAMF": "CALV", "CAFF": "CALV", "CAMR": "CALV", "CAFR": "CALV",
        "SOWS": "PIGS", "PIGF": "PIGF", "HENS": "LAYS", "POUF": "BROI", "SHGM": "SHGM", "SHGF": "SHGF"}
 #: CAPRI's manure item, CAPRI's nutrient (EXCRET's column), output file

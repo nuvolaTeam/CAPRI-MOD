@@ -62,7 +62,7 @@ ITEMS = ("LEVL", "DAYS", "ENNE", "CRPR", "DRMN", "DRMX", "CH4MAN", "CH4ENT")
 #: supply/supply_model.gms l. 521-590). The 2017 ration builder's aggregates BULF and HEIF have no DAYS in CAPRI's
 #: 2030 reference, so until 24 November 2026 the bulls had no 2030 factor (their 2030 ration and requirements the
 #: 2017 ones x the projected yield factor) and the heifers' 2030 total was HEIR's alone against HEIF + HEIR in 2017
-ELEMENTARY = {"BULL": ("BULL", "BULH"), "HFRS": ("HEIL", "HEIH", "HEIR")}
+ELEMENTARY = {"BULF": ("BULL", "BULH"), "HFRS": ("HEIL", "HEIH", "HEIR")}
 
 
 def capri_activities(c2m: dict) -> dict:

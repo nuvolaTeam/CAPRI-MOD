@@ -51,7 +51,7 @@ FEED_ELAS = {"FGRA": -10.0, "FMAI": -10.0, "FOFA": -10.0, "FROO": -10.0, "FCOM":
 #: CAPRI's data-driven rules are applied in share_rules through ctx: the maximum 'other' feed share from the
 #: member state's feed balance (foth_max) and the minimum fibre-rich shares from the region's fodder energy
 #: shares (fibre_share x _FIBRE_FACTOR).
-_RUMI = ("DCOW", "BCOW", "BULL", "HFRS", "CALV", "SHGM", "SHGF")
+_RUMI = ("DCOW", "SCOW", "BULF", "HFRS", "CALV", "SHGM", "SHGF")
 _NRUMI = ("PIGS", "PIGF", "BROI", "LAYS")
 _FODDI = ("FGRA", "FMAI", "FOFA", "FROO", "FCOM", "FSGM", "FSTR")
 
@@ -83,13 +83,13 @@ def share_rules(act: str, ctx: dict | None = None) -> dict:
         setr("FPRO", hi=0.3 if act == "PIGS" else 0.2); setr("FCER", lo=0.6); setr("FENE", lo=0.05, hi=0.15)
         for f in _FODDI:
             setr(f, hi=0.0)
-    if act in ("DCOW", "BULL", "CALV"):
+    if act in ("DCOW", "BULF", "CALV"):
         setr("FCER", lo=0.20); setr("FPRO", lo=0.10)
     if act == "HFRS":
         setr("FCER", lo=0.05); setr("FPRO", lo=0.05)
-    if act == "BCOW":
+    if act == "SCOW":
         setr("FCER", lo=0.05)
-    setr("FOTH", lo=0.001 if act in ("SHGM", "SHGF", "BCOW") else 0.005)
+    setr("FOTH", lo=0.001 if act in ("SHGM", "SHGF", "SCOW") else 0.005)
     # --- data-driven rules
     fs = ctx.get("fibre_share") or {}
     if act in _FIBRE_FACTOR and fs:
@@ -103,9 +103,9 @@ def share_rules(act: str, ctx: dict | None = None) -> dict:
             a, b = r.get(f, (0.0, 1.0)); r[f] = (a, min(b, 0.20))
     if act == "CALV":
         setr("FMIL", lo=0.05); setr("FCOM", lo=0.10, hi=1.0)
-    elif act in ("BULL", "HFRS"):
+    elif act in ("BULF", "HFRS"):
         setr("FCOM", hi=0.01)
-    elif act in ("DCOW", "BCOW"):
+    elif act in ("DCOW", "SCOW"):
         setr("FCOM", hi=0.0)
     if act not in ("SHGM", "SHGF"):
         setr("FSGM", hi=0.0)

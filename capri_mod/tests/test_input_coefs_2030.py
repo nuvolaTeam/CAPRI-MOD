@@ -42,9 +42,9 @@ def test_the_2030_coefficients_reproduce_capris_reference():
     r = m.plap_eur_ha * (1.0 - 0.005 * 13) / m.plap_uvap_eur_ha
     assert (r - 1.0).abs().max() < 1e-5
     an = t[t.inpo_yield_factor.notna()]
-    assert set(an.activity) >= {"DCOW", "BCOW", "PIGF", "PIGS", "LAYS", "BROI"}
+    assert set(an.activity) >= {"DCOW", "SCOW", "PIGF", "PIGS", "LAYS", "BROI"}
     de = an[(an.region == "DE210000")].set_index("activity").inpo_yield_factor
-    assert de["DCOW"] > 1.0 and de["BCOW"] == pytest.approx(1.0, abs=0.02)   # milk yield grows, the suckler cow's hardly
+    assert de["DCOW"] > 1.0 and de["SCOW"] == pytest.approx(1.0, abs=0.02)   # milk yield grows, the suckler cow's hardly
 
 
 def test_the_crops_inputs_item_by_item_add_up_to_the_yield_dependent_part():

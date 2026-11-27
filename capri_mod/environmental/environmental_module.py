@@ -176,7 +176,7 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
         _dtab = self.data.get("dairy_intensity")
         if _dz and _dtab is not None and region in _dtab.index and rel in _dtab.columns:
             out["DCOW"] = _dz * float(_dtab.at[region, rel])
-        # the bull and heifer splits and the calves' the same way, every split of the animal (key "BULL",
+        # the bull and heifer splits and the calves' the same way, every split of the animal (key "BULF",
         # "HFRS:rep", "CALV:male", ...)
         _ctab = (self.data.get("cattle_intensity") or {}).get(region)
         for _k, _z in (getattr(supply_result, "cattle_shift", None) or {}).items():

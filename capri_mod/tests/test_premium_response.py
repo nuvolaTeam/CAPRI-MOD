@@ -43,11 +43,11 @@ def test_more_suckler_cows_in_france_cut_frances_coupled_beef_premium(pr):
     fr = [u for u in pr.units if u.startswith("FR")]
     lev = _model_levels(pr.trend, pr.members, fr)
     for u in fr:
-        lev[u]["BCOW"] *= 2
+        lev[u]["SCOW"] *= 2
     pr.history = []
     pr.record(1, lev)
     f = pr.factors(1)
-    assert f["FR240000"]["BCOW"] == pytest.approx(0.52, abs=0.01)
+    assert f["FR240000"]["SCOW"] == pytest.approx(0.52, abs=0.01)
     assert f["FR240000"]["SWHE"] == pytest.approx(1.0, abs=1e-3)
 
 
@@ -59,8 +59,8 @@ def test_the_steps_weights_and_the_tenth_step(pr):
         pr.record(s, lev)
     assert len(pr.history) == 3
     assert pr.factors(11) is None
-    assert merge({"FR240000": {"BCOW": 2.0}}, {"FR240000": {"BCOW": 0.5, "SWHE": 1.1}}) == {
-        "FR240000": {"BCOW": 1.0, "SWHE": 1.1}}
+    assert merge({"FR240000": {"SCOW": 2.0}}, {"FR240000": {"SCOW": 0.5, "SWHE": 1.1}}) == {
+        "FR240000": {"SCOW": 1.0, "SWHE": 1.1}}
 
 
 def test_the_models_own_dairy_split_moves_dcol_and_dcoh_apart():

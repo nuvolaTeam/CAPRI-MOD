@@ -24,7 +24,7 @@ matter and MREV-based price; CAPRI's grass price is a dummy of 1,000 EUR/t).
 
 Outputs (this builder is the one writer of the three tables, 29 October 2026):
   capri_data/2017/supply/yields.csv, variable_costs.csv: the crop columns as above; the animal yields from
-      build_animal_yields.build(); the animal costs of DCOW, BULL, PIGF, OANI from build_capri_base.intensive_values
+      build_animal_yields.build(); the animal costs of DCOW, BULF (CAPRI's BULL), PIGF, OANI from build_capri_base.intensive_values
       (TOIN) and of SHGM, SHGF from tools/lib/_sheep_goat.costs
   capri_data/2017/supply/crop_premium.csv               (new: region x model crop, EUR/ha)
   capri_data/sources/intermediate/capreg/capreg_producer_prices.parquet  CAPRI's extract (capreg_producer_prices_extract.parquet) with
@@ -127,7 +127,7 @@ def main(dump_dir: Path):
     for reg in regs:
         src = spec.get(reg, ())
         for col, v in B.intensive_values(capri, src, "TOIN", B.COST_ANIMALS).items():
-            costs.at[reg, col] = v
+            costs.at[reg, B.COST_COLUMN[col]] = v
         for col, v in B.intensive_values(capri, src, "MPRI", price_cols).items():
             prices.at[reg, col] = v
     wide, _ = AY.build()

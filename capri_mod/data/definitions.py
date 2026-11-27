@@ -58,8 +58,8 @@ CROPS = [
 # Animal activities
 ANIMALS = [
     "DCOW",  # Dairy cows
-    "BCOW",  # Beef cows (suckler)
-    "BULL",  # Bulls / fattening cattle
+    "SCOW",  # Suckler cows (CAPRI SCOW; the model's BCOW until 27 November 2026)
+    "BULF",  # Male adult fattening (CAPRI's aggregate BULF = BULL + BULH; the model's BULL until 27 November 2026)
     "HFRS",  # Heifers
     "CALV",  # Calves (young animals)
     "SHGM",  # Sheep and goats for milk (CAPRI SHGM)

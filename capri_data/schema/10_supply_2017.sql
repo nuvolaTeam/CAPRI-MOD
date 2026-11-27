@@ -31,14 +31,14 @@ FROM (VALUES ('ARABLE'), ('PERMANENT'), ('GRASSLAND'), ('FALLOW')) t(l);
 -- layout: wide, unnamed
 CREATE TABLE animal_numbers (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
-    herd VARCHAR NOT NULL CHECK (herd IN ('DCOW', 'SCOW', 'COWS', 'BULL', 'HEIF', 'CALV', 'PIGS', 'PIGF', 'HENS', 'POUL',
+    herd VARCHAR NOT NULL CHECK (herd IN ('DCOW', 'SCOW', 'COWS', 'BULF', 'HEIF', 'CALV', 'PIGS', 'PIGF', 'HENS', 'POUL',
                                           'SHGM', 'SHGF', 'OANI')),
     value DOUBLE NOT NULL CHECK (value >= 0),
     PRIMARY KEY (region, herd)
 );
-COMMENT ON TABLE animal_numbers IS 'herd sizes 2017: CAPRI''s HERD item summed over the CAPRI activities each model animal holds (build_capri_base.py HERD_MAP; BULL = CAPRI''s BULL + BULH, HEIF = HEIL + HEIH + HEIR, the model''s HFRS, since 18 November 2026, KNOWN_ISSUES K180; COWS = DCOW + SCOW; PIGS = CAPRI''s SOWS herd, PIGF = the PIGS census less the sows; OANI = CAPRI''s LEVL of the other animals, an index, the unit of their per-unit data, since 26 November 2026, KNOWN_ISSUES K207); the loader renames SCOW, HEIF, HENS, POUL (loaders.HERD_ALIASES)';
+COMMENT ON TABLE animal_numbers IS 'herd sizes 2017: CAPRI''s HERD item summed over the CAPRI activities each model animal holds (build_capri_base.py HERD_MAP; BULF = CAPRI''s BULL + BULH, its aggregate BULF, HEIF = HEIL + HEIH + HEIR, the model''s HFRS, since 18 November 2026, KNOWN_ISSUES K180; COWS = DCOW + SCOW; PIGS = CAPRI''s SOWS herd, PIGF = the PIGS census less the sows; OANI = CAPRI''s LEVL of the other animals, an index, the unit of their per-unit data, since 26 November 2026, KNOWN_ISSUES K207); the loader renames HEIF, HENS, POUL (loaders.HERD_ALIASES)';
 INSERT INTO value_units SELECT 'animal_numbers', h, 'U_1000hd', 'builder', 'CAPRI''s HERD item; CAPRI''s unit table gives these animals'' LEVL in U_1000hd, not their HERD'
-FROM (VALUES ('DCOW'), ('SCOW'), ('COWS'), ('BULL'), ('HEIF'), ('CALV'), ('PIGS'), ('PIGF'), ('SHGM'), ('SHGF')) t(h);
+FROM (VALUES ('DCOW'), ('SCOW'), ('COWS'), ('BULF'), ('HEIF'), ('CALV'), ('PIGS'), ('PIGF'), ('SHGM'), ('SHGF')) t(h);
 INSERT INTO value_units SELECT 'animal_numbers', h, 'U_Miohd', 'builder', 'CAPRI''s HERD item of poultry, read as million heads by the loader (loaders.POULTRY_MILLION_HEAD); CAPRI''s unit table gives HENS and POUF LEVL in U_Miohd'
 FROM (VALUES ('HENS'), ('POUL')) t(h);
 INSERT INTO value_units VALUES ('animal_numbers', 'OANI', 'U_1unit', 'builder', 'CAPRI''s LEVL of the other animals (OANI): an index without a herd unit (Denmark 1.0), the unit of their yields, costs and prices per unit');
@@ -64,8 +64,8 @@ INSERT INTO value_units VALUES
   ('yields', 'DCOW', 'U_TonPerHd', 'builder', 'build_animal_yields.py: t of milk per dairy cow'),
   ('yields', 'LAYS', 'U_TonPerHd', 'builder', 'build_animal_yields.py: CAPRI''s output unit / 1000 per hen (eggs)'),
   ('yields', 'PIGS', 'U_HdPerHd', 'builder', 'build_animal_yields.py: piglets per sow'),
-  ('yields', 'BCOW', 'U_TonPerHd', 'builder', 'build_animal_yields.py: CAPRI''s YILD / 1000 per model head'),
-  ('yields', 'BULL', 'U_TonPerHd', 'builder', 'build_animal_yields.py: t of meat per model head'),
+  ('yields', 'SCOW', 'U_TonPerHd', 'builder', 'build_animal_yields.py: CAPRI''s YILD / 1000 per model head'),
+  ('yields', 'BULF', 'U_TonPerHd', 'builder', 'build_animal_yields.py: t of meat per model head'),
   ('yields', 'CALV', 'U_TonPerHd', 'builder', 'build_animal_yields.py: CAPRI''s YILD / 1000 per model head'),
   ('yields', 'PIGF', 'U_TonPerHd', 'builder', 'build_animal_yields.py: t of meat per model head'),
   ('yields', 'BROI', 'U_TonPerHd', 'builder', 'build_animal_yields.py: t of meat per model head'),
@@ -79,19 +79,19 @@ INSERT INTO value_units VALUES
 CREATE TABLE variable_costs (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     activity VARCHAR NOT NULL REFERENCES model_activities (code),
-    value DOUBLE CHECK (value >= 0),      -- empty: no cost written (BCOW, HFRS, CALV, PIGS, LAYS, BROI)
+    value DOUBLE CHECK (value >= 0),      -- empty: no cost written (SCOW, HFRS, CALV, PIGS, LAYS, BROI)
     PRIMARY KEY (region, activity)
 );
-COMMENT ON TABLE variable_costs IS 'input costs 2017: crops CAPRI''s TOIN level-weighted per ha (build_crop_economics_2017.py); DCOW, BULL, PIGF, OANI CAPRI''s TOIN per CAPRI level unit (build_capri_base.intensive_values); SHGM, SHGF tools/lib/_sheep_goat.costs';
+COMMENT ON TABLE variable_costs IS 'input costs 2017: crops CAPRI''s TOIN level-weighted per ha (build_crop_economics_2017.py); DCOW, BULF (CAPRI''s BULL), PIGF, OANI CAPRI''s TOIN per CAPRI level unit (build_capri_base.intensive_values); SHGM, SHGF tools/lib/_sheep_goat.costs';
 INSERT INTO value_units SELECT 'variable_costs', code, 'U_EuPerHa', 'builder', 'CAPRI''s TOIN per ha (build_crop_economics_2017.py: EUR/ha)'
 FROM model_activities WHERE kind = 'crop' AND code <> 'NECR';
 -- (NECR: no inputs, CAPRI's PACT_TO_I rows carry no data at the simulation year; no base-year level)
 INSERT INTO value_units SELECT 'variable_costs', a, 'U_EuPerHd', 'builder', 'CAPRI''s TOIN per head of CAPRI''s activity level (not per model head: capri_level_ratio)'
-FROM (VALUES ('DCOW'), ('BULL'), ('PIGF'), ('SHGM'), ('SHGF')) t(a);
+FROM (VALUES ('DCOW'), ('BULF'), ('PIGF'), ('SHGM'), ('SHGF')) t(a);
 INSERT INTO value_units VALUES
   ('variable_costs', 'OANI', NULL, 'open', 'CAPRI''s TOIN per unit of OANI''s level, an index (U_1unit)');
 INSERT INTO value_units SELECT 'variable_costs', a, NULL, 'open', 'the column is empty: no cost is written for it'
-FROM (VALUES ('BCOW'), ('HFRS'), ('CALV'), ('PIGS'), ('LAYS'), ('BROI')) t(a);
+FROM (VALUES ('SCOW'), ('HFRS'), ('CALV'), ('PIGS'), ('LAYS'), ('BROI')) t(a);
 
 -- file: capri_data/2017/market/producer_prices.csv
 -- layout: unnamed

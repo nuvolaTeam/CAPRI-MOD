@@ -54,7 +54,7 @@ class YoungAnimalBlock:
             for g, r in rec.items():
                 p_ = sum(float(c) * float(x.get(a, 0.0) or 0.0) for a, c in r.get("produce", {}).items())
                 u_ = sum(float(c) * float(x.get(a, 0.0) or 0.0) for a, c in r.get("use", {}).items())
-                # every split of a cattle animal (key "BULL", "HFRS:rep", "CALV:male", ...): z stalls x use / production
+                # every split of a cattle animal (key "BULF", "HFRS:rep", "CALV:male", ...): z stalls x use / production
                 # per head x (a - b) / average; the intensity pairs' young bought as before (dyoung_rel)
                 if not _member_splits:
                     # the intensity pairs alone (the port of CAPRI's bull and heifer splits), as in the validated runs r86 / r87

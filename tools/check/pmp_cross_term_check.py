@@ -29,7 +29,7 @@ GROUPS = {
     "permanent crops": ["APPL", "OFRU", "CITR", "TAGR", "WINE", "OLIV", "TABO"],
     "grassland": ["GRAE", "GRAI"],
     "fallow / set-aside": ["VSET", "FALL"],
-    "cattle": ["DCOW", "BCOW", "BULL", "HFRS", "CALV"],
+    "cattle": ["DCOW", "SCOW", "BULF", "HFRS", "CALV"],
     "pigs and poultry": ["PIGF", "PIGS", "LAYS", "BROI"],
     "sheep and goats": ["SHGM", "SHGF"],
 }

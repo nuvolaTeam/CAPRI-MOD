@@ -66,15 +66,15 @@ NEL_KG = 0.4 * 4.0 + 1.47
 CRPR_KG, CRPR_FIX = (14 * 4.0 + 28) / 1000, (117 + 0.6 * 600) / 1000 * 365 + 1.3 * 42
 DRMN_KG, DRMN_FIX = 0.305, 0.0185 * 600 * 305 + 0.0185 * 600 * 60
 N_KG_MILK = CRPR_KG / 6.0 - 0.0054
-EFF_ANIMALS = ("BULL", "BCOW", "CALV", "HFRS", "SHGF")
+EFF_ANIMALS = ("BULF", "SCOW", "CALV", "HFRS", "SHGF")
 #: CAPRI's maximum adoption share of the breeding options with %fixGenet_eff_to_iniValues% not off (breeding.gms l. 74)
 GENET_CAP = 0.002
 #: CAPRI's activities of each model animal carrying genet_eff (the max calibration run's records)
-EFF_MEMBERS = {"BULL": ("BULL", "BULH"), "BCOW": ("SCOW",), "CALV": ("CAMF", "CAFF", "CAMR", "CAFR"),
+EFF_MEMBERS = {"BULF": ("BULL", "BULH"), "SCOW": ("SCOW",), "CALV": ("CAMF", "CAFF", "CAMR", "CAFR"),
                "HFRS": ("HEIL", "HEIH"), "SHGF": ("SHGF",)}
 #: ghgTechFEff of CAPRI's calibration runs (capri_costsavings_2030.parquet; the 2030 reference's setting)
 RUN_FEFF = 0.1
-MEAT = {"BULL": "BEEF", "BCOW": "BEEF", "CALV": "BEEF", "HFRS": "BEEF", "SHGF": "SGMT"}
+MEAT = {"BULF": "BEEF", "SCOW": "BEEF", "CALV": "BEEF", "HFRS": "BEEF", "SHGF": "SGMT"}
 CTRY = MS_CODE
 
 

@@ -961,6 +961,10 @@ def read_partition(root, scenario: str, run_id: str) -> pd.DataFrame:
     df = _rows_of(root, "long", run_id)
     if len(df) and set(df["scenario"]) != {scenario}:
         raise KeyError(f"{root}: run {run_id} is {sorted(set(df['scenario']))}, not {scenario}")
+    # a run written before a rename of the model's codes read with the current codes (capri_mod/data/renamed_codes.py;
+    # the stored rows and their run id are not changed)
+    from capri_mod.data.renamed_codes import current_codes_long
+    df = current_codes_long(df)
     return df.drop(columns=["scenario", "run_id"]).sort_values(_KEY).reset_index(drop=True)
 
 
@@ -1400,10 +1404,12 @@ def load_store(root, scenario: str, run_id: Optional[str] = None) -> dict:
 
 def load_run(spec: str) -> dict:
     """A run for the check tools: a pickle (a path ending in .pkl) or a stored run, "store:ROOT:SCENARIO[:RUN_ID]"
-    (load_store)."""
+    (load_store); a run written before a rename of the model's codes with the current codes
+    (capri_mod/data/renamed_codes.py)."""
     import pickle
+    from capri_mod.data.renamed_codes import current_codes
     if spec.startswith("store:"):
         parts = spec.split(":")
         return load_store(parts[1], parts[2], parts[3] if len(parts) > 3 and parts[3] else None)
     with open(spec, "rb") as fh:
-        return pickle.load(fh)
+        return current_codes(pickle.load(fh))

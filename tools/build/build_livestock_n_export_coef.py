@@ -25,7 +25,7 @@ from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repositor
 
 ROOT = Path(__file__).resolve().parents[2]
 #: the bulls' and heifers' CAPRI activities of the N in products: the elementary ones (the module docstring)
-ELEMENTARY = {"BULL": ("BULL", "BULH"), "HFRS": ("HEIL", "HEIH", "HEIR")}
+ELEMENTARY = {"BULF": ("BULL", "BULH"), "HFRS": ("HEIL", "HEIH", "HEIR")}
 
 
 def capri_activities(c2m: dict) -> dict:

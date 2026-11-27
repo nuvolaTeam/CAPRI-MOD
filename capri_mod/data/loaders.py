@@ -178,7 +178,7 @@ def load_regional_base_areas(data_dir: Optional[Path] = None) -> pd.DataFrame:
 #: raw animal_numbers.csv uses CAPRI-style names; the model uses these (shared with
 #: tools/build_*.py so the names cannot drift apart)
 HERD_ALIASES = {
-        "SCOW": "BCOW",   # suckler cows -> beef cows
+        # (suckler cows: CAPRI's SCOW is the model's own code since 27 November 2026; mapped to BCOW until then)
         "HEIF": "HFRS",   # heifers
         # sheep and goats: CAPRI's SHGM (milk) and SHGF (fattening), split from the census SHGO
         # (tools/build/build_shg_split.py)
@@ -199,8 +199,8 @@ def load_regional_animal_numbers(data_dir: Optional[Path] = None) -> pd.DataFram
     if data_dir and (resolve_data_file(data_dir, "animal_numbers.csv")).exists():
         df = read_input(resolve_data_file(data_dir, "animal_numbers.csv"), index_col=0)
         # CAPRI's herd data uses its own activity codes; the model's ANIMALS set
-        # uses aggregate names. Without this map, BCOW/HFRS/SHGP/PIGF/LAYS/BROI
-        # silently reindex to zero in the supply base -- the same silent-drop
+        # uses aggregate names. Without this map, HFRS/SHGP/PIGF/LAYS/BROI (and BCOW, until
+        # the model took CAPRI's SCOW) silently reindex to zero in the supply base -- the same silent-drop
         # family as the MAIZ/CORN and grassland bugs -- which left livestock
         # activity levels near-zero and made regional livestock scenarios produce
         # meaningless percentage swings.

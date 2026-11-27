@@ -37,7 +37,7 @@ sys.path.insert(0, str(_ROOT))
 FEEDS = ["FGRA", "FMAI", "FOFA", "FROO", "FCOM", "FSGM", "FSTR", "FCER",
          "FPRO", "FENE", "FMIL", "FOTH", "FRMI", "FPRI", "FENI"]
 CAPRI_TO_MODEL = {
-    "DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "BCOW", "BULF": "BULL",
+    "DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "SCOW", "BULF": "BULF",
     "HEIF": "HFRS", "HEIR": "HFRS", "CAMF": "CALV", "CAFF": "CALV",
     "CAMR": "CALV", "CAFR": "CALV", "SOWS": "PIGS", "PIGF": "PIGF",
     "HENS": "LAYS", "POUF": "BROI", "SHGM": "SHGM", "SHGF": "SHGF",
@@ -47,7 +47,7 @@ CAPRI_TO_MODEL = {
 #: CAPRI PMP activities -> model animal; HEIL/HEIH (fattening heifers by
 #: intensity) have no herd split in the regional results, so their mean slope
 #: applies to HEIF's ration (REGISTERED)
-PMP_ACTS = {"DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "BCOW", "BULL": "BULL", "BULH": "BULL",
+PMP_ACTS = {"DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "SCOW", "BULL": "BULF", "BULH": "BULF",
             "HEIR": "HFRS", "HEIF": "HFRS", "CAMF": "CALV", "CAFF": "CALV", "CAMR": "CALV",
             "CAFR": "CALV", "SOWS": "PIGS", "PIGF": "PIGF", "HENS": "LAYS", "POUF": "BROI",
             "SHGM": "SHGM", "SHGF": "SHGF"}
@@ -97,7 +97,7 @@ def _attach_slopes(out, reg8, anim, var, slope_src, key):
 
 #: CAPRI's PMP activities of each model animal in the 2030 weights (sim_ini's DATA at TRD has the bull and heifer
 #: activities by intensity, BULL/BULH and HEIL/HEIH/HEIR, each with its herd; not the BULF and HEIF aggregates)
-PMP_ACTS_2030 = {"DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "BCOW", "BULL": "BULL", "BULH": "BULL",
+PMP_ACTS_2030 = {"DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "SCOW", "BULL": "BULF", "BULH": "BULF",
                  "HEIR": "HFRS", "HEIL": "HFRS", "HEIH": "HFRS", "CAMF": "CALV", "CAFF": "CALV", "CAMR": "CALV",
                  "CAFR": "CALV", "SOWS": "PIGS", "PIGF": "PIGF", "HENS": "LAYS", "POUF": "BROI",
                  "SHGM": "SHGM", "SHGF": "SHGF"}

@@ -252,11 +252,11 @@ def test_the_run_metadata_is_declared():
 def test_a_nested_record_comes_back_exactly():
     """encode_record / decode_record (the run script's EU summaries and the outer iterations' records): types kept
     (tuple, list, array, int, bool, NumPy float, text, None, empty containers, tuple keys)."""
-    x = {"a": (1.5, 2, True), "b": [{"k": None, "s": "LU"}, []], ("BULL", "AmmAppHE"): np.float64(0.25),
+    x = {"a": (1.5, 2, True), "b": [{"k": None, "s": "LU"}, []], ("BULF", "AmmAppHE"): np.float64(0.25),
          "c": np.array([1.0, 2.0]), "d": {}, "e": ()}
     y = IO.decode_record(IO.encode_record(x))
     assert y.keys() == x.keys() and y["a"] == (1.5, 2, True) and type(y["a"][1]) is int and y["a"][2] is True
-    assert y["b"] == [{"k": None, "s": "LU"}, []] and type(y[("BULL", "AmmAppHE")]) is np.float64
+    assert y["b"] == [{"k": None, "s": "LU"}, []] and type(y[("BULF", "AmmAppHE")]) is np.float64
     assert np.array_equal(y["c"], x["c"]) and y["d"] == {} and y["e"] == ()
 
 

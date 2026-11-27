@@ -54,7 +54,7 @@ def indicators(o):
            "veg+perm price": g(["TOMA", "OVEG", "APPL", "OFRU", "CITR", "OLIV", "TABO", "WINE", "TAGR"]),
            "beef price": g(["BEEF"]), "pork price": g(["PORK"]), "poultry price": g(["POUL"]), "milk price": g(["MILK"])}
     ab, as_ = o["act"]
-    for lab, acts in [("dairy cows", ["DCOW"]), ("beef animals", ["BULL", "BCOW", "HFRS", "CALV"]),
+    for lab, acts in [("dairy cows", ["DCOW"]), ("beef animals", ["BULF", "SCOW", "HFRS", "CALV"]),
                       ("pigs", ["PIGS", "PIGF"]), ("poultry", ["BROI", "LAYS"]), ("sheep+goats", ["SHGP", "SHGM", "SHGF"])]:
         out[lab] = _pct(sum(as_.get(x, 0) for x in acts), sum(ab.get(x, 0) for x in acts))
     ob, os_ = o["out"]
@@ -198,7 +198,7 @@ def main():
         if a.capri:
             cells.append(f"{'-':>13s}")
         print(f"{'low-yield dairy cows, DCOL (% of dairy cows)':50s} " + " ".join(f"{c:>13s}" for c in cells))
-        for a_, lab_ in (("BULL", "low-intensity bulls, BULL (% of bull stalls)"), ("HFRS", "low-intensity heifers, HEIL (% of heifer stalls)"),
+        for a_, lab_ in (("BULF", "low-intensity bulls, BULL (% of bull stalls)"), ("HFRS", "low-intensity heifers, HEIL (% of heifer stalls)"),
                          ("HFRS:rep", "replacement heifers, HEIR (% of heifer stalls)"),
                          ("CALV:male", "male calves fattened, CAMF (% of calf stalls)"),
                          ("CALV:female", "female calves fattened, CAFF (% of calf stalls)")):

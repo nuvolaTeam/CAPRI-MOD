@@ -396,7 +396,7 @@ def main():
            "genetics": {opt: {"adopting": sum(float(z_) for v in sEU.values()
                                                for (a_, o_), z_ in (getattr(v, "genetics_shift", None) or {}).items() if o_ == opt),
                               "heads": sum(float(v.activities.get(a_, 0.0)) for v in sEU.values()
-                                           for a_ in (("DCOW",) if opt == "genet_yld" else ("BULL", "BCOW", "CALV", "HFRS", "SHGF")))}
+                                           for a_ in (("DCOW",) if opt == "genet_yld" else ("BULF", "SCOW", "CALV", "HFRS", "SHGF")))}
                         for opt in ("genet_yld", "genet_eff")},
            # CAPRI's low-nitrogen feeding (the port of CAPRI's feed options): manure N of the heads adopting / manure N of all heads (base
            # manure N per head of each region and animal), scenario
@@ -411,7 +411,7 @@ def main():
            "supplements": {opt: {"adopting": sum(float(z_) for v in sEU.values()
                                                   for (a_, o_), z_ in (getattr(v, "genetics_shift", None) or {}).items() if o_ == opt),
                                  "heads": sum(float(v.activities.get(a_, 0.0)) for v in sEU.values()
-                                              for a_ in ("DCOW", "BCOW", "BULL", "HFRS", "CALV"))}
+                                              for a_ in ("DCOW", "SCOW", "BULF", "HFRS", "CALV"))}
                            for opt in ("LINE_Tot", "Nitr_Tot")},
            "dairy_split": {"low_shift": sum(float(getattr(v, "dairy_low_shift", 0.0) or 0.0) for v in sEU.values()),
                            "cows": sum(float(v.activities.get("DCOW", 0.0)) for v in sEU.values())},
@@ -427,7 +427,7 @@ def main():
                                                   if k in (((m.data.get("cattle_intensity") or {}).get(r)) or {})),
                                 "heads": sum(float(v.activities.get(k.split(":")[0], 0.0)) for r, v in sEU.items()
                                              if k in (((m.data.get("cattle_intensity") or {}).get(r)) or {}))}
-                            for k in ("BULL", "HFRS", "HFRS:rep", "CALV:male", "CALV:female")},
+                            for k in ("BULF", "HFRS", "HFRS:rep", "CALV:male", "CALV:female")},
            # CAPRI's labour accounts (million hours: LABT, LABF, LABP) and set-aside split (1000 ha; premiums million
            # EUR), EU27 sums (Norway out), baseline and scenario
            "labour": tuple((lambda t: {k: float(t.loc[[r_ for r_ in t.index if _is_eu(str(r_))], k].sum())

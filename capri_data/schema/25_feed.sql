@@ -40,7 +40,7 @@ CREATE TABLE feed_milk_for_feeding_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     product VARCHAR NOT NULL CHECK (product IN ('COMF', 'SGMF')),
     feed VARCHAR NOT NULL CHECK (feed IN ('FCOM', 'FSGM')),
-    animal VARCHAR NOT NULL CHECK (animal IN ('DCOW', 'BCOW', 'SHGM')),
+    animal VARCHAR NOT NULL CHECK (animal IN ('DCOW', 'SCOW', 'SHGM')),
     output_t_head DOUBLE NOT NULL CHECK (output_t_head > 0),
     value_eur_t DOUBLE NOT NULL CHECK (value_eur_t > 0),
     uvag_capri_2030 DOUBLE NOT NULL CHECK (uvag_capri_2030 > 0),

@@ -59,9 +59,9 @@ ACT = {"SWHE": "SWHE", "DWHE": "DWHE", "RYEM": "RYEM", "BARL": "BARL", "OATS": "
        "OFRU": "OFRU", "CITR": "CITR", "OLIV": "OLIV", "WINE": "TWIN", "TAGR": "TAGR", "TOBA": "TOBA", "TABO": "TABO",
        "TEXT": "TEXT", "OIND": "OIND", "OCRO": "OCRO", "NURS": "NURS", "FLOW": "FLOW", "GRAE": "GRAE",
        "GRAI": "GRAI", "MAIF": "MAIF", "OFAR": "OFAR", "ROOF": "ROOF", "FALL": "FALL", "VSET": "VSET",
-       "DCOW": "DCOW", "BCOW": "SCOW", "PIGS": "SOWS", "SHGM": "SHGM", "LAYS": "HENS"}
+       "DCOW": "DCOW", "SCOW": "SCOW", "PIGS": "SOWS", "SHGM": "SHGM", "LAYS": "HENS"}
 #: animals whose model heads are not CAPRI's level unit: compared in CAPRI's units (capri_level_ratio.csv)
-ACT_RATIO = {"BULL": "BULF", "HFRS": "HEIF+HEIR", "PIGF": "PIGF", "BROI": "POUF", "CALV": "CAMF+CAFF+CAMR+CAFR",
+ACT_RATIO = {"BULF": "BULF", "HFRS": "HEIF+HEIR", "PIGF": "PIGF", "BROI": "POUF", "CALV": "CAMF+CAFF+CAMR+CAFR",
              "SHGF": "SHGF"}
 #: the model's market commodities -> CAPRI's market product of PMRK
 PRICE_CODE = {"SWHE": "WHEA", "PARI": "RICE", "OLIV": "OLIO", "POUL": "POUM", "WINE": "TWIN", "MILK": "MILK",
@@ -150,7 +150,7 @@ def rows(o):
         for line in open(ROOT / "capri_data" / "validation" / "capri_eu27_levels_2017_capreg.csv").read().splitlines()[1:]:
             k, v = line.split(",")
             l17[k] = float(v)
-        for m, col, c, u in (("BULL", "BULL", "BULF", 1.0), ("HFRS", "HEIF", "HEIF+HEIR", 1.0), ("PIGF", "PIGF", "PIGF", 1.0),
+        for m, col, c, u in (("BULF", "BULF", "BULF", 1.0), ("HFRS", "HEIF", "HEIF+HEIR", 1.0), ("PIGF", "PIGF", "PIGF", 1.0),
                              ("BROI", "POUL", "POUF", 1000.0), ("PIGS", "PIGS", "SOWS", 1.0)):
             r17 = _sum(l17, c, lambda d, k: d.get(k))
             if not r17 or col not in an.columns or m not in rat.columns:

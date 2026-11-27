@@ -73,6 +73,7 @@ INSERT INTO value_units VALUES
   ('model_activity_classes', 'fixed', NULL, 'open', 'a flag (1: held at its base level)'),
   ('model_activity_classes', 'organic_yield_gap', NULL, 'open', 'a flag (1: the organic yield gap applies)'),
   ('model_price_follows', 'eu_market', NULL, 'open', 'a flag (1: in the EU markets'' price step)'),
+  ('model_codes_renamed', 'unambiguous', NULL, 'open', 'a flag (1: no current code shares the old one)'),
   ('model_activity_classes', 'pesticide', NULL, 'open', 'a flag (1: the pesticide yield loss reaches the crop)'),
   ('model_activity_classes', 'share_term_arable', NULL, 'open', 'a flag (1: in the PMP share term''s arable denominator)'),
   ('model_activity_classes', 'technologies', NULL, 'open', 'a count: CAPRI''s LEVL technologies of the activity (1: T; 2: T1 and T2)'),

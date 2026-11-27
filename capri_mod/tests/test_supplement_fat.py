@@ -50,9 +50,9 @@ def test_supplement_fat_table():
         assert r.dm_content == pytest.approx(R[r.region][r.animal]["content"][r.feed]["DRMA"], rel=1e-12)
     assert np.allclose(t.tot_fat, t.ee * t.dm_content / 100.0, rtol=1e-12, atol=0.0)
     w = t.pivot_table(index=["region", "feed"], columns="animal", values="ee")
-    other = w[["BCOW", "BULL", "HFRS", "CALV"]].dropna()
+    other = w[["SCOW", "BULF", "HFRS", "CALV"]].dropna()
     assert np.allclose(other.max(axis=1), other.min(axis=1), rtol=1e-12)
-    d = (w["DCOW"] - w["BCOW"]).abs().dropna()
+    d = (w["DCOW"] - w["SCOW"]).abs().dropna()
     assert (d[d > 1e-9].index.get_level_values("feed").isin(["FGRA", "FOFA"])).all()
 
 

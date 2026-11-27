@@ -173,7 +173,7 @@ def test_regional_premium_factors_do_not_compound(model):
     sm.run(price_signals=None, regions=[reg])
     sm.run(price_signals=None, regions=[reg])
     c0 = sm._models[reg].data.livestock_premium_coef.copy()
-    pol = {"premium_factor_regional": {reg: {"BCOW": 2.0, "BULL": 2.0}}}
+    pol = {"premium_factor_regional": {reg: {"SCOW": 2.0, "BULF": 2.0}}}
     a = sm.run(price_signals=None, policy_scenario=pol, regions=[reg])[reg].activities
     b = sm.run(price_signals=None, policy_scenario=pol, regions=[reg])[reg].activities
     pd.testing.assert_series_equal(sm._models[reg].data.livestock_premium_coef, c0)
@@ -184,7 +184,7 @@ def test_regional_premium_factors_do_not_compound(model):
     ("FR240000", "SWHE", "SWHE", True),        # arable (Centre)
     ("PL120000", "RYEM", "RYEM", True),        # eastern arable (Mazowieckie, CAPRI unit of PL91 + PL92)
     ("ES610000", "OLIV", "OLIV", False),       # Mediterranean permanent crop (Andalucia)
-    ("IR010000", "BEEF", "BULL", True),        # grassland cattle (Ireland)
+    ("IR010000", "BEEF", "BULF", True),        # grassland cattle (Ireland)
     ("NL220000", "PORK", "PIGF", True),        # intensive livestock (Gelderland)
 ])
 def test_own_price_response_in_contrasting_regions(model, reg, product, act, strict):
@@ -423,7 +423,7 @@ def test_emission_tax_in_supply_follows_capri(model):
         g1 = float(s["environmental"].loc["IR010000", "ghg_total"])
         assert g1 < 0.95 * g0
         a0, a1 = b["supply"]["IR010000"].activities, s["supply"]["IR010000"].activities
-        assert a1["BCOW"] < a0["BCOW"] and a1["DCOW"] < a0["DCOW"]
+        assert a1["SCOW"] < a0["SCOW"] and a1["DCOW"] < a0["DCOW"]
         gs = s["supply"]["IR010000"].genetics_shift
         # the nitrate supplement is adopted for cattle, not by IE04's dairy cows: CAPRI's REQSE_
         # holds crude protein as an equality (CAPRI's simulation model), and nitrate's lower protein requirement then
@@ -632,8 +632,8 @@ def test_feed_supplements_follow_capri(model):
     ge = model.data["genetics_effects"]
     rows = [(a, o, e) for t in ge.values() for (a, o), e in t.items() if o in ("LINE_Tot", "Nitr_Tot")]
     assert len(rows) > 1500
-    assert {a for a, o, e in rows} <= {"DCOW", "BCOW", "BULL", "HFRS", "CALV"}
-    assert not any(a == "BCOW" for a, o, e in rows if o == "Nitr_Tot")       # suckler cows excluded (line_nitr.gms)
+    assert {a for a, o, e in rows} <= {"DCOW", "SCOW", "BULF", "HFRS", "CALV"}
+    assert not any(a == "SCOW" for a, o, e in rows if o == "Nitr_Tot")       # suckler cows excluded (line_nitr.gms)
     for a, o, e in rows:
         assert 0 < float(e["elig_share"]) <= 1.0 + 1e-6 and float(e["cost_eur_head"]) > 0
         assert float(e["d_mann_rel"]) == 0.0 and float(e["d_crpr_rel"]) < 0
@@ -1396,8 +1396,8 @@ def test_option_costsaving_drop_follows_capri(model):
     _m = _ilu.module_from_spec(_sp); _sp.loader.exec_module(_m)
     infl = _m.deflator(2030)
     u = model.data["genetics_effects_unit"]["DE110000"]
-    assert abs(float(u[("BULL", "genet_eff")]["dsav"]) * 0.1 - drop("GENET_EFF", ("BULL", "BULH"), "BULL")) < 1e-4 * \
-        max(1.0, abs(drop("GENET_EFF", ("BULL", "BULH"), "BULL")))
+    assert abs(float(u[("BULF", "genet_eff")]["dsav"]) * 0.1 - drop("GENET_EFF", ("BULL", "BULH"), "BULF")) < 1e-4 * \
+        max(1.0, abs(drop("GENET_EFF", ("BULL", "BULH"), "BULF")))
     assert abs(float(u[("DCOW", "Nitr_Tot")]["dsav"]) - drop("Nitr_Tot", ("DCOL", "DCOH"), "DCOW")) < 1e-4 * \
         max(1.0, abs(drop("Nitr_Tot", ("DCOL", "DCOH"), "DCOW")))
     med = pd.DataFrame([(o, float(e["dsav"])) for t in model.data["genetics_effects_unit"].values()
@@ -1663,7 +1663,7 @@ def test_elasticity_provenance_is_complete():
     assert set(prov.stack().unique()) <= {
         "NO_CAPRI_VALUE", "REGIONAL_CAPRI", "PMP_CAPRI", "CAPRI_CAL_PRODUCT", "CAPRI_COUNTRY"}
     # livestock carry CAPRI's calibrated product elasticities, not literature priors
-    for a in ("DCOW", "BULL", "PIGS", "BROI"):
+    for a in ("DCOW", "BULF", "PIGS", "BROI"):
         assert (prov[a] == "CAPRI_CAL_PRODUCT").mean() > 0.9, a
 
 
@@ -3020,7 +3020,7 @@ def test_grassland_activities_and_their_fodder_balance(data):
     fb = data["fodder_balance"][reg]["FGRA"]
     u = fb["crops"]
     assert set(u) == {"GRAE", "GRAI"} and abs(u["GRAE"] / u["GRAI"] - y.at[reg, "GRAE"] / y.at[reg, "GRAI"]) < 1e-9
-    herds = data["animal_numbers"].rename(columns={"SCOW": "BCOW", "HEIF": "HFRS"})
+    herds = data["animal_numbers"].rename(columns={"HEIF": "HFRS"})
     use = sum(float(herds.at[reg, k]) * t for k, t in fb["use_t_head"].items() if k in herds.columns)
     assert abs(sum(u[c] * a.at[reg, c] for c in u) - use) < 1e-6 * use
 
@@ -3386,11 +3386,11 @@ def test_bull_heifer_split_calibrated_at_base():
     m = _fr52_baseline()
     mo = m.supply_module._models["FR520000"]
     ct = m.data["cattle_intensity"]["FR520000"]
-    assert ct["BULL"]["dyoung_rel"] > 0 and ct["BULL"]["dmann_rel"] < 0
-    assert set(getattr(mo.par, "cattle_cz", {}) or {}) >= {"BULL"} and "BULL" in (mo.ev.cattle_cols or {})
+    assert ct["BULF"]["dyoung_rel"] > 0 and ct["BULF"]["dmann_rel"] < 0
+    assert set(getattr(mo.par, "cattle_cz", {}) or {}) >= {"BULF"} and "BULF" in (mo.ev.cattle_cols or {})
     # by default (the cattle member splits on, K65, CAPRI's setting) every split gets its column - the intensity pairs,
     # the replacement heifers HFRS:rep, the calves CALV:male / female / sex - and stays at the base split
-    assert set(mo.res.last_cattle_z or {}) >= {"BULL", "HFRS", "HFRS:rep", "CALV:male", "CALV:female", "CALV:sex"}
+    assert set(mo.res.last_cattle_z or {}) >= {"BULF", "HFRS", "HFRS:rep", "CALV:male", "CALV:female", "CALV:sex"}
     for a, z in (mo.res.last_cattle_z or {}).items():
         assert abs(float(z)) < 1e-3 * max(1.0, float(m.data["animal_numbers"].at["FR520000", a.split(":")[0]])), (a, z)
     # with the member splits off only the intensity pairs carry a split, each at the base split too
@@ -3400,7 +3400,7 @@ def test_bull_heifer_split_calibrated_at_base():
         m = CAPRIModel(data_dir=str(DATA_DIR), verbose=False)
         m.run(scenario="BASELINE", regions=["FR520000"], max_outer_iter=2)
         mo = m.supply_module._models["FR520000"]
-        assert set(mo.res.last_cattle_z or {}) == {"BULL", "HFRS"}
+        assert set(mo.res.last_cattle_z or {}) == {"BULF", "HFRS"}
         for a, z in (mo.res.last_cattle_z or {}).items():
             assert abs(float(z)) < 1e-3 * max(1.0, float(m.data["animal_numbers"].at["FR520000", a.split(":")[0]])), (a, z)
     finally:
@@ -4910,13 +4910,13 @@ def test_capri_2030_animal_terms_and_land_market(data):
     pm = data["pmp_capri_2030"]
     for reg in ("DE110000", "FR520000", "NL220000"):
         g = pm[reg]
-        for a in ("DCOW", "PIGF", "BCOW"):
+        for a in ("DCOW", "PIGF", "SCOW"):
             assert g.get((a, a), 0.0) > 0, (reg, a)
             assert not any((a, c) in g for c in ("SWHE", "BARL", "GRAE", "GRAI")), (reg, a)
     # scale (Q = g / x at the model's herd, so g = Q x is the marginal-cost change per head for a 100% herd change): of
     # the order of the per-head output value (DE11 fattening pigs about 420 EUR); the first version (g = h X^2) was 100
     # to 25,000 times steeper
-    for a in ("PIGF", "DCOW", "BULL"):
+    for a in ("PIGF", "DCOW", "BULF"):
         g_ = pm["DE110000"][(a, a)]
         assert 100.0 < g_ < 30000.0, (a, g_)
     lm17, lm30 = data["land_market"], data["land_market_2030"]
@@ -5065,21 +5065,21 @@ def test_intensity_splits_at_capris_2030_point_with_manure_npk(data):
     assert di["dmann_rel"] == di0["dmann_rel_2030"] and di["share_low"] == di0["share_low_2030"]
     assert not any(str(c).endswith("_2030") for c in di.index) and "q_low_capri2030" in di.index
     assert d17["dairy_intensity"].loc["DE110000", "dmann_rel"] == di0["dmann_rel"]
-    c0, c30 = data["cattle_intensity"]["DE110000"]["BULL"], d30["cattle_intensity"]["DE110000"]["BULL"]
+    c0, c30 = data["cattle_intensity"]["DE110000"]["BULF"], d30["cattle_intensity"]["DE110000"]["BULF"]
     assert c30["dmank_rel"] == c0["dmank_rel_2030"] and c30["days_low"] == c0["days_low_2030"]
     assert "dmank_rel_2030" not in c30.index
     # the split columns' manure factors per nutrient
-    acts = ["DCOW", "BULL"]
+    acts = ["DCOW", "BULF"]
     ct = d30["cattle_intensity"]["DE110000"]
-    obj = SimpleNamespace(ev=SimpleNamespace(dairy_col=2, cattle_cols={"BULL": 3}, genet_cols={("DCOW", "GENET_YLD"): 4}),
+    obj = SimpleNamespace(ev=SimpleNamespace(dairy_col=2, cattle_cols={"BULF": 3}, genet_cols={("DCOW", "GENET_YLD"): 4}),
                           data=SimpleNamespace(dairy_intensity=di, cattle_intensity=ct,
                                                genetics_effects={("DCOW", "GENET_YLD"): {"d_mann_rel": 0.05}}))
     fN = LivestockBlock._split_manure_factors(obj, 5, acts, "N")
     fP = LivestockBlock._split_manure_factors(obj, 5, acts, "P")
     fK = LivestockBlock._split_manure_factors(obj, 5, acts, "K")
-    assert fN == [(2, "DCOW", di["dmann_rel"]), (3, "BULL", ct["BULL"]["dmann_rel"]), (4, "DCOW", 0.05)]
-    assert fP == [(2, "DCOW", di["dmanp_rel"]), (3, "BULL", ct["BULL"]["dmanp_rel"])]
-    assert fK == [(2, "DCOW", di["dmank_rel"]), (3, "BULL", ct["BULL"]["dmank_rel"])]
+    assert fN == [(2, "DCOW", di["dmann_rel"]), (3, "BULF", ct["BULF"]["dmann_rel"]), (4, "DCOW", 0.05)]
+    assert fP == [(2, "DCOW", di["dmanp_rel"]), (3, "BULF", ct["BULF"]["dmanp_rel"])]
+    assert fK == [(2, "DCOW", di["dmank_rel"]), (3, "BULF", ct["BULF"]["dmank_rel"])]
 
 
 @pytest.mark.slow
@@ -5126,7 +5126,7 @@ def test_cattle_activities_and_young_animals_per_sex_as_capri():
     assert abs(ya["calves_m"]["produce"]["DCOW"] + ya["calves_f"]["produce"]["DCOW"] - yp["calves"]["produce"]["DCOW"]) < 1e-9
     from capri_mod.supply.supply_module import RegionalSupplyModel, young_animal_table
     assert RegionalSupplyModel.use_cattle_member_splits and "calves_m" in young_animal_table()["DE110000"]
-    assert set(ya["young_m"]["use"]) == {"BULL"} and set(ya["young_f"]["use"]) == {"HFRS"}
+    assert set(ya["young_m"]["use"]) == {"BULF"} and set(ya["young_f"]["use"]) == {"HFRS"}
     assert abs(ya["calves_m"]["produce"]["DCOW"] + ya["calves_f"]["produce"]["DCOW"] - 0.8086492838767341) < 1e-9
     ct = pd.read_csv(DATA_DIR / "2017" / "supply" / "cattle_intensity.csv")
     assert set(ct.split) == {"int", "rep", "male", "female", "sex"}
@@ -5163,9 +5163,9 @@ def test_young_animals_take_capris_2030_coefficients_at_the_2030_market_year(dat
             x = {m: float(h.at[reg, m]) * tr.factor("herds", m, 2030, region=reg) for m in set(b["produce"]) | set(b["use"])}
             net = sum(c * x[m] for m, c in b["produce"].items()) - sum(c * x[m] for m, c in b["use"].items())
             assert "HFRS" in x and abs(net - b["base_net_export"]) < 1e-6 * max(1.0, abs(b["base_net_export"])), (reg, g, net)
-    assert abs(t30["ES410000"]["calves_m"]["produce"]["BCOW"] - 0.45697616479650037) < 1e-6   # model heads: 2017 x the factor
-    assert abs(t17["ES410000"]["calves_m"]["produce"]["BCOW"] - 0.42276924838478996) < 1e-9
-    assert t30["FR520000"]["calves_m"]["produce"]["BCOW"] < t17["FR520000"]["calves_m"]["produce"]["BCOW"]
+    assert abs(t30["ES410000"]["calves_m"]["produce"]["SCOW"] - 0.45697616479650037) < 1e-6   # model heads: 2017 x the factor
+    assert abs(t17["ES410000"]["calves_m"]["produce"]["SCOW"] - 0.42276924838478996) < 1e-9
+    assert t30["FR520000"]["calves_m"]["produce"]["SCOW"] < t17["FR520000"]["calves_m"]["produce"]["SCOW"]
     eu = [r for r in t30 if r[:2] not in ("NO", "UK", "TR", "AL", "MK", "ME", "RS", "BA", "XK", "CH")]
     for g in ("calves_m", "calves_f"):
         prod = sum(t30[r][g]["base_net_export"] for r in eu if g in t30[r])
@@ -5174,9 +5174,9 @@ def test_young_animals_take_capris_2030_coefficients_at_the_2030_market_year(dat
     old = getattr(cur, "market_year", None)
     try:
         cur.market_year = 2030
-        assert young_animal_table()["ES410000"]["calves_m"]["produce"]["BCOW"] == t30["ES410000"]["calves_m"]["produce"]["BCOW"]
+        assert young_animal_table()["ES410000"]["calves_m"]["produce"]["SCOW"] == t30["ES410000"]["calves_m"]["produce"]["SCOW"]
         cur.market_year = None
-        assert young_animal_table()["ES410000"]["calves_m"]["produce"]["BCOW"] == t17["ES410000"]["calves_m"]["produce"]["BCOW"]
+        assert young_animal_table()["ES410000"]["calves_m"]["produce"]["SCOW"] == t17["ES410000"]["calves_m"]["produce"]["SCOW"]
     finally:
         cur.market_year = old
 
@@ -5198,8 +5198,8 @@ def test_manure_per_head_takes_capris_2030_coefficients_at_the_2030_market_year(
     from capri_mod.data.definitions import is_eu
     from capri_mod.data import inputs as I
     n30, n17 = manure_coef_table("N", 2030), manure_coef_table("N", 2017)
-    assert n17.at["FR520000", "BCOW"] == data["livestock_manure_n_coef"].at["FR520000", "BCOW"]
-    assert abs(n30.at["FR520000", "BCOW"] - 65.1589345506685) < 1e-6 and abs(n17.at["FR520000", "BCOW"] - 68.5746459752) < 1e-6
+    assert n17.at["FR520000", "SCOW"] == data["livestock_manure_n_coef"].at["FR520000", "SCOW"]
+    assert abs(n30.at["FR520000", "SCOW"] - 65.1589345506685) < 1e-6 and abs(n17.at["FR520000", "SCOW"] - 68.5746459752) < 1e-6
     assert abs(n30.at["FR520000", "DCOW"] - 144.786141737975) < 1e-6
     tr = BaselineTrajectory.from_file(str(DATA_DIR / "scenarios" / "capri_ref_2030"))
     h = data["animal_numbers"]
@@ -5232,7 +5232,7 @@ def test_cattle_heads_are_capris_herds_of_every_activity_they_hold(data):
     HERD): bulls 20.14 + 46.86, heifers 16.10 + 30.34 + 414.72 (thousand head); SK02's 18.65 replacement heifers. The
     totals stay CAPRI's: FR52's heifers excrete CAPRI's 2017 HEIF and HEIR LEVL x MANN, 21,776 t N."""
     h = data["animal_numbers"]
-    assert abs(h.at["FR520000", "BULL"] - (20.1380072854242 + 46.8626792692183)) < 1e-9
+    assert abs(h.at["FR520000", "BULF"] - (20.1380072854242 + 46.8626792692183)) < 1e-9
     assert abs(h.at["FR520000", "HFRS"] - (16.096323226091 + 30.3380367570865 + 414.721754360918)) < 1e-9
     assert abs(h.at["SK020000", "HFRS"] - 18.6524037673613) < 1e-9
     for reg in ("SK010000", "SK020000", "SK030000", "SK040000"):
@@ -5251,7 +5251,7 @@ def test_labour_accounts_and_set_aside_as_capri(data):
     import types
     from capri_mod.model import _labour_table, _set_aside_table
     reg = "DE110000"
-    x = pd.concat([data["areas"].loc[reg], data["animal_numbers"].rename(columns={"SCOW": "BCOW", "HEIF": "HFRS"}).loc[reg]])
+    x = pd.concat([data["areas"].loc[reg], data["animal_numbers"].rename(columns={"HEIF": "HFRS"}).loc[reg]])
     x = x[~x.index.duplicated()]
     res = {reg: types.SimpleNamespace(activities=x)}
     d17 = dict(data, market_year=2017)
@@ -5587,7 +5587,7 @@ def test_3nop_from_capris_digestibility_table():
     assert abs(G.nop_ch4_rel(32.9, 4.2) + (32.36 + 0.282 * 19.5) / 100) < 1e-12
     s = pd.read_csv(DATA_DIR / "2017" / "abatement" / "mitigation" / "supplement_effects.csv")
     n = s[s.option == "3NOP_Tot"]
-    assert set(n.animal) == {"DCOW", "BCOW"} and len(n) > 400
+    assert set(n.animal) == {"DCOW", "SCOW"} and len(n) > 400
     # 25% to 57% (median 35%): the concentrate-rich rations of CAPRI's data in HR, CY, MT have the lowest fibre
     assert n.ch4ent_rel.between(-0.60, -0.20).all() and (n.shr_of_dm == 0.0009).all()
     assert (n[["d_ener_rel", "d_crpr_rel", "d_drmn_rel", "d_mann_rel", "dsav"]] == 0).all().all()
@@ -5907,7 +5907,7 @@ def test_milk_for_feeding_is_capris_balance(model):
     mo = pm.supply_module._models["ES410000"]
     assert mo.res.nlp_ok
     rec = mo.data.fodder_balance["FCOM"]
-    assert rec["producers"] == pytest.approx({"BCOW": 0.486934867647202, "DCOW": 0.064148785209714}, rel=1e-9)
+    assert rec["producers"] == pytest.approx({"SCOW": 0.486934867647202, "DCOW": 0.064148785209714}, rel=1e-9)
     assert rec["value_eur_t"] == pytest.approx(152.975592716429 / 1.2772, rel=1e-3)
     lab = list(mo.ev.aug_labels)
     assert {"fodder_FCOM", "fodder_FSGM"} <= set(lab) and {"FCOM", "FSGM"} <= set(mo.ev.fodder_le)

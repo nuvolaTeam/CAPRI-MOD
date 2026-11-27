@@ -5,9 +5,9 @@ IBUL, IHEI, ICOW per 1000 head of the using activity) equal young animals
 available, produced as outputs of other activities (YCAM, YCAF, YBUL, YHEI,
 YCOW). Aggregated to the model's cattle activities with CAPRI's 2017 herd
 weights (LEVL), three balances per region:
-  calves_m, calves_f   produced by DCOW, BCOW (YCAM, YCAF)  used by CALV (ICAM, ICAF)
-  young_m, young_f     produced by CALV (YBUL, YHEI)        used by BULL (IBUL), HFRS (IHEI)
-  cows                 produced by HFRS (YCOW)              used by DCOW, BCOW (ICOW)
+  calves_m, calves_f   produced by DCOW, SCOW (YCAM, YCAF)  used by CALV (ICAM, ICAF)
+  young_m, young_f     produced by CALV (YBUL, YHEI)        used by BULF (IBUL), HFRS (IHEI)
+  cows                 produced by HFRS (YCOW)              used by DCOW, SCOW (ICOW)
 (per sex since 22 October 2026, as CAPRI; calves and young cattle were pooled before)
 Coefficients are per MODEL head: CAPRI's regional flow of the young animal (LEVL x
 coefficient over its activities) divided by the model's head count of the activity, as
@@ -42,7 +42,7 @@ def _read_csv(*a, **k):
 _ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_ROOT))
 from capri_mod.data.nested_tables import read_young_animals, write_young_animals  # noqa: E402
-MAP = {"DCOW": "DCOW", "SCOW": "BCOW", "BULF": "BULL", "HEIF": "HFRS", "HEIR": "HFRS",
+MAP = {"DCOW": "DCOW", "SCOW": "SCOW", "BULF": "BULF", "HEIF": "HFRS", "HEIR": "HFRS",
        "CAMF": "CALV", "CAFF": "CALV", "CAMR": "CALV", "CAFR": "CALV",
        "SOWS": "PIGS", "PIGF": "PIGF", "SHGM": "SHGM", "SHGF": "SHGF"}
 #: two groupings, two files:
@@ -99,7 +99,7 @@ def build(dest_name: str) -> None:
     import importlib.util as _iu
     _sp = _iu.spec_from_file_location("_mr", _ROOT / "tools" / "lib" / "_model_regions.py")
     _mr = _iu.module_from_spec(_sp); _sp.loader.exec_module(_mr)
-    HCOL = {"DCOW": "DCOW", "BCOW": "SCOW", "BULL": "BULL", "HFRS": "HEIF", "CALV": "CALV", "PIGS": "PIGS", "PIGF": "PIGF",
+    HCOL = {"DCOW": "DCOW", "SCOW": "SCOW", "BULF": "BULF", "HFRS": "HEIF", "CALV": "CALV", "PIGS": "PIGS", "PIGF": "PIGF",
             "SHGM": "SHGM", "SHGF": "SHGF"}
 
     # CAPRI regions per model region through the shared groups (splits, merges, renamed regions):
@@ -138,8 +138,8 @@ def build(dest_name: str) -> None:
     if _old and _old.exists():
         md = _read_csv(_ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
         L30 = defaultdict(float)
-        SUB = {"DCOL": "DCOW", "DCOH": "DCOW", "BULL": "BULL", "BULH": "BULL", "HEIL": "HFRS", "HEIH": "HFRS", "HEIR": "HFRS",
-               "SCOW": "BCOW", "CAMR": "CALV", "CAFR": "CALV", "CAMF": "CALV", "CAFF": "CALV"}
+        SUB = {"DCOL": "DCOW", "DCOH": "DCOW", "BULL": "BULF", "BULH": "BULF", "HEIL": "HFRS", "HEIH": "HFRS", "HEIR": "HFRS",
+               "SCOW": "SCOW", "CAMR": "CALV", "CAFR": "CALV", "CAMF": "CALV", "CAFF": "CALV"}
         for r in md[md["item"] == "LEVL"].itertuples():
             if r.activity in SUB:
                 L30[(r.region, SUB[r.activity])] += float(r.value)     # the model's regions are CAPRI's units

@@ -35,7 +35,7 @@ ACTIVITIES = {
     "OCER": ["OCER"], "RAPE": ["RAPE"], "SUNF": ["SUNF"], "SOYA": ["SOYA"], "PULS": ["PULS"], "POTA": ["POTA"],
     "SUGB": ["SUGB"], "MAIF": ["MAIF"], "OFAR": ["OFAR"], "GRAE": ["GRAE"], "GRAI": ["GRAI"], "FALL": ["FALL"],
     "VSET": ["VSET"], "OLIV": ["OLIV"], "WINE": ["TWIN"], "OVEG": ["OVEG"], "TOMA": ["TOMA"], "APPL": ["APPL"],
-    "DCOW": ["DCOW"], "BCOW": ["SCOW"], "BULL": ["BULL", "BULH"], "HFRS": ["HEIL", "HEIH", "HEIR"],
+    "DCOW": ["DCOW"], "SCOW": ["SCOW"], "BULF": ["BULL", "BULH"], "HFRS": ["HEIL", "HEIH", "HEIR"],
     "CALV": ["CAMF", "CAFF", "CAMR", "CAFR"], "PIGF": ["PIGF"], "PIGS": ["SOWS"], "SHGM": ["SHGM"], "SHGF": ["SHGF"],
     "LAYS": ["HENS"], "BROI": ["POUF"]}
 #: the model's market products and CAPRI's

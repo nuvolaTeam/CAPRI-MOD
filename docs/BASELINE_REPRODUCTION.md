@@ -90,8 +90,8 @@ Each step is what CAPRI does; the code is in `capri_mod/projection/` and `capri_
 
 ## Findings (October 2026)
 
-- **Fattening cattle are a unit difference, not an error.** The model's BULL counts CAPRI's low-intensity bull herd
-  (CAPREG), its HFRS the fattening heifers' herd, while CAPRI's 2030 levels are activity levels of all fattening
+- **Fattening cattle are a unit difference, not an error.** The model's bulls (BULL, BULF since 27 November 2026) counted CAPRI's low-intensity
+  bull herd (CAPREG) and its HFRS the fattening heifers' herd until KNOWN_ISSUES K180 (18 November 2026), while CAPRI's 2030 levels are activity levels of all fattening
   bulls (BULF) and heifers (HEIF + HEIR). The per-head coefficients are CAPRI's totals over the model's heads, so
   totals and relative changes are consistent. The check therefore compares growth 2017-2030; in the 13 October table
   bulls grow 13.8 points and heifers 8.7 points more than in CAPRI, fattened pigs and broilers within 5.

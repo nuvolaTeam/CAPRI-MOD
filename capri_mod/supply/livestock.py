@@ -182,7 +182,7 @@ class LivestockBlock:
 
     def _cattle_columns(self, Qa, ca, Aa, ba, start, labels, n):
         """One column z per split of a cattle animal into CAPRI's activities (1000 stalls moved from one CAPRI
-        activity to another, CATTLE_SPLIT_MEMBERS): the intensity pairs (BULL: BULL/BULH; HFRS: HEIL/HEIH, the port of CAPRI's bull and heifer splits),
+        activity to another, CATTLE_SPLIT_MEMBERS): the intensity pairs (BULF: BULL/BULH; HFRS: HEIL/HEIH, the port of CAPRI's bull and heifer splits),
         the replacement heifers (HFRS:rep, HEIR against HEIH) and the calves (CALV:male CAMF against CAMR, CALV:female
         CAFF against CAFR). As the dairy split: manure-driven rows x (MANN per stall, a - b) / average; the feed
         block's requirement rows (feeding inside); bounds a = s_a X + z >= 0 and b = s_b X - (sum of the z taking from

@@ -150,12 +150,23 @@ COMMENT ON TABLE model_activity_classes IS 'the model''s activity classes (refac
 
 -- file: capri_data/codes/model_cattle_splits.csv
 CREATE TABLE model_cattle_splits (
-    split VARCHAR PRIMARY KEY,             -- the model's animal and split (BULL, HFRS:rep, CALV:male, ...)
+    split VARCHAR PRIMARY KEY,             -- the model's animal and split (BULF, HFRS:rep, CALV:male, ...)
     gains VARCHAR NOT NULL REFERENCES capri_maact (code),
     gives VARCHAR NOT NULL REFERENCES capri_maact (code),
     source VARCHAR NOT NULL
 );
 COMMENT ON TABLE model_cattle_splits IS 'CAPRI''s cattle activities inside the model''s animals (refactor stage 3, N6): per split the CAPRI activity that gains the stalls and the one that gives them up; a declared table, checked against CAPRI''s MAACT and SplitActs by build_code_lists';
+
+-- file: capri_data/codes/model_codes_renamed.csv
+CREATE TABLE model_codes_renamed (
+    old VARCHAR PRIMARY KEY,               -- the model's code until the rename
+    new VARCHAR NOT NULL REFERENCES model_activities (code),
+    renamed VARCHAR NOT NULL,              -- the date of the rename (ISO)
+    unambiguous INTEGER NOT NULL CHECK (unambiguous IN (0, 1)),   -- 1: no current code shares the old one
+    capri_beside VARCHAR,                  -- CAPRI's codes beside which the old code is CAPRI's own (;-separated)
+    source VARCHAR NOT NULL
+);
+COMMENT ON TABLE model_codes_renamed IS 'the model''s codes renamed (the cattle aggregates under CAPRI''s codes, 27 November 2026, register DEP-9), so the check tools and the results browser read a run written before a rename with the current codes (capri_mod/data/renamed_codes.py); a declared table';
 
 -- file: capri_data/codes/model_price_follows.csv
 CREATE TABLE model_price_follows (

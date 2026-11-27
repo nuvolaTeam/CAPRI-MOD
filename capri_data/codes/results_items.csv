@@ -88,9 +88,9 @@ fert_dist,excr_kg_ha,rows,,,,,
 fert_dist,mine_cap_kg_ha,rows,,,,,
 fert_dist,mine_kg_ha,rows,,,,,
 fert_npk,t,rows,,,,,
-labour,LABF,rows,GROF,LABF,,million hours,"baseline/labour_ageline.gms l. 181: GROF LABT = sum of LABT x LEVL x 0.001; simini_21730 DATA DE110000.GROF.LABT (LABF, family labour: the same sum of LABF)"
-labour,LABP,rows,GROF,LABP,,million hours,"baseline/labour_ageline.gms l. 181: GROF LABT = sum of LABT x LEVL x 0.001; simini_21730 DATA DE110000.GROF.LABT (LABP, paid labour: the same sum of LABP)"
-labour,LABT,rows,GROF,LABT,,million hours,baseline/labour_ageline.gms l. 181: GROF LABT = sum of LABT x LEVL x 0.001; simini_21730 DATA DE110000.GROF.LABT
+labour,LABF,rows,GROF,LABF,,million hours,"family labour: the sum over activities of LABF x LEVL x 0.001 (hours per unit x 1000 units), as LABT"
+labour,LABP,rows,GROF,LABP,,million hours,"paid labour: the sum over activities of LABP x LEVL x 0.001 (hours per unit x 1000 units), as LABT"
+labour,LABT,rows,GROF,LABT,,million hours,"labour input - total (sets.gms l. 4186): the sum over activities of LABT x LEVL x 0.001 (hours per ha or head x 1000 ha or head), the sum CAPRI checks in a commented line, baseline/labour_ageline.gms l. 181 (its base total is its data, l. 180); simini_21730 DATA DE110000.GROF.LABT"
 luc,ARTART,rows,ARTART,LEVL,,1000 ha (changes: per year),"DATA(RU,transition,'LEVL'): the region's land-use change (capri_mod/environmental/luc.py, CAPRI's LUC matrix); CAPRI's 2030 GD reference, DE110000: CRPFOR 0.0697, GRSCRP 1.430, the model's the same"
 luc,ARTCRP,rows,ARTCRP,LEVL,,1000 ha (changes: per year),"DATA(RU,transition,'LEVL'): the region's land-use change (capri_mod/environmental/luc.py, CAPRI's LUC matrix); CAPRI's 2030 GD reference, DE110000: CRPFOR 0.0697, GRSCRP 1.430, the model's the same"
 luc,ARTFOR,rows,ARTFOR,LEVL,,1000 ha (changes: per year),"DATA(RU,transition,'LEVL'): the region's land-use change (capri_mod/environmental/luc.py, CAPRI's LUC matrix); CAPRI's 2030 GD reference, DE110000: CRPFOR 0.0697, GRSCRP 1.430, the model's the same"

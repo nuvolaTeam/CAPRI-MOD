@@ -319,7 +319,7 @@ class ProjectionModule:
         return data, report
 
     #: animals whose output per head follows their projected yield
-    LIVESTOCK_YIELD = ("DCOW", "BCOW", "BULL", "HFRS", "CALV", "SHGM", "SHGF", "PIGS", "PIGF", "LAYS", "BROI")
+    LIVESTOCK_YIELD = ("DCOW", "SCOW", "BULF", "HFRS", "CALV", "SHGM", "SHGF", "PIGS", "PIGF", "LAYS", "BROI")
     #: breeding.gms requirement functions of a 600 kg dairy cow at 4% fat (as tools/build/build_genetics_effects.py)
     _NEM, _NEL_KG = param("REQ_NEM"), param("REQ_NEL_KG")
     _CRPR_KG, _CRPR_FIX = param("REQ_CRPR_KG"), param("REQ_CRPR_FIX")

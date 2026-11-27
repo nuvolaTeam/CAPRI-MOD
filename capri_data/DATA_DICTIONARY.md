@@ -19,7 +19,7 @@ Files are under `capri_data/<base_year>/<category>/` (only `2017/` exists; `capr
 |---|---|---|---|
 | `base_areas.csv` | base-year crop area by region and crop activity (1000 ha) | CAPRI 2017 regional results (capreg DATA2 LEVL; `tools/build/build_capri_base.py`) | 221 × 34 (all crop activities and OCRO, OIND, NURS, FLOW) |
 | `yields.csv` | yield per ha (crops, t/ha; GRAS fresh matter kg/ha, converted at load) or per model head (animals: CAPRI's YILD / 1000, t of milk or meat; sows and hens in CAPRI's output unit / 1000) by region and activity | CAPRI 2017 regional results; crop columns rebuilt in the removal of synthetic data (`tools/build/build_crop_economics_2017.py`); animal columns from CAPRI's YILD on 23 October 2026 (`tools/build/build_animal_yields.py`; the load-time unit rescaling was removed) | 221 × 46 |
-| `animal_numbers.csv` | herds by region (1000 head) | CAPRI 2017 regional results, DATA2 HERD (`tools/build/build_capri_base.py`); per-head coefficients are CAPRI's totals over these heads | 221 × 12: `DCOW`, `SCOW`, `COWS`, `BULL`, `HEIF`, `CALV`, `PIGS` (breeding sows), `PIGF` (fattening pigs = census pigs − sows; CAPRI's PIGF herd where CAPRI has no census total: DEA20000, DEB10000, FI200000), `HENS`, `POUL`, `SHGM`, `SHGF` (CAPRI's HERD) |
+| `animal_numbers.csv` | herds by region (1000 head) | CAPRI 2017 regional results, DATA2 HERD (`tools/build/build_capri_base.py`); per-head coefficients are CAPRI's totals over these heads | 221 × 12: `DCOW`, `SCOW`, `COWS`, `BULF`, `HEIF`, `CALV`, `PIGS` (breeding sows), `PIGF` (fattening pigs = census pigs − sows; CAPRI's PIGF herd where CAPRI has no census total: DEA20000, DEB10000, FI200000), `HENS`, `POUL`, `SHGM`, `SHGF` (CAPRI's HERD) |
 | `variable_costs.csv` | variable cost per activity (EUR/ha) | CAPRI DATA2 TOIN (the removal of synthetic data for crops; `tools/build/build_crop_economics_2017.py`, `build_shg_split.py`) | 221 × 46 |
 | `crop_premium.csv` | CAP premium per region and model crop (EUR/ha) | CAPRI DATA2 PRME (`tools/build/build_crop_economics_2017.py`) | 221 × 34 |
 | `land_availability.csv` | land by type (1000 ha): `ARABLE`, `PERMANENT`, `GRASSLAND`, `FALLOW` (`OTHER_AG` dropped on 27 October 2026: no builder) | CAPRI 2017 regional results (`tools/build/build_capri_base.py`) | 221 × 4 |
@@ -80,8 +80,8 @@ Model activity codes (`capri_mod/data/definitions.py`):
 | `OCER` | other cereals | `OFOD` | other fodder crops |
 | `PARI` | paddy rice (market product: milled rice) | `SETA` | set-aside |
 | `OCRO` | other marketable crops | `DCOW` | dairy cows |
-| `OIND` | other industrial crops | `BCOW` | suckler cows |
-| `NURS` | nursery plants | `BULL` | bulls / fattening cattle |
+| `OIND` | other industrial crops | `SCOW` | suckler cows (CAPRI's SCOW; BCOW until 27 November 2026) |
+| `NURS` | nursery plants | `BULF` | male adult fattening (CAPRI's aggregate BULF = BULL + BULH; BULL until 27 November 2026) |
 | `FLOW` | flowers | `HFRS` | heifers |
 | `POTA` | potatoes | `CALV` | calves |
 | `SUGB` | sugar beet | `SHGM` | sheep and goats for milk |

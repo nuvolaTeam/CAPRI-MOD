@@ -1032,6 +1032,7 @@ INSERT INTO code_data_status VALUES
   ('capri_mod/market/use_ad.py', 'use_function', 0.05, 'numerical', 'keep', NULL, 'floor of the dairy price ratio (5% of base) in the dairy feed factor, as DemandMixin.demand_response (the market system''s use side)'),
   ('capri_mod/market/inputs.py', 'REPO_DATA', 2.0, 'technical', 'keep', NULL, 'parent-directory depth of the repository path'),
   ('capri_mod/data/inputs.py', 'REPO_DATA', 2.0, 'technical', 'keep', NULL, 'parent-directory depth of the repository path'),
+  ('capri_mod/data/renamed_codes.py', '_FILE', 2.0, 'technical', 'keep', NULL, 'the repository root: two folders above this module (parents[2])'),
   ('capri_mod/market/supply.py', 'SupplyMixin._yani_clear', -50.0, 'numerical', 'keep', NULL, 'default bounds of the young-animal price ratio when the state gives none'),
   ('capri_mod/market/supply.py', 'SupplyMixin._yani_clear', 50.0, 'numerical', 'keep', NULL, 'default bounds of the young-animal price ratio when the state gives none'),
   ('capri_mod/market/supply.py', 'SupplyMixin.supply_response', 0.2, 'numerical', 'keep', NULL, 'floor of the last-seen price ratio in the supply anticipation'),

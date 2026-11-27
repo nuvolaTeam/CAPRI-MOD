@@ -45,12 +45,12 @@ SUPPLY17 = ROOT / "capri_data" / "2017" / "supply"
 OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply"
 TRAJ = ROOT / "capri_data" / "scenarios" / "capri_ref_2030"
 #: CAPRI's 2030 animal activities (MAACT) -> the model's animals
-MAP = {"DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "BCOW", "BULL": "BULL", "BULH": "BULL",
+MAP = {"DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "SCOW", "BULL": "BULF", "BULH": "BULF",
        "HEIL": "HFRS", "HEIH": "HFRS", "HEIR": "HFRS", "CAMF": "CALV", "CAFF": "CALV", "CAMR": "CALV", "CAFR": "CALV",
        "SOWS": "PIGS", "PIGF": "PIGF", "SHGM": "SHGM", "SHGF": "SHGF"}
 #: the model's animals -> their column in the model's herd table (capri_mod/data/loaders.load_regional_animal_numbers:
 #: the model's codes, the column capri_mod/projection/projection_module.py projects)
-HCOL = {"DCOW": "DCOW", "BCOW": "BCOW", "BULL": "BULL", "HFRS": "HFRS", "CALV": "CALV", "PIGS": "PIGS", "PIGF": "PIGF",
+HCOL = {"DCOW": "DCOW", "SCOW": "SCOW", "BULF": "BULF", "HFRS": "HFRS", "CALV": "CALV", "PIGS": "PIGS", "PIGF": "PIGF",
         "SHGM": "SHGM", "SHGF": "SHGF"}
 #: the balances (produced items, used items), as tools/build/build_young_animals.py
 BAL_BY_SEX = {"calves_m": ({"YCAM"}, {"ICAM"}), "calves_f": ({"YCAF"}, {"ICAF"}),

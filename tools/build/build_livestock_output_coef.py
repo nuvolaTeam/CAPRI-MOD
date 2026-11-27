@@ -104,8 +104,8 @@ def build_product_values_by_market(dump_dir: Path) -> pd.DataFrame:
 #: BULH) are excluded because they double-count their parent activity.
 CAPRI_TO_MODEL = {
     "DCOW": "DCOW",
-    "SCOW": "BCOW",
-    "BULF": "BULL",
+    "SCOW": "SCOW",
+    "BULF": "BULF",
     "HEIF": "HFRS", "HEIR": "HFRS",
     "CAMF": "CALV", "CAFF": "CALV", "CAMR": "CALV", "CAFR": "CALV",
     "SOWS": "PIGS", "PIGF": "PIGF",   # PIGS = sows (with piglets to 20 kg), PIGF = fattening pigs (CAPRI's split)

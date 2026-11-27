@@ -820,7 +820,7 @@ class RunScenarioBlock:
                 _sr_ = supply_results or {}
                 _herd = {a_: float(sum(float(getattr(x_, "activities", pd.Series(dtype=float)).get(a_, 0.0))
                                        for r_, x_ in _sr_.items() if _is_eu(r_)))
-                         for a_ in ("DCOW", "BCOW", "BULL", "HFRS", "CALV", "PIGF", "PIGS", "BROI", "LAYS", "SHGM", "SHGF")}
+                         for a_ in ("DCOW", "SCOW", "BULF", "HFRS", "CALV", "PIGF", "PIGS", "BROI", "LAYS", "SHGM", "SHGF")}
                 _dlh = self.market_module.ev.dairy_last or {}
                 _hist.append({"it": outer_iter + 1,
                               "signal": price_signal.astype(float).to_dict(),
@@ -833,7 +833,7 @@ class RunScenarioBlock:
                               "milk_ms": {k_: {kk: float(vv) for kk, vv in v_.items()} for k_, v_ in (_dlh.get("ms_price_ratio") or {}).items()},
                               "herd": _herd,
                               "herd_regional": {r_: {a_: round(float(getattr(x_, "activities", pd.Series(dtype=float)).get(a_, 0.0)), 4)
-                                                     for a_ in ("BCOW", "DCOW", "CALV", "BULL", "HFRS", "GRAE", "GRAI", "MAIF", "OFAR", "ROOF")}
+                                                     for a_ in ("SCOW", "DCOW", "CALV", "BULF", "HFRS", "GRAE", "GRAI", "MAIF", "OFAR", "ROOF")}
                                                 for r_, x_ in _sr_.items()}})
                 # the regions whose jump check acted at this iteration (supply.nlp_jump_check, K79): the largest move, the
                 # starts solved, the one kept and the objectives

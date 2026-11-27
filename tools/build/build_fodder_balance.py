@@ -42,7 +42,7 @@ def main() -> None:
     areas = _read_csv(data / "supply" / "base_areas.csv", index_col=0)
     herds = _read_csv(data / "supply" / "animal_numbers.csv", index_col=0)
     # The raw file uses CAPRI-style names (SCOW, HEIF, SHGO); the model and the rations
-    # use BCOW, HFRS, SHGM and SHGF (split from SHGO by tools/build/build_shg_split.py). Without the loader's aliases suckler cows, heifers and sheep
+    # use SCOW, HFRS, SHGM and SHGF (split from SHGO by tools/build/build_shg_split.py). Without the loader's aliases suckler cows, heifers and sheep
     # were silently left out of every fodder balance (their fodder tied to no land).
     import sys as _sys
     _sys.path.insert(0, str(_ROOT))

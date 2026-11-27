@@ -3000,7 +3000,7 @@
    "catalogue_note": "Sweden's RD expert data, the measures' money by NUTS 2 region and year (rd_spend_2007_2013_se.gdx). (not re-checked)"
   },
   "capri_data/2017/supply/animal_numbers.csv": {
-   "description": "herd sizes 2017: CAPRI's HERD item summed over the CAPRI activities each model animal holds (build_capri_base.py HERD_MAP; BULL = CAPRI's BULL + BULH, HEIF = HEIL + HEIH + HEIR, the model's HFRS, since 18 November 2026, KNOWN_ISSUES K180; COWS = DCOW + SCOW; PIGS = CAPRI's SOWS herd, PIGF = the PIGS census less the sows; OANI = CAPRI's LEVL of the other animals, an index, the unit of their per-unit data, since 26 November 2026, KNOWN_ISSUES K207); the loader renames SCOW, HEIF, HENS, POUL (loaders.HERD_ALIASES)",
+   "description": "herd sizes 2017: CAPRI's HERD item summed over the CAPRI activities each model animal holds (build_capri_base.py HERD_MAP; BULF = CAPRI's BULL + BULH, its aggregate BULF, HEIF = HEIL + HEIH + HEIR, the model's HFRS, since 18 November 2026, KNOWN_ISSUES K180; COWS = DCOW + SCOW; PIGS = CAPRI's SOWS herd, PIGF = the PIGS census less the sows; OANI = CAPRI's LEVL of the other animals, an index, the unit of their per-unit data, since 26 November 2026, KNOWN_ISSUES K207); the loader renames HEIF, HENS, POUL (loaders.HERD_ALIASES)",
    "kind": "base",
    "vintage": "2017",
    "domain": "supply",
@@ -3162,7 +3162,7 @@
     "nature": "capri",
     "builder": "build_cattle_intensity"
    },
-   "catalogue_note": "CAPRI's low/high-intensity fattening bulls and heifers per model region and animal (BULL, HFRS): stall shares, per-stall relative differences (manure N, beef, young animals, energy, protein, dry matter), PMP curvature of the stall shift; tools/build/build_cattle_intensity.py, Sprint 7c.; q_<x>_capri2030 / _recipe2030: the 2030 calibration's curvature (tools/build/build_intensity_q_2030.py, 22 October 2026); splits int / rep (HEIR) / male / female / sex (calves) since 22 October 2026 (column split) (not re-checked)"
+   "catalogue_note": "CAPRI's low/high-intensity fattening bulls and heifers per model region and animal (BULF, HFRS): stall shares, per-stall relative differences (manure N, beef, young animals, energy, protein, dry matter), PMP curvature of the stall shift; tools/build/build_cattle_intensity.py, Sprint 7c.; q_<x>_capri2030 / _recipe2030: the 2030 calibration's curvature (tools/build/build_intensity_q_2030.py, 22 October 2026); splits int / rep (HEIR) / male / female / sex (calves) since 22 October 2026 (column split) (not re-checked)"
   },
   "capri_data/2017/supply/cover_crops.csv": {
    "description": "CAPRI's winter cover (catch) crops, CATC, per model region: 2030 level, cost, N fixation, winter cover shares. (tools/build/build_cover_crops.py)",
@@ -3787,7 +3787,7 @@
    "catalogue_note": "Rebuilt from estnlp PELA 2005 with CAPRI's dampening rule. The previous file was keyed by CAPRI region codes (228 rows, only 107 resolving to model regions) and was clipped at 4.5 rather than dampened, understating 270 cells. (not re-checked)"
   },
   "capri_data/2017/supply/variable_costs.csv": {
-   "description": "input costs 2017: crops CAPRI's TOIN level-weighted per ha (build_crop_economics_2017.py); DCOW, BULL, PIGF, OANI CAPRI's TOIN per CAPRI level unit (build_capri_base.intensive_values); SHGM, SHGF tools/lib/_sheep_goat.costs",
+   "description": "input costs 2017: crops CAPRI's TOIN level-weighted per ha (build_crop_economics_2017.py); DCOW, BULF (CAPRI's BULL), PIGF, OANI CAPRI's TOIN per CAPRI level unit (build_capri_base.intensive_values); SHGM, SHGF tools/lib/_sheep_goat.costs",
    "kind": "coefficients",
    "vintage": "2017",
    "domain": "supply",
@@ -3804,7 +3804,7 @@
     "builder": "build_crop_economics_2017"
    },
    "notes": [
-    "Costs per ha (crops) or per head (some animals) as CAPRI's TOIN, LEVL-weighted over the crop's CAPRI activities, for the 221 regional units, with the member-state fallback. The animal columns DCOW, BULL, PIGF and OANI come from TOIN and SHGM/SHGF from tools/lib/_sheep_goat. BCOW, HFRS, CALV, PIGS, LAYS and BROI are blank, because animal costs come from livestock_cost_coef.csv. TOIN is CAPRI's total intermediate input, and CAPRI defines GVAP = TOOU - TOIN per activity. Read by the model (loaders.load_variable_costs[_regional], supply_module._region_costs). (checked 2026-10-29)"
+    "Costs per ha (crops) or per head (some animals) as CAPRI's TOIN, LEVL-weighted over the crop's CAPRI activities, for the 221 regional units, with the member-state fallback. The animal columns DCOW, BULF (CAPRI's BULL), PIGF and OANI come from TOIN and SHGM/SHGF from tools/lib/_sheep_goat. SCOW, HFRS, CALV, PIGS, LAYS and BROI are blank, because animal costs come from livestock_cost_coef.csv. TOIN is CAPRI's total intermediate input, and CAPRI defines GVAP = TOOU - TOIN per activity. Read by the model (loaders.load_variable_costs[_regional], supply_module._region_costs). (checked 2026-10-29)"
    ],
    "catalogue_note": "Region x activity matrix, used per-region by the supply model. Crop-specific via CAPRI TOIN-ratio redistribution (group area-weighted means preserved). Built by tools/build/build_crop_economics_2017.py from CAPRI's input costs; the 39 cells calibrated to a +50 EUR/ha margin in an earlier version (sources/residual_cost_calibration.json, removed 27 October 2026) no longer exist. (not re-checked)"
   },
@@ -6948,6 +6948,19 @@
    "columns": 4,
    "read_by_model": [
     "capri_mod/data/definitions.py"
+   ],
+   "origin": {
+    "nature": "declared"
+   }
+  },
+  "capri_data/codes/model_codes_renamed.csv": {
+   "description": "the model's codes renamed (the cattle aggregates under CAPRI's codes, 27 November 2026, register DEP-9), so the check tools and the results browser read a run written before a rename with the current codes (capri_mod/data/renamed_codes.py); a declared table",
+   "kind": "structure",
+   "rows": 2,
+   "columns": 6,
+   "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/data/renamed_codes.py"
    ],
    "origin": {
     "nature": "declared"
@@ -10417,7 +10430,7 @@
    "vintage": "2030 reference",
    "domain": "projection",
    "status": "live",
-   "rows": 143,
+   "rows": 141,
    "columns": 4,
    "units": "to be established (value_units: open)",
    "read_by_model": [
@@ -10435,7 +10448,7 @@
    "vintage": "2030 reference",
    "domain": "projection",
    "status": "live",
-   "rows": 62406,
+   "rows": 61906,
    "columns": 5,
    "units": "to be established (value_units: open)",
    "read_by_model": [
@@ -10460,7 +10473,7 @@
    "vintage": "2030 (CAPTRD)",
    "domain": "projection",
    "status": "live",
-   "rows": 183,
+   "rows": 181,
    "columns": 4,
    "units": "to be established (value_units: open)",
    "read_by_model": [
@@ -10478,7 +10491,7 @@
    "vintage": "2030 (CAPTRD)",
    "domain": "projection",
    "status": "live",
-   "rows": 70905,
+   "rows": 70415,
    "columns": 5,
    "units": "to be established (value_units: open)",
    "read_by_model": [
