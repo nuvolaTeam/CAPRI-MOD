@@ -667,6 +667,11 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   the fixed point compares the unbounded solves, as written before the default changed: market.bounds "none" there
   (with the bounds, "ipopt" takes CAPRI's second solve, a least-infeasibility IPOPT solve of the whole market, over an
   hour); 14 passed in 12 minutes on this machine.
+- **K214: the builders' fallback units a fixed list (27 November 2026):** the EU-wide fallbacks, medians and averages of
+  five builders are taken over the units of the EU and Norway (tools/lib/_model_regions.FALLBACK_UNITS), as decided on
+  4 November 2026; the list was read from the setting run.supply_countries_outside_eu, so CAPRI's 250 units, its default
+  since 24 November, would have moved them on a rebuild (CAPRI's reference trajectory: 136 of 143 EU growth factors).
+  No data file had been rebuilt since; the five builders rebuild their files unchanged. No run changes.
 - **CAPRI's new energy crops (NECR) as a model crop (27 November 2026; the project lead: "Do NECR now"; register DEP-9,
   KNOWN_ISSUES K138):** a fixed crop on permanent land (CAPRI's MFCACT, sets.gms l. 131-143), with no base-year level
   (CAPREG has none in any country) and its level and output at the simulation year CAPRI's, which its trend projection

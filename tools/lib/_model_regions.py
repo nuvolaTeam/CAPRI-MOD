@@ -29,17 +29,6 @@ EU_MS2 = frozenset(m[:2] for m in EU_MS)
 UNIT_SET = frozenset(UNITS)
 
 
-def _default_outside_eu() -> frozenset:
-    """The countries outside the EU whose supply models a run has by default (the setting
-    run.supply_countries_outside_eu, read from the repository's defaults so a user's settings file cannot change a
-    builder's output): Norway."""
-    import tomllib
-    with open(ROOT / "capri_mod" / "settings" / "defaults.toml", "rb") as fh:
-        return frozenset(tomllib.load(fh)["run"]["supply_countries_outside_eu"])
-
-
-
-
 def is_unit(code: str) -> bool:
     """A CAPRI regional unit of the model (a NUTS-2 unit, or a member state without regional detail: DK000000)."""
     return code in UNIT_SET
@@ -76,11 +65,15 @@ def national_code(nuts2: str) -> str:
     return MS_OF_PREFIX.get(nuts2[:2], nuts2[:2] + "000000")
 
 
-#: the regional units the EU-wide fallbacks, medians and averages of the builders are taken over: the EU's and those of
-#: the default countries outside it (Norway), the units the model had before CAPRI's other 29 were listed (4 November
-#: 2026, docs/dev/SUPPLY_NONEU_DESIGN.md). Behaviour as before; the project lead's decision of 31 October 2026 (the
-#: EU's fallback over the EU's member states only, a unit outside the EU its own country's) is a separate change.
-FALLBACK_UNITS = frozenset(u for u in UNITS if national_code(u) in (EU_MS | _default_outside_eu()))
+#: the regional units the EU-wide fallbacks, medians and averages of the builders are taken over: the EU's and Norway's,
+#: the units the model had before CAPRI's other 29 were listed (4 November 2026, docs/dev/SUPPLY_NONEU_DESIGN.md).
+#: Behaviour as before; the project lead's decision of 31 October 2026 (the EU's fallback over the EU's member states
+#: only, a unit outside the EU its own country's) is a separate change. A fixed list: until 27 November 2026 it was
+#: read from the setting run.supply_countries_outside_eu, so when that default took CAPRI's other 29 units (24 November
+#: 2026) the builders' fallbacks would have moved with it on a rebuild, while the data files kept the old ones
+#: (KNOWN_ISSUES K214).
+FALLBACK_COUNTRIES_OUTSIDE_EU = frozenset({"NO000000"})
+FALLBACK_UNITS = frozenset(u for u in UNITS if national_code(u) in (EU_MS | FALLBACK_COUNTRIES_OUTSIDE_EU))
 
 
 #: model region -> CAPRI region(s), for NUTS changes the correspondence file leaves out (it keeps

@@ -33,10 +33,11 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K206](#k206) | The ported baseline feed calibration ends at a slightly worse local optimum than CAPRI's in five countries (PT, TUR, BG, ES, CZ); every coefficient within 1% of CAPRI's | open (25 November 2026) |
 | [K211](#k211) | The model has no straw balance: CAPRI values the straw at zero at its 2030 reference too (its straw balance slack, the dual 0 in every region), so only a scenario in which the straw becomes scarce would differ | open (narrowed 26 November 2026): the balance's port, if a scenario needs it |
 
-## Resolved (193)
+## Resolved (194)
 
 | # | Issue | Status |
 |---|---|---|
+| [K214](#k214) | The builders' EU-wide fallbacks (medians, averages) were taken over the units of the setting run.supply_countries_outside_eu, so the default's 250 units of 24 November 2026 would have moved them on a rebuild while the data files kept those of the 221 units (CAPRI's reference trajectory: 136 of 143 EU growth factors) | fixed (27 November 2026): a fixed list, the EU's units and Norway's |
 | [K213](#k213) | The fodder activities' income was above CAPRI's at the 2030 reference (mini-EU baseline: 1,684 EUR million, 4.4% of the income): the margin carries the fodder crops' output at the base year's price, CAPRI's simulations at PSHW x (1 - p_onFarmShare) | fixed (26 November 2026): the output at CAPRI's UVAG(FODDO), FODDMARKUP 0 as CAPRI's runs (the markups a question for Bonn); the 20 units' MGVA 38,386 against CAPRI's 38,358 |
 | [K212](#k212) | The crops' residue nutrients (MANN, MANP, MANK) were not in their output value: CAPRI's crop TOOU values them at UVAG (its secondary revenue SREV, first read as the straw's) | fixed (26 November 2026): the residues at the solve's yields at the member state's unit value in the crops' TOOU, as CAPRI |
 | [K210](#k210) | Croatia's and Sweden's animals and Greece's sheep and goats for fattening had no 2030 premium: CAPRI's 2017 data pay them none, and the model's 2030 animal premiums were the 2017 ones x CAPRI's 2030/2017 ratio | fixed (26 November 2026): CAPRI's 2030 premium per model head where the 2017 coefficient is empty |
@@ -4444,6 +4445,24 @@ unit).
 - **Status:** **fixed** (the straw: K211; the crops' residue nutrients: K212)
 
 <a id="k213"></a>
+### K214: The builders' fallback units followed a setting (found and fixed 27 November 2026)
+
+Found while rebuilding CAPRI's reference trajectory (capri_data/scenarios/capri_ref_2030) for the cattle codes' rename
+(register DEP-9): rebuilt at 459ef20, its regional factors were the file's, but 136 of its 143 EU growth factors (the
+fallback for an activity without a regional factor) differed, the bulls' herd BULF 0.947 against 0.920, barley's
+0.871 against 0.861.
+
+The cause: the EU-wide fallbacks, medians and averages of five builders (build_trajectory_capri_ref.py,
+build_cattle_intensity.py, build_eu_producer_prices.py, build_welfare_base.py, build_nuts2024_reporting.py) are taken
+over tools/lib/_model_regions.FALLBACK_UNITS, which was to hold the units the model had before CAPRI's other 29 were
+listed (4 November 2026: the EU's and Norway's). It was read from the default of run.supply_countries_outside_eu, so
+when that default took CAPRI's list (Norway, the UK, Turkey, the Western Balkans; 24 November 2026, e95681c) the
+fallbacks would have been taken over 250 units on a rebuild. No data file had been rebuilt since, so the model's data
+held the 221 units' fallbacks throughout: no run changed.
+
+Fixed: FALLBACK_UNITS a fixed list (the EU's member states and Norway), no longer read from the setting. With it the
+five builders rebuild their files unchanged (checked 27 November 2026).
+
 ### K213: The fodder activities' income above CAPRI's (found and fixed 26 November 2026)
 
 Found by K212's check of the income by activity against CAPRI's 2030 reference (dataOut with the empty second key, MGVA
