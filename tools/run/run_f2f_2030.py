@@ -474,6 +474,10 @@ def main():
            "feoga": tuple(({ms: {o: {c: float(v) for c, v in r_.items()} for (_m, o), r_ in g.iterrows()}
                             for ms, g in x["feoga"].groupby(level=0)} if x.get("feoga") is not None else None)
                           for x in (b, s)),
+           # CAPRI's carbon balance and soil carbon sequestration per unit (reports/calc_cbalance.gms, results
+           # ["carbon"]) and the LULUCF block with CO2SEQ (results["lulucf"]), DataFrames, base and scenario
+           "carbon": tuple(x.get("carbon") for x in (b, s)),
+           "lulucf": tuple(x.get("lulucf") for x in (b, s)),
            # the farms' profit and the domestic support per member state and market product (results
            # ["welfare_products"], EUR million), base and scenario
            "welfare_products": tuple(({ms: {o: {c: float(v) for c, v in r_.items() if v == v}
