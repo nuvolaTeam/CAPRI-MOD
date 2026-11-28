@@ -38,7 +38,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | # | Issue | Status |
 |---|---|---|
 | [K217](#k217) | histosol.csv's organic-soil shares of Albania (0.00049) and Bosnia and Herzegovina (0.00143) were not those of CAPMOD's run (0.0006 for both, p_peatsh_def / 100): the builder used FAO's peat share, which CAPMOD's supply call does not have (calc_lulucf_carbon.gms kills p_peatsh after the market's call) | fixed (28 November 2026): the builder follows CAPMOD's sequence; all 250 units equal CAPMOD's |
-| [K218](#k218) | The fertiliser priors' slack in CAPRI's Green Deal group (v_fertDistPartialSlack) 1000 times CAPRI's size: the settings read CAPRI's 5e-3 and 0.1 as 1000 t, where priMode and v_fertDist are in t; behind DEP-10 items 3 and 11 (ES51's widened duals, IT31's exempted sugar-beet cap) | fixed (28 November 2026): CAPRI's 0.005 and 0.1 t; the ES51 + IT31 pair needs no relaxation, the 20-unit pair's NL22 now the widened duals |
+| [K218](#k218) | The fertiliser priors' slack in CAPRI's Green Deal group (v_fertDistPartialSlack) 1000 times CAPRI's size: the settings read CAPRI's 5e-3 and 0.1 as 1000 t, where priMode and v_fertDist are in t; behind DEP-10 items 3 and 11 (ES51's widened duals, IT31's exempted sugar-beet cap) | fixed (28 November 2026): CAPRI's 0.005 and 0.1 t; the ES51 + IT31 pair needs no relaxation |
 | [K216](#k216) | NECR had no 2030 premium: CAPRI's 2030 reference pays it in 119 units (51.7 EUR million in 2017 money), the model's 2030 premiums took the columns of the 2017 table, which has no NECR | fixed (28 November 2026): NECR's column at 2030, CAPRI's values; its scheme shares |
 | [K215](#k215) | The 2017 young-animal tables' base net exports counted the suckler cows' and the heifers' heads as 0 (the herd table read by the model's names where it holds CAPRI's) | fixed (28 November 2026): read by the herd table's columns; no model code reads the field |
 | [K214](#k214) | The builders' EU-wide fallbacks (medians, averages) were taken over the units of the setting run.supply_countries_outside_eu, so the default's 250 units of 24 November 2026 would have moved them on a rebuild while the data files kept those of the 221 units (CAPRI's reference trajectory: 136 of 143 EU growth factors) | fixed (27 November 2026): a fixed list, the EU's units and Norway's |
@@ -4503,13 +4503,15 @@ sugar beet, maize and other arable crops by up to 22 kg/ha (each group below 0.4
 **Effect on the 20-unit Green Deal pair (10898e7 against d76b263):** prices within 6.0e-7, activity totals within
 1.9e-4; the allocation moves in the three units of CAPRI's group: PT18's sugar beet (listed: mineral N 24.2 -> 75.5
 kg/ha, manure 240.0 -> 23.5; CAPRI's step 90.8 and 0.05), NL22's maize (listed: mineral 97.1 -> 63.1, manure 14.3 ->
-35.9; CAPRI's 94.6 and 2.6) and HU22's small groups (root crops mineral 43.5 -> 54.4, CAPRI's 53.7). NL22 now needs
-the inner duals widened once (DEP-10 item 3), which it did not with the slack's 1000-fold size.
+35.9; CAPRI's 94.6 and 2.6) and HU22's small groups (root crops mineral 43.5 -> 54.4, CAPRI's 53.7). In that run NL22
+needed the inner duals widened once (DEP-10 item 3); the run at 8dca08e (the next commit, equal to it within 3e-12 in
+activities and prices) did not, and its NL22 maize took 7.3 kg/ha of mineral N against 63.1: NL22's split between its
+groups is not unique (noted 28 November for its maize with the earlier sizes too), so the relaxation followed the
+solve's path, not the slack.
 
 Fixed: the settings at CAPRI's 0.005 and 0.1 (t); set_fert_priors.v_fertDistPartialSlack_bound takes CAPRI's whole
 condition (tiny or listed, and a prior mode) and the caller uses it. The other regions of the group (ES13, HU23 among
-them, whose caps the full Green Deal run exempted by solving) are to be measured in the final full-EU pair; NL22's
-widened duals are to trace as IT31's were.
+them, whose caps the full Green Deal run exempted by solving) are to be measured in the final full-EU pair.
 Tests: test_capri.py::test_fert_partial_slack_sizes_in_t_as_capris (new), test_assignments_a5.py (the bound's cases).
 
 <a id="k217"></a>

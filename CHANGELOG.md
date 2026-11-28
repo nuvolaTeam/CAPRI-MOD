@@ -685,8 +685,9 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   pair no relaxation is left (before: ES51 "duals", IT31 "caps:SUGB"); prices within 6.1e-6, activities within 0.3%
   but IT31's sugar beet (8.2 -> 5.8 ha), the fertiliser allocation of the small groups moved (IT31's barley mineral N
   0.14 -> 96.2 kg/ha, CAPRI's step 96.3). The baseline is unchanged. In the 20-unit pair the allocations of PT18,
-  NL22 and HU22 move (PT18's sugar beet mineral N 24.2 -> 75.5 kg/ha, CAPRI's 90.8), prices within 6.0e-7, and NL22
-  now needs the inner duals widened once (to trace). Tests: test_capri.py (1 new),
+  NL22 and HU22 move (PT18's sugar beet mineral N 24.2 -> 75.5 kg/ha, CAPRI's 90.8), prices within 6.0e-7; NL22
+  needed the inner duals widened once at 10898e7, not at 8dca08e (its groups' split is not unique: the solve's
+  path). Tests: test_capri.py (1 new),
   test_assignments_a5.py. Also corrected: inner_fert.py's docstring said the model writes CAPRI's normalized first-order
   condition; CAPRI's switch p_useNormalizedFertDistInFOC is 0 (the model's row is CAPRI's x the mode).
 - **DEP-37: ProcFudge_ per behavioural region in the other products' processing (28 November 2026):** CAPRI's
@@ -696,7 +697,8 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   ProcFudge_ on each RMS's share of the base (processing_ad.proc_nq_function, the parameters' rms_q0). At the full-EU
   Green Deal checkpoint's EU prices (a diagnostic with the market price ratios) 2 of 537 EU member state x product
   cells cross 0: Malta's apples and Greece's wine. ProcFudge_ stays always on (CAPRI's after the widening; the same
-  outcome to 1e-5 of the base). Tests: test_processing_ad.py (1 new).
+  outcome to 1e-5 of the base). The 20-unit Green Deal pair (8dca08e against 10898e7): activities and prices within
+  3e-12 (none of the 20 units crosses 0). Tests: test_processing_ad.py (1 new).
 - **CAPRI's LULUCF report (28 November 2026; register K189):** the statements of calc_lulucf_carbon.gms's report
   call (reports/sol_simy.gms l. 1684-1700), from which CAPRI's reported LULUCF items come:
   capri_mod/environmental/equations/calc_lulucf_carbon_report.py (the totals by source, IPCC and CRF, the per-ha
