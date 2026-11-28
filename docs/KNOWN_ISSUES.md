@@ -24,7 +24,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K128](#k128) | Farm-to-Fork's meat prices against JRC121368: beef +29.5% against +24.0%, poultry +20.4% against +18.0%, pork +20.5% against +43.0%, with EU production close to CAPRI's | open (9 November 2026): the market's inputs checked against CAPRI's (base, demand elasticities, Armington, quotas), no departure found; needs CAPRI's own scenario run on the same version |
 | [K129](#k129) | BG020000 under the Green Deal: the coupled iteration settles on one of two branches of the region's response (maize 169 or 16 thousand ha between two runs); each iteration's problem mostly has one solution the starts agree on | open (10 November 2026): the branch follows the market iteration's path; more starts per solve did not change it (tried and dropped) |
 | [K138](#k138) | CAPRI's new energy crops (NECR, 251 kha of the EU's 2030 crop area) are not a model activity | fixed (27 November 2026): NECR a fixed model crop |
-| [K140](#k140) | The rural development port: 286 of 20,098 effective RD premiums differ from CAPRI's 2030 reference (Praha's rates, Ile-de-France's inherited LFA cut, Sweden's technology-differentiated extensification measure) | open (13 November 2026); in the model's 2030 premiums since 13 November 2026 |
+| [K140](#k140) | The rural development port: 286 of 20,098 effective RD premiums differed from CAPRI's 2030 reference (Praha's rates, Ile-de-France's inherited LFA cut, Sweden's technology-differentiated extensification measure) | open (13 November 2026); in the model's 2030 premiums since 13 November 2026; Ile-de-France's cut fixed 28 November 2026 (prmcut.gms's cut of a region without a ceiling above EPS); Praha and Sweden open |
 | [K142](#k142) | The BPS key (the MTR port): Croatia's key not found in CAPRI's chain (a uniform IUV used); sim_ini's NA sheep rates of 2002 taken as absent; France's Corsica 5% below CAPRI's 2030 BPS rate | open (13 November 2026) |
 | [K147](#k147) | The market solve's convergence test does not control a lag: the non-EU land and feed energy blocks read the previous evaluation's raw milk prices, so the balances re-evaluate above market.tol (1.3e-7 on the base market) | open: accepted; removed by the whole-market system |
 | [K189](#k189) | The equation refactor's findings for the main line: CAPRI rows of the Green Deal step not in the model (rice CH4, NOx, the LULUCF block, the histosols' CO2 and CH4) and about 25 porting differences; sorted 20 November 2026: most are in the accounts only or have no effect in the step; ARTIF held fixed had one (small for the EU, a few thousand ha in some Spanish and French units) | open: ARTIF, the milk for feeding and the yield factors of the crops' N and P terms ported 20 November 2026 (as CAPRI's); the animals' per-head terms ported 21 November 2026 (the members' INPO difference under the Green Deal's input change); fertned's two items left closed 23 November 2026 (the price-driven O_HP needs no port; the residues' variant factor at the moved MANN ported); the LULUCF block's inputs, per-hectare coefficients and supply-model rows ported 28 November 2026 (calc_lulucf_carbon.gms checked against the market regions' values in sim_ini_21730; the rows and the report call at CAPRI's 2030 reference against its reported items: the report's within 1e-12); in the run's results since 28 November 2026 (block lulucf), without CARBERO_; CAPRI's carbon balance and CO2SEQ (reports/calc_cbalance.gms) ported 28 November 2026, at CAPRI's 2030 reference every regional unit's items within 2.4e-13, in the run's results the same day (block carbon; lulucf's CO2SEQ) |
@@ -3188,18 +3188,43 @@ CAP_2014_2020.gms l. 77 does, the effective premiums PRME at 19,812 of 20,098 re
   (PRMD 49.889 for AE1, the member state's), while rd_logic at the trend levels gives it its own (398.7, as sim_ini
   has them): consistent with Praha's levels being zero in DATA "Y" when the simulation's chain runs; not established.
 - **Ile-de-France (FR100000), 26 records:** its LFA ceiling is negative in the data (-0.00015 million EUR), so it has no
-  cut of its own; CAPRI pays it the member state's reported cut, 0.634, not France's own 0.984 (the cut factors
-  persist across prmcut's calls: not ported yet).
-- **Sweden's DPRD_SeExte, 184 records (1.6%):** its technology factors (T2 +1/3, T1 -1/3) enter the cut through the
-  technology shares (prmcut's p_technFactMod), which the check leaves at 50/50.
+  cut of its own; CAPRI pays it the member state's cut, 0.634. Fixed 28 November 2026: prmcut.gms l. 203-219 give a
+  region without a ceiling above EPS no cut of its own (CEILCUT stays at its reset 0, which p_premPaym does not take),
+  so its units take the level above's (l. 226-250); the port gave such a region a cut of 1
+  (capri_mod/policy/equations/prmcut.py p_premData_CEILCUT now returns none). France's 0.634 is prmcut's cut of the
+  same call (the units' uncut payments 750.4 million EUR against the ceiling 475.7); the 0.984 CAPRI reports as
+  France's CEILCUT is reports/aggreg_pp.gms l. 61-63's, from the effective payments (policy/aggreg_ppepay.gms l.
+  120), not prmcut's (the
+  earlier note here, a cut persisting across prmcut's calls, was wrong). With the fix Ile-de-France's 26 records and
+  Midi-Pyrenees' FR230000 (LFA ceiling -0.00012, 2 records: NUTS 1 FR200000's cut 0.5925) equal CAPRI's within 1.1e-8;
+  no other premium of the ported schemes moves (all EU units at the trend levels, 50,044 records). In the model's 2030
+  premiums (capri_cap_premium_2030.csv): Ile-de-France's crops 3% lower (soft wheat 191.95 -> 186.28 EUR per ha in
+  2017 money).
+- **Sweden's DPRD_SeExte, 184 records:** its technology factors (T2 +1/3, T1 -1/3) enter the cut through the
+  technology shares (prmcut's p_technFactMod), which the check at the trend levels leaves at 50/50 (CAPRI's
+  calibration point; its reference's shares are its solution's). At the trend levels 3e-4 (SE040000) to 1.6e-2
+  (SE080000) from CAPRI's reference; the other RD schemes with technology factors (Natura 2000, agri-environment) within
+  1.1e-4 (BG030000's AE6 the largest, below). To port: the solve's technology split (SupplyResult.technology_mix, the mix columns' z) into the premium
+  response's cut (premium_response.py), with rd_logic.gms's factors (l. 237-244, 330-334, 392-393); CAPRI also moves
+  the per-technology premium difference with the cut (prmcut.gms l. 300-316), which the model holds at its 2030
+  value (techn_mix_2030.csv prem_diff_share).
+- **Praha (CZ010000), traced further 28 November 2026:** CAPRI's reference keeps Praha's own AE1 ceiling (CEILVAL
+  1.881 million EUR, sim_ini's 2014-2020 value), cut 1 (CEILACV 0.353), and pays the Czech rate (49.889 EUR, CZ000000's
+  PGGRCU in sim_ini): Praha's own rate is absent at the year's policy.gms, so the member state's is broken down to it
+  (policy.gms l. 180-275). That is what rd_logic.gms gives when Praha's eligible levels are 0 at its call (the scaling
+  p_scaleRdPpePay stays 0, l. 309-319, and the rates become 0, the ceiling kept). In CAPMOD the chain runs from the
+  policy file (CAP_2014_2020.gms l. 38, pol_input/mtr_RD.gms l. 42, define_second_pillar_baseline.gms) after
+  load_sim_ini_gdx.gms, and sim_ini's DATA "Y" holds Praha's levels (SWHE 2.93 kha); Praha is solved in the
+  reference (p_INFES). Why its levels are 0 at the call is not found.
 - 16 records just above 1e-4 (BG030000's AE6: 4.2292 against 4.2296).
 
 - **Effect:** since 13 November 2026 ( tools/build/build_price_trajectory_2030.py: the 2030 premiums from
   the ports in place of CAPRI's reference rows) these points are in the model's 2030 premiums: Praha's crop premiums
-  2 to 18 times CAPRI's (11.7 of Czechia's 3,893 thousand ha), Ile-de-France's about 3% above, Sweden's fallow 4-9%
-  above; elsewhere the ported premiums are CAPRI's within 1% (crops) and 1.5% (the livestock ratios)
+  2 to 18 times CAPRI's (11.7 of Czechia's 3,893 thousand ha), Ile-de-France's about 3% above (until 28 November
+  2026), Sweden's fallow 4-9% above; elsewhere the ported premiums are CAPRI's within 1% (crops) and 1.5% (the livestock ratios)
 - **In 9t:** –
-- **Status:** open (the technology shares come with the integration, step <= 10 on the solved levels)
+- **Status:** open: Praha; Sweden's technology shares (with the premium response, step <= 10 on the solved levels).
+  Ile-de-France fixed 28 November 2026.
 
 <a id="k142"></a>
 ### K142: The BPS key: three points left in the MTR port (found 13 November 2026)

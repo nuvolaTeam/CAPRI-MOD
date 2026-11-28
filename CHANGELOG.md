@@ -734,6 +734,14 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   (the inputs, not the statements): the members' rations and manure N per head their model animal's, the straw per
   ha the year's at "Y", the winter cover's initial share SAPM's only (CAPRI's EFA catch-crop areas, ccEfa.gdx, not in
   hand). Tests: test_calc_cbalance.py (9).
+- **The premium cut of a region without a ceiling above EPS (28 November 2026; register K140):** prmcut.gms l. 203-219
+  leave such a region's CEILCUT at its reset 0, which p_premPaym does not take, so its units take the cut of the level
+  above (l. 226-250); the port gave it a cut of 1 (capri_mod/policy/equations/prmcut.py p_premData_CEILCUT). Ile-de-
+  France (FR100000, LFA ceiling -0.00015 million EUR) now takes France's cut 0.634 and Midi-Pyrenees (FR230000, -0.00012)
+  its NUTS 1 region's 0.5925: their 28 effective LFA premiums equal CAPRI's 2030 reference within 1.1e-8; no other
+  premium of the ported schemes moves (all EU units at the trend levels). The 2030 premiums rebuilt
+  (capri_cap_premium_2030.csv: Ile-de-France's crops 3% lower). The 0.984 CAPRI reports as France's CEILCUT is
+  reports/aggreg_pp.gms's, from the effective payments, not prmcut's. Tests: test_premium_cut.py (1 new).
 - **CAPRI's LULUCF report (28 November 2026; register K189):** the statements of calc_lulucf_carbon.gms's report
   call (reports/sol_simy.gms l. 1684-1700), from which CAPRI's reported LULUCF items come:
   capri_mod/environmental/equations/calc_lulucf_carbon_report.py (the totals by source, IPCC and CRF, the per-ha
