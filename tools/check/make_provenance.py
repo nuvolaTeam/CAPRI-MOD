@@ -102,6 +102,15 @@ UNTRACED = {
     # CAPRI's new energy crops at the simulation year and their kept extract (register DEP-9, KNOWN_ISSUES K138)
     "capri_data/baselines/capri_greendeal_ref/1730/supply/necr_2030.csv": ("build_necr_2030", "CAPRI"),
     "capri_data/sources/raw/capri/results/sim_ini_21730/necr_items.parquet": ("build_necr_2030", "CAPRI"),
+    # CAPMOD's LULUCF inputs from its scratch files (the LULUCF plan's L1; KNOWN_ISSUES K189)
+    "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_crf_data.csv": ("build_lulucf_parameters", "CAPRI"),
+    "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_biomass_jrc.csv": ("build_lulucf_parameters", "CAPRI"),
+    "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_soc_factor_jrc.csv": ("build_lulucf_parameters", "CAPRI"),
+    "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_soil_carbon_orig.csv": ("build_lulucf_parameters", "CAPRI"),
+    "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_cn_ratio.csv": ("build_lulucf_parameters", "CAPRI"),
+    "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_share.csv": ("build_lulucf_parameters", "CAPRI"),
+    "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_ef.csv": ("build_lulucf_parameters", "CAPRI"),
+    "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_land_climzone_jrc.csv": ("build_lulucf_parameters", "CAPRI"),
     "capri_data/2017/supply/pesticides_2017.csv": ("build_pesticides_2017", "CAPRI"),
     "capri_data/2017/supply/pesticide_prices_2017.csv": ("build_pesticides_2017", "CAPRI"),
     "capri_data/2017/supply/pesticide_max_damage_2017.csv": ("build_pesticides_2017", "CAPRI"),

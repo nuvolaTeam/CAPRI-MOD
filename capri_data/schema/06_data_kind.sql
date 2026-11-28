@@ -993,4 +993,12 @@ INSERT INTO data_kind VALUES
   ('capri_data/sources/raw/capri/results/sim_ini_21730/crop_nut_need_mult_fact_techn.parquet', 'calibrated', 'by file: the fertiliser calibration''s need multipliers'),
   ('capri_data/sources/raw/capri/results/sim_ini_21730/oms.parquet', 'structure', 'by rule: codes, sets, correspondences'),
   ('capri_data/baselines/capri_greendeal_ref/1730/supply/necr_2030.csv', 'reference', 'by file: CAPRI''s 2030 data and prices'),
-  ('capri_data/sources/raw/capri/results/sim_ini_21730/necr_items.parquet', 'reference', 'by file: CAPRI''s 2030 data and prices');
+  ('capri_data/sources/raw/capri/results/sim_ini_21730/necr_items.parquet', 'reference', 'by file: CAPRI''s 2030 data and prices'),
+  ('capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_crf_data.csv', 'reference', 'by file: CAPRI''s LULUCF data as CAPMOD prepares them'),
+  ('capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_biomass_jrc.csv', 'reference', 'by file: CAPRI''s LULUCF data as CAPMOD prepares them'),
+  ('capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_soc_factor_jrc.csv', 'reference', 'by file: CAPRI''s LULUCF data as CAPMOD prepares them'),
+  ('capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_soil_carbon_orig.csv', 'reference', 'by file: CAPRI''s LULUCF data as CAPMOD prepares them'),
+  ('capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_cn_ratio.csv', 'reference', 'by file: CAPRI''s LULUCF data as CAPMOD prepares them'),
+  ('capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_share.csv', 'reference', 'by file: CAPRI''s LULUCF data as CAPMOD prepares them'),
+  ('capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_ef.csv', 'reference', 'by file: CAPRI''s LULUCF data as CAPMOD prepares them'),
+  ('capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_land_climzone_jrc.csv', 'reference', 'by file: CAPRI''s LULUCF data as CAPMOD prepares them');

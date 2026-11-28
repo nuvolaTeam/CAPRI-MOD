@@ -1,0 +1,36 @@
+"""CAPMOD's LULUCF inputs (capmod.gms l. 592, 797: lulucf_parameter_sup.gdx, lulucf_parameter_mrk.gdx; the LULUCF
+plan's step L1, tools/build/build_lulucf_parameters.py): one file per symbol, one row per key, CAPRI's values."""
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+D = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+FILES = {"lulucf_crf_data.csv": 4, "lulucf_biomass_jrc.csv": 3, "lulucf_soc_factor_jrc.csv": 3,
+         "lulucf_soil_carbon_orig.csv": 4, "lulucf_cn_ratio.csv": 1, "lulucf_organic_soil_share.csv": 2,
+         "lulucf_organic_soil_ef.csv": 3, "lulucf_land_climzone_jrc.csv": 3}
+
+
+def _read(name):
+    return pd.read_csv(D / name, keep_default_na=False, float_precision="round_trip",
+                       dtype={c: str for c in ("region", "cols", "item", "year", "lu_jrc", "climzone", "soil_item",
+                                               "lu_class", "ipcc_emi_coef")})
+
+
+@pytest.mark.parametrize("name, n_keys", sorted(FILES.items()))
+def test_one_row_per_key(name, n_keys):
+    t = _read(name)
+    keys = [c for c in t.columns if c != "value"]
+    assert len(keys) == n_keys and not t.duplicated(keys).any() and len(t) > 0
+
+
+def test_capris_values():
+    """Records of CAPRI's files, read with GAMS's GDX library on 28 November 2026: p_CN(BL000000) and
+    p_bioMassJRC(BL000000, forest_ab30, Boreal); the EU's regional units are in the supply file."""
+    cn = _read("lulucf_cn_ratio.csv").set_index("region")["value"]
+    assert cn["BL000000"] == pytest.approx(6.343672450394023, rel=1e-15)
+    bm = _read("lulucf_biomass_jrc.csv").set_index(["region", "lu_jrc", "climzone"])["value"]
+    assert bm[("BL000000", "forest_ab30", "Boreal")] == 81.0
+    units = set(pd.read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv", keep_default_na=False).region)
+    assert len(units & set(cn.index)) >= 200

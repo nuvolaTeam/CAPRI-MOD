@@ -25212,6 +25212,488 @@
     ]
    }
   },
+  "env_lulucf_biomass_jrc": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_biomass_jrc.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's p_bioMassJRC: biomass and litter stock total by JRC land use class and climate zone; from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "lu_jrc",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "climzone",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "lu_jrc",
+    "climzone"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "lulucf_biomass_jrc.value: Mg C per ha (CAPRI's declaration)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_lulucf_parameters (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_lulucf_parameters.py"
+    ]
+   }
+  },
+  "env_lulucf_cn_ratio": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_cn_ratio.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's p_CN: C:N ratio of the soil, to derive the N2O of the soil carbon lost (GWPN2OSOI_); from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "lulucf_cn_ratio.value: ratio (CAPRI's declaration)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_lulucf_parameters (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_lulucf_parameters.py"
+    ]
+   }
+  },
+  "env_lulucf_crf_data": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_crf_data.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's p_dataCrf: UNFCCC CRF data as CAPRI adjusts them (crf data adjusted: regions RALL, LUC on an annual basis), per region, CRF column and item; from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "cols",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "item",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "year",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "cols",
+    "item",
+    "year"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "lulucf_crf_data.value: CAPRI's units per item (areas in 1000 ha, emissions in Gg, factors per ha) (CAPRI's declaration)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_lulucf_parameters (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_lulucf_parameters.py"
+    ]
+   }
+  },
+  "env_lulucf_land_climzone_jrc": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_land_climzone_jrc.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's p_levlClimLuJRC: land by country (FAO codes) or CAPRI region, climate zone and JRC land use class, year 2000; from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "climzone",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "lu_jrc",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "climzone",
+    "lu_jrc"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "lulucf_land_climzone_jrc.value: CAPRI's original unit (ha) (CAPRI's declaration)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_lulucf_parameters (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_lulucf_parameters.py"
+    ]
+   }
+  },
+  "env_lulucf_organic_soil_ef": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_ef.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's p_emifacOrganicSoil: emission factors of drained organic soils by land use class, climate zone and gas; from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
+   "columns": [
+    {
+     "name": "lu_class",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "climzone",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "ipcc_emi_coef",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "lu_class",
+    "climzone",
+    "ipcc_emi_coef"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "lulucf_organic_soil_ef.value: kg per ha (CAPRI's IPCC coefficients) (CAPRI's declaration)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_lulucf_parameters (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_lulucf_parameters.py"
+    ]
+   }
+  },
+  "env_lulucf_organic_soil_share": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_share.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's p_shareOrganicSoil: share of organic soil in the land use class (CROP, GRSLND); from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "cols",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "cols"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "lulucf_organic_soil_share.value: share (CAPRI's declaration)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_lulucf_parameters (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_lulucf_parameters.py"
+    ]
+   }
+  },
+  "env_lulucf_soc_factor_jrc": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_soc_factor_jrc.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's p_SOCfactorJRC: relative stock change factors of soil organic carbon by climate zone and JRC land use class; from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "climzone",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "lu_jrc",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "climzone",
+    "lu_jrc"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "lulucf_soc_factor_jrc.value: factor (dimensionless) (CAPRI's declaration)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_lulucf_parameters (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_lulucf_parameters.py"
+    ]
+   }
+  },
+  "env_lulucf_soil_carbon_orig": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_soil_carbon_orig.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's p_soilCarbonOrig: soil organic carbon stock, 0-30 cm, mineral soils (soil_item SOC), and the area (soil_item area; minimum vegetation cover 70%); from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "climzone",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "lu_jrc",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "soil_item",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "climzone",
+    "lu_jrc",
+    "soil_item"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "lulucf_soil_carbon_orig.value: SOC: Mg C per ha; area: as CAPRI's (ha) (CAPRI's declaration)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_lulucf_parameters (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_lulucf_parameters.py"
+    ]
+   }
+  },
   "env_manure_housing_losses_2030": {
    "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_housing_losses_2030.csv",
    "declared_in": "17_environment.sql",
@@ -42617,6 +43099,7 @@
      "capri_mod/tests/test_capri.py",
      "capri_mod/tests/test_data_schema.py",
      "capri_mod/tests/test_declared.py",
+     "capri_mod/tests/test_lulucf_parameters.py",
      "capri_mod/tests/test_mtr.py",
      "capri_mod/tests/test_nordic_aid.py",
      "capri_mod/tests/test_nuts_reporting.py",
