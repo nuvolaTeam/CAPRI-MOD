@@ -92,7 +92,8 @@ class CapriRegionalNLP(ProblemBlock, NLPFertilisationBlock, NLPAbatementBlock, C
 
     # ---------------- starting points ----------------
     def start(self, y_cols, per_head=None):
-        """x from column values y (unscaled) and per-head feed {(act, feed): kg/head} (default: the base ration)."""
+        """x from column values y (unscaled) and per-head feed {(unit, feed): kg/head} (default: the base ration; a
+        unit is an animal, or "animal|member" with the member rations)."""
         y_cols = np.asarray(y_cols, float)[:self.n0]
         x = np.zeros(int(self.X.shape[0]))
         x[:self.n0] = y_cols / self.sc

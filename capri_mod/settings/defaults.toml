@@ -221,6 +221,13 @@ premium_response_max_step = 10
 # optimised on their own, young animals cleared per sex (INPANI_). false: the pooled young-animal markets and the
 # intensity pairs only (the former default, kept to compare)
 use_cattle_member_splits = true
+# CAPRI's own rations for its cattle activities inside the model's animals (DCOL/DCOH, BULL/BULH, HEIR/HEIL/HEIH,
+# CAMF/CAMR/CAFF/CAFR; v_feedingStuff per MAACT, supply/supply_model.gms): each member's ration, requirements and feed
+# PMP slope on the member's herd x_m = s_m X + sum_k E_mk z_k (chain_ration_members_2030.csv,
+# feed_slope_members_2030.csv; capri_mod/feed/ration.py member_rations). false: one ration per model animal, the
+# splits' requirement change through their columns (the state until 28 November 2026). Needs
+# use_cattle_member_splits for the heifer and calf members; 2030 with the chain's rations only
+cattle_member_rations = false
 # CAPRI has no variable for an activity without a level (p_technFact): held at zero by its bounds (CAPRI's setting
 # since 23 October 2026). The NLP failures that had kept it off were two inconsistencies, both fixed: the crop
 # diversification index took the fixed columns' logs, and the permanent-grassland rule applied to a grassland of

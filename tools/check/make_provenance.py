@@ -295,6 +295,8 @@ UNTRACED = {
     "capri_data/codes/capri/GRSACT.csv": ("build_code_lists", "CAPRI"),
     "capri_data/codes/capri/RUMI.csv": ("build_code_lists", "CAPRI"),
     "capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_ration_2030.csv": ("build_ration_trajectory_2030", "CAPRI"),
+    "capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_ration_members_2030.csv": ("build_ration_trajectory_2030", "CAPRI"),
+    "capri_data/baselines/capri_greendeal_ref/1730/trajectories/feed_slope_members_2030.csv": ("build_feed_slope_members_2030", "CAPRI"),
     "capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_fodder_2030.csv": ("build_ration_trajectory_2030", "CAPRI"),
     # the animals' input costs in CAPRI's objective form (register DEP-13 step 3)
     "capri_data/2017/supply/livestock_input_cost.csv": ("build_livestock_input_cost", "CAPRI"),

@@ -71142,6 +71142,141 @@
     ]
    }
   },
+  "traj_chain_ration_members_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_ration_members_2030.csv",
+   "declared_in": "27_trajectories.sql",
+   "layout": [],
+   "comment": "The profile of CAPRI's activities within a model animal at 2030 (the cattle: DCOW, BULF, HFRS, CALV), from the ported feed chain's start: per member its feeds, requirements (req_ENNE, req_CRPR, req_DMIN, req_DMAX) and methane per stall-year over the model animal's (rel; the model's animals are in stalls, CAPRI's items per animal produced, an animal of fattening length D occupying D / 365 stall-years), its share of the animal's stalls (STALL_share; sum of STALL_share x rel = 1 per item), of its level (LEVL_share) and its stall-years per animal produced (STALL_years = DAYS / 365), per group of regions as the factors of chain_ration_2030 (tools/build/build_ration_trajectory_2030.py --source chain member_rows); the members' rations at the model's base member shares, capri_mod/feed/ration.py member_rations",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "animal",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "member",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "item",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "level",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "animal",
+    "member",
+    "item"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "(rel >= 0)"
+   ],
+   "units": [
+    {
+     "item": "rel",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "chain_ration_members_2030.rel: the member's item per stall-year over the model animal's (LEVL_share, STALL_share: its shares of the level and of the stalls; STALL_years: its stall-years per animal produced)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_ration_trajectory_2030 (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/projection/projection_module.py"
+    ],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
+   }
+  },
+  "traj_feed_slope_members_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/trajectories/feed_slope_members_2030.csv",
+   "declared_in": "27_trajectories.sql",
+   "layout": [],
+   "comment": "CAPRI's feed-PMP slopes of its cattle activities in its 2030 baseline calibration (pmppar_21730 p_pmpFeedInpCoeff(R, MAACT, \"T\", FEED, \"SLOP\"), tools/build/build_pmp_2030.py's extract), as the cost slope -SLOP over CAPRI's inflation to 2030 (the model's 2017 money), for the CAPRI region tools/build/build_feed_ration.py takes for the model region (tools/build/build_feed_slope_members_2030.py); per animal produced: the model turns them to its stall basis (x STALL_years) and to the model animal's scale, capri_mod/feed/ration.py member_rations, member_slopes",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "member",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "feed",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "slop",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "member",
+    "feed"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "slop",
+     "unit": "U_EuPerKg2PerHd",
+     "status": "builder",
+     "basis": "feed_slope_members_2030.slop: EUR (2017) per head produced per (kg of feed per head)^2"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_feed_slope_members_2030 (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/projection/projection_module.py"
+    ],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
+   }
+  },
   "trends_milk_yield_1730": {
    "file": "capri_data/2017/abatement/mitigation/trends_milk_yield_1730.csv",
    "declared_in": "15_abatement.sql",

@@ -5637,6 +5637,34 @@
     "builder": "build_ration_trajectory_2030 (not in the trace yet)"
    }
   },
+  "capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_ration_members_2030.csv": {
+   "description": "The profile of CAPRI's activities within a model animal at 2030 (the cattle: DCOW, BULF, HFRS, CALV), from the ported feed chain's start: per member its feeds, requirements (req_ENNE, req_CRPR, req_DMIN, req_DMAX) and methane per stall-year over the model animal's (rel; the model's animals are in stalls, CAPRI's items per animal produced, an animal of fattening length D occupying D / 365 stall-years), its share of the animal's stalls (STALL_share; sum of STALL_share x rel = 1 per item), of its level (LEVL_share) and its stall-years per animal produced (STALL_years = DAYS / 365), per group of regions as the factors of chain_ration_2030 (tools/build/build_ration_trajectory_2030.py --source chain member_rows); the members' rations at the model's base member shares, capri_mod/feed/ration.py member_rations",
+   "kind": "reference",
+   "rows": 49601,
+   "columns": 6,
+   "units": "U_ratio",
+   "read_by_model": [
+    "capri_mod/projection/projection_module.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_ration_trajectory_2030 (not in the trace yet)"
+   }
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/trajectories/feed_slope_members_2030.csv": {
+   "description": "CAPRI's feed-PMP slopes of its cattle activities in its 2030 baseline calibration (pmppar_21730 p_pmpFeedInpCoeff(R, MAACT, \"T\", FEED, \"SLOP\"), tools/build/build_pmp_2030.py's extract), as the cost slope -SLOP over CAPRI's inflation to 2030 (the model's 2017 money), for the CAPRI region tools/build/build_feed_ration.py takes for the model region (tools/build/build_feed_slope_members_2030.py); per animal produced: the model turns them to its stall basis (x STALL_years) and to the model animal's scale, capri_mod/feed/ration.py member_rations, member_slopes",
+   "kind": "reference",
+   "rows": 25026,
+   "columns": 4,
+   "units": "U_EuPerKg2PerHd",
+   "read_by_model": [
+    "capri_mod/projection/projection_module.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_feed_slope_members_2030 (not in the trace yet)"
+   }
+  },
   "capri_data/codes/capri/A.csv": {
    "description": "CAPRI A: the technologies: the mean T and the high- and low-yield variants T1, T2 (sets.gms), in CAPRI's set order",
    "kind": "structure",
@@ -7816,7 +7844,7 @@
   "capri_data/codes/model_units.csv": {
    "description": "The model's own units that CAPRI's unit catalogue (CAPRIunits.gms) lacks: code, description and the tables using it; hand-kept, no builder; tools/build/build_unit_catalogue.py adds them to units.csv with capri = no.",
    "kind": "structure",
-   "rows": 17,
+   "rows": 18,
    "columns": 3,
    "origin": {
     "nature": "declared"
@@ -7892,7 +7920,7 @@
   "capri_data/codes/units.csv": {
    "description": "the unit catalogue: CAPRI's set capri_u (gams/CAPRIunits.gms) and the model's own units (tools/build/build_unit_catalogue.py)",
    "kind": "structure",
-   "rows": 56,
+   "rows": 57,
    "columns": 3,
    "origin": {
     "nature": "capri",

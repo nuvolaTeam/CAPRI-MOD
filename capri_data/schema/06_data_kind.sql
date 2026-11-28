@@ -874,6 +874,8 @@ INSERT INTO data_kind VALUES
   ('capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_ref_ration_2030.csv', 'reference', 'by rule: CAPRI''s path to 2030'),
   ('capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_fodder_2030.csv', 'reference', 'by rule: CAPRI''s path to 2030'),
   ('capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_ration_2030.csv', 'reference', 'by rule: CAPRI''s path to 2030'),
+  ('capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_ration_members_2030.csv', 'reference', 'by rule: CAPRI''s path to 2030'),
+  ('capri_data/baselines/capri_greendeal_ref/1730/trajectories/feed_slope_members_2030.csv', 'reference', 'by rule: CAPRI''s path to 2030'),
   ('capri_data/validation/capri_eu27_levels_2017_capreg.csv', 'validation', 'by rule: kept for comparison'),
   ('capri_data/validation/capri_eu27_levels_2030_ref.csv', 'validation', 'by rule: kept for comparison'),
   ('capri_data/validation/capri_ms_market_prices_2030_ref.csv', 'validation', 'by rule: kept for comparison'),

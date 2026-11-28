@@ -335,3 +335,6 @@ class NetRevenuesBlock:
     #: (KNOWN_ISSUES K65; runs r89-r92). False keeps only the intensity pairs (the port of CAPRI's bull and heifer splits), the pooled young-animal
     #: markets and the animals' herd terms of that grouping - the validated state of runs r86 / r87
     use_cattle_member_splits = setting("supply.use_cattle_member_splits")
+    #: CAPRI's rations per cattle activity in the regional NLP (supply.cattle_member_rations; capri_mod/feed/ration.py
+    #: member_rations): the members' feeding units on their herds x_m
+    cattle_member_rations = setting("supply.cattle_member_rations")

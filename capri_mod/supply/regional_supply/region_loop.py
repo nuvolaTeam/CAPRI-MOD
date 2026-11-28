@@ -97,10 +97,14 @@ class RegionLoopBlock:
         SupplyModule used on its own): the same data the model hands over before its first solve
         (CAPRIModel._update_rations, feed.ration.ration_model_for). Without them a regional model has no feeding block,
         which CAPRI's form always has."""
-        from capri_mod.feed.ration import ration_model_for, rations_by_region, feed_prices_by_region
+        from capri_mod.feed.ration import (ration_model_for, rations_by_region, feed_prices_by_region,
+                                           member_inputs_by_region)
+        from capri_mod.supply.supply_module import RegionalSupplyModel as _RSM
         rm = ration_model_for(self.data, None, getattr(self, "pmp_source", "capri2030"),
                               getattr(self, "pmp_capri_parts", ()))
         self.seen.feed_rations = rations_by_region(rm)
+        self.seen.feed_member_rations = (member_inputs_by_region(rm, self.data)
+                                         if getattr(_RSM, "cattle_member_rations", False) else {})
         self.seen.feed_prices = feed_prices_by_region(rm, None)
 
     def run(
@@ -342,6 +346,7 @@ class RegionLoopBlock:
                 _msy = capri_ms(region)
                 model.seen.yani_price_ratio = _yms.get(_msy, model.seen.yani_price_ratio)
             model.seen.feed_rations = (getattr(self.seen, "feed_rations", None) or {}).get(region)
+            model.seen.feed_member_rations = (getattr(self.seen, "feed_member_rations", None) or {}).get(region)
             model.seen.feed_prices = (getattr(self.seen, "feed_prices", None) or {}).get(region)
             # CAPRI's feed bulk prices of the region's member state (feedBlkPrice_, CAPRIModel)
             _ms = capri_ms(region)

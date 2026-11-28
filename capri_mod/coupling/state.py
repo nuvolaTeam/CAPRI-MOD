@@ -43,6 +43,7 @@ class ModelParameters(_Slots):
         "ration_model",       # CAPRI's ration model
         "feed_rations_stable",  # rations by region, built once per ration model (its identity keys the feed cache)
         "feed_rations_for",   # the ration model feed_rations_stable was built for (identity)
+        "feed_member_rations_stable",  # the cattle members' ration inputs by region, likewise (supply.cattle_member_rations)
         "excluded_units",     # the EU units outside a run on a subset (K83)
         "excluded_sup_base",  # the base output of the non-EU supply-model units outside a subset run (CAPRI's market calibration)
         "base_start",         # per baseline key: the baseline's price signal, block departures and market ratios (CAPRI's market calibration)

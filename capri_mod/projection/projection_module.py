@@ -287,6 +287,9 @@ class ProjectionModule:
                     else:
                         rf.setdefault((r_.region, r_.animal), {})[r_.item] = float(r_.factor)
                 data["ration_factor"] = rf
+                # the cattle members' profiles within their model animal and CAPRI's feed-PMP slopes per member
+                # (supply.cattle_member_rations; capri_mod/feed/ration.py member_rations): the ported feed chain's
+                self.ration_members_Y(data, _P(self.capri_prices_dir))
                 # CAPRI's 2030 manure and enteric methane per head (CH4MAN, CH4ENT; the removal of synthetic data): the 2030 / 2017
                 # factor on the 2017 per-head coefficients
                 for key_, item_ in (("livestock_ch4man_coef", "CH4MAN"), ("livestock_ch4ent_coef", "CH4ENT")):
@@ -459,6 +462,23 @@ class ProjectionModule:
                             and pd.notna(nexp.at[r, a]):
                         nexp.at[r, a] = float(nexp.at[r, a]) * f
         data["ration_scale"] = scale
+
+    @staticmethod
+    def ration_members_Y(data, traj_dir) -> None:
+        """data["ration_members"] {(region, animal): {member: {item: rel}}} and data["feed_slope_members"]
+        {(region, member): {feed: SLOP}} from chain_ration_members_2030.csv and feed_slope_members_2030.csv
+        (tools/build/build_ration_trajectory_2030.py --source chain, tools/build/build_feed_slope_members_2030.py),
+        with supply.cattle_member_rations; a missing file stops the run."""
+        from capri_mod.settings import current as _settings
+        if not bool(_settings().get("supply.cattle_member_rations")):
+            return
+        prof = {}
+        for r_ in read_input(traj_dir / "chain_ration_members_2030.csv").itertuples(index=False):
+            prof.setdefault((r_.region, r_.animal), {}).setdefault(r_.member, {})[r_.item] = float(r_.rel)
+        sl = {}
+        for r_ in read_input(traj_dir / "feed_slope_members_2030.csv").itertuples(index=False):
+            sl.setdefault((r_.region, r_.member), {})[r_.feed] = float(r_.slop)
+        data["ration_members"], data["feed_slope_members"] = prof, sl
 
     @staticmethod
     def DATA_NECR_Y(data: Dict, year: Optional[int]) -> None:

@@ -317,11 +317,18 @@ class NLPAbatementBlock:
             if r is None or a not in self.act_idx or not float(d.get("D", 0.0)) > 0:
                 continue
             ia = self.act_idx[a]
-            tf = {f: float((d.get("fat") or {}).get(f, 0.0)) for f in r.feeds}
-            ks = [k for k, fe in enumerate(self.feeds) if fe[0] == a]
-            fixed = ~np.asarray(r.flex, bool)
-            fat_fix = float(sum(float(r.x0[j]) * tf[f] for j, f in enumerate(r.feeds) if fixed[j]))
-            cf = [tf[self.feeds[k][1]] for k in ks]
+            fat_ = d.get("fat") or {}
+            # the feeding units of the animal: itself, or its members (each with its own ration) at their base
+            # shares of the herd (the linseed option and its fat row stay per animal until the technologies move
+            # to the members)
+            wu = self._unit_weights(a, r)
+            ks = [k for k, fe in enumerate(self.feeds) if fe[0] in wu]
+            fat_fix = 0.0
+            for ku, (w_, r_u) in wu.items():
+                fixed = ~np.asarray(r_u.flex, bool)
+                fat_fix += w_ * float(sum(float(r_u.x0[j]) * float(fat_.get(f, 0.0))
+                                          for j, f in enumerate(r_u.feeds) if fixed[j]))
+            cf = [wu[self.feeds[k][0]][0] * float(fat_.get(self.feeds[k][1], 0.0)) for k in ks]
             fat_h = (ca.dot(self._pv(cf), self._fhv[ks]) if len(ks) > 1
                      else (self._pv(cf[0]) * self._fhv[ks[0]] if ks else 0)) + self._pv(fat_fix)
             D, sh, col = float(d["D"]), float(d["shr"]), int(d["col"])
@@ -342,6 +349,17 @@ class NLPAbatementBlock:
         if new:
             X = ca.vertcat(X, *new)
         return X, obj
+
+    def _unit_weights(self, a, r):
+        """{feeding unit: (base share of animal a's herd, its ration)}: {a: (1, r)} without members, else each
+        member's x_m0 / X0 with x_m0 = sum v xb over its columns."""
+        units = getattr(self, "feed_units", None) or {}
+        mem = {k: u for k, u in units.items() if u[0] == a and k != a}
+        if not mem:
+            return {a: (1.0, r)}
+        xm = {k: float(sum(v * float(self.xb[c]) for c, v in u[2])) for k, u in mem.items()}
+        W = sum(xm.values())
+        return {k: ((xm[k] / W) if W > 0 else 1.0 / len(xm), mem[k][1]) for k in mem}
 
     def supplement_fat_share(self, x, a):
         """The ration's fat share of animal a at x (SupplementPerc_'s left side: the feed bulks' fat per head and the

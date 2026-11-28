@@ -343,6 +343,8 @@ INSERT INTO provenance (file, nature, origins, builder, sources) VALUES
   ('capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_ref_ration_2030.csv', 'capri', 'CAPRI', 'build_ration_trajectory_2030', '$EXPORTS/res_2_1730greendeal_refdefaulta.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/gams/aggregation/defaultA.agg'),
   ('capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_fodder_2030.csv', 'capri', 'CAPRI', 'build_ration_trajectory_2030 (not in the trace yet)', NULL),
   ('capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_ration_2030.csv', 'capri', 'CAPRI', 'build_ration_trajectory_2030 (not in the trace yet)', NULL),
+  ('capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_ration_members_2030.csv', 'capri', 'CAPRI', 'build_ration_trajectory_2030 (not in the trace yet)', NULL),
+  ('capri_data/baselines/capri_greendeal_ref/1730/trajectories/feed_slope_members_2030.csv', 'capri', 'CAPRI', 'build_feed_slope_members_2030 (not in the trace yet)', NULL),
   ('capri_data/codes/capri/A.csv', 'capri', 'CAPRI', 'build_code_lists (not in the trace yet)', NULL),
   ('capri_data/codes/capri/AACT.csv', 'capri', 'CAPRI', 'build_code_lists (not in the trace yet)', NULL),
   ('capri_data/codes/capri/ACATTLE.csv', 'capri', 'CAPRI', 'build_code_lists (not in the trace yet)', NULL),

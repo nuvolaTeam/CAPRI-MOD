@@ -82,6 +82,19 @@ class ProblemBlock:
         sc = np.maximum(np.abs(xb), 1.0)
         self.sc = sc
         rats = {a: r for a, r in (spec.get("rations") or {}).items() if a in act_idx}
+        # the feeding units: an animal's own ration on its herd column, or, with its CAPRI activities' rations
+        # (supply.cattle_member_rations; spec["member_rations"] {animal: [(member, ration, pairs)]}), one per member on
+        # the member's herd x_m = sum (column, coefficient) of pairs (s_m X + sum_k E_mk z_k, livestock.py's splits)
+        mrats = {a: v for a, v in (spec.get("member_rations") or {}).items() if a in rats and v}
+        units = {}
+        for a, r in rats.items():
+            if a in mrats:
+                for m, r_m, pairs in mrats[a]:
+                    units[f"{a}|{m}"] = (a, r_m, [(int(c_), float(v_)) for c_, v_ in pairs])
+            else:
+                units[a] = (a, r, [(act_idx[a], 1.0)])
+        self.feed_units = units
+        rats_u = {k: u_[1] for k, u_ in units.items()}
         fod = dict(spec.get("fodder") or {})
         prices = spec.get("prices") or {}
         fg = spec.get("feed_ghg") or {}
@@ -91,8 +104,8 @@ class ProblemBlock:
         z = ca.SX.sym("z", n0)                       # columns of the regional QP, scaled
         self._scp = self._pv(sc)
         y = z * self._scp
-        feeds = []                                   # (act, feed, ration, j, scale)
-        for a, r in rats.items():
+        feeds = []                                   # (feeding unit, feed, ration, j, scale)
+        for a, r in rats_u.items():
             for j, f in enumerate(r.feeds):
                 if r.flex[j]:
                     feeds.append((a, f, r, j, _feed_scale(r, j)))
@@ -107,27 +120,31 @@ class ProblemBlock:
         self._pest_terms(spec, y)
 
         # ---------------- feed calibration (REQSE_ only) ----------------
-        cal = {a: calibrate_feed_terms(r, fod) for a, r in rats.items()}
+        cal = {a: calibrate_feed_terms(r, fod) for a, r in rats_u.items()}
         self.feed_cal = {a: {"lam": v[1], "delta": v[2]} for a, v in cal.items()}
 
         # ---------------- objective ----------------
         q0 = c.copy()
         obj = 0
         feed_lin = spec.get("feed_lin")
-        for a, r in rats.items():
-            cn = cal[a][0]
-            fl = np.asarray(r.flex, bool)
+        for a in rats:
             if feed_lin is not None and a in feed_lin:
                 # CAPRI's objective form (supply.animal_cost_form "capri", register DEP-13 step 3): the herd's linear term
                 # holds CAPRI's feed value per head (TOIN's FEED part); it is taken out, and QUADRF_ below alone charges
                 # the feed, as CAPRI's objective (LINEAR_ has no feed, supply_model.gms l. 4752-4763)
                 q0[act_idx[a]] -= float(feed_lin[a])
+        for k_u, (a, r, pairs) in units.items():
+            if feed_lin is not None and a in feed_lin:
                 continue
+            cn = cal[k_u][0]
+            fl = np.asarray(r.flex, bool)
             # the herd's linear term carries the base ration's cost per head (CNST, 0.5 SLOP, tradable feeds at base
             # prices; fodder through its balance); it is taken out here and charged through QUADRF_ below, exactly as
-            # the feed block's compensation, with the calibrated CNST
+            # the feed block's compensation, with the calibrated CNST (a member's from the columns of its herd)
             pz = np.array([0.0 if f in fod else float(r.p0[j]) for j, f in enumerate(r.feeds)])
-            q0[act_idx[a]] -= float(np.sum(np.where(fl, r.x0 * (pz + cn + 0.5 * r.slope * r.x0), 0.0)))
+            cost_ = float(np.sum(np.where(fl, r.x0 * (pz + cn + 0.5 * r.slope * r.x0), 0.0)))
+            for c_, v_ in pairs:
+                q0[c_] -= v_ * cost_
         F = []
         self._feed_np = None
         if nf:
@@ -136,17 +153,22 @@ class ProblemBlock:
             for k, (a, f, r, j, s) in enumerate(feeds):
                 cn = float(cal[a][0][j]) + float((spec.get("dcnst") or {}).get((a, f), 0.0))
                 p = 0.0
+                a_ = units[a][0]                              # the model animal of the feeding unit
                 if f not in fod:
-                    pv = prices.get(a)
+                    pv = prices.get(a_)
                     p = float(pv[j]) if pv is not None else float(r.p0[j])
-                ghg = float(fg.get((a, f), 0.0) or 0.0)       # emission tax per kg of feed, as the price
+                ghg = float(fg.get((a_, f), 0.0) or 0.0)      # emission tax per kg of feed, as the price
                 lin_c[k] = p + ghg + cn
                 half_s[k] = 0.5 * float(r.slope[j])
                 p_c[k], ghg_c[k], cn_c[k] = p, ghg, cn
             # QUADRF_'s parts by CAPRI's category, for the report at the solution (objective_parts): the feeds' price
             # and emission tax (CAPRI's LINEAR_) and the PMP terms CNST + 0.5 SLOP u (v_sumOfPmpTermsFeed)
             self._feed_np = (p_c, ghg_c, cn_c, half_s.copy(), np.array([fe[4] for fe in feeds], float))
-            herds = y[[act_idx[fe[0]] for fe in feeds]]
+            if all(len(units[fe[0]][2]) == 1 and units[fe[0]][2][0][1] == 1.0 for fe in feeds):
+                herds = y[[units[fe[0]][2][0][0] for fe in feeds]]
+            else:
+                hx_ = {k_u: self._lin(y, pairs) for k_u, (a_, r_, pairs) in units.items()}
+                herds = ca.vertcat(*[hx_[fe[0]] for fe in feeds])
             Fv = FEDUSE_(herds, fhv)                           # t
             obj = obj + ca.sum1(QUADRF_(Fv, self._pv(lin_c), self._pv(half_s), fhv))
             F = [Fv[k] for k in range(nf)]
@@ -174,11 +196,12 @@ class ProblemBlock:
             # the line above cleared with the use
             for j_, t_ in ((spec.get("fodder_out") or {}).get(f) or {}).items():
                 A[ri, int(j_)] -= float(t_)
-        for a, r in rats.items():
+        for k_u, (a, r, pairs) in units.items():
             for j, f in enumerate(r.feeds):
                 if f in fod and not r.flex[j] and float(r.x0[j]) > 0:
                     ri = fod[f]
-                    A[ri, act_idx[a]] += float(r.x0[j]) / 1000.0
+                    for c_, v_ in pairs:
+                        A[ri, c_] += v_ * float(r.x0[j]) / 1000.0
         for k, (a, f, r, j, s) in enumerate(feeds):
             if f in fod:
                 ri = fod[f]
@@ -284,15 +307,34 @@ class ProblemBlock:
                             g_rows[pos_] = g_rows[pos_] + self._pv(float(A[i, j_]) / gm_[3]) * d_
         self.n_lin = len(g_rows)
 
+        # the members' share of their animal's base requirement per nutrient (the options' requirement changes, REQSE_)
+        mrats_share = {}
+        for a, lst in mrats.items():
+            for nut, attr in (("E", "e"), ("P", "cp")):
+                tot = {}
+                for m, r_m, pairs in lst:
+                    x_m0 = float(sum(float(v_) * float(xb[int(c_)]) for c_, v_ in pairs))
+                    tot[f"{a}|{m}"] = max(x_m0, 0.0) * float(getattr(r_m, attr) @ r_m.x0)
+                T_ = sum(tot.values())
+                for k_u, v_ in tot.items():
+                    mrats_share[(k_u, nut)] = v_ / T_ if T_ > 0 else 0.0
         # ---------------- REQSE_ ----------------
-        req_rows = []                                      # (act, nut, row in g, scale, total?)
-        for a, r in rats.items():
-            ks = [k for k, fe in enumerate(feeds) if fe[0] == a]
+        req_rows = []                                      # (feeding unit, nut, row in g, scale, total?)
+        split_c = set(int(k_) for k_ in (spec.get("split_cols") or ())) | set(int(k_) for k_ in (spec.get("dairy_cols") or ()))
+        for k_u, (a, r, pairs) in units.items():
+            ks = [k for k, fe in enumerate(feeds) if fe[0] == k_u]
             fixed = ~np.asarray(r.flex, bool)
-            herd = y[act_idx[a]]
+            herd = y[pairs[0][0]] if len(pairs) == 1 and pairs[0][1] == 1.0 else self._lin(y, pairs)
             exs = rx.get(a)
             if exs and isinstance(exs, tuple):
                 exs = [exs]
+            if k_u != a:
+                # a member's own ration carries its requirement: the split columns' requirement changes (req_extra of
+                # the split columns, the members' difference) are left out; the options' changes of the animal's
+                # requirement go to the members by their share of the animal's base requirement (members_req_share;
+                # CAPRI's options act per activity, v_Miti per MAACT: a departure)
+                exs = [(c_, {q_: float(v_) * float(mrats_share.get((k_u, q_), 0.0)) for q_, v_ in d_.items()})
+                       for c_, d_ in (exs or []) if int(c_) not in split_c]
             for nut, vec in (("E", r.e), ("P", r.cp)):
                 R = float(vec @ r.x0)
                 if R <= 0:
@@ -305,12 +347,12 @@ class ProblemBlock:
                 dz = [(int(col_), float(d_[nut])) for col_, d_ in (exs or []) if nut in d_ and float(d_[nut]) != 0.0]
                 if dz:
                     # with a split column the requirement of the herd is R x herd + d x z (total form, bilinear)
-                    Xa = max(float(xb[act_idx[a]]), 1e-3)
+                    Xa = max(float(sum(v_ * xb[c_] for c_, v_ in pairs)) if k_u != a else float(xb[act_idx[a]]), 1e-3)
                     e_ = REQSE_split(sup, herd, self._pv(1.0 / Xa), self._lin(y, dz, scale=R * Xa))
-                    req_rows.append((a, nut, len(g_rows), R * Xa, True))
+                    req_rows.append((k_u, nut, len(g_rows), R * Xa, True))
                 else:
                     e_ = sup
-                    req_rows.append((a, nut, len(g_rows), R, False))
+                    req_rows.append((k_u, nut, len(g_rows), R, False))
                 g_rows.append(e_); lbg.append(0.0); ubg.append(0.0)
         self.req_rows = req_rows
 

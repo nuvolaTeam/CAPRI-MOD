@@ -99,6 +99,42 @@ class NLPBlock:
             out.append((g_["g"], need - sup))
         return sorted(out, key=lambda t: -t[1])
 
+    def _member_rations_spec(self, A, labels) -> Optional[dict]:
+        """{animal: [(member, Ration, pairs)]}: the cattle members' feeding units of the regional NLP
+        (supply.cattle_member_rations; seen.feed_member_rations, feed/ration.py member_inputs_by_region), pairs the
+        member's herd x_m = sum (column, coefficient) read from its bound row (livestock.py: "cattle_{animal}_{member}_lo"
+        holds -x_m, the dairy split's "dairy_z_lo" -DCOL and "dairy_z_hi" -DCOH), the rations at the base member
+        shares s_m = the coefficient of the animal's column (feed/ration.py member_rations). An animal keeps its own
+        ration where a member of its profile has no bound row or a bound row's member no profile, or where the shares
+        do not sum to 1 (the members' herds must sum to the animal's). None without the members' inputs."""
+        from capri_mod.feed.ration import member_rations
+        mr = getattr(self.seen, "feed_member_rations", None) or {}
+        if not mr:
+            return None
+        lab = {l: i for i, l in enumerate(labels)}
+        out = {}
+        for a, inp in sorted(mr.items()):
+            if a not in self.acts or not inp:
+                continue
+            ja = list(self.acts).index(a)
+            if a == "DCOW":
+                rows = {"DCOL": lab.get("dairy_z_lo"), "DCOH": lab.get("dairy_z_hi")}
+            else:
+                pre = f"cattle_{a}_"
+                rows = {l[len(pre):-3]: i for l, i in lab.items() if l.startswith(pre) and l.endswith("_lo")}
+            if set(rows) != set(inp["profile"]) or any(i is None for i in rows.values()):
+                continue
+            pairs = {m: [(int(c_), -float(A[i, c_])) for c_ in np.flatnonzero(np.asarray(A[i], float))]
+                     for m, i in rows.items()}
+            shares = {m: float(sum(v_ for c_, v_ in p_ if c_ == ja)) for m, p_ in pairs.items()}
+            if abs(sum(shares.values()) - 1.0) > 1e-9 or min(shares.values()) < 0:
+                continue
+            rats = member_rations(inp, shares)
+            if not rats:
+                continue
+            out[a] = [(m, rats[m], pairs[m]) for m in sorted(rats)]
+        return out or None
+
     def _feed_in_linear_term(self, rats) -> Optional[dict]:
         """{animal: EUR per head} of the feeds in each herd's linear term (the FEED item of the input cost table:
         CAPRI's 2017 feed value per model head, TOIN's part, with the projection's price changes) for the animals whose
@@ -179,6 +215,8 @@ class NLPBlock:
                     # CAPRI's objective form (supply.animal_cost_form "capri", register DEP-13 step 3): the feeds' part
                     # of each herd's linear term, which the NLP takes out (QUADRF_ charges the feed)
                     feed_lin=self._feed_in_linear_term(rats),
+                    # CAPRI's rations per cattle activity (supply.cattle_member_rations): the members' feeding units
+                    member_rations=self._member_rations_spec(A, labels),
                     npk=npk, drop_labels=drop, cap_rules=self._cap_rules_spec(), ghg_min=ghg_min,
                     land_rent_rows=dict(getattr(self.ev, "land_rent_rows", None) or {}),
                     mix_cols=sorted(int(k_) for k_ in (getattr(self.ev, "mix_cols", None) or {}).values()),

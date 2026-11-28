@@ -59,6 +59,16 @@ class CalibrationBlock:
         for k_ in self.spec.get("mix_cols") or ():
             if k_ < nX:
                 free[k_] = False
+        # with the members' rations (supply.cattle_member_rations) the split columns are CAPRI's member activities
+        # reparametrised (x_m = s_m X + sum_k E_mk z_k): calibrated as activities, their residual their linear term
+        # (CAPRI's PMP terms per activity), not a source of row multipliers. As free variables they entered the fodder
+        # balances through the members' herds with the weight of a column, against the feeds' 1e-3, and set the
+        # fodders' multipliers at the base (DE110000, 2030: grass 32.2 EUR/t against its base value 11.2)
+        for k_u, (a_u, _r_u, pairs_u) in (getattr(self, "feed_units", None) or {}).items():
+            if k_u != a_u:
+                for c_, _v in pairs_u:
+                    if c_ < nX and c_ != self.act_idx.get(a_u):
+                        free[c_] = False
         # the pesticide applications (supply.pest_disagg "agg5") are not calibrated here: their first-order conditions
         # are the pesticide calibration's (supply/cal_pesti.gms pestiOptimal_ at its margin); their residual at the base
         # is reported (pest_residual), not a source of row multipliers
@@ -175,15 +185,17 @@ class CalibrationBlock:
         # feeds -> CNST; then the herds' linear terms take their ration's cost change
         dcnst = {}
         dq = np.zeros(n0)
+        units = getattr(self, "feed_units", None) or {}
         for k, (a, f, r_, j, s_) in enumerate(self.feeds):
-            ia = self.act_idx[a]
-            herd = float(xb[ia]) * self.sc[ia]
+            pairs = units[a][2] if a in units else [(self.act_idx[a], 1.0)]   # the herd's columns (a member's x_m)
+            herd = float(sum(v_ * float(xb[c_]) * self.sc[c_] for c_, v_ in pairs))
             if herd <= 1e-9:
                 continue
             d = -res[n0 + k] / (herd * s_)
             dcnst[(a, f)] = d
             fk = float(xb[n0 + k]) * s_
-            res[ia] += self.sc[ia] * d * fk                        # d(obj)/dz_a of herd x f x d
+            for c_, v_ in pairs:
+                res[c_] += self.sc[c_] * v_ * d * fk               # d(obj)/dz_c of herd x f x d
             res[n0 + k] = 0.0
         for j in range(n0):
             rj = res[j]

@@ -37,7 +37,9 @@ class FeedBlock:
         chosen there), and the ration state (feed per head of the last regional solution) for the market's feed
         index. The purchased feed bulks: the member state's CAPRI bulk prices (arm/set_prices.gms, feed_bulk_price_ratios);
         home-grown fodder through its balance; feeds without a market at base value."""
-        from capri_mod.feed.ration import ration_model_for, rations_by_region, feed_prices_by_region
+        from capri_mod.feed.ration import (ration_model_for, rations_by_region, feed_prices_by_region,
+                                           member_inputs_by_region)
+        from capri_mod.supply.supply_module import RegionalSupplyModel as _RSM
         rm = getattr(self.par, "ration_model", None)
         if rm is None:
             rm = ration_model_for(self.data, self.data_dir if hasattr(self, "data_dir") else None,
@@ -71,9 +73,15 @@ class FeedBlock:
         # feed-in-supply block cache (keyed on the dict's identity) hits; only prices change
         if getattr(self.par, "feed_rations_for", None) is not rm:
             self.par.feed_rations_stable = rations_by_region(rm)
+            # the cattle members' ration inputs (supply.cattle_member_rations): CAPRI's rations per cattle activity, made
+            # at each regional model's base member shares (supply/nlp.py _member_rations_spec)
+            self.par.feed_member_rations_stable = (
+                member_inputs_by_region(rm, self.data)
+                if getattr(_RSM, "cattle_member_rations", False) else {})
             self.par.feed_rations_for = rm
         _fp = feed_prices_by_region(rm, bix)
         self.supply_module.seen.feed_rations = self.par.feed_rations_stable
+        self.supply_module.seen.feed_member_rations = self.par.feed_member_rations_stable
         self.supply_module.seen.feed_prices = _fp
         self.ev.ration_state = state
 

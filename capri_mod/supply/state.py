@@ -174,6 +174,7 @@ class RegionalSeen(_Slots):
         "manure_pool_price_pk",  # its P and K prices
         "yani_price_ratio",   # the young-animal price ratios {good: price / base price}
         "feed_rations",       # the rations by animal
+        "feed_member_rations",  # what the cattle members' rations are made from {animal: inputs} (supply.cattle_member_rations)
         "feed_prices",        # the feed prices
         "feed_bulk_ratio",    # the bulk feeds' price ratios
         "ghg_tax",            # the emission tax (EUR per t CO2-eq; 0 outside the EU)
@@ -293,6 +294,7 @@ class ModuleSeen(_Slots):
     __slots__ = (
         "feed_prices",        # the feed prices by region (also set by the supply module's base rations)
         "feed_rations",       # the rations by region (idem)
+        "feed_member_rations",  # what the cattle members' rations are made from, by region (supply.cattle_member_rations; idem)
         "feed_bulk_ratio",    # the bulk feeds' price ratios {(member state, bulk): ratio}
         "ghg_tax",            # the emission tax (EUR per t CO2-eq)
         "ghg_coef",           # the emission coefficients by region

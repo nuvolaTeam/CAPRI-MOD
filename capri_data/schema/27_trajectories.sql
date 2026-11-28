@@ -238,6 +238,32 @@ COMMENT ON TABLE traj_chain_ration_2030 IS 'The 2030 rations, requirements and m
 INSERT INTO value_units VALUES
   ('traj_chain_ration_2030', 'factor', 'U_ratio', 'builder', 'chain_ration_2030.factor: the item per head (or per head and day x DAYS) 2030 over 2017');
 
+-- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_ration_members_2030.csv
+CREATE TABLE traj_chain_ration_members_2030 (
+    region VARCHAR NOT NULL,
+    animal VARCHAR NOT NULL,
+    member VARCHAR NOT NULL,
+    "item" VARCHAR NOT NULL,
+    rel DOUBLE NOT NULL CHECK (rel >= 0),
+    "level" VARCHAR NOT NULL,
+    PRIMARY KEY (region, animal, member, "item")
+);
+COMMENT ON TABLE traj_chain_ration_members_2030 IS 'The profile of CAPRI''s activities within a model animal at 2030 (the cattle: DCOW, BULF, HFRS, CALV), from the ported feed chain''s start: per member its feeds, requirements (req_ENNE, req_CRPR, req_DMIN, req_DMAX) and methane per stall-year over the model animal''s (rel; the model''s animals are in stalls, CAPRI''s items per animal produced, an animal of fattening length D occupying D / 365 stall-years), its share of the animal''s stalls (STALL_share; sum of STALL_share x rel = 1 per item), of its level (LEVL_share) and its stall-years per animal produced (STALL_years = DAYS / 365), per group of regions as the factors of chain_ration_2030 (tools/build/build_ration_trajectory_2030.py --source chain member_rows); the members'' rations at the model''s base member shares, capri_mod/feed/ration.py member_rations';
+INSERT INTO value_units VALUES
+  ('traj_chain_ration_members_2030', 'rel', 'U_ratio', 'builder', 'chain_ration_members_2030.rel: the member''s item per stall-year over the model animal''s (LEVL_share, STALL_share: its shares of the level and of the stalls; STALL_years: its stall-years per animal produced)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/feed_slope_members_2030.csv
+CREATE TABLE traj_feed_slope_members_2030 (
+    region VARCHAR NOT NULL,
+    member VARCHAR NOT NULL,
+    feed VARCHAR NOT NULL,
+    slop DOUBLE NOT NULL,
+    PRIMARY KEY (region, member, feed)
+);
+COMMENT ON TABLE traj_feed_slope_members_2030 IS 'CAPRI''s feed-PMP slopes of its cattle activities in its 2030 baseline calibration (pmppar_21730 p_pmpFeedInpCoeff(R, MAACT, "T", FEED, "SLOP"), tools/build/build_pmp_2030.py''s extract), as the cost slope -SLOP over CAPRI''s inflation to 2030 (the model''s 2017 money), for the CAPRI region tools/build/build_feed_ration.py takes for the model region (tools/build/build_feed_slope_members_2030.py); per animal produced: the model turns them to its stall basis (x STALL_years) and to the model animal''s scale, capri_mod/feed/ration.py member_rations, member_slopes';
+INSERT INTO value_units VALUES
+  ('traj_feed_slope_members_2030', 'slop', 'U_EuPerKg2PerHd', 'builder', 'feed_slope_members_2030.slop: EUR (2017) per head produced per (kg of feed per head)^2');
+
 -- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_livestock_premium_ratio_2030.csv
 -- layout: wide, unnamed
 CREATE TABLE traj_capri_livestock_premium_ratio_2030 (
