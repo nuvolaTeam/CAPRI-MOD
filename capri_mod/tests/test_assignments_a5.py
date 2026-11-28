@@ -115,6 +115,9 @@ def test_the_rows_across_blocks():
     assert s.tolist() == [2.0, 3.0]
     assert GM.p_ghgMiti_othImpact_mitisyn(0.3, 0.1, 0.5) == 1.0 - 0.5 + 0.5 * 0.7 * 1.1
     assert p_excessSupplyFromSupMod(5.0, 2.0) == 3.0 and p_entlLimit_Limit([1.0, 2.0]) == 3.0
-    assert FP.v_fertDistPartialSlack_bound(0.002, False, 0.1) == 0.002 and FP.v_fertDistPartialSlack_bound(1.0, True, 0.1) == 1.1
+    assert FP.v_fertDistPartialSlack_bound(0.002, False, 0.1, 5e-3) == 0.002
+    assert FP.v_fertDistPartialSlack_bound(1.0, True, 0.1, 5e-3) == 1.1
+    assert FP.v_fertDistPartialSlack_bound(0.2, False, 0.1, 5e-3) is None          # neither tiny nor listed
+    assert FP.v_fertDistPartialSlack_bound(0.0, True, 0.1, 5e-3) is None           # no prior mode, no flow
     df = pd.DataFrame({"CSSP": [1.0, 2.0], "TariffRev": [0.5, 0.0]}, index=["A", "B"])
     assert p_welfareRes_Welfare(df).tolist() == [1.5, 2.0]

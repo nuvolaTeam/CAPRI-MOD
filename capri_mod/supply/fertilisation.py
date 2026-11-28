@@ -435,9 +435,9 @@ class FertilisationBlock:
                                 self.res.last_fout_mix.setdefault(a, {})[_fo] = q_ * rd
             if not groups:
                 continue
-            # CAPRI's Green Deal group (set_fert_priors.gms l. 773-781, v_fertDistPartialSlack): in its listed regions
-            # a flow with a prior mode below partial_slack_tiny_t has a slack within +-its mode, a listed (region,
-            # group) pair's flows within +-(mode + partial_slack_listed_add_t) - t, every nutrient and source
+            # CAPRI's Green Deal group (set_fert_priors.gms l. 773-782, v_fertDistPartialSlack): in its listed regions
+            # a flow with a prior mode below partial_slack_tiny_t (5e-3 t) has a slack within +-its mode, a listed
+            # (region, group) pair's flows within +-(mode + partial_slack_listed_add_t, 0.1 t), every nutrient and source
             ps_ = {}
             _lst = getattr(self.data, "fert_partial_slack", None)
             if getattr(self.ev, "fert_partial_slack", False) and _lst is not None:
@@ -445,9 +445,9 @@ class FertilisationBlock:
                 _add = float(_settings().get("fertiliser.partial_slack_listed_add_t"))
                 for g_ in groups:
                     for s_, m_ in g_["modes"].items():
-                        lst_ = g_["g"] in _lst
-                        if lst_ or float(m_) < _tiny:
-                            ps_[(g_["g"], s_)] = v_fertDistPartialSlack_bound(m_, lst_, _add)
+                        b_ = v_fertDistPartialSlack_bound(m_, g_["g"] in _lst, _add, _tiny)
+                        if b_ is not None:
+                            ps_[(g_["g"], s_)] = b_
             Ecols = [(j, float(man[j])) for j in range(n) if man[j] != 0.0]
             # the split columns move their animal's manure of this nutrient (CAPRI's MANN, MANP, MANK per activity;
             # P and K since 9 November 2026)

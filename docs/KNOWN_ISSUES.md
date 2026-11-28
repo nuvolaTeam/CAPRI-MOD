@@ -38,6 +38,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | # | Issue | Status |
 |---|---|---|
 | [K217](#k217) | histosol.csv's organic-soil shares of Albania (0.00049) and Bosnia and Herzegovina (0.00143) were not those of CAPMOD's run (0.0006 for both, p_peatsh_def / 100): the builder used FAO's peat share, which CAPMOD's supply call does not have (calc_lulucf_carbon.gms kills p_peatsh after the market's call) | fixed (28 November 2026): the builder follows CAPMOD's sequence; all 250 units equal CAPMOD's |
+| [K218](#k218) | The fertiliser priors' slack in CAPRI's Green Deal group (v_fertDistPartialSlack) 1000 times CAPRI's size: the settings read CAPRI's 5e-3 and 0.1 as 1000 t, where priMode and v_fertDist are in t; behind DEP-10 items 3 and 11 (ES51's widened duals, IT31's exempted sugar-beet cap) | fixed (28 November 2026): CAPRI's 0.005 and 0.1 t; the ES51 + IT31 pair needs no relaxation |
 | [K216](#k216) | NECR had no 2030 premium: CAPRI's 2030 reference pays it in 119 units (51.7 EUR million in 2017 money), the model's 2030 premiums took the columns of the 2017 table, which has no NECR | fixed (28 November 2026): NECR's column at 2030, CAPRI's values; its scheme shares |
 | [K215](#k215) | The 2017 young-animal tables' base net exports counted the suckler cows' and the heifers' heads as 0 (the herd table read by the model's names where it holds CAPRI's) | fixed (28 November 2026): read by the herd table's columns; no model code reads the field |
 | [K214](#k214) | The builders' EU-wide fallbacks (medians, averages) were taken over the units of the setting run.supply_countries_outside_eu, so the default's 250 units of 24 November 2026 would have moved them on a rebuild while the data files kept those of the 221 units (CAPRI's reference trajectory: 136 of 143 EU growth factors) | fixed (27 November 2026): a fixed list, the EU's units and Norway's |
@@ -4446,6 +4447,51 @@ unit).
   the model's solution
 - **In 9t:** -
 - **Status:** **fixed** (the straw: K211; the crops' residue nutrients: K212)
+
+<a id="k218"></a>
+### K218: The fertiliser priors' slack in CAPRI's Green Deal group 1000 times CAPRI's size (found and fixed 28 November 2026)
+
+Found by the trace of DEP-10 item 11 (IT310000's sugar-beet cap exempted by solving in the Green Deal). CAPRI frees
+the slack of the fertiliser priors' partial derivative (v_fertDistPartialSlack, e_fertDistPartial) in the 28 NUTS 2
+regions of its Green Deal group (curNuts2): for a flow whose prior mode is below 5e-3, within +-its mode; for the
+flows of the 30 listed (region, group) pairs, within +-(mode + 0.1) (supply/set_fert_priors.gms l. 773-782). The port
+of 9 November 2026 took these as 1000 t: the settings fertiliser.partial_slack_tiny_t = 5 and
+partial_slack_listed_add_t = 100 (t). They are t:
+
+- v_fertDist is in t: fertDistMine_ sums the mineral flows to - v_netPutQuant x 1000 (supply_model.gms l.
+  1085-1091), and reports/fert_dist_results.gms l. 389 rescales v_fertDist "from tons to 1000t" for dataOut;
+- priMode = priModePerHa (kg/ha) x the group's level (1000 ha) (set_fert_priors.gms l. 211-219);
+- sim_ini_21730's p_priFertDist(IT310000, "priMode", EXCR, NITF, BARL, "Y") is 0.2188, the model's mode of that flow
+  (13.71 kg/ha x 0.01596 kha = 0.2188 t).
+
+So the model freed the slack of every flow below 5 t (in IT31 20 N, 25 P and 24 K flows, where CAPRI's rule gives 5
+each: the listed BARL and PERM groups' flows), and gave the listed pairs +-(mode + 100 t) (IT31's barley mineral N:
++-101.8 t on a mode of 1.77 t, CAPRI's +-1.87 t). A free slack takes the prior's pull off its flow, and with the
+inverse written out (a1 / (u + sigma), where CAPRI writes the product (partial + beta)(x + slack) = alpha - 1) the
+box reached far past the pole u + sigma = 0.
+
+**Effect on IT31 (the trace, 28 November 2026):** the scenario's first solve (cold start from the base columns) ended
+Infeasible_Problem_Detected after 2728 iterations; the model then exempted the sugar beet's cap (DEP-10 item 11). The
+same solve rebuilt offline with CAPRI's sizes solves in 227 iterations, no exemption (sugar beet mineral N 29.5 kg/ha,
+its cap 67.4). Tried and not the cause: CAPRI's slack variable for the regulations' support (v_fertDistReguSlack with
+its lower bound, set_fert_priors.gms l. 570-580) in place of the model's distance; the start (the exempted solution's
+columns).
+
+**Effect on the pair ES510000 + IT310000 (the Green Deal, the market on, at 611e52a):** with the model's sizes the run
+converged in 21 iterations with two relaxations, ES51's inner duals widened (DEP-10 item 3) and IT31's sugar-beet cap
+exempted (DEP-10 item 11); with CAPRI's sizes also in 21 iterations, with none, and no non-optimal solve kept. The
+baseline is the same (the slack belongs to the Green Deal group's scenarios). In the scenario the market prices agree
+within 6.1e-6 (relative) and the activity totals within 0.3%, except IT31's sugar beet (8.2 -> 5.8 ha; CAPRI's step
+4.4 ha). The fertiliser allocation moves in the small groups: IT31's barley mineral N 0.14 -> 96.2 kg/ha and manure N
+151.8 -> 4.7 (CAPRI's Green Deal step, a check: 96.3 and 1.5; the model's earlier shift of this barley from mineral N
+to manure came from this error); the other flows of ES51's potatoes, sugar beet, soya and root crops and of IT31's
+sugar beet, maize and other arable crops by up to 22 kg/ha (each group below 0.4 kha); the groups above 1 kha within
+1.9 kg/ha.
+
+Fixed: the settings at CAPRI's 0.005 and 0.1 (t); set_fert_priors.v_fertDistPartialSlack_bound takes CAPRI's whole
+condition (tiny or listed, and a prior mode) and the caller uses it. The other 26 regions of the group (ES13, HU23 and
+NL22 among them, whose caps the full Green Deal run exempted by solving) are to be measured in the final full-EU pair.
+Tests: test_capri.py::test_fert_partial_slack_sizes_in_t_as_capris (new), test_assignments_a5.py (the bound's cases).
 
 <a id="k217"></a>
 ### K217: The histosol shares of Albania and Bosnia and Herzegovina (found and fixed 28 November 2026)

@@ -5027,6 +5027,24 @@ def test_fert_partial_slack_as_capris_greendeal_group(data):
     assert greendeal_2030_scenario().greendeal_group and not PolicyScenario(name="x").greendeal_group
 
 
+def test_fert_partial_slack_sizes_in_t_as_capris():
+    """K218 (28 November 2026): CAPRI's slack rule (set_fert_priors.gms l. 773-782) in t, the unit of priMode and
+    v_fertDist (reports/fert_dist_results.gms l. 389 rescales v_fertDist "from tons to 1000t"): flows with a prior mode
+    below 5e-3 t, the listed pairs' flows within +-(mode + 0.1 t). The model's prior mode is kg/ha x kha = t (IT31's
+    manure N to barley: 13.71 kg/ha x 0.01596 kha = 0.2188 t, CAPRI's p_priFertDist priMode in sim_ini_21730)."""
+    from capri_mod.settings import current
+    from capri_mod.supply.equations.set_fert_priors import v_fertDistPartialSlack_bound
+    s = current()
+    tiny, add = float(s.get("fertiliser.partial_slack_tiny_t")), float(s.get("fertiliser.partial_slack_listed_add_t"))
+    assert (tiny, add) == (5e-3, 0.1)
+    pr = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "fert_dist_priors_npk_2030.csv")
+    r = pr[(pr.capri_region == "IT310000") & (pr.nutrient == "N") & (pr.ngrp == "BARL")].iloc[0]
+    m = float(r.excr_kg_ha) * float(r.area_kha)
+    assert m == pytest.approx(0.2188, abs=1e-4)
+    assert v_fertDistPartialSlack_bound(m, True, add, tiny) == pytest.approx(m + 0.1)     # IT31's BARL is listed
+    assert v_fertDistPartialSlack_bound(m, False, add, tiny) is None                      # 0.22 t is not tiny
+
+
 def test_obligatory_set_aside_as_capris_seta():
     """Since 10 November 2026: CAPRI's obligatory set-aside (supply_model.gms SETA_): an arable activity with a rate r
     needs r / (1 - r) ha of set-aside (ISET) per ha on arable land; ISET has nothing in CAPRI's objective, so it is

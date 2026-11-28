@@ -5,11 +5,15 @@ with the gamma priors of the flows (supply/set_fert_priors.gms) and the beta den
 CAPRI's GAMS statement of each equation is in the docstring of the function that writes it (the project lead's
 decision of 19 November 2026); this docstring keeps the block's overview, notation and departures.
 
-The model writes CAPRI's normalized form (p_useNormalizedFertDistInFOC: the flows divided by their prior mode,
-e_normalizeFertDist) without the inverse function: the partial derivative of the prior's log density enters the
-first-order condition directly as (normAlpha - 1) / u - normBeta, with u = v_normalizedFertDist (CAPRI writes it as
-e_fertDistPartial's product, (v_fertDistPartial + normBeta) x u = normAlpha - 1, the same equation for u > 0; the
-flows' lower bound is 0.001 x mode, set_fert_priors.gms).
+The model writes the first-order conditions in the flows divided by their prior mode, u = x / m (CAPRI's normalized
+variables, e_normalizeFertDist), without the inverse function: the partial derivative of the prior's log density
+enters the condition directly as (normAlpha - 1) / u - normBeta (CAPRI writes it as e_fertDistPartial's product,
+(v_fertDistPartial + normBeta) x u = normAlpha - 1, the same equation for u > 0; the flows' lower bound is 0.001 x
+mode, set_fert_priors.gms). CAPRI's own switch p_useNormalizedFertDistInFOC is 0 (fert/declare_fertdist_symbols.gms
+l. 303), so CAPRI solves the form on total flows, (alpha - 1) / x - beta = dual, with the regulations' terms in 1 / t;
+the model's row is that row times the mode m (normBeta = beta m, the regulations' terms m (beta1 - 1) / x and
+m (beta2 - 1) / (Y - x)), the same solution (corrected 28 November 2026: until then this docstring said the model
+writes CAPRI's normalized form, i.e. that CAPRI's switch is on).
 
 CAPRI's GAMS, e_normalizeFertDist (l. 1527-1531):
 

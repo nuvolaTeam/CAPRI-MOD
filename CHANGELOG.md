@@ -675,6 +675,18 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   file and the LULUCF port's coefficients, and CAPRI's Green Deal reference (dataOut N2OHIS of AL and BA 0.0122571 kg
   per ha of ARAB; CAPRI's supply-only calibration run, which has no market call, keeps FAO's: test_capri.py's histosol
   test re-anchored on the reference). Test: test_lulucf_parameters.py (1 new).
+- **K218: the fertiliser priors' slack at CAPRI's size (28 November 2026):** CAPRI's Green Deal group frees the slack
+  of the priors' partial derivative (v_fertDistPartialSlack, set_fert_priors.gms l. 773-782) for flows with a prior
+  mode below 5e-3 and gives the listed (region, group) pairs +-(mode + 0.1); the settings
+  fertiliser.partial_slack_tiny_t and partial_slack_listed_add_t had 5 and 100 t, reading these as 1000 t. They are t
+  (v_fertDist is in t, fert_dist_results.gms l. 389; priMode = kg/ha x 1000 ha; sim_ini's priMode of IT31's manure N to
+  barley 0.2188 = the model's mode): now 0.005 and 0.1. Found by DEP-10 item 11's trace: IT31's first Green Deal solve
+  failed (2728 iterations), with CAPRI's sizes it solves in 227 without an exemption. In the ES51 + IT31 Green Deal
+  pair no relaxation is left (before: ES51 "duals", IT31 "caps:SUGB"); prices within 6.1e-6, activities within 0.3%
+  but IT31's sugar beet (8.2 -> 5.8 ha), the fertiliser allocation of the small groups moved (IT31's barley mineral N
+  0.14 -> 96.2 kg/ha, CAPRI's step 96.3). The baseline is unchanged. Tests: test_capri.py (1 new),
+  test_assignments_a5.py. Also corrected: inner_fert.py's docstring said the model writes CAPRI's normalized first-order
+  condition; CAPRI's switch p_useNormalizedFertDistInFOC is 0 (the model's row is CAPRI's x the mode).
 - **CAPRI's LULUCF report (28 November 2026; register K189):** the statements of calc_lulucf_carbon.gms's report
   call (reports/sol_simy.gms l. 1684-1700), from which CAPRI's reported LULUCF items come:
   capri_mod/environmental/equations/calc_lulucf_carbon_report.py (the totals by source, IPCC and CRF, the per-ha

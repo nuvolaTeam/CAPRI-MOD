@@ -436,12 +436,12 @@ cap_room = 0.998
 # (minfert_redu_by_crop.gms, p_checkSmallMine): its cap at this multiple of its baseline mineral N per ha (CAPRI: 1.0
 # for its small groups, "no backsliding"; 1.1-1.2 for its listed region x group pairs)
 exempt_cap_factor = 1.0
-# CAPRI's slack on the fertiliser priors' partial derivative in the Green Deal group (set_fert_priors.gms l. 773-781,
-# v_fertDistPartialSlack): in the listed regions, a flow whose prior mode is below this (t; CAPRI 5e-3 x 1000 t) has a
-# slack within +-its mode; a listed (region, group) pair's flows within +-(mode + partial_slack_listed_add_t) (CAPRI 0.1
-# x 1000 t)
-partial_slack_tiny_t = 5.0
-partial_slack_listed_add_t = 100.0
+# CAPRI's slack on the fertiliser priors' partial derivative in the Green Deal group (set_fert_priors.gms l. 773-782,
+# v_fertDistPartialSlack): in the listed regions, a flow whose prior mode is below this (t: CAPRI's 5e-3, priMode being
+# in t like v_fertDist) has a slack within +-its mode; a listed (region, group) pair's flows within +-(mode +
+# partial_slack_listed_add_t) (t: CAPRI's 0.1). Until 28 November 2026 5 and 100, read as 1000 t (KNOWN_ISSUES K218)
+partial_slack_tiny_t = 0.005
+partial_slack_listed_add_t = 0.1
 # the fertiliser flows' lower bound, in units of their prior mode (CAPRI's set_fert_priors.gms: 0.001 x mode)
 flow_lower_bound_mode_share = 0.001
 # DEPARTURE DEP-49 (KNOWN_ISSUES K159, the project lead's decisions of 15 and 16 November 2026): the inner model's
