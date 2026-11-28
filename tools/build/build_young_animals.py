@@ -174,8 +174,10 @@ def build(dest_name: str) -> None:
         rec = {}
         for b, d in cf.items():
             x = herds.loc[reg]
-            prod0 = sum(c * float(x.get(m, 0.0)) for m, c in d["produce"].items())
-            use0 = sum(c * float(x.get(m, 0.0)) for m, c in d["use"].items())
+            # the heads by the herd table's column (HCOL: CAPRI's names SCOW, HEIF; KNOWN_ISSUES K215: until 28 November
+            # 2026 read by the model's names, so the suckler cows' and the heifers' heads were 0 here)
+            prod0 = sum(c * float(x.get(HCOL[m], 0.0)) for m, c in d["produce"].items())
+            use0 = sum(c * float(x.get(HCOL[m], 0.0)) for m, c in d["use"].items())
             if prod0 <= 0 and use0 <= 0:
                 continue
             rec[b] = {**d, "base_net_export": prod0 - use0,

@@ -667,6 +667,9 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   the fixed point compares the unbounded solves, as written before the default changed: market.bounds "none" there
   (with the bounds, "ipopt" takes CAPRI's second solve, a least-infeasibility IPOPT solve of the whole market, over an
   hour); 14 passed in 12 minutes on this machine.
+- **K215: the 2017 young-animal tables' base net exports with the suckler cows and heifers (28 November 2026):**
+  tools/build/build_young_animals.py read the raw herd table (CAPRI's SCOW, HEIF) by the model's names, so those heads
+  were 0 in base_net_export; read by the table's columns now. The field is read by no model code: no run changes.
 - **K214: the builders' fallback units a fixed list (27 November 2026):** the EU-wide fallbacks, medians and averages of
   five builders are taken over the units of the EU and Norway (tools/lib/_model_regions.FALLBACK_UNITS), as decided on
   4 November 2026; the list was read from the setting run.supply_countries_outside_eu, so CAPRI's 250 units, its default

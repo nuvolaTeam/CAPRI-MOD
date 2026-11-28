@@ -33,10 +33,11 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K206](#k206) | The ported baseline feed calibration ends at a slightly worse local optimum than CAPRI's in five countries (PT, TUR, BG, ES, CZ); every coefficient within 1% of CAPRI's | open (25 November 2026) |
 | [K211](#k211) | The model has no straw balance: CAPRI values the straw at zero at its 2030 reference too (its straw balance slack, the dual 0 in every region), so only a scenario in which the straw becomes scarce would differ | open (narrowed 26 November 2026): the balance's port, if a scenario needs it |
 
-## Resolved (194)
+## Resolved (195)
 
 | # | Issue | Status |
 |---|---|---|
+| [K215](#k215) | The 2017 young-animal tables' base net exports counted the suckler cows' and the heifers' heads as 0 (the herd table read by the model's names where it holds CAPRI's) | fixed (28 November 2026): read by the herd table's columns; no model code reads the field |
 | [K214](#k214) | The builders' EU-wide fallbacks (medians, averages) were taken over the units of the setting run.supply_countries_outside_eu, so the default's 250 units of 24 November 2026 would have moved them on a rebuild while the data files kept those of the 221 units (CAPRI's reference trajectory: 136 of 143 EU growth factors) | fixed (27 November 2026): a fixed list, the EU's units and Norway's |
 | [K213](#k213) | The fodder activities' income was above CAPRI's at the 2030 reference (mini-EU baseline: 1,684 EUR million, 4.4% of the income): the margin carries the fodder crops' output at the base year's price, CAPRI's simulations at PSHW x (1 - p_onFarmShare) | fixed (26 November 2026): the output at CAPRI's UVAG(FODDO), FODDMARKUP 0 as CAPRI's runs (the markups a question for Bonn); the 20 units' MGVA 38,386 against CAPRI's 38,358 |
 | [K212](#k212) | The crops' residue nutrients (MANN, MANP, MANK) were not in their output value: CAPRI's crop TOOU values them at UVAG (its secondary revenue SREV, first read as the straw's) | fixed (26 November 2026): the residues at the solve's yields at the member state's unit value in the crops' TOOU, as CAPRI |
@@ -4444,7 +4445,22 @@ unit).
 - **In 9t:** -
 - **Status:** **fixed** (the straw: K211; the crops' residue nutrients: K212)
 
-<a id="k213"></a>
+<a id="k215"></a>
+### K215: The 2017 young-animal tables' base net exports without suckler cows and heifers (found and fixed 28 November 2026)
+
+Found by the builders' rerun of the cattle codes' rename (register DEP-9): tools/build/build_young_animals.py computes
+each region's base net export of the young-animal balances (young_animals_2017.csv, young_animals_by_sex_2017.csv:
+base_net_export, the produced minus the used heads at the base) from the raw herd table, animal_numbers.csv, which
+carries CAPRI's names (SCOW, HEIF), but looked its heads up by the model's (BCOW, HFRS), so both counted 0: the calves
+produced by the suckler cows and the replacement cows used by them, and the young heifers used and the cows produced
+by the heifers, were left out. The coefficients per head were right (they take the heads by the table's columns,
+HCOL). The 2030 tables (build_young_animals_2030.py) took the columns already.
+
+Fixed: the base net exports by HCOL as the coefficients; 750 of the 1,245 rows and 1,000 of the 1,744 rows change (the
+calves' base net exports now about 0, as CAPRI's calves balance within the region: AL000000 -0.92 -> -3e-10 thousand
+head). No model code reads the field (capri_mod/data/nested_tables.py only stores it), so no run changes.
+
+<a id="k214"></a>
 ### K214: The builders' fallback units followed a setting (found and fixed 27 November 2026)
 
 Found while rebuilding CAPRI's reference trajectory (capri_data/scenarios/capri_ref_2030) for the cattle codes' rename
@@ -4463,6 +4479,7 @@ held the 221 units' fallbacks throughout: no run changed.
 Fixed: FALLBACK_UNITS a fixed list (the EU's member states and Norway), no longer read from the setting. With it the
 five builders rebuild their files unchanged (checked 27 November 2026).
 
+<a id="k213"></a>
 ### K213: The fodder activities' income above CAPRI's (found and fixed 26 November 2026)
 
 Found by K212's check of the income by activity against CAPRI's 2030 reference (dataOut with the empty second key, MGVA
