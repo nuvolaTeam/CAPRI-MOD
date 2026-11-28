@@ -4138,7 +4138,10 @@ manure still 0.862 in FR52.
   so do the soil carbon accounts (DK CO2SOI 568.6 against 1,265.6 kt CO2). The land market's first-order condition in
   DK: the arable rent (197.7 EUR/ha, model money) plus the N-surplus row's credit per ha of land (e_SURTOTHa: 3.37
   EUR/kg x about 113 kg N/ha) gives the 577 EUR/ha the land change needs. CAPRI's arable rent rises in the Green Deal
-  in DK (357 EUR/ha in model money, from 305), the model's falls; with this dual's gap both lower the value of land.
+  in DK (357 EUR/ha in model money, from 305), the model's falls; CAPRI's DK dual from its dairy cows, suckler cows and
+  sows is 4.07, 4.18 and 3.91 EUR/kg (model money; D_PROV over MANN per head), 1.2 times the model's. At CAPRI's rent
+  and dual DK's land would be worth about 820 EUR/ha, 1.9 times the model's rise over the base (CAPRI's arable
+  expansion is 1.8 times the model's): about a third of the gap from this dual, two thirds from the crops' rent.
 - **In 9t:** -
 - **Status:** open (21 November 2026).
 
