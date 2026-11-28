@@ -34,3 +34,19 @@ def test_capris_values():
     assert bm[("BL000000", "forest_ab30", "Boreal")] == 81.0
     units = set(pd.read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv", keep_default_na=False).region)
     assert len(units & set(cn.index)) >= 200
+
+
+def test_histosol_shares_are_capmods():
+    """The organic-soil shares of the histosol table (capri_data/2017/environment/histosol.csv, tools/build/
+    build_histosol.py) are CAPMOD's p_shareOrganicSoil in its supply call (lulucf_organic_soil_share_2030.csv) in
+    every unit: the Western Balkans' fallback is p_peatsh_def / 100, FAO's peat share being empty there (KNOWN_ISSUES
+    K217: Albania and Bosnia 0.0006)."""
+    h = pd.read_csv(ROOT / "capri_data" / "2017" / "environment" / "histosol.csv").set_index("region")
+    s = _read("lulucf_organic_soil_share_2030.csv").set_index(["region", "cols"])["value"]
+    n = 0
+    for reg, r in h.iterrows():
+        for cls, col in (("CROP", "share_crop"), ("GRSLND", "share_grass")):
+            assert r[col] == pytest.approx(float(s.get((reg, cls), 0.0)), rel=1e-12, abs=1e-15), (reg, cls)
+            n += 1
+    assert n == 500
+    assert h.loc["AL000000", "share_crop"] == pytest.approx(0.0006) and h.loc["BA000000", "share_grass"] == pytest.approx(0.0006)

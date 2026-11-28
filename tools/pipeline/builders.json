@@ -2969,7 +2969,6 @@
     "capri_data/codes/regional_units.csv",
     "capri_data/sources/intermediate/ghgtech/capri_costsavings_2030.parquet",
     "capri_data/sources/raw/capri/dat/envind/fao_landuse_2000_P.parquet",
-    "capri_data/sources/raw/capri/dat/envind/fao_peatland/fao_peatland_P.parquet",
     "capri_data/sources/raw/capri/dat/envind/ipcc_wetlands_p_emifacOrganicSoil_ori.parquet",
     "capri_data/sources/raw/capri/dat/envind/orgsoil_share_p_orgsoilori.parquet",
     "capri_data/sources/raw/capri/dat_local/envind/lulucf_emissions_original_source_p_PEATSH_def.parquet",

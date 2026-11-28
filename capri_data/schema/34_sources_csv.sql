@@ -294,7 +294,7 @@ CREATE TABLE src_fao_peatland_p (
     "value" DOUBLE NOT NULL,
     PRIMARY KEY (fao_code)
 );
-COMMENT ON TABLE src_fao_peatland_p IS 'CAPRI''s P(FAOregions) of dat/envind/fao_peatland.gdx, loaded as p_PEATSH "Share of peatland in arable land" (envind/lulucf_carbon_decl.gms l. 695-697): FAO''s share by FAO country code, the organic-soil fallback of the Western Balkans and Turkey (prep_lulucf_carbon.gms l. 255-256). From capri_sources/dat (tools/build/extract_capri_dat.py).';
+COMMENT ON TABLE src_fao_peatland_p IS 'CAPRI''s P(FAOregions) of dat/envind/fao_peatland.gdx, loaded as p_PEATSH "Share of peatland in arable land" (envind/lulucf_carbon_decl.gms l. 695-697): FAO''s share by FAO country code, the organic-soil fallback of prep_lulucf_carbon.gms l. 255-256. CAPMOD has it only in the market model''s call (calc_lulucf_carbon.gms l. 851 kills it before the supply''s), so no builder reads it since 28 November 2026 (KNOWN_ISSUES K217: the Western Balkans take p_peatsh_def / 100, as CAPMOD''s run); kept as CAPRI''s source of the market regions'' shares, which the model takes from CAPMOD''s file. From capri_sources/dat (tools/build/extract_capri_dat.py).';
 INSERT INTO value_units VALUES
   ('src_fao_peatland_p', 'value', NULL, 'open', 'share of arable land (0-1)');
 

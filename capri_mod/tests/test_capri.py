@@ -3163,17 +3163,22 @@ def test_histosol_n2o_per_ha_as_capris_regional_results(data):
 
 def test_histosol_outside_the_eu_as_capris_regional_results():
     """SUPPLY_NONEU_DESIGN step 6: the histosols of every supply region, CAPRI's rules: the JRC record (Norway, the UK;
-    a missing one zero), and for the Western Balkans and Turkey the country's JRC share, else FAO's peat share (Albania,
-    Bosnia), else p_peatsh_def / 100 (Croatia's 0.06% for Serbia, Montenegro, Kosovo, North Macedonia; Turkey 0),
-    grassland taking the cropland share. Anchors: CAPRI's Green Deal 2030 ini results, N2OHIS of ARAB and GRAS in kg N2O
-    per ha (res_2_1730greendeal_refpol_endotech_all_inidefaulta). The table holds every unit (the run drops those
-    not in it)."""
+    a missing one zero), and for the Western Balkans and Turkey the country's JRC share, else p_peatsh_def / 100
+    (Croatia's 0.06% for all six; Turkey 0), grassland taking the cropland share. Anchors: CAPRI's Green Deal 2030
+    reference, N2OHIS of ARAB and GRAS in kg N2O per ha (res_2_1730greendeal_refdefaulta, dataOut). Until 28 November
+    2026 the anchors were the mitigation options' calibration run's (res_2_1730greendeal_refpol_endotech_all_ini, a
+    supply-only run), where Albania and Bosnia take FAO's peat share (0.0100178 and 0.0292567 kg for ARAB): with the
+    market model on, CAPMOD's supply call has no FAO share (calc_lulucf_carbon.gms l. 851 kills p_peatsh after the
+    market's call), so the reference run and the Green Deal step give the default (KNOWN_ISSUES K217). The table holds
+    every unit (the run drops those not in it)."""
     import pandas as pd
     h = pd.read_csv(DATA_DIR / "2017" / "environment" / "histosol.csv", index_col="region")
-    capri = {("AL000000", "crop"): 0.0100177887, ("AL000000", "grass"): 0.0036218123,
-             ("CS000000", "crop"): 0.0122571306, ("CS000000", "grass"): 0.0044314197,
-             ("NO080000", "crop"): 0.6453195565, ("NO080000", "grass"): 0.0033704466,
-             ("UKJ00000", "crop"): 0.0035678507, ("UKJ00000", "grass"): 0.0040282762, ("TR100000", "crop"): 0.0}
+    capri = {("AL000000", "crop"): 0.0122571428571429, ("AL000000", "grass"): 0.00443142857142857,
+             ("BA000000", "crop"): 0.0122571428571429, ("BA000000", "grass"): 0.00443142857142857,
+             ("CS000000", "crop"): 0.0122571428571429, ("CS000000", "grass"): 0.00443142857142857,
+             ("NO080000", "crop"): 0.645320201862833, ("NO080000", "grass"): 0.00337045331543219,
+             ("UKJ00000", "crop"): 0.00356785427396357, ("UKJ00000", "grass"): 0.00402828425401176,
+             ("TR100000", "crop"): 0.0}
     for (reg, cls), v in capri.items():
         got = 1000.0 * float(h.loc[reg, f"n2o_t_ha_{cls}"])
         assert abs(got - v) <= 1e-5 * max(v, 1e-3), (reg, cls, got, v)

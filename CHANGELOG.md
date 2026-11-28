@@ -667,6 +667,14 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   the fixed point compares the unbounded solves, as written before the default changed: market.bounds "none" there
   (with the bounds, "ipopt" takes CAPRI's second solve, a least-infeasibility IPOPT solve of the whole market, over an
   hour); 14 passed in 12 minutes on this machine.
+- **K217: the histosol shares of Albania and Bosnia as CAPMOD's (28 November 2026):** CAPMOD's supply call has no
+  FAO peat share (calc_lulucf_carbon.gms l. 851 kills p_peatsh after the market model's call, which runs first), so the
+  Western Balkans' fallback is p_peatsh_def / 100: 0.0006 for Albania and Bosnia, where tools/build/build_histosol.py
+  had FAO's 0.00049 and 0.00143. The builder follows CAPMOD's sequence; histosol.csv rebuilt (only AL000000 and
+  BA000000 change: shares, CO2HIS, CH4HIS, N2OHIS per ha, the fallowing's calibration); all 250 units now equal CAPMOD's
+  file and the LULUCF port's coefficients, and CAPRI's Green Deal reference (dataOut N2OHIS of AL and BA 0.0122571 kg
+  per ha of ARAB; CAPRI's supply-only calibration run, which has no market call, keeps FAO's: test_capri.py's histosol
+  test re-anchored on the reference). Test: test_lulucf_parameters.py (1 new).
 - **CAPRI's LULUCF report (28 November 2026; register K189):** the statements of calc_lulucf_carbon.gms's report
   call (reports/sol_simy.gms l. 1684-1700), from which CAPRI's reported LULUCF items come:
   capri_mod/environmental/equations/calc_lulucf_carbon_report.py (the totals by source, IPCC and CRF, the per-ha

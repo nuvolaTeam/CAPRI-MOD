@@ -37,7 +37,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 
 | # | Issue | Status |
 |---|---|---|
-| [K217](#k217) | histosol.csv's organic-soil shares of Albania (0.00049) and Bosnia and Herzegovina (0.00143) are not those of CAPMOD's run (0.0006 for both, p_peatsh_def / 100, in lulucf_parameter_sup.gdx); the model's N2OHIS of the two takes the builder's; the other 248 units equal CAPMOD's within 1e-12 | open (28 November 2026): cause not determined |
+| [K217](#k217) | histosol.csv's organic-soil shares of Albania (0.00049) and Bosnia and Herzegovina (0.00143) were not those of CAPMOD's run (0.0006 for both, p_peatsh_def / 100): the builder used FAO's peat share, which CAPMOD's supply call does not have (calc_lulucf_carbon.gms kills p_peatsh after the market's call) | fixed (28 November 2026): the builder follows CAPMOD's sequence; all 250 units equal CAPMOD's |
 | [K216](#k216) | NECR had no 2030 premium: CAPRI's 2030 reference pays it in 119 units (51.7 EUR million in 2017 money), the model's 2030 premiums took the columns of the 2017 table, which has no NECR | fixed (28 November 2026): NECR's column at 2030, CAPRI's values; its scheme shares |
 | [K215](#k215) | The 2017 young-animal tables' base net exports counted the suckler cows' and the heifers' heads as 0 (the herd table read by the model's names where it holds CAPRI's) | fixed (28 November 2026): read by the herd table's columns; no model code reads the field |
 | [K214](#k214) | The builders' EU-wide fallbacks (medians, averages) were taken over the units of the setting run.supply_countries_outside_eu, so the default's 250 units of 24 November 2026 would have moved them on a rebuild while the data files kept those of the 221 units (CAPRI's reference trajectory: 136 of 143 EU growth factors) | fixed (27 November 2026): a fixed list, the EU's units and Norway's |
@@ -4448,7 +4448,7 @@ unit).
 - **Status:** **fixed** (the straw: K211; the crops' residue nutrients: K212)
 
 <a id="k217"></a>
-### K217: The histosol shares of Albania and Bosnia and Herzegovina (found 28 November 2026)
+### K217: The histosol shares of Albania and Bosnia and Herzegovina (found and fixed 28 November 2026)
 
 Found by the LULUCF port's supply call (capri_mod/environmental/lulucf.py supply_call, CAPMOD's inputs of
 lulucf_parameter_sup.gdx): its histosol gases per ha (p_BioHisBur CO2HIS, CH4HIS, N2OHIS of CROP and GRSLND) equal
@@ -4457,8 +4457,32 @@ Albania and Bosnia and Herzegovina the organic-soil share differs: the builder t
 FAO region (0.00049, 0.00143; envind/prep_lulucf_carbon.gms l. 270-271 as written), CAPMOD's run has 0.0006 for both
 (p_peatsh_def / 100, the next fallback, l. 273-274), so in that run the FAO step gave nothing for the two; why is not
 determined (the run's listing would show it). The model's N2OHIS of the two units takes the builder's share (Albania's 18% below CAPMOD's, Bosnia's
-2.4 times it; both shares are below 0.15%). Not changed: to decide whether the N2OHIS of agriculture
-should read the port's p_BioHisBur, as CAPRI's gases.gms does (l. 676-686).
+2.4 times it; both shares are below 0.15%).
+
+The cause (28 November 2026): CAPMOD runs prep_lulucf_carbon.gms and calc_lulucf_carbon.gms twice before the
+simulation, first for the market model's regions (capmod.gms l. 587-588, %lulucf_market% on, as in the Green Deal
+step: lulucf_parameter_mrk.gdx exists), then for the supply model's units (l. 787-794). p_peatsh, FAO's peat share,
+is loaded once with the declarations (lulucf_carbon_decl.gms l. 697) and killed at the end of each call of
+calc_lulucf_carbon.gms (l. 851, unconditionally). So in the supply call the FAO step of prep_lulucf_carbon.gms l.
+255-256 sums an empty parameter, and the countries that fill their gaps (the Western Balkans, Turkey) take
+p_peatsh_def / 100 (l. 258-259): 0.0006 for Albania and Bosnia, as CAPMOD's file shows. The comment at l. 249-251
+calls FAO the fallback, so CAPRI may not intend this effect of the call order; the model follows CAPRI's run.
+CAPRI's runs differ by it: its Green Deal reference (res_2_1730greendeal_refdefaulta, dataOut) has N2OHIS 0.0122571 kg
+N2O per ha of ARAB in Albania and Bosnia (the default share x 13 kg N2O-N x 44/28), its mitigation options'
+calibration run (res_2_1730greendeal_refpol_endotech_all_ini, supply only, no market call) FAO's 0.0100178 and 0.0292567.
+The model reproduces the reference and the Green Deal step, so it takes the default; test_capri.py's histosol test,
+anchored on the calibration run until now, is anchored on the reference (its other anchors agree within 2e-6). The
+fallowing's cost terms come from the calibration runs' marginals, which CAPRI's simulation divides by the current
+run's share x area (envind/no_histosols.gms l. 86-109), as the builder does.
+
+Fixed: build_histosol.py's national_crop_share leaves out the FAO step, with this reason; histosol.csv rebuilt (only
+AL000000 and BA000000 change: their shares, emissions per ha and the fallowing's calibration per ha of histosol). Its
+CO2HIS, CH4HIS and N2OHIS per ha now equal the port's supply call (capri_mod/environmental/lulucf.py) in all 250 units
+(largest relative difference 6.8e-13; N2OHIS of grassland without a share apart, which takes the cropland's as
+gases.gms l. 676-686 does). fao_peatland_P.parquet is read by no builder now (CAPRI uses it only for the market
+regions, whose shares come from CAPMOD's file). Test: test_lulucf_parameters.py::test_histosol_shares_are_capmods. The
+N2OHIS of agriculture keeps reading histosol.csv: with the shares fixed it equals CAPRI's p_BioHisBur, so no change
+of the source is needed.
 
 <a id="k216"></a>
 ### K216: NECR without its 2030 premium (found and fixed 28 November 2026)
