@@ -6959,6 +6959,16 @@
     "builder": "build_code_lists (not in the trace yet)"
    }
   },
+  "capri_data/codes/capri/carbAgg_TO_GHGS.csv": {
+   "description": "CAPRI carbAgg_TO_GHGS: the LULUCF report's carbon aggregates GLUC and GCO2 and their gases (envind/calc_lulucf_carbon.gms l. 770-772), as CAPRI's run built it",
+   "kind": "structure",
+   "rows": 14,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
   "capri_data/codes/capri/climzone.csv": {
    "description": "CAPRI climzone: the IPCC climate zones of the LULUCF carbon data (envind/lulucf_carbon_decl.gms), as CAPRI's run built it, in CAPRI's set order",
    "kind": "structure",
@@ -7033,6 +7043,26 @@
    "description": "CAPRI ghgburn: the burning gases of the transitions CO2BUR, CH4BUR, N2OBUR (envind/lulucf_carbon_decl.gms), as CAPRI's run built it, in CAPRI's set order",
    "kind": "structure",
    "rows": 3,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/ghgsLulucf.csv": {
+   "description": "CAPRI ghgsLulucf: the LULUCF items the report writes to DATA (envind/calc_lulucf_carbon.gms l. 788-792), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 11,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/ghgsLulucfext.csv": {
+   "description": "CAPRI ghgsLulucfext: ghgsLulucf and GCO2, the items of the LULUCF report's GROF totals (envind/calc_lulucf_carbon.gms l. 776-777), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 12,
    "columns": 2,
    "origin": {
     "nature": "capri",

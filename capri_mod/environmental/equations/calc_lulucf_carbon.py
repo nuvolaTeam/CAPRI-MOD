@@ -723,9 +723,10 @@ def p_BioHisBur_histosol(p_shareOrganicSoil, p_emifacOrganicSoil, p_sharClim, RS
 
 
 def calc_lulucf_carbon(inp: Mapping, RS: Iterable[str], MSact: Iterable[str], r_ragg: Mapping, sets: LulucfSets = None,
-                       t: str = "Y") -> Dict[str, dict]:
+                       t: str = "Y", p_calcLulucfForReport: int = 0) -> Dict[str, dict]:
     """The file's statements in CAPRI's order for the regions RS (one call of capmod.gms l. 588 or 794). inp holds
-    the 8 inputs (keys as in the functions above), data_t and data_bas {(region, cols): level} of the regions RS,
+    the 8 inputs (keys as in the functions above), data_t and data_bas {(region, cols): level} of the regions RS (in
+    the report call, p_calcLulucfForReport = 1, data_t is the simulation's: reports/sol_simy.gms l. 1684-1700),
     data_MSact {(MSact, luClass): level} of the member states (in the market call the regions themselves: data_t) and
     data_CORF. Returns the derived parameters by CAPRI's name."""
     sets = sets or LulucfSets.load()
@@ -734,7 +735,7 @@ def calc_lulucf_carbon(inp: Mapping, RS: Iterable[str], MSact: Iterable[str], r_
     d_ms = data_landUseAgg(inp["data_MSact"], MSact, sets) if "data_MSact" in inp else d_t
     sh = p_sharClim(inp["p_levlClimLuJRC"], d_ms, RS, r_ragg, sets)
     shj = p_sharClimLuJRC(inp["p_levlClimLuJRC"], RS, sets)
-    ls = p_landshare(d_t, inp["data_bas"], inp["p_levlClimLuJRC"], RS, sets)
+    ls = p_landshare(d_t, inp["data_bas"], inp["p_levlClimLuJRC"], RS, sets, p_calcLulucfForReport)
     bm = p_biomass(inp["p_biomassJrc"], ls, RS, sets)
     e = p_emis_CO2BIO_perUnit(bm, sh, RS, sets)
     bhb = {}

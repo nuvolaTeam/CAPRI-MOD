@@ -405,12 +405,12 @@ def main():
     # calc_lulucf_carbon.py): the IPCC land use classes, JRC's land use classes and climate zones, the land transitions
     # and their classes, the burning gases and their CRF coefficients, the soil items, the crops of the land aggregates
     for s in ("luClass", "luJRC", "climzone", "LUCpos", "LUC", "noLUC", "noLUCagr", "mainluc", "luClassMain", "luClassAgr",
-              "ghgburn", "crfCarbonBurn", "soil_item", "ghgBioHisBur"):
+              "ghgburn", "crfCarbonBurn", "soil_item", "ghgBioHisBur", "ghgsLulucf", "ghgsLulucfext"):
         write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.sets, s).items()))
     write(OUT / "capri" / "crfLst.csv", ("code", "text"), list(read_set(a.sets, "crflst").items()))
     for s, cols in (("map_ghgburn_crfCarbonBurn", ("ghgburn", "crfcarbonburn")), ("luc_to_luClass", ("lucpos", "luclass")),
                     ("luc_from_luClass", ("lucpos", "luclass")), ("cropC_to_landAgg", ("cols", "landuseagg")),
-                    ("GASrep_TO_GHGS", ("gasrep", "ghgs"))):
+                    ("GASrep_TO_GHGS", ("gasrep", "ghgs")), ("carbAgg_TO_GHGS", ("carbagg", "ghgs"))):
         write(OUT / "capri" / f"{s}.csv", cols, pairs(s))
     for s, cols in (("map_luClass_luJrc", ("luclass", "lujrc", "level")),
                     ("LUC_fromLU_toLU1", ("lucpos", "luclass", "luclass1"))):

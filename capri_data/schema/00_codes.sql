@@ -852,6 +852,18 @@ COMMENT ON TABLE capri_crflst IS 'CAPRI crfLst: the UNFCCC CRF years averaged fo
 CREATE TABLE capri_gasrep_to_ghgs (gasrep VARCHAR NOT NULL, ghgs VARCHAR NOT NULL, PRIMARY KEY (gasrep, ghgs));
 COMMENT ON TABLE capri_gasrep_to_ghgs IS 'CAPRI GASrep_TO_GHGS: each reported gas aggregate and its gases (sets.gms; GLUC''s in GWPLUC_, supply_model.gms l. 4000-4009), as CAPRI''s run built it';
 
+-- file: capri_data/codes/capri/carbAgg_TO_GHGS.csv
+CREATE TABLE capri_carbagg_to_ghgs (carbagg VARCHAR NOT NULL, ghgs VARCHAR NOT NULL, PRIMARY KEY (carbagg, ghgs));
+COMMENT ON TABLE capri_carbagg_to_ghgs IS 'CAPRI carbAgg_TO_GHGS: the LULUCF report''s carbon aggregates GLUC and GCO2 and their gases (envind/calc_lulucf_carbon.gms l. 770-772), as CAPRI''s run built it';
+
+-- file: capri_data/codes/capri/ghgsLulucf.csv
+CREATE TABLE capri_ghgslulucf (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_ghgslulucf IS 'CAPRI ghgsLulucf: the LULUCF items the report writes to DATA (envind/calc_lulucf_carbon.gms l. 788-792), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/ghgsLulucfext.csv
+CREATE TABLE capri_ghgslulucfext (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_ghgslulucfext IS 'CAPRI ghgsLulucfext: ghgsLulucf and GCO2, the items of the LULUCF report''s GROF totals (envind/calc_lulucf_carbon.gms l. 776-777), as CAPRI''s run built it, in CAPRI''s set order';
+
 -- file: capri_data/codes/results_items.csv
 CREATE TABLE results_items (
     block VARCHAR NOT NULL,

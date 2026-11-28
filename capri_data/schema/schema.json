@@ -4072,6 +4072,47 @@
     "tests": []
    }
   },
+  "capri_carbagg_to_ghgs": {
+   "file": "capri_data/codes/capri/carbAgg_TO_GHGS.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI carbAgg_TO_GHGS: the LULUCF report's carbon aggregates GLUC and GCO2 and their gases (envind/calc_lulucf_carbon.gms l. 770-772), as CAPRI's run built it",
+   "columns": [
+    {
+     "name": "carbagg",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "ghgs",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "carbagg",
+    "ghgs"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
+   }
+  },
   "capri_catact": {
    "file": "capri_data/codes/capri/CATACT.csv",
    "declared_in": "00_codes.sql",
@@ -5930,6 +5971,86 @@
    "declared_in": "00_codes.sql",
    "layout": [],
    "comment": "CAPRI GHGSDEL_ROWS: the greenhouse gas rows taken from the trends (sets.gms, capmod/load_base_data_and_trends.gms), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
+   }
+  },
+  "capri_ghgslulucf": {
+   "file": "capri_data/codes/capri/ghgsLulucf.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI ghgsLulucf: the LULUCF items the report writes to DATA (envind/calc_lulucf_carbon.gms l. 788-792), as CAPRI's run built it, in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
+   }
+  },
+  "capri_ghgslulucfext": {
+   "file": "capri_data/codes/capri/ghgsLulucfext.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI ghgsLulucfext: ghgsLulucf and GCO2, the items of the LULUCF report's GROF totals (envind/calc_lulucf_carbon.gms l. 776-777), as CAPRI's run built it, in CAPRI's set order",
    "columns": [
     {
      "name": "code",
@@ -26108,6 +26229,7 @@
     "checks": [],
     "tests": [
      "capri_mod/tests/test_capri.py",
+     "capri_mod/tests/test_lulucf_report.py",
      "capri_mod/tests/test_lulucf_rows.py"
     ]
    }
@@ -44093,6 +44215,7 @@
      "capri_mod/tests/test_data_schema.py",
      "capri_mod/tests/test_declared.py",
      "capri_mod/tests/test_lulucf_parameters.py",
+     "capri_mod/tests/test_lulucf_report.py",
      "capri_mod/tests/test_lulucf_rows.py",
      "capri_mod/tests/test_mtr.py",
      "capri_mod/tests/test_nordic_aid.py",
@@ -70013,6 +70136,7 @@
      "tools/check/compare_capri_gd.py"
     ],
     "tests": [
+     "capri_mod/tests/test_lulucf_report.py",
      "capri_mod/tests/test_lulucf_rows.py"
     ]
    }

@@ -1022,6 +1022,9 @@ INSERT INTO data_kind VALUES
   ('capri_data/codes/capri/noLUCagr.csv', 'structure', 'by rule: codes, sets, correspondences'),
   ('capri_data/codes/capri/crfLst.csv', 'structure', 'by rule: codes, sets, correspondences'),
   ('capri_data/codes/capri/GASrep_TO_GHGS.csv', 'structure', 'by rule: codes, sets, correspondences'),
+  ('capri_data/codes/capri/carbAgg_TO_GHGS.csv', 'structure', 'by rule: codes, sets, correspondences'),
+  ('capri_data/codes/capri/ghgsLulucf.csv', 'structure', 'by rule: codes, sets, correspondences'),
+  ('capri_data/codes/capri/ghgsLulucfext.csv', 'structure', 'by rule: codes, sets, correspondences'),
   ('capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_share_2030.csv', 'reference', 'by file: CAPRI''s LULUCF data as CAPMOD prepares them'),
   ('capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_ef_2030.csv', 'reference', 'by file: CAPRI''s LULUCF data as CAPMOD prepares them'),
   ('capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_land_climzone_jrc_2030.csv', 'reference', 'by file: CAPRI''s LULUCF data as CAPMOD prepares them');

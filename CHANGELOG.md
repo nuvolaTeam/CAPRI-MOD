@@ -667,6 +667,15 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   the fixed point compares the unbounded solves, as written before the default changed: market.bounds "none" there
   (with the bounds, "ipopt" takes CAPRI's second solve, a least-infeasibility IPOPT solve of the whole market, over an
   hour); 14 passed in 12 minutes on this machine.
+- **CAPRI's LULUCF report (28 November 2026; register K189):** the statements of calc_lulucf_carbon.gms's report
+  call (reports/sol_simy.gms l. 1684-1700), from which CAPRI's reported LULUCF items come:
+  capri_mod/environmental/equations/calc_lulucf_carbon_report.py (the totals by source, IPCC and CRF, the per-ha
+  values, the data cube CAPRI reports: IPCC's, forest management's biomass and the burning from the CRF, the forest
+  correction factors; GLUC, GCO2, the GROF totals) and environmental/lulucf.py report_call. Checked at CAPRI's own 2030
+  reference: CO2BIO, CO2BIOfrom, CO2BIOto, CO2SOI, N2OSOI, the burning, CO2HIS, CH4HIS and GLUC equal CAPRI's
+  reported GROF items in all 26 member states within 1e-12 (CO2SOI and GLUC with CAPRI's CO2SEQ, which its report adds
+  on the remaining cropland and grassland: reports/calc_cbalance.gms, not yet ported). Not yet in the run's results.
+  Tests: test_lulucf_report.py (12).
 - **The LULUCF rows of CAPRI's supply model (28 November 2026; register K189):** capri_mod/supply/equations/
   supply_model/lulucf.py, CAPRI's compiled forms (%debugBIOSOIEqu% is on in supply_model.gms l. 66: the per-transition
   rows GWPCO2BIOlucpos_, GWPCO2SOIlucpos_): LANDSHARE_, bioMassPerHa_, GWPCO2BIO_, socGrslnd_, SOCFactor_,

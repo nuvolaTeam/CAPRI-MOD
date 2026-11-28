@@ -51,7 +51,8 @@ def r_ragg_member_states(units: Iterable[str]) -> Dict[str, tuple]:
 
 
 def supply_call(units: Iterable[str], data_t: Optional[Mapping] = None, data_bas: Optional[Mapping] = None,
-                data_MSact: Optional[Mapping] = None, inputs: Optional[Dict[str, dict]] = None, sets=None):
+                data_MSact: Optional[Mapping] = None, inputs: Optional[Dict[str, dict]] = None, sets=None,
+                p_calcLulucfForReport: int = 0):
     """calc_lulucf_carbon for the units (capmod.gms l. 794). data_t, data_bas {(unit, cols): level at "Y", "BAS"}
     (GRAS, GRSLND, ARAC, FRUN): the land use shares at "Y", which start the supply model's agricultural classes and,
     where a share is missing, leave a soil carbon factor at 0 and so fixed (set_miti_bounds.gms l. 765-767: its upper
@@ -67,7 +68,8 @@ def supply_call(units: Iterable[str], data_t: Optional[Mapping] = None, data_bas
     corf = data_CORF_t(inputs["corf_coco2"], MSact, capri_set("crfLst"))
     inp = dict(inputs, data_t=dict(data_t or {}), data_bas=dict(data_bas or {}), data_CORF=corf,
                data_MSact=dict(data_MSact or {}))
-    out = calc_lulucf_carbon(inp, units, MSact, r_ragg_member_states(units), sets)
+    out = calc_lulucf_carbon(inp, units, MSact, r_ragg_member_states(units), sets,
+                             p_calcLulucfForReport=p_calcLulucfForReport)
     out["p_CN"] = {u: inputs["p_CN"][u] for u in units if u in inputs["p_CN"]}
     out["data_CORF"] = corf
     # read by the supply model's rows from the inputs (bioMassPerHa_, SOCFactor_)
@@ -124,3 +126,54 @@ def unit_accounts(unit: str, coef: Mapping, v_actLevl_luc: Mapping[str, float], 
     e["CH4HIS"] = L.GWPCH4HIS_(v_actLevl_luc, ls, bhb, to_cls, idle or {})
     e["GLUC"] = L.GWPLUC_(e, {g: p_globWarmPot(g) for g in gluc}, gluc)
     return {"emissions": e, "co2bio_per_ha": bio, "co2soi_per_ha": soi, "landshare": ls}
+
+
+def report_call(units: Iterable[str], data_t: Mapping, data_luc: Mapping, data_MSact: Mapping,
+                idle: Optional[Mapping] = None, inputs: Optional[Dict[str, dict]] = None, sets=None) -> Dict[str, dict]:
+    """CAPRI's report call of calc_lulucf_carbon.gms (reports/sol_simy.gms l. 1684-1700: t the simulation year,
+    p_calcLulucfForReport = 1, the simulation's DATA), whose data cube gives CAPRI's reported LULUCF items.
+
+    data_t {(unit, cols): level} the simulation's land types and classes (GRAS, GRSLND, ARAC, FRUN, CROP, ...);
+    data_luc {unit: {lucpos: 1000 ha}} the transitions (per year for a change); data_MSact {(member state, luClass):
+    level}; idle {unit: {CROP | GRSLND: share idled x (1 - QEmitt)}}. Returns {unit: {"GROF": {gas: Gg}, "total":
+    {(gas, lucpos): Gg}, "perUnit": {(gas, lucpos): kg per ha}}}, the "CAPRI" source with GLUC and GCO2. CRPCRP's and
+    GRSGRS's soil carbon (CO2SEQ, reports/calc_cbalance.gms) is not in it."""
+    from capri_mod.data.definitions import capri_pairs, capri_set
+    from capri_mod.environmental.equations import calc_lulucf_carbon_report as R
+    units = tuple(units)
+    inputs = inputs or read_inputs()
+    coef = supply_call(units, data_t=data_t, data_bas={}, data_MSact=data_MSact, inputs=inputs, sets=sets,
+                       p_calcLulucfForReport=1)
+    CLIMZONE, LUCpos, LUC, noLUC = capri_set("climzone"), capri_set("LUCpos"), capri_set("LUC"), capri_set("noLUC")
+    LUC3, mainluc, ghgburn = capri_pairs("LUC_fromLU_toLU1"), set(capri_set("mainluc")), set(capri_set("ghgburn"))
+    frm = {lp for lp, c in capri_pairs("luc_from_luClass") if c == "FORE"}
+    to = {lp for lp, c in capri_pairs("luc_to_luClass") if c == "FORE"}
+    carbAgg = capri_pairs("carbAgg_TO_GHGS")
+    gwp = {g: p_globWarmPot(g) for _, g in carbAgg}
+    ext = capri_set("ghgsLulucfext")
+    rr = r_ragg_member_states(units)
+    out = {}
+    for u in units:
+        dl = data_luc.get(u, {})
+        bhb = {(it, c): v for (r, it, c), v in coef["p_BioHisBur"].items() if r == u}
+        e_pu = {c: v for (r, c), v in coef["p_emis_CO2BIO_perUnit"].items() if r == u}
+        psc = {(cz, c, it): v for (r, cz, c, it), v in coef["p_soilCarbon"].items() if r == u}
+        socf = {(c, cz): v for (r, c, cz), v in coef["p_SOCfactor"].items() if r == u}
+        ipcc = R.p_emis_CO2BIO_total_IPCC(e_pu, dl, LUC3, LUC)
+        soi = R.p_emis_CO2SOI_total_IPCC(psc, socf, dl, LUC3, mainluc, CLIMZONE)
+        ipcc.update({("CO2SOI", lp): v for lp, v in soi.items()})
+        ipcc.update({("N2OSOI", lp): v for lp, v in R.p_emis_N2OSOI_total_IPCC(soi, coef["p_CN"].get(u, 0.0)).items()})
+        ipcc.update(R.p_emis_histosol_total_IPCC(bhb, float(coef["p_landshare"].get((u, "grassland", "anyClimZone"),
+                                                                                    0.0)), dl, LUC3,
+                                                 (idle or {}).get(u, {})))
+        # p_dataCrf at the simulation year: its "Y" values (sol_simy.gms l. 1692-1693)
+        crf = R.p_emis_CO2BIO_total_CRF(inputs["p_dataCrf"], dl, rr[u], LUC, noLUC, "Y")
+        crf.update(R.p_emis_burning_total_CRF(bhb, dl, ghgburn))
+        cf, ct = bhb.get(("CO2BIOfrom", "corf"), 0.0), bhb.get(("CO2BIOto", "corf"), 0.0)
+        tot = R.p_dataInfoSource_CAPRI(ipcc, crf, cf, ct, LUC, frm, to, ghgburn)
+        pu = R.p_dataInfoSource_CAPRI(R.p_emis_perUnit(ipcc, dl), R.p_emis_perUnit(crf, dl), cf, ct, LUC, frm, to,
+                                      ghgburn)
+        tot = R.p_dataInfoSource_carbAgg(tot, carbAgg, gwp, LUCpos)
+        pu = R.p_dataInfoSource_carbAgg(pu, carbAgg, gwp, [lp for lp in LUCpos if dl.get(lp)])
+        out[u] = {"GROF": R.p_dataInfoSource_GROF(tot, LUCpos, ext), "total": tot, "perUnit": pu}
+    return out
