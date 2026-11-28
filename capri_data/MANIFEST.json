@@ -672,6 +672,114 @@
    },
    "catalogue_note": "tools/build/build_winter_cover_option.py (not re-checked)"
   },
+  "capri_data/2017/environment/carbon_balance_capreg_2017.csv": {
+   "description": "CAPREG's 2017 carbon balance, DATA2 of res_17<CC>.gdx at Y: the residues' (CRESID), grazing animals' (INPGRA) and applied manure's (INPAPP) carbon in 1000 t C and the UAA (UAAR, 1000 ha); the base p_carbSeqBas of reports/calc_cbalance.gms l. 215-234 (reports/calc_cbalance.gms; tools/build/build_carbon_balance.py)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 1128,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/environmental/carbon_balance.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_carbon_balance (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
+  },
+  "capri_data/2017/environment/carbon_century_options.csv": {
+   "description": "CAPRI's p_dSOC and p_cInput: the century model's soil carbon change and additional carbon input of winter cover and the tillage options, per region (reports/def_cbalance.gms l. 428-943; calc_cbalance.gms l. 414-424, 665, 684; reports/calc_cbalance.gms; tools/build/build_carbon_balance.py)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 230,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/environmental/carbon_balance.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_carbon_balance (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
+  },
+  "capri_data/2017/environment/carbon_century_slopes.csv": {
+   "description": "CAPRI's p_cSeqSlope: the century model's slopes of the soil carbon change on the change of the residues' (cResSlope) and the manure's (cManSlope) carbon input, per region (reports/def_cbalance.gms l. 950-1460; calc_cbalance.gms l. 696-705; reports/calc_cbalance.gms; tools/build/build_carbon_balance.py)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 466,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/environmental/carbon_balance.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_carbon_balance (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
+  },
+  "capri_data/2017/environment/carbon_product_contents.csv": {
+   "description": "CAPRI's p_carbonContProd: the products' carbon per unit of dry matter (reports/calc_cbalance.gms l. 55-66; reports/calc_cbalance.gms; tools/build/build_carbon_balance.py)",
+   "kind": "calibrated",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 75,
+   "columns": 2,
+   "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/environmental/carbon_balance.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_carbon_balance (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
+  },
+  "capri_data/2017/environment/carbon_product_shares.csv": {
+   "description": "CAPRI's p_shareCPFA: the products' composition, the shares of NDF, crude protein, non-structural carbohydrates, ash and ether extract (CPFA1) and of crude protein, carbohydrates, fat and ash (CPFA2), each set summing to 1, water in percent (reports/calc_cbalance.gms l. 29-52; from def_cbalance.gms's table and the feed digestibility table; reports/calc_cbalance.gms; tools/build/build_carbon_balance.py)",
+   "kind": "calibrated",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 430,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/environmental/carbon_balance.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_carbon_balance (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
+  },
+  "capri_data/2017/environment/carbon_young_animals.csv": {
+   "description": "CAPRI's p_carbonContProd(IOYANI): a young animal's carbon, its weight x its meat's carbon content x the meat's water share (reports/calc_cbalance.gms l. 74-75; reports/calc_cbalance.gms; tools/build/build_carbon_balance.py)",
+   "kind": "calibrated",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 12,
+   "columns": 2,
+   "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/environmental/carbon_balance.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_carbon_balance (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
+  },
   "capri_data/2017/environment/climate_zones.csv": {
    "description": "climate_zones (no builder: a declared table)",
    "kind": "coefficients",
@@ -4016,6 +4124,24 @@
     "builder": "build_capri_gnb_components"
    }
   },
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_dm_energy_2030.csv": {
+   "description": "CAPRI's DATA(region, DRMA | ENNE, row, Y) of sim_ini_21730: the dry matter and net energy contents the carbon balance reads (reports/calc_cbalance.gms l. 123-130; tools/build/build_carbon_balance.py)",
+   "kind": "reference",
+   "vintage": "2030",
+   "domain": "environment",
+   "status": "live",
+   "rows": 2357,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/environmental/carbon_balance.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_carbon_balance (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
+  },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_nut_need_mult_fact_2030.csv": {
    "description": "CAPRI's over-fertilisation factor per region (v_cropNutNeedMultFact, NITF, \"T\"). (tools/build/build_overfert_factors.py)",
    "kind": "calibrated",
@@ -4029,6 +4155,24 @@
     "nature": "capri",
     "builder": "build_overfert_factors"
    }
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residues_2030.csv": {
+   "description": "CAPRI's EMISCALC(RS, MCACT, T, CRag | CRbg, Y): the above-ground residues net of straw and the below-ground residues per ha at the simulation year's yields, IPCC 2006 table 11.2 (envind/cropresidues.gms l. 72-202, fert/fertned.gms l. 104; capri_mod/environmental/equations/cropresidues.py; tools/build/build_carbon_balance.py)",
+   "kind": "calibrated",
+   "vintage": "2030",
+   "domain": "environment",
+   "status": "live",
+   "rows": 5038,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/environmental/carbon_balance.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_carbon_balance (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/fert_dist_crop_groups_2030.csv": {
    "description": "CAPRI's priors for the inner fertiliser distribution model (supply/set_fert_priors.gms, simulation mode). (tools/build/build_fert_dist_priors.py)",
@@ -4343,6 +4487,24 @@
     "nature": "capri",
     "builder": "build_manure_losses"
    }
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_n_shares_2030.csv": {
+   "description": "MITERRA's manure shares and N runoff factors of CAPRI's simulation year, p_NemiDAT(region, MAACT, N, TypeShare | Runoff, system) of sim_ini_21730 (envind/ammo.gms; the carbon balance's INPGRA and RUNANI, reports/calc_cbalance.gms l. 337-357; tools/build/build_carbon_balance.py)",
+   "kind": "reference",
+   "vintage": "2030",
+   "domain": "environment",
+   "status": "live",
+   "rows": 11095,
+   "columns": 5,
+   "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/environmental/carbon_balance.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_carbon_balance (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_npk_applied_share_2030.csv": {
    "description": "CAPRI's 2030 manure applied in the region per unit excreted, 1 - MTRADE / EXCRET (supply_model.gms ManureNPK_, manExportOrAppl_), N P K, from its 2030 reference results (tools/build/build_npk_balance_2030.py); read by the fertilisation block and the P balance (capri_mod/fert/npk.manure_applied_share)",
@@ -5448,6 +5610,16 @@
     "builder": "build_code_lists (not in the trace yet)"
    }
   },
+  "capri_data/codes/capri/AmmAcids.csv": {
+   "description": "CAPRI AmmAcids: the amino acids of crude protein (def_cbalance.gms), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 19,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
   "capri_data/codes/capri/BULF.csv": {
    "description": "CAPRI BULF: the fattened bulls (sets.gms), in CAPRI's set order",
    "kind": "structure",
@@ -5609,6 +5781,36 @@
    "origin": {
     "nature": "capri",
     "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/CPFA1.csv": {
+   "description": "CAPRI CPFA1: the products' composition items from the digestibility table (reports/def_cbalance.gms l. 98), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 5,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/CPFA2.csv": {
+   "description": "CAPRI CPFA2: the products' composition items of def_cbalance.gms's table (l. 101), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 4,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/CPFAdigset.csv": {
+   "description": "CAPRI CPFAdigset: the digestibility table's items taken (l. 100), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 4,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
    }
   },
   "capri_data/codes/capri/ColsRead.csv": {
@@ -5844,6 +6046,16 @@
     "builder": "build_code_lists (not in the trace yet)"
    }
   },
+  "capri_data/codes/capri/FatAcids.csv": {
+   "description": "CAPRI FatAcids: the fatty acids of fat (def_cbalance.gms l. 60-66), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 5,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
   "capri_data/codes/capri/FeedAggr.csv": {
    "description": "CAPRI FeedAggr: the feed aggregates FeedRough, FeedCons, FeedOth, FeedTotal (sets.gms), in CAPRI's set order",
    "kind": "structure",
@@ -5974,10 +6186,30 @@
     "builder": "build_code_lists (not in the trace yet)"
    }
   },
+  "capri_data/codes/capri/IOYANI.csv": {
+   "description": "CAPRI IOYANI: the young animals as inputs and outputs (sets.gms), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 16,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
   "capri_data/codes/capri/IYANI.csv": {
    "description": "CAPRI IYANI: the young animals as inputs (sets.gms, capmod/load_base_data_and_trends.gms), in CAPRI's set order",
    "kind": "structure",
    "rows": 8,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/IYAniToProd.csv": {
+   "description": "CAPRI IYAniToProd: each young animal and its meat (def_cbalance.gms l. 117-131; calc_cbalance.gms l. 75), as CAPRI's run built it",
+   "kind": "structure",
+   "rows": 12,
    "columns": 2,
    "origin": {
     "nature": "capri",
@@ -6105,6 +6337,16 @@
     "builder": "build_code_lists (not in the trace yet)"
    }
   },
+  "capri_data/codes/capri/MEATPR.csv": {
+   "description": "CAPRI MEATPR: the meat products (def_cbalance.gms l. 105-109), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 4,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
   "capri_data/codes/capri/MLK.csv": {
    "description": "CAPRI MLK: the raw milk and the dairy products (sets.gms, capmod/load_base_data_and_trends.gms l. 711-795, biofuel/resids.gms), in CAPRI's set order",
    "kind": "structure",
@@ -6205,6 +6447,26 @@
     "builder": "build_code_lists (not in the trace yet)"
    }
   },
+  "capri_data/codes/capri/Map_prd.csv": {
+   "description": "CAPRI Map_prd: the products standing in for others without composition data (reports/def_cbalance.gms l. 71-96; calc_cbalance.gms l. 43-52), as CAPRI's run built it",
+   "kind": "structure",
+   "rows": 31,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/MitiTechTill.csv": {
+   "description": "CAPRI MitiTechTill: the tillage options, conservation and no tillage (envind/tillage.gms), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 2,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
   "capri_data/codes/capri/NONEND.csv": {
    "description": "CAPRI NONEND: the products without a market, whose balance positions are kept (sets.gms, capmod/create_sim_ini_gdx.gms l. 311-369), in CAPRI's set order",
    "kind": "structure",
@@ -6269,6 +6531,26 @@
    "description": "CAPRI OAGGR: the aggregate output columns deleted from the member states at Y (sets.gms, capmod/create_sim_ini_gdx.gms l. 311-369), in CAPRI's set order",
    "kind": "structure",
    "rows": 8,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/OANIPR.csv": {
+   "description": "CAPRI OANIPR: the other animal products (l. 111-115), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 5,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/OILS.csv": {
+   "description": "CAPRI OILS: the oilseed activities (sets.gms; envind/cropresidues.gms l. 73), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 3,
    "columns": 2,
    "origin": {
     "nature": "capri",
@@ -6970,6 +7252,16 @@
     "builder": "build_code_lists (not in the trace yet)"
    }
   },
+  "capri_data/codes/capri/cbil.csv": {
+   "description": "CAPRI cbil: the carbon balance positions (def_cbalance.gms), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 30,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
   "capri_data/codes/capri/climzone.csv": {
    "description": "CAPRI climzone: the IPCC climate zones of the LULUCF carbon data (envind/lulucf_carbon_decl.gms), as CAPRI's run built it, in CAPRI's set order",
    "kind": "structure",
@@ -7234,6 +7526,16 @@
    "description": "CAPRI pact_to_atModel: each animal activity and its MITERRA animal types (envind/ammo.gms l. 197-198)",
    "kind": "structure",
    "rows": 27,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/permanentCrops.csv": {
+   "description": "CAPRI permanentCrops: the permanent crops left out of the crop residues (sets.gms; envind/cropresidues.gms l. 91), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 15,
    "columns": 2,
    "origin": {
     "nature": "capri",
@@ -12219,6 +12521,21 @@
     "builder": "convert_sources"
    }
   },
+  "capri_data/sources/raw/capri/results/capreg/carbon_balance_2017.parquet": {
+   "description": "CAPREG's DATA2(region, item, row, \"Y\") of res_17<CC>.gdx: the residues', grazing animals' and applied manure's carbon (CARB, 1000 t C) and the UAA (LEVL, 1000 ha), the base of reports/calc_cbalance.gms l. 215-234; written and read back by tools/build/build_carbon_balance.py",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "sources",
+   "status": "source",
+   "rows": 1128,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_carbon_balance (not in the trace yet)"
+   },
+   "catalogue_note": "extract of CAPREG's res_17<CC>.gdx written and read back by its builder (not re-checked)"
+  },
   "capri_data/sources/raw/capri/results/capreg/pesticide_data.parquet": {
    "description": "CAPREG's 2017 DATA(region, col, PESTOF..PESTOO, \"Y\") of capreg/res_17<CC>.gdx (DATA2), every column with a value: the crops' applications (g per ha), the unit values (UVAG, UVAB: EUR per kg) and CAPREG's aggregates and accounts; written and read back by tools/build/build_pesticides_2017.py (a build without capri_sources)",
    "kind": "base",
@@ -12653,6 +12970,21 @@
     "builder": "build_plant_protection_cost"
    },
    "catalogue_note": "extract of CAPRI's raw file written and read back by its builder (not re-checked)"
+  },
+  "capri_data/sources/raw/capri/results/sim_ini_21730/carbon_balance_simini.parquet": {
+   "description": "sim_ini_21730's symbols the carbon balance reads (the reference export, labels upper case): CAPRI's code tables after reports/def_cbalance.gms (p_shareCPFA1, p_shareAmmAcids, p_carbonContAA, p_sharFAEE, p_shareFattyAcids, p_carbonContFA, p_youngAnimWeight), the century model's p_cSeqSlope, p_dSOC, p_cInput, IPCC 2006 table 11.2 (ipcc11_2), p_NemiDAT's N TypeShare and Runoff (region, activity, item, system) and DATA at Y (region, col, row: DRMA, ENNE and the crops' LEVL, STRA and main outputs); written and read back by tools/build/build_carbon_balance.py",
+   "kind": "reference",
+   "vintage": "2030",
+   "domain": "sources",
+   "status": "source",
+   "rows": 33904,
+   "columns": 6,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_carbon_balance (not in the trace yet)"
+   },
+   "catalogue_note": "extract of CAPRI's sim_ini_21730 (the reference export) written and read back by its builder (not re-checked)"
   },
   "capri_data/sources/raw/capri/results/sim_ini_21730/crop_nut_need_factors_2030.parquet": {
    "description": "CAPRI's NUTNED_ need factors, fixed in simulation (supply/prep_sim.gms l. 30-31): the levels of v_cropNutNeedMultFact(region, FNUT, \"T\") (the same for T1 and T2) and v_cropNutNeedAddFact(region, FNUT) in sim_ini_21730.gdx, for the 250 units (tools/build/build_npk_balance_2030.py need_factors).",

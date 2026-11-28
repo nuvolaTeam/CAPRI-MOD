@@ -700,6 +700,27 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   outcome to 1e-5 of the base). The 20-unit Green Deal pair (8dca08e against 10898e7): activities and prices within
   3e-12 (the per-RMS terms' 1e-11; at that pair's prices no RMS's processing reaches 0). Tests:
   test_processing_ad.py (1 new).
+- **CAPRI's carbon balance and soil carbon sequestration, CO2SEQ (28 November 2026; register K189):**
+  reports/calc_cbalance.gms with CAPRI's approach B (%CarbSeqApp% = B: the century model's slopes on the change of the
+  residues' and the manure's carbon input against CAPREG's 2017 balance, over max(20, simulation - base year)), one
+  function per statement in capri_mod/environmental/equations/calc_cbalance.py (the products' composition and carbon
+  contents, the feeds' and the young animals' carbon, the respiration per MJ of net energy, the dry matter and energy
+  contents, CAPREG's base, the animals' carbon excreted, the manure trade's, manure management's methane and CO2,
+  the housing runoff, the grazing and applied inputs, the residues, the options' sequestration per ha and their terms
+  in CO2SEQ, GROF CO2SEQ, the remaining cropland's and grassland's CO2SOI), the crop residues of envind/cropresidues.gms
+  (IPCC 2006 table 11.2, its fills and adjustments) in equations/cropresidues.py, run in CAPRI's order by
+  capri_mod/environmental/carbon_balance.py region_balance. The data: tools/build/build_carbon_balance.py from
+  sim_ini_21730 (CAPRI's code tables after def_cbalance.gms, the century model's, IPCC's table, MITERRA's manure
+  shares and runoff of 2030, DATA at "Y") and CAPREG's res_17<CC>.gdx (CRESID, INPGRA, INPAPP, UAAR); capri_data/2017/
+  environment/carbon_*.csv, capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residues_2030.csv,
+  carbon_dm_energy_2030.csv, manure_n_shares_2030.csv; CAPRI's sets of the balance in capri_data/codes/capri
+  (tools/build/build_code_lists.py). Checked at CAPRI's 2030 reference solution, every EU regional unit (250), from its
+  levels, rations, young animals, manure methane and N, the member states' feed use, straw and manure trade: the
+  carbon per head of every animal, EXCRET, MTRADE, CH4MAN, CO2MAN, RUNANI, INPGRA, INPAPP, CRESID, CO2SEQ per crop,
+  GROF CO2SEQ and CO2SOI of CRPCRP and GRSGRS within 2.4e-13 of CAPRI's reported values
+  (tools/check/check_calc_cbalance.py; on the way the default products of Map_prd needed every ROWS element: sugar
+  takes molasses' composition). Not yet in the run's accounts. Two of CAPRI's statements look like errors, ported as
+  written (KNOWN_ISSUES K189). Tests: test_calc_cbalance.py (6).
 - **CAPRI's LULUCF report (28 November 2026; register K189):** the statements of calc_lulucf_carbon.gms's report
   call (reports/sol_simy.gms l. 1684-1700), from which CAPRI's reported LULUCF items come:
   capri_mod/environmental/equations/calc_lulucf_carbon_report.py (the totals by source, IPCC and CRF, the per-ha

@@ -829,6 +829,62 @@ COMMENT ON TABLE capri_luc_to_luclass IS 'CAPRI luc_to_luClass: each transition 
 CREATE TABLE capri_luc_from_luclass (lucpos VARCHAR NOT NULL, luclass VARCHAR NOT NULL, PRIMARY KEY (lucpos, luclass));
 COMMENT ON TABLE capri_luc_from_luclass IS 'CAPRI luc_from_luClass: each transition and its initial class, and its initial class''s INI label (sets.gms; the supply model''s e_luClassInitial), as CAPRI''s run built it';
 
+-- file: capri_data/codes/capri/CPFA1.csv
+CREATE TABLE capri_cpfa1 (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_cpfa1 IS 'CAPRI CPFA1: the products'' composition items from the digestibility table (reports/def_cbalance.gms l. 98), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/CPFA2.csv
+CREATE TABLE capri_cpfa2 (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_cpfa2 IS 'CAPRI CPFA2: the products'' composition items of def_cbalance.gms''s table (l. 101), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/CPFAdigset.csv
+CREATE TABLE capri_cpfadigset (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_cpfadigset IS 'CAPRI CPFAdigset: the digestibility table''s items taken (l. 100), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/AmmAcids.csv
+CREATE TABLE capri_ammacids (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_ammacids IS 'CAPRI AmmAcids: the amino acids of crude protein (def_cbalance.gms), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/FatAcids.csv
+CREATE TABLE capri_fatacids (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_fatacids IS 'CAPRI FatAcids: the fatty acids of fat (def_cbalance.gms l. 60-66), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/MEATPR.csv
+CREATE TABLE capri_meatpr (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_meatpr IS 'CAPRI MEATPR: the meat products (def_cbalance.gms l. 105-109), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/OANIPR.csv
+CREATE TABLE capri_oanipr (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_oanipr IS 'CAPRI OANIPR: the other animal products (l. 111-115), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/IOYANI.csv
+CREATE TABLE capri_ioyani (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_ioyani IS 'CAPRI IOYANI: the young animals as inputs and outputs (sets.gms), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/cbil.csv
+CREATE TABLE capri_cbil (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_cbil IS 'CAPRI cbil: the carbon balance positions (def_cbalance.gms), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/MitiTechTill.csv
+CREATE TABLE capri_mititechtill (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_mititechtill IS 'CAPRI MitiTechTill: the tillage options, conservation and no tillage (envind/tillage.gms), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/OILS.csv
+CREATE TABLE capri_oils (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_oils IS 'CAPRI OILS: the oilseed activities (sets.gms; envind/cropresidues.gms l. 73), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/permanentCrops.csv
+CREATE TABLE capri_permanentcrops (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_permanentcrops IS 'CAPRI permanentCrops: the permanent crops left out of the crop residues (sets.gms; envind/cropresidues.gms l. 91), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/Map_prd.csv
+CREATE TABLE capri_map_prd (default_row VARCHAR NOT NULL, row VARCHAR NOT NULL, PRIMARY KEY (default_row, row));
+COMMENT ON TABLE capri_map_prd IS 'CAPRI Map_prd: the products standing in for others without composition data (reports/def_cbalance.gms l. 71-96; calc_cbalance.gms l. 43-52), as CAPRI''s run built it';
+
+-- file: capri_data/codes/capri/IYAniToProd.csv
+CREATE TABLE capri_iyanitoprod (ioyani VARCHAR NOT NULL, row VARCHAR NOT NULL, PRIMARY KEY (ioyani, row));
+COMMENT ON TABLE capri_iyanitoprod IS 'CAPRI IYAniToProd: each young animal and its meat (def_cbalance.gms l. 117-131; calc_cbalance.gms l. 75), as CAPRI''s run built it';
+
 -- file: capri_data/codes/capri/cropC_to_landAgg.csv
 CREATE TABLE capri_cropc_to_landagg (cols VARCHAR NOT NULL, landuseagg VARCHAR NOT NULL, PRIMARY KEY (cols, landuseagg));
 COMMENT ON TABLE capri_cropc_to_landagg IS 'CAPRI cropC_to_landAgg: each crop and its land aggregate ARAC, FRUN, GRAS, TCRP, TGRS (sets.gms; envind/calc_lulucf_carbon.gms l. 65-68), as CAPRI''s run built it';

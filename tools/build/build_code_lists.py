@@ -422,6 +422,15 @@ def main():
                     # 105-122) and its outputs to them (arm/arm_sets.gms l. 683ff), as CAPRI's run built them
                     ("PACT_TO_XX", ("pact", "xx")), ("CAP_TO_TRD", ("rows", "xx"))):
         write(OUT / "capri" / f"{s}.csv", cols, pairs(s))
+    # the carbon balance's sets (reports/def_cbalance.gms l. 23-130; capri_mod/environmental/equations/
+    # calc_cbalance.py) and the crop residues' (envind/cropresidues.gms l. 64-96: OILS, permanentCrops; cropresidues.py):
+    # the products' composition items, the amino and fatty acids, the meat and other animal products, the young
+    # animals and their meat, the products standing in for others, the balance's positions, the tillage options
+    for s in ("CPFA1", "CPFA2", "CPFAdigset", "AmmAcids", "FatAcids", "MEATPR", "OANIPR", "IOYANI", "cbil",
+              "MitiTechTill", "OILS", "permanentCrops"):
+        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.sets, s).items()))
+    write(OUT / "capri" / "Map_prd.csv", ("default_row", "row"), pairs("Map_prd"))
+    write(OUT / "capri" / "IYAniToProd.csv", ("ioyani", "row"), pairs("IYAniToProd"))
     write(OUT / "capri" / "Feed_FeedAggr.csv", ("feed", "feedaggr"), pairs("Feed_FeedAggr"))
     write(OUT / "capri" / "MAACT_TO_REQM.csv", ("maact", "reqm"), pairs("MAACT_TO_REQM"))
     write(OUT / "capri" / "PACT_TO_IO.csv", ("pact", "io"), pairs("PACT_TO_IO"))

@@ -2078,3 +2078,28 @@ CREATE TABLE src_necr_items (
 COMMENT ON TABLE src_necr_items IS 'sim_ini_21730''s DATA(RU, "NECR", col, "Y") of the regional units (the reference export): the level, the output OCRO per ha and the level''s split by use (LEVL_1 the area for fuel bioenergy, LEVL_2 the rest); written and read back by tools/build/build_necr_2030.py';
 INSERT INTO value_units VALUES
   ('src_necr_items', 'value', NULL, 'open', 'per column: 1000 ha for LEVL, LEVL_1, LEVL_2; CAPRI''s value units per ha for OCRO');
+
+-- file: capri_data/sources/raw/capri/results/sim_ini_21730/carbon_balance_simini.parquet
+CREATE TABLE src_carbon_balance_simini (
+    symbol VARCHAR NOT NULL,
+    d0 VARCHAR NOT NULL,
+    d1 VARCHAR,
+    d2 VARCHAR,
+    d3 VARCHAR,
+    value DOUBLE NOT NULL
+);
+COMMENT ON TABLE src_carbon_balance_simini IS 'sim_ini_21730''s symbols the carbon balance reads (the reference export, labels upper case): CAPRI''s code tables after reports/def_cbalance.gms (p_shareCPFA1, p_shareAmmAcids, p_carbonContAA, p_sharFAEE, p_shareFattyAcids, p_carbonContFA, p_youngAnimWeight), the century model''s p_cSeqSlope, p_dSOC, p_cInput, IPCC 2006 table 11.2 (ipcc11_2), p_NemiDAT''s N TypeShare and Runoff (region, activity, item, system) and DATA at Y (region, col, row: DRMA, ENNE and the crops'' LEVL, STRA and main outputs); written and read back by tools/build/build_carbon_balance.py';
+INSERT INTO value_units VALUES
+  ('src_carbon_balance_simini', 'value', NULL, 'open', 'per symbol: CAPRI''s units (percent for the composition tables, t C per ha for the century options, kg per ha for the yields, 1000 ha for the levels)');
+
+-- file: capri_data/sources/raw/capri/results/capreg/carbon_balance_2017.parquet
+CREATE TABLE src_carbon_balance_2017 (
+    region VARCHAR NOT NULL,
+    item VARCHAR NOT NULL CHECK (item IN ('CRESID', 'INPGRA', 'INPAPP', 'UAAR')),
+    row VARCHAR NOT NULL CHECK (row IN ('CARB', 'LEVL')),
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, item)
+);
+COMMENT ON TABLE src_carbon_balance_2017 IS 'CAPREG''s DATA2(region, item, row, "Y") of res_17<CC>.gdx: the residues'', grazing animals'' and applied manure''s carbon (CARB, 1000 t C) and the UAA (LEVL, 1000 ha), the base of reports/calc_cbalance.gms l. 215-234; written and read back by tools/build/build_carbon_balance.py';
+INSERT INTO value_units VALUES
+  ('src_carbon_balance_2017', 'value', NULL, 'open', '1000 t C (CARB); 1000 ha (UAAR LEVL)');
