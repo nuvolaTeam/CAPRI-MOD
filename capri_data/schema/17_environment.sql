@@ -876,11 +876,13 @@ INSERT INTO value_units VALUES
 CREATE TABLE env_wintercov_inishare (
     region VARCHAR NOT NULL,
     sapm_share DOUBLE NOT NULL,
+    ccefa_share DOUBLE NOT NULL,
     ini_share DOUBLE NOT NULL,
     PRIMARY KEY (region)
 );
-COMMENT ON TABLE env_wintercov_inishare IS 'CAPRI''s winter cover option''s initial share p_ghgMiti(rs, catc, winterCov, CO2SEQ, IniShare) (envind/cover_crops.gms l. 309-349): SAPM 2016''s cover-crop share per UAA at Y; CAPRI''s EFA catch-crop areas (dat/envind/ccEfa.gdx) not in hand, so the SAPM share alone (capri_mod/supply/equations/cover_crops.py; tools/build/build_carbon_balance.py)';
+COMMENT ON TABLE env_wintercov_inishare IS 'CAPRI''s winter cover option''s initial share p_ghgMiti(rs, catc, winterCov, CO2SEQ, IniShare) (envind/cover_crops.gms l. 309-349): the larger of SAPM 2016''s cover-crop share per UAA at Y and the EFA 2015 catch-crop area (dat/envind/ccEfa.gdx) over the UAA at Y (capri_mod/supply/equations/cover_crops.py; tools/build/build_carbon_balance.py)';
 INSERT INTO value_units VALUES
   ('env_wintercov_inishare', 'sapm_share', NULL, 'open', 'wintercov_inishare_2030.sapm_share: share of the UAA'),
+  ('env_wintercov_inishare', 'ccefa_share', NULL, 'open', 'wintercov_inishare_2030.ccefa_share: share of the UAA'),
   ('env_wintercov_inishare', 'ini_share', NULL, 'open', 'wintercov_inishare_2030.ini_share: share of the UAA');
 

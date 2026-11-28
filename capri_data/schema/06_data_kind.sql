@@ -822,6 +822,7 @@ INSERT INTO data_kind VALUES
   ('capri_data/sources/raw/capri/dat/envind/ipcc_wetlands_p_emifacOrganicSoil_ori.parquet', 'coefficients', 'by rule: CAPRI''s parameter tables (abatement, environment, fertiliser, policy)'),
   ('capri_data/sources/raw/capri/dat/envind/orgsoil_share_p_orgsoilori.parquet', 'coefficients', 'by rule: CAPRI''s parameter tables (abatement, environment, fertiliser, policy)'),
   ('capri_data/sources/raw/capri/dat/envind/tillageCover.parquet', 'coefficients', 'by rule: CAPRI''s parameter tables (abatement, environment, fertiliser, policy)'),
+  ('capri_data/sources/raw/capri/dat/envind/ccEfa.parquet', 'coefficients', 'by rule: CAPRI''s parameter tables (abatement, environment, fertiliser, policy)'),
   ('capri_data/sources/intermediate/envind/res17_mann_crpr_expt.parquet', 'base', 'by file: CAPRI''s data series (quotas, small producers, 2017 results, land use)'),
   ('capri_data/sources/raw/capri/results/fert/manure_pool_inputs_2030.parquet', 'reference', 'by rule: extract of CAPRI''s 2030 reference'),
   ('capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/capri_manure_trade_2030.parquet', 'reference', 'by rule: extract of CAPRI''s 2030 reference'),

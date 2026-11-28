@@ -2092,6 +2092,16 @@ COMMENT ON TABLE src_carbon_balance_simini IS 'sim_ini_21730''s symbols the carb
 INSERT INTO value_units VALUES
   ('src_carbon_balance_simini', 'value', NULL, 'open', 'per symbol: CAPRI''s units (percent for the composition tables, t C per ha for the century options, kg per ha for the yields, 1000 ha for the levels)');
 
+-- file: capri_data/sources/raw/capri/dat/envind/ccEfa.parquet
+CREATE TABLE src_ccefa (
+    region VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region)
+);
+COMMENT ON TABLE src_ccefa IS 'CAPRI''s p_ccEfa(rall) of dat/envind/ccEfa.gdx: the area declared as catch crops under the ecological focus areas of 2015 (envind/cover_crops.gms l. 325-329), every record of the project lead''s file of 28 November 2026 (134 records, read with the GDX library, values as stored); written and read back by tools/build/build_carbon_balance.py (the winter cover''s initial share)';
+INSERT INTO value_units VALUES
+  ('src_ccefa', 'value', NULL, 'open', '1000 ha (cover_crops.gms l. 325: in 1000 ha)');
+
 -- file: capri_data/sources/raw/capri/results/capreg/carbon_balance_2017.parquet
 CREATE TABLE src_carbon_balance_2017 (
     region VARCHAR NOT NULL,

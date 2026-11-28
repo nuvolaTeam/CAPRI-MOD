@@ -340,6 +340,7 @@ INSERT INTO file_catalogue VALUES
   ('capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_dm_energy_2030.csv', '2030', 'environment', 'live', 'fraction; MJ per kg', NULL, 'CAPRI''s carbon balance input (reports/calc_cbalance.gms)'),
   ('capri_data/baselines/capri_greendeal_ref/1730/environment/manure_n_shares_2030.csv', '2030', 'environment', 'live', 'fraction', NULL, 'CAPRI''s carbon balance input (reports/calc_cbalance.gms)'),
   ('capri_data/sources/raw/capri/results/sim_ini_21730/carbon_balance_simini.parquet', '2030', 'sources', 'source', 'as CAPRI''s', NULL, 'extract of CAPRI''s sim_ini_21730 (the reference export) written and read back by its builder'),
+  ('capri_data/sources/raw/capri/dat/envind/ccEfa.parquet', '2017', 'sources', 'source', '1000 ha', NULL, 'extract of CAPRI''s dat/envind/ccEfa.gdx (EFA 2015 catch-crop areas) written and read back by its builder'),
   ('capri_data/sources/raw/capri/results/capreg/carbon_balance_2017.parquet', '2017', 'sources', 'source', 'as CAPRI''s', NULL, 'extract of CAPREG''s res_17<CC>.gdx written and read back by its builder'),
   ('capri_data/2017/environment/crop_residue_ipcc.csv', '2017', 'environment', 'live', 'as IPCC''s table', NULL, 'CAPRI''s carbon balance input (reports/calc_cbalance.gms)'),
   ('capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_animals_2030.csv', '2030', 'environment', 'live', '1000 head; per 1000 head', NULL, 'CAPRI''s carbon balance input (reports/calc_cbalance.gms)'),

@@ -5371,8 +5371,9 @@ docs/dev/EQUATION_REFACTOR_HANDOFF.md section 8). The refactor fixed none of the
   2.4e-13 (tools/check/check_calc_cbalance.py). In the run's results since 28 November 2026 (block carbon,
   capri_mod/environmental/carbon_report.py; the lulucf block's CO2SEQ, CO2SOI and GLUC with it) at the model's
   solution: the cattle's members (DEP-9) split from the model's five cattle animals by their levels at "Y", each with
-  its model animal's ration and manure N per head; the straw per ha the year's at "Y"; the winter cover's initial
-  share SAPM's only (CAPRI's EFA catch-crop areas, ccEfa.gdx, not in hand). The 20-unit Green Deal pair: results
+  its model animal's ration and manure N per head; the straw per ha the year's at "Y". The winter cover's initial share
+  with CAPRI's EFA catch-crop areas (dat/envind/ccEfa.gdx, received 28 November 2026): the winter cover term at CAPRI's
+  Green Deal step within 1.1e-6 in all 220 units. The 20-unit Green Deal pair: results
   otherwise unchanged (rtol 0); GROF CO2SEQ's change in the step has CAPRI's sign in 17 of 19 EU units (opposite in
   RO040000 and IR010000), the units' sum +1,800 against CAPRI's +1,596 thousand t CO2 (check only). Two statements look like errors in CAPRI's code, ported
   as written: cropresidues.gms l. 183 adds IPCC's intercept (t DM per ha) to a yield in kg (the above-ground

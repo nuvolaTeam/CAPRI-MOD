@@ -31,8 +31,8 @@ The items at the solution and where they come from:
 
 Departures from CAPRI (the inputs, not the statements): the cattle's members carry their model animal's ration and
 manure N per head (DEP-9); the straw per ha is the year's at "Y" (CAPRI's DATA(RU, crop, STRA, %SIMY%) moves with the
-scenario's data); CAPRI's EFA catch-crop areas (ccEfa.gdx) are not in hand, the winter cover's initial share is SAPM's
-(cover_crops.IniShare_WinterCov).
+scenario's data). The winter cover's initial share is CAPRI's (cover_crops.IniShare_WinterCov: SAPM's share or the EFA
+2015 catch-crop area, the larger).
 """
 from __future__ import annotations
 
@@ -62,11 +62,8 @@ class CarbonRunData:
         from capri_mod.data.definitions import capri_set
         inp = inputs or current()
         self.D = CarbonData.load(inp)
-        import csv
-        from pathlib import Path
-        with open(Path(__file__).resolve().parents[2] / "capri_data" / "codes" / "model_activities.csv",
-                  newline="") as fh:
-            self.capri_of = {r["code"]: r["capri_codes"].split(";") for r in csv.DictReader(fh)}
+        ma = inp.csv("model_activities.csv", "codes", keep_default_na=False)
+        self.capri_of = {str(c): str(m).split(";") for c, m in zip(ma.code, ma.capri_codes)}
         rows = lambda n: inp.csv(n, "environment").itertuples(index=False)  # noqa: E731
         self.anim = defaultdict(dict)
         for r in rows("carbon_animals_2030.csv"):

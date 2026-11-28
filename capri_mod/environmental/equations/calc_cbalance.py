@@ -549,6 +549,7 @@ def p_ghgMiti_othImpact_CO2SEQ(dSoc: float, CALYEA_SIM: float, CALYEA_BAS: float
     CAPRI's GAMS (reports/calc_cbalance.gms l. 665 and 684):
 
            p_ghgMiti(%2,"catc","WinterCov","othImpact","CO2SEQ") = (-1) * p_dSoc(%2,"winterCov") * Min(1,20/(CALYEA("20%SIM%")-CALYEA("BAS"))) * 44/12;
+           ...
            p_ghgMiti(%2,"cropMiti",mitiTechTill,"othImpact","CO2SEQ") = (-1) * p_dSoc(%2,mitiTechTill) * Min(1,20/(CALYEA("20%SIM%")-CALYEA("BAS"))) * 44/12;
 
     Departures from CAPRI: none."""

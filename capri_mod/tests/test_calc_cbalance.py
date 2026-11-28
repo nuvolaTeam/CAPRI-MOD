@@ -131,3 +131,23 @@ def test_legume_share_sequestration():
     assert othImpact_CO2SEQ_LegSh(0.25, 0.05, 2030, 2017) == pytest.approx(0.4 * 0.75 * 44 / 12, rel=1e-15)
     assert othImpact_CO2SEQ_LegSh(0.0, 0.1, 2030, 2017) == pytest.approx(0.4 * 0.05 / 0.1 * 44 / 12, rel=1e-15)
     assert othImpact_CO2SEQ_LegSh(0.0, 0.2, 2030, 2017) == 0.0
+
+
+def test_winter_cover_initial_share_takes_the_efa_area():
+    """envind/cover_crops.gms l. 325-349: the initial share is the larger of SAPM 2016's share and the EFA 2015 catch-crop
+    area (dat/envind/ccEfa.gdx, 1000 ha) over the UAA at "Y"; Bulgaria's BG020000 has no SAPM cover crops, so its share
+    is the EFA area's (at CAPRI's Green Deal step the winter cover term of all 220 units with one reproduced within
+    1.1e-6 with it, 49 units off without)."""
+    import pandas as pd
+    from capri_mod.data.definitions import capri_set
+    from capri_mod.data.inputs import current
+    w = current().csv("wintercov_inishare_2030.csv", "environment").set_index("region")
+    assert (w.ini_share == w[["sapm_share", "ccefa_share"]].max(axis=1)).all()
+    efa = pd.read_parquet(DATA_DIR / "sources" / "raw" / "capri" / "dat" / "envind" / "ccEfa.parquet").set_index("region")
+    s = pd.read_parquet(DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" /
+                        "carbon_balance_simini.parquet")
+    mc = set(capri_set("MCACT"))
+    d = s[(s.symbol == "DATA") & (s.d0 == "BG020000") & (s.d2 == "LEVL") & s.d1.isin(mc)]
+    assert w.at["BG020000", "sapm_share"] == 0.0
+    assert w.at["BG020000", "ini_share"] == pytest.approx(float(efa.at["BG020000", "value"]) / float(d.value.sum()),
+                                                          rel=1e-14)

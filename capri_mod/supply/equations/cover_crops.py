@@ -8,7 +8,7 @@ The model's winter cover option takes another initial share, CAPRI's 2030 refere
 """
 from __future__ import annotations
 
-from typing import Mapping, Optional
+from typing import Optional
 
 
 def p_catchCropShSAPM(coverCrop: float, LEVL_nonGrass: float, UAAR: float) -> float:
@@ -20,6 +20,7 @@ def p_catchCropShSAPM(coverCrop: float, LEVL_nonGrass: float, UAAR: float) -> fl
         Parameter p_catchCropShSAPM16(rall,coverSet);
         execute_load "%datdir%\envind\tillageCover.gdx" p_catchCropShSAPM16=p_tillageCover;
         p_catchCropShSAPM(srnuts2) = p_catchCropShSAPM16(srnuts2,"coverCrop");
+        ...
         * transform from per arable to per uaar
         p_catchCropShSAPM(rs) $ data(rs,"uaar","levl","y")
              = p_catchCropShSAPM(rs) * sum(mcact $ ((not sameas(mcact,"grae")) and (not sameas(mcact,"grai"))),data(rs,mcact,"levl","y"))
@@ -54,5 +55,5 @@ def IniShare_WinterCov(catchCropShSAPM: float, ccEfa: Optional[float]) -> float:
         * the initial share is the maximum of the area declared as cover crops under greening or SAPM
         p_ghgMiti(rs,"catc","winterCov","CO2SEQ","IniShare") = max(p_catchCropShSAPM(rs),p_ccEfa(rs));
 
-    ccEfa None: dat/envind/ccEfa.gdx is not in hand, so SAPM's share alone (a missing input, KNOWN_ISSUES K189)."""
-    return max(float(catchCropShSAPM), float(ccEfa)) if ccEfa is not None else float(catchCropShSAPM)
+    A region without an EFA area (p_ccEfa absent, 0) takes SAPM's share. Departures from CAPRI: none."""
+    return max(float(catchCropShSAPM), float(ccEfa or 0.0))

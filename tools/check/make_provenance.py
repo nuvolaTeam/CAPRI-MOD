@@ -124,6 +124,7 @@ UNTRACED = {
     "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_n_shares_2030.csv": ("build_carbon_balance", "CAPRI"),
     "capri_data/sources/raw/capri/results/sim_ini_21730/carbon_balance_simini.parquet": ("build_carbon_balance", "CAPRI"),
     "capri_data/sources/raw/capri/results/capreg/carbon_balance_2017.parquet": ("build_carbon_balance", "CAPRI"),
+    "capri_data/sources/raw/capri/dat/envind/ccEfa.parquet": ("build_carbon_balance", "CAPRI"),
     "capri_data/codes/capri/CPFA1.csv": ("build_code_lists", "CAPRI"),
     "capri_data/codes/capri/CPFA2.csv": ("build_code_lists", "CAPRI"),
     "capri_data/codes/capri/CPFAdigset.csv": ("build_code_lists", "CAPRI"),

@@ -4647,13 +4647,13 @@
    "catalogue_note": "CAPRI's P2O5 removal (retention) and crop residue output per ha of the model's crops, per CAPRI region (GRAE and GRAI also on their own), for the gross phosphate balance of the environmental accounts (EnvironmentalModule.compute_phosphorus_balance); tools/build/build_p_balance.py, docs/P_BALANCE.md. At CAPRI's own areas the coefficients give its EXPPRD and CRESID (PHOF) exactly. (not re-checked)"
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/wintercov_inishare_2030.csv": {
-   "description": "CAPRI's winter cover option's initial share p_ghgMiti(rs, catc, winterCov, CO2SEQ, IniShare) (envind/cover_crops.gms l. 309-349): SAPM 2016's cover-crop share per UAA at Y; CAPRI's EFA catch-crop areas (dat/envind/ccEfa.gdx) not in hand, so the SAPM share alone (capri_mod/supply/equations/cover_crops.py; tools/build/build_carbon_balance.py)",
+   "description": "CAPRI's winter cover option's initial share p_ghgMiti(rs, catc, winterCov, CO2SEQ, IniShare) (envind/cover_crops.gms l. 309-349): the larger of SAPM 2016's cover-crop share per UAA at Y and the EFA 2015 catch-crop area (dat/envind/ccEfa.gdx) over the UAA at Y (capri_mod/supply/equations/cover_crops.py; tools/build/build_carbon_balance.py)",
    "kind": "calibrated",
    "vintage": "2030",
    "domain": "environment",
    "status": "live",
    "rows": 250,
-   "columns": 3,
+   "columns": 4,
    "units": "to be established (value_units: open)",
    "read_by_model": [
     "capri_mod/environmental/carbon_report.py"
@@ -12088,6 +12088,21 @@
     "nature": "source-extract",
     "builder": "convert_sources"
    }
+  },
+  "capri_data/sources/raw/capri/dat/envind/ccEfa.parquet": {
+   "description": "CAPRI's p_ccEfa(rall) of dat/envind/ccEfa.gdx: the area declared as catch crops under the ecological focus areas of 2015 (envind/cover_crops.gms l. 325-329), every record of the project lead's file of 28 November 2026 (134 records, read with the GDX library, values as stored); written and read back by tools/build/build_carbon_balance.py (the winter cover's initial share)",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "sources",
+   "status": "source",
+   "rows": 134,
+   "columns": 2,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_carbon_balance (not in the trace yet)"
+   },
+   "catalogue_note": "extract of CAPRI's dat/envind/ccEfa.gdx (EFA 2015 catch-crop areas) written and read back by its builder (not re-checked)"
   },
   "capri_data/sources/raw/capri/dat/envind/fao_landuse_2000_P.parquet": {
    "description": "P(fao_code, climate_zone, land_use) of CAPRI's FAO land use 2000 by country and climate zone (gdxdump of fao_landuse_2000.gdx, \"FROM MDB2GMS\"), every record as dumped, converted from the gdxdump text fao_landuse_2000_P.txt by tools/build/convert_sources.py; read by tools/build/build_histosol.py (which leaves out the last record, as its former parser did).",
