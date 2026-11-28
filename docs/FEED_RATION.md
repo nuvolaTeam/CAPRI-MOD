@@ -102,6 +102,11 @@ animal's feed the members' sum.
   requirement (CAPRI's v_Miti per activity); the linseed's fat limit (SupplementPerc_) is the animal's, on the
   members' feed at their base shares of the herd. Where a member of the profile has no split row in a region (or the
   reverse), the animal keeps its own ration.
+- The accounts: the members' herds and feed are in the results (SupplyResult member_levels, member_feed_t); the
+  enteric CH4 follows the feed (the members' sum); the manure CH4 takes each member's own per stall-year
+  (EnvironmentalModule._member_ch4man_delta, the profile's ghg_CH4MAN); the manure N, P and K already follow the
+  splits (dmann_rel). The income accounts (MGVA, PRME) count the splits' members at the model animal's margin and
+  premium per head (the composition effect of the shifts z: small, the members' shares barely move).
 
 ## Feed-share rules (`feed/req_or_man_fnc.gms`)
 

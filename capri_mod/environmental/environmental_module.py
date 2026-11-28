@@ -184,6 +184,50 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
             if _z and _ctab and _k in _ctab and rel in _ctab[_k].index:
                 out[_a] = float(out.get(_a, 0.0)) + float(_z) * float(_ctab[_k][rel])
         return {a: v for a, v in out.items() if v}
+    def _member_ch4man_delta(self, region, supply_result) -> float:
+        r"""The CAPRI cattle activities' own manure CH4 against the model animal's per head (kt CO2-eq; with
+        supply.cattle_member_terms): each member's herd x_m = s_m X + sum_k E_mk z_k (premium_response.model_splits,
+        the solution's shifts) at the animal's CH4MAN per head times the member's own per stall-year
+        (chain_ration_members_2030.csv's ghg_CH4MAN, normalised to the base member shares as the rations,
+        feed/ration.py member_rations), less the animal's per head on X: sum_k z_k sum_m E_mk CH4MAN rel'_m.
+
+        CAPRI's GAMS (supply/supply_model.gms l. 3111-3117):
+
+            GWPCH4MAN_(RUNR)  ..
+        *
+                v_CO2EquEmis(RUNR,"CH4MAN") =E=
+        *
+                     SUM( (R_RAGG(RUNR,MSACT),MAACT,A) $ p_technFact(RUNR,MAACT,"LEVL",A),
+                        v_actLevl(RUNR,MAACT,A)
+                        * EMISCALC(RUNR,MAACT,A,"CH4MAN","Y")
+
+        each CAPRI activity at its own level and emission per head (then x 0.001 and the mitigation options' factors,
+        l. 3118-3126, as the model animal's). Departures from CAPRI: the members' emission per stall-year from the ported feed chain's
+        2030 start relative to the animal's (the model's per head coefficient is the animal's); 0 without the profile
+        (an animal with fewer than two members in the profile, or the setting off)."""
+        from capri_mod.settings import current as _settings
+        prof = self.data.get("ration_members") if hasattr(self, "data") else None
+        if not prof or supply_result is None or not bool(_settings().get("supply.cattle_member_terms")):
+            return 0.0
+        from capri_mod.policy.premium_response import model_splits, shifts
+        from capri_mod.supply.equations.supply_model import methane as _ch4m
+        z = shifts(supply_result)
+        if not any(z.values()):
+            return 0.0
+        out = 0.0
+        for a, split in model_splits(self.data, region).items():
+            mem = prof.get((region, a)) or {}
+            if set(mem) != set(split):
+                continue
+            ef = self._ch4_per_head("man", region, a)
+            den = sum(float(sh) * float(mem[m].get("ghg_CH4MAN", 1.0)) for m, (sh, _E) in split.items())
+            if not ef or den <= 0:
+                continue
+            for m, (sh, E) in split.items():
+                dz = sum(e * float(z.get(k, 0.0) or 0.0) for k, e in E.items())      # x_m - s_m X, 1000 stalls
+                out += _ch4m.GWPCH4MAN_(dz * 1000.0, ef * float(mem[m].get("ghg_CH4MAN", 1.0)) / den) * GWP_CH4
+        return out
+
     def __init__(self, data: dict):
         self.data = data
         # Mineral N per ha: CAPRI's regional NMIN (data["mineral_n_regional"], _base_mineral_rate). A national
@@ -376,6 +420,10 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
             _g_k = self.compute_ghg(_acts_k, region, mint)
             if "N2O_MAN" in ghg:
                 ghg["N2O_MAN"] += float(_g_k.get("N2O_MAN", 0.0)) - float(ghg["N2O_MAN"])
+        # the CAPRI cattle activities' own manure CH4 (supply.cattle_member_terms; the members' composition)
+        _dcm = self._member_ch4man_delta(region, supply_result)
+        if _dcm:
+            ghg["CH4_MAN"] = float(ghg.get("CH4_MAN", 0.0)) + _dcm
         _rel = getattr(supply_result, "animal_n_relief", None) or {}
         self.ev.nh3_saved_last = 0.0                  # per region: never carried over
         self.ev.n_kept_last = 0.0

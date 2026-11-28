@@ -157,3 +157,24 @@ def test_the_members_rations_keep_the_base_and_sum_to_the_animals(members):
             assert F2[("DCOW", f)] == pytest.approx(sum(v for (a_, m_, f_), v in Fm2.items() if f_ == f), rel=1e-12)
         herds = [sum(v * float(y2[c]) for c, v in pairs) for _m, _r, pairs in spec["member_rations"]["DCOW"]]
         assert sum(herds) == pytest.approx(float(y2[1]), rel=1e-12) and min(herds) >= -1e-7
+
+
+def test_the_members_manure_methane_is_their_own_on_their_herds():
+    """EnvironmentalModule._member_ch4man_delta (supply.cattle_member_terms): with the bulls' split moved by z (BULL
+    gains z stalls from BULH), the manure CH4 changes by z x the animal's CH4MAN per head x (rel'_BULL - rel'_BULH),
+    the profile normalised to the base shares; nothing without a shift or with the setting off."""
+    from types import SimpleNamespace
+    import pandas as pd
+    from capri_mod.environmental.environmental_module import EnvironmentalModule as E, GWP_CH4
+    from capri_mod.settings import override
+    ci = {"R1": {"BULF": pd.Series({"share_low": 0.3, "share_high": 0.7})}}
+    prof = {("R1", "BULF"): {"BULL": {"ghg_CH4MAN": 0.8}, "BULH": {"ghg_CH4MAN": 1.2}}}
+    env = SimpleNamespace(data={"cattle_intensity": ci, "ration_members": prof},
+                          _ch4_per_head=lambda kind, r, a: 10.0)                 # kg CH4 per head
+    res = SimpleNamespace(cattle_shift={"BULF": 2.0}, dairy_low_shift=0.0)       # 2000 stalls to BULL
+    den = 0.3 * 0.8 + 0.7 * 1.2
+    want = 2.0 * 1000.0 * 10.0 * (0.8 - 1.2) / den / 1e6 * GWP_CH4              # kt CO2-eq
+    with override({"supply.cattle_member_terms": True}):
+        assert E._member_ch4man_delta(env, "R1", res) == pytest.approx(want, rel=1e-12)
+        assert E._member_ch4man_delta(env, "R1", SimpleNamespace(cattle_shift={}, dairy_low_shift=0.0)) == 0.0
+    assert E._member_ch4man_delta(env, "R1", res) == 0.0
