@@ -28,7 +28,8 @@ from capri_mod.market.equations.set_prices import DATA_UVAG_DWHE
 from capri_mod.tableio import read_input
 from capri_mod.policy.premium_response import merge as _merge_premium_factors   # the iterations' premium cut
 from capri_mod import runlog as _runlog
-from capri_mod.coupling.result_tables import _labour_table, _luc_table, _npk_table, _set_aside_table  # noqa: E402
+from capri_mod.coupling.result_tables import (_labour_table, _luc_table, _lulucf_table, _npk_table,  # noqa: E402
+                                              _set_aside_table)
 
 
 class RunScenarioBlock:
@@ -1126,6 +1127,9 @@ class RunScenarioBlock:
             "abatement": abatement_result,
             # CAPRI's land-use change transitions per region (1000 ha per year for changes; capri_mod/environmental/luc.py)
             "luc": _luc_table(supply_results),
+            # CAPRI's reported LULUCF items per region at the transitions (kt; GLUC kt CO2-eq; calc_lulucf_carbon.gms's
+            # report call, capri_mod/environmental/lulucf.py; without CO2SEQ, KNOWN_ISSUES K189)
+            "lulucf": _lulucf_table(supply_results),
             # CAPRI's labour accounts (million hours; GROF LABT = sum LABT x LEVL / 1000) and its set-aside split
             # VSET / FALL with their premiums (tools/build/build_labour_setaside.py)
             "set_aside": _set_aside_table(supply_results, self.data),

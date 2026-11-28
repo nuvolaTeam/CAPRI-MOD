@@ -37,6 +37,17 @@ def _luc_table(supply_results):
     return pd.DataFrame.from_dict(rows, orient="index") if rows else None
 
 
+def _lulucf_table(supply_results):
+    """Region x CAPRI's reported LULUCF item (capri_mod/environmental/lulucf.py lulucf_results), or None."""
+    try:
+        from capri_mod.environmental.lulucf import lulucf_results
+        return lulucf_results(supply_results)
+    except Exception as _exc:          # the accounts must not stop a run: the table is then missing, with a warning
+        import warnings as _w
+        _w.warn(f"LULUCF accounts failed: {_exc!r}")
+        return None
+
+
 def _npk_table(supply_results):
     """Long table of the NLP form's fertilisation block per region: nutrient, crop group, source, t; purchases as
     group "TOTAL", source "PURCHASE". None without the NLP form."""

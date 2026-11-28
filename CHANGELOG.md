@@ -674,8 +674,10 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   correction factors; GLUC, GCO2, the GROF totals) and environmental/lulucf.py report_call. Checked at CAPRI's own 2030
   reference: CO2BIO, CO2BIOfrom, CO2BIOto, CO2SOI, N2OSOI, the burning, CO2HIS, CH4HIS and GLUC equal CAPRI's
   reported GROF items in all 26 member states within 1e-12 (CO2SOI and GLUC with CAPRI's CO2SEQ, which its report adds
-  on the remaining cropland and grassland: reports/calc_cbalance.gms, not yet ported). Not yet in the run's results.
-  Tests: test_lulucf_report.py (12).
+  on the remaining cropland and grassland: reports/calc_cbalance.gms, not yet ported). In the run's results: the block
+  "lulucf" per unit and the EU (results_items.csv: CAPRI's DATA(RU, "GROF", gas)), from each unit's LUC estimation at
+  its solution, its land types and its idled histosols (v_Miti = the idled area over CAPRI's histosol area of
+  idleHisto_), without CO2SEQ. Tests: test_lulucf_report.py (13).
 - **The LULUCF rows of CAPRI's supply model (28 November 2026; register K189):** capri_mod/supply/equations/
   supply_model/lulucf.py, CAPRI's compiled forms (%debugBIOSOIEqu% is on in supply_model.gms l. 66: the per-transition
   rows GWPCO2BIOlucpos_, GWPCO2SOIlucpos_): LANDSHARE_, bioMassPerHa_, GWPCO2BIO_, socGrslnd_, SOCFactor_,

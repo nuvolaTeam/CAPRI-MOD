@@ -177,3 +177,60 @@ def report_call(units: Iterable[str], data_t: Mapping, data_luc: Mapping, data_M
         pu = R.p_dataInfoSource_carbAgg(pu, carbAgg, gwp, [lp for lp in LUCpos if dl.get(lp)])
         out[u] = {"GROF": R.p_dataInfoSource_GROF(tot, LUCpos, ext), "total": tot, "perUnit": pu}
     return out
+
+
+#: the LULUCF items of the run's results (CAPRI's GROF items of ghgsLulucf, kt of the gas; GLUC kt CO2-eq)
+RESULT_ITEMS = ("CO2BIO", "CO2BIOfrom", "CO2BIOto", "CO2SOI", "N2OSOI", "CO2BUR", "CH4BUR", "N2OBUR", "CO2HIS", "CH4HIS",
+                "GLUC")
+
+
+def idle_histosol_shares(res, histosol_row) -> Dict[str, float]:
+    """v_Miti.l(iHisCr | IHISGR, fallow, N2OHIS) x (1 - QEmitt) of a unit at its solution: the idled histosol area
+    (res.histosol_fallow, 1000 ha; supply/abatement.py) over the histosol area CAPRI's idleHisto_ relates it to
+    (supply_model.gms l. 2284-2295: the share x CROP for cropland, the share x GRSLND x v_landshare(GRAS) = the share x
+    GRAS for grassland). QEmitt is 0 in the Green Deal runs (histosol.csv; refpol_endotech); where the option has no
+    MaxShare it is not there (0)."""
+    F = getattr(res, "histosol_fallow", None) or {}
+    lt = getattr(res, "land_types", None) or {}
+    fin = (getattr(res, "luc", None) or {}).get("final", {})
+    out = {}
+    for cls, key, area in (("CROP", "crop", float(fin.get("CROP", 0.0) or 0.0)),
+                           ("GRSLND", "grass", float(lt.get("GRAS", 0.0) or 0.0))):
+        f = float(F.get(key, 0.0) or 0.0)
+        sh = float(histosol_row.get(f"share_{key}", 0.0) or 0.0) if histosol_row is not None else 0.0
+        mx = histosol_row.get(f"maxshare_{key}") if histosol_row is not None else None
+        if f > 0 and sh > 0 and area > 0 and mx is not None and mx == mx and float(mx) > 0:
+            out[cls] = f / (sh * area)
+    return out
+
+
+def lulucf_results(supply_results: Mapping, inputs: Optional[Dict[str, dict]] = None):
+    """CAPRI's reported LULUCF items per unit at the run's solution (report_call: reports/sol_simy.gms l. 1684-1700),
+    from the units' land-use change estimation (res.luc: the transitions and the final classes; environmental/luc.py),
+    their land types and the idled histosols. Returns a DataFrame unit x RESULT_ITEMS (kt; GLUC kt CO2-eq), or None
+    without a unit with transitions. Not in it: CO2SEQ, the remaining cropland's and grassland's sequestration that
+    CAPRI's report adds to CO2SOI and GLUC (reports/calc_cbalance.gms l. 773-776; KNOWN_ISSUES K189)."""
+    from collections import defaultdict
+    import pandas as pd
+    units = [u for u, res in (supply_results or {}).items() if (getattr(res, "luc", None) or {}).get("transitions")]
+    if not units:
+        return None
+    from capri_mod.data.inputs import current
+    hist = current().csv("histosol.csv", "environment", required=False)
+    hist = hist.set_index("region") if hist is not None else None
+    rr = r_ragg_member_states(units)
+    data_t, data_luc, ms, idle = {}, {}, defaultdict(float), {}
+    for u in units:
+        res = supply_results[u]
+        luc = res.luc
+        lt = getattr(res, "land_types", None) or {}
+        for k in ("ARAC", "FRUN", "GRAS"):
+            if k in lt:
+                data_t[(u, k)] = float(lt[k])
+        for c, v in (luc.get("final") or {}).items():
+            data_t[(u, c)] = float(v)
+            ms[(rr[u][0], c)] += float(v)
+        data_luc[u] = {k: float(v) for k, v in luc["transitions"].items()}
+        idle[u] = idle_histosol_shares(res, hist.loc[u] if hist is not None and u in hist.index else None)
+    rep = report_call(units, data_t, data_luc, ms, idle, inputs=inputs)
+    return pd.DataFrame({u: {k: rep[u]["GROF"].get(k, 0.0) for k in RESULT_ITEMS} for u in units}).T

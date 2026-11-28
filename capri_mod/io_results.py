@@ -484,7 +484,7 @@ def to_long(results: dict, point: str) -> pd.DataFrame:
             elif x is not None:                # the EU's biofuel and dairy blocks
                 for p, val in _leaves(x):
                     item_in_cols("market", EU, f, p, val)
-    for blk in ("environmental", "luc", "set_aside", "labour", "welfare_supply"):
+    for blk in ("environmental", "luc", "lulucf", "set_aside", "labour", "welfare_supply"):
         known.add(blk)
         t = results.get(blk)
         if t is None:
@@ -497,7 +497,7 @@ def to_long(results: dict, point: str) -> pd.DataFrame:
                 add((point, b_, str(reg), "", "", str(it), val))
         from capri_mod.data.definitions import is_eu as _is_eu
         eu = [r_ for r_ in t.index if _is_eu(str(r_))]
-        sums = ENV_EU_SUMS if blk == "environmental" else (t.columns if blk in ("labour", "set_aside") else ())
+        sums = ENV_EU_SUMS if blk == "environmental" else (t.columns if blk in ("labour", "set_aside", "lulucf") else ())
         for it in sums:
             if it in t.columns:
                 add((point, b_, EU, "", "", str(it), float(t.loc[eu, it].sum())))

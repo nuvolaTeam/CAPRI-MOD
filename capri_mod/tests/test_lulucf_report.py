@@ -71,3 +71,34 @@ def test_per_ha_and_totals_agree(by_ms):
             assert r["total"][(g, lp)] == pytest.approx(v * dl[u][lp] / 1000, rel=1e-12, abs=1e-15)
             n += 1
     assert n > 100
+
+
+def test_the_runs_table_from_the_supply_results():
+    """lulucf_results (the run's "lulucf" table) from a unit's supply result: CAPRI's 2030 reference transitions and
+    classes as its LUC result, no idled histosols: Denmark's GROF items equal CAPRI's reported ones (CO2SOI and GLUC
+    without CO2SEQ); idling 10% of the histosol cropland lowers the cropland's CO2HIS by 10%."""
+    from types import SimpleNamespace
+    from capri_mod.data.definitions import capri_set
+    from capri_mod.environmental.lulucf import lulucf_results
+    t = pd.read_csv(ROOT / "capri_data/baselines/capri_greendeal_ref/1730/environment/luc_2030.csv")
+    d = dict(zip(t[t.capri_region == "DK000000"].item, t[t.capri_region == "DK000000"].value))
+    lucpos = set(capri_set("LUCpos"))
+    luc = {"transitions": {k: v for k, v in d.items() if k in lucpos},
+           "final": {c: d[c] for c in capri_set("luClass")}}
+    res = SimpleNamespace(luc=luc, land_types={k: d[k] for k in ("ARAC", "FRUN", "GRAS")}, histosol_fallow={})
+    tab = lulucf_results({"DK000000": res})
+    ref = pd.read_csv(ROOT / "capri_data/validation/greendeal_2030/capri_gd_effect.csv", keep_default_na=False)
+    ref = pd.to_numeric(ref[(ref.region == "DK000000") & (ref.item == "GROF")].set_index("activity").ref)
+    for k in ("CO2BIO", "CO2HIS", "CH4HIS", "N2OSOI", "CO2BUR"):
+        assert tab.loc["DK000000", k] == pytest.approx(ref[k], rel=1e-12)
+    assert tab.loc["DK000000", "GLUC"] + ref["CO2SEQ"] == pytest.approx(ref["GLUC"], rel=1e-12)
+    h = pd.read_csv(ROOT / "capri_data/2017/environment/histosol.csv").set_index("region").loc["DK000000"]
+    F = 0.1 * h["share_crop"] * d["CROP"]
+    res.histosol_fallow = {"crop": F}
+    tab2 = lulucf_results({"DK000000": res})
+    from capri_mod.environmental.lulucf import report_call, read_inputs
+    dt = {("DK000000", k): v for k, v in list(res.land_types.items()) + list(luc["final"].items())}
+    ms = {("DK000000", c): v for c, v in luc["final"].items()}
+    crop_only = report_call(["DK000000"], dt, {"DK000000": luc["transitions"]}, ms, {"DK000000": {"GRSLND": 1.0}},
+                            inputs=read_inputs())["DK000000"]["GROF"]["CO2HIS"]
+    assert tab.loc["DK000000", "CO2HIS"] - tab2.loc["DK000000", "CO2HIS"] == pytest.approx(0.1 * crop_only, rel=1e-12)
