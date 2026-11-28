@@ -394,6 +394,13 @@ class RegionLoopBlock:
             _ls = getattr(model.res, "land_solution", None) or {}
             result.land_types = {t_: float(_ls[t_]) for t_ in getattr(model.ev, "land_types_used", []) if t_ in _ls}
             result.luc = _luc_of(model, result.land_types)
+            # the crops' yields of the year without this solve's price response (CAPRI's DATA(.., "Y") of the run: the
+            # crop residues of the carbon balance, capri_mod/environmental/carbon_report.py)
+            try:
+                _ys = model._yields_scen_now()
+                result.yields_y = dict(_ys) if _ys else {a_: float(v_) for a_, v_ in model.data.yields.items()}
+            except Exception:
+                result.yields_y = None
             result.n_target_relaxed = bool(getattr(model.res, "n_target_relaxed", False))
             if surplus_row and model._ni_inside() and getattr(model.res, "nlp_ok", False):
                 # capri-mod-proto: nothing in the regional model depends on the N price any more

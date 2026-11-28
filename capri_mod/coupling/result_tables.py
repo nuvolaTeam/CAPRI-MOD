@@ -37,14 +37,35 @@ def _luc_table(supply_results):
     return pd.DataFrame.from_dict(rows, orient="index") if rows else None
 
 
-def _lulucf_table(supply_results):
-    """Region x CAPRI's reported LULUCF item (capri_mod/environmental/lulucf.py lulucf_results), or None."""
+def _lulucf_table(supply_results, co2seq=None):
+    """Region x CAPRI's reported LULUCF item (capri_mod/environmental/lulucf.py lulucf_results), or None; co2seq
+    {region: GROF CO2SEQ, kt CO2} the carbon balance's sequestration, which CAPRI's report adds to CO2SOI and GLUC
+    (reports/calc_cbalance.gms l. 773-776, envind/agg_gases.gms after it)."""
     try:
         from capri_mod.environmental.lulucf import lulucf_results
-        return lulucf_results(supply_results)
+        t = lulucf_results(supply_results)
+        if t is not None and co2seq:
+            s = pd.Series({u: float(v) for u, v in co2seq.items()}).reindex(t.index).fillna(0.0)
+            t["CO2SEQ"] = s
+            for k in ("CO2SOI", "GLUC"):
+                if k in t.columns:
+                    t[k] = t[k] + s
+        return t
     except Exception as _exc:          # the accounts must not stop a run: the table is then missing, with a warning
         import warnings as _w
         _w.warn(f"LULUCF accounts failed: {_exc!r}")
+        return None
+
+
+def _carbon_table(supply_results, env_df, env_module, market_module, options_on):
+    """Region x the carbon balance's items at the solution (capri_mod/environmental/carbon_report.py), or None."""
+    try:
+        from capri_mod.environmental.carbon_report import carbon_results
+        fm = getattr(getattr(market_module, "ev", None), "feed_now_ms", None) if market_module is not None else None
+        return carbon_results(supply_results, env_df, env_module, fm, options_on)
+    except Exception as _exc:          # the accounts must not stop a run: the table is then missing, with a warning
+        import warnings as _w
+        _w.warn(f"carbon balance failed: {_exc!r}")
         return None
 
 

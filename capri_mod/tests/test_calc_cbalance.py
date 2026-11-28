@@ -86,3 +86,48 @@ def test_options_terms():
     assert CB.DATA_MCACT_CO2SEQ_Till({"CONSTILL": (-0.4, 0.3, 0.1), "NOTILL": (-0.9, 0.05, 0.05)}) == \
         pytest.approx(-0.4 * 0.2 * 1000.0, rel=1e-15)
     assert CB.DATA_OFAR_CO2SEQ_LegSh(-1.2, 0.5) == pytest.approx(600.0, rel=1e-15)
+
+
+def test_run_items_of_a_unit():
+    """carbon_report.unit_items: the model's animals split into CAPRI's activities by their levels at "Y", each with
+    the model animal's ration per head and its own young animals; the crops in CAPRI's codes (CORN as MAIZ); the
+    manure trade's net exports in 1000 t N; the residues at the run's yields equal the year's data at the year's
+    yields."""
+    from types import SimpleNamespace
+    import pandas as pd
+    from capri_mod.environmental.carbon_report import CarbonRunData, unit_items
+    R = CarbonRunData.get()
+    s = pd.read_parquet(DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" /
+                        "carbon_balance_simini.parquet")
+    y = float(s[(s.symbol == "DATA") & (s.d0 == "DK000000") & (s.d1 == "SWHE") & (s.d2 == "SWHE")].value.iloc[0])
+    res = SimpleNamespace(activities={"DCOW": 100.0, "SWHE": 500.0, "CORN": 4.0}, feed_t={"DCOW": {"FGRA": 4.0e5}},
+                          iset=0.0, histosol_fallow={}, manure_trade=(10.0, 4.0), cover_crops={"req": 5.0},
+                          yields_y={"SWHE": y / 1000.0}, luc={"transitions": {"CRPCRP": 400.0, "GRSGRS": 90.0}})
+    x = unit_items(R, "DK000000", res, 0.5, {"DCOW": 130.0}, {"GRAS": 1.0}, False)
+    w = R.members("DK000000", "DCOW")
+    assert set(w) == {"DCOL", "DCOH"} and sum(w.values()) == pytest.approx(1.0, rel=1e-15)
+    assert x["LEVL"]["DCOL"] + x["LEVL"]["DCOH"] == pytest.approx(100.0, rel=1e-15)
+    assert x["feed"]["DCOL"]["FGRA"] == pytest.approx(4000.0, rel=1e-15)          # kg per head
+    assert x["iyani"]["DCOL"]["ICOW"] == R.anim[("DK000000", "DCOL")]["ICOW"]
+    assert x["LEVL"]["MAIZ"] == 4.0 and x["UAAR"] == 504.0 and x["MTRADE_NITF"] == pytest.approx(0.006, rel=1e-12)
+    assert x["residues"]["SWHE"] == pytest.approx(R.D.residues["DK000000"]["SWHE"], rel=1e-12)
+    assert "wintercov" not in x
+
+
+def test_feed_by_member_state():
+    """The market's bulks per member state (CAPRI's products, the wheat market WHEA as SWHE) and the fodder bulks'
+    products from the units' rations (t -> 1000 t)."""
+    from types import SimpleNamespace
+    from capri_mod.environmental.carbon_report import feed_by_member_state
+    f = feed_by_member_state({"DK000000": SimpleNamespace(feed_t={"DCOW": {"FGRA": 2000.0, "FCER": 5.0}})},
+                             {"DK000000": {"WHEA": 3.0, "BARL": 1.0}}, {"DK000000": "DK000000"})
+    assert f["DK000000"] == {"SWHE": 3.0, "BARL": 1.0, "GRAS": 2.0}
+
+
+def test_legume_share_sequestration():
+    """envind/leg_share.gms l. 80-83: 0.4 t C per ha at the maximum potential (grassland fixation 0.05), less where the
+    rate is higher, on the temporary grassland part of OFAR."""
+    from capri_mod.supply.equations.leg_share import othImpact_CO2SEQ_LegSh
+    assert othImpact_CO2SEQ_LegSh(0.25, 0.05, 2030, 2017) == pytest.approx(0.4 * 0.75 * 44 / 12, rel=1e-15)
+    assert othImpact_CO2SEQ_LegSh(0.0, 0.1, 2030, 2017) == pytest.approx(0.4 * 0.05 / 0.1 * 44 / 12, rel=1e-15)
+    assert othImpact_CO2SEQ_LegSh(0.0, 0.2, 2030, 2017) == 0.0

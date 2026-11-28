@@ -813,12 +813,14 @@ CREATE TABLE env_crop_residues (
     activity VARCHAR NOT NULL,
     crag_kg_dm_ha DOUBLE NOT NULL,
     crbg_kg_dm_ha DOUBLE NOT NULL,
+    stra_kg_ha DOUBLE NOT NULL,
     PRIMARY KEY (region, activity)
 );
 COMMENT ON TABLE env_crop_residues IS 'CAPRI''s EMISCALC(RS, MCACT, T, CRag | CRbg, Y): the above-ground residues net of straw and the below-ground residues per ha at the simulation year''s yields, IPCC 2006 table 11.2 (envind/cropresidues.gms l. 72-202, fert/fertned.gms l. 104; capri_mod/environmental/equations/cropresidues.py; tools/build/build_carbon_balance.py)';
 INSERT INTO value_units VALUES
   ('env_crop_residues', 'crag_kg_dm_ha', NULL, 'open', 'crop_residues_2030.crag_kg_dm_ha: kg dry matter per ha (CAPRI''s)'),
-  ('env_crop_residues', 'crbg_kg_dm_ha', NULL, 'open', 'crop_residues_2030.crbg_kg_dm_ha: kg dry matter per ha (CAPRI''s)');
+  ('env_crop_residues', 'crbg_kg_dm_ha', NULL, 'open', 'crop_residues_2030.crbg_kg_dm_ha: kg dry matter per ha (CAPRI''s)'),
+  ('env_crop_residues', 'stra_kg_ha', NULL, 'open', 'crop_residues_2030.stra_kg_ha: kg straw per ha, DATA(region, activity, STRA, Y)');
 
 -- file: capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_dm_energy_2030.csv
 CREATE TABLE env_carbon_dm_energy (
@@ -845,4 +847,40 @@ CREATE TABLE env_manure_n_shares (
 COMMENT ON TABLE env_manure_n_shares IS 'MITERRA''s manure shares and N runoff factors of CAPRI''s simulation year, p_NemiDAT(region, MAACT, N, TypeShare | Runoff, system) of sim_ini_21730 (envind/ammo.gms; the carbon balance''s INPGRA and RUNANI, reports/calc_cbalance.gms l. 337-357; tools/build/build_carbon_balance.py)';
 INSERT INTO value_units VALUES
   ('env_manure_n_shares', 'value', NULL, 'open', 'manure_n_shares_2030.value: share or runoff factor (fraction)');
+
+
+-- file: capri_data/2017/environment/crop_residue_ipcc.csv
+CREATE TABLE env_crop_residue_ipcc (
+    activity VARCHAR NOT NULL,
+    par VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (activity, par)
+);
+COMMENT ON TABLE env_crop_residue_ipcc IS 'CAPRI''s p_ipcc11_2: IPCC 2006 table 11.2 as envind/cropresidues.gms fills, maps to the crop activities (PACT_TO_Y) and adjusts it (l. 72-128); the run''s crop residues at its yields (capri_mod/environmental/carbon_report.py; tools/build/build_carbon_balance.py)';
+INSERT INTO value_units VALUES
+  ('env_crop_residue_ipcc', 'value', NULL, 'open', 'crop_residue_ipcc.value: as IPCC''s table: fractions, slopes; CRAG_IC in t DM per ha (CAPRI adds it to kg, cropresidues.py)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_animals_2030.csv
+CREATE TABLE env_carbon_animals (
+    region VARCHAR NOT NULL,
+    maact VARCHAR NOT NULL,
+    item VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, maact, item)
+);
+COMMENT ON TABLE env_carbon_animals IS 'CAPRI''s DATA(region, MAACT, LEVL | IYANI, Y) of sim_ini_21730: the animal activities'' levels and the young animals bought per 1000 head at the simulation year, the members'' weights within the model''s animals and their young animals'' carbon (capri_mod/environmental/carbon_report.py; tools/build/build_carbon_balance.py)';
+INSERT INTO value_units VALUES
+  ('env_carbon_animals', 'value', NULL, 'open', 'carbon_animals_2030.value: 1000 head (LEVL); head per 1000 head (the young animals, CAPRI''s)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/wintercov_inishare_2030.csv
+CREATE TABLE env_wintercov_inishare (
+    region VARCHAR NOT NULL,
+    sapm_share DOUBLE NOT NULL,
+    ini_share DOUBLE NOT NULL,
+    PRIMARY KEY (region)
+);
+COMMENT ON TABLE env_wintercov_inishare IS 'CAPRI''s winter cover option''s initial share p_ghgMiti(rs, catc, winterCov, CO2SEQ, IniShare) (envind/cover_crops.gms l. 309-349): SAPM 2016''s cover-crop share per UAA at Y; CAPRI''s EFA catch-crop areas (dat/envind/ccEfa.gdx) not in hand, so the SAPM share alone (capri_mod/supply/equations/cover_crops.py; tools/build/build_carbon_balance.py)';
+INSERT INTO value_units VALUES
+  ('env_wintercov_inishare', 'sapm_share', NULL, 'open', 'wintercov_inishare_2030.sapm_share: share of the UAA'),
+  ('env_wintercov_inishare', 'ini_share', NULL, 'open', 'wintercov_inishare_2030.ini_share: share of the UAA');
 

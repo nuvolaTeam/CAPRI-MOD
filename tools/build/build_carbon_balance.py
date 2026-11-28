@@ -28,10 +28,18 @@ Outputs
   capri_data/2017/environment/carbon_century_slopes.csv       region, item, value   p_cSeqSlope (cResSlope, cManSlope)
   capri_data/2017/environment/carbon_century_options.csv      region, option, dsoc_t_c_ha, cinput_t_c_ha
                                                                                     p_dSOC, p_cInput
+  capri_data/2017/environment/crop_residue_ipcc.csv           activity, par, value  p_ipcc11_2 (cropresidues.gms)
   capri_data/2017/environment/carbon_balance_capreg_2017.csv  region, item, value   CAPREG's CRESID, INPGRA, INPAPP (1000 t
                                                                                     C), UAAR (1000 ha)
   capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residues_2030.csv
-                                                              region, activity, crag_kg_dm_ha, crbg_kg_dm_ha
+                                                              region, activity, crag_kg_dm_ha, crbg_kg_dm_ha,
+                                                              stra_kg_ha (DATA(region, activity, STRA, "Y"))
+  capri_data/baselines/capri_greendeal_ref/1730/environment/wintercov_inishare_2030.csv
+                                                              region, sapm_share, ini_share   CAPRI's winter cover
+                                                                                    IniShare (cover_crops.gms)
+  capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_animals_2030.csv
+                                                              region, maact, item, value   DATA(region, MAACT, LEVL |
+                                                                                    IYANI, "Y")
   capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_dm_energy_2030.csv
                                                               region, row, drma, enne   DATA(region, DRMA | ENNE, row, "Y")
   capri_data/baselines/capri_greendeal_ref/1730/environment/manure_n_shares_2030.csv
@@ -91,6 +99,7 @@ def extracts():
         mcact = set(codes("MCACT"))
         p2y = {(a, o) for a, o in pairs("PACT_TO_Y")}
         crop_rows = {"LEVL", "STRA"} | {o for _, o in p2y}
+        maact, anim_rows = set(codes("MAACT")), {"LEVL"} | set(codes("IYANI"))
         rows = []
         for s in TABLES:
             for k, v in _simini_rows(s):
@@ -102,7 +111,8 @@ def extracts():
                 rows.append([s] + k + [""] * (4 - len(k)) + [v])
         for k, v in _simini_rows("DATA"):
             r, c, row, y = (x.upper() for x in k)
-            if y == "Y" and (c in ("DRMA", "ENNE") or (c in mcact and row in crop_rows)):
+            if y == "Y" and (c in ("DRMA", "ENNE") or (c in mcact and row in crop_rows)
+                             or (c in maact and row in anim_rows)):
                 rows.append(["DATA", r, c, row, "", v])
         write_source(pd.DataFrame(rows, columns=["symbol", "d0", "d1", "d2", "d3", "value"]), EXTRACT_SIMINI,
                      index=False)
@@ -161,6 +171,10 @@ def main() -> None:
     pr = defaultdict(dict)
     for (a, k), v in P.items():
         pr[a][k] = v
+    # IPCC's table as CAPRI maps and adjusts it per crop activity (cropresidues.gms l. 72-128): the run computes the
+    # residues at its yields of the year (capri_mod/environmental/carbon_report.py)
+    pd.DataFrame(sorted((a, k, v) for (a, k), v in P.items()), columns=["activity", "par", "value"]) \
+        .to_csv(OUT_BASE / "crop_residue_ipcc.csv", index=False)
     D = by["DATA"]
     Y = {(r.d0, r.d1, r.d2): float(r.value) for r in D.itertuples()}
     units = sorted({r for r, c, _ in Y if c in set(mcact)})
@@ -173,11 +187,17 @@ def main() -> None:
             if not oh:
                 continue
             r_ = CR.crop_residues(oh, Y.get((u, a, "STRA"), 0.0), pr.get(a, {}))
-            if r_["CRag"] or r_["CRbg"]:
-                res.append((u, a, r_["CRag"], r_["CRbg"]))
+            if r_["CRag"] or r_["CRbg"] or Y.get((u, a, "STRA"), 0.0):
+                res.append((u, a, r_["CRag"], r_["CRbg"], Y.get((u, a, "STRA"), 0.0)))
     OUT_Y.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(res, columns=["region", "activity", "crag_kg_dm_ha", "crbg_kg_dm_ha"]) \
+    pd.DataFrame(res, columns=["region", "activity", "crag_kg_dm_ha", "crbg_kg_dm_ha", "stra_kg_ha"]) \
         .to_csv(OUT_Y / "crop_residues_2030.csv", index=False)
+    # the animal activities' levels and young animals bought per head at "Y" (the members' weights within the model's
+    # animals and their young-animal carbon, carbon_balance.py unit_inputs)
+    maact = set(codes("MAACT"))
+    an = sorted((r, c, row, v) for (r, c, row), v in Y.items() if c in maact and v)
+    pd.DataFrame(an, columns=["region", "maact", "item", "value"]).to_csv(OUT_Y / "carbon_animals_2030.csv",
+                                                                          index=False)
     de = defaultdict(dict)
     for (r, c, row), v in Y.items():
         if c in ("DRMA", "ENNE"):
@@ -188,9 +208,27 @@ def main() -> None:
     nem = pd.DataFrame({"region": n.d0, "maact": n.d1, "item": n.d2, "system": n.d3, "value": n.value.astype(float)})
     nem = nem[nem.value != 0].sort_values(["region", "maact", "item", "system"])
     nem.to_csv(OUT_Y / "manure_n_shares_2030.csv", index=False)
+    # the winter cover option's initial share as CAPRI computes it (envind/cover_crops.gms l. 309-349): SAPM 2016's
+    # cover-crop share per arable ha (dat/envind/tillageCover.gdx, its extract) on the crops other than grassland at
+    # "Y"; CAPRI's EFA catch-crop areas (dat/envind/ccEfa.gdx) are not in hand: the SAPM share alone
+    from capri_mod.supply.equations import cover_crops as CC
+    tc = read_source(ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "envind" / "tillageCover.parquet",
+                     keep_default_na=False)
+    sapm = {r.region: float(r.value) for r in tc.itertuples() if r.item == "CoverCrop"}
+    srn2 = set(codes("SRNUTS2"))
+    wc = []
+    for u in sorted(units):
+        if u not in srn2:
+            continue
+        ua = sum(Y.get((u, a, "LEVL"), 0.0) for a in mcact)
+        ng = sum(Y.get((u, a, "LEVL"), 0.0) for a in mcact if a not in ("GRAE", "GRAI"))
+        sh = CC.p_catchCropShSAPM(sapm.get(u, 0.0), ng, ua)
+        wc.append((u, sh, CC.IniShare_WinterCov(sh, None)))
+    pd.DataFrame(wc, columns=["region", "sapm_share", "ini_share"]).to_csv(OUT_Y / "wintercov_inishare_2030.csv",
+                                                                           index=False)
     print(f"carbon_product_shares {len(share)} rows, contents {len(cont)}, young animals {len(yani)}; "
           f"slopes {len(sl)}, options {len(opt)}, CAPREG {len(capreg)}; residues {len(res)} (units {len(units)}), "
-          f"dm/energy {len(de)}, manure shares {len(nem)}")
+          f"dm/energy {len(de)}, manure shares {len(nem)}, animals {len(an)}")
 
 
 if __name__ == "__main__":

@@ -15,10 +15,12 @@ temporary grassland part (l. 40-42), is GHG_Mit_Cost_ on OFAR's level: equations
 GHG_Mit_Cost_legSh. leg_share.gms then adds p_fertCostGains, the value of the N need it removes at the member state's
 mineral N price (l. 53-73), to pmpParLin; the model calibrates the linear term with its own value of N instead (DEP-30's
 rule, the project lead's decision of 31 October 2026: equations/ghgmiti.py pmpParlin_fertTech_DEP30), so p_fertCostGains
-is not ported. Nor is the soil carbon of l. 80-83 (othImpact CO2SEQ, into GLUC; the model has no LULUCF account,
-KNOWN_ISSUES K189).
+is not ported. The soil carbon of l. 80-83 (othImpact CO2SEQ) is othImpact_CO2SEQ_LegSh, read by the carbon balance
+(capri_mod/environmental/carbon_balance.py; since 28 November 2026, KNOWN_ISSUES K189).
 """
 from __future__ import annotations
+
+from capri_mod.units import M_C, M_CO2
 
 
 def othImpact_BioFix_LegSh_full(nfixRate_gras_MS, FLEG_LEVL_BAS, BioFix_FLEG):
@@ -111,3 +113,26 @@ def NUTNED_LegSh_needShare(DATA_OFAR_NITF, BioFix_OFAR, othImpact_BioFix, multFa
                      float(addFact_NITF))
     den = D * (1.0 - b) * k + a
     return D * b * o * k / den if den > 0 else 0.0
+
+
+def othImpact_CO2SEQ_LegSh(FLEG_LEVL_BAS, nfixRate_gras_MS, CALYEA_SIM, CALYEA_BAS):
+    r"""p_ghgMiti(RU, OFAR, LegSh, othImpact, CO2SEQ): the soil carbon of a higher legume share in temporary grassland
+    (t CO2 per ha of OFAR at the option's full share), 0.4 t C per ha and year (Animal Change D 7.3, CAPRI's comment
+    l. 75-78) for the share of OFAR that is temporary grassland, scaled down where the grassland's fixation rate is
+    already above 0.05; the carbon balance's legume term (reports/calc_cbalance.gms l. 766-768; capri_mod/environmental/
+    carbon_balance.py), where the member state has the option.
+
+    CAPRI's GAMS (envind/leg_share.gms l. 80-83):
+
+        p_ghgMiti(RU,"OFAR","LegSh","othImpact","CO2SEQ")  $ sum(map_rr(ms,ru),MitiTech_map(MS,"OFAR","LegSh","bioFix"))
+           = 0.4 * 20 / Max(20,CALYEA("20%SIM%")-CALYEA("BAS")) * sum(map_rr(ms,ru),(1.-DATA(RU,"FLEG","LEVL","BAS"))
+           * (max(0.75 * 0.2,p_nfixRate_gras(MS)) - p_nfixRate_gras(MS))
+           / (max(0.75 * 0.2,p_nfixRate_gras(MS)) - 0.05)) * 44/12;
+
+    In this project's notation: 0.4 x 20 / max(20, sim - BAS) x (1 - s) (max(0.15, g) - g) / (max(0.15, g) - 0.05)
+    x 44/12, s the fodder legume share of OFAR at BAS, g the member state's grassland fixation rate. Departures from
+    CAPRI: none."""
+    g = float(nfixRate_gras_MS)
+    m = max(0.75 * 0.2, g)
+    return 0.4 * 20.0 / max(20.0, float(CALYEA_SIM) - float(CALYEA_BAS)) * (1.0 - float(FLEG_LEVL_BAS)) \
+        * (m - g) / (m - 0.05) * M_CO2 / M_C

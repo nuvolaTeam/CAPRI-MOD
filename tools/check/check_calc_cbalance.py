@@ -6,9 +6,14 @@ the animals' carbon per head (CARB), EXCRET, MTRADE, CH4MAN, CO2MAN, RUNANI, INP
 per crop, GROF CO2SEQ and the remaining cropland's and grassland's CO2SOI. The data are the model's
 (tools/build/build_carbon_balance.py). A check of the port against CAPRI's result, not an input.
 
-The reference has %ghgAbatement% off: the options' terms are off (CAPRI's switches unset), as here.
+The reference has %ghgAbatement% off: the options' terms are off (CAPRI's switches unset), as here. --options (a
+Green Deal scenario's result, refpol_endotech_all_sup: %ghgTechWinterCov%, %ghgTechTill%, %ghgTechLegSh% at 1): the
+winter cover's term with CAPRI's initial share (wintercov_inishare_2030.csv) and the catch crops of the result; the
+tillage options' and the legume share's with the result's shares (dataOut CONSTILL, NOTILL per tillage crop; LegSh
+none reported: 0) and the initial shares of tillage_options.csv.
 
     python tools/check/check_calc_cbalance.py [--gdx res_2_1730greendeal_refdefaulta.gdx] [--tol 1e-9] [--region R]
+        [--options]
 """
 from __future__ import annotations
 
@@ -31,6 +36,16 @@ def dataout(gdx: Path, year: str = "2030") -> dict:
         if r[1] == "" and r[4] == year:
             out[r[0].upper()][(r[2].upper(), r[3].upper())] = float(r[5])
     return out
+
+
+def options_of(D, u: str, d: dict, ini: dict, till0: dict) -> dict:
+    """The options' items of a Green Deal result's unit (module docstring)."""
+    sh = {}
+    for o in ("CONSTILL", "NOTILL"):
+        v = [d[(c, o)] for c in D.tillset if (c, o) in d]
+        sh[o] = v[0] if v else 0.0
+    return {"wintercov": {"IniShare": ini.get(u, 0.0)},
+            "till": {o: (sh[o], till0.get((u, o), 0.0)) for o in sh if (u, o) in till0}}
 
 
 def items_of(D, d: dict, dms: dict) -> dict:
@@ -58,8 +73,14 @@ def main() -> int:
     ap.add_argument("--gdx", default=str(EXPORTS / "res_2_1730greendeal_refdefaulta.gdx"))
     ap.add_argument("--tol", type=float, default=1e-9)
     ap.add_argument("--region")
+    ap.add_argument("--options", action="store_true")
     a = ap.parse_args()
     D = CarbonData.load()
+    from capri_mod.data.inputs import current
+    ini = {r.region: float(r.ini_share) for r in current().csv("wintercov_inishare_2030.csv", "environment")
+           .itertuples(index=False)}
+    till0 = {(r.region, str(r.technology).upper()): float(r.ini_share)
+             for r in current().csv("tillage_options.csv", "abatement/mitigation").itertuples(index=False)}
     out = dataout(Path(a.gdx))
     ms_of = {ru.upper(): ms.upper() for ms, ru in capri_pairs("MS_RU")}
     eu = {r.upper() for r in capri_set("SRNUTS2")}
@@ -68,7 +89,10 @@ def main() -> int:
     n = 0
     for u in units:
         d = out[u]
-        res = region_balance(D, u, ms_of[u], items_of(D, d, out.get(ms_of[u], {})))
+        x = items_of(D, d, out.get(ms_of[u], {}))
+        if a.options:
+            x.update(options_of(D, u, d, ini, till0))
+        res = region_balance(D, u, ms_of[u], x)
         cmp = [("CARB:" + k, v, d.get((k, "CARB"), 0.0)) for k, v in res["CARB"].items()]
         cmp += [(k, res[k], d.get((k, "CARB"), 0.0)) for k in ITEMS]
         cmp += [("LOSF_STRA", res["LOSF_STRA"], d.get(("LOSF", "STRA"), 0.0))]

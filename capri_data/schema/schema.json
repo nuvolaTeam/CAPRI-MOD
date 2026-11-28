@@ -24217,6 +24217,67 @@
     ]
    }
   },
+  "env_carbon_animals": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_animals_2030.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's DATA(region, MAACT, LEVL | IYANI, Y) of sim_ini_21730: the animal activities' levels and the young animals bought per 1000 head at the simulation year, the members' weights within the model's animals and their young animals' carbon (capri_mod/environmental/carbon_report.py; tools/build/build_carbon_balance.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "maact",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "item",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "maact",
+    "item"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "carbon_animals_2030.value: 1000 head (LEVL); head per 1000 head (the young animals, CAPRI's)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_carbon_balance (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/environmental/carbon_report.py"
+    ],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
+   }
+  },
   "env_carbon_balance_capreg": {
    "file": "capri_data/2017/environment/carbon_balance_capreg_2017.csv",
    "declared_in": "17_environment.sql",
@@ -24789,6 +24850,61 @@
     "tests": []
    }
   },
+  "env_crop_residue_ipcc": {
+   "file": "capri_data/2017/environment/crop_residue_ipcc.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's p_ipcc11_2: IPCC 2006 table 11.2 as envind/cropresidues.gms fills, maps to the crop activities (PACT_TO_Y) and adjusts it (l. 72-128); the run's crop residues at its yields (capri_mod/environmental/carbon_report.py; tools/build/build_carbon_balance.py)",
+   "columns": [
+    {
+     "name": "activity",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "par",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "activity",
+    "par"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "crop_residue_ipcc.value: as IPCC's table: fractions, slopes; CRAG_IC in t DM per ha (CAPRI adds it to kg, cropresidues.py)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_carbon_balance (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/environmental/carbon_report.py"
+    ],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
+   }
+  },
   "env_crop_residues": {
    "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residues_2030.csv",
    "declared_in": "17_environment.sql",
@@ -24814,6 +24930,11 @@
      "name": "crbg_kg_dm_ha",
      "type": "DOUBLE",
      "not_null": true
+    },
+    {
+     "name": "stra_kg_ha",
+     "type": "DOUBLE",
+     "not_null": true
     }
    ],
    "primary_key": [
@@ -24835,6 +24956,12 @@
      "unit": null,
      "status": "open",
      "basis": "crop_residues_2030.crbg_kg_dm_ha: kg dry matter per ha (CAPRI's)"
+    },
+    {
+     "item": "stra_kg_ha",
+     "unit": null,
+     "status": "open",
+     "basis": "crop_residues_2030.stra_kg_ha: kg straw per ha, DATA(region, activity, STRA, Y)"
     }
    ],
    "provenance": {
@@ -24846,7 +24973,8 @@
    "notes": [],
    "read_by": {
     "model": [
-     "capri_mod/environmental/carbon_balance.py"
+     "capri_mod/environmental/carbon_balance.py",
+     "capri_mod/environmental/carbon_report.py"
     ],
     "builders": [],
     "checks": [
@@ -29204,6 +29332,67 @@
     ]
    }
   },
+  "env_wintercov_inishare": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/wintercov_inishare_2030.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's winter cover option's initial share p_ghgMiti(rs, catc, winterCov, CO2SEQ, IniShare) (envind/cover_crops.gms l. 309-349): SAPM 2016's cover-crop share per UAA at Y; CAPRI's EFA catch-crop areas (dat/envind/ccEfa.gdx) not in hand, so the SAPM share alone (capri_mod/supply/equations/cover_crops.py; tools/build/build_carbon_balance.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "sapm_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "ini_share",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "ini_share",
+     "unit": null,
+     "status": "open",
+     "basis": "wintercov_inishare_2030.ini_share: share of the UAA"
+    },
+    {
+     "item": "sapm_share",
+     "unit": null,
+     "status": "open",
+     "basis": "wintercov_inishare_2030.sapm_share: share of the UAA"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_carbon_balance (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/environmental/carbon_report.py"
+    ],
+    "builders": [],
+    "checks": [
+     "tools/check/check_calc_cbalance.py",
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
+   }
+  },
   "eu_cake_feed_bas": {
    "file": "capri_data/2017/market/eu_cake_feed_bas.csv",
    "declared_in": "22_market_feed_energy.sql",
@@ -32267,6 +32456,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/environmental/carbon_report.py",
      "capri_mod/environmental/nitrogen.py",
      "capri_mod/income/income_module.py",
      "capri_mod/supply/abatement.py"
@@ -37627,6 +37817,7 @@
    "read_by": {
     "model": [
      "capri_mod/data/definitions.py",
+     "capri_mod/environmental/carbon_report.py",
      "capri_mod/io_results.py",
      "capri_mod/policy/premium_response.py"
     ],
@@ -69315,12 +69506,15 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/environmental/carbon_report.py",
      "capri_mod/environmental/nitrogen.py",
      "capri_mod/income/income_module.py",
      "capri_mod/supply/abatement.py"
     ],
     "builders": [],
-    "checks": [],
+    "checks": [
+     "tools/check/check_calc_cbalance.py"
+    ],
     "tests": [
      "capri_mod/tests/test_tillage_options.py"
     ]
@@ -73619,7 +73813,7 @@
   }
  ],
  "code_data": {
-  "capri/keep": 1099,
+  "capri/keep": 1104,
   "capri-mod/check": 2,
   "capri-mod/keep": 1,
   "literature/keep": 11,

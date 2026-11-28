@@ -151,7 +151,8 @@ class FeedMixin(MarketStateMixin):
                 q0 = g["feed_kt"].astype(float).values
                 v0 = q0 * g["arm1p"].astype(float).values
                 comm = [c if c in self.commodities else "" for c in g["commodity"].astype(str)]
-                bulks[(ms, b)] = dict(comm=comm, q0=q0, s=v0 / v0.sum(), rho=float(g["rho"].iloc[0]))
+                bulks[(ms, b)] = dict(comm=comm, q0=q0, s=v0 / v0.sum(), rho=float(g["rho"].iloc[0]),
+                                      prod=list(g["product"].astype(str)))
             feed0, feed0_reg = {}, {r: {} for r in self.EU}
             for (ms, b), d in bulks.items():
                 reg = self.eu_region_of_ms(ms)
@@ -196,7 +197,7 @@ class FeedMixin(MarketStateMixin):
                     v0 = q0 * g["arm1p"].astype(float).values
                     comm = [c if c in self.commodities else "" for c in g["commodity"].astype(str)]
                     pno[(ms, b)] = dict(comm=comm, q0=q0, s=v0 / v0.sum(), rho=float(g["rho"].iloc[0]),
-                                        grof=grof.get((ms, b)))
+                                        grof=grof.get((ms, b)), prod=list(g["product"].astype(str)))
                     rg = ms_reg.get(ms)
                     uk = g["use_kt"].astype(float).values if "use_kt" in g.columns else np.zeros(len(g))
                     for c, q, u in zip(comm, q0, uk):
@@ -244,12 +245,14 @@ class FeedMixin(MarketStateMixin):
         return DATA_UVAG_FEED_TRD_Y(1.0, d["s"], rr, float(np.sum(d["q0"])), float(np.sum(q_y)), float(d["grof"]))
 
     def eu_feed_use(self, price_ratio: Dict[str, float], region: Optional[str] = None,
-                    bulk_factor: Optional[Dict[tuple, float]] = None) -> Dict[str, float]:
+                    bulk_factor: Optional[Dict[tuple, float]] = None, detail: Optional[dict] = None) -> Dict[str, float]:
         """EU feed use per model commodity (kt) from the member states' bulks at the EU price ratios (CAPRI
         feedShareEqu_): q_i = q_i0 x (B / B0) x (P_B / p_i)^rho with prices relative to the reference; B / B0 from
         the supply models (seen.feed_bulk_index, 1 before any supply result), times the bulk's response within the
         market solve (bulk_factor, feed_bulk_market_factor: CAPRI's feedBlk_, audit M4). region: only the member
-        states of that EU market region (their block's prices)."""
+        states of that EU market region (their block's prices). detail: filled with {member state: {CAPRI product:
+        kt}}, the bulks' feed of each product (CAPRI's DATA(NUTS0, "FEDM", product); products without a market
+        commodity included)."""
         fb = self._feed_bulk_params()
         bix = self.seen.feed_bulk_index or {}
         out = {}
@@ -261,15 +264,19 @@ class FeedMixin(MarketStateMixin):
             for c, x in zip(d["comm"], q):
                 if c:
                     out[c] = out.get(c, 0.0) + float(x)
+            if detail is not None:
+                dm_ = detail.setdefault(ms, {})
+                for p_, x in zip(d.get("prod") or (), q):
+                    dm_[p_] = dm_.get(p_, 0.0) + float(x)
         return out
 
     def sup_feed_use(self, region: str, price_ratio: Dict[str, float],
-                     bulk_factor: Optional[Dict[tuple, float]] = None) -> Dict[str, float]:
+                     bulk_factor: Optional[Dict[tuple, float]] = None, detail: Optional[dict] = None) -> Dict[str, float]:
         """Feed use per model commodity (kt) of a non-EU market region with supply models (Norway, the UK, Turkey,
         the Western Balkans) from its bulks at its price ratios (CAPRI feedShareEqu_, as eu_feed_use): q_i = q_i0 x
         (B / B0) x (P_B / p_i)^rho, B / B0 from its supply models (seen.feed_bulk_index), times the bulk's response
         within the market solve (bulk_factor, feed_bulk_market_factor at the region's prices: CAPRI's feedBlk_ for
-        every RMSSUP; until 24 November 2026 none, register DEP-54)."""
+        every RMSSUP; until 24 November 2026 none, register DEP-54). detail: as eu_feed_use's."""
         fb = self._feed_bulk_params()
         bix = self.seen.feed_bulk_index or {}
         ms0 = self.SUP_NONEU_MS.get(region, ())
@@ -282,6 +289,10 @@ class FeedMixin(MarketStateMixin):
             for c, x in zip(d["comm"], q):
                 if c:
                     out[c] = out.get(c, 0.0) + float(x)
+            if detail is not None:
+                dm_ = detail.setdefault(ms, {})
+                for p_, x in zip(d.get("prod") or (), q):
+                    dm_[p_] = dm_.get(p_, 0.0) + float(x)
         return out
 
     def _feed_byproduct_params(self) -> dict:

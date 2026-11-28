@@ -527,6 +527,7 @@
    "columns": 16,
    "units": "U_EuPerHa, U_kgperha, U_ratio",
    "read_by_model": [
+    "capri_mod/environmental/carbon_report.py",
     "capri_mod/environmental/nitrogen.py",
     "capri_mod/income/income_module.py",
     "capri_mod/supply/abatement.py"
@@ -612,6 +613,7 @@
    "columns": 21,
    "units": "U_1000ha, U_EuPerHa, U_ratio",
    "read_by_model": [
+    "capri_mod/environmental/carbon_report.py",
     "capri_mod/environmental/nitrogen.py",
     "capri_mod/income/income_module.py",
     "capri_mod/supply/abatement.py"
@@ -812,6 +814,24 @@
     "nature": "capri",
     "builder": "build_ghg_coefs_2017"
    }
+  },
+  "capri_data/2017/environment/crop_residue_ipcc.csv": {
+   "description": "CAPRI's p_ipcc11_2: IPCC 2006 table 11.2 as envind/cropresidues.gms fills, maps to the crop activities (PACT_TO_Y) and adjusts it (l. 72-128); the run's crop residues at its yields (capri_mod/environmental/carbon_report.py; tools/build/build_carbon_balance.py)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 203,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/environmental/carbon_report.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_carbon_balance (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
   },
   "capri_data/2017/environment/enteric_feed_factors.csv": {
    "description": "Inputs of CAPRI's feed-based cattle enteric CH4 (GWPCH4ENT_, envind/gases.gms l. 365-376). (tools/build/build_enteric_feed_factors.py)",
@@ -4124,6 +4144,24 @@
     "builder": "build_capri_gnb_components"
    }
   },
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_animals_2030.csv": {
+   "description": "CAPRI's DATA(region, MAACT, LEVL | IYANI, Y) of sim_ini_21730: the animal activities' levels and the young animals bought per 1000 head at the simulation year, the members' weights within the model's animals and their young animals' carbon (capri_mod/environmental/carbon_report.py; tools/build/build_carbon_balance.py)",
+   "kind": "reference",
+   "vintage": "2030",
+   "domain": "environment",
+   "status": "live",
+   "rows": 10447,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/environmental/carbon_report.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_carbon_balance (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
+  },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_dm_energy_2030.csv": {
    "description": "CAPRI's DATA(region, DRMA | ENNE, row, Y) of sim_ini_21730: the dry matter and net energy contents the carbon balance reads (reports/calc_cbalance.gms l. 123-130; tools/build/build_carbon_balance.py)",
    "kind": "reference",
@@ -4163,10 +4201,11 @@
    "domain": "environment",
    "status": "live",
    "rows": 5038,
-   "columns": 4,
+   "columns": 5,
    "units": "to be established (value_units: open)",
    "read_by_model": [
-    "capri_mod/environmental/carbon_balance.py"
+    "capri_mod/environmental/carbon_balance.py",
+    "capri_mod/environmental/carbon_report.py"
    ],
    "origin": {
     "nature": "capri",
@@ -4606,6 +4645,24 @@
     "The coefficients exist only for crops with a CAPRI 2030 level in the region. 258 region-crop cells with 2017 area (71 kha in total) have no regional row: 66 take the member state's coefficient and the rest count zero P2O5 removal and residues. (checked 2026-10-29)"
    ],
    "catalogue_note": "CAPRI's P2O5 removal (retention) and crop residue output per ha of the model's crops, per CAPRI region (GRAE and GRAI also on their own), for the gross phosphate balance of the environmental accounts (EnvironmentalModule.compute_phosphorus_balance); tools/build/build_p_balance.py, docs/P_BALANCE.md. At CAPRI's own areas the coefficients give its EXPPRD and CRESID (PHOF) exactly. (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/wintercov_inishare_2030.csv": {
+   "description": "CAPRI's winter cover option's initial share p_ghgMiti(rs, catc, winterCov, CO2SEQ, IniShare) (envind/cover_crops.gms l. 309-349): SAPM 2016's cover-crop share per UAA at Y; CAPRI's EFA catch-crop areas (dat/envind/ccEfa.gdx) not in hand, so the SAPM share alone (capri_mod/supply/equations/cover_crops.py; tools/build/build_carbon_balance.py)",
+   "kind": "calibrated",
+   "vintage": "2030",
+   "domain": "environment",
+   "status": "live",
+   "rows": 250,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/environmental/carbon_report.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_carbon_balance (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
   },
   "capri_data/baselines/capri_greendeal_ref/1730/feed/feed_cereal_mix_2030.csv": {
    "description": "CAPRI's feed bulks in the market for the member states (arm/market_model.gms feedBlkPrice_, feedShareEqu_). (tools/build/build_feed_bulks.py)",
@@ -7636,6 +7693,7 @@
    "columns": 5,
    "read_by_model": [
     "capri_mod/data/definitions.py",
+    "capri_mod/environmental/carbon_report.py",
     "capri_mod/io_results.py",
     "capri_mod/policy/premium_response.py"
    ],
@@ -7798,7 +7856,7 @@
   "capri_data/codes/results_items.csv": {
    "description": "The items of the long results table (capri_mod/io_results.py) and their CAPRI codes in DATAOUT's cols and rows (\"*\": the model's own coordinate translated, \"act\": the activity's code in rows, \"=\": the row is CAPRI's code itself; applies_to: the activities or products the mapping holds for, empty for all; empty codes: no CAPRI item or not determined)",
    "kind": "structure",
-   "rows": 248,
+   "rows": 263,
    "columns": 8,
    "read_by_model": [
     "capri_mod/io_results.py"
@@ -12977,7 +13035,7 @@
    "vintage": "2030",
    "domain": "sources",
    "status": "source",
-   "rows": 33904,
+   "rows": 44351,
    "columns": 6,
    "units": "to be established (value_units: open)",
    "origin": {

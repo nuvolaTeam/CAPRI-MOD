@@ -719,8 +719,21 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   carbon per head of every animal, EXCRET, MTRADE, CH4MAN, CO2MAN, RUNANI, INPGRA, INPAPP, CRESID, CO2SEQ per crop,
   GROF CO2SEQ and CO2SOI of CRPCRP and GRSGRS within 2.4e-13 of CAPRI's reported values
   (tools/check/check_calc_cbalance.py; on the way the default products of Map_prd needed every ROWS element: sugar
-  takes molasses' composition). Not yet in the run's accounts. Two of CAPRI's statements look like errors, ported as
-  written (KNOWN_ISSUES K189). Tests: test_calc_cbalance.py (6).
+  takes molasses' composition). Two of CAPRI's statements look like errors, ported as written (KNOWN_ISSUES K189).
+  In the run's results (block carbon, per regional unit; the lulucf block's CO2SEQ, its CO2SOI and GLUC with it):
+  capri_mod/environmental/carbon_report.py takes the year's items at the run's solution as CAPRI's %carbstep% 2 does
+  after the market (reports/sol_simy.gms l. 2682-2684): the crops' levels and UAAR, the residues at the scenario's
+  yields of the year, the model's animals split into CAPRI's by their levels at "Y" (the project lead's choice until
+  the cattle's members are in the model), each with its model animal's ration and manure N per head and its own young
+  animals, the accounts' manure methane, the manure trade, the straw, the member states' feed use from the market's
+  solution (MarketModule ev.feed_now_ms, the project lead's choice) and the fodder from the units' rations, the LUC
+  estimation's remaining cropland and grassland; with the Green Deal group or an emission tax (CAPRI's
+  %ghgAbatement%) the winter cover's, the tillage options' and the legume share's terms (the winter cover's initial
+  share: CAPRI's cover_crops.gms l. 309-349 in capri_mod/supply/equations/cover_crops.py, wintercov_inishare_2030.csv;
+  the legume share's sequestration: envind/leg_share.gms l. 80-83, leg_share.othImpact_CO2SEQ_LegSh). Departures
+  (the inputs, not the statements): the members' rations and manure N per head their model animal's, the straw per
+  ha the year's at "Y", the winter cover's initial share SAPM's only (CAPRI's EFA catch-crop areas, ccEfa.gdx, not in
+  hand). Tests: test_calc_cbalance.py (9).
 - **CAPRI's LULUCF report (28 November 2026; register K189):** the statements of calc_lulucf_carbon.gms's report
   call (reports/sol_simy.gms l. 1684-1700), from which CAPRI's reported LULUCF items come:
   capri_mod/environmental/equations/calc_lulucf_carbon_report.py (the totals by source, IPCC and CRF, the per-ha

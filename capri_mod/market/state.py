@@ -55,6 +55,9 @@ class MarketEvalState:
     #: feed use per EU region and per non-EU region with supply models at the evaluation
     eu_feed_now_reg: Any = None
     sup_feed_now: Any = None
+    #: the bulks' feed use per member state (EU and the non-EU countries with supply models) and CAPRI product at the
+    #: evaluation ({member state: {product: kt}}; CAPRI's DATA(NUTS0, "FEDM", product), the carbon balance's weights)
+    feed_now_ms: Any = None
     #: the EU's biofuel feedstock use and food use relative to base, per region (feed by-products)
     eu_biof_ratio: Any = None
     eu_food_ratio: Any = None

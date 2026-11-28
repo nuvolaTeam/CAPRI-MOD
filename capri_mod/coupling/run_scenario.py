@@ -28,8 +28,8 @@ from capri_mod.market.equations.set_prices import DATA_UVAG_DWHE
 from capri_mod.tableio import read_input
 from capri_mod.policy.premium_response import merge as _merge_premium_factors   # the iterations' premium cut
 from capri_mod import runlog as _runlog
-from capri_mod.coupling.result_tables import (_labour_table, _luc_table, _lulucf_table, _npk_table,  # noqa: E402
-                                              _set_aside_table)
+from capri_mod.coupling.result_tables import (_carbon_table, _labour_table, _luc_table, _lulucf_table,  # noqa: E402
+                                              _npk_table, _set_aside_table)
 
 
 class RunScenarioBlock:
@@ -1053,6 +1053,16 @@ class RunScenarioBlock:
                 supply_results, verbose=self.verbose
             )
 
+        # CAPRI's carbon balance and soil carbon sequestration at the solution (reports/calc_cbalance.gms, approach B,
+        # after the market; capri_mod/environmental/carbon_report.py): the options' terms with CAPRI's %ghgAbatement%
+        # on (the Green Deal group or an emission tax)
+        carbon_df = None
+        if run_environmental and supply_results:
+            _opt_on = bool(getattr(self.ev, "greendeal_group", False)) or \
+                float(getattr(self.supply_module.seen, "ghg_tax", 0.0) or 0.0) > 0.0
+            carbon_df = _carbon_table(supply_results, env_df, self.env_module, getattr(self, "market_module", None),
+                                      _opt_on)
+
         # --- Step 4: Feed ---
         # Feeding is chosen inside the regional supply models (CAPRI's REQSE_/REQSN_, feed bulks priced by the
         # market): the run reports each region's feed use per animal and bulk (t). The former post-solve feed
@@ -1128,8 +1138,10 @@ class RunScenarioBlock:
             # CAPRI's land-use change transitions per region (1000 ha per year for changes; capri_mod/environmental/luc.py)
             "luc": _luc_table(supply_results),
             # CAPRI's reported LULUCF items per region at the transitions (kt; GLUC kt CO2-eq; calc_lulucf_carbon.gms's
-            # report call, capri_mod/environmental/lulucf.py; without CO2SEQ, KNOWN_ISSUES K189)
-            "lulucf": _lulucf_table(supply_results),
+            # report call, capri_mod/environmental/lulucf.py), CO2SOI and GLUC with the carbon balance's CO2SEQ
+            "lulucf": _lulucf_table(supply_results, None if carbon_df is None else carbon_df["CO2SEQ"].to_dict()),
+            # CAPRI's carbon balance per region (1000 t C) and its soil carbon sequestration (reports/calc_cbalance.gms)
+            "carbon": carbon_df,
             # CAPRI's labour accounts (million hours; GROF LABT = sum LABT x LEVL / 1000) and its set-aside split
             # VSET / FALL with their premiums (tools/build/build_labour_setaside.py)
             "set_aside": _set_aside_table(supply_results, self.data),

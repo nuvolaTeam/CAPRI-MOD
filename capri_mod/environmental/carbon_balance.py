@@ -90,9 +90,11 @@ class CarbonData:
 def region_balance(D: CarbonData, region: str, ms: str, x: Mapping) -> dict:
     """The carbon balance of the regional unit region (member state ms) at the year's items x:
       LEVL {activity: level} (1000 ha, 1000 head; the crops and animals, CAPRI's codes), UAAR, CATC (1000 ha);
-      feed {animal: {feed bulk: kg per head}}, iyani {animal: {young animal: per 1000 head}}, CH4MAN, MANN {animal: kg
+      feed {animal: {feed bulk: kg per head}}, iyani {animal: {young animal: per 1000 head}}, CH4MAN (or CH4MAN_kt,
+      the unit's total in 1000 t CH4), MANN {animal: kg
       per head}; FEDM_MS {product: 1000 t} of the member state; GROF_STRA, FEDM_STRA, LOSF_STRA (1000 t); MTRADE_NITF
       (1000 t N, net exports; 0 without the manure trade); LEVL_luc {"CRPCRP", "GRSGRS": 1000 ha} (optional);
+      residues {crop: (CRag, CRbg) kg DM per ha} (optional; the data's at "Y" otherwise);
       the options (absent: the switch off): wintercov {"IniShare": s0} (%ghgTechWinterCov% = 1), till {option: (share,
       IniShare)} (%ghgTechTill% = 1), legsh (othImpact, v_Miti(OFAR, LegSh, BioFix)) (%ghgTechLegSh% not 0).
     Returns {"CARB": {animal: kg C per head}, the items EXCRET ... CRESID (1000 t C), "CO2SEQ": {crop: kg CO2 per ha},
@@ -111,7 +113,11 @@ def region_balance(D: CarbonData, region: str, ms: str, x: Mapping) -> dict:
     out["EXCRET"] = CB.DATA_EXCRET_CARB(LA, CARB)
     out["MTRADE"] = CB.DATA_MTRADE_CARB(float(x.get("MTRADE_NITF", 0.0) or 0.0), LA, x.get("MANN") or {},
                                         out["EXCRET"])
-    out["CH4MAN"] = CB.DATA_CH4MAN_CARB(LA, x.get("CH4MAN") or {})
+    if x.get("CH4MAN_kt") is not None:
+        # the unit's manure CH4 of all animals together (1000 t CH4): CAPRI's sum over the animals with one term
+        out["CH4MAN"] = CB.DATA_CH4MAN_CARB({"_": 1.0}, {"_": float(x["CH4MAN_kt"]) * 1000.0})
+    else:
+        out["CH4MAN"] = CB.DATA_CH4MAN_CARB(LA, x.get("CH4MAN") or {})
     out["CO2MAN"] = CB.DATA_CO2MAN_CARB(out["CH4MAN"])
     graz = {a: D.nemi.get((ms, a, "TYPESHARE", "GRAZ"), 0.0) for a in anim}
     ts = {(a, m): D.nemi.get((ms, a, "TYPESHARE", m), 0.0) for a in anim for m in D.ManuType}
@@ -123,7 +129,7 @@ def region_balance(D: CarbonData, region: str, ms: str, x: Mapping) -> dict:
                                         D.cont.get("STRA", 0.0), out["INPGRA"], out["MTRADE"], out["CH4MAN"],
                                         out["CO2MAN"], out["RUNANI"])
     crops = {a: L[a] for a in D.MCACT if a in L}
-    res = D.residues.get(region, {})
+    res = x.get("residues") if x.get("residues") is not None else D.residues.get(region, {})
     CRag = {a: v[0] for a, v in res.items()}
     CRbg = {a: v[1] for a, v in res.items()}
     wc_in = D.options.get((region, "WINTERCOV"), (0.0, 0.0))[1]

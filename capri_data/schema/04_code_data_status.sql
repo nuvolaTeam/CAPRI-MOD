@@ -12,6 +12,11 @@ CREATE TABLE code_data_status (
     PRIMARY KEY (file, scope, value)
 );
 INSERT INTO code_data_status VALUES
+  ('capri_mod/supply/equations/leg_share.py', 'othImpact_CO2SEQ_LegSh', 0.05, 'capri', 'keep', 'gams/envind/leg_share.gms l. 80-83', 'the grassland fixation rate the full effect starts from (5%)'),
+  ('capri_mod/supply/equations/leg_share.py', 'othImpact_CO2SEQ_LegSh', 0.2, 'capri', 'keep', 'gams/envind/leg_share.gms l. 80-83', 'the legume share of the maximum potential, 20%'),
+  ('capri_mod/supply/equations/leg_share.py', 'othImpact_CO2SEQ_LegSh', 0.4, 'capri', 'keep', 'gams/envind/leg_share.gms l. 80-83', 'the soil carbon of a higher legume share, 0.4 t C per ha and year (Animal Change D 7.3, CAPRI''s comment l. 75-77)'),
+  ('capri_mod/supply/equations/leg_share.py', 'othImpact_CO2SEQ_LegSh', 0.75, 'capri', 'keep', 'gams/envind/leg_share.gms l. 80-83', 'the legumes'' fixation rate, 75%'),
+  ('capri_mod/supply/equations/leg_share.py', 'othImpact_CO2SEQ_LegSh', 20.0, 'capri', 'keep', 'gams/envind/leg_share.gms l. 80-83', 'the period of 20 years (CAPRI''s 20 / Max(20, ...))'),
   ('capri_mod/environmental/equations/calc_cbalance.py', '<module>', 0.09414286, 'capri', 'keep', 'gams/reports/calc_cbalance.gms l. 77-81, 91', 'kg CO2 per MJ of heat from carbohydrates (Madsen et al. 2010, CAPRI''s comment), as CAPRI writes it'),
   ('capri_mod/environmental/equations/calc_cbalance.py', '<module>', 0.082375, 'capri', 'keep', 'gams/reports/calc_cbalance.gms l. 77-81, 93', 'kg CO2 per MJ of heat from crude protein, as CAPRI writes it'),
   ('capri_mod/environmental/equations/calc_cbalance.py', '<module>', 0.07060714, 'capri', 'keep', 'gams/reports/calc_cbalance.gms l. 77-81, 95', 'kg CO2 per MJ of heat from fat, as CAPRI writes it'),
