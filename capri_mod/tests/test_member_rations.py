@@ -178,4 +178,5 @@ def test_the_members_manure_methane_is_their_own_on_their_herds():
     with override({"supply.cattle_member_terms": True}):
         assert E._member_ch4man_delta(env, "R1", res) == pytest.approx(want, rel=1e-12)
         assert E._member_ch4man_delta(env, "R1", SimpleNamespace(cattle_shift={}, dairy_low_shift=0.0)) == 0.0
-    assert E._member_ch4man_delta(env, "R1", res) == 0.0
+    with override({"supply.cattle_member_terms": False}):
+        assert E._member_ch4man_delta(env, "R1", res) == 0.0

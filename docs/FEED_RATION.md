@@ -77,7 +77,7 @@ bulk: its 2030 baseline's, moved in a scenario by arm/set_prices.gms; `docs/FEED
 The older path without feeding inside (an EU ration chosen outside the supply models at current feed prices, with the
 share rules) was removed with the conic form on 26 October 2026.
 
-### The cattle members' own rations (`supply.cattle_member_terms`, off by default; the same setting gives them their premiums' changes, capri_mod/policy/premium_response.py)
+### The cattle members' own rations (`supply.cattle_member_terms`, on by default since 28 November 2026; the same setting gives them their premiums' changes, capri_mod/policy/premium_response.py)
 
 CAPRI feeds each of its cattle activities (v_feedingStuff, REQSE_, QUADRF_ per MAACT): DCOL and DCOH in the model's
 dairy cows, BULL and BULH in its bulls, HEIL, HEIH and HEIR in its heifers, CAMF, CAMR, CAFF and CAFR in its calves.
