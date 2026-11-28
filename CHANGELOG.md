@@ -687,6 +687,14 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   0.14 -> 96.2 kg/ha, CAPRI's step 96.3). The baseline is unchanged. Tests: test_capri.py (1 new),
   test_assignments_a5.py. Also corrected: inner_fert.py's docstring said the model writes CAPRI's normalized first-order
   condition; CAPRI's switch p_useNormalizedFertDistInFOC is 0 (the model's row is CAPRI's x the mode).
+- **DEP-37: ProcFudge_ per behavioural region in the other products' processing (28 November 2026):** CAPRI's
+  ProcNQ_ and ProcFudge_ are per RMS (arm/market_model.gms l. 1140-1163); the crushing had them per RMS, the other
+  products' processing per model region (the EU's two blocks sum its 26 member-state regions; MED, MER_OTH, URUPAR and WBA several
+  RMS each), so an RMS whose ProcNQ_ falls below 0 was carried by the cell's sum. Now the sum over the cell's RMS of
+  ProcFudge_ on each RMS's share of the base (processing_ad.proc_nq_function, the parameters' rms_q0). At the full-EU
+  Green Deal checkpoint's EU prices (a diagnostic with the market price ratios) 2 of 537 EU member state x product
+  cells cross 0: Malta's apples and Greece's wine. ProcFudge_ stays always on (CAPRI's after the widening; the same
+  outcome to 1e-5 of the base). Tests: test_processing_ad.py (1 new).
 - **CAPRI's LULUCF report (28 November 2026; register K189):** the statements of calc_lulucf_carbon.gms's report
   call (reports/sol_simy.gms l. 1684-1700), from which CAPRI's reported LULUCF items come:
   capri_mod/environmental/equations/calc_lulucf_carbon_report.py (the totals by source, IPCC and CRF, the per-ha

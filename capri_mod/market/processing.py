@@ -81,11 +81,14 @@ class ProcessingMixin(MarketStateMixin):
                     k[(r.y, r.x)] = k.get((r.y, r.x), 0.0) + float(r.h) / inpe
                     kr[(r.y, r.x)] = kr.get((r.y, r.x), 0.0) + float(r.h) / inpe
                     ka[(r.y, r.x)] = ka.get((r.y, r.x), 0.0) + float(r.h) / inpe * float(r.arm1p_x)
-            pr, us = {}, {}
+            pr, us, rms_q0 = {}, {}, {}
             for r in bb.itertuples(index=False):
                 R = mreg(r.rms, r.model_region)
                 pr[(R, r.commodity)] = pr.get((R, r.commodity), 0.0) + float(r.proc_kt)
                 us[(R, r.commodity)] = us.get((R, r.commodity), 0.0) + float(r.use_kt)
+                if float(r.proc_kt) > 0:
+                    # the behavioural regions' base processing (DATA(RMS, "Proc", XXX, "CUR")): ProcFudge_ per RMS
+                    rms_q0.setdefault((R, r.commodity), []).append((r.rms, float(r.proc_kt)))
             # the share of use CAPRI's processing function carries (ProcNQ_ moves the processing quantity itself); at
             # most the whole use (where CAPRI's data have processing above use); before 23 October 2026 capped at 0.98
             share = {k: min(1.0, pr[k] / us[k]) for k in pr if us.get(k, 0.0) > 0 and pr[k] > 0}
@@ -100,7 +103,7 @@ class ProcessingMixin(MarketStateMixin):
                 seeds.setdefault((R, r.seed), []).append(dict(
                     rms=r.rms, q0=float(r.proc_kt), yo0=float(r.prcy_oil), yc0=float(r.prcy_cake),
                     ppo=float(r.ppri_oil), ppc=float(r.ppri_cake), a1=float(r.arm1p_seed), rho=float(r.rho_proc)))
-            out = {"H": H, "Ha": Ha, "Hrms": Hrms, "Harms": Harms, "share": share, "seeds": seeds}
+            out = {"H": H, "Ha": Ha, "Hrms": Hrms, "Harms": Harms, "share": share, "seeds": seeds, "rms_q0": rms_q0}
         except Exception as exc:
             raise RuntimeError(f"market: the processing functions (ProcNQ_) could not be read ({exc!r})") from exc
         self._procnq_cache = out
