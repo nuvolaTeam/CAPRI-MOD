@@ -1,7 +1,7 @@
 {
  "repo": "nuvolaTeam/capri-mod-raw",
  "repo_type": "dataset",
- "revision": "3df2bd4fa6bffa9c1a2bf366be70e5afc81a2300",
+ "revision": "1b2e913a883becba5cc8a7cc9a9aecc3248117bb",
  "revision_note": "the dataset commit these files are at; uploads are no longer tagged, each file is pinned by its SHA-256 (the project lead, 12 November 2026)",
  "history": [
   {
@@ -54,6 +54,11 @@
    "date": "2026-11-27",
    "note": "CAPREG's pmppar_17 and fert_out of 35 countries, the 2030 baseline calibration's pmppar_21730 (the pesticide module)",
    "files_added": 770
+  },
+  {
+   "date": "2026-11-28",
+   "note": "dat/envind ccEfa (the winter cover's EFA catch crops) and KLSRP_factors_NUTS2_crop (the soil erosion's KLSRP factors), temp lulucf_parameter_mrk and lulucf_parameter_sup (CAPMOD's LULUCF parameters of the market and the supply calls), the project lead's files of 28 November 2026, as Parquet, each checked record by record against the GDX",
+   "files_added": 23
   }
  ],
  "layout": "capri/<CAPRI folder: dat/<subfolder>, results/<module>>/<file name>/<symbol>.parquet and _symbols.csv; no originals (11 November 2026)",
@@ -469,6 +474,26 @@
   "capri/dat/coco/Agri_Prod/p_AgriProd.parquet": {
    "sha256": "0a3185a5001ebd4a44777d3e5182c4b6806747e04ac63a3de572e796c9cccfac",
    "size": 1282192
+  },
+  "capri/dat/envind/KLSRP_factors_NUTS2_crop/META.parquet": {
+   "sha256": "c98d886d231bb6f83648aba1515252516b5359cd6289dad6d689de3937720f87",
+   "size": 2611
+  },
+  "capri/dat/envind/KLSRP_factors_NUTS2_crop/_symbols.csv": {
+   "sha256": "f0b2ef416dd0855c985726ef679cb75a54d68aa011ac55c4c0a0598ce002754e",
+   "size": 90
+  },
+  "capri/dat/envind/KLSRP_factors_NUTS2_crop/p_KLSRP.parquet": {
+   "sha256": "57f629dfff483461e44962de94b9d3a4daeb24901c04a4868dc075839d104021",
+   "size": 137156
+  },
+  "capri/dat/envind/ccEfa/_symbols.csv": {
+   "sha256": "09c1b82c4842c0f7ad1ba9016a779e57a754f075d3a1911290f733117836c2cf",
+   "size": 71
+  },
+  "capri/dat/envind/ccEfa/p_ccEfa.parquet": {
+   "sha256": "e81105adb3e3d192471a65552697ef8a47806d8bdb6609b37d921b79a44bc88d",
+   "size": 3209
   },
   "capri/dat/envind/landscape_nuts2/_symbols.csv": {
    "sha256": "059fae52675fd672e2f9365b097818f8d3f446322415dc2099a6393c8b0462d1",
@@ -49033,6 +49058,78 @@
   "capri/results/simini/sim_ini_21730_1/zeroMitiSh_map.parquet": {
    "sha256": "223430c226f4f5084079dd189d742b3fdcbd41d9a851b80ed92be5e98c91a958",
    "size": 1223
+  },
+  "capri/temp/lulucf_parameter_mrk/_symbols.csv": {
+   "sha256": "af4cc10732fe3e976ea163606ab9f86bd702a7b5bf3158bceabbe3a7d23e22ac",
+   "size": 911
+  },
+  "capri/temp/lulucf_parameter_mrk/p_CN.parquet": {
+   "sha256": "8cb7bea3b1b5398f515cbb396b8cac3c4c5fc012d9c99a6caefea26bb9d9bc67",
+   "size": 2383
+  },
+  "capri/temp/lulucf_parameter_mrk/p_SOCfactorJRC.parquet": {
+   "sha256": "d1dc605de52cc79f7a3b80205f8e7158bdf3eddf79207eb827e58c65a3a5715b",
+   "size": 3569
+  },
+  "capri/temp/lulucf_parameter_mrk/p_bioMassJRC.parquet": {
+   "sha256": "b486e7878a84bcef7ca5e991416b2d10bd19851d920fd535faafb12d2af0ea3b",
+   "size": 4127
+  },
+  "capri/temp/lulucf_parameter_mrk/p_dataCrf.parquet": {
+   "sha256": "4637852dca5d9fc05dc886d31fd35fee14f8da71f3c282947af244fe22285838",
+   "size": 88428
+  },
+  "capri/temp/lulucf_parameter_mrk/p_emifacOrganicSoil.parquet": {
+   "sha256": "8a866a84d59923a5414bf113a39b3c66ef8610732e1aa15107e1674ed4702637",
+   "size": 2693
+  },
+  "capri/temp/lulucf_parameter_mrk/p_levlClimLuJRC.parquet": {
+   "sha256": "67490b6d34f49bbdd46e1237f1fc365d1930d58294bfb5e0fac9d9fb263b4d1a",
+   "size": 48432
+  },
+  "capri/temp/lulucf_parameter_mrk/p_shareOrganicSoil.parquet": {
+   "sha256": "2069c763c18b356331a4f03d605c9fdf7f2c7d6617abbab64a88cd2df0effb54",
+   "size": 2602
+  },
+  "capri/temp/lulucf_parameter_mrk/p_soilCarbonOrig.parquet": {
+   "sha256": "b7dbc758afc4bc4978497d69156458c6d3533f42fbfb40cb4163d4a01665b6e3",
+   "size": 63183
+  },
+  "capri/temp/lulucf_parameter_sup/_symbols.csv": {
+   "sha256": "341522b9ef8c35060755ae0d480dd7e886d61ff62b4677e976197d26a0bc0fdb",
+   "size": 917
+  },
+  "capri/temp/lulucf_parameter_sup/p_CN.parquet": {
+   "sha256": "26a5568fd6cc68479edf4deda74bd8c50039d9dd13da1bbe2fb99197c3e8816d",
+   "size": 3883
+  },
+  "capri/temp/lulucf_parameter_sup/p_SOCfactorJRC.parquet": {
+   "sha256": "c35b1aace9e2d7af3a686c072f7388ea8831928c6d17a64f83c2f1715ca2929d",
+   "size": 6046
+  },
+  "capri/temp/lulucf_parameter_sup/p_bioMassJRC.parquet": {
+   "sha256": "17449c2bf14377d2d226f55b4555d1f072e4a5cb13b5b5e86b252c47947e5444",
+   "size": 6746
+  },
+  "capri/temp/lulucf_parameter_sup/p_dataCrf.parquet": {
+   "sha256": "4979ddb3e11474317dfb4312cd87fe9a315148584457ec0a4aee2df812fa0e6b",
+   "size": 368209
+  },
+  "capri/temp/lulucf_parameter_sup/p_emifacOrganicSoil.parquet": {
+   "sha256": "e2024c6a3978d00bfd37dca9c819918c0e507dcfbc6bad307f728f737cfa65b0",
+   "size": 2693
+  },
+  "capri/temp/lulucf_parameter_sup/p_levlClimLuJRC.parquet": {
+   "sha256": "ee26837e6da2af232b883719ea45aad63749f7a7b4383a8b651bc20386f300da",
+   "size": 49898
+  },
+  "capri/temp/lulucf_parameter_sup/p_shareOrganicSoil.parquet": {
+   "sha256": "d5f0b0edbf2716ffef1d129508ca761e1aeaa291a0cbb106473f5b11671b3d95",
+   "size": 6510
+  },
+  "capri/temp/lulucf_parameter_sup/p_soilCarbonOrig.parquet": {
+   "sha256": "2e46efe4ec63ace53cb3690955a6bf1c46a22552cacf26949b2a1911660be98d",
+   "size": 61754
   }
  },
  "sources": {
@@ -49125,6 +49222,20 @@
    "sha256": "3e5ae139950dc14bdea33618c8a5c71a7cb243dea4cf288e8d6943ff2aacda0f",
    "size": 1231041,
    "location": "code: ../dat/coco/Agri_Prod.gdx",
+   "trusted": true
+  },
+  "capri/dat/envind/KLSRP_factors_NUTS2_crop": {
+   "file": "KLSRP_factors_NUTS2_crop.gdx",
+   "sha256": "e53062e64daa76a1420ad9af992227df9278a9e0fbbdad0d20ee51ffaca7b53a",
+   "size": 296427,
+   "location": "code: reports/def_cbalance.gms l. 1517 execute_load \"..\\dat\\envind\\KLSRP_factors_NUTS2_crop.gdx\" p_klsrp",
+   "trusted": true
+  },
+  "capri/dat/envind/ccEfa": {
+   "file": "ccEfa.gdx",
+   "sha256": "a4a66e8065614597cbfe105b9a98049e8139f66a62db1e709ed53589d5ed4d32",
+   "size": 2997,
+   "location": "code: envind/cover_crops.gms l. 327 execute_load \"%datdir%\\envind\\ccEfa.gdx\" p_ccEfa",
    "trusted": true
   },
   "capri/dat/envind/landscape_nuts2": {
@@ -51610,6 +51721,20 @@
    "sha256": "bfc9e6ab5dc117ed0d97dfcda285c0a823731daffdc80f2ca7df3e323eae6e2d",
    "size": 119011568,
    "location": "code: %results_out%/simini/sim_ini_<...>.gdx",
+   "trusted": true
+  },
+  "capri/temp/lulucf_parameter_mrk": {
+   "file": "lulucf_parameter_mrk.gdx",
+   "sha256": "fc52ce6b95859083c6c390ce1207c3573e269c51c6158a58463952309695fd59",
+   "size": 179762,
+   "location": "code: capmod.gms l. 592 execute_unload \"%scrdir%\\lulucf_parameter_mrk.gdx\" (CAPMOD's scratch folder; read back by reports/sol_market.gms l. 347)",
+   "trusted": true
+  },
+  "capri/temp/lulucf_parameter_sup": {
+   "file": "lulucf_parameter_sup.gdx",
+   "sha256": "dbd5b7de37476832dfc2dbcc40f9bd6bdc5118540fccc52cdc43297c3bfec12b",
+   "size": 443002,
+   "location": "code: capmod.gms l. 797 execute_unload \"%scrdir%\\lulucf_parameter_sup.gdx\" (CAPMOD's scratch folder; read back by reports/sol_simy.gms l. 1687)",
    "trusted": true
   }
  }
