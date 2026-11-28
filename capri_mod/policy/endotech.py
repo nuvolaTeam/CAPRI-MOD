@@ -36,6 +36,14 @@ Settings (refpol_endotech_all_sup.gms):
                (MitiInAllRmssup), 1 in both setting sets.
                With it on, the supply models outside the EU (Norway, the UK, the Western Balkans; Turkey has no
                histosols in CAPRI's data) have the fallowing option where CAPRI's calibration has it.
+  ghgTechBuff  the buffer strips along water courses (envind/bufferStrips.gms; capmod.gms l. 1119 includes it at 1),
+               with CAPRI's four width classes active (%ghgTechActiveBuff%); 0 in star 3.0's Green Deal group
+               (refpol_endotech_all_sup.gms l. 180) and in the JRC121368-era references, 1 in the CAP after 2023
+               reference (pol_input/cap_after_2023/refpol_endotech_all.gms l. 181, 225).
+  ghgTechGraz, ghgTechBioChar  rotational grazing (envind/grassMiti.gms) and biochar (envind/biochar.gms), capmod.gms
+               l. 1121 and 1117; 0 in every CAPRI scenario file (star 3.0), their costs CAPRI's place holders.
+  ghgTechBiod  the landscape features for biodiversity (envind/landscape.gms), capmod.gms l. 1120; 0 in every CAPRI
+               scenario file (star 3.0), their costs CAPRI's place holders.
 """
 from __future__ import annotations
 
@@ -48,11 +56,13 @@ import pandas as pd
 #: CAPRI star 3.0 defaults (pol_input/greendeal/refpol_endotech_all_sup.gms)
 STAR3_DEFAULTS: Dict[str, float] = {"ghgTechMYld": 0.0, "ghgTechFEff": 0.1, "ghgTechLowNFeed": 1.0,
                                     "ghgTechLineNitr": 1.0, "fixGenetToIni": 1.0, "fallowInAllRmssup": 1.0,
-                                    "winterCovInAllRmssup": 1.0, "ghgTechAmmEndog": 0.0}
+                                    "winterCovInAllRmssup": 1.0, "ghgTechAmmEndog": 0.0, "ghgTechBuff": 0.0,
+                                    "ghgTechGraz": 0.0, "ghgTechBioChar": 0.0, "ghgTechBiod": 0.0}
 #: the setting of CAPRI's JRC121368-era endotech references (pol_input/ecampa/refpol_endotech_set14_ini.gms)
 JRC121368_ENDOTECH: Dict[str, float] = {"ghgTechMYld": 0.2, "ghgTechFEff": 0.1, "ghgTechLowNFeed": 1.0,
                                         "ghgTechLineNitr": 1.0, "fixGenetToIni": 1.0, "fallowInAllRmssup": 1.0,
-                                        "winterCovInAllRmssup": 1.0, "ghgTechAmmEndog": 1.0}
+                                        "winterCovInAllRmssup": 1.0, "ghgTechAmmEndog": 1.0, "ghgTechBuff": 0.0,
+                                        "ghgTechGraz": 0.0, "ghgTechBioChar": 0.0, "ghgTechBiod": 0.0}
 
 _SCALED = ("d_milk_rel", "d_ener_rel", "d_crpr_rel", "d_drmn_rel", "d_drmx_rel", "d_mann_rel")
 

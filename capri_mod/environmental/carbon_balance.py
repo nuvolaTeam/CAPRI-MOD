@@ -15,7 +15,7 @@ capri_greendeal_ref/1730/environment/crop_residues_2030.csv), the dry matter and
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, Mapping, Optional, Tuple
+from typing import Dict, Mapping, Tuple
 
 from capri_mod.environmental.equations import calc_cbalance as CB
 
@@ -96,7 +96,10 @@ def region_balance(D: CarbonData, region: str, ms: str, x: Mapping) -> dict:
       (1000 t N, net exports; 0 without the manure trade); LEVL_luc {"CRPCRP", "GRSGRS": 1000 ha} (optional);
       residues {crop: (CRag, CRbg) kg DM per ha} (optional; the data's at "Y" otherwise);
       the options (absent: the switch off): wintercov {"IniShare": s0} (%ghgTechWinterCov% = 1), till {option: (share,
-      IniShare)} (%ghgTechTill% = 1), legsh (othImpact, v_Miti(OFAR, LegSh, BioFix)) (%ghgTechLegSh% not 0).
+      IniShare)} (%ghgTechTill% = 1), biod_co2seq {feature: (othImpact CO2SEQ, share, IniShare)} (%ghgTechBiod% = 1),
+      buff_co2seq {(class, target): (othImpact CO2SEQ, share, IniShare)} (%ghgTechBuff% = 1), graz_co2seq and
+      biochar_co2seq (othImpact CO2SEQ, share, IniShare) (%ghgTechGraz%, %ghgTechBioChar% = 1), legsh (othImpact,
+      v_Miti(OFAR, LegSh, BioFix)) (%ghgTechLegSh% not 0).
     Returns {"CARB": {animal: kg C per head}, the items EXCRET ... CRESID (1000 t C), "CO2SEQ": {crop: kg CO2 per ha},
     "GROF_CO2SEQ" (1000 t CO2), "CO2SOI": {CRPCRP, GRSGRS: kg CO2 per ha}}."""
     L = {a: float(v) for a, v in (x.get("LEVL") or {}).items()}
@@ -160,6 +163,16 @@ def region_balance(D: CarbonData, region: str, ms: str, x: Mapping) -> dict:
             for o, (s, s0) in till.items()})
         for a in seq:
             if a in D.tillset:
+                seq[a] += t
+    # the landscape features', buffer strips', rotational grazing's and biochar's terms, in CAPRI's order
+    # (calc_cbalance.gms l. 730-764): the crops other than grassland, the grassland activities for the grazing
+    ng_ = [a for a in seq if a not in ("GRAE", "GRAI")]
+    for key, f, acts in (("biod_co2seq", CB.DATA_MCACT_CO2SEQ_Biod, ng_), ("buff_co2seq", CB.DATA_MCACT_CO2SEQ_Buff, ng_),
+                         ("graz_co2seq", lambda v: CB.DATA_GRSACT_CO2SEQ_Graz(*v), [a for a in seq if a in D.GRSACT]),
+                         ("biochar_co2seq", lambda v: CB.DATA_MCACT_CO2SEQ_BioChar(*v), ng_)):
+        if x.get(key) is not None:
+            t = f(x[key])
+            for a in acts:
                 seq[a] += t
     lg = x.get("legsh")
     if lg is not None and "OFAR" in seq:

@@ -488,6 +488,13 @@ def main():
                               "fert": dict(getattr(v, "fert_tech_shares", None) or {}),
                               # the tillage options' and the urea substitution's shares (21 November 2026)
                               "till": dict(getattr(v, "till_shares", None) or {}),
+                              # the buffer strips' shares, "class|target" (endotech.ghgTechBuff; 28 November 2026)
+                              "buff": {f"{t_}|{g_}": float(x_) for (t_, g_), x_ in
+                                       (getattr(v, "buff_shares", None) or {}).items()},
+                              # the landscape features', rotational grazing's and biochar's shares (ghgTechBiod,
+                              # ghgTechGraz, ghgTechBioChar)
+                              "biod": dict(getattr(v, "biod_shares", None) or {}),
+                              "graz_biochar": dict(getattr(v, "graz_biochar_shares", None) or {}),
                               "urea": getattr(v, "urea_share", None),
                               "legsh": getattr(v, "legsh_share", None),
                               "amm": {f"{a_}|{t_}": float(x_) for (a_, t_), x_ in (getattr(v, "manure_tech_shares", None) or {}).items()},
@@ -502,6 +509,13 @@ def main():
                               "shortfall": (0.0, float(getattr(v, "balance_shortfall", 0.0) or 0.0)),
                               "manure_pool_price": float((getattr((getattr(pmod, "_last_projected_model", None) or m).supply_module.seen, "manure_pool_price", None) or {}).get(reg[:2], 0.0) or 0.0)}
                         for reg, v in s["supply"].items()},
+           # the buffer strips' shares at the base solution, "class|target" (endotech.ghgTechBuff; at their initial
+           # shares where the calibration holds)
+           "buff_base": {reg: {f"{t_}|{g_}": float(x_) for (t_, g_), x_ in (getattr(v, "buff_shares", None) or {}).items()}
+                         for reg, v in b["supply"].items() if getattr(v, "buff_shares", None)},
+           "biod_base": {reg: dict(v.biod_shares) for reg, v in b["supply"].items() if getattr(v, "biod_shares", None)},
+           "graz_biochar_base": {reg: dict(v.graz_biochar_shares) for reg, v in b["supply"].items()
+                                 if getattr(v, "graz_biochar_shares", None)},
            # baseline manure trade per region (t N exported, imported), for the check against CAPRI's MTRADE
            "manure_trade_base": {reg: tuple(float(t_) for t_ in (getattr(v, "manure_trade", None) or (0.0, 0.0)))
                                  for reg, v in b["supply"].items()},

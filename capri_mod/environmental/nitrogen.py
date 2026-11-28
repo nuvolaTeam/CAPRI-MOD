@@ -813,6 +813,61 @@ class NitrogenBlock:
                 out[k_][1] += v * s1
         return {k_: tuple(v) for k_, v in out.items()}
 
+    def biochar_leaching(self, region, supply_result):
+        """biochar's term of LEACHN_'s second factor at the supply result's share (othImpact no3lea x v_Miti,
+        biochar_option.csv), 0 without it (%ghgTechBioChar% off)."""
+        v = (getattr(supply_result, "graz_biochar_shares", None) or {}).get("biochar")
+        if not v:
+            return 0.0
+        t = _inputs.current().cached(
+            "biochar_option", lambda inp: inp.csv("biochar_option.csv", "abatement/mitigation").set_index("region"))
+        return float(t.at[region, "no3lea"]) * float(v) if region in t.index else 0.0
+
+    def biod_terms(self, region, supply_result, col):
+        """The landscape features' othImpact col ("no3run" | "no3lea"), initial shares and the result's shares
+        (landscape_options.csv's rows for the run's %ghgTechBuff%); empty lists without them (%ghgTechBiod% off)."""
+        sh = getattr(supply_result, "biod_shares", None) or {}
+        if not sh:
+            return [], [], []
+        from capri_mod.policy.endotech import effective as _eff
+        t = _inputs.current().cached(
+            "landscape_options", lambda inp: inp.csv("landscape_options.csv", "abatement/mitigation"))
+        bf_ = 1 if float(_eff().get("ghgTechBuff", 0.0)) > 0 else 0
+        r_ = [r for r in t[(t["region"] == region) & (t["buff"] == bf_)].itertuples(index=False)
+              if str(r.technology) in sh]
+        return ([float(getattr(r, col)) for r in r_], [float(r.ini_share) for r in r_],
+                [float(sh[str(r.technology)]) for r in r_])
+
+    def biod_leaching(self, region, supply_result):
+        """LEACHN_'s landscape term (sum of no3lea x v_Miti, l. 3423) at the initial and the result's shares."""
+        e, s0, s1 = self.biod_terms(region, supply_result, "no3lea")
+        return (sum(a * b for a, b in zip(e, s0)), sum(a * b for a, b in zip(e, s1))) if e else (0.0, 0.0)
+
+    def buff_factors(self, region, supply_result):
+        """The buffer strips' and the landscape features' runoff factors at their initial shares and at the supply
+        result's (envind/bufferStrips.gms, landscape.gms; buffer_strip_options.csv, landscape_options.csv): {"man":
+        (base, now), "syn": (base, now)}, RUNSURFN_'s and APPLN_'s factor (n_flow.RUNSURFN_buffFactor) and
+        RUNTOTNETF_'s (RUNTOTNETF_buffFactor); (1, 1) each where the result has neither option's shares (%ghgTechBuff%
+        and %ghgTechBiod% off)."""
+        sh = getattr(supply_result, "buff_shares", None) or {}
+        eb, b0, b1 = self.biod_terms(region, supply_result, "no3run")
+        if not sh and not eb:
+            return {"man": (1.0, 1.0), "syn": (1.0, 1.0)}
+        from capri_mod.supply.equations.supply_model.n_flow import RUNSURFN_buffFactor, RUNTOTNETF_buffFactor
+        rows = []
+        if sh:
+            t = _inputs.current().cached(
+                "buffer_strip_options", lambda inp: inp.csv("buffer_strip_options.csv", "abatement/mitigation"))
+            rows = list(t[t["region"] == region].itertuples(index=False))
+        out = {}
+        for key, targ, col, f in (("man", "NO3MAN", "no3mrun", RUNSURFN_buffFactor),
+                                  ("syn", "NO3SYN", "no3srun", RUNTOTNETF_buffFactor)):
+            r_ = [r for r in rows if str(r.target) == targ]
+            e = [float(getattr(r, col)) for r in r_]
+            out[key] = (f(e, [float(r.ini_share) for r in r_], eb, b0),
+                        f(e, [float(sh.get((str(r.technology), targ), r.ini_share)) for r in r_], eb, b1))
+        return out
+
     def _winter_cover_now(self, region, supply_result):
         """(base, current) winter cover share (CAPRI's v_Miti(CATC, WinterCov)): the 2030 catch-crop share and, under
         the catch-crop requirement, the required area over UAAR (supply result's cover_crops)."""
@@ -827,10 +882,11 @@ class NitrogenBlock:
             w1 = float(cv["cascade_share"])         # the share the loss cascade takes (fixed in the Green Deal group, K170)
         return w0, w1
 
-    def _leach_animals(self, region, acts, ms, wc, initial=False, fert_mrun=0.0):
+    def _leach_animals(self, region, acts, ms, wc, initial=False, fert_mrun=0.0, buff=1.0):
         """Per animal (t N excreted, RunSurf, GasRunTot, sum over the application options of no3mlea x share) through
         CAPRI's cascade at the current option shares ms (or the initial shares), the sub-activities weighted by their
-        manure N; animals without cascade data are left out."""
+        manure N; animals without cascade data are left out. buff: the buffer strips' factor of RUNSURFN_ and APPLN_
+        (buff_factors)."""
         from capri_mod.supply import ammonia_techs as _at
         from capri_mod.supply.equations.supply_model import n_flow as _nf
         from capri_mod.supply.n_leaching import APPL
@@ -851,7 +907,8 @@ class NitrogenBlock:
                     s_ = {t_: sh.get(t_, v_) for t_, v_ in s_.items()}
                 f, rsurf, eff = _at.cascade_data(sb)
                 m = 1.0 - param("WINTERCOV_NO3_REDUCTION") * wc - fert_mrun
-                L = _nf.losses(f, rsurf, s_, eff, m_runsurf=(m, 1.0), m_appl_run=1.0 - param("WINTERCOV_NO3_REDUCTION") * wc)
+                L = _nf.losses(f, rsurf, s_, eff, m_runsurf=(m, buff),
+                               m_appl_run=(1.0 - param("WINTERCOV_NO3_REDUCTION") * wc) * buff)
                 W += w
                 RS += w * L[("N", "RunSurf")]
                 GR += w * L[("N", "GasRunTot")]
@@ -900,10 +957,12 @@ class NitrogenBlock:
         e_mrun = _eff("NITR_INH_MAN", "NO3MRUN", nmin.get("NITR_INH_MAN", 0.0))
         # mineral N: CAPRI's NETF losses (GASTOTNETF_, RUNTOTNETF_ with winter cover and the inhibitor's NO3SRUN)
         M = float(nb.get("n_mineral_input", 0.0) or 0.0)
-        nf = _nf.netf(g, float(g.get("run_surf", 0.0)), m_run=1.0 - param("WINTERCOV_NO3_REDUCTION") * wc1 - s_ni * e_srun)
+        bf = self.buff_factors(region, supply_result)
+        nf = _nf.netf(g, float(g.get("run_surf", 0.0)),
+                      m_run=(1.0 - param("WINTERCOV_NO3_REDUCTION") * wc1 - s_ni * e_srun) * bf["syn"][1])
         ms = getattr(supply_result, "manure_tech_shares", None) or {}
-        an1 = self._leach_animals(region, acts, ms, wc1, fert_mrun=s_nim * e_mrun)
-        an0 = self._leach_animals(region, acts, ms, wc0, initial=True)
+        an1 = self._leach_animals(region, acts, ms, wc1, fert_mrun=s_nim * e_mrun, buff=bf["man"][1])
+        an0 = self._leach_animals(region, acts, ms, wc0, initial=True, buff=bf["man"][0])
         man_net = float(nb.get("n_manure_applied", 0.0) or 0.0)
         # CAPRI's nminInputSh_ and nmanInputSh_ (n_surplus.py): the mineral N kept and the manure applied over the N input
         nmin_kept = M * (1.0 - nf["GasRunTot"])
@@ -921,8 +980,13 @@ class NitrogenBlock:
         # LEACHN_'s second factor, the tillage options (envind/tillage.gms l. 563-564): at their shares against the
         # initial shares, CAPRI's ini run having them there (REGISTERED: both with the current input shares)
         tl_ = self.till_effects(region, supply_result)
-        if tl_ is not None:
-            b2_now = _nf.LEACHN_B2(nmin_sh, nman_sh, tl_["slea"][1], tl_["mlea"][1])
+        # and biochar's and the landscape features' (LEACHN_ l. 3423-3424): no3lea x share, against CAPRI's ini run,
+        # which has neither (biochar's initial share 0, the features fixed at 0 there)
+        bl_ = self.biochar_leaching(region, supply_result)
+        dl_ = self.biod_leaching(region, supply_result)[1]
+        if tl_ is not None or bl_ or dl_:
+            tl_ = tl_ or {"slea": (0.0, 0.0), "mlea": (0.0, 0.0)}
+            b2_now = _nf.LEACHN_B2(nmin_sh, nman_sh, tl_["slea"][1], tl_["mlea"][1], bl_, dl_)
             b2_ini = _nf.LEACHN_B2(nmin_sh, nman_sh, tl_["slea"][0], tl_["mlea"][0])
             if b2_ini > 0:
                 L = max(0.0, L * b2_now / b2_ini)

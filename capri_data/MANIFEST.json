@@ -499,6 +499,48 @@
     "Norway's six regions have no own entry in CAPRI's literature review and take the median over Norway's CAPRI regions. The NOx effect of nitrification inhibitors (NOXSYN) is not carried. (checked 2026-10-29)"
    ]
   },
+  "capri_data/2017/abatement/mitigation/biochar_option.csv": {
+   "description": "CAPRI's biochar v_Miti(uaarMiti, bioChar, co2seq) per regional unit (envind/biochar.gms, ghgTechCali off): MaxShare 1, initial share 0, CAPRI's place-holder cost and the calibrated cost curve (case 3), the effects on N2O, NH3 and leaching times the arable share (of these CAPRI's supply model reads only no3lea), the soil carbon effect; tools/build/build_grazing_biochar_options.py",
+   "kind": "coefficients",
+   "vintage": "2030",
+   "domain": "abatement",
+   "status": "live",
+   "rows": 250,
+   "columns": 21,
+   "units": "U_1000ha, U_EuPerHa, U_TonCO2PerHa, U_ratio",
+   "read_by_model": [
+    "capri_mod/environmental/carbon_report.py",
+    "capri_mod/environmental/nitrogen.py",
+    "capri_mod/income/income_module.py",
+    "capri_mod/supply/abatement.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_grazing_biochar_options (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's biochar per regional unit (envind/biochar.gms); tools/build/build_grazing_biochar_options.py (not re-checked)"
+  },
+  "capri_data/2017/abatement/mitigation/buffer_strip_options.csv": {
+   "description": "CAPRI's buffer strips along water courses v_Miti(cropMiti, Buffer*, NO3MAN|NO3SYN) per regional unit (envind/bufferStrips.gms, the CAP after 2023 reference's settings: premCapMitTech off, envConst on with NDtech off, endoLeach on): the four width classes' initial shares from the national minimum widths (p_avMinBuffer), costParLin, costsaving0 from CAPRI's ini run (EPS: 0), the calibrated cost curve, and the effects per unit share (runoff, erosion, the crop area taken, soil carbon); tools/build/build_buffer_strip_options.py, checked by tools/check/check_buffer_strips.py",
+   "kind": "coefficients",
+   "vintage": "2030",
+   "domain": "abatement",
+   "status": "live",
+   "rows": 2000,
+   "columns": 24,
+   "units": "U_1000ha, U_EuPerHa, U_TonCO2PerHa, U_m, U_mPerHa, U_ratio",
+   "read_by_model": [
+    "capri_mod/environmental/carbon_report.py",
+    "capri_mod/environmental/nitrogen.py",
+    "capri_mod/income/income_module.py",
+    "capri_mod/supply/abatement.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_buffer_strip_options (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's buffer strips per regional unit, width class and N target (envind/bufferStrips.gms): initial shares, cost curve and effects; tools/build/build_buffer_strip_options.py (not re-checked)"
+  },
   "capri_data/2017/abatement/mitigation/genetics_effects.csv": {
    "description": "CAPRI's breeding options (envind/breeding.gms) on the model's animals (tools/build/build_genetics_effects.py)",
    "kind": "coefficients",
@@ -516,6 +558,45 @@
     "builder": "build_genetics_effects"
    },
    "catalogue_note": "Per unit of tech_param (ghgTechMYld / ghgTechFEff, CAPRI scenario settings, capri_mod/policy/endotech.py); scaled at run time. | 23 October 2026: column max_share, CAPRI's MaxShare of the breeding options with %fixGenet_eff_to_iniValues% on (0.002, breeding.gms l. 65-77, lowered to the max calibration run's level where smaller, l. 375-379), applied with the endotech setting fixGenetToIni. dsav: CAPRI's cost-saving drop between its ini and max calibration runs, EUR per model head adopting (per unit of the parameter; tools/lib/_capri_costsavings.py), netted from the PMP slope as CAPRI (K67 F2). (not re-checked)"
+  },
+  "capri_data/2017/abatement/mitigation/landscape_buffer_maxshare.csv": {
+   "description": "The buffer strips' MaxShare with the landscape features on as well (envind/landscape.gms l. 263-301): the options' cumulative reduction of leaching (p_leachRedMax; with biochar's effect where %ghgTechBioChar% is 1, column biochar) and of runoff (p_runRedMax) at their maximum shares, and the wider classes' MaxShare cut where the larger passes 1; tools/build/build_landscape_options.py, checked by tools/check/check_landscape.py",
+   "kind": "coefficients",
+   "vintage": "2030",
+   "domain": "abatement",
+   "status": "live",
+   "rows": 4000,
+   "columns": 9,
+   "units": "U_ratio",
+   "read_by_model": [
+    "capri_mod/supply/abatement.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_landscape_options (not in the trace yet)"
+   },
+   "catalogue_note": "the buffer strips' MaxShare with the landscape features (envind/landscape.gms l. 263-301); tools/build/build_landscape_options.py (not re-checked)"
+  },
+  "capri_data/2017/abatement/mitigation/landscape_options.csv": {
+   "description": "CAPRI's landscape features for biodiversity v_Miti(cropMiti, mitiTechBiod, BioDiv) per regional unit (envind/landscape.gms; premCapMitTech off, ghgTechCali off), for both cases of %ghgTechBuff% (buff): the initial shares from the LUCAS shares of woody, grassy and wet features (CAPRI's table, the NUTS 2 data; net of the buffer strips' initial area with them on), capped at 13% for the features with a runoff or leaching effect, MaxShare 6% or the initial share, the effects per unit share (leaching, runoff, erosion, soil carbon; scaled by the strips' effects with them on), CAPRI's place-holder cost, the calibrated cost curve, costsaving0 from CAPRI's ini run (0); tools/build/build_landscape_options.py, checked by tools/check/check_landscape.py",
+   "kind": "coefficients",
+   "vintage": "2030",
+   "domain": "abatement",
+   "status": "live",
+   "rows": 3000,
+   "columns": 23,
+   "units": "U_EuPerHa, U_TonCO2PerHa, U_percent, U_ratio",
+   "read_by_model": [
+    "capri_mod/environmental/carbon_report.py",
+    "capri_mod/environmental/nitrogen.py",
+    "capri_mod/income/income_module.py",
+    "capri_mod/supply/abatement.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_landscape_options (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's landscape features per regional unit and feature, both %ghgTechBuff% cases (envind/landscape.gms): initial shares, cost curve and effects; tools/build/build_landscape_options.py (not re-checked)"
   },
   "capri_data/2017/abatement/mitigation/legsh_option.csv": {
    "description": "CAPRI's increased legume share in temporary grassland v_Miti(OFAR, LegSh, BioFix) per model region: othImpact BioFix, the share of other arable fodder's N need it removes, and its cost per ha of OFAR (envind/leg_share.gms l. 33-47, miti_data_jul15; tools/build/build_legsh_option.py)",
@@ -566,6 +647,26 @@
     "nature": "capri",
     "builder": "build_mitigation_inputs"
    }
+  },
+  "capri_data/2017/abatement/mitigation/rotgraz_option.csv": {
+   "description": "CAPRI's rotational grazing v_Miti(grasMiti, rotGraz, co2seq) per regional unit (envind/grassMiti.gms, ghgTechCali off): MaxShare from the ruminants' grazing manure, the initial share a third of it, CAPRI's place-holder cost and the calibrated cost curve, the soil carbon effect; tools/build/build_grazing_biochar_options.py",
+   "kind": "coefficients",
+   "vintage": "2030",
+   "domain": "abatement",
+   "status": "live",
+   "rows": 250,
+   "columns": 15,
+   "units": "U_EuPerHa, U_TonCO2PerHa, U_kgperha, U_ratio",
+   "read_by_model": [
+    "capri_mod/environmental/carbon_report.py",
+    "capri_mod/income/income_module.py",
+    "capri_mod/supply/abatement.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_grazing_biochar_options (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's rotational grazing per regional unit (envind/grassMiti.gms); tools/build/build_grazing_biochar_options.py (not re-checked)"
   },
   "capri_data/2017/abatement/mitigation/supplement_effects.csv": {
    "description": "CAPRI's feed supplements linseed, nitrate and 3-NOP (envind/line_nitr.gms) on the model's animals, on CAPRI's 2030 requirements per activity (sim_ini_21730 p_animReq; tools/build/build_supplement_effects.py)",
@@ -7898,7 +7999,7 @@
   "capri_data/codes/model_units.csv": {
    "description": "The model's own units that CAPRI's unit catalogue (CAPRIunits.gms) lacks: code, description and the tables using it; hand-kept, no builder; tools/build/build_unit_catalogue.py adds them to units.csv with capri = no.",
    "kind": "structure",
-   "rows": 18,
+   "rows": 21,
    "columns": 3,
    "origin": {
     "nature": "declared"
@@ -7938,7 +8039,7 @@
   "capri_data/codes/results_items.csv": {
    "description": "The items of the long results table (capri_mod/io_results.py) and their CAPRI codes in DATAOUT's cols and rows (\"*\": the model's own coordinate translated, \"act\": the activity's code in rows, \"=\": the row is CAPRI's code itself; applies_to: the activities or products the mapping holds for, empty for all; empty codes: no CAPRI item or not determined)",
    "kind": "structure",
-   "rows": 263,
+   "rows": 272,
    "columns": 8,
    "read_by_model": [
     "capri_mod/io_results.py"
@@ -7974,7 +8075,7 @@
   "capri_data/codes/units.csv": {
    "description": "the unit catalogue: CAPRI's set capri_u (gams/CAPRIunits.gms) and the model's own units (tools/build/build_unit_catalogue.py)",
    "kind": "structure",
-   "rows": 57,
+   "rows": 60,
    "columns": 3,
    "origin": {
     "nature": "capri",
@@ -12048,6 +12149,36 @@
     "builder": "extract_capri_costsavings"
    }
   },
+  "capri_data/sources/intermediate/ghgtech/capri_costsavings_buffer_2030.parquet": {
+   "description": "Level and marginal of CAPRI's v_Miti of the buffer strips (Bufferbel1, Buffer1to5, Buffer5to10, Buffer10to30) per region and target in its ini calibration run (costsavings_ini_21730_jul15.gdx, read with the GDX library, EPS as 0): level 0 and marginal EPS in every unit, the options not being in that run's model; written and read back by tools/build/build_buffer_strip_options.py",
+   "kind": "coefficients",
+   "vintage": "2030",
+   "domain": "abatement",
+   "status": "source",
+   "rows": 2000,
+   "columns": 7,
+   "units": "U_ratio",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_buffer_strip_options (not in the trace yet)"
+   },
+   "catalogue_note": "the buffer strips' v_Miti of CAPRI's ini calibration run (costsavings_ini_21730_jul15.gdx), written and read back by tools/build/build_buffer_strip_options.py (not re-checked)"
+  },
+  "capri_data/sources/intermediate/ghgtech/capri_costsavings_landscape_2030.parquet": {
+   "description": "Level, marginal and upper bound of CAPRI's v_Miti of the landscape features (mitiTechBiod, BioDiv) per region in its ini calibration run (costsavings_ini_21730_jul15.gdx, read with the GDX library, EPS as 0): level 0, marginal 0 and upper bound 0 in every unit, the features fixed at 0 in that run; written and read back by tools/build/build_landscape_options.py",
+   "kind": "coefficients",
+   "vintage": "2030",
+   "domain": "abatement",
+   "status": "source",
+   "rows": 1500,
+   "columns": 8,
+   "units": "U_ratio",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_landscape_options (not in the trace yet)"
+   },
+   "catalogue_note": "the landscape features' v_Miti in CAPRI's ini calibration run (costsavings_ini_21730_jul15.gdx): 0 everywhere (not re-checked)"
+  },
   "capri_data/sources/intermediate/technology/techn_fact_2030.parquet": {
    "description": "CAPRI's technology factors p_technFact(region, activity, row, tech) at its 2030 simulation start (intens/techf.gms, fert/fertned.gms, sugar/techf.gms, policy/rd_logic.gms): row LEVL the technology's share of the activity at the calibration point, the other rows the relative change of the coefficient against the mean; from the sim_ini_21730 restart file (tools/build/build_techn_2030.py).",
    "kind": "coefficients",
@@ -12234,6 +12365,51 @@
    },
    "catalogue_note": "extract of CAPRI's dat/envind/KLSRP_factors_NUTS2_crop.gdx (RUSLE factors) written and read back by its builder (not re-checked)"
   },
+  "capri_data/sources/raw/capri/dat/envind/landscape_nuts2.parquet": {
+   "description": "CAPRI's p_featCharShares0(rall, FeatChar) of dat/envind/landscape_nuts2.gdx (envind/landscape.gms l. 55-58): the shares of the UAA under woody, grassy, wet and stony landscape features per NUTS 2 region, every record of the project lead's file of 28 November 2026 (734 records); written and read back by tools/build/build_landscape_options.py",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "sources",
+   "status": "source",
+   "rows": 734,
+   "columns": 3,
+   "units": "U_percent",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_landscape_options (not in the trace yet)"
+   },
+   "catalogue_note": "extract of CAPRI's dat/envind/landscape_nuts2.gdx (p_featCharShares0) (not re-checked)"
+  },
+  "capri_data/sources/raw/capri/dat/envind/nvz_area.parquet": {
+   "description": "CAPRI's p_nvzArea(RALL, nvzType, LUType) of dat/envind/nvz.gdx (envind/bufferStrips.gms l. 1584): the areas in and outside the nitrate vulnerable zones by land use, every record of the project lead's file of 28 November 2026 (989 records, read with the GDX library, values as stored); written and read back by tools/build/build_buffer_strip_options.py",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "sources",
+   "status": "source",
+   "rows": 989,
+   "columns": 4,
+   "units": "U_1000ha",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_buffer_strip_options (not in the trace yet)"
+   },
+   "catalogue_note": "extract of CAPRI's dat/envind/nvz.gdx p_nvzArea (the areas in and outside the nitrate vulnerable zones) written and read back by tools/build/build_buffer_strip_options.py (not re-checked)"
+  },
+  "capri_data/sources/raw/capri/dat/envind/nvz_slope_types.parquet": {
+   "description": "CAPRI's p_slopeTypes(RALL, nvzType, LUType, slopeType) of dat/envind/nvz.gdx (envind/bufferStrips.gms l. 1584, read as p_slopeShares): the slope classes' shares (below and above 12%), every record of the project lead's file of 28 November 2026 (1,918 records); written and read back by tools/build/build_buffer_strip_options.py",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "sources",
+   "status": "source",
+   "rows": 1918,
+   "columns": 5,
+   "units": "U_ratio",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_buffer_strip_options (not in the trace yet)"
+   },
+   "catalogue_note": "extract of CAPRI's dat/envind/nvz.gdx p_slopeTypes (the slope classes) written and read back by tools/build/build_buffer_strip_options.py (not re-checked)"
+  },
   "capri_data/sources/raw/capri/dat/envind/orgsoil_share_p_orgsoilori.parquet": {
    "description": "CAPRI's p_OrgSoilOri(region, item) (\"Original information related to organic soils for CAPRI NUTS2 regions (and MS aggregates)\": shares sog/soc/sof_regN2_rk and areas O/C/G/F_regN2), gdxdump of orgsoil_share.gdx, every record as dumped, converted from the gdxdump text by tools/build/convert_sources.py; read by tools/build/build_histosol.py (which leaves out the last record, as its former parser did).",
    "kind": "coefficients",
@@ -12245,6 +12421,21 @@
     "builder": "convert_sources"
    }
   },
+  "capri_data/sources/raw/capri/dat/envind/soc_data.parquet": {
+   "description": "CAPRI's p_socData(rall, cols) of dat/envind/soc_data.gdx (envind/bufferStrips.gms l. 1879, landscape.gms, grassMiti.gms, biochar.gms): the soil organic carbon of the crop land, the grassland and the UAA, every record of the project lead's file of 28 November 2026 (716 records); written and read back by tools/build/build_buffer_strip_options.py",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "sources",
+   "status": "source",
+   "rows": 716,
+   "columns": 3,
+   "units": "U_TonPerHa",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_buffer_strip_options (not in the trace yet)"
+   },
+   "catalogue_note": "extract of CAPRI's dat/envind/soc_data.gdx p_socData (soil organic carbon) written and read back by tools/build/build_buffer_strip_options.py (not re-checked)"
+  },
   "capri_data/sources/raw/capri/dat/envind/tillageCover.parquet": {
    "description": "CAPRI's p_tillageCover(region, item) of dat/envind/tillageCover.gdx (the SAPM 2016 survey: arable and agricultural area, the shares of the tillage practices and of soil cover), every record of the project lead's gdxdump of the gdx (the text uploaded on 7 November 2026, 2008 records), converted one to one to Parquet (values as dumped, checked record by record on 21 November 2026); read by tools/build/build_tillage_options.py (the initial shares of ConsTill and NoTill, envind/tillage.gms l. 314-329).",
    "kind": "coefficients",
@@ -12254,6 +12445,21 @@
    "origin": {
     "nature": "source-extract"
    }
+  },
+  "capri_data/sources/raw/capri/dat/envind/water_meters_per_ha.parquet": {
+   "description": "CAPRI's p_waterTMeters(rall, waterType) of dat/envind/waterMetersPerHa.gdx (envind/bufferStrips.gms l. 1594): the average metres of water course and of stagnant water per ha of UAA, every record of the project lead's file of 28 November 2026 (458 records); written and read back by tools/build/build_buffer_strip_options.py",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "sources",
+   "status": "source",
+   "rows": 458,
+   "columns": 3,
+   "units": "U_mPerHa",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_buffer_strip_options (not in the trace yet)"
+   },
+   "catalogue_note": "extract of CAPRI's dat/envind/waterMetersPerHa.gdx p_waterTMeters written and read back by tools/build/build_buffer_strip_options.py (not re-checked)"
   },
   "capri_data/sources/raw/capri/dat/miterra/mirror_miterra_inputs_norway/mirror_miterra_inputs_norway_p_NO_EmFracFert.parquet": {
    "description": "CAPRI's p_NO_EmFracFert of dat/miterra/mirror_miterra_inputs_norway.gdx: Norway's MITERRA data, copied to NO000000 by envind/ammo.gms l. 252-343 (tools/build/extract_capri_dat.py; applied by tools/build/build_ammonia_tech_inputs.py).",
@@ -13245,6 +13451,36 @@
     "builder": "build_npk_balance_2030 (not in the trace yet)"
    },
    "catalogue_note": "extract of CAPRI's sim_ini_21730.gdx DATA(MS, 'UVAG', MANN | MANP | MANK, 'BAS') (the reference export) written and read back by tools/build/build_npk_balance_2030.py, kept so its input can be rebuilt without the reference export (docs/EXTERNAL_SOURCES.md) (not re-checked)"
+  },
+  "capri_data/sources/raw/capri/results/sim_ini_21730/grof_n_inputs_simini.parquet": {
+   "description": "sim_ini_21730's DATA(region, GROF, NMIN | NMAN, Y) (the reference export): the mineral and the manure N the landscape features' statements weight the buffer strips' effects with (envind/landscape.gms l. 251-279); written and read back by tools/build/build_landscape_options.py",
+   "kind": "reference",
+   "vintage": "2030",
+   "domain": "sources",
+   "status": "source",
+   "rows": 542,
+   "columns": 3,
+   "units": "U_1000t",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_landscape_options (not in the trace yet)"
+   },
+   "catalogue_note": "extract of CAPRI's sim_ini_21730 DATA(GROF, NMIN | NMAN, Y) (not re-checked)"
+  },
+  "capri_data/sources/raw/capri/results/sim_ini_21730/mitigation_options_simini.parquet": {
+   "description": "sim_ini_21730's DATA(region, UAAR | arbAct | GRSACT, LEVL, Y) (the reference export, labels upper case): the UAA, the arable and the grassland activities' levels the mitigation options' statements read (envind/bufferStrips.gms l. 1919-1922, biochar.gms l. 32-47 with ARAB by policy/define_greening_limits.gms l. 105; grassMiti.gms l. 35-39); written and read back by tools/build/build_buffer_strip_options.py",
+   "kind": "reference",
+   "vintage": "2030",
+   "domain": "sources",
+   "status": "source",
+   "rows": 9533,
+   "columns": 3,
+   "units": "U_1000ha",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_buffer_strip_options (not in the trace yet)"
+   },
+   "catalogue_note": "extract of CAPRI's sim_ini_21730 (DATA LEVL Y of UAAR, arbAct and GRSACT) written and read back by tools/build/build_buffer_strip_options.py (not re-checked)"
   },
   "capri_data/sources/raw/capri/results/sim_ini_21730/ms_farm_balance_items.parquet": {
    "description": "CAPRI's member states' farm balance of its outputs at \"BAS\" and \"Y\" and the unit values of its items at \"BAS\", sim_ini_21730's DATA(MS, GROF | SEDF | LOSF, O, BAS | Y) and DATA(MS, UVAG | UVAP | UVAB, IO, BAS) (the reference export), written and read back by tools/build/build_ms_farm_balance.py (ms_farm_balance_2017.csv, ms_farm_balance_2030.csv, ms_unit_values_2017.csv; income I2c)",

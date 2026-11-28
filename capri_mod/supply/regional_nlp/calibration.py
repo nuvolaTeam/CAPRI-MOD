@@ -75,6 +75,18 @@ class CalibrationBlock:
         _pp = getattr(self, "pest", None)
         if _pp and _pp["n"]:
             free[_pp["off"]:_pp["off"] + _pp["n"] + _pp.get("n_lin", 0)] = False
+        # the buffer strips' shares (buffer_strips.py) are calibrated as options, their residual their linear term
+        # (below), not a source of row or bound multipliers: CAPRI's statements put each class's first-order condition
+        # at its initial share (bufferStrips.gms l. 2327-2356), whether the share is interior, at 0 or at MaxShare
+        _bf = (getattr(self, "abat", None) or {}).get("buff")
+        if _bf:
+            free[_bf["off"]:_bf["off"] + len(_bf["techs"])] = False
+        _bd = (getattr(self, "abat", None) or {}).get("biod")          # the landscape features: the same
+        if _bd:
+            free[_bd["off"]:_bd["off"] + len(_bd["techs"])] = False
+        for _k in ("graz", "biochar"):                      # rotational grazing and biochar: the same
+            if (getattr(self, "abat", None) or {}).get(_k):
+                free[self.abat[_k]["off"]] = False
         fu, fl_ = np.isfinite(ubx), np.isfinite(lbx)
         vb_u = free & fu & (np.abs(xb - np.where(fu, ubx, 0.0)) <= tol * np.maximum(1.0, np.abs(np.where(fu, ubx, 0.0))))
         vb_l = free & fl_ & (np.abs(xb - np.where(fl_, lbx, 0.0)) <= tol * np.maximum(1.0, np.abs(np.where(fl_, lbx, 0.0)))) & ~vb_u
@@ -293,6 +305,37 @@ class CalibrationBlock:
                 den = float(tl_["area0"])
                 if den > 0:
                     dabat[("till", t["name"])] = pmpParlin_fertTech_DEP30(float(t.get("subs0", 0.0)), res[j] / den, True)
+                res[j] = 0.0
+        # the buffer strips: CAPRI's first-order condition at the initial share, costParLin - costsaving0 - Subs0 +
+        # pmpParLin + pmpParSqr m0 = 0 (envind/bufferStrips.gms l. 2327-2356), with the model's own marginal value of
+        # the share in place of CAPRI's costsaving0 (DEP-30's rule, as the tillage options; CAPRI's jul15 ini run has
+        # no buffer strips in its model): the residual per ha of UAA left at Subs0
+        if _bf:
+            for k, t in enumerate(_bf["techs"]):
+                j = _bf["off"] + k
+                den = float(_bf["uaa"])
+                if den > 0:
+                    dabat[("buff", t["tech"], t["targ"])] = pmpParlin_fertTech_DEP30(float(t.get("subs0", 0.0)),
+                                                                                    res[j] / den, True)
+                res[j] = 0.0
+        # the landscape features: CAPRI's first-order condition at the initial share (envind/landscape.gms l. 540-567),
+        # with the model's own marginal value of the share in place of costsaving0 (DEP-30's rule; CAPRI's jul15 ini run
+        # holds the features fixed at 0): the residual per ha of UAA left at Subs0
+        if _bd:
+            for k, t in enumerate(_bd["techs"]):
+                j = _bd["off"] + k
+                den = float(_bd["uaa"])
+                if den > 0:
+                    dabat[("biod", t["tech"])] = pmpParlin_fertTech_DEP30(float(t.get("subs0", 0.0)), res[j] / den, True)
+                res[j] = 0.0
+        # rotational grazing and biochar (grassMiti.gms l. 223-229, biochar.gms l. 225-231): the first-order condition
+        # at the initial share per ha of the option's area, left at Subs0 (DEP-30's rule)
+        for _k in ("graz", "biochar"):
+            _o = (getattr(self, "abat", None) or {}).get(_k)
+            if _o:
+                j = _o["off"]
+                if float(_o["area0"]) > 0:
+                    dabat[(_k,)] = pmpParlin_fertTech_DEP30(float(_o["subs0"]), res[j] / float(_o["area0"]), True)
                 res[j] = 0.0
         # the urea substitution: CAPRI's calibration has no saving of N in it (ammo_tech.gms l. 3100-3107, no
         # costsavings0 for it, l. 3366-3379), so its linear term Subs0 is kept; only where the model's own value of the

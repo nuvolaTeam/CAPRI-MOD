@@ -63,6 +63,10 @@ from capri_mod.supply.regional_nlp.response import (  # noqa: E402,F401  the par
     ResponseBlock)
 from capri_mod.supply.regional_nlp.pesticides import (  # noqa: E402,F401  CAPRI's pesticide module
     NLPPesticideBlock)
+from capri_mod.supply.regional_nlp.buffer_strips import (  # noqa: E402,F401  CAPRI's buffer strips (DEP-8)
+    NLPBufferStripsBlock)
+from capri_mod.supply.regional_nlp.landscape import (  # noqa: E402,F401  CAPRI's landscape features (DEP-8)
+    NLPLandscapeBlock)
 
 
 # the ridge weight of the calibration's multiplier fit (CapriRegionalNLP.calibrate): the setting supply.nlp_cal_ridge
@@ -80,7 +84,7 @@ SOLVE_PROBE = None
 
 
 class CapriRegionalNLP(ProblemBlock, NLPFertilisationBlock, NLPAbatementBlock, CalibrationBlock,
-                       ResponseBlock, NLPPesticideBlock):
+                       ResponseBlock, NLPPesticideBlock, NLPBufferStripsBlock, NLPLandscapeBlock):
     """One region's supply model in CAPRI's form.
 
     spec: Q, c, A, b (the regional QP, A y <= b), labels (one per row of A), acts (activity names: the first len(acts)
@@ -116,6 +120,18 @@ class CapriRegionalNLP(ProblemBlock, NLPFertilisationBlock, NLPAbatementBlock, C
         if tl_:
             for k, t in enumerate(tl_["techs"]):
                 x[tl_["off"] + k] = float(t["m0"])                # the tillage options at their initial shares
+        bf_ = self.abat.get("buff") if getattr(self, "abat", None) else None
+        if bf_:
+            for k, t in enumerate(bf_["techs"]):
+                x[bf_["off"] + k] = float(t["m0"])                # the buffer strips at their initial shares
+        bd_ = self.abat.get("biod") if getattr(self, "abat", None) else None
+        if bd_:
+            for k, t in enumerate(bd_["techs"]):
+                x[bd_["off"] + k] = float(t["m0"])                # the landscape features at their initial shares
+        for k_ in ("graz", "biochar"):
+            o_ = self.abat.get(k_) if getattr(self, "abat", None) else None
+            if o_:
+                x[o_["off"]] = float(o_["m0"])                     # rotational grazing, biochar at their initial shares
         for a, d in (getattr(self, "supp_fat", None) or {}).items():
             # the fat percentage and its slack where SupplementPerc_ holds at the start's ration and linseed
             F = self.supplement_fat_share(x, a)

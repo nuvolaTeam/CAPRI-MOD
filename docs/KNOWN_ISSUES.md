@@ -9,7 +9,7 @@ The data sourcing registry's log of checks, fixes and decisions (201 entries, mo
 [KNOWN_ISSUES_REGISTRY_LOG.md](dev/KNOWN_ISSUES_REGISTRY_LOG.md), verbatim, with the triage of its open entries against
 the code: they became K92-K96, joined K73, K80, K91, or were closed or historical.
 
-## Open (19)
+## Open (18)
 
 | # | Issue | Status |
 |---|---|---|
@@ -19,7 +19,6 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K78](#k78) | Histosol fallowing under Farm-to-Fork far above JRC121368's figure | open: waiting for CAPRI's scenario results |
 | [K79](#k79) | Member-state production that keeps moving between iterations | open |
 | [K92](#k92) | Farm-to-Fork changes furthest from JRC121368, besides the milk price | open: waiting for CAPRI's scenario results |
-| [K93](#k93) | CAPRI mitigation options not built; documents disagree on which are in | open: tillage, the urea substitution and the legume share built (21 November 2026); the ration-fat limit to port; the others not needed for Farm-to-Fork and the Green Deal |
 | [K127](#k127) | Under CAPRI's market calibration an emission tax leaves N manure trade at zero in a four-unit Belgian run where the former form traded 360 t | open (9 November 2026): cause not established |
 | [K128](#k128) | Farm-to-Fork's meat prices against JRC121368: beef +29.5% against +24.0%, poultry +20.4% against +18.0%, pork +20.5% against +43.0%, with EU production close to CAPRI's | open (9 November 2026): the market's inputs checked against CAPRI's (base, demand elasticities, Armington, quotas), no departure found; needs CAPRI's own scenario run on the same version |
 | [K129](#k129) | BG020000 under the Green Deal: the coupled iteration settles on one of two branches of the region's response (maize 169 or 16 thousand ha between two runs); each iteration's problem mostly has one solution the starts agree on | open (10 November 2026): the branch follows the market iteration's path; more starts per solve did not change it (tried and dropped) |
@@ -33,10 +32,11 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K206](#k206) | The ported baseline feed calibration ends at a slightly worse local optimum than CAPRI's in five countries (PT, TUR, BG, ES, CZ); every coefficient within 1% of CAPRI's | open (25 November 2026) |
 | [K211](#k211) | The model has no straw balance: CAPRI values the straw at zero at its 2030 reference too (its straw balance slack, the dual 0 in every region), so only a scenario in which the straw becomes scarce would differ | open (narrowed 26 November 2026): the balance's port, if a scenario needs it |
 
-## Resolved (196)
+## Resolved (199)
 
 | # | Issue | Status |
 |---|---|---|
+| [K93](#k93) | CAPRI mitigation options not built; documents disagree on which are in | resolved 28 November 2026: tillage, the urea substitution and the legume share built (21 November 2026); the buffer strips, the landscape features for biodiversity, rotational grazing and biochar built behind CAPRI's switches (ghgTechBuff, ghgTechBiod, ghgTechGraz, ghgTechBioChar), off as in the Green Deal group (28 November 2026, register DEP-8); none needed for Farm-to-Fork and the Green Deal |
 | [K217](#k217) | histosol.csv's organic-soil shares of Albania (0.00049) and Bosnia and Herzegovina (0.00143) were not those of CAPMOD's run (0.0006 for both, p_peatsh_def / 100): the builder used FAO's peat share, which CAPMOD's supply call does not have (calc_lulucf_carbon.gms kills p_peatsh after the market's call) | fixed (28 November 2026): the builder follows CAPMOD's sequence; all 250 units equal CAPMOD's |
 | [K218](#k218) | The fertiliser priors' slack in CAPRI's Green Deal group (v_fertDistPartialSlack) 1000 times CAPRI's size: the settings read CAPRI's 5e-3 and 0.1 as 1000 t, where priMode and v_fertDist are in t; behind DEP-10 items 3 and 11 (ES51's widened duals, IT31's exempted sugar-beet cap) | fixed (28 November 2026): CAPRI's 0.005 and 0.1 t; the ES51 + IT31 pair needs no relaxation |
 | [K216](#k216) | NECR had no 2030 premium: CAPRI's 2030 reference pays it in 119 units (51.7 EUR million in 2017 money), the model's 2030 premiums took the columns of the 2017 table, which has no NECR | fixed (28 November 2026): NECR's column at 2030, CAPRI's values; its scheme shares |
@@ -1608,7 +1608,9 @@ recorded only inside the status texts of K50 and K51 (resolved table) and README
 - **Effect:** runs with an emission tax (3-NOP acts on enteric CH4); leaching and runoff where tillage or buffer strips
   would act (held at CAPRI's reference); size in the model not measured
 - **In 9t:** –
-- **Status:** **open**: registered as a departure (docs/DEPARTURES_FROM_CAPRI.md, 29 October 2026) and the linseed
+- **Status:** **resolved 28 November 2026**: every option of CAPRI's star 3.0 supply model built, the last ones (buffer
+  strips, landscape features, rotational grazing, biochar) behind CAPRI's switches, off as in the Green Deal group;
+  their departures in the register (DEP-8). Before: **open**: registered as a departure (docs/DEPARTURES_FROM_CAPRI.md, 29 October 2026) and the linseed
   statements made to agree with the code (linseed and nitrate are in: columns of the regional model from
   `supplement_effects.csv`); building the options remains. Scoped 29 October 2026: CAPRI's Green Deal technology
   file (refpol_endotech_all_sup.gms, active_technologies.csv) switches on 3NOP, LegSh, ConsTill, NoTill and UreaSubst

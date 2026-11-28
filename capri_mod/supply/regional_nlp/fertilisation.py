@@ -357,16 +357,19 @@ class NLPFertilisationBlock:
             used = True
         tn_ = getattr(self, "_till_n2o", None)
         ur_ = getattr(self, "_urea", None)
-        if tn_ is not None or ur_ is not None:
+        # the buffer strips' factor of RUNTOTNETF_ (current, base; buffer_strips.py)
+        bs_ = getattr(self, "_buff_syn", None)
+        if tn_ is not None or ur_ is not None or bs_ is not None:
             used = True
         if not used:
             return None
+        bs_ = bs_ or (1.0, 1.0)
         fr, rsurf = nf["fr"], float(nf["run_surf"])
         L1 = _nf.netf(fr, rsurf, urea=(ur_[0] if ur_ is not None else 0.0), urea_eff=(ur_[1] if ur_ is not None else 0.0),
                       fert_syn=syn, till_n2o=(tn_[0] if tn_ is not None else 0.0),
-                      m_run=_nf.RUNTOTNETF_cropFactor(wr, m_wc if m_wc is not None else m0, srun))
+                      m_run=_nf.RUNTOTNETF_cropFactor(wr, m_wc if m_wc is not None else m0, srun) * bs_[0])
         L0 = _nf.netf(fr, rsurf, till_n2o=(float(tn_[1]) if tn_ is not None else 0.0),
-                      m_run=_nf.RUNTOTNETF_cropFactor(wr, m0))
+                      m_run=_nf.RUNTOTNETF_cropFactor(wr, m0) * bs_[1])
         # NUTNED_'s mineral and residue factors at the options' shares, from the base point (nutrients.py)
         effM = NUTNED_availFactMine_opt(pv(float(d["eff"])), L1["GasRunTot"], pv(float(L0["GasRunTot"])))
         effC = NUTNED_availFactCRes_opt(pv(float(d["gc"]) / (1.0 - float(L0["N2O"]))), L1["N2O"])

@@ -91,6 +91,9 @@ class SolveBlock:
         res.organic_conv = dict(getattr(self.ev, "organic_conv", {}) or {})   # conventional share per crop (accounts: organic area)
         res.fert_tech_shares = dict(getattr(self.res, "fert_tech_shares", {}) or {})   # before the reset below
         res.till_shares = dict(getattr(self.res, "till_shares", {}) or {})             # the tillage options' shares
+        res.buff_shares = dict(getattr(self.res, "buff_shares", {}) or {})             # the buffer strips' shares
+        res.biod_shares = dict(getattr(self.res, "biod_shares", {}) or {})             # the landscape features' shares
+        res.graz_biochar_shares = dict(getattr(self.res, "graz_biochar_shares", {}) or {})   # rotGraz, biochar
         res.urea_share = getattr(self.res, "urea_share", None)                         # the urea substitution's share
         res.legsh_share = getattr(self.res, "legsh_share", None)                       # the legume share's share
         res.supp_fat = getattr(self.res, "supp_fat", None)                             # the ration fat limit
@@ -106,6 +109,9 @@ class SolveBlock:
         self.ev.n_intensity = {}
         self.res.fert_tech_shares = {}
         self.res.till_shares = {}
+        self.res.buff_shares = {}
+        self.res.biod_shares = {}
+        self.res.graz_biochar_shares = {}
         self.res.urea_share = None
         self.res.legsh_share = None
         self.res.supp_fat = None

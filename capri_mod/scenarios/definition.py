@@ -74,6 +74,10 @@ class Endotech(_Strict):
     fallowInAllRmssup: Optional[float] = None
     winterCovInAllRmssup: Optional[float] = None
     ghgTechAmmEndog: Optional[float] = None
+    ghgTechBuff: Optional[float] = None
+    ghgTechGraz: Optional[float] = None
+    ghgTechBioChar: Optional[float] = None
+    ghgTechBiod: Optional[float] = None
 
     def as_dict(self) -> Dict[str, float]:
         return {k: float(v) for k, v in self.model_dump().items() if v is not None}

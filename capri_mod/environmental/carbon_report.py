@@ -25,8 +25,10 @@ The items at the solution and where they come from:
                           November 2026), the fodder bulks' products from the units' rations
   the options             with CAPRI's %ghgAbatement% on (the Green Deal group, an emission tax): the winter cover's
                           term (CAPRI's initial share, wintercov_inishare_2030.csv; the catch crops, cover_crops
-                          "req"), the tillage options' (till_shares, tillage_options.csv's initial shares) and the
-                          legume share's (legsh_share; leg_share.othImpact_CO2SEQ_LegSh)
+                          "req"), the tillage options' (till_shares, tillage_options.csv's initial shares), the
+                          landscape features', buffer strips', rotational grazing's and biochar's where their switches
+                          are on (biod_shares, buff_shares, graz_biochar_shares; their tables' initial shares and
+                          othImpact CO2SEQ) and the legume share's (legsh_share; leg_share.othImpact_CO2SEQ_LegSh)
   remaining land          the LUC estimation's CRPCRP and GRSGRS (SupplyResult.luc)
 
 Departures from CAPRI (the inputs, not the statements): the cattle's members carry their model animal's ration and
@@ -63,8 +65,22 @@ def unit_erosion(R: "CarbonRunData", unit: str, x: Mapping, till_on: bool) -> di
     till = None
     if till_on and "till" in x:
         till = {o: (R.till_co2ero.get((unit, o), 0.0), s_) for o, (s_, _ini) in x["till"].items()}
+    # the buffer strips' and the landscape features' erosion effects at the solution's shares (%ghgTechBuff%,
+    # %ghgTechBiod% 1; soil_erosion.gms l. 132-142)
+    buff = x.get("buff") if till_on else None
+    biod = x.get("biod") if till_on else None
     return E.soil_erosion(lv, float(x.get("CATC", 0.0)), R.klsrp.get(unit, {}), R.cc.get(capri_ms(unit), {}),
-                          R.cm.get(unit, {}), till)
+                          R.cm.get(unit, {}), till, buff, biod)
+
+
+def _option_rows(name: str, region: str, **where) -> list:
+    """The rows of an option table of abatement/mitigation for region (and the columns' values in where)."""
+    from capri_mod.data.inputs import current
+    t = current().cached(name[:-4], lambda inp: inp.csv(name, "abatement/mitigation"))
+    m = t["region"] == region
+    for k, v in where.items():
+        m &= t[k] == v
+    return list(t[m].itertuples(index=False))
 
 
 class CarbonRunData:
@@ -186,6 +202,30 @@ def unit_items(R: CarbonRunData, unit: str, res, ch4man_kt: float, mann_head: Ma
         ts = dict(getattr(res, "till_shares", None) or {})
         x["till"] = {o.upper(): (float(s), R.till_ini.get((unit, o.upper()), 0.0)) for o, s in ts.items()
                      if (unit, o.upper()) in R.till_ini}
+        bs = dict(getattr(res, "buff_shares", None) or {})
+        if bs:
+            from capri_mod.supply.equations.buffer_strips import othImpact_runoff
+            ef = othImpact_runoff()
+            x["buff"] = {k_: (ef[k_[0]]["co2ero"], float(v_)) for k_, v_ in bs.items() if k_[0] in ef}
+            x["buff_co2seq"] = {(r.technology, r.target): (float(r.co2seq_t_ha), float(bs[(r.technology, r.target)]),
+                                                           float(r.ini_share))
+                                for r in _option_rows("buffer_strip_options.csv", unit)
+                                if (r.technology, r.target) in bs}
+        ds = dict(getattr(res, "biod_shares", None) or {})
+        if ds:
+            from capri_mod.policy.endotech import effective as _eff
+            rows_ = [r for r in _option_rows("landscape_options.csv", unit,
+                                             buff=1 if float(_eff().get("ghgTechBuff", 0.0)) > 0 else 0)
+                     if r.technology in ds]
+            x["biod"] = {r.technology: (float(r.co2ero), float(ds[r.technology])) for r in rows_}
+            x["biod_co2seq"] = {r.technology: (float(r.co2seq_t_ha), float(ds[r.technology]), float(r.ini_share))
+                                for r in rows_}
+        gb = dict(getattr(res, "graz_biochar_shares", None) or {})
+        for k_, name in (("graz", "rotgraz_option.csv"), ("biochar", "biochar_option.csv")):
+            if gb.get(k_) is not None:
+                r_ = _option_rows(name, unit)
+                if r_:
+                    x[f"{k_}_co2seq"] = (float(r_[0].co2seq_t_ha), float(gb[k_]), float(r_[0].ini_share))
         ls = getattr(res, "legsh_share", None)
         if ls is not None and unit in R.legsh:
             from capri_mod.supply.equations.leg_share import othImpact_CO2SEQ_LegSh

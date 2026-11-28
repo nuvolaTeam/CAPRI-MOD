@@ -636,6 +636,85 @@ def DATA_MCACT_CO2SEQ_Till(till: Mapping[str, Tuple[float, float, float]]) -> fl
     return sum(float(o) * (float(s) - float(s0)) for o, s, s0 in till.values()) * 1000.0
 
 
+def DATA_MCACT_CO2SEQ_Biod(biod: Mapping[str, Tuple[float, float, float]]) -> float:
+    r"""The landscape features' term of DATA(%2, MCACT, "CO2SEQ", %1) (%ghgTechBiod% = 1, %premCapMitTech% off), for the
+    crops other than grassland (GRAE, GRAI): their sequestration per ha on the shares above the initial (kg CO2 per ha).
+
+    CAPRI's GAMS (reports/calc_cbalance.gms l. 730-738):
+
+        * the effect of landscape elements is allocated to crop products (not to grassland)
+        $iftheni %ghgTechBiod% == 1
+           DATA(%2,MCACT,"CO2SEQ",%1) $ ((not sameas(mcact,"grae")) and (not sameas(mcact,"grai")))
+                                           =  DATA(%2,MCACT,"CO2SEQ",%1)
+                                           + sum(mitiTechBiod,p_ghgMiti(%2,"cropMiti",mitiTechBiod,"othImpact","CO2SEQ")
+                                           * (v_miti.l(%2,"cropMiti",mitiTechBiod,"bioDiv")
+        $ifi not %premCapMitTech% == on    - p_ghgMiti(%2,"cropMiti",mitiTechBiod,"bioDiv","IniShare"))) * 1000;
+        $ifi %premCapMitTech% == on        - p_ghgMiti(%2,"cropMiti",mitiTechBiod,"bioDiv","IniShareNoAECM"))) * 1000;
+        $endif;
+
+    In this project's notation: sum_f o_f (share_f - s0_f) x 1000, biod {feature: (othImpact, share, IniShare)}.
+    Departures from CAPRI: none."""
+    return sum(float(o) * (float(s) - float(s0)) for o, s, s0 in biod.values()) * 1000.0
+
+
+def DATA_MCACT_CO2SEQ_Buff(buff: Mapping[Tuple[str, str], Tuple[float, float, float]]) -> float:
+    r"""The buffer strips' term of DATA(%2, MCACT, "CO2SEQ", %1) (%ghgTechBuff% = 1, %premCapMitTech% off), for the
+    crops other than grassland: their sequestration per ha on the shares above the initial, halved (one strip serves
+    both targets; kg CO2 per ha).
+
+    CAPRI's GAMS (reports/calc_cbalance.gms l. 740-749):
+
+        * the effect of buffer strips is allocated to crop products (not to grassland)
+        $iftheni %ghgTechBuff% == 1
+           DATA(%2,MCACT,"CO2SEQ",%1) $ ((not sameas(mcact,"grae")) and (not sameas(mcact,"grai")))
+                                           =  DATA(%2,MCACT,"CO2SEQ",%1)
+                                           + sum((mitiTechBuff,targNitr),p_ghgMiti(%2,"cropMiti",mitiTechBuff,"othImpact","CO2SEQ")
+        * since buffer strips are defined independently for mineral fertilizers and manure we need to divide by two
+                                           * (v_miti.l(%2,"cropMiti",mitiTechBuff,targNitr)
+        $ifi not %premCapMitTech% == on    - p_ghgMiti(%2,"cropMiti",mitiTechBuff,targNitr,"IniShare"))) * 1000 / 2;
+        $ifi %premCapMitTech% == on        - p_ghgMiti(%2,"cropMiti",mitiTechBuff,targNitr,"IniShareNoAECM"))) * 1000 / 2;
+        $endif;
+
+    In this project's notation: sum_(k, target) o_k (share - s0) x 1000 / 2, buff {(class, target): (othImpact, share,
+    IniShare)}. Departures from CAPRI: none."""
+    return sum(float(o) * (float(s) - float(s0)) for o, s, s0 in buff.values()) * 1000.0 / 2.0
+
+
+def DATA_GRSACT_CO2SEQ_Graz(othImpact: float, share: float, IniShare: float) -> float:
+    r"""Rotational grazing's term of DATA(%2, GRSACT, "CO2SEQ", %1) (%ghgTechGraz% = 1): per ha of the grassland
+    activities, the sequestration on the share above the initial (kg CO2 per ha).
+
+    CAPRI's GAMS (reports/calc_cbalance.gms l. 751-756):
+
+        * effect of grazing management
+        $iftheni %ghgTechGraz% == 1
+           DATA(%2,GRSACT,"CO2SEQ",%1)     = DATA(%2,GRSACT,"CO2SEQ",%1)
+                                           + p_ghgMiti(%2,"grasMiti","rotGraz","othImpact","CO2SEQ")
+                                           * (v_miti.l(%2,"grasMiti","rotGraz","co2seq") - p_ghgMiti(%2,"grasMiti","rotGraz","co2seq","IniShare")) * 1000;
+        $endif;
+
+    Departures from CAPRI: none."""
+    return float(othImpact) * (float(share) - float(IniShare)) * 1000.0
+
+
+def DATA_MCACT_CO2SEQ_BioChar(othImpact: float, share: float, IniShare: float) -> float:
+    r"""Biochar's term of DATA(%2, MCACT, "CO2SEQ", %1) (%ghgTechBioChar% = 1), for the crops other than grassland: the
+    sequestration per ha on the share above the initial (kg CO2 per ha).
+
+    CAPRI's GAMS (reports/calc_cbalance.gms l. 758-764):
+
+        * the effect of biochar is allocated to crop products (not to grassland)
+        $iftheni %ghgTechBioChar% == 1
+           DATA(%2,MCACT,"CO2SEQ",%1) $ ((not sameas(mcact,"grae")) and (not sameas(mcact,"grai")))
+                                           =  DATA(%2,MCACT,"CO2SEQ",%1)
+                                           + p_ghgMiti(%2,"uaarMiti","bioChar","othImpact","CO2SEQ")
+                                           * (v_miti.l(%2,"uaarMiti","bioChar","co2seq") - p_ghgMiti(%2,"uaarMiti","bioChar","CO2SEQ","IniShare")) * 1000;
+        $endif;
+
+    Departures from CAPRI: none."""
+    return float(othImpact) * (float(share) - float(IniShare)) * 1000.0
+
+
 def DATA_OFAR_CO2SEQ_LegSh(othImpact: float, BioFix_share: float) -> float:
     r"""The legume share's term of DATA(%2, "OFAR", "CO2SEQ", %1) (%ghgTechLegSh% not 0): the option's sequestration on
     other arable fodder (kg CO2 per ha, subtracted).

@@ -83,11 +83,14 @@ def p_Cmcovfactor(crop: str, sCATC: float) -> float:
     return 1.0
 
 
-def p_Cmfactor_arab(Cmtillresfactor: float, till: Optional[Mapping[str, tuple]] = None) -> float:
+def p_Cmfactor_arab(Cmtillresfactor: float, till: Optional[Mapping[str, tuple]] = None,
+                    buff: Optional[Mapping[tuple, tuple]] = None, biod: Optional[Mapping[str, tuple]] = None) -> float:
     r"""p_Cmfactor(SRNUTS2, CFACTOR_ARAB): the arable crops' management factor, the exogenous tillage and residues
-    factor, or at the solution with the tillage options 1 - sum over the options of their erosion effect x share.
+    factor, or at the solution with the tillage options 1 - sum over the options of their erosion effect x share; with
+    the buffer strips times 1 - sum over the classes and targets of their erosion effect x share / 2 (one strip serves
+    both targets); with the landscape features times 1 - sum over the features of their erosion effect x share.
 
-    CAPRI's GAMS (reports/soil_erosion.gms l. 125-132):
+    CAPRI's GAMS (reports/soil_erosion.gms l. 125-143):
 
         p_Cmfactor(SRNUTS2,MCACT) = 1;
         p_Cmfactor(SRNUTS2,CFACTOR_ARAB) = p_Cmtillresfactor(SRNUTS2);
@@ -96,16 +99,34 @@ def p_Cmfactor_arab(Cmtillresfactor: float, till: Optional[Mapping[str, tuple]] 
         p_Cmfactor(SRNUTS2,CFACTOR_ARAB) = 1 - sum(mitiTechTill,p_ghgMiti(SRNUTS2,"cropMiti",mitiTechTill,"othImpact","CO2ERO")
                                           * v_Miti.l(SRNUTS2,"cropMiti",mitiTechTill,"CO2SEQ"));
         $endif;
+        * impacts of buffer strips and landscape elements should be checked with Maria and Panos (not in the original RUSLE equation)
+        $iftheni %ghgTechBuff% == 1
+        p_Cmfactor(SRNUTS2,CFACTOR_ARAB) = p_Cmfactor(SRNUTS2,CFACTOR_ARAB)
+                                           * (1 - sum((mitiTechBuff,targNitr),p_ghgMiti(SRNUTS2,"cropMiti",mitiTechBuff,"othImpact","CO2ERO")
+                                              * v_Miti.l(SRNUTS2,"cropMiti",mitiTechBuff,targNitr) / 2));
+        $endif;
+        $iftheni %ghgTechBiod% == 1
+        p_Cmfactor(SRNUTS2,CFACTOR_ARAB) = p_Cmfactor(SRNUTS2,CFACTOR_ARAB)
+                                           * (1 - sum(mitiTechBiod,p_ghgMiti(SRNUTS2,"cropMiti",mitiTechBiod,"othImpact","CO2ERO")
+                                              * v_Miti.l(SRNUTS2,"cropMiti",mitiTechBiod,"BioDiv")));
+        $endif;
+        $endif;
 
-    till: {option: (p_ghgMiti CO2ERO, v_Miti)} at %carbStep% 2 with %ghgTechTill% 1, else None. Departures from CAPRI:
-    the buffer strips' and landscape elements' terms (l. 133-142) not ported (the options are not; off in CAPRI's
-    Green Deal group, register DEP-8)."""
+    till: {option: (p_ghgMiti CO2ERO, v_Miti)} at %carbStep% 2 with %ghgTechTill% 1, else None; buff: {(class,
+    target): (p_ghgMiti CO2ERO, v_Miti)} at %carbStep% 2 with %ghgTechBuff% 1, else None; biod: {feature: (p_ghgMiti
+    CO2ERO, v_Miti)} at %carbStep% 2 with %ghgTechBiod% 1, else None. Departures from CAPRI: none."""
     if till is None:
-        return Cmtillresfactor
-    s = 0.0
-    for eff, share in till.values():
-        s += float(eff) * float(share)
-    return 1.0 - s
+        out = Cmtillresfactor
+    else:
+        s = 0.0
+        for eff, share in till.values():
+            s += float(eff) * float(share)
+        out = 1.0 - s
+    if buff:
+        out *= 1.0 - sum(float(eff) * float(share) for eff, share in buff.values()) / 2.0
+    if biod:
+        out *= 1.0 - sum(float(eff) * float(share) for eff, share in biod.values())
+    return out
 
 
 def p_Cmfactor_fallow(Cmtillrescov: float, Cmsummercover: float) -> float:
@@ -245,17 +266,21 @@ def p_carbErosion(Cfactor: Mapping[str, float], Cmcovfactor: Mapping[str, float]
 
 
 def soil_erosion(LEVL: Mapping[str, float], CATC: float, KLSRP: Mapping[str, float], Cc: Mapping[str, float],
-                 Cm: Mapping[str, Optional[float]], till: Optional[Mapping[str, tuple]] = None) -> Dict[str, object]:
+                 Cm: Mapping[str, Optional[float]], till: Optional[Mapping[str, tuple]] = None,
+                 buff: Optional[Mapping[tuple, tuple]] = None,
+                 biod: Optional[Mapping[str, tuple]] = None) -> Dict[str, object]:
     """A region's erosion at a solution: the statements above in CAPRI's order (l. 104-175, 345-354, 376-379).
 
     LEVL {CAPRI crop: 1000 ha} (MCACT), CATC the catch crops' area (1000 ha), KLSRP {crop: t/ha}, Cc {crop: the member
-    state's cover factor}, Cm {"ctillage", "ccover", "cresidues", "csummercover"}, till as p_Cmfactor_arab's. Returns
+    state's cover factor}, Cm {"ctillage", "ccover", "cresidues", "csummercover"}, till, buff and biod as
+    p_Cmfactor_arab's.
+    Returns
     {"SLOS": {crop: kg/ha}, "UAAR_SLOS": kg/ha, "GROF_SLOS": 1000 t, "EROSOI_SLOS": 1000 t, "EROSOI_CARB": 1000 t C}."""
     # p_Ccfactor(%2,MCACT) = sum(map_rr(nuts0,%2),p_CcFactorsData(MCACT,NUTS0)) (l. 104)
     tr = p_Cmtillresfactor(Cm.get("ctillage"), Cm.get("cresidues"))
     trc = p_Cmtillrescov(Cm.get("ctillage"), Cm.get("ccover"), Cm.get("cresidues"))
     sc = p_sCATC(CATC, LEVL)
-    cm_arab = p_Cmfactor_arab(tr, till)
+    cm_arab = p_Cmfactor_arab(tr, till, buff, biod)
     cm_fall = p_Cmfactor_fallow(trc, float(Cm.get("csummercover") or 0.0))
     Cfac, cov, slos = {}, {}, {}
     for c, lv in LEVL.items():

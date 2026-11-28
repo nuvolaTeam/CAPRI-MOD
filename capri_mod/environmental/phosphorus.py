@@ -31,13 +31,14 @@ class PhosphorusBlock:
             type(self)._P_APPL = c
         return c.get(capri_region, c.get(capri_ms(capri_region), 1.0))
 
-    def _p_runtot(self, region, ms=None, wc=0.0, fert_mrun=0.0, initial=False) -> Dict[str, float]:
+    def _p_runtot(self, region, ms=None, wc=0.0, fert_mrun=0.0, initial=False, buff=1.0) -> Dict[str, float]:
         """CAPRI's runoff share of excreted manure N, v_emiLoss(N, RunTot) = RunHous + RunSurf, per animal through the
         loss cascade (capri_mod/supply/n_cascade.py) at the option shares ms (or CAPRI's initial shares), the winter cover
         share wc and the manure inhibitor's runoff effect, the animal's CAPRI sub-activities weighted by their manure N
         (as _leach_animals). CAPRI applies the same share to manure P2O5 (calc_nbalance.gms l. 71, 103-106, RUNANI). RunHous
         and RunSurf are held within CAPRI's bounds of a loss share, [0, 1] (v_emiLoss.lo/up). A sub-activity without
-        cascade data runs off nothing (CAPRI reports no RUNANI there)."""
+        cascade data runs off nothing (CAPRI reports no RUNANI there). buff: the buffer strips' and the landscape features'
+        factor of RUNSURFN_ and APPLN_ (nitrogen.py buff_factors; 1 without them)."""
         from capri_mod.supply import ammonia_techs as _at
         from capri_mod.supply.equations.supply_model import n_flow as _nf
         self._manure_n2o_tech(region)                 # loads CAPRI's sub-activities (ammonia_tech_model.csv)
@@ -57,8 +58,8 @@ class PhosphorusBlock:
                 if not initial:
                     s_ = {t_: sh.get(t_, v_) for t_, v_ in s_.items()}
                 f, rsurf, eff = cd
-                L = _nf.losses(f, rsurf, s_, eff, m_runsurf=(1.0 - param("WINTERCOV_NO3_REDUCTION") * wc - fert_mrun, 1.0),
-                               m_appl_run=1.0 - param("WINTERCOV_NO3_REDUCTION") * wc)
+                L = _nf.losses(f, rsurf, s_, eff, m_runsurf=(1.0 - param("WINTERCOV_NO3_REDUCTION") * wc - fert_mrun, buff),
+                               m_appl_run=(1.0 - param("WINTERCOV_NO3_REDUCTION") * wc) * buff)
                 # CAPRI bounds every loss share to [0, 1] (supply/set_supply_bounds.gms l. 240-243, v_emiLoss.lo/up:
                 # supply/equations/set_supply_bounds.py v_emiLoss_bounds), so options cannot drive the runoff below
                 # zero; the cascade evaluated at the solution's shares can
@@ -196,7 +197,9 @@ class PhosphorusBlock:
                 v_ = _fsv(region, "NITR_INH_MAN", "NO3MRUN")
                 nm_ = float((getattr(supply_result, "fert_nmin", None) or {}).get("NITR_INH_MAN", 0.0) or 0.0)
                 fmr = s_nim * (_nl.fert_effect(v_, nm_) if v_ is not None else 0.0)
-        rt = self._p_runtot(region, ms, wc, fmr)
+        # the buffer strips' and landscape features' factor of RUNSURFN_ and APPLN_ at the solution's shares (1 without)
+        bm = self.buff_factors(region, supply_result)["man"][1] if supply_result is not None else 1.0
+        rt = self._p_runtot(region, ms, wc, fmr, buff=bm)
         runani = sum(DATA_RUNANI(h[a], manp[a], float(rt.get(a, 0.0))) for a in ANIMALS)
         b = _pb.balance(excret, excret - applied, minfer, cresid, expprd, runani)
         b["mineral_source"] = src

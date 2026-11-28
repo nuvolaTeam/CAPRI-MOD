@@ -772,7 +772,9 @@
      "build_n_cascade",
      "build_supplement_effects"
     ],
-    "checks": [],
+    "checks": [
+     "tools/check/check_buffer_strips.py"
+    ],
     "tests": [
      "capri_mod/tests/test_capri.py"
     ]
@@ -3468,6 +3470,606 @@
      "capri_mod/tests/test_capri.py",
      "capri_mod/tests/test_nuts_reporting.py",
      "capri_mod/tests/test_pmp_held_cells.py"
+    ]
+   }
+  },
+  "biochar_option": {
+   "file": "capri_data/2017/abatement/mitigation/biochar_option.csv",
+   "declared_in": "15_abatement.sql",
+   "layout": [],
+   "comment": "CAPRI's biochar v_Miti(uaarMiti, bioChar, co2seq) per regional unit (envind/biochar.gms, ghgTechCali off): MaxShare 1, initial share 0, CAPRI's place-holder cost and the calibrated cost curve (case 3), the effects on N2O, NH3 and leaching times the arable share (of these CAPRI's supply model reads only no3lea), the soil carbon effect; tools/build/build_grazing_biochar_options.py",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "max_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "ini_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "cost_lin_eur_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "max_increase",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "relsubs0",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "relsubs1",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "subs0",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "subs1",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "pmp_sqr",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "pmp_lin",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "case",
+     "type": "INTEGER",
+     "not_null": true
+    },
+    {
+     "name": "n2osyn",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "n2ocro",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "n2oapp",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "nh3syn",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "nh3app",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "no3lea",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "co2seq_t_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "uaar_kha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "arab_kha",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "region"
+     ],
+     "references": "regional_units",
+     "ref_columns": [
+      "region"
+     ]
+    }
+   ],
+   "checks": [
+    "((max_share >= 0) AND (max_share <= 1))",
+    "((ini_share >= 0) AND (ini_share <= max_share))",
+    "(cost_lin_eur_ha > 0)",
+    "((max_increase > 0) AND (max_increase <= 1))",
+    "(pmp_sqr >= 0)",
+    "(\"case\" IN (0, 1, 2, 3, 4))",
+    "(co2seq_t_ha <= 0)",
+    "(uaar_kha > 0)",
+    "(arab_kha >= 0)"
+   ],
+   "units": [
+    {
+     "item": "arab_kha",
+     "unit": "U_1000ha",
+     "status": "builder",
+     "basis": "DATA(ru, ARAB, LEVL, Y) as policy/define_greening_limits.gms l. 105 sets it: the levels of arbAct"
+    },
+    {
+     "item": "case",
+     "unit": null,
+     "status": "open",
+     "basis": "the calibration case (a category, no unit)"
+    },
+    {
+     "item": "co2seq_t_ha",
+     "unit": "U_TonCO2PerHa",
+     "status": "capri",
+     "basis": "othImpact CO2SEQ: the soil carbon gained per ha, unit share and year (negative)"
+    },
+    {
+     "item": "cost_lin_eur_ha",
+     "unit": "U_EuPerHa",
+     "status": "capri",
+     "basis": "costParLin per ha of the crops other than grassland (CAPRIs place holder), the base years money"
+    },
+    {
+     "item": "ini_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "IniShare, share of the crops other than grassland"
+    },
+    {
+     "item": "max_increase",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "MaxIncrease"
+    },
+    {
+     "item": "max_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "MaxShare, share of the crops other than grassland"
+    },
+    {
+     "item": "n2oapp",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact n2oapp: the relative change per unit share (x the arable share)"
+    },
+    {
+     "item": "n2ocro",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact n2ocro: the relative change per unit share (x the arable share)"
+    },
+    {
+     "item": "n2osyn",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact n2osyn: the relative change per unit share (x the arable share)"
+    },
+    {
+     "item": "nh3app",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact nh3app: the relative change per unit share (x the arable share)"
+    },
+    {
+     "item": "nh3syn",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact nh3syn: the relative change per unit share (x the arable share)"
+    },
+    {
+     "item": "no3lea",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact no3lea: the relative change per unit share (x the arable share)"
+    },
+    {
+     "item": "pmp_lin",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "pmpParLin per unit share, per ha of the crops other than grassland"
+    },
+    {
+     "item": "pmp_sqr",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "pmpParSqr per unit share squared, per ha of the crops other than grassland"
+    },
+    {
+     "item": "relsubs0",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "relSubs0, relative to costParLin"
+    },
+    {
+     "item": "relsubs1",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "relSubs1, relative to costParLin"
+    },
+    {
+     "item": "subs0",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "Subs0 per ha of the crops other than grassland"
+    },
+    {
+     "item": "subs1",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "Subs1 per ha of the crops other than grassland"
+    },
+    {
+     "item": "uaar_kha",
+     "unit": "U_1000ha",
+     "status": "capri",
+     "basis": "DATA(ru, UAAR, LEVL, Y) of sim_ini_21730"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_grazing_biochar_options (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/environmental/carbon_report.py",
+     "capri_mod/environmental/nitrogen.py",
+     "capri_mod/income/income_module.py",
+     "capri_mod/supply/abatement.py"
+    ],
+    "builders": [],
+    "checks": [
+     "tools/check/check_landscape.py",
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_buffer_strips.py"
+    ]
+   }
+  },
+  "buffer_strip_options": {
+   "file": "capri_data/2017/abatement/mitigation/buffer_strip_options.csv",
+   "declared_in": "15_abatement.sql",
+   "layout": [],
+   "comment": "CAPRI's buffer strips along water courses v_Miti(cropMiti, Buffer*, NO3MAN|NO3SYN) per regional unit (envind/bufferStrips.gms, the CAP after 2023 reference's settings: premCapMitTech off, envConst on with NDtech off, endoLeach on): the four width classes' initial shares from the national minimum widths (p_avMinBuffer), costParLin, costsaving0 from CAPRI's ini run (EPS: 0), the calibrated cost curve, and the effects per unit share (runoff, erosion, the crop area taken, soil carbon); tools/build/build_buffer_strip_options.py, checked by tools/check/check_buffer_strips.py",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "technology",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "target",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "ini_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "max_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "cost_lin_eur_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "costsaving0_eur_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "max_increase",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "relsubs0",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "relsubs1",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "subs0",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "subs1",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "pmp_sqr",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "pmp_lin",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "case",
+     "type": "INTEGER",
+     "not_null": true
+    },
+    {
+     "name": "cropyld",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "no3mrun",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "no3srun",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "co2ero",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "co2seq_t_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "avmin_m",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "meters_per_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "uaar_kha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "arab_kha",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "technology",
+    "target"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "region"
+     ],
+     "references": "regional_units",
+     "ref_columns": [
+      "region"
+     ]
+    }
+   ],
+   "checks": [
+    "(technology IN ('Bufferbel1', 'Buffer1to5', 'Buffer5to10', 'Buffer10to30'))",
+    "(\"target\" IN ('NO3MAN', 'NO3SYN'))",
+    "(ini_share BETWEEN 0 AND 1)",
+    "((max_share >= ini_share) AND (max_share <= 1))",
+    "(cost_lin_eur_ha >= 0)",
+    "((max_increase > 0) AND (max_increase <= 1))",
+    "(pmp_sqr >= 0)",
+    "(\"case\" IN (0, 1, 2, 3, 4))",
+    "((cropyld >= 0) AND (cropyld < 1))",
+    "(no3mrun BETWEEN 0 AND 1)",
+    "(no3srun BETWEEN 0 AND 1)",
+    "(co2ero BETWEEN 0 AND 1)",
+    "(co2seq_t_ha <= 0)",
+    "(avmin_m >= 0)",
+    "(meters_per_ha >= 0)",
+    "(uaar_kha > 0)",
+    "(arab_kha >= 0)"
+   ],
+   "units": [
+    {
+     "item": "arab_kha",
+     "unit": "U_1000ha",
+     "status": "builder",
+     "basis": "DATA(ru, ARAB, LEVL, Y) as policy/define_greening_limits.gms l. 105 sets it: the levels of arbAct"
+    },
+    {
+     "item": "avmin_m",
+     "unit": "U_m",
+     "status": "capri",
+     "basis": "p_avMinBuffer: the average minimum width for the target (NMIN for NO3SYN, MANN for NO3MAN)"
+    },
+    {
+     "item": "case",
+     "unit": null,
+     "status": "open",
+     "basis": "the calibration case of bufferStrips.gms l. 2139-2218 (a category, no unit)"
+    },
+    {
+     "item": "co2ero",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact CO2ERO: the reduction of the erosion per unit share"
+    },
+    {
+     "item": "co2seq_t_ha",
+     "unit": "U_TonCO2PerHa",
+     "status": "capri",
+     "basis": "othImpact CO2SEQ: the soil carbon gained per ha of UAA, unit share and year (negative)"
+    },
+    {
+     "item": "cost_lin_eur_ha",
+     "unit": "U_EuPerHa",
+     "status": "capri",
+     "basis": "costParLin per ha of UAA and unit share, the base year's money (CAPRI's inflation to 2030 and the model's deflator cancel)"
+    },
+    {
+     "item": "costsaving0_eur_ha",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "costsaving0: the ini run's v_Miti.m per ha of UAA (EPS in every unit: 0)"
+    },
+    {
+     "item": "cropyld",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact cropyld: the share of the crop area the class takes per unit share"
+    },
+    {
+     "item": "ini_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "IniShare: the share of the land with a strip as wide as the class's upper limit"
+    },
+    {
+     "item": "max_increase",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "MaxIncrease"
+    },
+    {
+     "item": "max_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "MaxShare (1, bufferStrips.gms l. 1926)"
+    },
+    {
+     "item": "meters_per_ha",
+     "unit": "U_mPerHa",
+     "status": "capri",
+     "basis": "the metres of water course and stagnant water per ha of UAA (with CAPRI's defaults)"
+    },
+    {
+     "item": "no3mrun",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact no3mrun: the reduction of the manure's surface runoff factor per unit share"
+    },
+    {
+     "item": "no3srun",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact no3srun: the reduction of the mineral N's runoff factor per unit share"
+    },
+    {
+     "item": "pmp_lin",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "pmpParLin per unit share, per ha of UAA"
+    },
+    {
+     "item": "pmp_sqr",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "pmpParSqr per unit share squared, per ha of UAA"
+    },
+    {
+     "item": "relsubs0",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "relSubs0, relative to costParLin"
+    },
+    {
+     "item": "relsubs1",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "relSubs1, relative to costParLin"
+    },
+    {
+     "item": "subs0",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "Subs0 per ha of UAA"
+    },
+    {
+     "item": "subs1",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "Subs1 per ha of UAA"
+    },
+    {
+     "item": "uaar_kha",
+     "unit": "U_1000ha",
+     "status": "capri",
+     "basis": "DATA(ru, UAAR, LEVL, Y) of sim_ini_21730"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_buffer_strip_options (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/environmental/carbon_report.py",
+     "capri_mod/environmental/nitrogen.py",
+     "capri_mod/income/income_module.py",
+     "capri_mod/supply/abatement.py"
+    ],
+    "builders": [],
+    "checks": [
+     "tools/check/check_buffer_strips.py",
+     "tools/check/check_landscape.py",
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_buffer_strips.py"
     ]
    }
   },
@@ -28252,6 +28854,7 @@
     ],
     "builders": [],
     "checks": [
+     "tools/check/check_buffer_strips.py",
      "tools/check/make_provenance.py"
     ],
     "tests": []
@@ -32408,6 +33011,453 @@
     "tests": [
      "capri_mod/tests/test_base_year.py",
      "capri_mod/tests/test_capri.py"
+    ]
+   }
+  },
+  "landscape_buffer_maxshare": {
+   "file": "capri_data/2017/abatement/mitigation/landscape_buffer_maxshare.csv",
+   "declared_in": "15_abatement.sql",
+   "layout": [],
+   "comment": "The buffer strips' MaxShare with the landscape features on as well (envind/landscape.gms l. 263-301): the options' cumulative reduction of leaching (p_leachRedMax; with biochar's effect where %ghgTechBioChar% is 1, column biochar) and of runoff (p_runRedMax) at their maximum shares, and the wider classes' MaxShare cut where the larger passes 1; tools/build/build_landscape_options.py, checked by tools/check/check_landscape.py",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "biochar",
+     "type": "INTEGER",
+     "not_null": true
+    },
+    {
+     "name": "technology",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "target",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "ini_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "max_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "max_share_landscape",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "leach_red_max",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "run_red_max",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "biochar",
+    "technology",
+    "target"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "region"
+     ],
+     "references": "regional_units",
+     "ref_columns": [
+      "region"
+     ]
+    }
+   ],
+   "checks": [
+    "(biochar IN (0, 1))",
+    "(technology IN ('Bufferbel1', 'Buffer1to5', 'Buffer5to10', 'Buffer10to30'))",
+    "(\"target\" IN ('NO3MAN', 'NO3SYN'))",
+    "(ini_share BETWEEN 0 AND 1)",
+    "((max_share >= ini_share) AND (max_share <= 1))",
+    "((max_share_landscape >= ini_share) AND (max_share_landscape <= max_share))",
+    "(run_red_max >= 0)"
+   ],
+   "units": [
+    {
+     "item": "biochar",
+     "unit": null,
+     "status": "open",
+     "basis": "CAPRI's %ghgTechBioChar% of the row (0 or 1; a switch, no unit)"
+    },
+    {
+     "item": "ini_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "the class's IniShare (buffer_strip_options.csv)"
+    },
+    {
+     "item": "leach_red_max",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "p_leachRedMax: the cumulative reduction of leaching at the options' maximum shares"
+    },
+    {
+     "item": "max_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "the class's MaxShare of bufferStrips.gms"
+    },
+    {
+     "item": "max_share_landscape",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "the class's MaxShare after landscape.gms l. 281-301"
+    },
+    {
+     "item": "run_red_max",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "p_runRedMax: the cumulative reduction of runoff at the options' maximum shares"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_landscape_options (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/supply/abatement.py"
+    ],
+    "builders": [],
+    "checks": [
+     "tools/check/check_landscape.py",
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_landscape.py"
+    ]
+   }
+  },
+  "landscape_options": {
+   "file": "capri_data/2017/abatement/mitigation/landscape_options.csv",
+   "declared_in": "15_abatement.sql",
+   "layout": [],
+   "comment": "CAPRI's landscape features for biodiversity v_Miti(cropMiti, mitiTechBiod, BioDiv) per regional unit (envind/landscape.gms; premCapMitTech off, ghgTechCali off), for both cases of %ghgTechBuff% (buff): the initial shares from the LUCAS shares of woody, grassy and wet features (CAPRI's table, the NUTS 2 data; net of the buffer strips' initial area with them on), capped at 13% for the features with a runoff or leaching effect, MaxShare 6% or the initial share, the effects per unit share (leaching, runoff, erosion, soil carbon; scaled by the strips' effects with them on), CAPRI's place-holder cost, the calibrated cost curve, costsaving0 from CAPRI's ini run (0); tools/build/build_landscape_options.py, checked by tools/check/check_landscape.py",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "buff",
+     "type": "INTEGER",
+     "not_null": true
+    },
+    {
+     "name": "technology",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "ini_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "max_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "cost_lin_eur_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "costsaving0_eur_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "max_increase",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "relsubs0",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "relsubs1",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "subs0",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "subs1",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "pmp_sqr",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "pmp_lin",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "case",
+     "type": "INTEGER",
+     "not_null": true
+    },
+    {
+     "name": "no3lea",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "no3run",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "co2ero",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "co2seq_t_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "noc_ini_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "woody_pct",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "grassy_pct",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "wet_pct",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "buff",
+    "technology"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "region"
+     ],
+     "references": "regional_units",
+     "ref_columns": [
+      "region"
+     ]
+    }
+   ],
+   "checks": [
+    "(buff IN (0, 1))",
+    "(technology IN ('flowStrip', 'hedge', 'fieldMarg', 'smallWet', 'othWood', 'othGras'))",
+    "(ini_share BETWEEN 0 AND 1)",
+    "((max_share >= ini_share) AND (max_share <= 1))",
+    "(cost_lin_eur_ha > 0)",
+    "((max_increase > 0) AND (max_increase <= 1))",
+    "(pmp_sqr >= 0)",
+    "(\"case\" IN (0, 1, 2, 3, 4))",
+    "(no3lea >= 0)",
+    "(no3run >= 0)",
+    "(co2ero >= 0)",
+    "(co2seq_t_ha <= 0)",
+    "((noc_ini_share > 0) AND (noc_ini_share <= 1))",
+    "(woody_pct >= 0)",
+    "(grassy_pct >= 0)",
+    "(wet_pct >= 0)"
+   ],
+   "units": [
+    {
+     "item": "buff",
+     "unit": null,
+     "status": "open",
+     "basis": "CAPRI's %ghgTechBuff% of the row (0 or 1; a switch, no unit)"
+    },
+    {
+     "item": "case",
+     "unit": null,
+     "status": "open",
+     "basis": "the calibration case of landscape.gms l. 386-465 (a category, no unit)"
+    },
+    {
+     "item": "co2ero",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact CO2ERO: the reduction of the erosion per unit share"
+    },
+    {
+     "item": "co2seq_t_ha",
+     "unit": "U_TonCO2PerHa",
+     "status": "capri",
+     "basis": "othImpact CO2SEQ: the soil carbon gained per ha of UAA, unit share and year (negative)"
+    },
+    {
+     "item": "cost_lin_eur_ha",
+     "unit": "U_EuPerHa",
+     "status": "capri",
+     "basis": "costParLin per ha of UAA and unit share (CAPRI's place holder), the base year's money"
+    },
+    {
+     "item": "costsaving0_eur_ha",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "costsaving0: the ini run's v_Miti.m per ha of UAA (0 in every unit)"
+    },
+    {
+     "item": "grassy_pct",
+     "unit": "U_percent",
+     "status": "capri",
+     "basis": "p_featCharShares(ru, grassy) as the initial shares take it"
+    },
+    {
+     "item": "ini_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "IniShare: the feature's share of the UAA"
+    },
+    {
+     "item": "max_increase",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "MaxIncrease"
+    },
+    {
+     "item": "max_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "MaxShare: max(0.06, IniShare) (landscape.gms l. 180-183)"
+    },
+    {
+     "item": "no3lea",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact no3lea: the reduction of LEACHN_'s second factor per unit share"
+    },
+    {
+     "item": "no3run",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact no3run: the reduction of the runoff factors (RUNSURFN_, APPLN_, RUNTOTNETF_) per unit share"
+    },
+    {
+     "item": "noc_ini_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "noc's IniShare: 1 - the features' initial shares before the 13% cap (landscape.gms l. 187)"
+    },
+    {
+     "item": "pmp_lin",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "pmpParLin per unit share, per ha of UAA"
+    },
+    {
+     "item": "pmp_sqr",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "pmpParSqr per unit share squared, per ha of UAA"
+    },
+    {
+     "item": "relsubs0",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "relSubs0, relative to costParLin"
+    },
+    {
+     "item": "relsubs1",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "relSubs1, relative to costParLin"
+    },
+    {
+     "item": "subs0",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "Subs0 per ha of UAA"
+    },
+    {
+     "item": "subs1",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "Subs1 per ha of UAA"
+    },
+    {
+     "item": "wet_pct",
+     "unit": "U_percent",
+     "status": "capri",
+     "basis": "p_featCharShares(ru, wet)"
+    },
+    {
+     "item": "woody_pct",
+     "unit": "U_percent",
+     "status": "capri",
+     "basis": "p_featCharShares(ru, woody) as the initial shares take it"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_landscape_options (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/environmental/carbon_report.py",
+     "capri_mod/environmental/nitrogen.py",
+     "capri_mod/income/income_module.py",
+     "capri_mod/supply/abatement.py"
+    ],
+    "builders": [],
+    "checks": [
+     "tools/check/check_landscape.py",
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_landscape.py"
     ]
    }
   },
@@ -45925,6 +46975,222 @@
     ]
    }
   },
+  "rotgraz_option": {
+   "file": "capri_data/2017/abatement/mitigation/rotgraz_option.csv",
+   "declared_in": "15_abatement.sql",
+   "layout": [],
+   "comment": "CAPRI's rotational grazing v_Miti(grasMiti, rotGraz, co2seq) per regional unit (envind/grassMiti.gms, ghgTechCali off): MaxShare from the ruminants' grazing manure, the initial share a third of it, CAPRI's place-holder cost and the calibrated cost curve, the soil carbon effect; tools/build/build_grazing_biochar_options.py",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "max_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "ini_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "cost_lin_eur_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "max_increase",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "relsubs0",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "relsubs1",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "subs0",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "subs1",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "pmp_sqr",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "pmp_lin",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "case",
+     "type": "INTEGER",
+     "not_null": true
+    },
+    {
+     "name": "co2seq_t_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "man_rum_tot_kg_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "man_rum_graz_kg_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "region"
+     ],
+     "references": "regional_units",
+     "ref_columns": [
+      "region"
+     ]
+    }
+   ],
+   "checks": [
+    "((max_share >= 0) AND (max_share <= 1))",
+    "((ini_share >= 0) AND (ini_share <= max_share))",
+    "(cost_lin_eur_ha > 0)",
+    "((max_increase > 0) AND (max_increase <= 1))",
+    "(pmp_sqr >= 0)",
+    "(\"case\" IN (0, 1, 2, 3, 4))",
+    "(co2seq_t_ha <= 0)",
+    "((man_rum_tot_kg_ha >= 0) AND (man_rum_tot_kg_ha <= 170))",
+    "((man_rum_graz_kg_ha >= 0) AND (man_rum_graz_kg_ha <= 170))"
+   ],
+   "units": [
+    {
+     "item": "case",
+     "unit": null,
+     "status": "open",
+     "basis": "the calibration case (a category, no unit)"
+    },
+    {
+     "item": "co2seq_t_ha",
+     "unit": "U_TonCO2PerHa",
+     "status": "capri",
+     "basis": "othImpact CO2SEQ: the soil carbon gained per ha of grassland, unit share and year (negative)"
+    },
+    {
+     "item": "cost_lin_eur_ha",
+     "unit": "U_EuPerHa",
+     "status": "capri",
+     "basis": "costParLin per ha of the grassland (CAPRIs place holder), the base years money"
+    },
+    {
+     "item": "ini_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "IniShare, share of the grassland"
+    },
+    {
+     "item": "man_rum_graz_kg_ha",
+     "unit": "U_kgperha",
+     "status": "builder",
+     "basis": "p_manRumGraz: the grazing ruminants' manure N per ha, at most 170"
+    },
+    {
+     "item": "man_rum_tot_kg_ha",
+     "unit": "U_kgperha",
+     "status": "builder",
+     "basis": "p_manRumTot: the ruminants' manure N per ha of grassland and other arable fodder, at most 170"
+    },
+    {
+     "item": "max_increase",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "MaxIncrease"
+    },
+    {
+     "item": "max_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "MaxShare, share of the grassland"
+    },
+    {
+     "item": "pmp_lin",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "pmpParLin per unit share, per ha of the grassland"
+    },
+    {
+     "item": "pmp_sqr",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "pmpParSqr per unit share squared, per ha of the grassland"
+    },
+    {
+     "item": "relsubs0",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "relSubs0, relative to costParLin"
+    },
+    {
+     "item": "relsubs1",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "relSubs1, relative to costParLin"
+    },
+    {
+     "item": "subs0",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "Subs0 per ha of the grassland"
+    },
+    {
+     "item": "subs1",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "Subs1 per ha of the grassland"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_grazing_biochar_options (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/environmental/carbon_report.py",
+     "capri_mod/income/income_module.py",
+     "capri_mod/supply/abatement.py"
+    ],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_buffer_strips.py"
+    ]
+   }
+  },
   "scn_capri_ref_2030_growth": {
    "file": "capri_data/scenarios/capri_ref_2030/growth.csv",
    "declared_in": "35_scenarios.sql",
@@ -53173,6 +54439,177 @@
     "tests": []
    }
   },
+  "src_capri_costsavings_buffer_2030": {
+   "file": "capri_data/sources/intermediate/ghgtech/capri_costsavings_buffer_2030.parquet",
+   "declared_in": "30_sources.sql",
+   "layout": [],
+   "comment": "Level and marginal of CAPRI's v_Miti of the buffer strips (Bufferbel1, Buffer1to5, Buffer5to10, Buffer10to30) per region and target in its ini calibration run (costsavings_ini_21730_jul15.gdx, read with the GDX library, EPS as 0): level 0 and marginal EPS in every unit, the options not being in that run's model; written and read back by tools/build/build_buffer_strip_options.py",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "activity",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "technology",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "target",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "run",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "level",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "marginal",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "activity",
+    "technology",
+    "target",
+    "run"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "level",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "the implementation share"
+    },
+    {
+     "item": "marginal",
+     "unit": null,
+     "status": "open",
+     "basis": "v_Miti.m in the objective's money per unit share (CAPRI's 2030 money)"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": "build_buffer_strip_options (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "src_capri_costsavings_landscape_2030": {
+   "file": "capri_data/sources/intermediate/ghgtech/capri_costsavings_landscape_2030.parquet",
+   "declared_in": "30_sources.sql",
+   "layout": [],
+   "comment": "Level, marginal and upper bound of CAPRI's v_Miti of the landscape features (mitiTechBiod, BioDiv) per region in its ini calibration run (costsavings_ini_21730_jul15.gdx, read with the GDX library, EPS as 0): level 0, marginal 0 and upper bound 0 in every unit, the features fixed at 0 in that run; written and read back by tools/build/build_landscape_options.py",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "activity",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "technology",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "target",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "run",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "level",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "marginal",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "upper",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "activity",
+    "technology",
+    "target",
+    "run"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "level",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "the implementation share"
+    },
+    {
+     "item": "marginal",
+     "unit": null,
+     "status": "open",
+     "basis": "v_Miti.m in the objective's money per unit share (CAPRI's 2030 money)"
+    },
+    {
+     "item": "upper",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "v_Miti.up"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": "build_landscape_options (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "src_capri_dat_sugar_p_ppsqcbuyback": {
    "file": "capri_data/sources/raw/capri/dat/sugar/p_PPSQCBuyBack.parquet",
    "declared_in": "33_captrd_labour_policy.sql",
@@ -55820,6 +57257,59 @@
     "tests": []
    }
   },
+  "src_grof_n_inputs_simini": {
+   "file": "capri_data/sources/raw/capri/results/sim_ini_21730/grof_n_inputs_simini.parquet",
+   "declared_in": "30_sources.sql",
+   "layout": [],
+   "comment": "sim_ini_21730's DATA(region, GROF, NMIN | NMAN, Y) (the reference export): the mineral and the manure N the landscape features' statements weight the buffer strips' effects with (envind/landscape.gms l. 251-279); written and read back by tools/build/build_landscape_options.py",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "item",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "item"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "(item IN ('NMIN', 'NMAN'))"
+   ],
+   "units": [
+    {
+     "item": "value",
+     "unit": "U_1000t",
+     "status": "capri",
+     "basis": "the N at Y, 1000 t N"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": "build_landscape_options (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "src_intensity_q_capri2030": {
    "file": "capri_data/sources/intermediate/baseline_pmp/intensity_q_capri2030.parquet",
    "declared_in": "30_sources.sql",
@@ -56280,6 +57770,59 @@
     "builders": [
      "build_pmp_recipe"
     ],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "src_landscape_nuts2": {
+   "file": "capri_data/sources/raw/capri/dat/envind/landscape_nuts2.parquet",
+   "declared_in": "30_sources.sql",
+   "layout": [],
+   "comment": "CAPRI's p_featCharShares0(rall, FeatChar) of dat/envind/landscape_nuts2.gdx (envind/landscape.gms l. 55-58): the shares of the UAA under woody, grassy, wet and stony landscape features per NUTS 2 region, every record of the project lead's file of 28 November 2026 (734 records); written and read back by tools/build/build_landscape_options.py",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "featchar",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "featchar"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "(featchar IN ('woody', 'grassy', 'wet', 'stony'))"
+   ],
+   "units": [
+    {
+     "item": "value",
+     "unit": "U_percent",
+     "status": "capri",
+     "basis": "% of the UAA"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": "build_landscape_options (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
     "checks": [],
     "tests": []
    }
@@ -56924,6 +58467,57 @@
      "build_fert_options_jul15",
      "build_legsh_option"
     ],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "src_mitigation_options_simini": {
+   "file": "capri_data/sources/raw/capri/results/sim_ini_21730/mitigation_options_simini.parquet",
+   "declared_in": "30_sources.sql",
+   "layout": [],
+   "comment": "sim_ini_21730's DATA(region, UAAR | arbAct | GRSACT, LEVL, Y) (the reference export, labels upper case): the UAA, the arable and the grassland activities' levels the mitigation options' statements read (envind/bufferStrips.gms l. 1919-1922, biochar.gms l. 32-47 with ARAB by policy/define_greening_limits.gms l. 105; grassMiti.gms l. 35-39); written and read back by tools/build/build_buffer_strip_options.py",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "cols",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "cols"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": "U_1000ha",
+     "status": "capri",
+     "basis": "the level at Y"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": "build_buffer_strip_options (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
     "checks": [],
     "tests": []
    }
@@ -58189,6 +59783,126 @@
     "nature": "source-extract",
     "origins": "Eurostat",
     "builder": "convert_sources",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "src_nvz_area": {
+   "file": "capri_data/sources/raw/capri/dat/envind/nvz_area.parquet",
+   "declared_in": "30_sources.sql",
+   "layout": [],
+   "comment": "CAPRI's p_nvzArea(RALL, nvzType, LUType) of dat/envind/nvz.gdx (envind/bufferStrips.gms l. 1584): the areas in and outside the nitrate vulnerable zones by land use, every record of the project lead's file of 28 November 2026 (989 records, read with the GDX library, values as stored); written and read back by tools/build/build_buffer_strip_options.py",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "nvz",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "landuse",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "nvz",
+    "landuse"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": "U_1000ha",
+     "status": "capri",
+     "basis": "the area of the land use in or outside the zones"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": "build_buffer_strip_options (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "src_nvz_slope_types": {
+   "file": "capri_data/sources/raw/capri/dat/envind/nvz_slope_types.parquet",
+   "declared_in": "30_sources.sql",
+   "layout": [],
+   "comment": "CAPRI's p_slopeTypes(RALL, nvzType, LUType, slopeType) of dat/envind/nvz.gdx (envind/bufferStrips.gms l. 1584, read as p_slopeShares): the slope classes' shares (below and above 12%), every record of the project lead's file of 28 November 2026 (1,918 records); written and read back by tools/build/build_buffer_strip_options.py",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "nvz",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "landuse",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "slope",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "nvz",
+    "landuse",
+    "slope"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "the slope class's share of the land use's area"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": "build_buffer_strip_options (not in the trace yet)",
     "sources": null
    },
    "notes": [],
@@ -59896,6 +61610,57 @@
     "tests": []
    }
   },
+  "src_soc_data": {
+   "file": "capri_data/sources/raw/capri/dat/envind/soc_data.parquet",
+   "declared_in": "30_sources.sql",
+   "layout": [],
+   "comment": "CAPRI's p_socData(rall, cols) of dat/envind/soc_data.gdx (envind/bufferStrips.gms l. 1879, landscape.gms, grassMiti.gms, biochar.gms): the soil organic carbon of the crop land, the grassland and the UAA, every record of the project lead's file of 28 November 2026 (716 records); written and read back by tools/build/build_buffer_strip_options.py",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "cols",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "cols"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": "U_TonPerHa",
+     "status": "capri",
+     "basis": "t C per ha (bufferStrips.gms l. 1878: \"soil organic carbon in tons per ha\")"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": "build_buffer_strip_options (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "src_sugar_processing_dataout_2030": {
    "file": "capri_data/sources/raw/capri/results/markmarket_greendeal_1730et_base_1717/sugar_processing_dataout_2030.parquet",
    "declared_in": "30_sources.sql",
@@ -60070,6 +61835,57 @@
     "builders": [
      "build_tillage_options"
     ],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "src_water_meters_per_ha": {
+   "file": "capri_data/sources/raw/capri/dat/envind/water_meters_per_ha.parquet",
+   "declared_in": "30_sources.sql",
+   "layout": [],
+   "comment": "CAPRI's p_waterTMeters(rall, waterType) of dat/envind/waterMetersPerHa.gdx (envind/bufferStrips.gms l. 1594): the average metres of water course and of stagnant water per ha of UAA, every record of the project lead's file of 28 November 2026 (458 records); written and read back by tools/build/build_buffer_strip_options.py",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "water",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "water"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": "U_mPerHa",
+     "status": "capri",
+     "basis": "metres bordering the water type per ha of UAA"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": "build_buffer_strip_options (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
     "checks": [],
     "tests": []
    }
@@ -69837,7 +71653,8 @@
     ],
     "builders": [],
     "checks": [
-     "tools/check/check_calc_cbalance.py"
+     "tools/check/check_calc_cbalance.py",
+     "tools/check/check_landscape.py"
     ],
     "tests": [
      "capri_mod/tests/test_tillage_options.py"
@@ -74272,7 +76089,7 @@
   }
  ],
  "code_data": {
-  "capri/keep": 1108,
+  "capri/keep": 1160,
   "capri-mod/check": 2,
   "capri-mod/keep": 1,
   "literature/keep": 11,

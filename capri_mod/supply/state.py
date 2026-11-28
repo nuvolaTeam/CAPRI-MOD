@@ -232,6 +232,9 @@ class RegionalResults(_Slots):
         # fertilisation
         "fert_tech_shares",   # the fertiliser technologies' shares
         "till_shares",        # the tillage options' shares (ConsTill, NoTill; envind/tillage.gms)
+        "buff_shares",        # the buffer strips' shares {(class, target): v_Miti} (envind/bufferStrips.gms)
+        "biod_shares",        # the landscape features' shares {feature: v_Miti(cropMiti, feature, BioDiv)} (landscape.gms)
+        "graz_biochar_shares",  # rotational grazing's and biochar's shares {"graz" | "biochar": v_Miti}
         "urea_share",         # the urea substitution's share (UreaSubst; envind/ammo_tech.gms)
         "legsh_share",        # the legume share's share of other arable fodder (LegSh; envind/leg_share.gms)
         "supp_fat",           # the ration fat limit with linseed per animal (SupplementPerc_): percentage, slack, share

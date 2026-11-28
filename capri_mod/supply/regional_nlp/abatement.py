@@ -98,6 +98,13 @@ class NLPAbatementBlock:
             new.append(zc)
             lbx += [float(cs.get("lb", 0.0))]; ubx += [float(cs["ub"])]
             self.abat["catc"] = {"off": nx0, "uaa": uaa, "m0": m0, "land_cols": lc_}
+        # CAPRI's buffer strips along water courses (envind/bufferStrips.gms; buffer_strips.py) and landscape features
+        # (envind/landscape.gms; landscape.py): their columns, cost and rows, and the runoff factors the cascades below
+        # take (self._buff_man, self._buff_syn)
+        obj = self._buffer_block(spec, y, obj, g_rows, lbg, ubg, lbx, ubx, new, nx0)
+        obj = self._biod_block(spec, y, obj, lbx, ubx, new, nx0)
+        self._lscp_block(spec, y, g_rows, lbg, ubg, ubx)
+        obj = self._graz_biochar_block(spec, y, obj, lbx, ubx, new, nx0)
         am = spec.get("amm")
         if am and am.get("techs"):
             techs = [t for t in am["techs"] if t["act"] in self.act_idx and t["smax"] > 0]
@@ -138,11 +145,14 @@ class NLPAbatementBlock:
                     # groups whose effects on one loss add up to more than 1 must not drive it negative. A row for
                     # each loss that can turn negative at the options' maximum shares and is not negative at base.
                     # The cascade is evaluated once per share set (base, current) and its parts reused
-                    L0 = _at.cascade(sub, sh0, w0_)
-                    L1 = _at.cascade(sub, sh, w1_)
+                    # the buffer strips' factor of RUNSURFN_ and APPLN_ (1 without them): current, base, at the
+                    # classes' maximum shares
+                    bm_ = getattr(self, "_buff_man", None) or (1.0, 1.0, 1.0)
+                    L0 = _at.cascade(sub, sh0, w0_, bm_[1])
+                    L1 = _at.cascade(sub, sh, w1_, bm_[0])
                     smx_ = {tt_["tech"]: float(tt_["smax"]) for tt_ in techs if tt_["act"] == a and tt_["key"] == key}
                     shx = {tt["tech"]: smx_.get(tt["tech"], tt["ini"]) for tt in sub["techs"]}
-                    Lx = _at.cascade(sub, shx, 1.0 if _wc_free else float(w0_))
+                    Lx = _at.cascade(sub, shx, 1.0 if _wc_free else float(w0_), bm_[2])
                     for k_, v_ in Lx.items():
                         if k_[1] in ("RunTot", "GasRunTot") or float(v_) >= -1e-12 or float(L0.get(k_, 0.0)) < 0.0:
                             continue
@@ -376,7 +386,8 @@ class NLPAbatementBlock:
 
     def abatement_outputs(self, x):
         """Shares of the options at x: {"amm": {(act, key, tech): share}, "fert": {tech: share}, "mni": share,
-        "catc": share, "catc_area": 1000 ha, "till": {tech: share}, "urea": share, "legsh": share}."""
+        "catc": share, "catc_area": 1000 ha, "till": {tech: share}, "urea": share, "legsh": share, "buff": {(class,
+        target): share}, "biod": {feature: share}}."""
         out = {}
         a = self.abat.get("amm")
         if a:
@@ -394,6 +405,15 @@ class NLPAbatementBlock:
         t_ = self.abat.get("till")
         if t_:
             out["till"] = {t["name"]: float(x[t_["off"] + k]) for k, t in enumerate(t_["techs"])}
+        b_ = self.buff_outputs(x)
+        if b_:
+            out["buff"] = b_
+        d_ = self.biod_outputs(x)
+        if d_:
+            out["biod"] = d_
+        for k_ in ("graz", "biochar"):
+            if self.abat.get(k_):
+                out[k_] = float(x[self.abat[k_]["off"]])
         u_ = self.abat.get("urea")
         if u_:
             out["urea"] = float(x[u_["off"]])

@@ -669,6 +669,23 @@ winterCovInAllRmssup = 1.0
 # _ini and _max calibration files set 1. Checked on the project lead's Green Deal runs: every option fixed at IniShare,
 # free in the _max run (KNOWN_ISSUES K152)
 ghgTechAmmEndog = 0.0
+# %ghgTechBuff% (capmod.gms l. 1119): CAPRI's buffer strips along water courses (envind/bufferStrips.gms; the regional
+# model's buffer strip columns, tools/build/build_buffer_strip_options.py), 1 on with CAPRI's four width classes active
+# (%ghgTechActiveBuff%: Bufferbel1, Buffer1to5, Buffer5to10, Buffer10to30). 0 in the Green Deal group (greendeal/
+# refpol_endotech_all_sup.gms l. 180, the active list commented out l. 223); 1 in the CAP after 2023 reference
+# (cap_after_2023/refpol_endotech_all.gms l. 181 and 225)
+ghgTechBuff = 0.0
+# %ghgTechGraz% and %ghgTechBioChar% (capmod.gms l. 1121, 1117): rotational grazing (envind/grassMiti.gms) and biochar
+# (envind/biochar.gms), each one column of the regional model (tools/build/build_grazing_biochar_options.py); 0 in
+# every CAPRI scenario file of star 3.0 (and their costs CAPRI's place holders, 100 EUR per ha)
+ghgTechGraz = 0.0
+ghgTechBioChar = 0.0
+# %ghgTechBiod% (capmod.gms l. 1120): CAPRI's landscape features for biodiversity (envind/landscape.gms: hedges, other
+# woody features, field margins, other grassy features, flower strips, small wetlands; six columns of the regional model,
+# tools/build/build_landscape_options.py); 0 in every CAPRI scenario file of star 3.0 (greendeal, cap_after_2023, agora;
+# their costs CAPRI's place holders, 100 EUR per ha). With the buffer strips on as well, landscape.gms cuts the wider
+# strip classes' MaxShare (l. 263-301)
+ghgTechBiod = 0.0
 
 [income]
 # The urea substitution's cost in the income report (income I1, capri_mod/income/mitigation_items.py; register

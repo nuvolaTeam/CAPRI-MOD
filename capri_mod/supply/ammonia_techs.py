@@ -164,17 +164,18 @@ def cascade_data(sub):
     return _CD[k]
 
 
-def cascade(sub, sh: dict, wc=0.0):
+def cascade(sub, sh: dict, wc=0.0, buff=1.0):
     """CAPRI's v_emiLoss of the sub-activity at option shares sh (missing options: 0) and the region's winter cover
     share wc (v_Miti(CATC, WinterCov): it cuts the runoff from the surface by 0.35 x wc in RUNSURFN_ and APPLN_), or
-    None without cascade data. Works with CasADi expressions as shares."""
+    None without cascade data. buff: the buffer strips' factor of RUNSURFN_ and APPLN_ (n_flow.RUNSURFN_buffFactor; 1
+    without them). Works with CasADi expressions as shares."""
     d = cascade_data(sub)
     if d is None:
         return None
     from capri_mod.supply.equations.supply_model import n_flow as _nf
     f, rsurf, eff = d
     m = 1.0 - param("WINTERCOV_NO3_REDUCTION") * wc
-    return _nf.losses(f, rsurf, sh, eff, m_runsurf=(m, 1.0), m_appl_run=m)
+    return _nf.losses(f, rsurf, sh, eff, m_runsurf=(m, buff), m_appl_run=m * buff)
 
 
 def loss(sub, sh: dict, wc=0.0):

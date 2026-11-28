@@ -231,6 +231,9 @@ supply,organic_conv,rows,,,,,
 supply,shadow_prices,rows,,,,,
 supply,technology_mix,rows,,,,1000 ha,"S1: z per crop with CAPRI's T1 and T2, area moved from T2 to T1 (x_T1 = X/2 + z)"
 supply,till_shares,rows,,,,share of the tillage area,"K93: CAPRI's ConsTill and NoTill shares, v_Miti(RU, cropMiti, ConsTill|NoTill, N2OSYN) (envind/tillage.gms)"
+supply,buff_shares,rows,,,,share of the land,"CAPRI's buffer strips' shares v_Miti(RU, cropMiti, Bufferbel1|Buffer1to5|Buffer5to10|Buffer10to30, NO3MAN|NO3SYN) (envind/bufferStrips.gms; %ghgTechBuff%, the [endotech] setting ghgTechBuff)"
+supply,biod_shares,rows,,,,share of the UAA,"CAPRI's landscape features' shares v_Miti(RU, cropMiti, flowStrip|hedge|fieldMarg|smallWet|othWood|othGras, BioDiv) (envind/landscape.gms; %ghgTechBiod%, the [endotech] setting ghgTechBiod)"
+supply,graz_biochar_shares,rows,,,,share of the option's area,"CAPRI's rotational grazing's share of the grassland, v_Miti(RU, grasMiti, rotGraz, co2seq) (envind/grassMiti.gms; ghgTechGraz), and biochar's of the crops other than grassland, v_Miti(RU, uaarMiti, bioChar, co2seq) (envind/biochar.gms; ghgTechBioChar)"
 supply,urea_share,rows,,,,share of the mineral N bought,"K93: CAPRI's UreaSubst share, v_Miti(RU, cropMiti, UreaSubst, NH3SYN) (envind/ammo_tech.gms)"
 supply,yani_dnet,rows,,,,,
 supply,yield_price_factor,rows,,,,,

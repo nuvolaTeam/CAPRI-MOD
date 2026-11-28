@@ -750,6 +750,9 @@ class NLPBlock:
         if ab.get("fert"):
             self.res.fert_tech_shares = {k_: float(v_) for k_, v_ in ab["fert"].items()}
         self.res.till_shares = {k_: float(v_) for k_, v_ in (ab.get("till") or {}).items()}
+        self.res.buff_shares = {k_: float(v_) for k_, v_ in (ab.get("buff") or {}).items()}
+        self.res.biod_shares = {k_: float(v_) for k_, v_ in (ab.get("biod") or {}).items()}
+        self.res.graz_biochar_shares = {k_: float(ab[k_]) for k_ in ("graz", "biochar") if ab.get(k_) is not None}
         self.res.urea_share = float(ab["urea"]) if ab.get("urea") is not None else None
         self.res.legsh_share = float(ab["legsh"]) if ab.get("legsh") is not None else None
         # the ration fat limit with linseed (SupplementPerc_): {animal: {"perc": v_supplementPerc, "slack":

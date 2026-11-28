@@ -31,7 +31,8 @@ Written so far: the manure options' part (K183): the fertiliser options aimed at
 targFertMan: the nitrification inhibitor on manure, NITR_INH with target N2OMAN); and the mineral fertiliser options'
 base (targFertSyn: the purchases, K175), on which the regional NLP's fertilisation block charges their cost; the
 tillage options' base (the tillage area, GHG_Mit_Cost_till) and the urea substitution's (the purchases,
-GHG_Mit_Cost_ureaSubst; 21 November 2026).
+GHG_Mit_Cost_ureaSubst; 21 November 2026); the buffer strips' and the landscape features' rows (buffer_, the
+landscape-feature limits LscpFeatWood_, LscpFeatGrsy_, LscpFeatAll_, LscpFeatArea_; 28 November 2026).
 
 """
 from __future__ import annotations
@@ -217,9 +218,10 @@ def GHG_Mit_Cost_targFertMan_excr(W, c1, c2_half, v_Miti):
 
 
 def GHG_Mit_Cost_catc(uaaEqu, c1, c2_half, v_Miti):
-    r"""GHG_Mit_Cost_ of winter cover (the catch crops), charged on the UAA (l. 5053-5056): uaaEqu x (c1 m + c2_half m^2),
-    kEUR; c1 = costParLin + pmpParLin (+ the calibration's linear term), c2_half = 0.5 pmpParSqr. uaaEqu is the current
-    land with the option a choice, CAPRI's v_actLevl(uaaEqu) (K186, premiums.py).
+    r"""GHG_Mit_Cost_ of winter cover (the catch crops) and of the buffer strips (each class and target), charged on the
+    UAA (l. 5053-5056): uaaEqu x (c1 m + c2_half m^2), kEUR; c1 = costParLin + pmpParLin (+ the calibration's linear
+    term), c2_half = 0.5 pmpParSqr. uaaEqu is the current land with the option a choice, CAPRI's v_actLevl(uaaEqu)
+    (K186, premiums.py).
 
     CAPRI's GAMS, GHG_Mit_Cost_'s UAA base (l. 5053-5056; the parts per share: GHG_Mit_Cost_targFertMan's docstring):
 
@@ -306,3 +308,147 @@ def GHG_Mit_Cost_supplementSlack(v_Miti_heads_sq_over_X, DRMA_days, v_supplement
     current herd since 23 November 2026; before, z^2 / X0 at the herd's base level, register DEP-53):
     penalty = 999999 z^2 / X x D / 1000 x s."""
     return 999999.0 * v_Miti_heads_sq_over_X * DRMA_days / 1000.0 * v_supplementSlack
+
+
+def buffer_(v_wide, v_narrow):
+    r"""buffer_(r, mitiTechBuff, mitiTechBuff1, targNitr) for ord(mitiTechBuff) > ord(mitiTechBuff1): a wider class only
+    on land with the narrower one, v_wide - v_narrow <= 0 (the row's form; every pair of classes, not only the
+    neighbours).
+
+    CAPRI's GAMS (supply/supply_model.gms l. 4226-4230):
+
+        * --- wider buffer strips only on land with narrower buffer strips
+
+            buffer_(RUNR,mitiTechBuff,mitiTechBuff1,targNitr) $ (ord(mitiTechBuff) > ord(mitiTechBuff1))..
+
+             v_miti(RUNR,"cropMiti",mitiTechBuff,targNitr) =L= v_miti(RUNR,"cropMiti",mitiTechBuff1,targNitr);
+
+    Departures from CAPRI: none."""
+    return v_wide - v_narrow
+
+
+def LscpFeat_buffArea(v_Miti, cropyld):
+    r"""The buffer strips' part of LscpFeatWood_, LscpFeatGrsy_ and LscpFeatAll_: sum over the classes and targets of
+    v_Miti x othImpact cropyld (the strips' share of the UAA, twice: one strip serves both targets); the rows divide it
+    by 4 (half the strips woody, half grassy) or 2. v_Miti, cropyld: sequences over (class, target).
+
+    CAPRI's GAMS (supply/supply_model.gms l. 4254-4255):
+
+        *   we assume 50% of buffer strips to be woody landscape features
+            sum((mitiTechBuff,targNitr),v_miti(RUNR,"cropMiti",mitiTechBuff,targNitr) * p_ghgMiti(RUNR,"cropMiti",mitiTechBuff,"othImpact","cropyld")) / 4
+
+    Departures from CAPRI: none."""
+    out = 0
+    for v, c in zip(v_Miti, cropyld):
+        out = out + v * c
+    return out
+
+
+def LscpFeatWood_(A_buff, v_Miti_wood):
+    r"""LscpFeatWood_'s left-hand side: half the buffer strips' area (A_buff / 4, LscpFeat_buffArea) plus the woody
+    landscape features' shares (hedge, othWood); the right-hand side is max(0.06, the same at the initial shares), the
+    caller's. v_Miti_wood: a sequence (floats or CasADi expressions; empty without the features).
+
+    CAPRI's GAMS (supply/supply_model.gms l. 4250-4259):
+
+        * --- share of woody landscape features should be below limit supposed to increase biodiversity (6% of uaar)
+
+            LscpFeatWood_(RUNR)..
+
+        *   we assume 50% of buffer strips to be woody landscape features
+            sum((mitiTechBuff,targNitr),v_miti(RUNR,"cropMiti",mitiTechBuff,targNitr) * p_ghgMiti(RUNR,"cropMiti",mitiTechBuff,"othImpact","cropyld")) / 4
+            + sum(mitiTechWood,v_miti(RUNR,"cropMiti",mitiTechWood,"BioDiv"))
+            =L= max(0.06,
+            sum((mitiTechBuff,targNitr),p_ghgMiti(RUNR,"cropMiti",mitiTechBuff,targNitr,"iniShare") * p_ghgMiti(RUNR,"cropMiti",mitiTechBuff,"othImpact","cropyld")) / 4
+            + sum(mitiTechWood,p_ghgMiti(RUNR,"cropMiti",mitiTechWood,"BioDiv","iniShare")));
+
+    Departures from CAPRI: none."""
+    out = A_buff / 4.0
+    for v in v_Miti_wood:
+        out = out + v
+    return out
+
+
+def LscpFeatGrsy_(A_buff, v_Miti_grsy):
+    r"""LscpFeatGrsy_'s left-hand side: half the buffer strips' area (A_buff / 4) plus the grassy landscape features'
+    shares (flowStrip, fieldMarg, othGras); the right-hand side max(0.06, the same at the initial shares).
+
+    CAPRI's GAMS (supply/supply_model.gms l. 4261-4270):
+
+        * --- share of grassy landscape features should be below limit supposed to increase biodiversity ((due to loss of evidence we assume similar value as for woody features)
+
+            LscpFeatGrsy_(RUNR)..
+
+        *   we assume 50% of buffer strips to be grassy landscape features
+            sum((mitiTechBuff,targNitr),v_miti(RUNR,"cropMiti",mitiTechBuff,targNitr) * p_ghgMiti(RUNR,"cropMiti",mitiTechBuff,"othImpact","cropyld")) / 4
+            + sum(mitiTechGrsy,v_miti(RUNR,"cropMiti",mitiTechGrsy,"BioDiv"))
+            =L= max(0.06,
+            sum((mitiTechBuff,targNitr),p_ghgMiti(RUNR,"cropMiti",mitiTechBuff,targNitr,"iniShare") * p_ghgMiti(RUNR,"cropMiti",mitiTechBuff,"othImpact","cropyld")) / 4
+            + sum(mitiTechGrsy,p_ghgMiti(RUNR,"cropMiti",mitiTechGrsy,"BioDiv","iniShare")));
+
+    Departures from CAPRI: none."""
+    out = A_buff / 4.0
+    for v in v_Miti_grsy:
+        out = out + v
+    return out
+
+
+def LscpFeatAll_(A_buff, v_Miti_biod):
+    r"""LscpFeatAll_'s left-hand side: the buffer strips' area (A_buff / 2) plus all landscape features' shares; the
+    right-hand side max(0.1, the same at the initial shares).
+
+    CAPRI's GAMS (supply/supply_model.gms l. 4272-4280):
+
+        * --- share of landscape features should be below 10% of UAAR
+
+            LscpFeatAll_(RUNR)..
+
+            sum((mitiTechBuff,targNitr),v_miti(RUNR,"cropMiti",mitiTechBuff,targNitr) * p_ghgMiti(RUNR,"cropMiti",mitiTechBuff,"othImpact","cropyld")) / 2
+            + sum(mitiTechBiod,v_miti(RUNR,"cropMiti",mitiTechBiod,"BioDiv"))
+            =L= max(0.1,
+            sum((mitiTechBuff,targNitr),p_ghgMiti(RUNR,"cropMiti",mitiTechBuff,targNitr,"iniShare") * p_ghgMiti(RUNR,"cropMiti",mitiTechBuff,"othImpact","cropyld")) / 2
+            + sum(mitiTechBiod,p_ghgMiti(RUNR,"cropMiti",mitiTechBiod,"BioDiv","iniShare")));
+
+    Departures from CAPRI: none."""
+    out = A_buff / 2.0
+    for v in v_Miti_biod:
+        out = out + v
+    return out
+
+
+def LscpFeatArea_(SETA_FLOOR, dA, uaaEqu, setf_levl):
+    r"""LscpFeatArea_(r): the set-aside floor plus the landscape features and buffer strips added above their initial
+    shares within the set-aside activities, outside the baseline: SETA_FLOOR + dA x uaaEqu - setf_levl <= 0 (the
+    row's form). dA: sum over the classes and targets of (v_Miti - IniShare) x cropyld / 2, plus the sum over the
+    landscape features of (v_Miti - IniShare); setf_levl: the levels of
+    setfPact (ISET, GSET, TSET, VSET, FALL: the model's VSET and FALL); SETA_FLOOR: DATA(r, SETA, FLOOR, Y), 1000 ha.
+
+    CAPRI's GAMS (supply/supply_model.gms l. 2324-2345):
+
+        * --- area of landscape elements and buffer strips together may not exceed vset and oset
+        $iftheni.basset not %baseline%==ON
+            LscpFeatArea_(RUNR)$[sum((A,setfPact) $ p_technFact(RUNR,setfPact,"LEVL",A),v_actLevl.up(runr,setfPact,A))]..
+
+        *    note that we use only the part above iniShare because we do not know whether the initially present landscape features are part of the UAAR
+        *    moreover, we should not disturb the activity levels in the reference scenario
+           %data%(RUNR,"SETA","FLOOR","Y")
+        $iftheni.abaset %ghgAbatement%==on
+            + [sum((mitiTechBuff,targNitr),(v_miti(RUNR,"cropMiti",mitiTechBuff,targNitr)
+        $ifi not %premCapMitTech% == on   - p_ghgMiti(RUNR,"cropMiti",mitiTechBuff,targNitr,"iniShare"))
+        $ifi %premCapMitTech% == on       - p_ghgMiti(RUNR,"cropMiti",mitiTechBuff,targNitr,"iniShareNoAECM"))
+             * p_ghgMiti(RUNR,"cropMiti",mitiTechBuff,"othImpact","cropyld") / 2)
+            + sum(mitiTechBiod,(v_miti(RUNR,"cropMiti",mitiTechBiod,"BioDiv")
+        $ifi not %premCapMitTech% == on   - p_ghgMiti(RUNR,"cropMiti",mitiTechBiod,"BioDiv","iniShare"))
+        $ifi %premCapMitTech% == on       - p_ghgMiti(RUNR,"cropMiti",mitiTechBiod,"BioDiv","iniShareNoAECM"))
+            )]
+            * v_actLevl(runr,"uaaEqu","t")
+        $endif.abaset
+            =L= sum((A,setfPact) $ p_technFact(RUNR,setfPact,"LEVL",A),v_actLevl(runr,setfPact,A));
+        $endif.basset
+        ;
+        *$offtext
+
+    Departures from CAPRI: DATA(r, SETA, FLOOR, Y) is set by CAPRI's CAP 2023-2027 GAECs (scen/Premiums/Greening/
+    cap_2023_2027_GAECs.gms l. 42, the agri-environment schemes' landscape-feature areas), which the model does not
+    have: the caller's, 0 (register DEP-8)."""
+    return SETA_FLOOR + dA * uaaEqu - setf_levl

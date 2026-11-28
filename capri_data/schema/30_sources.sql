@@ -1540,6 +1540,40 @@ COMMENT ON TABLE src_litrevferttech_p_litrevferttechs_no3 IS 'The nitrate leachi
 INSERT INTO value_units VALUES
   ('src_litrevferttech_p_litrevferttechs_no3', 'value', NULL, 'open', 'LitRevFertTech_p_litRevFertTechs_no3.value: unit to be established');
 
+-- file: capri_data/sources/intermediate/ghgtech/capri_costsavings_buffer_2030.parquet
+CREATE TABLE src_capri_costsavings_buffer_2030 (
+    region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    technology VARCHAR NOT NULL,
+    target VARCHAR NOT NULL,
+    run VARCHAR NOT NULL,
+    "level" DOUBLE NOT NULL,
+    marginal DOUBLE NOT NULL,
+    PRIMARY KEY (region, activity, technology, target, run)
+);
+COMMENT ON TABLE src_capri_costsavings_buffer_2030 IS 'Level and marginal of CAPRI''s v_Miti of the buffer strips (Bufferbel1, Buffer1to5, Buffer5to10, Buffer10to30) per region and target in its ini calibration run (costsavings_ini_21730_jul15.gdx, read with the GDX library, EPS as 0): level 0 and marginal EPS in every unit, the options not being in that run''s model; written and read back by tools/build/build_buffer_strip_options.py';
+INSERT INTO value_units VALUES
+  ('src_capri_costsavings_buffer_2030', 'level', 'U_ratio', 'capri', 'the implementation share'),
+  ('src_capri_costsavings_buffer_2030', 'marginal', NULL, 'open', 'v_Miti.m in the objective''s money per unit share (CAPRI''s 2030 money)');
+
+-- file: capri_data/sources/intermediate/ghgtech/capri_costsavings_landscape_2030.parquet
+CREATE TABLE src_capri_costsavings_landscape_2030 (
+    region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    technology VARCHAR NOT NULL,
+    target VARCHAR NOT NULL,
+    run VARCHAR NOT NULL,
+    "level" DOUBLE NOT NULL,
+    marginal DOUBLE NOT NULL,
+    upper DOUBLE NOT NULL,
+    PRIMARY KEY (region, activity, technology, target, run)
+);
+COMMENT ON TABLE src_capri_costsavings_landscape_2030 IS 'Level, marginal and upper bound of CAPRI''s v_Miti of the landscape features (mitiTechBiod, BioDiv) per region in its ini calibration run (costsavings_ini_21730_jul15.gdx, read with the GDX library, EPS as 0): level 0, marginal 0 and upper bound 0 in every unit, the features fixed at 0 in that run; written and read back by tools/build/build_landscape_options.py';
+INSERT INTO value_units VALUES
+  ('src_capri_costsavings_landscape_2030', 'level', 'U_ratio', 'capri', 'the implementation share'),
+  ('src_capri_costsavings_landscape_2030', 'marginal', NULL, 'open', 'v_Miti.m in the objective''s money per unit share (CAPRI''s 2030 money)'),
+  ('src_capri_costsavings_landscape_2030', 'upper', 'U_ratio', 'capri', 'v_Miti.up');
+
 -- file: capri_data/sources/intermediate/ghgtech/capri_costsavings_2030.parquet
 CREATE TABLE src_capri_costsavings_2030 (
     region VARCHAR NOT NULL,
@@ -2113,6 +2147,86 @@ CREATE TABLE src_carbon_balance_2017 (
 COMMENT ON TABLE src_carbon_balance_2017 IS 'CAPREG''s DATA2(region, item, row, "Y") of res_17<CC>.gdx: the residues'', grazing animals'' and applied manure''s carbon (CARB, 1000 t C) and the UAA (LEVL, 1000 ha), the base of reports/calc_cbalance.gms l. 215-234; written and read back by tools/build/build_carbon_balance.py';
 INSERT INTO value_units VALUES
   ('src_carbon_balance_2017', 'value', NULL, 'open', '1000 t C (CARB); 1000 ha (UAAR LEVL)');
+
+-- file: capri_data/sources/raw/capri/dat/envind/nvz_area.parquet
+CREATE TABLE src_nvz_area (
+    region VARCHAR NOT NULL,
+    nvz VARCHAR NOT NULL,
+    landuse VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, nvz, landuse)
+);
+COMMENT ON TABLE src_nvz_area IS 'CAPRI''s p_nvzArea(RALL, nvzType, LUType) of dat/envind/nvz.gdx (envind/bufferStrips.gms l. 1584): the areas in and outside the nitrate vulnerable zones by land use, every record of the project lead''s file of 28 November 2026 (989 records, read with the GDX library, values as stored); written and read back by tools/build/build_buffer_strip_options.py';
+INSERT INTO value_units VALUES
+  ('src_nvz_area', 'value', 'U_1000ha', 'capri', 'the area of the land use in or outside the zones');
+
+-- file: capri_data/sources/raw/capri/dat/envind/nvz_slope_types.parquet
+CREATE TABLE src_nvz_slope_types (
+    region VARCHAR NOT NULL,
+    nvz VARCHAR NOT NULL,
+    landuse VARCHAR NOT NULL,
+    slope VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, nvz, landuse, slope)
+);
+COMMENT ON TABLE src_nvz_slope_types IS 'CAPRI''s p_slopeTypes(RALL, nvzType, LUType, slopeType) of dat/envind/nvz.gdx (envind/bufferStrips.gms l. 1584, read as p_slopeShares): the slope classes'' shares (below and above 12%), every record of the project lead''s file of 28 November 2026 (1,918 records); written and read back by tools/build/build_buffer_strip_options.py';
+INSERT INTO value_units VALUES
+  ('src_nvz_slope_types', 'value', 'U_ratio', 'capri', 'the slope class''s share of the land use''s area');
+
+-- file: capri_data/sources/raw/capri/dat/envind/water_meters_per_ha.parquet
+CREATE TABLE src_water_meters_per_ha (
+    region VARCHAR NOT NULL,
+    water VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, water)
+);
+COMMENT ON TABLE src_water_meters_per_ha IS 'CAPRI''s p_waterTMeters(rall, waterType) of dat/envind/waterMetersPerHa.gdx (envind/bufferStrips.gms l. 1594): the average metres of water course and of stagnant water per ha of UAA, every record of the project lead''s file of 28 November 2026 (458 records); written and read back by tools/build/build_buffer_strip_options.py';
+INSERT INTO value_units VALUES
+  ('src_water_meters_per_ha', 'value', 'U_mPerHa', 'capri', 'metres bordering the water type per ha of UAA');
+
+-- file: capri_data/sources/raw/capri/dat/envind/soc_data.parquet
+CREATE TABLE src_soc_data (
+    region VARCHAR NOT NULL,
+    cols VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, cols)
+);
+COMMENT ON TABLE src_soc_data IS 'CAPRI''s p_socData(rall, cols) of dat/envind/soc_data.gdx (envind/bufferStrips.gms l. 1879, landscape.gms, grassMiti.gms, biochar.gms): the soil organic carbon of the crop land, the grassland and the UAA, every record of the project lead''s file of 28 November 2026 (716 records); written and read back by tools/build/build_buffer_strip_options.py';
+INSERT INTO value_units VALUES
+  ('src_soc_data', 'value', 'U_TonPerHa', 'capri', 't C per ha (bufferStrips.gms l. 1878: "soil organic carbon in tons per ha")');
+
+-- file: capri_data/sources/raw/capri/results/sim_ini_21730/mitigation_options_simini.parquet
+CREATE TABLE src_mitigation_options_simini (
+    region VARCHAR NOT NULL,
+    cols VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, cols)
+);
+COMMENT ON TABLE src_mitigation_options_simini IS 'sim_ini_21730''s DATA(region, UAAR | arbAct | GRSACT, LEVL, Y) (the reference export, labels upper case): the UAA, the arable and the grassland activities'' levels the mitigation options'' statements read (envind/bufferStrips.gms l. 1919-1922, biochar.gms l. 32-47 with ARAB by policy/define_greening_limits.gms l. 105; grassMiti.gms l. 35-39); written and read back by tools/build/build_buffer_strip_options.py';
+INSERT INTO value_units VALUES
+  ('src_mitigation_options_simini', 'value', 'U_1000ha', 'capri', 'the level at Y');
+
+-- file: capri_data/sources/raw/capri/results/sim_ini_21730/grof_n_inputs_simini.parquet
+CREATE TABLE src_grof_n_inputs_simini (
+    region VARCHAR NOT NULL,
+    item VARCHAR NOT NULL CHECK (item IN ('NMIN', 'NMAN')),
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, item)
+);
+COMMENT ON TABLE src_grof_n_inputs_simini IS 'sim_ini_21730''s DATA(region, GROF, NMIN | NMAN, Y) (the reference export): the mineral and the manure N the landscape features'' statements weight the buffer strips'' effects with (envind/landscape.gms l. 251-279); written and read back by tools/build/build_landscape_options.py';
+INSERT INTO value_units VALUES
+  ('src_grof_n_inputs_simini', 'value', 'U_1000t', 'capri', 'the N at Y, 1000 t N');
+
+-- file: capri_data/sources/raw/capri/dat/envind/landscape_nuts2.parquet
+CREATE TABLE src_landscape_nuts2 (
+    region VARCHAR NOT NULL,
+    featchar VARCHAR NOT NULL CHECK (featchar IN ('woody', 'grassy', 'wet', 'stony')),
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, featchar)
+);
+COMMENT ON TABLE src_landscape_nuts2 IS 'CAPRI''s p_featCharShares0(rall, FeatChar) of dat/envind/landscape_nuts2.gdx (envind/landscape.gms l. 55-58): the shares of the UAA under woody, grassy, wet and stony landscape features per NUTS 2 region, every record of the project lead''s file of 28 November 2026 (734 records); written and read back by tools/build/build_landscape_options.py';
+INSERT INTO value_units VALUES
+  ('src_landscape_nuts2', 'value', 'U_percent', 'capri', '% of the UAA');
 
 -- file: capri_data/sources/raw/capri/dat/envind/klsrp_factors_nuts2_crop.parquet
 CREATE TABLE src_klsrp_factors_nuts2_crop (
