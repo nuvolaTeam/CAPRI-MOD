@@ -634,7 +634,7 @@ INSERT INTO value_units VALUES
 
 -- the LULUCF parameters CAPMOD prepares for its supply and market models (capmod.gms l. 592, 797:
 -- lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx; tools/build/build_lulucf_parameters.py; the LULUCF plan's L1)
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_crf_data.csv
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_crf_data_2030.csv
 CREATE TABLE env_lulucf_crf_data (
     region VARCHAR NOT NULL,
     cols VARCHAR NOT NULL,
@@ -647,7 +647,7 @@ COMMENT ON TABLE env_lulucf_crf_data IS 'CAPRI''s p_dataCrf: UNFCCC CRF data as 
 INSERT INTO value_units VALUES
   ('env_lulucf_crf_data', 'value', NULL, 'open', 'lulucf_crf_data.value: CAPRI''s units per item (areas in 1000 ha, emissions in Gg, factors per ha) (CAPRI''s declaration)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_biomass_jrc.csv
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_biomass_jrc_2030.csv
 CREATE TABLE env_lulucf_biomass_jrc (
     region VARCHAR NOT NULL,
     lu_jrc VARCHAR NOT NULL,
@@ -659,7 +659,7 @@ COMMENT ON TABLE env_lulucf_biomass_jrc IS 'CAPRI''s p_bioMassJRC: biomass and l
 INSERT INTO value_units VALUES
   ('env_lulucf_biomass_jrc', 'value', NULL, 'open', 'lulucf_biomass_jrc.value: Mg C per ha (CAPRI''s declaration)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_soc_factor_jrc.csv
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_soc_factor_jrc_2030.csv
 CREATE TABLE env_lulucf_soc_factor_jrc (
     region VARCHAR NOT NULL,
     climzone VARCHAR NOT NULL,
@@ -671,7 +671,7 @@ COMMENT ON TABLE env_lulucf_soc_factor_jrc IS 'CAPRI''s p_SOCfactorJRC: relative
 INSERT INTO value_units VALUES
   ('env_lulucf_soc_factor_jrc', 'value', NULL, 'open', 'lulucf_soc_factor_jrc.value: factor (dimensionless) (CAPRI''s declaration)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_soil_carbon_orig.csv
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_soil_carbon_orig_2030.csv
 CREATE TABLE env_lulucf_soil_carbon_orig (
     region VARCHAR NOT NULL,
     climzone VARCHAR NOT NULL,
@@ -684,7 +684,7 @@ COMMENT ON TABLE env_lulucf_soil_carbon_orig IS 'CAPRI''s p_soilCarbonOrig: soil
 INSERT INTO value_units VALUES
   ('env_lulucf_soil_carbon_orig', 'value', NULL, 'open', 'lulucf_soil_carbon_orig.value: SOC: Mg C per ha; area: as CAPRI''s (ha) (CAPRI''s declaration)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_cn_ratio.csv
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_cn_ratio_2030.csv
 CREATE TABLE env_lulucf_cn_ratio (
     region VARCHAR NOT NULL,
     value DOUBLE NOT NULL,
@@ -694,7 +694,7 @@ COMMENT ON TABLE env_lulucf_cn_ratio IS 'CAPRI''s p_CN: C:N ratio of the soil, t
 INSERT INTO value_units VALUES
   ('env_lulucf_cn_ratio', 'value', NULL, 'open', 'lulucf_cn_ratio.value: ratio (CAPRI''s declaration)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_share.csv
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_share_2030.csv
 CREATE TABLE env_lulucf_organic_soil_share (
     region VARCHAR NOT NULL,
     cols VARCHAR NOT NULL,
@@ -705,7 +705,7 @@ COMMENT ON TABLE env_lulucf_organic_soil_share IS 'CAPRI''s p_shareOrganicSoil: 
 INSERT INTO value_units VALUES
   ('env_lulucf_organic_soil_share', 'value', NULL, 'open', 'lulucf_organic_soil_share.value: share (CAPRI''s declaration)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_ef.csv
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_ef_2030.csv
 CREATE TABLE env_lulucf_organic_soil_ef (
     lu_class VARCHAR NOT NULL,
     climzone VARCHAR NOT NULL,
@@ -717,7 +717,7 @@ COMMENT ON TABLE env_lulucf_organic_soil_ef IS 'CAPRI''s p_emifacOrganicSoil: em
 INSERT INTO value_units VALUES
   ('env_lulucf_organic_soil_ef', 'value', NULL, 'open', 'lulucf_organic_soil_ef.value: kg per ha (CAPRI''s IPCC coefficients) (CAPRI''s declaration)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_land_climzone_jrc.csv
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_land_climzone_jrc_2030.csv
 CREATE TABLE env_lulucf_land_climzone_jrc (
     region VARCHAR NOT NULL,
     climzone VARCHAR NOT NULL,
@@ -728,3 +728,14 @@ CREATE TABLE env_lulucf_land_climzone_jrc (
 COMMENT ON TABLE env_lulucf_land_climzone_jrc IS 'CAPRI''s p_levlClimLuJRC: land by country (FAO codes) or CAPRI region, climate zone and JRC land use class, year 2000; from CAPMOD''s scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)';
 INSERT INTO value_units VALUES
   ('env_lulucf_land_climzone_jrc', 'value', NULL, 'open', 'lulucf_land_climzone_jrc.value: CAPRI''s original unit (ha) (CAPRI''s declaration)');
+-- file: capri_data/2017/environment/lulucf_corf_coco2.csv
+CREATE TABLE env_lulucf_corf_coco2 (
+    region VARCHAR NOT NULL,
+    "row" VARCHAR NOT NULL,
+    year VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, "row", year)
+);
+COMMENT ON TABLE env_lulucf_corf_coco2 IS 'CAPRI''s correction factors of the biomass CO2 of the transitions from and to forest (CORF CO2BIOfrom, CO2BIOto) by member state and CRF year: COCO2''s DATA2(MSact, "COCO2", "CORF", row, crfYrs), as CAPMOD loads them (envind/prep_lulucf_carbon.gms l. 58-66); the value at the simulation year is CAPRI''s average over crfLst (l. 204-205, capri_mod/environmental/equations/calc_lulucf_carbon.py data_CORF_t) (tools/build/build_lulucf_corf.py)';
+INSERT INTO value_units VALUES
+  ('env_lulucf_corf_coco2', 'value', NULL, 'open', 'lulucf_corf_coco2.value: factor (dimensionless) (CAPRI''s data)');

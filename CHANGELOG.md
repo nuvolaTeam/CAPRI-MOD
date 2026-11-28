@@ -667,9 +667,25 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   the fixed point compares the unbounded solves, as written before the default changed: market.bounds "none" there
   (with the bounds, "ipopt" takes CAPRI's second solve, a least-infeasibility IPOPT solve of the whole market, over an
   hour); 14 passed in 12 minutes on this machine.
+- **The LULUCF rows of CAPRI's supply model (28 November 2026; register K189):** capri_mod/supply/equations/
+  supply_model/lulucf.py, CAPRI's compiled forms (%debugBIOSOIEqu% is on in supply_model.gms l. 66: the per-transition
+  rows GWPCO2BIOlucpos_, GWPCO2SOIlucpos_): LANDSHARE_, bioMassPerHa_, GWPCO2BIO_, socGrslnd_, SOCFactor_,
+  GWPCO2SOI_, GWPN2OSOI_, the burning, GWPCO2HIS_, GWPCH4HIS_, GWPLUC_; capri_mod/environmental/lulucf.py the
+  coefficients' supply call for the model's units (r_ragg their member state) and the rows per unit at a solution, the
+  variables CAPRI fixes held at the coefficients (set_miti_bounds.gms l. 755-784). COCO2's forest correction factors
+  (tools/build/build_lulucf_corf.py -> capri_data/2017/environment/lulucf_corf_coco2.csv) and CAPRI's average at the
+  simulation year (prep_lulucf_carbon.gms l. 204-205: over 2015-2019, divided by 5, the missing 2019 as 0, so 4/5 of
+  COCO2's factor; the same rule gives 10,019 of the CRF file's "Y" values). Checked at CAPRI's own 2030 reference
+  (its transitions and land in luc_2030.csv, summed per member state, against capri_gd_effect.csv): CO2HIS, CH4HIS,
+  the burning, N2OSOI and CO2SOI (CAPRI's reported CO2SOI includes CO2SEQ) equal in all 26 member states within 1e-12;
+  CO2BIO in 9, within 0.94% elsewhere: CAPRI reports from its report call of calc_lulucf_carbon (reports/sol_simy.gms
+  l. 1684-1720), which weights cropland's and grassland's biomass with the class's climate shares, the row with the JRC
+  classes' (a point for the project lead). The LULUCF inputs renamed *_2030.csv (the data layout's year rule). Found
+  on the way: K217 (the histosol shares of Albania and Bosnia). Not yet in the run's accounts. Tests:
+  test_lulucf_rows.py (8).
 - **The LULUCF block's inputs and coefficients in CAPRI's form (28 November 2026; register K189, the project lead's
   order of 27 November 21:59):** (1) CAPMOD's 8 LULUCF inputs (capmod.gms l. 592, 797: lulucf_parameter_sup.gdx and
-  _mrk.gdx, sent by the project lead) as CSV (tools/build/build_lulucf_parameters.py -> environment/lulucf_*.csv, the
+  _mrk.gdx, sent by the project lead) as CSV (tools/build/build_lulucf_parameters.py -> environment/lulucf_*_2030.csv, the
   union of the two files, which agree on every common key). (2) envind/calc_lulucf_carbon.gms's per-hectare parameters
   (capri_mod/environmental/equations/calc_lulucf_carbon.py, one function per CAPRI statement block): the climate
   shares, the land use shares, the biomass stocks and CO2 per ha, forest management's CO2, the forest correction

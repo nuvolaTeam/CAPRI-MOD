@@ -7,7 +7,7 @@ the histosols' gases), the soil organic carbon p_soilCarbon and its stock change
 
 The inputs are the 8 symbols CAPMOD writes after the call (capmod.gms l. 592, 797: p_dataCrf, p_biomassJRC,
 p_SOCfactorJRC, p_soilCarbonOrig, p_CN, p_shareOrganicSoil, p_emifacOrganicSoil, p_levlClimLuJRC; capri_data/
-baselines/capri_greendeal_ref/1730/environment/lulucf_*.csv, tools/build/build_lulucf_parameters.py), the land levels
+baselines/capri_greendeal_ref/1730/environment/lulucf_*_2030.csv, tools/build/build_lulucf_parameters.py), the land levels
 DATA(rs, cols, "LEVL", t) and "BAS", the forest correction factors DATA(MSact, "CORF", CO2BIOfrom | CO2BIOto, t) and
 CAPRI's sets (capri_data/codes/capri: luClass, luJRC, climzone, LUCpos, map_luClass_luJrc, map_ghgburn_crfCarbonBurn,
 luClassMain, cropC_to_landAgg; tools/build/build_code_lists.py).
@@ -354,6 +354,39 @@ def p_BioHisBur_CO2BIO(p_emis_CO2BIO, RS, sets: LulucfSets):
     return {(rs, "CO2BIO", lc): p_emis_CO2BIO[(rs, lc)] for rs in RS for lc in sets.luClass if (rs, lc) in p_emis_CO2BIO}
 
 
+def data_CORF_t(corf_coco2, MSact, crfLst):
+    r"""DATA(MSact, "CORF", CO2BIOfrom | CO2BIOto, t) at the simulation year: COCO2's correction factors (DATA2,
+    loaded at the CRF years, prep_lulucf_carbon.gms l. 58, 65-66) summed over crfLst and divided by card(crfLst), a year
+    without a record counting 0 (l. 204-205). corf_coco2 {(MSact, row, year): factor} (capri_data/2017/
+    environment/lulucf_corf_coco2.csv). Returns {(MSact, row): factor at t}.
+
+    CAPRI's GAMS (envind/prep_lulucf_carbon.gms l. 58, l. 65-66 and l. 202-205):
+
+        execute_load "%results_in%\coco\coco2_output.gdx" p_coco=DATA2;
+        ...
+        data(MSact,"CORF","CO2BIOto",crfYrs) $ (not data(MSact,"CORF","CO2BIOto",crfYrs) ) =p_coco(MSact,"coco2","CORF","CO2BIOto",crfYrs);
+        data(MSact,"CORF","CO2BIOfrom",crfYrs) $ (not data(MSact,"CORF","CO2BIOfrom",crfYrs) ) =p_coco(MSact,"coco2","CORF","CO2BIOfrom",crfYrs);
+        ...
+        * Same problem for correction factor from coco2 => take data from crfLst:
+
+         data(MSact,"CORF",rows,t) $ ((not data(MSact,"CORF",rows,t)) $ (sameas(rows,"Co2BioTo") or sameas(rows,"Co2BioFrom")))
+           = sum(crfLst, data(MSact,"CORF",rows,crfLst) )/card(crfLst);
+
+    COCO2 has no record at "Y", so the factor at t is always the average. The same statement for p_dataCrf (l.
+    199-200) gives the "Y" values of lulucf_crf_data_2030.csv: of its 10,657 keys with values at "Y" and at CRF years,
+    10,019 equal the sum over 2015-2019 divided by 5, the missing years as 0 (checked 28 November 2026); the other 638
+    are all of BL, CY, Turkey and the Western Balkans, whose CRF data CAPRI composes or takes from other regions. COCO2's
+    factors have the years 2015-2018 only, so the factor at t is 4/5 of the yearly value (a point for the project
+    lead; CAPRI's rule kept). Departures from CAPRI: none."""
+    out = {}
+    for ms in MSact:
+        for row in ("CO2BIOfrom", "CO2BIOto"):
+            v = sum(_g(corf_coco2, (ms, row, y)) for y in crfLst) / len(crfLst)
+            if v:
+                out[(ms, row)] = v
+    return out
+
+
 def p_BioHisBur_corf(data_CORF, RS, r_ragg):
     r"""p_BioHisBur(rs, "CO2BIOfrom" | "CO2BIOto", "corf"): the member state's correction factors of the biomass CO2
     of the transitions from and to forest (COCO2's CORF, prep_lulucf_carbon.gms l. 63-66, 204-205; l. 214-222).
@@ -692,12 +725,14 @@ def p_BioHisBur_histosol(p_shareOrganicSoil, p_emifacOrganicSoil, p_sharClim, RS
 def calc_lulucf_carbon(inp: Mapping, RS: Iterable[str], MSact: Iterable[str], r_ragg: Mapping, sets: LulucfSets = None,
                        t: str = "Y") -> Dict[str, dict]:
     """The file's statements in CAPRI's order for the regions RS (one call of capmod.gms l. 588 or 794). inp holds
-    the 8 inputs (keys as in the functions above), data_t and data_bas {(region, cols): level} (the member states' and
-    the regions') and data_CORF. Returns the derived parameters by CAPRI's name."""
+    the 8 inputs (keys as in the functions above), data_t and data_bas {(region, cols): level} of the regions RS,
+    data_MSact {(MSact, luClass): level} of the member states (in the market call the regions themselves: data_t) and
+    data_CORF. Returns the derived parameters by CAPRI's name."""
     sets = sets or LulucfSets.load()
     RS, MSact = tuple(RS), tuple(MSact)
     d_t = data_landUseAgg(inp["data_t"], RS, sets)
-    sh = p_sharClim(inp["p_levlClimLuJRC"], d_t, RS, r_ragg, sets)
+    d_ms = data_landUseAgg(inp["data_MSact"], MSact, sets) if "data_MSact" in inp else d_t
+    sh = p_sharClim(inp["p_levlClimLuJRC"], d_ms, RS, r_ragg, sets)
     shj = p_sharClimLuJRC(inp["p_levlClimLuJRC"], RS, sets)
     ls = p_landshare(d_t, inp["data_bas"], inp["p_levlClimLuJRC"], RS, sets)
     bm = p_biomass(inp["p_biomassJrc"], ls, RS, sets)

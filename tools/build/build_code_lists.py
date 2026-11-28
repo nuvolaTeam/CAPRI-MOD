@@ -404,11 +404,13 @@ def main():
     # the LULUCF block's sets (envind/lulucf_carbon_decl.gms, sets.gms; capri_mod/environmental/equations/
     # calc_lulucf_carbon.py): the IPCC land use classes, JRC's land use classes and climate zones, the land transitions
     # and their classes, the burning gases and their CRF coefficients, the soil items, the crops of the land aggregates
-    for s in ("luClass", "luJRC", "climzone", "LUCpos", "LUC", "noLUC", "mainluc", "luClassMain", "luClassAgr",
+    for s in ("luClass", "luJRC", "climzone", "LUCpos", "LUC", "noLUC", "noLUCagr", "mainluc", "luClassMain", "luClassAgr",
               "ghgburn", "crfCarbonBurn", "soil_item", "ghgBioHisBur"):
         write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.sets, s).items()))
+    write(OUT / "capri" / "crfLst.csv", ("code", "text"), list(read_set(a.sets, "crflst").items()))
     for s, cols in (("map_ghgburn_crfCarbonBurn", ("ghgburn", "crfcarbonburn")), ("luc_to_luClass", ("lucpos", "luclass")),
-                    ("luc_from_luClass", ("lucpos", "luclass")), ("cropC_to_landAgg", ("cols", "landuseagg"))):
+                    ("luc_from_luClass", ("lucpos", "luclass")), ("cropC_to_landAgg", ("cols", "landuseagg")),
+                    ("GASrep_TO_GHGS", ("gasrep", "ghgs"))):
         write(OUT / "capri" / f"{s}.csv", cols, pairs(s))
     for s, cols in (("map_luClass_luJrc", ("luclass", "lujrc", "level")),
                     ("LUC_fromLU_toLU1", ("lucpos", "luclass", "luclass1"))):

@@ -18,15 +18,15 @@ derives what the supply model reads (the plan's step L1b).
 
 Output (capri_data/baselines/capri_greendeal_ref/1730/environment/), one row per record, the keys as CAPRI writes them,
 the value as written (full precision):
-    lulucf_crf_data.csv            p_dataCrf(region, cols, item, year)           UNFCCC CRF data, adjusted (CAPRI's units)
-    lulucf_biomass_jrc.csv         p_bioMassJRC(region, lu_jrc, climzone)        biomass and litter stock, Mg C per ha
-    lulucf_soc_factor_jrc.csv      p_SOCfactorJRC(region, climzone, lu_jrc)      relative SOC stock change factors
-    lulucf_soil_carbon_orig.csv    p_soilCarbonOrig(region, climzone, lu_jrc, soil_item)   SOC Mg per ha, 0-30 cm;
+    lulucf_crf_data_2030.csv            p_dataCrf(region, cols, item, year)           UNFCCC CRF data, adjusted (CAPRI's units)
+    lulucf_biomass_jrc_2030.csv         p_bioMassJRC(region, lu_jrc, climzone)        biomass and litter stock, Mg C per ha
+    lulucf_soc_factor_jrc_2030.csv      p_SOCfactorJRC(region, climzone, lu_jrc)      relative SOC stock change factors
+    lulucf_soil_carbon_orig_2030.csv    p_soilCarbonOrig(region, climzone, lu_jrc, soil_item)   SOC Mg per ha, 0-30 cm;
                                                                                  and the area
-    lulucf_cn_ratio.csv            p_CN(region)                                   C:N ratio of the soil
-    lulucf_organic_soil_share.csv  p_shareOrganicSoil(region, cols)               share of organic soil in the class
-    lulucf_organic_soil_ef.csv     p_emifacOrganicSoil(lu_class, climzone, ipcc_emi_coef)   kg per ha
-    lulucf_land_climzone_jrc.csv   p_levlClimLuJRC(region, climzone, lu_jrc)      land by climate zone, year 2000
+    lulucf_cn_ratio_2030.csv            p_CN(region)                                   C:N ratio of the soil
+    lulucf_organic_soil_share_2030.csv  p_shareOrganicSoil(region, cols)               share of organic soil in the class
+    lulucf_organic_soil_ef_2030.csv     p_emifacOrganicSoil(lu_class, climzone, ipcc_emi_coef)   kg per ha
+    lulucf_land_climzone_jrc_2030.csv   p_levlClimLuJRC(region, climzone, lu_jrc)      land by climate zone, year 2000
                                                                                  (regions as FAO codes and CAPRI's)
 
     python tools/build/build_lulucf_parameters.py
@@ -46,14 +46,14 @@ RECEIVED = SOURCES / "received" / "2026-11-28_lulucf"
 #: CAPRI's symbol -> (the output file, its keys' names in the symbol's domain order; envind/lulucf_carbon_decl.gms,
 #: envind/crf_data_declaration.gms)
 SYMBOLS = {
-    "p_dataCrf": ("lulucf_crf_data.csv", ("region", "cols", "item", "year")),
-    "p_bioMassJRC": ("lulucf_biomass_jrc.csv", ("region", "lu_jrc", "climzone")),
-    "p_SOCfactorJRC": ("lulucf_soc_factor_jrc.csv", ("region", "climzone", "lu_jrc")),
-    "p_soilCarbonOrig": ("lulucf_soil_carbon_orig.csv", ("region", "climzone", "lu_jrc", "soil_item")),
-    "p_CN": ("lulucf_cn_ratio.csv", ("region",)),
-    "p_shareOrganicSoil": ("lulucf_organic_soil_share.csv", ("region", "cols")),
-    "p_emifacOrganicSoil": ("lulucf_organic_soil_ef.csv", ("lu_class", "climzone", "ipcc_emi_coef")),
-    "p_levlClimLuJRC": ("lulucf_land_climzone_jrc.csv", ("region", "climzone", "lu_jrc")),
+    "p_dataCrf": ("lulucf_crf_data_2030.csv", ("region", "cols", "item", "year")),
+    "p_bioMassJRC": ("lulucf_biomass_jrc_2030.csv", ("region", "lu_jrc", "climzone")),
+    "p_SOCfactorJRC": ("lulucf_soc_factor_jrc_2030.csv", ("region", "climzone", "lu_jrc")),
+    "p_soilCarbonOrig": ("lulucf_soil_carbon_orig_2030.csv", ("region", "climzone", "lu_jrc", "soil_item")),
+    "p_CN": ("lulucf_cn_ratio_2030.csv", ("region",)),
+    "p_shareOrganicSoil": ("lulucf_organic_soil_share_2030.csv", ("region", "cols")),
+    "p_emifacOrganicSoil": ("lulucf_organic_soil_ef_2030.csv", ("lu_class", "climzone", "ipcc_emi_coef")),
+    "p_levlClimLuJRC": ("lulucf_land_climzone_jrc_2030.csv", ("region", "climzone", "lu_jrc")),
 }
 OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
 

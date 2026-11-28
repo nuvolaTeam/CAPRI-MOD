@@ -854,6 +854,24 @@
     "builder": "build_livestock_n_export_coef"
    }
   },
+  "capri_data/2017/environment/lulucf_corf_coco2.csv": {
+   "description": "CAPRI's correction factors of the biomass CO2 of the transitions from and to forest (CORF CO2BIOfrom, CO2BIOto) by member state and CRF year: COCO2's DATA2(MSact, \"COCO2\", \"CORF\", row, crfYrs), as CAPMOD loads them (envind/prep_lulucf_carbon.gms l. 58-66); the value at the simulation year is CAPRI's average over crfLst (l. 204-205, capri_mod/environmental/equations/calc_lulucf_carbon.py data_CORF_t) (tools/build/build_lulucf_corf.py)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 280,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/environmental/lulucf.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_lulucf_corf (not in the trace yet)"
+   },
+   "catalogue_note": "COCO2's forest correction factors of the biomass CO2 (CORF), by member state and CRF year, as CAPMOD loads them for its LULUCF block (not re-checked)"
+  },
   "capri_data/2017/environment/manure_n2o_factors.csv": {
    "description": "CAPRI's manure N2O by source, per model region and animal, and the ammonia technologies' N2O effects. (tools/build/build_manure_n2o.py)",
    "kind": "coefficients",
@@ -4167,7 +4185,7 @@
     "builder": "build_luc_2030"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_biomass_jrc.csv": {
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_biomass_jrc_2030.csv": {
    "description": "CAPRI's p_bioMassJRC: biomass and litter stock total by JRC land use class and climate zone; from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
    "kind": "reference",
    "vintage": "2030",
@@ -4176,13 +4194,16 @@
    "rows": 21650,
    "columns": 4,
    "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/environmental/lulucf.py"
+   ],
    "origin": {
     "nature": "capri",
     "builder": "build_lulucf_parameters (not in the trace yet)"
    },
    "catalogue_note": "CAPMOD's LULUCF input p_bioMassJRC as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_cn_ratio.csv": {
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_cn_ratio_2030.csv": {
    "description": "CAPRI's p_CN: C:N ratio of the soil, to derive the N2O of the soil carbon lost (GWPN2OSOI_); from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
    "kind": "reference",
    "vintage": "2030",
@@ -4191,13 +4212,16 @@
    "rows": 316,
    "columns": 2,
    "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/environmental/lulucf.py"
+   ],
    "origin": {
     "nature": "capri",
     "builder": "build_lulucf_parameters (not in the trace yet)"
    },
    "catalogue_note": "CAPMOD's LULUCF input p_CN as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_crf_data.csv": {
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_crf_data_2030.csv": {
    "description": "CAPRI's p_dataCrf: UNFCCC CRF data as CAPRI adjusts them (crf data adjusted: regions RALL, LUC on an annual basis), per region, CRF column and item; from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
    "kind": "reference",
    "vintage": "2030",
@@ -4206,13 +4230,16 @@
    "rows": 62525,
    "columns": 5,
    "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/environmental/lulucf.py"
+   ],
    "origin": {
     "nature": "capri",
     "builder": "build_lulucf_parameters (not in the trace yet)"
    },
    "catalogue_note": "CAPMOD's LULUCF input p_dataCrf as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_land_climzone_jrc.csv": {
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_land_climzone_jrc_2030.csv": {
    "description": "CAPRI's p_levlClimLuJRC: land by country (FAO codes) or CAPRI region, climate zone and JRC land use class, year 2000; from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
    "kind": "reference",
    "vintage": "2030",
@@ -4221,13 +4248,16 @@
    "rows": 13739,
    "columns": 4,
    "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/environmental/lulucf.py"
+   ],
    "origin": {
     "nature": "capri",
     "builder": "build_lulucf_parameters (not in the trace yet)"
    },
    "catalogue_note": "CAPMOD's LULUCF input p_levlClimLuJRC as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_ef.csv": {
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_ef_2030.csv": {
    "description": "CAPRI's p_emifacOrganicSoil: emission factors of drained organic soils by land use class, climate zone and gas; from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
    "kind": "reference",
    "vintage": "2030",
@@ -4236,13 +4266,16 @@
    "rows": 76,
    "columns": 4,
    "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/environmental/lulucf.py"
+   ],
    "origin": {
     "nature": "capri",
     "builder": "build_lulucf_parameters (not in the trace yet)"
    },
    "catalogue_note": "CAPMOD's LULUCF input p_emifacOrganicSoil as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_share.csv": {
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_share_2030.csv": {
    "description": "CAPRI's p_shareOrganicSoil: share of organic soil in the land use class (CROP, GRSLND); from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
    "kind": "reference",
    "vintage": "2030",
@@ -4251,13 +4284,16 @@
    "rows": 424,
    "columns": 3,
    "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/environmental/lulucf.py"
+   ],
    "origin": {
     "nature": "capri",
     "builder": "build_lulucf_parameters (not in the trace yet)"
    },
    "catalogue_note": "CAPMOD's LULUCF input p_shareOrganicSoil as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_soc_factor_jrc.csv": {
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_soc_factor_jrc_2030.csv": {
    "description": "CAPRI's p_SOCfactorJRC: relative stock change factors of soil organic carbon by climate zone and JRC land use class; from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
    "kind": "reference",
    "vintage": "2030",
@@ -4266,13 +4302,16 @@
    "rows": 25434,
    "columns": 4,
    "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/environmental/lulucf.py"
+   ],
    "origin": {
     "nature": "capri",
     "builder": "build_lulucf_parameters (not in the trace yet)"
    },
    "catalogue_note": "CAPMOD's LULUCF input p_SOCfactorJRC as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_soil_carbon_orig.csv": {
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_soil_carbon_orig_2030.csv": {
    "description": "CAPRI's p_soilCarbonOrig: soil organic carbon stock, 0-30 cm, mineral soils (soil_item SOC), and the area (soil_item area; minimum vegetation cover 70%); from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
    "kind": "reference",
    "vintage": "2030",
@@ -4281,6 +4320,9 @@
    "rows": 17470,
    "columns": 5,
    "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/environmental/lulucf.py"
+   ],
    "origin": {
     "nature": "capri",
     "builder": "build_lulucf_parameters (not in the trace yet)"
@@ -5841,6 +5883,16 @@
     "builder": "build_code_lists (not in the trace yet)"
    }
   },
+  "capri_data/codes/capri/GASrep_TO_GHGS.csv": {
+   "description": "CAPRI GASrep_TO_GHGS: each reported gas aggregate and its gases (sets.gms; GLUC's in GWPLUC_, supply_model.gms l. 4000-4009), as CAPRI's run built it",
+   "kind": "structure",
+   "rows": 48,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
   "capri_data/codes/capri/GHGSDEL_ROWS.csv": {
    "description": "CAPRI GHGSDEL_ROWS: the greenhouse gas rows taken from the trends (sets.gms, capmod/load_base_data_and_trends.gms), in CAPRI's set order",
    "kind": "structure",
@@ -6927,6 +6979,16 @@
     "builder": "build_code_lists (not in the trace yet)"
    }
   },
+  "capri_data/codes/capri/crfLst.csv": {
+   "description": "CAPRI crfLst: the UNFCCC CRF years averaged for the simulation year (envind/prep_lulucf_carbon.gms l. 199-205), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 5,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
   "capri_data/codes/capri/cropC_to_landAgg.csv": {
    "description": "CAPRI cropC_to_landAgg: each crop and its land aggregate ARAC, FRUN, GRAS, TCRP, TGRS (sets.gms; envind/calc_lulucf_carbon.gms l. 65-68), as CAPRI's run built it",
    "kind": "structure",
@@ -7121,6 +7183,16 @@
    "description": "CAPRI noLUC: the classes remaining themselves (sets.gms), as CAPRI's run built it, in CAPRI's set order",
    "kind": "structure",
    "rows": 6,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/noLUCagr.csv": {
+   "description": "CAPRI noLUCagr: cropland and grassland remaining themselves, the transitions without biomass and soil carbon effects in the supply model's LULUCF rows (their carbon is CO2SEQ's; supply_model.gms l. 2729), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 2,
    "columns": 2,
    "origin": {
     "nature": "capri",

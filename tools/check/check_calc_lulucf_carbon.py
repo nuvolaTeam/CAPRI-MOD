@@ -1,7 +1,7 @@
 """Gate of capri_mod/environmental/equations/calc_lulucf_carbon.py: the market regions' derived LULUCF parameters
 of CAPRI's run in sim_ini_21730.gdx (p_sharClimLuJRC, p_soilCarbon, p_SOCfactor, p_BioHisBur: written after capmod.gms
 l. 588's call for the market model's regions) against the port's, from the inputs of lulucf_parameter_mrk.gdx
-(capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_*.csv, equal to the mrk file's records for these
+(capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_*_2030.csv, equal to the mrk file's records for these
 regions: tools/build/build_lulucf_parameters.py) and the regions' land levels DATA(rs, cols, "LEVL", "Y" | "BAS") of
 sim_ini (Y the calibration's levels, capmod.gms l. 573-582). A check of the port against CAPRI's result, not an input.
 
@@ -39,10 +39,10 @@ def inputs(gdx):
     cols = set(sets.luClass) | {"GRAS", "GRSLND", "ARAC", "FRUN"} | {c for c, _ in sets.cropC_to_landAgg}
     d_t = {(r, lc.get(c.upper(), c)): v for r, c, row, y, v in data if row.upper() == "LEVL" and y == "Y" and c in cols}
     d_b = {(r, lc.get(c.upper(), c)): v for r, c, row, y, v in data if row.upper() == "LEVL" and y == "BAS" and c in cols}
-    inp = {"p_levlClimLuJRC": _csv("lulucf_land_climzone_jrc.csv"), "p_biomassJrc": _csv("lulucf_biomass_jrc.csv"),
-           "p_SOCfactorJRC": _csv("lulucf_soc_factor_jrc.csv"), "p_soilCarbonOrig": _csv("lulucf_soil_carbon_orig.csv"),
-           "p_shareOrganicSoil": _csv("lulucf_organic_soil_share.csv"),
-           "p_emifacOrganicSoil": _csv("lulucf_organic_soil_ef.csv"), "p_dataCrf": _csv("lulucf_crf_data.csv"),
+    inp = {"p_levlClimLuJRC": _csv("lulucf_land_climzone_jrc_2030.csv"), "p_biomassJrc": _csv("lulucf_biomass_jrc_2030.csv"),
+           "p_SOCfactorJRC": _csv("lulucf_soc_factor_jrc_2030.csv"), "p_soilCarbonOrig": _csv("lulucf_soil_carbon_orig_2030.csv"),
+           "p_shareOrganicSoil": _csv("lulucf_organic_soil_share_2030.csv"),
+           "p_emifacOrganicSoil": _csv("lulucf_organic_soil_ef_2030.csv"), "p_dataCrf": _csv("lulucf_crf_data_2030.csv"),
            "data_t": d_t, "data_bas": d_b, "data_CORF": {}}
     return inp, sets
 

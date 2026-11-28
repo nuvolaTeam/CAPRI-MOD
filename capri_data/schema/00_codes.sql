@@ -840,6 +840,18 @@ COMMENT ON TABLE capri_map_luclass_lujrc IS 'CAPRI map_luClass_luJrc: each IPCC 
 -- file: capri_data/codes/capri/LUC_fromLU_toLU1.csv
 CREATE TABLE capri_luc_fromlu_tolu1 (lucpos VARCHAR NOT NULL, luclass VARCHAR NOT NULL, luclass1 VARCHAR NOT NULL, PRIMARY KEY (lucpos, luclass, luclass1));
 COMMENT ON TABLE capri_luc_fromlu_tolu1 IS 'CAPRI LUC_fromLU_toLU1: each transition and its initial and final class (sets.gms), as CAPRI''s run built it';
+-- file: capri_data/codes/capri/noLUCagr.csv
+CREATE TABLE capri_noluc_agr (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_noluc_agr IS 'CAPRI noLUCagr: cropland and grassland remaining themselves, the transitions without biomass and soil carbon effects in the supply model''s LULUCF rows (their carbon is CO2SEQ''s; supply_model.gms l. 2729), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/crfLst.csv
+CREATE TABLE capri_crflst (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_crflst IS 'CAPRI crfLst: the UNFCCC CRF years averaged for the simulation year (envind/prep_lulucf_carbon.gms l. 199-205), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/GASrep_TO_GHGS.csv
+CREATE TABLE capri_gasrep_to_ghgs (gasrep VARCHAR NOT NULL, ghgs VARCHAR NOT NULL, PRIMARY KEY (gasrep, ghgs));
+COMMENT ON TABLE capri_gasrep_to_ghgs IS 'CAPRI GASrep_TO_GHGS: each reported gas aggregate and its gases (sets.gms; GLUC''s in GWPLUC_, supply_model.gms l. 4000-4009), as CAPRI''s run built it';
+
 -- file: capri_data/codes/results_items.csv
 CREATE TABLE results_items (
     block VARCHAR NOT NULL,

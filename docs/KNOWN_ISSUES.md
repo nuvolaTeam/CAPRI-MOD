@@ -27,7 +27,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K140](#k140) | The rural development port: 286 of 20,098 effective RD premiums differ from CAPRI's 2030 reference (Praha's rates, Ile-de-France's inherited LFA cut, Sweden's technology-differentiated extensification measure) | open (13 November 2026); in the model's 2030 premiums since 13 November 2026 |
 | [K142](#k142) | The BPS key (the MTR port): Croatia's key not found in CAPRI's chain (a uniform IUV used); sim_ini's NA sheep rates of 2002 taken as absent; France's Corsica 5% below CAPRI's 2030 BPS rate | open (13 November 2026) |
 | [K147](#k147) | The market solve's convergence test does not control a lag: the non-EU land and feed energy blocks read the previous evaluation's raw milk prices, so the balances re-evaluate above market.tol (1.3e-7 on the base market) | open: accepted; removed by the whole-market system |
-| [K189](#k189) | The equation refactor's findings for the main line: CAPRI rows of the Green Deal step not in the model (rice CH4, NOx, the LULUCF block, the histosols' CO2 and CH4) and about 25 porting differences; sorted 20 November 2026: most are in the accounts only or have no effect in the step; ARTIF held fixed had one (small for the EU, a few thousand ha in some Spanish and French units) | open: ARTIF, the milk for feeding and the yield factors of the crops' N and P terms ported 20 November 2026 (as CAPRI's); the animals' per-head terms ported 21 November 2026 (the members' INPO difference under the Green Deal's input change); fertned's two items left closed 23 November 2026 (the price-driven O_HP needs no port; the residues' variant factor at the moved MANN ported); the LULUCF block's inputs and per-hectare coefficients ported 28 November 2026 (calc_lulucf_carbon.gms, checked against the market regions' values in sim_ini_21730), its rows not yet |
+| [K189](#k189) | The equation refactor's findings for the main line: CAPRI rows of the Green Deal step not in the model (rice CH4, NOx, the LULUCF block, the histosols' CO2 and CH4) and about 25 porting differences; sorted 20 November 2026: most are in the accounts only or have no effect in the step; ARTIF held fixed had one (small for the EU, a few thousand ha in some Spanish and French units) | open: ARTIF, the milk for feeding and the yield factors of the crops' N and P terms ported 20 November 2026 (as CAPRI's); the animals' per-head terms ported 21 November 2026 (the members' INPO difference under the Green Deal's input change); fertned's two items left closed 23 November 2026 (the price-driven O_HP needs no port; the residues' variant factor at the moved MANN ported); the LULUCF block's inputs, per-hectare coefficients and supply-model rows ported 28 November 2026 (calc_lulucf_carbon.gms checked against the market regions' values in sim_ini_21730; the rows at CAPRI's 2030 reference against its reported items), not yet in the run's accounts; CO2SEQ not yet |
 | [K196](#k196) | The Green Deal's N-surplus dual is below CAPRI's (CAPRI's recovered from its own results): median 0.856 of CAPRI's in the standing check at 9867411 (0.89 at bb3b592), 0.83 at CAPRI's prices; the suckler cows' and the technology shift's remaining gaps follow it | open (21 November 2026) |
 | [K198](#k198) | The assignments refactor's findings for the main line (its inventory of the CAPRI statements the model ports or cites, blocks A0-A6): porting differences in the market supply Hessian, the price transmission, the stop rule, the welfare, the premiums, the Green Deal's regional rules and the accounts, sorted by where they act, not measured; A0's 14 wrong line citations corrected; from the phase's runs, a measured and a cached Hessian moving a run's last digits (1e-5 after the scenario; diagnosed and fixed: the manure value left by the last shock), the thread oversubscription (fixed) and the Hessian step's log (done) | open (updated 24 November 2026) |
 | [K206](#k206) | The ported baseline feed calibration ends at a slightly worse local optimum than CAPRI's in five countries (PT, TUR, BG, ES, CZ); every coefficient within 1% of CAPRI's | open (25 November 2026) |
@@ -37,6 +37,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 
 | # | Issue | Status |
 |---|---|---|
+| [K217](#k217) | histosol.csv's organic-soil shares of Albania (0.00049) and Bosnia and Herzegovina (0.00143) are not those of CAPMOD's run (0.0006 for both, p_peatsh_def / 100, in lulucf_parameter_sup.gdx); the model's N2OHIS of the two takes the builder's; the other 248 units equal CAPMOD's within 1e-12 | open (28 November 2026): cause not determined |
 | [K216](#k216) | NECR had no 2030 premium: CAPRI's 2030 reference pays it in 119 units (51.7 EUR million in 2017 money), the model's 2030 premiums took the columns of the 2017 table, which has no NECR | fixed (28 November 2026): NECR's column at 2030, CAPRI's values; its scheme shares |
 | [K215](#k215) | The 2017 young-animal tables' base net exports counted the suckler cows' and the heifers' heads as 0 (the herd table read by the model's names where it holds CAPRI's) | fixed (28 November 2026): read by the herd table's columns; no model code reads the field |
 | [K214](#k214) | The builders' EU-wide fallbacks (medians, averages) were taken over the units of the setting run.supply_countries_outside_eu, so the default's 250 units of 24 November 2026 would have moved them on a rebuild while the data files kept those of the 221 units (CAPRI's reference trajectory: 136 of 143 EU growth factors) | fixed (27 November 2026): a fixed list, the EU's units and Norway's |
@@ -4446,6 +4447,19 @@ unit).
 - **In 9t:** -
 - **Status:** **fixed** (the straw: K211; the crops' residue nutrients: K212)
 
+<a id="k217"></a>
+### K217: The histosol shares of Albania and Bosnia and Herzegovina (found 28 November 2026)
+
+Found by the LULUCF port's supply call (capri_mod/environmental/lulucf.py supply_call, CAPMOD's inputs of
+lulucf_parameter_sup.gdx): its histosol gases per ha (p_BioHisBur CO2HIS, CH4HIS, N2OHIS of CROP and GRSLND) equal
+capri_data/2017/environment/histosol.csv (tools/build/build_histosol.py) within 1e-12 in 248 of the 250 units. In
+Albania and Bosnia and Herzegovina the organic-soil share differs: the builder takes FAO's peat share of the country's
+FAO region (0.00049, 0.00143; envind/prep_lulucf_carbon.gms l. 270-271 as written), CAPMOD's run has 0.0006 for both
+(p_peatsh_def / 100, the next fallback, l. 273-274), so in that run the FAO step gave nothing for the two; why is not
+determined (the run's listing would show it). The model's N2OHIS of the two units takes the builder's share (Albania's 18% below CAPMOD's, Bosnia's
+2.4 times it; both shares are below 0.15%). Not changed: to decide whether the N2OHIS of agriculture
+should read the port's p_BioHisBur, as CAPRI's gases.gms does (l. 676-686).
+
 <a id="k216"></a>
 ### K216: NECR without its 2030 premium (found and fixed 28 November 2026)
 
@@ -5194,10 +5208,15 @@ docs/dev/EQUATION_REFACTOR_HANDOFF.md section 8). The refactor fixed none of the
   SOCFactor_) and the histosols' CO2 and CH4 (GWPCO2HIS_, GWPCH4HIS_; histosol.csv carries their factors, no code reads
   them). Without a price on these emissions the step's solution does not depend on them; they are missing from the
   model's emission accounts.
-  28 November 2026: the block's inputs (CAPMOD's lulucf_parameter_sup.gdx and _mrk.gdx, environment/lulucf_*.csv) and
+  28 November 2026: the block's inputs (CAPMOD's lulucf_parameter_sup.gdx and _mrk.gdx, environment/lulucf_*_2030.csv) and
   the per-hectare coefficients CAPMOD derives from them (envind/calc_lulucf_carbon.gms:
   capri_mod/environmental/equations/calc_lulucf_carbon.py; tools/check/check_calc_lulucf_carbon.py: the 45 market
-  regions' values in sim_ini_21730, every record within 6.4e-16) are in the model; the rows themselves not yet.
+  regions' values in sim_ini_21730, every record within 6.4e-16) are in the model; and the rows (capri_mod/supply/
+  equations/supply_model/lulucf.py, evaluated per unit by environmental/lulucf.py unit_accounts): at CAPRI's 2030
+  reference transitions they give CAPRI's reported CO2HIS, CH4HIS, burning, N2OSOI and CO2SOI (with CAPRI's CO2SEQ) in
+  all 26 member states within 1e-12, CO2BIO within 0.94% (CAPRI reports from calc_lulucf_carbon's report call, whose
+  cropland and grassland biomass takes other climate weights than the row bioMassPerHa_). Not yet in the run's
+  accounts; CO2SEQ (reports/calc_cbalance.gms, supply_model.gms GWPCO2SEQ_) and CARBERO_ not yet.
 - **Porting differences** (the inventory's notes; K186 for catcMiti_ and winterCover_): catcMiti_ on the base UAA,
   winterCover_'s max(); the land rows' max(), the land market's regularisation and base-use equalities, e_artoBal's
   total, ARTIF held at its level; e_setaLandscape written at a zero floor, permGrasGreening_'s tolerance and its
