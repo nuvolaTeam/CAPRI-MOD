@@ -29332,6 +29332,215 @@
     ]
    }
   },
+  "env_soil_erosion_cc_factors": {
+   "file": "capri_data/2017/environment/soil_erosion_cc_factors.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's RUSLE crop cover factor per member state and crop, TABLE p_CcFactorsData (reports/def_cbalance.gms l. 1520-1566) with CAPRI's corrections (l. 1570-1576: GRAE 0.05, MAIF 0.38, the idled histosols 0.05); tools/build/build_soil_erosion_factors.py",
+   "columns": [
+    {
+     "name": "country",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "crop",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "cc",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "country",
+    "crop"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "cc",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "soil_erosion_cc_factors.cc: a factor of the soil loss (RUSLE C)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_soil_erosion_factors (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/environmental/carbon_report.py"
+    ],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_soil_erosion.py"
+    ]
+   }
+  },
+  "env_soil_erosion_cm_factors": {
+   "file": "capri_data/2017/environment/soil_erosion_cm_factors.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's RUSLE management factors per NUTS 2 region: tillage, cover and residues, TABLE p_CmFactorsData (Panagos et al. 2015; reports/def_cbalance.gms l. 1587-), and the fallows' summer cover p_Cmsummercover (0.2, the dry regions' own, l. 1820-); tools/build/build_soil_erosion_factors.py",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "ctillage",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "ccover",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "cresidues",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "csummercover",
+     "type": "DOUBLE",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "region"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "ccover",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "a factor of the soil loss (RUSLE C management)"
+    },
+    {
+     "item": "cresidues",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "a factor of the soil loss (RUSLE C management)"
+    },
+    {
+     "item": "csummercover",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "a factor of the soil loss (RUSLE C management)"
+    },
+    {
+     "item": "ctillage",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "a factor of the soil loss (RUSLE C management)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_soil_erosion_factors (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/environmental/carbon_report.py"
+    ],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_soil_erosion.py"
+    ]
+   }
+  },
+  "env_soil_erosion_klsrp": {
+   "file": "capri_data/2017/environment/soil_erosion_klsrp.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's RUSLE factors R x K x LS (klsr) and with the support practices P (klsrp) per NUTS 2 region and crop, p_klsrp of dat/envind/KLSRP_factors_NUTS2_crop.gdx (reports/def_cbalance.gms l. 1517; JRC's 1 km grid averaged), with the idled grassland histosols IHISGR (the smaller of GRAI's and GRAE's, l. 1578; IHISCR is 0 in CAPRI, l. 1577: no record); tools/build/build_soil_erosion_factors.py; capri_mod/environmental/equations/soil_erosion.py",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "crop",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "klsr",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "klsrp",
+     "type": "DOUBLE",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "region",
+    "crop"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "klsr",
+     "unit": "U_TonPerHa",
+     "status": "capri",
+     "basis": "def_cbalance.gms l. 1502: in tons per ha per year"
+    },
+    {
+     "item": "klsrp",
+     "unit": "U_TonPerHa",
+     "status": "capri",
+     "basis": "def_cbalance.gms l. 1502: in tons per ha per year"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_soil_erosion_factors (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/environmental/carbon_report.py"
+    ],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_soil_erosion.py"
+    ]
+   }
+  },
   "env_wintercov_inishare": {
    "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/wintercov_inishare_2030.csv",
    "declared_in": "17_environment.sql",
@@ -55843,6 +56052,63 @@
     "tests": []
    }
   },
+  "src_klsrp_factors_nuts2_crop": {
+   "file": "capri_data/sources/raw/capri/dat/envind/klsrp_factors_nuts2_crop.parquet",
+   "declared_in": "30_sources.sql",
+   "layout": [],
+   "comment": "CAPRI's p_KLSRP(RALL, COLS, klsrpdim) of dat/envind/KLSRP_factors_NUTS2_crop.gdx (reports/def_cbalance.gms l. 1517): KLSR, KLSRP and P per NUTS 2 region and crop, every record of the project lead's file of 28 November 2026 (23,110 records, read with the GDX library, values as stored); written and read back by tools/build/build_soil_erosion_factors.py",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "crop",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "dim",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "crop",
+    "dim"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "KLSR, KLSRP: t per ha and year (def_cbalance.gms l. 1502); P: a factor"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": "build_soil_erosion_factors (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "src_labour_ageline_p_minlabourperact": {
    "file": "capri_data/sources/raw/capri/gams/baseline/labour_ageline_p_minLabourPerAct.parquet",
    "declared_in": "34_sources_csv.sql",
@@ -74006,7 +74272,7 @@
   }
  ],
  "code_data": {
-  "capri/keep": 1104,
+  "capri/keep": 1108,
   "capri-mod/check": 2,
   "capri-mod/keep": 1,
   "literature/keep": 11,

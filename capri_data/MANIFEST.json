@@ -1130,6 +1130,60 @@
    },
    "catalogue_note": "Ammonia share of mineral N (NH3MIN/MINFER) per region, the factors' source (regional or national) and CAPRI's NH3 total; converted from JSON on 31 October 2026 (capri_mod/data/nested_tables.py), the same values. (not re-checked)"
   },
+  "capri_data/2017/environment/soil_erosion_cc_factors.csv": {
+   "description": "CAPRI's RUSLE crop cover factor per member state and crop, TABLE p_CcFactorsData (reports/def_cbalance.gms l. 1520-1566) with CAPRI's corrections (l. 1570-1576: GRAE 0.05, MAIF 0.38, the idled histosols 0.05); tools/build/build_soil_erosion_factors.py",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 1204,
+   "columns": 3,
+   "units": "U_ratio",
+   "read_by_model": [
+    "capri_mod/environmental/carbon_report.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_soil_erosion_factors (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's soil erosion (reports/soil_erosion.gms) input (not re-checked)"
+  },
+  "capri_data/2017/environment/soil_erosion_cm_factors.csv": {
+   "description": "CAPRI's RUSLE management factors per NUTS 2 region: tillage, cover and residues, TABLE p_CmFactorsData (Panagos et al. 2015; reports/def_cbalance.gms l. 1587-), and the fallows' summer cover p_Cmsummercover (0.2, the dry regions' own, l. 1820-); tools/build/build_soil_erosion_factors.py",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 229,
+   "columns": 5,
+   "units": "U_ratio",
+   "read_by_model": [
+    "capri_mod/environmental/carbon_report.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_soil_erosion_factors (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's soil erosion (reports/soil_erosion.gms) input (not re-checked)"
+  },
+  "capri_data/2017/environment/soil_erosion_klsrp.csv": {
+   "description": "CAPRI's RUSLE factors R x K x LS (klsr) and with the support practices P (klsrp) per NUTS 2 region and crop, p_klsrp of dat/envind/KLSRP_factors_NUTS2_crop.gdx (reports/def_cbalance.gms l. 1517; JRC's 1 km grid averaged), with the idled grassland histosols IHISGR (the smaller of GRAI's and GRAE's, l. 1578; IHISCR is 0 in CAPRI, l. 1577: no record); tools/build/build_soil_erosion_factors.py; capri_mod/environmental/equations/soil_erosion.py",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 7931,
+   "columns": 4,
+   "units": "U_TonPerHa",
+   "read_by_model": [
+    "capri_mod/environmental/carbon_report.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_soil_erosion_factors (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's soil erosion (reports/soil_erosion.gms) input (not re-checked)"
+  },
   "capri_data/2017/feed/fedtrm_params.csv": {
    "description": "CAPRI's literal table of the baseline feed calibration's priors, star 3.0: feed/fedtrm_prior_pw.gms's p_FeedAggrPrior (l. 39-59: the expected shares of FeedCons and FeedOth in an animal's dry matter intake, shInAact, and the bounds of the corrections in the priors' rounds, maxCorrUp and maxCorrDown); tools/build/build_fedtrm_params.py; read by capri_mod/feed/equations/fedtrm_prior_pw.py",
    "kind": "coefficients",
@@ -12164,6 +12218,21 @@
     "nature": "source-extract",
     "builder": "convert_sources"
    }
+  },
+  "capri_data/sources/raw/capri/dat/envind/klsrp_factors_nuts2_crop.parquet": {
+   "description": "CAPRI's p_KLSRP(RALL, COLS, klsrpdim) of dat/envind/KLSRP_factors_NUTS2_crop.gdx (reports/def_cbalance.gms l. 1517): KLSR, KLSRP and P per NUTS 2 region and crop, every record of the project lead's file of 28 November 2026 (23,110 records, read with the GDX library, values as stored); written and read back by tools/build/build_soil_erosion_factors.py",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "sources",
+   "status": "source",
+   "rows": 23110,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_soil_erosion_factors (not in the trace yet)"
+   },
+   "catalogue_note": "extract of CAPRI's dat/envind/KLSRP_factors_NUTS2_crop.gdx (RUSLE factors) written and read back by its builder (not re-checked)"
   },
   "capri_data/sources/raw/capri/dat/envind/orgsoil_share_p_orgsoilori.parquet": {
    "description": "CAPRI's p_OrgSoilOri(region, item) (\"Original information related to organic soils for CAPRI NUTS2 regions (and MS aggregates)\": shares sog/soc/sof_regN2_rk and areas O/C/G/F_regN2), gdxdump of orgsoil_share.gdx, every record as dumped, converted from the gdxdump text by tools/build/convert_sources.py; read by tools/build/build_histosol.py (which leaves out the last record, as its former parser did).",

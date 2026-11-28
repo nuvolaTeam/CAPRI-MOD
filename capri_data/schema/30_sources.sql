@@ -2113,3 +2113,15 @@ CREATE TABLE src_carbon_balance_2017 (
 COMMENT ON TABLE src_carbon_balance_2017 IS 'CAPREG''s DATA2(region, item, row, "Y") of res_17<CC>.gdx: the residues'', grazing animals'' and applied manure''s carbon (CARB, 1000 t C) and the UAA (LEVL, 1000 ha), the base of reports/calc_cbalance.gms l. 215-234; written and read back by tools/build/build_carbon_balance.py';
 INSERT INTO value_units VALUES
   ('src_carbon_balance_2017', 'value', NULL, 'open', '1000 t C (CARB); 1000 ha (UAAR LEVL)');
+
+-- file: capri_data/sources/raw/capri/dat/envind/klsrp_factors_nuts2_crop.parquet
+CREATE TABLE src_klsrp_factors_nuts2_crop (
+    region VARCHAR NOT NULL,
+    crop VARCHAR NOT NULL,
+    dim VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, crop, dim)
+);
+COMMENT ON TABLE src_klsrp_factors_nuts2_crop IS 'CAPRI''s p_KLSRP(RALL, COLS, klsrpdim) of dat/envind/KLSRP_factors_NUTS2_crop.gdx (reports/def_cbalance.gms l. 1517): KLSR, KLSRP and P per NUTS 2 region and crop, every record of the project lead''s file of 28 November 2026 (23,110 records, read with the GDX library, values as stored); written and read back by tools/build/build_soil_erosion_factors.py';
+INSERT INTO value_units VALUES
+  ('src_klsrp_factors_nuts2_crop', 'value', NULL, 'open', 'KLSR, KLSRP: t per ha and year (def_cbalance.gms l. 1502); P: a factor');

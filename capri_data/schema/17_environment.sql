@@ -886,3 +886,42 @@ INSERT INTO value_units VALUES
   ('env_wintercov_inishare', 'ccefa_share', NULL, 'open', 'wintercov_inishare_2030.ccefa_share: share of the UAA'),
   ('env_wintercov_inishare', 'ini_share', NULL, 'open', 'wintercov_inishare_2030.ini_share: share of the UAA');
 
+-- file: capri_data/2017/environment/soil_erosion_klsrp.csv
+CREATE TABLE env_soil_erosion_klsrp (
+    region VARCHAR NOT NULL,
+    crop VARCHAR NOT NULL,
+    klsr DOUBLE,
+    klsrp DOUBLE,
+    PRIMARY KEY (region, crop)
+);
+COMMENT ON TABLE env_soil_erosion_klsrp IS 'CAPRI''s RUSLE factors R x K x LS (klsr) and with the support practices P (klsrp) per NUTS 2 region and crop, p_klsrp of dat/envind/KLSRP_factors_NUTS2_crop.gdx (reports/def_cbalance.gms l. 1517; JRC''s 1 km grid averaged), with the idled grassland histosols IHISGR (the smaller of GRAI''s and GRAE''s, l. 1578; IHISCR is 0 in CAPRI, l. 1577: no record); tools/build/build_soil_erosion_factors.py; capri_mod/environmental/equations/soil_erosion.py';
+INSERT INTO value_units VALUES
+  ('env_soil_erosion_klsrp', 'klsr', 'U_TonPerHa', 'capri', 'def_cbalance.gms l. 1502: in tons per ha per year'),
+  ('env_soil_erosion_klsrp', 'klsrp', 'U_TonPerHa', 'capri', 'def_cbalance.gms l. 1502: in tons per ha per year');
+
+-- file: capri_data/2017/environment/soil_erosion_cc_factors.csv
+CREATE TABLE env_soil_erosion_cc_factors (
+    country VARCHAR NOT NULL,
+    crop VARCHAR NOT NULL,
+    cc DOUBLE NOT NULL,
+    PRIMARY KEY (country, crop)
+);
+COMMENT ON TABLE env_soil_erosion_cc_factors IS 'CAPRI''s RUSLE crop cover factor per member state and crop, TABLE p_CcFactorsData (reports/def_cbalance.gms l. 1520-1566) with CAPRI''s corrections (l. 1570-1576: GRAE 0.05, MAIF 0.38, the idled histosols 0.05); tools/build/build_soil_erosion_factors.py';
+INSERT INTO value_units VALUES
+  ('env_soil_erosion_cc_factors', 'cc', 'U_ratio', 'builder', 'soil_erosion_cc_factors.cc: a factor of the soil loss (RUSLE C)');
+
+-- file: capri_data/2017/environment/soil_erosion_cm_factors.csv
+CREATE TABLE env_soil_erosion_cm_factors (
+    region VARCHAR NOT NULL,
+    ctillage DOUBLE,
+    ccover DOUBLE,
+    cresidues DOUBLE,
+    csummercover DOUBLE,
+    PRIMARY KEY (region)
+);
+COMMENT ON TABLE env_soil_erosion_cm_factors IS 'CAPRI''s RUSLE management factors per NUTS 2 region: tillage, cover and residues, TABLE p_CmFactorsData (Panagos et al. 2015; reports/def_cbalance.gms l. 1587-), and the fallows'' summer cover p_Cmsummercover (0.2, the dry regions'' own, l. 1820-); tools/build/build_soil_erosion_factors.py';
+INSERT INTO value_units VALUES
+  ('env_soil_erosion_cm_factors', 'ctillage', 'U_ratio', 'builder', 'a factor of the soil loss (RUSLE C management)'),
+  ('env_soil_erosion_cm_factors', 'ccover', 'U_ratio', 'builder', 'a factor of the soil loss (RUSLE C management)'),
+  ('env_soil_erosion_cm_factors', 'cresidues', 'U_ratio', 'builder', 'a factor of the soil loss (RUSLE C management)'),
+  ('env_soil_erosion_cm_factors', 'csummercover', 'U_ratio', 'builder', 'a factor of the soil loss (RUSLE C management)');

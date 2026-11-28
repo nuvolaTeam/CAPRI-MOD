@@ -50,7 +50,21 @@ BULK_PRODUCT_ROW = {"WHEA": "SWHE"}
 FODDER_ROW = {"FGRA": "GRAS", "FMAI": "MAIF", "FOFA": "OFAR", "FROO": "ROOF", "FCOM": "COMF", "FSGM": "SGMF",
               "FSTR": "STRA"}
 ITEMS = ("EXCRET", "MTRADE", "CH4MAN", "CO2MAN", "RUNANI", "INPGRA", "INPAPP", "CRESID", "CO2SEQ", "CO2SEQcrop",
-         "CO2SEQgrass", "CO2SOI_CRPCRP", "CO2SOI_GRSGRS")
+         "CO2SEQgrass", "CO2SOI_CRPCRP", "CO2SOI_GRSGRS", "SLOS_UAAR", "SLOS_GROF", "EROSOI_SLOS", "EROSOI_CARB")
+
+
+def unit_erosion(R: "CarbonRunData", unit: str, x: Mapping, till_on: bool) -> dict:
+    """The unit's soil erosion at the solution (equations/soil_erosion.py soil_erosion, CAPRI's %carbStep% 2): its
+    crops' levels and catch crops of the carbon balance's items x, its factors, and with the tillage options (CAPRI's
+    %ghgTechTill% 1, the options on: %ghgAbatement%) their erosion effects at the solution's shares."""
+    from capri_mod.data.definitions import capri_ms
+    from capri_mod.environmental.equations import soil_erosion as E
+    lv = {c: v for c, v in x["LEVL"].items() if c in R.D.MCACT}
+    till = None
+    if till_on and "till" in x:
+        till = {o: (R.till_co2ero.get((unit, o), 0.0), s_) for o, (s_, _ini) in x["till"].items()}
+    return E.soil_erosion(lv, float(x.get("CATC", 0.0)), R.klsrp.get(unit, {}), R.cc.get(capri_ms(unit), {}),
+                          R.cm.get(unit, {}), till)
 
 
 class CarbonRunData:
@@ -78,6 +92,20 @@ class CarbonRunData:
         leg = inp.csv("legsh_option.csv", "abatement/mitigation")
         self.legsh = {r.region: (float(r.fleg_share), float(r.nfix_rate_gras)) for r in leg.itertuples(index=False)}
         self.iyani = tuple(str(y).upper() for y in capri_set("IYANI"))
+        # CAPRI's soil erosion factors (reports/soil_erosion.gms; tools/build/build_soil_erosion_factors.py)
+        self.klsrp = defaultdict(dict)
+        for r in rows("soil_erosion_klsrp.csv"):
+            if r.klsrp == r.klsrp:
+                self.klsrp[r.region][r.crop] = float(r.klsrp)
+        self.cc = defaultdict(dict)
+        for r in rows("soil_erosion_cc_factors.csv"):
+            self.cc[r.country][r.crop] = float(r.cc)
+        self.cm = {r.region: {"ctillage": float(r.ctillage) if r.ctillage == r.ctillage else None,
+                              "ccover": float(r.ccover) if r.ccover == r.ccover else None,
+                              "cresidues": float(r.cresidues) if r.cresidues == r.cresidues else None,
+                              "csummercover": float(r.csummercover) if r.csummercover == r.csummercover else None}
+                   for r in rows("soil_erosion_cm_factors.csv")}
+        self.till_co2ero = {(r.region, str(r.technology).upper()): float(r.co2ero) for r in till.itertuples(index=False)}
 
     @classmethod
     def get(cls) -> "CarbonRunData":
@@ -183,7 +211,9 @@ def feed_by_member_state(supply_results: Mapping, feed_ms: Optional[Mapping], ms
 
 def carbon_results(supply_results: Mapping, env_df, env_module, feed_ms: Optional[Mapping], options_on: bool):
     """Region x ITEMS (1000 t C; CO2SEQ 1000 t CO2, GROF's; CO2SEQcrop, CO2SEQgrass the crops' and the grassland's
-    (GRAE, GRAI) CO2SEQ per ha, level-weighted, and the CO2SOI of CRPCRP and GRSGRS, kg CO2 per ha), or None."""
+    (GRAE, GRAI) CO2SEQ per ha, level-weighted, and the CO2SOI of CRPCRP and GRSGRS, kg CO2 per ha; the soil erosion,
+    reports/soil_erosion.gms: SLOS_UAAR kg per ha, SLOS_GROF and EROSOI_SLOS 1000 t of soil, EROSOI_CARB 1000 t C,
+    CAPRI's DATA(EROSOI, CARB), calc_cbalance.gms l. 502), or None."""
     from capri_mod.data.definitions import ANIMALS, capri_pairs
     from capri_mod.environmental.environmental_module import GWP_CH4
     if not supply_results:
@@ -208,4 +238,7 @@ def carbon_results(supply_results: Mapping, env_df, env_module, feed_ms: Optiona
                    "CO2SEQcrop": mean([a for a in seq if a not in ("GRAE", "GRAI")]),
                    "CO2SEQgrass": mean([a for a in seq if a in ("GRAE", "GRAI")]),
                    "CO2SOI_CRPCRP": b["CO2SOI"]["CRPCRP"], "CO2SOI_GRSGRS": b["CO2SOI"]["GRSGRS"]}
+        er = unit_erosion(R, u, x, options_on)
+        rows[u].update({"SLOS_UAAR": er["UAAR_SLOS"], "SLOS_GROF": er["GROF_SLOS"], "EROSOI_SLOS": er["EROSOI_SLOS"],
+                        "EROSOI_CARB": er["EROSOI_CARB"]})
     return pd.DataFrame(rows).T[list(ITEMS)] if rows else None

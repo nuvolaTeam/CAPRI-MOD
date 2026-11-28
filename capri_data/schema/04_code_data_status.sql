@@ -12,6 +12,10 @@ CREATE TABLE code_data_status (
     PRIMARY KEY (file, scope, value)
 );
 INSERT INTO code_data_status VALUES
+  ('capri_mod/environmental/equations/soil_erosion.py', 'p_Cmcovfactor', 0.8, 'capri', 'keep', 'gams/reports/soil_erosion.gms l. 120-121', 'the catch crops'' winter cover factor 0.8 (Panagos et al. 2015, CAPRI''s comment l. 61-63)'),
+  ('capri_mod/environmental/equations/soil_erosion.py', 'p_Cmfactor_fallow', 0.2, 'capri', 'keep', 'gams/reports/soil_erosion.gms l. 152-154', 'the fallows'' smallest management factor, 0.2 (CAPRI''s comment l. 149-150: as temporary grassland)'),
+  ('capri_mod/environmental/equations/soil_erosion.py', 'p_carbErosion', 0.02, 'capri', 'keep', 'gams/reports/soil_erosion.gms l. 376-379', 'the carbon share of the eroded arable soil, 2% (3% humus, 2/3 carbon: CAPRI''s comment l. 373-375)'),
+  ('capri_mod/environmental/equations/soil_erosion.py', 'p_carbErosion', 0.04, 'capri', 'keep', 'gams/reports/soil_erosion.gms l. 376-379', 'the carbon share of the eroded grassland soil, 4% (6% humus)'),
   ('capri_mod/supply/equations/leg_share.py', 'othImpact_CO2SEQ_LegSh', 0.05, 'capri', 'keep', 'gams/envind/leg_share.gms l. 80-83', 'the grassland fixation rate the full effect starts from (5%)'),
   ('capri_mod/supply/equations/leg_share.py', 'othImpact_CO2SEQ_LegSh', 0.2, 'capri', 'keep', 'gams/envind/leg_share.gms l. 80-83', 'the legume share of the maximum potential, 20%'),
   ('capri_mod/supply/equations/leg_share.py', 'othImpact_CO2SEQ_LegSh', 0.4, 'capri', 'keep', 'gams/envind/leg_share.gms l. 80-83', 'the soil carbon of a higher legume share, 0.4 t C per ha and year (Animal Change D 7.3, CAPRI''s comment l. 75-77)'),
