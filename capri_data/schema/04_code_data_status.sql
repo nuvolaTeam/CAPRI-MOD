@@ -1171,6 +1171,7 @@ INSERT INTO code_data_status VALUES
   ('capri_mod/units.py', 'M_NH3_N', 14.0, 'physical', 'keep', NULL, 'nitrogen in a mole of NH3'),
   ('capri_mod/units.py', 'M_CO2', 44.0, 'physical', 'keep', NULL, 'molar mass of CO2 (44/28 converts urea N to CO2, gases.gms (17))'),
   ('capri_mod/units.py', 'M_UREA_N', 28.0, 'physical', 'keep', NULL, 'nitrogen in a mole of urea, 2 x 14'),
+  ('capri_mod/units.py', 'M_C', 12.0, 'physical', 'keep', NULL, 'molar mass of carbon (44/12 converts C to CO2, calc_lulucf_carbon.gms)'),
   ('capri_mod/supply/fertilisation.py', 'FertilisationBlock.tiered_surplus_target', 0.25, 'literature', 'keep', 'JRC121368 tiered surplus rule (sect. 4.3.4 as cited in policy_module.py)', '25% cut on the first 50 kg N/ha'),
   ('capri_mod/supply/fertilisation.py', 'FertilisationBlock.tiered_surplus_target', 0.75, 'literature', 'keep', 'JRC121368 tiered surplus rule (sect. 4.3.4 as cited in policy_module.py)', '75% cut on 100-150 kg N/ha'),
   ('capri_mod/supply/fertilisation.py', 'FertilisationBlock.tiered_surplus_target', 50.0, 'literature', 'keep', 'JRC121368 tiered surplus rule (sect. 4.3.4 as cited in policy_module.py)', 'tier bounds 50 and 100 kg N/ha'),

@@ -1,0 +1,14 @@
+code,text
+Other,Other Land use
+forest_tot,Forest total
+cropland_tot,Cropland total
+grassland_tot,Grassland total
+forest_ab30,Forest with more than 30% canopy cover
+forest_be30,Forest with less than 30% canopy cover
+cropland_per,Cropland perennial
+cropland,Cropland annual
+grassland,Grassland
+shrubland,Shrubland
+wetland,Wetlands
+settlement,Settlement
+any_lu,any landuse

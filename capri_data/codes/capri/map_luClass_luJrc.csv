@@ -1,0 +1,16 @@
+luclass,lujrc,level
+FORE,forest_tot,aggregJRC
+FORE,forest_ab30,disaggJRC
+FORE,forest_be30,disaggJRC
+ARTIF,settlement,aggregJRC
+ARTIF,settlement,disaggJRC
+CROP,cropland_tot,aggregJRC
+CROP,cropland_per,disaggJRC
+CROP,cropland,disaggJRC
+WETLND,wetland,aggregJRC
+WETLND,wetland,disaggJRC
+GRSLND,grassland_tot,aggregJRC
+GRSLND,grassland,disaggJRC
+GRSLND,shrubland,disaggJRC
+RESLND,Other,aggregJRC
+RESLND,Other,disaggJRC

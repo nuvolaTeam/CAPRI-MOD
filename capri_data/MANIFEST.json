@@ -5931,6 +5931,36 @@
     "builder": "build_code_lists (not in the trace yet)"
    }
   },
+  "capri_data/codes/capri/LUC.csv": {
+   "description": "CAPRI LUC: the land transitions between two different classes (sets.gms), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 30,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/LUC_fromLU_toLU1.csv": {
+   "description": "CAPRI LUC_fromLU_toLU1: each transition and its initial and final class (sets.gms), as CAPRI's run built it",
+   "kind": "structure",
+   "rows": 36,
+   "columns": 3,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/LUCpos.csv": {
+   "description": "CAPRI LUCpos: the land transitions between the six classes, remaining classes included (sets.gms), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 36,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
   "capri_data/codes/capri/MAACT.csv": {
    "description": "CAPRI MAACT(PACT), animal activities in the supply model",
    "kind": "structure",
@@ -6877,6 +6907,36 @@
     "builder": "build_code_lists (not in the trace yet)"
    }
   },
+  "capri_data/codes/capri/climzone.csv": {
+   "description": "CAPRI climzone: the IPCC climate zones of the LULUCF carbon data (envind/lulucf_carbon_decl.gms), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 10,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/crfCarbonBurn.csv": {
+   "description": "CAPRI crfCarbonBurn: the UNFCCC CRF burning coefficients per ha burnt (envind/crf_data_declaration.gms), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 3,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/cropC_to_landAgg.csv": {
+   "description": "CAPRI cropC_to_landAgg: each crop and its land aggregate ARAC, FRUN, GRAS, TCRP, TGRS (sets.gms; envind/calc_lulucf_carbon.gms l. 65-68), as CAPRI's run built it",
+   "kind": "structure",
+   "rows": 75,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
   "capri_data/codes/capri/cropDivGrps_mCact.csv": {
    "description": "CAPRI cropDivGrps_mCact: the crop-diversification group of each annual crop (sets.gms)",
    "kind": "structure",
@@ -6889,6 +6949,26 @@
   },
   "capri_data/codes/capri/fibreRichFeed.csv": {
    "description": "CAPRI fibreRichFeed: the fibre-rich feeds (sets.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 3,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/ghgBioHisBur.csv": {
+   "description": "CAPRI ghgBioHisBur: the items of p_BioHisBur and v_BioHisBur: the biomass CO2, the forest correction factors' rows, the burning and the histosols' gases (supply/def_supply_model_par.gms), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 9,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/ghgburn.csv": {
+   "description": "CAPRI ghgburn: the burning gases of the transitions CO2BUR, CH4BUR, N2OBUR (envind/lulucf_carbon_decl.gms), as CAPRI's run built it, in CAPRI's set order",
    "kind": "structure",
    "rows": 3,
    "columns": 2,
@@ -6927,6 +7007,76 @@
     "builder": "build_code_lists (not in the trace yet)"
    }
   },
+  "capri_data/codes/capri/luClass.csv": {
+   "description": "CAPRI luClass: the IPCC land use classes of the LULUCF accounts (envind/lulucf_carbon_decl.gms; FORE, ARTIF, CROP, WETLND, GRSLND, RESLND), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 6,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/luClassAgr.csv": {
+   "description": "CAPRI luClassAgr: cropland and grassland, the classes whose biomass and soil carbon the supply model computes (supply/set_miti_bounds.gms l. 761-766), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 2,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/luClassMain.csv": {
+   "description": "CAPRI luClassMain: forest, cropland and grassland, the classes with soil carbon data (envind/lulucf_carbon_decl.gms), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 3,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/luJRC.csv": {
+   "description": "CAPRI luJRC: JRC's land use classes of the FAO and JRC carbon data (envind/lulucf_carbon_decl.gms), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 13,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/luc_from_luClass.csv": {
+   "description": "CAPRI luc_from_luClass: each transition and its initial class, and its initial class's INI label (sets.gms; the supply model's e_luClassInitial), as CAPRI's run built it",
+   "kind": "structure",
+   "rows": 72,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/luc_to_luClass.csv": {
+   "description": "CAPRI luc_to_luClass: each transition and its final class (sets.gms; the supply model's e_luClassFinal), as CAPRI's run built it",
+   "kind": "structure",
+   "rows": 36,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/mainluc.csv": {
+   "description": "CAPRI mainluc: the transitions among forest, cropland and grassland (sets.gms; the soil carbon of the supply model's GWPCO2SOI_), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 9,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
   "capri_data/codes/capri/manuType_to_atModel.csv": {
    "description": "CAPRI manuType_to_atModel: each MITERRA manure type and its animal types (envind/ammo.gms l. 202-203)",
    "kind": "structure",
@@ -6937,10 +7087,40 @@
     "builder": "build_code_lists (not in the trace yet)"
    }
   },
+  "capri_data/codes/capri/map_ghgburn_crfCarbonBurn.csv": {
+   "description": "CAPRI map_ghgburn_crfCarbonBurn: each burning gas and its CRF coefficient (envind/calc_lulucf_carbon.gms l. 571-574), as CAPRI's run built it",
+   "kind": "structure",
+   "rows": 3,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/map_luClass_luJrc.csv": {
+   "description": "CAPRI map_luClass_luJrc: each IPCC class and its JRC classes, as JRC's aggregate (aggregJRC) or its parts (disaggJRC) (envind/lulucf_carbon_decl.gms), as CAPRI's run built it",
+   "kind": "structure",
+   "rows": 15,
+   "columns": 3,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
   "capri_data/codes/capri/ms_to_country.csv": {
    "description": "CAPRI ms_to_country: each member state and its MITERRA country (envind/sets_ammo.gms)",
    "kind": "structure",
    "rows": 35,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/noLUC.csv": {
+   "description": "CAPRI noLUC: the classes remaining themselves (sets.gms), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 6,
    "columns": 2,
    "origin": {
     "nature": "capri",
@@ -6974,6 +7154,16 @@
    "description": "CAPRI setfPact: the set-aside and fallow activities (sets.gms, capmod/load_base_data_and_trends.gms), in CAPRI's set order",
    "kind": "structure",
    "rows": 5,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/soil_item.csv": {
+   "description": "CAPRI soil_item: the soil carbon items area, climSh, SOC (envind/lulucf_carbon_decl.gms), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 3,
    "columns": 2,
    "origin": {
     "nature": "capri",

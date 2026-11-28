@@ -1187,6 +1187,7 @@ INSERT INTO code_data VALUES
   ('capri_mod/supply/regional_supply/region_build.py', 'RegionBuildBlock._techn_mix_for', 2030.0, 1, '205', 'if str(getattr(self, "pmp_source", "capri2030")) != "capri2030" or _inputs.market_year(d) != 2030:'),
   ('capri_mod/supply/techn_mix.py', 'TechnMixBlock._mix_columns', -0.5, 2, '146,147', 'up = np.zeros(Aa.shape[1]); up[k] = 1.0; up[j] = -0.5'),
   ('capri_mod/units.py', 'MJ_PER_MCAL', 4.1868, 1, '14', 'MJ_PER_MCAL = 4.1868'),
+  ('capri_mod/units.py', 'M_C', 12.0, 1, '23', 'M_C = 12.0'),
   ('capri_mod/units.py', 'M_CO2', 44.0, 1, '20', 'M_CO2 = 44.0'),
   ('capri_mod/units.py', 'M_N2O', 44.0, 1, '10', 'M_N2O = 44.0'),
   ('capri_mod/units.py', 'M_N2O_N', 28.0, 1, '12', 'M_N2O_N = 28.0'),

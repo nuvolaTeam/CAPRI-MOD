@@ -765,6 +765,81 @@ COMMENT ON TABLE capri_cols IS 'CAPRI COLS, the column items of its data and res
 CREATE TABLE capri_rows (code VARCHAR PRIMARY KEY, text VARCHAR);
 COMMENT ON TABLE capri_rows IS 'CAPRI ROWS, the row items of its data and results arrays DATA and DATAOUT (sets.gms)';
 
+-- file: capri_data/codes/capri/luClass.csv
+CREATE TABLE capri_luclass (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_luclass IS 'CAPRI luClass: the IPCC land use classes of the LULUCF accounts (envind/lulucf_carbon_decl.gms; FORE, ARTIF, CROP, WETLND, GRSLND, RESLND), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/luJRC.csv
+CREATE TABLE capri_lujrc (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_lujrc IS 'CAPRI luJRC: JRC''s land use classes of the FAO and JRC carbon data (envind/lulucf_carbon_decl.gms), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/climzone.csv
+CREATE TABLE capri_climzone (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_climzone IS 'CAPRI climzone: the IPCC climate zones of the LULUCF carbon data (envind/lulucf_carbon_decl.gms), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/LUCpos.csv
+CREATE TABLE capri_lucpos (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_lucpos IS 'CAPRI LUCpos: the land transitions between the six classes, remaining classes included (sets.gms), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/LUC.csv
+CREATE TABLE capri_luc (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_luc IS 'CAPRI LUC: the land transitions between two different classes (sets.gms), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/noLUC.csv
+CREATE TABLE capri_noluc (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_noluc IS 'CAPRI noLUC: the classes remaining themselves (sets.gms), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/mainluc.csv
+CREATE TABLE capri_mainluc (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_mainluc IS 'CAPRI mainluc: the transitions among forest, cropland and grassland (sets.gms; the soil carbon of the supply model''s GWPCO2SOI_), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/luClassMain.csv
+CREATE TABLE capri_luclassmain (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_luclassmain IS 'CAPRI luClassMain: forest, cropland and grassland, the classes with soil carbon data (envind/lulucf_carbon_decl.gms), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/luClassAgr.csv
+CREATE TABLE capri_luclassagr (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_luclassagr IS 'CAPRI luClassAgr: cropland and grassland, the classes whose biomass and soil carbon the supply model computes (supply/set_miti_bounds.gms l. 761-766), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/ghgburn.csv
+CREATE TABLE capri_ghgburn (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_ghgburn IS 'CAPRI ghgburn: the burning gases of the transitions CO2BUR, CH4BUR, N2OBUR (envind/lulucf_carbon_decl.gms), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/crfCarbonBurn.csv
+CREATE TABLE capri_crfcarbonburn (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_crfcarbonburn IS 'CAPRI crfCarbonBurn: the UNFCCC CRF burning coefficients per ha burnt (envind/crf_data_declaration.gms), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/soil_item.csv
+CREATE TABLE capri_soil_item (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_soil_item IS 'CAPRI soil_item: the soil carbon items area, climSh, SOC (envind/lulucf_carbon_decl.gms), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/ghgBioHisBur.csv
+CREATE TABLE capri_ghgbiohisbur (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_ghgbiohisbur IS 'CAPRI ghgBioHisBur: the items of p_BioHisBur and v_BioHisBur: the biomass CO2, the forest correction factors'' rows, the burning and the histosols'' gases (supply/def_supply_model_par.gms), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/map_ghgburn_crfCarbonBurn.csv
+CREATE TABLE capri_map_ghgburn_crfcarbonburn (ghgburn VARCHAR NOT NULL, crfcarbonburn VARCHAR NOT NULL, PRIMARY KEY (ghgburn, crfcarbonburn));
+COMMENT ON TABLE capri_map_ghgburn_crfcarbonburn IS 'CAPRI map_ghgburn_crfCarbonBurn: each burning gas and its CRF coefficient (envind/calc_lulucf_carbon.gms l. 571-574), as CAPRI''s run built it';
+
+-- file: capri_data/codes/capri/luc_to_luClass.csv
+CREATE TABLE capri_luc_to_luclass (lucpos VARCHAR NOT NULL, luclass VARCHAR NOT NULL, PRIMARY KEY (lucpos, luclass));
+COMMENT ON TABLE capri_luc_to_luclass IS 'CAPRI luc_to_luClass: each transition and its final class (sets.gms; the supply model''s e_luClassFinal), as CAPRI''s run built it';
+
+-- file: capri_data/codes/capri/luc_from_luClass.csv
+CREATE TABLE capri_luc_from_luclass (lucpos VARCHAR NOT NULL, luclass VARCHAR NOT NULL, PRIMARY KEY (lucpos, luclass));
+COMMENT ON TABLE capri_luc_from_luclass IS 'CAPRI luc_from_luClass: each transition and its initial class, and its initial class''s INI label (sets.gms; the supply model''s e_luClassInitial), as CAPRI''s run built it';
+
+-- file: capri_data/codes/capri/cropC_to_landAgg.csv
+CREATE TABLE capri_cropc_to_landagg (cols VARCHAR NOT NULL, landuseagg VARCHAR NOT NULL, PRIMARY KEY (cols, landuseagg));
+COMMENT ON TABLE capri_cropc_to_landagg IS 'CAPRI cropC_to_landAgg: each crop and its land aggregate ARAC, FRUN, GRAS, TCRP, TGRS (sets.gms; envind/calc_lulucf_carbon.gms l. 65-68), as CAPRI''s run built it';
+
+-- file: capri_data/codes/capri/map_luClass_luJrc.csv
+CREATE TABLE capri_map_luclass_lujrc (luclass VARCHAR NOT NULL, lujrc VARCHAR NOT NULL, level VARCHAR NOT NULL, PRIMARY KEY (luclass, lujrc, level));
+COMMENT ON TABLE capri_map_luclass_lujrc IS 'CAPRI map_luClass_luJrc: each IPCC class and its JRC classes, as JRC''s aggregate (aggregJRC) or its parts (disaggJRC) (envind/lulucf_carbon_decl.gms), as CAPRI''s run built it';
+
+-- file: capri_data/codes/capri/LUC_fromLU_toLU1.csv
+CREATE TABLE capri_luc_fromlu_tolu1 (lucpos VARCHAR NOT NULL, luclass VARCHAR NOT NULL, luclass1 VARCHAR NOT NULL, PRIMARY KEY (lucpos, luclass, luclass1));
+COMMENT ON TABLE capri_luc_fromlu_tolu1 IS 'CAPRI LUC_fromLU_toLU1: each transition and its initial and final class (sets.gms), as CAPRI''s run built it';
 -- file: capri_data/codes/results_items.csv
 CREATE TABLE results_items (
     block VARCHAR NOT NULL,

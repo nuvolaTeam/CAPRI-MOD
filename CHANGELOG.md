@@ -667,6 +667,20 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   the fixed point compares the unbounded solves, as written before the default changed: market.bounds "none" there
   (with the bounds, "ipopt" takes CAPRI's second solve, a least-infeasibility IPOPT solve of the whole market, over an
   hour); 14 passed in 12 minutes on this machine.
+- **The LULUCF block's inputs and coefficients in CAPRI's form (28 November 2026; register K189, the project lead's
+  order of 27 November 21:59):** (1) CAPMOD's 8 LULUCF inputs (capmod.gms l. 592, 797: lulucf_parameter_sup.gdx and
+  _mrk.gdx, sent by the project lead) as CSV (tools/build/build_lulucf_parameters.py -> environment/lulucf_*.csv, the
+  union of the two files, which agree on every common key). (2) envind/calc_lulucf_carbon.gms's per-hectare parameters
+  (capri_mod/environmental/equations/calc_lulucf_carbon.py, one function per CAPRI statement block): the climate
+  shares, the land use shares, the biomass stocks and CO2 per ha, forest management's CO2, the forest correction
+  factors, the soil organic carbon and its stock change factors, the burning and the histosols' gases; CAPRI's LULUCF
+  sets as code lists (tools/build/build_code_lists.py). Checked against CAPRI's run: the 45 market regions' derived
+  values in sim_ini_21730 (p_sharClimLuJRC 3,012, p_soilCarbon 3,085, p_SOCfactor 1,008, p_BioHisBur 668 records)
+  from the market file's inputs, every record equal within 6.4e-16 relative (tools/check/check_calc_lulucf_carbon.py).
+  GAMS's assignments read the assigned symbol's values from before the statement; the any_lu completion reproduces
+  CAPRI's records only so. Not yet used by the model's run (the LULUCF rows as accounts are the next step). A point for
+  the project lead: CAPRI converts the histosols' CH4 factors with 44/12. Tests: test_lulucf_parameters.py (9),
+  test_calc_lulucf_carbon.py (10).
 - **K216: NECR's 2030 premium (28 November 2026):** CAPRI's 2030 reference pays NECR a premium in 119 units (51.69 EUR
   million in the model's 2017 money; Denmark 233.94 per ha), which the model's 2030 premiums had left out (they took
   the 2017 table's columns). NECR's column at 2030 and its scheme shares rebuilt; NECR is fixed, so only its income and

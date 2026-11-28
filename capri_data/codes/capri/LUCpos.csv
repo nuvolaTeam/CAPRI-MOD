@@ -1,0 +1,37 @@
+code,text
+CRPFOR,Cropland converted to forest land
+GRSFOR,Grassland converted to forest land
+WETFOR,Wetlands converted to forest land
+ARTFOR,Artificial area converted to forest land
+RESFOR,Residual land converted to forest land
+FORCRP,Forest land converted to cropland
+GRSCRP,Grassland converted to cropland
+WETCRP,Wetlands converted to cropland
+ARTCRP,Artificial area converted to cropland
+RESCRP,Residual land converted to cropland
+FORGRS,Forest land converted to grassland
+CRPGRS,Cropland converted to grassland
+WETGRS,Wetlands converted to grassland
+ARTGRS,Artificial area converted to grassland
+RESGRS,Residual land converted to grassland
+FORWET,Forest land converted to Wetlands
+CRPWET,Cropland converted to Wetlands
+GRSWET,Grassland converted to Wetlands
+ARTWET,Artificial area converted to Wetlands
+RESWET,Residual land converted to Wetlands
+FORART,Forest land converted to artificial area
+CRPART,Cropland converted to artificial area
+GRSART,Grassland converted to artificial area
+WETART,Wetlands converted to artificial area
+RESART,Residual land converted to artificial area
+FORRES,Forest land converted to residual land
+CRPRES,Cropland converted to residual land
+GRSRES,Grassland converted  to residual land
+WETRES,Wetlands converted to residual land
+ARTRES,Artificial area converted to residual land
+FORFOR,Forest land remaining forest land
+CRPCRP,Cropland remaining cropland
+GRSGRS,Grassland remaining grassland
+WETWET,Wetlands remaining Wetlands
+ARTART,Artificial area remaining artificial area
+RESRES,Residual land remaining residual land
