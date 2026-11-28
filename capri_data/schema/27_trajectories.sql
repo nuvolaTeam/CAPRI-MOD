@@ -85,6 +85,7 @@ CREATE TABLE traj_capri_cap_premium_2030 (
     SHGM DOUBLE,
     SOWS DOUBLE,
     TWIN DOUBLE,
+    NECR DOUBLE,                           -- the new energy crops (no base-year column; KNOWN_ISSUES K216)
     PRIMARY KEY (region)
 );
 COMMENT ON TABLE traj_capri_cap_premium_2030 IS 'CAPRI''s 2030 prices and premiums for the model''s 2030 baseline, in 2017 money. (tools/build/build_price_trajectory_2030.py)';
@@ -167,6 +168,7 @@ INSERT INTO value_units VALUES
   ('traj_capri_cap_premium_2030', 'SHGM', NULL, 'open', 'capri_cap_premium_2030.SHGM: unit to be established'),
   ('traj_capri_cap_premium_2030', 'SOWS', NULL, 'open', 'capri_cap_premium_2030.SOWS: unit to be established'),
   ('traj_capri_cap_premium_2030', 'TWIN', NULL, 'open', 'capri_cap_premium_2030.TWIN: unit to be established'),
+  ('traj_capri_cap_premium_2030', 'NECR', 'U_EuPerHa', 'builder', 'CAPRI''s 2030 PRME of NECR per ha (the ported premium module, as the other crops), 2017 money'),
   ('traj_capri_cap_premium_2030', 'VSET', NULL, 'open', 'capri_cap_premium_2030.VSET: unit to be established');
 
 -- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_price_ratios_2030.csv

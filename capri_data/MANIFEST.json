@@ -4749,7 +4749,7 @@
    "vintage": "2030",
    "domain": "policy",
    "status": "live",
-   "rows": 10409,
+   "rows": 10528,
    "columns": 9,
    "units": "to be established (value_units: open)",
    "read_by_model": [
@@ -4767,7 +4767,7 @@
    "vintage": "2030",
    "domain": "policy",
    "status": "live",
-   "rows": 10092,
+   "rows": 10211,
    "columns": 8,
    "units": "to be established (value_units: open)",
    "read_by_model": [
@@ -5272,8 +5272,8 @@
    "description": "CAPRI's 2030 prices and premiums for the model's 2030 baseline, in 2017 money. (tools/build/build_price_trajectory_2030.py)",
    "kind": "coefficients",
    "rows": 250,
-   "columns": 80,
-   "units": "to be established (value_units: open)",
+   "columns": 81,
+   "units": "U_EuPerHa",
    "read_by_model": [
     "capri_mod/projection/prices.py"
    ],

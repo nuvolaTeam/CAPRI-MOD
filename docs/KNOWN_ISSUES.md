@@ -33,10 +33,11 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K206](#k206) | The ported baseline feed calibration ends at a slightly worse local optimum than CAPRI's in five countries (PT, TUR, BG, ES, CZ); every coefficient within 1% of CAPRI's | open (25 November 2026) |
 | [K211](#k211) | The model has no straw balance: CAPRI values the straw at zero at its 2030 reference too (its straw balance slack, the dual 0 in every region), so only a scenario in which the straw becomes scarce would differ | open (narrowed 26 November 2026): the balance's port, if a scenario needs it |
 
-## Resolved (195)
+## Resolved (196)
 
 | # | Issue | Status |
 |---|---|---|
+| [K216](#k216) | NECR had no 2030 premium: CAPRI's 2030 reference pays it in 119 units (51.7 EUR million in 2017 money), the model's 2030 premiums took the columns of the 2017 table, which has no NECR | fixed (28 November 2026): NECR's column at 2030, CAPRI's values; its scheme shares |
 | [K215](#k215) | The 2017 young-animal tables' base net exports counted the suckler cows' and the heifers' heads as 0 (the herd table read by the model's names where it holds CAPRI's) | fixed (28 November 2026): read by the herd table's columns; no model code reads the field |
 | [K214](#k214) | The builders' EU-wide fallbacks (medians, averages) were taken over the units of the setting run.supply_countries_outside_eu, so the default's 250 units of 24 November 2026 would have moved them on a rebuild while the data files kept those of the 221 units (CAPRI's reference trajectory: 136 of 143 EU growth factors) | fixed (27 November 2026): a fixed list, the EU's units and Norway's |
 | [K213](#k213) | The fodder activities' income was above CAPRI's at the 2030 reference (mini-EU baseline: 1,684 EUR million, 4.4% of the income): the margin carries the fodder crops' output at the base year's price, CAPRI's simulations at PSHW x (1 - p_onFarmShare) | fixed (26 November 2026): the output at CAPRI's UVAG(FODDO), FODDMARKUP 0 as CAPRI's runs (the markups a question for Bonn); the 20 units' MGVA 38,386 against CAPRI's 38,358 |
@@ -4444,6 +4445,26 @@ unit).
   the model's solution
 - **In 9t:** -
 - **Status:** **fixed** (the straw: K211; the crops' residue nutrients: K212)
+
+<a id="k216"></a>
+### K216: NECR without its 2030 premium (found and fixed 28 November 2026)
+
+Found by the builders' rerun after the NECR port (7ca9288; KNOWN_ISSUES K138): build_cap_ceilings_2030.py wrote NECR's
+scheme shares (CAPRI's reference has NECR's premium), but the model's 2030 premium per crop
+(trajectories/capri_cap_premium_2030.csv, build_price_trajectory_2030.py, and the projection's premium step,
+capri_mod/projection/prices.py) took the columns of the 2017 table (cap_premium_activity.csv), which has no NECR
+(CAPREG has none), so NECR's premium was 0. CAPRI's 2030 reference (res_2_1730greendeal_refdefaulta) pays NECR in 119
+units: the EU's NECR area x premium 66.0 EUR million in 2030 money, 51.69 in 2017 money; Denmark 298.79 EUR per ha (2030
+money) on 99.6 kha. Pillar one, with national payments in the Czech units (DPNAT 3%).
+
+Fixed: the builder gives the model's crops without a 2017 column a column of their own (NECR's 2030 premium from the
+ported premium module, as the other crops': Denmark 233.94 EUR per ha in 2017 money, CAPRI's 298.79 / 1.2772), the
+projection's premium step adds it; the premium shares' NECR rows (premium_scheme_shares_2030.csv,
+premium_output_shares_2030.csv: 119 rows each) rebuilt. NECR is a fixed crop, so its premium changes no solution, only
+its income and the premium accounts. The NECR port left out three more rebuilds, done here too: the 2017 tables
+(nutrients_regional, crop_premium, variable_costs, yields) and labour_coef leave NECR out, as CAPREG and CAPRI's 2030
+reference have no data of it there (no LABT), and their builders now say so (they had written empty NECR columns on a
+rebuild).
 
 <a id="k215"></a>
 ### K215: The 2017 young-animal tables' base net exports without suckler cows and heifers (found and fixed 28 November 2026)

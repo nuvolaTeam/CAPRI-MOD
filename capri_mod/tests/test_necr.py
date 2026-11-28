@@ -43,3 +43,20 @@ def test_necr_takes_ocros_unit_value():
     assert p["NECR"] == 1364.28 and p["SWHE"] == 180.0 and p["GRAE"] == 30.0
     p = UVAG_PACT_TO_Y(pd.Series({"OCRO": 1364.28, "NECR": 999.0}))
     assert p["NECR"] == 999.0
+
+
+def test_necr_has_capris_2030_premium():
+    """KNOWN_ISSUES K216: CAPRI's 2030 reference pays NECR a premium (PRME; pillar one, with national payments in some member states) in 119 units; Denmark's
+    298.788732117113 EUR per ha in 2030 money (res_2_1730greendeal_refdefaulta), 233.94 in the model's 2017 money (the
+    ported premium module at CAPRI's trend levels, build_price_trajectory_2030.py); the EU's NECR area x premium 51.69
+    EUR million (2017 money) in both."""
+    root = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730"
+    p = pd.read_csv(root / "trajectories" / "capri_cap_premium_2030.csv", index_col=0)["NECR"]
+    assert p["DK000000"] == pytest.approx(233.9374886081534, rel=1e-12)
+    assert p["DK000000"] == pytest.approx(298.788732117113 / 1.2772, rel=2e-5)
+    a = pd.read_csv(NECR_2030, index_col=0)["levl_kha"]
+    assert float((a * p.reindex(a.index)).sum()) / 1000 == pytest.approx(51.69, abs=0.01)
+    s = pd.read_csv(root / "policy" / "premium_scheme_shares_2030.csv")
+    n = s[s.activity == "NECR"]
+    sh = n[["DPPIL1", "DPRD_LFA", "DPRD_N2K", "DPAE", "DPNAT"]].sum(axis=1)
+    assert len(n) == 119 and (abs(sh - 1.0) < 1e-9).all() and n["DPPIL1"].median() == 1.0   # pillar one; DPNAT in CZ

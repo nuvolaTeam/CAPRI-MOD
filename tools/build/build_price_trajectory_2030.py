@@ -214,13 +214,17 @@ def main() -> None:
         n = mr.national_code(reg)
         return n if n in p30.index else None
 
-    capn = pd.DataFrame(index=cap.index, columns=cap.columns, dtype=float)
+    # the model's crops without a base-year premium column (NECR, which CAPREG does not have in 2017: no level, no
+    # premium; KNOWN_ISSUES K216, until 28 November 2026 left out, so its 2030 premium too) take a column of their own
+    from capri_mod.data.definitions import CROPS as _CROPS
+    cols = list(cap.columns) + [c for c in _CROPS if c not in cap.columns and COLMAP.get(c, c) in p30.columns]
+    capn = pd.DataFrame(index=cap.index, columns=cols, dtype=float)
     for reg in cap.index:
         src = source(reg)
         if src is None or (_national_code(src)) not in defl and mr.national_code(reg) not in defl:
             continue
         df_ = defl.get(mr.national_code(reg), defl.get(_national_code(src)))
-        for col in cap.columns:
+        for col in cols:
             a = COLMAP.get(col, col)
             v = p30.at[src, a] if a in p30.columns else float("nan")
             if pd.notna(v):

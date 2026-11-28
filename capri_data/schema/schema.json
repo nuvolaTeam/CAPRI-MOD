@@ -41897,7 +41897,9 @@
     ],
     "builders": [],
     "checks": [],
-    "tests": []
+    "tests": [
+     "capri_mod/tests/test_necr.py"
+    ]
    }
   },
   "pol_premium_settings": {
@@ -67397,6 +67399,11 @@
      "name": "TWIN",
      "type": "DOUBLE",
      "not_null": false
+    },
+    {
+     "name": "NECR",
+     "type": "DOUBLE",
+     "not_null": false
     }
    ],
    "primary_key": [
@@ -67633,6 +67640,12 @@
      "unit": null,
      "status": "open",
      "basis": "capri_cap_premium_2030.MODU: unit to be established"
+    },
+    {
+     "item": "NECR",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "CAPRI's 2030 PRME of NECR per ha (the ported premium module, as the other crops), 2017 money"
     },
     {
      "item": "NURS",
@@ -67896,6 +67909,7 @@
     "checks": [],
     "tests": [
      "capri_mod/tests/test_entitlement_money.py",
+     "capri_mod/tests/test_necr.py",
      "capri_mod/tests/test_premium_baseline_2030.py"
     ]
    }

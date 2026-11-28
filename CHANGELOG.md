@@ -667,6 +667,10 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   the fixed point compares the unbounded solves, as written before the default changed: market.bounds "none" there
   (with the bounds, "ipopt" takes CAPRI's second solve, a least-infeasibility IPOPT solve of the whole market, over an
   hour); 14 passed in 12 minutes on this machine.
+- **K216: NECR's 2030 premium (28 November 2026):** CAPRI's 2030 reference pays NECR a premium in 119 units (51.69 EUR
+  million in the model's 2017 money; Denmark 233.94 per ha), which the model's 2030 premiums had left out (they took
+  the 2017 table's columns). NECR's column at 2030 and its scheme shares rebuilt; NECR is fixed, so only its income and
+  the premium accounts change. The 2017 builders and labour_coef leave NECR out, as CAPRI's data have none there.
 - **K215: the 2017 young-animal tables' base net exports with the suckler cows and heifers (28 November 2026):**
   tools/build/build_young_animals.py read the raw herd table (CAPRI's SCOW, HEIF) by the model's names, so those heads
   were 0 in base_net_export; read by the table's columns now. The field is read by no model code: no run changes.

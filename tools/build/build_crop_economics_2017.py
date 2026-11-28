@@ -117,7 +117,9 @@ def main(dump_dir: Path):
     # file. Columns: the model's crops and animals in definitions' order; prices: CAPRI's extract with the model's
     # columns, the four animal columns first from build_capri_base.intensive_values (its rule, unchanged), then the
     # crops below
-    cols = list(D.CROPS) + list(D.ANIMALS)
+    # (NECR has no data in CAPREG's base year, its level and output are the simulation year's: necr_2030.csv; KNOWN_ISSUES
+    # K138; the schema's unit rules of these tables leave it out the same way, 10_supply_2017.sql)
+    cols = [c for c in D.CROPS if c != "NECR"] + list(D.ANIMALS)
     yields = pd.DataFrame(index=pd.Index(regs, name="region"), columns=cols, dtype=float)
     costs = pd.DataFrame(index=pd.Index(regs, name="region"), columns=cols, dtype=float)
     ext = read_source(PRICES_EXTRACT, index_col=0)
@@ -137,7 +139,7 @@ def main(dump_dir: Path):
     for c in SG.ACTS:
         costs[c] = sg[c].reindex(regs)
     cmap = crop_codes()
-    crops = [c for c in cmap if c in yields.columns or c in costs.columns]
+    crops = [c for c in cmap if (c in yields.columns or c in costs.columns) and c != "NECR"]
     prem = pd.DataFrame(0.0, index=areas.index, columns=crops)
     n_reg = n_nat = 0
     for reg in areas.index:

@@ -178,7 +178,8 @@ def main(dump_dir: Path):
     land = pd.DataFrame(index=pd.Index(regs, name="region"), columns=LAND_COLS, dtype=float)
     herds = pd.DataFrame(index=pd.Index(regs), columns=HERD_COLS, dtype=float)
     # (land_availability's OTHER_AG, of unknown origin and written by no builder, was dropped 27 October 2026)
-    nutrients = pd.DataFrame(index=pd.Index(regs, name=areas.index.name), columns=[c for c in CROP_MAP], dtype=float)
+    nutrients = pd.DataFrame(index=pd.Index(regs, name=areas.index.name), columns=[c for c in CROP_MAP if c != "NECR"], dtype=float)
+    # (NECR: no base-year data in CAPREG, necr_2030.csv; KNOWN_ISSUES K138)
     spec = build_spec(capri, regs)
 
     def items(code, item):
