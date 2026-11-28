@@ -684,7 +684,9 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   failed (2728 iterations), with CAPRI's sizes it solves in 227 without an exemption. In the ES51 + IT31 Green Deal
   pair no relaxation is left (before: ES51 "duals", IT31 "caps:SUGB"); prices within 6.1e-6, activities within 0.3%
   but IT31's sugar beet (8.2 -> 5.8 ha), the fertiliser allocation of the small groups moved (IT31's barley mineral N
-  0.14 -> 96.2 kg/ha, CAPRI's step 96.3). The baseline is unchanged. Tests: test_capri.py (1 new),
+  0.14 -> 96.2 kg/ha, CAPRI's step 96.3). The baseline is unchanged. In the 20-unit pair the allocations of PT18,
+  NL22 and HU22 move (PT18's sugar beet mineral N 24.2 -> 75.5 kg/ha, CAPRI's 90.8), prices within 6.0e-7, and NL22
+  now needs the inner duals widened once (to trace). Tests: test_capri.py (1 new),
   test_assignments_a5.py. Also corrected: inner_fert.py's docstring said the model writes CAPRI's normalized first-order
   condition; CAPRI's switch p_useNormalizedFertDistInFOC is 0 (the model's row is CAPRI's x the mode).
 - **DEP-37: ProcFudge_ per behavioural region in the other products' processing (28 November 2026):** CAPRI's
