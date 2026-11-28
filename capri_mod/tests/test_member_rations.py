@@ -121,7 +121,8 @@ def test_the_members_rations_keep_the_base_and_sum_to_the_animals(members):
     spec = _calibrated(_toy_region(members))
     N = C.CapriRegionalNLP(spec)
     # the base is a first-order point of the calibrated problem: calibrating again leaves the linear terms (EUR per
-    # unit, about 1000 here) within the fit's ridge term, and IPOPT returns the base within its barrier's distance
+    # unit, about 1000 here) within the fit's ridge term, the members' herd variables' rows taking their multipliers
+    # from their own conditions, and IPOPT returns the base within its barrier's distance
     assert float(np.max(np.abs(N.calibrate(np.asarray(spec["x_base"], float))["dq"]))) < 1e-3
     r = N.solve(N.start(np.asarray(spec["x_base"], float)), tol=1e-12)
     assert r["success"]

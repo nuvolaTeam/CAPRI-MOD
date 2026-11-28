@@ -144,6 +144,16 @@ class CalibrationBlock:
         if sf_rows:
             keep_act = ~np.isin(act, np.array(sf_rows))
             act, lo_l, hi_l = act[keep_act], lo_l[keep_act], hi_l[keep_act]
+        # the members' herd variables h_m (supply.cattle_member_terms; problem.py): each enters its own equality row
+        # h_m - x_m(columns) = 0, the feeds' terms and the fodder balances; its row's multiplier follows from its
+        # first-order condition after the fit (below), so neither takes part in the fit (as a free variable its
+        # condition, weight 1 against the feeds' 1e-3, moved the fodders' multipliers off their base values)
+        mem_rows = list(getattr(self, "mem_rows", None) or [])
+        mem_vars = [int(self.mem_off) + i_ for i_ in range(len(mem_rows))] if mem_rows else []
+        if mem_rows:
+            free[np.array(mem_vars)] = False
+            keep_act = ~np.isin(act, np.array(mem_rows))
+            act, lo_l, hi_l = act[keep_act], lo_l[keep_act], hi_l[keep_act]
         grad_fit = grad + J.T @ lam_fix if (blk_rows or land_rows or sf_rows) else grad
         ib = np.array([i for i in ib if free[i]], int)
         # least squares on the free variables: grad + J' lam + nu = 0
@@ -178,6 +188,10 @@ class CalibrationBlock:
         else:
             sol = type("S", (), {"status": 0})()
         lam = lam_fix.copy(); lam[act] = mult[:len(act)]
+        for gi_, xi_ in zip(mem_rows, mem_vars):
+            # the herd variable's first-order condition: grad + sum_rows J lam = 0, solved for its own row's multiplier
+            oth = float(J[:, xi_] @ lam) - float(J[gi_, xi_]) * float(lam[gi_])
+            lam[gi_] = -(float(grad[xi_]) + oth) / float(J[gi_, xi_])
         nu = np.zeros(nX); nu[ib] = mult[len(act):]
         for k_, v_ in nu_fix.items():
             nu[k_] = v_

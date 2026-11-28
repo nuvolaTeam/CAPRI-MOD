@@ -100,6 +100,10 @@ class CapriRegionalNLP(ProblemBlock, NLPFertilisationBlock, NLPAbatementBlock, C
         for k, (a, f, r, j, s) in enumerate(self.feeds):
             v = (per_head or {}).get((a, f))
             x[self.n0 + k] = (float(v) if v is not None else float(r.x0[j])) / s
+        for k_u, (i_, s_h) in (getattr(self, "mem_h", None) or {}).items():
+            # the members' herds at the columns' values (at least 0, their bound)
+            hv = float(sum(float(v_) * float(y_cols[int(c_)]) for c_, v_ in self.feed_units[k_u][2]))
+            x[self.mem_off + i_] = max(hv, 0.0) / s_h
         am = self.abat.get("amm") if getattr(self, "abat", None) else None
         if am:
             for k, t in enumerate(am["techs"]):

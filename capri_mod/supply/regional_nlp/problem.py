@@ -116,6 +116,20 @@ class ProblemBlock:
         X = ca.vertcat(z, u)
         self.feeds, self.nf = feeds, nf
         self._fhv = fhv
+        # the members' herds as variables h_m >= 0 (CAPRI's v_actLevl per MAACT, a variable with its lower bound 0),
+        # tied to their columns by h_m = s_m X + sum_k E_mk z_k (an equality row, below): as a linear form of the
+        # columns a herd can fall below 0 within the solver's row tolerance, and its QUADRF_ term x_m (CNST u + 0.5
+        # SLOP u^2) then turns negative and unbounded in u (AT330000, Green Deal 2030: x_m -1e-8 with a feed absent from
+        # the member's base ration, slope 2.6e6, gave -4e8 EUR); appended after the feeds (start, calibrate)
+        mem_keys = [k_u for k_u, (a_, r_, p_) in units.items() if k_u != a_]
+        self.mem_h = {}
+        hx_mem = {}
+        if mem_keys:
+            self._hm = ca.SX.sym("hm", len(mem_keys))
+            for i_, k_u in enumerate(mem_keys):
+                s_h = max(abs(float(sum(float(v_) * float(xb[int(c_)]) for c_, v_ in units[k_u][2]))), 1.0)
+                self.mem_h[k_u] = (i_, s_h)
+                hx_mem[k_u] = self._hm[i_] * self._pv(s_h)
         # the pesticide module's applications and yield factors (supply.pest_disagg "agg5"), before the rows they enter
         self._pest_terms(spec, y)
 
@@ -167,7 +181,8 @@ class ProblemBlock:
             if all(len(units[fe[0]][2]) == 1 and units[fe[0]][2][0][1] == 1.0 for fe in feeds):
                 herds = y[[units[fe[0]][2][0][0] for fe in feeds]]
             else:
-                hx_ = {k_u: self._lin(y, pairs) for k_u, (a_, r_, pairs) in units.items()}
+                hx_ = {k_u: hx_mem.get(k_u) if k_u in hx_mem else self._lin(y, pairs)
+                       for k_u, (a_, r_, pairs) in units.items()}
                 herds = ca.vertcat(*[hx_[fe[0]] for fe in feeds])
             Fv = FEDUSE_(herds, fhv)                           # t
             obj = obj + ca.sum1(QUADRF_(Fv, self._pv(lin_c), self._pv(half_s), fhv))
@@ -307,17 +322,6 @@ class ProblemBlock:
                             g_rows[pos_] = g_rows[pos_] + self._pv(float(A[i, j_]) / gm_[3]) * d_
         self.n_lin = len(g_rows)
 
-        # the members' share of their animal's base requirement per nutrient (the options' requirement changes, REQSE_)
-        mrats_share = {}
-        for a, lst in mrats.items():
-            for nut, attr in (("E", "e"), ("P", "cp")):
-                tot = {}
-                for m, r_m, pairs in lst:
-                    x_m0 = float(sum(float(v_) * float(xb[int(c_)]) for c_, v_ in pairs))
-                    tot[f"{a}|{m}"] = max(x_m0, 0.0) * float(getattr(r_m, attr) @ r_m.x0)
-                T_ = sum(tot.values())
-                for k_u, v_ in tot.items():
-                    mrats_share[(k_u, nut)] = v_ / T_ if T_ > 0 else 0.0
         # ---------------- REQSE_ ----------------
         req_rows = []                                      # (feeding unit, nut, row in g, scale, total?)
         split_c = set(int(k_) for k_ in (spec.get("split_cols") or ())) | set(int(k_) for k_ in (spec.get("dairy_cols") or ()))
@@ -328,17 +332,22 @@ class ProblemBlock:
             exs = rx.get(a)
             if exs and isinstance(exs, tuple):
                 exs = [exs]
+            r_a = rats[a]
             if k_u != a:
                 # a member's own ration carries its requirement: the split columns' requirement changes (req_extra of
-                # the split columns, the members' difference) are left out; the options' changes of the animal's
-                # requirement go to the members by their share of the animal's base requirement (members_req_share;
-                # CAPRI's options act per activity, v_Miti per MAACT: a departure)
-                exs = [(c_, {q_: float(v_) * float(mrats_share.get((k_u, q_), 0.0)) for q_, v_ in d_.items()})
-                       for c_, d_ in (exs or []) if int(c_) not in split_c]
+                # the split columns, the members' difference) are left out. The options' columns (heads of the animal
+                # adopting) change each member's requirement per head by the animal's relative change, d z / (R X),
+                # as CAPRI's v_Miti, a share of every activity's heads, changes each MAACT's requirement by its own
+                # effect x share: the row is the member's per-head supply over its requirement on the animal's herd X
+                # (variable-bounded), REQSE_split(sup_m, X, 1 / X0, d z / (R X0)), well posed where the member's
+                # herd x_m reaches zero (on x_m an option's change per head would grow without bound)
+                exs = [(c_, d_) for c_, d_ in (exs or []) if int(c_) not in split_c]
+                herd = y[act_idx[a]]
             for nut, vec in (("E", r.e), ("P", r.cp)):
                 R = float(vec @ r.x0)
                 if R <= 0:
                     continue
+                Ra = float((r_a.e if nut == "E" else r_a.cp) @ r_a.x0)      # the animal's (the options' basis)
                 # supply / requirement - 1 (coefficients as parameters)
                 cf = np.array([float(vec[feeds[k][3]]) / R for k in ks])
                 sup = REQSE_(ca.dot(self._pv(cf), fhv[ks]) if len(ks) > 1
@@ -346,9 +355,11 @@ class ProblemBlock:
                              self._pv(float(vec[fixed] @ r.x0[fixed]) / R))
                 dz = [(int(col_), float(d_[nut])) for col_, d_ in (exs or []) if nut in d_ and float(d_[nut]) != 0.0]
                 if dz:
-                    # with a split column the requirement of the herd is R x herd + d x z (total form, bilinear)
-                    Xa = max(float(sum(v_ * xb[c_] for c_, v_ in pairs)) if k_u != a else float(xb[act_idx[a]]), 1e-3)
-                    e_ = REQSE_split(sup, herd, self._pv(1.0 / Xa), self._lin(y, dz, scale=R * Xa))
+                    # with a split column the requirement of the herd is R x herd + d x z (total form, bilinear); a
+                    # member's on the animal's herd at the animal's relative change (above)
+                    Xa = max(float(xb[act_idx[a]]), 1e-3)
+                    Rd = R if k_u == a else Ra
+                    e_ = REQSE_split(sup, herd, self._pv(1.0 / Xa), self._lin(y, dz, scale=Rd * Xa))
                     req_rows.append((k_u, nut, len(g_rows), R * Xa, True))
                 else:
                     e_ = sup
@@ -360,6 +371,12 @@ class ProblemBlock:
         for k, (a, f, r, j, s) in enumerate(feeds):
             dmx = float(r.DMAX) if np.isfinite(float(r.DMAX)) else float(r.dm @ r.x0)
             ubx[n0 + k] = 10.0 * dmx / max(float(r.dm[j]), 1e-6) / s
+            if a in self.mem_h and not float(r.x0[j]) > 0:
+                # a feed the member's base ration does not hold: its PMP slope is the formula's at a reference of
+                # 1e-9 kg (feed/ration.py Ration), a prohibitive cost, so its use stays 0, held there by the bound: a
+                # member's herd at its bound 0, relaxed by IPOPT to -1e-8 of its scale, times that slope and a free
+                # use made the objective unbounded (AT330000, Green Deal 2030: -3.4e7 EUR from FROO of HEIH)
+                ubx[n0 + k] = 0.0
 
         # ---------------- CAP greening (permGrasGreening_, ecoSetAside_, cropDivGreening_) ----------------
         self.cap_rows = {}
@@ -395,6 +412,16 @@ class ProblemBlock:
             g_rows.append(H); lbg.append(float(cd["H0"])); ubg.append(np.inf)
 
         lbx, ubx = list(lbx), list(ubx)
+        # ---------------- the members' herds (above): h_m s_m - (s_m X + sum_k E_mk z_k) = 0, h_m >= 0 ----------------
+        self.mem_off, self.mem_rows = None, []
+        if self.mem_h:
+            self.mem_off = int(X.shape[0])
+            X = ca.vertcat(X, self._hm)
+            for k_u, (i_, s_h) in sorted(self.mem_h.items(), key=lambda kv: kv[1][0]):
+                self.mem_rows.append(len(g_rows))
+                g_rows.append(self._hm[i_] - self._lin(y, units[k_u][2], scale=s_h))
+                lbg.append(0.0); ubg.append(0.0)
+                lbx.append(0.0); ubx.append(np.inf)
         # ---------------- abatement options (ghgAbatement: v_Miti) ----------------
         X, obj = self._abatement_block(spec, X, y, obj, g_rows, lbg, ubg, lbx, ubx)
         # ---------------- the ration fat limit with linseed (SupplementPerc_) ----------------

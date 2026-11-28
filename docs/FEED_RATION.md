@@ -97,9 +97,13 @@ animal's feed the members' sum.
   member_slopes).
 - The calibration: the split columns are calibrated as CAPRI's member activities (their residual their linear term),
   so the fodders' multipliers at the base are their base values.
+- The members' herds are variables h_m >= 0 (CAPRI's v_actLevl per activity) tied to the columns by an equality row:
+  as a linear form of the columns a herd could fall below 0 within the solver's tolerance, and its feed's PMP terms
+  then became unbounded; a feed the member's base ration does not hold is held at 0 (its formula slope is
+  prohibitive). The options' requirement changes (breeding, low-nitrogen feed) change each member's requirement per
+  head by the animal's relative change, d z / (R X), as CAPRI's shares of every activity's heads.
 - Departures from CAPRI: the feed-share rules are the model animal's (CAPRI's p_maxFeedShare per activity); the
-  options' requirement changes (breeding, low-nitrogen feed) go to the members by their shares of the animal's base
-  requirement (CAPRI's v_Miti per activity); the linseed's fat limit (SupplementPerc_) is the animal's, on the
+  options' adoption is one share for all the animal's members (CAPRI's v_Miti per activity); the linseed's fat limit (SupplementPerc_) is the animal's, on the
   members' feed at their base shares of the herd. Where a member of the profile has no split row in a region (or the
   reverse), the animal keeps its own ration.
 - The accounts: the members' herds and feed are in the results (SupplyResult member_levels, member_feed_t); the
