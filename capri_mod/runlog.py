@@ -198,14 +198,22 @@ class RunLog:
 
     def step_report(self, n: int, label: str, verdict: Optional[Dict], times: Dict, extra: Dict,
                     min_iter_chg: Optional[float], signed: Optional[Dict]) -> None:
-        """One line of step report (capmod/step_report.gms's p_iterChg, p_timElap) and the CSV rows."""
+        """One line of step report (capmod/step_report.gms's p_iterChg, p_timElap) and the CSV rows. Where CAPRI's
+        verdict stops but the run's own stop test (extra["stop"]: the inner balances, or the model's rule) does not,
+        the line says so, with the inner balances' last updates."""
         if verdict and verdict.get("step") == 1:
             self.sub(f"Step report Nr. {n}: the first step, nothing to compare with -> CAPRI goes on")
         elif verdict:
             top = ", ".join(f"{r} {w} {v:.3f}%" for r, w, v in verdict.get("top", [])[:3])
             lim = f" above {min_iter_chg:g}%" if min_iter_chg is not None else ""
+            held = ""
+            if not verdict.get("go_on") and extra.get("stop") is False:
+                held = ("; the run's other stop tests not met yet (N-balance price "
+                        + ", ".join(f"{k_} {float(extra.get(c_, 0.0) or 0.0):.2e}" for k_, c_ in (
+                            ("update", "nbal_price_update"), ("pools", "manure_pools"),
+                            ("young animals", "young_animals"), ("calibration", "base_calibration"))) + ")")
             self.sub(f"Step report Nr. {n}: {verdict['count']} row(s){lim}, largest changes {top or '-'}"
-                     + (" -> CAPRI goes on" if verdict.get("go_on") else " -> CAPRI's stop rule met"))
+                     + (" -> CAPRI goes on" if verdict.get("go_on") else " -> CAPRI's stop rule met" + held))
         self.sub(f"Times of loop Nr. {n}: supply {times['t_supply_s']:.0f} s, market {times['t_market_s']:.0f} s, "
                  f"other {times['t_between_s'] + times['t_stop_tests_s']:.0f} s, loop {times['t_iteration_s']:.0f} s")
         row = {"run": label, "iteration": n, **{k: round(v, 3) for k, v in times.items()},

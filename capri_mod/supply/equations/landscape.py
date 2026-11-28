@@ -369,7 +369,8 @@ def MaxShare_buff_biod(MaxShare: float, IniShare: float, tech: str, red: float) 
     Buffer1to5's between 1.35 and 1.55, each at the initial share above its upper threshold, never below it; Bufferbel1
     is not cut. Between the thresholds CAPRI's statements give MaxShare x (red - lower) / width, which grows with red
     (near the initial share just above the lower threshold, the full MaxShare at the upper one, then the initial
-    share).
+    share), while CAPRI's comment says the MaxShare is reduced; kept as CAPRI writes it (the project lead's decision,
+    28 November 2026; register DEP-8).
 
     CAPRI's GAMS (envind/landscape.gms l. 281-301):
 

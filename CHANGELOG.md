@@ -667,6 +667,17 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   the fixed point compares the unbounded solves, as written before the default changed: market.bounds "none" there
   (with the bounds, "ipopt" takes CAPRI's second solve, a least-infeasibility IPOPT solve of the whole market, over an
   hour); 14 passed in 12 minutes on this machine.
+- **K127 and K129 resolved, K219 found, K79 and K196 measured on the full-EU checkpoint (28 November 2026):** K127
+  bisected (the test's sequence at older commits, each with the settings it had): with the market supply function on,
+  the default, the N manure trade under the tax was zero until CAPRI's two directions of trade per region (K164,
+  29ce061) and moves since (911 t at 10d3870; 909 t with the function off, as the test runs); the test's xfail removed.
+  K129: at ddcad70's full-EU Green Deal (the cloud's checkpoint) BG020000 is on CAPRI's branch (fallow 14.3 -> 60.6
+  thousand ha, CAPRI 61.6); K219: 10 of 215 EU regions are more than 10% of their crop area from CAPRI's Green Deal
+  (median 2.6%). K79: October's two-state jumps gone; in the carbon tax RO050000's soya oscillates to the end and
+  CAPRI's rule stops with two rows above 0.05%. K196: the N-surplus dual's median ratio to CAPRI's 0.951 (0.856 at
+  9867411, other settings). The step report now names the run's other stop tests (the inner balances) when CAPRI's
+  verdict alone says stop (capri_mod/runlog.py; test_runlog.py). The buffer strips' cut kept as CAPRI writes it (the
+  project lead, register DEP-8). No run changes.
 - **K217: the histosol shares of Albania and Bosnia as CAPMOD's (28 November 2026):** CAPMOD's supply call has no
   FAO peat share (calc_lulucf_carbon.gms l. 851 kills p_peatsh after the market model's call, which runs first), so the
   Western Balkans' fallback is p_peatsh_def / 100: 0.0006 for Albania and Bosnia, where tools/build/build_histosol.py
