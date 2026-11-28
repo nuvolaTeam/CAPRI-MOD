@@ -733,7 +733,13 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   the legume share's sequestration: envind/leg_share.gms l. 80-83, leg_share.othImpact_CO2SEQ_LegSh). Departures
   (the inputs, not the statements): the members' rations and manure N per head their model animal's, the straw per
   ha the year's at "Y", the winter cover's initial share SAPM's only (CAPRI's EFA catch-crop areas, ccEfa.gdx, not in
-  hand). Tests: test_calc_cbalance.py (9).
+  hand). The 20-unit Green Deal pair (3cf546d against 8dca08e, the same units): every result equal at rtol 0 but the
+  run's metadata and the two new blocks; the base's EXCRET and INPGRA within 2.6% of CAPRI's reference in the 19 EU
+  units, CRESID within 7% in 16 (AT330000 43% below, IR010000 30%, PT180000 16%: the model's own 2030 levels),
+  INPAPP -46% to +40% (the units' manure trade and straw); GROF CO2SEQ's change in the step (check only, CAPRI's step res_2_1730greendeal_lnds8_..._oth00defaultA):
+  the same sign in 17 of 19 units, within 20% in 9, the 19 units' sum +1,800 against CAPRI's +1,596 (1000 t CO2);
+  opposite in RO040000 and IR010000. The run pickle keeps both blocks (tools/run/run_f2f_2030.py, {unit: {item:
+  value}}). Tests: test_calc_cbalance.py (9).
 - **The premium cut of a region without a ceiling above EPS (28 November 2026; register K140):** prmcut.gms l. 203-219
   leave such a region's CEILCUT at its reset 0, which p_premPaym does not take, so its units take the cut of the level
   above (l. 226-250); the port gave it a cut of 1 (capri_mod/policy/equations/prmcut.py p_premData_CEILCUT). Ile-de-

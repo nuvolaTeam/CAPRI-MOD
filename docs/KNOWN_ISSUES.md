@@ -4360,8 +4360,33 @@ the main line measures and ranks. Where each acts, from the code (no runs):
   CH4ENT (l. 367-376), the equation supply_model.gms's standard form l. 3051-3069 (debugCO2Equ off in star 3.0;
   l. 3074 is CAPRI's checking form, which phase 1's supply/equations/supply_model/methane.py quotes for the per-head
   split it ports). No wrong citation of A0's list is left.
+- **The market's and the coupling's items read again (28 November 2026; from the code, no runs):**
+  - *The market supply Hessian's yield term is in the measurement:* every shock's regional solve takes the shocked
+    prices through SupplyModule.run and RegionalSupplyModel.solve, which applies CAPRI's yield response to the
+    crop's own price (capri_mod/supply/regional_supply/solve.py l. 250-255; yield x (price ratio) ** p_yieldElas,
+    supply/policy.py), so the derivative measured holds what CAPRI adds as p_yieldElas x netput / UVAG on the diagonal
+    (supply/calibrate_supply.gms l. 446-455, 469: CAPRI's price scenarios hold the yields, the model's solves do
+    not). The units: CAPRI's entries are per EUR/t of the year's UVAG times p_inflationFactor, the model's per unit of
+    price ratio, and the market moves the supply models' prices by the same ratios: a scale, not a missing term. The
+    feed columns: the model shocks the products' prices and the feed bulks' prices follow through the measurement's
+    bulk ratios (coupling/hessian.py), CAPRI's columns are the bulks' prices; the same to first order where the
+    market's bulk prices are the same function of the products' prices (to check).
+  - *The price transmission:* the UVAP rows set_prices.gms moves (l. 53-55, 76-77) are those of the market
+    products (MARR), and the inputs CAPRI's supply objective prices at UVAP are IobjCont's (capmod/define_objc.gms
+    l. 40-44), inputs only (no row of CAP_TO_TRD is in I: capri_data/codes/capri), so the UVAP update reaches CAPRI's
+    reports, not its supply models. The chicks' price rule (l. 101-106: ICHI with half the poultry meat's and half
+    the eggs' price change, YCHI with ICHI) has no counterpart: chickens' young animals are not among the model's
+    young-animal goods (calves, cows, young cattle, piglets, lambs; supply_module.young_animal_table), and the 2030
+    input costs (livestock_input_cost_2030.csv) hold no young-animal item; where the model's poultry carry the
+    chicks' cost is to check. The other young animals' input prices are the model's young-animal markets'.
+  - *Not changed:* the start bounds' fixing of the processing cells at or below 0.1 kt (left by decision, 15
+    November 2026); the milk products' negative price floor (set_start_val.gms l. 533: market regions with a market
+    price but neither production nor direct sales, whose price PMrk_ sets and which act on no balance; the model
+    floors those cells' price ratio at 1e-3, bilateral.py pmrk_ratios); the abort checks, the stop rule's items and
+    the elasticity dampening.
 - **In 9t:** -
-- **Status:** open (23 November 2026; updated 24 November 2026 with the blocks A1-A6, the phase not merged yet).
+- **Status:** open (23 November 2026; updated 24 November 2026 with the blocks A1-A6, the phase not merged yet;
+  28 November 2026 the market's Hessian and price transmission items read again, above).
 
 <a id="k199"></a>
 ### K199: The non-EU supply countries' feed bulks within the market solve (found 24 November 2026, fixed the same day; register DEP-54)
@@ -5347,7 +5372,9 @@ docs/dev/EQUATION_REFACTOR_HANDOFF.md section 8). The refactor fixed none of the
   capri_mod/environmental/carbon_report.py; the lulucf block's CO2SEQ, CO2SOI and GLUC with it) at the model's
   solution: the cattle's members (DEP-9) split from the model's five cattle animals by their levels at "Y", each with
   its model animal's ration and manure N per head; the straw per ha the year's at "Y"; the winter cover's initial
-  share SAPM's only (CAPRI's EFA catch-crop areas, ccEfa.gdx, not in hand). Two statements look like errors in CAPRI's code, ported
+  share SAPM's only (CAPRI's EFA catch-crop areas, ccEfa.gdx, not in hand). The 20-unit Green Deal pair: results
+  otherwise unchanged (rtol 0); GROF CO2SEQ's change in the step has CAPRI's sign in 17 of 19 EU units (opposite in
+  RO040000 and IR010000), the units' sum +1,800 against CAPRI's +1,596 thousand t CO2 (check only). Two statements look like errors in CAPRI's code, ported
   as written: cropresidues.gms l. 183 adds IPCC's intercept (t DM per ha) to a yield in kg (the above-ground
   residues lack IPCC's intercept, 0 to 2.46 t DM per ha by crop); calc_cbalance.gms l. 75 (and l. 256, 317) weights
   a dry-matter carbon content with the water share, not the dry matter share (CO2SEQ takes the change against
