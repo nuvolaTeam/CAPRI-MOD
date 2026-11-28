@@ -698,7 +698,8 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   Green Deal checkpoint's EU prices (a diagnostic with the market price ratios) 2 of 537 EU member state x product
   cells cross 0: Malta's apples and Greece's wine. ProcFudge_ stays always on (CAPRI's after the widening; the same
   outcome to 1e-5 of the base). The 20-unit Green Deal pair (8dca08e against 10898e7): activities and prices within
-  3e-12 (none of the 20 units crosses 0). Tests: test_processing_ad.py (1 new).
+  3e-12 (the per-RMS terms' 1e-11; at that pair's prices no RMS's processing reaches 0). Tests:
+  test_processing_ad.py (1 new).
 - **CAPRI's LULUCF report (28 November 2026; register K189):** the statements of calc_lulucf_carbon.gms's report
   call (reports/sol_simy.gms l. 1684-1700), from which CAPRI's reported LULUCF items come:
   capri_mod/environmental/equations/calc_lulucf_carbon_report.py (the totals by source, IPCC and CRF, the per-ha
