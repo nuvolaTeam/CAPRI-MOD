@@ -5,7 +5,7 @@ CAPRI's p_pmpFeedInpCoeff(R, MAACT, "T", FEED, "SLOP") of pmppar_21730 (tools/bu
 capri_data/sources/intermediate/baseline_pmp/pmp_feed_inp_coeff_2030.parquet), as build_feed_ration.py converts it
 for the model animal's capri_slope_2030: the cost slope -SLOP, over CAPRI's inflation to 2030 (the model's 2017 money,
 tools/lib/_money), for the CAPRI region build_feed_ration.py takes for the model region (the lowest CAPRI code of the
-region's group, _model_regions.capri_groups). The model reads them with supply.cattle_member_rations: each member's
+region's group, _model_regions.capri_groups). The model reads them with supply.cattle_member_terms: each member's
 slope on the model animal's scale (capri_mod/feed/ration.py member_slopes), so that the members' terms at the base sum
 to the animal's.
 

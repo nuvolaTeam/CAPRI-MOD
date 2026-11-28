@@ -368,7 +368,7 @@ def member_inputs_by_region(rm: RationModel, data) -> dict:
     """{region: {animal: {"rec", "profile", "slop", "pc"}}}: what the cattle members' rations of a run are made from
     (member_rations, at the regional model's own base member shares): the model animal's ration record (rm.recs), the
     members' profile data["ration_members"][(region, animal)] {member: {item: rel}} (capri_mod/projection:
-    supply.cattle_member_rations), CAPRI's slopes data["feed_slope_members"] {(region, member): {feed: SLOP}} and the
+    supply.cattle_member_terms), CAPRI's slopes data["feed_slope_members"] {(region, member): {feed: SLOP}} and the
     cereal price; {} without the profiles. Animals with fewer than two members are left out."""
     d = data if isinstance(data, dict) else {}
     prof = d.get("ration_members")

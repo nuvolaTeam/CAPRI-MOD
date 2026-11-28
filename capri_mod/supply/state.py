@@ -96,6 +96,7 @@ class RegionalEvalState(_Slots):
         # livestock: the split columns of this solve's problem
         "cattle_cols",        # the cattle splits' columns
         "dairy_col",          # the low-yield dairy split's column
+        "premium_member_change",  # the premium cut's change per CAPRI cattle activity {(animal, member): EUR per head}
         "dairy_req_extra",    # the splits' extra requirement entries by animal
         "genet_cols",         # the genetics options' columns
         "fodder_out",         # {feed: {column: t per head}}: the animals' milk for feeding in the fodder balances
@@ -174,7 +175,7 @@ class RegionalSeen(_Slots):
         "manure_pool_price_pk",  # its P and K prices
         "yani_price_ratio",   # the young-animal price ratios {good: price / base price}
         "feed_rations",       # the rations by animal
-        "feed_member_rations",  # what the cattle members' rations are made from {animal: inputs} (supply.cattle_member_rations)
+        "feed_member_rations",  # what the cattle members' rations are made from {animal: inputs} (supply.cattle_member_terms)
         "feed_prices",        # the feed prices
         "feed_bulk_ratio",    # the bulk feeds' price ratios
         "ghg_tax",            # the emission tax (EUR per t CO2-eq; 0 outside the EU)
@@ -199,6 +200,8 @@ class RegionalResults(_Slots):
         "kkt_ipopt",          # IPOPT solves in the Hessian's KKT mode (a counter)
         "last_feed_dm",       # the feed used, dry matter
         "last_feed_t",        # the feed used, tonnes
+        "last_feed_t_members",  # the cattle members' feed {(animal, member, feed): t} (supply.cattle_member_terms)
+        "last_member_levels", # the cattle members' herds x_m {(animal, member): 1000 stalls} (idem)
         "nr_solve",           # the net revenues per unit as the solve's objective took them (before the solve's restore
                               # of net_revenues; the income reports read them: capri_mod/income)
         "last_feed_lin",      # the feed value per head the herd's linear term left out (EUR/head; DEP-13 step 3)
@@ -294,7 +297,7 @@ class ModuleSeen(_Slots):
     __slots__ = (
         "feed_prices",        # the feed prices by region (also set by the supply module's base rations)
         "feed_rations",       # the rations by region (idem)
-        "feed_member_rations",  # what the cattle members' rations are made from, by region (supply.cattle_member_rations; idem)
+        "feed_member_rations",  # what the cattle members' rations are made from, by region (supply.cattle_member_terms; idem)
         "feed_bulk_ratio",    # the bulk feeds' price ratios {(member state, bulk): ratio}
         "ghg_tax",            # the emission tax (EUR per t CO2-eq)
         "ghg_coef",           # the emission coefficients by region

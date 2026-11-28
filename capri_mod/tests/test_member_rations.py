@@ -1,5 +1,5 @@
 """The rations of CAPRI's cattle activities within a model animal (capri_mod/feed/ration.py member_rations,
-member_slopes; the regional NLP's feeding units, supply.cattle_member_rations): the feed PMP slopes per member keep the
+member_slopes; the regional NLP's feeding units, supply.cattle_member_terms): the feed PMP slopes per member keep the
 model animal's aggregate, the members' rations at the model's base member shares sum to the animal's, and the regional
 NLP with them keeps its base."""
 from __future__ import annotations
@@ -111,7 +111,7 @@ def _calibrated(spec):
 
 @pytest.mark.parametrize("members", [False, True])
 def test_the_members_rations_keep_the_base_and_sum_to_the_animals(members):
-    """The regional NLP with the members' feeding units (supply.cattle_member_rations; regional_nlp/problem.py): after
+    """The regional NLP with the members' feeding units (supply.cattle_member_terms; regional_nlp/problem.py): after
     the base calibration the base is the solution (the herd, the split and the grass area), the members' feed sums to
     the animal's and, at the base, each member eats its own ration on its herd (DCOL = s0 X + z, DCOH = (1 - s0) X -
     z); a higher margin of the cows moves the herd, with the members' herds still summing to it. Without the members

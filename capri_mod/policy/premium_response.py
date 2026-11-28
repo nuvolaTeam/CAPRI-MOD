@@ -115,6 +115,7 @@ class PremiumResponse:
                     self.share[(u, ma)] = {m: self.trend.get((u, m), 0.0) / tot for m in ms_}
         self.regions = set()
         self.history = []
+        self.member_change = {}
 
     def record(self, step: int, activity_levels: dict, step_shifts=None):
         """The step's (1-based) model levels {region: {model activity: level}} and split shifts {region: {key: z}}
@@ -141,7 +142,14 @@ class PremiumResponse:
 
     def factors(self, step: int) -> dict:
         """{region: {model activity: factor}} of the recorded regions for the step after `step`, computed when `step`
-        <= max_step (CAPRI's "step.pos le 10"); None afterwards (the factors of the tenth step stay)."""
+        <= max_step (CAPRI's "step.pos le 10"); None afterwards (the factors of the tenth step stay).
+
+        Also sets self.member_change {region: {(model activity, CAPRI activity): d_m}} for the model activities of
+        more than one CAPRI activity: d_m = s_m (PRME_it(m) - PRME_0(m)) / sum_i s_i PRME_0(i), the CAPRI activity's
+        change of the premium as a share of the model activity's base premium (sum_m d_m = factor - 1). A member's
+        premium per head of its own herd x_m (stalls, x_m0 at the model's baseline) is then P0 X0 (s_m PRME_it(m) /
+        sum_i s_i PRME_0(i)) / x_m0 with P0 the model activity's base premium per head: the split columns' premium
+        changes with supply.cattle_member_terms (supply/livestock.py _split_premium_change)."""
         if step > self.max_step or not self.history:
             return None
         hist = list(reversed(self.history))[:len(self.weights)]
@@ -151,6 +159,7 @@ class PremiumResponse:
         lev = {k: sum(wi * h.get(k, 0.0) for wi, (_, h) in zip(w, hist)) / tot for k in keys}
         prme = _per_activity(self.yp.cut(lev))
         out = defaultdict(dict)
+        mem = defaultdict(dict)
         for (u, ma), sh in self.share.items():
             if u not in self.regions:
                 continue
@@ -158,6 +167,11 @@ class PremiumResponse:
             if den > 0:
                 num = sum(s * prme.get((u, m), 0.0) for m, s in sh.items())
                 out[u][ma] = num / den
+                if len(sh) > 1:
+                    # each CAPRI activity's change, as a share of the model activity's base premium
+                    for m, s in sh.items():
+                        mem[u][(ma, m)] = s * (prme.get((u, m), 0.0) - self.prme0.get((u, m), 0.0)) / den
+        self.member_change = dict(mem)
         return dict(out)
 
 

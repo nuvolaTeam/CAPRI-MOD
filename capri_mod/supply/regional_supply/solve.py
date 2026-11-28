@@ -182,6 +182,7 @@ class SolveBlock:
         set_aside_requirement: float = 0.0,
     ) -> SupplyResult:
         self.ev.cover = None              # catch-crop requirement: set by the pesticide/organic targets
+        self.ev.premium_member_change = None   # the CAPRI cattle activities' premium changes: set by the policy shock
         self.ev.nr_items = {}             # the net revenues' changes by item within this solve (_nr_item)
         # Recompute net revenues under shocks
         if price_shock is not None or policy_shock is not None:
@@ -208,7 +209,8 @@ class SolveBlock:
                         isinstance(policy_shock, dict)
                         and isinstance(policy_shock.get("adders"), dict)
                     ) else policy_shock
-                    NON_ADDER_KEYS = {"set_aside_requirement", "premium_factor_regional"}
+                    NON_ADDER_KEYS = {"set_aside_requirement", "premium_factor_regional",
+                                      "premium_member_change_regional"}
                     for key, val in shocks.items():
                         if key in NON_ADDER_KEYS or not isinstance(val, (int, float)):
                             continue
@@ -230,6 +232,15 @@ class SolveBlock:
                     # livestock_premium_coef (their premium basis on the model's heads)
                     _rf = (policy_shock.get("premium_factor_regional") or {}).get(
                         getattr(self.data, "region_id", None)) if isinstance(policy_shock, dict) else None
+                    # the premium cut's change per CAPRI cattle activity, EUR per head of the model animal at its base
+                    # premium (P0 d_m; supply.cattle_member_terms): the split columns' premium change
+                    # (livestock.py _split_premium_change)
+                    _pm_ = ((policy_shock.get("premium_member_change_regional") or {}).get(
+                        getattr(self.data, "region_id", None)) if isinstance(policy_shock, dict) else None) or {}
+                    _lp0 = getattr(self.data, "livestock_premium_coef", None)
+                    self.ev.premium_member_change = {
+                        k_: float(_lp0[k_[0]]) * float(d_) for k_, d_ in _pm_.items()
+                        if _lp0 is not None and k_[0] in _lp0.index and pd.notna(_lp0[k_[0]])} or None
                     if _rf:
                         for a, f in _rf.items():
                             if a in prem.index and pd.notna(prem[a]):

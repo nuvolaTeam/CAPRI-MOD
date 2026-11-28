@@ -180,6 +180,35 @@ class LivestockBlock:
         rel = di.get("dinpo_rel", 0.0) if hasattr(di, "get") else 0.0
         return float(d) * float(rel) if rel is not None and rel == rel else 0.0
 
+    def _split_premium_change(self, a: str, gains: str, gives: str, s_gains: float, s_gives: float) -> float:
+        r"""The premium cut's change on a split column (EUR per stall moved, 1000 EUR per 1000 stalls) with
+        supply.cattle_member_terms: the stalls moved from CAPRI's activity `gives` to `gains` take their own premiums'
+        changes, the activity's change per head of its own herd.
+
+        CAPRI's GAMS (capmod/calculate_premiums.gms l. 91-107):
+
+           DATA(RU,MPACT,"LEVL","Y")
+                       = SUM(stepsWithWeights,
+                                  p_itemsInIters(RU,"LEVL",MPACT,stepsWithWeights) * p_stepWeights(stepsWithWeights));
+        ...
+        $include   'policy\prmcut.gms'
+
+        prmcut.gms per CAPRI activity at the steps' levels (premium_response.PremiumResponse.factors: d_m, the
+        activity's change as a share of the model animal's base premium). In this project's notation, the member's
+        premium per stall of its herd x_m = s_m X0 at the base is P0 X0 (s_m PRME(m) / sum_i s_i PRME_0(i)) / x_m0,
+        so its change P0 d_m / s_m (P0 d_m: ev.premium_member_change), and the split column's
+        P0 d_gains / s_gains - P0 d_gives / s_gives. Departures from CAPRI: CAPRI's activities are its own columns;
+        here the change per head of the member at its base share (the split's shift moves s_m within the step)."""
+        pm = getattr(self.ev, "premium_member_change", None) or {}
+        if not pm:
+            return 0.0
+        out = 0.0
+        for m, sh, e in ((gains, s_gains, 1.0), (gives, s_gives, -1.0)):
+            v = pm.get((a, m))
+            if v and sh > 0:
+                out += e * float(v) / float(sh)
+        return out
+
     def _cattle_columns(self, Qa, ca, Aa, ba, start, labels, n):
         """One column z per split of a cattle animal into CAPRI's activities (1000 stalls moved from one CAPRI
         activity to another, CATTLE_SPLIT_MEMBERS): the intensity pairs (BULF: BULL/BULH; HFRS: HEIL/HEIH, the port of CAPRI's bull and heifer splits),
@@ -258,12 +287,14 @@ class LivestockBlock:
                 if p_ and dp is not None and dp == dp and float(dp):
                     dv += float(dp) * p_ * chg
             _tax, _dinpo = self._ghg_cost('cattle', key), self._split_inpo_change(a, di)
-            ca = np.concatenate([ca, [cz_all[key] - dv + _tax + _dinpo]])
+            _ma, _mb = members[key]
+            _dprem = self._split_premium_change(a, _ma, _mb, float(di["share_low"]), float(di["share_high"]))
+            ca = np.concatenate([ca, [cz_all[key] - dv - _dprem + _tax + _dinpo]])
             start = np.concatenate([start, [0.0]])
             self.ev.cattle_cols[key] = Aa.shape[1] - 1
             _sl = getattr(self.ev, "split_lin", None)
             if _sl is not None:                       # as the dairy split's (income I3)
-                _sl[Aa.shape[1] - 1] = (float(dv) - float(_dinpo), float(_tax))
+                _sl[Aa.shape[1] - 1] = (float(dv) + float(_dprem) - float(_dinpo), float(_tax))
             rx = dict(getattr(self.ev, "dairy_req_extra", None) or {})
             rx[a] = list(rx.get(a, [])) + [(Aa.shape[1] - 1, req)]
             self.ev.dairy_req_extra = rx
@@ -493,6 +524,8 @@ class LivestockBlock:
             if mv is not None and pd.notna(mv):
                 dmilk = float(di["dcomi_rel"]) * float(mv) * self._pt("DCOW", "MILK") * float(ps.get("MILK", ps.get("DCOW", 0.0)) or 0.0)
         _tax, _dinpo = self._ghg_cost('dairy'), self._split_inpo_change("DCOW", di)
+        _dprem = self._split_premium_change("DCOW", "DCOL", "DCOH", s0, 1.0 - s0)
+        dmilk = dmilk + _dprem                    # the margin's change per head moved: milk and the premiums
         ca = np.concatenate([ca, [cz - dmilk + _tax + _dinpo]])
         start = np.concatenate([start, [0.0]])
         self.ev.dairy_col = Aa.shape[1] - 1

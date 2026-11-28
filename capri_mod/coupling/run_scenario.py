@@ -261,7 +261,7 @@ class RunScenarioBlock:
         # CAPRI's premium cut during the scenario's steps (capmod/calculate_premiums.gms): the ported premiums on
         # the weighted levels of the last steps, up to supply.premium_response_max_step, as factors on the model's
         # premiums per activity. In the calibrated baseline the levels are the trend's and every factor 1: not run there
-        _prem_resp, _prem_fac = None, None
+        _prem_resp, _prem_fac, _prem_mem = None, None, None
         if (not _is_base and str(_settings().get("supply.premium_response")) == "capri" and _yr is not None
                 and int(_yr) == int(_settings().get("projection.sim_year"))):
             from capri_mod.policy.premium_response import PremiumResponse
@@ -373,6 +373,9 @@ class RunScenarioBlock:
                     # premium factors by region and activity (a CAPRI premium experiment)
                     "premium_factor_regional": _merge_premium_factors(
                         self.policy_module.get_premium_factors_regional(), _prem_fac),
+                    # the premium cut's change per CAPRI cattle activity {region: {(animal, member): d_m}}
+                    # (premium_response.PremiumResponse.factors; supply.cattle_member_terms)
+                    "premium_member_change_regional": _prem_mem,
                     # mandatory non-productive share (CAP GAEC 8 / F2F landscape
                     # elements); binds the arable land constraint in the solve
                     "set_aside_requirement": float(
@@ -437,6 +440,9 @@ class RunScenarioBlock:
                 _pf = _prem_resp.factors(outer_iter + 1)
                 if _pf is not None:
                     _prem_fac = _pf
+                    # the CAPRI cattle activities' own changes, on the split columns (supply.cattle_member_terms)
+                    _prem_mem = (_prem_resp.member_change
+                                 if bool(_settings().get("supply.cattle_member_terms")) else None)
                     _fv = [f for d_ in _pf.values() for f in d_.values()]
                     self._progress(f"{_lab}: premiums recomputed at step {outer_iter + 1} ({len(_pf)} units, factors "
                                    f"{min(_fv):.4f}-{max(_fv):.4f})" if _fv else f"{_lab}: premiums recomputed")

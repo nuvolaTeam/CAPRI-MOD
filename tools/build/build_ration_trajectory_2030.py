@@ -245,7 +245,7 @@ def member_rows(data: dict, groups: dict, herds, C2M: dict, FEEDS, national) -> 
     stall: T_m / S_m with T_m = L_m x the member's per-head item and S_m = L_m D_m / 365 its stalls, so
     rel_m = (T_m / S_m) / (T / S) over the animal's T and S; sum_m STALL_share_m rel_m = 1 by construction. The model
     takes each member's ration as the animal's x rel normalised to its own base member shares
-    (capri_mod/feed/ration.py member_rations; supply.cattle_member_rations)."""
+    (capri_mod/feed/ration.py member_rations; supply.cattle_member_terms)."""
     animals = sorted({ma for ma in C2M.values() if sum(1 for v in C2M.values() if v == ma) > 1})
     rows, covered = [], set()
 

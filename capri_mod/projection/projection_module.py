@@ -288,7 +288,7 @@ class ProjectionModule:
                         rf.setdefault((r_.region, r_.animal), {})[r_.item] = float(r_.factor)
                 data["ration_factor"] = rf
                 # the cattle members' profiles within their model animal and CAPRI's feed-PMP slopes per member
-                # (supply.cattle_member_rations; capri_mod/feed/ration.py member_rations): the ported feed chain's
+                # (supply.cattle_member_terms; capri_mod/feed/ration.py member_rations): the ported feed chain's
                 self.ration_members_Y(data, _P(self.capri_prices_dir))
                 # CAPRI's 2030 manure and enteric methane per head (CH4MAN, CH4ENT; the removal of synthetic data): the 2030 / 2017
                 # factor on the 2017 per-head coefficients
@@ -468,9 +468,9 @@ class ProjectionModule:
         """data["ration_members"] {(region, animal): {member: {item: rel}}} and data["feed_slope_members"]
         {(region, member): {feed: SLOP}} from chain_ration_members_2030.csv and feed_slope_members_2030.csv
         (tools/build/build_ration_trajectory_2030.py --source chain, tools/build/build_feed_slope_members_2030.py),
-        with supply.cattle_member_rations; a missing file stops the run."""
+        with supply.cattle_member_terms; a missing file stops the run."""
         from capri_mod.settings import current as _settings
-        if not bool(_settings().get("supply.cattle_member_rations")):
+        if not bool(_settings().get("supply.cattle_member_terms")):
             return
         prof = {}
         for r_ in read_input(traj_dir / "chain_ration_members_2030.csv").itertuples(index=False):

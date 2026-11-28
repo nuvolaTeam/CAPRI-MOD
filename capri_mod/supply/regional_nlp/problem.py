@@ -83,7 +83,7 @@ class ProblemBlock:
         self.sc = sc
         rats = {a: r for a, r in (spec.get("rations") or {}).items() if a in act_idx}
         # the feeding units: an animal's own ration on its herd column, or, with its CAPRI activities' rations
-        # (supply.cattle_member_rations; spec["member_rations"] {animal: [(member, ration, pairs)]}), one per member on
+        # (supply.cattle_member_terms; spec["member_rations"] {animal: [(member, ration, pairs)]}), one per member on
         # the member's herd x_m = sum (column, coefficient) of pairs (s_m X + sum_k E_mk z_k, livestock.py's splits)
         mrats = {a: v for a, v in (spec.get("member_rations") or {}).items() if a in rats and v}
         units = {}

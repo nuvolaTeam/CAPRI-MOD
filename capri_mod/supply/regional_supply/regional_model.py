@@ -88,7 +88,10 @@ class RegionalSupplyModel(NetRevenuesBlock, ConstraintsBlock, SolveBlock, Region
                    "res.last_hist_fallow", "res.last_mix_z", "res.last_npk", "ev.last_req_duals",
                    "ev.manure_ni_nh3", "ev.manure_ni_relief", "res.manure_tech_shares", "res.amm_subs",
                    "ev.price_shock_now",
-                   "sv.wc_solved", "seen.feed_rations", "sv.n_relax_sticky")
+                   "sv.wc_solved", "seen.feed_rations", "sv.n_relax_sticky",
+                   # the CAPRI cattle activities' terms (supply.cattle_member_terms)
+                   "seen.feed_member_rations", "res.last_feed_t_members", "res.last_member_levels",
+                   "ev.premium_member_change")
     #: a solve's outputs the coupling reads from the model itself after the supply side (not from the solve's result):
     #: the manure pools' columns, bounds and vectors and the manure value (coupling/manure.py). The market supply
     #: Hessian restores them after its shocks too (24 November 2026, KNOWN_ISSUES K198): its last shock's manure value

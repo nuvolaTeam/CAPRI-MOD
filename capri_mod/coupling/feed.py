@@ -73,11 +73,11 @@ class FeedBlock:
         # feed-in-supply block cache (keyed on the dict's identity) hits; only prices change
         if getattr(self.par, "feed_rations_for", None) is not rm:
             self.par.feed_rations_stable = rations_by_region(rm)
-            # the cattle members' ration inputs (supply.cattle_member_rations): CAPRI's rations per cattle activity, made
+            # the cattle members' ration inputs (supply.cattle_member_terms): CAPRI's rations per cattle activity, made
             # at each regional model's base member shares (supply/nlp.py _member_rations_spec)
             self.par.feed_member_rations_stable = (
                 member_inputs_by_region(rm, self.data)
-                if getattr(_RSM, "cattle_member_rations", False) else {})
+                if getattr(_RSM, "cattle_member_terms", False) else {})
             self.par.feed_rations_for = rm
         _fp = feed_prices_by_region(rm, bix)
         self.supply_module.seen.feed_rations = self.par.feed_rations_stable

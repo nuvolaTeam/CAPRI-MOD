@@ -59,7 +59,7 @@ class CalibrationBlock:
         for k_ in self.spec.get("mix_cols") or ():
             if k_ < nX:
                 free[k_] = False
-        # with the members' rations (supply.cattle_member_rations) the split columns are CAPRI's member activities
+        # with the members' rations (supply.cattle_member_terms) the split columns are CAPRI's member activities
         # reparametrised (x_m = s_m X + sum_k E_mk z_k): calibrated as activities, their residual their linear term
         # (CAPRI's PMP terms per activity), not a source of row multipliers. As free variables they entered the fodder
         # balances through the members' herds with the weight of a column, against the feeds' 1e-3, and set the

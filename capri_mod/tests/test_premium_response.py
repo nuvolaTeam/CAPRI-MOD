@@ -82,3 +82,35 @@ def test_the_models_own_dairy_split_moves_dcol_and_dcoh_apart():
     assert lev[(u, "DCOL")] == pytest.approx(tr[(u, "DCOL")] * (s + 0.1) / s)
     assert lev[(u, "DCOH")] == pytest.approx(tr[(u, "DCOH")] * (1 - s - 0.1) / (1 - s))
     assert lev[(u, "SCOW")] == pytest.approx(tr[(u, "SCOW")])
+
+
+def test_the_cattle_activities_own_changes_sum_to_their_animals(pr):
+    """With fewer suckler cows and bulls in Ireland the coupled schemes' cut eases: each CAPRI cattle activity's change
+    d_m (member_change, the activity's change as a share of the model animal's base premium) sums to its animal's factor
+    - 1, and is zero at the model's baseline (supply.cattle_member_terms: the split columns' premium changes)."""
+    lev = _model_levels(pr.trend, pr.members, ["IR010000"])
+    pr.history, pr.regions = [], set()
+    pr.record(1, lev)
+    pr.factors(1)
+    assert max(abs(v) for v in pr.member_change["IR010000"].values()) < 1e-12
+    for a in ("SCOW", "BULF", "DCOW"):
+        lev["IR010000"][a] *= 0.7
+    pr.history = []
+    pr.record(1, lev)
+    f = pr.factors(1)
+    d = pr.member_change["IR010000"]
+    for a in ("DCOW", "BULF", "HFRS", "CALV"):
+        ms = [m for (a_, m) in d if a_ == a]
+        assert len(ms) >= 2
+        assert sum(d[(a, m)] for m in ms) == pytest.approx(f["IR010000"][a] - 1.0, abs=1e-12)
+    assert f["IR010000"]["BULF"] > 1.0
+
+
+def test_a_split_columns_premium_change_is_its_members_per_head_of_their_herds():
+    """livestock.py _split_premium_change: P0 d_gains / s_gains - P0 d_gives / s_gives (EUR per stall moved)."""
+    from types import SimpleNamespace
+    from capri_mod.supply.livestock import LivestockBlock as L
+    m = SimpleNamespace(ev=SimpleNamespace(premium_member_change={("BULF", "BULL"): 6.0, ("BULF", "BULH"): 1.0}))
+    assert L._split_premium_change(m, "BULF", "BULL", "BULH", 0.3, 0.7) == pytest.approx(6.0 / 0.3 - 1.0 / 0.7)
+    m.ev.premium_member_change = None
+    assert L._split_premium_change(m, "BULF", "BULL", "BULH", 0.3, 0.7) == 0.0

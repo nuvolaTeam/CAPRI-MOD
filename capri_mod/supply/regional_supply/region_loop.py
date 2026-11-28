@@ -104,7 +104,7 @@ class RegionLoopBlock:
                               getattr(self, "pmp_capri_parts", ()))
         self.seen.feed_rations = rations_by_region(rm)
         self.seen.feed_member_rations = (member_inputs_by_region(rm, self.data)
-                                         if getattr(_RSM, "cattle_member_rations", False) else {})
+                                         if getattr(_RSM, "cattle_member_terms", False) else {})
         self.seen.feed_prices = feed_prices_by_region(rm, None)
 
     def run(
@@ -472,6 +472,11 @@ class RegionLoopBlock:
                                  if getattr(model.ev, "last_duals", None) is not None else None)
                 result.feed_price = (dict(getattr(model.res, "last_feed_price", None) or {})
                                      if getattr(model.ev, "last_duals", None) is not None else None)
+                # the CAPRI cattle activities' herds and feed (supply.cattle_member_terms; results per activity)
+                result.member_levels = (dict(getattr(model.res, "last_member_levels", None) or {}) or None
+                                        if getattr(model.ev, "last_duals", None) is not None else None)
+                result.member_feed_t = (dict(getattr(model.res, "last_feed_t_members", None) or {}) or None
+                                        if getattr(model.ev, "last_duals", None) is not None else None)
                 result.feed_lin = (dict(getattr(model.res, "last_feed_lin", None) or {})
                                    if getattr(model.ev, "last_duals", None) is not None else None)
                 # fertiliser technologies inside: each crop's reported intensity includes its

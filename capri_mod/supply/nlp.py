@@ -101,7 +101,7 @@ class NLPBlock:
 
     def _member_rations_spec(self, A, labels) -> Optional[dict]:
         """{animal: [(member, Ration, pairs)]}: the cattle members' feeding units of the regional NLP
-        (supply.cattle_member_rations; seen.feed_member_rations, feed/ration.py member_inputs_by_region), pairs the
+        (supply.cattle_member_terms; seen.feed_member_rations, feed/ration.py member_inputs_by_region), pairs the
         member's herd x_m = sum (column, coefficient) read from its bound row (livestock.py: "cattle_{animal}_{member}_lo"
         holds -x_m, the dairy split's "dairy_z_lo" -DCOL and "dairy_z_hi" -DCOH), the rations at the base member
         shares s_m = the coefficient of the animal's column (feed/ration.py member_rations). An animal keeps its own
@@ -215,7 +215,7 @@ class NLPBlock:
                     # CAPRI's objective form (supply.animal_cost_form "capri", register DEP-13 step 3): the feeds' part
                     # of each herd's linear term, which the NLP takes out (QUADRF_ charges the feed)
                     feed_lin=self._feed_in_linear_term(rats),
-                    # CAPRI's rations per cattle activity (supply.cattle_member_rations): the members' feeding units
+                    # CAPRI's rations per cattle activity (supply.cattle_member_terms): the members' feeding units
                     member_rations=self._member_rations_spec(A, labels),
                     npk=npk, drop_labels=drop, cap_rules=self._cap_rules_spec(), ghg_min=ghg_min,
                     land_rent_rows=dict(getattr(self.ev, "land_rent_rows", None) or {}),
@@ -771,13 +771,29 @@ class NLPBlock:
         acts_ = list(self.acts); dm = {}; ft = {}; fp = {}
         _fpr = getattr(self.seen, "feed_prices", None) or {}
         _fod = set(fod)                               # the fodder feeds (their balances' rows)
+        # the members' feeding units (supply.cattle_member_terms): a fixed feed is each member's own amount on its herd
+        _mu = {}
+        for k_u, (a_u, r_u, pairs_u) in (getattr(nlp, "feed_units", None) or {}).items():
+            if k_u != a_u:
+                _mu.setdefault(a_u, []).append((k_u.partition("|")[2], r_u, float(sum(v_ * float(y[c_])
+                                                                                     for c_, v_ in pairs_u))))
+        self.res.last_member_levels = {(a_, m_): x_ for a_, lst in _mu.items() for m_, _r, x_ in lst} or None
+        _fm = dict(getattr(nlp, "last_F_members", None) or {})
+        for a_, lst in _mu.items():
+            for m_, r_u, x_ in lst:
+                for j, f in enumerate(r_u.feeds):
+                    if not r_u.flex[j]:
+                        _fm[(a_, m_, f)] = float(r_u.x0[j]) * x_
+        self.res.last_feed_t_members = _fm or None
         for a, r in rats.items():
             if a not in acts_:
                 continue
             herd = float(y[acts_.index(a)])
             pv = _fpr.get(a)
             for j, f in enumerate(r.feeds):
-                amt = F.get((a, f)) if r.flex[j] else float(r.x0[j]) * herd
+                amt = (F.get((a, f)) if r.flex[j] else
+                       float(sum(float(r_u.x0[j]) * x_ for _m, r_u, x_ in _mu[a])) if a in _mu else
+                       float(r.x0[j]) * herd)
                 if amt is not None and amt > 0:
                     dm.setdefault(a, {})[f] = float(amt) * float(r.dm[j])
                     ft.setdefault(a, {})[f] = float(amt)
@@ -801,6 +817,8 @@ class NLPBlock:
         self.res.nlp_rc = None
         self.res.last_feed_dm = None                  # never carry a previous solve's feed
         self.res.last_feed_t = None
+        self.res.last_feed_t_members = None
+        self.res.last_member_levels = None
         self.res.last_feed_price = None
         self.res.last_feed_lin = None
         self.res.nlp_ok = False
