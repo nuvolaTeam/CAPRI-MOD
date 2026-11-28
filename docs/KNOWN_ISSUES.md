@@ -4130,6 +4130,15 @@ manure still 0.862 in FR52.
   PL52's dual 0.99 against CAPRI's 2.89 (0.34; not in the six units above), and in ES62 the N need's multiplier about
   the surplus dual (13.86 / 13.99) where CAPRI's other arable fodder carries 1.16 times its surplus dual.
 - **The manure inhibitor lead closed (23 November 2026).** The option's first-order condition in the regional NLP, decomposed at the model's Green Deal point (six units, 12 iterations at CAPRI's prices, capri_comparison.toml; the decomposition closes to 1e-11): the value of the manure N it saves comes through NUTNED_, mostly the fodder maize group where the manure goes (FR52 13.3 of 21.0 M EUR per unit share, IT20 14.5 of 19.5), against its cost 16.9 and 16.4; FR52, IT20 and DE21 sit at their upper bound. The same condition at a share of 0 with CAPRI's own numbers (its reported outer N need multipliers -D_NUTNED / NITF, reports/margcr.gms l. 99-100; its manure flows fertDist_excr; v_nutAvailFactExcr; NMAN 0.0892 as ghgMiti.gms l. 108-113, 509-512 derive it; the cost costParLin x relSubs0 = 17.2 per t on 1.3 x the manure applied, an upper guess for the tail): the marginal value is 18 times the marginal cost in FR52, 17 in IT20, 6.7 in NL22, 8.2 in ES51, and above 1 in 84 of the 95 units where CAPRI's Green Deal reports no manure N saved (MANFER, reports/miti_report.gms l. 357-365); in no adopting unit is it below 1. No bound in set_miti_bounds.gms or ghgMiti.gms found that holds the share at 0 there. So CAPRI's zero is not reproducible from CAPRI's own first-order condition (the project lead's run solves CAPRI's supply models with IPOPT, modelstat 2), and the model, which follows CAPRI's equations, is not to be steered towards it. The dual's gap is therefore not this option's; the lead left is the dairy cows' low-N feeding (CAPRI's 2030 requirement correction, register DEP-13).
+- **Effect on the land use and the LULUCF accounts (28 November 2026):** in the 20-unit Green Deal pair (d76b263)
+  the arable land expands less than in CAPRI's step in about half the units (kha, model / CAPRI: DK 39.7 / 73.2, AT33
+  14.7 / 42.9, HR 14.7 / 27.4, RO04 0.4 / 17.3, IR01 2.4 / 16.3, BG02 0.2 / 14.8, HU22 0.9 / 9.4; within 2 kha in nine
+  others), the other land supplying the difference; the land-use change estimation follows (at the reference its
+  transitions are CAPRI's; in the Green Deal DK's grassland-to-cropland transition +4.2 against +9.6 kha a year), and
+  so do the soil carbon accounts (DK CO2SOI 568.6 against 1,265.6 kt CO2). The land market's first-order condition in
+  DK: the arable rent (197.7 EUR/ha, model money) plus the N-surplus row's credit per ha of land (e_SURTOTHa: 3.37
+  EUR/kg x about 113 kg N/ha) gives the 577 EUR/ha the land change needs. CAPRI's arable rent rises in the Green Deal
+  in DK (357 EUR/ha in model money, from 305), the model's falls; with this dual's gap both lower the value of land.
 - **In 9t:** -
 - **Status:** open (21 November 2026).
 
