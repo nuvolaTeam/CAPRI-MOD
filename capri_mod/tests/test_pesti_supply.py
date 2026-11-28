@@ -106,6 +106,14 @@ def test_the_green_deals_factor_on_the_applications_and_the_quota_are_capris_cod
     assert DATA_QUTS_pesTotal(120.0, 0.5) == pytest.approx(60.0)
     assert DATA_Yild_percentageChange(-20.0, None) == pytest.approx(0.20)
     assert DATA_Yild_percentageChange(-20.0, None, pest_disagg=True) == pytest.approx(0.09)
+    # the readings asked of Bonn (settings supply.pest_organic_cut "once", supply.pest_organic_gap_share "complement"):
+    # the organic cut once, PLAP's total alone (x 0.80 for a 20% target with 10% organic), and the gap x 0.55
+    assert pest_change_factor_greendeal(pc_plap, DATA_GROF_PLAP_percentageChange(0.10), "once") == \
+        pytest.approx(0.8, abs=1e-15)
+    assert DATA_Yild_percentageChange(-20.0, None, pest_disagg=True, gap_share="complement") == pytest.approx(0.11)
+    assert DATA_Yild_percentageChange(-20.0, None, gap_share="complement") == pytest.approx(0.20)   # module off
+    with pytest.raises(ValueError):
+        pest_change_factor_greendeal(pc_plap, -0.1, "twice")
 
 
 def test_the_yield_factors_are_one_at_the_calibration_point():

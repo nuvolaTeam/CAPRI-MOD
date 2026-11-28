@@ -386,7 +386,8 @@ class PolicyBlock:
             return 0.0
         return DATA_Yild_percentageChange(*(table.at[reg_, group] if (reg_ in table.index and group in table.columns)
                                             else None for reg_ in (region, "CEN")),
-                                          pest_disagg=bool(getattr(self.data, "pesticides", None)))
+                                          pest_disagg=bool(getattr(self.data, "pesticides", None)),
+                                          gap_share=str(_settings().get("supply.pest_organic_gap_share")))
 
     @staticmethod
     def _organic_target_scale(share: float) -> float:
@@ -512,7 +513,8 @@ class PolicyBlock:
             # the pesticide module: PLAP is not an input (sets.gms, PACT_TO_I without PLAP), its change goes to every
             # application as one factor (pest_change_factor_greendeal), and PLAP's own change is 0 (conventional_io.gms
             # l. 132-133)
-            self.ev.pest_change_factor = pest_change_factor_greendeal(pc_plap, _organic_plap(o_R) if o_R > 0 else 0.0)
+            self.ev.pest_change_factor = pest_change_factor_greendeal(
+                pc_plap, _organic_plap(o_R) if o_R > 0 else 0.0, str(_settings().get("supply.pest_organic_cut")))
             self.ev.greendeal_inputs["pc_plap_module"] = pc_plap
             pc_plap = 0.0
         for a in self.acts:

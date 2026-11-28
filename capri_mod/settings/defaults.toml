@@ -412,8 +412,9 @@ greendeal_plap_mix_capri_step = false
 # CAPRI's pesticide module (capmod/set_global_variables.gms l. 66-82, pestDisaggStage; register DEP-51): "none", plant
 # protection as PLAP (CAPRI's default); "agg5", the five aggregates PESTOF, PESTOG, PESTOH, PESTOI, PESTOO per crop and
 # technology with the endogenous yield factor v_yldPestFac (pestDisaggStage 5_aggregates, PEST_DISAGG on; the
-# calibration supply/cal_pesti.gms in tools/build/build_pesticide_calibration_2030.py). Being ported (the supply model:
-# docs/dev plans PESTICIDE_P4_PLAN.md): "none" until the port is complete
+# calibration supply/cal_pesti.gms in tools/build/build_pesticide_calibration_2030.py). "none" as CAPRI's Green Deal
+# step (its result ran with the module off; with the applications exogenous the module leaves the baseline unchanged,
+# so a run's baseline and scenario take the run's setting)
 pest_disagg = "none"
 # The pesticide module's linear fall-back in the supply model (register DEP-61; the project lead, 27 November 2026):
 # "epigraph", its damage share as a variable D >= 1 - SlopLin x a, D >= 0 (the max without CAPRI's smoothing: the
@@ -426,6 +427,16 @@ pest_linear_form = "epigraph"
 # yield factor follows the damage functions); "endogenous", the applications as variables where no scenario shifter is
 # set (supply/set_supply_bounds.gms l. 180-189, the module as coded without the reference's fix: beyond CAPRI's runs)
 pest_applications = "exogenous"
+# Two possible errors of CAPRI's Green Deal settings with the pesticide module (asked of Bonn, 28 November 2026; act only
+# with pest_disagg "agg5" and an organic target). pest_organic_cut: "capri", the organic target's cut to the
+# applications as CAPRI's code applies it, twice (conventional_io.gms l. 128-134 the change factor from PLAP's total,
+# which holds the organic part, and organic_io.gms l. 76 the aggregates' percentage change, both applied by
+# define_inputs.gms l. 131-135); "once", the factor from PLAP's total alone
+pest_organic_cut = "capri"
+# pest_organic_gap_share: the organic yield gap's exogenous part with the module, "capri" x 0.45 as organic_area.gms
+# l. 185 codes it; "complement" x 0.55, the gap less the pesticides' 45% the module's yield factor carries
+# (inputs/pest_cor.gms l. 240-243), as the comment at l. 182-184 reads
+pest_organic_gap_share = "capri"
 # CAPRI's fertiliser-option curvature with the fertiliser saving valued at the member state's NITF price (envind/
 # ghgMiti.gms l. 1016-1035, the supply audit's finding S5, ARCHITECTURE_REFACTOR.md section 5.2); false: without (this model before 24 October 2026). OFF by default (25 October
 # 2026): with it and the cost on the N purchases, the curvature turns negative where NMIN is large and the baseline

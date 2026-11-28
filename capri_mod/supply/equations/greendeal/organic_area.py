@@ -7,7 +7,7 @@ from __future__ import annotations
 import pandas as pd
 
 
-def DATA_Yild_percentageChange(p_organicYieldGap, p_organicYieldGap_CEN, pest_disagg=False):
+def DATA_Yild_percentageChange(p_organicYieldGap, p_organicYieldGap_CEN, pest_disagg=False, gap_share="capri"):
     r"""DATA(ms, organicCrops, "Yild", "percentageChange") before the target's scaling: the organic yield gap of the
     member state's PESETA region and the crop's product group, the Central-European (CEN) one where it has none; as a
     fraction (0 where neither is set; NaN is no value).
@@ -33,8 +33,12 @@ def DATA_Yild_percentageChange(p_organicYieldGap, p_organicYieldGap_CEN, pest_di
     the caller's. The factor as CAPRI's code has it. A possible CAPRI error (reported 27 November 2026, not changed):
     inputs/pest_cor.gms l. 215-243 calibrates the pesticides' avoided damage to 45% of this gap
     (p_pestiEffectsByKultur = -0.45 x gap), the part the module's yield factor carries; the comment here asks to
-    reduce the gap by that share, which leaves 55%, while the code keeps 45%."""
+    reduce the gap by that share, which leaves 55%, while the code keeps 45%. gap_share (the setting
+    supply.pest_organic_gap_share): "capri", x 0.45 as coded (the default); "complement", x 0.55 (asked of Bonn)."""
+    if str(gap_share) not in ("capri", "complement"):
+        raise ValueError(f"supply.pest_organic_gap_share {gap_share!r}: 'capri' or 'complement'")
+    f = (0.45 if str(gap_share) == "capri" else 1.0 - 0.45) if pest_disagg else 1.0
     for v in (p_organicYieldGap, p_organicYieldGap_CEN):
         if v is not None and pd.notna(v):
-            return abs(float(v)) / 100.0 * (0.45 if pest_disagg else 1.0)
+            return abs(float(v)) / 100.0 * f
     return 0.0

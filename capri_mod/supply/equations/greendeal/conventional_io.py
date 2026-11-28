@@ -93,7 +93,7 @@ def DATA_Yild(Yild, yildReduction, conventional_share):
     return Yild * (1.0 - yildReduction * conventional_share)
 
 
-def pest_change_factor_greendeal(pc_plap, pc_organic):
+def pest_change_factor_greendeal(pc_plap, pc_organic, organic_cut="capri"):
     r"""The factor on every pesticide application of an EU region under the Green Deal's targets with the pesticide
     module (DATA(RU, mCact, pestoAgg, "Y") after define_inputs.gms), from the plant protection's regional change:
     conventional_io.gms sets the change factor from PLAP's total change (the organic target's and the remaining one),
@@ -129,7 +129,13 @@ def pest_change_factor_greendeal(pc_plap, pc_organic):
 
         factor = (1 + pc_plap) x (1 + pc_organic)
 
-    Departures from CAPRI: none (as CAPRI's code runs: the organic target's cut enters twice, once in PLAP's total and
-    once as the aggregates' percentage change, which looks unintended in CAPRI; the comment at organic_io.gms l. 67-71
-    guards PLAP against that double count, not the aggregates)."""
+    Departures from CAPRI: none with organic_cut "capri" (the setting supply.pest_organic_cut, the default): as CAPRI's
+    code runs, the organic target's cut enters twice, once in PLAP's total and once as the aggregates' percentage
+    change, which looks unintended in CAPRI (the comment at organic_io.gms l. 67-71 guards PLAP against that double
+    count, not the aggregates; asked of Bonn). "once": factor = 1 + pc_plap, PLAP's total alone, which holds the
+    organic part (conventional_io.gms l. 115-126)."""
+    if str(organic_cut) == "once":
+        return 1.0 + float(pc_plap)
+    if str(organic_cut) != "capri":
+        raise ValueError(f"supply.pest_organic_cut {organic_cut!r}: 'capri' or 'once'")
     return (1.0 + float(pc_plap)) * (1.0 + float(pc_organic))
