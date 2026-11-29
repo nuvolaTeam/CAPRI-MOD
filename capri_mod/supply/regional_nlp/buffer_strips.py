@@ -69,7 +69,8 @@ class NLPBufferStripsBlock:
             "A0": LscpFeat_buffArea([float(t["m0"]) for t in T], cy),
             "man": ([float(T[k]["no3mrun"]) for k in man], [zb[k] for k in man], [float(T[k]["m0"]) for k in man],
                     [float(T[k]["ub"]) for k in man]),
-            "syn": ([float(T[k]["no3srun"]) for k in syn], [zb[k] for k in syn], [float(T[k]["m0"]) for k in syn])}
+            "syn": ([float(T[k]["no3srun"]) for k in syn], [zb[k] for k in syn], [float(T[k]["m0"]) for k in syn]),
+            "z": [zb[k] for k in range(len(T))], "techs": T}
         self._lscp["uaaEqu"] = uaaEqu
         o = nx0 + sum(int(v.shape[0]) for v in new)
         new.append(zb)
@@ -90,6 +91,7 @@ class NLPBufferStripsBlock:
         import casadi as ca
         from capri_mod.supply.equations.supply_model.mitigation import GHG_Mit_Cost_till
         _da = spec.get("dabat") or {}
+        self._gb_z = {}
         for key in ("graz", "biochar"):
             sp = spec.get(key)
             if not sp:
@@ -98,6 +100,7 @@ class NLPBufferStripsBlock:
             area = self._lin(y, [(int(c_), 1.0) for c_ in sp["cols"]])
             c1 = float(sp["k1"]) + float(sp["lin"]) + float(_da.get((key,), 0.0))
             obj = obj + GHG_Mit_Cost_till(area, self._pv(c1), self._pv(0.5 * float(sp["sqr"])), z[0])
+            self._gb_z[key] = (z[0], area, sp)                           # GWPCO2SEQ_'s terms (6), (7) (co2seq.py)
             o = nx0 + sum(int(v.shape[0]) for v in new)
             new.append(z)
             lbx += [0.0]; ubx += [float(sp["ub"])]

@@ -140,6 +140,12 @@ class PolicyScenario:
     #: CO2-eq on the EU regions' agricultural emissions inside the supply models; a policy shock of the scenario
     #: (0 = no tax). capri_mod/supply/ghg_tax.py
     carbon_tax: float = 0.0
+    #: CAPRI's carbon price on the LULUCF emissions (p_carbonTax(ru, "GLUC") = %lurTax%, pol_input/agmip/
+    #: agclim50_scenarios.gms l. 608-613), EUR per t CO2-eq; inside the regional models it acts on the mitigation
+    #: options' soil carbon (GWPCO2SEQ_, supply/regional_nlp/co2seq.py); the price as applied (CAPRI's files scale
+    #: %lurTax% by p_ghgEmisTaxShift x p_infl^(SIMY - 2010)). 0 in CAPRI's carbon-tax scenario
+    #: carbtax50_endotech_set14td.gms, which prices GGWP only (l. 238)
+    lur_tax: float = 0.0
     #: Farm-to-Fork pesticide-reduction target, as a share (0.50 for -50%): plant-protection expenditure cut by the
     #: remaining target on the conventional area, other inputs (INPO) raised by the same percentage, a minimum
     #: cover-crop area of half the target (pol_input/greendeal/pesticides.gms, conventional_io.gms;

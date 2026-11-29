@@ -354,6 +354,7 @@ class RegionLoopBlock:
                                      if m == _ms}
             # CAPRI's emission tax (ghgTax): EU regions only (msNoEU excluded), CAPRIModel sets it
             model.seen.ghg_tax = float(getattr(self.seen, "ghg_tax", 0.0) or 0.0) if is_eu(region) else 0.0
+            model.seen.gluc_tax = float(getattr(self.seen, "gluc_tax", 0.0) or 0.0) if is_eu(region) else 0.0
             model.seen.ghg_coef = (getattr(self.seen, "ghg_coef", None) or {}).get(region)
             # the regional model needs the environmental module for the
             # balance's substitution factor (manure market, crop-need

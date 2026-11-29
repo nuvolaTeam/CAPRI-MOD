@@ -514,6 +514,108 @@ def GWPLUC_(v_CO2EquEmis, p_globWarmPot, GASrep_TO_GHGS_GLUC, CO2SEQ=0.0):
 
                    ;
 
-    Departures from CAPRI: none; CO2SEQ (GWPCO2SEQ_, the mitigation options' extra sequestration, l. 4029-4082) is
-    the caller's (not yet ported: 0)."""
+    Departures from CAPRI: none; CO2SEQ is GWPCO2SEQ_'s (the mitigation options' extra sequestration, l. 4029-4082),
+    the caller's."""
     return sum(_g(v_CO2EquEmis, g) * float(p_globWarmPot[g]) for g in GASrep_TO_GHGS_GLUC) + CO2SEQ
+
+
+def GWPCO2SEQ_(winterCov=None, till=None, legSh=None, biod=None, buff=None, rotGraz=None, bioChar=None):
+    r"""v_CO2EquEmis(r, "CO2SEQ"): the mitigation options' extra soil carbon sequestration against their initial
+    shares (l. 4029-4082), kt CO2 (negative where carbon is stored), with %premCapMitTech% off (the IniShare
+    branches). Each argument is one option's term, None where the option is off; the values may be numbers or
+    CasADi expressions (the regional NLP's columns):
+        winterCov (othImpact, CATC, uaaEqu, IniShare)               term (1): othImpact x (CATC - uaaEqu x IniShare)
+        till      ([(share, IniShare, othImpact)], TILLSET area)    term (2)
+        legSh     (othImpact, OFAR, share)                          term (3): - othImpact x OFAR x share
+        biod      ([(share, IniShare, othImpact)], non-grass area)  term (4)
+        buff      ([(share, IniShare, othImpact)], non-grass area)  term (5), halved
+        rotGraz   (share, IniShare, othImpact, grassland area)      term (6)
+        bioChar   (share, IniShare, othImpact, non-grass area)      term (7)
+    The areas are the levels (1000 ha) of the crops the terms name: the tillage set's (DATA TILLSET), the crops
+    other than GRAE and GRAI, the grassland activities (GRSACT). othImpact in t CO2 per ha (per unit share).
+
+    CAPRI's GAMS (supply/supply_model.gms l. 4029-4082):
+
+           GWPCO2SEQ_(RUNR)..
+
+                v_CO2EquEmis(RUNR,"CO2SEQ") =E=
+
+        *          (1) Winter cover effects on sequestration from additional C input (in CO2)
+                  [p_ghgMiti(RUNR,"CATC","WinterCov","othImpact","CO2SEQ")
+        *             winter cover in scenario:
+                  * ( v_actLevl(RUNR,"CATC","T") - v_actLevl(RUNR,"uaaEqu","T") *
+        *             minus winter cover at initial share = UAAR in scenario * initial share
+        $ifi not %premCapMitTech% == on   p_ghgMiti(RUNR,"CATC","WinterCov","CO2SEQ","IniShare")
+        $ifi %premCapMitTech% == on       p_ghgMiti(RUNR,"CATC","WinterCov","CO2SEQ","IniShareNoAECM")
+                    )]
+        *         $ (  p_entlLimit(runr,"DPGREEN","DDGreen","Limit") $ p_DPGreeningLimits(runr,"ecoSetAside") )
+
+        *          (2) effect from tillage measures
+                +  sum(mitiTechTill,(v_Miti(RUNR,"cropMiti",mitiTechTill,"co2seq")
+        $ifi not %premCapMitTech% == on  - p_ghgMiti(RUNR,"cropMiti",mitiTechTill,"CO2SEQ","IniShare")
+        $ifi     %premCapMitTech% == on  - p_ghgMiti(RUNR,"cropMiti",mitiTechTill,"CO2SEQ","IniShareNoAECM")
+                                     )* p_ghgMiti(RUNR,"cropMiti",mitiTechTill,"othImpact","CO2SEQ"))
+                 * sum((mcact,A) $ (p_technFact(RUNR,MCACT,"LEVL",A) $ %data%(RUNR,MCACT,"TILLSET","Y")),v_actLevl(RUNR,mcact,A))
+
+        *          (3) Effect from higher legume share in temporary grassland
+                - [p_ghgMiti(RUNR,"OFAR","LegSh","othImpact","CO2SEQ")
+                  *  sum(A $ p_technFact(RUNR,"OFAR","LEVL",A),v_actLevl(RUNR,"OFAR",A))
+                  * v_Miti(RUNR,"OFAR","Legsh","BioFix")]
+
+        *          (4) Effect from landscape features (not on grassland)
+                 + sum(mitiTechBiod,(v_Miti(RUNR,"cropMiti",mitiTechBiod,"bioDiv")
+        $ifi not %premCapMitTech% == on   - p_ghgMiti(RUNR,"cropMiti",mitiTechBiod,"bioDiv","IniShare")
+        $ifi     %premCapMitTech% == on   - p_ghgMiti(RUNR,"cropMiti",mitiTechBiod,"bioDiv","IniShareNoAECM")
+                                     )* p_ghgMiti(RUNR,"cropMiti",mitiTechBiod,"othImpact","CO2SEQ"))
+                  * sum((mcact,A) $ (p_technFact(RUNR,MCACT,"LEVL",A) $ ((not sameas(mcact,"grae")) and (not sameas(mcact,"grai")))),
+                    v_actLevl(RUNR,mcact,A))
+
+        *          (5) Effect from buffer strips (not on grassland)
+                 + sum((mitiTechBuff,targNitr),(v_miti.l(RUNR,"cropMiti",mitiTechBuff,targNitr)
+        $ifi not %premCapMitTech% == on    - p_ghgMiti(RUNR,"cropMiti",mitiTechBuff,targNitr,"IniShare")
+        $ifi     %premCapMitTech% == on    - p_ghgMiti(RUNR,"cropMiti",mitiTechBuff,targNitr,"IniShareNoAECM")
+                        ) * p_ghgMiti(RUNR,"cropMiti",mitiTechBuff,"othImpact","CO2SEQ"))
+        * since buffer strips are defined independently for mineral fertilizers and manure we need to divide by two
+                  * sum((mcact,A) $ (p_technFact(RUNR,MCACT,"LEVL",A) $ ((not sameas(mcact,"grae")) and (not sameas(mcact,"grai")))),
+                    v_actLevl(RUNR,mcact,A)) / 2
+
+        *          (6) Effect from grazing management
+                 + [(v_miti.l(RUNR,"grasMiti","rotGraz","co2seq") - p_ghgMiti(RUNR,"grasMiti","rotGraz","co2seq","IniShare"))
+                    * p_ghgMiti(RUNR,"grasMiti","rotGraz","othImpact","CO2SEQ")
+                    * sum((grsact,A) $ p_technFact(RUNR,grsact,"LEVL",A) , v_actLevl(RUNR,grsact,A))]
+
+        *          (7) Effect from biochar
+                 + [(v_miti.l(RUNR,"uaarMiti","bioChar","co2seq") - p_ghgMiti(RUNR,"uaarMiti","bioChar","CO2SEQ","IniShare"))
+                    * p_ghgMiti(RUNR,"uaarMiti","bioChar","othImpact","CO2SEQ")
+                    * sum((mcact,A) $ (p_technFact(RUNR,MCACT,"LEVL",A) $ ((not sameas(mcact,"grae")) and (not sameas(mcact,"grai")))),
+                      v_actLevl(RUNR,mcact,A))]
+        ;
+
+    In CAPRI terms (5)-(7) take the last solve's shares (v_miti.l), so a soil carbon price does not reach those three
+    shares within a solve; the caller passes them as numbers to keep CAPRI's form, or as columns with the setting
+    beyond CAPRI (endotech.co2seq_shares_in_solve).
+
+    Departures from CAPRI: none."""
+    out = 0.0
+    if winterCov is not None:
+        oi, catc, uaa, s0 = winterCov
+        out = out + oi * (catc - uaa * s0)
+    if till is not None:
+        items, area = till
+        out = out + sum((s - s0) * oi for s, s0, oi in items) * area
+    if legSh is not None:
+        oi, ofar, s = legSh
+        out = out - oi * ofar * s
+    if biod is not None:
+        items, area = biod
+        out = out + sum((s - s0) * oi for s, s0, oi in items) * area
+    if buff is not None:
+        items, area = buff
+        out = out + sum((s - s0) * oi for s, s0, oi in items) * area / 2.0
+    if rotGraz is not None:
+        s, s0, oi, area = rotGraz
+        out = out + (s - s0) * oi * area
+    if bioChar is not None:
+        s, s0, oi, area = bioChar
+        out = out + (s - s0) * oi * area
+    return out

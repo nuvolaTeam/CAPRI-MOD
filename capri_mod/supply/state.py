@@ -179,6 +179,7 @@ class RegionalSeen(_Slots):
         "feed_prices",        # the feed prices
         "feed_bulk_ratio",    # the bulk feeds' price ratios
         "ghg_tax",            # the emission tax (EUR per t CO2-eq; 0 outside the EU)
+        "gluc_tax",           # CAPRI's carbon price on GLUC (%lurTax%; EUR per t CO2-eq; 0 outside the EU)
         "ghg_coef",           # the emission coefficients of the region
         "env_for_surplus",    # the supply module's shared EnvironmentalModule (removed before pickling, re-attached)
         "manure_ctx",         # CAPRI's crop nutrient balance terms (the manure and ammonia accounts in every EU solve; None outside the EU)
@@ -303,6 +304,7 @@ class ModuleSeen(_Slots):
         "feed_member_rations",  # what the cattle members' rations are made from, by region (supply.cattle_member_terms; idem)
         "feed_bulk_ratio",    # the bulk feeds' price ratios {(member state, bulk): ratio}
         "ghg_tax",            # the emission tax (EUR per t CO2-eq)
+        "gluc_tax",           # CAPRI's carbon price on GLUC (%lurTax%; EUR per t CO2-eq)
         "ghg_coef",           # the emission coefficients by region
         "manure_pool_price",  # the manure pools' N prices by member state
         "manure_pool_price_pk",  # their P and K prices

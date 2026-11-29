@@ -230,8 +230,43 @@ class AbatementBlock:
                 continue
             out[key] = {"cols": cols, "m0": float(r["ini_share"]), "ub": float(r["max_share"]),
                         "k1": float(r["cost_lin_eur_ha"]), "lin": float(r["pmp_lin"]), "sqr": float(r["pmp_sqr"]),
-                        "subs0": float(r["subs0"]), "no3lea": float(r["no3lea"]) if "no3lea" in r.index else 0.0}
+                        "subs0": float(r["subs0"]), "no3lea": float(r["no3lea"]) if "no3lea" in r.index else 0.0,
+                        "co2seq": float(r["co2seq_t_ha"])}
         return out
+
+    def _co2seq_spec(self, out):
+        """CAPRI's GWPCO2SEQ_ (supply_model.gms l. 4029-4082) for the NLP form where the scenario prices GLUC
+        (p_carbonTax(ru, "GLUC"), the scenario's lur_tax; supply/regional_nlp/co2seq.py), or None (no GLUC price, outside
+        the EU, no option). {"tax": EUR per t CO2-eq, "endog": supply.co2seq_shares_in_solve, "ng_cols", "grs_cols": the
+        crops other than grassland and the grassland activities, "wc": (othImpact, CO2SEQ IniShare) of the winter
+        cover, "till": {option: othImpact}, "legsh": othImpact, "last": the last solve's shares of the buffer strips,
+        rotational grazing and biochar (CAPRI's v_miti.l; the initial shares before the first)}. The othImpacts as the
+        carbon balance takes them (reports/calc_cbalance.gms l. 665, 684 for the winter cover and tillage, %carbstep%
+        1; envind/leg_share.gms l. 80-83), the other options' in their own specs ("co2seq")."""
+        tax = float(getattr(self.seen, "gluc_tax", 0.0) or 0.0)
+        if not tax > 0 or not is_eu(self.data.region_id):
+            return None
+        if not any(k in out for k in ("catc", "till", "legsh", "biod", "buff", "graz", "biochar")):
+            return None
+        from capri_mod.environmental.carbon_report import CarbonRunData
+        from capri_mod.environmental.equations.calc_cbalance import p_ghgMiti_othImpact_CO2SEQ
+        from capri_mod.supply.equations.leg_share import othImpact_CO2SEQ_LegSh
+        R = CarbonRunData.get()
+        D, reg = R.D, self.data.region_id
+        oi = lambda o: p_ghgMiti_othImpact_CO2SEQ(D.options.get((reg, o), (0.0, 0.0))[0],  # noqa: E731
+                                                  D.CALYEA_SIM, D.CALYEA_BAS)
+        sp = {"tax": tax, "endog": bool(_settings().get("supply.co2seq_shares_in_solve")),
+              "ng_cols": [j for j, a in enumerate(self.acts) if a in CROPS and a not in CROPS_ON_LAND["GRAS"]],
+              "grs_cols": [j for j, a in enumerate(self.acts) if a in CROPS_ON_LAND["GRAS"]],
+              "last": {"buff": dict(getattr(self.res, "buff_shares", None) or {}),
+                       **{k: (getattr(self.res, "graz_biochar_shares", None) or {}).get(k) for k in ("graz", "biochar")}}}
+        if "catc" in out:
+            sp["wc"] = (oi("WINTERCOV"), float(R.wc_ini.get(reg, 0.0)))
+        if "till" in out:
+            sp["till"] = {t["name"]: oi(str(t["name"]).upper()) for t in out["till"]["techs"]}
+        if "legsh" in out and reg in R.legsh:
+            sp["legsh"] = othImpact_CO2SEQ_LegSh(*R.legsh[reg], D.CALYEA_SIM, D.CALYEA_BAS)
+        return sp
 
     def _urea_spec(self):
         """CAPRI's urea substitution of this region for the NLP form (envind/ammo_tech.gms; urea_subst_option.csv,
@@ -367,6 +402,9 @@ class AbatementBlock:
             if ft and cr:
                 out["fert_tech"] = {"crops": cr, "techs": ft, "ecap": fert_efficiency_cap(self.data.region_id),
                                     "emical": dict(getattr(self.seen, "fert_techs_emical", None) or {})}
+        _cq = self._co2seq_spec(out)
+        if _cq is not None:
+            out["co2seq"] = _cq
         if self._ni_inside():
             nip = self._manure_inhibitor_params()
             if nip is not None:

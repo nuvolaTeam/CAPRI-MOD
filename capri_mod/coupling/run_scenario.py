@@ -161,6 +161,9 @@ class RunScenarioBlock:
         if _tax > 0 and not _is_base:
             self.supply_module.seen.ghg_coef = self._ghg_coefficients(_key)
             self.supply_module.seen.ghg_tax = _tax
+        # CAPRI's carbon price on GLUC (p_carbonTax(ru, "GLUC"), %lurTax%): on the options' soil carbon, CO2SEQ
+        self.supply_module.seen.gluc_tax = (float(getattr(pol_scenario, "lur_tax", 0.0) or 0.0)
+                                            if not _is_base else 0.0)
 
         # Get policy adders (CAP payments → supply module net revenues)
         # CAP support enters the supply model as a DELTA from the baseline

@@ -48,7 +48,7 @@ class NLPAbatementBlock:
         # winterCover_, e_minCoverCrops): the share m of UAAR, cost per ha of UAAR (costParLin + pmpParLin) m
         # + 1/2 pmpParSqr m^2 (+ the calibration's linear term), the land not under winter cover as its limit, its
         # BioFix N in the arable residue pool (fertDistCres_), its share in the loss cascade's runoff (RUNSURFN_)
-        self._catc_m = None; self.catc_n = None; self._catc_ncoef = 0.0
+        self._catc_m = None; self.catc_n = None; self._catc_ncoef = 0.0; self._catc_co2 = None
         cs = spec.get("catc")
         if cs:
             zc = ca.SX.sym("catc", 1)
@@ -68,6 +68,7 @@ class NLPAbatementBlock:
                 if lc_:
                     uaaEqu = self._pv(uaa - float(sum(self.xb[j] for j in lc_))) + ca.sum1(y[lc_])
             catc_lev = catcMiti_(uaaEqu, m)
+            self._catc_co2 = (catc_lev, uaaEqu)              # GWPCO2SEQ_'s term (1) (co2seq.py)
             # GHG_Mit_Cost_ on the UAA; winterCover_ with catcMiti_'s area (mitigation.py, premiums.py)
             obj = obj + GHG_Mit_Cost_catc(uaaEqu, self._pv(float(cs["k1"]) + float(cs["lin"]) + dl),
                                           self._pv(0.5 * float(cs["sqr"])), m)
@@ -245,7 +246,7 @@ class NLPAbatementBlock:
         # conservation and no tillage (envind/tillage.gms; abatement._till_spec): the shares v_Miti(cropMiti, tech,
         # CO2SEQ) of the tillage area, TotMit_ with no control, GHG_Mit_Cost_ on the tillage area, NoTill's N2O of
         # mineral N in the loss cascade (GASTOTNETF_, _netf_eff)
-        self._till_n2o = None
+        self._till_n2o = None; self._till_z = None
         ts = spec.get("till")
         if ts and ts.get("techs"):
             from capri_mod.supply.equations.supply_model.mitigation import GHG_Mit_Cost_till
@@ -264,6 +265,7 @@ class NLPAbatementBlock:
             o = nx0 + sum(int(v.shape[0]) for v in new)
             new.append(zt)
             lbx += [0.0] * len(T_); ubx += [float(t["ub"]) for t in T_]
+            self._till_z = ([zt[k_] for k_ in range(len(T_))], L, T_)         # GWPCO2SEQ_'s term (2) (co2seq.py)
             self.abat["till"] = {"off": o, "techs": T_,
                                  "area0": sum(float(self.xb[int(c_)]) for c_ in ts["cols"] if int(c_) < len(self.xb))}
         # urea substitution (envind/ammo_tech.gms; abatement._urea_spec): the share v of the mineral N bought switched
@@ -300,6 +302,8 @@ class NLPAbatementBlock:
             new.append(zl)
             lbx += [0.0]; ubx += [float(ls["m1"])]
             self.abat["legsh"] = {"off": o, "subs0": float(ls["subs0"]), "x0": float(ls["x0"])}
+        # CAPRI's GWPCO2SEQ_ priced by the scenario's GLUC price (supply/regional_nlp/co2seq.py), after every option
+        obj = self._co2seq_block(spec, y, obj)
         if new:
             X = ca.vertcat(X, *new)
         return X, obj

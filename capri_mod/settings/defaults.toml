@@ -230,6 +230,10 @@ use_cattle_member_splits = true
 # use_cattle_member_splits for the heifer and calf members; 2030 with the chain's rations only. On by default since
 # 28 November 2026 (the project lead's decision, after the 20-unit Green Deal pair: the scenario within 3.4e-3)
 cattle_member_terms = true
+# Beyond CAPRI (the project lead, 28 November 2026): the soil carbon of the buffer strips, rotational grazing and
+# biochar (CAPRI's GWPCO2SEQ_ terms 5-7, supply_model.gms l. 4063-4081) on the solve's own shares, so a carbon price on
+# GLUC (the scenario's lur_tax) reaches them; false: CAPRI's last-step shares (v_miti.l). Acts only with lur_tax > 0
+co2seq_shares_in_solve = false
 # CAPRI has no variable for an activity without a level (p_technFact): held at zero by its bounds (CAPRI's setting
 # since 23 October 2026). The NLP failures that had kept it off were two inconsistencies, both fixed: the crop
 # diversification index took the fixed columns' logs, and the permanent-grassland rule applied to a grassland of

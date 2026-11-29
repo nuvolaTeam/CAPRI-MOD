@@ -111,6 +111,9 @@ class Shocks(_Strict):
     their defaults there); tables of shocks are CSV files of the folder (TABLES)."""
     #: CAPRI's emission tax, EUR per t CO2-eq (ghgTax, pol_input/ecampa/carbtax50_endotech_*.gms)
     carbon_tax: float = Field(0.0, ge=0.0)
+    #: CAPRI's carbon price on the LULUCF emissions (p_carbonTax(ru, "GLUC"), %lurTax% of the agmip scenarios), EUR
+    #: per t CO2-eq
+    lur_tax: float = Field(0.0, ge=0.0)
     #: a set-aside floor as a share of UAA (not with the Green Deal group: its landscape target sets it)
     set_aside_requirement: float = Field(0.0, ge=0.0, le=1.0)
     #: change of the BISS rate, EUR per ha
@@ -273,7 +276,7 @@ def to_policy_scenario(d: ScenarioDef, root: Optional[Path] = None):
                             biofuel_markets=d.biofuel_markets, endotech=d.endotech.as_dict(),
                             set_aside_requirement=float(d.shocks.set_aside_requirement))
     sh = d.shocks
-    for f in ("carbon_tax", "biss_rate_change", "lfa_budget_change", "ae_budget_change", "n2k_budget_change",
+    for f in ("carbon_tax", "lur_tax", "biss_rate_change", "lfa_budget_change", "ae_budget_change", "n2k_budget_change",
               "eco_scheme_budget_pct"):
         if getattr(sh, f) != Shocks.model_fields[f].default or f == "carbon_tax":
             setattr(sc, f, float(getattr(sh, f)))
