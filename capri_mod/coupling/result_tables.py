@@ -29,6 +29,13 @@ from capri_mod.policy.premium_response import merge as _merge_premium_factors   
 from capri_mod import runlog as _runlog
 
 
+def _where(exc) -> str:
+    """The innermost frame of an exception's traceback (file:line in function), for the accounts' warnings."""
+    import traceback
+    tb = traceback.extract_tb(exc.__traceback__)
+    return f"{tb[-1].filename.rsplit('/', 2)[-1]}:{tb[-1].lineno} in {tb[-1].name}" if tb else "?"
+
+
 def _luc_table(supply_results):
     """Region x transition (1000 ha per year for changes, remaining in full) from the regional results, or None."""
     import pandas as pd
@@ -53,7 +60,7 @@ def _lulucf_table(supply_results, co2seq=None):
         return t
     except Exception as _exc:          # the accounts must not stop a run: the table is then missing, with a warning
         import warnings as _w
-        _w.warn(f"LULUCF accounts failed: {_exc!r}")
+        _w.warn(f"LULUCF accounts failed: {_exc!r} at {_where(_exc)}")
         return None
 
 
@@ -77,7 +84,7 @@ def _emission_tax_table(levels, taxes, ref):
         return emission_tax_table(levels, taxes, ref, str(_settings().get("income.emission_tax_gwp")), _is_eu,
                                   _units_by_ms())
     except Exception as _exc:          # the accounts must not stop a run: the table is then missing, with a warning
-        warnings.warn(f"emission tax report failed: {_exc!r}")
+        warnings.warn(f"emission tax report failed: {_exc!r} at {_where(_exc)}")
         return None
 
 
@@ -102,7 +109,7 @@ def _carbon_table(supply_results, env_df, env_module, market_module, options_on)
         return carbon_results(supply_results, env_df, env_module, fm, options_on)
     except Exception as _exc:          # the accounts must not stop a run: the table is then missing, with a warning
         import warnings as _w
-        _w.warn(f"carbon balance failed: {_exc!r}")
+        _w.warn(f"carbon balance failed: {_exc!r} at {_where(_exc)}")
         return None
 
 
