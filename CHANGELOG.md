@@ -678,6 +678,34 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   9867411, other settings). The step report now names the run's other stop tests (the inner balances) when CAPRI's
   verdict alone says stop (capri_mod/runlog.py; test_runlog.py). The buffer strips' cut kept as CAPRI writes it (the
   project lead, register DEP-8). No run changes.
+- **The pesticide module's crops and income; CAPRI's emission-tax report; LULUCF in the market (29 November
+  2026):** K220: the module left out grain maize and wine (the data's CAPRI codes MAIZ and TWIN, the model's CORN and
+  WINE) and the crops of CAPRI's mean technology T (FLOW, NURS, OCRO, OIND, OOIL, GRAE, GRAI); the loader takes the
+  model's codes and the spec the mean technology; the income takes PLAP out of every crop under the module, as
+  CAPRI's PACT_TO_I (Denmark's Green Deal with supply.pest_disagg "agg5": no PLAP left, 22 crops with the five
+  aggregates, the gross account's difference to the activity-based income 0, the baseline's levels unchanged).
+  CAPRI's report of the emission taxes (reports/sol_simy.gms l. 1728-1751, def_indic.gms l. 96-102; capri_mod/income/
+  emission_tax.py, block emission_tax): the tax, the allowance and the net tax on GWPA and GLUC, the member states'
+  sums, the EAAG rows, ProfitAgrNetTax (welfare.gms l. 851-855: less GWPA's net tax; the GLUC tax an item apart, as
+  CAPRI's); the allowance's reference a scenario field, emission_tax_reference ("none", CAPRI's carbon-tax files;
+  "baseline", its Green Deal file's reference run); the setting income.emission_tax_gwp: "capri", CAPRI's report as
+  coded, whose factor p_globWarmPot + 1 is 2 on GWPA and GLUC with the GHG options on (envind/gascoeff.gms l. 508),
+  twice the tax the supply model's objective charges, or "supply_model", the objective's (a question for the project
+  lead). K221: with biochar on the scenario's carbon balance failed silently (two shapes of biochar_option.csv under
+  one cache key); fixed, and the accounts' warnings name the failing line. LULUCF in the market (plans/lulucf/
+  LULUCF_MARKET_PLAN.md in the developer notes): CAPRI's lulucf_market block for the market regions without supply
+  models (arm/market_model.gms l. 2001-2372; capri_mod/market/equations/market_model/lulucf.py, market/lulucf.py),
+  the coefficients from the market's call of calc_lulucf_carbon (the base land luc_market_land_bas.csv, by
+  tools/build/build_luc_market.py), the GLUC cost per ha in the land rents (rentFromProdpriceLand_,
+  rentForForeOlndArtif_), at its fixed point with the land per market region in each land solve (register DEP-44:
+  Newton's method on the cost, with a continuation along the price where it does not settle from the latest cost; a
+  plain iteration swings, Brazil at EUR 10 per t; the land solve split per region in market/land_market.py, moved out
+  of supply.py, bit-identical without a price; a warning where the land falls below CAPRI's v_land.lo), under the
+  scenario's lur_tax_non_eu (CAPRI's p_carbonTax(rmsnosup, "GLUC"), 0 by default: as coded no CAPRI star 3.0 file sets
+  it); checked at CAPRI's 2030 reference (capri_data/validation/lulucf_market_2030, built from the raw set's dataOut by
+  tools/build/build_lulucf_market_validation.py): the soil carbon CO2 and N2O and the burning equal CAPRI's reported
+  items in every region (within 1e-9), CO2BIO within 7% and the histosols' CO2 and CH4 within 15%, the forms of
+  CAPRI's report (sol_market's calc_lulucf_carbon call) and its market rows differing there.
 - **K217: the histosol shares of Albania and Bosnia as CAPMOD's (28 November 2026):** CAPMOD's supply call has no
   FAO peat share (calc_lulucf_carbon.gms l. 851 kills p_peatsh after the market model's call, which runs first), so the
   Western Balkans' fallback is p_peatsh_def / 100: 0.0006 for Albania and Bosnia, where tools/build/build_histosol.py

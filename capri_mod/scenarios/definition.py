@@ -114,6 +114,9 @@ class Shocks(_Strict):
     #: CAPRI's carbon price on the LULUCF emissions (p_carbonTax(ru, "GLUC"), %lurTax% of the agmip scenarios), EUR
     #: per t CO2-eq
     lur_tax: float = Field(0.0, ge=0.0)
+    #: CAPRI's carbon price on the GLUC of the market regions without supply models (p_carbonTax(rmsnosup, "GLUC"),
+    #: pol_input/greendeal/oth_pol.gms l. 307), EUR per t CO2-eq
+    lur_tax_non_eu: float = Field(0.0, ge=0.0)
     #: the emission taxes' reference in the income report: "none" (CAPRI's carbon-tax files) or "baseline" (its Green
     #: Deal file's reference run, pol_input/greendeal/oth_pol.gms l. 103-110)
     emission_tax_reference: Literal["none", "baseline"] = "none"
@@ -279,7 +282,7 @@ def to_policy_scenario(d: ScenarioDef, root: Optional[Path] = None):
                             biofuel_markets=d.biofuel_markets, endotech=d.endotech.as_dict(),
                             set_aside_requirement=float(d.shocks.set_aside_requirement))
     sh = d.shocks
-    for f in ("carbon_tax", "lur_tax", "biss_rate_change", "lfa_budget_change", "ae_budget_change", "n2k_budget_change",
+    for f in ("carbon_tax", "lur_tax", "lur_tax_non_eu", "biss_rate_change", "lfa_budget_change", "ae_budget_change", "n2k_budget_change",
               "eco_scheme_budget_pct"):
         if getattr(sh, f) != Shocks.model_fields[f].default or f == "carbon_tax":
             setattr(sc, f, float(getattr(sh, f)))

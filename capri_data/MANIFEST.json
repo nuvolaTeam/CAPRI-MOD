@@ -2027,6 +2027,25 @@
    },
    "catalogue_note": "CAPRI's initial land per UNFCCC class (the 2025 land) of the market's land-use-change estimation (not re-checked)"
   },
+  "capri_data/2017/market/luc_market_land_bas.csv": {
+   "description": "CAPRI's base-period land of the market regions without supply models, DATA(rms, cols, LEVL, BAS) of the UNFCCC classes and GRAS, GRSLND, ARAC, FRUN (the levels the market's call of envind/calc_lulucf_carbon.gms reads, capmod.gms l. 588), from sim_ini_21730 (tools/build/build_luc_market.py); nonzero levels only",
+   "kind": "reference",
+   "vintage": "base period",
+   "domain": "market",
+   "status": "live",
+   "rows": 404,
+   "columns": 3,
+   "units": "U_1000ha",
+   "read_by_model": [
+    "capri_mod/market/inputs.py",
+    "capri_mod/market/lulucf.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_luc_market (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's base-period land of the market regions (DATA LEVL BAS of the classes and GRAS, GRSLND, ARAC, FRUN), read by the market's LULUCF coefficients (not re-checked)"
+  },
   "capri_data/2017/market/luc_market_priors.csv": {
    "description": "CAPRI's land-use-change estimation of the market outside the EU (luc_market): per non-EU market region with the land block and transition (lucpos, from one UNFCCC land class to another), the annual factor (2030 minus the initial land-use year 2025 off the diagonal, 1 on it; arm/prep_market.gms l. 178), the gamma prior (p_lucPriorMrk alpha, beta, lower, upper) and CAPRI's transition at its 2030 calibration point (DATA LEVL CAL), from sim_ini_21730 (tools/build/build_luc_market.py)",
    "kind": "calibrated",
@@ -2147,7 +2166,7 @@
    "units": "U_1000ha, U_1unit, U_EuPerHa, U_ratio",
    "read_by_model": [
     "capri_mod/market/inputs.py",
-    "capri_mod/market/supply.py"
+    "capri_mod/market/land_market.py"
    ],
    "origin": {
     "nature": "capri",
@@ -2166,7 +2185,7 @@
    "units": "U_ratio",
    "read_by_model": [
     "capri_mod/market/inputs.py",
-    "capri_mod/market/supply.py"
+    "capri_mod/market/land_market.py"
    ],
    "origin": {
     "nature": "capri",
@@ -2186,6 +2205,7 @@
    "read_by_model": [
     "capri_mod/market/feed.py",
     "capri_mod/market/inputs.py",
+    "capri_mod/market/land_market.py",
     "capri_mod/market/supply.py"
    ],
    "origin": {
@@ -8039,7 +8059,7 @@
   "capri_data/codes/results_items.csv": {
    "description": "The items of the long results table (capri_mod/io_results.py) and their CAPRI codes in DATAOUT's cols and rows (\"*\": the model's own coordinate translated, \"act\": the activity's code in rows, \"=\": the row is CAPRI's code itself; applies_to: the activities or products the mapping holds for, empty for all; empty codes: no CAPRI item or not determined)",
    "kind": "structure",
-   "rows": 272,
+   "rows": 297,
    "columns": 8,
    "read_by_model": [
     "capri_mod/io_results.py"
@@ -13766,6 +13786,22 @@
     "nature": "capri",
     "builder": "extract_capri_marginal_terms"
    }
+  },
+  "capri_data/validation/lulucf_market_2030/capri_ref_lulucf_market.csv": {
+   "description": "CAPRI's 2030 reference (res_2_1730greendeal_refdefaulta, dataOut of the raw set) for its 45 market regions without supply models: LEVL of the land classes, the land types GRAS, ARAC, FRUN and the 36 transitions, GROF of the LULUCF gases and GLUC (tools/build/build_lulucf_market_validation.py; the check of capri_mod/market/lulucf.py)",
+   "kind": "validation",
+   "vintage": "2030 reference",
+   "domain": "validation",
+   "status": "validation",
+   "vintage_exception": "CAPRI's 2030 reference run (res_2_1730greendeal_refdefaulta), the market regions without supply models",
+   "rows": 2304,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_lulucf_market_validation (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's reported land, transitions and LULUCF items of its market regions (dataOut LEVL and GROF), the check of the market's LULUCF block (tools/build/build_lulucf_market_validation.py) (not re-checked)"
   },
   "capri_data/validation/n_cascade_capri_gd2030.csv": {
    "description": "CAPRI's per-head N losses (MANN, NH3/NOX/N2O at grazing, housing, application, GASANI, RUNANI), option shares and regional mineral-fertiliser rows, per region, key, col, row, from res_2_1730greendeal_refpol_endotech_all_inidefaulta (tools/build/build_n_cascade_validation.py, not in the trace).",

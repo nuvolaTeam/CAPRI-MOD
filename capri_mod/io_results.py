@@ -488,7 +488,8 @@ def to_long(results: dict, point: str) -> pd.DataFrame:
                     item_in_cols("market", EU, f, p, val)
     # (emission_tax: CAPRI's report of the emission taxes per region and member state, capri_mod/income/
     # emission_tax.py; no EU sum, its member states' rows hold their units)
-    for blk in ("environmental", "luc", "lulucf", "carbon", "set_aside", "labour", "welfare_supply", "emission_tax"):
+    for blk in ("environmental", "luc", "lulucf", "carbon", "set_aside", "labour", "welfare_supply", "emission_tax",
+                "lulucf_market"):
         known.add(blk)
         t = results.get(blk)
         if t is None:
@@ -500,9 +501,10 @@ def to_long(results: dict, point: str) -> pd.DataFrame:
             else:
                 add((point, b_, str(reg), "", "", str(it), val))
         from capri_mod.data.definitions import is_eu as _is_eu
-        eu = [r_ for r_ in t.index if _is_eu(str(r_))]
         sums = ENV_EU_SUMS if blk == "environmental" else (t.columns if blk in ("labour", "set_aside", "lulucf") else
                                                             CARBON_EU_SUMS if blk == "carbon" else ())
+        # (the EU's regions only where the block has EU sums: lulucf_market's rows are CAPRI's market regions)
+        eu = [r_ for r_ in t.index if _is_eu(str(r_))] if len(sums) else []
         for it in sums:
             if it in t.columns:
                 add((point, b_, EU, "", "", str(it), float(t.loc[eu, it].sum())))

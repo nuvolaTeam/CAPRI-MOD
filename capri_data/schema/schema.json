@@ -3753,7 +3753,8 @@
      "tools/check/make_provenance.py"
     ],
     "tests": [
-     "capri_mod/tests/test_buffer_strips.py"
+     "capri_mod/tests/test_buffer_strips.py",
+     "capri_mod/tests/test_co2seq_option.py"
     ]
    }
   },
@@ -34046,7 +34047,79 @@
     "builders": [],
     "checks": [],
     "tests": [
-     "capri_mod/tests/test_luc_market.py"
+     "capri_mod/tests/test_luc_market.py",
+     "capri_mod/tests/test_lulucf_market.py"
+    ]
+   }
+  },
+  "luc_market_land_bas": {
+   "file": "capri_data/2017/market/luc_market_land_bas.csv",
+   "declared_in": "20_market_2017.sql",
+   "layout": [],
+   "comment": "CAPRI's base-period land of the market regions without supply models, DATA(rms, cols, LEVL, BAS) of the UNFCCC classes and GRAS, GRSLND, ARAC, FRUN (the levels the market's call of envind/calc_lulucf_carbon.gms reads, capmod.gms l. 588), from sim_ini_21730 (tools/build/build_luc_market.py); nonzero levels only",
+   "columns": [
+    {
+     "name": "rms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "cols",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "bas_kha",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "rms",
+    "cols"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "rms"
+     ],
+     "references": "rms_to_rm",
+     "ref_columns": [
+      "rms"
+     ]
+    }
+   ],
+   "checks": [
+    "(cols IN ('FORE', 'ARTIF', 'CROP', 'WETLND', 'GRSLND', 'RESLND', 'GRAS', 'ARAC', 'FRUN'))",
+    "(bas_kha > 0)"
+   ],
+   "units": [
+    {
+     "item": "bas_kha",
+     "unit": "U_1000ha",
+     "status": "capri",
+     "basis": "CAPRI DATA LEVL BAS"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_luc_market (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/market/inputs.py",
+     "capri_mod/market/lulucf.py"
+    ],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_lulucf_market.py"
     ]
    }
   },
@@ -34185,7 +34258,8 @@
     "builders": [],
     "checks": [],
     "tests": [
-     "capri_mod/tests/test_luc_market.py"
+     "capri_mod/tests/test_luc_market.py",
+     "capri_mod/tests/test_lulucf_market.py"
     ]
    }
   },
@@ -34259,7 +34333,8 @@
     "builders": [],
     "checks": [],
     "tests": [
-     "capri_mod/tests/test_luc_market.py"
+     "capri_mod/tests/test_luc_market.py",
+     "capri_mod/tests/test_lulucf_market.py"
     ]
    }
   },
@@ -40749,13 +40824,14 @@
    "read_by": {
     "model": [
      "capri_mod/market/inputs.py",
-     "capri_mod/market/supply.py"
+     "capri_mod/market/land_market.py"
     ],
     "builders": [],
     "checks": [],
     "tests": [
      "capri_mod/tests/test_capri.py",
-     "capri_mod/tests/test_luc_market.py"
+     "capri_mod/tests/test_luc_market.py",
+     "capri_mod/tests/test_lulucf_market.py"
     ]
    }
   },
@@ -40822,7 +40898,7 @@
    "read_by": {
     "model": [
      "capri_mod/market/inputs.py",
-     "capri_mod/market/supply.py"
+     "capri_mod/market/land_market.py"
     ],
     "builders": [],
     "checks": [],
@@ -40986,6 +41062,7 @@
     "model": [
      "capri_mod/market/feed.py",
      "capri_mod/market/inputs.py",
+     "capri_mod/market/land_market.py",
      "capri_mod/market/supply.py"
     ],
     "builders": [],
@@ -74134,6 +74211,67 @@
     ]
    }
   },
+  "val_capri_ref_lulucf_market": {
+   "file": "capri_data/validation/lulucf_market_2030/capri_ref_lulucf_market.csv",
+   "declared_in": "31_validation.sql",
+   "layout": [],
+   "comment": "CAPRI's 2030 reference (res_2_1730greendeal_refdefaulta, dataOut of the raw set) for its 45 market regions without supply models: LEVL of the land classes, the land types GRAS, ARAC, FRUN and the 36 transitions, GROF of the LULUCF gases and GLUC (tools/build/build_lulucf_market_validation.py; the check of capri_mod/market/lulucf.py)",
+   "columns": [
+    {
+     "name": "rms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "cols",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "item",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "rms",
+    "cols",
+    "item"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "capri_ref_lulucf_market.value: 1000 ha for LEVL (annual off the diagonal of the transitions), kt for the gases, kt CO2-eq for GLUC"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_lulucf_market_validation (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_lulucf_market.py"
+    ]
+   }
+  },
   "val_capri_unit_values_ref_2030": {
    "file": "capri_data/validation/greendeal_2030/capri_unit_values_ref_2030.csv",
    "declared_in": "31_validation.sql",
@@ -76089,11 +76227,11 @@
   }
  ],
  "code_data": {
-  "capri/keep": 1160,
+  "capri/keep": 1165,
   "capri-mod/check": 2,
   "capri-mod/keep": 1,
   "literature/keep": 11,
-  "numerical/keep": 40,
+  "numerical/keep": 44,
   "physical/keep": 17,
   "technical/keep": 41
  },

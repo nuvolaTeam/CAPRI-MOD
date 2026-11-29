@@ -484,6 +484,9 @@ def main():
            # CAPRI's report of the emission taxes (EUR million; capri_mod/income/emission_tax.py), base and scenario
            "emission_tax": tuple((x["emission_tax"].to_dict("index") if x.get("emission_tax") is not None else None)
                                  for x in (b, s)),
+           # the market's LULUCF block outside the EU under a GLUC price there (capri_mod/market/lulucf.py)
+           "lulucf_market": tuple((x["lulucf_market"].to_dict("index") if x.get("lulucf_market") is not None else None)
+                                  for x in (b, s)),
            # the farms' profit and the domestic support per member state and market product (results
            # ["welfare_products"], EUR million), base and scenario
            "welfare_products": tuple(({ms: {o: {c: float(v) for c, v in r_.items() if v == v}

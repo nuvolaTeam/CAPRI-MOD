@@ -61,6 +61,15 @@ class MarketEvalState:
     #: the EU's biofuel feedstock use and food use relative to base, per region (feed by-products)
     eu_biof_ratio: Any = None
     eu_food_ratio: Any = None
+    #: the GLUC cost per ha of each non-EU land market's land types in its rents under a price on the market regions'
+    #: GLUC (CAPRI's v_glucCostPerHa in rentFromProdpriceLand_ and rentForForeOlndArtif_, lulucf_market:
+    #: capri_mod/market/lulucf.py, {CAPRI region: EUR per ha, in the order of the land block's types}); None without
+    #: a price
+    gluc_cost_now: Any = None
+    #: the LULUCF block's accounts at the latest land (capri_mod/market/lulucf.py region_accounts, {CAPRI region: ...})
+    lulucf_now: Any = None
+    #: the latest Jacobian of the GLUC cost's fixed point per market region (lulucf.py noneu_land_gluc_solve)
+    gluc_jac: Any = None
 
     def setdefault(self, name: str, default):
         """The field's value, set to default first when it is None (dict.setdefault for the fields)."""
@@ -143,6 +152,9 @@ class MarketSeen:
     #: calves' milk feed relative to base, EU (None: 1) and per non-EU region with supply models
     fmil_index: Any = None
     fmil_index_sup: Any = None
+    #: the scenario's price on the GLUC of the market regions without supply models (CAPRI's p_carbonTax(rmsnosup,
+    #: "GLUC", "perton"), EUR per t CO2-eq; 0 or None: none, the LULUCF block inactive as CAPRI's)
+    gluc_tax_noneu: Any = None
 
 
 #: the module attributes the refactor of the market's state moved (old name: new place) or removed (write-only): a read or a

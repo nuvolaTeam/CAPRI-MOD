@@ -522,14 +522,28 @@ yani_milk_tol = 1e-10
 # CAPRI's land-use-change estimation of the market outside the EU (luc_market, on with REPORTS_ENV,
 # capmod/set_global_variables.gms l. 395; arm/market_model.gms LinkLuWithShares_, luClassInitial_, luClassFinal_,
 # FocLUC_): the transitions between the UNFCCC land classes of each non-EU region with the land block, reported with the
-# market's solution (luc_market_*.csv, tools/build/build_luc_market.py; capri_mod/market/luc.py). No feedback on the
-# market (CAPRI's only one is the LULUCF cost under a carbon price, lulucf_market, not ported)
+# market's solution (luc_market_*.csv, tools/build/build_luc_market.py; capri_mod/market/luc.py). Its feedback on the
+# market is CAPRI's LULUCF block (lulucf_market): under a scenario's price on the market regions' GLUC (lur_tax_non_eu)
+# the GLUC cost per ha of each land class in the land rents (capri_mod/market/lulucf.py); none without a price
 luc_market = true
 # luc_market's Newton on the duals of its balances (capri_mod/market/luc.py solve_region): the iteration limit, the
 # tolerance on the balances (relative to the largest initial class) and the residual above which a market solve stops
 luc_max_iter = 200
 luc_tol = 1e-10
 luc_accept_tol = 1e-6
+# lulucf_market: the GLUC cost per ha in the land rents at its fixed point with the land, per market region (capri_mod/
+# market/lulucf.py noneu_land_gluc_solve): settled when the cost differs from the cost at its land by less than this,
+# relative to the cost (at least EUR 1 per ha), within lulucf_newton_max Newton steps; the land markets' loop
+# (bilateral_solve) settled when the cost and the rents move less than lulucf_tol between two land solves, within
+# lulucf_max_iter rounds (the loop's 50 without a price). The transitions' Newton (luc_tol) leaves a floor of up to
+# about 2.4e-7 on the cost (EUR 10 per t, the market's 1% price shocks of its local elasticities, 29 November 2026:
+# BOL, PAK, TUN, NGA), so the test is above it
+lulucf_tol = 1e-6
+lulucf_newton_max = 30
+lulucf_max_iter = 200
+# ... and the feed energy price ratios' test in that loop under the price (1e-13 without one): the rents' round-off
+# reaches them (Denmark's run with EUR 10 per t, the local elasticities' price shocks, 29 November 2026: 1.3e-11)
+lulucf_fede_tol = 1e-10
 # price shock of the market supply Hessian (calibrate_supply.gms)
 nq_price_shock = 0.01
 # bilateral market solve: acceleration ("anderson" or "none"), memory, chord step for trade, Newton rounds,

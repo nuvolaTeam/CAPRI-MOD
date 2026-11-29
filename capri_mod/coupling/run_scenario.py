@@ -30,7 +30,7 @@ from capri_mod.policy.premium_response import merge as _merge_premium_factors   
 from capri_mod import runlog as _runlog
 from capri_mod.coupling.result_tables import (_carbon_table, _labour_table, _luc_table, _lulucf_table,  # noqa: E402
                                               _npk_table, _set_aside_table, _emission_levels, _emission_tax_table,
-                                              _profit_net_tax)
+                                              _profit_net_tax, _lulucf_market_table)
 
 
 class RunScenarioBlock:
@@ -165,6 +165,12 @@ class RunScenarioBlock:
         # CAPRI's carbon price on GLUC (p_carbonTax(ru, "GLUC"), %lurTax%): on the options' soil carbon, CO2SEQ
         self.supply_module.seen.gluc_tax = (float(getattr(pol_scenario, "lur_tax", 0.0) or 0.0)
                                             if not _is_base else 0.0)
+        # ... and on the market regions' GLUC (lulucf_market: the GLUC cost per ha in their land rents,
+        # capri_mod/market/lulucf.py)
+        self.market_module.seen.gluc_tax_noneu = (float(getattr(pol_scenario, "lur_tax_non_eu", 0.0) or 0.0)
+                                                  if not _is_base else 0.0)
+        self.market_module.ev.gluc_cost_now = None
+        self.market_module.ev.gluc_jac = None
 
         # Get policy adders (CAP payments → supply module net revenues)
         # CAP support enters the supply model as a DELTA from the baseline
@@ -1152,6 +1158,10 @@ class RunScenarioBlock:
             "lulucf": _lulucf_table(supply_results, None if carbon_df is None else carbon_df["CO2SEQ"].to_dict()),
             # CAPRI's carbon balance per region (1000 t C) and its soil carbon sequestration (reports/calc_cbalance.gms)
             "carbon": carbon_df,
+            # the market's LULUCF block outside the EU under a price on the market regions' GLUC (lulucf_market:
+            # kt, GLUC kt CO2-eq, the GLUC cost per ha of each class; capri_mod/market/lulucf.py); None without one
+            "lulucf_market": _lulucf_market_table(getattr(self.market_module.ev, "lulucf_now", None)
+                                                  if self.market_module.seen.gluc_tax_noneu else None),
             # CAPRI's labour accounts (million hours; GROF LABT = sum LABT x LEVL / 1000) and its set-aside split
             # VSET / FALL with their premiums (tools/build/build_labour_setaside.py)
             "set_aside": _set_aside_table(supply_results, self.data),

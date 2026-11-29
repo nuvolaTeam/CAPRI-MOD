@@ -41,6 +41,7 @@ reference = "{reference}"
 [scenario.shocks]
 # carbon_tax = 0.0             # EUR per t CO2-eq (ghgTax, pol_input/ecampa/carbtax50_endotech_*.gms)
 # lur_tax = 0.0                # EUR per t CO2-eq on GLUC (%lurTax%, pol_input/agmip/agclim50_scenarios.gms)
+# lur_tax_non_eu = 0.0         # EUR per t CO2-eq on the market regions' GLUC (greendeal/oth_pol.gms l. 307)
 # emission_tax_reference = "none"  # the taxes' allowance in the income report: "none" or "baseline" (oth_pol.gms)
 # biss_rate_change = 0.0       # EUR per ha
 # lfa_budget_change = 0.0      # relative change of the rural-development budgets (policy/rd_logic.gms)

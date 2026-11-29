@@ -820,7 +820,10 @@ class NitrogenBlock:
         if not v:
             return 0.0
         t = _inputs.current().cached(
-            "biochar_option", lambda inp: inp.csv("biochar_option.csv", "abatement/mitigation").set_index("region"))
+            # (its own key: the carbon report caches the table as read, with the region column, carbon_report.py
+            # _option_rows)
+            "biochar_option:by_region",
+            lambda inp: inp.csv("biochar_option.csv", "abatement/mitigation").set_index("region"))
         return float(t.at[region, "no3lea"]) * float(v) if region in t.index else 0.0
 
     def biod_terms(self, region, supply_result, col):

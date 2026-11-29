@@ -19,9 +19,10 @@ minimum (Newton with a backtracking line search) is CAPRI's solution. The duals 
 (mu + k, lambda - k), and one balance is implied by the others (the land total), so the first initial-class dual is
 held at 0.
 
-The block does not feed back on the market's prices or quantities in capri-mod: in CAPRI it does only through the
-LULUCF cost of land use change (v_glucCostPerHa in the land rents, lulucf_market, with a carbon price on LULUCF),
-which is not ported. Every transition of sim_ini_21730 has a gamma prior (no normal or spike densities).
+Its one feedback on the market's prices and quantities in CAPRI is the LULUCF cost of land use change (v_glucCostPerHa
+in the land rents, lulucf_market, with a carbon price on the market regions' GLUC): capri_mod/market/lulucf.py, at the
+transitions solved here (register DEP-44). Every transition of sim_ini_21730 has a gamma prior (no normal or spike
+densities).
 """
 from __future__ import annotations
 
@@ -145,19 +146,27 @@ class LucMixin:
         self._luc_cache = LucParams.from_frames(*frames) if all(f is not None for f in frames) else False
         return self._luc_cache or None
 
-    def noneu_land_levels(self, land: dict | None) -> dict:
+    def noneu_land_levels(self, land: dict | None, glucCost: dict | None = None) -> dict:
         """{rms: {land type: 1000 ha}} of the non-EU land markets at the free rents' change land ({rms: array},
-        noneu_land_solve; None or a missing region: the calibration point): LandSupplyMNL_'s six types."""
-        P = self._noneu_land_params()
-        out = {}
-        for rms, d in P.items():
-            rent = np.asarray(d["rent0"], float).copy()
-            dr = (land or {}).get(rms)
-            if dr is not None:
-                for k, i in enumerate(d["free"]):
-                    rent[i] += float(dr[k])
-            out[rms] = dict(zip(d["lu"], (float(v) for v in LandSupplyMNL_levels(d["avail"], d["alu"], d["B"], rent))))
-        return out
+        noneu_land_solve; None or a missing region: the calibration point): LandSupplyMNL_'s six types at
+        rentFromProdpriceLand_'s and rentForForeOlndArtif_'s rents, less the land types' GLUC cost per ha under a price
+        on the market regions' GLUC (glucCost {rms: array in the order of the region's "lu"}, ev.gluc_cost_now: the
+        cost the land solve took; None: none), as in the land solve (land_market.noneu_land_region)."""
+        gcs = glucCost or {}
+        return {rms: self.noneu_land_levels_region(rms, (land or {}).get(rms), gcs.get(rms))
+                for rms in self._noneu_land_params()}
+
+    def noneu_land_levels_region(self, rms: str, dr=None, gc=None) -> dict:
+        """{land type: 1000 ha} of CAPRI region rms's land market (noneu_land_levels) at the free rents' change dr
+        and the land types' GLUC cost per ha gc (None: the calibration point, no cost)."""
+        d = self._noneu_land_params()[rms]
+        rent = np.asarray(d["rent0"], float).copy()
+        if gc is not None:
+            rent = rent - np.asarray(gc, float)
+        if dr is not None:
+            for k, i in enumerate(d["free"]):
+                rent[i] += float(dr[k])
+        return dict(zip(d["lu"], (float(v) for v in LandSupplyMNL_levels(d["avail"], d["alu"], d["B"], rent))))
 
     def noneu_luc(self, land: dict | None) -> dict:
         """{rms: {"classes": {class: final 1000 ha}, "transitions": {lucpos: 1000 ha (annual off the diagonal)}}} at
@@ -166,7 +175,7 @@ class LucMixin:
         if prm is None:
             return {}
         out = {}
-        for rms, lv in self.noneu_land_levels(land).items():
+        for rms, lv in self.noneu_land_levels(land, getattr(self.ev, "gluc_cost_now", None)).items():
             d = prm.regions.get(rms)
             if d is None:
                 continue

@@ -101,6 +101,21 @@ def _profit_net_tax(welfare_supply, emission_tax):
     return welfare_supply
 
 
+def _lulucf_market_table(acc):
+    """Market region x the LULUCF block's items under a price on the market regions' GLUC (capri_mod/market/lulucf.py
+    region_accounts at the market's last land solve): the gases' totals (kt; GLUC kt CO2-eq) and the GLUC cost per ha
+    of each final class (cost_<class>, EUR per ha); None without the block (no price)."""
+    if not acc:
+        return None
+    rows = {}
+    for r, a in acc.items():
+        row = {g: float(v) for g, v in a["total"].items()}
+        row["GLUC"] = float(sum(a["GLUC"].values()))
+        row.update({f"cost_{c}": float(v) for c, v in (a.get("cost") or {}).items()})
+        rows[r] = row
+    return pd.DataFrame.from_dict(rows, orient="index").fillna(0.0)
+
+
 def _carbon_table(supply_results, env_df, env_module, market_module, options_on):
     """Region x the carbon balance's items at the solution (capri_mod/environmental/carbon_report.py), or None."""
     try:

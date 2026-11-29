@@ -369,17 +369,36 @@ class BilateralSolveMixin(MarketStateMixin):
             _wp = self._dairy_world_params() or {}
             _mr = {g: 1.0 + float(v["z"][_wp[g]["iM"]]) for g, v in _wl.items() if g in _wp and "z" in v}
             land = self.ev.land_now
-            for _ in range(50):
-                new = self.noneu_land_solve(r, _mr, self.ev.fede_now, start=land)
+            _prev = land
+            # under a price on the market regions' GLUC (lulucf_market, capri_mod/market/lulucf.py) each land solve
+            # takes the GLUC cost per ha of the land types in the rents at its fixed point with the land
+            # (noneu_land_gluc_solve; CAPRI: simultaneous in m_globMarket; register DEP-44)
+            _gtol = float(_settings().get("market.lulucf_tol"))
+            _nit = 50 if not getattr(self.seen, "gluc_tax_noneu", None) else int(_settings().get("market.lulucf_max_iter"))
+            for _ in range(_nit):
+                new, ggap = self.noneu_land_gluc_solve(r, _mr, self.ev.fede_now, start=land)
                 gap = max((float(np.max(np.abs(v - (land or {}).get(k, 0.0)))) for k, v in new.items()), default=0.0)
                 land = new
                 fe = self.noneu_fede(PAr, r, _mr, self.land_by_type(land))
                 fgap = max((abs(v - (self.ev.fede_now or {}).get(k, 1.0)) for k, v in fe.items()), default=0.0)
                 self.ev.fede_now = fe
-                if gap < 1e-10 and fgap < 1e-13:
+                ltol, ftol = 1e-10, 1e-13
+                if self.ev.gluc_cost_now is not None:
+                    # under the GLUC price the rents carry the cost's round-off: their test relative to the rent (at
+                    # least EUR 1 per ha) at market.lulucf_tol, as the cost's
+                    _P = self._noneu_land_params()
+                    gap = max((float(np.max(np.abs(v - (_prev or {}).get(k, 0.0))
+                                            / np.maximum(np.abs(_P[k]["rent0"][_P[k]["free"]]), 1.0)))
+                               for k, v in land.items()), default=0.0)
+                    # ... and the feed energy ratios, which the rents move, at their own floor (market.lulucf_fede_tol)
+                    ltol, ftol = _gtol, float(_settings().get("market.lulucf_fede_tol"))
+                _prev = land
+                if gap < ltol and fgap < ftol and ggap < _gtol:
                     break
             else:
-                raise RuntimeError("market: the land markets and the feed energy balances did not settle together")
+                raise RuntimeError("market: the land markets, the feed energy balances and the GLUC cost per ha did not "
+                                   f"settle together (last changes: rents {gap:.3g}, feed energy {fgap:.3g}, GLUC cost "
+                                   f"{ggap:.3g}, worst region {getattr(self, '_gluc_worst', (None,))[0]})")
             self.ev.land_now = land
         try:
             S = self.supply_response(world, exogenous_supply, region_ratio=r, crush_dom=dp)

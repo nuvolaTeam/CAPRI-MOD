@@ -146,6 +146,11 @@ class PolicyScenario:
     #: %lurTax% by p_ghgEmisTaxShift x p_infl^(SIMY - 2010)). 0 in CAPRI's carbon-tax scenario
     #: carbtax50_endotech_set14td.gms, which prices GGWP only (l. 238)
     lur_tax: float = 0.0
+    #: CAPRI's carbon price on the GLUC of the market regions without supply models (p_carbonTax(rmsnosup, "GLUC",
+    #: "perton"), pol_input/greendeal/oth_pol.gms l. 307: 0.025 x the non-EU price under its mitisec lulu or aglu;
+    #: lulucf_market, arm/market_model.gms l. 2001-2372; capri_mod/market/lulucf.py), EUR per t CO2-eq, the price as
+    #: applied. 0: none, as in every CAPRI star 3.0 scenario file as coded (oth_pol.gms sets mitisec agri, l. 70)
+    lur_tax_non_eu: float = 0.0
     #: the emission taxes' reference in the income report (p_carbonTax(ru, ghg, "refGWP"), the allowance; capri_mod/
     #: income/emission_tax.py): "none", as CAPRI's carbon-tax and agmip scenario files (the full tax is paid), or
     #: "baseline", the run's baseline GGWP and GLUC, as CAPRI's Green Deal file (pol_input/greendeal/oth_pol.gms l.

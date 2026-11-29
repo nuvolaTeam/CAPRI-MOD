@@ -31,10 +31,12 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K211](#k211) | The model has no straw balance: CAPRI values the straw at zero at its 2030 reference too (its straw balance slack, the dual 0 in every region), so only a scenario in which the straw becomes scarce would differ | open (narrowed 26 November 2026): the balance's port, if a scenario needs it |
 | [K219](#k219) | The Green Deal's regional crop mix against CAPRI's own run: 10 of 215 EU regions more than 10% of their crop area away (Finland's fallow and set-aside, the grassland splits in EL, IT, AT; AT340000's land supply), median 2.6% | open (28 November 2026) |
 
-## Resolved (201)
+## Resolved (203)
 
 | # | Issue | Status |
 |---|---|---|
+| [K220](#k220) | The pesticide module skipped grain maize, wine and CAPRI's single-technology crops (FLOW, NURS, OCRO, OIND, OOIL, GRAE, GRAI) | resolved 29 November 2026: the data's CAPRI codes taken as the model's, the mean technology T in the spec, PLAP out of every crop's income under the module |
+| [K221](#k221) | With biochar on, the scenario's carbon balance failed silently (KeyError 'region') and GLUC lost its CO2SEQ | resolved 29 November 2026: the two shapes of biochar_option.csv cached under their own keys; the accounts' warnings name the failing line and the run tool shows them |
 | [K127](#k127) | Under CAPRI's market calibration an emission tax left N manure trade at zero in a four-unit Belgian run where the former form traded 360 t | resolved 28 November 2026: bisected to K164's two directions of trade per region (29ce061); with the market supply function on the trade was zero before it, 802 t at it, 911 t at 10d3870; the test's xfail removed |
 | [K129](#k129) | BG020000 under the Green Deal: the coupled iteration settled on one of two branches of the region's response (maize 169 or 16 thousand ha between two runs) | resolved 28 November 2026: at ddcad70's full-EU Green Deal the region is on CAPRI's branch (fallow 14.3 -> 60.6 kha, CAPRI 61.6; crop-mix gap 3.0% of its area, median 2.6%); the regions farthest from CAPRI's are K219 |
 | [K93](#k93) | CAPRI mitigation options not built; documents disagree on which are in | resolved 28 November 2026: tillage, the urea substitution and the legume share built (21 November 2026); the buffer strips, the landscape features for biodiversity, rotational grazing and biochar built behind CAPRI's switches (ghgTechBuff, ghgTechBiod, ghgTechGraz, ghgTechBioChar), off as in the Green Deal group (28 November 2026, register DEP-8); none needed for Farm-to-Fork and the Green Deal |
@@ -4581,6 +4583,46 @@ unit).
   the model's solution
 - **In 9t:** -
 - **Status:** **fixed** (the straw: K211; the crops' residue nutrients: K212)
+
+<a id="k220"></a>
+### K220: The pesticide module skipped grain maize, wine and CAPRI's single-technology crops (found and fixed 29 November 2026)
+
+Found by the income's check of the module (Denmark's Green Deal with supply.pest_disagg "agg5", 28 November 2026: the
+accounts' PLAP was left on CORN, OCRO, NURS, FLOW and OOIL). Two causes in the regional model's pesticide spec
+(capri_mod/supply/pesticides.py) and its data adapter:
+
+- pesticide_par_2030.csv and pesticide_margins_2030.csv hold CAPRI's activity codes (tools/build/
+  build_pesticide_calibration_2030.py), and the spec matched them against the model's: CAPRI's MAIZ (grain maize) and
+  TWIN (wine) are the model's CORN and WINE (capri_data/codes/model_activities.csv), so the module left both out in
+  every region. The loader now takes the model's codes (data/loaders.py _pesticide_tables, CAPRI_TO_MODEL_ACTIVITY).
+- the spec took the technologies T1 and T2 only; the crops without CAPRI's split carry its mean technology T
+  (capmod.gms l. 247-250: FLOW, NURS, OCRO, OIND, OOIL, GRAE, GRAI in the data), and CAPRI's pestiUse_ and yldPestFac_
+  run over every (MCACT, A) with a level (supply_model.gms l. 4354-4398). The spec now takes T where a crop has no
+  split, with its whole level (share 1, no mix column).
+
+So under the Green Deal's cut of the applications (pest_change_factor_greendeal on every cell) these crops had neither
+the cost saving nor the yield factor's damage; their PLAP stayed in the margin (register DEP-62), as before for every
+crop. The income now takes PLAP out of every crop under the module, CAPRI's PACT_TO_I without PLAP (sets.gms l.
+5365-5368): a crop without pesticide data keeps no plant protection input, as CAPRI's (capri_mod/income/
+pesticide_items.py).
+
+Tests: capri_mod/tests/test_pesti_supply.py (the loader's codes; the mean technology in the spec),
+capri_mod/tests/test_pesticide_income.py (PLAP out of a crop without module terms).
+
+<a id="k221"></a>
+### K221: With biochar on, the scenario's carbon balance failed silently (found and fixed 29 November 2026)
+
+Found by the soil-carbon test runs of 28 November 2026 (Denmark, carbon tax EUR 50 and EUR 50 on GLUC, the four
+options of DEP-8 on): the scenario's carbon balance and so the CO2SEQ of its GLUC were missing, in all three runs;
+the run tool filters warnings, so the accounts' warning was not shown. The cause: the nitrogen accounts cache
+biochar_option.csv indexed by region (environmental/nitrogen.py biochar_leaching) under the key the carbon report uses
+for the table as read (environmental/carbon_report.py _option_rows), and they run first; with biochar on (its share in
+the result) the report read the indexed table and stopped (KeyError 'region'). Biochar is off (ghgTechBioChar 0) in
+every CAPRI star 3.0 scenario file, so the Green Deal and carbon-tax runs with the defaults did not meet it.
+
+Fixed: the indexed copy has its own key; the accounts' warnings name the failing line (coupling/result_tables.py);
+tools/run/run_f2f_2030.py shows the warnings of the carbon balance, the LULUCF accounts and the emission-tax report.
+Test: capri_mod/tests/test_co2seq_option.py (the two shapes after one another).
 
 <a id="k219"></a>
 ### K219: The Green Deal's regional crop mix against CAPRI's own run: 10 of 215 EU regions more than 10% of their crop area away (found 28 November 2026)

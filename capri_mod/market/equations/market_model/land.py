@@ -8,7 +8,7 @@ CAPRI's GAMS statement of each equation is in the docstring of the function that
 decision of 19 November 2026, the supply phase); this docstring keeps the block's overview, notation and departures.
 
 Written: the land market of each non-EU CAPRI region (capri_mod/market/supply_ad.py land_residual_function, which
-SupplyMixin.noneu_land_solve and the assembled system, market_system_ad.py, evaluate; the land types' levels of the
+LandMarketMixin.noneu_land_solve (land_market.py) and the assembled system, market_system_ad.py, evaluate; the land types' levels of the
 report, capri_mod/market/luc.py noneu_land_levels) and the land-use change of the report (luc.py final_classes,
 solve_region).
 
@@ -18,7 +18,9 @@ parameters, A = ARTO - INLW; L0 + the price terms the land demand of ProdNQ_'s l
 land-use change the classes c, the transitions j from f(j) to t(j) with annual factors a_j, the gamma priors alpha_j,
 beta_j, the duals mu (final classes) and lambda (initial classes)):
 
-    rentFromProdpriceLand_  rent_l = rent0_l + dr_l (the free types; FORE, ARTIF, OLND fixed)
+    rentFromProdpriceLand_  rent_l = rent0_l + dr_l - gc_l (the free types; FORE, ARTIF, OLND fixed, rent0 - gc_l
+                            under a GLUC price, rentForForeOlndArtif_), gc_l the land type's GLUC cost per ha
+                            (market/lulucf.py, 0 without a price)
     LandSupplyMNL_          land_l = A exp(aLU_l + sum_k bLu_lk rent_k) / sum_m exp(aLU_m + sum_k bLu_mk rent_k)
     LndSupplyEqualsDemand_  L0 + the price terms + H dr - land = 0 (the free types)
     LinkLuWithShares_       land_c = sum_k share_ck land_k
@@ -31,8 +33,8 @@ shifted by their largest (CasADi's mmax, NumPy's max): CAPRI's scenario step tak
 (p_useSymmetricMNL = 0 outside the baseline, l. 216-218; NumeraireLand_ and LandSupplyRatio_, l. 1758-1790, the
 numeraire the land type with the largest exponent at the start values, arm/set_start_val.gms l. 617-621), equal in
 exact arithmetic where the commitment term DATA LEVL_1 is 0 (to confirm on the step's data); the rents' change is the
-land's producer price change (rentFromProdpriceLand_'s PSEd a constant, v_glucCostPerHa fixed: no LULUCF carbon tax
-in the step); the land-use change a report, the duals' common shift fixed by the first initial class's lambda at 0
+land's producer price change (rentFromProdpriceLand_'s PSEd a constant) less the GLUC cost per ha under a price on
+the market regions' GLUC (lulucf_market; capri_mod/market/lulucf.py, 0 without one, as in CAPRI's step); the land-use change a report, the duals' common shift fixed by the first initial class's lambda at 0
 (luc.py), v_derivativeOfLogDensSlakMrkt at 0. Not in the model: Yield_, LandAgrFromYld_ and ScaleLandAgr_ (l.
 1795-1861, the yields and land use per product, with ProdPriceFudge_), a recursive block: v_yield, v_landAgrTmp and
 v_landAgr enter no other row of the step (market_model.gms l. 1685-1687, 1869-1872 are in LandAgrFromXX_ and LandAgr_,
@@ -44,10 +46,13 @@ from __future__ import annotations
 import numpy as np
 
 
-def rentFromProdpriceLand_(rent0, free, dr):
-    r"""rentFromProdpriceLand_(RMS, luAgrMrk) (l. 1707-1722): the MNL's rents, rent0 with the free types' change dr
-    added (the rent's change the land's producer price change; FORE, ARTIF, OLND at rent0). CasADi (an SX vector);
-    rent0 numbers, free the free types' indexes.
+def rentFromProdpriceLand_(rent0, free, dr, glucCost=None):
+    r"""rentFromProdpriceLand_(RMS, luAgrMrk) (l. 1707-1722) with rentForForeOlndArtif_ (l. 1725-1731): the MNL's
+    rents, rent0 with the free types' change dr added (the rent's change the land's producer price change; FORE,
+    ARTIF, OLND at rent0), less glucCost, each land type's GLUC cost per ha under a price on the region's GLUC (the
+    terms of capri_mod/market/equations/market_model/lulucf.py rentFromProdpriceLand_glucCost and
+    rentForForeOlndArtif_; numbers or a CasADi vector; None: none). CasADi (an SX vector); rent0 numbers, free the
+    free types' indexes.
 
     CAPRI's GAMS, rentFromProdpriceLand_ (l. 1707-1722):
 
@@ -65,7 +70,13 @@ def rentFromProdpriceLand_(rent0, free, dr):
                                 ;
     """
     import casadi as ca
-    rent = ca.SX(ca.DM(np.asarray(rent0, float)))
+    r0 = np.asarray(rent0, float)
+    if glucCost is None:
+        rent = ca.SX(ca.DM(r0))
+    elif isinstance(glucCost, (ca.SX, ca.MX)):
+        rent = ca.DM(r0) - glucCost
+    else:
+        rent = ca.SX(ca.DM(r0 - np.asarray(glucCost, float)))
     for k, i in enumerate(free):
         rent[i] = rent[i] + dr[k]
     return rent

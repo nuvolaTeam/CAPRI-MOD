@@ -58,3 +58,18 @@ def test_columns_and_their_gradient():
     assert dw == pytest.approx(-5.0 * 800.0) and db == 0.0
     e2 = GWPCO2SEQ_(buff=([(b, 0.5, -2.0)], 800.0))
     assert float(ca.Function("g2", [b], [ca.gradient(e2, b)])(0.6)) == pytest.approx(-2.0 * 800.0 / 2.0)
+
+
+def test_the_biochar_table_is_cached_once_per_shape():
+    """The nitrogen accounts' copy of biochar_option.csv indexed by region and the carbon report's, with the region
+    column, are two cache entries: the carbon report read the indexed one when the accounts ran first and stopped
+    (KeyError 'region'; the scenario's carbon balance missing with biochar on, 29 November 2026)."""
+    from types import SimpleNamespace
+    from capri_mod.data.inputs import current
+    from capri_mod.environmental.carbon_report import _option_rows
+    from capri_mod.environmental.nitrogen import NitrogenBlock
+    r = "DK000000"
+    NitrogenBlock.biochar_leaching(None, r, SimpleNamespace(graz_biochar_shares={"biochar": 0.1}))
+    rows = _option_rows("biochar_option.csv", r)
+    assert rows and rows[0].region == r
+    assert "region" in current().cached("biochar_option", lambda inp: None).columns
