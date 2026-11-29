@@ -702,7 +702,9 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   plain iteration swings, Brazil at EUR 10 per t; the land solve split per region in market/land_market.py, moved out
   of supply.py, bit-identical without a price; a warning where the land falls below CAPRI's v_land.lo; beyond CAPRI
   and experimental, market.lulucf_cost_form "marginal", each land type's marginal GLUC with CAPRI's total cost, not
-  recommended as it stands: register BEYOND-14), under the scenario's lur_tax_non_eu (CAPRI's p_carbonTax(rmsnosup, "GLUC"), 0 by default: as coded no CAPRI star 3.0 file sets
+  recommended as it stands: register BEYOND-14), under the scenario's lur_tax_non_eu or CAPRI's Green Deal file's
+  rule (the shocks' mitisec "lulu" or "aglu": the LULUCF price 2.5% of the agricultural one, lulucf_price_share, the
+  market regions' at the buy-in's share; pol_input/greendeal/oth_pol.gms l. 70-83, 183-200, 307) (CAPRI's p_carbonTax(rmsnosup, "GLUC"), 0 by default: as coded no CAPRI star 3.0 file sets
   it); checked at CAPRI's 2030 reference (capri_data/validation/lulucf_market_2030, built from the raw set's dataOut by
   tools/build/build_lulucf_market_validation.py): the soil carbon CO2 and N2O and the burning equal CAPRI's reported
   items in every region (within 1e-9), CO2BIO within 7% and the histosols' CO2 and CH4 within 15%, the forms of

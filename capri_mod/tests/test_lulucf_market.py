@@ -127,6 +127,27 @@ def test_the_scenario_field():
     assert Shocks(lur_tax_non_eu=1.25).lur_tax_non_eu == 1.25
 
 
+def test_capris_lulucf_price_rule(tmp_path):
+    """CAPRI's Green Deal file (pol_input/greendeal/oth_pol.gms l. 70-83, 183-200, 307): with mitisec "lulu" or
+    "aglu" the LULUCF price is 2.5% of the agricultural one, the market regions' at the buy-in's share of it; with
+    "agri" (the file's setting) none; the prices not given twice; a buy-in only where the non-EU agriculture's
+    measures are not needed."""
+    from capri_mod.scenarios import definition as D
+    assert D.Shocks(carbon_tax=40.0).gluc_prices() == (0.0, 0.0)
+    assert D.Shocks(carbon_tax=40.0, mitisec="aglu").gluc_prices() == pytest.approx((1.0, 0.0))
+    assert D.Shocks(carbon_tax=40.0, mitisec="lulu", buyin=0.5).gluc_prices() == pytest.approx((1.0, 0.5))
+    assert D.Shocks(lur_tax=2.0, lur_tax_non_eu=3.0).gluc_prices() == (2.0, 3.0)
+    with pytest.raises(ValueError):
+        D.Shocks(carbon_tax=40.0, mitisec="aglu", lur_tax=1.0)
+    with pytest.raises(ValueError):
+        D.Shocks(carbon_tax=40.0, mitisec="aglu", buyin=0.5)
+    (tmp_path / "x").mkdir()
+    (tmp_path / "x" / "settings.toml").write_text("")
+    sc = D.to_policy_scenario(D.ScenarioDef(name="x", kind="scenario", reference="ref_star3",
+                                            shocks={"carbon_tax": 40.0, "mitisec": "lulu", "buyin": 0.5}), tmp_path)
+    assert (sc.carbon_tax, sc.lur_tax, sc.lur_tax_non_eu) == pytest.approx((40.0, 1.0, 0.5))
+
+
 def test_the_gluc_cost_at_its_fixed_point_with_the_land(base_market):
     """noneu_land_gluc_solve at the base prices with EUR 10 per t on the market regions' GLUC: in every region the
     cost per ha in the rents equals glucCostPerHa_'s at the land it gives (within market.lulucf_tol) and the land

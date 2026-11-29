@@ -42,6 +42,10 @@ reference = "{reference}"
 # carbon_tax = 0.0             # EUR per t CO2-eq (ghgTax, pol_input/ecampa/carbtax50_endotech_*.gms)
 # lur_tax = 0.0                # EUR per t CO2-eq on GLUC (%lurTax%, pol_input/agmip/agclim50_scenarios.gms)
 # lur_tax_non_eu = 0.0         # EUR per t CO2-eq on the market regions' GLUC (greendeal/oth_pol.gms l. 307)
+# mitisec = "agri"             # CAPRI's mitigation sectors (oth_pol.gms l. 70-74): "lulu" or "aglu" price GLUC at
+#                              # lulucf_price_share x carbon_tax (EU) and x buyin x carbon_tax (market regions)
+# lulucf_price_share = 0.025   # oth_pol.gms l. 83 ("Under Ecampa4 we assumed 2.5%")
+# buyin = 0.0                  # the non-EU price relative to the EU's (p_carbPnonEU, oth_pol.gms l. 183-200)
 # emission_tax_reference = "none"  # the taxes' allowance in the income report: "none" or "baseline" (oth_pol.gms)
 # biss_rate_change = 0.0       # EUR per ha
 # lfa_budget_change = 0.0      # relative change of the rural-development budgets (policy/rd_logic.gms)
