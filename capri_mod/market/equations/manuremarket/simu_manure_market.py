@@ -112,7 +112,7 @@ def p_excessSupplyFromSupMod(EXPT, IMPT):
 
     CAPRI's GAMS (manuremarket/simu_manure_market.gms l. 85):
 
-    p_excessSupplyFromSupMod(fout,ru) = v_netPutQuant.l(ru,fout);
+        p_excessSupplyFromSupMod(fout,ru) = v_netPutQuant.l(ru,fout);
 
     In this project's notation: z = e - i (the export and import columns). Departures from CAPRI: the deviation from
     the base trade (the model's columns)."""

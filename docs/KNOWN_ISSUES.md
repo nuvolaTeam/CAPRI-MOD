@@ -4672,6 +4672,7 @@ PMP and LINEAR_ parts do not (NECR's term in LINEAR_ is its margin without the f
 obj_fixed). Tests: capri_mod/tests/test_necr.py::test_necr_inputs_at_the_year_are_its_fertilisers_need (the rule)
 and ::test_necr_fertilisers_give_capris_2030_toin (CAPRI's TOIN = FERT and the model's value, all 119 units, within
 1e-3 EUR per ha; skipped without the raw dataset).
+
 <a id="k223"></a>
 ### K223: The EU's land-use change estimation solved the unweighted posterior, not CAPRI's first-order system; its prior was CAPRI's 2030 solution (found and fixed 29 November 2026)
 

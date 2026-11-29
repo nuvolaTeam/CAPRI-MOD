@@ -1251,7 +1251,7 @@ INSERT INTO code_data VALUES
   ('capri_mod/supply/equations/pesti_test.py', 'PESTI_CALI_TOL', 0.0001, 1, '18', 'PESTI_CALI_TOL = 1e-4'),
   ('capri_mod/supply/equations/pesti_test.py', 'PESTI_TEST_BOUNDS', 10.0, 1, '20', 'PESTI_TEST_BOUNDS = (0.0, 10.0)'),
   ('capri_mod/supply/equations/pmp.py', 'p_onFarmShare', 0.9, 1, '33', 'return 0.9 * float(LOSF_STRA_RS) / float(GROF_STRA_RS) if float(GROF_STRA_RS) else 0.0'),
-  ('capri_mod/supply/equations/supply_model/mitigation.py', 'GHG_Mit_Cost_supplementSlack', 999999.0, 1, '310', 'return 999999.0 * v_Miti_heads_sq_over_X * DRMA_days / 1000.0 * v_supplementSlack'),
+  ('capri_mod/supply/equations/supply_model/mitigation.py', 'GHG_Mit_Cost_supplementSlack', 999999.0, 1, '346', 'return 999999.0 * v_Miti_heads_sq_over_X * DRMA_days / 1000.0 * v_supplementSlack'),
   ('capri_mod/supply/equations/supply_model/pesticides.py', 'V_PESTIPERHA_BOUNDS', 10.0, 1, '18', 'V_PESTIPERHA_BOUNDS = (0.0, 10.0)'),
   ('capri_mod/supply/equations/supply_model/pesticides.py', 'V_PESTIQUANTREG_BOUNDS', 10.0, 1, '19', 'V_PESTIQUANTREG_BOUNDS = (0.0, 10.0)'),
   ('capri_mod/supply/equations/supply_model/pesticides.py', 'V_YLDPESTFAC_BOUNDS', 0.1, 1, '20', 'V_YLDPESTFAC_BOUNDS = (0.1, 2.0)'),

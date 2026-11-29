@@ -81,8 +81,8 @@ def NUTNED_LegSh_needShare(DATA_OFAR_NITF, BioFix_OFAR, othImpact_BioFix, multFa
     r"""The share of other arable fodder's N need in NUTNED_ that the legume share removes at v = 1: the LegSh term of
     NUTNED_'s need (supply/supply_model.gms l. 1095-1137) over OFAR's need at v = 0.
 
-    CAPRI's GAMS, NUTNED_'s need per ha of a crop (l. 1100-1124; the whole equation: equations/supply_model/
-    nutrients.py NUTNED_):
+    CAPRI's GAMS, NUTNED_'s need per ha of a crop (supply/supply_model.gms l. 1100-1124; the whole equation is
+    equations/supply_model/nutrients.py NUTNED_):
 
                 * (%data%(RUNR,MCACT,FNUT,"Y")
                    ...
