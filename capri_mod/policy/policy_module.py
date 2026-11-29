@@ -133,8 +133,9 @@ class PolicyScenario:
     #: CAPRI's Green Deal mineral fertiliser reduction (greendeal_scenarios.gms, mineRedu; a policy shock of the
     #: scenario, EU27 only): "00" off; "20" minfert_redu_uaa.gms - mineral N per ha of UAA <= baseline x (1 - 20%)
     #: (e_synNMax); "10crp"/"13crp"/"17crp"/"20crp" minfert_redu_by_crop.gms - mineral N per ha of each crop group
-    #: <= its baseline x (1 - r), groups below 30 kg/ha and CAPRI's listed exceptions held at baseline (nMax_ and the
-    #: "f2f"/"limCres" regulations of the inner fertiliser model). docs/FERTILISER_ALLOCATION.md
+    #: <= its baseline x (1 - r), groups below 30 kg/ha and CAPRI's listed exceptions held at baseline (the "f2f" and
+    #: "limCres" regulations of the inner fertiliser model; not nMax_: the Green Deal step zeroes p_nMaxPerHa,
+    #: greendeal_scenarios.gms l. 200-204). docs/FERTILISER_ALLOCATION.md
     mineral_redu: str = "00"
     #: CAPRI's emission tax (ghgTax: p_carbonTax(ru, "GGWP"), pol_input/ecampa/carbtax50_endotech_*.gms), EUR per t
     #: CO2-eq on the EU regions' agricultural emissions inside the supply models; a policy shock of the scenario

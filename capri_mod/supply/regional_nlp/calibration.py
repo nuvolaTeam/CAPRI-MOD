@@ -59,6 +59,14 @@ class CalibrationBlock:
         for k_ in self.spec.get("mix_cols") or ():
             if k_ < nX:
                 free[k_] = False
+        # the dairy and cattle split columns are CAPRI's member activities (DCOL/DCOH, BULL/BULH, HEIL/HEIH ...),
+        # which CAPRI calibrates as activities (p_pmpCnst per activity): their residual is their linear term, with or
+        # without the members' rations. Until 29 November 2026, without them (supply.cattle_member_terms false) the
+        # split columns were free variables in the fit and set the fodders' multipliers at the base (DE110000, 2030:
+        # grass 12.6 EUR/t against its base value 11.2, maize 20.9 against 18.8; IR010000 grass 7.7 against 4.65)
+        for k_ in self.spec.get("split_cols") or ():
+            if k_ < nX:
+                free[k_] = False
         # with the members' rations (supply.cattle_member_terms) the split columns are CAPRI's member activities
         # reparametrised (x_m = s_m X + sum_k E_mk z_k): calibrated as activities, their residual their linear term
         # (CAPRI's PMP terms per activity), not a source of row multipliers. As free variables they entered the fodder

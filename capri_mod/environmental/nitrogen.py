@@ -890,28 +890,14 @@ class NitrogenBlock:
         CAPRI's cascade at the current option shares ms (or the initial shares), the sub-activities weighted by their
         manure N; animals without cascade data are left out. buff: the buffer strips' factor of RUNSURFN_ and APPLN_
         (buff_factors)."""
-        from capri_mod.supply import ammonia_techs as _at
-        from capri_mod.supply.equations.supply_model import n_flow as _nf
         from capri_mod.supply.n_leaching import APPL
         out = []
-        tm = (getattr(self.par, "amm_tm", None) or {}).get(region, {})
-        for a_ in ANIMALS:
-            x_ = float(acts.get(a_, 0.0) or 0.0)
-            subs = tm.get(a_) or []
-            if x_ <= 0 or not subs or any(_at.cascade_data(sb) is None for sb in subs):
-                continue
-            n_a = self._n_excretion(region, a_) * x_ * 1000.0 / 1e3          # kg/head x 1000 heads -> t N
-            sh = {t: v for (aa, t), v in (ms or {}).items() if aa == a_}
+        # the cascade's pass (nox.py _cascade_animals, shared with the NOx account), accumulated in the order of
+        # this method until 29 November 2026
+        for _a, _x, n_a, items in self._cascade_animals(region, acts, ms, wc, initial=initial, fert_mrun=fert_mrun,
+                                                       buff=buff):
             W = RS = GR = AG = 0.0
-            for sb in subs:
-                w = float(sb["w"]) * float(sb.get("mrel", 1.0) or 1.0)
-                s_ = {t["tech"]: t["ini"] for t in sb["techs"]}
-                if not initial:
-                    s_ = {t_: sh.get(t_, v_) for t_, v_ in s_.items()}
-                f, rsurf, eff = _at.cascade_data(sb)
-                m = 1.0 - param("WINTERCOV_NO3_REDUCTION") * wc - fert_mrun
-                L = _nf.losses(f, rsurf, s_, eff, m_runsurf=(m, buff),
-                               m_appl_run=(1.0 - param("WINTERCOV_NO3_REDUCTION") * wc) * buff)
+            for w, L, s_, eff in items:
                 W += w
                 RS += w * L[("N", "RunSurf")]
                 GR += w * L[("N", "GasRunTot")]

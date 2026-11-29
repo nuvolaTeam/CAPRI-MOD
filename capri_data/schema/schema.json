@@ -32409,6 +32409,7 @@
    "read_by": {
     "model": [
      "capri_mod/environmental/nitrogen.py",
+     "capri_mod/environmental/nox.py",
      "capri_mod/supply/regional_supply/tables.py"
     ],
     "builders": [],

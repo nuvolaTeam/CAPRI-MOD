@@ -1,6 +1,6 @@
 # supply/supply_model.gms
 
-Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/supply/supply_model.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 129 quoted blocks, 89 of them equations; 56 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
+Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/supply/supply_model.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 132 quoted blocks, 92 of them equations; 58 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
 
 | CAPRI's lines | CAPRI's name | CAPRI-MOD | Status |
 |---|---|---|---|
@@ -69,70 +69,73 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 | [3074-3076](#e63) | `GWPCH4ENT_` | `capri_mod.supply.equations.supply_model.methane.GWPCH4ENT_` | the module's |
 | [3078-3092](#e64) | `GWPCH4ENTaact_` | `capri_mod.supply.equations.supply_model.methane.GWPCH4ENTaact_` | the module's |
 | [3134-3136](#e65) | `GWPCH4MAN_` | `capri_mod.supply.equations.supply_model.methane.GWPCH4MAN_` | the module's |
-| [3192-3196](#e66) | `GRAZN_` | `capri_mod.supply.equations.supply_model.n_flow.GRAZN_` | the module's: none |
-| [3200-3218](#e67) | `HOUSN_` | `capri_mod.supply.equations.supply_model.n_flow.HOUSN_` | the module's: none |
-| [3222-3242](#e68) | `STORN_` | `capri_mod.supply.equations.supply_model.n_flow.STORN_` | the module's: none |
-| [3246-3261](#e69) | `RUNHOUSN_` | `capri_mod.supply.equations.supply_model.n_flow.RUNHOUSN_` | the module's: none |
-| [3266-3290](#e70) | `RUNSURFN_` | `capri_mod.supply.equations.supply_model.n_flow.RUNSURFN_` | the module's: none |
-| [3289-3290](#e71) | `RUNSURFN_buffFactor` | `capri_mod.supply.equations.supply_model.n_flow.RUNSURFN_buffFactor` | ported |
-| [3295-3327](#e72) | `APPLN_` | `capri_mod.supply.equations.supply_model.n_flow.APPLN_` | the module's: none |
-| [3331-3333](#e73) | `RUNTOTN_` | `capri_mod.supply.equations.supply_model.n_flow.RUNTOTN_` | the module's: none |
-| [3335-3350](#e74) | `RUNTOTNETF_` | `capri_mod.supply.equations.supply_model.n_flow.RUNTOTNETF_` | the module's: none |
-| [3348-3350](#e75) | `RUNTOTNETF_buffFactor` | `capri_mod.supply.equations.supply_model.n_flow.RUNTOTNETF_buffFactor` | ported |
-| [3354-3359](#e76) | `GASRUNTOTN_` | `capri_mod.supply.equations.supply_model.n_flow.GASRUNTOTN_` | the module's: none |
-| [3361-3363](#e77) | `GASRUNTOTNETF_` | `capri_mod.supply.equations.supply_model.n_flow.GASRUNTOTNETF_` | the module's: none |
-| [3368-3394](#e78) | `GASTOTNETF_` | `capri_mod.supply.equations.supply_model.n_flow.GASTOTNETF_` | the module's: none |
-| [3399-3425](#e79) | `LEACHN_` | `capri_mod.supply.equations.supply_model.n_flow.LEACHN_` | the module's: none |
-| [3427-3442](#e80) | `AMMOAGG_` | `capri_mod.supply.equations.supply_model.n_flow.AMMOAGG_` | the module's: none |
-| [3459-3472](#e81) | `NH3MAN_` | `capri_mod.supply.equations.supply_model.air_water.NH3MAN_` | the module's |
-| [3510-3514](#e82) | `NH3TOT_` | `capri_mod.supply.equations.supply_model.air_water.NH3TOT_` | the module's |
-| [3592-3596](#e83) | `NO3LEA_` | `capri_mod.supply.equations.supply_model.air_water.NO3LEA_` | the module's |
-| [3600-3609](#e84) | `NO3RUN_` | `capri_mod.supply.equations.supply_model.air_water.NO3RUN_` | the module's |
-| [3646-3660](#e85) | `GWPN2OMAN_` | `capri_mod.supply.equations.supply_model.n2o.GWPN2OMAN_` | the module's |
-| [3704-3713](#e86) | `GWPN2OSYN_` | `capri_mod.supply.equations.supply_model.n2o.GWPN2OSYN_` | the module's |
-| [3718-3740](#e87) | `GWPN2OCRO_` | `capri_mod.supply.equations.supply_model.n2o.GWPN2OCRO_` | the module's |
-| [3718-3741](#e88) | `GWPN2OCRO_` | `capri_mod.supply.equations.supply_model.objective.LINEAR_carbonTax_pestYield` | departure |
-| [3743-3761](#e89) | `GWPN2OFIX_` | `capri_mod.supply.equations.supply_model.n2o.GWPN2OFIX_` | departure |
-| [3776-3793](#e90) | `GWPN2OAMM_` | `capri_mod.supply.equations.supply_model.n2o.GWPN2OAMM_` | the module's |
-| [3798-3815](#e91) | `GWPN2OHIS_` | `capri_mod.supply.equations.supply_model.n2o.GWPN2OHIS_` | the module's |
-| [3819-3917](#e92) | `GWPN2OLEA_` | `capri_mod.supply.equations.supply_model.n2o.GWPN2OLEA_` | the module's |
-| [3881-3907](#e93) | `LINEAR_carbonTax_pestYield` | `capri_mod.supply.equations.supply_model.objective.LINEAR_carbonTax_pestYield` | departure |
-| [3920-3941](#e94) | `GWPN2O_` | `capri_mod.supply.equations.supply_model.n2o.GWPN2OFIX_` | departure |
-| [3958-3963](#e95) | `GWPCO2LIM_` | `capri_mod.supply.equations.supply_model.gwp.GWPCO2LIM_` | the module's |
-| [3967-3973](#e96) | `GWPCO2UREA_` | `capri_mod.supply.equations.supply_model.gwp.GWPCO2UREA_` | the module's |
-| [3980-3985](#e97) | `GWPTOT_` | `capri_mod.supply.equations.supply_model.gwp.GWPTOT_` | the module's |
-| [4000-4009](#e98) | `GWPLUC_` | `capri_mod.supply.equations.supply_model.lulucf.GWPLUC_` | ported |
-| [4029-4082](#e99) | `GWPCO2SEQ_` | `capri_mod.supply.equations.supply_model.lulucf.GWPCO2SEQ_` | ported |
-| [4116-4124](#e100) | `TotMit_` | `capri_mod.supply.equations.supply_model.mitigation.TotMit_` | not stated |
-| [4138-4145](#e101) | `Tot_MitFert_` | `capri_mod.supply.equations.supply_model.mitigation.Tot_MitFert_` | not stated |
-| [4226-4230](#e102) | `buffer_` | `capri_mod.supply.equations.supply_model.mitigation.buffer_` | ported |
-| [4250-4259](#e103) | `LscpFeatWood_` | `capri_mod.supply.equations.supply_model.mitigation.LscpFeatWood_` | ported |
-| [4254-4255](#e104) | `sum` | `capri_mod.supply.equations.supply_model.mitigation.LscpFeat_buffArea` | ported |
-| [4261-4270](#e105) | `LscpFeatGrsy_` | `capri_mod.supply.equations.supply_model.mitigation.LscpFeatGrsy_` | ported |
-| [4272-4280](#e106) | `LscpFeatAll_` | `capri_mod.supply.equations.supply_model.mitigation.LscpFeatAll_` | ported |
-| [4354-4385](#e107) | `yldPestFac_` | `capri_mod.supply.equations.pesti_test.yldPestFac_` | departure |
-| [4376-4385](#e108) | `damage_share` | `capri_mod.supply.equations.pesti_test.damage_share` | ported |
-| [4389-4398](#e109) | `pestiUse_` | `capri_mod.supply.equations.supply_model.pesticides.pestiUse_` | ported |
-| [4402-4408](#e110) | `pestiTot_` | `capri_mod.supply.equations.supply_model.pesticides.pestiTot_` | ported |
-| [4478-4480](#e111) | `e_synNMax` | `capri_mod.supply.equations.supply_model.fert_limits.e_synNMax` | ported |
-| [4551-4611](#e112) | `SUPBAL_` | `capri_mod.supply.equations.supply_model.markets.SUPBAL_fodder` | the module's |
-| [4586-4594](#e113) | `v_actLevl` | `capri_mod.supply.equations.supply_model.pesticides.yldPestFac_term` | ported |
-| [4635-4643](#e114) | `LINEAR_` | `capri_mod.supply.equations.supply_model.objective.LINEAR_netPutQuant` | the module's |
-| [4635-4643](#e115) | `LINEAR_` | `capri_mod.supply.equations.supply_model.objective.LINEAR_netRevenue` | departure |
-| [4686-4692](#e116) | `LINEAR_carbonTaxNITF` | `capri_mod.supply.equations.supply_model.objective.LINEAR_carbonTaxNITF` | the module's |
-| [4712-4723](#e117) | `LINEAR_carbonTax_pestYield` | `capri_mod.supply.equations.supply_model.objective.LINEAR_carbonTax_pestYield` | departure |
-| [4717-4724](#e118) | `LINEAR_carbonTax_ammOptions` | `capri_mod.supply.equations.supply_model.objective.LINEAR_carbonTax_ammOptions` | the module's |
-| [4773-4806](#e119) | `OBJEQF_` | `capri_mod.supply.equations.supply_model.objective.OBJEQF_` | departure |
-| [4830-4841](#e120) | `LandMarket_` | `capri_mod.supply.equations.supply_model.land.LandMarket_quad` | not stated |
-| [4876-4889](#e121) | `QUADRF_` | `capri_mod.supply.equations.supply_model.objective.QUADRF_` | departure |
-| [4984-5116](#e122) | `GHG_Mit_Cost_` | `capri_mod.supply.equations.supply_model.mitigation.GHG_Mit_Cost_targFertMan` | not stated |
-| [5035-5044](#e123) | `v_actLevl` | `capri_mod.supply.equations.supply_model.mitigation.GHG_Mit_Cost_herd` | not stated |
-| [5053-5056](#e124) | `GHG_Mit_Cost_catc` | `capri_mod.supply.equations.supply_model.mitigation.GHG_Mit_Cost_catc` | not stated |
-| [5058-5059](#e125) | `GHG_Mit_Cost_legSh` | `capri_mod.supply.equations.supply_model.mitigation.GHG_Mit_Cost_legSh` | ported |
-| [5063](#e126) | `GHG_Mit_Cost_ureaSubst` | `capri_mod.supply.equations.supply_model.mitigation.GHG_Mit_Cost_ureaSubst` | ported |
-| [5077-5080](#e127) | `GHG_Mit_Cost_till` | `capri_mod.supply.equations.supply_model.mitigation.GHG_Mit_Cost_till` | ported |
-| [5103-5112](#e128) | `GHG_Mit_Cost_supplementSlack` | `capri_mod.supply.equations.supply_model.mitigation.GHG_Mit_Cost_supplementSlack` | not stated |
-| [5284-5354](#e129) | `QUADRA_` | `capri_mod.supply.equations.supply_model.objective.QUADRA_` | departure |
+| [3161-3169](#e66) | `GWPCH4RIC_` | `capri_mod.supply.equations.supply_model.methane.GWPCH4RIC_` | departure |
+| [3192-3196](#e67) | `GRAZN_` | `capri_mod.supply.equations.supply_model.n_flow.GRAZN_` | the module's: none |
+| [3200-3218](#e68) | `HOUSN_` | `capri_mod.supply.equations.supply_model.n_flow.HOUSN_` | the module's: none |
+| [3222-3242](#e69) | `STORN_` | `capri_mod.supply.equations.supply_model.n_flow.STORN_` | the module's: none |
+| [3246-3261](#e70) | `RUNHOUSN_` | `capri_mod.supply.equations.supply_model.n_flow.RUNHOUSN_` | the module's: none |
+| [3266-3290](#e71) | `RUNSURFN_` | `capri_mod.supply.equations.supply_model.n_flow.RUNSURFN_` | the module's: none |
+| [3289-3290](#e72) | `RUNSURFN_buffFactor` | `capri_mod.supply.equations.supply_model.n_flow.RUNSURFN_buffFactor` | ported |
+| [3295-3327](#e73) | `APPLN_` | `capri_mod.supply.equations.supply_model.n_flow.APPLN_` | the module's: none |
+| [3331-3333](#e74) | `RUNTOTN_` | `capri_mod.supply.equations.supply_model.n_flow.RUNTOTN_` | the module's: none |
+| [3335-3350](#e75) | `RUNTOTNETF_` | `capri_mod.supply.equations.supply_model.n_flow.RUNTOTNETF_` | the module's: none |
+| [3348-3350](#e76) | `RUNTOTNETF_buffFactor` | `capri_mod.supply.equations.supply_model.n_flow.RUNTOTNETF_buffFactor` | ported |
+| [3354-3359](#e77) | `GASRUNTOTN_` | `capri_mod.supply.equations.supply_model.n_flow.GASRUNTOTN_` | the module's: none |
+| [3361-3363](#e78) | `GASRUNTOTNETF_` | `capri_mod.supply.equations.supply_model.n_flow.GASRUNTOTNETF_` | the module's: none |
+| [3368-3394](#e79) | `GASTOTNETF_` | `capri_mod.supply.equations.supply_model.n_flow.GASTOTNETF_` | the module's: none |
+| [3399-3425](#e80) | `LEACHN_` | `capri_mod.supply.equations.supply_model.n_flow.LEACHN_` | the module's: none |
+| [3427-3442](#e81) | `AMMOAGG_` | `capri_mod.supply.equations.supply_model.n_flow.AMMOAGG_` | the module's: none |
+| [3459-3472](#e82) | `NH3MAN_` | `capri_mod.supply.equations.supply_model.air_water.NH3MAN_` | the module's |
+| [3510-3514](#e83) | `NH3TOT_` | `capri_mod.supply.equations.supply_model.air_water.NH3TOT_` | the module's |
+| [3526-3539](#e84) | `NOXMAN_` | `capri_mod.supply.equations.supply_model.air_water.NOXMAN_` | departure |
+| [3577-3581](#e85) | `NOXTOT_` | `capri_mod.supply.equations.supply_model.air_water.NOXTOT_` | ported |
+| [3592-3596](#e86) | `NO3LEA_` | `capri_mod.supply.equations.supply_model.air_water.NO3LEA_` | the module's |
+| [3600-3609](#e87) | `NO3RUN_` | `capri_mod.supply.equations.supply_model.air_water.NO3RUN_` | the module's |
+| [3646-3660](#e88) | `GWPN2OMAN_` | `capri_mod.supply.equations.supply_model.n2o.GWPN2OMAN_` | the module's |
+| [3704-3713](#e89) | `GWPN2OSYN_` | `capri_mod.supply.equations.supply_model.n2o.GWPN2OSYN_` | the module's |
+| [3718-3740](#e90) | `GWPN2OCRO_` | `capri_mod.supply.equations.supply_model.n2o.GWPN2OCRO_` | the module's |
+| [3718-3741](#e91) | `GWPN2OCRO_` | `capri_mod.supply.equations.supply_model.objective.LINEAR_carbonTax_pestYield` | departure |
+| [3743-3761](#e92) | `GWPN2OFIX_` | `capri_mod.supply.equations.supply_model.n2o.GWPN2OFIX_` | departure |
+| [3776-3793](#e93) | `GWPN2OAMM_` | `capri_mod.supply.equations.supply_model.n2o.GWPN2OAMM_` | the module's |
+| [3798-3815](#e94) | `GWPN2OHIS_` | `capri_mod.supply.equations.supply_model.n2o.GWPN2OHIS_` | the module's |
+| [3819-3917](#e95) | `GWPN2OLEA_` | `capri_mod.supply.equations.supply_model.n2o.GWPN2OLEA_` | the module's |
+| [3881-3907](#e96) | `LINEAR_carbonTax_pestYield` | `capri_mod.supply.equations.supply_model.objective.LINEAR_carbonTax_pestYield` | departure |
+| [3920-3941](#e97) | `GWPN2O_` | `capri_mod.supply.equations.supply_model.n2o.GWPN2OFIX_` | departure |
+| [3958-3963](#e98) | `GWPCO2LIM_` | `capri_mod.supply.equations.supply_model.gwp.GWPCO2LIM_` | the module's |
+| [3967-3973](#e99) | `GWPCO2UREA_` | `capri_mod.supply.equations.supply_model.gwp.GWPCO2UREA_` | the module's |
+| [3980-3985](#e100) | `GWPTOT_` | `capri_mod.supply.equations.supply_model.gwp.GWPTOT_` | the module's |
+| [4000-4009](#e101) | `GWPLUC_` | `capri_mod.supply.equations.supply_model.lulucf.GWPLUC_` | ported |
+| [4029-4082](#e102) | `GWPCO2SEQ_` | `capri_mod.supply.equations.supply_model.lulucf.GWPCO2SEQ_` | ported |
+| [4116-4124](#e103) | `TotMit_` | `capri_mod.supply.equations.supply_model.mitigation.TotMit_` | not stated |
+| [4138-4145](#e104) | `Tot_MitFert_` | `capri_mod.supply.equations.supply_model.mitigation.Tot_MitFert_` | not stated |
+| [4226-4230](#e105) | `buffer_` | `capri_mod.supply.equations.supply_model.mitigation.buffer_` | ported |
+| [4250-4259](#e106) | `LscpFeatWood_` | `capri_mod.supply.equations.supply_model.mitigation.LscpFeatWood_` | ported |
+| [4254-4255](#e107) | `sum` | `capri_mod.supply.equations.supply_model.mitigation.LscpFeat_buffArea` | ported |
+| [4261-4270](#e108) | `LscpFeatGrsy_` | `capri_mod.supply.equations.supply_model.mitigation.LscpFeatGrsy_` | ported |
+| [4272-4280](#e109) | `LscpFeatAll_` | `capri_mod.supply.equations.supply_model.mitigation.LscpFeatAll_` | ported |
+| [4354-4385](#e110) | `yldPestFac_` | `capri_mod.supply.equations.pesti_test.yldPestFac_` | departure |
+| [4376-4385](#e111) | `damage_share` | `capri_mod.supply.equations.pesti_test.damage_share` | ported |
+| [4389-4398](#e112) | `pestiUse_` | `capri_mod.supply.equations.supply_model.pesticides.pestiUse_` | ported |
+| [4402-4408](#e113) | `pestiTot_` | `capri_mod.supply.equations.supply_model.pesticides.pestiTot_` | ported |
+| [4478-4480](#e114) | `e_synNMax` | `capri_mod.supply.equations.supply_model.fert_limits.e_synNMax` | ported |
+| [4551-4611](#e115) | `SUPBAL_` | `capri_mod.supply.equations.supply_model.markets.SUPBAL_fodder` | the module's |
+| [4586-4594](#e116) | `v_actLevl` | `capri_mod.supply.equations.supply_model.pesticides.yldPestFac_term` | ported |
+| [4635-4643](#e117) | `LINEAR_` | `capri_mod.supply.equations.supply_model.objective.LINEAR_netPutQuant` | the module's |
+| [4635-4643](#e118) | `LINEAR_` | `capri_mod.supply.equations.supply_model.objective.LINEAR_netRevenue` | departure |
+| [4686-4692](#e119) | `LINEAR_carbonTaxNITF` | `capri_mod.supply.equations.supply_model.objective.LINEAR_carbonTaxNITF` | the module's |
+| [4712-4723](#e120) | `LINEAR_carbonTax_pestYield` | `capri_mod.supply.equations.supply_model.objective.LINEAR_carbonTax_pestYield` | departure |
+| [4717-4724](#e121) | `LINEAR_carbonTax_ammOptions` | `capri_mod.supply.equations.supply_model.objective.LINEAR_carbonTax_ammOptions` | the module's |
+| [4773-4806](#e122) | `OBJEQF_` | `capri_mod.supply.equations.supply_model.objective.OBJEQF_` | departure |
+| [4830-4841](#e123) | `LandMarket_` | `capri_mod.supply.equations.supply_model.land.LandMarket_quad` | not stated |
+| [4876-4889](#e124) | `QUADRF_` | `capri_mod.supply.equations.supply_model.objective.QUADRF_` | departure |
+| [4984-5116](#e125) | `GHG_Mit_Cost_` | `capri_mod.supply.equations.supply_model.mitigation.GHG_Mit_Cost_targFertMan` | not stated |
+| [5035-5044](#e126) | `v_actLevl` | `capri_mod.supply.equations.supply_model.mitigation.GHG_Mit_Cost_herd` | not stated |
+| [5053-5056](#e127) | `GHG_Mit_Cost_catc` | `capri_mod.supply.equations.supply_model.mitigation.GHG_Mit_Cost_catc` | not stated |
+| [5058-5059](#e128) | `GHG_Mit_Cost_legSh` | `capri_mod.supply.equations.supply_model.mitigation.GHG_Mit_Cost_legSh` | ported |
+| [5063](#e129) | `GHG_Mit_Cost_ureaSubst` | `capri_mod.supply.equations.supply_model.mitigation.GHG_Mit_Cost_ureaSubst` | ported |
+| [5077-5080](#e130) | `GHG_Mit_Cost_till` | `capri_mod.supply.equations.supply_model.mitigation.GHG_Mit_Cost_till` | ported |
+| [5103-5112](#e131) | `GHG_Mit_Cost_supplementSlack` | `capri_mod.supply.equations.supply_model.mitigation.GHG_Mit_Cost_supplementSlack` | not stated |
+| [5284-5354](#e132) | `QUADRA_` | `capri_mod.supply.equations.supply_model.objective.QUADRA_` | departure |
 
 <a id="e1"></a>
 ## REQSE_ (l. 561-602)
@@ -1081,7 +1084,7 @@ Departures from CAPRI: not stated in the docstring.
 <a id="e49"></a>
 ## LANDSHARE_ (l. 2656-2662)
 
-CAPRI-MOD: `capri_mod/supply/equations/supply_model/lulucf.py`, `LANDSHARE_`: v_landshare(r, FRUN | ARAC | GRAS): permanent and annual crops' shares of cropland, GRAS's of the grassland class (l. 2656-2662). v_actLevl {FRUN, ARAC, GRAS, CROP, GRSLND: 1000 ha}. Returns {land type: share} for the land types with a level (CAPRI: with DATA(r, landType, "LEVL", "Y")).
+CAPRI-MOD: `capri_mod/supply/equations/supply_model/lulucf.py`, `LANDSHARE_`: v_landshare(r, FRUN | ARAC | GRAS): permanent and annual crops' shares of cropland, GRAS's of the grassland class (l. 2656-2662). v_actLevl {FRUN, ARAC, GRAS, CROP, GRSLND: 1000 ha}; data_y the same at "Y" (the row's condition, CAPRI's DATA(r, landType, "LEVL", "Y")), by default v_actLevl itself. Returns {land type: share} for the land types with a level.
 
 ```gams
 LANDSHARE_(RUNR,landTypesNoSlak) $ DATA(RUNR,landTypesNoSlak,"LEVL","Y") ..
@@ -1093,7 +1096,7 @@ LANDSHARE_(RUNR,landTypesNoSlak) $ DATA(RUNR,landTypesNoSlak,"LEVL","Y") ..
                  ;
 ```
 
-Departures from CAPRI: the row's condition on the land type's level at the solution, not at "Y".
+Departures from CAPRI: where data_y is not given (the accounts after the solve), the row's condition on the land type's level at the solution, not at "Y".
 
 <a id="e50"></a>
 ## bioMassPerHa_ (l. 2670-2687)
@@ -1467,6 +1470,27 @@ GWPCH4MAN_(RUNR)..   v_CO2EquEmis(RUNR,"CH4MAN") =E=
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/methane.py](#m-capri-mod-supply-equations-supply-model-methane-py)).
 
 <a id="e66"></a>
+## GWPCH4RIC_ (l. 3161-3169)
+
+CAPRI-MOD: `capri_mod/supply/equations/supply_model/methane.py`, `GWPCH4RIC_`: GWPCH4RIC_(r) (l. 3161-3169): rice's CH4, kt: PARI's level (1000 ha) x EMISCALC (kg CH4 per ha; CAPRI's IPCC default, envind/gases.gms l. 453) x 0.001 x the rice options' MC_GHG_Miti_Factor.
+
+```gams
+    GWPCH4RIC_(RUNR)  ..
+*
+        v_CO2EquEmis(RUNR,"CH4RIC") =E=
+*
+             SUM( (R_RAGG(RUNR,MSACT),A) $ ( p_technFact(RUNR,"PARI","LEVL",A) ),
+                v_actLevl(RUNR,"PARI",A)
+                * (EMISCALC(RUNR,"PARI",A,"CH4RIC","Y") * 0.001
+*                 Influence of Mitigation Technologies
+                * (MC_GHG_Miti_Factor("PARI","CH4RIC"))));
+```
+
+In CAPRI-MOD's notation: x_PARI x e x 0.001 x f. Departures from CAPRI: one technology (the model's PARI is CAPRI's, technology T); the rice option COMB2_RICE is not a column of the model, so f is its factor at NOC's share 1 (= 1; CAPRI's 2030 reference and Green Deal step both report PARI's CH4RIC at 200 kg per ha in every unit, so neither adopts it).
+
+Departures from CAPRI: one technology (the model's PARI is CAPRI's, technology T); the rice option COMB2_RICE is not a column of the model, so f is its factor at NOC's share 1 (= 1; CAPRI's 2030 reference and Green Deal step both report PARI's CH4RIC at 200 kg per ha in every unit, so neither adopts it).
+
+<a id="e67"></a>
 ## GRAZN_ (l. 3192-3196)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n_flow.py`, `GRAZN_`: GRAZN_ (l. 3192-3196): the losses at grazing, L(g, Graz) = tsg x graz_g; N2 none.
@@ -1479,7 +1503,7 @@ v_emiloss(RUNR,MAACT,emmat_N,"Graz") =E=   sum(R_RAGG(RUNR,MSACT), p_Nemidat(MSA
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/n_flow.py](#m-capri-mod-supply-equations-supply-model-n-flow-py)).
 
-<a id="e67"></a>
+<a id="e68"></a>
 ## HOUSN_ (l. 3200-3218)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n_flow.py`, `HOUSN_`: HOUSN_ (l. 3200-3218): the losses in housing, NH3 and NOX first, N2O after their removal; N2 none.
@@ -1502,7 +1526,7 @@ v_emiloss(RUNR,MAACT,emmat_N,"Hous") =E=  sum(R_RAGG(RUNR,MSACT), (1. - p_Nemida
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/n_flow.py](#m-capri-mod-supply-equations-supply-model-n-flow-py)).
 
-<a id="e68"></a>
+<a id="e69"></a>
 ## STORN_ (l. 3222-3242)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n_flow.py`, `STORN_`: STORN_ (l. 3222-3242): the losses in storage, N2 after NH3 and NOX; hous = the housing losses' sum.
@@ -1529,7 +1553,7 @@ v_emiloss(RUNR,MAACT,nmat,"Stor") =E= sum(R_RAGG(RUNR,MSACT), (1. - p_Nemidat(MS
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/n_flow.py](#m-capri-mod-supply-equations-supply-model-n-flow-py)).
 
-<a id="e69"></a>
+<a id="e70"></a>
 ## RUNHOUSN_ (l. 3246-3261)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n_flow.py`, `RUNHOUSN_`: RUNHOUSN_ (l. 3246-3261): the runoff from housing and storage.
@@ -1551,7 +1575,7 @@ v_emiloss(RUNR,MAACT,"N","RunHous") =E= sum(R_RAGG(RUNR,MSACT),(1. - p_Nemidat(M
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/n_flow.py](#m-capri-mod-supply-equations-supply-model-n-flow-py)).
 
-<a id="e70"></a>
+<a id="e71"></a>
 ## RUNSURFN_ (l. 3266-3290)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n_flow.py`, `RUNSURFN_`: RUNSURFN_ (l. 3266-3290): the runoff from grazing and application; the application options' own runoff effect enters the first crop factor.
@@ -1579,7 +1603,7 @@ v_emiloss(RUNR,MAACT,"N","RunSurf") =E= sum(R_RAGG(RUNR,MSACT), ( p_Nemidat(MSAC
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/n_flow.py](#m-capri-mod-supply-equations-supply-model-n-flow-py)).
 
-<a id="e71"></a>
+<a id="e72"></a>
 ## RUNSURFN_buffFactor (l. 3289-3290)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n_flow.py`, `RUNSURFN_buffFactor`: RUNSURFN_'s and APPLN_'s second crop factor (l. 3289-3290, 3313-3314): 1 - sum over the buffer strips' classes of othImpact no3mrun x v_Miti(cropMiti, class, NO3MAN) - sum over the landscape features of othImpact no3run x v_Miti(cropMiti, feature, BioDiv); losses' m_runsurf[1], and a factor of m_appl_run. no3mrun, v_Miti: sequences over the classes, no3run_biod, v_Miti_biod over the features (floats or CasADi expressions, empty where off).
@@ -1591,7 +1615,7 @@ CAPRI-MOD: `capri_mod/supply/equations/supply_model/n_flow.py`, `RUNSURFN_buffFa
 
 Departures from CAPRI: none.
 
-<a id="e72"></a>
+<a id="e73"></a>
 ## APPLN_ (l. 3295-3327)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n_flow.py`, `APPLN_`: APPLN_ (l. 3295-3327): the losses at application, N2O after NH3 and NOX inside the bracket; ro = 1 - run_surf x m_appl_run; N2 none.
@@ -1629,7 +1653,7 @@ v_emiloss(RUNR,MAACT,emmat_N,"Appl") =E= sum(R_RAGG(RUNR,MSACT), (1. - p_Nemidat
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/n_flow.py](#m-capri-mod-supply-equations-supply-model-n-flow-py)).
 
-<a id="e73"></a>
+<a id="e74"></a>
 ## RUNTOTN_ (l. 3331-3333)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n_flow.py`, `RUNTOTN_`: RUNTOTN_ (l. 3331-3333): the total runoff.
@@ -1641,7 +1665,7 @@ v_emiloss(RUNR,MAACT,"N","Runtot") =E= v_emiLoss(RUNR,MAACT,"N","RunHous") + v_e
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/n_flow.py](#m-capri-mod-supply-equations-supply-model-n-flow-py)).
 
-<a id="e74"></a>
+<a id="e75"></a>
 ## RUNTOTNETF_ (l. 3335-3350)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n_flow.py`, `RUNTOTNETF_`: RUNTOTNETF_ (l. 3335-3350): the runoff of mineral N, (1 - the gaseous losses) x run_surf x the crop factors.
@@ -1666,7 +1690,7 @@ v_emiloss(RUNR,"NETF","N","Runtot") =E= sum(R_RAGG(RUNR,MSACT),
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/n_flow.py](#m-capri-mod-supply-equations-supply-model-n-flow-py)).
 
-<a id="e75"></a>
+<a id="e76"></a>
 ## RUNTOTNETF_buffFactor (l. 3348-3350)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n_flow.py`, `RUNTOTNETF_buffFactor`: RUNTOTNETF_'s second crop factor (l. 3348-3350): 1 - sum over the buffer strips' classes of othImpact no3srun x v_Miti(cropMiti, class, NO3SYN) - sum over the landscape features of othImpact no3run x v_Miti(cropMiti, feature, BioDiv); netf's m_run is the product of the two factors. no3srun, v_Miti: sequences over the classes (envind/bufferStrips.gms), no3run_biod, v_Miti_biod over the features (envind/landscape.gms); floats or CasADi expressions, empty where the option is off.
@@ -1679,7 +1703,7 @@ CAPRI-MOD: `capri_mod/supply/equations/supply_model/n_flow.py`, `RUNTOTNETF_buff
 
 Departures from CAPRI: none.
 
-<a id="e76"></a>
+<a id="e77"></a>
 ## GASRUNTOTN_ (l. 3354-3359)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n_flow.py`, `GASRUNTOTN_`: GASRUNTOTN_ (l. 3354-3359): every gaseous loss at every stage plus the runoff.
@@ -1694,7 +1718,7 @@ v_emiloss(RUNR,MAACT,"N","GasRuntot") =E= SUM(nmat, v_emiLoss(RUNR,MAACT,nmat,"G
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/n_flow.py](#m-capri-mod-supply-equations-supply-model-n-flow-py)).
 
-<a id="e77"></a>
+<a id="e78"></a>
 ## GASRUNTOTNETF_ (l. 3361-3363)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n_flow.py`, `GASRUNTOTNETF_`: GASRUNTOTNETF_ (l. 3361-3363): the gaseous losses plus the runoff of mineral N.
@@ -1706,7 +1730,7 @@ v_emiloss(RUNR,"NETF","N","GasRuntot") =E= SUM(emmat_n, v_emiLoss(RUNR,"NETF",em
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/n_flow.py](#m-capri-mod-supply-equations-supply-model-n-flow-py)).
 
-<a id="e78"></a>
+<a id="e79"></a>
 ## GASTOTNETF_ (l. 3368-3394)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n_flow.py`, `GASTOTNETF_`: GASTOTNETF_ (l. 3368-3394): the gaseous losses of mineral N, N2O after NH3 and NOX.
@@ -1740,7 +1764,7 @@ v_emiloss(RUNR,"NETF",emmat_N,"Gastot") =E= (1 - (v_emiloss(RUNR,"NETF","NH3","G
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/n_flow.py](#m-capri-mod-supply-equations-supply-model-n-flow-py)).
 
-<a id="e79"></a>
+<a id="e80"></a>
 ## LEACHN_ (l. 3399-3425)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n_flow.py`, `LEACHN_`: v_nitrBalance(RUNR, "Leach") (LEACHN_, l. 3399-3425), the leaching share of the soil surplus, with B2 held at CAPRI's ini run: leach_ini x B1 / B1_ini (leach_ini where B1_ini is not positive); without CAPRI's ini share, leach_base x B1; None without either (n_leaching_region.csv).
@@ -1773,7 +1797,7 @@ v_nitrBalance(RUNR,"Leach") =E= sum(R_RAGG(RUNR,MSACT),p_Nemidat(RUNR,"NITF","N"
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/n_flow.py](#m-capri-mod-supply-equations-supply-model-n-flow-py)).
 
-<a id="e80"></a>
+<a id="e81"></a>
 ## AMMOAGG_ (l. 3427-3442)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n_flow.py`, `AMMOAGG_`: v_ammoAppLeaAgg (AMMOAGG_, l. 3427-3442): the application options' effect on leaching (no3mlea x share), the average over the animals weighted by their manure N net of the cascade's losses, N_a (1 - GasRunTot_a). manure: [(N_a, RunSurf_a, GasRunTot_a, sum over AmmAppHE and AmmAppLE of no3mlea x share)] (the accounts' _leach_animals); 0 without manure N.
@@ -1795,7 +1819,7 @@ SUM( MAACT $ p_technFact(RUNR,MAACT,"LEVL","T"),
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/n_flow.py](#m-capri-mod-supply-equations-supply-model-n-flow-py)).
 
-<a id="e81"></a>
+<a id="e82"></a>
 ## NH3MAN_ (l. 3459-3472)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/air_water.py`, `NH3MAN_`: NH3MAN_(r) (l. 3459-3472) with NH3APP_ (l. 3475-3488) and NH3GRA_ (l. 3492-3505), for one animal: CAPRI's share of the excreted N lost as NH3-N over the stages x the N excreted per head (kg) x the level (1000 head) x 1000 / 1e6, kt NH3-N.
@@ -1806,7 +1830,7 @@ NH3MAN_(RUNR)  ..
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/air_water.py](#m-capri-mod-supply-equations-supply-model-air-water-py)).
 
-<a id="e82"></a>
+<a id="e83"></a>
 ## NH3TOT_ (l. 3510-3514)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/air_water.py`, `NH3TOT_`: NH3TOT_(r) (l. 3510-3514) in kt NH3: (the manure's NH3-N + the mineral N's) x 17/14.
@@ -1817,7 +1841,48 @@ NH3TOT_(RUNR) ..
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/air_water.py](#m-capri-mod-supply-equations-supply-model-air-water-py)).
 
-<a id="e83"></a>
+<a id="e84"></a>
+## NOXMAN_ (l. 3526-3539)
+
+CAPRI-MOD: `capri_mod/supply/equations/supply_model/air_water.py`, `NOXMAN_`: NOXMAN_(r) (l. 3526-3539), NOXAPP_ (l. 3542-3555) or NOXGRA_ (l. 3559-3572) for one animal: the share of its excreted N lost as NOx-N at the stages (housing and storage; application; grazing) x the N excreted per head (kg) x the level (1000 head) x 1000 / 1e6, kt NOx-N.
+
+```gams
+    NOXMAN_(RUNR)  ..
+*
+        v_NH3NOXEmis(RUNR,"NOXMAN") =E=
+*
+           SUM( (MAACT,A) $ ( p_technFact(RUNR,MAACT,"LEVL",A) ),  v_actLevl(RUNR,MAACT,A)
+
+*                    - consider a possible modification of MANN and hence EMISCALC by mitigation option lowNFeed:
+                  * (  (1+v_Miti(RUNR,MAACT,"lowNFeed","N2OEXCR")*p_ghgMiti(RUNR,MAACT,"lowNFeed","othImpact","MANN"))
+*                    - consider a possible modification by mitigation option rumFedEff
+                     * (1+v_Miti(RUNR,MAACT,"genet_eff","rumFedEff")*p_ghgMiti(RUNR,MAACT,"genet_eff","othImpact","MANN"))
+*                    - consider a possible modification by mitigation option mlkYld
+                     * (1+v_Miti(RUNR,MAACT,"genet_yld","mlkYld")*p_ghgMiti(RUNR,MAACT,"genet_yld","othImpact","MANN")))
+                        * %data%(RUNR,MAACT,"MANN","Y")* (p_technFact(RUNR,MAACT,"MANN","T")+1.)
+                               * (v_emiloss(RUNR,MAACT,"NOX","Hous") + v_emiloss(RUNR,MAACT,"NOX","Stor"))) * 0.001;
+```
+
+In CAPRI-MOD's notation: s_a x N_a x x_a x 1000 / 1e6, s_a = L(NOX, Hous) + L(NOX, Stor), L(NOX, Appl) or L(NOX, Graz) of the loss cascade (n_flow.py losses, CAPRI's v_emiloss), N_a = MANN (1 + p_technFact MANN). Departures from CAPRI: without the lowNFeed, genet_eff and genet_yld factors on MANN (as NH3MAN_'s).
+
+Departures from CAPRI: without the lowNFeed, genet_eff and genet_yld factors on MANN (as NH3MAN_'s).
+
+<a id="e85"></a>
+## NOXTOT_ (l. 3577-3581)
+
+CAPRI-MOD: `capri_mod/supply/equations/supply_model/air_water.py`, `NOXTOT_`: NOXTOT_(r) (l. 3577-3581) in kt NOx-N: NOXGRA_ + NOXMAN_ + NOXAPP_ (the manure's) + the mineral N's.
+
+```gams
+    NOXTOT_(RUNR) ..
+*
+        v_NH3NOXEmis(RUNR,"NOXTOT") =E= v_NH3NOXEmis(RUNR,"NOXGRA") + v_NH3NOXEmis(RUNR,"NOXMAN") + v_NH3NOXEmis(RUNR,"NOXAPP")
+* ---   effect of nitrification inhibitors should be checked!!!!!!!!!!!!!!!!!!
+                                      - v_netPutQuant(RUNR,"NITF") * v_emiLoss(RUNR,"NETF","NOX","GasTot");
+```
+
+Departures from CAPRI: none.
+
+<a id="e86"></a>
 ## NO3LEA_ (l. 3592-3596)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/air_water.py`, `NO3LEA_`: NO3LEA_(r) (l. 3592-3596) by source, t N, as CAPRI's accounts allocate it (envind/gases.gms l. 696-745): the mineral N's, the manure's (net of the manure trade), the deposition's and residues', the fixation's, each x the leaching share L (LEACHN_, n_flow.py) and (1 - e), e = EXPPRD / IMPORT of CAPRI's 2030 reference.
@@ -1830,7 +1895,7 @@ NO3LEA_(RUNR)..
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/air_water.py](#m-capri-mod-supply-equations-supply-model-air-water-py)).
 
-<a id="e84"></a>
+<a id="e87"></a>
 ## NO3RUN_ (l. 3600-3609)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/air_water.py`, `NO3RUN_`: NO3RUN_(r) (l. 3600-3609) by source, t N: {"min_run": the mineral N x RunTot_NETF, "man_run": sum_a N_a x RunSurf_a}; manure_terms [(N_a, RunSurf_a, GasRunTot_a)] (n_leaching.crop_n's).
@@ -1846,7 +1911,7 @@ NO3RUN_(RUNR)..
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/air_water.py](#m-capri-mod-supply-equations-supply-model-air-water-py)).
 
-<a id="e85"></a>
+<a id="e88"></a>
 ## GWPN2OMAN_ (l. 3646-3660)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n2o.py`, `GWPN2OMAN_`: GWPN2OMAN_(r) (l. 3646-3648) with GWPN2OMANaact_ (l. 3650-3660), GWPN2OAPP_ (l. 3670-3683), GWPN2OGRA_ (l. 3687-3700) and the housing runoff's part of GWPN2OLEA_, for one animal: its excreted N (kt) x the sum of CAPRI's N2O-N shares of the stages f = (f_man, f_app, f_gra, f_lea) (kt N2O-N).
@@ -1857,7 +1922,7 @@ GWPN2OMAN_(RUNR)..   v_CO2EquEmis(RUNR,"N2OMAN") =E=
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/n2o.py](#m-capri-mod-supply-equations-supply-model-n2o-py)).
 
-<a id="e86"></a>
+<a id="e89"></a>
 ## GWPN2OSYN_ (l. 3704-3713)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n2o.py`, `GWPN2OSYN_`: GWPN2OSYN_(r) (l. 3704-3713) with GWPN2OAMM_'s mineral term (l. 3776-3793) in CO2-eq: the mineral N (kt) x (the N2O share n + the volatilised share x EF4, v) x 44/28 x GWP(N2O) (environmental/nitrogen.py _mineral_n2o_n: the region's MITERRA loss fractions, CAPRI's v_emiLoss(NETF)).
@@ -1868,7 +1933,7 @@ GWPN2OSYN_(RUNR)  ..
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/n2o.py](#m-capri-mod-supply-equations-supply-model-n2o-py)).
 
-<a id="e87"></a>
+<a id="e90"></a>
 ## GWPN2OCRO_ (l. 3718-3740)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n2o.py`, `GWPN2OCRO_`: GWPN2OCRO_(r) (l. 3718-3740) in CO2-eq: the residues' N (kt; the accounts' n_crop_residues, or the catch crops' BioFix) x EF1A x 44/28 x GWP(N2O).
@@ -1879,7 +1944,7 @@ GWPN2OCRO_(RUNR)  ..
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/n2o.py](#m-capri-mod-supply-equations-supply-model-n2o-py)).
 
-<a id="e88"></a>
+<a id="e91"></a>
 ## GWPN2OCRO_ (l. 3718-3741)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/objective.py`, `LINEAR_carbonTax_pestYield`: The emission tax on the change of the crops' residue and fixation N2O that the pesticide module's yield factor moves: LINEAR_'s tax on the taxed GGWP, of which GWPN2OCRO_ and GWPN2OLEA_ carry the yield factor on the residues and on the fixation.
@@ -1912,7 +1977,7 @@ $endif.Pes13
 
 Departures from CAPRI: the coefficient is held at the baseline, as the model's other emission coefficients (capri_mod/supply/ghg_tax.py); GWPN2OCRO_ and GWPN2OLEA_ write the yield factor without the technology factor, the accounts' residues carry it (the coefficient and dev follow the accounts). GWPN2OFIX_ (l. 3743-3761) is not taxed, as in CAPRI: GWPN2O_ leaves N2OFIX out of GN2O and GGWP (the accounts report it apart, ghg_fixation_n2o). With the applications exogenous (supply.pest_applications, CAPRI's runs) the yield factor is a constant of the solve and the term moves nothing.
 
-<a id="e89"></a>
+<a id="e92"></a>
 ## GWPN2OFIX_ (l. 3743-3761)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n2o.py`, `GWPN2OFIX_`: GWPN2OFIX_(r) (l. 3743-3761) in CO2-eq: the crops' biological fixation (kt N; the accounts' n_fixation less the catch crops', CAPRI's N2OCRO carries those) x v_cropNutNeedMultFact(NITF) x EF1A x 44/28 x GWP(N2O).
@@ -1943,7 +2008,7 @@ In CAPRI-MOD's notation: F the crops' fixation on the base of CAPRI's report (en
 
 Departures from CAPRI: the report's base, as the accounts reproduce CAPRI's reported emissions (the supply model's own equation takes DATA(crop, NITF), the need before fixation; neither enters a total or the tax).
 
-<a id="e90"></a>
+<a id="e93"></a>
 ## GWPN2OAMM_ (l. 3776-3793)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n2o.py`, `GWPN2OAMM_`: GWPN2OAMM_(r) (l. 3776-3793), its manure term in CO2-eq: the manure NH3 (kt NH3) x 14/17 x EF4 x 44/28 x GWP(N2O). The mineral term: GWPN2OSYN_.
@@ -1954,7 +2019,7 @@ GWPN2OAMM_(RUNR)  ..
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/n2o.py](#m-capri-mod-supply-equations-supply-model-n2o-py)).
 
-<a id="e91"></a>
+<a id="e94"></a>
 ## GWPN2OHIS_ (l. 3798-3815)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n2o.py`, `GWPN2OHIS_`: GWPN2OHIS_(r) (l. 3798-3815) before the idled histosols, t N2O: the crop and grassland areas (1000 ha) x their N2O per ha from drained organic soils (EMISCALC(N2OHIS): the organic-soil share x the climate-weighted IPCC 2013 factor, tools/build/build_histosol.py); the idled area's: GWPN2OHIS_idle.
@@ -1965,7 +2030,7 @@ GWPN2OHIS_(RUNR)  ..
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/n2o.py](#m-capri-mod-supply-equations-supply-model-n2o-py)).
 
-<a id="e92"></a>
+<a id="e95"></a>
 ## GWPN2OLEA_ (l. 3819-3917)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n2o.py`, `GWPN2OLEA_`: GWPN2OLEA_(r) (l. 3819-3917), N2O-N: the leached and run-off N allocated to the crops (supply/n_leaching.py crop_n's sum, t N) x EF5.
@@ -1976,7 +2041,7 @@ GWPN2OLEA_(RUNR)  ..
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/n2o.py](#m-capri-mod-supply-equations-supply-model-n2o-py)).
 
-<a id="e93"></a>
+<a id="e96"></a>
 ## LINEAR_carbonTax_pestYield (l. 3881-3907)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/objective.py`, `LINEAR_carbonTax_pestYield`: The emission tax on the change of the crops' residue and fixation N2O that the pesticide module's yield factor moves: LINEAR_'s tax on the taxed GGWP, of which GWPN2OCRO_ and GWPN2OLEA_ carry the yield factor on the residues and on the fixation.
@@ -2013,7 +2078,7 @@ $endif.Pes16
 
 Departures from CAPRI: the coefficient is held at the baseline, as the model's other emission coefficients (capri_mod/supply/ghg_tax.py); GWPN2OCRO_ and GWPN2OLEA_ write the yield factor without the technology factor, the accounts' residues carry it (the coefficient and dev follow the accounts). GWPN2OFIX_ (l. 3743-3761) is not taxed, as in CAPRI: GWPN2O_ leaves N2OFIX out of GN2O and GGWP (the accounts report it apart, ghg_fixation_n2o). With the applications exogenous (supply.pest_applications, CAPRI's runs) the yield factor is a constant of the solve and the term moves nothing.
 
-<a id="e94"></a>
+<a id="e97"></a>
 ## GWPN2O_ (l. 3920-3941)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/n2o.py`, `GWPN2OFIX_`: GWPN2OFIX_(r) (l. 3743-3761) in CO2-eq: the crops' biological fixation (kt N; the accounts' n_fixation less the catch crops', CAPRI's N2OCRO carries those) x v_cropNutNeedMultFact(NITF) x EF1A x 44/28 x GWP(N2O).
@@ -2047,7 +2112,7 @@ In CAPRI-MOD's notation: F the crops' fixation on the base of CAPRI's report (en
 
 Departures from CAPRI: the report's base, as the accounts reproduce CAPRI's reported emissions (the supply model's own equation takes DATA(crop, NITF), the need before fixation; neither enters a total or the tax).
 
-<a id="e95"></a>
+<a id="e98"></a>
 ## GWPCO2LIM_ (l. 3958-3963)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/gwp.py`, `GWPCO2LIM_`: GWPCO2LIM_(r) (l. 3958-3963): the crop activities' levels summed (1000 ha) x CAPRI's liming CO2 per ha (kg) / 1000, kt CO2.
@@ -2061,7 +2126,7 @@ GWPCO2LIM_(RUNR)..
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/gwp.py](#m-capri-mod-supply-equations-supply-model-gwp-py)).
 
-<a id="e96"></a>
+<a id="e99"></a>
 ## GWPCO2UREA_ (l. 3967-3973)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/gwp.py`, `GWPCO2UREA_`: GWPCO2UREA_(r) (l. 3967-3973): the mineral N (kt) x the urea share x 44/28, kt CO2.
@@ -2076,7 +2141,7 @@ GWPCO2UREA_(RUNR)..
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/gwp.py](#m-capri-mod-supply-equations-supply-model-gwp-py)).
 
-<a id="e97"></a>
+<a id="e100"></a>
 ## GWPTOT_ (l. 3980-3985)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/gwp.py`, `GWPTOT_`: GWPTOT_(r) (l. 3980-3985), GGWP: the accounts' total over their items (CH4, N2O and CO2 in CO2-eq) less CO2UREA, which CAPRI's GCO2 leaves out (GWPCO2_: CO2LIM only).
@@ -2087,7 +2152,7 @@ GWPTOT_(RUNR)  ..
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/gwp.py](#m-capri-mod-supply-equations-supply-model-gwp-py)).
 
-<a id="e98"></a>
+<a id="e101"></a>
 ## GWPLUC_ (l. 4000-4009)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/lulucf.py`, `GWPLUC_`: v_CO2EquEmis(r, "GLUC"): the LULUCF total, its gases at their global warming potentials plus CO2SEQ (l. 4000-4009), kt CO2-eq. v_CO2EquEmis {gas: kt}; GASrep_TO_GHGS_GLUC: GLUC's gases.
@@ -2107,7 +2172,7 @@ CAPRI-MOD: `capri_mod/supply/equations/supply_model/lulucf.py`, `GWPLUC_`: v_CO2
 
 Departures from CAPRI: none; CO2SEQ is GWPCO2SEQ_'s (the mitigation options' extra sequestration, l. 4029-4082), the caller's.
 
-<a id="e99"></a>
+<a id="e102"></a>
 ## GWPCO2SEQ_ (l. 4029-4082)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/lulucf.py`, `GWPCO2SEQ_`: v_CO2EquEmis(r, "CO2SEQ"): the mitigation options' extra soil carbon sequestration against their initial shares (l. 4029-4082), kt CO2 (negative where carbon is stored), with %premCapMitTech% off (the IniShare branches). Each argument is one option's term, None where the option is off; the values may be numbers or CasADi expressions (the regional NLP's columns): winterCov (othImpact, CATC, uaaEqu, IniShare)               term (1): othImpact x (CATC - uaaEqu x IniShare) till      ([(share, IniShare, othImpact)], TILLSET area)    term (2) legSh     (othImpact, OFAR, share)                          term (3): - othImpact x OFAR x share biod      ([(share, IniShare, othImpact)], non-grass area)  term (4) buff      ([(share, IniShare, othImpact)], non-grass area)  term (5), halved rotGraz   (share, IniShare, othImpact, grassland area)      term (6) bioChar   (share, IniShare, othImpact, non-grass area)      term (7) The areas are the levels (1000 ha) of the crops the terms name: the tillage set's (DATA TILLSET), the crops other than GRAE and GRAI, the grassland activities (GRSACT). othImpact in t CO2 per ha (per unit share).
@@ -2171,7 +2236,7 @@ $ifi     %premCapMitTech% == on    - p_ghgMiti(RUNR,"cropMiti",mitiTechBuff,targ
 
 Departures from CAPRI: none.
 
-<a id="e100"></a>
+<a id="e103"></a>
 ## TotMit_ (l. 4116-4124)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `TotMit_`: TotMit_(r, PACT, mitiTarget) (l. 4116-4124) with the option "no control" (NOC) eliminated: the options' shares of one group sum to at most 1 (CAPRI: with NOC's share, to exactly 1; NOC = 1 - the sum >= 0). v_Miti: the group's shares; the row <= 1.
@@ -2187,7 +2252,7 @@ TotMit_(RUNR,PACT,mitiTarget) $ sum((R_RAGG(RUNR,MSACT),mitiTech_map(MSACT,PACT,
 
 Departures from CAPRI: not stated in the docstring.
 
-<a id="e101"></a>
+<a id="e104"></a>
 ## Tot_MitFert_ (l. 4138-4145)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `Tot_MitFert_`: Tot_MitFert_(r) (l. 4138-4145): the fertiliser options' N saving, sum_o v_Miti(o) x NMIN(o), the left-hand side less 1 (the row <= max(v_cropNutNeedMultFact + p_OverFertMarkUp, 1) - 1, the spec's "ecap"). The same sum is NUTNED_'s mineral N factor's term (1 + sum v_Miti NMIN; nutrients.py NUTNED_availFact). NMIN, v_Miti: per option, in the options' order.
@@ -2204,7 +2269,7 @@ Tot_MitFert_(RUNR) $ (sum((R_RAGG(RUNR,MSACT),gainsTechFert,mitiTech_map(MSACT,"
 
 Departures from CAPRI: not stated in the docstring.
 
-<a id="e102"></a>
+<a id="e105"></a>
 ## buffer_ (l. 4226-4230)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `buffer_`: buffer_(r, mitiTechBuff, mitiTechBuff1, targNitr) for ord(mitiTechBuff) > ord(mitiTechBuff1): a wider class only on land with the narrower one, v_wide - v_narrow <= 0 (the row's form; every pair of classes, not only the neighbours).
@@ -2219,7 +2284,7 @@ CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `buffer_`: b
 
 Departures from CAPRI: none.
 
-<a id="e103"></a>
+<a id="e106"></a>
 ## LscpFeatWood_ (l. 4250-4259)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `LscpFeatWood_`: LscpFeatWood_'s left-hand side: half the buffer strips' area (A_buff / 4, LscpFeat_buffArea) plus the woody landscape features' shares (hedge, othWood); the right-hand side is max(0.06, the same at the initial shares), the caller's. v_Miti_wood: a sequence (floats or CasADi expressions; empty without the features).
@@ -2239,7 +2304,7 @@ CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `LscpFeatWoo
 
 Departures from CAPRI: none.
 
-<a id="e104"></a>
+<a id="e107"></a>
 ## sum (l. 4254-4255)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `LscpFeat_buffArea`: The buffer strips' part of LscpFeatWood_, LscpFeatGrsy_ and LscpFeatAll_: sum over the classes and targets of v_Miti x othImpact cropyld (the strips' share of the UAA, twice: one strip serves both targets); the rows divide it by 4 (half the strips woody, half grassy) or 2. v_Miti, cropyld: sequences over (class, target).
@@ -2251,7 +2316,7 @@ CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `LscpFeat_bu
 
 Departures from CAPRI: none.
 
-<a id="e105"></a>
+<a id="e108"></a>
 ## LscpFeatGrsy_ (l. 4261-4270)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `LscpFeatGrsy_`: LscpFeatGrsy_'s left-hand side: half the buffer strips' area (A_buff / 4) plus the grassy landscape features' shares (flowStrip, fieldMarg, othGras); the right-hand side max(0.06, the same at the initial shares).
@@ -2271,7 +2336,7 @@ CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `LscpFeatGrs
 
 Departures from CAPRI: none.
 
-<a id="e106"></a>
+<a id="e109"></a>
 ## LscpFeatAll_ (l. 4272-4280)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `LscpFeatAll_`: LscpFeatAll_'s left-hand side: the buffer strips' area (A_buff / 2) plus all landscape features' shares; the right-hand side max(0.1, the same at the initial shares).
@@ -2290,7 +2355,7 @@ CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `LscpFeatAll
 
 Departures from CAPRI: none.
 
-<a id="e107"></a>
+<a id="e110"></a>
 ## yldPestFac_ (l. 4354-4385)
 
 CAPRI-MOD: `capri_mod/supply/equations/pesti_test.py`, `yldPestFac_`: v_yldPestFac(RUNR, MCACT, A): the yield factor from more or less plant protection.
@@ -2334,7 +2399,7 @@ In CAPRI-MOD's notation: NoDamageFac - sum over the aggregates of maxDamage x da
 
 Departures from CAPRI: the maximum damage responding to the areas (maxDamageCons, maxDamageOwn, maxDamageCatc) is not written: CAPRI's calibration of the five aggregates sets none of them.
 
-<a id="e108"></a>
+<a id="e111"></a>
 ## damage_share (l. 4376-4385)
 
 CAPRI-MOD: `capri_mod/supply/equations/pesti_test.py`, `damage_share`: The share of the maximum damage left at an application: the bracket of yldPestFac_.
@@ -2356,7 +2421,7 @@ In CAPRI-MOD's notation: with a = v_pestiPerHa, the power form 1 - SlopLin a + S
 
 Departures from CAPRI: none.
 
-<a id="e109"></a>
+<a id="e112"></a>
 ## pestiUse_ (l. 4389-4398)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/pesticides.py`, `pestiUse_`: v_pestiQuantReg(r, i): the aggregate's use in the region, over the crops and technologies (kg per ha x 1000 ha = t).
@@ -2378,7 +2443,7 @@ In CAPRI-MOD's notation: q_i = sum_cT a_cTi x_cT; cells: [(a_cTi, x_cT)] (number
 
 Departures from CAPRI: none.
 
-<a id="e110"></a>
+<a id="e113"></a>
 ## pestiTot_ (l. 4402-4408)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/pesticides.py`, `pestiTot_`: v_pestiQuantReg(r, "pesTotal"): the total over the aggregates.
@@ -2397,7 +2462,7 @@ In CAPRI-MOD's notation: q = sum_i q_i. Departures from CAPRI: none.
 
 Departures from CAPRI: none.
 
-<a id="e111"></a>
+<a id="e114"></a>
 ## e_synNMax (l. 4478-4480)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/fert_limits.py`, `e_synNMax`: e_synNMax (l. 4478-4480): the N purchases at most the cap per ha times the land, (P - cap x L) / Pscale <= 0.
@@ -2410,7 +2475,7 @@ e_synNMax(RUNR) $ %data%(runr,"MINFER","MAXS","Y") ..
 
 Departures from CAPRI: none in the equation; written on the purchases times the land instead of on v_minfert (the same inequality for L > 0), scaled by the purchases' scale.
 
-<a id="e112"></a>
+<a id="e115"></a>
 ## SUPBAL_ (l. 4551-4611)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/markets.py`, `SUPBAL_fodder`: SUPBAL_(r, FODDO) (l. 4551-4611) as the regional QP's fodder balance row over width columns: the use per head on the animals' columns (use: {column: t per head}), minus the output on the producing columns (crops: {column: t per unit}: the usable fodder per ha of the fodder crops, or the milk for feeding per head of the cows and the milk sheep and goats, CAPRI's COMF and SGMF). The right-hand side: SUPBAL_fodder_rhs.
@@ -2421,7 +2486,7 @@ SUPBAL_(RUNR_OMS_IN_SUPBAL(RUNR,OMS) %addtimedim%)  ..
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/markets.py](#m-capri-mod-supply-equations-supply-model-markets-py)).
 
-<a id="e113"></a>
+<a id="e116"></a>
 ## v_actLevl (l. 4586-4594)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/pesticides.py`, `yldPestFac_term`: The factor CAPRI puts on a crop's yield-driven term in each of its 16 places: 1 + (v_yldPestFac - 1) where the yield factor has a range (is not fixed), 1 elsewhere. SUPBAL_'s output term shown; the other places write the same factor (supply_model.gms l. 1068, 1107, 1207, 1227, 1264, 1372, 1409, 1431, 1452, 1811, 1843, 3728, 3755, 3888, 3902).
@@ -2442,7 +2507,7 @@ In CAPRI-MOD's notation: 1 + (y_cT - 1) [y_cT with a range]. Departures from CAP
 
 Departures from CAPRI: none.
 
-<a id="e114"></a>
+<a id="e117"></a>
 ## LINEAR_ (l. 4635-4643)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/objective.py`, `LINEAR_netPutQuant`: The purchases valued at their unit value (LINEAR_, l. 4635-4643): uvag x P, kEUR (uvag per t / 1000).
@@ -2456,7 +2521,7 @@ LINEAR_(RUNR)..    v_linObjePart(RUNR)  =E=
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/objective.py](#m-capri-mod-supply-equations-supply-model-objective-py)).
 
-<a id="e115"></a>
+<a id="e118"></a>
 ## LINEAR_ (l. 4635-4643)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/objective.py`, `LINEAR_netRevenue`: LINEAR_(r) (l. 4635-4769), its terms per unit of an activity: the activity's output value (CAPRI's sales, v_netPutQuant x UVAG, through SUPBAL_ per unit of the activity), less its variable cost (p_linObjeCont, CAPRI's negative values), plus its premium (DATA(PRME) x (1 + p_technFact(PRME))): the model's net revenue per ha or head (supply_module._compute_net_revenues).
@@ -2467,7 +2532,7 @@ LINEAR_(RUNR)..    v_linObjePart(RUNR)  =E=
 
 Departures from CAPRI: the output value per head is CAPRI's MREV or TOOU (supply_module._compute_net_revenues: TOOU with the market part moving with its prices), the cost per head CAPRI's regional TOIN over the model's heads, the premium per head CAPRI's LEVL x PRME over the model's heads (livestock_*_coef.csv); where feeding is not inside the model, the feed cost moves with the feed prices (CAPRI: QUADRF_ and the feeds' market balances).
 
-<a id="e116"></a>
+<a id="e119"></a>
 ## LINEAR_carbonTaxNITF (l. 4686-4692)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/objective.py`, `LINEAR_carbonTaxNITF`: The emission tax on mineral N's soil N2O (LINEAR_, l. 4686-4692): fac x P, fac = ef_dv (the direct and the volatilised N's indirect N2O x GWP x tax per t) [+ w (ef_d_nitr + ef_v_nitr): the nitrification inhibitor's change on the share w of mineral N under it].
@@ -2480,7 +2545,7 @@ CAPRI-MOD: `capri_mod/supply/equations/supply_model/objective.py`, `LINEAR_carbo
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/objective.py](#m-capri-mod-supply-equations-supply-model-objective-py)).
 
-<a id="e117"></a>
+<a id="e120"></a>
 ## LINEAR_carbonTax_pestYield (l. 4712-4723)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/objective.py`, `LINEAR_carbonTax_pestYield`: The emission tax on the change of the crops' residue and fixation N2O that the pesticide module's yield factor moves: LINEAR_'s tax on the taxed GGWP, of which GWPN2OCRO_ and GWPN2OLEA_ carry the yield factor on the residues and on the fixation.
@@ -2501,7 +2566,7 @@ $ifi     %mitiTecPol%==on   (v_FxActEmis(RUNR,ghgs)  $ (not sameas(ghgs,"GWPA"))
 
 Departures from CAPRI: the coefficient is held at the baseline, as the model's other emission coefficients (capri_mod/supply/ghg_tax.py); GWPN2OCRO_ and GWPN2OLEA_ write the yield factor without the technology factor, the accounts' residues carry it (the coefficient and dev follow the accounts). GWPN2OFIX_ (l. 3743-3761) is not taxed, as in CAPRI: GWPN2O_ leaves N2OFIX out of GN2O and GGWP (the accounts report it apart, ghg_fixation_n2o). With the applications exogenous (supply.pest_applications, CAPRI's runs) the yield factor is a constant of the solve and the term moves nothing.
 
-<a id="e118"></a>
+<a id="e121"></a>
 ## LINEAR_carbonTax_ammOptions (l. 4717-4724)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/objective.py`, `LINEAR_carbonTax_ammOptions`: The emission tax on the ammonia options' change of the manure N2O through the loss cascade (LINEAR_'s tax on the emission types, l. 4717-4724, the options' share of v_CO2EquEmis): per option ef x v_actLevl x d, ef the tax's value per unit of the sub-activity and share (the base's own coefficient is in the activity's), d = s - s0. Vectors over the options (the builder sums).
@@ -2512,7 +2577,7 @@ CAPRI-MOD: `capri_mod/supply/equations/supply_model/objective.py`, `LINEAR_carbo
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/supply/equations/supply_model/objective.py](#m-capri-mod-supply-equations-supply-model-objective-py)).
 
-<a id="e119"></a>
+<a id="e122"></a>
 ## OBJEQF_ (l. 4773-4806)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/objective.py`, `OBJEQF_`: OBJEQF_ (l. 4773-4806) for one region, as the regional NLP minimises it: the objective's other terms, summed as the builder adds them (CapriRegionalNLP.__init__ and its blocks: the feeds' QUADRF_, the linear coefficients QUADRA_lin with the land market's LandMarket_cnst, the mitigation options' GHG_Mit_Cost_, the fertilisation block's LINEAR_ terms), plus QUADRA_'s quadratic part (with LandMarket_quad), kept apart for its Hessian.
@@ -2523,7 +2588,7 @@ OBJEQF_..  v_obje =E= SUM(RUNR,
 
 Departures from CAPRI: the sign (the model minimises - v_obje); v_labCap.scale is 1 in the step (labCap_ is not written: the module's docstring).
 
-<a id="e120"></a>
+<a id="e123"></a>
 ## LandMarket_ (l. 4830-4841)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/land.py`, `LandMarket_quad`: LandMarket_'s quadratic term (l. 4830-4841, Trustee_land on), the land market's cost 0.5 L'QL over the model's land types (keep: their positions in the data's order): Q = 1000 x the symmetric part of p_pmpQuadLandTypes (CAPRI's terms per ha, the model's land in 1000 ha) + 1e-9 x I (a regularisation; not in CAPRI).
@@ -2535,7 +2600,7 @@ LandMarket_(RUNR) $ (p_landIsFixed eq 0)..
 
 Departures from CAPRI: not stated in the docstring.
 
-<a id="e121"></a>
+<a id="e124"></a>
 ## QUADRF_ (l. 4876-4889)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/objective.py`, `QUADRF_`: QUADRF_(r) (l. 4876-4878) with QUADRF1_(r, a) (l. 4882-4889) substituted, the feeds' PMP terms of the objective, per animal and flexible feed: F x (CNST + 0.5 SLOP x u), F = FEDUSE_'s herd x u (feeding.py), u the per-head feed (CAPRI's v_feedInpCoeff), half_SLOP = 0.5 SLOP. Vectors over the animals' feeds (the builder sums).
@@ -2546,7 +2611,7 @@ QUADRF_(RUNR) ..
 
 Departures from CAPRI: the linear coefficient c_f adds to CNST (capri_regional_nlp.calibrate_feed_terms, with CapriRegionalNLP.calibrate's correction dcnst) the tradable feed's price (CAPRI: the feed's use in its product's market balance, valued in LINEAR_ through v_netPutQuant x UVAG) and the emission tax per kg of feed (the spec's feed_ghg); the model minimises the cost, CAPRI maximises v_obje.
 
-<a id="e122"></a>
+<a id="e125"></a>
 ## GHG_Mit_Cost_ (l. 4984-5116)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `GHG_Mit_Cost_targFertMan`: The manure options' part of GHG_Mit_Cost_(r) (l. 4984-5116, the targFertMan base l. 5070-5075), kEUR (the regional objective's unit).
@@ -2613,7 +2678,7 @@ In CAPRI-MOD's notation: (per region r, summed over the options o with a targFer
 
 Departures from CAPRI: not stated in the docstring.
 
-<a id="e123"></a>
+<a id="e126"></a>
 ## v_actLevl (l. 5035-5044)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `GHG_Mit_Cost_herd`: GHG_Mit_Cost_ of the ammonia options, charged on the herd (l. 5035-5044: v_actLevl x p_animProdDays / 365, the animal stock), per option: stock_w x v_actLevl x (c1 d + c2_half d^2), with d = s - s0 the share's change from its base (initial) share. stock_w: the places per unit of the activity x the sub-activity's weight; c1, c2_half: the calibrated cost terms at the base share (supply.ammonia_techs). Vectors over the options (the builder sums).
@@ -2631,7 +2696,7 @@ CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `GHG_Mit_Cos
 
 Departures from CAPRI: not stated in the docstring.
 
-<a id="e124"></a>
+<a id="e127"></a>
 ## GHG_Mit_Cost_catc (l. 5053-5056)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `GHG_Mit_Cost_catc`: GHG_Mit_Cost_ of winter cover (the catch crops) and of the buffer strips (each class and target), charged on the UAA (l. 5053-5056): uaaEqu x (c1 m + c2_half m^2), kEUR; c1 = costParLin + pmpParLin (+ the calibration's linear term), c2_half = 0.5 pmpParSqr. uaaEqu is the current land with the option a choice, CAPRI's v_actLevl(uaaEqu) (K186, premiums.py).
@@ -2645,7 +2710,7 @@ CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `GHG_Mit_Cos
 
 Departures from CAPRI: not stated in the docstring.
 
-<a id="e125"></a>
+<a id="e128"></a>
 ## GHG_Mit_Cost_legSh (l. 5058-5059)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `GHG_Mit_Cost_legSh`: The legume share's part of GHG_Mit_Cost_(r) (l. 4984-5116, its base l. 5058-5059), kEUR: OFAR's level (1000 ha) x (c1 v + c2_half v^2), c1 = costParLin + pmpParLin (+ the calibration's linear term), c2_half = 0.5 pmpParSqr (envind/leg_share.gms; tools/build/build_legsh_option.py), v = v_Miti(OFAR, LegSh, BioFix).
@@ -2657,7 +2722,7 @@ CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `GHG_Mit_Cos
 
 Departures from CAPRI: none.
 
-<a id="e126"></a>
+<a id="e129"></a>
 ## GHG_Mit_Cost_ureaSubst (l. 5063)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `GHG_Mit_Cost_ureaSubst`: The urea substitution's part of GHG_Mit_Cost_(r) (l. 4984-5116, its base l. 5063), kEUR: the mineral N bought (t) / 1000 x (c1 v + 0.5 c2 v^2), c1 = costParLin + pmpParLin (+ the calibration's linear term), c2 = pmpParSqr (envind/ammo_tech.gms; tools/build/build_urea_subst_option.py), v = v_Miti(cropMiti, UreaSubst, NH3SYN).
@@ -2668,7 +2733,7 @@ CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `GHG_Mit_Cos
 
 Departures from CAPRI: none (the base is the purchases alone, without the fertiliser options' factor of their targFertSyn base, l. 5064-5069).
 
-<a id="e127"></a>
+<a id="e130"></a>
 ## GHG_Mit_Cost_till (l. 5077-5080)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `GHG_Mit_Cost_till`: The tillage options' part of GHG_Mit_Cost_(r) (l. 4984-5116, the tillage base l. 5077-5080), kEUR: the tillage area (1000 ha) x (c1 m + c2_half m^2), c1 = costParLin + pmpParLin (+ the calibration's linear term), c2_half = 0.5 pmpParSqr (envind/tillage.gms; tools/build/build_tillage_options.py), m = v_Miti(cropMiti, tech, CO2SEQ).
@@ -2682,7 +2747,7 @@ CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `GHG_Mit_Cos
 
 Departures from CAPRI: none (the model's crops are CAPRI's crops of the set, definitions.TILLAGE_CROPS).
 
-<a id="e128"></a>
+<a id="e131"></a>
 ## GHG_Mit_Cost_supplementSlack (l. 5103-5112)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `GHG_Mit_Cost_supplementSlack`: The penalty on the ration fat limit's slack in GHG_Mit_Cost_(r) (l. 5103-5112), kEUR: 999999 x the linseed's share squared x the herd x the dry-matter intake per head (t) x the slack (SupplementPerc_, equations/supply_model/ feeding.py; only where linseed is used: 0 at v = 0).
@@ -2701,7 +2766,7 @@ CAPRI-MOD: `capri_mod/supply/equations/supply_model/mitigation.py`, `GHG_Mit_Cos
 
 Departures from CAPRI: not stated in the docstring.
 
-<a id="e129"></a>
+<a id="e132"></a>
 ## QUADRA_ (l. 5284-5354)
 
 CAPRI-MOD: `capri_mod/supply/equations/supply_model/objective.py`, `QUADRA_`: QUADRA_(r) (l. 5284-5354) with GRPLEVL_(r, GRP) (l. 4892-4895) substituted, the quadratic part of the PMP terms of the activity levels in the regional NLP: 0.5 y'Qy, Q the regional problem's matrix: the model's PMP matrix (supply_module: the crops' terms from CAPRI's 2030 calibration, the technologies' and the crop groups' collapsed to the model's activities, tools/build/build_pmp_capri_2030.py) and, with the land market, LandMarket_'s terms on the land columns (land.py LandMarket_quad). CasADi (the NLP gives its Hessian to IPOPT directly).

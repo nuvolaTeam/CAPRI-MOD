@@ -414,6 +414,7 @@ NUTRIENTS = ["N", "P2O5", "K2O"]   # Macro nutrients
 GHG_TYPES = [
     "CH4_ENT",   # Enteric fermentation CH4
     "CH4_MAN",   # Manure management CH4
+    "CH4_RIC",   # Rice CH4 (CAPRI GWPCH4RIC_, since 29 November 2026)
     "N2O_MAN",   # Manure management N2O
     "N2O_SOIL",  # Agricultural soils N2O
     "CO2_LIME",  # Liming CO2

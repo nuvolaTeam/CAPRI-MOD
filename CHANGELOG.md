@@ -747,6 +747,27 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   at "Y", its NPK need's value (capri_mod/income/income_module.py): Denmark's NECR MGVA 587.73 -> 529.25 EUR per
   ha (CAPRI's 529.25, 2017 money), the EU's 14.47 EUR million more input cost; the model's value equals CAPRI's TOIN
   within 1e-3 EUR per ha in every unit (capri_mod/tests/test_necr.py). The NLP's solutions are unchanged.
+- **K225: the cattle split columns calibrated as CAPRI's member activities (29 November 2026):** the regional NLP's
+  calibration held the split columns as activities only with the members' rations; elsewhere (the form without them,
+  and Finland's calves in the default) they were free in the least-squares fit and set the fodders' base multipliers
+  (DE110000 grass 12.6 against 11.2 EUR/t; FI180000 5.6 against 3.6). Now held in both forms
+  (supply/regional_nlp/calibration.py): the base fodder duals at their base values, the base unchanged (1e-6), the
+  Green Deal step's activities within 0.4% (without the members' rations) and 0.1% (Finland, the default).
+- **Rice CH4 and NOx in the accounts; the register's statuses (29 November 2026; KNOWN_ISSUES K189, K198):**
+  CAPRI's GWPCH4RIC_ (supply_model.gms l. 3161-3169) at its IPCC default of 200 kg CH4 per ha (envind/gases.gms
+  l. 453; parameter EF_CH4_RICE) with the rice option's factor (MC_GHG_Miti_Factor, 1: COMB2_RICE is not a column,
+  and CAPRI's reference and Green Deal step adopt it nowhere) in GCH4 and GGWP, so in the emission tax's coefficient
+  of PARI (5 t CO2-eq per ha at GWP 25); CAPRI's NOXMAN_, NOXAPP_, NOXGRA_ on the loss cascade's NOx shares at the
+  solution, the mineral N's at GASTOTNETF_'s share (CAPRI's NOXSYN) and NOXTOT_ (capri_mod/environmental/nox.py, the
+  cascade's pass now shared with the leaching, unchanged). CAPRI's rice CH4 in every unit of its 2030 reference and
+  Green Deal step within 1e-12 (capri_mod/tests/test_rice_nox.py). At a 2030 run (DK000000, IT110000): IT110000's
+  rice CH4 at the baseline CAPRI's reference PARI x 5 t; DK000000's NOx at the baseline within 0.6% of CAPRI's
+  reference with endogenous technologies (the cascade's source), its manure NOx 10% and application NOx 3% above
+  CAPRI's greendeal_ref (ghgAbatement off), whose per-head losses differ (K189). The premium items DPCN, DPADDSHGM, DPENERCRP,
+  DPSILA pay nothing in CAPRI's 2030 runs and DPNONCAP's rates outside the EU are CAPRI's already (1,575 cells, 7e-15):
+  nothing to port. The register's statuses corrected (DEP-8: K93 resolved; DEP-48: NECR a fixed model activity;
+  DEP-59 to DEP-62 in the model since 28 November; DEP-53 waits for the animal options per member). The Green Deal's
+  solution does not change (no emission price).
 - **K217: the histosol shares of Albania and Bosnia as CAPMOD's (28 November 2026):** CAPMOD's supply call has no
   FAO peat share (calc_lulucf_carbon.gms l. 851 kills p_peatsh after the market model's call, which runs first), so the
   Western Balkans' fallback is p_peatsh_def / 100: 0.0006 for Albania and Bosnia, where tools/build/build_histosol.py
