@@ -540,6 +540,17 @@ luc_accept_tol = 1e-6
 # BOL, PAK, TUN, NGA), so the test is above it
 lulucf_tol = 1e-6
 lulucf_newton_max = 30
+# the GLUC cost per ha in the land rents (capri_mod/market/lulucf.py lulucf_region): "capri", glucCostPerHa_'s
+# averages over the classes (arm/market_model.gms l. 2357-2366) in the rents as rentFromProdpriceLand_ and
+# rentForForeOlndArtif_ write them; or "marginal", beyond CAPRI and experimental (register BEYOND-14): each land
+# type's marginal GLUC, CAPRI's total cost of the region's GLUC kept (gluc_marginal_cost), its derivative by
+# differences with a step of lulucf_marginal_step of the region's land. Not recommended as it stands: CAPRI's GLUC
+# is a yearly flow of a fifth of the stock change, so the marginal charge recurs in every year's rent (at EUR 10 per t
+# the market regions' GLUC -134 Gt CO2-eq, Brazil's other land -100%)
+lulucf_cost_form = "capri"
+lulucf_marginal_step = 1e-6
+# ... and the transitions' tolerance in its differences (luc_tol's 1e-10 moves the derivative by about 1e-5 of itself)
+lulucf_marginal_luc_tol = 1e-12
 lulucf_max_iter = 200
 # ... and the feed energy price ratios' test in that loop under the price (1e-13 without one): the rents' round-off
 # reaches them (Denmark's run with EUR 10 per t, the local elasticities' price shocks, 29 November 2026: 1.3e-11)

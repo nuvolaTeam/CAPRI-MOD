@@ -31,10 +31,11 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K211](#k211) | The model has no straw balance: CAPRI values the straw at zero at its 2030 reference too (its straw balance slack, the dual 0 in every region), so only a scenario in which the straw becomes scarce would differ | open (narrowed 26 November 2026): the balance's port, if a scenario needs it |
 | [K219](#k219) | The Green Deal's regional crop mix against CAPRI's own run: 10 of 215 EU regions more than 10% of their crop area away (Finland's fallow and set-aside, the grassland splits in EL, IT, AT; AT340000's land supply), median 2.6% | open (28 November 2026) |
 
-## Resolved (203)
+## Resolved (204)
 
 | # | Issue | Status |
 |---|---|---|
+| [K222](#k222) | The market's land-use-change Newton (luc_market) stalled on its objective's round-off in some regions, its transitions left within the acceptance tolerance (up to 5e-4 thousand ha) | resolved 29 November 2026: the full step where the objective's decrease is below its round-off and the step lowers the balances' residual (capri_mod/market/luc.py solve_region); without a price 1,300 of 8,092 transitions at four price sets moved by at most 4e-7 of themselves, the rents and land unchanged |
 | [K220](#k220) | The pesticide module skipped grain maize, wine and CAPRI's single-technology crops (FLOW, NURS, OCRO, OIND, OOIL, GRAE, GRAI) | resolved 29 November 2026: the data's CAPRI codes taken as the model's, the mean technology T in the spec, PLAP out of every crop's income under the module |
 | [K221](#k221) | With biochar on, the scenario's carbon balance failed silently (KeyError 'region') and GLUC lost its CO2SEQ | resolved 29 November 2026: the two shapes of biochar_option.csv cached under their own keys; the accounts' warnings name the failing line and the run tool shows them |
 | [K127](#k127) | Under CAPRI's market calibration an emission tax left N manure trade at zero in a four-unit Belgian run where the former form traded 360 t | resolved 28 November 2026: bisected to K164's two directions of trade per region (29ce061); with the market supply function on the trade was zero before it, 802 t at it, 911 t at 10d3870; the test's xfail removed |
@@ -4608,6 +4609,22 @@ pesticide_items.py).
 
 Tests: capri_mod/tests/test_pesti_supply.py (the loader's codes; the mean technology in the spec),
 capri_mod/tests/test_pesticide_income.py (PLAP out of a crop without module terms).
+
+<a id="k222"></a>
+### K222: The market's land-use-change Newton stalled on its objective's round-off (found and fixed 29 November 2026)
+
+Found by the marginal form of the market regions' GLUC cost (register BEYOND-14), whose differences of the regions'
+GLUC jumped: at some land the Newton of luc_market (capri_mod/market/luc.py solve_region, on the duals of the
+balances) ran to its iteration limit with the balances at up to 1e-2 thousand ha (AFR_LDC at its calibration land and near its EUR 10
+solution; ISR, TUN, ZAF at random price sets), within the acceptance tolerance (market.luc_accept_tol, 1e-6 of the
+largest class), so the result was kept. The cause: near the solution the decrease of the objective Phi along the
+Newton step (about 3e-13) is below Phi's round-off, and the backtracking line search accepted steps of round-off
+size (2e-10) without progress.
+
+Fixed: where that decrease is below 1e-10 of Phi the full step is taken if it keeps the transitions positive and
+lowers the balances' residual, else the Newton stops. Without a price the rents and the land are unchanged and 1,300
+of 8,092 transitions at four random price sets move, by at most 5.2e-4 thousand ha (4e-7 of themselves); the AFR_LDC
+case converges in 7 iterations. Test: capri_mod/tests/test_luc_market.py.
 
 <a id="k221"></a>
 ### K221: With biochar on, the scenario's carbon balance failed silently (found and fixed 29 November 2026)

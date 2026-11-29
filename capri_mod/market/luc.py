@@ -124,6 +124,17 @@ def solve_region(d: dict, final: dict, max_iter: int | None = None, tol: float |
         dz = np.zeros(12)
         dz[keep] = -np.linalg.solve(H, g[keep])
         t, f0, slope = 1.0, phi(z), float(g @ dz)
+        if abs(slope) < 1e-10 * max(1.0, abs(f0)):
+            # Phi's decrease below its round-off: its line search would take steps of round-off size and stall to
+            # max_iter with the balances at up to 1e-2 thousand ha (29 November 2026, AFR_LDC); the full step where
+            # it keeps the transitions positive and lowers the balances' residual, else stop
+            z1 = z + dz
+            if np.all(be - A.T @ z1 > 0.0):
+                g1 = luClassFinal_Initial(A, fac, x_of(z1)[0], b)
+                if np.max(np.abs(g1[keep])) < np.max(np.abs(g[keep])):
+                    z = z1
+                    continue
+            break
         while phi(z + t * dz) > f0 + 1e-4 * t * slope and t > 1e-12:
             t *= 0.5
         z = z + t * dz

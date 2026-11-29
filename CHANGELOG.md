@@ -700,12 +700,18 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   rentForForeOlndArtif_), at its fixed point with the land per market region in each land solve (register DEP-44:
   Newton's method on the cost, with a continuation along the price where it does not settle from the latest cost; a
   plain iteration swings, Brazil at EUR 10 per t; the land solve split per region in market/land_market.py, moved out
-  of supply.py, bit-identical without a price; a warning where the land falls below CAPRI's v_land.lo), under the
-  scenario's lur_tax_non_eu (CAPRI's p_carbonTax(rmsnosup, "GLUC"), 0 by default: as coded no CAPRI star 3.0 file sets
+  of supply.py, bit-identical without a price; a warning where the land falls below CAPRI's v_land.lo; beyond CAPRI
+  and experimental, market.lulucf_cost_form "marginal", each land type's marginal GLUC with CAPRI's total cost, not
+  recommended as it stands: register BEYOND-14), under the scenario's lur_tax_non_eu (CAPRI's p_carbonTax(rmsnosup, "GLUC"), 0 by default: as coded no CAPRI star 3.0 file sets
   it); checked at CAPRI's 2030 reference (capri_data/validation/lulucf_market_2030, built from the raw set's dataOut by
   tools/build/build_lulucf_market_validation.py): the soil carbon CO2 and N2O and the burning equal CAPRI's reported
   items in every region (within 1e-9), CO2BIO within 7% and the histosols' CO2 and CH4 within 15%, the forms of
   CAPRI's report (sol_market's calc_lulucf_carbon call) and its market rows differing there.
+- **K222: the market's land-use-change Newton no longer stalls on its objective's round-off (29 November 2026):**
+  where Phi's decrease along the step is below its round-off the full step is taken if it lowers the balances'
+  residual (capri_mod/market/luc.py solve_region); before, the line search ran to the iteration limit with the
+  balances at up to 1e-2 thousand ha (AFR_LDC at its calibration land). Without a price the rents and land are
+  unchanged; 1,300 of 8,092 transitions at four price sets move by at most 4e-7 of themselves.
 - **K217: the histosol shares of Albania and Bosnia as CAPMOD's (28 November 2026):** CAPMOD's supply call has no
   FAO peat share (calc_lulucf_carbon.gms l. 851 kills p_peatsh after the market model's call, which runs first), so the
   Western Balkans' fallback is p_peatsh_def / 100: 0.0006 for Albania and Bosnia, where tools/build/build_histosol.py

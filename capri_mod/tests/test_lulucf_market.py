@@ -151,3 +151,23 @@ def test_the_gluc_cost_at_its_fixed_point_with_the_land(base_market):
         assert np.max(np.abs(c - gc) / np.maximum(np.abs(c), 1.0)) < 1e-6
     finally:
         mm.seen.gluc_tax_noneu, mm.ev.gluc_cost_now, mm.ev.gluc_jac, mm.ev.lulucf_now = seen0, gc0, jac0, acc0
+
+
+def test_the_marginal_cost_form(base_market):
+    """Beyond CAPRI (market.lulucf_cost_form "marginal", register BEYOND-14): the land types' cost per ha keeps
+    CAPRI's total cost of the region's GLUC (sum_u L_u gc_u = perton E), forest's cost below the agricultural types'
+    in Brazil, and its fixed point with the land settles from no cost."""
+    from capri_mod.settings import override
+    mm = base_market
+    one = pd.DataFrame(1.0, index=mm.regions, columns=mm.commodities)
+    lu = mm._noneu_land_params()["BRA"]["lu"]
+    lv = mm.noneu_land_levels_region("BRA")
+    with override({"market.lulucf_cost_form": "marginal"}):
+        gc = mm.gluc_marginal_cost("BRA", lv, 10.0)
+        E = sum(mm.lulucf_accounts_at("BRA", lv, 10.0, 1e-12)["GLUC"].values())
+        assert float(np.dot([lv[u] for u in lu], gc)) == pytest.approx(10.0 * E, rel=1e-6)
+        assert gc[lu.index("FORE")] < min(gc[lu.index(u)] for u in ("TCRP", "FODFAL", "OLND"))
+        base = mm.noneu_land_base("BRA", one)
+        dr, g, _ = mm._gluc_fixed_point("BRA", one, base, None, None, 10.0, 1e-6, 30, {})
+        _, c = mm.lulucf_region("BRA", dr, g, 10.0)
+        assert np.max(np.abs(c - g) / np.maximum(np.abs(c), 1.0)) < 1e-6

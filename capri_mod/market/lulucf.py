@@ -166,23 +166,80 @@ class LulucfMarketMixin:
     def lulucf_region(self, r: str, dr, gc, perton: float):
         """The block's rows of market region r (region_accounts) at the land of its free rents' change dr with the
         GLUC cost per ha gc in the rents (luc.noneu_land_levels_region; None: the calibration, no cost), the
-        transitions of luc_market at its final classes, and the land types' GLUC cost per ha at them (glucCostPerHa_
-        in rentFromProdpriceLand_'s and rentForForeOlndArtif_'s terms, land_type_cost; zeros without a price):
-        (accounts, the cost per ha in the order of the land block's types)."""
+        transitions of luc_market at its final classes, and the land types' GLUC cost per ha at them (zeros without
+        a price): by market.lulucf_cost_form, "capri" glucCostPerHa_ in rentFromProdpriceLand_'s and
+        rentForForeOlndArtif_'s terms (land_type_cost), "marginal" gluc_marginal_cost. (accounts, the cost per ha in
+        the order of the land block's types)."""
+        import numpy as np
+        from capri_mod.settings import current as _settings
+        P = self._noneu_land_params()
+        lv = self.noneu_land_levels_region(r, dr, gc)
+        a = self.lulucf_accounts_at(r, lv, perton)
+        lu = P[r]["lu"] if r in P else ()
+        if not perton:
+            return a, np.zeros(len(lu))
+        if str(_settings().get("market.lulucf_cost_form")) == "marginal":
+            return a, self.gluc_marginal_cost(r, lv, perton)
+        d = self._luc_params().regions[r]
+        return a, np.array([land_type_cost(u, a["cost"], d["shares"]) for u in lu])
+
+    def lulucf_accounts_at(self, r: str, lv: Mapping[str, float], perton: float, luc_tol: Optional[float] = None) -> dict:
+        """region_accounts of market region r at its land types lv ({FORE, ARTIF, OLND, TCRP, FODFAL, FRUN: 1000 ha}):
+        the transitions of luc_market at the final classes lv gives (to luc_tol, None: market.luc_tol), the block's
+        rows at them."""
         import numpy as np
         from capri_mod.market.luc import final_classes, solve_region
         from capri_mod.settings import current as _settings
-        M, prm, P = self._lulucf_mrk(), self._luc_params(), self._noneu_land_params()
-        d = prm.regions[r]
-        lv = self.noneu_land_levels_region(r, dr, gc)
-        x, info = solve_region(d, final_classes(d, lv))
+        M, d = self._lulucf_mrk(), self._luc_params().regions[r]
+        x, info = solve_region(d, final_classes(d, lv), tol=luc_tol)
         if info["residual"] > float(_settings().get("market.luc_accept_tol")) * max(1.0, float(np.max(d["initial"]))):
             raise RuntimeError(f"market: the land-use change of {r} did not solve (residual {info['residual']:.3g})")
-        a = region_accounts(r, M["coef"], dict(zip(d["pos"], (float(v) for v in x))), land_levels(d, lv),
-                            M["active"][r], perton, *M["flags"][r])
-        lu = P[r]["lu"] if r in P else ()
-        cost = np.array([land_type_cost(u, a["cost"], d["shares"]) for u in lu]) if perton else np.zeros(len(lu))
-        return a, cost
+        return region_accounts(r, M["coef"], dict(zip(d["pos"], (float(v) for v in x))), land_levels(d, lv),
+                               M["active"][r], perton, *M["flags"][r])
+
+    def gluc_marginal_cost(self, r: str, lv: Mapping[str, float], perton: float):
+        r"""Beyond CAPRI (market.lulucf_cost_form "marginal"; register BEYOND-14): the land types' GLUC cost per ha
+        from each type's marginal GLUC instead of the classes' averages (CAPRI's glucCostPerHa_). With E(L) the
+        region's GLUC (kt CO2-eq; the sum of GWPglucMrkLu_ over the classes) at the land types L (the transitions
+        luc_market gives at the final classes), g_u its derivative along one more ha of type u taken from all types
+        in proportion to their land (the land total fixed, as the transitions' balances need), and A the land
+        total:
+
+            gc_u = perton (g_u + E / A),   g_u = dE(L + h (e_u - L / A)) / dh at h = 0,
+
+        so that sum_u L_u gc_u = perton E, CAPRI's total cost of the region's GLUC (sum_c v_glucCostPerHa(c) v_land(c)
+        = perton sum_c GLUC(c)), shared by the types as their hectares change the GLUC (the conversions an extra
+        hectare needs) rather than as the class averages (which spread the conversions' GLUC over all of the class's
+        land). The derivative by central differences (forward ones for a type with less land than twice the step), a
+        step of market.lulucf_marginal_step of the land total (smooth down to 1e-7 since KNOWN_ISSUES K222; at 1e-4
+        a small type's derivative is 4% off, Africa's ARTIF), the transitions to market.lulucf_marginal_luc_tol (at
+        luc_market's own tolerance they move the derivative by about 1e-5 of itself; 29 November 2026, Brazil,
+        Russia, Algeria, Taiwan). In the order of the land block's types.
+
+        Experimental, not recommended as it stands: CAPRI's GLUC is the year's flow of the transitions, a fifth of a
+        hectare's stock change per year (p_lucAnnualFac 5), so the marginal charge of a hectare's change recurs in
+        every year's rent where the emission happens once. At the base prices with EUR 10 per t (29 November 2026)
+        it settles in every region (9.5 s, residual 8.6e-7) but the land response is extreme: Brazil's other land
+        -100%, its forest +36%, Canada's forest +70%, Russia's +52%, the regions' GLUC -134 Gt CO2-eq, several types
+        below CAPRI's land bounds; CAPRI's form gives forest +22.5 million ha (+0.4% to +1.6%) and +848 Mt."""
+        import numpy as np
+        from capri_mod.settings import current as _settings
+        lu = self._noneu_land_params()[r]["lu"]
+        L = np.array([float(lv[u]) for u in lu])
+        A = float(L.sum())
+        tol = float(_settings().get("market.lulucf_marginal_luc_tol"))
+        E = lambda v: sum(self.lulucf_accounts_at(r, dict(zip(lu, v)), perton, tol)["GLUC"].values())  # noqa: E731
+        E0 = E(L)
+        h = float(_settings().get("market.lulucf_marginal_step")) * A
+        g = np.empty(len(lu))
+        for i in range(len(lu)):
+            dv = -L / A
+            dv[i] += 1.0
+            # forward where the type has less land than the step takes away
+            g[i] = ((E(L + h * dv) - E(L - h * dv)) / (2.0 * h) if L[i] > 2.0 * h else (E(L + h * dv) - E0) / h)
+        # sum_u L_u g_u is 0 for exact derivatives (the directions sum to none); the differences' error taken out so
+        # that the total cost is CAPRI's exactly
+        return perton * (g - float(L @ g) / A + E0 / A)
 
     def noneu_lulucf(self, land, perton: float) -> dict:
         """{rms: region_accounts(...)} of the market regions at the land markets' solution land ({rms: the free rents'
@@ -264,6 +321,7 @@ class LulucfMarketMixin:
         per ha (a fixed scale: Newton's step is a descent direction for it, not for the residual relative to the
         moving cost); jac {rms: the latest Jacobian of G(gc) - gc}."""
         import numpy as np
+        from capri_mod.settings import current as _settings
         n = len(self._noneu_land_params()[rms]["lu"])
 
         def G(g_, st_):
@@ -277,6 +335,10 @@ class LulucfMarketMixin:
         dr, a, c = G(gc, start)
         res = float(np.linalg.norm(c - gc))
         J, fresh = jac.get(rms), False
+        if J is None and str(_settings().get("market.lulucf_cost_form")) == "marginal":
+            # the marginal cost moves little with the land: the plain step gc <- G(gc) first (the Jacobian -I), the
+            # differences' Jacobian only where it does not halve the residual
+            J = -np.eye(n)
         for _ in range(nmax):
             if float(np.max(np.abs(rel(c, gc)))) < tol:
                 return dr, gc, a
