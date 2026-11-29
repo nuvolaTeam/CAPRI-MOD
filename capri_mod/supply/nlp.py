@@ -99,6 +99,42 @@ class NLPBlock:
             out.append((g_["g"], need - sup))
         return sorted(out, key=lambda t: -t[1])
 
+    def _member_rations_spec(self, A, labels) -> Optional[dict]:
+        """{animal: [(member, Ration, pairs)]}: the cattle members' feeding units of the regional NLP
+        (supply.cattle_member_terms; seen.feed_member_rations, feed/ration.py member_inputs_by_region), pairs the
+        member's herd x_m = sum (column, coefficient) read from its bound row (livestock.py: "cattle_{animal}_{member}_lo"
+        holds -x_m, the dairy split's "dairy_z_lo" -DCOL and "dairy_z_hi" -DCOH), the rations at the base member
+        shares s_m = the coefficient of the animal's column (feed/ration.py member_rations). An animal keeps its own
+        ration where a member of its profile has no bound row or a bound row's member no profile, or where the shares
+        do not sum to 1 (the members' herds must sum to the animal's). None without the members' inputs."""
+        from capri_mod.feed.ration import member_rations
+        mr = getattr(self.seen, "feed_member_rations", None) or {}
+        if not mr:
+            return None
+        lab = {l: i for i, l in enumerate(labels)}
+        out = {}
+        for a, inp in sorted(mr.items()):
+            if a not in self.acts or not inp:
+                continue
+            ja = list(self.acts).index(a)
+            if a == "DCOW":
+                rows = {"DCOL": lab.get("dairy_z_lo"), "DCOH": lab.get("dairy_z_hi")}
+            else:
+                pre = f"cattle_{a}_"
+                rows = {l[len(pre):-3]: i for l, i in lab.items() if l.startswith(pre) and l.endswith("_lo")}
+            if set(rows) != set(inp["profile"]) or any(i is None for i in rows.values()):
+                continue
+            pairs = {m: [(int(c_), -float(A[i, c_])) for c_ in np.flatnonzero(np.asarray(A[i], float))]
+                     for m, i in rows.items()}
+            shares = {m: float(sum(v_ for c_, v_ in p_ if c_ == ja)) for m, p_ in pairs.items()}
+            if abs(sum(shares.values()) - 1.0) > 1e-9 or min(shares.values()) < 0:
+                continue
+            rats = member_rations(inp, shares)
+            if not rats:
+                continue
+            out[a] = [(m, rats[m], pairs[m]) for m in sorted(rats)]
+        return out or None
+
     def _feed_in_linear_term(self, rats) -> Optional[dict]:
         """{animal: EUR per head} of the feeds in each herd's linear term (the FEED item of the input cost table:
         CAPRI's 2017 feed value per model head, TOIN's part, with the projection's price changes) for the animals whose
@@ -179,6 +215,8 @@ class NLPBlock:
                     # CAPRI's objective form (supply.animal_cost_form "capri", register DEP-13 step 3): the feeds' part
                     # of each herd's linear term, which the NLP takes out (QUADRF_ charges the feed)
                     feed_lin=self._feed_in_linear_term(rats),
+                    # CAPRI's rations per cattle activity (supply.cattle_member_terms): the members' feeding units
+                    member_rations=self._member_rations_spec(A, labels),
                     npk=npk, drop_labels=drop, cap_rules=self._cap_rules_spec(), ghg_min=ghg_min,
                     land_rent_rows=dict(getattr(self.ev, "land_rent_rows", None) or {}),
                     mix_cols=sorted(int(k_) for k_ in (getattr(self.ev, "mix_cols", None) or {}).values()),
@@ -191,7 +229,9 @@ class NLPBlock:
                     col_lb={int(j_): float(v_) for d_ in (getattr(self.ev, "pool_lb", None) or {}).values()
                             for j_, v_ in d_.items()},
                     # CAPRI's ration fat limit with linseed (SupplementPerc_; abatement._supp_fat_spec)
-                    supp_fat={a_: d_ for a_, d_ in self._supp_fat_spec().items() if d_["col"] < Q.shape[0]}, **abat)
+                    supp_fat={a_: d_ for a_, d_ in self._supp_fat_spec().items() if d_["col"] < Q.shape[0]},
+                    # CAPRI's pesticide module (supply.pest_disagg "agg5"; supply/pesticides.py)
+                    pest=self._nlp_pest_spec(A, labels), **abat)
         if npk is not None and getattr(self.ev, "alloc_cols", 0):
             spec["fix_cols"] = {n + len(getattr(self.ev, "land_types_used", [])): 0.0}
         self.res.last_feed_dm = None
@@ -272,13 +312,24 @@ class NLPBlock:
                     spec["npk"] = npk
                     nlp0 = CapriRegionalNLP(spec)
                     out = nlp0.calibrate(yb)
+                if out.get("ok") and getattr(nlp0, "pest", None):
+                    # CAPRI's check of the yield factors at the calibration point (baseline/check_cal.gms l. 36-45):
+                    # a warning, the calibration goes on
+                    from capri_mod.supply.equations.pesti_test import check_cal_pestiCaliProblems
+                    _pcp = check_cal_pestiCaliProblems({k_: v_["y"] for k_, v_ in nlp0.pest_outputs(nlp0.cal_point).items()})
+                    if _pcp:
+                        import warnings as _w
+                        _w.warn(f"Pesticide calibration had problem cases in {self.data.region_id} at the calibration "
+                                f"point: {_pcp}", RuntimeWarning)
+                    out["pest_cali_problems"] = _pcp
                 if out.get("ok"):
                     cal = {"dq": {cols[j]: float(v) for j, v in enumerate(out["dq"]) if v != 0.0},
                            "dcnst": dict(out["dcnst"]), "dabat": dict(out.get("dabat") or {}),
                            "residual": out["residual"],
                            "purchase0": {k_: v_["purchase"] for k_, v_ in nlp0.fert_outputs(nlp0.cal_point).items()},
                            "base_alloc": self._npk_base_alloc(nlp0, npk, yb),
-                           "obj0": float(nlp0.f_obj(nlp0.cal_point)), "cols": list(cols)}
+                           "obj0": float(nlp0.f_obj(nlp0.cal_point)), "cols": list(cols),
+                           "pest_cali_problems": out.get("pest_cali_problems")}
                 else:
                     cal = {"dq": {}, "dcnst": {}, "failed": out.get("why")}
                     import warnings as _w
@@ -338,6 +389,10 @@ class NLPBlock:
                     # the N-surplus target with the mineral N of the fertilisation block (CAPRI SURTOT_REST_ /
                     # e_SURTOTHa): the row's linear mineral parts out, the purchases in
                     npk["n_rows"] = [("N_balance", self._n_row_mineral_parts(A, labels))]
+                    if getattr(self.data, "pesticides", None):
+                        # the crops' residues, removal and fixation per unit, for the pesticide yield factor's terms
+                        # in the surplus (e_CRESID, e_EXPPRD, e_BIOFIX; SURTOT_pestTerms)
+                        npk["n_rows_pest"] = {"N_balance": self._n_row_pest_parts()}
                     # the row's constant without its mineral part (the base manure trade's displacement of mineral N,
                     # supply.manure_base_trade "capri"): the purchases carry the mineral N here (K167)
                     _nbc = getattr(self.ev, "nb_const", None)
@@ -635,6 +690,8 @@ class NLPBlock:
                     print("YANI response failed", self.data.region_id, repr(_exc), flush=True)
                 self.res.yani_dnet = None
         self.res.last_npk = nlp.fert_outputs(res["x"]) if nlp.fert else None
+        # CAPRI's pesticide module (supply.pest_disagg "agg5"): per crop and technology the yield factor and applications
+        self.res.last_pest = nlp.pest_outputs(res["x"]) if getattr(nlp, "pest", None) else None
         ab = (nlp.abatement_outputs(res["x"]) if (getattr(nlp, "abat", None) or getattr(nlp, "supp_fat", None))
               else {})
         if "catc" in ab:
@@ -693,6 +750,9 @@ class NLPBlock:
         if ab.get("fert"):
             self.res.fert_tech_shares = {k_: float(v_) for k_, v_ in ab["fert"].items()}
         self.res.till_shares = {k_: float(v_) for k_, v_ in (ab.get("till") or {}).items()}
+        self.res.buff_shares = {k_: float(v_) for k_, v_ in (ab.get("buff") or {}).items()}
+        self.res.biod_shares = {k_: float(v_) for k_, v_ in (ab.get("biod") or {}).items()}
+        self.res.graz_biochar_shares = {k_: float(ab[k_]) for k_ in ("graz", "biochar") if ab.get(k_) is not None}
         self.res.urea_share = float(ab["urea"]) if ab.get("urea") is not None else None
         self.res.legsh_share = float(ab["legsh"]) if ab.get("legsh") is not None else None
         # the ration fat limit with linseed (SupplementPerc_): {animal: {"perc": v_supplementPerc, "slack":
@@ -714,13 +774,29 @@ class NLPBlock:
         acts_ = list(self.acts); dm = {}; ft = {}; fp = {}
         _fpr = getattr(self.seen, "feed_prices", None) or {}
         _fod = set(fod)                               # the fodder feeds (their balances' rows)
+        # the members' feeding units (supply.cattle_member_terms): a fixed feed is each member's own amount on its herd
+        _mu = {}
+        for k_u, (a_u, r_u, pairs_u) in (getattr(nlp, "feed_units", None) or {}).items():
+            if k_u != a_u:
+                _mu.setdefault(a_u, []).append((k_u.partition("|")[2], r_u, float(sum(v_ * float(y[c_])
+                                                                                     for c_, v_ in pairs_u))))
+        self.res.last_member_levels = {(a_, m_): x_ for a_, lst in _mu.items() for m_, _r, x_ in lst} or None
+        _fm = dict(getattr(nlp, "last_F_members", None) or {})
+        for a_, lst in _mu.items():
+            for m_, r_u, x_ in lst:
+                for j, f in enumerate(r_u.feeds):
+                    if not r_u.flex[j]:
+                        _fm[(a_, m_, f)] = float(r_u.x0[j]) * x_
+        self.res.last_feed_t_members = _fm or None
         for a, r in rats.items():
             if a not in acts_:
                 continue
             herd = float(y[acts_.index(a)])
             pv = _fpr.get(a)
             for j, f in enumerate(r.feeds):
-                amt = F.get((a, f)) if r.flex[j] else float(r.x0[j]) * herd
+                amt = (F.get((a, f)) if r.flex[j] else
+                       float(sum(float(r_u.x0[j]) * x_ for _m, r_u, x_ in _mu[a])) if a in _mu else
+                       float(r.x0[j]) * herd)
                 if amt is not None and amt > 0:
                     dm.setdefault(a, {})[f] = float(amt) * float(r.dm[j])
                     ft.setdefault(a, {})[f] = float(amt)
@@ -740,9 +816,12 @@ class NLPBlock:
         target; with ev.nlp_accept_last set (the caller's last attempt), IPOPT's last point is kept, as CAPRI carries on
         with a non-optimal solve (supply/simu_supply.gms, widen_bounds.gms; p_INFES)."""
         self.res.last_npk = None
+        self.res.last_pest = None                     # nor its pesticide yield factors
         self.res.nlp_rc = None
         self.res.last_feed_dm = None                  # never carry a previous solve's feed
         self.res.last_feed_t = None
+        self.res.last_feed_t_members = None
+        self.res.last_member_levels = None
         self.res.last_feed_price = None
         self.res.last_feed_lin = None
         self.res.nlp_ok = False

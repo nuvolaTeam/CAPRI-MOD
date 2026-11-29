@@ -30,9 +30,9 @@ FEED_TO_O = {
     "FENE": "MOLA STAR FENI",
     "FMAI": "MAIF", "FSTR": "STRA", "FOFA": "OFAR", "FROO": "ROOF",
 }
-CATTLE = {"DCOW": "DAICOW_S", "BCOW": "OCOW_S", "BULL": "OCOW_S", "HFRS": "OCOW_S", "CALV": "OCOW_S"}
-YM_MAP = {"DCOW": ("DCOW", "DCOL", "DCOH"), "BCOW": ("SCOW",), "CALV": ("CAFR", "CAMR", "CAFF", "CAMF"),
-          "BULL": ("BULF", "BULL", "BULH"), "HFRS": ("HEIF", "HEIL", "HEIH", "HEIR")}
+CATTLE = {"DCOW": "DAICOW_S", "SCOW": "OCOW_S", "BULF": "OCOW_S", "HFRS": "OCOW_S", "CALV": "OCOW_S"}
+YM_MAP = {"DCOW": ("DCOW", "DCOL", "DCOH"), "SCOW": ("SCOW",), "CALV": ("CAFR", "CAMR", "CAFF", "CAMF"),
+          "BULF": ("BULF", "BULL", "BULH"), "HFRS": ("HEIF", "HEIL", "HEIH", "HEIR")}
 NFIX = 0.05
 
 

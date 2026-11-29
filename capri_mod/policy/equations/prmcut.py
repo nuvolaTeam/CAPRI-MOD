@@ -83,12 +83,14 @@ def p_premData_CEILCUT(CEILACL, CEILACV, CEILLEV=None, CEILVAL=None):
             p_premData(RSEU,PSDPAY,"CEILCUT") $ ((    (p_premData(RSEU,PSDPAY,"CEILLEV") $ (p_premData(RSEU,PSDPAY,"CEILLEV") eq eps))
                                                    or (p_premData(RSEU,PSDPAY,"CEILVAL") $ (p_premData(RSEU,PSDPAY,"CEILVAL") eq eps)) ) $ PSDPAY_T_R(RSEU,PSDPAY)) = eps;
 
-    In this project's notation: CUT = 1 / max(1, CEILACL / CEILLEV, CEILACV / CEILVAL). Departures from CAPRI: a region
-    whose ceilings are both 0 (not EPS) has a cut of 1 here (CAPRI's 1 / max(1, 0, 0) too), and one with no ceiling
-    record none (CAPRI's 0, which passes nothing down since the units then take the level above's)."""
+    In this project's notation: CUT = 1 / max(1, CEILACL / CEILLEV, CEILACV / CEILVAL) where a ceiling is above EPS.
+    A region without a ceiling above EPS (none, or only negative ones: Ile-de-France's LFA ceiling is -0.00015 million
+    EUR in CAPRI's 2030 data) keeps CAPRI's reset value 0, which l. 218-219 do not pass to p_premPaym, so its units take
+    the cut of the level above (prmcut.gms l. 226-250); here None. Departures from CAPRI: a ceiling of 0.0 in the
+    model's data is taken as CAPRI's absent record (GAMS stores no zeros)."""
     if CEILLEV == EPS or CEILVAL == EPS:
         return EPS
-    if CEILLEV is None and CEILVAL is None:
+    if not any(isinstance(c, (int, float)) and c > 0 for c in (CEILLEV, CEILVAL)):
         return None
     return 1.0 / max(1.0, _ratio(CEILACL, CEILLEV), _ratio(CEILACV, CEILVAL))
 

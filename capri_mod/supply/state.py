@@ -96,6 +96,7 @@ class RegionalEvalState(_Slots):
         # livestock: the split columns of this solve's problem
         "cattle_cols",        # the cattle splits' columns
         "dairy_col",          # the low-yield dairy split's column
+        "premium_member_change",  # the premium cut's change per CAPRI cattle activity {(animal, member): EUR per head}
         "dairy_req_extra",    # the splits' extra requirement entries by animal
         "genet_cols",         # the genetics options' columns
         "fodder_out",         # {feed: {column: t per head}}: the animals' milk for feeding in the fodder balances
@@ -150,6 +151,8 @@ class RegionalEvalState(_Slots):
         "surplus_row",        # the N-surplus row of this solve
         "yields_solve0",      # the yields at the start of the solve (restored at its end)
         "greendeal_inputs",   # the Green Deal's input reductions of this solve
+        "pest_change_factor", # the pesticide applications' scenario change factor of this solve (define_inputs.gms)
+        "pest_quota_factor",  # the quota on the total pesticide use of this solve, over the base use (QUTS / GROF)
         "greendeal_crop_delta",   # {crop: (plant protection, other inputs)} cost changes of this solve, EUR/ha
         "greendeal_animal_inpo",  # {animal: other inputs' cost change per head} of this solve (the splits' members
                                   # differ by their base INPO, K189's per-head terms)
@@ -172,9 +175,11 @@ class RegionalSeen(_Slots):
         "manure_pool_price_pk",  # its P and K prices
         "yani_price_ratio",   # the young-animal price ratios {good: price / base price}
         "feed_rations",       # the rations by animal
+        "feed_member_rations",  # what the cattle members' rations are made from {animal: inputs} (supply.cattle_member_terms)
         "feed_prices",        # the feed prices
         "feed_bulk_ratio",    # the bulk feeds' price ratios
         "ghg_tax",            # the emission tax (EUR per t CO2-eq; 0 outside the EU)
+        "gluc_tax",           # CAPRI's carbon price on GLUC (%lurTax%; EUR per t CO2-eq; 0 outside the EU)
         "ghg_coef",           # the emission coefficients of the region
         "env_for_surplus",    # the supply module's shared EnvironmentalModule (removed before pickling, re-attached)
         "manure_ctx",         # CAPRI's crop nutrient balance terms (the manure and ammonia accounts in every EU solve; None outside the EU)
@@ -196,12 +201,15 @@ class RegionalResults(_Slots):
         "kkt_ipopt",          # IPOPT solves in the Hessian's KKT mode (a counter)
         "last_feed_dm",       # the feed used, dry matter
         "last_feed_t",        # the feed used, tonnes
+        "last_feed_t_members",  # the cattle members' feed {(animal, member, feed): t} (supply.cattle_member_terms)
+        "last_member_levels", # the cattle members' herds x_m {(animal, member): 1000 stalls} (idem)
         "nr_solve",           # the net revenues per unit as the solve's objective took them (before the solve's restore
                               # of net_revenues; the income reports read them: capri_mod/income)
         "last_feed_lin",      # the feed value per head the herd's linear term left out (EUR/head; DEP-13 step 3)
         "last_feed_price",    # the feed's value in the report (EUR/kg): tradable feeds at the solve's prices, fodder
                               # at the ration's value
         "last_npk",           # the fertiliser outputs by nutrient
+        "last_pest",          # the pesticide module's outputs: {(crop, technology): yield factor, applications, level}
         "last_npk_cres",      # {nutrient: [(column, t per unit)]}: the residue pool's coefficients of the last block
         "last_npk_cres_yields",  # {crop: (base, current, scenario yield)}: where the pool's N factors moved (K189)
         "last_fout",          # {crop: {MANN | MANP | MANK: (kg per ha, EUR per t)}}: the crops' residues' nutrients at the
@@ -225,6 +233,9 @@ class RegionalResults(_Slots):
         # fertilisation
         "fert_tech_shares",   # the fertiliser technologies' shares
         "till_shares",        # the tillage options' shares (ConsTill, NoTill; envind/tillage.gms)
+        "buff_shares",        # the buffer strips' shares {(class, target): v_Miti} (envind/bufferStrips.gms)
+        "biod_shares",        # the landscape features' shares {feature: v_Miti(cropMiti, feature, BioDiv)} (landscape.gms)
+        "graz_biochar_shares",  # rotational grazing's and biochar's shares {"graz" | "biochar": v_Miti}
         "urea_share",         # the urea substitution's share (UreaSubst; envind/ammo_tech.gms)
         "legsh_share",        # the legume share's share of other arable fodder (LegSh; envind/leg_share.gms)
         "supp_fat",           # the ration fat limit with linseed per animal (SupplementPerc_): percentage, slack, share
@@ -290,8 +301,10 @@ class ModuleSeen(_Slots):
     __slots__ = (
         "feed_prices",        # the feed prices by region (also set by the supply module's base rations)
         "feed_rations",       # the rations by region (idem)
+        "feed_member_rations",  # what the cattle members' rations are made from, by region (supply.cattle_member_terms; idem)
         "feed_bulk_ratio",    # the bulk feeds' price ratios {(member state, bulk): ratio}
         "ghg_tax",            # the emission tax (EUR per t CO2-eq)
+        "gluc_tax",           # CAPRI's carbon price on GLUC (%lurTax%; EUR per t CO2-eq)
         "ghg_coef",           # the emission coefficients by region
         "manure_pool_price",  # the manure pools' N prices by member state
         "manure_pool_price_pk",  # their P and K prices

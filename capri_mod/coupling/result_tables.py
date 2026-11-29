@@ -29,12 +29,103 @@ from capri_mod.policy.premium_response import merge as _merge_premium_factors   
 from capri_mod import runlog as _runlog
 
 
+def _where(exc) -> str:
+    """The innermost frame of an exception's traceback (file:line in function), for the accounts' warnings."""
+    import traceback
+    tb = traceback.extract_tb(exc.__traceback__)
+    return f"{tb[-1].filename.rsplit('/', 2)[-1]}:{tb[-1].lineno} in {tb[-1].name}" if tb else "?"
+
+
 def _luc_table(supply_results):
     """Region x transition (1000 ha per year for changes, remaining in full) from the regional results, or None."""
     import pandas as pd
     rows = {r: (getattr(res, "luc", None) or {}).get("transitions") for r, res in (supply_results or {}).items()}
     rows = {r: v for r, v in rows.items() if v}
     return pd.DataFrame.from_dict(rows, orient="index") if rows else None
+
+
+def _lulucf_table(supply_results, co2seq=None):
+    """Region x CAPRI's reported LULUCF item (capri_mod/environmental/lulucf.py lulucf_results), or None; co2seq
+    {region: GROF CO2SEQ, kt CO2} the carbon balance's sequestration, which CAPRI's report adds to CO2SOI and GLUC
+    (reports/calc_cbalance.gms l. 773-776, envind/agg_gases.gms after it)."""
+    try:
+        from capri_mod.environmental.lulucf import lulucf_results
+        t = lulucf_results(supply_results)
+        if t is not None and co2seq:
+            s = pd.Series({u: float(v) for u, v in co2seq.items()}).reindex(t.index).fillna(0.0)
+            t["CO2SEQ"] = s
+            for k in ("CO2SOI", "GLUC"):
+                if k in t.columns:
+                    t[k] = t[k] + s
+        return t
+    except Exception as _exc:          # the accounts must not stop a run: the table is then missing, with a warning
+        import warnings as _w
+        _w.warn(f"LULUCF accounts failed: {_exc!r} at {_where(_exc)}")
+        return None
+
+
+def _emission_levels(env_df, lulucf_df) -> dict:
+    """{region: {"GGWP": kt CO2-eq, "GLUC": kt CO2-eq}} at the solution: CAPRI's GWPTOT_ (the environmental accounts'
+    ghg_ggwp) and GWPLUC_ (the LULUCF accounts' GLUC with the carbon balance's CO2SEQ, _lulucf_table)."""
+    out = {}
+    for t, c, k in ((env_df, "ghg_ggwp", "GGWP"), (lulucf_df, "GLUC", "GLUC")):
+        if t is not None and c in getattr(t, "columns", ()):
+            for r, v in t[c].items():
+                out.setdefault(str(r), {})[k] = float(v)
+    return out
+
+
+def _emission_tax_table(levels, taxes, ref):
+    """CAPRI's report of the emission taxes per region and member state (capri_mod/income/emission_tax.py; EUR million),
+    or None without a tax; a failure is warned and the table is None."""
+    try:
+        from capri_mod.income.eaa_ms import _units_by_ms
+        from capri_mod.income.emission_tax import emission_tax_table
+        return emission_tax_table(levels, taxes, ref, str(_settings().get("income.emission_tax_gwp")), _is_eu,
+                                  _units_by_ms())
+    except Exception as _exc:          # the accounts must not stop a run: the table is then missing, with a warning
+        warnings.warn(f"emission tax report failed: {_exc!r} at {_where(_exc)}")
+        return None
+
+
+def _profit_net_tax(welfare_supply, emission_tax):
+    """welfare_supply with CAPRI's ProfitAgrNetTax (reports/welfare.gms l. 851-855: ProfitAgr - the net tax on GWPA) per
+    region where the report has the region's GWPA items (EUR million); unchanged without them."""
+    if welfare_supply is None or emission_tax is None or "EAAG_emiNetTaxAgr" not in emission_tax.columns:
+        return welfare_supply
+    from capri_mod.market.equations.welfare import p_welfareRes_EAAG_ProfitAgrNetTax
+    nt = emission_tax["EAAG_emiNetTaxAgr"]
+    welfare_supply = welfare_supply.copy()
+    welfare_supply["ProfitAgrNetTax"] = [p_welfareRes_EAAG_ProfitAgrNetTax(p, nt[r]) if r in nt.index else np.nan
+                                         for r, p in welfare_supply["ProfitAgr"].items()]
+    return welfare_supply
+
+
+def _lulucf_market_table(acc):
+    """Market region x the LULUCF block's items under a price on the market regions' GLUC (capri_mod/market/lulucf.py
+    region_accounts at the market's last land solve): the gases' totals (kt; GLUC kt CO2-eq) and the GLUC cost per ha
+    of each final class (cost_<class>, EUR per ha); None without the block (no price)."""
+    if not acc:
+        return None
+    rows = {}
+    for r, a in acc.items():
+        row = {g: float(v) for g, v in a["total"].items()}
+        row["GLUC"] = float(sum(a["GLUC"].values()))
+        row.update({f"cost_{c}": float(v) for c, v in (a.get("cost") or {}).items()})
+        rows[r] = row
+    return pd.DataFrame.from_dict(rows, orient="index").fillna(0.0)
+
+
+def _carbon_table(supply_results, env_df, env_module, market_module, options_on):
+    """Region x the carbon balance's items at the solution (capri_mod/environmental/carbon_report.py), or None."""
+    try:
+        from capri_mod.environmental.carbon_report import carbon_results
+        fm = getattr(getattr(market_module, "ev", None), "feed_now_ms", None) if market_module is not None else None
+        return carbon_results(supply_results, env_df, env_module, fm, options_on)
+    except Exception as _exc:          # the accounts must not stop a run: the table is then missing, with a warning
+        import warnings as _w
+        _w.warn(f"carbon balance failed: {_exc!r} at {_where(_exc)}")
+        return None
 
 
 def _npk_table(supply_results):

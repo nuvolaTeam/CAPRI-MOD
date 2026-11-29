@@ -15,17 +15,17 @@ def _region():
     dairy herd and a bull herd fed in the regional model (the fodder at a different value per herd), the mitigation
     options' items; and I1's income of it (EUR 1000)."""
     m = SimpleNamespace(
-        net_revenues=pd.Series({"SWHE": 540.0, "DCOW": 1995.0, "BULL": 1100.0}),
-        revenues=pd.Series({"SWHE": 900.0, "DCOW": 3000.0, "BULL": 1500.0}),
-        premiums=pd.Series({"SWHE": 200.0, "DCOW": 100.0, "BULL": 50.0}),
+        net_revenues=pd.Series({"SWHE": 540.0, "DCOW": 1995.0, "BULF": 1100.0}),
+        revenues=pd.Series({"SWHE": 900.0, "DCOW": 3000.0, "BULF": 1500.0}),
+        premiums=pd.Series({"SWHE": 200.0, "DCOW": 100.0, "BULF": 50.0}),
         output_items={"SWHE": [("SWHE", 6000.0, 150.0, 900.0)],
                       "DCOW": [("MILK", None, None, 2500.0), ("BEEF", None, None, 300.0), ("OTHER_O", None, None, 200.0)],
-                      "BULL": [("BEEF", None, None, 1500.0)]},
+                      "BULF": [("BEEF", None, None, 1500.0)]},
         data=SimpleNamespace(variable_costs=pd.Series({"SWHE": 500.0}), sim_year=None, crop_inputs_2030=None,
                              input_coefs_2030=None,
                              livestock_input_cost=pd.DataFrame({"ELEC": [50.0, float("nan")], "FEED": [800.0, 400.0],
                                                                 "INPO": [100.0, 50.0], "YOUNG": [150.0, float("nan")]},
-                                                               index=["DCOW", "BULL"])),
+                                                               index=["DCOW", "BULF"])),
         # the solve's changes of the margins by item (SupplyModule._nr_item): the crop's yield change at its price
         # (-200 kg at 150 EUR/t), its Green Deal plant-protection and other-input costs, the herd's other inputs
         ev=SimpleNamespace(nr_items={"SWHE": [("O", "SWHE", -30.0, -200.0, 150.0), ("I", "PLAP", 20.0, None, None),
@@ -34,14 +34,14 @@ def _region():
                            mix_parts={"SWHE": {"O": ("SWHE", 300.0, 150.0, 45.0),
                                                "I": {"INPO": 2.0, "PLAP": 3.0, "FERT": 4.0, "OTHER_I": 1.0},
                                                "PRME": 6.0}}))
-    res = SimpleNamespace(activities=pd.Series({"SWHE": 100.0, "DCOW": 10.0, "BULL": 5.0}),
-                          feed_t={"DCOW": {"FCER": 35000.0, "FGRA": 100000.0}, "BULL": {"FGRA": 20000.0}},
-                          feed_price={"DCOW": {"FCER": 0.2, "FGRA": 0.02}, "BULL": {"FGRA": 0.03}},
-                          feed_lin={"DCOW": 800.0, "BULL": 400.0}, technology_mix={"SWHE": 5.0})
+    res = SimpleNamespace(activities=pd.Series({"SWHE": 100.0, "DCOW": 10.0, "BULF": 5.0}),
+                          feed_t={"DCOW": {"FCER": 35000.0, "FGRA": 100000.0}, "BULF": {"FGRA": 20000.0}},
+                          feed_price={"DCOW": {"FCER": 0.2, "FGRA": 0.02}, "BULF": {"FGRA": 0.03}},
+                          feed_lin={"DCOW": 800.0, "BULF": 400.0}, technology_mix={"SWHE": 5.0})
     # I1 (income_parts): the crop's margin 900 - 30 - 500 - 20 - 10 + 200 = 540; the herds' margins with the solved ration (900 and 120 EUR per head)
     # in place of the feed they carry (800 and 400); the mix's net revenue 45 - 10 + 6 = 41 on 5 000 ha
-    mgva_act = {"SWHE": 540.0, "DCOW": 1995.0 + 800.0 - 900.0, "BULL": 1100.0 + 400.0 - 120.0}
-    ip = {"MGVA": 540.0 * 100 + mgva_act["DCOW"] * 10 + mgva_act["BULL"] * 5 + 41.0 * 5 - 30.0 + 10.0,
+    mgva_act = {"SWHE": 540.0, "DCOW": 1995.0 + 800.0 - 900.0, "BULF": 1100.0 + 400.0 - 120.0}
+    ip = {"MGVA": 540.0 * 100 + mgva_act["DCOW"] * 10 + mgva_act["BULF"] * 5 + 41.0 * 5 - 30.0 + 10.0,
           "PRME": 200.0 * 100 + 100.0 * 10 + 50.0 * 5 + 6.0 * 5, "MGVA_act": mgva_act, "mitiI": 30.0, "mitiO": 10.0}
     return m, res, ip
 
@@ -73,7 +73,7 @@ def test_the_gross_account_by_item_of_a_region():
     assert e["MGVA"] == pytest.approx(e["TOOU"] - e["TOIN"] + e["PRME"])
     assert e["AGGT"] == pytest.approx(80.035)
     assert abs(e["DIFF"]) < 1e-12
-    assert e["DIFF_act"] == pytest.approx({"SWHE": 0.0, "DCOW": 0.0, "BULL": 0.0}, abs=1e-12)
+    assert e["DIFF_act"] == pytest.approx({"SWHE": 0.0, "DCOW": 0.0, "BULF": 0.0}, abs=1e-12)
     # a change of the margin the items do not hold shows in DIFF, by activity
     ip["MGVA"] += 7.0 * 100
     ip["MGVA_act"]["SWHE"] += 7.0

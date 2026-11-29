@@ -155,6 +155,22 @@ def p_welfareRes_EAAG_ProfitAgr(MGVA, RENT):
     return float(MGVA) - float(RENT)
 
 
+def p_welfareRes_EAAG_ProfitAgrNetTax(ProfitAgr, EmiNetTaxAgr_GWPA):
+    r"""p_welfareRes(RMSSUP, "EAAG", "ProfitAgrNetTax") and p_welfareRes(RMSSUP, "ProfitAgrNetTax", "INCE"): the farms'
+    profit net of the emission tax on GWPA (its net tax DATA(RMSSUP, "EmiNetTaxAgr", "GWPA"), capri_mod/income/
+    emission_tax.py; the GLUC tax is not in it), the caller's units.
+
+    CAPRI's GAMS (reports/welfare.gms l. 851-855):
+
+           p_welfareRes(RMSSUP,"EAAG","ProfitAgrNetTax","%SIMY%")   = p_welfareRes(RMSSUP,"EAAG","ProfitAgr","%SIMY%")
+                                                                      - DATA(RMSSUP,"EmiNetTaxAgr","GWPA","%SIMY%")
+                                                              ;
+
+           p_welfareRes(RMSSUP,"ProfitAgrNetTax","INCE","%SIMY%")   = p_welfareRes(RMSSUP,"EAAG","ProfitAgrNetTax","%SIMY%")   ;
+    """
+    return float(ProfitAgr) - float(EmiNetTaxAgr_GWPA)
+
+
 def p_pbGL(B):
     r"""p_pbGL(RMS, XX1, YY1, "CUR"): the GL demand's B made symmetric, a missing b_ij taking b_ji (B a matrix; the
     caller's reading sets both halves of each record).

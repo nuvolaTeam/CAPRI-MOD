@@ -221,6 +221,19 @@ premium_response_max_step = 10
 # optimised on their own, young animals cleared per sex (INPANI_). false: the pooled young-animal markets and the
 # intensity pairs only (the former default, kept to compare)
 use_cattle_member_splits = true
+# CAPRI's own terms for its cattle activities inside the model's animals (DCOL/DCOH, BULL/BULH, HEIR/HEIL/HEIH,
+# CAMF/CAMR/CAFF/CAFR), on each member's herd x_m = s_m X + sum_k E_mk z_k: its ration, requirements and feed PMP
+# slope (v_feedingStuff per MAACT, supply/supply_model.gms; chain_ration_members_2030.csv, feed_slope_members_2030.csv;
+# capri_mod/feed/ration.py member_rations) and its premium's change in a scenario's steps (calculate_premiums.gms per
+# activity; capri_mod/policy/premium_response.py). false: one ration per model animal, the splits' requirement change
+# through their columns, the premium cut as one factor per model animal (the state until 28 November 2026). Needs
+# use_cattle_member_splits for the heifer and calf members; 2030 with the chain's rations only. On by default since
+# 28 November 2026 (the project lead's decision, after the 20-unit Green Deal pair: the scenario within 3.4e-3)
+cattle_member_terms = true
+# Beyond CAPRI (the project lead, 28 November 2026): the soil carbon of the buffer strips, rotational grazing and
+# biochar (CAPRI's GWPCO2SEQ_ terms 5-7, supply_model.gms l. 4063-4081) on the solve's own shares, so a carbon price on
+# GLUC (the scenario's lur_tax) reaches them; false: CAPRI's last-step shares (v_miti.l). Acts only with lur_tax > 0
+co2seq_shares_in_solve = false
 # CAPRI has no variable for an activity without a level (p_technFact): held at zero by its bounds (CAPRI's setting
 # since 23 October 2026). The NLP failures that had kept it off were two inconsistencies, both fixed: the crop
 # diversification index took the fixed columns' logs, and the permanent-grassland rule applied to a grassland of
@@ -396,6 +409,34 @@ greendeal_plap_crop_level_capri_step = false
 # base; DEP-51); true: in the Green Deal group's solves each mix column's linear term adds plap_diff x (CAPRI's step's
 # cost less the model's change of the crop's cost) (policy._plap_mix_capri_step; capri_comparison.toml)
 greendeal_plap_mix_capri_step = false
+# CAPRI's pesticide module (capmod/set_global_variables.gms l. 66-82, pestDisaggStage; register DEP-51): "none", plant
+# protection as PLAP (CAPRI's default); "agg5", the five aggregates PESTOF, PESTOG, PESTOH, PESTOI, PESTOO per crop and
+# technology with the endogenous yield factor v_yldPestFac (pestDisaggStage 5_aggregates, PEST_DISAGG on; the
+# calibration supply/cal_pesti.gms in tools/build/build_pesticide_calibration_2030.py). "none" as CAPRI's Green Deal
+# step (its result ran with the module off; with the applications exogenous the module leaves the baseline unchanged,
+# so a run's baseline and scenario take the run's setting)
+pest_disagg = "none"
+# The pesticide module's linear fall-back in the supply model (register DEP-61; the project lead, 27 November 2026):
+# "epigraph", its damage share as a variable D >= 1 - SlopLin x a, D >= 0 (the max without CAPRI's smoothing: the
+# calibration puts the cell at the kink, ApplPerHa = 1 / SlopLin, where IPOPT does not converge on the smooth form);
+# "capri", CAPRI's smooth max ((1 - s a) + sqrt((s a - 1)^2 + p_pestFudge)) / 2
+pest_linear_form = "epigraph"
+# The pesticide module's applications in the supply model: "exogenous", CAPRI's runs (the reference policy files fix
+# every application at its level, pol_input/cap_after_2023/ref.gms l. 21-23 and cap_after_2014/ref.gms l. 40-42:
+# "otherwise supply is unstable"; a scenario's change factor moves them, capmod/define_inputs.gms l. 117-136, and the
+# yield factor follows the damage functions); "endogenous", the applications as variables where no scenario shifter is
+# set (supply/set_supply_bounds.gms l. 180-189, the module as coded without the reference's fix: beyond CAPRI's runs)
+pest_applications = "exogenous"
+# Two possible errors of CAPRI's Green Deal settings with the pesticide module (asked of Bonn, 28 November 2026; act only
+# with pest_disagg "agg5" and an organic target). pest_organic_cut: "capri", the organic target's cut to the
+# applications as CAPRI's code applies it, twice (conventional_io.gms l. 128-134 the change factor from PLAP's total,
+# which holds the organic part, and organic_io.gms l. 76 the aggregates' percentage change, both applied by
+# define_inputs.gms l. 131-135); "once", the factor from PLAP's total alone
+pest_organic_cut = "capri"
+# pest_organic_gap_share: the organic yield gap's exogenous part with the module, "capri" x 0.45 as organic_area.gms
+# l. 185 codes it; "complement" x 0.55, the gap less the pesticides' 45% the module's yield factor carries
+# (inputs/pest_cor.gms l. 240-243), as the comment at l. 182-184 reads
+pest_organic_gap_share = "capri"
 # CAPRI's fertiliser-option curvature with the fertiliser saving valued at the member state's NITF price (envind/
 # ghgMiti.gms l. 1016-1035, the supply audit's finding S5, ARCHITECTURE_REFACTOR.md section 5.2); false: without (this model before 24 October 2026). OFF by default (25 October
 # 2026): with it and the cost on the N purchases, the curvature turns negative where NMIN is large and the baseline
@@ -419,12 +460,12 @@ cap_room = 0.998
 # (minfert_redu_by_crop.gms, p_checkSmallMine): its cap at this multiple of its baseline mineral N per ha (CAPRI: 1.0
 # for its small groups, "no backsliding"; 1.1-1.2 for its listed region x group pairs)
 exempt_cap_factor = 1.0
-# CAPRI's slack on the fertiliser priors' partial derivative in the Green Deal group (set_fert_priors.gms l. 773-781,
-# v_fertDistPartialSlack): in the listed regions, a flow whose prior mode is below this (t; CAPRI 5e-3 x 1000 t) has a
-# slack within +-its mode; a listed (region, group) pair's flows within +-(mode + partial_slack_listed_add_t) (CAPRI 0.1
-# x 1000 t)
-partial_slack_tiny_t = 5.0
-partial_slack_listed_add_t = 100.0
+# CAPRI's slack on the fertiliser priors' partial derivative in the Green Deal group (set_fert_priors.gms l. 773-782,
+# v_fertDistPartialSlack): in the listed regions, a flow whose prior mode is below this (t: CAPRI's 5e-3, priMode being
+# in t like v_fertDist) has a slack within +-its mode; a listed (region, group) pair's flows within +-(mode +
+# partial_slack_listed_add_t) (t: CAPRI's 0.1). Until 28 November 2026 5 and 100, read as 1000 t (KNOWN_ISSUES K218)
+partial_slack_tiny_t = 0.005
+partial_slack_listed_add_t = 0.1
 # the fertiliser flows' lower bound, in units of their prior mode (CAPRI's set_fert_priors.gms: 0.001 x mode)
 flow_lower_bound_mode_share = 0.001
 # DEPARTURE DEP-49 (KNOWN_ISSUES K159, the project lead's decisions of 15 and 16 November 2026): the inner model's
@@ -481,14 +522,39 @@ yani_milk_tol = 1e-10
 # CAPRI's land-use-change estimation of the market outside the EU (luc_market, on with REPORTS_ENV,
 # capmod/set_global_variables.gms l. 395; arm/market_model.gms LinkLuWithShares_, luClassInitial_, luClassFinal_,
 # FocLUC_): the transitions between the UNFCCC land classes of each non-EU region with the land block, reported with the
-# market's solution (luc_market_*.csv, tools/build/build_luc_market.py; capri_mod/market/luc.py). No feedback on the
-# market (CAPRI's only one is the LULUCF cost under a carbon price, lulucf_market, not ported)
+# market's solution (luc_market_*.csv, tools/build/build_luc_market.py; capri_mod/market/luc.py). Its feedback on the
+# market is CAPRI's LULUCF block (lulucf_market): under a scenario's price on the market regions' GLUC (lur_tax_non_eu)
+# the GLUC cost per ha of each land class in the land rents (capri_mod/market/lulucf.py); none without a price
 luc_market = true
 # luc_market's Newton on the duals of its balances (capri_mod/market/luc.py solve_region): the iteration limit, the
 # tolerance on the balances (relative to the largest initial class) and the residual above which a market solve stops
 luc_max_iter = 200
 luc_tol = 1e-10
 luc_accept_tol = 1e-6
+# lulucf_market: the GLUC cost per ha in the land rents at its fixed point with the land, per market region (capri_mod/
+# market/lulucf.py noneu_land_gluc_solve): settled when the cost differs from the cost at its land by less than this,
+# relative to the cost (at least EUR 1 per ha), within lulucf_newton_max Newton steps; the land markets' loop
+# (bilateral_solve) settled when the cost and the rents move less than lulucf_tol between two land solves, within
+# lulucf_max_iter rounds (the loop's 50 without a price). The transitions' Newton (luc_tol) leaves a floor of up to
+# about 2.4e-7 on the cost (EUR 10 per t, the market's 1% price shocks of its local elasticities, 29 November 2026:
+# BOL, PAK, TUN, NGA), so the test is above it
+lulucf_tol = 1e-6
+lulucf_newton_max = 30
+# the GLUC cost per ha in the land rents (capri_mod/market/lulucf.py lulucf_region): "capri", glucCostPerHa_'s
+# averages over the classes (arm/market_model.gms l. 2357-2366) in the rents as rentFromProdpriceLand_ and
+# rentForForeOlndArtif_ write them; or "marginal", beyond CAPRI and experimental (register BEYOND-14): each land
+# type's marginal GLUC, CAPRI's total cost of the region's GLUC kept (gluc_marginal_cost), its derivative by
+# differences with a step of lulucf_marginal_step of the region's land. Not recommended as it stands: CAPRI's GLUC
+# is a yearly flow of a fifth of the stock change, so the marginal charge recurs in every year's rent (at EUR 10 per t
+# the market regions' GLUC -134 Gt CO2-eq, Brazil's other land -100%)
+lulucf_cost_form = "capri"
+lulucf_marginal_step = 1e-6
+# ... and the transitions' tolerance in its differences (luc_tol's 1e-10 moves the derivative by about 1e-5 of itself)
+lulucf_marginal_luc_tol = 1e-12
+lulucf_max_iter = 200
+# ... and the feed energy price ratios' test in that loop under the price (1e-13 without one): the rents' round-off
+# reaches them (Denmark's run with EUR 10 per t, the local elasticities' price shocks, 29 November 2026: 1.3e-11)
+lulucf_fede_tol = 1e-10
 # price shock of the market supply Hessian (calibrate_supply.gms)
 nq_price_shock = 0.01
 # bilateral market solve: acceleration ("anderson" or "none"), memory, chord step for trade, Newton rounds,
@@ -545,9 +611,12 @@ newton_step = "linesearch"
 ipopt_linear_solver = "mumps"
 # the Coin-HSL library (libcoinhsl.so) for an HSL solver; "" lets IPOPT look for it on the library path
 hsl_library = ""
-# the bounds on the market's unknowns (the port of CAPRI's bounds, their widening and the fudge equations): "none", or "capri" (CAPRI's start bounds of set_start_val.gms,
-# market_bounds.py: IPOPT takes them, a Newton or continuation solution outside them goes on to IPOPT)
-bounds = "none"
+# the bounds on the market's unknowns (the port of CAPRI's bounds, their widening and the fudge equations): "capri"
+# (CAPRI's start bounds of set_start_val.gms, market_bounds.py; with the fixed point the solve's equilibrium is kept
+# where it lies within them, else the semismooth Newton solves the bounded system and CAPRI's widening follows,
+# simu_market.gms; register DEP-50) or "none" (the fixed point alone, the default until 27 November 2026; the project
+# lead, 27 November 2026, 01:17: "yes", CAPRI's bounds as the default)
+bounds = "capri"
 # the widening (with bounds = "capri"): the solves after the first (CAPRI's simu_market.gms: two solves in
 # all, the bounds widened between), and the proximity term of the least-infeasibility solve that names the bounds to
 # widen (IPOPT has no CONOPT's infeasibility marginals; CAPTRD-MOD's DEP-45 the same)
@@ -641,6 +710,23 @@ winterCovInAllRmssup = 1.0
 # _ini and _max calibration files set 1. Checked on the project lead's Green Deal runs: every option fixed at IniShare,
 # free in the _max run (KNOWN_ISSUES K152)
 ghgTechAmmEndog = 0.0
+# %ghgTechBuff% (capmod.gms l. 1119): CAPRI's buffer strips along water courses (envind/bufferStrips.gms; the regional
+# model's buffer strip columns, tools/build/build_buffer_strip_options.py), 1 on with CAPRI's four width classes active
+# (%ghgTechActiveBuff%: Bufferbel1, Buffer1to5, Buffer5to10, Buffer10to30). 0 in the Green Deal group (greendeal/
+# refpol_endotech_all_sup.gms l. 180, the active list commented out l. 223); 1 in the CAP after 2023 reference
+# (cap_after_2023/refpol_endotech_all.gms l. 181 and 225)
+ghgTechBuff = 0.0
+# %ghgTechGraz% and %ghgTechBioChar% (capmod.gms l. 1121, 1117): rotational grazing (envind/grassMiti.gms) and biochar
+# (envind/biochar.gms), each one column of the regional model (tools/build/build_grazing_biochar_options.py); 0 in
+# every CAPRI scenario file of star 3.0 (and their costs CAPRI's place holders, 100 EUR per ha)
+ghgTechGraz = 0.0
+ghgTechBioChar = 0.0
+# %ghgTechBiod% (capmod.gms l. 1120): CAPRI's landscape features for biodiversity (envind/landscape.gms: hedges, other
+# woody features, field margins, other grassy features, flower strips, small wetlands; six columns of the regional model,
+# tools/build/build_landscape_options.py); 0 in every CAPRI scenario file of star 3.0 (greendeal, cap_after_2023, agora;
+# their costs CAPRI's place holders, 100 EUR per ha). With the buffer strips on as well, landscape.gms cuts the wider
+# strip classes' MaxShare (l. 263-301)
+ghgTechBiod = 0.0
 
 [income]
 # The urea substitution's cost in the income report (income I1, capri_mod/income/mitigation_items.py; register
@@ -648,6 +734,11 @@ ghgTechAmmEndog = 0.0
 # bought, as CAPRI's supply model charges it (supply/supply_model.gms l. 5063), or "capri", CAPRI's report as coded
 # (reports/sol_simy.gms l. 1129-1132): the same per-t parameter as a cost per unit of every crop
 urea_cost_base = "supply_model"
+# The emission taxes' report (income, capri_mod/income/emission_tax.py): "capri", CAPRI's report as coded
+# (reports/sol_simy.gms l. 1734: the level x (p_globWarmPot + 1), p_globWarmPot of GWPA and GLUC being 1 in a run with
+# the GHG options on, envind/gascoeff.gms l. 508: twice the tax the supply model's objective charges), or
+# "supply_model", the objective's tax (supply_model.gms l. 4712-4724: the level x p_globWarmPot)
+emission_tax_gwp = "capri"
 
 [diagnostics]
 verbose = true

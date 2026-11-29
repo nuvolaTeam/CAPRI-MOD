@@ -310,6 +310,7 @@ class DemandMixin(MarketStateMixin):
                     ft *= (DPv[i, jj] / REFv[i, jj]) ** e
             F[i, j] = F0[i, j] * ft
         self.ev.eu_feed_now_reg = {}
+        self.ev.feed_now_ms = {}
         for _reg in self.EU:
             ie = R.get(_reg)
             if ie is None or not fb:
@@ -322,7 +323,7 @@ class DemandMixin(MarketStateMixin):
                    else {c: float(PR[ie, j_]) for c, j_ in Cc.items()})
             bf_ = self.feed_bulk_market_factor(_pr, region=_reg)
             feed = self.eu_feed_use({c: float(PR[ie, Cc[c]]) for c in fb["feed0"] if c in Cc},
-                                    region=_reg, bulk_factor=bf_)
+                                    region=_reg, bulk_factor=bf_, detail=self.ev.feed_now_ms)
             self.ev.eu_feed_now_reg[_reg] = feed
             for c, q in feed.items():
                 j = Cc.get(c)
@@ -339,7 +340,8 @@ class DemandMixin(MarketStateMixin):
             # the bulks' response to the region's market prices within the solve (CAPRI's feedBlk_ for every RMSSUP;
             # register DEP-54)
             bf_ = self.feed_bulk_market_factor({c: float(PR[i, j_]) for c, j_ in Cc.items()}, region=_reg)
-            feed = self.sup_feed_use(_reg, {c: float(PR[i, Cc[c]]) for c in f0r if c in Cc}, bulk_factor=bf_)
+            feed = self.sup_feed_use(_reg, {c: float(PR[i, Cc[c]]) for c in f0r if c in Cc}, bulk_factor=bf_,
+                                     detail=self.ev.feed_now_ms)
             self.ev.sup_feed_now[_reg] = feed
             for c, q in feed.items():
                 j = Cc.get(c)

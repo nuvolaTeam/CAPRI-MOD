@@ -631,3 +631,297 @@ COMMENT ON TABLE env_nh3_factors_capri_regions IS 'per model region: CAPRI''s sh
 INSERT INTO value_units VALUES
   ('env_nh3_factors_capri_regions', 'mineral_share', NULL, 'open', 'nh3_factors_capri_regions.mineral_share: kg NH3-N per kg N applied as mineral fertiliser (the builder)'),
   ('env_nh3_factors_capri_regions', 'capri_nh3_total_ktN', NULL, 'open', 'nh3_factors_capri_regions.capri_nh3_total_ktN: kt N by its name (the builder: CAPRI''s NH3TOT, NITF)');
+
+-- the LULUCF parameters CAPMOD prepares for its supply and market models (capmod.gms l. 592, 797:
+-- lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx; tools/build/build_lulucf_parameters.py; the LULUCF plan's L1)
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_crf_data_2030.csv
+CREATE TABLE env_lulucf_crf_data (
+    region VARCHAR NOT NULL,
+    cols VARCHAR NOT NULL,
+    item VARCHAR NOT NULL,
+    year VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, cols, item, year)
+);
+COMMENT ON TABLE env_lulucf_crf_data IS 'CAPRI''s p_dataCrf: UNFCCC CRF data as CAPRI adjusts them (crf data adjusted: regions RALL, LUC on an annual basis), per region, CRF column and item; from CAPMOD''s scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)';
+INSERT INTO value_units VALUES
+  ('env_lulucf_crf_data', 'value', NULL, 'open', 'lulucf_crf_data.value: CAPRI''s units per item (areas in 1000 ha, emissions in Gg, factors per ha) (CAPRI''s declaration)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_biomass_jrc_2030.csv
+CREATE TABLE env_lulucf_biomass_jrc (
+    region VARCHAR NOT NULL,
+    lu_jrc VARCHAR NOT NULL,
+    climzone VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, lu_jrc, climzone)
+);
+COMMENT ON TABLE env_lulucf_biomass_jrc IS 'CAPRI''s p_bioMassJRC: biomass and litter stock total by JRC land use class and climate zone; from CAPMOD''s scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)';
+INSERT INTO value_units VALUES
+  ('env_lulucf_biomass_jrc', 'value', NULL, 'open', 'lulucf_biomass_jrc.value: Mg C per ha (CAPRI''s declaration)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_soc_factor_jrc_2030.csv
+CREATE TABLE env_lulucf_soc_factor_jrc (
+    region VARCHAR NOT NULL,
+    climzone VARCHAR NOT NULL,
+    lu_jrc VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, climzone, lu_jrc)
+);
+COMMENT ON TABLE env_lulucf_soc_factor_jrc IS 'CAPRI''s p_SOCfactorJRC: relative stock change factors of soil organic carbon by climate zone and JRC land use class; from CAPMOD''s scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)';
+INSERT INTO value_units VALUES
+  ('env_lulucf_soc_factor_jrc', 'value', NULL, 'open', 'lulucf_soc_factor_jrc.value: factor (dimensionless) (CAPRI''s declaration)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_soil_carbon_orig_2030.csv
+CREATE TABLE env_lulucf_soil_carbon_orig (
+    region VARCHAR NOT NULL,
+    climzone VARCHAR NOT NULL,
+    lu_jrc VARCHAR NOT NULL,
+    soil_item VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, climzone, lu_jrc, soil_item)
+);
+COMMENT ON TABLE env_lulucf_soil_carbon_orig IS 'CAPRI''s p_soilCarbonOrig: soil organic carbon stock, 0-30 cm, mineral soils (soil_item SOC), and the area (soil_item area; minimum vegetation cover 70%); from CAPMOD''s scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)';
+INSERT INTO value_units VALUES
+  ('env_lulucf_soil_carbon_orig', 'value', NULL, 'open', 'lulucf_soil_carbon_orig.value: SOC: Mg C per ha; area: as CAPRI''s (ha) (CAPRI''s declaration)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_cn_ratio_2030.csv
+CREATE TABLE env_lulucf_cn_ratio (
+    region VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region)
+);
+COMMENT ON TABLE env_lulucf_cn_ratio IS 'CAPRI''s p_CN: C:N ratio of the soil, to derive the N2O of the soil carbon lost (GWPN2OSOI_); from CAPMOD''s scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)';
+INSERT INTO value_units VALUES
+  ('env_lulucf_cn_ratio', 'value', NULL, 'open', 'lulucf_cn_ratio.value: ratio (CAPRI''s declaration)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_share_2030.csv
+CREATE TABLE env_lulucf_organic_soil_share (
+    region VARCHAR NOT NULL,
+    cols VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, cols)
+);
+COMMENT ON TABLE env_lulucf_organic_soil_share IS 'CAPRI''s p_shareOrganicSoil: share of organic soil in the land use class (CROP, GRSLND); from CAPMOD''s scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)';
+INSERT INTO value_units VALUES
+  ('env_lulucf_organic_soil_share', 'value', NULL, 'open', 'lulucf_organic_soil_share.value: share (CAPRI''s declaration)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_ef_2030.csv
+CREATE TABLE env_lulucf_organic_soil_ef (
+    lu_class VARCHAR NOT NULL,
+    climzone VARCHAR NOT NULL,
+    ipcc_emi_coef VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (lu_class, climzone, ipcc_emi_coef)
+);
+COMMENT ON TABLE env_lulucf_organic_soil_ef IS 'CAPRI''s p_emifacOrganicSoil: emission factors of drained organic soils by land use class, climate zone and gas; from CAPMOD''s scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)';
+INSERT INTO value_units VALUES
+  ('env_lulucf_organic_soil_ef', 'value', NULL, 'open', 'lulucf_organic_soil_ef.value: kg per ha (CAPRI''s IPCC coefficients) (CAPRI''s declaration)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_land_climzone_jrc_2030.csv
+CREATE TABLE env_lulucf_land_climzone_jrc (
+    region VARCHAR NOT NULL,
+    climzone VARCHAR NOT NULL,
+    lu_jrc VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, climzone, lu_jrc)
+);
+COMMENT ON TABLE env_lulucf_land_climzone_jrc IS 'CAPRI''s p_levlClimLuJRC: land by country (FAO codes) or CAPRI region, climate zone and JRC land use class, year 2000; from CAPMOD''s scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)';
+INSERT INTO value_units VALUES
+  ('env_lulucf_land_climzone_jrc', 'value', NULL, 'open', 'lulucf_land_climzone_jrc.value: CAPRI''s original unit (ha) (CAPRI''s declaration)');
+-- file: capri_data/2017/environment/lulucf_corf_coco2.csv
+CREATE TABLE env_lulucf_corf_coco2 (
+    region VARCHAR NOT NULL,
+    "row" VARCHAR NOT NULL,
+    year VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, "row", year)
+);
+COMMENT ON TABLE env_lulucf_corf_coco2 IS 'CAPRI''s correction factors of the biomass CO2 of the transitions from and to forest (CORF CO2BIOfrom, CO2BIOto) by member state and CRF year: COCO2''s DATA2(MSact, "COCO2", "CORF", row, crfYrs), as CAPMOD loads them (envind/prep_lulucf_carbon.gms l. 58-66); the value at the simulation year is CAPRI''s average over crfLst (l. 204-205, capri_mod/environmental/equations/calc_lulucf_carbon.py data_CORF_t) (tools/build/build_lulucf_corf.py)';
+INSERT INTO value_units VALUES
+  ('env_lulucf_corf_coco2', 'value', NULL, 'open', 'lulucf_corf_coco2.value: factor (dimensionless) (CAPRI''s data)');
+
+-- the carbon balance (reports/calc_cbalance.gms, approach B; capri_mod/environmental/carbon_balance.py; tools/build/build_carbon_balance.py)
+-- file: capri_data/2017/environment/carbon_product_shares.csv
+CREATE TABLE env_carbon_product_shares (
+    row VARCHAR NOT NULL,
+    item VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (row, item)
+);
+COMMENT ON TABLE env_carbon_product_shares IS 'CAPRI''s p_shareCPFA: the products'' composition, the shares of NDF, crude protein, non-structural carbohydrates, ash and ether extract (CPFA1) and of crude protein, carbohydrates, fat and ash (CPFA2), each set summing to 1, water in percent (reports/calc_cbalance.gms l. 29-52; from def_cbalance.gms''s table and the feed digestibility table; reports/calc_cbalance.gms; tools/build/build_carbon_balance.py)';
+INSERT INTO value_units VALUES
+  ('env_carbon_product_shares', 'value', NULL, 'open', 'carbon_product_shares.value: fractions (CPFA1, CPFA2) and percent (WATER), CAPRI''s');
+
+-- file: capri_data/2017/environment/carbon_product_contents.csv
+CREATE TABLE env_carbon_product_contents (
+    row VARCHAR NOT NULL,
+    carbon DOUBLE NOT NULL,
+    PRIMARY KEY (row)
+);
+COMMENT ON TABLE env_carbon_product_contents IS 'CAPRI''s p_carbonContProd: the products'' carbon per unit of dry matter (reports/calc_cbalance.gms l. 55-66; reports/calc_cbalance.gms; tools/build/build_carbon_balance.py)';
+INSERT INTO value_units VALUES
+  ('env_carbon_product_contents', 'carbon', NULL, 'open', 'carbon_product_contents.carbon: kg C per kg dry matter (CAPRI''s)');
+
+-- file: capri_data/2017/environment/carbon_young_animals.csv
+CREATE TABLE env_carbon_young_animals (
+    ioyani VARCHAR NOT NULL,
+    kg_c_head DOUBLE NOT NULL,
+    PRIMARY KEY (ioyani)
+);
+COMMENT ON TABLE env_carbon_young_animals IS 'CAPRI''s p_carbonContProd(IOYANI): a young animal''s carbon, its weight x its meat''s carbon content x the meat''s water share (reports/calc_cbalance.gms l. 74-75; reports/calc_cbalance.gms; tools/build/build_carbon_balance.py)';
+INSERT INTO value_units VALUES
+  ('env_carbon_young_animals', 'kg_c_head', NULL, 'open', 'carbon_young_animals.kg_c_head: kg C per head');
+
+-- file: capri_data/2017/environment/carbon_century_slopes.csv
+CREATE TABLE env_carbon_century_slopes (
+    region VARCHAR NOT NULL,
+    item VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, item)
+);
+COMMENT ON TABLE env_carbon_century_slopes IS 'CAPRI''s p_cSeqSlope: the century model''s slopes of the soil carbon change on the change of the residues'' (cResSlope) and the manure''s (cManSlope) carbon input, per region (reports/def_cbalance.gms l. 950-1460; calc_cbalance.gms l. 696-705; reports/calc_cbalance.gms; tools/build/build_carbon_balance.py)';
+INSERT INTO value_units VALUES
+  ('env_carbon_century_slopes', 'value', NULL, 'open', 'carbon_century_slopes.value: t C sequestered over the period per t C of additional yearly input (CAPRI''s century model slopes)');
+
+-- file: capri_data/2017/environment/carbon_century_options.csv
+CREATE TABLE env_carbon_century_options (
+    region VARCHAR NOT NULL,
+    option VARCHAR NOT NULL,
+    dsoc_t_c_ha DOUBLE NOT NULL,
+    cinput_t_c_ha DOUBLE NOT NULL,
+    PRIMARY KEY (region, option)
+);
+COMMENT ON TABLE env_carbon_century_options IS 'CAPRI''s p_dSOC and p_cInput: the century model''s soil carbon change and additional carbon input of winter cover and the tillage options, per region (reports/def_cbalance.gms l. 428-943; calc_cbalance.gms l. 414-424, 665, 684; reports/calc_cbalance.gms; tools/build/build_carbon_balance.py)';
+INSERT INTO value_units VALUES
+  ('env_carbon_century_options', 'dsoc_t_c_ha', NULL, 'open', 'carbon_century_options.dsoc_t_c_ha: t C per ha and year (CAPRI''s declaration)'),
+  ('env_carbon_century_options', 'cinput_t_c_ha', NULL, 'open', 'carbon_century_options.cinput_t_c_ha: t C per ha and year (CAPRI''s declaration)');
+
+-- file: capri_data/2017/environment/carbon_balance_capreg_2017.csv
+CREATE TABLE env_carbon_balance_capreg (
+    region VARCHAR NOT NULL,
+    item VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, item)
+);
+COMMENT ON TABLE env_carbon_balance_capreg IS 'CAPREG''s 2017 carbon balance, DATA2 of res_17<CC>.gdx at Y: the residues'' (CRESID), grazing animals'' (INPGRA) and applied manure''s (INPAPP) carbon in 1000 t C and the UAA (UAAR, 1000 ha); the base p_carbSeqBas of reports/calc_cbalance.gms l. 215-234 (reports/calc_cbalance.gms; tools/build/build_carbon_balance.py)';
+INSERT INTO value_units VALUES
+  ('env_carbon_balance_capreg', 'value', NULL, 'open', 'carbon_balance_capreg_2017.value: 1000 t C (CRESID, INPGRA, INPAPP); 1000 ha (UAAR)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residues_2030.csv
+CREATE TABLE env_crop_residues (
+    region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    crag_kg_dm_ha DOUBLE NOT NULL,
+    crbg_kg_dm_ha DOUBLE NOT NULL,
+    stra_kg_ha DOUBLE NOT NULL,
+    PRIMARY KEY (region, activity)
+);
+COMMENT ON TABLE env_crop_residues IS 'CAPRI''s EMISCALC(RS, MCACT, T, CRag | CRbg, Y): the above-ground residues net of straw and the below-ground residues per ha at the simulation year''s yields, IPCC 2006 table 11.2 (envind/cropresidues.gms l. 72-202, fert/fertned.gms l. 104; capri_mod/environmental/equations/cropresidues.py; tools/build/build_carbon_balance.py)';
+INSERT INTO value_units VALUES
+  ('env_crop_residues', 'crag_kg_dm_ha', NULL, 'open', 'crop_residues_2030.crag_kg_dm_ha: kg dry matter per ha (CAPRI''s)'),
+  ('env_crop_residues', 'crbg_kg_dm_ha', NULL, 'open', 'crop_residues_2030.crbg_kg_dm_ha: kg dry matter per ha (CAPRI''s)'),
+  ('env_crop_residues', 'stra_kg_ha', NULL, 'open', 'crop_residues_2030.stra_kg_ha: kg straw per ha, DATA(region, activity, STRA, Y)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_dm_energy_2030.csv
+CREATE TABLE env_carbon_dm_energy (
+    region VARCHAR NOT NULL,
+    row VARCHAR NOT NULL,
+    drma DOUBLE NOT NULL,
+    enne DOUBLE NOT NULL,
+    PRIMARY KEY (region, row)
+);
+COMMENT ON TABLE env_carbon_dm_energy IS 'CAPRI''s DATA(region, DRMA | ENNE, row, Y) of sim_ini_21730: the dry matter and net energy contents the carbon balance reads (reports/calc_cbalance.gms l. 123-130; tools/build/build_carbon_balance.py)';
+INSERT INTO value_units VALUES
+  ('env_carbon_dm_energy', 'drma', NULL, 'open', 'carbon_dm_energy_2030.drma: fraction (CAPRI''s DRMA)'),
+  ('env_carbon_dm_energy', 'enne', NULL, 'open', 'carbon_dm_energy_2030.enne: MJ net energy per kg (CAPRI''s ENNE)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_n_shares_2030.csv
+CREATE TABLE env_manure_n_shares (
+    region VARCHAR NOT NULL,
+    maact VARCHAR NOT NULL,
+    item VARCHAR NOT NULL,
+    system VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, maact, item, system)
+);
+COMMENT ON TABLE env_manure_n_shares IS 'MITERRA''s manure shares and N runoff factors of CAPRI''s simulation year, p_NemiDAT(region, MAACT, N, TypeShare | Runoff, system) of sim_ini_21730 (envind/ammo.gms; the carbon balance''s INPGRA and RUNANI, reports/calc_cbalance.gms l. 337-357; tools/build/build_carbon_balance.py)';
+INSERT INTO value_units VALUES
+  ('env_manure_n_shares', 'value', NULL, 'open', 'manure_n_shares_2030.value: share or runoff factor (fraction)');
+
+
+-- file: capri_data/2017/environment/crop_residue_ipcc.csv
+CREATE TABLE env_crop_residue_ipcc (
+    activity VARCHAR NOT NULL,
+    par VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (activity, par)
+);
+COMMENT ON TABLE env_crop_residue_ipcc IS 'CAPRI''s p_ipcc11_2: IPCC 2006 table 11.2 as envind/cropresidues.gms fills, maps to the crop activities (PACT_TO_Y) and adjusts it (l. 72-128); the run''s crop residues at its yields (capri_mod/environmental/carbon_report.py; tools/build/build_carbon_balance.py)';
+INSERT INTO value_units VALUES
+  ('env_crop_residue_ipcc', 'value', NULL, 'open', 'crop_residue_ipcc.value: as IPCC''s table: fractions, slopes; CRAG_IC in t DM per ha (CAPRI adds it to kg, cropresidues.py)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_animals_2030.csv
+CREATE TABLE env_carbon_animals (
+    region VARCHAR NOT NULL,
+    maact VARCHAR NOT NULL,
+    item VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, maact, item)
+);
+COMMENT ON TABLE env_carbon_animals IS 'CAPRI''s DATA(region, MAACT, LEVL | IYANI, Y) of sim_ini_21730: the animal activities'' levels and the young animals bought per 1000 head at the simulation year, the members'' weights within the model''s animals and their young animals'' carbon (capri_mod/environmental/carbon_report.py; tools/build/build_carbon_balance.py)';
+INSERT INTO value_units VALUES
+  ('env_carbon_animals', 'value', NULL, 'open', 'carbon_animals_2030.value: 1000 head (LEVL); head per 1000 head (the young animals, CAPRI''s)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/wintercov_inishare_2030.csv
+CREATE TABLE env_wintercov_inishare (
+    region VARCHAR NOT NULL,
+    sapm_share DOUBLE NOT NULL,
+    ccefa_share DOUBLE NOT NULL,
+    ini_share DOUBLE NOT NULL,
+    PRIMARY KEY (region)
+);
+COMMENT ON TABLE env_wintercov_inishare IS 'CAPRI''s winter cover option''s initial share p_ghgMiti(rs, catc, winterCov, CO2SEQ, IniShare) (envind/cover_crops.gms l. 309-349): the larger of SAPM 2016''s cover-crop share per UAA at Y and the EFA 2015 catch-crop area (dat/envind/ccEfa.gdx) over the UAA at Y (capri_mod/supply/equations/cover_crops.py; tools/build/build_carbon_balance.py)';
+INSERT INTO value_units VALUES
+  ('env_wintercov_inishare', 'sapm_share', NULL, 'open', 'wintercov_inishare_2030.sapm_share: share of the UAA'),
+  ('env_wintercov_inishare', 'ccefa_share', NULL, 'open', 'wintercov_inishare_2030.ccefa_share: share of the UAA'),
+  ('env_wintercov_inishare', 'ini_share', NULL, 'open', 'wintercov_inishare_2030.ini_share: share of the UAA');
+
+-- file: capri_data/2017/environment/soil_erosion_klsrp.csv
+CREATE TABLE env_soil_erosion_klsrp (
+    region VARCHAR NOT NULL,
+    crop VARCHAR NOT NULL,
+    klsr DOUBLE,
+    klsrp DOUBLE,
+    PRIMARY KEY (region, crop)
+);
+COMMENT ON TABLE env_soil_erosion_klsrp IS 'CAPRI''s RUSLE factors R x K x LS (klsr) and with the support practices P (klsrp) per NUTS 2 region and crop, p_klsrp of dat/envind/KLSRP_factors_NUTS2_crop.gdx (reports/def_cbalance.gms l. 1517; JRC''s 1 km grid averaged), with the idled grassland histosols IHISGR (the smaller of GRAI''s and GRAE''s, l. 1578; IHISCR is 0 in CAPRI, l. 1577: no record); tools/build/build_soil_erosion_factors.py; capri_mod/environmental/equations/soil_erosion.py';
+INSERT INTO value_units VALUES
+  ('env_soil_erosion_klsrp', 'klsr', 'U_TonPerHa', 'capri', 'def_cbalance.gms l. 1502: in tons per ha per year'),
+  ('env_soil_erosion_klsrp', 'klsrp', 'U_TonPerHa', 'capri', 'def_cbalance.gms l. 1502: in tons per ha per year');
+
+-- file: capri_data/2017/environment/soil_erosion_cc_factors.csv
+CREATE TABLE env_soil_erosion_cc_factors (
+    country VARCHAR NOT NULL,
+    crop VARCHAR NOT NULL,
+    cc DOUBLE NOT NULL,
+    PRIMARY KEY (country, crop)
+);
+COMMENT ON TABLE env_soil_erosion_cc_factors IS 'CAPRI''s RUSLE crop cover factor per member state and crop, TABLE p_CcFactorsData (reports/def_cbalance.gms l. 1520-1566) with CAPRI''s corrections (l. 1570-1576: GRAE 0.05, MAIF 0.38, the idled histosols 0.05); tools/build/build_soil_erosion_factors.py';
+INSERT INTO value_units VALUES
+  ('env_soil_erosion_cc_factors', 'cc', 'U_ratio', 'builder', 'soil_erosion_cc_factors.cc: a factor of the soil loss (RUSLE C)');
+
+-- file: capri_data/2017/environment/soil_erosion_cm_factors.csv
+CREATE TABLE env_soil_erosion_cm_factors (
+    region VARCHAR NOT NULL,
+    ctillage DOUBLE,
+    ccover DOUBLE,
+    cresidues DOUBLE,
+    csummercover DOUBLE,
+    PRIMARY KEY (region)
+);
+COMMENT ON TABLE env_soil_erosion_cm_factors IS 'CAPRI''s RUSLE management factors per NUTS 2 region: tillage, cover and residues, TABLE p_CmFactorsData (Panagos et al. 2015; reports/def_cbalance.gms l. 1587-), and the fallows'' summer cover p_Cmsummercover (0.2, the dry regions'' own, l. 1820-); tools/build/build_soil_erosion_factors.py';
+INSERT INTO value_units VALUES
+  ('env_soil_erosion_cm_factors', 'ctillage', 'U_ratio', 'builder', 'a factor of the soil loss (RUSLE C management)'),
+  ('env_soil_erosion_cm_factors', 'ccover', 'U_ratio', 'builder', 'a factor of the soil loss (RUSLE C management)'),
+  ('env_soil_erosion_cm_factors', 'cresidues', 'U_ratio', 'builder', 'a factor of the soil loss (RUSLE C management)'),
+  ('env_soil_erosion_cm_factors', 'csummercover', 'U_ratio', 'builder', 'a factor of the soil loss (RUSLE C management)');

@@ -27,6 +27,7 @@ CROPS = [
     "OIND",  # Other industrial crops
     "NURS",  # Nursery plants
     "FLOW",  # Flowers
+    "NECR",  # New energy crops (CAPRI NECR: fixed, a level at the simulation year only, its output OCRO)
     "POTA",  # Potatoes
     "SUGB",  # Sugar beet
     "SUNF",  # Sunflower seed
@@ -57,8 +58,8 @@ CROPS = [
 # Animal activities
 ANIMALS = [
     "DCOW",  # Dairy cows
-    "BCOW",  # Beef cows (suckler)
-    "BULL",  # Bulls / fattening cattle
+    "SCOW",  # Suckler cows (CAPRI SCOW; the model's BCOW until 27 November 2026)
+    "BULF",  # Male adult fattening (CAPRI's aggregate BULF = BULL + BULH; the model's BULL until 27 November 2026)
     "HFRS",  # Heifers
     "CALV",  # Calves (young animals)
     "SHGM",  # Sheep and goats for milk (CAPRI SHGM)
@@ -312,6 +313,19 @@ def _load_crosswalks():
 #: activity's CAPRI activities (data and supply model: GRAS = GRAS, GRAE, GRAI; SETA = SETA, FALL, VSET) and those of
 #: CAPRI's supply model alone (GRAS = GRAE, GRAI; DCOW = DCOL, DCOH)
 CAPRI_TO_MODEL_ACTIVITY, COMMODITY_CAPRI_CODE, CAPRI_MEMBERS, CAPMOD_MEMBERS = _load_crosswalks()
+
+
+def _load_pact_to_y():
+    """CAPRI's PACT_TO_Y (capri_data/codes/capri/PACT_TO_Y.csv, written by tools/build/build_code_lists.py from
+    sets.gms): {activity: its main output}."""
+    import csv
+    from pathlib import Path
+    with open(Path(__file__).resolve().parents[2] / "capri_data" / "codes" / "capri" / "PACT_TO_Y.csv", newline="") as f:
+        return {r["pact"]: r["o"] for r in csv.DictReader(f)}
+
+
+#: CAPRI's activity -> its main output (PACT_TO_Y, sets.gms l. 5411 for NECR.OCRO)
+PACT_TO_Y = _load_pact_to_y()
 
 
 

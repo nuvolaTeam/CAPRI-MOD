@@ -27,7 +27,9 @@ columns of the regional QP).
 | Conservation and no tillage (ConsTill, NoTill) | envind/tillage.gms | shares of the tillage area, choices of the regional model with CAPRI's cost curve (21 November 2026, KNOWN_ISSUES K93); NoTill acts on the N2O of mineral N (GASTOTNETF_) and the leaching of soil and manure N (LEACHN_), no yield effect (the Green Deal's NoYieldEffect 1); erosion carbon (CARBERO_) not in the model | `tillage_options.csv` (`tools/build/build_tillage_options.py`) |
 | Urea substitution (UreaSubst) | envind/ammo_tech.gms | a share of the mineral N bought, a choice of the regional model with CAPRI's cost curve (21 November 2026, K93); acts on the NH3 of mineral N (GASTOTNETF_) and the accounts' CO2 from urea | `urea_subst_option.csv` (`tools/build/build_urea_subst_option.py`) |
 | Legume share in temporary grassland (LegSh) | envind/leg_share.gms | a share of other arable fodder, a choice of the regional model with CAPRI's cost curve (21 November 2026, K93); OFAR's fixation x (1 + othImpact x share) in NUTNED_, the N-surplus row and the accounts' fixation; its soil carbon (CO2SEQ into GLUC) and the fixation's N2O not in the model | `legsh_option.csv` (`tools/build/build_legsh_option.py`) |
-| Buffer strips, biodiversity options, biochar | various | not built (not in CAPRI's Green Deal lists); their LEACHN_/RUNSURFN_ terms held at CAPRI's reference | - |
+| Buffer strips (Bufferbel1, Buffer1to5, Buffer5to10, Buffer10to30) | envind/bufferStrips.gms | shares per N target, choices of the regional model behind [endotech] ghgTechBuff, off as in CAPRI's Green Deal group (28 November 2026; section "Buffer strips" below) | `buffer_strip_options.csv` (`tools/build/build_buffer_strip_options.py`) |
+| Rotational grazing (rotGraz), biochar | envind/grassMiti.gms, biochar.gms | one share each, choices of the regional model behind [endotech] ghgTechGraz and ghgTechBioChar (28 November 2026), off as in every CAPRI scenario file | `rotgraz_option.csv`, `biochar_option.csv` (`tools/build/build_grazing_biochar_options.py`) |
+| Landscape features (flowStrip, hedge, fieldMarg, smallWet, othWood, othGras) | envind/landscape.gms | shares of the UAA, choices of the regional model behind [endotech] ghgTechBiod (28 November 2026), off as in every CAPRI scenario file (section "Landscape features" below) | `landscape_options.csv`, `landscape_buffer_maxshare.csv` (`tools/build/build_landscape_options.py`) |
 
 The active set is CAPRI's Green Deal reference (`pol_input/greendeal/refpol_endotech_all_sup.gms`, activeTech;
 `capri_data/2017/abatement/active_technologies.csv`). The copy of the JRC121368-era reference supplied with CAPRI
@@ -190,10 +192,73 @@ ration's own fat rises or the model's fat share at base is above CAPRI's. 3-NOP 
 without an emission price its share stays zero; it acts under the emission tax. Its CH4 effect takes the 2017 rations
 (CAPRI's data(ru, act, feed, "Y")), summed per head over the member state's units as line_nitr.gms writes it.
 
+## Buffer strips along water courses (`envind/bufferStrips.gms`)
+
+Behind CAPRI's switch `[endotech] ghgTechBuff` (0 by default, as CAPRI's Green Deal group; 1 in CAPRI's CAP after
+2023 reference). The table `capri_data/2017/abatement/mitigation/buffer_strip_options.csv`
+(`tools/build/build_buffer_strip_options.py`; checked by a second reading, `tools/check/check_buffer_strips.py`) holds
+per regional unit four width classes (below 1 m, 1-5, 5-10, 10-30 m) for two N targets (NO3MAN manure, NO3SYN
+mineral N):
+
+- the initial shares from the national minimum widths, averaged over the water types, the nitrate vulnerable zones
+  and the slope classes;
+- the cost: 90 EUR per ha of strip and year, halved since one strip serves both targets;
+- CAPRI's calibration cases;
+- the effects per unit share: the runoff factor's reduction (30% below 1 m, then 5, 3 and 1% per m), erosion as
+  runoff, and the crop area the strip takes.
+
+In the regional model (`capri_mod/supply/regional_nlp/buffer_strips.py`):
+
+- the shares are columns between 0 and their MaxShare (1), fixed at the initial share where that is the MaxShare, as
+  CAPRI's `supply/set_miti_bounds.gms` l. 287-289 (742 of the 2000 cells: mostly Bufferbel1 and Buffer1to5 where the
+  national minimum width already covers the land);
+- the cost is charged on the UAA;
+- each wider class sits only on land with the narrower one (buffer_);
+- the strips' area keeps within the landscape-feature limits (6% woody, 6% grassy, 10% in all, or the initial area if
+  larger) and within the set-aside activities (LscpFeatArea_);
+- the strips cut the surface runoff of manure (RUNSURFN_, APPLN_) and of mineral N (RUNTOTNETF_), so the N they keep
+  enters the nutrient balance.
+
+Each class's linear cost term is calibrated on the model's own marginal value at its initial share, as the tillage
+options (DEP-30's rule). The accounts take the factors at the solution's shares. So do the soil erosion report's
+management factor (`reports/soil_erosion.gms` l. 132-136) and the income's mitigation cost. Departures: register
+DEP-8.
+
+## Landscape features for biodiversity (`envind/landscape.gms`)
+
+Behind CAPRI's switch `[endotech] ghgTechBiod` (0 by default, as in every CAPRI scenario file of star 3.0). The table
+`capri_data/2017/abatement/mitigation/landscape_options.csv` (`tools/build/build_landscape_options.py`; checked by a
+second reading, `tools/check/check_landscape.py`) holds per regional unit six features, for both cases of the buffer
+strips' switch:
+
+- the initial shares from the LUCAS shares of woody, grassy and wet features (CAPRI's national table, the NUTS 2 data
+  of `dat/envind/landscape_nuts2.gdx`; with the buffer strips, net of the strips' initial area): half the woody
+  features hedges, half other woody features; 40% of the grassy ones field margins, 40% other grassy, 20% flower strips;
+  10% of the wet ones small wetlands; hedges, field margins and small wetlands, which carry effects, capped at 13% of the
+  UAA together;
+- the maximum share: 6% of the UAA, or the initial share where larger (then the share is fixed there);
+- the cost: CAPRI's place holder of 100 EUR per ha of UAA and unit share; CAPRI's calibration cases 1 and 3;
+- the effects per unit share: hedges and field margins cut leaching by 60% and runoff by 76% and 80% at 13% of the area,
+  times the arable share; small wetlands 40% each at 10%; with the buffer strips, scaled by 1 - the strips' effect at
+  their initial shares; erosion -90% (hedges) and -89% (field margins) at 13%; soil carbon +32% (woody) and +25% (grassy)
+  of the crop land's over 20 years.
+
+In the regional model (`capri_mod/supply/regional_nlp/landscape.py`) the shares are columns between 0 and the maximum
+share, their cost charged on the UAA. They enter the rows they share with the buffer strips (LscpFeatWood_,
+LscpFeatGrsy_, LscpFeatAll_, LscpFeatArea_) and the runoff factors of manure (RUNSURFN_, APPLN_) and mineral N
+(RUNTOTNETF_). With the buffer strips on as well, CAPRI's file cuts the wider strip classes' MaxShare where the options'
+cumulative reduction of leaching or runoff at their maximum shares passes 1 (`landscape_buffer_maxshare.csv`, with or
+without biochar's leaching effect): in 187 of the 250 units. Each feature's linear cost term is calibrated on the model's
+own marginal value at its initial share (DEP-30's rule): CAPRI's ini calibration run holds the features fixed at 0. The
+accounts take the features' leaching term (LEACHN_) and runoff factors at the solution's shares, the soil erosion report
+their erosion effect, the carbon balance report their soil carbon (with the buffer strips', rotational grazing's and
+biochar's, `reports/calc_cbalance.gms` l. 730-764), the income their cost. Departures and findings: register DEP-8.
+
 ## CAPRI's emission tax in the supply models
 
 CAPRI prices emissions inside the supply model when a scenario switches `ghgTax` on (pol_input/ecampa/
-carbtax50_endotech_set12.gms: p_carbonTax(ru, "GGWP") on the EU regions; supply_model.gms objective
+carbtax50_endotech_set14td.gms l. 71, 238: p_carbonTax(ru, "GGWP") on the EU regions; the file the scenario
+CARBON_TAX_50 cites since 27 November 2026, on the Green Deal reference's CAP policy, cap_after_2014/ref.gms; supply_model.gms objective
 - p_carbonTax x (v_CO2EquEmis(GGWP) - reference)). capri-mod (`capri_mod/supply/ghg_tax.py`) gives each column of the
 regional problem tax x its emission per unit, taken at the baseline solution:
 

@@ -3,6 +3,7 @@
     from _gdx import read_symbol
     rows = read_symbol(path, "p_landscapeTargets", gdxlib)      # [(key1, ..., value), ...], EPS as 0.0
     rows = read_symbol(path, "p_rdBudget", eps="EPS")            # EPS as the marker given
+    rows = read_symbol(path, "v_Miti", field="marginal")         # a variable's marginals
 
 The library's folder: the argument, else the environment variable CAPRI_GDXLIB, else capri_sources/gdxlib
 (tools/lib/paths.py, docs/EXTERNAL_SOURCES.md).
@@ -17,10 +18,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from paths import SOURCES  # noqa: E402
 
 
-def read_symbol(path, name: str, gdxlib: str | None = None, eps=0.0) -> list[tuple]:
-    """The records of symbol name in the GDX file path: (keys..., level value), EPS as the value given (0.0 by
-    default; a record written EPS is nonzero in a GAMS condition, so a caller that needs the difference passes a
-    marker); UNDF and NA raise."""
+def read_symbol(path, name: str, gdxlib: str | None = None, eps=0.0, field: str = "level") -> list[tuple]:
+    """The records of symbol name in the GDX file path: (keys..., value), the level (a parameter's value) or with
+    field "marginal" a variable's or equation's marginal; EPS as the value given (0.0 by default; a record written EPS
+    is nonzero in a GAMS condition, so a caller that needs the difference passes a marker); UNDF and NA raise."""
     import gams.core.gdx as g
     lib = gdxlib or os.environ.get("CAPRI_GDXLIB") or str(SOURCES / "gdxlib")
     h = g.new_gdxHandle_tp()
@@ -40,7 +41,7 @@ def read_symbol(path, name: str, gdxlib: str | None = None, eps=0.0) -> list[tup
         out = []
         for _ in range(n):
             _, keys, vals, _ = g.gdxDataReadStr(h)
-            v = vals[g.GMS_VAL_LEVEL]
+            v = vals[g.GMS_VAL_MARGINAL if field == "marginal" else g.GMS_VAL_LEVEL]
             if v == eps_value:
                 out.append((*keys, eps))
                 continue

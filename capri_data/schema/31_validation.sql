@@ -128,6 +128,22 @@ INSERT INTO value_units VALUES
   ('val_capri_gd_effect', 'scen', NULL, 'open', 'capri_gd_effect.scen: the unit of the item'),
   ('val_capri_gd_effect', 'pct_change', 'U_percent', 'builder', '% change from the reference');
 
+-- file: capri_data/validation/greendeal_2030/capri_gd_effect_outside_eu.csv
+CREATE TABLE val_capri_gd_effect_outside_eu (
+    region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    "item" VARCHAR NOT NULL,
+    ref DOUBLE,
+    scen DOUBLE,
+    pct_change DOUBLE,
+    PRIMARY KEY (region, activity, "item")
+);
+COMMENT ON TABLE val_capri_gd_effect_outside_eu IS 'CAPRI''s Green Deal 2030 step against its reference for the regional units outside the EU and Norway (the UK, the Western Balkans, Turkey): the activity levels (LEVL) of the reference and the scenario and the % change (tools/build/extract_capri_gd_pair.py); apart from capri_gd_effect.csv, which holds the member states.';
+INSERT INTO value_units VALUES
+  ('val_capri_gd_effect_outside_eu', 'ref', NULL, 'open', 'capri_gd_effect_outside_eu.ref: the level of the activity, 1000 ha or 1000 heads'),
+  ('val_capri_gd_effect_outside_eu', 'scen', NULL, 'open', 'capri_gd_effect_outside_eu.scen: the level of the activity, 1000 ha or 1000 heads'),
+  ('val_capri_gd_effect_outside_eu', 'pct_change', 'U_percent', 'builder', '% change from the reference');
+
 -- file: capri_data/validation/greendeal_2030/capri_gd_market_2030.csv
 CREATE TABLE val_capri_gd_market_2030 (
     region VARCHAR NOT NULL,
@@ -157,3 +173,15 @@ INSERT INTO value_units VALUES
   ('val_capri_vcs_effect', 'ref', NULL, 'open', 'capri_vcs_effect.ref: the unit of the item'),
   ('val_capri_vcs_effect', 'novcs', NULL, 'open', 'capri_vcs_effect.novcs: the unit of the item'),
   ('val_capri_vcs_effect', 'pct_change', 'U_percent', 'builder', '% change from the reference');
+
+-- file: capri_data/validation/lulucf_market_2030/capri_ref_lulucf_market.csv
+CREATE TABLE val_capri_ref_lulucf_market (
+    rms VARCHAR NOT NULL,
+    cols VARCHAR NOT NULL,
+    "item" VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (rms, cols, "item")
+);
+COMMENT ON TABLE val_capri_ref_lulucf_market IS 'CAPRI''s 2030 reference (res_2_1730greendeal_refdefaulta, dataOut of the raw set) for its 45 market regions without supply models: LEVL of the land classes, the land types GRAS, ARAC, FRUN and the 36 transitions, GROF of the LULUCF gases and GLUC (tools/build/build_lulucf_market_validation.py; the check of capri_mod/market/lulucf.py)';
+INSERT INTO value_units VALUES
+  ('val_capri_ref_lulucf_market', 'value', NULL, 'open', 'capri_ref_lulucf_market.value: 1000 ha for LEVL (annual off the diagonal of the transitions), kt for the gases, kt CO2-eq for GLUC');

@@ -19,3 +19,5 @@ M_NH3_N = 14.0
 #: urea N to CO2 (envind/gases.gms (17))
 M_CO2 = 44.0
 M_UREA_N = 28.0
+#: molar mass of carbon, g per mol: CAPRI's 44/12 conversion of C to CO2 (envind/calc_lulucf_carbon.gms)
+M_C = 12.0

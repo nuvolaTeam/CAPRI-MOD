@@ -48,7 +48,9 @@ REF = BASELINE_REF
 ITEMS = ("LEVL", "LABT", "LABF", "LABP", "PRME")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import _model_codes as _MC  # noqa: E402  the model's activities and their CAPRI activities (codes/model_activities.csv)
-CROPS = dict(_MC.CROP_MAP_CAPMOD)
+#: (NECR left out: CAPRI has no labour data of it, neither in CAPREG's base year nor at the 2030 simulation year; KNOWN_ISSUES
+#: K138, the 2017 tables leave it out the same way)
+CROPS = {k: v for k, v in _MC.CROP_MAP_CAPMOD.items() if k != "NECR"}
 ANIMALS = dict(_MC.ANIMALS)
 MEMBERS = {**CROPS, **ANIMALS}
 CAPRI_ACTS = sorted({c for v in MEMBERS.values() for c in v})

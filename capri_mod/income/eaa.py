@@ -106,6 +106,9 @@ def eaag_items(region, res, supply_module, ip=None) -> dict:
     # their output value per head carries is on OTHER_O
     mff = IDM.milk_for_feeding_output(m, res)
     fdual = getattr(res, "fodder_duals", None) or {}
+    # CAPRI's pesticide module (income/pesticide_items.py): PESTO* in place of PLAP, the output with the yield factor
+    from capri_mod.income.pesticide_items import pesticide_terms
+    pt = pesticide_terms(m)
     for a, L in lev.items():
         if L <= 0:
             continue
@@ -115,7 +118,18 @@ def eaag_items(region, res, supply_module, ip=None) -> dict:
             add(a, "O", it, v * f_, L, *_fodder_q(fod.get(a), v * f_, kg, uv, f_))
         # the solve's changes of the net revenue after its first computation, by item (SupplyModule._nr_item)
         for side, it, v, kg, uv in nri.get(a, ()):
+            if a in pt and side == "I" and it == "PLAP":
+                continue
             add(a, side, it, v, L, kg if kg else None, uv)
+        if a in pt:
+            # the output's change by the yield factor, on the crop's product at its unit value; the aggregates
+            prod = next(((it_, uv_) for it_, kg_, uv_, _v in oi.get(a, ()) if kg_ and uv_), None)
+            if prod is not None:
+                add(a, "O", prod[0], pt[a]["dR"], L, kg=pt[a]["dR"] / float(prod[1]) * 1000.0, uv=prod[1])
+            else:
+                add(a, "O", "PEST_YLD", pt[a]["dR"], L)
+            for i, (q, p_) in pt[a]["pesto"].items():
+                add(a, "I", i, q * p_, L, kg=q, uv=1000.0 * p_)
         if a in CROPS:
             # the residues' nutrients (MANN, MANP, MANK) in quantity at the member state's unit value
             for it, (q, uv) in (fo.get(a) or {}).items():
@@ -125,6 +139,8 @@ def eaag_items(region, res, supply_module, ip=None) -> dict:
                 # the builder has them (else one item, IY), the NPK need per nutrient
                 if ci is not None and a in ci.index:
                     for i, v in ci.loc[a].items():
+                        if a in pt and i == "PLAP":
+                            continue
                         if pd.notna(v) and float(v):
                             add(a, "I", i, float(v) * tf / defl, L)
                 else:
@@ -166,6 +182,8 @@ def eaag_items(region, res, supply_module, ip=None) -> dict:
         f_ = IDM.fodder_output_ratio(fod[a]) if a in fod else 1.0         # a fodder crop's at UVAG(FODDO) (K213)
         add(None, "O", it, v * f_, z, *_fodder_q(fod.get(a), v * f_, kg, uv, f_), owner=a)
         for i, v in pa["I"].items():
+            if a in pt and i == "PLAP":
+                continue
             add(None, "I", i, v, z, owner=a)
         for it, q in (fom.get(a) or {}).items():
             uv = float(fo[a][it][1])

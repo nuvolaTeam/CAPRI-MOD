@@ -17,7 +17,7 @@ SCOW and SHGM (DCOL and DCOH give DCOW's per head, the model has DCOW), and data
 
 Output
   capri_data/baselines/capri_greendeal_ref/1730/feed/milk_for_feeding_2030.csv
-      region, product (COMF, SGMF), feed (FCOM, FSGM), animal (the model's producer: DCOW, BCOW for CAPRI's SCOW,
+      region, product (COMF, SGMF), feed (FCOM, FSGM), animal (the model's producer: DCOW, SCOW for CAPRI's SCOW,
       SHGM), output_t_head (CAPRI's output per head, t), value_eur_t (EUR of 2017 per t), uvag_capri_2030 (CAPRI's
       UVAG, EUR of 2030 per t)
   Regions of the model (capri_data/codes/regional_units.csv) where CAPRI's reference has the output and a value.
@@ -44,7 +44,7 @@ REGIONS = ROOT / "capri_data" / "codes" / "regional_units.csv"
 #: CAPRI's non-tradable milk outputs and the feeds they are fed as (FEED_TO_O)
 FEED_OF = {"COMF": "FCOM", "SGMF": "FSGM"}
 #: CAPRI's producing activities (PACT_TO_O) and the model's animal (DCOL and DCOH: DCOW's per head)
-PRODUCERS = {"COMF": {"DCOW": "DCOW", "SCOW": "BCOW"}, "SGMF": {"SHGM": "SHGM"}}
+PRODUCERS = {"COMF": {"DCOW": "DCOW", "SCOW": "SCOW"}, "SGMF": {"SHGM": "SHGM"}}
 
 
 def num(s: str) -> float:

@@ -72,7 +72,7 @@ AREA_COLS = ["SWHE", "DWHE", "RYEM", "BARL", "OATS", "CORN", "OCER", "PARI", "PU
              "APPL", "OFRU", "CITR", "TAGR", "WINE", "OLIV", "TABO", "GRAE", "GRAI", "TOBA", "TEXT", "MAIF", "OFAR", "ROOF", "VSET", "FALL",
              "RAPE", "SUNF", "SOYA", "OOIL", "OCRO", "OIND", "NURS", "FLOW"]
 LAND_COLS = ["ARABLE", "PERMANENT", "GRASSLAND", "FALLOW"]
-HERD_COLS = ["DCOW", "SCOW", "COWS", "BULL", "HEIF", "CALV", "PIGS", "PIGF", "HENS", "POUL", "SHGM", "SHGF", "OANI"]
+HERD_COLS = ["DCOW", "SCOW", "COWS", "BULF", "HEIF", "CALV", "PIGS", "PIGF", "HENS", "POUL", "SHGM", "SHGF", "OANI"]
 PRICES = _ROOT / "capri_data" / "sources" / "intermediate" / "capreg" / "capreg_producer_prices.parquet"
 
 # ---------------------------------------------------------------- crop map --
@@ -91,11 +91,15 @@ CROP_MAP = dict(_MC.CROP_MAP)
 #: the bulls were CAPRI's low-intensity BULL herd alone (a third of BULF) and the heifers the fattening heifers' HEIF
 #: alone (15% of HEIF + HEIR), the coefficients dividing all the activities' totals by those heads; Slovakia, Albania,
 #: Bosnia and Montenegro, with replacement heifers but no fattening heifers, had no heifers (KNOWN_ISSUES K180).
-HERD_MAP = {"DCOW": ("DCOW",), "SCOW": ("SCOW",), "BULL": ("BULL", "BULH"), "HEIF": ("HEIL", "HEIH", "HEIR"),
+HERD_MAP = {"DCOW": ("DCOW",), "SCOW": ("SCOW",), "BULF": ("BULL", "BULH"), "HEIF": ("HEIL", "HEIH", "HEIR"),
             "CALV": ("CALV",), "HENS": ("HENS",), "POUL": ("POUL",), "SHGM": ("SHGM",), "SHGF": ("SHGF",)}
 
-#: cost columns verified equal to CAPRI TOIN on DE11, FR10 and ES61
+#: cost columns verified equal to CAPRI TOIN on DE11, FR10 and ES61: CAPRI's activities whose TOIN and MPRI are read
+#: (intensive_values) and the model column each cost is written to (COST_COLUMN). The bulls' cost is CAPRI's BULL's, the
+#: low final weight member of BULF, not BULF's (BULL + BULH): as it was before the model's bulls took CAPRI's name BULF
+#: (27 November 2026), a point for the cattle members' data (register DEP-9)
 COST_ANIMALS = ("DCOW", "BULL", "PIGF", "OANI")
+COST_COLUMN = {"DCOW": "DCOW", "BULL": "BULF", "PIGF": "PIGF", "OANI": "OANI"}
 COST_EXCLUDE = ("VSET", "FALL", "WINE")   # (SETA until 7 November 2026)
 # the crops on permanent-crop land: the model's classes (capri_data/codes/model_activity_classes.csv), one list
 # with the supply model (DEP-43 fixed, 2 November 2026: nurseries on FRUN as CAPRI)
@@ -174,7 +178,8 @@ def main(dump_dir: Path):
     land = pd.DataFrame(index=pd.Index(regs, name="region"), columns=LAND_COLS, dtype=float)
     herds = pd.DataFrame(index=pd.Index(regs), columns=HERD_COLS, dtype=float)
     # (land_availability's OTHER_AG, of unknown origin and written by no builder, was dropped 27 October 2026)
-    nutrients = pd.DataFrame(index=pd.Index(regs, name=areas.index.name), columns=[c for c in CROP_MAP], dtype=float)
+    nutrients = pd.DataFrame(index=pd.Index(regs, name=areas.index.name), columns=[c for c in CROP_MAP if c != "NECR"], dtype=float)
+    # (NECR: no base-year data in CAPREG, necr_2030.csv; KNOWN_ISSUES K138)
     spec = build_spec(capri, regs)
 
     def items(code, item):

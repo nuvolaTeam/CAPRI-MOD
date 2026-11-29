@@ -43,6 +43,8 @@ from capri_mod.market.demand import DemandMixin
 from capri_mod.market.processing import ProcessingMixin
 from capri_mod.market.supply import SupplyMixin
 from capri_mod.market.luc import LucMixin
+from capri_mod.market.land_market import LandMarketMixin
+from capri_mod.market.lulucf import LulucfMarketMixin
 from capri_mod.market.bilateral_solve import BilateralSolveMixin
 from capri_mod.market.market_nk import NewtonKrylovMixin
 from capri_mod.market.welfare import WelfareMixin
@@ -52,7 +54,7 @@ from capri_mod.market.welfare import WelfareMixin
 # MARKET MODULE
 # ---------------------------------------------------------------------------
 
-class MarketModule(NewtonKrylovMixin, CalibrationMixin, BiofuelMixin, DairyMixin, FeedMixin, DemandMixin, ProcessingMixin, SupplyMixin, LucMixin, BilateralSolveMixin,
+class MarketModule(NewtonKrylovMixin, CalibrationMixin, BiofuelMixin, DairyMixin, FeedMixin, DemandMixin, ProcessingMixin, SupplyMixin, LandMarketMixin, LucMixin, LulucfMarketMixin, BilateralSolveMixin,
                    WelfareMixin):
     """
     CAPRI's global market model for the given EU supply (arm/market_model.gms).

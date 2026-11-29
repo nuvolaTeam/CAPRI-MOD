@@ -52,3 +52,10 @@ U_1000EuPerTon,"1000 Euro per metric ton (the model's money, EUR 1000 of 2017 pe
 U_1000tPerEuPerTon,1000 t per Euro per metric ton (CAPRI's p_mPoolSupSlope as its pool market uses it),no
 U_TonPer1000EuPerTon,"Metric ton per 1000 Euro (2017) per metric ton: a quantity's response to a price, in the model's units",no
 U_1000EuPerTonPerTon,"1000 Euro (2017) per metric ton per metric ton: a unit cost's change per t traded, in the model's units",no
+U_gPerHa,"Gram per hectare (CAPRI's pesticide applications in DATA, supply/cal_pesti.gms l. 28-31: g/ha, x .001 to kg/ha)",no
+U_EuPerKg,"Euro per kg (CAPRI's unit values of the pesticide aggregates, supply/cal_pesti.gms l. 239: Euro/kg for pesticides)",no
+U_haPerKg,"Hectare per kg: a damage share's change per kg per ha applied (supply/cal_pesti.gms l. 262: the slope 1 / pesto_obs [ha/kg], the price-damage ratio [ha/kg])",no
+U_EuPerKg2PerHd,"EUR per head per (kg of feed per head) squared: a feed-PMP slope (CAPRI's p_pmpFeedInpCoeff SLOP, the coefficient of 0.5 x feed per head squared in a head's term; supply/pmp_terms/define_const_pmp_param.gms)",no
+U_TonCO2PerHa,"Metric ton of CO2 per ha and year (CAPRI's othImpact CO2SEQ of the mitigation options, envind/bufferStrips.gms l. 1919-1922)",no
+U_m,"Metre (a buffer strip's width, envind/bufferStrips.gms p_MinBuffer)",no
+U_mPerHa,"Metre per ha (water course and stagnant water bordering a ha of UAA, dat/envind/waterMetersPerHa.gdx)",no

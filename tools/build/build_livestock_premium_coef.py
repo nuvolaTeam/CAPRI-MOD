@@ -2,7 +2,7 @@
 
 CAPRI's PRME (DATA2, EUR per activity unit; capreg_cap_premium.parquet) is attached to its
 own activities (SCOW, BULF, HEIF/HEIR, CAMF/CAFF/CAMR/CAFR, SOWS/PIGF, HENS, POUF,
-SHGM/SHGF). The model looked premiums up by its own names (BCOW, HFRS, CALV, ...), so
+SHGM/SHGF). The model looked premiums up by its own names (SCOW, HFRS, CALV, ...), so
 every animal but dairy cows and bulls had NO premium - suckler cows lost EUR 117-121 per
 head in France - and the per-unit values were on CAPRI's activity basis, not the model's
 census heads. As for revenue and costs (build_livestock_output_coef.py), the coefficient

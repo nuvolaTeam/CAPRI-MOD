@@ -1,0 +1,11 @@
+code,text
+Boreal,Boreal Climate
+CoolTempDry,Cool Temperate Dry Climate
+CoolTempWet,Cool Temperate Wet Climate
+WarmTempDry,Warm Temperate Dry Climate
+WarmTempWet,Warm Temperate Wet Climate
+TropicalDry,Tropical Dry Climate
+TropicalMoist,Tropical Moist Climate
+TropicalWet,Tropical Wet Climate
+TropicalMont,Tropical Mountain Climate
+anyClimZone,any climate zone

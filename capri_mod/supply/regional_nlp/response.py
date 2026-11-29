@@ -232,7 +232,15 @@ class ResponseBlock:
         x, lam_g, lam_x = res["x"], res["lam_g"], res["lam_x"]
         y = np.asarray(self.f_y(x)).ravel()
         Fv = np.asarray(self.f_F(x)).ravel()
-        F = {(a, f): float(Fv[k]) for k, (a, f, r, j, s) in enumerate(self.feeds)}
+        # the feed use per model animal (a member's feeding unit "animal|member" summed into its animal) and, with the
+        # members' rations, per CAPRI activity (self.last_F_members {(animal, member, feed): t})
+        F, Fm = {}, {}
+        for k, (a, f, r, j, s) in enumerate(self.feeds):
+            an, _, m = a.partition("|")
+            F[(an, f)] = F.get((an, f), 0.0) + float(Fv[k])
+            if m:
+                Fm[(an, m, f)] = float(Fv[k])
+        self.last_F_members = Fm or None
         zA = np.zeros(self.m_A)
         for gi, (kind, i, jr, rs) in enumerate(self.gmap):
             l_ = float(lam_g[gi]) / rs
@@ -259,7 +267,8 @@ class ResponseBlock:
         for (a, nut, gi, scale, total) in self.req_rows:
             mu = float(lam_g[gi]) / scale
             if not total:
-                herd = max(float(y[self.act_idx[a]]), 1e-9)
+                pairs = (getattr(self, "feed_units", None) or {}).get(a, (None, None, [(self.act_idx.get(a), 1.0)]))[2]
+                herd = max(float(sum(v_ * y[c_] for c_, v_ in pairs)), 1e-9)
                 mu = mu / herd                              # per unit of the herd's requirement
             req[(a, nut)] = -mu
         info = {"status": res["status"], "iterations": res["iterations"], "n_feed_vars": self.nf,

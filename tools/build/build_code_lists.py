@@ -25,6 +25,8 @@ throughout may follow later). This builder writes:
   capri_data/codes/capri/RS.csv, RU.csv, MS.csv, ... RMS.csv, STOCK_TO_FUEL.csv, PACT_TO_Y.csv, ...
                                        the sets of the year's data (capmod/load_base_data_and_trends.gms, biofuel/
                                               resids.gms; capri_mod/projection/equations/load_base_data_and_trends.py)
+  capri_data/codes/capri/luClass.csv, luJRC.csv, climzone.csv, LUCpos.csv, map_luClass_luJrc.csv, LUC_fromLU_toLU1.csv, ...
+                                       the LULUCF block's sets (capri_mod/environmental/equations/calc_lulucf_carbon.py)
   capri_data/codes/model_commodities.csv the model's 58 market commodities (MARKET_COMMODITIES): code,
                                               capri_code, mapping_source
 
@@ -393,15 +395,42 @@ def main():
     # (envind/ammo.gms with %storgrazInv% off; capri_mod/environmental/equations/ammo_ch4.py)
     for s in ("MDACT", "MACT", "ManuType", "POULTRY", "ani_Liq", "atGrazingExtra"):
         write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.sets, s).items()))
+    # the pesticide module's aggregates (sets.gms l. 4646-4655: under the 5_aggregates stage the damage function's
+    # aggregates pestoAgg and the items bought pesModDis are both pesTSAgg; capri_mod/supply/equations/cal_pesti.py)
+    write(OUT / "capri" / "pesTSAgg.csv", ("code", "text"), list(read_set(a.sets, "pesTSAgg").items()))
     for s, cols in (("pact_to_atModel", ("pact", "atmodel")), ("atModel_to_PACT", ("atmodel", "pact")),
                     ("manuType_to_atModel", ("manutype", "atmodel")), ("ms_to_country", ("ms", "country"))):
         write(OUT / "capri" / f"{s}.csv", cols, pairs(s))
+    # the LULUCF block's sets (envind/lulucf_carbon_decl.gms, sets.gms; capri_mod/environmental/equations/
+    # calc_lulucf_carbon.py): the IPCC land use classes, JRC's land use classes and climate zones, the land transitions
+    # and their classes, the burning gases and their CRF coefficients, the soil items, the crops of the land aggregates
+    for s in ("luClass", "luJRC", "climzone", "LUCpos", "LUC", "noLUC", "noLUCagr", "mainluc", "luClassMain", "luClassAgr",
+              "ghgburn", "crfCarbonBurn", "soil_item", "ghgBioHisBur", "ghgsLulucf", "ghgsLulucfext"):
+        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.sets, s).items()))
+    write(OUT / "capri" / "crfLst.csv", ("code", "text"), list(read_set(a.sets, "crflst").items()))
+    for s, cols in (("map_ghgburn_crfCarbonBurn", ("ghgburn", "crfcarbonburn")), ("luc_to_luClass", ("lucpos", "luclass")),
+                    ("luc_from_luClass", ("lucpos", "luclass")), ("cropC_to_landAgg", ("cols", "landuseagg")),
+                    ("GASrep_TO_GHGS", ("gasrep", "ghgs")), ("carbAgg_TO_GHGS", ("carbagg", "ghgs"))):
+        write(OUT / "capri" / f"{s}.csv", cols, pairs(s))
+    for s, cols in (("map_luClass_luJrc", ("luclass", "lujrc", "level")),
+                    ("LUC_fromLU_toLU1", ("lucpos", "luclass", "luclass1"))):
+        with open(Path(a.sets) / f"{s}.csv", newline="", encoding="utf-8") as fh:
+            write(OUT / "capri" / f"{s}.csv", cols, [(r["d0"], r["d1"], r["d2"]) for r in csv.DictReader(fh)])
     for s, cols in (("STOCK_TO_FUEL", ("xx", "seco_biof")), ("STOCK_TO_BY", ("xx", "byprod")),
                     ("SED_TO_CAK", ("sed", "cak")), ("PACT_TO_Y", ("pact", "o")),
                     # the welfare by product: CAPRI's activities to the market's products (reports/rep_sets.gms l.
                     # 105-122) and its outputs to them (arm/arm_sets.gms l. 683ff), as CAPRI's run built them
                     ("PACT_TO_XX", ("pact", "xx")), ("CAP_TO_TRD", ("rows", "xx"))):
         write(OUT / "capri" / f"{s}.csv", cols, pairs(s))
+    # the carbon balance's sets (reports/def_cbalance.gms l. 23-130; capri_mod/environmental/equations/
+    # calc_cbalance.py) and the crop residues' (envind/cropresidues.gms l. 64-96: OILS, permanentCrops; cropresidues.py):
+    # the products' composition items, the amino and fatty acids, the meat and other animal products, the young
+    # animals and their meat, the products standing in for others, the balance's positions, the tillage options
+    for s in ("CPFA1", "CPFA2", "CPFAdigset", "AmmAcids", "FatAcids", "MEATPR", "OANIPR", "IOYANI", "cbil",
+              "MitiTechTill", "OILS", "permanentCrops"):
+        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.sets, s).items()))
+    write(OUT / "capri" / "Map_prd.csv", ("default_row", "row"), pairs("Map_prd"))
+    write(OUT / "capri" / "IYAniToProd.csv", ("ioyani", "row"), pairs("IYAniToProd"))
     write(OUT / "capri" / "Feed_FeedAggr.csv", ("feed", "feedaggr"), pairs("Feed_FeedAggr"))
     write(OUT / "capri" / "MAACT_TO_REQM.csv", ("maact", "reqm"), pairs("MAACT_TO_REQM"))
     write(OUT / "capri" / "PACT_TO_IO.csv", ("pact", "io"), pairs("PACT_TO_IO"))

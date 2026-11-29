@@ -35,4 +35,4 @@ def test_the_bulls_factor_is_capris_elementary_activities():
     t = pd.read_csv(F30, keep_default_na=False, float_precision="round_trip").set_index(["region", "animal", "item"])
     e30 = 52.4187798863137 * 203.129402299191 + 65.1807208083636 * 304.538179612978
     e17 = 53.2856491691183 * 204.93182621374 + 66.3852901325123 * 307.464378026377
-    assert float(t.at[("DE210000", "BULL", "req_ENNE"), "factor"]) == pytest.approx(e30 / e17, rel=1e-6)
+    assert float(t.at[("DE210000", "BULF", "req_ENNE"), "factor"]) == pytest.approx(e30 / e17, rel=1e-6)

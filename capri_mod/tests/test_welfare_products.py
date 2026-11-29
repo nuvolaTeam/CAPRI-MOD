@@ -13,7 +13,7 @@ def test_the_model_activities_market_products_are_capris():
     from capri_mod.income.welfare_products import cap_to_trd, pact_to_xx
     x = pact_to_xx()
     want = {"SWHE": "WHEA", "DWHE": "WHEA", "CORN": "MAIZ", "SUGB": "SUGA", "PARI": "RICE", "OLIV": "OLIO",
-            "DCOW": "BUTT", "SHGM": "BUTT", "BCOW": "BEEF", "CALV": "BEEF", "HFRS": "BEEF", "BULL": "BEEF",
+            "DCOW": "BUTT", "SHGM": "BUTT", "SCOW": "BEEF", "CALV": "BEEF", "HFRS": "BEEF", "BULF": "BEEF",
             "PIGS": "PORK", "PIGF": "PORK", "LAYS": "EGGS", "BROI": "POUM", "SHGF": "SGMT", "GRAE": "INPE",
             "MAIF": "INPE", "OANI": "INPE", "FALL": "INPE", "OCRO": "INPE"}
     for a, v in want.items():

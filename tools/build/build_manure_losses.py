@@ -39,7 +39,7 @@ sys.path[:0] = [str(_ROOT / "tools" / _d) for _d in ("lib", "build", "run", "che
 #: CAPRI star 3.0 animals -> model animals. The 2030 results report the split activities (dairy cows DCOL / DCOH,
 #: bulls BULL / BULH, heifers HEIL / HEIH, supply/define_activities); the former aggregates (DCOW, BULF, HEIF)
 #: carry no loss rows. Only rows with a loss item count (losses / excretion of the same animals).
-CAPRI_TO_MODEL = {"DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "BCOW", "BULL": "BULL", "BULH": "BULL",
+CAPRI_TO_MODEL = {"DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "SCOW", "BULL": "BULF", "BULH": "BULF",
                   "HEIL": "HFRS", "HEIH": "HFRS", "HEIR": "HFRS",
                   "CAMF": "CALV", "CAFF": "CALV", "CAMR": "CALV", "CAFR": "CALV",
                   "SOWS": "PIGS", "PIGF": "PIGF", "HENS": "LAYS", "POUF": "BROI", "SHGM": "SHGM", "SHGF": "SHGF"}

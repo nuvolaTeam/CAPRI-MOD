@@ -48,7 +48,7 @@ class NLPAbatementBlock:
         # winterCover_, e_minCoverCrops): the share m of UAAR, cost per ha of UAAR (costParLin + pmpParLin) m
         # + 1/2 pmpParSqr m^2 (+ the calibration's linear term), the land not under winter cover as its limit, its
         # BioFix N in the arable residue pool (fertDistCres_), its share in the loss cascade's runoff (RUNSURFN_)
-        self._catc_m = None; self.catc_n = None; self._catc_ncoef = 0.0
+        self._catc_m = None; self.catc_n = None; self._catc_ncoef = 0.0; self._catc_co2 = None
         cs = spec.get("catc")
         if cs:
             zc = ca.SX.sym("catc", 1)
@@ -68,6 +68,7 @@ class NLPAbatementBlock:
                 if lc_:
                     uaaEqu = self._pv(uaa - float(sum(self.xb[j] for j in lc_))) + ca.sum1(y[lc_])
             catc_lev = catcMiti_(uaaEqu, m)
+            self._catc_co2 = (catc_lev, uaaEqu)              # GWPCO2SEQ_'s term (1) (co2seq.py)
             # GHG_Mit_Cost_ on the UAA; winterCover_ with catcMiti_'s area (mitigation.py, premiums.py)
             obj = obj + GHG_Mit_Cost_catc(uaaEqu, self._pv(float(cs["k1"]) + float(cs["lin"]) + dl),
                                           self._pv(0.5 * float(cs["sqr"])), m)
@@ -98,6 +99,13 @@ class NLPAbatementBlock:
             new.append(zc)
             lbx += [float(cs.get("lb", 0.0))]; ubx += [float(cs["ub"])]
             self.abat["catc"] = {"off": nx0, "uaa": uaa, "m0": m0, "land_cols": lc_}
+        # CAPRI's buffer strips along water courses (envind/bufferStrips.gms; buffer_strips.py) and landscape features
+        # (envind/landscape.gms; landscape.py): their columns, cost and rows, and the runoff factors the cascades below
+        # take (self._buff_man, self._buff_syn)
+        obj = self._buffer_block(spec, y, obj, g_rows, lbg, ubg, lbx, ubx, new, nx0)
+        obj = self._biod_block(spec, y, obj, lbx, ubx, new, nx0)
+        self._lscp_block(spec, y, g_rows, lbg, ubg, ubx)
+        obj = self._graz_biochar_block(spec, y, obj, lbx, ubx, new, nx0)
         am = spec.get("amm")
         if am and am.get("techs"):
             techs = [t for t in am["techs"] if t["act"] in self.act_idx and t["smax"] > 0]
@@ -138,11 +146,14 @@ class NLPAbatementBlock:
                     # groups whose effects on one loss add up to more than 1 must not drive it negative. A row for
                     # each loss that can turn negative at the options' maximum shares and is not negative at base.
                     # The cascade is evaluated once per share set (base, current) and its parts reused
-                    L0 = _at.cascade(sub, sh0, w0_)
-                    L1 = _at.cascade(sub, sh, w1_)
+                    # the buffer strips' factor of RUNSURFN_ and APPLN_ (1 without them): current, base, at the
+                    # classes' maximum shares
+                    bm_ = getattr(self, "_buff_man", None) or (1.0, 1.0, 1.0)
+                    L0 = _at.cascade(sub, sh0, w0_, bm_[1])
+                    L1 = _at.cascade(sub, sh, w1_, bm_[0])
                     smx_ = {tt_["tech"]: float(tt_["smax"]) for tt_ in techs if tt_["act"] == a and tt_["key"] == key}
                     shx = {tt["tech"]: smx_.get(tt["tech"], tt["ini"]) for tt in sub["techs"]}
-                    Lx = _at.cascade(sub, shx, 1.0 if _wc_free else float(w0_))
+                    Lx = _at.cascade(sub, shx, 1.0 if _wc_free else float(w0_), bm_[2])
                     for k_, v_ in Lx.items():
                         if k_[1] in ("RunTot", "GasRunTot") or float(v_) >= -1e-12 or float(L0.get(k_, 0.0)) < 0.0:
                             continue
@@ -235,7 +246,7 @@ class NLPAbatementBlock:
         # conservation and no tillage (envind/tillage.gms; abatement._till_spec): the shares v_Miti(cropMiti, tech,
         # CO2SEQ) of the tillage area, TotMit_ with no control, GHG_Mit_Cost_ on the tillage area, NoTill's N2O of
         # mineral N in the loss cascade (GASTOTNETF_, _netf_eff)
-        self._till_n2o = None
+        self._till_n2o = None; self._till_z = None
         ts = spec.get("till")
         if ts and ts.get("techs"):
             from capri_mod.supply.equations.supply_model.mitigation import GHG_Mit_Cost_till
@@ -254,6 +265,7 @@ class NLPAbatementBlock:
             o = nx0 + sum(int(v.shape[0]) for v in new)
             new.append(zt)
             lbx += [0.0] * len(T_); ubx += [float(t["ub"]) for t in T_]
+            self._till_z = ([zt[k_] for k_ in range(len(T_))], L, T_)         # GWPCO2SEQ_'s term (2) (co2seq.py)
             self.abat["till"] = {"off": o, "techs": T_,
                                  "area0": sum(float(self.xb[int(c_)]) for c_ in ts["cols"] if int(c_) < len(self.xb))}
         # urea substitution (envind/ammo_tech.gms; abatement._urea_spec): the share v of the mineral N bought switched
@@ -290,6 +302,8 @@ class NLPAbatementBlock:
             new.append(zl)
             lbx += [0.0]; ubx += [float(ls["m1"])]
             self.abat["legsh"] = {"off": o, "subs0": float(ls["subs0"]), "x0": float(ls["x0"])}
+        # CAPRI's GWPCO2SEQ_ priced by the scenario's GLUC price (supply/regional_nlp/co2seq.py), after every option
+        obj = self._co2seq_block(spec, y, obj)
         if new:
             X = ca.vertcat(X, *new)
         return X, obj
@@ -317,11 +331,18 @@ class NLPAbatementBlock:
             if r is None or a not in self.act_idx or not float(d.get("D", 0.0)) > 0:
                 continue
             ia = self.act_idx[a]
-            tf = {f: float((d.get("fat") or {}).get(f, 0.0)) for f in r.feeds}
-            ks = [k for k, fe in enumerate(self.feeds) if fe[0] == a]
-            fixed = ~np.asarray(r.flex, bool)
-            fat_fix = float(sum(float(r.x0[j]) * tf[f] for j, f in enumerate(r.feeds) if fixed[j]))
-            cf = [tf[self.feeds[k][1]] for k in ks]
+            fat_ = d.get("fat") or {}
+            # the feeding units of the animal: itself, or its members (each with its own ration) at their base
+            # shares of the herd (the linseed option and its fat row stay per animal until the technologies move
+            # to the members)
+            wu = self._unit_weights(a, r)
+            ks = [k for k, fe in enumerate(self.feeds) if fe[0] in wu]
+            fat_fix = 0.0
+            for ku, (w_, r_u) in wu.items():
+                fixed = ~np.asarray(r_u.flex, bool)
+                fat_fix += w_ * float(sum(float(r_u.x0[j]) * float(fat_.get(f, 0.0))
+                                          for j, f in enumerate(r_u.feeds) if fixed[j]))
+            cf = [wu[self.feeds[k][0]][0] * float(fat_.get(self.feeds[k][1], 0.0)) for k in ks]
             fat_h = (ca.dot(self._pv(cf), self._fhv[ks]) if len(ks) > 1
                      else (self._pv(cf[0]) * self._fhv[ks[0]] if ks else 0)) + self._pv(fat_fix)
             D, sh, col = float(d["D"]), float(d["shr"]), int(d["col"])
@@ -343,6 +364,17 @@ class NLPAbatementBlock:
             X = ca.vertcat(X, *new)
         return X, obj
 
+    def _unit_weights(self, a, r):
+        """{feeding unit: (base share of animal a's herd, its ration)}: {a: (1, r)} without members, else each
+        member's x_m0 / X0 with x_m0 = sum v xb over its columns."""
+        units = getattr(self, "feed_units", None) or {}
+        mem = {k: u for k, u in units.items() if u[0] == a and k != a}
+        if not mem:
+            return {a: (1.0, r)}
+        xm = {k: float(sum(v * float(self.xb[c]) for c, v in u[2])) for k, u in mem.items()}
+        W = sum(xm.values())
+        return {k: ((xm[k] / W) if W > 0 else 1.0 / len(xm), mem[k][1]) for k in mem}
+
     def supplement_fat_share(self, x, a):
         """The ration's fat share of animal a at x (SupplementPerc_'s left side: the feed bulks' fat per head and the
         linseed's, over the intake D), or None without the row."""
@@ -358,7 +390,8 @@ class NLPAbatementBlock:
 
     def abatement_outputs(self, x):
         """Shares of the options at x: {"amm": {(act, key, tech): share}, "fert": {tech: share}, "mni": share,
-        "catc": share, "catc_area": 1000 ha, "till": {tech: share}, "urea": share, "legsh": share}."""
+        "catc": share, "catc_area": 1000 ha, "till": {tech: share}, "urea": share, "legsh": share, "buff": {(class,
+        target): share}, "biod": {feature: share}}."""
         out = {}
         a = self.abat.get("amm")
         if a:
@@ -376,6 +409,15 @@ class NLPAbatementBlock:
         t_ = self.abat.get("till")
         if t_:
             out["till"] = {t["name"]: float(x[t_["off"] + k]) for k, t in enumerate(t_["techs"])}
+        b_ = self.buff_outputs(x)
+        if b_:
+            out["buff"] = b_
+        d_ = self.biod_outputs(x)
+        if d_:
+            out["biod"] = d_
+        for k_ in ("graz", "biochar"):
+            if self.abat.get(k_):
+                out[k_] = float(x[self.abat[k_]["off"]])
         u_ = self.abat.get("urea")
         if u_:
             out["urea"] = float(x[u_["off"]])

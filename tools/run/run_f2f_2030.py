@@ -111,6 +111,9 @@ def main():
     warnings.filterwarnings("always", message="CAPRI's crop-group fertiliser allocation")
     # the supply models' welfare table (coupling/reporting.py _welfare_supply): a failure leaves the table out
     warnings.filterwarnings("always", message="welfare: ")
+    # the accounts computed after the run (they warn instead of stopping it)
+    for _m in ("carbon balance failed", "LULUCF accounts failed", "emission tax report failed"):
+        warnings.filterwarnings("always", message=_m)
     sys.path.insert(0, str(ROOT))
     # the run manifest (capri_mod/run_manifest.py): the code, software and every input file the run reads, with its
     # SHA-256; recording starts before the data are read
@@ -396,7 +399,7 @@ def main():
            "genetics": {opt: {"adopting": sum(float(z_) for v in sEU.values()
                                                for (a_, o_), z_ in (getattr(v, "genetics_shift", None) or {}).items() if o_ == opt),
                               "heads": sum(float(v.activities.get(a_, 0.0)) for v in sEU.values()
-                                           for a_ in (("DCOW",) if opt == "genet_yld" else ("BULL", "BCOW", "CALV", "HFRS", "SHGF")))}
+                                           for a_ in (("DCOW",) if opt == "genet_yld" else ("BULF", "SCOW", "CALV", "HFRS", "SHGF")))}
                         for opt in ("genet_yld", "genet_eff")},
            # CAPRI's low-nitrogen feeding (the port of CAPRI's feed options): manure N of the heads adopting / manure N of all heads (base
            # manure N per head of each region and animal), scenario
@@ -411,7 +414,7 @@ def main():
            "supplements": {opt: {"adopting": sum(float(z_) for v in sEU.values()
                                                   for (a_, o_), z_ in (getattr(v, "genetics_shift", None) or {}).items() if o_ == opt),
                                  "heads": sum(float(v.activities.get(a_, 0.0)) for v in sEU.values()
-                                              for a_ in ("DCOW", "BCOW", "BULL", "HFRS", "CALV"))}
+                                              for a_ in ("DCOW", "SCOW", "BULF", "HFRS", "CALV"))}
                            for opt in ("LINE_Tot", "Nitr_Tot")},
            "dairy_split": {"low_shift": sum(float(getattr(v, "dairy_low_shift", 0.0) or 0.0) for v in sEU.values()),
                            "cows": sum(float(v.activities.get("DCOW", 0.0)) for v in sEU.values())},
@@ -427,7 +430,7 @@ def main():
                                                   if k in (((m.data.get("cattle_intensity") or {}).get(r)) or {})),
                                 "heads": sum(float(v.activities.get(k.split(":")[0], 0.0)) for r, v in sEU.items()
                                              if k in (((m.data.get("cattle_intensity") or {}).get(r)) or {}))}
-                            for k in ("BULL", "HFRS", "HFRS:rep", "CALV:male", "CALV:female")},
+                            for k in ("BULF", "HFRS", "HFRS:rep", "CALV:male", "CALV:female")},
            # CAPRI's labour accounts (million hours: LABT, LABF, LABP) and set-aside split (1000 ha; premiums million
            # EUR), EU27 sums (Norway out), baseline and scenario
            "labour": tuple((lambda t: {k: float(t.loc[[r_ for r_ in t.index if _is_eu(str(r_))], k].sum())
@@ -474,6 +477,16 @@ def main():
            "feoga": tuple(({ms: {o: {c: float(v) for c, v in r_.items()} for (_m, o), r_ in g.iterrows()}
                             for ms, g in x["feoga"].groupby(level=0)} if x.get("feoga") is not None else None)
                           for x in (b, s)),
+           # CAPRI's carbon balance and soil carbon sequestration per unit (reports/calc_cbalance.gms, results
+           # ["carbon"]) and the LULUCF block with CO2SEQ (results["lulucf"]), {unit: {item: value}}, base and scenario
+           "carbon": tuple((x["carbon"].to_dict("index") if x.get("carbon") is not None else None) for x in (b, s)),
+           "lulucf": tuple((x["lulucf"].to_dict("index") if x.get("lulucf") is not None else None) for x in (b, s)),
+           # CAPRI's report of the emission taxes (EUR million; capri_mod/income/emission_tax.py), base and scenario
+           "emission_tax": tuple((x["emission_tax"].to_dict("index") if x.get("emission_tax") is not None else None)
+                                 for x in (b, s)),
+           # the market's LULUCF block outside the EU under a GLUC price there (capri_mod/market/lulucf.py)
+           "lulucf_market": tuple((x["lulucf_market"].to_dict("index") if x.get("lulucf_market") is not None else None)
+                                  for x in (b, s)),
            # the farms' profit and the domestic support per member state and market product (results
            # ["welfare_products"], EUR million), base and scenario
            "welfare_products": tuple(({ms: {o: {c: float(v) for c, v in r_.items() if v == v}
@@ -484,6 +497,13 @@ def main():
                               "fert": dict(getattr(v, "fert_tech_shares", None) or {}),
                               # the tillage options' and the urea substitution's shares (21 November 2026)
                               "till": dict(getattr(v, "till_shares", None) or {}),
+                              # the buffer strips' shares, "class|target" (endotech.ghgTechBuff; 28 November 2026)
+                              "buff": {f"{t_}|{g_}": float(x_) for (t_, g_), x_ in
+                                       (getattr(v, "buff_shares", None) or {}).items()},
+                              # the landscape features', rotational grazing's and biochar's shares (ghgTechBiod,
+                              # ghgTechGraz, ghgTechBioChar)
+                              "biod": dict(getattr(v, "biod_shares", None) or {}),
+                              "graz_biochar": dict(getattr(v, "graz_biochar_shares", None) or {}),
                               "urea": getattr(v, "urea_share", None),
                               "legsh": getattr(v, "legsh_share", None),
                               "amm": {f"{a_}|{t_}": float(x_) for (a_, t_), x_ in (getattr(v, "manure_tech_shares", None) or {}).items()},
@@ -498,6 +518,13 @@ def main():
                               "shortfall": (0.0, float(getattr(v, "balance_shortfall", 0.0) or 0.0)),
                               "manure_pool_price": float((getattr((getattr(pmod, "_last_projected_model", None) or m).supply_module.seen, "manure_pool_price", None) or {}).get(reg[:2], 0.0) or 0.0)}
                         for reg, v in s["supply"].items()},
+           # the buffer strips' shares at the base solution, "class|target" (endotech.ghgTechBuff; at their initial
+           # shares where the calibration holds)
+           "buff_base": {reg: {f"{t_}|{g_}": float(x_) for (t_, g_), x_ in (getattr(v, "buff_shares", None) or {}).items()}
+                         for reg, v in b["supply"].items() if getattr(v, "buff_shares", None)},
+           "biod_base": {reg: dict(v.biod_shares) for reg, v in b["supply"].items() if getattr(v, "biod_shares", None)},
+           "graz_biochar_base": {reg: dict(v.graz_biochar_shares) for reg, v in b["supply"].items()
+                                 if getattr(v, "graz_biochar_shares", None)},
            # baseline manure trade per region (t N exported, imported), for the check against CAPRI's MTRADE
            "manure_trade_base": {reg: tuple(float(t_) for t_ in (getattr(v, "manure_trade", None) or (0.0, 0.0)))
                                  for reg, v in b["supply"].items()},

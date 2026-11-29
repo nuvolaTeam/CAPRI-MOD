@@ -1,0 +1,31 @@
+code,text
+CH4ENT,
+CH4MAN,
+CH4RIC,
+EXPPRD,
+CRESID,
+LEACHI,
+EXCRET,
+MTRADE,
+MTRADE_export,
+MTRADE_import,
+RUNANI,
+ANIINT,animal feed intake
+ANIYAI,young animal input
+ANIYAO,young animal output
+ANIRET,retention in animal products
+CO2ANI,animal respiration (CO2)
+VOCMAN,NMVOC emissions from manure management
+CO2MAN,CO2 emissions from manure management
+INPAPP,carbon inputs to soils via manure application
+INPGRA,carbon inputs to soils via manure deposition of grazing animals
+INPLIM,carbon inputs to soils via liming
+RUNSOI,runoff from soils
+CO2PHO,carbon inputs from CO2 via photosynthesis
+CO2SOR,CO2 emissions from soil and root respiration
+EROSOI,C losses from leaching and soil erosion
+CRBSEQ,carbon sequestration in soils
+CH4HIS,
+CO2HIS,
+CO2LIM,
+CO2UREA,

@@ -61,6 +61,14 @@ from capri_mod.supply.regional_nlp.calibration import (  # noqa: E402,F401  the 
     CalibrationBlock)
 from capri_mod.supply.regional_nlp.response import (  # noqa: E402,F401  the parts (moved as they were)
     ResponseBlock)
+from capri_mod.supply.regional_nlp.pesticides import (  # noqa: E402,F401  CAPRI's pesticide module
+    NLPPesticideBlock)
+from capri_mod.supply.regional_nlp.buffer_strips import (  # noqa: E402,F401  CAPRI's buffer strips (DEP-8)
+    NLPBufferStripsBlock)
+from capri_mod.supply.regional_nlp.landscape import (  # noqa: E402,F401  CAPRI's landscape features (DEP-8)
+    NLPLandscapeBlock)
+from capri_mod.supply.regional_nlp.co2seq import (  # noqa: E402,F401  CAPRI's GWPCO2SEQ_ under a GLUC price
+    NLPCo2seqBlock)
 
 
 # the ridge weight of the calibration's multiplier fit (CapriRegionalNLP.calibrate): the setting supply.nlp_cal_ridge
@@ -78,7 +86,7 @@ SOLVE_PROBE = None
 
 
 class CapriRegionalNLP(ProblemBlock, NLPFertilisationBlock, NLPAbatementBlock, CalibrationBlock,
-                       ResponseBlock):
+                       ResponseBlock, NLPPesticideBlock, NLPBufferStripsBlock, NLPLandscapeBlock, NLPCo2seqBlock):
     """One region's supply model in CAPRI's form.
 
     spec: Q, c, A, b (the regional QP, A y <= b), labels (one per row of A), acts (activity names: the first len(acts)
@@ -90,17 +98,23 @@ class CapriRegionalNLP(ProblemBlock, NLPFertilisationBlock, NLPAbatementBlock, C
 
     # ---------------- starting points ----------------
     def start(self, y_cols, per_head=None):
-        """x from column values y (unscaled) and per-head feed {(act, feed): kg/head} (default: the base ration)."""
+        """x from column values y (unscaled) and per-head feed {(unit, feed): kg/head} (default: the base ration; a
+        unit is an animal, or "animal|member" with the member rations)."""
         y_cols = np.asarray(y_cols, float)[:self.n0]
         x = np.zeros(int(self.X.shape[0]))
         x[:self.n0] = y_cols / self.sc
         for k, (a, f, r, j, s) in enumerate(self.feeds):
             v = (per_head or {}).get((a, f))
             x[self.n0 + k] = (float(v) if v is not None else float(r.x0[j])) / s
+        for k_u, (i_, s_h) in (getattr(self, "mem_h", None) or {}).items():
+            # the members' herds at the columns' values (at least 0, their bound)
+            hv = float(sum(float(v_) * float(y_cols[int(c_)]) for c_, v_ in self.feed_units[k_u][2]))
+            x[self.mem_off + i_] = max(hv, 0.0) / s_h
         am = self.abat.get("amm") if getattr(self, "abat", None) else None
         if am:
             for k, t in enumerate(am["techs"]):
                 x[am["off"] + k] = float(t["s0"])                # the options at their base shares
+        x = self.pest_start(x)                                    # the applications at the calibration point
         cc_ = self.abat.get("catc") if getattr(self, "abat", None) else None
         if cc_:
             x[cc_["off"]] = cc_["m0"]                             # winter cover at its base share
@@ -108,6 +122,18 @@ class CapriRegionalNLP(ProblemBlock, NLPFertilisationBlock, NLPAbatementBlock, C
         if tl_:
             for k, t in enumerate(tl_["techs"]):
                 x[tl_["off"] + k] = float(t["m0"])                # the tillage options at their initial shares
+        bf_ = self.abat.get("buff") if getattr(self, "abat", None) else None
+        if bf_:
+            for k, t in enumerate(bf_["techs"]):
+                x[bf_["off"] + k] = float(t["m0"])                # the buffer strips at their initial shares
+        bd_ = self.abat.get("biod") if getattr(self, "abat", None) else None
+        if bd_:
+            for k, t in enumerate(bd_["techs"]):
+                x[bd_["off"] + k] = float(t["m0"])                # the landscape features at their initial shares
+        for k_ in ("graz", "biochar"):
+            o_ = self.abat.get(k_) if getattr(self, "abat", None) else None
+            if o_:
+                x[o_["off"]] = float(o_["m0"])                     # rotational grazing, biochar at their initial shares
         for a, d in (getattr(self, "supp_fat", None) or {}).items():
             # the fat percentage and its slack where SupplementPerc_ holds at the start's ration and linseed
             F = self.supplement_fat_share(x, a)

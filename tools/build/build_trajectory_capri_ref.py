@@ -80,7 +80,9 @@ def main():
         # from this list, so a fresh extract fell back to the components and changed 77 regional factors)
         keep = set(ALL_ACTIVITIES) | {"MAIZ", "TWIN", "SCOW", "HEIF", "HEIR", "SOWS", "HENS", "POUF", "OFAR", "BULF",
                                       "TEXT", "SHGM", "SHGF", "CAMF", "CAFF", "CAMR", "CAFR", "CACR", "ARAC", "FRUN", "GRAS",
-                                      "FALL", "VSET", "DCOL", "DCOH", "BULH", "HEIL", "HEIH", "PIGF", "ROOF"}
+                                      "FALL", "VSET", "DCOL", "DCOH", "BULL", "BULH", "HEIL", "HEIH", "PIGF", "ROOF"}
+        # (CAPRI's BULL, BULF's low final weight activity, listed since the model's bulls took CAPRI's code BULF, 27
+        # November 2026: until then the model's own BULL kept it in)
         rows = [r_ for r_ in rows if r_[1] in keep]
         KEEP.parent.mkdir(parents=True, exist_ok=True)
         write_source(pd.DataFrame(rows, columns=["capri_region", "activity", "item", "year", "value"]), KEEP, index=False)

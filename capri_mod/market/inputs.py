@@ -60,6 +60,7 @@ BUILDERS = {
     "luc_market_priors.csv": "build_luc_market.py",
     "luc_market_classes.csv": "build_luc_market.py",
     "luc_market_shares.csv": "build_luc_market.py",
+    "luc_market_land_bas.csv": "build_luc_market.py",
     "crushing_parameters_{year}.csv": "build_crushing_parameters.py",
     "supply_elas_region.csv": "build_supply_elas_nonEU.py",
     "supply_elas_eu.csv": "build_capri_supply_elas_market.py",

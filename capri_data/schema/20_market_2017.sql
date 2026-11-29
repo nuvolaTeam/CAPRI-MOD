@@ -177,6 +177,17 @@ COMMENT ON TABLE luc_market_shares IS 'CAPRI''s shares linking the market''s lan
 INSERT INTO value_units VALUES
   ('luc_market_shares', 'share', 'U_ratio', 'capri', 'CAPRI p_shFstInSecMrk (the share of source in target)');
 
+-- file: capri_data/2017/market/luc_market_land_bas.csv
+CREATE TABLE luc_market_land_bas (
+    rms VARCHAR NOT NULL REFERENCES rms_to_rm (rms),
+    cols VARCHAR NOT NULL CHECK (cols IN ('FORE', 'ARTIF', 'CROP', 'WETLND', 'GRSLND', 'RESLND', 'GRAS', 'ARAC', 'FRUN')),
+    bas_kha DOUBLE NOT NULL CHECK (bas_kha > 0),
+    PRIMARY KEY (rms, cols)
+);
+COMMENT ON TABLE luc_market_land_bas IS 'CAPRI''s base-period land of the market regions without supply models, DATA(rms, cols, LEVL, BAS) of the UNFCCC classes and GRAS, GRSLND, ARAC, FRUN (the levels the market''s call of envind/calc_lulucf_carbon.gms reads, capmod.gms l. 588), from sim_ini_21730 (tools/build/build_luc_market.py); nonzero levels only';
+INSERT INTO value_units VALUES
+  ('luc_market_land_bas', 'bas_kha', 'U_1000ha', 'capri', 'CAPRI DATA LEVL BAS');
+
 -- rule: every region of the land-use-change estimation has CAPRI's market land block
 SELECT DISTINCT p.rms FROM luc_market_priors p
 WHERE NOT EXISTS (SELECT 1 FROM noneu_land_market l WHERE l.rms = p.rms);

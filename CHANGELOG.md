@@ -642,6 +642,275 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   SREV), the market crops' income now CAPRI's within 5%; the baseline's MGVA 40,034 against CAPRI's 38,358, the fodder
   activities 1,684 above CAPRI's (KNOWN_ISSUES K213, open). K211 stays open for the straw balance alone, slack at
   CAPRI's reference. Tests: test_eaa.py (2), test_water_income.py (1, slow).
+- **CAPRI's market bounds as the default (26-27 November 2026; the project lead, 27 November 01:17: "yes"; register
+  DEP-50, DEP-38, DEP-39):** market.bounds = "capri". (1) CAPRI's second market solve after an infeasible one
+  (arm/simu_market.gms l. 95-145; market_chain.simu_market_widen): the unknowns the semismooth Newton holds at a bound
+  with their paired equation unmet are widened by widen_bounds.gms's rules, the fudge rows switched on where a widened
+  lower bound is at or below 0, and the bounded system solved again; under -90% pork from the fixed point 6 processing
+  cells, their widened lower bounds equal to widen_bounds.gms l. 125-129 by hand (test_supply_system_ad.py, new test).
+  (2) The bounded system's Jacobian from the system's own (each complementarity row depends on its unknown and its
+  equation only): the bounded solve 28.6 s -> 1.7 s. (3) The fixed point's equilibrium kept where it lies within
+  CAPRI's start bounds (market_chain.within_capri_start_bounds, about 8 s); the bounded solve only where a bound is
+  violated. (4) The system no longer kept on the market module after a solve (its CasADi graphs, some GB, were carried
+  by the regional solves' forked workers: a mini-EU run had a worker killed for memory) and sv.bilat_last_r set before
+  the run's first bounded solve. Mini-EU Green Deal pair: no bound violated in its 23 market solves, 920 s (about
+  1,030 s without the bounds; 2,231 s before (2)-(3)); activities, outputs, prices, the environmental tables and the
+  accounts within 4e-6 relative of the run without the bounds, welfare within 8e-5 (Norway's ProfitAgr: the check's
+  evaluation of the market's functions at the same prices moves their lagged state, K147); the inner fertiliser
+  distribution of one scenario region splits its totals differently across the crop groups (its optimum is not unique).
+  The cloud suite of 82c7797 (27 November 2026: 670 passed, 1 failed, one file stopped after 86 minutes) found two
+  faults, fixed in the commit after it: (5) the import prices' and the trade systems' CasADi functions were cached by
+  the commodity's name and Python id, which is reused once an object is freed; a new commodity of the same name at a
+  freed one's address took the stale function with another set of flows (test_capri.py, one region's baseline in a
+  long-lived worker: Slice (start=266, stop=267) out of bounds). The entry now keeps a weak reference to its
+  commodity and is rebuilt when that is gone (test_import_prices_ad.py, new test). (6) The test of the chain against
+  the fixed point compares the unbounded solves, as written before the default changed: market.bounds "none" there
+  (with the bounds, "ipopt" takes CAPRI's second solve, a least-infeasibility IPOPT solve of the whole market, over an
+  hour); 14 passed in 12 minutes on this machine.
+- **K127 and K129 resolved, K219 found, K79 and K196 measured on the full-EU checkpoint (28 November 2026):** K127
+  bisected (the test's sequence at older commits, each with the settings it had): with the market supply function on,
+  the default, the N manure trade under the tax was zero until CAPRI's two directions of trade per region (K164,
+  29ce061) and moves since (911 t at 10d3870; 909 t with the function off, as the test runs); the test's xfail removed.
+  K129: at ddcad70's full-EU Green Deal (the cloud's checkpoint) BG020000 is on CAPRI's branch (fallow 14.3 -> 60.6
+  thousand ha, CAPRI 61.6); K219: 10 of 215 EU regions are more than 10% of their crop area from CAPRI's Green Deal
+  (median 2.6%). K79: October's two-state jumps gone; in the carbon tax RO050000's soya oscillates to the end and
+  CAPRI's rule stops with two rows above 0.05%. K196: the N-surplus dual's median ratio to CAPRI's 0.951 (0.856 at
+  9867411, other settings). The step report now names the run's other stop tests (the inner balances) when CAPRI's
+  verdict alone says stop (capri_mod/runlog.py; test_runlog.py). The buffer strips' cut kept as CAPRI writes it (the
+  project lead, register DEP-8). No run changes.
+- **The pesticide module's crops and income; CAPRI's emission-tax report; LULUCF in the market (29 November
+  2026):** K220: the module left out grain maize and wine (the data's CAPRI codes MAIZ and TWIN, the model's CORN and
+  WINE) and the crops of CAPRI's mean technology T (FLOW, NURS, OCRO, OIND, OOIL, GRAE, GRAI); the loader takes the
+  model's codes and the spec the mean technology; the income takes PLAP out of every crop under the module, as
+  CAPRI's PACT_TO_I (Denmark's Green Deal with supply.pest_disagg "agg5": no PLAP left, 22 crops with the five
+  aggregates, the gross account's difference to the activity-based income 0, the baseline's levels unchanged).
+  CAPRI's report of the emission taxes (reports/sol_simy.gms l. 1728-1751, def_indic.gms l. 96-102; capri_mod/income/
+  emission_tax.py, block emission_tax): the tax, the allowance and the net tax on GWPA and GLUC, the member states'
+  sums, the EAAG rows, ProfitAgrNetTax (welfare.gms l. 851-855: less GWPA's net tax; the GLUC tax an item apart, as
+  CAPRI's); the allowance's reference a scenario field, emission_tax_reference ("none", CAPRI's carbon-tax files;
+  "baseline", its Green Deal file's reference run); the setting income.emission_tax_gwp: "capri", CAPRI's report as
+  coded, whose factor p_globWarmPot + 1 is 2 on GWPA and GLUC with the GHG options on (envind/gascoeff.gms l. 508),
+  twice the tax the supply model's objective charges, or "supply_model", the objective's (a question for the project
+  lead). K221: with biochar on the scenario's carbon balance failed silently (two shapes of biochar_option.csv under
+  one cache key); fixed, and the accounts' warnings name the failing line. LULUCF in the market (plans/lulucf/
+  LULUCF_MARKET_PLAN.md in the developer notes): CAPRI's lulucf_market block for the market regions without supply
+  models (arm/market_model.gms l. 2001-2372; capri_mod/market/equations/market_model/lulucf.py, market/lulucf.py),
+  the coefficients from the market's call of calc_lulucf_carbon (the base land luc_market_land_bas.csv, by
+  tools/build/build_luc_market.py), the GLUC cost per ha in the land rents (rentFromProdpriceLand_,
+  rentForForeOlndArtif_), at its fixed point with the land per market region in each land solve (register DEP-44:
+  Newton's method on the cost, with a continuation along the price where it does not settle from the latest cost; a
+  plain iteration swings, Brazil at EUR 10 per t; the land solve split per region in market/land_market.py, moved out
+  of supply.py, bit-identical without a price; a warning where the land falls below CAPRI's v_land.lo; beyond CAPRI
+  and experimental, market.lulucf_cost_form "marginal", each land type's marginal GLUC with CAPRI's total cost, not
+  recommended as it stands: register BEYOND-14), under the scenario's lur_tax_non_eu or CAPRI's Green Deal file's
+  rule (the shocks' mitisec "lulu" or "aglu": the LULUCF price 2.5% of the agricultural one, lulucf_price_share, the
+  market regions' at the buy-in's share; pol_input/greendeal/oth_pol.gms l. 70-83, 183-200, 307) (CAPRI's p_carbonTax(rmsnosup, "GLUC"), 0 by default: as coded no CAPRI star 3.0 file sets
+  it); checked at CAPRI's 2030 reference (capri_data/validation/lulucf_market_2030, built from the raw set's dataOut by
+  tools/build/build_lulucf_market_validation.py): the soil carbon CO2 and N2O and the burning equal CAPRI's reported
+  items in every region (within 1e-9), CO2BIO within 7% and the histosols' CO2 and CH4 within 15%, the forms of
+  CAPRI's report (sol_market's calc_lulucf_carbon call) and its market rows differing there.
+- **K222: the market's land-use-change Newton no longer stalls on its objective's round-off (29 November 2026):**
+  where Phi's decrease along the step is below its round-off the full step is taken if it lowers the balances'
+  residual (capri_mod/market/luc.py solve_region); before, the line search ran to the iteration limit with the
+  balances at up to 1e-2 thousand ha (AFR_LDC at its calibration land). Without a price the rents and land are
+  unchanged; 1,300 of 8,092 transitions at four price sets move by at most 4e-7 of themselves.
+- **K217: the histosol shares of Albania and Bosnia as CAPMOD's (28 November 2026):** CAPMOD's supply call has no
+  FAO peat share (calc_lulucf_carbon.gms l. 851 kills p_peatsh after the market model's call, which runs first), so the
+  Western Balkans' fallback is p_peatsh_def / 100: 0.0006 for Albania and Bosnia, where tools/build/build_histosol.py
+  had FAO's 0.00049 and 0.00143. The builder follows CAPMOD's sequence; histosol.csv rebuilt (only AL000000 and
+  BA000000 change: shares, CO2HIS, CH4HIS, N2OHIS per ha, the fallowing's calibration); all 250 units now equal CAPMOD's
+  file and the LULUCF port's coefficients, and CAPRI's Green Deal reference (dataOut N2OHIS of AL and BA 0.0122571 kg
+  per ha of ARAB; CAPRI's supply-only calibration run, which has no market call, keeps FAO's: test_capri.py's histosol
+  test re-anchored on the reference). Test: test_lulucf_parameters.py (1 new).
+- **K218: the fertiliser priors' slack at CAPRI's size (28 November 2026):** CAPRI's Green Deal group frees the slack
+  of the priors' partial derivative (v_fertDistPartialSlack, set_fert_priors.gms l. 773-782) for flows with a prior
+  mode below 5e-3 and gives the listed (region, group) pairs +-(mode + 0.1); the settings
+  fertiliser.partial_slack_tiny_t and partial_slack_listed_add_t had 5 and 100 t, reading these as 1000 t. They are t
+  (v_fertDist is in t, fert_dist_results.gms l. 389; priMode = kg/ha x 1000 ha; sim_ini's priMode of IT31's manure N to
+  barley 0.2188 = the model's mode): now 0.005 and 0.1. Found by DEP-10 item 11's trace: IT31's first Green Deal solve
+  failed (2728 iterations), with CAPRI's sizes it solves in 227 without an exemption. In the ES51 + IT31 Green Deal
+  pair no relaxation is left (before: ES51 "duals", IT31 "caps:SUGB"); prices within 6.1e-6, activities within 0.3%
+  but IT31's sugar beet (8.2 -> 5.8 ha), the fertiliser allocation of the small groups moved (IT31's barley mineral N
+  0.14 -> 96.2 kg/ha, CAPRI's step 96.3). The baseline is unchanged. In the 20-unit pair the allocations of PT18,
+  NL22 and HU22 move (PT18's sugar beet mineral N 24.2 -> 75.5 kg/ha, CAPRI's 90.8), prices within 6.0e-7; NL22
+  needed the inner duals widened once at 10898e7, not at 8dca08e (its groups' split is not unique: the solve's
+  path). Tests: test_capri.py (1 new),
+  test_assignments_a5.py. Also corrected: inner_fert.py's docstring said the model writes CAPRI's normalized first-order
+  condition; CAPRI's switch p_useNormalizedFertDistInFOC is 0 (the model's row is CAPRI's x the mode).
+- **DEP-37: ProcFudge_ per behavioural region in the other products' processing (28 November 2026):** CAPRI's
+  ProcNQ_ and ProcFudge_ are per RMS (arm/market_model.gms l. 1140-1163); the crushing had them per RMS, the other
+  products' processing per model region (the EU's two blocks sum its 26 member-state regions; MED, MER_OTH, URUPAR and WBA several
+  RMS each), so an RMS whose ProcNQ_ falls below 0 was carried by the cell's sum. Now the sum over the cell's RMS of
+  ProcFudge_ on each RMS's share of the base (processing_ad.proc_nq_function, the parameters' rms_q0). At the full-EU
+  Green Deal checkpoint's EU prices (a diagnostic with the market price ratios) 2 of 537 EU member state x product
+  cells cross 0: Malta's apples and Greece's wine. ProcFudge_ stays always on (CAPRI's after the widening; the same
+  outcome to 1e-5 of the base). The 20-unit Green Deal pair (8dca08e against 10898e7): activities and prices within
+  3e-12 (the per-RMS terms' 1e-11; at that pair's prices no RMS's processing reaches 0). Tests:
+  test_processing_ad.py (1 new).
+- **CAPRI's carbon balance and soil carbon sequestration, CO2SEQ (28 November 2026; register K189):**
+  reports/calc_cbalance.gms with CAPRI's approach B (%CarbSeqApp% = B: the century model's slopes on the change of the
+  residues' and the manure's carbon input against CAPREG's 2017 balance, over max(20, simulation - base year)), one
+  function per statement in capri_mod/environmental/equations/calc_cbalance.py (the products' composition and carbon
+  contents, the feeds' and the young animals' carbon, the respiration per MJ of net energy, the dry matter and energy
+  contents, CAPREG's base, the animals' carbon excreted, the manure trade's, manure management's methane and CO2,
+  the housing runoff, the grazing and applied inputs, the residues, the options' sequestration per ha and their terms
+  in CO2SEQ, GROF CO2SEQ, the remaining cropland's and grassland's CO2SOI), the crop residues of envind/cropresidues.gms
+  (IPCC 2006 table 11.2, its fills and adjustments) in equations/cropresidues.py, run in CAPRI's order by
+  capri_mod/environmental/carbon_balance.py region_balance. The data: tools/build/build_carbon_balance.py from
+  sim_ini_21730 (CAPRI's code tables after def_cbalance.gms, the century model's, IPCC's table, MITERRA's manure
+  shares and runoff of 2030, DATA at "Y") and CAPREG's res_17<CC>.gdx (CRESID, INPGRA, INPAPP, UAAR); capri_data/2017/
+  environment/carbon_*.csv, capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residues_2030.csv,
+  carbon_dm_energy_2030.csv, manure_n_shares_2030.csv; CAPRI's sets of the balance in capri_data/codes/capri
+  (tools/build/build_code_lists.py). Checked at CAPRI's 2030 reference solution, every EU regional unit (250), from its
+  levels, rations, young animals, manure methane and N, the member states' feed use, straw and manure trade: the
+  carbon per head of every animal, EXCRET, MTRADE, CH4MAN, CO2MAN, RUNANI, INPGRA, INPAPP, CRESID, CO2SEQ per crop,
+  GROF CO2SEQ and CO2SOI of CRPCRP and GRSGRS within 2.4e-13 of CAPRI's reported values
+  (tools/check/check_calc_cbalance.py; on the way the default products of Map_prd needed every ROWS element: sugar
+  takes molasses' composition). Two of CAPRI's statements look like errors, ported as written (KNOWN_ISSUES K189).
+  In the run's results (block carbon, per regional unit; the lulucf block's CO2SEQ, its CO2SOI and GLUC with it):
+  capri_mod/environmental/carbon_report.py takes the year's items at the run's solution as CAPRI's %carbstep% 2 does
+  after the market (reports/sol_simy.gms l. 2682-2684): the crops' levels and UAAR, the residues at the scenario's
+  yields of the year, the model's animals split into CAPRI's by their levels at "Y" (the project lead's choice until
+  the cattle's members are in the model), each with its model animal's ration and manure N per head and its own young
+  animals, the accounts' manure methane, the manure trade, the straw, the member states' feed use from the market's
+  solution (MarketModule ev.feed_now_ms, the project lead's choice) and the fodder from the units' rations, the LUC
+  estimation's remaining cropland and grassland; with the Green Deal group or an emission tax (CAPRI's
+  %ghgAbatement%) the winter cover's, the tillage options' and the legume share's terms (the winter cover's initial
+  share: CAPRI's cover_crops.gms l. 309-349 in capri_mod/supply/equations/cover_crops.py, wintercov_inishare_2030.csv;
+  the legume share's sequestration: envind/leg_share.gms l. 80-83, leg_share.othImpact_CO2SEQ_LegSh). Departures
+  (the inputs, not the statements): the members' rations and manure N per head their model animal's, the straw per
+  ha the year's at "Y". The winter cover's initial share with CAPRI's EFA 2015 catch-crop areas (dat/envind/ccEfa.gdx,
+  the project lead's file of 28 November 2026; its extract capri_data/sources/raw/capri/dat/envind/ccEfa.parquet; the
+  same 134 values as the gdxdump ccEfa.csv uploaded on 7 November, which the extractors had stopped writing on 29
+  October as read by no code): at CAPRI's Green Deal step the winter cover term of CO2SEQ (a non-grass crop's CO2SEQ
+  less GRAE's) equals CAPRI's in all 220 units that have it within 1.1e-6 (49 units off with SAPM's share alone). The 20-unit Green Deal pair (3cf546d against 8dca08e, the same units): every result equal at rtol 0 but the
+  run's metadata and the two new blocks; the base's EXCRET and INPGRA within 2.6% of CAPRI's reference in the 19 EU
+  units, CRESID within 7% in 16 (AT330000 43% below, IR010000 30%, PT180000 16%: the model's own 2030 levels),
+  INPAPP -46% to +40% (the units' manure trade and straw); GROF CO2SEQ's change in the step (check only, CAPRI's step res_2_1730greendeal_lnds8_..._oth00defaultA):
+  the same sign in 17 of 19 units, within 20% in 9, the 19 units' sum +1,800 against CAPRI's +1,596 (1000 t CO2);
+  opposite in RO040000 and IR010000. The run pickle keeps both blocks (tools/run/run_f2f_2030.py, {unit: {item:
+  value}}). Tests: test_calc_cbalance.py (10).
+- **The premium cut of a region without a ceiling above EPS (28 November 2026; register K140):** prmcut.gms l. 203-219
+  leave such a region's CEILCUT at its reset 0, which p_premPaym does not take, so its units take the cut of the level
+  above (l. 226-250); the port gave it a cut of 1 (capri_mod/policy/equations/prmcut.py p_premData_CEILCUT). Ile-de-
+  France (FR100000, LFA ceiling -0.00015 million EUR) now takes France's cut 0.634 and Midi-Pyrenees (FR230000, -0.00012)
+  its NUTS 1 region's 0.5925: their 28 effective LFA premiums equal CAPRI's 2030 reference within 1.1e-8; no other
+  premium of the ported schemes moves (all EU units at the trend levels). The 2030 premiums rebuilt
+  (capri_cap_premium_2030.csv: Ile-de-France's crops 3% lower). The 0.984 CAPRI reports as France's CEILCUT is
+  reports/aggreg_pp.gms's, from the effective payments, not prmcut's. Tests: test_premium_cut.py (1 new).
+- **CAPRI's LULUCF report (28 November 2026; register K189):** the statements of calc_lulucf_carbon.gms's report
+  call (reports/sol_simy.gms l. 1684-1700), from which CAPRI's reported LULUCF items come:
+  capri_mod/environmental/equations/calc_lulucf_carbon_report.py (the totals by source, IPCC and CRF, the per-ha
+  values, the data cube CAPRI reports: IPCC's, forest management's biomass and the burning from the CRF, the forest
+  correction factors; GLUC, GCO2, the GROF totals) and environmental/lulucf.py report_call. Checked at CAPRI's own 2030
+  reference: CO2BIO, CO2BIOfrom, CO2BIOto, CO2SOI, N2OSOI, the burning, CO2HIS, CH4HIS and GLUC equal CAPRI's
+  reported GROF items in all 26 member states within 1e-12 (CO2SOI and GLUC with CAPRI's CO2SEQ, which its report adds
+  on the remaining cropland and grassland: reports/calc_cbalance.gms, not yet ported). In the run's results: the block
+  "lulucf" per unit and the EU (results_items.csv: CAPRI's DATA(RU, "GROF", gas)), from each unit's LUC estimation at
+  its solution, its land types and its idled histosols (v_Miti = the idled area over CAPRI's histosol area of
+  idleHisto_), without CO2SEQ. Tests: test_lulucf_report.py (13).
+- **The LULUCF rows of CAPRI's supply model (28 November 2026; register K189):** capri_mod/supply/equations/
+  supply_model/lulucf.py, CAPRI's compiled forms (%debugBIOSOIEqu% is on in supply_model.gms l. 66: the per-transition
+  rows GWPCO2BIOlucpos_, GWPCO2SOIlucpos_): LANDSHARE_, bioMassPerHa_, GWPCO2BIO_, socGrslnd_, SOCFactor_,
+  GWPCO2SOI_, GWPN2OSOI_, the burning, GWPCO2HIS_, GWPCH4HIS_, GWPLUC_; capri_mod/environmental/lulucf.py the
+  coefficients' supply call for the model's units (r_ragg their member state) and the rows per unit at a solution, the
+  variables CAPRI fixes held at the coefficients (set_miti_bounds.gms l. 755-784). COCO2's forest correction factors
+  (tools/build/build_lulucf_corf.py -> capri_data/2017/environment/lulucf_corf_coco2.csv) and CAPRI's average at the
+  simulation year (prep_lulucf_carbon.gms l. 204-205: over 2015-2019, divided by 5, the missing 2019 as 0, so 4/5 of
+  COCO2's factor; the same rule gives 10,019 of the CRF file's "Y" values). Checked at CAPRI's own 2030 reference
+  (its transitions and land in luc_2030.csv, summed per member state, against capri_gd_effect.csv): CO2HIS, CH4HIS,
+  the burning, N2OSOI and CO2SOI (CAPRI's reported CO2SOI includes CO2SEQ) equal in all 26 member states within 1e-12;
+  CO2BIO in 9, within 0.94% elsewhere: CAPRI reports from its report call of calc_lulucf_carbon (reports/sol_simy.gms
+  l. 1684-1720), which weights cropland's and grassland's biomass with the class's climate shares, the row with the JRC
+  classes' (a point for the project lead). The LULUCF inputs renamed *_2030.csv (the data layout's year rule). Found
+  on the way: K217 (the histosol shares of Albania and Bosnia). Not yet in the run's accounts. Tests:
+  test_lulucf_rows.py (8).
+- **The LULUCF block's inputs and coefficients in CAPRI's form (28 November 2026; register K189, the project lead's
+  order of 27 November 21:59):** (1) CAPMOD's 8 LULUCF inputs (capmod.gms l. 592, 797: lulucf_parameter_sup.gdx and
+  _mrk.gdx, sent by the project lead) as CSV (tools/build/build_lulucf_parameters.py -> environment/lulucf_*_2030.csv, the
+  union of the two files, which agree on every common key). (2) envind/calc_lulucf_carbon.gms's per-hectare parameters
+  (capri_mod/environmental/equations/calc_lulucf_carbon.py, one function per CAPRI statement block): the climate
+  shares, the land use shares, the biomass stocks and CO2 per ha, forest management's CO2, the forest correction
+  factors, the soil organic carbon and its stock change factors, the burning and the histosols' gases; CAPRI's LULUCF
+  sets as code lists (tools/build/build_code_lists.py). Checked against CAPRI's run: the 45 market regions' derived
+  values in sim_ini_21730 (p_sharClimLuJRC 3,012, p_soilCarbon 3,085, p_SOCfactor 1,008, p_BioHisBur 668 records)
+  from the market file's inputs, every record equal within 6.4e-16 relative (tools/check/check_calc_lulucf_carbon.py).
+  GAMS's assignments read the assigned symbol's values from before the statement; the any_lu completion reproduces
+  CAPRI's records only so. Not yet used by the model's run (the LULUCF rows as accounts are the next step). A point for
+  the project lead: CAPRI converts the histosols' CH4 factors with 44/12. Tests: test_lulucf_parameters.py (9),
+  test_calc_lulucf_carbon.py (10).
+- **K216: NECR's 2030 premium (28 November 2026):** CAPRI's 2030 reference pays NECR a premium in 119 units (51.69 EUR
+  million in the model's 2017 money; Denmark 233.94 per ha), which the model's 2030 premiums had left out (they took
+  the 2017 table's columns). NECR's column at 2030 and its scheme shares rebuilt; NECR is fixed, so only its income and
+  the premium accounts change. The 2017 builders and labour_coef leave NECR out, as CAPRI's data have none there.
+- **K215: the 2017 young-animal tables' base net exports with the suckler cows and heifers (28 November 2026):**
+  tools/build/build_young_animals.py read the raw herd table (CAPRI's SCOW, HEIF) by the model's names, so those heads
+  were 0 in base_net_export; read by the table's columns now. The field is read by no model code: no run changes.
+- **K214: the builders' fallback units a fixed list (27 November 2026):** the EU-wide fallbacks, medians and averages of
+  five builders are taken over the units of the EU and Norway (tools/lib/_model_regions.FALLBACK_UNITS), as decided on
+  4 November 2026; the list was read from the setting run.supply_countries_outside_eu, so CAPRI's 250 units, its default
+  since 24 November, would have moved them on a rebuild (CAPRI's reference trajectory: 136 of 143 EU growth factors).
+  No data file had been rebuilt since; the five builders rebuild their files unchanged. No run changes.
+- **CAPRI's new energy crops (NECR) as a model crop (27 November 2026; the project lead: "Do NECR now"; register DEP-9,
+  KNOWN_ISSUES K138):** a fixed crop on permanent land (CAPRI's MFCACT, sets.gms l. 131-143), with no base-year level
+  (CAPREG has none in any country) and its level and output at the simulation year CAPRI's, which its trend projection
+  sets (capmod/load_base_data_and_trends.gms l. 337-341, 598-599; sim_ini_21730's DATA(RU, NECR, LEVL | OCRO, "Y"):
+  tools/build/build_necr_2030.py -> necr_2030.csv, 119 units, 251.4 thousand ha in the EU; ProjectionModule.DATA_NECR_Y
+  with CAPRI's 2030 reference as the trajectory); its one output OCRO at OCRO's unit value (PACT_TO_Y NECR.OCRO,
+  sets.gms l. 5411; region_build.UVAG_PACT_TO_Y); no inputs (CAPRI's PACT_TO_I rows carry no data at "Y"); its nutrient
+  coefficients CAPRI's 2030 reference's, already in the 2030 environment data. Until now its area sat in the land data
+  as idle permanent-crop land, outside the UAA and the accounts. Denmark's 2030 baseline: the activities unchanged
+  (2e-7); the UAA 2,659.48 kha, CAPRI's UAAR (99.6 below before); OCRO's gross production 128.58 kt, CAPRI's (103.69
+  before); the EAA's gross output +35.2 EUR million. Seven units' Green Deal pair (DK, AT12, DE21, FR21, ES41, PL41,
+  IT32): the baseline's activities within 1.6e-6 of the run without NECR; the Green Deal step's activities within
+  0.15% and its prices within 1.1% (its targets are shares of the UAA, which now includes NECR: Denmark's organic
+  area +10.1 thousand ha). Test: test_necr.py (3).
+- **The carbon tax scenario cites CAPRI's carbtax50_endotech_set14td.gms (27 November 2026, the project lead):** the
+  file of CAPRI's EUR 50 tax on the Green Deal reference's CAP policy (pol_input/cap_after_2014/ref.gms, as
+  pol_input/greendeal/ref.gms l. 23); carbtax50_endotech_set12.gms builds on mtr_rd.gms. The tax is the same; the
+  scenario keeps the Green Deal reference's mitigation options, and its note records where the file's own list
+  differs (l. 188). No run changes.
+- **CAPRI's pesticide module, its agg5 stage (25-27 November 2026; register DEP-51, DEP-59 to DEP-62; the project
+  lead's choice of 26 November: CAPREG's p_pestPar read, pest_cor.gms not ported):** setting supply.pest_disagg
+  ("none", CAPRI's default; "agg5"). (1) The data: CAPREG's 2017 applications of the five aggregates (g per ha), their
+  unit values (EUR per kg) and maxDamage (tools/build/build_pesticides_2017.py; code list pesTSAgg). (2) CAPRI's
+  calibration at 2030 (supply/cal_pesti.gms, capri_mod/supply/equations/cal_pesti.py): the yield's value without
+  damage, the marginal fertiliser cost, the price-damage ratio, the power and linear damage functions, cell by cell
+  in CAPRI's loop, with CAPRI's test of it (pesti_test.py; tools/build/build_pesticide_calibration_2030.py ->
+  pesticide_margins_2030.csv, pesticide_par_2030.csv). (3) The supply model: the yield factor yldPestFac_ on the
+  crops' output, the fodder balances, the nutrient need (on DATA(crop, FNUT)'s part), the residues and the N surplus
+  rows (CRESID, EXPPRD, BIOFIX), the regional use rows pestiUse_ and pestiTot_ with v_pestiQuantReg's bounds and the
+  quota of a quota scenario (define_inputs.gms l. 141-166), the emission tax on the residues' and fixation's N2O the
+  yield factor moves; the accounts take the solve's yield factors. (4) The applications as CAPRI's runs have them
+  (setting supply.pest_applications, "exogenous" the default): CAPRI's reference policy files fix them
+  (pol_input/cap_after_2023/ref.gms l. 21-23: "otherwise supply is unstable"; set_supply_bounds.gms l. 180-189), a
+  scenario moves them by a change factor (define_inputs.gms l. 117-136): the Green Deal's from PLAP's target and the
+  organic area's (conventional_io.gms l. 128-134, organic_io.gms l. 74-76), with no separate yield loss and PLAP's
+  change 0 under the module; "endogenous" leaves the calibrated cells free. (5) CAPRI's fixation N2O (GWPN2OFIX_) in
+  the accounts on CAPRI's report basis (envind/gases.gms l. 600-616: the reported NITF x BioFix x the need
+  multiplier), outside GN2O and the tax as in CAPRI (register DEP-8): Denmark's 139.41 kt CO2-eq at the base, CAPRI's.
+  Two possible CAPRI errors followed as coded and reported to the project lead: the organic cut to the pesticides
+  counted twice (20% target and 10% organic: x 0.72, not x 0.80), and the organic yield gap x 0.45 with the module
+  where the comment implies 0.55 (organic_area.gms l. 182-186). Checked on seven units' Green Deal pair (DK, AT12,
+  DE21, FR21, ES41, PL41, IT32; 24 iterations each, no non-optimal regional solve): the baseline with the module equals
+  the one without to 4e-8 (levels and outputs); in the Green Deal step, yields with the module against without: soft
+  wheat -7.6% against -5.6%, barley -10.5% against -8.8%, sugar beet -12.3% against -7.8%, grain maize -11.2% against
+  -11.7%. CAPRI's Green Deal result ran with the module off. Tests: test_pesti_supply.py and the calibration's tests.
+- **The UK, the Western Balkans and Turkey on the GUI's maps (27 November 2026, the project lead: the scenario
+  comparison's map of the regional units did not show the UK; "do the same" for the Western Balkans and Turkey):** the
+  NUTS-2024 table (capri_data/codes/capri_units_nuts2024.csv) links the EU's and Norway's units only, the UK is not in
+  NUTS 2024, and CAPRI's Green Deal extract kept only the member states, so the comparison's regional table dropped
+  those 29 units on both sides. Now: one shape per unit (capri_gradio/geo/build_units_outside_nuts2024.py ->
+  units_outside_nuts2024.csv; Eurostat GISCO, 1:20 million): the UK's NUTS-1 regions of NUTS 2021, London joined to the
+  South East as CAPRI's UKJ00000 holds both (capdis/sets/sets.gms l. 2640-2641); the Western Balkans' countries (NUTS
+  2024 level 0); Turkey's NUTS-1 regions (NUTS 2024 level 1), in place of the NUTS-2 shapes they cover. One shape per
+  unit, so no split by area weights (Eurostat has no UAA by region for these countries). The GUI's mapping and
+  boundaries add them (results_data.nuts_mapping, nuts_geometry; capri_mod/nuts_reporting.py and the NUTS-2024 table
+  unchanged); CAPRI's levels of the same Green Deal pair for those units in
+  capri_data/validation/greendeal_2030/capri_gd_effect_outside_eu.csv (tools/build/extract_capri_gd_pair.py; the member
+  states' file unchanged to the byte). The comparison's scatter and correlation stay on the EU's units. A check on the
+  Space's Green Deal run (88c2e99e3db9): the 29 units on both maps; the UK's GRAI +4.1% to +5.4% here against CAPRI's
+  +8.0% to +11.0%. Test: test_results_browser.py (1).
 - **The split of the large modules (26 November 2026; the plan of 25 November, the project lead: modules over 1,000
   lines into parts with names a reader understands):** each large file stays as the main file, slim, with its entry
   points, and re-exports every name its parts define, so no import elsewhere changes; the code moved as it was (the

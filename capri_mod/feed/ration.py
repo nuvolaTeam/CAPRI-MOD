@@ -51,7 +51,7 @@ FEED_ELAS = {"FGRA": -10.0, "FMAI": -10.0, "FOFA": -10.0, "FROO": -10.0, "FCOM":
 #: CAPRI's data-driven rules are applied in share_rules through ctx: the maximum 'other' feed share from the
 #: member state's feed balance (foth_max) and the minimum fibre-rich shares from the region's fodder energy
 #: shares (fibre_share x _FIBRE_FACTOR).
-_RUMI = ("DCOW", "BCOW", "BULL", "HFRS", "CALV", "SHGM", "SHGF")
+_RUMI = ("DCOW", "SCOW", "BULF", "HFRS", "CALV", "SHGM", "SHGF")
 _NRUMI = ("PIGS", "PIGF", "BROI", "LAYS")
 _FODDI = ("FGRA", "FMAI", "FOFA", "FROO", "FCOM", "FSGM", "FSTR")
 
@@ -83,13 +83,13 @@ def share_rules(act: str, ctx: dict | None = None) -> dict:
         setr("FPRO", hi=0.3 if act == "PIGS" else 0.2); setr("FCER", lo=0.6); setr("FENE", lo=0.05, hi=0.15)
         for f in _FODDI:
             setr(f, hi=0.0)
-    if act in ("DCOW", "BULL", "CALV"):
+    if act in ("DCOW", "BULF", "CALV"):
         setr("FCER", lo=0.20); setr("FPRO", lo=0.10)
     if act == "HFRS":
         setr("FCER", lo=0.05); setr("FPRO", lo=0.05)
-    if act == "BCOW":
+    if act == "SCOW":
         setr("FCER", lo=0.05)
-    setr("FOTH", lo=0.001 if act in ("SHGM", "SHGF", "BCOW") else 0.005)
+    setr("FOTH", lo=0.001 if act in ("SHGM", "SHGF", "SCOW") else 0.005)
     # --- data-driven rules
     fs = ctx.get("fibre_share") or {}
     if act in _FIBRE_FACTOR and fs:
@@ -103,9 +103,9 @@ def share_rules(act: str, ctx: dict | None = None) -> dict:
             a, b = r.get(f, (0.0, 1.0)); r[f] = (a, min(b, 0.20))
     if act == "CALV":
         setr("FMIL", lo=0.05); setr("FCOM", lo=0.10, hi=1.0)
-    elif act in ("BULL", "HFRS"):
+    elif act in ("BULF", "HFRS"):
         setr("FCOM", hi=0.01)
-    elif act in ("DCOW", "BCOW"):
+    elif act in ("DCOW", "SCOW"):
         setr("FCOM", hi=0.0)
     if act not in ("SHGM", "SHGF"):
         setr("FSGM", hi=0.0)
@@ -231,6 +231,7 @@ class RationModel:
         by = _base_year()                                                     # the run's base year (K52f)
         raw = read_feed_rations(root / by / "feed" / f"feed_ration_{by}.csv")      # a missing file stops the run
         self.rations = {}
+        self.recs = {}                  # the records the rations were calibrated from (member_rations)
         ctx = self._contexts(root, raw)
         scale = scale or {}
         price_scale = price_scale or {}
@@ -284,6 +285,7 @@ class RationModel:
                 rec = dict(rec, _act=act, _ctx=ctx.get(reg))
                 rec["_region"] = reg
                 rec.setdefault("_act", act)
+                self.recs[(reg, act)] = rec
                 self.rations[(reg, act)] = Ration(rec, pc)
 
     @staticmethod
@@ -362,6 +364,28 @@ def rations_by_region(rm: RationModel) -> dict:
     return out
 
 
+def member_inputs_by_region(rm: RationModel, data) -> dict:
+    """{region: {animal: {"rec", "profile", "slop", "pc"}}}: what the cattle members' rations of a run are made from
+    (member_rations, at the regional model's own base member shares): the model animal's ration record (rm.recs), the
+    members' profile data["ration_members"][(region, animal)] {member: {item: rel}} (capri_mod/projection:
+    supply.cattle_member_terms), CAPRI's slopes data["feed_slope_members"] {(region, member): {feed: SLOP}} and the
+    cereal price; {} without the profiles. Animals with fewer than two members are left out."""
+    d = data if isinstance(data, dict) else {}
+    prof = d.get("ration_members")
+    if not prof:
+        return {}
+    sl = d.get("feed_slope_members") or {}
+    out = {}
+    for key, mem in prof.items():
+        rec = rm.recs.get(key)
+        if rec is None or len(mem) < 2:
+            continue
+        reg, act = key
+        out.setdefault(reg, {})[act] = {"rec": rec, "profile": mem, "slop": {m: sl.get((reg, m), {}) for m in mem},
+                                        "pc": float(rec["price"].get("FCER", 0.0))}
+    return out
+
+
 def feed_prices_by_region(rm: RationModel, bulk_ratio=None) -> dict:
     """{region: {animal: feed price vector}} at the member states' feed bulk price ratios (CAPRI feedBlkPrice_;
     bulk_ratio {(member state, bulk): ratio}, None: base prices)."""
@@ -372,3 +396,70 @@ def feed_prices_by_region(rm: RationModel, bulk_ratio=None) -> dict:
                                                                               (bulk_ratio or {}).items() if m_ == ms})
     return out
 
+
+
+def member_slopes(slope: dict, rel: dict, w: dict, capri_slop: dict) -> dict:
+    """{member: {feed: slope}}: the feed PMP slopes of CAPRI's activities in a model animal (CAPRI's p_pmpFeedInpCoeff
+    SLOP per activity, supply/pmp_terms/define_const_pmp_param.gms), on the model's scale of the animal's slope.
+
+    slope_m = slope x SLOP_m / sum_i w_i SLOP_i rel_i^2 keeps sum_m w_m slope_m rel_m^2 = slope: at the base, where
+    each member's ration is rel_m times the animal's and its herd w_m of the animal's, the members' QUADRF_ terms sum
+    to the animal's, and their ratios are CAPRI's. Where a member of the animal has no CAPRI slope for the feed, each
+    member takes slope / sum_i w_i rel_i^2.
+
+    slope       {feed: the model animal's slope}
+    rel         {member: {feed: the member's ration over the animal's}} (1 where a feed is missing)
+    w           {member: its share of the animal's herd}
+    capri_slop  {member: {feed: CAPRI's SLOP per unit of the model's herd, a positive cost slope, any one unit}}"""
+    out = {m: {} for m in w}
+    for f, sl in slope.items():
+        w_r2 = {m: float(w[m]) * float((rel.get(m) or {}).get(f, 1.0)) ** 2 for m in w}
+        have = all(float((capri_slop.get(m) or {}).get(f, 0.0) or 0.0) > 0 for m in w)
+        if have:
+            den = sum(w_r2[m] * float(capri_slop[m][f]) for m in w)
+            for m in w:
+                out[m][f] = float(sl) * float(capri_slop[m][f]) / den if den > 0 else float(sl)
+        else:
+            den = sum(w_r2.values())
+            for m in w:
+                out[m][f] = float(sl) / den if den > 0 else float(sl)
+    return out
+
+
+def member_rations(inp: dict, shares: dict) -> dict:
+    """{member: Ration}: the rations of CAPRI's activities in a model animal (the cattle members: DCOL/DCOH, BULL/BULH,
+    HEIL/HEIH/HEIR, CAMF/CAMR/CAFF/CAFR) at the regional model's base member shares s_m (x_m / X at the base, the
+    splits' shares; livestock.py), each the model animal's ration and requirements times the member's profile
+    normalised to those shares, rel'_m = rel_m / sum_i s_i rel_i per item (the profile per stall-year,
+    chain_ration_members_2030.csv; tools/build/build_ration_trajectory_2030.py member_rows), so that the members'
+    rations on their herds sum to the animal's at the base; with the animal's feeds, contents, prices and share rules,
+    and each member's feed PMP slope (member_slopes, from CAPRI's SLOP per animal produced x its stall-years per
+    animal, STALL_years = DAYS / 365: per stall-year).
+
+    inp     member_inputs_by_region's record of the animal
+    shares  {member: s_m}, summing to 1"""
+    rec, prof, slop = inp["rec"], inp["profile"], inp.get("slop") or {}
+    mem = [m for m in sorted(shares) if m in prof]
+    if len(mem) < 2 or len(mem) != len(shares):
+        return {}
+    items = set(rec["ration"]) | {"req_" + q for q in ("ENNE", "CRPR", "DMIN", "DMAX")}
+    rel = {m: {} for m in mem}
+    for k in items:
+        den = sum(float(shares[m]) * float(prof[m].get(k, 1.0)) for m in mem)
+        for m in mem:
+            rel[m][k] = float(prof[m].get(k, 1.0)) / den if den > 0 else 1.0
+    # CAPRI's term per animal produced, L_m (CNST f + 0.5 SLOP f^2) with f = u D_m / 365 per stall-year u and
+    # L_m = S_m 365 / D_m: 0.5 S_m (SLOP D_m / 365) u^2 per stall (STALL_years = D_m / 365)
+    cs = {m: {f: float(v) * float(prof[m].get("STALL_years", 1.0)) for f, v in (slop.get(m) or {}).items()}
+          for m in mem}
+    sl = member_slopes(dict(rec.get("capri_slope") or {}), rel, {m: float(shares[m]) for m in mem}, cs)
+    out = {}
+    for m in mem:
+        req = dict(rec["req"])
+        for q in ("ENNE", "CRPR", "DMIN", "DMAX"):
+            if float(req.get(q, 0.0) or 0.0) > 0:
+                req[q] = float(req[q]) * rel[m]["req_" + q]
+        r_m = dict(rec, req=req, ration={f: float(x) * rel[m][f] for f, x in rec["ration"].items()},
+                   capri_slope=sl[m], _member=m)
+        out[m] = Ration(r_m, float(inp["pc"]))
+    return out

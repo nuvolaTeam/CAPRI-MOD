@@ -111,6 +111,18 @@ class IncomeDistributionModule:
         # the solution (p_onFarmShare 0: CAPRI's data have no losses of it at "CUR") in place of the value per head
         # their output value carries (CAPRI's UVAG at "BAS")
         mff = self.milk_for_feeding_output(m, res)
+        # CAPRI's pesticide module (supply.pest_disagg "agg5"; income/pesticide_items.py): the crop's output with the
+        # yield factor, the aggregates' cost in place of PLAP's in the margin, TOIN_Y and the technology mix
+        from capri_mod.income.pesticide_items import pesticide_terms
+        pt = pesticide_terms(m)
+        nr = nr.copy() if pt else nr
+        for a, p_ in pt.items():
+            if a in nr.index:
+                nr[a] = float(nr[a]) + p_["dR"] + p_["plap_nr"]
+            if a in toin:
+                toin[a] = (toin[a][0], toin[a][1] - p_["plap_y"] + p_["pesto_cost"])
+            if a in dnr:
+                dnr[a] = float(dnr[a]) + p_["plap_mix"]
 
         def _fodd(a):
             return {"REV_lin_FODDO": fod[a][1], "TOOU_FODDO": fod[a][0]} if a in fod else {}
@@ -403,11 +415,15 @@ class IncomeDistributionModule:
         EUR 1000 and the blocks' parts. mitiI is the options' accounting cost (an input of TOIN), mitiO their revenue
         (an output of TOOU), mitiPmp their PMP cost (apart, not in MGVA; the blocks that keep CAPRI's PMP parameters
         only). The subsidy is 0 in the model's runs (mitigation_items' module docstring)."""
-        from capri_mod.data.definitions import ANIMALS, TILLAGE_CROPS, capri_ms
+        from capri_mod.data.definitions import ANIMALS, CROPS_ON_LAND, TILLAGE_CROPS, capri_ms
         from capri_mod.income import mitigation_items as M
         from capri_mod.settings import current as _settings
         from capri_mod.supply import inputs as _inputs
+        from capri_mod.policy.endotech import effective as _eff
         inp = _inputs.current()
+
+        def _buff_variant():
+            return 1 if float(_eff().get("ghgTechBuff", 0.0)) > 0 else 0
 
         def rows_of(name, folder, key):
             def load(i):
@@ -439,6 +455,30 @@ class IncomeDistributionModule:
                                     {str(t_): r_ for (r_reg, t_), r_ in rows_of(
                                         "tillage_options.csv", "abatement/mitigation",
                                         ("region", "technology")).items() if r_reg == region}),
+            "buff": M.buffer_strip_items(getattr(res, "buff_shares", None) or {},
+                                         sum(x for a, x in lev.items() if a not in ANIMALS),
+                                         {(str(t_), str(g_)): r_ for (r_reg, t_, g_), r_ in rows_of(
+                                             "buffer_strip_options.csv", "abatement/mitigation",
+                                             ("region", "technology", "target")).items() if r_reg == region}
+                                         if getattr(res, "buff_shares", None) else {}),
+            # the landscape features (%ghgTechBiod%): the same statement per feature on the UAA (supply_model.gms
+            # l. 5052-5056), landscape_options.csv's rows for the run's %ghgTechBuff%
+            "biod": M.buffer_strip_items(getattr(res, "biod_shares", None) or {},
+                                         sum(x for a, x in lev.items() if a not in ANIMALS),
+                                         {str(t_): r_ for (r_reg, b_, t_), r_ in rows_of(
+                                             "landscape_options.csv", "abatement/mitigation",
+                                             ("region", "buff", "technology")).items()
+                                          if r_reg == region and int(b_) == _buff_variant()}
+                                         if getattr(res, "biod_shares", None) else {}),
+            "graz": M.area_option_items((getattr(res, "graz_biochar_shares", None) or {}).get("graz"),
+                                        sum(lev.get(c, 0.0) for c in CROPS_ON_LAND["GRAS"]),
+                                        rows_of("rotgraz_option.csv", "abatement/mitigation", ("region",)).get((region,))
+                                        if (getattr(res, "graz_biochar_shares", None) or {}).get("graz") else None),
+            "biochar": M.area_option_items((getattr(res, "graz_biochar_shares", None) or {}).get("biochar"),
+                                           sum(x for a, x in lev.items() if a not in ANIMALS
+                                               and a not in CROPS_ON_LAND["GRAS"]),
+                                           rows_of("biochar_option.csv", "abatement/mitigation", ("region",)).get((region,))
+                                           if (getattr(res, "graz_biochar_shares", None) or {}).get("biochar") else None),
             "legsh": M.legume_share_items(getattr(res, "legsh_share", None), lev.get("OFAR", 0.0),
                                           rows_of("legsh_option.csv", "abatement/mitigation",
                                                   ("region",)).get((region,))),

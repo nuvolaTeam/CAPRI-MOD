@@ -144,6 +144,46 @@ def tillage_items(shares, tillage_area, rows) -> dict:
     return {"mitiI": cost * L, "mitiO": 0.0, "mitiPmp": pmp * L}
 
 
+def buffer_strip_items(shares, uaa, rows) -> dict:
+    """The buffer strips along water courses (CAPRI's mitiTechBuff on cropMiti, the model's buffer block; %ghgTechBuff%)
+    or the landscape features (mitiTechBiod, the landscape block; %ghgTechBiod%) of a region's solution, EUR 1000: per
+    option its cost per ha of UAA at its share (CAPRI's general statement with PACT cropMiti, p_ghgMiti_emisAll_cost,
+    scaling 1), times the UAA, the base the supply model charges them on (GHG_Mit_Cost_, supply_model.gms
+    l. 5051-5056); the PMP cost the same on pmpParLin and pmpParSqr.
+
+    shares: {(class, target): v_miti} (SupplyResult.buff_shares) or {feature: v_miti} (biod_shares); uaa: the crops'
+    levels at the solution (1000 ha); rows: {key: the region's row of buffer_strip_options.csv or landscape_options.csv}.
+    The data carry no costParSqr (0). Departures from CAPRI: the report's assignment of the cost to the crops
+    (reports/sol_simy.gms l. 1025-1031 and its cost statements) is not reproduced: the region's total on its UAA
+    (register DEP-8)."""
+    from capri_mod.coupling.equations.sol_simy import p_ghgMiti_emisAll_pmpcost
+    cost = pmp = 0.0
+    for key, v in (shares or {}).items():
+        r = (rows or {}).get(key)
+        if r is None or not v:
+            continue
+        cost += p_ghgMiti_emisAll_cost([(_col(r, "cost_lin_eur_ha"), 0.0, 0.0, 0.0, float(v), 1.0)], 1.0)
+        pmp += p_ghgMiti_emisAll_pmpcost([(_col(r, "pmp_lin"), 0.0, _col(r, "pmp_sqr"), 0.0, float(v))], 1.0)
+    U = float(uaa or 0.0)
+    return {"mitiI": cost * U, "mitiO": 0.0, "mitiPmp": pmp * U}
+
+
+def area_option_items(share, area, row) -> dict:
+    """Rotational grazing (grasMiti, rotGraz; on the grassland activities' area) or biochar (uaarMiti, bioChar; on the
+    crops other than grassland) of a region's solution, EUR 1000: CAPRI's general statement (p_ghgMiti_emisAll_cost,
+    scaling 1) per ha of the option's area at its share, times that area (the base the supply model charges, GHG_Mit_Cost_
+    l. 5079-5082, 5097-5098; reports/sol_simy.gms l. 1032-1036 gives each of those crops the option's share);
+    the PMP cost the same on pmpParLin and pmpParSqr. row: the region's row of rotgraz_option.csv or biochar_option.csv
+    (no costParSqr: 0)."""
+    from capri_mod.coupling.equations.sol_simy import p_ghgMiti_emisAll_pmpcost
+    if row is None or not share:
+        return {"mitiI": 0.0, "mitiO": 0.0, "mitiPmp": 0.0}
+    v, x = float(share), float(area or 0.0)
+    return {"mitiI": p_ghgMiti_emisAll_cost([(_col(row, "cost_lin_eur_ha"), 0.0, 0.0, 0.0, v, 1.0)], 1.0) * x,
+            "mitiO": 0.0,
+            "mitiPmp": p_ghgMiti_emisAll_pmpcost([(_col(row, "pmp_lin"), 0.0, _col(row, "pmp_sqr"), 0.0, v)], 1.0) * x}
+
+
 def legume_share_items(share, OFAR_level, row) -> dict:
     """The legume share in temporary grassland (CAPRI's LegSh on OFAR, v_Miti(OFAR, LegSh, BioFix), the model's legsh
     block) of a region's solution, EUR 1000: CAPRI's general statement for OFAR (p_ghgMiti_emisAll_cost, a crop:

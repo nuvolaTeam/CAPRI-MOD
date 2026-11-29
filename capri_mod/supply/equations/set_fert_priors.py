@@ -84,11 +84,16 @@ def p_priFertDistRegu_beta2(accuracy, beta1):
     return accuracy + 2.0 - beta1
 
 
-def v_fertDistPartialSlack_bound(priMode, listed, extra):
-    r"""The bound of v_fertDistPartialSlack(regions, fnut, ngrp, distpos) in CAPRI's Green Deal group: a flow's slack
-    lies within +-(its prior mode + 0.1 for the listed (region, group) pairs: extra, fertiliser.partial_slack_listed_add_t),
-    for the flows with a mode below 5e-3 t (fertiliser.partial_slack_tiny_t, the caller's condition) or listed; elsewhere
-    fixed at 0 (l. 668, the caller's: no slack).
+def v_fertDistPartialSlack_bound(priMode, listed, extra, tiny):
+    r"""The bound of v_fertDistPartialSlack(regions, fnut, ngrp, distpos) in a region of CAPRI's Green Deal group
+    (curNuts2, the caller's condition): a flow with a prior mode below 5e-3 t (tiny, fertiliser.partial_slack_tiny_t)
+    or of a listed (region, group) pair (listed, extraSlackRegion_to_ngrp) has its slack within +-(its prior mode +
+    0.1 t for the listed pairs: extra, fertiliser.partial_slack_listed_add_t); None for the others and for a flow
+    without a prior mode (fixed at 0, l. 668: no slack).
+
+    Units: priMode is in t, as v_fertDist (reports/fert_dist_results.gms l. 389 rescales v_fertDist "from tons to
+    1000t"; priMode = priModePerHa, kg/ha, x the group's level, 1000 ha, set_fert_priors.gms l. 211-219), so CAPRI's
+    5e-3 is 5 kg and its 0.1 is 0.1 t (until 28 November 2026 the settings had them as 1000 t, KNOWN_ISSUES K218).
 
     CAPRI's GAMS (supply/set_fert_priors.gms l. 773-782):
 
@@ -103,5 +108,8 @@ def v_fertDistPartialSlack_bound(priMode, listed, extra):
                                                                     or extraSlackRegion_to_ngrp(%regions%,ngrp) ) ]
           = 1.*p_priFertDist(%regions%,"priMode",distPos,fnut,ngrp,"Y") + .1 $ extraSlackRegion_to_ngrp(%regions%,ngrp);
 
-    Departures from CAPRI: the bound's size, the caller using it on both sides."""
-    return float(priMode) + (extra if listed else 0.0)
+    Departures from CAPRI: none (the one bound serves both sides, -bound and +bound, as CAPRI's lo and up)."""
+    m = float(priMode)
+    if m == 0.0 or not (m < tiny or listed):
+        return None
+    return m + (extra if listed else 0.0)

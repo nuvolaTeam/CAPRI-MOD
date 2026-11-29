@@ -30,6 +30,7 @@ class ModelParameters(_Slots):
         "eu_base_cache",  # per baseline key: the EU base tables and demand calibration (references kept, not copied)
         "yani_ref",           # the young-animal net balances of each baseline key
         "base_supply_cache",  # the baseline's supply results per key (the emission tax coefficients)
+        "ref_emissions",      # the baseline's GGWP and GLUC per region and key (the emission taxes' allowance, refGWP)
         "ghg_coef_cache",     # the emission tax coefficients per baseline key
         "hessian_key",        # the baseline key the market's supply Hessian belongs to
         "endotech_key",       # the key of the applied endotech settings (in the Hessian's cache key)
@@ -43,6 +44,7 @@ class ModelParameters(_Slots):
         "ration_model",       # CAPRI's ration model
         "feed_rations_stable",  # rations by region, built once per ration model (its identity keys the feed cache)
         "feed_rations_for",   # the ration model feed_rations_stable was built for (identity)
+        "feed_member_rations_stable",  # the cattle members' ration inputs by region, likewise (supply.cattle_member_terms)
         "excluded_units",     # the EU units outside a run on a subset (K83)
         "excluded_sup_base",  # the base output of the non-EU supply-model units outside a subset run (CAPRI's market calibration)
         "base_start",         # per baseline key: the baseline's price signal, block departures and market ratios (CAPRI's market calibration)

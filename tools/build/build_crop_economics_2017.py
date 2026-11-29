@@ -24,7 +24,7 @@ matter and MREV-based price; CAPRI's grass price is a dummy of 1,000 EUR/t).
 
 Outputs (this builder is the one writer of the three tables, 29 October 2026):
   capri_data/2017/supply/yields.csv, variable_costs.csv: the crop columns as above; the animal yields from
-      build_animal_yields.build(); the animal costs of DCOW, BULL, PIGF, OANI from build_capri_base.intensive_values
+      build_animal_yields.build(); the animal costs of DCOW, BULF (CAPRI's BULL), PIGF, OANI from build_capri_base.intensive_values
       (TOIN) and of SHGM, SHGF from tools/lib/_sheep_goat.costs
   capri_data/2017/supply/crop_premium.csv               (new: region x model crop, EUR/ha)
   capri_data/sources/intermediate/capreg/capreg_producer_prices.parquet  CAPRI's extract (capreg_producer_prices_extract.parquet) with
@@ -117,7 +117,9 @@ def main(dump_dir: Path):
     # file. Columns: the model's crops and animals in definitions' order; prices: CAPRI's extract with the model's
     # columns, the four animal columns first from build_capri_base.intensive_values (its rule, unchanged), then the
     # crops below
-    cols = list(D.CROPS) + list(D.ANIMALS)
+    # (NECR has no data in CAPREG's base year, its level and output are the simulation year's: necr_2030.csv; KNOWN_ISSUES
+    # K138; the schema's unit rules of these tables leave it out the same way, 10_supply_2017.sql)
+    cols = [c for c in D.CROPS if c != "NECR"] + list(D.ANIMALS)
     yields = pd.DataFrame(index=pd.Index(regs, name="region"), columns=cols, dtype=float)
     costs = pd.DataFrame(index=pd.Index(regs, name="region"), columns=cols, dtype=float)
     ext = read_source(PRICES_EXTRACT, index_col=0)
@@ -127,7 +129,7 @@ def main(dump_dir: Path):
     for reg in regs:
         src = spec.get(reg, ())
         for col, v in B.intensive_values(capri, src, "TOIN", B.COST_ANIMALS).items():
-            costs.at[reg, col] = v
+            costs.at[reg, B.COST_COLUMN[col]] = v
         for col, v in B.intensive_values(capri, src, "MPRI", price_cols).items():
             prices.at[reg, col] = v
     wide, _ = AY.build()
@@ -137,7 +139,7 @@ def main(dump_dir: Path):
     for c in SG.ACTS:
         costs[c] = sg[c].reindex(regs)
     cmap = crop_codes()
-    crops = [c for c in cmap if c in yields.columns or c in costs.columns]
+    crops = [c for c in cmap if (c in yields.columns or c in costs.columns) and c != "NECR"]
     prem = pd.DataFrame(0.0, index=areas.index, columns=crops)
     n_reg = n_nat = 0
     for reg in areas.index:

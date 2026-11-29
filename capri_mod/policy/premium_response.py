@@ -17,8 +17,8 @@ thousands against millions) cancel. Where the model splits an animal into CAPRI'
 DCOL / DCOH, the port of CAPRI's two dairy activities; the bulls' and heifers' intensity pairs, the port of CAPRI's bull and heifer splits; the replacement heifers and calves with
 supply.use_cattle_member_splits, K65), the change is the CAPRI activity's own: its stalls x_m = s_m X + sum_k E_mk z_k
 (s_m its stall share, z_k the split's shift, E_mk +1 for the activity gaining the stalls, -1 for the one giving them
-up; supply/livestock.py) now over the baseline's. The CAPRI activities no model activity holds (NECR, the idled
-histosols), and those of a model activity without a baseline level, stay at their trend levels. Only the EU units the ported schemes
+up; supply/livestock.py) now over the baseline's. The CAPRI activities no model activity holds (the idled
+histosols; NECR is fixed), and those of a model activity without a baseline level, stay at their trend levels. Only the EU units the ported schemes
 cover take factors (not Norway).
 """
 from __future__ import annotations
@@ -115,6 +115,7 @@ class PremiumResponse:
                     self.share[(u, ma)] = {m: self.trend.get((u, m), 0.0) / tot for m in ms_}
         self.regions = set()
         self.history = []
+        self.member_change = {}
 
     def record(self, step: int, activity_levels: dict, step_shifts=None):
         """The step's (1-based) model levels {region: {model activity: level}} and split shifts {region: {key: z}}
@@ -141,7 +142,14 @@ class PremiumResponse:
 
     def factors(self, step: int) -> dict:
         """{region: {model activity: factor}} of the recorded regions for the step after `step`, computed when `step`
-        <= max_step (CAPRI's "step.pos le 10"); None afterwards (the factors of the tenth step stay)."""
+        <= max_step (CAPRI's "step.pos le 10"); None afterwards (the factors of the tenth step stay).
+
+        Also sets self.member_change {region: {(model activity, CAPRI activity): d_m}} for the model activities of
+        more than one CAPRI activity: d_m = s_m (PRME_it(m) - PRME_0(m)) / sum_i s_i PRME_0(i), the CAPRI activity's
+        change of the premium as a share of the model activity's base premium (sum_m d_m = factor - 1). A member's
+        premium per head of its own herd x_m (stalls, x_m0 at the model's baseline) is then P0 X0 (s_m PRME_it(m) /
+        sum_i s_i PRME_0(i)) / x_m0 with P0 the model activity's base premium per head: the split columns' premium
+        changes with supply.cattle_member_terms (supply/livestock.py _split_premium_change)."""
         if step > self.max_step or not self.history:
             return None
         hist = list(reversed(self.history))[:len(self.weights)]
@@ -151,6 +159,7 @@ class PremiumResponse:
         lev = {k: sum(wi * h.get(k, 0.0) for wi, (_, h) in zip(w, hist)) / tot for k in keys}
         prme = _per_activity(self.yp.cut(lev))
         out = defaultdict(dict)
+        mem = defaultdict(dict)
         for (u, ma), sh in self.share.items():
             if u not in self.regions:
                 continue
@@ -158,6 +167,11 @@ class PremiumResponse:
             if den > 0:
                 num = sum(s * prme.get((u, m), 0.0) for m, s in sh.items())
                 out[u][ma] = num / den
+                if len(sh) > 1:
+                    # each CAPRI activity's change, as a share of the model activity's base premium
+                    for m, s in sh.items():
+                        mem[u][(ma, m)] = s * (prme.get((u, m), 0.0) - self.prme0.get((u, m), 0.0)) / den
+        self.member_change = dict(mem)
         return dict(out)
 
 

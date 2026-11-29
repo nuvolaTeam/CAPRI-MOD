@@ -77,7 +77,8 @@ def _crush_state_python(mk, dom_prices, detail=None):
 
 
 def _proc_nq_python(mk, PR, P0):
-    """demand_response's ProcNQ_ loop before the move (REF > 0, so DP / REF = PR)."""
+    """demand_response's ProcNQ_ loop before the move (REF > 0, so DP / REF = PR), with ProcFudge_ per behavioural
+    region since 28 November 2026 (CAPRI's ProcFudge_(RMS, XXX), DEP-37): the cell's base shared by the RMS' bases."""
     R = {r: i for i, r in enumerate(mk.regions)}
     Cc = {c: j for j, c in enumerate(mk.commodities)}
     pq = mk._proc_nq_params()
@@ -86,16 +87,34 @@ def _proc_nq_python(mk, PR, P0):
         i, j = R.get(reg), Cc.get(c)
         if i is None or j is None or c in mk.CRUSH_CHAINS or c in mk._PROC_NQ_SKIP or P0[i, j] <= 0:
             continue
-        Hra = pq["Ha"].get(reg, {})
-        dq = 0.0
-        for (x, y), hv in Hra.items():
-            if x != c:
-                continue
-            jy = Cc.get(y)
-            if jy is not None and y not in mk.CRUSH_CHAINS:
-                dq -= hv * (PR[i, jy] - 1.0)
-        P[i, j] = _proc_fudge(P0[i, j] + dq, P0[i, j])
+        ents = pq["rms_q0"].get((reg, c), [])
+        k = P0[i, j] / sum(q0 for _, q0 in ents)
+        tot = 0.0
+        for rms, q0 in ents:
+            dq = 0.0
+            for (x, y), hv in pq["Harms"].get(rms, {}).items():
+                if x != c:
+                    continue
+                jy = Cc.get(y)
+                if jy is not None and y not in mk.CRUSH_CHAINS:
+                    dq -= hv * (PR[i, jy] - 1.0)
+            tot += _proc_fudge(k * q0 + dq, k * q0)
+        P[i, j] = tot
     return P
+
+
+def test_proc_nq_floors_each_behavioural_region():
+    """CAPRI's ProcFudge_ per RMS (market_model.gms l. 1158-1163): in a cell of two RMS, one RMS's ProcNQ_ below 0 stops
+    at about 0, the other's is its own; the cell's sum before the fudge (with_raw) carries both."""
+    import casadi as ca
+    from capri_mod.market.processing_ad import proc_nq_function
+    pq = {"share": {("R", "A"): 1.0}, "Ha": {"R": {("A", "A"): 30.0}},
+          "Harms": {"r1": {("A", "A"): 10.0}, "r2": {("A", "A"): 20.0}},
+          "rms_q0": {("R", "A"): [("r1", 60.0), ("r2", 6.0)]}}
+    fn, cells = proc_nq_function(pq, ["R"], ["A"], set(), set(), with_raw=True)
+    P, raw = fn(ca.DM([[2.0]]), ca.DM([66.0]))               # the price doubles: r1 60 - 10 = 50, r2 6 - 20 = -14
+    assert cells == [(0, 0)]
+    assert float(P) == pytest.approx(50.0, abs=1e-6) and float(raw) == pytest.approx(36.0)
 
 
 @pytest.fixture(scope="module")
@@ -137,8 +156,10 @@ def test_proc_nq_matches_python_and_its_jacobian(market):
     assert len(cells) >= 10
     p0c = np.array([P0[i, j] for i, j in cells])
     got = np.asarray(fn(PR, p0c)).ravel()
-    ref = _proc_nq_python(market, PR, P0)
-    assert _rel(got, [ref[i, j] for i, j in cells]) < 1e-13
+    ref = np.array([_proc_nq_python(market, PR, P0)[i, j] for i, j in cells])
+    # a cell floored by an RMS's ProcFudge_ sits at about 1e-11 kt, where the two forms' rounding differs by 1e-18:
+    # relative to max(|value|, 1 kt)
+    assert float(np.max(np.abs(got - ref) / np.maximum(np.abs(ref), 1.0))) < 1e-13
     X = ca.SX.sym("X", nR, nC)
     J = ca.Function("J", [X], [ca.jacobian(fn(X, p0c), ca.vec(X))])
     Jv = np.asarray(J(PR))

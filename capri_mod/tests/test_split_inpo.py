@@ -32,9 +32,9 @@ class _Block:
 def test_the_split_column_carries_the_change():
     """The animal's change per head (the Green Deal's INPO change of its average head) times the members' relative
     difference; nothing without the Green Deal's input change."""
-    b = _Block({"DCOW": 12.0, "BULL": 3.0})
+    b = _Block({"DCOW": 12.0, "BULF": 3.0})
     assert b._split_inpo_change("DCOW", {"dinpo_rel": -0.25}) == pytest.approx(-3.0)
-    assert b._split_inpo_change("BULL", pd.Series({"dinpo_rel": 0.08})) == pytest.approx(0.24)
+    assert b._split_inpo_change("BULF", pd.Series({"dinpo_rel": 0.08})) == pytest.approx(0.24)
     assert b._split_inpo_change("HFRS", {"dinpo_rel": 1.4}) == 0.0
     assert _Block(None)._split_inpo_change("DCOW", {"dinpo_rel": -0.25}) == 0.0
     assert b._split_inpo_change("DCOW", {"dinpo_rel": float("nan")}) == 0.0

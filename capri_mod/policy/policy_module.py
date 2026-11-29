@@ -140,6 +140,22 @@ class PolicyScenario:
     #: CO2-eq on the EU regions' agricultural emissions inside the supply models; a policy shock of the scenario
     #: (0 = no tax). capri_mod/supply/ghg_tax.py
     carbon_tax: float = 0.0
+    #: CAPRI's carbon price on the LULUCF emissions (p_carbonTax(ru, "GLUC") = %lurTax%, pol_input/agmip/
+    #: agclim50_scenarios.gms l. 608-613), EUR per t CO2-eq; inside the regional models it acts on the mitigation
+    #: options' soil carbon (GWPCO2SEQ_, supply/regional_nlp/co2seq.py); the price as applied (CAPRI's files scale
+    #: %lurTax% by p_ghgEmisTaxShift x p_infl^(SIMY - 2010)). 0 in CAPRI's carbon-tax scenario
+    #: carbtax50_endotech_set14td.gms, which prices GGWP only (l. 238)
+    lur_tax: float = 0.0
+    #: CAPRI's carbon price on the GLUC of the market regions without supply models (p_carbonTax(rmsnosup, "GLUC",
+    #: "perton"), pol_input/greendeal/oth_pol.gms l. 307: 0.025 x the non-EU price under its mitisec lulu or aglu;
+    #: lulucf_market, arm/market_model.gms l. 2001-2372; capri_mod/market/lulucf.py), EUR per t CO2-eq, the price as
+    #: applied. 0: none, as in every CAPRI star 3.0 scenario file as coded (oth_pol.gms sets mitisec agri, l. 70)
+    lur_tax_non_eu: float = 0.0
+    #: the emission taxes' reference in the income report (p_carbonTax(ru, ghg, "refGWP"), the allowance; capri_mod/
+    #: income/emission_tax.py): "none", as CAPRI's carbon-tax and agmip scenario files (the full tax is paid), or
+    #: "baseline", the run's baseline GGWP and GLUC, as CAPRI's Green Deal file (pol_input/greendeal/oth_pol.gms l.
+    #: 103-110: the reference run's v_CO2EquEmis). The report only: CAPRI's objective's refGWP is a constant
+    emission_tax_reference: str = "none"
     #: Farm-to-Fork pesticide-reduction target, as a share (0.50 for -50%): plant-protection expenditure cut by the
     #: remaining target on the conventional area, other inputs (INPO) raised by the same percentage, a minimum
     #: cover-crop area of half the target (pol_input/greendeal/pesticides.gms, conventional_io.gms;
@@ -151,6 +167,13 @@ class PolicyScenario:
     #: (pesticides.gms calls conventional_io.gms with the yield shock 'off'; pestDisaggStage none, so no
     #: endogenous pesticide yield response either): no pesticide yield loss, the full organic yield gap.
     pesticide_rule: str = "jrc121368"
+    #: The pesticide module's scenarios (setting supply.pest_disagg "agg5"): a change factor of every pesticide
+    #: application in the EU regions (CAPRI's pol_input/pesticides/pesti_regu50.gms 0.5, pesti_ban.gms 1e-3:
+    #: DATA(RU, mCact, pestoAgg, "ChangeFactor")), 1 = none; the yield follows the calibrated damage functions.
+    pest_change_factor: float = 1.0
+    #: ... and a quota on each EU region's total use, its factor on the use at the base levels (pesti_quts50.gms 0.5:
+    #: DATA(RU, "QUTS", "pesTotal", "ChangeFactor")), 0 = none.
+    pest_quota_factor: float = 0.0
 
     #: CAPRI's endogenous-technology settings for this run (capri_mod/policy/endotech.py), e.g.
     #: {"ghgTechMYld": 0.2}: scenario configuration parameters that, as in CAPRI (the scenario file loads

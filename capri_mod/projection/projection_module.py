@@ -261,6 +261,7 @@ class ProjectionModule:
         # CAPRI's 2030 reference as the trajectory, as its rations below: a trend projection (CAPTRD) keeps its own
         # yields, which the outputs per head follow (_project_livestock)
         if str(getattr(traj, "name", "")).startswith("capri_ref"):
+            self.DATA_NECR_Y(data, year)
             self.SUPBAL_outputsPerHead_Y(data, year, data.get("livestock_output_by_product_coef"),
                                          data.get("livestock_product_value_by_market_coef"))
             self.req_or_man_fnc_CRPR_EXPT_Y(data, year)
@@ -286,6 +287,9 @@ class ProjectionModule:
                     else:
                         rf.setdefault((r_.region, r_.animal), {})[r_.item] = float(r_.factor)
                 data["ration_factor"] = rf
+                # the cattle members' profiles within their model animal and CAPRI's feed-PMP slopes per member
+                # (supply.cattle_member_terms; capri_mod/feed/ration.py member_rations): the ported feed chain's
+                self.ration_members_Y(data, _P(self.capri_prices_dir))
                 # CAPRI's 2030 manure and enteric methane per head (CH4MAN, CH4ENT; the removal of synthetic data): the 2030 / 2017
                 # factor on the 2017 per-head coefficients
                 for key_, item_ in (("livestock_ch4man_coef", "CH4MAN"), ("livestock_ch4ent_coef", "CH4ENT")):
@@ -318,7 +322,7 @@ class ProjectionModule:
         return data, report
 
     #: animals whose output per head follows their projected yield
-    LIVESTOCK_YIELD = ("DCOW", "BCOW", "BULL", "HFRS", "CALV", "SHGM", "SHGF", "PIGS", "PIGF", "LAYS", "BROI")
+    LIVESTOCK_YIELD = ("DCOW", "SCOW", "BULF", "HFRS", "CALV", "SHGM", "SHGF", "PIGS", "PIGF", "LAYS", "BROI")
     #: breeding.gms requirement functions of a 600 kg dairy cow at 4% fat (as tools/build/build_genetics_effects.py)
     _NEM, _NEL_KG = param("REQ_NEM"), param("REQ_NEL_KG")
     _CRPR_KG, _CRPR_FIX = param("REQ_CRPR_KG"), param("REQ_CRPR_FIX")
@@ -458,6 +462,59 @@ class ProjectionModule:
                             and pd.notna(nexp.at[r, a]):
                         nexp.at[r, a] = float(nexp.at[r, a]) * f
         data["ration_scale"] = scale
+
+    @staticmethod
+    def ration_members_Y(data, traj_dir) -> None:
+        """data["ration_members"] {(region, animal): {member: {item: rel}}} and data["feed_slope_members"]
+        {(region, member): {feed: SLOP}} from chain_ration_members_2030.csv and feed_slope_members_2030.csv
+        (tools/build/build_ration_trajectory_2030.py --source chain, tools/build/build_feed_slope_members_2030.py),
+        with supply.cattle_member_terms; a missing file stops the run."""
+        from capri_mod.settings import current as _settings
+        if not bool(_settings().get("supply.cattle_member_terms")):
+            return
+        prof = {}
+        for r_ in read_input(traj_dir / "chain_ration_members_2030.csv").itertuples(index=False):
+            prof.setdefault((r_.region, r_.animal), {}).setdefault(r_.member, {})[r_.item] = float(r_.rel)
+        sl = {}
+        for r_ in read_input(traj_dir / "feed_slope_members_2030.csv").itertuples(index=False):
+            sl.setdefault((r_.region, r_.member), {})[r_.feed] = float(r_.slop)
+        data["ration_members"], data["feed_slope_members"] = prof, sl
+
+    @staticmethod
+    def DATA_NECR_Y(data: Dict, year: Optional[int]) -> None:
+        r"""The new energy crops' level and output at the simulation year (register DEP-9, KNOWN_ISSUES K138): CAPRI's
+        year data take every item its trend projection holds from the trend (FROM_CAPTRD), the rest from the base
+        year; NECR has no base-year level in CAPREG, only the trend's, which the comment above it calls invented.
+
+        CAPRI's GAMS (capmod/load_base_data_and_trends.gms l. 337-341):
+
+        *TJ --- It seems as if NECR.OCRO yields and NECR.LEVL are invented in CAPTRD. If there is no OCRO.LEVL, then GROF is missing
+        *       This is inconsistent and needs to be fixed "somewhere", probably in CAPTRD.
+
+            DATA(RS,"GROF","OCRO","TRD")
+              = sum(MPACT $ pact_to_o(MPACT,"OCRO"), DATA(RS,MPACT,"OCRO","TRD")*DATA(RS,MPACT,"LEVL","TRD")) / 1000;
+
+        and (l. 598-599):
+
+            DATA(RS,ColsRead,RowsRead,"Y") = DATA(RS,ColsRead,RowsRead,"BAS") $ (NOT FROM_CAPTRD(ColsRead,RowsRead))
+                                           + DATA(RS,ColsRead,RowsRead,"TRD") $ FROM_CAPTRD(ColsRead,RowsRead);
+
+        In this project's notation: with CAPRI's 2030 reference as the trajectory, a regional unit's NECR area (data
+        "areas") and yield (data "yields", its output OCRO / 1000, the unit of the value-measured crops) are CAPRI's at
+        "Y" (sim_ini_21730, tools/build/build_necr_2030.py -> necr_2030.csv); 0 elsewhere and in the base year, as
+        CAPREG's. NECR is a fixed activity (MFCACT), held at that level. Departures from CAPRI: none (a trend
+        projection of the model's own, CAPTRD-MOD, carries NECR's trend itself once it feeds the year data)."""
+        t = data.get("necr_2030")
+        if t is None or int(year or 0) != 2030:
+            return
+        for key, col in (("areas", "levl_kha"), ("yields", "yield")):
+            tab = data.get(key)
+            if not isinstance(tab, pd.DataFrame):
+                continue
+            if "NECR" not in tab.columns:
+                tab["NECR"] = 0.0
+            for r in t.index.intersection(tab.index):
+                tab.at[r, "NECR"] = float(t.at[r, col])
 
     @staticmethod
     def p_linObjeCont_animals_Y(data: Dict, year: Optional[int]) -> None:

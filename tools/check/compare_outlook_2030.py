@@ -54,7 +54,7 @@ ITEMS = [
     ("sugar beet production", "1000 t", ("8.22", "Sugar beet production (million tonnes)", 1000), ("SUGB", "GROF"), ("out", "SUGB"), ""),
     ("sugar production", "1000 t", ("8.22", "Sugar production*", 1000), ("SUGA", "GROF"), ("prod", "SUGR"), ""),
     ("dairy cows", "1000 heads", ("8.25", "Dairy cows (million heads)", 1000), ("lvl", "DCOW"), ("act", "DCOW"), ""),
-    ("suckler cows", "1000 heads", ("8.32", "of which sukler cows", 1000), ("lvl", "SCOW"), ("act", "BCOW"), ""),
+    ("suckler cows", "1000 heads", ("8.32", "of which sukler cows", 1000), ("lvl", "SCOW"), ("act", "SCOW"), ""),
     ("cow milk production", "1000 t", ("8.25", "Dairy cow milk production (million t)", 1000), ("COMI", "GROF"), ("out", "DCOW"), "milk of dairy cows"),
     ("cheese production", "1000 t", ("8.27", "Production", 1), ("CHES", "GROF"), ("prod", "CHES"), ""),
     ("butter production", "1000 t", ("8.28", "Production", 1), ("BUTT", "GROF"), ("prod", "BUTR"), ""),

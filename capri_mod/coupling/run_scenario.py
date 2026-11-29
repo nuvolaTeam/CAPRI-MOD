@@ -28,7 +28,9 @@ from capri_mod.market.equations.set_prices import DATA_UVAG_DWHE
 from capri_mod.tableio import read_input
 from capri_mod.policy.premium_response import merge as _merge_premium_factors   # the iterations' premium cut
 from capri_mod import runlog as _runlog
-from capri_mod.coupling.result_tables import _labour_table, _luc_table, _npk_table, _set_aside_table  # noqa: E402
+from capri_mod.coupling.result_tables import (_carbon_table, _labour_table, _luc_table, _lulucf_table,  # noqa: E402
+                                              _npk_table, _set_aside_table, _emission_levels, _emission_tax_table,
+                                              _profit_net_tax, _lulucf_market_table)
 
 
 class RunScenarioBlock:
@@ -160,6 +162,15 @@ class RunScenarioBlock:
         if _tax > 0 and not _is_base:
             self.supply_module.seen.ghg_coef = self._ghg_coefficients(_key)
             self.supply_module.seen.ghg_tax = _tax
+        # CAPRI's carbon price on GLUC (p_carbonTax(ru, "GLUC"), %lurTax%): on the options' soil carbon, CO2SEQ
+        self.supply_module.seen.gluc_tax = (float(getattr(pol_scenario, "lur_tax", 0.0) or 0.0)
+                                            if not _is_base else 0.0)
+        # ... and on the market regions' GLUC (lulucf_market: the GLUC cost per ha in their land rents,
+        # capri_mod/market/lulucf.py)
+        self.market_module.seen.gluc_tax_noneu = (float(getattr(pol_scenario, "lur_tax_non_eu", 0.0) or 0.0)
+                                                  if not _is_base else 0.0)
+        self.market_module.ev.gluc_cost_now = None
+        self.market_module.ev.gluc_jac = None
 
         # Get policy adders (CAP payments → supply module net revenues)
         # CAP support enters the supply model as a DELTA from the baseline
@@ -260,7 +271,7 @@ class RunScenarioBlock:
         # CAPRI's premium cut during the scenario's steps (capmod/calculate_premiums.gms): the ported premiums on
         # the weighted levels of the last steps, up to supply.premium_response_max_step, as factors on the model's
         # premiums per activity. In the calibrated baseline the levels are the trend's and every factor 1: not run there
-        _prem_resp, _prem_fac = None, None
+        _prem_resp, _prem_fac, _prem_mem = None, None, None
         if (not _is_base and str(_settings().get("supply.premium_response")) == "capri" and _yr is not None
                 and int(_yr) == int(_settings().get("projection.sim_year"))):
             from capri_mod.policy.premium_response import PremiumResponse
@@ -372,6 +383,9 @@ class RunScenarioBlock:
                     # premium factors by region and activity (a CAPRI premium experiment)
                     "premium_factor_regional": _merge_premium_factors(
                         self.policy_module.get_premium_factors_regional(), _prem_fac),
+                    # the premium cut's change per CAPRI cattle activity {region: {(animal, member): d_m}}
+                    # (premium_response.PremiumResponse.factors; supply.cattle_member_terms)
+                    "premium_member_change_regional": _prem_mem,
                     # mandatory non-productive share (CAP GAEC 8 / F2F landscape
                     # elements); binds the arable land constraint in the solve
                     "set_aside_requirement": float(
@@ -411,6 +425,10 @@ class RunScenarioBlock:
                         getattr(pol_scenario, "pesticide_reduction", 0.0) or 0.0),
                     "organic_area_target": float(
                         getattr(pol_scenario, "organic_area_target", 0.0) or 0.0),
+                    # the pesticide module's scenarios: the applications' change factor and the quota on their total
+                    # (pol_input/pesticides/*.gms; used with supply.pest_disagg "agg5" only)
+                    "pest_change_factor": float(getattr(pol_scenario, "pest_change_factor", 1.0) or 1.0),
+                    "pest_quota_factor": float(getattr(pol_scenario, "pest_quota_factor", 0.0) or 0.0),
                     # CAPRI's Green Deal group: the fertiliser priors' partial-derivative slack in its listed regions
                     "greendeal_group": bool(getattr(pol_scenario, "greendeal_group", False)),
                     # CAPRI's obligatory set-aside rates, {region: {activity: pct}} (SETA_)
@@ -432,6 +450,9 @@ class RunScenarioBlock:
                 _pf = _prem_resp.factors(outer_iter + 1)
                 if _pf is not None:
                     _prem_fac = _pf
+                    # the CAPRI cattle activities' own changes, on the split columns (supply.cattle_member_terms)
+                    _prem_mem = (_prem_resp.member_change
+                                 if bool(_settings().get("supply.cattle_member_terms")) else None)
                     _fv = [f for d_ in _pf.values() for f in d_.values()]
                     self._progress(f"{_lab}: premiums recomputed at step {outer_iter + 1} ({len(_pf)} units, factors "
                                    f"{min(_fv):.4f}-{max(_fv):.4f})" if _fv else f"{_lab}: premiums recomputed")
@@ -816,7 +837,7 @@ class RunScenarioBlock:
                 _sr_ = supply_results or {}
                 _herd = {a_: float(sum(float(getattr(x_, "activities", pd.Series(dtype=float)).get(a_, 0.0))
                                        for r_, x_ in _sr_.items() if _is_eu(r_)))
-                         for a_ in ("DCOW", "BCOW", "BULL", "HFRS", "CALV", "PIGF", "PIGS", "BROI", "LAYS", "SHGM", "SHGF")}
+                         for a_ in ("DCOW", "SCOW", "BULF", "HFRS", "CALV", "PIGF", "PIGS", "BROI", "LAYS", "SHGM", "SHGF")}
                 _dlh = self.market_module.ev.dairy_last or {}
                 _hist.append({"it": outer_iter + 1,
                               "signal": price_signal.astype(float).to_dict(),
@@ -829,7 +850,7 @@ class RunScenarioBlock:
                               "milk_ms": {k_: {kk: float(vv) for kk, vv in v_.items()} for k_, v_ in (_dlh.get("ms_price_ratio") or {}).items()},
                               "herd": _herd,
                               "herd_regional": {r_: {a_: round(float(getattr(x_, "activities", pd.Series(dtype=float)).get(a_, 0.0)), 4)
-                                                     for a_ in ("BCOW", "DCOW", "CALV", "BULL", "HFRS", "GRAE", "GRAI", "MAIF", "OFAR", "ROOF")}
+                                                     for a_ in ("SCOW", "DCOW", "CALV", "BULF", "HFRS", "GRAE", "GRAI", "MAIF", "OFAR", "ROOF")}
                                                 for r_, x_ in _sr_.items()}})
                 # the regions whose jump check acted at this iteration (supply.nlp_jump_check, K79): the largest move, the
                 # starts solved, the one kept and the objectives
@@ -1048,6 +1069,16 @@ class RunScenarioBlock:
                 supply_results, verbose=self.verbose
             )
 
+        # CAPRI's carbon balance and soil carbon sequestration at the solution (reports/calc_cbalance.gms, approach B,
+        # after the market; capri_mod/environmental/carbon_report.py): the options' terms with CAPRI's %ghgAbatement%
+        # on (the Green Deal group or an emission tax)
+        carbon_df = None
+        if run_environmental and supply_results:
+            _opt_on = bool(getattr(self.ev, "greendeal_group", False)) or \
+                float(getattr(self.supply_module.seen, "ghg_tax", 0.0) or 0.0) > 0.0
+            carbon_df = _carbon_table(supply_results, env_df, self.env_module, getattr(self, "market_module", None),
+                                      _opt_on)
+
         # --- Step 4: Feed ---
         # Feeding is chosen inside the regional supply models (CAPRI's REQSE_/REQSN_, feed bulks priced by the
         # market): the run reports each region's feed use per animal and bulk (t). The former post-solve feed
@@ -1122,6 +1153,15 @@ class RunScenarioBlock:
             "abatement": abatement_result,
             # CAPRI's land-use change transitions per region (1000 ha per year for changes; capri_mod/environmental/luc.py)
             "luc": _luc_table(supply_results),
+            # CAPRI's reported LULUCF items per region at the transitions (kt; GLUC kt CO2-eq; calc_lulucf_carbon.gms's
+            # report call, capri_mod/environmental/lulucf.py), CO2SOI and GLUC with the carbon balance's CO2SEQ
+            "lulucf": _lulucf_table(supply_results, None if carbon_df is None else carbon_df["CO2SEQ"].to_dict()),
+            # CAPRI's carbon balance per region (1000 t C) and its soil carbon sequestration (reports/calc_cbalance.gms)
+            "carbon": carbon_df,
+            # the market's LULUCF block outside the EU under a price on the market regions' GLUC (lulucf_market:
+            # kt, GLUC kt CO2-eq, the GLUC cost per ha of each class; capri_mod/market/lulucf.py); None without one
+            "lulucf_market": _lulucf_market_table(getattr(self.market_module.ev, "lulucf_now", None)
+                                                  if self.market_module.seen.gluc_tax_noneu else None),
             # CAPRI's labour accounts (million hours; GROF LABT = sum LABT x LEVL / 1000) and its set-aside split
             # VSET / FALL with their premiums (tools/build/build_labour_setaside.py)
             "set_aside": _set_aside_table(supply_results, self.data),
@@ -1195,4 +1235,18 @@ class RunScenarioBlock:
         results["feoga"] = self._feoga(supply_results)
         # CAPRI's farm profit and domestic support per member state and market product (reports/welfare.gms)
         results["welfare_products"] = self._welfare_products(supply_results, results["feoga"], results["welfare_supply"])
+        # CAPRI's report of the emission taxes (reports/sol_simy.gms l. 1728-1751; capri_mod/income/emission_tax.py) and
+        # the farms' profit net of the tax on GWPA (welfare.gms l. 851-855); the baseline's levels kept as the
+        # allowances' reference of its scenarios (emission_tax_reference "baseline", CAPRI's Green Deal file)
+        _lv = _emission_levels(env_df, results["lulucf"])
+        if _is_base:
+            self.par.ref_emissions = getattr(self.par, "ref_emissions", None) or {}
+            self.par.ref_emissions[_key] = {r_: {"GWPA": v_.get("GGWP", 0.0), "GLUC": v_.get("GLUC", 0.0)}
+                                            for r_, v_ in _lv.items()}
+        _ref = ((getattr(self.par, "ref_emissions", None) or {}).get(_key)
+                if str(getattr(pol_scenario, "emission_tax_reference", "none")) == "baseline" else None)
+        results["emission_tax"] = (None if _is_base else _emission_tax_table(
+            _lv, {"GWPA": float(self.supply_module.seen.ghg_tax or 0.0),
+                  "GLUC": float(self.supply_module.seen.gluc_tax or 0.0)}, _ref))
+        results["welfare_supply"] = _profit_net_tax(results["welfare_supply"], results["emission_tax"])
         return results

@@ -49,8 +49,9 @@ def load(data_dir=None):
 def activity_losses(region, act, shares, winter_cover=0.0, data_dir=None):
     """losses() for a CAPRI region (8 characters) and animal activity with its option shares and the region's winter
     cover share (CAPRI's other crop options' runoff effects are 0 or not modelled: tillage's no3mrun is commented out
-    in envind/tillage.gms l. 561-566; buffer strips, biodiversity options and fertiliser techniques are not in
-    capri-mod)."""
+    in envind/tillage.gms l. 561-566; the buffer strips are off in CAPRI's Green Deal group, whose results the tests
+    check with it, and the model's runs take their factor through ammonia_techs.cascade; biodiversity options and
+    fertiliser techniques are not here)."""
     F, G, E = load(data_dir)
     f = F[(region, act)]
     wc = 1.0 - param("WINTERCOV_NO3_REDUCTION") * winter_cover

@@ -59,6 +59,34 @@ class CalibrationBlock:
         for k_ in self.spec.get("mix_cols") or ():
             if k_ < nX:
                 free[k_] = False
+        # with the members' rations (supply.cattle_member_terms) the split columns are CAPRI's member activities
+        # reparametrised (x_m = s_m X + sum_k E_mk z_k): calibrated as activities, their residual their linear term
+        # (CAPRI's PMP terms per activity), not a source of row multipliers. As free variables they entered the fodder
+        # balances through the members' herds with the weight of a column, against the feeds' 1e-3, and set the
+        # fodders' multipliers at the base (DE110000, 2030: grass 32.2 EUR/t against its base value 11.2)
+        for k_u, (a_u, _r_u, pairs_u) in (getattr(self, "feed_units", None) or {}).items():
+            if k_u != a_u:
+                for c_, _v in pairs_u:
+                    if c_ < nX and c_ != self.act_idx.get(a_u):
+                        free[c_] = False
+        # the pesticide applications (supply.pest_disagg "agg5") are not calibrated here: their first-order conditions
+        # are the pesticide calibration's (supply/cal_pesti.gms pestiOptimal_ at its margin); their residual at the base
+        # is reported (pest_residual), not a source of row multipliers
+        _pp = getattr(self, "pest", None)
+        if _pp and _pp["n"]:
+            free[_pp["off"]:_pp["off"] + _pp["n"] + _pp.get("n_lin", 0)] = False
+        # the buffer strips' shares (buffer_strips.py) are calibrated as options, their residual their linear term
+        # (below), not a source of row or bound multipliers: CAPRI's statements put each class's first-order condition
+        # at its initial share (bufferStrips.gms l. 2327-2356), whether the share is interior, at 0 or at MaxShare
+        _bf = (getattr(self, "abat", None) or {}).get("buff")
+        if _bf:
+            free[_bf["off"]:_bf["off"] + len(_bf["techs"])] = False
+        _bd = (getattr(self, "abat", None) or {}).get("biod")          # the landscape features: the same
+        if _bd:
+            free[_bd["off"]:_bd["off"] + len(_bd["techs"])] = False
+        for _k in ("graz", "biochar"):                      # rotational grazing and biochar: the same
+            if (getattr(self, "abat", None) or {}).get(_k):
+                free[self.abat[_k]["off"]] = False
         fu, fl_ = np.isfinite(ubx), np.isfinite(lbx)
         vb_u = free & fu & (np.abs(xb - np.where(fu, ubx, 0.0)) <= tol * np.maximum(1.0, np.abs(np.where(fu, ubx, 0.0))))
         vb_l = free & fl_ & (np.abs(xb - np.where(fl_, lbx, 0.0)) <= tol * np.maximum(1.0, np.abs(np.where(fl_, lbx, 0.0)))) & ~vb_u
@@ -128,6 +156,16 @@ class CalibrationBlock:
         if sf_rows:
             keep_act = ~np.isin(act, np.array(sf_rows))
             act, lo_l, hi_l = act[keep_act], lo_l[keep_act], hi_l[keep_act]
+        # the members' herd variables h_m (supply.cattle_member_terms; problem.py): each enters its own equality row
+        # h_m - x_m(columns) = 0, the feeds' terms and the fodder balances; its row's multiplier follows from its
+        # first-order condition after the fit (below), so neither takes part in the fit (as a free variable its
+        # condition, weight 1 against the feeds' 1e-3, moved the fodders' multipliers off their base values)
+        mem_rows = list(getattr(self, "mem_rows", None) or [])
+        mem_vars = [int(self.mem_off) + i_ for i_ in range(len(mem_rows))] if mem_rows else []
+        if mem_rows:
+            free[np.array(mem_vars)] = False
+            keep_act = ~np.isin(act, np.array(mem_rows))
+            act, lo_l, hi_l = act[keep_act], lo_l[keep_act], hi_l[keep_act]
         grad_fit = grad + J.T @ lam_fix if (blk_rows or land_rows or sf_rows) else grad
         ib = np.array([i for i in ib if free[i]], int)
         # least squares on the free variables: grad + J' lam + nu = 0
@@ -162,6 +200,10 @@ class CalibrationBlock:
         else:
             sol = type("S", (), {"status": 0})()
         lam = lam_fix.copy(); lam[act] = mult[:len(act)]
+        for gi_, xi_ in zip(mem_rows, mem_vars):
+            # the herd variable's first-order condition: grad + sum_rows J lam = 0, solved for its own row's multiplier
+            oth = float(J[:, xi_] @ lam) - float(J[gi_, xi_]) * float(lam[gi_])
+            lam[gi_] = -(float(grad[xi_]) + oth) / float(J[gi_, xi_])
         nu = np.zeros(nX); nu[ib] = mult[len(act):]
         for k_, v_ in nu_fix.items():
             nu[k_] = v_
@@ -169,15 +211,17 @@ class CalibrationBlock:
         # feeds -> CNST; then the herds' linear terms take their ration's cost change
         dcnst = {}
         dq = np.zeros(n0)
+        units = getattr(self, "feed_units", None) or {}
         for k, (a, f, r_, j, s_) in enumerate(self.feeds):
-            ia = self.act_idx[a]
-            herd = float(xb[ia]) * self.sc[ia]
+            pairs = units[a][2] if a in units else [(self.act_idx[a], 1.0)]   # the herd's columns (a member's x_m)
+            herd = float(sum(v_ * float(xb[c_]) * self.sc[c_] for c_, v_ in pairs))
             if herd <= 1e-9:
                 continue
             d = -res[n0 + k] / (herd * s_)
             dcnst[(a, f)] = d
             fk = float(xb[n0 + k]) * s_
-            res[ia] += self.sc[ia] * d * fk                        # d(obj)/dz_a of herd x f x d
+            for c_, v_ in pairs:
+                res[c_] += self.sc[c_] * v_ * d * fk               # d(obj)/dz_c of herd x f x d
             res[n0 + k] = 0.0
         for j in range(n0):
             rj = res[j]
@@ -262,6 +306,37 @@ class CalibrationBlock:
                 if den > 0:
                     dabat[("till", t["name"])] = pmpParlin_fertTech_DEP30(float(t.get("subs0", 0.0)), res[j] / den, True)
                 res[j] = 0.0
+        # the buffer strips: CAPRI's first-order condition at the initial share, costParLin - costsaving0 - Subs0 +
+        # pmpParLin + pmpParSqr m0 = 0 (envind/bufferStrips.gms l. 2327-2356), with the model's own marginal value of
+        # the share in place of CAPRI's costsaving0 (DEP-30's rule, as the tillage options; CAPRI's jul15 ini run has
+        # no buffer strips in its model): the residual per ha of UAA left at Subs0
+        if _bf:
+            for k, t in enumerate(_bf["techs"]):
+                j = _bf["off"] + k
+                den = float(_bf["uaa"])
+                if den > 0:
+                    dabat[("buff", t["tech"], t["targ"])] = pmpParlin_fertTech_DEP30(float(t.get("subs0", 0.0)),
+                                                                                    res[j] / den, True)
+                res[j] = 0.0
+        # the landscape features: CAPRI's first-order condition at the initial share (envind/landscape.gms l. 540-567),
+        # with the model's own marginal value of the share in place of costsaving0 (DEP-30's rule; CAPRI's jul15 ini run
+        # holds the features fixed at 0): the residual per ha of UAA left at Subs0
+        if _bd:
+            for k, t in enumerate(_bd["techs"]):
+                j = _bd["off"] + k
+                den = float(_bd["uaa"])
+                if den > 0:
+                    dabat[("biod", t["tech"])] = pmpParlin_fertTech_DEP30(float(t.get("subs0", 0.0)), res[j] / den, True)
+                res[j] = 0.0
+        # rotational grazing and biochar (grassMiti.gms l. 223-229, biochar.gms l. 225-231): the first-order condition
+        # at the initial share per ha of the option's area, left at Subs0 (DEP-30's rule)
+        for _k in ("graz", "biochar"):
+            _o = (getattr(self, "abat", None) or {}).get(_k)
+            if _o:
+                j = _o["off"]
+                if float(_o["area0"]) > 0:
+                    dabat[(_k,)] = pmpParlin_fertTech_DEP30(float(_o["subs0"]), res[j] / float(_o["area0"]), True)
+                res[j] = 0.0
         # the urea substitution: CAPRI's calibration has no saving of N in it (ammo_tech.gms l. 3100-3107, no
         # costsavings0 for it, l. 3366-3379), so its linear term Subs0 is kept; only where the model's own value of the
         # N it keeps would move the base off zero is the term raised to it (an option at zero with a positive reduced
@@ -288,7 +363,14 @@ class CalibrationBlock:
             if den > 0:
                 dabat[("legsh",)] = pmpParlin_fertTech_DEP30(float(lg_["subs0"]), res[j] / den, True)
             res[j] = 0.0
+        # the pesticide applications' first-order conditions at the base (scaled variables): a check of the pesticide
+        # calibration's margin against this model's, reported apart (CAPRI's check_cal.gms: v_yldPestFac = 1)
+        pest_res = None
+        if _pp and _pp["n"]:
+            o_ = _pp["off"]
+            pest_res = res[o_:o_ + _pp["n"]].copy()
+            res[o_:o_ + _pp["n"] + _pp.get("n_lin", 0)] = 0.0
         rest = np.abs(res[n0 + nf:]).max() if nX > n0 + nf else 0.0
         self.cal_point = xb
         return {"ok": True, "dq": dq, "dcnst": dcnst, "dabat": dabat, "residual": float(rest), "lam": lam,
-                "n_active": int(len(act)), "lsq_status": int(sol.status)}
+                "n_active": int(len(act)), "lsq_status": int(sol.status), "pest_residual": pest_res}

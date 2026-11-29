@@ -366,6 +366,8 @@ ENV_EU_SUMS = ("ghg_total", "ghg_non_co2", "ghg_enteric", "ghg_manure_ch4", "ghg
                "ghg_leaching_n2o", "nh3_total", "n_surplus", "n_mineral_input", "n_organic_input", "p_input",
                "p_uptake", "p_surplus", "p_mineral_input", "p_manure_excretion", "p_manure_net_export",
                "p_crop_residues", "p_runoff", "p_surplus_soil", "organic_area")
+#: the carbon balance's items summed over the EU's regions (the ones in 1000 t; not the per-ha CO2SEQ and CO2SOI)
+CARBON_EU_SUMS = ("EXCRET", "MTRADE", "CH4MAN", "CO2MAN", "RUNANI", "INPGRA", "INPAPP", "CRESID", "CO2SEQ")
 EU = "EU27"
 
 
@@ -484,7 +486,10 @@ def to_long(results: dict, point: str) -> pd.DataFrame:
             elif x is not None:                # the EU's biofuel and dairy blocks
                 for p, val in _leaves(x):
                     item_in_cols("market", EU, f, p, val)
-    for blk in ("environmental", "luc", "set_aside", "labour", "welfare_supply"):
+    # (emission_tax: CAPRI's report of the emission taxes per region and member state, capri_mod/income/
+    # emission_tax.py; no EU sum, its member states' rows hold their units)
+    for blk in ("environmental", "luc", "lulucf", "carbon", "set_aside", "labour", "welfare_supply", "emission_tax",
+                "lulucf_market"):
         known.add(blk)
         t = results.get(blk)
         if t is None:
@@ -496,8 +501,10 @@ def to_long(results: dict, point: str) -> pd.DataFrame:
             else:
                 add((point, b_, str(reg), "", "", str(it), val))
         from capri_mod.data.definitions import is_eu as _is_eu
-        eu = [r_ for r_ in t.index if _is_eu(str(r_))]
-        sums = ENV_EU_SUMS if blk == "environmental" else (t.columns if blk in ("labour", "set_aside") else ())
+        sums = ENV_EU_SUMS if blk == "environmental" else (t.columns if blk in ("labour", "set_aside", "lulucf") else
+                                                            CARBON_EU_SUMS if blk == "carbon" else ())
+        # (the EU's regions only where the block has EU sums: lulucf_market's rows are CAPRI's market regions)
+        eu = [r_ for r_ in t.index if _is_eu(str(r_))] if len(sums) else []
         for it in sums:
             if it in t.columns:
                 add((point, b_, EU, "", "", str(it), float(t.loc[eu, it].sum())))
@@ -961,6 +968,10 @@ def read_partition(root, scenario: str, run_id: str) -> pd.DataFrame:
     df = _rows_of(root, "long", run_id)
     if len(df) and set(df["scenario"]) != {scenario}:
         raise KeyError(f"{root}: run {run_id} is {sorted(set(df['scenario']))}, not {scenario}")
+    # a run written before a rename of the model's codes read with the current codes (capri_mod/data/renamed_codes.py;
+    # the stored rows and their run id are not changed)
+    from capri_mod.data.renamed_codes import current_codes_long
+    df = current_codes_long(df)
     return df.drop(columns=["scenario", "run_id"]).sort_values(_KEY).reset_index(drop=True)
 
 
@@ -1400,10 +1411,12 @@ def load_store(root, scenario: str, run_id: Optional[str] = None) -> dict:
 
 def load_run(spec: str) -> dict:
     """A run for the check tools: a pickle (a path ending in .pkl) or a stored run, "store:ROOT:SCENARIO[:RUN_ID]"
-    (load_store)."""
+    (load_store); a run written before a rename of the model's codes with the current codes
+    (capri_mod/data/renamed_codes.py)."""
     import pickle
+    from capri_mod.data.renamed_codes import current_codes
     if spec.startswith("store:"):
         parts = spec.split(":")
         return load_store(parts[1], parts[2], parts[3] if len(parts) > 3 and parts[3] else None)
     with open(spec, "rb") as fh:
-        return pickle.load(fh)
+        return current_codes(pickle.load(fh))

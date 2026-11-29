@@ -74,6 +74,10 @@ class Endotech(_Strict):
     fallowInAllRmssup: Optional[float] = None
     winterCovInAllRmssup: Optional[float] = None
     ghgTechAmmEndog: Optional[float] = None
+    ghgTechBuff: Optional[float] = None
+    ghgTechGraz: Optional[float] = None
+    ghgTechBioChar: Optional[float] = None
+    ghgTechBiod: Optional[float] = None
 
     def as_dict(self) -> Dict[str, float]:
         return {k: float(v) for k, v in self.model_dump().items() if v is not None}
@@ -107,6 +111,46 @@ class Shocks(_Strict):
     their defaults there); tables of shocks are CSV files of the folder (TABLES)."""
     #: CAPRI's emission tax, EUR per t CO2-eq (ghgTax, pol_input/ecampa/carbtax50_endotech_*.gms)
     carbon_tax: float = Field(0.0, ge=0.0)
+    #: CAPRI's carbon price on the LULUCF emissions (p_carbonTax(ru, "GLUC"), %lurTax% of the agmip scenarios), EUR
+    #: per t CO2-eq
+    lur_tax: float = Field(0.0, ge=0.0)
+    #: CAPRI's carbon price on the GLUC of the market regions without supply models (p_carbonTax(rmsnosup, "GLUC"),
+    #: pol_input/greendeal/oth_pol.gms l. 307), EUR per t CO2-eq
+    lur_tax_non_eu: float = Field(0.0, ge=0.0)
+    #: CAPRI's mitigation sectors of its Green Deal file (%mitisec%, pol_input/greendeal/oth_pol.gms l. 70-74):
+    #: "agri" (the file's setting, l. 70: no LULUCF price), "lulu" or "aglu" (the LULUCF sector priced: lur_tax =
+    #: lulucf_price_share x carbon_tax, l. 83 and 91; lur_tax_non_eu = lulucf_price_share x buyin x carbon_tax, l. 200
+    #: and 307). The non-EU agriculture's measures of "agri" and "aglu" with a buy-in (l. 204-301) are not built: a
+    #: buy-in is taken with "lulu" only
+    mitisec: Literal["agri", "lulu", "aglu"] = "agri"
+    #: the LULUCF price as a share of the agricultural one (oth_pol.gms l. 75-83: "at the margin only a much weaker
+    #: incentive will operate (otherwise responsiveness is implausibly high). Under Ecampa4 we assumed 2.5%")
+    lulucf_price_share: float = Field(0.025, ge=0.0)
+    #: the non-EU regions' carbon price relative to the EU's (p_carbPnonEU, oth_pol.gms l. 183-200: 0.5 under othPol
+    #: mlow and mhigh, else 0)
+    buyin: float = Field(0.0, ge=0.0)
+    #: the emission taxes' reference in the income report: "none" (CAPRI's carbon-tax files) or "baseline" (its Green
+    #: Deal file's reference run, pol_input/greendeal/oth_pol.gms l. 103-110)
+    emission_tax_reference: Literal["none", "baseline"] = "none"
+
+    @model_validator(mode="after")
+    def _mitisec(self):
+        if self.mitisec in ("lulu", "aglu") and (self.lur_tax or self.lur_tax_non_eu):
+            raise ValueError("lur_tax and lur_tax_non_eu follow carbon_tax with mitisec \"lulu\" or \"aglu\" "
+                             "(pol_input/greendeal/oth_pol.gms l. 83, 307): not both")
+        if self.buyin and self.mitisec != "lulu":
+            raise ValueError("a buy-in with mitisec \"agri\" or \"aglu\" prices the non-EU agriculture "
+                             "(pol_input/greendeal/oth_pol.gms l. 204-301), which is not built")
+        return self
+
+    def gluc_prices(self):
+        """(lur_tax, lur_tax_non_eu) as applied: CAPRI's Green Deal file's rule under mitisec "lulu" or "aglu"
+        (p_lulucfTax = 0.025 x p_agriTax, l. 83; p_carbonTax(rmsnosup, "GLUC") = 0.025 x p_carbPnonEU, l. 307, with
+        p_carbPnonEU = buy-in x p_agriTax, l. 200), else the fields as given."""
+        if self.mitisec in ("lulu", "aglu"):
+            return (self.lulucf_price_share * self.carbon_tax,
+                    self.lulucf_price_share * self.buyin * self.carbon_tax)
+        return self.lur_tax, self.lur_tax_non_eu
     #: a set-aside floor as a share of UAA (not with the Green Deal group: its landscape target sets it)
     set_aside_requirement: float = Field(0.0, ge=0.0, le=1.0)
     #: change of the BISS rate, EUR per ha
@@ -273,6 +317,12 @@ def to_policy_scenario(d: ScenarioDef, root: Optional[Path] = None):
               "eco_scheme_budget_pct"):
         if getattr(sh, f) != Shocks.model_fields[f].default or f == "carbon_tax":
             setattr(sc, f, float(getattr(sh, f)))
+    lur, lur_non_eu = sh.gluc_prices()
+    if lur:
+        sc.lur_tax = float(lur)
+    if lur_non_eu:
+        sc.lur_tax_non_eu = float(lur_non_eu)
+    sc.emission_tax_reference = str(sh.emission_tax_reference)
     for f in ("biofuel_mandate", "milk_quota", "sugar_quota", "negative_milk_price"):
         if getattr(sh, f) is not None:
             setattr(sc, f, getattr(sh, f))

@@ -21,3 +21,10 @@ winterCovInAllRmssup = 1.0
 # the animals' ammonia options as choices: JRC121368's Farm-to-Fork reports them adopted (Table 17: storage covers 14 ->
 # 34%, air purification 0 -> 10%); star 3.0's code would hold them at their initial shares (KNOWN_ISSUES K152)
 ghgTechAmmEndog = 1.0
+# the buffer strips (envind/bufferStrips.gms, %ghgTechBuff%): not in the JRC121368-era files (0)
+ghgTechBuff = 0.0
+# rotational grazing and biochar (grassMiti.gms, biochar.gms): not in the JRC121368-era files (0)
+ghgTechGraz = 0.0
+ghgTechBioChar = 0.0
+# the landscape features (envind/landscape.gms, %ghgTechBiod%): not in the JRC121368-era files (0)
+ghgTechBiod = 0.0

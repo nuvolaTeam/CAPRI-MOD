@@ -51,3 +51,25 @@ def test_luc_market_moves_with_the_land():
     assert x1[i["FORGRS"]] > x0[i["FORGRS"]] and x1[i["FORCRP"]] > x0[i["FORCRP"]]
     assert x1[i["FORFOR"]] < x0[i["FORFOR"]]
     assert (x1 > 0).all()
+
+
+def test_luc_market_converges_to_its_tolerance():
+    """luc_market's Newton reaches its tolerance (market.luc_tol of the largest class) before its iteration limit in
+    every region, at the calibration land and with 2% and 5% of the forest moved to other land and to fodder: where the
+    objective's decrease falls below its round-off the full step is taken (KNOWN_ISSUES K222; before, the line search
+    stalled to the limit with the balances at up to 1e-2 thousand ha)."""
+    from capri_mod.settings import current
+    tol, nmax = float(current().get("market.luc_tol")), int(current().get("market.luc_max_iter"))
+    prm, land = _params(), _cal_land()
+    n = 0
+    for r, d in prm.regions.items():
+        for to, f in (("OLND", 0.0), ("OLND", 0.02), ("FODFAL", 0.05)):
+            lv = dict(land[r])
+            if to not in lv or not lv.get("FORE"):
+                continue
+            lv[to] += f * lv["FORE"]
+            lv["FORE"] -= f * lv["FORE"]
+            x, info = solve_region(d, final_classes(d, lv))
+            assert info["iterations"] < nmax and info["residual"] < tol * max(1.0, float(d["initial"].max())), (r, to, f)
+            n += 1
+    assert n > 100

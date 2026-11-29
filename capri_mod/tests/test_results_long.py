@@ -252,11 +252,11 @@ def test_the_run_metadata_is_declared():
 def test_a_nested_record_comes_back_exactly():
     """encode_record / decode_record (the run script's EU summaries and the outer iterations' records): types kept
     (tuple, list, array, int, bool, NumPy float, text, None, empty containers, tuple keys)."""
-    x = {"a": (1.5, 2, True), "b": [{"k": None, "s": "LU"}, []], ("BULL", "AmmAppHE"): np.float64(0.25),
+    x = {"a": (1.5, 2, True), "b": [{"k": None, "s": "LU"}, []], ("BULF", "AmmAppHE"): np.float64(0.25),
          "c": np.array([1.0, 2.0]), "d": {}, "e": ()}
     y = IO.decode_record(IO.encode_record(x))
     assert y.keys() == x.keys() and y["a"] == (1.5, 2, True) and type(y["a"][1]) is int and y["a"][2] is True
-    assert y["b"] == [{"k": None, "s": "LU"}, []] and type(y[("BULL", "AmmAppHE")]) is np.float64
+    assert y["b"] == [{"k": None, "s": "LU"}, []] and type(y[("BULF", "AmmAppHE")]) is np.float64
     assert np.array_equal(y["c"], x["c"]) and y["d"] == {} and y["e"] == ()
 
 
@@ -360,3 +360,18 @@ def test_capris_own_runs_are_stored_beside_the_models_with_verifiable_ids(tmp_pa
                            reference="greendeal_ref", ref_source=src, scen_source={**src, "file": "res_gd.gdx"},
                            root=tmp_path, names={})
     assert c["duplicate"] and c["run_id"] == a["run_id"]
+
+
+def test_the_market_regions_lulucf_and_the_emission_tax_blocks():
+    """The blocks of the market regions' LULUCF (rows are CAPRI's market regions: no EU sum, the EU's region test does
+    not apply to their codes) and of the emission taxes go to the table with their declared items (29 November 2026:
+    the first run with a price on the market regions' GLUC stopped at the writing)."""
+    r = _results()
+    r["lulucf_market"] = pd.DataFrame({"CO2BIO": [1.0, 2.0], "GLUC": [3.0, 4.0], "cost_CROP": [0.5, 0.6]},
+                                      index=["AFR_LDC", "USA"])
+    r["emission_tax"] = pd.DataFrame({"emiTaxAgr_GWPA": [1.0], "EAAG_emiNetTaxAgr": [1.0]}, index=["DE110000"])
+    t = IO.with_capri_codes(IO.to_long(r, "scen"))
+    m = t[t.block == "lulucf_market"]
+    assert set(m.region) == {"AFR_LDC", "USA"} and len(m) == 6
+    e = t[t.block == "emission_tax"].set_index("rows")
+    assert e.loc["EAAG_emiNetTaxAgr", ["capri_cols", "capri_rows"]].tolist() == ["EAAG", "emiNetTaxAgr"]

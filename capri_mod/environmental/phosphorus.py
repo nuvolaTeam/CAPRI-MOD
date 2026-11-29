@@ -31,13 +31,14 @@ class PhosphorusBlock:
             type(self)._P_APPL = c
         return c.get(capri_region, c.get(capri_ms(capri_region), 1.0))
 
-    def _p_runtot(self, region, ms=None, wc=0.0, fert_mrun=0.0, initial=False) -> Dict[str, float]:
+    def _p_runtot(self, region, ms=None, wc=0.0, fert_mrun=0.0, initial=False, buff=1.0) -> Dict[str, float]:
         """CAPRI's runoff share of excreted manure N, v_emiLoss(N, RunTot) = RunHous + RunSurf, per animal through the
         loss cascade (capri_mod/supply/n_cascade.py) at the option shares ms (or CAPRI's initial shares), the winter cover
         share wc and the manure inhibitor's runoff effect, the animal's CAPRI sub-activities weighted by their manure N
         (as _leach_animals). CAPRI applies the same share to manure P2O5 (calc_nbalance.gms l. 71, 103-106, RUNANI). RunHous
         and RunSurf are held within CAPRI's bounds of a loss share, [0, 1] (v_emiLoss.lo/up). A sub-activity without
-        cascade data runs off nothing (CAPRI reports no RUNANI there)."""
+        cascade data runs off nothing (CAPRI reports no RUNANI there). buff: the buffer strips' and the landscape features'
+        factor of RUNSURFN_ and APPLN_ (nitrogen.py buff_factors; 1 without them)."""
         from capri_mod.supply import ammonia_techs as _at
         from capri_mod.supply.equations.supply_model import n_flow as _nf
         self._manure_n2o_tech(region)                 # loads CAPRI's sub-activities (ammonia_tech_model.csv)
@@ -57,8 +58,8 @@ class PhosphorusBlock:
                 if not initial:
                     s_ = {t_: sh.get(t_, v_) for t_, v_ in s_.items()}
                 f, rsurf, eff = cd
-                L = _nf.losses(f, rsurf, s_, eff, m_runsurf=(1.0 - param("WINTERCOV_NO3_REDUCTION") * wc - fert_mrun, 1.0),
-                               m_appl_run=1.0 - param("WINTERCOV_NO3_REDUCTION") * wc)
+                L = _nf.losses(f, rsurf, s_, eff, m_runsurf=(1.0 - param("WINTERCOV_NO3_REDUCTION") * wc - fert_mrun, buff),
+                               m_appl_run=(1.0 - param("WINTERCOV_NO3_REDUCTION") * wc) * buff)
                 # CAPRI bounds every loss share to [0, 1] (supply/set_supply_bounds.gms l. 240-243, v_emiLoss.lo/up:
                 # supply/equations/set_supply_bounds.py v_emiLoss_bounds), so options cannot drive the runoff below
                 # zero; the cascade evaluated at the solution's shares can
@@ -103,10 +104,16 @@ class PhosphorusBlock:
             raise RuntimeError(f"no CAPRI fertilisation data for {region} (fert_dist_priors_2030.csv)")
         D, C = NPKData.get(), _pb.PCropCoefs.get()
         y0 = self._cached_row("yields", region) or {}
+        # CAPRI's in-solve yield factors (the technology mix, the pesticide module's; SupplyResult.insolve_yield): x (1 +
+        # tf) on the removal and the residues as CAPRI's e_EXPPRD and e_CRESID; fertned's rule on the data's yields, the
+        # realised yield over those factors (as the N accounts, environmental_module; until 27 November 2026 the
+        # realised yield went through fertned's rule whole)
+        _isf = dict(getattr(supply_result, "insolve_yield", None) or {}) if supply_result is not None else {}
+        fi = {c: 1.0 + float(_isf[c]["tf"]) if c in _isf else 1.0 for c in CROPS}
         yr = {}
         for c in CROPS:
             b, y = float(y0.get(c, 0.0) or 0.0), yields.get(c)
-            yr[c] = float(y) / b if (b > 0 and y is not None and float(y) >= 0) else 1.0
+            yr[c] = float(y) / fi[c] / b if (b > 0 and y is not None and float(y) >= 0 and fi[c] > 0) else 1.0
         x = {c: max(float(acts.get(c, 0.0) or 0.0), 0.0) for c in CROPS}
         h = {a: max(float(acts.get(a, 0.0) or 0.0), 0.0) for a in ANIMALS}
         # the split columns' manure P2O5 as manure-equivalent heads of their animal (z x dmanp_rel)
@@ -124,8 +131,8 @@ class PhosphorusBlock:
                       else (1.0 if yr[c] > 0 else 0.0))
             d_ = fout_yield_change(region, c, b_, b_ * yr[c], ys_, "P") if b_ > 0 else None
             dres[c] = 0.0 if d_ is None else d_
-        expprd = sum(e_EXPPRD(x[c], C.coef(cr, c)[0], nfp[c]) for c in CROPS)
-        cresid = sum(e_CRESID(x[c], C.coef(cr, c)[1] + dres[c], 1.0) for c in CROPS)
+        expprd = sum(e_EXPPRD(x[c], C.coef(cr, c)[0], nfp[c] * fi[c]) for c in CROPS)
+        cresid = sum(e_CRESID(x[c], C.coef(cr, c)[1] + dres[c], fi[c]) for c in CROPS)
         # excretion (EXCRET)
         manp = {a: D.manure_per_head(region, "P", a) for a in ANIMALS}
         excret = sum(e_EXCRET(h[a], manp[a]) for a in ANIMALS)
@@ -190,7 +197,9 @@ class PhosphorusBlock:
                 v_ = _fsv(region, "NITR_INH_MAN", "NO3MRUN")
                 nm_ = float((getattr(supply_result, "fert_nmin", None) or {}).get("NITR_INH_MAN", 0.0) or 0.0)
                 fmr = s_nim * (_nl.fert_effect(v_, nm_) if v_ is not None else 0.0)
-        rt = self._p_runtot(region, ms, wc, fmr)
+        # the buffer strips' and landscape features' factor of RUNSURFN_ and APPLN_ at the solution's shares (1 without)
+        bm = self.buff_factors(region, supply_result)["man"][1] if supply_result is not None else 1.0
+        rt = self._p_runtot(region, ms, wc, fmr, buff=bm)
         runani = sum(DATA_RUNANI(h[a], manp[a], float(rt.get(a, 0.0))) for a in ANIMALS)
         b = _pb.balance(excret, excret - applied, minfer, cresid, expprd, runani)
         b["mineral_source"] = src

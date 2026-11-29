@@ -24,7 +24,9 @@ N; N_ITEMS) of every kept region, with item NITF; and (18 November 2026, K171) t
 production GROF of the member states and EU27yr19, for the check's market prices (the model's market prices are
 CAPRI's PMRK; UVAP is another price).
 
-Output: capri_data/validation/greendeal_2030/capri_gd_effect.csv (region, activity, item, ref, scen, pct_change)
+Output: capri_data/validation/greendeal_2030/capri_gd_effect.csv (region, activity, item, ref, scen, pct_change); and
+capri_gd_effect_outside_eu.csv, the same columns, the levels (LEVL) of the regional units outside the EU and Norway
+(the UK, the Western Balkans, Turkey) apart
 
     python tools/build/extract_capri_gd_pair.py [REF.gdx SCEN.gdx] [--lib-dir DIR]
 """
@@ -46,6 +48,13 @@ from extract_capri_vcs_pair import read_gdx, _keep, REG, EU_MS  # noqa: E402  (t
 REF = EXPORTS / "res_2_1730greendeal_refdefaulta.gdx"
 SCEN = EXPORTS / "res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA.gdx"
 OUT = ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_gd_effect.csv"
+#: the levels (LEVL) of CAPRI's regional units outside the EU and Norway (the UK, the Western Balkans, Turkey), apart:
+#: the file above holds the member states' (27 November 2026: for the GUI's regional maps of the comparison,
+#: capri_gradio results_data.gd_regional)
+OUT_OUT = ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_gd_effect_outside_eu.csv"
+#: those units (capri_data/codes/regional_units.csv: neither a member state's, by CAPRI's code, nor Norway's)
+OUTSIDE_UNITS = frozenset(u for u in pd.read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv", dtype=str).region
+                          if u[:2] not in EU_MS and u[:2] != "NO")
 #: CAPRI's N balance items (dataOut '' . item . NITF, 1000 t N), as tools/build/extract_gd2030_nbalance.py reads them,
 #: and the total surplus SURTOT
 N_ITEMS = ("MINFER", "GASMIN", "RUNMIN", "NH3MIN", "EXPPRD", "IMPORT", "ATMOSD", "CRESID", "BIOFIX", "EXCRET",
@@ -66,6 +75,22 @@ def _keep_gd(r, q, a, i):
     return None
 
 
+def _keep_outside(r, q, a, i):
+    """The activity levels (LEVL) of the regional units outside the EU and Norway."""
+    if q == "" and i == "LEVL" and r in OUTSIDE_UNITS:
+        return (r, a, i)
+    return None
+
+
+def _pair(ref, scen):
+    keys = sorted(set(ref) | set(scen))
+    df = pd.DataFrame([(r, act, it, ref.get((r, act, it)), scen.get((r, act, it))) for (r, act, it) in keys],
+                      columns=["region", "activity", "item", "ref", "scen"])
+    df["pct_change"] = 100.0 * (df["scen"] / df["ref"] - 1.0)
+    df.loc[~(df["ref"].abs() > 1e-9), "pct_change"] = float("nan")
+    return df
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ref_gdx", type=Path, nargs="?", default=REF)
@@ -74,13 +99,13 @@ def main():
     a = ap.parse_args()
     ref = read_gdx(a.ref_gdx, a.lib_dir, keep=_keep_gd)
     scen = read_gdx(a.scen_gdx, a.lib_dir, keep=_keep_gd)
-    keys = sorted(set(ref) | set(scen))
-    df = pd.DataFrame([(r, act, it, ref.get((r, act, it)), scen.get((r, act, it))) for (r, act, it) in keys],
-                      columns=["region", "activity", "item", "ref", "scen"])
-    df["pct_change"] = 100.0 * (df["scen"] / df["ref"] - 1.0)
-    df.loc[~(df["ref"].abs() > 1e-9), "pct_change"] = float("nan")
+    df = _pair(ref, scen)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUT, index=False)
+    out = _pair(read_gdx(a.ref_gdx, a.lib_dir, keep=_keep_outside), read_gdx(a.scen_gdx, a.lib_dir, keep=_keep_outside))
+    out.to_csv(OUT_OUT, index=False)
+    print(f"wrote {OUT_OUT.relative_to(ROOT)}: {len(out)} rows, {out.region.nunique()} of the {len(OUTSIDE_UNITS)} units "
+          f"outside the EU and Norway")
     eu = df[(df.region == "EU27yr19") & (df.item == "LEVL")].set_index("activity")["pct_change"].dropna()
     print(f"wrote {OUT.relative_to(ROOT)}: {len(df)} rows ({len(ref)} reference, {len(scen)} scenario)")
     print("EU27 levels, % change:", eu.reindex(["SWHE", "DWHE", "BARL", "MAIZ", "RAPE", "PULS", "FALL", "GRAE", "GRAI",

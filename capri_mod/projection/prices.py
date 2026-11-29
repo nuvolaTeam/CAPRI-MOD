@@ -266,10 +266,16 @@ def apply_capri_prices_2030(data: Dict, traj_dir: Path, young_table: Dict, feed_
     # --- premiums
     cp = data.get("cap_premium")
     if isinstance(cp, pd.DataFrame):
+        # a crop with a 2030 premium and no base-year column (NECR: no level and no premium in CAPREG's 2017 data) takes
+        # its column at the year (KNOWN_ISSUES K216: until 28 November 2026 its 2030 premium was left out)
+        from capri_mod.data.definitions import CROPS
+        for c in cap30.columns:
+            if c in CROPS and c not in cp.columns:
+                cp[c] = float("nan")
         new = cap30.reindex(index=cp.index, columns=cp.columns)
         crops = [c for c in cp.columns if c in CROP_PRODUCT or c in ("GRAS", "GRAE", "GRAI", "MAIF", "OFAR",
                                                                       "ROOF", "FODD", "SETF", "VSET", "FALL", "FRUN",
-                                                                      "ARAC", "ANNC")]
+                                                                      "ARAC", "ANNC", "NECR")]
         for c in crops:
             cp[c] = new[c].combine_first(cp[c])
         summary["crop_premium_cells"] = int(new[crops].notna().sum().sum())

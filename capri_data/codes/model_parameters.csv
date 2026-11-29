@@ -13,8 +13,8 @@ TRQ_SLOPE,,200.0,-,capri,CAPRI p_trqSigmoidSlope (arm/market_model.gms trqSigmoi
 RHO_FMIL,,0.5,-,capri,"CAPRI p_rhoFeed(RMSSUP,'FMIL') (arm/market1.gms)",market_module
 NITR_N_EXCR,,0.27999999999999997,kg N excreted per kg nitrate,capri,CAPRI line_nitr.gms: +0.42% of DM intake at 1.5% dosage,supply_module
 FIBRE_FACTOR,DCOW,0.6,-,capri,"CAPRI feed/req_or_man_fnc.gms fibre-rich feed factor (calves, sheep and goats: mean of CAPRI's activities, REGISTERED)",ration
-FIBRE_FACTOR,BCOW,0.9,-,capri,"CAPRI feed/req_or_man_fnc.gms fibre-rich feed factor (calves, sheep and goats: mean of CAPRI's activities, REGISTERED)",ration
-FIBRE_FACTOR,BULL,0.5,-,capri,"CAPRI feed/req_or_man_fnc.gms fibre-rich feed factor (calves, sheep and goats: mean of CAPRI's activities, REGISTERED)",ration
+FIBRE_FACTOR,SCOW,0.9,-,capri,"CAPRI feed/req_or_man_fnc.gms fibre-rich feed factor (calves, sheep and goats: mean of CAPRI's activities, REGISTERED)",ration
+FIBRE_FACTOR,BULF,0.5,-,capri,"CAPRI feed/req_or_man_fnc.gms fibre-rich feed factor (calves, sheep and goats: mean of CAPRI's activities, REGISTERED)",ration
 FIBRE_FACTOR,HFRS,0.6,-,capri,"CAPRI feed/req_or_man_fnc.gms fibre-rich feed factor (calves, sheep and goats: mean of CAPRI's activities, REGISTERED)",ration
 FIBRE_FACTOR,CALV,0.3,-,capri,"CAPRI feed/req_or_man_fnc.gms fibre-rich feed factor (calves, sheep and goats: mean of CAPRI's activities, REGISTERED)",ration
 FIBRE_FACTOR,SHGM,0.8,-,capri,CAPRI feed/req_or_man_fnc.gms fibre-rich feed factor (p_minFeedShare SHGM: 0.8),ration

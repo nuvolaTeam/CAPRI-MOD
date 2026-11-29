@@ -3,8 +3,10 @@
 CAPRI (envind/prep_lulucf_carbon.gms, calc_lulucf_carbon.gms, gases.gms, no_histosols.gms):
   * share of cropland and grassland on organic soil: p_shareOrganicSoil(crop) = p_OrgSoilOri(soc_regN2_rk),
     (grslnd) = sog_regN2_rk of the region; a missing record is zero (EU, UK, Norway: p_OrgSoilNoGap); the Western
-    Balkans and Turkey fill it: the country's JRC share, else FAO's peat share, else p_peatsh_def / 100, grassland
-    taking the cropland share;
+    Balkans and Turkey fill it: the country's JRC share, else p_peatsh_def / 100, grassland taking the cropland share
+    (FAO's peat share, the step between the two in prep_lulucf_carbon.gms l. 255-256, is empty in CAPMOD's supply call:
+    calc_lulucf_carbon.gms l. 851 kills p_peatsh after the market's call, capmod.gms l. 588, which runs before the
+    supply's, l. 787-794; KNOWN_ISSUES K217);
   * emissions per ha of the land-use class (p_BioHisBur, t per ha):
         share x sum_climzone p_sharClim(climzone, class) x p_emifacOrganicSoil(class, climzone, gas) x 0.001
         x 44/28 (N2O) or 44/12 (CO2, CH4 as CAPRI writes it);
@@ -29,8 +31,8 @@ Written: capri_data/2017/environment/histosol.csv, per model region and class (c
                     2017 money: CAPRI's 2030 marginals over its 2030/2017 input deflator)
 
 Sources: sources/raw/capri/dat/envind/orgsoil_share_p_orgsoilori.parquet, ipcc_wetlands_p_emifacOrganicSoil_ori.parquet,
-sources/raw/capri/dat/envind/fao_peatland/fao_peatland_P.parquet and lulucf_emissions_original_source_p_PEATSH_def.parquet (the fallbacks of the
-Western Balkans and Turkey; the WBA6 set from sets.gms),
+lulucf_emissions_original_source_p_PEATSH_def.parquet (the fallback of the Western Balkans and Turkey; the WBA6 set
+from sets.gms),
 fao_landuse_2000_P.parquet (the project lead's gdxdumps, converted by tools/build/convert_sources.py); FAO
 country codes from the GAMS source (global/fao_codes_new.gms FAORegions_map); sources/intermediate/ghgtech/capri_costsavings_2030.parquet; CROP and GRAS 2030 levels
 from validation/greendeal_2030/capri_marginal_terms_ref_2030.csv; deflator from
@@ -143,17 +145,18 @@ def main():
             for k, v in lu.get(code, {}).items():
                 clim[ms][k] += v
     gap = gap_countries(a.gams_dir)
-    peat = {r["fao_code"]: float(r["value"]) for r in source_records(
-        SRC / "raw" / "capri" / "dat" / "envind" / "fao_peatland" / "fao_peatland_P.parquet")}
     peat_def = {r["region"]: float(r["value"]) for r in source_records(
         SRC / "raw" / "capri" / "dat_local" / "envind" / "lulucf_emissions_original_source_p_PEATSH_def.parquet")}
 
     def national_crop_share(ms):
-        """CAPRI's cropland share of a country that fills its gaps (prep_lulucf_carbon.gms l. 245-259): its JRC record,
-        else FAO's peat share of its FAO regions, else p_peatsh_def / 100."""
+        """CAPRI's cropland share of a country that fills its gaps (prep_lulucf_carbon.gms l. 243-259) as CAPMOD's
+        supply call computes it: its JRC record, else p_peatsh_def / 100. The FAO peat share of l. 255-256
+        (Sum(Map_FAO_reg(FAOregions, MSact), p_peatsh(FAOregions))) is 0 there: p_peatsh is loaded once
+        (lulucf_carbon_decl.gms l. 697) and killed at the end of each call of calc_lulucf_carbon.gms (l. 851), and the
+        market's call (capmod.gms l. 587-588, %lulucf_market% on) comes before the supply's (l. 787-794). CAPMOD's own
+        p_shareOrganicSoil (lulucf_parameter_sup.gdx) has 0.0006 for Albania and Bosnia, p_peatsh_def / 100, where
+        FAO's would give 0.00049 and 0.00143 (KNOWN_ISSUES K217)."""
         v = org.get(ms, {}).get("soc_regN2_rk", 0.0)
-        if not v:
-            v = sum(peat.get(c, 0.0) for c in c2f.get(ms, ()))
         if not v:
             v = peat_def.get(ms, 0.0) / 100.0
         return v

@@ -21,6 +21,9 @@ Outputs (capri_data/2017/market/):
   luc_market_classes.csv  rms, luclass, initial_kha (p_lucPriorMrk initialLandUse), inlw_kha (DATA INLW LEVL CUR)
   luc_market_shares.csv   rms, target, source, share (p_shFstInSecMrk: the land classes and ARAC, GRAS, TGRS as
                           shares of the market's land types)
+  luc_market_land_bas.csv rms, cols, bas_kha: DATA(rms, cols, "LEVL", "BAS") of the classes and GRAS, GRSLND, ARAC,
+                          FRUN, which the market's call of envind/calc_lulucf_carbon.gms reads (capmod.gms l. 588;
+                          p_landshare's condition on GRSLND at BAS, l. 70-105; capri_mod/market/lulucf.py)
 
 Check (the build stops otherwise): capri_mod/market/luc.py solved at CAPRI's CAL land reproduces CAPRI's CAL
 transitions in every region (relative to max(|level|, 1e-3), at most 1e-4: CONOPT's own tolerance in the data), the
@@ -46,6 +49,9 @@ SIM = REFERENCE / "simini" / "simini_21730"
 SETS = REFERENCE / "sets" / "simini_21730"
 MKT = ROOT / "capri_data" / "2017" / "market"
 PRIORS, CLASSES, SHARES = MKT / "luc_market_priors.csv", MKT / "luc_market_classes.csv", MKT / "luc_market_shares.csv"
+LAND_BAS = MKT / "luc_market_land_bas.csv"
+#: the columns of the market call's base levels (calc_lulucf_carbon's data_bas)
+BAS_COLS = ("FORE", "ARTIF", "CROP", "WETLND", "GRSLND", "RESLND", "GRAS", "ARAC", "FRUN")
 #: the market's land types the classes are linked from (luMrkMod's own levels; LandSupplyMNL_'s six and INLW)
 LAND_TYPES = ("FORE", "ARTIF", "OLND", "TCRP", "FODFAL", "FRUN", "INLW")
 #: CAPRI's tolerance for the check against its calibration point (CONOPT's solution in the data)
@@ -71,6 +77,8 @@ def main():
     lev = D[D.d2 == "LEVL"]
     cal = {(t.d0, t.d1): float(t.value) for t in lev[lev.d3 == "CAL"].itertuples(index=False)}
     cur = {(t.d0, t.d1): float(t.value) for t in lev[lev.d3 == "CUR"].itertuples(index=False)}
+    bas = {(t.d0, t.d1): float(t.value) for t in lev[lev.d3 == "BAS"].itertuples(index=False)}
+    y_ = {(t.d0, t.d1): float(t.value) for t in lev[lev.d3 == "Y"].itertuples(index=False)}
     regs = sorted(set(P[P.d0 == "alpha"].d1))
     rows_p, rows_c, rows_s = [], [], []
     for r in regs:
@@ -89,8 +97,17 @@ def main():
     to_csv(pri, PRIORS, index=False)
     to_csv(clas, CLASSES, index=False)
     to_csv(shr, SHARES, index=False)
+    lb = pd.DataFrame([(r, c, bas[(r, c)]) for r in regs for c in BAS_COLS if bas.get((r, c))],
+                      columns=["rms", "cols", "bas_kha"])
+    to_csv(lb, LAND_BAS, index=False)
+    # CAPRI's market call reads the transitions at "Y" (arm/prep_market.gms l. 189: reg_lu_emi CO2SOI); the priors keep
+    # CAL: the two are the same here, checked
+    dy = max((abs(cal.get((r, p), 0.0) - y_.get((r, p), 0.0)) for r in regs for p in pos), default=0.0)
+    if dy > 1e-9:
+        raise SystemExit(f"DATA LEVL of the transitions at Y and CAL differ by {dy:g}")
     print(f"wrote {PRIORS.relative_to(ROOT)} ({len(regs)} regions x {len(pos)} transitions, annual factor {off:g}), "
-          f"{CLASSES.relative_to(ROOT)}, {SHARES.relative_to(ROOT)} ({len(shr)} shares)")
+          f"{CLASSES.relative_to(ROOT)}, {SHARES.relative_to(ROOT)} ({len(shr)} shares), {LAND_BAS.relative_to(ROOT)} "
+          f"({len(lb)} levels)")
     # the check: the port at CAPRI's calibration point
     from capri_mod.market.luc import LucParams, final_classes, solve_region
     prm = LucParams.from_frames(pri, clas, shr)

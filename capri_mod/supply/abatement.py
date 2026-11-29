@@ -128,6 +128,146 @@ class AbatementBlock:
                           "subs0": float(r.subs0), "n2osyn": float(r.n2osyn)})
         return {"cols": cols, "techs": techs} if techs else None
 
+    def _buff_spec(self):
+        """CAPRI's buffer strips along water courses of this region for the NLP form (envind/bufferStrips.gms; the table
+        buffer_strip_options.csv, tools/build/build_buffer_strip_options.py), or None: %ghgTechBuff% off (the
+        [endotech] setting ghgTechBuff, 0 in the Green Deal group), no data, no crop area. With it on CAPRI's four
+        classes are active (%ghgTechActiveBuff%, set with the switch in the CAP after 2023 reference); no restriction
+        to the EU (bufferStrips.gms maps every supply region with a UAA, l. 2102-2111).
+        {"uaa": the region's base crop area (CAPRI's v_actLevl(uaaEqu) at the base), "techs": [{"tech", "targ", "m0",
+        "ub", "k1", "lin", "sqr", "subs0", "cropyld", "no3mrun", "no3srun", "co2ero", "co2seq"}] in CAPRI's order
+        (targNitr, then mitiTechBuff), "setf": the set-aside activities' columns (setfPact: VSET, FALL)}; "ub" the
+        MaxShare of landscape.gms with the landscape features on (%ghgTechBiod%)."""
+        from capri_mod.policy.endotech import effective as _eff
+        if not float(_eff().get("ghgTechBuff", 0.0)) > 0:
+            return None
+        opt = _inputs.current().cached(                                   # a missing file is an error (K74)
+            "buffer_strip_options", lambda inp: inp.csv("buffer_strip_options.csv", "abatement/mitigation"))
+        rows = opt[opt["region"] == self.data.region_id]
+        base = self._base_levels()
+        uaa = float(sum(float(base.get(c, 0.0) or 0.0) for c in CROPS if c in base.index))
+        if rows.empty or not uaa > 0:
+            return None
+        from capri_mod.supply.equations.buffer_strips import MITI_TECH_BUFF, TARG_NITR
+        by = {(str(r.technology), str(r.target)): r for r in rows.itertuples(index=False)}
+        # with the landscape features CAPRI's landscape.gms cuts the wider classes' MaxShare where the options' cumulative
+        # reduction of runoff or leaching could pass 100% (l. 263-301; tools/build/build_landscape_options.py), counting
+        # biochar's leaching effect where biochar is on
+        cut = {}
+        e_ = _eff()
+        if float(e_.get("ghgTechBiod", 0.0)) > 0:
+            lb_ = _inputs.current().cached(                               # a missing file is an error (K74)
+                "landscape_buffer_maxshare",
+                lambda inp: inp.csv("landscape_buffer_maxshare.csv", "abatement/mitigation"))
+            bc_ = 1 if float(e_.get("ghgTechBioChar", 0.0)) > 0 else 0
+            cut = {(str(r.technology), str(r.target)): float(r.max_share_landscape) for r in
+                   lb_[(lb_["region"] == self.data.region_id) & (lb_["biochar"] == bc_)].itertuples(index=False)}
+        techs = []
+        for targ in TARG_NITR:
+            for t in MITI_TECH_BUFF:
+                r = by[(t, targ)]
+                techs.append({"tech": t, "targ": targ, "m0": float(r.ini_share),
+                              "ub": cut.get((t, targ), float(r.max_share)),
+                              "k1": float(r.cost_lin_eur_ha), "lin": float(r.pmp_lin), "sqr": float(r.pmp_sqr),
+                              "subs0": float(r.subs0), "cropyld": float(r.cropyld), "no3mrun": float(r.no3mrun),
+                              "no3srun": float(r.no3srun), "co2ero": float(r.co2ero), "co2seq": float(r.co2seq_t_ha)})
+        setf = [j for j, a in enumerate(self.acts) if a in ("ISET", "GSET", "TSET", "VSET", "FALL")]
+        return {"uaa": uaa, "techs": techs, "setf": setf}
+
+    def _biod_spec(self):
+        """CAPRI's landscape features for biodiversity of this region for the NLP form (envind/landscape.gms; the table
+        landscape_options.csv, tools/build/build_landscape_options.py, its rows for the run's %ghgTechBuff%), or None:
+        %ghgTechBiod% off (the [endotech] setting ghgTechBiod, 0 in every CAPRI scenario file of star 3.0), no data, no
+        crop area. No restriction to the EU (landscape.gms maps every supply region with a MaxShare, l. 348-357).
+        {"uaa": the region's base crop area, "techs": [{"tech", "m0", "ub", "k1", "lin", "sqr", "subs0", "no3lea",
+        "no3run", "co2ero", "co2seq"}] in CAPRI's order of mitiTechBiod, "setf": the set-aside activities' columns}."""
+        from capri_mod.policy.endotech import effective as _eff
+        e_ = _eff()
+        if not float(e_.get("ghgTechBiod", 0.0)) > 0:
+            return None
+        opt = _inputs.current().cached(                                   # a missing file is an error (K74)
+            "landscape_options", lambda inp: inp.csv("landscape_options.csv", "abatement/mitigation"))
+        bf_ = 1 if float(e_.get("ghgTechBuff", 0.0)) > 0 else 0
+        rows = opt[(opt["region"] == self.data.region_id) & (opt["buff"] == bf_)]
+        base = self._base_levels()
+        uaa = float(sum(float(base.get(c, 0.0) or 0.0) for c in CROPS if c in base.index))
+        if rows.empty or not uaa > 0:
+            return None
+        from capri_mod.supply.equations.landscape import MITI_TECH_BIOD
+        by = {str(r.technology): r for r in rows.itertuples(index=False)}
+        techs = [{"tech": t, "m0": float(by[t].ini_share), "ub": float(by[t].max_share),
+                  "k1": float(by[t].cost_lin_eur_ha), "lin": float(by[t].pmp_lin), "sqr": float(by[t].pmp_sqr),
+                  "subs0": float(by[t].subs0),
+                  "no3lea": float(by[t].no3lea), "no3run": float(by[t].no3run), "co2ero": float(by[t].co2ero),
+                  "co2seq": float(by[t].co2seq_t_ha)} for t in MITI_TECH_BIOD if t in by and float(by[t].max_share) > 0]
+        setf = [j for j, a in enumerate(self.acts) if a in ("ISET", "GSET", "TSET", "VSET", "FALL")]
+        return {"uaa": uaa, "techs": techs, "setf": setf} if techs else None
+
+    def _graz_biochar_spec(self):
+        """CAPRI's rotational grazing (envind/grassMiti.gms, %ghgTechGraz%) and biochar (envind/biochar.gms,
+        %ghgTechBioChar%) of this region for the NLP form (rotgraz_option.csv, biochar_option.csv;
+        tools/build/build_grazing_biochar_options.py): {"graz": {...} or None, "biochar": {...} or None}, each
+        {"cols": the columns of the option's area (grazing: the grassland activities, GRSACT; biochar: the crops other
+        than GRAE and GRAI, supply_model.gms l. 5079-5082, 5097-5098), "m0", "ub", "k1", "lin", "sqr", "subs0"} and
+        biochar's "no3lea" (LEACHN_, l. 3424). Off unless the [endotech] switches ghgTechGraz / ghgTechBioChar are on
+        (0 in every CAPRI scenario file)."""
+        from capri_mod.policy.endotech import effective as _eff
+        e = _eff()
+        out = {"graz": None, "biochar": None}
+        for key, sw, name, cols in (
+                ("graz", "ghgTechGraz", "rotgraz_option.csv",
+                 [j for j, a in enumerate(self.acts) if a in CROPS_ON_LAND["GRAS"]]),
+                ("biochar", "ghgTechBioChar", "biochar_option.csv",
+                 [j for j, a in enumerate(self.acts) if a in CROPS and a not in CROPS_ON_LAND["GRAS"]])):
+            if not float(e.get(sw, 0.0)) > 0 or not cols:
+                continue
+            opt = _inputs.current().cached(                               # a missing file is an error (K74)
+                name[:-4], lambda inp, n_=name: inp.csv(n_, "abatement/mitigation").set_index("region"))
+            if self.data.region_id not in opt.index:
+                continue
+            r = opt.loc[self.data.region_id]
+            if not float(r["max_share"]) > 0:
+                continue
+            out[key] = {"cols": cols, "m0": float(r["ini_share"]), "ub": float(r["max_share"]),
+                        "k1": float(r["cost_lin_eur_ha"]), "lin": float(r["pmp_lin"]), "sqr": float(r["pmp_sqr"]),
+                        "subs0": float(r["subs0"]), "no3lea": float(r["no3lea"]) if "no3lea" in r.index else 0.0,
+                        "co2seq": float(r["co2seq_t_ha"])}
+        return out
+
+    def _co2seq_spec(self, out):
+        """CAPRI's GWPCO2SEQ_ (supply_model.gms l. 4029-4082) for the NLP form where the scenario prices GLUC
+        (p_carbonTax(ru, "GLUC"), the scenario's lur_tax; supply/regional_nlp/co2seq.py), or None (no GLUC price, outside
+        the EU, no option). {"tax": EUR per t CO2-eq, "endog": supply.co2seq_shares_in_solve, "ng_cols", "grs_cols": the
+        crops other than grassland and the grassland activities, "wc": (othImpact, CO2SEQ IniShare) of the winter
+        cover, "till": {option: othImpact}, "legsh": othImpact, "last": the last solve's shares of the buffer strips,
+        rotational grazing and biochar (CAPRI's v_miti.l; the initial shares before the first)}. The othImpacts as the
+        carbon balance takes them (reports/calc_cbalance.gms l. 665, 684 for the winter cover and tillage, %carbstep%
+        1; envind/leg_share.gms l. 80-83), the other options' in their own specs ("co2seq")."""
+        tax = float(getattr(self.seen, "gluc_tax", 0.0) or 0.0)
+        if not tax > 0 or not is_eu(self.data.region_id):
+            return None
+        if not any(k in out for k in ("catc", "till", "legsh", "biod", "buff", "graz", "biochar")):
+            return None
+        from capri_mod.environmental.carbon_report import CarbonRunData
+        from capri_mod.environmental.equations.calc_cbalance import p_ghgMiti_othImpact_CO2SEQ
+        from capri_mod.supply.equations.leg_share import othImpact_CO2SEQ_LegSh
+        R = CarbonRunData.get()
+        D, reg = R.D, self.data.region_id
+        oi = lambda o: p_ghgMiti_othImpact_CO2SEQ(D.options.get((reg, o), (0.0, 0.0))[0],  # noqa: E731
+                                                  D.CALYEA_SIM, D.CALYEA_BAS)
+        sp = {"tax": tax, "endog": bool(_settings().get("supply.co2seq_shares_in_solve")),
+              "ng_cols": [j for j, a in enumerate(self.acts) if a in CROPS and a not in CROPS_ON_LAND["GRAS"]],
+              "grs_cols": [j for j, a in enumerate(self.acts) if a in CROPS_ON_LAND["GRAS"]],
+              "last": {"buff": dict(getattr(self.res, "buff_shares", None) or {}),
+                       **{k: (getattr(self.res, "graz_biochar_shares", None) or {}).get(k) for k in ("graz", "biochar")}}}
+        if "catc" in out:
+            sp["wc"] = (oi("WINTERCOV"), float(R.wc_ini.get(reg, 0.0)))
+        if "till" in out:
+            sp["till"] = {t["name"]: oi(str(t["name"]).upper()) for t in out["till"]["techs"]}
+        if "legsh" in out and reg in R.legsh:
+            sp["legsh"] = othImpact_CO2SEQ_LegSh(*R.legsh[reg], D.CALYEA_SIM, D.CALYEA_BAS)
+        return sp
+
     def _urea_spec(self):
         """CAPRI's urea substitution of this region for the NLP form (envind/ammo_tech.gms; urea_subst_option.csv,
         tools/build/build_urea_subst_option.py, per member state), or None: not among the run's active technologies, no
@@ -232,6 +372,15 @@ class AbatementBlock:
         _ts = self._till_spec()
         if _ts is not None:
             out["till"] = _ts
+        _bs = self._buff_spec()
+        if _bs is not None:
+            out["buff"] = _bs
+        _ds = self._biod_spec()
+        if _ds is not None:
+            out["biod"] = _ds
+        for _k, _v in self._graz_biochar_spec().items():
+            if _v is not None:
+                out[_k] = _v
         _us = self._urea_spec()
         if _us is not None:
             out["urea"] = _us
@@ -253,6 +402,9 @@ class AbatementBlock:
             if ft and cr:
                 out["fert_tech"] = {"crops": cr, "techs": ft, "ecap": fert_efficiency_cap(self.data.region_id),
                                     "emical": dict(getattr(self.seen, "fert_techs_emical", None) or {})}
+        _cq = self._co2seq_spec(out)
+        if _cq is not None:
+            out["co2seq"] = _cq
         if self._ni_inside():
             nip = self._manure_inhibitor_params()
             if nip is not None:

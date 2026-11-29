@@ -77,6 +77,41 @@ bulk: its 2030 baseline's, moved in a scenario by arm/set_prices.gms; `docs/FEED
 The older path without feeding inside (an EU ration chosen outside the supply models at current feed prices, with the
 share rules) was removed with the conic form on 26 October 2026.
 
+### The cattle members' own rations (`supply.cattle_member_terms`, on by default since 28 November 2026; the same setting gives them their premiums' changes, capri_mod/policy/premium_response.py)
+
+CAPRI feeds each of its cattle activities (v_feedingStuff, REQSE_, QUADRF_ per MAACT): DCOL and DCOH in the model's
+dairy cows, BULL and BULH in its bulls, HEIL, HEIH and HEIR in its heifers, CAMF, CAMR, CAFF and CAFR in its calves.
+The model holds them as its animal X plus the split columns z, the members' herds x_m = s_m X + sum_k E_mk z_k
+(`supply/livestock.py`). With the setting each member is a feeding unit of the regional NLP on its herd x_m: its own
+feed variables, REQSE_ rows, feed bounds and QUADRF_ terms, the fodder balances over the members' feed, the model
+animal's feed the members' sum.
+
+- The member's ration and requirements: the model animal's times the member's profile per stall-year
+  (`chain_ration_members_2030.csv`, the ported feed chain's start, which reproduces CAPRI's 2030 simulation start per
+  activity, `tools/check/check_feed_chain_2030.py`), normalised to the model's base member shares s_m, so that the
+  members' rations on their herds sum to the animal's at the base (the shares and the chain's stall shares agree
+  within 4e-7). The model's animals are in stalls, CAPRI's items per animal produced: per stall-year an activity of
+  fattening length D turns over 365 / D animals (`tools/build/build_ration_trajectory_2030.py` member_rows).
+- The feed PMP slopes: CAPRI's SLOP per activity (`feed_slope_members_2030.csv`, its 2030 calibration) on the stall
+  basis (x DAYS / 365) and scaled so that the members' terms at the base sum to the animal's (`feed/ration.py`
+  member_slopes).
+- The calibration: the split columns are calibrated as CAPRI's member activities (their residual their linear term),
+  so the fodders' multipliers at the base are their base values.
+- The members' herds are variables h_m >= 0 (CAPRI's v_actLevl per activity) tied to the columns by an equality row:
+  as a linear form of the columns a herd could fall below 0 within the solver's tolerance, and its feed's PMP terms
+  then became unbounded; a feed the member's base ration does not hold is held at 0 (its formula slope is
+  prohibitive). The options' requirement changes (breeding, low-nitrogen feed) change each member's requirement per
+  head by the animal's relative change, d z / (R X), as CAPRI's shares of every activity's heads.
+- Departures from CAPRI: the feed-share rules are the model animal's (CAPRI's p_maxFeedShare per activity); the
+  options' adoption is one share for all the animal's members (CAPRI's v_Miti per activity); the linseed's fat limit (SupplementPerc_) is the animal's, on the
+  members' feed at their base shares of the herd. Where a member of the profile has no split row in a region (or the
+  reverse), the animal keeps its own ration.
+- The accounts: the members' herds and feed are in the results (SupplyResult member_levels, member_feed_t); the
+  enteric CH4 follows the feed (the members' sum); the manure CH4 takes each member's own per stall-year
+  (EnvironmentalModule._member_ch4man_delta, the profile's ghg_CH4MAN); the manure N, P and K already follow the
+  splits (dmann_rel). The income accounts (MGVA, PRME) count the splits' members at the model animal's margin and
+  premium per head (the composition effect of the shifts z: small, the members' shares barely move).
+
 ## Feed-share rules (`feed/req_or_man_fnc.gms`)
 
 On a dry-matter basis, relative to the current total intake (`share_rules` in `ration.py`); used in the conic form,

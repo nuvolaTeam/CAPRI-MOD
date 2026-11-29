@@ -64,8 +64,8 @@ from _model_regions import national_code as _national_code  # noqa: E402  (TUR f
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
 D = ROOT / "capri_data" / "2017" / "abatement" / "ammonia"
-MODEL_ANIMAL = {"DCOL": "DCOW", "DCOH": "DCOW", "BULL": "BULL", "BULH": "BULL", "HEIL": "HFRS", "HEIH": "HFRS",
-                "HEIR": "HFRS", "SCOW": "BCOW", "CAMR": "CALV", "CAFR": "CALV", "CAMF": "CALV", "CAFF": "CALV",
+MODEL_ANIMAL = {"DCOL": "DCOW", "DCOH": "DCOW", "BULL": "BULF", "BULH": "BULF", "HEIL": "HFRS", "HEIH": "HFRS",
+                "HEIR": "HFRS", "SCOW": "SCOW", "CAMR": "CALV", "CAFR": "CALV", "CAMF": "CALV", "CAFF": "CALV",
                 "PIGF": "PIGF", "SOWS": "PIGS", "HENS": "LAYS", "POUF": "BROI", "SHGF": "SHGF", "SHGM": "SHGM"}
 MITT = {"DCOL": ("DAICOW_L", "DAICOW_S"), "DCOH": ("DAICOW_L", "DAICOW_S")}
 for _a in ("SCOW", "BULL", "BULH", "HEIL", "HEIH", "HEIR", "CAMR", "CAFR", "CAFF", "CAMF"):

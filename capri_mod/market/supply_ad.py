@@ -99,19 +99,20 @@ def anticipation_function(n_r: int, n_c: int):
 
 
 def land_residual_function(name: str, d: dict):
-    """CasADi Function (dr[n_f], base[n_f]) -> (F[n_f], J[n_f x n_f]): CAPRI's market land block outside the EU for one
-    CAPRI region (LandSupplyMNL_ = LndSupplyEqualsDemand_ with ProdNQ_'s land rows, arm/market_model.gms l. 1543-1572,
-    1696-1745): the free rents' change dr (TCRP, FODFAL, FRUN) against the land demand base (L0 + the terms in the
-    prices, raw milk and feed energy), F = base + H dr - avail * softmax(aLU + bLu rent)[free], J its Jacobian in dr.
-    d: SupplyMixin._noneu_land_params' entry of the region."""
+    """CasADi Function (dr[n_f], base[n_f], gc[n_lu]) -> (F[n_f], J[n_f x n_f]): CAPRI's market land block outside the
+    EU for one CAPRI region (LandSupplyMNL_ = LndSupplyEqualsDemand_ with ProdNQ_'s land rows, arm/market_model.gms l.
+    1543-1572, 1696-1745): the free rents' change dr (TCRP, FODFAL, FRUN) against the land demand base (L0 + the terms
+    in the prices, raw milk and feed energy), F = base + H dr - avail * softmax(aLU + bLu rent)[free], J its Jacobian
+    in dr. d: LandMarketMixin._noneu_land_params' entry of the region (land_market.py); gc: the land types' GLUC cost per ha in the rents
+    (rentFromProdpriceLand_, in the order of d["lu"]; zeros without a price on the region's GLUC)."""
     import casadi as ca
     fr = list(d["free"])
     nf = len(fr)
-    dr, base = ca.SX.sym("dr", nf), ca.SX.sym("base", nf)
-    rent = rentFromProdpriceLand_(d["rent0"], fr, dr)
+    dr, base, gc = ca.SX.sym("dr", nf), ca.SX.sym("base", nf), ca.SX.sym("gc", len(d["lu"]))
+    rent = rentFromProdpriceLand_(d["rent0"], fr, dr, gc)
     S = LandSupplyMNL_(d["avail"], d["alu"], d["B"], rent)
     F = LndSupplyEqualsDemand_(base, d["H"], dr, S, fr)
-    return ca.Function(name, [dr, base], [F, ca.jacobian(F, dr)], ["dr", "base"], ["F", "J"])
+    return ca.Function(name, [dr, base, gc], [F, ca.jacobian(F, dr)], ["dr", "base", "gc"], ["F", "J"])
 
 
 def yani_function(name: str, H_YP: np.ndarray, H_YY: np.ndarray, H_PY: np.ndarray):

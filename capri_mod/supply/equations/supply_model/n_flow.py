@@ -467,15 +467,16 @@ def LEACHN_B1(wc=0.0, agg=0.0, nmin_sh=0.0, nman_sh=0.0, fert_min=0.0, fert_man=
     return 1.0 - param("WINTERCOV_NO3_REDUCTION") * wc - nmin_sh * fert_min - nman_sh * fert_man + sign * agg
 
 
-def LEACHN_B2(nmin_sh=0.0, nman_sh=0.0, till_slea=0.0, till_mlea=0.0):
+def LEACHN_B2(nmin_sh=0.0, nman_sh=0.0, till_slea=0.0, till_mlea=0.0, biochar_lea=0.0, biod_lea=0.0):
     """LEACHN_'s second factor B2 (l. 3416-3425): 1 - nminSh x the tillage options' effect on soil and mineral N -
-    nmanSh x theirs on manure N; till_slea / till_mlea: sum over ConsTill and NoTill of othImpact no3slea / no3mlea
-    (x DATA(UAAR, TILLSET), envind/tillage.gms l. 563-564) x share. The buffer strips', biodiversity options' and
-    biochar's terms: options the model does not have.
+    nmanSh x theirs on manure N - the landscape features' (sum of othImpact no3lea x share, envind/landscape.gms
+    l. 221-261) - biochar's (othImpact no3lea x its share, envind/biochar.gms l. 47); till_slea / till_mlea: sum over
+    ConsTill and NoTill of othImpact no3slea / no3mlea (x DATA(UAAR, TILLSET), envind/tillage.gms l. 563-564) x share.
+    The buffer strips carry no no3slea or no3mlea (bufferStrips.gms l. 1904 commented out).
 
     CAPRI's GAMS of LEACHN_: LEACHN_'s docstring.
     """
-    return 1.0 - nmin_sh * till_slea - nman_sh * till_mlea
+    return 1.0 - nmin_sh * till_slea - nman_sh * till_mlea - biod_lea - biochar_lea
 
 
 def LEACHN_(leach_ini, leach_base, b1_now, b1_ini):
@@ -560,7 +561,50 @@ def RUNTOTNETF_fertRun(srun, othImpact, v_Miti):
 
 
 def RUNTOTNETF_cropFactor(wc_red, v_Miti_catc, srun=0):
-    """RUNTOTNETF_'s crop factor (l. 3335-3350), netf's m_run: 1 - winter cover's runoff reduction x its share - the
-    fertiliser options' NO3SRUN term (RUNTOTNETF_fertRun); the tillage, buffer strip and biodiversity terms are options
-    the model does not have. CAPRI's GAMS: RUNTOTNETF_'s docstring."""
+    """RUNTOTNETF_'s first crop factor (l. 3335-3350), netf's m_run: 1 - winter cover's runoff reduction x its share -
+    the fertiliser options' NO3SRUN term (RUNTOTNETF_fertRun); the tillage options carry no no3srun (envind/
+    tillage.gms sets none); the buffer strips' and the landscape features' factor is RUNTOTNETF_buffFactor. CAPRI's
+    GAMS: RUNTOTNETF_'s docstring."""
     return 1 - wc_red * v_Miti_catc - srun
+
+
+def RUNTOTNETF_buffFactor(no3srun, v_Miti, no3run_biod=(), v_Miti_biod=()):
+    r"""RUNTOTNETF_'s second crop factor (l. 3348-3350): 1 - sum over the buffer strips' classes of othImpact no3srun x
+    v_Miti(cropMiti, class, NO3SYN) - sum over the landscape features of othImpact no3run x v_Miti(cropMiti, feature,
+    BioDiv); netf's m_run is the product of the two factors. no3srun, v_Miti: sequences over the classes
+    (envind/bufferStrips.gms), no3run_biod, v_Miti_biod over the features (envind/landscape.gms); floats or CasADi
+    expressions, empty where the option is off.
+
+    CAPRI's GAMS, RUNTOTNETF_ (supply/supply_model.gms l. 3348-3350):
+
+                                                       * (1 - sum(mitiTechBuff, p_ghgMiti(RUNR,"cropMiti",mitiTechBuff,"othImpact","no3srun")
+                                                            * v_Miti(RUNR,"cropMiti",mitiTechBuff,"no3syn"))
+                                                            - sum(mitiTechBiod, p_ghgMiti(RUNR,"cropMiti",mitiTechBiod,"othImpact","no3run") * v_Miti(RUNR,"cropMiti",mitiTechBiod,"BioDiv"))));
+
+    Departures from CAPRI: none."""
+    out = 1
+    for e, v in zip(no3srun, v_Miti):
+        out = out - e * v
+    for e, v in zip(no3run_biod, v_Miti_biod):
+        out = out - e * v
+    return out
+
+
+def RUNSURFN_buffFactor(no3mrun, v_Miti, no3run_biod=(), v_Miti_biod=()):
+    r"""RUNSURFN_'s and APPLN_'s second crop factor (l. 3289-3290, 3313-3314): 1 - sum over the buffer strips' classes of
+    othImpact no3mrun x v_Miti(cropMiti, class, NO3MAN) - sum over the landscape features of othImpact no3run x
+    v_Miti(cropMiti, feature, BioDiv); losses' m_runsurf[1], and a factor of m_appl_run. no3mrun, v_Miti: sequences
+    over the classes, no3run_biod, v_Miti_biod over the features (floats or CasADi expressions, empty where off).
+
+    CAPRI's GAMS, RUNSURFN_ (supply/supply_model.gms l. 3289-3290; APPLN_ l. 3313-3314 the same):
+
+                                                    * (1 - sum(mitiTechBuff, p_ghgMiti(RUNR,"cropMiti",mitiTechBuff,"othImpact","no3mrun") * v_Miti(RUNR,"cropMiti",mitiTechBuff,"no3man"))
+                                                         - sum(mitiTechBiod, p_ghgMiti(RUNR,"cropMiti",mitiTechBiod,"othImpact","no3run") * v_Miti(RUNR,"cropMiti",mitiTechBiod,"BioDiv"))));
+
+    Departures from CAPRI: none."""
+    out = 1
+    for e, v in zip(no3mrun, v_Miti):
+        out = out - e * v
+    for e, v in zip(no3run_biod, v_Miti_biod):
+        out = out - e * v
+    return out

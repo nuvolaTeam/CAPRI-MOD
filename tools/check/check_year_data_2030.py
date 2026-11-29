@@ -39,10 +39,11 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "check"), str(ROOT / "tools" / "lib")]
 
 from capri_mod.projection.equations import load_base_data_and_trends as ly  # noqa: E402
+from paths import SOURCES, REFERENCE  # noqa: E402  (capri_sources/ or $CAPRI_SOURCES; its reference/ or $CAPRI_REFERENCE)
 
-SIMINI = ROOT / "capri_sources" / "reference" / "simini" / "simini_21730" / "DATA.csv.gz"
-TRENDS = ROOT / "capri_sources" / "exports" / "trends_1730.csv"
-CAPREG = ROOT / "capri_sources" / "reference" / "capreg_base" / "17"
+SIMINI = REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"
+TRENDS = SOURCES / "exports" / "trends_1730.csv"
+CAPREG = REFERENCE / "capreg_base" / "17"
 _REC = re.compile(r"^'([^']*)'\.'([^']*)'\.'([^']*)'\.'([^']*)'\s+(\S+?),?\s*$")
 
 

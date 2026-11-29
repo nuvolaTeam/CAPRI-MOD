@@ -2969,7 +2969,6 @@
     "capri_data/codes/regional_units.csv",
     "capri_data/sources/intermediate/ghgtech/capri_costsavings_2030.parquet",
     "capri_data/sources/raw/capri/dat/envind/fao_landuse_2000_P.parquet",
-    "capri_data/sources/raw/capri/dat/envind/fao_peatland/fao_peatland_P.parquet",
     "capri_data/sources/raw/capri/dat/envind/ipcc_wetlands_p_emifacOrganicSoil_ori.parquet",
     "capri_data/sources/raw/capri/dat/envind/orgsoil_share_p_orgsoilori.parquet",
     "capri_data/sources/raw/capri/dat_local/envind/lulucf_emissions_original_source_p_PEATSH_def.parquet",
@@ -6819,7 +6818,8 @@
     "$EXPORTS/res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA.gdx"
    ],
    "outputs": [
-    "capri_data/validation/greendeal_2030/capri_gd_effect.csv"
+    "capri_data/validation/greendeal_2030/capri_gd_effect.csv",
+    "capri_data/validation/greendeal_2030/capri_gd_effect_outside_eu.csv"
    ]
   },
   {

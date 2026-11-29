@@ -42,6 +42,22 @@ def test_levels_file_and_step_report(tmp_path, capsys):
                    "change_pct": "-0.3"}]
 
 
+def test_step_report_names_the_other_stop_tests_where_capri_alone_stops(tmp_path, capsys):
+    """CAPRI's verdict stops, the run's inner balances do not: the step report says so, with their last updates (the
+    run's warning "the stop rule was not met" then no longer reads as a contradiction; KNOWN_ISSUES K79)."""
+    rl = RL.RunLog(level="capri", file=str(tmp_path / "run.log"), t0=0.0)
+    tm = {"t_supply_s": 1.0, "t_between_s": 0.0, "t_market_s": 1.0, "t_stop_tests_s": 0.0, "t_iteration_s": 2.0}
+    ex = {"nbal_price_update": 0.0, "manure_pools": 0.02, "young_animals": 0.0, "base_calibration": 0.0}
+    rl.step_report(4, "tax", {"step": 4, "max": 0.2, "count": 2, "go_on": False, "top": [("MILK", "BL000000", 0.2)]},
+                   tm, {**ex, "stop": False}, 0.05, None)
+    rl.step_report(5, "tax", {"step": 5, "max": 0.1, "count": 1, "go_on": False, "top": [("MILK", "BL000000", 0.1)]},
+                   tm, {**ex, "stop": True}, 0.05, None)
+    lines = [x for x in capsys.readouterr().out.splitlines() if "Step report" in x]
+    assert lines[0].endswith("-> CAPRI's stop rule met; the run's other stop tests not met yet (N-balance price "
+                             "update 0.00e+00, pools 2.00e-02, young animals 0.00e+00, calibration 0.00e+00)")
+    assert lines[1].endswith("-> CAPRI's stop rule met")
+
+
 def test_quiet_and_detailed(tmp_path, capsys):
     q = RL.RunLog(level="quiet")
     q.title("x")

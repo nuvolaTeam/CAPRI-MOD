@@ -22,6 +22,20 @@ def test_the_cut_is_one_over_the_largest_overshoot():
     assert ceiling_cut(1.0, 1.0, ceil_val=EPS) == EPS
 
 
+def test_a_negative_ceiling_gives_no_cut_of_its_own():
+    """prmcut.gms l. 203-219: a region whose ceilings are none above EPS keeps CEILCUT's reset 0, which p_premPaym does
+    not take, so its units take the level above's (CAPRI's 2030 reference: Ile-de-France, FR100000, LFA ceiling -0.00015
+    million EUR, is paid at France's cut 0.633949855, not at 1)."""
+    assert ceiling_cut(10.0, 7.0, ceil_val=-0.00015) is None
+    levels = {("R1", "SWHE"): 30.0, ("R2", "SWHE"): 20.0}
+    prmd = {(u, a, "DPRD_LFA"): 100.0 for u, a in levels}
+    ceil = {("MS", "DPRD_LFA"): {"CEILVAL": 2.5}, ("R1", "DPRD_LFA"): {"CEILVAL": -0.00015}}
+    out = premiums(levels, prmd, {k: 1.0 for k in prmd}, ceil, CeilingRegions(member_states={"MS": ["R1", "R2"]}))
+    assert ("R1", "DPRD_LFA") not in out["cut"]
+    assert out["cutt"][("R1", "DPRD_LFA")] == pytest.approx(0.5, rel=1e-15)
+    assert out["prme"][("R1", "SWHE", "DPRD_LFA")] == pytest.approx(50.0, rel=1e-15)
+
+
 def test_a_member_states_value_ceiling_scales_its_units_premiums():
     """Two units of one member state, an area payment declared at 1000 EUR/ha (CAPRI's PGSAPS for the greening
     payment) and a ceiling of 1.5 million EUR: 30 kha + 20 kha eligible cost 50 million at the declared rate, so the

@@ -166,11 +166,11 @@ def test_the_herd_options_at_their_cost_per_head_adopting():
     """Breeding on 2 (1000) dairy cows, low-N feed on 10 (1000) bulls, a feed additive: each its cost per head
     adopting (CAPRI's scaling inside it) x the heads adopting."""
     from capri_mod.income.mitigation_items import herd_option_items
-    eff = {("DCOW", "genet_yld"): {"cost_eur_head": 20.0}, ("BULL", "lowNFeed"): {"cost_eur_head": 5.0},
+    eff = {("DCOW", "genet_yld"): {"cost_eur_head": 20.0}, ("BULF", "lowNFeed"): {"cost_eur_head": 5.0},
            ("DCOW", "LINE_Tot"): {"cost_eur_head": 30.0, "shr_of_dm": 0.05}}
-    out = herd_option_items({("DCOW", "genet_yld"): 2.0, ("BULL", "lowNFeed"): 10.0, ("DCOW", "LINE_Tot"): 1.0}, eff)
+    out = herd_option_items({("DCOW", "genet_yld"): 2.0, ("BULF", "lowNFeed"): 10.0, ("DCOW", "LINE_Tot"): 1.0}, eff)
     assert out["mitiI"] == pytest.approx(20 * 2 + 5 * 10 + 30 * 1)
-    assert out["mitiI_by_animal"]["BULL"] == pytest.approx(50.0)
+    assert out["mitiI_by_animal"]["BULF"] == pytest.approx(50.0)
 
 
 def test_the_feed_term_of_income_i1():

@@ -52,6 +52,7 @@ from capri_mod.supply.policy import PolicyBlock  # noqa: E402
 from capri_mod.supply.land import LandBlock  # noqa: E402
 from capri_mod.supply.nlp import NLPBlock  # noqa: E402
 from capri_mod.supply.techn_mix import TechnMixBlock  # noqa: E402
+from capri_mod.supply.pesticides import PesticideBlock  # noqa: E402
 # the blocks moved out of the class (26 November 2026)
 from capri_mod.supply.regional_supply.net_revenues import NetRevenuesBlock  # noqa: E402
 from capri_mod.supply.regional_supply.constraints import ConstraintsBlock  # noqa: E402
@@ -59,7 +60,7 @@ from capri_mod.supply.regional_supply.solve import SolveBlock  # noqa: E402
 
 
 class RegionalSupplyModel(NetRevenuesBlock, ConstraintsBlock, SolveBlock, RegionalStateMixin, LivestockBlock, FertilisationBlock, AbatementBlock, PolicyBlock,
-                          LandBlock, NLPBlock, TechnMixBlock):
+                          LandBlock, NLPBlock, TechnMixBlock, PesticideBlock):
     """
     Single NUTS-2 regional agricultural programming model.
 
@@ -87,7 +88,10 @@ class RegionalSupplyModel(NetRevenuesBlock, ConstraintsBlock, SolveBlock, Region
                    "res.last_hist_fallow", "res.last_mix_z", "res.last_npk", "ev.last_req_duals",
                    "ev.manure_ni_nh3", "ev.manure_ni_relief", "res.manure_tech_shares", "res.amm_subs",
                    "ev.price_shock_now",
-                   "sv.wc_solved", "seen.feed_rations", "sv.n_relax_sticky")
+                   "sv.wc_solved", "seen.feed_rations", "sv.n_relax_sticky",
+                   # the CAPRI cattle activities' terms (supply.cattle_member_terms)
+                   "seen.feed_member_rations", "res.last_feed_t_members", "res.last_member_levels",
+                   "ev.premium_member_change")
     #: a solve's outputs the coupling reads from the model itself after the supply side (not from the solve's result):
     #: the manure pools' columns, bounds and vectors and the manure value (coupling/manure.py). The market supply
     #: Hessian restores them after its shocks too (24 November 2026, KNOWN_ISSUES K198): its last shock's manure value

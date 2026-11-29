@@ -49,7 +49,7 @@ _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to
 ROOT = Path(__file__).resolve().parents[2]
 
 #: indicators compared: model key -> CAPRI (region EU27yr19) activity or product
-HERDS = {"DCOW": "DCOW", "BCOW": "SCOW", "BULL": "BULF", "HFRS": "HEIF", "SHGM": "SHGM", "SHGF": "SHGF",
+HERDS = {"DCOW": "DCOW", "SCOW": "SCOW", "BULF": "BULF", "HFRS": "HEIF", "SHGM": "SHGM", "SHGF": "SHGF",
          "PIGF": "PIGF", "LAYS": "HENS", "BROI": "POUF"}
 CROPS_ = {"PULS": "PULS", "SOYA": "SOYA", "SUGB": "SUGB", "DWHE": "DWHE", "SWHE": "SWHE", "CORN": "MAIZ",
           "BARL": "BARL", "RAPE": "RAPE", "SUNF": "SUNF", "TOMA": "TOMA", "GRAE": "GRAE", "GRAI": "GRAI",

@@ -85,6 +85,7 @@ CREATE TABLE traj_capri_cap_premium_2030 (
     SHGM DOUBLE,
     SOWS DOUBLE,
     TWIN DOUBLE,
+    NECR DOUBLE,                           -- the new energy crops (no base-year column; KNOWN_ISSUES K216)
     PRIMARY KEY (region)
 );
 COMMENT ON TABLE traj_capri_cap_premium_2030 IS 'CAPRI''s 2030 prices and premiums for the model''s 2030 baseline, in 2017 money. (tools/build/build_price_trajectory_2030.py)';
@@ -167,6 +168,7 @@ INSERT INTO value_units VALUES
   ('traj_capri_cap_premium_2030', 'SHGM', NULL, 'open', 'capri_cap_premium_2030.SHGM: unit to be established'),
   ('traj_capri_cap_premium_2030', 'SOWS', NULL, 'open', 'capri_cap_premium_2030.SOWS: unit to be established'),
   ('traj_capri_cap_premium_2030', 'TWIN', NULL, 'open', 'capri_cap_premium_2030.TWIN: unit to be established'),
+  ('traj_capri_cap_premium_2030', 'NECR', 'U_EuPerHa', 'builder', 'CAPRI''s 2030 PRME of NECR per ha (the ported premium module, as the other crops), 2017 money'),
   ('traj_capri_cap_premium_2030', 'VSET', NULL, 'open', 'capri_cap_premium_2030.VSET: unit to be established');
 
 -- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_price_ratios_2030.csv
@@ -236,6 +238,32 @@ COMMENT ON TABLE traj_chain_ration_2030 IS 'The 2030 rations, requirements and m
 INSERT INTO value_units VALUES
   ('traj_chain_ration_2030', 'factor', 'U_ratio', 'builder', 'chain_ration_2030.factor: the item per head (or per head and day x DAYS) 2030 over 2017');
 
+-- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_ration_members_2030.csv
+CREATE TABLE traj_chain_ration_members_2030 (
+    region VARCHAR NOT NULL,
+    animal VARCHAR NOT NULL,
+    member VARCHAR NOT NULL,
+    "item" VARCHAR NOT NULL,
+    rel DOUBLE NOT NULL CHECK (rel >= 0),
+    "level" VARCHAR NOT NULL,
+    PRIMARY KEY (region, animal, member, "item")
+);
+COMMENT ON TABLE traj_chain_ration_members_2030 IS 'The profile of CAPRI''s activities within a model animal at 2030 (the cattle: DCOW, BULF, HFRS, CALV), from the ported feed chain''s start: per member its feeds, requirements (req_ENNE, req_CRPR, req_DMIN, req_DMAX) and methane per stall-year over the model animal''s (rel; the model''s animals are in stalls, CAPRI''s items per animal produced, an animal of fattening length D occupying D / 365 stall-years), its share of the animal''s stalls (STALL_share; sum of STALL_share x rel = 1 per item), of its level (LEVL_share) and its stall-years per animal produced (STALL_years = DAYS / 365), per group of regions as the factors of chain_ration_2030 (tools/build/build_ration_trajectory_2030.py --source chain member_rows); the members'' rations at the model''s base member shares, capri_mod/feed/ration.py member_rations';
+INSERT INTO value_units VALUES
+  ('traj_chain_ration_members_2030', 'rel', 'U_ratio', 'builder', 'chain_ration_members_2030.rel: the member''s item per stall-year over the model animal''s (LEVL_share, STALL_share: its shares of the level and of the stalls; STALL_years: its stall-years per animal produced)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/feed_slope_members_2030.csv
+CREATE TABLE traj_feed_slope_members_2030 (
+    region VARCHAR NOT NULL,
+    member VARCHAR NOT NULL,
+    feed VARCHAR NOT NULL,
+    slop DOUBLE NOT NULL,
+    PRIMARY KEY (region, member, feed)
+);
+COMMENT ON TABLE traj_feed_slope_members_2030 IS 'CAPRI''s feed-PMP slopes of its cattle activities in its 2030 baseline calibration (pmppar_21730 p_pmpFeedInpCoeff(R, MAACT, "T", FEED, "SLOP"), tools/build/build_pmp_2030.py''s extract), as the cost slope -SLOP over CAPRI''s inflation to 2030 (the model''s 2017 money), for the CAPRI region tools/build/build_feed_ration.py takes for the model region (tools/build/build_feed_slope_members_2030.py); per animal produced: the model turns them to its stall basis (x STALL_years) and to the model animal''s scale, capri_mod/feed/ration.py member_rations, member_slopes';
+INSERT INTO value_units VALUES
+  ('traj_feed_slope_members_2030', 'slop', 'U_EuPerKg2PerHd', 'builder', 'feed_slope_members_2030.slop: EUR (2017) per head produced per (kg of feed per head)^2');
+
 -- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_livestock_premium_ratio_2030.csv
 -- layout: wide, unnamed
 CREATE TABLE traj_capri_livestock_premium_ratio_2030 (
@@ -245,7 +273,7 @@ CREATE TABLE traj_capri_livestock_premium_ratio_2030 (
     PRIMARY KEY (region, animal)
 );
 COMMENT ON TABLE traj_capri_livestock_premium_ratio_2030 IS 'CAPRI''s 2030 / 2017 premium ratio per model animal, real, 2017 activity levels as weights (tools/build/build_price_trajectory_2030.py)';
-INSERT INTO value_units SELECT 'traj_capri_livestock_premium_ratio_2030', c, 'U_ratio', 'builder', 'premium 2030 over 2017, real' FROM (VALUES ('BCOW'), ('BROI'), ('BULL'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
+INSERT INTO value_units SELECT 'traj_capri_livestock_premium_ratio_2030', c, 'U_ratio', 'builder', 'premium 2030 over 2017, real' FROM (VALUES ('SCOW'), ('BROI'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
 
 -- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_livestock_premium_2030.csv
 -- layout: wide, unnamed
@@ -256,4 +284,4 @@ CREATE TABLE traj_capri_livestock_premium_2030 (
     PRIMARY KEY (region, animal)
 );
 COMMENT ON TABLE traj_capri_livestock_premium_2030 IS 'CAPRI''s 2030 premium per model head in 2017 money (sum of the members'' LEVL 2017 x PRME 2030 over the model''s 2017 heads; tools/build/build_price_trajectory_2030.py), taken where CAPRI''s 2017 data pay the animal none (KNOWN_ISSUES K210)';
-INSERT INTO value_units SELECT 'traj_capri_livestock_premium_2030', c, 'U_EuPerHd', 'builder', 'CAPRI''s PRME 2030 per model head, 2017 money' FROM (VALUES ('BCOW'), ('BROI'), ('BULL'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
+INSERT INTO value_units SELECT 'traj_capri_livestock_premium_2030', c, 'U_EuPerHd', 'builder', 'CAPRI''s PRME 2030 per model head, 2017 money' FROM (VALUES ('SCOW'), ('BROI'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);

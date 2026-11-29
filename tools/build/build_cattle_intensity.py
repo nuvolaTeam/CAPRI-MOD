@@ -4,7 +4,7 @@ heifers HEIL/HEIH (the port of CAPRI's bull and heifer splits; dairy cows DCOL/D
 CAPRI fattens young bulls and heifers in a low- and a high-intensity activity (res_17: equal numbers at
 base). They differ in fattening length (DAYS: DE94 bulls 173 vs 270 days, heifers 78 vs 223), slaughter
 weight (BEEF per animal 281 vs 422 kg), daily feed needs and manure; each animal takes one young animal
-(IBUL, IHEI). The model has one BULL (CAPRI's BULF aggregate) and one HFRS (HEIF + replacement heifers
+(IBUL, IHEI). The model has one BULF (CAPRI's aggregate of BULL and BULH) and one HFRS (HEIF + replacement heifers
 HEIR) in census heads, i.e. stalls occupied over the year. The split is represented by the stalls moved
 from the high to the low activity, z (1000 model heads), as for the dairy split:
 
@@ -62,7 +62,7 @@ ROW = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.'(BULL|BULH|HEIL|HEIH|HEIR|CAMF|CAF
 #: heifers (HEIR produces replacement cows YCOW instead of beef); "male" / "female": fattening calves (veal) against
 #: raising calves (young bulls / heifers sold, YBUL / YHEI), per sex, and "sex": male against female raising calves
 #: (22 October 2026: every CAPRI cattle activity with its own level; the young-animal markets per sex, as CAPRI's).
-SPLITS = (("BULL", "int", "BULL", "BULH", ("BULL", "BULH"), ("IBUL",)),
+SPLITS = (("BULF", "int", "BULL", "BULH", ("BULL", "BULH"), ("IBUL",)),
           ("HFRS", "int", "HEIL", "HEIH", ("HEIL", "HEIH", "HEIR"), ("IHEI",)),
           ("HFRS", "rep", "HEIR", "HEIH", ("HEIL", "HEIH", "HEIR"), ("IHEI",)),
           ("CALV", "male", "CAMF", "CAMR", ("CAMF", "CAFF", "CAMR", "CAFR"), ("ICAM", "ICAF")),

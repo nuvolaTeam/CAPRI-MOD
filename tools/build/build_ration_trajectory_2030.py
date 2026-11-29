@@ -29,7 +29,8 @@ their member state's factor (national rows). The 2017 side is CAPRI's 2017 resul
   the start's feed input coefficients (reports/sol_simy.gms l. 254-257; tools/lib/methane_inputs.
   with_report_rations), not the trend rations of the year's data at "Y". The national rows are the member
   state's regional units together, in both years. The fodder fed per ha from the start's feed use of the fodder bulks
-  (read_2030_chain). Output: chain_ration_2030.csv and chain_fodder_2030.csv beside CAPRI's.
+  (read_2030_chain). Output: chain_ration_2030.csv and chain_fodder_2030.csv beside CAPRI's, and
+  chain_ration_members_2030.csv, the profile of CAPRI's activities within a model animal (member_rows).
 
 (region, animal, item, factor, level); factors in [0, 5] (feeds) and [0.2, 5] (requirements).
 
@@ -55,6 +56,7 @@ OUT = TRAJ / "capri_ref_ration_2030.csv"
 OUT_FODDER = TRAJ / "capri_ref_fodder_2030.csv"
 OUT_CHAIN = TRAJ / "chain_ration_2030.csv"
 OUT_CHAIN_FODDER = TRAJ / "chain_fodder_2030.csv"
+OUT_CHAIN_MEMBERS = TRAJ / "chain_ration_members_2030.csv"
 REF = BASELINE_REF
 ITEMS = ("LEVL", "DAYS", "ENNE", "CRPR", "DRMN", "DRMX", "CH4MAN", "CH4ENT")
 #: the bulls' and heifers' CAPRI activities of the factors (KNOWN_ISSUES K201): CAPRI's elementary activities in both
@@ -62,7 +64,7 @@ ITEMS = ("LEVL", "DAYS", "ENNE", "CRPR", "DRMN", "DRMX", "CH4MAN", "CH4ENT")
 #: supply/supply_model.gms l. 521-590). The 2017 ration builder's aggregates BULF and HEIF have no DAYS in CAPRI's
 #: 2030 reference, so until 24 November 2026 the bulls had no 2030 factor (their 2030 ration and requirements the
 #: 2017 ones x the projected yield factor) and the heifers' 2030 total was HEIR's alone against HEIF + HEIR in 2017
-ELEMENTARY = {"BULL": ("BULL", "BULH"), "HFRS": ("HEIL", "HEIH", "HEIR")}
+ELEMENTARY = {"BULF": ("BULL", "BULH"), "HFRS": ("HEIL", "HEIH", "HEIR")}
 
 
 def capri_activities(c2m: dict) -> dict:
@@ -231,6 +233,65 @@ def ration_rows(data: dict, groups: dict, herds, C2M: dict, FEEDS, national) -> 
     return rows
 
 
+def member_rows(data: dict, groups: dict, herds, C2M: dict, FEEDS, national) -> list:
+    """The members' profile within their model animal at 2030, per group of regions (the factors' groups, then the
+    member state where a model region has no regional rows): for each model animal with more than one CAPRI activity
+    (the cattle: DCOW, BULF, HFRS, CALV) and each member, its item per stall-year over the model animal's (rel), for
+    the feeds, the requirements and the methane, its share of the animal's stalls (STALL_share), of its level
+    (LEVL_share) and its stall-years per animal produced (STALL_years = DAYS / 365, LEVL-weighted).
+
+    The model's animals are in stalls (census heads; tools/build/build_cattle_intensity.py: an activity of fattening
+    length D turns over 365 / D animals per stall-year), CAPRI's per-head items per animal produced (totals). Per
+    stall: T_m / S_m with T_m = L_m x the member's per-head item and S_m = L_m D_m / 365 its stalls, so
+    rel_m = (T_m / S_m) / (T / S) over the animal's T and S; sum_m STALL_share_m rel_m = 1 by construction. The model
+    takes each member's ration as the animal's x rel normalised to its own base member shares
+    (capri_mod/feed/ration.py member_rations; supply.cattle_member_terms)."""
+    animals = sorted({ma for ma in C2M.values() if sum(1 for v in C2M.values() if v == ma) > 1})
+    rows, covered = [], set()
+
+    def one(codes, an):
+        t = totals(data, "2030", codes, an, C2M, FEEDS)
+        if not t:
+            return []
+        lv, st = {}, {}
+        for ca, ma in C2M.items():
+            if ma != an:
+                continue
+            for c in codes:
+                d = data["2030"].get((c, ca), {})
+                l_, days = d.get("LEVL", 0.0), d.get("DAYS", 0.0)
+                if days > 0 and l_ > 0:
+                    lv[ca] = lv.get(ca, 0.0) + l_
+                    st[ca] = st.get(ca, 0.0) + l_ * days / 365.0
+        L, S = sum(lv.values()), sum(st.values())
+        out = []
+        for ca, l_ in sorted(lv.items()):
+            if l_ <= 0 or L <= 0 or S <= 0:
+                continue
+            tm = totals(data, "2030", codes, an, {ca: an}, FEEDS) or {}
+            out += [(ca, "LEVL_share", l_ / L), (ca, "STALL_share", st[ca] / S), (ca, "STALL_years", st[ca] / l_)]
+            for k, v in t.items():
+                if v > 0 and k in tm:
+                    # (T_m / S_m) / (T / S) = (tm x L_m / S_m) / (t x L / S)
+                    out.append((ca, k, (tm[k] * l_ / st[ca]) / (v * L / S)))
+        return out
+
+    for g, (codes, regs) in groups.items():
+        for an in animals:
+            for ca, k, v in one(codes, an):
+                for r in regs:
+                    rows.append((r, an, ca, k, v, "region"))
+                    covered.add((r, an))
+    for r in herds.index:
+        ms = MS_CODE.get(r[:2], r[:2]) + "000000"
+        for an in animals:
+            if (r, an) in covered:
+                continue
+            for ca, k, v in one(national(ms), an):
+                rows.append((r, an, ca, k, v, "member state"))
+    return rows
+
+
 #: the model's fodder crops and CAPRI's fodder products whose use per ha they take: GRAE and GRAI take CAPRI's whole
 #: grassland GRAS's (CAPRI's FEDM of grass is not split by activity)
 FCROP = {"GRAE": "GRAS", "GRAI": "GRAS", "MAIF": "MAIF", "OFAR": "OFAR", "ROOF": "ROOF"}
@@ -327,6 +388,12 @@ def main():
     print(f"wrote {fo_path.relative_to(ROOT)}: {len(fo)} rows; median {fo.groupby('crop')['factor'].median().round(3).to_dict()}")
     out = pd.DataFrame(rows, columns=["region", "animal", "item", "factor", "level"])
     out.to_csv(out_path, index=False)
+    if a.source == "chain":
+        mem = pd.DataFrame(member_rows(data, groups, herds, C2M, FEEDS, national),
+                           columns=["region", "animal", "member", "item", "rel", "level"])
+        mem.to_csv(OUT_CHAIN_MEMBERS, index=False)
+        print(f"wrote {OUT_CHAIN_MEMBERS.relative_to(ROOT)}: {len(mem)} rows, "
+              f"{mem[['region', 'member']].drop_duplicates().shape[0]} region x member")
     med = out.groupby("item")["factor"].median().to_dict()
     print(f"wrote {out_path.relative_to(ROOT)}: {len(out)} rows, {out[['region', 'animal']].drop_duplicates().shape[0]} "
           f"region x animal; median factors { {k: round(v, 3) for k, v in med.items()} }")

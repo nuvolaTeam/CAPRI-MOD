@@ -241,8 +241,12 @@ def market_system(mm, exogenous_supply, trade_scenario=None, lifted: bool = Fals
                 elif y in ci:
                     v = v + h * (RR[R[tr], ci[y]] - 1.0)
             base.append(v)
+        # (the GLUC cost per ha in the rents under a price on the market regions' GLUC: the previous solve's,
+        # capri_mod/market/lulucf.py; none without one)
+        gc = (getattr(mm.ev, "gluc_cost_now", None) or {}).get(s)
         lf = land_residual_function(f"land_{s}", d)
-        land.append(lf(dr[loff[s]: loff[s] + len(fl)], ca.vertcat(*base))[0])
+        land.append(lf(dr[loff[s]: loff[s] + len(fl)], ca.vertcat(*base),
+                       ca.DM(np.zeros(len(d["lu"])) if gc is None else np.asarray(gc, float)))[0])
 
     def cat(v):
         return ca.vertcat(*v) if v else ca.SX(0, 1)

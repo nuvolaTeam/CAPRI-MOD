@@ -97,10 +97,14 @@ class RegionLoopBlock:
         SupplyModule used on its own): the same data the model hands over before its first solve
         (CAPRIModel._update_rations, feed.ration.ration_model_for). Without them a regional model has no feeding block,
         which CAPRI's form always has."""
-        from capri_mod.feed.ration import ration_model_for, rations_by_region, feed_prices_by_region
+        from capri_mod.feed.ration import (ration_model_for, rations_by_region, feed_prices_by_region,
+                                           member_inputs_by_region)
+        from capri_mod.supply.supply_module import RegionalSupplyModel as _RSM
         rm = ration_model_for(self.data, None, getattr(self, "pmp_source", "capri2030"),
                               getattr(self, "pmp_capri_parts", ()))
         self.seen.feed_rations = rations_by_region(rm)
+        self.seen.feed_member_rations = (member_inputs_by_region(rm, self.data)
+                                         if getattr(_RSM, "cattle_member_terms", False) else {})
         self.seen.feed_prices = feed_prices_by_region(rm, None)
 
     def run(
@@ -342,6 +346,7 @@ class RegionLoopBlock:
                 _msy = capri_ms(region)
                 model.seen.yani_price_ratio = _yms.get(_msy, model.seen.yani_price_ratio)
             model.seen.feed_rations = (getattr(self.seen, "feed_rations", None) or {}).get(region)
+            model.seen.feed_member_rations = (getattr(self.seen, "feed_member_rations", None) or {}).get(region)
             model.seen.feed_prices = (getattr(self.seen, "feed_prices", None) or {}).get(region)
             # CAPRI's feed bulk prices of the region's member state (feedBlkPrice_, CAPRIModel)
             _ms = capri_ms(region)
@@ -349,6 +354,7 @@ class RegionLoopBlock:
                                      if m == _ms}
             # CAPRI's emission tax (ghgTax): EU regions only (msNoEU excluded), CAPRIModel sets it
             model.seen.ghg_tax = float(getattr(self.seen, "ghg_tax", 0.0) or 0.0) if is_eu(region) else 0.0
+            model.seen.gluc_tax = float(getattr(self.seen, "gluc_tax", 0.0) or 0.0) if is_eu(region) else 0.0
             model.seen.ghg_coef = (getattr(self.seen, "ghg_coef", None) or {}).get(region)
             # the regional model needs the environmental module for the
             # balance's substitution factor (manure market, crop-need
@@ -394,6 +400,13 @@ class RegionLoopBlock:
             _ls = getattr(model.res, "land_solution", None) or {}
             result.land_types = {t_: float(_ls[t_]) for t_ in getattr(model.ev, "land_types_used", []) if t_ in _ls}
             result.luc = _luc_of(model, result.land_types)
+            # the crops' yields of the year without this solve's price response (CAPRI's DATA(.., "Y") of the run: the
+            # crop residues of the carbon balance, capri_mod/environmental/carbon_report.py)
+            try:
+                _ys = model._yields_scen_now()
+                result.yields_y = dict(_ys) if _ys else {a_: float(v_) for a_, v_ in model.data.yields.items()}
+            except Exception:
+                result.yields_y = None
             result.n_target_relaxed = bool(getattr(model.res, "n_target_relaxed", False))
             if surplus_row and model._ni_inside() and getattr(model.res, "nlp_ok", False):
                 # capri-mod-proto: nothing in the regional model depends on the N price any more
@@ -460,6 +473,11 @@ class RegionLoopBlock:
                                  if getattr(model.ev, "last_duals", None) is not None else None)
                 result.feed_price = (dict(getattr(model.res, "last_feed_price", None) or {})
                                      if getattr(model.ev, "last_duals", None) is not None else None)
+                # the CAPRI cattle activities' herds and feed (supply.cattle_member_terms; results per activity)
+                result.member_levels = (dict(getattr(model.res, "last_member_levels", None) or {}) or None
+                                        if getattr(model.ev, "last_duals", None) is not None else None)
+                result.member_feed_t = (dict(getattr(model.res, "last_feed_t_members", None) or {}) or None
+                                        if getattr(model.ev, "last_duals", None) is not None else None)
                 result.feed_lin = (dict(getattr(model.res, "last_feed_lin", None) or {})
                                    if getattr(model.ev, "last_duals", None) is not None else None)
                 # fertiliser technologies inside: each crop's reported intensity includes its
