@@ -24,7 +24,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K142](#k142) | The BPS key (the MTR port): Croatia's key not found in CAPRI's chain (a uniform IUV used); sim_ini's NA sheep rates of 2002 taken as absent; France's Corsica 5% below CAPRI's 2030 BPS rate | open (13 November 2026) |
 | [K147](#k147) | The market solve's convergence test does not control a lag: the non-EU land and feed energy blocks read the previous evaluation's raw milk prices, so the balances re-evaluate above market.tol (1.3e-7 on the base market) | open: accepted; removed by the whole-market system |
 | [K189](#k189) | The equation refactor's findings for the main line: CAPRI rows of the Green Deal step not in the model (rice CH4, NOx, the LULUCF block, the histosols' CO2 and CH4) and about 25 porting differences; sorted 20 November 2026: most are in the accounts only or have no effect in the step; ARTIF held fixed had one (small for the EU, a few thousand ha in some Spanish and French units) | open: ARTIF, the milk for feeding and the yield factors of the crops' N and P terms ported 20 November 2026 (as CAPRI's); the animals' per-head terms ported 21 November 2026 (the members' INPO difference under the Green Deal's input change); fertned's two items left closed 23 November 2026 (the price-driven O_HP needs no port; the residues' variant factor at the moved MANN ported); the LULUCF block's inputs, per-hectare coefficients and supply-model rows ported 28 November 2026 (calc_lulucf_carbon.gms checked against the market regions' values in sim_ini_21730; the rows and the report call at CAPRI's 2030 reference against its reported items: the report's within 1e-12); in the run's results since 28 November 2026 (block lulucf), without CARBERO_; CAPRI's carbon balance and CO2SEQ (reports/calc_cbalance.gms) ported 28 November 2026, at CAPRI's 2030 reference every regional unit's items within 2.4e-13, in the run's results the same day (block carbon; lulucf's CO2SEQ) |
-| [K196](#k196) | The Green Deal's N-surplus dual is below CAPRI's (CAPRI's recovered from its own results): median 0.856 of CAPRI's in the standing check at 9867411 (0.89 at bb3b592), 0.83 at CAPRI's prices; 0.951 at ddcad70's full-EU checkpoint (default settings); the suckler cows' and the technology shift's remaining gaps follow it | open (21 November 2026; narrowed 28 November 2026) |
+| [K196](#k196) | The Green Deal's N-surplus dual is below CAPRI's (CAPRI's recovered from its own results): median 0.856 of CAPRI's in the standing check at 9867411 (0.89 at bb3b592), 0.83 at CAPRI's prices; 0.951 at ddcad70's full-EU checkpoint (default settings), 0.949 at 2921300's; the tested leads (the options' calibration, the inhibitor on manure, the manure trade) excluded; the suckler cows' and the technology shift's remaining gaps follow it | open (21 November 2026; narrowed 28 and 29 November 2026) |
 | [K198](#k198) | The assignments refactor's findings for the main line (its inventory of the CAPRI statements the model ports or cites, blocks A0-A6): porting differences in the market supply Hessian, the price transmission, the stop rule, the welfare, the premiums, the Green Deal's regional rules and the accounts, sorted by where they act, not measured; A0's 14 wrong line citations corrected; from the phase's runs, a measured and a cached Hessian moving a run's last digits (1e-5 after the scenario; diagnosed and fixed: the manure value left by the last shock), the thread oversubscription (fixed) and the Hessian step's log (done) | open (updated 24 November 2026) |
 | [K206](#k206) | The ported baseline feed calibration ends at a slightly worse local optimum than CAPRI's in five countries (PT, TUR, BG, ES, CZ); every coefficient within 1% of CAPRI's | open (25 November 2026) |
 | [K211](#k211) | The model has no straw balance: CAPRI values the straw at zero at its 2030 reference too (its straw balance slack, the dual 0 in every region), so only a scenario in which the straw becomes scarce would differ | open (narrowed 26 November 2026): the balance's port, if a scenario needs it |
@@ -4243,7 +4243,44 @@ manure still 0.862 in FR52.
   9867411 and the settings' difference. Next: the members-on checkpoint (test/cattle-dep8) with the same script; one
   full-EU run with capri_comparison.toml at the same commit if the settings' share is needed.
 - **In 9t:** -
-- **Status:** open (21 November 2026; narrowed 28 November 2026: median 0.951 at ddcad70, default settings).
+- **Measured 29 November 2026 at 2921300** (the cloud's full-EU Green Deal checkpoint ckpt3_gd, default settings; the
+  same script): median ratio 0.949 over 214 units (IQR 0.901-1.018). The N balance is CAPRI's at the base (mineral
+  N, fixation, crop uptake and the surplus equal to CAPRI's 2030 reference in at least 95% of the units; the
+  model's manure item is not the same quantity as CAPRI's EXCRET: equal at the median, 0.53 of it at the 5th
+  percentile) and so is the Green Deal's cut at the median unit
+  (surplus -29.3% against -29.1, mineral N -35.2 against -35.2, crop uptake -12.4 against -13.1, fixation +11.3
+  against +12.1). Across units the ratio goes with the crops' response: correlation -0.49 with the uptake's gap to
+  CAPRI's change (points), -0.44 with mineral N's (where the crops keep more of their uptake and mineral N than in
+  CAPRI's step, the dual is lower); -0.11 with the manure N's, -0.15 with fixation's.
+  Three leads tested and excluded:
+  (1) The inhibitor on manure at full EU: correlation +0.19 between the ratio and the model's excess share; the units
+  that adopt more than CAPRI's by over 0.1 have a median ratio of 0.975, those within 0.1 0.937.
+  (2) The manure trade (DEP-17: the model clears the Green Deal's trade as deviations from CAPRI's base trade, 509.7
+  kt N of net exports from 0; CAPRI's own trade goes 929.7 -> 890.2 kt): correlation -0.098 between the ratio and the
+  model's extra net exports per unit of base surplus; exporters (median 0.946) and importers (0.951) both below the
+  units within 2% (0.975). A diagnostic pair on 12 units with low ratios at 2921300 (FR42, FR41, FR23, FR30, ES12,
+  ES21, DEA3, NL23, NL41, FR51, DE21, ES41; their full-EU ratios 0.72-0.94; dev-next 59da8e1, both runs converged,
+  27 and 6 iterations): with the trade off (the Green Deal's deviations, 13.7 kt N exported and 9.8 kt imported among
+  the 12, and the base trade's shares in the manure substitution) the dual falls in 10 of the 12 units (median ratio
+  0.53 against 0.64; FR42 0.20 against 0.41; up in NL41 and FR51). So the trade's response does not hold the dual
+  below CAPRI's; the lead is closed. (The trade switch also removes the base trade, so the pair is indicative.)
+  (3) The options' calibration (DEP-30, measured 21 November, above).
+  Found on the way: the dual depends strongly on the market's price feedback. In the 12-unit runs, where the other
+  units keep their baseline, the EU's price changes are +0.2 to +1.5% (full EU: +7 to +19%), and the same units'
+  median ratio is 0.64 against 0.83 in the full run. At 2921300 the model's EU price rises (the blocks' market
+  prices, production-weighted) are 0.916 of CAPRI's at the median over 44 commodities with a CAPRI change above 1%
+  (soft wheat +7.9% against +8.7, barley +9.1 against +10.9, maize +10.9 against +12.0, rapeseed +7.0 against +8.3,
+  beef +19.4 against +20.2, pork +12.3 against +12.9). The prices and the dual are determined together (a lower dual
+  cuts less and raises the prices less), so this run does not separate them. So a subset run does not measure the
+  full-EU ratio, and comparisons of the dual are made on full-EU runs.
+  Left: a full-EU Green Deal run at CAPRI's Green Deal prices (the market's price feedback taken out; a cloud job) to
+  separate the prices' share from the regional models'; and the crops' N response, where the observation of ES62
+  (above: CAPRI's other arable fodder carries 1.16 times its surplus dual in its N need multiplier, the model's
+  about 1) is the lead. DEP-30 with DEP-2 in CAPRI's form (decided 24 November to re-test once K196 is closed) waits
+  on these.
+- **Status:** open (21 November 2026; narrowed 28 November 2026: median 0.951 at ddcad70, default settings; narrowed
+  29 November 2026: 0.949 at 2921300, the manure trade and the inhibitor on manure excluded, the price feedback
+  found to matter).
 
 <a id="k197"></a>
 ### K197: The purchased feed bulks' prices as CAPRI's (found 23 November 2026, fixed the same day; register DEP-14)
