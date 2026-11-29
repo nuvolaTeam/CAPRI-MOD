@@ -753,6 +753,7 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   (DE110000 grass 12.6 against 11.2 EUR/t; FI180000 5.6 against 3.6). Now held in both forms
   (supply/regional_nlp/calibration.py): the base fodder duals at their base values, the base unchanged (1e-6), the
   Green Deal step's activities within 0.4% (without the members' rations) and 0.1% (Finland, the default).
+- **The LUC priors' builder reads its CSV inputs exactly (29 November 2026; KNOWN_ISSUES K88):** tools/build/build_luc_priors_2030.py read luc_2030.csv and regional_units.csv with plain pandas (test_exact_io's check, the cloud suite of test/luc-necr); now capri_mod.csvio.read_csv. luc_priors_2030.csv rebuilt: 180 of 9,000 modes change in the last digit (at most 5e-16 relative).
 - **Rice CH4 and NOx in the accounts; the register's statuses (29 November 2026; KNOWN_ISSUES K189, K198):**
   CAPRI's GWPCH4RIC_ (supply_model.gms l. 3161-3169) at its IPCC default of 200 kg CH4 per ha (envind/gases.gms
   l. 453; parameter EF_CH4_RICE) with the rice option's factor (MC_GHG_Miti_Factor, 1: COMB2_RICE is not a column,

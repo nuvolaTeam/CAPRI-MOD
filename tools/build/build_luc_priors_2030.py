@@ -35,6 +35,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 sys.path.insert(0, str(ROOT))
+from capri_mod.csvio import read_csv  # noqa: E402  (exact float reads)
 
 ENV = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
 OUT = ENV / "luc_priors_2030.csv"
@@ -275,8 +276,8 @@ def main():
     a = ap.parse_args()
     S = sets()
     LUCPOS = S[0]
-    V = {r: dict(zip(g_["item"], g_["value"])) for r, g_ in pd.read_csv(ENV / "luc_2030.csv").groupby("capri_region")}
-    units = [u for u in pd.read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv", keep_default_na=False).region
+    V = {r: dict(zip(g_["item"], g_["value"])) for r, g_ in read_csv(ENV / "luc_2030.csv").groupby("capri_region")}
+    units = [u for u in read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv", keep_default_na=False).region
              if u in V]
     need = set(LUCPOS) | set(CLASSES) | {"ARTO"}
     t = pd.read_parquet(raw_file(a.raw, RAW_DATA), columns=["d1", "d2", "d3", "d4", "value", "special"])
