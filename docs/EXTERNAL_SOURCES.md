@@ -100,9 +100,12 @@ author P. Witzke; its section "f2f" phases the Green Deal group's targets in by 
 - Read by: build_greendeal_batch_targets (with `gams/pol_input/greendeal/greendeal_scenarios.gms`).
 
 **`dat/`**: CAPRI's `dat` folder as parquet, the project's mirror of it.
-- From: the project lead; and, on 10 November 2026, from the public mirror of CAPRI's dat folder on Hugging Face
-  (dataset jrc-ai/capri, an older dat vintage): `arm/allpop/worldPop.parquet`, `arm/nutrient_cont_usda/
-  p_nutrientCont.parquet`, `biofuel/fossilFuel/p_fossilFuel.parquet` (equal to the installation's fossilFuel.gdx).
+- From: the project lead. The public mirror of CAPRI's dat folder on Hugging Face (dataset jrc-ai/capri, an older dat
+  vintage) is not a source of the model (the project lead, 29 November 2026). Three files copied from it on 10 November
+  2026 (worldPop, p_nutrientCont, p_fossilFuel) were read by no code and were removed on 29 November 2026; the
+  builders read the installation's versions (`dat_parquet/arm/allpop`, `dat_parquet/biofuel/fossilFuel`, and the
+  nutrient contents' Excel export below). jrc-ai's p_nutrientCont differs from the installation's (1,206 records
+  against 1,320, 16 values).
 - Read by: build_captrd_dat (`dat/baseline/ageline/ageline.parquet`).
 
 **`results/global/`**: CAPRI's global results that CAPTRD reads (captrd/longrun_supports.gms):
@@ -196,6 +199,22 @@ endogenous-technology reference's ini and max runs' (the files carry no META: th
 recorded); and the market model's debug dump at the Green Deal step's preparatory solve (arm/prep_market.gms
 l. 1211, chk_market_data_greendeal_greendeal_scenarios.gdx; META: 10 November 2026, GAMS 53.3).
 - Read by: not yet (technology uptake and market-calibration checks).
+
+**`results/baseline/`**, **`results/arm/`** (CAPRI's 2030 baseline, received 29 November 2026; also kept as delivered
+in `received/2026-11-29_2030/`): `baseline/data_uvag1730defaulta.gdx` (p_uvagStore), `baseline/data_market_1730defaulta.gdx`
+(Data_CAL, p_tradeFlows, the market's calibration parameters and its pv_/v_ variables, among them pv_feedConv, v_tarSpec,
+v_tarAdval), `arm/elas_2_1730defaulta.gdx` (the market's elasticities, p_hessNQSupp, p_hessNQFeed, ...),
+`baseline/trends_1730.gdx` (DATA2) and `baseline/p_feedBlkElas_2_1730<CC>defaulta.gdx` of the 35 countries (delivered
+in one zip). META: CAPRI's baseline chain of 4-5 November 2025 (the market's baseline calibration 5 November 2025,
+06:17; the supply models' 09:41; the trend projection 00:30), the chain the 2050 files of 26-27 November 2026 come from
+(capri_sources/received/; docs/dev/INDEPENDENCE_PLAN.md). Checked record by
+record on 29 November 2026 against what the model held: the text exports `exports/data_market_1730defaulta.csv`,
+`elas_2_1730defaulta.csv` and `trends_1730.csv` hold the same values to 5e-15 relative (the exports leave out the
+variables, 470 denormal p_Lus entries below 5e-322, and write the acronym gammaDensity as text); the unit values'
+extract `capri_data/sources/raw/capri/capri_baseline/capri_uvag_store_1730.parquet` is p_uvagStore rounded (4.9e-6
+relative) without TUR FENI; sim_ini_21730's p_feedBlkElas equals the 35 files' within 1e-13 (sim_ini also holds KO
+and MO FENE.FENE, which the files do not).
+- Read by: not yet; the builders read the exports and extracts above (the independence plan's 2030 check reads these).
 
 **The published set** (Hugging Face, gated: nuvolaTeam/capri-mod-raw; docs/dev/MODEL_CONTENT_PLAN.md §12b): the
 files above under `originals/<path under capri_sources>` byte for byte, and their symbols as Parquet under
