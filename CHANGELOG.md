@@ -741,6 +741,12 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   residual (capri_mod/market/luc.py solve_region); before, the line search ran to the iteration limit with the
   balances at up to 1e-2 thousand ha (AFR_LDC at its calibration land). Without a price the rents and land are
   unchanged; 1,300 of 8,092 transitions at four price sets move by at most 4e-7 of themselves.
+- **K224: NECR's input cost in the income (29 November 2026):** CAPRI's 2030 reference charges NECR its fertilisers'
+  need at UVAG (TOIN = FERT in all 119 units with NECR; Denmark 74.69 EUR per ha in 2030 money), the model's income
+  none (crop_toin_y skipped a crop without a base cost or a year row). crop_toin_y now gives such a crop CAPRI's TOIN
+  at "Y", its NPK need's value (capri_mod/income/income_module.py): Denmark's NECR MGVA 587.73 -> 529.25 EUR per
+  ha (CAPRI's 529.25, 2017 money), the EU's 14.47 EUR million more input cost; the model's value equals CAPRI's TOIN
+  within 1e-3 EUR per ha in every unit (capri_mod/tests/test_necr.py). The NLP's solutions are unchanged.
 - **K217: the histosol shares of Albania and Bosnia as CAPMOD's (28 November 2026):** CAPMOD's supply call has no
   FAO peat share (calc_lulucf_carbon.gms l. 851 kills p_peatsh after the market model's call, which runs first), so the
   Western Balkans' fallback is p_peatsh_def / 100: 0.0006 for Albania and Bosnia, where tools/build/build_histosol.py

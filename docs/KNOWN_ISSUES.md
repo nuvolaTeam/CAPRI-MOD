@@ -30,10 +30,11 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K211](#k211) | The model has no straw balance: CAPRI values the straw at zero at its 2030 reference too (its straw balance slack, the dual 0 in every region), so only a scenario in which the straw becomes scarce would differ | open (narrowed 26 November 2026): the balance's port, if a scenario needs it |
 | [K219](#k219) | The Green Deal's regional crop mix against CAPRI's own run: 10 of 215 EU regions more than 10% of their crop area away (Finland's fallow and set-aside, the grassland splits in EL, IT, AT; AT340000's land supply), median 2.6% | open (28 November 2026) |
 
-## Resolved (206)
+## Resolved (207)
 
 | # | Issue | Status |
 |---|---|---|
+| [K224](#k224) | NECR's income carried no input cost: CAPRI's 2030 reference charges its fertilisers' need (TOIN = FERT, Denmark 74.69 EUR per ha in 2030 money; the EU's 14.5 EUR million in 2017 money) | resolved 29 November 2026: crop_toin_y gives a crop without base-year data CAPRI's TOIN at "Y", its NPK need's value; CAPRI's TOIN in all 119 units with NECR within 1e-3 EUR per ha |
 | [K223](#k223) | The EU's land-use change estimation solved the unweighted posterior, not CAPRI's first-order system (its prior, CAPRI's 2030 solution, equivalent in results but for 84 tiny spike transitions) | resolved 29 November 2026: CAPRI's e_FocLUC system with CAPRI's simulation priors (prep_sim_luc.gms; tools/build/build_luc_priors_2030.py from the raw set); CAPRI's 2030 transitions reproduced in all 250 units within 3.6e-10 |
 | [K138](#k138) | CAPRI's new energy crops (NECR, 251 kha of the EU's 2030 crop area) are not a model activity | resolved 27 November 2026: NECR a fixed model crop (7ca9288); its 2030 premium K216 |
 | [K222](#k222) | The market's land-use-change Newton (luc_market) stalled on its objective's round-off in some regions, its transitions left within the acceptance tolerance (up to 5e-4 thousand ha) | resolved 29 November 2026: the full step where the objective's decrease is below its round-off and the step lowers the balances' residual (capri_mod/market/luc.py solve_region); without a price 1,300 of 8,092 transitions at four price sets moved by at most 4e-7 of themselves, the rents and land unchanged |
@@ -4648,6 +4649,29 @@ pesticide_items.py).
 Tests: capri_mod/tests/test_pesti_supply.py (the loader's codes; the mean technology in the spec),
 capri_mod/tests/test_pesticide_income.py (PLAP out of a crop without module terms).
 
+<a id="k224"></a>
+### K224: NECR's income without its input cost (found and fixed 29 November 2026)
+
+Found on the income's check against CAPRI's 2030 reference (res_2_1730greendeal_refdefaulta dataOut, a check only):
+Denmark's NECR MGVA was 587.73 EUR per ha in the model's 2017 money against CAPRI's (GVAP 377.18 + PRME 298.79) /
+1.27722 = 529.25 (the model's money deflator); the gap of 58.48 is CAPRI's TOIN, 74.69 / 1.27722. CAPRI's TOIN of NECR is its FERT alone (NITF,
+PHOF, POTF, CAOF at UVAG x 0.001, reports/aggreg_res_data.gms l. 302-303, rep_sets.gms C_T_I) in all 119 units with
+NECR: its DATA at "Y" holds no other input (sim_ini_21730: OCRO, LEVL, LEVL_1, LEVL_2), and the fertilisers' rows are
+the crop's need (reports/fert_dist_results.gms l. 197-208: Denmark N 20.97, P 16.58, K 18.04 kg per ha). The model's
+NPK data already held that need (npk_crop_coefs_2030.csv), but the income's crop_toin_y skipped NECR, which has no
+column in variable_costs.csv (CAPREG has no NECR, K216) and no row in input_coefs_2030.csv (no base-year level), so
+its margin's revenue went into MGVA with no cost. The NLP was not affected: it buys NECR's mineral share in the
+fertilisation block like any crop's, and NECR is fixed.
+
+Fixed: capri_mod/income/income_module.py crop_toin_y gives a crop with neither a base cost nor a year row, at a
+simulation year, a base cost of 0 and CAPRI's TOIN at "Y" of DATA_TOIN_Y with no yield-dependent inputs, its NPK
+need's value. Denmark 58.48 EUR per ha (74.69 in CAPRI's 2030 money); over the 119 units with NECR the median is 49.38
+and the range 31.08-105.81; the EU's NECR area (251.5 thousand ha) carries 14.47 EUR million (2017 money) more input
+cost, the UK's 22.5 thousand ha 1.18. MGVA and agProdSurplus move by these amounts; the producer surplus's
+PMP and LINEAR_ parts do not (NECR's term in LINEAR_ is its margin without the fertilisers either way, and it sits in
+obj_fixed). Tests: capri_mod/tests/test_necr.py::test_necr_inputs_at_the_year_are_its_fertilisers_need (the rule)
+and ::test_necr_fertilisers_give_capris_2030_toin (CAPRI's TOIN = FERT and the model's value, all 119 units, within
+1e-3 EUR per ha; skipped without the raw dataset).
 <a id="k223"></a>
 ### K223: The EU's land-use change estimation solved the unweighted posterior, not CAPRI's first-order system; its prior was CAPRI's 2030 solution (found and fixed 29 November 2026)
 

@@ -367,7 +367,15 @@ class IncomeDistributionModule:
         the 2030 market year with CAPRI's year coefficients (input_coefs_2030.csv iy_uvag_eur_ha) and CAPRI's 2030
         nutrient need (capri_mod/fert/npk.py); empty elsewhere (at the base year CAPRI's "Y" is the base year's data,
         which the margins carry). The margin's base cost is the crop's input cost of the data (variable_costs.csv,
-        CAPRI's 2017 TOIN at the regions' 2017 unit values), as supply_module._compute_net_revenues takes it."""
+        CAPRI's 2017 TOIN at the regions' 2017 unit values), as supply_module._compute_net_revenues takes it.
+
+        A crop without CAPRI base-year data (no column in variable_costs.csv; CAPRI's new energy crops NECR, a level at
+        the simulation year only) has a margin with no base cost (0) and CAPRI's DATA at "Y" holds none of its inputs
+        but the fertilisers' need (sim_ini_21730's DATA for NECR at "Y": OCRO, LEVL, LEVL_1, LEVL_2; the fertilisers'
+        rows DATA(RU, MCACT, FNUT, "Y") are the crops' need, reports/fert_dist_results.gms l. 197-208), so its yield-
+        dependent sum is 0 and its TOIN at "Y" is its NPK need's value (DATA_TOIN_Y; KNOWN_ISSUES K224). Checked
+        against CAPRI's 2030 reference (dataOut, a check only): the 119 regional units with NECR give CAPRI's TOIN
+        (= its FERT, aggreg_res_data.gms l. 302-303) to 0.001 EUR/ha (Denmark 74.69 in CAPRI's 2030 money)."""
         from capri_mod.coupling.equations.calc_inc_indic import DATA_TOIN_Y
         from capri_mod.data.definitions import CROPS
         from capri_mod.fert.npk import NPKData, NUTRIENTS
@@ -389,6 +397,10 @@ class IncomeDistributionModule:
                 continue
             iy = m._input_row_2030(a, "iy_uvag_eur_ha")
             c0 = vc.get(a) if hasattr(vc, "get") else None
+            if iy is None and c0 is None and getattr(m.data, "sim_year", None) is not None:
+                # no CAPRI base-year data (NECR): no input in CAPRI's DATA at "Y" but the fertilisers' need, no base
+                # cost in the margin (see the docstring)
+                iy, c0 = 0.0, 0.0
             if iy is None or c0 is None or not np.isfinite(float(c0)):
                 continue
             out[a] = (float(c0), DATA_TOIN_Y(iy, tf, [D.crop_coef(cr, n, a, "need_kg_ha") for n in NUTRIENTS], uv))
