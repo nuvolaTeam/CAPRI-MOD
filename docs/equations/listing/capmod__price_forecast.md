@@ -1,6 +1,6 @@
 # capmod/price_forecast.gms
 
-Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/capmod/price_forecast.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 9 quoted blocks, 0 of them equations; 8 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
+Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/capmod/price_forecast.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 10 quoted blocks, 0 of them equations; 8 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
 
 | CAPRI's lines | CAPRI's name | CAPRI-MOD | Status |
 |---|---|---|---|
@@ -12,7 +12,8 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 | [345-346](#e6) | `p_iterChg` | `capri_mod.coupling.equations.price_forecast.p_iterChg_TOT_MAX` | departure |
 | [354-355](#e7) | `p_iterChg` | `capri_mod.coupling.equations.price_forecast.p_iterChg_TOT` | departure |
 | [370-371](#e8) | `p_iterChg` | `capri_mod.coupling.equations.price_forecast.p_iterChg_TOT_MAX_CUR` | departure |
-| [376-383](#e9) | `if` | `capri_mod.coupling.equations.price_forecast.DATA_UVAG_forecast` | departure |
+| [374](#e9) | `p_iterChg_TOT_MAX_CUR_ghgAbatement` | `capri_mod.coupling.equations.price_forecast.p_iterChg_TOT_MAX_CUR_ghgAbatement` | ported |
+| [376-383](#e10) | `if` | `capri_mod.coupling.equations.price_forecast.DATA_UVAG_forecast` | departure |
 
 <a id="e1"></a>
 ## p_itemsInIters (l. 81-91)
@@ -168,6 +169,17 @@ p_iterChg("TOT","MAX","CUR") $ (step.pos GT 1)
 Departures from CAPRI: the first step's value its maximum (CAPRI leaves CUR as it was, the loop's start: it goes on).
 
 <a id="e9"></a>
+## p_iterChg_TOT_MAX_CUR_ghgAbatement (l. 374)
+
+CAPRI-MOD: `capri_mod/coupling/equations/price_forecast.py`, `p_iterChg_TOT_MAX_CUR_ghgAbatement`: p_iterChg("TOT", "MAX", "CUR") with %ghgAbatement% on: at least 1 in the first three steps, so the loop goes on through them whatever the changes.
+
+```gams
+$ifi %ghgAbatement% == on p_iterChg("TOT","MAX","CUR") $ (step.pos le 3) = MAX(p_iterChg("TOT","MAX","CUR"),1);
+```
+
+Departures from CAPRI: none.
+
+<a id="e10"></a>
 ## if (l. 376-383)
 
 CAPRI-MOD: `capri_mod/coupling/equations/price_forecast.py`, `DATA_UVAG_forecast`: DATA(RMSSUP, "UVAG", XX, "Y") of CAPRI's price forecast: the weighted average of the market's prices of the last steps (values, the latest first; floats or pandas Series), the weights 0.55 / 0.30 / 0.15, from the 20th step 0.4 / 0.3 / 0.2 / 0.1 (define_stepWeights.gms, the latest first), normalised over the steps available.

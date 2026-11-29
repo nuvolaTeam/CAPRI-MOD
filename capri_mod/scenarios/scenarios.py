@@ -73,6 +73,7 @@ def carbon_tax_scenario(carbon_price: float = 50.0) -> PolicyScenario:
         name=f"CARBON_TAX_{int(carbon_price)}",
         description=f"CAPRI emission tax at EUR {carbon_price}/t CO2-eq on EU agricultural emissions (ghgTax).",
         carbon_tax=float(carbon_price),
+        ghg_abatement=True,                 # the file's l. 67: $SETGLOBAL ghgAbatement ON
     )
 
 

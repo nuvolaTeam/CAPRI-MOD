@@ -110,6 +110,12 @@ class PolicyScenario:
     #: a scenario of CAPRI's Green Deal group (%scenarioGroup%==greendeal): CAPRI frees the slack of the fertiliser
     #: priors' partial derivative in its listed regions (set_fert_priors.gms, v_fertDistPartialSlack)
     greendeal_group: bool = False
+    #: CAPRI's %ghgAbatement% (the mitigation options in the supply models; their reports): ON in the endogenous- and
+    #: exogenous-technology policy files, the Green Deal group's refScenMain (pol_input/greendeal/
+    #: refpol_endotech_all_sup.gms l. 36) and the carbon-tax files (pol_input/ecampa/carbtax50_endotech_set14td.gms
+    #: l. 67); off in CAPRI's reference (capmod/set_global_variables.gms). Here it sets CAPRI's stop rule's three
+    #: steps at least (capmod/price_forecast.gms l. 374)
+    ghg_abatement: bool = False
     #: CAPRI's obligatory set-aside (supply_model.gms SETA_): the set-aside rate in percent (DATA(ru, act, "SETR"))
     #: by regional unit and arable activity, {region: {activity: pct}}; the scenario folder's set_aside_rates.csv
     #: (e.g. scen/set_aside/set_aside_10.gms). Empty: no obligation, as CAPRI's 2030 data (SETR 0 since 2008)

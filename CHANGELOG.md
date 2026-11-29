@@ -753,6 +753,17 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   (DE110000 grass 12.6 against 11.2 EUR/t; FI180000 5.6 against 3.6). Now held in both forms
   (supply/regional_nlp/calibration.py): the base fodder duals at their base values, the base unchanged (1e-6), the
   Green Deal step's activities within 0.4% (without the members' rations) and 0.1% (Finland, the default).
+- **The supply side at CAPRI's prices, a check tool (29 November 2026; KNOWN_ISSUES K196):**
+  tools/check/check_supply_gd.py runs the run script's Green Deal with CAPRI's Green Deal prices handed to the supply
+  models after each market solve (the EU blocks' PMRK, the member states' raw milk PPRI, Norway's), the young animals
+  cleared between the solves: each region's response at CAPRI's prices, for K196's full-EU run (DK000000 + DE110000:
+  18 iterations).
+- **CAPRI's stop rule with %ghgAbatement%; its abort on negative own-price effects (29 November 2026; KNOWN_ISSUES
+  K198):** the loop goes on through the third step with %ghgAbatement% on (capmod/price_forecast.gms l. 374), which
+  the Green Deal group's and the carbon tax's CAPRI files set (PolicyScenario.ghg_abatement): such a scenario stops
+  at its fourth step at the earliest. The market supply Hessian is checked as CAPRI's calibrate_supply.gms l. 482-497
+  checks it, on the rows CAPRI's matrix has (the dairy products' rows, derived from milk at fixed shares, are not:
+  their entries are milk's cross response); the Hessians cached here pass.
 - **The LUC priors' builder reads its CSV inputs exactly (29 November 2026; KNOWN_ISSUES K88):** tools/build/build_luc_priors_2030.py read luc_2030.csv and regional_units.csv with plain pandas (test_exact_io's check, the cloud suite of test/luc-necr); now capri_mod.csvio.read_csv. luc_priors_2030.csv rebuilt: 180 of 9,000 modes change in the last digit (at most 5e-16 relative).
 - **Rice CH4 and NOx in the accounts; the register's statuses (29 November 2026; KNOWN_ISSUES K189, K198):**
   CAPRI's GWPCH4RIC_ (supply_model.gms l. 3161-3169) at its IPCC default of 200 kg CH4 per ha (envind/gases.gms

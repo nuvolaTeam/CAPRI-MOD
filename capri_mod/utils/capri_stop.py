@@ -16,7 +16,8 @@ Per iteration ("step") CAPRI computes p_iterChg, the relative change (in %) of e
 
 Per row the change is the largest over member states and aggregates; the step's maximum leaves out the young
 animals (OIYANI) and manure (l. 328-346); the first step counts at least 1% (l. 363). The loop goes on while the
-maximum exceeds p_minIterChg (0.05%) and more than two rows exceed it (l. 366-371, 1369).
+maximum exceeds p_minIterChg (0.05%) and more than two rows exceed it (l. 366-371, 1369); with %ghgAbatement% on
+(the run's scenario's) the first three steps go on (l. 374; ported 29 November 2026, KNOWN_ISSUES K198).
 
 What this module needs from the caller, per step: production (kt) and feed use (kt) per member state and row, and the
 market's prices per member state and row (EUR/t; CAPRI's p_itemsInIters "UVAG" is the market's solution of the step,
@@ -31,7 +32,7 @@ from typing import Dict, Iterable, List, Mapping, Optional, Set
 
 from capri_mod.coupling.equations.price_forecast import (
     p_iterChg, p_iterChg_NO000000, p_iterChg_quantity, p_iterChg_TOT, p_iterChg_TOT_MAX, p_iterChg_TOT_MAX_CUR,
-    p_iterChg_UVAG, p_itemsInIters_UVAG)
+    p_iterChg_TOT_MAX_CUR_ghgAbatement, p_iterChg_UVAG, p_itemsInIters_UVAG)
 
 Table = Mapping[str, Mapping[str, float]]          # {member state or aggregate: {row: value}}
 
@@ -53,8 +54,10 @@ class CapriStopRule:
     def __init__(self, aggregates: Mapping[str, Iterable[str]], yani_rows: Iterable[str] = (),
                  no_abs_price_rows: Iterable[str] = (), min_abs_prod: float = 0.5, min_abs_feed: float = 2.5, min_abs_price: float = 0.05,
                  min_iter_chg: float = 0.05, norway: str = "NO000000", norway_last_step: int = 15,
-                 late_out: Optional[Mapping[str, int]] = None):
+                 late_out: Optional[Mapping[str, int]] = None, ghg_abatement: bool = False):
         self.aggregates = {a: list(ms) for a, ms in aggregates.items()}
+        #: CAPRI's %ghgAbatement% (the run's scenario): the first three steps go on (price_forecast.gms l. 374)
+        self.ghg_abatement = bool(ghg_abatement)
         self.yani_rows: Set[str] = set(yani_rows)
         # rows whose prices are given as ratios to base (no price level at hand): p_minAbsPriceIterChg not applied
         self.no_abs_price_rows: Set[str] = set(no_abs_price_rows)
@@ -148,6 +151,8 @@ class CapriStopRule:
         rows: Dict[str, float] = {r: p_iterChg_TOT(v) for r, v in by_row.items()}
         mx = p_iterChg_TOT_MAX((v for r, v in rows.items() if r not in self.yani_rows), k)       # l. 328-346, 363
         cur, count = p_iterChg_TOT_MAX_CUR(mx, rows.values(), self.min_iter_chg, k)  # l. 366-371 (step 1 goes on)
+        if self.ghg_abatement:
+            cur = p_iterChg_TOT_MAX_CUR_ghgAbatement(cur, k)                         # l. 374
         top = sorted(((v, r, w) for w, d in chg.items() for r, v in d.items() if r not in self.yani_rows),
                      reverse=True)[:5]
         verdict = {"step": k, "max": mx, "cur": cur, "count": count, "go_on": cur > self.min_iter_chg,

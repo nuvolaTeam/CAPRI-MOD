@@ -9,6 +9,8 @@ kind = "scenario"
 description = "CAPRI emission tax at EUR 50.0/t CO2-eq on EU agricultural emissions (ghgTax)."
 capri_files = ["pol_input/ecampa/carbtax50_endotech_set14td.gms"]
 reference = "ref_star3"
+# the file's l. 67: $SETGLOBAL ghgAbatement ON
+ghg_abatement = true
 reference_note = "CAPRI's file builds on the CAP policy of the Green Deal reference (cap_after_2014/ref.gms); this scenario runs on the Green Deal reference with that reference's mitigation options (pol_input/greendeal/refpol_endotech_all_sup.gms l. 217-226), which differ from the file's own option list (l. 188): the file has the methane vaccine (VACCIN) and milk-yield breeding (GENET_yld, ghgTechMYld 0.3) and none of the ammonia options, 3NOP, WinterCov, ConsTill, NoTill and VRT_SRUC; and the low-N feed, breeding and linseed-nitrate options in all supply regions"
 
 [scenario.shocks]

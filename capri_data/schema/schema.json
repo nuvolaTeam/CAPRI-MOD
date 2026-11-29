@@ -74125,7 +74125,8 @@
     "model": [],
     "builders": [],
     "checks": [
-     "tools/check/check_market_gd.py"
+     "tools/check/check_market_gd.py",
+     "tools/check/check_supply_gd.py"
     ],
     "tests": []
    }

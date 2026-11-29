@@ -122,6 +122,8 @@ def greendeal_scenario(lndscpTarg: int = 10, orgTarg: int = 25, pestRedu: int = 
         # greendeal_scenarios.gms l. 66-67 (with the market model): negative raw milk prices allowed
         negative_milk_price=True,
         greendeal_group=True,
+        # the group's refScenMain, refpol_endotech_all_sup.gms l. 36: $SETGLOBAL ghgAbatement ON
+        ghg_abatement=True,
     )
 
 

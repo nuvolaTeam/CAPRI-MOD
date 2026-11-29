@@ -4276,8 +4276,11 @@ manure still 0.862 in FR52.
   beef +19.4 against +20.2, pork +12.3 against +12.9). The prices and the dual are determined together (a lower dual
   cuts less and raises the prices less), so this run does not separate them. So a subset run does not measure the
   full-EU ratio, and comparisons of the dual are made on full-EU runs.
-  Left: a full-EU Green Deal run at CAPRI's Green Deal prices (the market's price feedback taken out; a cloud job) to
-  separate the prices' share from the regional models'; and the crops' N response, where the observation of ES62
+  Left: a full-EU Green Deal run at CAPRI's Green Deal prices (the market's price feedback taken out; a cloud job;
+  since 29 November 2026 the check tool tools/check/check_supply_gd.py, the mirror of check_market_gd.py: the run
+  script's Green Deal with CAPRI's prices set for the supply models after each market solve, the young animals
+  cleared between the solves; checked on DK000000 + DE110000, 18 iterations) to separate the prices' share from the
+  regional models'; and the crops' N response, where the observation of ES62
   (above: CAPRI's other arable fodder carries 1.16 times its surplus dual in its N need multiplier, the model's
   about 1) is the lead. DEP-30 with DEP-2 in CAPRI's form (decided 24 November to re-test once K196 is closed) waits
   on these.
@@ -4507,6 +4510,23 @@ the main line measures and ranks. Where each acts, from the code (no runs):
   model's 2030 premiums (trajectories/capri_cap_premium_2030.csv) equal CAPRI's PRME in all 1,575 cells of the UK,
   Turkey and the Western Balkans within 7e-15: no effect, nothing to port. The market and stop rule items are the
   next work (plans/OPEN_DEPS_AND_ISSUES_2026-11-29.md, group B).
+  29 November 2026, the market and stop rule items (the knowledge base's plans/k198/K198_MARKET_ITEMS_2026-11-29.md):
+  the Hessian's units and inflation factor are CAPRI's (the model's Danish diagonal against CAPRI's Green Deal
+  market's p_hessNQSupp x PPRI / INPE within 1e-4 where no yield elasticity or feed link acts); at a converged fixed
+  point the slope does not enter the solution (ProdNQ_'s constant re-anchored), so the yield elasticity's diagonal
+  and the feed columns act on the iteration's path only. Ported: the stop rule's three steps with %ghgAbatement% on
+  (capmod/price_forecast.gms l. 374; PolicyScenario.ghg_abatement, set for the Green Deal group and the carbon tax as
+  their CAPRI files set it; coupling/equations/price_forecast.py p_iterChg_TOT_MAX_CUR_ghgAbatement); CAPRI's abort on
+  negative own-price effects (supply/calibrate_supply.gms l. 482-497; coupling/hessian.py p_hessNQSupp_NEG_abort) on
+  the rows CAPRI's matrix has: the measured Hessians have negative "own-price" entries only on the dairy products'
+  rows, which the measurement derives from the milk delivered at fixed product shares (NL's WHEY row 0.010024 x MILK's
+  in every column), so those entries are milk's response to the product's price times the share (NL -0.028 kt of milk
+  per unit of the WHEY price ratio; CAPRI's supply models produce no dairy products), and they are left out of the
+  check; the market's dairy block replaces those rows' supply (bridge.py). The small cells: of the market-region
+  production cells of 0.1 kt or less in ckpt5's reference (548 of 2,668) one moves by more than 1e-6 kt in its Green
+  Deal (ETH's FPRI, -0.0013 kt), where CAPRI fixes them (set_start_val.gms l. 140-141). Left: the processing cells of
+  0.1 kt or less (not in the results store; a market dump), the positive feed bulk own effect (CAPRI's check is on
+  the feed bulks' netput elasticities, which the model's feed columns, the feed products, do not have one to one).
 
 <a id="k199"></a>
 ### K199: The non-EU supply countries' feed bulks within the market solve (found 24 November 2026, fixed the same day; register DEP-54)
