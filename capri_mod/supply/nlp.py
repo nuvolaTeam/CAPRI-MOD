@@ -231,7 +231,9 @@ class NLPBlock:
                     # CAPRI's ration fat limit with linseed (SupplementPerc_; abatement._supp_fat_spec)
                     supp_fat={a_: d_ for a_, d_ in self._supp_fat_spec().items() if d_["col"] < Q.shape[0]},
                     # CAPRI's pesticide module (supply.pest_disagg "agg5"; supply/pesticides.py)
-                    pest=self._nlp_pest_spec(A, labels), **abat)
+                    pest=self._nlp_pest_spec(A, labels),
+                    # CAPRI's land-use change and its LULUCF emissions in the NLP under a GLUC price (luc_nlp_spec.py)
+                    luc=self._luc_spec(n), **abat)
         if npk is not None and getattr(self.ev, "alloc_cols", 0):
             spec["fix_cols"] = {n + len(getattr(self.ev, "land_types_used", [])): 0.0}
         self.res.last_feed_dm = None
@@ -261,7 +263,8 @@ class NLPBlock:
                                     "winter_cover", "entitlements")
                         if l_ in labels]
             spec_sim = spec
-            spec = dict(spec_sim, drop_labels=list(drop) + pol_rows)
+            # (and the GLUC price's land-use change block: CAPRI calibrates in its baseline, without the price)
+            spec = dict(spec_sim, drop_labels=list(drop) + pol_rows, luc=None)
             if spec.get("catc") and str(_settings().get("supply.reference_winter_cover")) == "capri":
                 # CAPRI calibrates in its reference, which has no winter cover option (K188, abatement._wc_reference):
                 # the catch crops at the CATC activity's input cost, so that the ecological set-aside rule's multiplier
@@ -690,6 +693,8 @@ class NLPBlock:
                     print("YANI response failed", self.data.region_id, repr(_exc), flush=True)
                 self.res.yani_dnet = None
         self.res.last_npk = nlp.fert_outputs(res["x"]) if nlp.fert else None
+        # the land-use change block under a GLUC price: its transitions and duals, the next solve's start
+        self.sv.luc_nlp_last = nlp.luc_outputs(res["x"])
         # CAPRI's pesticide module (supply.pest_disagg "agg5"): per crop and technology the yield factor and applications
         self.res.last_pest = nlp.pest_outputs(res["x"]) if getattr(nlp, "pest", None) else None
         ab = (nlp.abatement_outputs(res["x"]) if (getattr(nlp, "abat", None) or getattr(nlp, "supp_fat", None))

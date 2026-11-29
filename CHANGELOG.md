@@ -709,6 +709,33 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   tools/build/build_lulucf_market_validation.py): the soil carbon CO2 and N2O and the burning equal CAPRI's reported
   items in every region (within 1e-9), CO2BIO within 7% and the histosols' CO2 and CH4 within 15%, the forms of
   CAPRI's report (sol_market's calc_lulucf_carbon call) and its market rows differing there.
+- **CAPRI's land-use change estimation in the EU regional NLP under a GLUC price; the EU's estimation in CAPRI's form
+  (29 November 2026; the project lead, 13:19 "OK", 14:50 "can we work on lulucf?"; register DEP-8, KNOWN_ISSUES K223):**
+  under a carbon price on GLUC (the scenario's lur_tax, or the shocks' mitisec "lulu"/"aglu": CAPRI's 2.5% of the
+  agricultural price) the regional NLP carries CAPRI's land-use change estimation (supply/supply_model.gms l.
+  2428-2479, as CAPRI has it with %luc_supply% on; capri_mod/supply/regional_nlp/luc.py, spec supply/luc_nlp_spec.py):
+  the transitions and the duals of the class balances as variables, e_luClassFinal from the land market's columns,
+  e_luClassInitial, e_FocLUC with e_derivativeOfGammaLUC (multiplied by the transition, so IPOPT divides by nothing),
+  and the objective prices GWPLUC_'s gases with the ported rows (CO2SEQ stays co2seq.py's); setting supply.luc_in_nlp
+  (true; false: the price on CO2SEQ only, the form until today). Without a price the block is solved after the regional
+  solve as before (CAPRI has it inside, where without a price it changes nothing else). Checks: the block's rows give
+  the after-solve transitions within 1e-8 and the accounts' GLUC within 1e-9 at three land states in Denmark and Malta
+  (six spike transitions), GLUC's implicit derivative with respect to the land the finite difference within 1e-5
+  (capri_mod/tests/test_luc_nlp.py); in Denmark under the EUR 50 carbon tax, CAPRI's 2.5% rule (EUR 1.25 per t on
+  GLUC) moves 73.4 thousand ha into forest (other land -50.0, arable -22.4) and GLUC from -1,761 to -3,859 kt CO2-eq
+  (CAPRI's GLUC is the yearly flow of the stock change: a hectare from forest to arable costs about EUR 57 a year at
+  EUR 1.25, EUR 2,260 at EUR 50). The 12-unit Green Deal without a price is unchanged in every result block but the
+  LULUCF report (below). The after-solve estimation (environmental/luc.py) now solves CAPRI's first-order system
+  (market/luc.py solve_region): it solved the unweighted posterior, which carries the annual factor on the duals
+  (the 12-unit Green Deal's LULUCF items move by at most 0.5% of a unit's CO2BIO, CO2SOI or CO2HIS, the yearly
+  transitions by up to 0.03 thousand ha); its priors are CAPRI's simulation priors (supply/prep_sim_luc.gms l.
+  226-412; tools/build/build_luc_priors_2030.py from the raw set: sim_ini_21730's DATA and the EU default matrix
+  dat/envind/transition_matrix_EU28), which reproduce CAPRI's 2030 transitions in all 250 units within 3.6e-10. The
+  former prior, CAPRI's 2030 solution as the mode, gives the same posterior at any land (gamma priors at relative
+  standard error 1) but for 84 tiny spike transitions; CAPRI's prior is the form another year needs. Settings:
+  environment.luc_tol (luc_ipopt_tol and luc_bound_relax_factor retired). Found on the way: float() of a CasADi symbol
+  is NaN without an error (the LULUCF rows' helper now keeps CasADi values). Data: the project lead's 2030 baseline GDX
+  files of the day published to the raw set.
 - **K222: the market's land-use-change Newton no longer stalls on its objective's round-off (29 November 2026):**
   where Phi's decrease along the step is below its round-off the full step is taken if it lowers the balances'
   residual (capri_mod/market/luc.py solve_region); before, the line search ran to the iteration limit with the

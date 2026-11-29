@@ -30,10 +30,11 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K211](#k211) | The model has no straw balance: CAPRI values the straw at zero at its 2030 reference too (its straw balance slack, the dual 0 in every region), so only a scenario in which the straw becomes scarce would differ | open (narrowed 26 November 2026): the balance's port, if a scenario needs it |
 | [K219](#k219) | The Green Deal's regional crop mix against CAPRI's own run: 10 of 215 EU regions more than 10% of their crop area away (Finland's fallow and set-aside, the grassland splits in EL, IT, AT; AT340000's land supply), median 2.6% | open (28 November 2026) |
 
-## Resolved (205)
+## Resolved (206)
 
 | # | Issue | Status |
 |---|---|---|
+| [K223](#k223) | The EU's land-use change estimation solved the unweighted posterior, not CAPRI's first-order system (its prior, CAPRI's 2030 solution, equivalent in results but for 84 tiny spike transitions) | resolved 29 November 2026: CAPRI's e_FocLUC system with CAPRI's simulation priors (prep_sim_luc.gms; tools/build/build_luc_priors_2030.py from the raw set); CAPRI's 2030 transitions reproduced in all 250 units within 3.6e-10 |
 | [K138](#k138) | CAPRI's new energy crops (NECR, 251 kha of the EU's 2030 crop area) are not a model activity | resolved 27 November 2026: NECR a fixed model crop (7ca9288); its 2030 premium K216 |
 | [K222](#k222) | The market's land-use-change Newton (luc_market) stalled on its objective's round-off in some regions, its transitions left within the acceptance tolerance (up to 5e-4 thousand ha) | resolved 29 November 2026: the full step where the objective's decrease is below its round-off and the step lowers the balances' residual (capri_mod/market/luc.py solve_region); without a price 1,300 of 8,092 transitions at four price sets moved by at most 4e-7 of themselves, the rents and land unchanged |
 | [K220](#k220) | The pesticide module skipped grain maize, wine and CAPRI's single-technology crops (FLOW, NURS, OCRO, OIND, OOIL, GRAE, GRAI) | resolved 29 November 2026: the data's CAPRI codes taken as the model's, the mean technology T in the spec, PLAP out of every crop's income under the module |
@@ -4646,6 +4647,46 @@ pesticide_items.py).
 
 Tests: capri_mod/tests/test_pesti_supply.py (the loader's codes; the mean technology in the spec),
 capri_mod/tests/test_pesticide_income.py (PLAP out of a crop without module terms).
+
+<a id="k223"></a>
+### K223: The EU's land-use change estimation solved the unweighted posterior, not CAPRI's first-order system; its prior was CAPRI's 2030 solution (found and fixed 29 November 2026)
+
+Found while porting CAPRI's land-use change estimation into the regional NLP under a GLUC price (register DEP-8;
+docs/dev/plans/lulucf/EU_LUC_IN_NLP_PLAN.md). The estimation after the regional solve (capri_mod/environmental/luc.py):
+
+- **The first-order system (a difference in results).** It solved the unweighted posterior mode (IPOPT on
+  - sum (alpha - 1) log T - beta T under the balances), whose stationarity carries the annual factor on the duals;
+  CAPRI's e_FocLUC carries them without it, which is the posterior weighted by the annual factor (the market's
+  estimation, capri_mod/market/luc.py, already had CAPRI's form). At the reference both give CAPRI's transitions (the
+  modes hold the balances, the duals are 0); in a scenario they do not: in the 12-unit Green Deal run of 29 November
+  2026 the yearly off-diagonal transitions moved by up to 0.03 thousand ha (NL230000 GRSCRP 0.741 -> 0.771, about 4%;
+  elsewhere below 0.01).
+- **The prior (equivalent in results, but for the spike transitions).** Its prior modes were CAPRI's 2030 solution
+  itself (environment/luc_2030.csv), where CAPRI's simulation builds them in prep_sim_luc.gms (l. 226-412: CAPREG's
+  base-year matrix over the annual factor's horizon weighted 0.9 with the EU default matrix at 0.1, times the initial
+  land use, scaled to ARTO; ten rounds that make the smallest transitions below 1e-4 thousand ha spikes, fixed at
+  their mode; gamma with relative standard error 1). With every gamma prior at relative standard error 1, alpha - 1 is
+  the same for all transitions and the first-order conditions give 1/x = 1/m - (mu_t + lambda_f) / (alpha - 1): CAPRI's
+  2030 solution is the posterior of CAPRI's priors at CAPRI's 2030 classes, so its 1/x differs from CAPRI's 1/m by a
+  term of the duals' form, and the two priors give the same posterior at any final classes (Denmark's carbon-tax run:
+  the same transitions to 4 decimals, the LULUCF report identical). They differ in the 84 spike transitions with a
+  positive mode (68 units, each below 1e-4 thousand ha), which CAPRI fixes and the old form left free. CAPRI's prior
+  is nonetheless the form needed for another simulation year or the model's own baseline, where no CAPRI solution of
+  the year can serve as the mode.
+
+- **Effect:** the EU units' transitions and LULUCF report in every scenario, by the weighting (the regional solution
+  is unaffected without a GLUC price); under a GLUC price the land's response (the regional NLP's block takes the same
+  equations).
+- **Fix:** environmental/luc.py solves CAPRI's system (market/luc.py solve_region; the spike densities' transitions at
+  their modes out of the balances) with CAPRI's priors, built by tools/build/build_luc_priors_2030.py
+  (luc_priors_2030.csv: mode and density per unit and transition) from the raw set nuvolaTeam/capri-mod-raw
+  (sim_ini_21730's DATA; the EU default matrix dat/envind/transition_matrix_EU28, the project lead's file of 29 November
+  2026); settings environment.luc_tol (1e-12) and luc_max_iter, luc_ipopt_tol and luc_bound_relax_factor retired.
+- **Check:** with CAPRI's priors CAPRI's first-order system at CAPRI's 2030 classes gives CAPRI's 2030 transitions in
+  all 250 units within 3.6e-10 (capri_mod/tests/test_capri.py test_luc_model_reproduces_capris_2030_transitions).
+  Without the spike rounds the worst unit is at 1.7e-6; with the spikes fixed at 0 rather than at their modes, 68 units
+  are off by up to 6.9e-4.
+- **Status:** resolved (29 November 2026).
 
 <a id="k222"></a>
 ### K222: The market's land-use-change Newton stalled on its objective's round-off (found and fixed 29 November 2026)

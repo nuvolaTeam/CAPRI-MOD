@@ -102,6 +102,9 @@ UNTRACED = {
     # CAPRI's new energy crops at the simulation year and their kept extract (register DEP-9, KNOWN_ISSUES K138)
     "capri_data/baselines/capri_greendeal_ref/1730/supply/necr_2030.csv": ("build_necr_2030", "CAPRI"),
     "capri_data/sources/raw/capri/results/sim_ini_21730/necr_items.parquet": ("build_necr_2030", "CAPRI"),
+    # CAPRI's simulation priors of the EU units' land-use change (supply/prep_sim_luc.gms; KNOWN_ISSUES K223), from the
+    # raw set (sim_ini_21730's DATA, the EU default matrix dat/envind/transition_matrix_EU28)
+    "capri_data/baselines/capri_greendeal_ref/1730/environment/luc_priors_2030.csv": ("build_luc_priors_2030", "CAPRI"),
     # CAPRI's base-period land of the market regions, for the market's LULUCF coefficients (register DEP-44), and
     # CAPRI's 2030 reference of their LULUCF items (the check of the market's LULUCF block)
     "capri_data/2017/market/luc_market_land_bas.csv": ("build_luc_market", "CAPRI"),

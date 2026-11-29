@@ -234,6 +234,11 @@ cattle_member_terms = true
 # biochar (CAPRI's GWPCO2SEQ_ terms 5-7, supply_model.gms l. 4063-4081) on the solve's own shares, so a carbon price on
 # GLUC (the scenario's lur_tax) reaches them; false: CAPRI's last-step shares (v_miti.l). Acts only with lur_tax > 0
 co2seq_shares_in_solve = false
+# CAPRI's land-use change estimation in the regional NLP under a carbon price on GLUC (supply/supply_model.gms l.
+# 2428-2479 with %luc_supply% on; capri_mod/supply/regional_nlp/luc.py): the transitions follow the land types through
+# their first-order conditions and the price acts on GWPLUC_'s gases (and CO2SEQ, co2seq.py); false: the transitions
+# after the solve alone, the price on CO2SEQ only (the form until 29 November 2026). Acts only with lur_tax > 0
+luc_in_nlp = true
 # CAPRI has no variable for an activity without a level (p_technFact): held at zero by its bounds (CAPRI's setting
 # since 23 October 2026). The NLP failures that had kept it off were two inconsistencies, both fixed: the crop
 # diversification index took the fixed columns' logs, and the permanent-grassland rule applied to a grassland of
@@ -666,11 +671,12 @@ ad_dairy_ch4 = "fix"
 # CAPRI-ERROR-FIX: sign of the ammonia losses at application in the N leaching cascade: "consistent" (as RUNSURFN_),
 # "capri" (CAPRI's code)
 ammapp_sign = "consistent"
-# LUC solve: IPOPT tolerance and iterations
-luc_ipopt_tol = 1e-12
+# The EU's land-use-change estimation after the regional solve (environmental/luc.py; market/luc.py solve_region): the
+# Newton iterations on the duals of its balances and the tolerance on the balances, relative to the largest initial
+# class (until 29 November 2026 an IPOPT solve of the unweighted posterior, luc_ipopt_tol 1e-12, luc_bound_relax_factor
+# 0, retired)
 luc_max_iter = 500
-# IPOPT's relaxation of the bounds in the LUC solve: 0, the bounds held exactly (IPOPT's default 1e-8)
-luc_bound_relax_factor = 0.0
+luc_tol = 1e-12
 
 [projection]
 # CAPRI's baseline calibration in projected years: rounds, tolerance, stall ratio (fodder crops held by their balances)

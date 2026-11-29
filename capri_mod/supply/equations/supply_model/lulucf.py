@@ -50,13 +50,21 @@ FROM_ARTIF = ("ARTFOR", "ARTCRP", "ARTGRS")
 
 
 def _g(d, k):
-    return float(d.get(k, 0.0) or 0.0)
+    """d[k] as a float (0 where missing), or the value itself where it is symbolic (a CasADi expression of the
+    regional NLP under a GLUC price, capri_mod/supply/regional_nlp/luc.py)."""
+    v = d.get(k, 0.0)
+    if v is None:
+        return 0.0
+    if type(v).__module__.split(".")[0] == "casadi":
+        return v                                  # (float() of a CasADi symbol is NaN, without an error)
+    return float(v)
 
 
-def LANDSHARE_(v_actLevl: Mapping[str, float]) -> Dict[str, float]:
+def LANDSHARE_(v_actLevl: Mapping[str, float], data_y: Mapping[str, float] = None) -> Dict[str, float]:
     r"""v_landshare(r, FRUN | ARAC | GRAS): permanent and annual crops' shares of cropland, GRAS's of the grassland class
-    (l. 2656-2662). v_actLevl {FRUN, ARAC, GRAS, CROP, GRSLND: 1000 ha}. Returns {land type: share} for the land types
-    with a level (CAPRI: with DATA(r, landType, "LEVL", "Y")).
+    (l. 2656-2662). v_actLevl {FRUN, ARAC, GRAS, CROP, GRSLND: 1000 ha}; data_y the same at "Y" (the row's condition,
+    CAPRI's DATA(r, landType, "LEVL", "Y")), by default v_actLevl itself. Returns {land type: share} for the land types
+    with a level.
 
     CAPRI's GAMS (supply/supply_model.gms l. 2656-2662):
 
@@ -68,10 +76,12 @@ def LANDSHARE_(v_actLevl: Mapping[str, float]) -> Dict[str, float]:
                               + (v_actLevl(RUNR,"GRAS","T")/v_actLevl(RUNR,"grslnd","T"))$ sameas(landTypesNoSlak,"GRAS")
                              ;
 
-    Departures from CAPRI: the row's condition on the land type's level at the solution, not at "Y"."""
+    Departures from CAPRI: where data_y is not given (the accounts after the solve), the row's condition on the land
+    type's level at the solution, not at "Y"."""
+    cond = v_actLevl if data_y is None else data_y
     out = {}
     for lt, cls in (("FRUN", "CROP"), ("ARAC", "CROP"), ("GRAS", "GRSLND")):
-        if _g(v_actLevl, lt) and _g(v_actLevl, cls):
+        if _g(cond, lt) and _g(cond, cls):
             out[lt] = v_actLevl[lt] / v_actLevl[cls]
     return out
 

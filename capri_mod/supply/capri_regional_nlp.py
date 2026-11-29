@@ -69,6 +69,8 @@ from capri_mod.supply.regional_nlp.landscape import (  # noqa: E402,F401  CAPRI'
     NLPLandscapeBlock)
 from capri_mod.supply.regional_nlp.co2seq import (  # noqa: E402,F401  CAPRI's GWPCO2SEQ_ under a GLUC price
     NLPCo2seqBlock)
+from capri_mod.supply.regional_nlp.luc import (  # noqa: E402,F401  CAPRI's land-use change under a GLUC price
+    NLPLucBlock)
 
 
 # the ridge weight of the calibration's multiplier fit (CapriRegionalNLP.calibrate): the setting supply.nlp_cal_ridge
@@ -86,7 +88,8 @@ SOLVE_PROBE = None
 
 
 class CapriRegionalNLP(ProblemBlock, NLPFertilisationBlock, NLPAbatementBlock, CalibrationBlock,
-                       ResponseBlock, NLPPesticideBlock, NLPBufferStripsBlock, NLPLandscapeBlock, NLPCo2seqBlock):
+                       ResponseBlock, NLPPesticideBlock, NLPBufferStripsBlock, NLPLandscapeBlock, NLPCo2seqBlock,
+                       NLPLucBlock):
     """One region's supply model in CAPRI's form.
 
     spec: Q, c, A, b (the regional QP, A y <= b), labels (one per row of A), acts (activity names: the first len(acts)
@@ -145,6 +148,7 @@ class CapriRegionalNLP(ProblemBlock, NLPFertilisationBlock, NLPAbatementBlock, C
                 x[o:o + fb["nfl"]] = 1.0                       # flows at their prior modes
                 x[fb["off_P"]] = sum(m for (gi, s_, m, acc) in fb["flows"] if s_ == "MINE") / fb["Pscale"]
             x = self.inside_regulations(np.clip(x, self.lbx, self.ubx))
+        x = self.luc_start(x)                                     # the land-use change block under a GLUC price
         return np.clip(x, self.lbx, self.ubx)
 
     def inside_regulations(self, x, margin=None, only_outside=False):

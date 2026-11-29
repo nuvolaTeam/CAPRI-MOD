@@ -215,6 +215,7 @@ extract `capri_data/sources/raw/capri/capri_baseline/capri_uvag_store_1730.parqu
 relative) without TUR FENI; sim_ini_21730's p_feedBlkElas equals the 35 files' within 1e-13 (sim_ini also holds KO
 and MO FENE.FENE, which the files do not).
 - Read by: not yet; the builders read the exports and extracts above (the independence plan's 2030 check reads these).
+  Published to the raw set on 29 November 2026 (below).
 
 **The published set** (Hugging Face, gated: nuvolaTeam/capri-mod-raw; docs/dev/MODEL_CONTENT_PLAN.md §12b): the
 files above under `originals/<path under capri_sources>` byte for byte, and their symbols as Parquet under
@@ -233,6 +234,13 @@ Added on 25 November 2026: `capri/results/capreg/res_17<CC>/` of the 27 countrie
 results, all symbols: DATA2, META), the project lead's res_17.zip of that day (35 countries; the 8 already there
 identical by SHA-256), each checked record by record against the GDX. The GDX files are kept in
 `capri_sources/results/capreg/`.
+Added on 29 November 2026 (tools/build/publish_raw_batch.py; 178 files): `capri/results/baseline/data_uvag1730defaulta/`,
+`trends_1730/`, `data_market_1730defaulta/`, `p_feedBlkElas_2_1730<CC>defaulta/` (35) and `capri/results/arm/
+elas_2_1730defaulta/`, the project lead's GDX of that day (results/baseline/ and results/arm/ above). The project lead's
+`dat\envind\transition_matrix_EU28.gdx` of the same day has the SHA-256 of the copy on the set since 11 November 2026
+(`capri/dat/envind/transition_matrix_EU28/`, p_luc_matrix, the EU default land-use transition probabilities that
+supply/prep_sim_luc.gms l. 265 loads); read from the set by tools/build/build_luc_priors_2030.py, with
+`capri/results/simini/sim_ini_21730/DATA.parquet`. The GDX is also kept in `capri_sources/dat_local/envind/`.
 
 **`gdxlib/`**: GAMS's GDX library, `libgdxcclib64.so`. This is software, not data.
 - From: built from the open-source GDX library (MIT; README section 3). No GAMS installation or licence is needed.

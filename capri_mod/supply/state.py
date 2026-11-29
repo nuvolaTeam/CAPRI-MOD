@@ -80,6 +80,8 @@ class RegionalSolveState(_Slots):
         "n_relax_sticky",     # the N-target relaxation kept from one solve to the next (in SOLVE_STATE)
         # abatement
         "amm_last",           # the ammonia options' linearisation point, from the previous solve
+        # land-use change under a GLUC price (supply/regional_nlp/luc.py)
+        "luc_nlp_last",       # the last solve's transitions and duals of the block: the next solve's start
     )
 
 
