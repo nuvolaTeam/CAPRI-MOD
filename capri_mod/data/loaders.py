@@ -461,9 +461,17 @@ PESTICIDE_CELL_COLUMNS = ("appl_per_ha", "max_damage", "slop_lin", "slop_expo", 
 def _pesticide_tables(t, m=None):
     """{region: {"cells": DataFrame (activity, item, technology) x PESTICIDE_CELL_COLUMNS, "no_damage_fac": {(activity,
     technology): NoDamageFac}, "no_damage_yld": {(activity, technology): NoDamageYld, EUR per ha in CAPRI's money}}} of
-    pesticide_par_2030.csv and pesticide_margins_2030.csv (region-indexed); None without the first."""
+    pesticide_par_2030.csv and pesticide_margins_2030.csv (region-indexed); None without the first. The files hold
+    CAPRI's activity codes (tools/build/build_pesticide_calibration_2030.py); the tables take the model's
+    (definitions.CAPRI_TO_MODEL_ACTIVITY: MAIZ is CORN, TWIN is WINE), as the regional model's activities."""
     if t is None:
         return None
+    from capri_mod.data.definitions import CAPRI_TO_MODEL_ACTIVITY as _c2m
+    t = t.reset_index()
+    t["activity"] = t["activity"].map(lambda a: _c2m.get(a, a))
+    if m is not None:
+        m = m.reset_index()
+        m["activity"] = m["activity"].map(lambda a: _c2m.get(a, a))
     ndy = {}
     if m is not None:
         for r, g in m.reset_index().groupby("region"):

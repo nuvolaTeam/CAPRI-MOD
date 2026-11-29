@@ -57,6 +57,43 @@ def _lulucf_table(supply_results, co2seq=None):
         return None
 
 
+def _emission_levels(env_df, lulucf_df) -> dict:
+    """{region: {"GGWP": kt CO2-eq, "GLUC": kt CO2-eq}} at the solution: CAPRI's GWPTOT_ (the environmental accounts'
+    ghg_ggwp) and GWPLUC_ (the LULUCF accounts' GLUC with the carbon balance's CO2SEQ, _lulucf_table)."""
+    out = {}
+    for t, c, k in ((env_df, "ghg_ggwp", "GGWP"), (lulucf_df, "GLUC", "GLUC")):
+        if t is not None and c in getattr(t, "columns", ()):
+            for r, v in t[c].items():
+                out.setdefault(str(r), {})[k] = float(v)
+    return out
+
+
+def _emission_tax_table(levels, taxes, ref):
+    """CAPRI's report of the emission taxes per region and member state (capri_mod/income/emission_tax.py; EUR million),
+    or None without a tax; a failure is warned and the table is None."""
+    try:
+        from capri_mod.income.eaa_ms import _units_by_ms
+        from capri_mod.income.emission_tax import emission_tax_table
+        return emission_tax_table(levels, taxes, ref, str(_settings().get("income.emission_tax_gwp")), _is_eu,
+                                  _units_by_ms())
+    except Exception as _exc:          # the accounts must not stop a run: the table is then missing, with a warning
+        warnings.warn(f"emission tax report failed: {_exc!r}")
+        return None
+
+
+def _profit_net_tax(welfare_supply, emission_tax):
+    """welfare_supply with CAPRI's ProfitAgrNetTax (reports/welfare.gms l. 851-855: ProfitAgr - the net tax on GWPA) per
+    region where the report has the region's GWPA items (EUR million); unchanged without them."""
+    if welfare_supply is None or emission_tax is None or "EAAG_emiNetTaxAgr" not in emission_tax.columns:
+        return welfare_supply
+    from capri_mod.market.equations.welfare import p_welfareRes_EAAG_ProfitAgrNetTax
+    nt = emission_tax["EAAG_emiNetTaxAgr"]
+    welfare_supply = welfare_supply.copy()
+    welfare_supply["ProfitAgrNetTax"] = [p_welfareRes_EAAG_ProfitAgrNetTax(p, nt[r]) if r in nt.index else np.nan
+                                         for r, p in welfare_supply["ProfitAgr"].items()]
+    return welfare_supply
+
+
 def _carbon_table(supply_results, env_df, env_module, market_module, options_on):
     """Region x the carbon balance's items at the solution (capri_mod/environmental/carbon_report.py), or None."""
     try:

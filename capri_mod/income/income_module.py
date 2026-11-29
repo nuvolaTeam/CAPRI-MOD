@@ -111,6 +111,18 @@ class IncomeDistributionModule:
         # the solution (p_onFarmShare 0: CAPRI's data have no losses of it at "CUR") in place of the value per head
         # their output value carries (CAPRI's UVAG at "BAS")
         mff = self.milk_for_feeding_output(m, res)
+        # CAPRI's pesticide module (supply.pest_disagg "agg5"; income/pesticide_items.py): the crop's output with the
+        # yield factor, the aggregates' cost in place of PLAP's in the margin, TOIN_Y and the technology mix
+        from capri_mod.income.pesticide_items import pesticide_terms
+        pt = pesticide_terms(m)
+        nr = nr.copy() if pt else nr
+        for a, p_ in pt.items():
+            if a in nr.index:
+                nr[a] = float(nr[a]) + p_["dR"] + p_["plap_nr"]
+            if a in toin:
+                toin[a] = (toin[a][0], toin[a][1] - p_["plap_y"] + p_["pesto_cost"])
+            if a in dnr:
+                dnr[a] = float(dnr[a]) + p_["plap_mix"]
 
         def _fodd(a):
             return {"REV_lin_FODDO": fod[a][1], "TOOU_FODDO": fod[a][0]} if a in fod else {}

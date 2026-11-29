@@ -12,6 +12,11 @@ from capri_mod.data import inputs as _inputs
 
 #: CAPRI's two crop technologies (p_technFact LEVL): T1 high yield, T2 low yield (techn_mix.py)
 TECHS = ("T1", "T2")
+#: CAPRI's mean technology (capmod.gms l. 247-250, SET A: "T", "Mean technology, with IO coeficients as in data base /
+#: projection"), the one technology of the crops without the T1 / T2 split (FLOW, NURS, OCRO, OIND, OOIL, GRAE, GRAI in
+#: pesticide_par_2030.csv); the module covers them as CAPRI's (pestiUse_ sums over every (MCACT, A) with
+#: p_technFact(RUNR, MCACT, "LEVL", A), supply/supply_model.gms l. 4389-4398)
+MEAN_TECH = "T"
 
 
 class PesticideBlock:
@@ -52,7 +57,9 @@ class PesticideBlock:
                 continue
             j = acts.index(a)
             ca_ = cells.xs(a, level="activity")
-            techs = [T for T in TECHS if T in set(ca_.index.get_level_values("technology"))]
+            have = set(ca_.index.get_level_values("technology"))
+            # the split's two technologies, else the mean technology
+            techs = [T for T in TECHS if T in have] or ([MEAN_TECH] if MEAN_TECH in have else [])
             if not techs:
                 continue
             fodder = any(A[i, j] != 0.0 for i in fod_rows)

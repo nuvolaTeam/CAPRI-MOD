@@ -146,6 +146,11 @@ class PolicyScenario:
     #: %lurTax% by p_ghgEmisTaxShift x p_infl^(SIMY - 2010)). 0 in CAPRI's carbon-tax scenario
     #: carbtax50_endotech_set14td.gms, which prices GGWP only (l. 238)
     lur_tax: float = 0.0
+    #: the emission taxes' reference in the income report (p_carbonTax(ru, ghg, "refGWP"), the allowance; capri_mod/
+    #: income/emission_tax.py): "none", as CAPRI's carbon-tax and agmip scenario files (the full tax is paid), or
+    #: "baseline", the run's baseline GGWP and GLUC, as CAPRI's Green Deal file (pol_input/greendeal/oth_pol.gms l.
+    #: 103-110: the reference run's v_CO2EquEmis). The report only: CAPRI's objective's refGWP is a constant
+    emission_tax_reference: str = "none"
     #: Farm-to-Fork pesticide-reduction target, as a share (0.50 for -50%): plant-protection expenditure cut by the
     #: remaining target on the conventional area, other inputs (INPO) raised by the same percentage, a minimum
     #: cover-crop area of half the target (pol_input/greendeal/pesticides.gms, conventional_io.gms;

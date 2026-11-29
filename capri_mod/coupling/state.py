@@ -30,6 +30,7 @@ class ModelParameters(_Slots):
         "eu_base_cache",  # per baseline key: the EU base tables and demand calibration (references kept, not copied)
         "yani_ref",           # the young-animal net balances of each baseline key
         "base_supply_cache",  # the baseline's supply results per key (the emission tax coefficients)
+        "ref_emissions",      # the baseline's GGWP and GLUC per region and key (the emission taxes' allowance, refGWP)
         "ghg_coef_cache",     # the emission tax coefficients per baseline key
         "hessian_key",        # the baseline key the market's supply Hessian belongs to
         "endotech_key",       # the key of the applied endotech settings (in the Hessian's cache key)

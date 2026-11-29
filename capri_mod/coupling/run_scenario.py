@@ -29,7 +29,8 @@ from capri_mod.tableio import read_input
 from capri_mod.policy.premium_response import merge as _merge_premium_factors   # the iterations' premium cut
 from capri_mod import runlog as _runlog
 from capri_mod.coupling.result_tables import (_carbon_table, _labour_table, _luc_table, _lulucf_table,  # noqa: E402
-                                              _npk_table, _set_aside_table)
+                                              _npk_table, _set_aside_table, _emission_levels, _emission_tax_table,
+                                              _profit_net_tax)
 
 
 class RunScenarioBlock:
@@ -1224,4 +1225,18 @@ class RunScenarioBlock:
         results["feoga"] = self._feoga(supply_results)
         # CAPRI's farm profit and domestic support per member state and market product (reports/welfare.gms)
         results["welfare_products"] = self._welfare_products(supply_results, results["feoga"], results["welfare_supply"])
+        # CAPRI's report of the emission taxes (reports/sol_simy.gms l. 1728-1751; capri_mod/income/emission_tax.py) and
+        # the farms' profit net of the tax on GWPA (welfare.gms l. 851-855); the baseline's levels kept as the
+        # allowances' reference of its scenarios (emission_tax_reference "baseline", CAPRI's Green Deal file)
+        _lv = _emission_levels(env_df, results["lulucf"])
+        if _is_base:
+            self.par.ref_emissions = getattr(self.par, "ref_emissions", None) or {}
+            self.par.ref_emissions[_key] = {r_: {"GWPA": v_.get("GGWP", 0.0), "GLUC": v_.get("GLUC", 0.0)}
+                                            for r_, v_ in _lv.items()}
+        _ref = ((getattr(self.par, "ref_emissions", None) or {}).get(_key)
+                if str(getattr(pol_scenario, "emission_tax_reference", "none")) == "baseline" else None)
+        results["emission_tax"] = (None if _is_base else _emission_tax_table(
+            _lv, {"GWPA": float(self.supply_module.seen.ghg_tax or 0.0),
+                  "GLUC": float(self.supply_module.seen.gluc_tax or 0.0)}, _ref))
+        results["welfare_supply"] = _profit_net_tax(results["welfare_supply"], results["emission_tax"])
         return results

@@ -15,8 +15,10 @@ PAR_2030 = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / 
 
 def test_the_region_reads_the_calibrated_pesticide_cells():
     """The loader's tables (loaders._pesticide_tables) carry each region's calibrated cells and NoDamageFac as written
-    in pesticide_par_2030.csv; the region takes them with supply.pest_disagg "agg5" at the 2030 market year, none
-    with "none" (CAPRI's default, pestDisaggStage none); "agg5" without CAPRI's two technologies stops."""
+    in pesticide_par_2030.csv, under the model's activity codes (CAPRI's MAIZ as CORN, TWIN as WINE); the region takes
+    them with supply.pest_disagg "agg5" at the 2030 market year, none with "none" (CAPRI's default, pestDisaggStage
+    none); "agg5" without CAPRI's two technologies stops."""
+    from capri_mod.data.definitions import CAPRI_TO_MODEL_ACTIVITY as c2m
     from capri_mod.tableio import read_input
     t = L._pesticide_tables(read_input(PAR_2030, index_col=0))
     with open(PAR_2030, newline="") as fh:
@@ -24,11 +26,14 @@ def test_the_region_reads_the_calibrated_pesticide_cells():
     at = t["AT120000"]
     cells = [r for r in rows if r["item"] != "YILD"]
     assert len(at["cells"]) == len(cells) > 100
+    acts = set(at["cells"].index.get_level_values("activity"))
+    assert "CORN" in acts and "MAIZ" not in acts and {r["activity"] for r in cells} >= {"MAIZ"}
     for r in cells:
-        c = at["cells"].loc[(r["activity"], r["item"], r["technology"])]
+        c = at["cells"].loc[(c2m.get(r["activity"], r["activity"]), r["item"], r["technology"])]
         for k in L.PESTICIDE_CELL_COLUMNS:
             assert c[k] == pytest.approx(float(r[k] or 0.0), rel=1e-15, abs=0.0), (r["activity"], r["item"], k)
-    ylds = {(r["activity"], r["technology"]): float(r["no_damage_fac"]) for r in rows if r["item"] == "YILD"}
+    ylds = {(c2m.get(r["activity"], r["activity"]), r["technology"]): float(r["no_damage_fac"])
+            for r in rows if r["item"] == "YILD"}
     assert at["no_damage_fac"] == ylds and all(0.9 < v < 1.2 for v in ylds.values())
     d = {"pesticides": t, "market_year": 2030}
     b = RegionBuildBlock._pesticides_for
@@ -136,3 +141,32 @@ def test_the_yield_factors_are_one_at_the_calibration_point():
     y = {k: yldPestFac_(ndf[k], cells[k]) for k in ndf}
     assert len(y) > 11000
     assert check_cal_pestiCaliProblems(y) == []
+
+
+def test_the_spec_takes_the_crops_of_capris_mean_technology():
+    """A crop without the T1 / T2 split carries CAPRI's mean technology T (capmod.gms l. 247-250): the spec takes it with
+    its whole level (share 1, no mix column), as CAPRI's pestiUse_ sums over every technology with a level
+    (supply_model.gms l. 4389-4398); a split crop keeps its two technologies."""
+    from types import SimpleNamespace
+    import numpy as np
+    import pandas as pd
+    from capri_mod.supply.pesticides import PesticideBlock
+    idx = pd.MultiIndex.from_tuples([("SWHE", "PESTOF", "T1"), ("SWHE", "PESTOF", "T2"), ("FLOW", "PESTOF", "T")],
+                                    names=["activity", "item", "technology"])
+    cells = pd.DataFrame({"appl_per_ha": [2.0, 1.0, 5.0], "max_damage": [0.1, 0.1, 0.05], "slop_lin": [0.0] * 3,
+                          "slop_expo": [0.5] * 3, "expon": [-1.0] * 3, "endogenous": [1.0, 1.0, 0.0],
+                          "uvag": [100.0] * 3}, index=idx)
+    P = {"cells": cells, "no_damage_fac": {("SWHE", "T1"): 1.01, ("SWHE", "T2"): 1.02, ("FLOW", "T"): 1.0},
+         "no_damage_yld": {("SWHE", "T1"): 900.0, ("SWHE", "T2"): 600.0}}
+    tm = pd.DataFrame({k: [0.4] for k in ("yield_diff", "need_diff", "mann_diff", "manp_diff", "mank_diff")},
+                      index=["SWHE"])
+    m = SimpleNamespace(data=SimpleNamespace(pesticides=P, techn_mix=tm, sim_year=2030), acts=["SWHE", "FLOW"],
+                        _base_levels=lambda: {"SWHE": 10.0, "FLOW": 2.0}, ev=SimpleNamespace(mix_cols={"SWHE": 2}),
+                        _ghg_cost=lambda k, a: 0.0)
+    with override({"supply.pest_applications": "endogenous"}):
+        sp = PesticideBlock._nlp_pest_spec(m, np.zeros((1, 3)), ["x"])
+    by = {c["act"]: c for c in sp["crops"]}
+    assert set(by["SWHE"]["techs"]) == {"T1", "T2"} and by["SWHE"]["mix"] == 2
+    assert set(by["FLOW"]["techs"]) == {"T"} and by["FLOW"]["mix"] is None
+    assert by["FLOW"]["techs"]["T"]["share"] == 1.0 and by["FLOW"]["techs"]["T"]["R"] == 0.0
+    assert sp["use0"]["PESTOF"] == pytest.approx(10.0 * (2.0 + 1.0) / 2 + 2.0 * 5.0)

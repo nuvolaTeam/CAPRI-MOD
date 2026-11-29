@@ -111,6 +111,9 @@ def main():
     warnings.filterwarnings("always", message="CAPRI's crop-group fertiliser allocation")
     # the supply models' welfare table (coupling/reporting.py _welfare_supply): a failure leaves the table out
     warnings.filterwarnings("always", message="welfare: ")
+    # the accounts computed after the run (they warn instead of stopping it)
+    for _m in ("carbon balance failed", "LULUCF accounts failed", "emission tax report failed"):
+        warnings.filterwarnings("always", message=_m)
     sys.path.insert(0, str(ROOT))
     # the run manifest (capri_mod/run_manifest.py): the code, software and every input file the run reads, with its
     # SHA-256; recording starts before the data are read
@@ -478,6 +481,9 @@ def main():
            # ["carbon"]) and the LULUCF block with CO2SEQ (results["lulucf"]), {unit: {item: value}}, base and scenario
            "carbon": tuple((x["carbon"].to_dict("index") if x.get("carbon") is not None else None) for x in (b, s)),
            "lulucf": tuple((x["lulucf"].to_dict("index") if x.get("lulucf") is not None else None) for x in (b, s)),
+           # CAPRI's report of the emission taxes (EUR million; capri_mod/income/emission_tax.py), base and scenario
+           "emission_tax": tuple((x["emission_tax"].to_dict("index") if x.get("emission_tax") is not None else None)
+                                 for x in (b, s)),
            # the farms' profit and the domestic support per member state and market product (results
            # ["welfare_products"], EUR million), base and scenario
            "welfare_products": tuple(({ms: {o: {c: float(v) for c, v in r_.items() if v == v}

@@ -69,7 +69,7 @@ class NLPPesticideBlock:
                     xT = 0.5 * Xc + (z if T == "T1" else -z)
                 else:
                     xT = float(t["share"]) * Xc
-                cells, cost, appl = [], 0, {}
+                cells, cost, appl, price = [], 0, {}, {}
                 for c in t["cells"]:
                     if c["endo"]:
                         a = w[k] * pv(float(c["a0"]))
@@ -89,9 +89,10 @@ class NLPPesticideBlock:
                     cells.append((pv(float(c["maxDamage"])), D))
                     cost = cost + pv(float(c["price"])) * a
                     appl[c["item"]] = a
+                    price[c["item"]] = float(c["price"])
                 # yldPestFac_ (pesti_test.yldPestFac_, its damage shares above): NoDamageFac - sum maxDamage x D
                 yT = pv(float(t["NoDamageFac"])) - sum(md * D for md, D in cells)
-                terms[(cr["act"], T)] = {"x": xT, "y": yT, "appl": appl, "cost": cost, "R": float(t["R"]),
+                terms[(cr["act"], T)] = {"x": xT, "y": yT, "appl": appl, "cost": cost, "R": float(t["R"]), "price": price,
                                          "endo": any(c["endo"] for c in t["cells"]),
                                          "sgn": ((0.5 if T == "T1" else -0.5) if two else 0.0)}
             by_col[int(cr["col"])] = cr["act"]
@@ -128,7 +129,7 @@ class NLPPesticideBlock:
             if t["endo"]:
                 row = len(g_rows)
                 g_rows.append(t["y"]); lbg.append(V_YLDPESTFAC_BOUNDS[0]); ubg.append(V_YLDPESTFAC_BOUNDS[1])
-            out[key] = {"x": t["x"], "y": t["y"], "appl": t["appl"], "row": row}
+            out[key] = {"x": t["x"], "y": t["y"], "appl": t["appl"], "row": row, "R": t["R"], "price": t["price"]}
         for e_ in pp["epi_rows"]:
             g_rows.append(e_); lbg.append(0.0); ubg.append(np.inf)
         # CAPRI's emission tax on the residues' and fixation's N2O the yield factor moves (GWPN2OCRO_, GWPN2OLEA_ x
@@ -172,7 +173,8 @@ class NLPPesticideBlock:
         return x
 
     def pest_outputs(self, x):
-        """{(crop, technology): {"y": the yield factor, "appl": {aggregate: kg per ha}, "x": the level}} at x."""
+        """{(crop, technology): {"y": the yield factor, "appl": {aggregate: kg per ha}, "x": the level, "R": the revenue
+        per ha without damage at the solve's price, "price": {aggregate: EUR per kg}} at x (the model's money)."""
         import casadi as ca
         p = getattr(self, "pest", None)
         if not p:
@@ -184,5 +186,6 @@ class NLPPesticideBlock:
                                                                        for e in exprs])])
             v = np.asarray(f(x, self.pval)).ravel()
             out[key] = {"y": float(v[0]), "x": float(v[1]),
-                        "appl": {i: float(v[2 + j]) for j, i in enumerate(sorted(t["appl"]))}}
+                        "appl": {i: float(v[2 + j]) for j, i in enumerate(sorted(t["appl"]))},
+                        "R": float(t["R"]), "price": dict(t["price"])}
         return out

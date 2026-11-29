@@ -114,6 +114,9 @@ class Shocks(_Strict):
     #: CAPRI's carbon price on the LULUCF emissions (p_carbonTax(ru, "GLUC"), %lurTax% of the agmip scenarios), EUR
     #: per t CO2-eq
     lur_tax: float = Field(0.0, ge=0.0)
+    #: the emission taxes' reference in the income report: "none" (CAPRI's carbon-tax files) or "baseline" (its Green
+    #: Deal file's reference run, pol_input/greendeal/oth_pol.gms l. 103-110)
+    emission_tax_reference: Literal["none", "baseline"] = "none"
     #: a set-aside floor as a share of UAA (not with the Green Deal group: its landscape target sets it)
     set_aside_requirement: float = Field(0.0, ge=0.0, le=1.0)
     #: change of the BISS rate, EUR per ha
@@ -280,6 +283,7 @@ def to_policy_scenario(d: ScenarioDef, root: Optional[Path] = None):
               "eco_scheme_budget_pct"):
         if getattr(sh, f) != Shocks.model_fields[f].default or f == "carbon_tax":
             setattr(sc, f, float(getattr(sh, f)))
+    sc.emission_tax_reference = str(sh.emission_tax_reference)
     for f in ("biofuel_mandate", "milk_quota", "sugar_quota", "negative_milk_price"):
         if getattr(sh, f) is not None:
             setattr(sc, f, getattr(sh, f))

@@ -18,8 +18,9 @@ Departures from CAPRI (register DEP-8):
 - only CO2SEQ of GLUC is in the regional model: the LULUCF gases of the land-use change (GWPCO2BIO_, GWPCO2SOI_, the
   histosols, burning; supply/equations/supply_model/lulucf.py) are the accounts' (environmental/lulucf.py, at the
   solution), as the land-use change estimation is not in the regional NLP; a GLUC price acts there through the options'
-  soil carbon only;
-- the GLUC tax's income item (the tax paid on GLUC - refRun_GLUC) is not in the income accounts.
+  soil carbon only.
+The tax paid on GLUC is an item of the income report (capri_mod/income/emission_tax.py, CAPRI's emiTaxAgr on GLUC;
+outside ProfitAgrNetTax, as CAPRI's).
 """
 from __future__ import annotations
 

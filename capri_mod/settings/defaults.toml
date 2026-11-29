@@ -709,6 +709,11 @@ ghgTechBiod = 0.0
 # bought, as CAPRI's supply model charges it (supply/supply_model.gms l. 5063), or "capri", CAPRI's report as coded
 # (reports/sol_simy.gms l. 1129-1132): the same per-t parameter as a cost per unit of every crop
 urea_cost_base = "supply_model"
+# The emission taxes' report (income, capri_mod/income/emission_tax.py): "capri", CAPRI's report as coded
+# (reports/sol_simy.gms l. 1734: the level x (p_globWarmPot + 1), p_globWarmPot of GWPA and GLUC being 1 in a run with
+# the GHG options on, envind/gascoeff.gms l. 508: twice the tax the supply model's objective charges), or
+# "supply_model", the objective's tax (supply_model.gms l. 4712-4724: the level x p_globWarmPot)
+emission_tax_gwp = "capri"
 
 [diagnostics]
 verbose = true

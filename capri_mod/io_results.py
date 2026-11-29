@@ -486,7 +486,9 @@ def to_long(results: dict, point: str) -> pd.DataFrame:
             elif x is not None:                # the EU's biofuel and dairy blocks
                 for p, val in _leaves(x):
                     item_in_cols("market", EU, f, p, val)
-    for blk in ("environmental", "luc", "lulucf", "carbon", "set_aside", "labour", "welfare_supply"):
+    # (emission_tax: CAPRI's report of the emission taxes per region and member state, capri_mod/income/
+    # emission_tax.py; no EU sum, its member states' rows hold their units)
+    for blk in ("environmental", "luc", "lulucf", "carbon", "set_aside", "labour", "welfare_supply", "emission_tax"):
         known.add(blk)
         t = results.get(blk)
         if t is None:
