@@ -206,7 +206,9 @@ def capri_data_y(region: str, crop: str, D: dict, fleg: dict, T: dict, dep: floa
             x = FN.DATA_FOUT_resid(x, out[n], rr.get(n, 0.0))
         out[f] = FN.DATA_FOUT_straw(x, v(crop, "STRA"), v("LOSF", "STRA"), v("GROF", "STRA"), v(n, "STRA"))
     ms = MS_OF_PREFIX.get(region[:2], region[:2] + "000000")
-    out["biofix_rate"] = FP.p_nitrFact_BioFix(crop, T["rall"].get(crop, 0.0), T["nfix"].get(ms), fleg.get(region, fleg.get(ms, 0.0)),
+    # the region's own DATA(r, FLEG, LEVL, BAS), 0 where CAPRI's DATA has none (fertpar.gms l. 305-306 for RS): until 30
+    # November 2026 the member state's share stood in (UKN00000, FI130000, FI200000; KNOWN_ISSUES K234)
+    out["biofix_rate"] = FP.p_nitrFact_BioFix(crop, T["rall"].get(crop, 0.0), T["nfix"].get(ms), fleg.get(region, 0.0),
                                               T["rall"].get("FLEG", 0.0), T["rall"].get("GRAE", 0.0), crop in T["grsact"])
     return out
 

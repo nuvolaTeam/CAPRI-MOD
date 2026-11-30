@@ -302,7 +302,7 @@ def N2OMAN_rows(d, man, y, act_idx, pv, terms=None):
     return n2o * pv(float(man["k_n2o"])), amm * pv(float(man["k_amm"])), adj
 
 
-def GWPN2OLEA_rows(terms, lea, P, netf, E, crop, catc_n, sh, pv):
+def GWPN2OLEA_rows(terms, lea, P, netf, E, crop, catc_n, sh, pv, aux=None):
     r"""GWPN2OLEA_ for the region, t CO2-eq, as CAPRI writes it in its supply model (not as its accounts, envind/
     gases.gms; the project lead, 30 November 2026: "keep capri"; Bonn question 10), with LEACHN_'s leaching share:
 
@@ -433,7 +433,9 @@ def GWPN2OLEA_rows(terms, lea, P, netf, E, crop, catc_n, sh, pv):
     the winter cover crops' BioFix N (t; None without the option), sh the shares (wc, s_ni and s_nim the inhibitor on
     mineral N and manure, man_mlea the options on applied manure's sum_o s_o othImpact_o NO3MLEA, else s_nim x e_mlea,
     till: the tillage options' no3slea and no3mlea sums now and at the initial shares, or None),
-    pv the parameters' constructor. Returns (the row in t
+    pv the parameters' constructor, aux(expr, name) the NLP's auxiliary variable of an expression (regional_nlp/
+    aux_vars.py: the manure sums, AMMOAGG_'s sums and L as variables, as CAPRI's v_nitrBalance(Leach) is one; the
+    same row, a sparse Hessian; None: the expressions themselves). Returns (the row in t
     CO2-eq, {term: t N}, L, {F, b_hous, d_man}: F, term b's housing runoff and term d's manure N before F and L). Departures from CAPRI: LEACHN_'s (the accounts' form); v_yldMit is 1 (the model has no
     mitigation option's yield effect); the pesticide yield factor on the crops' terms as the crop sums carry it."""
     from capri_mod.supply.equations.supply_model import n_flow as _nf
@@ -455,6 +457,10 @@ def GWPN2OLEA_rows(terms, lea, P, netf, E, crop, catc_n, sh, pv):
         L0_, ag0_ = t["L0"], float(t["ag0"])
         wn0_ = w_ * t["x_g"] * pv(1.0 - float(L0_[("N", "GasRunTot")]))
         agg0_n, agg0_w = agg0_n + wn0_ * pv(ag0_), agg0_w + wn0_
+    if aux is not None and terms:
+        man_b, man_h, man_d = aux(man_b, "lea_man_b"), aux(man_h, "lea_man_h"), aux(man_d, "lea_man_d")
+        agg_n, agg_w = aux(agg_n, "lea_agg_n"), aux(agg_w, "lea_agg_w")
+        agg0_n, agg0_w = aux(agg0_n, "lea_agg0_n"), aux(agg0_w, "lea_agg0_w")
     agg = agg_n / agg_w if terms else 0
     agg0 = agg0_n / agg0_w if terms else 0
     nmin_kept = P * (1 - GRn)
@@ -469,6 +475,8 @@ def GWPN2OLEA_rows(terms, lea, P, netf, E, crop, catc_n, sh, pv):
         # LEACHN_'s second factor with the tillage options, at their shares over their initial shares (the accounts')
         ts_, tm_, ts0_, tm0_ = sh["till"]
         L = L * _nf.LEACHN_B2(nmin_sh, nman_sh, ts_, tm_) / _nf.LEACHN_B2(nmin_sh, nman_sh, pv(ts0_), pv(tm0_))
+    if aux is not None:
+        L = aux(L, "lea_L")                                  # CAPRI's v_nitrBalance(RUNR, "Leach")
     F = crop["F"]
     parts = {"a": P * RTn,
              "b": F * man_b,

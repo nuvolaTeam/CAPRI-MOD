@@ -113,7 +113,10 @@ def main(check: bool = False):
             continue
         g = T["nfix"].get(ms)
         g_ = float(g) if g else float(bf_grae)                       # fertpar.gms l. 295: the GRAE rate where none
-        s_ms, s_r = fleg.get(ms, 0.0), fleg.get(reg, fleg.get(ms, 0.0))
+        # the region's own DATA(r, FLEG, LEVL, BAS), 0 where CAPRI's DATA has none (leg_share.gms l. 40-43 takes
+        # DATA(RS, ...) of the region; UKN00000, FI130000, FI200000 have none in sim_ini_21730): until 30 November 2026
+        # the member state's share stood in (KNOWN_ISSUES K234)
+        s_ms, s_r = fleg.get(ms, 0.0), fleg.get(reg, 0.0)
         o = othImpact_BioFix_LegSh(othImpact_BioFix_LegSh_full(g_, s_ms, bf_fleg),
                                    p_nitrFact_BioFix("OFAR", 0.0, g, s_ms, bf_fleg, bf_grae))
         if not o > 0:

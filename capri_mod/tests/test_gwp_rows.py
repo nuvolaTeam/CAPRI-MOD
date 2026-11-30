@@ -33,3 +33,40 @@ def test_gwp_rows_equal_the_accounts_at_a_tax_solution():
     man = float(ind.ghg_rows_n2oman) + float(ind.ghg_rows_n2oamm)
     got = float(rows["N2OMAN"]) + float(rows["N2OAMM"])
     assert man > 0 and abs(got - man) <= 1e-9 * man, (got, man)
+
+
+@pytest.mark.slow
+@pytest.mark.no_market_hessian
+def test_the_leaching_rows_auxiliary_variables_leave_the_solution(tmp_path, monkeypatch):
+    """GWPN2OLEA_'s sums and leaching share as auxiliary variables (regional_nlp/aux_vars.py, CAPRI's v_nitrBalance(Leach)
+    as a variable): the regional problem of a carbon-tax solve (IR010000, EUR 50) solved with them and with the
+    expressions written out gives the same objective and rows, with a Hessian of the Lagrangian several times smaller
+    (the carbon-tax checkpoint ran out of memory with the dense one, 30 November 2026)."""
+    import pickle
+    import numpy as np
+    from pathlib import Path
+    from capri_mod.model import CAPRIModel
+    from capri_mod.scenarios.scenarios import carbon_tax_scenario
+    from capri_mod.supply.capri_regional_nlp import CapriRegionalNLP
+    from capri_mod.supply.regional_nlp import aux_vars as AV
+    monkeypatch.setenv("CAPRI_NLP_DUMP", str(tmp_path))
+    m = CAPRIModel(data_dir=str(Path(__file__).resolve().parents[2] / "capri_data"), verbose=False)
+    m.run(scenario="BASELINE", regions=[REGION], max_outer_iter=2)
+    m.run(custom_scenario=carbon_tax_scenario(50.0), regions=[REGION], max_outer_iter=1)
+    d = pickle.load(open(tmp_path / f"{REGION}.pkl", "rb"))
+    assert (d["spec"].get("gwp_rows") or {}).get("lea"), "no leaching row in the tax problem"
+    out = {}
+    for form in ("aux", "plain"):
+        if form == "plain":
+            monkeypatch.setattr(AV.NLPAuxBlock, "_aux", lambda self, e, n: e)
+        N = CapriRegionalNLP(d["spec"])
+        r = N.solve(N.start(np.asarray(d["x_start"], float)), tol=1e-10)
+        assert r["success"], (form, r["status"])
+        g = dict(zip(N.gwp_items, np.asarray(N.f_gwp(r["x"]), float).ravel()))
+        out[form] = (r["f"], g, N._derivatives()["hess_lag"].n_instructions(), N.aux_off)
+    (fa, ga, ha, oa), (fp, gp, hp, op) = out["aux"], out["plain"]
+    assert oa is not None and op is None
+    assert abs(fa - fp) <= 1e-9 * max(1.0, abs(fp)), (fa, fp)
+    for k in ("CH4ENT", "N2OMAN", "N2OAMM", "N2OLEA"):
+        assert abs(ga[k] - gp[k]) <= 1e-7 * max(1.0, abs(gp[k])), (k, ga[k], gp[k])
+    assert ha < hp, (ha, hp)

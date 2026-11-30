@@ -19,6 +19,14 @@ from capri_mod.market.equilibrium import MarketEquilibrium  # noqa: F401
 from capri_mod.market.state import MarketStateMixin
 
 
+
+def _trq_warn(sc, what, nrm):
+    """The quotas' inner Newton (_bilateral_inner_trq) stopped at its last finite point: a warning naming the commodity
+    (KNOWN_ISSUES K231)."""
+    import warnings as _w
+    _w.warn(f"market: {getattr(sc, 'name', '?')}'s trade system with its quotas stopped at {what} (residual {nrm:.3g}); "
+            "its last finite point kept (KNOWN_ISSUES K231)", RuntimeWarning)
+
 class BilateralSolveMixin(MarketStateMixin):
     """MarketModule methods for the bilateral market solve (calibration of the bilateral system, the Newton/Anderson loop, tariff-rate quotas)."""
 
@@ -383,22 +391,35 @@ class BilateralSolveMixin(MarketStateMixin):
                 fgap = max((abs(v - (self.ev.fede_now or {}).get(k, 1.0)) for k, v in fe.items()), default=0.0)
                 self.ev.fede_now = fe
                 ltol, ftol = 1e-10, 1e-13
+                # the rents' change relative to the rent (at least EUR 1 per ha)
+                _P = self._noneu_land_params()
+                grel = max((float(np.max(np.abs(v - (_prev or {}).get(k, 0.0))
+                                         / np.maximum(np.abs(_P[k]["rent0"][_P[k]["free"]]), 1.0)))
+                            for k, v in land.items()), default=0.0)
                 if self.ev.gluc_cost_now is not None:
-                    # under the GLUC price the rents carry the cost's round-off: their test relative to the rent (at
-                    # least EUR 1 per ha) at market.lulucf_tol, as the cost's
-                    _P = self._noneu_land_params()
-                    gap = max((float(np.max(np.abs(v - (_prev or {}).get(k, 0.0))
-                                            / np.maximum(np.abs(_P[k]["rent0"][_P[k]["free"]]), 1.0)))
-                               for k, v in land.items()), default=0.0)
+                    # under the GLUC price the rents carry the cost's round-off: their test relative to the rent at
+                    # market.lulucf_tol, as the cost's
+                    gap = grel
                     # ... and the feed energy ratios, which the rents move, at their own floor (market.lulucf_fede_tol)
                     ltol, ftol = _gtol, float(_settings().get("market.lulucf_fede_tol"))
                 _prev = land
                 if gap < ltol and fgap < ftol and ggap < _gtol:
                     break
             else:
-                raise RuntimeError("market: the land markets, the feed energy balances and the GLUC cost per ha did not "
-                                   f"settle together (last changes: rents {gap:.3g}, feed energy {fgap:.3g}, GLUC cost "
-                                   f"{ggap:.3g}, worst region {getattr(self, '_gluc_worst', (None,))[0]})")
+                if grel < _gtol and fgap < float(_settings().get("market.lulucf_fede_tol")) and ggap < _gtol:
+                    # the rents and the feed energy ratios stopped at their round-off floors above the tests without a
+                    # GLUC price (KNOWN_ISSUES K231: the battery's milk -90%, the ratios at 1.8e-12 against 1e-13, the
+                    # rents at 4.7e-10 EUR per ha against 1e-10), within the tests the loop takes under the price (the
+                    # rents relative to the rent at market.lulucf_tol, the ratios at market.lulucf_fede_tol): kept, with
+                    # a warning
+                    import warnings as _w
+                    _w.warn(f"market: the land markets and the feed energy ratios settled at their round-off floor "
+                            f"(rents {gap:.3g} EUR per ha, {grel:.3g} of the rent; feed energy {fgap:.3g}; the tests "
+                            f"{ltol:.3g} and {ftol:.3g}), kept (KNOWN_ISSUES K231)", RuntimeWarning)
+                else:
+                    raise RuntimeError("market: the land markets, the feed energy balances and the GLUC cost per ha did "
+                                       f"not settle together (last changes: rents {gap:.3g}, feed energy {fgap:.3g}, "
+                                       f"GLUC cost {ggap:.3g}, worst region {getattr(self, '_gluc_worst', (None,))[0]})")
             self.ev.land_now = land
         try:
             S = self.supply_response(world, exogenous_supply, region_ratio=r, crush_dom=dp)
@@ -601,10 +622,20 @@ class BilateralSolveMixin(MarketStateMixin):
                 for k in range(m):
                     xk = x.copy(); xk[k] += h
                     J[:, k] = (G(xk) - g) / h
+            if not np.isfinite(J).all():
+                # a non-finite entry of the finite-difference Jacobian (a trial point outside the functions' domain,
+                # KNOWN_ISSUES K231): the last point is kept, with a warning, as the outer loop's divergence test keeps
+                # its last finite point; the outer loop goes on from it
+                _trq_warn(sc, "a non-finite Jacobian", nrm)
+                break
             try:
                 dx = np.linalg.solve(J, -g)
             except np.linalg.LinAlgError:
-                dx = np.linalg.lstsq(J, -g, rcond=None)[0]
+                try:
+                    dx = np.linalg.lstsq(J, -g, rcond=None)[0]
+                except np.linalg.LinAlgError:
+                    _trq_warn(sc, "the least-squares step's SVD did not converge", nrm)
+                    break
             dx = dx * min(1.0, float(np.min(cap / np.maximum(np.abs(dx), 1e-300))))
             t = 1.0
             while t > 1e-3:
@@ -614,6 +645,10 @@ class BilateralSolveMixin(MarketStateMixin):
                 if float(np.max(np.abs(g1))) < nrm:
                     break
                 t *= 0.5
+            if not np.isfinite(g1).all():
+                # the line search ended at a point with a non-finite residual (K231): the last finite point is kept
+                _trq_warn(sc, "a non-finite residual on the Newton step", nrm)
+                break
             prev = nrm
             x = x1
             g = g1

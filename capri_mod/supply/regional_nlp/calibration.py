@@ -176,7 +176,7 @@ class CalibrationBlock:
             act, lo_l, hi_l = act[keep_act], lo_l[keep_act], hi_l[keep_act]
         # the feed supplements per member (supply.supplements_per_member): the shares and the animals' tied columns out
         # of the fit, the ties' rows too (their multipliers from the columns' first-order conditions, below)
-        tie_rows = self._suppm_cal_fix(free)
+        tie_rows = self._suppm_cal_fix(free) + self._aux_cal_fix(free)
         if tie_rows:
             keep_act = ~np.isin(act, np.array(tie_rows))
             act, lo_l, hi_l = act[keep_act], lo_l[keep_act], hi_l[keep_act]
@@ -214,6 +214,7 @@ class CalibrationBlock:
         else:
             sol = type("S", (), {"status": 0})()
         lam = lam_fix.copy(); lam[act] = mult[:len(act)]
+        self._aux_cal_mult(J, grad, lam)          # the auxiliary variables' rows (aux_vars.py), before the ties
         self._suppm_cal_ties(J, grad, lam)
         for gi_, xi_ in zip(mem_rows, mem_vars):
             # the herd variable's first-order condition: grad + sum_rows J lam = 0, solved for its own row's multiplier

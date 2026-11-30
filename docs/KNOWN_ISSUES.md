@@ -9,7 +9,7 @@ The data sourcing registry's log of checks, fixes and decisions (201 entries, mo
 [KNOWN_ISSUES_REGISTRY_LOG.md](dev/KNOWN_ISSUES_REGISTRY_LOG.md), verbatim, with the triage of its open entries against
 the code: they became K92-K96, joined K73, K80, K91, or were closed or historical.
 
-## Open (22)
+## Open (21)
 
 | # | Issue | Status |
 |---|---|---|
@@ -30,16 +30,17 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K211](#k211) | The model has no straw balance: CAPRI values the straw at zero at its 2030 reference too (its straw balance slack, the dual 0 in every region), so only a scenario in which the straw becomes scarce would differ | open (narrowed 26 November 2026): the balance's port, if a scenario needs it |
 | [K219](#k219) | The Green Deal's regional crop mix against CAPRI's own run: 10 of 215 EU regions more than 10% of their crop area away (Finland's fallow and set-aside, the grassland splits in EL, IT, AT; AT340000's land supply), median 2.6% | open (28 November 2026) |
 | [K230](#k230) | CAPRI's per-loop fixings of its supply regions' small production cells (simu_calibration_to_supply.gms l. 356-357, 375-379, 403-410) are not in the model: they need DATA(RMSSUP, "Prod", XX, "TRD"), which none of the CAPRI material at hand carries | open (30 November 2026): waiting for CAPRI's production at the trend |
-| [K231](#k231) | The market's fixed point stops at the battery's milk -90% shock: the quotas' inner Newton (_bilateral_inner_trq) raises numpy's LinAlgError (the least-squares fallback's SVD did not converge) | open (30 November 2026): to reproduce with the commodity and the entries logged |
+| [K231](#k231) | The market's fixed point stops at the battery's milk -90% shock: the quotas' inner Newton (_bilateral_inner_trq) raises numpy's LinAlgError (the least-squares fallback's SVD did not converge) | guarded (30 November 2026): both stops end with a warning; the shock's solve did not end within 50 minutes (open) |
 | [K233](#k233) | The fertiliser options' 2030 baseline shares in CAPRI's form against CAPRI's own reference: PT30's inhibitor on mineral N stays at 0 (CAPRI's at its bound, 0.588), NL41's inhibitor on manure at 0 (0.107), ES13's moves to 0.027 (0); timing on manure above CAPRI's in BG02, ES12, RO01 | open (30 November 2026) |
-| [K234](#k234) | The legume share's p_fertCostGains against CAPRI's 2030 reference: UKN00000 +22.6 %, FI130000 and FI200000 +0.5 %; the other 182 regions within 5e-9 | open (30 November 2026) |
 | [K235](#k235) | The tillage options (and DEP-8's ini-run options) calibrated with the model's own marginal value at the initial share: CAPRI's ini-run numbers (costsaving0) to be ported | open (to do, the project lead's decision of 30 November 2026) |
 | [K236](#k236) | The legume share and the urea substitution at the 2030 baseline in CAPRI's form: the legume share at 0 in PT300000 (CAPRI's ini run 1); the urea substitution not comparable with CAPRI's ini run (its costs set to 1e-10 there, ammo_tech.gms l. 2825-2832) | open (30 November 2026) |
 
-## Resolved (213)
+## Resolved (215)
 
 | # | Issue | Status |
 |---|---|---|
+| [K237](#k237) | The carbon-tax checkpoint (ckpt6) ran out of memory: GWPN2OLEA_'s products of sums gave the regional NLP a dense Hessian (DE210000: 31,669 nonzeros, 896,003 instructions against 7,491 and 131,657 without the row) | fixed 30 November 2026 (options-per-member, local): the row's sums and the leaching share as auxiliary variables (7,592 and 140,141), the same solution |
+| [K234](#k234) | The legume share's p_fertCostGains against CAPRI's 2030 reference: UKN00000 +22.6 %, FI130000 and FI200000 +0.5 % | fixed 30 November 2026 (options-per-member, local): the regions' own FLEG share, 0 where CAPRI's DATA has none; 185 of 185 regions within 1e-8 |
 | [K232](#k232) | The accounts' leaching share took the balance's manure applied without the N the manure options keep, and the record of the kept N after the solve the cascade without the options on applied manure and the buffer strips: DK's leaching share 3% below the NLP's row at EUR 50 with timing on manure adopted | fixed 30 November 2026 (dep11-rows, local) |
 | [K229](#k229) | The fertiliser options' EmiCalmin took CAPRI's literature effects, not its othImpact with the option's N saving taken out (NL410000's inhibitor 0.0049 against CAPRI's 0.0020) | fixed 30 November 2026 (dep11-rows, local) |
 | [K228](#k228) | CAPRI's fertiliser timing on applied manure (FERTTIME, target N2OMAN) was not in the model, the option that moves most in CAPRI's 2030 reference (13 EU regions, NL410000 0.89 at its bound) | fixed 30 November 2026 (dep11-rows, local): supply.fert_timing_manure; run pending |
@@ -4698,6 +4699,34 @@ pesticide_items.py).
 Tests: capri_mod/tests/test_pesti_supply.py (the loader's codes; the mean technology in the spec),
 capri_mod/tests/test_pesticide_income.py (PLAP out of a crop without module terms).
 
+<a id="k237"></a>
+### K237: The carbon-tax checkpoint ran out of memory: GWPN2OLEA_'s dense Hessian in the regional NLP (found and fixed 30 November 2026)
+
+ckpt6 (test/market-bounds-fert-options at 09e90e0, the cloud's report of 30 November 2026): the Green Deal run
+converged (33 iterations, 1:44:22); in the carbon-tax run the supply side of the first scenario loop took 916 s
+(ckpt3: 64 s) and the second loop was killed by the out-of-memory killer (a regional-solve worker at about 7 GB, the
+container's 15 GB). Measured here on DE210000's problem of a tax solve (EUR 50): GWPN2OLEA_, in the regional NLP since
+957ea9c (supply.ghg_tax_form "capri_rows", the default since 09e90e0), writes its terms as products of sums over many
+variables (the crops' sums times the leaching share L, itself a ratio of the purchases, the manure applied, every
+crop's residues and the manure cascade's sums), whose Hessian is dense over the union of their variables: the
+Lagrangian's Hessian 31,669 nonzeros and 896,003 instructions, against 7,491 and 131,657 without the row (GWPCH4ENT_
+and the manure N rows add about 1,000 nonzeros); its derivative functions took 2.0 s to build per new solver against
+0.2 s, and a worker keeps up to 64 solvers (run.nlp_cache_size), two per region (the cold and the warm start's).
+
+Fix (options-per-member, local): the row's sums (the crops' F, mann, dep, res and fix; the manure cascade's sums;
+AMMOAGG_'s sums), the manure applied, the mineral N's cascade terms, the options on applied manure's NO3MLEA sum and the
+leaching share itself as auxiliary variables with their defining rows (capri_mod/supply/regional_nlp/aux_vars.py; CAPRI
+keeps v_nitrBalance(Leach) and v_emiLoss as variables with their equations): 18 variables and rows in DE210000, the
+Hessian 7,592 nonzeros and 140,141 instructions, its build 0.27 s; and the derivative functions shared by the solvers
+of one graph (solver_options._DERIVS). The solution is the same: DE210000's tax problem solved both ways, the objective
+equal to 16 digits and the rows within 1e-13; the two-region carbon-tax run (FR520000, DE210000) against the
+written-out form: the activities within 3e-14, the GWP rows and the accounts equal at the printed precision; the tax
+loops' supply side 4-7 s against 16-26 s. Test: capri_mod/tests/test_gwp_rows.py
+test_the_leaching_rows_auxiliary_variables_leave_the_solution (IR010000, the objective within 1e-9, the rows within
+1e-7, the smaller Hessian).
+
+- **Status:** fixed 30 November 2026 (local); the next checkpoint's full-EU carbon-tax run confirms it.
+
 <a id="k236"></a>
 ### K236: The legume share at the 2030 baseline against CAPRI's ini-run reference: PT300000; the urea substitution not comparable with that run (found 30 November 2026)
 
@@ -4758,7 +4787,20 @@ run, which the reference file does not carry. The same D, b and k enter the opti
 among those with a need multiplier above 1 (1.097, 1.163); UKN00000's is 1, and its DATA(OFAR, NITF) from fertned.gms's
 rerun is 227.10 kg N/ha (sim_ini_21730's DATA at Y 234.33).
 
-- **Status:** open: to trace which factor differs in the three regions.
+Traced 30 November 2026: CAPRI's DATA(r, FLEG, LEVL, BAS) has no entry for UKN00000, FI130000 and FI200000
+(sim_ini_21730's DATA: none of their FLEG rows; CAPRI's own costParLin of the three, 85.147742 in 2030 money, is the
+member state's input cost unscaled, i.e. 1 - FLEG = 1), so CAPRI takes 0 for them in fertpar.gms l. 305-306
+(p_nitrFact(RS, OFAR, BioFix) = the grassland rate x (1 - FLEG) + the FLEG rate x FLEG) and in leg_share.gms l. 40-43
+(the cost terms x (1 - FLEG)). The builders took the member state's share where the region had none
+(build_legsh_option.py and build_capri_crop_n_coefs.py: fleg.get(region, fleg.get(ms))): UKN00000's b 0.058844
+against CAPRI's 0.05 (the gain's ratio 0.8497: 23.39 x 0.8497 = 19.87, CAPRI's implied gain with its own pre-gain
+pmpParLin) and its costs scaled by 1 - 0.0126. Fixed: the region's own share, 0 where CAPRI's DATA has none. The
+legume table against CAPRI's reference: costParLin and pmpParSqr 185 of 185 within 5e-9, the gains within 1e-8 (UKN00000
+9.98e-9; pmpParLin 181 within 5e-9, NL110000, NL130000, NL340000 and NL420000 within 4e-8 from the gains' rounding).
+The crops' N coefficients change in the three regions' OFAR only (biofix_rate 0.05: capri_crop_n_coefs_2030.csv; the
+fertned parts unchanged), so their 2030 N balances move slightly.
+
+- **Status:** fixed 30 November 2026 (options-per-member, local).
 
 <a id="k233"></a>
 ### K233: The fertiliser options' baseline shares in CAPRI's form, the differences from CAPRI's reference (found 30 November 2026)
@@ -4822,9 +4864,21 @@ fallback's SVD did not converge (with LAPACK usually a sign of non-finite entrie
 entries were not recorded. The shock is extreme (CAPRI's market would face the same supply cut through its supply
 models, not as an exogenous cut), but the solve should end with a status, not an exception.
 
-- **Status:** open: to reproduce with the commodity and the non-finite entries logged; then a guard (a non-finite
-  residual or Jacobian ends the inner Newton with the last finite point and a warning, as the outer loop's divergence
-  test does) and the cause (a price ratio driven to 0 under the log, or an empty flow's share).
+Reproduced 30 November 2026 on options-per-member (scratchpad k231/repro.py: the battery's base solve, then milk-90
+with market.bounds "none", the inner Newton's least-squares step instrumented): the LinAlgError did not recur; the solve
+stopped one step on, in the land markets' and feed energy balances' loop (bilateral_solve.py, before the supply
+response): without a GLUC price the loop tests the rents' change at 1e-10 EUR per ha and the feed energy ratios' at
+1e-13, and at this shock the ratios settled at 1.8e-12 (the rents 1.5e-11), their round-off floor, so the loop ran its
+50 rounds and raised. Guards (bd35eaf): the inner Newton keeps its last finite point with a warning on a non-finite
+Jacobian, a least-squares step whose SVD fails or a non-finite residual (_trq_warn); the loop, where it would raise,
+accepts the rents and ratios at their round-off floors within the tests it takes under a GLUC price (the rents relative
+to the rent at market.lulucf_tol, the ratios at market.lulucf_fede_tol), with a warning. With them the shock's solve went
+past both stops (six floors accepted, the rents at 3e-13 to 3e-12 of the rent, the ratios at 2e-13 to 4e-12) and had not
+ended after 50 minutes (the run's limit).
+
+- **Status:** guarded (30 November 2026, options-per-member, local): both stops end with a warning. Open: the fixed
+  point's convergence at this extreme shock (an exogenous 90% cut of the EU's raw milk, which CAPRI's market never
+  faces: its supply models carry any cut), low priority.
 
 <a id="k230"></a>
 ### K230: CAPRI's per-loop fixings of its supply regions' small production cells are not in the model (found 30 November 2026)

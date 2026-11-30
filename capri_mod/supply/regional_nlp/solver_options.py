@@ -22,6 +22,9 @@ from capri_mod.settings import current as _settings   # the numerical settings
 #: used entries go beyond CAPRI_NLP_CACHE (default 64; about 6 MB each). (Sending the workers' solvers back to the main
 #: process was tried: the full run ran out of memory.)
 _SOLVERS: "OrderedDict[tuple, object]" = OrderedDict()
+#: the objective's gradient and the Lagrangian's Hessian functions per graph (CapriRegionalNLP._derivatives), shared by
+#: the solvers of one graph with different IPOPT options (the cold and the warm start's): built once per structure
+_DERIVS: "OrderedDict[str, dict]" = OrderedDict()
 #: the Lagrangian's Hessian and the rows' Jacobian per graph, for CapriRegionalNLP.response
 _SENS: "OrderedDict[str, tuple]" = OrderedDict()
 #: the objective's blocks per graph, for CapriRegionalNLP.objective_parts (built once per structure, as the solvers)

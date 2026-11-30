@@ -62,9 +62,18 @@ class ProblemBlock:
         phi_ni = (getattr(self, "_fert_phi", None) or {}).get("NITR_INH")
         sh = {"wc": d["wc"], "s_nim": d["s_ni"], "s_ni": phi_ni[0] if phi_ni else 0.0, "till": till,
               "man_mlea": d.get("man_mlea")}
-        row, parts, L, diag = GWPN2OLEA_rows(self._man_terms, dict(lea, wc0=d.get("wc0", 0.0)), P, netf, fb["E"],
-                                       {"F": F, "mann": mann, "dep": dep, "res": res, "fix": fix},
-                                       getattr(self, "catc_n", None), sh, pv)
+        # the crops' sums as auxiliary variables (regional_nlp/aux_vars.py: the row's products among a few variables,
+        # a sparse Hessian; the same row), and the manure sums and the leaching share inside GWPN2OLEA_rows
+        ax = self._aux
+        crop_ = {"F": ax(F, "lea_F"), "mann": ax(mann, "lea_mann"), "dep": ax(dep, "lea_dep"), "res": ax(res, "lea_res"),
+                 "fix": ax(fix, "lea_fix")}
+        # (the manure applied, the mineral N's cascade and the options on applied manure's NO3MLEA sum enter the
+        # leaching share in ratios: as variables, the share's own row stays sparse)
+        netf_ = {k_: ax(v_, "lea_netf_" + k_) for k_, v_ in netf.items()}
+        if sh.get("man_mlea") is not None:
+            sh = dict(sh, man_mlea=ax(sh["man_mlea"], "lea_man_mlea"))
+        row, parts, L, diag = GWPN2OLEA_rows(self._man_terms, dict(lea, wc0=d.get("wc0", 0.0)), P, netf_,
+                                       ax(fb["E"], "lea_E"), crop_, getattr(self, "catc_n", None), sh, pv, aux=ax)
         self._gwp["N2OLEA"], self._lea_parts = row, (parts, L)
         # its terms (t N) and L at the solution beside it (the supply result's gwp_rows, kt: x 1000 here)
         for k_, v_ in parts.items():
@@ -564,6 +573,8 @@ class ProblemBlock:
             # CAPRI's GWPN2OLEA_ (gwp_rows.GWPN2OLEA_rows) on the blocks' variables: priced as the rows above, the
             # coefficients' part of it taken back
             obj = self._lea_row(spec, gw, X, y, obj, act_idx)
+        # the auxiliary variables (the leaching row's sums and share) with their defining rows
+        X = self._aux_close(X, g_rows, lbg, ubg, lbx, ubx)
         if getattr(self, "_fert_tech_pending", None) is not None:
             # no N purchases in the model: the options' cost on the crops' base mineral N
             cost_, crops_ = self._fert_tech_pending
@@ -591,3 +602,6 @@ class ProblemBlock:
                            self.pval) if self._gwp else None)
         self.f_g = _AtP(ca.Function("g", [X, P], [self.g]), self.pval)
         self._solver = None
+        if getattr(self, "aux_off", None) is not None:
+            # the auxiliary variables' scales at the base point (their values there, at least 1)
+            self.aux_set_scales(self.start(self.xb))
