@@ -181,6 +181,10 @@ class FertilisationBlock:
         # mineral N it displaces (sub x N kept); kt CO2-eq per unit -> x tax = 1000 EUR, the objective's unit
         tax = float(getattr(self.seen, "ghg_tax", 0.0) or 0.0)
         mtc = ((getattr(self.seen, "ghg_coef", None) or {}).get("mtech") or {}) if tax > 0 else {}
+        # of it, the manure N rows' and GWPN2OLEA_'s parts (ghg_tax "man", "lea"): where the NLP holds CAPRI's rows
+        # for the animal (supply.ghg_tax_form "capri_rows") it takes ghg - ghg_man - ghg_lea (regional_nlp/abatement.py)
+        mtm, mtl = ((((getattr(self.seen, "ghg_coef", None) or {}).get(k_) or {}).get("mtech") or {}) if tax > 0 else {}
+                    for k_ in ("man", "lea"))
         ef_n, ef_m = (self._ef_nh3_n2o(), self._ef_mineral_n2o()) if tax > 0 else (0.0, 0.0)
         out = []
         for a, subs in techs.items():
@@ -207,10 +211,11 @@ class FertilisationBlock:
                     # coefficient of the tax); the N kept is priced on its own (gn per t N kept) with the cascade's
                     # tangent, as the N row (K8: it was ret x (share - base share), K1's error)
                     g = tax * float(mtc.get((a, t["tech"]), 0.0) or 0.0) if tax > 0 else 0.0
+                    gm, gl = (tax * float(m_.get((a, t["tech"]), 0.0) or 0.0) if tax > 0 else 0.0 for m_ in (mtm, mtl))
                     gn = tax * (ef_n + sub * ef_m) / 1000.0 if tax > 0 else 0.0
                     out.append(dict(act=a, tech=t["tech"], key=s["key"], grp=(a, s["key"], t["group"]),
                                     w=s["w"], s0=t["ini"], smax=t["max"], slope=t["slope"], th=t["th"],
-                                    ret=ret, sub=sub, stock=s["stock"], ghg=g, ghg_n=gn,
+                                    ret=ret, sub=sub, stock=s["stock"], ghg=g, ghg_man=gm, ghg_n=gn, ghg_lea=gl,
                                     s_lin=float(sh.get(t["tech"], t["ini"])), rel0=(rel0 if first else 0.0)))
                     first = False
         return out

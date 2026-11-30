@@ -479,12 +479,12 @@
    }
   },
   "capri_data/2017/abatement/fert_side_effects.csv": {
-   "description": "CAPRI's literature-review side effects of the inhibitors p_litRevFertTechs, weighted as envind/ghgMiti.gms l. 552-563 (tools/build/build_fert_side_effects.py)",
+   "description": "CAPRI's literature-review side effects p_litRevFertTechs of the inhibitors and of fertiliser timing on applied manure (FERTTIME_MAN: FERTTIME on N2OMAN, envind/ghgMiti.gms l. 126-141), weighted as envind/ghgMiti.gms l. 552-565 (tools/build/build_fert_side_effects.py)",
    "kind": "coefficients",
    "vintage": "jul15 data",
    "domain": "environment",
    "status": "live",
-   "rows": 2154,
+   "rows": 3582,
    "columns": 5,
    "units": "U_ratio",
    "read_by_model": [
@@ -600,13 +600,13 @@
    "catalogue_note": "CAPRI's landscape features per regional unit and feature, both %ghgTechBuff% cases (envind/landscape.gms): initial shares, cost curve and effects; tools/build/build_landscape_options.py (not re-checked)"
   },
   "capri_data/2017/abatement/mitigation/legsh_option.csv": {
-   "description": "CAPRI's increased legume share in temporary grassland v_Miti(OFAR, LegSh, BioFix) per model region: othImpact BioFix, the share of other arable fodder's N need it removes, and its cost per ha of OFAR (envind/leg_share.gms l. 33-47, miti_data_jul15; tools/build/build_legsh_option.py)",
+   "description": "CAPRI's increased legume share in temporary grassland v_Miti(OFAR, LegSh, BioFix) per model region: othImpact BioFix, the share of other arable fodder's N need it removes, its cost per ha of OFAR and CAPRI's p_fertCostGains (envind/leg_share.gms l. 33-73, miti_data_jul15; tools/build/build_legsh_option.py)",
    "kind": "coefficients",
    "vintage": "2030",
    "domain": "abatement",
    "status": "live",
    "rows": 185,
-   "columns": 16,
+   "columns": 17,
    "units": "U_EuPerHa, U_kgperha, U_ratio",
    "read_by_model": [
     "capri_mod/environmental/carbon_report.py",
@@ -1187,7 +1187,8 @@
    "columns": 3,
    "units": "to be established (value_units: open)",
    "read_by_model": [
-    "capri_mod/data/loaders.py"
+    "capri_mod/data/loaders.py",
+    "capri_mod/supply/nlp.py"
    ],
    "origin": {
     "nature": "capri",
@@ -4319,7 +4320,8 @@
    "columns": 11,
    "units": "U_kgperha, U_ratio",
    "read_by_model": [
-    "capri_mod/environmental/nitrogen.py"
+    "capri_mod/environmental/nitrogen.py",
+    "capri_mod/supply/nlp.py"
    ],
    "origin": {
     "nature": "capri",
@@ -4480,6 +4482,24 @@
     "builder": "build_n_deposition_substitution"
    },
    "catalogue_note": "Manure-N availability and mineral-N efficiency per region (CAPRI fertiliser allocation): manure displaces mineral fertiliser at availability/efficiency; need_at_floor_share: share of crop need at CAPRI's minimum-mineral floor (fert/fertpar.gms p_minShareMinFert: 0.4 arable, 0.5 vegetables/permanent, 0.3 maize, 0.2 silage maize, 0.05 grass, 0 pulses), EU median where unmatched (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/leaching_row_share_nman_2030.csv": {
+   "description": "CAPRI's p_share_NMAN at \"Y\" (envind/gases.gms l. 48-52): per regional unit and crop, its manure N per ha over the unit's manure N, the term of GWPN2OLEA_ (supply/supply_model.gms l. 3819-3866) in the regional NLP (tools/build/build_leaching_row_2030.py, from sim_ini_21730's DATA on the raw set)",
+   "kind": "coefficients",
+   "vintage": "2030 reference",
+   "domain": "environment",
+   "status": "live",
+   "rows": 6703,
+   "columns": 3,
+   "units": "U_Per1000ha",
+   "read_by_model": [
+    "capri_mod/supply/nlp.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_leaching_row_2030 (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's p_share_NMAN at \"Y\" (envind/gases.gms l. 48-52), the crops' manure share in GWPN2OLEA_ (tools/build/build_leaching_row_2030.py) (not re-checked)"
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/livestock_manure_k_coef_2030.csv": {
    "description": "CAPRI's 2030 manure MANK per model head: its 2030 baseline's LEVL x MANK (dataOut; CAPRI computes MANK from the 2030 rations before it solves, capmod.gms l. 1090) over the model's 2030 base heads, read at the 2030 market year (KNOWN_ISSUES K179; tools/build/build_livestock_manure_2030.py)",
@@ -8059,7 +8079,7 @@
   "capri_data/codes/model_units.csv": {
    "description": "The model's own units that CAPRI's unit catalogue (CAPRIunits.gms) lacks: code, description and the tables using it; hand-kept, no builder; tools/build/build_unit_catalogue.py adds them to units.csv with capri = no.",
    "kind": "structure",
-   "rows": 21,
+   "rows": 22,
    "columns": 3,
    "origin": {
     "nature": "declared"
@@ -8100,7 +8120,7 @@
   "capri_data/codes/results_items.csv": {
    "description": "The items of the long results table (capri_mod/io_results.py) and their CAPRI codes in DATAOUT's cols and rows (\"*\": the model's own coordinate translated, \"act\": the activity's code in rows, \"=\": the row is CAPRI's code itself; applies_to: the activities or products the mapping holds for, empty for all; empty codes: no CAPRI item or not determined)",
    "kind": "structure",
-   "rows": 303,
+   "rows": 307,
    "columns": 8,
    "read_by_model": [
     "capri_mod/io_results.py"
@@ -8136,7 +8156,7 @@
   "capri_data/codes/units.csv": {
    "description": "the unit catalogue: CAPRI's set capri_u (gams/CAPRIunits.gms) and the model's own units (tools/build/build_unit_catalogue.py)",
    "kind": "structure",
-   "rows": 60,
+   "rows": 61,
    "columns": 3,
    "origin": {
     "nature": "capri",

@@ -18,8 +18,9 @@ Indirect N2O of leached and run-off N allocated to crops (gases.gms l. 696-745),
   deposition, residues  (ATMOSD + CRESID) x (1 - N2O GasTot_NETF - e) x L
   fixation              BIOFIX x (1 - e) x L
 with e = EXPPRD / IMPORT of CAPRI's 2030 reference; N2O = that x EF5 x 44/28, EF5 = 0.0075 (GHGEFS, envind/
-create_rawdat_gascoeff_gdx.gms l. 713). The housing runoff (MANN x RunHous x EF5) is allocated to the animals and is
-part of the manure N2O factors (f_lea).
+create_rawdat_gascoeff_gdx.gms l. 713). The housing runoff (MANN x RunHous x EF5, gases.gms l. 751-752) is allocated
+to the animals and is part of their manure N2O: from the loss cascade at the solution in environment.manure_n_form
+"cascade" (KNOWN_ISSUES K226), else the manure N2O factors' f_lea (CAPRI's 2017 result).
 """
 from __future__ import annotations
 

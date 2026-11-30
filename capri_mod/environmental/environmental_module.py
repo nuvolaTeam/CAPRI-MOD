@@ -78,6 +78,14 @@ class EnvironmentalIndicators:
     ghg_manure_n2o_tech: float = 0.0
     ghg_residue_n2o: float = 0.0
     ghg_indirect_n2o: float = 0.0
+    #: of ghg_manure_n2o and ghg_indirect_n2o, the parts CAPRI's GWP rows hold inside the regional NLP with
+    #: supply.ghg_tax_form "capri_rows" (regional_nlp/gwp_rows.py), kt CO2-eq: GWPN2OMAN_ + GWPN2OAPP_ + GWPN2OGRA_
+    #: and GWPN2OAMM_'s manure term on the cascade's losses of the animals with cascade data (without the housing
+    #: runoff's leaching part, the nitrate's extra manure N and the manure inhibitor's extra NH3); 0 in the
+    #: reference_shares form
+    ghg_rows_n2oman: float = 0.0
+    ghg_rows_n2oamm: float = 0.0
+    ghg_rows_n2olea: float = 0.0
     #: indirect N2O of the N leached and run off from the fields (CAPRI gases.gms N2OLEA allocated to crops;
     #: capri_mod/supply/n_leaching.py); the housing runoff's is in ghg_manure_n2o
     ghg_leaching_n2o: float = 0.0
@@ -426,7 +434,7 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
                 _acts_k[_a] = float(_acts_k.get(_a, 0.0)) + _v
             _nb_k = self.compute_nitrogen_balance(_acts_k, yields_n, region, mint, yields_scen=_ysc, techn_fact=_tfx)
             _nb_0 = self.compute_nitrogen_balance(acts, yields_n, region, mint, yields_scen=_ysc, techn_fact=_tfx)
-            for _k in ("n_organic_input", "n_mineral_input", "n_mineral_plain", "n_surplus"):
+            for _k in ("n_organic_input", "n_mineral_input", "n_mineral_plain", "n_surplus", "n_manure_applied"):
                 if _k in nb and _k in _nb_k:
                     nb[_k] = float(nb[_k]) + float(_nb_k[_k]) - float(_nb_0[_k])
             _g_k = self.compute_ghg(_acts_k, region, mint)
@@ -590,10 +598,12 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
         # per animal, housing/storage N2O x (1 - sum_t s_t r_hou_t) / (1 - sum_t s0_t r_hou_t) and
         # application N2O likewise with r_app (low-emission spreading raises it), at the regional
         # model's option shares s against CAPRI's initial shares s0; inhibitors on manure cut
-        # application N2O by their share x CAPRI's literature effect (N2OAPP; NMAN left out: REGISTERED)
+        # application N2O by their share x CAPRI's literature effect (N2OAPP; NMAN left out: REGISTERED); fertiliser
+        # timing on manure is counted in the cascade form alone (environment.manure_n_form "cascade", the default)
         _ms = getattr(supply_result, "manure_tech_shares", None) or {}
         _n2o_tech = 0.0
-        if _ms and region:
+        _casc = str(_settings().get("environment.manure_n_form")) == "cascade" and bool(region)
+        if _ms and region and not _casc:
             _eff, _s0 = self._manure_n2o_tech(region)
             _sni = float((getattr(supply_result, "fert_tech_shares", None) or {}).get("NITR_INH_MAN", 0.0) or 0.0)
             _lit = 0.0
@@ -634,8 +644,54 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
                 _dm += kt_n * (_mf[0] * (fh - 1.0) + _mf[1] * (fa - 1.0))
             ghg["N2O_MAN"] = ghg.get("N2O_MAN", 0.0) + _dm * M_N2O / M_N2O_N * GWP_N2O
             _n2o_tech = _dm * M_N2O / M_N2O_N * GWP_N2O
-            # CAPRI's anaerobic digestion on manure CH4 (supply_model.gms GWPCH4MAN_, MC_GHG_Miti_Factor): per sub-activity
-            # 1 - v (1 - QE_AD / QE_NOC), v = s / (L (1 - G)), at the shares s against the base shares
+        # environment.manure_n_form "cascade": the manure N2O of every stage from CAPRI's loss cascade at the solution
+        # (GWPN2OMAN_, GWPN2OAPP_, GWPN2OGRA_ on v_emiLoss), with the herds' manure-equivalent heads of the splits and
+        # genetics; the housing runoff's indirect N2O as gases.gms l. 751-752, MANN x v_emiLoss(N, RunHous) x EF5 at the
+        # cascade's shares (until 30 November 2026 f_lea, CAPRI's 2017 result: KNOWN_ISSUES K226); the options' effect
+        # is the cascade at the shares against the cascade at CAPRI's initial shares
+        _casc_sh = None
+        _rows_n2o_n = _rows_vol_n = 0.0       # kt N2O-N, kt (NH3 + NOx)-N: the GWP rows' parts (capri_rows)
+        _rows_lea_n = 0.0                     # kt N2O-N: the housing runoff's leaching part (GWPN2OLEA_'s term b)
+        if _casc:
+            _acts_c = _acts_k if _acts_k is not None else acts
+            _casc_sh = self.manure_cascade_shares(region, _acts_c, supply_result)
+            if _casc_sh is not None:
+                _cs0 = self.manure_cascade_shares(region, _acts_c, supply_result, initial=True) or {}
+                # (the options on applied manure, the inhibitor on manure and fertiliser timing on manure, are in the
+                # cascade's APPLN_ at the solution, nox.py manure_option_terms; until 30 November 2026 the inhibitor's
+                # N2OAPP literature effect was a factor on L(N2O, Appl) here)
+                _n1 = _n0 = 0.0
+                _ef5 = param("EF5_LEACHING_N2O")
+                for a_ in ANIMALS:
+                    x_ = float(_acts_c.get(a_, 0.0) or 0.0)
+                    _mf = self._manure_n2o_factor(region, a_)
+                    if x_ <= 0:
+                        continue
+                    kt_n = self._n_excretion(region, a_) * x_ * 1000.0 / 1e6
+                    sh1, sh0 = _casc_sh.get(a_), _cs0.get(a_)
+                    if sh1 is None:
+                        # no cascade data for the animal: the reference's shares
+                        _f = sum(_mf) if _mf is not None else 0.0
+                        _n1 += kt_n * _f; _n0 += kt_n * _f
+                        continue
+                    for sh_, acc in ((sh1, 1), (sh0 if sh0 is not None else sh1, 0)):
+                        st_ = kt_n * (sh_[("N2O", "Hous")] + sh_[("N2O", "Stor")] + sh_[("N2O", "Appl")]
+                                      + sh_[("N2O", "Graz")])
+                        f_lea = sh_[("N", "RunHous")] * _ef5          # gases.gms l. 751-752 (t N2O-N per t N)
+                        v_ = st_ + kt_n * f_lea
+                        if acc:
+                            _n1 += v_
+                            # (on the manure-equivalent heads of the splits and genetics, as the NLP's rows)
+                            _rows_n2o_n += st_
+                            _rows_lea_n += kt_n * f_lea
+                        else:
+                            _n0 += v_
+                ghg["N2O_MAN"] = _n1 * M_N2O / M_N2O_N * GWP_N2O
+                _n2o_tech = (_n1 - _n0) * M_N2O / M_N2O_N * GWP_N2O
+        # CAPRI's anaerobic digestion on manure CH4 (supply_model.gms GWPCH4MAN_, MC_GHG_Miti_Factor): per sub-activity
+        # 1 - v (1 - QE_AD / QE_NOC), v = s / (L (1 - G)), at the shares s against the base shares (both manure N forms)
+        if _ms and region:
+            _s0 = self._manure_n2o_tech(region)[1]
             from capri_mod.supply.equations.supply_model.methane import GWPCH4MAN_miti
             _dch4 = 0.0
             for a_ in ANIMALS:
@@ -667,8 +723,10 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
             ghg["N2O_SOIL"] = ghg["N2O_SOIL"] * (
                 _dir * (1.0 - _tl["n2o"][1]) / (1.0 - _tl["n2o"][0]) + (1.0 - _dir))
         # CAPRI's leaching of the soil surplus (LEACHN_) and the indirect N2O of leached and run-off N allocated to
-        # crops (gases.gms N2OLEA; capri_mod/supply/n_leaching.py)
-        _lea = self.leaching(region, acts, nb, supply_result)
+        # crops (gases.gms N2OLEA; capri_mod/supply/n_leaching.py), on the manure-equivalent heads of the split and
+        # genetics columns where there are any, as the balance and the manure N2O above (until 30 November 2026 on
+        # the herds: DK's manure N basis 3.4% above the row's at EUR 50 with lowNFeed adopted)
+        _lea = self.leaching(region, _acts_k if _acts_k is not None else acts, nb, supply_result)
         if _lea is not None:
             ghg["N2O_LEA"] = _n2o.GWPN2OLEA_co2(_lea["n2o_n"], GWP_N2O)       # t N2O-N -> kt CO2-eq
         # total after every adjustment of soil N2O (it was summed before the mineral-input
@@ -676,7 +734,9 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
         ghg_total = sum(ghg.values())
 
         # NOx (CAPRI's NOXMAN_, NOXAPP_, NOXGRA_, NOXTOT_; nox.py)
-        _nox = self.compute_nox(region, acts, nb, supply_result) or {}
+        # (with the cascade form on the manure-equivalent heads of the splits and genetics, as its N2O and NH3)
+        _nox = self.compute_nox(region, _acts_k if (_casc_sh is not None and _acts_k is not None) else acts, nb,
+                                supply_result) or {}
 
         # Biodiversity
         bio = self.compute_biodiversity_indicators(acts, land)
@@ -684,6 +744,35 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
         # Ammonia
         nh3 = self.compute_ammonia(_acts_k if _acts_k is not None else acts, region,
                                    mineral_n_kt=float(nb.get("n_mineral_input", 0.0)) / 1000.0)
+        if _casc_sh is not None:
+            # environment.manure_n_form "cascade": the manure NH3 of every stage from CAPRI's loss cascade at the
+            # solution (NH3MAN_ on v_emiLoss), the nitrate's extra manure N through the same shares; the options' NH3
+            # kept is then in the shares (no ev.nh3_saved_last below); animals without cascade data at the reference's
+            _fac3 = (self._nh3_factors().get(region) or {}).get("manure_share", {})
+            _acts_c = _acts_k if _acts_k is not None else acts
+            _nx = getattr(supply_result, "nitrate_n_extra", None) or {}
+            _lv2 = getattr(supply_result, "activities", None)
+            if _lv2 is None:
+                _lv2 = {}
+            man_n = 0.0
+            for a_ in ANIMALS:
+                x_ = float(_acts_c.get(a_, 0.0) or 0.0)
+                sh_ = _casc_sh.get(a_)
+                shr = (sum(sh_[("NH3", st)] for st in ("Hous", "Stor", "Appl", "Graz")) if sh_ is not None
+                       else float(_fac3.get(a_, 0.0) or 0.0))
+                if x_ > 0:
+                    man_n += self._n_excretion(region, a_) * x_ * 1000.0 / 1e6 * shr
+                    if sh_ is not None:
+                        # (on the manure-equivalent heads, as the N2O's rows part above)
+                        _rows_vol_n += (self._n_excretion(region, a_) * x_ * 1000.0 / 1e6
+                                        * sum(sh_[(g_, st)] for g_ in ("NH3", "NOX")
+                                              for st in ("Hous", "Stor", "Appl", "Graz")))
+                if a_ in _nx:
+                    man_n += float(_nx[a_]) * float(_lv2.get(a_, 0.0)) * shr / 1000.0      # t N -> kt N
+            nh3 = dict(nh3)
+            _d = man_n * M_NH3 / M_NH3_N - float(nh3.get("nh3_livestock", 0.0))
+            nh3["nh3_livestock"] = man_n * M_NH3 / M_NH3_N
+            nh3["nh3_total"] = float(nh3.get("nh3_total", 0.0)) + _d
         if f_side and nh3.get("nh3_soils"):
             nh3 = dict(nh3)
             _d = float(nh3["nh3_soils"]) * (f_side["NH3SYN"] - 1.0)
@@ -698,8 +787,9 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
             nh3["nh3_soils"] = float(nh3["nh3_soils"]) + _d
             nh3["nh3_total"] = float(nh3["nh3_total"]) + _d
         # CAPRI's inhibitors on applied manure raise application NH3 (p_litRevFertTechs NH3APP,
-        # supply model's _apply_manure_inhibitor): t NH3-N per activity unit -> kt NH3
-        _ni = getattr(supply_result, "manure_ni_nh3", None) or {}
+        # supply model's _apply_manure_inhibitor): t NH3-N per activity unit -> kt NH3; in the cascade form the options
+        # on applied manure are in the cascade's APPLN_ (nox.py manure_option_terms; since 30 November 2026)
+        _ni = (getattr(supply_result, "manure_ni_nh3", None) or {}) if _casc_sh is None else {}
         if _ni:
             _lv3 = getattr(supply_result, "activities", None)
             if _lv3 is None:
@@ -711,7 +801,7 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
                 nh3["nh3_total"] = float(nh3["nh3_total"]) + _d
         # CAPRI's ammonia technologies: N kept from volatilising (t N) -> kt NH3
         _sv = float(getattr(self.ev, "nh3_saved_last", 0.0) or 0.0) - float(getattr(self.ev, "nitrate_nh3_extra", 0.0) or 0.0)
-        if _sv != 0:
+        if _sv != 0 and _casc_sh is None:
             _d = _sv / 1000.0 * M_NH3 / M_NH3_N
             nh3 = dict(nh3)
             nh3["nh3_livestock"] = max(0.0, float(nh3["nh3_livestock"]) - _d)
@@ -720,6 +810,11 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
         # adjustment; the GHG total is summed again with it
         if nh3.get("nh3_livestock"):
             ghg["N2O_IND"] = _n2o.GWPN2OAMM_(float(nh3["nh3_livestock"]), EF_SOIL_N2O_INDIRECT, GWP_N2O)
+            if _casc_sh is not None:
+                # the cascade form: GWPN2OAMM_'s manure term takes the NOx of every stage too, as CAPRI's
+                ghg["N2O_IND"] += _n2o.GWPN2OAMM_N(float(_nox.get("nox_manure", 0.0)) + float(
+                    _nox.get("nox_application", 0.0)) + float(_nox.get("nox_grazing", 0.0)), EF_SOIL_N2O_INDIRECT,
+                    GWP_N2O)
             ghg_total = sum(ghg.values())
 
         # Land use, CAPRI's aggregates (sets.gms landUse_TO_landUseAgg): arable crops ARAC (paddy, fallow and set-aside,
@@ -759,6 +854,10 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
             ghg_manure_n2o_tech=float(_n2o_tech),
             ghg_residue_n2o=float(ghg.get("N2O_CRO", 0.0)),
             ghg_indirect_n2o=float(ghg.get("N2O_IND", 0.0)),
+            ghg_rows_n2oman=float(_rows_n2o_n) * M_N2O / M_N2O_N * GWP_N2O,
+            ghg_rows_n2oamm=_n2o.GWPN2OAMM_N(float(_rows_vol_n), EF_SOIL_N2O_INDIRECT, GWP_N2O),
+            # GWPN2OLEA_'s part (capri_rows): the leaching N2O and the housing runoff's in N2O_MAN
+            ghg_rows_n2olea=float(ghg.get("N2O_LEA", 0.0)) + float(_rows_lea_n) * M_N2O / M_N2O_N * GWP_N2O,
             ghg_leaching_n2o=float(ghg.get("N2O_LEA", 0.0)),
             ghg_fixation_n2o=float(ghg_fix_n2o),
             leach_share=float(_lea["share"]) if _lea is not None else 0.0,

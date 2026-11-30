@@ -4507,8 +4507,9 @@ def test_tillage_urea_substitution_and_legume_share_keep_the_base_in_the_baselin
     """CAPRI's tillage options, urea substitution and legume share in temporary grassland as choices of the regional
     model (envind/tillage.gms, envind/ammo_tech.gms, envind/leg_share.gms; KNOWN_ISSUES K93): the calibration makes
     the base point their first-order point, so the baseline keeps ConsTill and NoTill at their initial shares (case 2,
-    the residual at Subs0 = 0), the urea substitution at 0 (case 3, Subs0 > 0 above the model's value of the NH3 saved)
-    and the legume share at 0 (Subs0 left at zero, DEP-30's rule)."""
+    the residual at Subs0 = 0), the urea substitution at 0 (case 3, Subs0 > 0 above the model's value of the NH3 saved;
+    with supply.fert_option_cal "capri", CAPRI's form, its linear term is CAPRI's, no calibration term) and the legume
+    share at 0 (CAPRI's form: Subs0 plus p_fertCostGains, envind/leg_share.gms l. 53-73, the calibration term)."""
     regs = ["DE210000"]
     b = model.run(scenario="BASELINE", regions=regs, max_outer_iter=1)
     mo = model.supply_module._models["DE210000"]
@@ -4518,8 +4519,11 @@ def test_tillage_urea_substitution_and_legume_share_keep_the_base_in_the_baselin
     for t in ts["techs"]:
         assert abs(sr.till_shares[t["name"]] - t["m0"]) < 2e-3, (t, sr.till_shares)
     assert sr.urea_share is not None and -1e-6 <= sr.urea_share < 1e-3, sr.urea_share
-    assert mo._legsh_spec() is not None
+    ls = mo._legsh_spec()
+    assert ls is not None
     assert sr.legsh_share is not None and -1e-6 <= sr.legsh_share < 1e-3, sr.legsh_share
+    da = mo.par.nlp_cal["dabat"]
+    assert ("urea",) not in da and da[("legsh",)] == ls["fcg"] > 0, (da, ls)
 
 
 def test_catch_crops_take_capris_reference_form(model):

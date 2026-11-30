@@ -48,6 +48,7 @@ from capri_mod.supply.state import ModuleStateMixin, RegionalStateMixin  # noqa:
 from capri_mod.supply import state as _st  # noqa: E402
 from capri_mod.supply.fertilisation import FertilisationBlock  # noqa: E402
 from capri_mod.supply.abatement import AbatementBlock  # noqa: E402
+from capri_mod.supply.manure_timing import ManureTimingBlock  # noqa: E402
 from capri_mod.supply.policy import PolicyBlock  # noqa: E402
 from capri_mod.supply.land import LandBlock  # noqa: E402
 from capri_mod.supply.nlp import NLPBlock  # noqa: E402
@@ -60,7 +61,7 @@ from capri_mod.supply.regional_supply.constraints import ConstraintsBlock  # noq
 from capri_mod.supply.regional_supply.solve import SolveBlock  # noqa: E402
 
 
-class RegionalSupplyModel(NetRevenuesBlock, ConstraintsBlock, SolveBlock, RegionalStateMixin, LivestockBlock, FertilisationBlock, AbatementBlock, PolicyBlock,
+class RegionalSupplyModel(NetRevenuesBlock, ConstraintsBlock, SolveBlock, RegionalStateMixin, LivestockBlock, FertilisationBlock, AbatementBlock, ManureTimingBlock, PolicyBlock,
                           LandBlock, NLPBlock, TechnMixBlock, PesticideBlock, LucNLPSpecBlock):
     """
     Single NUTS-2 regional agricultural programming model.

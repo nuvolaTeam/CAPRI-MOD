@@ -455,9 +455,10 @@ class IncomeDistributionModule:
         fert_rows = rows_of("fert_options_jul15.csv", "abatement", ("region", "option"))
         parts = {
             "fert": M.fert_options_items(region, shares, getattr(res, "fert_nmin", None) or {}, n_bought, fert_rows),
-            "mni": M.manure_inhibitor_items(region, shares.get("NITR_INH_MAN"),
-                                            ((getattr(getattr(m, "ev", None), "nlp_nip", None) or {}).get("nman")),
-                                            n_manure, fert_rows),
+            # the options on applied manure together (the inhibitor on manure, fertiliser timing on manure)
+            "mni": M.manure_options_items(region, shares,
+                                          {"NITR_INH_MAN": (getattr(getattr(m, "ev", None), "nlp_nip", None) or {}).get("nman"),
+                                           "FERTTIME_MAN": 0.0}, n_manure, fert_rows),
             "amm": M.ammonia_items(getattr(res, "amm_subs", None) or {}, lev),
             "catc": M.winter_cover_items(getattr(res, "cover_crops", None) or {},
                                          rows_of("winter_cover_option.csv", "abatement/mitigation",

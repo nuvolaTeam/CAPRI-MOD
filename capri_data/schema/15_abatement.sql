@@ -44,14 +44,14 @@ INSERT INTO value_units VALUES
 -- file: capri_data/2017/abatement/fert_side_effects.csv
 CREATE TABLE fert_side_effects (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
-    technology VARCHAR NOT NULL CHECK (technology IN ('NITR_INH', 'NITR_INH_MAN')),
-    item VARCHAR NOT NULL CHECK (item IN ('N2OSYN', 'NH3SYN', 'NOXSYN', 'NH3APP', 'N2OAPP', 'NO3SLEA', 'NO3SRUN',
-                                          'NO3MLEA', 'NO3MRUN')),
+    technology VARCHAR NOT NULL CHECK (technology IN ('NITR_INH', 'NITR_INH_MAN', 'FERTTIME_MAN')),
+    item VARCHAR NOT NULL CHECK (item IN ('N2OSYN', 'NH3SYN', 'NOXSYN', 'NH3APP', 'N2OAPP', 'NOXAPP', 'NO3SLEA',
+                                          'NO3SRUN', 'NO3MLEA', 'NO3MRUN')),
     value DOUBLE NOT NULL CHECK (value > -1 AND value < 1),
     capri_region VARCHAR NOT NULL,   -- the CAPRI region the value is from, or '<country> median' (rule below)
     PRIMARY KEY (region, technology, item)
 );
-COMMENT ON TABLE fert_side_effects IS 'CAPRI''s literature-review side effects of the inhibitors p_litRevFertTechs, weighted as envind/ghgMiti.gms l. 552-563 (tools/build/build_fert_side_effects.py)';
+COMMENT ON TABLE fert_side_effects IS 'CAPRI''s literature-review side effects p_litRevFertTechs of the inhibitors and of fertiliser timing on applied manure (FERTTIME_MAN: FERTTIME on N2OMAN, envind/ghgMiti.gms l. 126-141), weighted as envind/ghgMiti.gms l. 552-565 (tools/build/build_fert_side_effects.py)';
 INSERT INTO value_units VALUES ('fert_side_effects', 'value', 'U_ratio', 'builder', 'relative change of the emission factor per kg N with the option');
 
 -- rule: a side effect's source is a CAPRI region, or the median over a country's CAPRI regions (the builder's
@@ -405,9 +405,10 @@ CREATE TABLE legsh_option (
     pmp_sqr DOUBLE NOT NULL CHECK (pmp_sqr > 0),
     subs0 DOUBLE NOT NULL,
     subs1 DOUBLE NOT NULL,
-    max_share DOUBLE NOT NULL CHECK (max_share > 0 AND max_share <= 1)
+    max_share DOUBLE NOT NULL CHECK (max_share > 0 AND max_share <= 1),
+    fert_cost_gains DOUBLE NOT NULL CHECK (fert_cost_gains > 0)
 );
-COMMENT ON TABLE legsh_option IS 'CAPRI''s increased legume share in temporary grassland v_Miti(OFAR, LegSh, BioFix) per model region: othImpact BioFix, the share of other arable fodder''s N need it removes, and its cost per ha of OFAR (envind/leg_share.gms l. 33-47, miti_data_jul15; tools/build/build_legsh_option.py)';
+COMMENT ON TABLE legsh_option IS 'CAPRI''s increased legume share in temporary grassland v_Miti(OFAR, LegSh, BioFix) per model region: othImpact BioFix, the share of other arable fodder''s N need it removes, its cost per ha of OFAR and CAPRI''s p_fertCostGains (envind/leg_share.gms l. 33-73, miti_data_jul15; tools/build/build_legsh_option.py)';
 INSERT INTO value_units VALUES
   ('legsh_option', 'fleg_share', 'U_ratio', 'capri', 'DATA(r, FLEG, LEVL, BAS): the fodder legumes'' share of other arable fodder'),
   ('legsh_option', 'nfix_rate_gras', 'U_ratio', 'capri', 'p_nfixRate_gras of the member state (fertpar.gms; the GRAE rate where none)'),
@@ -422,7 +423,8 @@ INSERT INTO value_units VALUES
   ('legsh_option', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit of the share squared, per ha of OFAR x (1 - FLEG)'),
   ('legsh_option', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 per ha of OFAR x (1 - FLEG)'),
   ('legsh_option', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 per ha of OFAR x (1 - FLEG)'),
-  ('legsh_option', 'max_share', 'U_ratio', 'capri', 'MaxShare, share of OFAR');
+  ('legsh_option', 'max_share', 'U_ratio', 'capri', 'MaxShare, share of OFAR'),
+  ('legsh_option', 'fert_cost_gains', 'U_EuPerHa', 'capri', 'p_fertCostGains (envind/leg_share.gms l. 53-73): the N need removed at share 1 at the member state''s unit value of NITF, per ha of OFAR, the model''s money; CAPRI adds it to pmpParLin');
 
 -- the three animal option tables share their effect columns: relative changes per unit of the option's parameter
 -- file: capri_data/2017/abatement/mitigation/genetics_effects.csv

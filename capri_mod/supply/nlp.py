@@ -212,6 +212,8 @@ class NLPBlock:
                     fodder_out=dict(getattr(self.ev, "fodder_out", None) or {}),
                     fodder_le=set(getattr(self.ev, "fodder_le", None) or ()),
                     prices=getattr(self.seen, "feed_prices", None), req_extra=_rx, feed_ghg=self._ghg_feed_cost(),
+                    # CAPRI's GWP rows in the NLP (supply.ghg_tax_form "capri_rows"; regional_nlp/gwp_rows.py)
+                    gwp_rows=self._gwp_rows_spec(rats, abat, Q.shape[0]),
                     # CAPRI's objective form (supply.animal_cost_form "capri", register DEP-13 step 3): the feeds' part
                     # of each herd's linear term, which the NLP takes out (QUADRF_ charges the feed)
                     feed_lin=self._feed_in_linear_term(rats),
@@ -751,7 +753,7 @@ class NLPBlock:
             sh = {}
             for (a_, key_, tech_), v_ in (ab.get("amm") or {}).items():
                 sh.setdefault((a_, key_), {})[tech_] = float(v_)
-            self._amm_record(sh)
+            self._amm_record(sh, fert=ab.get("man_fert"), buff=ab.get("buff_man") or (1.0, 1.0))
         if ab.get("fert"):
             self.res.fert_tech_shares = {k_: float(v_) for k_, v_ in ab["fert"].items()}
         self.res.till_shares = {k_: float(v_) for k_, v_ in (ab.get("till") or {}).items()}
@@ -776,6 +778,8 @@ class NLPBlock:
                             self.ev.manure_ni_nh3[a_] = _sh * _nip["app_nh3"][a_]
                 self.res.fert_tech_shares = dict(getattr(self.res, "fert_tech_shares", None) or {})
                 self.res.fert_tech_shares["NITR_INH_MAN"] = _sh
+        if ab.get("mto") is not None and float(ab["mto"]) > 1e-9:        # fertiliser timing on manure (manure_timing.py)
+            self.res.fert_tech_shares = dict(getattr(self.res, "fert_tech_shares", None) or {}, FERTTIME_MAN=float(ab["mto"]))
         acts_ = list(self.acts); dm = {}; ft = {}; fp = {}
         _fpr = getattr(self.seen, "feed_prices", None) or {}
         _fod = set(fod)                               # the fodder feeds (their balances' rows)
@@ -813,7 +817,122 @@ class NLPBlock:
         self.res.last_feed_t = ft
         self.res.last_feed_price = fp
         self.res.last_feed_lin = dict(spec.get("feed_lin") or {})
+        # CAPRI's GWP rows at the solution (supply.ghg_tax_form "capri_rows"), kt CO2-eq per row
+        _fg = getattr(nlp, "f_gwp", None)
+        self.res.gwp_rows = ({k_: float(v_) / 1000.0 for k_, v_ in
+                              zip(nlp.gwp_items, np.asarray(_fg(res["x"]), float).ravel())} if _fg is not None else None)
         return y
+
+    def _gwp_rows_spec(self, rats, abat=None, n_cols=None):
+        """The data of CAPRI's GWP rows in the regional NLP (regional_nlp/gwp_rows.py), or None (supply.ghg_tax_form
+        "baseline_coefficients", or no emission tax): {"tax": EUR per t CO2-eq, "ent": {animal: GWPCH4ENT_'s data},
+        "man": the manure N rows' data or None}; "man" {"acts": the animals with the rows (abatement spec's man_rows),
+        "act": {animal: the rows' part of its coefficient, t CO2-eq per unit}, "split": [(column, animal, manure N per
+        head of the column / the animal's, the rows' part of the column's coefficient)] of the dairy, cattle and
+        genetics columns of those animals (their manure-equivalent heads, as the accounts' and ManureNPK_'s:
+        livestock.py _split_manure_factors), "k_n2o": 44/28 x GWP(N2O), "k_amm": EF4 x 44/28 x GWP(N2O)} (the options
+        on applied manure's effects: their othImpact in the NLP's cascade, regional_nlp/abatement.py). n_cols: the NLP's
+        columns."""
+        tax = float(getattr(self.seen, "ghg_tax", 0.0) or 0.0)
+        co = getattr(self.seen, "ghg_coef", None)
+        if not self._gwp_rows_on() or tax <= 0 or not co:
+            return None
+        rs = getattr(self.seen, "ration_state", None) or {}
+        gt = (getattr(self.data, "genetics_effects", None) or {})
+        gc = getattr(self.ev, "genet_cols", None) or {}
+        ent = {}
+        for a in self.acts:
+            e_dm = (co.get("ent_dm") or {}).get(a)
+            head = (co.get("ent_head") or {}).get(a)
+            if not e_dm and head is None:
+                continue
+            ns = float((rs.get(a) or {}).get("nitr_share", 0.0) or 0.0) if isinstance(rs.get(a), dict) else 0.0
+            opts = []
+            for (a_, o_), col in gc.items():
+                e_ = gt.get((a_, o_)) if a_ == a else None
+                r_ = None if e_ is None else e_.get("ch4ent_rel")
+                if r_ is not None and np.isfinite(float(r_)):
+                    opts.append((int(col), float(r_), o_))
+            ent[a] = {"mode": "feed" if (e_dm and a in (rats or {})) else "head", "e_dm": dict(e_dm or {}),
+                      "head": float(head or 0.0), "opts": opts,
+                      "nitr": max(0.0, 1.0 - param("NITRATE_CH4_REDUCTION") * ns)}
+        man = None
+        mr = ((abat or {}).get("amm") or {}).get("man_rows") or []
+        if mr:
+            from capri_mod.environmental.environmental_module import EF_SOIL_N2O_INDIRECT, GWP_N2O
+            from capri_mod.units import M_N2O, M_N2O_N
+            man = {"acts": list(mr), "act": {a: float(((co.get("man") or {}).get("act") or {}).get(a, 0.0)) for a in mr},
+                   "k_n2o": M_N2O / M_N2O_N * GWP_N2O, "k_amm": EF_SOIL_N2O_INDIRECT * M_N2O / M_N2O_N * GWP_N2O}
+            cm_ = co.get("man") or {}
+            man["split"] = []
+            for j_, a_, f_, (kind_, key_) in (self._split_manure_factors(int(n_cols), list(self.acts), "N", keys=True)
+                                               if n_cols is not None else []):
+                if a_ not in mr:
+                    continue
+                part_ = cm_.get(kind_) if kind_ == "dairy" else (cm_.get(kind_) or {}).get(key_)
+                man["split"].append((int(j_), a_, float(f_), float(part_ or 0.0), kind_, key_))
+        lea = self._lea_row_spec(co, n_cols) if (man and self._lea_row_on(abat)) else None
+        return {"tax": tax, "ent": ent, "man": man, "lea": lea}
+
+    def _lea_row_on(self, abat):
+        """True where the NLP takes CAPRI's GWPN2OLEA_ row (supply.ghg_tax_form "capri_rows", the manure N rows on and
+        CAPRI's leaching data for the region): the purchases' and the manure trade's leaching terms then leave the
+        per-unit form (abatement.py _nlp_tax_terms)."""
+        from capri_mod.supply import n_leaching as _nl
+        if not self._gwp_rows_on() or not ((abat or {}).get("amm") or {}).get("man_rows"):
+            return False
+        x = _nl.load().get(_nl.capri_region(self.data.region_id)) or {}
+        return x.get("exp_imp") is not None and (x.get("leach_ini") is not None or x.get("leach_base") is not None)
+
+    def _lea_row_spec(self, co, n_cols=None):
+        """The constants of CAPRI's GWPN2OLEA_ row in the regional NLP (regional_nlp/gwp_rows.py GWPN2OLEA_rows), or None
+        without CAPRI's leaching data for the region: e = EXPPRD / IMPORT of NITF, LEACHN_'s CAPRI ini run share li (else
+        the base share lb), k = EF5 x 44/28 x GWP(N2O) (t N -> t CO2-eq), the inhibitors' NO3SLEA and NO3MLEA effects
+        (ghgMiti.gms othImpact at the options' NMIN, as the accounts), mtrade_y = DATA(RU, MTRADE, NITF, "Y") (not in
+        CAPRI's simulation start, 0), "crops": [(column, p_share_NMAN at "Y" per 1000 ha, deposition and mineralisation
+        kg N/ha, MANN at "Y" kg N/ha, NITF x BioFix kg N/ha)] (leaching_row_share_nman_2030.csv, tools/build/
+        build_leaching_row_2030.py; n_deposition_regional.csv; capri_crop_n_coefs_2030.csv's data_mann, data_nitf and
+        biofix_rate: fertned.gms's DATA at "Y"), "act" and "split": the rows' part of the activities' and the split
+        and genetics columns' coefficients (ghg_tax "lea"; [(column, part)])."""
+        from capri_mod.data.definitions import CROPS
+        from capri_mod.environmental.environmental_module import GWP_N2O
+        from capri_mod.supply import n_leaching as _nl
+        from capri_mod.supply.inputs import current as _cur
+        from capri_mod.supply.n_leaching import fert_effect as _fe
+        from capri_mod.supply.supply_module import fert_side_value as _fsv
+        from capri_mod.units import M_N2O, M_N2O_N
+        rid = self.data.region_id
+        rs = _nl.capri_region(rid)
+        x = _nl.load().get(rs) or {}
+        if x.get("exp_imp") is None or (x.get("leach_ini") is None and x.get("leach_base") is None):
+            return None
+        inp = _cur()
+        sh = inp.cached("leaching_row_share_nman", lambda i: {
+            (r_.capri_region, r_.crop): float(r_.share_nman) for r_ in
+            i.csv("leaching_row_share_nman_2030.csv", "environment").itertuples(index=False)})
+        cc = inp.cached("leaching_row_crop_n", lambda i: {
+            (r_.capri_region, r_.crop): (float(r_.data_mann), float(r_.data_nitf) * float(r_.biofix_rate))
+            for r_ in i.csv("capri_crop_n_coefs_2030.csv", "environment").fillna(0.0).itertuples(index=False)})
+        dep = inp.cached("leaching_row_dep", lambda i: i.csv("n_deposition_regional.csv", "environment").set_index(
+            "region")["deposition_kg_n_per_ha"].to_dict())
+        nm_ = {str(o_[0]): float(o_[1]) for o_ in (getattr(self.seen, "fert_techs_all", None) or [])}
+
+        def eff_(tech, item):
+            v = _fsv(rid, tech, item)
+            return 0.0 if v is None else float(_fe(v, nm_.get(tech, 0.0)))
+        dep_ha = float(dep.get(rid, 0.0) or 0.0)            # p_nitrBalance(AtmDep); Mineralis is not in the 2030 data
+        crops = []
+        for j, a in enumerate(self.acts):
+            if a in CROPS and (rs, a) in cc:
+                crops.append((j, float(sh.get((rs, a), 0.0)), dep_ha, cc[(rs, a)][0], cc[(rs, a)][1]))
+        return {"e": float(x["exp_imp"]), "li": x.get("leach_ini"), "lb": x.get("leach_base"),
+                "k": param("EF5_LEACHING_N2O") * M_N2O / M_N2O_N * GWP_N2O,
+                "e_slea": eff_("NITR_INH", "NO3SLEA"), "e_mlea": eff_("NITR_INH_MAN", "NO3MLEA"), "mtrade_y": 0.0,
+                "crops": crops, "act": {a: float(((co.get("lea") or {}).get("act") or {}).get(a, 0.0)) for a in self.acts},
+                "split": [(int(j_), float(((co.get("lea") or {}).get(k_) if k_ == "dairy"
+                                           else ((co.get("lea") or {}).get(k_) or {}).get(key_)) or 0.0))
+                          for j_, _, _, (k_, key_) in (self._split_manure_factors(int(n_cols), list(self.acts), "N",
+                                                                                   keys=True) if n_cols else [])]}
 
     def _nlp_solve(self, Q, c, A, b, x_start):
         """Solve the regional problem in CAPRI's form (_capri_nlp_solve, IPOPT), or None. With ev.nlp_try_n_relax set by
@@ -824,6 +943,7 @@ class NLPBlock:
         self.res.last_pest = None                     # nor its pesticide yield factors
         self.res.nlp_rc = None
         self.res.last_feed_dm = None                  # never carry a previous solve's feed
+        self.res.gwp_rows = None
         self.res.last_feed_t = None
         self.res.last_feed_t_members = None
         self.res.last_member_levels = None

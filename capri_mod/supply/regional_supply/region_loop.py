@@ -367,12 +367,14 @@ class RegionLoopBlock:
             model.seen.env_for_surplus = self.par.env_for_surplus
             # CAPRI's crop nutrient balance and manure market in every EU solve (the manure and ammonia accounts in every EU solve)
             model.seen.manure_ctx = self._manure_context(region, model)
+            _beta = {}
             try:
-                model.seen.fert_techs_all = self._fert_techs(region)      # CAPRI's fertiliser options (NLP form)
+                model.seen.fert_techs_all = self._fert_techs(region, beta_out=_beta)  # CAPRI's fertiliser options
             except Exception:
                 model.seen.fert_techs_all = []
+            model.seen.fert_techs_beta = _beta                        # their beta in CAPRI's form
             # their EmiCalMin (envind/ghgMiti.gms l. 936-944), which GHG_Mit_Cost_'s cost base adds to NMIN (K175)
-            model.seen.fert_techs_emical = {o_[0]: float(self._emi_cal_min(region, region, o_[0]))
+            model.seen.fert_techs_emical = {o_[0]: float(self._emi_cal_min(region, region, o_[0], float(o_[1])))
                                             for o_ in model.seen.fert_techs_all}
             result = model.solve(n_balance_price=nb_used, **solve_kw)
             # manure market: hand the region's endogenous manure trade and allocated
@@ -467,6 +469,7 @@ class RegionLoopBlock:
                 # CAPRI's mineral fertiliser reduction: the regulations of the inner fertiliser model (reporting)
                 result.mineral_cap = ({k: mcap[k] for k in ("kind", "reduction", "base_mineral", "group_caps",
                                                             "limcres")} if mcap else None)
+                result.gwp_rows = getattr(model.res, "gwp_rows", None)        # CAPRI's GWP rows at the solution
                 result.feed_dm = (dict(getattr(model.res, "last_feed_dm", None) or {})
                                   if getattr(model.ev, "last_duals", None) is not None else None)
                 result.feed_t = (dict(getattr(model.res, "last_feed_t", None) or {})
@@ -490,12 +493,18 @@ class RegionLoopBlock:
                     result.n_intensity = _ni
                 if not getattr(result, "fert_tech_shares", None):
                     result.fert_tech_shares = dict(getattr(model.res, "fert_tech_shares", None) or {})
-                # the options' N saving (CAPRI othImpact NMIN), for their emission side effects
+                # the options' N saving (CAPRI othImpact NMIN; for the options on applied manure NMAN: the inhibitor's,
+                # timing's 0), for their emission side effects (othImpact = 1 - (1 - lit)(1 + NMIN), l. 552-565)
                 if result.fert_tech_shares:
                     try:
                         result.fert_nmin = {o_[0]: float(o_[1]) for o_ in self._fert_techs(region)}
                     except Exception:
                         result.fert_nmin = {}
+                    _nip = getattr(model.ev, "nlp_nip", None)
+                    if _nip is not None:
+                        result.fert_nmin["NITR_INH_MAN"] = float(_nip["nman"])
+                    if getattr(model.ev, "nlp_mto", None) is not None:
+                        result.fert_nmin["FERTTIME_MAN"] = 0.0
                 result.nitrate_share = {a: float(v.get("nitr_share", 0.0))
                                         for a, v in (getattr(model.seen, "ration_state", None) or {}).items()
                                         if isinstance(v, dict) and float(v.get("nitr_share", 0.0)) > 0}

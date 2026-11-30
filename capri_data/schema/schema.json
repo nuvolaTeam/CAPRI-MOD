@@ -24747,7 +24747,8 @@
    "notes": [],
    "read_by": {
     "model": [
-     "capri_mod/environmental/nitrogen.py"
+     "capri_mod/environmental/nitrogen.py",
+     "capri_mod/supply/nlp.py"
     ],
     "builders": [
      "build_legsh_option",
@@ -26509,6 +26510,73 @@
     "tests": [
      "capri_mod/tests/test_water_income.py"
     ]
+   }
+  },
+  "env_leaching_row_share_nman_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/leaching_row_share_nman_2030.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's p_share_NMAN at \"Y\" (envind/gases.gms l. 48-52): per regional unit and crop, its manure N per ha over the unit's manure N, the term of GWPN2OLEA_ (supply/supply_model.gms l. 3819-3866) in the regional NLP (tools/build/build_leaching_row_2030.py, from sim_ini_21730's DATA on the raw set)",
+   "columns": [
+    {
+     "name": "capri_region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "crop",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "share_nman",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "capri_region",
+    "crop"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "capri_region"
+     ],
+     "references": "regional_units",
+     "ref_columns": [
+      "region"
+     ]
+    }
+   ],
+   "checks": [
+    "(share_nman >= 0)"
+   ],
+   "units": [
+    {
+     "item": "share_nman",
+     "unit": "U_Per1000ha",
+     "status": "builder",
+     "basis": "NMAN (kg N/ha) over the sum of NMAN x LEVL (kg N/ha x 1000 ha): per 1000 ha, so sum LEVL x share = 1"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_leaching_row_2030 (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/supply/nlp.py"
+    ],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
    }
   },
   "env_livestock_ch4ent_coef": {
@@ -29459,7 +29527,8 @@
    "notes": [],
    "read_by": {
     "model": [
-     "capri_mod/data/loaders.py"
+     "capri_mod/data/loaders.py",
+     "capri_mod/supply/nlp.py"
     ],
     "builders": [
      "build_capri_crop_n_coefs",
@@ -32335,7 +32404,7 @@
    "file": "capri_data/2017/abatement/fert_side_effects.csv",
    "declared_in": "15_abatement.sql",
    "layout": [],
-   "comment": "CAPRI's literature-review side effects of the inhibitors p_litRevFertTechs, weighted as envind/ghgMiti.gms l. 552-563 (tools/build/build_fert_side_effects.py)",
+   "comment": "CAPRI's literature-review side effects p_litRevFertTechs of the inhibitors and of fertiliser timing on applied manure (FERTTIME_MAN: FERTTIME on N2OMAN, envind/ghgMiti.gms l. 126-141), weighted as envind/ghgMiti.gms l. 552-565 (tools/build/build_fert_side_effects.py)",
    "columns": [
     {
      "name": "region",
@@ -32381,8 +32450,8 @@
     }
    ],
    "checks": [
-    "(technology IN ('NITR_INH', 'NITR_INH_MAN'))",
-    "(item IN ('N2OSYN', 'NH3SYN', 'NOXSYN', 'NH3APP', 'N2OAPP', 'NO3SLEA', 'NO3SRUN', 'NO3MLEA', 'NO3MRUN'))",
+    "(technology IN ('NITR_INH', 'NITR_INH_MAN', 'FERTTIME_MAN'))",
+    "(item IN ('N2OSYN', 'NH3SYN', 'NOXSYN', 'NH3APP', 'N2OAPP', 'NOXAPP', 'NO3SLEA', 'NO3SRUN', 'NO3MLEA', 'NO3MRUN'))",
     "((\"value\" > -1) AND (\"value\" < 1))"
    ],
    "units": [
@@ -32416,7 +32485,8 @@
     "builders": [],
     "checks": [],
     "tests": [
-     "capri_mod/tests/test_layers.py"
+     "capri_mod/tests/test_layers.py",
+     "capri_mod/tests/test_manure_timing.py"
     ]
    }
   },
@@ -33591,7 +33661,7 @@
    "file": "capri_data/2017/abatement/mitigation/legsh_option.csv",
    "declared_in": "15_abatement.sql",
    "layout": [],
-   "comment": "CAPRI's increased legume share in temporary grassland v_Miti(OFAR, LegSh, BioFix) per model region: othImpact BioFix, the share of other arable fodder's N need it removes, and its cost per ha of OFAR (envind/leg_share.gms l. 33-47, miti_data_jul15; tools/build/build_legsh_option.py)",
+   "comment": "CAPRI's increased legume share in temporary grassland v_Miti(OFAR, LegSh, BioFix) per model region: othImpact BioFix, the share of other arable fodder's N need it removes, its cost per ha of OFAR and CAPRI's p_fertCostGains (envind/leg_share.gms l. 33-73, miti_data_jul15; tools/build/build_legsh_option.py)",
    "columns": [
     {
      "name": "region",
@@ -33672,6 +33742,11 @@
      "name": "max_share",
      "type": "DOUBLE",
      "not_null": true
+    },
+    {
+     "name": "fert_cost_gains",
+     "type": "DOUBLE",
+     "not_null": true
     }
    ],
    "primary_key": [
@@ -33708,7 +33783,8 @@
     "((need_share > 0) AND (need_share < 1))",
     "(cost_lin_eur_ha > 0)",
     "(pmp_sqr > 0)",
-    "((max_share > 0) AND (max_share <= 1))"
+    "((max_share > 0) AND (max_share <= 1))",
+    "(fert_cost_gains > 0)"
    ],
    "units": [
     {
@@ -33734,6 +33810,12 @@
      "unit": "U_kgperha",
      "status": "capri",
      "basis": "DATA(r, OFAR, NITF, Y), fertned.gms"
+    },
+    {
+     "item": "fert_cost_gains",
+     "unit": "U_EuPerHa",
+     "status": "capri",
+     "basis": "p_fertCostGains (envind/leg_share.gms l. 53-73): the N need removed at share 1 at the member state's unit value of NITF, per ha of OFAR, the model's money; CAPRI adds it to pmpParLin"
     },
     {
      "item": "fleg_share",

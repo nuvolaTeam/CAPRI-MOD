@@ -143,6 +143,7 @@ class RegionalEvalState(_Slots):
         "manure_ni_nh3",      # NH3 of the manure inhibitors, by activity
         "manure_ni_relief",   # the manure N the inhibitors keep, by activity
         "nlp_nip",            # the manure inhibitors' parameters
+        "nlp_mto",            # fertiliser timing on manure's parameters (manure_timing.py), or None
         # core and policy: the solve's arguments, the problem's rows, the scenario's per-solve terms
         "fall_floor",         # the landscape (fallow) floor
         "mineral_cap",        # the mineral fertiliser caps of this solve
@@ -187,6 +188,7 @@ class RegionalSeen(_Slots):
         "manure_ctx",         # CAPRI's crop nutrient balance terms (the manure and ammonia accounts in every EU solve; None outside the EU)
         "fert_techs_all",     # CAPRI's fertiliser options (NLP form)
         "fert_techs_emical",  # their EmiCalMin {option: value} (GHG_Mit_Cost_'s cost base, K175)
+        "fert_techs_beta",    # their linear term in CAPRI's form {option: increment} (supply.fert_option_cal "capri")
         "nlp_cal_check",      # set by CAPRIModel at a baseline: check the NLP calibration at the next solve
         "fallow_in_all_rmssup",  # CAPRI's %fallowInAllRmssup%: histosol fallowing outside the EU (endotech settings)
         "wintercov_in_all_rmssup",  # CAPRI's %winterCovInAllRmssup%: the winter cover outside the EU (endotech settings)
@@ -202,6 +204,7 @@ class RegionalResults(_Slots):
         "fert_inside_factor", # the fertiliser accounts' factors inside the NLP
         "kkt_ipopt",          # IPOPT solves in the Hessian's KKT mode (a counter)
         "last_feed_dm",       # the feed used, dry matter
+        "gwp_rows",           # CAPRI's GWP rows at the solution, kt CO2-eq (supply.ghg_tax_form "capri_rows")
         "last_feed_t",        # the feed used, tonnes
         "last_feed_t_members",  # the cattle members' feed {(animal, member, feed): t} (supply.cattle_member_terms)
         "last_member_levels", # the cattle members' herds x_m {(animal, member): 1000 stalls} (idem)

@@ -275,6 +275,17 @@ COMMENT ON TABLE env_luc_2030 IS 'CAPRI''s land-use change (LUC) transition mode
 INSERT INTO value_units VALUES
   ('env_luc_2030', 'value', NULL, 'open', 'luc_2030.value: unit to be established');
 
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/leaching_row_share_nman_2030.csv
+CREATE TABLE env_leaching_row_share_nman_2030 (
+    capri_region VARCHAR NOT NULL REFERENCES regional_units (region),
+    crop VARCHAR NOT NULL,
+    share_nman DOUBLE NOT NULL CHECK (share_nman >= 0),
+    PRIMARY KEY (capri_region, crop)
+);
+COMMENT ON TABLE env_leaching_row_share_nman_2030 IS 'CAPRI''s p_share_NMAN at "Y" (envind/gases.gms l. 48-52): per regional unit and crop, its manure N per ha over the unit''s manure N, the term of GWPN2OLEA_ (supply/supply_model.gms l. 3819-3866) in the regional NLP (tools/build/build_leaching_row_2030.py, from sim_ini_21730''s DATA on the raw set)';
+INSERT INTO value_units VALUES
+  ('env_leaching_row_share_nman_2030', 'share_nman', 'U_Per1000ha', 'builder', 'NMAN (kg N/ha) over the sum of NMAN x LEVL (kg N/ha x 1000 ha): per 1000 ha, so sum LEVL x share = 1');
+
 -- file: capri_data/baselines/capri_greendeal_ref/1730/environment/luc_priors_2030.csv
 CREATE TABLE env_luc_priors_2030 (
     capri_region VARCHAR NOT NULL REFERENCES regional_units (region),

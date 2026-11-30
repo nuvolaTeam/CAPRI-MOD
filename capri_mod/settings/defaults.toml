@@ -239,6 +239,12 @@ co2seq_shares_in_solve = false
 # their first-order conditions and the price acts on GWPLUC_'s gases (and CO2SEQ, co2seq.py); false: the transitions
 # after the solve alone, the price on CO2SEQ only (the form until 29 November 2026). Acts only with lur_tax > 0
 luc_in_nlp = true
+# the emission tax's form in the regional NLP (register DEP-11): "capri_rows", CAPRI's GWP rows as expressions of the
+# NLP's own variables (supply/supply_model.gms GWPCH4ENT_ ... GWPTOT_, priced in the objective l. 4717-4724;
+# capri_mod/supply/regional_nlp/gwp_rows.py: built row by row, the rows not yet there keep their per-unit
+# coefficients), or "baseline_coefficients", each column's emission per unit at the baseline solution (supply/
+# ghg_tax.py; the form until 29 November 2026). Acts only with an emission tax
+ghg_tax_form = "baseline_coefficients"
 # CAPRI has no variable for an activity without a level (p_technFact): held at zero by its bounds (CAPRI's setting
 # since 23 October 2026). The NLP failures that had kept it off were two inconsistencies, both fixed: the crop
 # diversification index took the fixed columns' logs, and the permanent-grassland rule applied to a grassland of
@@ -443,11 +449,27 @@ pest_organic_cut = "capri"
 # (inputs/pest_cor.gms l. 240-243), as the comment at l. 182-184 reads
 pest_organic_gap_share = "capri"
 # CAPRI's fertiliser-option curvature with the fertiliser saving valued at the member state's NITF price (envind/
-# ghgMiti.gms l. 1016-1035, the supply audit's finding S5, ARCHITECTURE_REFACTOR.md section 5.2); false: without (this model before 24 October 2026). OFF by default (25 October
-# 2026): with it and the cost on the N purchases, the curvature turns negative where NMIN is large and the baseline
-# leaves the base share (FR10 precision farming 0.44 at the 2030 baseline, run r128: EU 9.6%); either part alone
-# keeps the base. Open (KNOWN_ISSUES K77)
-fert_slope_with_saving = false
+# ghgMiti.gms l. 1016-1035, the supply audit's finding S5, ARCHITECTURE_REFACTOR.md section 5.2), with the inhibitor
+# on manure's at p_manureShadVal (l. 1036-1050); false: without (this model before 24 October 2026, and the default
+# from 25 October to 30 November 2026, DEP-2). CAPRI's form, the default since 30 November 2026 (the project lead's
+# decision, with supply.fert_option_cal "capri": the 2030 baseline then reproduces CAPRI's reference shares, KNOWN_ISSUES
+# K77, K233); as CAPRI's, the curvature is negative where the saving's term outweighs costParLin's (in CAPRI's 2030
+# reference 144 of its 1,741 fertiliser-option pmpParSqr: variable-rate application 87, precision farming 57)
+fert_slope_with_saving = true
+# the linear calibration term of the fertiliser options, the inhibitor on manure, timing on manure, the legume share in
+# temporary grassland and the urea substitution: "capri" (CAPRI's: the fertiliser options' beta, envind/ghgMiti.gms
+# l. 1047-1086, the N saved at the member state's NITF price, p_manureShadVal for manure, so an option leaves its
+# initial share where the model's value of N is above that price, as in CAPRI's own reference run; the legume share's
+# Subs0 plus p_fertCostGains, envind/leg_share.gms l. 53-73; the urea substitution's Subs0 with no term added,
+# ammo_tech.gms l. 3100-3107; the default since 30 November 2026, the project lead's decisions) or "model_value"
+# (DEP-30's form until then: CAPRI's relSubs0 x costParLin, the legume share's and the urea substitution's Subs0, left
+# at the initial share with the saving at the regional model's own marginal value, so every initial share is its
+# optimum at the base)
+fert_option_cal = "capri"
+# CAPRI's fertiliser timing on applied manure (FERTTIME, target N2OMAN; envind/ghgMiti.gms l. 126-141) an option of the
+# regional model, with the inhibitor on manure (TotMit_ over the two, their effects in the loss cascade, manure_timing.py);
+# false: not, the model until 30 November 2026
+fert_timing_manure = true
 # (supply.fert_option_cal_relsubs0 retired 23 November 2026: DEP-30's calibration of the fertiliser options and the
 # inhibitor on manure leaves CAPRI's relSubs0 x costParLin at their initial share, with the saving at the model's own
 # value of N, equations/ghgmiti.py pmpParlin_fertTech_DEP30; the form of before 21 November 2026 is gone, KNOWN_ISSUES K196)
@@ -709,6 +731,12 @@ ad_dairy_ch4 = "fix"
 # CAPRI-ERROR-FIX: sign of the ammonia losses at application in the N leaching cascade: "consistent" (as RUNSURFN_),
 # "capri" (CAPRI's code)
 ammapp_sign = "consistent"
+# the accounts' manure N2O (housing and storage, application, grazing) and manure NH3 (register DEP-11, KNOWN_ISSUES
+# K189; the project lead, 29 November 2026): "cascade", CAPRI's loss cascade at the solution's option shares (v_emiLoss of
+# HOUSN_, STORN_, APPLN_, GRAZN_; environmental/nox.py manure_cascade_shares; the Green Deal step's form, ghgAbatement
+# on, as the NOx) or "reference_shares", the 2030 reference's per-head shares (greendeal_ref, ghgAbatement off) with the
+# options applied as the cascade's ratio and the NH3 kept (the form until 29 November 2026)
+manure_n_form = "cascade"
 # The EU's land-use-change estimation after the regional solve (environmental/luc.py; market/luc.py solve_region): the
 # Newton iterations on the duals of its balances and the tolerance on the balances, relative to the largest initial
 # class (until 29 November 2026 an IPOPT solve of the unweighted posterior, luc_ipopt_tol 1e-12, luc_bound_relax_factor

@@ -16,7 +16,9 @@ from capri_mod.coupling.equations.sol_simy import (p_ghgMiti_emisAll_cost, p_ghg
                                                    p_ghgMiti_emisAll_revenue, p_ghgMiti_emisAll_revenue_GainsTechFert)
 from capri_mod.data.definitions import capri_ms
 
-#: the inhibitor on manure: its own block (targFertMan), not among the options on mineral N
+#: the options on applied manure (targFertMan; the model's mni and mto blocks), not among the options on mineral N:
+#: the model's name -> the data row's option (CAPRI's N2OMAN entries copy the N2OSYN ones, envind/ghgMiti.gms l. 110-141)
+_MANURE_OPTIONS = {"NITR_INH_MAN": "NITR_INH", "FERTTIME_MAN": "FERTTIME"}
 _MANURE_OPTION = "NITR_INH_MAN"
 
 
@@ -42,7 +44,7 @@ def fert_options_items(region, shares, nmin_saving, N_mineral_t, rows) -> dict:
     ms = capri_ms(region)
     syn, rev, pmp, oth = [], [], [], []
     for opt, v in sorted((shares or {}).items()):
-        if opt == _MANURE_OPTION or not v or float(v) <= 0.0:
+        if opt in _MANURE_OPTIONS or not v or float(v) <= 0.0:
             continue
         r_r, r_ms = rows.get((region, opt)), rows.get((ms, opt))
         syn.append((_col(r_r, "costParLin"), _col(r_ms, "costParLin"), _col(r_r, "costParSqr"),
@@ -74,6 +76,33 @@ def manure_inhibitor_items(region, share, nman_saving, N_manure_t, rows) -> dict
     rev = [(0.0, _col(r_ms, "revenue"), v)]
     pmp = [(0.0, 0.0, 0.0, _col(r_ms, "pmpParSqr"), v)]
     oth = [(float(nman_saving or 0.0), 0.0, v)]
+    kg = float(N_manure_t or 0.0) * 1000.0
+    return {"mitiI": p_ghgMiti_emisAll_cost_GainsTechFert([], 0.0, [], man, kg, oth) / 1000.0,
+            "mitiO": p_ghgMiti_emisAll_revenue_GainsTechFert([], 0.0, [], rev, kg, oth) / 1000.0,
+            "mitiPmp": p_ghgMiti_emisAll_pmpcost_GainsTechFert([], 0.0, [], pmp, kg, oth) / 1000.0}
+
+
+def manure_options_items(region, shares, nman_saving, N_manure_t, rows) -> dict:
+    """The options on applied manure (CAPRI's GainsTechFert on targFertMan: the inhibitor on manure NITR_INH_MAN and
+    fertiliser timing on manure FERTTIME_MAN) of a region's solution: cost, revenue and PMP cost in EUR 1000 on the
+    manure N applied, CAPRI's per-crop statements summed over the crops, the options together (their manure N base's
+    factor 1 + sum NMAN v_miti, sol_simy.gms l. 1094-1126). shares: SupplyResult.fert_tech_shares; nman_saving:
+    {option: othImpact NMAN} (the inhibitor's, timing's 0); N_manure_t, rows: as manure_inhibitor_items's. The data
+    row is the member state's NITR_INH or FERTTIME, as the model's blocks take them (supply/abatement.py
+    _manure_inhibitor_params, supply/manure_timing.py)."""
+    ms = capri_ms(region)
+    man, rev, pmp, oth = [], [], [], []
+    for opt, row_opt in sorted(_MANURE_OPTIONS.items()):
+        v = float((shares or {}).get(opt, 0.0) or 0.0)
+        if not v > 0.0:
+            continue
+        r_ms = rows.get((ms, row_opt))
+        man.append((0.0, _col(r_ms, "costParLin"), 0.0, _col(r_ms, "costParSqr"), v))
+        rev.append((0.0, _col(r_ms, "revenue"), v))
+        pmp.append((0.0, 0.0, 0.0, _col(r_ms, "pmpParSqr"), v))
+        oth.append((float((nman_saving or {}).get(opt, 0.0) or 0.0), 0.0, v))
+    if not man:
+        return {"mitiI": 0.0, "mitiO": 0.0, "mitiPmp": 0.0}
     kg = float(N_manure_t or 0.0) * 1000.0
     return {"mitiI": p_ghgMiti_emisAll_cost_GainsTechFert([], 0.0, [], man, kg, oth) / 1000.0,
             "mitiO": p_ghgMiti_emisAll_revenue_GainsTechFert([], 0.0, [], rev, kg, oth) / 1000.0,

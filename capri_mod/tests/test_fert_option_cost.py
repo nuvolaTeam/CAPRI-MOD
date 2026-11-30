@@ -60,7 +60,7 @@ def test_manure_inhibitor_cost_on_capris_base():
     # with the fertilisation block's N pool: the cost waits for it (_fert_block adds it on the pool)
     nlp, X, obj = block({"mni": dict(mni), "npk": {"nutrients": {"N": {}}}})
     assert nlp._mni_cost_pending is not None and float(ca.DM(obj)) == 0.0
-    s_m, S0m, slope_m, nman_m = nlp._mni_cost_pending[:4]
+    s_m, S0m, slope_m, nman_m = nlp._mni_cost_pending[0][:4]
     assert (S0m, slope_m, nman_m) == (12.0, 30.0, 0.11)
     # without it: on the excreted manure N (80 t per unit x the level, kt), the former form
     nlp2, X2, obj2 = block({"mni": dict(mni)})
@@ -108,3 +108,14 @@ def test_manure_inhibitor_nman_restriction_and_shadow_value():
     # within the band: ((x + m) / a - 1) ** e
     assert othImpact_NMAN_restMitFert(nman, 1.0, 0.1, 1.05, 1.1) == pytest.approx((1.1 / 1.05 - 1.0) ** 1.1)
     assert p_manureShadVal(1161.308188, 0.422861) == pytest.approx(1161.308188 * 0.422861)
+
+
+def test_emicalmin_takes_capris_othimpact():
+    """CAPRI's EmiCalmin (envind/ghgMiti.gms l. 936-944) multiplies the base mineral N losses by the option's othImpact,
+    the literature effect with its N saving taken out, 1 - (1 - lit)(1 + NMIN) (l. 552-555), not by the literature effect
+    itself (KNOWN_ISSUES K229): NL410000's nitrification inhibitor, CAPRI's 2030 reference 0.0019566 (res_greendeal_refpol_
+    endotech_all_ini_21730.gdx, p_ghgMiti othImpact EmiCalMin), 0.0048 with the literature effect."""
+    from capri_mod.supply.regional_supply.region_build import RegionBuildBlock as _RB
+    em = _RB._emi_cal_min(None, "NL410000", "NL410000", "NITR_INH", 0.08919350686224786)
+    assert em == pytest.approx(0.001956625851024182, rel=1e-9)
+    assert _RB._emi_cal_min(None, "NL410000", "NL410000", "NITR_INH") > 0.0045      # NMIN 0: the literature effect

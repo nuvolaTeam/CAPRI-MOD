@@ -255,10 +255,21 @@ class CalibrationBlock:
         # zero (equations/ghgmiti.py pmpParlin_fertTech_DEP30: CAPRI's relSubs0 x costParLin left at the base,
         # KNOWN_ISSUES K196)
         from capri_mod.supply.equations.ghgmiti import pmpParlin_fertTech_DEP30
+        from capri_mod.settings import current as _st_cal
+        capri_cal = str(_st_cal().get("supply.fert_option_cal")) == "capri"
         fa = self.abat.get("fert") if getattr(self, "abat", None) else None
         if fa:
             for k, t in enumerate(fa["techs"]):
                 j = fa["off"] + k
+                if capri_cal:
+                    # CAPRI's beta with the N saved at the notional price (equations/ghgmiti.py pmpParlin_fertTechNoSD,
+                    # pmpParlin_fertTechSD; region_build._fert_techs' beta_out): the option leaves its initial share
+                    # where the model's own value of N is above that price, as CAPRI's reference run's do
+                    b_ = (fa.get("beta_capri") or {}).get(t[0])
+                    if b_ is not None:
+                        dabat[("fert", t[0])] = float(b_)
+                    res[j] = 0.0
+                    continue
                 den = getattr(self, "_fert_tech_base", 0.0)
                 if getattr(self, "_fert_tech_P", None) and self.fert and "N" in self.fert:
                     fbN = self.fert["N"]
@@ -295,13 +306,20 @@ class CalibrationBlock:
                     # where the share is held (the Green Deal's catch crops then cost their input cost, as CAPRI's)
                     dabat[("catc_ref",)] = 0.0 if fixed else -r_ref / cc_["uaa"]
             res[j] = 0.0
-        ma = self.abat.get("mni") if getattr(self, "abat", None) else None
-        if ma:
+        # the options on applied manure (the inhibitor on manure "mni", fertiliser timing on manure "mto"): the same rule
+        # per option, on the manure N pool at the calibration point
+        for k_ in ("mni", "mto"):
+            ma = self.abat.get(k_) if getattr(self, "abat", None) else None
+            if not ma:
+                continue
             j = ma["off"]
             den = getattr(self, "_mni_base", 0.0)
-            b_ = pmpParlin_fertTech_DEP30(float(ma["S0"]), res[j] / den, True) if den > 0 else None
+            if capri_cal and ma.get("beta_capri") is not None:
+                b_ = float(ma["beta_capri"])        # CAPRI's beta (pmpParlin_fertTechNoSD with NMAN, p_manureShadVal)
+            else:
+                b_ = pmpParlin_fertTech_DEP30(float(ma["S0"]), res[j] / den, True) if den and den > 0 else None
             if b_ is not None:
-                dabat[("mni",)] = b_
+                dabat[(k_,)] = b_
             res[j] = 0.0
         # the tillage options: CAPRI's first-order condition at the initial share, costParLin - costsaving0 - Subs0 +
         # pmpParLin + pmpParSqr m0 = 0 (envind/tillage.gms l. 834-842), with the model's own marginal value of the
@@ -346,9 +364,10 @@ class CalibrationBlock:
                     dabat[(_k,)] = pmpParlin_fertTech_DEP30(float(_o["subs0"]), res[j] / float(_o["area0"]), True)
                 res[j] = 0.0
         # the urea substitution: CAPRI's calibration has no saving of N in it (ammo_tech.gms l. 3100-3107, no
-        # costsavings0 for it, l. 3366-3379), so its linear term Subs0 is kept; only where the model's own value of the
-        # N it keeps would move the base off zero is the term raised to it (an option at zero with a positive reduced
-        # cost stays as it is)
+        # costsavings0 for it, l. 3366-3379), so its linear term Subs0 is kept. With supply.fert_option_cal = "capri"
+        # that is all (CAPRI's form: the option leaves zero at the base where the model's own value of the N it keeps
+        # is above Subs0, as CAPRI's own reference run moves it); with "model" the term is raised where the model's own
+        # value would move the base off zero (an option at zero with a positive reduced cost stays as it is; DEP-30)
         ur_ = self.abat.get("urea") if getattr(self, "abat", None) else None
         if ur_:
             j = ur_["off"]
@@ -356,19 +375,25 @@ class CalibrationBlock:
             if self.fert and "N" in self.fert:
                 fbN = self.fert["N"]
                 den = float(xb[fbN["off_P"]]) * fbN["Pscale"] / 1000.0          # base N purchases, kt
-            b_ = pmpParlin_fertTech_DEP30(float(ur_["subs0"]), res[j] / den, False) if den > 0 else None
+            b_ = pmpParlin_fertTech_DEP30(float(ur_["subs0"]), res[j] / den, False) if den > 0 and not capri_cal \
+                else None
             if b_ is not None:
                 dabat[("urea",)] = b_
             res[j] = 0.0
         # the legume share: CAPRI's linear term is Subs0 plus p_fertCostGains, the value of the N need it removes at the
-        # member state's mineral N price (envind/leg_share.gms l. 53-73), so its first-order condition at zero is Subs0
-        # at that notional value; the model leaves Subs0 there with its own value of the N need and fixation
-        # (DEP-30's rule): the residual per ha of OFAR
+        # member state's mineral N price (envind/leg_share.gms l. 53-73; abatement._legsh_spec "fcg"), so its
+        # first-order condition at zero is Subs0 at that notional value. With supply.fert_option_cal = "capri" the
+        # model adds p_fertCostGains as CAPRI does; with "model" it leaves Subs0 at zero with its own value of the N need
+        # and fixation (DEP-30's rule): the residual per ha of OFAR
         lg_ = self.abat.get("legsh") if getattr(self, "abat", None) else None
         if lg_:
             j = lg_["off"]
             den = float(lg_["x0"])
-            if den > 0:
+            if capri_cal:
+                if lg_.get("fcg") is None:
+                    raise KeyError("the legume share's p_fertCostGains (legsh_option.csv fert_cost_gains) is missing")
+                dabat[("legsh",)] = float(lg_["fcg"])
+            elif den > 0:
                 dabat[("legsh",)] = pmpParlin_fertTech_DEP30(float(lg_["subs0"]), res[j] / den, True)
             res[j] = 0.0
         # the pesticide applications' first-order conditions at the base (scaled variables): a check of the pesticide

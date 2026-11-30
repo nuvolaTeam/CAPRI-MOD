@@ -13,15 +13,19 @@ from __future__ import annotations
 
 
 class NoxBlock:
-    def _cascade_animals(self, region, acts, ms, wc, initial=False, fert_mrun=0.0, buff=1.0):
+    def _cascade_animals(self, region, acts, ms, wc, initial=False, fert_mrun=0.0, buff=1.0, fert_appl=None):
         """[(animal, level, t N excreted, [(weight, losses, shares, effects)])]: each animal's sub-activities through
         CAPRI's cascade (n_flow.py losses, CAPRI's v_emiLoss) at the current option shares ms (or the initial shares),
         the winter cover share wc (RUNSURFN_, APPLN_) and the buffer strips' factor buff (buff_factors); the weight of
         a sub-activity is its manure N's; animals without cascade data are left out. Moved from nitrogen.py
-        _leach_animals on 29 November 2026, unchanged, so that the NOx and the leaching take one pass."""
+        _leach_animals on 29 November 2026, unchanged, so that the NOx and the leaching take one pass. fert_mrun,
+        fert_appl: the options on applied manure's terms (manure_option_terms): the runoff term in RUNSURFN_'s and
+        APPLN_'s runoff factor (l. 3283-3286, 3309-3312; until 30 November 2026 in RUNSURFN_'s alone) and APPLN_'s
+        application terms by gas (l. 3319-3326)."""
         from capri_mod.supply import ammonia_techs as _at
         from capri_mod.supply.equations.supply_model import n_flow as _nf
         out = []
+        self._manure_n2o_tech(region)                 # loads CAPRI's sub-activities (ammonia_tech_model.csv)
         tm = (getattr(self.par, "amm_tm", None) or {}).get(region, {})
         for a_ in ANIMALS:
             x_ = float(acts.get(a_, 0.0) or 0.0)
@@ -29,20 +33,54 @@ class NoxBlock:
             if x_ <= 0 or not subs or any(_at.cascade_data(sb) is None for sb in subs):
                 continue
             n_a = self._n_excretion(region, a_) * x_ * 1000.0 / 1e3          # kg/head x 1000 heads -> t N
-            sh = {t: v for (aa, t), v in (ms or {}).items() if aa == a_}
+            sh = {k[1]: v for k, v in (ms or {}).items() if len(k) == 2 and k[0] == a_}
             items = []
             for sb in subs:
                 w = float(sb["w"]) * float(sb.get("mrel", 1.0) or 1.0)
                 s_ = {t["tech"]: t["ini"] for t in sb["techs"]}
                 if not initial:
-                    s_ = {t_: sh.get(t_, v_) for t_, v_ in s_.items()}
+                    # the sub-activity's own shares where the solution has them (CAPRI's v_Miti per MAACT), else the
+                    # animal's (the sub-activities' weighted mean)
+                    s_ = {t_: (ms or {}).get((a_, sb["key"], t_), sh.get(t_, v_)) for t_, v_ in s_.items()}
                 f, rsurf, eff = _at.cascade_data(sb)
                 m = 1.0 - param("WINTERCOV_NO3_REDUCTION") * wc - fert_mrun
-                L = _nf.losses(f, rsurf, s_, eff, m_runsurf=(m, buff),
-                               m_appl_run=(1.0 - param("WINTERCOV_NO3_REDUCTION") * wc) * buff)
+                L = _nf.losses(f, rsurf, s_, eff, m_runsurf=(m, buff), m_appl_run=m * buff, fert_appl=fert_appl)
                 items.append((w, L, s_, eff))
             out.append((a_, x_, n_a, items))
         return out
+
+    def manure_option_terms(self, region, supply_result):
+        """The options on applied manure at a solution (the inhibitor on manure NITR_INH_MAN, fertiliser timing on
+        manure FERTTIME_MAN; SupplyResult.fert_tech_shares) for the cascade: (sum_o s_o othImpact_o NO3MRUN, {gas: sum_o
+        s_o othImpact_o <gas>APP}, sum_o s_o othImpact_o NO3MLEA), othImpact = 1 - (1 - lit)(1 + NMAN) (envind/
+        ghgMiti.gms l. 557-565, NMAN SupplyResult.fert_nmin's: the inhibitor's, timing's 0)."""
+        from capri_mod.supply import n_leaching as _nl
+        from capri_mod.supply.supply_module import fert_side_value as _fsv
+        fs = getattr(supply_result, "fert_tech_shares", None) or {}
+        nmin = getattr(supply_result, "fert_nmin", None) or {}
+        mrun, mlea, appl = 0.0, 0.0, {"NH3": 0.0, "NOX": 0.0, "N2O": 0.0}
+        for tech in ("NITR_INH_MAN", "FERTTIME_MAN"):
+            s_ = float(fs.get(tech, 0.0) or 0.0)
+            if not s_ > 0:
+                continue
+            nm = float(nmin.get(tech, 0.0) or 0.0)
+            oi = lambda item: 0.0 if _fsv(region, tech, item) is None else _nl.fert_effect(_fsv(region, tech, item), nm)
+            mrun += s_ * oi("NO3MRUN")
+            mlea += s_ * oi("NO3MLEA")
+            for g in appl:
+                appl[g] += s_ * oi(f"{g}APP")
+        return mrun, appl, mlea
+
+    @staticmethod
+    def _option_shares(supply_result) -> dict:
+        """The ammonia options' shares of a solution for the cascade's pass: {(animal, option): the sub-activities'
+        weighted mean} (manure_tech_shares) and {(animal, sub-activity, option): the sub-activity's share} (amm_subs,
+        where the solution has them)."""
+        ms = dict(getattr(supply_result, "manure_tech_shares", None) or {})
+        for (a_, key), d in (getattr(supply_result, "amm_subs", None) or {}).items():
+            for t_, v in (d.get("techs") or {}).items():
+                ms[(a_, key, t_)] = float(v[0])
+        return ms
 
     def _inhibitor_factor(self, region, shares, nmin, item):
         """The nitrification inhibitor's factor on an emission of mineral N (fert_side_effects.csv's item, as
@@ -63,6 +101,34 @@ class NoxBlock:
         w = (s / (1.0 + nm)) / (s / (1.0 + nm) + 1.0 - s)
         from capri_mod.supply.equations.ghgmiti import p_ghgMiti_othImpact_mitisyn       # ghgMiti.gms l. 552-555
         return p_ghgMiti_othImpact_mitisyn(lit, nm, w)
+
+    def manure_cascade_shares(self, region, acts, supply_result=None, initial=False):
+        """{animal: {(gas, stage): share of the excreted manure N}} through CAPRI's loss cascade at the solution's
+        option shares (or CAPRI's initial shares), winter cover, the options on applied manure and buffer strips: the
+        animal's sub-activities weighted by their manure N (v_emiLoss of HOUSN_, STORN_, APPLN_, GRAZN_; n_flow.py
+        losses). Gases N2O, NH3, NOX; stages Hous, Stor, Appl, Graz; and ("N", "RunHous"), the housing runoff (RUNHOUSN_,
+        the accounts' indirect N2O of gases.gms l. 751-752, KNOWN_ISSUES K226). None without the cascade's data for the
+        region."""
+        from capri_mod.supply import n_cascade as _nc, n_leaching as _nl
+        rs = _nl.capri_region(region)
+        g = _nc.load()[1].get(rs) if rs else None
+        if not g:
+            return None
+        _wc0, wc1 = self._winter_cover_now(region, supply_result)
+        # the options on applied manure at the solution, none at CAPRI's initial shares (IniShare 0)
+        mrun, appl, _ = self.manure_option_terms(region, supply_result) if not initial else (0.0, None, 0.0)
+        bf = self.buff_factors(region, supply_result)
+        ms = self._option_shares(supply_result)
+        out = {}
+        for a_, _x, _n, items in self._cascade_animals(region, acts, ms, _wc0 if initial else wc1, initial=initial,
+                                                        fert_mrun=mrun, buff=bf["man"][1], fert_appl=appl):
+            W = sum(w for w, *_ in items)
+            if not W > 0:
+                continue
+            out[a_] = {(gas, st): sum(w * L[(gas, st)] for w, L, *_ in items) / W
+                       for gas in ("N2O", "NH3", "NOX") for st in ("Hous", "Stor", "Appl", "Graz")}
+            out[a_][("N", "RunHous")] = sum(w * L[("N", "RunHous")] for w, L, *_ in items) / W
+        return out
 
     def compute_nox(self, region, acts, nb, supply_result=None):
         """CAPRI's NOx from agriculture at a solution, kt NOx-N (air_water.py NOXMAN_, NOXTOT_min, NOXTOT_):
@@ -87,17 +153,12 @@ class NoxBlock:
         _wc0, wc1 = self._winter_cover_now(region, supply_result)
         fs = getattr(supply_result, "fert_tech_shares", None) or {}
         nmin = getattr(supply_result, "fert_nmin", None) or {}
-        s_nim = float(fs.get("NITR_INH_MAN", 0.0) or 0.0)
-        e_mrun = 0.0
-        if s_nim:
-            from capri_mod.supply.supply_module import fert_side_value as _fsv
-            v_ = _fsv(region, "NITR_INH_MAN", "NO3MRUN")
-            e_mrun = 0.0 if v_ is None else _nl.fert_effect(v_, nmin.get("NITR_INH_MAN", 0.0))
+        mrun, appl, _ = self.manure_option_terms(region, supply_result)
         bf = self.buff_factors(region, supply_result)
-        ms = getattr(supply_result, "manure_tech_shares", None) or {}
+        ms = self._option_shares(supply_result)
         man = app = gra = 0.0
-        for a_, x_, _n, items in self._cascade_animals(region, acts, ms, wc1, fert_mrun=s_nim * e_mrun,
-                                                        buff=bf["man"][1]):
+        for a_, x_, _n, items in self._cascade_animals(region, acts, ms, wc1, fert_mrun=mrun, buff=bf["man"][1],
+                                                        fert_appl=appl):
             W = sum(w for w, *_ in items)
             if not W > 0:
                 continue

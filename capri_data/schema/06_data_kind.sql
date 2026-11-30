@@ -102,6 +102,7 @@ INSERT INTO data_kind VALUES
   ('capri_data/2017/environment/livestock_manure_n_coef.csv', 'coefficients', 'by file: emission, loss and nutrient factors'),
   ('capri_data/2017/environment/livestock_manure_p_coef.csv', 'coefficients', 'by file: emission, loss and nutrient factors'),
   ('capri_data/2017/environment/livestock_n_export_coef.csv', 'coefficients', 'by file: emission, loss and nutrient factors'),
+  ('capri_data/baselines/capri_greendeal_ref/1730/environment/leaching_row_share_nman_2030.csv', 'coefficients', 'by file: CAPRI''s 2030 coefficients (per ha, per t, shares, factors)'),
   ('capri_data/baselines/capri_greendeal_ref/1730/environment/luc_priors_2030.csv', 'coefficients', 'by file: CAPRI''s 2030 coefficients (per ha, per t, shares, factors)'),
   ('capri_data/baselines/capri_greendeal_ref/1730/environment/luc_2030.csv', 'coefficients', 'by file: CAPRI''s 2030 coefficients (per ha, per t, shares, factors)'),
   ('capri_data/baselines/capri_greendeal_ref/1730/environment/manure_housing_losses_2030.csv', 'coefficients', 'by file: CAPRI''s 2030 coefficients (per ha, per t, shares, factors)'),

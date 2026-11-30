@@ -885,17 +885,17 @@ class NitrogenBlock:
             w1 = float(cv["cascade_share"])         # the share the loss cascade takes (fixed in the Green Deal group, K170)
         return w0, w1
 
-    def _leach_animals(self, region, acts, ms, wc, initial=False, fert_mrun=0.0, buff=1.0):
+    def _leach_animals(self, region, acts, ms, wc, initial=False, fert_mrun=0.0, buff=1.0, fert_appl=None):
         """Per animal (t N excreted, RunSurf, GasRunTot, sum over the application options of no3mlea x share) through
         CAPRI's cascade at the current option shares ms (or the initial shares), the sub-activities weighted by their
         manure N; animals without cascade data are left out. buff: the buffer strips' factor of RUNSURFN_ and APPLN_
-        (buff_factors)."""
+        (buff_factors); fert_mrun, fert_appl: the options on applied manure's terms (nox.py manure_option_terms)."""
         from capri_mod.supply.n_leaching import APPL
         out = []
         # the cascade's pass (nox.py _cascade_animals, shared with the NOx account), accumulated in the order of
         # this method until 29 November 2026
         for _a, _x, n_a, items in self._cascade_animals(region, acts, ms, wc, initial=initial, fert_mrun=fert_mrun,
-                                                       buff=buff):
+                                                       buff=buff, fert_appl=fert_appl):
             W = RS = GR = AG = 0.0
             for w, L, s_, eff in items:
                 W += w
@@ -942,17 +942,20 @@ class NitrogenBlock:
             return 0.0 if v is None else _nl.fert_effect(v, nm)
         e_slea = _eff("NITR_INH", "NO3SLEA", nmin.get("NITR_INH", 0.0))
         e_srun = _eff("NITR_INH", "NO3SRUN", nmin.get("NITR_INH", 0.0))
-        e_mlea = _eff("NITR_INH_MAN", "NO3MLEA", nmin.get("NITR_INH_MAN", 0.0))
-        e_mrun = _eff("NITR_INH_MAN", "NO3MRUN", nmin.get("NITR_INH_MAN", 0.0))
+        # the options on applied manure (the inhibitor on manure, fertiliser timing on manure): sum_o s_o othImpact_o
+        # of NO3MRUN, the application gases and NO3MLEA (nox.py manure_option_terms)
+        man_mrun, man_appl, man_mlea = self.manure_option_terms(region, supply_result)
         # mineral N: CAPRI's NETF losses (GASTOTNETF_, RUNTOTNETF_ with winter cover and the inhibitor's NO3SRUN)
         M = float(nb.get("n_mineral_input", 0.0) or 0.0)
         bf = self.buff_factors(region, supply_result)
         nf = _nf.netf(g, float(g.get("run_surf", 0.0)),
                       m_run=(1.0 - param("WINTERCOV_NO3_REDUCTION") * wc1 - s_ni * e_srun) * bf["syn"][1])
-        ms = getattr(supply_result, "manure_tech_shares", None) or {}
-        an1 = self._leach_animals(region, acts, ms, wc1, fert_mrun=s_nim * e_mrun, buff=bf["man"][1])
+        ms = self._option_shares(supply_result)
+        an1 = self._leach_animals(region, acts, ms, wc1, fert_mrun=man_mrun, buff=bf["man"][1], fert_appl=man_appl)
         an0 = self._leach_animals(region, acts, ms, wc0, initial=True, buff=bf["man"][0])
-        man_net = float(nb.get("n_manure_applied", 0.0) or 0.0)
+        # the manure applied as the NLP's pool (ManureNPK_ with ManureNPK_ammKept): the balance's, plus the N the options
+        # keep through the cascade (ev.n_kept_last: the ammonia options and those on applied manure, _amm_record)
+        man_net = float(nb.get("n_manure_applied", 0.0) or 0.0) + float(getattr(self.ev, "n_kept_last", 0.0) or 0.0)
         # CAPRI's nminInputSh_ and nmanInputSh_ (n_surplus.py): the mineral N kept and the manure applied over the N input
         nmin_kept = M * (1.0 - nf["GasRunTot"])
         den = _ns.nminInputSh_den(nmin_kept, man_net, float(nb.get("n_crop_residues", 0.0) or 0.0)
@@ -961,7 +964,7 @@ class NitrogenBlock:
         nman_sh = _ns.nmanInputSh_(man_net, den)
 
         # LEACHN_'s first factor with AMMOAGG_'s v_ammoAppLeaAgg, now and at CAPRI's initial shares (n_flow.py)
-        b_now = _nf.LEACHN_B1(wc1, _nf.AMMOAGG_(an1), nmin_sh, nman_sh, s_ni * e_slea, s_nim * e_mlea)
+        b_now = _nf.LEACHN_B1(wc1, _nf.AMMOAGG_(an1), nmin_sh, nman_sh, s_ni * e_slea, man_mlea)
         b_ini = _nf.LEACHN_B1(wc0, _nf.AMMOAGG_(an0))
         L = _nl.share(rs, b_now, b_ini)
         if L is None:

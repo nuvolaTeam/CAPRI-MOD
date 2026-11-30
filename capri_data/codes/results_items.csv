@@ -30,6 +30,9 @@ environmental,ghg_manure_n2o_tech,rows,,,,,
 environmental,ghg_non_co2,rows,,,,,
 environmental,ghg_residue_n2o,rows,ImpactGwp,N2OCRO,,kt CO2-eq,"reports/def_indic.gms l. 68: DATA(R,'ImpactGwp',GHGS) = DATA(R,'Impact',GHGS) x p_globWarmPot (the model's GWP_CH4 25, GWP_N2O 298 are CAPRI's: model_parameters.csv); the model's N2O_CRO, CAPRI's gases.gms N2OCRO (environmental_module.py)"
 environmental,ghg_rice_ch4,rows,ImpactGwp,CH4RIC,,kt CO2-eq,"reports/def_indic.gms l. 68: DATA(R,'ImpactGwp',GHGS) = DATA(R,'Impact',GHGS) x p_globWarmPot (the model's GWP_CH4 25, GWP_N2O 298 are CAPRI's: model_parameters.csv); the model's CH4_RIC, CAPRI's GWPCH4RIC_ (environmental/ghg.py)"
+environmental,ghg_rows_n2oamm,rows,,,,kt CO2-eq,"of ghg_indirect_n2o, the part the regional NLP's row holds with supply.ghg_tax_form capri_rows: GWPN2OAMM_'s manure term on the loss cascade's NH3 and NOx (supply/supply_model.gms l. 3776-3793; environmental_module.py, regional_nlp/gwp_rows.py); 0 in the reference_shares form"
+environmental,ghg_rows_n2olea,rows,,,,kt CO2-eq,"of ghg_leaching_n2o and ghg_manure_n2o, the part the regional NLP's row holds with supply.ghg_tax_form capri_rows: GWPN2OLEA_ (supply/supply_model.gms l. 3819-3915): the accounts' leaching N2O and the housing runoff's leaching part of the manure N2O (environmental_module.py, regional_nlp/gwp_rows.py); in the reference_shares form the leaching N2O only"
+environmental,ghg_rows_n2oman,rows,,,,kt CO2-eq,"of ghg_manure_n2o, the part the regional NLP's rows hold with supply.ghg_tax_form capri_rows: GWPN2OMAN_ + GWPN2OAPP_ + GWPN2OGRA_ on the loss cascade (supply/supply_model.gms l. 3626-3702; environmental_module.py, regional_nlp/gwp_rows.py); 0 in the reference_shares form"
 environmental,ghg_soil_n2o,rows,,,,,
 environmental,ghg_total,rows,,,,,
 environmental,ghg_urea,rows,,,,,
@@ -202,6 +205,7 @@ supply,feed_dm,rows,,,,,
 supply,feed_lin,rows,,,,EUR per head,"the feed value per head the herd's linear term leaves out (DEP-13 step 3: CAPRI's LINEAR_ has no feed, supply_model.gms l. 4752-4763); the income's base feed term"
 supply,feed_price,rows,,,,EUR per kg,"the solved feed's value per kg in the income report: tradable feeds at the solve's prices, fodder at the ration's value (CAPRI's TOIN at the solution, reports/calc_inc_indic.gms l. 34-37, the feed of reports/sol_simy.gms l. 254-257)"
 supply,feed_t,rows,,,,,
+supply,gwp_rows,rows,,,,kt CO2-eq,"CAPRI's GWP rows evaluated at the regional solution with supply.ghg_tax_form capri_rows (v_CO2EquEmis per row, supply/supply_model.gms GWPCH4ENT_ ...)"
 supply,fodder_duals,rows,,,,EUR per t,"the fodder balances' duals not clipped at 0, CAPRI's PSHW (the dual of SUPBAL_ for the fodder, reports/sol_simy.gms l. 737-757)"
 supply,fert_dist_mode_crops,rows,,,,,
 supply,fert_dist_model,rows,,,,,

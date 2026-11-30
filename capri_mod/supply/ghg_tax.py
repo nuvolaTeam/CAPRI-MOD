@@ -43,8 +43,18 @@ from capri_mod.data.definitions import capri_ms
 def _ghg_total(env, res) -> float:
     """CAPRI's GGWP, the tax base: CH4 + N2O + CO2 from liming (supply_model.gms GWPTOT_, GWPCO2_ - CO2 from urea
     is reported, not taxed)."""
+    return _ghg_parts(env, res)[0]
+
+
+def _ghg_parts(env, res):
+    """(GGWP, its enteric CH4, its manure N2O and indirect N2O on the loss cascade, its leaching N2O with the housing
+    runoff's) of the accounts at a result, kt CO2-eq: the last three are the parts the regional NLP's own rows hold with
+    supply.ghg_tax_form "capri_rows" (regional_nlp/gwp_rows.py: GWPCH4ENT_; GWPN2OMAN_, GWPN2OAPP_, GWPN2OGRA_ and
+    GWPN2OAMM_'s manure term; GWPN2OLEA_)."""
     ind = env.compute_indicators(res)
-    return float(ind.ghg_ggwp)
+    return (float(ind.ghg_ggwp), float(ind.ghg_enteric),
+            float(getattr(ind, "ghg_rows_n2oman", 0.0)) + float(getattr(ind, "ghg_rows_n2oamm", 0.0)),
+            float(getattr(ind, "ghg_rows_n2olea", 0.0)))
 
 
 def _enteric_per_t_dm(env, region: str, animal: str) -> Optional[Dict[str, float]]:
@@ -68,14 +78,32 @@ def ghg_coefficients(env, region: str, res, rations: Optional[dict]) -> dict:
     Returns {"act": {activity: e}, "grass": e, "dairy": e, "cattle": {animal: e}, "genet": {(animal, option): e},
     "hist": {class: e}, "feed": {(animal, feed): e per t fresh matter of a flexible feed}, "pest": {crop: e per ha and
     unit of the yield factor (pest_yield_coefficients)}}."""
-    out = {"act": {}, "grass": 0.0, "dairy": 0.0, "cattle": {}, "genet": {}, "hist": {}, "feed": {}, "pest": {}}
-    g0 = _ghg_total(env, res)
+    out = {"act": {}, "grass": 0.0, "dairy": 0.0, "cattle": {}, "genet": {}, "hist": {}, "feed": {}, "pest": {},
+           # the enteric CH4's part of each coefficient (the accounts' item by the same differences) and the data of
+           # the NLP's GWPCH4ENT_ row (supply.ghg_tax_form "capri_rows"): the feeds' CO2-eq per t of dry matter of the
+           # cattle, the tier-1 CH4 per head x GWP of the others, the fixed feeds' CO2-eq per head
+           "ent": {"act": {}, "dairy": 0.0, "cattle": {}, "genet": {}, "hist": {}},
+           "ent_dm": {}, "ent_head": {}, "fixed_ent": {},
+           # the manure N rows' part (the same differences of the accounts' cascade items) of the activities', the
+           # split and genetics columns' ("dairy", "cattle", "genet") and the ammonia options' coefficients, per unit
+           # and per unit of M (share x heads)
+           "man": {"act": {}, "mtech": {}},
+           # GWPN2OLEA_'s part (the accounts' leaching N2O and the housing runoff's, the same differences)
+           "lea": {"act": {}, "mtech": {}}}
+    g0, e0, n0, l0 = _ghg_parts(env, res)
     acts = res.activities
+    _ent_last = [0.0]
+    _man_last = [0.0]
+    _lea_last = [0.0]
 
     def diff(mutate, h):
         r1 = copy.copy(res)
         mutate(r1, h)
-        return (_ghg_total(env, r1) - g0) / h
+        g1, e1, n1, l1 = _ghg_parts(env, r1)
+        _ent_last[0] = (e1 - e0) / h
+        _man_last[0] = (n1 - n0) / h
+        _lea_last[0] = (l1 - l0) / h
+        return (g1 - g0) / h
 
     for a in acts.index:
         x = float(acts.get(a, 0.0) or 0.0)
@@ -85,10 +113,16 @@ def ghg_coefficients(env, region: str, res, rations: Optional[dict]) -> dict:
             r1.activities = acts.copy()
             r1.activities[a] = float(acts[a]) + h_
         out["act"][a] = diff(m, h)
+        out["ent"]["act"][a] = _ent_last[0]
+        out["man"]["act"][a] = _man_last[0]
+        out["lea"]["act"][a] = _lea_last[0]
     for fld, key in (("dairy_low_shift", "dairy"),):   # (and the grassland split until 7 November 2026)
         def m(r1, h_, fld=fld):
             setattr(r1, fld, float(getattr(res, fld, 0.0) or 0.0) + h_)
         out[key] = diff(m, 0.01)
+        out["ent"][key] = _ent_last[0]
+        out["man"][key] = _man_last[0]
+        out["lea"][key] = _lea_last[0]
     for fld, key in (("cattle_shift", "cattle"), ("genetics_shift", "genet"), ("histosol_fallow", "hist")):
         base = dict(getattr(res, fld, None) or {})
         keys = set(base)
@@ -107,6 +141,9 @@ def ghg_coefficients(env, region: str, res, rations: Optional[dict]) -> dict:
                 d[k] = float(d.get(k, 0.0) or 0.0) + h_
                 setattr(r1, fld, d)
             out[key][k] = diff(m, 0.01)
+            out["ent"][key][k] = _ent_last[0]
+            out["man"].setdefault(key, {})[k] = _man_last[0]
+            out["lea"].setdefault(key, {})[k] = _lea_last[0]
     # CAPRI's ammonia options (the manure and ammonia accounts in every EU solve): manure N2O per unit of an animal's option share, through the accounts'
     # loss cascade (housing/storage and application N2O on the N left after NH3 losses), per 1000 heads - so per
     # unit of the regional model's M (share x heads). The NH3 kept and the mineral N it displaces are priced in the supply
@@ -117,6 +154,7 @@ def ghg_coefficients(env, region: str, res, rations: Optional[dict]) -> dict:
     except Exception:
         eff, s0 = {}, {}
     base_sh = dict(getattr(res, "manure_tech_shares", None) or {})
+    base_subs = dict(getattr(res, "amm_subs", None) or {})
     for a in set(eff or {}) | set(s0 or {}):
         x = float(acts.get(a, 0.0) or 0.0)
         if x <= 1e-6:
@@ -126,7 +164,18 @@ def ghg_coefficients(env, region: str, res, rations: Optional[dict]) -> dict:
                 d = dict(base_sh)
                 d[(a, t)] = float(d.get((a, t), (s0.get(a) or {}).get(t, 0.0)) or 0.0) + h_
                 r1.manure_tech_shares = d
+                # the sub-activities' own shares by the same step (the accounts' cascade takes them first)
+                sb = {}
+                for k_, v_ in base_subs.items():
+                    if k_[0] == a and t in (v_.get("techs") or {}):
+                        tt = dict(v_["techs"])
+                        tt[t] = (float(tt[t][0]) + h_,) + tuple(tt[t][1:])
+                        v_ = dict(v_, techs=tt)
+                    sb[k_] = v_
+                r1.amm_subs = sb
             out["mtech"][(a, t)] = diff(m, 0.01) / x
+            out["man"]["mtech"][(a, t)] = _man_last[0] / x
+            out["lea"]["mtech"][(a, t)] = _lea_last[0] / x
     out["pest"] = pest_yield_coefficients(res, diff)
     # cattle feeding: flexible feeds per t fresh matter on the feed columns; the fixed feeds per head on the animal
     for a, r in (rations or {}).items():
@@ -142,6 +191,14 @@ def ghg_coefficients(env, region: str, res, rations: Optional[dict]) -> dict:
                 fixed += e * float(r.x0[j]) / 1000.0                               # kg FM per head -> t
         if a in out["act"]:
             out["act"][a] += fixed
+        out["ent_dm"][a] = dict(e_dm)
+        out["fixed_ent"][a] = fixed
+    from capri_mod.environmental.environmental_module import ANIMALS as _AN, GWP_CH4 as _gwp
+    for a in _AN:
+        try:
+            out["ent_head"][a] = float(env._ch4_per_head("ent", region, a)) * _gwp      # kg CO2-eq per head
+        except Exception:
+            pass
     return out
 
 

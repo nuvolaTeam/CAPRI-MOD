@@ -119,11 +119,13 @@ class NLPFertilisationBlock:
             if nut == "N" and self.amm_kept is not None:
                 E = ManureNPK_ammKept(E, self.amm_kept)             # N the ammonia options keep (ManureNPK_)
             if nut == "N" and getattr(self, "_mni_cost_pending", None) is not None:
-                # CAPRI's GHG_Mit_Cost_ for the inhibitor on manure on its own base, ManureNPK x (1 + incEmiAppl) x
-                # (1 + NMAN s): the manure N pool E, at the tail (K183; until 19 November 2026 on the excreted N)
-                from capri_mod.supply.equations.supply_model.mitigation import GHG_Mit_Cost_targFertMan
-                s_m, S0m, slope_m, nman_m = self._mni_cost_pending[:4]
-                obj = obj + GHG_Mit_Cost_targFertMan(E, s_m, pv(S0m), pv(slope_m), pv(nman_m))
+                # CAPRI's GHG_Mit_Cost_ for the options on applied manure (the inhibitor on manure, fertiliser timing
+                # on manure) on their base, ManureNPK x (1 + incEmiAppl) x (1 + sum NMAN s): the manure N pool E, at
+                # the tail (K183; until 19 November 2026 on the excreted N)
+                from capri_mod.supply.equations.supply_model.mitigation import GHG_Mit_Cost_targFertMan_opts
+                pend_ = self._mni_cost_pending
+                obj = obj + GHG_Mit_Cost_targFertMan_opts(E, [p_[0] for p_ in pend_], [pv(p_[1]) for p_ in pend_],
+                                                          [pv(p_[2]) for p_ in pend_], [pv(p_[3]) for p_ in pend_])
                 _xb = np.asarray(self.xb, float)
                 self._mni_base = (sum(float(v_) * float(_xb[int(j_)]) for j_, v_ in d["E"] if int(j_) < len(_xb))
                                   + float(d.get("E_const", 0.0) or 0.0)) / 1000.0      # the pool at the base, kt
@@ -362,6 +364,7 @@ class NLPFertilisationBlock:
         if tn_ is not None or ur_ is not None or bs_ is not None:
             used = True
         if not used:
+            self.netf_L = (None, None)
             return None
         bs_ = bs_ or (1.0, 1.0)
         fr, rsurf = nf["fr"], float(nf["run_surf"])
@@ -374,6 +377,7 @@ class NLPFertilisationBlock:
         effM = NUTNED_availFactMine_opt(pv(float(d["eff"])), L1["GasRunTot"], pv(float(L0["GasRunTot"])))
         effC = NUTNED_availFactCRes_opt(pv(float(d["gc"]) / (1.0 - float(L0["N2O"]))), L1["N2O"])
         self.netf_eff = (effM, effC)
+        self.netf_L = (L1, L0)                 # the cascade of NETF at the options' shares and at the base (GWPN2OLEA_)
         return effM, effC
 
 
