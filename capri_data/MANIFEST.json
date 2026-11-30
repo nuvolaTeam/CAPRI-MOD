@@ -1761,7 +1761,8 @@
    "columns": 4,
    "units": "U_1000t",
    "read_by_model": [
-    "capri_mod/market/supply.py"
+    "capri_mod/market/supply.py",
+    "capri_mod/market/supply_fixings.py"
    ],
    "origin": {
     "nature": "capri",
@@ -2193,6 +2194,25 @@
     "builder": "build_noneu_market_supply_nq"
    },
    "catalogue_note": "CAPRI's MNL land supply coefficients p_bLu per non-EU market region (not re-checked)"
+  },
+  "capri_data/2017/market/noneu_market_prod.csv": {
+   "description": "The production of each product with a row in noneu_market_supply_nq at CAPRI's 2030 calibration point (Data_CAL PROD at CAL), for CAPRI's fixings of the small production cells (arm/set_start_val.gms l. 140-141; capri_mod/market/equations/set_start_val.py V_prodQuant_fixed); the land types left out (tools/build/build_noneu_market_supply_nq.py)",
+   "kind": "reference",
+   "vintage": "2030 calibration point",
+   "domain": "market",
+   "status": "live",
+   "rows": 1695,
+   "columns": 6,
+   "units": "U_1000t, U_1unit",
+   "read_by_model": [
+    "capri_mod/market/inputs.py",
+    "capri_mod/market/supply_fixings.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_noneu_market_supply_nq"
+   },
+   "catalogue_note": "CAPRI's production at CAL of the non-EU supply functions' products, for its fixings of the small production cells (arm/set_start_val.gms l. 140-141; tools/build/build_noneu_market_supply_nq.py) (not re-checked)"
   },
   "capri_data/2017/market/noneu_market_supply_nq.csv": {
    "description": "CAPRI's market supply functions of the non-EU market regions (ProdNQ_): p_hessNQSupp at CAL completed as arm/market1.gms, the land demand rows (x TCRP, FODFAL, FRUN) with their sign turned as arm/market1.gms l. 593, Data_CAL PPRI, INPE 2030 (tools/build/build_noneu_market_supply_nq.py; K54-3; the land market, MARKET_TRQ_PORT.md stage 7)",

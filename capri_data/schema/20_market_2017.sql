@@ -97,6 +97,25 @@ SELECT DISTINCT 'noneu x/capri_x', x || '/' || capri_x FROM noneu_market_supply_
 WHERE NOT EXISTS (SELECT 1 FROM model_commodities m WHERE m.code = n.x AND m.capri_code = n.capri_x)
   AND NOT (n.x IN ('TCRP', 'FODFAL', 'FRUN') AND n.x = n.capri_x);
 
+-- file: capri_data/2017/market/noneu_market_prod.csv
+CREATE TABLE noneu_market_prod (
+    trade_region VARCHAR NOT NULL REFERENCES model_trade_regions (code),
+    rms VARCHAR NOT NULL REFERENCES rms_to_rm (rms),
+    capri_x VARCHAR NOT NULL REFERENCES capri_xx1 (code),
+    x VARCHAR NOT NULL,                                   -- the model's commodity, or MILK (raw milk)
+    prod_kt DOUBLE NOT NULL,
+    rmssup INTEGER NOT NULL CHECK (rmssup IN (0, 1)),   -- 1: a CAPRI region with supply models (RMSSUP)
+    PRIMARY KEY (rms, capri_x)
+);
+COMMENT ON TABLE noneu_market_prod IS 'The production of each product with a row in noneu_market_supply_nq at CAPRI''s 2030 calibration point (Data_CAL PROD at CAL), for CAPRI''s fixings of the small production cells (arm/set_start_val.gms l. 140-141; capri_mod/market/equations/set_start_val.py V_prodQuant_fixed); the land types left out (tools/build/build_noneu_market_supply_nq.py)';
+INSERT INTO value_units VALUES
+  ('noneu_market_prod', 'prod_kt', 'U_1000t', 'capri', 'CAPRI''s PROD at CAL (1000 t)'),
+  ('noneu_market_prod', 'rmssup', 'U_1unit', 'builder', 'a flag: 1 for CAPRI''s regions with supply models (RMSSUP; their supply-model products re-bounded every loop, arm/simu_calibration_to_supply.gms l. 395-410)');
+
+-- rule: every production cell is a row of the supply functions
+SELECT 'noneu prod without a supply row' AS what, p.rms || '/' || p.capri_x AS code FROM noneu_market_prod p
+WHERE NOT EXISTS (SELECT 1 FROM noneu_market_supply_nq n WHERE n.rms = p.rms AND n.capri_x = p.capri_x);
+
 -- file: capri_data/2017/market/noneu_land_market.csv
 CREATE TABLE noneu_land_market (
     trade_region VARCHAR NOT NULL REFERENCES model_trade_regions (code),

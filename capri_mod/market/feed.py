@@ -260,7 +260,7 @@ class FeedMixin(MarketStateMixin):
             if region is not None and self.eu_region_of_ms(ms) != region:
                 continue
             k = float(bix.get((ms, b), 1.0)) * float((bulk_factor or {}).get((ms, b), 1.0))
-            q = np.asarray(self._feedblk_fn(d)(self._blk_ratios(d, price_ratio), k)[1]).ravel()
+            q = self._feed_fixed_q((ms, b), np.asarray(self._feedblk_fn(d)(self._blk_ratios(d, price_ratio), k)[1]).ravel())
             for c, x in zip(d["comm"], q):
                 if c:
                     out[c] = out.get(c, 0.0) + float(x)
@@ -268,6 +268,41 @@ class FeedMixin(MarketStateMixin):
                 dm_ = detail.setdefault(ms, {})
                 for p_, x in zip(d.get("prod") or (), q):
                     dm_[p_] = dm_.get(p_, 0.0) + float(x)
+        return out
+
+    def _feed_fixed_q(self, key, q):
+        """The bulk's feed use q (array over its products) with CAPRI's fixed cells at their level (sv.feed_fixed, set
+        by capri_feed_fixings at the solve's first evaluation; market.capri_small_cells); a NumPy array or, in the
+        market system's CasADi form (use_ad.py), an SX column. Records q at the evaluation (ev.feed_q_now)."""
+        fx = (self.sv.feed_fixed or {}).get(key)
+        if isinstance(q, np.ndarray):
+            if self.ev.feed_q_now is None:
+                self.ev.feed_q_now = {}
+            if fx is not None:
+                q = np.where(fx[0], fx[1], q)
+            self.ev.feed_q_now[key] = q.copy()
+            return q
+        if fx is None:
+            return q
+        import casadi as ca
+        return ca.vertcat(*[ca.SX(float(fx[1][n])) if fx[0][n] else q[n] for n in range(int(q.shape[0]))])
+
+    def capri_feed_fixings(self, q_start: dict) -> dict:
+        """CAPRI's fixed feed cells for a market solve ({(member state, bulk): (mask, level)}): per bulk of the member
+        states and of the non-EU countries with supply models, equations/simu_calibration_to_supply.v_feedQuant_fixed
+        on the bulk's feed use at the solve's start (q_start, ev.feed_q_now of the first evaluation) and its 2030
+        quantities q0 (CAPRI's TRD); the fixed products held at their start level for the solve."""
+        from capri_mod.market.equations.simu_calibration_to_supply import v_feedQuant_fixed
+        fb = self._feed_bulk_params()
+        out = {}
+        for part in ("bulks", "bulks_sup"):
+            for key, d in (fb.get(part) or {}).items():
+                q = q_start.get(key)
+                if q is None:
+                    continue
+                m = v_feedQuant_fixed(q, d["q0"])
+                if m.any():
+                    out[key] = (m, np.asarray(q, float).copy())
         return out
 
     def sup_feed_use(self, region: str, price_ratio: Dict[str, float],
@@ -285,7 +320,7 @@ class FeedMixin(MarketStateMixin):
             if ms not in ms0:
                 continue
             k = float(bix.get((ms, b), 1.0)) * float((bulk_factor or {}).get((ms, b), 1.0))
-            q = np.asarray(self._feedblk_fn(d)(self._blk_ratios(d, price_ratio), k)[1]).ravel()
+            q = self._feed_fixed_q((ms, b), np.asarray(self._feedblk_fn(d)(self._blk_ratios(d, price_ratio), k)[1]).ravel())
             for c, x in zip(d["comm"], q):
                 if c:
                     out[c] = out.get(c, 0.0) + float(x)
@@ -382,9 +417,15 @@ class FeedMixin(MarketStateMixin):
             d["feed0"][t.capri_x] = float(t.feed_kt)
             d["kcal"][t.capri_x] = float(t.kcal_per_kg)
             d["xm"][t.capri_x] = t.x
+        # CAPRI's fixing of the small feed cells at the start (at most 0.5 kt, set_start_val.gms; market.capri_small_cells,
+        # equations/set_start_val.py v_feedQuant_fixed_start): no terms, so the cell keeps its level
+        small = bool(_settings().get("market.capri_small_cells"))
+        if small:
+            from capri_mod.market.equations.set_start_val import v_feedQuant_fixed_start
         for t in inp.csv("noneu_feed_nq.csv", keep_default_na=False).itertuples(index=False):
             d = R.get(t.rms)
-            if d is None or not t.y:
+            if d is None or not t.y or (small and t.capri_x in d["feed0"]
+                                        and bool(v_feedQuant_fixed_start(d["feed0"][t.capri_x]))):
                 continue
             row = d["terms"].setdefault(t.capri_x, {})
             row[t.y] = row.get(t.y, 0.0) + float(t.h_ratio)
@@ -395,7 +436,7 @@ class FeedMixin(MarketStateMixin):
                 d["prod0"][t.product] = float(t.prod_kt)
         anim = set(self.ANIM_FEED)
         land = set(getattr(self, "MARKET_LAND", ()))
-        for t in inp.csv("noneu_market_supply_nq.csv", keep_default_na=False).itertuples(index=False):
+        for t in self._prodnq_rows("noneu_market_supply_nq.csv"):   # less the fixed small cells
             d = R.get(t.rms)
             if d is None or t.capri_x not in anim or not t.y:
                 continue

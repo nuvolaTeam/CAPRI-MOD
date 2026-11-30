@@ -57,6 +57,53 @@ def gl_eval(e: dict, p: np.ndarray, ir: float) -> np.ndarray:
                         float(ir))).ravel()
 
 
+def v_consQuant_fixed(hcon, limit=0.1):
+    r"""CAPRI's fixing of small human consumption cells in the market (arm/set_start_val.gms l. 177): the behavioural
+    region's goods whose CAPRI human consumption at the calibration point (DATA(RMS, "HCon", XX, "CUR"), 1000 t) is at
+    most 0.1 are held at it (v_consQuant.FX; their GL equation is not generated). hcon: the goods' HCon (CAPRI's,
+    gl_demand_goods.csv); returns the mask of the fixed goods.
+
+    CAPRI's GAMS (arm/set_start_val.gms l. 172-177):
+
+             v_consQuant.L (RMS,XX)          = DATA(RMS,"HCon",XX,"CUR");
+             v_consQuant.LO(RMS,XX)          = DATA(RMS,"HCon",XX,"CUR") * P_lowLimitFactQuant * 0.1;
+             v_consQuant.UP(RMS,XX)          = DATA(RMS,"HCon",XX,"CUR") * P_uppLimitFactQuant;
+             v_consQuant.L(RM,XX)            = SUM(RMS_TO_RM(RMS,RM), v_consQuant.L (RMS,XX));
+             v_consQuant.FX(RMS,XX)    $ (NOT (SUM(YY1,ABS(p_pbGL(RMS,XX,YY1,"CUR"))))) = DATA(RMS,"HCon",XX,"CUR");
+             v_consQuant.FX(RMS,XX)    $ (DATA(RMS,"HCon",XX,"CUR") LE 0.1)         = DATA(RMS,"HCon",XX,"CUR");
+
+    In this project's notation: fixed_k = HCon_k <= 0.1; the level held is the good's demand at the calibration
+    point after the commitments' re-fit (e["x0"], the model's base human consumption, CAPRI's HCon scaled to the
+    model's base use; DemandMixin._gl_refit). Departures from CAPRI: the goods without GL terms (p_pbGL 0, the first
+    fixing) are not in the model's GL system (their use is in the fixed part of the use). The limit is CAPRI's 0.1
+    (1000 t)."""
+    return np.asarray(hcon, float) <= limit
+
+
+def gl_fixed_adjust(groups: Dict[str, List[dict]], regions: List[str], cells, slices, h, x, fmax):
+    """The cells' human consumption with CAPRI's fixed goods held (v_consQuant_fixed): h + sum over a cell's fixed goods
+    of (x0_k - max(x_k, 0)), x the behavioural regions' demands (gl_block_function's second output); fmax the
+    maximum (numpy.maximum or casadi.fmax). Returns the adjusted cells (a list, in cells' order)."""
+    Rr = {r: i for i, r in enumerate(regions)}
+    pos = {c: k for k, c in enumerate(cells)}
+    out = [h[k] for k in range(len(cells))]
+    s_i = 0
+    for mr, ents in groups.items():
+        i = Rr[mr]
+        for e in ents:
+            o, _ = slices[s_i]
+            s_i += 1
+            fx = e.get("fix_hc")
+            if fx is None or not np.any(fx):
+                continue
+            for k in np.nonzero(fx)[0]:
+                j = int(e["col"][k])
+                if j < 0 or (i, j) not in pos:
+                    continue
+                out[pos[(i, j)]] = out[pos[(i, j)]] + (float(e["x0"][k]) - fmax(x[o + int(k)], 0.0))
+    return out
+
+
 def gl_block_function(groups: Dict[str, List[dict]], regions: List[str], n_com: int):
     """CasADi Function (PR[nR x nC], ir, d) -> (h[cells], x) for every behavioural region of `groups` (DemandMixin.
     _gl_params' groups, in their order):

@@ -160,6 +160,22 @@ def test_the_market_solved_by_the_chain_is_the_fixed_points_equilibrium(solved_b
     assert float((np.abs(a[cols] - r0[cols]) / np.maximum(np.abs(r0[cols]), 1e-3)).to_numpy().max()) > 1e-3
 
 
+def test_the_jacobian_by_blocks_is_the_whole_jacobian():
+    """market_chain.jacobian_by_blocks: dF/dx stacked over the layout's equation blocks (an empty block skipped) equals
+    ca.jacobian(F, x), in value and sparsity; blocks that do not cover F's rows are refused."""
+    import casadi as ca
+    from capri_mod.market.market_chain import jacobian_by_blocks
+    x = ca.SX.sym("x", 3)
+    F = ca.vertcat(x[0] ** 2 * x[1], ca.exp(x[2]) - x[0], x[1] * x[2], ca.sin(x[0]) + x[2] ** 3)
+    eqs = [("a", 2), ("empty", 0), ("b", 1), ("c", 1)]
+    J1, J2 = ca.jacobian(F, x), jacobian_by_blocks(F, x, eqs)
+    assert J1.sparsity() == J2.sparsity()
+    v = [0.7, -1.3, 0.4]
+    assert np.array_equal(np.asarray(ca.Function("a", [x], [J1])(v)), np.asarray(ca.Function("b", [x], [J2])(v)))
+    with pytest.raises(ValueError):
+        jacobian_by_blocks(F, x, [("a", 2), ("b", 1)])
+
+
 def test_prod_fudge_is_capris_ncpcm_form():
     """supply_system_ad.prod_fudge: mode 0 the model's floor, 2 the row, 1 CAPRI's ProdFudge_ (market_model.gms
     l. 2420-2431) as GAMS defines ncpCM(x, y, Z) = x - Z ln(1 + exp((x - y) / Z)), evaluated here directly where exp
@@ -280,8 +296,32 @@ def test_the_market_under_capris_bounds_is_the_fixed_point_then_the_semismooth_n
 
 
 @pytest.mark.slow
+def test_capris_market_nlp_solved_by_ipopt_from_the_fixed_points_equilibrium(solved_base, capsys):
+    """market.bounded_form "capri_nlp" (market_chain.capri_nlp_solve): after the fixed point, CAPRI's market NLP (every
+    equation an equality, a dummy objective, CAPRI's bounds; arm/simu_market.gms) solved by IPOPT from the
+    equilibrium and its solution kept; on +5% soft wheat (no bound binds) IPOPT succeeds and the prices are the fixed
+    point's within 1e-6."""
+    import pickle
+    from capri_mod.settings import override
+    mm, exo = solved_base
+    exo2 = exo.copy()
+    exo2["SWHE"] = exo2["SWHE"] * 1.05
+    m_fp, m_c = pickle.loads(pickle.dumps(mm)), pickle.loads(pickle.dumps(mm))
+    assert m_fp.solve(exogenous_supply=exo2).converged
+    with override({"market.bounds": "capri", "market.bounded_form": "capri_nlp"}):
+        e_c = m_c.solve(exogenous_supply=exo2)
+    out = capsys.readouterr().out
+    assert e_c.converged and "CAPRI's NLP from the equilibrium, within CAPRI's bounds: IPOPT Solve_Succeeded" in out, \
+        out[-500:]
+    a, b = m_fp.sv.bilat_last_r, m_c.sv.bilat_last_r.reindex(index=m_fp.sv.bilat_last_r.index,
+                                                            columns=m_fp.sv.bilat_last_r.columns)
+    cols = list(m_fp.par.bilat)
+    assert (np.abs(a[cols] - b[cols]) / np.maximum(np.abs(a[cols]), 1e-3)).to_numpy().max() <= 1e-6
+
+
+@pytest.mark.slow
 def test_capris_widening_after_the_bounded_solve_under_a_pork_cut(solved_base):
-    """CAPRI's second market solve (arm/simu_market.gms l. 95-145, market_chain.simu_market_widen): under -90% pork the
+    """CAPRI's second market solve (arm/simu_market.gms l. 95-145, market_bounded_solve.simu_market_widen): under -90% pork the
     semismooth Newton from the fixed point's equilibrium leaves processing cells at CAPRI's start lower bound with their
     equation unmet (CAPRI's infeasible solve); their bounds are widened by widen_bounds.gms's rule for v_procQuant
     (l. 125-129: L - 10 x max(10, Proc, |L|), applied here by hand), ProcFudge_ switched on where the lower bound is then
@@ -326,7 +366,8 @@ def test_capris_widening_after_the_bounded_solve_under_a_pork_cut(solved_base):
     bad_L = [k for k in np.nonzero(bad)[0] if offL is not None and offL <= k < offL + len(lc)]
     assert bad_L and all(lc[k - offL][0] == "proc" for k in bad_L)
     with override({"market.bounds": "capri", "market.widen_bounds_tries": 1}):
-        x2, ok2, msg2 = MC.simu_market_widen(ctx, x1.copy(), lb.copy(), ub.copy(), sgn, tol,
+        from capri_mod.market.market_bounded_solve import simu_market_widen
+        x2, ok2, msg2 = simu_market_widen(ctx, x1.copy(), lb.copy(), ub.copy(), sgn, tol,
                                              200, ctx["slope"])
         assert ok2 and "bounds widened" in msg2, msg2
         lb2, ub2 = MC._bounds(ctx)
@@ -339,3 +380,74 @@ def test_capris_widening_after_the_bounded_solve_under_a_pork_cut(solved_base):
     assert float(np.abs(F2[bad2]).sum()) <= 1e-5
     inside = free & ~atl & ~atu
     assert float(np.abs(Fo2[inside]).max()) <= 1e-7
+
+
+@pytest.mark.slow
+def test_capris_bounds_carried_from_one_market_solve_to_the_next(solved_base):
+    """market.bounds_state "carried" (market_bounds.carried_bounds; CAPRI: set_start_val.gms once in prep_market.gms,
+    load_Market.gms / unload_market.gms between the loops, simu_calibration_to_supply.gms l. 395-399): the market's
+    first evaluation maps onto the lifted unknowns' blocks S, D and PA (start_levels_x of the evaluation at the
+    equilibrium is the equilibrium's lifted x, within the evaluation's lag); a market solve keeps its bounds on the
+    module; the next solve, of another shock, reuses them on the same layout with the supply cells re-centred."""
+    import pickle
+    from capri_mod.market.market_bounds import layout_signature, start_levels_x
+    from capri_mod.market.market_system_ad import market_system, market_x0
+    from capri_mod.settings import override
+    pytest.importorskip("pypardiso")
+    mm, exo = solved_base
+    m = pickle.loads(pickle.dumps(mm))
+    with override({"market.bounds": "capri", "market.bounds_state": "carried"}):
+        m.sv.capri_bounds = None
+        exo2 = exo.copy()
+        exo2["SWHE"] = exo2["SWHE"] * 1.05
+        assert m.solve(exogenous_supply=exo2).converged
+        held = m.sv.capri_bounds
+        assert held is not None
+        r = m.sv.bilat_last_r.copy()
+        S, D, PAr, _, _ = m._bilateral_eval(r, exo2, None)
+        _, lay, _, _ = market_system(m, exo2, lifted=True, fudge=True, lift_use=True)
+        assert held[0] == layout_signature(lay)
+        x = market_x0(m, lay)
+        xs = start_levels_x(m, lay, x, (S, D, PAr))
+        assert float(np.max(np.abs(xs - x) / np.maximum(np.abs(x), 1.0))) <= 1e-6
+        exo3 = exo.copy()
+        exo3["SWHE"] = exo3["SWHE"] * 1.10
+        assert m.solve(exogenous_supply=exo3).converged
+        assert m.sv.capri_bounds is not None and m.sv.capri_bounds[0] == held[0]
+
+
+@pytest.mark.slow
+def test_capris_small_feed_cells_held_at_their_start_level_in_the_market_solve(solved_base):
+    """market.capri_small_cells (arm/simu_calibration_to_supply.gms l. 116-130): the member states' feed cells of at most
+    0.10 kt at the solve's start (and 0.50 kt at the trend, the bulks' q0) are held at their start level through the
+    market solve, the fixed point's and the bounded system's; the prices move from the form without the fixings by
+    little (soft wheat +5%)."""
+    import pickle
+    from capri_mod.settings import override
+    mm, exo = solved_base
+    exo2 = exo.copy()
+    exo2["SWHE"] = exo2["SWHE"] * 1.05
+    out = {}
+    for on in (True, False):
+        m = pickle.loads(pickle.dumps(mm))
+        with override({"market.capri_small_cells": on}):
+            assert m.solve(exogenous_supply=exo2).converged
+        out[on] = m
+    m = out[True]
+    fx = m.sv.feed_fixed
+    assert fx, "no fixed feed cell"
+    from capri_mod.market.equations.simu_calibration_to_supply import v_feedQuant_fixed
+    fb = m._feed_bulk_params()
+    q0 = {k: d["q0"] for part in ("bulks", "bulks_sup") for k, d in (fb.get(part) or {}).items()}
+    n = 0
+    for key, (mask, level) in fx.items():
+        # the mask is CAPRI's rule on the solve's start (the held level) and the trend; the cells stay there
+        assert np.array_equal(v_feedQuant_fixed(level, q0[key]), mask)
+        q = m.ev.feed_q_now[key]
+        assert np.allclose(q[mask], level[mask], rtol=0, atol=1e-12)
+        n += int(mask.sum())
+    assert n >= 1                                        # 26 cells at soft wheat +5% (30 November 2026)
+    assert out[False].sv.feed_fixed is None
+    cols = list(m.par.bilat)
+    a, b = out[False].sv.bilat_last_r[cols], m.sv.bilat_last_r.reindex(index=out[False].sv.bilat_last_r.index)[cols]
+    assert float((np.abs(a - b) / np.maximum(np.abs(a), 1e-3)).to_numpy().max()) <= 1e-3

@@ -57,6 +57,14 @@ class ProcessingMixin(MarketStateMixin):
                 return mr
             # ProcNQ_ divides H by the price of the non-agricultural good, DATA(RMS,"PPri","Inpe","CUR")
             inpe_rms = bb.groupby("rms")["inpe"].first().to_dict()
+            # CAPRI's fixing of the small processing cells (v_procQuant at most 0.1 kt, set_start_val.gms;
+            # equations/set_start_val.py v_procQuant_fixed), with market.capri_small_cells: their rows of the Hessian
+            # left out, so that the behavioural region's processing of the product stays at its level
+            fixp = set()
+            if bool(_settings().get("market.capri_small_cells")):
+                from capri_mod.market.equations.set_start_val import v_procQuant_fixed
+                fixp = {(r.rms, r.commodity) for r in bb.itertuples(index=False)
+                        if v_procQuant_fixed(float(r.proc_kt))}
             H, Ha, Hrms = {}, {}, {}
             # per behavioural region, scaled as Ha (H / INPE x ARM1P0 of the price's product): the dairy blocks' processing
             # (audit M9: ProcNQ_ per member state, its change entering FatsProtBal_)
@@ -73,14 +81,16 @@ class ProcessingMixin(MarketStateMixin):
                 kr[(r.x, r.y)] = kr.get((r.x, r.y), 0.0) + float(r.h) / inpe
                 # ProcNQ_ (market_model.gms l. 1140-1152): H x the change of v_arm1Price in the behavioural region's
                 # market region, i.e. H x ARM1P0 x (Armington price ratio - 1)
-                ka[(r.x, r.y)] = ka.get((r.x, r.y), 0.0) + float(r.h) / inpe * float(r.arm1p_y)
                 kar = Harms.setdefault(r.rms, {})
-                kar[(r.x, r.y)] = kar.get((r.x, r.y), 0.0) + float(r.h) / inpe * float(r.arm1p_y)
+                if (r.rms, r.x) not in fixp:
+                    ka[(r.x, r.y)] = ka.get((r.x, r.y), 0.0) + float(r.h) / inpe * float(r.arm1p_y)
+                    kar[(r.x, r.y)] = kar.get((r.x, r.y), 0.0) + float(r.h) / inpe * float(r.arm1p_y)
                 if r.x != r.y:
-                    kar[(r.y, r.x)] = kar.get((r.y, r.x), 0.0) + float(r.h) / inpe * float(r.arm1p_x)
                     k[(r.y, r.x)] = k.get((r.y, r.x), 0.0) + float(r.h) / inpe
                     kr[(r.y, r.x)] = kr.get((r.y, r.x), 0.0) + float(r.h) / inpe
-                    ka[(r.y, r.x)] = ka.get((r.y, r.x), 0.0) + float(r.h) / inpe * float(r.arm1p_x)
+                    if (r.rms, r.y) not in fixp:
+                        kar[(r.y, r.x)] = kar.get((r.y, r.x), 0.0) + float(r.h) / inpe * float(r.arm1p_x)
+                        ka[(r.y, r.x)] = ka.get((r.y, r.x), 0.0) + float(r.h) / inpe * float(r.arm1p_x)
             pr, us, rms_q0 = {}, {}, {}
             for r in bb.itertuples(index=False):
                 R = mreg(r.rms, r.model_region)

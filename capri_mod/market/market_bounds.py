@@ -26,6 +26,9 @@ solution, as CAPRI's .L):
         them in a later step)
 
 capri_start_bounds(mm, lay, x0) -> (lbx, ubx) over the lifted system's unknowns (x0 = market_x0(mm, lay)).
+carried_bounds(mm, lay, x_star, start, recentre) -> (lbx, ubx, how): CAPRI's bounds at a market solve of the simulation
+    loop (market.bounds_state "carried"): the bounds of the previous solve, widened ones included, with the supply cells
+    re-centred on the new supply (see the function).
 widen(mm, lay, x, lb, ub, lam) -> (lb, ub, n): CAPRI's widen_bounds.gms FULL (the port's third step) for the unknowns at a bound
     whose multiplier (lam, IPOPT's lam_x of a least-infeasibility solve) is not zero, per variable family:
       r   v_marketPrice (l. 428-436): lower max(1e-7, 0.2 x lower, 1e-4 x PMrk), upper max((PMrk + 1) x 100,
@@ -64,7 +67,7 @@ def capri_start_bounds(mm, lay, x0) -> tuple:
     sysd = mm.par.bilat
     regions, cols = list(lay["regions"]), list(lay["cols"])
     nR, nC = len(regions), len(cols)
-    bcols = [c for c in cols if c in sysd]
+    bcols = _pa_cols(sysd, cols)
     o = 0
     for name, n in lay["x"]:
         sl = slice(o, o + n)
@@ -121,6 +124,13 @@ def capri_start_bounds(mm, lay, x0) -> tuple:
     return lb, ub
 
 
+def _pa_cols(sysd, cols) -> list:
+    """The bilateral commodities in the order of the lifted system's block PA (market_system_ad.market_system: the
+    blocks in the order of the bilateral systems, mm.par.bilat, not of the layout's commodities; until 30 November 2026
+    taken in the layout's order here, which put a commodity's PA0 on another's cells where the two orders differ)."""
+    return [c for c in sysd if c in cols]
+
+
 def _lift_kinds(lay) -> tuple:
     """(kind, base level) arrays of the lifted processing and feed cells (layout["lift_cells"])."""
     lc = list(lay.get("lift_cells") or ())
@@ -164,7 +174,7 @@ def widen(mm, lay, x, lb, ub, lam, tol=1e-6, base=None) -> tuple:
     sysd = mm.par.bilat
     regions, cols = list(lay["regions"]), list(lay["cols"])
     nR = len(regions)
-    bcols = [c for c in cols if c in sysd]
+    bcols = _pa_cols(sysd, cols)
     moved = 0
     o = 0
     for name, n in lay["x"]:
@@ -210,3 +220,116 @@ def widen(mm, lay, x, lb, ub, lam, tol=1e-6, base=None) -> tuple:
     del nR
     return lb, ub, moved
 
+
+
+def layout_signature(lay) -> tuple:
+    """The lifted layout's identity (its blocks of unknowns, regions, commodities and lifted cells): carried bounds
+    are reused only on the same layout."""
+    lc = tuple(repr(tuple(c[:3])) for c in (lay.get("lift_cells") or ()))
+    return (tuple((str(n), int(m)) for n, m in lay["x"]), tuple(map(str, lay["regions"])), tuple(map(str, lay["cols"])),
+            lc)
+
+
+def start_levels_x(mm, lay, x_star, start) -> np.ndarray:
+    """x_star with its blocks PA, D and S at the solve's start levels: start = (S, D, PAr), the market's first
+    evaluation at the start prices (bilateral_solve._bilateral_eval: supply, Armington demand, the Armington price
+    over its calibration point PA0; frames region x commodity), in the blocks' order (S and D column by column over
+    lay["cols"] and lay["regions"], PA over the bilateral commodities and their regions). The prices' block stays
+    x_star's (capri_start_bounds reads it only for the cells it holds at their level)."""
+    S, D, PAr = start
+    sysd = mm.par.bilat
+    regions, cols = list(lay["regions"]), list(lay["cols"])
+    bcols = _pa_cols(sysd, cols)
+
+    def frame_block(F):
+        return np.concatenate([F[c].reindex(regions).fillna(0.0).to_numpy(dtype=float) if c in F.columns
+                               else np.zeros(len(regions)) for c in cols]) if cols else np.zeros(0)
+    x = np.array(x_star, float)
+    o = 0
+    for name, n in lay["x"]:
+        if name == "S":
+            x[o:o + n] = frame_block(S)
+        elif name == "D":
+            x[o:o + n] = frame_block(D)
+        elif name == "PA":
+            x[o:o + n] = (np.concatenate([PAr[c].reindex(list(sysd[c].regions)).fillna(1.0).to_numpy(dtype=float)
+                                          for c in bcols]) if bcols else np.zeros(0))
+        o += n
+    return x
+
+
+def supply_cells(mm, lay, exogenous_supply) -> np.ndarray:
+    """The S block's cells of CAPRI's RMSSUP x XX_SUPPLY (arm/arm_sets.gms l. 771-773: the market products of the
+    supply models' activities; the regions with supply models): the market regions of the EU blocks for the products
+    of the supply models' output (exogenous_supply's columns), the non-EU market regions with supply models for
+    theirs (market_module._split_supply). All False without the supply models' output."""
+    regions, cols = list(lay["regions"]), list(lay["cols"])
+    nR = len(regions)
+    m = np.zeros(len(cols) * nR, bool)
+    if exogenous_supply is None:
+        return m
+    eu, sup = mm._split_supply(exogenous_supply)
+    cells = []
+    if eu is not None:
+        cells += [(r, c) for r in mm.EU for c in eu.columns]
+    for r, ser in sup.items():
+        cells += [(r, c) for c in ser.index]
+    for r, c in cells:
+        if r in regions and c in cols:
+            m[cols.index(c) * nR + regions.index(r)] = True
+    return m
+
+
+def carried_bounds(mm, lay, x_star, start, recentre) -> tuple:
+    r"""CAPRI's bounds at a market solve of the simulation loop (market.bounds_state "carried"): (lbx, ubx, how).
+
+    CAPRI's GAMS (arm/simu_calibration_to_supply.gms l. 395-399):
+
+          V_prodQuant.LO(RMSSUP,XX_SUPPLY)
+             = MIN(V_prodQuant.LO(RMSSUP,XX_SUPPLY),MIN(1.E-4,ABS(V_prodQuant.L(RMSSUP,XX_SUPPLY))) * P_lowLimitFactQuant);
+
+          V_prodQuant.UP(RMSSUP,XX_SUPPLY) $ DATA(RMSSUP,"Prod",XX_SUPPLY,"CUR")
+            = ABS(MAX(1,V_prodQuant.L(RMSSUP,XX_SUPPLY))) * p_uppLimitFactQuant;
+
+    CAPRI sets its start bounds once, in prep_market.gms (set_start_val.gms, l. 401 and 744), around the simulation
+    start's levels; every loop's simu_market.gms restores the market variables with their bounds (load_Market.gms,
+    execute_load of market_model.gdx, which unload_market.gms wrote after the previous solve, widened bounds
+    included), then re-centres the supply regions' production bounds on the supply models' new output (the statements
+    above, V_prodQuant.L being DATA(RMSSUP, "Prod", XX, "CUR") of the new supply results) and the feed bounds of the
+    supply regions (l. 106-146; the model's lifted feed cells are the non-EU regions', so they do not apply).
+
+    In this project's notation: x_star the fixed point's equilibrium in the lifted unknowns, start the first
+    evaluation's levels at the solve's start prices (start_levels_x), recentre the S cells of RMSSUP x XX_SUPPLY
+    (supply_cells), the held bounds mm.sv.capri_bounds = (signature, lb, ub) of the previous solve. Without held
+    bounds on this layout: capri_start_bounds around the start levels ("set": CAPRI's prep_market at the run's first
+    market solve, whose start is the baseline's solution or CAPRI's calibration point); else the held bounds with the
+    supply cells re-centred on L, the start supply (the supply models' output at the start prices): lower min(lower,
+    min(1e-4, |L|) x 1e-5), upper |max(1, L)| x 1e3 where L is not 0 ("carried").
+
+    Departures from CAPRI: the market regions' supply as one cell where CAPRI bounds each RMS and sums (as
+    capri_start_bounds); the fixing of production at most 0.25 kt (l. 403-404) and of production without a trend
+    value (l. 409-410) not ported (KNOWN_ISSUES K230: CAPRI's production at the trend is not in the model's material;
+    the cell keeps its equation, held within its bounds, as capri_start_bounds' fixed cells); the prices' cells without a market price held at the equilibrium's level at each solve (the register's
+    capri_start_bounds departure: CAPRI fixes them at 0, they are not in its model)."""
+    x_ref = start_levels_x(mm, lay, x_star, start)
+    sig = layout_signature(lay)
+    fresh = capri_start_bounds(mm, lay, x_ref)
+    held = getattr(mm.sv, "capri_bounds", None)
+    if held is None or held[0] != sig:
+        return fresh[0], fresh[1], "set"
+    lb, ub = np.array(held[1], float), np.array(held[2], float)
+    o = 0
+    for name, n in lay["x"]:
+        sl = slice(o, o + n)
+        if name.startswith("r_"):
+            # the cells held at their level (no market price in CAPRI's data): at this equilibrium's level
+            hold = fresh[0][sl] == fresh[1][sl]
+            lb[sl] = np.where(hold, fresh[0][sl], lb[sl])
+            ub[sl] = np.where(hold, fresh[1][sl], ub[sl])
+        elif name == "S":
+            L = x_ref[sl]
+            m = np.asarray(recentre, bool)
+            lb[sl] = np.where(m, np.minimum(lb[sl], np.minimum(1e-4, np.abs(L)) * LOW_QUANT), lb[sl])
+            ub[sl] = np.where(m & (L != 0), np.abs(np.maximum(1.0, L)) * UPP_QUANT, ub[sl])
+        o += n
+    return lb, ub, "carried"

@@ -17,7 +17,7 @@ from capri_mod.data.definitions import (
 from capri_mod.data.definitions import MS_CODE
 from capri_mod.market.equilibrium import MarketEquilibrium  # noqa: F401
 from capri_mod.market.state import MarketStateMixin
-from capri_mod.market.demand_ad import gl_eval, gl_block_function
+from capri_mod.market.demand_ad import gl_eval, gl_block_function, gl_fixed_adjust, v_consQuant_fixed
 from capri_mod.market.processing_ad import proc_nq_function
 from capri_mod.market.equations.welfare import p_pbGL
 
@@ -82,6 +82,9 @@ class DemandMixin(MarketStateMixin):
                      "use": g["use"].to_numpy(dtype=float)}
                 e["d_cal"] = e["d"].copy()
                 e["x0"] = self._gl_eval(e, p0, 1.0)
+                # CAPRI's fixing of the small human consumption cells (set_start_val.gms l. 177; demand_ad.py
+                # v_consQuant_fixed), with market.capri_small_cells
+                e["fix_hc"] = v_consQuant_fixed(e["hcon"]) if bool(_settings().get("market.capri_small_cells")) else None
                 groups.setdefault(mr, []).append(e)
                 for k, j in enumerate(col):
                     if j < 0:
@@ -169,11 +172,16 @@ class DemandMixin(MarketStateMixin):
         # 31 October 2026 a NumPy loop over the regions with the same equations, floors and order of the sums)
         blk = getattr(self, "_gl_block", None)
         if blk is None or blk[0] is not prm["groups"] or blk[1] != PR.shape:
-            fn, cells, _ = gl_block_function(prm["groups"], list(self.regions), PR.shape[1])
-            blk = self._gl_block = (prm["groups"], PR.shape, fn, cells)
-        _, _, fn, cells = blk
+            fn, cells, slices = gl_block_function(prm["groups"], list(self.regions), PR.shape[1])
+            blk = self._gl_block = (prm["groups"], PR.shape, fn, cells, slices)
+        _, _, fn, cells, slices = blk
         dcat = np.concatenate([e["d"] for mr in prm["groups"] for e in prm["groups"][mr]])
-        h = np.asarray(fn(np.asarray(PR, float), float(ir), dcat)[0]).ravel()
+        _hx = fn(np.asarray(PR, float), float(ir), dcat)
+        h = np.asarray(_hx[0]).ravel()
+        if any(e.get("fix_hc") is not None and np.any(e["fix_hc"]) for ents in prm["groups"].values() for e in ents):
+            # CAPRI's fixed small cells held at their calibration point (demand_ad.py gl_fixed_adjust)
+            h = np.asarray(gl_fixed_adjust(prm["groups"], list(self.regions), cells, slices, h,
+                                           np.asarray(_hx[1]).ravel(), np.maximum), float)
         num = np.zeros_like(PR, dtype=float)
         for (i, j), v in zip(cells, h):
             num[i, j] = v

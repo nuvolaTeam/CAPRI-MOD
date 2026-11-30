@@ -4480,6 +4480,7 @@
    "outputs": [
     "capri_data/2017/market/noneu_land_market.csv",
     "capri_data/2017/market/noneu_land_mnl.csv",
+    "capri_data/2017/market/noneu_market_prod.csv",
     "capri_data/2017/market/noneu_market_supply_nq.csv"
    ]
   },

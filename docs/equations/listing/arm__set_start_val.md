@@ -1,11 +1,13 @@
 # arm/set_start_val.gms
 
-Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/arm/set_start_val.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 2 quoted blocks, 0 of them equations; 2 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
+Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/arm/set_start_val.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 4 quoted blocks, 0 of them equations; 2 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
 
 | CAPRI's lines | CAPRI's name | CAPRI-MOD | Status |
 |---|---|---|---|
 | [32-37](#e1) | `v_procQuant_bounds` | `capri_mod.market.equations.set_start_val.v_procQuant_bounds` | departure |
-| [525-530](#e2) | `v_marketPrice_bounds` | `capri_mod.market.equations.set_start_val.v_marketPrice_bounds` | departure |
+| [140-141](#e2) | `V_prodQuant_fixed` | `capri_mod.market.equations.set_start_val.V_prodQuant_fixed` | ported |
+| [188-193](#e3) | `v_feedQuant_fixed_start` | `capri_mod.market.equations.set_start_val.v_feedQuant_fixed_start` | ported |
+| [525-530](#e4) | `v_marketPrice_bounds` | `capri_mod.market.equations.set_start_val.v_marketPrice_bounds` | departure |
 
 <a id="e1"></a>
 ## v_procQuant_bounds (l. 32-37)
@@ -21,9 +23,41 @@ v_procQuant.fx(RMS,XX)    $ (NOT SUM(YY, ABS(p_hessNQProc(RMS,XX,YY,"CUR")+p_hes
 v_procQuant.FX(RMS,XX)    $ (v_procQuant.L(RMS,XX) LE 0.1)       = v_procQuant.L(RMS,XX);
 ```
 
-Departures from CAPRI: per market region's cell (CAPRI per behavioural region); the cells at or below 0.1 kt and those without ProcNQ_ not fixed (the lifted system keeps their defining row; capri_mod/market/market_bounds.py).
+Departures from CAPRI: per market region's cell (CAPRI per behavioural region); the cells at or below 0.1 kt and those without ProcNQ_ not fixed here (the lifted system keeps their defining row; capri_mod/market/market_bounds.py): with market.capri_small_cells the behavioural regions' cells at or below 0.1 kt keep their level through their rows of the Hessian (v_procQuant_fixed, ProcessingMixin._proc_nq_params).
 
 <a id="e2"></a>
+## V_prodQuant_fixed (l. 140-141)
+
+CAPRI-MOD: `capri_mod/market/equations/set_start_val.py`, `V_prodQuant_fixed`: CAPRI's fixing of a market region's small production cell (V_prodQuant.fx where DATA(RMS, "Prod", XX, "CUR") is at most 0.1 kt, at most 0.01 kt for raw milk and the dairy products, the young animals never): True where fixed (numbers or arrays).
+
+```gams
+V_prodQuant.fx(RMS,XX)  $ ( (DATA(RMS,"Prod",XX,"CUR") LE 0.1)  and (not MLK(XX)) and (not xxOmYani(XX)))  = DATA(RMS,"Prod",XX,"CUR");
+V_prodQuant.fx(RMS,XX)  $ ( (DATA(RMS,"Prod",XX,"CUR") LE 0.01) and (MLK(XX)) )                            = DATA(RMS,"Prod",XX,"CUR");
+```
+
+In CAPRI-MOD's notation: Prod = DATA(RMS, "Prod", XX, "CUR"), taken at the market's base (CAPRI's 2030 calibration point, Data_CAL PROD at CAL, the supply function's constant); MLK and xxOmYani the set memberships (CAPRI's MLK, capri_data/codes/capri/MLK.csv). A fixed cell has no ProdNQ_ (its domain needs v_prodQuant.lo ne v_prodQuant.up, arm/market_model.gms l. 1529-1541): the model leaves the cell's row of the supply function out, so that the region's production of the product stays at its level (SupplyFixingsMixin._prodnq_rows). Departures from CAPRI: none.
+
+Departures from CAPRI: none.
+
+<a id="e3"></a>
+## v_feedQuant_fixed_start (l. 188-193)
+
+CAPRI-MOD: `capri_mod/market/equations/set_start_val.py`, `v_feedQuant_fixed_start`: CAPRI's fixing at the start of a market region's small feed cell (v_feedQuant.Fx where DATA(RMS, "Feed", XX, "CUR") is at most 0.5 kt): True where fixed (numbers or arrays). For the supply regions (RMSSUP) the per-loop rule of simu_calibration_to_supply.gms l. 116-130 re-sets their feed cells before every solve (equations/simu_calibration_to_supply.py v_feedQuant_fixed), so this one holds for the others.
+
+```gams
+ v_feedQuant.Fx(RMS,XX)    $ ( (NOT RMSSUP(RMS)) and  (NOT SUM(YY, ABS(p_hessNQFeed(RMS,XX,YY,"CUR")+p_hessNQFeed(RMS,YY,XX,"CUR"))))) = DATA(RMS,"Feed",XX,"CUR");
+*
+*  --- fix feed use from regions in supply part not mapped to any feed block
+*
+ v_feedQuant.Fx(RMSSUP,XX) $ ( NOT SUM(FEED_TO_XX(FEED_TRD,XX),1)) = DATA(RMSSUP,"Feed",XX,"CUR");
+ v_feedQuant.Fx(RMS,XX) $ (DATA(RMS,"Feed",XX,"CUR") le 0.5) =  DATA(RMS,"Feed",XX,"CUR");
+```
+
+In CAPRI-MOD's notation: Feed = DATA(RMS, "Feed", XX, "CUR"), taken at the market's base (CAPRI's 2030 calibration point, Data_CAL FEED at CAL; noneu_feed_base.csv); RMSSUP the region's membership. A fixed cell has no FeedNQ_ (its domain needs v_feedQuant.LO ne .UP, arm/market_model.gms l. 1033-1036): the model leaves the cell's terms of the feed function out, so that its feed stays at its level (FeedMixin._noneu_feed_params). The other two statements: a non-EU cell without terms (l. 188) has none in the file, so it keeps its level in the model too; the supply regions' cells outside the feed blocks (l. 192) are not checked here. Departures from CAPRI: none.
+
+Departures from CAPRI: none.
+
+<a id="e4"></a>
 ## v_marketPrice_bounds (l. 525-530)
 
 CAPRI-MOD: `capri_mod/market/equations/set_start_val.py`, `v_marketPrice_bounds`: (v_marketPrice.LO, v_marketPrice.UP)(RM, XX) as price ratios: P_lowLimitFactPrice (0.1) to P_uppLimitFactPrice (10) where the market region has a market price in CAPRI's data, fixed at the level otherwise; arrays.

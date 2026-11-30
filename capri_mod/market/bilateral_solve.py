@@ -675,6 +675,10 @@ class BilateralSolveMixin(MarketStateMixin):
         last = self.sv.bilat_last_r
         if last is not None:
             r = last.reindex(index=r.index, columns=r.columns).fillna(1.0)
+        # CAPRI's fixings of small cells are set from each solve's start (simu_calibration_to_supply.gms): none before
+        # the first evaluation
+        self.sv.feed_fixed = None
+        self.ev.feed_q_now = {}
         if self.sv.bilat_local_el is None:
             self.sv.bilat_local_el = self._bilateral_local_el(self._bilateral_ratio_frame(), exogenous_supply, trade_scenario)
         es, ed = self.sv.bilat_local_el
@@ -701,8 +705,16 @@ class BilateralSolveMixin(MarketStateMixin):
         _rl_s = _runlog.current()
         aa = getattr(self, "market_acceleration", None) == "anderson"
         aa_z, aa_g = [], []                                  # history: log r and log new (the map's value)
+        start_levels = None
         for it in range(max_outer):
             S, D, PAr, F, pc = self._bilateral_eval(r, exogenous_supply, trade_scenario)
+            if it == 0:
+                # the levels at the solve's start prices (CAPRI's .L before its market solve; market.bounds_state)
+                start_levels = (S.copy(), D.copy(), PAr.copy())
+                if bool(_st.get("market.capri_small_cells")):
+                    # CAPRI's fixed feed cells, at their start levels for the solve (feed.capri_feed_fixings); the
+                    # first evaluation's feed is that level already
+                    self.sv.feed_fixed = self.capri_feed_fixings(dict(self.ev.feed_q_now or {}))
             errs = {c: float(np.max(np.abs(F[c] / size(c)))) for c in F}
             err = max(errs.values())
             self._bilat_errs = errs
@@ -781,7 +793,8 @@ class BilateralSolveMixin(MarketStateMixin):
             # the system reads the fixed point's equilibrium as its start (market_system_ad: sv.bilat_last_r), set
             # here for the run's first solve too
             self.sv.bilat_last_r = r.copy()
-            r_ = chain_market_solve(self, r, exogenous_supply, trade_scenario, "ssn", from_equilibrium=True)
+            r_ = chain_market_solve(self, r, exogenous_supply, trade_scenario, "ssn", from_equilibrium=True,
+                                    start_levels=start_levels)
             if r_ is None:
                 converged = False
             else:

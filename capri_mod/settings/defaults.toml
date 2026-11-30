@@ -614,6 +614,30 @@ newton_step = "linesearch"
 # IPOPT's linear solver: "mumps" (bundled with CasADi) or an HSL solver ("ma27", "ma57", "ma77", "ma86", "ma97":
 # Coin-HSL, under STFC's licence, which the user obtains and builds, as CAPRI's users obtain CONOPT's licence)
 ipopt_linear_solver = "mumps"
+# IPOPT's Hessian of the Lagrangian in the market system's solves (market.solver "ipopt", the chain's last stage, the
+# least-infeasibility solve of the widening): "limited-memory" (L-BFGS), "exact" (CasADi's second derivatives of
+# the equations; CONOPT, CAPRI's solver, uses second derivatives where GAMS provides them; about 5 GB and slow on the
+# market, 29 November 2026) or "zero" (the objective's own only: with the zero objective IPOPT's step is Newton's on the
+# equations within the bounds)
+ipopt_hessian = "limited-memory"
+# Uno's preset for the market system's method "uno" (the solver battery; filtersqp: an active-set filter SQP, BQPD for
+# its QP subproblems; ipopt: Uno's interior point)
+uno_preset = "filtersqp"
+# IPOPT's start in the market system's solves: true starts at the start given (the previous solve's solution) with a
+# small barrier parameter (ipopt_mu_init) and bound push, as a warm start; false IPOPT's defaults (mu_init 0.1)
+ipopt_warm_start = false
+ipopt_mu_init = 1e-6
+# a file for IPOPT's own log of the market system's solves (its iteration lines, print_level 5, and its timing
+# statistics); "" writes none (a diagnostic: the IPOPT internals' share of the time)
+ipopt_output_file = ""
+# with bounds = "capri", the bounded solve after the fixed point: "mcp" keeps its equilibrium where it lies within
+# CAPRI's start bounds and takes the semismooth Newton on the MCP form where not, with CAPRI's widening; "capri_nlp"
+# solves CAPRI's market NLP (every equation an equality, a dummy objective, CAPRI's bounds; simu_market.gms) by
+# IPOPT from the equilibrium, with the least-infeasibility solve and CAPRI's widening where it lies outside
+bounded_form = "mcp"
+# MUMPS's ordering in the market's IPOPT (IPOPT's mumps_pivot_order: 0 AMD, 2 AMF, 3 SCOTCH, 4 PORD, 5 METIS, 6 QAMD,
+# 7 automatic)
+mumps_pivot_order = 5
 # the Coin-HSL library (libcoinhsl.so) for an HSL solver; "" lets IPOPT look for it on the library path
 hsl_library = ""
 # the bounds on the market's unknowns (the port of CAPRI's bounds, their widening and the fudge equations): "capri"
@@ -622,6 +646,20 @@ hsl_library = ""
 # simu_market.gms; register DEP-50) or "none" (the fixed point alone, the default until 27 November 2026; the project
 # lead, 27 November 2026, 01:17: "yes", CAPRI's bounds as the default)
 bounds = "capri"
+# with bounds = "capri", the bounds of a market solve after the fixed point: "carried", CAPRI's form (set once per run
+# at the first solve's start levels, as prep_market.gms's set_start_val.gms, then the previous solve's, widened ones
+# included, as load_Market.gms / unload_market.gms, the supply cells re-centred on the new supply as
+# simu_calibration_to_supply.gms l. 395-399; market_bounds.carried_bounds), or "per_solve" (CAPRI's start bounds around
+# each solve's equilibrium, the form until 30 November 2026)
+bounds_state = "carried"
+# CAPRI's fixings of small cells in the market solve (arm/simu_calibration_to_supply.gms l. 116-130: the supply
+# regions' feed per product at most 0.10 kt, and at most 0.50 kt at the trend, held at its level for the solve,
+# released where at most one product of the bulk is left free; arm/set_start_val.gms: human consumption at most 0.1 kt
+# per behavioural region and processing at most 0.1 kt held at their level for the run, l. 140-141 the production of
+# the market supply functions' cells at most 0.1 kt, raw milk 0.01 kt, outside the supply-model products of CAPRI's
+# supply regions, K230; l. 193 the non-EU regions' feed at most 0.5 kt); false: every cell responds (the form until 30
+# November 2026)
+capri_small_cells = true
 # the widening (with bounds = "capri"): the solves after the first (CAPRI's simu_market.gms: two solves in
 # all, the bounds widened between), and the proximity term of the least-infeasibility solve that names the bounds to
 # widen (IPOPT has no CONOPT's infeasibility marginals; CAPTRD-MOD's DEP-45 the same)

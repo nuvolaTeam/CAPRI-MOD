@@ -9,7 +9,7 @@ The data sourcing registry's log of checks, fixes and decisions (201 entries, mo
 [KNOWN_ISSUES_REGISTRY_LOG.md](dev/KNOWN_ISSUES_REGISTRY_LOG.md), verbatim, with the triage of its open entries against
 the code: they became K92-K96, joined K73, K80, K91, or were closed or historical.
 
-## Open (16)
+## Open (18)
 
 | # | Issue | Status |
 |---|---|---|
@@ -29,11 +29,14 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K206](#k206) | The ported baseline feed calibration ends at a slightly worse local optimum than CAPRI's in five countries (PT, TUR, BG, ES, CZ); every coefficient within 1% of CAPRI's | open (25 November 2026) |
 | [K211](#k211) | The model has no straw balance: CAPRI values the straw at zero at its 2030 reference too (its straw balance slack, the dual 0 in every region), so only a scenario in which the straw becomes scarce would differ | open (narrowed 26 November 2026): the balance's port, if a scenario needs it |
 | [K219](#k219) | The Green Deal's regional crop mix against CAPRI's own run: 10 of 215 EU regions more than 10% of their crop area away (Finland's fallow and set-aside, the grassland splits in EL, IT, AT; AT340000's land supply), median 2.6% | open (28 November 2026) |
+| [K230](#k230) | CAPRI's per-loop fixings of its supply regions' small production cells (simu_calibration_to_supply.gms l. 356-357, 375-379, 403-410) are not in the model: they need DATA(RMSSUP, "Prod", XX, "TRD"), which none of the CAPRI material at hand carries | open (30 November 2026): waiting for CAPRI's production at the trend |
+| [K231](#k231) | The market's fixed point stops at the battery's milk -90% shock: the quotas' inner Newton (_bilateral_inner_trq) raises numpy's LinAlgError (the least-squares fallback's SVD did not converge) | open (30 November 2026): to reproduce with the commodity and the entries logged |
 
-## Resolved (208)
+## Resolved (209)
 
 | # | Issue | Status |
 |---|---|---|
+| [K227](#k227) | CAPRI's bounds on the Armington prices (set_start_val.gms, widen_bounds.gms) read another commodity's calibration price: the lifted system's PA block is in the bilateral systems' order, the bounds took the layout's | fixed 30 November 2026 (market-capri-bounds-state, local) |
 | [K225](#k225) | The cattle split columns were free variables in the calibration's least-squares fit wherever an animal had no member rations (every unit in the form without the members' rations; Finland's calves in the default), so they set the fodders' multipliers at the base (DE110000 grass 12.6 EUR/t against its base value 11.2; FI180000 5.62 against 3.59) | resolved 29 November 2026: calibrated as CAPRI's member activities in both forms; the base fodder duals at their base values, the base activities unchanged (1e-6) |
 | [K224](#k224) | NECR's income carried no input cost: CAPRI's 2030 reference charges its fertilisers' need (TOIN = FERT, Denmark 74.69 EUR per ha in 2030 money; the EU's 14.5 EUR million in 2017 money) | resolved 29 November 2026: crop_toin_y gives a crop without base-year data CAPRI's TOIN at "Y", its NPK need's value; CAPRI's TOIN in all 119 units with NECR within 1e-3 EUR per ha |
 | [K223](#k223) | The EU's land-use change estimation solved the unweighted posterior, not CAPRI's first-order system (its prior, CAPRI's 2030 solution, equivalent in results but for 84 tiny spike transitions) | resolved 29 November 2026: CAPRI's e_FocLUC system with CAPRI's simulation priors (prep_sim_luc.gms; tools/build/build_luc_priors_2030.py from the raw set); CAPRI's 2030 transitions reproduced in all 250 units within 3.6e-10 |
@@ -4676,6 +4679,77 @@ Tests: capri_mod/tests/test_pesti_supply.py (the loader's codes; the mean techno
 capri_mod/tests/test_pesticide_income.py (PLAP out of a crop without module terms).
 
 <a id="k225"></a>
+<a id="k231"></a>
+### K231: The market's fixed point stops at milk -90%: the quotas' inner Newton raises a LinAlgError (found 30 November 2026)
+
+Found with the item 1(e) checker (scratchpad e1/check_subst.py, run2) on the battery's shock "milk-90"
+(tools/check/market_solver_battery.py: the EU's raw milk supply at 10% of the base), with market.bounds "none" (the
+fixed point alone): the solve stops with numpy's LinAlgError "SVD did not converge in Linear Least Squares" in
+BilateralSolveMixin._bilateral_inner_trq (capri_mod/market/bilateral_solve.py), the Newton on a commodity's log prices
+and its quotas' sigmoid arguments: np.linalg.solve failed on the finite-difference Jacobian and the least-squares
+fallback's SVD did not converge (with LAPACK usually a sign of non-finite entries; not yet checked). Which commodity and which
+entries were not recorded. The shock is extreme (CAPRI's market would face the same supply cut through its supply
+models, not as an exogenous cut), but the solve should end with a status, not an exception.
+
+- **Status:** open: to reproduce with the commodity and the non-finite entries logged; then a guard (a non-finite
+  residual or Jacobian ends the inner Newton with the last finite point and a warning, as the outer loop's divergence
+  test does) and the cause (a price ratio driven to 0 under the log, or an empty flow's share).
+
+<a id="k230"></a>
+### K230: CAPRI's per-loop fixings of its supply regions' small production cells are not in the model (found 30 November 2026)
+
+Found while porting CAPRI's fixings of small cells in the market (market.capri_small_cells, the project lead's "ok port
+them and go on", 30 November 2026). Before every market solve, arm/simu_calibration_to_supply.gms re-calibrates the
+market supply functions of CAPRI's regions with supply models (RMSSUP: the member states and Norway, the UK, Turkey and
+the Western Balkans) and, for them:
+- l. 356-357: sets to 0 the row and the column of p_hessNQSupp of a product whose production at the trend,
+  DATA(RMSSUP, "Prod", XX, "TRD"), is at most 0.10 kt (the young animals aside);
+- l. 375-379: starts a product at 0.26 kt where its current production is at most 0.25 kt and its trend above 0.25 kt;
+- l. 395-399: re-bounds the supply-model products (XX_SUPPLY) around the supply models' new output, which undoes the
+  one-time fixing of set_start_val.gms l. 140-141 for them;
+- l. 403-404: fixes a supply-model product at its current production where that is at most 0.25 kt;
+- l. 409-410: fixes it at the trend where the trend is at most 0.
+
+The model has no DATA(RMSSUP, "Prod", XX, "TRD"). CAPRI's sim_ini_21730 DATA holds PROD at BAS, CAL and CUR and GROF at
+TRD (capri_sources/reference/simini/simini_21730/DATA.csv.gz; the extract
+capri_data/sources/raw/capri/results/sim_ini_21730/data_prod_grof_rmssup.parquet), and the market exports
+(data_market_1730defaulta.csv, elas_2_1730defaulta.csv, markmarket_greendeal_1730et_base_1717.txt) carry no TRD. In
+CAPRI's baseline the supply regions' production at TRD is their production at Y (arm/shift_quantities.gms l. 223);
+taking PROD at CAL or GROF at TRD in its place would be a proxy, so the rules are not ported.
+
+Where it acts: at CAPRI's calibration point 32 cells of the supply regions' supply-model products are at or below
+0.25 kt (most of them CAPRI's placeholders of +-1e-8; above that AL000000's TEXT 0.231, BA000000's CITR 0.100,
+CY000000's OATS 0.237, KO000000's OCER 0.228 and SUNF 0.183, LV000000's TEXT 0.238 kt). For the member states the
+model's market supply is the supply models' through the market supply Hessian measured per member state
+(capri_mod/coupling/hessian.py), so such a cell responds as the supply models make it. The UK, Turkey and the Western
+Balkans keep CAPRI's calibration-point functions in the model (no supply models there, registered): their four small
+supply-model cells above (AL000000 TEXT, BA000000 CITR, KO000000 OCER and SUNF) stay in the market supply functions,
+where CAPRI would fix those at or below 0.25 kt whose trend is at most 0.25 kt. The carried bounds
+(capri_mod/market/market_bounds.py carried_bounds) port l. 395-399 and leave the fixings out, as registered there.
+
+- **Status:** open: waiting for CAPRI's production at the trend of its 2030 baseline (DATA(RMSSUP, "Prod", XX, "TRD"),
+  for example from the market model's DATA at the simulation's start). The one-time fixing (set_start_val.gms
+  l. 140-141) is ported for every other cell of the market supply functions (capri_mod/market/supply_fixings.py).
+
+<a id="k227"></a>
+### K227: CAPRI's bounds on the Armington prices read another commodity's calibration price (found and fixed 30 November 2026)
+
+Found with the carried bounds (market.bounds_state "carried"): the lifted market system orders its Armington prices'
+block PA by the bilateral systems (market_system_ad.market_system: `bcols = [ci[c] for c in sysd]`, mm.par.bilat's
+order), while market_bounds.capri_start_bounds, market_bounds.widen and tools/check/check_capri_market_bounds.py took
+the block in the layout's commodity order (`[c for c in cols if c in sysd]`). The two orders differ for 55 of the 57
+bilateral commodities, so a PA cell's bounds used another commodity's calibration price PA0: the upper bound
+max(1000, PA) x 10 (set_start_val.gms l. 754-755) and widen_bounds.gms's PA rules (l. 350-360) in ratio terms were
+scaled by the wrong PA0; the lower bound 0.1 x level and the cells fixed for want of demand (read from D, in the
+layout's order) were right. It acts only where an Armington price's ratio reaches its upper bound (about 10 x 1000 /
+PA0) or a PA bound is widened: in none of the bounded solves recorded (pork -90%: the widened cells were processing
+cells; soft wheat +5%: no bound binds).
+
+- **Fix:** market_bounds._pa_cols, the PA block in the systems' order, in capri_start_bounds, widen, start_levels_x and
+  the check tool. At soft wheat +5%, the first evaluation's Armington prices now equal the lifted block within 9e-14
+  (3% apart before, on the misplaced blocks).
+- **Status:** fixed (market-capri-bounds-state, local).
+
 ### K225: The cattle split columns set the fodders' base multipliers in the calibration's fit (found and fixed 29 November 2026)
 
 Found on 28 November 2026 with the cattle members (plans/dep9/D93_CATTLE_MEMBERS_PLAN.md finding 2) and left to the
