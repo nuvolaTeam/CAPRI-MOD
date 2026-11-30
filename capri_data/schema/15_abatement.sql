@@ -488,12 +488,39 @@ CREATE TABLE supplement_effects (
 );
 COMMENT ON TABLE supplement_effects IS 'CAPRI''s feed supplements linseed, nitrate and 3-NOP (envind/line_nitr.gms) on the model''s animals, on CAPRI''s 2030 requirements per activity (sim_ini_21730 p_animReq; tools/build/build_supplement_effects.py)';
 
+-- file: capri_data/2017/abatement/mitigation/supplement_effects_members.csv
+CREATE TABLE supplement_effects_members (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    animal VARCHAR NOT NULL REFERENCES model_activities (code),
+    member VARCHAR NOT NULL CHECK (member IN ('DCOL', 'DCOH', 'SCOW', 'BULL', 'BULH', 'HEIL', 'HEIH', 'HEIR', 'CAMF',
+                                              'CAFF', 'CAMR', 'CAFR')),
+    option VARCHAR NOT NULL CHECK (option IN ('LINE_Tot', 'Nitr_Tot', '3NOP_Tot')),
+    tech_param VARCHAR NOT NULL CHECK (tech_param = 'ghgTechLineNitr'),
+    param_switch INTEGER NOT NULL CHECK (param_switch IN (0, 1)),
+    elig_share DOUBLE NOT NULL CHECK (elig_share > 0 AND elig_share <= 1),
+    d_milk_rel DOUBLE NOT NULL, d_ener_rel DOUBLE NOT NULL, d_crpr_rel DOUBLE NOT NULL, d_drmn_rel DOUBLE NOT NULL,
+    d_drmx_rel DOUBLE NOT NULL, d_mann_rel DOUBLE NOT NULL,
+    cost_floor DOUBLE NOT NULL CHECK (cost_floor >= 0),
+    cost_per_unit DOUBLE NOT NULL CHECK (cost_per_unit > 0),
+    relsubs0 DOUBLE NOT NULL CHECK (relsubs0 >= 0),
+    relsubs1 DOUBLE NOT NULL CHECK (relsubs1 > relsubs0),
+    gamma_floor DOUBLE NOT NULL CHECK (gamma_floor > 0),
+    ch4ent_rel DOUBLE NOT NULL CHECK (ch4ent_rel > -1 AND ch4ent_rel <= 0),
+    shr_of_dm DOUBLE NOT NULL CHECK (shr_of_dm > 0 AND shr_of_dm < 1),
+    dm_intake DOUBLE NOT NULL CHECK (dm_intake > 0),
+    levl_capri DOUBLE NOT NULL CHECK (levl_capri > 0),
+    herd_per_levl DOUBLE NOT NULL CHECK (herd_per_levl > 0),
+    dsav DOUBLE NOT NULL,
+    PRIMARY KEY (region, animal, member, option)
+);
+COMMENT ON TABLE supplement_effects_members IS 'CAPRI''s feed supplements per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53): each activity''s own MaxShare, effects, cost and intake; the table supplement_effects.csv is their LEVL x MaxShare weighted aggregate (tools/build/build_supplement_effects.py)';
+
 INSERT INTO value_units SELECT t, c, 'U_ratio', 'builder', 'relative change per unit of the option''s parameter'
-FROM (VALUES ('genetics_effects'), ('lownfeed_effects'), ('supplement_effects')) a(t),
+FROM (VALUES ('genetics_effects'), ('lownfeed_effects'), ('supplement_effects'), ('supplement_effects_members')) a(t),
      (VALUES ('d_milk_rel'), ('d_ener_rel'), ('d_crpr_rel'), ('d_drmn_rel'), ('d_drmx_rel'), ('d_mann_rel'),
              ('elig_share'), ('relsubs0'), ('relsubs1')) b(c);
 INSERT INTO value_units SELECT t, c, 'U_EuPerHd', 'builder', 'EUR per head adopting (cost = max(floor, per unit x parameter)); dsav: CAPRI''s cost-saving drop between its two calibration runs'
-FROM (VALUES ('genetics_effects'), ('lownfeed_effects'), ('supplement_effects')) a(t),
+FROM (VALUES ('genetics_effects'), ('lownfeed_effects'), ('supplement_effects'), ('supplement_effects_members')) a(t),
      (VALUES ('cost_floor'), ('cost_per_unit'), ('dsav')) b(c);
 INSERT INTO value_units VALUES
   ('genetics_effects', 'max_share', 'U_ratio', 'capri', 'MaxShare of breeding.gms (0.002, its cap)'),
@@ -502,7 +529,14 @@ INSERT INTO value_units VALUES
   ('supplement_effects', 'ch4ent_rel', 'U_ratio', 'builder', 'relative change of enteric CH4 of the adopting animals'),
   ('supplement_effects', 'shr_of_dm', 'U_ratio', 'capri', 'ShrOfDM, the supplement''s share of dry matter'),
   ('supplement_effects', 'dm_intake', 'U_kgperhd', 'builder', 'dry-matter intake per head and year: 365 x CAPRI''s 2030 p_animReq(DRMA) of the animal''s activities, weighted by their places (LEVL x DAYS / 365)'),
-  ('supplement_effects', 'param_switch', NULL, 'open', 'a switch (1 on)');
+  ('supplement_effects', 'param_switch', NULL, 'open', 'a switch (1 on)'),
+  ('supplement_effects_members', 'gamma_floor', 'U_ratio', 'builder', 'floor of the curvature relative to costParLin'),
+  ('supplement_effects_members', 'ch4ent_rel', 'U_ratio', 'builder', 'relative change of enteric CH4 of the adopting heads of the activity'),
+  ('supplement_effects_members', 'shr_of_dm', 'U_ratio', 'capri', 'ShrOfDM, the supplement''s share of dry matter'),
+  ('supplement_effects_members', 'dm_intake', 'U_kgperhd', 'capri', 'dry-matter intake per head and year: 365 x CAPRI''s 2030 p_animReq(DRMA) of the activity'),
+  ('supplement_effects_members', 'levl_capri', 'U_1000hd', 'capri', 'CAPRI''s 2017 LEVL of the activity (res_17 at Y), the weight of the aggregate'),
+  ('supplement_effects_members', 'herd_per_levl', 'U_ratio', 'capri', 'CAPREG''s 2017 HERD / LEVL of the activity: its model heads per CAPRI level unit'),
+  ('supplement_effects_members', 'param_switch', NULL, 'open', 'a switch (1 on)');
 
 -- file: capri_data/2017/abatement/mitigation/supplement_fat.csv
 CREATE TABLE supplement_fat (

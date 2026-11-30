@@ -122,7 +122,15 @@ class GHGBlock:
                 _ctry = MS_CODE.get(str(getattr(self.ev, "region_now", ""))[:2],
                                                                         str(getattr(self.ev, "region_now", ""))[:2]) + "000000"
                 _ge = _fac["ge"].get(_ctry) or _fac["ge"].get("EU")
-                if _ge:
+                _smm = ((getattr(self.ev, "supp_ch4_members", None) or {}).get(region) or {}).get(animal)
+                _mfd = (getattr(self.ev, "member_feed_dm_now", None) or {}).get(animal) if _smm else None
+                if _ge and _mfd:
+                    # the feed supplements per CAPRI activity (supply.supplements_per_member, register DEP-53): each
+                    # member's feed at its own factor (GWPCH4ENTaact_ per MAACT)
+                    ch4 = sum(_ch4m.GWPCH4ENTaact_feed(
+                        sum(float(dm_t) * 1000.0 * float(_ge.get(f, _ge.get("_mean", 0.0))) for f, dm_t in fd_.items()),
+                        _fac["ym"], _nf, _smm.get(m_, _smm["_other"])) for m_, fd_ in _mfd.items())
+                elif _ge:
                     _kg = sum(float(dm_t) * 1000.0 * float(_ge.get(f, _ge.get("_mean", 0.0))) for f, dm_t in _fd.items())
                     ch4 = _ch4m.GWPCH4ENTaact_feed(_kg, _fac["ym"], _nf, _sf)
             ghg["CH4_ENT"] += ch4 * GWP_CH4   # kt CO2-eq

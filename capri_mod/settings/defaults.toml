@@ -230,6 +230,13 @@ use_cattle_member_splits = true
 # use_cattle_member_splits for the heifer and calf members; 2030 with the chain's rations only. On by default since
 # 28 November 2026 (the project lead's decision, after the 20-unit Green Deal pair: the scenario within 3.4e-3)
 cattle_member_terms = true
+# CAPRI's feed supplements (linseed, nitrate, 3-NOP; envind/line_nitr.gms) per CAPRI cattle activity: each member of
+# the model animal its own shares (CAPRI's v_Miti per MAACT) on its own herd, requirements, cost and ration fat limit
+# (SupplementPerc_ per MAACT; capri_mod/supply/supplement_members.py, regional_nlp/supplement_members.py; register
+# DEP-53); the default since 30 November 2026 (after its gates: the 2030 baseline unchanged, the carbon tax's
+# and the Green Deal's two-region pairs). false: one column per model animal (the form until 30 November 2026).
+# Needs cattle_member_terms (an animal without member rations keeps its column)
+supplements_per_member = true
 # Beyond CAPRI (the project lead, 28 November 2026): the soil carbon of the buffer strips, rotational grazing and
 # biochar (CAPRI's GWPCO2SEQ_ terms 5-7, supply_model.gms l. 4063-4081) on the solve's own shares, so a carbon price on
 # GLUC (the scenario's lur_tax) reaches them; false: CAPRI's last-step shares (v_miti.l). Acts only with lur_tax > 0

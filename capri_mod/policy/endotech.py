@@ -84,6 +84,24 @@ def key(settings: Mapping[str, float]) -> tuple:
     return tuple(sorted((k, float(v)) for k, v in settings.items()))
 
 
+def scale_supplement_members(unit: Optional[dict], settings: Mapping[str, float]) -> Optional[dict]:
+    """{region: {(animal, option): {member: Series per unit of tech_param}}} (the feed supplements per CAPRI activity,
+    register DEP-53) -> at the settings, each member's row as scale_genetics scales an animal's (its option dropped
+    where the parameter is 0)."""
+    if unit is None:
+        return None
+    out = {}
+    for r, opts in unit.items():
+        d = {}
+        for k, mem in opts.items():
+            sm = scale_genetics({r: {(k, m_): e for m_, e in mem.items()}}, settings)
+            if sm and r in sm:
+                d[k] = {m_: e for (_, m_), e in sm[r].items()}
+        if d:
+            out[r] = d
+    return out
+
+
 def scale_genetics(unit: Optional[dict], settings: Mapping[str, float]) -> Optional[dict]:
     """{region: {(animal, option): Series per unit of tech_param}} -> effects at the settings: the d_* columns
     times the parameter, cost_eur_head = max(cost_floor, cost_per_unit x parameter). An option whose parameter

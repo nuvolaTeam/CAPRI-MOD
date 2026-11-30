@@ -506,6 +506,15 @@ def main():
                               "graz_biochar": dict(getattr(v, "graz_biochar_shares", None) or {}),
                               "urea": getattr(v, "urea_share", None),
                               "legsh": getattr(v, "legsh_share", None),
+                              # the feed supplements per member (supply.supplements_per_member, DEP-53): "animal|option|
+                              # member" -> {share, heads adopting (1000 heads), herd, ch4, c}, and the option columns
+                              "suppm": ({"|".join(k_): {q_: float(w_) for q_, w_ in d_.items()}
+                                         for k_, d_ in getattr(v, "supp_member_shares").items()}
+                                        if getattr(v, "supp_member_shares", None) else None),
+                              "genet_z": {f"{a_}|{o_}": float(z_) for (a_, o_), z_ in
+                                          (getattr(v, "genetics_shift", None) or {}).items()},
+                              # CAPRI's GWP rows at the solution (supply.ghg_tax_form "capri_rows"), kt CO2-eq per row
+                              "gwp_rows": {k_: float(x_) for k_, x_ in (getattr(v, "gwp_rows", None) or {}).items()},
                               "amm": {f"{a_}|{t_}": float(x_) for (a_, t_), x_ in (getattr(v, "manure_tech_shares", None) or {}).items()},
                               # every constraint's shadow price, the manure trade and the land types
                               "duals": {k_: float(x_) for k_, x_ in (getattr(v, "shadow_prices", {}) or {}).items()

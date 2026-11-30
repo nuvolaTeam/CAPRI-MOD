@@ -48,7 +48,7 @@ _FILE_CATEGORY = {
     "base_areas.csv": "supply", "yields.csv": "supply", "animal_numbers.csv": "supply",
     "cap_premium_activity.csv": "supply", "producer_prices_regional.csv": "supply",
     "livestock_output_coef.csv": "supply", "nutrients_regional.csv": "supply",
-    "livestock_revenue_coef.csv": "supply", "livestock_product_value_coef.csv": "supply", "livestock_product_value_by_market_coef.csv": "supply", "livestock_output_by_product_coef.csv": "supply", "livestock_output_by_product_coef_2030.csv": "supply", "dairy_intensity.csv": "supply", "cattle_intensity.csv": "supply", "genetics_effects.csv": "abatement/mitigation", "lownfeed_effects.csv": "abatement/mitigation", "supplement_effects.csv": "abatement/mitigation", "feed_byproducts.csv": "market", "sugar_processing.csv": "market", "processing_yields.csv": "market", "market_prod_grof_2030.csv": "market", "bilateral_flows_{BY}.csv": "market", "bilateral_flows_2030.csv": "market", "bilateral_regions_{BY}.csv": "market", "bilateral_regions_2030.csv": "market", "bilateral_trq_{BY}.csv": "market", "bilateral_trq_2030.csv": "market", "armington_rho.csv": "market", "world_market_baseline.csv": "market", "world_market_baseline_products.csv": "market", "histosol.csv": "environment", "plant_protection_cost.csv": "supply", "techn_mix_2030.csv": "supply", "pesticide_par_2030.csv": "supply", "pesticide_margins_2030.csv": "supply", "price_transmission_2030.csv": "supply", "plant_protection_capri_step_2030.csv": "supply", "input_coefs_2030.csv": "supply", "crop_inputs_2030.csv": "supply", "necr_2030.csv": "supply", "pmp_capri_2030_mix.csv": "supply", "cover_crops.csv": "supply", "winter_cover_share.csv": "supply", "livestock_cost_coef.csv": "supply", "livestock_input_cost.csv": "supply", "livestock_input_cost_2030.csv": "supply", "livestock_output_value_coef.csv": "supply", "livestock_premium_coef.csv": "supply", "capri_level_ratio.csv": "supply", "livestock_units.csv": "supply", "land_rents_{BY}.csv": "supply", "land_rents_2030.csv": "supply", "labour_coef.csv": "supply", "set_aside_split.csv": "supply",
+    "livestock_revenue_coef.csv": "supply", "livestock_product_value_coef.csv": "supply", "livestock_product_value_by_market_coef.csv": "supply", "livestock_output_by_product_coef.csv": "supply", "livestock_output_by_product_coef_2030.csv": "supply", "dairy_intensity.csv": "supply", "cattle_intensity.csv": "supply", "genetics_effects.csv": "abatement/mitigation", "lownfeed_effects.csv": "abatement/mitigation", "supplement_effects.csv": "abatement/mitigation", "supplement_effects_members.csv": "abatement/mitigation", "feed_byproducts.csv": "market", "sugar_processing.csv": "market", "processing_yields.csv": "market", "market_prod_grof_2030.csv": "market", "bilateral_flows_{BY}.csv": "market", "bilateral_flows_2030.csv": "market", "bilateral_regions_{BY}.csv": "market", "bilateral_regions_2030.csv": "market", "bilateral_trq_{BY}.csv": "market", "bilateral_trq_2030.csv": "market", "armington_rho.csv": "market", "world_market_baseline.csv": "market", "world_market_baseline_products.csv": "market", "histosol.csv": "environment", "plant_protection_cost.csv": "supply", "techn_mix_2030.csv": "supply", "pesticide_par_2030.csv": "supply", "pesticide_margins_2030.csv": "supply", "price_transmission_2030.csv": "supply", "plant_protection_capri_step_2030.csv": "supply", "input_coefs_2030.csv": "supply", "crop_inputs_2030.csv": "supply", "necr_2030.csv": "supply", "pmp_capri_2030_mix.csv": "supply", "cover_crops.csv": "supply", "winter_cover_share.csv": "supply", "livestock_cost_coef.csv": "supply", "livestock_input_cost.csv": "supply", "livestock_input_cost_2030.csv": "supply", "livestock_output_value_coef.csv": "supply", "livestock_premium_coef.csv": "supply", "capri_level_ratio.csv": "supply", "livestock_units.csv": "supply", "land_rents_{BY}.csv": "supply", "land_rents_2030.csv": "supply", "labour_coef.csv": "supply", "set_aside_split.csv": "supply",
     "livestock_feed_coef.csv": "feed",
     "eu_cake_feed_bas.csv": "market",
     "biofuel_feedstock_{BY}.csv": "market", "biofuel_use_share_{BY}.csv": "market", "biofuel_market_{BY}.csv": "market", "biofuel_feedstock_2030.csv": "market", "biofuel_use_share_2030.csv": "market", "biofuel_market_2030.csv": "market", "crushing_parameters_{BY}.csv": "market", "crushing_parameters_2030.csv": "market", "feed_bulks_eu.csv": "market", "feed_bulks_eu_share.csv": "market", "dairy_processing.csv": "market",
@@ -649,6 +649,15 @@ def load_all_data(data_dir: Optional[Path] = None, validate: bool = False,
             (lambda *ts: (lambda xs: pd.concat(xs) if xs else None)([t for t in ts if t is not None]))(
                 _load_optional_csv(data_dir, "genetics_effects.csv"), _load_optional_csv(data_dir, "lownfeed_effects.csv"),
                 _load_optional_csv(data_dir, "supplement_effects.csv"))),
+        # the feed supplements per CAPRI activity of the model animal (register DEP-53; tools/build/
+        # build_supplement_effects.py): {region: {(animal, option): {member: Series per unit of tech_param}}}
+        "supplement_members_unit": (lambda df: None if df is None else {
+            r: {k: {row["member"]: pd.concat([
+                        row.drop(["animal", "option", "member", "tech_param"], errors="ignore").astype(float),
+                        pd.Series({"tech_param": row["tech_param"]}, dtype=object)])
+                    for _, row in g2.iterrows()}
+                for k, g2 in grp.groupby(["animal", "option"])}
+            for r, grp in df.groupby(level=0)})(_load_optional_csv(data_dir, "supplement_effects_members.csv")),
         # CAPRI's two dairy activities, DCOL and DCOH (tools/build/build_dairy_intensity.py)
         "dairy_intensity": (lambda df: df.drop(columns=[c for c in df.columns if c == "capri_region" or c.startswith("q_source")])
                             if df is not None else None)(_load_optional_csv(data_dir, "dairy_intensity.csv")),
@@ -843,8 +852,9 @@ def load_all_data(data_dir: Optional[Path] = None, validate: bool = False,
     data = _only_run_units(data)
     # cattle genomics at CAPRI star 3.0's default technology settings; CapriModel.run re-scales it to the
     # run's settings (scenario configuration, shared by reference and policy run)
-    from capri_mod.policy.endotech import STAR3_DEFAULTS, scale_genetics
+    from capri_mod.policy.endotech import STAR3_DEFAULTS, scale_genetics, scale_supplement_members
     data["genetics_effects"] = scale_genetics(data.get("genetics_effects_unit"), STAR3_DEFAULTS)
+    data["supplement_members"] = scale_supplement_members(data.get("supplement_members_unit"), STAR3_DEFAULTS)
     print(f"  Loaded data for {len(data['areas'])} regions, "
           f"{len(data['areas'].columns)} crop activities.")
     DEFAULT_BASE_YEAR = _prev_year   # restore module default

@@ -206,6 +206,8 @@ class NLPBlock:
         # the linear terms' adjustments of the NLP form by CAPRI's category (income I3): the fertiliser cost taken out
         # (the purchases are charged in the fertilisation block) and the emission tax added, per column
         self.ev.nlp_lin_adj = {"fert": _c_in - _c_fert, "tax": np.asarray(c, float) - _c_fert}
+        from capri_mod.supply.supplement_members import supp_members_spec
+        _mrs = self._member_rations_spec(A, labels)
         spec = dict(Q=Q, c=c, A=A, b=b, labels=labels, acts=list(self.acts), rations=rats, fodder=fod, x_base=xb,
                     # the animals' milk for feeding on the output side of its balances, and the balances with CAPRI's
                     # losses (use <= output; livestock.py _fodder_rows)
@@ -218,7 +220,11 @@ class NLPBlock:
                     # of each herd's linear term, which the NLP takes out (QUADRF_ charges the feed)
                     feed_lin=self._feed_in_linear_term(rats),
                     # CAPRI's rations per cattle activity (supply.cattle_member_terms): the members' feeding units
-                    member_rations=self._member_rations_spec(A, labels),
+                    member_rations=_mrs,
+                    # CAPRI's feed supplements per cattle activity (supply.supplements_per_member, register DEP-53)
+                    supp_members=supp_members_spec(getattr(self.data, "supplement_members", None),
+                                                   getattr(self.ev, "genet_cols", None), _mrs,
+                                                   ghg_cost=lambda k_: self._ghg_cost("genet", k_)),
                     npk=npk, drop_labels=drop, cap_rules=self._cap_rules_spec(), ghg_min=ghg_min,
                     land_rent_rows=dict(getattr(self.ev, "land_rent_rows", None) or {}),
                     mix_cols=sorted(int(k_) for k_ in (getattr(self.ev, "mix_cols", None) or {}).values()),
@@ -699,8 +705,8 @@ class NLPBlock:
         self.sv.luc_nlp_last = nlp.luc_outputs(res["x"])
         # CAPRI's pesticide module (supply.pest_disagg "agg5"): per crop and technology the yield factor and applications
         self.res.last_pest = nlp.pest_outputs(res["x"]) if getattr(nlp, "pest", None) else None
-        ab = (nlp.abatement_outputs(res["x"]) if (getattr(nlp, "abat", None) or getattr(nlp, "supp_fat", None))
-              else {})
+        ab = (nlp.abatement_outputs(res["x"]) if (getattr(nlp, "abat", None) or getattr(nlp, "supp_fat", None)
+                                                  or getattr(nlp, "suppm", None)) else {})
         if "catc" in ab:
             # the winter cover share chosen, for the cascade's accounts and the supply result (cover_crops)
             _c = spec["catc"]
@@ -767,6 +773,9 @@ class NLPBlock:
         self.res.supp_fat = ({a_: {"perc": float(p_), "slack": float(s_),
                                    "share": float(nlp.supplement_fat_share(res["x"], a_))}
                               for a_, (p_, s_) in ab["supp_fat"].items()} if ab.get("supp_fat") else None)
+        # the feed supplements per member (supply.supplements_per_member): {(animal, option, member): {"share", "heads",
+        # "herd", "ch4", "c"}} (regional_nlp/supplement_members.py suppm_outputs)
+        self.res.supp_member_shares = dict(ab["suppm"]) if ab.get("suppm") else None
         if ab.get("mni") is not None and getattr(self.ev, "nlp_nip", None):
             _sh = float(ab["mni"]); _nip = self.ev.nlp_nip
             if _sh > 1e-9:

@@ -503,7 +503,8 @@ class IncomeDistributionModule:
             "hist": M.histosol_fallow_items(getattr(res, "histosol_fallow", None) or {}),
             "herd": M.herd_option_items(getattr(res, "genetics_shift", None) or {},
                                         {k: (v.to_dict() if hasattr(v, "to_dict") else dict(v)) for k, v in
-                                         (getattr(getattr(m, "data", None), "genetics_effects", None) or {}).items()}),
+                                         (getattr(getattr(m, "data", None), "genetics_effects", None) or {}).items()},
+                                        members=getattr(res, "supp_member_shares", None)),
         }
         out = {k: sum(float(p_.get(k, 0.0) or 0.0) for p_ in parts.values()) for k in ("mitiI", "mitiO", "mitiPmp")}
         out["parts"] = {b_: {k: float(v) for k, v in p_.items() if k in ("mitiI", "mitiO", "mitiPmp")}

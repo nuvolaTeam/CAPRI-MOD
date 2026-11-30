@@ -229,14 +229,16 @@ class CAPRIModel(RunScenarioBlock, ResultTablesBlock, ModelStateMixin, HessianBl
     def _apply_endotech(self, settings: Dict[str, float]) -> None:
         """Set the run's endogenous-technology settings: cattle genomics re-scaled (tools/
         build_genetics_effects.py writes it per unit of ghgTechMYld / ghgTechFEff)."""
-        from capri_mod.policy.endotech import key as _et_key, scale_genetics
+        from capri_mod.policy.endotech import key as _et_key, scale_genetics, scale_supplement_members
         k = _et_key(settings)
         if getattr(self.par, "endotech_key", None) == k:
             return
         self.supply_module.set_mitigation_scope(settings)
         tab = scale_genetics(self.data.get("genetics_effects_unit"), settings)
         self.data["genetics_effects"] = tab
-        self.supply_module.set_genetics_effects(tab, k)
+        mem = scale_supplement_members(self.data.get("supplement_members_unit"), settings)
+        self.data["supplement_members"] = mem
+        self.supply_module.set_genetics_effects(tab, k, members=mem)
         self.par.endotech_key = k
 
     def _ghg_coefficients(self, key) -> dict:

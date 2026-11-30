@@ -174,6 +174,12 @@ class CalibrationBlock:
             free[np.array(mem_vars)] = False
             keep_act = ~np.isin(act, np.array(mem_rows))
             act, lo_l, hi_l = act[keep_act], lo_l[keep_act], hi_l[keep_act]
+        # the feed supplements per member (supply.supplements_per_member): the shares and the animals' tied columns out
+        # of the fit, the ties' rows too (their multipliers from the columns' first-order conditions, below)
+        tie_rows = self._suppm_cal_fix(free)
+        if tie_rows:
+            keep_act = ~np.isin(act, np.array(tie_rows))
+            act, lo_l, hi_l = act[keep_act], lo_l[keep_act], hi_l[keep_act]
         grad_fit = grad + J.T @ lam_fix if (blk_rows or land_rows or sf_rows) else grad
         ib = np.array([i for i in ib if free[i]], int)
         # least squares on the free variables: grad + J' lam + nu = 0
@@ -208,6 +214,7 @@ class CalibrationBlock:
         else:
             sol = type("S", (), {"status": 0})()
         lam = lam_fix.copy(); lam[act] = mult[:len(act)]
+        self._suppm_cal_ties(J, grad, lam)
         for gi_, xi_ in zip(mem_rows, mem_vars):
             # the herd variable's first-order condition: grad + sum_rows J lam = 0, solved for its own row's multiplier
             oth = float(J[:, xi_] @ lam) - float(J[gi_, xi_]) * float(lam[gi_])
@@ -396,6 +403,9 @@ class CalibrationBlock:
             elif den > 0:
                 dabat[("legsh",)] = pmpParlin_fertTech_DEP30(float(lg_["subs0"]), res[j] / den, True)
             res[j] = 0.0
+        # the feed supplements per member: beta per share, CAPRI's line_nitr.gms l. 436-444 with the model's own marginal
+        # value (DEP-30's rule; regional_nlp/supplement_members.py _suppm_cal_terms)
+        self._suppm_cal_terms(res, xb, dabat)
         # the pesticide applications' first-order conditions at the base (scaled variables): a check of the pesticide
         # calibration's margin against this model's, reported apart (CAPRI's check_cal.gms: v_yldPestFac = 1)
         pest_res = None

@@ -218,6 +218,7 @@ supply,gross_margin,rows,,,,EUR 1000,"the region's income at the solution in CAP
 supply,gross_output,rows,GROF,act,SWHE;DWHE;RYEM;BARL;OATS;CORN;OCER;PARI;OCRO;OIND;NURS;FLOW;POTA;SUGB;SUNF;RAPE;SOYA;OOIL;PULS;TOMA;OVEG;APPL;OFRU;CITR;TAGR;WINE;OLIV;TABO;TOBA;TEXT;MAIF,1000 t,"DATA(RU,'GROF',product): the region's gross production (simini_21730 DATA DE110000.GROF.SWHE); the model's gross output of a crop activity is its product's (CAPRI's 2030 GD reference, DE110000: SWHE 545.4 vs the model's 544.9). Not GRAS (another measure: 4356 vs 970) nor the animals (their products are other codes)"
 supply,histosol_fallow,rows,,,,,
 supply,supp_fat,rows,,,,,
+supply,supp_member_shares,rows,,,,,"DEP-53: the feed supplements per CAPRI activity (supply.supplements_per_member), per (animal, option, member): the share, CAPRI's v_Miti(RU, MAACT, tech, CH4ENT) (envind/line_nitr.gms), the heads adopting and the member's herd (1000 heads), its relative change of enteric CH4 and its cost per head adopting (EUR)"
 supply,income,rows,,,,EUR 1000,"the region's income at the solution in CAPRI's form (income I1, IncomeDistributionModule.income_parts): MGVA (CAPRI's AGGT, reports/sol_simy.gms l. 2586), PRME, the feed term FEED, mitiI, mitiO, mitiPmp and the options' parts, and MGVA per activity in EUR per ha or head (reports/calc_inc_indic.gms l. 30-49)"
 supply,iset,rows,,,,,
 supply,land_types,rows,,,,,

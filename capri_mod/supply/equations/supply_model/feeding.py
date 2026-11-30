@@ -184,6 +184,93 @@ def SupplementPerc_(fat_feeds_per_head, inv_DRMA_days, ShrOfDM, v_Miti_heads, v_
             + ShrOfDM * v_Miti_heads * inv_X0)
 
 
+def REQSE_supplements(sup, d_rel, v_Miti):
+    r"""REQSE_(r, MAACT, A, REQMSE)'s feed supplement terms (l. 580-600) for one CAPRI cattle activity (a member of the
+    model animal, supply.supplements_per_member, register DEP-53), on REQSE_'s row in its per-head form scaled by the
+    activity's requirement R (sup, from REQSE_: the feeds' supply / R - 1): sup - sum_o d_o v_o = 0, with v_o the
+    activity's share of linseed or nitrate (CAPRI's v_Miti per MAACT, 0 <= v_o <= MaxShare) and d_o the supplement's
+    supply of the nutrient at the full share over the requirement, negative (supplement_effects_members.csv d_ener_rel,
+    d_crpr_rel; tools/build/build_supplement_effects.py: nitrate's protein DRMA x 0.0154 x ShrOfDM x 100 / CRPR, linseed's
+    DRMA x ShrOfDM / TotFAT x the oil's ENNE or CRPR over the requirement, per head and day, the days cancelling).
+
+    CAPRI's GAMS, REQSE_ (l. 580-600):
+
+        $iftheni.Lin1 %ghgAbatement%==on
+        *          Protein saving through feed additive nitrates
+                   - p_animReq(RUNR,MAACT,A,"DRMA") * p_animProdDays(RUNR,MAACT,A)
+                             * v_miti(RUNR,MAACT,"Nitr_tot","CH4ENT")*p_emisFeed(RUNR,MAACT,"T","Nitr_tot","CRPR")
+                             $ (SAMEAS(REQMSE,"CRPR") $ (CATACT(MAACT)
+                                 $ sum(R_RAGG(RUNR,MSACT), mitiTech_map(MSACT,MAACT,"Nitr_tot","CH4ENT"))))
+
+
+        *          Nutrients from Lineseed
+                   - ( p_animReq(RUNR,MAACT,A,"DRMA") * p_animProdDays(RUNR,MAACT,A)
+        *          ... times maximum % of DM from line seed fat (=5%)
+                     * sum(R_RAGG(RUNR,MSACT) $ (CATACT(MAACT) $ mitiTech_map(MSACT,MAACT,"Line_tot","CH4ENT")),
+                       p_emisFeed(RUNR,MAACT,"T","Line_tot","ShrOfDM")
+        *          ... times actual use (0<=v_miti<=1) of this maximum capacity (=> gives actual intake of fat from line seed)
+                     * v_miti(RUNR,MAACT,"Line_tot","CH4ENT")
+        *          ... divided by fat content of line seed (=> gives actual intake of fresh matter from line seed)
+                     / p_emisFeed(RUNR,MAACT,"T","Line_tot","TotFAT")
+        *          ... times REQMSE-content (=> gives actual intake of REQMSE from line seed that has to be deducted)
+                     * p_emisFeed(RUNR,MAACT,"T","Line_tot",REQMSE)) ) $ (  p_emisFeed(RUNR,MAACT,"T","Line_tot","TotFAT")
+                                                                          $ p_emisFeed(RUNR,MAACT,"T","Line_tot",REQMSE) )
+        $endif.Lin1
+
+    In this project's notation, R the activity's requirement per head and year in the model's ration (the member's own,
+    regional_nlp/problem.py), u_f its feeds per head: sum_f u_f c_f / R - 1 - sum_o d_o v_o = 0, CAPRI's row over R x
+    p_animProdDays. Departures from CAPRI: the supplement's supply relative to CAPRI's requirement per day (p_animReq
+    of the simulation year) is applied to the model's requirement R of the activity (its ration's in the regional NLP):
+    the same relative change, as the per-animal columns' requirement changes."""
+    return sup - sum(d * v for d, v in zip(d_rel, v_Miti))
+
+
+def SupplementPerc_member(fat_feeds_per_head, inv_DRMA_days, ShrOfDM, v_Miti, v_supplementPerc, v_supplementSlack):
+    r"""SupplementPerc_(r, MAACT, Line_tot) (l. 606-633) for one CAPRI cattle activity (a member of the model animal,
+    supply.supplements_per_member, register DEP-53), in CAPRI's own per-head form: the ration's fat (the feed bulks'
+    fat per head plus linseed's, D ShrOfDM v) as a share of the dry-matter intake D, minus the percentage and its slack,
+    = 0 (the per-animal row, SupplementPerc_, takes the total form because its share is a column of heads adopting).
+
+    CAPRI's GAMS, SupplementPerc_ (l. 606-633):
+
+
+        *        --- for the mitigation technology of feeding additional lipids from Linseed (OFLA) the maximum
+        *            of total fat must be below 5% of DM intake
+             SupplementPerc_(RUNR,MAACT,SupplTechTot)
+                                      $ (CATACT(MAACT)
+                                      $ (p_animReq(RUNR,MAACT,"T","DRMA")*p_animProdDays(RUNR,MAACT,"T"))
+                                      $ p_technFact(RUNR,MAACT,"LEVL","T")
+                                      $ (sameas(SupplTechTot,"line_tot"))
+                                      $ sum((R_RAGG(RUNR,MSACT)), mitiTech_map(MSACT,MAACT,SupplTechTot,"CH4ENT")))..
+
+        *     fat in the feed bulks
+                  [ SUM(FEED $ (sameas(SupplTechTot,"Line_tot") $ p_maxFeedShare(RUNR,MAACT,"T",FEED)),
+                        v_feedInpCoeff(RUNR,MAACT,"T",FEED)
+                          * sum(R_RAGG(RUNR,MSACT),p_emisFeed(RUNR,MAACT,"T",FEED,"TotFAT")))
+
+        *     fat in the feed additive lineseed added
+                  + p_animReq(RUNR,MAACT,"T","DRMA") * p_animProdDays(RUNR,MAACT,"T")
+        *           ... from max capacity
+                  * sum(R_RAGG(RUNR,MSACT),p_emisFeed(RUNR,MAACT,"T",SupplTechTot,"ShrOfDM"))
+        *          ... times actual use of this capacity (=> gives actual intake of fat from line seed)
+                  * v_miti(RUNR,MAACT,SupplTechTot,"CH4ENT")]
+
+        *     as a share of DM intake
+              / [p_animReq(RUNR,MAACT,"T","DRMA") * p_animProdDays(RUNR,MAACT,"T")]
+
+                     =E=
+
+        *                                                 Slack = excess beyond 5% (heavily penalised)
+              v_supplementPerc(RUNR,MAACT,SupplTechTot) + v_supplementSlack(RUNR,MAACT,SupplTechTot);
+
+    In this project's notation, u_f the activity's feeds per head (kg as fed; the fixed feeds at their base amounts,
+    the caller's sum fat_feeds_per_head), TotFAT_f their fat per kg (supplement_fat.csv), D the activity's dry-matter
+    intake per head and year (supplement_effects_members.csv dm_intake, 365 x CAPRI's DRMA of the activity), sh its
+    ShrOfDM, v its share of linseed (CAPRI's v_Miti per MAACT), p and s the percentage (0 <= p <= 0.05) and the slack
+    (s >= 0): sum_f u_f TotFAT_f / D + sh v - p - s = 0. Departures from CAPRI: none in the row (D x sh v / D = sh v)."""
+    return fat_feeds_per_head * inv_DRMA_days + ShrOfDM * v_Miti - v_supplementPerc - v_supplementSlack
+
+
 # --- the rows of the baseline feed calibration's model m_hpdFeed (feed/fedtrm_mod_pw.gms l. 294-300;
 #     capri_mod/feed/equations/fedtrm_mod_pw.py), in CAPRI's form: unscaled, with p_trimFeed = 1
 

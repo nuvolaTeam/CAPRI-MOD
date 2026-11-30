@@ -47,6 +47,8 @@ class EnvEvalState(_Slots):
     __slots__ = (
         "nitrate_share_now",  # the nitrate shares of the region's rations
         "supp_ch4",           # the feed supplements' enteric CH4 factor, by region (kept for every region seen)
+        "supp_ch4_members",   # the same per member with the supplements per member, by region (DEP-53)
+        "member_feed_dm_now", # the members' feed dry matter {animal: {member: {feed: t}}} of the region
         "feed_dm_now",        # feed dry matter per animal of the region
         "region_now",         # the region being evaluated
         "nh3_saved_last",     # NH3-N kept by the ammonia options

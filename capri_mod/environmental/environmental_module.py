@@ -174,6 +174,17 @@ from capri_mod.environmental.biodiversity import BiodiversityBlock  # noqa: E402
 
 from capri_mod.environmental.state import EnvStateMixin  # par, ev, seen, res
 
+
+def _supp_ch4_factor(l):
+    """The feed supplements' factor on enteric CH4, 1 + sum_o s_o r_o, with linseed and nitrate on the same animals
+    (CAPRI's AComLN): their effects multiply; 3-NOP adds (line_nitr.gms l. 110-122, 124-134: supply/equations/
+    line_nitr.py p_ghgMiti_AComLN; ghgMiti.gms sums the options' QEmitt changes). l: {option: (share, r)}."""
+    f = 1.0 + sum(s_ * r_ for s_, r_ in l.values())
+    if "LINE_Tot" in l and "Nitr_Tot" in l:
+        (sL, rL), (sN, rN) = l["LINE_Tot"], l["Nitr_Tot"]
+        f += p_ghgMiti_AComLN(rL, rN, sL, sN)
+    return f
+
 class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, NoxBlock, PhosphorusBlock,
                           BiodiversityBlock):
     """
@@ -312,7 +323,7 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
         # x (1 + ch4ent_rel) - linseed -25%, nitrate -15%; both on the same animals (AComLN) multiply, the
         # overlap taken as large as the shares allow (CAPRI's maximum run puts all its linseed on nitrate
         # cows; without an emission price the split is not determined: REGISTERED)
-        _supp = {}
+        _supp, _smem = {}, {}
         _lvs = getattr(supply_result, "activities", None)
         _gtab_s = (self.data.get("genetics_effects") or {}).get(region) if hasattr(self, "data") else None
         if _gtab_s and _lvs is not None:
@@ -324,17 +335,32 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
                     continue
                 _sh.setdefault(_ga, {})[_go] = (min(1.0, max(0.0, float(_gz) / _h)), float(_e["ch4ent_rel"]))
             for _ga, _l in _sh.items():
-                _f = 1.0 + sum(s_ * r_ for s_, r_ in _l.values())
-                # linseed and nitrate on the same animals (CAPRI's AComLN): their effects multiply; 3-NOP adds
-                # (line_nitr.gms l. 110-122, 124-134: supply/equations/line_nitr.py p_ghgMiti_AComLN; ghgMiti.gms sums
-                # the options' QEmitt changes)
-                if "LINE_Tot" in _l and "Nitr_Tot" in _l:
-                    (sL, rL), (sN, rN) = _l["LINE_Tot"], _l["Nitr_Tot"]
-                    _f += p_ghgMiti_AComLN(rL, rN, sL, sN)
-                _supp[_ga] = max(0.0, _f)
+                _supp[_ga] = max(0.0, _supp_ch4_factor(_l))
+            # the feed supplements per CAPRI activity (supply.supplements_per_member, register DEP-53): each member's own
+            # factor on its own shares and CH4 changes, the animal's other options on z / X (the regional NLP's
+            # CH4ENT_rows per feeding unit); "_other" for a member without supplements
+            _mo = {}
+            for (_ga, _go, _gm), _d in (getattr(supply_result, "supp_member_shares", None) or {}).items():
+                _mo.setdefault(_ga, {}).setdefault(_gm, {})[_go] = (float(_d["share"]), float(_d["ch4"]))
+            for _ga, _mm in _mo.items():
+                _so = {o_ for l_ in _mm.values() for o_ in l_}
+                _oth = {o_: v_ for o_, v_ in (_sh.get(_ga) or {}).items() if o_ not in _so}
+                _smem[_ga] = {m_: max(0.0, _supp_ch4_factor(dict(_oth, **l_))) for m_, l_ in _mm.items()}
+                _smem[_ga]["_other"] = max(0.0, _supp_ch4_factor(_oth))
         if not hasattr(self.ev, "supp_ch4"):
             self.ev.supp_ch4 = {}
         self.ev.supp_ch4[region] = _supp
+        # the members' feed dry matter (t; their feed in t x the feed's dry matter share of the animal's ration)
+        _mdm = {}
+        _fdm_, _ft_ = getattr(supply_result, "feed_dm", None) or {}, getattr(supply_result, "feed_t", None) or {}
+        for (_a, _m, _f), _t in (getattr(supply_result, "member_feed_t", None) or {}).items():
+            _tt = float((_ft_.get(_a) or {}).get(_f, 0.0) or 0.0)
+            if _a in _smem and _tt > 0:
+                _mdm.setdefault(_a, {}).setdefault(_m, {})[_f] = float(_t) * float(_fdm_[_a][_f]) / _tt
+        if getattr(self.ev, "supp_ch4_members", None) is None:
+            self.ev.supp_ch4_members = {}
+        self.ev.supp_ch4_members[region] = {a_: d_ for a_, d_ in _smem.items() if a_ in _mdm}
+        self.ev.member_feed_dm_now = _mdm
         # feed dry matter per animal (feeding inside the supply model), and the region
         self.ev.feed_dm_now = dict(getattr(supply_result, "feed_dm", None) or {})
         self.ev.region_now = region

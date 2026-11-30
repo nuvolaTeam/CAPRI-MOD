@@ -272,7 +272,7 @@ def histosol_fallow_items(fallow) -> dict:
 
 
 
-def herd_option_items(shift, effects) -> dict:
+def herd_option_items(shift, effects, members=None) -> dict:
     """The herd options (CAPRI's breeding options genet_yld and genet_eff, its low-N feeding lowNFeed and the feed
     additives LINE_Tot, Nitr_Tot, 3NOP_Tot; the model's genetics columns, 1000 heads adopting) of a region's solution:
     their accounting cost in EUR 1000 by CAPRI's general statement (p_ghgMiti_emisAll_cost: costParLin x v_miti x the
@@ -285,13 +285,19 @@ def herd_option_items(shift, effects) -> dict:
     times CAPRI's factor (CAPRI's feed cost per place x DAYS / 365, low_n_feed.gms l. 129-142;
     build_lownfeed_effects.py), the feed additives' the fat fed (DRMA x days / 1000 x ShrOfDM,
     build_supplement_effects.py), so no further days. Revenue: none in CAPRI's data for these options (the extra milk
-    of genet_yld is the activity's output, not mitiO)."""
+    of genet_yld is the activity's output, not mitiO). members: the feed supplements per CAPRI activity
+    (supply.supplements_per_member, register DEP-53; SupplyResult.supp_member_shares {(animal, option, member):
+    {"heads", "c", ...}}): an option with members costs the members' cost per head adopting x their heads adopting
+    (CAPRI's per MAACT) in place of the animal's."""
     cost, by_a = 0.0, {}
+    mem = {}
+    for (a, opt, _m), d in (members or {}).items():
+        mem[(a, opt)] = mem.get((a, opt), 0.0) + float(d["c"]) * float(d["heads"])
     for (a, opt), g in (shift or {}).items():
         e = (effects or {}).get((a, opt))
         if e is None or not g:
             continue
-        v = float(e.get("cost_eur_head", 0.0) or 0.0) * float(g)
+        v = mem[(a, opt)] if (a, opt) in mem else float(e.get("cost_eur_head", 0.0) or 0.0) * float(g)
         by_a[a] = by_a.get(a, 0.0) + v
         cost += v
     return {"mitiI": cost, "mitiO": 0.0, "mitiI_by_animal": by_a}

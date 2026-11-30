@@ -200,6 +200,10 @@ class ProblemBlock:
                 s_h = max(abs(float(sum(float(v_) * float(xb[int(c_)]) for c_, v_ in units[k_u][2]))), 1.0)
                 self.mem_h[k_u] = (i_, s_h)
                 hx_mem[k_u] = self._hm[i_] * self._pv(s_h)
+        self._hx_mem = hx_mem
+        # CAPRI's feed supplements per member (supply.supplements_per_member, register DEP-53): the members' shares
+        # (regional_nlp/supplement_members.py), before the rows they enter
+        self._suppm_init(spec)
         # the pesticide module's applications and yield factors (supply.pest_disagg "agg5"), before the rows they enter
         self._pest_terms(spec, y)
 
@@ -266,10 +270,19 @@ class ProblemBlock:
             hx_all = {k_u: (hx_mem[k_u] if k_u in hx_mem else self._lin(y, pairs))
                       for k_u, (a_, r_, pairs) in units.items()}
             self._gwp["CH4ENT"] = CH4ENT_rows(gw.get("ent") or {}, units, feeds, F, y, act_idx,
-                                              lambda u_: hx_all[u_], self._pv)
+                                              lambda u_: hx_all[u_], self._pv, unit_opts=self.suppm_unit_opts())
             tax_ = float(gw.get("tax", 0.0) or 0.0)
             if tax_ > 0:
                 obj = obj + self._pv(tax_ / 1000.0) * sum(self._gwp.values())   # EUR per t x t / 1000
+        _smc = self.suppm_columns_ghg()
+        if _smc:
+            # the animals' supplement columns tied to the members' shares: their own PMP terms out (the members' shares
+            # carry CAPRI's cost per MAACT), their emission tax part per head adopting kept
+            Q = Q.copy()
+            for col_, g_ in _smc.items():
+                q0[col_] = g_
+                Q[col_, :] = 0.0
+                Q[:, col_] = 0.0
         if spec.get("dq") is not None:
             q0 = q0 + np.asarray(spec["dq"], float)            # the base calibration's linear terms (calibrate())
         Qs = 0.5 * (Q + Q.T)
@@ -337,6 +350,11 @@ class ProblemBlock:
         for jx in range(n0):
             if lbx[jx] > ubx[jx]:
                 mid = 0.5 * (lbx[jx] + ubx[jx]); lbx[jx] = ubx[jx] = mid
+        # the supplement columns tied to the members' shares are bounded by the tie (z = sum s_m h_m >= 0, the shares
+        # and herds at their bounds): their own lower bound (genet_z_*_lo) would carry, with the shares', the same
+        # margin at zero, and the split between the two multipliers would be undetermined
+        for jx in self.suppm_columns_ghg():
+            lbx[int(jx)] = -np.inf
         # pairs of opposite rows -> one ranged row
         used = set(bound_rows)
         pairs = {}                                         # upper row -> lower row
@@ -351,7 +369,7 @@ class ProblemBlock:
                     break
         self._A, self._b = A, b
         g_rows, lbg, ubg, gmap = [], [], [], []           # gmap: (kind, rows, scale)
-        drop = set(spec.get("drop_labels") or ())
+        drop = set(spec.get("drop_labels") or ()) | self.suppm_drop_labels()
         self.dropped = [labels[i] for i in range(m_A) if labels[i] in drop]
         keep_rows = [i for i in range(m_A)
                      if not (i in bound_rows or (i in used and i not in pairs) or labels[i] in drop)]
@@ -424,7 +442,10 @@ class ProblemBlock:
                 # effect x share: the row is the member's per-head supply over its requirement on the animal's herd X
                 # (variable-bounded), REQSE_split(sup_m, X, 1 / X0, d z / (R X0)), well posed where the member's
                 # herd x_m reaches zero (on x_m an option's change per head would grow without bound)
-                exs = [(c_, d_) for c_, d_ in (exs or []) if int(c_) not in split_c]
+                # (and with the supplements per member, the animal's supplement columns: the member's own shares act on
+                # its row, REQSE_supplements below)
+                _smc_a = (getattr(self, "suppm", None) or {}).get("cols", {}).get(a, set())
+                exs = [(c_, d_) for c_, d_ in (exs or []) if int(c_) not in split_c and int(c_) not in _smc_a]
                 herd = y[act_idx[a]]
             for nut, vec in (("E", r.e), ("P", r.cp)):
                 R = float(vec @ r.x0)
@@ -436,6 +457,8 @@ class ProblemBlock:
                 sup = REQSE_(ca.dot(self._pv(cf), fhv[ks]) if len(ks) > 1
                              else (self._pv(cf[0]) * fh[ks[0]] if ks else 0),
                              self._pv(float(vec[fixed] @ r.x0[fixed]) / R))
+                if k_u != a:
+                    sup = self.suppm_req(k_u, nut, sup)        # the member's supplements (per head)
                 dz = [(int(col_), float(d_[nut])) for col_, d_ in (exs or []) if nut in d_ and float(d_[nut]) != 0.0]
                 if dz:
                     # with a split column the requirement of the herd is R x herd + d x z (total form, bilinear); a
@@ -505,6 +528,8 @@ class ProblemBlock:
                 g_rows.append(self._hm[i_] - self._lin(y, units[k_u][2], scale=s_h))
                 lbg.append(0.0); ubg.append(0.0)
                 lbx.append(0.0); ubx.append(np.inf)
+        # ---------------- the feed supplements per member: shares, costs, ties (supplement_members.py) ----------------
+        X, obj = self._suppm_block(spec, X, y, obj, g_rows, lbg, ubg, lbx, ubx)
         # ---------------- abatement options (ghgAbatement: v_Miti) ----------------
         self._man_rows_data = None
         X, obj = self._abatement_block(spec, X, y, obj, g_rows, lbg, ubg, lbx, ubx)

@@ -254,6 +254,8 @@ class RegionData:
     #: CAPRI's bull and heifer splits {animal: Series} (BULF: BULL/BULH, HFRS: HEIL/HEIH), the port of CAPRI's bull and heifer splits
     cattle_intensity: Optional[dict] = None
     genetics_effects: Optional[dict] = None
+    #: the feed supplements per CAPRI activity (register DEP-53): {(animal, option): {member: Series}}
+    supplement_members: Optional[dict] = None
     #: CAPRI's histosols: organic-soil shares, emission factors, fallowing cost terms
     histosol: Optional[pd.Series] = None
     #: CAPRI's atmospheric deposition per ha, p_nitrBalance(AtmDep) (kg N/ha, n_deposition_regional.csv): the MANN of

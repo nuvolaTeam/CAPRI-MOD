@@ -71,6 +71,8 @@ from capri_mod.supply.regional_nlp.co2seq import (  # noqa: E402,F401  CAPRI's G
     NLPCo2seqBlock)
 from capri_mod.supply.regional_nlp.luc import (  # noqa: E402,F401  CAPRI's land-use change under a GLUC price
     NLPLucBlock)
+from capri_mod.supply.regional_nlp.supplement_members import (  # noqa: E402,F401  the supplements per member (DEP-53)
+    NLPSupplementMembersBlock)
 
 
 # the ridge weight of the calibration's multiplier fit (CapriRegionalNLP.calibrate): the setting supply.nlp_cal_ridge
@@ -89,7 +91,7 @@ SOLVE_PROBE = None
 
 class CapriRegionalNLP(ProblemBlock, NLPFertilisationBlock, NLPAbatementBlock, CalibrationBlock,
                        ResponseBlock, NLPPesticideBlock, NLPBufferStripsBlock, NLPLandscapeBlock, NLPCo2seqBlock,
-                       NLPLucBlock):
+                       NLPLucBlock, NLPSupplementMembersBlock):
     """One region's supply model in CAPRI's form.
 
     spec: Q, c, A, b (the regional QP, A y <= b), labels (one per row of A), acts (activity names: the first len(acts)

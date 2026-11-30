@@ -409,9 +409,10 @@ class NLPAbatementBlock:
         rats = spec.get("rations") or {}
         new = []
         nx0 = int(X.shape[0])
+        skip_ = self.suppm_fat_animals()           # linseed per member (supply.supplements_per_member): rows per member
         for a, d in sorted(sf.items()):
             r = rats.get(a)
-            if r is None or a not in self.act_idx or not float(d.get("D", 0.0)) > 0:
+            if r is None or a not in self.act_idx or not float(d.get("D", 0.0)) > 0 or a in skip_:
                 continue
             ia = self.act_idx[a]
             fat_ = d.get("fat") or {}
@@ -445,6 +446,8 @@ class NLPAbatementBlock:
                                 "fat_fix": fat_fix, "row": row_}
         if new:
             X = ca.vertcat(X, *new)
+        # SupplementPerc_ per member where linseed is per member (regional_nlp/supplement_members.py)
+        X, obj = self._suppm_fat_block(spec, X, obj, g_rows, lbg, ubg, lbx, ubx)
         return X, obj
 
     def _unit_weights(self, a, r):
@@ -466,6 +469,8 @@ class NLPAbatementBlock:
             return None
         x = np.asarray(x, float)
         u = [float(x[self.n0 + k]) * self.feeds[k][4] for k in d["ks"]]
+        if d.get("s_idx") is not None:                     # a member's row: its own feeds and linseed share
+            return (float(np.dot(d["cf"], u)) + d["fat_fix"]) / d["D"] + d["shr"] * float(x[d["s_idx"]])
         Xa = float(x[d["ia"]]) * float(self.sc[d["ia"]])
         z = float(x[d["col"]]) * float(self.sc[d["col"]])
         fat = float(np.dot(d["cf"], u)) + d["fat_fix"]
@@ -519,6 +524,9 @@ class NLPAbatementBlock:
         sf_ = getattr(self, "supp_fat", None)
         if sf_:
             out["supp_fat"] = {a: (float(x[d["off"]]), float(x[d["off"] + 1])) for a, d in sf_.items()}
+        sm_ = self.suppm_outputs(x)
+        if sm_:
+            out["suppm"] = sm_
         return out
 
     def _value_at(self, expr, x):

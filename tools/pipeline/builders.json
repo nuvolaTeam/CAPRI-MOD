@@ -5518,7 +5518,8 @@
     "$SOURCES/capreg/res_17SK.txt"
    ],
    "outputs": [
-    "capri_data/2017/abatement/mitigation/supplement_effects.csv"
+    "capri_data/2017/abatement/mitigation/supplement_effects.csv",
+    "capri_data/2017/abatement/mitigation/supplement_effects_members.csv"
    ]
   },
   {

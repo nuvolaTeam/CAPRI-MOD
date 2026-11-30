@@ -12,7 +12,7 @@ theirs and registered there.
 from __future__ import annotations
 
 
-def CH4ENT_rows(ent, units, feeds, F, y, act_idx, herd_of, pv):
+def CH4ENT_rows(ent, units, feeds, F, y, act_idx, herd_of, pv, unit_opts=None):
     r"""GWPCH4ENT_ with GWPCH4ENTaact_ for the region, t CO2-eq: per model animal a with data in ent,
 
         cattle (CAPRI's CATACT, the accounts' feed path):  [sum_f e_f DM_f F_f + sum_fixed e_f DM_f x0_f h_u] nitr sf
@@ -52,16 +52,25 @@ def CH4ENT_rows(ent, units, feeds, F, y, act_idx, herd_of, pv):
     In this project's notation: ent {a: {"mode": "feed" or "head", "e_dm": {feed: t CO2-eq per t DM}, "head": EMISCALC x
     GWP (kg CO2-eq per head), "nitr": the nitrate factor, "opts": [(column, r, option)]}}, units the NLP's feeding units
     {key: (model animal, ration, column pairs)}, feeds [(unit, feed, ration, j, scale)] with F their amounts (t),
-    herd_of(unit) the unit's herd (1000 heads), pv the parameters' constructor. Departures from CAPRI: the accounts'
-    (environmental_module.py l. 300-326, ghg.py l. 108-128): the dairy cows' 3-NOP as an additive share (CAPRI's
-    MC_GHG_Miti_DCow on CH4ENT_3k), linseed and nitrate's overlap on the shares' minimum (CAPRI's AComLN an option
-    with its own share), the sheep's genet_eff factor and the members' own factors not here."""
+    herd_of(unit) the unit's herd (1000 heads), pv the parameters' constructor. With the feed supplements per CAPRI
+    activity (supply.supplements_per_member, register DEP-53; unit_opts {feeding unit: [(share, r, option, column)]},
+    the member's share s_{m,o}, CAPRI's v_Miti per MAACT, and its own r) each feeding unit u of a cattle animal carries
+    its own factor, CAPRI's per MAACT: [sum over u's feeds] nitr sf_u, sf_u = 1 + sum_o s_{u,o} r_{u,o} (+ the overlap
+    on u's shares) + the animal's other options s_o r_o, the animal's supplement columns (their heads adopting, the
+    members' sum) left out of sf. Departures from CAPRI: the accounts' (environmental_module.py l. 300-326, ghg.py
+    l. 108-128): the dairy cows' 3-NOP as an additive share (CAPRI's MC_GHG_Miti_DCow on CH4ENT_3k), linseed and
+    nitrate's overlap on the shares' minimum (CAPRI's AComLN an option with its own share), the sheep's genet_eff
+    factor; without unit_opts the members' own factors not here."""
     import casadi as ca
     total = 0
     for a, d in ent.items():
         if a not in act_idx:
             continue
         x_a = y[act_idx[a]]
+        uo = {u: v for u, v in (unit_opts or {}).items() if u in units and units[u][0] == a and v}
+        if uo and d["mode"] == "feed":
+            total = total + _ch4ent_per_unit(a, d, uo, units, feeds, F, y, x_a, herd_of, pv)
+            continue
         if d["mode"] == "feed":
             e_dm = d["e_dm"]
             base = 0
@@ -86,6 +95,46 @@ def CH4ENT_rows(ent, units, feeds, F, y, act_idx, herd_of, pv):
             s_o = y[int(col)] / ca.fmax(x_a, 1e-9)
             sh[opt] = (s_o, float(r_o))
             sf = sf + s_o * pv(float(r_o))
+        if "LINE_Tot" in sh and "Nitr_Tot" in sh:
+            (sL, rL), (sN, rN) = sh["LINE_Tot"], sh["Nitr_Tot"]
+            sf = sf + pv(rL * rN) * ca.fmin(sL, sN)                             # p_ghgMiti_AComLN
+        total = total + base * pv(float(d.get("nitr", 1.0))) * sf
+    return total
+
+
+def _ch4ent_per_unit(a, d, uo, units, feeds, F, y, x_a, herd_of, pv):
+    """CH4ENT_rows' cattle term of animal a with the feed supplements per CAPRI activity: per feeding unit u, its feeds'
+    CO2-eq (flexible F_f, fixed x0_f h_u) x nitr x sf_u; sf_u = 1 + the animal's options other than the supplements (s_o =
+    z_o / y_a) + u's own supplement shares (uo[u]: (share, r, option, column)), with linseed and nitrate's overlap on
+    u's shares (line_nitr.py p_ghgMiti_AComLN). A unit without supplement shares takes the animal's other options only
+    (CAPRI: no mitiTech_map entry for that MAACT)."""
+    import casadi as ca
+    e_dm = d["e_dm"]
+    skip = {int(c_) for v in uo.values() for (_s, _r, _o, c_) in v}
+    oth = []
+    for col, r_o, opt in d.get("opts") or ():
+        if int(col) not in skip:
+            oth.append((y[int(col)] / ca.fmax(x_a, 1e-9), float(r_o), opt))
+    total = 0
+    for u, (a_u, r_u, _p) in units.items():
+        if a_u != a:
+            continue
+        base = 0
+        for k, (u_, f, r, j, _s) in enumerate(feeds):
+            if u_ != u:
+                continue
+            e = float(e_dm.get(f, e_dm.get("_mean", 0.0))) * float(r.dm[j])
+            if e:
+                base = base + pv(e) * F[k]
+        fixed = sum(float(e_dm.get(f, e_dm.get("_mean", 0.0))) * float(r_u.dm[j]) * float(r_u.x0[j]) / 1000.0
+                    for j, f in enumerate(r_u.feeds) if not r_u.flex[j])
+        if fixed:
+            base = base + pv(fixed * 1000.0) * herd_of(u)
+        sf = 1
+        sh = {}
+        for s_o, r_o, opt in oth + [(s_, float(r_), o_) for (s_, r_, o_, _c) in uo.get(u, ())]:
+            sh[opt] = (s_o, r_o)
+            sf = sf + s_o * pv(r_o)
         if "LINE_Tot" in sh and "Nitr_Tot" in sh:
             (sL, rL), (sN, rN) = sh["LINE_Tot"], sh["Nitr_Tot"]
             sf = sf + pv(rL * rN) * ca.fmin(sL, sN)                             # p_ghgMiti_AComLN

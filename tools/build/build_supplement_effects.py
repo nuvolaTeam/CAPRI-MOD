@@ -40,9 +40,15 @@ emission price its share stays 0 (CAPRI's calibration: its marginals are 0 in bo
 
 Output: capri_data/2017/abatement/mitigation/supplement_effects.csv, the schema of genetics_effects.csv (options
 LINE_Tot, Nitr_Tot and 3NOP_Tot, tech_param ghgTechLineNitr, a switch: param_switch 1) plus ch4ent_rel, the change of enteric
-CH4 per head adopting, shr_of_dm and dm_intake.
+CH4 per head adopting, shr_of_dm and dm_intake; and supplement_effects_members.csv, the same per CAPRI activity of the
+model animal (member: CAPRI's v_Miti per MAACT, register DEP-53), its values CAPRI's for the activity alone (elig_share
+its MaxShare, the effects on its own requirements, dm_intake 365 x its DRMA, dsav per model head of the activity:
+tools/lib/_capri_costsavings.py costsaving_drop_members), with levl_capri (the weight's LEVL, res_17 at Y) and
+herd_per_levl (CAPREG's 2017 HERD / LEVL of the activity, from the raw set's res_17<CC>/DATA2: the activity's model
+heads per CAPRI level unit). The members' rows give back the table's rows with its weights (LEVL x MaxShare; checked
+when written).
 
-    python tools/build/build_supplement_effects.py
+    python tools/build/build_supplement_effects.py [--raw RAW_CAPRI_DIR]
 """
 from __future__ import annotations
 import importlib.util
@@ -104,6 +110,36 @@ def capri_req_2030(acts):
     return dict(R), places
 
 
+RAW_REPO = "nuvolaTeam/capri-mod-raw"
+
+
+def capreg_herd_per_levl(acts, raw=None):
+    """{(CAPRI region, activity): HERD / LEVL} of CAPREG's 2017 results (DATA2 at "Y", the raw set's
+    capri/results/capreg/res_17<CC>/DATA2.parquet; a local copy of the raw set's capri/ folder with --raw): the
+    activity's census heads per unit of its level, so its model heads per CAPRI level unit (the model's heads are
+    CAPRI's HERD since K180)."""
+    import json as _json
+    man = _json.loads((ROOT / "tools" / "pipeline" / "capri_raw_manifest.json").read_text())
+    files = man.get("files", man)
+    rels = sorted(k[len("capri/"):] for k in files if k.startswith("capri/results/capreg/res_17") and k.endswith("/DATA2.parquet"))
+    acts = set(acts)
+    out = {}
+    for rel in rels:
+        if raw is not None:
+            f = Path(raw) / rel
+        else:
+            from huggingface_hub import hf_hub_download
+            f = Path(hf_hub_download(RAW_REPO, f"capri/{rel}", repo_type="dataset"))
+        t = pd.read_parquet(f, columns=["d1", "d2", "d3", "d4", "value"])
+        t = t[t.d2.isin(acts) & t.d3.isin(["HERD", "LEVL"]) & (t.d4 == "Y")]
+        v = t.pivot_table(index=["d1", "d2"], columns="d3", values="value", aggfunc="first")
+        for (r, a), row in v.iterrows():
+            h, lv = row.get("HERD"), row.get("LEVL")
+            if pd.notna(h) and pd.notna(lv) and lv > 0 and h > 0:
+                out[(r, a)] = float(h) / float(lv)
+    return out
+
+
 def dm_intake(c8, members, R, places):
     """The model animal's dry-matter intake per head and year: 365 x CAPRI's 2030 DRMA of its activities weighted by
     their places on the census (a model head is a place, K180); None without CAPRI's intake."""
@@ -123,7 +159,8 @@ def nop_rows(mr, to_c8, L, rations, R, places):
                 envind/digestibility.gms; l. 124-134), p_mitiEffFac 1;
       cost      GHG_Mit_Cost_: costParLin x DRMA x days / 1000 x ShrOfDM per head adopting; no cost saving (CAPRI's
                 calibration marginals are 0), relSubs0 0.05, relSubs1 1.2, floor 0.1 (l. 375-430).
-    Member states of the EU only (ms_LiNi, l. 25). The CAPRI activities are aggregated with weights LEVL x MaxShare."""
+    Member states of the EU only (ms_LiNi, l. 25). The CAPRI activities are aggregated with weights LEVL x MaxShare.
+    Returns (the model animals' rows, the members' rows)."""
     import csv as _csv
     import sys as _sys
     _sys.path.insert(0, str(ROOT / "tools" / "lib"))
@@ -147,7 +184,7 @@ def nop_rows(mr, to_c8, L, rations, R, places):
         comp[ms] = G.ration_ndf_fat(dump, ms, ms_ru.get(ms, []), f2o, acts, g)
         for act in acts:
             mx[(ms, act)] = (1.0 - g(act)) * NOP_DAYS
-    rows = []
+    rows, mrows = [], []
     for reg in mr.model_regions():
         ms = mr.national_code(reg)
         if ms not in eu_ms:
@@ -169,9 +206,15 @@ def nop_rows(mr, to_c8, L, rations, R, places):
                 drma = R.get((c8, x), {}).get("DRMA", 0.0)          # CAPRI's 2030 intake per head and day
                 if m_ <= 0 or nf is None or drma <= 0:
                     continue
+                c1, k1 = G.nop_ch4_rel(*nf, NOP_SHR), NOP_COST * drma * 365.0 / 1000.0 * NOP_SHR
                 wsum += lvl * m_
                 ch4 += lvl * m_ * G.nop_ch4_rel(*nf, NOP_SHR)
                 cost += lvl * m_ * NOP_COST * drma * 365.0 / 1000.0 * NOP_SHR
+                mrows.append(dict(region=reg, animal=an, member=x, option="3NOP_Tot", tech_param="ghgTechLineNitr",
+                                  param_switch=1, elig_share=m_, d_milk_rel=0.0, d_ener_rel=0.0, d_crpr_rel=0.0,
+                                  d_drmn_rel=0.0, d_drmx_rel=0.0, d_mann_rel=0.0, cost_floor=0.0, cost_per_unit=k1,
+                                  relsubs0=0.05, relsubs1=1.2, gamma_floor=0.1, ch4ent_rel=c1, shr_of_dm=NOP_SHR,
+                                  dm_intake=365.0 * drma, levl_capri=lvl))
             if wsum <= 0 or wall <= 0:
                 continue
             rows.append(dict(region=reg, animal=an, option="3NOP_Tot", tech_param="ghgTechLineNitr", param_switch=1,
@@ -180,10 +223,14 @@ def nop_rows(mr, to_c8, L, rations, R, places):
                              cost_per_unit=cost / wsum, relsubs0=0.05, relsubs1=1.2,
                              gamma_floor=0.1, ch4ent_rel=ch4 / wsum, shr_of_dm=NOP_SHR,
                              dm_intake=dm_intake(c8, mem, R, places)))
-    return rows
+    return rows, mrows
 
 
 def main():
+    import argparse as _ap
+    ap = _ap.ArgumentParser()
+    ap.add_argument("--raw", type=Path, default=None, help="a local copy of the raw set's capri/ folder")
+    args = ap.parse_args()
     spec = importlib.util.spec_from_file_location("_mr", ROOT / "tools" / "lib" / "_model_regions.py")
     mr = importlib.util.module_from_spec(spec); spec.loader.exec_module(mr)
     to_c8 = mr.region_to_capri()
@@ -200,7 +247,7 @@ def main():
     rations = read_feed_rations(ROOT / "capri_data" / "2017" / "feed" / "feed_ration_2017.csv")
     R, places = capri_req_2030({x for v in MAP.values() for x in v})
 
-    rows, nskip = [], 0
+    rows, mrows, nskip = [], [], 0
     for reg in mr.model_regions():
         ms = mr.national_code(reg)
         c8 = to_c8.get(reg, ms)
@@ -229,17 +276,36 @@ def main():
                     wsum += w
                     # per activity, CAPRI's 2030 requirements per head and day (supply_model.gms REQSE_ / REQSN_,
                     # GHG_Mit_Cost_; line_nitr.gms)
+                    one = defaultdict(float)                             # the activity's own values
+                    one["shr"] = s_
+                    one["cost"] = o["cost"] * q["DRMA"] * 365.0 / 1000.0 * s_      # per head and year
+                    if opt == "Nitr_Tot":
+                        one["crpr"] = -q["DRMA"] * 0.0154 * s_ * 100.0 / q["CRPR"]
+                    else:
+                        fm = q["DRMA"] * s_ / tot_fat                   # kg linseed (fresh matter) per head and day
+                        one["ener"] = -fm * ooil["ENNE"] / q["ENNE"]
+                        one["crpr"] = -fm * ooil["CRPR"] / q["CRPR"]
+                        one["drmn"] = -fm * ooil["DRMA"] / q["DRMN"]
+                        if abs(q.get("DRMX", 0.0)) > 0:
+                            one["drmx"] = -fm * ooil["DRMA"] / abs(q["DRMX"])
+                    # the table's sums as they were written before the members (the same operations, so the same
+                    # last digits)
                     acc["shr"] += w * s_
                     acc["cost"] += w * o["cost"] * q["DRMA"] * 365.0 / 1000.0 * s_      # per head and year
                     if opt == "Nitr_Tot":
                         acc["crpr"] += w * -q["DRMA"] * 0.0154 * s_ * 100.0 / q["CRPR"]
                     else:
-                        fm = q["DRMA"] * s_ / tot_fat                   # kg linseed (fresh matter) per head and day
                         acc["ener"] += w * -fm * ooil["ENNE"] / q["ENNE"]
                         acc["crpr"] += w * -fm * ooil["CRPR"] / q["CRPR"]
                         acc["drmn"] += w * -fm * ooil["DRMA"] / q["DRMN"]
                         if abs(q.get("DRMX", 0.0)) > 0:
                             acc["drmx"] += w * -fm * ooil["DRMA"] / abs(q["DRMX"])
+                    mrows.append(dict(region=reg, animal=an, member=x, option=opt, tech_param="ghgTechLineNitr",
+                                      param_switch=1, elig_share=mx, d_milk_rel=0.0, d_ener_rel=one["ener"],
+                                      d_crpr_rel=one["crpr"], d_drmn_rel=one["drmn"], d_drmx_rel=one["drmx"],
+                                      d_mann_rel=0.0, cost_floor=0.0, cost_per_unit=one["cost"], relsubs0=0.05,
+                                      relsubs1=1.2, gamma_floor=0.1, ch4ent_rel=o["ch4"] * s_, shr_of_dm=s_,
+                                      dm_intake=365.0 * q["DRMA"], levl_capri=lvl))
                 if wsum <= 0 or wall <= 0:
                     nskip += 1
                     continue
@@ -251,7 +317,9 @@ def main():
                          relsubs0=0.05, relsubs1=1.2, gamma_floor=0.1,
                          ch4ent_rel=o["ch4"] * shr, shr_of_dm=shr, dm_intake=dmi)
                 rows.append(d)
-    rows += nop_rows(mr, to_c8, L, rations, R, places)
+    nr, nm = nop_rows(mr, to_c8, L, rations, R, places)
+    rows += nr
+    mrows += nm
     out = pd.DataFrame(rows)
     # CAPRI's cost-saving drop between its ini and max calibration runs (line_nitr.gms l. 289-332 with breeding.gms's
     # formula), EUR per model head adopting (ghgTechLineNitr a switch)
@@ -261,11 +329,54 @@ def main():
     ds["3NOP_Tot"] = costsaving_drop(NOP_MAP, "3NOP_tot")
     out["dsav"] = [ds[r.option].get((r.region, r.animal), float("nan")) for r in out.itertuples()]
     out.to_csv(M / "supplement_effects.csv", index=False)
+    # the members (register DEP-53): each activity's own values, its model heads per level unit, its cost-saving drop
+    from _capri_costsavings import costsaving_drop_members
+    mem = pd.DataFrame(mrows)
+    hl = capreg_herd_per_levl({x for v in MAP.values() for x in v}, args.raw)
+    mem["herd_per_levl"] = [hl.get((to_c8.get(r.region, mr.national_code(r.region)), r.member),
+                                   hl.get((mr.national_code(r.region), r.member), float("nan")))
+                            for r in mem.itertuples()]
+    dsm = {o_: costsaving_drop_members(MAP, o_, hl) for o_ in OPT}
+    dsm["3NOP_Tot"] = costsaving_drop_members(NOP_MAP, "3NOP_tot", hl)
+    mem["dsav"] = [dsm[r.option].get((r.region, r.animal, r.member), float("nan")) for r in mem.itertuples()]
+    mem.to_csv(M / "supplement_effects_members.csv", index=False)
+    check_members(M / "supplement_effects.csv", M / "supplement_effects_members.csv", L, to_c8, mr)
     g = out.groupby(["option", "animal"]).agg(n=("region", "size"), elig=("elig_share", "median"),
                                              ener=("d_ener_rel", "median"), crpr=("d_crpr_rel", "median"),
                                              cost=("cost_per_unit", "median"), ch4=("ch4ent_rel", "median"))
     print(f"supplement_effects.csv: {len(out)} region-animal-options ({nskip} without CAPRI maximum shares)")
     print(g.round(3).to_string())
+
+
+def check_members(table, members, L, to_c8, mr):
+    """The members' rows, read back, give the table's rows with its weights LEVL x MaxShare: elig_share = the members'
+    sum of LEVL x MaxShare over the LEVL of all the animal's activities with a level (from the levels L), the other
+    per-head values their LEVL x MaxShare weighted means. Raises on a difference above 1e-12 relative."""
+    t = _read_csv(table).set_index(["region", "animal", "option"])
+    m = _read_csv(members)
+    m["w"] = m.levl_capri * m.elig_share
+    cols = ["d_ener_rel", "d_crpr_rel", "d_drmn_rel", "d_drmx_rel", "cost_per_unit", "ch4ent_rel", "shr_of_dm"]
+    bad = []
+    for key, g in m.groupby(["region", "animal", "option"]):
+        if key not in t.index:
+            bad.append((key, "no table row"))
+            continue
+        row = t.loc[key]
+        ms = mr.national_code(key[0])
+        c8 = to_c8.get(key[0], ms)
+        acts = MAP.get(key[1]) if key[2] != "3NOP_Tot" else NOP_MAP.get(key[1])
+        wall = sum((L.get((c8, x)) or L.get((ms, x)) or 0.0) for x in acts)
+        got = {"elig_share": g.w.sum() / wall}
+        got.update({c: (g.w * g[c]).sum() / g.w.sum() for c in cols})
+        for c, v in got.items():
+            ref = float(row[c])
+            if abs(v - ref) > 1e-12 * max(1.0, abs(ref)):
+                bad.append((key, c, v, ref))
+    n_tab = len(t)
+    n_cov = m.groupby(["region", "animal", "option"]).ngroups
+    if bad or n_cov != n_tab:
+        raise SystemExit(f"members against the table: {len(bad)} differences, {n_cov} of {n_tab} rows covered: {bad[:5]}")
+    print(f"supplement_effects_members.csv: {len(m)} member rows give the table's {n_tab} rows (1e-12)")
 
 
 if __name__ == "__main__":
