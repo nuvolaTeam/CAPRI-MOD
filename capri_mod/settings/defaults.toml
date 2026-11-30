@@ -243,8 +243,10 @@ luc_in_nlp = true
 # NLP's own variables (supply/supply_model.gms GWPCH4ENT_ ... GWPTOT_, priced in the objective l. 4717-4724;
 # capri_mod/supply/regional_nlp/gwp_rows.py: built row by row, the rows not yet there keep their per-unit
 # coefficients), or "baseline_coefficients", each column's emission per unit at the baseline solution (supply/
-# ghg_tax.py; the form until 29 November 2026). Acts only with an emission tax
-ghg_tax_form = "baseline_coefficients"
+# ghg_tax.py; the default until 30 November 2026). Acts only with an emission tax. "capri_rows" the default since 30
+# November 2026 (the project lead: "do as capri"): the rows built are GWPCH4ENT_, the manure N rows (GWPN2OMAN_,
+# GWPN2OAPP_, GWPN2OGRA_, GWPN2OAMM_'s manure term) and GWPN2OLEA_; the other items of GGWP keep their coefficients
+ghg_tax_form = "capri_rows"
 # CAPRI has no variable for an activity without a level (p_technFact): held at zero by its bounds (CAPRI's setting
 # since 23 October 2026). The NLP failures that had kept it off were two inconsistencies, both fixed: the crop
 # diversification index took the fixed columns' logs, and the permanent-grassland rule applied to a grassland of

@@ -193,6 +193,15 @@ kept. `false` reproduces CAPRI's code (plant_protection_cost.csv carries both va
 
 ## Switched to CAPRI's setting
 
+### `supply.ghg_tax_form = "capri_rows"` (30 November 2026; register DEP-11)
+
+With an emission tax the regional NLP prices CAPRI's GWP rows as expressions of its own variables, as CAPRI's supply
+model prices v_CO2EquEmis (supply_model.gms l. 4717-4724; capri_mod/supply/regional_nlp/gwp_rows.py): GWPCH4ENT_, the
+manure N rows on the loss cascade (GWPN2OMAN_, GWPN2OAPP_, GWPN2OGRA_, GWPN2OAMM_'s manure term) and GWPN2OLEA_. The
+project lead's decision of 30 November 2026 ("do as capri"); until then each column's emission per unit at the
+baseline solution (`"baseline_coefficients"`). The other items of GGWP keep that form until their rows are built
+(register DEP-11). Without a tax nothing changes.
+
 ### `supply.fert_option_cal = "capri"` and `supply.fert_slope_with_saving = true` (30 November 2026; register DEP-2, DEP-30 for the fertiliser options, the legume share and the urea substitution)
 
 The fertiliser options (precision farming, timing on mineral N and on applied manure, the inhibitors, variable-rate

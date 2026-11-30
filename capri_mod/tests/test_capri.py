@@ -3324,16 +3324,18 @@ def test_manure_n2o_by_source_and_technology_effects():
 def test_tax_on_mineral_n_takes_the_accounts_miterra_factors():
     """KNOWN_ISSUES K107: the regional model's emission tax on the mineral N bought takes CAPRI's N2OSYN and the
     mineral part of N2OAMM from the region's MITERRA fractions (supply_model.gms l. 3708, 3793), the factors of the
-    accounts (_ef_mineral_n2o), not IPCC's EF1 and 10% x EF4."""
+    accounts (_ef_mineral_n2o), not IPCC's EF1 and 10% x EF4. With CAPRI's GWP rows (supply.ghg_tax_form "capri_rows",
+    the default) the NLP block decides whether the leaching N2O is the GWPN2OLEA_ row's (not without the manure rows)."""
     from types import SimpleNamespace
     import numpy as np
     from capri_mod.environmental.environmental_module import GWP_N2O
     from capri_mod.supply import n_cascade as _nc
     from capri_mod.supply.abatement import AbatementBlock
     from capri_mod.supply.fertilisation import FertilisationBlock
+    from capri_mod.supply.nlp import NLPBlock
     from capri_mod.supply.state import RegionalStateMixin
 
-    class _S(RegionalStateMixin, FertilisationBlock, AbatementBlock):     # the blocks' memos are in par
+    class _S(RegionalStateMixin, FertilisationBlock, AbatementBlock, NLPBlock):     # the blocks' memos are in par
         pass
     s = _S.__new__(_S)
     s.data = SimpleNamespace(region_id="DE110000")
