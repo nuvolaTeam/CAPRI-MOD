@@ -27984,7 +27984,8 @@
    "notes": [],
    "read_by": {
     "model": [
-     "capri_mod/environmental/luc.py"
+     "capri_mod/environmental/luc.py",
+     "capri_mod/environmental/lulucf.py"
     ],
     "builders": [],
     "checks": [],
@@ -27993,6 +27994,79 @@
      "capri_mod/tests/test_lulucf_report.py",
      "capri_mod/tests/test_lulucf_rows.py"
     ]
+   }
+  },
+  "env_luc_priors_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/luc_priors_2030.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's simulation priors of the EU units' land-use change (supply/prep_sim_luc.gms l. 226-412): CAPREG's base-year matrix over the annual factor weighted 0.9 with the EU default matrix, times the initial land, scaled to ARTO; the density gamma (relative standard error 1) or a spike fixing the transition at its mode (tools/build/build_luc_priors_2030.py)",
+   "columns": [
+    {
+     "name": "capri_region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "lucpos",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "mode",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "density",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "capri_region",
+    "lucpos"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "capri_region"
+     ],
+     "references": "regional_units",
+     "ref_columns": [
+      "region"
+     ]
+    }
+   ],
+   "checks": [
+    "(\"mode\" >= 0)",
+    "(density IN ('gamma', 'spike'))"
+   ],
+   "units": [
+    {
+     "item": "mode",
+     "unit": "U_1000ha",
+     "status": "capri",
+     "basis": "CAPRI p_lucPrior mode: 1000 ha, per year for a change"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_luc_priors_2030 (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/environmental/luc.py"
+    ],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
    }
   },
   "env_lulucf_biomass_jrc": {
@@ -32335,6 +32409,7 @@
    "read_by": {
     "model": [
      "capri_mod/environmental/nitrogen.py",
+     "capri_mod/environmental/nox.py",
      "capri_mod/supply/regional_supply/tables.py"
     ],
     "builders": [],
@@ -46745,6 +46820,7 @@
    "read_by": {
     "model": [
      "capri_mod/data/definitions.py",
+     "capri_mod/environmental/lulucf.py",
      "capri_mod/policy/premiums.py",
      "capri_mod/scenarios/definition.py"
     ],
@@ -74049,7 +74125,8 @@
     "model": [],
     "builders": [],
     "checks": [
-     "tools/check/check_market_gd.py"
+     "tools/check/check_market_gd.py",
+     "tools/check/check_supply_gd.py"
     ],
     "tests": []
    }

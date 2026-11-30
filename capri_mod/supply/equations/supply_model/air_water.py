@@ -8,9 +8,10 @@ Definitional rows in CAPRI's supply model (binding only under an NH3 or NO3 tax 
 the model computes them in the accounts after the solve (environmental/ammonia.py compute_ammonia, environmental/
 nitrogen.py leaching with supply/n_leaching.py crop_n), option A as the methane block (methane.py).
 
-Not in the model: NOXMAN_ (l. 3526-3539), NOXAPP_ (l. 3542-3555), NOXGRA_ (l. 3559-3572) and NOXTOT_ (l. 3577-3581):
-the accounts report no NOx; the loss cascade's NOx shares (n_flow.py) enter the N losses and the mineral N's
-indirect N2O (n2o.py GWPN2OSYN_), not an NOx item. A finding for the main line.
+NOx in the accounts since 29 November 2026 (KNOWN_ISSUES K189; environmental/nitrogen.py compute_nox): NOXMAN_,
+NOXAPP_, NOXGRA_ per animal on the loss cascade's NOx shares at the solution's option shares (n_flow.py losses), the
+mineral N's on GASTOTNETF_'s NOx share (CAPRI's report item NOXSYN), NOXTOT_ their sum; until then the cascade's NOx
+shares entered only the N losses and the mineral N's indirect N2O.
 
 In this project's notation (kt N; NH3 x 17/14):
 
@@ -18,6 +19,8 @@ In this project's notation (kt N; NH3 x 17/14):
                                                            NH3-N over housing, storage, application and grazing
                                                            (GNH3 / MANN; nh3_factors_capri.csv), N_a its excreted N
     NH3TOT_                        the manure's + m x M     m CAPRI's 2030 NH3MIN / MINFER, M the mineral N
+    NOXMAN_, NOXAPP_, NOXGRA_      sum_a L_a(NOX, stage) x N_a     L_a the cascade's shares (n_flow.py losses)
+    NOXTOT_                        the manure's + M x L(NETF, NOX)
     NO3RUN_                        M x RunTot_NETF + sum_a N_a x RunSurf_a
     NO3LEA_                        by source: M (1 - GasRunTot_NETF - e) L + [sum_a N_a (1 - GasRunTot_a - e) - MTRADE
                                    (1 - e)] L + (ATMOSD + CRESID)(1 - N2O_NETF - e) L + BIOFIX (1 - e) L
@@ -109,6 +112,90 @@ def NH3TOT_(man_n, min_n):
                                           - v_netPutQuant(RUNR,"NITF") * v_emiLoss(RUNR,"NETF","NH3","GasTot");
     """
     return (man_n + min_n) * M_NH3 / M_NH3_N
+
+
+def NOXMAN_(share, N_excr, v_actLevl):
+    r"""NOXMAN_(r) (l. 3526-3539), NOXAPP_ (l. 3542-3555) or NOXGRA_ (l. 3559-3572) for one animal: the share of its
+    excreted N lost as NOx-N at the stages (housing and storage; application; grazing) x the N excreted per head (kg) x
+    the level (1000 head) x 1000 / 1e6, kt NOx-N.
+
+    CAPRI's GAMS, NOXMAN_ (l. 3526-3539):
+
+            NOXMAN_(RUNR)  ..
+        *
+                v_NH3NOXEmis(RUNR,"NOXMAN") =E=
+        *
+                   SUM( (MAACT,A) $ ( p_technFact(RUNR,MAACT,"LEVL",A) ),  v_actLevl(RUNR,MAACT,A)
+
+        *                    - consider a possible modification of MANN and hence EMISCALC by mitigation option lowNFeed:
+                          * (  (1+v_Miti(RUNR,MAACT,"lowNFeed","N2OEXCR")*p_ghgMiti(RUNR,MAACT,"lowNFeed","othImpact","MANN"))
+        *                    - consider a possible modification by mitigation option rumFedEff
+                             * (1+v_Miti(RUNR,MAACT,"genet_eff","rumFedEff")*p_ghgMiti(RUNR,MAACT,"genet_eff","othImpact","MANN"))
+        *                    - consider a possible modification by mitigation option mlkYld
+                             * (1+v_Miti(RUNR,MAACT,"genet_yld","mlkYld")*p_ghgMiti(RUNR,MAACT,"genet_yld","othImpact","MANN")))
+                                * %data%(RUNR,MAACT,"MANN","Y")* (p_technFact(RUNR,MAACT,"MANN","T")+1.)
+                                       * (v_emiloss(RUNR,MAACT,"NOX","Hous") + v_emiloss(RUNR,MAACT,"NOX","Stor"))) * 0.001;
+
+    NOXAPP_ (l. 3542-3555):
+
+            NOXAPP_(RUNR)  ..
+        *
+                v_NH3NOXEmis(RUNR,"NOXAPP") =E=
+        *
+                   SUM( (MAACT,A) $ ( p_technFact(RUNR,MAACT,"LEVL",A) ),  v_actLevl(RUNR,MAACT,A)
+
+        *                    - consider a possible modification of MANN and hence EMISCALC by mitigation option lowNFeed:
+                          * (1+v_Miti(RUNR,MAACT,"lowNFeed","N2OEXCR")*p_ghgMiti(RUNR,MAACT,"lowNFeed","othImpact","MANN"))
+        *                    - consider a possible modification by mitigation option rumFedEff
+                          * (1+v_Miti(RUNR,MAACT,"genet_eff","rumFedEff")*p_ghgMiti(RUNR,MAACT,"genet_eff","othImpact","MANN"))
+        *                    - consider a possible modification by mitigation option mlkYld
+                          * (1+v_Miti(RUNR,MAACT,"genet_yld","mlkYld")*p_ghgMiti(RUNR,MAACT,"genet_yld","othImpact","MANN"))
+                          *  %data%(RUNR,MAACT,"MANN","Y")* (p_technFact(RUNR,MAACT,"MANN","T")+1.)
+                                       * v_emiloss(RUNR,MAACT,"NOX","Appl")) * 0.001;
+
+    NOXGRA_ (l. 3559-3572):
+
+            NOXGRA_(RUNR) ..
+        *
+                v_NH3NOXEmis(RUNR,"NOXGRA") =E=
+        *
+                   SUM( (MAACT,A) $ ( p_technFact(RUNR,MAACT,"LEVL",A) ),  v_actLevl(RUNR,MAACT,A)
+
+        *                    - consider a possible modification of MANN and hence EMISCALC by mitigation option lowNFeed:
+                          * (1+v_Miti(RUNR,MAACT,"lowNFeed","N2OEXCR")*p_ghgMiti(RUNR,MAACT,"lowNFeed","othImpact","MANN"))
+        *                    - consider a possible modification by mitigation option rumFedEff
+                          * (1+v_Miti(RUNR,MAACT,"genet_eff","rumFedEff")*p_ghgMiti(RUNR,MAACT,"genet_eff","othImpact","MANN"))
+        *                    - consider a possible modification by mitigation option mlkYld
+                          * (1+v_Miti(RUNR,MAACT,"genet_yld","mlkYld")*p_ghgMiti(RUNR,MAACT,"genet_yld","othImpact","MANN"))
+                          *  %data%(RUNR,MAACT,"MANN","Y")* (p_technFact(RUNR,MAACT,"MANN","T")+1.)
+                                       * v_emiloss(RUNR,MAACT,"NOX","Graz")) * 0.001;
+
+    In this project's notation: s_a x N_a x x_a x 1000 / 1e6, s_a = L(NOX, Hous) + L(NOX, Stor), L(NOX, Appl) or
+    L(NOX, Graz) of the loss cascade (n_flow.py losses, CAPRI's v_emiloss), N_a = MANN (1 + p_technFact MANN).
+    Departures from CAPRI: without the lowNFeed, genet_eff and genet_yld factors on MANN (as NH3MAN_'s)."""
+    return share * N_excr * v_actLevl * 1000 / 1e6
+
+
+def NOXTOT_min(share, M_kt):
+    r"""NOXTOT_'s mineral term (l. 3577-3581): the mineral N bought (kt; CAPRI's - v_netPutQuant(NITF)) x its NOx-N
+    share (v_emiLoss(NETF, NOX, GasTot): GASTOTNETF_, n_flow.py), kt NOx-N; CAPRI's report item NOXSYN. CAPRI's GAMS:
+    NOXTOT_'s docstring."""
+    return share * M_kt
+
+
+def NOXTOT_(man_n, min_n):
+    r"""NOXTOT_(r) (l. 3577-3581) in kt NOx-N: NOXGRA_ + NOXMAN_ + NOXAPP_ (the manure's) + the mineral N's.
+
+    CAPRI's GAMS, NOXTOT_ (l. 3577-3581):
+
+            NOXTOT_(RUNR) ..
+        *
+                v_NH3NOXEmis(RUNR,"NOXTOT") =E= v_NH3NOXEmis(RUNR,"NOXGRA") + v_NH3NOXEmis(RUNR,"NOXMAN") + v_NH3NOXEmis(RUNR,"NOXAPP")
+        * ---   effect of nitrification inhibitors should be checked!!!!!!!!!!!!!!!!!!
+                                              - v_netPutQuant(RUNR,"NITF") * v_emiLoss(RUNR,"NETF","NOX","GasTot");
+
+    Departures from CAPRI: none."""
+    return man_n + min_n
 
 
 def NO3RUN_(mineral, run_tot_netf, manure_terms):

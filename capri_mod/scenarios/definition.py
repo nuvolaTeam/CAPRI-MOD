@@ -191,6 +191,9 @@ class ScenarioDef(_Strict):
     group: Optional[str] = None
     manure_trade: Optional[bool] = None
     biofuel_markets: Optional[bool] = None
+    #: CAPRI's %ghgAbatement% as the scenario's CAPRI file sets it ($SETGLOBAL ghgAbatement ON in the endogenous- and
+    #: exogenous-technology files); None: the group's (the Green Deal group's refScenMain sets it on) or off
+    ghg_abatement: Optional[bool] = None
     endotech: Endotech = Field(default_factory=Endotech)
     greendeal: Optional[GreenDeal] = None
     shocks: Shocks = Field(default_factory=Shocks)
@@ -323,6 +326,8 @@ def to_policy_scenario(d: ScenarioDef, root: Optional[Path] = None):
     if lur_non_eu:
         sc.lur_tax_non_eu = float(lur_non_eu)
     sc.emission_tax_reference = str(sh.emission_tax_reference)
+    if d.ghg_abatement is not None:
+        sc.ghg_abatement = bool(d.ghg_abatement)
     for f in ("biofuel_mandate", "milk_quota", "sugar_quota", "negative_milk_price"):
         if getattr(sh, f) is not None:
             setattr(sc, f, getattr(sh, f))

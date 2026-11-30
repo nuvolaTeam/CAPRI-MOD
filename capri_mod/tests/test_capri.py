@@ -4193,16 +4193,24 @@ def test_rations_are_chosen_only_inside_the_supply_models(model):
 
 def test_luc_model_reproduces_capris_2030_transitions():
     """CAPRI's land-use change block (supply_model.gms e_luClassInitial/Final, e_FocLUC; capri_mod/environmental/
-    luc.py): at the base land types the posterior mode of the gamma priors is CAPRI's own 2030 solution."""
+    luc.py) with CAPRI's simulation priors (supply/prep_sim_luc.gms; luc_priors_2030.csv, tools/build/
+    build_luc_priors_2030.py): at CAPRI's 2030 classes (the base land types) the posterior is CAPRI's own 2030
+    solution in every one of the 250 units (3.6e-10 at the build, 29 November 2026)."""
     import pandas as _pd
     from capri_mod.environmental.luc import LUCModel
     t = _pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "luc_2030.csv")
-    for r in ("DE110000", "FR520000", "RO020000"):
-        v = dict(t[t.capri_region == r][["item", "value"]].values)
+    V = {r: dict(zip(g.item, g.value)) for r, g in t.groupby("capri_region")}
+    units = _pd.read_csv(DATA_DIR / "codes" / "regional_units.csv", keep_default_na=False).region
+    n = 0
+    for r in units:
         out = LUCModel.get().solve(r, {})
-        assert out["ok"]
+        if out is None:
+            continue
+        assert out["ok"], r
         for k, x in out["transitions"].items():
-            assert abs(x - max(float(v.get(k, 0.0)), 0.0)) <= 1e-6 * max(1.0, abs(x))
+            assert abs(x - max(float(V[r].get(k, 0.0)), 0.0)) <= 1e-8 * max(1.0, abs(x)), (r, k)
+        n += 1
+    assert n == 250
 
 
 @pytest.mark.slow

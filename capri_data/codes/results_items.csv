@@ -29,6 +29,7 @@ environmental,ghg_manure_n2o,rows,,,,,
 environmental,ghg_manure_n2o_tech,rows,,,,,
 environmental,ghg_non_co2,rows,,,,,
 environmental,ghg_residue_n2o,rows,ImpactGwp,N2OCRO,,kt CO2-eq,"reports/def_indic.gms l. 68: DATA(R,'ImpactGwp',GHGS) = DATA(R,'Impact',GHGS) x p_globWarmPot (the model's GWP_CH4 25, GWP_N2O 298 are CAPRI's: model_parameters.csv); the model's N2O_CRO, CAPRI's gases.gms N2OCRO (environmental_module.py)"
+environmental,ghg_rice_ch4,rows,ImpactGwp,CH4RIC,,kt CO2-eq,"reports/def_indic.gms l. 68: DATA(R,'ImpactGwp',GHGS) = DATA(R,'Impact',GHGS) x p_globWarmPot (the model's GWP_CH4 25, GWP_N2O 298 are CAPRI's: model_parameters.csv); the model's CH4_RIC, CAPRI's GWPCH4RIC_ (environmental/ghg.py)"
 environmental,ghg_soil_n2o,rows,,,,,
 environmental,ghg_total,rows,,,,,
 environmental,ghg_urea,rows,,,,,
@@ -47,6 +48,11 @@ environmental,n_use_efficiency,rows,,,,,
 environmental,nh3_livestock,rows,,,,,
 environmental,nh3_soils,rows,,,,,
 environmental,nh3_total,rows,,,,,
+environmental,nox_application,rows,GROF,NOXAPP,,kt N,"NOXAPP_ (supply/supply_model.gms l. 3526-3581 (v_NH3NOXEmis); the model's accounts, environmental/nox.py compute_nox)"
+environmental,nox_grazing,rows,GROF,NOXGRA,,kt N,"NOXGRA_ (supply/supply_model.gms l. 3526-3581 (v_NH3NOXEmis); the model's accounts, environmental/nox.py compute_nox)"
+environmental,nox_manure,rows,GROF,NOXMAN,,kt N,"NOXMAN_ (supply/supply_model.gms l. 3526-3581 (v_NH3NOXEmis); the model's accounts, environmental/nox.py compute_nox)"
+environmental,nox_mineral,rows,GROF,NOXSYN,,kt N,"NOXTOT_'s mineral term, CAPRI's report item NOXSYN (supply/supply_model.gms l. 3526-3581 (v_NH3NOXEmis); the model's accounts, environmental/nox.py compute_nox)"
+environmental,nox_total,rows,,,,kt N,"NOXTOT_ (supply/supply_model.gms l. 3526-3581 (v_NH3NOXEmis); the model's accounts, environmental/nox.py compute_nox; not in CAPRI's dataOut)"
 environmental,organic_area,rows,,,,,
 environmental,p_crop_residues,rows,,,,,
 environmental,p_input,rows,,,,,

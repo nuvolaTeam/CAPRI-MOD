@@ -58,6 +58,48 @@ def supply_data_fingerprint(data_dir=None) -> str:
     return h.hexdigest()[:16]
 
 
+def p_hessNQSupp_NEG_abort(ms_h, derived_rows=()):
+    r"""CAPRI's check for negative own-price effects in the market supply Hessian: a member state's diagonal entry
+    below 0 stops the run (CAPRI's abort, before the market model would). Checked on the rows CAPRI's p_hessNQSupp has:
+    the supply models' own products and young animals; not the feed bulks' rows (FEEDBLK:, the feed use's response,
+    CAPRI's feed_trd are columns only) and not the dairy products' rows, which the measurement derives from the milk
+    delivered at fixed product shares (their "own-price" entry is milk's response to the product's price times the
+    share: CAPRI's supply models produce no dairy products; KNOWN_ISSUES K198).
+
+    CAPRI's GAMS (supply/calibrate_supply.gms l. 482-497):
+
+        *     --- Check for negative diagonal elements on p_hessNqSupp that would trigger an abort in market1:
+        *
+              p_hessNQSupp(RMS,XX1,"NEG","CAL") $  ((p_hessNQSupp(RMS,XX1,XX1,"CAL") LT 0) $ sum(sameas(RMS,MS),1) )
+                   = p_hessNQSupp(RMS,XX1,XX1,"CAL");
+
+              if(SUM((RMS,XX1),p_hessNQSupp(RMS,XX1,"NEG","CAL")) $ sum(sameas(RMS,MS),1),
+                 option p_hessNQSupp:3:3:1;
+
+                 execute_unload "%results_out%\arm\chk_abort_neg_own_price_%system.fn%_%system.incline%.gdx" ;
+                 abort "Negative own price effects found in %system.fp%%system.fn%.gms, line %system.incline%, look for XX1,'NEG' ",p_hessNQSupp;
+        *pw      NOTE: If this abort happens:
+        *              1) Check if UVAGs for items with negative own price effects are positive.
+        *              2) If that's not the case activate debug_pricescen.gms in supply_model_thread.gms/run_experiments.gms to get the listing
+        *              3) You can also try a different GAMS version. Newer gams versions tend to stuck in local optima in asynchronous mode (more efforts would be needed to clarify why)
+
+              );
+
+    ms_h: {member state: frame (rows x, columns y) of dq}; derived_rows: the dairy products' codes. Departures from
+    CAPRI: none on the rows checked (exactly < 0); the rows that CAPRI's matrix does not have are not checked."""
+    neg = []
+    for ms, H in (ms_h or {}).items():
+        for x in H.index:
+            if x in derived_rows or str(x).startswith("FEEDBLK:") or x not in H.columns:
+                continue
+            v = float(H.at[x, x])
+            if v < 0:
+                neg.append((ms, x, v))
+    if neg:
+        raise RuntimeError("Negative own price effects found in the market supply Hessian (CAPRI's abort, "
+                           "calibrate_supply.gms l. 482-497): " + ", ".join(f"{m} {x} {v:.3g}" for m, x, v in neg))
+
+
 class HessianBlock:
     def _measure_pending_hessian(self, pend) -> None:
         """The market supply Hessian of the baseline, measured at the baseline's start on calibrated models (the
@@ -424,8 +466,10 @@ class HessianBlock:
         """The market supply Hessian per country summed for the EU, and kept per non-EU market region with supply
         models (Norway: its own market supply function, K56). Norway's shocks are the same products' prices (one
         shock per product for all models; the cross terms between Norway's and the EU's prices do not arise, as each
-        market region's supply depends only on the prices its own models see)."""
+        market region's supply depends only on the prices its own models see). CAPRI's check on negative own-price
+        effects first (p_hessNQSupp_NEG_abort)."""
         mm = self.market_module
+        p_hessNQSupp_NEG_abort(ms_h, set(getattr(mm, "DAIRY_TRADED", {}).values()))
         sup_of = getattr(mm, "sup_region_of_country", lambda c: None)
         eu = self._sum_frames([h for cc, h in ms_h.items() if sup_of(cc) is None])
         sup = {}

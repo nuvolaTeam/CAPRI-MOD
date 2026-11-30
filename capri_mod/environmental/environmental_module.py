@@ -68,6 +68,8 @@ class EnvironmentalIndicators:
     # GHG (kt CO2-equivalent)
     ghg_enteric: float = 0.0
     ghg_manure_ch4: float = 0.0
+    #: CAPRI's CH4RIC (supply_model.gms GWPCH4RIC_), kt CO2-eq: PARI's level x 200 kg CH4 per ha x GWP
+    ghg_rice_ch4: float = 0.0
     ghg_manure_n2o: float = 0.0
     ghg_soil_n2o: float = 0.0
     ghg_histosol_n2o: float = 0.0
@@ -93,6 +95,14 @@ class EnvironmentalIndicators:
     ghg_total: float = 0.0
     ghg_non_co2: float = 0.0
     ghg_ggwp: float = 0.0
+
+    # NOx (kt NOx-N): CAPRI's NOXMAN_, NOXAPP_, NOXGRA_, the mineral N's (its report item NOXSYN) and NOXTOT_ (nox.py
+    # compute_nox; since 29 November 2026)
+    nox_manure: float = 0.0
+    nox_application: float = 0.0
+    nox_grazing: float = 0.0
+    nox_mineral: float = 0.0
+    nox_total: float = 0.0
 
     # Nitrogen (t N: area in 1000 ha x kg N/ha)
     n_mineral_input: float = 0.0
@@ -149,13 +159,15 @@ class EnvironmentalIndicators:
 from capri_mod.environmental.ghg import GHGBlock  # noqa: E402
 from capri_mod.environmental.nitrogen import NitrogenBlock  # noqa: E402
 from capri_mod.environmental.ammonia import AmmoniaBlock  # noqa: E402
+from capri_mod.environmental.nox import NoxBlock  # noqa: E402
 from capri_mod.environmental.phosphorus import PhosphorusBlock  # noqa: E402
 from capri_mod.environmental.biodiversity import BiodiversityBlock  # noqa: E402
 
 
 from capri_mod.environmental.state import EnvStateMixin  # par, ev, seen, res
 
-class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, PhosphorusBlock, BiodiversityBlock):
+class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, NoxBlock, PhosphorusBlock,
+                          BiodiversityBlock):
     """
     Computes environmental indicators from supply module outputs.
 
@@ -663,6 +675,9 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
         # rescaling above, so GHG total missed the substitution and yield effects on soil N2O)
         ghg_total = sum(ghg.values())
 
+        # NOx (CAPRI's NOXMAN_, NOXAPP_, NOXGRA_, NOXTOT_; nox.py)
+        _nox = self.compute_nox(region, acts, nb, supply_result) or {}
+
         # Biodiversity
         bio = self.compute_biodiversity_indicators(acts, land)
 
@@ -737,6 +752,7 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
             # GHG
             ghg_enteric=ghg["CH4_ENT"],
             ghg_manure_ch4=ghg["CH4_MAN"],
+            ghg_rice_ch4=float(ghg.get("CH4_RIC", 0.0)),
             ghg_manure_n2o=ghg["N2O_MAN"],
             ghg_soil_n2o=ghg["N2O_SOIL"],
             ghg_histosol_n2o=float(ghg.get("N2O_HIS", 0.0)),
@@ -752,6 +768,12 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
             ghg_total=ghg_total,
             ghg_non_co2=ghg_total - float(ghg.get("CO2_LIME", 0.0)) - float(ghg.get("CO2_UREA", 0.0)),
             ghg_ggwp=GWPTOT_(ghg_total, float(ghg.get("CO2_UREA", 0.0))),
+            # NOx
+            nox_manure=float(_nox.get("nox_manure", 0.0)),
+            nox_application=float(_nox.get("nox_application", 0.0)),
+            nox_grazing=float(_nox.get("nox_grazing", 0.0)),
+            nox_mineral=float(_nox.get("nox_mineral", 0.0)),
+            nox_total=float(_nox.get("nox_total", 0.0)),
             # Nitrogen
             n_mineral_input=nb["n_mineral_input"],
             n_organic_input=nb["n_organic_input"],
@@ -822,5 +844,5 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
 
 # the refactor's split into block mixins: the mixin modules' methods see this module's names (capri_mod/utils/mixins.py)
 from capri_mod.utils.mixins import inject_names as _inject_names  # noqa: E402
-_inject_names(globals(), ["capri_mod.environmental." + _m for _m in ("ghg", "nitrogen", "ammonia", "phosphorus",
-                                                                     "biodiversity")])
+_inject_names(globals(), ["capri_mod.environmental." + _m for _m in ("ghg", "nitrogen", "ammonia", "nox",
+                                                                     "phosphorus", "biodiversity")])

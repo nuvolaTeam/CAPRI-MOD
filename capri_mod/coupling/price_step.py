@@ -33,7 +33,8 @@ class PriceStepBlock:
         if getattr(self.sv, "capri_stop", None) is None:
             blocks = read_input(Path(getattr(self, "data_dir", None) or Path(__file__).resolve().parents[2] / "capri_data") / "codes" / "eu_market_blocks.csv")
             aggs = {b: list(g["ms"]) for b, g in blocks.groupby("block")}
-            self.sv.capri_stop = CapriStopRule(aggs, yani_rows=(), no_abs_price_rows=())
+            self.sv.capri_stop = CapriStopRule(aggs, yani_rows=(), no_abs_price_rows=(),
+                                               ghg_abatement=bool(getattr(self.ev, "ghg_abatement", False)))
         rule = self.sv.capri_stop
         # production per member state (kt)
         q = self._bridge_supply_to_market(self.supply_module.aggregate_supply(supply_results, by_country=True)).fillna(0.0)

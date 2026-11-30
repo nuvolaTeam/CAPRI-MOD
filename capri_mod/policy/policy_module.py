@@ -110,6 +110,12 @@ class PolicyScenario:
     #: a scenario of CAPRI's Green Deal group (%scenarioGroup%==greendeal): CAPRI frees the slack of the fertiliser
     #: priors' partial derivative in its listed regions (set_fert_priors.gms, v_fertDistPartialSlack)
     greendeal_group: bool = False
+    #: CAPRI's %ghgAbatement% (the mitigation options in the supply models; their reports): ON in the endogenous- and
+    #: exogenous-technology policy files, the Green Deal group's refScenMain (pol_input/greendeal/
+    #: refpol_endotech_all_sup.gms l. 36) and the carbon-tax files (pol_input/ecampa/carbtax50_endotech_set14td.gms
+    #: l. 67); off in CAPRI's reference (capmod/set_global_variables.gms). Here it sets CAPRI's stop rule's three
+    #: steps at least (capmod/price_forecast.gms l. 374)
+    ghg_abatement: bool = False
     #: CAPRI's obligatory set-aside (supply_model.gms SETA_): the set-aside rate in percent (DATA(ru, act, "SETR"))
     #: by regional unit and arable activity, {region: {activity: pct}}; the scenario folder's set_aside_rates.csv
     #: (e.g. scen/set_aside/set_aside_10.gms). Empty: no obligation, as CAPRI's 2030 data (SETR 0 since 2008)
@@ -133,8 +139,9 @@ class PolicyScenario:
     #: CAPRI's Green Deal mineral fertiliser reduction (greendeal_scenarios.gms, mineRedu; a policy shock of the
     #: scenario, EU27 only): "00" off; "20" minfert_redu_uaa.gms - mineral N per ha of UAA <= baseline x (1 - 20%)
     #: (e_synNMax); "10crp"/"13crp"/"17crp"/"20crp" minfert_redu_by_crop.gms - mineral N per ha of each crop group
-    #: <= its baseline x (1 - r), groups below 30 kg/ha and CAPRI's listed exceptions held at baseline (nMax_ and the
-    #: "f2f"/"limCres" regulations of the inner fertiliser model). docs/FERTILISER_ALLOCATION.md
+    #: <= its baseline x (1 - r), groups below 30 kg/ha and CAPRI's listed exceptions held at baseline (the "f2f" and
+    #: "limCres" regulations of the inner fertiliser model; not nMax_: the Green Deal step zeroes p_nMaxPerHa,
+    #: greendeal_scenarios.gms l. 200-204). docs/FERTILISER_ALLOCATION.md
     mineral_redu: str = "00"
     #: CAPRI's emission tax (ghgTax: p_carbonTax(ru, "GGWP"), pol_input/ecampa/carbtax50_endotech_*.gms), EUR per t
     #: CO2-eq on the EU regions' agricultural emissions inside the supply models; a policy shock of the scenario

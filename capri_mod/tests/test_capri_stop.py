@@ -40,6 +40,28 @@ def test_thresholds_young_animals_and_count():
     assert v["count"] == 3 and v["go_on"]   # PORK, MILK and young animals above 0.05%: more than two rows
 
 
+def test_ghg_abatement_goes_on_through_the_third_step():
+    """CAPRI's price_forecast.gms l. 374: with %ghgAbatement% on (the Green Deal group, the carbon tax) the first three
+    steps go on whatever the changes; from the fourth CAPRI's rule alone (here nothing moves: it stops)."""
+    prod = {"FR000000": {"BEEF": 1000.0, "SWHE": 30000.0}}
+    price = {"FR000000": {"BEEF": 4000.0, "SWHE": 180.0}}
+    on, off = (CapriStopRule({"EU_WEST": ["FR000000"]}, ghg_abatement=g) for g in (True, False))
+    for k in range(1, 5):
+        v_on, v_off = on.record(prod, {}, price), off.record(prod, {}, price)
+        assert v_on["go_on"] == (k <= 3)
+        assert v_off["go_on"] == (k == 1)
+
+
+def test_ghg_abatement_in_capris_scenarios():
+    """%ghgAbatement% ON in the Green Deal group's refScenMain and in the carbon-tax file; off by default."""
+    from capri_mod.policy.greendeal import greendeal_scenario, farm_to_fork_scenario
+    from capri_mod.policy.policy_module import PolicyScenario
+    from capri_mod.scenarios.scenarios import carbon_tax_scenario
+    assert greendeal_scenario().ghg_abatement and farm_to_fork_scenario().ghg_abatement
+    assert carbon_tax_scenario(50.0).ghg_abatement
+    assert not PolicyScenario(name="x", description="").ghg_abatement
+
+
 def test_norway_out_from_the_15th_step():
     r = CapriStopRule({"EU_WEST": ["NO000000"]})
     for k in range(1, 16):

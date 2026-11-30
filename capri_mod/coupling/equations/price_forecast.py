@@ -195,6 +195,18 @@ def p_iterChg_TOT_MAX_CUR(iterChg_TOT_MAX, iterChg_TOT, min_iter_chg, step):
     return (iterChg_TOT_MAX if (step == 1 or count > 2) else 0.0), count
 
 
+def p_iterChg_TOT_MAX_CUR_ghgAbatement(cur, step):
+    r"""p_iterChg("TOT", "MAX", "CUR") with %ghgAbatement% on: at least 1 in the first three steps, so the loop goes on
+    through them whatever the changes.
+
+    CAPRI's GAMS (capmod/price_forecast.gms l. 374):
+
+        $ifi %ghgAbatement% == on p_iterChg("TOT","MAX","CUR") $ (step.pos le 3) = MAX(p_iterChg("TOT","MAX","CUR"),1);
+
+    Departures from CAPRI: none."""
+    return max(cur, 1.0) if step <= 3 else cur
+
+
 def DATA_UVAG_forecast(weights, values):
     r"""DATA(RMSSUP, "UVAG", XX, "Y") of CAPRI's price forecast: the weighted average of the market's prices of the last
     steps (values, the latest first; floats or pandas Series), the weights 0.55 / 0.30 / 0.15, from the 20th step 0.4 /

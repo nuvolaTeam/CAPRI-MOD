@@ -215,6 +215,7 @@ extract `capri_data/sources/raw/capri/capri_baseline/capri_uvag_store_1730.parqu
 relative) without TUR FENI; sim_ini_21730's p_feedBlkElas equals the 35 files' within 1e-13 (sim_ini also holds KO
 and MO FENE.FENE, which the files do not).
 - Read by: not yet; the builders read the exports and extracts above (the independence plan's 2030 check reads these).
+  Published to the raw set on 29 November 2026 (below).
 
 **The published set** (Hugging Face, gated: nuvolaTeam/capri-mod-raw; docs/dev/MODEL_CONTENT_PLAN.md §12b): the
 files above under `originals/<path under capri_sources>` byte for byte, and their symbols as Parquet under
@@ -233,6 +234,16 @@ Added on 25 November 2026: `capri/results/capreg/res_17<CC>/` of the 27 countrie
 results, all symbols: DATA2, META), the project lead's res_17.zip of that day (35 countries; the 8 already there
 identical by SHA-256), each checked record by record against the GDX. The GDX files are kept in
 `capri_sources/results/capreg/`.
+Added on 29 November 2026 (tools/build/publish_raw_batch.py; 178 files): `capri/results/baseline/data_uvag1730defaulta/`,
+`trends_1730/`, `data_market_1730defaulta/`, `p_feedBlkElas_2_1730<CC>defaulta/` (35) and `capri/results/arm/
+elas_2_1730defaulta/`, the project lead's GDX of that day (results/baseline/ and results/arm/ above). The project lead's
+`dat\envind\transition_matrix_EU28.gdx` of the same day has the SHA-256 of the copy on the set since 11 November 2026
+(`capri/dat/envind/transition_matrix_EU28/`, p_luc_matrix, the EU default land-use transition probabilities that
+supply/prep_sim_luc.gms l. 265 loads); read from the set by tools/build/build_luc_priors_2030.py, with
+`capri/results/simini/sim_ini_21730/DATA.parquet`. The GDX is also kept in `capri_sources/dat_local/envind/`.
+Added on 29 November 2026, the 2050 set (tools/build/publish_raw_batch.py; 254 GDX, 1,881 files; the project lead's files of 26-27 November in `capri_sources/received/2026-11-26_2050/` and FODDMARKUP_21750AL of 29 November): `capri/results/baseline/` fedtrm_21750<CC>, FODDMARKUP_21750<CC>, p_feedBlkElas_2_1750<CC>, pmppar_21750<CC> (35 each), data_market_1750defaulta, data_uvag1750defaulta, trends_1750; `capri/results/arm/` supply_elas_2_1750<CC> (35), elas_2_1750defaulta; `capri/results/capmod/` res_2_1750cap_after_2014_cal<CC> (35), res_2_1750greendeal_refdefaulta, res_2_1750greendeal_refpol_endotech_all_inidefaulta and _maxdefaulta; `capri/results/fert/` priFertDist_<CC>1750defaulta (35); `capri/results/envind/` costsavings_ini_21750_jul15 and costsavings_max_21750_jul15. For another simulation year (the independence plan); no builder reads them yet.
+
+Added on 29 November 2026, the 2040 set (tools/build/publish_raw_batch.py; 254 GDX, 252 published with 1,876 files: data_market_1740defaulta and res_2_1740greendeal_refpol_endotech_all_maxdefaulta are byte for byte the copies on the raw set since 11 November 2026 and were skipped; the project lead's files of 29 November in `capri_sources/received/2026-11-29_2040/`): `capri/results/baseline/` fedtrm_21740<CC>, FODDMARKUP_21740<CC>, p_feedBlkElas_2_1740<CC>, pmppar_21740<CC> (35 each), data_uvag1740defaulta, trends_1740; `capri/results/arm/` supply_elas_2_1740<CC> (35), elas_2_1740defaulta; `capri/results/capmod/` res_2_1740cap_after_2014_cal<CC> (35), res_2_1740greendeal_refdefaulta, res_2_1740greendeal_refpol_endotech_all_inidefaulta; `capri/results/fert/` priFertDist_<CC>1740defaulta (35); `capri/results/envind/` costsavings_ini_21740_jul15 and costsavings_max_21740_jul15. The same files as the 2050 set's, for 2040 (the independence plan); no builder reads them yet.
 
 **`gdxlib/`**: GAMS's GDX library, `libgdxcclib64.so`. This is software, not data.
 - From: built from the open-source GDX library (MIT; README section 3). No GAMS installation or licence is needed.

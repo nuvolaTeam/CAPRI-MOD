@@ -45,25 +45,61 @@ def GHG_Mit_Cost_targFertMan(v_ManureNPK_tail, v_Miti, costPar_lin, costPar_sqr,
     CAPRI's GAMS, GHG_Mit_Cost_ (the standard version, l. 4984-5116; the parts per share and the targFertMan base,
     l. 5070-5075; the other bases left out here):
 
-        GHG_Mit_Cost_(RUNR).. v_GHG_Mit_Cost(RUNR)  =E=
-         sum{(R_RAGG(RUNR,MSACT),mitiTech_map(MSACT,PACT,allMitiTech,mitiTarget)),
-              [ (   p_ghgMiti(RUNR,PACT,allMitiTech,mitiTarget,"costParLin")
-                  + p_ghgMiti(MSACT,PACT,allMitiTech,mitiTarget,"costParLin")
-                  $ (NOT p_ghgMiti(RUNR,PACT,allMitiTech,mitiTarget,"costParLin"))) * v_Miti(RUNR,PACT,allMitiTech,mitiTarget)
-                * (1 $ (NOT SAMEAS(allMitiTech,"Genet_rep")) + ... $ SAMEAS(allMitiTech,"Genet_rep") )
-              + .5 * (  p_ghgMiti(RUNR,PACT,allMitiTech,mitiTarget,"costParSqr") + ... ) * sqr(v_Miti(RUNR,PACT,allMitiTech,mitiTarget))
-              - (   p_ghgMiti(RUNR,PACT,allMitiTech,mitiTarget,"revenue") + ... ) * v_Miti(RUNR,PACT,allMitiTech,mitiTarget)
-              + (   p_ghgMiti(RUNR,PACT,allMitiTech,mitiTarget,"pmpParLin") + ... ) * v_Miti(RUNR,PACT,allMitiTech,mitiTarget)
-              + .5 * (  p_ghgMiti(RUNR,PACT,allMitiTech,mitiTarget,"pmpParSqr") + ... ) * sqr(v_Miti(RUNR,PACT,allMitiTech,mitiTarget))
-              - (   p_ghgMiti(RUNR,PACT,allMitiTech,mitiTarget,"subsidy") + ... ) * v_Miti(RUNR,PACT,allMitiTech,mitiTarget) ]
-            * [ ...
-                + (v_ManureNPK(RUNR,"NITF") * (1 + v_incEmiAppl(RUNR)) * (1 + sum(gainsTechFert,
-                                                ((p_ghgMiti(RUNR,"cropMiti",gainsTechFert,"othImpact","NMAN")+p_ghgMiti(RUNR,"cropMiti",gainsTechFert,"othImpact","EmiCalMan"))
-                                                + (p_ghgMiti(MSACT,"cropMiti",gainsTechFert,"othImpact","NMAN")+p_ghgMiti(MSACT,"cropMiti",gainsTechFert,"othImpact","EmiCalMan"))
-                                                $ (not (p_ghgMiti(RUNR,"cropMiti",gainsTechFert,"othImpact","NMAN")+p_ghgMiti(RUNR,"cropMiti",gainsTechFert,"othImpact","EmiCalMan"))))
-                                                * v_Miti(RUNR,"cropmiti",gainsTechFert,"N2OMAN"))))
-                                                $ (sameas(PACT,"cropMiti") and sum(gainsTechFert $ sameas(allMitiTech,gainsTechFert),1) and sum(targFertMan $ sameas(mitiTarget,targFertMan),1))
-                ... ] ...;
+            GHG_Mit_Cost_(RUNR).. v_GHG_Mit_Cost(RUNR)  =E=
+
+             sum{(R_RAGG(RUNR,MSACT),mitiTech_map(MSACT,PACT,allMitiTech,mitiTarget)),
+
+        *         - first part is the observed accounting cost per activity level
+
+                  [ (   p_ghgMiti(RUNR,PACT,allMitiTech,mitiTarget,"costParLin")
+                      + p_ghgMiti(MSACT,PACT,allMitiTech,mitiTarget,"costParLin")
+                      $ (NOT p_ghgMiti(RUNR,PACT,allMitiTech,mitiTarget,"costParLin"))) * v_Miti(RUNR,PACT,allMitiTech,mitiTarget)
+
+        *         ... except for the option GENET_REP which is expressed relative to the young cow price, see envind\breeding.gms
+
+                  * (1                                                                              $ (NOT SAMEAS(allMitiTech,"Genet_rep"))
+                    +(%data%(MSACT,"UVAG","YCOW",%timedim%) $ (not p_useUvagScen) + (p_uvagScen(MSACT,"YCOW") $ p_useUvagScen) )
+                                                                                                    $      SAMEAS(allMitiTech,"Genet_rep") )
+
+        *         - second part is the observed component quadratic in mitigation shares  (mitigation option AD_anCh)
+
+                  + .5 * (  p_ghgMiti(RUNR,PACT,allMitiTech,mitiTarget,"costParSqr")
+                         +  p_ghgMiti(MSACT,PACT,allMitiTech,mitiTarget,"costParSqr")
+                         $ (NOT p_ghgMiti(RUNR,PACT,allMitiTech,mitiTarget,"costParSqr"))) * sqr(v_Miti(RUNR,PACT,allMitiTech,mitiTarget))
+
+        *         - third part is the observed accounting revenues per activity level (mitigation option AD_anCh)
+
+                  - (   p_ghgMiti(RUNR,PACT,allMitiTech,mitiTarget,"revenue")
+                     + p_ghgMiti(MSACT,PACT,allMitiTech,mitiTarget,"revenue")
+                     $ (NOT p_ghgMiti(RUNR,PACT,allMitiTech,mitiTarget,"revenue"))) * v_Miti(RUNR,PACT,allMitiTech,mitiTarget)
+
+        *         - fourth part is the unobserved component linear in mitigation shares
+
+                  + (   p_ghgMiti(RUNR,PACT,allMitiTech,mitiTarget,"pmpParLin")
+                      + p_ghgMiti(MSACT,PACT,allMitiTech,mitiTarget,"pmpParLin")
+                      $ (NOT p_ghgMiti(RUNR,PACT,allMitiTech,mitiTarget,"pmpParLin"))) * v_Miti(RUNR,PACT,allMitiTech,mitiTarget)
+
+        *         - sixth part is the unobserved component quadratic in mitigation shares
+
+                  + .5 * (  p_ghgMiti(RUNR,PACT,allMitiTech,mitiTarget,"pmpParSqr")
+                         +  p_ghgMiti(MSACT,PACT,allMitiTech,mitiTarget,"pmpParSqr")
+                         $ (NOT p_ghgMiti(RUNR,PACT,allMitiTech,mitiTarget,"pmpParSqr"))) * sqr(v_Miti(RUNR,PACT,allMitiTech,mitiTarget))
+
+        *         - seventh part is a deduction of subsidies linear in mitigation shares
+
+                  - (   p_ghgMiti(RUNR,PACT,allMitiTech,mitiTarget,"subsidy")
+                      + p_ghgMiti(MSACT,PACT,allMitiTech,mitiTarget,"subsidy")
+                      $ (NOT p_ghgMiti(RUNR,PACT,allMitiTech,mitiTarget,"subsidy"))) * v_Miti(RUNR,PACT,allMitiTech,mitiTarget)
+
+                    ]
+            ...
+                    + (v_ManureNPK(RUNR,"NITF") * (1 + v_incEmiAppl(RUNR)) * (1 + sum(gainsTechFert,
+                                                    ((p_ghgMiti(RUNR,"cropMiti",gainsTechFert,"othImpact","NMAN")+p_ghgMiti(RUNR,"cropMiti",gainsTechFert,"othImpact","EmiCalMan"))
+                                                    + (p_ghgMiti(MSACT,"cropMiti",gainsTechFert,"othImpact","NMAN")+p_ghgMiti(MSACT,"cropMiti",gainsTechFert,"othImpact","EmiCalMan"))
+                                                    $ (not (p_ghgMiti(RUNR,"cropMiti",gainsTechFert,"othImpact","NMAN")+p_ghgMiti(RUNR,"cropMiti",gainsTechFert,"othImpact","EmiCalMan"))))
+                                                    * v_Miti(RUNR,"cropmiti",gainsTechFert,"N2OMAN"))))
+                                                    $ (sameas(PACT,"cropMiti") and sum(gainsTechFert $ sameas(allMitiTech,gainsTechFert),1) and sum(targFertMan $ sameas(mitiTarget,targFertMan),1))
+            ...
 
     Other sources: l. 976-1036 (InclEmiAppl_), l. 927-947 and 954-970 (ManureNPK_, manExportOrAppl_); EmiCalMan: envind/ghgMiti.gms
     l. 942-959.
@@ -241,10 +277,10 @@ def GHG_Mit_Cost_till(tillset_levl, c1, c2_half, v_Miti):
     CAPRI's GAMS, GHG_Mit_Cost_'s tillage base (l. 5077-5080; the parts per share: GHG_Mit_Cost_targFertMan's
     docstring):
 
-    *           ... or in case of tillage measures and biochar by arable land use
+        *           ... or in case of tillage measures and biochar by arable land use
 
-                 + (sum((A,MCACT) $ (%data%(runr,mcact,"tillset","y") and p_technFact(RUNR,mcact,"LEVL",A)),v_actLevl(RUNR,MCACT,A)))
-                  $ (sameas(PACT,"cropMiti") and sum(mitiTechTill $ sameas(allMitiTech,mitiTechTill),1))
+                     + (sum((A,MCACT) $ (%data%(runr,mcact,"tillset","y") and p_technFact(RUNR,mcact,"LEVL",A)),v_actLevl(RUNR,MCACT,A)))
+                      $ (sameas(PACT,"cropMiti") and sum(mitiTechTill $ sameas(allMitiTech,mitiTechTill),1))
 
     In this project's notation, L = sum over the tillage crops c (CFACTOR_ARAB; DATA(r, c, TILLSET, Y) = 1, envind/
     tillage.gms l. 324) of their levels x_c:
@@ -277,8 +313,8 @@ def GHG_Mit_Cost_legSh(v_actLevl_OFAR, c1, c2_half, v_Miti):
 
     CAPRI's GAMS, GHG_Mit_Cost_'s OFAR base (l. 5058-5059; the parts per share: GHG_Mit_Cost_targFertMan's docstring):
 
-    *           ... or simply the activity level for increased legume share in temporary grasland or rice measures
-                + sum(A $ p_technFact(RUNR,PACT,"LEVL",A),v_actLevl(RUNR,PACT,A))                   $ (sameas(PACT,"OFAR") or sameas(PACT,"PARI"))
+        *           ... or simply the activity level for increased legume share in temporary grasland or rice measures
+                    + sum(A $ p_technFact(RUNR,PACT,"LEVL",A),v_actLevl(RUNR,PACT,A))                   $ (sameas(PACT,"OFAR") or sameas(PACT,"PARI"))
 
     In this project's notation, X the level of OFAR (its technologies summed; the technology mix column moves area
     between them, not the level): cost_r = X x [c1 v + 0.5 c2 v^2]. Departures from CAPRI: none."""
@@ -292,15 +328,15 @@ def GHG_Mit_Cost_supplementSlack(v_Miti_heads_sq_over_X, DRMA_days, v_supplement
 
     CAPRI's GAMS, GHG_Mit_Cost_ (l. 5103-5112):
 
-    *         - special penalty part to control total fat content of feed intake
-    *
-       + sum{(R_RAGG(RUNR,MSACT),mitiTech_map(MSACT,AACT,"Line_Tot",mitiTarget),A) $ p_technFact(RUNR,AACT,"LEVL",A),
-    *                   soft constraint shall only be active if Line_Tot is used (e.g. not in reference scenario):
-                        sqr(v_Miti(RUNR,AACT,"Line_Tot",mitiTarget))
-                       * v_actLevl(RUNR,AACT,A)
-                       * p_animReq(RUNR,AACT,"T","DRMA" %addtimedim%) * p_animProdDays(RUNR,AACT,"T") / 1000
-                       * v_supplementSlack(RUNR,AACT,"Line_Tot")
-                       * 999999}
+        *         - special penalty part to control total fat content of feed intake
+        *
+           + sum{(R_RAGG(RUNR,MSACT),mitiTech_map(MSACT,AACT,"Line_Tot",mitiTarget),A) $ p_technFact(RUNR,AACT,"LEVL",A),
+        *                   soft constraint shall only be active if Line_Tot is used (e.g. not in reference scenario):
+                            sqr(v_Miti(RUNR,AACT,"Line_Tot",mitiTarget))
+                           * v_actLevl(RUNR,AACT,A)
+                           * p_animReq(RUNR,AACT,"T","DRMA" %addtimedim%) * p_animProdDays(RUNR,AACT,"T") / 1000
+                           * v_supplementSlack(RUNR,AACT,"Line_Tot")
+                           * 999999}
 
     In this project's notation, z the heads adopting linseed (1000 head; the model's linseed column, supply/livestock.py
     _genetics_columns), X the herd, D the dry-matter intake per head and year (kg; CAPRI's p_animReq(DRMA) x

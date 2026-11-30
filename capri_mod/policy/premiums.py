@@ -12,7 +12,8 @@ The schemes, each from its port:
   DPIRSCOW   Ireland's suckler cow welfare payment (mtr_until2013.gms l. 351-352, carried to the year)
 CAP_2014_2020.gms l. 77 kills the entitlement weights before the year's policy.gms: every weight is 1 there except
 the slaughtered share of the schemes per slaughtered head (policy.gms). Norway's payments are their own port
-(norway.py: no ceiling, so no cut); not ported: the non-CAP payments (DPNONCAP, paid outside the EU in 2030).
+(norway.py: no ceiling, so no cut); not ported here: the non-CAP payments (DPNONCAP, paid outside the EU in 2030,
+where the 2030 premium trajectory, capri_cap_premium_2030.csv, holds CAPRI's rates: checked 29 November 2026, KNOWN_ISSUES K198).
 
 The year's data (yields, young animals, historical yields) are sim_ini_21730's DATA "Y" (mtr_base_data.csv).
 """

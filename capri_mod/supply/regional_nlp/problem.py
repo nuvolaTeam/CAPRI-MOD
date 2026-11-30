@@ -428,6 +428,8 @@ class ProblemBlock:
         X, obj = self._supplement_fat_block(spec, X, y, obj, g_rows, lbg, ubg, lbx, ubx)
         # ---------------- the pesticide module (supply.pest_disagg "agg5": v_pestiPerHa, yldPestFac_) ----------------
         X, obj = self._pest_block(spec, X, y, obj, g_rows, lbg, ubg, lbx, ubx)
+        # ---------------- the land-use change and its LULUCF emissions under a GLUC price (regional_nlp/luc.py) ----------------
+        X, obj = self._luc_block(spec, X, y, obj, g_rows, lbg, ubg, lbx, ubx)
 
         # ---------------- fertilisation (NUTNED_, pools, inner model) ----------------
         self.fert = None

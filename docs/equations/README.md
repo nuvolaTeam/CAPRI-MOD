@@ -27,6 +27,16 @@ Planned, in the order of the diagnosis work: the crops' nutrient need balance an
 (NUTNED_, fertDistMine_, fertDistExcr_, fertDistCres_, e_focFertDist); the manure pools and trade (ManureNPK_, the
 manure market); the technology mix (T1/T2, p_technFact).
 
+## The listing: every quoted statement
+
+[listing/](listing/README.md) sets out every statement of CAPRI's GAMS that CAPRI-MOD's code quotes, by CAPRI file and
+in CAPRI's line order, each with the CAPRI-MOD function that writes it and the departures its docstring (or its
+module's) states. It is generated from the docstrings by `tools/check/make_equation_listing.py` (do not edit it by
+hand; `--check` says whether it is the code's), and every quote in it is checked against CAPRI star 3.0 by
+`tools/refactor/check_gams_quotes.py`. Where the pages above take one block with the mathematics and both models'
+values, the listing is the inventory behind them: on 29 November 2026, 2,412 quoted blocks from 135 of CAPRI's files,
+170 of them equations (the supply model's 89, the market model's 47).
+
 ## Conventions
 
 - Each page states the runs its values come from (run file, code commit, CAPRI's result files).

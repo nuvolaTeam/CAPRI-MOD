@@ -60,3 +60,59 @@ def test_necr_has_capris_2030_premium():
     n = s[s.activity == "NECR"]
     sh = n[["DPPIL1", "DPRD_LFA", "DPRD_N2K", "DPAE", "DPNAT"]].sum(axis=1)
     assert len(n) == 119 and (abs(sh - 1.0) < 1e-9).all() and n["DPPIL1"].median() == 1.0   # pillar one; DPNAT in CZ
+
+
+def _npk_value(cr, D):
+    """The value of NECR's NPK need per ha in a CAPRI region (EUR, the model's money): sum need x UVAG / 1000."""
+    from capri_mod.coupling.equations.calc_inc_indic import DATA_TOIN_Y
+    from capri_mod.fert.npk import NUTRIENTS
+    regs = {n: D.region(cr, n) for n in NUTRIENTS}
+    return DATA_TOIN_Y(0.0, 1.0, [D.crop_coef(cr, n, "NECR", "need_kg_ha") for n in NUTRIENTS],
+                       [float(regs[n].uvag_eur_t) for n in NUTRIENTS])
+
+
+def test_necr_inputs_at_the_year_are_its_fertilisers_need():
+    """KNOWN_ISSUES K224: crop_toin_y gives NECR, which has no CAPRI base-year data (no column in variable_costs.csv),
+    no base cost and CAPRI's TOIN at "Y" of its NPK need's value only (CAPRI's DATA for NECR at "Y" holds no other
+    input); a crop with a base cost and no year row (Denmark's pulses) keeps its margin's base cost (not in the
+    result), and at the base year (no simulation year) NECR is not there."""
+    from types import SimpleNamespace
+    from capri_mod.fert.npk import NPKData
+    from capri_mod.income.income_module import IncomeDistributionModule as I
+    data = SimpleNamespace(input_coefs_2030=pd.DataFrame(index=["SWHE"]), sim_year=2030,
+                           variable_costs=pd.Series({"SWHE": 1445.6, "PULS": 830.7}))
+    m = SimpleNamespace(data=data, net_revenues=pd.Series({"SWHE": 1.0, "PULS": 1.0, "NECR": 1.0}),
+                        _input_row_2030=lambda a, col: 1000.0 if a == "SWHE" else None,
+                        _greendeal_tech_progress=lambda: 1.0)
+    out = I.crop_toin_y("DK000000", m)
+    v = _npk_value("DK000000", NPKData.get())
+    assert set(out) == {"SWHE", "NECR"}
+    assert out["NECR"] == (0.0, pytest.approx(v, rel=1e-12))
+    assert v == pytest.approx(58.481, abs=1e-3)                  # 74.69 x 1/1.2772 (CAPRI's 2030 money)
+    assert I.crop_npk_y("DK000000", m)["NECR"] == pytest.approx(v, rel=1e-12)
+    data.sim_year = None
+    assert "NECR" not in I.crop_toin_y("DK000000", m)
+
+
+def test_necr_fertilisers_give_capris_2030_toin():
+    """The model's NPK data give CAPRI's 2030 reference TOIN of NECR (res_2_1730greendeal_refdefaulta dataOut, a check
+    only) in every regional unit with NECR: TOIN = FERT there (no other input), within 1e-3 EUR per ha in CAPRI's
+    2030 money."""
+    import pyarrow.dataset as ds
+    from capri_mod.data.inputs import money_deflator
+    from capri_mod.fert.npk import NPKData
+    try:
+        from huggingface_hub import hf_hub_download
+        f = hf_hub_download("nuvolaTeam/capri-mod-raw", "capri/results/capmod/res_2_1730greendeal_refdefaulta/"
+                            "dataOut.parquet", repo_type="dataset")
+    except Exception as e:                                      # no access to the raw dataset
+        pytest.skip(f"the raw dataset is not available: {e}")
+    t = ds.dataset(f).to_table(filter=(ds.field("d3") == "NECR") & (ds.field("d5") == "2030") & (ds.field("d2") == "")
+                               & ds.field("d4").isin(["TOIN", "FERT", "LEVL"])).to_pandas()
+    ref = {(r, i): float(v) for r, i, v in zip(t.d1, t.d4, t.value)}
+    D, money = NPKData.get(), money_deflator(2030)
+    units = sorted({r for (r, i), v in ref.items() if i == "LEVL" and v > 0} & {r for r, _n in D.reg})
+    assert len(units) >= 119
+    for r in units:
+        assert ref[(r, "TOIN")] == pytest.approx(ref[(r, "FERT")], abs=1e-9), r
+        assert _npk_value(r, D) * money == pytest.approx(ref[(r, "TOIN")], abs=1e-3), r

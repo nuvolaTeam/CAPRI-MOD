@@ -11,8 +11,10 @@ decision of 19 November 2026, option A: CAPRI's equations here, called by the ac
 debugCO2Equ on (supply_model.gms l. 71, the Green Deal step) CAPRI writes each per activity (GWPCH4ENTaact_,
 GWPCH4MANaact_) and sums them over the levels (GWPCH4ENT_, GWPCH4MAN_); the model's accounts do the same per animal.
 
-Not in the model: GWPCH4RIC_ (l. 3161-3169), CH4 from rice: the model has rice (PARI) but no rice CH4 in its accounts
-(GHG_TYPES, capri_mod/data/definitions.py); a finding for the main line.
+GWPCH4RIC_ (l. 3161-3169), CH4 from rice, in the accounts since 29 November 2026 (KNOWN_ISSUES K189; GHG_TYPES CH4_RIC,
+environmental/ghg.py compute_ghg): PARI's level x CAPRI's IPCC default of 200 kg CH4 per ha (envind/gases.gms l. 453,
+the parameter EF_CH4_RICE) x the rice option's factor (MC_GHG_Miti_Factor); so it is in GGWP and the emission tax's
+coefficient of PARI, as CAPRI's GCH4 (GWPCH4_).
 
 In this project's notation, for an animal a with heads H_a (= 1000 x its level), CAPRI's tier-1 CH4 per head e_a
 (EMISCALC, kg; the model's livestock_ch4ent_coef.csv, livestock_ch4man_coef.csv), for cattle its feeds' dry matter
@@ -119,3 +121,55 @@ def GWPCH4MAN_miti(v_actLevl, EMISCALC, gwp, factor):
     option's share against the base share (environmental/ghg.py _ad_ch4_factor). CAPRI's GAMS: GWPCH4MAN_'s
     docstring."""
     return v_actLevl * 1000.0 * EMISCALC / 1e6 * gwp * (factor - 1.0)
+
+
+def MC_GHG_Miti_Factor(shares, QEmitt, QEmitt_NOC):
+    r"""MC_GHG_Miti_Factor(activity, emission): the emission relative to no option (NOC), the options' shares weighted by
+    their emission quantity over NOC's; 1 where the activity has no NOC entry (QEmitt_NOC None or 0).
+
+    CAPRI's GAMS (supply/ghg_miti_macros.gms l. 27-35):
+
+        *Ingo: This Macro gives the relative emission amount compared to no mitigation option (NOC)
+        $Macro MC_GHG_Miti_Factor(Activity,EmissionSet)                                                      \
+                              [       sum(mitiTech_map(MSACT,Activity,AllMitiTech,EmissionSet) \
+                                      $ (p_ghgMiti(MSACT,Activity,"NOC",EmissionSet,"QEmitt")),  \
+                                     v_Miti(RUNR,Activity,AllMitiTech,EmissionSet) \
+                                     * p_ghgMiti(MSACT,Activity,AllMitiTech,EmissionSet,"QEmitt") \
+                                     / p_ghgMiti(MSACT,Activity,"NOC",EmissionSet,"QEmitt")) \
+                                +   1 $ (not sum(mitiTech_map(MSACT,Activity,"NOC",EmissionSet), \
+                                                 p_ghgMiti(MSACT,Activity,"NOC",EmissionSet,"QEmitt")))]
+
+    In this project's notation: sum_t v_t QEmitt_t / QEmitt_NOC, v the shares {technology: share} including NOC's.
+    Departures from CAPRI: none."""
+    if not QEmitt_NOC:
+        return 1.0
+    return sum(float(v) * float(QEmitt[t]) for t, v in shares.items() if t in QEmitt) / float(QEmitt_NOC)
+
+
+def GWPCH4RIC_(v_actLevl, EMISCALC, factor):
+    r"""GWPCH4RIC_(r) (l. 3161-3169): rice's CH4, kt: PARI's level (1000 ha) x EMISCALC (kg CH4 per ha; CAPRI's IPCC
+    default, envind/gases.gms l. 453) x 0.001 x the rice options' MC_GHG_Miti_Factor.
+
+    CAPRI's GAMS (l. 3161-3169):
+
+            GWPCH4RIC_(RUNR)  ..
+        *
+                v_CO2EquEmis(RUNR,"CH4RIC") =E=
+        *
+                     SUM( (R_RAGG(RUNR,MSACT),A) $ ( p_technFact(RUNR,"PARI","LEVL",A) ),
+                        v_actLevl(RUNR,"PARI",A)
+                        * (EMISCALC(RUNR,"PARI",A,"CH4RIC","Y") * 0.001
+        *                 Influence of Mitigation Technologies
+                        * (MC_GHG_Miti_Factor("PARI","CH4RIC"))));
+
+    and the factor (envind/gases.gms l. 451-453):
+
+        *   --- default IPCC emission factor, 20g/m2 (or 200 kg CH4/ha/yr)
+        *
+          EMISCALC(RU,"PARI",A,"CH4RIC",%1) $ DATA(RU,"PARI","LEVL",%1) =  200;
+
+    In this project's notation: x_PARI x e x 0.001 x f. Departures from CAPRI: one technology (the model's PARI is
+    CAPRI's, technology T); the rice option COMB2_RICE is not a column of the model, so f is its factor at NOC's
+    share 1 (= 1; CAPRI's 2030 reference and Green Deal step both report PARI's CH4RIC at 200 kg per ha in every unit,
+    so neither adopts it)."""
+    return v_actLevl * EMISCALC * 0.001 * factor

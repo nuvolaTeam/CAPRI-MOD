@@ -65,8 +65,7 @@ def DATA_TOIN_Y(iy_uvag, TF_I, need_kg_ha, uvag_fnut):
     yield-dependent inputs at the year's coefficients (capmod/define_inputs.gms) at the simulation year's UVAG, with the
     input-saving progress TF_I, plus its fertilisers' need at their unit value.
 
-    CAPRI's GAMS (reports/calc_inc_indic.gms l. 34-39, the inputs' value; capmod/define_inputs.gms l. 108-112, the
-    yield-dependent inputs' coefficients):
+    CAPRI's GAMS (reports/calc_inc_indic.gms l. 34-39, the inputs' value):
 
             p_dataCopy(%regions%,"UVAG",I,"%SIMY%")      = DATA(%regions%,"UVAG",I,"%SIMY%");
             p_dataCopy(%regions%,MPACT,I,"%SIMY%")       = DATA(%regions%,MPACT,I,"%SIMY%");
@@ -74,6 +73,8 @@ def DATA_TOIN_Y(iy_uvag, TF_I, need_kg_ha, uvag_fnut):
               =  SUM( PACT_TO_I(MPACT,I) $ p_DataCopy(%regions%,MPACT,I,"%SIMY%"),
                      p_DataCopy(%regions%,MPACT,I,"%SIMY%") * p_DataCopy(%regions%,"UVAG",I,"%SIMY%")) * 0.001;
             DATA(%regions%,MPACT,"TOIN","Y")   $ DATA(%regions%,MPACT,"LEVL","%SIMY%") = DATA(%regions%,MPACT,"TOIN","%SIMY%");
+
+    CAPRI's GAMS (capmod/define_inputs.gms l. 108-112, the yield-dependent inputs' coefficients):
 
                 p_dataCopy(RS,%pacts%,IY,"BAS") = DATA(RS,%pacts%,IY,"BAS");
                 DATA(RS,%pacts%,IY,"Y") $ p_dataCopy(RS,%pacts%,IY,"BAS")

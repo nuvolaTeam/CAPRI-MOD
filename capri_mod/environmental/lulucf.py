@@ -77,6 +77,42 @@ def supply_call(units: Iterable[str], data_t: Optional[Mapping] = None, data_bas
     return out
 
 
+_SUPPLY_COEF: Dict[tuple, dict] = {}
+
+
+def supply_coefficients() -> Dict[str, object]:
+    """supply_call()'s parameters for every regional unit with CAPRI's land-use change data, at CAPRI's 2030 land use
+    (environment/luc_2030.csv: ARAC, FRUN, GRAS, and GRSLND at its initial class, as the supply call's "Y" and "BAS"
+    data; the member states' classes the sums of their units'), cached per data directory and base year. The rows'
+    coefficients of the regional NLP under a GLUC price (capri_mod/supply/regional_nlp/luc.py); with them the rows
+    give CAPRI's reported items at its reference (capri_mod/tests/test_lulucf_rows.py). Returns {"coef": the
+    parameters, "levels_y": {unit: {ARAC, FRUN, GRAS, CROP, GRSLND: 1000 ha}}} (the rows' conditions at "Y")."""
+    from collections import defaultdict
+    from capri_mod.data.definitions import capri_set
+    from capri_mod.data.inputs import current
+    inp = current()
+    key = (str(getattr(inp, "root", "")), str(getattr(inp, "base_year", "")))
+    if key in _SUPPLY_COEF:
+        return _SUPPLY_COEF[key]
+    t = inp.csv("luc_2030.csv", "environment")
+    D = {u: dict(zip(g.item, g.value)) for u, g in t.groupby("capri_region")}
+    ru = [str(u) for u in inp.csv("regional_units.csv", "codes", keep_default_na=False).region]
+    units = [u for u in ru if u in D]
+    rr = r_ragg_member_states(units)
+    luClass = capri_set("luClass")
+    dt, db, ms = {}, {}, defaultdict(float)
+    for u in units:
+        d = D[u]
+        dt.update({(u, "ARAC"): d["ARAC"], (u, "FRUN"): d["FRUN"], (u, "GRAS"): d["GRAS"], (u, "GRSLND"): d["INIGRS"]})
+        db[(u, "GRSLND")] = d["INIGRS"]
+        for c in luClass:
+            ms[(rr[u][0], c)] += d.get(c, 0.0)
+    out = {"coef": supply_call(units, data_t=dt, data_bas=db, data_MSact=ms, inputs=read_inputs(inp)),
+           "levels_y": {u: {k: float(D[u][k]) for k in ("ARAC", "FRUN", "GRAS", "CROP", "GRSLND")} for u in units}}
+    _SUPPLY_COEF[key] = out
+    return out
+
+
 def p_globWarmPot(gas: str) -> float:
     """CAPRI's p_globWarmPot of a LULUCF gas (AR4: the model's GWP_CH4 and GWP_N2O, CO2 1; sim_ini_21730's values
     for CO2BIO ... N2OBUR are these)."""
@@ -85,15 +121,18 @@ def p_globWarmPot(gas: str) -> float:
 
 
 def unit_accounts(unit: str, coef: Mapping, v_actLevl_luc: Mapping[str, float], levels: Mapping[str, float],
-                  idle: Optional[Mapping[str, float]] = None, sets=None) -> Dict[str, object]:
+                  idle: Optional[Mapping[str, float]] = None, sets=None,
+                  levels_y: Optional[Mapping[str, float]] = None) -> Dict[str, object]:
     """CAPRI's LULUCF rows (capri_mod/supply/equations/supply_model/lulucf.py) for one unit at its solution.
 
     coef: supply_call()'s parameters; v_actLevl_luc {lucpos: 1000 ha} the LUC estimation's transitions (per year for
     a change); levels {FRUN, ARAC, GRAS, CROP, GRSLND: 1000 ha} the land types and the final classes; idle {CROP,
     GRSLND: v_Miti(iHisCr | IHISGR) x (1 - QEmitt)}, the idled histosols' share. The variables CAPRI fixes at the
     coefficients (supply/set_miti_bounds.gms l. 760-772) take them; the agricultural classes' biomass CO2, soil carbon
-    factors and grassland's soil carbon are the rows' values at the solution. Returns the gases (kt) by CAPRI's item,
-    GLUC (kt CO2-eq; CO2SEQ not yet ported) and the per-ha values of the transitions."""
+    factors and grassland's soil carbon are the rows' values at the solution. levels_y: the levels at "Y" for the rows'
+    conditions (CAPRI's DATA(r, .., "LEVL", "Y")), by default levels; the values may be CasADi expressions (the regional
+    NLP under a GLUC price, capri_mod/supply/regional_nlp/luc.py), the conditions then on levels_y. Returns the gases
+    (kt) by CAPRI's item, GLUC (kt CO2-eq; without CO2SEQ, GWPCO2SEQ_'s) and the per-ha values of the transitions."""
     from capri_mod.data.definitions import capri_pairs, capri_set
     from capri_mod.supply.equations.supply_model import lulucf as L
     CLIMZONE = capri_set("climzone")
@@ -102,10 +141,11 @@ def unit_accounts(unit: str, coef: Mapping, v_actLevl_luc: Mapping[str, float], 
     noLUCagr, mainluc = set(capri_set("noLUCagr")), set(capri_set("mainluc"))
     to_cls = capri_pairs("luc_to_luClass")
     gluc = [g for a, g in capri_pairs("GASrep_TO_GHGS") if a == "GLUC"]
-    ls = L.LANDSHARE_(levels)
+    ly = levels if levels_y is None else levels_y
+    ls = L.LANDSHARE_(levels, None if levels_y is None else levels_y)
     # v_BioHisBur: CAPRI's coefficients, the agricultural classes' CO2BIO from bioMassPerHa_ (l. 760-762)
     bhb = {(it, c): v for (r, it, c), v in coef["p_BioHisBur"].items() if r == unit}
-    agr = [c for c in luClassAgr if bhb.get(("CO2BIO", c)) and levels.get(c)]
+    agr = [c for c in luClassAgr if bhb.get(("CO2BIO", c)) and ly.get(c)]
     bhb.update(L.bioMassPerHa_(coef["p_biomassJrc"], coef["p_sharClimLuJRC"], ls, unit, CLIMZONE, agr))
     # v_soilCarbon: CAPRI's SOC per ha, grassland's from socGrslnd_ (l. 771-776)
     psc = {(cz, c, it): v for (r, cz, c, it), v in coef["p_soilCarbon"].items() if r == unit}

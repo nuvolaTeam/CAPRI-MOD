@@ -489,6 +489,7 @@
    "units": "U_ratio",
    "read_by_model": [
     "capri_mod/environmental/nitrogen.py",
+    "capri_mod/environmental/nox.py",
     "capri_mod/supply/regional_supply/tables.py"
    ],
    "origin": {
@@ -4537,12 +4538,31 @@
    "columns": 3,
    "units": "to be established (value_units: open)",
    "read_by_model": [
-    "capri_mod/environmental/luc.py"
+    "capri_mod/environmental/luc.py",
+    "capri_mod/environmental/lulucf.py"
    ],
    "origin": {
     "nature": "capri",
     "builder": "build_luc_2030"
    }
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/luc_priors_2030.csv": {
+   "description": "CAPRI's simulation priors of the EU units' land-use change (supply/prep_sim_luc.gms l. 226-412): CAPREG's base-year matrix over the annual factor weighted 0.9 with the EU default matrix, times the initial land, scaled to ARTO; the density gamma (relative standard error 1) or a spike fixing the transition at its mode (tools/build/build_luc_priors_2030.py)",
+   "kind": "coefficients",
+   "vintage": "2030 reference",
+   "domain": "environment",
+   "status": "live",
+   "rows": 9000,
+   "columns": 4,
+   "units": "U_1000ha",
+   "read_by_model": [
+    "capri_mod/environmental/luc.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_luc_priors_2030 (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's simulation priors of the EU units' land-use change (supply/prep_sim_luc.gms l. 226-412): the prior mode of each transition (per year for a change) and its density, gamma or a spike fixing it at the mode; tools/build/build_luc_priors_2030.py (not re-checked)"
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_biomass_jrc_2030.csv": {
    "description": "CAPRI's p_bioMassJRC: biomass and litter stock total by JRC land use class and climate zone; from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
@@ -7980,7 +8000,7 @@
   "capri_data/codes/model_parameters.csv": {
    "description": "model_parameters (no builder: a declared table)",
    "kind": "parameters",
-   "rows": 68,
+   "rows": 69,
    "columns": 7,
    "units": "to be established (value_units: open)",
    "read_by_model": [
@@ -8048,6 +8068,7 @@
    "columns": 3,
    "read_by_model": [
     "capri_mod/data/definitions.py",
+    "capri_mod/environmental/lulucf.py",
     "capri_mod/policy/premiums.py",
     "capri_mod/scenarios/definition.py"
    ],
@@ -8059,7 +8080,7 @@
   "capri_data/codes/results_items.csv": {
    "description": "The items of the long results table (capri_mod/io_results.py) and their CAPRI codes in DATAOUT's cols and rows (\"*\": the model's own coordinate translated, \"act\": the activity's code in rows, \"=\": the row is CAPRI's code itself; applies_to: the activities or products the mapping holds for, empty for all; empty codes: no CAPRI item or not determined)",
    "kind": "structure",
-   "rows": 297,
+   "rows": 303,
    "columns": 8,
    "read_by_model": [
     "capri_mod/io_results.py"

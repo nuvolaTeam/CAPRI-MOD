@@ -275,6 +275,18 @@ COMMENT ON TABLE env_luc_2030 IS 'CAPRI''s land-use change (LUC) transition mode
 INSERT INTO value_units VALUES
   ('env_luc_2030', 'value', NULL, 'open', 'luc_2030.value: unit to be established');
 
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/luc_priors_2030.csv
+CREATE TABLE env_luc_priors_2030 (
+    capri_region VARCHAR NOT NULL REFERENCES regional_units (region),
+    lucpos VARCHAR NOT NULL,
+    "mode" DOUBLE NOT NULL CHECK ("mode" >= 0),
+    density VARCHAR NOT NULL CHECK (density IN ('gamma', 'spike')),
+    PRIMARY KEY (capri_region, lucpos)
+);
+COMMENT ON TABLE env_luc_priors_2030 IS 'CAPRI''s simulation priors of the EU units'' land-use change (supply/prep_sim_luc.gms l. 226-412): CAPREG''s base-year matrix over the annual factor weighted 0.9 with the EU default matrix, times the initial land, scaled to ARTO; the density gamma (relative standard error 1) or a spike fixing the transition at its mode (tools/build/build_luc_priors_2030.py)';
+INSERT INTO value_units VALUES
+  ('env_luc_priors_2030', 'mode', 'U_1000ha', 'capri', 'CAPRI p_lucPrior mode: 1000 ha, per year for a change');
+
 -- file: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_housing_losses_2030.csv
 CREATE TABLE env_manure_housing_losses_2030 (
     region VARCHAR NOT NULL,

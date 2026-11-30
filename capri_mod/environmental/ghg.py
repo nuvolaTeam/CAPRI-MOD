@@ -146,6 +146,11 @@ class GHGBlock:
             n2o   = n2o_n * M_N2O / M_N2O_N    # kt N2O
             ghg["N2O_MAN"] += n2o * GWP_N2O
 
+        # 2b. Rice (CH4): CAPRI's GWPCH4RIC_ (supply_model.gms l. 3161-3169) at its IPCC default of 200 kg CH4 per ha
+        # (envind/gases.gms l. 453), the rice option (COMB2_RICE) not a column of the model: its factor at NOC's share 1
+        ghg["CH4_RIC"] += _ch4m.GWPCH4RIC_(float(activities.get("PARI", 0.0) or 0.0), param("EF_CH4_RICE"),
+                                           1.0) * GWP_CH4
+
         # 3. Agricultural soils (N2O)
         # N applied to soils = mineral fertiliser + organic (from manure) + fixation
         total_n_applied = 0.0

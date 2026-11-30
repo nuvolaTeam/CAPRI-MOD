@@ -100,6 +100,16 @@ def blocks(text: str):
         head = lines[i]
         hind = len(head) - len(head.lstrip())
         j, body = i + 1, []
+        # a header over several lines ("CAPRI's GAMS (file l. a-b, ...\n    ... l. c-d):"): its continuation lines at
+        # the header's indentation, up to the line ending in ':' (until 29 November 2026 the block ended at the first
+        # continuation line, so 10 quotes were not checked)
+        k, joined = i + 1, head.rstrip()
+        while (not joined.endswith(":") and k < len(lines) and k - i <= 3 and lines[k].strip()
+               and len(lines[k]) - len(lines[k].lstrip()) == hind and '"""' not in lines[k]):
+            joined += " " + lines[k].strip()
+            k += 1
+        if k > i + 1 and joined.endswith(":"):
+            head, j = joined, k
         while j < len(lines):
             line = lines[j]
             if line.strip():
