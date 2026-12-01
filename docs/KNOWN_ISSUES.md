@@ -5313,16 +5313,19 @@ NL220000 at 2.7%.
   AT340000, the land supply's response
 - **Next:** per region, the binding Green Deal rows and their duals against CAPRI's (recovered from its results, as
   K196), first FI180000 and FI190000, then EL430000 and IT310000; AT340000's land supply against CAPRI's
-- **Measured again, 1 December 2026** (the full-EU Green Deal runs ckpt7 at a584eef and ckpt8 at f330abd; the
-  knowledge base's plans/k219/K219_2026-12-01.md): unchanged by the cattle members' work (median 2.45%, 26 regions above
-  5%, 10 above 10%, the same ten within 0.4 points). Finland is not the N-surplus row: the model's N_balance dual is
-  CAPRI's within 6% (FI180000 2.84 against 2.69, FI190000 3.82 against 3.60, EUR per kg N in 2017 money; DK000000 4.22
-  against 4.20), and no other Green Deal row binds there. Its mineral N falls by about CAPRI's share (FI180000 -23.9%;
-  CAPRI's barley per ha -26.6%), but its cereal yields fall about half as much (an indication from the output value per
-  ha over the EU price change: FI180000 barley -2.2% against CAPRI's -6.2%, soft wheat -2.8% against -5.9%; FI130000
-  barley -3.8% against -17.1%), so less land is idled. Next: the yields' parts in a Finnish unit (the crop technology
-  mix's response to the N cut, the pesticide yield factor) against CAPRI's; the run's regional record keeps no yields
-  (a probe, a run).
+- **Measured again, 1 December 2026** (the full-EU Green Deal runs ckpt7 at a584eef and ckpt8 at f330abd, two probes
+  on Finland's five units; the knowledge base's plans/k219/K219_2026-12-01.md): unchanged by the cattle members' work
+  (median 2.45%, 26 regions above 5%, 10 above 10%, the same ten within 0.4 points). In Finland the gap is the regional
+  supply's response, not the market's prices nor the N-surplus row: at CAPRI's Green Deal prices
+  (tools/check/check_supply_gd.py) the Finnish units' land use is the full-EU run's (FI180000 barley +5.1 thousand ha
+  against +0.3 in the full EU and CAPRI's -23.3; fallow +18.5 against +19.4 and CAPRI's +52.3), with an N_balance dual
+  above CAPRI's (FI180000 3.25 against 2.69 EUR per kg N in 2017 money). The yields: with Finland alone (the EU's prices
+  about unchanged) they fall about as CAPRI's (FI180000 barley -6.5% against CAPRI's -6.2%, soft wheat -6.4% against
+  -5.9%); at CAPRI's prices less (barley -2.1%), with more of the area in CAPRI's first technology (barley's T1 share
+  0.426 against 0.391 alone, 0.5 at base). CAPRI's step also shifts the yields before its solve (cereals -2.3%, soft
+  wheat and potatoes -2.9%, rapeseed -3.0%: its "Start" against the reference), the model does not (the whole fall in
+  the solve). Next: CAPRI's per-ha first-order terms of FI180000's crops (dataOut D_O, D_NUTNED, D_PMPL, D_PROV,
+  D_AREA, D_PREM; barley's D_NUTNED -407 -> -641, D_PMPL 670 -> 567) against the model's at CAPRI's prices.
 - **Status:** **open** (28 November 2026)
 
 <a id="k218"></a>
