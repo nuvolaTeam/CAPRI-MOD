@@ -50,7 +50,7 @@ def main() -> None:
     regions, cols = list(lay["regions"]), list(lay["cols"])
     nR = len(regions)
     sysd = mm.par.bilat
-    bcols = [c for c in cols if c in sysd]
+    bcols = [c for c in sysd if c in cols]   # the PA block's order (market_system_ad: the systems' order)
     m2r = pd.read_parquet(a.dump / "RM_TO_RMS.parquet")
     ours = {rm: (rm[2:] if rm.startswith("A_") else rm) for rm in m2r.d1.unique()}
 

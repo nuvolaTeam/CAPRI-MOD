@@ -31,6 +31,7 @@ from capri_mod.supply.equations.ghgmiti import (
 
 
 from capri_mod.supply.regional_supply.pmp_calibrator import saving_slope  # noqa: E402
+from capri_mod.supply.equations.ghgmiti import pmpParlin_fertTechNoSD, pmpParlin_fertTechSD  # noqa: E402
 from capri_mod.supply.regional_supply.regional_model import RegionalSupplyModel  # noqa: E402
 from capri_mod.supply.regional_supply.tables import RegionData, active_technologies, fert_side_value, overfert_factor  # noqa: E402
 
@@ -141,6 +142,12 @@ class RegionBuildBlock:
         if src == "recipe" or (src == "capri2030" and yr == int(_inputs.base_year())):
             return self._pmp_capri_parts_of(((d.get("pmp_recipe") or {}).get(yr) or {}).get(region))
         return None
+
+    def _capri2030_animals(self, d) -> bool:
+        """True where the region's animal PMP terms are CAPRI's own of its 2030 calibration: the 2030 market year,
+        pmp_source "capri2030" and "animals" among pmp_capri_parts (as _intensity_q_at's _capri2030 terms)."""
+        return (_inputs.market_year(d) == 2030 and str(getattr(self, "pmp_source", "capri2030")) == "capri2030"
+                and "animals" in tuple(getattr(self, "pmp_capri_parts", ())))
 
     def _intensity_q_at(self, d, row, cols, part):
         """An intensity split's row with its curvature at the PMP terms' calibration point: at the 2030 market year
@@ -289,6 +296,10 @@ class RegionBuildBlock:
                 d["livestock_output_coef"].loc[region]
                 if d.get("livestock_output_coef") is not None
                 and region in d["livestock_output_coef"].index else None),
+            livestock_output_by_product=(
+                d["livestock_output_by_product_coef"].loc[region]
+                if d.get("livestock_output_by_product_coef") is not None
+                and region in d["livestock_output_by_product_coef"].index else None),
             organic_yield_gap=d.get("organic_yield_gap"),
             organic_yield_gap_regions=d.get("organic_yield_gap_regions"),
             organic_yield_gap_groups=d.get("organic_yield_gap_groups"),
@@ -327,6 +338,11 @@ class RegionBuildBlock:
             cattle_intensity=(lambda ci: {a: self._intensity_q_at(d, s_, ("q_z", "q_b"), "animals") for a, s_ in ci.items()}
                               if ci else ci)((d.get("cattle_intensity") or {}).get(region)),
             genetics_effects=(d.get("genetics_effects") or {}).get(region),
+            supplement_members=(d.get("supplement_members") or {}).get(region),
+            # CAPRI's 2030 PMP terms and levels of its cattle activities, where the region's PMP terms are CAPRI's 2030
+            # ones for the animals (livestock.py, the cattle members' QUADRA_ in CAPRI's form)
+            cattle_member_pmp=((d.get("pmp_capri_2030_cattle_members") or {}).get(region)
+                               if self._capri2030_animals(d) else None),
             price_transmission=self._price_transmission_for(d, region),
             livestock_product_value_by_market_coef=(
                 d["livestock_product_value_by_market_coef"].loc[region]
@@ -375,7 +391,7 @@ class RegionBuildBlock:
     # CAPRI's exponent in othImpact.NMIN (envind/ghgMiti.gms, p_fertEffCor): the parameter P_FERT_EFF_COR
 
 
-    def _fert_techs(self, region):
+    def _fert_techs(self, region, beta_out=None):
         """CAPRI's fertiliser-efficiency options for this region (cropMiti, target N2OSYN).
 
         Data: CAPRI's miti_data_jul15 (the Green Deal runs' mitigation data,
@@ -396,7 +412,10 @@ class RegionBuildBlock:
           (0 where x + 0.1 - 1 <= NMIN(precfarm) and MaxShare < 1). S0 = relSubs0 x costParLin.
         The slope of the options without farm-size curves carries CAPRI's fertiliser-saving term (ghgMiti.gms
         l. 1016-1035, fert_slope_with_saving): the NLP form's fertilisation block holds the convex saving
-        (N(m) = N0 / (1 + nmE m)), which the term offsets so that the base and the maximum share stay stationary."""
+        (N(m) = N0 / (1 + nmE m)), which the term offsets so that the base and the maximum share stay stationary.
+        beta_out: filled with {option: CAPRI's linear calibration term (equations/ghgmiti.py pmpParlin_fertTechNoSD,
+        pmpParlin_fertTechSD) less the option's built cost's part (costParLin (relSubs0 - 1))}, the increment of its
+        linear cost in CAPRI's form (supply.fert_option_cal "capri")."""
         def load(inp):
             tab = inp.csv("fert_options_jul15.csv", "abatement")
             to8 = IdentityMap()        # the model's regions are CAPRI's units: each its own CAPRI region
@@ -457,6 +476,12 @@ class RegionBuildBlock:
                 if slope <= 0:
                     continue
                 out.append((name, nmin, rs0 * k1, slope, s0, smax))
+                if beta_out is not None:
+                    pf_, nme_ = self._nitf_price_ms(msc), nmin + self._emi_cal_min(region, r8, name, nmin)
+                    rev_ = float(rr.revenue) if rr.revenue == rr.revenue else 0.0
+                    if pf_:
+                        beta_out[name] = (pmpParlin_fertTechSD(k1, rs0, slope, s0, rev_, nme_, pf_)
+                                          - k1 * (rs0 - 1.0))
             else:
                 rs1, rs0 = p_ghgMiti_relSubs(smax, name == "NITR_INH", param("MITI_RELSUBS1"), param("MITI_RELSUBS0"),
                                              param("MITI_RELSUBS1_ADOPTED"))
@@ -466,13 +491,17 @@ class RegionBuildBlock:
                     # at the initial and the maximum share with the fertiliser saving valued at the member state's
                     # NITF price p: + nmE x p x ((1 + nmE m1)^-2 - (1 + nmE m0)^-2) / (m1 - m0), nmE = NMIN + EmiCalmin
                     pf = self._nitf_price_ms(msc)
-                    nme = nmin + self._emi_cal_min(region, r8, name)
+                    nme = nmin + self._emi_cal_min(region, r8, name, nmin)
                     if pf:
                         slope += saving_slope(nme, pf, s0, smax)
                 # CAPRI's curvature can be negative (precision farming, NMIN about 0.5): its total cost with the
                 # endogenous fertiliser saving (convex: N(m) = N0 / (1 + nmE m)) has its stationary points at both
                 # shares. The NLP form carries the saving through the fertilisation block and takes it as it is
                 out.append((name, nmin, rs0 * k1, slope, s0, smax))
+                if beta_out is not None:
+                    pf_, nme_ = self._nitf_price_ms(msc), nmin + self._emi_cal_min(region, r8, name, nmin)
+                    if pf_:
+                        beta_out[name] = pmpParlin_fertTechNoSD(k1, rs0, slope, s0, nme_, pf_) - k1 * (rs0 - 1.0)
         return out
 
     #: CAPRI's fertiliser-option curvature with the fertiliser saving valued (ghgMiti.gms l. 1016-1035); False: without
@@ -488,16 +517,21 @@ class RegionBuildBlock:
         v = getattr(t, "uvag_eur_t", None) if t is not None else None
         return float(v) if v is not None and v == v else None
 
-    def _emi_cal_min(self, region, r8, tech):
+    def _emi_cal_min(self, region, r8, tech, nmin=0.0):
         """CAPRI's EmiCalmin of a fertiliser option (envind/ghgMiti.gms l. 936-944): the base mineral N losses
         (p_emiloss of NETF: NH3, NOx, N2O, runoff) x the option's side effects (othImpact NH3SYN, NOXSYN, N2OSYN,
         NO3SRUN), raised to p_fertEffCor with its sign. 0 without side-effect data (CAPRI's literature effects are
-        for the nitrification inhibitor)."""
+        for the nitrification inhibitor). The side effects are CAPRI's othImpact, the literature effect with the
+        option's N saving taken out, 1 - (1 - lit)(1 + NMIN) (l. 552-555, before l. 936; nmin the option's NMIN after
+        restMitFert); until 30 November 2026 the literature effect itself (KNOWN_ISSUES K229: NL410000's inhibitor
+        0.0049 against CAPRI's 0.0020)."""
         from capri_mod.supply import n_cascade as _nc
         from capri_mod.supply.equations.supply_model import n_flow as _nf
+        from capri_mod.supply.n_leaching import fert_effect
         sv = {it: fert_side_value(region, tech, it) for it in ("NH3SYN", "NOXSYN", "N2OSYN", "NO3SRUN")}
         if all(v is None for v in sv.values()):
             return 0.0
+        sv = {it: (None if v is None else fert_effect(v, nmin)) for it, v in sv.items()}
         _, G, _ = _nc.load()
         g = G.get(r8) or G.get(capri_ms(region)) or {}
         if not g:

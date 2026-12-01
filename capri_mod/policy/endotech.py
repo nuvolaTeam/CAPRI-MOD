@@ -84,9 +84,28 @@ def key(settings: Mapping[str, float]) -> tuple:
     return tuple(sorted((k, float(v)) for k, v in settings.items()))
 
 
+def scale_supplement_members(unit: Optional[dict], settings: Mapping[str, float]) -> Optional[dict]:
+    """{region: {(animal, option): {member: Series per unit of tech_param}}} (the feed supplements per CAPRI activity,
+    register DEP-53) -> at the settings, each member's row as scale_genetics scales an animal's (its option dropped
+    where the parameter is 0)."""
+    if unit is None:
+        return None
+    out = {}
+    for r, opts in unit.items():
+        d = {}
+        for k, mem in opts.items():
+            sm = scale_genetics({r: {(k, m_): e for m_, e in mem.items()}}, settings)
+            if sm and r in sm:
+                d[k] = {m_: e for (_, m_), e in sm[r].items()}
+        if d:
+            out[r] = d
+    return out
+
+
 def scale_genetics(unit: Optional[dict], settings: Mapping[str, float]) -> Optional[dict]:
     """{region: {(animal, option): Series per unit of tech_param}} -> effects at the settings: the d_* columns
-    times the parameter, cost_eur_head = max(cost_floor, cost_per_unit x parameter). An option whose parameter
+    times the parameter, cost_eur_head = max(cost_floor, cost_per_unit x parameter) and cost_var = cost_per_unit x
+    parameter (the members' max is taken on their own feed cost, supply/supplement_members.py). An option whose parameter
     is 0 is dropped (breeding.gms defines genet_yld only $ p_ghgTechMYld and genet_eff only $ p_ghgTechFEff); a
     parameter that is a switch (param_switch 1: ghgTechLineNitr) leaves the effects at their values."""
     if unit is None:
@@ -108,6 +127,9 @@ def scale_genetics(unit: Optional[dict], settings: Mapping[str, float]) -> Optio
                 if c in s.index:
                     s[c] = p_ghgMiti_othImpact_genet(float(s[c]), p)                 # breeding.gms l. 306-329
             s["cost_eur_head"] = p_ghgMiti_costParLin_genet(float(s["cost_floor"]), float(s["cost_per_unit"]), p)
+            # (and the cost's term in the parameter alone, for the members' max with their own feed cost:
+            # supply/supplement_members.py supp_members_spec)
+            s["cost_var"] = float(s["cost_per_unit"]) * p
             # CAPRI's cost-saving drop between its calibration runs (per unit of the parameter, like the effects)
             if "dsav" in s.index:
                 s["dsav"] = float(s["dsav"]) * p if pd.notna(s["dsav"]) else 0.0

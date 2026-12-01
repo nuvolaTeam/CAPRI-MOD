@@ -47,7 +47,7 @@ import numpy as np
 from capri_mod.settings import current as _settings   # the numerical settings
 
 from capri_mod.supply.regional_nlp.solver_options import (  # noqa: E402,F401  the parts (moved as they were)
-    _SOLVERS, _SENS, _BLOCKS, CACHE_STATS, _KKT, _feed_hash,
+    _SOLVERS, _SENS, _BLOCKS, CACHE_STATS, _KKT, _feed_hash, _DERIVS,
     problem_fingerprint, linear_solver_options, _cache_max)
 from capri_mod.supply.regional_nlp.feed_terms import (  # noqa: E402,F401  the parts (moved as they were)
     _cascade_loss, _AtP, ca_eval, _feed_scale, foc_fb_mode, calibrate_feed_terms)
@@ -71,6 +71,12 @@ from capri_mod.supply.regional_nlp.co2seq import (  # noqa: E402,F401  CAPRI's G
     NLPCo2seqBlock)
 from capri_mod.supply.regional_nlp.luc import (  # noqa: E402,F401  CAPRI's land-use change under a GLUC price
     NLPLucBlock)
+from capri_mod.supply.regional_nlp.supplement_members import (  # noqa: E402,F401  the supplements per member (DEP-53)
+    NLPSupplementMembersBlock)
+from capri_mod.supply.regional_nlp.amm_members import (  # noqa: E402,F401  the ammonia options per member (DEP-9)
+    NLPAmmMembersBlock)
+from capri_mod.supply.regional_nlp.aux_vars import (  # noqa: E402,F401  the auxiliary variables (sparse Hessian)
+    NLPAuxBlock)
 
 
 # the ridge weight of the calibration's multiplier fit (CapriRegionalNLP.calibrate): the setting supply.nlp_cal_ridge
@@ -89,7 +95,7 @@ SOLVE_PROBE = None
 
 class CapriRegionalNLP(ProblemBlock, NLPFertilisationBlock, NLPAbatementBlock, CalibrationBlock,
                        ResponseBlock, NLPPesticideBlock, NLPBufferStripsBlock, NLPLandscapeBlock, NLPCo2seqBlock,
-                       NLPLucBlock):
+                       NLPLucBlock, NLPSupplementMembersBlock, NLPAmmMembersBlock, NLPAuxBlock):
     """One region's supply model in CAPRI's form.
 
     spec: Q, c, A, b (the regional QP, A y <= b), labels (one per row of A), acts (activity names: the first len(acts)
@@ -149,6 +155,7 @@ class CapriRegionalNLP(ProblemBlock, NLPFertilisationBlock, NLPAbatementBlock, C
                 x[fb["off_P"]] = sum(m for (gi, s_, m, acc) in fb["flows"] if s_ == "MINE") / fb["Pscale"]
             x = self.inside_regulations(np.clip(x, self.lbx, self.ubx))
         x = self.luc_start(x)                                     # the land-use change block under a GLUC price
+        x = self.aux_start(x)                                     # the auxiliary variables at their expressions
         return np.clip(x, self.lbx, self.ubx)
 
     def inside_regulations(self, x, margin=None, only_outside=False):
@@ -225,7 +232,18 @@ class CapriRegionalNLP(ProblemBlock, NLPFertilisationBlock, NLPAbatementBlock, C
         if S is None:
             CACHE_STATS["miss"] += 1
             o = dict(opts)
-            o.update(self._derivatives())
+            # the derivative functions of this graph, shared with its solvers of other options (the cold and the warm
+            # start's): numeric functions of (x, p), the same for every build of the graph
+            gk = self.graph_key()
+            D = _DERIVS.get(gk)
+            if D is None:
+                D = self._derivatives()
+                _DERIVS[gk] = D
+                while len(_DERIVS) > _cache_max():
+                    _DERIVS.popitem(last=False)
+            else:
+                _DERIVS.move_to_end(gk)
+            o.update(D)
             S = ca.nlpsol("S", "ipopt", {"x": self.X, "p": self.p, "f": self.obj, "g": self.g}, o)
             _SOLVERS[key] = S
             while len(_SOLVERS) > _cache_max():

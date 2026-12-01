@@ -10,6 +10,16 @@ from __future__ import annotations
 from capri_mod.projection.equations.breeding import p_ghgMiti_pmpParsqr_genet
 
 
+def _rel(di, k) -> float:
+    """A split table's term (a row of dairy_intensity or cattle_intensity), 0 where the column is absent or NaN."""
+    v = di.get(k) if di is not None else None
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return 0.0
+    return v if v == v else 0.0
+
+
 class LivestockBlock:
     def _young_animal_coefs(self) -> dict:
         """{good: {"produce": {act: per head}, "use": {act: per head}, "value_eur_head": v}} for this
@@ -24,12 +34,14 @@ class LivestockBlock:
     def young_animal_columns(self, cols, goods=None):
         """(goods, n, v): the net young-animal production per unit of each column of the regional QP (n, columns x
         goods: produce - use of the activities; for the cattle splits' columns z, (produce x dprod, with the member
-        splits) - use x duse (dyoung for the pooled goods)), and the value per head v (EUR, with the market year's value
+        splits) - use x duse (dyoung for the pooled goods); for the dairy split's, DCOW's produce x dprod - use x duse
+        of dairy_intensity), and the value per head v (EUR, with the market year's value
         factor) - exactly as the young-animal prices enter the objective (_apply_young_animal_prices, _cattle_columns)
         and the balances (CAPRIModel._young_animal_balance)."""
         coefs = self._young_animal_coefs()
         goods = sorted(coefs) if goods is None else list(goods)
         ct = getattr(self.data, "cattle_intensity", None) or {}
+        dti = getattr(self.data, "dairy_intensity", None)
         ms = bool(getattr(type(self), "use_cattle_member_splits", False))
         n = np.zeros((len(cols), len(goods))); v = np.zeros(len(goods))
         idx = {c_: j for j, c_ in enumerate(cols)}
@@ -41,6 +53,11 @@ class LivestockBlock:
                 if a in idx:
                     n[idx[a], gi] += float(pr.get(a, 0.0) or 0.0) - float(us.get(a, 0.0) or 0.0)
             for j, lab in enumerate(cols):
+                if str(lab) == "dairy_z" and dti is not None:
+                    # the dairy split (DEP-9's gap G5b): the calves and the replacement cows per cow, DCOL - DCOH
+                    n[j, gi] += (float(pr.get("DCOW", 0.0) or 0.0) * _rel(dti, f"dprod_{g}_rel")
+                                 - float(us.get("DCOW", 0.0) or 0.0) * _rel(dti, f"duse_{g}_rel"))
+                    continue
                 if not str(lab).startswith("cattle_z_"):
                     continue
                 key = str(lab)[len("cattle_z_"):]
@@ -88,29 +105,30 @@ class LivestockBlock:
                     else:
                         self._nr_item(a, "I", "YOUNG", -(r_ - 1.0) * v * n)
 
-    def _split_manure_factors(self, n_cols, acts, nut="N"):
+    def _split_manure_factors(self, n_cols, acts, nut="N", keys=False):
         """[(column, animal, manure per head of the column / the animal's)] of the animal split and option columns for
         nutrient `nut` (N, P2O5 or K2O; CAPRI's MANN, MANP, MANK): the dairy intensity split (dairy_intensity
         dmann_rel / dmanp_rel / dmank_rel), the cattle splits (cattle_intensity[key], the same) and, for N only, the
         genetics options (genetics_effects[(animal, option)] d_mann_rel: CAPRI's breeding.gms changes MANN only).
-        Until 9 November 2026 the split columns moved manure N only."""
+        Until 9 November 2026 the split columns moved manure N only. keys: each entry also with the column's key in
+        ghg_tax's coefficients ("dairy", None), ("cattle", split key), ("genet", (animal, option))."""
         rc = {"N": "dmann_rel", "P": "dmanp_rel", "K": "dmank_rel"}[nut]
         out = []
         j = getattr(self.ev, "dairy_col", None)
         di = getattr(self.data, "dairy_intensity", None)
         if j is not None and int(j) < n_cols and di is not None and "DCOW" in acts and rc in di.index:
-            out.append((int(j), "DCOW", float(di[rc])))
+            out.append((int(j), "DCOW", float(di[rc]), ("dairy", None)))
         tab = getattr(self.data, "cattle_intensity", None) or {}
         for key, j in (getattr(self.ev, "cattle_cols", None) or {}).items():
             a = key.split(":")[0]
             if int(j) < n_cols and a in acts and key in tab and rc in tab[key].index:
-                out.append((int(j), a, float(tab[key][rc])))
+                out.append((int(j), a, float(tab[key][rc]), ("cattle", key)))
         if nut == "N":
             gen = getattr(self.data, "genetics_effects", None) or {}
             for (a, opt), j in (getattr(self.ev, "genet_cols", None) or {}).items():
                 if int(j) < n_cols and a in acts and (a, opt) in gen:
-                    out.append((int(j), a, float(gen[(a, opt)]["d_mann_rel"])))
-        return out
+                    out.append((int(j), a, float(gen[(a, opt)]["d_mann_rel"]), ("genet", (a, opt))))
+        return out if keys else [e[:3] for e in out]
 
     @classmethod
     def _cake_index(cls):
@@ -268,10 +286,12 @@ class LivestockBlock:
                 Qa = np.pad(Qa, ((0, 1), (0, 1)))                # the split block is set below, per animal
                 placed.setdefault(a, []).append((key, Aa.shape[1] - 1, di, j))
             dv = 0.0
+            d_out, d_in = 0.0, 0.0                  # dv's output and input parts (income I3, DEP-9's E3)
             if ps is not None and pv is not None and hasattr(pv, "get"):
                 bv = pv.get(f"{a}.BEEF")
                 if bv is not None and pd.notna(bv):
                     dv += float(di["dbeef_rel"]) * float(bv) * self._pt(a, "BEEF") * float(ps.get("BEEF", ps.get(a, 0.0)) or 0.0)
+                    d_out = dv
             for g, rec in ycoef.items():                          # young animals bought and sold per stall
                 chg = float(rec.get("value_eur_head", 0.0) or 0.0) * (float(yr.get(g, 1.0)) - 1.0)
                 if not chg:
@@ -282,10 +302,12 @@ class LivestockBlock:
                     du = float(di["dyoung_rel"]) if du is None or du != du else float(du)
                     # (the product in the order of the validated runs r86 / r87)
                     dv -= du * u * float(rec.get("value_eur_head", 0.0) or 0.0) * (float(yr.get(g, 1.0)) - 1.0)
+                    d_in += du * u * float(rec.get("value_eur_head", 0.0) or 0.0) * (float(yr.get(g, 1.0)) - 1.0)
                 p_ = float(rec.get("produce", {}).get(a, 0.0) or 0.0) if member_splits else 0.0
                 dp = di.get(f"dprod_{g}_rel")
                 if p_ and dp is not None and dp == dp and float(dp):
                     dv += float(dp) * p_ * chg
+                    d_out += float(dp) * p_ * chg
             _tax, _dinpo = self._ghg_cost('cattle', key), self._split_inpo_change(a, di)
             _ma, _mb = members[key]
             _dprem = self._split_premium_change(a, _ma, _mb, float(di["share_low"]), float(di["share_high"]))
@@ -294,7 +316,8 @@ class LivestockBlock:
             self.ev.cattle_cols[key] = Aa.shape[1] - 1
             _sl = getattr(self.ev, "split_lin", None)
             if _sl is not None:                       # as the dairy split's (income I3)
-                _sl[Aa.shape[1] - 1] = (float(dv) + float(_dprem) - float(_dinpo), float(_tax))
+                _sl[Aa.shape[1] - 1] = (float(dv) + float(_dprem) - float(_dinpo), float(_tax), float(d_out),
+                                        float(d_in), float(_dinpo), float(_dprem))
             rx = dict(getattr(self.ev, "dairy_req_extra", None) or {})
             rx[a] = list(rx.get(a, [])) + [(Aa.shape[1] - 1, req)]
             self.ev.dairy_req_extra = rx
@@ -323,8 +346,45 @@ class LivestockBlock:
                         e2 = 1.0 if m == members[key2][0] else (-1.0 if m == members[key2][1] else 0.0)
                         v_ += e1 * e2 * q_
                     Qa[c1, c2] = v_
+            # CAPRI's QUADRA_ on the members (supply.cattle_member_pmp "capri"): the block over X and the columns
+            blk = self._member_pmp_block(a, lst[0][3], [(c_, members[key]) for key, c_, di, j in lst], sm)
+            if blk is not None:
+                idx_, H_ = blk
+                Qa[np.ix_(idx_, idx_)] = H_
         self.par.cattle_pending = pending or None
         return Qa, ca, Aa, ba, start
+
+    def _member_pmp_block(self, a, jx, splits, shares):
+        r"""CAPRI's PMP quadratic of animal a's cattle activities on the model's columns (DEP-9's gap G1), or None
+        (supply.cattle_member_pmp "schur", no CAPRI 2030 terms for the region, or a member without a term, a level or a
+        base herd): ([jx, split columns...], the Hessian block T' diag(q') T, equations/supply_model/objective.py
+        QUADRA_cattle_members). jx: the animal's column; splits [(column, (member gaining, member giving))]; shares
+        {member: s_m}, the members' base shares of the animal's heads (the bound rows' x_m = s_m X + sum_k E_mk z_k).
+
+        q'_m, the member's term per model head: CAPRI's p_pmpQuadTechn(m, T, T) of its 2030 calibration on its level L_m
+        (pmp_capri_2030_cattle_members.csv, the model's 2017 money) at x_m = (x_m0 / L_m) L_m, x_m0 = s_m X0 the member's
+        2030 base herd (X0 the animal's): q'_m = q_m (L_m / x_m0)^2. The block replaces the animal's own term (the
+        members' harmonic, pmp_capri_2030_animals_members.csv) and the split columns' E' diag(q) E; the regional NLP's
+        calibration (regional_nlp/calibration.py) takes the linear terms that keep the base its first-order point.
+        Recorded per animal in ev.member_pmp ("capri" or why not)."""
+        from capri_mod.settings import current as _settings
+        from capri_mod.supply.equations.supply_model.objective import QUADRA_cattle_members
+        rec = getattr(self.ev, "member_pmp", None)
+        if rec is None:
+            rec = self.ev.member_pmp = {}
+        if str(_settings().get("supply.cattle_member_pmp")) != "capri":
+            rec[a] = "schur (setting)"
+            return None
+        tab = (getattr(self.data, "cattle_member_pmp", None) or {}).get(a)
+        X0 = float(self._base_levels().get(a, 0.0) or 0.0)
+        mem = sorted(shares)
+        if not tab or set(tab) != set(mem) or not X0 > 0 or not all(float(shares[m]) > 0 for m in mem):
+            rec[a] = "schur (no CAPRI 2030 term, level or base herd for every member)"
+            return None
+        q = [float(tab[m][0]) * (float(tab[m][1]) / (float(shares[m]) * X0)) ** 2 for m in mem]
+        E = [[1.0 if m == g else (-1.0 if m == v else 0.0) for _c, (g, v) in splits] for m in mem]
+        rec[a] = "capri"
+        return [int(jx)] + [int(c) for c, _ in splits], QUADRA_cattle_members([float(shares[m]) for m in mem], E, q)
 
     @classmethod
     def cattle_split_hessian(cls, tab, keys):
@@ -479,9 +539,12 @@ class LivestockBlock:
           - the cows' requirement rows in the feed block (energy, protein, dry-matter
             limits): DCOW's requirement x the relative change (req_extra; feeding inside only);
           - 0 <= DCOL, DCOH; PMP (q_DCOL + q_DCOH) z^2 / 2 (CAPRI's p_pmpQuadTechn);
-          - linear term from the base duals (z = 0 optimal at base), plus the milk revenue change
-            under the current milk price (milk per head (COMI_DCOL - COMI_DCOH) / COMI_DCOW).
-        Calves, cull-cow beef and replacements are the same for both activities (CAPRI res_17)."""
+          - linear term from the base duals (z = 0 optimal at base), plus the revenue change under the
+            current prices: milk per head (COMI_DCOL - COMI_DCOH) / COMI_DCOW and cull-cow beef per head
+            (BEEF_DCOL - BEEF_DCOH) / BEEF_DCOW (dbeef_rel: 0 at 2017, where CAPRI's two activities have the same
+            beef per head, CAPRI's 2030 at 2030; DEP-9's gap G5), and the young animals per cow at the
+            young-animal price changes (the calves produced and the replacement cows used, dprod_<good>_rel and
+            duse_<good>_rel: 0 at 2017, CAPRI's 2030 at 2030; DEP-9's gap G5b)."""
         self.ev.dairy_col = None
         self.ev.dairy_req_extra = None
         if "DCOW" not in self.acts:
@@ -515,6 +578,10 @@ class LivestockBlock:
         Aa = np.vstack([Aa, lo, hi]); ba = np.concatenate([ba, [1e-9, 1e-9]])
         labels.extend(["dairy_z_lo", "dairy_z_hi"])
         Qa = np.pad(Qa, ((0, 1), (0, 1))); Qa[-1, -1] = float(di["q_low"]) + float(di["q_high"])
+        # CAPRI's QUADRA_ on DCOL and DCOH (supply.cattle_member_pmp "capri"): the block over DCOW and the column
+        blk = self._member_pmp_block("DCOW", jd, [(Aa.shape[1] - 1, ("DCOL", "DCOH"))], {"DCOL": s0, "DCOH": 1.0 - s0})
+        if blk is not None:
+            Qa[np.ix_(blk[0], blk[0])] = blk[1]
         # milk revenue of the change under the current milk price (EUR per head = 1000 EUR per 1000 heads)
         ps = getattr(self.ev, "price_shock_now", None)
         pv = getattr(self.data, "livestock_product_value_by_market_coef", None)
@@ -523,6 +590,24 @@ class LivestockBlock:
             mv = pv.get("DCOW.MILK")
             if mv is not None and pd.notna(mv):
                 dmilk = float(di["dcomi_rel"]) * float(mv) * self._pt("DCOW", "MILK") * float(ps.get("MILK", ps.get("DCOW", 0.0)) or 0.0)
+            # cull-cow beef, (BEEF_DCOL - BEEF_DCOH) / BEEF_DCOW per head (dbeef_rel: 0 at 2017, CAPRI's 2030 at 2030;
+            # DEP-9's gap G5), as the cattle splits' beef (_cattle_columns)
+            bv = pv.get("DCOW.BEEF")
+            db = float(di.get("dbeef_rel", 0.0) or 0.0)
+            if db and bv is not None and pd.notna(bv):
+                dmilk += db * float(bv) * self._pt("DCOW", "BEEF") * float(ps.get("BEEF", ps.get("DCOW", 0.0)) or 0.0)
+        # the young animals per cow at the young-animal price changes (DEP-9's gap G5b): the calves produced and the
+        # replacement cows used, (DCOL - DCOH) / DCOW per head (dprod_<good>_rel, duse_<good>_rel), as the cattle
+        # splits' (_cattle_columns)
+        yr = getattr(self.seen, "yani_price_ratio", None) or {}
+        d_out, d_in = dmilk, 0.0                    # dmilk's output and input parts (income I3, DEP-9's E3)
+        for g, rec in (self._young_animal_coefs() if yr else {}).items():
+            chg = float(rec.get("value_eur_head", 0.0) or 0.0) * (float(yr.get(g, 1.0)) - 1.0)
+            if chg:
+                dmilk += (_rel(di, f"dprod_{g}_rel") * float(rec.get("produce", {}).get("DCOW", 0.0) or 0.0)
+                          - _rel(di, f"duse_{g}_rel") * float(rec.get("use", {}).get("DCOW", 0.0) or 0.0)) * chg
+                d_out += _rel(di, f"dprod_{g}_rel") * float(rec.get("produce", {}).get("DCOW", 0.0) or 0.0) * chg
+                d_in += _rel(di, f"duse_{g}_rel") * float(rec.get("use", {}).get("DCOW", 0.0) or 0.0) * chg
         _tax, _dinpo = self._ghg_cost('dairy'), self._split_inpo_change("DCOW", di)
         _dprem = self._split_premium_change("DCOW", "DCOL", "DCOH", s0, 1.0 - s0)
         dmilk = dmilk + _dprem                    # the margin's change per head moved: milk and the premiums
@@ -530,11 +615,14 @@ class LivestockBlock:
         start = np.concatenate([start, [0.0]])
         self.ev.dairy_col = Aa.shape[1] - 1
         # the column's explicit linear terms by CAPRI's category (income I3): the margin's change per head moved (the
-        # milk revenue's change, the other inputs' change) and the emission tax; cz, the calibration term from the
-        # base duals, holds the members' base margin difference with their PMP terms
+        # milk revenue's change, the other inputs' change) and the emission tax, then the margin's change by CAPRI's
+        # income item, TOOU, YANI (the young animals bought), RESTI (the other inputs), PRME (DEP-9's E3: capri_mod/
+        # income/split_income.py adds the members' base margin difference); cz, the calibration term from the base
+        # duals, holds that base difference with their PMP terms
         _sl = getattr(self.ev, "split_lin", None)
         if _sl is not None:
-            _sl[self.ev.dairy_col] = (float(dmilk) - float(_dinpo), float(_tax))
+            _sl[self.ev.dairy_col] = (float(dmilk) - float(_dinpo), float(_tax), float(d_out),
+                                      float(d_in), float(_dinpo), float(_dprem))
         self.ev.dairy_req_extra = {"DCOW": [(self.ev.dairy_col, req)]}
         return Qa, ca, Aa, ba, start
 

@@ -46,6 +46,12 @@ tools/lib/_market_regions.py).
 
 Output: capri_data/2017/market/noneu_market_supply_nq.csv
     trade_region, rms, x, y, capri_x, capri_y, h, ppri_y, inpe, h_ratio      (x, y model codes; y empty: held)
+capri_data/2017/market/noneu_market_prod.csv, the production of each row's product at CAPRI's calibration point (Data_CAL
+PROD at CAL), for CAPRI's fixings of the small production cells (arm/set_start_val.gms l. 140-141;
+capri_mod/market/equations/set_start_val.py V_prodQuant_fixed), with rmssup 1 for CAPRI's regions with supply models
+(whose supply-model products CAPRI re-bounds every loop, arm/simu_calibration_to_supply.gms l. 395-410); the land types
+are not products (xx1Land), left out:
+    trade_region, rms, capri_x, x, prod_kt, rmssup
 and the land market (build_land_market): capri_data/2017/market/noneu_land_market.csv, noneu_land_mnl.csv
 
     python tools/build/build_noneu_market_supply_nq.py
@@ -76,6 +82,7 @@ DUMP = UP / "markmarket_greendeal_1730et_base_1717.txt"
 RMS_TO_RM = ROOT / "capri_data" / "codes" / "rms_to_rm.csv"
 UNITS = ROOT / "capri_data" / "sources" / "intermediate" / "capri_res" / "gd2030_endotech_ini_nbalance.parquet"
 OUT = ROOT / "capri_data" / "2017" / "market" / "noneu_market_supply_nq.csv"
+PROD_OUT = ROOT / "capri_data" / "2017" / "market" / "noneu_market_prod.csv"
 FEED_ENERGY = ROOT / "capri_data" / "2017" / "market" / "noneu_feed_energy.csv"
 LAND_OUT = ROOT / "capri_data" / "2017" / "market" / "noneu_land_market.csv"
 MNL_OUT = ROOT / "capri_data" / "2017" / "market" / "noneu_land_mnl.csv"
@@ -174,6 +181,12 @@ def main():
     out = pd.DataFrame(rows, columns=["trade_region", "rms", "x", "y", "capri_x", "capri_y", "h", "ppri_y", "support_y",
                                       "inpe", "h_ratio"]).sort_values(["trade_region", "rms", "x", "capri_y"])
     to_csv(out, OUT, index=False)
+    # the production of each row's product at the calibration point: CAPRI's fixings of the small production cells
+    # (arm/set_start_val.gms l. 140-141, V_prodQuant_fixed); the land types (xx1Land) are inputs, not in XX
+    prod = out[~out.capri_x.isin(LAND)][["trade_region", "rms", "capri_x", "x"]].drop_duplicates()
+    prod["prod_kt"] = [data.get((r, "PROD", x), 0.0) for r, x in zip(prod.rms, prod.capri_x)]
+    prod["rmssup"] = prod.rms.isin(rmssup).astype(int)
+    to_csv(prod.sort_values(["trade_region", "rms", "capri_x"]), PROD_OUT, index=False)
 
     # checks: the terms give CAPRI's p_elasSupp at the calibration point (h x PPRI_y / INPE / PROD_x, CAPRI's elasticity definition)
     worst, n = 0.0, 0
@@ -191,6 +204,8 @@ def main():
           f"{out.trade_region.nunique()} trade regions; {len(used)} on model prices "
           f"({int((used.x == used.y).sum())} own-price, {int((used.x != used.y).sum())} cross)")
     print(f"  p_elasSupp reproduced on {n} terms: worst relative deviation {worst:.2e}")
+    print(f"wrote {PROD_OUT.relative_to(ROOT)}: {len(prod)} production cells, {int((prod.prod_kt <= 0.1).sum())} at or "
+          f"below 0.1 kt")
     tot = float(out.h_ratio.abs().sum())
     print("  held at calibration (no model price): " + ", ".join(
         f"{y} {v / tot:.2%}" for y, v in sorted(held.items(), key=lambda kv: -kv[1]) if v > 0)

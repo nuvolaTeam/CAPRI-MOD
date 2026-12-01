@@ -10,7 +10,9 @@ to the national budget, the national payments to the national budget).
 
 What the model holds at the solution, per region: each activity's premium per unit (the regional model's premiums,
 SupplyModule._compute_net_revenues) and level; the technology mix's premium difference on the area moved (ev.mix_parts,
-added to its crop, as CAPRI weights the technologies' premiums, reports/sol_simy.gms l. 377-390); the share of each
+added to its crop, as CAPRI weights the technologies' premiums, reports/sol_simy.gms l. 377-390), and the split
+columns' members' premiums on the heads moved (income_parts' MGVA_split, DEP-9's E3), added to their animal at its
+shares (CAPRI's members' own premiums by output: not apart); the share of each
 activity's premium per main output and scheme aggregate in CAPRI's 2030 reference (premium_output_shares_2030.csv:
 level-weighted over the activity's CAPRI members, so a model activity whose members have different main outputs, the
 heifers and the calves, is split as CAPRI's members' premiums), and per scheme aggregate for FALL and VSET
@@ -61,13 +63,18 @@ def feop_by_product(supply_results, supply_module, data) -> pd.DataFrame:
         ms = capri_ms(reg)
         mz = dict(getattr(res, "technology_mix", None) or {})
         mp = dict(getattr(getattr(m, "ev", None), "mix_parts", None) or {})
+        # CAPRI's cattle activities' premiums on the split columns (income_parts' MGVA_split, DEP-9's E3), per animal
+        sp_ = defaultdict(float)
+        for r_ in ((getattr(res, "income", None) or {}).get("MGVA_split") or {}).values():
+            sp_[r_["a"]] += float(r_["PRME"]) * float(r_["z"])
         for a, p_a in pr.items():
             L = float(acts.get(a, 0.0) or 0.0)
-            if L <= 0 or not float(p_a):
+            if L <= 0 or not (float(p_a) or sp_.get(a)):
                 continue
             # the premium per unit with the technology mix's difference on the area moved (CAPRI's DATA(SIMY) weights
-            # the technologies' premiums)
-            p_tot = float(p_a) + (float(mp[a]["PRME"]) * float(mz[a]) / L if a in mz and a in mp else 0.0)
+            # the technologies' premiums) and the split columns' members' on the heads moved
+            p_tot = float(p_a) + (float(mp[a]["PRME"]) * float(mz[a]) / L if a in mz and a in mp else 0.0) \
+                + sp_.get(a, 0.0) / L
             if a in IDLE:
                 if (reg, a) in ss.index:
                     sh = ss.loc[(reg, a)]

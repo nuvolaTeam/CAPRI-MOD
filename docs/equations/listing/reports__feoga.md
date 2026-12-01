@@ -4,11 +4,11 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 
 | CAPRI's lines | CAPRI's name | CAPRI-MOD | Status |
 |---|---|---|---|
-| [62-64](#e1) | `DATA` | `capri_mod.coupling.equations.feoga.DATA_MPACT_psBudRows` | not stated |
+| [62-64](#e1) | `DATA` | `capri_mod.coupling.equations.feoga.DATA_MPACT_psBudRows` | ported |
 | [87-98](#e2) | `DATA` | `capri_mod.coupling.equations.feoga.DATA_FEOP_O` | ported |
-| [100-105](#e3) | `DATA` | `capri_mod.coupling.equations.feoga.DATA_psBudCols_O` | not stated |
+| [100-105](#e3) | `DATA` | `capri_mod.coupling.equations.feoga.DATA_psBudCols_O` | ported |
 | [111-116](#e4) | `DATA` | `capri_mod.coupling.equations.feoga.DATA_FEOP_UAAR` | ported |
-| [151-159](#e5) | `DATA` | `capri_mod.coupling.equations.feoga.DATA_FEOP_O_idle` | not stated |
+| [151-159](#e5) | `DATA` | `capri_mod.coupling.equations.feoga.DATA_FEOP_O_idle` | ported |
 
 <a id="e1"></a>
 ## DATA (l. 62-64)
@@ -23,7 +23,7 @@ DATA(RUNR,MPACT,psBudRows,"%SIMY%") $ DATA(RUNR,MPACT,"PRME","%SIMY%")
 
 In CAPRI-MOD's notation: B_a,bud = sum_s P_a,s p_bud,s.
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none (the condition, a premium of the activity, is the caller's).
 
 <a id="e2"></a>
 ## DATA (l. 87-98)
@@ -65,7 +65,7 @@ DATA(MS,psBudCols,O,"%SIMY%") $ DATA(MS,"FEOP",O,"%SIMY%")
 
 In CAPRI-MOD's notation: bud_O = sum_a B_a L_a / 1000 (where FEOP_O is not zero; the set-aside term zero, as in DATA_FEOP_O).
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none: the set-aside term is zero, the report setting SETR to zero before (as in DATA_FEOP_O).
 
 <a id="e4"></a>
 ## DATA (l. 111-116)
@@ -123,4 +123,4 @@ CAPRI-MOD: `capri_mod/coupling/equations/feoga.py`, `DATA_FEOP_O_idle`: DATA(MS,
 
 In CAPRI-MOD's notation: FEOP_O + sum_c L_c U.
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.

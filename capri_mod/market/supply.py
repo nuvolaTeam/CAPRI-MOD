@@ -685,12 +685,12 @@ class SupplyMixin(MarketStateMixin):
     def _eu_ms_supply_nq(self):
         """CAPRI's market supply functions of the EU member states, every product (ProdNQ_,
         tools/build/build_eu_market_supply_nq.py): ({ms: {(x, y): kt per unit of y's price ratio}}, {ms: {x: CAPRI's
-        production at the calibration point}})."""
+        production at the calibration point}}); the fixed small cells have no terms (_prodnq_rows)."""
         c = getattr(self, "_eu_ms_nq_cache", None)
         if c is not None:
             return c
         terms: dict = {}
-        for r in self._inp().csv("eu_market_supply_nq.csv", keep_default_na=False).itertuples(index=False):
+        for r in self._prodnq_rows("eu_market_supply_nq.csv"):
             if r.ms in _EU_MS and r.y:
                 d = terms.setdefault(r.ms, {})
                 d[(r.x, r.y)] = d.get((r.x, r.y), 0.0) + float(r.h_ratio)
@@ -746,12 +746,12 @@ class SupplyMixin(MarketStateMixin):
     def _eu_market_supply_nq_params(self) -> dict:
         """CAPRI's market supply functions of the EU products no supply model produces (EU_MARKET_SUPPLY: other
         vegetable oils, the fish products; ProdNQ_, tools/build/build_eu_market_supply_nq.py), summed per EU market
-        region: {region: {(x, y): kt per unit change of y's price ratio}}."""
+        region: {region: {(x, y): kt per unit change of y's price ratio}}; no fixed small cell (_prodnq_rows)."""
         c = getattr(self, "_eu_msnq_cache", None)
         if c is not None:
             return c
         out: dict = {}
-        for r in self._inp().csv("eu_market_supply_nq.csv", keep_default_na=False).itertuples(index=False):
+        for r in self._prodnq_rows("eu_market_supply_nq.csv"):
             # the EU's member states only: until 31 October 2026 the file held Norway too, whose terms this line put
             # into EU27 (Norway's own function is in noneu_market_supply_nq.csv); a column without a model price (y
             # empty) is held
@@ -773,7 +773,7 @@ class SupplyMixin(MarketStateMixin):
         if c is not None:
             return c
         out: dict = {}
-        for r in self._inp().csv("eu_market_supply_nq.csv", keep_default_na=False).itertuples(index=False):
+        for r in self._prodnq_rows("eu_market_supply_nq.csv"):
             rg = self.eu_region_of_ms(r.ms) if r.ms in _EU_MS else None
             if rg is None or r.y != "MILK" or r.x not in self.EU_MARKET_SUPPLY:
                 continue
@@ -827,14 +827,14 @@ class SupplyMixin(MarketStateMixin):
         "fede": {CAPRI region: {x: h}} and "milk_fede": {CAPRI region: h}, the terms in the region's own feed energy
         price FEDE (CAPRI's FeedBal_, audit M3: one price per CAPRI region, so kept per region). Columns without a model
         price (the land rents TCRP, FRUN, FODFAL) are not in the file's model columns: held at their calibration value
-        (registered)."""
+        (registered). The fixed small cells have no row (_prodnq_rows, supply_fixings.py)."""
         c = getattr(self, "_noneu_nq_cache", None)
         if c is not None:
             return c
         out: dict = {}
         eu_ = set(self.EU)
         land = set(self.MARKET_LAND)
-        for t in self._inp().csv("noneu_market_supply_nq.csv").itertuples(index=False):
+        for t in self._prodnq_rows("noneu_market_supply_nq.csv"):
             y = t.y if isinstance(t.y, str) else ""
             if not y or t.trade_region not in self.regions or t.trade_region in eu_:
                 continue

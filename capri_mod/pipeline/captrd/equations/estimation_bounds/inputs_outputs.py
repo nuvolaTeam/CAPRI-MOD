@@ -58,8 +58,8 @@ def V_EstV_IO(base, yrs, span, w, uaar_act):
                           or sameas(s_rowsEst,"SGMI")
                     ));
 
-    the GLOBIOM yield condition holds (p_globiomTightLink is empty in the reference run: 0 - 0 > -0.025 x the years); the
-    domain condition in the caller (estimate_bounds.bounds)."""
+    Departures from CAPRI: the GLOBIOM yield condition holds (p_globiomTightLink is empty in the reference run: 0 - 0 >
+    -0.025 x the years); the domain condition in the caller (estimate_bounds.bounds)."""
     frac = yrs / span
     lo_share = 0.3 - (0.2 if w in ("YCAM", "YCAF", "SGMI") else 0.0)
     lo = base * max(0.975 ** yrs, 1 - lo_share * frac - (1.0 if w == "YCHI" else 0.0))
@@ -254,8 +254,8 @@ def V_EstV_lo_CRPR(lo, n_expt, const, slope, supports, eff):
                                   * SUM(PACT_TO_Y(MAACT,O) $ p_data(Rest,MAACT,O,"nObs"), P_Result(Rest,MAACT,O,ExAnte,"Support")))
                      * (0.998**(OrdT(exAnte)-OrdT("2000"))));
 
-    the bound is left as it is where the requirement function is zero (CAPRI would divide by zero); the domain condition
-    in the caller (estimate_bounds.bounds)."""
+    Departures from CAPRI: the bound is left as it is where the requirement function is zero (CAPRI would divide by
+    zero); the domain condition in the caller (estimate_bounds.bounds)."""
     k = const + slope * sum(supports)
     if not k:
         return None

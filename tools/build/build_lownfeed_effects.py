@@ -38,7 +38,13 @@ Until 21 November 2026 the excess was CAPREG's 2017 correction factors (reqrel, 
 
 Output: capri_data/2017/abatement/mitigation/lownfeed_effects.csv, the schema of genetics_effects.csv (option
 lowNFeed, tech_param ghgTechLowNFeed; d_crpr_rel and d_mann_rel per unit of the parameter; cost_per_unit = the cost
-at ghgTechLowNFeed = 1, star 3.0's value - the cost is not linear in the parameter: REGISTERED). Also writes
+at ghgTechLowNFeed = 1, star 3.0's value - the cost is not linear in the parameter: REGISTERED); and
+lownfeed_effects_members.csv, the same per CAPRI activity of the model animal (register DEP-53's second stage: CAPRI's
+v_Miti(RU, MAACT, "lowNFeed", "N2OEXCR") per activity): each activity's own cut, MaxShare, protein and manure N changes
+and cost factor, with levl_capri (the table's weight, sim_ini_21730's LEVL at Y), herd_per_levl (CAPREG's HERD / LEVL)
+and the activity's cost-saving drop (tools/lib/_capri_costsavings.py costsaving_drop_members). The members' cost is
+the model animal's feed cost per head (the table's basis, K194) times the activity's own factor, so the members' rows
+give the table's rows with its weights (LEVL; checked to 1e-12 relative). Also writes
 capri_data/sources/intermediate/envind/res17_mann_crpr_expt.parquet (res_17's LEVL, MANN, CRPR_EXPT) for
 build_supplement_effects.py.
 
@@ -165,6 +171,7 @@ def lowNFeed_costParLin_factor(p_ghgMiti_CRPR, p_animExcrProtCorrFact, p_mitiEff
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dump-dir", type=Path, default=SOURCES / "capreg")
+    ap.add_argument("--raw", type=Path, default=None, help="a local copy of the raw set's capri/ folder (CAPREG's DATA2)")
     a = ap.parse_args()
     extract(a.dump_dir)
     spec = importlib.util.spec_from_file_location("_mr", ROOT / "tools" / "lib" / "_model_regions.py")
@@ -194,7 +201,7 @@ def main():
                 return d[k]
         return None
 
-    rows, nskip = [], 0
+    rows, mrows, nskip = [], [], 0
     for reg in mr.model_regions():
         ms = mr.national_code(reg)
         c8 = to_c8.get(reg, ms)
@@ -204,6 +211,9 @@ def main():
         for an, acts_m in MAP.items():
             num = defaultdict(float)
             w = 0.0
+            ra = rr.get(an)
+            fc = sum(float(ra["ration"][f]) * float(ra["price"][f]) for f in ra["ration"]) if ra else None
+            mem = []                                    # the activities' own rows (written with the table's row)
             for x in acts_m:
                 lvl = get(D, [(c8, x, "LEVL"), (ms, x, "LEVL")]) or 0.0
                 keys = [(c8, x), (ms, x)]
@@ -220,11 +230,16 @@ def main():
                 num["mann"] += lvl * -lowNFeed_MANN(-cut, mann, expt)
                 num["costfac"] += lvl * lowNFeed_costParLin_factor(-cut, excr)
                 num["elig"] += lvl * min(1.0, mx + 2e-6)
-            ra = rr.get(an)
+                if fc is not None:
+                    mem.append(dict(region=reg, animal=an, member=x, option="lowNFeed", tech_param="ghgTechLowNFeed",
+                                    elig_share=min(1.0, mx + 2e-6), d_milk_rel=0.0, d_ener_rel=0.0, d_crpr_rel=-cut,
+                                    d_drmn_rel=0.0, d_drmx_rel=0.0, d_mann_rel=lowNFeed_MANN(-cut, mann, expt),
+                                    cost_floor=0.0, cost_per_unit=fc * lowNFeed_costParLin_factor(-cut, excr),
+                                    relsubs0=0.2, relsubs1=0.8, gamma_floor=0.05, levl_capri=lvl))
             if w <= 0 or not ra:
                 nskip += 1
                 continue
-            fc = sum(float(ra["ration"][f]) * float(ra["price"][f]) for f in ra["ration"])
+            mrows += mem
             rows.append(dict(region=reg, animal=an, option="lowNFeed", tech_param="ghgTechLowNFeed",
                              elig_share=num["elig"] / w, d_milk_rel=0.0, d_ener_rel=0.0,
                              d_crpr_rel=-num["cut"] / w, d_drmn_rel=0.0, d_drmx_rel=0.0,
@@ -238,10 +253,46 @@ def main():
     ds = costsaving_drop(MAP, "lowNFeed")
     out["dsav"] = [ds.get((r.region, r.animal), float("nan")) for r in out.itertuples()]
     out.to_csv(M / "lownfeed_effects.csv", index=False)
+    # the members (register DEP-53's second stage): each activity's own values, its model heads per level unit, its
+    # cost-saving drop
+    from _capri_costsavings import costsaving_drop_members
+    _sp = importlib.util.spec_from_file_location("bse", ROOT / "tools" / "build" / "build_supplement_effects.py")
+    bse = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(bse)
+    memdf = pd.DataFrame(mrows)
+    hl = bse.capreg_herd_per_levl(set(CAPRI_ACTS), a.raw)
+    memdf["herd_per_levl"] = [hl.get((to_c8.get(r.region, mr.national_code(r.region)), r.member),
+                                     hl.get((mr.national_code(r.region), r.member), float("nan")))
+                              for r in memdf.itertuples()]
+    dsm = costsaving_drop_members(MAP, "lowNFeed", hl)
+    memdf["dsav"] = [dsm.get((r.region, r.animal, r.member), float("nan")) for r in memdf.itertuples()]
+    memdf.to_csv(M / "lownfeed_effects_members.csv", index=False)
+    check_members(M / "lownfeed_effects.csv", M / "lownfeed_effects_members.csv")
     g = out.groupby("animal").agg(n=("region", "size"), crpr=("d_crpr_rel", "median"), mann=("d_mann_rel", "median"),
                                   elig=("elig_share", "median"), cost=("cost_per_unit", "median"))
     print(f"lownfeed_effects.csv: {len(out)} region-animals ({nskip} without data)")
     print(g.round(3).to_string())
+
+
+def check_members(table, members):
+    """The members' rows, read back, give the table's rows with its weights (CAPRI's LEVL of the activities with the
+    option): elig_share, d_crpr_rel, d_mann_rel and cost_per_unit their LEVL-weighted means. Raises on a difference
+    above 1e-12 relative."""
+    t = _read_csv(table).set_index(["region", "animal", "option"])
+    m = _read_csv(members)
+    cols = ["elig_share", "d_crpr_rel", "d_mann_rel", "cost_per_unit"]
+    bad = []
+    for key, g in m.groupby(["region", "animal", "option"]):
+        if key not in t.index:
+            bad.append((key, "no table row"))
+            continue
+        for c in cols:
+            v, ref = float((g.levl_capri * g[c]).sum() / g.levl_capri.sum()), float(t.loc[key, c])
+            if abs(v - ref) > 1e-12 * max(1.0, abs(ref)):
+                bad.append((key, c, v, ref))
+    n_tab, n_cov = len(t), m.groupby(["region", "animal", "option"]).ngroups
+    if bad or n_cov != n_tab:
+        raise SystemExit(f"members against the table: {len(bad)} differences, {n_cov} of {n_tab} rows covered: {bad[:5]}")
+    print(f"lownfeed_effects_members.csv: {len(m)} member rows give the table's {n_tab} rows (1e-12)")
 
 
 if __name__ == "__main__":

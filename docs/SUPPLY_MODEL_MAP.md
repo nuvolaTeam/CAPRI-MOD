@@ -70,7 +70,7 @@ every regional model (always on; K27); CAPRI's fixed activities are fixed.
 | REQSE_ (energy and protein need = feed x content) | yes, equality | linear; GD: products of two v_Miti (low-N feed x feed efficiency) | same: equality per head for energy and crude protein, requirement = the base ration's supply (CAPRI's trimmed p_animReq); split and option columns change the requirement in total form. Conic form: inequality (need <= supply) |
 | REQSN_, MAXSHR_, MINSHR_ (dry matter, fibre, feed shares) | no under `_pw` | - | NLP form: none. The conic form keeps dry-matter and share rows (`feed_conic.py`), which CAPRI's simulation does not have; `feed/ration.py` uses them to calibrate the rations |
 | FEDUSE_ (feed use = per-head x herd) | yes | non-convex (bilinear) | same (per-head feed x herd, entering the fodder balances). Conic form: total feed as the variable (same set) |
-| SupplementPerc_ (fat share with linseed) | GD | bilinear (total form) | ported 21 November 2026: CapriRegionalNLP._supplement_fat_block, its slack's penalty in GHG_Mit_Cost_ at the current herd and CAPRI's 2030 intake since 23 November 2026 (DEP-53: one row per model animal) |
+| SupplementPerc_ (fat share with linseed) | GD | bilinear (total form) | ported 21 November 2026: CapriRegionalNLP._supplement_fat_block, its slack's penalty in GHG_Mit_Cost_ at the current herd and CAPRI's 2030 intake since 23 November 2026; per CAPRI activity since 30 November 2026 (supply.supplements_per_member: regional_nlp/supplement_members.py, SupplementPerc_member on the member's own feed and linseed share; one row per model animal where an animal has no member rations, DEP-53) |
 | FRMI, FPRI, FENI held at base per head | capri-mod only (no feed elasticity for them in pmp_elas.gms) | - | held at base per head; whether CAPRI fixes them is unsure |
 
 Feed bounds: 0 <= per-head feed <= 10 x DRMX / dry-matter content (set_supply_bounds.gms), in the NLP form.
@@ -124,7 +124,7 @@ against CAPRI's code are in README section 10.2c. In terms of this map, the ones
 their data:
 1. PMP and land-market matrices: capri-mod's calibration, not CAPRI's p_pmpQuad* values (decision 5a.5). Superseded on
    22 October 2026: CAPRI's own 2030 terms are the default (`supply.pmp_source = "capri2030"`, K61; the recipe terms an
-   option). The current list: docs/CAPRI_DEPARTURES_REGISTER.md.
+   option). The current list: docs/dev/CAPRI_DEPARTURES_REGISTER.md.
 2. SUPBAL_/INPANI_: no balances for sales and young animals in the regional problem (values per unit).
 3. One need multiplier per region and nutrient in NUTNED_.
 4. LUC solved after the regional model.

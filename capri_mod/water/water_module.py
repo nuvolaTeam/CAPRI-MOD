@@ -21,7 +21,7 @@ Scope
   are not applied.
 - Crop-specific irrigated shares: CAPRI estimates them for EU regions from the FSS crop data; those data are not among
   our sources, so the irrigable crops of a region other than rice share one irrigated share
-  (docs/DEPARTURES_FROM_CAPRI.md).
+  (docs/dev/DEPARTURES_FROM_CAPRI.md).
 - Comparative-static: the shares are fixed, the indicator moves with the crop areas; the irrigated/rainfed split of
   CAPRI's water module (supply with water, 'Use water module in supply models', off in CAPRI's reference runs) is not
   modelled.

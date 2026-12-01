@@ -48,6 +48,10 @@ def LandBalNoSlak_(n, acts_idx, acts):
         LandBalNoSlak_(RUNR,landTypesNoSlak)  ..
             SUM( (landTypes_to_pact(landTypesNoSlak,MPACT),A)  $ p_technFact(RUNR,MPACT,"LEVL",A),
                            v_actLevl(RUNR,MPACT,A)) =E= v_actLevl(RUNR,landTypesNoSlak,"T")     ;
+
+    Departures from CAPRI: none in the left-hand side. With the land market the row holds at the base use, not at the
+    land data (the model's land data carry idle land, CAPRI's do not), with tolerances of 1e-7 and 1e-9 (the module's
+    docstring: LandBalNoSlak_landCol, LandBalNoSlak_baseUse).
     """
     row = np.zeros(n)
     for a in acts:
@@ -85,6 +89,9 @@ def LandMarket_quad(p_pmpQuadLandTypes, keep):
                                     p_pmpCnstLandTypes(runr,LandtypesMrk)*v_actLevl(runr,LandtypesMrk,"T")
                                   + 0.5*sum(landTypesMrk1, p_pmpQuadLandTypes(runr,LandtypesMrk,LandtypesMrk1)
                                                           *v_actLevl(runr,LandtypesMrk,"T")*v_actLevl(runr,LandtypesMrk1,"T"))];
+
+    Departures from CAPRI: the terms in 1000 ha (1000 x CAPRI's per ha) and their symmetric part, the same quadratic
+    form; plus 1e-9 x I, a regularisation not in CAPRI.
     """
     Qf = np.array(p_pmpQuadLandTypes, dtype=float)[np.ix_(keep, keep)]
     return 1000.0 * 0.5 * (Qf + Qf.T) + 1e-9 * np.eye(len(keep))
@@ -126,6 +133,9 @@ def e_artoBal(width, n, k, L0):
         e_artoBal(RUNR)..
            %data%(runr,"arto","levl","y")-v_actLevl(RUNR,"inlw","T")
            =E=   sum(landTypesMrk $ %data%(runr,landTypesMrk,"levl","y"), v_actLevl(RUNR,landTypesMrk,"T")) ;
+
+    Departures from CAPRI: the equality as two rows with a band of 1e-9 (an equality's tolerance), the total the sum of
+    the model's base land types, CAPRI's ARTO - INLW where the base land is CAPRI's.
     """
     tot = np.zeros(width); tot[n:n + k] = 1.0
     return [tot, -tot], [L0.sum() + 1e-9, -L0.sum() + 1e-9 * max(1.0, L0.sum())]
@@ -142,6 +152,10 @@ def permGrasGreening_land(width, j_gras, L0_gras, allowance):
 
        permGrasGreening_(RUNR) $ (p_DPGreeningLimits(runr,"permGras")) ..
            sum((GRSACT,A) $ [DDREG_MPACT("ddGreen",GRSACT) and p_technFact(runr,GRSACT,"LEVL",A)], v_actLevl(runr,GRSACT,A) ) =G= p_DPGreeningLimits(runr,"permGras");
+
+    Departures from CAPRI: the model's own row (a floor on the land market's GRAS), beside CAPRI's permGrasGreening_ on
+    the grassland activities (premiums.py): two rows for one CAPRI equation, a porting difference (N10, KNOWN_ISSUES
+    K189).
     """
     grs = np.zeros(width); grs[j_gras] = -1.0
     return grs, -(1.0 - allowance) * L0_gras + 1e-9
@@ -158,6 +172,11 @@ def e_landTypes_to_LUclass(final, dl, shG, shW, shR):
         e_landTypes_to_LUclass(runr,LUclass) ..
            v_actLevl(runr,LUclass,"T") =E= sum(LandTypesAll, p_shFstInSec(runr,LUclass,LandTypesAll)
                                                             *v_actLevl(runr,LandTypesAll,"T"));
+
+    Departures from CAPRI: in form: the classes as their change from CAPRI's 2030 classes by the land types' change,
+    with CAPRI's p_shFstInSec (supply/prep_sim_luc.gms l. 50-63: 1 for ARAC and FRUN in CROP, GRAS in GRSLND, FORE,
+    ARTIF and INLW, which is held; OLND's shares from luc_2030.csv); the same as CAPRI's sum where the 2030 classes are
+    that sum at the 2030 land types.
     """
     final["CROP"] += dl["ARAC"] + dl["FRUN"]
     final["GRSLND"] += dl["GRAS"] + shG * dl["OLND"]
@@ -179,6 +198,9 @@ def e_luClassInitial(idx, keys, fac, i):
           sum(luc_from_luClass(lucPos,LUclass),v_actLevl(runr,LUCpos,"T")*p_lucAnnualFac_sup(lucPos))
           / (p_lucPrior("initialLandUse",runr,LUclass,"T"))
           =E=  1;
+
+    Departures from CAPRI: in form: the row is not divided by the initial area (the solver scales the rows,
+    environmental/luc.py); the same equation.
     """
     return np.array([fac[k] if keys[k][:3] == i else 0.0 for k in idx])
 
@@ -192,6 +214,8 @@ def e_luClassFinal(idx, keys, fac, j):
         e_luClassFinal(runr,LUclass1) ..
            v_actLevl(runr,LUClass1,"T")
            =E=  (sum(luc_to_luClass(lucPos,LUclass1),v_actLevl(runr,LUCpos,"T")*p_lucAnnualFac_sup(lucPos)) ) ;
+
+    Departures from CAPRI: none.
     """
     return np.array([fac[k] if keys[k][3:] == j else 0.0 for k in idx])
 
@@ -225,6 +249,12 @@ def e_FocLUC(a1, beta_m, z):
         e_derivativeOfGammaLUC(runr,LUCpos) $ [p_lucPrior("distributionFamily",runr,LUCpos,"T") eq gammaDensity]..
             v_derivativeOfLogDensity(runr,LUCpos)
             =E= -p_lucPrior("beta",runr,LUCpos,"T") + (p_lucPrior("alpha",runr,LUCpos,"T")-1) * 1/v_actLevl(runr,LUCpos,"T");
+
+    Departures from CAPRI: in form: CAPRI's first-order conditions (with e_derivativeOfGammaLUC) as the problem whose
+    stationarity they are, the negative log posterior density minimised under e_luClassInitial and e_luClassFinal; the
+    same solution where the density is a gamma's. CAPRI's slack v_derivativeOfLogDensSlak, fixed at 0
+    (supply/prep_sim_luc.gms l. 429) and widened only by widen_bounds.gms (l. 128-134) after a failed solve, is not
+    modelled.
     """
     import casadi as ca
     return -ca.sum1(ca.DM(a1) * ca.log(z) - ca.DM(beta_m) * z)

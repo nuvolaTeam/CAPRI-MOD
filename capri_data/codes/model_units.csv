@@ -20,3 +20,4 @@ U_EuPerKg2PerHd,"EUR per head per (kg of feed per head) squared: a feed-PMP slop
 U_TonCO2PerHa,"Metric ton of CO2 per ha and year (CAPRI's othImpact CO2SEQ of the mitigation options, envind/bufferStrips.gms l. 1919-1922)",2017/abatement/mitigation/buffer_strip_options.csv co2seq_t_ha
 U_m,"Metre (a buffer strip's width, envind/bufferStrips.gms p_MinBuffer)",2017/abatement/mitigation/buffer_strip_options.csv avmin_m
 U_mPerHa,"Metre per ha (water course and stagnant water bordering a ha of UAA, dat/envind/waterMetersPerHa.gdx)","2017/abatement/mitigation/buffer_strip_options.csv meters_per_ha; sources/raw/capri/dat/envind/water_meters_per_ha.parquet"
+U_Per1000ha,"Per 1000 ha (a share of a whole per 1000 ha of an activity: CAPRI's p_share_NMAN, the share of a unit's manure N applied per 1000 ha of the crop, envind/gases.gms l. 48-52)",baselines/capri_greendeal_ref/1730/environment/leaching_row_share_nman_2030.csv share_nman

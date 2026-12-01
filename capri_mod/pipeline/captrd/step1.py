@@ -162,15 +162,20 @@ def step1_values(f: Fit, nobs, t_est) -> np.ndarray:
     return DS.p_result_Step1(f.a, f.b, f.c, nobs, t_est)
 
 
-def error_variance(x, w, f: Fit, pre: PreStats, zeros_as_missing: Optional[bool] = None) -> np.ndarray:
+def error_variance(x, w, f: Fit, pre: PreStats, zeros_as_missing: Optional[bool] = None,
+                   nw_as_coded: Optional[bool] = None) -> np.ndarray:
     """define_stats_and_supports.gms l. 118-132.
 
     nObs > 2: sum over the observations of (x - a - b t^c)^2 * t, divided by nW - 1;
-    nObs in {1, 2}: 0.25 * wAve^2 (the fall-back of l. 127-132).
+    nObs in {1, 2}: 0.25 * wAve^2 (the fall-back of l. 127-132); also where nObs > 2 and nW <= 1 unless nw_as_coded
+    (setting captrd.variance_nw_as_coded; FIX-12).
     """
+    if nw_as_coded is None:
+        from capri_mod.settings import current as _settings
+        nw_as_coded = bool(_settings().get("captrd.variance_nw_as_coded"))
     x, obs = observed(x, zeros_as_missing)
     w = np.asarray(w, dtype=float)
-    return DS.p_data_wVarErr(x, obs, w, f.a, f.b, f.c, pre.nobs, pre.nw, pre.wave)
+    return DS.p_data_wVarErr(x, obs, w, f.a, f.b, f.c, pre.nobs, pre.nw, pre.wave, nw_as_coded)
 
 
 def r_squared(wvarerr: np.ndarray, pre: PreStats) -> np.ndarray:

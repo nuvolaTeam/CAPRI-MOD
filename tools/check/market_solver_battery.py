@@ -51,6 +51,8 @@ def main() -> None:
     ap.add_argument("--set", action="append", default=[])
     ap.add_argument("--from-fp", action="store_true",
                     help="also build the system at the fixed point's equilibrium and solve from there (methods tagged @fp)")
+    ap.add_argument("--fp-only", action="store_true",
+                    help="with --from-fp: only the solves from the fixed point's equilibrium (not from the base)")
     a = ap.parse_args()
     from capri_mod.data.loaders import load_all_data
     from capri_mod.market.market_module import MarketModule
@@ -59,7 +61,10 @@ def main() -> None:
     sets = {}
     for kv in a.set:
         k, v = kv.split("=", 1)
-        sets[k] = v
+        try:                                   # true, false and numbers as JSON gives them, else the string
+            sets[k] = __import__("json").loads(v)
+        except ValueError:
+            sets[k] = v
     with override(sets):
         mm = MarketModule(load_all_data(ROOT / "capri_data"))
         exo = mm.capri_base_supply_rows()
@@ -83,7 +88,7 @@ def main() -> None:
             nr = len(ref)
             print(f"{name}: fixed point {'converged' if e.converged else 'NOT converged'} in {e.iterations} "
                   f"iterations, {t_fp:.1f} s; system built in {ctx['built']:.1f} s", flush=True)
-            for spec in a.methods.split(","):
+            for spec in ([] if (a.fp_only and a.from_fp) else a.methods.split(",")):
                 meth, _, var = spec.partition(":")
                 extra = {}
                 for v in filter(None, var.split("+")):
@@ -104,8 +109,15 @@ def main() -> None:
                 m2 = pickle.loads(base)
                 m2.solve(exogenous_supply=exo2)
                 ctx2 = build(m2, m2.sv.bilat_last_r.copy(), exo2, None)
+                ctx2["from_equilibrium"] = True        # as chain_market_solve after the fixed point
+                b0_, f0_ = ctx2.get("bounds"), ctx2.get("fmv")
                 for spec in a.methods.split(","):
                     meth = spec.partition(":")[0]
+                    # each method from CAPRI's start bounds and fudge modes (a widening writes its bounds into ctx)
+                    ctx2["bounds"] = None if b0_ is None else (b0_[0].copy(), b0_[1].copy())
+                    ctx2["fmv"] = None if f0_ is None else f0_.copy()
+                    if ctx2["bounds"] is None:
+                        ctx2.pop("bounds")
                     t0 = time.time()
                     xs, ok, msg = solve(ctx2, meth)
                     d = float(np.max(np.abs(xs[:nr] - ref) / np.maximum(np.abs(ref), 1e-3)))

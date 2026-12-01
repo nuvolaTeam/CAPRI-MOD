@@ -678,6 +678,8 @@ def DATA_GEAAC_TOOU(EAA_O):
     CAPRI's GAMS (reports/sol_simy.gms l. 2557):
 
           DATA(RSS,GEAAC,"TOOU","%SIMY%") = SUM(O, DATA(RSS,GEAAC,O,"%SIMY%"));
+
+    Departures from CAPRI: none.
     """
     return float(sum(float(v) for v in EAA_O))
 
@@ -688,6 +690,8 @@ def DATA_GEAAC_TOIN(EAA_I):
     CAPRI's GAMS (reports/sol_simy.gms l. 2558):
 
           DATA(RSS,GEAAC,"TOIN","%SIMY%") = SUM(I, DATA(RSS,GEAAC,I,"%SIMY%"));
+
+    Departures from CAPRI: none.
     """
     return float(sum(float(v) for v in EAA_I))
 
@@ -701,6 +705,8 @@ def DATA_EAAG_MGVA(TOOU, TOIN, PRME):
           DATA(RSS,"EAAG","MGVA","%SIMY%") = DATA(RSS,"EAAG","TOOU","%SIMY%")
                                         - DATA(RSS,"EAAG","TOIN","%SIMY%")
                                         + DATA(RSS,"EAAG","PRME","%SIMY%");
+
+    Departures from CAPRI: none.
     """
     return float(TOOU) - float(TOIN) + float(PRME)
 
@@ -771,6 +777,8 @@ def DATA_EAAP_GVAP(TOOU, TOIN):
     CAPRI's GAMS (reports/sol_simy.gms l. 2560):
 
           DATA(RSS,"EAAP","GVAP","%SIMY%") = DATA(RSS,"EAAP","TOOU","%SIMY%") - DATA(RSS,"EAAP","TOIN","%SIMY%");
+
+    Departures from CAPRI: none.
     """
     return float(TOOU) - float(TOIN)
 
@@ -782,6 +790,8 @@ def DATA_EAAB_GVAB(TOOU, TOIN):
     CAPRI's GAMS (reports/sol_simy.gms l. 2561):
 
           DATA(RSS,"EAAB","GVAB","%SIMY%") = DATA(RSS,"EAAB","TOOU","%SIMY%") - DATA(RSS,"EAAB","TOIN","%SIMY%");
+
+    Departures from CAPRI: none.
     """
     return float(TOOU) - float(TOIN)
 
@@ -793,6 +803,8 @@ def DATA_EAAP_MGVA(GVAP, PRME):
     CAPRI's GAMS (reports/sol_simy.gms l. 2562):
 
           DATA(RSS,"EAAP","MGVA","%SIMY%") = DATA(RSS,"EAAP","GVAP","%SIMY%") + DATA(RSS,"EAAP","PRME","%SIMY%");
+
+    Departures from CAPRI: none.
     """
     return float(GVAP) + float(PRME)
 

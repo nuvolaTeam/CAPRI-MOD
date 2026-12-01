@@ -36,7 +36,8 @@ def p_data_GROF_maxFacPerY(ms, n_pork, n_pouf, west, east):
                                                         $ sameas("POUF",s_rowsEst)
                                                         $ SUM((CurEUEastAgg,MS_TO_RMSAGG(MSEst,CurEUEastAgg)) $ SAMEAS(Rest,MSEst),1))      = 1.02;
 
-    the Netherlands' and Denmark's factors are set whatever GROF's data (as coded); none other."""
+    Departures from CAPRI: the Netherlands' and Denmark's factors are set whatever GROF's data (as coded); none
+    other."""
     maxf = {}
     if n_pork and west:
         maxf["PORK"] = 1.01

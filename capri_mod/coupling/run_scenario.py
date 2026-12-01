@@ -148,6 +148,9 @@ class RunScenarioBlock:
         # signal, the EU blocks' and Norway's departures, the market's price ratios), as CAPRI's runs start from its
         # calibration point, which is CAPRI's baseline equilibrium (arm/prep_market.gms: CUR = CAL)
         _base_start = None
+        # CAPRI's market bounds are set once per run, at its start (prep_market.gms's set_start_val.gms), then carried
+        # from solve to solve (market.bounds_state "carried")
+        self.market_module.sv.capri_bounds = None
         if not _is_base:
             _base_start = (getattr(self.par, "base_start", None) or {}).get(_key)
             if _base_start is not None and _base_start.get("bilat_last_r") is not None:

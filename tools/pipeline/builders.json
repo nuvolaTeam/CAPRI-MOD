@@ -2747,7 +2747,12 @@
     "capri_mod/data/nested_tables.py",
     "capri_mod/tableio.py",
     "tools/build/build_genetics_effects.py",
+    "tools/build/build_livestock_n_export_2030.py",
+    "tools/build/build_lownfeed_effects.py",
+    "tools/build/build_supplement_effects.py",
     "tools/lib/_capri_costsavings.py",
+    "tools/lib/_grep.py",
+    "tools/lib/_model_codes.py",
     "tools/lib/_model_regions.py",
     "tools/lib/_money.py",
     "tools/lib/paths.py"
@@ -2790,7 +2795,8 @@
     "$SOURCES/capreg/res_17UK.txt"
    ],
    "outputs": [
-    "capri_data/2017/abatement/mitigation/genetics_effects.csv"
+    "capri_data/2017/abatement/mitigation/genetics_effects.csv",
+    "capri_data/2017/abatement/mitigation/genetics_effects_members.csv"
    ]
   },
   {
@@ -3842,6 +3848,7 @@
    ],
    "outputs": [
     "capri_data/2017/abatement/mitigation/lownfeed_effects.csv",
+    "capri_data/2017/abatement/mitigation/lownfeed_effects_members.csv",
     "capri_data/sources/intermediate/envind/res17_mann_crpr_expt.parquet"
    ]
   },
@@ -4480,6 +4487,7 @@
    "outputs": [
     "capri_data/2017/market/noneu_land_market.csv",
     "capri_data/2017/market/noneu_land_mnl.csv",
+    "capri_data/2017/market/noneu_market_prod.csv",
     "capri_data/2017/market/noneu_market_supply_nq.csv"
    ]
   },
@@ -5517,7 +5525,8 @@
     "$SOURCES/capreg/res_17SK.txt"
    ],
    "outputs": [
-    "capri_data/2017/abatement/mitigation/supplement_effects.csv"
+    "capri_data/2017/abatement/mitigation/supplement_effects.csv",
+    "capri_data/2017/abatement/mitigation/supplement_effects_members.csv"
    ]
   },
   {

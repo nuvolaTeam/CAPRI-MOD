@@ -51,7 +51,11 @@ def O_HP(yield_RS: float, LEVL: float, O_HP_MS: float = None, yield_MS: float = 
                 = y(r)
 
     so in the simulation year the "smoothed" yield is the year's yield. yield_MS and O_HP_MS: the member state's
-    (None: O_HP(ms) = y(ms), as in the simulation). Zero without a level or a yield."""
+    (None: O_HP(ms) = y(ms), as in the simulation). Zero without a level or a yield.
+
+    Departures from CAPRI: none: the simulation year's form (O_HP zeroed by def_fert_and_requirements.gms l. 126 and
+    rebuilt from the year's yield).
+    """
     if not (float(LEVL or 0.0) > 0.0) or not (float(yield_RS or 0.0) > 0.0):
         return 0.0
     if O_HP_MS is None or yield_MS is None or not float(yield_MS) > 0.0:
@@ -78,7 +82,10 @@ def p_residRel(content: float, Resid: float, fodder: bool) -> float:
 
         rr = R / (c + R)            rr = 0.5 R / (c + 0.5 R)  for fodder
 
-    Zero without residues (R = 0: the cereals but maize)."""
+    Zero without residues (R = 0: the cereals but maize).
+
+    Departures from CAPRI: none.
+    """
     R = float(Resid or 0.0) * (0.5 if fodder else 1.0)
     c = float(content or 0.0)
     return R / (c + R) if (R > 0.0 and c + R > 0.0) else 0.0
@@ -92,7 +99,10 @@ def p_cropNeed(content: float, residRel: float) -> float:
            p_cropNeed(RS,curRows,FNUT_COLS,%Y%) $ ([p_residRel(RS,curRows,FNUT_COLS,%Y%) LT 1] $ p_dataCopy(RS,FNUT_COLS,curRows,%Y%))
                 = p_dataCopy(RS,FNUT_COLS,curRows,%Y%) /(1-p_residRel(RS,curRows,FNUT_COLS,%Y%)) ;
 
-    In this project's notation: need = c / (1 - rr), zero where c = 0 or rr >= 1."""
+    In this project's notation: need = c / (1 - rr), zero where c = 0 or rr >= 1.
+
+    Departures from CAPRI: none.
+    """
     c, rr = float(content or 0.0), float(residRel or 0.0)
     return c / (1.0 - rr) if (c and rr < 1.0) else 0.0
 
@@ -124,7 +134,11 @@ def DATA_FNUT_yield(O_HP_: float, STRA: float, need_main: list, need_STRA: float
                           sum_o max(15, O_HP x need_o / 1000 + STRA x need_STRA / 1000) )
 
     need_main: the list of need_o over the crop's main outputs. MAXF: fertpar.gms's MAXF(n) (l. 384-391, the value
-    already doubled there). Zero without a level or O_HP (the condition; DATA_FNUT's rule)."""
+    already doubled there). Zero without a level or O_HP (the condition; DATA_FNUT's rule).
+
+    Departures from CAPRI: the water module's term (inside $iftheni defined MWAggAct, in fertned's second call from
+    water/irri_yields.gms) is not in the model, which has no water module (register DEP-6); otherwise none.
+    """
     if not float(O_HP_ or 0.0) > 0.0:
         return 0.0
     s = sum(max(15.0, float(O_HP_) * 0.001 * float(n) + float(STRA or 0.0) * 0.001 * float(need_STRA or 0.0))
@@ -140,7 +154,10 @@ def p_residRel_LOSF(residRel: float, LOSF: float, GROF: float) -> float:
         $ifi %CropResi_IDEAG_NG% == off   p_residRel(RS,FODF,FNUT_COLS,%Y%) $ DATA(RS,"GROF",FODF,%Y%)    = p_residRel(RS,FODF,FNUT_COLS,%Y%) + DATA(RS,"LOSF",FODF,%Y%)/DATA(RS,"GROF",FODF,%Y%);
 
     In this project's notation, for a fodder output: rr' = rr + LOSF / GROF (the region's losses over its gross
-    production of the fodder). After the nutrient content of l. 180-193, so it enters the deliveries only."""
+    production of the fodder). After the nutrient content of l. 180-193, so it enters the deliveries only.
+
+    Departures from CAPRI: none.
+    """
     g = float(GROF or 0.0)
     return float(residRel or 0.0) + (float(LOSF or 0.0) / g if g else 0.0)
 
@@ -155,7 +172,10 @@ def DATA_FOUT_dep(AtmDep: float, Mineralis: float = 0.0) -> float:
              =  p_nitrBalance(RS,"AtmDep") + p_nitrBalance(RS,"Mineralis");
 
     p_nitrBalance(RS, "Mineralis") is not set in CAPRI's 2030 data (sim_ini_21730's p_nitrBalance holds Leach and
-    Denitri only), so 0."""
+    Denitri only), so 0.
+
+    Departures from CAPRI: none (p_nitrBalance Mineralis is not set in CAPRI's 2030 data, so 0 as in CAPRI).
+    """
     return float(AtmDep or 0.0) + float(Mineralis or 0.0)
 
 
@@ -174,7 +194,10 @@ def DATA_FOUT_resid(DATA_FOUT: float, DATA_FNUT: float, residRel: float) -> floa
 
     In this project's notation, for the delivery f of nutrient n (MANN of NITF, MANP of PHOF, MANK of POTF):
     DATA(a, f) = min(DATA(a, f) + DATA(a, n) x rr_n, 0.95 x DATA(a, n)), rr_n summed over the crop's main outputs
-    (residRel: that sum)."""
+    (residRel: that sum).
+
+    Departures from CAPRI: none.
+    """
     n = float(DATA_FNUT or 0.0)
     return min(float(DATA_FOUT or 0.0) + n * float(residRel or 0.0), 0.95 * n)
 
@@ -192,7 +215,10 @@ def DATA_FOUT_straw(DATA_FOUT: float, STRA: float, LOSF_STRA: float, GROF_STRA: 
         $endif.Sa3
 
     In this project's notation: DATA(a, f) + STRA_a / 1000 x LOSF(STRA) / GROF(STRA) x c(n, STRA), STRA_a the crop's
-    straw (kg/ha), c(n, STRA) the straw's nutrient content (kg per t)."""
+    straw (kg/ha), c(n, STRA) the straw's nutrient content (kg per t).
+
+    Departures from CAPRI: none.
+    """
     g = float(GROF_STRA or 0.0)
     if not g:
         return float(DATA_FOUT or 0.0)
@@ -223,7 +249,12 @@ def O_HP_yieldGrowth(O_HP_BAS: float, p_yieldGrowth: float) -> float:
     "BAS" O_HP equals the main output's yield exactly in all 7,312 region x crop rows of capri_crop_fertned_parts_2030.csv
     with a base level (checked 23 November 2026, KNOWN_ISSUES K189; the rows off 1 are animals' O_HP). The other 128
     rows, new energy crops (NECR) without a base level, have no price-driven yield in CAPRI (supply/yield_elas.gms
-    l. 30-37: cereals, oilseeds and potatoes) nor in the model. So O_HP(BAS) x y / y(BAS) = y, the model's O_HP."""
+    l. 30-37: cereals, oilseeds and potatoes) nor in the model. So O_HP(BAS) x y / y(BAS) = y, the model's O_HP.
+
+    Departures from CAPRI: in form: the base is the simulation year's O_HP at CAPRI's 2030 reference yield, not the base
+    period's; the same O_HP where CAPRI's O_HP at BAS equals the main output's yield, as it does in all 7,312 region x
+    crop rows with a base level (the docstring above).
+    """
     return float(O_HP_BAS or 0.0) * float(p_yieldGrowth or 0.0)
 
 
@@ -290,7 +321,10 @@ def p_technFact_MANN(technFact_NITF: float, DATA_MANN: float, AtmDep: float, Min
     crop's DATA(MANN) and d the deposition (plus mineralisation, not set in CAPRI's 2030 data: DATA_FOUT_dep):
     p_technFact(MANN, A) = ((1 + tf)(M - d) + d) / M - 1 = tf (M - d) / M: only the residues move with the variant's
     yield. (P2O5 and K2O keep the yield factor, l. 314-318.) Without M or DATA(NITF) the statement does not apply:
-    None (the caller keeps the factor it had)."""
+    None (the caller keeps the factor it had).
+
+    Departures from CAPRI: none.
+    """
     M = float(DATA_MANN or 0.0)
     if not M:
         return None

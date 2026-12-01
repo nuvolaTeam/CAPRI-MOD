@@ -75,7 +75,9 @@ def test_the_bounds_of_fix_est():
     assert FE.V_EstV_IO(100.0, 13, 53, "YCHI", False)[0] == 100.0 * max(0.975 ** 13, 1 - 0.3 * 13 / 53 - 1.0)
     assert FE.V_EstV_OYANI_expert(2.0, None) == (1.0, None)
     # food intake as GAMS reads it: BAST x 0.98^n + BASM (CAPRI-ERROR, kept)
-    assert FE.V_EstV_INHA(10.0, 4.0, 12, 13) == (10.0 * 0.98 ** 12 + 4.0, 10.0 * 1.02 ** 12 + 4.0)
+    assert FE.V_EstV_INHA(10.0, 4.0, 12, 13, as_coded=True) == (10.0 * 0.98 ** 12 + 4.0, 10.0 * 1.02 ** 12 + 4.0)
+    assert FE.V_EstV_INHA(10.0, 4.0, 12, 13) == (10.0 * 0.98 ** 12, 10.0 * 1.02 ** 12)        # FIX-11
+    assert FE.V_EstV_INHA(0.0, 4.0, 12, 13) == (4.0 * 0.98 ** 13, 4.0 * 1.02 ** 13)
     assert FE.V_EstV_up_TWIN("ES000000", 100.0) == 117.355 and FE.V_EstV_up_TWIN("DK000000", 1.0) is None
     assert FE.V_EstV_up_physical(("TOBA", "TOBA"), 3000.0, 9000.0) == 4500.0
     assert FE.V_EstV_up_GRAS("GRAI", True, 1000.0, 1.0e9) == 160000.0

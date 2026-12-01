@@ -181,11 +181,12 @@ class SupplyModule(RegionBuildBlock, NBalancesBlock, RegionLoopBlock, ModuleStat
             return
         m.seen.fallow_in_all_rmssup, m.seen.wintercov_in_all_rmssup, m.seen.amm_endog = scope
 
-    def set_genetics_effects(self, table: Optional[dict], settings_key: tuple) -> None:
+    def set_genetics_effects(self, table: Optional[dict], settings_key: tuple, members: Optional[dict] = None) -> None:
         """Cattle genomics at the run's technology settings (capri_mod/policy/endotech.py). Each regional model
         keeps its genomics calibration (the linear cost terms taken from the base duals) per settings, so a
         scenario compared with the baseline of the same settings uses the calibration of that baseline."""
         self.data["genetics_effects"] = table
+        self.data["supplement_members"] = members
         self.par.genetics_key = settings_key
         for region, m in self._models.items():
             store = _st.setdefault(m.par, "genet_cz_store", {})
@@ -203,6 +204,7 @@ class SupplyModule(RegionBuildBlock, NBalancesBlock, RegionLoopBlock, ModuleStat
                 cal_store[old] = (getattr(m.par, "nlp_cal", None), getattr(m.par, "nlp_base_alloc", None))
                 m.par.nlp_cal, m.par.nlp_base_alloc = cal_store.get(settings_key, (None, None))
             m.data.genetics_effects = (table or {}).get(region)
+            m.data.supplement_members = (members or {}).get(region)
             m.par.genet_cz = store.get(settings_key)
             m.par.genet_pending = None
             m.res.last_genet_z = {}
@@ -249,7 +251,7 @@ _p_rm.SupplyModule = SupplyModule
 # the refactor's split into block mixins: the mixin modules' methods see this module's names (capri_mod/utils/mixins.py)
 from capri_mod.utils.mixins import inject_names as _inject_names  # noqa: E402
 _inject_names(globals(), ["capri_mod.supply." + _m for _m in ("livestock", "fertilisation", "abatement", "policy",
-                                                              "land", "nlp", "techn_mix")]
+                                                              "land", "nlp", "techn_mix", "amm_record")]
               # and this module's parts (26 November 2026), whose code came from here
               + ["capri_mod.supply.regional_supply." + _m for _m in ("tables", "pmp_calibrator", "regional_model",
                                                                      "net_revenues", "constraints", "solve",

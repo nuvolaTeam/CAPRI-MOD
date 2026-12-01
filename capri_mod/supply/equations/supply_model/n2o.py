@@ -237,6 +237,14 @@ def GWPN2OAMM_(nh3_kt, EF4, gwp):
     return nh3_kt * M_NH3_N / M_NH3 * EF4 * M_N2O / M_N2O_N * gwp
 
 
+def GWPN2OAMM_N(n_kt, EF4, gwp):
+    r"""GWPN2OAMM_(r)'s manure term (l. 3776-3793, quoted at GWPN2OAMM_) on N, in CO2-eq: the manure N lost as NH3 and
+    NOx, sum over the stages of v_actLevl x MANN x (v_emiLoss(NH3) + v_emiLoss(NOx)) (kt N), x EF4 x 44/28 x GWP(N2O).
+    The NOx part of the term (the accounts' cascade form) and the term of the cascade's losses that the regional NLP's
+    row holds (regional_nlp/gwp_rows.py N2OMAN_rows)."""
+    return n_kt * EF4 * M_N2O / M_N2O_N * gwp
+
+
 def GWPN2OHIS_(crop_area, n2o_crop, grass_area, n2o_grass):
     r"""GWPN2OHIS_(r) (l. 3798-3815) before the idled histosols, t N2O: the crop and grassland areas (1000 ha) x their
     N2O per ha from drained organic soils (EMISCALC(N2OHIS): the organic-soil share x the climate-weighted IPCC 2013

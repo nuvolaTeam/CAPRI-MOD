@@ -84,7 +84,12 @@ def _split_terms_at_year(data: dict, year: int) -> None:
     """The intensity split tables (data["dairy_intensity"], a DataFrame per region; data["cattle_intensity"],
     {region: {key: Series}}) at `year`: each column with a "<column>_<year>" twin takes the twin's value where it has
     one (CAPRI's terms at that year's calibration point; a region without them keeps the base year's); every
-    "_<4 digits>" twin column is dropped."""
+    "_<4 digits>" twin column is dropped. A cattle split whose members' shares at `year` are missing while the table
+    has the year's columns (share_low_<year>, share_high_<year>) is dropped at `year`: one of its CAPRI activities has
+    no level at that year's point (Finland's five units, CALV:male: CAPRI's 2030 reference has no CAMF, its 2017
+    results a share of 2e-4; DEP-9's gap G4), so the members are the year's activities, as CAPRI's v_actLevl at the
+    point (before 1 December 2026 the split kept the base year's shares and the members' rations fell back to the
+    model animal's)."""
     import re as _re
     sfx = f"_{year}"
     twin = _re.compile(r".+_\d{4}$")
@@ -101,6 +106,9 @@ def _split_terms_at_year(data: dict, year: int) -> None:
         for r, keys in ci.items():
             out[r] = {}
             for k, row in keys.items():
+                if all(c + sfx in row.index for c in ("share_low", "share_high")) and \
+                        not all(row[c + sfx] == row[c + sfx] for c in ("share_low", "share_high")):
+                    continue                    # a member without a level at the year (the docstring)
                 row = row.copy()
                 for c in [c for c in row.index if str(c).endswith(sfx) and c[: -len(sfx)] in row.index]:
                     if row[c] == row[c]:
@@ -348,7 +356,8 @@ class ProjectionModule:
         The yields table was scaled, but output per head came from the base-year coefficients, so a 2030 cow
         gave 2017 milk (EU farm milk 10% below CAPRI's 2030 reference with cows 3% above). Per region and
         animal f = projected / base yield scales the output and revenue coefficients per head (dairy cows:
-        the milk part only, cull-cow beef unchanged); the ration's requirements scale with f (feed per unit
+        the milk part only, cull-cow beef unchanged), but the young animals sold, which the young-animal tables
+        carry at the year (apply_capri_prices_2030, KNOWN_ISSUES K239); the ration's requirements scale with f (feed per unit
         of output constant) except for dairy cows, whose energy, protein and dry-matter requirements follow
         breeding.gms's functions of the milk yield (manure N per head: CAPRI's of the year, project_data). Stored for the ration model as
         data["ration_scale"] = {(region, animal): (f_energy, f_protein, f_dry_matter)}."""
@@ -390,11 +399,17 @@ class ProjectionModule:
             o = sum(float(tab.at[region, c]) for c in cols[1] if c in tab.columns and pd.notna(tab.at[region, c]))
             return m / (m + o) if (m + o) > 0 else 1.0
 
+        # the young animals sold per head (in the revenue and total output per head): the young-animal tables carry
+        # the year's (apply_capri_prices_2030's data["young_output_value"]), so that part is not scaled by the yield
+        # factor (KNOWN_ISSUES K239: until 1 December 2026 it was, the year's young animals counted twice, DK000000's
+        # calves' young animals sold 11.9% above CAPRI's 2030 value)
+        yov = data.get("young_output_value") or {}
         for key in ("livestock_output_coef", "livestock_revenue_coef", "livestock_product_value_coef",
                     "livestock_output_value_coef"):
             tab = data.get(key)
             if not isinstance(tab, pd.DataFrame):
                 continue
+            yv = yov.get(key) or {}
             for a in acts:
                 if a not in tab.columns:
                     continue
@@ -406,7 +421,8 @@ class ProjectionModule:
                         f = sh * f + (1.0 - sh)
                     v = tab.at[r, a]
                     if pd.notna(v):
-                        tab.at[r, a] = float(v) * f
+                        y_ = float(yv.get((r, a), 0.0))
+                        tab.at[r, a] = (float(v) - y_) * f + y_
         for tab in (pv, bp):
             if not isinstance(tab, pd.DataFrame):
                 continue
@@ -529,10 +545,17 @@ class ProjectionModule:
 
         x_I,Y the inputs at CAPRI's 2030 start before TF_I in CAPRI's 2030 money (livestock_input_cost_2030), x_I,2017
         the 2017 ones (livestock_input_cost; at the member state's UVAP, which TOIN's regional UVAG equals to about 1e-5).
-        The input cost table's items are set to the year's (x_I,Y x TF_I / deflator). Only where both years have the
-        animal; else the 2017 cost stays. Called by project_data with CAPRI's 2030 reference as the trajectory.
-        Departures from CAPRI: the cost per head keeps TOIN's young animals and feed (the regional NLP takes the feed
-        out in CAPRI's objective form, supply.animal_cost_form; the QP keeps it)."""
+        The input cost table's items are set to the year's (x_I,Y x TF_I / deflator). The young animals bought (TOIN's
+        YOUNG) the same way at CAPRI's 2030 YANI (livestock_input_cost_2030's YOUNG: LEVL x YANI of the 2030 reference,
+        the young animals at its market solution's UVAG; no TF_I, not an input of IobjCont):
+
+            cost += YOUNG_Y / deflator - YOUNG,   YOUNG the item after the price projection (prices.py's change)
+
+        (1 December 2026, DEP-9's E4 finding: until then the 2030 cost kept 2017's YOUNG, at the young animals' input
+        UVAG, moved by the change of their output value: DK000000's bulls' TOIN 15% above CAPRI's 2030). Only where both
+        years have the animal; else the 2017 cost stays. Called by project_data with CAPRI's 2030 reference as the
+        trajectory. Departures from CAPRI: the cost per head keeps TOIN's feed (the regional NLP takes the feed out in
+        CAPRI's objective form, supply.animal_cost_form; the QP keeps it)."""
         c17, c30 = data.get("livestock_input_cost"), data.get("livestock_input_cost_2030")
         toin = data.get("livestock_cost_coef")
         if not (isinstance(c17, dict) and isinstance(c30, dict) and isinstance(toin, pd.DataFrame) and year):
@@ -549,7 +572,7 @@ class ProjectionModule:
             for a in f30.index:
                 if a not in f17.index or a not in toin.columns or not pd.notna(toin.at[reg, a]):
                     continue
-                items = [i for i in f30.columns if pd.notna(f30.at[a, i])]
+                items = [i for i in f30.columns if i != "YOUNG" and pd.notna(f30.at[a, i])]
                 new = {i: float(f30.at[a, i]) * tf / defl for i in items}
                 old = sum(float(f17.at[a, i]) for i in f17.columns
                           if i not in ("YOUNG", "FEED") and pd.notna(f17.at[a, i]))
@@ -559,6 +582,12 @@ class ProjectionModule:
                         f17.at[a, i] = float("nan")
                 for i, v in new.items():
                     f17.loc[a, i] = v
+                if "YOUNG" in f30.columns:
+                    # the young animals bought at CAPRI's 2030 YANI (none where its 2030 activities buy none)
+                    y30 = float(f30.at[a, "YOUNG"]) / defl if pd.notna(f30.at[a, "YOUNG"]) else 0.0
+                    y17 = float(f17.at[a, "YOUNG"]) if "YOUNG" in f17.columns and pd.notna(f17.at[a, "YOUNG"]) else 0.0
+                    toin.at[reg, a] = float(toin.at[reg, a]) + y30 - y17
+                    f17.loc[a, "YOUNG"] = y30
 
     @staticmethod
     def SUPBAL_outputsPerHead_Y(data: Dict, year: Optional[int], bp, pv) -> None:

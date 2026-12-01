@@ -6,7 +6,7 @@ l. 4354-4385), so this file also holds the form the supply model will take.
 
 The problem separates by region, crop, technology and aggregate (the yield factor is a sum over the aggregates, the
 cost is linear), and each cell's is convex (SlopExpo > 0 and Expon > 1 by the calibration's bounds; the linear
-fall-back's smooth form is convex), so the optimum is written from its first-order condition here (docs/CAPRI_DEPARTURES_REGISTER.md DEP-60).
+fall-back's smooth form is convex), so the optimum is written from its first-order condition here (docs/dev/CAPRI_DEPARTURES_REGISTER.md DEP-60).
 """
 from __future__ import annotations
 

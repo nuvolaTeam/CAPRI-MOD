@@ -17,19 +17,31 @@ Per region the table carries:
   - the cost parameters of the member state (miti_data_jul15: costParLin, pmpParLin = Subs0 - costParLin, pmpParSqr =
     Subs1 - Subs0), inflated to the simulation year as envind/ghgMiti.gms l. 155-158 does (p_infl^(2030 - 2017)), on
     the temporary grassland part of OFAR (x (1 - FLEG), l. 40-42), over the model's deflator(2030) (tools/lib/_money.py),
-    so in the model's (2017) money; leg_share.gms's p_fertCostGains (l. 53-73) is not in the table: the model
-    calibrates the linear term with its own value of N (DEP-30's rule).
+    so in the model's (2017) money;
+  - leg_share.gms's p_fertCostGains (l. 53-73, p_fertCostGains in leg_share.py), CAPRI's addition to pmpParLin: the N
+    need the option removes at share 1 at the member state's unit value of mineral N, with DEFR = p_nitrFact(r, ALL,
+    DEFR) as tools/build/build_pesticide_calibration_2030.py defr() recovers it from CAPRI's 2030 reference, 1 -
+    p_emiLoss(r, NETF, N, GasRunTot) (npk_region_2030.csv mine_eff of N, 1 + the reported loss over the mineral N;
+    tools/build/build_npk_balance_2030.py) and the unit value of NITF in the model's money (its uvag_eur_t) and p_technFact(r, OFAR, Yield/NITF, T)
+    (techn_fact_2030.parquet; none for OFAR at T, so 0 as in CAPRI). The regional model adds it to pmp_lin with
+    supply.fert_option_cal = "capri" (capri_mod/supply/calibration.py). Against CAPRI's 2030 reference
+    (res_greendeal_refpol_endotech_all_ini_21730.gdx, pmpParLin - pmp_lin, both in one money): 182 of the 185 regions
+    within 5e-9 relative; UKN00000 +22.6 %, FI130000 +0.52 %, FI200000 +0.50 % (KNOWN_ISSUES K234: 1 - GasRunTot,
+    othImpact and the unit value are CAPRI's there, so the difference is in D b k DEFR).
 Rows only where the option acts: othImpact > 0 (it is 0 where the member state's grassland rate is at least 0.15: EE,
 EL, HU, IT among those with the option; EL, HU and IT have no cost data either) and OFAR has data in the region.
 
 Sources: capri_data/sources/raw/capri/dat/scen/ghgtech/miti_data_jul15_p_ghgMiti.parquet (CAPRI's miti_data_jul15.gdx),
 capri_sources/reference/sets/simini_21730/mitiTech_map.csv, capri_sources/gams/fert/fertpar.gms (p_nitrFact's RALL rates,
 p_nfixRate_gras; read as build_capri_crop_n_coefs.py reads them), capri_sources/reference/simini/simini_21730 (DATA's
-FLEG share at BAS, v_cropNutNeedAddFact, p_infl), the two tables above.
+FLEG share at BAS, v_cropNutNeedAddFact, p_infl), the two tables above,
+capri_data/baselines/capri_greendeal_ref/1730/environment/npk_region_2030.csv,
+capri_data/sources/intermediate/technology/techn_fact_2030.parquet, and DEFR's inputs (build_pesticide_calibration_2030
+defr()).
 
 Output: capri_data/2017/abatement/mitigation/legsh_option.csv
     region, ms, fleg_share, nfix_rate_gras, biofix_ofar, othimpact_biofix, data_nitf_ofar, mult_fact_nitf,
-    add_fact_nitf, need_share, cost_lin_eur_ha, pmp_lin, pmp_sqr, subs0, subs1, max_share
+    add_fact_nitf, need_share, cost_lin_eur_ha, pmp_lin, pmp_sqr, subs0, subs1, max_share, fert_cost_gains
 
     python tools/build/build_legsh_option.py [--check]
 """
@@ -49,14 +61,17 @@ from paths import SOURCES, REFERENCE  # noqa: E402  (CAPRI's material outside th
 from _money import deflator                                             # noqa: E402
 from build_capri_crop_n_coefs import capri_tables, simini               # noqa: E402  (fertpar.gms's tables, DATA)
 from capri_mod.supply.equations.fertpar import p_nitrFact_BioFix        # noqa: E402
+from build_pesticide_calibration_2030 import defr                       # noqa: E402  (p_nitrFact(r, ALL, DEFR))
 from capri_mod.supply.equations.leg_share import (                     # noqa: E402
-    othImpact_BioFix_LegSh_full, LegSh_costPar, othImpact_BioFix_LegSh, NUTNED_LegSh_needShare)
+    othImpact_BioFix_LegSh_full, LegSh_costPar, othImpact_BioFix_LegSh, NUTNED_LegSh_needShare, p_fertCostGains)
 
 MITI = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "scen" / "ghgtech" / "miti_data_jul15_p_ghgMiti.parquet"
 MAP = REFERENCE / "sets" / "simini_21730" / "mitiTech_map.csv"
 SIMINI = REFERENCE / "simini" / "simini_21730"
 CROPN = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "capri_crop_n_coefs_2030.csv"
 MULT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "crop_nut_need_mult_fact_2030.csv"
+NPK = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "npk_region_2030.csv"
+TECHF = ROOT / "capri_data" / "sources" / "intermediate" / "technology" / "techn_fact_2030.parquet"
 UNITS = ROOT / "capri_data" / "codes" / "regional_units.csv"
 OUT = ROOT / "capri_data" / "2017" / "abatement" / "mitigation" / "legsh_option.csv"
 SIM, BAS = 2030, 2017
@@ -82,6 +97,13 @@ def main(check: bool = False):
     cn = cn[cn["crop"] == "OFAR"].set_index("capri_region")
     kap = pd.read_csv(MULT, float_precision="round_trip").set_index("capri_region")["x"]
     add = _addfact()
+    DEFR, spread = defr()
+    assert spread < 1e-6, spread
+    npk = pd.read_csv(NPK, float_precision="round_trip")
+    npk = npk[(npk["nutrient"] == "N") & (npk["level"] == "ru")].set_index("capri_region")
+    tf = pd.read_parquet(TECHF)
+    tf = tf[(tf["activity"] == "OFAR") & (tf["tech"] == "T")]
+    TF = {(r, w): float(x) for r, w, x in zip(tf["region"], tf["row"], tf["value"])}
     units = pd.read_csv(UNITS).set_index("region")["capri_ms"]
     bf_fleg, bf_grae = T["rall"].get("FLEG", 0.0), T["rall"].get("GRAE", 0.0)
     rows = []
@@ -91,7 +113,10 @@ def main(check: bool = False):
             continue
         g = T["nfix"].get(ms)
         g_ = float(g) if g else float(bf_grae)                       # fertpar.gms l. 295: the GRAE rate where none
-        s_ms, s_r = fleg.get(ms, 0.0), fleg.get(reg, fleg.get(ms, 0.0))
+        # the region's own DATA(r, FLEG, LEVL, BAS), 0 where CAPRI's DATA has none (leg_share.gms l. 40-43 takes
+        # DATA(RS, ...) of the region; UKN00000, FI130000, FI200000 have none in sim_ini_21730): until 30 November 2026
+        # the member state's share stood in (KNOWN_ISSUES K234)
+        s_ms, s_r = fleg.get(ms, 0.0), fleg.get(reg, 0.0)
         o = othImpact_BioFix_LegSh(othImpact_BioFix_LegSh_full(g_, s_ms, bf_fleg),
                                    p_nitrFact_BioFix("OFAR", 0.0, g, s_ms, bf_fleg, bf_grae))
         if not o > 0:
@@ -106,14 +131,19 @@ def main(check: bool = False):
                      "othimpact_biofix": o, "data_nitf_ofar": D, "mult_fact_nitf": k, "add_fact_nitf": a,
                      "need_share": NUTNED_LegSh_needShare(D, b, o, k, a),
                      "cost_lin_eur_ha": cost["costParLin"], "pmp_lin": cost["pmpParLin"], "pmp_sqr": cost["pmpParSqr"],
-                     "subs0": cost["subs0"], "subs1": cost["subs1"], "max_share": par.get((ms, "MaxShare"), 1.0)})
+                     "subs0": cost["subs0"], "subs1": cost["subs1"], "max_share": par.get((ms, "MaxShare"), 1.0),
+                     "fert_cost_gains": p_fertCostGains(D, b, o, k, DEFR[reg], 1.0 - float(npk.at[reg, "mine_eff"]),
+                                                        float(npk.at[reg, "uvag_eur_t"]), TF.get((reg, "Yield"), 0.0),
+                                                        TF.get((reg, "NITF"), 0.0))})
     out = pd.DataFrame(rows)
     print(f"legume share: {len(out)} regions in {out['ms'].nunique()} member states; othImpact median "
           f"{out['othimpact_biofix'].median():.3f}, need share median {out['need_share'].median():.4f}; "
           f"inflation x deflator {infl:.12f}")
     if check:
         old = pd.read_csv(OUT, float_precision="round_trip")
-        pd.testing.assert_frame_equal(old, out.astype(old.dtypes.to_dict()), check_exact=False, rtol=1e-12)
+        pd.testing.assert_frame_equal(old, out[old.columns].astype(old.dtypes.to_dict()), check_exact=False, rtol=1e-12)
+        if list(old.columns) != list(out.columns):
+            print("the table lacks the columns", [c for c in out.columns if c not in old.columns])
         print("unchanged:", OUT.relative_to(ROOT))
         return
     OUT.parent.mkdir(parents=True, exist_ok=True)

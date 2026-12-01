@@ -22,6 +22,9 @@ from capri_mod.settings import current as _settings   # the numerical settings
 #: used entries go beyond CAPRI_NLP_CACHE (default 64; about 6 MB each). (Sending the workers' solvers back to the main
 #: process was tried: the full run ran out of memory.)
 _SOLVERS: "OrderedDict[tuple, object]" = OrderedDict()
+#: the objective's gradient and the Lagrangian's Hessian functions per graph (CapriRegionalNLP._derivatives), shared by
+#: the solvers of one graph with different IPOPT options (the cold and the warm start's): built once per structure
+_DERIVS: "OrderedDict[str, dict]" = OrderedDict()
 #: the Lagrangian's Hessian and the rows' Jacobian per graph, for CapriRegionalNLP.response
 _SENS: "OrderedDict[str, tuple]" = OrderedDict()
 #: the objective's blocks per graph, for CapriRegionalNLP.objective_parts (built once per structure, as the solvers)
@@ -106,8 +109,17 @@ def linear_solver_options() -> dict:
     if ls == "mumps":
         if lib_:
             raise ValueError(f"supply.nlp_ipopt_library = {lib_!r} is an IPOPT without MUMPS "
-                             "(tools/solvers/build_ipopt_spral_omp.py): supply.nlp_linear_solver = \"spral\"")
+                             "(tools/solvers/build_ipopt_spral_omp.py, build_ipopt_pardiso_mkl.py): "
+                             "supply.nlp_linear_solver = \"spral\" or \"pardisomkl\" with it")
         return {}
+    if ls == "pardisomkl":
+        # Intel MKL's PARDISO (Intel's Simplified Software Licence): in an IPOPT built against MKL
+        # (tools/solvers/build_ipopt_pardiso_mkl.py), not in CasADi's (no MKL; checked 1 December 2026). Its threads:
+        # MKL's GNU OpenMP layer, the library's OpenMP as SPRAL's (capri_mod/utils/ipopt_library.py). Not CAPRI's
+        if not lib_:
+            raise ValueError("supply.nlp_linear_solver = \"pardisomkl\" needs an IPOPT built with MKL: "
+                             "supply.nlp_ipopt_library (tools/solvers/build_ipopt_pardiso_mkl.py); CasADi's has none")
+        return {"ipopt.linear_solver": "pardisomkl"}
     if ls == "spral":
         # SPRAL (BSD licence) is part of CasADi's IPOPT. CasADi 3.8.1 builds it without OpenMP: libipopt carries
         # SPRAL's omp_* stubs and no OpenMP runtime, so it runs on one thread (checked 30 October 2026); SPRAL in
@@ -119,7 +131,8 @@ def linear_solver_options() -> dict:
             _il.prepare_builtin()
         return {"ipopt.linear_solver": "spral"}
     if ls not in ("ma27", "ma57", "ma77", "ma86", "ma97"):
-        raise ValueError(f"supply.nlp_linear_solver = {ls!r}: mumps, spral, ma27, ma57, ma77, ma86 or ma97")
+        raise ValueError(f"supply.nlp_linear_solver = {ls!r}: mumps, spral, pardisomkl, ma27, ma57, ma77, ma86 or "
+                         "ma97")
     lib = str(_settings().get("supply.nlp_hsllib")).strip()
     if not lib or not os.path.isfile(lib):
         raise FileNotFoundError(f"supply.nlp_linear_solver = {ls!r} needs the HSL library: supply.nlp_hsllib = {lib!r}")

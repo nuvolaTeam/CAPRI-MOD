@@ -52,11 +52,15 @@ def landshareMrk_(v_land: Mapping[str, float], has_FRUN: bool = True, has_GRAS: 
               + (v_land(rms,"GRAS")/v_land(rms,"grslnd"))    $(DATA(rms,"GRAS","LEVL","Y")  $ sameas(cols,"GRAS") )
               + (1-(v_land(rms,"GRAS")/v_land(rms,"grslnd")) $ DATA(rms,"GRAS","LEVL","Y")) $ sameas(cols,"SHRU");
 
+    Departures from CAPRI: none. (Until 30 November 2026 SHRU was 0 for a region without DATA(rms, GRAS, LEVL, Y), where
+    CAPRI's $ applies to the GRAS ratio only and SHRU is 1; every market region has grassland at its base, so no result
+    moved.)
     """
     out = {"FRUN": (v_land["FRUN"] / v_land["CROP"]) if has_FRUN else 0.0,
            "ARAC": v_land["ARAC"] / v_land["CROP"],
            "GRAS": (v_land["GRAS"] / v_land["GRSLND"]) if has_GRAS else 0.0}
-    out["SHRU"] = (1.0 - v_land["GRAS"] / v_land["GRSLND"]) if has_GRAS else 0.0
+    # SHRU: GAMS's $ binds to the term before it, 1 - ((GRAS / grslnd) $ DATA(GRAS)), so 1 without GRAS
+    out["SHRU"] = 1.0 - ((v_land["GRAS"] / v_land["GRSLND"]) if has_GRAS else 0.0)
     return out
 
 
@@ -90,6 +94,8 @@ def bioMassPerHaMrk_(p_biomassJrc, p_sharClimLuJRC, v_landshareMrk, CLIMZONE, cl
                                               *  p_sharClimLuJRC(rms,climzone,"Shrubland")) * 44/12) $sameas(luclass,"grslnd")
 
                                                ;
+
+    Departures from CAPRI: none.
     """
     bm, sh, ls = (lambda j, cz: _g(p_biomassJrc, (j, cz))), (lambda cz, j: _g(p_sharClimLuJRC, (cz, j))), v_landshareMrk
     out = {}
@@ -132,6 +138,8 @@ def GWPCO2BIOMrkLu_(v_lucpos, v_BioHisBurMrk, LUC_fromLU_toLU1: Iterable[Tuple[s
                            +  v_BioHisBurMrk(RMS,"CO2BIO","forfor")                                      $ (    sameas(lucpos,"forfor"))
 
                           ) );
+
+    Departures from CAPRI: none.
     """
     b = lambda c: _g(v_BioHisBurMrk, ("CO2BIO", c))  # noqa: E731
     out: Dict[str, float] = {}
@@ -152,6 +160,8 @@ def GWPCO2BIOMrk_(v_CO2EquEmisMrkLu_CO2BIO: Mapping[str, float]) -> float:
                                $ p_equ_lucpos
                                )  ..
                       v_CO2EquEmisMrk(RMS,"CO2BIO") =E= SUM(reg_lu_emi(RMS,luClass1,"CO2BIO"), v_CO2EquEmisMrkLu(RMS,"CO2BIO",luClass1));
+
+    Departures from CAPRI: none.
     """
     return float(sum(float(v) for v in v_CO2EquEmisMrkLu_CO2BIO.values()))
 
@@ -173,6 +183,9 @@ def socGrslndMrk_(p_soilCarbon, v_landshareMrk, CLIMZONE):
                                   p_soilCarbon(rms,climzone,"GRAS","soc","y")   * v_landshareMrk(RMS,"GRAS")
                                 + p_soilCarbon(rms,climzone,"SHRU","soc","y")   * v_landshareMrk(RMS,"SHRU")
                                   ;
+
+    Departures from CAPRI: none in the right-hand side; the condition's DATA(rms, grslnd, LEVL, Y) is not tested (every
+    market region has grassland at its base).
     """
     return {(cz, "GRSLND"): _g(p_soilCarbon, (cz, "GRAS", "SOC")) * _g(v_landshareMrk, "GRAS")
             + _g(p_soilCarbon, (cz, "SHRU", "SOC")) * _g(v_landshareMrk, "SHRU")
@@ -215,6 +228,8 @@ def SOCFactorMrk_(p_SOCfactorJRC, p_SOCfactor_fore, v_landshareMrk, free: Iterab
 
                                 ) $sameas(luClass,"fore")
                                 ;
+
+    Departures from CAPRI: none: the pairs the caller passes are the variable's range, CAPRI's condition.
     """
     f, ls = (lambda cz, j: _g(p_SOCfactorJRC, (cz, j))), v_landshareMrk
     out = {}
@@ -305,6 +320,8 @@ def GWPCO2SOIMrkLu_(v_lucpos, v_soilCarbonMrk, v_SOCfactorMrk, p_soilCarbon, LUC
                                  )  $ (sameas(lucpos,"RESFOR") or sameas(lucpos,"RESCRP") or sameas(lucpos,"RESGRS")or
                                       sameas(lucpos,"ARTFOR") or sameas(lucpos,"ARTCRP") or sameas(lucpos,"ARTGRS"))
                           )  );
+
+    Departures from CAPRI: none.
     """
     sc = lambda cz, c: _g(v_soilCarbonMrk, (cz, c))  # noqa: E731
     fa = lambda c, cz: _g(v_SOCfactorMrk, (c, cz))  # noqa: E731
@@ -335,6 +352,8 @@ def GWPN2OSOIMrkLu_(v_CO2EquEmisMrkLu_CO2SOI: Mapping[str, float], p_CN: float) 
                            )  ..
         *
                v_CO2EquEmisMrkLu(RMS,"N2OSOI",luClass1) =E=  v_CO2EquEmisMrkLu(RMS,"CO2SOI",luClass1) / p_CN(RMS) * 12/28 * 0.01;
+
+    Departures from CAPRI: none.
     """
     return {c: float(v) / float(p_CN) * 12.0 / 28.0 * 0.01 for c, v in v_CO2EquEmisMrkLu_CO2SOI.items()}
 
@@ -363,6 +382,8 @@ def GWPCO2BURMrkLu_(v_lucpos, v_BioHisBurMrk, luc_to_luclass):
                       SUM(luc_to_luclass(lucpos,luClass1) $reg_lu_emi(RMS,lucpos,"CO2BUR") ,
                           v_lucpos(RMS,lucpos) * v_BioHisBurMrk(RMS,"CO2BUR",lucpos)
                           );
+
+    Departures from CAPRI: none.
     """
     return _burning(v_lucpos, v_BioHisBurMrk, luc_to_luclass, "CO2BUR")
 
@@ -382,6 +403,8 @@ def GWPCH4BURMrkLu_(v_lucpos, v_BioHisBurMrk, luc_to_luclass):
                       SUM(luc_to_luclass(lucpos,luClass1) $reg_lu_emi(RMS,lucpos,"CH4BUR") ,
                           v_lucpos(RMS,lucpos) * v_BioHisBurMrk(RMS,"CH4BUR",lucpos)
                           );
+
+    Departures from CAPRI: none.
     """
     return _burning(v_lucpos, v_BioHisBurMrk, luc_to_luclass, "CH4BUR")
 
@@ -400,6 +423,8 @@ def GWPN2OBURMrkLu_(v_lucpos, v_BioHisBurMrk, luc_to_luclass):
                        SUM( luc_to_luclass(lucpos,luClass1) $reg_lu_emi(RMS,lucpos,"N2OBUR") ,
                           v_lucpos(RMS,lucpos)* v_BioHisBurMrk(RMS,"N2OBUR",lucpos)
                           );
+
+    Departures from CAPRI: none.
     """
     return _burning(v_lucpos, v_BioHisBurMrk, luc_to_luclass, "N2OBUR")
 
@@ -422,6 +447,8 @@ def GWPCO2HISMrkLU_(v_land, v_BioHisBurMrk, classes=("CROP", "GRSLND")):
                           + v_land(RMS,"GRAS")   $ sameas(luCLass1, "grslnd"))
                           * v_BioHisBurMrk(RMS,"CO2HIS",luclass1)
                           ;
+
+    Departures from CAPRI: none.
     """
     area = {"CROP": _g(v_land, "CROP"), "GRSLND": _g(v_land, "GRAS")}
     return {c: area[c] * _g(v_BioHisBurMrk, ("CO2HIS", c)) for c in classes if c in area}
@@ -443,6 +470,8 @@ def GWPCH4HISMrkLU_(v_land, v_BioHisBurMrk, classes=("CROP", "GRSLND")):
                           + v_land(RMS,"GRAS")   $ sameas(luCLass1, "grslnd"))
                           * v_BioHisBurMrk(RMS,"CH4HIS",luclass1)
                           ;
+
+    Departures from CAPRI: none.
     """
     area = {"CROP": _g(v_land, "CROP"), "GRSLND": _g(v_land, "GRAS")}
     return {c: area[c] * _g(v_BioHisBurMrk, ("CH4HIS", c)) for c in classes if c in area}
@@ -463,6 +492,8 @@ def GWPglucMrkLu_(v_CO2EquEmisMrkLu: Mapping[str, Mapping[str, float]], p_globWa
                              sum(reg_lu_emi(RMS,luclass1,ghgsLulucf),
                                  v_CO2EquEmisMrkLu(RMS,ghgsLulucf,LuClass1) * p_globWarmPot(ghgsLulucf)
                              );
+
+    Departures from CAPRI: none: the gases the caller passes are reg_lu_emi's.
     """
     out: Dict[str, float] = {}
     for gas, by in v_CO2EquEmisMrkLu.items():
@@ -487,6 +518,9 @@ def glucCostPerHa_(perton, v_CO2EquEmisMrkLu_GLUC, v_land_class):
 
         *                     p_carbontax [Euro/ton CO2] * carbon [1000 ton CO2 ] = carbonperha [t CO2 / ha] * area [1000 ha]
                               p_carbonTax(RMS,"GLUC","perton") * v_CO2EquEmisMrkLu(RMS,"GLUC",luClass1) ;
+
+    Departures from CAPRI: the cost is 0 for a final class without land, where CAPRI's row (the cost times the area)
+    leaves it undetermined; otherwise none.
     """
     a = float(v_land_class)
     return float(perton) * float(v_CO2EquEmisMrkLu_GLUC) / a if a > 0 else 0.0
@@ -516,6 +550,8 @@ def rentFromProdpriceLand_glucCost(luAgrMrk, v_glucCostPerHa, p_shFstInSecMrk):
 
         $endif.spam123
                                    ;
+
+    Departures from CAPRI: none.
     """
     if luAgrMrk in ("TCRP", "FRUN"):
         return _g(v_glucCostPerHa, "CROP")
@@ -539,5 +575,7 @@ def rentForForeOlndArtif_(D_AREA, ForeOlndArtif, v_glucCostPerHa, p_shFstInSecMr
             v_rentPerHa(RMS,ForeOlndArtif) =E= DATA(RMS,ForeOlndArtif,"D_AREA","CUR")
                                             -  sum(luClass, p_shFstInSecMrk(RMS,luClass,ForeOlndArtif) * v_glucCostPerHa(RMS,luClass))
                                             ;
+
+    Departures from CAPRI: none.
     """
     return float(D_AREA) - sum(_g(p_shFstInSecMrk, (c, ForeOlndArtif)) * _g(v_glucCostPerHa, c) for c in luClass)

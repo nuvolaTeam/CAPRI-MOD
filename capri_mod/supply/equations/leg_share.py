@@ -136,3 +136,53 @@ def othImpact_CO2SEQ_LegSh(FLEG_LEVL_BAS, nfixRate_gras_MS, CALYEA_SIM, CALYEA_B
     m = max(0.75 * 0.2, g)
     return 0.4 * 20.0 / max(20.0, float(CALYEA_SIM) - float(CALYEA_BAS)) * (1.0 - float(FLEG_LEVL_BAS)) \
         * (m - g) / (m - 0.05) * M_CO2 / M_C
+
+
+def p_fertCostGains(DATA_OFAR_NITF, BioFix_OFAR, othImpact_BioFix, multFact_NITF, DEFR, GasRunTot_NETF, UVAG_NITF,
+                    technFact_Yield_T=0.0, technFact_NITF_T=0.0):
+    r"""CAPRI's gain from the mineral N the legume share saves at its maximum implementation, per ha of other arable
+    fodder (EUR/ha, the money of UVAG_NITF): the N need it removes, at the member state's unit value of mineral N, added
+    to the option's linear calibration term (pmpParLin, l. 73), so that its first-order condition at the initial
+    share 0 values the saving at that notional price.
+
+    CAPRI's GAMS (envind/leg_share.gms l. 53-73):
+
+        p_fertCostGains(RU) $ (1.-p_emiLoss(RU,"NETF","N","GasRunTot")) =
+        * N requirement (like in NUTNED_ LHS in supplu_model.gms): Difference between standard version and
+        * version with maximum implementation of mitigation measure (increased legume share in temporary grassland)
+           ((DATA(RU,"OFAR","NITF",%1)* (p_nitrFact(RU,"OFAR","BioFix") * (sum(R_RAGG(RU,MS),1. + p_ghgMiti(MS,"OFAR","LegSh","othImpact","BioFix")) - 1))
+                * v_cropNutNeedMultFact.l(RU,"NITF","T"))* p_nitrFact(RU,"ALL","DEFR")
+        *
+        *      --- increasing fertilizing needs as a function of the yield
+        *
+                   * SQRT([1.+p_technFact(RU,"OFAR","Yield","T")] $ DATA(RU,"OFAR","NITF",%1))
+        *
+        *      --- factor describing the changes in removal of nutrients
+        *          resulting from yield difference stored in TECHF
+        *
+                  *(p_technFact(RU,"OFAR","NITF","T")+1.))
+        *      --- account for emissions
+                  / (1.-p_emiLoss(RU,"NETF","N","GasRunTot"))
+        * times fertilizer cost
+                  * sum(R_RAGG(RU,MS),data(ms,"UVAG","NITF","Y") * 0.001)
+        ;
+
+        p_ghgMiti(RU,"OFAR","LegSh","BioFix","pmpParLin") = p_ghgMiti(RU,"OFAR","LegSh","BioFix","pmpParLin") + p_fertCostGains(RU);
+
+    In this project's notation, D = DATA(r, OFAR, NITF, Y) (kg N/ha), b = p_nitrFact(r, OFAR, BioFix), o the member
+    state's othImpact BioFix (sum(R_RAGG(RU, MS), 1 + o) - 1 = o), k = v_cropNutNeedMultFact(r, NITF, T), the soil
+    factor DEFR = p_nitrFact(r, ALL, DEFR), G = p_emiLoss(r, NETF, N, GasRunTot), p = DATA(ms, UVAG, NITF, Y) (EUR/t),
+    tY and tN the p_technFact of OFAR's Yield and NITF at T:
+
+        gain = D b o k DEFR SQRT(1 + tY) (1 + tN) / (1 - G) x p x 0.001
+
+    p_technFact of the average technology T is 0 in CAPRI's sim_ini_21730 (only T1 and T2 carry values), so the two
+    technology factors are 1. 0 where 1 - G is 0 (CAPRI's $). Departures from CAPRI: none (checked against CAPRI's
+    2030 reference, tools/build/build_legsh_option.py)."""
+    q = 1.0 - float(GasRunTot_NETF)
+    if q == 0.0:
+        return 0.0
+    D = float(DATA_OFAR_NITF)
+    tf_y = float(technFact_Yield_T) if D else 0.0
+    return (D * float(BioFix_OFAR) * float(othImpact_BioFix) * float(multFact_NITF) * float(DEFR)
+            * (1.0 + tf_y) ** 0.5 * (float(technFact_NITF_T) + 1.0) / q * float(UVAG_NITF) * 0.001)

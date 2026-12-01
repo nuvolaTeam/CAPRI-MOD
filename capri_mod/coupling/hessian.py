@@ -219,7 +219,21 @@ class HessianBlock:
                         + ("fert-option-relsubs0",)
                         # 23 November 2026 (DEP-14): the supply models' bulk prices as CAPRI's arm/set_prices.gms (the
                         # Laspeyres index; the code sits partly in the market package, outside supply_code_fingerprint)
-                        + ("bulk-uvag-laspeyres",))
+                        + ("bulk-uvag-laspeyres",)
+                        # 30 November 2026 (DEP-30): the fertiliser options' calibration in CAPRI's form ("capri",
+                        # the default since 30 November 2026, has the key part; "model_value" keeps the key of before);
+                        # the legume share's and the urea substitution's CAPRI form under the same setting (the same
+                        # day) changed the supply code and legsh_option.csv, whose fingerprints below mark it
+                        + ((("fert-option-cal", "capri"),)
+                           if str(_settings().get("supply.fert_option_cal")) == "capri" else ())
+                        # 30 November 2026: fertiliser timing on manure off (supply.fert_timing_manure; on, the
+                        # default, the code's fingerprint marks it)
+                        + ((("fert-timing-manure", "off"),)
+                           if not bool(_settings().get("supply.fert_timing_manure")) else ())
+                        # 1 December 2026 (DEP-9's G1): the cattle members' PMP block in CAPRI's form ("capri", the
+                        # default, has the key part; "schur" the key of before)
+                        + ((("cattle-member-pmp", "capri"),)
+                           if str(_settings().get("supply.cattle_member_pmp")) == "capri" else ()))
                    # at a scenario's state (market.hessian_scenario_iter): its young-animal and member-state milk
                    # prices too (a baseline's key is unchanged)
                    + (repr((sorted((getattr(sm.seen, "yani_price_ratio", None) or {}).items()),

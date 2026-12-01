@@ -861,10 +861,14 @@ def dgagri(T: P4, sets: Sets) -> pd.DataFrame:
 
 
 def run(gdx_dir: Path, fish_dir: Path, ref_sets: Path, pdata: pd.DataFrame, density: Dict[str, float],
-        oilequ: Dict[str, float]):
-    """The Aglink stage: (p_result DGAgri as a long table, p_aglink, the BAST values written to p_data)."""
+        oilequ: Dict[str, float], keep: Optional[dict] = None):
+    """The Aglink stage: (p_result DGAgri as a long table, p_aglink, the BAST values written to p_data). keep: a
+    dictionary that receives p_aglinkTrd (the mapping to CAPRI before the store), which estimate_eu_trade.gms reads
+    (eu_trade.estimate_eu_trade)."""
     sets = Sets(ref_sets)
     ori = read_aglink(gdx_dir, fish_dir, sets)
     p, bast = eu_data(ori, sets, pdata, density, oilequ)
     T = to_capri(p, ori, sets, pdata)
+    if keep is not None:
+        keep["p_aglinkTrd"] = T
     return dgagri(T, sets), p, bast

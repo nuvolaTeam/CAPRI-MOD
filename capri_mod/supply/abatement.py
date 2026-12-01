@@ -8,7 +8,20 @@ this module once supply_module is loaded (capri_mod.utils.mixins.inject_names); 
 from __future__ import annotations
 
 from capri_mod.supply.equations.ghgmiti import (
-    p_ghgMiti_maxShare_N2OMAN, p_ghgMiti_pmpParsqr, p_ghgMiti_pmpParsqr_saving, p_ghgMiti_QEmitt_NITR_INH)
+    p_ghgMiti_pmpParsqr, p_ghgMiti_pmpParsqr_saving, p_ghgMiti_QEmitt_NITR_INH)
+
+
+def urea_cost_money(year) -> float:
+    """The factor on the urea substitution's cost and its calibrated terms (urea_subst_option.csv, the base year's
+    money): 1, the real cost in every year (register FIX-17: CAPRI leaves the cost in the base year's money next to the
+    simulation year's prices, a clear error), or with supply.urea_cost_as_coded CAPRI's form as coded, 1 / the year's
+    money deflator (capri_mod/data/inputs.py money_deflator; the terms are linear in the cost: relSubs0, relSubs1 do not
+    depend on it, envind/ammo_tech.gms l. 2840-2977)."""
+    from capri_mod.settings import current as _settings
+    if not bool(_settings().get("supply.urea_cost_as_coded")) or year is None:
+        return 1.0
+    from capri_mod.data.inputs import money_deflator
+    return 1.0 / float(money_deflator(int(year)))
 
 
 class AbatementBlock:
@@ -125,7 +138,9 @@ class AbatementBlock:
                 continue
             techs.append({"name": str(r.technology), "m0": float(r.ini_share), "ub": float(r.max_share),
                           "k1": float(r.cost_lin_eur_ha), "lin": float(r.pmp_lin), "sqr": float(r.pmp_sqr),
-                          "subs0": float(r.subs0), "n2osyn": float(r.n2osyn)})
+                          "subs0": float(r.subs0), "n2osyn": float(r.n2osyn),
+                          # LEACHN_'s second factor (GWPN2OLEA_ rows, supply.ghg_tax_form "capri_rows")
+                          "no3slea": float(r.no3slea), "no3mlea": float(r.no3mlea)})
         return {"cols": cols, "techs": techs} if techs else None
 
     def _buff_spec(self):
@@ -285,20 +300,23 @@ class AbatementBlock:
         if ms not in opt.index:
             return None
         r = opt.loc[ms]
+        f = urea_cost_money(getattr(self.data, "sim_year", None))
         return {"m1": float(r["max_share"]), "eff": float(r["nh3_othimpact"]),
-                "c1": float(r["cost_lin_eur_t"]) + float(r["pmp_lin"]), "c2": float(r["pmp_sqr"]),
-                "subs0": float(r["subs0"])}
+                "c1": f * (float(r["cost_lin_eur_t"]) + float(r["pmp_lin"])), "c2": f * float(r["pmp_sqr"]),
+                "subs0": f * float(r["subs0"])}
 
     def _legsh_spec(self):
         """CAPRI's increased legume share in temporary grassland of this region for the NLP form (envind/leg_share.gms;
         legsh_option.csv, tools/build/build_legsh_option.py), or None: not among the run's active technologies, no data
         for the region (the option has no effect there), no OFAR column. {"col", "mix", "m1", "oi", "need_share",
-        "fix", "ydiff", "c1", "c2", "subs0", "x0"}: the share v of OFAR (v_Miti(OFAR, LegSh, BioFix)), 0 <= v <=
+        "fix", "ydiff", "c1", "c2", "subs0", "fcg", "x0"}: the share v of OFAR (v_Miti(OFAR, LegSh, BioFix)), 0 <= v <=
         MaxShare; othImpact BioFix (the member state's, l. 33-47); the part of OFAR's N need in NUTNED_ it removes at
         v = 1; OFAR's fixation per 1000 ha at this solve's yields (e_BIOFIX, t N: the accounts' unit balance, as the
         N-surplus row's coefficients) and the technology mix column's factor on it (p_technFact(NITF, T1) -
         p_technFact(NITF, T2), which fertned.gms l. 205-206 sets to the main output's, techn_mix_2030.csv yield_diff);
-        the cost per ha of OFAR, costParLin + pmpParLin (Subs0 at v = 0) and pmpParSqr (l. 40-42); OFAR's base level."""
+        the cost per ha of OFAR, costParLin + pmpParLin (Subs0 at v = 0) and pmpParSqr (l. 40-42); CAPRI's
+        p_fertCostGains (l. 53-73, per ha of OFAR), which the calibration adds to the linear term with
+        supply.fert_option_cal = "capri" (regional_nlp/calibration.py); OFAR's base level."""
         act_ = active_technologies()
         if act_ is not None and "LEGSH" not in act_:
             return None
@@ -326,7 +344,8 @@ class AbatementBlock:
         return {"col": j, "mix": kz, "m1": float(r["max_share"]), "oi": float(r["othimpact_biofix"]),
                 "need_share": float(r["need_share"]), "fix": fix, "ydiff": ydiff,
                 "c1": float(r["cost_lin_eur_ha"]) + float(r["pmp_lin"]), "c2": float(r["pmp_sqr"]),
-                "subs0": float(r["subs0"]), "x0": float(xb.get("OFAR", 0.0) or 0.0)}
+                "subs0": float(r["subs0"]), "fcg": float(r["fert_cost_gains"]),
+                "x0": float(xb.get("OFAR", 0.0) or 0.0)}
 
     def _supp_fat_spec(self):
         """CAPRI's ration fat limit with linseed for the NLP form (SupplementPerc_, supply/supply_model.gms l. 608-633;
@@ -394,6 +413,14 @@ class AbatementBlock:
             sc = {a: self._amm_scale(ss, float(man_d.get(a, 0.0) or 0.0), float(nh3.get(a, 0.0) or 0.0))
                   for a, ss in subs.items() if a in self.acts}
             out["amm"] = {"techs": techs, "subs": subs, "sc": sc, "wc": self._winter_cover_shares()}
+            if (self._gwp_rows_on() and float(getattr(self.seen, "ghg_tax", 0.0) or 0.0) > 0
+                    and str(_settings().get("environment.manure_n_form")) == "cascade"):
+                # the animals whose manure N2O and indirect N2O are CAPRI's rows in the NLP (supply.ghg_tax_form
+                # "capri_rows"; regional_nlp/gwp_rows.py N2OMAN_rows): every sub-activity with the cascade's data, as
+                # the accounts' cascade form (environment.manure_n_form "cascade") counts them
+                from capri_mod.supply import ammonia_techs as _at_r
+                out["amm"]["man_rows"] = sorted(a for a, ss in subs.items() if float(sc.get(a, 0.0) or 0.0) > 0 and ss
+                                                and all(_at_r.cascade_data(s_) is not None for s_ in ss))
         _tl = getattr(self.seen, "fert_techs_all", None) or []
         if _tl:
             ft = [(nm_, nmin_, a_, b_, smx_) for (nm_, nmin_, a_, b_, s0_, smx_) in _tl]
@@ -401,19 +428,15 @@ class AbatementBlock:
             cr = [(list(self.acts).index(c_), v_) for c_, v_ in mr.items() if c_ in self.acts and v_ > 0]
             if ft and cr:
                 out["fert_tech"] = {"crops": cr, "techs": ft, "ecap": fert_efficiency_cap(self.data.region_id),
-                                    "emical": dict(getattr(self.seen, "fert_techs_emical", None) or {})}
+                                    "emical": dict(getattr(self.seen, "fert_techs_emical", None) or {}),
+                                    "beta_capri": dict(getattr(self.seen, "fert_techs_beta", None) or {})}
         _cq = self._co2seq_spec(out)
         if _cq is not None:
             out["co2seq"] = _cq
         if self._ni_inside():
-            nip = self._manure_inhibitor_params()
-            if nip is not None:
-                al = list(self.acts)
-                out["mni"] = {"w": [(al.index(a_), float(m_)) for a_, m_ in nip["man_d"].items()
-                                    if a_ in self.acts and float(m_ or 0.0) > 0],
-                              "nman": float(nip["nman"]), "smax": nip["smax"], "S0": nip["S0"], "slope": nip["slope"],
-                              "vtax": nip["v_tax"]}
-                self.ev.nlp_nip = nip
+            # the options on applied manure: the inhibitor on manure (mni) and fertiliser timing on manure (mto),
+            # manure_timing.py
+            self._nlp_manure_options_spec(out)
         return out
 
     def _nlp_tax_terms(self, tax, c, abat):
@@ -436,8 +459,9 @@ class AbatementBlock:
         # MITERRA on 27 October, KNOWN_ISSUES K107)
         dn_, dv_ = self._mineral_n2o_parts()
         ef_d, ef_v = dn_ * k, dv_ * k
-        out = {"d": tax * ef_d / 1000.0, "v": tax * ef_v / 1000.0, "nitr": None,
-               "l": tax * self._ef_mineral_lea() / 1000.0}
+        # (with CAPRI's GWPN2OLEA_ row in the NLP the purchases' and the manure trade's leaching N2O is the row's)
+        ef_l = 0.0 if self._lea_row_on(abat) else self._ef_mineral_lea()
+        out = {"d": tax * ef_d / 1000.0, "v": tax * ef_v / 1000.0, "nitr": None, "l": tax * ef_l / 1000.0}
         l2 = fert_side_value(self.data.region_id, "NITR_INH", "N2OSYN")
         l3 = fert_side_value(self.data.region_id, "NITR_INH", "NH3SYN")
         if l2 is not None and l3 is not None:
@@ -445,8 +469,7 @@ class AbatementBlock:
         c = np.asarray(c, float).copy()
         pc = getattr(self.ev, "pool_cols", None) or []
         if len(pc) == 2:
-            g_ = tax * float(getattr(self.ev, "pool_avail", 0.0) or 0.0) * (self._ef_mineral_n2o() + self._ef_mineral_lea()) \
-                / 1000.0
+            g_ = tax * float(getattr(self.ev, "pool_avail", 0.0) or 0.0) * (self._ef_mineral_n2o() + ef_l) / 1000.0
             if pc[0] < len(c):
                 c[pc[0]] -= g_                       # export: paid the mineral N it was taken to buy
             if pc[1] < len(c):
@@ -591,56 +614,6 @@ class AbatementBlock:
         w1 = float(cv["req"]) / float(cv["uaa"]) if cv and float(cv.get("uaa", 0.0) or 0.0) > 0 else w0
         return w0, w1
 
-    def _amm_record(self, shares: dict):
-        """Accounts for given shares {(animal, sub): {tech: share}} (missing: base shares):
-        N relief and NH3 saved per activity unit, extra cost per unit, reported shares (share
-        of the animal's units) and the shares for the next linearisation."""
-        from capri_mod.supply import ammonia_techs as _at
-        self.ev.animal_n_relief, self.res.animal_nh3_saved, self.res.manure_tech_shares = {}, {}, {}
-        self.res.animal_n_kept = {}
-        self.res.amm_subs = {}
-        self.ev.amm_cost = {}
-        ctx = self._amm_context()
-        if ctx is None:               # no N balance this solve: base shares, for reporting
-            for a, subs in self._manure_techs().items():
-                if a in self.acts:
-                    for s in subs:
-                        for t in s["techs"]:
-                            k = (a, t["tech"])
-                            self.res.manure_tech_shares[k] = self.res.manure_tech_shares.get(k, 0.0) + s["w"] * t["ini"]
-            return
-        techs, man_d, nh3, sub = ctx
-        wc0, wc1 = self._winter_cover_shares()
-        last = {}
-        for a, subs in techs.items():
-            mN, f = float(man_d.get(a, 0.0) or 0.0), float(nh3.get(a, 0.0) or 0.0)
-            if a not in self.acts or mN <= 0 or f <= 0:
-                continue
-            sc = self._amm_scale(subs, mN, f)
-            saved = cost = nh3s = 0.0
-            for s in subs:
-                ini = _at.initial(s)
-                sh = dict(ini); sh.update(shares.get((a, s["key"]), {}))
-                last[(a, s["key"])] = sh
-                # the income report's accounting cost (CAPRI's costParLin, costParSqr at the sub-activity's shares)
-                self.res.amm_subs[(a, s["key"])] = {
-                    "w": float(s["w"]), "stock": float(s["stock"]),
-                    "techs": {t["tech"]: (float(sh[t["tech"]]), float(t["k1"]), float(t.get("k2", 0.0)),
-                                          float(t.get("rev", 0.0))) for t in s["techs"]}}
-                # N kept in the manure (CAPRI's GasRunTot through the cascade) and the NH3 part of it
-                saved += s["w"] * sc * s["mrel"] * (_at.loss(s, ini, wc0) - _at.loss(s, sh, wc1))
-                nh3s += s["w"] * sc * s["mrel"] * (_at.nh3(s, ini, wc0) - _at.nh3(s, sh, wc1))
-                cost += s["w"] * s["stock"] * _at.cost(s, sh)
-                for t in s["techs"]:
-                    k = (a, t["tech"])
-                    self.res.manure_tech_shares[k] = self.res.manure_tech_shares.get(k, 0.0) + s["w"] * sh[t["tech"]]
-            if abs(saved) > 0 or abs(nh3s) > 0:
-                self.ev.animal_n_relief[a] = sub * saved
-                self.res.animal_n_kept[a] = saved
-                self.res.animal_nh3_saved[a] = nh3s
-            self.ev.amm_cost[a] = cost
-        self.sv.amm_last = last
-
     def _apply_manure_techs(self, lam: float):
         """CAPRI's ammonia technologies, adopted under the N shadow price
         (docs/MITIGATION_IN_SUPPLY.md; CAPRI ammo_tech.gms + supply_model.gms).
@@ -717,10 +690,11 @@ class AbatementBlock:
         """Inhibitors on manure as a decision of the regional model (no N-price search)."""
         return self._techs_inside()
 
-    def _manure_inhibitor_params(self):
+    def _manure_inhibitor_params(self, rows_acts=(), in_cascade=False):
         """The parameters of CAPRI's inhibitor on manure for this region (see _apply_manure_inhibitor), or None:
         sub, nman, smax, S0, slope (EUR per t of manure N), app_nh3 (t NH3-N per activity unit at full adoption),
-        v_tax (EUR per t of manure N treated), man_d (t manure N per activity unit)."""
+        v_tax (EUR per t of manure N treated), man_d (t manure N per activity unit). rows_acts: the animals whose
+        application N2O is the NLP's row (supply.ghg_tax_form "capri_rows"), left out of v_tax's N2OAPP part."""
         tax = float(getattr(self.seen, "ghg_tax", 0.0) or 0.0)
         # national entry (fert_options_jul15.csv is keyed by CAPRI codes)
         _ms = capri_ms(self.data.region_id)
@@ -752,20 +726,20 @@ class AbatementBlock:
             nman = othImpact_NMAN_restMitFert(nman, x, param("OVERFERT_MARKUP"), _av, param("P_FERT_EFF_COR"))
             if nman <= 0:
                 return
-        # maximum share: manure N not dropped on pasture (grazing shares of the ammonia data)
+        # maximum share: manure N not dropped on pasture (grazing shares of the ammonia data; manure_timing.py)
         base = self._base_levels()
-        tot = graz = 0.0
-        for a, subs in techs.items():
-            if a not in self.acts:
-                continue
-            mn = float(man_d.get(a, 0.0) or 0.0) * float(base.get(a, 0.0) or 0.0)
-            g = sum(s_["w"] * s_["g"] for s_ in subs)
-            tot += mn; graz += mn * g
-        smax = p_ghgMiti_maxShare_N2OMAN(graz, tot)
+        smax = self._manure_max_share(techs, man_d)
         if smax <= 0:
             return
         r0, r1 = param("MITI_RELSUBS0"), param("MITI_RELSUBS1")              # ghgMiti.gms l. 885-887, 904-906
         S0, slope = r0 * k1, p_ghgMiti_pmpParsqr(k1, r1, r0, smax, 0.0)
+        # CAPRI's linear term in its own form (supply.fert_option_cal "capri"; envind/ghgMiti.gms l. 1061-1071):
+        # pmpParlin_fertTechNoSD with NMAN and p_manureShadVal at IniShare 0, as the increment over S0
+        _pf0 = SupplyModule._nitf_price_ms(_ms)
+        beta_capri = None
+        if _pf0 and _av is not None:
+            from capri_mod.supply.equations.ghgmiti import pmpParlin_fertTechNoSD
+            beta_capri = pmpParlin_fertTechNoSD(k1, r0, slope, 0.0, nman, p_manureShadVal(_pf0, _av)) - k1 * (r0 - 1.0)
         if SupplyModule.fert_slope_with_saving:
             # CAPRI's pmpParSqr of the inhibitor on manure (envind/ghgMiti.gms l. 1036-1050), as the mineral options'
             # (_fert_techs, the same switch): + nmE x p_manureShadVal x ((1 + nmE m1)^-2 - (1 + nmE m0)^-2) / (m1 - m0),
@@ -792,56 +766,79 @@ class AbatementBlock:
                                                                     self._winter_cover_shares()[1])
                           for s_ in subs)
                 app_nh3[a] = f_app * app
-        v_tax = self._manure_inhibitor_tax_value(tax, sub, nman, man_d, app_nh3, base) if tax > 0 else 0.0
+        v_tax = (self._manure_inhibitor_tax_value(tax, sub, nman, man_d, app_nh3, base, rows_acts, in_cascade)
+                 if tax > 0 else 0.0)
         return {"sub": sub, "nman": nman, "smax": smax, "S0": S0, "slope": slope, "app_nh3": app_nh3,
-                "v_tax": v_tax, "man_d": man_d}
+                "v_tax": v_tax, "man_d": man_d, "beta_capri": beta_capri}
 
-    def _manure_inhibitor_tax_value(self, tax, sub, nman, man_d, app_nh3, base) -> float:
+    def _manure_inhibitor_tax_value(self, tax, sub, nman, man_d, app_nh3, base, rows_acts=(), in_cascade=False) -> float:
         """CAPRI's emission tax on inhibitors on manure (the inhibitors on manure under the emission tax): EUR per t of manure N treated, the tax on the
         emissions it saves, as the accounts count them - (1) the mineral N it displaces (sub x NMAN per t) at the soil
         N2O factor; (2) application N2O x CAPRI's literature effect N2OAPP (EnvironmentalModule: fa x (1 - share x
         lit)), from the animals' application factor per t of excreted N; less (3) the indirect N2O of the extra
         application NH3 (NH3APP). Weighted over the region's animals by their base manure N (REGISTERED: weights and the
-        ammonia cascade multiplier on application N2O held at base)."""
+        ammonia cascade multiplier on application N2O held at base). The application factor: with the accounts on CAPRI's
+        loss cascade (environment.manure_n_form "cascade") the cascade's L(N2O, Appl) at the initial option shares, as
+        the accounts count it (until 29 November 2026 the reference shares' f_app, CAPRI's 2017 items, also in the
+        cascade form); else f_app. rows_acts: the animals whose application N2O is the NLP's own row
+        (supply.ghg_tax_form "capri_rows"), left out of (2). in_cascade: the regional NLP takes the options on applied
+        manure in its loss cascade (manure_timing.py, since 30 November 2026): (3) is then the cascade's (the NH3 kept,
+        regional_nlp/abatement.py) and left out here, and (2) takes CAPRI's othImpact 1 - (1 - lit)(1 + NMAN)."""
         from capri_mod.environmental.environmental_module import EF_SOIL_N2O_INDIRECT, GWP_N2O
         env_ = getattr(self.seen, "env_for_surplus", None)
         k = M_N2O / M_N2O_N * GWP_N2O
         v = sub * nman * self._ef_mineral_n2o()
         lit2 = fert_side_value(self.data.region_id, "NITR_INH_MAN", "N2OAPP")
         tot = n2o = nh3x = 0.0
+        csh = None
+        if lit2 and env_ is not None and str(_settings().get("environment.manure_n_form")) == "cascade":
+            csh = env_.manure_cascade_shares(self.data.region_id, base, None, initial=True) or {}
         for a in self.acts:
             mN = float(man_d.get(a, 0.0) or 0.0); x = float(base.get(a, 0.0) or 0.0)
             if mN <= 0 or x <= 0:
                 continue
             tot += mN * x
             nh3x += float(app_nh3.get(a, 0.0)) * x
-            if lit2 and env_ is not None:
+            if lit2 and env_ is not None and a not in rows_acts:      # (rows_acts: in the NLP's N2OAPP row)
                 try:
                     mf = env_._manure_n2o_factor(self.data.region_id, a)
                     ex = float(env_._n_excretion(self.data.region_id, a))          # kg N per head = t per 1000 heads
                 except Exception:
                     mf, ex = None, 0.0
-                if mf is not None:
-                    n2o += float(mf[1]) * ex * x
+                f_app = (csh[a][("N2O", "Appl")] if csh is not None and a in csh
+                         else (float(mf[1]) if mf is not None else None))
+                if f_app is not None:
+                    n2o += float(f_app) * ex * x
         if tot <= 0:
             return 0.0
+        if in_cascade and lit2:
+            from capri_mod.supply.n_leaching import fert_effect
+            lit2 = fert_effect(lit2, nman)
         v += (float(lit2 or 0.0) * n2o / tot) * k
-        v -= (nh3x / tot) * EF_SOIL_N2O_INDIRECT * k
+        if not in_cascade:
+            v -= (nh3x / tot) * EF_SOIL_N2O_INDIRECT * k
         return tax * v
 
     # ------------------------------------------------------------------------------------------
     # CAPRI's emission tax (ghgTax, the retirement of the post-solve modules; capri_mod/supply/ghg_tax.py): EUR per t CO2-eq times each
     # column's emission per unit at the baseline; set by CAPRIModel (ghg_tax, ghg_coef) for EU regions
     # ------------------------------------------------------------------------------------------
+    def _gwp_rows_on(self) -> bool:
+        """CAPRI's GWP rows in the regional NLP (supply.ghg_tax_form "capri_rows", regional_nlp/gwp_rows.py): the rows
+        there price their emissions, the per-unit coefficients carry the rest."""
+        return str(_settings().get("supply.ghg_tax_form")) == "capri_rows"
+
     def _ghg_cost(self, kind, key=None) -> float:
         tax = float(getattr(self.seen, "ghg_tax", 0.0) or 0.0)
         co = getattr(self.seen, "ghg_coef", None)
         if tax <= 0 or not co:
             return 0.0
         v = co.get(kind)
+        e = (co.get("ent") or {}).get(kind) if self._gwp_rows_on() else None
         if key is not None:
             v = (v or {}).get(key, 0.0)
-        return tax * float(v or 0.0)
+            e = (e or {}).get(key, 0.0) if isinstance(e, dict) else None
+        return tax * (float(v or 0.0) - float(e or 0.0))
 
     def _apply_ghg_tax(self) -> None:
         """Activities: net revenue - tax x emission per ha or head (CAPRI's objective term)."""
@@ -856,9 +853,14 @@ class AbatementBlock:
         co = getattr(self.seen, "ghg_coef", None)
         if tax <= 0 or not co:
             return
+        rows = self._gwp_rows_on()
+        ent = (co.get("ent") or {}).get("act") or {}
+        fixed = co.get("fixed_ent") or {}
         for a, e in (co.get("act") or {}).items():
             if a in self.net_revenues.index:
-                d = tax * float(e)
+                # with CAPRI's GWP rows the enteric CH4 is the NLP's GWPCH4ENT_ (its part of the coefficient and the
+                # fixed feeds' CH4 per head out)
+                d = tax * (float(e) - ((float(ent.get(a, 0.0)) + float(fixed.get(a, 0.0))) if rows else 0.0))
                 self.net_revenues[a] = float(self.net_revenues[a]) - d
                 self.ev.ghg_applied[a] = d
 
@@ -866,7 +868,7 @@ class AbatementBlock:
         """Flexible feeds: tax x emission per t fed, in the regional objective's EUR/kg units ({(animal, feed)})."""
         tax = float(getattr(self.seen, "ghg_tax", 0.0) or 0.0)
         co = getattr(self.seen, "ghg_coef", None)
-        if tax <= 0 or not co or not co.get("feed"):
+        if tax <= 0 or not co or not co.get("feed") or self._gwp_rows_on():
             return None
         return {k: tax * float(e) / 1000.0 for k, e in co["feed"].items()}
 

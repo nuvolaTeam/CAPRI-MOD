@@ -14,6 +14,85 @@ from capri_mod.supply.regional_nlp.feed_terms import _AtP, _feed_scale, calibrat
 
 
 class ProblemBlock:
+    def _lea_row(self, spec, gw, X, y, obj, act_idx):
+        """CAPRI's GWPN2OLEA_ row in the NLP (supply.ghg_tax_form "capri_rows"; gwp_rows.GWPN2OLEA_rows), its inputs from
+        the blocks built before it: the N bought P and the manure applied E (the fertilisation block, v_netPutQuant and
+        v_ManureNPK), the mineral N's cascade at the fertiliser options (fertilisation.py _netf_eff, else the base
+        cascade), the manure's cascade per sub-activity (N2OMAN_rows' terms), the crops' columns (the spec's "lea"
+        crops; the pesticide module's yield factor, the legume share on OFAR's fixation), the winter cover crops' BioFix
+        N (catc_n), the winter cover, the inhibitors' and the tillage options' shares. The objective takes tax x (row -
+        the coefficients' part of it); self._gwp["N2OLEA"] the row (t CO2-eq), self._lea_parts its terms (t N) and L."""
+        from capri_mod.supply.equations.supply_model import n_flow as _nf
+        from capri_mod.supply.regional_nlp.gwp_rows import GWPN2OLEA_rows
+        pv = self._pv
+        if (getattr(self, "_gb_z", None) or {}).get("biochar") is not None or spec.get("biod"):
+            raise NotImplementedError("GWPN2OLEA_'s row: biochar's and the landscape features' terms of LEACHN_'s second "
+                                      "factor are not in it (their switches are off in CAPRI's Green Deal group and its "
+                                      "carbon-tax files)")
+        lea, d, fb = gw["lea"], self._man_rows_data, self.fert["N"]
+        P = X[fb["off_P"]] * pv(float(fb["Pscale"]))
+        L1, _ = getattr(self, "netf_L", (None, None)) or (None, None)
+        if L1 is None:
+            nd_ = ((spec.get("npk") or {}).get("nutrients") or {}).get("N") or {}
+            nf_ = nd_.get("netf") or {}
+            if not nf_:
+                return obj
+            L1 = _nf.netf(nf_["fr"], float(nf_["run_surf"]))
+        netf = {"RunTot": L1["RunTot"], "GasRunTot": L1["GasRunTot"], "N2O": L1["N2O"]}
+        F = mann = dep = res = fix = 0
+        ls_ = getattr(self, "_legsh", None)
+        for j, s_, dh, mn, fx in lea["crops"]:
+            yj = y[int(j)]
+            F, mann, dep, res = F + pv(s_) * yj, mann + pv(mn) * yj, dep + pv(dh) * yj, res + pv(mn - dh) * yj
+            ft_ = pv(fx) * yj
+            if ls_ is not None and int(j) == int(ls_["col"]):
+                ft_ = ft_ * (1 + pv(float(ls_["oi"])) * ls_["v"])        # (1 + othImpact BioFix x v_Miti(LegSh))
+            fix = fix + ft_
+            pd_ = self.pest_dev(int(j), 0.0) if getattr(self, "_pest_pre", None) else None
+            if pd_ is not None:
+                # the pesticide module's yield factor on the residues' and the fixation's terms (l. 3881-3904)
+                mann, res, fix = mann + pv(mn - dh) * pd_, res + pv(mn - dh) * pd_, fix + pv(fx) * pd_
+        till = None
+        if getattr(self, "_till_z", None) is not None:
+            zt, _, T_ = self._till_z
+            till = (sum(pv(float(t["no3slea"])) * zt[k] for k, t in enumerate(T_)),
+                    sum(pv(float(t["no3mlea"])) * zt[k] for k, t in enumerate(T_)),
+                    sum(float(t["no3slea"]) * float(t["m0"]) for t in T_),
+                    sum(float(t["no3mlea"]) * float(t["m0"]) for t in T_))
+        phi_ni = (getattr(self, "_fert_phi", None) or {}).get("NITR_INH")
+        sh = {"wc": d["wc"], "s_nim": d["s_ni"], "s_ni": phi_ni[0] if phi_ni else 0.0, "till": till,
+              "man_mlea": d.get("man_mlea")}
+        # the crops' sums as auxiliary variables (regional_nlp/aux_vars.py: the row's products among a few variables,
+        # a sparse Hessian; the same row), and the manure sums and the leaching share inside GWPN2OLEA_rows
+        ax = self._aux
+        crop_ = {"F": ax(F, "lea_F"), "mann": ax(mann, "lea_mann"), "dep": ax(dep, "lea_dep"), "res": ax(res, "lea_res"),
+                 "fix": ax(fix, "lea_fix")}
+        # (the manure applied, the mineral N's cascade and the options on applied manure's NO3MLEA sum enter the
+        # leaching share in ratios: as variables, the share's own row stays sparse)
+        netf_ = {k_: ax(v_, "lea_netf_" + k_) for k_, v_ in netf.items()}
+        if sh.get("man_mlea") is not None:
+            sh = dict(sh, man_mlea=ax(sh["man_mlea"], "lea_man_mlea"))
+        row, parts, L, diag = GWPN2OLEA_rows(self._man_terms, dict(lea, wc0=d.get("wc0", 0.0)), P, netf_,
+                                       ax(fb["E"], "lea_E"), crop_, getattr(self, "catc_n", None), sh, pv, aux=ax)
+        self._gwp["N2OLEA"], self._lea_parts = row, (parts, L)
+        # its terms (t N) and L at the solution beside it (the supply result's gwp_rows, kt: x 1000 here)
+        for k_, v_ in parts.items():
+            self._gwp[f"N2OLEA_{k_}"] = v_ * 1.0
+        self._gwp["N2OLEA_share"] = L * 1000.0
+        self._gwp["N2OLEA_F"] = diag["F"] * 1000.0
+        self._gwp["N2OLEA_bhous"], self._gwp["N2OLEA_dman"] = diag["b_hous"] * 1.0, diag["d_man"] * 1.0
+        tax_ = float(gw.get("tax", 0.0) or 0.0)
+        if tax_ > 0:
+            adj = 0
+            for a, part_ in (lea.get("act") or {}).items():
+                if a in act_idx and part_:
+                    adj = adj + pv(1000.0 * float(part_)) * y[act_idx[a]]
+            for j_, part_ in lea.get("split") or []:
+                if part_:
+                    adj = adj + pv(1000.0 * float(part_)) * y[int(j_)]
+            obj = obj + pv(tax_ / 1000.0) * (row - adj)
+        return obj
+
     """CapriRegionalNLP's data parameters (_pv, _lin, _pmat) and constructor."""
 
     # ---------------- data values as parameters (solver cache) ----------------
@@ -130,6 +209,13 @@ class ProblemBlock:
                 s_h = max(abs(float(sum(float(v_) * float(xb[int(c_)]) for c_, v_ in units[k_u][2]))), 1.0)
                 self.mem_h[k_u] = (i_, s_h)
                 hx_mem[k_u] = self._hm[i_] * self._pv(s_h)
+        self._hx_mem = hx_mem
+        # CAPRI's feed supplements per member (supply.supplements_per_member, register DEP-53): the members' shares
+        # (regional_nlp/supplement_members.py), before the rows they enter
+        self._suppm_init(spec)
+        # CAPRI's ammonia options and anaerobic digestion on the members' herds (supply.amm_member_herds,
+        # regional_nlp/amm_members.py)
+        self._amm_members_init(spec)
         # the pesticide module's applications and yield factors (supply.pest_disagg "agg5"), before the rows they enter
         self._pest_terms(spec, y)
 
@@ -187,6 +273,28 @@ class ProblemBlock:
             Fv = FEDUSE_(herds, fhv)                           # t
             obj = obj + ca.sum1(QUADRF_(Fv, self._pv(lin_c), self._pv(half_s), fhv))
             F = [Fv[k] for k in range(nf)]
+        # CAPRI's GWP rows (supply.ghg_tax_form "capri_rows"; regional_nlp/gwp_rows.py): the emission tax on the
+        # region's emissions as the NLP's own expressions, t CO2-eq; the per-unit coefficients carry the rest
+        self._gwp = {}
+        gw = spec.get("gwp_rows")
+        if gw:
+            from capri_mod.supply.regional_nlp.gwp_rows import CH4ENT_rows
+            hx_all = {k_u: (hx_mem[k_u] if k_u in hx_mem else self._lin(y, pairs))
+                      for k_u, (a_, r_, pairs) in units.items()}
+            self._gwp["CH4ENT"] = CH4ENT_rows(gw.get("ent") or {}, units, feeds, F, y, act_idx,
+                                              lambda u_: hx_all[u_], self._pv, unit_opts=self.suppm_unit_opts())
+            tax_ = float(gw.get("tax", 0.0) or 0.0)
+            if tax_ > 0:
+                obj = obj + self._pv(tax_ / 1000.0) * sum(self._gwp.values())   # EUR per t x t / 1000
+        _smc = self.suppm_columns_ghg()
+        if _smc:
+            # the animals' supplement columns tied to the members' shares: their own PMP terms out (the members' shares
+            # carry CAPRI's cost per MAACT), their emission tax part per head adopting kept
+            Q = Q.copy()
+            for col_, g_ in _smc.items():
+                q0[col_] = g_
+                Q[col_, :] = 0.0
+                Q[:, col_] = 0.0
         if spec.get("dq") is not None:
             q0 = q0 + np.asarray(spec["dq"], float)            # the base calibration's linear terms (calibrate())
         Qs = 0.5 * (Q + Q.T)
@@ -254,6 +362,11 @@ class ProblemBlock:
         for jx in range(n0):
             if lbx[jx] > ubx[jx]:
                 mid = 0.5 * (lbx[jx] + ubx[jx]); lbx[jx] = ubx[jx] = mid
+        # the supplement columns tied to the members' shares are bounded by the tie (z = sum s_m h_m >= 0, the shares
+        # and herds at their bounds): their own lower bound (genet_z_*_lo) would carry, with the shares', the same
+        # margin at zero, and the split between the two multipliers would be undetermined
+        for jx in self.suppm_columns_ghg():
+            lbx[int(jx)] = -np.inf
         # pairs of opposite rows -> one ranged row
         used = set(bound_rows)
         pairs = {}                                         # upper row -> lower row
@@ -268,7 +381,7 @@ class ProblemBlock:
                     break
         self._A, self._b = A, b
         g_rows, lbg, ubg, gmap = [], [], [], []           # gmap: (kind, rows, scale)
-        drop = set(spec.get("drop_labels") or ())
+        drop = set(spec.get("drop_labels") or ()) | self.suppm_drop_labels()
         self.dropped = [labels[i] for i in range(m_A) if labels[i] in drop]
         keep_rows = [i for i in range(m_A)
                      if not (i in bound_rows or (i in used and i not in pairs) or labels[i] in drop)]
@@ -341,7 +454,10 @@ class ProblemBlock:
                 # effect x share: the row is the member's per-head supply over its requirement on the animal's herd X
                 # (variable-bounded), REQSE_split(sup_m, X, 1 / X0, d z / (R X0)), well posed where the member's
                 # herd x_m reaches zero (on x_m an option's change per head would grow without bound)
-                exs = [(c_, d_) for c_, d_ in (exs or []) if int(c_) not in split_c]
+                # (and with the supplements per member, the animal's supplement columns: the member's own shares act on
+                # its row, REQSE_supplements below)
+                _smc_a = (getattr(self, "suppm", None) or {}).get("cols", {}).get(a, set())
+                exs = [(c_, d_) for c_, d_ in (exs or []) if int(c_) not in split_c and int(c_) not in _smc_a]
                 herd = y[act_idx[a]]
             for nut, vec in (("E", r.e), ("P", r.cp)):
                 R = float(vec @ r.x0)
@@ -353,6 +469,8 @@ class ProblemBlock:
                 sup = REQSE_(ca.dot(self._pv(cf), fhv[ks]) if len(ks) > 1
                              else (self._pv(cf[0]) * fh[ks[0]] if ks else 0),
                              self._pv(float(vec[fixed] @ r.x0[fixed]) / R))
+                if k_u != a:
+                    sup = self.suppm_req(k_u, nut, sup)        # the member's supplements (per head)
                 dz = [(int(col_), float(d_[nut])) for col_, d_ in (exs or []) if nut in d_ and float(d_[nut]) != 0.0]
                 if dz:
                     # with a split column the requirement of the herd is R x herd + d x z (total form, bilinear); a
@@ -422,8 +540,21 @@ class ProblemBlock:
                 g_rows.append(self._hm[i_] - self._lin(y, units[k_u][2], scale=s_h))
                 lbg.append(0.0); ubg.append(0.0)
                 lbx.append(0.0); ubx.append(np.inf)
+        # ---------------- the feed supplements per member: shares, costs, ties (supplement_members.py) ----------------
+        X, obj = self._suppm_block(spec, X, y, obj, g_rows, lbg, ubg, lbx, ubx)
         # ---------------- abatement options (ghgAbatement: v_Miti) ----------------
+        self._man_rows_data = None
         X, obj = self._abatement_block(spec, X, y, obj, g_rows, lbg, ubg, lbx, ubx)
+        if gw and gw.get("man") and self._man_rows_data is not None:
+            # CAPRI's manure N rows (gwp_rows.N2OMAN_rows) on the options' shares: priced as the enteric row above, the
+            # activities' coefficients' part of them taken back
+            from capri_mod.supply.regional_nlp.gwp_rows import N2OMAN_rows
+            self._man_terms = [] if gw.get("lea") else None
+            n2o_, amm_, adj_ = N2OMAN_rows(self._man_rows_data, gw["man"], y, act_idx, self._pv, terms=self._man_terms)
+            self._gwp["N2OMAN"], self._gwp["N2OAMM"] = n2o_, amm_
+            tax_ = float(gw.get("tax", 0.0) or 0.0)
+            if tax_ > 0:
+                obj = obj + self._pv(tax_ / 1000.0) * (n2o_ + amm_ - adj_)
         # ---------------- the ration fat limit with linseed (SupplementPerc_) ----------------
         X, obj = self._supplement_fat_block(spec, X, y, obj, g_rows, lbg, ubg, lbx, ubx)
         # ---------------- the pesticide module (supply.pest_disagg "agg5": v_pestiPerHa, yldPestFac_) ----------------
@@ -436,11 +567,17 @@ class ProblemBlock:
         if spec.get("npk"):
             X, obj = self._fert_block(spec["npk"], X, y, obj, g_rows, lbg, ubg, lbx, ubx)
         if getattr(self, "_mni_cost_pending", None) is not None:
-            # no N manure pool in the fertilisation block: the inhibitor on manure's cost on the excreted manure N
-            s_m, S0m, slope_m, _, W_m, W_b = self._mni_cost_pending
-            obj = obj + W_m * (self._pv(S0m) * s_m + self._pv(0.5 * slope_m) * s_m * s_m)
-            self._mni_base = W_b
+            # no N manure pool in the fertilisation block: the options on applied manure's cost on the excreted manure N
+            for s_m, S0m, slope_m, _, W_m, W_b in self._mni_cost_pending:
+                obj = obj + W_m * (self._pv(S0m) * s_m + self._pv(0.5 * slope_m) * s_m * s_m)
+                self._mni_base = W_b
             self._mni_cost_pending = None
+        if gw and gw.get("lea") and getattr(self, "_man_terms", None) and (self.fert or {}).get("N"):
+            # CAPRI's GWPN2OLEA_ (gwp_rows.GWPN2OLEA_rows) on the blocks' variables: priced as the rows above, the
+            # coefficients' part of it taken back
+            obj = self._lea_row(spec, gw, X, y, obj, act_idx)
+        # the auxiliary variables (the leaching row's sums and share) with their defining rows
+        X = self._aux_close(X, g_rows, lbg, ubg, lbx, ubx)
         if getattr(self, "_fert_tech_pending", None) is not None:
             # no N purchases in the model: the options' cost on the crops' base mineral N
             cost_, crops_ = self._fert_tech_pending
@@ -463,5 +600,11 @@ class ProblemBlock:
         self.f_y = _AtP(ca.Function("y", [X, P], [y]), self.pval)
         self.f_F = _AtP(ca.Function("F", [X, P], [ca.vertcat(*F)] if F else [ca.DM.zeros(0, 1)]), self.pval)
         self.f_obj = _AtP(ca.Function("f", [X, P], [obj]), self.pval)
+        self.gwp_items = list(self._gwp)
+        self.f_gwp = (_AtP(ca.Function("gwp", [X, P], [ca.vertcat(*[self._gwp[k_] for k_ in self.gwp_items])]),
+                           self.pval) if self._gwp else None)
         self.f_g = _AtP(ca.Function("g", [X, P], [self.g]), self.pval)
         self._solver = None
+        if getattr(self, "aux_off", None) is not None:
+            # the auxiliary variables' scales at the base point (their values there, at least 1)
+            self.aux_set_scales(self.start(self.xb))

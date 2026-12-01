@@ -40,6 +40,22 @@ def test_defaults_keep_casadis_ipopt():
     assert d.get("supply.nlp_omp_threads") == 1
 
 
+def test_pardisomkl_needs_an_ipopt_built_with_mkl():
+    """MKL's PARDISO is not in CasADi's IPOPT: the setting without supply.nlp_ipopt_library stops before any solve, in
+    the regional and in the market's options; the market's MUMPS with a library that has no MUMPS stops too."""
+    from capri_mod.supply.capri_regional_nlp import linear_solver_options
+    from capri_mod.market.market_chain import _ipopt_opts
+    with settings.override({"supply.nlp_linear_solver": "pardisomkl"}):
+        with pytest.raises(ValueError, match="build_ipopt_pardiso_mkl"):
+            linear_solver_options()
+    with settings.override({"market.ipopt_linear_solver": "pardisomkl"}):
+        with pytest.raises(ValueError, match="build_ipopt_pardiso_mkl"):
+            _ipopt_opts(1e-8, 100)
+    with settings.override({"market.ipopt_linear_solver": "mumps", "supply.nlp_ipopt_library": "/nonexistent.so"}):
+        with pytest.raises(ValueError, match="without MUMPS"):
+            _ipopt_opts(1e-8, 100)
+
+
 def test_a_missing_library_stops_before_any_solve(tmp_path):
     from capri_mod.supply.capri_regional_nlp import linear_solver_options
     with settings.override({"supply.nlp_ipopt_library": str(tmp_path / "libipopt.so.3"),
@@ -56,7 +72,8 @@ CHILD = textwrap.dedent(r"""
     from capri_mod import settings
     from capri_mod.utils import ipopt_library as il
     out = {}
-    with settings.override({"supply.nlp_ipopt_library": lib, "supply.nlp_linear_solver": "spral",
+    ls = sys.argv[3] if len(sys.argv) > 3 else "spral"
+    with settings.override({"supply.nlp_ipopt_library": lib, "supply.nlp_linear_solver": ls,
                             "supply.nlp_omp_threads": 2}):
         from capri_mod.supply.capri_regional_nlp import linear_solver_options
         opts = linear_solver_options()
@@ -116,6 +133,38 @@ def test_the_openmp_ipopt_in_a_fresh_process(tmp_path):
     assert out["threaded"][1] == "Solve_Succeeded" and abs(out["threaded"][0] - f0) <= 1e-9 * max(1.0, abs(f0))
     assert out["refused"] is True
     # the same problem with CasADi's IPOPT and MUMPS, in this process
+    import casadi as ca
+    n = 300
+    x = ca.MX.sym("x", n)
+    c = ca.DM([((i * 37) % 11) / 10.0 for i in range(n)])
+    f = ca.sumsqr(x - c) + 0.1 * ca.sumsqr(x[1:] - x[:-1])
+    S = ca.nlpsol("S", "ipopt", {"x": x, "f": f, "g": ca.sum1(x)},
+                  {"print_time": 0, "ipopt.print_level": 0, "ipopt.tol": 1e-10})
+    fm = float(S(x0=0, lbg=1, ubg=1, lbx=0)["f"])
+    assert abs(fm - f0) <= 1e-8 * max(1.0, abs(fm))
+
+
+@pytest.mark.skipif(not os.environ.get("CAPRI_TEST_IPOPT_PARDISO_LIBRARY"),
+                    reason="CAPRI_TEST_IPOPT_PARDISO_LIBRARY (an IPOPT built with MKL) not set")
+def test_the_pardisomkl_ipopt_in_a_fresh_process(tmp_path):
+    """IPOPT built with MKL's PARDISO (tools/solvers/build_ipopt_pardiso_mkl.py) under CasADi's interface: loaded in
+    place of CasADi's, the forked workers solve with it, and the optimum is MUMPS's (CasADi's IPOPT, this process)."""
+    import json
+    lib = os.environ["CAPRI_TEST_IPOPT_PARDISO_LIBRARY"]
+    script = tmp_path / "child.py"
+    script.write_text(CHILD)
+    env = {k: v for k, v in os.environ.items() if not k.startswith("OMP_")}
+    p = subprocess.run([sys.executable, str(script), lib, str(ROOT), "pardisomkl"], capture_output=True, text=True,
+                       timeout=600, env=env)
+    line = [ln for ln in p.stdout.splitlines() if ln.startswith("RESULT ")]
+    assert line, p.stdout + p.stderr
+    out = json.loads(line[0][7:])
+    assert [os.path.realpath(f) for f in out["ipopt_files"]] == [os.path.realpath(lib)]
+    f0, st0 = out["parent"]
+    assert st0 == "Solve_Succeeded"
+    for f, st, _n in out["children"]:
+        assert st == "Solve_Succeeded" and abs(f - f0) <= 1e-9 * max(1.0, abs(f0))
+    assert out["threaded"][1] == "Solve_Succeeded" and abs(out["threaded"][0] - f0) <= 1e-9 * max(1.0, abs(f0))
     import casadi as ca
     n = 300
     x = ca.MX.sym("x", n)

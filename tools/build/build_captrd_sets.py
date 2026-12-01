@@ -98,6 +98,13 @@ MLKCNT = ["FATS", "PROT"]
 LO_TO_HI = [("GRAE", "GRAI"), ("BULL", "BULH"), ("HEIL", "HEIH"), ("DCOL", "DCOH")]
 SPLITACTSLO = ["DCOL", "BULL", "HEIL", "GRAE"]
 BULF = ["BULL", "BULH"]                                                                      # l. 341 (Dailyup_)
+# the reporting (aggreg_and_report.gms; capri_mod/pipeline/captrd/aggreg_report.py): ActAggT, CAPTRD's activity
+# aggregates (l. 353-362: these four, then reports/aggreg_sets.gms's ActAgg), and CAPTRD's links added to P_T_ActAgg
+# (l. 367-374: the literal pairs, then the reverse pair of every (MPACT, ActAggT) link)
+ACTAGGT_LITERAL = ["DCOW", "CATO", "PIGS", "SHGT"]
+P_T_ACTAGG_CAPTRD = ([(a, "CATO") for a in ["SCOW", "BULH", "BULL", "HEIH", "HEIL", "HEIR", "CAMF", "CAFF", "CAMR",
+                                             "CAFR"]]
+                     + [("DCOH", "DCOW"), ("DCOL", "DCOW"), ("PIGL00", "PIGS"), ("PIGS", "PIGL00")])
 # the bounds of the estimation (fix_est.gms; capri_mod/pipeline/captrd/estimate_bounds.py)
 COWSACT = ["DCOL", "DCOH", "SCOW"]                                                            # l. 332
 REQSTE = ["ENNE", "CRPR"]                                                                     # l. 451
@@ -124,7 +131,10 @@ GLOBAL_1D = {"ms": "RMSSUP", "srnuts1": "SRNUTS1", "srnuts2": "SRNUTS2", "urbann
              # fix_est.gms (capri_mod/pipeline/captrd/estimate_bounds.py)
              "fix_yao": "FIX_YAO", "grsact": "GRSACT", "foddi": "FODDI",
              # clean_tiny.gms
-             "fodf": "FODF"}
+             "fodf": "FODF",
+             # aggreg_and_report.gms (reports/aggreg_sets.gms's OAGG and ActAgg; the EU aggregates of l. 49-56)
+             "oagg": "OAGG", "actagg": "ActAgg", "pact": "PACT", "rmeu": "RMEU", "euallagg": "EUAllAgg",
+             "nuts0": "NUTS0"}
 GLOBAL_2D = {"map_rr": "Map_RR", "pact_to_io": "PACT_TO_IO", "pact_to_i": "PACT_TO_I", "rms_to_rm": "RMS_TO_RM",
              "pact_to_o": "PACT_TO_O", "pact_to_y": "PACT_TO_Y",
              # load_coco1_data.gms
@@ -135,8 +145,11 @@ GLOBAL_2D = {"map_rr": "Map_RR", "pact_to_io": "PACT_TO_IO", "pact_to_i": "PACT_
              # equations.gms
              "resimp_t_o": "RESIMP_T_O", "o_to_yani": "O_TO_YANI",
              # clean_tiny.gms
-             "fedact_to_foddi": "FEDACT_TO_FODDI"}
-GLOBAL_3D = {"map_rrt": "MAP_RRT"}                     # captrd_policy.gms (sugar quotas of the EU members by year)
+             "fedact_to_foddi": "FEDACT_TO_FODDI",
+             # aggreg_and_report.gms
+             "r_t_oagg": "R_T_OAGG"}
+GLOBAL_3D = {"map_rrt": "MAP_RRT",                     # captrd_policy.gms (sugar quotas of the EU members by year)
+             "rmeu_to_euagg_years": "RMEU_TO_EUAGG_YEARS"}                # aggreg_and_report.gms l. 50
 
 
 def _members(ref: Path, name: str, dim: int = 1):
@@ -227,6 +240,13 @@ def main() -> None:
         _write(out, _members(ref, s, 2), 2)
     for out, s in GLOBAL_3D.items():
         _write(out, _members(ref, s, 3), 3)
+    # sets_captrd.gms l. 353-374 (on the global ActAgg, MPACT and P_T_ActAgg)
+    actagg, mpact = _members(ref, "ActAgg"), set(_members(ref, "MPACT"))
+    actaggt = ACTAGGT_LITERAL + [a for a in actagg if a not in ACTAGGT_LITERAL]
+    links = list(dict.fromkeys(_members(ref, "P_T_ActAgg", 2) + P_T_ACTAGG_CAPTRD))
+    links += [(g, a) for a, g in links if a in mpact and g in actaggt and (g, a) not in set(links)]
+    _write("actaggt", actaggt)
+    _write("p_t_actagg_captrd", list(dict.fromkeys(links)), 2)
     print(f"S_ColsEst {len(cols)}, S_RowsEst {len(rows)}, COLS_LOAD {len(cl)}, ROWS_LOAD {len(rl)} -> {OUT}")
 
 

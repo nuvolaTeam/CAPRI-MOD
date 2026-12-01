@@ -10,6 +10,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 SUP = ROOT / "capri_data" / "2017" / "supply"
+SUP30 = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply"
 
 
 def test_p_linObjeCont_by_hand():
@@ -68,3 +69,37 @@ def test_the_years_inputs_replace_2017s():
     assert toin.at["R1", "DCOW"] == pytest.approx(1300.0 + (40.0 + 90.0) * tf / defl - 100.0, rel=1e-14)
     assert c17["R1"].at["DCOW", "INPO"] == pytest.approx(40.0 * tf / defl, rel=1e-14)
     assert c17["R1"].at["DCOW", "FEED"] == 900.0
+    assert c17["R1"].at["DCOW", "YOUNG"] == 300.0            # no YOUNG at the year: the item as it was
+
+
+def test_the_young_animals_at_capris_2030_value():
+    """The young animals bought at CAPRI's 2030 YANI (livestock_input_cost_2030's YOUNG, CAPRI's 2030 money; no TF_I):
+    cost += YOUNG_Y / deflator - YOUNG; an animal whose 2030 activities buy none takes 0 (DEP-9's E4 finding, 1
+    December 2026: DK000000's bulls' 2030 TOIN had kept 2017's young bulls at their input UVAG)."""
+    from capri_mod.projection.projection_module import ProjectionModule
+    from capri_mod.supply import inputs as _inputs
+    from capri_mod.supply.equations.define_inputs import TF_I_trend
+    from capri_mod.params import param
+    c17 = {"R1": pd.DataFrame({"INPO": [30.0, 5.0], "YOUNG": [2500.0, 40.0], "FEED": [600.0, 80.0]},
+                              index=["BULF", "SHGF"])}
+    c30 = {"R1": pd.DataFrame({"INPO": [40.0, 6.0], "YOUNG": [3000.0, float("nan")]}, index=["BULF", "SHGF"])}
+    toin = pd.DataFrame({"BULF": [3200.0], "SHGF": [130.0]}, index=["R1"])
+    ProjectionModule.p_linObjeCont_animals_Y({"livestock_input_cost": c17, "livestock_input_cost_2030": c30,
+                                              "livestock_cost_coef": toin}, 2030)
+    tf = TF_I_trend(param("INPUT_SAVING_PROGRESS"), 2030, int(_inputs.base_year()))
+    defl = _inputs.money_deflator(2030)
+    assert toin.at["R1", "BULF"] == pytest.approx(3200.0 + 40.0 * tf / defl - 30.0 + 3000.0 / defl - 2500.0, rel=1e-14)
+    assert c17["R1"].at["BULF", "YOUNG"] == pytest.approx(3000.0 / defl, rel=1e-14)
+    assert toin.at["R1", "SHGF"] == pytest.approx(130.0 + 6.0 * tf / defl - 5.0 - 40.0, rel=1e-14)
+    assert c17["R1"].at["SHGF", "YOUNG"] == 0.0 and c17["R1"].at["BULF", "FEED"] == 600.0
+
+
+def test_the_2030_young_animals_are_capris():
+    """livestock_input_cost_2030's YOUNG is CAPRI's 2030 reference YANI x LEVL per model head: DK000000's bulls
+    3,020.4 EUR per head, CAPRI's BULL and BULH YANI 919.37 EUR per animal (res_2_1730greendeal_refdefaulta, 2030),
+    55.927 thousand animals each, over the model's 2030 BULF heads; and the 2030 table holds no FEED."""
+    from capri_mod.tableio import read_input
+    c30 = read_input(SUP30 / "livestock_input_cost_2030.csv")
+    y = c30[(c30.region == "DK000000") & (c30.animal == "BULF") & (c30["item"] == "YOUNG")].eur_head
+    assert len(y) == 1 and float(y.iloc[0]) == pytest.approx(3020.4, abs=0.05)
+    assert "FEED" not in set(c30["item"]) and (c30["item"] == "YOUNG").sum() > 2000

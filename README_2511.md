@@ -660,7 +660,7 @@ the **same method and structure** as CAPRI, not simplifications of it:
   under CAPRI's codes; see §10.4.
 
 The differences from CAPRI are recorded, not hidden. The defaults that are not CAPRI's are listed in
-`docs/DEPARTURES_FROM_CAPRI.md` and summarised in [§10](#10-differences-from-capri):
+`docs/dev/DEPARTURES_FROM_CAPRI.md` and summarised in [§10](#10-differences-from-capri):
 corrections where CAPRI's code contradicts its own data, each with a switch back to CAPRI's behaviour, and
 departures to be switched to CAPRI's setting. Method gaps
 and open differences from CAPRI's results are in [§11](#11-known-limitations) and `docs/KNOWN_ISSUES.md`. The rest
@@ -893,7 +893,7 @@ s.save("my_run.settings.toml")                         # the effective settings
   `tools/check/compare_runs.py A.pkl B.pkl` lists the inputs that differ between two runs.
 - In the code, a setting is a `setting("section.key")` class attribute: `RegionalSupplyModel.use_land_market` reads
   `supply.use_land_market`. Assigning to it is an error, so no class or instance can hold a second value.
-- **Where the defaults differ from CAPRI's:** docs/DEPARTURES_FROM_CAPRI.md lists them: corrections of CAPRI code
+- **Where the defaults differ from CAPRI's:** docs/dev/DEPARTURES_FROM_CAPRI.md lists them: corrections of CAPRI code
   errors (CAPRI-ERROR-FIX), each with a switch to CAPRI as coded, and departures to be switched to CAPRI's setting one
   at a time (DEPARTURE).
 - The inventory of every setting and constant, with its home, is in docs/dev/SETTINGS_INVENTORY.md.
@@ -1252,8 +1252,8 @@ and review), and statistical or machine-learning methods that learn from its inp
   converged, which regional solves fell back to another form, where the market supply Hessian came from (or why it
   could not be built), and CAPRI's own stop-rule verdict. A script can therefore reject an unusable run instead of
   reporting it.
-- **Registers with stable identifiers.** `docs/KNOWN_ISSUES.md` (K-numbers), `docs/CAPRI_DEPARTURES_REGISTER.md`
-  (FIX, KEPT, DEP and BEYOND numbers), `docs/DEPARTURES_FROM_CAPRI.md` and
+- **Registers with stable identifiers.** `docs/KNOWN_ISSUES.md` (K-numbers), `docs/dev/CAPRI_DEPARTURES_REGISTER.md`
+  (FIX, KEPT, DEP and BEYOND numbers), `docs/dev/DEPARTURES_FROM_CAPRI.md` and
   `CHANGELOG.md` record what differs from CAPRI, why, and what was tried. An agent asked why a number is what it is can
   follow these records rather than guess.
 - **Guardrails against silent errors.** Tests (`capri_mod/tests`), regression anchors (`tools/check/check_regression.py`)
@@ -1305,11 +1305,11 @@ Three kinds of difference, kept apart because they call for different readings:
 - **Corrections of CAPRI's code**, where its effect contradicts CAPRI's own data or equations; each has a switch back to
   CAPRI's behaviour (10.2c).
 - **Departures to be switched to CAPRI's setting**, kept for a practical reason recorded at the time: those in
-  docs/DEPARTURES_FROM_CAPRI.md, the register of settings whose default is not
+  docs/dev/DEPARTURES_FROM_CAPRI.md, the register of settings whose default is not
   CAPRI's (method choices are registered in docs/KNOWN_ISSUES.md and the design notes it points to).
 
 The complete index of every departure and of every error found in CAPRI's code (fixed or kept as coded), with its
-CAPRI reference, setting and status, is docs/CAPRI_DEPARTURES_REGISTER.md.
+CAPRI reference, setting and status, is docs/dev/CAPRI_DEPARTURES_REGISTER.md.
 
 The sources of the inputs are in 10.5; method gaps and open differences from CAPRI's results in §11.
 
@@ -1396,7 +1396,7 @@ their initial shares unless the endogenous-technology switch `ghgTechAmmEndog` i
 ### 10.2c Where capri-mod departs from CAPRI's code on purpose (switches reproduce CAPRI)
 
 Places where CAPRI's code acts against its own data or its own stated intent; each is corrected, with a switch back
-to CAPRI's behaviour (docs/DEPARTURES_FROM_CAPRI.md):
+to CAPRI's behaviour (docs/dev/DEPARTURES_FROM_CAPRI.md):
 
 | What | CAPRI's code | capri-mod default | Switch to CAPRI |
 |---|---|---|---|

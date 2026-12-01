@@ -24,9 +24,9 @@ without the Hessian), the fodder band rows (removed with the regional-units chan
 row; the rest of this survey is left as written on 23 October.
 
 **Update 30 October 2026.** The current state of every departure and CAPRI code-error fix is in
-docs/CAPRI_DEPARTURES_REGISTER.md. Superseded below: market_supply_nq, absent_activities_fixed and the Norway milk are
+docs/dev/CAPRI_DEPARTURES_REGISTER.md. Superseded below: market_supply_nq, absent_activities_fixed and the Norway milk are
 CAPRI's settings since 23-29 October; fodder_at_shadow_price was removed on 26 October; ammapp_sign and ad_dairy_ch4
-are corrections of CAPRI code errors (CAPRI-ERROR-FIX, register FIX-1 and FIX-2), not departures (the CSV's notes of
+are corrections of CAPRI code errors (CAPRI-ERROR-FIX, register FIX-1; FIX-2 withdrawn on 30 November 2026, K238), not departures (the CSV's notes of
 S201 and S222 corrected).
 
 ## Counts
@@ -94,7 +94,7 @@ as one-key-per-line TOML (comments and [v] marks removed): it parses, 153 keys.
                captrd_factor_bounds=[0.2,5.0]; trajectory_factor_bounds=[0.1,10.0]
 [fertiliser]   use_fert_allocation=false; use_nutned_always=true; nlp_fertilisation=true
                npk_dual_bound_wide=1000 (CAPRI +-10); exempt_cap_factor=1.0 (CAPRI p_checkSmallMine: 1.0 x baseline for exempted groups); fd_tol=1e-9; fd_max_iter=100
-[environment]  luc_model=true; ad_dairy_ch4="fix" ("capri" = as coded); ammapp_sign="consistent" ("capri" = CAPRI's sign)
+[environment]  luc_model=true; ad_dairy_ch4="fix" ("capri" = as coded); ammapp_sign="capri" (CAPRI's form since 30 November 2026, K238; "consistent" = the form of 20 October - 30 November)
                luc_ipopt_tol=1e-12; luc_max_iter=500
 [diagnostics]  verbose=true; trace_outer=false; slow_region_seconds=60; disable_qp=false; dump_regions=""; capture_market_dir=""
                (+ nlp_dump, fd_dump, trace_recal, trace_yani, cal_debug, polish_log from the CAPRI_* env vars)

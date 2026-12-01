@@ -513,14 +513,14 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   median 4.4% apart (the 90th percentile 94%; some cross-price entries of the cereals of opposite sign); the EU's
   own-price responses within 1-3% but oats (-19%), pulses and rye (-13%). Both are far from symmetric (median
   |H - H'| / |H| 0.96 and 0.92). The default stays CAPRI's method (the project lead, 24 November 2026;
-  docs/DEPARTURES_FROM_CAPRI.md).
+  docs/dev/DEPARTURES_FROM_CAPRI.md).
 - **D2 the default (24 November 2026, the project lead's decision; register DEP-7 in its history):**
   `run.supply_countries_outside_eu` defaults to CAPRI's list of its 2030 Green Deal runs, Norway, the UK, Turkey and
   the Western Balkans (250 units; until now Norway alone, 221). Measured like for like before the switch (full Green
   Deal runs capped at 24 iterations): the non-EU countries' activities move to within a mean 0.47 (Turkey), 1.04 (the
   UK) and 0.67 (the Western Balkans) points of CAPRI's changes, from 1.36, 3.64 and 1.63; the EU27 results within 0.13
   points (activities) and 0.17 (prices); the run about 5% longer. The market solve stays the fixed point until the
-  chain's full-run comparison with D2 (docs/DEPARTURES_FROM_CAPRI.md). Found by the fast suite with the new default:
+  chain's full-run comparison with D2 (docs/dev/DEPARTURES_FROM_CAPRI.md). Found by the fast suite with the new default:
   MarketModule.sup_region_of_country did not take a non-EU market region's own code (UK000000, TUR, WBA), so the
   market's own base supply rows (capri_base_supply_rows) stopped the solve; it does now. Tests updated for the default:
   the setting's and the units' tests (test_norway_market.py, test_capri.py: 250 units), and the tests that meant the
@@ -1351,7 +1351,7 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   the mineral N inhibitor calibrated with CAPRI's relSubs0 x costParLin; urea substitution keeps its own form) and
   `environment.base_mineral_n` (CAPRI's 2030 reference mineral N; the 2017 table only for a region outside it). A
   settings file naming one stops the run (unknown setting). The defaults' results are unchanged (the removed branches
-  were the non-default ones). docs/DEPARTURES_FROM_CAPRI.md, docs/dev/SETTINGS_INVENTORY.csv. tools/run/
+  were the non-default ones). docs/dev/DEPARTURES_FROM_CAPRI.md, docs/dev/SETTINGS_INVENTORY.csv. tools/run/
   copy_store_runs.py: copies scenario runs with their references between results stores and recomputes their ids.
 - **K93, the ration-fat limit with linseed built (SupplementPerc_; 21-22 November 2026):** CAPRI's SupplementPerc_
   (supply_model.gms l. 608-633) as rows of the regional model, per cattle animal with the linseed column: the ration's
@@ -1407,7 +1407,7 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   121 EUR/ha in CAPRI's money), so CAPRI's step raises the cereals' cost before any policy. With it, the T1 - T2 part
   and FIX-5/6 as CAPRI codes them (five units at CAPRI's prices, comparison only) DE80 barley +8.7 -> -6.4% (CAPRI
   -9.0), rye -1.5 -> -8.9 (-8.7): DE80's barley gap is CAPRI's step, not a porting error. Documentation only
-  (docs/CAPRI_DEPARTURES_REGISTER.md DEP-51).
+  (docs/dev/CAPRI_DEPARTURES_REGISTER.md DEP-51).
 - **FIX-5 and FIX-6 measured (19 November 2026):** the full-EU 2030 Green Deal run with both CAPRI-error fixes set to
   CAPRI's coding (`supply.greendeal_inputs_keep_tech_change` and `supply.organic_topup_at_fuel_cost` false;
   comparison only) against the same code with both in force: EU producer prices' mean gap to CAPRI 1.6 -> 1.2 points
@@ -2944,7 +2944,7 @@ suite was not rerun.
   The statistics and base-year values (prep_data_for_estimation.gms l. 205-320) are in progress. On the way, the set
   of estimated columns was found to hold the nutrient contents for good, which CAPTRD adds only for one deletion
   (captrd.gms l. 833-838); corrected.
-- **docs/CAPRI_DEPARTURES_REGISTER.md** (the project lead's request): one index of the CAPRI code errors fixed (FIX)
+- **docs/dev/CAPRI_DEPARTURES_REGISTER.md** (the project lead's request): one index of the CAPRI code errors fixed (FIX)
   or kept as coded (KEPT), the departures in force (DEP) and the additions beyond CAPRI (BEYOND), each with its CAPRI
   reference, setting and status, and the documents still to align.
 
@@ -3840,7 +3840,7 @@ not traded, cleared in its dairy blocks; recorded as M11).
   - CAPTRD's own results, results_1770.gdx.
 - On CAPTRD's own estimation data the port reproduces Step 1 for 99.78% of 96,478 comparable series.
 - **CAPRI code error found and confirmed:** series with 2–4 observations get Step1 = 0 (estimate_trends.gms
-  l. 160-171). It is corrected by default (CAPRI-ERROR-FIX, docs/DEPARTURES_FROM_CAPRI.md), with
+  l. 160-171). It is corrected by default (CAPRI-ERROR-FIX, docs/dev/DEPARTURES_FROM_CAPRI.md), with
   `captrd.short_series_grid_as_coded = true` for parity.
 - The listed "BASYRS5 spans 7 years" defect is not one in the reference configuration: the window is five ex-post
   years.
@@ -3948,7 +3948,7 @@ my help" and "follow capri apart the errors and then we describe the difference"
     explicitly.
 - **Tests**: 160, all pass (27 minutes). New: test_option_costsaving_drop_follows_capri,
   test_settings_layer_is_the_one_source_of_run_settings.
-- **Departures from CAPRI's settings described** (docs/DEPARTURES_FROM_CAPRI.md).
+- **Departures from CAPRI's settings described** (docs/dev/DEPARTURES_FROM_CAPRI.md).
   - Two corrections of CAPRI code errors kept (CAPRI-ERROR-FIX): AD on dairy cows' CH4, and the sign of the application
     options in LEACHN_.
   - Five defaults that differ from CAPRI's for practical reasons are marked DEPARTURE and are to be switched one at a

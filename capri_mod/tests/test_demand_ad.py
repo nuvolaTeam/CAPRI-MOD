@@ -13,8 +13,9 @@ def _gl_numpy(e, p, ir):
     return (Gi / G * (e["Y"] * ir - F) + e["d"]) * e["inha"] / 1000.0
 
 
-def _num_numpy(prm, regions, PR, ir):
-    """gl_food_ratio's loop before the move: the sums per (model region, commodity)."""
+def _num_numpy(prm, regions, PR, ir, fixed=True):
+    """gl_food_ratio's loop before the move: the sums per (model region, commodity); CAPRI's fixed small cells
+    (market.capri_small_cells, demand_ad.v_consQuant_fixed) at their calibration point."""
     Rr = {r: i for i, r in enumerate(regions)}
     num = np.zeros_like(PR, dtype=float)
     for mr, ents in prm["groups"].items():
@@ -25,8 +26,10 @@ def _num_numpy(prm, regions, PR, ir):
             m = col >= 0
             p[m] = p[m] + (PR[i, col[m]] - 1.0) * e["arm1p"][m]
             p = np.maximum(p, 0.05 * e["p0"])
-            x = _gl_numpy(e, p, ir)
-            np.add.at(num[i], col[m], np.maximum(x[m], 0.0))
+            x = np.maximum(_gl_numpy(e, p, ir), 0.0)
+            if fixed and e.get("fix_hc") is not None:
+                x = np.where(e["fix_hc"], e["x0"], x)
+            np.add.at(num[i], col[m], x[m])
     return num
 
 
@@ -64,7 +67,7 @@ def test_gl_block_matches_numpy_and_its_jacobian(market):
     fn, cells, slices = gl_block_function(prm["groups"], regions, nC)
     dcat = np.concatenate([e["d"] for mr in prm["groups"] for e in prm["groups"][mr]])
     h = np.asarray(fn(PR, 1.02, dcat)[0]).ravel()
-    ref = _num_numpy(prm, regions, PR, 1.02)
+    ref = _num_numpy(prm, regions, PR, 1.02, fixed=False)          # the block itself, before CAPRI's fixed cells
     got = np.zeros_like(ref)
     for (i, j), v in zip(cells, h):
         got[i, j] = v

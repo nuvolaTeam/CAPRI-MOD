@@ -58,6 +58,9 @@ class MarketEvalState:
     #: the bulks' feed use per member state (EU and the non-EU countries with supply models) and CAPRI product at the
     #: evaluation ({member state: {product: kt}}; CAPRI's DATA(NUTS0, "FEDM", product), the carbon balance's weights)
     feed_now_ms: Any = None
+    #: the bulks' feed use per (member state, bulk) at the evaluation, as arrays over the bulk's products (the start
+    #: levels of CAPRI's fixings: capri_feed_fixings)
+    feed_q_now: Any = None
     #: the EU's biofuel feedstock use and food use relative to base, per region (feed by-products)
     eu_biof_ratio: Any = None
     eu_food_ratio: Any = None
@@ -94,6 +97,12 @@ class MarketSolveState:
     bilat_last_r: Any = None
     #: local supply and demand elasticities of the bilateral solve, measured at the first scenario solve
     bilat_local_el: Any = None
+    #: CAPRI's bounds of the bounded market solve carried from one market solve to the next (market.bounds_state
+    #: "carried"; market_bounds.carried_bounds): (the lifted layout's signature, lower, upper); None at a run's start
+    capri_bounds: Any = None
+    #: CAPRI's fixed feed cells of the market solve ({(member state, bulk): (mask, level)}; market.capri_small_cells,
+    #: feed.capri_feed_fixings): set at each solve's first evaluation, None before it
+    feed_fixed: Any = None
 
 
 @dataclass

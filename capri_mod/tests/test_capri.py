@@ -3324,16 +3324,18 @@ def test_manure_n2o_by_source_and_technology_effects():
 def test_tax_on_mineral_n_takes_the_accounts_miterra_factors():
     """KNOWN_ISSUES K107: the regional model's emission tax on the mineral N bought takes CAPRI's N2OSYN and the
     mineral part of N2OAMM from the region's MITERRA fractions (supply_model.gms l. 3708, 3793), the factors of the
-    accounts (_ef_mineral_n2o), not IPCC's EF1 and 10% x EF4."""
+    accounts (_ef_mineral_n2o), not IPCC's EF1 and 10% x EF4. With CAPRI's GWP rows (supply.ghg_tax_form "capri_rows",
+    the default) the NLP block decides whether the leaching N2O is the GWPN2OLEA_ row's (not without the manure rows)."""
     from types import SimpleNamespace
     import numpy as np
     from capri_mod.environmental.environmental_module import GWP_N2O
     from capri_mod.supply import n_cascade as _nc
     from capri_mod.supply.abatement import AbatementBlock
     from capri_mod.supply.fertilisation import FertilisationBlock
+    from capri_mod.supply.nlp import NLPBlock
     from capri_mod.supply.state import RegionalStateMixin
 
-    class _S(RegionalStateMixin, FertilisationBlock, AbatementBlock):     # the blocks' memos are in par
+    class _S(RegionalStateMixin, FertilisationBlock, AbatementBlock, NLPBlock):     # the blocks' memos are in par
         pass
     s = _S.__new__(_S)
     s.data = SimpleNamespace(region_id="DE110000")
@@ -3650,6 +3652,12 @@ def test_settings_layer_is_the_one_source_of_run_settings():
         S.current().replace({"supply.no_such_key": 1})
     with pytest.raises(S.SettingsError):
         S.current().replace({"supply.use_land_market": "yes"})
+    # a choice outside its values (market.solver's: any other value ran the fixed point); the defaults' own are in
+    for k, vals in S.CHOICES.items():
+        assert S.defaults().get(k) in vals, k
+    with pytest.raises(S.SettingsError, match="newton_krylov"):
+        S.current().replace({"market.solver": "newton-krylov"})
+    assert S.current().replace({"market.solver": "chain"}).get("market.solver") == "chain"
     with pytest.raises(AttributeError):
         RegionalSupplyModel.__dict__["use_land_market"].__set__(object(), False)
     assert RegionalSupplyModel.use_land_market is True
@@ -4366,8 +4374,9 @@ def test_n_leaching_follows_capri():
     Deal reference with endogenous technologies, its realised leaching share (LEACHI / SURSOI) and its cascade, the
     formula gives CAPRI's crop N2OLEA (UAAR N2OLEA x UAA) within 6% for DE11, NL22, PL22 and DK: CAPRI sums it crop by
     crop (p_share_NMAN, crop MANN, NRET x BioFix), the check from regional totals (CRESID + ATMOSD, BIOFIX). At the
-    initial shares the share is CAPRI's own; the application options act with the sign of CAPRI's data (the user's
-    decision; CAPRI's code adds them, the setting environment.ammapp_sign = "capri")."""
+    initial shares the share is CAPRI's own; the application options act as CAPRI's code writes them, inside the manure
+    bracket of LEACHN_ (KNOWN_ISSUES K238; the form of 20 October - 30 November 2026 is environment.ammapp_sign
+    "consistent")."""
     import csv
     from collections import defaultdict
     from pathlib import Path
@@ -4404,12 +4413,14 @@ def test_n_leaching_follows_capri():
         capri = x["UAAR_N2OLEA"] * x["UAAR_LEVL"] / 1000.0
         assert abs(model / capri - 1.0) < 0.06, (reg, model, capri)
     assert abs(nl.fert_effect(0.5, 0.1) - (1 - 0.5 * 1.1)) < 1e-12
-    # low-emission application raises leaching (CAPRI's data, agg < 0): the share rises with it by default; CAPRI's
-    # code ('+ v_ammoAppLeaAgg') lowers it
+    # low-emission application raises leaching (CAPRI's data, agg < 0), by nmanSh x its effect as CAPRI's LEACHN_
+    # writes it (- v_nmanInputSh x (... + v_ammoAppLeaAgg), supply_model.gms l. 3409-3413); the earlier form
+    # ("consistent") took the effect unweighted
     from capri_mod import settings as S
-    assert S.current().get("environment.ammapp_sign") == "consistent" and nl.b1(agg=-0.1) > 1.0
-    with S.override({"environment.ammapp_sign": "capri"}):
-        assert nl.b1(agg=-0.1) < 1.0
+    assert S.current().get("environment.ammapp_sign") == "capri"
+    assert abs(nl.b1(agg=-0.1, nman_sh=0.4) - (1.0 + 0.04)) < 1e-15 and nl.b1(agg=-0.1) == 1.0
+    with S.override({"environment.ammapp_sign": "consistent"}):
+        assert abs(nl.b1(agg=-0.1, nman_sh=0.4) - 1.1) < 1e-15
 
 
 @pytest.mark.slow
@@ -4507,8 +4518,9 @@ def test_tillage_urea_substitution_and_legume_share_keep_the_base_in_the_baselin
     """CAPRI's tillage options, urea substitution and legume share in temporary grassland as choices of the regional
     model (envind/tillage.gms, envind/ammo_tech.gms, envind/leg_share.gms; KNOWN_ISSUES K93): the calibration makes
     the base point their first-order point, so the baseline keeps ConsTill and NoTill at their initial shares (case 2,
-    the residual at Subs0 = 0), the urea substitution at 0 (case 3, Subs0 > 0 above the model's value of the NH3 saved)
-    and the legume share at 0 (Subs0 left at zero, DEP-30's rule)."""
+    the residual at Subs0 = 0), the urea substitution at 0 (case 3, Subs0 > 0 above the model's value of the NH3 saved;
+    with supply.fert_option_cal "capri", CAPRI's form, its linear term is CAPRI's, no calibration term) and the legume
+    share at 0 (CAPRI's form: Subs0 plus p_fertCostGains, envind/leg_share.gms l. 53-73, the calibration term)."""
     regs = ["DE210000"]
     b = model.run(scenario="BASELINE", regions=regs, max_outer_iter=1)
     mo = model.supply_module._models["DE210000"]
@@ -4518,8 +4530,11 @@ def test_tillage_urea_substitution_and_legume_share_keep_the_base_in_the_baselin
     for t in ts["techs"]:
         assert abs(sr.till_shares[t["name"]] - t["m0"]) < 2e-3, (t, sr.till_shares)
     assert sr.urea_share is not None and -1e-6 <= sr.urea_share < 1e-3, sr.urea_share
-    assert mo._legsh_spec() is not None
+    ls = mo._legsh_spec()
+    assert ls is not None
     assert sr.legsh_share is not None and -1e-6 <= sr.legsh_share < 1e-3, sr.legsh_share
+    da = mo.par.nlp_cal["dabat"]
+    assert ("urea",) not in da and da[("legsh",)] == ls["fcg"] > 0, (da, ls)
 
 
 def test_catch_crops_take_capris_reference_form(model):

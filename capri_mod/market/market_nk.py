@@ -19,7 +19,7 @@ The first Krylov iterate is therefore the default solve's step; further
 iterates add the links across commodities and blocks. A backtracking line search on |R|_2 keeps each step a descent
 step; the step clip of the default solve applies.
 
-Departure from the agreed design (registered in docs/DEPARTURES_FROM_CAPRI.md, "Beyond CAPRI: options"): the
+Departure from the agreed design (registered in docs/dev/DEPARTURES_FROM_CAPRI.md, "Beyond CAPRI: options"): the
 derivatives across blocks are finite differences, not CasADi expressions of every block. The equations and the
 stopping rule are the default solve's (every relative residual and every quota move below market.tol), so the
 equilibrium is the same; the path differs.

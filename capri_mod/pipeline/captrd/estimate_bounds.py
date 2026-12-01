@@ -144,16 +144,21 @@ class BoundData:
     ms_res: Optional[Dict[str, Dict[K2, float]]] = None
 
 
-def bounds(d: BoundData, B: BoundSets, eff: float, artif_as_coded: Optional[bool] = None):
+def bounds(d: BoundData, B: BoundSets, eff: float, artif_as_coded: Optional[bool] = None,
+           inha_as_coded: Optional[bool] = None):
     """lo, up: {(col, row): bound} of every position a statement bounds (others free). eff: the requirement
     functions' feeding efficiency factor of the year (0.998^(year - 2000)). artif_as_coded (setting
     captrd.artif_upper_bound_as_coded; FIX-7): ARTIF's upper bound with fix_est.gms l. 810's parenthesis as coded
-    (the year as the exponent) or, the default, as its comment states it (the years since the base). The statements'
+    (the year as the exponent) or, the default, as its comment states it (the years since the base). inha_as_coded
+    (setting captrd.inha_bounds_as_coded; FIX-11): the food intakes' bounds of l. 269-279 as GAMS reads them (BAST's
+    trend plus BASM) or, the default, BAST's trend where BAST exists, else BASM's. The statements'
     arithmetic is in capri_mod/pipeline/captrd/equations (estimate_ms.py, fix_est.py, comi_bounds.py,
     biofuel_bounds.py), each function quoting its GAMS; this function holds their domains and their order."""
+    from capri_mod.settings import current as _settings
     if artif_as_coded is None:
-        from capri_mod.settings import current as _settings
         artif_as_coded = bool(_settings().get("captrd.artif_upper_bound_as_coded"))
+    if inha_as_coded is None:
+        inha_as_coded = bool(_settings().get("captrd.inha_bounds_as_coded"))
     lo: Dict[K2, float] = {}
     up: Dict[K2, float] = {}
     LO = lambda k: lo.get(k, -INF)                                         # noqa: E731
@@ -270,7 +275,7 @@ def bounds(d: BoundData, B: BoundSets, eff: float, artif_as_coded: Optional[bool
         for w in sorted(rows):
             if n("INHA", w) and w not in B.grpr and not R("coco", "INHA", w):
                 lo[("INHA", w)], up[("INHA", w)] = FE.V_EstV_INHA(pd("INHA", w, "BAST"), pd("INHA", w, "BASM"),
-                                                                  t - d.ord_bast, t - d.ord_bas)
+                                                                  t - d.ord_bast, t - d.ord_bas, inha_as_coded)
         # l. 284-292: foodSh
         for w in sorted(rows):
             if n("foodSh", w) and not R("coco", "foodSh", w):

@@ -4,7 +4,7 @@
 # and T1 - T2 parts), so that a comparison with CAPRI's runs shows the port and not the fixes or the model's one
 # representation.
 # The defaults (defaults.toml) keep the fixes and the one representation. Use: tools/run/run_f2f_2030.py OUT.pkl --scenario greendeal2030 --settings
-# capri_mod/settings/capri_comparison.toml (docs/DEPARTURES_FROM_CAPRI.md; docs/CAPRI_DEPARTURES_REGISTER.md FIX-5, FIX-6).
+# capri_mod/settings/capri_comparison.toml (docs/dev/DEPARTURES_FROM_CAPRI.md; docs/dev/CAPRI_DEPARTURES_REGISTER.md FIX-5, FIX-6).
 #
 # Measured on the full-EU 2030 Green Deal run (19 November 2026, both false against both true): EU producer prices'
 # mean gap to CAPRI 1.6 -> 1.2 points, member states' activities 5.2 -> 4.6.
@@ -25,7 +25,7 @@ greendeal_inputs_keep_tech_change = false
 organic_topup_at_fuel_cost = false
 # DEP-51's crop-level part: CAPRI's Green Deal step values each crop's plant protection at DATA(PLAP) x the member
 # state's UVAP(PLAP), its reference and calibration at the pesticide module's Plantp_cost
-# (docs/CAPRI_DEPARTURES_REGISTER.md DEP-51)
+# (docs/dev/CAPRI_DEPARTURES_REGISTER.md DEP-51)
 greendeal_plap_crop_level_capri_step = true
 # DEP-51's T1 - T2 part: CAPRI's Green Deal step adds a T1 - T2 plant-protection cost (p_technFact PLAP +-0.4) its
 # reference and calibration did not have (DEP-51)

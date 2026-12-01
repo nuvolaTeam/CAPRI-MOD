@@ -186,7 +186,15 @@ ration's fat (its feed bulks' per kg as fed, supplement_fat.csv from digestibili
 simulation's data, and the linseed's D x ShrOfDM per head adopting) over the intake D equals a percentage of at most
 5% plus a slack, the slack penalised in GHG_Mit_Cost_ by 999999 x share^2 x herd x D / 1000 (l. 5103-5112), at the
 current herd; one row per model animal (DEP-53), D 365 x CAPRI's 2030 DRMA of its activities weighted by their places
-(supplement_effects.csv dm_intake). CAPRI's maximum shares already carry its
+(supplement_effects.csv dm_intake). Since 30 November 2026 (supply.supplements_per_member, the default) the
+supplements are CAPRI's per activity where the model animal has its members' rations (DCOW, BULF, HFRS, CALV): each
+member's share (CAPRI's v_Miti per MAACT, 0 to its MaxShare) on its own herd, with its own cost per head adopting and
+curvature (GHG_Mit_Cost_), its own requirement change (REQSE_, l. 580-600), enteric CH4 factor (GWPCH4ENT_) and ration
+fat row (SupplementPerc_ per MAACT, its intake 365 x the activity's DRMA); the model animal's column is the members'
+heads adopting (capri_mod/supply/regional_nlp/supplement_members.py; supplement_effects_members.csv). The calibration
+term per share is CAPRI's (line_nitr.gms l. 436-444) with the model's own marginal value for costsaving0 (DEP-30's
+rule). The accounts' enteric CH4 and the income's option cost follow the members. SCOW (one member) and an animal
+without member rations keep one column. CAPRI's maximum shares already carry its
 correction for the fat balance (line_nitr.gms l. 242-267, in the max-run levels), so the row binds only where the
 ration's own fat rises or the model's fat share at base is above CAPRI's. 3-NOP has no cost saving in CAPRI's calibration runs, so
 without an emission price its share stays zero; it acts under the emission tax. Its CH4 effect takes the 2017 rations

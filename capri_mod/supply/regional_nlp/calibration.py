@@ -95,6 +95,13 @@ class CalibrationBlock:
         for _k in ("graz", "biochar"):                      # rotational grazing and biochar: the same
             if (getattr(self, "abat", None) or {}).get(_k):
                 free[self.abat[_k]["off"]] = False
+        # the ammonia options' shares (supply.amm_option_cal "capri"): out of the fit, their residual their linear term
+        # (below), as CAPRI's ini calibration run, whose marginals are costsavings0, holds them at their initial shares
+        # (supply/set_miti_bounds.gms l. 158-174: v_Miti.up = max(2e-6, IniShare - 1e-6), .lo = .up - 1e-6), so its duals
+        # carry none of their first-order conditions; "model" keeps them free, as until 30 November 2026 (KNOWN_ISSUES K235)
+        _am = (getattr(self, "abat", None) or {}).get("amm")
+        if _am and str(_settings().get("supply.amm_option_cal")) == "capri":
+            free[_am["off"]:_am["off"] + len(_am["techs"])] = False
         fu, fl_ = np.isfinite(ubx), np.isfinite(lbx)
         vb_u = free & fu & (np.abs(xb - np.where(fu, ubx, 0.0)) <= tol * np.maximum(1.0, np.abs(np.where(fu, ubx, 0.0))))
         vb_l = free & fl_ & (np.abs(xb - np.where(fl_, lbx, 0.0)) <= tol * np.maximum(1.0, np.abs(np.where(fl_, lbx, 0.0)))) & ~vb_u
@@ -174,6 +181,12 @@ class CalibrationBlock:
             free[np.array(mem_vars)] = False
             keep_act = ~np.isin(act, np.array(mem_rows))
             act, lo_l, hi_l = act[keep_act], lo_l[keep_act], hi_l[keep_act]
+        # the feed supplements per member (supply.supplements_per_member): the shares and the animals' tied columns out
+        # of the fit, the ties' rows too (their multipliers from the columns' first-order conditions, below)
+        tie_rows = self._suppm_cal_fix(free) + self._aux_cal_fix(free)
+        if tie_rows:
+            keep_act = ~np.isin(act, np.array(tie_rows))
+            act, lo_l, hi_l = act[keep_act], lo_l[keep_act], hi_l[keep_act]
         grad_fit = grad + J.T @ lam_fix if (blk_rows or land_rows or sf_rows) else grad
         ib = np.array([i for i in ib if free[i]], int)
         # least squares on the free variables: grad + J' lam + nu = 0
@@ -208,6 +221,8 @@ class CalibrationBlock:
         else:
             sol = type("S", (), {"status": 0})()
         lam = lam_fix.copy(); lam[act] = mult[:len(act)]
+        self._aux_cal_mult(J, grad, lam)          # the auxiliary variables' rows (aux_vars.py), before the ties
+        self._suppm_cal_ties(J, grad, lam)
         for gi_, xi_ in zip(mem_rows, mem_vars):
             # the herd variable's first-order condition: grad + sum_rows J lam = 0, solved for its own row's multiplier
             oth = float(J[:, xi_] @ lam) - float(J[gi_, xi_]) * float(lam[gi_])
@@ -240,25 +255,51 @@ class CalibrationBlock:
         # the options (CAPRI calibrates their cost functions to the base shares): residuals into thresh / the linear
         # cost; an option at zero with a positive reduced cost stays as it is
         dabat = {}
+        from capri_mod.supply.equations.ghgmiti import pmpParlin_fertTech_DEP30
+        from capri_mod.settings import current as _st_cal
+        # the ammonia options: CAPRI's pmpParLin is -costParLin + revenue + Subs0 - (costParSqr + pmpParSqr) IniShare
+        # (ammo_tech.gms l. 3128-3138) plus costsavings0, the marginal value of the share at its initial share in CAPRI's
+        # ini run (l. 3366-3373), at every initial share: the option's linear term at IniShare is Subs0 + costsavings0,
+        # so one at 0 needs a gain of Subs0 over its base value to start. With supply.amm_option_cal "capri" the same
+        # with the model's own marginal value in place of costsavings0 (DEP-30's rule; KNOWN_ISSUES K235: within a few %
+        # of CAPRI's costsavings0 where measured): th + dabat = Subs0 + V0, V0 = th - r / den, r the residual before the
+        # share's bound. "model" is the form until 30 November 2026: the residual at the base, an option at 0 with a
+        # positive reduced cost left alone (its linear term max(Subs0, V0))
+        amm_capri = str(_st_cal().get("supply.amm_option_cal")) == "capri"
         am = self.abat.get("amm") if getattr(self, "abat", None) else None
         if am:
             for k, t in enumerate(am["techs"]):
                 j = am["off"] + k
                 at0 = xb[j] <= lbx[j] + 1e-12
+                den = float(t["stock"]) * float(t["w"]) * float(xb[self.act_idx[t["act"]]]) * self.sc[self.act_idx[t["act"]]]
+                if amm_capri:
+                    if den > 0:
+                        dabat[("amm", t["act"], t["key"], t["tech"])] = pmpParlin_fertTech_DEP30(
+                            float(t["th"]), float(res[j] - nu[j]) / den, True)
+                    res[j] = 0.0
+                    continue
                 if at0 and res[j] >= 0:
                     res[j] = 0.0; continue
-                den = float(t["stock"]) * float(t["w"]) * float(xb[self.act_idx[t["act"]]]) * self.sc[self.act_idx[t["act"]]]
                 if den > 0:
                     dabat[("amm", t["act"], t["key"], t["tech"])] = -res[j] / den
                     res[j] = 0.0
         # the fertiliser options and the inhibitor on manure (IniShare 0): their linear term beta from the residual at
         # zero (equations/ghgmiti.py pmpParlin_fertTech_DEP30: CAPRI's relSubs0 x costParLin left at the base,
         # KNOWN_ISSUES K196)
-        from capri_mod.supply.equations.ghgmiti import pmpParlin_fertTech_DEP30
+        capri_cal = str(_st_cal().get("supply.fert_option_cal")) == "capri"
         fa = self.abat.get("fert") if getattr(self, "abat", None) else None
         if fa:
             for k, t in enumerate(fa["techs"]):
                 j = fa["off"] + k
+                if capri_cal:
+                    # CAPRI's beta with the N saved at the notional price (equations/ghgmiti.py pmpParlin_fertTechNoSD,
+                    # pmpParlin_fertTechSD; region_build._fert_techs' beta_out): the option leaves its initial share
+                    # where the model's own value of N is above that price, as CAPRI's reference run's do
+                    b_ = (fa.get("beta_capri") or {}).get(t[0])
+                    if b_ is not None:
+                        dabat[("fert", t[0])] = float(b_)
+                    res[j] = 0.0
+                    continue
                 den = getattr(self, "_fert_tech_base", 0.0)
                 if getattr(self, "_fert_tech_P", None) and self.fert and "N" in self.fert:
                     fbN = self.fert["N"]
@@ -295,23 +336,33 @@ class CalibrationBlock:
                     # where the share is held (the Green Deal's catch crops then cost their input cost, as CAPRI's)
                     dabat[("catc_ref",)] = 0.0 if fixed else -r_ref / cc_["uaa"]
             res[j] = 0.0
-        ma = self.abat.get("mni") if getattr(self, "abat", None) else None
-        if ma:
+        # the options on applied manure (the inhibitor on manure "mni", fertiliser timing on manure "mto"): the same rule
+        # per option, on the manure N pool at the calibration point
+        for k_ in ("mni", "mto"):
+            ma = self.abat.get(k_) if getattr(self, "abat", None) else None
+            if not ma:
+                continue
             j = ma["off"]
             den = getattr(self, "_mni_base", 0.0)
-            b_ = pmpParlin_fertTech_DEP30(float(ma["S0"]), res[j] / den, True) if den > 0 else None
+            if capri_cal and ma.get("beta_capri") is not None:
+                b_ = float(ma["beta_capri"])        # CAPRI's beta (pmpParlin_fertTechNoSD with NMAN, p_manureShadVal)
+            else:
+                b_ = pmpParlin_fertTech_DEP30(float(ma["S0"]), res[j] / den, True) if den and den > 0 else None
             if b_ is not None:
-                dabat[("mni",)] = b_
+                dabat[(k_,)] = b_
             res[j] = 0.0
         # the tillage options: CAPRI's first-order condition at the initial share, costParLin - costsaving0 - Subs0 +
         # pmpParLin + pmpParSqr m0 = 0 (envind/tillage.gms l. 834-842), with the model's own marginal value of the
         # share in place of CAPRI's costsaving0 (DEP-30's rule): the residual per ha of tillage area left at Subs0
         tl_ = self.abat.get("till") if getattr(self, "abat", None) else None
+        # (supply.till_option_cal "capri": CAPRI's pmpParLin with its ini-run costsaving0, as the table holds it, no
+        # increment; K235)
+        till_capri = str(_st_cal().get("supply.till_option_cal")) == "capri"
         if tl_:
             for k, t in enumerate(tl_["techs"]):
                 j = tl_["off"] + k
                 den = float(tl_["area0"])
-                if den > 0:
+                if den > 0 and not till_capri:
                     dabat[("till", t["name"])] = pmpParlin_fertTech_DEP30(float(t.get("subs0", 0.0)), res[j] / den, True)
                 res[j] = 0.0
         # the buffer strips: CAPRI's first-order condition at the initial share, costParLin - costsaving0 - Subs0 +
@@ -346,9 +397,10 @@ class CalibrationBlock:
                     dabat[(_k,)] = pmpParlin_fertTech_DEP30(float(_o["subs0"]), res[j] / float(_o["area0"]), True)
                 res[j] = 0.0
         # the urea substitution: CAPRI's calibration has no saving of N in it (ammo_tech.gms l. 3100-3107, no
-        # costsavings0 for it, l. 3366-3379), so its linear term Subs0 is kept; only where the model's own value of the
-        # N it keeps would move the base off zero is the term raised to it (an option at zero with a positive reduced
-        # cost stays as it is)
+        # costsavings0 for it, l. 3366-3379), so its linear term Subs0 is kept. With supply.fert_option_cal = "capri"
+        # that is all (CAPRI's form: the option leaves zero at the base where the model's own value of the N it keeps
+        # is above Subs0, as CAPRI's own reference run moves it); with "model" the term is raised where the model's own
+        # value would move the base off zero (an option at zero with a positive reduced cost stays as it is; DEP-30)
         ur_ = self.abat.get("urea") if getattr(self, "abat", None) else None
         if ur_:
             j = ur_["off"]
@@ -356,21 +408,30 @@ class CalibrationBlock:
             if self.fert and "N" in self.fert:
                 fbN = self.fert["N"]
                 den = float(xb[fbN["off_P"]]) * fbN["Pscale"] / 1000.0          # base N purchases, kt
-            b_ = pmpParlin_fertTech_DEP30(float(ur_["subs0"]), res[j] / den, False) if den > 0 else None
+            b_ = pmpParlin_fertTech_DEP30(float(ur_["subs0"]), res[j] / den, False) if den > 0 and not capri_cal \
+                else None
             if b_ is not None:
                 dabat[("urea",)] = b_
             res[j] = 0.0
         # the legume share: CAPRI's linear term is Subs0 plus p_fertCostGains, the value of the N need it removes at the
-        # member state's mineral N price (envind/leg_share.gms l. 53-73), so its first-order condition at zero is Subs0
-        # at that notional value; the model leaves Subs0 there with its own value of the N need and fixation
-        # (DEP-30's rule): the residual per ha of OFAR
+        # member state's mineral N price (envind/leg_share.gms l. 53-73; abatement._legsh_spec "fcg"), so its
+        # first-order condition at zero is Subs0 at that notional value. With supply.fert_option_cal = "capri" the
+        # model adds p_fertCostGains as CAPRI does; with "model" it leaves Subs0 at zero with its own value of the N need
+        # and fixation (DEP-30's rule): the residual per ha of OFAR
         lg_ = self.abat.get("legsh") if getattr(self, "abat", None) else None
         if lg_:
             j = lg_["off"]
             den = float(lg_["x0"])
-            if den > 0:
+            if capri_cal:
+                if lg_.get("fcg") is None:
+                    raise KeyError("the legume share's p_fertCostGains (legsh_option.csv fert_cost_gains) is missing")
+                dabat[("legsh",)] = float(lg_["fcg"])
+            elif den > 0:
                 dabat[("legsh",)] = pmpParlin_fertTech_DEP30(float(lg_["subs0"]), res[j] / den, True)
             res[j] = 0.0
+        # the feed supplements per member: beta per share, CAPRI's line_nitr.gms l. 436-444 with the model's own marginal
+        # value (DEP-30's rule; regional_nlp/supplement_members.py _suppm_cal_terms)
+        self._suppm_cal_terms(res, xb, dabat)
         # the pesticide applications' first-order conditions at the base (scaled variables): a check of the pesticide
         # calibration's margin against this model's, reported apart (CAPRI's check_cal.gms: v_yldPestFac = 1)
         pest_res = None

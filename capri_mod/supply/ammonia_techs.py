@@ -164,30 +164,35 @@ def cascade_data(sub):
     return _CD[k]
 
 
-def cascade(sub, sh: dict, wc=0.0, buff=1.0):
+def cascade(sub, sh: dict, wc=0.0, buff=1.0, fert=None):
     """CAPRI's v_emiLoss of the sub-activity at option shares sh (missing options: 0) and the region's winter cover
     share wc (v_Miti(CATC, WinterCov): it cuts the runoff from the surface by 0.35 x wc in RUNSURFN_ and APPLN_), or
     None without cascade data. buff: the buffer strips' factor of RUNSURFN_ and APPLN_ (n_flow.RUNSURFN_buffFactor; 1
-    without them). Works with CasADi expressions as shares."""
+    without them). fert: the options on applied manure (the inhibitor on manure, fertiliser timing on manure; CAPRI's
+    AllTechFert on N2OMAN) as (sum_o s_o othImpact_o NO3MRUN, {gas: sum_o s_o othImpact_o <gas>APP}): the runoff term
+    of RUNSURFN_ and APPLN_ (l. 3283-3286, 3309-3312) and APPLN_'s application terms (l. 3319-3326); None: none. Works
+    with CasADi expressions as shares."""
     d = cascade_data(sub)
     if d is None:
         return None
     from capri_mod.supply.equations.supply_model import n_flow as _nf
     f, rsurf, eff = d
-    m = 1.0 - param("WINTERCOV_NO3_REDUCTION") * wc
-    return _nf.losses(f, rsurf, sh, eff, m_runsurf=(m, buff), m_appl_run=m * buff)
+    mrun, appl = fert if fert is not None else (0.0, None)
+    m = 1.0 - param("WINTERCOV_NO3_REDUCTION") * wc - mrun
+    return _nf.losses(f, rsurf, sh, eff, m_runsurf=(m, buff), m_appl_run=m * buff, fert_appl=appl)
 
 
-def loss(sub, sh: dict, wc=0.0):
+def loss(sub, sh: dict, wc=0.0, buff=1.0, fert=None):
     """N lost per unit of excreted N at shares sh: CAPRI's GasRunTot (all gases at grazing, housing, storage and
-    application, runoff; manExportOrAppl_ takes the manure net of it), else the NH3-only cascade."""
-    L = cascade(sub, sh, wc)
+    application, runoff; manExportOrAppl_ takes the manure net of it), else the NH3-only cascade; buff and fert as
+    cascade's."""
+    L = cascade(sub, sh, wc, buff, fert)
     return _loss_simple(sub, sh) if L is None else L[("N", "GasRunTot")]
 
 
-def nh3(sub, sh: dict, wc=0.0):
-    """NH3-N lost per unit of excreted N at shares sh (all stages)."""
-    L = cascade(sub, sh, wc)
+def nh3(sub, sh: dict, wc=0.0, buff=1.0, fert=None):
+    """NH3-N lost per unit of excreted N at shares sh (all stages); buff and fert as cascade's."""
+    L = cascade(sub, sh, wc, buff, fert)
     if L is None:
         return _loss_simple(sub, sh)
     return L[("NH3", "Graz")] + L[("NH3", "Hous")] + L[("NH3", "Stor")] + L[("NH3", "Appl")]

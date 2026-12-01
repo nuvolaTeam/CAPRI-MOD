@@ -479,12 +479,12 @@
    }
   },
   "capri_data/2017/abatement/fert_side_effects.csv": {
-   "description": "CAPRI's literature-review side effects of the inhibitors p_litRevFertTechs, weighted as envind/ghgMiti.gms l. 552-563 (tools/build/build_fert_side_effects.py)",
+   "description": "CAPRI's literature-review side effects p_litRevFertTechs of the inhibitors and of fertiliser timing on applied manure (FERTTIME_MAN: FERTTIME on N2OMAN, envind/ghgMiti.gms l. 126-141), weighted as envind/ghgMiti.gms l. 552-565 (tools/build/build_fert_side_effects.py)",
    "kind": "coefficients",
    "vintage": "jul15 data",
    "domain": "environment",
    "status": "live",
-   "rows": 2154,
+   "rows": 3582,
    "columns": 5,
    "units": "U_ratio",
    "read_by_model": [
@@ -560,6 +560,24 @@
    },
    "catalogue_note": "Per unit of tech_param (ghgTechMYld / ghgTechFEff, CAPRI scenario settings, capri_mod/policy/endotech.py); scaled at run time. | 23 October 2026: column max_share, CAPRI's MaxShare of the breeding options with %fixGenet_eff_to_iniValues% on (0.002, breeding.gms l. 65-77, lowered to the max calibration run's level where smaller, l. 375-379), applied with the endotech setting fixGenetToIni. dsav: CAPRI's cost-saving drop between its ini and max calibration runs, EUR per model head adopting (per unit of the parameter; tools/lib/_capri_costsavings.py), netted from the PMP slope as CAPRI (K67 F2). (not re-checked)"
   },
+  "capri_data/2017/abatement/mitigation/genetics_effects_members.csv": {
+   "description": "CAPRI's breeding for feed efficiency genet_eff per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53's second stage): each activity's own MaxShare, manure N change (its simulation-year MANN and CRPR_EXPT), cost floor per model head (EUR 2 per place) and cost-saving drop; not the aggregate behind genetics_effects.csv (tools/build/build_genetics_effects.py)",
+   "kind": "coefficients",
+   "vintage": "2017 base / 2030 calibration",
+   "domain": "abatement",
+   "status": "live",
+   "rows": 2451,
+   "columns": 21,
+   "units": "U_1000hd, U_EuPerHd, U_ratio",
+   "read_by_model": [
+    "capri_mod/data/loaders.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_genetics_effects"
+   },
+   "catalogue_note": "CAPRI's breeding for feed efficiency genet_eff per CAPRI activity of the model animal (register DEP-53's second stage); tools/build/build_genetics_effects.py (not re-checked)"
+  },
   "capri_data/2017/abatement/mitigation/landscape_buffer_maxshare.csv": {
    "description": "The buffer strips' MaxShare with the landscape features on as well (envind/landscape.gms l. 263-301): the options' cumulative reduction of leaching (p_leachRedMax; with biochar's effect where %ghgTechBioChar% is 1, column biochar) and of runoff (p_runRedMax) at their maximum shares, and the wider classes' MaxShare cut where the larger passes 1; tools/build/build_landscape_options.py, checked by tools/check/check_landscape.py",
    "kind": "coefficients",
@@ -600,13 +618,13 @@
    "catalogue_note": "CAPRI's landscape features per regional unit and feature, both %ghgTechBuff% cases (envind/landscape.gms): initial shares, cost curve and effects; tools/build/build_landscape_options.py (not re-checked)"
   },
   "capri_data/2017/abatement/mitigation/legsh_option.csv": {
-   "description": "CAPRI's increased legume share in temporary grassland v_Miti(OFAR, LegSh, BioFix) per model region: othImpact BioFix, the share of other arable fodder's N need it removes, and its cost per ha of OFAR (envind/leg_share.gms l. 33-47, miti_data_jul15; tools/build/build_legsh_option.py)",
+   "description": "CAPRI's increased legume share in temporary grassland v_Miti(OFAR, LegSh, BioFix) per model region: othImpact BioFix, the share of other arable fodder's N need it removes, its cost per ha of OFAR and CAPRI's p_fertCostGains (envind/leg_share.gms l. 33-73, miti_data_jul15; tools/build/build_legsh_option.py)",
    "kind": "coefficients",
    "vintage": "2030",
    "domain": "abatement",
    "status": "live",
    "rows": 185,
-   "columns": 16,
+   "columns": 17,
    "units": "U_EuPerHa, U_kgperha, U_ratio",
    "read_by_model": [
     "capri_mod/environmental/carbon_report.py",
@@ -637,6 +655,24 @@
     "builder": "build_lownfeed_effects"
    },
    "catalogue_note": "CAPRI's low-nitrogen feeding per model region and animal (envind/low_n_feed.gms): protein requirement and manure N change per unit of ghgTechLowNFeed, eligible share, cost, calibration terms; tools/build/build_lownfeed_effects.py. dsav: CAPRI's cost-saving drop between its ini and max calibration runs, EUR per model head adopting (per unit of the parameter; tools/lib/_capri_costsavings.py), netted from the PMP slope as CAPRI (K67 F2). (not re-checked)"
+  },
+  "capri_data/2017/abatement/mitigation/lownfeed_effects_members.csv": {
+   "description": "CAPRI's low-protein feeding per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53's second stage): each activity's own cut, MaxShare, protein and manure N changes and cost factor; the table lownfeed_effects.csv is their LEVL-weighted aggregate (tools/build/build_lownfeed_effects.py)",
+   "kind": "coefficients",
+   "vintage": "2017 base / 2030 calibration",
+   "domain": "abatement",
+   "status": "live",
+   "rows": 2603,
+   "columns": 20,
+   "units": "U_1000hd, U_EuPerHd, U_ratio",
+   "read_by_model": [
+    "capri_mod/data/loaders.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_lownfeed_effects"
+   },
+   "catalogue_note": "CAPRI's low-protein feeding per CAPRI activity of the model animal (register DEP-53's second stage); tools/build/build_lownfeed_effects.py (not re-checked)"
   },
   "capri_data/2017/abatement/mitigation/p_nutCont.csv": {
    "description": "CAPRI's feed nutrient contents p_nutCont (tools/build/build_mitigation_inputs.py)",
@@ -686,6 +722,24 @@
     "builder": "build_supplement_effects"
    },
    "catalogue_note": "CAPRI's feed supplements linseed (LINE_Tot) and nitrate (Nitr_Tot) per model region and cattle animal (envind/line_nitr.gms, ghgTechLineNitr a switch): requirement changes, eligible share, cost, CH4ENT change, calibration terms; tools/build/build_supplement_effects.py. dsav: CAPRI's cost-saving drop between its ini and max calibration runs, EUR per model head adopting (per unit of the parameter; tools/lib/_capri_costsavings.py), netted from the PMP slope as CAPRI (K67 F2).; 3-NOP rows (3NOP_Tot) since 29 October 2026 (K93) (not re-checked)"
+  },
+  "capri_data/2017/abatement/mitigation/supplement_effects_members.csv": {
+   "description": "CAPRI's feed supplements per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53): each activity's own MaxShare, effects, cost and intake; the table supplement_effects.csv is their LEVL x MaxShare weighted aggregate (tools/build/build_supplement_effects.py)",
+   "kind": "coefficients",
+   "vintage": "2017 base / 2030 calibration",
+   "domain": "abatement",
+   "status": "live",
+   "rows": 5130,
+   "columns": 24,
+   "units": "U_1000hd, U_EuPerHd, U_kgperhd, U_ratio",
+   "read_by_model": [
+    "capri_mod/data/loaders.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_supplement_effects"
+   },
+   "catalogue_note": "CAPRI's feed supplements per CAPRI activity of the model animal (register DEP-53); tools/build/build_supplement_effects.py (not re-checked)"
   },
   "capri_data/2017/abatement/mitigation/supplement_fat.csv": {
    "description": "The fat of the feed bulks per model region and cattle animal with linseed, the data of CAPRI's ration fat limit SupplementPerc_ (supply_model.gms l. 608-633): ether extract (envind/digestibility.gms), dry-matter content and p_emisFeed TotFAT (envind/line_nitr.gms l. 175-176; tools/build/build_supplement_fat.py)",
@@ -1187,7 +1241,8 @@
    "columns": 3,
    "units": "to be established (value_units: open)",
    "read_by_model": [
-    "capri_mod/data/loaders.py"
+    "capri_mod/data/loaders.py",
+    "capri_mod/supply/nlp.py"
    ],
    "origin": {
     "nature": "capri",
@@ -1761,7 +1816,8 @@
    "columns": 4,
    "units": "U_1000t",
    "read_by_model": [
-    "capri_mod/market/supply.py"
+    "capri_mod/market/supply.py",
+    "capri_mod/market/supply_fixings.py"
    ],
    "origin": {
     "nature": "capri",
@@ -2193,6 +2249,25 @@
     "builder": "build_noneu_market_supply_nq"
    },
    "catalogue_note": "CAPRI's MNL land supply coefficients p_bLu per non-EU market region (not re-checked)"
+  },
+  "capri_data/2017/market/noneu_market_prod.csv": {
+   "description": "The production of each product with a row in noneu_market_supply_nq at CAPRI's 2030 calibration point (Data_CAL PROD at CAL), for CAPRI's fixings of the small production cells (arm/set_start_val.gms l. 140-141; capri_mod/market/equations/set_start_val.py V_prodQuant_fixed); the land types left out (tools/build/build_noneu_market_supply_nq.py)",
+   "kind": "reference",
+   "vintage": "2030 calibration point",
+   "domain": "market",
+   "status": "live",
+   "rows": 1695,
+   "columns": 6,
+   "units": "U_1000t, U_1unit",
+   "read_by_model": [
+    "capri_mod/market/inputs.py",
+    "capri_mod/market/supply_fixings.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_noneu_market_supply_nq"
+   },
+   "catalogue_note": "CAPRI's production at CAL of the non-EU supply functions' products, for its fixings of the small production cells (arm/set_start_val.gms l. 140-141; tools/build/build_noneu_market_supply_nq.py) (not re-checked)"
   },
   "capri_data/2017/market/noneu_market_supply_nq.csv": {
    "description": "CAPRI's market supply functions of the non-EU market regions (ProdNQ_): p_hessNQSupp at CAL completed as arm/market1.gms, the land demand rows (x TCRP, FODFAL, FRUN) with their sign turned as arm/market1.gms l. 593, Data_CAL PPRI, INPE 2030 (tools/build/build_noneu_market_supply_nq.py; K54-3; the land market, MARKET_TRQ_PORT.md stage 7)",
@@ -3476,7 +3551,7 @@
    "domain": "supply",
    "status": "live",
    "rows": 1485,
-   "columns": 58,
+   "columns": 66,
    "units": "to be established (value_units: open)",
    "read_by_model": [
     "capri_mod/data/loaders.py"
@@ -3543,7 +3618,7 @@
    "domain": "supply",
    "status": "live",
    "rows": 250,
-   "columns": 33,
+   "columns": 51,
    "units": "to be established (value_units: open)",
    "read_by_model": [
     "capri_mod/data/loaders.py"
@@ -4299,7 +4374,8 @@
    "columns": 11,
    "units": "U_kgperha, U_ratio",
    "read_by_model": [
-    "capri_mod/environmental/nitrogen.py"
+    "capri_mod/environmental/nitrogen.py",
+    "capri_mod/supply/nlp.py"
    ],
    "origin": {
     "nature": "capri",
@@ -4460,6 +4536,24 @@
     "builder": "build_n_deposition_substitution"
    },
    "catalogue_note": "Manure-N availability and mineral-N efficiency per region (CAPRI fertiliser allocation): manure displaces mineral fertiliser at availability/efficiency; need_at_floor_share: share of crop need at CAPRI's minimum-mineral floor (fert/fertpar.gms p_minShareMinFert: 0.4 arable, 0.5 vegetables/permanent, 0.3 maize, 0.2 silage maize, 0.05 grass, 0 pulses), EU median where unmatched (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/leaching_row_share_nman_2030.csv": {
+   "description": "CAPRI's p_share_NMAN at \"Y\" (envind/gases.gms l. 48-52): per regional unit and crop, its manure N per ha over the unit's manure N, the term of GWPN2OLEA_ (supply/supply_model.gms l. 3819-3866) in the regional NLP (tools/build/build_leaching_row_2030.py, from sim_ini_21730's DATA on the raw set)",
+   "kind": "coefficients",
+   "vintage": "2030 reference",
+   "domain": "environment",
+   "status": "live",
+   "rows": 6703,
+   "columns": 3,
+   "units": "U_Per1000ha",
+   "read_by_model": [
+    "capri_mod/supply/nlp.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_leaching_row_2030 (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's p_share_NMAN at \"Y\" (envind/gases.gms l. 48-52), the crops' manure share in GWPN2OLEA_ (tools/build/build_leaching_row_2030.py) (not re-checked)"
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/livestock_manure_k_coef_2030.csv": {
    "description": "CAPRI's 2030 manure MANK per model head: its 2030 baseline's LEVL x MANK (dataOut; CAPRI computes MANK from the 2030 rations before it solves, capmod.gms l. 1090) over the model's 2030 base heads, read at the 2030 market year (KNOWN_ISSUES K179; tools/build/build_livestock_manure_2030.py)",
@@ -5333,7 +5427,7 @@
    "domain": "supply",
    "status": "live",
    "vintage_exception": "CAPRI's simulation start sim_ini_21730: the animals' inputs of IobjCont at 2030 (define_inputs.gms before TF_I) at the member state's UVAP of 2030",
-   "rows": 14836,
+   "rows": 17559,
    "columns": 4,
    "units": "U_EuPerHd",
    "read_by_model": [
@@ -5523,6 +5617,25 @@
     "Read only when RegionalSupplyModel.use_cattle_member_splits is on. It is off by default (a departure from CAPRI: the per-sex young-animal markets did not converge, K65), so a default run does not use this file. The same applies to pmp_recipe_2017_animals_members.csv and pmp_recipe_2030_animals_members.csv. (checked 2026-10-29)"
    ],
    "catalogue_note": "The animals' herd terms grouped for the cattle member splits (HEIL/HEIH/HEIR, the calves per sex: harmonic of the members' terms); tools/build/build_animal_pmp_capri_2030.py --splits. Read instead of pmp_capri_2030_animals.csv only with the member splits on. KNOWN_ISSUES K65: off by default (RegionalSupplyModel.use_cattle_member_splits), the per-sex young-animal markets did not converge yet (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030_cattle_members.csv": {
+   "description": "CAPRI's 2030 PMP terms of its cattle activities and their 2030 levels per model region (tools/build/build_cattle_member_pmp_2030.py, from the raw set: pmppar_21730<CC>defaulta p_pmpQuadTechn(r, act, T, T), res_2_1730greendeal_refdefaulta dataOut LEVL 2030): the cattle members' QUADRA_ in CAPRI's form (supply.cattle_member_pmp \"capri\"; supply/livestock.py _member_pmp_block)",
+   "kind": "calibrated",
+   "vintage": "2030",
+   "domain": "supply",
+   "status": "live",
+   "vintage_exception": "CAPRI's PMP terms at its 2030 calibration point, used only when the model simulates the 2030 market year",
+   "rows": 2729,
+   "columns": 5,
+   "units": "U_1000hd",
+   "read_by_model": [
+    "capri_mod/data/loaders.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_cattle_member_pmp_2030 (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's p_pmpQuadTechn of its cattle activities and their 2030 levels (tools/build/build_cattle_member_pmp_2030.py, from the raw set); the cattle members' QUADRA_ in CAPRI's form, supply.cattle_member_pmp (not re-checked)"
   },
   "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030_mix.csv": {
    "description": "CAPRI's 2x2 technology block p_pmpQuadTechn(act, T1/T2) of each crop with both technologies in the mix columns' variables (X, z), x_T1 = X/2 + z, x_T2 = X/2 - z (S1, docs/dev/CROP_TECHNOLOGY_MIX_COLUMNS.md): g_xx_extra = (Q_XX - c) X^2 added to the crop's diagonal of pmp_capri_2030 (c its collapsed curvature), g_xz = Q_Xz X^2, g_zz = Q_zz X^2 (tools/build/build_pmp_capri_2030.py, mix_terms)",
@@ -8039,7 +8152,7 @@
   "capri_data/codes/model_units.csv": {
    "description": "The model's own units that CAPRI's unit catalogue (CAPRIunits.gms) lacks: code, description and the tables using it; hand-kept, no builder; tools/build/build_unit_catalogue.py adds them to units.csv with capri = no.",
    "kind": "structure",
-   "rows": 21,
+   "rows": 22,
    "columns": 3,
    "origin": {
     "nature": "declared"
@@ -8080,7 +8193,7 @@
   "capri_data/codes/results_items.csv": {
    "description": "The items of the long results table (capri_mod/io_results.py) and their CAPRI codes in DATAOUT's cols and rows (\"*\": the model's own coordinate translated, \"act\": the activity's code in rows, \"=\": the row is CAPRI's code itself; applies_to: the activities or products the mapping holds for, empty for all; empty codes: no CAPRI item or not determined)",
    "kind": "structure",
-   "rows": 303,
+   "rows": 312,
    "columns": 8,
    "read_by_model": [
     "capri_mod/io_results.py"
@@ -8116,7 +8229,7 @@
   "capri_data/codes/units.csv": {
    "description": "the unit catalogue: CAPRI's set capri_u (gams/CAPRIunits.gms) and the model's own units (tools/build/build_unit_catalogue.py)",
    "kind": "structure",
-   "rows": 60,
+   "rows": 61,
    "columns": 3,
    "origin": {
     "nature": "capri",
@@ -8566,6 +8679,26 @@
    "description": "CAPTRD's set AACTwith365days (animal activities lasting the whole year; sets_captrd.gms l. 466): one member per row in d0, 7 members (e.g. DCOW, DCOL); transcribed by tools/build/build_captrd_sets.py (CropsWithMaximumYields with CAPRI's CERE), for the bounds of captrd/fix_est.gms.",
    "kind": "structure",
    "rows": 7,
+   "columns": 1,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_captrd_sets (not in the trace yet)"
+   }
+  },
+  "capri_data/pipeline/captrd/sets/actagg.csv": {
+   "description": "CAPRI's global set ActAgg (activity aggregates for post-model analysis; gams/reports/aggreg_sets.gms, included at captrd.gms l. 186): one member per row in d0, 21 members (e.g. GRAS, CERE); copied from CAPRI's instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; read by CAPTRD's reporting (aggreg_and_report.gms, capri_mod/pipeline/captrd/aggreg_report.py) through actaggt.",
+   "kind": "structure",
+   "rows": 21,
+   "columns": 1,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_captrd_sets (not in the trace yet)"
+   }
+  },
+  "capri_data/pipeline/captrd/sets/actaggt.csv": {
+   "description": "CAPTRD's set ActAggT (activity aggregates of its reporting; gams/captrd/sets_captrd.gms l. 353-362): DCOW, CATO, PIGS, SHGT, then ActAgg's members; one member per row in d0, 24 members; written by tools/build/build_captrd_sets.py (the four literal members transcribed, ActAgg from sim_ini_21730).",
+   "kind": "structure",
+   "rows": 24,
    "columns": 1,
    "origin": {
     "nature": "capri",
@@ -10189,6 +10322,16 @@
     "builder": "build_captrd_sets (not in the trace yet)"
    }
   },
+  "capri_data/pipeline/captrd/sets/euallagg.csv": {
+   "description": "CAPRI's global set EUAllAgg (all EU aggregates; gams/sets.gms): one member per row in d0, 12 members (e.g. EU27yr19, EU014000); copied from CAPRI's instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; the regional aggregates of CAPTRD's reporting (aggreg_and_report.gms l. 50).",
+   "kind": "structure",
+   "rows": 12,
+   "columns": 1,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_captrd_sets (not in the trace yet)"
+   }
+  },
   "capri_data/pipeline/captrd/sets/fedact_to_foddi.csv": {
    "description": "CAPRI's global set FEDACT_TO_FODDI (fodder producing activities to non-tradeable fodder inputs; gams/sets.gms l. 5810-5812): one pair per row (d0, d1), 5 pairs (e.g. MAIF.FMAI, ROOF.FROO); copied from CAPRI's instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py, for captrd/clean_tiny.gms (capri_mod/pipeline/captrd/clean_tiny.py).",
    "kind": "structure",
@@ -10976,6 +11119,16 @@
     "builder": "build_captrd_sets (not in the trace yet)"
    }
   },
+  "capri_data/pipeline/captrd/sets/nuts0.csv": {
+   "description": "CAPRI's global set NUTS0 (the member states and other countries of the supply models; gams/sets.gms): one member per row in d0, 35 members (e.g. BL000000); copied from CAPRI's instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; CAPTRD's reporting keeps a regional aggregate whose NUTS0 members are all in the run (aggreg_and_report.gms l. 55-56).",
+   "kind": "structure",
+   "rows": 35,
+   "columns": 1,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_captrd_sets (not in the trace yet)"
+   }
+  },
   "capri_data/pipeline/captrd/sets/o.csv": {
    "description": "CAPRI's global set O (outputs; gams/sets.gms l. 4552): one member per row in d0, 63 members (e.g. SWHE, DWHE); copied from CAPRI's instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py.",
    "kind": "structure",
@@ -10991,6 +11144,16 @@
    "kind": "structure",
    "rows": 8,
    "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_captrd_sets (not in the trace yet)"
+   }
+  },
+  "capri_data/pipeline/captrd/sets/oagg.csv": {
+   "description": "CAPRI's global set OAGG (product groups of post-model reporting; gams/reports/aggreg_sets.gms): one member per row in d0, 26 members (e.g. CERE, TOIA); copied from CAPRI's instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; the product groups of CAPTRD's reporting (aggreg_and_report.gms l. 203-223).",
+   "kind": "structure",
+   "rows": 26,
+   "columns": 1,
    "origin": {
     "nature": "capri",
     "builder": "build_captrd_sets (not in the trace yet)"
@@ -11047,13 +11210,33 @@
    }
   },
   "capri_data/pipeline/captrd/sets/p_t_actagg.csv": {
-   "description": "CAPRI's P_T_ActAgg, activities and products to aggregates and back (gams/reports/aggreg_sets.gms l. 68, included at captrd.gms l. 186): one pair per row (d0, d1), 588 pairs (e.g. SWHE.CERE); copied from sim_ini_21730 by tools/build/build_captrd_sets.py. CAPTRD's additions at sets_captrd.gms l. 366-372 (e.g. SCOW.CATO) are not in it.",
+   "description": "CAPRI's P_T_ActAgg, activities and products to aggregates and back (gams/reports/aggreg_sets.gms l. 68, included at captrd.gms l. 186): one pair per row (d0, d1), 588 pairs (e.g. SWHE.CERE); copied from sim_ini_21730 by tools/build/build_captrd_sets.py. CAPTRD's additions at sets_captrd.gms l. 366-372 (e.g. SCOW.CATO) are not in it (they are in ctrd_p_t_actagg_captrd).",
    "kind": "structure",
    "rows": 588,
    "columns": 2,
    "read_by_model": [
     "capri_mod/pipeline/captrd/estimate_ms.py"
    ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_captrd_sets (not in the trace yet)"
+   }
+  },
+  "capri_data/pipeline/captrd/sets/p_t_actagg_captrd.csv": {
+   "description": "CAPTRD's P_T_ActAgg (activities and products to aggregates and back): CAPRI's (gams/reports/aggreg_sets.gms, sim_ini_21730, as ctrd_p_t_actagg) with CAPTRD's additions (gams/captrd/sets_captrd.gms l. 367-374: SCOW...CAFR to CATO, DCOH and DCOL to DCOW, PIGL00 and PIGS both ways, then the reverse of every (MPACT, ActAggT) link): one pair per row (d0, d1), 614 pairs; written by tools/build/build_captrd_sets.py; read by CAPTRD's reporting (aggreg_and_report.gms l. 262-283).",
+   "kind": "structure",
+   "rows": 614,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_captrd_sets (not in the trace yet)"
+   }
+  },
+  "capri_data/pipeline/captrd/sets/pact.csv": {
+   "description": "CAPRI's global set PACT (all production activities; gams/sets.gms): one member per row in d0, 99 members (e.g. SWHE); copied from CAPRI's instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; OUTPtrd = PACT + ActAggT in CAPTRD's reporting (sets_captrd.gms l. 379-381).",
+   "kind": "structure",
+   "rows": 99,
+   "columns": 1,
    "origin": {
     "nature": "capri",
     "builder": "build_captrd_sets (not in the trace yet)"
@@ -11119,6 +11302,16 @@
     "builder": "build_captrd_sets (not in the trace yet)"
    }
   },
+  "capri_data/pipeline/captrd/sets/r_t_oagg.csv": {
+   "description": "CAPRI's global set R_T_OAGG (rows to the product groups of post-model reporting; gams/reports/aggreg_sets.gms): one pair per row (d0 the group, d1 the row), 239 pairs (e.g. CERE.SWHE; groups of groups, e.g. ALLP.CERE); copied from CAPRI's instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; read by CAPTRD's reporting (aggreg_and_report.gms l. 203-217).",
+   "kind": "structure",
+   "rows": 239,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_captrd_sets (not in the trace yet)"
+   }
+  },
   "capri_data/pipeline/captrd/sets/reqsc.csv": {
    "description": "CAPRI's global set REQSC (nutrient contents; gams/sets.gms l. 2133): one member per row in d0, 17 members (e.g. ENNE, CRPR); copied from CAPRI's instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py.",
    "kind": "structure",
@@ -11174,6 +11367,26 @@
    "kind": "structure",
    "rows": 43,
    "columns": 1,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_captrd_sets (not in the trace yet)"
+   }
+  },
+  "capri_data/pipeline/captrd/sets/rmeu.csv": {
+   "description": "CAPRI's global set RMEU (the EU's market aggregates: EU_WEST, EU_EAST, EU; gams/sets.gms): one member per row in d0, 3 members; copied from CAPRI's instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; the regional aggregates of CAPTRD's reporting (aggreg_and_report.gms l. 50) and of its EU trade (estimate_eu_trade.gms l. 147).",
+   "kind": "structure",
+   "rows": 3,
+   "columns": 1,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_captrd_sets (not in the trace yet)"
+   }
+  },
+  "capri_data/pipeline/captrd/sets/rmeu_to_euagg_years.csv": {
+   "description": "CAPRI's global set RMEU_TO_EUAGG_YEARS (the EU's market aggregates to the EU aggregates before and after Brexit; gams/sets.gms): one triple per row (d0, d1, d2), 6 triples (e.g. EU_WEST.EU014000.afterBrexit); copied from CAPRI's instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; read by CAPTRD's reporting (aggreg_and_report.gms l. 50).",
+   "kind": "structure",
+   "rows": 6,
+   "columns": 3,
    "origin": {
     "nature": "capri",
     "builder": "build_captrd_sets (not in the trace yet)"

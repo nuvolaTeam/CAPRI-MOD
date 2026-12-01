@@ -4,7 +4,7 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 
 | CAPRI's lines | CAPRI's name | CAPRI-MOD | Status |
 |---|---|---|---|
-| [422-423](#e1) | `Resid` | `capri_mod.supply.equations.def_gascoeff.Resid` | not stated |
+| [422-423](#e1) | `Resid` | `capri_mod.supply.equations.def_gascoeff.Resid` | ported |
 
 <a id="e1"></a>
 ## Resid (l. 422-423)
@@ -16,4 +16,4 @@ Resid(CROPO,FNUT) $ (NINDEX(CROPO) AND ((NOT SUM(PACT_TO_Y(CERE,CROPO),1.)) OR S
                                             = p_nutContCropOutput(cropo, fnut) / Nindex(cropo);
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.

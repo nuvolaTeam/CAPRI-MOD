@@ -21,7 +21,10 @@ def Resid(output: str, nutCont: float, Nindex: float, cereal: bool) -> float:
         Resid(o, n) = c(o, n) / I(o)     for o not a cereal's main output, or maize
                       0                  otherwise (CAPRI's note: straw is handled apart)
 
-    cereal: o is the main output of a cereal activity (PACT_TO_Y(CERE, o))."""
+    cereal: o is the main output of a cereal activity (PACT_TO_Y(CERE, o)).
+
+    Departures from CAPRI: none.
+    """
     if not float(Nindex or 0.0) or (cereal and str(output).upper() != "MAIZ"):
         return 0.0
     return float(nutCont or 0.0) / float(Nindex)

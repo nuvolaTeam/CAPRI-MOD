@@ -99,6 +99,7 @@ class RegionalEvalState(_Slots):
         "cattle_cols",        # the cattle splits' columns
         "dairy_col",          # the low-yield dairy split's column
         "premium_member_change",  # the premium cut's change per CAPRI cattle activity {(animal, member): EUR per head}
+        "member_pmp",         # the cattle members' PMP form per animal ("capri", or why the form of before; livestock.py)
         "dairy_req_extra",    # the splits' extra requirement entries by animal
         "genet_cols",         # the genetics options' columns
         "fodder_out",         # {feed: {column: t per head}}: the animals' milk for feeding in the fodder balances
@@ -135,14 +136,17 @@ class RegionalEvalState(_Slots):
         "mix_parts",          # {crop: mix_dnr's terms by item} (techn_mix._mix_linear; income I2's accounts by item)
         "nr_items",           # {activity: [(side, item, EUR per unit, kg per unit, EUR per t)]}: the solve's changes of
                               # the net revenues after _compute_net_revenues by item (SupplyModule._nr_item; income I2)
-        "split_lin",          # {column: (margin, tax)} of the dairy and cattle split columns' explicit linear terms
-                              # (EUR per head moved: the revenue and input changes, the emission tax; income I3)
+        "split_lin",          # {column: (margin, tax, TOOU, YANI, RESTI, PRME)} of the dairy and cattle split
+                              # columns' explicit linear terms (EUR per head moved: the revenue and input changes, the
+                              # emission tax; income I3), the margin's change by CAPRI's income item (margin = TOOU -
+                              # YANI - RESTI + PRME; DEP-9's E3)
         "nlp_lin_adj",        # {"fert": per column, "tax": per column}: the fertiliser cost the NLP form takes out of
                               # the linear terms and the emission tax it adds (nlp.py; income I3)
         "mix_n_min",          # {crop: mineral N input T1 - T2 per ha} of the N_balance row
         "manure_ni_nh3",      # NH3 of the manure inhibitors, by activity
         "manure_ni_relief",   # the manure N the inhibitors keep, by activity
         "nlp_nip",            # the manure inhibitors' parameters
+        "nlp_mto",            # fertiliser timing on manure's parameters (manure_timing.py), or None
         # core and policy: the solve's arguments, the problem's rows, the scenario's per-solve terms
         "fall_floor",         # the landscape (fallow) floor
         "mineral_cap",        # the mineral fertiliser caps of this solve
@@ -187,6 +191,7 @@ class RegionalSeen(_Slots):
         "manure_ctx",         # CAPRI's crop nutrient balance terms (the manure and ammonia accounts in every EU solve; None outside the EU)
         "fert_techs_all",     # CAPRI's fertiliser options (NLP form)
         "fert_techs_emical",  # their EmiCalMin {option: value} (GHG_Mit_Cost_'s cost base, K175)
+        "fert_techs_beta",    # their linear term in CAPRI's form {option: increment} (supply.fert_option_cal "capri")
         "nlp_cal_check",      # set by CAPRIModel at a baseline: check the NLP calibration at the next solve
         "fallow_in_all_rmssup",  # CAPRI's %fallowInAllRmssup%: histosol fallowing outside the EU (endotech settings)
         "wintercov_in_all_rmssup",  # CAPRI's %winterCovInAllRmssup%: the winter cover outside the EU (endotech settings)
@@ -202,6 +207,7 @@ class RegionalResults(_Slots):
         "fert_inside_factor", # the fertiliser accounts' factors inside the NLP
         "kkt_ipopt",          # IPOPT solves in the Hessian's KKT mode (a counter)
         "last_feed_dm",       # the feed used, dry matter
+        "gwp_rows",           # CAPRI's GWP rows at the solution, kt CO2-eq (supply.ghg_tax_form "capri_rows")
         "last_feed_t",        # the feed used, tonnes
         "last_feed_t_members",  # the cattle members' feed {(animal, member, feed): t} (supply.cattle_member_terms)
         "last_member_levels", # the cattle members' herds x_m {(animal, member): 1000 stalls} (idem)
@@ -241,6 +247,7 @@ class RegionalResults(_Slots):
         "urea_share",         # the urea substitution's share (UreaSubst; envind/ammo_tech.gms)
         "legsh_share",        # the legume share's share of other arable fodder (LegSh; envind/leg_share.gms)
         "supp_fat",           # the ration fat limit with linseed per animal (SupplementPerc_): percentage, slack, share
+        "supp_member_shares", # the feed supplements per member {(animal, option, member): share, heads, herd, ch4, c}
         "n_target_relaxed",   # the solve ended at JRC121368's relaxed N target
         # land: the manure pools, read by the manure market (coupling/manure.py)
         "manure_supply0",     # the region's manure N supply at the start

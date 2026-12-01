@@ -110,6 +110,21 @@ INSERT INTO value_units VALUES
   ('pmp_capri_2030_animals_members', 'x_capri', NULL, 'open', 'CAPRI''s 2030 reference LEVL of the animal''s CAPRI activities in CAPRI''s unit of each: 1000 head (U_1000hd), poultry (LAYS, BROI) million head (U_Miohd); two units in one column'),
   ('pmp_capri_2030_animals_members', 'level_ratio', 'U_ratio', 'builder', 'the model''s herd (1000 head) per unit of CAPRI''s LEVL (capri_level_ratio.csv, tools/build/build_capri_level_ratio.py)');
 
+-- file: capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030_cattle_members.csv
+CREATE TABLE pmp_capri_2030_cattle_members (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    animal VARCHAR NOT NULL CHECK (animal IN ('DCOW', 'BULF', 'HFRS', 'CALV')),
+    member VARCHAR NOT NULL CHECK (member IN ('DCOL', 'DCOH', 'BULL', 'BULH', 'HEIL', 'HEIH', 'HEIR', 'CAMF', 'CAMR',
+                                              'CAFF', 'CAFR')),
+    q DOUBLE NOT NULL CHECK (q > 0),
+    level DOUBLE NOT NULL CHECK (level > 0),
+    PRIMARY KEY (region, animal, member)
+);
+COMMENT ON TABLE pmp_capri_2030_cattle_members IS 'CAPRI''s 2030 PMP terms of its cattle activities and their 2030 levels per model region (tools/build/build_cattle_member_pmp_2030.py, from the raw set: pmppar_21730<CC>defaulta p_pmpQuadTechn(r, act, T, T), res_2_1730greendeal_refdefaulta dataOut LEVL 2030): the cattle members'' QUADRA_ in CAPRI''s form (supply.cattle_member_pmp "capri"; supply/livestock.py _member_pmp_block)';
+INSERT INTO value_units VALUES
+  ('pmp_capri_2030_cattle_members', 'q', NULL, 'open', 'CAPRI''s p_pmpQuadTechn(r, act, "T", "T") of its 2030 calibration over deflator(2030): 1000 EUR (2017) per (1000 head of CAPRI''s level) squared, the coefficient of 0.5 x level^2 in QUADRA_'),
+  ('pmp_capri_2030_cattle_members', 'level', 'U_1000hd', 'capri', 'CAPRI''s LEVL of the activity at 2030 in its 2030 Green Deal reference (animals produced per year for the fattening activities)');
+
 -- file: capri_data/2017/supply/pmp_recipe_2017_animals.csv
 CREATE TABLE pmp_recipe_2017_animals (
     region VARCHAR NOT NULL REFERENCES regional_units (region),

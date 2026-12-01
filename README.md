@@ -93,8 +93,8 @@ equation book (`docs/equations/`) sets CAPRI's GAMS equations beside their Pytho
 | Base year | 2017 (parameterised); scenarios solved in 2030 on CAPRI star 3.0's Green Deal baseline |
 | Supply | CAPRI's regional models as non-linear programs with CAPRI's 2030 PMP terms |
 | Market | CAPRI's market model as ported, in CAPRI's 45 market regions (the EU as its two blocks): bilateral Armington trade, tariffs, TRQs, entry prices, GL demand, processing, dairy, biofuels, feed bulks, young animals, non-EU land markets |
-| Data validator | 1058 declared data files (CSV inputs, Parquet sources), 0 violations |
-| Test suite | 875 tests, 114 of them slow; the last full run (25 November 2026, 680 tests, one test file per process): 677 passed, 2 skipped, 1 xpassed |
+| Data validator | 1074 declared data files (CSV inputs, Parquet sources), 0 violations |
+| Test suite | 945 tests, 126 of them slow; the last full run (25 November 2026, 680 tests, one test file per process): 677 passed, 2 skipped, 1 xpassed |
 | Full-EU 2030 runs | 4 to 8 minutes per supply-market iteration on 2 cores (Green Deal, 24 November 2026: 12 iterations in 73 minutes), plus about 50 minutes once per new baseline for the market supply Hessian |
 | Solvers | IPOPT (CasADi) for the supply models and the manure pool market; the market's fixed point or the whole-market chain (Newton with MKL PARDISO, a continuation, IPOPT); Clarabel (the manure pools' alternative form), HiGHS (linear side problems) (§6) |
 
@@ -125,7 +125,7 @@ python tools/check/compare_runs.py runs/f2f.pkl --capri         # the 20 indicat
 
 `capri_mod/settings/capri_comparison.toml` runs two of CAPRI's code errors that the model fixes by default as CAPRI
 codes them, and values each crop's plant protection in the Green Deal step as CAPRI's step does
-(docs/DEPARTURES_FROM_CAPRI.md). A comparison with CAPRI's run then shows the port, not the fixes. On the full-EU
+(docs/dev/DEPARTURES_FROM_CAPRI.md). A comparison with CAPRI's run then shows the port, not the fixes. On the full-EU
 Green Deal run of 19 November 2026, these settings against the defaults gave EU producer prices' mean gap to CAPRI 1.2
 against 1.6 points, and member states' activities 4.6 against 5.2. The Farm-to-Fork comparison runs at the defaults:
 whether CAPRI's 2020 release had those two errors cannot be checked.
@@ -378,9 +378,11 @@ tax inside the same optimisation (`capri_mod/supply/ghg_tax.py`). The supply mod
 docs/SUPPLY_MODEL_MAP.md; the market's blocks are described in docs/ARMINGTON_MARKET.md and the files beside it.
 
 **Documentation.** `docs/` holds one file per block (market, supply, feed, fertiliser, manure, environment, scenarios,
-welfare), the departure registers (`DEPARTURES_FROM_CAPRI.md`, `CAPRI_DEPARTURES_REGISTER.md`) and the equation book
-(`docs/equations/`), the settings with CAPRI's equivalents (`docs/SETTINGS_INVENTORY.md`) and the known issues
-(`docs/KNOWN_ISSUES.md`); `CHANGELOG.md` the record of changes. The development notes are kept in a private repository.
+welfare), the equation book (`docs/equations/`), the settings with CAPRI's equivalents (`docs/SETTINGS_INVENTORY.md`)
+and the known issues (`docs/KNOWN_ISSUES.md`); `CHANGELOG.md` the record of changes. The development notes and, since
+30 November 2026, the departure registers (`CAPRI_DEPARTURES_REGISTER.md`, `DEPARTURES_FROM_CAPRI.md`) are kept in a
+private repository (checked out at `docs/dev/`); the code's citations of a register entry (FIX-n, KEPT-n, DEP-n) point
+there.
 
 ---
 
@@ -590,8 +592,8 @@ review), and statistical or machine-learning methods that learn from its inputs 
 - **Results that state their quality**: `capri_data/FITNESS_FOR_USE.json`; each run's metadata (convergence, CAPRI's
   stop-rule verdict, the solves that fell back, where the market Hessian came from). A script can reject an unusable
   run instead of reporting it.
-- **Registers with stable identifiers**: `docs/CAPRI_DEPARTURES_REGISTER.md` (FIX, KEPT, DEP and BEYOND numbers),
-  `docs/DEPARTURES_FROM_CAPRI.md`, `CHANGELOG.md`.
+- **Registers with stable identifiers**: `docs/dev/CAPRI_DEPARTURES_REGISTER.md` (FIX, KEPT, DEP and BEYOND numbers),
+  `docs/dev/DEPARTURES_FROM_CAPRI.md`, `CHANGELOG.md`.
 - **Batch outputs for learning methods**: `capri_mod.io_results.Experiment` writes one table of inputs and outputs
   across runs (`batch_summary.csv`), the form an emulator is trained on.
 
@@ -655,19 +657,19 @@ Three kinds of difference, kept apart:
 - **Corrections of CAPRI's code**, where its effect contradicts CAPRI's own data or stated intent, each with a switch
   back to CAPRI's behaviour (`capri_mod/settings/capri_comparison.toml` sets the ones the comparison runs need).
 - **Departures to be switched to CAPRI's setting**, kept for a practical reason recorded at the time
-  (docs/DEPARTURES_FROM_CAPRI.md).
+  (docs/dev/DEPARTURES_FROM_CAPRI.md).
 
 The complete index of every departure and of every error found in CAPRI's code, fixed or kept as coded, with its
-CAPRI reference, setting and status, is docs/CAPRI_DEPARTURES_REGISTER.md. The corrections that act in the scenarios:
+CAPRI reference, setting and status, is the register CAPRI_DEPARTURES_REGISTER.md, kept in the project's private
+repository (docs/dev/). The corrections that act in the scenarios:
 
 | What | CAPRI's code | CAPRI-mod default | Switch to CAPRI |
 |---|---|---|---|
 | Anaerobic digestion on dairy cows' manure CH4 | no CH4 effect for dairy cows (envind/ad_data_and_cali.gms l. 588) | the CH4 factor as for the other animals | `environment.ad_dairy_ch4 = "capri"` |
-| Low-emission manure application in the leaching share | adds the options' term (supply_model.gms l. 3413), so adoption lowers leaching against CAPRI's own data | subtracted, as the runoff equation does | `environment.ammapp_sign = "capri"` |
 | Input-saving progress under the Green Deal's input changes | the change replaces the 2017-2030 progress: inputs 7% too high in 2030 | the change times the progress | `supply.greendeal_inputs_keep_tech_change = false` |
 | Organic crops' fuel top-up | valued at the other-inputs price, not the fuel's | valued at the crop's fuel cost | `supply.organic_topup_at_fuel_cost = false` |
 
-They leave the base unchanged. Four more act only in CAPTRD-MOD (listed in the register).
+They leave the base unchanged. The others act only in CAPTRD-MOD or are inert in the runs (listed in the register).
 
 **The EU as CAPRI's two market regions.** EU_WEST and EU_EAST trade bilaterally with each other and the other
 regions; trade between member states inside a block is not resolved, as in CAPRI. Member states keep their own raw milk

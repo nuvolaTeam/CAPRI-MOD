@@ -1,6 +1,6 @@
 # envind/ghgMiti.gms
 
-Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/envind/ghgMiti.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 9 quoted blocks, 0 of them equations; 6 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
+Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/envind/ghgMiti.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 11 quoted blocks, 0 of them equations; 6 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
 
 | CAPRI's lines | CAPRI's name | CAPRI-MOD | Status |
 |---|---|---|---|
@@ -13,6 +13,8 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 | [933-942](#e7) | `p_ghgMiti` | `capri_mod.supply.equations.ghgmiti.p_ghgMiti_othImpact_EmiCalmin` | departure |
 | [1011-1027](#e8) | `p_ghgMiti` | `capri_mod.supply.equations.ghgmiti.p_ghgMiti_pmpParsqr` | departure |
 | [1029-1045](#e9) | `p_ghgMiti` | `capri_mod.supply.equations.ghgmiti.p_ghgMiti_pmpParsqr_saving` | departure |
+| [1047-1071](#e10) | `p_ghgMiti` | `capri_mod.supply.equations.ghgmiti.pmpParlin_fertTechNoSD` | ported |
+| [1073-1086](#e11) | `p_ghgMiti` | `capri_mod.supply.equations.ghgmiti.pmpParlin_fertTechSD` | ported |
 
 <a id="e1"></a>
 ## p_ghgMiti (l. 110-111)
@@ -113,7 +115,7 @@ CAPRI-MOD: `capri_mod/supply/equations/ghgmiti.py`, `p_ghgMiti_relSubs`: (p_ghgM
           = (0.8  * %sensFac%);
 ```
 
-Departures from CAPRI: %sensFac% 1; the NMIN / NMAN conditions the caller's (an option with an effect).
+Departures from CAPRI: %sensFac% 1.
 
 <a id="e7"></a>
 ## p_ghgMiti (l. 933-942)
@@ -190,3 +192,64 @@ p_ghgMiti(rs,"cropMiti",fertTechNoSD,"N2OMAN","pmpParsqr")
 ```
 
 Departures from CAPRI: divided by (m1 - m0) on its own (p_ghgMiti_pmpParsqr's departure).
+
+<a id="e10"></a>
+## p_ghgMiti (l. 1047-1071)
+
+CAPRI-MOD: `capri_mod/supply/equations/ghgmiti.py`, `pmpParlin_fertTechNoSD`: CAPRI's linear calibration term beta (pmpParlin) of a fertiliser option without farm-size curves, the mineral N options (N2OSYN) and, with NMAN and p_manureShadVal, the inhibitor on manure (N2OMAN): the 'alternative approach' CAPRI's runs use, so that the option's first-order condition at its initial share is CAPRI's relSubs0 x costParLin with the N it saves valued at the notional price p_fert (supply.fert_option_cal "capri"; DEP-30's form values it at the regional model's own marginal value of N, pmpParlin_fertTech_DEP30).
+
+```gams
+*    -- beta = [costParLin*(relsubs0-1)-gamm*m0+p_fert*nmin_impact*(1+nmin_impact*m0)**(-2)]
+  p_ghgMiti(rs,pact,fertTechNoSD,"N2OSYN","pmpParlin")
+          $ (p_ghgMiti(rs,pact,fertTechNoSD,"N2OSYN","costParLin") and mitiTech_map(rs,pact,fertTechNoSD,"N2OSYN")
+            and (1 + (p_ghgMiti(rs,pact,fertTechNoSD,"othImpact","NMIN") + p_ghgMiti(rs,pact,fertTechNoSD,"othImpact","EmiCalmin"))
+            * p_ghgMiti(rs,pact,fertTechNoSD,"N2OSYN","Inishare"))**(-2))
+    = p_ghgMiti(rs,pact,fertTechNoSD,"N2OSYN","costParLin") * [p_ghgMiti(rs,pact,fertTechNoSD,"N2OSYN","relSubs0")-1]
+      - p_ghgMiti(rs,pact,fertTechNoSD,"N2OSYN","pmpParsqr") * p_ghgMiti(rs,pact,fertTechNoSD,"N2OSYN","Inishare")
+      + (p_ghgMiti(rs,pact,fertTechNoSD,"othImpact","NMIN") + p_ghgMiti(rs,pact,fertTechNoSD,"othImpact","EmiCalmin"))
+            * sum(map_rr(ms,rs),data(ms,"UVAG","NITF","Y"))
+      * (1 + (p_ghgMiti(rs,pact,fertTechNoSD,"othImpact","NMIN") + p_ghgMiti(rs,pact,fertTechNoSD,"othImpact","EmiCalmin"))
+            * p_ghgMiti(rs,pact,fertTechNoSD,"N2OSYN","Inishare"))**(-2)
+  ;
+
+
+  p_ghgMiti(rs,"cropMiti",fertTechNoSD,"N2OMAN","pmpParlin")
+          $ (p_ghgMiti(rs,"cropMiti",fertTechNoSD,"N2OMAN","costParLin") and mitiTech_map(rs,"cropMiti",fertTechNoSD,"N2OMAN")
+            and (1 + (p_ghgMiti(rs,"cropMiti",fertTechNoSD,"othImpact","NMAN") + p_ghgMiti(rs,"cropMiti",fertTechNoSD,"othImpact","EmiCalman"))
+             * p_ghgMiti(rs,"cropMiti",fertTechNoSD,"N2OMAN","Inishare"))**(-2))
+    = p_ghgMiti(rs,"cropMiti",fertTechNoSD,"N2OMAN","costParLin") * [p_ghgMiti(rs,"cropMiti",fertTechNoSD,"N2OMAN","relSubs0")-1]
+      - p_ghgMiti(rs,"cropMiti",fertTechNoSD,"N2OMAN","pmpParsqr") * p_ghgMiti(rs,"cropMiti",fertTechNoSD,"N2OMAN","Inishare")
+      + (p_ghgMiti(rs,"cropMiti",fertTechNoSD,"othImpact","NMAN") + p_ghgMiti(rs,"cropMiti",fertTechNoSD,"othImpact","EmiCalman"))
+             * p_manureShadVal(rs)
+      * (1 + (p_ghgMiti(rs,"cropMiti",fertTechNoSD,"othImpact","NMAN") + p_ghgMiti(rs,"cropMiti",fertTechNoSD,"othImpact","EmiCalman"))
+             * p_ghgMiti(rs,"cropMiti",fertTechNoSD,"N2OMAN","Inishare"))**(-2)
+  ;
+```
+
+In CAPRI-MOD's notation: costParLin c, relSubs0 r0, pmpParsqr g (the option's curvature, with or without the saving term, supply.fert_slope_with_saving), IniShare m0, nmE = NMIN + EmiCalmin (NMAN for the inhibitor on manure, EmiCalman commented out in CAPRI), p_fert the member state's unit value of NITF at "Y" (p_manureShadVal for manure): beta = c (r0 - 1) - g m0 + nmE p (1 + nmE m0)^-2. Where 1 + nmE m0 <= 0, where CAPRI's power is not defined (its $ condition leaves the parameter unassigned), 0 here. CAPRI's later corrections (l. 1093-1118: costParLin + nmE p, pmpParlin - nmE p) leave the sum costParLin + pmpParlin, the option's linear cost, as here. Departures from CAPRI: none.
+
+Departures from CAPRI: none.
+
+<a id="e11"></a>
+## p_ghgMiti (l. 1073-1086)
+
+CAPRI-MOD: `capri_mod/supply/equations/ghgmiti.py`, `pmpParlin_fertTechSD`: CAPRI's beta (pmpParlin) of a fertiliser option with farm-size dependent costs (VRT_SRUC, VRT_KTBL), the same condition with its data curvature: beta = c (r0 - 1) - (costParsqr + pmpParsqr) m0 + revenue + nmE p (1 + nmE m0)^-2.
+
+```gams
+*    -- for the farm size dependent technologies we only need to determine beta. costParSqr (and also gamma wherever existing) are kept as they are.
+*    -- beta = [costParLin*(relsubs0-1)-costParSqr*m0-gamma*m0+revenue+p_fert*nmin_impact*(1+nmin_impact*m0)**(-2)]
+  p_ghgMiti(rs,pact,fertTechSD,"N2OSYN","pmpParlin")
+          $ (p_ghgMiti(rs,pact,fertTechSD,"N2OSYN","costParLin") and mitiTech_map(rs,pact,fertTechSD,"N2OSYN")
+            and (1 + (p_ghgMiti(rs,pact,fertTechSD,"othImpact","NMIN") + p_ghgMiti(rs,pact,fertTechSD,"othImpact","EmiCalmin"))
+             * p_ghgMiti(rs,pact,fertTechSD,"N2OSYN","Inishare"))**(-2))
+    = p_ghgMiti(rs,pact,fertTechSD,"N2OSYN","costParLin") * [p_ghgMiti(rs,pact,fertTechSD,"N2OSYN","relSubs0")-1]
+      - (p_ghgMiti(rs,pact,fertTechSD,"N2OSYN","costParsqr") + p_ghgMiti(rs,pact,fertTechSD,"N2OSYN","pmpParsqr")) * p_ghgMiti(rs,pact,fertTechSD,"N2OSYN","Inishare")
+      +  p_ghgMiti(rs,pact,fertTechSD,"N2OSYN","revenue")
+      + (p_ghgMiti(rs,pact,fertTechSD,"othImpact","NMIN") + p_ghgMiti(rs,pact,fertTechSD,"othImpact","EmiCalmin"))
+      * sum(map_rr(ms,rs),data(ms,"UVAG","NITF","Y"))
+      * (1 + (p_ghgMiti(rs,pact,fertTechSD,"othImpact","NMIN") + p_ghgMiti(rs,pact,fertTechSD,"othImpact","EmiCalmin"))
+       * p_ghgMiti(rs,pact,fertTechSD,"N2OSYN","Inishare"))**(-2)
+  ;
+```
+
+Departures from CAPRI: none.

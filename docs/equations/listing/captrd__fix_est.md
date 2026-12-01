@@ -1,10 +1,10 @@
 # captrd/fix_est.gms
 
-Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/captrd/fix_est.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 59 quoted blocks, 0 of them equations; 0 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
+Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/captrd/fix_est.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 59 quoted blocks, 0 of them equations; 9 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
 
 | CAPRI's lines | CAPRI's name | CAPRI-MOD | Status |
 |---|---|---|---|
-| [25-63](#e1) | `V_EstV_IO` | `capri_mod.pipeline.captrd.equations.estimation_bounds.inputs_outputs.V_EstV_IO` | not stated |
+| [25-63](#e1) | `V_EstV_IO` | `capri_mod.pipeline.captrd.equations.estimation_bounds.inputs_outputs.V_EstV_IO` | departure |
 | [70-74](#e2) | `V_EstV_OYANI_expert` | `capri_mod.pipeline.captrd.equations.estimation_bounds.inputs_outputs.V_EstV_OYANI_expert` | ported |
 | [79-86](#e3) | `V_EstV_IYANI_cows` | `capri_mod.pipeline.captrd.equations.estimation_bounds.inputs_outputs.V_EstV_IYANI_cows` | ported |
 | [90-96](#e4) | `V_EstV_SLGW` | `capri_mod.pipeline.captrd.equations.estimation_bounds.inputs_outputs.V_EstV_SLGW` | ported |
@@ -12,13 +12,13 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 | [116-142](#e6) | `V_EstV_FODDI` | `capri_mod.pipeline.captrd.equations.estimation_bounds.inputs_outputs.V_EstV_FODDI` | ported |
 | [144-150](#e7) | `V_EstV_ReqsT` | `capri_mod.pipeline.captrd.equations.estimation_bounds.inputs_outputs.V_EstV_ReqsT` | ported |
 | [153-155](#e8) | `V_EstV_lo_ReqsTE` | `capri_mod.pipeline.captrd.equations.estimation_bounds.inputs_outputs.V_EstV_lo_ReqsTE` | ported |
-| [157-163](#e9) | `V_EstV_lo_CRPR` | `capri_mod.pipeline.captrd.equations.estimation_bounds.inputs_outputs.V_EstV_lo_CRPR` | not stated |
+| [157-163](#e9) | `V_EstV_lo_CRPR` | `capri_mod.pipeline.captrd.equations.estimation_bounds.inputs_outputs.V_EstV_lo_CRPR` | departure |
 | [165-167](#e10) | `V_EstV_up_ReqsTE` | `capri_mod.pipeline.captrd.equations.estimation_bounds.inputs_outputs.V_EstV_up_ReqsTE` | ported |
 | [171-191](#e11) | `V_EstV_NoYieldDrop` | `capri_mod.pipeline.captrd.equations.estimation_bounds.inputs_outputs.V_EstV_NoYieldDrop` | ported |
-| [206-225](#e12) | `p_data` | `capri_mod.pipeline.captrd.equations.estimation_bounds.yields_prices.p_data_GROF_maxFacPerY` | not stated |
+| [206-225](#e12) | `p_data` | `capri_mod.pipeline.captrd.equations.estimation_bounds.yields_prices.p_data_GROF_maxFacPerY` | departure |
 | [229-234](#e13) | `V_EstV_up_GROF_maxFac` | `capri_mod.pipeline.captrd.equations.estimation_bounds.yields_prices.V_EstV_up_GROF_maxFac` | ported |
 | [238-256](#e14) | `V_EstV_UVAG` | `capri_mod.pipeline.captrd.equations.estimation_bounds.yields_prices.V_EstV_UVAG` | ported |
-| [269-279](#e15) | `V_EstV_INHA` | `capri_mod.pipeline.captrd.equations.estimation_bounds.consumption.V_EstV_INHA` | not stated |
+| [269-279](#e15) | `V_EstV_INHA` | `capri_mod.pipeline.captrd.equations.estimation_bounds.consumption.V_EstV_INHA` | departure |
 | [284-292](#e16) | `V_EstV_foodSh` | `capri_mod.pipeline.captrd.equations.estimation_bounds.consumption.V_EstV_foodSh` | ported |
 | [300-318](#e17) | `V_EstV_INHA_MEAS_CERE` | `capri_mod.pipeline.captrd.equations.estimation_bounds.consumption.V_EstV_INHA_MEAS_CERE` | ported |
 | [322-323](#e18) | `V_EstV_INHA_seco_bioF` | `capri_mod.pipeline.captrd.equations.estimation_bounds.consumption.V_EstV_INHA_seco_bioF` | ported |
@@ -29,19 +29,19 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 | [413-463](#e23) | `p_data` | `capri_mod.pipeline.captrd.equations.estimation_bounds.activity_levels.p_data_LEVL_facs` | ported |
 | [467-482](#e24) | `V_EstV_up_MAACT_LEVL` | `capri_mod.pipeline.captrd.equations.estimation_bounds.activity_levels.V_EstV_up_MAACT_LEVL` | ported |
 | [484-507](#e25) | `V_EstV_lo_MAACT_LEVL` | `capri_mod.pipeline.captrd.equations.estimation_bounds.activity_levels.V_EstV_lo_MAACT_LEVL` | ported |
-| [512-521](#e26) | `V_EstV_up_TWIN` | `capri_mod.pipeline.captrd.equations.estimation_bounds.activity_levels.V_EstV_up_TWIN` | not stated |
+| [512-521](#e26) | `V_EstV_up_TWIN` | `capri_mod.pipeline.captrd.equations.estimation_bounds.activity_levels.V_EstV_up_TWIN` | departure |
 | [525-528](#e27) | `V_EstV_up_OOIL` | `capri_mod.pipeline.captrd.equations.estimation_bounds.activity_levels.V_EstV_up_OOIL` | ported |
-| [534-538](#e28) | `V_EstV_fx_young_animals` | `capri_mod.pipeline.captrd.equations.estimation_bounds.activity_levels.V_EstV_fx_young_animals` | not stated |
+| [534-538](#e28) | `V_EstV_fx_young_animals` | `capri_mod.pipeline.captrd.equations.estimation_bounds.activity_levels.V_EstV_fx_young_animals` | departure |
 | [541](#e29) | `V_EstV_fx_FixYield` | `capri_mod.pipeline.captrd.equations.estimation_bounds.activity_levels.V_EstV_fx_FixYield` | ported |
 | [542](#e30) | `V_EstV_fx_DAYS` | `capri_mod.pipeline.captrd.equations.estimation_bounds.activity_levels.V_EstV_fx_DAYS` | ported |
 | [547-548](#e31) | `V_EstV_STRA` | `capri_mod.pipeline.captrd.equations.estimation_bounds.activity_levels.V_EstV_STRA` | ported |
 | [553-559](#e32) | `V_EstV_up_max_yields` | `capri_mod.pipeline.captrd.equations.estimation_bounds.physical_limits.V_EstV_up_max_yields` | ported |
 | [565-567](#e33) | `V_EstV_up_CERE` | `capri_mod.pipeline.captrd.equations.estimation_bounds.physical_limits.V_EstV_up_CERE` | ported |
 | [569-584](#e34) | `V_EstV_up_physical` | `capri_mod.pipeline.captrd.equations.estimation_bounds.physical_limits.V_EstV_up_physical` | ported |
-| [586-602](#e35) | `V_EstV_up_GRAS` | `capri_mod.pipeline.captrd.equations.estimation_bounds.physical_limits.V_EstV_up_GRAS` | not stated |
+| [586-602](#e35) | `V_EstV_up_GRAS` | `capri_mod.pipeline.captrd.equations.estimation_bounds.physical_limits.V_EstV_up_GRAS` | departure |
 | [604-646](#e36) | `V_EstV_up_physical` | `capri_mod.pipeline.captrd.equations.estimation_bounds.physical_limits.V_EstV_up_physical` | ported |
 | [648-652](#e37) | `V_EstV_lo_max_yields` | `capri_mod.pipeline.captrd.equations.estimation_bounds.physical_limits.V_EstV_lo_max_yields` | ported |
-| [655-664](#e38) | `V_EstV_MEAT` | `capri_mod.pipeline.captrd.equations.estimation_bounds.physical_limits.V_EstV_MEAT` | not stated |
+| [655-664](#e38) | `V_EstV_MEAT` | `capri_mod.pipeline.captrd.equations.estimation_bounds.physical_limits.V_EstV_MEAT` | departure |
 | [666-672](#e39) | `V_EstV_DAYS` | `capri_mod.pipeline.captrd.equations.estimation_bounds.physical_limits.V_EstV_DAYS` | ported |
 | [675-678](#e40) | `V_EstV_reqfcnlim` | `capri_mod.pipeline.captrd.equations.estimation_bounds.physical_limits.V_EstV_reqfcnlim` | ported |
 | [679](#e41) | `V_EstV_fx_DAYS` | `capri_mod.pipeline.captrd.equations.estimation_bounds.activity_levels.V_EstV_fx_DAYS` | ported |
@@ -58,7 +58,7 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 | [740-756](#e52) | `V_EstV_GROF_labour` | `capri_mod.pipeline.captrd.equations.estimation_bounds.markets_land.V_EstV_GROF_labour` | ported |
 | [764-780](#e53) | `V_EstV_expert_corridor` | `capri_mod.pipeline.captrd.equations.estimation_bounds.markets_land.V_EstV_expert_corridor` | ported |
 | [785-795](#e54) | `V_EstV_UAAR` | `capri_mod.pipeline.captrd.equations.estimation_bounds.markets_land.V_EstV_UAAR` | ported |
-| [805-811](#e55) | `V_EstV_ARTIF` | `capri_mod.pipeline.captrd.equations.estimation_bounds.markets_land.V_EstV_ARTIF` | not stated |
+| [805-811](#e55) | `V_EstV_ARTIF` | `capri_mod.pipeline.captrd.equations.estimation_bounds.markets_land.V_EstV_ARTIF` | departure |
 | [814-816](#e56) | `V_EstV_fx_land` | `capri_mod.pipeline.captrd.equations.estimation_bounds.markets_land.V_EstV_fx_land` | ported |
 | [822](#e57) | `V_EstV_fx_RSET` | `capri_mod.pipeline.captrd.equations.estimation_bounds.markets_land.V_EstV_fx_RSET` | ported |
 | [827-834](#e58) | `V_EstV_fx_tiny_support` | `capri_mod.pipeline.captrd.equations.estimation_bounds.markets_land.V_EstV_fx_tiny_support` | ported |
@@ -111,7 +111,7 @@ CAPRI-MOD: `capri_mod/pipeline/captrd/equations/estimation_bounds/inputs_outputs
             ));
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: the GLOBIOM yield condition holds (p_globiomTightLink is empty in the reference run: 0 - 0 > -0.025 x the years); the domain condition in the caller (estimate_bounds.bounds).
 
 <a id="e2"></a>
 ## V_EstV_OYANI_expert (l. 70-74)
@@ -266,7 +266,7 @@ v_estV.LO(Rest,MAACT,"CRPR",ExAnte)  $ ((p_data(Rest,MAACT,"CRPR","Const")  + p_
           * (0.998**(OrdT(exAnte)-OrdT("2000"))));
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: the bound is left as it is where the requirement function is zero (CAPRI would divide by zero); the domain condition in the caller (estimate_bounds.bounds).
 
 <a id="e10"></a>
 ## V_EstV_up_ReqsTE (l. 165-167)
@@ -340,7 +340,7 @@ CAPRI-MOD: `capri_mod/pipeline/captrd/equations/estimation_bounds/yields_prices.
                                                 $ SUM((CurEUEastAgg,MS_TO_RMSAGG(MSEst,CurEUEastAgg)) $ SAMEAS(Rest,MSEst),1))      = 1.02;
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: the Netherlands' and Denmark's factors are set whatever GROF's data (as coded); none other.
 
 <a id="e13"></a>
 ## V_EstV_up_GROF_maxFac (l. 229-234)
@@ -406,7 +406,7 @@ CAPRI-MOD: `capri_mod/pipeline/captrd/equations/estimation_bounds/consumption.py
         + p_data(Rest,"INHA",S_RowsEst,"BASM") * 1.02**(OrdT(ExanteT)-OrdT("BAS"))  $ (not p_data(Rest,"INHA",S_RowsEst,"BAST") );
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: FIX-11 by default (above; as_coded True reproduces GAMS's reading); p_globiomTightLink is empty (l. 261-264 sets nothing); the domain condition in the caller (estimate_bounds.bounds).
 
 <a id="e16"></a>
 ## V_EstV_foodSh (l. 284-292)
@@ -711,7 +711,7 @@ CAPRI-MOD: `capri_mod/pipeline/captrd/equations/estimation_bounds/activity_level
    v_estV.UP("PT000000","TWIN","LEVL",RESY) $ REST("PT000000")  =  p_data("PT000000","TWIN","LEVL","BASM") +  3.760;
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: BL400000's line (l. 519, a region of Belgium as its own Rest) is not ported: the port bounds member states and the regions of the NUTS 2 estimation by their own codes, so BL400000 would take it as a region (none of the reference's regions is BL400000); the years RESY, the simulation years, are the caller's.
 
 <a id="e27"></a>
 ## V_EstV_up_OOIL (l. 525-528)
@@ -740,7 +740,7 @@ v_estV.FX(Rest,FIX_YAO,OYANI,Exante) $ (p_data(Rest,FIX_YAO,"LEVL","nObs") $ PAC
 p_data(Rest,FIX_YAO,OYANI,"nObs")    $ (p_data(Rest,FIX_YAO,"LEVL","nObs") $ PACT_TO_O(FIX_YAO,OYANI)) = 1;
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: the nObs flags CAPRI sets alongside (l. 535, 538) are not set here: the bounds do not change the data.
 
 <a id="e29"></a>
 ## V_EstV_fx_FixYield (l. 541)
@@ -857,7 +857,7 @@ v_estV.UP(REST,"GRAE","GRAS",exAnte) $ (p_data(Rest,"GRAE","GRAS","nObs")
    = MAX( p_data(REST,"GRAE","GRAS","BASM"),MIN(80000,v_estV.UP(REST,"GRAS","GRAS",exAnte)));
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: the Netherlands' lines apply to the member state itself (the port's ms == NL000000); the domain condition in the caller (estimate_bounds.bounds).
 
 <a id="e36"></a>
 ## V_EstV_up_physical (l. 604-646)
@@ -945,7 +945,7 @@ $ifi not "%FixExogenFactGlobiom%"=="ON" + 0.20  * (MAX(OrdT("BAS")+1,OrdT(ExAnte
 $ifi     "%FixExogenFactGlobiom%"=="ON" + 0.40  * (MAX(OrdT("BAS")+1,OrdT(ExAnte)) - OrdT("BAS"))/(OrdT("lst_exAnte")-OrdT("BAS")));
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: %FixExogenFactGlobiom% is off (the 20%, not the 40%); the domain condition in the caller (estimate_bounds.bounds).
 
 <a id="e39"></a>
 ## V_EstV_DAYS (l. 666-672)
@@ -1224,7 +1224,7 @@ CAPRI-MOD: `capri_mod/pipeline/captrd/equations/estimation_bounds/markets_land.p
                      v_estV.UP(MSEst,"ARTIF","LEVL",exAnte));
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: l. 810's parenthesis (above, setting captrd.artif_upper_bound_as_coded); the sum over the member state's regions is the member state's own BASM (the member state's estimation only).
 
 <a id="e56"></a>
 ## V_EstV_fx_land (l. 814-816)

@@ -249,9 +249,9 @@ def V_EstV_COMI(basm, ms_base, ms_basm, dy, ref_yield, late, n, expertup, expert
                $ (    P_Result(Rest,S_ColsEst,"COMI",Exante,"expertlo"))
                                    ;
 
-    the member state's own bounds of l. 193-229 (SUM(MAP_RR(MS, Rest), 1) GT 1) apply only with NUTS 2 regions in Rest:
-    not at the member state's level, and the regions' estimation has its own; %FixExogenFactGlobiom% is off (l. 232-247);
-    the domain condition in the caller (estimate_bounds._comi)."""
+    Departures from CAPRI: the member state's own bounds of l. 193-229 (SUM(MAP_RR(MS, Rest), 1) GT 1) apply only with
+    NUTS 2 regions in Rest: not at the member state's level, and the regions' estimation has its own;
+    %FixExogenFactGlobiom% is off (l. 232-247); the domain condition in the caller (estimate_bounds._comi)."""
     base = basm * ms_base / ms_basm
     gap = (ref_yield - dy) / ref_yield
     if expertup:

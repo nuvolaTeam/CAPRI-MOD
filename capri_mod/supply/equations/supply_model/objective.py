@@ -246,6 +246,34 @@ def QUADRA_(Q, y):
     return 0.5 * ca.mtimes([y.T, Q, y])
 
 
+def QUADRA_cattle_members(s, E, q):
+    r"""QUADRA_(r)'s diagonal effects of CAPRI's cattle activities in the model's coordinates of one model animal: the
+    Hessian block over the animal's herd X and its split columns z, T' diag(q) T with T = [s | E].
+
+    CAPRI's GAMS, QUADRA_ (supply/supply_model.gms l. 5284-5354), the diagonal effects (l. 5295-5297):
+
+                    sum((qact,A,A1) $ (p_technFact(RUNR,qact,"LEVL",A) $ p_technFact(RUNR,qact,"LEVL",A1)),
+                       v_actLevl(RUNR,qact,A)*v_actLevl(RUNR,qact,A1)
+                       * (    p_pmpQuadTechn(RUNR,qact,A,A1)
+
+    In this project's notation: CAPRI's cattle activities m of the model animal (DCOL, DCOH of DCOW; BULL, BULH of
+    BULF; HEIL, HEIH, HEIR of HFRS; CAMF, CAMR, CAFF, CAFR of CALV) carry one technology T each and no other PMP term
+    (CAPRI's 2030 p_pmpQuadPact holds crop groups only), so their part of QUADRA_ is 0.5 sum_m q_m x_m^2 on their
+    levels. The model's members x_m = s_m X + sum_k E_mk z_k (supply/livestock.py; s_m the member's base share of the
+    animal's heads, E_mk = +1 where split k moves heads into m, -1 out of it), so x = T y with y = (X, z) and
+    0.5 x' diag(q) x = 0.5 y' (T' diag(q) T) y:
+
+      H_XX = sum_m q_m s_m^2,   H_Xk = sum_m q_m s_m E_mk,   H_kl = sum_m q_m E_mk E_ml
+
+    s: the members' shares (sequence over the members), E: members x splits, q: the members' terms per model head
+    (CAPRI's p_pmpQuadTechn(m, T, T) x (L_m / x_m0)^2: L_m its 2030 level, x_m0 = s_m X0 the member's base herd).
+    Returns the (1 + K) x (1 + K) block, X first. Departures from CAPRI: none in the quadratic (an exact change of
+    coordinates); the linear part is the model's calibration (QUADRA_lin)."""
+    import numpy as np
+    T = np.column_stack([np.asarray(s, float), np.asarray(E, float).reshape(len(s), -1)])
+    return T.T @ (np.asarray(q, float)[:, None] * T)
+
+
 def OBJEQF_(obj_rest, quad):
     r"""OBJEQF_ (l. 4773-4806) for one region, as the regional NLP minimises it: the objective's other terms, summed as
     the builder adds them (CapriRegionalNLP.__init__ and its blocks: the feeds' QUADRF_, the linear coefficients

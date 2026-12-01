@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from capri_mod.supply.equations.leg_share import (
-    othImpact_BioFix_LegSh_full, LegSh_costPar, othImpact_BioFix_LegSh, NUTNED_LegSh_needShare)
+    othImpact_BioFix_LegSh_full, LegSh_costPar, othImpact_BioFix_LegSh, NUTNED_LegSh_needShare, p_fertCostGains)
 from capri_mod.supply.equations.fertpar import p_nitrFact_BioFix
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -52,6 +52,24 @@ def test_legsh_table():
         r["data_nitf_ofar"], r["biofix_ofar"], r["othimpact_biofix"], r["mult_fact_nitf"], r["add_fact_nitf"]))
     assert not t["ms"].isin(["EL000000", "HU000000", "IT000000"]).any()
     assert (t["othimpact_biofix"] > 0).all() and (t["max_share"] == 1.0).all()
+
+
+def test_legsh_fert_cost_gains_is_capris():
+    """leg_share.gms l. 53-73: p_fertCostGains = D b o k DEFR SQRT(1 + p_technFact(Yield, T)) (1 + p_technFact(NITF, T))
+    / (1 - GasRunTot) x UVAG x 0.001, 0 where 1 - GasRunTot is 0, the yield term only where D is nonzero; the table's
+    column against CAPRI's 2030 reference (res_greendeal_refpol_endotech_all_ini_21730.gdx: AT110000's pmpParLin
+    -56.00650581488573 EUR/ha in CAPRI's 2030 money, the model's money x 1.019^13: pmp_lin + fert_cost_gains;
+    KNOWN_ISSUES K234 for the three regions that differ)."""
+    D, b, o, k, defr, G, p = 83.257, 0.1469, 0.5355, 1.0, 0.9813, 0.0642, 869.49
+    base = D * b * o * k * defr / (1 - G) * p * 0.001
+    assert p_fertCostGains(D, b, o, k, defr, G, p) == pytest.approx(base, rel=1e-15)
+    assert p_fertCostGains(D, b, o, k, defr, G, p, 0.2, 0.1) == pytest.approx(base * 1.2 ** 0.5 * 1.1, rel=1e-15)
+    assert p_fertCostGains(D, b, o, k, defr, 1.0, p) == 0.0
+    assert p_fertCostGains(0.0, b, o, k, defr, G, p, 0.2, 0.1) == 0.0
+    t = pd.read_csv(TABLE, float_precision="round_trip").set_index("region")
+    assert (t["fert_cost_gains"] > 0).all()
+    r = t.loc["AT110000"]
+    assert (r["pmp_lin"] + r["fert_cost_gains"]) * 1.019 ** 13 == pytest.approx(-56.00650581488573, rel=1e-8)
 
 
 def test_legsh_block_in_the_regional_nlp():

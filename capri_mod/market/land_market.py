@@ -51,7 +51,7 @@ class LandMarketMixin:
             if d is not None and t.lu in d["lu"] and t.lu1 in d["lu"]:
                 d["B"][d["lu"].index(t.lu), d["lu"].index(t.lu1)] = float(t.b)
         land = set(self.MARKET_LAND)
-        for t in inp.csv("noneu_market_supply_nq.csv", keep_default_na=False).itertuples(index=False):
+        for t in self._prodnq_rows("noneu_market_supply_nq.csv"):   # less the fixed small cells
             d = out.get(t.rms)
             if d is None or not t.y:
                 continue

@@ -46,7 +46,10 @@ def DATA_UVAG_FEED_TRD_Y(uvag_trd, w, r, food_trd, food_y, grof_trd):
     ingredients' weights ARM1P(TRD) x FEDM(TRD); r their Armington price ratios ARM1P(Y) / ARM1P(TRD) (DATA(RMSSUP,
     "ARM1P", XX, "Y") is the member state's market block's v_arm1Price, l. 34); food_trd and food_y the ingredients'
     feed at the trend point and in the simulation; grof_trd the bulk's total feed at the trend point. Where the
-    condition fails CAPRI leaves the unit value as it was (the trend's, set before the simulation): uvag_trd."""
+    condition fails CAPRI leaves the unit value as it was (the trend's, set before the simulation): uvag_trd.
+
+    Departures from CAPRI: none.
+    """
     sw = sum(float(x) for x in w)
     if not (food_trd >= 0.1 and food_y >= 0.1 and sw and grof_trd):
         return float(uvag_trd)

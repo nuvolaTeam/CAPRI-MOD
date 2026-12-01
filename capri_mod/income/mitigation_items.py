@@ -16,7 +16,9 @@ from capri_mod.coupling.equations.sol_simy import (p_ghgMiti_emisAll_cost, p_ghg
                                                    p_ghgMiti_emisAll_revenue, p_ghgMiti_emisAll_revenue_GainsTechFert)
 from capri_mod.data.definitions import capri_ms
 
-#: the inhibitor on manure: its own block (targFertMan), not among the options on mineral N
+#: the options on applied manure (targFertMan; the model's mni and mto blocks), not among the options on mineral N:
+#: the model's name -> the data row's option (CAPRI's N2OMAN entries copy the N2OSYN ones, envind/ghgMiti.gms l. 110-141)
+_MANURE_OPTIONS = {"NITR_INH_MAN": "NITR_INH", "FERTTIME_MAN": "FERTTIME"}
 _MANURE_OPTION = "NITR_INH_MAN"
 
 
@@ -42,7 +44,7 @@ def fert_options_items(region, shares, nmin_saving, N_mineral_t, rows) -> dict:
     ms = capri_ms(region)
     syn, rev, pmp, oth = [], [], [], []
     for opt, v in sorted((shares or {}).items()):
-        if opt == _MANURE_OPTION or not v or float(v) <= 0.0:
+        if opt in _MANURE_OPTIONS or not v or float(v) <= 0.0:
             continue
         r_r, r_ms = rows.get((region, opt)), rows.get((ms, opt))
         syn.append((_col(r_r, "costParLin"), _col(r_ms, "costParLin"), _col(r_r, "costParSqr"),
@@ -80,6 +82,33 @@ def manure_inhibitor_items(region, share, nman_saving, N_manure_t, rows) -> dict
             "mitiPmp": p_ghgMiti_emisAll_pmpcost_GainsTechFert([], 0.0, [], pmp, kg, oth) / 1000.0}
 
 
+def manure_options_items(region, shares, nman_saving, N_manure_t, rows) -> dict:
+    """The options on applied manure (CAPRI's GainsTechFert on targFertMan: the inhibitor on manure NITR_INH_MAN and
+    fertiliser timing on manure FERTTIME_MAN) of a region's solution: cost, revenue and PMP cost in EUR 1000 on the
+    manure N applied, CAPRI's per-crop statements summed over the crops, the options together (their manure N base's
+    factor 1 + sum NMAN v_miti, sol_simy.gms l. 1094-1126). shares: SupplyResult.fert_tech_shares; nman_saving:
+    {option: othImpact NMAN} (the inhibitor's, timing's 0); N_manure_t, rows: as manure_inhibitor_items's. The data
+    row is the member state's NITR_INH or FERTTIME, as the model's blocks take them (supply/abatement.py
+    _manure_inhibitor_params, supply/manure_timing.py)."""
+    ms = capri_ms(region)
+    man, rev, pmp, oth = [], [], [], []
+    for opt, row_opt in sorted(_MANURE_OPTIONS.items()):
+        v = float((shares or {}).get(opt, 0.0) or 0.0)
+        if not v > 0.0:
+            continue
+        r_ms = rows.get((ms, row_opt))
+        man.append((0.0, _col(r_ms, "costParLin"), 0.0, _col(r_ms, "costParSqr"), v))
+        rev.append((0.0, _col(r_ms, "revenue"), v))
+        pmp.append((0.0, 0.0, 0.0, _col(r_ms, "pmpParSqr"), v))
+        oth.append((float((nman_saving or {}).get(opt, 0.0) or 0.0), 0.0, v))
+    if not man:
+        return {"mitiI": 0.0, "mitiO": 0.0, "mitiPmp": 0.0}
+    kg = float(N_manure_t or 0.0) * 1000.0
+    return {"mitiI": p_ghgMiti_emisAll_cost_GainsTechFert([], 0.0, [], man, kg, oth) / 1000.0,
+            "mitiO": p_ghgMiti_emisAll_revenue_GainsTechFert([], 0.0, [], rev, kg, oth) / 1000.0,
+            "mitiPmp": p_ghgMiti_emisAll_pmpcost_GainsTechFert([], 0.0, [], pmp, kg, oth) / 1000.0}
+
+
 def ammonia_items(amm_subs, levels) -> dict:
     """The ammonia options and anaerobic digestion on the herds (CAPRI's animal options, the model's amm block) of a
     region's solution: their cost and revenue per head of each model animal and in total (EUR 1000), CAPRI's general
@@ -89,17 +118,23 @@ def ammonia_items(amm_subs, levels) -> dict:
     amm_subs: SupplyResult.amm_subs, {(animal, sub-activity): {"w", "stock", "techs": {option: (v_miti, CostParLin,
     CostParSqr, revenue)}}} (the combinations' costs as CAPRI adds them, tools/build/build_ammonia_tech_model.py);
     levels: {animal: level, 1000 heads}. The PMP part is not split out here: the model's table keeps the options'
-    calibrated slope (CostParSqr + CAPRI's gamma) and threshold, not pmpParLin and pmpParSqr themselves."""
-    cost_h, rev_h = {}, {}
-    for (a, _key), d in (amm_subs or {}).items():
+    calibrated slope (CostParSqr + CAPRI's gamma) and threshold, not pmpParLin and pmpParSqr themselves.
+
+    "by_sub": {"animal|sub-activity": (cost, revenue)} in EUR 1000, each sub-activity's part w x c x level (CAPRI's
+    p_ghgMiti per activity times its level, the sub-activity being CAPRI's activity: the cattle members with
+    supply.amm_member_herds, whose w is the member's herd over the animal's), adding up to mitiI and mitiO."""
+    cost_h, rev_h, parts = {}, {}, {}
+    for (a, key), d in (amm_subs or {}).items():
         w, stock = float(d["w"]), float(d["stock"])
         c = sum(p_ghgMiti_emisAll_cost([(k1, 0.0, k2, 0.0, v, 1.0)], stock) for v, k1, k2, _r in d["techs"].values())
         r = sum(p_ghgMiti_emisAll_revenue([(rv, 0.0, v)], stock) for v, _k1, _k2, rv in d["techs"].values())
         cost_h[a] = cost_h.get(a, 0.0) + w * c
         rev_h[a] = rev_h.get(a, 0.0) + w * r
+        parts[(a, str(key))] = (w * c, w * r)
     lev = {a: float((levels or {}).get(a, 0.0) or 0.0) for a in cost_h}
     return {"mitiI": sum(cost_h[a] * lev[a] for a in cost_h), "mitiO": sum(rev_h[a] * lev[a] for a in rev_h),
-            "mitiI_per_head": cost_h, "mitiO_per_head": rev_h}
+            "mitiI_per_head": cost_h, "mitiO_per_head": rev_h,
+            "by_sub": {f"{a}|{k.partition('|')[2] or k}": (c * lev[a], r * lev[a]) for (a, k), (c, r) in parts.items()}}
 
 
 def winter_cover_items(cover, row) -> dict:
@@ -198,7 +233,7 @@ def legume_share_items(share, OFAR_level, row) -> dict:
             "mitiPmp": p_ghgMiti_emisAll_pmpcost([(_col(row, "pmp_lin"), 0.0, _col(row, "pmp_sqr"), 0.0, v)], 1.0) * x}
 
 
-def urea_substitution_items(share, N_bought_t, crop_levels, row, form="supply_model") -> dict:
+def urea_substitution_items(share, N_bought_t, crop_levels, row, form="supply_model", money=1.0) -> dict:
     """The urea substitution (CAPRI's UreaSubst on cropMiti, the model's urea block) of a region's solution, EUR 1000.
 
     form "supply_model" (the default; register FIX-10): the cost per t of N bought at the share, times the N bought,
@@ -210,14 +245,15 @@ def urea_substitution_items(share, N_bought_t, crop_levels, row, form="supply_mo
 
     share: v_miti (SupplyResult.urea_share); N_bought_t: the mineral N bought (t); crop_levels: {crop: 1000 ha} of the
     crops the option maps to (the caller's: those with mineral N); row: the member state's row of
-    urea_subst_option.csv (cost_lin_eur_t; no costParSqr: 0)."""
+    urea_subst_option.csv (cost_lin_eur_t; no costParSqr: 0); money: the factor on its cost and PMP terms
+    (supply/abatement.py urea_cost_money: 1, or CAPRI's form as coded, register FIX-17)."""
     from capri_mod.coupling.equations.sol_simy import p_ghgMiti_emisAll_cost_UreaSubst, \
         p_ghgMiti_emisAll_pmpcost_UreaSubst
     if row is None or not share:
         return {"mitiI": 0.0, "mitiO": 0.0, "mitiPmp": 0.0}
     v = float(share)
-    c = p_ghgMiti_emisAll_cost_UreaSubst([(_col(row, "cost_lin_eur_t"), 0.0, v)])
-    p = p_ghgMiti_emisAll_pmpcost_UreaSubst([(_col(row, "pmp_lin"), _col(row, "pmp_sqr"), v)])
+    c = float(money) * p_ghgMiti_emisAll_cost_UreaSubst([(_col(row, "cost_lin_eur_t"), 0.0, v)])
+    p = float(money) * p_ghgMiti_emisAll_pmpcost_UreaSubst([(_col(row, "pmp_lin"), _col(row, "pmp_sqr"), v)])
     if form == "capri":
         q = sum(float(x or 0.0) for x in (crop_levels or {}).values())
     elif form == "supply_model":
@@ -243,7 +279,7 @@ def histosol_fallow_items(fallow) -> dict:
 
 
 
-def herd_option_items(shift, effects) -> dict:
+def herd_option_items(shift, effects, members=None) -> dict:
     """The herd options (CAPRI's breeding options genet_yld and genet_eff, its low-N feeding lowNFeed and the feed
     additives LINE_Tot, Nitr_Tot, 3NOP_Tot; the model's genetics columns, 1000 heads adopting) of a region's solution:
     their accounting cost in EUR 1000 by CAPRI's general statement (p_ghgMiti_emisAll_cost: costParLin x v_miti x the
@@ -256,13 +292,30 @@ def herd_option_items(shift, effects) -> dict:
     times CAPRI's factor (CAPRI's feed cost per place x DAYS / 365, low_n_feed.gms l. 129-142;
     build_lownfeed_effects.py), the feed additives' the fat fed (DRMA x days / 1000 x ShrOfDM,
     build_supplement_effects.py), so no further days. Revenue: none in CAPRI's data for these options (the extra milk
-    of genet_yld is the activity's output, not mitiO)."""
-    cost, by_a = 0.0, {}
+    of genet_yld is the activity's output, not mitiO). members: the feed supplements per CAPRI activity
+    (supply.supplements_per_member, register DEP-53; SupplyResult.supp_member_shares {(animal, option, member):
+    {"heads", "c", ...}}; and the low-N feed and genet_eff per member, supply.lownfeed_per_member,
+    genetics_per_member): an option with members costs the members' cost per head adopting x their heads adopting
+    (CAPRI's per MAACT) in place of the animal's.
+
+    "by_member": {"animal|member": cost} of the options with members; "unsplit": {animal: cost} of the others (one
+    share per model animal: genet_yld, the animals without members, an option whose setting is off), EUR 1000."""
+    cost, by_a, by_m, unsplit = 0.0, {}, {}, {}
+    mem = {}
+    for (a, opt, m_), d in (members or {}).items():
+        mem[(a, opt)] = mem.get((a, opt), 0.0) + float(d["c"]) * float(d["heads"])
     for (a, opt), g in (shift or {}).items():
         e = (effects or {}).get((a, opt))
         if e is None or not g:
             continue
-        v = float(e.get("cost_eur_head", 0.0) or 0.0) * float(g)
+        if (a, opt) in mem:
+            v = mem[(a, opt)]
+            for (a_, o_, m_), d in members.items():
+                if (a_, o_) == (a, opt):
+                    by_m[f"{a}|{m_}"] = by_m.get(f"{a}|{m_}", 0.0) + float(d["c"]) * float(d["heads"])
+        else:
+            v = float(e.get("cost_eur_head", 0.0) or 0.0) * float(g)
+            unsplit[a] = unsplit.get(a, 0.0) + v
         by_a[a] = by_a.get(a, 0.0) + v
         cost += v
-    return {"mitiI": cost, "mitiO": 0.0, "mitiI_by_animal": by_a}
+    return {"mitiI": cost, "mitiO": 0.0, "mitiI_by_animal": by_a, "by_member": by_m, "unsplit": unsplit}

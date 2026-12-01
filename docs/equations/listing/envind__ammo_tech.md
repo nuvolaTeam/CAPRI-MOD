@@ -50,7 +50,7 @@ p_ghgMiti(rs,"cropMiti","UreaSubst","nh3syn","costParLin")
      / p_fracUseFert(nuts0,"Other"));
 ```
 
-Departures from CAPRI: none here. (CAPRI does not inflate this cost to the simulation year: ammo_tech.gms l. 3355-3358 inflates the animals' options only, and ghgMiti.gms's inflation, l. 155-158, runs before ammo_tech.gms; the builder keeps it so.)
+Departures from CAPRI: none here. (CAPRI does not inflate this cost to the simulation year: ammo_tech.gms l. 3355-3358 inflates the animals' options only, and ghgMiti.gms's inflation, l. 155-158, runs before ammo_tech.gms. The model keeps the base-year figure as the real cost of every year, register FIX-17; CAPRI's form with supply.urea_cost_as_coded, the figure over the year's deflator, supply/abatement.py urea_cost_money.)
 
 <a id="e4"></a>
 ## p_ghgMiti (l. 2863-2945)

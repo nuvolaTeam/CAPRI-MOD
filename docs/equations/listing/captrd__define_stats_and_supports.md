@@ -1,12 +1,12 @@
 # captrd/define_stats_and_supports.gms
 
-Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/captrd/define_stats_and_supports.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 37 quoted blocks, 0 of them equations; 11 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
+Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/captrd/define_stats_and_supports.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 37 quoted blocks, 0 of them equations; 13 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
 
 | CAPRI's lines | CAPRI's name | CAPRI-MOD | Status |
 |---|---|---|---|
 | [47-49](#e1) | `p_result` | `capri_mod.pipeline.captrd.equations.define_stats_and_supports.p_result_Step1` | ported |
-| [118-123](#e2) | `p_data` | `capri_mod.pipeline.captrd.equations.define_stats_and_supports.p_data_wVarErr` | ported |
-| [129-132](#e3) | `p_data` | `capri_mod.pipeline.captrd.equations.define_stats_and_supports.p_data_wVarErr` | ported |
+| [118-123](#e2) | `p_data` | `capri_mod.pipeline.captrd.equations.define_stats_and_supports.p_data_wVarErr` | departure |
+| [129-132](#e3) | `p_data` | `capri_mod.pipeline.captrd.equations.define_stats_and_supports.p_data_wVarErr` | departure |
 | [177-179](#e4) | `p_data` | `capri_mod.pipeline.captrd.equations.define_stats_and_supports.p_data_wR2` | ported |
 | [195-199](#e5) | `p_result` | `capri_mod.pipeline.captrd.equations.define_stats_and_supports.p_result_NTRD_Support` | ported |
 | [203-212](#e6) | `p_result` | `capri_mod.pipeline.captrd.equations.define_stats_and_supports.p_result_Support` | departure |
@@ -69,7 +69,7 @@ p_data(Rest,S_ColsEst,S_RowsEst,"wVarErr") $ (p_data(Rest,S_ColsEst,S_RowsEst,"n
       * p_Trend(exPostT) ) / (p_data(Rest,S_ColsEst,S_RowsEst,"nW")-1);
 ```
 
-Departures from CAPRI: none in the arithmetic; the domain condition and the loops over the sets in the caller (step1, supports, final_supports, expert_support, dairy_supports, coco_supports).
+Departures from CAPRI: FIX-12 by default (above); otherwise none in the arithmetic; the domain condition and the loops over the sets in the caller (step1, supports, final_supports, expert_support, dairy_supports, coco_supports).
 
 <a id="e3"></a>
 ## p_data (l. 129-132)
@@ -83,7 +83,7 @@ p_data(Rest,S_ColsEst,S_RowsEst,"wVarErr")
    = SQR(p_data(Rest,S_ColsEst,S_RowsEst,"wAve")) * 0.25;
 ```
 
-Departures from CAPRI: none in the arithmetic; the domain condition and the loops over the sets in the caller (step1, supports, final_supports, expert_support, dairy_supports, coco_supports).
+Departures from CAPRI: FIX-12 by default (above); otherwise none in the arithmetic; the domain condition and the loops over the sets in the caller (step1, supports, final_supports, expert_support, dairy_supports, coco_supports).
 
 <a id="e4"></a>
 ## p_data (l. 177-179)

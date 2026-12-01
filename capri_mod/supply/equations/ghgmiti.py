@@ -123,6 +123,84 @@ def pmpParlin_fertTech_DEP30(relSubs0_costParLin, foc_residual_per_unit, cal_rel
     return -foc_residual_per_unit
 
 
+def pmpParlin_fertTechNoSD(costParLin, relSubs0, pmpParsqr, IniShare, nmE, p_fert):
+    r"""CAPRI's linear calibration term beta (pmpParlin) of a fertiliser option without farm-size curves, the mineral
+    N options (N2OSYN) and, with NMAN and p_manureShadVal, the inhibitor on manure (N2OMAN): the 'alternative approach'
+    CAPRI's runs use, so that the option's first-order condition at its initial share is CAPRI's relSubs0 x costParLin
+    with the N it saves valued at the notional price p_fert (supply.fert_option_cal "capri"; DEP-30's form values it
+    at the regional model's own marginal value of N, pmpParlin_fertTech_DEP30).
+
+    CAPRI's GAMS (envind/ghgMiti.gms l. 1047-1071):
+
+        *    -- beta = [costParLin*(relsubs0-1)-gamm*m0+p_fert*nmin_impact*(1+nmin_impact*m0)**(-2)]
+          p_ghgMiti(rs,pact,fertTechNoSD,"N2OSYN","pmpParlin")
+                  $ (p_ghgMiti(rs,pact,fertTechNoSD,"N2OSYN","costParLin") and mitiTech_map(rs,pact,fertTechNoSD,"N2OSYN")
+                    and (1 + (p_ghgMiti(rs,pact,fertTechNoSD,"othImpact","NMIN") + p_ghgMiti(rs,pact,fertTechNoSD,"othImpact","EmiCalmin"))
+                    * p_ghgMiti(rs,pact,fertTechNoSD,"N2OSYN","Inishare"))**(-2))
+            = p_ghgMiti(rs,pact,fertTechNoSD,"N2OSYN","costParLin") * [p_ghgMiti(rs,pact,fertTechNoSD,"N2OSYN","relSubs0")-1]
+              - p_ghgMiti(rs,pact,fertTechNoSD,"N2OSYN","pmpParsqr") * p_ghgMiti(rs,pact,fertTechNoSD,"N2OSYN","Inishare")
+              + (p_ghgMiti(rs,pact,fertTechNoSD,"othImpact","NMIN") + p_ghgMiti(rs,pact,fertTechNoSD,"othImpact","EmiCalmin"))
+                    * sum(map_rr(ms,rs),data(ms,"UVAG","NITF","Y"))
+              * (1 + (p_ghgMiti(rs,pact,fertTechNoSD,"othImpact","NMIN") + p_ghgMiti(rs,pact,fertTechNoSD,"othImpact","EmiCalmin"))
+                    * p_ghgMiti(rs,pact,fertTechNoSD,"N2OSYN","Inishare"))**(-2)
+          ;
+
+
+          p_ghgMiti(rs,"cropMiti",fertTechNoSD,"N2OMAN","pmpParlin")
+                  $ (p_ghgMiti(rs,"cropMiti",fertTechNoSD,"N2OMAN","costParLin") and mitiTech_map(rs,"cropMiti",fertTechNoSD,"N2OMAN")
+                    and (1 + (p_ghgMiti(rs,"cropMiti",fertTechNoSD,"othImpact","NMAN") + p_ghgMiti(rs,"cropMiti",fertTechNoSD,"othImpact","EmiCalman"))
+                     * p_ghgMiti(rs,"cropMiti",fertTechNoSD,"N2OMAN","Inishare"))**(-2))
+            = p_ghgMiti(rs,"cropMiti",fertTechNoSD,"N2OMAN","costParLin") * [p_ghgMiti(rs,"cropMiti",fertTechNoSD,"N2OMAN","relSubs0")-1]
+              - p_ghgMiti(rs,"cropMiti",fertTechNoSD,"N2OMAN","pmpParsqr") * p_ghgMiti(rs,"cropMiti",fertTechNoSD,"N2OMAN","Inishare")
+              + (p_ghgMiti(rs,"cropMiti",fertTechNoSD,"othImpact","NMAN") + p_ghgMiti(rs,"cropMiti",fertTechNoSD,"othImpact","EmiCalman"))
+                     * p_manureShadVal(rs)
+              * (1 + (p_ghgMiti(rs,"cropMiti",fertTechNoSD,"othImpact","NMAN") + p_ghgMiti(rs,"cropMiti",fertTechNoSD,"othImpact","EmiCalman"))
+                     * p_ghgMiti(rs,"cropMiti",fertTechNoSD,"N2OMAN","Inishare"))**(-2)
+          ;
+
+    In this project's notation: costParLin c, relSubs0 r0, pmpParsqr g (the option's curvature, with or without the
+    saving term, supply.fert_slope_with_saving), IniShare m0, nmE = NMIN + EmiCalmin (NMAN for the inhibitor on manure,
+    EmiCalman commented out in CAPRI), p_fert the member state's unit value of NITF at "Y" (p_manureShadVal for
+    manure): beta = c (r0 - 1) - g m0 + nmE p (1 + nmE m0)^-2. Where 1 + nmE m0 <= 0, where CAPRI's power is not
+    defined (its $ condition leaves the parameter unassigned), 0 here. CAPRI's
+    later corrections (l. 1093-1118: costParLin + nmE p, pmpParlin - nmE p) leave the sum costParLin + pmpParlin, the
+    option's linear cost, as here. Departures from CAPRI: none."""
+    base = 1.0 + nmE * IniShare
+    if not base > 0:
+        return 0.0
+    return costParLin * (relSubs0 - 1.0) - pmpParsqr * IniShare + nmE * p_fert * base ** -2
+
+
+def pmpParlin_fertTechSD(costParLin, relSubs0, sqr, IniShare, revenue, nmE, p_fert):
+    r"""CAPRI's beta (pmpParlin) of a fertiliser option with farm-size dependent costs (VRT_SRUC, VRT_KTBL), the same
+    condition with its data curvature: beta = c (r0 - 1) - (costParsqr + pmpParsqr) m0 + revenue + nmE p (1 + nmE
+    m0)^-2.
+
+    CAPRI's GAMS (envind/ghgMiti.gms l. 1073-1086):
+
+        *    -- for the farm size dependent technologies we only need to determine beta. costParSqr (and also gamma wherever existing) are kept as they are.
+        *    -- beta = [costParLin*(relsubs0-1)-costParSqr*m0-gamma*m0+revenue+p_fert*nmin_impact*(1+nmin_impact*m0)**(-2)]
+          p_ghgMiti(rs,pact,fertTechSD,"N2OSYN","pmpParlin")
+                  $ (p_ghgMiti(rs,pact,fertTechSD,"N2OSYN","costParLin") and mitiTech_map(rs,pact,fertTechSD,"N2OSYN")
+                    and (1 + (p_ghgMiti(rs,pact,fertTechSD,"othImpact","NMIN") + p_ghgMiti(rs,pact,fertTechSD,"othImpact","EmiCalmin"))
+                     * p_ghgMiti(rs,pact,fertTechSD,"N2OSYN","Inishare"))**(-2))
+            = p_ghgMiti(rs,pact,fertTechSD,"N2OSYN","costParLin") * [p_ghgMiti(rs,pact,fertTechSD,"N2OSYN","relSubs0")-1]
+              - (p_ghgMiti(rs,pact,fertTechSD,"N2OSYN","costParsqr") + p_ghgMiti(rs,pact,fertTechSD,"N2OSYN","pmpParsqr")) * p_ghgMiti(rs,pact,fertTechSD,"N2OSYN","Inishare")
+              +  p_ghgMiti(rs,pact,fertTechSD,"N2OSYN","revenue")
+              + (p_ghgMiti(rs,pact,fertTechSD,"othImpact","NMIN") + p_ghgMiti(rs,pact,fertTechSD,"othImpact","EmiCalmin"))
+              * sum(map_rr(ms,rs),data(ms,"UVAG","NITF","Y"))
+              * (1 + (p_ghgMiti(rs,pact,fertTechSD,"othImpact","NMIN") + p_ghgMiti(rs,pact,fertTechSD,"othImpact","EmiCalmin"))
+               * p_ghgMiti(rs,pact,fertTechSD,"N2OSYN","Inishare"))**(-2)
+          ;
+
+    In this project's notation as pmpParlin_fertTechNoSD's, sqr = costParsqr + pmpParsqr of the data. Departures from
+    CAPRI: none."""
+    base = 1.0 + nmE * IniShare
+    if not base > 0:
+        return 0.0
+    return costParLin * (relSubs0 - 1.0) - sqr * IniShare + revenue + nmE * p_fert * base ** -2
+
+
 def p_ghgMiti_QEmitt_NITR_INH(QEmitt_NOC, factor):
     r"""p_ghgMiti(RALL, "cropMiti", "Nitr_Inh", "N2OSYN", "qemitt"): the nitrification inhibitor's emission factor, 0.9
     x that of no option (factor: NITR_INH_EMISSION_FACTOR); the inhibitor on manure (N2OMAN) the same (l. 115).
@@ -149,11 +227,12 @@ def p_ghgMiti_maxShare_N2OMAN(grazed, total):
                - sum((MAACT,R_RAGG(Rall,NUTS0)),p_Nemidat(NUTS0,MAACT,"N","TypeShare","GRAZ") * data(RALL,MAACT,"LEVL","BAS") * data(RALL,MAACT,"MANN","BAS"))
                / sum((MAACT,R_RAGG(Rall,NUTS0)),data(RALL,MAACT,"LEVL","BAS") * data(RALL,MAACT,"MANN","BAS"));
 
-    Departures from CAPRI: the grazing shares the ammonia data's (the caller's sums)."""
+    Fertiliser timing on manure (FERTTIME, N2OMAN; l. 135-140) has the same maximum share. Departures from CAPRI: the
+    grazing shares the ammonia data's (the caller's sums)."""
     return 1.0 - grazed / total if total > 0 else 0.0
 
 
-def p_ghgMiti_relSubs(maxShare, is_nitr_inh, relSubs1, relSubs0, relSubs1_adopted):
+def p_ghgMiti_relSubs(maxShare, is_nitr_inh, relSubs1, relSubs0, relSubs1_adopted, has_effect=True):
     r"""(p_ghgMiti(rs, pact, fertTechNoSD, targFert, "relSubs1"), ..."relSubs0"): the subsidies (relative to costParLin)
     the late and the early adopters need: 1.2 and 0.2 (MITI_RELSUBS1, MITI_RELSUBS0), 0.8 and 0 where the option is
     partly adopted already (maxShare below 1; not the nitrification inhibitor: MITI_RELSUBS1_ADOPTED).
@@ -175,9 +254,10 @@ def p_ghgMiti_relSubs(maxShare, is_nitr_inh, relSubs1, relSubs0, relSubs1_adopte
                      or  (p_ghgMiti(rs,"cropMiti",fertTechNoSD,"othImpact","NMAN") and sameas(targFert,"n2oman"))))
                   = (0.8  * %sensFac%);
 
-    and relSubs0 at l. 904-916 (0.2, and 0 in the same case). Departures from CAPRI: %sensFac% 1; the NMIN / NMAN
-    conditions the caller's (an option with an effect)."""
-    if maxShare < 1.0 and not is_nitr_inh:
+    and relSubs0 at l. 904-916 (0.2, and 0 in the same case). has_effect: the option's othImpact NMIN (target N2OSYN)
+    or NMAN (target N2OMAN) is not 0, the last condition; fertiliser timing on manure has NMAN 0 (l. 131-132), so it
+    keeps 1.2 and 0.2 at any maxShare. Departures from CAPRI: %sensFac% 1."""
+    if maxShare < 1.0 and not is_nitr_inh and has_effect:
         return relSubs1_adopted, 0.0
     return relSubs1, relSubs0
 

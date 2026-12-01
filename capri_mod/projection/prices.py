@@ -180,6 +180,7 @@ def apply_capri_prices_2030(data: Dict, traj_dir: Path, young_table: Dict, feed_
 
     # --- young animals: value factors, and their change in total output / inputs per head
     yfac, d_yo, d_yi = {}, {}, {}
+    yo_y, yo_0 = {}, {}
     for reg, rec in (young_table or {}).items():
         for good, g in rec.items():
             prods = YOUNG_PRODUCTS.get(good)
@@ -199,7 +200,14 @@ def apply_capri_prices_2030(data: Dict, traj_dir: Path, young_table: Dict, feed_
                 c1, c0 = g.get(side, {}), g0.get(side, {})
                 for act in set(c1) | set(c0):
                     dd[(reg, act)] = dd.get((reg, act), 0.0) + (float(c1.get(act, 0.0)) * f - float(c0.get(act, 0.0))) * v0
+                    if side == "produce":
+                        yo_y[(reg, act)] = yo_y.get((reg, act), 0.0) + float(c1.get(act, 0.0)) * v0 * f
+                        yo_0[(reg, act)] = yo_0.get((reg, act), 0.0) + float(c0.get(act, 0.0)) * v0
     data["young_animal_value_factor"] = yfac
+    # the young animals sold per head: at the year (c x v0 x f, in total output with d_yo) and at the base year (c0 x
+    # v0, in the market revenue per head, which takes no d_yo): the part of each that the yield factor does not scale
+    # (ProjectionModule._project_livestock; the young-animal tables carry the year's young animals, KNOWN_ISSUES K239)
+    data["young_output_value"] = {"livestock_output_value_coef": yo_y, "livestock_revenue_coef": yo_0}
 
     # --- purchased feed cereals in total inputs (EU 2017 prices, member-state price ratios)
     fc = data.get("livestock_feed_coef")
@@ -318,7 +326,7 @@ def ration_bulk_price_index(ratio: Dict) -> Dict:
     1 / 1.2772 = 0.783; Norway's trend has the bulks' prices. A bulk without a row keeps its 2017 price (the rations'
     default factor 1). The scenarios move it from there: coupling/feed.py, CAPRI's arm/set_prices.gms. In our view
     CAPRI's 2030 bulk prices are an artefact of its trend step (the bulks' ingredients' prices rise, theirs do not),
-    followed as CAPRI's form (docs/DEPARTURES_FROM_CAPRI.md, KNOWN_ISSUES K197)."""
+    followed as CAPRI's form (docs/dev/DEPARTURES_FROM_CAPRI.md, KNOWN_ISSUES K197)."""
     out = {}
     for (ms2, prod), x in ratio.items():
         if prod in FEED_BULKS and x:

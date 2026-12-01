@@ -1,6 +1,6 @@
 # captrd/comi_bounds.gms
 
-Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/captrd/comi_bounds.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 9 quoted blocks, 0 of them equations; 0 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
+Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/captrd/comi_bounds.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 9 quoted blocks, 0 of them equations; 1 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
 
 | CAPRI's lines | CAPRI's name | CAPRI-MOD | Status |
 |---|---|---|---|
@@ -10,7 +10,7 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 | [64-98](#e4) | `V_EstV_PRCM_COMI` | `capri_mod.pipeline.captrd.equations.comi_bounds.V_EstV_PRCM_COMI` | ported |
 | [103-119](#e5) | `V_EstV_HCOM_COMI` | `capri_mod.pipeline.captrd.equations.comi_bounds.V_EstV_HCOM_COMI` | ported |
 | [126-134](#e6) | `P_DATA` | `capri_mod.pipeline.captrd.equations.comi_bounds.P_DATA_DCOW_COMI` | ported |
-| [139-186](#e7) | `V_EstV_COMI` | `capri_mod.pipeline.captrd.equations.comi_bounds.V_EstV_COMI` | not stated |
+| [139-186](#e7) | `V_EstV_COMI` | `capri_mod.pipeline.captrd.equations.comi_bounds.V_EstV_COMI` | departure |
 | [252-268](#e8) | `V_EstV_COMI_corridor` | `capri_mod.pipeline.captrd.equations.comi_bounds.V_EstV_COMI_corridor` | ported |
 | [273-287](#e9) | `V_EstV_COMI_prev` | `capri_mod.pipeline.captrd.equations.comi_bounds.V_EstV_COMI_prev` | ported |
 
@@ -222,7 +222,7 @@ CAPRI-MOD: `capri_mod/pipeline/captrd/equations/comi_bounds.py`, `V_EstV_COMI`: 
                            ;
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: the member state's own bounds of l. 193-229 (SUM(MAP_RR(MS, Rest), 1) GT 1) apply only with NUTS 2 regions in Rest: not at the member state's level, and the regions' estimation has its own; %FixExogenFactGlobiom% is off (l. 232-247); the domain condition in the caller (estimate_bounds._comi).
 
 <a id="e8"></a>
 ## V_EstV_COMI_corridor (l. 252-268)

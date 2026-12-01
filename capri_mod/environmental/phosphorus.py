@@ -7,6 +7,7 @@ module once environmental_module is loaded (capri_mod.utils.mixins.inject_names)
 from __future__ import annotations
 from capri_mod import statekit as _est   # the state objects' helpers
 from capri_mod.data.definitions import capri_ms  # noqa: E402  (TUR for Turkey's units)
+from capri_mod.settings import current as _settings
 from capri_mod.environmental.equations.calc_nbalance import DATA_RUNANI
 from capri_mod.supply.equations.set_supply_bounds import v_emiLoss_bounds
 
@@ -31,10 +32,11 @@ class PhosphorusBlock:
             type(self)._P_APPL = c
         return c.get(capri_region, c.get(capri_ms(capri_region), 1.0))
 
-    def _p_runtot(self, region, ms=None, wc=0.0, fert_mrun=0.0, initial=False, buff=1.0) -> Dict[str, float]:
+    def _p_runtot(self, region, ms=None, wc=0.0, fert_mrun=0.0, initial=False, buff=1.0, fert_appl=None) -> Dict[str, float]:
         """CAPRI's runoff share of excreted manure N, v_emiLoss(N, RunTot) = RunHous + RunSurf, per animal through the
         loss cascade (capri_mod/supply/n_cascade.py) at the option shares ms (or CAPRI's initial shares), the winter cover
-        share wc and the manure inhibitor's runoff effect, the animal's CAPRI sub-activities weighted by their manure N
+        share wc and the options on applied manure's terms (fert_mrun in the runoff factor of RUNSURFN_ and APPLN_,
+        fert_appl APPLN_'s: nox.py manure_option_terms), the animal's CAPRI sub-activities weighted by their manure N
         (as _leach_animals). CAPRI applies the same share to manure P2O5 (calc_nbalance.gms l. 71, 103-106, RUNANI). RunHous
         and RunSurf are held within CAPRI's bounds of a loss share, [0, 1] (v_emiLoss.lo/up). A sub-activity without
         cascade data runs off nothing (CAPRI reports no RUNANI there). buff: the buffer strips' and the landscape features'
@@ -46,20 +48,23 @@ class PhosphorusBlock:
         out = {}
         for a_ in ANIMALS:
             subs = tm.get(a_) or []
-            sh = {t: v for (aa, t), v in (ms or {}).items() if aa == a_}
+            sh = {k[1]: v for k, v in (ms or {}).items() if len(k) == 2 and k[0] == a_}
             W = R = 0.0
             for sb in subs:
-                w = float(sb["w"]) * float(sb.get("mrel", 1.0) or 1.0)
+                # with the sub-activities on the members' herds (supply.amm_member_herds; ms from nox.py
+                # _option_shares): the sub-activity's own shares and manure weight at the solution
+                w = (ms or {}).get((a_, sb["key"], None))
+                w = float(sb["w"]) * float(sb.get("mrel", 1.0) or 1.0) if w is None else float(w)
                 W += w
                 cd = _at.cascade_data(sb)
                 if cd is None:
                     continue
                 s_ = {t["tech"]: t["ini"] for t in sb["techs"]}
                 if not initial:
-                    s_ = {t_: sh.get(t_, v_) for t_, v_ in s_.items()}
+                    s_ = {t_: (ms or {}).get((a_, sb["key"], t_), sh.get(t_, v_)) for t_, v_ in s_.items()}
                 f, rsurf, eff = cd
-                L = _nf.losses(f, rsurf, s_, eff, m_runsurf=(1.0 - param("WINTERCOV_NO3_REDUCTION") * wc - fert_mrun, buff),
-                               m_appl_run=(1.0 - param("WINTERCOV_NO3_REDUCTION") * wc) * buff)
+                m_ = 1.0 - param("WINTERCOV_NO3_REDUCTION") * wc - fert_mrun
+                L = _nf.losses(f, rsurf, s_, eff, m_runsurf=(m_, buff), m_appl_run=m_ * buff, fert_appl=fert_appl)
                 # CAPRI bounds every loss share to [0, 1] (supply/set_supply_bounds.gms l. 240-243, v_emiLoss.lo/up:
                 # supply/equations/set_supply_bounds.py v_emiLoss_bounds), so options cannot drive the runoff below
                 # zero; the cascade evaluated at the solution's shares can
@@ -186,20 +191,17 @@ class PhosphorusBlock:
             src = "nutned"
         # runoff of manure P (RUNANI): CAPRI's N runoff share at the solution's options and winter cover
         ms = getattr(supply_result, "manure_tech_shares", None) if supply_result is not None else None
+        if supply_result is not None and bool(_settings().get("supply.amm_member_herds")):
+            ms = self._option_shares(supply_result)        # each sub-activity's shares and manure weight (DEP-9 G2a)
         wc = self._winter_cover_now(region, supply_result)[1]
-        fmr = 0.0
+        fmr, fap = 0.0, None
         if supply_result is not None:
-            fs = getattr(supply_result, "fert_tech_shares", None) or {}
-            s_nim = float(fs.get("NITR_INH_MAN", 0.0) or 0.0)
-            if s_nim > 0:
-                from capri_mod.supply import n_leaching as _nl
-                from capri_mod.supply.supply_module import fert_side_value as _fsv
-                v_ = _fsv(region, "NITR_INH_MAN", "NO3MRUN")
-                nm_ = float((getattr(supply_result, "fert_nmin", None) or {}).get("NITR_INH_MAN", 0.0) or 0.0)
-                fmr = s_nim * (_nl.fert_effect(v_, nm_) if v_ is not None else 0.0)
+            # the options on applied manure (the inhibitor on manure, fertiliser timing on manure; nox.py
+            # manure_option_terms): their runoff and application terms in the cascade
+            fmr, fap, _ = self.manure_option_terms(region, supply_result)
         # the buffer strips' and landscape features' factor of RUNSURFN_ and APPLN_ at the solution's shares (1 without)
         bm = self.buff_factors(region, supply_result)["man"][1] if supply_result is not None else 1.0
-        rt = self._p_runtot(region, ms, wc, fmr, buff=bm)
+        rt = self._p_runtot(region, ms, wc, fmr, buff=bm, fert_appl=fap)
         runani = sum(DATA_RUNANI(h[a], manp[a], float(rt.get(a, 0.0))) for a in ANIMALS)
         b = _pb.balance(excret, excret - applied, minfer, cresid, expprd, runani)
         b["mineral_source"] = src

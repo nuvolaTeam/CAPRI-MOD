@@ -132,7 +132,8 @@ def V_EstV_expert(expert):
                  v_estV.up(rEst,S_ColsEst,S_RowsEst,Exante) $ p_result(rEst,S_ColsEst,S_RowsEst,exAnte,"expertup")
                     = p_result(rEst,S_ColsEst,S_RowsEst,exAnte,"expertup") ;
 
-    none; the aglinkTightLink bounds before it (l. 127-154) are off in the reference run and not ported."""
+    Departures from CAPRI: none; the aglinkTightLink bounds before it (l. 127-154) are off in the reference run and not
+    ported."""
     return expert
 
 

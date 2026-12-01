@@ -94,7 +94,8 @@ def _case(ms, year, prepared):
                      bur=ms in {"BG000000", "RO000000"}, prev=prev, prev_exante_d=prev is not None and prev <= 2019,
                      estp_prev=st3, step3_prev=st3, const_slope={k: v for k, v in cs.items() if v},
                      nuts2_with_data=nuts2, **ORD)
-    lo, up = EB.bounds(D, B, E.REQS_EFF ** (year - E.REQS_YEAR0), artif_as_coded=True)   # CAPTRD as coded (FIX-7)
+    lo, up = EB.bounds(D, B, E.REQS_EFF ** (year - E.REQS_YEAR0), artif_as_coded=True,
+                       inha_as_coded=True)                                  # CAPTRD as coded (FIX-7, FIX-11)
     L0, U0 = _by_year("Lo", ms, [year]).get(year, {}), _by_year("up", ms, [year]).get(year, {})
     Lr = E.requirements_relative(E.Point(V=L0, support={}, **kw), S, L0)
     Ur = E.requirements_relative(E.Point(V=U0, support={}, **kw), S, U0)

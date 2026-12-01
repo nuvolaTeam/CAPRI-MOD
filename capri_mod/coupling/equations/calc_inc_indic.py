@@ -60,6 +60,38 @@ def DATA_MGVA(r, FEED_lin, FEED_sol, TOIN_lin=0.0, TOIN_Y=None, TOOU_FOUT=0.0, R
     return v
 
 
+def DATA_MGVA_split(TOOU, YANI, RESTI, PRME):
+    r"""sum_m E_mk DATA(RU, m, "MGVA", SIMY) of a split column k of CAPRI's cattle activities (EUR per head or stall
+    moved) without the members' feed: what the region's MGVA gains per head the column moves from one CAPRI activity to
+    another, its feed apart (DEP-9's E3; capri_mod/income/split_income.py).
+
+    CAPRI's GAMS (reports/calc_inc_indic.gms l. 41-49):
+
+            DATA(%regions%,MPACT,"GVAP","%SIMY%") $ DATA(%regions%,MPACT,"LEVL","%SIMY%")
+              =  DATA(%regions%,MPACT,"TOOU","%SIMY%")   - DATA(%regions%,MPACT,"TOIN","%SIMY%");
+            DATA(%regions%,MPACT,"GVAP","Y")   $ DATA(%regions%,MPACT,"LEVL","%SIMY%") = DATA(%regions%,MPACT,"GVAP","%SIMY%");
+        *
+        *   ---- modified gross value added
+        *
+            DATA(%regions%,MPACT,"MGVA","%SIMY%") $ DATA(%regions%,MPACT,"LEVL","%SIMY%")
+               =  DATA(%regions%,MPACT,"GVAP","%SIMY%") + DATA(%regions%,MPACT,"PRME","%SIMY%");
+            DATA(%regions%,MPACT,"MGVA","Y")   $ DATA(%regions%,MPACT,"LEVL","%SIMY%") = DATA(%regions%,MPACT,"MGVA","%SIMY%");
+
+    In this project's notation: the members m of a model animal, x_m = s_m X + sum_k E_mk z_k (supply/livestock.py; E_mk
+    = +1 for the activity column k moves heads to, -1 for the one it takes them from), and per head moved I_k = sum_m
+    E_mk I_m for CAPRI's items I = TOOU, YANI, RESTI and PRME, an animal's TOIN being FEEDS + YANI + RESTI (reports/
+    rep_sets.gms CROWS: the feed, the young animals bought, the rest but fertiliser, young animals and feed):
+
+        M_k = TOOU_k - (YANI_k + RESTI_k) + PRME_k
+
+    The regional model feeds each member and the solved ration is the animal's feed at the solution (DATA_MGVA's
+    FEED_sol), so sum_m MGVA_m x_m = X MGVA_a + sum_k z_k M_k with all the members' feed in MGVA_a.
+
+    Departures from CAPRI: none in the sum (CAPRI computes each member's MGVA, the model the members' differences on the
+    split columns)."""
+    return float(TOOU) - (float(YANI) + float(RESTI)) + float(PRME)
+
+
 def DATA_TOIN_Y(iy_uvag, TF_I, need_kg_ha, uvag_fnut):
     r"""DATA(RU, MPACT, "TOIN", SIMY) of a crop at the simulation year's coefficients (EUR per ha): its directly
     yield-dependent inputs at the year's coefficients (capmod/define_inputs.gms) at the simulation year's UVAG, with the

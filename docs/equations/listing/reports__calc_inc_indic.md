@@ -1,12 +1,13 @@
 # reports/calc_inc_indic.gms
 
-Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/reports/calc_inc_indic.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 3 quoted blocks, 0 of them equations; 3 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
+Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/reports/calc_inc_indic.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 4 quoted blocks, 0 of them equations; 3 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
 
 | CAPRI's lines | CAPRI's name | CAPRI-MOD | Status |
 |---|---|---|---|
 | [30-31](#e1) | `DATA` | `capri_mod.coupling.equations.calc_inc_indic.DATA_TOOU_FOUT` | departure |
 | [30-49](#e2) | `DATA` | `capri_mod.coupling.equations.calc_inc_indic.DATA_MGVA` | departure |
 | [34-39](#e3) | `p_dataCopy` | `capri_mod.coupling.equations.calc_inc_indic.DATA_TOIN_Y` | departure |
+| [41-49](#e4) | `DATA` | `capri_mod.coupling.equations.calc_inc_indic.DATA_MGVA_split` | ported |
 
 <a id="e1"></a>
 ## DATA (l. 30-31)
@@ -71,3 +72,24 @@ DATA(%regions%,MPACT,"TOIN","Y")   $ DATA(%regions%,MPACT,"LEVL","%SIMY%") = DAT
 In CAPRI-MOD's notation: TOIN_a = TF_I x sum_IY DATA_I(BAS) (1 - f + f G) UVAG_I + sum_FNUT n_FNUT UVAG_FNUT / 1000; iy_uvag the first sum before TF_I (input_coefs_2030.csv iy_uvag_eur_ha, tools/build/build_input_coefs_2030.py, in the model's money), need_kg_ha and uvag_fnut per nutrient (CAPRI's 2030 need per crop and the member state's UVAG of the nutrient, EUR per t; capri_mod/fert/npk.py). Checked against CAPRI's 2030 reference (dataOut TOIN at the solution, a check only): Denmark's soft wheat 1,761.2 against 1,764.8 EUR/ha and rapeseed 2,188.2 against 2,188.4 in CAPRI's 2030 money.
 
 Departures from CAPRI: the year's coefficients of the mean technology (CAPRI's DATA(SIMY) weights them with the technology mix, sol_simy.gms l. 377-384; the model's mix column carries the difference T1 - T2 in its margin); WIRR (irrigation water, the water module off) not valued.
+
+<a id="e4"></a>
+## DATA (l. 41-49)
+
+CAPRI-MOD: `capri_mod/coupling/equations/calc_inc_indic.py`, `DATA_MGVA_split`: sum_m E_mk DATA(RU, m, "MGVA", SIMY) of a split column k of CAPRI's cattle activities (EUR per head or stall moved) without the members' feed: what the region's MGVA gains per head the column moves from one CAPRI activity to another, its feed apart (DEP-9's E3; capri_mod/income/split_income.py).
+
+```gams
+    DATA(%regions%,MPACT,"GVAP","%SIMY%") $ DATA(%regions%,MPACT,"LEVL","%SIMY%")
+      =  DATA(%regions%,MPACT,"TOOU","%SIMY%")   - DATA(%regions%,MPACT,"TOIN","%SIMY%");
+    DATA(%regions%,MPACT,"GVAP","Y")   $ DATA(%regions%,MPACT,"LEVL","%SIMY%") = DATA(%regions%,MPACT,"GVAP","%SIMY%");
+*
+*   ---- modified gross value added
+*
+    DATA(%regions%,MPACT,"MGVA","%SIMY%") $ DATA(%regions%,MPACT,"LEVL","%SIMY%")
+       =  DATA(%regions%,MPACT,"GVAP","%SIMY%") + DATA(%regions%,MPACT,"PRME","%SIMY%");
+    DATA(%regions%,MPACT,"MGVA","Y")   $ DATA(%regions%,MPACT,"LEVL","%SIMY%") = DATA(%regions%,MPACT,"MGVA","%SIMY%");
+```
+
+In CAPRI-MOD's notation: the members m of a model animal, x_m = s_m X + sum_k E_mk z_k (supply/livestock.py; E_mk = +1 for the activity column k moves heads to, -1 for the one it takes them from), and per head moved I_k = sum_m E_mk I_m for CAPRI's items I = TOOU, YANI, RESTI and PRME, an animal's TOIN being FEEDS + YANI + RESTI (reports/ rep_sets.gms CROWS: the feed, the young animals bought, the rest but fertiliser, young animals and feed):
+
+Departures from CAPRI: none in the sum (CAPRI computes each member's MGVA, the model the members' differences on the split columns).

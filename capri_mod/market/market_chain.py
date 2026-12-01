@@ -25,7 +25,11 @@ Both stop at market.chain_tol, at most market.chain_max_iter iterations. `chain_
 None when the system cannot be built (a trade scenario's tariff additions, a region-commodity without a base price; the
 message says which) or the method does not solve it; the caller (the fixed point of bilateral_solve.py) then goes on
 from its own start, or from the solution, which it confirms in its first evaluation. CAPRI's bounds and widen_bounds:
-market.bounds (market_bounds.py; in progress, MARKET_BOUNDS_PLAN.md).
+market.bounds (market_bounds.py; in progress, MARKET_BOUNDS_PLAN.md). After the fixed point (from_equilibrium) an
+equilibrium within CAPRI's start bounds is kept as it is and one outside goes to the semismooth Newton on the MCP form
+(market.bounded_form "mcp"), or CAPRI's NLP with its bounds and widening is solved from it (capri_nlp_solve,
+"capri_nlp": IPOPT from the equilibrium, one iteration on soft wheat +5%; the least-infeasibility solve and CAPRI's
+widening where the equilibrium is outside the bounds; docs/dev/plans/solvers/SAME_PROBLEM_PLAN_2026-11-29.md).
 """
 from __future__ import annotations
 
@@ -257,15 +261,31 @@ def _lifted(mm, r, exogenous_supply, trade_scenario):
     return fn, lay, x, F, s, market_x0(mm, lay)
 
 
-def within_capri_start_bounds(mm, lay, x0, tol=1e-9) -> bool:
-    """Whether x0 (the fixed point's equilibrium in the lifted system's unknowns) lies within CAPRI's start bounds
-    (set_start_val.gms; market_bounds.capri_start_bounds), each within tol x max(1, |bound|). The equilibrium solves
-    the system's equations, so inside the bounds it is the bounded problem's solution too (every paired equation met,
-    no bound active): the bounded solve can be skipped. Its equations are the model's form there (DEP-37's processing
-    fudge always on; the bounded system's rows within their bounds differ by it, 7e-6 at most in the mini-EU Green Deal
-    pair of 26 November 2026)."""
+def jacobian_by_blocks(F, x, eqs):
+    """dF/dx (CasADi SX) built block by block over the layout's equation blocks (eqs: [(name, rows)]), stacked: the
+    same derivatives as ca.jacobian(F, x), equal to round-off (3.6e-10 on entries up to 1.2e9 at soft wheat +5%, 30
+    November 2026), in two thirds of the time (12.0 s against 17.4 s for the 12,673 rows): each block's sweep covers
+    only its own part of the expression graph."""
+    import casadi as ca
+    parts, o = [], 0
+    for _, m in eqs:
+        if m:
+            parts.append(ca.jacobian(F[o:o + m], x))
+        o += m
+    if o != F.shape[0]:
+        raise ValueError(f"jacobian_by_blocks: the blocks cover {o} of {F.shape[0]} rows")
+    return ca.vertcat(*parts)
+
+
+def within_capri_start_bounds(mm, lay, x0, tol=1e-9, bounds=None) -> bool:
+    """Whether x0 (the fixed point's equilibrium in the lifted system's unknowns) lies within CAPRI's bounds, each
+    within tol x max(1, |bound|): bounds (lb, ub), else CAPRI's start bounds around x0 (set_start_val.gms;
+    market_bounds.capri_start_bounds). The equilibrium solves the system's equations, so inside the bounds it is the
+    bounded problem's solution too (every paired equation met, no bound active): the bounded solve can be skipped. Its
+    equations are the model's form there (DEP-37's processing fudge always on; the bounded system's rows within their
+    bounds differ by it, 7e-6 at most in the mini-EU Green Deal pair of 26 November 2026)."""
     from capri_mod.market.market_bounds import capri_start_bounds
-    lb, ub = capri_start_bounds(mm, lay, x0)
+    lb, ub = bounds if bounds is not None else capri_start_bounds(mm, lay, x0)
     lb, ub = np.asarray(lb, float), np.asarray(ub, float)
     x0 = np.asarray(x0, float)
     ok_lo = ~np.isfinite(lb) | (x0 >= lb - tol * np.maximum(1.0, np.abs(lb)))
@@ -289,7 +309,7 @@ def build(mm, r, exogenous_supply, trade_scenario, lifted=None):
     empty = np.nonzero(np.diff(np.asarray(sp.T.colind())) == 0)[0]
     keep = np.setdiff1d(np.arange(lay["n_F"]), empty)
     fF3 = ca.Function("market_system_F", [x, s, fm], [F])
-    fJ3 = ca.Function("market_system_J", [x, s, fm], [ca.jacobian(F, x)])
+    fJ3 = ca.Function("market_system_J", [x, s, fm], [jacobian_by_blocks(F, x, lay["eqs"])])
     slope = float(next(iter(mm.par.bilat.values())).TRQ_SLOPE)
     ctx = dict(fn=fn, lay=lay, x=x, F=F, s=s, fm=fm, x0=x0, keep=keep, empty=empty, slope=slope, mm=mm)
     # the ProdNQ_ cells' modes (supply_system_ad.prodnq_cell): the model's floor without CAPRI's bounds; with them, the
@@ -493,6 +513,7 @@ def solve(ctx, method: str):
                                       f"(steps {', '.join(done)})")
             msg = f"semismooth Newton ({lin}) converged (steps per slope {', '.join(done)})"
             if str(st.get("market.bounds")) == "capri":
+                from capri_mod.market.market_bounded_solve import simu_market_widen
                 x, ok, wmsg = simu_market_widen(ctx, x, lbx, ubx, sgn, tol, max_iter, slope)
                 msg += wmsg
                 return x, ok, msg
@@ -503,6 +524,12 @@ def solve(ctx, method: str):
             if not ok:
                 return x, False, "; ".join(done)
         return x, True, "; ".join(done)
+    if method == "uno":
+        lbx, ubx = _bounds(ctx)
+        lbx, ubx = lbx.copy(), ubx.copy()
+        lbx[ctx["empty"]], ubx[ctx["empty"]] = x0[ctx["empty"]], x0[ctx["empty"]]
+        xs, ok, stat = _uno(ctx, x0, lbx, ubx, tol, max_iter)
+        return xs, ok, f"Uno ({_settings().get('market.uno_preset')}) {stat}"
     if method == "ipopt":
         lbx, ubx = _bounds(ctx)
         lbx, ubx = lbx.copy(), ubx.copy()
@@ -530,6 +557,9 @@ def solve(ctx, method: str):
                 xs, ok, stat = _ipopt(ctx, np.clip(xp, lbx, ubx), lbx, ubx, tol, max_iter)
                 msgs.append(f"{moved} bounds widened, IPOPT {stat}")
         return xs, ok, "; ".join(msgs)
+    if method == "capri_nlp":
+        from capri_mod.market.market_bounded_solve import capri_nlp_solve
+        return capri_nlp_solve(ctx, tol, max_iter)
     if method == "auto":
         msgs = []
         for m in ("newton", "continuation", "ipopt"):
@@ -547,117 +577,6 @@ def solve(ctx, method: str):
                 break
         return x, ok, "; ".join(msgs)
     raise ValueError(f"unknown method of the market system {method!r}")
-
-
-def simu_market_widen(ctx, x, lbx, ubx, sgn, tol, max_iter, slope) -> tuple:
-    r"""CAPRI's GAMS (arm/simu_market.gms l. 95-145):
-
-          while ( ((m_globMarket.NumInfes > 0) and (Abs(m_globMarket.Suminfes) GT 1.E-5)) and (p_nRepeatedSolves LE 1),
-        *
-        *  v_prodQuant.l(RMS,"OTHO") = v_prodQuant.l(RMS,"OTHO") * uniform(0.90,1.1);
-
-
-        $batinclude 'util\title.gms' "'Solve market, year %SIMY%, step '" ORD(step):0:0 "'('" CARD(STEP):0:0 "'), try # '" p_nRepeatedSolves:0:0
-        *
-        *
-        *       --- on try # 3 during last iteration, print solution
-        *
-                if ( (p_nRepeatedSolves eq 1) and (ord(Step) eq card(step)), m_globMarket.solprint = 1);
-        *
-                SOLVE m_globMarket USING DNLP Minimizing V_dummy;
-
-        *       abort "stop";
-
-                if ( ord(step) eq card(step), m_globMarket.Reslim = m_globMarket.Reslim * 1.5;);
-
-                if ( m_globMarket.suminfes gt 1.E+6,
-        $include 'arm\treat_enormous_infes.gms'
-                );
-        *
-        $batinclude 'arm\check_square.gms' %system.fn% %system.incline%
-
-
-                if ( EXECERROR > 0,
-                           putclose caplog "*** --- Global market model of simulation loop Nr. ", step.pos, " could not been solved - CAPRI aborted" /;
-                           putclose caplog "*** --- Probably your scenario assumptions were too drastic. Try to use less dramatic changes" /;
-                           putclose caplog "*** --- If that doesn't help, contact CAPRI expert" /;
-                   abort "internal error");
-        *
-        *          --- some error in triangular part (zero iterations): try to switch it off ...
-                if (m_globMarket.iterusd eq 0,
-                   m_globMarket.Optfile = 103;
-                else
-                   m_globMarket.Optfile = 603;
-                );
-        *
-                if ( ((m_globMarket.solvestat eq 2) or (m_globMarket.solvestat eq 3) or (p_nRepeatedSolves > 0)),
-        *        --- ressource/iteration interrupt on last try or more then one solve: use pre-steps in next try again
-                     p_lstIters(XXGRPS) = 100;
-                );
-        *
-        *          --- infeasible: widen bounds
-                if ( (m_globMarket.numinfes gt 0),
-        *
-        $batinclude 'arm\widen_bounds.gms' FULL
-                );
-        *
-                p_nRepeatedSolves = P_nRepeatedSolves + 1;
-          );
-
-    The project's notation: x the lifted system's unknowns at the semismooth Newton's solution of the bounded MCP
-    (CAPRI's first SOLVE), lbx / ubx CAPRI's start bounds (set_start_val.gms; market_bounds.capri_start_bounds), F the
-    system's equations in their own units (ctx["fF"]) and Fo = F / sc x sgn the scaled, oriented ones the MCP pairs
-    with x. NumInfes / SumInfes: the unknowns at a bound whose paired equation is left unmet (Fo > 0 at a lower bound,
-    < 0 at an upper one, beyond the solve's tolerance tol) and the sum of |F| over them: the MCP's solution is CAPRI's
-    infeasible solve, the residual left where a bound holds. While SumInfes > 1e-5 and at most market.widen_bounds_tries
-    widenings (CAPRI: p_nRepeatedSolves LE 1, two solves, so one widening between them; the default 1): the bounds of
-    those unknowns widened by widen_bounds.gms FULL's rules (market_bounds.widen, the unknowns named by their unmet
-    equation as CAPRI's by CONOPT's marginals), the fudge rows switched on where a widened lower bound is at or below 0
-    (ProdFudge_, ProcFudge_, FeedFudge_: _fudge_modes), and the MCP solved again from x at CAPRI's slope. CAPRI's
-    widening after the last solve (the loop's body ends with it) is not repeated: its bounds are reset at the next
-    market solve (set_start_val.gms), so they act on nothing.
-
-    Not ported: the options and the solver's own handling (Reslim, Optfile 103/603, p_lstIters, treat_enormous_infes,
-    check_square), which are CONOPT's; the release of the trade flows fixed by the widening (l. 159-185), as the trade
-    flows are not unknowns of the lifted system.
-
-    Departures from CAPRI: the infeasible cells are named by the MCP's unmet equations at their bounds, not by CONOPT's
-    phase-1 marginals (register DEP-50); SumInfes is measured on the lifted system's equations in their own units.
-
-    Returns (x, ok, message suffix)."""
-    from capri_mod.market.market_bounds import widen
-    st = _settings()
-    x0 = ctx["x0"]
-    sc = ctx["sc"]
-    msg = ""
-    for _try in range(int(st.get("market.widen_bounds_tries"))):
-        F = np.asarray(ctx["fF"](x, slope), float).ravel()
-        Fo = F / sc * sgn
-        free = lbx < ubx
-        btol = 1e-8 * np.maximum(1.0, np.abs(x))
-        atl = free & np.isfinite(lbx) & (x - lbx <= btol)
-        atu = free & np.isfinite(ubx) & (ubx - x <= btol)
-        infes = (atl & (Fo > tol)) | (atu & (Fo < -tol))
-        num_infes = int(infes.sum())
-        sum_infes = float(np.abs(F[infes]).sum())
-        if num_infes == 0 or sum_infes <= 1e-5:
-            break
-        lam = np.where(infes, np.abs(Fo), 0.0)
-        lbx, ubx, moved = widen(ctx["mm"], ctx["lay"], x, lbx, ubx, lam, tol=1e-8, base=x0)
-        lbx[ctx["empty"]], ubx[ctx["empty"]] = x0[ctx["empty"]], x0[ctx["empty"]]
-        ctx["bounds"] = (lbx, ubx)
-        ctx["fmv"] = _fudge_modes(ctx, lbx)
-        if not moved:
-            msg += f"; {num_infes} unknowns held at a bound (SumInfes {sum_infes:.2e}), no bound to widen"
-            break
-        fP, fJP, sgn = _mcp_system(ctx, lbx, ubx)
-        n = int(x0.size)
-        x, ok, it, nk = _newton(fP, fJP, np.clip(x, lbx, ubx), np.arange(n), np.ones(n), tol, max_iter, slope)
-        msg += (f"; {num_infes} unknowns held at a bound (SumInfes {sum_infes:.2e}): {moved} bounds widened, "
-                f"semismooth Newton {'converged' if ok else 'stalled at %.1e' % nk} in {it} steps")
-        if not ok:
-            return x, False, msg
-    return x, True, msg
 
 
 def _bounds(ctx) -> tuple:
@@ -678,60 +597,201 @@ def _bounds(ctx) -> tuple:
     return b
 
 
-def _ipopt_opts(tol, max_iter) -> dict:
+def _ipopt_opts(tol, max_iter, confirm=False) -> dict:
     """IPOPT's options: the tolerances, the linear solver (market.ipopt_linear_solver; MUMPS with the METIS
-    ordering, or HSL's with market.hsl_library), the Lagrangian's Hessian by L-BFGS."""
+    ordering, or HSL's with market.hsl_library), the Lagrangian's Hessian (market.ipopt_hessian: L-BFGS or exact).
+    confirm: the solves from the fixed point's equilibrium (market.bounded_form "capri_nlp"): the warm start and the
+    zero Hessian (Newton's step on the equations within the bounds), whatever the two settings say."""
     st = _settings()
     ils = str(st.get("market.ipopt_linear_solver"))
+    hes = "zero" if confirm else str(st.get("market.ipopt_hessian"))
+    if hes not in ("limited-memory", "exact", "zero"):
+        raise ValueError(f"market.ipopt_hessian: {hes!r} (\"limited-memory\", \"exact\" or \"zero\")")
     opts = {"ipopt.print_level": 0, "print_time": False, "ipopt.sb": "yes", "ipopt.tol": tol,
             "ipopt.constr_viol_tol": tol, "ipopt.max_iter": max_iter, "ipopt.linear_solver": ils,
-            "ipopt.hessian_approximation": "limited-memory"}
+            "ipopt.hessian_approximation": "limited-memory" if hes == "limited-memory" else "exact"}
+    if confirm or bool(st.get("market.ipopt_warm_start")):
+        # the start is the previous solve's solution (a run's previous iteration, the fixed point's equilibrium):
+        # IPOPT kept close to it, its barrier started small (CAPRI's CONOPT starts at the previous levels too)
+        opts.update({"ipopt.warm_start_init_point": "yes", "ipopt.mu_init": float(st.get("market.ipopt_mu_init")),
+                     "ipopt.bound_push": 1e-9, "ipopt.bound_frac": 1e-9, "ipopt.warm_start_bound_push": 1e-9,
+                     "ipopt.warm_start_bound_frac": 1e-9, "ipopt.warm_start_mult_bound_push": 1e-9})
+    of_ = str(st.get("market.ipopt_output_file") or "")
+    if of_:
+        # IPOPT's own log (a diagnostic): the iteration lines and where its time goes
+        opts.update({"ipopt.output_file": of_, "ipopt.file_print_level": 5,
+                     "ipopt.print_timing_statistics": "yes"})
     if ils == "mumps":
-        opts.update({"ipopt.mumps_pivot_order": 5, "ipopt.mumps_mem_percent": 100})
+        if str(st.get("supply.nlp_ipopt_library") or "").strip():
+            raise ValueError("market.ipopt_linear_solver \"mumps\": supply.nlp_ipopt_library is an IPOPT without MUMPS "
+                             "(tools/solvers/build_ipopt_spral_omp.py, build_ipopt_pardiso_mkl.py)")
+        opts.update({"ipopt.mumps_pivot_order": int(st.get("market.mumps_pivot_order")), "ipopt.mumps_mem_percent": 100})
+    elif ils == "spral":
+        # SPRAL (BSD, in CasADi's IPOPT; it needs OMP_CANCELLATION=TRUE and OMP_PROC_BIND=TRUE in the environment)
+        pass
     elif ils in ("ma27", "ma57", "ma77", "ma86", "ma97"):
         lib = str(st.get("market.hsl_library"))
         if lib:
             opts["ipopt.hsllib"] = lib              # else IPOPT looks for libhsl / libcoinhsl on the library path
+    elif ils == "pardisomkl":
+        # Intel MKL's PARDISO, in an IPOPT built against MKL (supply.nlp_ipopt_library,
+        # tools/solvers/build_ipopt_pardiso_mkl.py): CasADi's IPOPT has no MKL
+        if not str(st.get("supply.nlp_ipopt_library") or "").strip():
+            raise ValueError("market.ipopt_linear_solver \"pardisomkl\" needs an IPOPT built with MKL: "
+                             "supply.nlp_ipopt_library (tools/solvers/build_ipopt_pardiso_mkl.py)")
     else:
-        raise ValueError(f"market.ipopt_linear_solver: {ils!r} (\"mumps\" or an HSL solver: ma27, ma57, ma77, "
-                         "ma86, ma97)")
+        raise ValueError(f"market.ipopt_linear_solver: {ils!r} (\"mumps\", \"spral\", \"pardisomkl\" or an HSL "
+                         "solver: ma27, ma57, ma77, ma86, ma97)")
+    lib_ = str(st.get("supply.nlp_ipopt_library") or "").strip()
+    if lib_:
+        # the IPOPT library of the run (supply.nlp_ipopt_library), loaded before the process's first IPOPT solve:
+        # the market's solves use the one IPOPT of the process (capri_mod/utils/ipopt_library.py)
+        from capri_mod.utils import ipopt_library as _il
+        _il.ensure_loaded(lib_)
     return opts
 
 
-def _ipopt(ctx, x0, lbx, ubx, tol, max_iter) -> tuple:
-    """IPOPT on the system with a zero objective (CAPRI's V_dummy), the equations kept as equality constraints divided
-    by their row scales, the unknowns within [lbx, ubx]; (x, ok, status text)."""
+def _hess_objective_only(z, f, ng):
+    """The Lagrangian's Hessian without the equations' second derivatives (market.ipopt_hessian "zero"): the
+    objective's own, lam_f x d2f/dz2 (0 for the zero objective of CAPRI's market NLP). With the square system as
+    equality constraints IPOPT's primal step then solves J dx = -c in the barrier problem, Newton's step on the
+    equations within the bounds; the problem and its solutions are unchanged, only the step's model of the
+    Lagrangian's curvature (the L-BFGS form's, or the exact one's, costly here) is left out."""
     import casadi as ca
-    x, F, keep, sc = ctx["x"], ctx["F"], ctx["keep"], ctx["sc"]
+    lam_f, lam_g, p = ca.SX.sym("lam_f"), ca.SX.sym("lam_g", ng), ca.SX.sym("p", 0)
+    n = int(z.shape[0])
+    H = lam_f * ca.hessian(f, z)[0] if not ca.SX(f).is_zero() else ca.SX(n, n)
+    return ca.Function("nlp_hess_l", [z, p, lam_f, lam_g], [ca.triu(H)], ["x", "p", "lam_f", "lam_g"],
+                       ["hess_gamma_x_x"])
+
+
+def _square_rows(ctx, lbx, ubx) -> np.ndarray:
+    """The equations of CAPRI's form at these bounds: the kept equations (the empty balances out) without those whose
+    paired unknown the bounds fix (the lifted system's blocks pair equation i with unknown i, _mcp_system): CAPRI
+    generates no equation for a fixed cell, so its NLP is square (one equation per free unknown). With the fixed
+    cells' equations kept the constraints outnumbered the free unknowns (13,334 against 12,673 on the base market),
+    and IPOPT regularised a rank-deficient system at every iteration."""
+    keep = np.asarray(ctx["keep"], int)
+    fixed = np.asarray(lbx, float)[keep] >= np.asarray(ubx, float)[keep]
+    return keep[~fixed]
+
+
+def _ipopt(ctx, x0, lbx, ubx, tol, max_iter) -> tuple:
+    """IPOPT on the system with a zero objective (CAPRI's V_dummy), the equations of CAPRI's form (_square_rows) as
+    equality constraints divided by their row scales, the unknowns within [lbx, ubx]; (x, ok, status text)."""
+    import casadi as ca
+    x, F, sc = ctx["x"], ctx["F"], ctx["sc"]
+    keep = _square_rows(ctx, lbx, ubx)
     g = _eqs(ctx, F[keep.tolist()] / ca.DM(sc[keep]))
-    solver = ca.nlpsol("market_system_ipopt", "ipopt", {"x": x, "f": ca.SX(0.0), "g": g}, _ipopt_opts(tol, max_iter))
+    confirm = bool(ctx.get("capri_nlp_confirm"))
+    opts = _ipopt_opts(tol, max_iter, confirm)
+    if confirm or str(_settings().get("market.ipopt_hessian")) == "zero":
+        opts["hess_lag"] = _hess_objective_only(x, ca.SX(0.0), int(g.shape[0]))
+    solver = ca.nlpsol("market_system_ipopt", "ipopt", {"x": x, "f": ca.SX(0.0), "g": g}, opts)
+    t0_ = time.perf_counter()
     sol = solver(x0=x0, lbx=lbx, ubx=ubx, lbg=0.0, ubg=0.0)
+    tt = time.perf_counter() - t0_
     stats = solver.stats()
     xs = np.asarray(sol["x"], float).ravel()
     viol = float(np.max(np.abs(np.asarray(sol["g"], float)))) if keep.size else 0.0
     ok = bool(stats.get("success")) and viol <= 10.0 * tol
-    return xs, ok, f"{stats.get('return_status')} in {stats.get('iter_count')} iterations"
+    # where the time went (CasADi's timers: the equations, their Jacobian, the Lagrangian's Hessian; the rest is
+    # IPOPT's own, mostly the linear solver)
+    tw = {k_[7:]: float(v_) for k_, v_ in stats.items() if k_.startswith("t_wall_") and isinstance(v_, (int, float))}
+    parts = ", ".join(f"{k_} {tw[k_]:.1f}" for k_ in ("nlp_g", "nlp_jac_g", "nlp_hess_l") if k_ in tw)
+    return xs, ok, (f"{stats.get('return_status')} in {stats.get('iter_count')} iterations ({tt:.1f} s: {parts}, "
+                    f"the rest {tt - sum(tw.get(k_, 0.0) for k_ in ('nlp_g', 'nlp_jac_g', 'nlp_hess_l', 'nlp_f', 'nlp_grad_f')):.1f})")
 
 
-def _phase1(ctx, x0, lbx, ubx, tol, max_iter) -> tuple:
+def _uno(ctx, x0, lbx, ubx, tol, max_iter) -> tuple:
+    """Uno (Vanaret and Leyffer; MIT; its filtersqp preset, an active-set filter SQP whose QP subproblems BQPD solves,
+    BQPD's binaries BSD 3-clause) on the system as _ipopt poses it: CAPRI's form, a zero objective, the equations divided
+    by their row scales as equality constraints, the unknowns within [lbx, ubx]. The Lagrangian's Hessian as
+    market.ipopt_hessian says ("zero": none, so each subproblem is an LP and Uno's SLP steps are Newton's within a trust
+    region and the bounds; "exact": CasADi's); (x, ok, status text)."""
+    import casadi as ca
+    import unopy
+    x, F, sc = ctx["x"], ctx["F"], ctx["sc"]
+    keep = _square_rows(ctx, lbx, ubx)
+    g = _eqs(ctx, F[keep.tolist()] / ca.DM(sc[keep]))
+    n, m = int(x.shape[0]), int(g.shape[0])
+    J = ca.jacobian(g, x)
+    fG, fJ = ca.Function("g", [x], [g]), ca.Function("J", [x], [J])
+    Jr, Jc = J.sparsity().get_triplet()
+    exact = str(_settings().get("market.ipopt_hessian")) == "exact"
+    if exact:
+        lam = ca.SX.sym("lam", m)
+        H = ca.tril(ca.hessian(ca.dot(lam, g), x)[0])
+        fH = ca.Function("H", [x, lam], [H])
+        Hr, Hc = H.sparsity().get_triplet()
+    else:
+        Hr, Hc = [], []
+    lbx = np.where(np.asarray(lbx, float) <= -1e19, -np.inf, np.asarray(lbx, float))
+    ubx = np.where(np.asarray(ubx, float) >= 1e19, np.inf, np.asarray(ubx, float))
+    mod = unopy.Model(unopy.PROBLEM_NONLINEAR, n, list(lbx), list(ubx), unopy.ZERO_BASED_INDEXING)
+
+    def obj(v):
+        return 0.0
+
+    def grad(v, out):
+        out[:] = 0.0
+
+    def cons(v, out):
+        out[:] = np.asarray(fG(np.asarray(v, float)), float).ravel()
+
+    def jac(v, out):
+        out[:] = np.asarray(fJ(np.asarray(v, float)).nonzeros(), float)
+
+    def hess(v, sig, lam_, out):
+        if exact:
+            out[:] = np.asarray(fH(np.asarray(v, float), np.asarray(lam_, float)).nonzeros(), float)
+    mod.set_objective(unopy.MINIMIZE, obj, grad)
+    mod.set_constraints(m, cons, [0.0] * m, [0.0] * m, len(Jr), list(Jr), list(Jc), jac)
+    mod.set_lagrangian_hessian(len(Hr), unopy.LOWER_TRIANGLE, list(Hr), list(Hc), hess)
+    mod.set_lagrangian_sign_convention(unopy.MULTIPLIER_POSITIVE)
+    mod.set_initial_primal_iterate(list(np.clip(np.asarray(x0, float), lbx, ubx)))
+    s = unopy.UnoSolver()
+    s.set_preset(str(_settings().get("market.uno_preset")))
+    for k_, v_ in (("primal_tolerance", tol), ("dual_tolerance", tol),
+                   ("tight_unscaled_primal_infeasibility_tolerance", tol)):
+        s.set_option(k_, float(v_))
+    s.set_option("max_iterations", int(max_iter))
+    s.set_option("print_solution", False)
+    s.set_option("logger", "SILENT")
+    r = s.optimize(mod)
+    xs = np.asarray(r.primal_solution, float)
+    viol = float(np.max(np.abs(np.asarray(fG(xs), float)))) if m else 0.0
+    ok = r.optimization_status == unopy.OptimizationStatus.SUCCESS and viol <= 10.0 * tol
+    return xs, bool(ok), (f"{r.optimization_status.name}/{r.solution_status.name} in {int(r.number_iterations)} "
+                          f"iterations, largest scaled residual {viol:.1e}")
+
+
+def _phase1(ctx, x0, lbx, ubx, tol, max_iter, confirm=False) -> tuple:
     """The least-infeasibility solve (as CONOPT's phase 1 reports an infeasible model; CAPTRD-MOD's DEP-45): min
     sum(p + n) + mu ||x - x0||^2 over x within [lbx, ubx] and p, n >= 0 with F(x)[keep] / sc - p + n = 0, mu
     market.widen_phase1_proximity (a small term that makes the point unique); (x, the unknowns' bound multipliers lam_x,
     negative at a lower bound, positive at an upper one)."""
     import casadi as ca
-    x, F, keep, sc = ctx["x"], ctx["F"], ctx["keep"], ctx["sc"]
+    x, F, sc = ctx["x"], ctx["F"], ctx["sc"]
+    keep = _square_rows(ctx, lbx, ubx)
     m = int(keep.size)
     pv, nv = ca.SX.sym("p", m), ca.SX.sym("n", m)
     g = _eqs(ctx, F[keep.tolist()] / ca.DM(sc[keep])) - pv + nv
     mu = float(_settings().get("market.widen_phase1_proximity"))
     f = ca.sum1(pv + nv) + mu * ca.sumsqr(x - ca.DM(np.asarray(x0, float)))
     z = ca.vertcat(x, pv, nv)
-    solver = ca.nlpsol("market_system_phase1", "ipopt", {"x": z, "f": f, "g": g}, _ipopt_opts(tol, max_iter))
+    opts = _ipopt_opts(tol, max_iter, confirm)
+    if confirm or str(_settings().get("market.ipopt_hessian")) == "zero":
+        opts["hess_lag"] = _hess_objective_only(z, f, int(g.shape[0]))
+    solver = ca.nlpsol("market_system_phase1", "ipopt", {"x": z, "f": f, "g": g}, opts)
     r0 = np.abs(np.asarray(ctx["fF"](np.asarray(x0, float), ctx["slope"]), float).ravel()[keep] / sc[keep])
     z0 = np.concatenate([np.asarray(x0, float), r0, r0])
     lbz = np.concatenate([lbx, np.zeros(2 * m)])
     ubz = np.concatenate([ubx, np.full(2 * m, np.inf)])
     sol = solver(x0=z0, lbx=lbz, ubx=ubz, lbg=0.0, ubg=0.0)
+    st_ = solver.stats()
+    # IPOPT's outcome, for the callers' messages (a least-infeasibility point that IPOPT did not reach names no bound)
+    ctx["phase1_status"] = (str(st_.get("return_status")), int(st_.get("iter_count", -1)))
     n = int(np.asarray(x0).size)
     return (np.asarray(sol["x"], float).ravel()[:n], np.asarray(sol["lam_x"], float).ravel()[:n])
 
@@ -787,25 +847,64 @@ def apply(mm, ctx, xs, r, exogenous_supply, trade_scenario):
     return out
 
 
-def chain_market_solve(mm, r, exogenous_supply, trade_scenario, method: str = "chain", from_equilibrium=False):
+def _bounds_for_solve(mm, lay, x0, exogenous_supply, start_levels):
+    """CAPRI's bounds for a bounded market solve after the fixed point: (lb, ub, how, signature) with
+    market.bounds_state "carried" (market_bounds.carried_bounds: CAPRI's bounds carried from the previous solve,
+    the supply cells re-centred) where the solve's start levels are given, else None (CAPRI's start bounds around the
+    equilibrium x0, "per_solve", the form until 30 November 2026)."""
+    st = str(_settings().get("market.bounds_state"))
+    if st not in ("carried", "per_solve"):
+        raise ValueError(f"market.bounds_state: {st!r} (\"carried\" or \"per_solve\")")
+    if st == "per_solve" or start_levels is None:
+        return None
+    from capri_mod.market.market_bounds import carried_bounds, layout_signature, supply_cells
+    lb, ub, how = carried_bounds(mm, lay, x0, start_levels, supply_cells(mm, lay, exogenous_supply))
+    return lb, ub, how, layout_signature(lay)
+
+
+def _hold_bounds(mm, bnd, lb, ub):
+    """The bounds after a bounded solve kept on the module for the next solve (CAPRI: unload_market.gms saves the
+    market variables with their bounds, load_Market.gms restores them at the next loop)."""
+    if bnd is not None:
+        mm.sv.capri_bounds = (bnd[3], np.array(lb, float), np.array(ub, float))
+
+
+def chain_market_solve(mm, r, exogenous_supply, trade_scenario, method: str = "chain", from_equilibrium=False,
+                       start_levels=None):
     """The market system solved from the start r (and the module's state); method "chain" (Newton, then the
     continuation, then IPOPT: solve(ctx, "auto")), "ipopt" or "ssn" (the semismooth Newton on the MCP form, CAPRI's
     bounds; after the fixed point with market.bounds = "capri"); from_equilibrium: r is the fixed point's equilibrium
-    (the semismooth Newton starts at CAPRI's slope); the solution's price ratios as a frame like r, or None (see the
-    module's docstring)."""
+    (the semismooth Newton starts at CAPRI's slope); start_levels: (S, D, PAr) of the fixed point's first evaluation,
+    at the solve's start prices (CAPRI's levels before its solve; for market.bounds_state "carried"); the solution's
+    price ratios as a frame like r, or None (see the module's docstring)."""
+    bnd = None
     try:
         if from_equilibrium and str(_settings().get("market.bounds")) == "capri":
             t1 = time.time()
             lifted = _lifted(mm, r, exogenous_supply, trade_scenario)
-            if within_capri_start_bounds(mm, lifted[1], lifted[5]):
-                print(f"    market solve by the chain: the fixed point's equilibrium within CAPRI's start bounds, kept "
-                      f"({time.time() - t1:.1f} s)", flush=True)
+            bnd = _bounds_for_solve(mm, lifted[1], lifted[5], exogenous_supply, start_levels)
+            inside = within_capri_start_bounds(mm, lifted[1], lifted[5], bounds=None if bnd is None else bnd[:2])
+            form = str(_settings().get("market.bounded_form"))
+            if form not in ("mcp", "capri_nlp"):
+                raise ValueError(f"market.bounded_form: {form!r} (\"mcp\" or \"capri_nlp\")")
+            if inside and form == "mcp":
+                _hold_bounds(mm, bnd, *(bnd[:2] if bnd is not None else (None, None)))
+                how = {None: "", "set": " (set at the solve's start levels)",
+                       "carried": " (carried from the previous solve)"}[None if bnd is None else bnd[2]]
+                print(f"    market solve by the chain: the fixed point's equilibrium within CAPRI's start bounds{how}, "
+                      f"kept ({time.time() - t1:.1f} s)", flush=True)
                 del lifted
                 import gc
                 gc.collect()
                 return r
             ctx = build(mm, r, exogenous_supply, trade_scenario, lifted=lifted)
             del lifted
+            if bnd is not None:
+                ctx["bounds"] = (bnd[0].copy(), bnd[1].copy())
+            if form == "capri_nlp":
+                # CAPRI's market NLP (simu_market.gms: every equation an equality, a dummy objective, CAPRI's bounds and
+                # their widening) from the fixed point's equilibrium (capri_nlp_solve)
+                method = "capri_nlp"
         else:
             ctx = build(mm, r, exogenous_supply, trade_scenario)
     except NotImplementedError as e:
@@ -813,14 +912,21 @@ def chain_market_solve(mm, r, exogenous_supply, trade_scenario, method: str = "c
         return None
     ctx["from_equilibrium"] = bool(from_equilibrium)
     t1 = time.time()
-    xs, ok, msg = solve(ctx, {"chain": "auto", "ipopt": "ipopt", "ssn": "ssn"}[method])
+    xs, ok, msg = solve(ctx, {"chain": "auto", "ipopt": "ipopt", "ssn": "ssn", "capri_nlp": "capri_nlp"}[method])
     worst, rr = residual(ctx, xs)
     lay, keep = ctx["lay"], ctx["keep"]
     if not ok and rr.size:
         names = [f"{n}[{k}]" for n, m in lay["eqs"] for k in range(m)]
         msg += f" (largest at {names[int(keep[int(np.argmax(rr))])]})"
     print(f"    market solve by the chain: {msg}; largest scaled residual {worst:.1e}; {time.time() - t1:.1f} s (system "
-          f"built in {ctx['built']:.1f} s)", flush=True)
+          f"built in {ctx['built']:.1f} s{'' if bnd is None else '; CAPRI bounds ' + bnd[2]})", flush=True)
+    if bnd is not None and ok:
+        # the solve's bounds, widened ones included, for the next solve; the empty balances' unknowns, which the
+        # solve held at their level, at the bounds they had
+        lb_, ub_ = (np.array(b, float) for b in _bounds(ctx))
+        em = np.asarray(ctx["empty"], int)
+        lb_[em], ub_[em] = bnd[0][em], bnd[1][em]
+        _hold_bounds(mm, bnd, lb_, ub_)
     # the system is not kept on the module: its CasADi graphs take some GB, which the regional solves' forked workers
     # would carry (a mini-EU run with market.bounds = "capri" had a worker killed for memory, 26 November 2026)
     try:

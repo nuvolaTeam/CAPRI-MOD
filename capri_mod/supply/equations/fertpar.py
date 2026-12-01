@@ -36,7 +36,10 @@ def p_nitrFact_BioFix(crop: str, BioFix_RALL: float, nfixRate_gras_MS: float = N
 
     nfixRate_gras_MS: g(m) as the table gives it (None where it has none: then GRAE_RALL, as l. 295). GRSACT: the crop
     is in CAPRI's set GRSACT ("Gras and Grazings", sets.gms l. 2940: GRAE, GRAI, IHISGR, FALLGR; the caller reads it
-    there; None: GRAE or GRAI)."""
+    there; None: GRAE or GRAI).
+
+    Departures from CAPRI: none (the region's own FLEG share, 0 where CAPRI's DATA has none, since KNOWN_ISSUES K234).
+    """
     g = float(nfixRate_gras_MS) if nfixRate_gras_MS else float(GRAE_RALL or 0.0)
     a = str(crop).upper()
     grs = (a in ("GRAE", "GRAI")) if GRSACT is None else bool(GRSACT)

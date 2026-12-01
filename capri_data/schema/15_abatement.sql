@@ -44,14 +44,14 @@ INSERT INTO value_units VALUES
 -- file: capri_data/2017/abatement/fert_side_effects.csv
 CREATE TABLE fert_side_effects (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
-    technology VARCHAR NOT NULL CHECK (technology IN ('NITR_INH', 'NITR_INH_MAN')),
-    item VARCHAR NOT NULL CHECK (item IN ('N2OSYN', 'NH3SYN', 'NOXSYN', 'NH3APP', 'N2OAPP', 'NO3SLEA', 'NO3SRUN',
-                                          'NO3MLEA', 'NO3MRUN')),
+    technology VARCHAR NOT NULL CHECK (technology IN ('NITR_INH', 'NITR_INH_MAN', 'FERTTIME_MAN')),
+    item VARCHAR NOT NULL CHECK (item IN ('N2OSYN', 'NH3SYN', 'NOXSYN', 'NH3APP', 'N2OAPP', 'NOXAPP', 'NO3SLEA',
+                                          'NO3SRUN', 'NO3MLEA', 'NO3MRUN')),
     value DOUBLE NOT NULL CHECK (value > -1 AND value < 1),
     capri_region VARCHAR NOT NULL,   -- the CAPRI region the value is from, or '<country> median' (rule below)
     PRIMARY KEY (region, technology, item)
 );
-COMMENT ON TABLE fert_side_effects IS 'CAPRI''s literature-review side effects of the inhibitors p_litRevFertTechs, weighted as envind/ghgMiti.gms l. 552-563 (tools/build/build_fert_side_effects.py)';
+COMMENT ON TABLE fert_side_effects IS 'CAPRI''s literature-review side effects p_litRevFertTechs of the inhibitors and of fertiliser timing on applied manure (FERTTIME_MAN: FERTTIME on N2OMAN, envind/ghgMiti.gms l. 126-141), weighted as envind/ghgMiti.gms l. 552-565 (tools/build/build_fert_side_effects.py)';
 INSERT INTO value_units VALUES ('fert_side_effects', 'value', 'U_ratio', 'builder', 'relative change of the emission factor per kg N with the option');
 
 -- rule: a side effect's source is a CAPRI region, or the median over a country's CAPRI regions (the builder's
@@ -379,7 +379,7 @@ INSERT INTO value_units VALUES
   ('urea_subst_option', 'frac_urea', 'U_ratio', 'capri', 'p_fracUseFert(ms, Ureum)'),
   ('urea_subst_option', 'max_share', 'U_ratio', 'capri', 'MaxShare, share of the mineral N bought'),
   ('urea_subst_option', 'nh3_othimpact', 'U_ratio', 'capri', 'othImpact NH3SYN: the NH3 emission factor of urea less the others'''),
-  ('urea_subst_option', 'cost_lin_eur_t', 'U_EuPerTon', 'builder', 'costParLin per t of N switched: CAPRI''s base-year figure (not inflated, ammo_tech.gms) over the model''s deflator(2030)'),
+  ('urea_subst_option', 'cost_lin_eur_t', 'U_EuPerTon', 'builder', 'costParLin per t of N switched in the base year''s money: CAPRI''s base-year figure (ammo_tech.gms l. 2372-2375), the real cost of every simulation year (register FIX-17; CAPRI''s form as coded with supply.urea_cost_as_coded)'),
   ('urea_subst_option', 'relsubs0', 'U_ratio', 'capri', 'relSubs0, relative to costParLin'),
   ('urea_subst_option', 'relsubs1', 'U_ratio', 'capri', 'relSubs1, relative to costParLin'),
   ('urea_subst_option', 'subs0', 'U_EuPerTon', 'builder', 'Subs0 per t of N bought'),
@@ -405,9 +405,10 @@ CREATE TABLE legsh_option (
     pmp_sqr DOUBLE NOT NULL CHECK (pmp_sqr > 0),
     subs0 DOUBLE NOT NULL,
     subs1 DOUBLE NOT NULL,
-    max_share DOUBLE NOT NULL CHECK (max_share > 0 AND max_share <= 1)
+    max_share DOUBLE NOT NULL CHECK (max_share > 0 AND max_share <= 1),
+    fert_cost_gains DOUBLE NOT NULL CHECK (fert_cost_gains > 0)
 );
-COMMENT ON TABLE legsh_option IS 'CAPRI''s increased legume share in temporary grassland v_Miti(OFAR, LegSh, BioFix) per model region: othImpact BioFix, the share of other arable fodder''s N need it removes, and its cost per ha of OFAR (envind/leg_share.gms l. 33-47, miti_data_jul15; tools/build/build_legsh_option.py)';
+COMMENT ON TABLE legsh_option IS 'CAPRI''s increased legume share in temporary grassland v_Miti(OFAR, LegSh, BioFix) per model region: othImpact BioFix, the share of other arable fodder''s N need it removes, its cost per ha of OFAR and CAPRI''s p_fertCostGains (envind/leg_share.gms l. 33-73, miti_data_jul15; tools/build/build_legsh_option.py)';
 INSERT INTO value_units VALUES
   ('legsh_option', 'fleg_share', 'U_ratio', 'capri', 'DATA(r, FLEG, LEVL, BAS): the fodder legumes'' share of other arable fodder'),
   ('legsh_option', 'nfix_rate_gras', 'U_ratio', 'capri', 'p_nfixRate_gras of the member state (fertpar.gms; the GRAE rate where none)'),
@@ -422,7 +423,8 @@ INSERT INTO value_units VALUES
   ('legsh_option', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit of the share squared, per ha of OFAR x (1 - FLEG)'),
   ('legsh_option', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 per ha of OFAR x (1 - FLEG)'),
   ('legsh_option', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 per ha of OFAR x (1 - FLEG)'),
-  ('legsh_option', 'max_share', 'U_ratio', 'capri', 'MaxShare, share of OFAR');
+  ('legsh_option', 'max_share', 'U_ratio', 'capri', 'MaxShare, share of OFAR'),
+  ('legsh_option', 'fert_cost_gains', 'U_EuPerHa', 'capri', 'p_fertCostGains (envind/leg_share.gms l. 53-73): the N need removed at share 1 at the member state''s unit value of NITF, per ha of OFAR, the model''s money; CAPRI adds it to pmpParLin');
 
 -- the three animal option tables share their effect columns: relative changes per unit of the option's parameter
 -- file: capri_data/2017/abatement/mitigation/genetics_effects.csv
@@ -463,6 +465,54 @@ CREATE TABLE lownfeed_effects (
 );
 COMMENT ON TABLE lownfeed_effects IS 'CAPRI''s low-protein feeding option LowNFeed (envind/low_n_feed.gms) on the model''s animals (tools/build/build_lownfeed_effects.py)';
 
+-- file: capri_data/2017/abatement/mitigation/lownfeed_effects_members.csv
+CREATE TABLE lownfeed_effects_members (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    animal VARCHAR NOT NULL REFERENCES model_activities (code),
+    member VARCHAR NOT NULL CHECK (member IN ('DCOL', 'DCOH', 'SCOW', 'BULL', 'BULH', 'HEIL', 'HEIH', 'HEIR', 'CAMF',
+                                              'CAFF', 'CAMR', 'CAFR', 'PIGF', 'SOWS', 'POUF', 'HENS', 'SHGM', 'SHGF')),
+    option VARCHAR NOT NULL CHECK (option = 'lowNFeed'),
+    tech_param VARCHAR NOT NULL CHECK (tech_param = 'ghgTechLowNFeed'),
+    elig_share DOUBLE NOT NULL CHECK (elig_share > 0 AND elig_share <= 1),
+    d_milk_rel DOUBLE NOT NULL, d_ener_rel DOUBLE NOT NULL, d_crpr_rel DOUBLE NOT NULL CHECK (d_crpr_rel <= 0),
+    d_drmn_rel DOUBLE NOT NULL, d_drmx_rel DOUBLE NOT NULL, d_mann_rel DOUBLE NOT NULL CHECK (d_mann_rel <= 0),
+    cost_floor DOUBLE NOT NULL CHECK (cost_floor >= 0),
+    cost_per_unit DOUBLE NOT NULL CHECK (cost_per_unit >= 0),
+    relsubs0 DOUBLE NOT NULL CHECK (relsubs0 >= 0),
+    relsubs1 DOUBLE NOT NULL CHECK (relsubs1 > relsubs0),
+    gamma_floor DOUBLE NOT NULL CHECK (gamma_floor > 0),
+    levl_capri DOUBLE NOT NULL CHECK (levl_capri > 0),
+    herd_per_levl DOUBLE NOT NULL CHECK (herd_per_levl > 0),
+    dsav DOUBLE NOT NULL,
+    PRIMARY KEY (region, animal, member, option)
+);
+COMMENT ON TABLE lownfeed_effects_members IS 'CAPRI''s low-protein feeding per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53''s second stage): each activity''s own cut, MaxShare, protein and manure N changes and cost factor; the table lownfeed_effects.csv is their LEVL-weighted aggregate (tools/build/build_lownfeed_effects.py)';
+
+-- file: capri_data/2017/abatement/mitigation/genetics_effects_members.csv
+CREATE TABLE genetics_effects_members (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    animal VARCHAR NOT NULL REFERENCES model_activities (code),
+    member VARCHAR NOT NULL CHECK (member IN ('SCOW', 'BULL', 'BULH', 'HEIL', 'HEIH', 'CAMF', 'CAFF', 'CAMR', 'CAFR',
+                                              'SHGF')),
+    option VARCHAR NOT NULL CHECK (option = 'genet_eff'),
+    tech_param VARCHAR NOT NULL CHECK (tech_param = 'ghgTechFEff'),
+    elig_share DOUBLE NOT NULL CHECK (elig_share > 0 AND elig_share <= 1),
+    d_milk_rel DOUBLE NOT NULL, d_ener_rel DOUBLE NOT NULL CHECK (d_ener_rel <= 0),
+    d_crpr_rel DOUBLE NOT NULL CHECK (d_crpr_rel <= 0), d_drmn_rel DOUBLE NOT NULL, d_drmx_rel DOUBLE NOT NULL,
+    d_mann_rel DOUBLE NOT NULL CHECK (d_mann_rel <= 0),
+    cost_floor DOUBLE NOT NULL CHECK (cost_floor >= 0),
+    cost_per_unit DOUBLE NOT NULL CHECK (cost_per_unit >= 0),
+    relsubs0 DOUBLE NOT NULL CHECK (relsubs0 >= 0),
+    relsubs1 DOUBLE NOT NULL CHECK (relsubs1 > relsubs0),
+    gamma_floor DOUBLE NOT NULL CHECK (gamma_floor > 0),
+    max_share DOUBLE NOT NULL CHECK (max_share > 0 AND max_share <= 1),
+    levl_capri DOUBLE NOT NULL CHECK (levl_capri > 0),
+    herd_per_levl DOUBLE NOT NULL CHECK (herd_per_levl > 0),
+    dsav DOUBLE,
+    PRIMARY KEY (region, animal, member, option)
+);
+COMMENT ON TABLE genetics_effects_members IS 'CAPRI''s breeding for feed efficiency genet_eff per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53''s second stage): each activity''s own MaxShare, manure N change (its simulation-year MANN and CRPR_EXPT), cost floor per model head (EUR 2 per place) and cost-saving drop; not the aggregate behind genetics_effects.csv (tools/build/build_genetics_effects.py)';
+
 -- file: capri_data/2017/abatement/mitigation/supplement_effects.csv
 CREATE TABLE supplement_effects (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
@@ -486,21 +536,64 @@ CREATE TABLE supplement_effects (
 );
 COMMENT ON TABLE supplement_effects IS 'CAPRI''s feed supplements linseed, nitrate and 3-NOP (envind/line_nitr.gms) on the model''s animals, on CAPRI''s 2030 requirements per activity (sim_ini_21730 p_animReq; tools/build/build_supplement_effects.py)';
 
+-- file: capri_data/2017/abatement/mitigation/supplement_effects_members.csv
+CREATE TABLE supplement_effects_members (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    animal VARCHAR NOT NULL REFERENCES model_activities (code),
+    member VARCHAR NOT NULL CHECK (member IN ('DCOL', 'DCOH', 'SCOW', 'BULL', 'BULH', 'HEIL', 'HEIH', 'HEIR', 'CAMF',
+                                              'CAFF', 'CAMR', 'CAFR')),
+    option VARCHAR NOT NULL CHECK (option IN ('LINE_Tot', 'Nitr_Tot', '3NOP_Tot')),
+    tech_param VARCHAR NOT NULL CHECK (tech_param = 'ghgTechLineNitr'),
+    param_switch INTEGER NOT NULL CHECK (param_switch IN (0, 1)),
+    elig_share DOUBLE NOT NULL CHECK (elig_share > 0 AND elig_share <= 1),
+    d_milk_rel DOUBLE NOT NULL, d_ener_rel DOUBLE NOT NULL, d_crpr_rel DOUBLE NOT NULL, d_drmn_rel DOUBLE NOT NULL,
+    d_drmx_rel DOUBLE NOT NULL, d_mann_rel DOUBLE NOT NULL,
+    cost_floor DOUBLE NOT NULL CHECK (cost_floor >= 0),
+    cost_per_unit DOUBLE NOT NULL CHECK (cost_per_unit > 0),
+    relsubs0 DOUBLE NOT NULL CHECK (relsubs0 >= 0),
+    relsubs1 DOUBLE NOT NULL CHECK (relsubs1 > relsubs0),
+    gamma_floor DOUBLE NOT NULL CHECK (gamma_floor > 0),
+    ch4ent_rel DOUBLE NOT NULL CHECK (ch4ent_rel > -1 AND ch4ent_rel <= 0),
+    shr_of_dm DOUBLE NOT NULL CHECK (shr_of_dm > 0 AND shr_of_dm < 1),
+    dm_intake DOUBLE NOT NULL CHECK (dm_intake > 0),
+    levl_capri DOUBLE NOT NULL CHECK (levl_capri > 0),
+    herd_per_levl DOUBLE NOT NULL CHECK (herd_per_levl > 0),
+    dsav DOUBLE NOT NULL,
+    PRIMARY KEY (region, animal, member, option)
+);
+COMMENT ON TABLE supplement_effects_members IS 'CAPRI''s feed supplements per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53): each activity''s own MaxShare, effects, cost and intake; the table supplement_effects.csv is their LEVL x MaxShare weighted aggregate (tools/build/build_supplement_effects.py)';
+
 INSERT INTO value_units SELECT t, c, 'U_ratio', 'builder', 'relative change per unit of the option''s parameter'
-FROM (VALUES ('genetics_effects'), ('lownfeed_effects'), ('supplement_effects')) a(t),
+FROM (VALUES ('genetics_effects'), ('genetics_effects_members'), ('lownfeed_effects'), ('lownfeed_effects_members'),
+             ('supplement_effects'), ('supplement_effects_members')) a(t),
      (VALUES ('d_milk_rel'), ('d_ener_rel'), ('d_crpr_rel'), ('d_drmn_rel'), ('d_drmx_rel'), ('d_mann_rel'),
              ('elig_share'), ('relsubs0'), ('relsubs1')) b(c);
 INSERT INTO value_units SELECT t, c, 'U_EuPerHd', 'builder', 'EUR per head adopting (cost = max(floor, per unit x parameter)); dsav: CAPRI''s cost-saving drop between its two calibration runs'
-FROM (VALUES ('genetics_effects'), ('lownfeed_effects'), ('supplement_effects')) a(t),
+FROM (VALUES ('genetics_effects'), ('genetics_effects_members'), ('lownfeed_effects'), ('lownfeed_effects_members'),
+             ('supplement_effects'), ('supplement_effects_members')) a(t),
      (VALUES ('cost_floor'), ('cost_per_unit'), ('dsav')) b(c);
 INSERT INTO value_units VALUES
   ('genetics_effects', 'max_share', 'U_ratio', 'capri', 'MaxShare of breeding.gms (0.002, its cap)'),
+  ('genetics_effects_members', 'max_share', 'U_ratio', 'capri', 'MaxShare of breeding.gms for the activity (0.002, its cap, lowered to the max calibration run''s level + 2e-6 where smaller)'),
+  ('genetics_effects_members', 'gamma_floor', 'U_ratio', 'capri', 'floor of the curvature relative to costParLin (breeding.gms l. 452)'),
+  ('genetics_effects_members', 'levl_capri', 'U_1000hd', 'capri', 'CAPRI''s 2030 LEVL of the activity (the 2030 reference''s, capri_mann_days_2030.csv), as the cost-saving drop''s'),
+  ('genetics_effects_members', 'herd_per_levl', 'U_ratio', 'capri', 'CAPREG''s 2017 HERD / LEVL of the activity: its model heads per CAPRI level unit'),
   ('lownfeed_effects', 'gamma_floor', 'U_ratio', 'builder', 'floor of the curvature relative to costParLin'),
   ('supplement_effects', 'gamma_floor', 'U_ratio', 'builder', 'floor of the curvature relative to costParLin'),
   ('supplement_effects', 'ch4ent_rel', 'U_ratio', 'builder', 'relative change of enteric CH4 of the adopting animals'),
   ('supplement_effects', 'shr_of_dm', 'U_ratio', 'capri', 'ShrOfDM, the supplement''s share of dry matter'),
   ('supplement_effects', 'dm_intake', 'U_kgperhd', 'builder', 'dry-matter intake per head and year: 365 x CAPRI''s 2030 p_animReq(DRMA) of the animal''s activities, weighted by their places (LEVL x DAYS / 365)'),
-  ('supplement_effects', 'param_switch', NULL, 'open', 'a switch (1 on)');
+  ('supplement_effects', 'param_switch', NULL, 'open', 'a switch (1 on)'),
+  ('supplement_effects_members', 'gamma_floor', 'U_ratio', 'builder', 'floor of the curvature relative to costParLin'),
+  ('supplement_effects_members', 'ch4ent_rel', 'U_ratio', 'builder', 'relative change of enteric CH4 of the adopting heads of the activity'),
+  ('supplement_effects_members', 'shr_of_dm', 'U_ratio', 'capri', 'ShrOfDM, the supplement''s share of dry matter'),
+  ('supplement_effects_members', 'dm_intake', 'U_kgperhd', 'capri', 'dry-matter intake per head and year: 365 x CAPRI''s 2030 p_animReq(DRMA) of the activity'),
+  ('supplement_effects_members', 'levl_capri', 'U_1000hd', 'capri', 'CAPRI''s 2017 LEVL of the activity (res_17 at Y), the weight of the aggregate'),
+  ('supplement_effects_members', 'herd_per_levl', 'U_ratio', 'capri', 'CAPREG''s 2017 HERD / LEVL of the activity: its model heads per CAPRI level unit'),
+  ('supplement_effects_members', 'param_switch', NULL, 'open', 'a switch (1 on)'),
+  ('lownfeed_effects_members', 'gamma_floor', 'U_ratio', 'builder', 'floor of the curvature relative to costParLin'),
+  ('lownfeed_effects_members', 'levl_capri', 'U_1000hd', 'capri', 'CAPRI''s 2030 LEVL of the activity (sim_ini_21730 at Y), the weight of the aggregate'),
+  ('lownfeed_effects_members', 'herd_per_levl', 'U_ratio', 'capri', 'CAPREG''s 2017 HERD / LEVL of the activity: its model heads per CAPRI level unit');
 
 -- file: capri_data/2017/abatement/mitigation/supplement_fat.csv
 CREATE TABLE supplement_fat (

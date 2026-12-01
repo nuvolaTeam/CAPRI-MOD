@@ -85,11 +85,15 @@ def use_function(mm, lift: bool = False):
         if key is None or key.shape != D0.shape or not np.array_equal(key, D0):
             mm._gl_refit(D0)
             mm._gl_refit_key = D0.copy()
-        from capri_mod.market.demand_ad import gl_block_function
-        fn, cells, _ = gl_block_function(prm["groups"], regions, nC)
+        from capri_mod.market.demand_ad import gl_block_function, gl_fixed_adjust
+        fn, cells, slices = gl_block_function(prm["groups"], regions, nC)
         dcat = np.concatenate([e["d"] for mr in prm["groups"] for e in prm["groups"][mr]])
-        h = fn(PR, 1.0, ca.DM(dcat))[0]
-        num = {c: h[k] for k, c in enumerate(cells)}
+        h, hx = fn(PR, 1.0, ca.DM(dcat))
+        hl = [h[k] for k in range(len(cells))]
+        if any(e.get("fix_hc") is not None and np.any(e["fix_hc"]) for ents in prm["groups"].values() for e in ents):
+            # CAPRI's fixed small cells held at their calibration point (demand_ad.py gl_fixed_adjust)
+            hl = gl_fixed_adjust(prm["groups"], regions, cells, slices, hl, hx, ca.fmax)
+        num = {c: hl[k] for k, c in enumerate(cells)}
         for (mr, j), v0 in prm["x0"].items():
             i = R[mr]
             if v0 > 0 and H0[i, j] > 0:
@@ -158,7 +162,7 @@ def use_function(mm, lift: bool = False):
                 k = k * ff(rv, sv, w)
             rr = ca.vertcat(*[PR[ie, Cc[c]] if (c and c in Cc and c in fb["feed0"]) else ca.SX(1.0)
                               for c in d["comm"]])
-            q = mm._feedblk_fn(d)(rr, k)[1]
+            q = mm._feed_fixed_q((ms, b), mm._feedblk_fn(d)(rr, k)[1])     # CAPRI's fixed cells (feed.py)
             for n, c in enumerate(d["comm"]):
                 if c:
                     feed[c] = feed.get(c, 0.0) + q[n]
@@ -192,7 +196,7 @@ def use_function(mm, lift: bool = False):
                 w = np.array([1.0 if (y in Cc and s_ > 0) else 0.0 for y, s_ in zip(ys, sv)])
                 k = k * ff(rv, sv, w)
             rr = ca.vertcat(*[PR[i, Cc[c]] if (c and c in Cc and c in f0r) else ca.SX(1.0) for c in d["comm"]])
-            q = mm._feedblk_fn(d)(rr, k)[1]
+            q = mm._feed_fixed_q((ms, b), mm._feedblk_fn(d)(rr, k)[1])     # CAPRI's fixed cells (feed.py)
             for n, c in enumerate(d["comm"]):
                 if c:
                     feed[c] = feed.get(c, 0.0) + q[n]

@@ -48,6 +48,10 @@ def catcMiti_(uaaEqu, v_Miti):
     $ifi      %catcmiti_operator%==g v_actlevl(runr,"CATC","T") =g=
     $ifi  not %catcmiti_operator%==g v_actlevl(runr,"CATC","T") =e=
           v_miti(runr,"CATC","winterCov","co2seq")* sum(landTypesNoSlak, v_actLevl(RUNR,landTypesNoSlak,"T"));
+
+    Departures from CAPRI: none where the option is a choice (the current land, KNOWN_ISSUES K186); with the share held
+    (the Green Deal group's FixMiti) CATC is CAPRI's free activity and the share its level over U, a fixed scaling (the
+    module's docstring).
     """
     return uaaEqu * v_Miti
 
@@ -64,6 +68,10 @@ def winterCover_(v_coverCrops, v_actLevl_CATC, inv_uaa):
                            v_actLevl(runr,mcact,A) * p_winterCoverShare(runr,mcact))
           + (%data%(RUNR,"FALL","FLOOR","Y") $ (%data%(RUNR,"FALL","FLOOR","Y") gt eps))
                                 =G= v_actLevl(runr,"CATC","T") ;
+
+    Departures from CAPRI: the limit is max(U + the fallow floor, the base cover + m0 U) where CAPRI's is
+    DATA(UAAR) plus the fallow floor: the max() keeps the base point feasible where the data would break the inequality
+    (the module's docstring); the row is divided by U.
     """
     return (v_coverCrops + v_actLevl_CATC) * inv_uaa
 
@@ -93,6 +101,8 @@ def ecoSetAside_catc(row, weight, v_Miti):
               v_actLevl(RUNR,setaEco,A) * p_DPgreeningWeight(runr,setaEco)
               * (1 - (1-DATA(RUNR,"FLEG","LEVL","Y"))$(SAMEAS(setaeco,"OFAR"))) )
              ;
+
+    Departures from CAPRI: none: the catch crops' term of CAPRI's row at its weight.
     """
     return row - weight * v_Miti
 
@@ -112,6 +122,10 @@ def overShotEntl_(width, cols, hist_cols):
                                 v_actLevl(RUNR,mpact,A));
        overShotEntl_(RUNR,PSDPAY_cutEndog,DDTarget)   $ p_entlLimit(RUNR,PSDPAY_cutEndog,DDTarget,"Limit") ..
           v_overShotEntl(RUNR,PSDPAY_cutEndog,DDTarget) =G= v_sumEntl(RUNR,PSDPAY_cutEndog,DDTarget) - p_entlLimit(RUNR,PSDPAY_cutEndog,DDTarget,"Limit");
+
+    Departures from CAPRI: in form: one overshoot column for CAPRI's cut schemes with the same limit, carrying their
+    summed cost (each scheme's overshoot is max(0, the sum - the limit) at the optimum, so the problem is the same);
+    sumEntl_ substituted.
     """
     row = np.zeros(width + 1)
     row[cols] = 1.0
@@ -132,6 +146,8 @@ def permGrasGreening_(gras_cols, hist_grass_col, base_grass):
 
        permGrasGreening_(RUNR) $ (p_DPGreeningLimits(runr,"permGras")) ..
            sum((GRSACT,A) $ [DDREG_MPACT("ddGreen",GRSACT) and p_technFact(runr,GRSACT,"LEVL",A)], v_actLevl(runr,GRSACT,A) ) =G= p_DPGreeningLimits(runr,"permGras");
+
+    Departures from CAPRI: the right-hand side x (1 - 1e-9), a tolerance not in CAPRI; otherwise none.
     """
     row = [(j, -1.0) for j in gras_cols] + ([(int(hist_grass_col), -1.0)] if hist_grass_col is not None else [])
     return {"row": row, "rhs": -base_grass * (1 - 1e-9), "scale": base_grass}
