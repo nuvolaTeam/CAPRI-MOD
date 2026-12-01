@@ -571,6 +571,12 @@ class RegionLoopBlock:
         data files read on first use are loaded once, before the fork, not in every worker."""
         nw = self.workers(len(regions))
         from capri_mod.utils import ipopt_library as _il
+        # the run's IPOPT library (supply.nlp_ipopt_library) loaded now, before the threads are set: else the first
+        # pass loaded it inside its first region's solve, after this check, at one thread, so a run without workers
+        # kept one thread until its second pass and a single pass (the market battery's base) never got more (found
+        # 1 December 2026: SPRAL "2 threads" at 100% CPU)
+        from capri_mod.supply.regional_nlp.solver_options import linear_solver_options as _lso
+        _lso()
         if _il.active():
             # an IPOPT with OpenMP (supply.nlp_ipopt_library): one thread in a process that forks workers, the threads
             # to the workers (a process that ran OpenMP on several threads hangs its forked children: ipopt_library)

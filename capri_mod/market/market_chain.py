@@ -648,6 +648,7 @@ def _ipopt_opts(tol, max_iter, confirm=False) -> dict:
         # the market's solves use the one IPOPT of the process (capri_mod/utils/ipopt_library.py)
         from capri_mod.utils import ipopt_library as _il
         _il.ensure_loaded(lib_)
+        _il.for_market()                    # the threads: supply.nlp_omp_threads where the process will not fork
     return opts
 
 

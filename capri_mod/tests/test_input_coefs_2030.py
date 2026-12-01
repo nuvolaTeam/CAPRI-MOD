@@ -62,7 +62,7 @@ def test_the_crops_inputs_item_by_item_add_up_to_the_yield_dependent_part():
     assert ((s.reindex(c.index) - c).abs() <= 1e-9 * c.abs().clip(lower=1.0)).all()
 
 
-def test_the_green_deal_input_changes_act_on_the_2030_coefficients():
+def test_the_green_deal_input_changes_act_on_the_2030_coefficients(monkeypatch):
     """At the 2030 market year the Green Deal's PLAP and INPO changes and the organic top-up act on CAPRI's
     simulation-year coefficients (input_coefs_2030.csv, deflated), an animal's INPO cost per head carries its INPO's
     yield factor; outside it the 2017 rows (test_capri.py::test_greendeal_input_changes_follow_capri)."""
@@ -82,6 +82,13 @@ def test_the_green_deal_input_changes_act_on_the_2030_coefficients():
     defl = money_deflator(2030)
     tf = 1.0 - 0.005 * 13
     crop, ani = "SWHE", "DCOW"
+    # the formulas below are written for the fixes' forms (FIX-5, FIX-6) and the one representation (DEP-51), the
+    # defaults until 1 December 2026; since then the defaults are CAPRI's code (tested at the end where it applies)
+    from capri_mod.supply.supply_module import RegionalSupplyModel as _RSM
+    monkeypatch.setattr(_RSM, "greendeal_inputs_keep_tech_change", True)
+    monkeypatch.setattr(_RSM, "organic_topup_at_fuel_cost", True)
+    monkeypatch.setattr(_RSM, "greendeal_plap_crop_level_capri_step", False)
+    monkeypatch.setattr(_RSM, "greendeal_plap_mix_capri_step", False)
     row = mo.data.input_coefs_2030.loc[crop]
     plap, inpo, eful = row.plap_eur_ha / defl, row.inpo_eur_ha / defl, row.eful_eur_ha / defl
     assert mo._sim_input_cost(crop, "plap_eur_ha") == pytest.approx(plap)

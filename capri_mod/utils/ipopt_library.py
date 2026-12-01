@@ -220,6 +220,27 @@ def for_parent(workers: int, configured: int) -> None:
         _THREADED_PARENT = True
 
 
+def configured_workers() -> int:
+    """The run's worker processes as configured (run.n_workers; 0: the machine's cores), as the regional pass counts
+    them before capping by its regions (regional_supply/region_loop.py workers)."""
+    from capri_mod.settings import current as _settings
+    n = int(_settings().get("run.n_workers") or 0)
+    if n == 0:
+        try:
+            n = len(os.sched_getaffinity(0))
+        except AttributeError:
+            n = os.cpu_count() or 1
+    return max(1, n)
+
+
+def for_market() -> None:
+    """The starting process before a market IPOPT solve (market_chain): the threads by for_parent's rule, the run's
+    configured workers deciding whether the process will fork (one thread if it will, else supply.nlp_omp_threads).
+    Without it a process whose market solve loads the library (a market-only tool, or a run's first loop before its
+    second regional pass) solved on one thread (found 1 December 2026: the market battery's "spral-2" at 100% CPU)."""
+    for_parent(1, configured_workers())
+
+
 def for_worker() -> None:
     """A forked worker process: supply.nlp_omp_threads."""
     _attach_builtin()

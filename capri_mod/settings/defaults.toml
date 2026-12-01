@@ -447,12 +447,17 @@ catch_crop_biofix_area = "capri"
 # CAPRI-ERROR-FIX. conventional_io.gms l. 361 sets scenAugmentsTechChange off at compile time, after organic_io.gms
 # l. 94 and conventional_io.gms l. 171 set it on, so the scenario's input change REPLACES the 2017-2030 input-saving
 # progress TF_I instead of multiplying it (CAPRI's own notes call the off setting an oversight).
-# true: (1 + change) x TF_I; false: CAPRI's code as written (parity switch)
-greendeal_inputs_keep_tech_change = true
+# true: (1 + change) x TF_I (the fix, register FIX-5); false: CAPRI's code as written, the default since
+# 1 December 2026 (the project lead: a fix of CAPRI's code that moves the results away from CAPRI's is set to CAPRI's;
+# with this and FIX-6 as coded the full-EU Green Deal of 19 November 2026 came closer to CAPRI's step: EU producer
+# prices' mean gap 1.6 -> 1.2 points, member states' activities 5.2 -> 4.6; Finland at CAPRI's prices, 1 December
+# 2026: FI180000 barley +3.5% -> -12.7%, CAPRI -16.3%)
+greendeal_inputs_keep_tech_change = false
 # CAPRI-ERROR-FIX. organic_io.gms l. 107-115 tops up the organic crops' other inputs by EFUL x 2 x the crop's target
 # ("costs for EFUL+SERI would double") but adds the fuel coefficient to the INPO coefficient, valuing it at INPO's
-# unit value. true: valued at the fuel cost; false: CAPRI's code as written (parity switch)
-organic_topup_at_fuel_cost = true
+# unit value. true: valued at the fuel cost (the fix, register FIX-6); false: CAPRI's code as written, the default
+# since 1 December 2026 (with FIX-5, above)
+organic_topup_at_fuel_cost = false
 # Comparison switch, DEP-51's crop-level part (the project lead's decision of 19 November 2026). CAPRI's 2030
 # reference values each crop's plant protection at its pesticide module's aggregates (Plantp_cost; "Stage of pesticide
 # disaggregation: 5_aggregates"), which its PMP calibration absorbed; its Green Deal step at PLAP x UVAG(PLAP)

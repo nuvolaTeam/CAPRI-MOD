@@ -599,7 +599,7 @@ INSERT INTO code_data VALUES
   ('capri_mod/market/market_chain.py', '_newton', 0.25, 2, '234,235', 'if rho < 0.25:'),
   ('capri_mod/market/market_chain.py', '_newton', 0.75, 1, '236', 'elif rho > 0.75 and np_ >= 0.99 * delta:'),
   ('capri_mod/market/market_chain.py', '_newton', 0.99, 1, '236', 'elif rho > 0.75 and np_ >= 0.99 * delta:'),
-  ('capri_mod/market/market_chain.py', '_uno', -1e+19, 1, '729', 'lbx = np.where(np.asarray(lbx, float) <= -1e19, -np.inf, np.asarray(lbx, float))'),
+  ('capri_mod/market/market_chain.py', '_uno', -1e+19, 1, '730', 'lbx = np.where(np.asarray(lbx, float) <= -1e19, -np.inf, np.asarray(lbx, float))'),
   ('capri_mod/market/market_nk.py', 'NewtonKrylovMixin._nk_solve', 32.0, 1, '202', 'while t >= 1.0 / 32:'),
   ('capri_mod/market/supply.py', 'SupplyMixin._yani_clear', -50.0, 1, '1023', 'lo, hi = st.get("bounds", (-50.0, 50.0))'),
   ('capri_mod/market/supply.py', 'SupplyMixin._yani_clear', 50.0, 1, '1023', 'lo, hi = st.get("bounds", (-50.0, 50.0))'),

@@ -3670,18 +3670,18 @@ def test_settings_layer_is_the_one_source_of_run_settings():
 
 
 def test_capri_comparison_settings_run_fix5_and_fix6_as_capri_codes_them():
-    """The comparison runs with CAPRI's results (the project lead, 19 and 21 November 2026) take
+    """The comparison runs with CAPRI's results (the project lead, 19 and 21 November 2026) took
     capri_mod/settings/capri_comparison.toml: FIX-5 and FIX-6 as CAPRI codes them and CAPRI's Green Deal step's
-    valuation of each crop's plant protection (DEP-51's crop-level and T1 - T2 parts), everything else the defaults;
-    the defaults keep both fixes and the one representation."""
+    valuation of each crop's plant protection (DEP-51's crop-level and T1 - T2 parts). Since 1 December 2026 FIX-5 and
+    FIX-6 as coded are the defaults (the project lead: a fix of CAPRI's code that moves the results away from CAPRI's is
+    set to CAPRI's), so the file changes DEP-51's two switches only."""
     import pathlib
     from capri_mod import settings as S
     f = pathlib.Path(S.__file__).parent / "capri_comparison.toml"
     s = S.load([f])
-    assert s.diff() == {"supply.greendeal_inputs_keep_tech_change": False, "supply.organic_topup_at_fuel_cost": False,
-                        "supply.greendeal_plap_crop_level_capri_step": True, "supply.greendeal_plap_mix_capri_step": True}
+    assert s.diff() == {"supply.greendeal_plap_crop_level_capri_step": True, "supply.greendeal_plap_mix_capri_step": True}
     d = S.defaults()
-    assert d.get("supply.greendeal_inputs_keep_tech_change") is True and d.get("supply.organic_topup_at_fuel_cost") is True
+    assert d.get("supply.greendeal_inputs_keep_tech_change") is False and d.get("supply.organic_topup_at_fuel_cost") is False
     assert d.get("supply.greendeal_plap_crop_level_capri_step") is False
     assert d.get("supply.greendeal_plap_mix_capri_step") is False
 
@@ -5319,7 +5319,7 @@ def test_greendeal_input_changes_follow_capri(monkeypatch):
     """CAPRI's plant-protection and other-input changes of the organic and pesticide targets (organic_io.gms,
     conventional_io.gms, define_inputs.gms): one regional change per input on every activity, animals' other inputs
     included, plus the organic crops' fuel top-up; the change multiplies the input-saving progress TF_I (the
-    CAPRI-ERROR-FIX default) or replaces it (CAPRI's code, the parity switch)."""
+    CAPRI-ERROR-FIX, FIX-5) or replaces it (CAPRI's code, the default since 1 December 2026)."""
     from capri_mod.data.loaders import load_all_data
     from capri_mod.supply.supply_module import SupplyModule, RegionalSupplyModel
     from capri_mod.utils.utils import calibrate_supply_elasticities
@@ -5333,6 +5333,13 @@ def test_greendeal_input_changes_follow_capri(monkeypatch):
     tf = 1.0 - 0.005 * 13
     crop = next(c for c in ("SWHE", "BARL") if c in mo.net_revenues.index)
     ani = next(a for a in ("DCOW", "PIGF") if a in mo.net_revenues.index and mo._input_row(a, "inpo_toin_share"))
+    # the formulas below are written for the fixes' forms (FIX-5, FIX-6) and the one representation (DEP-51), the
+    # defaults until 1 December 2026; since then the defaults are CAPRI's code (tested at the end where it applies)
+    from capri_mod.supply.supply_module import RegionalSupplyModel as _RSM
+    monkeypatch.setattr(_RSM, "greendeal_inputs_keep_tech_change", True)
+    monkeypatch.setattr(_RSM, "organic_topup_at_fuel_cost", True)
+    monkeypatch.setattr(_RSM, "greendeal_plap_crop_level_capri_step", False)
+    monkeypatch.setattr(_RSM, "greendeal_plap_mix_capri_step", False)
     plap, inpo = mo._input_row(crop, "plap_eur_ha"), mo._input_row(crop, "inpo_eur_ha")
     eful = mo._input_row(crop, "eful_eur_ha")
     assert plap and inpo and eful
@@ -5369,11 +5376,18 @@ def test_greendeal_input_changes_follow_capri(monkeypatch):
     assert abs((nr0[crop] - mo.net_revenues[crop]) - (-plap * o_R * tf + topup * tf)) < 1e-6
     assert mo.net_revenues[ani] == nr0[ani]
 
-    # parity switch: CAPRI's code replaces TF_I by (1 + change)
+    # CAPRI's code (the default since 1 December 2026): (1 + change) replaces TF_I
     monkeypatch.setattr(RegionalSupplyModel, "greendeal_inputs_keep_tech_change", False)
     mo.net_revenues = nr0.copy()
     mo._apply_greendeal_input_changes(0.25, 0.50)
     assert abs((nr0[ani] - mo.net_revenues[ani]) - inpo_ / tf * ((1 + 0.5 - o_R) - tf)) < 1e-6
+    # and FIX-6 as CAPRI codes it: the top-up is the EFUL coefficient valued at INPO's unit value (eful_inpo_eur_ha)
+    monkeypatch.setattr(RegionalSupplyModel, "organic_topup_at_fuel_cost", False)
+    eful_i = mo._sim_input_cost(crop, "eful_inpo_eur_ha")
+    assert eful_i and eful_i != pytest.approx(eful), "the fuel coefficient at INPO's unit value"
+    mo.net_revenues = nr0.copy()
+    mo._apply_greendeal_input_changes(0.25, 0.0)
+    assert abs((nr0[crop] - mo.net_revenues[crop]) - (plap * (1 - o_R) - plap * tf + 2 * o_a * eful_i * tf)) < 1e-6
 
 
 def test_greendeal_plap_crop_level_capri_step_moves_the_mean_cost_to_capris_step(monkeypatch):
@@ -5395,6 +5409,13 @@ def test_greendeal_plap_crop_level_capri_step_moves_the_mean_cost_to_capris_step
     mo = sm._models[region]
     mo.data.sim_year = 2030
     tf = 1.0 - 0.005 * 13
+    # the formulas below are written for the fixes' forms (FIX-5, FIX-6) and the one representation (DEP-51), the
+    # defaults until 1 December 2026; since then the defaults are CAPRI's code (tested at the end where it applies)
+    from capri_mod.supply.supply_module import RegionalSupplyModel as _RSM
+    monkeypatch.setattr(_RSM, "greendeal_inputs_keep_tech_change", True)
+    monkeypatch.setattr(_RSM, "organic_topup_at_fuel_cost", True)
+    monkeypatch.setattr(_RSM, "greendeal_plap_crop_level_capri_step", False)
+    monkeypatch.setattr(_RSM, "greendeal_plap_mix_capri_step", False)
     crop = next(c for c in ("SWHE", "BARL") if c in mo.net_revenues.index)
     ani = next(a for a in ("DCOW", "PIGF") if a in mo.net_revenues.index)
     cs = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" /
@@ -5405,7 +5426,7 @@ def test_greendeal_plap_crop_level_capri_step_moves_the_mean_cost_to_capris_step
     plap = mo._input_row(crop, "plap_eur_ha")
     nr0 = mo.net_revenues.copy()
 
-    mo._apply_greendeal_input_changes(0.25, 0.50)                   # switch off (the default): the model's change
+    mo._apply_greendeal_input_changes(0.25, 0.50)                   # switch off: the model's change
     nr_off = mo.net_revenues.copy()
     d_p = plap * (1 - 0.5) * tf - plap * tf                         # PLAP -50% overall
     assert mo.ev.greendeal_crop_delta[crop][0] == d_p
@@ -5448,7 +5469,8 @@ def test_greendeal_plap_mix_capri_step_adds_capris_t1_t2_cost(monkeypatch):
             self.ev = type("E", (), {"greendeal_group": True, "greendeal_inputs": {}})()
 
     m = _M()
-    assert m._plap_mix_capri_step("SWHE", 0.8, -10.0) == 0.0                 # the switch off (the default)
+    monkeypatch.setattr(_M, "greendeal_plap_mix_capri_step", False, raising=False)
+    assert m._plap_mix_capri_step("SWHE", 0.8, -10.0) == 0.0                 # the switch off
     monkeypatch.setattr(_M, "greendeal_plap_mix_capri_step", True, raising=False)
     defl = money_deflator(2030)
     assert abs(m._plap_mix_capri_step("SWHE", 0.8, 0.0) - 0.8 * q_de / defl) < 1e-9    # no input change: ratio 1

@@ -28,17 +28,18 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K198](#k198) | The assignments refactor's findings for the main line (its inventory of the CAPRI statements the model ports or cites, blocks A0-A6): porting differences in the market supply Hessian, the price transmission, the stop rule, the welfare, the premiums, the Green Deal's regional rules and the accounts, sorted by where they act, not measured; A0's 14 wrong line citations corrected; from the phase's runs, a measured and a cached Hessian moving a run's last digits (1e-5 after the scenario; diagnosed and fixed: the manure value left by the last shock), the thread oversubscription (fixed) and the Hessian step's log (done) | open (updated 24 November 2026) |
 | [K206](#k206) | The ported baseline feed calibration ends at a slightly worse local optimum than CAPRI's in five countries (PT, TUR, BG, ES, CZ); every coefficient within 1% of CAPRI's | open (25 November 2026) |
 | [K211](#k211) | The model has no straw balance: CAPRI values the straw at zero at its 2030 reference too (its straw balance slack, the dual 0 in every region), so only a scenario in which the straw becomes scarce would differ | open (narrowed 26 November 2026): the balance's port, if a scenario needs it |
-| [K219](#k219) | The Green Deal's regional crop mix against CAPRI's own run: 10 of 215 EU regions more than 10% of their crop area away (Finland's fallow and set-aside, the grassland splits in EL, IT, AT; AT340000's land supply), median 2.6% | open (28 November 2026) |
+| [K219](#k219) | The Green Deal's regional crop mix against CAPRI's own run: 10 of 215 EU regions more than 10% of their crop area away (Finland's fallow and set-aside, the grassland splits in EL, IT, AT; AT340000's land supply), median 2.6% | open (28 November 2026); Finland's part mostly FIX-5 and FIX-6: at CAPRI's prices with both as coded the five units' idle land within 2% of CAPRI's, both CAPRI's code by default since 1 December 2026 (options-per-member 67d6e65, local); the full-EU check, FI130000's fallow / set-aside split, the grassland splits and AT340000 left |
 | [K230](#k230) | CAPRI's per-loop fixings of its supply regions' small production cells (simu_calibration_to_supply.gms l. 356-357, 375-379, 403-410) are not in the model: they need DATA(RMSSUP, "Prod", XX, "TRD"), which none of the CAPRI material at hand carries | open (30 November 2026): waiting for CAPRI's production at the trend |
 | [K231](#k231) | The market's fixed point stops at the battery's milk -90% shock: the quotas' inner Newton (_bilateral_inner_trq) raises numpy's LinAlgError (the least-squares fallback's SVD did not converge) | guarded (30 November 2026): both stops end with a warning; the shock's solve did not end within 50 minutes (open) |
 | [K233](#k233) | The fertiliser options' 2030 baseline shares in CAPRI's form against CAPRI's own reference: PT30's inhibitor on mineral N stays at 0 (CAPRI's at its bound, 0.588), NL41's inhibitor on manure at 0 (0.107), ES13's moves to 0.027 (0); timing on manure above CAPRI's in BG02, ES12, RO01 | open (30 November 2026) |
 | [K235](#k235) | The tillage options (and DEP-8's ini-run options) calibrated with the model's own marginal value at the initial share: CAPRI's ini-run numbers (costsaving0) to be ported | open: the tillage options in CAPRI's form by default (30 November 2026); the ammonia options in CAPRI's form (Subs0 + the marginal value at every initial share, the shares out of the fit) with the model's own marginal; CAPRI's numbers, the winter cover and RedFert to do |
 | [K236](#k236) | The legume share and the urea substitution at the 2030 baseline in CAPRI's form: the legume share at 0 in PT300000 (CAPRI's ini run 1); the urea substitution not comparable with CAPRI's ini run (its costs set to 1e-10 there, ammo_tech.gms l. 2825-2832) | open (30 November 2026) |
 
-## Resolved (217)
+## Resolved (218)
 
 | # | Issue | Status |
 |---|---|---|
+| [K240](#k240) | An IPOPT library with OpenMP (supply.nlp_ipopt_library) left the starting process on one thread in its first regional pass and in the market's solves: the library was loaded after the thread check | fixed 1 December 2026 (options-per-member, local): the regional pass loads it first; the market's solves set the threads by the configured workers (ipopt_library.for_market) |
 | [K239](#k239) | The 2030 projection counted the year's young animals sold twice: the young-animal tables' change (c x v0 x f - c0 x v0) in the output value per head, then the yield factor on the whole of it (DK000000's calves' young bulls and heifers 11.9% above CAPRI's 2030 value, their TOOU +7.8%) | fixed 1 December 2026 (options-per-member 2a7686c, local): the yield factor scales the output value and revenue per head less the young animals sold, (v - y) F + y |
 | [K238](#k238) | Register FIX-2 was a misreading: LEACHN_'s v_ammoAppLeaAgg stands inside the manure bracket (- v_nmanInputSh x (... + agg)), so CAPRI's code raises leaching with low-emission application as its data say; the model's "capri" form was not CAPRI's and its default took the effect unweighted | fixed 30 November 2026 (options-per-member, local): CAPRI's form the default; baseline identical, the carbon tax's leaching share -1.5% in DE110000 |
 | [K237](#k237) | The carbon-tax checkpoint (ckpt6) ran out of memory: GWPN2OLEA_'s products of sums gave the regional NLP a dense Hessian (DE210000: 31,669 nonzeros, 896,003 instructions against 7,491 and 131,657 without the row) | fixed 30 November 2026 (options-per-member, local): the row's sums and the leaching share as auxiliary variables (7,592 and 140,141), the same solution |
@@ -4701,7 +4702,29 @@ pesticide_items.py).
 Tests: capri_mod/tests/test_pesti_supply.py (the loader's codes; the mean technology in the spec),
 capri_mod/tests/test_pesticide_income.py (PLAP out of a crop without module terms).
 
-<a id="k238"></a>
+<a id="k240"></a>
+### K240: An IPOPT library with OpenMP left the starting process on one thread in its first regional pass and in the market's solves (found and fixed 1 December 2026)
+
+Found by the market benchmark of 1 December 2026 (the project lead: the whole market by IPOPT, "compare with the same
+processes and threads"; tools/check/bench_ipopt_linear_solvers.py "spral-2", knowledge base
+plans/cloud/CLOUD_HEAVY_JOBS_2026-12-01d.md): the market's IPOPT with our SPRAL in OpenMP and supply.nlp_omp_threads 2
+ran at 100% CPU with no OpenMP thread (the process's light-weight processes 2), 244.9 s against 257.2 s at one thread.
+Cause: capri_mod/utils/ipopt_library.py sets the starting process's threads (for_parent) only once the library is in
+the process (active()), and the library was loaded by solver_options.linear_solver_options inside the first region's
+solve, after that check, with one thread (ensure_loaded); the market's IPOPT loaded it the same way (market_chain) and
+set no threads at all. So a run without workers (run.n_workers 1) solved its first pass and its market on one thread
+until its second pass, and a market-only tool (the solver battery) never had more. Runs with workers were not
+affected beyond that: the workers set their threads after the fork (for_worker), the library being loaded in the
+parent by the first region's solve before the fork. Fixed: the regional pass calls linear_solver_options before the
+check (region_loop._solve_regions), and the market's options call ipopt_library.for_market after loading: for_parent's
+rule with the run's configured workers (run.n_workers; 0 the machine's cores), so supply.nlp_omp_threads only where the
+process will not fork. Measured after the fix: "spral-2" with OpenMP threads present (CPU up to 200% at moments),
+259.4 s, no faster than one thread (MUMPS with two BLAS threads 184.8 s against 292.9 s). No effect on results (the
+same solves, the threads of the linear solver only). Tests: capri_mod/tests/test_ipopt_library.py
+(test_the_regional_pass_loads_the_library_before_it_sets_the_threads,
+test_the_market_solve_sets_the_threads_by_the_configured_workers).
+
+<a id="k239"></a>
 ### K239: the young animals sold counted twice in the 2030 output value per head (found and fixed 1 December 2026)
 
 Found by DEP-9's E4 (the results per CAPRI activity, plans/dep9/E4_MEMBER_RESULTS_PLAN.md in the knowledge base):
@@ -4724,6 +4747,7 @@ heifers' replacement cows, the sows' piglets. Left: the pooled categories' value
 sexes, f the mean of their ratios) puts DK's young animals sold about 3% above CAPRI's 2030 value. Tests:
 capri_mod/tests/test_young_output_value.py. Gate (the Green Deal pair IR010000 + DK000000, 2a7686c against 7413106): the solution the same (activities 8e-15, prices 4e-11); MGVA lower by the young animals' double count and PMPLevl higher by the same, agProdSurplus unchanged (DK -57.75 EUR million, of which calves -22.5, sows -29.4, dairy cows -7.1; IR -17.0); every animal's 2030 base TOOU within 1.1% of CAPRI's 2030 reference (before: calves +7.8% in DK, sows +3.8% and +5.0%).
 
+<a id="k238"></a>
 ### K238: FIX-2 was a misreading: LEACHN_'s low-emission application term stands inside the manure bracket (found and fixed 30 November 2026)
 
 Found while re-reading every cited line for the Bonn questions (knowledge base plans/to_be_sent_soon_to_bonn.md).
@@ -5326,6 +5350,20 @@ NL220000 at 2.7%.
   wheat and potatoes -2.9%, rapeseed -3.0%: its "Start" against the reference), the model does not (the whole fall in
   the solve). Next: CAPRI's per-ha first-order terms of FI180000's crops (dataOut D_O, D_NUTNED, D_PMPL, D_PROV,
   D_AREA, D_PREM; barley's D_NUTNED -407 -> -641, D_PMPL 670 -> 567) against the model's at CAPRI's prices.
+- **Measured again, 1 December 2026, evening** (the knowledge base's plans/k219/K219_2026-12-01.md): at CAPRI's prices
+  the first-order terms per ha of FI180000's barley against CAPRI's D_* items, after two corrections of the reading
+  (CAPRI's reference holds the plant-protection cost in D_PROV, its Green Deal step in D_OBJC; dataOut's input items are
+  coefficients at base-year prices, its cost rows values at the year's UVAP): the non-fertiliser costs per ha rise by
+  19.0 EUR in the model and 52.6 in CAPRI, of which other inputs 47.2 against 97.7, the gap FIX-5 and FIX-6
+  (CAPRI_DEPARTURES_REGISTER.md). With both as CAPRI codes them (a probe of the five units at CAPRI's prices) FI180000's
+  barley -12.7% (CAPRI -16.3%, before +3.5%), rapeseed -26.7% (-29.6%, before -1.1%), fallow +391% (+424%, before
+  +150%); the land left idle (fallow and set-aside) within 2% of CAPRI's in all five units (FI180000 122.0 against
+  124.4 thousand ha, FI190000 134.5 against 136.7). By the project lead's rule of that day ("if we did a fix to correct
+  capri and this one worse the results, then use capri") both fixes are now CAPRI's code by default
+  (supply.greendeal_inputs_keep_tech_change and supply.organic_topup_at_fuel_cost false). Left: FI130000 idles CAPRI's
+  land but in fallow (13.6 thousand ha against 0.1) rather than set-aside (40.1 against 53.5), its barley and oats
+  falling more than CAPRI's; the full-EU check of the switch (the next checkpoint); the grassland splits of EL430000,
+  IT310000, AT340000 and AT340000's land supply.
 - **Status:** **open** (28 November 2026)
 
 <a id="k218"></a>
