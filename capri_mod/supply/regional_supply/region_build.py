@@ -143,6 +143,12 @@ class RegionBuildBlock:
             return self._pmp_capri_parts_of(((d.get("pmp_recipe") or {}).get(yr) or {}).get(region))
         return None
 
+    def _capri2030_animals(self, d) -> bool:
+        """True where the region's animal PMP terms are CAPRI's own of its 2030 calibration: the 2030 market year,
+        pmp_source "capri2030" and "animals" among pmp_capri_parts (as _intensity_q_at's _capri2030 terms)."""
+        return (_inputs.market_year(d) == 2030 and str(getattr(self, "pmp_source", "capri2030")) == "capri2030"
+                and "animals" in tuple(getattr(self, "pmp_capri_parts", ())))
+
     def _intensity_q_at(self, d, row, cols, part):
         """An intensity split's row with its curvature at the PMP terms' calibration point: at the 2030 market year
         with pmp_source "capri2030" or "recipe" (and `part` among pmp_capri_parts), q_<x> := q_<x>_capri2030 /
@@ -290,6 +296,10 @@ class RegionBuildBlock:
                 d["livestock_output_coef"].loc[region]
                 if d.get("livestock_output_coef") is not None
                 and region in d["livestock_output_coef"].index else None),
+            livestock_output_by_product=(
+                d["livestock_output_by_product_coef"].loc[region]
+                if d.get("livestock_output_by_product_coef") is not None
+                and region in d["livestock_output_by_product_coef"].index else None),
             organic_yield_gap=d.get("organic_yield_gap"),
             organic_yield_gap_regions=d.get("organic_yield_gap_regions"),
             organic_yield_gap_groups=d.get("organic_yield_gap_groups"),
@@ -329,6 +339,10 @@ class RegionBuildBlock:
                               if ci else ci)((d.get("cattle_intensity") or {}).get(region)),
             genetics_effects=(d.get("genetics_effects") or {}).get(region),
             supplement_members=(d.get("supplement_members") or {}).get(region),
+            # CAPRI's 2030 PMP terms and levels of its cattle activities, where the region's PMP terms are CAPRI's 2030
+            # ones for the animals (livestock.py, the cattle members' QUADRA_ in CAPRI's form)
+            cattle_member_pmp=((d.get("pmp_capri_2030_cattle_members") or {}).get(region)
+                               if self._capri2030_animals(d) else None),
             price_transmission=self._price_transmission_for(d, region),
             livestock_product_value_by_market_coef=(
                 d["livestock_product_value_by_market_coef"].loc[region]

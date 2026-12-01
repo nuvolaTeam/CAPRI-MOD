@@ -95,6 +95,13 @@ class CalibrationBlock:
         for _k in ("graz", "biochar"):                      # rotational grazing and biochar: the same
             if (getattr(self, "abat", None) or {}).get(_k):
                 free[self.abat[_k]["off"]] = False
+        # the ammonia options' shares (supply.amm_option_cal "capri"): out of the fit, their residual their linear term
+        # (below), as CAPRI's ini calibration run, whose marginals are costsavings0, holds them at their initial shares
+        # (supply/set_miti_bounds.gms l. 158-174: v_Miti.up = max(2e-6, IniShare - 1e-6), .lo = .up - 1e-6), so its duals
+        # carry none of their first-order conditions; "model" keeps them free, as until 30 November 2026 (KNOWN_ISSUES K235)
+        _am = (getattr(self, "abat", None) or {}).get("amm")
+        if _am and str(_settings().get("supply.amm_option_cal")) == "capri":
+            free[_am["off"]:_am["off"] + len(_am["techs"])] = False
         fu, fl_ = np.isfinite(ubx), np.isfinite(lbx)
         vb_u = free & fu & (np.abs(xb - np.where(fu, ubx, 0.0)) <= tol * np.maximum(1.0, np.abs(np.where(fu, ubx, 0.0))))
         vb_l = free & fl_ & (np.abs(xb - np.where(fl_, lbx, 0.0)) <= tol * np.maximum(1.0, np.abs(np.where(fl_, lbx, 0.0)))) & ~vb_u
@@ -248,22 +255,37 @@ class CalibrationBlock:
         # the options (CAPRI calibrates their cost functions to the base shares): residuals into thresh / the linear
         # cost; an option at zero with a positive reduced cost stays as it is
         dabat = {}
+        from capri_mod.supply.equations.ghgmiti import pmpParlin_fertTech_DEP30
+        from capri_mod.settings import current as _st_cal
+        # the ammonia options: CAPRI's pmpParLin is -costParLin + revenue + Subs0 - (costParSqr + pmpParSqr) IniShare
+        # (ammo_tech.gms l. 3128-3138) plus costsavings0, the marginal value of the share at its initial share in CAPRI's
+        # ini run (l. 3366-3373), at every initial share: the option's linear term at IniShare is Subs0 + costsavings0,
+        # so one at 0 needs a gain of Subs0 over its base value to start. With supply.amm_option_cal "capri" the same
+        # with the model's own marginal value in place of costsavings0 (DEP-30's rule; KNOWN_ISSUES K235: within a few %
+        # of CAPRI's costsavings0 where measured): th + dabat = Subs0 + V0, V0 = th - r / den, r the residual before the
+        # share's bound. "model" is the form until 30 November 2026: the residual at the base, an option at 0 with a
+        # positive reduced cost left alone (its linear term max(Subs0, V0))
+        amm_capri = str(_st_cal().get("supply.amm_option_cal")) == "capri"
         am = self.abat.get("amm") if getattr(self, "abat", None) else None
         if am:
             for k, t in enumerate(am["techs"]):
                 j = am["off"] + k
                 at0 = xb[j] <= lbx[j] + 1e-12
+                den = float(t["stock"]) * float(t["w"]) * float(xb[self.act_idx[t["act"]]]) * self.sc[self.act_idx[t["act"]]]
+                if amm_capri:
+                    if den > 0:
+                        dabat[("amm", t["act"], t["key"], t["tech"])] = pmpParlin_fertTech_DEP30(
+                            float(t["th"]), float(res[j] - nu[j]) / den, True)
+                    res[j] = 0.0
+                    continue
                 if at0 and res[j] >= 0:
                     res[j] = 0.0; continue
-                den = float(t["stock"]) * float(t["w"]) * float(xb[self.act_idx[t["act"]]]) * self.sc[self.act_idx[t["act"]]]
                 if den > 0:
                     dabat[("amm", t["act"], t["key"], t["tech"])] = -res[j] / den
                     res[j] = 0.0
         # the fertiliser options and the inhibitor on manure (IniShare 0): their linear term beta from the residual at
         # zero (equations/ghgmiti.py pmpParlin_fertTech_DEP30: CAPRI's relSubs0 x costParLin left at the base,
         # KNOWN_ISSUES K196)
-        from capri_mod.supply.equations.ghgmiti import pmpParlin_fertTech_DEP30
-        from capri_mod.settings import current as _st_cal
         capri_cal = str(_st_cal().get("supply.fert_option_cal")) == "capri"
         fa = self.abat.get("fert") if getattr(self, "abat", None) else None
         if fa:
@@ -333,11 +355,14 @@ class CalibrationBlock:
         # pmpParLin + pmpParSqr m0 = 0 (envind/tillage.gms l. 834-842), with the model's own marginal value of the
         # share in place of CAPRI's costsaving0 (DEP-30's rule): the residual per ha of tillage area left at Subs0
         tl_ = self.abat.get("till") if getattr(self, "abat", None) else None
+        # (supply.till_option_cal "capri": CAPRI's pmpParLin with its ini-run costsaving0, as the table holds it, no
+        # increment; K235)
+        till_capri = str(_st_cal().get("supply.till_option_cal")) == "capri"
         if tl_:
             for k, t in enumerate(tl_["techs"]):
                 j = tl_["off"] + k
                 den = float(tl_["area0"])
-                if den > 0:
+                if den > 0 and not till_capri:
                     dabat[("till", t["name"])] = pmpParlin_fertTech_DEP30(float(t.get("subs0", 0.0)), res[j] / den, True)
                 res[j] = 0.0
         # the buffer strips: CAPRI's first-order condition at the initial share, costParLin - costsaving0 - Subs0 +

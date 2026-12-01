@@ -12,13 +12,13 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 | [211-213](#e6) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_ProfitProc_XXBIOF` | departure |
 | [448-449](#e7) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_ProfitAgr` | departure |
 | [451-456](#e8) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_ProfitAgr_INPE` | departure |
-| [459-460](#e9) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_ProfitAgr_LAND` | not stated |
+| [459-460](#e9) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_ProfitAgr_LAND` | ported |
 | [507-514](#e10) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_ProfitFeed` | departure |
 | [714-740](#e11) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_PSEs_XX1` | departure |
 | [742-746](#e12) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_PSEs_INPE` | ported |
-| [748-749](#e13) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_EAAG_PSEs` | not stated |
+| [748-749](#e13) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_EAAG_PSEs` | ported |
 | [841-846](#e14) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_EAAG_ProfitAgr` | departure |
-| [851-855](#e15) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_EAAG_ProfitAgrNetTax` | not stated |
+| [851-855](#e15) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_EAAG_ProfitAgrNetTax` | ported |
 | [861-868](#e16) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_rmAgg` | ported |
 | [872-885](#e17) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_Welfare` | departure |
 | [897](#e18) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_OAGG` | ported |
@@ -168,7 +168,7 @@ $iftheni.spam36 %supremaMrk%==on
    p_welfareRes(RMSSUP,"ProfitAgr","LAND","%SIMY%") = - DATA(RMSSUP,"EAAG","RENT","%SIMY%");
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e10"></a>
 ## p_welfareRes (l. 507-514)
@@ -256,7 +256,7 @@ p_welfareRes(RMS,"EAAG","PSEs","%SIMY%") = SUM(XX1, p_welfareRes(RMS,"PSEs",XX1,
 p_welfareRes(RMS,"PSEs","INCE","%SIMY%") = p_welfareRes(RMS,"EAAG","PSEs","%SIMY%");
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e14"></a>
 ## p_welfareRes (l. 841-846)
@@ -289,7 +289,7 @@ p_welfareRes(RMSSUP,"EAAG","ProfitAgrNetTax","%SIMY%")   = p_welfareRes(RMSSUP,"
 p_welfareRes(RMSSUP,"ProfitAgrNetTax","INCE","%SIMY%")   = p_welfareRes(RMSSUP,"EAAG","ProfitAgrNetTax","%SIMY%")   ;
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e16"></a>
 ## p_welfareRes (l. 861-868)

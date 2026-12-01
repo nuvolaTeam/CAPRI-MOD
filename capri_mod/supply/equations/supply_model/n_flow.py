@@ -38,7 +38,7 @@ The leaching share of the region's soil surplus (the accounts compute it after t
 nitrogen.py leaching):
 
     LEACHN_    L = leach_base x B1 x B2
-               B1 = 1 - 0.35 wc - nminSh x sum_fert s x e_SLEA - nmanSh x sum_fert s x e_MLEA - agg     (LEACHN_B1)
+               B1 = 1 - 0.35 wc - nminSh x sum_fert s x e_SLEA - nmanSh x (sum_fert s x e_MLEA + agg)   (LEACHN_B1)
                B2 = 1 - the tillage, buffer strip, biodiversity and biochar terms (options the model has not)
     AMMOAGG_   agg = v_ammoAppLeaAgg = sum_a N_a (1 - GasRunTot_a) x sum_{AmmAppLE, AmmAppHE} no3mlea x s
                                        / sum_a N_a (1 - GasRunTot_a)
@@ -70,17 +70,15 @@ docs/dev/N_CASCADE_SPEC.md section 4):
   * APPLN_ takes NH3 + NOX off for N2O inside the bracket multiplied by (1 - runoff).
 The options' terms with a zero effect are left out of the sums (_terms; e x share = 0 exactly).
 
-Departures from CAPRI in the leaching (docs/CAPRI_DEPARTURES_REGISTER.md):
+Departures from CAPRI in the leaching (docs/dev/CAPRI_DEPARTURES_REGISTER.md):
   * B2 is held at CAPRI's Green Deal 'ini' reference: L = leach_ini x B1 / B1_ini (B1_ini at CAPRI's initial shares
     and the base winter cover). REGISTERED.
-  * CAPRI-ERROR-FIX (the project lead's decision, 20 October 2026; FIX-2): CAPRI adds agg in LEACHN_ ("+
-    v_ammoAppLeaAgg", l. 3413) while it subtracts the same options' runoff effect in RUNSURFN_ and the fertiliser
-    options' leaching effects in LEACHN_. Its literature table gives reductions (prep_data_LitRev.gms p_reducGains:
-    positive = less loss; LNA_low liquid: NH3 0.51, RunSurf -0.24, Leach -0.24), copied without change of sign to
-    no3mlea (ammo_tech.gms l. 2293), so with the '+' low-emission application lowers the leaching share where the data
-    say it raises it. The model subtracts it (the setting environment.ammapp_sign = "consistent", the default);
-    "capri" reproduces CAPRI's code. The base is calibrated to CAPRI's realised share either way (leach_ini), so the
-    sign acts only through changes in the options' adoption.
+  * none in B1 since 30 November 2026 (KNOWN_ISSUES K238): v_ammoAppLeaAgg (l. 3413) stands inside the manure
+    bracket, - v_nmanInputSh x (sum_fert ... + v_ammoAppLeaAgg), so with no3mlea < 0 (CAPRI's literature table:
+    LNA_low liquid Leach -0.24, positive = less loss; ammo_tech.gms l. 2293) low-emission application raises the
+    leaching share by nmanSh x its effect, as CAPRI's data say. From 20 October to 30 November 2026 the model read the
+    term as added outside the bracket (FIX-2, withdrawn) and subtracted agg unweighted; that form is the setting
+    environment.ammapp_sign "consistent", kept to reproduce the runs of that period.
 """
 from __future__ import annotations
 
@@ -456,15 +454,21 @@ def netf(fr, run_surf, urea=0.0, urea_eff=0.0, fert_syn=None, till_n2o=0.0, m_ru
 
 def LEACHN_B1(wc=0.0, agg=0.0, nmin_sh=0.0, nman_sh=0.0, fert_min=0.0, fert_man=0.0):
     """LEACHN_'s first factor B1 (l. 3399-3425): 1 - winter cover's effect - nminSh x the fertiliser options' effect
-    on mineral N - nmanSh x theirs on manure -/+ agg. fert_min / fert_man: sum over the fertiliser options of share x
-    effect (mineral N / manure); agg: v_ammoAppLeaAgg (AMMOAGG_), its sign the setting environment.ammapp_sign (FIX-2).
+    on mineral N - nmanSh x (theirs on manure + agg). fert_min / fert_man: sum over the fertiliser options of share x
+    effect (mineral N / manure); agg: v_ammoAppLeaAgg (AMMOAGG_), inside the manure bracket as CAPRI writes it
+    (environment.ammapp_sign "capri", the default since 30 November 2026, KNOWN_ISSUES K238); "consistent" is the
+    model's form of 20 October - 30 November 2026 (- agg outside the bracket, from a misreading of the brackets),
+    kept to reproduce those runs.
 
     CAPRI's GAMS of LEACHN_: LEACHN_'s docstring.
+
+    Departures from CAPRI: none with "capri".
     """
     from capri_mod.params import param
     from capri_mod.settings import current as _settings
-    sign = 1.0 if _settings().get("environment.ammapp_sign") == "capri" else -1.0
-    return 1.0 - param("WINTERCOV_NO3_REDUCTION") * wc - nmin_sh * fert_min - nman_sh * fert_man + sign * agg
+    if _settings().get("environment.ammapp_sign") == "consistent":
+        return 1.0 - param("WINTERCOV_NO3_REDUCTION") * wc - nmin_sh * fert_min - nman_sh * fert_man - agg
+    return 1.0 - param("WINTERCOV_NO3_REDUCTION") * wc - nmin_sh * fert_min - nman_sh * (fert_man + agg)
 
 
 def LEACHN_B2(nmin_sh=0.0, nman_sh=0.0, till_slea=0.0, till_mlea=0.0, biochar_lea=0.0, biod_lea=0.0):

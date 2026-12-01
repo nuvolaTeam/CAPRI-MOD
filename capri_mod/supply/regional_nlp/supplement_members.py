@@ -1,13 +1,16 @@
-r"""CAPRI's feed supplements per CAPRI cattle activity in the regional NLP (supply.supplements_per_member; register
-DEP-53): linseed, nitrate and 3-NOP (envind/line_nitr.gms) as CAPRI's v_Miti per MAACT, one share per member
-of the model animal (DCOL and DCOH of DCOW, BULL and BULH of BULF, HEIL, HEIH and HEIR of HFRS, the calves of CALV),
-each on the member's own herd, requirements, cost and ration fat limit.
+r"""CAPRI's animal options per CAPRI cattle activity in the regional NLP (register DEP-53; DEP-9's gap G2): the feed
+supplements linseed, nitrate and 3-NOP (envind/line_nitr.gms; supply.supplements_per_member) and the low-protein
+feeding lowNFeed (envind/low_n_feed.gms; supply.lownfeed_per_member) as CAPRI's v_Miti per MAACT, one share per
+member of the model animal (DCOL and DCOH of DCOW, BULL and BULH of BULF, HEIL, HEIH and HEIR of HFRS, the calves of
+CALV), each on the member's own herd, requirements, cost and (linseed) ration fat limit.
 
 The form (plans/dep53/DEP53_OPTIONS_PER_MEMBER_PLAN_2026-11-30.md section 7 in the knowledge base):
 - the share variables s_{m,o}, 0 <= s <= MaxShare_m (CAPRI's v_Miti.lo, .up per MAACT), IniShare 0;
 - the model animal's option column (its heads adopting, supply/livestock.py _genetics_columns) tied to the members'
-  heads adopting, z_{a,o} = sum_m s_{m,o} h_m (genet_heads_members), so that every reader of the column (the accounts,
-  the income, the results) stays valid; the column's own cost terms (its PMP linear and quadratic terms) and its
+  heads adopting, z_{a,o} = sum_m w_m s_{m,o} h_m (genet_heads_members; w_m 1 for the supplements, the members' manure
+  N effect over the animal's for the low-N feed, whose column is read by its manure N effect: supply/
+  supplement_members.py), so that every reader of the column (the accounts, the income, the results) stays valid; the
+  column's own cost terms (its PMP linear and quadratic terms) and its
   requirement terms on the members' rows are taken out, its upper bound z <= MaxShare_a X dropped (the members' bounds
   in its place);
 - GHG_Mit_Cost_ per member: h_m [(c_m + beta_m) s + 0.5 gamma_m s^2] (equations/supply_model/mitigation.py
@@ -25,16 +28,20 @@ from __future__ import annotations
 import numpy as np
 
 
-def genet_heads_members(z, v_Miti, v_actLevl, inv_X0):
-    r"""The model animal's option column as its members' heads adopting: (z - sum_m v_m h_m) / X0 = 0, with z the
+def genet_heads_members(z, v_Miti, v_actLevl, inv_X0, w=None):
+    r"""The model animal's option column as its members' heads adopting: (z - sum_m w_m v_m h_m) / X0 = 0, with z the
     column (1000 heads adopting the option, supply/livestock.py _genetics_columns), v_m the member's share (CAPRI's
-    v_Miti per MAACT), h_m the member's herd (CAPRI's v_actLevl per MAACT; the regional NLP's member herd variable) and
-    X0 the animal's base herd (at least 1e-3), the row's scale.
+    v_Miti per MAACT), h_m the member's herd (CAPRI's v_actLevl per MAACT; the regional NLP's member herd variable), w_m
+    the member's weight (1 by default: heads; the low-N feed's members' manure N effect over the animal's, so that the
+    column's manure rows carry the members' effects, supply/supplement_members.py) and X0 the animal's base herd (at
+    least 1e-3), the row's scale.
 
     CAPRI has no such row: its option variable is v_Miti per MAACT, and its heads adopting v_Miti x v_actLevl enter
     each equation per MAACT. Departures from CAPRI: none in the result; the row keeps the model animal's column, which
-    the accounts, the income and the results read, equal to CAPRI's sum over the animal's activities."""
-    return (z - sum(v * h for v, h in zip(v_Miti, v_actLevl))) * inv_X0
+    the accounts, the income and the results read, equal to CAPRI's sum over the animal's activities (for the low-N
+    feed its manure N effect, the sum of the members')."""
+    w = [1.0] * len(v_Miti) if w is None else w
+    return (z - sum(w_ * v * h for w_, v, h in zip(w, v_Miti, v_actLevl))) * inv_X0
 
 
 class NLPSupplementMembersBlock:
@@ -86,7 +93,8 @@ class NLPSupplementMembersBlock:
             return None
         out = {}
         for k, v in enumerate(sm["vars"]):
-            out.setdefault(v["u"], []).append((sm["s"][k], float(v["ch4"]), v["o"], v["col"]))
+            if float(v["ch4"]) != 0.0:                 # (the low-N feed: no enteric CH4 effect)
+                out.setdefault(v["u"], []).append((sm["s"][k], float(v["ch4"]), v["o"], v["col"]))
         return out
 
     def suppm_req(self, unit, nut, sup):
@@ -128,7 +136,8 @@ class NLPSupplementMembersBlock:
             X0 = max(float(self.xb[self.act_idx[a]]), 1e-3)
             sm["ties"].append((len(g_rows), col, ks))
             g_rows.append(genet_heads_members(y[col], [s[k] for k in ks], [hx[sm["vars"][k]["u"]] for k in ks],
-                                              self._pv(1.0 / X0)))
+                                              self._pv(1.0 / X0),
+                                              [self._pv(float(sm["vars"][k].get("w", 1.0))) for k in ks]))
             lbg.append(0.0); ubg.append(0.0)
         return X, obj
 
@@ -182,7 +191,9 @@ class NLPSupplementMembersBlock:
     def suppm_outputs(self, x):
         """{(animal, option, member): {"share": CAPRI's v_Miti, "heads": the heads adopting (the share x the member's
         herd, 1000 heads), "herd": the member's herd (1000 heads), "ch4": the member's relative change of enteric CH4,
-        "c": its cost per head adopting (EUR, costParLin x DRMA x days / 1000 x ShrOfDM)}} at x, or None."""
+        "c": its cost per head adopting (EUR; a supplement's costParLin x DRMA x days / 1000 x ShrOfDM, the low-N feed's
+        feed cost x its factor), "mrel": its manure N per head over the animal's (1 for the supplements)}} at x, or
+        None."""
         sm = getattr(self, "suppm", None)
         if not sm or sm["off"] is None:
             return None
@@ -193,7 +204,7 @@ class NLPSupplementMembersBlock:
             s_ = float(x[o + k])
             h_ = float(x[int(self.mem_off) + i_]) * float(s_h)
             out[(v["a"], v["o"], v["m"])] = {"share": s_, "heads": s_ * h_, "herd": h_, "ch4": float(v["ch4"]),
-                                             "c": float(v["c"])}
+                                             "c": float(v["c"]), "mrel": float(v.get("mrel", 1.0))}
         return out
 
     # ---------------- the calibration (regional_nlp/calibration.py) ----------------

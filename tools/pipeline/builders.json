@@ -3842,6 +3842,7 @@
    ],
    "outputs": [
     "capri_data/2017/abatement/mitigation/lownfeed_effects.csv",
+    "capri_data/2017/abatement/mitigation/lownfeed_effects_members.csv",
     "capri_data/sources/intermediate/envind/res17_mann_crpr_expt.parquet"
    ]
   },

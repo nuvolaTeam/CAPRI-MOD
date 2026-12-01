@@ -50,12 +50,12 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 | [2548](#e44) | `DATA` | `capri_mod.coupling.equations.sol_simy.DATA_EAAB_IO` | ported |
 | [2549](#e45) | `DATA` | `capri_mod.coupling.equations.sol_simy.DATA_EAAG_IO` | departure |
 | [2552-2554](#e46) | `DATA` | `capri_mod.coupling.equations.sol_simy.DATA_EAAP_PRMDE` | ported |
-| [2557](#e47) | `DATA` | `capri_mod.coupling.equations.sol_simy.DATA_GEAAC_TOOU` | not stated |
-| [2558](#e48) | `DATA` | `capri_mod.coupling.equations.sol_simy.DATA_GEAAC_TOIN` | not stated |
-| [2560](#e49) | `DATA` | `capri_mod.coupling.equations.sol_simy.DATA_EAAP_GVAP` | not stated |
-| [2561](#e50) | `DATA` | `capri_mod.coupling.equations.sol_simy.DATA_EAAB_GVAB` | not stated |
-| [2562](#e51) | `DATA` | `capri_mod.coupling.equations.sol_simy.DATA_EAAP_MGVA` | not stated |
-| [2564-2566](#e52) | `DATA` | `capri_mod.coupling.equations.sol_simy.DATA_EAAG_MGVA` | not stated |
+| [2557](#e47) | `DATA` | `capri_mod.coupling.equations.sol_simy.DATA_GEAAC_TOOU` | ported |
+| [2558](#e48) | `DATA` | `capri_mod.coupling.equations.sol_simy.DATA_GEAAC_TOIN` | ported |
+| [2560](#e49) | `DATA` | `capri_mod.coupling.equations.sol_simy.DATA_EAAP_GVAP` | ported |
+| [2561](#e50) | `DATA` | `capri_mod.coupling.equations.sol_simy.DATA_EAAB_GVAB` | ported |
+| [2562](#e51) | `DATA` | `capri_mod.coupling.equations.sol_simy.DATA_EAAP_MGVA` | ported |
+| [2564-2566](#e52) | `DATA` | `capri_mod.coupling.equations.sol_simy.DATA_EAAG_MGVA` | ported |
 | [2578-2579](#e53) | `DATA` | `capri_mod.coupling.equations.sol_simy.DATA_EAAG_OBJE` | departure |
 | [2586-2587](#e54) | `DATA` | `capri_mod.coupling.equations.sol_simy.DATA_AGGT_MGVA` | departure |
 | [2590-2595](#e55) | `DATA` | `capri_mod.coupling.equations.sol_simy.DATA_EAAG_agProdSurplus` | departure |
@@ -892,7 +892,7 @@ CAPRI-MOD: `capri_mod/coupling/equations/sol_simy.py`, `DATA_GEAAC_TOOU`: DATA(R
 DATA(RSS,GEAAC,"TOOU","%SIMY%") = SUM(O, DATA(RSS,GEAAC,O,"%SIMY%"));
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e48"></a>
 ## DATA (l. 2558)
@@ -903,7 +903,7 @@ CAPRI-MOD: `capri_mod/coupling/equations/sol_simy.py`, `DATA_GEAAC_TOIN`: DATA(R
 DATA(RSS,GEAAC,"TOIN","%SIMY%") = SUM(I, DATA(RSS,GEAAC,I,"%SIMY%"));
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e49"></a>
 ## DATA (l. 2560)
@@ -914,7 +914,7 @@ CAPRI-MOD: `capri_mod/coupling/equations/sol_simy.py`, `DATA_EAAP_GVAP`: DATA(RS
 DATA(RSS,"EAAP","GVAP","%SIMY%") = DATA(RSS,"EAAP","TOOU","%SIMY%") - DATA(RSS,"EAAP","TOIN","%SIMY%");
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e50"></a>
 ## DATA (l. 2561)
@@ -925,7 +925,7 @@ CAPRI-MOD: `capri_mod/coupling/equations/sol_simy.py`, `DATA_EAAB_GVAB`: DATA(RS
 DATA(RSS,"EAAB","GVAB","%SIMY%") = DATA(RSS,"EAAB","TOOU","%SIMY%") - DATA(RSS,"EAAB","TOIN","%SIMY%");
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e51"></a>
 ## DATA (l. 2562)
@@ -936,7 +936,7 @@ CAPRI-MOD: `capri_mod/coupling/equations/sol_simy.py`, `DATA_EAAP_MGVA`: DATA(RS
 DATA(RSS,"EAAP","MGVA","%SIMY%") = DATA(RSS,"EAAP","GVAP","%SIMY%") + DATA(RSS,"EAAP","PRME","%SIMY%");
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e52"></a>
 ## DATA (l. 2564-2566)
@@ -949,7 +949,7 @@ DATA(RSS,"EAAG","MGVA","%SIMY%") = DATA(RSS,"EAAG","TOOU","%SIMY%")
                               + DATA(RSS,"EAAG","PRME","%SIMY%");
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e53"></a>
 ## DATA (l. 2578-2579)

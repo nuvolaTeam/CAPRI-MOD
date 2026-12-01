@@ -465,6 +465,29 @@ CREATE TABLE lownfeed_effects (
 );
 COMMENT ON TABLE lownfeed_effects IS 'CAPRI''s low-protein feeding option LowNFeed (envind/low_n_feed.gms) on the model''s animals (tools/build/build_lownfeed_effects.py)';
 
+-- file: capri_data/2017/abatement/mitigation/lownfeed_effects_members.csv
+CREATE TABLE lownfeed_effects_members (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    animal VARCHAR NOT NULL REFERENCES model_activities (code),
+    member VARCHAR NOT NULL CHECK (member IN ('DCOL', 'DCOH', 'SCOW', 'BULL', 'BULH', 'HEIL', 'HEIH', 'HEIR', 'CAMF',
+                                              'CAFF', 'CAMR', 'CAFR', 'PIGF', 'SOWS', 'POUF', 'HENS', 'SHGM', 'SHGF')),
+    option VARCHAR NOT NULL CHECK (option = 'lowNFeed'),
+    tech_param VARCHAR NOT NULL CHECK (tech_param = 'ghgTechLowNFeed'),
+    elig_share DOUBLE NOT NULL CHECK (elig_share > 0 AND elig_share <= 1),
+    d_milk_rel DOUBLE NOT NULL, d_ener_rel DOUBLE NOT NULL, d_crpr_rel DOUBLE NOT NULL CHECK (d_crpr_rel <= 0),
+    d_drmn_rel DOUBLE NOT NULL, d_drmx_rel DOUBLE NOT NULL, d_mann_rel DOUBLE NOT NULL CHECK (d_mann_rel <= 0),
+    cost_floor DOUBLE NOT NULL CHECK (cost_floor >= 0),
+    cost_per_unit DOUBLE NOT NULL CHECK (cost_per_unit >= 0),
+    relsubs0 DOUBLE NOT NULL CHECK (relsubs0 >= 0),
+    relsubs1 DOUBLE NOT NULL CHECK (relsubs1 > relsubs0),
+    gamma_floor DOUBLE NOT NULL CHECK (gamma_floor > 0),
+    levl_capri DOUBLE NOT NULL CHECK (levl_capri > 0),
+    herd_per_levl DOUBLE NOT NULL CHECK (herd_per_levl > 0),
+    dsav DOUBLE NOT NULL,
+    PRIMARY KEY (region, animal, member, option)
+);
+COMMENT ON TABLE lownfeed_effects_members IS 'CAPRI''s low-protein feeding per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53''s second stage): each activity''s own cut, MaxShare, protein and manure N changes and cost factor; the table lownfeed_effects.csv is their LEVL-weighted aggregate (tools/build/build_lownfeed_effects.py)';
+
 -- file: capri_data/2017/abatement/mitigation/supplement_effects.csv
 CREATE TABLE supplement_effects (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
@@ -516,11 +539,13 @@ CREATE TABLE supplement_effects_members (
 COMMENT ON TABLE supplement_effects_members IS 'CAPRI''s feed supplements per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53): each activity''s own MaxShare, effects, cost and intake; the table supplement_effects.csv is their LEVL x MaxShare weighted aggregate (tools/build/build_supplement_effects.py)';
 
 INSERT INTO value_units SELECT t, c, 'U_ratio', 'builder', 'relative change per unit of the option''s parameter'
-FROM (VALUES ('genetics_effects'), ('lownfeed_effects'), ('supplement_effects'), ('supplement_effects_members')) a(t),
+FROM (VALUES ('genetics_effects'), ('lownfeed_effects'), ('lownfeed_effects_members'), ('supplement_effects'),
+             ('supplement_effects_members')) a(t),
      (VALUES ('d_milk_rel'), ('d_ener_rel'), ('d_crpr_rel'), ('d_drmn_rel'), ('d_drmx_rel'), ('d_mann_rel'),
              ('elig_share'), ('relsubs0'), ('relsubs1')) b(c);
 INSERT INTO value_units SELECT t, c, 'U_EuPerHd', 'builder', 'EUR per head adopting (cost = max(floor, per unit x parameter)); dsav: CAPRI''s cost-saving drop between its two calibration runs'
-FROM (VALUES ('genetics_effects'), ('lownfeed_effects'), ('supplement_effects'), ('supplement_effects_members')) a(t),
+FROM (VALUES ('genetics_effects'), ('lownfeed_effects'), ('lownfeed_effects_members'), ('supplement_effects'),
+             ('supplement_effects_members')) a(t),
      (VALUES ('cost_floor'), ('cost_per_unit'), ('dsav')) b(c);
 INSERT INTO value_units VALUES
   ('genetics_effects', 'max_share', 'U_ratio', 'capri', 'MaxShare of breeding.gms (0.002, its cap)'),
@@ -536,7 +561,10 @@ INSERT INTO value_units VALUES
   ('supplement_effects_members', 'dm_intake', 'U_kgperhd', 'capri', 'dry-matter intake per head and year: 365 x CAPRI''s 2030 p_animReq(DRMA) of the activity'),
   ('supplement_effects_members', 'levl_capri', 'U_1000hd', 'capri', 'CAPRI''s 2017 LEVL of the activity (res_17 at Y), the weight of the aggregate'),
   ('supplement_effects_members', 'herd_per_levl', 'U_ratio', 'capri', 'CAPREG''s 2017 HERD / LEVL of the activity: its model heads per CAPRI level unit'),
-  ('supplement_effects_members', 'param_switch', NULL, 'open', 'a switch (1 on)');
+  ('supplement_effects_members', 'param_switch', NULL, 'open', 'a switch (1 on)'),
+  ('lownfeed_effects_members', 'gamma_floor', 'U_ratio', 'builder', 'floor of the curvature relative to costParLin'),
+  ('lownfeed_effects_members', 'levl_capri', 'U_1000hd', 'capri', 'CAPRI''s 2030 LEVL of the activity (sim_ini_21730 at Y), the weight of the aggregate'),
+  ('lownfeed_effects_members', 'herd_per_levl', 'U_ratio', 'capri', 'CAPREG''s 2017 HERD / LEVL of the activity: its model heads per CAPRI level unit');
 
 -- file: capri_data/2017/abatement/mitigation/supplement_fat.csv
 CREATE TABLE supplement_fat (

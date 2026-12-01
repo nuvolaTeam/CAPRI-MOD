@@ -33,12 +33,19 @@ def p_result_Step1(a, b, c, nobs, t_est):
     return np.where((np.asarray(nobs) != 0)[:, None], v, 0.0)
 
 
-def p_data_wVarErr(x, obs, w, a, b, c, nobs, nw, wave):
+def p_data_wVarErr(x, obs, w, a, b, c, nobs, nw, wave, nw_as_coded=False):
     r"""p_data(., "wVarErr"): the error variance, the weighted squared residuals over the observations over nW - 1
     where nObs > 2; 0.25 x wAve^2 where nObs is 1 or 2.
 
     x: the values (NaN read as 0); obs: the observations; w: p_trend of the ex-post years; a, b, c: the trend's
-    coefficients; nobs, nw, wave: nObs, nW, wAve.
+    coefficients; nobs, nw, wave: nObs, nW, wAve; nw_as_coded: CAPRI's division by nW - 1 also where nW <= 1 (setting
+    captrd.variance_nw_as_coded).
+
+    nW is the sum of the weights p_trend (the year's order / 10), so a series observed only in the first years of the
+    data can have nW <= 1 with more than two observations, where nW - 1 gives an infinite or negative variance.
+    nw_as_coded False (FIX-12, the default since 30 November 2026): such a series takes the fall-back of l. 129-132
+    (0.25 x wAve^2), CAPRI's rule for the series too short for a residual variance. None in the reference run (0 of
+    143,226 series with more than 2 observations).
 
     CAPRI's GAMS (captrd/define_stats_and_supports.gms l. 118-123):
 
@@ -56,13 +63,17 @@ def p_data_wVarErr(x, obs, w, a, b, c, nobs, nw, wave):
                  or (p_data(Rest,S_ColsEst,S_RowsEst,"nObs") eq 2))
               = SQR(p_data(Rest,S_ColsEst,S_RowsEst,"wAve")) * 0.25;
 
-    Departures from CAPRI: none in the arithmetic; the domain condition and the loops over the sets in the
-    caller (step1, supports, final_supports, expert_support, dairy_supports, coco_supports)."""
+    Departures from CAPRI: FIX-12 by default (above); otherwise none in the arithmetic; the domain condition and the
+    loops over the sets in the caller (step1, supports, final_supports, expert_support, dairy_supports,
+    coco_supports)."""
     r = x - a[:, None] - b[:, None] * w[None, :] ** c[:, None]
     ess = np.where(obs, r ** 2 * w[None, :], 0.0).sum(axis=1)
     with np.errstate(divide="ignore", invalid="ignore"):
         v = np.where(nobs > 2, ess / (nw - 1.0), 0.0)
-    return np.where((nobs == 1) | (nobs == 2), 0.25 * wave ** 2, v)
+    short = (nobs == 1) | (nobs == 2)
+    if not nw_as_coded:
+        short = short | ((nobs > 2) & (nw <= 1.0))
+    return np.where(short, 0.25 * wave ** 2, v)
 
 
 def p_data_wR2(wvarerr, wvar, nobs):

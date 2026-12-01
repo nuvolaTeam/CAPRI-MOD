@@ -239,6 +239,7 @@ supply,nitrate_n_extra,rows,,,,,
 supply,nitrate_share,rows,,,,,
 supply,nutrient_balance,rows,,,,,
 supply,organic_conv,rows,,,,,
+supply,output_shift,rows,,,,1000 t,"the split columns' change of an animal's output by 'ACT.PRODUCT' (the dairy split's milk and cull-cow beef, the cattle splits' beef, the cattle genomics' milk; included in gross_output): SUPBAL_'s total output of CAPRI's two activities of the animal less the model animal's at the base shares (supply/supply_model.gms l. 4585-4595; equations/supply_model/markets.py SUPBAL_split_outputs)"
 supply,shadow_prices,rows,,,,,
 supply,technology_mix,rows,,,,1000 ha,"S1: z per crop with CAPRI's T1 and T2, area moved from T2 to T1 (x_T1 = X/2 + z)"
 supply,till_shares,rows,,,,share of the tillage area,"K93: CAPRI's ConsTill and NoTill shares, v_Miti(RU, cropMiti, ConsTill|NoTill, N2OSYN) (envind/tillage.gms)"

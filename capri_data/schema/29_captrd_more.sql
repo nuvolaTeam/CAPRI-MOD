@@ -292,7 +292,7 @@ CREATE TABLE ctrd_p_t_actagg (
     d1 VARCHAR NOT NULL,
     PRIMARY KEY (d0, d1)
 );
-COMMENT ON TABLE ctrd_p_t_actagg IS 'CAPRI''s P_T_ActAgg, activities and products to aggregates and back (gams/reports/aggreg_sets.gms l. 68, included at captrd.gms l. 186): one pair per row (d0, d1), 588 pairs (e.g. SWHE.CERE); copied from sim_ini_21730 by tools/build/build_captrd_sets.py. CAPTRD''s additions at sets_captrd.gms l. 366-372 (e.g. SCOW.CATO) are not in it.';
+COMMENT ON TABLE ctrd_p_t_actagg IS 'CAPRI''s P_T_ActAgg, activities and products to aggregates and back (gams/reports/aggreg_sets.gms l. 68, included at captrd.gms l. 186): one pair per row (d0, d1), 588 pairs (e.g. SWHE.CERE); copied from sim_ini_21730 by tools/build/build_captrd_sets.py. CAPTRD''s additions at sets_captrd.gms l. 366-372 (e.g. SCOW.CATO) are not in it (they are in ctrd_p_t_actagg_captrd).';
 
 -- file: capri_data/pipeline/captrd/sets/pact_to_i.csv
 CREATE TABLE ctrd_pact_to_i (
@@ -428,3 +428,76 @@ CREATE TABLE ctrd_urbannuts (
 );
 COMMENT ON TABLE ctrd_urbannuts IS 'CAPRI''s global set urbanNUTS (NUTS2 regions without agriculture; gams/sets.gms l. 7858): one member per row in d0, 8 members (e.g. BL100000, DE300000); copied from CAPRI''s instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py.';
 
+-- file: capri_data/pipeline/captrd/sets/actagg.csv
+CREATE TABLE ctrd_actagg (
+    d0 VARCHAR NOT NULL,
+    PRIMARY KEY (d0)
+);
+COMMENT ON TABLE ctrd_actagg IS 'CAPRI''s global set ActAgg (activity aggregates for post-model analysis; gams/reports/aggreg_sets.gms, included at captrd.gms l. 186): one member per row in d0, 21 members (e.g. GRAS, CERE); copied from CAPRI''s instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; read by CAPTRD''s reporting (aggreg_and_report.gms, capri_mod/pipeline/captrd/aggreg_report.py) through actaggt.';
+
+-- file: capri_data/pipeline/captrd/sets/actaggt.csv
+CREATE TABLE ctrd_actaggt (
+    d0 VARCHAR NOT NULL,
+    PRIMARY KEY (d0)
+);
+COMMENT ON TABLE ctrd_actaggt IS 'CAPTRD''s set ActAggT (activity aggregates of its reporting; gams/captrd/sets_captrd.gms l. 353-362): DCOW, CATO, PIGS, SHGT, then ActAgg''s members; one member per row in d0, 24 members; written by tools/build/build_captrd_sets.py (the four literal members transcribed, ActAgg from sim_ini_21730).';
+
+-- file: capri_data/pipeline/captrd/sets/euallagg.csv
+CREATE TABLE ctrd_euallagg (
+    d0 VARCHAR NOT NULL,
+    PRIMARY KEY (d0)
+);
+COMMENT ON TABLE ctrd_euallagg IS 'CAPRI''s global set EUAllAgg (all EU aggregates; gams/sets.gms): one member per row in d0, 12 members (e.g. EU27yr19, EU014000); copied from CAPRI''s instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; the regional aggregates of CAPTRD''s reporting (aggreg_and_report.gms l. 50).';
+
+-- file: capri_data/pipeline/captrd/sets/nuts0.csv
+CREATE TABLE ctrd_nuts0 (
+    d0 VARCHAR NOT NULL,
+    PRIMARY KEY (d0)
+);
+COMMENT ON TABLE ctrd_nuts0 IS 'CAPRI''s global set NUTS0 (the member states and other countries of the supply models; gams/sets.gms): one member per row in d0, 35 members (e.g. BL000000); copied from CAPRI''s instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; CAPTRD''s reporting keeps a regional aggregate whose NUTS0 members are all in the run (aggreg_and_report.gms l. 55-56).';
+
+-- file: capri_data/pipeline/captrd/sets/oagg.csv
+CREATE TABLE ctrd_oagg (
+    d0 VARCHAR NOT NULL,
+    PRIMARY KEY (d0)
+);
+COMMENT ON TABLE ctrd_oagg IS 'CAPRI''s global set OAGG (product groups of post-model reporting; gams/reports/aggreg_sets.gms): one member per row in d0, 26 members (e.g. CERE, TOIA); copied from CAPRI''s instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; the product groups of CAPTRD''s reporting (aggreg_and_report.gms l. 203-223).';
+
+-- file: capri_data/pipeline/captrd/sets/p_t_actagg_captrd.csv
+CREATE TABLE ctrd_p_t_actagg_captrd (
+    d0 VARCHAR NOT NULL,
+    d1 VARCHAR NOT NULL,
+    PRIMARY KEY (d0, d1)
+);
+COMMENT ON TABLE ctrd_p_t_actagg_captrd IS 'CAPTRD''s P_T_ActAgg (activities and products to aggregates and back): CAPRI''s (gams/reports/aggreg_sets.gms, sim_ini_21730, as ctrd_p_t_actagg) with CAPTRD''s additions (gams/captrd/sets_captrd.gms l. 367-374: SCOW...CAFR to CATO, DCOH and DCOL to DCOW, PIGL00 and PIGS both ways, then the reverse of every (MPACT, ActAggT) link): one pair per row (d0, d1), 614 pairs; written by tools/build/build_captrd_sets.py; read by CAPTRD''s reporting (aggreg_and_report.gms l. 262-283).';
+
+-- file: capri_data/pipeline/captrd/sets/pact.csv
+CREATE TABLE ctrd_pact (
+    d0 VARCHAR NOT NULL,
+    PRIMARY KEY (d0)
+);
+COMMENT ON TABLE ctrd_pact IS 'CAPRI''s global set PACT (all production activities; gams/sets.gms): one member per row in d0, 99 members (e.g. SWHE); copied from CAPRI''s instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; OUTPtrd = PACT + ActAggT in CAPTRD''s reporting (sets_captrd.gms l. 379-381).';
+
+-- file: capri_data/pipeline/captrd/sets/r_t_oagg.csv
+CREATE TABLE ctrd_r_t_oagg (
+    d0 VARCHAR NOT NULL,
+    d1 VARCHAR NOT NULL,
+    PRIMARY KEY (d0, d1)
+);
+COMMENT ON TABLE ctrd_r_t_oagg IS 'CAPRI''s global set R_T_OAGG (rows to the product groups of post-model reporting; gams/reports/aggreg_sets.gms): one pair per row (d0 the group, d1 the row), 239 pairs (e.g. CERE.SWHE; groups of groups, e.g. ALLP.CERE); copied from CAPRI''s instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; read by CAPTRD''s reporting (aggreg_and_report.gms l. 203-217).';
+
+-- file: capri_data/pipeline/captrd/sets/rmeu.csv
+CREATE TABLE ctrd_rmeu (
+    d0 VARCHAR NOT NULL,
+    PRIMARY KEY (d0)
+);
+COMMENT ON TABLE ctrd_rmeu IS 'CAPRI''s global set RMEU (the EU''s market aggregates: EU_WEST, EU_EAST, EU; gams/sets.gms): one member per row in d0, 3 members; copied from CAPRI''s instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; the regional aggregates of CAPTRD''s reporting (aggreg_and_report.gms l. 50) and of its EU trade (estimate_eu_trade.gms l. 147).';
+
+-- file: capri_data/pipeline/captrd/sets/rmeu_to_euagg_years.csv
+CREATE TABLE ctrd_rmeu_to_euagg_years (
+    d0 VARCHAR NOT NULL,
+    d1 VARCHAR NOT NULL,
+    d2 VARCHAR NOT NULL,
+    PRIMARY KEY (d0, d1, d2)
+);
+COMMENT ON TABLE ctrd_rmeu_to_euagg_years IS 'CAPRI''s global set RMEU_TO_EUAGG_YEARS (the EU''s market aggregates to the EU aggregates before and after Brexit; gams/sets.gms): one triple per row (d0, d1, d2), 6 triples (e.g. EU_WEST.EU014000.afterBrexit); copied from CAPRI''s instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; read by CAPTRD''s reporting (aggreg_and_report.gms l. 50).';

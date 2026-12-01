@@ -145,8 +145,8 @@ def V_EstV_ARTIF(basm, n_obs, up, t, ord_bas, as_coded):
                       = max( v_estV.LO(MSEst,"ARTIF","LEVL",exAnte) * 1.02**(OrdT(ExAnte)) - OrdT("BAS"),
                              v_estV.UP(MSEst,"ARTIF","LEVL",exAnte));
 
-    l. 810's parenthesis (above, setting captrd.artif_upper_bound_as_coded); the sum over the member state's regions is
-    the member state's own BASM (the member state's estimation only)."""
+    Departures from CAPRI: l. 810's parenthesis (above, setting captrd.artif_upper_bound_as_coded); the sum over the
+    member state's regions is the member state's own BASM (the member state's estimation only)."""
     lo = basm if n_obs else 0.0
     cap = lo * 1.02 ** t - ord_bas if as_coded else lo * 1.02 ** (t - ord_bas)
     return lo, max(cap, up)

@@ -121,3 +121,22 @@ To go back to PyPI's build: `pip install --force-reinstall casadi==3.8.1`.
 container, in about an hour. capri-mod loads it next to PyPI's CasADi through `supply.nlp_ipopt_library`. It needs
 `gcc-c++ gcc-gfortran cmake ninja-build make git`, meson from pip, and on Red Hat the CodeReady Builder repository
 for some of them. A library built this way works on the machine that built it.
+
+## IPOPT with Intel MKL's PARDISO
+
+CasADi's IPOPT is built without MKL, so its `linear_solver` has no `pardisomkl`, and its `pardiso` loads the library
+of pardiso-project.org (Panua's, under its own licence), not MKL's. `build_ipopt_pardiso_mkl.py` builds the same IPOPT
+3.14.19 source against MKL (the pip package `mkl`; BLAS, LAPACK and PARDISO, MKL's GNU OpenMP layer) with IPOPT's
+run-time loader of HSL libraries and without MUMPS or SPRAL, in a few minutes (needs `git make gcc g++ gfortran`):
+
+    pip install mkl
+    python3 tools/solvers/build_ipopt_pardiso_mkl.py --prefix ~/capri-solvers/ipopt-pardiso-mkl
+
+Then `supply.nlp_ipopt_library = "<prefix>/lib/libipopt.so.3"`, `supply.nlp_linear_solver = "pardisomkl"` and, for
+the market's IPOPT solves, `market.ipopt_linear_solver = "pardisomkl"`: the library is the process's one IPOPT, so
+every IPOPT solve of the run needs a solver it has (MUMPS is not in it). MKL's threads: `MKL_NUM_THREADS` (one by
+default, for reproducible results) and `supply.nlp_omp_threads` per worker; `MKL_THREADING_LAYER=GNU` keeps the
+market Newton's pypardiso on the same OpenMP layer. Built and checked on 1 December 2026 (IPOPT reports
+IPOPT_HAS_PARDISO_MKL; a 400-variable test problem solved with `pardisomkl` in the same iterations and to the same
+objective, within 1e-15, as CasADi's MUMPS). `tools/check/bench_ipopt_linear_solvers.py` compares it with MUMPS on the
+model's runs (time and results).

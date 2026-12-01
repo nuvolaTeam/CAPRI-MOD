@@ -41,6 +41,33 @@ ROOT = Path(__file__).resolve().parents[2]
 _T_START = time.time()
 
 
+
+def _lown_adopting(v) -> dict:
+    """{(animal, option): the heads adopting in manure-N heads of the animal} of a regional result: the option columns
+    (genetics_shift), and for the low-N feed per member (supply.lownfeed_per_member) the members' heads adopting x
+    their manure N per head over the animal's (supp_member_shares' mrel) in place of the animal's column."""
+    out = dict(getattr(v, "genetics_shift", None) or {})
+    mem = {}
+    for (a_, o_, _m), d_ in (getattr(v, "supp_member_shares", None) or {}).items():
+        if o_ == "lowNFeed":
+            mem[(a_, o_)] = mem.get((a_, o_), 0.0) + float(d_["heads"]) * float(d_.get("mrel", 1.0))
+    out.update(mem)
+    return out
+
+
+def _option_heads(v) -> dict:
+    """{(animal, option): 1000 heads adopting} of a regional result: the option columns (genetics_shift; heads for the
+    breeding options and the supplements), and for the low-N feed per member (supply.lownfeed_per_member, whose animal
+    column is then the members' manure N effect, not heads) the members' heads adopting summed."""
+    out = dict(getattr(v, "genetics_shift", None) or {})
+    mem = {}
+    for (a_, o_, _m), d_ in (getattr(v, "supp_member_shares", None) or {}).items():
+        if o_ == "lowNFeed":
+            mem[(a_, o_)] = mem.get((a_, o_), 0.0) + float(d_["heads"])
+    out.update(mem)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
@@ -295,7 +322,7 @@ def main():
                 ms = float(e["max_share"]) if "max_share" in e and e["max_share"] == e["max_share"] else 1.0
                 el += w * es * x
                 cp += w * es * min(ms, 1.0) * x
-                ad += w * float((getattr(v, "genetics_shift", None) or {}).get((a_, o_), 0.0) or 0.0)
+                ad += w * float(_option_heads(v).get((a_, o_), 0.0) or 0.0)
         return {"adopting": ad, "eligible": el, "capped": cp}
 
     out = {"prices": {c: float(ds[c] / db[c] - 1) for c in db.index if db[c] > 0},
@@ -403,8 +430,10 @@ def main():
                         for opt in ("genet_yld", "genet_eff")},
            # CAPRI's low-nitrogen feeding (the port of CAPRI's feed options): manure N of the heads adopting / manure N of all heads (base
            # manure N per head of each region and animal), scenario
+           # (with the low-N feed per member, supply.lownfeed_per_member, the members' heads adopting x their manure N
+           # per head over the animal's: the animal's column is then their manure N effect, not heads)
            "lownfeed": (lambda mn: {"adopting_n": sum(float(z_) * float(mn.at[r, a_]) for r, v in sEU.items()
-                                                       for (a_, o_), z_ in (getattr(v, "genetics_shift", None) or {}).items()
+                                                       for (a_, o_), z_ in _lown_adopting(v).items()
                                                        if o_ == "lowNFeed" and r in mn.index and a_ in mn.columns
                                                        and mn.at[r, a_] == mn.at[r, a_]),
                                       "manure_n": sum(float(v.activities.get(a_, 0.0)) * float(mn.at[r, a_]) for r, v in sEU.items()
@@ -513,6 +542,12 @@ def main():
                                         if getattr(v, "supp_member_shares", None) else None),
                               "genet_z": {f"{a_}|{o_}": float(z_) for (a_, o_), z_ in
                                           (getattr(v, "genetics_shift", None) or {}).items()},
+                              # CAPRI's cattle activities' herds x_m (1000 stalls), baseline and scenario
+                              # (supply.cattle_member_terms; DEP-9)
+                              "members": {f"{a_}|{m_}": float(x_) for (a_, m_), x_ in
+                                          (getattr(v, "member_levels", None) or {}).items()},
+                              "members_base": {f"{a_}|{m_}": float(x_) for (a_, m_), x_ in
+                                               (getattr(b["supply"].get(reg), "member_levels", None) or {}).items()},
                               # CAPRI's GWP rows at the solution (supply.ghg_tax_form "capri_rows"), kt CO2-eq per row
                               "gwp_rows": {k_: float(x_) for k_, x_ in (getattr(v, "gwp_rows", None) or {}).items()},
                               "amm": {f"{a_}|{t_}": float(x_) for (a_, t_), x_ in (getattr(v, "manure_tech_shares", None) or {}).items()},

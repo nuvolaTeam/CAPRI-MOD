@@ -3,7 +3,7 @@
 # One value per setting. A run changes them with its own TOML file(s) and overrides (capri_mod.settings.load;
 # tools/run/run_f2f_2030.py --settings FILE and its flags); the effective settings are saved with each run.
 # Every key names what it does and CAPRI's equivalent. DEPARTURE marks a default that differs from CAPRI's,
-# with the reason; CAPRI-ERROR-FIX marks a correction of CAPRI's code (described in docs/DEPARTURES_FROM_CAPRI.md).
+# with the reason; CAPRI-ERROR-FIX marks a correction of CAPRI's code (described in docs/dev/DEPARTURES_FROM_CAPRI.md).
 # Sourced economic parameters are not here: capri_data/codes/model_parameters.csv.
 
 [run]
@@ -237,6 +237,22 @@ cattle_member_terms = true
 # and the Green Deal's two-region pairs). false: one column per model animal (the form until 30 November 2026).
 # Needs cattle_member_terms (an animal without member rations keeps its column)
 supplements_per_member = true
+# CAPRI's low-protein feeding (lowNFeed, envind/low_n_feed.gms) per CAPRI cattle activity (DEP-9's gap G2, DEP-53's
+# second stage): each member its own share (v_Miti per MAACT) on its own herd, its eligible share, its protein
+# requirement's and manure N's changes and its cost (its own feed cost per head x CAPRI's factor;
+# lownfeed_effects_members.csv; capri_mod/supply/supplement_members.py, the animal's column tied to the members'
+# manure N effect). false: one column per model animal (the form until 1 December 2026). Needs cattle_member_terms.
+# The default since 1 December 2026 (the gate on IR010000 + DK000000, CAPRI's Green Deal 2030 step: the base the same
+# within 1.5e-8; the members' shares within 0.014 of CAPRI's on average against 0.078 per model animal)
+lownfeed_per_member = true
+# CAPRI's PMP quadratic of its cattle activities in the model's coordinates (DEP-9's gap G1): "capri", QUADRA_'s
+# 0.5 sum_m q_m x_m^2 over the members x_m = s_m X + sum_k E_mk z_k, the Hessian block T' diag(q) T over the animal's
+# herd and split columns with their cross terms, q_m CAPRI's 2030 p_pmpQuadTechn per model head (pmp_capri_2030_
+# cattle_members.csv; equations/supply_model/objective.py QUADRA_cattle_members; at the 2030 market year with CAPRI's
+# 2030 animal terms). "schur": the herd's own term the members' harmonic and the split columns' E' diag(q) E without
+# cross terms, the members' terms per head at the 2017 stall conversion (the form until 1 December 2026; the same
+# quadratic only where the base shares are proportional to 1 / q_m)
+cattle_member_pmp = "capri"
 # Beyond CAPRI (the project lead, 28 November 2026): the soil carbon of the buffer strips, rotational grazing and
 # biochar (CAPRI's GWPCO2SEQ_ terms 5-7, supply_model.gms l. 4063-4081) on the solve's own shares, so a carbon price on
 # GLUC (the scenario's lur_tax) reaches them; false: CAPRI's last-step shares (v_miti.l). Acts only with lur_tax > 0
@@ -298,8 +314,10 @@ nlp_acceptable_tol = 1e-6
 # IPOPT's linear solver (not a CAPRI parameter: CAPRI solves with CONOPT in GAMS). "mumps" or "spral" (both bundled
 # with CasADi; SPRAL under the BSD licence, built by CasADi 3.8.1 without OpenMP, so one thread), or an HSL solver ("ma27",
 # "ma57", "ma86", "ma97"), loaded at run time from nlp_hsllib: the path of the HSL shared library, obtained under HSL's
-# own licence and kept outside the repository (it may not be redistributed). A different linear solver takes IPOPT on
-# a slightly different path, so a non-convex regional problem can end at another local optimum
+# own licence and kept outside the repository (it may not be redistributed), or "pardisomkl" (Intel MKL's PARDISO, Intel's
+# Simplified Software Licence) with an IPOPT built against MKL in nlp_ipopt_library (tools/solvers/
+# build_ipopt_pardiso_mkl.py; CasADi's IPOPT has no MKL). A different linear solver takes IPOPT on a slightly different
+# path, so a non-convex regional problem can end at another local optimum
 nlp_linear_solver = "mumps"
 nlp_hsllib = ""
 # another IPOPT library under CasADi's IPOPT interface, in place of CasADi's own: "" (CasADi's) or the path of a
@@ -475,6 +493,20 @@ fert_slope_with_saving = true
 # at the initial share with the saving at the regional model's own marginal value, so every initial share is its
 # optimum at the base)
 fert_option_cal = "capri"
+# the tillage options' (ConsTill, NoTill; envind/tillage.gms) linear calibration term: "capri", CAPRI's pmpParLin as the
+# table holds it (l. 834-842: Subs0 - costParLin + costsaving0 - pmpParSqr IniShare, costsaving0 CAPRI's ini-run marginal
+# per ha of tillage area, tillage_options.csv), or "model" (DEP-30's rule, the form so far: the increment that puts the
+# first-order condition at the initial share with the regional model's own marginal value in place of costsaving0;
+# KNOWN_ISSUES K235). The two differ by that increment: at most 0.0037 EUR per ha in six regions measured (30 November
+# 2026: DE21, ES41, FR52, HU32, PL22, RO01; CAPRI's NoTill costsaving0 -0.10 to -0.35 EUR per ha). "capri" the default
+# since 30 November 2026 (the project lead)
+till_option_cal = "capri"
+# the ammonia options' linear term at their initial shares (calibration.py; KNOWN_ISSUES K235): "capri", CAPRI's Subs0 +
+# costsavings0 at every initial share (ammo_tech.gms l. 3128-3138, 3366-3373) with the model's own marginal value for
+# costsavings0; "model", the form until 30 November 2026 (an option at 0 left at max(Subs0, its marginal value)). Acts
+# only where the options are free (endotech.ghgTechAmmEndog 1). "capri" also takes the shares out of the calibration's
+# multiplier fit, as CAPRI's ini run holds them (supply/set_miti_bounds.gms l. 158-174)
+amm_option_cal = "capri"
 # CAPRI's fertiliser timing on applied manure (FERTTIME, target N2OMAN; envind/ghgMiti.gms l. 126-141) an option of the
 # regional model, with the inhibitor on manure (TotMit_ over the two, their effects in the loss cascade, manure_timing.py);
 # false: not, the model until 30 November 2026
@@ -642,8 +674,9 @@ sigma_bounds = "unit"
 # the chain's Newton step: "linesearch" (backtracking on the largest scaled residual) or "dogleg" (Powell's dogleg trust region
 # on the sum of squared scaled residuals, MINPACK's hybrj)
 newton_step = "linesearch"
-# IPOPT's linear solver: "mumps" (bundled with CasADi) or an HSL solver ("ma27", "ma57", "ma77", "ma86", "ma97":
-# Coin-HSL, under STFC's licence, which the user obtains and builds, as CAPRI's users obtain CONOPT's licence)
+# IPOPT's linear solver: "mumps" (bundled with CasADi), an HSL solver ("ma27", "ma57", "ma77", "ma86", "ma97":
+# Coin-HSL, under STFC's licence, which the user obtains and builds, as CAPRI's users obtain CONOPT's licence) or
+# "pardisomkl" (Intel MKL's PARDISO, with the IPOPT built against MKL in supply.nlp_ipopt_library; the process's one IPOPT)
 ipopt_linear_solver = "mumps"
 # IPOPT's Hessian of the Lagrangian in the market system's solves (market.solver "ipopt", the chain's last stage, the
 # least-infeasibility solve of the widening): "limited-memory" (L-BFGS), "exact" (CasADi's second derivatives of
@@ -737,9 +770,10 @@ small_market_scale = 0.1
 # CAPRI-ERROR-FIX: CAPRI's ad_data_and_cali.gms l. 588 zeroes the factor dairy AD needs; "fix" applies CAPRI's CH4 factor
 # to dairy cows as to the other animals, "capri" reproduces CAPRI as coded
 ad_dairy_ch4 = "fix"
-# CAPRI-ERROR-FIX: sign of the ammonia losses at application in the N leaching cascade: "consistent" (as RUNSURFN_),
-# "capri" (CAPRI's code)
-ammapp_sign = "consistent"
+# the low-emission application options in LEACHN_'s first factor: "capri", CAPRI's code (- nmanInputSh x agg, inside
+# the manure bracket, supply_model.gms l. 3409-3413; KNOWN_ISSUES K238, 30 November 2026); "consistent", the model's
+# form of 20 October - 30 November 2026 (- agg, from a misreading of the brackets, register FIX-2 withdrawn)
+ammapp_sign = "capri"
 # the accounts' manure N2O (housing and storage, application, grazing) and manure NH3 (register DEP-11, KNOWN_ISSUES
 # K189; the project lead, 29 November 2026): "cascade", CAPRI's loss cascade at the solution's option shares (v_emiLoss of
 # HOUSN_, STORN_, APPLN_, GRAZN_; environmental/nox.py manure_cascade_shares; the Green Deal step's form, ghgAbatement
@@ -961,6 +995,31 @@ nuts2_max_tries = 75
 # increase per year"), the max with the previous bound kept as coded (with data the standard 1e9, so the bound stays
 # 1e9); true = CAPRI as coded (the parity tests against CAPTRD's stored bounds)
 artif_upper_bound_as_coded = false
+# FIX-11 (30 November 2026, the project lead: fix CAPRI's clear errors): the food intakes' bounds of the member
+# states' estimation, fix_est.gms l. 269-279: GAMS's $ binds to the exponent, so where BAST exists the bounds are
+# BAST x 0.98^n + BASM and BAST x 1.02^n + BASM; false = each term conditioned as a whole (BAST's trend where BAST
+# exists, else BASM's), as l. 284-292 writes the foodSh bounds; true = CAPRI as coded (the parity tests)
+inha_bounds_as_coded = false
+# FIX-12 (30 November 2026): the error variance, define_stats_and_supports.gms l. 118-123, divides by nW - 1, which is
+# <= 0 for a series observed only in the first years (nW sums p_trend = the year's order / 10); false = such a series
+# takes the fall-back of l. 129-132 (0.25 x wAve^2); true = CAPRI as coded. None in the reference run
+variance_nw_as_coded = false
+# FIX-13 (30 November 2026): aggreg_and_report.gms l. 165 writes the regional aggregates' margin UVAD - UVAG to "CCSP",
+# a typo of CSSP (S_ColsEst, l. 222-223); false = CSSP; true = CAPRI as coded
+report_ccsp_as_coded = false
+# FIX-14 (30 November 2026): aggreg_and_report.gms l. 70-81 sets the member states' isoglucose consumption from DG
+# AGRI's share HCOS summed over the member's Aglink regions; the Aglink 2023 data hold no HCOS, so HCOM.HFCS is deleted
+# in every ex-ante year; false = the share of the member's smallest Aglink region (its EU part) alone, and where DG AGRI
+# gives none the estimation's HCOS and HCOM.HFCS kept; true = CAPRI as coded
+hfcs_share_as_coded = false
+# FIX-15 (30 November 2026): aggreg_and_report.gms l. 116-141 aggregates per caput consumption and expenditure only
+# where the members have INHA.LEVL, which Step3 gets after the reporting (captrd.gms l. 1303-1304), Step1 and Step2
+# never; false = in Step1-3 the members' p_data INHA.LEVL where the position has none; true = CAPRI as coded
+regagg_per_caput_as_coded = false
+# FIX-16 (30 November 2026): captrd.gms l. 1262-1295 runs the labour copy over the regional aggregates with
+# MAP_RR(MS, Rest) empty, so their GROF.LABT, LABF, LABP are deleted; false = the aggregates' labour from their
+# members after their copy (sums; the activities' coefficients level-weighted); true = CAPRI as coded
+regagg_labour_as_coded = false
 
 [pipeline]
 # The data download layer (capri_mod/pipeline; docs/DATA_PIPELINE.md). Where the store (raw downloads, manifest, Delta

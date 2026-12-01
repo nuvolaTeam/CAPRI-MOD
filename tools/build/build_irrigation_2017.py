@@ -21,7 +21,7 @@ CAPRI's two data-based parts and spreads the rest evenly:
     WaterDB on), one share for all of them, between 0.001 (line 668) and 1. CAPRI assumes one share across crops
     where the FSS gives a crop group only (line 294) and, where no crop data exist (Turkey, the Western Balkans, lines
     664-668), the IRR2 share on every crop without the adding-up; with the adding-up the region's observed irrigated
-    area is kept, which CAPRI's EU estimate also does. A departure (docs/DEPARTURES_FROM_CAPRI.md).
+    area is kept, which CAPRI's EU estimate also does. A departure (docs/dev/DEPARTURES_FROM_CAPRI.md).
 Where the irrigated area exceeds all irrigable crops (irrigated grassland), the excess is left out and printed.
 The IRR2 share is the unit's latest FSS observation up to 2017 (CAPRI fills the years between surveys with trend
 estimates, lines 325-440; 2017 itself has regional values for 8 units only); a unit without a regional observation

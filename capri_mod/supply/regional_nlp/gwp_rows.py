@@ -469,7 +469,8 @@ def GWPN2OLEA_rows(terms, lea, P, netf, E, crop, catc_n, sh, pv, aux=None):
     # the options on applied manure's NO3MLEA term (LEACHN_ l. 3409-3412): sum_o s_o othImpact_o NO3MLEA
     b1 = _nf.LEACHN_B1(sh["wc"], agg, nmin_sh, nman_sh, sh["s_ni"] * pv(float(lea["e_slea"])),
                        sh["man_mlea"] if sh.get("man_mlea") is not None else sh["s_nim"] * pv(float(lea["e_mlea"])))
-    b1_ini = _nf.LEACHN_B1(pv(float(lea["wc0"])), agg0)
+    # (at CAPRI's initial shares with the current input shares, as the accounts: agg weighted by nmanSh, K238)
+    b1_ini = _nf.LEACHN_B1(pv(float(lea["wc0"])), agg0, nmin_sh, nman_sh)
     L = (pv(float(lea["li"])) * b1 / b1_ini) if lea.get("li") is not None else pv(float(lea["lb"])) * b1
     if sh.get("till") is not None:
         # LEACHN_'s second factor with the tillage options, at their shares over their initial shares (the accounts')

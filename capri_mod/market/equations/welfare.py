@@ -54,6 +54,8 @@ def p_welfareRes_ProfitAgr_LAND(RENT):
 
         $iftheni.spam36 %supremaMrk%==on
            p_welfareRes(RMSSUP,"ProfitAgr","LAND","%SIMY%") = - DATA(RMSSUP,"EAAG","RENT","%SIMY%");
+
+    Departures from CAPRI: none.
     """
     return -float(RENT)
 
@@ -131,6 +133,8 @@ def p_welfareRes_EAAG_PSEs(PSEs):
 
            p_welfareRes(RMS,"EAAG","PSEs","%SIMY%") = SUM(XX1, p_welfareRes(RMS,"PSEs",XX1,"%SIMY%"));
            p_welfareRes(RMS,"PSEs","INCE","%SIMY%") = p_welfareRes(RMS,"EAAG","PSEs","%SIMY%");
+
+    Departures from CAPRI: none.
     """
     return float(sum(float(v) for v in PSEs))
 
@@ -167,6 +171,8 @@ def p_welfareRes_EAAG_ProfitAgrNetTax(ProfitAgr, EmiNetTaxAgr_GWPA):
                                                               ;
 
            p_welfareRes(RMSSUP,"ProfitAgrNetTax","INCE","%SIMY%")   = p_welfareRes(RMSSUP,"EAAG","ProfitAgrNetTax","%SIMY%")   ;
+
+    Departures from CAPRI: none.
     """
     return float(ProfitAgr) - float(EmiNetTaxAgr_GWPA)
 

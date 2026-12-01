@@ -1,6 +1,6 @@
 # arm/market_model.gms
 
-Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/arm/market_model.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 78 quoted blocks, 47 of them equations; 61 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
+Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/arm/market_model.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 78 quoted blocks, 47 of them equations; 62 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
 
 | CAPRI's lines | CAPRI's name | CAPRI-MOD | Status |
 |---|---|---|---|
@@ -35,8 +35,8 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 | [1579-1602](#e29) | `yaniMarket_` | `capri_mod.market.equations.market_model.supply.yaniMarket_` | the module's |
 | [1698-1701](#e30) | `LndSupplyEqualsDemand_` | `capri_mod.market.equations.market_model.land.LndSupplyEqualsDemand_` | the module's |
 | [1707-1722](#e31) | `rentFromProdpriceLand_` | `capri_mod.market.equations.market_model.land.rentFromProdpriceLand_` | the module's |
-| [1707-1722](#e32) | `rentFromProdpriceLand_` | `capri_mod.market.equations.market_model.lulucf.rentFromProdpriceLand_glucCost` | not stated |
-| [1725-1731](#e33) | `rentForForeOlndArtif_` | `capri_mod.market.equations.market_model.lulucf.rentForForeOlndArtif_` | not stated |
+| [1707-1722](#e32) | `rentFromProdpriceLand_` | `capri_mod.market.equations.market_model.lulucf.rentFromProdpriceLand_glucCost` | ported |
+| [1725-1731](#e33) | `rentForForeOlndArtif_` | `capri_mod.market.equations.market_model.lulucf.rentForForeOlndArtif_` | ported |
 | [1737-1746](#e34) | `LandSupplyMNL_` | `capri_mod.market.equations.market_model.land.LandSupplyMNL_` | the module's |
 | [1758-1776](#e35) | `NumeraireLand_` | `capri_mod.market.equations.market_model.land.LandSupplyMNL_` | the module's |
 | [1779-1790](#e36) | `LandSupplyRatio_` | `capri_mod.market.equations.market_model.land.LandSupplyMNL_` | the module's |
@@ -45,21 +45,21 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 | [1950-1955](#e39) | `luClassInitial_` | `capri_mod.market.equations.market_model.land.luClassFinal_Initial` | the module's |
 | [1960-1968](#e40) | `FocLUC_` | `capri_mod.market.equations.market_model.land.FocLUC_` | the module's |
 | [1980-1985](#e41) | `derivativeOfGammaLUC_` | `capri_mod.market.equations.market_model.land.FocLUC_` | the module's |
-| [2006-2016](#e42) | `landshareMrk_` | `capri_mod.market.equations.market_model.lulucf.landshareMrk_` | not stated |
-| [2023-2044](#e43) | `bioMassPerHaMrk_` | `capri_mod.market.equations.market_model.lulucf.bioMassPerHaMrk_` | not stated |
-| [2049-2070](#e44) | `GWPCO2BIOMrkLu_` | `capri_mod.market.equations.market_model.lulucf.GWPCO2BIOMrkLu_` | not stated |
-| [2075-2078](#e45) | `GWPCO2BIOMrk_` | `capri_mod.market.equations.market_model.lulucf.GWPCO2BIOMrk_` | not stated |
-| [2089-2099](#e46) | `socGrslndMrk_` | `capri_mod.market.equations.market_model.lulucf.socGrslndMrk_` | not stated |
-| [2103-2129](#e47) | `SOCFactorMrk_` | `capri_mod.market.equations.market_model.lulucf.SOCFactorMrk_` | not stated |
-| [2139-2204](#e48) | `GWPCO2SOIMrkLu_` | `capri_mod.market.equations.market_model.lulucf.GWPCO2SOIMrkLu_` | not stated |
-| [2218-2222](#e49) | `GWPN2OSOIMrkLu_` | `capri_mod.market.equations.market_model.lulucf.GWPN2OSOIMrkLu_` | not stated |
-| [2236-2245](#e50) | `GWPCO2BURMrkLu_` | `capri_mod.market.equations.market_model.lulucf.GWPCO2BURMrkLu_` | not stated |
-| [2257-2266](#e51) | `GWPCH4BURMrkLu_` | `capri_mod.market.equations.market_model.lulucf.GWPCH4BURMrkLu_` | not stated |
-| [2278-2286](#e52) | `GWPN2OBURMrkLu_` | `capri_mod.market.equations.market_model.lulucf.GWPN2OBURMrkLu_` | not stated |
-| [2303-2313](#e53) | `GWPCO2HISMrkLU_` | `capri_mod.market.equations.market_model.lulucf.GWPCO2HISMrkLU_` | not stated |
-| [2324-2334](#e54) | `GWPCH4HISMrkLU_` | `capri_mod.market.equations.market_model.lulucf.GWPCH4HISMrkLU_` | not stated |
-| [2345-2353](#e55) | `GWPglucMrkLu_` | `capri_mod.market.equations.market_model.lulucf.GWPglucMrkLu_` | not stated |
-| [2357-2366](#e56) | `glucCostPerHa_` | `capri_mod.market.equations.market_model.lulucf.glucCostPerHa_` | not stated |
+| [2006-2016](#e42) | `landshareMrk_` | `capri_mod.market.equations.market_model.lulucf.landshareMrk_` | ported |
+| [2023-2044](#e43) | `bioMassPerHaMrk_` | `capri_mod.market.equations.market_model.lulucf.bioMassPerHaMrk_` | ported |
+| [2049-2070](#e44) | `GWPCO2BIOMrkLu_` | `capri_mod.market.equations.market_model.lulucf.GWPCO2BIOMrkLu_` | ported |
+| [2075-2078](#e45) | `GWPCO2BIOMrk_` | `capri_mod.market.equations.market_model.lulucf.GWPCO2BIOMrk_` | ported |
+| [2089-2099](#e46) | `socGrslndMrk_` | `capri_mod.market.equations.market_model.lulucf.socGrslndMrk_` | ported |
+| [2103-2129](#e47) | `SOCFactorMrk_` | `capri_mod.market.equations.market_model.lulucf.SOCFactorMrk_` | ported |
+| [2139-2204](#e48) | `GWPCO2SOIMrkLu_` | `capri_mod.market.equations.market_model.lulucf.GWPCO2SOIMrkLu_` | ported |
+| [2218-2222](#e49) | `GWPN2OSOIMrkLu_` | `capri_mod.market.equations.market_model.lulucf.GWPN2OSOIMrkLu_` | ported |
+| [2236-2245](#e50) | `GWPCO2BURMrkLu_` | `capri_mod.market.equations.market_model.lulucf.GWPCO2BURMrkLu_` | ported |
+| [2257-2266](#e51) | `GWPCH4BURMrkLu_` | `capri_mod.market.equations.market_model.lulucf.GWPCH4BURMrkLu_` | ported |
+| [2278-2286](#e52) | `GWPN2OBURMrkLu_` | `capri_mod.market.equations.market_model.lulucf.GWPN2OBURMrkLu_` | ported |
+| [2303-2313](#e53) | `GWPCO2HISMrkLU_` | `capri_mod.market.equations.market_model.lulucf.GWPCO2HISMrkLU_` | ported |
+| [2324-2334](#e54) | `GWPCH4HISMrkLU_` | `capri_mod.market.equations.market_model.lulucf.GWPCH4HISMrkLU_` | ported |
+| [2345-2353](#e55) | `GWPglucMrkLu_` | `capri_mod.market.equations.market_model.lulucf.GWPglucMrkLu_` | ported |
+| [2357-2366](#e56) | `glucCostPerHa_` | `capri_mod.market.equations.market_model.lulucf.glucCostPerHa_` | departure |
 | [2420-2432](#e57) | `ProdFudge_` | `capri_mod.market.equations.market_model.fudging.ProdFudge_` | the module's |
 | [2632-2650](#e58) | `SupBalM_` | `capri_mod.market.equations.market_model.armington.SupBalM_` | the module's |
 | [2706-2715](#e59) | `arm2QuantShares_` | `capri_mod.market.equations.market_model.armington.arm2QuantShares_` | the module's |
@@ -638,7 +638,7 @@ $endif.spam123
                            ;
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e33"></a>
 ## rentForForeOlndArtif_ (l. 1725-1731)
@@ -655,7 +655,7 @@ CAPRI-MOD: `capri_mod/market/equations/market_model/lulucf.py`, `rentForForeOlnd
                                     ;
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e34"></a>
 ## LandSupplyMNL_ (l. 1737-1746)
@@ -821,7 +821,7 @@ v_landshareMrk(rms,cols)
     + (1-(v_land(rms,"GRAS")/v_land(rms,"grslnd")) $ DATA(rms,"GRAS","LEVL","Y")) $ sameas(cols,"SHRU");
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none. (Until 30 November 2026 SHRU was 0 for a region without DATA(rms, GRAS, LEVL, Y), where CAPRI's $ applies to the GRAS ratio only and SHRU is 1; every market region has grassland at its base, so no result moved.)
 
 <a id="e43"></a>
 ## bioMassPerHaMrk_ (l. 2023-2044)
@@ -853,7 +853,7 @@ CAPRI-MOD: `capri_mod/market/equations/market_model/lulucf.py`, `bioMassPerHaMrk
                                        ;
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e44"></a>
 ## GWPCO2BIOMrkLu_ (l. 2049-2070)
@@ -885,7 +885,7 @@ CAPRI-MOD: `capri_mod/market/equations/market_model/lulucf.py`, `GWPCO2BIOMrkLu_
                   ) );
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e45"></a>
 ## GWPCO2BIOMrk_ (l. 2075-2078)
@@ -899,7 +899,7 @@ GWPCO2BIOMrk_(RMS) $ ( reg_lu_emi(RMS,"ARTO","CO2BIO")
          v_CO2EquEmisMrk(RMS,"CO2BIO") =E= SUM(reg_lu_emi(RMS,luClass1,"CO2BIO"), v_CO2EquEmisMrkLu(RMS,"CO2BIO",luClass1));
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e46"></a>
 ## socGrslndMrk_ (l. 2089-2099)
@@ -920,7 +920,7 @@ socGrslndMrk_(RMS,climzone) $ ( (not RMSSUP(RMS))
                       ;
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none in the right-hand side; the condition's DATA(rms, grslnd, LEVL, Y) is not tested (every market region has grassland at its base).
 
 <a id="e47"></a>
 ## SOCFactorMrk_ (l. 2103-2129)
@@ -957,7 +957,7 @@ SOCFactorMrk_(RMS,luclass,climzone) $ ( (not RMSSUP(RMS))
                     ;
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none: the pairs the caller passes are the variable's range, CAPRI's condition.
 
 <a id="e48"></a>
 ## GWPCO2SOIMrkLu_ (l. 2139-2204)
@@ -1033,7 +1033,7 @@ CAPRI-MOD: `capri_mod/market/equations/market_model/lulucf.py`, `GWPCO2SOIMrkLu_
                   )  );
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e49"></a>
 ## GWPN2OSOIMrkLu_ (l. 2218-2222)
@@ -1048,7 +1048,7 @@ CAPRI-MOD: `capri_mod/market/equations/market_model/lulucf.py`, `GWPN2OSOIMrkLu_
        v_CO2EquEmisMrkLu(RMS,"N2OSOI",luClass1) =E=  v_CO2EquEmisMrkLu(RMS,"CO2SOI",luClass1) / p_CN(RMS) * 12/28 * 0.01;
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e50"></a>
 ## GWPCO2BURMrkLu_ (l. 2236-2245)
@@ -1068,7 +1068,7 @@ CAPRI-MOD: `capri_mod/market/equations/market_model/lulucf.py`, `GWPCO2BURMrkLu_
                   );
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e51"></a>
 ## GWPCH4BURMrkLu_ (l. 2257-2266)
@@ -1088,7 +1088,7 @@ CAPRI-MOD: `capri_mod/market/equations/market_model/lulucf.py`, `GWPCH4BURMrkLu_
                   );
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e52"></a>
 ## GWPN2OBURMrkLu_ (l. 2278-2286)
@@ -1107,7 +1107,7 @@ CAPRI-MOD: `capri_mod/market/equations/market_model/lulucf.py`, `GWPN2OBURMrkLu_
                   );
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e53"></a>
 ## GWPCO2HISMrkLU_ (l. 2303-2313)
@@ -1128,7 +1128,7 @@ CAPRI-MOD: `capri_mod/market/equations/market_model/lulucf.py`, `GWPCO2HISMrkLU_
                   ;
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e54"></a>
 ## GWPCH4HISMrkLU_ (l. 2324-2334)
@@ -1149,7 +1149,7 @@ CAPRI-MOD: `capri_mod/market/equations/market_model/lulucf.py`, `GWPCH4HISMrkLU_
                   ;
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e55"></a>
 ## GWPglucMrkLu_ (l. 2345-2353)
@@ -1168,7 +1168,7 @@ CAPRI-MOD: `capri_mod/market/equations/market_model/lulucf.py`, `GWPglucMrkLu_`:
                      );
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none: the gases the caller passes are reg_lu_emi's.
 
 <a id="e56"></a>
 ## glucCostPerHa_ (l. 2357-2366)
@@ -1188,7 +1188,7 @@ CAPRI-MOD: `capri_mod/market/equations/market_model/lulucf.py`, `glucCostPerHa_`
                       p_carbonTax(RMS,"GLUC","perton") * v_CO2EquEmisMrkLu(RMS,"GLUC",luClass1) ;
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: the cost is 0 for a final class without land, where CAPRI's row (the cost times the area) leaves it undetermined; otherwise none.
 
 <a id="e57"></a>
 ## ProdFudge_ (l. 2420-2432)

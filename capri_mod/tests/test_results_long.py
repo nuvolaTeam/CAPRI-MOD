@@ -247,6 +247,10 @@ def test_the_run_metadata_is_declared():
     RunManifest(**m)
     with pytest.raises(ValidationError):
         RunManifest(**{**m, "inputs": {"a.csv": {"sha256": "0"}}})
+    # another IPOPT library (supply.nlp_ipopt_library): its record in the software (a run with it stopped here until
+    # 1 December 2026)
+    RunManifest(**{**m, "software": {"python": "3.13", "ipopt_library": {"path": "/x/libipopt.so.3", "sha256": "0",
+                                                                      "omp_threads_main_process": 1}}})
 
 
 def test_a_nested_record_comes_back_exactly():

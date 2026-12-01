@@ -149,8 +149,8 @@ def V_EstV_up_GRAS(c, nl, basm, up_gras):
                                                  $ (NOT p_globiomTightLink(Rest,"GRAE","YILD","%SelecScen%",exAnte)))
               = MAX( p_data(REST,"GRAE","GRAS","BASM"),MIN(80000,v_estV.UP(REST,"GRAS","GRAS",exAnte)));
 
-    the Netherlands' lines apply to the member state itself (the port's ms == NL000000); the domain condition in the
-    caller (estimate_bounds.bounds)."""
+    Departures from CAPRI: the Netherlands' lines apply to the member state itself (the port's ms == NL000000); the
+    domain condition in the caller (estimate_bounds.bounds)."""
     limit = {("GRAI", False): 80000.0, ("GRAE", False): 40000.0, ("GRAI", True): 160000.0,
              ("GRAE", True): 80000.0}[(c, nl)]
     return max(basm, min(limit, up_gras))
@@ -191,7 +191,8 @@ def V_EstV_MEAT(basm, x, span):
         $ifi not "%FixExogenFactGlobiom%"=="ON" + 0.20  * (MAX(OrdT("BAS")+1,OrdT(ExAnte)) - OrdT("BAS"))/(OrdT("lst_exAnte")-OrdT("BAS")));
         $ifi     "%FixExogenFactGlobiom%"=="ON" + 0.40  * (MAX(OrdT("BAS")+1,OrdT(ExAnte)) - OrdT("BAS"))/(OrdT("lst_exAnte")-OrdT("BAS")));
 
-    %FixExogenFactGlobiom% is off (the 20%, not the 40%); the domain condition in the caller (estimate_bounds.bounds)."""
+    Departures from CAPRI: %FixExogenFactGlobiom% is off (the 20%, not the 40%); the domain condition in the caller
+    (estimate_bounds.bounds)."""
     r = 0.20 * x / span
     return basm * (1.0 - r), basm * (1.0 + r)
 

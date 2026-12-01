@@ -15,8 +15,10 @@ class BridgeBlock:
         """Livestock market supply by country (1000 t): each region's animal output split into CAPRI's
         final products at the region's own product composition (livestock_output_by_product_coef) -
         dairy cows into milk and cull-cow beef, sheep and goats into meat and milk, laying hens into eggs
-        and poultry meat. The split is the base composition per head; output itself follows the herd and
-        the intensity splits (gross_output)."""
+        and poultry meat. The herd's output is split at the base composition per head; the intensity splits'
+        and the cattle genomics' change of the output (SupplyResult.output_shift, by product: the dairy
+        split's milk and cull-cow beef, DEP-9's gap G5) goes to its own product (before 1 December 2026 it
+        was split at the base composition too)."""
         coef = self.data.get("livestock_output_by_product_coef") if isinstance(self.data, dict) else None
         if coef is None or not supply_results:
             return None
@@ -33,15 +35,20 @@ class BridgeBlock:
             if go is None or r not in coef.index:
                 continue
             key = REGION_TO_COUNTRY.get(r, r)
+            sh = getattr(res, "output_shift", None) or {}
             for a, parts in cols.items():
                 g = float(go.get(a, 0.0)) if a in go.index else 0.0
                 if not g == g or g == 0.0:
                     continue
-                v = [(float(coef.at[r, c]) if pd.notna(coef.at[r, c]) else 0.0, m) for c, m in parts]
-                tot = sum(x for x, _ in v)
+                v = [(float(coef.at[r, c]) if pd.notna(coef.at[r, c]) else 0.0, m, float(sh.get(c, 0.0)))
+                     for c, m in parts]
+                tot = sum(x for x, _m, _d in v)
                 if tot > 0:
-                    for x, m in v:
-                        rows[key][m] += g * x / tot
+                    # the herd's part at the base composition, the split columns' change by product
+                    # (SUPBAL_split_outputs)
+                    g0 = g - sum(d for _x, _m, d in v)
+                    for x, m, d in v:
+                        rows[key][m] += g0 * x / tot + d
         return pd.DataFrame({k: dict(v) for k, v in rows.items()}).T.fillna(0.0) if rows else None
 
     def _bridge_supply_to_market(

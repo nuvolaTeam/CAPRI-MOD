@@ -10,7 +10,7 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 | [108-109](#e4) | `V_EstV_lo_GROF_SUGB` | `capri_mod.pipeline.captrd.equations.estimate_ms.V_EstV_lo_GROF_SUGB` | ported |
 | [114](#e5) | `V_EstV_fx_INHA_LEVL` | `capri_mod.pipeline.captrd.equations.estimate_ms.V_EstV_fx_INHA_LEVL` | ported |
 | [120-125](#e6) | `V_EstV_lo_sugar_quota` | `capri_mod.pipeline.captrd.equations.estimate_ms.V_EstV_lo_sugar_quota` | ported |
-| [159-162](#e7) | `V_EstV_expert` | `capri_mod.pipeline.captrd.equations.estimate_ms.V_EstV_expert` | not stated |
+| [159-162](#e7) | `V_EstV_expert` | `capri_mod.pipeline.captrd.equations.estimate_ms.V_EstV_expert` | ported |
 | [258-263](#e8) | `V_EstV_up_LEVL_try` | `capri_mod.pipeline.captrd.equations.estimate_ms.V_EstV_up_LEVL_try` | ported |
 | [265-270](#e9) | `V_EstV_lo_LEVL_try` | `capri_mod.pipeline.captrd.equations.estimate_ms.V_EstV_lo_LEVL_try` | ported |
 | [281-287](#e10) | `V_EstV_lo_INCE_try` | `capri_mod.pipeline.captrd.equations.estimate_ms.V_EstV_lo_INCE_try` | ported |
@@ -127,7 +127,7 @@ v_estV.up(rEst,S_ColsEst,S_RowsEst,Exante) $ p_result(rEst,S_ColsEst,S_RowsEst,e
    = p_result(rEst,S_ColsEst,S_RowsEst,exAnte,"expertup") ;
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none; the aglinkTightLink bounds before it (l. 127-154) are off in the reference run and not ported.
 
 <a id="e8"></a>
 ## V_EstV_up_LEVL_try (l. 258-263)

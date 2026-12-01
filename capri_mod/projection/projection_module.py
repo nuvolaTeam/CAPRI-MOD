@@ -84,7 +84,12 @@ def _split_terms_at_year(data: dict, year: int) -> None:
     """The intensity split tables (data["dairy_intensity"], a DataFrame per region; data["cattle_intensity"],
     {region: {key: Series}}) at `year`: each column with a "<column>_<year>" twin takes the twin's value where it has
     one (CAPRI's terms at that year's calibration point; a region without them keeps the base year's); every
-    "_<4 digits>" twin column is dropped."""
+    "_<4 digits>" twin column is dropped. A cattle split whose members' shares at `year` are missing while the table
+    has the year's columns (share_low_<year>, share_high_<year>) is dropped at `year`: one of its CAPRI activities has
+    no level at that year's point (Finland's five units, CALV:male: CAPRI's 2030 reference has no CAMF, its 2017
+    results a share of 2e-4; DEP-9's gap G4), so the members are the year's activities, as CAPRI's v_actLevl at the
+    point (before 1 December 2026 the split kept the base year's shares and the members' rations fell back to the
+    model animal's)."""
     import re as _re
     sfx = f"_{year}"
     twin = _re.compile(r".+_\d{4}$")
@@ -101,6 +106,9 @@ def _split_terms_at_year(data: dict, year: int) -> None:
         for r, keys in ci.items():
             out[r] = {}
             for k, row in keys.items():
+                if all(c + sfx in row.index for c in ("share_low", "share_high")) and \
+                        not all(row[c + sfx] == row[c + sfx] for c in ("share_low", "share_high")):
+                    continue                    # a member without a level at the year (the docstring)
                 row = row.copy()
                 for c in [c for c in row.index if str(c).endswith(sfx) and c[: -len(sfx)] in row.index]:
                     if row[c] == row[c]:

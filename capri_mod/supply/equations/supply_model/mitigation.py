@@ -114,7 +114,7 @@ def GHG_Mit_Cost_targFertMan(v_ManureNPK_tail, v_Miti, costPar_lin, costPar_sqr,
     ManureNPK x (1 + incEmiAppl) is the manure N at the tail, net of the trade. EmiCalMan = 0: CAPRI computes it inside
     $ontext/$offtext (ghgMiti.gms l. 942-959).
 
-    Departure: the manure trade enters at the tail (CAPRI scales ManureNPK, net of the trade, by the region's own tail
+    Departures from CAPRI: the manure trade enters at the tail (CAPRI scales ManureNPK, net of the trade, by the region's own tail
     factor); equal where the traded manure has the region's own loss ratio. One option here; the options of the region
     together (the inhibitor on manure and fertiliser timing on manure, CAPRI's targFertMan options of the Green Deal
     group) in GHG_Mit_Cost_targFertMan_opts.
@@ -183,6 +183,9 @@ def TotMit_(v_Miti):
                                                          and (not sum(buffabov1,sameas(buffabov1,AllMitiTech)))),
             v_Miti(RUNR,PACT,AllMitiTech,mitiTarget))
         =e= 1;
+
+    Departures from CAPRI: none in substance: the option no control (NOC) is eliminated, so the row is the options' sum
+    <= 1 (NOC = 1 - the sum >= 0) where CAPRI's is the sum with NOC = 1; the same feasible shares.
     """
     return sum(v_Miti)
 
@@ -204,7 +207,7 @@ def GHG_Mit_Cost_herd(stock_w, v_actLevl, c1, c2_half, d):
                                                                              $ mitiTech_map(MSACT,PACT,allMitiTech,"CH4ENT")))
                      )
 
-    Departure in form: the cost is written around the base shares s0, c1 (s - s0) + 0.5 c2 (s - s0)^2, which is CAPRI's
+    Departures from CAPRI: in form only: the cost is written around the base shares s0, c1 (s - s0) + 0.5 c2 (s - s0)^2, which is CAPRI's
     c1' s + 0.5 c2 s^2 with c1' = c1 - c2 s0 up to a constant.
     """
     return stock_w * v_actLevl * (c1 * d + c2_half * d * d)
@@ -225,6 +228,9 @@ def Tot_MitFert_(NMIN, v_Miti):
             + p_ghgMiti(MSACT,"cropMiti",gainsTechFert,"othImpact","NMIN")
             $ (not p_ghgMiti(RUNR,"cropMiti",gainsTechFert,"othImpact","NMIN")))) + 1
         =L= max(v_cropNutNeedMultFact.l(RUNR,"NITF","T") + p_OverFertMarkUp,1);
+
+    Departures from CAPRI: none: the function returns the left-hand side less 1, which the caller bounds by
+    max(v_cropNutNeedMultFact + p_OverFertMarkUp, 1) - 1.
     """
     eff = 0
     for nm, s in zip(NMIN, v_Miti):
@@ -282,6 +288,8 @@ def GHG_Mit_Cost_catc(uaaEqu, c1, c2_half, v_Miti):
                                                   or (sameas(PACT,"uaarmiti") and sum(mitiTechNLim $ sameas(allMitiTech,mitiTechNLim),1))
                                                   or (sameas(PACT,"cropMiti") and sum(mitiTechBuff $ sameas(allMitiTech,mitiTechBuff),1))
                                                   or (sameas(PACT,"cropMiti") and sum(mitiTechBiod $ sameas(allMitiTech,mitiTechBiod),1)))
+
+    Departures from CAPRI: none.
     """
     return uaaEqu * (c1 * v_Miti + c2_half * v_Miti * v_Miti)
 
@@ -359,7 +367,11 @@ def GHG_Mit_Cost_supplementSlack(v_Miti_heads_sq_over_X, DRMA_days, v_supplement
     _genetics_columns), X the herd, D the dry-matter intake per head and year (kg; CAPRI's p_animReq(DRMA) x
     p_animProdDays), s the slack: CAPRI's v_Miti^2 v_actLevl = (z / X)^2 X = z^2 / X, which the caller passes (at the
     current herd since 23 November 2026; before, z^2 / X0 at the herd's base level, register DEP-53):
-    penalty = 999999 z^2 / X x D / 1000 x s."""
+    penalty = 999999 z^2 / X x D / 1000 x s.
+
+    Departures from CAPRI: none: CAPRI's v_Miti^2 v_actLevl is passed as z^2 / X (the heads adopting over the herd) per
+    model animal, or s_m^2 h_m per CAPRI activity with the supplements per member (regional_nlp/supplement_members.py).
+    """
     return 999999.0 * v_Miti_heads_sq_over_X * DRMA_days / 1000.0 * v_supplementSlack
 
 

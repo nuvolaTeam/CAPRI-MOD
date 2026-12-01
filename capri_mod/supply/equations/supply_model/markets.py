@@ -112,3 +112,36 @@ def SUPBAL_fodder_use(row_scaled, v_feedQuantReg, inv_rs):
     v_feedQuantReg, 1000 t) / rs; the builder makes it an equality at the right-hand side / rs. CAPRI's GAMS:
     SUPBAL_fodder's docstring."""
     return row_scaled + v_feedQuantReg * inv_rs
+
+
+def SUPBAL_split_outputs(z, per_head, rel):
+    r"""SUPBAL_'s total output of an animal's two CAPRI activities, the part of a split column, per output: z, the
+    heads moved from the high to the low activity (1000 model heads; the members' herds x_low = s X + z and x_high =
+    (1 - s) X - z, supply/livestock.py), changes output o by z x o's output per head of the model animal x CAPRI's
+    (DATA(low, o) - DATA(high, o)) / DATA(animal, o) (dairy_intensity.csv's dcomi_rel and dbeef_rel for DCOL and
+    DCOH; cattle_intensity.csv's dbeef_rel for the bulls', heifers' and calves' splits).
+
+    CAPRI's GAMS, SUPBAL_'s total output (supply/supply_model.gms l. 4585-4595):
+
+        SUM( (MPACT,A) $ (PACT_TO_O(MPACT,OMS) $ p_technFact(RUNR,MPACT,"LEVL",A)),
+            v_actLevl(RUNR,MPACT,A) * (%data%(RUNR,MPACT,OMS,"Y")
+$iftheni.till6 %ghgAbatement%==on
+*      --- mitigation effect on yield considered
+             * v_yldMit(RUNR,MPACT)
+$endif.till6
+*      --- endogenous pesticide use considered
+$iftheni.Pes1 %PEST_DISAGG%==ON
+             * (1 +(v_yldPestFac(RUNR,mPact,A)-1) $ (v_yldPestFac.range(RUNR,mPact,A) $ cact(mpact)))
+$endif.Pes1
+             * (p_technFact(RUNR,MPACT,OMS,A)+1.) * 0.001)
+
+    Notation: with x_m CAPRI's v_actLevl of the two activities and o_m their DATA(r, m, o, "Y") per head,
+    x_low o_low + x_high o_high = X (s o_low + (1 - s) o_high) + z (o_low - o_high) = X o_a + z o_a rel_o, o_a the
+    animal's output per head at the base shares s and rel_o = (o_low - o_high) / o_a. The first part is the model
+    animal's own (level x output per head, regional_supply/solve.py); this function returns the second, {o: z o_a
+    rel_o} (1000 t).
+
+    Departures from CAPRI: o_a is the model animal's output per head (livestock_output_by_product_coef, CAPRI's
+    production over the model's heads) and rel_o CAPRI's per head of its activities; the sum is CAPRI's where o_a is
+    the activities' average at the base shares."""
+    return {o: float(z) * float(per_head[o]) * float(rel[o]) for o in per_head}

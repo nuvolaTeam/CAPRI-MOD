@@ -9,7 +9,7 @@ coupling's own (the stop rule's trace, the jump checks, the price summary) are d
 """
 from __future__ import annotations
 
-from typing import Any, Dict, List, Literal, Optional, Tuple
+from typing import Any, Dict, List, Literal, Optional, Tuple, Union
 
 from pydantic import BaseModel, ConfigDict
 
@@ -55,7 +55,10 @@ class RunManifest(_Strict):
     created: str
     seconds_recorded: int
     git: GitState
-    software: Dict[str, Optional[str]]
+    #: the packages' versions; with supply.nlp_ipopt_library also "ipopt_library": {path, sha256,
+    #: omp_threads_main_process} (run_manifest._versions; before 1 December 2026 the schema took strings only, and a run
+    #: with that library stopped at the validation after writing its pickle)
+    software: Dict[str, Optional[Union[str, Dict[str, Union[str, int]]]]]
     environment: Dict[str, Any]
     command: List[str]
     inputs: Dict[str, FileHash]

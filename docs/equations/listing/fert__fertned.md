@@ -4,16 +4,16 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 
 | CAPRI's lines | CAPRI's name | CAPRI-MOD | Status |
 |---|---|---|---|
-| [82-96](#e1) | `p_dataCopy` | `capri_mod.supply.equations.fertned.O_HP` | not stated |
+| [82-96](#e1) | `p_dataCopy` | `capri_mod.supply.equations.fertned.O_HP` | ported |
 | [98-99](#e2) | `DATA` | `capri_mod.supply.equations.fertned.DATA_FNUT` | ported |
-| [130-140](#e3) | `p_residRel` | `capri_mod.supply.equations.fertned.p_residRel` | not stated |
-| [150-151](#e4) | `p_cropNeed` | `capri_mod.supply.equations.fertned.p_cropNeed` | not stated |
+| [130-140](#e3) | `p_residRel` | `capri_mod.supply.equations.fertned.p_residRel` | ported |
+| [150-151](#e4) | `p_cropNeed` | `capri_mod.supply.equations.fertned.p_cropNeed` | ported |
 | [206-207](#e5) | `p_technFact` | `capri_mod.supply.equations.fertned.p_technFact_FNUT` | departure |
-| [228](#e6) | `p_residRel_LOSF` | `capri_mod.supply.equations.fertned.p_residRel_LOSF` | not stated |
-| [242-249](#e7) | `DATA` | `capri_mod.supply.equations.fertned.DATA_FOUT_dep` | not stated |
-| [252-271](#e8) | `DATA` | `capri_mod.supply.equations.fertned.DATA_FOUT_resid` | not stated |
-| [277-286](#e9) | `DATA` | `capri_mod.supply.equations.fertned.DATA_FOUT_straw` | not stated |
-| [324-335](#e10) | `p_technFact` | `capri_mod.supply.equations.fertned.p_technFact_MANN` | not stated |
+| [228](#e6) | `p_residRel_LOSF` | `capri_mod.supply.equations.fertned.p_residRel_LOSF` | ported |
+| [242-249](#e7) | `DATA` | `capri_mod.supply.equations.fertned.DATA_FOUT_dep` | ported |
+| [252-271](#e8) | `DATA` | `capri_mod.supply.equations.fertned.DATA_FOUT_resid` | ported |
+| [277-286](#e9) | `DATA` | `capri_mod.supply.equations.fertned.DATA_FOUT_straw` | ported |
+| [324-335](#e10) | `p_technFact` | `capri_mod.supply.equations.fertned.p_technFact_MANN` | ported |
 
 <a id="e1"></a>
 ## p_dataCopy (l. 82-96)
@@ -32,7 +32,7 @@ p_dataCopy(RS,%pacts%,"O_HP",%Y%) $ ( (NOT p_dataCopy(RS,%pacts%,"O_HP",%Y%)) $ 
                            $ SUM(Map_RR(MS,RS), p_dataCopy(MS,%pacts%,"O_HP",%Y%));
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none: the simulation year's form (O_HP zeroed by def_fert_and_requirements.gms l. 126 and rebuilt from the year's yield).
 
 <a id="e2"></a>
 ## DATA (l. 98-99)
@@ -60,7 +60,7 @@ p_residRel(RS,FODF,FNUT_COLS,%Y%) $ ([p_dataCopy(RS,FNUT_COLS,FODF,%Y%)+RESID(FO
     /(p_dataCopy(RS,FNUT_COLS,FODF,%Y%)+.5*Resid(FODF,FNUT_COLS));
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e4"></a>
 ## p_cropNeed (l. 150-151)
@@ -74,7 +74,7 @@ p_cropNeed(RS,curRows,FNUT_COLS,%Y%) $ ([p_residRel(RS,curRows,FNUT_COLS,%Y%) LT
 
 In CAPRI-MOD's notation: need = c / (1 - rr), zero where c = 0 or rr >= 1.
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e5"></a>
 ## p_technFact (l. 206-207)
@@ -99,7 +99,7 @@ CAPRI-MOD: `capri_mod/supply/equations/fertned.py`, `p_residRel_LOSF`: The fodde
 $ifi %CropResi_IDEAG_NG% == off   p_residRel(RS,FODF,FNUT_COLS,%Y%) $ DATA(RS,"GROF",FODF,%Y%)    = p_residRel(RS,FODF,FNUT_COLS,%Y%) + DATA(RS,"LOSF",FODF,%Y%)/DATA(RS,"GROF",FODF,%Y%);
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e7"></a>
 ## DATA (l. 242-249)
@@ -112,7 +112,7 @@ DATA(RS,%pacts%,"MANN",%Y%) $ DATA(RS,%pacts%,"LEVL",%Y%)
   =  p_nitrBalance(RS,"AtmDep") + p_nitrBalance(RS,"Mineralis");
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none (p_nitrBalance Mineralis is not set in CAPRI's 2030 data, so 0 as in CAPRI).
 
 <a id="e8"></a>
 ## DATA (l. 252-271)
@@ -128,7 +128,7 @@ DATA(RS,residFnutPact,FOUT,%Y%) $ DATA(RS,residFnutPact,"LEVL",%Y%)
                                       ;
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e9"></a>
 ## DATA (l. 277-286)
@@ -146,7 +146,7 @@ $endif.Sa3
 
 In CAPRI-MOD's notation: DATA(a, f) + STRA_a / 1000 x LOSF(STRA) / GROF(STRA) x c(n, STRA), STRA_a the crop's straw (kg/ha), c(n, STRA) the straw's nutrient content (kg per t).
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.
 
 <a id="e10"></a>
 ## p_technFact (l. 324-335)
@@ -168,4 +168,4 @@ p_technFact(RS,%pacts%,"MANN",A) $ (DATA(RS,%pacts%,"MANN",%Y%)
                  / DATA(RS,%pacts%,"MANN",%Y%) - 1.;
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.

@@ -49,7 +49,10 @@ def DATA_MPACT_psBudRows(p_premPaym, p_bud):
              = sum( (PSDPAY,psBud) $ ( p_budToPsdPay(psBud,PSDPAY) $ sameas(psBudRows,psBud) $ PSDPAY_T_A(MPACT,PSDPAY)),
                                                          p_premPaym(RUNR,MPACT,PSDPAY,"PRME") * p_budToPsdPay(psBud,PSDPAY));
 
-    In this project's notation: B_a,bud = sum_s P_a,s p_bud,s."""
+    In this project's notation: B_a,bud = sum_s P_a,s p_bud,s.
+
+    Departures from CAPRI: none (the condition, a premium of the activity, is the caller's).
+    """
     return float(sum(float(p) * float(b) for p, b in zip(p_premPaym, p_bud)))
 
 
@@ -94,7 +97,10 @@ def DATA_psBudCols_O(B, LEVL):
                        * DATA(MS,MPACT,"LEVL","%SIMY%"))/1000.;
 
     In this project's notation: bud_O = sum_a B_a L_a / 1000 (where FEOP_O is not zero; the set-aside term zero, as in
-    DATA_FEOP_O)."""
+    DATA_FEOP_O).
+
+    Departures from CAPRI: none: the set-aside term is zero, the report setting SETR to zero before (as in DATA_FEOP_O).
+    """
     return float(sum(float(b) * float(l_) for b, l_ in zip(B, LEVL))) / 1000.0
 
 
@@ -158,5 +164,8 @@ def DATA_FEOP_O_idle(FEOP_O, LEVL_crops_O, FEOP_UAAR):
                                      + SUM( (MCACT,psBudRows) $ (DATA(MS,MCACT,"PRME","%SIMY%") $ SAMEAS(psbudCols,psbudRows) $ PACT_TO_Y(MCACT,O)),
                                                      DATA(MS,MCACT,"LEVL","%SIMY%") * DATA(MS,"FEOP",psBudRows,"%SIMY%"));
 
-    In this project's notation: FEOP_O + sum_c L_c U."""
+    In this project's notation: FEOP_O + sum_c L_c U.
+
+    Departures from CAPRI: none.
+    """
     return float(FEOP_O) + float(sum(float(l_) for l_ in LEVL_crops_O)) * float(FEOP_UAAR)

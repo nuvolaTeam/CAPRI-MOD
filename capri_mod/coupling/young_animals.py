@@ -12,6 +12,15 @@ from capri_mod import statekit as _cst   # the state objects' helpers
 from capri_mod.coupling.equations.simu_calibration_to_supply import DATA_Prod_OMYANI
 
 
+def _dairy_rel(row, k) -> float:
+    """A term of the dairy split's row (dairy_intensity), 0 where the column is absent or NaN."""
+    try:
+        v = float(row.get(k))
+    except (TypeError, ValueError):
+        return 0.0
+    return v if v == v else 0.0
+
+
 class YoungAnimalBlock:
     def _yani_market_region(self, reg: str) -> str:
         """The young-animal market of a supply region: CAPRI clears young animals per market region (yaniMarket_ per
@@ -49,11 +58,19 @@ class YoungAnimalBlock:
             # bought as a young animal (the port of CAPRI's bull and heifer splits): z stalls x use per head x (low - high) / average
             cz = getattr(res, "cattle_shift", None) or {}
             ct = (self.data.get("cattle_intensity") or {}).get(reg) or {}
+            # the dairy split (DEP-9's gap G5b): z cows at DCOL instead of DCOH, the calves produced and the
+            # replacement cows used per cow (DCOL - DCOH) / DCOW (dairy_intensity dprod_<good>_rel, duse_<good>_rel)
+            dz_ = float(getattr(res, "dairy_low_shift", 0.0) or 0.0)
+            dtab_ = self.data.get("dairy_intensity")
+            dti_ = dtab_.loc[reg] if dz_ and dtab_ is not None and reg in dtab_.index else None
             from capri_mod.supply.supply_module import RegionalSupplyModel as _RSM0
             _member_splits = bool(getattr(_RSM0, "use_cattle_member_splits", False))
             for g, r in rec.items():
                 p_ = sum(float(c) * float(x.get(a, 0.0) or 0.0) for a, c in r.get("produce", {}).items())
                 u_ = sum(float(c) * float(x.get(a, 0.0) or 0.0) for a, c in r.get("use", {}).items())
+                if dti_ is not None:
+                    p_ += float(r.get("produce", {}).get("DCOW", 0.0) or 0.0) * dz_ * _dairy_rel(dti_, f"dprod_{g}_rel")
+                    u_ += float(r.get("use", {}).get("DCOW", 0.0) or 0.0) * dz_ * _dairy_rel(dti_, f"duse_{g}_rel")
                 # every split of a cattle animal (key "BULF", "HFRS:rep", "CALV:male", ...): z stalls x use / production
                 # per head x (a - b) / average; the intensity pairs' young bought as before (dyoung_rel)
                 if not _member_splits:

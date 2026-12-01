@@ -26,6 +26,7 @@ from capri_mod.market.equations.set_prices import DATA_UVAG_Y
 from capri_mod.supply.equations.greendeal.landscape import DATA_FALL_FLOOR
 from capri_mod.supply.equations.greendeal.surptot import data_SURTOT_MAXS
 from capri_mod.supply.equations.set_supply_bounds import v_actLevl_up_FALL
+from capri_mod.supply.equations.supply_model.markets import SUPBAL_split_outputs
 from capri_mod.supply.equations.ghgmiti import (
     p_ghgMiti_othImpact_EmiCalmin, p_ghgMiti_pmpParsqr, p_ghgMiti_pmpParsqr_saving, p_ghgMiti_relSubs)
 from capri_mod.supply import state as _st  # noqa: E402
@@ -541,6 +542,7 @@ class SolveBlock:
         # as NaN, not as level x YILD: refusing to report an unestablished
         # quantity is safer than reporting it wrongly.
         _coef = getattr(self.data, "livestock_output_coef", None)
+        out_shift = {}           # the split columns' output change by 'ACT.PRODUCT' (SupplyResult.output_shift)
         for _a in ANIMALS:
             if _a not in gross_output.index or _a in self.OTHER_ANIMALS:
                 # the other animals: their one output, level x YILD as above (CAPRI's OANI per unit of its level)
@@ -552,27 +554,45 @@ class SolveBlock:
             # no output coefficient: unknown (NaN) where the activity has a level, none where it has none
             _lv = float(activities.get(_a, 0.0))
             gross_output[_a] = (_lv * _c if _c is not None else (float("nan") if abs(_lv) > 1e-12 else 0.0))
-            # CAPRI's dairy split: z heads at DCOL instead of DCOH change milk by
-            # (COMI_DCOL - COMI_DCOH) / COMI_DCOW per head (cull-cow beef, ~1% of the tonnage, is
-            # the same for both and is scaled with it: REGISTERED)
+            # CAPRI's dairy split: z heads at DCOL instead of DCOH change each product by z x the product per head x
+            # (DATA(DCOL) - DATA(DCOH)) / DATA(DCOW) (SUPBAL_split_outputs): milk (dcomi_rel) and cull-cow beef
+            # (dbeef_rel: 0 at 2017, where CAPRI's DCOL and DCOH have the same beef per head; -2.4% to +2.8% at 2030,
+            # DEP-9's gap G5). Without CAPRI's product split (livestock_output_by_product) the whole output moves with
+            # milk, as before 1 December 2026 (the market's bridge stops without the split)
+            _ph = getattr(self.data, "livestock_output_by_product", None)
+            _ph = {p_: float(_ph.get(f"{_a}.{p_}")) for p_ in ("COMI", "BEEF") if _ph is not None
+                   and pd.notna(_ph.get(f"{_a}.{p_}"))} if _c is not None else {}
             if _c is not None and _a == "DCOW":
                 _dz = float(getattr(self.res, "last_dairy_z", 0.0) or 0.0)
                 _di = getattr(self.data, "dairy_intensity", None)
                 if _dz and _di is not None:
-                    gross_output[_a] += _dz * _c * float(_di["dcomi_rel"])
-            # the cattle splits (bulls and heifers, the port of CAPRI's bull and heifer splits; replacement heifers and calves): beef per stall,
-            # a - b, over the animal's average, for every split of the animal
+                    if "COMI" in _ph:
+                        _rel = {"COMI": float(_di["dcomi_rel"]), "BEEF": float(_di.get("dbeef_rel", 0.0) or 0.0)}
+                        for p_, v_ in SUPBAL_split_outputs(_dz, _ph, _rel).items():
+                            gross_output[_a] += v_
+                            out_shift[f"{_a}.{p_}"] = out_shift.get(f"{_a}.{p_}", 0.0) + v_
+                    else:
+                        gross_output[_a] += _dz * _c * float(_di["dcomi_rel"])
+            # the cattle splits (bulls and heifers, the port of CAPRI's bull and heifer splits; replacement heifers and
+            # calves): beef per stall, a - b, over the animal's average, for every split of the animal (beef, their one
+            # final product)
             for _k, _cz_ in (getattr(self.res, "last_cattle_z", None) or {}).items():
                 if _k.split(":")[0] != _a:
                     continue
                 _ct_ = (getattr(self.data, "cattle_intensity", None) or {}).get(_k)
                 if _c is not None and _cz_ and _ct_ is not None:
-                    gross_output[_a] += float(_cz_) * _c * float(_ct_["dbeef_rel"])
-            # cattle genomics (breeding.gms genet_yld): g cows adopting give d_milk_rel more milk each
+                    v_ = SUPBAL_split_outputs(_cz_, {"BEEF": _c}, {"BEEF": float(_ct_["dbeef_rel"])})["BEEF"]
+                    gross_output[_a] += v_
+                    out_shift[f"{_a}.BEEF"] = out_shift.get(f"{_a}.BEEF", 0.0) + v_
+            # cattle genomics (breeding.gms genet_yld): g cows adopting give d_milk_rel more milk each (on the milk per
+            # head where the product split is there, as the option's revenue, supply/livestock.py _genetics_columns)
             for (_ga, _go), _gz in (getattr(self.res, "last_genet_z", None) or {}).items():
                 _ge = (getattr(self.data, "genetics_effects", None) or {}).get((_ga, _go))
                 if _ga == _a and _c is not None and _gz and _ge is not None and float(_ge.get("d_milk_rel", 0.0) or 0.0):
-                    gross_output[_a] += float(_gz) * _c * float(_ge["d_milk_rel"])
+                    v_ = float(_gz) * _ph.get("COMI", _c) * float(_ge["d_milk_rel"])
+                    gross_output[_a] += v_
+                    if "COMI" in _ph:
+                        out_shift[f"{_a}.COMI"] = out_shift.get(f"{_a}.COMI", 0.0) + v_
 
         # Gross margin
         # Reported gross margin is net revenue x activity levels. The PMP
@@ -646,4 +666,5 @@ class SolveBlock:
                           if i < len(_zc) and str(lab).startswith("fodder_")} if _zc is not None else {}),
         )
         _res.insolve_yield = {a: {"tf": float(tf_), "ned": float(ned_)} for a, (tf_, ned_) in _isf.items()}
+        _res.output_shift = {k_: float(v_) for k_, v_ in out_shift.items() if v_}
         return _res

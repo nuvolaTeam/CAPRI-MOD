@@ -105,6 +105,8 @@ UNTRACED = {
     # CAPRI's simulation priors of the EU units' land-use change (supply/prep_sim_luc.gms; KNOWN_ISSUES K223), from the
     # raw set (sim_ini_21730's DATA, the EU default matrix dat/envind/transition_matrix_EU28)
     "capri_data/baselines/capri_greendeal_ref/1730/environment/luc_priors_2030.csv": ("build_luc_priors_2030", "CAPRI"),
+    # CAPRI's 2030 PMP terms and levels of its cattle activities, from the raw set (DEP-9's G1, 1 December 2026)
+    "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030_cattle_members.csv": ("build_cattle_member_pmp_2030", "CAPRI"),
     "capri_data/baselines/capri_greendeal_ref/1730/environment/leaching_row_share_nman_2030.csv": ("build_leaching_row_2030", "CAPRI"),
     # CAPRI's base-period land of the market regions, for the market's LULUCF coefficients (register DEP-44), and
     # CAPRI's 2030 reference of their LULUCF items (the check of the market's LULUCF block)

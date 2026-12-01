@@ -341,6 +341,8 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
             # CH4ENT_rows per feeding unit); "_other" for a member without supplements
             _mo = {}
             for (_ga, _go, _gm), _d in (getattr(supply_result, "supp_member_shares", None) or {}).items():
+                if float(_d["ch4"]) == 0.0:     # (the low-N feed per member, supply.lownfeed_per_member: no CH4 effect)
+                    continue
                 _mo.setdefault(_ga, {}).setdefault(_gm, {})[_go] = (float(_d["share"]), float(_d["ch4"]))
             for _ga, _mm in _mo.items():
                 _so = {o_ for l_ in _mm.values() for o_ in l_}

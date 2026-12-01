@@ -1,5 +1,5 @@
 """CAPRI's two valuations of each crop's plant protection at its 2030 reference, for the comparison switch
-supply.greendeal_plap_crop_level_capri_step (docs/CAPRI_DEPARTURES_REGISTER.md DEP-51, its crop-level part; the
+supply.greendeal_plap_crop_level_capri_step (docs/dev/CAPRI_DEPARTURES_REGISTER.md DEP-51, its crop-level part; the
 project lead's decision of 19 November 2026).
 
 CAPRI's 2030 reference and the PMP calibration of its supply models ran with the pesticide module's aggregates

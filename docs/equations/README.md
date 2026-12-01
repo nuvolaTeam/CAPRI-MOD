@@ -10,7 +10,7 @@ block of CAPRI's model and sets out, equation by equation,
    - *ported*: the same equation;
    - *ported in another form*: the same relation written differently (for example several of CAPRI's equations
      substituted into one row), with the reason;
-   - *departure*: deliberately different, with its entry in docs/DEPARTURES_FROM_CAPRI.md (DEP-n);
+   - *departure*: deliberately different, with its entry in docs/dev/DEPARTURES_FROM_CAPRI.md (DEP-n);
    - *not built*: with its entry in docs/KNOWN_ISSUES.md;
 4. **its values in both models**: at the 2030 base, and in a scenario where that shows how the block works.
 

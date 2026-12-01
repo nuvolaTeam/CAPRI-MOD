@@ -12750,6 +12750,72 @@
     "tests": []
    }
   },
+  "ctrd_actagg": {
+   "file": "capri_data/pipeline/captrd/sets/actagg.csv",
+   "declared_in": "29_captrd_more.sql",
+   "layout": [],
+   "comment": "CAPRI's global set ActAgg (activity aggregates for post-model analysis; gams/reports/aggreg_sets.gms, included at captrd.gms l. 186): one member per row in d0, 21 members (e.g. GRAS, CERE); copied from CAPRI's instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; read by CAPTRD's reporting (aggreg_and_report.gms, capri_mod/pipeline/captrd/aggreg_report.py) through actaggt.",
+   "columns": [
+    {
+     "name": "d0",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "d0"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_captrd_sets (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "ctrd_actaggt": {
+   "file": "capri_data/pipeline/captrd/sets/actaggt.csv",
+   "declared_in": "29_captrd_more.sql",
+   "layout": [],
+   "comment": "CAPTRD's set ActAggT (activity aggregates of its reporting; gams/captrd/sets_captrd.gms l. 353-362): DCOW, CATO, PIGS, SHGT, then ActAgg's members; one member per row in d0, 24 members; written by tools/build/build_captrd_sets.py (the four literal members transcribed, ActAgg from sim_ini_21730).",
+   "columns": [
+    {
+     "name": "d0",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "d0"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_captrd_sets (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "ctrd_ag_ag_balpos": {
    "file": "capri_data/pipeline/captrd/sets/aglink2023dgAgri/ag_balPos.csv",
    "declared_in": "36_captrd_aglink_sets.sql",
@@ -15342,7 +15408,9 @@
     "model": [],
     "builders": [],
     "checks": [],
-    "tests": []
+    "tests": [
+     "capri_mod/pipeline/tests/test_captrd_aggreg_report.py"
+    ]
    }
   },
   "ctrd_ag_europreg": {
@@ -19155,6 +19223,43 @@
     ]
    }
   },
+  "ctrd_euallagg": {
+   "file": "capri_data/pipeline/captrd/sets/euallagg.csv",
+   "declared_in": "29_captrd_more.sql",
+   "layout": [],
+   "comment": "CAPRI's global set EUAllAgg (all EU aggregates; gams/sets.gms): one member per row in d0, 12 members (e.g. EU27yr19, EU014000); copied from CAPRI's instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; the regional aggregates of CAPTRD's reporting (aggreg_and_report.gms l. 50).",
+   "columns": [
+    {
+     "name": "d0",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "d0"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_captrd_sets (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/captrd_parity_dump.py"
+    ],
+    "tests": [
+     "capri_mod/pipeline/tests/test_captrd_eu_supports.py"
+    ]
+   }
+  },
   "ctrd_fedact_to_foddi": {
    "file": "capri_data/pipeline/captrd/sets/fedact_to_foddi.csv",
    "declared_in": "45_captrd_estimation.sql",
@@ -22321,6 +22426,39 @@
     ]
    }
   },
+  "ctrd_nuts0": {
+   "file": "capri_data/pipeline/captrd/sets/nuts0.csv",
+   "declared_in": "29_captrd_more.sql",
+   "layout": [],
+   "comment": "CAPRI's global set NUTS0 (the member states and other countries of the supply models; gams/sets.gms): one member per row in d0, 35 members (e.g. BL000000); copied from CAPRI's instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; CAPTRD's reporting keeps a regional aggregate whose NUTS0 members are all in the run (aggreg_and_report.gms l. 55-56).",
+   "columns": [
+    {
+     "name": "d0",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "d0"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_captrd_sets (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "ctrd_o": {
    "file": "capri_data/pipeline/captrd/sets/o.csv",
    "declared_in": "29_captrd_more.sql",
@@ -22374,6 +22512,39 @@
    "primary_key": [
     "d0",
     "d1"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_captrd_sets (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "ctrd_oagg": {
+   "file": "capri_data/pipeline/captrd/sets/oagg.csv",
+   "declared_in": "29_captrd_more.sql",
+   "layout": [],
+   "comment": "CAPRI's global set OAGG (product groups of post-model reporting; gams/reports/aggreg_sets.gms): one member per row in d0, 26 members (e.g. CERE, TOIA); copied from CAPRI's instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; the product groups of CAPTRD's reporting (aggreg_and_report.gms l. 203-223).",
+   "columns": [
+    {
+     "name": "d0",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "d0"
    ],
    "unique": [],
    "foreign_keys": [],
@@ -23161,7 +23332,7 @@
    "file": "capri_data/pipeline/captrd/sets/p_t_actagg.csv",
    "declared_in": "29_captrd_more.sql",
    "layout": [],
-   "comment": "CAPRI's P_T_ActAgg, activities and products to aggregates and back (gams/reports/aggreg_sets.gms l. 68, included at captrd.gms l. 186): one pair per row (d0, d1), 588 pairs (e.g. SWHE.CERE); copied from sim_ini_21730 by tools/build/build_captrd_sets.py. CAPTRD's additions at sets_captrd.gms l. 366-372 (e.g. SCOW.CATO) are not in it.",
+   "comment": "CAPRI's P_T_ActAgg, activities and products to aggregates and back (gams/reports/aggreg_sets.gms l. 68, included at captrd.gms l. 186): one pair per row (d0, d1), 588 pairs (e.g. SWHE.CERE); copied from sim_ini_21730 by tools/build/build_captrd_sets.py. CAPTRD's additions at sets_captrd.gms l. 366-372 (e.g. SCOW.CATO) are not in it (they are in ctrd_p_t_actagg_captrd).",
    "columns": [
     {
      "name": "d0",
@@ -23193,6 +23364,78 @@
     "model": [
      "capri_mod/pipeline/captrd/estimate_ms.py"
     ],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "ctrd_p_t_actagg_captrd": {
+   "file": "capri_data/pipeline/captrd/sets/p_t_actagg_captrd.csv",
+   "declared_in": "29_captrd_more.sql",
+   "layout": [],
+   "comment": "CAPTRD's P_T_ActAgg (activities and products to aggregates and back): CAPRI's (gams/reports/aggreg_sets.gms, sim_ini_21730, as ctrd_p_t_actagg) with CAPTRD's additions (gams/captrd/sets_captrd.gms l. 367-374: SCOW...CAFR to CATO, DCOH and DCOL to DCOW, PIGL00 and PIGS both ways, then the reverse of every (MPACT, ActAggT) link): one pair per row (d0, d1), 614 pairs; written by tools/build/build_captrd_sets.py; read by CAPTRD's reporting (aggreg_and_report.gms l. 262-283).",
+   "columns": [
+    {
+     "name": "d0",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "d1",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "d0",
+    "d1"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_captrd_sets (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "ctrd_pact": {
+   "file": "capri_data/pipeline/captrd/sets/pact.csv",
+   "declared_in": "29_captrd_more.sql",
+   "layout": [],
+   "comment": "CAPRI's global set PACT (all production activities; gams/sets.gms): one member per row in d0, 99 members (e.g. SWHE); copied from CAPRI's instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; OUTPtrd = PACT + ActAggT in CAPTRD's reporting (sets_captrd.gms l. 379-381).",
+   "columns": [
+    {
+     "name": "d0",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "d0"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_captrd_sets (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
     "builders": [],
     "checks": [],
     "tests": []
@@ -23428,6 +23671,45 @@
     "tests": []
    }
   },
+  "ctrd_r_t_oagg": {
+   "file": "capri_data/pipeline/captrd/sets/r_t_oagg.csv",
+   "declared_in": "29_captrd_more.sql",
+   "layout": [],
+   "comment": "CAPRI's global set R_T_OAGG (rows to the product groups of post-model reporting; gams/reports/aggreg_sets.gms): one pair per row (d0 the group, d1 the row), 239 pairs (e.g. CERE.SWHE; groups of groups, e.g. ALLP.CERE); copied from CAPRI's instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; read by CAPTRD's reporting (aggreg_and_report.gms l. 203-217).",
+   "columns": [
+    {
+     "name": "d0",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "d1",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "d0",
+    "d1"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_captrd_sets (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "ctrd_reqsc": {
    "file": "capri_data/pipeline/captrd/sets/reqsc.csv",
    "declared_in": "29_captrd_more.sql",
@@ -23617,6 +23899,84 @@
    ],
    "primary_key": [
     "d0"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_captrd_sets (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "ctrd_rmeu": {
+   "file": "capri_data/pipeline/captrd/sets/rmeu.csv",
+   "declared_in": "29_captrd_more.sql",
+   "layout": [],
+   "comment": "CAPRI's global set RMEU (the EU's market aggregates: EU_WEST, EU_EAST, EU; gams/sets.gms): one member per row in d0, 3 members; copied from CAPRI's instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; the regional aggregates of CAPTRD's reporting (aggreg_and_report.gms l. 50) and of its EU trade (estimate_eu_trade.gms l. 147).",
+   "columns": [
+    {
+     "name": "d0",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "d0"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_captrd_sets (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "ctrd_rmeu_to_euagg_years": {
+   "file": "capri_data/pipeline/captrd/sets/rmeu_to_euagg_years.csv",
+   "declared_in": "29_captrd_more.sql",
+   "layout": [],
+   "comment": "CAPRI's global set RMEU_TO_EUAGG_YEARS (the EU's market aggregates to the EU aggregates before and after Brexit; gams/sets.gms): one triple per row (d0, d1, d2), 6 triples (e.g. EU_WEST.EU014000.afterBrexit); copied from CAPRI's instantiation in sim_ini_21730 (capri_reference/sets/simini_21730) by tools/build/build_captrd_sets.py; read by CAPTRD's reporting (aggreg_and_report.gms l. 50).",
+   "columns": [
+    {
+     "name": "d0",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "d1",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "d2",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "d0",
+    "d1",
+    "d2"
    ],
    "unique": [],
    "foreign_keys": [],
@@ -34124,7 +34484,267 @@
     "builders": [],
     "checks": [],
     "tests": [
-     "capri_mod/tests/test_lownfeed_2030.py"
+     "capri_mod/tests/test_lownfeed_2030.py",
+     "capri_mod/tests/test_lownfeed_members.py"
+    ]
+   }
+  },
+  "lownfeed_effects_members": {
+   "file": "capri_data/2017/abatement/mitigation/lownfeed_effects_members.csv",
+   "declared_in": "15_abatement.sql",
+   "layout": [],
+   "comment": "CAPRI's low-protein feeding per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53's second stage): each activity's own cut, MaxShare, protein and manure N changes and cost factor; the table lownfeed_effects.csv is their LEVL-weighted aggregate (tools/build/build_lownfeed_effects.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "animal",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "member",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "option",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "tech_param",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "elig_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "d_milk_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "d_ener_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "d_crpr_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "d_drmn_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "d_drmx_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "d_mann_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "cost_floor",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "cost_per_unit",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "relsubs0",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "relsubs1",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "gamma_floor",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "levl_capri",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "herd_per_levl",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "dsav",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "animal",
+    "member",
+    "option"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "region"
+     ],
+     "references": "regional_units",
+     "ref_columns": [
+      "region"
+     ]
+    },
+    {
+     "columns": [
+      "animal"
+     ],
+     "references": "model_activities",
+     "ref_columns": [
+      "code"
+     ]
+    }
+   ],
+   "checks": [
+    "(member IN ('DCOL', 'DCOH', 'SCOW', 'BULL', 'BULH', 'HEIL', 'HEIH', 'HEIR', 'CAMF', 'CAFF', 'CAMR', 'CAFR', 'PIGF', 'SOWS', 'POUF', 'HENS', 'SHGM', 'SHGF'))",
+    "(\"option\" = 'lowNFeed')",
+    "(tech_param = 'ghgTechLowNFeed')",
+    "((elig_share > 0) AND (elig_share <= 1))",
+    "(d_crpr_rel <= 0)",
+    "(d_mann_rel <= 0)",
+    "(cost_floor >= 0)",
+    "(cost_per_unit >= 0)",
+    "(relsubs0 >= 0)",
+    "(relsubs1 > relsubs0)",
+    "(gamma_floor > 0)",
+    "(levl_capri > 0)",
+    "(herd_per_levl > 0)"
+   ],
+   "units": [
+    {
+     "item": "cost_floor",
+     "unit": "U_EuPerHd",
+     "status": "builder",
+     "basis": "EUR per head adopting (cost = max(floor, per unit x parameter)); dsav: CAPRI's cost-saving drop between its two calibration runs"
+    },
+    {
+     "item": "cost_per_unit",
+     "unit": "U_EuPerHd",
+     "status": "builder",
+     "basis": "EUR per head adopting (cost = max(floor, per unit x parameter)); dsav: CAPRI's cost-saving drop between its two calibration runs"
+    },
+    {
+     "item": "d_crpr_rel",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "relative change per unit of the option's parameter"
+    },
+    {
+     "item": "d_drmn_rel",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "relative change per unit of the option's parameter"
+    },
+    {
+     "item": "d_drmx_rel",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "relative change per unit of the option's parameter"
+    },
+    {
+     "item": "d_ener_rel",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "relative change per unit of the option's parameter"
+    },
+    {
+     "item": "d_mann_rel",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "relative change per unit of the option's parameter"
+    },
+    {
+     "item": "d_milk_rel",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "relative change per unit of the option's parameter"
+    },
+    {
+     "item": "dsav",
+     "unit": "U_EuPerHd",
+     "status": "builder",
+     "basis": "EUR per head adopting (cost = max(floor, per unit x parameter)); dsav: CAPRI's cost-saving drop between its two calibration runs"
+    },
+    {
+     "item": "elig_share",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "relative change per unit of the option's parameter"
+    },
+    {
+     "item": "gamma_floor",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "floor of the curvature relative to costParLin"
+    },
+    {
+     "item": "herd_per_levl",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "CAPREG's 2017 HERD / LEVL of the activity: its model heads per CAPRI level unit"
+    },
+    {
+     "item": "levl_capri",
+     "unit": "U_1000hd",
+     "status": "capri",
+     "basis": "CAPRI's 2030 LEVL of the activity (sim_ini_21730 at Y), the weight of the aggregate"
+    },
+    {
+     "item": "relsubs0",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "relative change per unit of the option's parameter"
+    },
+    {
+     "item": "relsubs1",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "relative change per unit of the option's parameter"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_lownfeed_effects",
+    "sources": "$EXPORTS/gd_full.zip; $EXPORTS/res_2_1730greendeal_refdefaulta.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $EXPORTS/scen.zip; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_animExcrProtCorrFact.csv.gz; $REFERENCE/simini/simini_21730/p_animReq.csv.gz; $REFERENCE/simini/simini_21730/p_animReqLit.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/capri_export/DATA2_<CC>.txt; $SOURCES/costsavings/costsavings_ini_21730_jul15.csv; $SOURCES/costsavings/costsavings_max_21730_jul15.csv; $SOURCES/feed_export/pmppar_17<CC>_feedpmp.csv; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/data/loaders.py"
+    ],
+    "builders": [],
+    "checks": [],
+    "tests": [
+     "capri_mod/tests/test_lownfeed_members.py"
     ]
    }
   },
@@ -42248,7 +42868,97 @@
     "builders": [],
     "checks": [],
     "tests": [
-     "capri_mod/tests/test_animal_pmp_units.py"
+     "capri_mod/tests/test_animal_pmp_units.py",
+     "capri_mod/tests/test_cattle_member_pmp.py"
+    ]
+   }
+  },
+  "pmp_capri_2030_cattle_members": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030_cattle_members.csv",
+   "declared_in": "12_supply_pmp.sql",
+   "layout": [],
+   "comment": "CAPRI's 2030 PMP terms of its cattle activities and their 2030 levels per model region (tools/build/build_cattle_member_pmp_2030.py, from the raw set: pmppar_21730<CC>defaulta p_pmpQuadTechn(r, act, T, T), res_2_1730greendeal_refdefaulta dataOut LEVL 2030): the cattle members' QUADRA_ in CAPRI's form (supply.cattle_member_pmp \"capri\"; supply/livestock.py _member_pmp_block)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "animal",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "member",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "q",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "level",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "animal",
+    "member"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "region"
+     ],
+     "references": "regional_units",
+     "ref_columns": [
+      "region"
+     ]
+    }
+   ],
+   "checks": [
+    "(animal IN ('DCOW', 'BULF', 'HFRS', 'CALV'))",
+    "(member IN ('DCOL', 'DCOH', 'BULL', 'BULH', 'HEIL', 'HEIH', 'HEIR', 'CAMF', 'CAMR', 'CAFF', 'CAFR'))",
+    "(q > 0)",
+    "(\"level\" > 0)"
+   ],
+   "units": [
+    {
+     "item": "level",
+     "unit": "U_1000hd",
+     "status": "capri",
+     "basis": "CAPRI's LEVL of the activity at 2030 in its 2030 Green Deal reference (animals produced per year for the fattening activities)"
+    },
+    {
+     "item": "q",
+     "unit": null,
+     "status": "open",
+     "basis": "CAPRI's p_pmpQuadTechn(r, act, \"T\", \"T\") of its 2030 calibration over deflator(2030): 1000 EUR (2017) per (1000 head of CAPRI's level) squared, the coefficient of 0.5 x level^2 in QUADRA_"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_cattle_member_pmp_2030 (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/data/loaders.py"
+    ],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_cattle_member_pmp.py"
     ]
    }
   },
@@ -64938,6 +65648,56 @@
      "name": "dinpo_rel_2030",
      "type": "DOUBLE",
      "not_null": true
+    },
+    {
+     "name": "dbeef_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "dbeef_rel_2030",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "dprod_calves_m_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "dprod_calves_m_rel_2030",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "dprod_calves_f_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "dprod_calves_f_rel_2030",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "dprod_calves_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "dprod_calves_rel_2030",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "duse_cows_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "duse_cows_rel_2030",
+     "type": "DOUBLE",
+     "not_null": true
     }
    ],
    "primary_key": [
@@ -64951,6 +65711,18 @@
    "foreign_keys": [],
    "checks": [],
    "units": [
+    {
+     "item": "dbeef_rel",
+     "unit": null,
+     "status": "open",
+     "basis": "dairy_intensity.dbeef_rel: cull-cow beef (BEEF) per head, low - high over the animal's average (DEP-9's gap G5)"
+    },
+    {
+     "item": "dbeef_rel_2030",
+     "unit": null,
+     "status": "open",
+     "basis": "dairy_intensity.dbeef_rel_2030: the column at CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)"
+    },
     {
      "item": "dcomi_rel",
      "unit": null,
@@ -65060,6 +65832,54 @@
      "basis": "dairy_intensity.dmanp_rel_2030: the column at CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)"
     },
     {
+     "item": "dprod_calves_f_rel",
+     "unit": null,
+     "status": "open",
+     "basis": "dairy_intensity.dprod_calves_f_rel: female calves produced (YCAF) per head, low - high over the animal's average (DEP-9's gap G5b)"
+    },
+    {
+     "item": "dprod_calves_f_rel_2030",
+     "unit": null,
+     "status": "open",
+     "basis": "dairy_intensity.dprod_calves_f_rel_2030: the column at CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)"
+    },
+    {
+     "item": "dprod_calves_m_rel",
+     "unit": null,
+     "status": "open",
+     "basis": "dairy_intensity.dprod_calves_m_rel: male calves produced (YCAM) per head, low - high over the animal's average (DEP-9's gap G5b)"
+    },
+    {
+     "item": "dprod_calves_m_rel_2030",
+     "unit": null,
+     "status": "open",
+     "basis": "dairy_intensity.dprod_calves_m_rel_2030: the column at CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)"
+    },
+    {
+     "item": "dprod_calves_rel",
+     "unit": null,
+     "status": "open",
+     "basis": "dairy_intensity.dprod_calves_rel: calves produced (YCAM + YCAF, the pooled good) per head, low - high over the animal's average (DEP-9's gap G5b)"
+    },
+    {
+     "item": "dprod_calves_rel_2030",
+     "unit": null,
+     "status": "open",
+     "basis": "dairy_intensity.dprod_calves_rel_2030: the column at CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)"
+    },
+    {
+     "item": "duse_cows_rel",
+     "unit": null,
+     "status": "open",
+     "basis": "dairy_intensity.duse_cows_rel: replacement cows used (ICOW) per head, low - high over the animal's average (DEP-9's gap G5b)"
+    },
+    {
+     "item": "duse_cows_rel_2030",
+     "unit": null,
+     "status": "open",
+     "basis": "dairy_intensity.duse_cows_rel_2030: the column at CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)"
+    },
+    {
      "item": "heads_high",
      "unit": null,
      "status": "open",
@@ -65135,6 +65955,8 @@
     "checks": [],
     "tests": [
      "capri_mod/pipeline/tests/test_captrd_dairy_supports.py",
+     "capri_mod/tests/test_cattle_member_pmp.py",
+     "capri_mod/tests/test_dairy_beef_split.py",
      "capri_mod/tests/test_premium_response.py",
      "capri_mod/tests/test_split_inpo.py"
     ]
@@ -76802,13 +77624,13 @@
   }
  ],
  "code_data": {
-  "capri/keep": 1167,
+  "capri/keep": 1173,
   "capri-mod/check": 2,
   "capri-mod/keep": 1,
   "literature/keep": 11,
   "numerical/keep": 45,
   "physical/keep": 17,
-  "technical/keep": 41
+  "technical/keep": 42
  },
  "other_notes": {}
 }

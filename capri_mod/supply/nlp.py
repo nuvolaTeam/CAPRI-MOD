@@ -206,7 +206,7 @@ class NLPBlock:
         # the linear terms' adjustments of the NLP form by CAPRI's category (income I3): the fertiliser cost taken out
         # (the purchases are charged in the fertilisation block) and the emission tax added, per column
         self.ev.nlp_lin_adj = {"fert": _c_in - _c_fert, "tax": np.asarray(c, float) - _c_fert}
-        from capri_mod.supply.supplement_members import supp_members_spec
+        from capri_mod.supply.supplement_members import member_manure_rel, supp_members_spec
         _mrs = self._member_rations_spec(A, labels)
         spec = dict(Q=Q, c=c, A=A, b=b, labels=labels, acts=list(self.acts), rations=rats, fodder=fod, x_base=xb,
                     # the animals' milk for feeding on the output side of its balances, and the balances with CAPRI's
@@ -222,9 +222,11 @@ class NLPBlock:
                     # CAPRI's rations per cattle activity (supply.cattle_member_terms): the members' feeding units
                     member_rations=_mrs,
                     # CAPRI's feed supplements per cattle activity (supply.supplements_per_member, register DEP-53)
-                    supp_members=supp_members_spec(getattr(self.data, "supplement_members", None),
-                                                   getattr(self.ev, "genet_cols", None), _mrs,
-                                                   ghg_cost=lambda k_: self._ghg_cost("genet", k_)),
+                    supp_members=supp_members_spec(
+                        getattr(self.data, "supplement_members", None), getattr(self.ev, "genet_cols", None), _mrs,
+                        ghg_cost=lambda k_: self._ghg_cost("genet", k_), rations=rats,
+                        animal_tab=getattr(self.data, "genetics_effects", None),
+                        mann_rel=member_manure_rel(A, labels, self.acts, _mrs, self.ev.need_row)),
                     npk=npk, drop_labels=drop, cap_rules=self._cap_rules_spec(), ghg_min=ghg_min,
                     land_rent_rows=dict(getattr(self.ev, "land_rent_rows", None) or {}),
                     mix_cols=sorted(int(k_) for k_ in (getattr(self.ev, "mix_cols", None) or {}).values()),

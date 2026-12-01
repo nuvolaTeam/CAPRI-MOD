@@ -48,7 +48,7 @@ _FILE_CATEGORY = {
     "base_areas.csv": "supply", "yields.csv": "supply", "animal_numbers.csv": "supply",
     "cap_premium_activity.csv": "supply", "producer_prices_regional.csv": "supply",
     "livestock_output_coef.csv": "supply", "nutrients_regional.csv": "supply",
-    "livestock_revenue_coef.csv": "supply", "livestock_product_value_coef.csv": "supply", "livestock_product_value_by_market_coef.csv": "supply", "livestock_output_by_product_coef.csv": "supply", "livestock_output_by_product_coef_2030.csv": "supply", "dairy_intensity.csv": "supply", "cattle_intensity.csv": "supply", "genetics_effects.csv": "abatement/mitigation", "lownfeed_effects.csv": "abatement/mitigation", "supplement_effects.csv": "abatement/mitigation", "supplement_effects_members.csv": "abatement/mitigation", "feed_byproducts.csv": "market", "sugar_processing.csv": "market", "processing_yields.csv": "market", "market_prod_grof_2030.csv": "market", "bilateral_flows_{BY}.csv": "market", "bilateral_flows_2030.csv": "market", "bilateral_regions_{BY}.csv": "market", "bilateral_regions_2030.csv": "market", "bilateral_trq_{BY}.csv": "market", "bilateral_trq_2030.csv": "market", "armington_rho.csv": "market", "world_market_baseline.csv": "market", "world_market_baseline_products.csv": "market", "histosol.csv": "environment", "plant_protection_cost.csv": "supply", "techn_mix_2030.csv": "supply", "pesticide_par_2030.csv": "supply", "pesticide_margins_2030.csv": "supply", "price_transmission_2030.csv": "supply", "plant_protection_capri_step_2030.csv": "supply", "input_coefs_2030.csv": "supply", "crop_inputs_2030.csv": "supply", "necr_2030.csv": "supply", "pmp_capri_2030_mix.csv": "supply", "cover_crops.csv": "supply", "winter_cover_share.csv": "supply", "livestock_cost_coef.csv": "supply", "livestock_input_cost.csv": "supply", "livestock_input_cost_2030.csv": "supply", "livestock_output_value_coef.csv": "supply", "livestock_premium_coef.csv": "supply", "capri_level_ratio.csv": "supply", "livestock_units.csv": "supply", "land_rents_{BY}.csv": "supply", "land_rents_2030.csv": "supply", "labour_coef.csv": "supply", "set_aside_split.csv": "supply",
+    "livestock_revenue_coef.csv": "supply", "livestock_product_value_coef.csv": "supply", "livestock_product_value_by_market_coef.csv": "supply", "livestock_output_by_product_coef.csv": "supply", "livestock_output_by_product_coef_2030.csv": "supply", "dairy_intensity.csv": "supply", "cattle_intensity.csv": "supply", "genetics_effects.csv": "abatement/mitigation", "lownfeed_effects.csv": "abatement/mitigation", "supplement_effects.csv": "abatement/mitigation", "supplement_effects_members.csv": "abatement/mitigation", "lownfeed_effects_members.csv": "abatement/mitigation", "feed_byproducts.csv": "market", "sugar_processing.csv": "market", "processing_yields.csv": "market", "market_prod_grof_2030.csv": "market", "bilateral_flows_{BY}.csv": "market", "bilateral_flows_2030.csv": "market", "bilateral_regions_{BY}.csv": "market", "bilateral_regions_2030.csv": "market", "bilateral_trq_{BY}.csv": "market", "bilateral_trq_2030.csv": "market", "armington_rho.csv": "market", "world_market_baseline.csv": "market", "world_market_baseline_products.csv": "market", "histosol.csv": "environment", "plant_protection_cost.csv": "supply", "techn_mix_2030.csv": "supply", "pesticide_par_2030.csv": "supply", "pesticide_margins_2030.csv": "supply", "price_transmission_2030.csv": "supply", "plant_protection_capri_step_2030.csv": "supply", "input_coefs_2030.csv": "supply", "crop_inputs_2030.csv": "supply", "necr_2030.csv": "supply", "pmp_capri_2030_mix.csv": "supply", "cover_crops.csv": "supply", "winter_cover_share.csv": "supply", "livestock_cost_coef.csv": "supply", "livestock_input_cost.csv": "supply", "livestock_input_cost_2030.csv": "supply", "livestock_output_value_coef.csv": "supply", "livestock_premium_coef.csv": "supply", "capri_level_ratio.csv": "supply", "livestock_units.csv": "supply", "land_rents_{BY}.csv": "supply", "land_rents_2030.csv": "supply", "labour_coef.csv": "supply", "set_aside_split.csv": "supply",
     "livestock_feed_coef.csv": "feed",
     "eu_cake_feed_bas.csv": "market",
     "biofuel_feedstock_{BY}.csv": "market", "biofuel_use_share_{BY}.csv": "market", "biofuel_market_{BY}.csv": "market", "biofuel_feedstock_2030.csv": "market", "biofuel_use_share_2030.csv": "market", "biofuel_market_2030.csv": "market", "crushing_parameters_{BY}.csv": "market", "crushing_parameters_2030.csv": "market", "feed_bulks_eu.csv": "market", "feed_bulks_eu_share.csv": "market", "dairy_processing.csv": "market",
@@ -89,7 +89,7 @@ _FILE_CATEGORY = {
     "pmp_recipe_2030.csv": "supply", "pmp_recipe_2030_animals.csv": "supply",
     "pmp_recipe_{BY}.csv": "supply", "pmp_recipe_{BY}_animals.csv": "supply",
     "pmp_capri_2030_animals_members.csv": "supply", "pmp_recipe_2030_animals_members.csv": "supply",
-    "pmp_recipe_{BY}_animals_members.csv": "supply",
+    "pmp_recipe_{BY}_animals_members.csv": "supply", "pmp_capri_2030_cattle_members.csv": "supply",
     "pmp_own_price_elasticities.csv": "supply",
     "producer_prices.csv": "market", "world_prices.csv": "market",
     "cap_payments.csv": "policy", "crop_premium.csv": "supply",
@@ -521,6 +521,17 @@ def _load_pmp_capri_2030(d: Path, stem: str = "pmp_capri_2030"):
     return out
 
 
+def _load_cattle_member_pmp(f: Path):
+    """{region: {model animal: {CAPRI activity: (q, level)}}} of pmp_capri_2030_cattle_members.csv, or None without
+    the file."""
+    if not f.exists():
+        return None
+    out: Dict[str, dict] = {}
+    for r, a, m, q, lv in read_input(f)[["region", "animal", "member", "q", "level"]].itertuples(index=False):
+        out.setdefault(str(r), {}).setdefault(str(a), {})[str(m)] = (float(q), float(lv))
+    return out
+
+
 def _only_run_units(data: dict) -> dict:
     """data without the regional units outside the run (definitions.in_run): rows of a table indexed by region (the
     index's first level) or with a region column, keys of a dict keyed by region, one level of nesting deep
@@ -649,15 +660,20 @@ def load_all_data(data_dir: Optional[Path] = None, validate: bool = False,
             (lambda *ts: (lambda xs: pd.concat(xs) if xs else None)([t for t in ts if t is not None]))(
                 _load_optional_csv(data_dir, "genetics_effects.csv"), _load_optional_csv(data_dir, "lownfeed_effects.csv"),
                 _load_optional_csv(data_dir, "supplement_effects.csv"))),
-        # the feed supplements per CAPRI activity of the model animal (register DEP-53; tools/build/
-        # build_supplement_effects.py): {region: {(animal, option): {member: Series per unit of tech_param}}}
+        # the feed supplements and the low-N feed per CAPRI activity of the model animal (register DEP-53; tools/build/
+        # build_supplement_effects.py, build_lownfeed_effects.py): {region: {(animal, option): {member: Series per unit
+        # of tech_param}}}; the low-N feed's rows without the supplements' columns (ch4ent_rel, shr_of_dm, dm_intake,
+        # param_switch: NaN, read as 0)
         "supplement_members_unit": (lambda df: None if df is None else {
             r: {k: {row["member"]: pd.concat([
                         row.drop(["animal", "option", "member", "tech_param"], errors="ignore").astype(float),
                         pd.Series({"tech_param": row["tech_param"]}, dtype=object)])
                     for _, row in g2.iterrows()}
                 for k, g2 in grp.groupby(["animal", "option"])}
-            for r, grp in df.groupby(level=0)})(_load_optional_csv(data_dir, "supplement_effects_members.csv")),
+            for r, grp in df.groupby(level=0)})(
+            (lambda *ts: (lambda xs: pd.concat(xs) if xs else None)([t for t in ts if t is not None]))(
+                _load_optional_csv(data_dir, "supplement_effects_members.csv"),
+                _load_optional_csv(data_dir, "lownfeed_effects_members.csv"))),
         # CAPRI's two dairy activities, DCOL and DCOH (tools/build/build_dairy_intensity.py)
         "dairy_intensity": (lambda df: df.drop(columns=[c for c in df.columns if c == "capri_region" or c.startswith("q_source")])
                             if df is not None else None)(_load_optional_csv(data_dir, "dairy_intensity.csv")),
@@ -758,6 +774,11 @@ def load_all_data(data_dir: Optional[Path] = None, validate: bool = False,
         # KNOWN_ISSUES K61): {region: {(act_i, act_j): g}}, g in EUR/ha per 100% change of the levels
         # and of the animals' herds (tools/build/build_animal_pmp_capri_2030.py, pmp_capri_2030_animals.csv: diagonal only)
         "pmp_capri_2030": _load_pmp_capri_2030(_year_dir(data_dir, 2030, by) / "supply"),
+        # CAPRI's 2030 PMP terms of its cattle activities and their 2030 levels (tools/build/
+        # build_cattle_member_pmp_2030.py), for the cattle members' QUADRA_ in CAPRI's form (livestock.py,
+        # supply.cattle_member_pmp): {region: {model animal: {CAPRI activity: (q, level)}}}
+        "pmp_capri_2030_cattle_members": _load_cattle_member_pmp(
+            _year_dir(data_dir, 2030, by) / "supply" / "pmp_capri_2030_cattle_members.csv"),
         # capri-mod's own terms with CAPRI's recipe (tools/build/build_pmp_recipe.py; SupplyModule.pmp_source "recipe")
         "pmp_recipe": {y: _load_pmp_capri_2030(_year_dir(data_dir, y, by) / "supply", f"pmp_recipe_{y}") for y in (int(by), 2030)},
         # Regional fodder balances (docs/FODDER_BALANCE.md)

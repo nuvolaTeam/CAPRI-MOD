@@ -5,8 +5,8 @@ Data: tools/build/build_n_leaching.py (n_leaching_region.csv), fertiliser option
 
 CAPRI's LEACHN_ (with its first factor LEACHN_B1) and AMMOAGG_ are in
 capri_mod/supply/equations/supply_model/n_flow.py (until 19 November 2026 here and in the accounts), with their
-departures: B2 held at CAPRI's Green Deal 'ini' reference (REGISTERED) and the sign of the application options'
-leaching effect (CAPRI-ERROR-FIX FIX-2, the setting environment.ammapp_sign). This module keeps the data (load,
+departures: B2 held at CAPRI's Green Deal 'ini' reference (REGISTERED); the application options' leaching effect in
+CAPRI's form since 30 November 2026 (KNOWN_ISSUES K238; the setting environment.ammapp_sign). This module keeps the data (load,
 capri_region), the share for a CAPRI region (share), the fertiliser options' effect (fert_effect, ghgMiti.gms) and
 the accounts' allocation to the crops (crop_n, gases.gms).
 
@@ -29,8 +29,9 @@ from capri_mod.supply.equations.supply_model.n_flow import LEACHN_, LEACHN_B1
 
 # EF5 and winter cover's reduction of the leaching factor (envind/cover_crops.gms l. 402) are the parameters
 # EF5_LEACHING_N2O and WINTERCOV_NO3_REDUCTION (one parameter with n_cascade's runoff effect)
-# the sign of the application losses: the setting environment.ammapp_sign, "consistent" (- agg, as RUNSURFN_; default)
-# or "capri" (CAPRI's code: + agg)
+# the application options' term: the setting environment.ammapp_sign, "capri" (CAPRI's code: - nmanSh x agg inside the
+# manure bracket; the default since 30 November 2026, KNOWN_ISSUES K238) or "consistent" (- agg, the form of 20 October
+# - 30 November 2026)
 APPL = ("AmmAppLE", "AmmAppHE")   # APPLN_'s terms, as n_flow.APPL_TECHS (checked against MitiTechAmm)
 
 _REG = {}

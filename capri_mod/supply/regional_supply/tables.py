@@ -234,6 +234,9 @@ class RegionData:
     # tools/build/build_livestock_output_coef.py. Used for gross_output in place of
     # YILD, which for breeding and suckler activities is not a marketed product.
     livestock_output_coef: Optional[pd.Series] = None
+    #: the same by CAPRI final product, 'ACT.PRODUCT' (livestock_output_by_product_coef; sums to
+    #: livestock_output_coef): the intensity splits' output change by product (DCOW's milk and cull-cow beef)
+    livestock_output_by_product: Optional[pd.Series] = None
 
     #: Market revenue per head for livestock, EUR/head, from CAPRI's MREV.
     #: Used instead of price x YILD, which for breeding and suckler activities
@@ -256,6 +259,9 @@ class RegionData:
     genetics_effects: Optional[dict] = None
     #: the feed supplements per CAPRI activity (register DEP-53): {(animal, option): {member: Series}}
     supplement_members: Optional[dict] = None
+    #: CAPRI's 2030 PMP terms and levels of its cattle activities {model animal: {CAPRI activity: (q, level)}}
+    #: (pmp_capri_2030_cattle_members.csv; the cattle members' QUADRA_ in CAPRI's form, livestock.py)
+    cattle_member_pmp: Optional[dict] = None
     #: CAPRI's histosols: organic-soil shares, emission factors, fallowing cost terms
     histosol: Optional[pd.Series] = None
     #: CAPRI's atmospheric deposition per ha, p_nitrBalance(AtmDep) (kg N/ha, n_deposition_regional.csv): the MANN of

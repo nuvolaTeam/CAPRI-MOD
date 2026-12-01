@@ -1,13 +1,13 @@
 # capmod/define_inputs.gms
 
-Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/capmod/define_inputs.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 8 quoted blocks, 0 of them equations; 2 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
+Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/capmod/define_inputs.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 8 quoted blocks, 0 of them equations; 3 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
 
 | CAPRI's lines | CAPRI's name | CAPRI-MOD | Status |
 |---|---|---|---|
 | [64-66](#e1) | `TF_I` | `capri_mod.supply.equations.define_inputs.TF_I_trend` | ported |
 | [66](#e2) | `TF_I` | `capri_mod.supply.equations.define_inputs.TF_I` | ported |
 | [80-82](#e3) | `p_yieldGrowth` | `capri_mod.supply.equations.define_inputs.p_yieldGrowth` | ported |
-| [80-82](#e4) | `p_yieldGrowth` | `capri_mod.supply.equations.fertned.O_HP_yieldGrowth` | not stated |
+| [80-82](#e4) | `p_yieldGrowth` | `capri_mod.supply.equations.fertned.O_HP_yieldGrowth` | departure |
 | [107-112](#e5) | `p_dataCopy` | `capri_mod.supply.equations.define_inputs.DATA_IY_Y` | ported |
 | [108-112](#e6) | `p_dataCopy` | `capri_mod.coupling.equations.calc_inc_indic.DATA_TOIN_Y` | departure |
 | [131-135](#e7) | `DATA` | `capri_mod.supply.equations.greendeal.conventional_io.pest_change_factor_greendeal` | ported |
@@ -80,7 +80,7 @@ DATA(RS,%pacts%,"O_HP","Y") $ p_yieldGrowth(RS,%pacts%)
      = p_dataCopy(RS,%pacts%,"O_HP","BAS") * p_yieldGrowth(RS,%pacts%);
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: in form: the base is the simulation year's O_HP at CAPRI's 2030 reference yield, not the base period's; the same O_HP where CAPRI's O_HP at BAS equals the main output's yield, as it does in all 7,312 region x crop rows with a base level (the docstring above).
 
 <a id="e5"></a>
 ## p_dataCopy (l. 107-112)

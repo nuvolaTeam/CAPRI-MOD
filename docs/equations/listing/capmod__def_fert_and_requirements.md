@@ -4,7 +4,7 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 
 | CAPRI's lines | CAPRI's name | CAPRI-MOD | Status |
 |---|---|---|---|
-| [126](#e1) | `DATA` | `capri_mod.supply.equations.fertned.O_HP` | not stated |
+| [126](#e1) | `DATA` | `capri_mod.supply.equations.fertned.O_HP` | ported |
 
 <a id="e1"></a>
 ## DATA (l. 126)
@@ -15,4 +15,4 @@ CAPRI-MOD: `capri_mod/supply/equations/fertned.py`, `O_HP`: The crop's main-outp
 DATA(RS,MCACT,"O_HP","Y") $ DATA(RS,MCACT,"LEVL","Y")  = 0;
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none: the simulation year's form (O_HP zeroed by def_fert_and_requirements.gms l. 126 and rebuilt from the year's yield).

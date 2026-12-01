@@ -6,16 +6,17 @@ from __future__ import annotations
 
 
 
-def V_EstV_INHA(bast, basm, n_bast, n_bas):
+def V_EstV_INHA(bast, basm, n_bast, n_bas, as_coded=False):
     r"""V_EstV.LO and .UP of a food intake: 2% a year around BAST, else BASM.
 
     bast, basm: p_data(., "INHA", w, "BAST" / "BASM"); n_bast, n_bas: OrdT(ExanteT) - OrdT("BAST") and -
-    OrdT("BAS"). Returns (lo, up).
+    OrdT("BAS"); as_coded: CAPRI's statement as GAMS reads it (setting captrd.inha_bounds_as_coded). Returns (lo, up).
 
     As GAMS reads the statement, the second $ conditions the exponent only (it binds to the operand before it), so
     where BAST exists the second term is BASM x 0.98^0 = BASM: the bounds are BAST x 0.98^n + BASM and BAST x 1.02^n
-    + BASM, about twice the intended ones. Kept as coded: CAPTRD's stored bounds show it in every country and year
-    (CAPRI-ERROR, not fixed: the bounds CAPTRD then widens are these).
+    + BASM, about twice the intended ones; CAPTRD's stored bounds show it in every country and year. as_coded False
+    (FIX-11, the default since 30 November 2026): each term conditioned as a whole, BAST x 0.98^n where BAST exists,
+    else BASM x 0.98^m, as the foodSh bounds of the same file write it with parentheses (l. 284-292).
 
     CAPRI's GAMS (captrd/fix_est.gms l. 269-279):
 
@@ -31,8 +32,10 @@ def V_EstV_INHA(bast, basm, n_bast, n_bas):
                 = p_data(Rest,"INHA",S_RowsEst,"BAST") * 1.02**(OrdT(ExanteT)-OrdT("BAST")) $ (    p_data(Rest,"INHA",S_RowsEst,"BAST") )
                 + p_data(Rest,"INHA",S_RowsEst,"BASM") * 1.02**(OrdT(ExanteT)-OrdT("BAS"))  $ (not p_data(Rest,"INHA",S_RowsEst,"BAST") );
 
-    none (CAPRI's reading of the $, above); p_globiomTightLink is empty (l. 261-264 sets nothing); the domain condition in
-    the caller (estimate_bounds.bounds)."""
+    Departures from CAPRI: FIX-11 by default (above; as_coded True reproduces GAMS's reading); p_globiomTightLink is
+    empty (l. 261-264 sets nothing); the domain condition in the caller (estimate_bounds.bounds)."""
+    if not as_coded:
+        return (bast * 0.98 ** n_bast, bast * 1.02 ** n_bast) if bast else (basm * 0.98 ** n_bas, basm * 1.02 ** n_bas)
     e2 = 0 if bast else n_bas
     lo = (bast * 0.98 ** n_bast if bast else 0.0) + basm * 0.98 ** e2
     up = (bast * 1.02 ** n_bast if bast else 0.0) + basm * 1.02 ** e2

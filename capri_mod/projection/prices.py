@@ -318,7 +318,7 @@ def ration_bulk_price_index(ratio: Dict) -> Dict:
     1 / 1.2772 = 0.783; Norway's trend has the bulks' prices. A bulk without a row keeps its 2017 price (the rations'
     default factor 1). The scenarios move it from there: coupling/feed.py, CAPRI's arm/set_prices.gms. In our view
     CAPRI's 2030 bulk prices are an artefact of its trend step (the bulks' ingredients' prices rise, theirs do not),
-    followed as CAPRI's form (docs/DEPARTURES_FROM_CAPRI.md, KNOWN_ISSUES K197)."""
+    followed as CAPRI's form (docs/dev/DEPARTURES_FROM_CAPRI.md, KNOWN_ISSUES K197)."""
     out = {}
     for (ms2, prod), x in ratio.items():
         if prod in FEED_BULKS and x:

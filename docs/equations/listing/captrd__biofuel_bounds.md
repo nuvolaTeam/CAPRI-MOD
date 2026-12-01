@@ -1,10 +1,10 @@
 # captrd/biofuel_bounds.gms
 
-Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/captrd/biofuel_bounds.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 8 quoted blocks, 0 of them equations; 0 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
+Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/captrd/biofuel_bounds.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 8 quoted blocks, 0 of them equations; 1 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
 
 | CAPRI's lines | CAPRI's name | CAPRI-MOD | Status |
 |---|---|---|---|
-| [19-24](#e1) | `V_EstV_PRCB` | `capri_mod.pipeline.captrd.equations.biofuel_bounds.V_EstV_PRCB` | not stated |
+| [19-24](#e1) | `V_EstV_PRCB` | `capri_mod.pipeline.captrd.equations.biofuel_bounds.V_EstV_PRCB` | departure |
 | [27-28](#e2) | `V_EstV_BIOF_bioStock` | `capri_mod.pipeline.captrd.equations.biofuel_bounds.V_EstV_BIOF_bioStock` | ported |
 | [31](#e3) | `V_EstV_lo_BIOF_SUGA` | `capri_mod.pipeline.captrd.equations.biofuel_bounds.V_EstV_lo_BIOF_SUGA` | ported |
 | [34-45](#e4) | `V_EstV_SECO_BIOF` | `capri_mod.pipeline.captrd.equations.biofuel_bounds.V_EstV_SECO_BIOF` | ported |
@@ -27,7 +27,7 @@ V_EstV.L(REST,"PRCBY",bioStock,exAnte)     $ (P_DATA(Rest,"PRCBY",bioStock,"nObs
 V_EstV.UP(REST,"PRCBY",bioStock,exAnte)    $ (P_DATA(Rest,"PRCBY",bioStock,"nObs") ) = P_Result(Rest,"PRCBY",bioStock,Exante,"SUPPORT") * 1;
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: the levels V_EstV.L CAPRI sets alongside (l. 20, 23) are the start point's, not set here; the domain condition in the caller (estimate_bounds._biofuel).
 
 <a id="e2"></a>
 ## V_EstV_BIOF_bioStock (l. 27-28)

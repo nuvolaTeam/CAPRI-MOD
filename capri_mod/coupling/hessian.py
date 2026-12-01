@@ -229,7 +229,11 @@ class HessianBlock:
                         # 30 November 2026: fertiliser timing on manure off (supply.fert_timing_manure; on, the
                         # default, the code's fingerprint marks it)
                         + ((("fert-timing-manure", "off"),)
-                           if not bool(_settings().get("supply.fert_timing_manure")) else ()))
+                           if not bool(_settings().get("supply.fert_timing_manure")) else ())
+                        # 1 December 2026 (DEP-9's G1): the cattle members' PMP block in CAPRI's form ("capri", the
+                        # default, has the key part; "schur" the key of before)
+                        + ((("cattle-member-pmp", "capri"),)
+                           if str(_settings().get("supply.cattle_member_pmp")) == "capri" else ()))
                    # at a scenario's state (market.hessian_scenario_iter): its young-animal and member-state milk
                    # prices too (a baseline's key is unchanged)
                    + (repr((sorted((getattr(sm.seen, "yani_price_ratio", None) or {}).items()),

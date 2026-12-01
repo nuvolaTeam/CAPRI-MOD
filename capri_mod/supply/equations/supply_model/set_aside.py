@@ -28,6 +28,10 @@ def e_setaLandscape(n, acts_idx, setaFallow, floor):
         e_setaLandscape(RUNR) $ ((%data%(RUNR,"FALL","FLOOR","Y") gt eps))..
             SUM((setaFallow,A) $ p_technFact(RUNR,setaFallow,"LEVL",A), v_actLevl(RUNR,setaFallow,A))
                 =G= %data%(RUNR,"FALL","FLOOR","Y");
+
+    Departures from CAPRI: the row is written whenever a set-aside requirement is set, also with a zero floor, where
+    CAPRI writes it only above eps (with a zero floor it reads -x <= 0, which the columns' bounds hold anyway); the row
+    in the upper-bound form.
     """
     row = np.zeros(n)
     for a in setaFallow:
@@ -54,6 +58,10 @@ def idleHisto_(width, land_cols, maxshare, share, H):
                    *( v_landshare(RUNR,"GRAS") $ (    sameas(idlHisAct,"iHisGr"))
                     + 1                        $ (not sameas(idlHisAct,"iHisGr")) )
                    ;
+
+    Departures from CAPRI: in form: the model's column is the idled area itself, so CAPRI's equality with the share
+    v_Miti in [0, MaxShare] becomes the area at most MaxShare x share x the land (the same feasible areas; the share is
+    not used elsewhere), with a band of 1e-9; without the land market on the base area.
     """
     up = np.zeros(width); up[-1] = 1.0
     if land_cols:

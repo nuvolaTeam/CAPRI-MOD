@@ -10,7 +10,7 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 | [59-61](#e4) | `DATA` | `capri_mod.market.equations.set_prices.DATA_UVAG_DWHE_Y` | ported |
 | [81-84](#e5) | `DATA` | `capri_mod.market.equations.set_prices.DATA_UVAG_PARI_Y` | ported |
 | [88-89](#e6) | `DATA` | `capri_mod.market.equations.set_prices.DATA_UVAG_OLIV_Y` | ported |
-| [376-377](#e7) | `DATA` | `capri_mod.market.equations.set_prices.DATA_UVAG_FEED_TRD_Y` | not stated |
+| [376-377](#e7) | `DATA` | `capri_mod.market.equations.set_prices.DATA_UVAG_FEED_TRD_Y` | ported |
 
 <a id="e1"></a>
 ## DATA (l. 44-47)
@@ -134,4 +134,4 @@ CAPRI-MOD: `capri_mod/market/equations/set_prices.py`, `DATA_UVAG_FEED_TRD_Y`: D
                * MIN(1,DATA(RMSSUP,"FOOD",FEED_TRD,"TRD")/DATA(RMSSUP,"GROF",FEED_TRD,"TRD")) ]
 ```
 
-Departures from CAPRI: not stated in the docstring.
+Departures from CAPRI: none.

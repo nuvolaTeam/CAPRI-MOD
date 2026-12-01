@@ -286,9 +286,9 @@ def V_EstV_up_TWIN(ms, basm):
            v_estV.UP("AT000000","TWIN","LEVL",RESY) $ REST("AT000000")  =  p_data("AT000000","TWIN","LEVL","BASM") +  0.737;
            v_estV.UP("PT000000","TWIN","LEVL",RESY) $ REST("PT000000")  =  p_data("PT000000","TWIN","LEVL","BASM") +  3.760;
 
-    BL400000's line (l. 519, a region of Belgium as its own Rest) is not ported: the port bounds member states and the
-    regions of the NUTS 2 estimation by their own codes, so BL400000 would take it as a region (none of the reference's
-    regions is BL400000); the years RESY, the simulation years, are the caller's."""
+    Departures from CAPRI: BL400000's line (l. 519, a region of Belgium as its own Rest) is not ported: the port bounds
+    member states and the regions of the NUTS 2 estimation by their own codes, so BL400000 would take it as a region
+    (none of the reference's regions is BL400000); the years RESY, the simulation years, are the caller's."""
     rights = {"DE000000": 1.534, "EL000000": 1.098, "ES000000": 17.355, "FR000000": 13.565, "IT000000": 12.933,
               "BL000000": 0.018, "AT000000": 0.737, "PT000000": 3.760}
     if ms not in rights:
@@ -322,7 +322,8 @@ def V_EstV_fx_young_animals():
            v_estV.FX(Rest,FIX_YAO,OYANI,Exante) $ (p_data(Rest,FIX_YAO,"LEVL","nObs") $ PACT_TO_O(FIX_YAO,OYANI)) = 1000;
            p_data(Rest,FIX_YAO,OYANI,"nObs")    $ (p_data(Rest,FIX_YAO,"LEVL","nObs") $ PACT_TO_O(FIX_YAO,OYANI)) = 1;
 
-    the nObs flags CAPRI sets alongside (l. 535, 538) are not set here: the bounds do not change the data."""
+    Departures from CAPRI: the nObs flags CAPRI sets alongside (l. 535, 538) are not set here: the bounds do not change
+    the data."""
     return 1000.0
 
 

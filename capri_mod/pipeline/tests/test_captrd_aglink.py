@@ -49,7 +49,7 @@ def dgagri():
     dens = pd.read_parquet(f"{src}p_density.parquet").set_index("fuel").value.astype(float).to_dict()
     oil = pd.read_parquet(f"{src}p_oilEqu.parquet").set_index("fuel").value.astype(float).to_dict()
     dg, p, _ = A.run(SP / "aglink2023dgAgri_oriEUdata", SP / "AGLINK2019dgagri_oridata",
-                     REFERENCE / "sets" / "simini_21730", pdata, dens, oil)
+                     REFERENCE / "sets" / "simini_21730", pdata, dens, oil, keep=_STAGE)
     _STAGE["p_aglink"] = p                       # p_aglink with p_BFyld (fixture aglink_p)
     return dg
 

@@ -4368,8 +4368,9 @@ def test_n_leaching_follows_capri():
     Deal reference with endogenous technologies, its realised leaching share (LEACHI / SURSOI) and its cascade, the
     formula gives CAPRI's crop N2OLEA (UAAR N2OLEA x UAA) within 6% for DE11, NL22, PL22 and DK: CAPRI sums it crop by
     crop (p_share_NMAN, crop MANN, NRET x BioFix), the check from regional totals (CRESID + ATMOSD, BIOFIX). At the
-    initial shares the share is CAPRI's own; the application options act with the sign of CAPRI's data (the user's
-    decision; CAPRI's code adds them, the setting environment.ammapp_sign = "capri")."""
+    initial shares the share is CAPRI's own; the application options act as CAPRI's code writes them, inside the manure
+    bracket of LEACHN_ (KNOWN_ISSUES K238; the form of 20 October - 30 November 2026 is environment.ammapp_sign
+    "consistent")."""
     import csv
     from collections import defaultdict
     from pathlib import Path
@@ -4406,12 +4407,14 @@ def test_n_leaching_follows_capri():
         capri = x["UAAR_N2OLEA"] * x["UAAR_LEVL"] / 1000.0
         assert abs(model / capri - 1.0) < 0.06, (reg, model, capri)
     assert abs(nl.fert_effect(0.5, 0.1) - (1 - 0.5 * 1.1)) < 1e-12
-    # low-emission application raises leaching (CAPRI's data, agg < 0): the share rises with it by default; CAPRI's
-    # code ('+ v_ammoAppLeaAgg') lowers it
+    # low-emission application raises leaching (CAPRI's data, agg < 0), by nmanSh x its effect as CAPRI's LEACHN_
+    # writes it (- v_nmanInputSh x (... + v_ammoAppLeaAgg), supply_model.gms l. 3409-3413); the earlier form
+    # ("consistent") took the effect unweighted
     from capri_mod import settings as S
-    assert S.current().get("environment.ammapp_sign") == "consistent" and nl.b1(agg=-0.1) > 1.0
-    with S.override({"environment.ammapp_sign": "capri"}):
-        assert nl.b1(agg=-0.1) < 1.0
+    assert S.current().get("environment.ammapp_sign") == "capri"
+    assert abs(nl.b1(agg=-0.1, nman_sh=0.4) - (1.0 + 0.04)) < 1e-15 and nl.b1(agg=-0.1) == 1.0
+    with S.override({"environment.ammapp_sign": "consistent"}):
+        assert abs(nl.b1(agg=-0.1, nman_sh=0.4) - 1.1) < 1e-15
 
 
 @pytest.mark.slow

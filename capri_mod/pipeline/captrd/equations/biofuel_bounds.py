@@ -24,8 +24,8 @@ def V_EstV_PRCB(c, support):
            V_EstV.L(REST,"PRCBY",bioStock,exAnte)     $ (P_DATA(Rest,"PRCBY",bioStock,"nObs") ) = P_Result(Rest,"PRCBY",bioStock,Exante,"SUPPORT") * 1;
            V_EstV.UP(REST,"PRCBY",bioStock,exAnte)    $ (P_DATA(Rest,"PRCBY",bioStock,"nObs") ) = P_Result(Rest,"PRCBY",bioStock,Exante,"SUPPORT") * 1;
 
-    the levels V_EstV.L CAPRI sets alongside (l. 20, 23) are the start point's, not set here; the domain condition in the
-    caller (estimate_bounds._biofuel)."""
+    Departures from CAPRI: the levels V_EstV.L CAPRI sets alongside (l. 20, 23) are the start point's, not set here; the
+    domain condition in the caller (estimate_bounds._biofuel)."""
     if c == "PRCB":
         return support * 0.999, support * 1.001
     return support, support

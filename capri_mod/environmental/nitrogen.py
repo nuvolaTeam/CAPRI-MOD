@@ -965,7 +965,9 @@ class NitrogenBlock:
 
         # LEACHN_'s first factor with AMMOAGG_'s v_ammoAppLeaAgg, now and at CAPRI's initial shares (n_flow.py)
         b_now = _nf.LEACHN_B1(wc1, _nf.AMMOAGG_(an1), nmin_sh, nman_sh, s_ni * e_slea, man_mlea)
-        b_ini = _nf.LEACHN_B1(wc0, _nf.AMMOAGG_(an0))
+        # (at CAPRI's initial shares with the current input shares, as B2 below: CAPRI's agg is weighted by nmanSh,
+        # K238)
+        b_ini = _nf.LEACHN_B1(wc0, _nf.AMMOAGG_(an0), nmin_sh, nman_sh)
         L = _nl.share(rs, b_now, b_ini)
         if L is None:
             return None

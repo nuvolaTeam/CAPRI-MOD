@@ -214,7 +214,7 @@ def render(raw: list) -> dict:
          f"pages of the book (../README.md) take one block each, with the mathematics and both models' values; this "
          f"listing is the complete inventory behind them.", "",
          "Status: *ported* where the docstring states no departure, *departure* where it states one (the text is on the "
-         "page; the register docs/CAPRI_DEPARTURES_REGISTER.md lists the departures by number), *the module's* or "
+         "page; the register, CAPRI_DEPARTURES_REGISTER.md in the private repository at docs/dev/, lists the departures by number), *the module's* or "
          "*the module's: none* where the function's docstring states none and its module's docstring states them for "
          "the block (the market model's and the supply model's equations keep them there), *not stated* where the "
          "docstring has no \"Departures from CAPRI:\" line (its quote is checked all the same).", ""]

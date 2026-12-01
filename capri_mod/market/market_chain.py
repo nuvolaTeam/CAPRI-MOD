@@ -622,6 +622,9 @@ def _ipopt_opts(tol, max_iter, confirm=False) -> dict:
         opts.update({"ipopt.output_file": of_, "ipopt.file_print_level": 5,
                      "ipopt.print_timing_statistics": "yes"})
     if ils == "mumps":
+        if str(st.get("supply.nlp_ipopt_library") or "").strip():
+            raise ValueError("market.ipopt_linear_solver \"mumps\": supply.nlp_ipopt_library is an IPOPT without MUMPS "
+                             "(tools/solvers/build_ipopt_spral_omp.py, build_ipopt_pardiso_mkl.py)")
         opts.update({"ipopt.mumps_pivot_order": int(st.get("market.mumps_pivot_order")), "ipopt.mumps_mem_percent": 100})
     elif ils == "spral":
         # SPRAL (BSD, in CasADi's IPOPT; it needs OMP_CANCELLATION=TRUE and OMP_PROC_BIND=TRUE in the environment)
@@ -630,9 +633,21 @@ def _ipopt_opts(tol, max_iter, confirm=False) -> dict:
         lib = str(st.get("market.hsl_library"))
         if lib:
             opts["ipopt.hsllib"] = lib              # else IPOPT looks for libhsl / libcoinhsl on the library path
+    elif ils == "pardisomkl":
+        # Intel MKL's PARDISO, in an IPOPT built against MKL (supply.nlp_ipopt_library,
+        # tools/solvers/build_ipopt_pardiso_mkl.py): CasADi's IPOPT has no MKL
+        if not str(st.get("supply.nlp_ipopt_library") or "").strip():
+            raise ValueError("market.ipopt_linear_solver \"pardisomkl\" needs an IPOPT built with MKL: "
+                             "supply.nlp_ipopt_library (tools/solvers/build_ipopt_pardiso_mkl.py)")
     else:
-        raise ValueError(f"market.ipopt_linear_solver: {ils!r} (\"mumps\", \"spral\" or an HSL solver: ma27, ma57, "
-                         "ma77, ma86, ma97)")
+        raise ValueError(f"market.ipopt_linear_solver: {ils!r} (\"mumps\", \"spral\", \"pardisomkl\" or an HSL "
+                         "solver: ma27, ma57, ma77, ma86, ma97)")
+    lib_ = str(st.get("supply.nlp_ipopt_library") or "").strip()
+    if lib_:
+        # the IPOPT library of the run (supply.nlp_ipopt_library), loaded before the process's first IPOPT solve:
+        # the market's solves use the one IPOPT of the process (capri_mod/utils/ipopt_library.py)
+        from capri_mod.utils import ipopt_library as _il
+        _il.ensure_loaded(lib_)
     return opts
 
 

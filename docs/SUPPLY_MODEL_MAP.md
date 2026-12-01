@@ -124,7 +124,7 @@ against CAPRI's code are in README section 10.2c. In terms of this map, the ones
 their data:
 1. PMP and land-market matrices: capri-mod's calibration, not CAPRI's p_pmpQuad* values (decision 5a.5). Superseded on
    22 October 2026: CAPRI's own 2030 terms are the default (`supply.pmp_source = "capri2030"`, K61; the recipe terms an
-   option). The current list: docs/CAPRI_DEPARTURES_REGISTER.md.
+   option). The current list: docs/dev/CAPRI_DEPARTURES_REGISTER.md.
 2. SUPBAL_/INPANI_: no balances for sales and young animals in the regional problem (values per unit).
 3. One need multiplier per region and nutrient in NUTNED_.
 4. LUC solved after the regional model.
