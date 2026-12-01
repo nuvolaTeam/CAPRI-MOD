@@ -23,6 +23,12 @@ territory groups and the member state's remainder as the other per-head coeffici
     each input I of IobjCont   DATA(BAS) x (1 - f + f G) (capmod/define_inputs.gms l. 107-112 before TF_I, which the
                                model applies with the scenario's changes) x the member state's UVAP(I, 2030) (CAPRI's
                                2030 money: UVAP(BAS) x p_infl^(2030 - BAS); the model deflates) / 1000
+    YOUNG                      the young animals bought: CAPRI's 2030 reference's YANI per activity (dataOut, its
+                               young animals at the market solution's UVAG, sum over ICAM ... ICHI as the 2017 item;
+                               CAPRI's 2030 money) x its LEVL (1 December 2026, DEP-9's E4 finding: before, the 2030
+                               cost kept 2017's, valued at the young animals' input UVAG, which at 2017 differs from
+                               their output UVAG the young-animal tables value them at: DK000000's young bulls IBUL
+                               789.69 against YBUL 676.68 EUR, so the bulls' TOIN at 2030 stood 15% above CAPRI's)
   Check printed (CAPRI's results, check only): the regional units' inputs x TF_I against the reference's 2030
   coefficients (sim_ini's member-state rows are not their regions' sums: claude/dep13_plan_2026-11-23.md).
 
@@ -204,6 +210,23 @@ def reference_2030(items: tuple, acts: set) -> dict:
     return out
 
 
+def young_2030(acts) -> tuple:
+    """({(region, model animal): total 1000 EUR}, CAPRI's 2030 money; the young animals bought: LEVL x YANI of CAPRI's
+    2030 reference per activity, dataOut at 2030), the rows read."""
+    O = _tool("build_livestock_output_2030")
+    ref = reference_2030(("LEVL", "YANI"), set(acts))
+    tot = defaultdict(float)
+    n = 0
+    for (r, c, i), v in ref.items():
+        if i != "YANI" or len(r) != 8 or not v:
+            continue
+        L = ref.get((r, c, "LEVL"), 0.0)
+        if L > 0:
+            tot[(r, O.MAP[c])] += L * v
+            n += 1
+    return tot, n
+
+
 def write(totals: dict, herds: pd.DataFrame, out: Path) -> pd.DataFrame:
     B = _tool("build_livestock_output_coef")
     rows = []
@@ -231,7 +254,10 @@ def main() -> None:
           f"max relative difference {max(rel):.2e}, {sum(x > 1e-6 for x in rel)} above 1e-6")
     Y = _tool("build_young_animals_2030")
     tot30, check30 = build_2030(IY)
+    O = _tool("build_livestock_output_2030")
+    tot30["YOUNG"], n_y = young_2030(set(O.MAP))
     t30 = write(tot30, Y.herds_2030(), OUT30)
+    print(f"{OUT30.name}: YOUNG from {n_y} activity rows of CAPRI's 2030 reference (LEVL x YANI)")
     print(f"{OUT30.name}: {len(t30)} rows, {t30.region.nunique()} regions; items {sorted(t30.item.unique())}")
     ref = reference_2030(tuple(IY), {c for _, c, _, _ in check30})
     dev = [abs(v / ref[(r, c, i)] - 1.0) for r, c, i, v in check30 if ref.get((r, c, i))]

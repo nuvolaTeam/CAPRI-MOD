@@ -120,6 +120,12 @@ def test_the_ammonia_options_and_ad_per_head_and_in_total():
     assert out["mitiI_per_head"]["DCOW"] == pytest.approx(c)
     assert out["mitiI"] == pytest.approx(100.0 * c)
     assert out["mitiO"] == pytest.approx(100.0 * 0.5 * 0.9 * 13.5 * 0.1)
+    # per CAPRI activity (the sub-activity's part x the level), adding up to the totals
+    bs = out["by_sub"]
+    assert set(bs) == {"DCOW|DCOL", "DCOW|DCOH"}
+    assert bs["DCOW|DCOL"][0] == pytest.approx(100.0 * 0.5 * 0.9 * (30 * 0.4 + 4 * 0.5 * 0.16))
+    assert sum(c for c, _r in bs.values()) == pytest.approx(out["mitiI"])
+    assert sum(r for _c, r in bs.values()) == pytest.approx(out["mitiO"]) and bs["DCOW|DCOL"][1] == 0.0
 
 
 def test_winter_cover_tillage_and_legume_share_items():
@@ -171,6 +177,13 @@ def test_the_herd_options_at_their_cost_per_head_adopting():
     out = herd_option_items({("DCOW", "genet_yld"): 2.0, ("BULF", "lowNFeed"): 10.0, ("DCOW", "LINE_Tot"): 1.0}, eff)
     assert out["mitiI"] == pytest.approx(20 * 2 + 5 * 10 + 30 * 1)
     assert out["mitiI_by_animal"]["BULF"] == pytest.approx(50.0)
+    assert out["unsplit"] == pytest.approx({"DCOW": 70.0, "BULF": 50.0}) and out["by_member"] == {}
+    # the low-N feed per member (supply.lownfeed_per_member): each member's cost per head adopting x its heads adopting,
+    # by member; the breeding option stays on the animal
+    mem = {("BULF", "lowNFeed", "BULL"): {"c": 4.0, "heads": 3.0}, ("BULF", "lowNFeed", "BULH"): {"c": 6.0, "heads": 5.0}}
+    out = herd_option_items({("DCOW", "genet_yld"): 2.0, ("BULF", "lowNFeed"): 8.0}, eff, members=mem)
+    assert out["by_member"] == pytest.approx({"BULF|BULL": 12.0, "BULF|BULH": 30.0})
+    assert out["unsplit"] == pytest.approx({"DCOW": 40.0}) and out["mitiI"] == pytest.approx(42.0 + 40.0)
 
 
 def test_the_feed_term_of_income_i1():

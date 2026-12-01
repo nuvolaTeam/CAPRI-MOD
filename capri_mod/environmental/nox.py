@@ -36,7 +36,10 @@ class NoxBlock:
             sh = {k[1]: v for k, v in (ms or {}).items() if len(k) == 2 and k[0] == a_}
             items = []
             for sb in subs:
-                w = float(sb["w"]) * float(sb.get("mrel", 1.0) or 1.0)
+                # the sub-activity's manure weight: at the solution on the member's herd (_option_shares), else its
+                # base share x its manure N per head over the animal's
+                w = (ms or {}).get((a_, sb["key"], None))
+                w = float(sb["w"]) * float(sb.get("mrel", 1.0) or 1.0) if w is None else float(w)
                 s_ = {t["tech"]: t["ini"] for t in sb["techs"]}
                 if not initial:
                     # the sub-activity's own shares where the solution has them (CAPRI's v_Miti per MAACT), else the
@@ -75,11 +78,15 @@ class NoxBlock:
     def _option_shares(supply_result) -> dict:
         """The ammonia options' shares of a solution for the cascade's pass: {(animal, option): the sub-activities'
         weighted mean} (manure_tech_shares) and {(animal, sub-activity, option): the sub-activity's share} (amm_subs,
-        where the solution has them)."""
+        where the solution has them), and {(animal, sub-activity, None): its manure weight per unit of the animal's
+        herd} where the solution holds it on the member's herd (amm_subs "wn"; supply.amm_member_herds, DEP-9's gap
+        G2a; _cascade_animals)."""
         ms = dict(getattr(supply_result, "manure_tech_shares", None) or {})
         for (a_, key), d in (getattr(supply_result, "amm_subs", None) or {}).items():
             for t_, v in (d.get("techs") or {}).items():
                 ms[(a_, key, t_)] = float(v[0])
+            if d.get("wn") is not None:
+                ms[(a_, key, None)] = float(d["wn"])
         return ms
 
     def _inhibitor_factor(self, region, shares, nmin, item):

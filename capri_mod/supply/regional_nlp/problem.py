@@ -213,6 +213,9 @@ class ProblemBlock:
         # CAPRI's feed supplements per member (supply.supplements_per_member, register DEP-53): the members' shares
         # (regional_nlp/supplement_members.py), before the rows they enter
         self._suppm_init(spec)
+        # CAPRI's ammonia options and anaerobic digestion on the members' herds (supply.amm_member_herds,
+        # regional_nlp/amm_members.py)
+        self._amm_members_init(spec)
         # the pesticide module's applications and yield factors (supply.pest_disagg "agg5"), before the rows they enter
         self._pest_terms(spec, y)
 

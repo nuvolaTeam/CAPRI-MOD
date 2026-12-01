@@ -73,6 +73,8 @@ from capri_mod.supply.regional_nlp.luc import (  # noqa: E402,F401  CAPRI's land
     NLPLucBlock)
 from capri_mod.supply.regional_nlp.supplement_members import (  # noqa: E402,F401  the supplements per member (DEP-53)
     NLPSupplementMembersBlock)
+from capri_mod.supply.regional_nlp.amm_members import (  # noqa: E402,F401  the ammonia options per member (DEP-9)
+    NLPAmmMembersBlock)
 from capri_mod.supply.regional_nlp.aux_vars import (  # noqa: E402,F401  the auxiliary variables (sparse Hessian)
     NLPAuxBlock)
 
@@ -93,7 +95,7 @@ SOLVE_PROBE = None
 
 class CapriRegionalNLP(ProblemBlock, NLPFertilisationBlock, NLPAbatementBlock, CalibrationBlock,
                        ResponseBlock, NLPPesticideBlock, NLPBufferStripsBlock, NLPLandscapeBlock, NLPCo2seqBlock,
-                       NLPLucBlock, NLPSupplementMembersBlock, NLPAuxBlock):
+                       NLPLucBlock, NLPSupplementMembersBlock, NLPAmmMembersBlock, NLPAuxBlock):
     """One region's supply model in CAPRI's form.
 
     spec: Q, c, A, b (the regional QP, A y <= b), labels (one per row of A), acts (activity names: the first len(acts)

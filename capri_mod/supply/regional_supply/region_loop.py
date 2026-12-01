@@ -530,6 +530,9 @@ class RegionLoopBlock:
             except Exception as exc:
                 warnings.warn(f"{region}: the gross account by item could not be computed ({exc!r})")
                 result.eaa = None
+            # the results per CAPRI cattle activity (DEP-9's E4): levels, outputs, manure, young animals, feed, income
+            from capri_mod.income.members_report import members_report
+            result.member_report = members_report(region, result, model) or None
             return region, result, (0 if result.converged else 1), n_metric, "N price"
         except Exception as e:
             # a region whose solve raises stops the run (28 October 2026): an exception here is a fault of the code

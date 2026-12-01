@@ -30,6 +30,15 @@ DCOL = s0 x DCOW + z), with per-head changes relative to the average cow (DCOW):
                      270 units): ICOW -2.4% to +2.8% of DCOW's (as BEEF: the cull and replacement rate), YCAM and YCAF
                      up to 0.2% (DEP-9's gap G5b)
 
+  dtoou_rel, dyani_rel, dresti_rel, dprme_rel
+                     the same for CAPRI's income items per head (reports/calc_inc_indic.gms: TOOU the output value,
+                     TOIN = FEEDS + YANI + RESTI the inputs, rep_sets.gms CROWS: YANI the young animals bought, RESTI
+                     the rest but fertiliser, young animals and feed; PRME the premiums), signed, 0 where DCOW has
+                     none: the members' margin difference per head moved, without the feed (the regional model feeds
+                     each member; DEP-9's E3, capri_mod/income/split_income.py), e.g. DK000000 at 2030 (8306 against
+                     13462 kg milk): TOOU 5236.0 / 8160.7, YANI 367.8 / 367.8, RESTI 486.6 / 655.2, PRME 68.8 / 68.8
+                     EUR per head (1 December 2026)
+
 Sources: CAPRI 2017 results res_17<MS>.txt (DCOL, DCOH, DCOW); CAPRI's 2030 Green Deal baseline
 res_2_1730greendeal_refdefaulta (the _2030 columns). Output:
 capri_data/2017/supply/dairy_intensity.csv
@@ -57,7 +66,12 @@ ROOT = Path(__file__).resolve().parents[2]
 Q_SOURCES = (("", ROOT / "capri_data" / "sources" / "intermediate" / "capreg" / "pmp_quad_techn.parquet"),
              ("_capri2030", ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp" / "intensity_q_capri2030.parquet"),
              ("_recipe2030", ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp" / "intensity_q_recipe2030.parquet"))
-ITEMS = ("LEVL", "COMI", "MANN", "MANP", "MANK", "ENNE", "CRPR", "DRMN", "DRMX", "INPO", "BEEF", "YCAM", "YCAF", "ICOW")
+ITEMS = ("LEVL", "COMI", "MANN", "MANP", "MANK", "ENNE", "CRPR", "DRMN", "DRMX", "INPO", "BEEF", "YCAM", "YCAF", "ICOW",
+         "TOOU", "YANI", "RESTI", "PRME")
+#: CAPRI's income items per head but the feed (calc_inc_indic.gms; TOIN = FEEDS + YANI + RESTI, rep_sets.gms CROWS),
+#: the columns d<item>_rel
+#: (DEP-9's E3)
+INCOME = ("TOOU", "YANI", "RESTI", "PRME")
 #: the young animals per cow: (column name, CAPRI's items), the column d<name>_rel (DEP-9's gap G5b)
 YOUNG = {"PROD_CALVES_M": ("YCAM",), "PROD_CALVES_F": ("YCAF",), "PROD_CALVES": ("YCAM", "YCAF"), "USE_COWS": ("ICOW",)}
 #: the per-head items whose low-minus-high difference the split carries
@@ -106,6 +120,10 @@ def split_terms(d: dict):
     for name, its in YOUNG.items():
         lo, hi, av = (sum(abs(d.get((x, i), 0.0)) for i in its) for x in ("DCOL", "DCOH", "DCOW"))
         rel[name] = (lo - hi) / av if av > 0 else 0.0
+    # CAPRI's income items per head (DEP-9's E3), signed: 0 where DCOW has none
+    for it in INCOME:
+        lo, hi, av = (d.get((x, it), 0.0) for x in ("DCOL", "DCOH", "DCOW"))
+        rel[it] = (lo - hi) / av if av > 0 else 0.0
     return L / (L + Hh), rel
 
 
@@ -174,8 +192,10 @@ def main():
     out = out.drop(columns=["ms"])
     # the columns as before 9 November 2026 first, then manure P2O5 and K2O, then CAPRI's 2030 point
     last = [f"d{n_}_rel{x_}" for n_ in ["beef"] + [k.lower() for k in YOUNG] for x_ in ("", "_2030")]
+    # then CAPRI's income items (DEP-9's E3, 1 December 2026)
+    last += [f"d{n_.lower()}_rel{x_}" for n_ in INCOME for x_ in ("", "_2030")]
     new = ["dmanp_rel", "dmank_rel", "dinpo_rel"] + [c for c in out.columns if c.endswith("_2030") and c not in last]
-    new += last                     # the cull-cow beef and the young animals (1 December 2026), last
+    new += last                     # the cull-cow beef, the young animals and the income items (1 December 2026), last
     out = out[[c for c in out.columns if c not in new] + new]
     dest = ROOT / "capri_data" / "2017" / "supply" / "dairy_intensity.csv"
     out.to_csv(dest)

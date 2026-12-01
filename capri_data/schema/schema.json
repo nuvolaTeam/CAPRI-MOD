@@ -33074,6 +33074,276 @@
     "tests": []
    }
   },
+  "genetics_effects_members": {
+   "file": "capri_data/2017/abatement/mitigation/genetics_effects_members.csv",
+   "declared_in": "15_abatement.sql",
+   "layout": [],
+   "comment": "CAPRI's breeding for feed efficiency genet_eff per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53's second stage): each activity's own MaxShare, manure N change (its simulation-year MANN and CRPR_EXPT), cost floor per model head (EUR 2 per place) and cost-saving drop; not the aggregate behind genetics_effects.csv (tools/build/build_genetics_effects.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "animal",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "member",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "option",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "tech_param",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "elig_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "d_milk_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "d_ener_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "d_crpr_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "d_drmn_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "d_drmx_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "d_mann_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "cost_floor",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "cost_per_unit",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "relsubs0",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "relsubs1",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "gamma_floor",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "max_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "levl_capri",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "herd_per_levl",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "dsav",
+     "type": "DOUBLE",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "region",
+    "animal",
+    "member",
+    "option"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "region"
+     ],
+     "references": "regional_units",
+     "ref_columns": [
+      "region"
+     ]
+    },
+    {
+     "columns": [
+      "animal"
+     ],
+     "references": "model_activities",
+     "ref_columns": [
+      "code"
+     ]
+    }
+   ],
+   "checks": [
+    "(member IN ('SCOW', 'BULL', 'BULH', 'HEIL', 'HEIH', 'CAMF', 'CAFF', 'CAMR', 'CAFR', 'SHGF'))",
+    "(\"option\" = 'genet_eff')",
+    "(tech_param = 'ghgTechFEff')",
+    "((elig_share > 0) AND (elig_share <= 1))",
+    "(d_ener_rel <= 0)",
+    "(d_crpr_rel <= 0)",
+    "(d_mann_rel <= 0)",
+    "(cost_floor >= 0)",
+    "(cost_per_unit >= 0)",
+    "(relsubs0 >= 0)",
+    "(relsubs1 > relsubs0)",
+    "(gamma_floor > 0)",
+    "((max_share > 0) AND (max_share <= 1))",
+    "(levl_capri > 0)",
+    "(herd_per_levl > 0)"
+   ],
+   "units": [
+    {
+     "item": "cost_floor",
+     "unit": "U_EuPerHd",
+     "status": "builder",
+     "basis": "EUR per head adopting (cost = max(floor, per unit x parameter)); dsav: CAPRI's cost-saving drop between its two calibration runs"
+    },
+    {
+     "item": "cost_per_unit",
+     "unit": "U_EuPerHd",
+     "status": "builder",
+     "basis": "EUR per head adopting (cost = max(floor, per unit x parameter)); dsav: CAPRI's cost-saving drop between its two calibration runs"
+    },
+    {
+     "item": "d_crpr_rel",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "relative change per unit of the option's parameter"
+    },
+    {
+     "item": "d_drmn_rel",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "relative change per unit of the option's parameter"
+    },
+    {
+     "item": "d_drmx_rel",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "relative change per unit of the option's parameter"
+    },
+    {
+     "item": "d_ener_rel",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "relative change per unit of the option's parameter"
+    },
+    {
+     "item": "d_mann_rel",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "relative change per unit of the option's parameter"
+    },
+    {
+     "item": "d_milk_rel",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "relative change per unit of the option's parameter"
+    },
+    {
+     "item": "dsav",
+     "unit": "U_EuPerHd",
+     "status": "builder",
+     "basis": "EUR per head adopting (cost = max(floor, per unit x parameter)); dsav: CAPRI's cost-saving drop between its two calibration runs"
+    },
+    {
+     "item": "elig_share",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "relative change per unit of the option's parameter"
+    },
+    {
+     "item": "gamma_floor",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "floor of the curvature relative to costParLin (breeding.gms l. 452)"
+    },
+    {
+     "item": "herd_per_levl",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "CAPREG's 2017 HERD / LEVL of the activity: its model heads per CAPRI level unit"
+    },
+    {
+     "item": "levl_capri",
+     "unit": "U_1000hd",
+     "status": "capri",
+     "basis": "CAPRI's 2030 LEVL of the activity (the 2030 reference's, capri_mann_days_2030.csv), as the cost-saving drop's"
+    },
+    {
+     "item": "max_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "MaxShare of breeding.gms for the activity (0.002, its cap, lowered to the max calibration run's level + 2e-6 where smaller)"
+    },
+    {
+     "item": "relsubs0",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "relative change per unit of the option's parameter"
+    },
+    {
+     "item": "relsubs1",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "relative change per unit of the option's parameter"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_genetics_effects",
+    "sources": "$EXPORTS/LitRevAmmoTech.csv; $EXPORTS/LitRev_input_manStor.csv; $EXPORTS/LitRev_inputs.csv; $EXPORTS/LitRev_non_changeable_parameters.csv; $EXPORTS/fedcof.gms; $EXPORTS/gd_full.zip; $EXPORTS/holdingsLSU.csv; $EXPORTS/nvzShare_LU.csv; $EXPORTS/res_2_1730greendeal_refdefaulta.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $EXPORTS/scen.zip; $EXPORTS/trends_1730.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/capri_export/DATA2_<CC>.txt; $SOURCES/capri_export/quadPact_<CC>.txt; $SOURCES/capri_export/quadTechn_<CC>.txt; $SOURCES/costsavings/costsavings_ini_21730_jul15.csv; $SOURCES/costsavings/costsavings_max_21730_jul15.csv; $SOURCES/dat/envind/fao_peatland/P.parquet; $SOURCES/dat_parquet/miterra/mirror_miterra_inputs_norway/p_NO_EmFracFert.parquet; $SOURCES/dat_parquet/miterra/mirror_miterra_inputs_norway/p_NO_FracEmAppl.parquet; $SOURCES/dat_parquet/miterra/mirror_miterra_inputs_norway/p_NO_FracEmHouse.parquet; $SOURCES/dat_parquet/miterra/mirror_miterra_inputs_norway/p_NO_FracEmStorage.parquet; $SOURCES/dat_parquet/miterra/mirror_miterra_inputs_norway/p_NO_FracUseFert.parquet; $SOURCES/dat_parquet/miterra/mirror_miterra_inputs_norway/p_NO_NN_CorrFertFactDeviation.parquet; $SOURCES/dat_parquet/miterra/mirror_miterra_inputs_norway/p_NO_ReducEmhouse.parquet; $SOURCES/dat_parquet/miterra/mirror_miterra_inputs_norway/p_NO_ReducEmstorage.parquet; $SOURCES/dat_parquet/miterra/mirror_miterra_inputs_norway/p_NO_bNumAniRains.parquet; $SOURCES/dat_parquet/miterra/mirror_non_changeable_parameters_norway/p_NO_ControlStrategies.parquet; $SOURCES/dat_parquet/miterra/mirror_non_changeable_parameters_norway/p_NO_FracEmGrazing.parquet; $SOURCES/dat_parquet/miterra/mirror_non_changeable_parameters_norway/p_NO_RCEmissions.parquet; $SOURCES/dat_parquet/miterra/mirror_non_changeable_parameters_norway/p_NO_ReducControlStrategies.parquet; $SOURCES/feed_export/pmppar_17<CC>_feedpmp.csv; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/ad_data_and_cali.gms; $SOURCES/gams/envind/ammo.gms; $SOURCES/gams/envind/ammo_tech.gms; $SOURCES/gams/envind/prep_farm_size_data_for_miti.gms; $SOURCES/gams/sets.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/estnlp_results_PELA.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/data/loaders.py"
+    ],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "greendeal_geo_to_ms": {
    "file": "capri_data/scenarios/greendeal_group/greendeal_geo_to_ms.csv",
    "declared_in": "14_policy_targets.sql",
@@ -64474,6 +64744,46 @@
      "name": "duse_young_f_rel_2030",
      "type": "DOUBLE",
      "not_null": false
+    },
+    {
+     "name": "dtoou_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "dtoou_rel_2030",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "dyani_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "dyani_rel_2030",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "dresti_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "dresti_rel_2030",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "dprme_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "dprme_rel_2030",
+     "type": "DOUBLE",
+     "not_null": false
     }
    ],
    "primary_key": [
@@ -64624,6 +64934,18 @@
      "basis": "cattle_intensity.dmanp_rel_2030: the column at CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)"
     },
     {
+     "item": "dprme_rel",
+     "unit": null,
+     "status": "open",
+     "basis": "cattle_intensity.dprme_rel: the premiums (CAPRI PRME) per stall, low - high over the animal's average (DEP-9's E3, the members' margin difference)"
+    },
+    {
+     "item": "dprme_rel_2030",
+     "unit": null,
+     "status": "open",
+     "basis": "cattle_intensity.dprme_rel_2030: the column at CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)"
+    },
+    {
      "item": "dprod_cows_rel",
      "unit": null,
      "status": "open",
@@ -64658,6 +64980,30 @@
      "unit": null,
      "status": "open",
      "basis": "cattle_intensity.dprod_young_m_rel_2030: the column at CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)"
+    },
+    {
+     "item": "dresti_rel",
+     "unit": null,
+     "status": "open",
+     "basis": "cattle_intensity.dresti_rel: the inputs but fertiliser, young animals and feed (CAPRI RESTI, rep_sets.gms CROWS) per stall, low - high over the animal's average (DEP-9's E3, the members' margin difference)"
+    },
+    {
+     "item": "dresti_rel_2030",
+     "unit": null,
+     "status": "open",
+     "basis": "cattle_intensity.dresti_rel_2030: the column at CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)"
+    },
+    {
+     "item": "dtoou_rel",
+     "unit": null,
+     "status": "open",
+     "basis": "cattle_intensity.dtoou_rel: the output value (CAPRI TOOU) per stall, low - high over the animal's average (DEP-9's E3, the members' margin difference)"
+    },
+    {
+     "item": "dtoou_rel_2030",
+     "unit": null,
+     "status": "open",
+     "basis": "cattle_intensity.dtoou_rel_2030: the column at CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)"
     },
     {
      "item": "duse_calves_f_rel",
@@ -64706,6 +65052,18 @@
      "unit": null,
      "status": "open",
      "basis": "cattle_intensity.duse_young_m_rel_2030: the column at CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)"
+    },
+    {
+     "item": "dyani_rel",
+     "unit": null,
+     "status": "open",
+     "basis": "cattle_intensity.dyani_rel: the young animals bought (CAPRI YANI) per stall, low - high over the animal's average (DEP-9's E3, the members' margin difference)"
+    },
+    {
+     "item": "dyani_rel_2030",
+     "unit": null,
+     "status": "open",
+     "basis": "cattle_intensity.dyani_rel_2030: the column at CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)"
     },
     {
      "item": "dyoung_rel",
@@ -64803,6 +65161,7 @@
     "checks": [],
     "tests": [
      "capri_mod/tests/test_capri.py",
+     "capri_mod/tests/test_split_income.py",
      "capri_mod/tests/test_split_inpo.py"
     ]
    }
@@ -65698,6 +66057,46 @@
      "name": "duse_cows_rel_2030",
      "type": "DOUBLE",
      "not_null": true
+    },
+    {
+     "name": "dtoou_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "dtoou_rel_2030",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "dyani_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "dyani_rel_2030",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "dresti_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "dresti_rel_2030",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "dprme_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "dprme_rel_2030",
+     "type": "DOUBLE",
+     "not_null": true
     }
    ],
    "primary_key": [
@@ -65832,6 +66231,18 @@
      "basis": "dairy_intensity.dmanp_rel_2030: the column at CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)"
     },
     {
+     "item": "dprme_rel",
+     "unit": null,
+     "status": "open",
+     "basis": "dairy_intensity.dprme_rel: the premiums (CAPRI PRME) per head, low - high over the animal's average (DEP-9's E3, the members' margin difference)"
+    },
+    {
+     "item": "dprme_rel_2030",
+     "unit": null,
+     "status": "open",
+     "basis": "dairy_intensity.dprme_rel_2030: the column at CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)"
+    },
+    {
      "item": "dprod_calves_f_rel",
      "unit": null,
      "status": "open",
@@ -65868,6 +66279,30 @@
      "basis": "dairy_intensity.dprod_calves_rel_2030: the column at CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)"
     },
     {
+     "item": "dresti_rel",
+     "unit": null,
+     "status": "open",
+     "basis": "dairy_intensity.dresti_rel: the inputs but fertiliser, young animals and feed (CAPRI RESTI, rep_sets.gms CROWS) per head, low - high over the animal's average (DEP-9's E3, the members' margin difference)"
+    },
+    {
+     "item": "dresti_rel_2030",
+     "unit": null,
+     "status": "open",
+     "basis": "dairy_intensity.dresti_rel_2030: the column at CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)"
+    },
+    {
+     "item": "dtoou_rel",
+     "unit": null,
+     "status": "open",
+     "basis": "dairy_intensity.dtoou_rel: the output value (CAPRI TOOU) per head, low - high over the animal's average (DEP-9's E3, the members' margin difference)"
+    },
+    {
+     "item": "dtoou_rel_2030",
+     "unit": null,
+     "status": "open",
+     "basis": "dairy_intensity.dtoou_rel_2030: the column at CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)"
+    },
+    {
      "item": "duse_cows_rel",
      "unit": null,
      "status": "open",
@@ -65878,6 +66313,18 @@
      "unit": null,
      "status": "open",
      "basis": "dairy_intensity.duse_cows_rel_2030: the column at CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)"
+    },
+    {
+     "item": "dyani_rel",
+     "unit": null,
+     "status": "open",
+     "basis": "dairy_intensity.dyani_rel: the young animals bought (CAPRI YANI) per head, low - high over the animal's average (DEP-9's E3, the members' margin difference)"
+    },
+    {
+     "item": "dyani_rel_2030",
+     "unit": null,
+     "status": "open",
+     "basis": "dairy_intensity.dyani_rel_2030: the column at CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)"
     },
     {
      "item": "heads_high",
@@ -65958,6 +66405,7 @@
      "capri_mod/tests/test_cattle_member_pmp.py",
      "capri_mod/tests/test_dairy_beef_split.py",
      "capri_mod/tests/test_premium_response.py",
+     "capri_mod/tests/test_split_income.py",
      "capri_mod/tests/test_split_inpo.py"
     ]
    }
@@ -66707,7 +67155,8 @@
     "builders": [],
     "checks": [],
     "tests": [
-     "capri_mod/tests/test_livestock_input_cost.py"
+     "capri_mod/tests/test_livestock_input_cost.py",
+     "capri_mod/tests/test_split_income.py"
     ]
    }
   },
@@ -66791,7 +67240,8 @@
      "tools/check/make_provenance.py"
     ],
     "tests": [
-     "capri_mod/tests/test_livestock_input_cost.py"
+     "capri_mod/tests/test_livestock_input_cost.py",
+     "capri_mod/tests/test_split_income.py"
     ]
    }
   },
@@ -66875,7 +67325,8 @@
      "tools/check/make_provenance.py"
     ],
     "tests": [
-     "capri_mod/tests/test_input_coefs_2030.py"
+     "capri_mod/tests/test_input_coefs_2030.py",
+     "capri_mod/tests/test_livestock_input_cost.py"
     ]
    }
   },
@@ -67449,7 +67900,9 @@
     ],
     "builders": [],
     "checks": [],
-    "tests": []
+    "tests": [
+     "capri_mod/tests/test_split_income.py"
+    ]
    }
   },
   "sup_livestock_premium_coef": {
@@ -67585,7 +68038,8 @@
     "builders": [],
     "checks": [],
     "tests": [
-     "capri_mod/tests/test_premium_baseline_2030.py"
+     "capri_mod/tests/test_premium_baseline_2030.py",
+     "capri_mod/tests/test_split_income.py"
     ]
    }
   },
@@ -75039,7 +75493,7 @@
      "item": "cost_lin_eur_t",
      "unit": "U_EuPerTon",
      "status": "builder",
-     "basis": "costParLin per t of N switched: CAPRI's base-year figure (not inflated, ammo_tech.gms) over the model's deflator(2030)"
+     "basis": "costParLin per t of N switched in the base year's money: CAPRI's base-year figure (ammo_tech.gms l. 2372-2375), the real cost of every simulation year (register FIX-17; CAPRI's form as coded with supply.urea_cost_as_coded)"
     },
     {
      "item": "frac_urea",
@@ -77629,7 +78083,7 @@
   "capri-mod/keep": 1,
   "literature/keep": 11,
   "numerical/keep": 45,
-  "physical/keep": 17,
+  "physical/keep": 18,
   "technical/keep": 42
  },
  "other_notes": {}

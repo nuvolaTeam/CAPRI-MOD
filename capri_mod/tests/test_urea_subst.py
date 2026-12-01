@@ -32,11 +32,9 @@ def test_urea_subst_parameters_are_capris_formulas():
 
 
 def test_urea_subst_table():
-    """The built table: Germany's row by the formulas, in the model's money (CAPRI's base-year figure over the 2030
-    deflator: CAPRI does not inflate this cost, ammo_tech.gms l. 3355-3358)."""
-    import sys
-    sys.path.insert(0, str(ROOT / "tools" / "lib"))
-    from _money import deflator
+    """The built table: Germany's row by the formulas, in the base year's money, CAPRI's base-year figure as it is (the
+    real cost of every simulation year, register FIX-17: CAPRI does not inflate this cost, ammo_tech.gms l. 3355-3358;
+    until 1 December 2026 the table held it over the 2030 deflator, CAPRI's form as coded)."""
     t = pd.read_csv(ROOT / "capri_data" / "2017" / "abatement" / "mitigation" / "urea_subst_option.csv",
                     float_precision="round_trip").set_index("ms")
     fu = pd.read_csv(ROOT / "capri_data" / "2017" / "abatement" / "ammonia" / "FracUseFert.csv").pivot_table(
@@ -44,7 +42,7 @@ def test_urea_subst_table():
     pr = pd.read_csv(ROOT / "capri_data" / "2017" / "supply" / "mineral_n_price.csv").set_index("capri_code")["eur_per_t_n"]
     r = t.loc["DE000000"]
     k = costParLin_UreaSubst(float(pr["DE"]), fu.at["DE000000", "Ureum"], fu.at["DE000000", "Other"], 1.019, 10)
-    assert r["cost_lin_eur_t"] == pytest.approx(k / deflator(2030))
+    assert r["cost_lin_eur_t"] == pytest.approx(k, rel=1e-14)
     assert r["max_share"] == pytest.approx(0.158) and r["case"] == 3
     assert r["cost_lin_eur_t"] + r["pmp_lin"] == pytest.approx(r["subs0"])
 
@@ -83,3 +81,30 @@ def test_urea_subst_in_the_accounts():
     assert v == 0.05 and e == pytest.approx(0.135, abs=1e-9)
     assert nb.urea_effect("DE210000", SimpleNamespace(urea_share=None)) == (0.0, 0.0)
     assert nb.urea_effect("DE210000", SimpleNamespace(), frac=True) == pytest.approx(0.158)
+
+
+def test_the_urea_cost_as_capri_codes_it():
+    """supply.urea_cost_as_coded: the cost and its calibrated terms over the simulation year's money deflator
+    (CAPRI's base-year figure next to the year's prices), in the regional NLP's spec and the income report; 1 by
+    default and at the base year."""
+    from types import SimpleNamespace
+    from capri_mod.data.inputs import money_deflator
+    from capri_mod.income.mitigation_items import urea_substitution_items
+    from capri_mod.settings import override
+    from capri_mod.supply.abatement import AbatementBlock, urea_cost_money
+    m = SimpleNamespace(data=SimpleNamespace(region_id="DE210000", sim_year=2030))
+    assert urea_cost_money(2030) == 1.0
+    base = AbatementBlock._urea_spec(m)
+    with override({"supply.urea_cost_as_coded": True}):
+        d = float(money_deflator(2030))
+        assert d > 1.2 and urea_cost_money(2030) == pytest.approx(1.0 / d) and urea_cost_money(None) == 1.0
+        coded = AbatementBlock._urea_spec(m)
+    for k in ("c1", "c2", "subs0"):
+        assert coded[k] == pytest.approx(base[k] / d, rel=1e-14)
+    assert (coded["m1"], coded["eff"]) == (base["m1"], base["eff"])
+    from collections import namedtuple
+    R = namedtuple("R", "cost_lin_eur_t pmp_lin pmp_sqr")
+    r = R(12.0, 3.0, 40.0)
+    a, b = urea_substitution_items(0.5, 20000.0, {}, r), urea_substitution_items(0.5, 20000.0, {}, r, money=1.0 / d)
+    assert b["mitiI"] == pytest.approx(a["mitiI"] / d) and b["mitiPmp"] == pytest.approx(a["mitiPmp"] / d)
+

@@ -560,6 +560,24 @@
    },
    "catalogue_note": "Per unit of tech_param (ghgTechMYld / ghgTechFEff, CAPRI scenario settings, capri_mod/policy/endotech.py); scaled at run time. | 23 October 2026: column max_share, CAPRI's MaxShare of the breeding options with %fixGenet_eff_to_iniValues% on (0.002, breeding.gms l. 65-77, lowered to the max calibration run's level where smaller, l. 375-379), applied with the endotech setting fixGenetToIni. dsav: CAPRI's cost-saving drop between its ini and max calibration runs, EUR per model head adopting (per unit of the parameter; tools/lib/_capri_costsavings.py), netted from the PMP slope as CAPRI (K67 F2). (not re-checked)"
   },
+  "capri_data/2017/abatement/mitigation/genetics_effects_members.csv": {
+   "description": "CAPRI's breeding for feed efficiency genet_eff per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53's second stage): each activity's own MaxShare, manure N change (its simulation-year MANN and CRPR_EXPT), cost floor per model head (EUR 2 per place) and cost-saving drop; not the aggregate behind genetics_effects.csv (tools/build/build_genetics_effects.py)",
+   "kind": "coefficients",
+   "vintage": "2017 base / 2030 calibration",
+   "domain": "abatement",
+   "status": "live",
+   "rows": 2451,
+   "columns": 21,
+   "units": "U_1000hd, U_EuPerHd, U_ratio",
+   "read_by_model": [
+    "capri_mod/data/loaders.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_genetics_effects"
+   },
+   "catalogue_note": "CAPRI's breeding for feed efficiency genet_eff per CAPRI activity of the model animal (register DEP-53's second stage); tools/build/build_genetics_effects.py (not re-checked)"
+  },
   "capri_data/2017/abatement/mitigation/landscape_buffer_maxshare.csv": {
    "description": "The buffer strips' MaxShare with the landscape features on as well (envind/landscape.gms l. 263-301): the options' cumulative reduction of leaching (p_leachRedMax; with biochar's effect where %ghgTechBioChar% is 1, column biochar) and of runoff (p_runRedMax) at their maximum shares, and the wider classes' MaxShare cut where the larger passes 1; tools/build/build_landscape_options.py, checked by tools/check/check_landscape.py",
    "kind": "coefficients",
@@ -3533,7 +3551,7 @@
    "domain": "supply",
    "status": "live",
    "rows": 1485,
-   "columns": 58,
+   "columns": 66,
    "units": "to be established (value_units: open)",
    "read_by_model": [
     "capri_mod/data/loaders.py"
@@ -3600,7 +3618,7 @@
    "domain": "supply",
    "status": "live",
    "rows": 250,
-   "columns": 43,
+   "columns": 51,
    "units": "to be established (value_units: open)",
    "read_by_model": [
     "capri_mod/data/loaders.py"
@@ -5409,7 +5427,7 @@
    "domain": "supply",
    "status": "live",
    "vintage_exception": "CAPRI's simulation start sim_ini_21730: the animals' inputs of IobjCont at 2030 (define_inputs.gms before TF_I) at the member state's UVAP of 2030",
-   "rows": 14836,
+   "rows": 17559,
    "columns": 4,
    "units": "U_EuPerHd",
    "read_by_model": [
@@ -8175,7 +8193,7 @@
   "capri_data/codes/results_items.csv": {
    "description": "The items of the long results table (capri_mod/io_results.py) and their CAPRI codes in DATAOUT's cols and rows (\"*\": the model's own coordinate translated, \"act\": the activity's code in rows, \"=\": the row is CAPRI's code itself; applies_to: the activities or products the mapping holds for, empty for all; empty codes: no CAPRI item or not determined)",
    "kind": "structure",
-   "rows": 309,
+   "rows": 312,
    "columns": 8,
    "read_by_model": [
     "capri_mod/io_results.py"

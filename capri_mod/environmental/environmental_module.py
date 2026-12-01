@@ -170,6 +170,7 @@ from capri_mod.environmental.ammonia import AmmoniaBlock  # noqa: E402
 from capri_mod.environmental.nox import NoxBlock  # noqa: E402
 from capri_mod.environmental.phosphorus import PhosphorusBlock  # noqa: E402
 from capri_mod.environmental.biodiversity import BiodiversityBlock  # noqa: E402
+from capri_mod.environmental.member_emissions import MemberEmissionsBlock  # noqa: E402
 
 
 from capri_mod.environmental.state import EnvStateMixin  # par, ev, seen, res
@@ -186,7 +187,7 @@ def _supp_ch4_factor(l):
     return f
 
 class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, NoxBlock, PhosphorusBlock,
-                          BiodiversityBlock):
+                          BiodiversityBlock, MemberEmissionsBlock):
     """
     Computes environmental indicators from supply module outputs.
 
@@ -341,7 +342,7 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
             # CH4ENT_rows per feeding unit); "_other" for a member without supplements
             _mo = {}
             for (_ga, _go, _gm), _d in (getattr(supply_result, "supp_member_shares", None) or {}).items():
-                if float(_d["ch4"]) == 0.0:     # (the low-N feed per member, supply.lownfeed_per_member: no CH4 effect)
+                if float(_d["ch4"]) == 0.0:     # (the low-N feed and genet_eff per member: no enteric CH4 factor)
                     continue
                 _mo.setdefault(_ga, {}).setdefault(_gm, {})[_go] = (float(_d["share"]), float(_d["ch4"]))
             for _ga, _mm in _mo.items():
@@ -722,9 +723,10 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
             _s0 = self._manure_n2o_tech(region)[1]
             from capri_mod.supply.equations.supply_model.methane import GWPCH4MAN_miti
             _dch4 = 0.0
+            _msx = self._option_shares(supply_result)     # with each sub-activity's share and manure weight (nox.py)
             for a_ in ANIMALS:
                 x_ = float(acts.get(a_, 0.0) or 0.0)
-                f_ = self._ad_ch4_factor(region, a_, _ms, _s0.get(a_, {}))
+                f_ = self._ad_ch4_factor(region, a_, _msx, _s0.get(a_, {}))
                 if f_ is None or x_ <= 0:
                     continue
                 _dch4 += GWPCH4MAN_miti(x_, self._ch4_per_head("man", region, a_), GWP_CH4, f_)
@@ -870,6 +872,12 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
         arable += float(_hf.get("crop", 0.0) or 0.0)
         grass += float(_hf.get("grass", 0.0) or 0.0)
 
+        # the emissions per CAPRI activity (DEP-9's E4b, environmental/member_emissions.py), the results' item
+        supply_result.activity_emissions = self.member_emissions(
+            region, supply_result, acts, _acts_k if _acts_k is not None else acts, _casc_sh) or None
+        from capri_mod.income.members_report import capri_activity_items      # E4d: CAPRI's per animal items
+        supply_result.activity_capri = capri_activity_items(getattr(supply_result, "member_report", None),
+                                                            supply_result.activity_emissions) or None
         return EnvironmentalIndicators(
             region=region,
             # GHG
@@ -972,4 +980,4 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
 # the refactor's split into block mixins: the mixin modules' methods see this module's names (capri_mod/utils/mixins.py)
 from capri_mod.utils.mixins import inject_names as _inject_names  # noqa: E402
 _inject_names(globals(), ["capri_mod.environmental." + _m for _m in ("ghg", "nitrogen", "ammonia", "nox",
-                                                                     "phosphorus", "biodiversity")])
+                                                                     "phosphorus", "biodiversity", "member_emissions")])

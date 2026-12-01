@@ -61,6 +61,14 @@ CREATE TABLE sup_cattle_intensity (
     duse_calves_f_rel_2030 DOUBLE,
     duse_young_m_rel_2030 DOUBLE,
     duse_young_f_rel_2030 DOUBLE,
+    dtoou_rel DOUBLE NOT NULL,
+    dtoou_rel_2030 DOUBLE,
+    dyani_rel DOUBLE NOT NULL,
+    dyani_rel_2030 DOUBLE,
+    dresti_rel DOUBLE NOT NULL,
+    dresti_rel_2030 DOUBLE,
+    dprme_rel DOUBLE NOT NULL,
+    dprme_rel_2030 DOUBLE,
     PRIMARY KEY (region, animal, capri_region, q_source, split, member_low, member_high, q_source_capri2030, q_source_recipe2030)
 );
 COMMENT ON TABLE sup_cattle_intensity IS 'CAPRI''s two-intensity cattle fattening activities, per model region: bulls BULL/BULH and fattening (tools/build/build_cattle_intensity.py)';
@@ -113,7 +121,15 @@ INSERT INTO value_units VALUES
   ('sup_cattle_intensity', 'duse_young_m_rel_2030', NULL, 'open', 'cattle_intensity.duse_young_m_rel_2030: the column at CAPRI''s 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)'),
   ('sup_cattle_intensity', 'duse_young_f_rel_2030', NULL, 'open', 'cattle_intensity.duse_young_f_rel_2030: the column at CAPRI''s 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)'),
   ('sup_cattle_intensity', 'dinpo_rel', NULL, 'open', 'cattle_intensity.dinpo_rel: other inputs (INPO) per head (per stall), low - high over the animal''s average (CAPRI INPO; the Green Deal''s input change on the split, K189)'),
-  ('sup_cattle_intensity', 'dinpo_rel_2030', NULL, 'open', 'cattle_intensity.dinpo_rel_2030: the column at CAPRI''s 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)');
+  ('sup_cattle_intensity', 'dinpo_rel_2030', NULL, 'open', 'cattle_intensity.dinpo_rel_2030: the column at CAPRI''s 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)'),
+  ('sup_cattle_intensity', 'dtoou_rel', NULL, 'open', 'cattle_intensity.dtoou_rel: the output value (CAPRI TOOU) per stall, low - high over the animal''s average (DEP-9''s E3, the members'' margin difference)'),
+  ('sup_cattle_intensity', 'dtoou_rel_2030', NULL, 'open', 'cattle_intensity.dtoou_rel_2030: the column at CAPRI''s 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)'),
+  ('sup_cattle_intensity', 'dyani_rel', NULL, 'open', 'cattle_intensity.dyani_rel: the young animals bought (CAPRI YANI) per stall, low - high over the animal''s average (DEP-9''s E3, the members'' margin difference)'),
+  ('sup_cattle_intensity', 'dyani_rel_2030', NULL, 'open', 'cattle_intensity.dyani_rel_2030: the column at CAPRI''s 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)'),
+  ('sup_cattle_intensity', 'dresti_rel', NULL, 'open', 'cattle_intensity.dresti_rel: the inputs but fertiliser, young animals and feed (CAPRI RESTI, rep_sets.gms CROWS) per stall, low - high over the animal''s average (DEP-9''s E3, the members'' margin difference)'),
+  ('sup_cattle_intensity', 'dresti_rel_2030', NULL, 'open', 'cattle_intensity.dresti_rel_2030: the column at CAPRI''s 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)'),
+  ('sup_cattle_intensity', 'dprme_rel', NULL, 'open', 'cattle_intensity.dprme_rel: the premiums (CAPRI PRME) per stall, low - high over the animal''s average (DEP-9''s E3, the members'' margin difference)'),
+  ('sup_cattle_intensity', 'dprme_rel_2030', NULL, 'open', 'cattle_intensity.dprme_rel_2030: the column at CAPRI''s 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)');
 
 -- file: capri_data/2017/supply/cover_crops.csv
 CREATE TABLE sup_cover_crops (
@@ -268,6 +284,14 @@ CREATE TABLE sup_dairy_intensity (
     dprod_calves_rel_2030 DOUBLE NOT NULL,
     duse_cows_rel DOUBLE NOT NULL,
     duse_cows_rel_2030 DOUBLE NOT NULL,
+    dtoou_rel DOUBLE NOT NULL,
+    dtoou_rel_2030 DOUBLE NOT NULL,
+    dyani_rel DOUBLE NOT NULL,
+    dyani_rel_2030 DOUBLE NOT NULL,
+    dresti_rel DOUBLE NOT NULL,
+    dresti_rel_2030 DOUBLE NOT NULL,
+    dprme_rel DOUBLE NOT NULL,
+    dprme_rel_2030 DOUBLE NOT NULL,
     PRIMARY KEY (region, capri_region, q_source, q_source_capri2030, q_source_recipe2030)
 );
 COMMENT ON TABLE sup_dairy_intensity IS 'CAPRI''s two dairy-cow activities, low-yield DCOL and high-yield DCOH, per model region. (tools/build/build_dairy_intensity.py)';
@@ -309,7 +333,15 @@ INSERT INTO value_units VALUES
   ('sup_dairy_intensity', 'dprod_calves_rel', NULL, 'open', 'dairy_intensity.dprod_calves_rel: calves produced (YCAM + YCAF, the pooled good) per head, low - high over the animal''s average (DEP-9''s gap G5b)'),
   ('sup_dairy_intensity', 'dprod_calves_rel_2030', NULL, 'open', 'dairy_intensity.dprod_calves_rel_2030: the column at CAPRI''s 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)'),
   ('sup_dairy_intensity', 'duse_cows_rel', NULL, 'open', 'dairy_intensity.duse_cows_rel: replacement cows used (ICOW) per head, low - high over the animal''s average (DEP-9''s gap G5b)'),
-  ('sup_dairy_intensity', 'duse_cows_rel_2030', NULL, 'open', 'dairy_intensity.duse_cows_rel_2030: the column at CAPRI''s 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)');
+  ('sup_dairy_intensity', 'duse_cows_rel_2030', NULL, 'open', 'dairy_intensity.duse_cows_rel_2030: the column at CAPRI''s 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)'),
+  ('sup_dairy_intensity', 'dtoou_rel', NULL, 'open', 'dairy_intensity.dtoou_rel: the output value (CAPRI TOOU) per head, low - high over the animal''s average (DEP-9''s E3, the members'' margin difference)'),
+  ('sup_dairy_intensity', 'dtoou_rel_2030', NULL, 'open', 'dairy_intensity.dtoou_rel_2030: the column at CAPRI''s 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)'),
+  ('sup_dairy_intensity', 'dyani_rel', NULL, 'open', 'dairy_intensity.dyani_rel: the young animals bought (CAPRI YANI) per head, low - high over the animal''s average (DEP-9''s E3, the members'' margin difference)'),
+  ('sup_dairy_intensity', 'dyani_rel_2030', NULL, 'open', 'dairy_intensity.dyani_rel_2030: the column at CAPRI''s 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)'),
+  ('sup_dairy_intensity', 'dresti_rel', NULL, 'open', 'dairy_intensity.dresti_rel: the inputs but fertiliser, young animals and feed (CAPRI RESTI, rep_sets.gms CROWS) per head, low - high over the animal''s average (DEP-9''s E3, the members'' margin difference)'),
+  ('sup_dairy_intensity', 'dresti_rel_2030', NULL, 'open', 'dairy_intensity.dresti_rel_2030: the column at CAPRI''s 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)'),
+  ('sup_dairy_intensity', 'dprme_rel', NULL, 'open', 'dairy_intensity.dprme_rel: the premiums (CAPRI PRME) per head, low - high over the animal''s average (DEP-9''s E3, the members'' margin difference)'),
+  ('sup_dairy_intensity', 'dprme_rel_2030', NULL, 'open', 'dairy_intensity.dprme_rel_2030: the column at CAPRI''s 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)');
 
 -- file: capri_data/2017/supply/grass_dm_content.csv
 CREATE TABLE sup_grass_dm_content (

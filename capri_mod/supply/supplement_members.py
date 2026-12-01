@@ -1,11 +1,13 @@
 r"""CAPRI's animal options per CAPRI activity of the model animal in the regional NLP (register DEP-53; DEP-9's gap
-G2): the feed supplements linseed, nitrate and 3-NOP (supply.supplements_per_member) and the low-protein feeding
-lowNFeed (supply.lownfeed_per_member), each member's share (CAPRI's v_Miti(RUNR, MAACT, tech, target) per MAACT) on the
-member's own herd, ration and requirements, in place of one column per model animal.
+G2): the feed supplements linseed, nitrate and 3-NOP (supply.supplements_per_member), the low-protein feeding lowNFeed
+(supply.lownfeed_per_member) and the breeding for feed efficiency genet_eff (supply.genetics_per_member), each
+member's share (CAPRI's v_Miti(RUNR, MAACT, tech, target) per MAACT) on the member's own herd, ration and requirements,
+in place of one column per model animal.
 
 The data are CAPRI's per activity (supplement_effects_members.csv, tools/build/build_supplement_effects.py;
-lownfeed_effects_members.csv, tools/build/build_lownfeed_effects.py; at the run's settings,
-policy/endotech.scale_supplement_members). The NLP's block is capri_mod/supply/regional_nlp/supplement_members.py.
+lownfeed_effects_members.csv, tools/build/build_lownfeed_effects.py; genetics_effects_members.csv,
+tools/build/build_genetics_effects.py; at the run's settings, policy/endotech.scale_supplement_members). The NLP's block
+is capri_mod/supply/regional_nlp/supplement_members.py.
 """
 from __future__ import annotations
 
@@ -13,18 +15,23 @@ from typing import Optional
 
 import numpy as np
 
-from capri_mod.projection.equations.breeding import p_ghgMiti_pmpParsqr_genet
+from capri_mod.projection.equations.breeding import p_ghgMiti_costParLin_genet, p_ghgMiti_pmpParsqr_genet
 from capri_mod.settings import current as _settings
 
 #: the options CAPRI defines per activity in envind/line_nitr.gms
 OPTIONS = ("LINE_Tot", "Nitr_Tot", "3NOP_Tot")
 #: CAPRI's low-protein feeding, per activity in envind/low_n_feed.gms
 OPTIONS_LOWN = ("lowNFeed",)
+#: CAPRI's breeding for feed efficiency, per activity in envind/breeding.gms
+OPTIONS_GENET = ("genet_eff",)
+#: the options whose model-animal column is read by its manure N effect once tied to the members (the tie's weights
+#: w_m = d_m mrel_m / d_a, supp_members_spec): CAPRI's factors (1 + v_Miti p_ghgMiti(.., "MANN")) of manExportOrAppl_
+MANURE_TIED = OPTIONS_LOWN + OPTIONS_GENET
 
 
 def _num(e, k, default=0.0) -> float:
-    """A member row's number, default where the column is absent or NaN (the low-N feed's rows lack the supplements'
-    ch4ent_rel, shr_of_dm and dm_intake)."""
+    """A member row's number, default where the column is absent or NaN (the low-N feed's and the breeding option's
+    rows lack the supplements' ch4ent_rel, shr_of_dm and dm_intake)."""
     v = e.get(k) if hasattr(e, "get") else None
     try:
         v = float(v)
@@ -87,25 +94,30 @@ def supp_members_spec(tab: Optional[dict], genet_cols: Optional[dict], member_ra
     per unit of the share, "r0": relSubs0, "d": {"E": the energy requirement's relative change per unit of the share,
     "P": crude protein's}, "ch4": the enteric CH4's relative change, "shr": ShrOfDM, "D": the dry-matter intake per
     head and year, "w": the member's weight in the tie of the animal's column, "mrel": its manure N per head over the
-    animal's}}}]}.
+    animal's, "dm": the low-N feed's relative change of its manure N (0 for the supplements)}}}]}.
 
     The tie (regional_nlp/supplement_members.py genet_heads_members): the animal's column
     z_{a,o} = sum_m w_m s_{m,o} h_m.
-    A supplement's column counts the heads adopting (w_m = 1). The low-N feed's column is read by its manure N
-    effect (the column's coefficient in the manure rows, the fertilisation block, the GWP rows and the accounts is
-    the animal's d_mann_rel x MANN per head), so its weight makes the effect the members': w_m = d_m mrel_m / d_a,
-    d_m the member's relative change of its manure N (CAPRI's othImpact MANN per MAACT, manExportOrAppl_), mrel_m its
-    manure N per model head over the animal's (mann_rel, from the regional problem's manure row and the members'
-    herds, member_manure_rel) and d_a the animal's (genetics_effects, animal_tab). The low-N feed's cost per
-    head adopting is CAPRI's feed cost per place of the activity x its factor (envind/low_n_feed.gms l. 129-142): the
-    table's is the model animal's feed cost per head (K194's basis) x the member's factor, taken here to the member's
-    own base ration's cost (rations: the members' and the animal's, feed/ration.py).
+    A supplement's column counts the heads adopting (w_m = 1). The low-N feed's and genet_eff's columns (MANURE_TIED)
+    are read by their manure N effect (the column's coefficient in the manure rows, the fertilisation block, the GWP
+    rows and the accounts is the animal's d_mann_rel x MANN per head), so their weight makes the effect the members':
+    w_m = d_m mrel_m / d_a, d_m the member's relative change of its manure N (CAPRI's othImpact MANN per MAACT,
+    manExportOrAppl_), mrel_m its manure N per model head over the animal's (mann_rel, from the regional problem's
+    manure row and the members' herds, member_manure_rel) and d_a the animal's (genetics_effects, animal_tab). The
+    low-N feed's cost per head adopting is CAPRI's feed cost per place of the activity x its factor (envind/
+    low_n_feed.gms l. 129-142): the table's is the model animal's feed cost per head (K194's basis) x the member's
+    factor, taken here to the member's own base ration's cost (rations: the members' and the animal's, feed/
+    ration.py). genet_eff's is CAPRI's max(2 per place, 0.05 x the feed cost per place x ghgTechFEff) (envind/
+    breeding.gms l. 335-341; projection/equations/breeding.py p_ghgMiti_costParLin_genet) per model head of the
+    activity: the row's floor per model head (cost_floor) against its term in the parameter (cost_var, the model
+    animal's feed cost) taken to the member's own ration's cost, the max taken on the member's.
 
     CAPRI's pmpParSqr (envind/breeding.gms l. 447-458 with line_nitr.gms's floor 0.1, low_n_feed.gms's 0.05, and the
     cost-saving drop per activity; projection/equations/breeding.py p_ghgMiti_pmpParsqr_genet) is per unit of the share:
     max(floor c, c (relSubs1 - relSubs0) - (costsaving0 - costsaving1)) / (MaxShare - IniShare), IniShare 0."""
     opts = (OPTIONS if bool(_settings().get("supply.supplements_per_member")) else ()) + \
-        (OPTIONS_LOWN if bool(_settings().get("supply.lownfeed_per_member")) else ())
+        (OPTIONS_LOWN if bool(_settings().get("supply.lownfeed_per_member")) else ()) + \
+        (OPTIONS_GENET if bool(_settings().get("supply.genetics_per_member")) else ())
     if not opts or not tab or not genet_cols or not member_rations:
         return None
     out = {}
@@ -116,7 +128,7 @@ def supp_members_spec(tab: Optional[dict], genet_cols: Optional[dict], member_ra
             rows = tab.get((a, o))
             if j is None or not rows:
                 continue
-            lown = o in OPTIONS_LOWN
+            lown = o in MANURE_TIED                  # (the low-N feed and genet_eff: the manure N tie)
             if lown:
                 ea = (animal_tab or {}).get((a, o))
                 d_a = _num(ea, "d_mann_rel") if ea is not None else 0.0
@@ -132,7 +144,13 @@ def supp_members_spec(tab: Optional[dict], genet_cols: Optional[dict], member_ra
                 c = _num(e, "cost_eur_head")
                 if lown:
                     fc_m = _ration_cost(mems[m])
-                    c = c * fc_m / fc_a if fc_m is not None else 0.0
+                    if fc_m is None:
+                        c = 0.0
+                    elif o in OPTIONS_GENET:
+                        # breeding.gms l. 335-341 on the member's own feed cost
+                        c = p_ghgMiti_costParLin_genet(_num(e, "cost_floor"), _num(e, "cost_var") * fc_m / fc_a, 1.0)
+                    else:
+                        c = c * fc_m / fc_a
                 if not (m1 > 0 and c > 0):
                     continue
                 r0, r1 = _num(e, "relsubs0"), _num(e, "relsubs1")
@@ -142,7 +160,8 @@ def supp_members_spec(tab: Optional[dict], genet_cols: Optional[dict], member_ra
                 md[m] = {"unit": f"{a}|{m}", "m1": m1, "c": c, "gamma": gam, "r0": r0,
                          "d": {"E": _num(e, "d_ener_rel"), "P": _num(e, "d_crpr_rel")},
                          "ch4": _num(e, "ch4ent_rel"), "shr": _num(e, "shr_of_dm"), "D": _num(e, "dm_intake"),
-                         "w": w, "mrel": float(mr[m]) if lown else 1.0}
+                         "w": w, "mrel": float(mr[m]) if lown else 1.0,
+                         "dm": _num(e, "d_mann_rel") if lown else 0.0}
             if md:
                 g_ = float(ghg_cost((a, o)) or 0.0) if ghg_cost is not None else 0.0
                 out.setdefault(a, []).append({"option": o, "col": int(j), "ghg": g_, "members": md})

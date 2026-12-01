@@ -3652,6 +3652,12 @@ def test_settings_layer_is_the_one_source_of_run_settings():
         S.current().replace({"supply.no_such_key": 1})
     with pytest.raises(S.SettingsError):
         S.current().replace({"supply.use_land_market": "yes"})
+    # a choice outside its values (market.solver's: any other value ran the fixed point); the defaults' own are in
+    for k, vals in S.CHOICES.items():
+        assert S.defaults().get(k) in vals, k
+    with pytest.raises(S.SettingsError, match="newton_krylov"):
+        S.current().replace({"market.solver": "newton-krylov"})
+    assert S.current().replace({"market.solver": "chain"}).get("market.solver") == "chain"
     with pytest.raises(AttributeError):
         RegionalSupplyModel.__dict__["use_land_market"].__set__(object(), False)
     assert RegionalSupplyModel.use_land_market is True

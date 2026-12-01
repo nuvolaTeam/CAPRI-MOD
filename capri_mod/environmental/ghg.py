@@ -261,15 +261,23 @@ class GHGBlock:
 
     def _ad_ch4_factor(self, region, animal, ms, s0):
         """Manure CH4 at the AD share against the base share (ratio), over the animal's sub-activities weighted by
-        their manure N; None without AD for the animal."""
+        their manure N; None without AD for the animal. With the sub-activities on the members' herds
+        (supply.amm_member_herds; ms from nox.py _option_shares, DEP-9's gap G2a) each sub-activity at its own share
+        and initial share (CAPRI's v_Miti per MAACT) and its manure weight at the solution."""
+        from capri_mod.settings import current as _cur
         subs = [sb for sb in ((getattr(self.par, "amm_tm", None) or {}).get(region, {}).get(animal) or []) if sb.get("ad")]
         if not subs:
             return None
         s1 = float(ms.get((animal, "AD_AnCh"), s0.get("AD_AnCh", 0.0)) or 0.0)
         b0 = float(s0.get("AD_AnCh", 0.0) or 0.0)
+        per_sub = bool(_cur().get("supply.amm_member_herds"))
         F1 = F0 = W = 0.0
         for sb in subs:
             w = float(sb["w"]) * float(sb.get("mrel", 1.0) or 1.0)
+            if per_sub and (animal, sb["key"], None) in ms:
+                w = float(ms[(animal, sb["key"], None)])
+                b0 = next((float(t["ini"]) for t in sb["techs"] if t["tech"] == "AD_AnCh"), b0)
+                s1 = float(ms.get((animal, sb["key"], "AD_AnCh"), b0) or 0.0)
             lg, r = sb["ad"]
             act = sb["key"].partition("|")[2]
             k = 0.0 if (self.ad_dairy_ch4 == "capri" and act in CAPMOD_MEMBERS["DCOW"]) else (1.0 - r) / lg

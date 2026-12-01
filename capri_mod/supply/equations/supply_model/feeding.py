@@ -217,11 +217,31 @@ def REQSE_supplements(sup, d_rel, v_Miti):
                                                                           $ p_emisFeed(RUNR,MAACT,"T","Line_tot",REQMSE) )
         $endif.Lin1
 
+    The options that change the requirement itself enter the same row (regional_nlp/supplement_members.py suppm_req):
+    the low-N feed's CRPR and genet_eff's ENNE and CRPR, d_o = p_ghgMiti(.., "othImpact", REQMSE) of the activity and
+    v_o its share (supply.lownfeed_per_member, supply.genetics_per_member).
+
+    CAPRI's GAMS, REQSE_'s factors on the requirement (l. 561-570):
+
+             REQSE_(RUNR,MAACT,A,REQMSE %addtimedim%) $ (  p_animReq(RUNR,MAACT,A,REQMSE %addtimedim%) $ p_technFact(RUNR,MAACT,"LEVL",A) ) ..
+        *
+        *                                      --- animal requirements per activity level and day
+                 (v_animReq(RUNR,MAACT,A,REQMSE %addtimedim%)  $ p_trimFeed + p_animReq(RUNR,MAACT,A,REQMSE %addtimedim%) $ (Not p_trimFeed))
+
+        $iftheni.lnf6 %ghgAbatement%==on
+        *                                          -- considering a possible modification by mitigation option lowNFeed
+                     * (1 + v_Miti(RUNR,MAACT,"lowNFeed","N2OEXCR")*p_ghgMiti(RUNR,MAACT,"lowNFeed","othImpact","CRPR") $ SAMEAS(REQMSE,"CRPR"))
+        *                                          -- consider a reduction of energy need by option genet_eff:
+                     * (1 + v_Miti(RUNR,MAACT,"genet_eff","rumFedEff")*p_ghgMiti(RUNR,MAACT,"genet_eff","othImpact",REQMSE) )
+
     In this project's notation, R the activity's requirement per head and year in the model's ration (the member's own,
     regional_nlp/problem.py), u_f its feeds per head: sum_f u_f c_f / R - 1 - sum_o d_o v_o = 0, CAPRI's row over R x
     p_animProdDays. Departures from CAPRI: the supplement's supply relative to CAPRI's requirement per day (p_animReq
     of the simulation year) is applied to the model's requirement R of the activity (its ration's in the regional NLP):
-    the same relative change, as the per-animal columns' requirement changes."""
+    the same relative change, as the per-animal columns' requirement changes; the low-N feed's and genet_eff's factors
+    added, not multiplied (CAPRI: (1 + v_l p_l)(1 + v_g p_g)): the cross term v_l v_g p_l p_g is left out, at both
+    options' maximum shares at most 2.3e-6 of the activity's protein requirement (lownfeed_effects_members.csv against
+    genetics_effects_members.csv at ghgTechFEff 0.1, 1 December 2026)."""
     return sup - sum(d * v for d, v in zip(d_rel, v_Miti))
 
 

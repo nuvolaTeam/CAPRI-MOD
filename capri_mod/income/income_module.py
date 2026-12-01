@@ -64,15 +64,22 @@ class IncomeDistributionModule:
                     of the feed it carries, and a crop's residues' nutrients, the outputs MANN, MANP, MANK of its TOOU
                     at the member state's unit value, DATA_TOOU_FOUT: KNOWN_ISSUES K212, and a fodder crop's output at
                     CAPRI's UVAG(FODDO), crop_fodder_output: K213), with the technology mix's net revenue (and
-                    residues, and fodder output at UVAG(FODDO)) on the area moved to T1, less the mitigation options'
+                    residues, and fodder output at UVAG(FODDO)) on the area moved to T1, with CAPRI's cattle activities'
+                    margin difference on the heads the split columns move (MGVA_split), less the mitigation options'
                     cost plus their revenue (coupling/equations/sol_simy.py DATA_AGGT_MGVA)
-          PRME      the premiums x levels (CAPRI's PRME, with the technology mix's premium difference; mitiSubs is 0
-                    in the model's runs, mitigation_items' module docstring)
+          PRME      the premiums x levels (CAPRI's PRME, with the technology mix's premium difference and the split
+                    columns' members' one; mitiSubs is 0 in the model's runs, mitigation_items' module docstring)
           FEED      the solved ration at its report prices less the feed the margins carry (feed_term)
           mitiI, mitiO, mitiPmp, parts   the mitigation options' items (mitigation_items)
+          miti_activity, miti_unsplit   the animal options per CAPRI activity, {"animal|activity": {"mitiI", "mitiO"}}
+                    (the ammonia options and anaerobic digestion per sub-activity, the herd options per member), and
+                    {animal: mitiI} of the herd options without members (mitigation_items "by_activity", "unsplit")
           MGVA_act  {activity: DATA_MGVA} per ha or head (EUR), the activities with a level
           MGVA_mix  {crop: the technology mix's MGVA per ha moved to T1} (EUR; the area moved is
                     SupplyResult.technology_mix)
+          MGVA_split  {split column: income/split_income.py's record}: CAPRI's cattle activities on the dairy and cattle
+                    split columns, their MGVA per head moved without the feed (in MGVA x the column's level z) and their
+                    premiums (in PRME), DEP-9's E3
           (with the regional NLP's objective at the solution) OBJE, PMPLevl, PMPFeed, PMPLandTrans, agProdSurplus
                     and the objective's other parts: CAPRI's producer surplus (income I3, producer_surplus)
         Margins and premiums are per ha or per head in EUR; levels in 1000 ha or 1000 heads. The emission tax a
@@ -143,14 +150,22 @@ class IncomeDistributionModule:
         mi = self.mitigation_items(region, res, supply_module)
         # the technology mix's MGVA per unit of the area moved to T1, by crop
         mgva_z = {a: DATA_MGVA(float(dnr.get(a, 0.0)), 0.0, 0.0, TOOU_FOUT=tfz.get(a, 0.0), **_fodd_z(a)) for a in mz}
-        out = {"MGVA": DATA_AGGT_MGVA([v for _a, v in mgva.items()] + [mgva_z[a] for a in mz],
-                                      [lev[a] for a in mgva] + [float(z) for z in mz.values()],
+        # CAPRI's cattle activities on the split columns: the members' margin per head moved without their feed (the
+        # solved ration is in the herd's FEED), DEP-9's E3 (income/split_income.py)
+        from capri_mod.income.split_income import split_income
+        sp = split_income(m, getattr(getattr(m, "res", None), "obj_parts", None))
+        out = {"MGVA": DATA_AGGT_MGVA([v for _a, v in mgva.items()] + [mgva_z[a] for a in mz]
+                                      + [r_["MGVA"] for r_ in sp.values()],
+                                      [lev[a] for a in mgva] + [float(z) for z in mz.values()]
+                                      + [r_["z"] for r_ in sp.values()],
                                       mi["mitiI"], mi["mitiO"]),
-               "PRME": float(sum(float(pr.get(a, 0.0)) * lev[a] for a in nr.index)) + prem_z,
+               "PRME": float(sum(float(pr.get(a, 0.0)) * lev[a] for a in nr.index)) + prem_z
+               + float(sum(r_["PRME"] * r_["z"] for r_ in sp.values())),
                "FEED": float(sum(s_ - b_ for s_, b_ in fd.values())),
                "mitiI": mi["mitiI"], "mitiO": mi["mitiO"], "mitiPmp": mi["mitiPmp"], "parts": mi["parts"],
-               "MGVA_act": mgva, "MGVA_mix": mgva_z}
-        ps = self.producer_surplus(region, m, out["MGVA"], toin)
+               "miti_activity": mi["by_activity"], "miti_unsplit": mi["unsplit"],
+               "MGVA_act": mgva, "MGVA_mix": mgva_z, "MGVA_split": sp}
+        ps = self.producer_surplus(region, m, out["MGVA"], toin, split=sp)
         if ps is not None:
             out.update(ps)
         return out
@@ -254,7 +269,7 @@ class IncomeDistributionModule:
                 nr[a] = float(nr[a]) + float(d)
         return nr
 
-    def producer_surplus(self, region, m, MGVA, toin=None):
+    def producer_surplus(self, region, m, MGVA, toin=None, split=None):
         """CAPRI's producer surplus at a region's solution (income I3; reports/sol_simy.gms l. 2578-2595,
         capmod/report_supply_model.gms l. 207-220), EUR 1000, from the regional NLP's objective at the solution by part
         (m.res.obj_parts: CapriRegionalNLP.objective_parts, with the columns' labels and the NLP form's linear
@@ -270,9 +285,11 @@ class IncomeDistributionModule:
                            (CAPRI's LINEAR_ sells no fodder; the fodder balances carry it);
                          - an animal: its margin without the feed the NLP charges in QUADRF_ (feed_lin);
                          - a technology-mix column: the net revenue of T1 less T2 without its fertiliser cost;
-                         - a split column: none but the emission tax (the margin's changes per head moved are in its
-                           linear term with the calibration term from the base duals, which holds the members' base
-                           margin difference; register DEP-54);
+                         - a split column: the members' margin per head moved without their feed, M_k (split: income/
+                           split_income.py's records, as income_parts books them in MGVA; DEP-9's E3, 1 December 2026:
+                           before, none, the margin's changes in the PMP part with the calibration term from the base
+                           duals, which holds the members' base margin difference with their PMP terms; register
+                           DEP-54);
                          less each column's emission tax. Register DEP-55: the re-expression on the income's basis.
           PMPFeed        minus the feeds' PMP terms of QUADRF_, sum F (CNST + 0.5 SLOP u) (DATA_EAAG_PMPFeed)
           PMPLandTrans   minus the land columns' terms, LandMarket_'s constant, rents and quadratic (DATA_EAAG_
@@ -315,6 +332,9 @@ class IncomeDistributionModule:
         rev = getattr(m, "revenues", None)
         dnr = dict(getattr(getattr(m, "ev", None), "mix_dnr", None) or {})
         sl = op.get("split_lin") or {}
+        if split is None:
+            from capri_mod.income.split_income import split_income
+            split = split_income(m, op)
         toin = self.crop_toin_y(region, m) if toin is None else toin
         npk = self.crop_npk_y(region, m) if toin else {}
         fodder = set(SupplyModule.FODDER_ACTS)
@@ -334,7 +354,8 @@ class IncomeDistributionModule:
             elif str(lab).startswith("mix_"):
                 L = float(dnr.get(str(lab)[4:], 0.0)) + float(a_fert[j]) - float(a_tax[j])
             elif lab == "dairy_z" or str(lab).startswith("cattle_z_"):
-                L = -float((sl.get(j) or (0.0, 0.0))[1]) - float(a_tax[j])
+                L = (float(split[lab]["MGVA"]) if lab in split else 0.0) - float((sl.get(j) or (0.0, 0.0))[1]) \
+                    - float(a_tax[j])
             elif str(lab).startswith("land_"):
                 land += float(lin[j]) + float(quad[j])
                 continue
@@ -432,6 +453,7 @@ class IncomeDistributionModule:
         from capri_mod.settings import current as _settings
         from capri_mod.supply import inputs as _inputs
         from capri_mod.policy.endotech import effective as _eff
+        from capri_mod.supply.abatement import urea_cost_money as _urea_money
         inp = _inputs.current()
 
         def _buff_variant():
@@ -499,7 +521,8 @@ class IncomeDistributionModule:
                                               {a: x for a, x in lev.items() if a not in ANIMALS and x > 0},
                                               rows_of("urea_subst_option.csv", "abatement/mitigation",
                                                       ("ms",)).get((capri_ms(region),)),
-                                              form=str(_settings().get("income.urea_cost_base"))),
+                                              form=str(_settings().get("income.urea_cost_base")),
+                                              money=_urea_money(getattr(getattr(m, "data", None), "sim_year", None))),
             "hist": M.histosol_fallow_items(getattr(res, "histosol_fallow", None) or {}),
             "herd": M.herd_option_items(getattr(res, "genetics_shift", None) or {},
                                         {k: (v.to_dict() if hasattr(v, "to_dict") else dict(v)) for k, v in
@@ -509,6 +532,19 @@ class IncomeDistributionModule:
         out = {k: sum(float(p_.get(k, 0.0) or 0.0) for p_ in parts.values()) for k in ("mitiI", "mitiO", "mitiPmp")}
         out["parts"] = {b_: {k: float(v) for k, v in p_.items() if k in ("mitiI", "mitiO", "mitiPmp")}
                         for b_, p_ in parts.items()}
+        # the animal options per CAPRI activity (CAPRI's DATA(RU, PACT, "mitiI"), sol_simy.gms l. 1459-1465, x its level;
+        # DEP-9's E4, the members report): {"animal|activity": {"mitiI", "mitiO"}} EUR 1000 of the ammonia options and
+        # anaerobic digestion per sub-activity and of the herd options per member, {animal: mitiI} of the herd options
+        # without members
+        act = {}
+        for k_, (c_, r_) in (parts["amm"].get("by_sub") or {}).items():
+            e_ = act.setdefault(k_, {"mitiI": 0.0, "mitiO": 0.0})
+            e_["mitiI"] += float(c_)
+            e_["mitiO"] += float(r_)
+        for k_, c_ in (parts["herd"].get("by_member") or {}).items():
+            act.setdefault(k_, {"mitiI": 0.0, "mitiO": 0.0})["mitiI"] += float(c_)
+        out["by_activity"] = act
+        out["unsplit"] = {a_: float(v_) for a_, v_ in (parts["herd"].get("unsplit") or {}).items()}
         return out
 
     @staticmethod

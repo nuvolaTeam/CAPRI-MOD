@@ -21,7 +21,7 @@ heads):
   animals  outputs: the market products' values per head with the solve's price changes and the rest of the output value
                     (the young animals and the other outputs, OTHER_O: one item; SupplyModule._output_items).
            inputs:  the input cost table's items per head (livestock_input_cost: ELEC, EGAS, INPO, IPHA, REPB, REPM and
-                    the young animals bought, YOUNG; at the 2030 market year CAPRI's 2030 items but YOUNG and FEED), for
+                    the young animals bought, YOUNG; at the 2030 market year CAPRI's 2030 items but FEED), for
                     a herd fed in the regional model its solved ration by feed (SupplyResult.feed_t x feed_price, with
                     GROF in 1000 t and UVAG in EUR per t) in place of the table's FEED.
   the solve's changes  of the net revenues after their first computation, by item (SupplyModule._nr_item, ev.nr_items):
@@ -33,6 +33,12 @@ heads):
                     difference (a fodder crop's at UVAG(FODDO), as the crop's), INPO, PLAP, the fertiliser (FERT, the margin's fertiliser cost basis, as I1 books it)
                     and the other inputs (OTHER_I), the residues' nutrients' difference; its premium difference in
                     PRME.
+  the split columns  CAPRI's cattle activities on the heads (stalls) the dairy and cattle split columns move (z), per
+                    head moved (income/split_income.py, DEP-9's E3): the market products' difference (MILK, BEEF, in
+                    value; their quantities in the member state's products, _animal_products_t), the rest of the output
+                    value's (OTHER_O; the manure's part by the manure's terms, _other_output_parts) and the inputs'
+                    without the feed in one item (TOIN_lin; the members' feed is the herd's ration above); their
+                    premiums' in PRME. The young animals' heads of the split columns are not apart (eaa_ms).
   region   the mitigation options' cost (mitiI, an input) and revenue (mitiO, an output) at the region (register DEP-54).
 Where the model holds an item's value per unit and not its quantity and unit value apart, GROF is the value (EUR million)
 and UVAG 1000 (DATA_EAAG_IO's departure). PRME as I1's. DIFF = EAAG's MGVA - AGGT's, by activity too (DIFF_act): what the
@@ -188,11 +194,24 @@ def eaag_items(region, res, supply_module, ip=None) -> dict:
         for it, q in (fom.get(a) or {}).items():
             uv = float(fo[a][it][1])
             add(None, "O", it, float(q) * uv / 1000.0, z, kg=float(q), uv=uv, owner=a)
+    # CAPRI's cattle activities on the split columns (DEP-9's E3, income/split_income.py), per head moved x the column's
+    # level z, with their model animal: the market products (MILK, BEEF) at the solution, the rest of the output value
+    # (OTHER_O), the inputs without the feed in one item (TOIN_lin; the members' feed is the herd's solved ration
+    # above); their premiums are in PRME
+    sp = ip.get("MGVA_split") or {}
+    for r_ in sp.values():
+        z, a = float(r_["z"]), r_["a"]
+        pv_ = 0.0
+        for o, (v, _p, _q) in (r_.get("products") or {}).items():
+            add(None, "O", o, v, z, owner=a)
+            pv_ += float(v)
+        add(None, "O", "OTHER_O", float(r_["TOOU"]) - pv_, z, owner=a)
+        add(None, "I", "TOIN_lin", float(r_["TOIN"]), z, owner=a)       # YANI + RESTI: the inputs but the feed
     # the mitigation options at the region (EUR 1000; register DEP-54)
     for side, k in (("I", "mitiI"), ("O", "mitiO")):
         add(None, side, k, float(ip.get(k, 0.0) or 0.0), 1.0)
-    other_o, young = _other_output_parts(region, m, lev, by_act, fdual)
-    products_t = _animal_products_t(region, getattr(supply_module, "data", None), lev)
+    other_o, young = _other_output_parts(region, m, lev, by_act, fdual, sp)
+    products_t = _animal_products_t(region, getattr(supply_module, "data", None), lev, sp)
     out = []
     for (side, item), r_ in rows.items():
         g = DATA_GROF_IO([k_ for k_, _ in r_["q"]], [l_ for _, l_ in r_["q"]])
@@ -215,7 +234,7 @@ def eaag_items(region, res, supply_module, ip=None) -> dict:
            "by_act": pd.DataFrame([{"side": k[0], "item": k[1], "activity": k[2], "EAAG": v} for k, v in by_act.items()],
                                   columns=["side", "item", "activity", "EAAG"]),
            "other_o": other_o, "young": young, "products_t": products_t}
-    out.update(eaap_eaab(region, res, m, lev, int(sim) if sim else None))
+    out.update(eaap_eaab(region, res, m, lev, int(sim) if sim else None, sp))
     return out
 
 
@@ -223,7 +242,7 @@ def eaag_items(region, res, supply_module, ip=None) -> dict:
 FNUT_OF = {"N": "NITF", "P": "PHOF", "K": "POTF"}
 
 
-def eaap_eaab(region, res, m, lev, sim=None) -> dict:
+def eaap_eaab(region, res, m, lev, sim=None, split=None) -> dict:
     """CAPRI's accounts at producer and basic prices of a region at its solution (income I2b; reports/sol_simy.gms
     l. 2547-2562), EUR million: {"purchases": DataFrame (item NITF | PHOF | POTF, NETF kt, UVAP and UVAB EUR per t,
     EAAP, EAAB), "EAAP": {TOOU, TOIN, GVAP, PRME, MGVA}, "EAAB": {TOOU, TOIN, GVAB}}.
@@ -236,8 +255,8 @@ def eaap_eaab(region, res, m, lev, sim=None) -> dict:
                 build_fnut_unit_values.py) at the simulation year by inflation (DATA_UVAP_IO_SIMY, DATA_UVAB_IO_SIMY;
                 p_inflationFactor the money deflator of the year, capri_mod/data/inputs.py money_deflator, CAPRI's
                 p_infl^(SIMY - BAS)), over the money deflator: the model's 2017 money
-      PRME      DATA_EAAP_PRMDE over the activities' premiums x levels and the technology mix's premium difference on the
-                area moved (as income I1's PRME)
+      PRME      DATA_EAAP_PRMDE over the activities' premiums x levels, the technology mix's premium difference on the
+                area moved and the split columns' members' (split: income_parts' MGVA_split; as income I1's PRME)
     Departures from CAPRI: EAAP's PRMD (the declared premiums, DATA(MPACT, PRMD) = the sum over the schemes of
     p_premPaym's PRMD, policy/prmcut.gms l. 321-322) is not reported: the model's activities carry their paid premium
     (PRME) only, the declared ones being in the premium module (capri_mod/policy); it does not enter MGVA (l. 2562).
@@ -283,6 +302,9 @@ def eaap_eaab(region, res, m, lev, sim=None) -> dict:
         if tm is not None and a in tm.index and pr is not None:
             prs.append(float(tm.at[a, "prem_diff_share"]) * float(pr.get(a, 0.0)))
             lvs.append(float(z))
+    for r_ in (split or {}).values():
+        prs.append(float(r_["PRME"]))
+        lvs.append(float(r_["z"]))
     prme = DATA_EAAP_PRMDE(prs, lvs)
     p_tou, p_tin = DATA_GEAAC_TOOU([]), DATA_GEAAC_TOIN(pur.EAAP)
     b_tou, b_tin = DATA_GEAAC_TOOU([]), DATA_GEAAC_TOIN(pur.EAAB)
@@ -304,19 +326,26 @@ def _fodder_q(rec, value, kg, uv, f_) -> tuple:
     return (kg if kg else None), (uv * f_ if uv is not None else uv)
 
 
-def _animal_products_t(region, data, lev) -> pd.DataFrame:
+def _animal_products_t(region, data, lev, split=None) -> pd.DataFrame:
     """The animals' market products in quantity at the levels, for a member state's accounts at basic prices (income
     I2c): DataFrame activity, item (CAPRI's output), GROF (1000 t): the run's outputs per head (data
     "livestock_output_by_product_coef", t; CAPRI's 2030 at the 2030 market year, projection_module
-    SUPBAL_outputsPerHead_Y) x level. Empty without the table."""
+    SUPBAL_outputsPerHead_Y) x level, with the split columns' products per head moved x their level (split: income_parts'
+    MGVA_split, DEP-9's E3: the market's SupplyResult.output_shift but the genetics options'). Empty without the
+    table."""
     t = data.get("livestock_output_by_product_coef") if hasattr(data, "get") else None
-    rows = []
+    g = {}
     if isinstance(t, pd.DataFrame) and region in t.index:
         for c, v in t.loc[region].items():
             a, it = str(c).split(".", 1)
             if pd.notna(v) and float(v) > 0 and lev.get(a, 0.0) > 0:
-                rows.append({"activity": a, "item": it, "GROF": float(v) * lev[a]})
-    return pd.DataFrame(rows, columns=["activity", "item", "GROF"])
+                g[(a, it)] = float(v) * lev[a]
+        for r_ in (split or {}).values():
+            for _o, (_v, p_, q_) in (r_.get("products") or {}).items():
+                if q_ is not None and (r_["a"], p_) in g:
+                    g[(r_["a"], p_)] += float(q_) * float(r_["z"])
+    return pd.DataFrame([{"activity": a, "item": it, "GROF": v} for (a, it), v in g.items()],
+                        columns=["activity", "item", "GROF"])
 
 
 def _crop_npk_unit_values(region) -> dict:
@@ -340,7 +369,7 @@ def _young_codes():
     return {g: "/".join(v) for g, v in YOUNG_PRODUCTS.items()}
 
 
-def _other_output_parts(region, m, lev, by_act, fodder_duals=None):
+def _other_output_parts(region, m, lev, by_act, fodder_duals=None, split=None):
     """An animal's other outputs (OTHER_O: its output value per head less its market products', SupplyModule.
     _output_items) by CAPRI output, for a member state's accounts at producer prices (income I2c), EUR million:
     (DataFrame activity, side, item, EAAG, GROF: the manure's and the milk for feeding's quantity, 1000 t, else None;
@@ -350,7 +379,9 @@ def _other_output_parts(region, m, lev, by_act, fodder_duals=None):
     YOUNG.
 
       MANN, MANP, MANK  the manure per head (capri_mod/fert/npk.py manure_coef_table, kg) x level x the member state's
-                        unit value (ms_unit_values_2017.csv, CAPRI's UVAG at "BAS", tools/build/build_ms_farm_balance.py)
+                        unit value (ms_unit_values_2017.csv, CAPRI's UVAG at "BAS", tools/build/build_ms_farm_balance.py),
+                        with the split columns' (split: income_parts' MGVA_split, DEP-9's E3): their level x the
+                        manure's term (dmann_rel, dmanp_rel, dmank_rel) x the manure per head
       COMF, SGMF        the milk for feeding per head (the fodder balances' producers, t; FEED_TO_O) x its balance's
                         dual at the solution (fodder_duals "fodder_<feed>"; the balance's value without it)
       the young animals the rest, over the categories the activity produces (the young-animal tables, SupplyModule
@@ -402,8 +433,11 @@ def _other_output_parts(region, m, lev, by_act, fodder_duals=None):
         parts, qty = {}, {}
         for it, t in man.items():
             if L > 0 and region in t.index and a in t.columns and pd.notna(t.at[region, a]) and (ms, it) in uv:
-                parts[it] = float(t.at[region, a]) * L * uv[(ms, it)] / 1e6          # kg x 1000 heads x EUR/t
-                qty[it] = float(t.at[region, a]) * L / 1000.0                          # 1000 t
+                # the herd's heads with the split columns' manure-equivalent heads (z x the manure's term)
+                L_ = L + sum(float(r_["z"]) * float((r_.get("manure") or {}).get(it, 0.0))
+                             for r_ in (split or {}).values() if r_["a"] == a)
+                parts[it] = float(t.at[region, a]) * L_ * uv[(ms, it)] / 1e6         # kg x 1000 heads x EUR/t
+                qty[it] = float(t.at[region, a]) * L_ / 1000.0                         # 1000 t
         for f, rec in fb.items():
             p_ = (rec or {}).get("producers") or {}
             if L > 0 and f in f2o and a in p_:

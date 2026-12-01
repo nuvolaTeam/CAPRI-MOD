@@ -35,10 +35,11 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K235](#k235) | The tillage options (and DEP-8's ini-run options) calibrated with the model's own marginal value at the initial share: CAPRI's ini-run numbers (costsaving0) to be ported | open: the tillage options in CAPRI's form by default (30 November 2026); the ammonia options in CAPRI's form (Subs0 + the marginal value at every initial share, the shares out of the fit) with the model's own marginal; CAPRI's numbers, the winter cover and RedFert to do |
 | [K236](#k236) | The legume share and the urea substitution at the 2030 baseline in CAPRI's form: the legume share at 0 in PT300000 (CAPRI's ini run 1); the urea substitution not comparable with CAPRI's ini run (its costs set to 1e-10 there, ammo_tech.gms l. 2825-2832) | open (30 November 2026) |
 
-## Resolved (216)
+## Resolved (217)
 
 | # | Issue | Status |
 |---|---|---|
+| [K239](#k239) | The 2030 projection counted the year's young animals sold twice: the young-animal tables' change (c x v0 x f - c0 x v0) in the output value per head, then the yield factor on the whole of it (DK000000's calves' young bulls and heifers 11.9% above CAPRI's 2030 value, their TOOU +7.8%) | fixed 1 December 2026 (options-per-member 2a7686c, local): the yield factor scales the output value and revenue per head less the young animals sold, (v - y) F + y |
 | [K238](#k238) | Register FIX-2 was a misreading: LEACHN_'s v_ammoAppLeaAgg stands inside the manure bracket (- v_nmanInputSh x (... + agg)), so CAPRI's code raises leaching with low-emission application as its data say; the model's "capri" form was not CAPRI's and its default took the effect unweighted | fixed 30 November 2026 (options-per-member, local): CAPRI's form the default; baseline identical, the carbon tax's leaching share -1.5% in DE110000 |
 | [K237](#k237) | The carbon-tax checkpoint (ckpt6) ran out of memory: GWPN2OLEA_'s products of sums gave the regional NLP a dense Hessian (DE210000: 31,669 nonzeros, 896,003 instructions against 7,491 and 131,657 without the row) | fixed 30 November 2026 (options-per-member, local): the row's sums and the leaching share as auxiliary variables (7,592 and 140,141), the same solution |
 | [K234](#k234) | The legume share's p_fertCostGains against CAPRI's 2030 reference: UKN00000 +22.6 %, FI130000 and FI200000 +0.5 % | fixed 30 November 2026 (options-per-member, local): the regions' own FLEG share, 0 where CAPRI's DATA has none; 185 of 185 regions within 1e-8 |
@@ -4701,6 +4702,28 @@ Tests: capri_mod/tests/test_pesti_supply.py (the loader's codes; the mean techno
 capri_mod/tests/test_pesticide_income.py (PLAP out of a crop without module terms).
 
 <a id="k238"></a>
+### K239: the young animals sold counted twice in the 2030 output value per head (found and fixed 1 December 2026)
+
+Found by DEP-9's E4 (the results per CAPRI activity, plans/dep9/E4_MEMBER_RESULTS_PLAN.md in the knowledge base):
+DK000000's four calves' members had a 2030 base TOOU 7.8% above CAPRI's 2030 reference per animal, all four alike
+(IR010000's +0.7%). At 2017 the model's CALV output value is CAPRI's (743.83 EUR x 492.39 thousand heads = 366.25 EUR
+million = CAPRI's sum of TOOU x LEVL of CAMF, CAMR, CAFF, CAFR in res_17DK). At the 2030 base the veal and the manure
+together equal CAPRI's (93.13 + 16.16 = 109.29 EUR million in 2017 money), the young animals sold are CAPRI's heads
+(YBUL 118.03 = CAMR's LEVL, YHEI 212.48 = CAFR's), and their value was 232.61 against CAPRI's 207.95 (YBUL 922.19 and
+YHEI 737.73 EUR in 2030 money over the deflator 1.27722): 11.9% above for both. Cause: project_data first adds the year's
+young animals to the total output per head (projection/prices.py apply_capri_prices_2030: c x v0 x f - c0 x v0 from
+the young-animal tables, c the year's coefficient, v0 the base value, f CAPRI's real price ratio), then
+_project_livestock scales the whole output value (and the market revenue) per head by the animal's yield factor, CAPRI's
+2030/2017 yield of the reference trajectory (CALV: 1.108 in DK, 1.006 in IR), so the young animals' change was taken
+twice. The young animals bought were not affected (livestock_cost_coef is not scaled; since 17f117d they are CAPRI's
+2030 YANI). Fixed: apply_capri_prices_2030 records the young animals sold per head (data["young_output_value"]: the
+year's c x v0 x f in the output value, the base year's c0 x v0 in the revenue, which takes no d_yo), and
+_project_livestock scales the rest: (v - y) x F + y. Every producer in a young-animal category with CAPRI's prices
+(YOUNG_PRODUCTS: calves, young cattle, cows, piglets) is corrected with it: the dairy and suckler cows' calves, the
+heifers' replacement cows, the sows' piglets. Left: the pooled categories' value (v0 the base year's mix of the two
+sexes, f the mean of their ratios) puts DK's young animals sold about 3% above CAPRI's 2030 value. Tests:
+capri_mod/tests/test_young_output_value.py. Gate (the Green Deal pair IR010000 + DK000000, 2a7686c against 7413106): the solution the same (activities 8e-15, prices 4e-11); MGVA lower by the young animals' double count and PMPLevl higher by the same, agProdSurplus unchanged (DK -57.75 EUR million, of which calves -22.5, sows -29.4, dairy cows -7.1; IR -17.0); every animal's 2030 base TOOU within 1.1% of CAPRI's 2030 reference (before: calves +7.8% in DK, sows +3.8% and +5.0%).
+
 ### K238: FIX-2 was a misreading: LEACHN_'s low-emission application term stands inside the manure bracket (found and fixed 30 November 2026)
 
 Found while re-reading every cited line for the Bonn questions (knowledge base plans/to_be_sent_soon_to_bonn.md).
@@ -4850,9 +4873,20 @@ the application NH3 by CAPRI's othImpact (K228), the livestock NH3 rises (DK0000
 options fixed, the default): CAPRI's own data and mechanism, to look at in ckpt7's full-EU carbon tax. The tillage
 options in CAPRI's form by default since 30 November 2026 (supply.till_option_cal "capri", the project lead).
 
+Measured 1 December 2026 for the winter cover (the same six-region dumps of 30 November; scratchpad
+k235amm/cmp_catc.py): CAPRI's costsaving0 (cover_crops.gms l. 737-739, the jul15 ini run's v_Miti.m(catc, WinterCov,
+CO2SEQ) / UAAR, over the deflator 1.2772) against the model's calibration term (dabat catc, per ha of UAA): PL220000
+63.97 against 64.19 EUR per ha, but ES410000 15.86 against 12.49, FR520000 31.31 against 104.32, HU320000 10.77 against
+5.01, RO010000 14.40 against 8.80. The two are not at the same point: CAPRI's ini run has the catch crops' share at
+0.040 (ES41), 0.217 (FR52), 0.019 (HU32), 0.040 (PL22), 0.019 (RO01), the model's base at 0 (ES41, HU32, RO01: the share
+held at 0), 0.054 (FR52) and 0.032 (PL22). So porting CAPRI's number needs CAPRI's ini-run share as the initial share
+with it, which is K188's question (the winter cover's reference form at the CATC activity's input cost); not a
+number swap.
+
 - **Status:** the tillage options in CAPRI's form (the default) and the ammonia options' form ported (30 November 2026);
   open: CAPRI's numbers (costsavings0) in place of the model's own marginal (the project lead's "port later"); the
-  winter cover's term (its Green Deal form at the input cost, K188) and RedFert's limits in the inventory.
+  winter cover's term (measured 1 December 2026: CAPRI's ini-run share differs from the model's base share, with K188)
+  and RedFert's limits in the inventory.
 
 <a id="k234"></a>
 ### K234: The legume share's p_fertCostGains against CAPRI's 2030 reference: UKN00000, FI130000 and FI200000 differ (found 30 November 2026)
@@ -5279,6 +5313,16 @@ NL220000 at 2.7%.
   AT340000, the land supply's response
 - **Next:** per region, the binding Green Deal rows and their duals against CAPRI's (recovered from its results, as
   K196), first FI180000 and FI190000, then EL430000 and IT310000; AT340000's land supply against CAPRI's
+- **Measured again, 1 December 2026** (the full-EU Green Deal runs ckpt7 at a584eef and ckpt8 at f330abd; the
+  knowledge base's plans/k219/K219_2026-12-01.md): unchanged by the cattle members' work (median 2.45%, 26 regions above
+  5%, 10 above 10%, the same ten within 0.4 points). Finland is not the N-surplus row: the model's N_balance dual is
+  CAPRI's within 6% (FI180000 2.84 against 2.69, FI190000 3.82 against 3.60, EUR per kg N in 2017 money; DK000000 4.22
+  against 4.20), and no other Green Deal row binds there. Its mineral N falls by about CAPRI's share (FI180000 -23.9%;
+  CAPRI's barley per ha -26.6%), but its cereal yields fall about half as much (an indication from the output value per
+  ha over the EU price change: FI180000 barley -2.2% against CAPRI's -6.2%, soft wheat -2.8% against -5.9%; FI130000
+  barley -3.8% against -17.1%), so less land is idled. Next: the yields' parts in a Finnish unit (the crop technology
+  mix's response to the N cut, the pesticide yield factor) against CAPRI's; the run's regional record keeps no yields
+  (a probe, a run).
 - **Status:** **open** (28 November 2026)
 
 <a id="k218"></a>

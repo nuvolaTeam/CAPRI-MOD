@@ -21,7 +21,8 @@ there is no second default to drift apart (getattr fallbacks, class duplicates) 
 model by hand. Assigning to such an attribute is an error: change the settings instead.
 
 Validation: an override or a user file may only name keys that exist in defaults.toml, with a value of the same type
-(int accepted where a float is expected); anything else stops with the key named.
+(int accepted where a float is expected) and, for the keys in CHOICES, one of their values; anything else stops with
+the key named.
 """
 from __future__ import annotations
 
@@ -40,6 +41,12 @@ __all__ = ["Settings", "load", "defaults", "current", "activate", "override", "s
 
 class SettingsError(ValueError):
     """An unknown key or a value of the wrong type in a settings file or override."""
+
+
+#: the settings whose value is one of a fixed set, where the code reading them takes any other value for one of them
+#: (a misspelt market.solver, e.g. "newton-krylov", ran the fixed point without a word until 1 December 2026):
+#: {"section.key": the values}
+CHOICES = {"market.solver": ("fixed_point", "chain", "ipopt", "newton_krylov")}
 
 
 def _type_ok(default: Any, value: Any) -> bool:
@@ -101,6 +108,9 @@ class Settings:
                 raise SettingsError(f"{source}: unknown setting {k!r} (not in {DEFAULTS_FILE.name})")
             if not _type_ok(base[k], v):
                 raise SettingsError(f"{source}: setting {k!r} must be {type(base[k]).__name__}, got {v!r}")
+            if k in CHOICES and v not in CHOICES[k]:
+                raise SettingsError(f"{source}: setting {k!r} must be one of {', '.join(map(repr, CHOICES[k]))}, "
+                                    f"got {v!r}")
             new[k] = float(v) if isinstance(base[k], float) and isinstance(v, int) else v
         return Settings(new, self._sources + (source,))
 

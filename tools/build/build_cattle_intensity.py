@@ -14,6 +14,10 @@ from the high to the low activity, z (1000 model heads), as for the dairy split:
     daily items (ENNE energy, CRPR protein, DRMN / DRMX dry-matter limits) per stall = per day
     the other inputs INPO per stall = per animal x 365 / D (dinpo_rel: the Green Deal's input change on the split,
     K189; 0 without data)
+    CAPRI's income items TOOU, YANI, RESTI, PRME per stall = per animal x 365 / D (TOIN = FEEDS + YANI + RESTI,
+    rep_sets.gms CROWS: the inputs but the feed; dtoou_rel, dyani_rel, dresti_rel, dprme_rel, signed, 0 where the
+    model animal has none: the members' margin difference per stall moved, without the feed; DEP-9's E3,
+    capri_mod/income/split_income.py; 1 December 2026)
   d<item>_rel = (low - high) per stall / the model animal's average per stall (all its CAPRI
                activities: for HFRS including the replacement heifers HEIR)
   share_low, share_high   stall shares of the two activities in the model animal (HFRS: < 1 together)
@@ -54,7 +58,10 @@ Q_SOURCES = (("", ROOT / "capri_data" / "sources" / "intermediate" / "capreg" / 
              ("_capri2030", ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp" / "intensity_q_capri2030.parquet"),
              ("_recipe2030", ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp" / "intensity_q_recipe2030.parquet"))
 ITEMS = ("LEVL", "DAYS", "MANN", "MANP", "MANK", "BEEF", "IBUL", "IHEI", "ICAM", "ICAF", "YBUL", "YHEI", "YCOW",
-         "ENNE", "CRPR", "DRMN", "DRMX", "INPO")
+         "ENNE", "CRPR", "DRMN", "DRMX", "INPO", "TOOU", "YANI", "RESTI", "PRME")
+#: CAPRI's income items per animal but the feed (TOIN = FEEDS + YANI + RESTI, rep_sets.gms CROWS), per stall as the
+#: flow items, the columns d<item>_rel (DEP-9's E3)
+INCOME = ("TOOU", "YANI", "RESTI", "PRME")
 ROW = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.'(BULL|BULH|HEIL|HEIH|HEIR|CAMF|CAFF|CAMR|CAFR)'\.'(" + "|".join(ITEMS)
                  + r")'\.'Y'\s+(-?\d[\d.]*(?:[Ee][+\-]?\d+)?)")
 #: (model animal, split, member a (+z), member b (-z), the model animal's CAPRI members, young items it buys).
@@ -108,7 +115,7 @@ def main():
             return None
         t = 365.0 / D
         rec = {"stalls": L * D / 365.0, "days": D}
-        for it in ("MANN", "MANP", "MANK", "BEEF", "INPO"):
+        for it in ("MANN", "MANP", "MANK", "BEEF", "INPO") + INCOME:
             rec[it] = d.get((act, it), 0.0) * t
         rec["YOUNG"] = sum(d.get((act, y), 0.0) for y in young) / 1000.0 * t    # young animals per stall-year
         for g, its in GOODS_PROD.items():
@@ -136,7 +143,7 @@ def main():
             recs = {x: stall(d, x, young) for x in members}
             recs = {x: r for x, r in recs.items() if r}
             S = sum(r["stalls"] for r in recs.values())
-            extra = tuple("P_" + g for g in GOODS_PROD) + tuple("U_" + g for g in GOODS_USE) + ("INPO",)
+            extra = tuple("P_" + g for g in GOODS_PROD) + tuple("U_" + g for g in GOODS_USE) + ("INPO",) + INCOME
             avg = {it: sum(r[it] * r["stalls"] for r in recs.values()) / S for it in FLOW + DAILY + extra}
             rec = {"region": reg, "animal": animal, "capri_region": src,
                    "share_low": recs[lo]["stalls"] / S, "share_high": recs[hi]["stalls"] / S,
@@ -153,7 +160,10 @@ def main():
             # activity's coefficient, pol_input/greendeal/conventional_io.gms; capmod/define_inputs.gms l. 70-73)
             # differs between the members by their base difference (K189's per-head terms); 0 without data
             rec["dinpo_rel"] = (recs[lo]["INPO"] - recs[hi]["INPO"]) / avg["INPO"] if avg["INPO"] > 0 else 0.0
-            rho = H / S                                              # model heads per CAPRI stall
+            # CAPRI's income items per stall (DEP-9's E3), signed: 0 where the model animal has none
+            for it in INCOME:
+                rec[f"d{it.lower()}_rel"] = (recs[lo][it] - recs[hi][it]) / avg[it] if avg[it] > 0 else 0.0
+            rho = H / S                                             # model heads per CAPRI stall
             for sfx, q in Q.items():
                 ql = q.at[reg, lo] if reg in q.index and lo in q.columns else float("nan")
                 qh = q.at[reg, hi] if reg in q.index and hi in q.columns else float("nan")
@@ -183,6 +193,9 @@ def main():
                         rec[f"d{it.lower()}_rel_2030"] = (r30[lo][it] - r30[hi][it]) / a30[it]
                     rec["dinpo_rel_2030"] = ((r30[lo]["INPO"] - r30[hi]["INPO"]) / a30["INPO"]
                                              if a30["INPO"] > 0 else 0.0)
+                    for it in INCOME:
+                        rec[f"d{it.lower()}_rel_2030"] = ((r30[lo][it] - r30[hi][it]) / a30[it]
+                                                          if a30[it] > 0 else 0.0)
                     for g in GOODS_PROD:
                         k = "P_" + g
                         rec[f"dprod_{g}_rel_2030"] = (r30[lo][k] - r30[hi][k]) / a30[k] if a30[k] > 0 else 0.0
@@ -232,6 +245,10 @@ def main():
                                                                                                          "_recipe2030"))]
     first = base_cols + [c for c in out.columns if c not in base_cols and c not in new
                          and not (c.endswith("_capri2030") or c.endswith("_recipe2030"))]
+    # and CAPRI's income items (DEP-9's E3, 1 December 2026) last
+    inc = [f"d{it.lower()}_rel{x_}" for it in INCOME for x_ in ("", "_2030")]
+    new = [c for c in new if c not in inc] + inc
+    first = [c for c in first if c not in inc]
     out = out[first + [c for c in out.columns if c not in first and c not in new] + new]
     dest = ROOT / "capri_data" / "2017" / "supply" / "cattle_intensity.csv"
     out.to_csv(dest, index=False)

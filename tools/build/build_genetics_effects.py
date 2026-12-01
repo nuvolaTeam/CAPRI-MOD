@@ -17,8 +17,12 @@ genet_yld - dairy cows with higher milk yields (MRUMI producing COMI: the model'
   model's own manure N per cow
   cost    costParLin = max(20, 0.1 x gain x UVAG(COMI) / 1000) EUR per cow
 genet_eff - non-dairy ruminants with lower energy need (MRUMI not producing COMI, not HEIR, not SHGM):
-  energy -ghgTechFEff (0.1), protein -0.5 x 0.1, manure N = CRPR change x (MANN + N exports) / MANN with
-  N exports in beef (0.022 / 0.54 kg N per kg carcass) and sheep and goat meat (same factor);
+  energy -ghgTechFEff (0.1), protein -0.5 x 0.1, manure N = CRPR change x (MANN + CRPR_EXPT) / MANN per CAPRI
+  activity (breeding.gms l. 326-329, the members' rows below), the model animal's the members' mean weighted by
+  CAPRI's manure N of the activities (MANN x LEVL at the simulation year: the animal's relative change of its
+  manure N when its activities adopt alike); where CAPRI has no such data for the region, the model's own: (MANN +
+  N exports) / MANN with N exports in beef (0.022 / 0.54 kg N per kg carcass) and sheep and goat meat (same factor)
+  (the form for every region until 1 December 2026, the project lead's "ok" to CAPRI's values);
   cost max(2, 0.05 x annual feed cost per place x 0.1); eligible share of the model animal: HFRS only its
   fattening heifers HEIF (not HEIR, cattle_intensity share_low + share_high), SHGF (not SHGM)
 Calibration terms (breeding.gms Part 2): relSubs1 = 1.2 (cost > 0), relSubs0 = 0.01 (genet_yld) / 0.10
@@ -38,8 +42,28 @@ Output: capri_data/2017/abatement/mitigation/genetics_effects.csv
   d_mann_rel (per unit of tech_param), cost_floor, cost_per_unit (EUR per head; cost = max(floor, per_unit x
   parameter)), relsubs0, relsubs1, max_share, dsav (CAPRI's cost-saving drop between its ini and max calibration
   runs, EUR per model head adopting per unit of the parameter; tools/lib/_capri_costsavings.py)
+and capri_data/2017/abatement/mitigation/genetics_effects_members.csv, genet_eff per CAPRI activity of the model
+animal (register DEP-53's second stage: CAPRI's v_Miti(RU, MAACT, "genet_eff", "rumFedEff") per activity, the members
+of EFF_MEMBERS; supply.genetics_per_member): the columns of genetics_effects.csv with member, gamma_floor, levl_capri
+(the activity's 2030 LEVL, the reference's, as the cost-saving drop's) and herd_per_levl (CAPREG's HERD / LEVL), each
+activity's own
+  max_share  min(0.002, its max calibration run's level + 2e-6) (breeding.gms l. 65-77, 375-379), elig_share 1 (each
+             activity eligible in full; HEIR is not a member: l. 53-57)
+  d_mann_rel -0.5 (MANN + CRPR_EXPT) / MANN of the activity (l. 326-329) at the simulation year as CAPRI's simulation
+             has them when breeding.gms runs (capmod.gms l. 1090-1098: after req_or_man_fnc.gms, with low_n_feed.gms;
+             build_lownfeed_effects.mann_crpr_expt_2030, KNOWN_ISSUES K203), in place of the model animal's 2017 manure
+             N and its meat's N
+  cost_floor EUR 2 per place (l. 335-341) per model head of the activity: x its places per CAPRI level unit (DAYS /
+             365, ammonia_tech_model.csv's stock_factor of the sub-activity) / its model heads per level unit
+             (herd_per_levl), in the model's money
+  cost_per_unit 0.05 x the model animal's feed cost per head (the table's basis; the model takes it to the member's
+             own ration's cost, supply/supplement_members.py) - the cost is max(floor, per unit x parameter) with the
+             member's own feed cost
+  dsav       the activity's own cost-saving drop (costsaving_drop_members) per unit of the parameter
+The table's genet_eff d_mann_rel is the members' mean weighted by CAPRI's MANN x LEVL (above); its cost floor, eligible
+share and MaxShare stay the model animal's (its stock factor and level ratio; the share of HEIL + HEIH in HFRS).
 
-    python tools/build/build_genetics_effects.py [--dump-dir capri_sources/capreg]
+    python tools/build/build_genetics_effects.py [--dump-dir capri_sources/capreg] [--raw RAW_CAPRI_DIR]
 """
 from __future__ import annotations
 import argparse, glob, importlib.util, re
@@ -81,6 +105,7 @@ CTRY = MS_CODE
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dump-dir", type=Path, default=SOURCES / "capreg")
+    ap.add_argument("--raw", type=Path, default=None, help="a local copy of the raw set's capri/ folder (CAPREG's DATA2)")
     a = ap.parse_args()
     spec = importlib.util.spec_from_file_location("_mr", ROOT / "tools" / "lib" / "_model_regions.py")
     mr = importlib.util.module_from_spec(spec); spec.loader.exec_module(mr)
@@ -131,6 +156,7 @@ def main():
     _at["ws"] = _at.weight * _at.stock_factor
     _g = _at.groupby(["region", "animal"])[["ws", "weight"]].sum()
     SF = (_g.ws / _g.weight).to_dict()
+    SF_SUB = {(r.region, r.sub.partition("|")[2]): float(r.stock_factor) for r in _at.itertuples()}
     _ratio = _read_csv(ROOT / "capri_data" / "2017" / "supply" / "capri_level_ratio.csv", index_col=0)
 
     def per_head(floor_place, reg, an):
@@ -166,7 +192,22 @@ def main():
             num += lv * g; y0 += lv * y; den += lv
         return (y0 / den, num / den) if den > 0 else None
 
-    rows = []
+    rows, mrows = [], []
+    # the members' data (genetics_effects_members.csv, the docstring): CAPRI's simulation-year MANN and CRPR_EXPT, CAPREG's
+    # HERD / LEVL
+    _sp = importlib.util.spec_from_file_location("blne", ROOT / "tools" / "build" / "build_lownfeed_effects.py")
+    blne = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(blne)
+    _mem_acts = {x for an in ("BULF", "SCOW", "CALV", "HFRS", "SHGF") for x in EFF_MEMBERS[an]}
+    D30 = blne.mann_crpr_expt_2030(_mem_acts)
+    _sp = importlib.util.spec_from_file_location("bse", ROOT / "tools" / "build" / "build_supplement_effects.py")
+    bse = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(bse)
+    HL = bse.capreg_herd_per_levl(_mem_acts, a.raw)
+
+    def first(d, keys):
+        for k in keys:
+            if d.get(k) is not None:
+                return d[k]
+        return None
     for reg in mr.model_regions():
         ms = mr.national_code(reg)
         c8 = to_c8.get(reg, ms)
@@ -217,6 +258,24 @@ def main():
                              d_mann_rel=-0.5 * (mN + expt) / mN,
                              cost_floor=per_head(2.0 / money, reg, an) or 2.0 / money, cost_per_unit=0.05 * fc, relsubs0=0.10,
                              relsubs1=1.2, max_share=msh))
+            # the activities' own rows (CAPRI's v_Miti per MAACT; an activity without CAPRI's level, manure N, places or
+            # CAPREG's heads per level unit has none, so no share)
+            for x in EFF_MEMBERS[an]:
+                lv = first(L, [(c8, x), (ms, x)])
+                mann_x = first(D30, [(c8, x, "MANN"), (ms, x, "MANN")])
+                expt_x = first(D30, [(c8, x, "CRPR_EXPT"), (ms, x, "CRPR_EXPT")]) or 0.0
+                sf_x = SF_SUB.get((reg, x))
+                hl_x = first(HL, [(c8, x), (ms, x)])
+                if not (lv and lv > 0 and mann_x and mann_x > 0 and sf_x and hl_x and hl_x > 0):
+                    continue
+                mx_x = first(EFF_MAX, [(c8, x), (ms, x)])
+                mrows.append(dict(region=reg, animal=an, member=x, option="genet_eff", tech_param="ghgTechFEff",
+                                  elig_share=1.0, d_milk_rel=0.0, d_ener_rel=-1.0, d_crpr_rel=-0.5, d_drmn_rel=0.0,
+                                  d_drmx_rel=0.0, d_mann_rel=-0.5 * (mann_x + expt_x) / mann_x,
+                                  cost_floor=2.0 / money * sf_x / hl_x, cost_per_unit=0.05 * fc, relsubs0=0.10,
+                                  relsubs1=1.2, gamma_floor=0.2,
+                                  max_share=min(GENET_CAP, mx_x + 2e-6) if mx_x is not None else GENET_CAP,
+                                  levl_capri=lv, herd_per_levl=hl_x))
     out = pd.DataFrame(rows)
     # CAPRI's cost-saving drop between its ini and max calibration runs (breeding.gms l. 447-458), per model head
     # adopting and per unit of the parameter: the runs are at the 2030 reference's ghgTechFEff 0.1 (pol_input/
@@ -225,7 +284,31 @@ def main():
     ds = costsaving_drop(EFF_MEMBERS, "GENET_EFF")
     out["dsav"] = [ds[(r.region, r.animal)] / RUN_FEFF if (r.option == "genet_eff" and (r.region, r.animal) in ds)
                    else float("nan") for r in out.itertuples()]
+    # the members (register DEP-53's second stage): each activity's own cost-saving drop per unit of the parameter
+    from _capri_costsavings import costsaving_drop_members
+    memdf = pd.DataFrame(mrows)
+    dsm = costsaving_drop_members(EFF_MEMBERS, "GENET_EFF", HL)
+    memdf["dsav"] = [dsm[(r.region, r.animal, r.member)] / RUN_FEFF if (r.region, r.animal, r.member) in dsm
+                     else float("nan") for r in memdf.itertuples()]
+    memdf.to_csv(M / "genetics_effects_members.csv", index=False)
+    # the model animal's manure N change: the members' weighted by CAPRI's manure N of the activities, MANN x LEVL
+    _mn = [first(D30, [(to_c8.get(r.region, mr.national_code(r.region)), r.member, "MANN"),
+                       (mr.national_code(r.region), r.member, "MANN")]) for r in memdf.itertuples()]
+    _w = memdf.assign(wn=memdf.levl_capri * pd.Series(_mn, index=memdf.index, dtype=float))
+    _w = _w.assign(wd=_w.wn * _w.d_mann_rel).groupby(["region", "animal"])[["wd", "wn"]].sum()
+    agg = (_w.wd / _w.wn).to_dict()
+    ge = out.option == "genet_eff"
+    old_d = out.loc[ge].set_index(["region", "animal"]).d_mann_rel
+    keys = list(zip(out.region, out.animal))
+    out["d_mann_rel"] = [agg.get(k, d) if g_ else d for k, d, g_ in zip(keys, out.d_mann_rel, ge)]
+    new_d = out.loc[ge].set_index(["region", "animal"]).d_mann_rel
+    n_own = sum(1 for k in old_d.index if k not in agg)
     out.to_csv(M / "genetics_effects.csv", index=False)
+    print(f"genetics_effects_members.csv: {len(memdf)} member rows of {memdf.groupby(['region', 'animal']).ngroups} "
+          f"region-animals ({memdf.dsav.isna().sum()} without CAPRI's cost-saving drop); the table's genet_eff manure N "
+          f"change from CAPRI's members in {len(old_d) - n_own} of {len(old_d)} region-animals (the model's own in "
+          f"{n_own}), against the model's own: median {(new_d / old_d - 1).median():+.1%}, range "
+          f"{(new_d / old_d - 1).min():+.1%} to {(new_d / old_d - 1).max():+.1%}")
     y = out[out.option == "genet_yld"]; e = out[out.option == "genet_eff"]
     print(f"genet_yld per unit of ghgTechMYld: {len(y)} regions; milk +{y.d_milk_rel.median():.1%} (median, max "
           f"{y.d_milk_rel.max():.1%}); at 0.2: milk +{0.2 * y.d_milk_rel.median():.1%}, cost median EUR "

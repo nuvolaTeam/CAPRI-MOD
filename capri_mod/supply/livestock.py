@@ -286,10 +286,12 @@ class LivestockBlock:
                 Qa = np.pad(Qa, ((0, 1), (0, 1)))                # the split block is set below, per animal
                 placed.setdefault(a, []).append((key, Aa.shape[1] - 1, di, j))
             dv = 0.0
+            d_out, d_in = 0.0, 0.0                  # dv's output and input parts (income I3, DEP-9's E3)
             if ps is not None and pv is not None and hasattr(pv, "get"):
                 bv = pv.get(f"{a}.BEEF")
                 if bv is not None and pd.notna(bv):
                     dv += float(di["dbeef_rel"]) * float(bv) * self._pt(a, "BEEF") * float(ps.get("BEEF", ps.get(a, 0.0)) or 0.0)
+                    d_out = dv
             for g, rec in ycoef.items():                          # young animals bought and sold per stall
                 chg = float(rec.get("value_eur_head", 0.0) or 0.0) * (float(yr.get(g, 1.0)) - 1.0)
                 if not chg:
@@ -300,10 +302,12 @@ class LivestockBlock:
                     du = float(di["dyoung_rel"]) if du is None or du != du else float(du)
                     # (the product in the order of the validated runs r86 / r87)
                     dv -= du * u * float(rec.get("value_eur_head", 0.0) or 0.0) * (float(yr.get(g, 1.0)) - 1.0)
+                    d_in += du * u * float(rec.get("value_eur_head", 0.0) or 0.0) * (float(yr.get(g, 1.0)) - 1.0)
                 p_ = float(rec.get("produce", {}).get(a, 0.0) or 0.0) if member_splits else 0.0
                 dp = di.get(f"dprod_{g}_rel")
                 if p_ and dp is not None and dp == dp and float(dp):
                     dv += float(dp) * p_ * chg
+                    d_out += float(dp) * p_ * chg
             _tax, _dinpo = self._ghg_cost('cattle', key), self._split_inpo_change(a, di)
             _ma, _mb = members[key]
             _dprem = self._split_premium_change(a, _ma, _mb, float(di["share_low"]), float(di["share_high"]))
@@ -312,7 +316,8 @@ class LivestockBlock:
             self.ev.cattle_cols[key] = Aa.shape[1] - 1
             _sl = getattr(self.ev, "split_lin", None)
             if _sl is not None:                       # as the dairy split's (income I3)
-                _sl[Aa.shape[1] - 1] = (float(dv) + float(_dprem) - float(_dinpo), float(_tax))
+                _sl[Aa.shape[1] - 1] = (float(dv) + float(_dprem) - float(_dinpo), float(_tax), float(d_out),
+                                        float(d_in), float(_dinpo), float(_dprem))
             rx = dict(getattr(self.ev, "dairy_req_extra", None) or {})
             rx[a] = list(rx.get(a, [])) + [(Aa.shape[1] - 1, req)]
             self.ev.dairy_req_extra = rx
@@ -595,11 +600,14 @@ class LivestockBlock:
         # replacement cows used, (DCOL - DCOH) / DCOW per head (dprod_<good>_rel, duse_<good>_rel), as the cattle
         # splits' (_cattle_columns)
         yr = getattr(self.seen, "yani_price_ratio", None) or {}
+        d_out, d_in = dmilk, 0.0                    # dmilk's output and input parts (income I3, DEP-9's E3)
         for g, rec in (self._young_animal_coefs() if yr else {}).items():
             chg = float(rec.get("value_eur_head", 0.0) or 0.0) * (float(yr.get(g, 1.0)) - 1.0)
             if chg:
                 dmilk += (_rel(di, f"dprod_{g}_rel") * float(rec.get("produce", {}).get("DCOW", 0.0) or 0.0)
                           - _rel(di, f"duse_{g}_rel") * float(rec.get("use", {}).get("DCOW", 0.0) or 0.0)) * chg
+                d_out += _rel(di, f"dprod_{g}_rel") * float(rec.get("produce", {}).get("DCOW", 0.0) or 0.0) * chg
+                d_in += _rel(di, f"duse_{g}_rel") * float(rec.get("use", {}).get("DCOW", 0.0) or 0.0) * chg
         _tax, _dinpo = self._ghg_cost('dairy'), self._split_inpo_change("DCOW", di)
         _dprem = self._split_premium_change("DCOW", "DCOL", "DCOH", s0, 1.0 - s0)
         dmilk = dmilk + _dprem                    # the margin's change per head moved: milk and the premiums
@@ -607,11 +615,14 @@ class LivestockBlock:
         start = np.concatenate([start, [0.0]])
         self.ev.dairy_col = Aa.shape[1] - 1
         # the column's explicit linear terms by CAPRI's category (income I3): the margin's change per head moved (the
-        # milk revenue's change, the other inputs' change) and the emission tax; cz, the calibration term from the
-        # base duals, holds the members' base margin difference with their PMP terms
+        # milk revenue's change, the other inputs' change) and the emission tax, then the margin's change by CAPRI's
+        # income item, TOOU, YANI (the young animals bought), RESTI (the other inputs), PRME (DEP-9's E3: capri_mod/
+        # income/split_income.py adds the members' base margin difference); cz, the calibration term from the base
+        # duals, holds that base difference with their PMP terms
         _sl = getattr(self.ev, "split_lin", None)
         if _sl is not None:
-            _sl[self.ev.dairy_col] = (float(dmilk) - float(_dinpo), float(_tax))
+            _sl[self.ev.dairy_col] = (float(dmilk) - float(_dinpo), float(_tax), float(d_out),
+                                      float(d_in), float(_dinpo), float(_dprem))
         self.ev.dairy_req_extra = {"DCOW": [(self.ev.dairy_col, req)]}
         return Qa, ca, Aa, ba, start
 

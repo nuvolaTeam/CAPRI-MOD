@@ -251,7 +251,7 @@ _p_rm.SupplyModule = SupplyModule
 # the refactor's split into block mixins: the mixin modules' methods see this module's names (capri_mod/utils/mixins.py)
 from capri_mod.utils.mixins import inject_names as _inject_names  # noqa: E402
 _inject_names(globals(), ["capri_mod.supply." + _m for _m in ("livestock", "fertilisation", "abatement", "policy",
-                                                              "land", "nlp", "techn_mix")]
+                                                              "land", "nlp", "techn_mix", "amm_record")]
               # and this module's parts (26 November 2026), whose code came from here
               + ["capri_mod.supply.regional_supply." + _m for _m in ("tables", "pmp_calibrator", "regional_model",
                                                                      "net_revenues", "constraints", "solve",

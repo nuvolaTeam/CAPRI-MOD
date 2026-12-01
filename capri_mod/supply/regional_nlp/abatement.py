@@ -142,16 +142,19 @@ class NLPAbatementBlock:
                 th_ = [float(t["th"]) + float((spec.get("dabat") or {}).get(("amm", t["act"], t["key"], t["tech"]), 0.0))
                        for t in techs]
                 d = sig - pv([float(t["s0"]) for t in techs])
-                hv = y[[self.act_idx[t["act"]] for t in techs]]
+                # the sub-activities' herds: the model animal's x their base share w, or on the member's herd variable
+                # (supply.amm_member_herds, amm_members.py)
+                _sb = {(a_, s_["key"]): s_ for a_, ss_ in am["subs"].items() for s_ in ss_}
+                hv = ca.vertcat(*[self._amm_herd(t["act"], _sb[(t["act"], t["key"])], y) for t in techs])
                 # GHG_Mit_Cost_ on the herd (mitigation.py)
-                obj = obj + ca.sum1(GHG_Mit_Cost_herd(pv([float(t["stock"]) * float(t["w"]) for t in techs]), hv,
+                obj = obj + ca.sum1(GHG_Mit_Cost_herd(pv([float(t["stock"]) for t in techs]), hv,
                                                       pv(th_), pv([0.5 * float(t["slope"]) for t in techs]), d))
                 # CAPRI's emission tax (ghgTax) on the options' manure N2O through the loss cascade, per unit of the
                 # sub-activity and share from the base shares (the activity's own coefficient is taken there)
                 lr_ = bool(_gr.get("lea"))            # CAPRI's GWPN2OLEA_ row too (problem.py _lea_row)
                 tg = [(float(t.get("ghg", 0.0) or 0.0)
                        - ((float(t.get("ghg_man", 0.0) or 0.0) + (float(t.get("ghg_lea", 0.0) or 0.0) if lr_ else 0.0))
-                          if t["act"] in mr_ else 0.0)) * float(t["w"])
+                          if t["act"] in mr_ else 0.0))
                       for t in techs]
                 if any(tg):
                     obj = obj + ca.sum1(LINEAR_carbonTax_ammOptions(pv(tg), hv, d))
@@ -164,7 +167,7 @@ class NLPAbatementBlock:
                 sub = next(s_ for s_ in am["subs"][a] if s_["key"] == key)
                 sh = {tt["tech"]: shs.get(tt["tech"], tt["ini"]) for tt in sub["techs"]}
                 sh0 = {tt["tech"]: tt["ini"] for tt in sub["techs"]}
-                wy = self._pv(float(am["sc"][a]) * float(sub["mrel"]) * float(sub["w"])) * y[self.act_idx[a]]
+                wy = self._pv(float(am["sc"][a])) * self._amm_heads(a, sub, y)        # the sub-activity's manure N
                 if _at.cascade_data(sub) is not None:
                     # CAPRI's full cascade (GRAZN_ ... APPLN_): the manure keeps every N loss the options avoid
                     # (manExportOrAppl_: MANN x (1 - GasRunTot)); the NH3 part for the tax's indirect N2O
@@ -212,7 +215,7 @@ class NLPAbatementBlock:
                         if (a, sub["key"]) in byk or _at.cascade_data(sub) is None:
                             continue
                         sh0 = {tt["tech"]: tt["ini"] for tt in sub["techs"]}
-                        wy = self._pv(float(am["sc"][a]) * float(sub["mrel"]) * float(sub["w"])) * y[self.act_idx[a]]
+                        wy = self._pv(float(am["sc"][a])) * self._amm_heads(a, sub, y)
                         L0 = _at.cascade(sub, sh0, w0_, bm_[1])
                         L1 = _at.cascade(sub, sh0, w1_, bm_[0], fert=man_fert)
                         kept = kept + manExportOrAppl_kept(wy, L0[("N", "GasRunTot")], L1[("N", "GasRunTot")])
@@ -325,7 +328,11 @@ class NLPAbatementBlock:
                                    # and LEACHN_'s sum_o s_o othImpact_o NO3MLEA
                                    "man_fert": man_fert,
                                    "man_mlea": (sum(self._pv(float((o_.get("oi") or {}).get("mlea", 0.0) or 0.0))
-                                                    * s_of[k_] for k_, o_ in _mo) if _mo else None)}
+                                                    * s_of[k_] for k_, o_ in _mo) if _mo else None),
+                                   # the sub-activities on the members' herds (amm_members.py amm_member_terms)
+                                   # and the option columns tied to the members' manure (their effect is in those)
+                                   "mem_terms": self.amm_member_terms,
+                                   "mem_tied": self.suppm_manure_tied_cols()}
         # conservation and no tillage (envind/tillage.gms; abatement._till_spec): the shares v_Miti(cropMiti, tech,
         # CO2SEQ) of the tillage area, TotMit_ with no control, GHG_Mit_Cost_ on the tillage area, NoTill's N2O of
         # mineral N in the loss cascade (GASTOTNETF_, _netf_eff)
@@ -484,6 +491,9 @@ class NLPAbatementBlock:
         a = self.abat.get("amm")
         if a:
             out["amm"] = {(t["act"], t["key"], t["tech"]): float(x[a["off"] + k]) for k, t in enumerate(a["techs"])}
+        am_ = self.amm_member_outputs(x)
+        if am_:
+            out["amm_mem"] = am_
         f = self.abat.get("fert")
         if f:
             out["fert"] = {t[0]: float(x[f["off"] + k]) for k, t in enumerate(f["techs"])}

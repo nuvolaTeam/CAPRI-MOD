@@ -11,6 +11,19 @@ from capri_mod.supply.equations.ghgmiti import (
     p_ghgMiti_pmpParsqr, p_ghgMiti_pmpParsqr_saving, p_ghgMiti_QEmitt_NITR_INH)
 
 
+def urea_cost_money(year) -> float:
+    """The factor on the urea substitution's cost and its calibrated terms (urea_subst_option.csv, the base year's
+    money): 1, the real cost in every year (register FIX-17: CAPRI leaves the cost in the base year's money next to the
+    simulation year's prices, a clear error), or with supply.urea_cost_as_coded CAPRI's form as coded, 1 / the year's
+    money deflator (capri_mod/data/inputs.py money_deflator; the terms are linear in the cost: relSubs0, relSubs1 do not
+    depend on it, envind/ammo_tech.gms l. 2840-2977)."""
+    from capri_mod.settings import current as _settings
+    if not bool(_settings().get("supply.urea_cost_as_coded")) or year is None:
+        return 1.0
+    from capri_mod.data.inputs import money_deflator
+    return 1.0 / float(money_deflator(int(year)))
+
+
 class AbatementBlock:
     def _techs_inside(self) -> bool:
         """CAPRI's ammonia technologies are decision variables of the regional model (technologies on, rations
@@ -287,9 +300,10 @@ class AbatementBlock:
         if ms not in opt.index:
             return None
         r = opt.loc[ms]
+        f = urea_cost_money(getattr(self.data, "sim_year", None))
         return {"m1": float(r["max_share"]), "eff": float(r["nh3_othimpact"]),
-                "c1": float(r["cost_lin_eur_t"]) + float(r["pmp_lin"]), "c2": float(r["pmp_sqr"]),
-                "subs0": float(r["subs0"])}
+                "c1": f * (float(r["cost_lin_eur_t"]) + float(r["pmp_lin"])), "c2": f * float(r["pmp_sqr"]),
+                "subs0": f * float(r["subs0"])}
 
     def _legsh_spec(self):
         """CAPRI's increased legume share in temporary grassland of this region for the NLP form (envind/leg_share.gms;
@@ -599,58 +613,6 @@ class AbatementBlock:
         cv = getattr(self.ev, "cover", None)
         w1 = float(cv["req"]) / float(cv["uaa"]) if cv and float(cv.get("uaa", 0.0) or 0.0) > 0 else w0
         return w0, w1
-
-    def _amm_record(self, shares: dict, fert=None, buff=(1.0, 1.0)):
-        """Accounts for given shares {(animal, sub): {tech: share}} (missing: base shares):
-        N relief and NH3 saved per activity unit, extra cost per unit, reported shares (share
-        of the animal's units) and the shares for the next linearisation. fert: the options on applied manure's
-        cascade terms at the solution (ammonia_techs.cascade's fert), buff: the buffer strips' factor (now, base), as
-        the NLP's manure N kept (manExportOrAppl_)."""
-        from capri_mod.supply import ammonia_techs as _at
-        self.ev.animal_n_relief, self.res.animal_nh3_saved, self.res.manure_tech_shares = {}, {}, {}
-        self.res.animal_n_kept = {}
-        self.res.amm_subs = {}
-        self.ev.amm_cost = {}
-        ctx = self._amm_context()
-        if ctx is None:               # no N balance this solve: base shares, for reporting
-            for a, subs in self._manure_techs().items():
-                if a in self.acts:
-                    for s in subs:
-                        for t in s["techs"]:
-                            k = (a, t["tech"])
-                            self.res.manure_tech_shares[k] = self.res.manure_tech_shares.get(k, 0.0) + s["w"] * t["ini"]
-            return
-        techs, man_d, nh3, sub = ctx
-        wc0, wc1 = self._winter_cover_shares()
-        last = {}
-        for a, subs in techs.items():
-            mN, f = float(man_d.get(a, 0.0) or 0.0), float(nh3.get(a, 0.0) or 0.0)
-            if a not in self.acts or mN <= 0 or f <= 0:
-                continue
-            sc = self._amm_scale(subs, mN, f)
-            saved = cost = nh3s = 0.0
-            for s in subs:
-                ini = _at.initial(s)
-                sh = dict(ini); sh.update(shares.get((a, s["key"]), {}))
-                last[(a, s["key"])] = sh
-                # the income report's accounting cost (CAPRI's costParLin, costParSqr at the sub-activity's shares)
-                self.res.amm_subs[(a, s["key"])] = {
-                    "w": float(s["w"]), "stock": float(s["stock"]),
-                    "techs": {t["tech"]: (float(sh[t["tech"]]), float(t["k1"]), float(t.get("k2", 0.0)),
-                                          float(t.get("rev", 0.0))) for t in s["techs"]}}
-                # N kept in the manure (CAPRI's GasRunTot through the cascade) and the NH3 part of it
-                saved += s["w"] * sc * s["mrel"] * (_at.loss(s, ini, wc0, buff[1]) - _at.loss(s, sh, wc1, buff[0], fert))
-                nh3s += s["w"] * sc * s["mrel"] * (_at.nh3(s, ini, wc0, buff[1]) - _at.nh3(s, sh, wc1, buff[0], fert))
-                cost += s["w"] * s["stock"] * _at.cost(s, sh)
-                for t in s["techs"]:
-                    k = (a, t["tech"])
-                    self.res.manure_tech_shares[k] = self.res.manure_tech_shares.get(k, 0.0) + s["w"] * sh[t["tech"]]
-            if abs(saved) > 0 or abs(nh3s) > 0:
-                self.ev.animal_n_relief[a] = sub * saved
-                self.res.animal_n_kept[a] = saved
-                self.res.animal_nh3_saved[a] = nh3s
-            self.ev.amm_cost[a] = cost
-        self.sv.amm_last = last
 
     def _apply_manure_techs(self, lam: float):
         """CAPRI's ammonia technologies, adopted under the N shadow price

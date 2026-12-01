@@ -208,6 +208,7 @@ class NLPBlock:
         self.ev.nlp_lin_adj = {"fert": _c_in - _c_fert, "tax": np.asarray(c, float) - _c_fert}
         from capri_mod.supply.supplement_members import member_manure_rel, supp_members_spec
         _mrs = self._member_rations_spec(A, labels)
+        _mrel = member_manure_rel(A, labels, self.acts, _mrs, self.ev.need_row)   # the members' manure N per head
         spec = dict(Q=Q, c=c, A=A, b=b, labels=labels, acts=list(self.acts), rations=rats, fodder=fod, x_base=xb,
                     # the animals' milk for feeding on the output side of its balances, and the balances with CAPRI's
                     # losses (use <= output; livestock.py _fodder_rows)
@@ -219,14 +220,13 @@ class NLPBlock:
                     # CAPRI's objective form (supply.animal_cost_form "capri", register DEP-13 step 3): the feeds' part
                     # of each herd's linear term, which the NLP takes out (QUADRF_ charges the feed)
                     feed_lin=self._feed_in_linear_term(rats),
-                    # CAPRI's rations per cattle activity (supply.cattle_member_terms): the members' feeding units
-                    member_rations=_mrs,
+                    member_rations=_mrs, mann_rel_members=_mrel,      # the members' feeding units, their manure N
                     # CAPRI's feed supplements per cattle activity (supply.supplements_per_member, register DEP-53)
                     supp_members=supp_members_spec(
                         getattr(self.data, "supplement_members", None), getattr(self.ev, "genet_cols", None), _mrs,
                         ghg_cost=lambda k_: self._ghg_cost("genet", k_), rations=rats,
                         animal_tab=getattr(self.data, "genetics_effects", None),
-                        mann_rel=member_manure_rel(A, labels, self.acts, _mrs, self.ev.need_row)),
+                        mann_rel=_mrel),
                     npk=npk, drop_labels=drop, cap_rules=self._cap_rules_spec(), ghg_min=ghg_min,
                     land_rent_rows=dict(getattr(self.ev, "land_rent_rows", None) or {}),
                     mix_cols=sorted(int(k_) for k_ in (getattr(self.ev, "mix_cols", None) or {}).values()),
@@ -761,7 +761,7 @@ class NLPBlock:
             sh = {}
             for (a_, key_, tech_), v_ in (ab.get("amm") or {}).items():
                 sh.setdefault((a_, key_), {})[tech_] = float(v_)
-            self._amm_record(sh, fert=ab.get("man_fert"), buff=ab.get("buff_man") or (1.0, 1.0))
+            self._amm_record(sh, fert=ab.get("man_fert"), buff=ab.get("buff_man") or (1.0, 1.0), mem=ab.get("amm_mem"))
         if ab.get("fert"):
             self.res.fert_tech_shares = {k_: float(v_) for k_, v_ in ab["fert"].items()}
         self.res.till_shares = {k_: float(v_) for k_, v_ in (ab.get("till") or {}).items()}

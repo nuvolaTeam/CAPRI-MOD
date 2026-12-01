@@ -245,6 +245,26 @@ supplements_per_member = true
 # The default since 1 December 2026 (the gate on IR010000 + DK000000, CAPRI's Green Deal 2030 step: the base the same
 # within 1.5e-8; the members' shares within 0.014 of CAPRI's on average against 0.078 per model animal)
 lownfeed_per_member = true
+# CAPRI's breeding for feed efficiency (genet_eff, envind/breeding.gms) per CAPRI cattle activity (DEP-9's gap G2,
+# DEP-53's second stage): each member its own share (v_Miti per MAACT, MaxShare 0.002) on its own herd, its energy and
+# protein requirements' and manure N's changes (its own MANN and CRPR_EXPT) and its cost (max(EUR 2 per place, 0.05 x
+# its own feed cost x ghgTechFEff); genetics_effects_members.csv; capri_mod/supply/supplement_members.py, the animal's
+# column tied to the members' manure N effect as the low-N feed's). false: one column per model animal (the form
+# until 1 December 2026). Needs cattle_member_terms; the other genet_eff animals (SCOW, SHGF) have one member each.
+# The gate (IR010000 + DK000000, CAPRI's Green Deal 2030 step, 1 December 2026): the base within 2.2e-7 of the run
+# before; the members at CAPRI's MaxShare 0.002 as CAPRI's step (DK); two calf members of IR with small herds below it
+# (0.0018, 0.0015)
+genetics_per_member = true
+# CAPRI's ammonia options and anaerobic digestion on each cattle activity's own herd (DEP-9's gap G2a): an option of a
+# CAPRI activity (ammonia_tech_model.csv's sub-activity, its own share v_Miti per MAACT) costs per place of that
+# activity's herd and keeps the N of that activity's manure (GHG_Mit_Cost_, manExportOrAppl_ on v_actLevl(MAACT)): the
+# places w X0 h_m / h_m0 and the manure N per head of the member (the regional problem's manure row; with the low-N
+# feed per member its effect), h_m the member's herd variable (capri_mod/supply/regional_nlp/amm_members.py); the
+# accounts and the income weigh the sub-activities so at the solution. false: the sub-activity's base share of the
+# model animal's herd (w X) and its base manure N (the form until 1 December 2026). Needs cattle_member_terms. The
+# default since its gate (1 December 2026: the 2030 base unchanged to 1e-9, the carbon tax's GWP rows equal to the
+# accounts to 1e-10 with it; plans/dep9/D93_CATTLE_MEMBERS_PLAN.md section 18)
+amm_member_herds = true
 # CAPRI's PMP quadratic of its cattle activities in the model's coordinates (DEP-9's gap G1): "capri", QUADRA_'s
 # 0.5 sum_m q_m x_m^2 over the members x_m = s_m X + sum_k E_mk z_k, the Hessian block T' diag(q) T over the animal's
 # herd and split columns with their cross terms, q_m CAPRI's 2030 p_pmpQuadTechn per model head (pmp_capri_2030_
@@ -507,6 +527,12 @@ till_option_cal = "capri"
 # only where the options are free (endotech.ghgTechAmmEndog 1). "capri" also takes the shares out of the calibration's
 # multiplier fit, as CAPRI's ini run holds them (supply/set_miti_bounds.gms l. 158-174)
 amm_option_cal = "capri"
+# the urea substitution's cost (UreaSubst, envind/ammo_tech.gms l. 2372-2375; urea_subst_option.csv in the base year's
+# money): false, the real cost in every simulation year (register FIX-17, the default since 1 December 2026); true,
+# CAPRI's form as coded, the base-year figure next to the year's prices (the cost and its calibrated terms over the
+# year's money deflator: ammo_tech.gms inflates the animals' options only, l. 3355-3358, and ghgMiti.gms's inflation
+# runs before it)
+urea_cost_as_coded = false
 # CAPRI's fertiliser timing on applied manure (FERTTIME, target N2OMAN; envind/ghgMiti.gms l. 126-141) an option of the
 # regional model, with the inhibitor on manure (TotMit_ over the two, their effects in the loss cascade, manure_timing.py);
 # false: not, the model until 30 November 2026
@@ -648,7 +674,8 @@ exact_jacobian = false
 # the previous solve's solution, then the fixed point from that solution (it confirms it in its first evaluation); the
 # run's first solve, which calibrates the market, is the fixed point's. "chain": Newton's method with the exact
 # sparse Jacobian, then a continuation on the quotas' sigmoid slope, then IPOPT, each where the one before stalls;
-# "ipopt": IPOPT alone, with a zero objective (CAPRI's use of CONOPT)
+# "ipopt": IPOPT alone, with a zero objective (CAPRI's use of CONOPT). Any other value stops when the settings are read
+# (capri_mod/settings CHOICES)
 solver = "fixed_point"
 # the chain: the tolerance on the scaled equations and the iteration limit
 chain_tol = 1e-10

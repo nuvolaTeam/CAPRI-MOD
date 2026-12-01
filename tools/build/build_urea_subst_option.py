@@ -11,9 +11,12 @@ statements: capri_mod/supply/equations/ammo_tech.py.
 
 Money: CAPRI's cost is in the base year's money and not inflated to the simulation year (ammo_tech.gms l. 3355-3358
 inflates the animals' options only; ghgMiti.gms's inflation, l. 155-158, runs before ammo_tech.gms, capmod.gms l. 779
-and 1113), so in CAPRI's 2030 objective it is a base-year figure next to 2030 prices. The table keeps CAPRI's numbers in
-the model's money: the 2030 objective's term over the model's deflator(2030) (tools/lib/_money.py), as every CAPRI 2030
-term the builders hand over.
+and 1113), so in CAPRI's 2030 objective it is a base-year figure next to 2030 prices, 1/1.277 of the real cost (register
+FIX-17, formerly KEPT-9: a clear error, fixed 1 December 2026). The table holds the cost in the model's (the base
+year's) money, CAPRI's base-year figure as it is, which is the real cost in every simulation year; CAPRI's form as coded,
+the figure over the simulation year's deflator, is the setting supply.urea_cost_as_coded (the calibrated terms are
+linear in the cost: capri_mod/supply/abatement.py _urea_spec and the income report scale them). Until 1 December 2026
+the table held the as-coded figure (over deflator(2030)).
 
 Sources: capri_data/2017/abatement/ammonia/FracUseFert.csv and EmFracFert.csv (CAPRI's p_fracUseFert, p_emFracFert),
 capri_data/2017/supply/mineral_n_price.csv (CAPRI's 2017 UVAG of NITF per member state), sim_ini_21730's p_infl
@@ -34,7 +37,6 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "tools" / "lib"))
-from _money import deflator                                             # noqa: E402
 from paths import REFERENCE  # noqa: E402  (CAPRI's material outside the repository)
 from capri_mod.supply.equations.ammo_tech import (                     # noqa: E402
     MaxShare_UreaSubst, othImpact_NH3SYN_UreaSubst, costParLin_UreaSubst, relSubs_ammTech, Subs_ammTech,
@@ -54,7 +56,6 @@ def main(check: bool = False):
     ef = ef[ef["gas"] == "NH3"].pivot_table(index="region", columns="fertiliser", values="value")
     pr = pd.read_csv(PRICE, float_precision="round_trip").drop_duplicates("capri_code").set_index("capri_code")["eur_per_t_n"]
     p_infl = float(pd.read_csv(PINFL, float_precision="round_trip")["value"].iloc[0])
-    defl = deflator(2030)
     rows = []
     for ms in sorted(fu.index):
         cc = ms[:2]
@@ -64,7 +65,7 @@ def main(check: bool = False):
         m1 = MaxShare_UreaSubst(u)
         if not m1 > 0:
             continue
-        k = costParLin_UreaSubst(float(pr[cc]), u, o, p_infl, BAS - YEAR_2007) / defl
+        k = costParLin_UreaSubst(float(pr[cc]), u, o, p_infl, BAS - YEAR_2007)
         r0, r1, case = relSubs_ammTech(k, 0.0, 0.0, 1.0)
         s0, s1 = Subs_ammTech(r0, k), Subs_ammTech(r1, k)
         g = pmpParsqr_UreaSubst(s0, s1, m1, 0.0)
@@ -73,7 +74,7 @@ def main(check: bool = False):
                      "cost_lin_eur_t": k, "relsubs0": r0, "relsubs1": r1, "subs0": s0, "subs1": s1, "pmp_sqr": g,
                      "pmp_lin": pmpParlin_UreaSubst(0.0, k, s0, g, 0.0), "case": case})
     out = pd.DataFrame(rows)
-    print(f"urea substitution: {len(out)} member states; cost per t N switched, model money: median "
+    print(f"urea substitution: {len(out)} member states; cost per t N switched, base-year money: median "
           f"{out['cost_lin_eur_t'].median():.1f} (min {out['cost_lin_eur_t'].min():.1f}); cases {out['case'].value_counts().to_dict()}")
     if check:
         old = pd.read_csv(OUT, float_precision="round_trip")

@@ -240,11 +240,15 @@ def N2OMAN_rows(d, man, y, act_idx, pv, terms=None):
     split), y the NLP's columns, act_idx their
     index, pv the parameters' constructor. Returns (N2O, AMM, the rows' part of the herds', split and genetics columns'
     per-unit coefficients at y, t CO2-eq): the last is what the coefficients already price and the objective takes
-    back. Departures from CAPRI: the accounts' (environmental_module.py, the cascade form): CAPRI's MANN x (1 + v_Miti x
-    p_ghgMiti(.., "MANN")) of lowNFeed, genet_eff and genet_yld as the options' columns of adopting heads x their MANN
-    effect (the same manure N: heads x share = the column), CAPRI's DCOL/DCOH and cattle members as the split columns'
-    manure-equivalent heads; the nitrate's extra manure N outside the rows (its per-unit coefficients); GWPN2OAMM_'s
-    mineral term on the purchases."""
+    back. With the sub-activities on the members' herds (d["mem_terms"], amm_members.py) the options tied to the
+    members' manure (d["mem_tied"]: the low-N feed, genet_eff) are in their manure heads and out of the animal's other
+    option columns o_m (o_d: the low-N feed's among those not tied, for GWPN2OLEA_'s term d). Departures from CAPRI: the
+    accounts' (environmental_module.py, the cascade form): CAPRI's MANN x (1 + v_Miti x p_ghgMiti(.., "MANN")) of
+    lowNFeed, genet_eff and genet_yld as the options' columns of adopting heads x their MANN effect (the same manure N:
+    heads x share = the column; per member for the tied options), the options' factors added, not multiplied (the
+    cross term of two options' shares left out, as in the model's linear manure rows), CAPRI's DCOL/DCOH and cattle
+    members as the split columns' manure-equivalent heads; the nitrate's extra manure N outside the rows (its per-unit
+    coefficients); GWPN2OAMM_'s mineral term on the purchases."""
     from capri_mod.supply import ammonia_techs as _at
     from capri_mod.supply.equations.supply_model import n_flow as _nf
     from capri_mod.supply.n_leaching import APPL as _APPL
@@ -268,7 +272,11 @@ def N2OMAN_rows(d, man, y, act_idx, pv, terms=None):
         # the animal's manure-equivalent heads: the herd plus its split and genetics columns x their manure N per
         # head over the animal's (as the accounts' and ManureNPK_'s); for GWPN2OLEA_ (terms) also with the splits and
         # lowNFeed only (its term d, l. 3854-3866) and with the splits only (AMMOAGG_'s activities, l. 3427-3442)
+        # and the animal's option columns not tied to its members' manure (o_m; o_d the low-N feed's among them), the
+        # members' sub-activities' part of the options per model animal
         x_a = x_d = x_g = y[act_idx[a]]
+        o_m = o_d = 0
+        tied_ = d.get("mem_tied") or ()
         for sp_ in split:
             if sp_[1] != a:
                 continue
@@ -278,15 +286,33 @@ def N2OMAN_rows(d, man, y, act_idx, pv, terms=None):
             if kind_ in ("dairy", "cattle"):
                 x_d = x_d + t_
                 x_g = x_g + t_
-            elif kind_ == "genet" and str((sp_[5] or ("", ""))[1]) == "lowNFeed":
-                x_d = x_d + t_
+            elif kind_ == "genet":
+                lown_ = str((sp_[5] or ("", ""))[1]) == "lowNFeed"
+                if lown_:
+                    x_d = x_d + t_
+                if int(sp_[0]) not in tied_:
+                    o_m = o_m + t_
+                    if lown_:
+                        o_d = o_d + t_
         for sub in am["subs"][a]:
             shs = byk.get((a, sub["key"]), {})
             sh = {tt["tech"]: shs.get(tt["tech"], tt["ini"]) for tt in sub["techs"]}
             f, rsurf, eff = _at.cascade_data(sub)
             L = _nf.losses(f, rsurf, sh, eff, m_runsurf=(m_srf, d["buff"]), m_appl_run=m_app, fert_appl=appl_)
             w_ = pv(float(am["sc"][a]) * float(sub.get("mrel", 1.0) or 1.0) * float(sub["w"]))
-            N = w_ * x_a
+            x_s, x_ds, x_gs = x_a, x_d, x_g
+            _mt = d.get("mem_terms")
+            _mt = _mt(a, sub) if _mt is not None else None
+            if _mt is not None:
+                # the sub-activity on its member's herd (supply.amm_member_herds; amm_members.py): its manure heads
+                # rel_m h_m (1 + sum_o d_mo v_mo) with the options tied to the member's manure (the low-N feed,
+                # genet_eff), the animal's other option columns at its base weight
+                x_gs, x_ds, x_ms = _mt
+                mw_ = pv(float(sub.get("mrel", 1.0) or 1.0) * float(sub["w"]))
+                x_s = x_ms + mw_ * o_m
+                x_ds = x_ds + mw_ * o_d
+                w_ = pv(float(am["sc"][a]))
+            N = w_ * x_s
             if terms is not None:
                 # and the cascade at the initial shares and winter cover, the buffers at their base (the accounts'
                 # b_ini of LEACHN_, environmental/nitrogen.py leaching: _leach_animals(..., initial=True))
@@ -294,7 +320,7 @@ def N2OMAN_rows(d, man, y, act_idx, pv, terms=None):
                 wc0, bf0 = float(d.get("wc0", 0.0) or 0.0), float(d.get("buff0", 1.0) or 1.0)
                 L0 = _nf.losses(f, rsurf, sh0, eff, m_runsurf=(1.0 - k_wc * wc0, bf0), m_appl_run=(1.0 - k_wc * wc0) * bf0)
                 ag0 = sum(float(eff.get((o_, "no3mlea"), 0.0)) * sh0.get(o_, 0.0) for o_ in _APPL)
-                terms.append({"a": a, "w": w_, "x": x_a, "x_d": x_d, "x_g": x_g, "L": L, "sh": sh, "eff": eff,
+                terms.append({"a": a, "w": w_, "x": x_s, "x_d": x_ds, "x_g": x_gs, "L": L, "sh": sh, "eff": eff,
                               "L0": L0, "ag0": ag0})
             n2o = n2o + N * (L[("N2O", "Hous")] + L[("N2O", "Stor")] + L[("N2O", "Appl")] + L[("N2O", "Graz")])
             amm = amm + N * sum(L[(g_, st)] for g_ in ("NH3", "NOX") for st in ("Hous", "Stor", "Appl", "Graz"))

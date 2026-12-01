@@ -51,8 +51,9 @@ def costParLin_UreaSubst(UVAG_NITF_BAS, fracUseFert_Ureum, fracUseFert_Other, p_
     In this project's notation, p the member state's unit value of mineral N in the base year, u and o the shares of urea
     and the other fertilisers, i CAPRI's inflation: k = [p - 289 x 60/28 x i^(BAS - 2007) x (u + o)] / o.
     Departures from CAPRI: none here. (CAPRI does not inflate this cost to the simulation year: ammo_tech.gms l. 3355-3358
-    inflates the animals' options only, and ghgMiti.gms's inflation, l. 155-158, runs before ammo_tech.gms; the builder
-    keeps it so.)"""
+    inflates the animals' options only, and ghgMiti.gms's inflation, l. 155-158, runs before ammo_tech.gms. The model
+    keeps the base-year figure as the real cost of every year, register FIX-17; CAPRI's form with
+    supply.urea_cost_as_coded, the figure over the year's deflator, supply/abatement.py urea_cost_money.)"""
     if not fracUseFert_Other:
         return 0.0
     return (float(UVAG_NITF_BAS) - 289.0 * 60.0 / 28.0 * float(p_infl) ** int(years_BAS_2007)

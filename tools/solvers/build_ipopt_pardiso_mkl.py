@@ -17,8 +17,9 @@ in IpTSymLinearSolver and RTLD_DEEPBIND when loading an HSL library) with:
 
 The default prefix is ~/capri-solvers/ipopt-pardiso-mkl; the library is PREFIX/lib/libipopt.so.3, the value to give
 supply.nlp_ipopt_library, with supply.nlp_linear_solver "pardisomkl". MKL's libraries are linked by their own
-names (libmkl_*.so.3), found at run time where the system's loader finds them, as built (pip's mkl puts them in the
-environment's lib folder). Needs git, make,
+names (libmkl_*.so.3) with MKL's folder as the library's run path (-Wl,-rpath), so the loader finds them without
+LD_LIBRARY_PATH: pip's mkl puts them in the environment's lib folder, which is not on the loader's path in a virtual
+environment (the cloud's run of 1 December 2026: ldd "not found" until LD_LIBRARY_PATH was set). Needs git, make,
 gcc, g++, gfortran. Each step leaves a stamp file in PREFIX/stamps; --clean removes the build folder first, and the
 build folder (the sources) is removed after a successful install (disk). Linux only.
 """
@@ -103,7 +104,8 @@ def build_ipopt(src: Path, prefix: Path, jobs: int, log: Path, mkl: Path, lnk: P
         i = src / "Ipopt"
         b = i / "build"
         b.mkdir(exist_ok=True)
-        lapack = f"-L{lnk} -Wl,-rpath-link,{mkl} -lmkl_intel_lp64 -lmkl_gnu_thread -lmkl_core -lgomp -lpthread -lm -ldl"
+        lapack = (f"-L{lnk} -Wl,-rpath-link,{mkl} -Wl,-rpath,{mkl} -lmkl_intel_lp64 -lmkl_gnu_thread -lmkl_core -lgomp "
+                  "-lpthread -lm -ldl")
         run([i / "configure", f"--prefix={prefix}", "--disable-java", "--disable-sipopt", "--without-asl",
              "--without-mumps", "--without-spral", "--without-hsl", f"--with-lapack-lflags={lapack}"], b, log)
         hdrs = sorted((b / "src" / "Common").glob("config*.h"))

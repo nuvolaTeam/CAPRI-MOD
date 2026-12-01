@@ -14,7 +14,8 @@ The model, per member state of the run's units (all of a member state's units in
 2017 money:
   - a model activity's MGVA (income I1, SupplyResult.income MGVA_act, EUR per ha or head) x its level goes to the
     product of its CAPRI members (CAPRI_MEMBERS; all members of a model activity have the same product in CAPRI's
-    PACT_TO_XX, checked), the technology mix's MGVA on the area moved (MGVA_mix x technology_mix) with its crop;
+    PACT_TO_XX, checked), the technology mix's MGVA on the area moved (MGVA_mix x technology_mix) with its crop, the
+    split columns' members' (MGVA_split's MGVA x z, DEP-9's E3) with their model animal;
   - INPE adds the mitigation options' revenue less their cost, which the model books at the region (register DEP-54);
   - LAND is the regions' rents (the welfare table's RENT, coupling/reporting.py DATA_ProfitLandUse);
   - PSEs take the premium outlays per product (income I4, capri_mod/income/feoga.py feop_by_product): the market's
@@ -78,6 +79,11 @@ def welfare_by_product(supply_results, feop=None, rents=None) -> pd.DataFrame:
                 k = (ms, xx.get(a, "INPE"))
                 parts[k][0].append(float(ip["MGVA_mix"][a]))
                 parts[k][1].append(float(z) * 0.001)
+        # CAPRI's cattle activities on the split columns (DEP-9's E3) with their model animal's product
+        for r_ in (ip.get("MGVA_split") or {}).values():
+            k = (ms, xx.get(r_["a"], "INPE"))
+            parts[k][0].append(float(r_["MGVA"]))
+            parts[k][1].append(float(r_["z"]) * 0.001)
         miti[ms][0] += float(ip.get("mitiO", 0.0) or 0.0) * 0.001
         miti[ms][1] += float(ip.get("mitiI", 0.0) or 0.0) * 0.001
         if rents is not None and reg in rents:

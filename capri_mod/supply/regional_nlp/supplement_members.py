@@ -1,22 +1,24 @@
 r"""CAPRI's animal options per CAPRI cattle activity in the regional NLP (register DEP-53; DEP-9's gap G2): the feed
-supplements linseed, nitrate and 3-NOP (envind/line_nitr.gms; supply.supplements_per_member) and the low-protein
-feeding lowNFeed (envind/low_n_feed.gms; supply.lownfeed_per_member) as CAPRI's v_Miti per MAACT, one share per
-member of the model animal (DCOL and DCOH of DCOW, BULL and BULH of BULF, HEIL, HEIH and HEIR of HFRS, the calves of
-CALV), each on the member's own herd, requirements, cost and (linseed) ration fat limit.
+supplements linseed, nitrate and 3-NOP (envind/line_nitr.gms; supply.supplements_per_member), the low-protein
+feeding lowNFeed (envind/low_n_feed.gms; supply.lownfeed_per_member) and the breeding for feed efficiency genet_eff
+(envind/breeding.gms; supply.genetics_per_member) as CAPRI's v_Miti per MAACT, one share per member of the model
+animal (DCOL and DCOH of DCOW, BULL and BULH of BULF, HEIL, HEIH and HEIR of HFRS, the calves of CALV; genet_eff not on
+the dairy cows nor HEIR, breeding.gms l. 53-57), each on the member's own herd, requirements, cost and (linseed)
+ration fat limit.
 
 The form (plans/dep53/DEP53_OPTIONS_PER_MEMBER_PLAN_2026-11-30.md section 7 in the knowledge base):
 - the share variables s_{m,o}, 0 <= s <= MaxShare_m (CAPRI's v_Miti.lo, .up per MAACT), IniShare 0;
 - the model animal's option column (its heads adopting, supply/livestock.py _genetics_columns) tied to the members'
   heads adopting, z_{a,o} = sum_m w_m s_{m,o} h_m (genet_heads_members; w_m 1 for the supplements, the members' manure
-  N effect over the animal's for the low-N feed, whose column is read by its manure N effect: supply/
+  N effect over the animal's for the low-N feed and genet_eff, whose columns are read by their manure N effect: supply/
   supplement_members.py), so that every reader of the column (the accounts, the income, the results) stays valid; the
   column's own cost terms (its PMP linear and quadratic terms) and its
   requirement terms on the members' rows are taken out, its upper bound z <= MaxShare_a X dropped (the members' bounds
   in its place);
 - GHG_Mit_Cost_ per member: h_m [(c_m + beta_m) s + 0.5 gamma_m s^2] (equations/supply_model/mitigation.py
   GHG_Mit_Cost_herd, the cost per head adopting c_m CAPRI's costParLin x DRMA x days / 1000 x ShrOfDM of the activity);
-- REQSE_ per member: the supplement's nutrients on the member's own row (equations/supply_model/feeding.py
-  REQSE_supplements);
+- REQSE_ per member: the supplement's nutrients, the low-N feed's and genet_eff's relative changes of the requirement
+  on the member's own row (equations/supply_model/feeding.py REQSE_supplements);
 - GWPCH4ENT_ per member: the member's own factor (gwp_rows.CH4ENT_rows with unit_opts);
 - SupplementPerc_ per member (feeding.py SupplementPerc_member) with its slack's penalty (mitigation.py
   GHG_Mit_Cost_supplementSlack, CAPRI's sqr(v_Miti) x v_actLevl);
@@ -85,6 +87,15 @@ class NLPSupplementMembersBlock:
         coefficients' items the GWP rows do not carry)} of the animals' supplement columns tied to the members' shares."""
         sm = getattr(self, "suppm", None)
         return {int(v["col"]): float(v["ghg"]) for v in sm["vars"]} if sm else {}
+
+    def suppm_manure_tied_cols(self):
+        """The animals' option columns tied to the members' manure N (the low-N feed and genet_eff, supply/
+        supplement_members.py MANURE_TIED): their effect is in the members' sub-activities' manure heads
+        (amm_members.py), so gwp_rows.N2OMAN_rows leaves them out of those sub-activities' share of the animal's other
+        option columns."""
+        from capri_mod.supply.supplement_members import MANURE_TIED
+        sm = getattr(self, "suppm", None)
+        return {int(v["col"]) for v in sm["vars"] if v["o"] in MANURE_TIED} if sm else set()
 
     def suppm_unit_opts(self):
         """{feeding unit: [(share, CH4ENT's relative change, option, column)]} for gwp_rows.CH4ENT_rows, or None."""
@@ -192,8 +203,8 @@ class NLPSupplementMembersBlock:
         """{(animal, option, member): {"share": CAPRI's v_Miti, "heads": the heads adopting (the share x the member's
         herd, 1000 heads), "herd": the member's herd (1000 heads), "ch4": the member's relative change of enteric CH4,
         "c": its cost per head adopting (EUR; a supplement's costParLin x DRMA x days / 1000 x ShrOfDM, the low-N feed's
-        feed cost x its factor), "mrel": its manure N per head over the animal's (1 for the supplements)}} at x, or
-        None."""
+        feed cost x its factor, genet_eff's max(floor, 0.05 x feed cost x ghgTechFEff)), "mrel": its manure N per head
+        over the animal's (1 for the supplements)}} at x, or None."""
         sm = getattr(self, "suppm", None)
         if not sm or sm["off"] is None:
             return None
