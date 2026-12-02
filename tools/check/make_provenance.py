@@ -114,6 +114,7 @@ UNTRACED = {
     "capri_data/validation/greendeal_2030/noneu_profitagr.csv": ("build_noneu_land_welfare", "CAPRI"),
     "capri_data/validation/greendeal_2030/capri_ref_req_duals_2030.csv": ("build_feed_req_duals_2030", "CAPRI"),
     "capri_data/baselines/capri_greendeal_ref/1730/environment/leaching_row_share_nman_2030.csv": ("build_leaching_row_2030", "CAPRI"),
+    "capri_data/baselines/capri_greendeal_ref/1730/environment/enteric_feed_factors_2030.csv": ("build_enteric_feed_factors_2030", "CAPRI"),
     # CAPRI's base-period land of the market regions, for the market's LULUCF coefficients (register DEP-44), and
     # CAPRI's 2030 reference of their LULUCF items (the check of the market's LULUCF block)
     "capri_data/2017/market/luc_market_land_bas.csv": ("build_luc_market", "CAPRI"),

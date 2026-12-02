@@ -45,7 +45,7 @@ Output: capri_data/2017/abatement/mitigation/genetics_effects.csv
 and capri_data/2017/abatement/mitigation/genetics_effects_members.csv, genet_eff per CAPRI activity of the model
 animal (register DEP-53's second stage: CAPRI's v_Miti(RU, MAACT, "genet_eff", "rumFedEff") per activity, the members
 of EFF_MEMBERS; supply.genetics_per_member): the columns of genetics_effects.csv with member, gamma_floor, levl_capri
-(the activity's 2030 LEVL, the reference's, as the cost-saving drop's) and herd_per_levl (CAPREG's HERD / LEVL), each
+(the activity's 2030 LEVL, the reference's, as the cost-saving drop's) and herd_per_levl (the member's 2030 model heads per CAPRI level unit, tools/lib/_member_heads.py; K244), each
 activity's own
   max_share  min(0.002, its max calibration run's level + 2e-6) (breeding.gms l. 65-77, 375-379), elig_share 1 (each
              activity eligible in full; HEIR is not a member: l. 53-57)
@@ -199,9 +199,8 @@ def main():
     blne = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(blne)
     _mem_acts = {x for an in ("BULF", "SCOW", "CALV", "HFRS", "SHGF") for x in EFF_MEMBERS[an]}
     D30 = blne.mann_crpr_expt_2030(_mem_acts)
-    _sp = importlib.util.spec_from_file_location("bse", ROOT / "tools" / "build" / "build_supplement_effects.py")
-    bse = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(bse)
-    HL = bse.capreg_herd_per_levl(_mem_acts, a.raw)
+    from _member_heads import member_heads_per_levl_2030         # the 2030 run's member heads (K244)
+    HL = member_heads_per_levl_2030(_mem_acts, a.raw)
 
     def first(d, keys):
         for k in keys:

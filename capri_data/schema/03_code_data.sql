@@ -74,6 +74,7 @@ INSERT INTO code_data VALUES
   ('capri_mod/environmental/equations/soil_erosion.py', 'p_Cmfactor_fallow', 0.2, 1, '143', 'return max(0.2, float(Cmtillrescov) * float(Cmsummercover))'),
   ('capri_mod/environmental/equations/soil_erosion.py', 'p_carbErosion', 0.02, 1, '262', 'share = 0.04 if c in ("GRAI", "GRAE") else 0.02'),
   ('capri_mod/environmental/equations/soil_erosion.py', 'p_carbErosion', 0.04, 1, '262', 'share = 0.04 if c in ("GRAI", "GRAE") else 0.02'),
+  ('capri_mod/environmental/ghg.py', 'GHGBlock._enteric_factors', 2030.0, 1, '208', 'key = "2030" if yr is not None and int(yr) == 2030 else "base"'),
   ('capri_mod/feed/chain.py', 'ChainInputs.BAS', 2017.0, 1, '94', 'BAS: int = 2017'),
   ('capri_mod/feed/chain.py', 'ChainInputs.SIMY', 2030.0, 1, '93', 'SIMY: int = 2030'),
   ('capri_mod/feed/chain.py', 'REQ_PARAMS', 2.0, 1, '55', 'REQ_PARAMS = Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "feed" / "req_or_man_params.csv"'),

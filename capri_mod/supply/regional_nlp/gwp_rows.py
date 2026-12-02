@@ -57,7 +57,8 @@ def CH4ENT_rows(ent, units, feeds, F, y, act_idx, herd_of, pv, unit_opts=None):
     the member's share s_{m,o}, CAPRI's v_Miti per MAACT, and its own r) each feeding unit u of a cattle animal carries
     its own factor, CAPRI's per MAACT: [sum over u's feeds] nitr sf_u, sf_u = 1 + sum_o s_{u,o} r_{u,o} (+ the overlap
     on u's shares) + the animal's other options s_o r_o, the animal's supplement columns (their heads adopting, the
-    members' sum) left out of sf. Departures from CAPRI: the accounts' (environmental_module.py l. 300-326, ghg.py
+    members' sum) left out of sf; its feeds at the activity's own e_f where ent has them (e_dm_m, CAPRI's 2030
+    p_emisFeed per MAACT, KNOWN_ISSUES K245). Departures from CAPRI: the accounts' (environmental_module.py l. 300-326, ghg.py
     l. 108-128): the dairy cows' 3-NOP as an additive share (CAPRI's MC_GHG_Miti_DCow on CH4ENT_3k), linseed and
     nitrate's overlap on the shares' minimum (CAPRI's AComLN an option with its own share), the sheep's genet_eff
     factor; without unit_opts the members' own factors not here."""
@@ -109,7 +110,6 @@ def _ch4ent_per_unit(a, d, uo, units, feeds, F, y, x_a, herd_of, pv):
     u's shares (line_nitr.py p_ghgMiti_AComLN). A unit without supplement shares takes the animal's other options only
     (CAPRI: no mitiTech_map entry for that MAACT)."""
     import casadi as ca
-    e_dm = d["e_dm"]
     skip = {int(c_) for v in uo.values() for (_s, _r, _o, c_) in v}
     oth = []
     for col, r_o, opt in d.get("opts") or ():
@@ -119,6 +119,9 @@ def _ch4ent_per_unit(a, d, uo, units, feeds, F, y, x_a, herd_of, pv):
     for u, (a_u, r_u, _p) in units.items():
         if a_u != a:
             continue
+        # the unit's own CO2-eq per t DM: a CAPRI activity's (CAPRI's p_emisFeed per MAACT in a 2030 run, KNOWN_ISSUES
+        # K245; the accounts' member path, ghg.py), else the animal's
+        e_dm = (d.get("e_dm_m") or {}).get(u) or d["e_dm"]
         base = 0
         for k, (u_, f, r, j, _s) in enumerate(feeds):
             if u_ != u:

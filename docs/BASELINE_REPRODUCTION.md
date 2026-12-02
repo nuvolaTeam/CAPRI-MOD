@@ -77,10 +77,15 @@ Each step is what CAPRI does; the code is in `capri_mod/projection/` and `capri_
    in every EU member state (no bulk price in its trend), so 0.783 in the model's money (KNOWN_ISSUES K197; until 23
    November 2026 a CES of the products' 2030 prices, FENE and FMIL at 1).
 6. **CAPRI's 2030 rations and fodder** (`tools/build/build_ration_trajectory_2030.py`): rations and requirements per
-   region group and model animal by CAPRI's 2030/2017 per-head factor (`capri_ref_ration_2030.csv`; LEVL-weighted
-   over CAPRI's activities; member state where there are no regional rows; the ration is lifted uniformly only where
-   it would fall short of the energy or protein requirement), and the fodder balances' usable fodder per ha by
-   CAPRI's FEDM / LEVL of grass, silage maize and other fodder, 2030 over 2017 (`capri_ref_fodder_2030.csv`).
+   region group and model animal by a factor per model head (`capri_ref_ration_2030.csv`, `chain_ration_2030.csv`:
+   the growth of CAPRI's total of the item, LEVL-weighted over CAPRI's activities, over the model's herd growth on
+   the trajectory capri_ref_2030, so the model's 2030 totals are CAPRI's whatever a head counts; KNOWN_ISSUES K244,
+   per animal produced until 2 December 2026; member state where there are no regional rows; the ration is lifted
+   uniformly only where it would fall short of the energy or protein requirement), and the fodder balances' usable
+   fodder per ha by CAPRI's FEDM / LEVL of grass, silage maize and other fodder, 2030 over 2017
+   (`capri_ref_fodder_2030.csv`). The cattle's enteric CH4 per t of feed takes CAPRI's own 2030 gross energy per
+   region, activity and feed (`environment/enteric_feed_factors_2030.csv`, CAPRI's p_emisFeed of its 2030
+   calibration run; KNOWN_ISSUES K245).
 7. **Baseline calibration** (`SupplyModule.calibrate_to_base`; always on in a projected year's baseline): CAPMOD
    calibrates its supply models so that the simulation year's baseline reproduces the projected levels. In the
    baseline of a projected year the regional models' linear cost terms move by Q (x − x_target) round by round until

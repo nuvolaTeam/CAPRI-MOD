@@ -274,7 +274,9 @@ regional problem tax x its emission per unit, taken at the baseline solution:
   histosol fallowing: the change of the region's GHG total (`EnvironmentalModule.compute_indicators`) per unit of the
   column, by finite differences at the baseline;
 - cattle feeding (CAPRI's feed-based CH4ENT): each flexible feed per t fed, dry matter x GE x 4.1868 x Ym / 55.65 x
-  GWP(CH4); the fixed feeds' CH4 per head on the animal;
+  GWP(CH4); the fixed feeds' CH4 per head on the animal. GE in a 2030 run CAPRI's own per region, activity and feed
+  (enteric_feed_factors_2030.csv, its p_emisFeed; a member's feeding unit its activity's, KNOWN_ISSUES K245), in a
+  base-year run the base year's table per member state;
 - ammonia options: their manure N2O through the cascade per unit of share, and the indirect N2O of the NH3 they keep;
 - NLP form (`_nlp_tax_terms`): mineral N is the fertilisation block's purchases, taxed at the soil N2O factor (direct
   plus volatilised x indirect, with the nitrification inhibitor's side-effect factor on its share) and the indirect N2O

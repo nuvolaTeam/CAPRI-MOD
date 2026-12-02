@@ -1101,6 +1101,7 @@ INSERT INTO code_data_status VALUES
   ('capri_mod/feed/ration.py', 'FEED_ELAS', -5.0, 'capri', 'keep', 'gams/supply/pmp_elas.gms l. 33', 'assumed feed elasticity of FPRO (DE/LV/LT overrides apply only for SIMY > 2030, l. 41-50)'),
   ('capri_mod/feed/ration.py', 'FEED_ELAS', -0.5, 'capri', 'keep', 'gams/supply/pmp_elas.gms l. 30, 32, 34', 'assumed feed elasticity of FMIL, FENE and FSTR'),
   ('capri_mod/feed/ration.py', 'ration_model_for', 2030.0, 'technical', 'keep', NULL, 'market-year switch choosing the 2030 feed-PMP slope column'),
+  ('capri_mod/environmental/ghg.py', 'GHGBlock._enteric_factors', 2030.0, 'technical', 'keep', NULL, 'market-year switch choosing CAPRI''s 2030 gross energy table (enteric_feed_factors_2030.csv, KNOWN_ISSUES K245)'),
   ('capri_mod/feed/ration.py', 'share_rules', 0.005, 'capri', 'keep', 'gams/feed/req_or_man_fnc.gms l. 1601', 'minimum FOTH share (0.001 for sheep, goats, suckler cows, l. 1602-1604)'),
   ('capri_mod/feed/ration.py', 'share_rules', 0.05, 'capri', 'keep', 'gams/feed/req_or_man_fnc.gms l. 1579, 1588-1590, 1598, 1661, 1671-1672', 'FENE minimum (non-ruminants), heifer and suckler-cow cereal/protein minima, straw maximum, calves'' FMIL minimum'),
   ('capri_mod/feed/ration.py', 'share_rules', 0.15, 'capri', 'keep', 'gams/feed/req_or_man_fnc.gms l. 1580', 'maximum FENE share of non-ruminants'),

@@ -31,8 +31,14 @@ def test_the_bulls_factor_is_capris_elementary_activities():
     res_2_1730greendeal_refdefaulta dataOut at 2030, ENNE per day and DAYS, BULL 52.4187798863137 x 203.129402299191,
     BULH 65.1807208083636 x 304.538179612978, LEVL 33.0307 each; res_17DE.txt at Y, BULL 53.2856491691183 x
     204.93182621374, BULH 66.3852901325123 x 307.464378026377, LEVL 43.0378 each (the two levels equal to 1e-7 in
-    both years, so the weights cancel within the tolerance)."""
+    both years, so the weights cancel within the tolerance). Per model head since 2 December 2026 (KNOWN_ISSUES K244):
+    the growth of CAPRI's total, sum L x ENNE x DAYS, over the model's herd growth (capri_ref_2030's BULF herd factor
+    for DE210000), the levels given here to six digits (hence 1e-5)."""
+    from capri_mod.projection.trajectory import BaselineTrajectory
     t = pd.read_csv(F30, keep_default_na=False, float_precision="round_trip").set_index(["region", "animal", "item"])
     e30 = 52.4187798863137 * 203.129402299191 + 65.1807208083636 * 304.538179612978
     e17 = 53.2856491691183 * 204.93182621374 + 66.3852901325123 * 307.464378026377
-    assert float(t.at[("DE210000", "BULF", "req_ENNE"), "factor"]) == pytest.approx(e30 / e17, rel=1e-6)
+    hg = BaselineTrajectory.from_file(ROOT / "capri_data" / "scenarios" / "capri_ref_2030").factor(
+        "herds", "BULF", 2030, region="DE210000")
+    assert float(t.at[("DE210000", "BULF", "req_ENNE"), "factor"]) == pytest.approx(
+        e30 * 33.0307 / (e17 * 43.0378) / hg, rel=1e-5)

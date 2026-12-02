@@ -100,7 +100,7 @@ def costsaving_drop_members(members: dict, technology: str, herd_per_levl: dict)
     """{(model region, model animal, CAPRI activity): dsav_m, EUR per model head of the activity adopting}: the drop of
     CAPRI's option marginal between its ini and max calibration runs per member (envind/DEP-53's members), per CAPRI
     level unit (M0_m - M1_m) / LEVL_m as costsaving_drop's, over the activity's own model heads per level unit
-    herd_per_levl[(CAPRI region, activity)] (CAPREG's HERD / LEVL of the activity; costsaving_drop divides the members'
+    herd_per_levl[(CAPRI region, activity)] (the activity's 2030 model heads per level unit, tools/lib/_member_heads.py; costsaving_drop divides the members'
     sum by the model animal's capri_level_ratio). The member record is the region's, else its member state's, as
     costsaving_drop's. In the model's 2017 money."""
     cs = _read_csv(ROOT / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")

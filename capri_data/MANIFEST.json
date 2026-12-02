@@ -4506,6 +4506,24 @@
    },
    "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
   },
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/enteric_feed_factors_2030.csv": {
+   "description": "CAPRI's own 2030 gross energy of the feeds of its cattle activities (p_emisFeed(r, act, \"T\", FEED, \"GE\") of its 2030 calibration run, the raw set's results/permits/res_greendeal_refpol_endotech_all_ini_21730; envind/gases.gms l. 367-376, digestibility.gms l. 217-218) per model region, model animal and CAPRI activity, and Ym (0.065), for the cattle's enteric CH4 in 2030 runs (capri_mod/environmental/ghg.py _enteric_factors; KNOWN_ISSUES K245; tools/build/build_enteric_feed_factors_2030.py)",
+   "kind": "coefficients",
+   "vintage": "2030 reference",
+   "domain": "environment",
+   "status": "live",
+   "rows": 47929,
+   "columns": 6,
+   "units": "U_McalPerKgDM, U_ratio",
+   "read_by_model": [
+    "capri_mod/environmental/ghg.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_enteric_feed_factors_2030 (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's own 2030 gross energy of the cattle's feeds (p_emisFeed GE) per region, animal and CAPRI activity, for the enteric CH4 of 2030 runs (K245) (not re-checked)"
+  },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/fert_dist_crop_groups_2030.csv": {
    "description": "CAPRI's priors for the inner fertiliser distribution model (supply/set_fert_priors.gms, simulation mode). (tools/build/build_fert_dist_priors.py)",
    "kind": "coefficients",
@@ -8193,7 +8211,7 @@
   "capri_data/codes/model_units.csv": {
    "description": "The model's own units that CAPRI's unit catalogue (CAPRIunits.gms) lacks: code, description and the tables using it; hand-kept, no builder; tools/build/build_unit_catalogue.py adds them to units.csv with capri = no.",
    "kind": "structure",
-   "rows": 24,
+   "rows": 25,
    "columns": 3,
    "origin": {
     "nature": "declared"
@@ -8270,7 +8288,7 @@
   "capri_data/codes/units.csv": {
    "description": "the unit catalogue: CAPRI's set capri_u (gams/CAPRIunits.gms) and the model's own units (tools/build/build_unit_catalogue.py)",
    "kind": "structure",
-   "rows": 63,
+   "rows": 64,
    "columns": 3,
    "origin": {
     "nature": "capri",

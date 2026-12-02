@@ -121,15 +121,18 @@ class GHGBlock:
             if _fd and _fac:
                 _ctry = MS_CODE.get(str(getattr(self.ev, "region_now", ""))[:2],
                                                                         str(getattr(self.ev, "region_now", ""))[:2]) + "000000"
-                _ge = _fac["ge"].get(_ctry) or _fac["ge"].get("EU")
+                _ge = self.enteric_ge(_fac, str(region), _ctry)
                 _smm = ((getattr(self.ev, "supp_ch4_members", None) or {}).get(region) or {}).get(animal)
                 _mfd = (getattr(self.ev, "member_feed_dm_now", None) or {}).get(animal) if _smm else None
                 if _ge and _mfd:
                     # the feed supplements per CAPRI activity (supply.supplements_per_member, register DEP-53): each
-                    # member's feed at its own factor (GWPCH4ENTaact_ per MAACT)
-                    ch4 = sum(_ch4m.GWPCH4ENTaact_feed(
-                        sum(float(dm_t) * 1000.0 * float(_ge.get(f, _ge.get("_mean", 0.0))) for f, dm_t in fd_.items()),
-                        _fac["ym"], _nf, _smm.get(m_, _smm["_other"])) for m_, fd_ in _mfd.items())
+                    # member's feed at its own factor (GWPCH4ENTaact_ per MAACT), at its own GE in a 2030 run (K245)
+                    ch4 = 0.0
+                    for m_, fd_ in _mfd.items():
+                        _gm = self.enteric_ge_member(_fac, str(region), m_, _ge)
+                        ch4 += _ch4m.GWPCH4ENTaact_feed(
+                            sum(float(dm_t) * 1000.0 * float(_gm.get(f, _gm.get("_mean", 0.0))) for f, dm_t in fd_.items()),
+                            _fac["ym"], _nf, _smm.get(m_, _smm["_other"]))
                 elif _ge:
                     _kg = sum(float(dm_t) * 1000.0 * float(_ge.get(f, _ge.get("_mean", 0.0))) for f, dm_t in _fd.items())
                     ch4 = _ch4m.GWPCH4ENTaact_feed(_kg, _fac["ym"], _nf, _sf)
@@ -192,22 +195,55 @@ class GHGBlock:
         return ghg
 
     def _enteric_factors(self) -> dict:
-        """{animal: {"ym": Ym, "ge": {country: {feed: GE Mcal/kg DM, "_mean": ...}}}} from
-        capri_data/2017/environment/enteric_feed_factors.csv (tools/build/build_enteric_feed_factors.py)."""
+        """{animal: {"ym": Ym, "ge": {key: {feed: GE Mcal/kg DM, ...}}, "ge_m": {region: {member: {feed: GE}}}}}: the
+        cattle's gross energy per kg of dry matter of each feed group (CAPRI's p_emisFeed(r, act, "T", FEED, "GE"),
+        envind/gases.gms l. 367-376). In a 2030 run (the run's market year) CAPRI's own 2030 values per region, model
+        animal and CAPRI activity (capri_data/baselines/capri_greendeal_ref/1730/environment/
+        enteric_feed_factors_2030.csv, tools/build/build_enteric_feed_factors_2030.py; KNOWN_ISSUES K245), the key the
+        region, a feed without CAPRI's GE counting no CH4 as in CAPRI (no "_mean"); else the base year's table per
+        country (capri_data/2017/environment/enteric_feed_factors.csv, tools/build/build_enteric_feed_factors.py), the
+        key the member state, a feed without a row at the table's mean ("_mean")."""
         cls = type(self)
-        if cls._ENT_CACHE is None:
+        yr = getattr(_inputs.current(), "market_year", None)
+        key = "2030" if yr is not None and int(yr) == 2030 else "base"
+        if cls._ENT_CACHE is None or not isinstance(cls._ENT_CACHE, dict) or "_by_year" not in cls._ENT_CACHE:
+            cls._ENT_CACHE = {"_by_year": {}}
+        byy = cls._ENT_CACHE["_by_year"]
+        if key not in byy:
             out = {}
-            rows = _inputs.current().rows("enteric_feed_factors.csv", "environment")
-            for r in rows:
-                if not r["ym"]:
-                    continue
-                d = out.setdefault(r["animal"], {"ym": float(r["ym"]), "ge": {}})
-                d["ge"].setdefault(r["country"], {})[r["feed"]] = float(r["ge_mcal_per_kg_dm"])
-            for d in out.values():
-                for g in d["ge"].values():
-                    g["_mean"] = sum(g.values()) / len(g)
-            cls._ENT_CACHE = out
-        return cls._ENT_CACHE
+            if key == "2030":
+                for r in _inputs.current().rows("enteric_feed_factors_2030.csv", "environment"):
+                    d = out.setdefault(r["animal"], {"ym": float(r["ym"]), "ge": {}, "ge_m": {}})
+                    if r["member"]:
+                        d["ge_m"].setdefault(r["region"], {}).setdefault(r["member"], {})[r["feed"]] = \
+                            float(r["ge_mcal_per_kg_dm"])
+                    else:
+                        d["ge"].setdefault(r["region"], {})[r["feed"]] = float(r["ge_mcal_per_kg_dm"])
+            else:
+                for r in _inputs.current().rows("enteric_feed_factors.csv", "environment"):
+                    if not r["ym"]:
+                        continue
+                    d = out.setdefault(r["animal"], {"ym": float(r["ym"]), "ge": {}})
+                    d["ge"].setdefault(r["country"], {})[r["feed"]] = float(r["ge_mcal_per_kg_dm"])
+                for d in out.values():
+                    for g in d["ge"].values():
+                        g["_mean"] = sum(g.values()) / len(g)
+            byy[key] = out
+        return byy[key]
+
+    @staticmethod
+    def enteric_ge(fac, region, country):
+        """The gross energy table of a region's animal (_enteric_factors' entry fac): the region's own (2030 runs), else
+        its member state's (the base year's table), else the EU's; None without one."""
+        if not fac:
+            return None
+        g = fac["ge"]
+        return g.get(region) or g.get(country) or g.get("EU")
+
+    @staticmethod
+    def enteric_ge_member(fac, region, member, animal_ge):
+        """A CAPRI activity's own gross energy table in a 2030 run (CAPRI's p_emisFeed per MAACT), else its animal's."""
+        return (((fac or {}).get("ge_m") or {}).get(region) or {}).get(member) or animal_ge
 
     def _manure_n2o_factor(self, region, animal):
         """(f_man, f_app, f_gra, f_lea), t N2O-N per t of manure N (capri_data/2017/environment/

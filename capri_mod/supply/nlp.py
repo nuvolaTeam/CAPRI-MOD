@@ -865,6 +865,7 @@ class NLPBlock:
                 if r_ is not None and np.isfinite(float(r_)):
                     opts.append((int(col), float(r_), o_))
             ent[a] = {"mode": "feed" if (e_dm and a in (rats or {})) else "head", "e_dm": dict(e_dm or {}),
+                      "e_dm_m": dict((co.get("ent_dm_m") or {}).get(a) or {}),
                       "head": float(head or 0.0), "opts": opts,
                       "nitr": max(0.0, 1.0 - param("NITRATE_CH4_REDUCTION") * ns)}
         man = None

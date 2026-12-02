@@ -7554,7 +7554,8 @@
      "tools/check/compare_baseline_capri.py"
     ],
     "tests": [
-     "capri_mod/tests/test_compare_baseline_capri.py"
+     "capri_mod/tests/test_compare_baseline_capri.py",
+     "capri_mod/tests/test_member_heads_2030.py"
     ]
    }
   },
@@ -26030,6 +26031,110 @@
     "tests": []
    }
   },
+  "env_enteric_feed_factors_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/enteric_feed_factors_2030.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's own 2030 gross energy of the feeds of its cattle activities (p_emisFeed(r, act, \"T\", FEED, \"GE\") of its 2030 calibration run, the raw set's results/permits/res_greendeal_refpol_endotech_all_ini_21730; envind/gases.gms l. 367-376, digestibility.gms l. 217-218) per model region, model animal and CAPRI activity, and Ym (0.065), for the cattle's enteric CH4 in 2030 runs (capri_mod/environmental/ghg.py _enteric_factors; KNOWN_ISSUES K245; tools/build/build_enteric_feed_factors_2030.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "animal",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "member",
+     "type": "VARCHAR",
+     "not_null": false
+    },
+    {
+     "name": "feed",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "ge_mcal_per_kg_dm",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "ym",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [],
+   "unique": [
+    [
+     "region",
+     "animal",
+     "member",
+     "feed"
+    ]
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "region"
+     ],
+     "references": "regional_units",
+     "ref_columns": [
+      "region"
+     ]
+    },
+    {
+     "columns": [
+      "animal"
+     ],
+     "references": "model_activities",
+     "ref_columns": [
+      "code"
+     ]
+    }
+   ],
+   "checks": [
+    "(ge_mcal_per_kg_dm > 0)",
+    "((ym > 0) AND (ym < 1))"
+   ],
+   "units": [
+    {
+     "item": "ge_mcal_per_kg_dm",
+     "unit": "U_McalPerKgDM",
+     "status": "capri",
+     "basis": "CAPRI p_emisFeed GE"
+    },
+    {
+     "item": "ym",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "CAPRI EMISCALC YM: the share of gross energy lost as methane"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_enteric_feed_factors_2030 (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/environmental/ghg.py"
+    ],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_enteric_2030.py"
+    ]
+   }
+  },
   "env_fert_dist_crop_groups_2030": {
    "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/fert_dist_crop_groups_2030.csv",
    "declared_in": "17_environment.sql",
@@ -35014,7 +35119,8 @@
     "builders": [],
     "checks": [],
     "tests": [
-     "capri_mod/tests/test_lownfeed_members.py"
+     "capri_mod/tests/test_lownfeed_members.py",
+     "capri_mod/tests/test_member_heads_2030.py"
     ]
    }
   },
@@ -75373,7 +75479,9 @@
     "checks": [
      "tools/check/make_provenance.py"
     ],
-    "tests": []
+    "tests": [
+     "capri_mod/tests/test_member_heads_2030.py"
+    ]
    }
   },
   "traj_feed_slope_members_2030": {
@@ -78532,7 +78640,7 @@
   "literature/keep": 11,
   "numerical/keep": 45,
   "physical/keep": 18,
-  "technical/keep": 42
+  "technical/keep": 43
  },
  "other_notes": {}
 }

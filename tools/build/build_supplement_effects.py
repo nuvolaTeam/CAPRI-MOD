@@ -44,8 +44,9 @@ CH4 per head adopting, shr_of_dm and dm_intake; and supplement_effects_members.c
 model animal (member: CAPRI's v_Miti per MAACT, register DEP-53), its values CAPRI's for the activity alone (elig_share
 its MaxShare, the effects on its own requirements, dm_intake 365 x its DRMA, dsav per model head of the activity:
 tools/lib/_capri_costsavings.py costsaving_drop_members), with levl_capri (the weight's LEVL, res_17 at Y) and
-herd_per_levl (CAPREG's 2017 HERD / LEVL of the activity, from the raw set's res_17<CC>/DATA2: the activity's model
-heads per CAPRI level unit). The members' rows give back the table's rows with its weights (LEVL x MaxShare; checked
+herd_per_levl (the activity's model heads per CAPRI level unit in a 2030 run, tools/lib/_member_heads.py
+member_heads_per_levl_2030: its share of the animal's stalls times the animal's 2030 herd over CAPRI's 2030 level;
+CAPREG's 2017 HERD / LEVL until 2 December 2026, KNOWN_ISSUES K244). The members' rows give back the table's rows with its weights (LEVL x MaxShare; checked
 when written).
 
     python tools/build/build_supplement_effects.py [--raw RAW_CAPRI_DIR]
@@ -108,36 +109,6 @@ def capri_req_2030(acts):
                 LD[(r["d0"], r["d1"])][r["d2"]] = float(r["value"])
     places = {k: v.get("LEVL", 0.0) * v.get("DAYS", 0.0) / 365.0 for k, v in LD.items()}
     return dict(R), places
-
-
-RAW_REPO = "nuvolaTeam/capri-mod-raw"
-
-
-def capreg_herd_per_levl(acts, raw=None):
-    """{(CAPRI region, activity): HERD / LEVL} of CAPREG's 2017 results (DATA2 at "Y", the raw set's
-    capri/results/capreg/res_17<CC>/DATA2.parquet; a local copy of the raw set's capri/ folder with --raw): the
-    activity's census heads per unit of its level, so its model heads per CAPRI level unit (the model's heads are
-    CAPRI's HERD since K180)."""
-    import json as _json
-    man = _json.loads((ROOT / "tools" / "pipeline" / "capri_raw_manifest.json").read_text())
-    files = man.get("files", man)
-    rels = sorted(k[len("capri/"):] for k in files if k.startswith("capri/results/capreg/res_17") and k.endswith("/DATA2.parquet"))
-    acts = set(acts)
-    out = {}
-    for rel in rels:
-        if raw is not None:
-            f = Path(raw) / rel
-        else:
-            from huggingface_hub import hf_hub_download
-            f = Path(hf_hub_download(RAW_REPO, f"capri/{rel}", repo_type="dataset"))
-        t = pd.read_parquet(f, columns=["d1", "d2", "d3", "d4", "value"])
-        t = t[t.d2.isin(acts) & t.d3.isin(["HERD", "LEVL"]) & (t.d4 == "Y")]
-        v = t.pivot_table(index=["d1", "d2"], columns="d3", values="value", aggfunc="first")
-        for (r, a), row in v.iterrows():
-            h, lv = row.get("HERD"), row.get("LEVL")
-            if pd.notna(h) and pd.notna(lv) and lv > 0 and h > 0:
-                out[(r, a)] = float(h) / float(lv)
-    return out
 
 
 def dm_intake(c8, members, R, places):
@@ -332,7 +303,8 @@ def main():
     # the members (register DEP-53): each activity's own values, its model heads per level unit, its cost-saving drop
     from _capri_costsavings import costsaving_drop_members
     mem = pd.DataFrame(mrows)
-    hl = capreg_herd_per_levl({x for v in MAP.values() for x in v}, args.raw)
+    from _member_heads import member_heads_per_levl_2030         # the 2030 run's member heads (K244)
+    hl = member_heads_per_levl_2030({x for v in MAP.values() for x in v}, args.raw)
     mem["herd_per_levl"] = [hl.get((to_c8.get(r.region, mr.national_code(r.region)), r.member),
                                    hl.get((mr.national_code(r.region), r.member), float("nan")))
                             for r in mem.itertuples()]

@@ -62,3 +62,4 @@ U_mPerHa,"Metre per ha (water course and stagnant water bordering a ha of UAA, d
 U_Per1000ha,"Per 1000 ha (a share of a whole per 1000 ha of an activity: CAPRI's p_share_NMAN, the share of a unit's manure N applied per 1000 ha of the crop, envind/gases.gms l. 48-52)",no
 U_EuPerEnne,"EUR per unit of CAPRI's feed energy ENNE (net energy lactation, the unit of its energy requirements p_animReq and feed contents DATA ENNE): a requirement's dual per unit (REQSE_.M)",no
 U_EnnePerHd,Units of CAPRI's feed energy ENNE per head and year (p_animReq ENNE x p_animProdDays),no
+U_McalPerKgDM,"Mcal of gross energy per kg of dry matter (CAPRI's p_digestPar and p_emisFeed GE, envind/digestibility.gms, gases.gms l. 367-376)",no
