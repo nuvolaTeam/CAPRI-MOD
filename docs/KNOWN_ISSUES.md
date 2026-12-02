@@ -36,10 +36,11 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K241](#k241) | The standalone inner fertiliser model's need weights (InnerFertDist.base_need_weight) take each crop group's need as its prior per ha x the group's area: wrong for a group whose composition moves (OAFC with the fallow); CAPRI's NUTNED_ sums the group's crops' own needs | open, no effect in the 2030 runs (the regional NLP and the accounts take each crop's own need); a trap for standalone checks |
 | [K242](#k242) | The farms' profit per product of the non-EU market regions (ProfitAgr per netput, DEP-43's attribution): CAPRI's 2030 reference run reproduced in all 45 regions (1,582 cells within 4.6e-6), its Green Deal step not (median 0.27%, up to 8.7%; the land rows exact); Switzerland's raw milk 2.1% | open: needs the step's own report data (toWelfare.gdx, CAPRI's scratch folder); the model's total ProfitAgr unchanged |
 
-## Resolved (219)
+## Resolved (220)
 
 | # | Issue | Status |
 |---|---|---|
+| [K243](#k243) | The feed rations' energy and protein values (the shadow prices that calibrate each feed's PMP constant) were the model's non-negative least squares fit, not CAPRI's calibration duals: the dairy cows' energy 0.23-0.97 and protein 1.02-1.74 times CAPRI's (DCOL, six regions) | fixed 2 December 2026 (options-per-member, local): CAPRI's rule (supply/prep_cal.gms l. 195-243: the two free feeds FCER and FPRO priced at cost), within 4.2e-5 of CAPRI's 2030 duals in all 2,723 rations; results unchanged (the simulation absorbs the split), the animal options' values now CAPRI's within 10% |
 | [K196](#k196) | The Green Deal's N-surplus dual against CAPRI's (CAPRI's recovered from its own results): below it until 28-30 November (0.951 at ddcad70's full EU, 0.969 at CAPRI's prices); on the full-EU checkpoints 1.012 (ckpt8, f330abd) and 0.996 (ckpt9, e718437) at the median over 214 units, interquartile range 0.951-1.039 | resolved (2 December 2026, measured on ckpt8 and ckpt9; the work since 28 November, not attributed item by item) |
 | [K240](#k240) | An IPOPT library with OpenMP (supply.nlp_ipopt_library) left the starting process on one thread in its first regional pass and in the market's solves: the library was loaded after the thread check | fixed 1 December 2026 (options-per-member, local): the regional pass loads it first; the market's solves set the threads by the configured workers (ipopt_library.for_market) |
 | [K239](#k239) | The 2030 projection counted the year's young animals sold twice: the young-animal tables' change (c x v0 x f - c0 x v0) in the output value per head, then the yield factor on the whole of it (DK000000's calves' young bulls and heifers 11.9% above CAPRI's 2030 value, their TOOU +7.8%) | fixed 1 December 2026 (options-per-member 2a7686c, local): the yield factor scales the output value and revenue per head less the young animals sold, (v - y) F + y |
@@ -4730,6 +4731,52 @@ pesticide_items.py).
 
 Tests: capri_mod/tests/test_pesti_supply.py (the loader's codes; the mean technology in the spec),
 capri_mod/tests/test_pesticide_income.py (PLAP out of a crop without module terms).
+
+<a id="k243"></a>
+### K243: the feed rations' energy and protein values were the model's fit, not CAPRI's calibration duals (found and fixed 2 December 2026)
+
+Found while measuring DEP-30's animal options against CAPRI's ini-run costsaving0 (knowledge base
+plans/dep30/ANIMAL_OPTIONS_MARGINAL_2026-12-02.md): the model valued the dairy cows' supplements 4-74% above CAPRI, and
+the options' value per head is the requirement changes times the requirements' duals. The rations' calibration
+(capri_mod/feed/ration.py Ration) took the energy and protein values from a non-negative least squares fit of all
+flexible feeds' prices on their contents, registered in docs/FEED_RATION.md as a stand-in for the duals of CAPRI's
+calibration step. Against CAPRI's own 2030 requirement duals per unit (res_2_1730greendeal_refdefaulta, dataOut
+D_ENNE and D_CRPR, reports/margcr.gms l. 36-48, over p_animReq x p_animProdDays) the fit put the dairy cows' value on
+protein: energy 0.23-0.97 and protein 1.02-1.74 times CAPRI's (DCOL in DE210000, DK000000, FR520000, IR010000,
+NL220000, PL220000; Poland close).
+
+CAPRI's duals are not a fit. They are the same for every animal of a member state and solve the two conditions
+UVAG/1000 = lamE ENNE + lamP CRPR of FCER and FPRO at its unit values: at the reference run's own UVAG 5,192 of the
+5,452 rows (regions, animals, members) within 4.4e-5, the other 260 without that run's UVAG under the member-state
+code; at sim_ini_21730's 2030 UVAG the EU and the other countries within 4.5e-5 but Norway and the United Kingdom,
+whose reference run's feed prices are not sim_ini's (the United Kingdom's FCER 442.8 against 184.9 EUR per t). The reason is supply/prep_cal.gms l. 195-243: the calibration step fixes every feed coefficient at the base
+ration but the first two marketable feeds in FEED's order (p_ordFeed), so the requirement rows' duals price these two
+at cost; the feed PMP constants then follow from v_feedInpCoeff.M (pmp_terms/define_const_pmp_param.gms l. 126-138).
+
+Fixed: the rule is ported (capri_mod/supply/equations/prep_cal.py p_ordFeed, REQSE_M) and Ration uses it with
+supply.feed_ration_duals "capri" (the default; "nnls" the fit). No CAPRI result is read by the model: CAPRI's duals are
+a validation file (capri_data/validation/greendeal_2030/capri_ref_req_duals_2030.csv,
+tools/build/build_feed_req_duals_2030.py), the check. On the model's own 2030 prices the rule gives them within 4.2e-5
+in all 2,723 rations CAPRI has (capri_mod/tests/test_feed_ration_duals.py, four tests). FCER and FPRO are the free
+feeds of all 2,726 rations; both have a positive base amount everywhere.
+
+Effect on the runs: none beyond the solver's noise. The six-region Green Deal pair (DK000000, IR010000, NL220000,
+DE210000, FR520000, PL220000; both converged in 21 iterations) with the rule against the fit: every activity within
+2.4e-6 relative at the base and 6.1e-8 in the scenario, every animal's level and feed per head the same to 1e-4
+points. This is as it should be: a change of the nutrient values moves each feed's CNST by the change times its
+contents; in a simulation the requirement rows' own duals (equalities) absorb it, the herd's linear term compensates
+the base ration's cost (CNST x0), and the options' linear terms, calibrated on the model's own marginal value at 0
+(DEP-30), absorb the change of their value. The values matter where CAPRI's numbers meet the model's: the animal
+options' value at the base against CAPRI's costsaving0 is now 0.993-0.998 of it at the median (it was 1.2-1.6; with
+CAPRI's costsaving0 in the linear term 16 of 211 cells would leave their share 0 at the baseline, 148 with the fit),
+and the requirement values the model reports per nutrient. The 16 cells (FR520000's bulls and heifers among them,
+V 7-10% below CAPRI's) follow the members' requirement per head, which differs from CAPRI's 2030 by -10% to +6.5% for
+the bulls, heifers and calves (the dairy cows exactly): the members' rations are the animal's normalised to the
+model's own base member shares (member_rations). CAPRI's ini run (refpol_endotech_all_ini, the source of
+costsaving0) has the same duals as its reference within 1.2% (cattle) and exactly (pigs) in the six regions, so the
+ini run's duals are not the cause (corrects the knowledge base note of 17:18).
+
+- **Status:** fixed (wt_bnd, local): the method is CAPRI's; no result changes under the current defaults.
 
 <a id="k242"></a>
 ### K242: the farms' profit per product of the non-EU regions reproduces CAPRI's reference run, not its Green Deal step (found 2 December 2026)
