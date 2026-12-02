@@ -9,7 +9,7 @@ The data sourcing registry's log of checks, fixes and decisions (201 entries, mo
 [KNOWN_ISSUES_REGISTRY_LOG.md](dev/KNOWN_ISSUES_REGISTRY_LOG.md), verbatim, with the triage of its open entries against
 the code: they became K92-K96, joined K73, K80, K91, or were closed or historical.
 
-## Open (23)
+## Open (24)
 
 | # | Issue | Status |
 |---|---|---|
@@ -36,6 +36,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K241](#k241) | The standalone inner fertiliser model's need weights (InnerFertDist.base_need_weight) take each crop group's need as its prior per ha x the group's area: wrong for a group whose composition moves (OAFC with the fallow); CAPRI's NUTNED_ sums the group's crops' own needs | open, no effect in the 2030 runs (the regional NLP and the accounts take each crop's own need); a trap for standalone checks |
 | [K242](#k242) | The farms' profit per product of the non-EU market regions (ProfitAgr per netput, DEP-43's attribution): CAPRI's 2030 reference run reproduced in all 45 regions (1,582 cells within 4.6e-6), its Green Deal step not (median 0.27%, up to 8.7%; the land rows exact); Switzerland's raw milk 2.1% | open: needs the step's own report data (toWelfare.gdx, CAPRI's scratch folder); the model's total ProfitAgr unchanged |
 | [K244](#k244) | The 2030 per-head factors of the bulls' and heifers' rations are per animal produced while their heads are stall places (the 2030 feed totals 0.971-1.019 of CAPRI's for BULF, 0.983-1.019 for HFRS); the members' option tables convert CAPRI's per-level numbers with CAPREG's 2017 herd per level (0.915-1.097 of the 2030 stall-years) | open: two fixes proposed (2 December 2026) |
+| [K245](#k245) | The cattle's enteric CH4 takes the model's own gross energy table, not CAPRI's p_emisFeed: on CAPRI's own 2030 rations the calves' CH4ENT +2 to +7% (+17 to +33% in NL220000), others within 1%; CAPRI's FMIL GE 0.001-4.31 Mcal/kg DM per member state against the table's 4.6-5.4 | open: fix proposed (CAPRI's 2030 p_emisFeed); CAPRI's FMIL value a question for its team (2 December 2026) |
 
 ## Resolved (220)
 
@@ -4732,6 +4733,36 @@ pesticide_items.py).
 
 Tests: capri_mod/tests/test_pesti_supply.py (the loader's codes; the mean technology in the spec),
 capri_mod/tests/test_pesticide_income.py (PLAP out of a crop without module terms).
+
+<a id="k245"></a>
+### K245: the cattle's enteric CH4 takes the model's own gross energy table, not CAPRI's p_emisFeed; the calves' 2030 CH4ENT up to 33% above CAPRI's (found 2 December 2026)
+
+Found tracing the calves' enteric methane at the 2030 base (the six-region probe's base against CAPRI's 2030
+reference; knowledge base plans/k243/CALVES_CH4ENT_2026-12-02.md). CAPRI's CH4ENT of a cattle activity is
+sum_f DATA(r, act, f) x p_emisFeed(r, act, "T", f, "CH4ENT") (envind/gases.gms l. 853-855), p_emisFeed = Ym / 55.65 x GE x
+4.1868 x DM content (l. 367-376), GE the feed group's p_digestPar(r, CATACT, f, "GE") (envind/digestibility.gms l.
+217-218: its feedstuffs' GE weighted by the member state's feed use, l. 202-214; DEF_PRD filling missing compositions, l. 38). CAPRI's own
+2030 p_emisFeed (the raw set's results/permits/res_greendeal_refpol_endotech_all_ini_21730/p_emisFeed.parquet) on its
+reference rations gives its reference's CH4ENT exactly in all 72 activity cells of the six regions. The model's
+accounts, its members' emissions and the GWP rows take instead capri_data/2017/environment/enteric_feed_factors.csv
+(tools/build/build_enteric_feed_factors.py: GE re-derived from def_digestibility.gms's compositions with 2017
+national weights, one row set per country and cattle type) and the feeds the table lacks (FCOM, FROO, FSGM) at the
+table's mean. On CAPRI's own 2030 rations this gives the model's CH4ENT exactly (the gap is the factors, not the
+rations): dairy cows, bulls, heifers and suckler cows within 1%, the calves +2 to +7% (DK, IR, DE, FR) and +17 to
++33% in NL220000. The feeds: GE within 1-2% of CAPRI's for FCER, FGRA, FMAI, FOFA, FSTR, FENE; FPRO up to +8.7%, FOTH
+-6 to +4%; FCOM (CAPRI 3.993 Mcal/kg DM) and FROO (3.840) at the mean; FMIL 4.57-5.41 in the table against CAPRI's
+0.001-4.31, one value per member state (FR 0.072, NL 0.357, ES 0.095, UK 0.001, PL 4.31): the calves' milk
+replacer, 13-22% of the Dutch calves' dry matter. CAPRI's FMIL value is low for milk products (about 5 Mcal per kg DM
+physically); its member-state pattern suggests the group's weights or compositions, a question for CAPRI's team.
+CAPRI's p_emisFeed of its Green Deal step differs from the ini run's by up to 3.2% (the step recomputes the groups'
+GE with its own feed use).
+
+- **Effect:** the cattle's enteric CH4 in the accounts and, under an emission tax, in the GWP rows (the calves';
+  others within 1%); the methane per head of the 2030 ration factors (methane_per_head.py) is a separate path.
+- **Status:** open. The fix proposed: CAPRI's own 2030 GE per region, activity and feed (p_emisFeed, the ini run, whose
+  values give the reference's CH4ENT) for 2030 runs, the 2017 table kept for the base year; CAPRI's FMIL value as it
+  is (CAPRI's computation; the physically plausible table value would be our correction of CAPRI, which the project
+  lead's rule keeps out where it moves results away from CAPRI's), with the question to the CAPRI team.
 
 <a id="k244"></a>
 ### K244: the 2030 per-head factors of the bulls' and heifers' rations are per animal produced, their heads stall places; the members' option data per head take CAPREG's 2017 herd per level (found 2 December 2026)
