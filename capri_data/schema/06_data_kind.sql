@@ -923,6 +923,7 @@ INSERT INTO data_kind VALUES
   ('capri_data/validation/lulucf_market_2030/capri_ref_lulucf_market.csv', 'validation', 'by rule: kept for comparison'),
   ('capri_data/validation/greendeal_2030/capri_gd_market_2030.csv', 'validation', 'by rule: kept for comparison'),
   ('capri_data/validation/greendeal_2030/noneu_landuse_welfare.csv', 'validation', 'by rule: kept for comparison'),
+  ('capri_data/validation/greendeal_2030/capri_ref_req_duals_2030.csv', 'validation', 'by rule: kept for comparison'),
   ('capri_data/validation/greendeal_2030/noneu_profitagr.csv', 'validation', 'by rule: kept for comparison'),
   ('capri_data/validation/greendeal_2030/capri_marginal_terms_ref_2030.csv', 'validation', 'by rule: kept for comparison; also read by the 2030 builders as CAPRI''s 2030 levels and premiums'),
   ('capri_data/validation/greendeal_2030/capri_unit_values_ref_2030.csv', 'validation', 'by rule: kept for comparison'),

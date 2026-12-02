@@ -75045,6 +75045,7 @@
     "checks": [],
     "tests": [
      "capri_mod/tests/test_bulk_prices.py",
+     "capri_mod/tests/test_feed_ration_duals.py",
      "capri_mod/tests/test_premium_baseline_2030.py"
     ]
    }
@@ -76269,6 +76270,158 @@
     ],
     "tests": [
      "capri_mod/tests/test_lulucf_market.py"
+    ]
+   }
+  },
+  "val_capri_ref_req_duals_2030": {
+   "file": "capri_data/validation/greendeal_2030/capri_ref_req_duals_2030.csv",
+   "declared_in": "31_validation.sql",
+   "layout": [],
+   "comment": "CAPRI's 2030 requirement duals per unit of the nutrient (KNOWN_ISSUES K243): its reference run's (res_2_1730greendeal_refdefaulta, dataOut) D_ENNE and D_CRPR per head (reports/margcr.gms l. 36-48: p_animReq x p_animProdDays x REQSE_.M / LEVL) over the requirement per head (sim_ini_21730 p_animReq \"T\" x p_animProdDays), per CAPRI cattle activity (member) and per model animal (LEVL-weighted over its activities), in the model's 2017 money; the check of the feed rations' calibration rule (capri_mod/feed/ration.py, supply/prep_cal.gms l. 195-243: the duals that price FCER and FPRO at cost; capri_mod/tests/test_feed_ration_duals.py), not a model input (tools/build/build_feed_req_duals_2030.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "animal",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "member",
+     "type": "VARCHAR",
+     "not_null": false
+    },
+    {
+     "name": "lam_enne",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "lam_crpr",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "d_enne",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "d_crpr",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "req_enne",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "req_crpr",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "levl",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [],
+   "unique": [
+    [
+     "region",
+     "animal",
+     "member"
+    ]
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "region"
+     ],
+     "references": "regional_units",
+     "ref_columns": [
+      "region"
+     ]
+    },
+    {
+     "columns": [
+      "animal"
+     ],
+     "references": "model_activities",
+     "ref_columns": [
+      "code"
+     ]
+    }
+   ],
+   "checks": [
+    "(req_enne > 0)",
+    "(req_crpr > 0)",
+    "(levl > 0)"
+   ],
+   "units": [
+    {
+     "item": "d_crpr",
+     "unit": "U_EuPerHd",
+     "status": "capri",
+     "basis": "CAPRI dataOut D_CRPR, 2030 money"
+    },
+    {
+     "item": "d_enne",
+     "unit": "U_EuPerHd",
+     "status": "capri",
+     "basis": "CAPRI dataOut D_ENNE, 2030 money"
+    },
+    {
+     "item": "lam_crpr",
+     "unit": "U_EuPerKg",
+     "status": "builder",
+     "basis": "D_CRPR over p_animReq CRPR x p_animProdDays (kg crude protein), over CAPRI's inflation to 2030"
+    },
+    {
+     "item": "lam_enne",
+     "unit": "U_EuPerEnne",
+     "status": "builder",
+     "basis": "D_ENNE over p_animReq ENNE x p_animProdDays, over CAPRI's inflation to 2030"
+    },
+    {
+     "item": "levl",
+     "unit": "U_1000hd",
+     "status": "capri",
+     "basis": "CAPRI dataOut LEVL, 2030"
+    },
+    {
+     "item": "req_crpr",
+     "unit": "U_kgperhd",
+     "status": "builder",
+     "basis": "p_animReq CRPR (kg per day) x p_animProdDays"
+    },
+    {
+     "item": "req_enne",
+     "unit": "U_EnnePerHd",
+     "status": "builder",
+     "basis": "p_animReq ENNE (per day) x p_animProdDays"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_feed_req_duals_2030 (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_feed_ration_duals.py"
     ]
    }
   },

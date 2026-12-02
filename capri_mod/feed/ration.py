@@ -35,6 +35,9 @@ from capri_mod.data.definitions import capri_ms
 from capri_mod.tableio import read_input
 from capri_mod.data.inputs import base_year as _base_year, market_year as _market_year   # K52f
 from capri_mod.supply.equations.define_const_pmp_param import p_pmpFeedInpCoeff_SLOP
+from capri_mod.supply.equations.prep_cal import p_ordFeed, REQSE_M
+from capri_mod.data.definitions import capri_set
+from capri_mod.settings import current as _settings
 
 #: CAPRI supply/pmp_elas.gms: FODDI (incl. straw, overridden) and named feeds
 FEED_ELAS = {"FGRA": -10.0, "FMAI": -10.0, "FOFA": -10.0, "FROO": -10.0, "FCOM": -10.0,
@@ -117,6 +120,9 @@ def share_rules(act: str, ctx: dict | None = None) -> dict:
 
 #: feed groups whose price follows the market: CAPRI's tradable bulks (FEED_TRD)
 MARKET_FEEDS = ("FCER", "FPRO", "FENE", "FOTH", "FMIL")
+#: CAPRI's feeds and fodders in its set order (sim_ini_21730's FEED and FODDI, capri_data/codes/capri), the order of
+#: its calibration's choice of the free feeds (supply/prep_cal.gms l. 195-243; p_ordFeed)
+CAPRI_FEED, CAPRI_FODDI = capri_set("FEED"), capri_set("FODDI")
 
 
 def _nnls(A: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -199,7 +205,8 @@ class Ration:
         capri = np.array([float(cs.get(f, 0.0)) for f in self.feeds])
         self.slope_source = np.where(capri > 0, "capri", "formula")
         self.slope = np.where(flex, np.where(capri > 0, capri, own), 0.0)
-        # nutrient shadow prices: NNLS over constraints binding at base
+        # nutrient shadow prices: with supply.feed_ration_duals "nnls" (the model's rule until 2 December 2026) the
+        # non-negative least squares fit of the flexible feeds' prices on the contents of the rows binding at base
         tol = 1e-9
         rows, idx = [], []
         if E0 <= self.E * (1 + tol) and self.E > 0:
@@ -213,6 +220,19 @@ class Ration:
             A = np.array(rows).T[flex]
             lam = _nnls(A, p0[flex])
         self.lam = dict(zip(idx, lam))
+        self.lam_source, self.lam_feeds = "nnls", ()
+        if str(_settings().get("supply.feed_ration_duals")) == "capri":
+            # CAPRI's calibration (KNOWN_ISSUES K243): all feed coefficients fixed at the base ration but the first two
+            # marketable feeds (p_ordFeed, supply/prep_cal.gms l. 195-243), whose prices set the energy and protein
+            # duals (REQSE_M); the rows are equalities, as the regional NLP's REQSE_ rows (the requirement the base
+            # supply), so a dual of either sign holds there; no dry-matter dual (CAPRI's REQSN_, not binding at the
+            # trimmed base)
+            free = p_ordFeed(self.feeds, CAPRI_FEED, CAPRI_FODDI)
+            cont = {q: {f: float(v[self.feeds.index(f)]) for f in free}
+                    for q, v, R in (("E", e, self.E), ("P", cp, self.P)) if R > 0}
+            lam_c = REQSE_M({f: float(p0[self.feeds.index(f)]) for f in free}, cont)
+            if lam_c:
+                self.lam, self.lam_source, self.lam_feeds = lam_c, "capri", tuple(free)
         shadow = sum(self.lam.get(k, 0.0) * v for k, v in (("E", e), ("P", cp), ("DMIN", dm)))
         # CNST from the first-order conditions at base: p + CNST + SLOP x0 = shadow
         self.cnst = np.where(flex, shadow - p0 - self.slope * x0, 0.0)

@@ -230,6 +230,15 @@ use_cattle_member_splits = true
 # use_cattle_member_splits for the heifer and calf members; 2030 with the chain's rations only. On by default since
 # 28 November 2026 (the project lead's decision, after the 20-unit Green Deal pair: the scenario within 3.4e-3)
 cattle_member_terms = true
+# The energy and protein values that calibrate the feed rations' PMP constants (capri_mod/feed/ration.py Ration;
+# KNOWN_ISSUES K243): "capri", CAPRI's calibration rule (supply/prep_cal.gms l. 195-243: every feed coefficient fixed
+# at the base ration but the first two marketable feeds, FCER and FPRO in all 2,726 rations, whose prices then set the
+# requirements' duals; capri_mod/supply/equations/prep_cal.py p_ordFeed, REQSE_M); "nnls", the model's own fit of the
+# flexible feeds' prices on their contents (non-negative least squares; the rule until 2 December 2026, which put the
+# dairy cows' value on protein: energy 0.23-0.97 and protein 1.02-1.74 times CAPRI's in six cattle regions). The rule
+# gives CAPRI's own 2030 duals (its reference run's D_ENNE, D_CRPR per unit, reports/margcr.gms l. 36-48; the check
+# capri_data/validation/greendeal_2030/capri_ref_req_duals_2030.csv) at CAPRI's prices.
+feed_ration_duals = "capri"
 # CAPRI's feed supplements (linseed, nitrate, 3-NOP; envind/line_nitr.gms) per CAPRI cattle activity: each member of
 # the model animal its own shares (CAPRI's v_Miti per MAACT) on its own herd, requirements, cost and ration fat limit
 # (SupplementPerc_ per MAACT; capri_mod/supply/supplement_members.py, regional_nlp/supplement_members.py; register

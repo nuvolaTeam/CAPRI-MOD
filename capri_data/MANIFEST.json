@@ -8193,7 +8193,7 @@
   "capri_data/codes/model_units.csv": {
    "description": "The model's own units that CAPRI's unit catalogue (CAPRIunits.gms) lacks: code, description and the tables using it; hand-kept, no builder; tools/build/build_unit_catalogue.py adds them to units.csv with capri = no.",
    "kind": "structure",
-   "rows": 22,
+   "rows": 24,
    "columns": 3,
    "origin": {
     "nature": "declared"
@@ -8270,7 +8270,7 @@
   "capri_data/codes/units.csv": {
    "description": "the unit catalogue: CAPRI's set capri_u (gams/CAPRIunits.gms) and the model's own units (tools/build/build_unit_catalogue.py)",
    "kind": "structure",
-   "rows": 61,
+   "rows": 63,
    "columns": 3,
    "origin": {
     "nature": "capri",
@@ -14050,6 +14050,21 @@
     "nature": "capri",
     "builder": "extract_capri_marginal_terms"
    }
+  },
+  "capri_data/validation/greendeal_2030/capri_ref_req_duals_2030.csv": {
+   "description": "CAPRI's 2030 requirement duals per unit of the nutrient (KNOWN_ISSUES K243): its reference run's (res_2_1730greendeal_refdefaulta, dataOut) D_ENNE and D_CRPR per head (reports/margcr.gms l. 36-48: p_animReq x p_animProdDays x REQSE_.M / LEVL) over the requirement per head (sim_ini_21730 p_animReq \"T\" x p_animProdDays), per CAPRI cattle activity (member) and per model animal (LEVL-weighted over its activities), in the model's 2017 money; the check of the feed rations' calibration rule (capri_mod/feed/ration.py, supply/prep_cal.gms l. 195-243: the duals that price FCER and FPRO at cost; capri_mod/tests/test_feed_ration_duals.py), not a model input (tools/build/build_feed_req_duals_2030.py)",
+   "kind": "validation",
+   "vintage": "2030",
+   "domain": "validation",
+   "status": "validation",
+   "rows": 5452,
+   "columns": 10,
+   "units": "U_1000hd, U_EnnePerHd, U_EuPerEnne, U_EuPerHd, U_EuPerKg, U_kgperhd",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_feed_req_duals_2030 (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's 2030 reference: the requirement duals per unit of energy and crude protein per region, model animal and cattle activity (dataOut D_ENNE, D_CRPR over the requirement), the check of the feed rations' calibration rule (K243) (not re-checked)"
   },
   "capri_data/validation/greendeal_2030/capri_unit_values_ref_2030.csv": {
    "description": "CAPRI's 2030 unit values UVAG per region and product from the dataOut of res_2_1730greendeal_refdefaulta (CAPRI's 2030 Green Deal baseline) (tools/build/extract_capri_marginal_terms.py, tag ini).",
