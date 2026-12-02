@@ -75,17 +75,8 @@ class NLPAbatementBlock:
             # GHG_Mit_Cost_ on the UAA; winterCover_ with catcMiti_'s area (mitigation.py, premiums.py)
             obj = obj + GHG_Mit_Cost_catc(uaaEqu, self._pv(float(cs["k1"]) + float(cs["lin"]) + dl),
                                           self._pv(0.5 * float(cs["sqr"])), m)
-            # supply.winter_cover_uaa "current" (register FIX-18): the potential catch-crop area on the current UAA,
-            # sum(landTypesNoSlak, v_actLevl), as U + (L - L0) of the land columns, where CAPRI's row has the data's UAA
-            # (DATA(UAAR, Y), which its steps do not move while the land market moves the land)
-            _wc_land = 0.0
-            if str(_settings().get("supply.winter_cover_uaa")) == "current":
-                _npk = spec.get("npk") or {}
-                _lw = [int(j) for j in (_npk.get("land_cols") or _npk.get("crop_cols") or []) if int(j) < self.n0]
-                if _lw:
-                    _wc_land = ca.sum1(y[_lw]) - self._pv(float(sum(self.xb[j] for j in _lw)))
-            g_rows.append(winterCover_(self._lin(y, [(int(j), float(s)) for j, s in cs["row"]]) - _wc_land,
-                                       catc_lev, self._pv(1.0 / uaa)))
+            g_rows.append(winterCover_(self._lin(y, [(int(j), float(s)) for j, s in cs["row"]]), catc_lev,
+                                       self._pv(1.0 / uaa)))
             lbg.append(-np.inf); ubg.append(float(cs["rhs"]) / uaa)
             self._catc_m = m
             # ecoSetAside_: catch crops on the eligible side at CAPRI's weight (setaEco includes CATC)

@@ -141,7 +141,7 @@ IPOPT_HAS_PARDISO_MKL; a 400-variable test problem solved with `pardisomkl` in t
 objective, within 1e-15, as CasADi's MUMPS). `tools/check/bench_ipopt_linear_solvers.py` compares it with MUMPS on the
 model's runs (time and results).
 
-## CasADi's OpenBLAS with every CPU's kernels (being measured)
+## CasADi's OpenBLAS with every CPU's kernels (measured: slower; not used)
 
 CasADi's wheel links its sequential MUMPS and its IPOPT against its own OpenBLAS (`libcasadi-tp-openblas.so.0`,
 0.3.24, pthreads, 16 threads at most) built for the CORE2 target alone: `openblas_get_corename()` reports "CORE2", so
@@ -154,4 +154,11 @@ Skylake-X, Sapphire Rapids and Zen chosen at run time, under CasADi's library na
 
 Loaded before CasADi's IPOPT plugin (`LD_PRELOAD=<prefix>/lib/libcasadi-tp-openblas.so.0`), it is the BLAS of
 CasADi's MUMPS and IPOPT; the rest of the wheel is unchanged. `OPENBLAS_CORETYPE=CORE2` runs the same binary on
-CasADi's kernels, the control of the measurement. Not a model setting yet: the measurement decides.
+CasADi's kernels, the control of the measurement. Not a model setting.
+
+Measured on 2 December 2026 (2 cores, Sapphire Rapids, the market system's IPOPT with MUMPS on soft wheat +5%, one
+thread, 59 iterations in every run, the prices within 5e-9): CasADi's own library 288.8 s; the rebuild with its
+SkylakeX kernels (0.3.24 files this CPU under SkylakeX) 533.5 s; the rebuild forced to CORE2 590.8 s. One thread's
+calls of the rebuild at CORE2 equal CasADi's (dgemm, dtrsm, daxpy, ddot, idamax, dger, dgemv at the sizes tried), and
+its SkylakeX dgemm is 3-4 times faster from n = 32; so the solve's slowdown is outside the kernels timed and was not
+found (no profiler on that machine). Not used: CasADi's library stays.

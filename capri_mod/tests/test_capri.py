@@ -3060,7 +3060,9 @@ def test_cover_crop_requirement_and_winter_cover_row(data):
     organic share and a 50% pesticide cut the requirement is a quarter of UAAR less the crops under
     winter cover by CAPRI's shares as given (p_winterCoverShare0; none in this unit, so the whole UAAR)
     plus the baseline catch crops, capped at the land the winterCover_ row leaves at the base point
-    (K170), and it adds CAPRI's winterCover_ row: winter-covering crops <= UAAR - catch crops."""
+    (K170), and it adds CAPRI's winterCover_ row: winter-covering crops <= UAAR - catch crops. The row's shares are
+    CAPRI's as its runs have them (supply.winter_cover_share "capri": the given shares, none in this unit, so the row
+    has no crop term and is left out; "filled", the model's earlier reading, gives the row checked below)."""
     from capri_mod.supply.supply_module import SupplyModule
     from capri_mod.utils.utils import calibrate_supply_elasticities
 
@@ -3085,17 +3087,23 @@ def test_cover_crop_requirement_and_winter_cover_row(data):
     assert abs(cvf["req_area"] - cvf["potential"]) < 1e-9 * cvf["uaa"] and cvf["req"] <= cv["req"] + 1e-9
     model._cover_crop_requirement(0.50, o_share)
     cv = model.ev.cover
-    assert cv["delta"] > 0
-    A, b, _, _ = model._build_constraints()
-    assert "winter_cover" in model.ev.row_labels
-    i = model.ev.row_labels.index("winter_cover")
-    assert abs(b[i] - (cv["uaa"] - cv["req"])) < 1e-6 * cv["uaa"] + 1e-6
-    # with a landscape floor, CAPRI adds FALL.FLOOR to the catch-crop area (winterCover_)
-    A, b, _, _ = model._build_constraints(set_aside_requirement=0.10)
-    i = model.ev.row_labels.index("winter_cover")
-    floor = -b[model.ev.row_labels.index("landscape_floor")]
-    assert floor > 0 and abs(model.ev.fall_floor - floor) < 1e-9
-    assert abs(b[i] - (cv["uaa"] - cv["req"] + floor)) < 1e-6 * cv["uaa"] + 1e-6
+    assert cv["delta"] > 0 and abs(cv["potential"] - cv["uaa"]) < 1e-9 * cv["uaa"]
+    model._build_constraints()
+    assert "winter_cover" not in model.ev.row_labels             # CAPRI's shares: no crop under winter cover here
+    with override({"supply.winter_cover_share": "filled"}):
+        model._cover_crop_requirement(0.50, o_share)
+        cv = model.ev.cover
+        assert cv["delta"] > 0 and cv["potential"] < cv["uaa"]
+        A, b, _, _ = model._build_constraints()
+        assert "winter_cover" in model.ev.row_labels
+        i = model.ev.row_labels.index("winter_cover")
+        assert abs(b[i] - (cv["uaa"] - cv["req"])) < 1e-6 * cv["uaa"] + 1e-6
+        # with a landscape floor, CAPRI adds FALL.FLOOR to the catch-crop area (winterCover_)
+        A, b, _, _ = model._build_constraints(set_aside_requirement=0.10)
+        i = model.ev.row_labels.index("winter_cover")
+        floor = -b[model.ev.row_labels.index("landscape_floor")]
+        assert floor > 0 and abs(model.ev.fall_floor - floor) < 1e-9
+        assert abs(b[i] - (cv["uaa"] - cv["req"] + floor)) < 1e-6 * cv["uaa"] + 1e-6
     model.ev.cover = None
 
 

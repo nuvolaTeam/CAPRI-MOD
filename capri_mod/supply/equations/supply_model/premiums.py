@@ -71,10 +71,10 @@ def winterCover_(v_coverCrops, v_actLevl_CATC, inv_uaa):
 
     Departures from CAPRI: the limit is max(U + the fallow floor, the base cover + m0 U) where CAPRI's is
     DATA(UAAR) plus the fallow floor: the max() keeps the base point feasible where the data would break the inequality
-    (the module's docstring); the row is divided by U. With supply.winter_cover_uaa "current" (register FIX-18; the
-    default "capri", CAPRI's code, after its measurement of 2 December 2026) the caller subtracts the land's change, sum(landTypesNoSlak, v_actLevl) - its base,
-    from v_coverCrops: the potential area on the current UAA, where CAPRI's code keeps the data's (its own Green Deal
-    step breaks that row in 14 of 250 units, KNOWN_ISSUES K219).
+    (the module's docstring); the row is divided by U. p_winterCoverShare as CAPRI's runs have it (supply.winter_cover_share
+    "capri": the shares as given, define_greening_limits.gms's fill not applied in the Green Deal step; "filled" the
+    model's earlier reading; register FIX-18, the row on the current UAA, withdrawn on 2 December 2026: with CAPRI's own
+    shares its Green Deal solution holds the row in all 271 units).
     """
     return (v_coverCrops + v_actLevl_CATC) * inv_uaa
 

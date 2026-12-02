@@ -444,18 +444,17 @@ reference_winter_cover = "capri"
 # l. 1073-1079: the base's catch crops too; the default since 24 November 2026, K204) or "increment" (capri-mod's form
 # until then: BioFix x the area above the base share)
 catch_crop_biofix_area = "capri"
-# The UAA of CAPRI's winter cover row (winterCover_, supply_model.gms l. 1979-1992: UAA - the crops' winter cover + the
-# fallow floor >= the catch crops): "data", CAPRI's code, DATA(UAAR, LEVL, Y), which the simulation's steps do not move
-# while the land market moves the land; or "current", the land types' current area, sum(landTypesNoSlak, v_actLevl), as
-# U + (L - L0) of the land columns (register FIX-18, a correction of CAPRI's code). With "data" CAPRI's own Green Deal
-# step breaks the row in 14 of 250 units (AT340000 by 35.6 thousand ha: grassland 108.4 on a UAA of 78.4 at Y), with
-# its own UAA it holds in AT340000, AT330000, IT310000, EL210000 and FR830000 (the knowledge base's
-# plans/k219/check_wintercover_capri.py; KNOWN_ISSUES K219). The same row at the base land either way. Measured on 2
-# December 2026 at CAPRI's Green Deal prices (six units; K219's measure, current | capri): AT340000 7.5 | 42.9%,
-# IT310000 7.3 | 8.5, EL210000 35.0 | 35.3, but AT330000 72.3 | 19.1 (its grassland far past CAPRI's), FR830000 20.2 |
-# 14.4, the control DE210000 4.6 | 3.1: not closer to CAPRI's overall, so "capri", CAPRI's code, by the project lead's
-# rule (1 December 2026: a correction that moves the results away from CAPRI's is set to CAPRI's)
-winter_cover_uaa = "capri"
+# The winter cover shares of CAPRI's winterCover_ row (supply_model.gms l. 1979-1992, p_winterCoverShare): "capri", the
+# shares as CAPRI's runs have them, the data as given (p_winterCoverShare0's values: NUTS2 entries for Austria and a few
+# German regions, member-state entries elsewhere, so most units' row has no crop under winter cover), or "filled", the
+# gaps filled NUTS2 <- member state <- EU027000 (policy/define_greening_limits.gms l. 41-67; grassland, fallow and
+# set-aside at 1), the model's reading until 2 December 2026. CAPRI's fill runs only under its condition
+# (activeGreeningMeasures("ecoSetAside") or, with ghgAbatement, p_ghgTechWinterCov), which its Green Deal step does not
+# meet: the step's own p_winterCoverShare (the raw set's results/permits/res_greendeal_lnds8_..._21730) equals
+# p_winterCoverShare0 in all 160 records, and with it CAPRI's solution holds winterCover_ in all 271 units (the smallest
+# slack 3.3 thousand ha; its supply solves locally optimal, p_INFES modelstat 2), while with the filled shares it would
+# break it in 14 (KNOWN_ISSUES K219, 2 December 2026)
+winter_cover_share = "capri"
 # Green Deal organic and pesticide targets: CAPRI's regional input changes (define_inputs.gms l. 66-73).
 # CAPRI-ERROR-FIX. conventional_io.gms l. 361 sets scenAugmentsTechChange off at compile time, after organic_io.gms
 # l. 94 and conventional_io.gms l. 171 set it on, so the scenario's input change REPLACES the 2017-2030 input-saving

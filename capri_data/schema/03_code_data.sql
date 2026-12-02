@@ -1275,7 +1275,7 @@ INSERT INTO code_data VALUES
   ('capri_mod/supply/fertilisation.py', 'FertilisationBlock.tiered_surplus_target', 0.75, 1, '802', '(100.0, 150.0, 0.75), (150.0, 1e9, 1.0)):'),
   ('capri_mod/supply/fertilisation.py', 'FertilisationBlock.tiered_surplus_target', 50.0, 2, '801,801', 'for lo, hi, cut in ((0.0, 50.0, 0.25), (50.0, 100.0, 0.50),'),
   ('capri_mod/supply/fertilisation.py', 'FertilisationBlock.tiered_surplus_target', 150.0, 2, '802,802', '(100.0, 150.0, 0.75), (150.0, 1e9, 1.0)):'),
-  ('capri_mod/supply/regional_nlp/abatement.py', 'NLPAbatementBlock._supplement_fat_block', 0.05, 1, '460', 'lbx += [0.0, 0.0]; ubx += [0.05, np.inf]'),
+  ('capri_mod/supply/regional_nlp/abatement.py', 'NLPAbatementBlock._supplement_fat_block', 0.05, 1, '451', 'lbx += [0.0, 0.0]; ubx += [0.05, np.inf]'),
   ('capri_mod/supply/regional_nlp/landscape.py', 'NLPLandscapeBlock._lscp_block', 0.06, 2, '86,87', 'for lhs, lhs0, cap in ((LscpFeatWood_(A, [z[k] for k in iw]), LscpFeatWood_(A0, [w0[k] for k in iw]), 0.06),'),
   ('capri_mod/supply/regional_nlp/pesticides.py', 'NLPPesticideBlock._pest_terms', -0.5, 1, '97', '"sgn": ((0.5 if T == "T1" else -0.5) if two else 0.0)}'),
   ('capri_mod/supply/regional_nlp/supplement_members.py', 'NLPSupplementMembersBlock._suppm_fat_block', 0.05, 1, '189', 'lbx += [0.0, 0.0]; ubx += [0.05, np.inf]'),

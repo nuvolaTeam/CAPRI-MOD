@@ -73,6 +73,13 @@ class AbatementBlock:
         return ("N_balance" in labels or "mineral_N" in labels
                 or float(getattr(self.seen, "ghg_tax", 0.0) or 0.0) > 0)
 
+    @staticmethod
+    def _wcs_col() -> str:
+        """The column of winter_cover_share.csv that CAPRI's winterCover_ row takes (supply.winter_cover_share):
+        "share0", the shares as given, as CAPRI's runs have p_winterCoverShare ("capri"), or "share", the filled
+        shares ("filled")."""
+        return "share0" if str(_settings().get("supply.winter_cover_share")) == "capri" else "share"
+
     def _catc_spec(self):
         """The winter cover option of this region for the NLP form ({"uaa", "m0", "lb", "ub", "k1", "lin", "sqr",
         "biofix", "row", "rhs"}), or None (switch off, outside the EU without winterCovInAllRmssup, no data). UAAR: the region's base crop area
@@ -103,7 +110,9 @@ class AbatementBlock:
         bf = cc.get("biofix_t_n_ha")
         bf = float(bf) if bf is not None and not pd.isna(bf) else 0.0
         m0 = float(opt.at[reg, "ini_share"])
-        row = [(j, float(wcs.at[a, "share"])) for j, a in enumerate(self.acts) if a in wcs.index and float(wcs.at[a, "share"]) > 0]
+        _wc = self._wcs_col()                         # CAPRI's p_winterCoverShare as its run has it
+        row = [(j, float(wcs.at[a, _wc] or 0.0)) for j, a in enumerate(self.acts)
+               if a in wcs.index and float(wcs.at[a, _wc] or 0.0) > 0]
         cov0 = sum(float(base.get(self.acts[j], 0.0) or 0.0) * s for j, s in row)
         rhs = max(uaa + float(getattr(self.ev, "fall_floor", 0.0) or 0.0), cov0 + m0 * uaa)
         # the upper bound CAPRI's MaxShare (supply/set_miti_bounds.gms l. 30-34; K74, 29 October 2026: was
@@ -499,11 +508,13 @@ class AbatementBlock:
         CAPRI subtracts the area under winter cover with p_winterCoverShare0, the shares as given
         (NUTS2 entries for Austria and a few German regions only), so elsewhere the requirement is on
         the whole UAAR: in CAPRI's Green Deal run (lnds8_org18_pest20) the catch crops rise by 9.5-10.5%
-        of UAAR in 182 of 207 EU units. Its own winterCover_ row uses the filled shares (NUTS2 <-
-        member state <- EU, define_greening_limits.gms); where the requirement exceeds the land that
-        row leaves at the base point it is capped there (REGISTERED, KNOWN_ISSUES K170: CAPRI's
-        Farm-to-Fork targets exceed it in about 100 units; until 18 November 2026 the filled shares
-        were used for the requirement too, supply.cover_crop_requirement_area "filled"). Sets
+        of UAAR in 182 of 207 EU units. Its winterCover_ row takes the same shares in CAPRI's runs
+        (supply.winter_cover_share "capri", the default since 2 December 2026: define_greening_limits.gms
+        fills them NUTS2 <- member state <- EU only under its condition, which the Green Deal step does not
+        meet; "filled" the model's reading until then); where the requirement exceeds the land that row
+        leaves at the base point it is capped there (REGISTERED, KNOWN_ISSUES K170: with the filled shares
+        CAPRI's Farm-to-Fork targets exceeded it in about 100 units; until 18 November 2026 the filled
+        shares were used for the requirement too, supply.cover_crop_requirement_area "filled"). Sets
         self.ev.cover: requirement and increment (1000 ha), UAAR, catch-crop N per ha and cost per ha."""
         cc = getattr(self.data, "cover_crops", None)
         wcs = getattr(self.data, "winter_cover_share", None)
@@ -513,7 +524,8 @@ class AbatementBlock:
         uaa = float(sum(float(base.get(c, 0.0) or 0.0) for c in CROPS if c in base.index))
         if uaa <= 0:
             return
-        covered = sum(float(base.get(c, 0.0) or 0.0) * float(wcs.at[c, "share"])
+        _wc = self._wcs_col()                         # the winterCover_ row's shares (supply.winter_cover_share)
+        covered = sum(float(base.get(c, 0.0) or 0.0) * float(wcs.at[c, _wc] or 0.0)
                       for c in wcs.index if c in base.index)
         # the area the requirement applies to: CAPRI's, UAAR less the crops under winter cover by the shares as given
         # (p_winterCoverShare0; supply.cover_crop_requirement_area "capri", the default since 18 November 2026), or
