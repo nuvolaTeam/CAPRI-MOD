@@ -167,6 +167,13 @@ manure_pool_form = "capri"
 # trade in kt, i.e. 1000 times the elasticity 0.01 written) or "capri_doc" (the elasticity 0.01 as written, supply and
 # trade in one unit)
 manure_pool_es_slope = "capri_code"
+# the "capri" form's calibration of the pool market (CAPRI's m_mPoolMarketCal, declare_manure_market.gms l. 168-211,
+# 300-395; capri_data/baselines/capri_greendeal_ref/1730/environment/manure_pool_calibration_2030.csv, tools/build/
+# build_manure_pool_calibration.py): "capri" (CAPRI's price wedges v_mPoolPriceCal in v_mPoolBenefits, l. 153-158, and
+# the links' trade at its calibration point as the lower bound of their change; the default since 2 December 2026,
+# KNOWN_ISSUES K248) or "none" (neither: the model's form until then, the links' costs not shifted by the wedges, the
+# base flows not reducible)
+manure_pool_calibration = "capri"
 # the "capri" form: a region's manure value at or below this level is replaced by the step-weighted average of its
 # values of the steps before (simu_manure_market.gms l. 74-77: CAPRI's 1e-6 EUR per t, here EUR 1000 per t)
 manure_pool_pshw_floor = 1e-9

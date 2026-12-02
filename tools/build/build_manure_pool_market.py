@@ -36,9 +36,11 @@ Per CAPRI region r and FOUT (MANN, MANP, MANK; sets.gms FOUT_T_N: NITF, PHOF, PO
                   point (p_mTradeAddCost, l. 425-436)
 CAPRI's trade cost terms (p_manureSellCost*, p_manureBuyCost*) enter the regional NLP (capri_mod/supply/land.py: the
 slopes, the opening costs above; the constants of the trade at the calibration point follow from the model's own base
-calibration, as CAPRI's FINALIZE takes them from the duals). Not taken from these files: the fixed exports to third countries
-(p_manureExportsToThirdCountries, l. 142): the model clears the deviations from CAPRI's base trade, which holds them
-(and the files give none by region, only EU totals of 2010-2018).
+calibration, as CAPRI's FINALIZE takes them from the duals). The fixed exports to third countries
+(p_manureExportsToThirdCountries(r, FOUT, "Y"), l. 142; BL230000 2 and BL250000 3 kt of N and of P2O5, none
+elsewhere; until 2 December 2026 read here as given only as EU totals, which the files also hold) and the calibration's
+start pool price (p_manurePoolPrice BAS) are kept in the extract for CAPRI's calibration of the pool market,
+tools/build/build_manure_pool_calibration.py; the model clears the deviations from CAPRI's base trade, which holds them.
 
 The rows the builder needs are kept in capri_data/sources/raw/capri/results/fert/manure_pool_inputs_2030.parquet, so
 it rebuilds without the raw files.
@@ -75,7 +77,7 @@ FOUT_T_N = {"MANN": "NITF", "MANP": "PHOF", "MANK": "POTF"}
 SIMY = "2030"
 SYMBOLS = ["p_priFertDist", "p_dualValueManureCal", "p_priorMTrade", "p_manureExports", "p_manureImports",
            "p_manureSellCostConst", "p_manureBuyCostConst", "p_manureSellCostSlope", "p_manureBuyCostSlope",
-           "p_manurePoolPrice"]
+           "p_manurePoolPrice", "p_manureExportsToThirdCountries"]
 #: items of the kept extract read from the cost and trade symbols: (symbol, item)
 COST_ITEMS = (("p_manureSellCostConst", "sell_const"), ("p_manureBuyCostConst", "buy_const"),
               ("p_manureSellCostSlope", "sell_slope"), ("p_manureBuyCostSlope", "buy_slope"))
@@ -124,6 +126,12 @@ def _extract(folders) -> pd.DataFrame:
         # the member state's pool price at the calibration point (one member state per file; Turkey's file names it
         # TU, its regions TR)
         pool = {fo: float(v) for fo, y_, v in zip(pp_.d2, pp_.d3, pp_.value) if y_ == "Y"}
+        # the start value of the calibration's pool price, p_manurePoolPrice(rManPool, fout, "BAS")
+        # (declare_manure_market.gms l. 284-285: CAL = BAS); the exports to third countries per region at "Y" (l. 142;
+        # tools/build/build_manure_pool_calibration.py)
+        pool_bas = {fo: float(v) for fo, y_, v in zip(pp_.d2, pp_.d3, pp_.value) if y_ == "BAS"}
+        tc_ = pd.read_parquet(f / "p_manureExportsToThirdCountries.parquet")
+        third = {(r, fo): float(v) for r, fo, y_, v in zip(tc_.d1, tc_.d2, tc_.d3, tc_.value) if y_ == "Y"}
         if len(set(pp_.d1)) != 1:
             raise SystemExit(f"{f.name}: p_manurePoolPrice of {sorted(set(pp_.d1))}, one member state expected")
         for r, fo, v in zip(du.d1, du.d2, du.value):
@@ -139,6 +147,10 @@ def _extract(folders) -> pd.DataFrame:
             if fo not in pool:
                 raise SystemExit(f"{f.name}: no p_manurePoolPrice for {fo}")
             rows.append([r, fo, "pool_price_cal", pool[fo]])
+            if fo not in pool_bas:
+                raise SystemExit(f"{f.name}: no p_manurePoolPrice BAS for {fo}")
+            rows.append([r, fo, "pool_price_bas", pool_bas[fo]])
+            rows.append([r, fo, "third_country_kt", third.get((r, fo), 0.0)])
     return pd.DataFrame(rows, columns=["capri_region", "fout", "item", "value"])
 
 

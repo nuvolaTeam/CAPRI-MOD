@@ -29560,6 +29560,78 @@
     "tests": []
    }
   },
+  "env_manure_pool_calibration_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_pool_calibration_2030.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's calibration of its manure pool market (m_mPoolMarketCal, manuremarket/declare_manure_market.gms l. 168-211, 300-395) solved on CAPRI's data per manure nutrient: the pools' price wedges v_mPoolPriceCal (item price_cal_eur_t, CAPRI's 2030 money; price_cal, the model's units) the links' trade at the calibration point (base_flow_kt, pool -> to_pool) and CAPRI's 2030 trade costs of the links (trade_cost); read by the pool market with outer_loop.manure_pool_calibration \"capri\" (KNOWN_ISSUES K248). (tools/build/build_manure_pool_calibration.py)",
+   "columns": [
+    {
+     "name": "fout",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "item",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "pool",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "to_pool",
+     "type": "VARCHAR",
+     "not_null": false
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [],
+   "unique": [
+    [
+     "fout",
+     "item",
+     "pool",
+     "to_pool"
+    ]
+   ],
+   "foreign_keys": [],
+   "checks": [
+    "(item IN ('price_cal_eur_t', 'price_cal', 'base_flow_kt', 'trade_cost'))"
+   ],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "manure_pool_calibration_2030.value: by item: price_cal_eur_t EUR per t (CAPRI's 2030 money), price_cal EUR 1000 (2017 money) per t (/ 1000 / deflator(2030)), base_flow_kt 1000 t of nutrient, trade_cost EUR 1000 (2017 money) per t (CAPRI's 2030 p_mPoolTradeCost / 1000 / deflator(2030))"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_manure_pool_calibration",
+    "sources": "$EXPORTS/nuts2_center_distance.csv; $EXPORTS/res_2_1730greendeal_refdefaulta.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/capri_export/DATA2_<CC>.txt; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/manuremarket/define_manure_market_structure.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/coupling/manure.py"
+    ],
+    "builders": [],
+    "checks": [],
+    "tests": [
+     "capri_mod/tests/test_manure_pool_calibration.py",
+     "capri_mod/tests/test_manure_pool_nlp.py"
+    ]
+   }
+  },
   "env_manure_pool_centres": {
    "file": "capri_data/2017/environment/manure_pool_centres.csv",
    "declared_in": "17_environment.sql",
@@ -29690,7 +29762,9 @@
      "capri_mod/coupling/manure.py",
      "capri_mod/data/loaders.py"
     ],
-    "builders": [],
+    "builders": [
+     "build_manure_pool_calibration"
+    ],
     "checks": [],
     "tests": []
    }
@@ -48389,6 +48463,7 @@
      "build_luc_market",
      "build_manure_losses",
      "build_manure_n2o",
+     "build_manure_pool_calibration",
      "build_manure_pool_costs",
      "build_manure_pool_market",
      "build_manure_trade_base",
@@ -49301,6 +49376,7 @@
      "build_luc_market",
      "build_manure_losses",
      "build_manure_n2o",
+     "build_manure_pool_calibration",
      "build_manure_pool_costs",
      "build_manure_pool_market",
      "build_manure_trade_base",
@@ -49523,6 +49599,7 @@
      "build_luc_market",
      "build_manure_losses",
      "build_manure_n2o",
+     "build_manure_pool_calibration",
      "build_manure_pool_costs",
      "build_manure_pool_market",
      "build_manure_trade_base",
@@ -59800,7 +59877,7 @@
    "file": "capri_data/sources/raw/capri/results/fert/manure_pool_inputs_2030.parquet",
    "declared_in": "30_sources.sql",
    "layout": [],
-   "comment": "CAPRI's records of its 2030 Green Deal baseline fertiliser distribution (priFertDist_<MS>1730defaulta.gdx, results/fert; the raw dataset nuvolaTeam/capri-mod-raw, uploaded 11 November 2026) per CAPRI region and manure nutrient: supply_t (p_priFertDist postMode EXCR summed over the groups, t), dual_cal_eur_t (p_dualValueManureCal, EUR per t) and base_net_export_kt (p_priorMTrade postMode, kt) (tools/build/build_manure_pool_market.py).",
+   "comment": "CAPRI's records of its 2030 Green Deal baseline fertiliser distribution (priFertDist_<MS>1730defaulta.gdx, results/fert; the raw dataset nuvolaTeam/capri-mod-raw, uploaded 11 November 2026) per CAPRI region and manure nutrient: supply_t (p_priFertDist postMode EXCR summed over the groups, t), dual_cal_eur_t (p_dualValueManureCal, EUR per t) and base_net_export_kt (p_priorMTrade postMode, kt), the gross trade, the trade cost terms, the pool price at Y (pool_price_cal) and BAS (pool_price_bas, the calibration's start price) and the exports to third countries at Y (third_country_kt, p_manureExportsToThirdCountries, kt; since 2 December 2026) (tools/build/build_manure_pool_market.py, tools/build/build_manure_pool_calibration.py).",
    "columns": [
     {
      "name": "capri_region",
@@ -59849,6 +59926,7 @@
    "read_by": {
     "model": [],
     "builders": [
+     "build_manure_pool_calibration",
      "build_manure_pool_market"
     ],
     "checks": [],
@@ -75235,6 +75313,7 @@
      "build_land_rents",
      "build_legsh_option",
      "build_lownfeed_effects",
+     "build_manure_pool_calibration",
      "build_manure_pool_market",
      "build_milk_for_feeding_2030",
      "build_npk_balance_2030",

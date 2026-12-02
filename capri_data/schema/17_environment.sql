@@ -409,6 +409,19 @@ INSERT INTO value_units VALUES
   ('env_manure_pool_market_2030', 'open_export', 'U_1000EuPerTon', 'builder', 'zero where the region exports at calibration, else p_manureSellCostConst - (p_manurePoolPrice - p_dualValueManureCal), / 1000 / deflator(2030)'),
   ('env_manure_pool_market_2030', 'open_import', 'U_1000EuPerTon', 'builder', 'zero where the region imports at calibration, else p_manureBuyCostConst + (p_manurePoolPrice - p_dualValueManureCal), / 1000 / deflator(2030)');
 
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_pool_calibration_2030.csv
+CREATE TABLE env_manure_pool_calibration_2030 (
+    fout VARCHAR NOT NULL,
+    "item" VARCHAR NOT NULL CHECK ("item" IN ('price_cal_eur_t', 'price_cal', 'base_flow_kt', 'trade_cost')),
+    pool VARCHAR NOT NULL,
+    to_pool VARCHAR,                         -- empty: a pool's row (price_cal_eur_t, price_cal); else the link pool -> to_pool
+    "value" DOUBLE NOT NULL,
+    UNIQUE (fout, "item", pool, to_pool)
+);
+COMMENT ON TABLE env_manure_pool_calibration_2030 IS 'CAPRI''s calibration of its manure pool market (m_mPoolMarketCal, manuremarket/declare_manure_market.gms l. 168-211, 300-395) solved on CAPRI''s data per manure nutrient: the pools'' price wedges v_mPoolPriceCal (item price_cal_eur_t, CAPRI''s 2030 money; price_cal, the model''s units) the links'' trade at the calibration point (base_flow_kt, pool -> to_pool) and CAPRI''s 2030 trade costs of the links (trade_cost); read by the pool market with outer_loop.manure_pool_calibration "capri" (KNOWN_ISSUES K248). (tools/build/build_manure_pool_calibration.py)';
+INSERT INTO value_units VALUES
+  ('env_manure_pool_calibration_2030', 'value', NULL, 'open', 'manure_pool_calibration_2030.value: by item: price_cal_eur_t EUR per t (CAPRI''s 2030 money), price_cal EUR 1000 (2017 money) per t (/ 1000 / deflator(2030)), base_flow_kt 1000 t of nutrient, trade_cost EUR 1000 (2017 money) per t (CAPRI''s 2030 p_mPoolTradeCost / 1000 / deflator(2030))');
+
 -- file: capri_data/2017/environment/n_deposition_regional.csv
 CREATE TABLE env_n_deposition_regional (
     region VARCHAR NOT NULL,

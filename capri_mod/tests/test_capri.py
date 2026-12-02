@@ -301,6 +301,35 @@ def test_base_manure_trade_follows_capri_and_the_trade_setting(data):
     assert float(off["n_organic_input"]) > float(on["n_organic_input"]) * 1.2      # Weser-Ems exports ~30%
 
 
+def test_the_n_balance_reports_capris_excret_and_mtrade(data):
+    """CAPRI's EXCRET and MTRADE of the N balance (reports/calc_nbalance.gms; the accounts' n_manure_excretion and
+    n_manure_net_export, 2 December 2026): the excretion is the herds x their manure N per head before any trade, the
+    net exports the base trade's exports less its imports, and the manure the region keeps plus its imports is
+    EXCRET - MTRADE; without manure trade the net exports are 0 and the excretion is the organic input."""
+    from capri_mod.data.definitions import CROPS, ANIMALS
+    from capri_mod.environmental.environmental_module import EnvironmentalModule
+    env = EnvironmentalModule(data)
+    out = {}
+    for reg in ("ES510000", "ES410000", "DE940000"):           # an exporter, an importer, an exporter
+        A, H, y = data["areas"].loc[reg], data["animal_numbers"].loc[reg], data["yields"].loc[reg]
+        acts = {c: float(A.get(c, 0.0)) for c in CROPS if c in A.index}
+        acts.update({a: float(H.get(a, 0.0)) for a in ANIMALS if a in H.index})
+        nb = env.compute_nitrogen_balance(acts, y, reg)
+        ex = sum(acts.get(a, 0.0) * env._n_excretion(reg, a) for a in ANIMALS)
+        assert nb["n_manure_excretion"] == pytest.approx(ex, rel=1e-12)
+        assert nb["n_organic_input"] + nb["n_manure_import"] == pytest.approx(
+            nb["n_manure_excretion"] - nb["n_manure_net_export"], rel=1e-12)
+        out[reg] = (acts, y, nb)
+    assert out["ES510000"][2]["n_manure_net_export"] > 0 > out["ES410000"][2]["n_manure_net_export"]
+    env.set_manure_trade(False)
+    try:
+        acts, y, _ = out["ES510000"]
+        nb = env.compute_nitrogen_balance(acts, y, "ES510000")
+        assert nb["n_manure_net_export"] == 0.0 and nb["n_manure_excretion"] == pytest.approx(nb["n_organic_input"])
+    finally:
+        env.set_manure_trade(True)
+
+
 def test_base_manure_trade_is_a_level_of_the_region_as_capris(data):
     """K167: CAPRI's ManureNPK_ and N surplus carry the manure trade as levels of the region (v_manureExports,
     v_manureImports; supply_model.gms l. 935-956), so an animal's manure applied and its surplus term are its full

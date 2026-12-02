@@ -517,6 +517,7 @@ class NitrogenBlock:
             else:
                 _exp_sh = float(_mt.at[region, "export_share"])
                 _imp_ha = float(_mt.at[region, "import_kg_n_per_ha"])
+        n_excretion = n_organic                      # CAPRI's EXCRET (reports/calc_nbalance.gms), before the trade
         n_organic *= max(0.0, 1.0 - _exp_sh)
         if _trade_lvl is not None:
             n_organic -= _trade_lvl[0]
@@ -657,6 +658,9 @@ class NitrogenBlock:
             # reference) - the arable residue pool, own residues of the permanent groups
             "n_manure_applied": n_organic + n_manure_import - n_housing_loss,
             "n_manure_import": n_manure_import,
+            # CAPRI's EXCRET and MTRADE (the base trade's exports less imports; the trade columns' change added by the
+            # environmental module): n_organic_input + n_manure_import = EXCRET - MTRADE
+            "n_manure_excretion": n_excretion, "n_manure_net_export": n_excretion - n_organic - n_manure_import,
             "n_manure_housing_loss": n_housing_loss,
             "n_residue_pool": (n_residues - _own_res) if _cn else 0.0,
             "n_own_residues": _own_res if _cn else 0.0,

@@ -151,6 +151,7 @@ def flatten_outputs(results: dict) -> dict:
         no = [r for r in env.index if not is_eu(str(r))]
         for c in ("ghg_total", "ghg_non_co2", "ghg_enteric", "ghg_manure_ch4", "ghg_manure_n2o", "ghg_soil_n2o",
                   "ghg_leaching_n2o", "nh3_total", "n_surplus", "n_mineral_input", "n_organic_input",
+                  "n_manure_excretion", "n_manure_net_export",
                   "p_input", "p_uptake", "p_surplus", "p_mineral_input", "p_manure_excretion", "p_manure_net_export",
                   "p_crop_residues", "p_runoff", "p_surplus_soil", "organic_area"):
             if c in env.columns:
@@ -363,7 +364,8 @@ _SUPPLY_TEXT = ("region_id", "solver_message", "solver_log", "nlp_nonoptimal", "
 _MARKET_TABLES = ("production", "consumption", "net_exports", "domestic_prices", "wedge_prices")
 #: the environmental accounts summed over the EU's regions (additive ones: flatten_outputs' list)
 ENV_EU_SUMS = ("ghg_total", "ghg_non_co2", "ghg_enteric", "ghg_manure_ch4", "ghg_manure_n2o", "ghg_soil_n2o",
-               "ghg_leaching_n2o", "nh3_total", "n_surplus", "n_mineral_input", "n_organic_input", "p_input",
+               "ghg_leaching_n2o", "nh3_total", "n_surplus", "n_mineral_input", "n_organic_input", "n_manure_excretion",
+               "n_manure_net_export", "p_input",
                "p_uptake", "p_surplus", "p_mineral_input", "p_manure_excretion", "p_manure_net_export",
                "p_crop_residues", "p_runoff", "p_surplus_soil", "organic_area")
 #: the carbon balance's items summed over the EU's regions (the ones in 1000 t; not the per-ha CO2SEQ and CO2SOI)

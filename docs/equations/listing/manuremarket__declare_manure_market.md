@@ -1,6 +1,6 @@
 # manuremarket/declare_manure_market.gms
 
-Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/manuremarket/declare_manure_market.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 6 quoted blocks, 5 of them equations; 6 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
+Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/manuremarket/declare_manure_market.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 10 quoted blocks, 8 of them equations; 10 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
 
 | CAPRI's lines | CAPRI's name | CAPRI-MOD | Status |
 |---|---|---|---|
@@ -9,7 +9,11 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 | [114-127](#e3) | `e_mPoolSurplus` | `capri_mod.market.equations.manuremarket.declare_manure_market.e_mPoolSurplus_row` | the module's |
 | [130-140](#e4) | `e_mPoolClear` | `capri_mod.market.equations.manuremarket.declare_manure_market.e_mPoolClear` | the module's |
 | [153-157](#e5) | `e_mPoolBenefits` | `capri_mod.market.equations.manuremarket.declare_manure_market.e_mPoolBenefits` | the module's |
-| [427-431](#e6) | `p_mTradeAddCost` | `capri_mod.market.equations.manuremarket.declare_manure_market.p_mTradeAddCost` | the module's |
+| [168-170](#e6) | `e_mPoolPriceCal` | `capri_mod.market.equations.manuremarket.declare_manure_market.e_mPoolPriceCal` | the module's |
+| [177-184](#e7) | `e_mPoolObjeCal` | `capri_mod.market.equations.manuremarket.declare_manure_market.e_mPoolObjeCal` | the module's |
+| [188-189](#e8) | `e_mPoolPriceEq` | `capri_mod.market.equations.manuremarket.declare_manure_market.e_mPoolPriceEq` | the module's |
+| [193-195](#e9) | `e_mPoolCSCal` | `capri_mod.market.equations.manuremarket.declare_manure_market.e_mPoolCSCal` | the module's |
+| [427-431](#e10) | `p_mTradeAddCost` | `capri_mod.market.equations.manuremarket.declare_manure_market.p_mTradeAddCost` | the module's |
 
 <a id="e1"></a>
 ## e_mPoolExcessSupply (l. 99-104)
@@ -91,7 +95,7 @@ Departures from CAPRI: stated for the block in the module's docstring ([capri_mo
 <a id="e5"></a>
 ## e_mPoolBenefits (l. 153-157)
 
-CAPRI-MOD: `capri_mod/market/equations/manuremarket/declare_manure_market.py`, `e_mPoolBenefits`: e_mPoolBenefits (l. 153-157) as a row, = 0: the benefits less the pools' surplus, plus the links' trade costs and the calibration wedges' term (none in the model's form: v_mPoolPriceCal empty).
+CAPRI-MOD: `capri_mod/market/equations/manuremarket/declare_manure_market.py`, `e_mPoolBenefits`: e_mPoolBenefits (l. 153-157) as a row, = 0: the benefits less the pools' surplus, plus the links' trade costs and the calibration wedges' term (CAPRI's wedges, fixed, on the pools' excess supply; empty with outer_loop.manure_pool_calibration "none").
 
 ```gams
 e_mPoolBenefits ..
@@ -104,6 +108,62 @@ e_mPoolBenefits ..
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/manuremarket/declare_manure_market.py](#m-capri-mod-market-equations-manuremarket-declare-manure-market-py)).
 
 <a id="e6"></a>
+## e_mPoolPriceCal (l. 168-170)
+
+CAPRI-MOD: `capri_mod/market/equations/manuremarket/declare_manure_market.py`, `e_mPoolPriceCal`: e_mPoolPriceCal(rManPool, curFout) (l. 168-170) as a row, = 0: the pool's price less the supply models' price and its calibration wedge. CasADi or floats.
+
+```gams
+e_mPoolPriceCal(rManPool,curFout) ..
+    v_mPoolPrice(rManPool,curFout)
+        =E= v_mPoolPriceSupMod(rManPool,curFout) + v_mPoolPriceCal(rManPool,curFout);
+```
+
+Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/manuremarket/declare_manure_market.py](#m-capri-mod-market-equations-manuremarket-declare-manure-market-py)).
+
+<a id="e7"></a>
+## e_mPoolObjeCal (l. 177-184)
+
+CAPRI-MOD: `capri_mod/market/equations/manuremarket/declare_manure_market.py`, `e_mPoolObjeCal`: e_mPoolObjeCal (l. 177-184): the calibration's objective v_mPoolObjeCal, the wedges' squares plus p_mu times the complementarity gaps' squares, over CAPRI's scale (1 + 1000 / p_mu). v_mPoolPriceCal over the pools, v_mPoolCSGap over the links (CasADi or floats).
+
+```gams
+e_mPoolObjeCal ..
+
+*   Scale the objective value to avoid large value initially
+    v_mPoolObjeCal*(1 + 1000/p_mu) =E=
+
+      sum(rManPool, sqr(v_mPoolPriceCal(rManPool,curFout)))
+
+    + sum((rmp1,rmp2), p_mu*sqr(v_mPoolCSGap(rmp1,rmp2,curFout)));
+```
+
+Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/manuremarket/declare_manure_market.py](#m-capri-mod-market-equations-manuremarket-declare-manure-market-py)).
+
+<a id="e8"></a>
+## e_mPoolPriceEq (l. 188-189)
+
+CAPRI-MOD: `capri_mod/market/equations/manuremarket/declare_manure_market.py`, `e_mPoolPriceEq`: e_mPoolPriceEq(rmp1, rmp2, curFout) (l. 188-189) as a row, <= 0: no arbitrage on the link rmp1 -> rmp2, the price gap at most the trade cost. CasADi or floats.
+
+```gams
+e_mPoolPriceEq(rmp1,rmp2,curFout) ..
+    v_mPoolPrice(rmp2,curFout)-v_mPoolPrice(rmp1,curFout) =L= p_mPoolTradeCost(rmp1,rmp2);
+```
+
+Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/manuremarket/declare_manure_market.py](#m-capri-mod-market-equations-manuremarket-declare-manure-market-py)).
+
+<a id="e9"></a>
+## e_mPoolCSCal (l. 193-195)
+
+CAPRI-MOD: `capri_mod/market/equations/manuremarket/declare_manure_market.py`, `e_mPoolCSCal`: e_mPoolCSCal(rmp1, rmp2, curFout) (l. 193-195) as a row, <= 0: the complementary slackness of the link's trade, (trade cost - price gap) x trade, at most the gap v_mPoolCSGap. CasADi or floats.
+
+```gams
+e_mPoolCSCal(rmp1,rmp2,curFout) ..
+    (p_mPoolTradeCost(rmp1,rmp2) - (v_mPoolPrice(rmp2,curFout)-v_mPoolPrice(rmp1,curFout)))
+    *v_mPoolExports(rmp1,rmp2,curFout) =L= v_mPoolCSGap(rmp1,rmp2,curFout);
+```
+
+Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/manuremarket/declare_manure_market.py](#m-capri-mod-market-equations-manuremarket-declare-manure-market-py)).
+
+<a id="e10"></a>
 ## p_mTradeAddCost (l. 427-431)
 
 CAPRI-MOD: `capri_mod/market/equations/manuremarket/declare_manure_market.py`, `p_mTradeAddCost`: p_mTradeAddCost(rmp1, rmp2) (l. 427-431), the autarky buffer added to the trade cost of a link unused at the calibration point: (buf_k + buf_l) / 2 (the price gap term zero at the model's base). A float.
@@ -125,4 +185,4 @@ The departures the modules' docstrings state for their blocks, for the entries a
 <a id="m-capri-mod-market-equations-manuremarket-declare-manure-market-py"></a>
 ### capri_mod/market/equations/manuremarket/declare_manure_market.py
 
-Departures from CAPRI: CAPRI's calibration of the pool market at the step's start (m_mPoolMarketCal, l. 168-204: the price wedges v_mPoolPriceCal that make the baseline trade an equilibrium) is not needed in the model's form: the model's net exports and prices are the deviations from CAPRI's base trade, zero at the base, an equilibrium (so e_mPoolBenefits has no calibration term); the trade cost constants cs0, cb0 from the reduced costs of the regions' trade columns at their solution (CAPRI's calibrated constants, supply/define_manure_trade_costs.gms); the fixed third-country exports of e_mPoolClear drop out of the pools' balances in the deviation form; p_mTradeAddCost's price gap term (max(0, P_l - P_k - c)) zero (the pool prices equal at the base); exports bounded by the manure produced.
+Departures from CAPRI: the model's net exports and prices are the deviations from CAPRI's base trade, zero at the base, an equilibrium. CAPRI's calibration of the pool market (m_mPoolMarketCal, l. 168-204 and 300-395, the functions at the end of this module) is solved once by tools/build/build_manure_pool_calibration.py on CAPRI's data (its wedges v_mPoolPriceCal and its links' base flows equal those of CAPRI's own 2030 calibration in the dumps of its runs), and with outer_loop.manure_pool_calibration "capri" (the default since 2 December 2026, KNOWN_ISSUES K248) its wedges enter e_mPoolBenefits as CAPRI's fixed term and its base flows bound the links' trade changes from below (a link used at the calibration point can shrink to zero); until then the wedges were dropped ("none"): CAPRI's wedge shifts each link's cost against the supply models' prices by the wedges' difference (BL, DE, NL to FR at zero, IT to FR 1,262 - 848 EUR per t of N), so the model's trade into France and out of Italy was too small. The trade cost constants cs0, cb0 from the reduced costs of the regions' trade columns at their solution (CAPRI's calibrated constants, supply/define_manure_trade_costs.gms); the fixed third-country exports of e_mPoolClear drop out of the pools' balances in the deviation form; p_mTradeAddCost's price gap term (max(0, P_l - P_k - c)) zero (CAPRI's calibration leaves no link's gap above its cost); exports bounded by the manure produced.

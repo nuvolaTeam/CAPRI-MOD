@@ -366,8 +366,10 @@ class ManureBlock:
         v_mPoolBenefits) and its four rows (e_mPoolExcessSupply, e_mPoolSurplus, e_mPoolClear, e_mPoolBenefits), with
         IPOPT for CAPRI's CONOPT, started from the clearing before (_pool_market_nlp); the pool price the dual of
         e_mPoolExcessSupply (l. 217, PMRK). Where a b_r is negative (a negative calibration dual) the problem need not
-        be convex: IPOPT returns a local optimum, as CONOPT does. No calibration wedge: at the model's base the pools'
-        trade deviations and prices are zero, an equilibrium. (The same problem as a convex QP, the only form until
+        be convex: IPOPT returns a local optimum, as CONOPT does. At the model's base the pools' trade deviations and
+        prices are zero, an equilibrium; CAPRI's calibration wedges v_mPoolPriceCal enter v_mPoolBenefits as its fixed
+        term and the links' trade at CAPRI's calibration point bounds their change from below (outer_loop.
+        manure_pool_calibration "capri", KNOWN_ISSUES K248; tools/build/build_manure_pool_calibration.py). (The same problem as a convex QP, the only form until
         20 November 2026 and the setting outer_loop.manure_pool_solver "qp" until its retirement on 23 November 2026,
         is now the tests' cross-check: capri_mod/tests/test_manure_pool_nlp.py.)
         Returns (ok, prices in the model's convention, planned net shipments by pool, solver status, state to keep)."""
@@ -386,7 +388,19 @@ class ManureBlock:
                 k = pool_(r)
                 net[(k, f)] = net.get((k, f), 0.0) + float(x)
                 buf[k], buf_gd[k] = max(buf.get(k, 0.0), float(b0)), max(buf_gd.get(k, 0.0), float(b1))
-            bc = {"es": bc, "net": net, "buffer": buf, "buffer_greendeal": buf_gd}
+            # CAPRI's calibration of the pool market (m_mPoolMarketCal; tools/build/build_manure_pool_calibration.py):
+            # its price wedges v_mPoolPriceCal (EUR 1000 per t) and its links' trade at the calibration point (t)
+            cal_t = _inputs.current().csv("manure_pool_calibration_2030.csv", "environment", keep_default_na=False,
+                                          float_precision="round_trip")
+            wedge = {(k, f): float(v) for k, f, it, v in zip(cal_t.pool, cal_t.fout, cal_t["item"], cal_t.value)
+                     if it == "price_cal"}
+            flow0 = {(k, l_, f): _T_PER_KT * float(v) for k, l_, f, it, v in
+                     zip(cal_t.pool, cal_t.to_pool, cal_t.fout, cal_t["item"], cal_t.value) if it == "base_flow_kt"}
+            # and its 2030 trade costs p_mPoolTradeCost (EUR 1000 of 2017 per t; one per link for every nutrient)
+            cost30 = {(k, l_): float(v) for k, l_, f, it, v in
+                      zip(cal_t.pool, cal_t.to_pool, cal_t.fout, cal_t["item"], cal_t.value) if it == "trade_cost" and f == "MANN"}
+            bc = {"es": bc, "net": net, "buffer": buf, "buffer_greendeal": buf_gd, "wedge": wedge, "flow0": flow0,
+                  "cost30": cost30}
             self.par.pool_es_cache = bc
         consts = str(st.get("outer_loop.manure_pool_trade_consts"))
         if consts not in ("solution", "capri"):
@@ -406,6 +420,10 @@ class ManureBlock:
         pshw_h = {r: list(v) for r, v in (hist.get("_pshw") or {}).items()}
         nr = len(crec)
         arcs = [(a, b_, cc) for (a, b_), cc in cost.items() if a in keys and b_ in keys]
+        if str(st.get("outer_loop.manure_pool_calibration")) == "capri":
+            # with CAPRI's calibration its 2030 trade costs (its loading cost not inflated: 1 / deflator(2030) EUR per
+            # t of fresh manure in the model's money, where manure_pool_costs.csv keeps 1 EUR)
+            arcs = [(a, b_, float(bc["cost30"].get((a, b_), cc))) for (a, b_, cc) in arcs]
         na = len(arcs)
         nv = 2 * nr + na
         cp_ = np.zeros(nv)
@@ -447,13 +465,22 @@ class ManureBlock:
         for t, (a_, b_, cc) in enumerate(arcs):
             add_ = 0.0 if (a_, b_) in used_ else p_mTradeAddCost(bf_.get(a_, 0.0), bf_.get(b_, 0.0))
             cp_[2 * nr + t] = cc + add_
+        # CAPRI's calibration wedges (e_mPoolBenefits' fixed term, - sum_k v_mPoolExcessSupply x v_mPoolPriceCal) and the
+        # links' trade at its calibration point, the lower bound of their change (a used link can shrink to zero);
+        # outer_loop.manure_pool_calibration "none": neither (the model's form until 2 December 2026, KNOWN_ISSUES K248)
+        pc_ = str(st.get("outer_loop.manure_pool_calibration"))
+        if pc_ not in ("capri", "none"):
+            raise ValueError(f'outer_loop.manure_pool_calibration = "{pc_}": "capri" or "none"')
+        wedge_ = [float(bc["wedge"].get((k, fout), 0.0)) if pc_ == "capri" else 0.0 for k in keys]
+        arc_lo = np.array([-float(bc["flow0"].get((a_, b_, fout), 0.0)) if pc_ == "capri" else 0.0
+                           for (a_, b_, cc) in arcs])
         # the trade columns' lower bounds (minus the gross trade at CAPRI's calibration point under supply.
         # manure_trade_form "capri", zero under "net")
         lo = np.array([float(r_.get("elo", 0.0)) for r_ in crec] + [float(r_.get("ilo", 0.0)) for r_ in crec])
         up = np.array([float(r_["emax"]) for r_ in crec] + [np.inf] * nr)
         x0 = np.array([float(r_["e"]) for r_ in crec] + [float(r_["i"]) for r_ in crec])
         ok, pnew, xs, status, its = self._pool_market_nlp(keys, crec, reg_terms, arcs, cp_[2 * nr:], lo, up, x0,
-                                                           hist.get("_clear_x"))
+                                                           hist.get("_clear_x"), wedge_, arc_lo)
         from capri_mod import runlog as _runlog
         _runlog.current().solver(f"--- Manure pool market {fout}: {nv:,} trade variables ({nr} regions, {na} links), "
                                  f"{len(keys)} pools; IPOPT {status}, {its} iterations")
@@ -464,7 +491,8 @@ class ManureBlock:
         self.res.pool_worst_key = ""
         return ok, pnew, ship, status, {"_pshw": pshw_h, "_clear_x": [float(v) for v in xs] if ok else hist.get("_clear_x")}
 
-    def _pool_market_nlp(self, keys, crec, reg_terms, arcs, arc_cost, lo, up, x0, x_prev=None):
+    def _pool_market_nlp(self, keys, crec, reg_terms, arcs, arc_cost, lo, up, x0, x_prev=None, wedge=None,
+                         arc_lo=None):
         """CAPRI's m_mPoolMarket for one nutrient as CAPRI solves it, "using nlp maximizing v_mPoolBenefits"
         (manuremarket/simu_manure_market.gms l. 160; the model: declare_manure_market.gms l. 99-157, its four rows
         e_mPoolExcessSupply, e_mPoolSurplus, e_mPoolClear, e_mPoolBenefits, capri_mod/market/equations/manuremarket/
@@ -474,7 +502,9 @@ class ManureBlock:
         manure produced, both at least minus the gross trade at CAPRI's calibration point), v_mPoolExports per link (T >=
         0; the links with a trade cost, as simu_manure_market.gms l. 94-95 fixes the others), v_mPoolExcessSupply and
         v_mPoolSurplus per pool, v_mPoolBenefits. reg_terms: (a, b, cs0, cs1, cb0, cb1) per region (crec's order),
-        arc_cost the links' p_mPoolTradeCost (with the autarky buffer). Start: x_prev, the clearing before when it has
+        arc_cost the links' p_mPoolTradeCost (with the autarky buffer); wedge CAPRI's calibration wedges v_mPoolPriceCal per
+        pool (keys' order; e_mPoolBenefits' term, the links' cost against the pools' prices shifted by their difference),
+        arc_lo the links' lower bounds (minus their trade at CAPRI's calibration point; None: 0). Start: x_prev, the clearing before when it has
         the same variables, else the regions' trade of their last solves (x0), no links' trade. Returns (ok, the pools'
         prices in the model's convention: minus CAPRI's PMRK, the dual of e_mPoolExcessSupply; the solution's e, i, T;
         IPOPT's status; its iterations)."""
@@ -498,17 +528,20 @@ class ManureBlock:
             out_ = [T[t] for t, (a_, b_, _) in enumerate(arcs) if a_ == k]
             in_ = [T[t] for t, (a_, b_, _) in enumerate(arcs) if b_ == k]
             g.append(e_mPoolClear(out_, in_, ES[j]))
-        g.append(e_mPoolBenefits(B, [S[j] for j in range(nk)], [T[t] for t in range(na)], list(arc_cost)))
+        wedge = [0.0] * nk if wedge is None else list(wedge)
+        g.append(e_mPoolBenefits(B, [S[j] for j in range(nk)], [T[t] for t in range(na)], list(arc_cost),
+                                 [ES[j] for j in range(nk)], wedge))
         x = ca.vertcat(e, i, T, ES, S, B)
         nx = 2 * nr + na + 2 * nk + 1
-        lbx = np.concatenate([lo, np.zeros(na), np.full(2 * nk + 1, -np.inf)])
+        alo = np.zeros(na) if arc_lo is None else np.asarray(arc_lo, float)
+        lbx = np.concatenate([lo, alo, np.full(2 * nk + 1, -np.inf)])
         ubx = np.concatenate([up, np.full(na, np.inf), np.full(2 * nk + 1, np.inf)])
         # the start: the clearing before, else the regions' last trade and the rows' values at it
         if x_prev is not None and len(x_prev) == 2 * nr + na:
             et = np.asarray(x_prev, float)
         else:
             et = np.concatenate([x0, np.zeros(na)])
-        et = np.minimum(np.maximum(et, np.concatenate([lo, np.zeros(na)])), np.concatenate([up, np.full(na, np.inf)]))
+        et = np.minimum(np.maximum(et, np.concatenate([lo, alo])), np.concatenate([up, np.full(na, np.inf)]))
         z_ = et[:nr] - et[nr:2 * nr]
         es0 = np.array([sum(z_[q] for q, r_ in enumerate(crec) if r_["k"] == k) for k in keys])
         sur = np.zeros(nk)
@@ -517,7 +550,7 @@ class ManureBlock:
             eq, iq = et[q], et[nr + q]
             sur[kix[r_["k"]]] += (a / b * (eq - iq) - (eq - iq) ** 2 / (2 * b) - eq * (cs0 + 0.5 * cs1 * eq)
                                   - iq * (cb0 + 0.5 * cb1 * iq))
-        b0 = float(sur.sum() - np.dot(et[2 * nr:], arc_cost))
+        b0 = float(sur.sum() - np.dot(et[2 * nr:], arc_cost) - np.dot(es0, wedge))
         xstart = np.concatenate([et, es0, sur, [b0]])
         sc = max(1.0, abs(b0), float(np.abs(sur).max()) if nk else 1.0)
         solver = ca.nlpsol("m_mPoolMarket", "ipopt", {"x": x, "f": -B / sc, "g": ca.vertcat(*g)},

@@ -43,6 +43,8 @@ environmental,n_crop_uptake,rows,,,,,
 environmental,n_deposition,rows,,,,,
 environmental,n_fixation,rows,,,,,
 environmental,n_fixation_catch_crops,rows,,,,t N,"of n_fixation, the catch crops' BioFix N: the CATC term of CAPRI's e_BIOFIX (supply/supply_model.gms l. 1442), BioFix x the catch-crop area where %ghgAbatement% is on (K204); dataOut has no BIOFIX row of CATC"
+environmental,n_manure_excretion,rows,EXCRET,NITF,,t N,"DATA(R,'EXCRET','NITF'): the manure N excreted, the herds x their manure N per head (reports/calc_nbalance.gms; the accounts' e_EXCRET, environmental/nitrogen.py compute_nitrogen_balance), with the split columns' and the nitrate feed's change (environmental_module.py)"
+environmental,n_manure_net_export,rows,MTRADE,NITF,,t N,"DATA(R,'MTRADE','NITF'): the manure N exported less imported, the base trade's levels (CAPRI's v_manureExports, v_manureImports at the calibration point, K167) plus the change of the regional model's trade columns (the manure pools, coupling/manure.py); n_organic_input + the base imports = EXCRET - MTRADE"
 environmental,n_mineral_input,rows,,,,,
 environmental,n_organic_input,rows,,,,,
 environmental,n_runoff_leached,rows,,,,,

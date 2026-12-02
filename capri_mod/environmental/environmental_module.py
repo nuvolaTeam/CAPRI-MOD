@@ -114,7 +114,11 @@ class EnvironmentalIndicators:
 
     # Nitrogen (t N: area in 1000 ha x kg N/ha)
     n_mineral_input: float = 0.0
-    n_organic_input: float = 0.0
+    n_organic_input: float = 0.0          # the manure N on the region's own land: EXCRET - exports (imports apart)
+    #: CAPRI's EXCRET and MTRADE (reports/calc_nbalance.gms): the manure N excreted and its net exports (the base
+    #: trade's levels plus the trade columns' change), t N; n_organic_input + the base imports = EXCRET - MTRADE
+    n_manure_excretion: float = 0.0
+    n_manure_net_export: float = 0.0
     n_fixation: float = 0.0
     #: of which the catch crops' BioFix N (CAPRI's e_BIOFIX CATC term, supply_model.gms l. 1442), t N
     n_fixation_catch_crops: float = 0.0
@@ -441,6 +445,7 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
             _d = float(_mt[1]) - float(_mt[0])
             _a = float(getattr(supply_result, "manure_availability", 0.0) or 0.0)   # substitution factor used (0 at the floor)
             nb["n_organic_input"] = float(nb["n_organic_input"]) + _d
+            nb["n_manure_net_export"] = float(nb.get("n_manure_net_export", 0.0)) - _d     # CAPRI's MTRADE
             nb["n_mineral_input"] = float(nb["n_mineral_input"]) - _a * _d
             nb["n_surplus"] = float(nb["n_surplus"]) + (1.0 - _a) * _d
         # (CAPRI's grassland split was a column z here until 7 November 2026: GRAE and GRAI are activities since)
@@ -463,7 +468,8 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
                 _acts_k[_a] = float(_acts_k.get(_a, 0.0)) + _v
             _nb_k = self.compute_nitrogen_balance(_acts_k, yields_n, region, mint, yields_scen=_ysc, techn_fact=_tfx)
             _nb_0 = self.compute_nitrogen_balance(acts, yields_n, region, mint, yields_scen=_ysc, techn_fact=_tfx)
-            for _k in ("n_organic_input", "n_mineral_input", "n_mineral_plain", "n_surplus", "n_manure_applied"):
+            for _k in ("n_organic_input", "n_mineral_input", "n_mineral_plain", "n_surplus", "n_manure_applied",
+                       "n_manure_excretion", "n_manure_net_export"):
                 if _k in nb and _k in _nb_k:
                     nb[_k] = float(nb[_k]) + float(_nb_k[_k]) - float(_nb_0[_k])
             _g_k = self.compute_ghg(_acts_k, region, mint)
@@ -487,6 +493,7 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
             _sb = float(getattr(supply_result, "n_substitution", 0.0) or 0.0)
             _dx = sum(float(v) * float(_lv2.get(a, 0.0)) for a, v in _nx.items())
             nb["n_organic_input"] = float(nb["n_organic_input"]) + _dx
+            nb["n_manure_excretion"] = float(nb.get("n_manure_excretion", 0.0)) + _dx
             nb["n_mineral_input"] = float(nb["n_mineral_input"]) - _sb * _dx
             nb["n_surplus"] = float(nb["n_surplus"]) + (1.0 - _sb) * _dx
             _fs = (self._nh3_factors().get(region) or {}).get("manure_share", {}) if region else {}
@@ -912,6 +919,8 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
             # Nitrogen
             n_mineral_input=nb["n_mineral_input"],
             n_organic_input=nb["n_organic_input"],
+            n_manure_excretion=float(nb.get("n_manure_excretion", 0.0) or 0.0),
+            n_manure_net_export=float(nb.get("n_manure_net_export", 0.0) or 0.0),
             n_fixation=nb["n_fixation"],
             n_fixation_catch_crops=float(nb.get("n_fixation_catch_crops", 0.0) or 0.0),
             n_deposition=nb["n_deposition"],

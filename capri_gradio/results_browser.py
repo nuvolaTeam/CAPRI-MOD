@@ -697,7 +697,8 @@ def add_results(stores: list, app):
             f_yld = pair_figure([RD.code_label(c, "cols", "supply") for c in yld["crop"]], yld["model_pct"],
                                 yld["capri_pct"], "Crop yields, EU27",
                                 "% change from the reference")
-            f_nb = pair_figure(nbe["item"], nbe["model_pct"], nbe["capri_pct"], "N balance, EU27",
+            nbp = nbe[nbe["measure"] == "pct"]                  # the net manure exports by their change (gd_draw)
+            f_nb = pair_figure(nbp["item"], nbp["model_pct"], nbp["capri_pct"], "N balance, EU27",
                                "% change from the reference")
             table = pd.concat([act.assign(kind="activity"),
                                pri.rename(columns={"product": "activity"}).assign(region="EU27", kind="price"),
@@ -716,6 +717,10 @@ def add_results(stores: list, app):
             if item.startswith("N: "):
                 nb = RD.gd_n_balance(root, s_, r_)
                 d = nb[(nb["item"] == item[3:]) & (nb["region"] != "EU27")]
+                if len(d) and (d["measure"] == "diff").all():
+                    return (pair_figure([RD.code_label(x, "region") for x in d["region"]], d["model_diff"],
+                                        d["capri_diff"], f"{item[3:]} by member state",
+                                        "change from the reference, 1000 t N"), None, None, None)
                 return (pair_figure([RD.code_label(x, "region") for x in d["region"]], d["model_pct"], d["capri_pct"],
                                     f"{item[3:]} by member state",
                                     "% change from the reference"), None, None, None)

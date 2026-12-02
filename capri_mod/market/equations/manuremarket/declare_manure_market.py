@@ -22,13 +22,19 @@ slopes) and per link of pools k, l (buffer_k CAPRI's autarky buffer):
                      c_i = a/b + cb0
     p_mTradeAddCost  (buffer_k + buffer_l) / 2 on the links unused at the calibration point
 
-Departures from CAPRI: CAPRI's calibration of the pool market at the step's start (m_mPoolMarketCal, l. 168-204: the
-price wedges v_mPoolPriceCal that make the baseline trade an equilibrium) is not needed in the model's form: the
-model's net exports and prices are the deviations from CAPRI's base trade, zero at the base, an equilibrium (so
-e_mPoolBenefits has no calibration term); the trade cost constants cs0, cb0 from the reduced costs of the regions'
-trade columns at their solution (CAPRI's calibrated constants, supply/define_manure_trade_costs.gms); the fixed
-third-country exports of e_mPoolClear drop out of the pools' balances in the deviation form; p_mTradeAddCost's price
-gap term (max(0, P_l - P_k - c)) zero (the pool prices equal at the base); exports bounded by the manure produced.
+Departures from CAPRI: the model's net exports and prices are the deviations from CAPRI's base trade, zero at the
+base, an equilibrium. CAPRI's calibration of the pool market (m_mPoolMarketCal, l. 168-204 and 300-395, the functions
+at the end of this module) is solved once by tools/build/build_manure_pool_calibration.py on CAPRI's data (its wedges
+v_mPoolPriceCal and its links' base flows equal those of CAPRI's own 2030 calibration in the dumps of its runs), and
+with outer_loop.manure_pool_calibration "capri" (the default since 2 December 2026, KNOWN_ISSUES K248) its wedges enter
+e_mPoolBenefits as CAPRI's fixed term and its base flows bound the links' trade changes from below (a link used at the
+calibration point can shrink to zero); until then the wedges were dropped ("none"): CAPRI's wedge shifts each link's
+cost against the supply models' prices by the wedges' difference (BL, DE, NL to FR at zero, IT to FR 1,262 - 848 EUR
+per t of N), so the model's trade into France and out of Italy was too small. The trade cost constants cs0, cb0 from
+the reduced costs of the regions' trade columns at their solution (CAPRI's calibrated constants,
+supply/define_manure_trade_costs.gms); the fixed third-country exports of e_mPoolClear drop out of the pools' balances
+in the deviation form; p_mTradeAddCost's price gap term (max(0, P_l - P_k - c)) zero (CAPRI's calibration leaves no
+link's gap above its cost); exports bounded by the manure produced.
 """
 from __future__ import annotations
 
@@ -123,7 +129,8 @@ def e_mPoolClear(exports_out, exports_in, v_mPoolExcessSupply, exportsToThirdCou
 def e_mPoolBenefits(v_mPoolBenefits, v_mPoolSurplus, v_mPoolExports, p_mPoolTradeCost, v_mPoolExcessSupply=(),
                     v_mPoolPriceCal=()):
     r"""e_mPoolBenefits (l. 153-157) as a row, = 0: the benefits less the pools' surplus, plus the links' trade costs
-    and the calibration wedges' term (none in the model's form: v_mPoolPriceCal empty).
+    and the calibration wedges' term (CAPRI's wedges, fixed, on the pools' excess supply; empty with
+    outer_loop.manure_pool_calibration "none").
 
     CAPRI's GAMS, e_mPoolBenefits (manuremarket/declare_manure_market.gms l. 153-157):
 
@@ -150,3 +157,65 @@ def p_mTradeAddCost(buf_k, buf_l):
                  + (p_mTradeAutarkyBuffer(rmp1) + p_mTradeAutarkyBuffer(rmp2))/2);
     """
     return 0.5 * (buf_k + buf_l)
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# The calibration model m_mPoolMarketCal (l. 205-211): the price wedges v_mPoolPriceCal that make the calibration
+# point's trade a spatial price equilibrium (tools/build/build_manure_pool_calibration.py)
+# --------------------------------------------------------------------------------------------------------------------
+
+def e_mPoolPriceCal(v_mPoolPrice, v_mPoolPriceSupMod, v_mPoolPriceCal):
+    r"""e_mPoolPriceCal(rManPool, curFout) (l. 168-170) as a row, = 0: the pool's price less the supply models' price
+    and its calibration wedge. CasADi or floats.
+
+    CAPRI's GAMS, e_mPoolPriceCal (manuremarket/declare_manure_market.gms l. 168-170):
+
+        e_mPoolPriceCal(rManPool,curFout) ..
+            v_mPoolPrice(rManPool,curFout)
+                =E= v_mPoolPriceSupMod(rManPool,curFout) + v_mPoolPriceCal(rManPool,curFout);
+    """
+    return v_mPoolPrice - v_mPoolPriceSupMod - v_mPoolPriceCal
+
+
+def e_mPoolObjeCal(v_mPoolPriceCal, v_mPoolCSGap, p_mu):
+    r"""e_mPoolObjeCal (l. 177-184): the calibration's objective v_mPoolObjeCal, the wedges' squares plus p_mu times the
+    complementarity gaps' squares, over CAPRI's scale (1 + 1000 / p_mu). v_mPoolPriceCal over the pools, v_mPoolCSGap
+    over the links (CasADi or floats).
+
+    CAPRI's GAMS, e_mPoolObjeCal (manuremarket/declare_manure_market.gms l. 177-184):
+
+        e_mPoolObjeCal ..
+
+        *   Scale the objective value to avoid large value initially
+            v_mPoolObjeCal*(1 + 1000/p_mu) =E=
+
+              sum(rManPool, sqr(v_mPoolPriceCal(rManPool,curFout)))
+
+            + sum((rmp1,rmp2), p_mu*sqr(v_mPoolCSGap(rmp1,rmp2,curFout)));
+    """
+    return (sum(w * w for w in v_mPoolPriceCal) + sum(p_mu * g * g for g in v_mPoolCSGap)) / (1.0 + 1000.0 / p_mu)
+
+
+def e_mPoolPriceEq(v_mPoolPrice_rmp2, v_mPoolPrice_rmp1, p_mPoolTradeCost):
+    r"""e_mPoolPriceEq(rmp1, rmp2, curFout) (l. 188-189) as a row, <= 0: no arbitrage on the link rmp1 -> rmp2, the price
+    gap at most the trade cost. CasADi or floats.
+
+    CAPRI's GAMS, e_mPoolPriceEq (manuremarket/declare_manure_market.gms l. 188-189):
+
+        e_mPoolPriceEq(rmp1,rmp2,curFout) ..
+            v_mPoolPrice(rmp2,curFout)-v_mPoolPrice(rmp1,curFout) =L= p_mPoolTradeCost(rmp1,rmp2);
+    """
+    return v_mPoolPrice_rmp2 - v_mPoolPrice_rmp1 - p_mPoolTradeCost
+
+
+def e_mPoolCSCal(v_mPoolPrice_rmp2, v_mPoolPrice_rmp1, p_mPoolTradeCost, v_mPoolExports, v_mPoolCSGap):
+    r"""e_mPoolCSCal(rmp1, rmp2, curFout) (l. 193-195) as a row, <= 0: the complementary slackness of the link's trade,
+    (trade cost - price gap) x trade, at most the gap v_mPoolCSGap. CasADi or floats.
+
+    CAPRI's GAMS, e_mPoolCSCal (manuremarket/declare_manure_market.gms l. 193-195):
+
+        e_mPoolCSCal(rmp1,rmp2,curFout) ..
+            (p_mPoolTradeCost(rmp1,rmp2) - (v_mPoolPrice(rmp2,curFout)-v_mPoolPrice(rmp1,curFout)))
+            *v_mPoolExports(rmp1,rmp2,curFout) =L= v_mPoolCSGap(rmp1,rmp2,curFout);
+    """
+    return (p_mPoolTradeCost - (v_mPoolPrice_rmp2 - v_mPoolPrice_rmp1)) * v_mPoolExports - v_mPoolCSGap
