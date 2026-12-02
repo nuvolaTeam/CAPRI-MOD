@@ -131,3 +131,38 @@ def costsaving_drop_members(members: dict, technology: str, herd_per_levl: dict)
                         out[(reg, an, x)] = (r[1] - r[2]) / lv / h / money
                     break
     return out
+
+
+def costsaving0_members(members: dict, technology: str, herd_per_levl: dict) -> dict:
+    """{(model region, model animal, CAPRI activity): costsaving0_m, EUR per model head of the activity}: CAPRI's marginal
+    value of the member's option share in its ini calibration run (v_Miti.m of costsavings_ini_21730, the
+    capri_costsavings_2030 parquet's run "ini"), per CAPRI level unit M0_m / LEVL_m, over the activity's own model heads
+    per level unit (tools/lib/_member_heads.py), in the model's 2017 money: CAPRI's costsaving0 of envind/line_nitr.gms
+    l. 437-443, low_n_feed.gms l. 275-281 and breeding.gms l. 460-466 per model head (capri_mod/supply/equations/
+    ghgmiti.py pmpParlin_animal_capri; supply.animal_option_cal "capri", register DEP-30). The member record is the
+    region's, else its member state's, as costsaving_drop_members's; missing where CAPRI has no record (3-NOP)."""
+    cs = _read_csv(ROOT / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
+    cs = cs[(cs.technology == technology) & (cs.run == "ini")]
+    rec = {(r.region, r.activity): float(r.marginal) for r in cs.itertuples() if pd.notna(r.marginal)}
+    md = _read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
+    lev = {(r.region, r.activity): float(r.value) for r in md[md["item"] == "LEVL"].itertuples()}
+    mr = _model_regions()
+    to_c8 = mr.region_to_capri()
+    _sp = importlib.util.spec_from_file_location("_money", ROOT / "tools" / "lib" / "_money.py")
+    _m = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(_m)
+    money = _m.deflator(2030)
+    out = {}
+    for reg in mr.model_regions():
+        c8, ms = to_c8.get(reg), mr.national_code(reg)
+        for an, mem in members.items():
+            for x in mem:
+                for c in (c8, ms):
+                    m0 = rec.get((c, x)) if c else None
+                    if m0 is None:
+                        continue
+                    lv = lev.get((c, x))
+                    h = herd_per_levl.get((c8, x), herd_per_levl.get((ms, x)))
+                    if lv and lv > 0 and h and h > 0:
+                        out[(reg, an, x)] = m0 / lv / h / money
+                    break
+    return out

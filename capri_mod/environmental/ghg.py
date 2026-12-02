@@ -202,23 +202,28 @@ class GHGBlock:
         enteric_feed_factors_2030.csv, tools/build/build_enteric_feed_factors_2030.py; KNOWN_ISSUES K245), the key the
         region, a feed without CAPRI's GE counting no CH4 as in CAPRI (no "_mean"); else the base year's table per
         country (capri_data/2017/environment/enteric_feed_factors.csv, tools/build/build_enteric_feed_factors.py), the
-        key the member state, a feed without a row at the table's mean ("_mean")."""
+        key the member state, a feed without a row at the table's mean ("_mean"). environment.milk_products_ge
+        "similar_products" takes the 2030 table's FMIL GE with the model's default products for CAPRI's milk products
+        without a composition (KNOWN_ISSUES K247); "capri" CAPRI's own."""
         cls = type(self)
         yr = getattr(_inputs.current(), "market_year", None)
         key = "2030" if yr is not None and int(yr) == 2030 else "base"
+        from capri_mod.settings import current as _settings_now
+        col = ("ge_similar_products_mcal_per_kg_dm" if str(_settings_now().get("environment.milk_products_ge"))
+               == "similar_products" else "ge_mcal_per_kg_dm")             # K247: FMIL with the default products
+        key = f"{key}:{col}" if key == "2030" else key
         if cls._ENT_CACHE is None or not isinstance(cls._ENT_CACHE, dict) or "_by_year" not in cls._ENT_CACHE:
             cls._ENT_CACHE = {"_by_year": {}}
         byy = cls._ENT_CACHE["_by_year"]
         if key not in byy:
             out = {}
-            if key == "2030":
+            if key.startswith("2030"):
                 for r in _inputs.current().rows("enteric_feed_factors_2030.csv", "environment"):
                     d = out.setdefault(r["animal"], {"ym": float(r["ym"]), "ge": {}, "ge_m": {}})
                     if r["member"]:
-                        d["ge_m"].setdefault(r["region"], {}).setdefault(r["member"], {})[r["feed"]] = \
-                            float(r["ge_mcal_per_kg_dm"])
+                        d["ge_m"].setdefault(r["region"], {}).setdefault(r["member"], {})[r["feed"]] = float(r[col])
                     else:
-                        d["ge"].setdefault(r["region"], {})[r["feed"]] = float(r["ge_mcal_per_kg_dm"])
+                        d["ge"].setdefault(r["region"], {})[r["feed"]] = float(r[col])
             else:
                 for r in _inputs.current().rows("enteric_feed_factors.csv", "environment"):
                     if not r["ym"]:

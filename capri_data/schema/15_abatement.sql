@@ -484,6 +484,7 @@ CREATE TABLE lownfeed_effects_members (
     levl_capri DOUBLE NOT NULL CHECK (levl_capri > 0),
     herd_per_levl DOUBLE NOT NULL CHECK (herd_per_levl > 0),
     dsav DOUBLE NOT NULL,
+    costsaving0 DOUBLE NOT NULL,            -- CAPRI's ini-run marginal value of the share per model head (DEP-30)
     PRIMARY KEY (region, animal, member, option)
 );
 COMMENT ON TABLE lownfeed_effects_members IS 'CAPRI''s low-protein feeding per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53''s second stage): each activity''s own cut, MaxShare, protein and manure N changes and cost factor; the table lownfeed_effects.csv is their LEVL-weighted aggregate (tools/build/build_lownfeed_effects.py)';
@@ -509,6 +510,7 @@ CREATE TABLE genetics_effects_members (
     levl_capri DOUBLE NOT NULL CHECK (levl_capri > 0),
     herd_per_levl DOUBLE NOT NULL CHECK (herd_per_levl > 0),
     dsav DOUBLE,
+    costsaving0 DOUBLE,            -- CAPRI's ini-run marginal value of the share per model head (DEP-30)
     PRIMARY KEY (region, animal, member, option)
 );
 COMMENT ON TABLE genetics_effects_members IS 'CAPRI''s breeding for feed efficiency genet_eff per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53''s second stage): each activity''s own MaxShare, manure N change (its simulation-year MANN and CRPR_EXPT), cost floor per model head (EUR 2 per place) and cost-saving drop; not the aggregate behind genetics_effects.csv (tools/build/build_genetics_effects.py)';
@@ -559,6 +561,7 @@ CREATE TABLE supplement_effects_members (
     levl_capri DOUBLE NOT NULL CHECK (levl_capri > 0),
     herd_per_levl DOUBLE NOT NULL CHECK (herd_per_levl > 0),
     dsav DOUBLE NOT NULL,
+    costsaving0 DOUBLE NOT NULL,            -- CAPRI's ini-run marginal value of the share per model head (DEP-30)
     PRIMARY KEY (region, animal, member, option)
 );
 COMMENT ON TABLE supplement_effects_members IS 'CAPRI''s feed supplements per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53): each activity''s own MaxShare, effects, cost and intake; the table supplement_effects.csv is their LEVL x MaxShare weighted aggregate (tools/build/build_supplement_effects.py)';
@@ -572,12 +575,14 @@ INSERT INTO value_units SELECT t, c, 'U_EuPerHd', 'builder', 'EUR per head adopt
 FROM (VALUES ('genetics_effects'), ('genetics_effects_members'), ('lownfeed_effects'), ('lownfeed_effects_members'),
              ('supplement_effects'), ('supplement_effects_members')) a(t),
      (VALUES ('cost_floor'), ('cost_per_unit'), ('dsav')) b(c);
+INSERT INTO value_units SELECT t, 'costsaving0', 'U_EuPerHd', 'builder', 'CAPRI''s ini-run marginal value of the share (v_Miti.m of costsavings_ini_21730) per model head of the activity, in 2017 money (tools/lib/_capri_costsavings.py costsaving0_members)'
+FROM (VALUES ('genetics_effects_members'), ('lownfeed_effects_members'), ('supplement_effects_members')) a(t);
 INSERT INTO value_units VALUES
   ('genetics_effects', 'max_share', 'U_ratio', 'capri', 'MaxShare of breeding.gms (0.002, its cap)'),
   ('genetics_effects_members', 'max_share', 'U_ratio', 'capri', 'MaxShare of breeding.gms for the activity (0.002, its cap, lowered to the max calibration run''s level + 2e-6 where smaller)'),
   ('genetics_effects_members', 'gamma_floor', 'U_ratio', 'capri', 'floor of the curvature relative to costParLin (breeding.gms l. 452)'),
   ('genetics_effects_members', 'levl_capri', 'U_1000hd', 'capri', 'CAPRI''s 2030 LEVL of the activity (the 2030 reference''s, capri_mann_days_2030.csv), as the cost-saving drop''s'),
-  ('genetics_effects_members', 'herd_per_levl', 'U_ratio', 'capri', 'CAPREG''s 2017 HERD / LEVL of the activity: its model heads per CAPRI level unit'),
+  ('genetics_effects_members', 'herd_per_levl', 'U_ratio', 'builder', 'the activity''s model heads per CAPRI level unit in a 2030 run: its stall share x the 2030 herd / CAPRI''s 2030 LEVL (tools/lib/_member_heads.py; CAPREG''s 2017 HERD / LEVL until 2 December 2026, K244)'),
   ('lownfeed_effects', 'gamma_floor', 'U_ratio', 'builder', 'floor of the curvature relative to costParLin'),
   ('supplement_effects', 'gamma_floor', 'U_ratio', 'builder', 'floor of the curvature relative to costParLin'),
   ('supplement_effects', 'ch4ent_rel', 'U_ratio', 'builder', 'relative change of enteric CH4 of the adopting animals'),
@@ -589,11 +594,11 @@ INSERT INTO value_units VALUES
   ('supplement_effects_members', 'shr_of_dm', 'U_ratio', 'capri', 'ShrOfDM, the supplement''s share of dry matter'),
   ('supplement_effects_members', 'dm_intake', 'U_kgperhd', 'capri', 'dry-matter intake per head and year: 365 x CAPRI''s 2030 p_animReq(DRMA) of the activity'),
   ('supplement_effects_members', 'levl_capri', 'U_1000hd', 'capri', 'CAPRI''s 2017 LEVL of the activity (res_17 at Y), the weight of the aggregate'),
-  ('supplement_effects_members', 'herd_per_levl', 'U_ratio', 'capri', 'CAPREG''s 2017 HERD / LEVL of the activity: its model heads per CAPRI level unit'),
+  ('supplement_effects_members', 'herd_per_levl', 'U_ratio', 'builder', 'the activity''s model heads per CAPRI level unit in a 2030 run: its stall share x the 2030 herd / CAPRI''s 2030 LEVL (tools/lib/_member_heads.py; CAPREG''s 2017 HERD / LEVL until 2 December 2026, K244)'),
   ('supplement_effects_members', 'param_switch', NULL, 'open', 'a switch (1 on)'),
   ('lownfeed_effects_members', 'gamma_floor', 'U_ratio', 'builder', 'floor of the curvature relative to costParLin'),
   ('lownfeed_effects_members', 'levl_capri', 'U_1000hd', 'capri', 'CAPRI''s 2030 LEVL of the activity (sim_ini_21730 at Y), the weight of the aggregate'),
-  ('lownfeed_effects_members', 'herd_per_levl', 'U_ratio', 'capri', 'CAPREG''s 2017 HERD / LEVL of the activity: its model heads per CAPRI level unit');
+  ('lownfeed_effects_members', 'herd_per_levl', 'U_ratio', 'builder', 'the activity''s model heads per CAPRI level unit in a 2030 run: its stall share x the 2030 herd / CAPRI''s 2030 LEVL (tools/lib/_member_heads.py; CAPREG''s 2017 HERD / LEVL until 2 December 2026, K244)');
 
 -- file: capri_data/2017/abatement/mitigation/supplement_fat.csv
 CREATE TABLE supplement_fat (

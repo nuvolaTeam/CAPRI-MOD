@@ -192,8 +192,10 @@ member's share (CAPRI's v_Miti per MAACT, 0 to its MaxShare) on its own herd, wi
 curvature (GHG_Mit_Cost_), its own requirement change (REQSE_, l. 580-600), enteric CH4 factor (GWPCH4ENT_) and ration
 fat row (SupplementPerc_ per MAACT, its intake 365 x the activity's DRMA); the model animal's column is the members'
 heads adopting (capri_mod/supply/regional_nlp/supplement_members.py; supplement_effects_members.csv). The calibration
-term per share is CAPRI's (line_nitr.gms l. 436-444) with the model's own marginal value for costsaving0 (DEP-30's
-rule). The accounts' enteric CH4 and the income's option cost follow the members. SCOW (one member) and an animal
+term per share is CAPRI's (line_nitr.gms l. 437-443; the low-N feed's and genet_eff's low_n_feed.gms l. 275-281,
+breeding.gms l. 460-466) with CAPRI's ini-run costsaving0 per model head of the member (supply.animal_option_cal
+"capri", the default since 2 December 2026; "model" takes the model's own marginal value in its place, DEP-30's rule
+until then; at the 2030 base the two agree within 1.1%). The accounts' enteric CH4 and the income's option cost follow the members. SCOW (one member) and an animal
 without member rations keep one column. CAPRI's maximum shares already carry its
 correction for the fat balance (line_nitr.gms l. 242-267, in the max-run levels), so the row binds only where the
 ration's own fat rises or the model's fat share at base is above CAPRI's. 3-NOP has no cost saving in CAPRI's calibration runs, so

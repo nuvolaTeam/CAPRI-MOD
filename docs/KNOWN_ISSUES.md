@@ -9,7 +9,7 @@ The data sourcing registry's log of checks, fixes and decisions (201 entries, mo
 [KNOWN_ISSUES_REGISTRY_LOG.md](dev/KNOWN_ISSUES_REGISTRY_LOG.md), verbatim, with the triage of its open entries against
 the code: they became K92-K96, joined K73, K80, K91, or were closed or historical.
 
-## Open (23)
+## Open (24)
 
 | # | Issue | Status |
 |---|---|---|
@@ -35,7 +35,8 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K236](#k236) | The legume share and the urea substitution at the 2030 baseline in CAPRI's form: the legume share at 0 in PT300000 (CAPRI's ini run 1); the urea substitution not comparable with CAPRI's ini run (its costs set to 1e-10 there, ammo_tech.gms l. 2825-2832) | open (30 November 2026) |
 | [K241](#k241) | The standalone inner fertiliser model's need weights (InnerFertDist.base_need_weight) take each crop group's need as its prior per ha x the group's area: wrong for a group whose composition moves (OAFC with the fallow); CAPRI's NUTNED_ sums the group's crops' own needs | open, no effect in the 2030 runs (the regional NLP and the accounts take each crop's own need); a trap for standalone checks |
 | [K242](#k242) | The farms' profit per product of the non-EU market regions (ProfitAgr per netput, DEP-43's attribution): CAPRI's 2030 reference run reproduced in all 45 regions (1,582 cells within 4.6e-6), its Green Deal step not (median 0.27%, up to 8.7%; the land rows exact); Switzerland's raw milk 2.1% | open: needs the step's own report data (toWelfare.gdx, CAPRI's scratch folder); the model's total ProfitAgr unchanged |
-| [K246](#k246) | The cattle's 2030 manure CH4 per head from the ported feed chain's start (the default ration source) 0.960-1.001 of CAPRI's solved reference at the 2030 base, one value per region for all its cattle (FR520000 0.960, IR010000 0.975); the reference's factors give CAPRI's totals exactly | open: located (not the rations), to trace (2 December 2026) |
+| [K246](#k246) | The cattle's 2030 manure CH4 per head from the ported feed chain's start (the default ration source) 0.960-1.001 of CAPRI's solved reference at the 2030 base, one value per region for all its cattle (FR520000 0.960, IR010000 0.975); the reference's factors give CAPRI's totals exactly | open: narrowed (not the rations, the bulks' feed-use weights, MITERRA's shares, the ghgAbatement switch); the ration's digestibility, ash and energy intake at CAPRI's solution: needs CAPRI's reference-run EMISCALC (2 December 2026) |
+| [K247](#k247) | CAPRI's milk feeds FMIL have a gross energy of 0.0007-4.31 Mcal per kg DM by member state: under %MLK_DISAGG% YES three of their products (WMIO, WHEP, CASE, the parts of whole milk powder) have no composition and no default product (DEF_PRD), so they count with GE 0 | fix available, CAPRI's form the default (environment.milk_products_ge, register FIX-19): the three products with a default product give FMIL 3.99-5.53 and the calves' enteric CH4 +1-2% (median, up to +27%) on CAPRI's 2030 rations; the default for the project lead to decide (2 December 2026) |
 
 ## Resolved (222)
 
@@ -4735,6 +4736,34 @@ pesticide_items.py).
 Tests: capri_mod/tests/test_pesti_supply.py (the loader's codes; the mean technology in the spec),
 capri_mod/tests/test_pesticide_income.py (PLAP out of a crop without module terms).
 
+<a id="k247"></a>
+### K247: CAPRI's milk feeds have a gross energy of 0.0007-4.31 Mcal per kg DM: three dairy products without a composition (found 2 December 2026)
+
+Found tracing CAPRI's FMIL gross energy (K245; the project lead: "Cannot we find a fix?"). CAPRI's feed bulk's GE is
+its products' GE weighted by the member state's feed use times dry matter (envind/digestibility.gms l. 197-218).
+Under %MLK_DISAGG% YES (sets.gms) FMIL's products are SMIP, WMIO, CASE, WHEP, BUTT, CREM, COCM, CHES and FRMI;
+WMIO, WHEP and CASE are the parts of whole milk powder (WMIP_ROWS), which def_digestibility.gms's table has no row
+for and DEF_PRD (l. 43-55) gives no default product (it lists WMIP, which the disaggregation replaced). Their GE,
+DE and ash are 0, and they weigh in by their feed use: whey powder is 98% of France's milk feed use (FMIL 0.0721), 97%
+of the UK's (0.0007), 89% of the Netherlands' (0.357); Poland's is 98% skimmed milk powder (4.31). The recomputation
+with CAPRI's statements (tools/build/build_enteric_feed_factors_2030.py fmil_ge: tools/lib/_capri_digest.py
+row_comp and bulk_values on sim_ini_21730's data at Y) gives CAPRI's p_emisFeed value in all 242 regions (within
+1e-9), so the cause is certain.
+
+- **Fix (register FIX-19):** the three products take a default product as DEF_PRD gives the others
+  (capri_data/codes/model_default_products.csv: WMIO WMIP's composition, the product it was split from; WHEP the
+  table's whey row, FRMI's, commented "whey" in CAPRI's table; CASE skimmed milk powder's): FMIL 3.99-5.53 Mcal per kg
+  DM. The 2030 GE table carries it beside CAPRI's (ge_similar_products_mcal_per_kg_dm); environment.milk_products_ge
+  "similar_products" takes it for the accounts, the members' emissions and the GWP rows (capri_mod/tests/
+  test_milk_products_ge.py). Effect on CAPRI's 2030 reference rations (scratchpad k247/effect.py): the calves' enteric
+  CH4 +1-2% at the median (CAFR +1.9%, CAMR +1.9%, CAFF +1.0%, CAMF +1.1%), up to +27%; the cattle's +0.3% over all
+  regions, the Netherlands +2.0%, France +0.4%; the other cattle feed no milk. Not covered: the methane per head of
+  the ration factors (FMIL's DE and ash in the calves' VSER, through the chain's port).
+- **Status:** the default stays CAPRI's form ("capri") by the project lead's rule (1 December 2026: a fix that takes
+  the results away from CAPRI's is not the default); the fix moves the enteric CH4 away from CAPRI's by construction.
+  Our view: the fix is the physically right value and CAPRI's a data gap left by the dairy disaggregation; the
+  default is the project lead's decision. A question for CAPRI's team (knowledge base claude/to_be_sent_soon_to_bonn.md).
+
 <a id="k246"></a>
 ### K246: the cattle's 2030 manure CH4 per head from the ported feed chain's start, 0.960-1.001 of CAPRI's reference (found 2 December 2026)
 
@@ -4756,8 +4785,23 @@ own manure options, adopted at the base on top of the per-head coefficient, alre
 
 - **Effect:** the cattle's manure CH4 at the 2030 base (up to 4.7% low), the regions' manure CH4 and GHG totals by the
   cattle's share of them; under an emission tax the manure CH4 terms (per head, linear in the herds).
-- **Status:** open: to trace (CAPRI's CH4MAN of the reference against the chain's start, per term of gases.gms l.
-  317-443, in FR520000 and SE).
+- **Trace (2 December 2026, the project lead's "ok fix them"; scratchpad k246/):** ruled out, each by a recomputation
+  with the port (capri_mod/environmental/methane_per_head.py) on the chain's 2030 start: the rations (CAPRI's
+  reference feed per head in place of the start's coefficients: CH4MAN unchanged to four digits in all 264 French
+  cattle cells; the two rations agree); the feed bulks' weights (the reference solution's member-state feed use per
+  product, FEDM and INTF at 2030, in place of the start's: within 0.3%); MITERRA's shares (the chain's 2020 type
+  shares equal CAPRI's ini-run p_NemiDAT); the %ghgAbatement% switch (gases.gms l. 437-443: no effect on the cattle,
+  whose CH4 losses of the ammonia techniques are 0); MCFMS (equal to CAPRI's ini run in both of its calls). The gap is
+  VSER (gases.gms l. 405-408): against CAPRI's own 2030 call of its calibration run (the raw set's EMISCALC of
+  res_greendeal_refpol_endotech_all_ini_21730, within 0.5% of the reference's CH4MAN) the chain's ration digestibility
+  is 0.4-1.0% higher, its ash 3-4% lower and its gross energy intake 0.4-1.3% lower (the net energy parts within 0.3%),
+  which together give the 1.4-3.5% (FR520000). The port does not reproduce CAPRI's call at Y of that run either (DK:
+  ash +2%, CH4MAN +1.6%), so an input of the start differs from CAPRI's (a bulk's ash or dry matter content, the
+  intake discount of the digestibility), which the files in hand cannot show: CAPRI's reference run has no EMISCALC in
+  its results.
+- **Status:** open. Needs CAPRI's reference-run EMISCALC (DE, ASH, GE, VSER per activity at 2030) or p_digestPar of
+  its feed bulks; asked in the knowledge base's BONN_REQUESTS.md. The capri_ref factors give CAPRI's totals but are
+  CAPRI's results (not used to steer).
 
 <a id="k245"></a>
 ### K245: the cattle's enteric CH4 took the model's own gross energy table, not CAPRI's p_emisFeed; the calves' 2030 CH4ENT up to 33% above CAPRI's (found and fixed 2 December 2026)

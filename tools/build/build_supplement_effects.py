@@ -46,7 +46,9 @@ its MaxShare, the effects on its own requirements, dm_intake 365 x its DRMA, dsa
 tools/lib/_capri_costsavings.py costsaving_drop_members), with levl_capri (the weight's LEVL, res_17 at Y) and
 herd_per_levl (the activity's model heads per CAPRI level unit in a 2030 run, tools/lib/_member_heads.py
 member_heads_per_levl_2030: its share of the animal's stalls times the animal's 2030 herd over CAPRI's 2030 level;
-CAPREG's 2017 HERD / LEVL until 2 December 2026, KNOWN_ISSUES K244). The members' rows give back the table's rows with its weights (LEVL x MaxShare; checked
+CAPREG's 2017 HERD / LEVL until 2 December 2026, KNOWN_ISSUES K244) and costsaving0 (CAPRI's ini-run marginal value of
+the share per model head of the activity, in 2017 money: tools/lib/_capri_costsavings.py costsaving0_members; read by
+supply.animal_option_cal "capri", register DEP-30). The members' rows give back the table's rows with its weights (LEVL x MaxShare; checked
 when written).
 
     python tools/build/build_supplement_effects.py [--raw RAW_CAPRI_DIR]
@@ -311,6 +313,11 @@ def main():
     dsm = {o_: costsaving_drop_members(MAP, o_, hl) for o_ in OPT}
     dsm["3NOP_Tot"] = costsaving_drop_members(NOP_MAP, "3NOP_tot", hl)
     mem["dsav"] = [dsm[r.option].get((r.region, r.animal, r.member), float("nan")) for r in mem.itertuples()]
+    # CAPRI's ini-run marginal value of the share per model head (supply.animal_option_cal "capri", register DEP-30)
+    from _capri_costsavings import costsaving0_members
+    cs0 = {o_: costsaving0_members(MAP, o_, hl) for o_ in OPT}
+    cs0["3NOP_Tot"] = costsaving0_members(NOP_MAP, "3NOP_tot", hl)
+    mem["costsaving0"] = [cs0[r.option].get((r.region, r.animal, r.member), float("nan")) for r in mem.itertuples()]
     mem.to_csv(M / "supplement_effects_members.csv", index=False)
     check_members(M / "supplement_effects.csv", M / "supplement_effects_members.csv", L, to_c8, mr)
     g = out.groupby(["option", "animal"]).agg(n=("region", "size"), elig=("elig_share", "median"),

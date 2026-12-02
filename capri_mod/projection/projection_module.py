@@ -48,6 +48,11 @@ from capri_mod.params import param, param_table
 from capri_mod.tableio import read_input
 
 
+#: the trajectory whose herd growth the 2030 ration factors per model head rest on (tools/build/
+#: build_ration_trajectory_2030.py per_head_factor; KNOWN_ISSUES K244)
+RATION_FACTOR_TRAJECTORY = "capri_ref_2030"
+
+
 @dataclass
 class ProjectionResult:
     """Projection output, with baseline drift and policy increment separated."""
@@ -285,6 +290,11 @@ class ProjectionModule:
             if src_ not in ("capri_ref", "chain"):
                 raise ValueError(f"projection.ration_source: {src_!r}, not capri_ref or chain")
             f_ = _P(self.capri_prices_dir) / f"{src_}_ration_2030.csv"
+            # the factors are per model head on the herd growth of capri_ref_2030 (build_ration_trajectory_2030.py
+            # per_head_factor, KNOWN_ISSUES K244): another trajectory's herds would need its own build
+            if f_.exists() and str(getattr(traj, "name", "")) != RATION_FACTOR_TRAJECTORY:
+                raise ValueError(f"{f_.name}: its factors per head rest on {RATION_FACTOR_TRAJECTORY}'s herd growth; the "
+                                 f"trajectory {getattr(traj, 'name', '')!r} needs its own build of them")
             if f_.exists():
                 t_ = read_input(f_)
                 rf = {}

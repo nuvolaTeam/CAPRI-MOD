@@ -239,6 +239,13 @@ cattle_member_terms = true
 # gives CAPRI's own 2030 duals (its reference run's D_ENNE, D_CRPR per unit, reports/margcr.gms l. 36-48; the check
 # capri_data/validation/greendeal_2030/capri_ref_req_duals_2030.csv) at CAPRI's prices.
 feed_ration_duals = "capri"
+# the animal options per CAPRI cattle activity (the feed supplements, the low-N feed, genet_eff; register DEP-30, the
+# project lead's OK of 2 December 2026): "capri", their linear calibration term from CAPRI's ini-run costsaving0 per
+# model head (envind/line_nitr.gms l. 437-443, low_n_feed.gms l. 275-281, breeding.gms l. 460-466; the member tables'
+# costsaving0; a member without CAPRI's record keeps the model's rule); "model", the model's own marginal value at
+# the initial share in its place (DEP-30's rule until then). At the 2030 baseline the two agree within 1.1% after
+# K244 (none of 211 option cells off 0 with CAPRI's numbers)
+animal_option_cal = "capri"
 # CAPRI's feed supplements (linseed, nitrate, 3-NOP; envind/line_nitr.gms) per CAPRI cattle activity: each member of
 # the model animal its own shares (CAPRI's v_Miti per MAACT) on its own herd, requirements, cost and ration fat limit
 # (SupplementPerc_ per MAACT; capri_mod/supply/supplement_members.py, regional_nlp/supplement_members.py; register
@@ -869,6 +876,12 @@ ammapp_sign = "capri"
 # on, as the NOx) or "reference_shares", the 2030 reference's per-head shares (greendeal_ref, ghgAbatement off) with the
 # options applied as the cascade's ratio and the NH3 kept (the form until 29 November 2026)
 manure_n_form = "cascade"
+# the cattle's enteric CH4 of the milk feeds FMIL in 2030 runs (KNOWN_ISSUES K247, register FIX-19): "capri", CAPRI's
+# own gross energy (its products WMIO, WHEP and CASE without a composition, so FMIL's GE 0.0007-4.31 Mcal per kg DM by
+# member state; envind/digestibility.gms l. 197-218, def_digestibility.gms DEF_PRD l. 43-55); "similar_products", the
+# three products with a default product as DEF_PRD gives the others (capri_data/codes/model_default_products.csv;
+# FMIL 3.99-5.53); the base year keeps its own table either way (enteric_feed_factors.csv)
+milk_products_ge = "capri"
 # The EU's land-use-change estimation after the regional solve (environmental/luc.py; market/luc.py solve_region): the
 # Newton iterations on the duals of its balances and the tolerance on the balances, relative to the largest initial
 # class (until 29 November 2026 an IPOPT solve of the unweighted posterior, luc_ipopt_tol 1e-12, luc_bound_relax_factor

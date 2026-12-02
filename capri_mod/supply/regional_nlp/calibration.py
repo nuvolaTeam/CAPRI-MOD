@@ -432,8 +432,9 @@ class CalibrationBlock:
             elif den > 0:
                 dabat[("legsh",)] = pmpParlin_fertTech_DEP30(float(lg_["subs0"]), res[j] / den, True)
             res[j] = 0.0
-        # the feed supplements per member: beta per share, CAPRI's line_nitr.gms l. 436-444 with the model's own marginal
-        # value (DEP-30's rule; regional_nlp/supplement_members.py _suppm_cal_terms)
+        # the animal options per member: beta per share, CAPRI's pmpParlin with its ini-run costsaving0 (supply.
+        # animal_option_cal "capri") or the model's own marginal value ("model", DEP-30's rule; regional_nlp/
+        # supplement_members.py _suppm_cal_terms)
         self._suppm_cal_terms(res, xb, dabat)
         # the pesticide applications' first-order conditions at the base (scaled variables): a check of the pesticide
         # calibration's margin against this model's, reported apart (CAPRI's check_cal.gms: v_yldPestFac = 1)

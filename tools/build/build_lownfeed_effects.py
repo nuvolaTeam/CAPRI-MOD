@@ -41,7 +41,7 @@ lowNFeed, tech_param ghgTechLowNFeed; d_crpr_rel and d_mann_rel per unit of the 
 at ghgTechLowNFeed = 1, star 3.0's value - the cost is not linear in the parameter: REGISTERED); and
 lownfeed_effects_members.csv, the same per CAPRI activity of the model animal (register DEP-53's second stage: CAPRI's
 v_Miti(RU, MAACT, "lowNFeed", "N2OEXCR") per activity): each activity's own cut, MaxShare, protein and manure N changes
-and cost factor, with levl_capri (the table's weight, sim_ini_21730's LEVL at Y), herd_per_levl (the member's 2030 model heads per CAPRI level unit, tools/lib/_member_heads.py; K244)
+and cost factor, with levl_capri (the table's weight, sim_ini_21730's LEVL at Y), herd_per_levl (the member's 2030 model heads per CAPRI level unit, tools/lib/_member_heads.py; K244), costsaving0 (CAPRI's ini-run marginal value of the share per model head, tools/lib/_capri_costsavings.py costsaving0_members; supply.animal_option_cal "capri", register DEP-30)
 and the activity's cost-saving drop (tools/lib/_capri_costsavings.py costsaving_drop_members). The members' cost is
 the model animal's feed cost per head (the table's basis, K194) times the activity's own factor, so the members' rows
 give the table's rows with its weights (LEVL; checked to 1e-12 relative). Also writes
@@ -264,6 +264,10 @@ def main():
                               for r in memdf.itertuples()]
     dsm = costsaving_drop_members(MAP, "lowNFeed", hl)
     memdf["dsav"] = [dsm.get((r.region, r.animal, r.member), float("nan")) for r in memdf.itertuples()]
+    # CAPRI's ini-run marginal value of the share per model head (supply.animal_option_cal "capri", register DEP-30)
+    from _capri_costsavings import costsaving0_members
+    cs0 = costsaving0_members(MAP, "lowNFeed", hl)
+    memdf["costsaving0"] = [cs0.get((r.region, r.animal, r.member), float("nan")) for r in memdf.itertuples()]
     memdf.to_csv(M / "lownfeed_effects_members.csv", index=False)
     check_members(M / "lownfeed_effects.csv", M / "lownfeed_effects_members.csv")
     g = out.groupby("animal").agg(n=("region", "size"), crpr=("d_crpr_rel", "median"), mann=("d_mann_rel", "median"),

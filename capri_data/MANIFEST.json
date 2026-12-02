@@ -567,7 +567,7 @@
    "domain": "abatement",
    "status": "live",
    "rows": 2451,
-   "columns": 21,
+   "columns": 22,
    "units": "U_1000hd, U_EuPerHd, U_ratio",
    "read_by_model": [
     "capri_mod/data/loaders.py"
@@ -663,7 +663,7 @@
    "domain": "abatement",
    "status": "live",
    "rows": 2603,
-   "columns": 20,
+   "columns": 21,
    "units": "U_1000hd, U_EuPerHd, U_ratio",
    "read_by_model": [
     "capri_mod/data/loaders.py"
@@ -730,7 +730,7 @@
    "domain": "abatement",
    "status": "live",
    "rows": 5130,
-   "columns": 24,
+   "columns": 25,
    "units": "U_1000hd, U_EuPerHd, U_kgperhd, U_ratio",
    "read_by_model": [
     "capri_mod/data/loaders.py"
@@ -4513,7 +4513,7 @@
    "domain": "environment",
    "status": "live",
    "rows": 47929,
-   "columns": 6,
+   "columns": 7,
    "units": "U_McalPerKgDM, U_ratio",
    "read_by_model": [
     "capri_mod/environmental/ghg.py"
@@ -8145,6 +8145,15 @@
    "origin": {
     "nature": "capri",
     "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/model_default_products.csv": {
+   "description": "the model's additions to CAPRI's default products DEF_PRD (envind/def_digestibility.gms l. 43-55) for the dairy products CAPRI split out of whole milk powder under %MLK_DISAGG% YES (WMIO, WHEP, CASE), which have no composition in its table and no default, so their gross energy is 0 and the milk feeds' FMIL gross energy falls to 0.001-4.31 Mcal per kg DM by member state (KNOWN_ISSUES K247); read with environment.milk_products_ge \"similar_products\" (tools/build/build_enteric_feed_factors_2030.py); a declared table",
+   "kind": "structure",
+   "rows": 3,
+   "columns": 3,
+   "origin": {
+    "nature": "declared"
    }
   },
   "capri_data/codes/model_land_types.csv": {

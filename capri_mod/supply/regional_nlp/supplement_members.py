@@ -22,8 +22,9 @@ The form (plans/dep53/DEP53_OPTIONS_PER_MEMBER_PLAN_2026-11-30.md section 7 in t
 - GWPCH4ENT_ per member: the member's own factor (gwp_rows.CH4ENT_rows with unit_opts);
 - SupplementPerc_ per member (feeding.py SupplementPerc_member) with its slack's penalty (mitigation.py
   GHG_Mit_Cost_supplementSlack, CAPRI's sqr(v_Miti) x v_actLevl);
-- the calibration (regional_nlp/calibration.py): beta_m from the share's first-order residual at 0, CAPRI's
-  line_nitr.gms l. 436-444 with the model's own marginal value in place of costsaving0 (DEP-30's rule).
+- the calibration (regional_nlp/calibration.py): beta_m, CAPRI's pmpParlin (line_nitr.gms l. 437-443, low_n_feed.gms
+  l. 275-281, breeding.gms l. 460-466) with CAPRI's ini-run costsaving0 (supply.animal_option_cal "capri", the default
+  since 2 December 2026), or with the model's own marginal value in its place ("model", DEP-30's rule).
 """
 from __future__ import annotations
 
@@ -243,21 +244,30 @@ class NLPSupplementMembersBlock:
             lam[r_] = -(float(grad[j]) + oth) / float(J[r_, j])
 
     def _suppm_cal_terms(self, res, xb, dabat):
-        """The shares' linear terms beta (CAPRI's pmpParlin, envind/line_nitr.gms l. 436-444, IniShare 0: costsaving0 -
-        costParLin + relSubs0 costParLin) with the model's own marginal value of the share in place of costsaving0
-        (equations/ghgmiti.py pmpParlin_fertTech_DEP30, DEP-30's rule): beta = relSubs0 c - res / h0, res the share's
-        first-order residual at 0 (kEUR per unit of the share) and h0 the member's base herd (1000 heads), so that the
-        first-order condition at 0 is relSubs0 c per head, CAPRI's. dabat[("suppm", animal, option, member)]."""
-        from capri_mod.supply.equations.ghgmiti import pmpParlin_fertTech_DEP30
+        """The shares' linear terms beta (CAPRI's pmpParlin, envind/line_nitr.gms l. 437-443, low_n_feed.gms l. 275-281,
+        breeding.gms l. 460-466, IniShare 0: costsaving0 - costParLin + relSubs0 costParLin), dabat[("suppm", animal,
+        option, member)]. supply.animal_option_cal "capri" (the default since 2 December 2026, the project lead's OK;
+        register DEP-30): CAPRI's own costsaving0, its ini-run marginal value of the share per model head of the member
+        (the member tables' costsaving0, equations/ghgmiti.py pmpParlin_animal_capri); a member without CAPRI's record
+        keeps the rule below. "model" (DEP-30's rule): the model's own marginal value in place of costsaving0
+        (equations/ghgmiti.py pmpParlin_fertTech_DEP30): beta = relSubs0 c - res / h0, res the share's first-order
+        residual at 0 (kEUR per unit of the share) and h0 the member's base herd (1000 heads), so that the first-order
+        condition at 0 is relSubs0 c per head."""
+        from capri_mod.settings import current as _settings_now
+        from capri_mod.supply.equations.ghgmiti import pmpParlin_animal_capri, pmpParlin_fertTech_DEP30
         sm = getattr(self, "suppm", None)
         if not sm or sm["off"] is None:
             return
+        capri = str(_settings_now().get("supply.animal_option_cal")) == "capri"
         o = int(sm["off"])
         for k, v in enumerate(sm["vars"]):
             j = o + k
             i_, s_h = self.mem_h[v["u"]]
             h0 = float(xb[int(self.mem_off) + i_]) * float(s_h)
-            if h0 > 1e-9:
+            if capri and v.get("cs0") is not None:
+                dabat[("suppm", v["a"], v["o"], v["m"])] = pmpParlin_animal_capri(
+                    float(v["cs0"]), float(v["c"]), float(v["r0"]))
+            elif h0 > 1e-9:
                 dabat[("suppm", v["a"], v["o"], v["m"])] = pmpParlin_fertTech_DEP30(
                     float(v["r0"]) * float(v["c"]), float(res[j]) / h0, True)
             res[j] = 0.0

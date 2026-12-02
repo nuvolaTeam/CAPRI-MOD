@@ -40,6 +40,16 @@ def _num(e, k, default=0.0) -> float:
     return v if np.isfinite(v) else default
 
 
+def _num_or_none(e, k) -> Optional[float]:
+    """A member row's number, None where the column is absent or NaN (costsaving0: no CAPRI record)."""
+    v = e.get(k) if hasattr(e, "get") else None
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return None
+    return v if np.isfinite(v) else None
+
+
 def _ration_cost(r) -> Optional[float]:
     """A ration's base cost per head (EUR: its base feeds at their prices, feed/ration.py Ration x0 and p0)."""
     if r is None or getattr(r, "x0", None) is None or getattr(r, "p0", None) is None:
@@ -161,7 +171,8 @@ def supp_members_spec(tab: Optional[dict], genet_cols: Optional[dict], member_ra
                          "d": {"E": _num(e, "d_ener_rel"), "P": _num(e, "d_crpr_rel")},
                          "ch4": _num(e, "ch4ent_rel"), "shr": _num(e, "shr_of_dm"), "D": _num(e, "dm_intake"),
                          "w": w, "mrel": float(mr[m]) if lown else 1.0,
-                         "dm": _num(e, "d_mann_rel") if lown else 0.0}
+                         "dm": _num(e, "d_mann_rel") if lown else 0.0,
+                         "cs0": _num_or_none(e, "costsaving0")}
             if md:
                 g_ = float(ghg_cost((a, o)) or 0.0) if ghg_cost is not None else 0.0
                 out.setdefault(a, []).append({"option": o, "col": int(j), "ghg": g_, "members": md})

@@ -1,6 +1,6 @@
 # envind/breeding.gms
 
-Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/envind/breeding.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 8 quoted blocks, 0 of them equations; 7 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
+Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/envind/breeding.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 9 quoted blocks, 0 of them equations; 7 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
 
 | CAPRI's lines | CAPRI's name | CAPRI-MOD | Status |
 |---|---|---|---|
@@ -12,6 +12,7 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 | [306-307](#e6) | `p_ghgMiti` | `capri_mod.projection.equations.breeding.p_ghgMiti_othImpact_genet` | departure |
 | [335-343](#e7) | `p_ghgMiti` | `capri_mod.projection.equations.breeding.p_ghgMiti_costParLin_genet` | departure |
 | [447-458](#e8) | `p_ghgMiti` | `capri_mod.projection.equations.breeding.p_ghgMiti_pmpParsqr_genet` | departure |
+| [460-466](#e9) | `p_ghgMiti` | `capri_mod.supply.equations.ghgmiti.pmpParlin_animal_capri` | ported |
 
 <a id="e1"></a>
 ## p_ghgMiti (l. 72-75)
@@ -137,3 +138,20 @@ CAPRI-MOD: `capri_mod/projection/equations/breeding.py`, `p_ghgMiti_pmpParsqr_ge
 ```
 
 Departures from CAPRI: floor x c without abs (c > 0 where the option has a cost); the division by the eligible heads at base (the model's share per head adopting) the caller's.
+
+<a id="e9"></a>
+## p_ghgMiti (l. 460-466)
+
+CAPRI-MOD: `capri_mod/supply/equations/ghgmiti.py`, `pmpParlin_animal_capri`: p_ghgMiti(RU, MAACT, tech, target, "pmpParlin"): an animal option's linear calibration term in CAPRI's form, from CAPRI's own marginal value of the share in its ini calibration run (costsaving0, v_Miti.m per head), for the feed supplements, the low-N feed and the breeding options (the same statement in the three files).
+
+```gams
+p_ghgMiti(RU,MAACT,techGenet,mitiTarget,"pmpParlin")
+       $ (p_ghgMiti(RU,MAACT,techGenet,mitiTarget,"costParLin") $ p_ghgMiti(RU,MAACT,techGenet,mitiTarget,"MaxShare"))
+
+ = ( p_ghgMiti(RU,MAACT,techGenet,mitiTarget,"costsaving0")-p_ghgMiti(RU,MAACT,techGenet,mitiTarget,"costParLin"))
+   + p_ghgMiti(RU,MAACT,techGenet,mitiTarget,"relSubs0")*p_ghgMiti(RU,MAACT,techGenet,mitiTarget,"costParLin")
+   - p_ghgMiti(RU,MAACT,techGenet,mitiTarget,"pmpParsqr") * p_ghgMiti(RU,MAACT,techGenet,mitiTarget,"IniShare")
+;
+```
+
+Departures from CAPRI: none (the default supply.animal_option_cal "capri", 2 December 2026; "model" is DEP-30's rule, pmpParlin_fertTech_DEP30 with the model's own marginal value in place of costsaving0).

@@ -26066,6 +26066,11 @@
      "name": "ym",
      "type": "DOUBLE",
      "not_null": true
+    },
+    {
+     "name": "ge_similar_products_mcal_per_kg_dm",
+     "type": "DOUBLE",
+     "not_null": true
     }
    ],
    "primary_key": [],
@@ -26099,7 +26104,8 @@
    ],
    "checks": [
     "(ge_mcal_per_kg_dm > 0)",
-    "((ym > 0) AND (ym < 1))"
+    "((ym > 0) AND (ym < 1))",
+    "(ge_similar_products_mcal_per_kg_dm > 0)"
    ],
    "units": [
     {
@@ -26107,6 +26113,12 @@
      "unit": "U_McalPerKgDM",
      "status": "capri",
      "basis": "CAPRI p_emisFeed GE"
+    },
+    {
+     "item": "ge_similar_products_mcal_per_kg_dm",
+     "unit": "U_McalPerKgDM",
+     "status": "builder",
+     "basis": "CAPRI p_emisFeed GE, FMIL recomputed with CAPRI's statements and the model's default products for WMIO, WHEP, CASE (KNOWN_ISSUES K247)"
     },
     {
      "item": "ym",
@@ -26131,7 +26143,8 @@
      "tools/check/make_provenance.py"
     ],
     "tests": [
-     "capri_mod/tests/test_enteric_2030.py"
+     "capri_mod/tests/test_enteric_2030.py",
+     "capri_mod/tests/test_milk_products_ge.py"
     ]
    }
   },
@@ -33289,6 +33302,11 @@
      "name": "dsav",
      "type": "DOUBLE",
      "not_null": false
+    },
+    {
+     "name": "costsaving0",
+     "type": "DOUBLE",
+     "not_null": false
     }
    ],
    "primary_key": [
@@ -33349,6 +33367,12 @@
      "basis": "EUR per head adopting (cost = max(floor, per unit x parameter)); dsav: CAPRI's cost-saving drop between its two calibration runs"
     },
     {
+     "item": "costsaving0",
+     "unit": "U_EuPerHd",
+     "status": "builder",
+     "basis": "CAPRI's ini-run marginal value of the share (v_Miti.m of costsavings_ini_21730) per model head of the activity, in 2017 money (tools/lib/_capri_costsavings.py costsaving0_members)"
+    },
+    {
      "item": "d_crpr_rel",
      "unit": "U_ratio",
      "status": "builder",
@@ -33405,8 +33429,8 @@
     {
      "item": "herd_per_levl",
      "unit": "U_ratio",
-     "status": "capri",
-     "basis": "CAPREG's 2017 HERD / LEVL of the activity: its model heads per CAPRI level unit"
+     "status": "builder",
+     "basis": "the activity's model heads per CAPRI level unit in a 2030 run: its stall share x the 2030 herd / CAPRI's 2030 LEVL (tools/lib/_member_heads.py; CAPREG's 2017 HERD / LEVL until 2 December 2026, K244)"
     },
     {
      "item": "levl_capri",
@@ -33446,7 +33470,9 @@
     ],
     "builders": [],
     "checks": [],
-    "tests": []
+    "tests": [
+     "capri_mod/tests/test_animal_option_cal.py"
+    ]
    }
   },
   "greendeal_geo_to_ms": {
@@ -34969,6 +34995,11 @@
      "name": "dsav",
      "type": "DOUBLE",
      "not_null": true
+    },
+    {
+     "name": "costsaving0",
+     "type": "DOUBLE",
+     "not_null": true
     }
    ],
    "primary_key": [
@@ -35027,6 +35058,12 @@
      "basis": "EUR per head adopting (cost = max(floor, per unit x parameter)); dsav: CAPRI's cost-saving drop between its two calibration runs"
     },
     {
+     "item": "costsaving0",
+     "unit": "U_EuPerHd",
+     "status": "builder",
+     "basis": "CAPRI's ini-run marginal value of the share (v_Miti.m of costsavings_ini_21730) per model head of the activity, in 2017 money (tools/lib/_capri_costsavings.py costsaving0_members)"
+    },
+    {
      "item": "d_crpr_rel",
      "unit": "U_ratio",
      "status": "builder",
@@ -35083,8 +35120,8 @@
     {
      "item": "herd_per_levl",
      "unit": "U_ratio",
-     "status": "capri",
-     "basis": "CAPREG's 2017 HERD / LEVL of the activity: its model heads per CAPRI level unit"
+     "status": "builder",
+     "basis": "the activity's model heads per CAPRI level unit in a 2030 run: its stall share x the 2030 herd / CAPRI's 2030 LEVL (tools/lib/_member_heads.py; CAPREG's 2017 HERD / LEVL until 2 December 2026, K244)"
     },
     {
      "item": "levl_capri",
@@ -35119,6 +35156,7 @@
     "builders": [],
     "checks": [],
     "tests": [
+     "capri_mod/tests/test_animal_option_cal.py",
      "capri_mod/tests/test_lownfeed_members.py",
      "capri_mod/tests/test_member_heads_2030.py"
     ]
@@ -40882,6 +40920,51 @@
     "tests": [
      "capri_mod/tests/test_data_schema.py"
     ]
+   }
+  },
+  "model_default_products": {
+   "file": "capri_data/codes/model_default_products.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "the model's additions to CAPRI's default products DEF_PRD (envind/def_digestibility.gms l. 43-55) for the dairy products CAPRI split out of whole milk powder under %MLK_DISAGG% YES (WMIO, WHEP, CASE), which have no composition in its table and no default, so their gross energy is 0 and the milk feeds' FMIL gross energy falls to 0.001-4.31 Mcal per kg DM by member state (KNOWN_ISSUES K247); read with environment.milk_products_ge \"similar_products\" (tools/build/build_enteric_feed_factors_2030.py); a declared table",
+   "columns": [
+    {
+     "name": "feed",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "default",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "source",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "feed"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "declared",
+    "origins": "per row",
+    "builder": null,
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
    }
   },
   "model_land_types": {
@@ -72932,6 +73015,11 @@
      "name": "dsav",
      "type": "DOUBLE",
      "not_null": true
+    },
+    {
+     "name": "costsaving0",
+     "type": "DOUBLE",
+     "not_null": true
     }
    ],
    "primary_key": [
@@ -72998,6 +73086,12 @@
      "basis": "EUR per head adopting (cost = max(floor, per unit x parameter)); dsav: CAPRI's cost-saving drop between its two calibration runs"
     },
     {
+     "item": "costsaving0",
+     "unit": "U_EuPerHd",
+     "status": "builder",
+     "basis": "CAPRI's ini-run marginal value of the share (v_Miti.m of costsavings_ini_21730) per model head of the activity, in 2017 money (tools/lib/_capri_costsavings.py costsaving0_members)"
+    },
+    {
      "item": "d_crpr_rel",
      "unit": "U_ratio",
      "status": "builder",
@@ -73060,8 +73154,8 @@
     {
      "item": "herd_per_levl",
      "unit": "U_ratio",
-     "status": "capri",
-     "basis": "CAPREG's 2017 HERD / LEVL of the activity: its model heads per CAPRI level unit"
+     "status": "builder",
+     "basis": "the activity's model heads per CAPRI level unit in a 2030 run: its stall share x the 2030 herd / CAPRI's 2030 LEVL (tools/lib/_member_heads.py; CAPREG's 2017 HERD / LEVL until 2 December 2026, K244)"
     },
     {
      "item": "levl_capri",
@@ -73108,6 +73202,7 @@
     "builders": [],
     "checks": [],
     "tests": [
+     "capri_mod/tests/test_animal_option_cal.py",
      "capri_mod/tests/test_supplement_members.py"
     ]
    }

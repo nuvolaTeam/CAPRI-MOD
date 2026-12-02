@@ -61,7 +61,8 @@ def member_heads_per_levl_2030(acts=None, raw=None) -> dict:
     single = {an: xs[0] for an, xs in acts_of.items() if an not in with_members and len(xs) == 1}
     herds = load_regional_animal_numbers(ROOT / "capri_data")
     shares += [(reg, an, x, 1.0) for reg in herds.index for an, x in single.items()]
-    traj = BaselineTrajectory.from_file(ROOT / "capri_data" / "scenarios" / "capri_ref_2030")
+    from capri_mod.projection.projection_module import RATION_FACTOR_TRAJECTORY
+    traj = BaselineTrajectory.from_file(ROOT / "capri_data" / "scenarios" / RATION_FACTOR_TRAJECTORY)
     d = pd.read_parquet(_raw_file(raw, RAW_DATA), columns=["d1", "d2", "d3", "d4", "value"])
     d = d[(d.d3 == "LEVL") & (d.d4 == "Y")]
     L = {(r, a): float(v) for r, a, v in zip(d.d1, d.d2, d.value)}

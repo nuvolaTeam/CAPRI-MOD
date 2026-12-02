@@ -157,6 +157,14 @@ CREATE TABLE model_cattle_splits (
 );
 COMMENT ON TABLE model_cattle_splits IS 'CAPRI''s cattle activities inside the model''s animals (refactor stage 3, N6): per split the CAPRI activity that gains the stalls and the one that gives them up; a declared table, checked against CAPRI''s MAACT and SplitActs by build_code_lists';
 
+-- file: capri_data/codes/model_default_products.csv
+CREATE TABLE model_default_products (
+    feed VARCHAR PRIMARY KEY,              -- a CAPRI product without a composition in def_digestibility.gms's table
+    "default" VARCHAR NOT NULL,            -- the CAPRI product whose composition it takes (DEF_PRD's form)
+    source VARCHAR NOT NULL
+);
+COMMENT ON TABLE model_default_products IS 'the model''s additions to CAPRI''s default products DEF_PRD (envind/def_digestibility.gms l. 43-55) for the dairy products CAPRI split out of whole milk powder under %MLK_DISAGG% YES (WMIO, WHEP, CASE), which have no composition in its table and no default, so their gross energy is 0 and the milk feeds'' FMIL gross energy falls to 0.001-4.31 Mcal per kg DM by member state (KNOWN_ISSUES K247); read with environment.milk_products_ge "similar_products" (tools/build/build_enteric_feed_factors_2030.py); a declared table';
+
 -- file: capri_data/codes/model_codes_renamed.csv
 CREATE TABLE model_codes_renamed (
     old VARCHAR PRIMARY KEY,               -- the model's code until the rename

@@ -34,3 +34,14 @@ def test_the_models_2030_total_is_capris():
     assert brt.per_head_factor(t30, v17, l30, l17, l30 / l17) == pytest.approx(t30 / v17, rel=1e-14)
     # no herd growth known: the same
     assert brt.per_head_factor(t30, v17, l30, l17, None) == pytest.approx(t30 / v17, rel=1e-14)
+
+
+def test_the_factors_are_used_only_with_the_trajectory_they_were_built_on():
+    """The 2030 ration factors per head rest on one trajectory's herd growth (capri_ref_2030): the projection applies
+    them with that trajectory only (another capri_ref trajectory stops with a message; a trend projection, captrd,
+    keeps its own rations), and the builders take the same name."""
+    from capri_mod.projection.projection_module import RATION_FACTOR_TRAJECTORY
+    assert RATION_FACTOR_TRAJECTORY == "capri_ref_2030"
+    assert (ROOT / "capri_data" / "scenarios" / RATION_FACTOR_TRAJECTORY).is_dir()
+    for f in ("tools/build/build_ration_trajectory_2030.py", "tools/lib/_member_heads.py"):
+        assert "RATION_FACTOR_TRAJECTORY" in (ROOT / f).read_text(), f
