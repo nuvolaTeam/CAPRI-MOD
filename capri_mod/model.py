@@ -79,6 +79,17 @@ from capri_mod.coupling.result_tables import (  # noqa: E402,F401  the parts (mo
     _luc_table, _npk_table, _set_aside_table, _labour_table, ResultTablesBlock)
 
 
+def pest_disagg_choice(call=None, scenario=None, setting=None) -> tuple:
+    """CAPRI's pesticide module for a run (supply.pest_disagg, GUI "Stage of pesticide disaggregation"): the call's
+    value, else the scenario's (a scenario setting, for the run and its baseline: the Green Deal group's "none", as
+    CAPRI's Green Deal step), else the setting's. Returns (value, where it came from), the run log's line."""
+    if call is not None:
+        return str(call), "the call's"
+    if scenario is not None:
+        return str(scenario), "the scenario's"
+    return str(setting), "the setting supply.pest_disagg"
+
+
 class CAPRIModel(RunScenarioBlock, ResultTablesBlock, ModelStateMixin, HessianBlock, FeedBlock, YoungAnimalBlock,
                  PriceStepBlock, ManureBlock, BridgeBlock, ReportingBlock):
     """
@@ -355,10 +366,13 @@ class CAPRIModel(RunScenarioBlock, ResultTablesBlock, ModelStateMixin, HessianBl
         if getattr(self.supply_module.par, "env_for_surplus", None) is not None:
             self.supply_module.par.env_for_surplus.set_manure_trade(bool(_mt))
         # CAPRI's pesticide module (supply.pest_disagg): the call's, else the scenario's, else the setting's
-        _pd = pest_disagg if pest_disagg is not None else getattr(pol_scenario, "pest_disagg", None)
-        _pd = str(_settings().get("supply.pest_disagg")) if _pd is None else str(_pd)
+        _pd, _pd_src = pest_disagg_choice(pest_disagg, getattr(pol_scenario, "pest_disagg", None),
+                                          _settings().get("supply.pest_disagg"))
         # ... as the run has it (off where the module has no calibration) against the regional models' own
         _pd_eff = self.supply_module.pest_disagg_effective(self.supply_module.data, _pd)
+        # the run's log says which (the run's settings file holds the setting, not the scenario's value)
+        _runlog.current().log(f"CAPRI's pesticide module {'on' if _pd_eff == 'agg5' else 'off'} for this run and its "
+                              f"baseline: pest_disagg {_pd!r}, {_pd_src}")
         _built = {str(getattr(m_.par, "pest_disagg", _pd_eff)) for m_ in self.supply_module._models.values()}
         if _built - {_pd_eff}:
             raise ValueError(f"the pesticide module {_pd_eff!r} for this run (supply.pest_disagg {_pd!r}), but its "
