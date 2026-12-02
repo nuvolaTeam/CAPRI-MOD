@@ -9,7 +9,7 @@ The data sourcing registry's log of checks, fixes and decisions (201 entries, mo
 [KNOWN_ISSUES_REGISTRY_LOG.md](dev/KNOWN_ISSUES_REGISTRY_LOG.md), verbatim, with the triage of its open entries against
 the code: they became K92-K96, joined K73, K80, K91, or were closed or historical.
 
-## Open (22)
+## Open (23)
 
 | # | Issue | Status |
 |---|---|---|
@@ -35,6 +35,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K236](#k236) | The legume share and the urea substitution at the 2030 baseline in CAPRI's form: the legume share at 0 in PT300000 (CAPRI's ini run 1); the urea substitution not comparable with CAPRI's ini run (its costs set to 1e-10 there, ammo_tech.gms l. 2825-2832) | open (30 November 2026) |
 | [K241](#k241) | The standalone inner fertiliser model's need weights (InnerFertDist.base_need_weight) take each crop group's need as its prior per ha x the group's area: wrong for a group whose composition moves (OAFC with the fallow); CAPRI's NUTNED_ sums the group's crops' own needs | open, no effect in the 2030 runs (the regional NLP and the accounts take each crop's own need); a trap for standalone checks |
 | [K242](#k242) | The farms' profit per product of the non-EU market regions (ProfitAgr per netput, DEP-43's attribution): CAPRI's 2030 reference run reproduced in all 45 regions (1,582 cells within 4.6e-6), its Green Deal step not (median 0.27%, up to 8.7%; the land rows exact); Switzerland's raw milk 2.1% | open: needs the step's own report data (toWelfare.gdx, CAPRI's scratch folder); the model's total ProfitAgr unchanged |
+| [K244](#k244) | The 2030 per-head factors of the bulls' and heifers' rations are per animal produced while their heads are stall places (the 2030 feed totals 0.971-1.019 of CAPRI's for BULF, 0.983-1.019 for HFRS); the members' option tables convert CAPRI's per-level numbers with CAPREG's 2017 herd per level (0.915-1.097 of the 2030 stall-years) | open: two fixes proposed (2 December 2026) |
 
 ## Resolved (220)
 
@@ -4731,6 +4732,44 @@ pesticide_items.py).
 
 Tests: capri_mod/tests/test_pesti_supply.py (the loader's codes; the mean technology in the spec),
 capri_mod/tests/test_pesticide_income.py (PLAP out of a crop without module terms).
+
+<a id="k244"></a>
+### K244: the 2030 per-head factors of the bulls' and heifers' rations are per animal produced, their heads stall places; the members' option data per head take CAPREG's 2017 herd per level (found 2 December 2026)
+
+Found tracing why the cattle members' option values differ from CAPRI's costsaving0 after K243 (knowledge base
+plans/k243/MEMBERS_PER_HEAD_2026-12-02.md; scratchpad memreq/). Six regions (DK000000, IR010000, NL220000, DE210000,
+FR520000, PL220000), the 2030 base of the six-region Green Deal probe against CAPRI's 2030 reference
+(res_2_1730greendeal_refdefaulta, whose rations supply p_animReq x days exactly). The members' split within an animal
+is CAPRI's (the profile's per-stall ratios, stall shares and stall-years equal CAPRI's own); the gaps are two factors,
+each up to about 10%:
+
+1. The ration and requirement factors on 2017 (tools/build/build_ration_trajectory_2030.py totals(): LEVL-weighted
+   items per animal produced, 2030 over 2017) are applied to the model's 2017 ration per head, a stall place (CAPRI's
+   HERD, K180). Per stall the 2030 ration is then the 2030 item per animal produced over the 2017 stall-years per
+   animal produced (phi = sum L D / 365 / sum L) where it should be over 2030's: the model's 2030 supply per stall over
+   CAPRI's equals phi_2030 / phi_2017 in all 24 region-animal cases to four decimals (BULF 0.965-1.019, HFRS
+   0.971-1.047, CALV 0.978-1.065; DCOW exact, D = 365). Where the herd factor is a stall ratio (the bulls' and heifers'
+   aggregate activities BULF and HEIT) the 2030 feed totals are off by the same factor (BULF 0.971-1.019, HFRS
+   0.983-1.019 of CAPRI's; with them the enteric methane, BULF 0.974-1.017); the calves' herd factor is the level
+   ratio of CACR, so their totals are CAPRI's (feed, methane per head aside) and their heads off CAPRI's 2030 stall
+   places by the inverse (0.939-1.023). Every other animal's 2030 feed total is CAPRI's (1.000).
+2. The members' option tables (build_supplement_effects.py, build_lownfeed_effects.py, build_genetics_effects.py)
+   turn CAPRI's per-level numbers (the cost-saving drop dsav, tools/lib/_capri_costsavings.py
+   costsaving_drop_members) into per model head with CAPREG's 2017 HERD / LEVL (herd_per_levl), where a 2030 run's
+   member heads are its own 2030 herds: herd_per_levl over CAPRI's 2030 stall-years per animal produced 0.915-1.097
+   (FR520000 BULL 0.921, HEIH 0.917; NL220000 BULL 1.097). The model's code does not read herd_per_levl itself.
+
+Together they give the options' value against CAPRI's costsaving0 at the base (V / cs0 against the members' supply
+per model head over CAPRI's requirement per model head by herd_per_levl: correlation 0.99-0.997, median difference
+0.001-0.003 per option; the 16 cells of K243). Also seen, not traced: the calves' enteric methane at the 2030 base
+above CAPRI's (DK +2 to +5%, NL +17 to +33%), the manure methane 1-5% below for most cattle.
+
+- **Effect:** the bulls' and heifers' feed and enteric methane at the 2030 base (up to 3.5%), the members' option
+  curvature per head (dsav, up to 10%); the 2017 base not concerned (both years' bases equal there).
+- **Status:** open. The fixes proposed: (1) the ration factors per model head, the 2030 totals over the model's own
+  2030 herds (total_2030 / total_2017 over the herd factor), so the model's 2030 totals are CAPRI's for any head
+  definition; (2) the members' heads per CAPRI level at 2030 as the model's own 2030 member herds over CAPRI's 2030
+  levels. Both change results (the cattle at the 2030 base, the options under a tax): a six-region pair and the cloud.
 
 <a id="k243"></a>
 ### K243: the feed rations' energy and protein values were the model's fit, not CAPRI's calibration duals (found and fixed 2 December 2026)
