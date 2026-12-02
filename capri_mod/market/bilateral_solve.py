@@ -856,6 +856,14 @@ class BilateralSolveMixin(MarketStateMixin):
         sysd = self.par.bilat
         # CAPRI's welfare report (market/welfare.py) at the solution, at the prices the market's functions saw
         welfare = self._capri_welfare(r, PAr, S, D, pc)
+        # and its farms' profit per product of the regions without supply models (reporting only)
+        try:
+            welfare_xx1 = self._welfare_agr_xx1(r)
+        except Exception as _exc:                                   # a report: never stops the solve
+            import warnings
+            warnings.warn(f"welfare: the farms' profit per product of the non-EU regions could not be computed "
+                          f"({_exc!r})")
+            welfare_xx1 = None
         # RAW MILK: not traded (CAPRI); every region's raw milk price is its dairy block's (fat and protein values of
         # the products less margins, ProcMargM_ of MILK), set into the price frame here; no world price (K165)
         widx = self._bilateral_world_index(r)
@@ -940,7 +948,8 @@ class BilateralSolveMixin(MarketStateMixin):
             luc=(self.noneu_luc(self.ev.land_now) if self.luc_market else None),
             biofuel=biof, world_prices=world, domestic_prices=reported, wedge_prices=wedge,
             production=S, consumption=D, trade_flows=flows, net_exports=S.subtract(D, fill_value=0),
-            welfare=welfare, excess_demand=(D.drop(index="EU27", errors="ignore").sum()
+            welfare=welfare, welfare_products=welfare_xx1,
+            excess_demand=(D.drop(index="EU27", errors="ignore").sum()
                                             - S.drop(index="EU27", errors="ignore").sum()),
             converged=converged, iterations=iters)
 

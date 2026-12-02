@@ -50,7 +50,8 @@ import numpy as np
 import pandas as pd
 from capri_mod.market.equations.sol_market import DATA_ProcMarg_XXBIOF, p_trqBilat_Rent
 from capri_mod.market.equations.welfare import (
-    PS_Y, p_cnstLU, p_hessLU, p_welfareRes_CSSP, p_welfareRes_ProfitAgr_landRows, p_welfareRes_ProfitFeed,
+    PS_Y, p_cnstLU, p_cnstNQSupp, p_hessLU, p_welfareRes_CSSP, p_welfareRes_ProfitAgr_landRows,
+    p_welfareRes_ProfitAgr_XX1, p_welfareRes_ProfitFeed,
     p_welfareRes_ProfitLanduse, p_welfareRes_ProfitProc, p_welfareRes_ProfitProc_RESIMPX, p_welfareRes_ProfitProc_XXBIOF,
     p_welfareRes_Welfare)
 from capri_mod.settings import current as _settings
@@ -467,10 +468,117 @@ class WelfareMixin:
                       if d["H"][i, j] != 0.0}
             keep = set(products) | ({"MILK"} if rms in milk_rms else set())
             prod = {z: t for z, t in d["prod"].items() if z in keep}
+            # the FEDE row's land columns (its cross terms with the land rows): reports/welfare.gms l. 301-302 turn the
+            # FEDE row, so g_Fl = -g_lF, the land row's FEDE coefficient by the symmetry of CAPRI's p_hessNQSupp (rows
+            # hold g_lF x P0_FEDE); until 2 December 2026 left out (register DEP-43)
+            p0f = float(P0all.get(rms, {}).get("FEDE", 0.0) or 0.0)
+            if p0f > 0 and "FEDE" in rho:
+                gF = {l: -float(rows[l]["FEDE"]) / p0f for l in fl if float(rows.get(l, {}).get("FEDE", 0.0) or 0.0)}
+                if gF:
+                    prod["FEDE"] = gF
             rent0 = {d["lu"][i]: float(d["rent0"][i]) for i in d["free"]}
             v += p_welfareRes_ProfitAgr_landRows(dict(zip(fl, map(float, d["L0"]))), rent0, dr_all[rms], rows, rho,
                                                  H_land, prod, P0all.get(rms, {}), rho, sign)
         return v
+
+    def _welfare_xx1_params(self) -> dict:
+        """CAPRI's market supply functions per non-EU CAPRI region in its welfare report's form (reports/welfare.gms
+        l. 289-339), from the model's tables: {rms: {"tr", "inpe", "order": the netputs to attribute in CAPRI's label
+        order (noneu_supply_order.csv; FEDE, the last, left out: its own diagonal is not in the tables), "hess":
+        {(z, y): H_zy} after the welfare's turn of the FEDE row (l. 301-302; the land rows as the market has them,
+        arm/market1.gms l. 593), "cnst": {z: c_z} (arm/cal_cnst_terms.gms, p_cnstNQSupp), "ps0": {z: normalised price
+        at the calibration point}, "ppri0", "supp", "q0": {z: price, support, quantity there}, "code": {z: the model's
+        code}, "XX": the products}}; {} without the order file. The FEDE row is the FEDE column of every row, the land
+        rows' turned back (CAPRI's Hessian is symmetric before market1.gms turns the land rows)."""
+        cached = getattr(self, "_welf_xx1_cache", None)
+        if cached is not None:
+            return cached
+        inp = self._inp()
+        od = inp.csv("noneu_supply_order.csv", required=False, keep_default_na=False)
+        out: dict = {}
+        if od is None:
+            self._welf_xx1_cache = out
+            return out
+        pos = {str(x): int(p) for x, p in zip(od.capri_x, od.position)}
+        nq = inp.csv("noneu_market_supply_nq.csv", keep_default_na=False)
+        prod = inp.csv("noneu_market_prod.csv", keep_default_na=False)
+        q_prod = {(t.rms, t.capri_x): float(t.prod_kt) for t in prod.itertuples(index=False)}
+        lm = inp.csv("noneu_land_market.csv", keep_default_na=False)
+        q_land = {(t.rms, t.lu): float(t.land_kha) for t in lm.itertuples(index=False)}
+        fe = {t.rms: (float(t.fede_kcal), float(t.fede_price)) for t in
+              inp.csv("noneu_feed_energy.csv", keep_default_na=False).itertuples(index=False)}
+        lands = {str(u) for u in lm.lu}                         # the land types (the land market's, xx1Land among them)
+        for rms, g in nq.groupby("rms", sort=True):
+            inpe = float(g.inpe.iloc[0])
+            H = {(t.capri_x, t.capri_y): float(t.h) for t in g.itertuples(index=False) if t.capri_y != ""}
+            ppri0 = {t.capri_y: float(t.ppri_y) for t in g.itertuples(index=False) if t.capri_y != ""}
+            supp = {t.capri_y: float(t.support_y or 0.0) for t in g.itertuples(index=False) if t.capri_y != ""}
+            code = {t.capri_x: t.x for t in g.itertuples(index=False)}
+            code.update({t.capri_y: t.y for t in g.itertuples(index=False) if t.capri_y != ""})
+            rows_ = list(dict.fromkeys(g.capri_x))
+            q0 = {z: (q_land.get((rms, z), 0.0) if z in lands else q_prod.get((rms, z), 0.0)) for z in rows_}
+            if rms in fe:
+                q0["FEDE"], ppri0["FEDE"] = fe[rms]
+            ps0 = {z: p / inpe for z, p in ppri0.items()}
+            # ProdNQ_'s constants (cal_cnst_terms.gms), the market's Hessian (land rows turned, FEDE row not there)
+            priced = {y: ps0[y] for y in ps0 if q0.get(y, 0.0) > 0.0}
+            cnst = {x: p_cnstNQSupp(q0[x], {y: h for (a, y), h in H.items() if a == x}, priced)
+                    for x in rows_ if q0.get(x, 0.0) > 0.0 and any(a == x for (a, _) in H)}
+            # the FEDE row: CAPRI's symmetric H_Fy = H_yF (a land row's FEDE entry turned back), then l. 301-302's turn
+            if "FEDE" in ps0:
+                for (a, y), h in list(H.items()):
+                    if y == "FEDE" and a != "FEDE":
+                        H[("FEDE", a)] = -(-h if a in lands else h)
+            order = sorted((z for z in rows_ if z in pos and z != "FEDE"), key=pos.get)
+            out[rms] = {"tr": str(g.trade_region.iloc[0]), "inpe": inpe, "order": order, "hess": H, "cnst": cnst,
+                        "ps0": ps0, "ppri0": ppri0, "supp": supp, "q0": q0, "code": code,
+                        "XX": {z for z in rows_ if z not in lands}, "lands": {z for z in rows_ if z in lands}}
+        self._welf_xx1_cache = out
+        return out
+
+    def _welfare_agr_xx1(self, r: pd.DataFrame) -> Optional[pd.DataFrame]:
+        """CAPRI's farms' profit per netput of the market regions without supply models (p_welfareRes(RMS, "ProfitAgr",
+        XX1), reports/welfare.gms l. 289-339; p_welfareRes_ProfitAgr_XX1), at the market solution: the products'
+        prices from their market price ratios r (the producer price moves by its market part, (PPRI0 - support) x
+        (r - 1), as in ProdNQ_'s table), raw milk's from its dairy block, the land types' rents from the land solve
+        (ev.land_now), FEDE held at the calibration point (CAPRI shifts it last). Rows (trade region, CAPRI's product
+        code), column ProfitAgr, EUR million (levels: the change plus the netput's value at the trend point, CAPRI's
+        market data at the calibration point); summed over a trade region's CAPRI regions. None without the order file.
+        The model's total ProfitAgr is not changed by it (its sum of the products' integrals and the land rows).
+        Switzerland's raw milk: the table carries no support for it (CAPRI's PS_CAL adds PSEd + PSEi + AREP (1 - DECP)),
+        so its row is not CAPRI's (the one region; KB plans/dep43/PRODUCTS_ATTRIBUTION_2026-12-02.md)."""
+        P = self._welfare_xx1_params()
+        if not P:
+            return None
+        skip = set(self.EU) | set(getattr(self, "SUP", ()))
+        dr_all = self.land_by_type(getattr(self.ev, "land_now", None)) or {}
+        _wl = self.ev.dairy_world_last or {}
+        _wp = self._dairy_world_params() or {}
+        _mr = {g: 1.0 + float(v["z"][_wp[g]["iM"]]) for g, v in _wl.items() if g in _wp and "z" in v}
+        acc: Dict[tuple, float] = {}
+        for rms, d in P.items():
+            reg = d["tr"]
+            if reg in skip or reg not in r.index or not d["order"]:
+                continue
+            ra = r.loc[reg]
+            ps_y = dict(d["ps0"])
+            for z in d["order"]:
+                if z in d["lands"]:
+                    ps_y[z] = (d["ppri0"][z] + float((dr_all.get(rms) or {}).get(z, 0.0))) / d["inpe"]
+                    continue
+                c = d["code"].get(z)
+                rho = float(_mr.get(reg, 1.0)) if z == "MILK" else (float(ra[c]) if c in ra.index else 1.0)
+                p0, sp = d["ppri0"].get(z, 0.0), d["supp"].get(z, 0.0)
+                ps_y[z] = (p0 + (p0 - sp) * (rho - 1.0)) / d["inpe"]
+            ppri_trd = {z: d["ppri0"].get(z, 0.0) for z in d["order"]}
+            v = p_welfareRes_ProfitAgr_XX1(d["order"], d["cnst"], d["hess"], d["ps0"], ps_y, d["inpe"], d["q0"],
+                                           ppri_trd, d["XX"])
+            for z, w in v.items():
+                acc[(reg, z)] = acc.get((reg, z), 0.0) + float(w)
+        if not acc:
+            return None
+        idx = pd.MultiIndex.from_tuples(list(acc), names=["region", "product"])
+        return pd.DataFrame({"ProfitAgr": list(acc.values())}, index=idx)
 
     def _welf_land_prices(self) -> Dict[str, Dict[str, float]]:
         """{rms: {product: CAPRI's base producer price with its support (ppri_y + support_y of

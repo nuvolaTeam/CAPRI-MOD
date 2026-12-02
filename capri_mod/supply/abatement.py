@@ -77,7 +77,18 @@ class AbatementBlock:
     def _wcs_col() -> str:
         """The column of winter_cover_share.csv that CAPRI's winterCover_ row takes (supply.winter_cover_share):
         "share0", the shares as given, as CAPRI's runs have p_winterCoverShare ("capri"), or "share", the filled
-        shares ("filled")."""
+        shares ("filled").
+
+        CAPRI's code: policy/define_greening_limits.gms l. 38-67 fills p_winterCoverShare NUTS2 <- member state <- EU
+        under activeGreeningMeasures("ecoSetAside") or, with %ghgAbatement% on, p_ghgTechWinterCov, which the Green
+        Deal reference meets (pol_input/greendeal/refpol_endotech_all_sup.gms l. 36 and 162-163); with
+        %ghgTechWinterCov% 1, reports/calc_cbalance.gms l. 601-605 (capmod.gms l. 1123, before the simulation's loop)
+        includes envind/cover_crops.gms, whose l. 19 includes dat/policy/wintercovershare.gms again, and that file ends
+        with p_wintercovershare(rall,pact) = p_wintercovershare0(rall,pact) (cover_crops.gms l. 18's guard "$if not
+        defined p_winterCoverShare" is commented out): the simulation takes the data as given. The model's winter
+        cover option is always on (no ghgTechWinterCov switch; CAPRI's Green Deal and carbon-tax references set it
+        to 1), so "capri" is share0 in every run; CAPRI would keep the filled shares only with ecoSetAside active
+        and the option off."""
         return "share0" if str(_settings().get("supply.winter_cover_share")) == "capri" else "share"
 
     def _catc_spec(self):
@@ -510,8 +521,9 @@ class AbatementBlock:
         the whole UAAR: in CAPRI's Green Deal run (lnds8_org18_pest20) the catch crops rise by 9.5-10.5%
         of UAAR in 182 of 207 EU units. Its winterCover_ row takes the same shares in CAPRI's runs
         (supply.winter_cover_share "capri", the default since 2 December 2026: define_greening_limits.gms
-        fills them NUTS2 <- member state <- EU only under its condition, which the Green Deal step does not
-        meet; "filled" the model's reading until then); where the requirement exceeds the land that row
+        fills them NUTS2 <- member state <- EU, but with the winter cover option on the carbon balance's
+        include of envind/cover_crops.gms sets them back to the data as given (abatement.py _wcs_col);
+        "filled" the model's reading until then); where the requirement exceeds the land that row
         leaves at the base point it is capped there (REGISTERED, KNOWN_ISSUES K170: with the filled shares
         CAPRI's Farm-to-Fork targets exceeded it in about 100 units; until 18 November 2026 the filled
         shares were used for the requirement too, supply.cover_crop_requirement_area "filled"). Sets

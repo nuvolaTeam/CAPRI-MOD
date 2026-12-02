@@ -198,3 +198,17 @@ COMMENT ON TABLE val_noneu_landuse_welfare IS 'CAPRI''s Green Deal 2030 step (re
 INSERT INTO value_units VALUES
   ('val_noneu_landuse_welfare', 'd_area', 'U_EuPerHa', 'capri', 'CAPRI dataOut D_AREA of the land type, 2030 money'),
   ('val_noneu_landuse_welfare', 'profit_landuse', 'U_MioEur', 'capri', 'CAPRI dataOut ProfitLandUse of the land type');
+
+-- file: capri_data/validation/greendeal_2030/noneu_profitagr.csv
+CREATE TABLE val_noneu_profitagr (
+    run VARCHAR NOT NULL CHECK (run IN ('ref', 'gd')),
+    rms VARCHAR NOT NULL,
+    capri_x VARCHAR NOT NULL,
+    ppri DOUBLE,
+    profitagr DOUBLE,
+    PRIMARY KEY (run, rms, capri_x)
+);
+COMMENT ON TABLE val_noneu_profitagr IS 'CAPRI''s 2030 reference of the Green Deal group (res_2_1730greendeal_refdefaulta, run ref) and its Green Deal step (res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA, run gd), dataOut on the raw set: the producer price (the rent for the land types) and the farms'' profit per product, aggregate and land type of the non-EU market regions, the check of the welfare''s attribution (tools/build/build_noneu_land_welfare.py; capri_mod/tests/test_noneu_land_welfare.py)';
+INSERT INTO value_units VALUES
+  ('val_noneu_profitagr', 'ppri', 'U_EuPerTon', 'capri', 'CAPRI dataOut PPRI, 2030 money (EUR per ha for the land types)'),
+  ('val_noneu_profitagr', 'profitagr', 'U_MioEur', 'capri', 'CAPRI dataOut PROFITAGR');

@@ -162,6 +162,15 @@ INSERT INTO value_units VALUES
   ('noneu_land_elas', 'elas', 'U_Elasticity', 'capri', 'CAPRI p_elasLU(RMS, luEla, luEla1, "CAL")'),
   ('noneu_land_elas', 'inpe', 'U_ratio', 'capri', 'CAPRI DATA(RMS, "PPri", "Inpe", "CAL"), the input price index (welfare.gms divides the rents by it)');
 
+-- file: capri_data/2017/market/noneu_supply_order.csv
+CREATE TABLE noneu_supply_order (
+    capri_x VARCHAR NOT NULL PRIMARY KEY,
+    position INTEGER NOT NULL UNIQUE CHECK (position > 0)
+);
+COMMENT ON TABLE noneu_supply_order IS 'CAPRI''s label order of its market supply netputs (GAMS''s universe order: the record order of p_hessNQSupp in elas_2_1730defaulta on the raw set), the order of reports/welfare.gms''s LOOP over XX1 that attributes the farms'' profit of the market regions to the netputs (tools/build/build_noneu_land_welfare.py; register DEP-43)';
+INSERT INTO value_units VALUES
+  ('noneu_supply_order', 'position', 'U_1unit', 'capri', 'the label''s position in CAPRI''s universe order (1 the first)');
+
 -- file: capri_data/2017/market/luc_market_priors.csv
 CREATE TABLE luc_market_priors (
     rms VARCHAR NOT NULL REFERENCES rms_to_rm (rms),

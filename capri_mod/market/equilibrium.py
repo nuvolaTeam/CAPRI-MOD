@@ -31,3 +31,7 @@ class MarketEquilibrium:
     #: CAPRI's land-use change outside the EU at the equilibrium (MarketModule.noneu_luc, luc_market): per non-EU
     #: region with the land block, the final land per UNFCCC class and the 36 transitions (1000 ha)
     luc: Optional[dict] = None
+    #: CAPRI's farms' profit per netput of the market regions without supply models (p_welfareRes(RMS, "ProfitAgr",
+    #: XX1), reports/welfare.gms l. 289-339; market/welfare.py _welfare_agr_xx1): rows (region, CAPRI's product code),
+    #: column ProfitAgr, EUR million (levels); the run adds them to its welfare_products table
+    welfare_products: Optional[pd.DataFrame] = None

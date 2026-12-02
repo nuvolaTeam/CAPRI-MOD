@@ -554,9 +554,13 @@ def p_welfareRes_ProfitAgr_landRows(L0, rent0, d_rent, rows, rho, H_land, prod_l
     H_land ({(l, k): g_lk}); z the products in prod_land ({z: {l: g_zl}}, P0 {z: base price}, rho_prod {z: ratio}).
     sign 1: CAPRI's code; -1: the land rows turned back (the farms pay the rents' change).
 
-    Departures from CAPRI: the FEDE row's land columns (ProfitFeed's FEDE in the model) are not in it: at CAPRI's
-    Green Deal prices 0.2, 0.6 and 4.0 EUR million in BRA, USA and CHN against the land rows' 270, 599 and 909 (scratchpad
-    gate, 2 December 2026); the products' attribution of the change is not reported (the model's ProfitAgr is a total).
+    The FEDE row (ProfitFeed's FEDE in the model) enters prod_land with its land columns, the row turned as l. 301-302
+    turn it (g_Fl = -g_lF; capri_mod/market/welfare.py _welfare_agr_land; since 2 December 2026: at CAPRI's Green Deal
+    prices 0.18, 0.64 and 4.0 EUR million in BRA, USA and CHN, knowledge base plans/dep43/gate_agr.py).
+
+    Departures from CAPRI: none in the total; the attribution to the products and land types is
+    p_welfareRes_ProfitAgr_XX1's (CAPRI's loop on its own, since 2 December 2026; the model's ProfitAgr total is
+    this sum and the products' integrals).
     """
     out = 0.0
     for l, q0 in L0.items():
@@ -573,3 +577,119 @@ def p_welfareRes_ProfitAgr_landRows(L0, rent0, d_rent, rows, rho, H_land, prod_l
         dz = P0[z] * (rho_prod.get(z, 1.0) - 1.0)
         out += 0.5 * sum(g * (P0[z] * d_rent.get(l, 0.0) - rent0[l] * dz) for l, g in t.items() if l in rent0)
     return out * 0.001
+
+
+def p_cnstNQSupp(Prod_CUR, H_row, PS_CUR):
+    r"""p_cnstNQSupp(RMS, XX1): the constant of a market region's normalised quadratic supply function (ProdNQ_), so
+    that the function gives the calibration point's quantity at its prices.
+
+    CAPRI's GAMS (arm/cal_cnst_terms.gms l. 30-44):
+
+         p_cnstNQSupp(RMS,XX1) = 0;
+         p_cnstNQSupp(RMS,XX1) $ ( SUM(YY1, ABS(p_hessNQSupp(RMS,XX1,YY1,"CUR"))) $ DATA(RMS,"Prod",XX1,"CUR"))
+            = DATA(RMS,"Prod",XX1,"CUR")
+                   - SUM( YY1 $ (DATA(RMS,"PPri",YY1,"CUR") and (not sameas(YY1,"Inpe")) $ data(RMS,"PROD",YY1,"CUR")),
+                                p_hessNQSupp(RMS,XX1,YY1,"CUR")
+                                 * (DATA(RMS,"PPri",YY1,"CUR")
+                                    + (DATA(RMS,"PSEd",YY1,"CUR")
+                                    +  DATA(RMS,"PSEi",YY1,"CUR")
+                                    +  DATA(RMS,"AREP",YY1,"CUR")*(1-DATA(RMS,"DECP",YY1,"CUR"))) $ SAMEAS(YY1,"MILK")
+                                    -  DATA(RMS,"PSEd",YY1,"CUR")                                 $ SAMEAS(YY1,"LAND")))
+                           /DATA(RMS,"PPri","Inpe","CUR")
+
+                   -  SUM( feed_trd $ p_hessNQSupp(RMS,XX1,feed_trd,"Cur"),
+                                   p_hessNQSupp(RMS,XX1,feed_trd,"CUR")
+                                 * v_feedBlkPrice.l(RMS,feed_trd)/DATA(RMS,"PPri","Inpe","CUR"));
+
+    In this project's notation: c_x = q_x - sum_y H_xy P_y, with q_x DATA(RMS, "Prod", x, "CUR") (1000 t; the land
+    types' land, 1000 ha), H_row {y: p_hessNQSupp(RMS, x, y)} and PS_CUR {y: P_y} the normalised producer prices
+    ((PPri + the raw milk's support - the land's PSEd) / INPE) of the netputs y with a price and a quantity, the only
+    ones the sum runs over (the caller passes no others). Departures from CAPRI: the feed bulks' term is left out:
+    CAPRI's 2030 Hessian carries no feed_trd column for any market region (tools/build/
+    build_noneu_market_supply_nq.py), so the term is 0."""
+    return float(Prod_CUR) - sum(float(h) * float(PS_CUR[y]) for y, h in H_row.items() if y in PS_CUR)
+
+
+def p_welfareRes_ProfitAgr_XX1(order, cnst, hess, PS_CAL, PS_Y, INPE, Prod_TRD, PPri_TRD, XX):
+    r"""p_welfareRes(RMS, "ProfitAgr", XX1, SIMY): the farms' profit of a market region without supply models per
+    netput, EUR million in CAPRI's money: the change of the normalised quadratic profit function from shifting the
+    netputs' prices one after the other, in CAPRI's label order, from the calibration point to the simulation, plus
+    the netput's value at the trend point (+ for the products, - for the land types and FEDE, %supremaMrk% on).
+
+    CAPRI's GAMS (reports/welfare.gms l. 289-339):
+
+           PS_CAL(RMS,XX1)   = (  DATA(RMS,"PPri",XX1,"TRD")
+                               + (DATA(RMS,"PSEd",XX1,"CAL")
+                               +  DATA(RMS,"PSEI",XX1,"CAL")
+                               +  DATA(RMS,"AREP",XX1,"CAL")*(1-DATA(RMS,"DECP",XX1,"CAL"))) $ SAMEAS(XX1,"MILK")
+                               -  DATA(RMS,"PSEd",XX1,"CAL")  $ SAMEAS(XX1,"LAND")
+                               ) /DATA(RMS,"PPri","Inpe","TRD");
+           PS_Y(RMS,XX1)     = PS_CAL(RMS,XX1);
+        *
+        *  --- turn sign of Hessian for land and feed energy - netputs
+        *
+          p_hessNQSupp(RMS,"LAND",YY1,"CUR")      = -p_hessNQSupp(RMS,"LAND",YY1,"CUR");
+          p_cnstNQSupp(RMS,"LAND")                = -p_cnstNQSupp(RMS,"LAND");
+        *
+          p_hessNQSupp(RMS,"FEDE",YY1,"CUR")      = -p_hessNQSupp(RMS,"FEDE",YY1,"CUR");
+          p_cnstNQSupp(RMS,"FEDE")                = -p_cnstNQSupp(RMS,"FEDE");
+
+
+        *
+           LOOP ( XX1,
+        *
+        *      --- set price in current market to price in simulation
+        *          ( all markets "after" XX are still at reference prices)
+        *
+               PS_Y(RMS,XX1)   = (   DATA(RMS,"PPRI",XX1,"%SIMY%")
+                                  + (DATA(RMS,"PSEd",XX1,"%SIMY%")
+                                  +  DATA(RMS,"PSEI",XX1,"%SIMY%")
+                                  +  DATA(RMS,"AREP",XX1,"%SIMY%")*(1-DATA(RMS,"DECP",XX1,"%SIMY%")))$ SAMEAS(XX1,"MILK")
+                                  -  DATA(RMS,"PSEd",XX1,"%SIMY%") $ SAMEAS(XX1,"LAND")
+                                 ) / DATA(RMS,"PPri","Inpe","TRD");
+        *
+               p_welfareRes(RMS,"ProfitAgr",XX1,"%SIMY%")
+                   =        SUM(  ZZ1 $ p_cnstNQSupp(RMS,ZZ1),
+                                   p_cnstNQSupp(RMS,ZZ1) * (PS_Y(RMS,ZZ1)  - PS_CAL(RMS,ZZ1))) * 0.001
+
+                    + 0.5 * SUM( (ZZ1,YY1) $ p_hessNQSupp(RMS,ZZ1,YY1,"CUR"),
+                                      p_hessNQSupp(RMS,ZZ1,YY1,"CUR")
+                                    * ( PS_Y  (RMS,ZZ1)*PS_Y  (RMS,YY1)
+                                       -PS_CAL(RMS,ZZ1)*PS_CAL(RMS,YY1))) * 0.001;
+               PS_CAL(RMS,XX1) = PS_Y(RMS,XX1);
+           );
+        *
+        *  ---- undo normalisation and add baseline profit
+        *       (for XX1 to also cover the contribution from land to profit change)
+        *
+           p_welfareRes(RMS,"ProfitAgr",XX1,"%SIMY%")
+                                          = p_welfareRes(RMS,"ProfitAgr",XX1,"%SIMY%") * DATA(RMS,"PPri","Inpe","TRD")
+                                          + DATA(RMS,"Prod",XX1,"TRD")*DATA(RMS,"PPri",XX1,"TRD") *
+        *                                    baseline profit = 50 % of baseline revenues usually
+        $ifi not %supremaMrk%==on            0.5 * 0.001 $ p_hessNQSupp(RMS,XX1,XX1,"CUR");
+        *                                    but under suprema use 100 % of baseline revenues as we are deducting land rents
+        $ifi     %supremaMrk%==on           (0.001 $ XX(XX1) - 0.001 $ (not XX(XX1))) $ p_hessNQSupp(RMS,XX1,XX1,"CUR") ;
+
+    In this project's notation, with p the normalised prices: for the k-th netput of the order, p_1..k at the
+    simulation and the rest at the calibration point,
+        W_k = [sum_z c_z (p'_z - p_z) + 1/2 sum_zy H_zy (p'_z p'_y - p_z p_y)] x 0.001,
+    and the result W_k x INPE + q_k P_k x 0.001 (x -1 where k is not a product), the last term only where H_kk
+    exists. order: the netputs to attribute, in CAPRI's order (capri_data/2017/market/noneu_supply_order.csv); cnst
+    {z: c_z} and hess {(z, y): H_zy} after l. 297-303's turns (the LAND and FEDE rows and constants with a minus
+    sign); PS_CAL, PS_Y {z: p_z} (every label of cnst and hess); Prod_TRD, PPri_TRD {k: q_k, P_k} (TRD: CAPRI's
+    market data at the calibration point); XX the products (the set XX: raw milk one, the land types and FEDE not).
+    The netputs outside order keep PS_CAL: only the last of CAPRI's order, FEDE, may be left out so (its own diagonal
+    is not in the model's tables), which changes nothing before it. Departures from CAPRI: none for the netputs
+    attributed (checked on CAPRI's 2030 reference of the Green Deal group, capri_mod/tests/test_noneu_land_welfare.py)."""
+    cal = {z: float(v) for z, v in PS_CAL.items()}
+    W = {}
+    for k in order:
+        cur = dict(cal)
+        cur[k] = float(PS_Y[k])
+        W[k] = (sum(float(c) * (cur[z] - cal[z]) for z, c in cnst.items() if z in cal) * 0.001
+                + 0.5 * sum(float(h) * (cur[a] * cur[b] - cal[a] * cal[b]) for (a, b), h in hess.items()
+                            if a in cal and b in cal) * 0.001)
+        cal = cur
+    return {k: W[k] * float(INPE) + ((float(Prod_TRD.get(k, 0.0)) * float(PPri_TRD.get(k, 0.0))
+                                       * (0.001 if k in XX else -0.001)) if (k, k) in hess else 0.0)
+            for k in order}

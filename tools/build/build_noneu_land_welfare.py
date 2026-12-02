@@ -11,11 +11,22 @@ downloaded; huggingface_hub, its own token file, never printed):
 The land types' levels and rents at the calibration point are the land market's (noneu_land_market.csv land_kha,
 rent: sim_ini's LEVL and D_AREA at CAL, the same numbers).
 
-Outputs: capri_data/2017/market/noneu_land_elas.csv (rms, lu, lu1, elas, inpe) and
+- results/arm/elas_2_1730defaulta/p_hessNQSupp.parquet: the record order of CAPRI's 2030 market supply Hessian, which
+  is GAMS's label order (the universe's): the order of reports/welfare.gms's LOOP over XX1 (l. 305), the products'
+  attribution of the farms' profit (since 2 December 2026, register DEP-43);
+- results/capmod/res_2_1730greendeal_refdefaulta/dataOut.parquet and the Green Deal step's: PROFITAGR and PPRI per
+  product of the non-EU market regions (the check of the attribution, not a model input).
+
+Outputs: capri_data/2017/market/noneu_land_elas.csv (rms, lu, lu1, elas, inpe),
+capri_data/2017/market/noneu_supply_order.csv (capri_x, position: CAPRI's label order of the supply netputs),
 capri_data/validation/greendeal_2030/noneu_landuse_welfare.csv (rms, lu, d_area, profit_landuse: CAPRI's Green Deal
-step, CAPRI's 2030 money, EUR per ha and EUR million).
+step, CAPRI's 2030 money, EUR per ha and EUR million) and capri_data/validation/greendeal_2030/noneu_profitagr.csv
+(run "ref" or "gd", rms, capri_x, ppri, profitagr: CAPRI's 2030 reference of the Green Deal group and its Green Deal
+step, EUR per t (rents EUR per ha) and EUR million).
 Checked (capri_mod/tests/test_noneu_land_welfare.py): CAPRI's formula on these data and the step's rents gives the
-step's ProfitLandUse in all 45 regions and six land types (1 December 2026: the largest relative difference 0).
+step's ProfitLandUse in all 45 regions and six land types (1 December 2026: the largest relative difference 0); the
+products' attribution on the model's tables and the reference run's prices gives the reference run's PROFITAGR per
+product (2 December 2026).
 
     python tools/build/build_noneu_land_welfare.py [--raw RAW_DIR]
 """
@@ -38,6 +49,42 @@ RAW_ELAS = "results/simini/sim_ini_21730/p_elasLU.parquet"
 RAW_DATA = "results/simini/sim_ini_21730/DATA.parquet"
 RAW_GD = ("results/capmod/res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA/"
           "dataOut.parquet")
+RAW_REF = "results/capmod/res_2_1730greendeal_refdefaulta/dataOut.parquet"
+RAW_HESS = "results/arm/elas_2_1730defaulta/p_hessNQSupp.parquet"
+OUT_ORDER = MKT / "noneu_supply_order.csv"
+OUT_AGR = ROOT / "capri_data" / "validation" / "greendeal_2030" / "noneu_profitagr.csv"
+
+
+def label_order(h: pd.DataFrame) -> list:
+    """The labels of CAPRI's supply Hessian in GAMS's order: GDX records are sorted by the labels' universe positions,
+    so each region's row labels (d2) and each row's column labels (d3) come in that order; their merge (a topological
+    order of the pairs seen, ties by first appearance) is the universe order of the labels used. Raises on a conflict."""
+    import heapq
+    seqs = [list(dict.fromkeys(g.d2)) for _, g in h.groupby("d1", sort=False)]
+    seqs += [list(dict.fromkeys(g.d3)) for _, g in h.groupby(["d1", "d2"], sort=False)]
+    first, succ, indeg = {}, {}, {}
+    for s in seqs:
+        for a in s:
+            if a not in first:
+                first[a] = len(first)
+                succ[a], indeg[a] = set(), 0
+        for a, b in zip(s, s[1:]):
+            if b not in succ[a]:
+                succ[a].add(b)
+                indeg[b] += 1
+    heap = [(first[n], n) for n in first if indeg[n] == 0]
+    heapq.heapify(heap)
+    out = []
+    while heap:
+        _, n = heapq.heappop(heap)
+        out.append(n)
+        for m in succ[n]:
+            indeg[m] -= 1
+            if indeg[m] == 0:
+                heapq.heappush(heap, (first[m], m))
+    if len(out) != len(first):
+        raise ValueError("p_hessNQSupp: the record order is not one label order")
+    return out
 #: CAPRI's luEla (arm/arm_sets.gms l. 378-385): the land types kept (the order of the welfare's loop is
 #: capri_mod/market/welfare.py LU_ELA's)
 LU_ELA = ("FORE", "ARTIF", "OLND", "TCRP", "FODFAL", "FRUN")
@@ -78,8 +125,27 @@ def main():
                         "profit_landuse": [repr(float(v)) for v in p["ProfitLandUse"]]}).sort_values(["rms", "lu"])
     OUT_CHECK.parent.mkdir(parents=True, exist_ok=True)
     chk.to_csv(OUT_CHECK, index=False, lineterminator="\n")
+    # CAPRI's label order of the supply netputs (the welfare loop's order, reports/welfare.gms l. 305)
+    h = pd.read_parquet(raw_file(a.raw, RAW_HESS), columns=["d1", "d2", "d3", "d4"])
+    order = label_order(h[h.d4 == "CAL"])
+    pd.DataFrame({"capri_x": order, "position": range(1, len(order) + 1)}).to_csv(OUT_ORDER, index=False,
+                                                                                  lineterminator="\n")
+    # CAPRI's PROFITAGR and PPRI per product of the regions with market supply functions, the reference and the step
+    nq = read_csv(MKT / "noneu_market_supply_nq.csv", keep_default_na=False)
+    rms_nq = sorted(set(nq.rms))
+    rows = []
+    for run, rel in (("ref", RAW_REF), ("gd", RAW_GD)):
+        g = pd.read_parquet(raw_file(a.raw, rel))
+        g = g[g.d1.isin(rms_nq) & (g.d2 == "") & g.d3.isin(["PROFITAGR", "PPRI"]) & (g.d5 == "2030")]
+        p = g.pivot_table(index=["d1", "d4"], columns="d3", values="value", aggfunc="first").reset_index()
+        p = p[p["PROFITAGR"].notna()] if "PROFITAGR" in p else p.iloc[0:0]
+        rows += [(run, t.d1, t.d4, repr(float(t.PPRI)) if t.PPRI == t.PPRI else "", repr(float(t.PROFITAGR)))
+                 for t in p.itertuples(index=False)]
+    agr = pd.DataFrame(rows, columns=["run", "rms", "capri_x", "ppri", "profitagr"]).sort_values(["run", "rms", "capri_x"])
+    agr.to_csv(OUT_AGR, index=False, lineterminator="\n")
     print(f"{OUT.relative_to(ROOT)}: {out.rms.nunique()} regions, {len(out)} rows; "
-          f"{OUT_CHECK.relative_to(ROOT)}: {len(chk)} rows")
+          f"{OUT_CHECK.relative_to(ROOT)}: {len(chk)} rows; {OUT_ORDER.relative_to(ROOT)}: {len(order)} labels; "
+          f"{OUT_AGR.relative_to(ROOT)}: {len(agr)} rows")
 
 
 if __name__ == "__main__":

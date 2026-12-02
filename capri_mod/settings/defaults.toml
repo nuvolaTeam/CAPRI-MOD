@@ -448,12 +448,15 @@ catch_crop_biofix_area = "capri"
 # shares as CAPRI's runs have them, the data as given (p_winterCoverShare0's values: NUTS2 entries for Austria and a few
 # German regions, member-state entries elsewhere, so most units' row has no crop under winter cover), or "filled", the
 # gaps filled NUTS2 <- member state <- EU027000 (policy/define_greening_limits.gms l. 41-67; grassland, fallow and
-# set-aside at 1), the model's reading until 2 December 2026. CAPRI's fill runs only under its condition
-# (activeGreeningMeasures("ecoSetAside") or, with ghgAbatement, p_ghgTechWinterCov), which its Green Deal step does not
-# meet: the step's own p_winterCoverShare (the raw set's results/permits/res_greendeal_lnds8_..._21730) equals
-# p_winterCoverShare0 in all 160 records, and with it CAPRI's solution holds winterCover_ in all 271 units (the smallest
-# slack 3.3 thousand ha; its supply solves locally optimal, p_INFES modelstat 2), while with the filled shares it would
-# break it in 14 (KNOWN_ISSUES K219, 2 December 2026)
+# set-aside at 1), the model's reading until 2 December 2026. CAPRI fills them (its condition holds in the Green Deal
+# reference: ghgAbatement on, p_ghgTechWinterCov 1), but with the winter cover option on the carbon balance's include
+# of envind/cover_crops.gms re-reads dat/policy/wintercovershare.gms, which ends with p_wintercovershare =
+# p_wintercovershare0, so the simulation takes the data as given (capri_mod/supply/abatement.py _wcs_col): the step's
+# own p_winterCoverShare (the raw set's results/permits/res_greendeal_lnds8_..._21730) equals p_winterCoverShare0 in
+# all 160 records, and with it CAPRI's solution holds winterCover_ in all 271 units (the smallest slack 3.3 thousand ha;
+# its supply solves locally optimal, p_INFES modelstat 2), while with the filled shares it would break it in 14
+# (KNOWN_ISSUES K219, 2 December 2026). A question for the CAPRI team whether the reset is intended (the fill's own
+# comment says the completion is needed for the catch crops)
 winter_cover_share = "capri"
 # Green Deal organic and pesticide targets: CAPRI's regional input changes (define_inputs.gms l. 66-73).
 # CAPRI-ERROR-FIX. conventional_io.gms l. 361 sets scenAugmentsTechChange off at compile time, after organic_io.gms

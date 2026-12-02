@@ -9,7 +9,7 @@ The data sourcing registry's log of checks, fixes and decisions (201 entries, mo
 [KNOWN_ISSUES_REGISTRY_LOG.md](dev/KNOWN_ISSUES_REGISTRY_LOG.md), verbatim, with the triage of its open entries against
 the code: they became K92-K96, joined K73, K80, K91, or were closed or historical.
 
-## Open (20)
+## Open (22)
 
 | # | Issue | Status |
 |---|---|---|
@@ -33,6 +33,8 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K233](#k233) | The fertiliser options' 2030 baseline shares in CAPRI's form against CAPRI's own reference: PT30's inhibitor on mineral N stays at 0 (CAPRI's at its bound, 0.588), NL41's inhibitor on manure at 0 (0.107), ES13's moves to 0.027 (0); timing on manure above CAPRI's in BG02, ES12, RO01 | open (30 November 2026) |
 | [K235](#k235) | The tillage options (and DEP-8's ini-run options) calibrated with the model's own marginal value at the initial share: CAPRI's ini-run numbers (costsaving0) to be ported | open: the tillage options in CAPRI's form by default (30 November 2026); the ammonia options in CAPRI's form (Subs0 + the marginal value at every initial share, the shares out of the fit) with the model's own marginal; the buffer strips and landscape features in CAPRI's form (2 December 2026); CAPRI's numbers, the winter cover and RedFert to do |
 | [K236](#k236) | The legume share and the urea substitution at the 2030 baseline in CAPRI's form: the legume share at 0 in PT300000 (CAPRI's ini run 1); the urea substitution not comparable with CAPRI's ini run (its costs set to 1e-10 there, ammo_tech.gms l. 2825-2832) | open (30 November 2026) |
+| [K241](#k241) | The standalone inner fertiliser model's need weights (InnerFertDist.base_need_weight) take each crop group's need as its prior per ha x the group's area: wrong for a group whose composition moves (OAFC with the fallow); CAPRI's NUTNED_ sums the group's crops' own needs | open, no effect in the 2030 runs (the regional NLP and the accounts take each crop's own need); a trap for standalone checks |
+| [K242](#k242) | The farms' profit per product of the non-EU market regions (ProfitAgr per netput, DEP-43's attribution): CAPRI's 2030 reference run reproduced in all 45 regions (1,582 cells within 4.6e-6), its Green Deal step not (median 0.27%, up to 8.7%; the land rows exact); Switzerland's raw milk 2.1% | open: needs the step's own report data (toWelfare.gdx, CAPRI's scratch folder); the model's total ProfitAgr unchanged |
 
 ## Resolved (219)
 
@@ -4729,6 +4731,56 @@ pesticide_items.py).
 Tests: capri_mod/tests/test_pesti_supply.py (the loader's codes; the mean technology in the spec),
 capri_mod/tests/test_pesticide_income.py (PLAP out of a crop without module terms).
 
+<a id="k242"></a>
+### K242: the farms' profit per product of the non-EU regions reproduces CAPRI's reference run, not its Green Deal step (found 2 December 2026)
+
+Since 2 December 2026 the market's welfare report attributes the farms' profit of the market regions without supply
+models to CAPRI's netputs (p_welfareRes(RMS, "ProfitAgr", XX1), reports/welfare.gms l. 289-339: the prices shifted
+one after the other in CAPRI's label order, capri_data/2017/market/noneu_supply_order.csv; capri_mod/market/welfare.py
+_welfare_agr_xx1; MarketEquilibrium.welfare_products, added to the run's welfare_products table; register DEP-43).
+On the model's tables (the market supply Hessian of noneu_market_supply_nq.csv, the constants by arm/cal_cnst_terms.gms,
+the calibration point's production, land and rents) and CAPRI's prices it gives CAPRI's 2030 reference run of the
+Green Deal group (res_2_1730greendeal_refdefaulta) in all 45 regions without a supply model in CAPRI: 1,582 product
+and land-type cells, the largest relative difference 4.6e-6, the median 9e-9
+(capri_mod/tests/test_noneu_land_welfare.py, two tests: the equations and the run's report). CAPRI's Green Deal step
+(res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA) is not reproduced the same way: the
+products' values are off by a median 0.27% and up to 8.7% (AFR_LDC sugar; pork in several regions), its land rows
+exactly. The prices at TRD are CAPRI's calibration prices in both runs (the land rows carry the cross terms with
+every product after them; the market data file's copy of DATA at TRD, chk_market_data_greendeal_greendeal_scenarios,
+uploaded 10 November, equals CAL). What differs in the step is not in the material held: its production at TRD as the
+report read it (saved before the simulation loop, capmod.gms l. 1340 and 1557) or the prices its report used against
+its dataOut. Knowledge base: plans/dep43/PRODUCTS_ATTRIBUTION_2026-12-02.md, gate_agr_diff.py.
+
+Not covered: CAPRI's regions with supply models (Norway, the UK, Turkey, the Western Balkans), whose profit CAPRI takes
+from their supply models (welfare.gms l. 360-380; the model has their market functions only, registered); FEDE, the
+last of the order, whose row's own diagonal is not in the model's tables (its term is ProfitFeed's in the model,
+registered); Switzerland's raw milk (2.1%): CAPRI's PS_CAL adds the milk's support (PSEd + PSEi + AREP (1 - DECP)),
+which noneu_market_supply_nq.csv does not carry.
+
+- **Effect:** the report per product only; the model's total ProfitAgr is unchanged (its own integrals and the land
+  rows, DEP-43).
+- **Status:** open. Would settle it: the Green Deal step's toWelfare.gdx (CAPRI's scratch folder, output\temp\1 in
+  the project lead's runs, written at the reporting stage) or a rerun of the step.
+
+<a id="k241"></a>
+### K241: the standalone inner fertiliser model weights a crop group's need by its prior per hectare (found 2 December 2026)
+
+Found while checking AT330000's residue pool in the Green Deal step (K219; scratchpad fdgd/check.py, knowledge base
+plans/k219/K219_2026-12-01.md). capri_mod/fert/inner_fert_dist.py InnerFertDist.base_need_weight gives each crop group
+(NGRP) the need e_M x mine + e_E x excr + e_C x cres per hectare of the group's prior (CAPRI's base allocation) times
+the group's area and a need factor. CAPRI's need side is NUTNED_ (supply/supply_model.gms l. 1095), the sum over the
+group's crops (CACT_TO_NGRP) of each crop's level times its own need, so a group's need per hectare moves with its
+composition. The two agree at the reference composition; they part when a group's crops move against each other (OAFC
+with the fallow in a Green Deal step: the fallow's low need is weighted at the group's prior per hectare).
+
+Effect: none in the 2030 runs. The regional NLP solves the allocation with each crop's own need (the coupled
+fertiliser distribution, supply_result.fert_dist_model), and the accounts take it from there; the standalone path runs
+only where the NLP gives no allocation (capri_mod/environmental/environmental_module.py l. 544-563) and for the caps'
+base, at the reference composition. It is a trap for a standalone check at a scenario point: such a check should give
+the groups CAPRI's own need (nutNed_rhs of reports/fert_dist_results.gms l. 117) rather than base_need_weight's.
+Left as it is: a change would move no run's result and the fix (each crop's own need on the standalone path) belongs
+with the next use of that path.
+
 <a id="k240"></a>
 ### K240: An IPOPT library with OpenMP left the starting process on one thread in its first regional pass and in the market's solves (found and fixed 1 December 2026)
 
@@ -5423,9 +5475,14 @@ the model's a feasible one. Kept CAPRI's form; a question for the CAPRI team (th
 
 2 December 2026, 13:40 (corrected): that finding was a misreading, withdrawn with register FIX-18 and the Bonn question
 A12. CAPRI's step is not infeasible there (raw set p_INFES of res_2_1730greendeal_lnds8_..._defaultA: every supply
-solve locally optimal, modelstat 2), and the check had filled the winter cover shares. CAPRI fills them only under
-activeGreeningMeasures("ecoSetAside") or, with ghgAbatement, p_ghgTechWinterCov (define_greening_limits.gms l. 41-43),
-which its Green Deal step does not meet: the step's own p_winterCoverShare (results/permits/res_greendeal_lnds8_..._21730)
+solve locally optimal, modelstat 2), and the check had filled the winter cover shares. CAPRI fills them
+(define_greening_limits.gms l. 38-67, under activeGreeningMeasures("ecoSetAside") or, with ghgAbatement,
+p_ghgTechWinterCov, which the Green Deal reference meets: refpol_endotech_all_sup.gms l. 36, 162-163), but with
+%ghgTechWinterCov% 1 the carbon balance (reports/calc_cbalance.gms l. 601-605, capmod.gms l. 1123) includes
+envind/cover_crops.gms, which re-reads dat/policy/wintercovershare.gms (l. 19; its guard at l. 18 commented out), and
+that file ends with p_wintercovershare = p_wintercovershare0: the simulation takes the data as given (corrected 2
+December 2026, 14:41; at 13:40 the fill's condition was written as not met). The step's own p_winterCoverShare
+(results/permits/res_greendeal_lnds8_..._21730)
 equals p_winterCoverShare0 in all 160 records (no grassland share; AT340000 only SWHE, RYEM, BARL), and with it the
 step's solution holds winterCover_ in all 271 units, binding in none (the smallest slack 3.3 thousand ha). The model's
 row took the filled shares (winter_cover_share.csv share), so in AT340000 its grassland paid 2,194 EUR per ha to a row
@@ -6321,7 +6378,8 @@ docs/dev/EQUATION_REFACTOR_HANDOFF.md section 8). The refactor fixed none of the
   2030 reference's per-head shares with the options applied afterwards (the porting differences below), so the two
   accounts start from different CAPRI runs.
 - **Porting differences** (the inventory's notes; K186 for catcMiti_ and winterCover_): catcMiti_ on the base UAA,
-  winterCover_'s max(); the land rows' max(), the land market's regularisation and base-use equalities, e_artoBal's
+  winterCover_'s max() (inert since 2 December 2026 with CAPRI's winter cover shares, supply.winter_cover_share
+  "capri": the base point holds the row in every EU unit, the smallest slack 3.6 thousand ha; register DEP-25); the land rows' max(), the land market's regularisation and base-use equalities, e_artoBal's
   total, ARTIF held at its level; e_setaLandscape written at a zero floor, permGrasGreening_'s tolerance and its
   duplicate; the yield factors on removal, residues and fixation, e_GASRUNANI's share without the options, the catch
   crops' BioFix missing in the leaching's input shares; the fixed feeds outside FEED_ELAS, FEDUSE_ without the straw and

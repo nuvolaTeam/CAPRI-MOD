@@ -226,16 +226,23 @@ class ResultTablesBlock:
             warnings.warn(f"eaa_ms: the member states' accounts at producer prices could not be computed ({exc!r})")
             return None
 
-    def _welfare_products(self, supply_results, feop, welfare_supply):
+    def _welfare_products(self, supply_results, feop, welfare_supply, market_rows=None):
         """The farms' profit and the domestic support per member state and market product at the solution, with the
         product aggregates and the market and world regions' rows (capri_mod/income/welfare_products.py,
-        eaa_aggregates.py welfare_aggregates; EUR million), or None where they could not be computed (warned)."""
+        eaa_aggregates.py welfare_aggregates; EUR million), or None where they could not be computed (warned).
+        market_rows: the farms' profit per product of the market regions without supply models (MarketEquilibrium.
+        welfare_products, reports/welfare.gms l. 289-339), added before the aggregates (CAPRI's p_welfareRes holds
+        both, l. 897 sums the products of every region)."""
         try:
             from capri_mod.income.welfare_products import welfare_by_product
             rents = (welfare_supply["RENT"].to_dict() if welfare_supply is not None and "RENT" in welfare_supply
                      else None)
             from capri_mod.income.eaa_aggregates import welfare_aggregates
             t = welfare_by_product(supply_results, feop, rents)
+            if market_rows is not None and len(market_rows):
+                m = market_rows.reindex(columns=t.columns if len(t.columns) else market_rows.columns)
+                m.index = m.index.set_names(["member_state", "product"])
+                t = pd.concat([t, m])
             return welfare_aggregates(t) if len(t) else None
         except Exception as exc:
             warnings.warn(f"welfare_products: the profit and support per product could not be computed ({exc!r})")

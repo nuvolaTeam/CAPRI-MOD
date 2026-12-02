@@ -1140,6 +1140,7 @@ INSERT INTO code_data_status VALUES
   ('capri_mod/market/supply.py', 'SupplyMixin.supply_response', 0.2, 'numerical', 'keep', NULL, 'floor of the last-seen price ratio in the supply anticipation'),
   ('capri_mod/market/supply_system_ad.py', 'supply_system', 0.2, 'numerical', 'keep', NULL, 'floor of the last-seen price ratio in the supply anticipation, as SupplyMixin.supply_response (the market system''s supply side)'),
   ('capri_mod/market/supply_system_ad.py', 'prod_fudge', 1.5, 'technical', 'keep', NULL, 'threshold between the integer mode codes 1 and 2 of a market supply cell (CAPRI''s ProdFudge_ or the raw row)'),
+  ('capri_mod/market/equations/welfare.py', 'p_welfareRes_ProfitAgr_XX1', -0.001, 'capri', 'keep', 'gams/reports/welfare.gms l. 339', 'CAPRI''s number in its statement, as written there (the trend point''s value of a netput in EUR million, with a minus sign for the land types and FEDE: 0.001 $ XX(XX1) - 0.001 $ (not XX(XX1)))'),
   ('capri_mod/market/equations/welfare.py', 'PS_Y', 0.05, 'numerical', 'keep', NULL, 'consumer price floor at 5% of base, as in gl_food_ratio'),
   ('capri_mod/coupling/result_tables.py', '_labour_table', 2030.0, 'technical', 'keep', NULL, 'market-year switch choosing the 2030 labour columns'),
   ('capri_mod/coupling/result_tables.py', '_set_aside_table', 2030.0, 'technical', 'keep', NULL, 'market-year switch choosing the 2030 set-aside columns'),

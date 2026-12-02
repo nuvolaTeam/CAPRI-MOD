@@ -42146,11 +42146,14 @@
    "read_by": {
     "model": [
      "capri_mod/market/inputs.py",
-     "capri_mod/market/supply_fixings.py"
+     "capri_mod/market/supply_fixings.py",
+     "capri_mod/market/welfare.py"
     ],
     "builders": [],
     "checks": [],
-    "tests": []
+    "tests": [
+     "capri_mod/tests/test_noneu_land_welfare.py"
+    ]
    }
   },
   "noneu_market_supply_nq": {
@@ -42318,6 +42321,62 @@
      "capri_mod/tests/test_capri.py",
      "capri_mod/tests/test_market_layers.py"
     ]
+   }
+  },
+  "noneu_supply_order": {
+   "file": "capri_data/2017/market/noneu_supply_order.csv",
+   "declared_in": "20_market_2017.sql",
+   "layout": [],
+   "comment": "CAPRI's label order of its market supply netputs (GAMS's universe order: the record order of p_hessNQSupp in elas_2_1730defaulta on the raw set), the order of reports/welfare.gms's LOOP over XX1 that attributes the farms' profit of the market regions to the netputs (tools/build/build_noneu_land_welfare.py; register DEP-43)",
+   "columns": [
+    {
+     "name": "capri_x",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "position",
+     "type": "INTEGER",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "capri_x"
+   ],
+   "unique": [
+    [
+     "position"
+    ]
+   ],
+   "foreign_keys": [],
+   "checks": [
+    "(\"position\" > 0)"
+   ],
+   "units": [
+    {
+     "item": "position",
+     "unit": "U_1unit",
+     "status": "capri",
+     "basis": "the label's position in CAPRI's universe order (1 the first)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_noneu_land_welfare (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/market/inputs.py",
+     "capri_mod/market/welfare.py"
+    ],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
    }
   },
   "nutrient_coefs_regional": {
@@ -76685,6 +76744,80 @@
     ]
    }
   },
+  "val_noneu_profitagr": {
+   "file": "capri_data/validation/greendeal_2030/noneu_profitagr.csv",
+   "declared_in": "31_validation.sql",
+   "layout": [],
+   "comment": "CAPRI's 2030 reference of the Green Deal group (res_2_1730greendeal_refdefaulta, run ref) and its Green Deal step (res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA, run gd), dataOut on the raw set: the producer price (the rent for the land types) and the farms' profit per product, aggregate and land type of the non-EU market regions, the check of the welfare's attribution (tools/build/build_noneu_land_welfare.py; capri_mod/tests/test_noneu_land_welfare.py)",
+   "columns": [
+    {
+     "name": "run",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "rms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "capri_x",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "ppri",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "profitagr",
+     "type": "DOUBLE",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "run",
+    "rms",
+    "capri_x"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "(run IN ('ref', 'gd'))"
+   ],
+   "units": [
+    {
+     "item": "ppri",
+     "unit": "U_EuPerTon",
+     "status": "capri",
+     "basis": "CAPRI dataOut PPRI, 2030 money (EUR per ha for the land types)"
+    },
+    {
+     "item": "profitagr",
+     "unit": "U_MioEur",
+     "status": "capri",
+     "basis": "CAPRI dataOut PROFITAGR"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_noneu_land_welfare (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_noneu_land_welfare.py"
+    ]
+   }
+  },
   "variable_costs": {
    "file": "capri_data/2017/supply/variable_costs.csv",
    "declared_in": "10_supply_2017.sql",
@@ -78240,7 +78373,7 @@
   }
  ],
  "code_data": {
-  "capri/keep": 1173,
+  "capri/keep": 1174,
   "capri-mod/check": 2,
   "capri-mod/keep": 1,
   "literature/keep": 11,

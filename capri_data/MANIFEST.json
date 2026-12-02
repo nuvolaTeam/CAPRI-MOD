@@ -2281,7 +2281,8 @@
    "units": "U_1000t, U_1unit",
    "read_by_model": [
     "capri_mod/market/inputs.py",
-    "capri_mod/market/supply_fixings.py"
+    "capri_mod/market/supply_fixings.py",
+    "capri_mod/market/welfare.py"
    ],
    "origin": {
     "nature": "capri",
@@ -2310,6 +2311,25 @@
     "builder": "build_noneu_market_supply_nq"
    },
    "catalogue_note": "CAPRI's market supply functions (ProdNQ_) of the non-EU market regions with their cross-price terms (tools/build/build_noneu_market_supply_nq.py; K54-3, market step D); the land demand rows and rent columns TCRP, FODFAL, FRUN are the land market's (noneu_land_market.csv) (not re-checked)"
+  },
+  "capri_data/2017/market/noneu_supply_order.csv": {
+   "description": "CAPRI's label order of its market supply netputs (GAMS's universe order: the record order of p_hessNQSupp in elas_2_1730defaulta on the raw set), the order of reports/welfare.gms's LOOP over XX1 that attributes the farms' profit of the market regions to the netputs (tools/build/build_noneu_land_welfare.py; register DEP-43)",
+   "kind": "calibrated",
+   "vintage": "2030 calibration point",
+   "domain": "market",
+   "status": "live",
+   "rows": 52,
+   "columns": 2,
+   "units": "U_1unit",
+   "read_by_model": [
+    "capri_mod/market/inputs.py",
+    "capri_mod/market/welfare.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_noneu_land_welfare (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's label order of the market supply netputs (GAMS's universe order, the record order of its 2030 supply Hessian), the order of the welfare's attribution of the farms' profit (not re-checked)"
   },
   "capri_data/2017/market/policy_blocks.csv": {
    "description": "Each model market region's CAPRI policy block (codes/capri/RM_TO_RMTP.csv; the EU's two market regions in block EU) (tools/build/build_bilateral_market.py build_border_measures).",
@@ -14056,6 +14076,21 @@
     "builder": "build_noneu_land_welfare (not in the trace yet)"
    },
    "catalogue_note": "CAPRI's Green Deal step: the rents and the land owners' surplus per non-EU market region and land type, the check of the welfare's land owners (not re-checked)"
+  },
+  "capri_data/validation/greendeal_2030/noneu_profitagr.csv": {
+   "description": "CAPRI's 2030 reference of the Green Deal group (res_2_1730greendeal_refdefaulta, run ref) and its Green Deal step (res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA, run gd), dataOut on the raw set: the producer price (the rent for the land types) and the farms' profit per product, aggregate and land type of the non-EU market regions, the check of the welfare's attribution (tools/build/build_noneu_land_welfare.py; capri_mod/tests/test_noneu_land_welfare.py)",
+   "kind": "validation",
+   "vintage": "2030",
+   "domain": "validation",
+   "status": "validation",
+   "rows": 5038,
+   "columns": 5,
+   "units": "U_EuPerTon, U_MioEur",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_noneu_land_welfare (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's 2030 reference of the Green Deal group and its Green Deal step: the producer price and the farms' profit per product of the non-EU market regions (dataOut PPRI, PROFITAGR) (not re-checked)"
   },
   "capri_data/validation/lulucf_market_2030/capri_ref_lulucf_market.csv": {
    "description": "CAPRI's 2030 reference (res_2_1730greendeal_refdefaulta, dataOut of the raw set) for its 45 market regions without supply models: LEVL of the land classes, the land types GRAS, ARAC, FRUN and the 36 transitions, GROF of the LULUCF gases and GLUC (tools/build/build_lulucf_market_validation.py; the check of capri_mod/market/lulucf.py)",
