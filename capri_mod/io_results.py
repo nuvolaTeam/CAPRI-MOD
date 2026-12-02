@@ -463,6 +463,8 @@ def to_long(results: dict, point: str) -> pd.DataFrame:
         for f, x in vars(mkt).items():
             if f in ("converged", "iterations"):
                 continue                       # in the run's metadata
+            if f == "welfare_products":
+                continue                       # the run's welfare_products table holds them (result_tables.py)
             if f in _MARKET_TABLES and x is not None:
                 for (reg, com), val in ((pc[:2], val) for pc, val in _leaves(x)):
                     add((point, "market", str(reg), "", f, str(com), val))
