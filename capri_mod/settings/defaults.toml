@@ -24,9 +24,7 @@ log_file = ""
 # scripts write it beside their output). Not CAPRI's: CAPRI keeps its step report in cur_step.gdx
 step_report = ""
 # CAPRI's manure trade between regions (GUI "New Manure Trade Module", manureTradeNew; star 3.0 GUI default on).
-# A scenario may set its own (PolicyScenario.manure_trade); it then holds for the scenario and its baseline. Set
-# explicitly for the run (a settings file, --set) it wins over every scenario's (capri_mod/model.py run_choice; the
-# project lead, 2 December 2026: "the run setting always win over a scenario, because is a global one")
+# A scenario may set its own (PolicyScenario.manure_trade); it then holds for the scenario and its baseline.
 manure_trade = true
 # base year of the data (only capri_data/2017 exists; 2030 runs go through the projection layer)
 base_year = "2017"
@@ -498,9 +496,9 @@ greendeal_plap_mix_capri_step = true
 # December 2026 (the project lead: "keep it off as a scenario setting but on as default"), as CAPRI's 2030 reference and
 # its PMP calibration ran; the module applies where its calibration exists (the 2030 market year, CAPRI's two
 # technologies, pesticide_par_2030.csv) and is off elsewhere, said in the run log. A scenario's pest_disagg (the
-# scenario folder, PolicyScenario.pest_disagg) holds for its run and its baseline, unless the run sets pest_disagg
-# explicitly (a settings file, --set: it wins over every scenario's, capri_mod/model.py run_choice; the default does
-# not); the Green Deal group's is "none", as
+# scenario folder, PolicyScenario.pest_disagg) holds for its run and its baseline and wins over this setting (the project
+# lead, 2 December 2026: the scenario first, as manure_trade and biofuel_markets; for one run run_f2f_2030.py
+# --pest-disagg); the Green Deal group's is "none", as
 # CAPRI's own Green Deal step ran (PLAP, no pesticide rows: DEP-51's two switches above then move its plant protection
 # to that step's). With the applications exogenous the module leaves the baseline unchanged (checked in Denmark,
 # PESTICIDE_P4_PLAN.md P7; the EU's in the cloud job of 2 December 2026)
@@ -642,8 +640,7 @@ hessian_method = "capri"
 # this size are dropped
 hessian_min_supply_kt = 1e-6
 hessian_entry_floor = 1e-9
-# CAPRI's endogenous biofuel markets (BIOF_M; star 3.0 GUI default on); a scenario may set its own; set explicitly for
-# the run it wins over every scenario's (capri_mod/model.py run_choice)
+# CAPRI's endogenous biofuel markets (BIOF_M; star 3.0 GUI default on); a scenario may set its own
 biofuel_markets = true
 # (eu_blocks was removed on 3 November 2026: the EU is always CAPRI's two market regions A_EU_WEST and A_EU_EAST,
 # the model's EU_WEST and EU_EAST, aggregation/defaultA.agg; "EU27" stays in the reports, the sum of the two)

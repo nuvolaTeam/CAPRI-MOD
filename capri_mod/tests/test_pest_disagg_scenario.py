@@ -67,30 +67,3 @@ def test_a_regional_model_keeps_the_module_it_was_built_with():
     p = RegionalParameters()
     p.pest_disagg = "agg5"
     assert p.pest_disagg == "agg5"
-
-
-def test_the_runs_explicit_setting_wins_over_the_scenarios():
-    """model.run_choice (the project lead, 2 December 2026: "the run setting always win over a scenario, because is a
-    global one"): an explicit setting of the run (a settings file, --set, an override; Settings.explicit, also at the
-    default's value) wins over the call's and the scenario's value; without it the call's, then the scenario's, then
-    the default. The explicit keys survive a pickle (the forked workers' copies) and are listed in the saved file."""
-    import pickle
-    from capri_mod import settings as S
-    from capri_mod.model import run_choice
-    d = S.defaults()
-    assert not d.explicit("supply.pest_disagg")
-    with pytest.raises(S.SettingsError):
-        d.explicit("supply.no_such_key")
-    with S.override({"run.verbosity": S.current().get("run.verbosity")}):    # another key: not explicit here
-        assert run_choice("supply.pest_disagg", None, "none") == "none"       # the scenario's over the default
-        assert run_choice("supply.pest_disagg", "agg5", "none") == "agg5"     # the call's over the scenario's
-        assert run_choice("supply.pest_disagg") == "agg5"                     # the default
-    with S.override({"supply.pest_disagg": "agg5"}) as s:                    # explicit at the default's value
-        assert s.explicit("supply.pest_disagg")
-        assert run_choice("supply.pest_disagg", None, "none") == "agg5"
-        assert run_choice("supply.pest_disagg", "none", "none") == "agg5"
-        assert pickle.loads(pickle.dumps(s)).explicit("supply.pest_disagg")
-        assert "# set explicitly for the run: supply.pest_disagg" in s.to_toml()
-    with S.override({"run.manure_trade": False}):
-        assert run_choice("run.manure_trade", None, True) is False
-    assert run_choice("run.manure_trade", None, True) is True
