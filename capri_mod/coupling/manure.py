@@ -55,6 +55,16 @@ class ManureBlock:
         if w != "N":
             self.res.pool_worst_key = f"{worst_key[w]}:{w}"
 
+    def _attach_pool_plan(self, supply_results) -> None:
+        """CAPRI's MTRADE of NITF is the manure N market's plan, v_manureExports.L - v_manureImports.L after the market's
+        solve (reports/calc_nbalance.gms l. 175), not the supply models' trade: each region's plan of the N market's last
+        clearing (outer_loop.manure_pool_form "capri") goes to its supply result as manure_trade_plan, which the accounts
+        report as n_manure_net_export (EnvironmentalModule); the regions' own trade stays in manure_trade."""
+        plan = (getattr(self.sv, "pool_state", None) or {}).get("_plan_reg") or {}
+        for reg, res in (supply_results or {}).items():
+            if reg in plan:
+                res.manure_trade_plan = tuple(plan[reg])
+
     def _clear_pool(self, prod: str = "N") -> None:
         """Clear one of CAPRI's manure markets (prod N, P or K) on the regions' EXACT schedules.
 
@@ -489,7 +499,12 @@ class ManureBlock:
             for t, (a_, b_, cc) in enumerate(arcs):
                 ship[a_] += xs[2 * nr + t]; ship[b_] -= xs[2 * nr + t]
         self.res.pool_worst_key = ""
-        return ok, pnew, ship, status, {"_pshw": pshw_h, "_clear_x": [float(v) for v in xs] if ok else hist.get("_clear_x")}
+        # the market's plan per region (v_manureExports, v_manureImports: the deviations from the base trade), CAPRI's
+        # MTRADE in its reports (reports/calc_nbalance.gms l. 175, read after the market's solve; _attach_pool_plan)
+        plan_reg = ({r_["reg"]: (float(xs[q]), float(xs[nr + q])) for q, r_ in enumerate(crec)} if ok
+                    else hist.get("_plan_reg"))
+        return ok, pnew, ship, status, {"_pshw": pshw_h, "_clear_x": [float(v) for v in xs] if ok else hist.get("_clear_x"),
+                                        "_plan_reg": plan_reg}
 
     def _pool_market_nlp(self, keys, crec, reg_terms, arcs, arc_cost, lo, up, x0, x_prev=None, wedge=None,
                          arc_lo=None):

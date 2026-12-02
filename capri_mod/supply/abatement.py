@@ -11,6 +11,15 @@ from capri_mod.supply.equations.ghgmiti import (
     p_ghgMiti_pmpParsqr, p_ghgMiti_pmpParsqr_saving, p_ghgMiti_QEmitt_NITR_INH)
 
 
+def till_n2o_terms(form, ghg_abatement) -> tuple:
+    """(current, base): whether GASTOTNETF_'s tillage term (supply_model.gms l. 3392-3393: - sum over ConsTill and NoTill
+    of othImpact N2OSYN x v_Miti) counts at the options' shares in the solve and in its base (supply.till_n2o_form,
+    register DEP-52). "capri_step", CAPRI's: its Green Deal step (%ghgAbatement% on) has the term at the shares, its 2030
+    reference (off) none, so the base none and the solve only with the scenario's ghgAbatement on; "initial_shares",
+    the term from the initial shares in the base and the scenario (the model's form of 21 November 2026)."""
+    return (bool(ghg_abatement), False) if str(form) == "capri_step" else (True, True)
+
+
 def urea_cost_money(year) -> float:
     """The factor on the urea substitution's cost and its calibrated terms (urea_subst_option.csv, the base year's
     money): 1, the real cost in every year (register FIX-17: CAPRI leaves the cost in the base year's money next to the
@@ -96,8 +105,9 @@ class AbatementBlock:
         "biofix", "row", "rhs"}), or None (switch off, outside the EU without winterCovInAllRmssup, no data). UAAR: the region's base crop area
         (CAPRI's data UAAR, fixed); lb: the Farm-to-Fork requirement's share (e_minCoverCrops), set by the caller in
         the simulation; the winterCover_ row: sum_c winter cover share_c x crop_c + m x UAAR <= UAAR + fallow floor
-        (supply_model.gms l. 1979-1992), its right-hand side at least the base point's (REGISTERED: CAPRI's MaxShare
-        is from CAPRI's crop levels, the row from the model's)."""
+        (supply_model.gms l. 1979-1992), CAPRI's right-hand side; with the filled shares (supply.winter_cover_share
+        "filled") at least the base point's (register DEP-25: with CAPRI's shares the base point holds the row in all
+        215 EU units, 2 December 2026; with the filled ones it did not in 97)."""
         if not is_eu(self.data.region_id):
             # CAPRI's %winterCovInAllRmssup% (cover_crops.gms): outside the EU only with it on (the run's endotech
             # settings; until 4 November 2026 never, SUPPLY_NONEU_DESIGN section 4)
@@ -125,7 +135,9 @@ class AbatementBlock:
         row = [(j, float(wcs.at[a, _wc] or 0.0)) for j, a in enumerate(self.acts)
                if a in wcs.index and float(wcs.at[a, _wc] or 0.0) > 0]
         cov0 = sum(float(base.get(self.acts[j], 0.0) or 0.0) * s for j, s in row)
-        rhs = max(uaa + float(getattr(self.ev, "fall_floor", 0.0) or 0.0), cov0 + m0 * uaa)
+        rhs = uaa + float(getattr(self.ev, "fall_floor", 0.0) or 0.0)
+        if _wc != "share0":
+            rhs = max(rhs, cov0 + m0 * uaa)
         # the upper bound CAPRI's MaxShare (supply/set_miti_bounds.gms l. 30-34; K74, 29 October 2026: was
         # max(MaxShare, IniShare), the same in every unit, none has its initial share above the maximum)
         return {"uaa": uaa, "m0": m0, "lb": 0.0, "ub": float(opt.at[reg, "max_share"]),
@@ -141,7 +153,9 @@ class AbatementBlock:
         v_Miti(cropMiti, tech, CO2SEQ) of the tillage area (the levels of the tillage crops, CAPRI's CFACTOR_ARAB, whose
         DATA(ru, crop, TILLSET, Y) is 1, l. 324), between 0 and MaxShare (1); the cost per ha of tillage area
         costParLin, pmpParLin and pmpParSqr (l. 401-402, 605-849); NoTill's othImpact on the N2O of mineral N
-        (l. 579-582)."""
+        (l. 579-582), counted as till_n2o_terms has it ("n2o_terms", also ev.till_n2o_terms for the accounts)."""
+        self.ev.till_n2o_terms = till_n2o_terms(_settings().get("supply.till_n2o_form"),
+                                                getattr(self.ev, "ghg_abatement", False))
         if not is_eu(self.data.region_id):
             return None
         act_ = active_technologies()
@@ -161,7 +175,7 @@ class AbatementBlock:
                           "subs0": float(r.subs0), "n2osyn": float(r.n2osyn),
                           # LEACHN_'s second factor (GWPN2OLEA_ rows, supply.ghg_tax_form "capri_rows")
                           "no3slea": float(r.no3slea), "no3mlea": float(r.no3mlea)})
-        return {"cols": cols, "techs": techs} if techs else None
+        return {"cols": cols, "techs": techs, "n2o_terms": tuple(self.ev.till_n2o_terms)} if techs else None
 
     def _buff_spec(self):
         """CAPRI's buffer strips along water courses of this region for the NLP form (envind/bufferStrips.gms; the table

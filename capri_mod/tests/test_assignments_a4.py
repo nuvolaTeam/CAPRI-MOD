@@ -80,6 +80,9 @@ def test_the_bounds_the_ces_and_the_dampening():
     assert lo.tolist() == [0.5e-5, 200.0 * 1e-5] and up.tolist() == [1000.0, 200000.0]
     lo, up = SV.v_marketPrice_bounds(np.array([True, False]), np.array([1.0, 0.7]), 0.1, 10.0)
     assert lo.tolist() == [0.1, 0.7] and up.tolist() == [10.0, 0.7]
+    # the young-animal prices (l. 536-537; register DEP-26): -+|level + 10| x 10 x 10, CAPRI's start level 1
+    lo, up = SV.v_marketPrice_yani_bounds(np.array([1.0, -15.0]), 10.0)
+    assert lo.tolist() == [-1100.0, -500.0] and up.tolist() == [1100.0, 500.0]
     assert math.isclose(BF.p_dpCESBiof(30.0, 100.0, 200.0, 250.0, 0.5), 0.3 * (0.8 ** 0.5), rel_tol=1e-15)
     e = p_pmpQuadTechn_dampening(np.array([2.0, 10.0, 100.0]), 4.5, 8.0)
     assert e[0] == 2.0 and e[1] == min(8.0, math.sqrt(10.0) + 4.5 - math.sqrt(4.5)) and e[2] == 8.0
@@ -89,3 +92,15 @@ def test_the_manure_market_statements():
     assert MM.p_itemsInIters_PSHW(0.3, True, 0.2, 0.1) == 0.3
     assert MM.p_itemsInIters_PSHW(None, True, 0.2, 0.1) == 0.2 and MM.p_itemsInIters_PSHW(None, False, 0.2, 0.1) == 0.1
     assert MM.p_mTradeReport_losf(12.0, 10.0) == 2.0
+
+
+def test_the_young_animal_markets_take_capris_price_bounds():
+    """young_animals.price_bounds "capri" (the default; register DEP-26): each young-animal market's price ratio within
+    CAPRI's bounds at its start level 1 (CAPRI's Data_CAL PMRK of the young animals), -1100 to 1100; "ratio_bounds" the
+    fixed pair young_animals.ratio_bounds."""
+    from capri_mod.model import CAPRIModel
+    from capri_mod.settings import override
+    m = CAPRIModel.__new__(CAPRIModel)
+    assert m._yani_price_bounds() == (-1100.0, 1100.0)
+    with override({"young_animals.price_bounds": "ratio_bounds"}):
+        assert m._yani_price_bounds() == (-50.0, 50.0)

@@ -1020,7 +1020,7 @@ class SupplyMixin(MarketStateMixin):
         res0, J, _ = f(z, n_now, ref, dP, ex, z)
         # the clearing prices: linear in dr, least squares where H_YY is singular (as before the young-animal markets moved to CasADi)
         dr = np.linalg.lstsq(np.asarray(J, float), -np.asarray(res0, float).ravel(), rcond=None)[0]
-        lo, hi = st.get("bounds", (-50.0, 50.0))
+        lo, hi = st["bounds"]                                # CAPRI's bounds (YoungAnimalBlock._yani_price_bounds)
         r = np.clip(r_seen + dr, lo, hi)
         self.ev.setdefault("yani_market_now", {})[reg] = dict(zip(goods, (float(v) for v in r)))
         return np.asarray(f(z, n_now, ref, dP, ex, r - r_seen)[2], float).ravel()

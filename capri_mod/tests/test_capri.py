@@ -3136,6 +3136,73 @@ def test_cover_crop_requirement_and_winter_cover_row(data):
     model.ev.cover = None
 
 
+_AT34 = {}
+
+
+def _at34(data):
+    """AT340000's baseline solve (one of the units with CAPRI's given winter cover shares), once per test process:
+    (its regional model, its supply result). Read only by the tests."""
+    if "m" not in _AT34:
+        from capri_mod.supply.supply_module import SupplyModule
+        from capri_mod.utils.utils import calibrate_supply_elasticities
+        sm = SupplyModule(data, calibrate_supply_elasticities(data["areas"]))
+        out = sm.run(price_signals=None, regions=["AT340000"])
+        _AT34["m"], _AT34["res"] = sm._models["AT340000"], out["AT340000"]
+    return _AT34["m"], _AT34["res"]
+
+
+def test_capris_mtrade_is_the_pool_markets_plan(data):
+    """CAPRI's MTRADE of NITF is the manure N market's plan, v_manureExports.L - v_manureImports.L after the market's
+    solve (reports/calc_nbalance.gms l. 175): the accounts' n_manure_net_export takes the plan the run attached to the
+    supply result (CAPRIModel._attach_pool_plan) and the manure the region keeps its own trade; without a plan both
+    are the region's trade."""
+    import copy
+    from types import SimpleNamespace
+    from capri_mod.environmental.environmental_module import EnvironmentalModule
+    from capri_mod.model import CAPRIModel
+    _m, res = _at34(data)
+    env = EnvironmentalModule(data)
+    sr = copy.copy(res)
+    sr.manure_trade = (0.0, 0.0)
+    e0 = env.compute_indicators(sr)
+    sr.manure_trade = (50.0, 20.0)                    # the region's own trade: 30 t N more net exports
+    e1 = env.compute_indicators(sr)
+    assert e1.n_manure_net_export - e0.n_manure_net_export == pytest.approx(30.0, abs=1e-9)
+    assert e1.n_organic_input - e0.n_organic_input == pytest.approx(-30.0, abs=1e-9)
+    stub = SimpleNamespace(sv=SimpleNamespace(pool_state={"_plan_reg": {"AT340000": (40.0, 0.0)}}))
+    CAPRIModel._attach_pool_plan(stub, {"AT340000": sr, "AT330000": SimpleNamespace()})
+    assert sr.manure_trade_plan == (40.0, 0.0)
+    e2 = env.compute_indicators(sr)
+    assert e2.n_manure_net_export - e0.n_manure_net_export == pytest.approx(40.0, abs=1e-9)
+    assert e2.n_organic_input == pytest.approx(e1.n_organic_input, abs=1e-9)
+
+
+def test_the_winter_cover_row_and_the_tillage_term_take_capris_forms(data):
+    """winterCover_'s right-hand side is CAPRI's, DATA(UAAR) + the fallow floor (supply_model.gms l. 1979-1992; register
+    DEP-25), with CAPRI's winter cover shares (the default), and the base point holds the row; the base point's
+    coverage is a floor only with the filled shares. The tillage options' N2O term (register DEP-52) follows the
+    scenario's %ghgAbatement% (supply.till_n2o_form "capri_step"): none in the base, the shares' in the scenario."""
+    from capri_mod.settings import override
+    m, _res = _at34(data)
+    s = m._catc_spec()
+    floor = float(getattr(m.ev, "fall_floor", 0.0) or 0.0)
+    assert s is not None and s["row"] and s["rhs"] == pytest.approx(s["uaa"] + floor, rel=1e-15)
+    base = m._base_levels()
+    cov0 = sum(float(base.get(m.acts[j], 0.0) or 0.0) * w for j, w in s["row"])
+    assert cov0 + s["m0"] * s["uaa"] <= s["rhs"]
+    with override({"supply.winter_cover_share": "filled"}):
+        f = m._catc_spec()
+    cov0f = sum(float(base.get(m.acts[j], 0.0) or 0.0) * w for j, w in f["row"])
+    assert f["rhs"] == pytest.approx(max(f["uaa"] + floor, cov0f + f["m0"] * f["uaa"]), rel=1e-15)
+    m.ev.ghg_abatement = False
+    assert m._till_spec()["n2o_terms"] == (False, False)
+    m.ev.ghg_abatement = True
+    assert m._till_spec()["n2o_terms"] == (True, False)
+    with override({"supply.till_n2o_form": "initial_shares"}):
+        assert m._till_spec()["n2o_terms"] == (True, True)
+    m.ev.ghg_abatement = False
+
+
 _FR52 = {}
 
 

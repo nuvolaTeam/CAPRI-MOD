@@ -4763,6 +4763,14 @@ to +158 points (ES410000 -46.8% against CAPRI's EXCRET -16%: its excretion -17%,
   +1.5%, EXPPRD -14.1 / -14.3%, SURTOT -28.8 / -28.6%; the member states' excretion within 2 points (FR +1.9, LV +1.9).
   The excretion per CAPRI activity at the 2030 base is CAPRI's (EU 1.0001); in the Green Deal the regions' median gap
   0.44 points, AT330000 the largest (-0.9% against -11.1%: its grassland, K219).
+- **MTRADE as CAPRI reports it (2 December 2026, evening):** CAPRI's DATA(R, "MTRADE", NITF) is v_manureExports.L -
+  v_manureImports.L read after its manure market's solve (reports/calc_nbalance.gms l. 175), the market's plan: its EU
+  sum is the third-country exports, 5.0 kt, exactly. On ckpt10 the model's sum of the regions' own trade left 25.6 kt N
+  (the pool market converged to 1.25% by the run's end). The accounts now report the N market's plan of its last
+  clearing per region (coupling/manure.py _attach_pool_plan, SupplyResult.manure_trade_plan) as n_manure_net_export, the
+  regions' own trade where a run has no plan; n_organic_input keeps the regions' own trade, so EXCRET - MTRADE is CAPRI's
+  item and n_organic_input + the base imports equals it at the regions' own trade. Test:
+  test_capri.py::test_capris_mtrade_is_the_pool_markets_plan.
 - **Status:** fixed.
 
 <a id="k248"></a>

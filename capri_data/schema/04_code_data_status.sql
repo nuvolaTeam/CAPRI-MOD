@@ -1136,8 +1136,6 @@ INSERT INTO code_data_status VALUES
   ('capri_mod/market/inputs.py', 'REPO_DATA', 2.0, 'technical', 'keep', NULL, 'parent-directory depth of the repository path'),
   ('capri_mod/data/inputs.py', 'REPO_DATA', 2.0, 'technical', 'keep', NULL, 'parent-directory depth of the repository path'),
   ('capri_mod/data/renamed_codes.py', '_FILE', 2.0, 'technical', 'keep', NULL, 'the repository root: two folders above this module (parents[2])'),
-  ('capri_mod/market/supply.py', 'SupplyMixin._yani_clear', -50.0, 'numerical', 'keep', NULL, 'default bounds of the young-animal price ratio when the state gives none'),
-  ('capri_mod/market/supply.py', 'SupplyMixin._yani_clear', 50.0, 'numerical', 'keep', NULL, 'default bounds of the young-animal price ratio when the state gives none'),
   ('capri_mod/market/supply.py', 'SupplyMixin.supply_response', 0.2, 'numerical', 'keep', NULL, 'floor of the last-seen price ratio in the supply anticipation'),
   ('capri_mod/market/supply_system_ad.py', 'supply_system', 0.2, 'numerical', 'keep', NULL, 'floor of the last-seen price ratio in the supply anticipation, as SupplyMixin.supply_response (the market system''s supply side)'),
   ('capri_mod/market/supply_system_ad.py', 'prod_fudge', 1.5, 'technical', 'keep', NULL, 'threshold between the integer mode codes 1 and 2 of a market supply cell (CAPRI''s ProdFudge_ or the raw row)'),

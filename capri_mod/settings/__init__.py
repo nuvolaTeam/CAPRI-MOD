@@ -52,7 +52,9 @@ CHOICES = {"market.solver": ("fixed_point", "chain", "ipopt", "newton_krylov"),
            "supply.feed_ration_duals": ("capri", "nnls"),
            "environment.milk_products_ge": ("capri", "similar_products"),
            "supply.animal_option_cal": ("capri", "model"),
-    "outer_loop.manure_pool_calibration": ("capri", "none"),
+           "outer_loop.manure_pool_calibration": ("capri", "none"),
+           "supply.till_n2o_form": ("capri_step", "initial_shares"),
+           "young_animals.price_bounds": ("capri", "ratio_bounds"),
            "supply.winter_cover_share": ("capri", "filled")}
 
 

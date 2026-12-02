@@ -435,6 +435,7 @@ class RunScenarioBlock:
                     "pest_quota_factor": float(getattr(pol_scenario, "pest_quota_factor", 0.0) or 0.0),
                     # CAPRI's Green Deal group: the fertiliser priors' partial-derivative slack in its listed regions
                     "greendeal_group": bool(getattr(pol_scenario, "greendeal_group", False)),
+                    "ghg_abatement": bool(getattr(pol_scenario, "ghg_abatement", False)),   # CAPRI's %ghgAbatement%
                     # CAPRI's obligatory set-aside rates, {region: {activity: pct}} (SETA_)
                     "set_aside_rates": dict(getattr(pol_scenario, "set_aside_rates", None) or {}),
                 }
@@ -1066,6 +1067,8 @@ class RunScenarioBlock:
 
         # --- Step 3: Environmental module ---
         env_df = None
+        if getattr(self, "use_manure_market", False):
+            self._attach_pool_plan(supply_results)          # CAPRI's MTRADE: the manure N market's plan
         if run_environmental and supply_results:
             if self.verbose:
                 print("  [Environmental] Computing indicators...")

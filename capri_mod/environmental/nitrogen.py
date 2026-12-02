@@ -800,8 +800,8 @@ class NitrogenBlock:
 
     def till_effects(self, region, supply_result):
         """The tillage options' effects at their initial shares and at the supply result's (envind/tillage.gms;
-        tillage_options.csv): {"n2o": (sum othImpact N2OSYN x share at the initial shares, now), "slea": (... no3slea
-        ...), "mlea": (... no3mlea ...)}, or None where the result has no tillage shares."""
+        tillage_options.csv): {"n2o": (sum othImpact N2OSYN x share at the initial shares, now; 0 where the solve's
+        till_n2o_terms leave it out, register DEP-52), "slea": (... no3slea ...), "mlea": (...)}, or None (no shares)."""
         sh = getattr(supply_result, "till_shares", None) or {}
         if not sh:
             return None
@@ -809,12 +809,13 @@ class NitrogenBlock:
             "tillage_options", lambda inp: inp.csv("tillage_options.csv", "abatement/mitigation"))
         rows = t[t["region"] == region]
         out = {"n2o": [0.0, 0.0], "slea": [0.0, 0.0], "mlea": [0.0, 0.0]}
+        _tn, _tb = getattr(supply_result, "till_n2o_terms", None) or (True, True)   # (current, base), DEP-52
         for r in rows.itertuples(index=False):
             s1 = float(sh.get(str(r.technology), r.ini_share))
             for k_, c_ in (("n2o", "n2osyn"), ("slea", "no3slea"), ("mlea", "no3mlea")):
                 v = float(getattr(r, c_))
-                out[k_][0] += v * float(r.ini_share)
-                out[k_][1] += v * s1
+                out[k_][0] += v * float(r.ini_share) * float(_tb or k_ != "n2o")
+                out[k_][1] += v * s1 * float(_tn or k_ != "n2o")
         return {k_: tuple(v) for k_, v in out.items()}
 
     def biochar_leaching(self, region, supply_result):

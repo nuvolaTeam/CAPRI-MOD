@@ -29752,7 +29752,7 @@
    "notes": [
     {
      "kind": "gap",
-     "note": "The haul cost is fixed at CAPRI's 0.18 EUR/t/km base value. CAPRI inflates it to the simulation year by p_infl (1.019 per year), so the model's manure trade costs between pools are lower than CAPRI's at 2030.",
+     "note": "The costs in 2017 money: the haul cost at CAPRI's 0.18 EUR/t/km, the loading cost 1 EUR per t of fresh manure. CAPRI inflates the haul cost to the simulation year by p_infl (1.019 per year) and not the loading cost, so in the model's 2017 money CAPRI's 2030 haul cost is this one and its loading cost 1 / 1.277 EUR. Since 2 December 2026 the 2030 runs with outer_loop.manure_pool_calibration \"capri\" take CAPRI's 2030 costs from manure_pool_calibration_2030.csv (trade_cost); this file serves the former form and the base year (KNOWN_ISSUES K248).",
      "evidence": "tools/build/build_manure_pool_costs.py:4-9; allgms/gams/manuremarket/define_manure_market_structure.gms:281-282; allgms/gams/captrd.gms:327",
      "checked": "2026-10-29"
     }
@@ -78812,7 +78812,7 @@
   "capri-mod/check": 2,
   "capri-mod/keep": 1,
   "literature/keep": 11,
-  "numerical/keep": 45,
+  "numerical/keep": 43,
   "physical/keep": 18,
   "technical/keep": 43
  },

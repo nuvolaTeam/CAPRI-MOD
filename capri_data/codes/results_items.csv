@@ -44,7 +44,7 @@ environmental,n_deposition,rows,,,,,
 environmental,n_fixation,rows,,,,,
 environmental,n_fixation_catch_crops,rows,,,,t N,"of n_fixation, the catch crops' BioFix N: the CATC term of CAPRI's e_BIOFIX (supply/supply_model.gms l. 1442), BioFix x the catch-crop area where %ghgAbatement% is on (K204); dataOut has no BIOFIX row of CATC"
 environmental,n_manure_excretion,rows,EXCRET,NITF,,t N,"DATA(R,'EXCRET','NITF'): the manure N excreted, the herds x their manure N per head (reports/calc_nbalance.gms; the accounts' e_EXCRET, environmental/nitrogen.py compute_nitrogen_balance), with the split columns' and the nitrate feed's change (environmental_module.py)"
-environmental,n_manure_net_export,rows,MTRADE,NITF,,t N,"DATA(R,'MTRADE','NITF'): the manure N exported less imported, the base trade's levels (CAPRI's v_manureExports, v_manureImports at the calibration point, K167) plus the change of the regional model's trade columns (the manure pools, coupling/manure.py); n_organic_input + the base imports = EXCRET - MTRADE"
+environmental,n_manure_net_export,rows,MTRADE,NITF,,t N,"DATA(R,'MTRADE','NITF'): the manure N exported less imported, the base trade's levels (CAPRI's v_manureExports, v_manureImports at the calibration point, K167) plus the change the manure N market planned at its last clearing (CAPRI's report: v_manureExports.L - v_manureImports.L after the market's solve, reports/calc_nbalance.gms l. 175; coupling/manure.py _attach_pool_plan), the regional model's own trade columns where the run has no plan; n_organic_input + the base imports = EXCRET - MTRADE at the regions' own trade"
 environmental,n_mineral_input,rows,,,,,
 environmental,n_organic_input,rows,,,,,
 environmental,n_runoff_leached,rows,,,,,
@@ -231,6 +231,7 @@ supply,manure_ni_nh3,rows,,,,,
 supply,manure_tech_shares,rows,,,,,
 supply,manure_trade,rows,,,,,
 supply,manure_trade_pk,rows,,,,,
+supply,manure_trade_plan,rows,,,,t N,"the manure N market's plan for the region at its last clearing (exports, imports: the deviations from the base trade; CAPRI's v_manureExports.L, v_manureImports.L after the market's solve, reports/calc_nbalance.gms l. 175; coupling/manure.py _attach_pool_plan)"
 supply,mineral_cap,rows,,,,,
 supply,mineral_n_alloc,rows,,,,,
 supply,insolve_yield,rows,,,,factor,"CAPRI's in-solve yield factors of a crop at the solution, its technologies summed (the technology mix's p_technFact and the pesticide module's v_yldPestFac): tf the output's change (SUPBAL_), ned the need's factor (NUTNED_); capri_mod/supply/equations/supply_model/pesticides.py insolve_yield_factors"
@@ -244,6 +245,7 @@ supply,organic_conv,rows,,,,,
 supply,output_shift,rows,,,,1000 t,"the split columns' change of an animal's output by 'ACT.PRODUCT' (the dairy split's milk and cull-cow beef, the cattle splits' beef, the cattle genomics' milk; included in gross_output): SUPBAL_'s total output of CAPRI's two activities of the animal less the model animal's at the base shares (supply/supply_model.gms l. 4585-4595; equations/supply_model/markets.py SUPBAL_split_outputs)"
 supply,shadow_prices,rows,,,,,
 supply,technology_mix,rows,,,,1000 ha,"S1: z per crop with CAPRI's T1 and T2, area moved from T2 to T1 (x_T1 = X/2 + z)"
+supply,till_n2o_terms,rows,,,,1 = counted,"whether GASTOTNETF_'s tillage term (supply_model.gms l. 3392-3393) counts at the options' shares and in the base in the solve (supply.till_n2o_form; register DEP-52; supply/abatement.py till_n2o_terms)"
 supply,till_shares,rows,,,,share of the tillage area,"K93: CAPRI's ConsTill and NoTill shares, v_Miti(RU, cropMiti, ConsTill|NoTill, N2OSYN) (envind/tillage.gms)"
 supply,buff_shares,rows,,,,share of the land,"CAPRI's buffer strips' shares v_Miti(RU, cropMiti, Bufferbel1|Buffer1to5|Buffer5to10|Buffer10to30, NO3MAN|NO3SYN) (envind/bufferStrips.gms; %ghgTechBuff%, the [endotech] setting ghgTechBuff)"
 supply,biod_shares,rows,,,,share of the UAA,"CAPRI's landscape features' shares v_Miti(RU, cropMiti, flowStrip|hedge|fieldMarg|smallWet|othWood|othGras, BioDiv) (envind/landscape.gms; %ghgTechBiod%, the [endotech] setting ghgTechBiod)"

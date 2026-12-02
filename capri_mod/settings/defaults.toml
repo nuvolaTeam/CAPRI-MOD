@@ -481,6 +481,13 @@ catch_crop_biofix_area = "capri"
 # (KNOWN_ISSUES K219, 2 December 2026). A question for the CAPRI team whether the reset is intended (the fill's own
 # comment says the completion is needed for the catch crops)
 winter_cover_share = "capri"
+# the tillage options' term in the N2O of mineral N (GASTOTNETF_, supply_model.gms l. 3392-3393; register DEP-52):
+# "capri_step", CAPRI's Green Deal step - the term at the options' shares in a scenario with %ghgAbatement% on (the
+# Green Deal and carbon tax groups), none in the base (CAPRI's 2030 reference has ghgAbatement off) nor in a run without
+# it: at the initial shares the scenario's N2O of mineral N is higher by initial share x 0.12 (0.08 South), 0.2% at the
+# median over 226 units, 3.3% at most (BL34); "initial_shares", the model's form of 21 November 2026, the term from the
+# initial shares in the base and the scenario (one representation of both)
+till_n2o_form = "capri_step"
 # Green Deal organic and pesticide targets: CAPRI's regional input changes (define_inputs.gms l. 66-73).
 # CAPRI-ERROR-FIX. conventional_io.gms l. 361 sets scenAugmentsTechChange off at compile time, after organic_io.gms
 # l. 94 and conventional_io.gms l. 171 set it on, so the scenario's input change REPLACES the 2017-2030 input-saving
@@ -859,7 +866,10 @@ tol = 0.005
 relaxation = 0.7
 # price update: the supply models' exact response ("auto": with the member splits only; "on", "off")
 use_exact = "auto"
-# price ratios bounded as CAPRI's (+-10 x level, set_start_val.gms, widen_bounds.gms: here +-50 x base)
+# the young-animal prices' bounds: "capri" CAPRI's (arm/set_start_val.gms l. 536-537: -+|level + 10| x 10 x 10 at the
+# market's start, the ratios' level 1, so +-1100; DEP-26 closed 2 December 2026); "ratio_bounds" the fixed pair below
+# (the model's numeric guard of 19 October 2026, K37)
+price_bounds = "capri"
 ratio_bounds = [-50.0, 50.0]
 # Newton step limited to this share of the current or base price
 max_step = 0.3

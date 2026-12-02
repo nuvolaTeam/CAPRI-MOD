@@ -446,11 +446,13 @@ class CAPRIModel(RunScenarioBlock, ResultTablesBlock, ModelStateMixin, HessianBl
     use_yani_exact = setting("young_animals.use_exact", tri_state)
 
 
-    #: young-animal price ratios: a numeric guard only. CAPRI bounds young-animal prices at +-10 x (|level| + 10) x
-    #: its limit factor, negative prices allowed, and widens a bound that binds (arm/set_start_val.gms:536-580,
-    #: arm/widen_bounds.gms:418-484); the earlier bounds 0.2 and 5 x base bound the Green Deal run's lamb and calf
-    #: prices and left their markets open (K37)
+    #: young-animal price ratios under young_animals.price_bounds "ratio_bounds": a numeric guard (19 October 2026);
+    #: the earlier bounds 0.2 and 5 x base bound the Green Deal run's lamb and calf prices and left their markets open
+    #: (K37)
     YANI_RATIO_BOUNDS = setting("young_animals.ratio_bounds", tuple)
+    #: "capri": CAPRI's bounds on the young-animal prices instead (arm/set_start_val.gms l. 536-537,
+    #: capri_mod/market/equations/set_start_val.py v_marketPrice_yani_bounds; DEP-26); "ratio_bounds" the pair above
+    YANI_PRICE_BOUNDS = setting("young_animals.price_bounds")
 
 
     #: CAPRI's tradable feed bulks (global/fromimpact/sets.gms FEED_TRD), priced by the market (feedBlkPrice_), in
