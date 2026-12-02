@@ -2212,6 +2212,25 @@
     "builder": "build_noneu_feed_nq"
    }
   },
+  "capri_data/2017/market/noneu_land_elas.csv": {
+   "description": "CAPRI's land-use elasticities p_elasLU at the calibration point (the land of lu to the rent of lu1) and the input price index DATA PPri Inpe CAL per non-EU market region, from sim_ini_21730 on the raw set: the land owners' welfare (reports/welfare.gms l. 345-400; tools/build/build_noneu_land_welfare.py; register DEP-43)",
+   "kind": "calibrated",
+   "vintage": "2030 calibration point",
+   "domain": "market",
+   "status": "live",
+   "rows": 1609,
+   "columns": 5,
+   "units": "U_Elasticity, U_ratio",
+   "read_by_model": [
+    "capri_mod/market/inputs.py",
+    "capri_mod/market/welfare.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_noneu_land_welfare (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's land-use elasticities p_elasLU and the input price index per non-EU market region, for the land owners' welfare (not re-checked)"
+  },
   "capri_data/2017/market/noneu_land_market.csv": {
    "description": "CAPRI's market land block per non-EU market region without supply models (LandSupplyMNL_, LndSupplyEqualsDemand_, rentFromProdpriceLand_, arm/market_model.gms l. 1696-1790): land, rent, MNL constant p_aLU CUR and ARTO - INLW per land type, from sim_ini_21730 (tools/build/build_noneu_market_supply_nq.py build_land_market; MARKET_TRQ_PORT.md stage 7)",
    "kind": "calibrated",
@@ -2223,7 +2242,8 @@
    "units": "U_1000ha, U_1unit, U_EuPerHa, U_ratio",
    "read_by_model": [
     "capri_mod/market/inputs.py",
-    "capri_mod/market/land_market.py"
+    "capri_mod/market/land_market.py",
+    "capri_mod/market/welfare.py"
    ],
    "origin": {
     "nature": "capri",
@@ -2282,7 +2302,8 @@
     "capri_mod/market/feed.py",
     "capri_mod/market/inputs.py",
     "capri_mod/market/land_market.py",
-    "capri_mod/market/supply.py"
+    "capri_mod/market/supply.py",
+    "capri_mod/market/welfare.py"
    ],
    "origin": {
     "nature": "capri",
@@ -8193,7 +8214,7 @@
   "capri_data/codes/results_items.csv": {
    "description": "The items of the long results table (capri_mod/io_results.py) and their CAPRI codes in DATAOUT's cols and rows (\"*\": the model's own coordinate translated, \"act\": the activity's code in rows, \"=\": the row is CAPRI's code itself; applies_to: the activities or products the mapping holds for, empty for all; empty codes: no CAPRI item or not determined)",
    "kind": "structure",
-   "rows": 312,
+   "rows": 313,
    "columns": 8,
    "read_by_model": [
     "capri_mod/io_results.py"
@@ -14020,6 +14041,21 @@
     "nature": "capri",
     "builder": "extract_capri_marginal_terms"
    }
+  },
+  "capri_data/validation/greendeal_2030/noneu_landuse_welfare.csv": {
+   "description": "CAPRI's Green Deal 2030 step (res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA dataOut on the raw set): the rent per ha (D_AREA) and the land owners' surplus (ProfitLandUse) per non-EU market region and land type, the check of the welfare's land owners (tools/build/build_noneu_land_welfare.py; capri_mod/tests/test_noneu_land_welfare.py)",
+   "kind": "validation",
+   "vintage": "2030",
+   "domain": "validation",
+   "status": "validation",
+   "rows": 269,
+   "columns": 4,
+   "units": "U_EuPerHa, U_MioEur",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_noneu_land_welfare (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's Green Deal step: the rents and the land owners' surplus per non-EU market region and land type, the check of the welfare's land owners (not re-checked)"
   },
   "capri_data/validation/lulucf_market_2030/capri_ref_lulucf_market.csv": {
    "description": "CAPRI's 2030 reference (res_2_1730greendeal_refdefaulta, dataOut of the raw set) for its 45 market regions without supply models: LEVL of the land classes, the land types GRAS, ARAC, FRUN and the 36 transitions, GROF of the LULUCF gases and GLUC (tools/build/build_lulucf_market_validation.py; the check of capri_mod/market/lulucf.py)",

@@ -29,6 +29,7 @@ CONV_COLOURS = dict(zip(RD.CONV_MEASURES,
 
 
 # --------------------------------------------------------------------------- #
+
 # Figures (plotly; colours from the reference palette of the dataviz method: diverging blue <-> red with a grey
 # midpoint for changes, one blue ramp for levels, categorical blue then orange for two series)
 # --------------------------------------------------------------------------- #
@@ -671,6 +672,9 @@ def add_results(stores: list, app):
             if not label:
                 return ("Pick a run.",) + (None,) * 6 + (gr.update(choices=[], value=None),)
             s_, r_ = RD.parse_label(label)
+            ok, why = RD.capri_comparison_holds(s_, kind or "")
+            if not ok:
+                return (why,) + (None,) * 6 + (gr.update(choices=[], value=None),)
             if kind and kind.startswith("Farm-to-Fork"):
                 return f2f_show(root, s_, r_)
             act = RD.gd_activities(root, s_, r_)

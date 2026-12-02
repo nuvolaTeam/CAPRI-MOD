@@ -16,8 +16,9 @@ PAR_2030 = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / 
 def test_the_region_reads_the_calibrated_pesticide_cells():
     """The loader's tables (loaders._pesticide_tables) carry each region's calibrated cells and NoDamageFac as written
     in pesticide_par_2030.csv, under the model's activity codes (CAPRI's MAIZ as CORN, TWIN as WINE); the region takes
-    them with supply.pest_disagg "agg5" at the 2030 market year, none with "none" (CAPRI's default, pestDisaggStage
-    none); "agg5" without CAPRI's two technologies stops."""
+    them with supply.pest_disagg "agg5" (the default since 2 December 2026) at the 2030 market year, none with "none"
+    (CAPRI's code default, pestDisaggStage none); "agg5" without the module's calibration (CAPRI's two technologies
+    off, another market year, no pesticide_par_2030.csv) has the module off (RegionBuildBlock.pest_disagg_effective)."""
     from capri_mod.data.definitions import CAPRI_TO_MODEL_ACTIVITY as c2m
     from capri_mod.tableio import read_input
     t = L._pesticide_tables(read_input(PAR_2030, index_col=0))
@@ -36,14 +37,18 @@ def test_the_region_reads_the_calibrated_pesticide_cells():
             for r in rows if r["item"] == "YILD"}
     assert at["no_damage_fac"] == ylds and all(0.9 < v < 1.2 for v in ylds.values())
     d = {"pesticides": t, "market_year": 2030}
-    b = RegionBuildBlock._pesticides_for
-    assert b(None, d, "AT120000") is None                                 # the default "none"
-    with override({"supply.pest_disagg": "agg5"}):
-        assert b(None, d, "AT120000") is at
-        with override({"supply.crop_technologies": False}), pytest.raises(ValueError):
-            b(None, d, "AT120000")
-        with pytest.raises(ValueError):
-            b(None, {"pesticides": t, "market_year": 2017}, "AT120000")
+    b = lambda d_, r_: RegionBuildBlock._pesticides_for(RegionBuildBlock, d_, r_)
+    eff = RegionBuildBlock.pest_disagg_effective
+    assert b(d, "AT120000") is at and eff(d) == "agg5"                    # the default "agg5"
+    with override({"supply.pest_disagg": "none"}):
+        assert b(d, "AT120000") is None and eff(d) == "none"
+    assert eff(d, "none") == "none" and eff(d, "agg5") == "agg5"
+    with override({"supply.crop_technologies": False}):
+        assert b(d, "AT120000") is None and eff(d) == "none"
+    assert b({"pesticides": t, "market_year": 2017}, "AT120000") is None
+    assert eff({"pesticides": None, "market_year": 2030}) == "none"
+    with override({"supply.pest_disagg": "agg6"}), pytest.raises(ValueError):
+        eff(d)
 
 
 def test_the_in_solve_yield_factors_sum_capris_technologies():
@@ -84,9 +89,9 @@ def test_the_tax_coefficient_of_the_yield_factor_moves_the_output_and_the_factor
         seen.append((r1.insolve_yield["SWHE"]["tf"], float(r1.gross_output["SWHE"])))
         # a tax base linear in the residues, which follow the in-solve factor: 3 kt CO2-eq per unit of (1 + tf)
         return 3.0 * ((1.0 + r1.insolve_yield["SWHE"]["tf"]) - 1.02) / h
-    assert pest_yield_coefficients(res, diff) == {}                       # supply.pest_disagg "none"
-    with override({"supply.pest_disagg": "agg5"}):
-        co = pest_yield_coefficients(res, diff)
+    with override({"supply.pest_disagg": "none"}):
+        assert pest_yield_coefficients(res, diff) == {}                   # the module off
+    co = pest_yield_coefficients(res, diff)                               # the default "agg5"
     assert set(co) == {"SWHE"} and co["SWHE"] == pytest.approx(3.0 / 200.0, rel=1e-12)
     tf1, go1 = seen[-1]
     assert tf1 == pytest.approx(0.03) and go1 == pytest.approx(1600.0 * 1.03 / 1.02, rel=1e-12)

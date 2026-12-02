@@ -393,3 +393,183 @@ def p_welfareRes_RW(WelfPos_RM):
 
     Departures from CAPRI: none (computed where all the region's market regions are)."""
     return float(sum(float(v) for v in WelfPos_RM))
+
+
+def p_hessLU(elasLU, LEVL_TRD, D_AREA_TRD, INPE):
+    r"""p_hessLU(RMS, luEla, luEla1, "CUR"): the Hessian of the normalised quadratic land owner revenue function that
+    approximates CAPRI's MNL land supply at the calibration point, recovered from the land-use elasticities.
+
+    CAPRI's GAMS (reports/welfare.gms l. 349-352):
+
+        *       --- recover hessian from elasticities
+        *
+                   p_hessLU(RMS,luEla,luEla1,"Cur") $ (DATA(RMS,luEla,"LEVL","TRD") $ DATA(RMS,luEla1,"D_AREA","TRD"))
+                   = p_elasLU(RMS,luEla,luEla1,"Cal") * DATA(RMS,luEla,"LEVL","TRD") / (DATA(RMS,luEla1,"D_AREA","TRD") /  DATA(RMS,"PPri","Inpe","TRD"));
+
+    In this project's notation: H_ab = e_ab L_a / (r_b / INPE), L the land at the trend point (1000 ha), r the rent (EUR
+    per ha), e CAPRI's p_elasLU at "Cal", INPE the region's input price index; only where L_a, r_b and e_ab are not 0
+    (GAMS stores no zeros). Departures from CAPRI: none."""
+    return elasLU * LEVL_TRD / (D_AREA_TRD / INPE)
+
+
+def p_cnstLU(LEVL_TRD, H_row, D_AREA_TRD, INPE):
+    r"""p_cnstLU(RMS, luEla): the constant of the land owners' normalised quadratic land supply, so that it gives the
+    trend point's land at the trend point's rents.
+
+    CAPRI's GAMS (reports/welfare.gms l. 354-360):
+
+        *       --- recompute the constants
+        *
+                   p_cnstLU(RMS,luEla)
+                   = DATA(RMS,luEla,"LEVL","TRD")
+                      - SUM( luEla1 $ DATA(RMS,luEla1,"D_AREA","TRD"),
+                                         p_hessLU(RMS,luEla,luEla1,"CUR")
+                                     *   DATA(RMS,luEla1,"D_AREA","TRD")) / DATA(RMS,"PPri","Inpe","TRD");
+
+    In this project's notation: c_a = L_a - sum_b H_ab r_b / INPE (H_row: {b: H_ab}, D_AREA_TRD: {b: r_b}).
+    Departures from CAPRI: none."""
+    return LEVL_TRD - sum(h * D_AREA_TRD[b] for b, h in H_row.items()) / INPE
+
+
+def p_welfareRes_ProfitLanduse(lu_order, LEVL_TRD, D_AREA_TRD, D_AREA_SIM, INPE, H, c):
+    r"""p_welfareRes(RMS, luEla, "ProfitLanduse", SIMY): the land owners' surplus per land type of a market region
+    without supply models (%supremaMrk% on), EUR million in CAPRI's money: the change from shifting the rents one
+    land type after the other, in CAPRI's order of luEla, from the trend point to the simulation, on the normalised
+    quadratic revenue function, plus the type's rent income at the trend point.
+
+    CAPRI's GAMS (reports/welfare.gms l. 363-398):
+
+        *       --- the change in land owner surplus from shifting one rent after another from trend to simulation values.
+        *           Then add absolute revenue in the calibration point to the result, to obtain absolute revenue per land type in the sceanrio
+        *
+        *           -- Get normalized rent in calibration point
+        *
+           p_rentCal(RMS,luEla) = (DATA(RMS,luEla,"D_AREA","TRD") / DATA(RMS,"PPri","Inpe","TRD")) ;
+        *
+        *  --- Set simulation point price to the same as the calibration point price
+        *
+           p_rentCur(RMS,luEla) = p_rentCal(RMS,luEla) ;
+        *
+        *  --- Revenue change, one land use after the other:
+        *
+           LOOP ( luEla,
+        *
+        *      --- set rent in land market to rent in simulation
+        *          ( all markets "after" luEla are still at reference prices)
+        *
+               p_rentCur(RMS,luEla) = DATA(RMS,luEla,"D_AREA","%SIMY%")  /DATA(RMS,"PPri","Inpe","TRD");
+
+        *
+        *      --- Compute change in land owner surplus
+        *
+               p_welfareRes(RMS,luEla,"ProfitLanduse","%SIMY%")
+                   =        SUM(  luEla1 $ p_cnstLU(RMS,luEla1), p_cnstLU(RMS,luEla1)    * (p_rentCur(RMS,luEla1) - p_rentCal(RMS,luEla1))) * 0.001
+                    + 0.5 * SUM( (luEla1,luEla2) $ p_hessLU(RMS,luEla1,luEla2,"CUR"),
+                                     p_hessLU(RMS,luEla1,luEla2,"CUR")
+                                     * ( p_rentCur  (RMS,luEla1)*p_rentCur  (RMS,luEla2) -p_rentCal(RMS,luEla1)*p_rentCal(RMS,luEla2))) * 0.001;
+
+               p_rentCal(RMS,luEla) = p_rentCur(RMS,luEla);
+           );
+        *
+        *  --- Undo normalization and add sum of rents in the calibration point
+        *
+           p_welfareRes(RMS,luEla,"ProfitLanduse","%SIMY%")= p_welfareRes(RMS,luEla,"ProfitLanduse","%SIMY%")* DATA(RMS,"PPri","Inpe","TRD")
+                                                           + (DATA(RMS,luEla,"LEVL","TRD") *  DATA(RMS,luEla,"D_AREA","TRD")* 0.001) $ p_hessLU(RMS,luEla,luEla,"CUR");
+
+    In this project's notation, with rho = r / INPE: for the k-th type of the order, rho_1..k at the simulation, the
+    rest at the trend point, W_k = [sum_a c_a (rho_a' - rho_a) + 1/2 sum_ab H_ab (rho_a' rho_b' - rho_a rho_b)] x 0.001
+    x INPE + L_k r_k x 0.001 (the last term where H_kk exists); lu_order the region's types in luEla's order, H {(a, b):
+    H_ab}, c {a: c_a}. Departures from CAPRI: none (checked on CAPRI's Green Deal step: its ProfitLandUse in all 45
+    regions from its own data, capri_mod/tests/test_noneu_land_welfare.py)."""
+    cal = {a: D_AREA_TRD[a] / INPE for a in lu_order}
+    cur = dict(cal)
+    W = {}
+    for k in lu_order:
+        cur[k] = D_AREA_SIM[k] / INPE
+        W[k] = (sum(c[a] * (cur[a] - cal[a]) for a in c) * 0.001
+                + 0.5 * sum(h * (cur[a] * cur[b] - cal[a] * cal[b]) for (a, b), h in H.items()) * 0.001)
+        cal[k] = cur[k]
+    return {k: W[k] * INPE + (LEVL_TRD[k] * D_AREA_TRD[k] * 0.001 if (k, k) in H else 0.0) for k in lu_order}
+
+
+
+def p_welfareRes_ProfitAgr_landRows(L0, rent0, d_rent, rows, rho, H_land, prod_land, P0, rho_prod, sign=1.0):
+    r"""The land rows of the farms' profit of a non-EU CAPRI region with a land market (%supremaMrk% on): the land
+    types' netputs TCRP, FODFAL, FRUN of CAPRI's market supply function (ProdNQ_) in the profit's integral, with what
+    their columns add to the products' rows, EUR million.
+
+    CAPRI's GAMS (reports/welfare.gms l. 296-328):
+        *
+        *  --- turn sign of Hessian for land and feed energy - netputs
+        *
+          p_hessNQSupp(RMS,"LAND",YY1,"CUR")      = -p_hessNQSupp(RMS,"LAND",YY1,"CUR");
+          p_cnstNQSupp(RMS,"LAND")                = -p_cnstNQSupp(RMS,"LAND");
+        *
+          p_hessNQSupp(RMS,"FEDE",YY1,"CUR")      = -p_hessNQSupp(RMS,"FEDE",YY1,"CUR");
+          p_cnstNQSupp(RMS,"FEDE")                = -p_cnstNQSupp(RMS,"FEDE");
+
+
+        *
+           LOOP ( XX1,
+        *
+        *      --- set price in current market to price in simulation
+        *          ( all markets "after" XX are still at reference prices)
+        *
+               PS_Y(RMS,XX1)   = (   DATA(RMS,"PPRI",XX1,"%SIMY%")
+                                  + (DATA(RMS,"PSEd",XX1,"%SIMY%")
+                                  +  DATA(RMS,"PSEI",XX1,"%SIMY%")
+                                  +  DATA(RMS,"AREP",XX1,"%SIMY%")*(1-DATA(RMS,"DECP",XX1,"%SIMY%")))$ SAMEAS(XX1,"MILK")
+                                  -  DATA(RMS,"PSEd",XX1,"%SIMY%") $ SAMEAS(XX1,"LAND")
+                                 ) / DATA(RMS,"PPri","Inpe","TRD");
+        *
+               p_welfareRes(RMS,"ProfitAgr",XX1,"%SIMY%")
+                   =        SUM(  ZZ1 $ p_cnstNQSupp(RMS,ZZ1),
+                                   p_cnstNQSupp(RMS,ZZ1) * (PS_Y(RMS,ZZ1)  - PS_CAL(RMS,ZZ1))) * 0.001
+
+                    + 0.5 * SUM( (ZZ1,YY1) $ p_hessNQSupp(RMS,ZZ1,YY1,"CUR"),
+                                      p_hessNQSupp(RMS,ZZ1,YY1,"CUR")
+                                    * ( PS_Y  (RMS,ZZ1)*PS_Y  (RMS,YY1)
+                                       -PS_CAL(RMS,ZZ1)*PS_CAL(RMS,YY1))) * 0.001;
+               PS_CAL(RMS,XX1) = PS_Y(RMS,XX1);
+           );
+
+    The turn of the land rows' sign that the market's calibration made (arm/market1.gms l. 593:
+    p_hessNQSupp(RMS,xx1Land,YY1,BASCAL) = -p_hessNQSupp(RMS,xx1Land,YY1,BASCAL) with %supremaMrk%) is not turned
+    back here: l. 297-303 turn back LAND and FEDE only. The land rows enter as the market has them, the land a positive
+    quantity, so a higher rent raises the farms' profit (checked on CAPRI's Green Deal step: its PROFITAGR of TCRP,
+    FODFAL and FRUN reproduced exactly in BRA and USA with the rows as the market has them; turned back, BRA's TCRP
+    would be -29,921.5 against CAPRI's -29,749.5).
+
+    In this project's notation: the loop's sum over the products telescopes, so the region's total is F(p1) - F(p0),
+    F(p) = sum_z c_z p_z + 1/2 sum_zy H_zy p_z p_y (the order matters only for the attribution to the products); per
+    row z with P the prices in money (P = p x INPE), g = H / INPE and c from the base quantity q0,
+        R_z = q0_z dP_z + 1/2 sum_y g_zy (P0_z dP_y - P0_y dP_z + dP_z dP_y).
+    The model's products' part is the line integral of their rows, L_z = (q0_z + dq_z / 2) dP_z (capri_mod/market/
+    welfare.py _welfare_agr_feed, and the raw milk's in _welfare_dairy); R_z - L_z = 1/2 sum_y g_zy (P0_z dP_y - P0_y
+    dP_z), which cancels over the products' symmetric block but not against the land rows, whose sign is turned. So
+    this function returns, x 0.001,
+        sign x sum_l R_l + 1/2 sum_z sum_l g_zl (P0_z dP_l - P0_l dP_z),
+    l the free land types (L0 the base land, 1000 ha; rent0, d_rent EUR/ha), y over the land row's columns: the products,
+    raw milk and FEDE through rows ({l: {y: h_ratio = g_ly P0_y}}, rho {y: the price ratio}) and the land types through
+    H_land ({(l, k): g_lk}); z the products in prod_land ({z: {l: g_zl}}, P0 {z: base price}, rho_prod {z: ratio}).
+    sign 1: CAPRI's code; -1: the land rows turned back (the farms pay the rents' change).
+
+    Departures from CAPRI: the FEDE row's land columns (ProfitFeed's FEDE in the model) are not in it: at CAPRI's
+    Green Deal prices 0.2, 0.6 and 4.0 EUR million in BRA, USA and CHN against the land rows' 270, 599 and 909 (scratchpad
+    gate, 2 December 2026); the products' attribution of the change is not reported (the model's ProfitAgr is a total).
+    """
+    out = 0.0
+    for l, q0 in L0.items():
+        dl = d_rent.get(l, 0.0)
+        p0l = rent0[l]
+        R = q0 * dl
+        R += 0.5 * sum(h * ((p0l + dl) * (rho.get(y, 1.0) - 1.0) - dl) for y, h in rows.get(l, {}).items())
+        R += 0.5 * sum(g * (p0l * d_rent.get(k, 0.0) - rent0[k] * dl + dl * d_rent.get(k, 0.0))
+                       for (a, k), g in H_land.items() if a == l)
+        out += sign * R
+    for z, t in prod_land.items():
+        if z not in P0:
+            continue
+        dz = P0[z] * (rho_prod.get(z, 1.0) - 1.0)
+        out += 0.5 * sum(g * (P0[z] * d_rent.get(l, 0.0) - rent0[l] * dz) for l, g in t.items() if l in rent0)
+    return out * 0.001

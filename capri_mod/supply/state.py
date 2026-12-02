@@ -63,6 +63,8 @@ class RegionalParameters(_Slots):
         "base_levels_cache",  # the base levels (a memo keyed on the base data's identity)
         "input_cost_memo",    # the input costs (a memo)
         "oyg_memo",           # the organic yield gaps (a memo)
+        "pest_disagg",        # the pesticide module the model was built with ("agg5" or "none"; its data are taken at
+                              # the build: RegionData.pesticides; CAPRIModel.run checks a run against it)
     )
 
 

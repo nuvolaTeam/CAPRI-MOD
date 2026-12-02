@@ -50,15 +50,25 @@ import numpy as np
 import pandas as pd
 from capri_mod.market.equations.sol_market import DATA_ProcMarg_XXBIOF, p_trqBilat_Rent
 from capri_mod.market.equations.welfare import (
-    PS_Y, p_welfareRes_CSSP, p_welfareRes_ProfitFeed, p_welfareRes_ProfitProc, p_welfareRes_ProfitProc_RESIMPX,
-    p_welfareRes_ProfitProc_XXBIOF, p_welfareRes_Welfare)
+    PS_Y, p_cnstLU, p_hessLU, p_welfareRes_CSSP, p_welfareRes_ProfitAgr_landRows, p_welfareRes_ProfitFeed,
+    p_welfareRes_ProfitLanduse, p_welfareRes_ProfitProc, p_welfareRes_ProfitProc_RESIMPX, p_welfareRes_ProfitProc_XXBIOF,
+    p_welfareRes_Welfare)
+from capri_mod.settings import current as _settings
+
+#: CAPRI's luEla, the land types with behavioural parameters in the market model (arm/arm_sets.gms l. 378-385), in the
+#: order the land owners' welfare shifts their rents one after the other (reports/welfare.gms l. 376). GAMS loops in
+#: the universe's label order, not the set's declaration order (FODFAL, FRUN, TCRP, FORE, ARTIF, OLND); the order here
+#: was found, not read from CAPRI's universe: it reproduces CAPRI's Green Deal ProfitLandUse exactly in the 45 regions,
+#: the declaration order differs by up to 5.8e-6 of the value (test_noneu_land_welfare.py, 1 December 2026)
+LU_ELA = ("FORE", "ARTIF", "OLND", "TCRP", "FODFAL", "FRUN")
 
 
 class WelfareMixin:
     """MarketModule methods for CAPRI's welfare report (reports/welfare.gms)."""
 
     #: the components of the market's welfare report (EUR million, levels as CAPRI's: base value plus change)
-    WELFARE_COMPONENTS = ("CSSP", "ProfitProc", "ProfitDairy", "ProfitAgr", "ProfitFeed", "TariffRev", "TRQRents")
+    WELFARE_COMPONENTS = ("CSSP", "ProfitProc", "ProfitDairy", "ProfitAgr", "ProfitFeed", "TariffRev", "ProfitLandUse",
+                          "TRQRents")
 
     # ------------------------------------------------------------------
     # consumers: the GL money metric (reports/welfare.gms l. 95-140)
@@ -327,7 +337,7 @@ class WelfareMixin:
                 if abs(float(S.at[reg, c]) - s0 * rr ** e) > 1e-9 * max(1.0, s0):
                     continue                                  # not the elasticity function: another block's
                 v += s0 * p0 * (np.log(rr) if abs(e + 1.0) < 1e-12 else (rr ** (e + 1.0) - 1.0) / (e + 1.0))
-            out["agr"][reg] = v / 1000.0
+            out["agr"][reg] = v / 1000.0 + self._welfare_agr_land(reg, r, {c for c in nq if c in cols})
         Rr = {x: i for i, x in enumerate(self.regions)}
         Cc = {c: j for j, c in enumerate(self.commodities)}
         fdp = self._feed_demand_params() or {}
@@ -389,6 +399,110 @@ class WelfareMixin:
                 I = np.log(rc) if abs(ec + 1.0) < 1e-12 else (rc ** (ec + 1.0) - 1.0) / (ec + 1.0)
                 v -= F0[i, j] * REF[i, j] * C * I
             out["feed"][reg] = out["feed"].get(reg, 0.0) + v / 1000.0
+        return out
+
+    def _noneu_land_welfare_params(self) -> dict:
+        """CAPRI's land owners' normalised quadratic revenue function per non-EU CAPRI region with a land market
+        (reports/welfare.gms l. 349-360): {rms: {"tr": trade region, "lu": its luEla types with land and rent, "lev",
+        "rent": the trend point's land (1000 ha) and rents (EUR per ha; noneu_land_market.csv, CAPRI's LEVL and D_AREA at
+        the calibration point), "inpe": DATA(RMS, "PPri", "Inpe", "TRD"), "H": {(a, b): p_hessLU}, "c": {a: p_cnstLU}}}
+        (noneu_land_elas.csv: p_elasLU at "Cal", tools/build/build_noneu_land_welfare.py); {} without the files."""
+        cached = getattr(self, "_land_welf_cache", None)
+        if cached is not None:
+            return cached
+        inp = self._inp()
+        el = inp.csv("noneu_land_elas.csv", required=False, keep_default_na=False)
+        lm = inp.csv("noneu_land_market.csv", required=False, keep_default_na=False)
+        out: dict = {}
+        if el is not None and lm is not None:
+            E = {rms: g for rms, g in el.groupby("rms", sort=True)}
+            for rms, g in lm.groupby("rms", sort=True):
+                if rms not in E:
+                    continue
+                lev = {u: float(v) for u, v in zip(g.lu, g.land_kha)}
+                rnt = {u: float(v) for u, v in zip(g.lu, g.rent)}
+                L = [u for u in LU_ELA if lev.get(u) and rnt.get(u)]
+                e = E[rms]
+                inpe = float(e.inpe.iloc[0])
+                H = {(a, b): p_hessLU(float(v), lev[a], rnt[b], inpe)
+                     for a, b, v in zip(e.lu, e.lu1, e.elas) if a in L and b in L and float(v) != 0.0}
+                c = {a: p_cnstLU(lev[a], {b: h for (a_, b), h in H.items() if a_ == a}, rnt, inpe) for a in L}
+                out[rms] = {"tr": str(g.trade_region.iloc[0]), "lu": L, "lev": lev, "rent": rnt, "inpe": inpe,
+                            "H": H, "c": c}
+        self._land_welf_cache = out
+        return out
+
+    def _welfare_agr_land(self, reg: str, r: pd.DataFrame, products: set) -> float:
+        """The land rows of ProfitAgr of trade region reg (CAPRI's ProdNQ_ land netputs TCRP, FODFAL, FRUN in the farms'
+        profit with %supremaMrk%, reports/welfare.gms l. 296-328; p_welfareRes_ProfitAgr_landRows), EUR million, summed
+        over its CAPRI regions with a land market: the rents' change at the land solve's (ev.land_now), the products'
+        price ratios r, the raw milk's of the dairy block, FEDE's of the feed energy balance (ev.fede_now); products the
+        products whose rows the products' part integrates (and raw milk, _welfare_dairy's). The rows' sign by
+        market.welfare_land_rows: "capri" as CAPRI's code has it (the market's sign: a higher rent raises the profit),
+        "consistent" turned back as l. 297-303 do for LAND (the farms pay it). 0 without a land market (until 2
+        December 2026 always 0: register DEP-43)."""
+        P = self._noneu_land_params()
+        dr_all = self.land_by_type(getattr(self.ev, "land_now", None)) or {}
+        if not P or not dr_all or reg not in r.index:
+            return 0.0
+        sign = 1.0 if str(_settings().get("market.welfare_land_rows")) == "capri" else -1.0
+        P0all = self._welf_land_prices()
+        _wl = self.ev.dairy_world_last or {}
+        _wp = self._dairy_world_params() or {}
+        _mr = {g: 1.0 + float(v["z"][_wp[g]["iM"]]) for g, v in _wl.items() if g in _wp and "z" in v}
+        milk_rms = {m for m, a in ((_wp.get(reg) or {}).get("rms") or {}).items() if a.get("SM", 0.0) > 0} \
+            if reg in _mr else set()
+        fede = self.ev.fede_now or {}
+        ra = r.loc[reg]
+        v = 0.0
+        for rms, d in P.items():
+            if d["tr"] != reg or rms not in dr_all or not d["free"]:
+                continue
+            fl = [d["lu"][i] for i in d["free"]]
+            rho = {y: float(ra[y]) for y in ra.index}
+            rho["MILK"] = float(_mr.get(reg, 1.0))
+            rho["FEDE"] = float(fede.get(rms, 1.0))
+            rows = {l: {y: h for y, h in d["rows"][l].items() if y in rho} for l in fl}
+            H_land = {(fl[i], fl[j]): float(d["H"][i, j]) for i in range(len(fl)) for j in range(len(fl))
+                      if d["H"][i, j] != 0.0}
+            keep = set(products) | ({"MILK"} if rms in milk_rms else set())
+            prod = {z: t for z, t in d["prod"].items() if z in keep}
+            rent0 = {d["lu"][i]: float(d["rent0"][i]) for i in d["free"]}
+            v += p_welfareRes_ProfitAgr_landRows(dict(zip(fl, map(float, d["L0"]))), rent0, dr_all[rms], rows, rho,
+                                                 H_land, prod, P0all.get(rms, {}), rho, sign)
+        return v
+
+    def _welf_land_prices(self) -> Dict[str, Dict[str, float]]:
+        """{rms: {product: CAPRI's base producer price with its support (ppri_y + support_y of
+        noneu_market_supply_nq.csv: DATA PPri, and for raw milk PSEd + PSEi + AREP (1 - DECP), at the calibration
+        point)}}, the P0 of the land rows' cross terms."""
+        c = getattr(self, "_welf_land_p0", None)
+        if c is None:
+            c = {}
+            for t in self._inp().csv("noneu_market_supply_nq.csv", keep_default_na=False).itertuples(index=False):
+                c.setdefault(t.rms, {})[t.y] = float(t.ppri_y) + float(t.support_y or 0.0)
+            self._welf_land_p0 = c
+        return c
+
+    def _welfare_landuse(self) -> Dict[str, float]:
+        """ProfitLandUse of the market regions without supply models (CAPRI's land owners, reports/welfare.gms
+        l. 345-405 with %supremaMrk% on): per CAPRI region the land owners' surplus over its land types at the market's
+        rents (the free rents TCRP, FODFAL, FRUN at the land solve's, ev.land_now; forest, artificial and other land
+        at their calibration rents, as CAPRI's), summed to the trade regions; EUR million in CAPRI's money, levels
+        (the types' rent income at the trend point plus the change). Until 2 December 2026 not reported (register
+        DEP-43)."""
+        P = self._noneu_land_welfare_params()
+        if not P:
+            return {}
+        dr = self.land_by_type(getattr(self.ev, "land_now", None)) or {}
+        out: Dict[str, float] = {}
+        skip = set(self.EU) | set(getattr(self, "SUP", ()))
+        for rms, d in P.items():
+            if d["tr"] in skip or d["tr"] not in self.regions:
+                continue
+            sim = {u: d["rent"][u] + float((dr.get(rms) or {}).get(u, 0.0)) for u in d["lu"]}
+            W = p_welfareRes_ProfitLanduse(d["lu"], d["lev"], d["rent"], sim, d["inpe"], d["H"], d["c"])
+            out[d["tr"]] = out.get(d["tr"], 0.0) + float(sum(W.values()))
         return out
 
     # ------------------------------------------------------------------
@@ -502,6 +616,7 @@ class WelfareMixin:
         tr = self._welfare_trade(r, D, pc)
         add("TariffRev", tr["tariff"])
         add("TRQRents", tr["rent"])
+        add("ProfitLandUse", self._welfare_landuse())
         for reg, comps in self._welfare_base().items():           # CAPRI's levels: the base values
             if reg in rows:
                 for comp, v in comps.items():

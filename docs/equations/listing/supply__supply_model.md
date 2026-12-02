@@ -1017,7 +1017,7 @@ winterCover_(runr) ..
                         =G= v_actLevl(runr,"CATC","T") ;
 ```
 
-Departures from CAPRI: the limit is max(U + the fallow floor, the base cover + m0 U) where CAPRI's is DATA(UAAR) plus the fallow floor: the max() keeps the base point feasible where the data would break the inequality (the module's docstring); the row is divided by U.
+Departures from CAPRI: the limit is max(U + the fallow floor, the base cover + m0 U) where CAPRI's is DATA(UAAR) plus the fallow floor: the max() keeps the base point feasible where the data would break the inequality (the module's docstring); the row is divided by U. With supply.winter_cover_uaa "current" (register FIX-18; the default "capri", CAPRI's code, after its measurement of 2 December 2026) the caller subtracts the land's change, sum(landTypesNoSlak, v_actLevl) - its base, from v_coverCrops: the potential area on the current UAA, where CAPRI's code keeps the data's (its own Green Deal step breaks that row in 14 of 250 units, KNOWN_ISSUES K219).
 
 <a id="e42"></a>
 ## catcMiti_ (l. 2005-2010)

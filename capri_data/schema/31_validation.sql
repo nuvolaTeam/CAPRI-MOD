@@ -185,3 +185,16 @@ CREATE TABLE val_capri_ref_lulucf_market (
 COMMENT ON TABLE val_capri_ref_lulucf_market IS 'CAPRI''s 2030 reference (res_2_1730greendeal_refdefaulta, dataOut of the raw set) for its 45 market regions without supply models: LEVL of the land classes, the land types GRAS, ARAC, FRUN and the 36 transitions, GROF of the LULUCF gases and GLUC (tools/build/build_lulucf_market_validation.py; the check of capri_mod/market/lulucf.py)';
 INSERT INTO value_units VALUES
   ('val_capri_ref_lulucf_market', 'value', NULL, 'open', 'capri_ref_lulucf_market.value: 1000 ha for LEVL (annual off the diagonal of the transitions), kt for the gases, kt CO2-eq for GLUC');
+
+-- file: capri_data/validation/greendeal_2030/noneu_landuse_welfare.csv
+CREATE TABLE val_noneu_landuse_welfare (
+    rms VARCHAR NOT NULL,
+    lu VARCHAR NOT NULL CHECK (lu IN ('FORE', 'ARTIF', 'OLND', 'TCRP', 'FODFAL', 'FRUN')),
+    d_area DOUBLE,
+    profit_landuse DOUBLE,
+    PRIMARY KEY (rms, lu)
+);
+COMMENT ON TABLE val_noneu_landuse_welfare IS 'CAPRI''s Green Deal 2030 step (res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA dataOut on the raw set): the rent per ha (D_AREA) and the land owners'' surplus (ProfitLandUse) per non-EU market region and land type, the check of the welfare''s land owners (tools/build/build_noneu_land_welfare.py; capri_mod/tests/test_noneu_land_welfare.py)';
+INSERT INTO value_units VALUES
+  ('val_noneu_landuse_welfare', 'd_area', 'U_EuPerHa', 'capri', 'CAPRI dataOut D_AREA of the land type, 2030 money'),
+  ('val_noneu_landuse_welfare', 'profit_landuse', 'U_MioEur', 'capri', 'CAPRI dataOut ProfitLandUse of the land type');

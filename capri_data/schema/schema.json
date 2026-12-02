@@ -41752,6 +41752,96 @@
     "tests": []
    }
   },
+  "noneu_land_elas": {
+   "file": "capri_data/2017/market/noneu_land_elas.csv",
+   "declared_in": "20_market_2017.sql",
+   "layout": [],
+   "comment": "CAPRI's land-use elasticities p_elasLU at the calibration point (the land of lu to the rent of lu1) and the input price index DATA PPri Inpe CAL per non-EU market region, from sim_ini_21730 on the raw set: the land owners' welfare (reports/welfare.gms l. 345-400; tools/build/build_noneu_land_welfare.py; register DEP-43)",
+   "columns": [
+    {
+     "name": "rms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "lu",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "lu1",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "elas",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "inpe",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "rms",
+    "lu",
+    "lu1"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "rms"
+     ],
+     "references": "rms_to_rm",
+     "ref_columns": [
+      "rms"
+     ]
+    }
+   ],
+   "checks": [
+    "(lu IN ('FORE', 'ARTIF', 'OLND', 'TCRP', 'FODFAL', 'FRUN'))",
+    "(lu1 IN ('FORE', 'ARTIF', 'OLND', 'TCRP', 'FODFAL', 'FRUN'))",
+    "(inpe > 0)"
+   ],
+   "units": [
+    {
+     "item": "elas",
+     "unit": "U_Elasticity",
+     "status": "capri",
+     "basis": "CAPRI p_elasLU(RMS, luEla, luEla1, \"CAL\")"
+    },
+    {
+     "item": "inpe",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "CAPRI DATA(RMS, \"PPri\", \"Inpe\", \"CAL\"), the input price index (welfare.gms divides the rents by it)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_noneu_land_welfare (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/market/inputs.py",
+     "capri_mod/market/welfare.py"
+    ],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_noneu_land_welfare.py",
+     "capri_mod/tests/test_welfare.py"
+    ]
+   }
+  },
   "noneu_land_market": {
    "file": "capri_data/2017/market/noneu_land_market.csv",
    "declared_in": "20_market_2017.sql",
@@ -41872,14 +41962,17 @@
    "read_by": {
     "model": [
      "capri_mod/market/inputs.py",
-     "capri_mod/market/land_market.py"
+     "capri_mod/market/land_market.py",
+     "capri_mod/market/welfare.py"
     ],
     "builders": [],
     "checks": [],
     "tests": [
      "capri_mod/tests/test_capri.py",
      "capri_mod/tests/test_luc_market.py",
-     "capri_mod/tests/test_lulucf_market.py"
+     "capri_mod/tests/test_lulucf_market.py",
+     "capri_mod/tests/test_noneu_land_welfare.py",
+     "capri_mod/tests/test_welfare.py"
     ]
    }
   },
@@ -42216,7 +42309,8 @@
      "capri_mod/market/feed.py",
      "capri_mod/market/inputs.py",
      "capri_mod/market/land_market.py",
-     "capri_mod/market/supply.py"
+     "capri_mod/market/supply.py",
+     "capri_mod/market/welfare.py"
     ],
     "builders": [],
     "checks": [],
@@ -76520,6 +76614,74 @@
     "tests": [
      "capri_mod/tests/test_capri.py",
      "capri_mod/tests/test_p_balance.py"
+    ]
+   }
+  },
+  "val_noneu_landuse_welfare": {
+   "file": "capri_data/validation/greendeal_2030/noneu_landuse_welfare.csv",
+   "declared_in": "31_validation.sql",
+   "layout": [],
+   "comment": "CAPRI's Green Deal 2030 step (res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA dataOut on the raw set): the rent per ha (D_AREA) and the land owners' surplus (ProfitLandUse) per non-EU market region and land type, the check of the welfare's land owners (tools/build/build_noneu_land_welfare.py; capri_mod/tests/test_noneu_land_welfare.py)",
+   "columns": [
+    {
+     "name": "rms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "lu",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "d_area",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "profit_landuse",
+     "type": "DOUBLE",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "rms",
+    "lu"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "(lu IN ('FORE', 'ARTIF', 'OLND', 'TCRP', 'FODFAL', 'FRUN'))"
+   ],
+   "units": [
+    {
+     "item": "d_area",
+     "unit": "U_EuPerHa",
+     "status": "capri",
+     "basis": "CAPRI dataOut D_AREA of the land type, 2030 money"
+    },
+    {
+     "item": "profit_landuse",
+     "unit": "U_MioEur",
+     "status": "capri",
+     "basis": "CAPRI dataOut ProfitLandUse of the land type"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_noneu_land_welfare (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_noneu_land_welfare.py"
     ]
    }
   },

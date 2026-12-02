@@ -258,3 +258,17 @@ def test_the_tabs_read_as_a_menu(store, tmp_path):
                  "font-weight: 700", "font-weight: 600", ".selected", "var(--color-accent)", ":disabled"):
         assert part in RB.TAB_CSS, part
     assert RB.TAB_CSS in G.PAGE_CSS and RB.TAB_CSS in RB.PAGE_STYLE
+
+
+def test_a_run_is_compared_only_with_capris_result_for_its_own_scenario():
+    """The comparison with CAPRI holds one scenario's CAPRI result each: a carbon-tax run is not compared with CAPRI's
+    Green Deal step (the policies' difference would read as the model's gap)."""
+    gd = "Green Deal 2030 · CAPRI's run"
+    f2f = "Farm-to-Fork 2030 · JRC121368"
+    assert RD.capri_comparison_holds(RD.GD_CAPRI_SCENARIO, gd) == (True, "")
+    ok, why = RD.capri_comparison_holds("CARBON_TAX_50", gd)
+    assert not ok and "CARBON_TAX_50" in why
+    assert RD.capri_comparison_holds("farm_to_fork_jrc121368", f2f)[0]
+    assert not RD.capri_comparison_holds(RD.GD_CAPRI_SCENARIO, f2f)[0]
+    assert not RD.capri_comparison_holds("CARBON_TAX_50", f2f)[0]
+

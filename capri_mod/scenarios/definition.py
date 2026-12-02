@@ -194,6 +194,10 @@ class ScenarioDef(_Strict):
     #: CAPRI's %ghgAbatement% as the scenario's CAPRI file sets it ($SETGLOBAL ghgAbatement ON in the endogenous- and
     #: exogenous-technology files); None: the group's (the Green Deal group's refScenMain sets it on) or off
     ghg_abatement: Optional[bool] = None
+    #: CAPRI's pesticide module (GUI "Stage of pesticide disaggregation", pestDisaggStage; setting supply.pest_disagg)
+    #: for the scenario and its baseline; None: the group's (the Green Deal group's "none", as CAPRI's Green Deal step
+    #: ran) or the run's setting
+    pest_disagg: Optional[Literal["none", "agg5"]] = None
     endotech: Endotech = Field(default_factory=Endotech)
     greendeal: Optional[GreenDeal] = None
     shocks: Shocks = Field(default_factory=Shocks)
@@ -306,7 +310,8 @@ def to_policy_scenario(d: ScenarioDef, root: Optional[Path] = None):
         sc = greendeal_scenario(lndscpTarg=g.lndscpTarg, orgTarg=g.orgTarg, pestRedu=g.pestRedu,
                                 mineRedu=g.mineRedu, surpRedu=g.surpRedu, dietShift=g.dietShift, othPol=g.othPol,
                                 surplus_rule=g.surplus_rule, manure_trade=d.manure_trade,
-                                endotech=d.endotech.as_dict(), pesticide_rule=g.pesticide_rule)
+                                endotech=d.endotech.as_dict(), pesticide_rule=g.pesticide_rule,
+                                pest_disagg=d.pest_disagg if d.pest_disagg is not None else "none")
         sc.name, sc.description = d.name, d.description or sc.description
         sc.biofuel_markets = d.biofuel_markets
         if d.shocks.set_aside_requirement:
@@ -314,7 +319,7 @@ def to_policy_scenario(d: ScenarioDef, root: Optional[Path] = None):
     else:
         sc = PolicyScenario(name=d.name, description=d.description, manure_trade=d.manure_trade,
                             biofuel_markets=d.biofuel_markets, endotech=d.endotech.as_dict(),
-                            set_aside_requirement=float(d.shocks.set_aside_requirement))
+                            set_aside_requirement=float(d.shocks.set_aside_requirement), pest_disagg=d.pest_disagg)
     sh = d.shocks
     for f in ("carbon_tax", "biss_rate_change", "lfa_budget_change", "ae_budget_change", "n2k_budget_change",
               "eco_scheme_budget_pct"):

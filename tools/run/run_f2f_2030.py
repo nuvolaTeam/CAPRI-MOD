@@ -99,6 +99,11 @@ def main():
                     help="yield effect of the pesticide target: 'jrc121368' (10%% at a 50%% cut) or 'star3' (none, "
                          "CAPRI star 3.0's Green Deal group); default: the scenario's (f2f jrc121368, greendeal star3)")
     ap.add_argument("--no-manure-market", action="store_true", help="manure trade off (overrides the scenario)")
+    ap.add_argument("--pest-disagg", default="", choices=("", "none", "agg5"),
+                    help="CAPRI's pesticide module for the scenario and its baseline (overrides the scenario's: the "
+                         "Green Deal group's 'none' as CAPRI's Green Deal step; otherwise the setting "
+                         "supply.pest_disagg, 'agg5' by default). An explicit --set or --settings of "
+                         "supply.pest_disagg wins over every scenario's (a flag against it stops the run)")
     ap.add_argument("--biofuel-markets", action="store_true", help="endogenous biofuel markets on (BIOF_M)")
     ap.add_argument("--biofuel-mandate", type=float, default=None,
                     help="EU and UK blending mandates x this factor (CAPRI change_biof_mandate.gms)")
@@ -120,7 +125,10 @@ def main():
                     help="a folder of your own scenarios (python -m capri_mod.scenarios new/check), looked in before "
                          "capri_data/scenarios (the setting run.scenarios_dir)")
     ap.add_argument("--settings", action="append", default=[],
-                    help="a TOML settings file (capri_mod/settings/defaults.toml's keys); repeatable, later files win")
+                    help="a TOML settings file (capri_mod/settings/defaults.toml's keys); repeatable, later files win. "
+                         "Its keys are the run's explicit settings: run.manure_trade, market.biofuel_markets and "
+                         "supply.pest_disagg given there win over a scenario's (a run's saved <out>.settings.toml lists "
+                         "every key, so re-used as a file it fixes all three)")
     ap.add_argument("--set", action="append", default=[],
                     help="one setting, e.g. --set market.biofuel_markets=false (after the files and the flags)")
     ap.add_argument("--label", default="",
@@ -150,7 +158,7 @@ def main():
     # SHA-256; recording starts before the data are read
     from capri_mod import run_manifest
     run_manifest.start()
-    from capri_mod.model import CAPRIModel
+    from capri_mod.model import CAPRIModel, run_choice
     from capri_mod.projection import ProjectionModule, BaselineTrajectory
     from capri_mod.policy.greendeal import greendeal_scenario
     # the run's settings (capri_mod/settings): defaults.toml, then --settings files, then the flags below, then --set
@@ -241,6 +249,7 @@ def main():
     _over = {}
     for on, field, value in ((a.surplus_rule, "surplus_rule", a.surplus_rule),
                              (a.pesticide_rule, "pesticide_rule", a.pesticide_rule),
+                             (a.pest_disagg, "pest_disagg", a.pest_disagg),
                              (a.manure_market, "manure_trade", True), (a.no_manure_market, "manure_trade", False),
                              (a.biofuel_markets, "biofuel_markets", True),
                              (a.no_biofuel_markets, "biofuel_markets", False),
@@ -250,6 +259,13 @@ def main():
                               float(a.carbon_tax) if a.carbon_tax is not None else None),
                              (a.endotech, "endotech", effective(_et) if a.endotech else None)):
         now = effective(_scen.endotech) if field == "endotech" else getattr(_scen, field)
+        # a flag against the run's explicit setting of the same choice: the setting would win (capri_mod/model.py
+        # run_choice), so the flag would be silently lost
+        key = {"manure_trade": "run.manure_trade", "biofuel_markets": "market.biofuel_markets",
+               "pest_disagg": "supply.pest_disagg"}.get(field)
+        if on and key and run_settings.explicit(key) and run_settings.get(key) != value:
+            ap.error(f"--{field.replace('_', '-')} {value!r} against the run's setting {key} = "
+                     f"{run_settings.get(key)!r} (--set or --settings): the run's setting wins over the scenario's")
         if on and now != value:
             _over[field] = value
             setattr(_scen, field, value)
@@ -374,6 +390,7 @@ def main():
            "endotech": dict(_scen.endotech),
            "scenario_settings": {"name": _scen.name, "surplus_rule": _scen.surplus_rule,
                                  "manure_trade": _scen.manure_trade, "biofuel_markets": _scen.biofuel_markets,
+                                 "pest_disagg": str(run_choice("supply.pest_disagg", None, _scen.pest_disagg)),
                                  "biofuel_mandate": _scen.biofuel_mandate,
                                  "mineral_redu": _scen.mineral_redu,
                                  "endotech": dict(_scen.endotech)},

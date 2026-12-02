@@ -158,7 +158,8 @@ class ReportingBlock:
                     tot += d_
             b_ws, s_ws = baseline_results.get("welfare_supply"), scenario_results.get("welfare_supply")
             if b_ws is not None and s_ws is not None:
-                for comp, lab in (("ProfitAgr", "ProfitAgr_supply_models"), ("ProfitLandUse", "ProfitLandUse"),
+                for comp, lab in (("ProfitAgr", "ProfitAgr_supply_models"),
+                                  ("ProfitLandUse", "ProfitLandUse_supply_models"),
                                   ("PSEs", "PSEs")):
                     d_ = float(s_ws[comp].sum() - b_ws[comp].sum())
                     diffs[f"welfare_{lab}_EUR_million_change"] = d_

@@ -24,7 +24,9 @@ log_file = ""
 # scripts write it beside their output). Not CAPRI's: CAPRI keeps its step report in cur_step.gdx
 step_report = ""
 # CAPRI's manure trade between regions (GUI "New Manure Trade Module", manureTradeNew; star 3.0 GUI default on).
-# A scenario may set its own (PolicyScenario.manure_trade); it then holds for the scenario and its baseline.
+# A scenario may set its own (PolicyScenario.manure_trade); it then holds for the scenario and its baseline. Set
+# explicitly for the run (a settings file, --set) it wins over every scenario's (capri_mod/model.py run_choice; the
+# project lead, 2 December 2026: "the run setting always win over a scenario, because is a global one")
 manure_trade = true
 # base year of the data (only capri_data/2017 exists; 2030 runs go through the projection layer)
 base_year = "2017"
@@ -346,10 +348,11 @@ nlp_hsllib = ""
 # first IPOPT solve of the run (capri_mod/utils/ipopt_library.py: OpenMP's environment, other OpenMP runtimes, forks).
 # Not CAPRI's (register BEYOND-11)
 nlp_ipopt_library = ""
-# OpenMP threads of the linear solver per process with that library: each worker process takes this many; the process
-# that starts the run takes them only when it runs without workers (run.n_workers = 1 or CAPRI_WORKERS=1), one
-# otherwise (a process that ran OpenMP on several threads hangs the workers it forks). Workers x threads should not
-# exceed the machine's cores
+# OpenMP threads of the linear solver with that library, for a run without worker processes (run.n_workers = 1 or
+# CAPRI_WORKERS=1): worker processes and threads are not used together (the project lead, 2 December 2026), so a run
+# with more than one worker and nlp_omp_threads > 1 (or OPENBLAS_NUM_THREADS, OMP_NUM_THREADS, MKL_NUM_THREADS > 1)
+# stops at its first regional pass (capri_mod/utils/ipopt_library.py check_no_mixed); the market's own solves run when
+# no worker is alive (market.ipopt_blas_threads)
 nlp_omp_threads = 1
 # IPOPT's treatment of fixed columns (lower = upper bound): "make_constraint" keeps them as variables held by an
 # equality (trial points may leave the bound), "make_parameter" removes them from the problem (CAPRI: an activity
@@ -443,6 +446,18 @@ reference_winter_cover = "capri"
 # l. 1073-1079: the base's catch crops too; the default since 24 November 2026, K204) or "increment" (capri-mod's form
 # until then: BioFix x the area above the base share)
 catch_crop_biofix_area = "capri"
+# The UAA of CAPRI's winter cover row (winterCover_, supply_model.gms l. 1979-1992: UAA - the crops' winter cover + the
+# fallow floor >= the catch crops): "data", CAPRI's code, DATA(UAAR, LEVL, Y), which the simulation's steps do not move
+# while the land market moves the land; or "current", the land types' current area, sum(landTypesNoSlak, v_actLevl), as
+# U + (L - L0) of the land columns (register FIX-18, a correction of CAPRI's code). With "data" CAPRI's own Green Deal
+# step breaks the row in 14 of 250 units (AT340000 by 35.6 thousand ha: grassland 108.4 on a UAA of 78.4 at Y), with
+# its own UAA it holds in AT340000, AT330000, IT310000, EL210000 and FR830000 (the knowledge base's
+# plans/k219/check_wintercover_capri.py; KNOWN_ISSUES K219). The same row at the base land either way. Measured on 2
+# December 2026 at CAPRI's Green Deal prices (six units; K219's measure, current | capri): AT340000 7.5 | 42.9%,
+# IT310000 7.3 | 8.5, EL210000 35.0 | 35.3, but AT330000 72.3 | 19.1 (its grassland far past CAPRI's), FR830000 20.2 |
+# 14.4, the control DE210000 4.6 | 3.1: not closer to CAPRI's overall, so "capri", CAPRI's code, by the project lead's
+# rule (1 December 2026: a correction that moves the results away from CAPRI's is set to CAPRI's)
+winter_cover_uaa = "capri"
 # Green Deal organic and pesticide targets: CAPRI's regional input changes (define_inputs.gms l. 66-73).
 # CAPRI-ERROR-FIX. conventional_io.gms l. 361 sets scenAugmentsTechChange off at compile time, after organic_io.gms
 # l. 94 and conventional_io.gms l. 171 set it on, so the scenario's input change REPLACES the 2017-2030 input-saving
@@ -462,23 +477,34 @@ organic_topup_at_fuel_cost = false
 # reference values each crop's plant protection at its pesticide module's aggregates (Plantp_cost; "Stage of pesticide
 # disaggregation: 5_aggregates"), which its PMP calibration absorbed; its Green Deal step at PLAP x UVAG(PLAP)
 # ("none"). false: the model's one representation in base and scenario (DEP-51); true: the Green Deal step moves each
-# crop's mean plant-protection cost to CAPRI's step (plant_protection_capri_step_2030.csv; capri_comparison.toml)
-greendeal_plap_crop_level_capri_step = false
+# crop's mean plant-protection cost to CAPRI's step (plant_protection_capri_step_2030.csv), the default since
+# 1 December 2026 (the project lead's rule of that day: a correction of CAPRI that moves the results away from
+# CAPRI's is set to CAPRI's; measured with the T1 - T2 part below on 13 units at CAPRI's Green Deal prices: the crops'
+# level changes closer to CAPRI's in 49 of 75, the median gap 4.71 -> 3.74 points; register DEP-51)
+greendeal_plap_crop_level_capri_step = true
 # Comparison switch, DEP-51's T1 - T2 part (the project lead's decision of 21 November 2026). CAPRI's 2030 reference and
 # its PMP calibration ran with the pesticide module's aggregates (PLAP out of the crops' objective, the pesticides
 # without a technology factor: no T1 - T2 plant-protection cost), its Green Deal step with "none" (PLAP in the
 # objective, p_technFact PLAP +-0.4: a T1 - T2 cost of 0.8 x DATA(PLAP) x UVAP(PLAP) its calibration did not have).
 # false: the model's one representation (each technology mix column's plap_diff x the crop's cost, calibrated at the
 # base; DEP-51); true: in the Green Deal group's solves each mix column's linear term adds plap_diff x (CAPRI's step's
-# cost less the model's change of the crop's cost) (policy._plap_mix_capri_step; capri_comparison.toml)
-greendeal_plap_mix_capri_step = false
+# cost less the model's change of the crop's cost) (policy._plap_mix_capri_step), the default since 1 December 2026
+# (with the crop-level part, above)
+greendeal_plap_mix_capri_step = true
 # CAPRI's pesticide module (capmod/set_global_variables.gms l. 66-82, pestDisaggStage; register DEP-51): "none", plant
 # protection as PLAP (CAPRI's default); "agg5", the five aggregates PESTOF, PESTOG, PESTOH, PESTOI, PESTOO per crop and
 # technology with the endogenous yield factor v_yldPestFac (pestDisaggStage 5_aggregates, PEST_DISAGG on; the
-# calibration supply/cal_pesti.gms in tools/build/build_pesticide_calibration_2030.py). "none" as CAPRI's Green Deal
-# step (its result ran with the module off; with the applications exogenous the module leaves the baseline unchanged,
-# so a run's baseline and scenario take the run's setting)
-pest_disagg = "none"
+# calibration supply/cal_pesti.gms in tools/build/build_pesticide_calibration_2030.py). "agg5" by default since 2
+# December 2026 (the project lead: "keep it off as a scenario setting but on as default"), as CAPRI's 2030 reference and
+# its PMP calibration ran; the module applies where its calibration exists (the 2030 market year, CAPRI's two
+# technologies, pesticide_par_2030.csv) and is off elsewhere, said in the run log. A scenario's pest_disagg (the
+# scenario folder, PolicyScenario.pest_disagg) holds for its run and its baseline, unless the run sets pest_disagg
+# explicitly (a settings file, --set: it wins over every scenario's, capri_mod/model.py run_choice; the default does
+# not); the Green Deal group's is "none", as
+# CAPRI's own Green Deal step ran (PLAP, no pesticide rows: DEP-51's two switches above then move its plant protection
+# to that step's). With the applications exogenous the module leaves the baseline unchanged (checked in Denmark,
+# PESTICIDE_P4_PLAN.md P7; the EU's in the cloud job of 2 December 2026)
+pest_disagg = "agg5"
 # The pesticide module's linear fall-back in the supply model (register DEP-61; the project lead, 27 November 2026):
 # "epigraph", its damage share as a variable D >= 1 - SlopLin x a, D >= 0 (the max without CAPRI's smoothing: the
 # calibration puts the cell at the kink, ApplPerHa = 1 / SlopLin, where IPOPT does not converge on the smooth form);
@@ -526,6 +552,14 @@ fert_option_cal = "capri"
 # 2026: DE21, ES41, FR52, HU32, PL22, RO01; CAPRI's NoTill costsaving0 -0.10 to -0.35 EUR per ha). "capri" the default
 # since 30 November 2026 (the project lead)
 till_option_cal = "capri"
+# the buffer strips' and the landscape features' (envind/bufferStrips.gms l. 2327-2356, landscape.gms l. 540-567) linear
+# calibration term: "capri", CAPRI's pmpParLin as the tables hold it, with CAPRI's ini-run costsaving0, which is 0 for
+# both (its jul15 ini run has the strips at 0 with marginal EPS and the features fixed at 0: neither in that run's
+# model), or "model" (DEP-30's rule: the increment that puts the first-order condition at the initial share with the
+# regional model's own marginal value; the form until 2 December 2026). Inert in the Green Deal group (CAPRI's switches
+# ghgTechBuff and ghgTechBiod 0). "capri" by the project lead's rule (1 December 2026) and as the tillage options
+# (KNOWN_ISSUES K235)
+buff_biod_option_cal = "capri"
 # the ammonia options' linear term at their initial shares (calibration.py; KNOWN_ISSUES K235): "capri", CAPRI's Subs0 +
 # costsavings0 at every initial share (ammo_tech.gms l. 3128-3138, 3366-3373) with the model's own marginal value for
 # costsavings0; "model", the form until 30 November 2026 (an option at 0 left at max(Subs0, its marginal value)). Acts
@@ -579,6 +613,14 @@ fd_tol = 1e-9
 fd_max_iter = 100
 
 [market]
+# The land rows of the non-EU regions' farm profit (ProfitAgr, reports/welfare.gms l. 296-328 with %supremaMrk%;
+# capri_mod/market/welfare.py _welfare_agr_land; register DEP-43): "capri" as CAPRI's code has them, the sign the
+# market's calibration gave them (arm/market1.gms l. 593) left as it is, so a higher rent raises the farms' profit
+# (CAPRI's Green Deal PROFITAGR of TCRP, FODFAL, FRUN reproduced so); "consistent" turned back as welfare.gms l.
+# 297-303 do for LAND and FEDE, the farms paying the rents' change that the land owners receive (ProfitLandUse). A
+# report only: the solution does not depend on it. "capri" by the project lead's rule (1 December 2026: CAPRI's form
+# where a correction moves the results away from CAPRI's); a question for the CAPRI team
+welfare_land_rows = "capri"
 # the market supply Hessian measured again at the scenario's state, at this outer iteration of a scenario (0: never,
 # CAPRI's: once per baseline). Tried for K75 (run r132, iteration 8): +62 min per scenario, the calf price crept as
 # before; back to CAPRI's 0 (the user's go-ahead, 25 October 2026)
@@ -600,7 +642,8 @@ hessian_method = "capri"
 # this size are dropped
 hessian_min_supply_kt = 1e-6
 hessian_entry_floor = 1e-9
-# CAPRI's endogenous biofuel markets (BIOF_M; star 3.0 GUI default on); a scenario may set its own
+# CAPRI's endogenous biofuel markets (BIOF_M; star 3.0 GUI default on); a scenario may set its own; set explicitly for
+# the run it wins over every scenario's (capri_mod/model.py run_choice)
 biofuel_markets = true
 # (eu_blocks was removed on 3 November 2026: the EU is always CAPRI's two market regions A_EU_WEST and A_EU_EAST,
 # the model's EU_WEST and EU_EAST, aggregation/defaultA.agg; "EU27" stays in the reports, the sum of the two)
@@ -716,6 +759,12 @@ ipopt_linear_solver = "mumps"
 # market, 29 November 2026) or "zero" (the objective's own only: with the zero objective IPOPT's step is Newton's on the
 # equations within the bounds)
 ipopt_hessian = "limited-memory"
+# BLAS threads of the market system's IPOPT solves with CasADi's MUMPS (capri_mod/utils/ipopt_library.py
+# casadi_blas_threads; the project lead, 2 December 2026, for the whole-market IPOPT as a check): CasADi's MUMPS is
+# sequential and its BLAS threads are its only ones; the regional workers keep one each, the market solves when none is
+# alive. 1 as before; the cloud benchmark of 1 December 2026 (job d, wheat +5%, 59 iterations): 394.0 s at 1 thread,
+# 267.3 at 2, 208.9 at 4. Not CAPRI's (CAPRI solves its market with CONOPT in GAMS)
+ipopt_blas_threads = 1
 # Uno's preset for the market system's method "uno" (the solver battery; filtersqp: an active-set filter SQP, BQPD for
 # its QP subproblems; ipopt: Uno's interior point)
 uno_preset = "filtersqp"

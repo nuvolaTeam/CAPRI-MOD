@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import csv
 from pathlib import Path
+from typing import Optional
 
 from capri_mod.policy.policy_module import PolicyScenario
 
@@ -78,11 +79,15 @@ def greendeal_scenario(lndscpTarg: int = 10, orgTarg: int = 25, pestRedu: int = 
                        mineRedu=0, surpRedu: int = 50,
                        dietShift: int = 0, othPol: int = 0,
                        surplus_rule: str = "star3", manure_trade=None, endotech=None,
-                       pesticide_rule: str = "star3") -> PolicyScenario:
+                       pesticide_rule: str = "star3", pest_disagg: Optional[str] = "none") -> PolicyScenario:
     """A Green Deal scenario with CAPRI's switches. Defaults are Farm-to-Fork.
 
     Values are CAPRI's: percentages as integers (lndscpTarg=10 is the 10%
-    landscape target, pestRedu=50 the 50% pesticide cut).
+    landscape target, pestRedu=50 the 50% pesticide cut). pest_disagg: CAPRI's pesticide module for the scenario and
+    its baseline, "none" by default as CAPRI's own Green Deal step ran (res_2_1730greendeal_lnds8_org18_pest20_
+    mine13crp_surp30_diet00_oth00defaultA: PLAP and no pesticide rows; its reference with the module on; register
+    DEP-51, the project lead's decision of 2 December 2026: the module on by default, off as the Green Deal's scenario
+    setting); "agg5" the module on; None the run's setting (supply.pest_disagg).
     """
     given = dict(lndscpTarg=lndscpTarg, orgTarg=orgTarg, pestRedu=pestRedu,
                  mineRedu=mineRedu, surpRedu=surpRedu, dietShift=dietShift,
@@ -102,6 +107,8 @@ def greendeal_scenario(lndscpTarg: int = 10, orgTarg: int = 25, pestRedu: int = 
         raise ValueError(f"surplus_rule={surplus_rule!r}: 'jrc121368' or 'star3'")
     if pesticide_rule not in ("jrc121368", "star3"):
         raise ValueError(f"pesticide_rule={pesticide_rule!r}: 'jrc121368' or 'star3'")
+    if pest_disagg not in (None, "none", "agg5"):
+        raise ValueError(f"pest_disagg={pest_disagg!r}: 'none', 'agg5' or None")
     if surplus_rule == "jrc121368" and surpRedu not in (0, 50):
         raise ValueError("the JRC121368 tiered rule is the 50% target; use surplus_rule='star3' for other values")
     return PolicyScenario(
@@ -118,6 +125,7 @@ def greendeal_scenario(lndscpTarg: int = 10, orgTarg: int = 25, pestRedu: int = 
         mineral_redu=_mine(mineRedu),
         pesticide_rule=pesticide_rule,
         manure_trade=manure_trade,
+        pest_disagg=pest_disagg,
         endotech=dict(endotech or {}),
         # greendeal_scenarios.gms l. 66-67 (with the market model): negative raw milk prices allowed
         negative_milk_price=True,

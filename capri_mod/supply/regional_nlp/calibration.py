@@ -369,11 +369,14 @@ class CalibrationBlock:
         # pmpParLin + pmpParSqr m0 = 0 (envind/bufferStrips.gms l. 2327-2356), with the model's own marginal value of
         # the share in place of CAPRI's costsaving0 (DEP-30's rule, as the tillage options; CAPRI's jul15 ini run has
         # no buffer strips in its model): the residual per ha of UAA left at Subs0
+        # (supply.buff_biod_option_cal "capri": CAPRI's pmpParLin as the tables hold it, with CAPRI's ini-run costsaving0,
+        # which is 0 for both: EPS for the strips, the features fixed at 0 in the jul15 ini run; no increment; K235)
+        bb_model = str(_st_cal().get("supply.buff_biod_option_cal")) == "model"
         if _bf:
             for k, t in enumerate(_bf["techs"]):
                 j = _bf["off"] + k
                 den = float(_bf["uaa"])
-                if den > 0:
+                if den > 0 and bb_model:
                     dabat[("buff", t["tech"], t["targ"])] = pmpParlin_fertTech_DEP30(float(t.get("subs0", 0.0)),
                                                                                     res[j] / den, True)
                 res[j] = 0.0
@@ -384,7 +387,7 @@ class CalibrationBlock:
             for k, t in enumerate(_bd["techs"]):
                 j = _bd["off"] + k
                 den = float(_bd["uaa"])
-                if den > 0:
+                if den > 0 and bb_model:
                     dabat[("biod", t["tech"])] = pmpParlin_fertTech_DEP30(float(t.get("subs0", 0.0)), res[j] / den, True)
                 res[j] = 0.0
         # rotational grazing and biochar (grassMiti.gms l. 223-229, biochar.gms l. 225-231): the first-order condition

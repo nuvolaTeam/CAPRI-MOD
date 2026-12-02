@@ -3672,18 +3672,18 @@ def test_settings_layer_is_the_one_source_of_run_settings():
 def test_capri_comparison_settings_run_fix5_and_fix6_as_capri_codes_them():
     """The comparison runs with CAPRI's results (the project lead, 19 and 21 November 2026) took
     capri_mod/settings/capri_comparison.toml: FIX-5 and FIX-6 as CAPRI codes them and CAPRI's Green Deal step's
-    valuation of each crop's plant protection (DEP-51's crop-level and T1 - T2 parts). Since 1 December 2026 FIX-5 and
-    FIX-6 as coded are the defaults (the project lead: a fix of CAPRI's code that moves the results away from CAPRI's is
-    set to CAPRI's), so the file changes DEP-51's two switches only."""
+    valuation of each crop's plant protection (DEP-51's crop-level and T1 - T2 parts). Since 1 December 2026 all four
+    are the defaults (the project lead: a correction of CAPRI that moves the results away from CAPRI's is set to
+    CAPRI's), so the file changes nothing."""
     import pathlib
     from capri_mod import settings as S
     f = pathlib.Path(S.__file__).parent / "capri_comparison.toml"
     s = S.load([f])
-    assert s.diff() == {"supply.greendeal_plap_crop_level_capri_step": True, "supply.greendeal_plap_mix_capri_step": True}
+    assert s.diff() == {}
     d = S.defaults()
     assert d.get("supply.greendeal_inputs_keep_tech_change") is False and d.get("supply.organic_topup_at_fuel_cost") is False
-    assert d.get("supply.greendeal_plap_crop_level_capri_step") is False
-    assert d.get("supply.greendeal_plap_mix_capri_step") is False
+    assert d.get("supply.greendeal_plap_crop_level_capri_step") is True
+    assert d.get("supply.greendeal_plap_mix_capri_step") is True
 
 
 
@@ -5391,7 +5391,7 @@ def test_greendeal_input_changes_follow_capri(monkeypatch):
 
 
 def test_greendeal_plap_crop_level_capri_step_moves_the_mean_cost_to_capris_step(monkeypatch):
-    """DEP-51's crop-level part as a comparison switch (supply.greendeal_plap_crop_level_capri_step, off by default):
+    """DEP-51's crop-level part (supply.greendeal_plap_crop_level_capri_step, on by default since 1 December 2026):
     CAPRI's 2030 reference values each crop's plant protection at the pesticide module's Plantp_cost, its Green Deal
     step at PLAP x UVAP(PLAP) x (1 + change) [TF_I] / TF_I. With the switch the model's Green Deal step changes the
     crop's mean cost by CAPRI's step less its reference instead of its own change d_p; the technology mix columns keep
@@ -5442,7 +5442,7 @@ def test_greendeal_plap_crop_level_capri_step_moves_the_mean_cost_to_capris_step
 
 
 def test_greendeal_plap_mix_capri_step_adds_capris_t1_t2_cost(monkeypatch):
-    """DEP-51's T1 - T2 part as a comparison switch (supply.greendeal_plap_mix_capri_step, off by default): CAPRI's
+    """DEP-51's T1 - T2 part (supply.greendeal_plap_mix_capri_step, on by default since 1 December 2026): CAPRI's
     2030 reference and calibration had no T1 - T2 plant-protection cost (5_aggregates), its Green Deal step has
     plap_diff x DATA(PLAP) x UVAP(PLAP) x (1 + change)[TF_I]/TF_I. With the switch the Green Deal group's solves add
     plap_diff x (CAPRI's step's cost less the model's change d_p) to each mix column's linear term; nothing with the

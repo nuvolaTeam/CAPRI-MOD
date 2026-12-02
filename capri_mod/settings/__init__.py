@@ -46,7 +46,10 @@ class SettingsError(ValueError):
 #: the settings whose value is one of a fixed set, where the code reading them takes any other value for one of them
 #: (a misspelt market.solver, e.g. "newton-krylov", ran the fixed point without a word until 1 December 2026):
 #: {"section.key": the values}
-CHOICES = {"market.solver": ("fixed_point", "chain", "ipopt", "newton_krylov")}
+CHOICES = {"market.solver": ("fixed_point", "chain", "ipopt", "newton_krylov"),
+           "market.welfare_land_rows": ("capri", "consistent"),
+           "supply.buff_biod_option_cal": ("capri", "model"),
+           "supply.winter_cover_uaa": ("capri", "current")}
 
 
 def _type_ok(default: Any, value: Any) -> bool:
@@ -66,14 +69,23 @@ def _type_ok(default: Any, value: Any) -> bool:
 
 
 class Settings:
-    """An immutable set of settings: {"section.key": value}."""
+    """An immutable set of settings: {"section.key": value}. It remembers the keys a settings file or an override gave
+    (explicit()): a run's explicit setting wins over a scenario's value of the same choice (the project lead, 2
+    December 2026: "the run setting always win over a scenario, because is a global one"), the defaults do not."""
 
-    __slots__ = ("_flat", "_sources", "_key")
+    __slots__ = ("_flat", "_sources", "_key", "_explicit")
 
-    def __init__(self, flat: Mapping[str, Any], sources: Iterable[str] = ()):
+    def __init__(self, flat: Mapping[str, Any], sources: Iterable[str] = (), explicit: Iterable[str] = ()):
         self._flat = {k: copy.deepcopy(v) for k, v in flat.items()}
         self._sources = tuple(sources)
         self._key = None
+        self._explicit = frozenset(explicit)
+
+    def explicit(self, key: str) -> bool:
+        """True where a settings file or an override gave the key (also at its default value), not the defaults."""
+        if key not in self._flat:
+            raise SettingsError(f"unknown setting {key!r} (not in {DEFAULTS_FILE.name})")
+        return key in self._explicit
 
     def get(self, key: str) -> Any:
         try:
@@ -103,7 +115,8 @@ class Settings:
         """A copy with the overrides applied (validated against the defaults)."""
         base = _defaults_flat()
         new = dict(self._flat)
-        for k, v in _flatten_overrides(overrides).items():
+        given = _flatten_overrides(overrides)
+        for k, v in given.items():
             if k not in base:
                 raise SettingsError(f"{source}: unknown setting {k!r} (not in {DEFAULTS_FILE.name})")
             if not _type_ok(base[k], v):
@@ -112,7 +125,7 @@ class Settings:
                 raise SettingsError(f"{source}: setting {k!r} must be one of {', '.join(map(repr, CHOICES[k]))}, "
                                     f"got {v!r}")
             new[k] = float(v) if isinstance(base[k], float) and isinstance(v, int) else v
-        return Settings(new, self._sources + (source,))
+        return Settings(new, self._sources + (source,), self._explicit | set(given))
 
     def diff(self, other: Optional["Settings"] = None) -> Dict[str, Any]:
         """{key: value} where this differs from `other` (default: the defaults)."""
@@ -135,7 +148,8 @@ class Settings:
 
     def to_toml(self) -> str:
         lines = [f"# capri-mod effective settings; sources: {', '.join(self._sources) or 'defaults'}",
-                 f"# changed from the defaults: {', '.join(sorted(self.diff())) or 'none'}"]
+                 f"# changed from the defaults: {', '.join(sorted(self.diff())) or 'none'}",
+                 f"# set explicitly for the run: {', '.join(sorted(self._explicit)) or 'none'}"]
         for sec, kv in self.to_dict().items():
             lines.append(f"\n[{sec}]")
             for k, v in kv.items():
@@ -158,10 +172,11 @@ class Settings:
         return f"Settings({len(self._flat)} keys, {len(d)} changed: {sorted(d)[:6]}{'...' if len(d) > 6 else ''})"
 
     def __getstate__(self):
-        return {"flat": self._flat, "sources": self._sources}
+        return {"flat": self._flat, "sources": self._sources, "explicit": sorted(self._explicit)}
 
     def __setstate__(self, st):
         self._flat, self._sources, self._key = st["flat"], st["sources"], None
+        self._explicit = frozenset(st.get("explicit", ()))
 
 
 def _toml_value(v: Any) -> str:

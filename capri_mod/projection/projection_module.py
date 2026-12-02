@@ -736,6 +736,9 @@ class ProjectionModule:
                 # ... and its biofuel market setting
                 if getattr(policy_scenario, "biofuel_markets", None) is not None and run_kwargs.get("biofuel_markets") is None:
                     run_kwargs["biofuel_markets"] = bool(policy_scenario.biofuel_markets)
+                # ... and its pesticide module (the Green Deal group's "none", as CAPRI's Green Deal step)
+                if getattr(policy_scenario, "pest_disagg", None) is not None and run_kwargs.get("pest_disagg") is None:
+                    run_kwargs["pest_disagg"] = str(policy_scenario.pest_disagg)
                 base_res = pm.run(scenario="BASELINE", **run_kwargs)
                 result.baseline[year] = base_res
                 scen_res = pm.run(custom_scenario=policy_scenario, **run_kwargs)
@@ -744,6 +747,12 @@ class ProjectionModule:
                 carried = self._state_from(base_res)
                 continue
 
+            if isinstance(policy_scenario, str) and run_kwargs.get("pest_disagg") is None:
+                # a registered scenario's pesticide module holds for its baseline too (as above)
+                from capri_mod.scenarios.scenarios import get_scenario
+                _pd = getattr(get_scenario(policy_scenario), "pest_disagg", None)
+                if _pd is not None:
+                    run_kwargs["pest_disagg"] = str(_pd)
             base_res = self._solve(data, scenario="BASELINE", **run_kwargs)
             result.baseline[year] = base_res
 

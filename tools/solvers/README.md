@@ -140,3 +140,18 @@ market Newton's pypardiso on the same OpenMP layer. Built and checked on 1 Decem
 IPOPT_HAS_PARDISO_MKL; a 400-variable test problem solved with `pardisomkl` in the same iterations and to the same
 objective, within 1e-15, as CasADi's MUMPS). `tools/check/bench_ipopt_linear_solvers.py` compares it with MUMPS on the
 model's runs (time and results).
+
+## CasADi's OpenBLAS with every CPU's kernels (being measured)
+
+CasADi's wheel links its sequential MUMPS and its IPOPT against its own OpenBLAS (`libcasadi-tp-openblas.so.0`,
+0.3.24, pthreads, 16 threads at most) built for the CORE2 target alone: `openblas_get_corename()` reports "CORE2", so
+MUMPS's dense kernels use SSE3 on CPUs with AVX2 and AVX-512 (found 2 December 2026). `build_casadi_openblas_dynamic.py`
+builds the same OpenBLAS version with pthreads and the same thread limit, with the kernels of CORE2, Haswell,
+Skylake-X, Sapphire Rapids and Zen chosen at run time, under CasADi's library name and soname
+(needs `git make gcc gfortran`):
+
+    python3 tools/solvers/build_casadi_openblas_dynamic.py --prefix ~/capri-solvers/openblas-casadi-dynamic
+
+Loaded before CasADi's IPOPT plugin (`LD_PRELOAD=<prefix>/lib/libcasadi-tp-openblas.so.0`), it is the BLAS of
+CasADi's MUMPS and IPOPT; the rest of the wheel is unchanged. `OPENBLAS_CORETYPE=CORE2` runs the same binary on
+CasADi's kernels, the control of the measurement. Not a model setting yet: the measurement decides.

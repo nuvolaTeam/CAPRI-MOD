@@ -113,6 +113,25 @@ def runs(root) -> pd.DataFrame:
 ID_SHOWN = 12
 
 
+#: the scenario of CAPRI's Green Deal run that the "Green Deal 2030 · CAPRI's run" comparison holds (capri_data/
+#: validation/greendeal_2030: CAPRI's 2030 step res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00),
+#: and the Farm-to-Fork scenarios JRC121368's figures are for (farm_to_fork_jrc121368 and its variants)
+GD_CAPRI_SCENARIO = "greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00"
+F2F_SCENARIO_PREFIX = "farm_to_fork"
+
+
+def capri_comparison_holds(scenario: str, kind: str):
+    """(True, "") where the comparison kind ("Green Deal 2030 · ..." or "Farm-to-Fork 2030 · ...") holds CAPRI's result
+    for the run's scenario, else (False, why): each comparison has CAPRI's result of one scenario, and a run of another
+    (a carbon-tax run against CAPRI's Green Deal step) would read the two policies' difference as the model's gap."""
+    f2f = kind.startswith("Farm-to-Fork")
+    if (scenario.startswith(F2F_SCENARIO_PREFIX) if f2f else scenario == GD_CAPRI_SCENARIO):
+        return True, ""
+    want = F2F_SCENARIO_PREFIX + "..." if f2f else GD_CAPRI_SCENARIO
+    return False, (f"This comparison holds CAPRI's result for the scenario {want} only; the run is {scenario}, for "
+                   "which no CAPRI result is held (for a carbon-tax run, CAPRI's run of the tax scenario is requested "
+                   "from the CAPRI team). Its 2030 baseline can be compared in the '2030 baseline' tab.")
+
 def run_label(scenario: str, run_id: str) -> str:
     return f"{scenario} | {run_id[:ID_SHOWN]}"
 

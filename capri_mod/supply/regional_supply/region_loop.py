@@ -577,6 +577,9 @@ class RegionLoopBlock:
         # 1 December 2026: SPRAL "2 threads" at 100% CPU)
         from capri_mod.supply.regional_nlp.solver_options import linear_solver_options as _lso
         _lso()
+        # worker processes and threads are not used together (the project lead, 2 December 2026): the run's
+        # configured workers, so a run that would fork in a later pass is checked at its first
+        _il.check_no_mixed(self.workers(10 ** 9))
         if _il.active():
             # an IPOPT with OpenMP (supply.nlp_ipopt_library): one thread in a process that forks workers, the threads
             # to the workers (a process that ran OpenMP on several threads hangs its forked children: ipopt_library)

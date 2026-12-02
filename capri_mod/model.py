@@ -52,7 +52,7 @@ from capri_mod.utils.utils import (
 )
 from capri_mod.scenarios.scenarios import get_scenario, list_scenarios
 from capri_mod.params import param, param_table
-from capri_mod.settings import setting, tri_state, current as _settings
+from capri_mod.settings import setting, tri_state, override, current as _settings
 from capri_mod.data.definitions import MS_CODE, capri_ms, REGION_TO_COUNTRY, EU_MS_BLOCK, sup_noneu, is_eu as _is_eu
 from capri_mod.data.definitions import PRICE_FOLLOWS_EU, PRICE_FOLLOWS_ALL, PRICE_FOLLOWS_SHARE, CAPRI_FEED_TRD
 from capri_mod.market.equations.set_prices import DATA_UVAG_DWHE
@@ -78,6 +78,23 @@ from capri_mod.coupling.run_scenario import (  # noqa: E402,F401  the parts (mov
 from capri_mod.coupling.result_tables import (  # noqa: E402,F401  the parts (moved as they were)
     _luc_table, _npk_table, _set_aside_table, _labour_table, ResultTablesBlock)
 
+
+
+def run_choice(key: str, call_value=None, scenario_value=None):
+    """A choice that is a run setting in CAPRI (its GUI or batch: the manure trade, the biofuel markets, the pesticide
+    module) and that a scenario or a call may also give: the run's explicit setting (a settings file, --set, an
+    override; capri_mod.settings.Settings.explicit) wins, then the call's value, then the scenario's, then the default
+    (the project lead, 2 December 2026: "the run setting always win over a scenario, because is a global one"; the
+    defaults do not, or a scenario's value would never apply). Not for settings CAPRI's own scenario files set with
+    $setglobal (e.g. ghgAbatement), where the scenario's wins as in CAPRI."""
+    st = _settings()
+    if st.explicit(key):
+        return st.get(key)
+    if call_value is not None:
+        return call_value
+    if scenario_value is not None:
+        return scenario_value
+    return st.get(key)
 
 class CAPRIModel(RunScenarioBlock, ResultTablesBlock, ModelStateMixin, HessianBlock, FeedBlock, YoungAnimalBlock,
                  PriceStepBlock, ManureBlock, BridgeBlock, ReportingBlock):
@@ -287,6 +304,7 @@ class CAPRIModel(RunScenarioBlock, ResultTablesBlock, ModelStateMixin, HessianBl
         endotech: Optional[Dict[str, float]] = None,
         manure_trade: Optional[bool] = None,
         biofuel_markets: Optional[bool] = None,
+        pest_disagg: Optional[str] = None,
     ) -> Dict:
         """
         Run a full CAPRI simulation.
@@ -312,6 +330,13 @@ class CAPRIModel(RunScenarioBlock, ResultTablesBlock, ModelStateMixin, HessianBl
         manure_trade      : CAPRI's manure trade between regions (default: the model's, on as star 3.0's GUI)
         biofuel_markets   : CAPRI's endogenous biofuel markets, BIOF_M (default: the model's, on as star 3.0's
                             GUI); both are scenario settings that hold for the run and its baseline
+        pest_disagg       : CAPRI's pesticide module, "none" or "agg5" (default: the scenario's, else the setting
+                            supply.pest_disagg); a scenario setting too, for the run and its baseline. The regional
+                            models take the module's data when they are built, so a model whose regional models
+                            were built at another value stops (a baseline and its scenario run on one model).
+                            The three (manure_trade, biofuel_markets, pest_disagg) are CAPRI's run settings: an
+                            explicit setting of the run (a settings file, --set, an override) wins over the call's and
+                            the scenario's value (run_choice)
 
         Returns
         -------
@@ -332,27 +357,35 @@ class CAPRIModel(RunScenarioBlock, ResultTablesBlock, ModelStateMixin, HessianBl
             pol_scenario = custom_scenario
         else:
             pol_scenario = get_scenario(scenario)
-        # CAPRI's manure trade: the scenario's setting (or the call's), else the model's default; it holds for
-        # this run and the baseline it is compared with, and the model's default is restored afterwards
+        # CAPRI's manure trade (its GUI's manureTradeNew, a run setting): the run's explicit setting, else the call's,
+        # else the scenario's, else the default (run_choice); it holds for this run and the baseline it is compared
+        # with, and the model's default is restored afterwards
         self.__dict__.pop("use_manure_market", None)          # the setting, not an earlier run's value
-        _mt_default = bool(_settings().get("run.manure_trade"))
-        _mt = manure_trade if manure_trade is not None else getattr(pol_scenario, "manure_trade", None)
-        _mt = _mt_default if _mt is None else bool(_mt)
+        _mt = bool(run_choice("run.manure_trade", manure_trade, getattr(pol_scenario, "manure_trade", None)))
         self.use_manure_market = _mt
         # CAPRI's endogenous biofuel markets (BIOF_M): the same rule
-        _bm_default = bool(_settings().get("market.biofuel_markets"))
-        _bm = biofuel_markets if biofuel_markets is not None else getattr(pol_scenario, "biofuel_markets", None)
-        _bm = _bm_default if _bm is None else bool(_bm)
+        _bm = bool(run_choice("market.biofuel_markets", biofuel_markets,
+                              getattr(pol_scenario, "biofuel_markets", None)))
         self.market_module.biofuel_markets = _bm
         # the base manure trade between regions (CAPRI's 2030 reference) counts only where the run trades manure
         self.env_module.set_manure_trade(bool(_mt))
         self.supply_module.seen.manure_trade_on = bool(_mt)
         if getattr(self.supply_module.par, "env_for_surplus", None) is not None:
             self.supply_module.par.env_for_surplus.set_manure_trade(bool(_mt))
+        # CAPRI's pesticide module (its GUI's pestDisaggStage, a run setting): the same rule
+        _pd = str(run_choice("supply.pest_disagg", pest_disagg, getattr(pol_scenario, "pest_disagg", None)))
+        # ... as the run has it (off where the module has no calibration) against the regional models' own
+        _pd_eff = self.supply_module.pest_disagg_effective(self.supply_module.data, _pd)
+        _built = {str(getattr(m_.par, "pest_disagg", _pd_eff)) for m_ in self.supply_module._models.values()}
+        if _built - {_pd_eff}:
+            raise ValueError(f"the pesticide module {_pd_eff!r} for this run (supply.pest_disagg {_pd!r}), but its "
+                             f"regional models were built with {sorted(_built)}: a baseline and its scenario take the "
+                             f"same value (the scenario's holds for its baseline; one model per value)")
         try:
-            return self._run_scenario(pol_scenario, scenario, world_price_shock, custom_scenario, max_outer_iter,
-                                      outer_tolerance, market_max_iter, run_environmental, run_biofuel,
-                                      carbon_price, biofuel_output_scale, regions, endotech, _mt, _bm)
+            with override({"supply.pest_disagg": _pd}):
+                return self._run_scenario(pol_scenario, scenario, world_price_shock, custom_scenario, max_outer_iter,
+                                          outer_tolerance, market_max_iter, run_environmental, run_biofuel,
+                                          carbon_price, biofuel_output_scale, regions, endotech, _mt, _bm)
         finally:
             del self.use_manure_market                         # back to the setting
             del self.market_module.biofuel_markets

@@ -166,6 +166,15 @@ class LandBlock:
             rows.append((i, coeffs, const))
         if not rows:
             return None
+        # winterCover_ on the current UAA (supply.winter_cover_uaa "current", register FIX-18): the land types ARAC,
+        # GRAS, FRUN (landTypesNoSlak) on the row's limit side, sum_c crop_c share_c - sum_t L_t <= the limit - sum_t L0_t,
+        # the same row at the base land; CAPRI's row has the data's UAA (DATA(UAAR, Y))
+        if "winter_cover" in labels and str(_settings().get("supply.winter_cover_uaa")) == "current":
+            i = labels.index("winter_cover")
+            for t in ("ARAC", "GRAS", "FRUN"):
+                if t in li:
+                    Aa[i, n + li[t]] -= 1.0
+                    ba[i] -= float(L0[li[t]])
         # CAPRI takes the land rents as given in its calibration (supply/cal_land_nests.gms, prep_cal.gms l. 125-156):
         # at the 2030 calibration point the land market is balanced at CAPRI's rents, not at the model's recovered
         # duals (docs/dev/LAND_RENT_CALIBRATION_PLAN.md)
