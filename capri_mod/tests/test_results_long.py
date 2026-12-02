@@ -77,6 +77,18 @@ def test_the_table_has_dataouts_layout_and_capris_codes():
     assert not t.block.isin(["metadata", "outer_history"]).any()
 
 
+def test_the_markets_profit_per_product_is_left_to_the_welfare_products_table():
+    """MarketEquilibrium.welfare_products (the non-EU market regions' ProfitAgr per netput, DEP-43) goes into the run's
+    welfare_products table (coupling/result_tables.py _welfare_products), not into the market block: no undeclared
+    market item (2 December 2026: the six-region Green Deal probe stopped at the store's write on
+    ('market', 'welfare_products'))."""
+    r = _results()
+    r["market"].welfare_products = pd.DataFrame({"ProfitAgr": [1.5, 2.5]}, index=pd.MultiIndex.from_tuples(
+        [("USA", "WHEA"), ("USA", "MILK")], names=["region", "product"]))
+    t = IO.with_capri_codes(IO.to_long(r, "base"))
+    assert not ((t.block == "market") & (t.cols == "welfare_products")).any()
+
+
 def test_an_undeclared_item_stops_the_table():
     r = _results()
     r["supply"]["DE110000"].no_such_item = 1.0
