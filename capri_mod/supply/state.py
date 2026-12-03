@@ -101,6 +101,7 @@ class RegionalEvalState(_Slots):
         "cattle_cols",        # the cattle splits' columns
         "dairy_col",          # the low-yield dairy split's column
         "premium_member_change",  # the premium cut's change per CAPRI cattle activity {(animal, member): EUR per head}
+        "premium_mix_factor",     # the technology mix's premium difference at the step's cut {crop: factor} (K140)
         "member_pmp",         # the cattle members' PMP form per animal ("capri", or why the form of before; livestock.py)
         "dairy_req_extra",    # the splits' extra requirement entries by animal
         "genet_cols",         # the genetics options' columns

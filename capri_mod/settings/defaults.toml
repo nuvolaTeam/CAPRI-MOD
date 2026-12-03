@@ -982,7 +982,7 @@ ghgTechBiod = 0.0
 # The urea substitution's cost in the income report (income I1, capri_mod/income/mitigation_items.py; register
 # FIX-10): "supply_model" (the default; the project lead, 25 November 2026) the cost per t of N bought x the N
 # bought, as CAPRI's supply model charges it (supply/supply_model.gms l. 5063), or "capri", CAPRI's report as coded
-# (reports/sol_simy.gms l. 1129-1132): the same per-t parameter as a cost per unit of every crop
+# (reports/sol_simy.gms l. 1129-1132): no cost, its map of the option holds no crop (envind/ammo_tech.gms l. 2377-2394)
 urea_cost_base = "supply_model"
 # The emission taxes' report (income, capri_mod/income/emission_tax.py): "capri", CAPRI's report as coded
 # (reports/sol_simy.gms l. 1734: the level x (p_globWarmPot + 1), p_globWarmPot of GWPA and GLUC being 1 in a run with

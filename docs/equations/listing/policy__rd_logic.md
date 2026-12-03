@@ -1,6 +1,6 @@
 # policy/rd_logic.gms
 
-Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/policy/rd_logic.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 22 quoted blocks, 0 of them equations; 7 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
+Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/policy/rd_logic.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 25 quoted blocks, 0 of them equations; 7 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
 
 | CAPRI's lines | CAPRI's name | CAPRI-MOD | Status |
 |---|---|---|---|
@@ -20,12 +20,15 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 | [208-209](#e14) | `p_premDataE` | `capri_mod.policy.equations.rd_logic.p_premDataE_DPRD_LFA` | ported |
 | [225-227](#e15) | `p_premDataE` | `capri_mod.policy.equations.rd_logic.p_premDataE_DPRD_N2K` | ported |
 | [229-230](#e16) | `p_premDataE` | `capri_mod.policy.equations.rd_logic.p_premDataE_DPRD_N2K_PGGRZE` | ported |
-| [255-256](#e17) | `p_aeLfa` | `capri_mod.policy.equations.rd_logic.p_aeLfa` | departure |
-| [267-273](#e18) | `p_premDataE` | `capri_mod.policy.equations.rd_logic.p_premDataE_ae` | ported |
-| [298-305](#e19) | `p_entlWght1` | `capri_mod.policy.equations.rd_logic.p_entlWght1_heavy` | ported |
-| [309-313](#e20) | `p_scaleRdPpePay` | `capri_mod.policy.equations.rd_logic.p_scaleRdPpePay_sum` | ported |
-| [315-316](#e21) | `p_scaleRdPpePay` | `capri_mod.policy.equations.rd_logic.p_scaleRdPpePay` | departure |
-| [318-319](#e22) | `p_premDataE` | `capri_mod.policy.equations.rd_logic.p_premDataE_scaled` | ported |
+| [235-244](#e17) | `p_technFact` | `capri_mod.policy.equations.rd_logic.p_technFact_DPRD_N2K` | not stated |
+| [255-256](#e18) | `p_aeLfa` | `capri_mod.policy.equations.rd_logic.p_aeLfa` | departure |
+| [267-273](#e19) | `p_premDataE` | `capri_mod.policy.equations.rd_logic.p_premDataE_ae` | ported |
+| [298-305](#e20) | `p_entlWght1` | `capri_mod.policy.equations.rd_logic.p_entlWght1_heavy` | ported |
+| [309-313](#e21) | `p_scaleRdPpePay` | `capri_mod.policy.equations.rd_logic.p_scaleRdPpePay_sum` | ported |
+| [315-316](#e22) | `p_scaleRdPpePay` | `capri_mod.policy.equations.rd_logic.p_scaleRdPpePay` | departure |
+| [318-319](#e23) | `p_premDataE` | `capri_mod.policy.equations.rd_logic.p_premDataE_scaled` | ported |
+| [330-334](#e24) | `p_technFact` | `capri_mod.policy.equations.rd_logic.p_technFact_psdpay_ae` | not stated |
+| [392-393](#e25) | `p_technFact` | `capri_mod.policy.equations.rd_logic.p_technFact_DPRD_SeExte` | not stated |
 
 <a id="e1"></a>
 ## p_rdBudget (l. 66-68)
@@ -241,6 +244,26 @@ p_premDataE(runr,rdyear,"DPRD_N2K","PGGRZE") $ p_premDataE(runr,rdyear,"DPRD_N2K
 Departures from CAPRI: none.
 
 <a id="e17"></a>
+## p_technFact (l. 235-244)
+
+CAPRI-MOD: `capri_mod/policy/equations/rd_logic.py`, `p_technFact_DPRD_N2K`: p_technFact(rs, MPACT, "DPRD_N2K", T): the Natura 2000 payment's technology factor, +1 for the low-intensity variant T2 and -1 for T1, where the activity has a T2 variant and belongs to an agricultural land-cover group (the payment to T2 alone); 0 for the set-asides ISET and VSET; None (no factor) elsewhere.
+
+```gams
+* --- 2.2) asssign N2K payments only to low intensity technology variant
+*
+ p_technFact(rs,MPACT,"DPRD_N2K","T2") $ ( p_technFact(RS,MPACT,"LEVL","T2") $ SUM(PSG_TO_A(lcAgri,MPACT),1))
+    = 1;
+
+ p_technFact(rs,MPACT,"DPRD_N2K","T1") $ ( p_technFact(RS,MPACT,"LEVL","T2") $ SUM(PSG_TO_A(lcAgri,MPACT),1))
+    = -1;
+
+ p_technFact(rs,"ISET","DPRD_N2K",T_TACT) $ p_technFact(RS,"ISET","LEVL",T_TACT) = 0;
+ p_technFact(rs,"VSET","DPRD_N2K",T_TACT) $ p_technFact(RS,"VSET","LEVL",T_TACT) = 0;
+```
+
+Departures from CAPRI: not stated in the docstring.
+
+<a id="e18"></a>
 ## p_aeLfa (l. 255-256)
 
 CAPRI-MOD: `capri_mod/policy/equations/rd_logic.py`, `p_aeLfa`: p_aeLfa(ms, tf8, fadn_lfa): the expected agri-environment payment per ha of a farm type in or out of LFA, FADN's agri-environment euros over the hectares with and without; None where there are no hectares or no euros.
@@ -252,7 +275,7 @@ p_aeLfa(ms,tf8,fadn_lfa) $ SUM(fadn_AE, p_fadn(ms,tf8,fadn_lfa,fadn_AE,"Ha"))
 
 Departures from CAPRI: the caller computes it for "Tot" too (not used by the rates).
 
-<a id="e18"></a>
+<a id="e19"></a>
 ## p_premDataE (l. 267-273)
 
 CAPRI-MOD: `capri_mod/policy/equations/rd_logic.py`, `p_premDataE_ae`: p_premDataE(runr, rdYear, psdpay_ae, psgroup) of a farm type's premium groups: over the farm type's land covers, the LFA share times the expected payment in LFA plus the rest times the one outside (shares_LFA the land covers' LFA shares in tf8_lc's order), at most 2000 EUR per ha.
@@ -269,7 +292,7 @@ p_premDataE(runr,rdYear,psdpay_ae,psgroup) $ (p_premDataE(runr,rdyear,psdpay_ae,
 
 Departures from CAPRI: none.
 
-<a id="e19"></a>
+<a id="e20"></a>
 ## p_entlWght1 (l. 298-305)
 
 CAPRI-MOD: `capri_mod/policy/equations/rd_logic.py`, `p_entlWght1_heavy`: p_entlWght1(runr, "DCOH" | "BULH" | "HEIH", psdpay_ae): the heavy dairy cows', bulls' and heifers' agri-environment entitlement weight halved (extensification; EPS stays EPS).
@@ -287,7 +310,7 @@ p_entlWght1(runr,"HEIH",psdpay_ae) $ p_entlWght1(runr,"HEIH",psdpay_ae)
 
 Departures from CAPRI: none.
 
-<a id="e20"></a>
+<a id="e21"></a>
 ## p_scaleRdPpePay (l. 309-313)
 
 CAPRI-MOD: `capri_mod/policy/equations/rd_logic.py`, `p_scaleRdPpePay_sum`: p_scaleRdPpePay(RUNR, rdYear, psdpay_rd) before its division: the scheme's payment at the levels (million EUR), over its groups with a rate and their activities with a level, the level times the entitlement weight (1 where there is none, 0 for EPS) times the rate (0 for EPS) / 1000. terms the (level, weight, rate) triples in that order, the levels nonzero.
@@ -302,7 +325,7 @@ p_scaleRdPpePay(RUNR,rdYear,psdpay_rd) $ p_premDataE(runr,rdYear,psdpay_rd,"ceil
 
 Departures from CAPRI: none.
 
-<a id="e21"></a>
+<a id="e22"></a>
 ## p_scaleRdPpePay (l. 315-316)
 
 CAPRI-MOD: `capri_mod/policy/equations/rd_logic.py`, `p_scaleRdPpePay`: p_scaleRdPpePay(RUNR, rdYear, psdpay_rd): the factor that makes the scheme's rates pay its ceiling at the levels, the ceiling over the payment (p_scaleRdPpePay_sum; EPS for an EPS ceiling); 0 where the payment is not above 0.
@@ -314,7 +337,7 @@ p_scaleRdPpePay(RUNR,rdYear,psdpay_rd) $ [p_scaleRdPpePay(RUNR,rdYear,psdpay_rd)
 
 Departures from CAPRI: 0 where the payment is not above 0 (CAPRI keeps the sum, which is then 0).
 
-<a id="e22"></a>
+<a id="e23"></a>
 ## p_premDataE (l. 318-319)
 
 CAPRI-MOD: `capri_mod/policy/equations/rd_logic.py`, `p_premDataE_scaled`: p_premDataE(runr, rdYear, psdpay_rd, psgroup): the rate times the factor (p_scaleRdPpePay) times 1.5, at most 2000 EUR per ha (prmcut.gms then cuts the payments to the ceiling); EPS where the rate or the factor is EPS and the other nonzero, None where the product is zero (the record gone).
@@ -325,3 +348,30 @@ p_premDataE(runr,rdYear,psdpay_rd,psgroup)
 ```
 
 Departures from CAPRI: none.
+
+<a id="e24"></a>
+## p_technFact (l. 330-334)
+
+CAPRI-MOD: `capri_mod/policy/equations/rd_logic.py`, `p_technFact_psdpay_ae`: p_technFact(rs, MPACT, psdpay_ae, T): the agri-environment payments' technology factor, +0.5 for T2 and -0.5 for T1 where the activity has a T2 variant; 0 for ISET and VSET; None elsewhere.
+
+```gams
+p_technFact(rs,MPACT,psdpay_ae,"T2") $ p_technFact(rs,MPACT,"LEVL","T2") =  0.5;
+p_technFact(rs,MPACT,psdpay_ae,"T1") $ p_technFact(rs,MPACT,"LEVL","T2") = -0.5;
+
+p_technFact(rs,"ISET",psdpay_ae,T_TACT) $ p_technFact(RS,"ISET","LEVL",T_TACT) = 0;
+p_technFact(rs,"VSET",psdpay_ae,T_TACT) $ p_technFact(RS,"VSET","LEVL",T_TACT) = 0;
+```
+
+Departures from CAPRI: not stated in the docstring.
+
+<a id="e25"></a>
+## p_technFact (l. 392-393)
+
+CAPRI-MOD: `capri_mod/policy/equations/rd_logic.py`, `p_technFact_DPRD_SeExte`: p_technFact(rserun, MPACT, "DPRD_SeExte", T): Sweden's extensification payment's technology factor, +1/3 for T2 and -1/3 for T1 where the activity has that variant (Sweden's RD regions; it replaces the agri-environment factor of p_technFact_psdpay_ae there, DPRD_SeExte being in psdpay_ae); None elsewhere.
+
+```gams
+p_technFact(rserun,MPACT,"DPRD_SeExte","T2") $ p_technFact(rserun,MPACT,"LEVL","T2") =  1/3;
+p_technFact(rserun,MPACT,"DPRD_SeExte","T1") $ p_technFact(rserun,MPACT,"LEVL","T1") = -1/3;
+```
+
+Departures from CAPRI: not stated in the docstring.

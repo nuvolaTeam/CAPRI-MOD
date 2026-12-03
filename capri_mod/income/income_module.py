@@ -101,7 +101,8 @@ class IncomeDistributionModule:
         mz = dict(getattr(res, "technology_mix", None) or {})
         dnr = dict(getattr(getattr(m, "ev", None), "mix_dnr", None) or {})
         tm = getattr(getattr(m, "data", None), "techn_mix", None)
-        prem_z = sum(float(tm.at[a, "prem_diff_share"]) * float(pr.get(a, 0.0)) * z
+        pmf = dict(getattr(getattr(m, "ev", None), "premium_mix_factor", None) or {})      # the step's cut (K140)
+        prem_z = sum(float(tm.at[a, "prem_diff_share"]) * float(pr.get(a, 0.0)) * float(pmf.get(a, 1.0)) * z
                      for a, z in mz.items() if tm is not None and a in tm.index)
         # the herds' feed at the solution (EUR 1000 per animal: the solved ration, the feed the margin carries)
         fd = self.feed_by_animal(res)

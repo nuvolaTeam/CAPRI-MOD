@@ -308,9 +308,10 @@ def eaap_eaab(region, res, m, lev, sim=None, split=None) -> dict:
     tm = getattr(getattr(m, "data", None), "techn_mix", None)
     prs = [float(pr.get(a, 0.0)) if pr is not None else 0.0 for a in lev]
     lvs = [float(lev[a]) for a in lev]
+    pmf = dict(getattr(getattr(m, "ev", None), "premium_mix_factor", None) or {})          # the step's cut (K140)
     for a, z in mz.items():
         if tm is not None and a in tm.index and pr is not None:
-            prs.append(float(tm.at[a, "prem_diff_share"]) * float(pr.get(a, 0.0)))
+            prs.append(float(tm.at[a, "prem_diff_share"]) * float(pr.get(a, 0.0)) * float(pmf.get(a, 1.0)))
             lvs.append(float(z))
     for r_ in (split or {}).values():
         prs.append(float(r_["PRME"]))

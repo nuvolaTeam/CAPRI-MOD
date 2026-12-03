@@ -146,8 +146,8 @@ def test_winter_cover_tillage_and_legume_share_items():
 
 
 def test_urea_substitution_on_the_n_bought_and_as_capris_report_codes_it():
-    """FIX-10: per t of N bought x the N bought (t; EUR 1000 = EUR/t x t / 1000), against CAPRI's report: the same
-    parameter per ha of each crop."""
+    """FIX-10: per t of N bought x the N bought (t; EUR 1000 = EUR/t x t / 1000), against CAPRI's report: nothing (its
+    sum over mitiTech_map(RU, MCACT, "UreaSubst", target) holds no crop, envind/ammo_tech.gms l. 2377-2394)."""
     from collections import namedtuple
     from capri_mod.income.mitigation_items import urea_substitution_items as u
     R = namedtuple("R", "cost_lin_eur_t pmp_lin pmp_sqr")
@@ -155,7 +155,7 @@ def test_urea_substitution_on_the_n_bought_and_as_capris_report_codes_it():
     out = u(0.5, 20000.0, {"SWHE": 30.0, "BARL": 10.0}, r)
     assert out["mitiI"] == pytest.approx(12 * 0.5 * 20000.0 / 1000.0)
     assert out["mitiPmp"] == pytest.approx((3 * 0.5 + 40 * 0.5 * 0.25) * 20.0)
-    assert u(0.5, 20000.0, {"SWHE": 30.0, "BARL": 10.0}, r, form="capri")["mitiI"] == pytest.approx(12 * 0.5 * 40.0)
+    assert u(0.5, 20000.0, {"SWHE": 30.0, "BARL": 10.0}, r, form="capri") == {"mitiI": 0.0, "mitiO": 0.0, "mitiPmp": 0.0}
     with pytest.raises(ValueError):
         u(0.5, 1.0, {}, r, form="x")
 
