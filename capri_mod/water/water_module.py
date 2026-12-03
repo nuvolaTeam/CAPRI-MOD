@@ -8,25 +8,33 @@ For each region r and crop c the net irrigation water requirement is
     irrigated_area(r,c) = irrigated_share(r,c) x crop_area(r,c)
 
 CNIR is CROPWAT's crop net irrigation requirement (the blue water a crop needs beyond effective rainfall) from CAPRI's
-water database (p_cropwatReq; CAPRI's CWRB = 10 x CNIR m3/ha). The irrigated shares follow CAPRI's water database
-(water_database.gms): each region's irrigated area (Eurostat FSS 'irrigated once a year', p_irriShare IRR2, x UAA) on
-the crops CAPRI's water module irrigates, rice entirely and the other crops at one common share (CAPRI fits
-crop-specific shares to FSS crop data we do not have). They are built by tools/build/build_irrigation_2017.py into
-capri_data/2017/environment/irrigation_2017.csv, which records the survey year and whether the share is the unit's own
-or its member state's. crop_area is the supply module's solved level, or the base area.
+water database (p_cropwatReq; CAPRI's CWRB = 10 x CNIR m3/ha). The irrigated shares are CAPRI's water database's at
+its base year (water_database.gms sections #4-#7, ported in capri_mod/water/equations/water_database.py): the
+crop-specific irrigated areas of each NUTS2 region from the highest-posterior-density fit (m_hpdIrrArea) to the
+Eurostat FSS crop-specific irrigated shares and the regions' and member states' irrigated areas (p_irriShare IRR2 x
+UAA), the years without a survey filled by CAPRI's trend estimates; Turkey and the Western Balkans by CAPRI's FAOSTAT
+rule (the irrigated share of the UAA on every irrigable crop, at least 1%); the base year the average of 2016-2018.
+They are built by tools/build/build_irrigation_2017.py into capri_data/2017/environment/irrigation_2017.csv (with the
+region's irrigated share of the UAA at the base year and whether the unit has its own survey data). crop_area is the
+supply module's solved level, or the base area.
 
 Scope
 -----
 - Net requirement at the field, not abstraction: CAPRI's irrigation-method efficiencies (drip, sprinkler, surface)
   are not applied.
-- Crop-specific irrigated shares: CAPRI estimates them for EU regions from the FSS crop data; those data are not among
-  our sources, so the irrigable crops of a region other than rice share one irrigated share
-  (docs/dev/DEPARTURES_FROM_CAPRI.md).
+- Crop-specific irrigated shares: CAPRI's (until 3 December 2026 one share for the irrigable crops of a region other
+  than rice, register DEP-6, closed); m_hpdIrrArea's split on the crops without a term in its objective is not unique
+  (the port's choice: the equations module's docstring).
 - Comparative-static: the shares are fixed, the indicator moves with the crop areas; the irrigated/rainfed split of
   CAPRI's water module (supply with water, 'Use water module in supply models', off in CAPRI's reference runs) is not
   modelled.
-- Not covered: Ireland (no irrigation share in CAPRI's data), Norway (no CROPWAT requirements), textile crops (no
-  CROPWAT requirement): NaN or zero contribution, reported in the result's notes.
+- The FAOSTAT regions (Turkey, Albania, Bosnia, Serbia, Montenegro): CAPRI puts FAOSTAT's irrigated share of the UAA
+  on each irrigable crop, which leaves their irrigated area at that share times the crops' area (Turkey 2.80 Mha
+  against FAOSTAT's 5.31); the setting water.fao_irrigated_area "uaa_total" (register FIX-20, not the default) keeps
+  FAOSTAT's total.
+- Ireland has no irrigation data in CAPRI's sources: CAPRI's fit gives its crops the support share 0.1%. Norway has no
+  CROPWAT requirements, so CAPRI's fit leaves it without irrigation; textile crops have none either (no contribution,
+  reported in the result's notes).
 """
 
 from __future__ import annotations
@@ -77,9 +85,16 @@ class WaterDemandModule:
 
     def compute(self, supply_results: Optional[Dict] = None) -> WaterResult:
         """supply_results: {region: SupplyResult}; without them, the base areas. Regions not in the irrigation table
-        (Ireland) are left out; crops without a CNIR count as no requirement and are listed in the notes."""
+        are left out (and listed in the notes); crops without a CNIR count as no requirement and are listed in the
+        notes."""
+        from capri_mod.settings import current as _settings
         areas = self._areas(supply_results)
         t = self.table[self.table.region.isin(areas.index) & self.table.activity.isin(areas.columns)].copy()
+        # the FAOSTAT regions' shares: CAPRI's ("capri") or keeping FAOSTAT's irrigated area of the UAA ("uaa_total",
+        # register FIX-20; the table's *_uaa_total columns)
+        fao_form = str(_settings().get("water.fao_irrigated_area"))
+        if fao_form == "uaa_total":
+            t["irrigated_share"], t["irr2_share"] = t.irrigated_share_uaa_total, t.irr2_share_uaa_total
         t["area_1000ha"] = [float(areas.at[r, a]) for r, a in zip(t.region, t.activity)]
         t["irrigated_1000ha"] = t.irrigated_share * t.area_1000ha
         t["demand_Mm3"] = t.cnir_mm * MM_HA_TO_M3 * t.irrigated_1000ha * 1000.0 / 1e6
@@ -102,12 +117,12 @@ class WaterDemandModule:
             n_regions_covered=int(df.water_demand_Mm3.notna().sum()),
             notes={
                 "method": "demand = CNIR(mm) x 10 m3/mm-ha x irrigated area; irrigated area = irrigated share x "
-                          "crop area (FSS irrigated area of the region; rice entirely, one share for the other "
-                          "irrigable crops)",
+                          "crop area (CAPRI's water database: crop-specific shares at its base year)",
                 "regions_without_irrigation_data": sorted(set(areas.index) - set(self.table.region)),
                 "irrigated_1000ha_without_cnir": {k: float(v) for k, v in
                                                   missing.groupby("activity").irrigated_1000ha.sum().items()},
                 "scope": "net irrigation requirement at the field (no irrigation-method efficiency); "
                          "comparative-static (read the change against the base)",
+                "fao_irrigated_area": fao_form,
             },
         )

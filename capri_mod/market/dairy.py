@@ -65,12 +65,14 @@ class DairyMixin(MarketStateMixin):
             inpe = float(gi.at["INPE", "price"]); pf0 = float(gi.at["FATS", "price"])
             pp0 = float(gi.at["PROT", "price"])
             Mm = np.zeros((len(items), nz)); f = np.zeros(len(items)); r = np.zeros(len(items))
+            q0s = np.zeros(len(items))
             for k in items:
                 if k not in gi.index or not float(gi.at[k, "q_kt"]) > 0:
                     continue
                 i = ix[k]
                 f[i], r[i] = float(gi.at[k, "fats_pct"]), float(gi.at[k, "prot_pct"])
                 Mm[i, i], Mm[i, iF], Mm[i, iP] = ProcMargM_(float(gi.at[k, "price"]), f[i], pf0, r[i], pp0)
+                q0s[i] = float(gi.at[k, "q_kt"])
                 Q0[i] += float(gi.at[k, "q_kt"])
                 PQ[i] += float(gi.at[k, "q_kt"]) * float(gi.at[k, "price"])
                 pc = gi.at[k, "proc_kt"]
@@ -86,7 +88,8 @@ class DairyMixin(MarketStateMixin):
             # enters its FatsProtBal_ rows
             prc = np.array([float(gi.at[k, "proc_kt"]) if (k in gi.index and pd.notna(gi.at[k, "proc_kt"])) else 0.0
                             for k in items])
-            parts.append({"rms": rms, "f": f.copy(), "r": r.copy(), "proc0": prc})
+            # the region's own netput (G_s, Q0_s): its products' output floored at 0 (ProdFudge_, dairy_ad.py)
+            parts.append({"rms": rms, "f": f.copy(), "r": r.copy(), "proc0": prc, "G": Gs, "Q0": q0s})
             sgn = -np.ones(len(items)); sgn[iM] = 1.0                 # milk in, products out
             rowF += FatsProtBal_row(sgn, f, Gs)
             rowP += FatsProtBal_row(sgn, r, Gs)

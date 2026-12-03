@@ -619,6 +619,13 @@ fert_timing_manure = true
 # inhibitor on manure leaves CAPRI's relSubs0 x costParLin at their initial share, with the saving at the model's own
 # value of N, equations/ghgmiti.py pmpParlin_fertTech_DEP30; the form of before 21 November 2026 is gone, KNOWN_ISSUES K196)
 
+# CAPRI's straw balance in the regional supply models of 2030 runs (KNOWN_ISSUES K211, 3 December 2026): the straw fed
+# (FSTR) at most the crops' straw less 90% of the region's losses (SUPBAL_ for STRA, FEDUSE_ with v_lossQuant(STRA)
+# between 0 and infinity; p_onFarmShare(STRA) = 0.9 LOSF / GROF), the straw at its dual in the rations and the income.
+# Slack at CAPRI's 2030 reference (its dual 0 in every region); binding in about 25 regions of CAPRI's Green Deal step
+# (PSHW(STRA) up to 38.6 EUR per t). false: no straw balance (the straw unpriced, the model until 3 December 2026)
+straw_balance = true
+
 [fertiliser]
 # the inner model's duals widened to +-1000 where CAPRI's +-10 admit no allocation (REGISTERED, CAPRI's own
 # workaround is a slack)
@@ -902,6 +909,17 @@ ammapp_sign = "capri"
 # on, as the NOx) or "reference_shares", the 2030 reference's per-head shares (greendeal_ref, ghgAbatement off) with the
 # options applied as the cascade's ratio and the NH3 kept (the form until 29 November 2026)
 manure_n_form = "cascade"
+# the manure N losses of the baseline and of a scenario (KNOWN_ISSUES K189; the project lead, 3 December 2026: "as
+# capri"): "capri", as CAPRI's reference (ghgAbatement off: p_emiLoss) against its scenario runs (ghgAbatement on: the
+# loss cascade, v_emiLoss.l, reports/calc_nbalance.gms l. 69-71): the baseline's manure N pool at the 2030 reference's
+# (GASANI + RUNANI) / MANN and, in the accounts with manure_n_form "cascade", its manure N2O, NH3, NOx and runoff at the
+# reference's per-head losses (manure_gas_shares_ref_2030.csv); a scenario's pool from the cascade at CAPRI's initial
+# shares (environmental/ghg.py _manure_loss_shares_ini), so that with the N the options keep it is the cascade's at the
+# solution, and its gases from the cascade; "reference", the pool from the reference's losses in the scenario too and
+# the baseline's gases from the cascade (the form until 3 December 2026: the change left out the cascade's level at
+# CAPRI's initial shares; CAPRI's endogenous-technology ini run loses 1.5% more manure N than its reference, the
+# Netherlands 17%, and its DK manure N2O of housing and storage is 1.95 x the reference's)
+manure_loss_base = "capri"
 # the cattle's enteric CH4 of the milk feeds FMIL in 2030 runs (KNOWN_ISSUES K247, register FIX-19): "capri", CAPRI's
 # own gross energy (its products WMIO, WHEP and CASE without a composition, so FMIL's GE 0.0007-4.31 Mcal per kg DM by
 # member state; envind/digestibility.gms l. 197-218, def_digestibility.gms DEF_PRD l. 43-55); "similar_products", the
@@ -975,13 +993,22 @@ ghgTechBiod = 0.0
 # The urea substitution's cost in the income report (income I1, capri_mod/income/mitigation_items.py; register
 # FIX-10): "supply_model" (the default; the project lead, 25 November 2026) the cost per t of N bought x the N
 # bought, as CAPRI's supply model charges it (supply/supply_model.gms l. 5063), or "capri", CAPRI's report as coded
-# (reports/sol_simy.gms l. 1129-1132): the same per-t parameter as a cost per unit of every crop
+# (reports/sol_simy.gms l. 1129-1132): no cost, its map of the option holds no crop (envind/ammo_tech.gms l. 2377-2394)
 urea_cost_base = "supply_model"
 # The emission taxes' report (income, capri_mod/income/emission_tax.py): "capri", CAPRI's report as coded
 # (reports/sol_simy.gms l. 1734: the level x (p_globWarmPot + 1), p_globWarmPot of GWPA and GLUC being 1 in a run with
 # the GHG options on, envind/gascoeff.gms l. 508: twice the tax the supply model's objective charges), or
 # "supply_model", the objective's tax (supply_model.gms l. 4712-4724: the level x p_globWarmPot)
 emission_tax_gwp = "capri"
+
+[water]
+# The irrigation water indicator (capri_mod/water) in the FAOSTAT regions (Turkey, Albania, Bosnia, Serbia, Montenegro;
+# register FIX-20, the project lead, 3 December 2026): "capri", CAPRI's water database as coded (water_database.gms
+# l. 655-675: FAOSTAT's irrigated share of the UAA on each irrigable crop, so the irrigated area is that share times
+# the crops' area: Turkey 2.80 Mha at the base year against FAOSTAT's 5.31); "uaa_total", the crops other than rice at
+# the share that keeps FAOSTAT's irrigated area of the UAA (at least CAPRI's share, at most 1; Turkey 5.31). The
+# irrigation table carries both (irrigation_2017.csv, the *_uaa_total columns)
+fao_irrigated_area = "capri"
 
 [diagnostics]
 verbose = true

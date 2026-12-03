@@ -24,6 +24,23 @@ INSERT INTO value_units VALUES
   ('feed_fodder_value_2030', 'value_eur_t', NULL, 'open', 'EUR of 2017 per t fed (CAPRI''s UVAG over its 2030 deflator; the builder; no unit code in the catalogue)'),
   ('feed_fodder_value_2030', 'uvag_capri_2030', NULL, 'open', 'CAPRI''s UVAG, EUR of 2030 per t fed (the builder; no unit code in the catalogue)');
 
+-- file: capri_data/baselines/capri_greendeal_ref/1730/feed/straw_balance_2030.csv
+CREATE TABLE feed_straw_balance_2030 (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    crop VARCHAR NOT NULL CHECK (crop IN ('SWHE', 'DWHE', 'RYEM', 'BARL', 'OATS', 'OCER')),
+    stra_t_ha DOUBLE NOT NULL CHECK (stra_t_ha > 0),
+    onfarm_share DOUBLE NOT NULL CHECK (onfarm_share >= 0 AND onfarm_share < 1),
+    grof_stra DOUBLE NOT NULL CHECK (grof_stra >= 0),
+    losf_stra DOUBLE NOT NULL CHECK (losf_stra >= 0),
+    PRIMARY KEY (region, crop)
+);
+COMMENT ON TABLE feed_straw_balance_2030 IS 'CAPRI''s straw balance at 2030 (KNOWN_ISSUES K211; tools/build/build_straw_balance_2030.py): the crops'' straw per ha DATA(region, crop, STRA, Y) and the region''s p_onFarmShare(STRA) = 0.9 LOSF / GROF (supply/pmp.gms l. 41-49) of sim_ini_21730; the balance''s usable straw per ha stra_t_ha x (1 - onfarm_share) (capri_mod/projection/prices.py)';
+INSERT INTO value_units VALUES
+  ('feed_straw_balance_2030', 'stra_t_ha', NULL, 'open', 't of straw per ha (CAPRI''s DATA kg per ha / 1000)'),
+  ('feed_straw_balance_2030', 'onfarm_share', NULL, 'open', 'a share (0-1) of the straw produced'),
+  ('feed_straw_balance_2030', 'grof_stra', NULL, 'open', '1000 t of straw, the region''s GROF at Y'),
+  ('feed_straw_balance_2030', 'losf_stra', NULL, 'open', '1000 t of straw, the region''s LOSF at Y');
+
 -- file: capri_data/baselines/capri_greendeal_ref/1730/feed/fodder_onfarm_share_2030.csv
 CREATE TABLE feed_fodder_onfarm_share_2030 (
     ms VARCHAR NOT NULL,

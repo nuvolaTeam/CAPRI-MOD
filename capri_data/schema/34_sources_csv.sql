@@ -261,7 +261,7 @@ CREATE TABLE src_cropwat_p_cropwatreq (
     "value" DOUBLE NOT NULL,
     PRIMARY KEY (region, crop, "item")
 );
-COMMENT ON TABLE src_cropwat_p_cropwatreq IS 'CAPRI''s p_cropwatReq(region, crop, item) ("crop water requirements (mm) from CROPWAT": CPET, CRAIN, CNIR in mm; YRATIO, YFACT ratios), every record of the gdxdump cropwat.gms (as uploaded), converted from the gdxdump text by tools/build/convert_sources.py; read by tools/build/build_irrigation_2017.py (CNIR).';
+COMMENT ON TABLE src_cropwat_p_cropwatreq IS 'CAPRI''s p_cropwatReq(region, crop, item) ("crop water requirements (mm) from CROPWAT": CPET, CRAIN, CNIR in mm; YRATIO, YFACT ratios), every record of the gdxdump cropwat.gms (as uploaded), converted from the gdxdump text by tools/build/convert_sources.py; read by tools/build/build_irrigation_2017.py (CPET, CNIR, YRATIO).';
 INSERT INTO value_units VALUES
   ('src_cropwat_p_cropwatreq', 'value', NULL, 'open', 'mm for CPET, CRAIN, CNIR; ratios for YRATIO, YFACT');
 
@@ -274,9 +274,33 @@ CREATE TABLE src_irrishare_p_irrishare (
     "value" DOUBLE NOT NULL,
     PRIMARY KEY (region, "item", "type", "year")
 );
-COMMENT ON TABLE src_irrishare_p_irrishare IS 'CAPRI''s p_irriShare(region, item, type, year) ("share of irrigable and irrigated area in UAAR (%)": IRRI irrigable, IRR2 irrigated once a year; Eurostat FSS), every record of the gdxdump irrishare.gms (as uploaded), converted from the gdxdump text by tools/build/convert_sources.py; read by tools/build/build_irrigation_2017.py (IRR2 IRSH).';
+COMMENT ON TABLE src_irrishare_p_irrishare IS 'CAPRI''s p_irriShare(region, item, type, year) ("share of irrigable and irrigated area in UAAR (%)": IRRI irrigable, IRR2 irrigated once a year; Eurostat FSS), every record of the gdxdump irrishare.gms (as uploaded), converted from the gdxdump text by tools/build/convert_sources.py; read by tools/build/build_irrigation_2017.py (IRRI and IRR2 IRSH).';
 INSERT INTO value_units VALUES
   ('src_irrishare_p_irrishare', 'value', NULL, 'open', 'the dump says % but holds shares (0.0217): unit to be established');
+
+-- file: capri_data/sources/raw/capri/results/sim_ini_21730/straw_items.parquet
+CREATE TABLE src_sim_ini_21730_straw_items (
+    region VARCHAR NOT NULL,
+    col VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, col)
+);
+COMMENT ON TABLE src_sim_ini_21730_straw_items IS 'The rows of sim_ini_21730''s DATA (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/DATA) of the straw at "Y" that tools/build/build_straw_balance_2030.py uses, kept by its --download: col a crop (DATA(region, crop, STRA, Y), kg per ha) or GROF, LOSF (DATA(region, item, STRA, Y), 1000 t)';
+INSERT INTO value_units VALUES
+  ('src_sim_ini_21730_straw_items', 'value', NULL, 'open', 'kg per ha for the crops; 1000 t for GROF and LOSF');
+
+-- file: capri_data/sources/raw/capri/dat/water/irrigation_inputs_2017.parquet
+CREATE TABLE src_irrigation_inputs_2017 (
+    source VARCHAR NOT NULL,
+    region VARCHAR NOT NULL,
+    col VARCHAR NOT NULL,
+    "year" BIGINT NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (source, region, col, "year")
+);
+COMMENT ON TABLE src_irrigation_inputs_2017 IS 'The rows of CAPRI''s water database inputs that tools/build/build_irrigation_2017.py uses, kept from the raw set nuvolaTeam/capri-mod-raw by its --download (so the builder reruns offline): source fss = p_wdata_fss(region, col, IRSH, year) of capri/dat/water/dataFSS_1990_2013 (Eurostat FSS crop-specific irrigated shares, 2001-2018); mapvar = mapvar_FSS(region = FSS variable, col = CAPRI activity); map_tur_12 = map_tur_12(region = Turkey''s NUTS1 unit, col = its NUTS2 region) of capri/results/simini/sim_ini_21730; levl = DATA1(region, col, LEVL, year) of capri/results/capreg/res_time_series_17<CC> (CAPREG''s areas, UAAR and the irrigable crops, 2001-2018); levl_bas = DATA2(region, col, LEVL, Y) of capri/results/capreg/res_17<CC> (the base year; year 0). Records equal across the member states'' files (checked by the builder).';
+INSERT INTO value_units VALUES
+  ('src_irrigation_inputs_2017', 'value', NULL, 'open', 'by source: 1000 ha for levl and levl_bas; a share (0-1) for fss; 1 (a mapping) for mapvar and map_tur_12');
 
 -- file: capri_data/sources/raw/capri/dat_local/envind/lulucf_emissions_original_source_p_PEATSH_def.parquet
 CREATE TABLE src_lulucf_emissions_original_source_p_peatsh_def (
@@ -443,3 +467,26 @@ CREATE TABLE src_no_mirror_reduccontrolstrategies (
 COMMENT ON TABLE src_no_mirror_reduccontrolstrategies IS 'CAPRI''s p_NO_ReducControlStrategies of dat/miterra/mirror_non_changeable_parameters_norway.gdx: Norway''s MITERRA data, copied to NO000000 by envind/ammo.gms l. 252-343 (tools/build/extract_capri_dat.py; applied by tools/build/build_ammonia_tech_inputs.py).';
 INSERT INTO value_units VALUES
   ('src_no_mirror_reduccontrolstrategies', 'value', NULL, 'open', 'as CAPRI''s ReducControlStrategies');
+
+-- file: capri_data/sources/raw/capri/results/capmod/res_2_1730greendeal_ref/manure_gases.parquet
+CREATE TABLE src_res_2_1730greendeal_ref_manure_gases (
+    region VARCHAR NOT NULL,
+    act VARCHAR NOT NULL,
+    item VARCHAR NOT NULL CHECK (item IN ('LEVL', 'MANN', 'N2OMAN', 'N2OAPP', 'N2OGRA', 'N2OLEA', 'NH3MAN', 'NH3APP', 'NH3GRA', 'NOXMAN', 'NOXAPP', 'NOXGRA', 'GASANI', 'RUNANI')),
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, act, item)
+);
+COMMENT ON TABLE src_res_2_1730greendeal_ref_manure_gases IS 'CAPRI''s 2030 reference''s animal rows of the manure N losses (the raw set nuvolaTeam/capri-mod-raw, capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut), kept by tools/build/build_manure_gas_shares_ref_2030.py --download: LEVL (1000 heads), MANN (kg N per head), the N2O items (kg N2O per head), NH3 and NOX items, GASANI, RUNANI (kg N per head)';
+INSERT INTO value_units VALUES
+  ('src_res_2_1730greendeal_ref_manure_gases', 'value', NULL, 'open', 'by item: LEVL 1000 heads, MANN and the N items kg N per head, the N2O items kg N2O per head');
+
+-- file: capri_data/sources/raw/capri/results/sim_ini_21730/n2oregio.parquet
+CREATE TABLE src_sim_ini_21730_n2oregio (
+    ms VARCHAR NOT NULL,
+    item VARCHAR NOT NULL CHECK (item IN ('CRBU', 'CRFU', 'CRFE')),
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (ms, item)
+);
+COMMENT ON TABLE src_sim_ini_21730_n2oregio IS 'sim_ini_21730''s N2OREGIO (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/N2OREGIO), kept by tools/build/build_crop_residue_use_2030.py --download: CAPRI''s shares of the crop residues burned, used for fuel and fed (envind/gascoeff.gms l. 321-343)';
+INSERT INTO value_units VALUES
+  ('src_sim_ini_21730_n2oregio', 'value', NULL, 'open', 'a share (0-1) of the crop residues');

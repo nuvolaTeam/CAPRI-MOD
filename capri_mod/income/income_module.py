@@ -101,7 +101,8 @@ class IncomeDistributionModule:
         mz = dict(getattr(res, "technology_mix", None) or {})
         dnr = dict(getattr(getattr(m, "ev", None), "mix_dnr", None) or {})
         tm = getattr(getattr(m, "data", None), "techn_mix", None)
-        prem_z = sum(float(tm.at[a, "prem_diff_share"]) * float(pr.get(a, 0.0)) * z
+        pmf = dict(getattr(getattr(m, "ev", None), "premium_mix_factor", None) or {})      # the step's cut (K140)
+        prem_z = sum(float(tm.at[a, "prem_diff_share"]) * float(pr.get(a, 0.0)) * float(pmf.get(a, 1.0)) * z
                      for a, z in mz.items() if tm is not None and a in tm.index)
         # the herds' feed at the solution (EUR 1000 per animal: the solved ration, the feed the margin carries)
         fd = self.feed_by_animal(res)
@@ -118,6 +119,8 @@ class IncomeDistributionModule:
         # the solution (p_onFarmShare 0: CAPRI's data have no losses of it at "CUR") in place of the value per head
         # their output value carries (CAPRI's UVAG at "BAS")
         mff = self.milk_for_feeding_output(m, res)
+        # the cereals' straw at CAPRI's UVAG(STRA), the straw balance's dual (KNOWN_ISSUES K211)
+        sto = {a: t * uv for a, (t, uv) in self.crop_straw_output(m, res).items()}
         # CAPRI's pesticide module (supply.pest_disagg "agg5"; income/pesticide_items.py): the crop's output with the
         # yield factor, the aggregates' cost in place of PLAP's in the margin, TOIN_Y and the technology mix
         from capri_mod.income.pesticide_items import pesticide_terms
@@ -144,12 +147,17 @@ class IncomeDistributionModule:
         def _mff(a):
             return {"REV_lin_FODDO": mff[a][1], "TOOU_FODDO": mff[a][0]} if a in mff else {}
         mgva = {a: DATA_MGVA(float(nr[a]), fd[a][1] / lev[a], fd[a][0] / lev[a], **_mff(a)) if a in fd else
-                DATA_MGVA(float(nr[a]), 0.0, 0.0, *toin[a], TOOU_FOUT=tfo.get(a, 0.0), **_fodd(a)) if a in toin else
-                DATA_MGVA(float(nr[a]), 0.0, 0.0, TOOU_FOUT=tfo.get(a, 0.0), **(_fodd(a) or _mff(a)))
+                DATA_MGVA(float(nr[a]), 0.0, 0.0, *toin[a], TOOU_FOUT=tfo.get(a, 0.0), TOOU_STRA=sto.get(a, 0.0),
+                          **_fodd(a)) if a in toin else
+                DATA_MGVA(float(nr[a]), 0.0, 0.0, TOOU_FOUT=tfo.get(a, 0.0), TOOU_STRA=sto.get(a, 0.0),
+                          **(_fodd(a) or _mff(a)))
                 for a in nr.index if lev[a] > 0}
         mi = self.mitigation_items(region, res, supply_module)
         # the technology mix's MGVA per unit of the area moved to T1, by crop
-        mgva_z = {a: DATA_MGVA(float(dnr.get(a, 0.0)), 0.0, 0.0, TOOU_FOUT=tfz.get(a, 0.0), **_fodd_z(a)) for a in mz}
+        # (the straw of T1 - T2: the technology mix's yield difference, CAPRI's p_technFact(STRA) = the main output's)
+        mgva_z = {a: DATA_MGVA(float(dnr.get(a, 0.0)), 0.0, 0.0, TOOU_FOUT=tfz.get(a, 0.0),
+                               TOOU_STRA=float(tm.at[a, "yield_diff"]) * sto[a] if a in sto and tm is not None
+                               and a in tm.index else 0.0, **_fodd_z(a)) for a in mz}
         # CAPRI's cattle activities on the split columns: the members' margin per head moved without their feed (the
         # solved ration is in the herd's FEED), DEP-9's E3 (income/split_income.py)
         from capri_mod.income.split_income import split_income
@@ -228,6 +236,8 @@ class IncomeDistributionModule:
         dual = getattr(res, "fodder_duals", None) or {}
         out = {}
         for _f, rec in fb.items():
+            if rec.get("straw"):
+                continue                                   # the cereals' straw: crop_straw_output
             pshw = float(dual.get(f"fodder_{_f}", rec.get("value_eur_t", 0.0)) or 0.0)
             for c in (rec.get("crops") or {}):
                 r_ = float(rev.get(c, 0.0) or 0.0) if hasattr(rev, "get") else 0.0
@@ -238,6 +248,28 @@ class IncomeDistributionModule:
                 s = share.get((ms, FODDER_PRODUCT.get(c, c)), 0.0)
                 out[c] = (r_ / p_ / dm * DATA_UVAG_FODDO(pshw, s), r_, pshw, s)
         return out
+
+    @staticmethod
+    def crop_straw_output(m, res=None) -> dict:
+        r"""{crop: (its straw, t per ha produced; CAPRI's UVAG(STRA) at the solution, EUR per t produced)}: the crops of
+        the regional model's straw balance (supply.straw_balance; KNOWN_ISSUES K211; data.fodder_balance's FSTR, its
+        crops' usable straw per ha u = STRA x (1 - p_onFarmShare(STRA))) with the straw at CAPRI's report value
+        UVAG(STRA) = PSHW(STRA) x (1 - p_onFarmShare) + FODDMARKUP (coupling/equations/sol_simy.py DATA_UVAG_FODDO,
+        FODDMARKUP 0 as in CAPRI's simulations), PSHW the balance's dual at the solution per t fed (SupplyResult.
+        fodder_duals "fodder_FSTR"); so the straw per ha is worth u x PSHW. CAPRI's TOOU holds the straw (PACT_TO_O)
+        at that value (reports/calc_inc_indic.gms l. 30-31); the margins hold no straw. Empty without the balance or
+        its dual.
+
+        Departures from CAPRI: the straw per ha is the data's (CAPRI's DATA(RU, crop, STRA, Y)), without the pesticide
+        module's yield factor that CAPRI's report puts on every output of the crop (only with supply.pest_disagg on)."""
+        from capri_mod.coupling.equations.sol_simy import DATA_UVAG_FODDO
+        rec = (getattr(getattr(m, "data", None), "fodder_balance", None) or {}).get("FSTR") or {}
+        dual = getattr(res, "fodder_duals", None) or {}
+        if not rec.get("straw") or "fodder_FSTR" not in dual:
+            return {}
+        s = float(rec.get("onfarm_share", 0.0) or 0.0)
+        uv = DATA_UVAG_FODDO(float(dual["fodder_FSTR"]), s)
+        return {c: (float(u) / (1.0 - s) if s < 1.0 else 0.0, uv) for c, u in (rec.get("crops") or {}).items()}
 
     @staticmethod
     def crop_residue_nutrients(m) -> tuple:

@@ -73,6 +73,7 @@ class NBalancesBlock:
             if not hasattr(self.par, "env_for_surplus"):
                 self.par.env_for_surplus = EnvironmentalModule(self.data)
                 self.par.env_for_surplus.set_manure_trade(getattr(self.seen, "manure_trade_on", True))
+                self.par.env_for_surplus.set_scenario_losses(getattr(self.seen, "scenario_losses", False))
             cache = getattr(self.par, "balance_cache", {})
             ck = (region, bool(getattr(self.seen, "manure_trade_on", True)))    # the base trade counts only with trade on
             if ck in cache:
@@ -98,6 +99,7 @@ class NBalancesBlock:
             if not hasattr(self.par, "env_for_surplus"):
                 self.par.env_for_surplus = EnvironmentalModule(self.data)
                 self.par.env_for_surplus.set_manure_trade(getattr(self.seen, "manure_trade_on", True))
+                self.par.env_for_surplus.set_scenario_losses(getattr(self.seen, "scenario_losses", False))
             acts = model._base_levels()
             ylds = self.data["yields"].loc[region]
             nb = self.par.env_for_surplus.compute_nitrogen_balance(acts, ylds, region)
@@ -130,10 +132,13 @@ class NBalancesBlock:
             if getattr(self.par, "env_for_surplus", None) is None:
                 self.par.env_for_surplus = EnvironmentalModule(self.data)
                 self.par.env_for_surplus.set_manure_trade(getattr(self.seen, "manure_trade_on", True))
+                self.par.env_for_surplus.set_scenario_losses(getattr(self.seen, "scenario_losses", False))
             env = self.par.env_for_surplus
             base = model._base_levels()
             ylds = self.data["yields"].loc[region]
-            nb = env.compute_nitrogen_balance(base, ylds, region)
+            # the base allocation at CAPRI's reference losses (CAPRI's caps come from its baseline's distribution), also
+            # in the scenario that sets the cap (environmental ghg.py at_reference; K189 item 7)
+            nb = env.at_reference(lambda: env.compute_nitrogen_balance(base, ylds, region))
             crops = {c: float(base.get(c, 0.0)) for c in CROPS if float(base.get(c, 0.0)) > 0}
             A_b = sum(crops.values())
             M_b = float(nb["n_mineral_input"])

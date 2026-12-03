@@ -101,6 +101,7 @@ class RegionalEvalState(_Slots):
         "cattle_cols",        # the cattle splits' columns
         "dairy_col",          # the low-yield dairy split's column
         "premium_member_change",  # the premium cut's change per CAPRI cattle activity {(animal, member): EUR per head}
+        "premium_mix_factor",     # the technology mix's premium difference at the step's cut {crop: factor} (K140)
         "member_pmp",         # the cattle members' PMP form per animal ("capri", or why the form of before; livestock.py)
         "dairy_req_extra",    # the splits' extra requirement entries by animal
         "genet_cols",         # the genetics options' columns
@@ -322,6 +323,7 @@ class ModuleSeen(_Slots):
         "manure_pool_price",  # the manure pools' N prices by member state
         "manure_pool_price_pk",  # their P and K prices
         "manure_trade_on",    # manure trade between regions (read with the default True)
+        "scenario_losses",    # a scenario run: the manure pool from the loss cascade (environmental ghg.py; default False)
         "yani_price_ratio",   # the young-animal price ratios, EU
         "yani_price_ratio_ms",  # idem by member state
         "yani_price_ratio_m",   # idem by market region (the coupling's own storage)

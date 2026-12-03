@@ -168,3 +168,85 @@ def DATA_PRME(PRME):
     for v in PRME:
         t += v
     return t
+
+
+def p_technFactMod(levl_T, LEVL, factor_T):
+    r"""p_technFactMod(RU, PPPACT, psdpayp_technFact): a premium's modulation by the activity's technology split at the
+    solution, sum over the technologies of v_actLevl(T) / LEVL x the premium's technology factor (sequences over the
+    technologies in the same order); 0 without a level.
+
+    CAPRI's GAMS (policy/prmcut.gms l. 92-104):
+
+
+               p_technFactShare(RU,PPPACT,T_TACT) $ ( sum(A1, ABS(p_technFact(RU,PPPACT,"PRME",A1))) $  (p_dataCopy(RU,PPPACT,"LEVL","Y") gt eps))
+                       = v_actLevl.L(RU,PPPACT,T_TACT) / p_DataCopy(RU,PPPACT,"LEVL","Y");
+
+               if ( p_firstCallPrmcut,
+                  option kill=psdpayp_technFact;
+                  psdpayp_technFact(PSDPAY) $ sum( (RU,PPPACT,T_TACT),  ABS(p_technFact(RU,PPPACT,PSDPAY,T_TACT))) = yes;
+               );
+
+
+               p_technFactMod(RU,PPPACT,psdpayp_technFact) $ sum(T_TACT, ABS(p_technFact(RU,PPPACT,psdpayp_technFact,T_TACT)))
+                         = sum(T_TACT, p_technFactShare(RU,PPPACT,T_TACT) * p_technFact(RU,PPPACT,psdpayp_technFact,T_TACT));
+               option kill=p_technFactShare;
+    """
+    if not LEVL > 0:
+        return 0.0
+    v = 0.0
+    for x, f in zip(levl_T, factor_T):
+        v += x / LEVL * f
+    return v
+
+
+def p_technFactMod_agg(levels, mods):
+    r"""p_technFactMod of a NUTS 1 region or a member state: the level-weighted average of its NUTS 2 regions'
+    (sequences in the same order); 0 without a level.
+
+    CAPRI's GAMS (policy/prmcut.gms l. 112-117):
+
+               p_technFactMod(NUTS1A,PPPACT,psdpayp_technFact)  $ ( (CARD(NUTS2) and (p_dataCopy(NUTS1A,PPPACT,"LEVL","Y") gt eps)) $ PSDPAY_T_R(NUTS1A,psdpayp_technFact))
+                   = sum(NUTS2 $ (MAP_RR(NUTS1A,NUTS2) or sameas(NUTS1A,NUTS2)), p_dataCopy(NUTS2,PPPACT,"LEVL","Y") * p_technFactMod(NUTS2,PPPACT,psdpayp_technFact))
+                          /p_dataCopy(NUTS1A,PPPACT,"LEVL","Y");
+
+               p_technFactMod(MSAGG,PPPACT,psdpayp_technFact) $ ((p_dataCopy(MSAGG,PPPACT,"LEVL","Y") gt eps) $ PSDPAY_T_R(MSAGG,psdPayp_technFact))
+                     = sum(Map_RR(MSAGG,NUTS2), p_dataCopy(NUTS2,PPPACT,"LEVL","Y") * p_technFactMod(NUTS2,PPPACT,psdpayp_technFact))
+    """
+    tot = 0.0
+    for x in levels:
+        tot += x
+    if not tot > 0:
+        return 0.0
+    v = 0.0
+    for x, m in zip(levels, mods):
+        v += x * m
+    return v / tot
+
+
+def p_technFact_PRME(prme_s, factor_s):
+    r"""p_technFact(RUNR, PPPACT, "PRME", T): the premium of technology T relative to the activity's average premium,
+    sum over the activity's schemes of PRME x (1 + the scheme's factor of T) over their PRME, less 1 (sequences over the
+    schemes in the same order); 0 without a premium.
+
+    CAPRI's GAMS (policy/prmcut.gms l. 303-316):
+
+        *         taking technology specific modulation factor into account
+        *
+               DATA(RUNR,PPPACT,"PRME",T_TACT) $ p_dataCopy(RUNR,PPPACT,"LEVL","Y")
+                   = sum(PSDPAY_T_R(RUNR,PSDPAY) $ PSDPAY_T_A(PPPACT,PSDPAY), p_premPaym(RUNR,PPPACT,PSDPAY,"PRME") * (1 + p_technFact(RUNR,PPPACT,PSDPAY,T_TACT)));
+        *
+        *      --- relative level of premium sum for a specific technology
+        *          in relation to sum for average
+        *
+               p_technFact(RUNR,PPPACT,"PRME",T_TACT) $ DATA(RUNR,PPPACT,"PRME","Y")
+                  = DATA(RUNR,PPPACT,"PRME",T_TACT) / DATA(RUNR,PPPACT,"PRME","Y") - 1;
+        *
+        *      --- delete temp. misuse of data array
+        *
+        *        display p_technFactMod,p_premPaym,data,p_technFact,p_premData;
+    """
+    tot = t_ = 0.0
+    for p, f in zip(prme_s, factor_s):
+        tot += p
+        t_ += p * (1.0 + f)
+    return t_ / tot - 1.0 if tot else 0.0

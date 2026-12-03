@@ -563,6 +563,7 @@ class RegionBuildBlock:
             from capri_mod.environmental.environmental_module import EnvironmentalModule
             self.par.env_for_surplus = EnvironmentalModule(self.data)
             self.par.env_for_surplus.set_manure_trade(getattr(self.seen, "manure_trade_on", True))
+            self.par.env_for_surplus.set_scenario_losses(getattr(self.seen, "scenario_losses", False))
         ylds = self.data["yields"].loc[region]
         man = {}
         for a in model.acts:

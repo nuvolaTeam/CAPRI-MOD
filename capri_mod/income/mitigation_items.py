@@ -239,9 +239,33 @@ def urea_substitution_items(share, N_bought_t, crop_levels, row, form="supply_mo
     form "supply_model" (the default; register FIX-10): the cost per t of N bought at the share, times the N bought,
     the base CAPRI's supply model charges it on (GHG_Mit_Cost_'s UreaSubst base, supply/supply_model.gms l. 5063,
     -v_netPutQuant(NITF); equations/supply_model/mitigation.py GHG_Mit_Cost_ureaSubst). form "capri": CAPRI's report as
-    coded (reports/sol_simy.gms l. 1129-1132, p_ghgMiti_emisAll_cost_UreaSubst): the same per-t parameter at the share
-    as a cost per unit of every crop mapped to the option, times the crops' levels, which mixes a cost per t of N with
-    a cost per ha. The PMP cost the same way on pmpParLin and pmpParSqr.
+    coded (reports/sol_simy.gms l. 1129-1132 and 1291-1294, p_ghgMiti_emisAll_cost_UreaSubst and _pmpcost_UreaSubst):
+    the crop's sum over mitiTech_map(RU, MCACT, "UreaSubst", target), which holds no crop (the map of the ammonia
+    options holds the animal activities MAACT and cropMiti only, envind/ammo_tech.gms l. 2377-2394), so no crop takes
+    a cost, and cropMiti's own values are deleted after the allocation (sol_simy.gms l. 1408-1411): CAPRI's report
+    books no urea substitution cost (0). (Until 3 December 2026 this form took the crops as mapped, the per-t
+    parameter per ha of every crop: not CAPRI's report; found checking the questions to Bonn, their A5.)
+
+    CAPRI's GAMS (envind/ammo_tech.gms l. 2377-2394):
+
+        mitiTech_map(rs,maact,MitiTechAmm,targAmm)
+         $ p_ghgMiti(rs,maact,MitiTechAmm,targAmm,"maxShare")
+         = yes;
+
+        mitiTech_map(rs,"cropMiti",MitiTechAmm,"nh3syn")
+         $ p_ghgMiti(rs,"cropMiti",MitiTechAmm,"nh3syn","maxShare")
+         = yes;
+
+
+        mitiTech_map(nuts0,maact,MitiTechAmm,targAmm)
+        * $ sum((map_rr(nuts0,srnuts2),mitiTech_map(srnuts2,maact,MitiTechAmm,targAmm)),1)
+          $ sum(map_rr(nuts0,rs),1)
+         = yes;
+
+        mitiTech_map(nuts0,"cropMiti",MitiTechAmm,"nh3syn")
+        * $ sum((map_rr(nuts0,srnuts2),mitiTech_map(srnuts2,maact,MitiTechAmm,targAmm)),1)
+          $ sum(map_rr(nuts0,rs),1)
+         = yes;
 
     share: v_miti (SupplyResult.urea_share); N_bought_t: the mineral N bought (t); crop_levels: {crop: 1000 ha} of the
     crops the option maps to (the caller's: those with mineral N); row: the member state's row of
@@ -255,11 +279,13 @@ def urea_substitution_items(share, N_bought_t, crop_levels, row, form="supply_mo
     c = float(money) * p_ghgMiti_emisAll_cost_UreaSubst([(_col(row, "cost_lin_eur_t"), 0.0, v)])
     p = float(money) * p_ghgMiti_emisAll_pmpcost_UreaSubst([(_col(row, "pmp_lin"), _col(row, "pmp_sqr"), v)])
     if form == "capri":
-        q = sum(float(x or 0.0) for x in (crop_levels or {}).values())
-    elif form == "supply_model":
-        q = float(N_bought_t or 0.0) / 1000.0
-    else:
+        # per crop its level x the sum over its (empty) mitiTech_map terms: 0
+        c_ = sum(float(x or 0.0) * p_ghgMiti_emisAll_cost_UreaSubst([]) for x in (crop_levels or {}).values())
+        p_ = sum(float(x or 0.0) * p_ghgMiti_emisAll_pmpcost_UreaSubst([]) for x in (crop_levels or {}).values())
+        return {"mitiI": c_, "mitiO": 0.0, "mitiPmp": p_}
+    if form != "supply_model":
         raise ValueError(f"income.urea_cost_base: {form!r} is neither \"supply_model\" nor \"capri\"")
+    q = float(N_bought_t or 0.0) / 1000.0
     return {"mitiI": c * q, "mitiO": 0.0, "mitiPmp": p * q}
 
 

@@ -83,6 +83,7 @@ class RunScenarioBlock:
         self.par.eu_base_cache = _cache
         _mm = self.market_module
         if _is_base:
+            self._set_scenario_losses(False)       # the manure pool from CAPRI's reference losses (K189 item 7)
             # a baseline's market runs without a market supply Hessian (the one of an earlier baseline belonged to
             # another solution, possibly another region set); its own is measured when a scenario needs it
             _mm.par.supply_hessian = None
@@ -120,6 +121,7 @@ class RunScenarioBlock:
                 self.policy_module.apply_scenario(pol_scenario)
                 for _m in (getattr(self.supply_module, "_models", None) or {}).values():
                     _m.res.nlp_fallback_log = []  # the baseline's fallbacks are in the baseline's own metadata
+            self._set_scenario_losses(True)        # after the baseline above: the pool from the cascade (K189 item 7)
             # reuse the calibration of the baseline for the same region set
             if len(_cache[_key]) > 2:
                 _cal, _bp, _bc = _cache[_key][2:5]
@@ -274,7 +276,7 @@ class RunScenarioBlock:
         # CAPRI's premium cut during the scenario's steps (capmod/calculate_premiums.gms): the ported premiums on
         # the weighted levels of the last steps, up to supply.premium_response_max_step, as factors on the model's
         # premiums per activity. In the calibrated baseline the levels are the trend's and every factor 1: not run there
-        _prem_resp, _prem_fac, _prem_mem = None, None, None
+        _prem_resp, _prem_fac, _prem_mem, _prem_mix = None, None, None, None
         if (not _is_base and str(_settings().get("supply.premium_response")) == "capri" and _yr is not None
                 and int(_yr) == int(_settings().get("projection.sim_year"))):
             from capri_mod.policy.premium_response import PremiumResponse
@@ -282,13 +284,21 @@ class RunScenarioBlock:
             _bres = (getattr(self.par, "base_supply_cache", None) or {}).get(_key)
             if _bres:
                 from capri_mod.policy.premium_response import model_splits as _msplits, shifts as _pshifts
+                # the crops with a technology mix (supply.crop_technologies): the RD payments' technology factors in
+                # the cut at the solved split (KNOWN_ISSUES K140)
+                _tm = (self.data.get("techn_mix") if isinstance(self.data, dict) else None) or {}
+                _tcrops = (sorted({a for g in _tm.values() for a in g.index})
+                           if bool(_settings().get("supply.crop_technologies")) else [])
                 _prem_resp = PremiumResponse(int(_yr), int(_settings().get("run.base_year")),
                                              _settings().get("outer_loop.capri_step_weights"),
                                              int(_settings().get("supply.premium_response_max_step")),
                                              {r: res.activities.to_dict() for r, res in _bres.items()
                                               if getattr(res, "activities", None) is not None},
                                              {r: _pshifts(res) for r, res in _bres.items()},
-                                             {r: _msplits(self.data, r) for r in _bres})
+                                             {r: _msplits(self.data, r) for r in _bres},
+                                             base_mix={r: dict(getattr(res, "technology_mix", None) or {})
+                                                       for r, res in _bres.items()},
+                                             techn_crops=_tcrops)
             else:
                 warnings.warn("supply.premium_response: no baseline of these regions solved in this model, so the "
                               "premiums stay fixed during the scenario's steps", stacklevel=2)
@@ -390,6 +400,9 @@ class RunScenarioBlock:
                     # the premium cut's change per CAPRI cattle activity {region: {(animal, member): d_m}}
                     # (premium_response.PremiumResponse.factors; supply.cattle_member_terms)
                     "premium_member_change_regional": _prem_mem,
+                    # the technology mix's premium difference relative to the crop's premium factor {region: {crop:
+                    # factor}} (premium_response.PremiumResponse._mix_change; KNOWN_ISSUES K140)
+                    "premium_mix_factor_regional": _prem_mix,
                     # mandatory non-productive share (CAP GAEC 8 / F2F landscape
                     # elements); binds the arable land constraint in the solve
                     "set_aside_requirement": float(
@@ -451,13 +464,17 @@ class RunScenarioBlock:
                 from capri_mod.policy.premium_response import shifts as _pshifts
                 _prem_resp.record(outer_iter + 1, {r: res.activities.to_dict() for r, res in supply_results.items()
                                                    if getattr(res, "activities", None) is not None},
-                                  {r: _pshifts(res) for r, res in supply_results.items()})
+                                  {r: _pshifts(res) for r, res in supply_results.items()},
+                                  {r: dict(getattr(res, "technology_mix", None) or {})
+                                   for r, res in supply_results.items()})
                 _pf = _prem_resp.factors(outer_iter + 1)
                 if _pf is not None:
                     _prem_fac = _pf
                     # the CAPRI cattle activities' own changes, on the split columns (supply.cattle_member_terms)
                     _prem_mem = (_prem_resp.member_change
                                  if bool(_settings().get("supply.cattle_member_terms")) else None)
+                    # the technology mix's premium of T1 less T2 at the cut (prmcut.gms l. 303-316; K140)
+                    _prem_mix = _prem_resp.mix_change or None
                     _fv = [f for d_ in _pf.values() for f in d_.values()]
                     self._progress(f"{_lab}: premiums recomputed at step {outer_iter + 1} ({len(_pf)} units, factors "
                                    f"{min(_fv):.4f}-{max(_fv):.4f})" if _fv else f"{_lab}: premiums recomputed")

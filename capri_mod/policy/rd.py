@@ -34,8 +34,10 @@ rd_logic.gms:
 The year's values are then each item's last one up to the year (def_policy.gms); the years before it are deleted
 (del_policy.gms).
 
-Not here: the technology factors of the Natura 2000 and agri-environment payments (rd_logic.gms l. 237-244, 330-334,
-392-393: T2 paid more than T1), which the model carries as prem_diff_share of capri_mod/supply/techn_mix.py; the
+The technology factors of the Natura 2000 and agri-environment payments (rd_logic.gms l. 235-244, 330-334, 392-393: T2
+paid more than T1): rd_techn_factors, for the premium cut's p_technFactMod during a scenario's steps
+(policy/premium_response.py; KNOWN_ISSUES K140, 3 December 2026); the premium of T1 less T2 itself is
+techn_mix_2030.csv's prem_diff_share (capri_mod/supply/techn_mix.py), moved with the cut. Not here: the
 mitigation measures of PSDPAY_RD (no RDP measure, so no ceiling); article 68's 2010 payments (rd_logic.gms l. 413-425,
 schemes dp68*, not RD). The statements: capri_mod/policy/equations/extend_rd_baseline.py and rd_logic.py.
 """
@@ -578,3 +580,34 @@ def rd_declarations(levels: dict, year: int, groups: dict, d: dict = None, budge
         else:
             x["rates"][it] = v
     return {"declarations": decl, "ceilings": ceilings, "entl_weight": W1}
+
+
+def rd_techn_factors(units, groups: dict, techn_acts, d: dict = None) -> dict:
+    """{(unit, CAPRI activity, scheme): (factor T1, factor T2)}: the rural development payments' technology factors
+    (rd_logic.gms l. 235-244, 330-334, 392-393; capri_mod/policy/equations/rd_logic.py): Natura 2000 +-1 on the
+    activities of the agricultural land-cover groups (lcAgri: the land-cover groups of tf8_lc, PSG_TO_A from groups),
+    the agri-environment schemes (PSDPAY_AE) +-0.5, Sweden's extensification DPRD_SeExte +-1/3 in Sweden's RD regions
+    (the member state and its regions: rserun), each where the activity has the variants. techn_acts: the CAPRI
+    activities with a T1 / T2 variant whose split moves (the model's technology mix columns, supply.crop_technologies;
+    an activity without one keeps CAPRI's calibration shares 1/2, at which every factor's p_technFactMod is 0, the
+    factors being symmetric). For prmcut's p_technFactMod (premium_cut.premiums' techn)."""
+    from capri_mod.data.definitions import capri_ms
+    d = d or data()
+    lc = {b for a, b in d["sets"].get("tf8_lc", ())}
+    in_lc = {a for g in lc for a in (groups.get(g) or ())}
+    techn_acts = set(techn_acts)
+    se = {"SE000000"} | set(d["members"].get("SE000000", []))
+    out = {}
+    for u in units:
+        for a in techn_acts:
+            f = (RL.p_technFact_DPRD_N2K("T1", True, a in in_lc, a), RL.p_technFact_DPRD_N2K("T2", True, a in in_lc, a))
+            if f[0] is not None:
+                out[(u, a, "DPRD_N2K")] = f
+            for s in d["ae_schemes"]:
+                if s == "DPRD_SeExte" and (u in se or capri_ms(u) == "SE000000"):
+                    f = (RL.p_technFact_DPRD_SeExte("T1", True), RL.p_technFact_DPRD_SeExte("T2", True))
+                else:
+                    f = (RL.p_technFact_psdpay_ae("T1", True, a), RL.p_technFact_psdpay_ae("T2", True, a))
+                if f[0] is not None:
+                    out[(u, a, s)] = f
+    return out

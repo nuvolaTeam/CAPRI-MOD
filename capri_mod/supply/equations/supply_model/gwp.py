@@ -15,10 +15,13 @@ In this project's notation (kt CO2-eq):
     GWPCO2UREA_  M x u x 44/28                 M the mineral N (kt), u the member state's urea share
     GWPTOT_      the accounts' items' sum less CO2UREA (CAPRI: GCH4 x GWP + GN2O x GWP + GCO2 + NETTRD)
 
-Departures from CAPRI: one liming coefficient per ha for every crop (CAPRI: EMISCALC(CO2LIM) per activity); the urea
-share is fixed (CAPRI: IniShare - v_Miti(UreaSubst), the urea substitution option not built, KNOWN_ISSUES K93);
-GWPTOT_ has no NETTRD (CAPRI's permits bought as a security device, priced at 10 x the tax). compute_ghg's own CO2UREA
-(on the crops' base mineral rates) is replaced in compute_indicators by GWPCO2UREA_ on the balance's mineral N.
+Departures from CAPRI: one liming coefficient per ha for every crop (CAPRI: EMISCALC(CO2LIM) per activity, which is the
+region's UAAR value for every crop in CAPRI's Green Deal step, so the same; KNOWN_ISSUES K189); CO2UREA in CAPRI's
+report form, the urea share less the share switched by the urea substitution (gases.gms l. 833-835,
+environmental/equations/gases.py EMISCALC_CO2UREA; environmental_module.py), where the supply model's row takes
+IniShare - v_Miti with IniShare 0 (envind/ammo_tech.gms l. 2353); neither enters GGWP (CAPRI's GCO2 is CO2LIM only);
+GWPTOT_ has no NETTRD (CAPRI's permits bought as a security device, priced at 10 x the tax). (compute_ghg's own
+CO2UREA, which compute_indicators replaced, was removed on 3 December 2026.)
 """
 from __future__ import annotations
 

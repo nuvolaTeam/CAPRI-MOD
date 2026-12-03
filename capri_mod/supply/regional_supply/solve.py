@@ -220,7 +220,7 @@ class SolveBlock:
                         and isinstance(policy_shock.get("adders"), dict)
                     ) else policy_shock
                     NON_ADDER_KEYS = {"set_aside_requirement", "premium_factor_regional",
-                                      "premium_member_change_regional"}
+                                      "premium_member_change_regional", "premium_mix_factor_regional"}
                     for key, val in shocks.items():
                         if key in NON_ADDER_KEYS or not isinstance(val, (int, float)):
                             continue
@@ -247,6 +247,9 @@ class SolveBlock:
                     # (livestock.py _split_premium_change)
                     _pm_ = ((policy_shock.get("premium_member_change_regional") or {}).get(
                         getattr(self.data, "region_id", None)) if isinstance(policy_shock, dict) else None) or {}
+                    # the technology mix's premium difference at the step's cut (K140; techn_mix.py _mix_linear)
+                    self.ev.premium_mix_factor = ((policy_shock.get("premium_mix_factor_regional") or {}).get(
+                        getattr(self.data, "region_id", None)) if isinstance(policy_shock, dict) else None) or None
                     _lp0 = getattr(self.data, "livestock_premium_coef", None)
                     self.ev.premium_member_change = {
                         k_: float(_lp0[k_[0]]) * float(d_) for k_, d_ in _pm_.items()

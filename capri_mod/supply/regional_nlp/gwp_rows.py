@@ -493,7 +493,7 @@ def GWPN2OLEA_rows(terms, lea, P, netf, E, crop, catc_n, sh, pv, aux=None):
     agg = agg_n / agg_w if terms else 0
     agg0 = agg0_n / agg0_w if terms else 0
     nmin_kept = P * (1 - GRn)
-    den = nminInputSh_den(nmin_kept, E, crop["mann"], N2On)
+    den = nminInputSh_den(nmin_kept, E, crop["mann"], N2On, catc_n if catc_n is not None else 0)
     nmin_sh, nman_sh = nmin_kept / den, E / den
     # the options on applied manure's NO3MLEA term (LEACHN_ l. 3409-3412): sum_o s_o othImpact_o NO3MLEA
     b1 = _nf.LEACHN_B1(sh["wc"], agg, nmin_sh, nman_sh, sh["s_ni"] * pv(float(lea["e_slea"])),
