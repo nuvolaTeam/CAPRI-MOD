@@ -723,9 +723,6 @@ class BilateralSolveMixin(MarketStateMixin):
                 return np.maximum(sysd[c].S0 + sysd[c].D0, 1.0)
             return np.array([max(float(self.par.base_production[c].sum()), 1.0)])
 
-        if str(_st.get("market.solver")) == "newton_krylov":
-            # the Newton-Krylov solve: the same equations at once (capri_mod/market/market_nk.py)
-            return self._nk_solve(r, exogenous_supply, trade_scenario, es, ed, size, tol, max_outer, verbose)
         if str(_st.get("market.solver")) in ("chain", "ipopt") and last is not None:
             # the market as one system in CAPRI's form (capri_mod/market/market_chain.py); the fixed point below then
             # starts at its solution, which it confirms in its first evaluation (and continues from if it does not)
@@ -763,7 +760,7 @@ class BilateralSolveMixin(MarketStateMixin):
                 self._debug_trace.append((it, err, max(errs, key=errs.get), damp))
             # EU tariff-rate quotas: solved with the prices (_bilateral_inner_trq), CAPRI's trqSigmoidFunc_ residual
             # at this step's flows is the convergence measure (the sequential form, the quotas one step behind the
-            # prices, is the Newton-Krylov solve's alone: market_nk.py)
+            # prices, was the Newton-Krylov solve's alone, removed 3 December 2026)
             trq_moved = 0.0
             for c, sc in sysd.items():
                 if sc.trq_row is None:
@@ -819,7 +816,7 @@ class BilateralSolveMixin(MarketStateMixin):
             else:
                 r = r * (new / r).clip(lower=_sclip[0], upper=_sclip[1]) ** damp
         if converged and str(_st.get("market.bounds")) == "capri" and str(_st.get("market.solver")) not in (
-                "chain", "ipopt", "newton_krylov"):
+                "chain", "ipopt"):
             # CAPRI's bounds (G3.4, the project lead's decision of 16 November 2026): the fixed point's equilibrium
             # handed to the semismooth Newton on the bounded system's MCP form (market_chain "ssn"), which keeps it
             # where no bound binds and imposes the bounds where one does (CAPRI: CONOPT with widen_bounds.gms; a solver

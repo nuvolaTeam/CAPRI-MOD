@@ -257,7 +257,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K99](#k99) | A feed table without builder (feed_requirements.csv) as the fallback of the feed costs and bulks | fixed |
 | [K100](#k100) | A national nutrient table without builder (nutrient_coefs.csv) filled three crops' coefficients and fallow's mineral N | fixed |
 | [K102](#k102) | Data files that no run and no builder reads (census) | fixed |
-| [K110](#k110) | The market's Newton-Krylov solve did not converge on a real shock; its test had passed without one | fixed |
+| [K110](#k110) | The market's Newton-Krylov solve did not converge on a real shock; its test had passed without one | fixed; the solve itself removed 3 December 2026 (the project lead's decision, register BEYOND-4) |
 | [K111](#k111) | The set-aside report booked part of a set-aside increase as VSET where CAPRI has none | fixed; the split itself removed with K122 |
 | [K112](#k112) | Histosols: regions without a JRC record took their country's share; Greek grassland had no N2O | fixed |
 | [K113](#k113) | Croatia had no AD option: CAPRI's fallback_Balkan fills its VSER and housing share | fixed |

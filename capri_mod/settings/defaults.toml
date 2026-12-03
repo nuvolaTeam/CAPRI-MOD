@@ -762,9 +762,8 @@ land_stall_tol = 1e-8
 exact_jacobian = false
 # the market solve (docs/dev/ARCHITECTURE_REFACTOR.md section 6): "fixed_point", the
 # successive linearisation above (each commodity's trade system exact, the links across commodities and blocks between
-# steps), or "newton_krylov", the same equations at once (capri_mod/market/market_nk.py: Newton on all prices, GMRES
-# with finite-difference directional derivatives, the fixed point's Jacobian as preconditioner); the same stopping rule.
-# The project lead's choice of 29 October 2026; the default until its full-run comparison. "chain" and "ipopt" (14 November 2026;
+# steps). "newton_krylov" (Newton-GMRES on all prices, 29 October 2026) was removed on 3 December 2026 (the project
+# lead's decision; register BEYOND-4: never validated on a full run). "chain" and "ipopt" (14 November 2026;
 # docs/dev/MARKET_SYSTEM.md, capri_mod/market/market_chain.py): the market's equations as one system in CAPRI's form from
 # the previous solve's solution, then the fixed point from that solution (it confirms it in its first evaluation); the
 # run's first solve, which calibrates the market, is the fixed point's. "chain": Newton's method with the exact
@@ -863,13 +862,6 @@ widen_phase1_proximity = 1e-6
 # the chain: evaluations of the fixed point at the solution before it starts, until its supply and use change by less than
 # chain_tol (its blocks' lagged state, KNOWN_ISSUES K147), at most this many
 chain_settle_evals = 20
-# Newton-Krylov: step of the directional differences in log prices; Krylov vectors per Newton step
-nk_fd_step = 1e-6
-nk_max_krylov = 30
-# Newton-Krylov: GMRES's relative tolerance per Newton step (the forcing term) is the residual's norm, kept within
-# [nk_forcing_min, nk_forcing_max]
-nk_forcing_min = 1e-3
-nk_forcing_max = 0.1
 max_iter = 100
 tol = 1e-7
 damping_increase_threshold = 0.999

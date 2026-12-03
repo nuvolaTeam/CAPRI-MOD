@@ -476,7 +476,7 @@ class HessianBlock:
 
     def _split_hessian(self, ms_h):
         """_split_hessian_ms without the countries' frames: (eu, sup, blocks)."""
-        return self._split_hessian_ms(ms_h)[1:]
+        return HessianBlock._split_hessian_ms(self, ms_h)[1:]
 
     def _split_hessian_ms(self, ms_h):
         """The market supply Hessian per country summed for the EU, and kept per non-EU market region with supply

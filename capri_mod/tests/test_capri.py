@@ -3778,8 +3778,10 @@ def test_settings_layer_is_the_one_source_of_run_settings():
     # a choice outside its values (market.solver's: any other value ran the fixed point); the defaults' own are in
     for k, vals in S.CHOICES.items():
         assert S.defaults().get(k) in vals, k
-    with pytest.raises(S.SettingsError, match="newton_krylov"):
+    with pytest.raises(S.SettingsError, match="fixed_point"):
         S.current().replace({"market.solver": "newton-krylov"})
+    with pytest.raises(S.SettingsError):
+        S.current().replace({"market.solver": "newton_krylov"})          # removed 3 December 2026 (BEYOND-4)
     assert S.current().replace({"market.solver": "chain"}).get("market.solver") == "chain"
     with pytest.raises(AttributeError):
         RegionalSupplyModel.__dict__["use_land_market"].__set__(object(), False)
