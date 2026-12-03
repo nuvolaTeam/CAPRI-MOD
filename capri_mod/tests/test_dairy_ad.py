@@ -77,11 +77,35 @@ def _close(a, b, tol):
     return float(np.max(np.abs(a - b) / np.maximum(np.abs(b), 1.0))) <= tol
 
 
+def _unfloored(prm, z):
+    """No product's output of any region of the block below 40 z_s at the linear solution z, z_s = 0.01 min(1000, Q0_s)
+    (ProdFudge_'s smoothing z exp(-q / z) below the double's rounding of q there: the block is the code of before the
+    floor, KNOWN_ISSUES K231)."""
+    for part in prm["parts"]:
+        q = part["Q0"] + part["G"] @ z
+        for i, q0 in enumerate(part["Q0"]):
+            if i != prm["iM"] and q0 > 0 and np.any(part["G"][i] != 0) and q[i] < 40 * 0.01 * min(1000.0, q0):
+                return False
+    return True
+
+
+def _check(prm, s, ref, tag):
+    """The block's solve: the former linear solve's where no output is floored; else its equations hold with the
+    products' output at or above 0 (ProdFudge_). Returns 1 if floored."""
+    if _unfloored(prm, ref):
+        assert _close(s["z"], ref, 1e-12), tag
+        return 0
+    assert s["residual"] <= 1e-9 * max(1.0, prm["Q0"][prm["iM"]]), tag
+    q = np.asarray(s["q"], float)
+    assert all(q[i] >= -1e-9 for i in range(len(q)) if i != prm["iM"]), tag
+    return 1
+
+
 @pytest.mark.parametrize("seed", [0, 1])
 def test_member_state_blocks_equal_the_former_solves(market, seed):
     mm = market
     rng = np.random.default_rng(seed)
-    n = 0
+    n = nf = 0
     for ms, prm in mm._dairy_params()["ms"].items():
         zt = _zt(mm, prm, rng)
         dpr, rF, rP = _proc_change_ref(mm, prm, zt)
@@ -89,16 +113,20 @@ def test_member_state_blocks_equal_the_former_solves(market, seed):
         Q0 = float(prm["Q0"][prm["iM"]])
         mr = 1.0 + 0.1 * rng.standard_normal()
         s = mm._dairy_solve_ms(prm, zt, mr)
-        assert _close(s["z"], _solve_ref(prm, zt, (rF, rP), mrhs=Q0 * (mr - 1.0)), 1e-12), ms
-        assert _close(s["q"], prm["Q0"] + prm["G"] @ s["z"], 1e-12) and _close(s["dproc"], dpr, 1e-12)
+        ref = _solve_ref(prm, zt, (rF, rP), mrhs=Q0 * (mr - 1.0))
+        if not _check(prm, s, ref, ms):
+            assert _close(s["q"], prm["Q0"] + prm["G"] @ s["z"], 1e-12)
+        nf += _check(prm, s, ref, ms)
+        assert _close(s["dproc"], dpr, 1e-12)
         k, L = rng.uniform(0.0, 1.0), 1.0 + 0.1 * rng.standard_normal()
         s = mm._dairy_solve_ms_resp(prm, zt, mr, k, L)
         ref = _solve_ref(prm, zt, (rF, rP), kq=Q0 * k, mrhs=Q0 * (mr - 1.0) + Q0 * k * (1.0 - L))
-        assert _close(s["z"], ref, 1e-12), ms
+        nf += _check(prm, s, ref, ms)
         s = mm._dairy_solve_ms_at(prm, zt, mm.MILK_PRICE_FLOOR)
-        assert _close(s["z"], _solve_ref(prm, zt, (rF, rP), zfix=mm.MILK_PRICE_FLOOR - 1.0), 1e-12), ms
+        nf += _check(prm, s, _solve_ref(prm, zt, (rF, rP), zfix=mm.MILK_PRICE_FLOOR - 1.0), ms)
         n += 1
     assert n >= 26
+    assert nf < 3 * n                       # most solves without a floored output (the former code's)
 
 
 def test_world_blocks_equal_the_former_solve(market):
@@ -115,8 +143,11 @@ def test_world_blocks_equal_the_former_solve(market):
         sh = 0.05 * prm["Q0"][prm["iM"]] * rng.standard_normal()
         x = mm._dairy_solve(prm, tr, None, 1.0, milk_shift=sh)
         ref = _solve_ref(prm, zt, (rF, rP), kq=prm["SM"], mrhs=sh)
-        assert _close(x["z"], ref, 1e-12), r
         assert x["residual"] < 1e-8 * max(1.0, prm["Q0"][prm["iM"]]), r
+        xq = {"z": x["z"], "residual": x["residual"], "q": [x["production"][k] for k in prm["items"]]}
+        if _check(prm, xq, ref, r):
+            n += 1
+            continue
         Q = prm["Q0"] + prm["G"] @ ref
         for k, c in mm.DAIRY_TRADED.items():
             i = prm["ix"][k]

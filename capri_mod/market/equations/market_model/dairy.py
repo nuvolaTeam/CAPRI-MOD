@@ -20,9 +20,19 @@ H_s the region's Hessian with the MILK row reversed, INPE_s its INPE price):
 
 CAPRI's tax at the dairies on raw milk (CSEI) is fixed in the simulation and drops out of the margin's change.
 
-Departures from CAPRI: the block linear in z (CAPRI's NQ netput is linear in its normalised prices; the margins' change
-is linear in the price ratios) and solved with the raw milk, fat and protein prices as the unknowns (one Newton step);
-the rows unscaled; the processing change of the products (ProcNQ_, audit M9) enters the fat and protein rows.
+    ProdFudge_    a product's output max(Q0 + G_s z, 0), smoothly (CAPRI's v_prodQuantNeg mapped to v_prodQuant), per
+                  region of the block; FatsProtBal_ takes the output after it (KNOWN_ISSUES K231)
+
+Departures from CAPRI: the netput linear in z (CAPRI's NQ netput is linear in its normalised prices; the margins'
+change is linear in the price ratios) and solved with the raw milk, fat and protein prices as the unknowns (Newton
+steps, one where no output is near 0); the rows unscaled; the processing change of the products (ProcNQ_, audit M9)
+enters the fat and protein rows. ProdFudge_ applies to every product's output whose change is not exactly 0, where
+CAPRI applies it once arm/widen_bounds.gms has lowered the output's lower bound to 0 or below (after a solve in which
+the bound was binding). The block writes ProdFudge_ less its value at the calibration point plus Q0
+(ProdFudge_smooth), so the output is Q0 + G z exactly (in double precision) above about 34 z, z = 0.01 min(1000, Q0),
+within a relative 1e-10 above 20 z and 5e-6 above 10 z, and floored near 0 where CAPRI's bound would bind (at 0
+where CAPRI's is at 1e-11 kt); whether CAPRI's bound binds first at a positive level (its start bounds) is not
+modelled.
 """
 from __future__ import annotations
 
@@ -104,8 +114,60 @@ def FatsProtBal_row(sgn, f, Gs):
     return (sgn * f) @ Gs
 
 
-def FatsProtBal_(row, z, rproc):
-    r"""FatsProtBal_ as the block's residual: row z - rproc, rproc the products' processing change in fat (or
-    protein), - sum_k f_k dproc_k (CasADi). CAPRI's GAMS: FatsProtBal_row's docstring."""
+def FatsProtBal_(dout, rproc):
+    r"""FatsProtBal_ as the block's residual: dout - rproc, dout the fat (or protein) in the change of the block's
+    regions' output, sum_s sum_k (+-) f_sk dQ_sk (raw milk +, the products - after ProdFudge_), rproc the products'
+    processing change in fat (or protein), - sum_k f_k dproc_k (CasADi or numbers). Where no output is floored, dout =
+    row z with row the sum of FatsProtBal_row. CAPRI's GAMS: FatsProtBal_row's docstring."""
+    return dout - rproc
+
+
+def ProdFudge_(q, q0):
+    r"""ProdFudge_(RMS, XX1) (l. 2420-2432) for a dairy product of a region: its output, CAPRI's smooth max(q, 0) of
+    the NQ output q (v_prodQuantNeg; DairyNQ_ writes it there where the lower bound is at most 0), with q0 the output
+    at the calibration point; the mapping is ProcFudge_'s (processing.py), q + z (max(0, u) + log1p(exp(-|u|))) +
+    1e-11, u = -q / z, z = 0.01 min(1000, max(1e-11, q0)). CasADi.
+
+    CAPRI's GAMS (arm/market_model.gms l. 2420-2432):
+
+         ProdFudge_(RMS,XX1) $ (
+                                      ((v_prodQuant.lo(RMS,XX1) ne v_prodQuant.up(RMS,XX1)))
+                                    $ (XXX1(XX1) or XXX1("Fede"))
+                                    $ (not XXBIOF(XX1))
+                                    $ (not sum(sameas(xxOmYani,XX1),1))
+                                    $ (v_prodQuant.lo(RMS,XX1) LE 0)
+                                    $ DATA(RMS,"Prod",XX1,"CUR")
+                                    $ (NOT SAMEAS(XX1,"DDGS")) ) ..
+
+               v_prodQuant(RMS,XX1)
+                   /(abs(DATA(RMS,"Prod",XX1,"CUR"))+0.1)
+                =E=  (-ncpcm(-v_prodQuantNeg(RMS,XX1),0,1.E-2*min(1000,Max(1.E-11,data(RMS,"Prod",XX1,"CUR")))) + 1.E-11)
+                   /(abs(DATA(RMS,"Prod",XX1,"CUR"))+0.1);
+
+    CAPRI's GAMS (arm/widen_bounds.gms l. 48-52), the bound lowered where it binds after a solve (v_prodQuantNeg opened
+    at l. 61-65):
+
+          v_prodQuant.LO(RMS,XXX)     $ (      (abs(v_prodQuant.m(RMS,XXX)) gt 0.00)
+                                            $  (    v_prodQuant.LO(RMS,XXX) eq v_prodQuant.L(RMS,XXX))
+                                            $  (    v_prodQuant.LO(RMS,XXX) ne v_prodQuant.UP(RMS,XXX)))
+        *   prevent neg. values in MO for FRMI
+           = v_prodQuant.L(RMS,XXX) - 10 * max(10,DATA(RMS,"Prod",XXX,"CUR"),abs(v_prodQuant.L(RMS,XXX)));
+    """
+    from capri_mod.market.equations.market_model.processing import ProcFudge_
+    return ProcFudge_(q, q0)
+
+
+def ProdFudge_smooth(q, q0):
+    r"""ProdFudge_'s smoothing term z (max(0, u) + log1p(exp(-|u|))), u = -q / z, z = 0.01 min(1000, max(1e-11, q0)):
+    ProdFudge_(q, q0) = q + ProdFudge_smooth(q, q0) + 1e-11 (CasADi or numbers). The term is about z exp(-q / z): below
+    the double's rounding of q for q above about 34 z (0.34 q0 for q0 up to 100,000 kt), so the dairy block writes a
+    product's output as q + ProdFudge_smooth(q, q0) - ProdFudge_smooth(q0, q0), ProdFudge_ less its value at the
+    calibration point plus q0: q exactly there, the floor near 0 (dairy_ad.py; CAPRI's 1e-11 kt dropped with it). The
+    GAMS: ProdFudge_'s docstring."""
     import casadi as ca
-    return ca.dot(row, z) - rproc
+    if isinstance(q0, (int, float)):
+        z = 0.01 * min(1000.0, max(1e-11, float(q0)))
+    else:
+        z = 0.01 * ca.fmin(1000.0, ca.fmax(1e-11, q0))
+    u = -q / z
+    return z * (ca.fmax(0.0, u) + ca.log1p(ca.exp(-ca.fabs(u))))

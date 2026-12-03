@@ -3328,7 +3328,15 @@ CAP_2014_2020.gms l. 77 does, the effective premiums PRME at 19,812 of 20,098 re
   at step 10), and DPRD_SeExte's PRME is within 1.25% (median; max 5.1%) of CAPRI's Green Deal over 131 records,
   against 3.7% (max 6.7%) at the shares 1/2; DPRD_SeVall 1.25% against 13.5%. SE010000's SeExte: base 36.25, Green
   Deal 33.98 EUR per ha (36.37 at 1/2); CAPRI 36.71 -> 35.08. The base gap stays (the model's baseline at its
-  baseline split, CAPRI's reference at its solution's shares: median 0.32%, max 1.6%).
+  baseline split, CAPRI's reference at its solution's shares: median 0.32%, max 1.6%). The same run without the
+  mechanism (the premium response without the technology factors; converged in 16 iterations too): the baseline
+  identical; the Green Deal's crop levels move by 0.09% (median; at most 7.9%, SE090000's grain maize), and the
+  Swedish crops end slightly farther from CAPRI's Green Deal levels with it (153 crops: 52 closer, 76 farther; the sum
+  of absolute differences 125.0 against 115.4 thousand ha): with it fallow and set-aside rise a little more (53.6
+  against 52.7 thousand ha; CAPRI 51.0), rape more (253.2 against 251.6; CAPRI 235.1) and other arable crops fall more
+  (958.3 against 964.9; CAPRI 987.6). The mechanism is CAPRI's, so it stays (CAPRI's results check, they do not
+  steer). A likely reason, not checked: the model's split moves further to T2 than CAPRI's (its SeExte cut is 1.4
+  times CAPRI's change; CAPRI's technology levels are not in its results).
 - **Praha (CZ010000), traced further 28 November 2026:** CAPRI's reference keeps Praha's own AE1 ceiling (CEILVAL
   1.881 million EUR, sim_ini's 2014-2020 value), cut 1 (CEILACV 0.353), and pays the Czech rate (49.889 EUR, CZ000000's
   PGGRCU in sim_ini): Praha's own rate is absent at the year's policy.gms, so the member state's is broken down to it
