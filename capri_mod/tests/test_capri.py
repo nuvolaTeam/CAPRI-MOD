@@ -3181,7 +3181,8 @@ def test_the_winter_cover_row_and_the_tillage_term_take_capris_forms(data):
     """winterCover_'s right-hand side is CAPRI's, DATA(UAAR) + the fallow floor (supply_model.gms l. 1979-1992; register
     DEP-25), with CAPRI's winter cover shares (the default), and the base point holds the row; the base point's
     coverage is a floor only with the filled shares. The tillage options' N2O term (register DEP-52) follows the
-    scenario's %ghgAbatement% (supply.till_n2o_form "capri_step"): none in the base, the shares' in the scenario."""
+    scenario's %ghgAbatement% (supply.till_n2o_form "capri_step"): the shares' in the scenario; without it the term from
+    the initial shares (0 at the base point, its marginal kept)."""
     from capri_mod.settings import override
     m, _res = _at34(data)
     s = m._catc_spec()
@@ -3195,7 +3196,7 @@ def test_the_winter_cover_row_and_the_tillage_term_take_capris_forms(data):
     cov0f = sum(float(base.get(m.acts[j], 0.0) or 0.0) * w for j, w in f["row"])
     assert f["rhs"] == pytest.approx(max(f["uaa"] + floor, cov0f + f["m0"] * f["uaa"]), rel=1e-15)
     m.ev.ghg_abatement = False
-    assert m._till_spec()["n2o_terms"] == (False, False)
+    assert m._till_spec()["n2o_terms"] == (True, True)
     m.ev.ghg_abatement = True
     assert m._till_spec()["n2o_terms"] == (True, False)
     with override({"supply.till_n2o_form": "initial_shares"}):

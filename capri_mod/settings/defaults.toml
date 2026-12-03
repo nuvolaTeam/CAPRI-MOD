@@ -483,9 +483,11 @@ catch_crop_biofix_area = "capri"
 winter_cover_share = "capri"
 # the tillage options' term in the N2O of mineral N (GASTOTNETF_, supply_model.gms l. 3392-3393; register DEP-52):
 # "capri_step", CAPRI's Green Deal step - the term at the options' shares in a scenario with %ghgAbatement% on (the
-# Green Deal and carbon tax groups), none in the base (CAPRI's 2030 reference has ghgAbatement off) nor in a run without
-# it: at the initial shares the scenario's N2O of mineral N is higher by initial share x 0.12 (0.08 South), 0.2% at the
-# median over 226 units, 3.3% at most (BL34); "initial_shares", the model's form of 21 November 2026, the term from the
+# Green Deal and carbon tax groups), none at the base point (CAPRI's 2030 reference has ghgAbatement off): without
+# ghgAbatement the term from the initial shares, 0 at the base with its marginal kept, so the options' base stays their
+# first-order point (3 December 2026: without the marginal the baseline's NoTill moved, DE210000 0.009 -> 0.049); at the
+# initial shares the scenario's N2O of mineral N is higher by initial share x 0.12 (0.08 South), 0.2% at the median
+# over 226 units, 3.3% at most (BL34); "initial_shares", the model's form of 21 November 2026, the term from the
 # initial shares in the base and the scenario (one representation of both)
 till_n2o_form = "capri_step"
 # Green Deal organic and pesticide targets: CAPRI's regional input changes (define_inputs.gms l. 66-73).

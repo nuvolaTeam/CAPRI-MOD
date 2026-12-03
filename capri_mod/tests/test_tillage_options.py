@@ -118,8 +118,9 @@ def test_tillage_effects_in_the_accounts():
 def test_capris_step_for_the_tillage_n2o_term():
     """Register DEP-52 (supply.till_n2o_form "capri_step", the default): CAPRI's Green Deal step (%ghgAbatement% on)
     has GASTOTNETF_'s tillage term (supply_model.gms l. 3392-3393) at the options' shares, its 2030 reference (off)
-    none. So the regional NLP's base term is 0 and its current term the shares' in a scenario with ghgAbatement, neither
-    without it; the accounts take the same terms; "initial_shares" keeps the model's earlier form."""
+    none. So the regional NLP's base term is 0 and its current term the shares' in a scenario with ghgAbatement; without
+    it the term from the initial shares (0 at the base point, its marginal kept: the options' base stays their
+    first-order point); the accounts take the same terms; "initial_shares" keeps the model's earlier form."""
     import casadi as ca
     from types import SimpleNamespace
     from capri_mod.settings import current
@@ -127,7 +128,7 @@ def test_capris_step_for_the_tillage_n2o_term():
     from capri_mod.supply.capri_regional_nlp import CapriRegionalNLP
     from capri_mod.environmental.nitrogen import NitrogenBlock
     assert current().get("supply.till_n2o_form") == "capri_step"
-    assert till_n2o_terms("capri_step", True) == (True, False) and till_n2o_terms("capri_step", False) == (False, False)
+    assert till_n2o_terms("capri_step", True) == (True, False) and till_n2o_terms("capri_step", False) == (True, True)
     assert till_n2o_terms("initial_shares", False) == (True, True)
     techs = [{"name": "NoTill", "m0": 0.009, "ub": 1.0, "k1": -44.0, "lin": 43.572, "sqr": 8.8, "subs0": 0.0,
               "n2osyn": -0.12}]

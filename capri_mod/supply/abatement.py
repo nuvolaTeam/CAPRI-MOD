@@ -15,9 +15,15 @@ def till_n2o_terms(form, ghg_abatement) -> tuple:
     """(current, base): whether GASTOTNETF_'s tillage term (supply_model.gms l. 3392-3393: - sum over ConsTill and NoTill
     of othImpact N2OSYN x v_Miti) counts at the options' shares in the solve and in its base (supply.till_n2o_form,
     register DEP-52). "capri_step", CAPRI's: its Green Deal step (%ghgAbatement% on) has the term at the shares, its 2030
-    reference (off) none, so the base none and the solve only with the scenario's ghgAbatement on; "initial_shares",
-    the term from the initial shares in the base and the scenario (the model's form of 21 November 2026)."""
-    return (bool(ghg_abatement), False) if str(form) == "capri_step" else (True, True)
+    reference (off) none: in a solve with the scenario's ghgAbatement on the term at the shares (no base term); without
+    it the term from the initial shares, 0 at the base point as in CAPRI's reference, with its marginal kept, so the
+    options' base stays their first-order point (CAPRI's reference has no options at all; the model's are choices
+    calibrated with the term: without it in the baseline DE210000's NoTill moved from 0.009 to 0.049, cloud job f of
+    2 December 2026); "initial_shares", the term from the initial shares in every solve (the model's form of 21
+    November 2026)."""
+    if str(form) == "capri_step" and ghg_abatement:
+        return (True, False)
+    return (True, True)
 
 
 def urea_cost_money(year) -> float:
