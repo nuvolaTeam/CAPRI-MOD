@@ -21,7 +21,7 @@ In this project's notation (kt N; NH3 x 17/14):
     NH3TOT_                        the manure's + m x M     m CAPRI's 2030 NH3MIN / MINFER, M the mineral N
     NOXMAN_, NOXAPP_, NOXGRA_      sum_a L_a(NOX, stage) x N_a     L_a the cascade's shares (n_flow.py losses)
     NOXTOT_                        the manure's + M x L(NETF, NOX)
-    NO3RUN_                        M x RunTot_NETF + sum_a N_a x RunSurf_a
+    NO3RUN_                        M x RunTot_NETF + sum_a N_a x RunTot_a   (RunTot_a = RunHous_a + RunSurf_a)
     NO3LEA_                        by source: M (1 - GasRunTot_NETF - e) L + [sum_a N_a (1 - GasRunTot_a - e) - MTRADE
                                    (1 - e)] L + (ATMOSD + CRESID)(1 - N2O_NETF - e) L + BIOFIX (1 - e) L
 
@@ -30,10 +30,10 @@ loss cascade at the solution (NH3MAN_ on v_emiLoss; environmental_module.py), th
 genet_yld: genetics_shift) and the splits' as manure-equivalent heads (the low-N feed's factor on MANN in the accounts
 to check, KNOWN_ISSUES K189); in the other form CAPRI's 2030 shares, the stages summed, the options' effects added
 afterwards (the N the ammonia options keep, the inhibitor on manure); the mineral NH3 share is CAPRI's 2030 ratio,
-rescaled by the fertiliser options' factor (fert_side_factors); NO3RUN_'s manure term is the surface runoff (CAPRI:
-RunTot, the housing runoff included; the model's housing runoff is in the manure N2O factors, n2o.py GWPN2OMAN_);
-NO3LEA_ is computed by source, as CAPRI's accounts allocate it to the crops (envind/gases.gms l. 696-745), not as
-CAPRI's v_nutSurSoiKt x v_nitrBalance(Leach) (e = EXPPRD / IMPORT of CAPRI's 2030 reference).
+rescaled by the fertiliser options' factor (fert_side_factors); NO3RUN_ as CAPRI's (RunTot: the housing runoff
+included; until 3 December 2026 the surface runoff only, the crops' part of the report, KNOWN_ISSUES K189); NO3LEA_
+is computed by source, as CAPRI's accounts allocate it to the crops (envind/gases.gms l. 696-745), not as CAPRI's
+v_nutSurSoiKt x v_nitrBalance(Leach) (e = EXPPRD / IMPORT of CAPRI's 2030 reference).
 """
 from __future__ import annotations
 
@@ -202,7 +202,10 @@ def NOXTOT_(man_n, min_n):
 
 def NO3RUN_(mineral, run_tot_netf, manure_terms):
     r"""NO3RUN_(r) (l. 3600-3609) by source, t N: {"min_run": the mineral N x RunTot_NETF, "man_run": sum_a N_a x
-    RunSurf_a}; manure_terms [(N_a, RunSurf_a, GasRunTot_a)] (n_leaching.crop_n's).
+    RunTot_a}; manure_terms [(N_a, RunTot_a)], RunTot_a = RunHous_a + RunSurf_a (the accounts' leaching,
+    environmental/nitrogen.py: the region's v_NO3Emis(NO3RUN), indicator n_no3_run). The crops' part of CAPRI's report
+    (the surface runoff; the housing runoff is the animals', gases.gms l. 751-752) is environmental/equations/gases.py
+    EMISCALC_N2OLEA_run.
 
     CAPRI's GAMS, NO3RUN_ (l. 3600-3609):
 
@@ -214,7 +217,7 @@ def NO3RUN_(mineral, run_tot_netf, manure_terms):
               - v_netPutQuant(RUNR,"NITF") * v_emiLoss(RUNR,"NETF","N","RunTot");
     """
     return {"min_run": mineral * run_tot_netf,
-            "man_run": sum(n * rs_ for n, rs_, _ in manure_terms)}
+            "man_run": sum(n * rt_ for n, rt_ in manure_terms)}
 
 
 def NO3LEA_(mineral, grt_netf, n2o_netf, manure_terms, mtrade, dep_res, fixation, L, e):

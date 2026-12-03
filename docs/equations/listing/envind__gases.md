@@ -1,6 +1,6 @@
 # envind/gases.gms
 
-Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/envind/gases.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 13 quoted blocks, 0 of them equations; 0 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
+Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/envind/gases.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 14 quoted blocks, 0 of them equations; 0 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
 
 | CAPRI's lines | CAPRI's name | CAPRI-MOD | Status |
 |---|---|---|---|
@@ -14,9 +14,10 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 | [420-422](#e8) | `EMISCALC` | `capri_mod.environmental.equations.gases.EMISCALC_CH4MAN_tier2` | ported |
 | [431-434](#e9) | `EMISCALC` | `capri_mod.environmental.equations.gases.EMISCALC_CH4MAN_tier1` | ported |
 | [437-443](#e10) | `EMISCALC` | `capri_mod.environmental.equations.gases.EMISCALC_CH4MAN_NH3_techs` | ported |
-| [833-835](#e11) | `EMISCALC` | `capri_mod.environmental.equations.gases.EMISCALC_CO2UREA` | ported |
-| [837-842](#e12) | `DATA` | `capri_mod.environmental.equations.gases.DATA_GHGS` | ported |
-| [845-856](#e13) | `DATA` | `capri_mod.environmental.equations.gases.DATA_CH4ENT_fromFEED` | ported |
+| [696-707](#e11) | `EMISCALC` | `capri_mod.environmental.equations.gases.EMISCALC_N2OLEA_run` | ported |
+| [833-835](#e12) | `EMISCALC` | `capri_mod.environmental.equations.gases.EMISCALC_CO2UREA` | ported |
+| [837-842](#e13) | `DATA` | `capri_mod.environmental.equations.gases.DATA_GHGS` | ported |
+| [845-856](#e14) | `DATA` | `capri_mod.environmental.equations.gases.DATA_CH4ENT_fromFEED` | ported |
 
 <a id="e1"></a>
 ## EMISCALC (l. 317-325)
@@ -182,6 +183,30 @@ $endif;
 Departures from CAPRI: none.
 
 <a id="e11"></a>
+## EMISCALC (l. 696-707)
+
+CAPRI-MOD: `capri_mod/environmental/equations/gases.py`, `EMISCALC_N2OLEA_run`: EMISCALC(RU, MCACT, A, "N2OLEA")'s runoff terms summed over the crops, t N: {"min_run": the mineral N x RunTot_NETF, "man_run": sum_a N_a x RunSurf_a} (p_share_NMAN sums to 1 over the crops); manure_terms [(N_a, RunSurf_a, GasRunTot_a)] (n_leaching.crop_n's). The housing runoff (RunHous) is the animals' (EMISCALC(MAACT, N2OLEA), gases.gms l. 751-752; the accounts' manure N2O), so the crops take the surface runoff; the supply model's NO3RUN_ takes the whole runoff (supply/equations/supply_model/air_water.py).
+
+```gams
+  EMISCALC(RU,MCACT,A,"N2OLEA",%1) $ (p_technFact(RU,MCACT,"LEVL",A) $ DATA(RU,MCACT,"LEVL",%1))  =
+*
+*             Most components are allocated to crops:
+
+           (
+*             Runoff from mineral fertilizer application
+                             DATA(RU,MCACT,"NMIN",%1) * (v_emiLoss.l(RU,"NETF","N","RunTot") + p_emiLoss(RU,"NETF","N","RunTot") $ (not v_emiLoss.l(RU,"NETF","N","RunTot")))
+
+*             Surface Runoff from manure application and grazing
+                          + SUM( MAACT $ DATA(RU,MAACT,"LEVL",%1), DATA(RU,MAACT,"LEVL",%1) * DATA(RU,MAACT,"MANN",%1)
+                          * (v_emiLoss.l(RU,MAACT,"N","RunSurf") + p_emiLoss(RU,MAACT,"N","RunSurf") $ (not v_emiLoss.l(RU,MAACT,"N","RunSurf"))))
+                          * p_share_NMAN(RU,MCACT,%1)
+```
+
+In CAPRI-MOD's notation: (M the mineral N, N_a the animal's manure N)
+
+Departures from CAPRI: none (summed over the crops before the product with EF5 x 44/28, GWPN2OLEA_).
+
+<a id="e12"></a>
 ## EMISCALC (l. 833-835)
 
 CAPRI-MOD: `capri_mod/environmental/equations/gases.py`, `EMISCALC_CO2UREA`: EMISCALC(RU, MCACT, A, "CO2UREA"): the CO2 from urea with the urea substitution, the base value CO2UREA (NMIN x the urea share x 44/28, supply/equations/supply_model/gwp.py GWPCO2UREA_) times max(FracUseFert - v, 0) / FracUseFert, FracUseFert the member state's urea share of mineral N (LitRev's p_fracUseFert, K93), v the share the option UreaSubst switches (v_Miti.l(RU, cropMiti, UreaSubst, NH3SYN)).
@@ -196,7 +221,7 @@ In CAPRI-MOD's notation: CO2UREA' = CO2UREA x max(f - v, 0) / f = NMIN x max(f -
 
 Departures from CAPRI: none (CAPRI's statement written as a factor on the base value, the same product).
 
-<a id="e12"></a>
+<a id="e13"></a>
 ## DATA (l. 837-842)
 
 CAPRI-MOD: `capri_mod/environmental/equations/gases.py`, `DATA_GHGS`: DATA(RU, MPACT, GHGS, "Y") of an activity with a level and no value yet: its emission per unit, the technologies' EMISCALC weighted by their shares (l. 841-842).
@@ -212,7 +237,7 @@ DATA(RU,MPACT,GHGS,%1) $ ((NOT DATA(RU,MPACT,GHGS,%1)) AND DATA(RU,MPACT,"LEVL",
 
 Departures from CAPRI: none.
 
-<a id="e13"></a>
+<a id="e14"></a>
 ## DATA (l. 845-856)
 
 CAPRI-MOD: `capri_mod/environmental/equations/gases.py`, `DATA_CH4ENT_fromFEED`: DATA(RU, MAACT, "CH4ENT", "Y") of a cattle activity with a level and a p_emisFeed (%CH4ENTfromFEED% on): its ration's methane, sum over the feeds of DATA(RU, MAACT, FEED, "Y") x p_emisFeed, the technologies weighted by their shares (l. 853-855); the tier 2 value is kept as CH4ENTstd (l. 850).

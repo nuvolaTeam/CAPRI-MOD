@@ -1955,7 +1955,7 @@ Departures from CAPRI: stated for the block in the module's docstring ([capri_mo
 <a id="e86"></a>
 ## AMMOAGG_ (l. 3427-3442)
 
-CAPRI-MOD: `capri_mod/supply/equations/supply_model/n_flow.py`, `AMMOAGG_`: v_ammoAppLeaAgg (AMMOAGG_, l. 3427-3442): the application options' effect on leaching (no3mlea x share), the average over the animals weighted by their manure N net of the cascade's losses, N_a (1 - GasRunTot_a). manure: [(N_a, RunSurf_a, GasRunTot_a, sum over AmmAppHE and AmmAppLE of no3mlea x share)] (the accounts' _leach_animals); 0 without manure N.
+CAPRI-MOD: `capri_mod/supply/equations/supply_model/n_flow.py`, `AMMOAGG_`: v_ammoAppLeaAgg (AMMOAGG_, l. 3427-3442): the application options' effect on leaching (no3mlea x share), the average over the animals weighted by their manure N net of the cascade's losses, N_a (1 - GasRunTot_a). manure: [(N_a, RunSurf_a, GasRunTot_a, sum over AmmAppHE and AmmAppLE of no3mlea x share, ...)] (the accounts' _leach_animals, whose fifth element is RunHous_a); 0 without manure N.
 
 ```gams
 AMMOAGG_(RUNR)..
@@ -2053,7 +2053,7 @@ Departures from CAPRI: stated for the block in the module's docstring ([capri_mo
 <a id="e92"></a>
 ## NO3RUN_ (l. 3600-3609)
 
-CAPRI-MOD: `capri_mod/supply/equations/supply_model/air_water.py`, `NO3RUN_`: NO3RUN_(r) (l. 3600-3609) by source, t N: {"min_run": the mineral N x RunTot_NETF, "man_run": sum_a N_a x RunSurf_a}; manure_terms [(N_a, RunSurf_a, GasRunTot_a)] (n_leaching.crop_n's).
+CAPRI-MOD: `capri_mod/supply/equations/supply_model/air_water.py`, `NO3RUN_`: NO3RUN_(r) (l. 3600-3609) by source, t N: {"min_run": the mineral N x RunTot_NETF, "man_run": sum_a N_a x RunTot_a}; manure_terms [(N_a, RunTot_a)], RunTot_a = RunHous_a + RunSurf_a (the accounts' leaching, environmental/nitrogen.py: the region's v_NO3Emis(NO3RUN), indicator n_no3_run). The crops' part of CAPRI's report (the surface runoff; the housing runoff is the animals', gases.gms l. 751-752) is environmental/equations/gases.py EMISCALC_N2OLEA_run.
 
 ```gams
 NO3RUN_(RUNR)..
@@ -2968,7 +2968,7 @@ The departures the modules' docstrings state for their blocks, for the entries a
 <a id="m-capri-mod-supply-equations-supply-model-air-water-py"></a>
 ### capri_mod/supply/equations/supply_model/air_water.py
 
-Departures from CAPRI: with environment.manure_n_form "cascade" (the default) the manure NH3 of every stage is CAPRI's loss cascade at the solution (NH3MAN_ on v_emiLoss; environmental_module.py), the genetics columns' manure N (genet_eff, genet_yld: genetics_shift) and the splits' as manure-equivalent heads (the low-N feed's factor on MANN in the accounts to check, KNOWN_ISSUES K189); in the other form CAPRI's 2030 shares, the stages summed, the options' effects added afterwards (the N the ammonia options keep, the inhibitor on manure); the mineral NH3 share is CAPRI's 2030 ratio, rescaled by the fertiliser options' factor (fert_side_factors); NO3RUN_'s manure term is the surface runoff (CAPRI: RunTot, the housing runoff included; the model's housing runoff is in the manure N2O factors, n2o.py GWPN2OMAN_); NO3LEA_ is computed by source, as CAPRI's accounts allocate it to the crops (envind/gases.gms l. 696-745), not as CAPRI's v_nutSurSoiKt x v_nitrBalance(Leach) (e = EXPPRD / IMPORT of CAPRI's 2030 reference).
+Departures from CAPRI: with environment.manure_n_form "cascade" (the default) the manure NH3 of every stage is CAPRI's loss cascade at the solution (NH3MAN_ on v_emiLoss; environmental_module.py), the genetics columns' manure N (genet_eff, genet_yld: genetics_shift) and the splits' as manure-equivalent heads (the low-N feed's factor on MANN in the accounts to check, KNOWN_ISSUES K189); in the other form CAPRI's 2030 shares, the stages summed, the options' effects added afterwards (the N the ammonia options keep, the inhibitor on manure); the mineral NH3 share is CAPRI's 2030 ratio, rescaled by the fertiliser options' factor (fert_side_factors); NO3RUN_ as CAPRI's (RunTot: the housing runoff included; until 3 December 2026 the surface runoff only, the crops' part of the report, KNOWN_ISSUES K189); NO3LEA_ is computed by source, as CAPRI's accounts allocate it to the crops (envind/gases.gms l. 696-745), not as CAPRI's v_nutSurSoiKt x v_nitrBalance(Leach) (e = EXPPRD / IMPORT of CAPRI's 2030 reference).
 
 <a id="m-capri-mod-supply-equations-supply-model-feeding-py"></a>
 ### capri_mod/supply/equations/supply_model/feeding.py

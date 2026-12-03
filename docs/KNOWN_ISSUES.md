@@ -7054,13 +7054,19 @@ docs/dev/EQUATION_REFACTOR_HANDOFF.md section 8). The refactor fixed none of the
   in the accounts (its per-head effect is in the genetics table, lownfeed_effects.csv; the accounts' manure-equivalent
   heads take genetics_shift x d_mann_rel, which the column's tie to the members makes the members' effect,
   supply/supplement_members.py w_m = d_m mrel_m / d_a); GWPN2OAMM_'s NOx in the accounts (the cascade form: NH3 and
-  NOx of every stage, as CAPRI's report's N2OAMM, envind/gases.gms l. 640-643). Left open: NO3 by source (CAPRI's
-  report form, registered), the fodder balance's base gap: in the 2030 baseline (five units, a probe of
+  NOx of every stage, as CAPRI's report's N2OAMM, envind/gases.gms l. 640-643). NO3 by source (item 20): the
+  accounts' runoff to the crops is CAPRI's report's (the surface runoff, envind/gases.gms l. 696-707, now its own
+  function environmental/equations/gases.py EMISCALC_N2OLEA_run; the housing runoff the animals', l. 751-752, in the
+  manure N2O), but the function carrying it was named NO3RUN_, whose CAPRI row takes the whole runoff (RunTot,
+  supply_model.gms l. 3600-3609): NO3RUN_ is now CAPRI's row, and the accounts report CAPRI's v_NO3Emis as n_no3_run
+  (the housing runoff included) and n_no3_lea (the leaching by source); no change to any N2O item (test_no3_rows.py).
+  The fodder balance's base gap: in the 2030 baseline (five units, a probe of
   livestock.py _fodder_rows, scratchpad k189/fodder) the rows' constant, use at the base rations x the base herds less
   the output at the base levels, is within 1e-4 of the output in every build after the first for IR010000, DE210000,
   IT330000, ES410000 (grass, fodder maize, other arable fodder, root crops; ES410000's root crops -2.5%), as CAPRI's
   SUPBAL_ at its baseline; each region's first build, before the rations are set to their 2030 base, carries the
-  projection's gap (up to 29%); FI1A0000 logged one build only (grass -15.8%, other fodder +2.0%), to check;
+  projection's gap (up to 29%); FI1A0000 the same (its first build grass -15.8%, other fodder +2.0%, the later
+  builds within 1e-6 of the output; a second probe logging per process);
   ES12's land: at CAPRI's Green Deal prices (the run above)
   ES120000's land moves as CAPRI's in sign, about two thirds of its size (arable +5.56 thousand ha against CAPRI's
   +8.24, ARTIF +5.48 against +8.71, permanent crops +2.00 against +3.68, other land -7.32 against -14.91, forest at

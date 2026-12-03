@@ -133,6 +133,28 @@ class GHGBlock:
             c[region] = out
         return c[region]
 
+    def _split_manure_heads(self, region, supply_result, rel="dmann_rel") -> dict:
+        """{animal: manure-equivalent heads} of the dairy and cattle split columns of the region's solution: z heads
+        (stalls) moved to the low-intensity activity carry `rel` (dmann_rel, dmanp_rel or dmank_rel: CAPRI's MANN,
+        MANP or MANK per head, low - high, over the animal's average; dairy_intensity, cattle_intensity) of a head's
+        manure each, as the regional model's manure rows (RegionalSupplyModel._split_manure_factors). Moved from
+        environmental_module.py on 3 December 2026, unchanged."""
+        out = {}
+        if supply_result is None or not hasattr(self, "data"):
+            return out
+        _dz = float(getattr(supply_result, "dairy_low_shift", 0.0) or 0.0)
+        _dtab = self.data.get("dairy_intensity")
+        if _dz and _dtab is not None and region in _dtab.index and rel in _dtab.columns:
+            out["DCOW"] = _dz * float(_dtab.at[region, rel])
+        # the bull and heifer splits and the calves' the same way, every split of the animal (key "BULF",
+        # "HFRS:rep", "CALV:male", ...)
+        _ctab = (self.data.get("cattle_intensity") or {}).get(region)
+        for _k, _z in (getattr(supply_result, "cattle_shift", None) or {}).items():
+            _a = _k.split(":")[0]
+            if _z and _ctab and _k in _ctab and rel in _ctab[_k].index:
+                out[_a] = float(out.get(_a, 0.0)) + float(_z) * float(_ctab[_k][rel])
+        return {a: v for a, v in out.items() if v}
+
     def _residue_regio(self, region: str) -> float:
         """The share of the crops' residues returned to the soil in the region's member state, CAPRI's 1 - N2OREGIO(CRBU)
         - N2OREGIO(CRFU) - N2OREGIO(CRFE) (supply_model/n2o.py N2OREGIO_factor; crop_residue_use_2030.csv,

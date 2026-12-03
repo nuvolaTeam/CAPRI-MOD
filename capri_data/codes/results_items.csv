@@ -48,6 +48,8 @@ environmental,n_manure_net_export,rows,MTRADE,NITF,,t N,"DATA(R,'MTRADE','NITF')
 environmental,n_mineral_input,rows,,,,,
 environmental,n_organic_input,rows,,,,,
 environmental,n_runoff_leached,rows,,,,,
+environmental,n_no3_run,rows,,,,t N,"CAPRI's v_NO3Emis(NO3RUN) of the supply model (supply_model.gms NO3RUN_ l. 3600-3609): the mineral N's and the manure's runoff, the housing runoff included"
+environmental,n_no3_lea,rows,,,,t N,"CAPRI's v_NO3Emis(NO3LEA) (supply_model.gms NO3LEA_ l. 3592-3596), by source as CAPRI's report allocates the leaching to the crops (envind/gases.gms l. 696-745)"
 environmental,n_surplus,rows,,,,,
 environmental,n_use_efficiency,rows,,,,,
 environmental,nh3_livestock,rows,,,,,
