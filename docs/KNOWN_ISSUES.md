@@ -7036,12 +7036,29 @@ docs/dev/EQUATION_REFACTOR_HANDOFF.md section 8). The refactor fixed none of the
   NL220000, PL220000; the reference's up to 0.024 away), the baseline from the reference's
   (environment.manure_loss_base "capri"; "reference" the form until now); the need factor (CAPRI's
   v_cropNutNeedMultFact) and the mineral N caps' base allocation stay at the reference's losses (at_reference).
-  Tests: test_manure_loss_base.py. Not yet measured in a run. Checked and in place: the low-N feed's factor on MANN
+  Measured (five units at CAPRI's Green Deal prices, tools/check/check_supply_gd.py, NL220000, DE210000, FR520000,
+  PL510000, ES120000; "capri" 27 iterations, "reference" 26; the baselines equal): mineral N's change -41.10 / -40.78%
+  (NL22; CAPRI's MINFER -38.1%), -45.62 / -46.16% (DE21; -34.9%), -14.56 / -15.23% (FR52; -11.2%), -32.33 / -32.27%
+  (PL51; -28.8%), -59.90 / -59.98% (ES12; -97.7%); the activities' mean gap to CAPRI's % changes 2.879 / 2.811
+  (NL22), 3.470 / 3.299 (DE21), 2.141 / 2.052 (FR52), 1.692 / 1.677 (PL51), 10.901 / 10.949 points (ES12): mineral N
+  closer in two units, the activities 0.02-0.17 points farther in four. Kept as CAPRI's form.
+  (6) The same for the accounts' manure gases (the project lead, 3 December 2026, 20:14: "(b) as capri"): with
+  manure_n_form "cascade" the baseline's manure N2O, NH3, NOx and runoff came from the cascade at CAPRI's initial
+  shares (CAPRI's endogenous-technology ini run: DK's N2OMAN 1.95 x the reference's, DE11 1.13, NL22 1.19), so the
+  reported baseline-to-scenario change left out the level CAPRI's reported change holds. Now the accounts' baseline
+  takes CAPRI's 2030 reference's per-head losses by gas and stage (manure_gas_shares_ref_2030.csv, tools/build/
+  build_manure_gas_shares_ref_2030.py from the raw set's dataOut; gas_tot + run_tot = manure_housing_losses_2030.csv's
+  share within 3e-15 in all 2,746 rows), a scenario the cascade (nox.py _cascade_animals, ghg.py
+  _gases_at_reference); the supply side's module keeps the cascade (it prices nothing at the baseline). Reporting only:
+  no solution changes. Tests: test_manure_loss_base.py (7). Not yet measured in a run. Checked and in place: the low-N feed's factor on MANN
   in the accounts (its per-head effect is in the genetics table, lownfeed_effects.csv; the accounts' manure-equivalent
   heads take genetics_shift x d_mann_rel, which the column's tie to the members makes the members' effect,
   supply/supplement_members.py w_m = d_m mrel_m / d_a); GWPN2OAMM_'s NOx in the accounts (the cascade form: NH3 and
   NOx of every stage, as CAPRI's report's N2OAMM, envind/gases.gms l. 640-643). Left open: NO3 by source (CAPRI's
-  report form, registered), the fodder balance's base gap, ES12's land (to check).
+  report form, registered), the fodder balance's base gap, ES12's land: at CAPRI's Green Deal prices (the run above)
+  ES120000's land moves as CAPRI's in sign, about two thirds of its size (arable +5.56 thousand ha against CAPRI's
+  +8.24, ARTIF +5.48 against +8.71, permanent crops +2.00 against +3.68, other land -7.32 against -14.91, forest at
+  its -1% bound as CAPRI's); the 20 November five-unit run's near-zero response was at the subset's own prices.
   Tests: test_crop_residue_use.py, test_n_input_shares.py.
 - **Status:** open (registered 20 November 2026; sorted, ARTIF, the milk for feeding and the yield factors ported 20
   November 2026, the animals' per-head terms ported 21 November 2026, above). The rows not in the model, done: the

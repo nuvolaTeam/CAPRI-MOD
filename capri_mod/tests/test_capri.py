@@ -590,8 +590,11 @@ def _manure_and_ammonia_checks(model, carbon_tax_scenario):
     sh1 = s["supply"]["BL210000"].manure_tech_shares
     assert any(sh1.get(k, 0.0) > v + 1e-3 for k, v in sh0.items())
     assert sh1.get(("DCOW", "AmmAppLE"), 0.0) < sh0[("DCOW", "AmmAppLE")]
-    e0, e1 = b["environmental"].loc["BL210000"], s["environmental"].loc["BL210000"]
-    assert float(e1["ghg_manure_n2o"]) < float(e0["ghg_manure_n2o"])
+    # (the tax's effect against the baseline's solution in the scenario's accounts: the reported baseline takes CAPRI's
+    # reference losses, environment.manure_loss_base "capri", K189)
+    e1 = s["environmental"].loc["BL210000"]
+    e0n2o = float(model.env_module.compute_indicators(b["supply"]["BL210000"]).ghg_manure_n2o)
+    assert float(e1["ghg_manure_n2o"]) < e0n2o
     assert s["supply"]["BL210000"].animal_nh3_saved
     # K186: under the tax the winter cover option is a choice and its catch crops are the share times the current land
     # (catcMiti_: U + the land market's change from its base)

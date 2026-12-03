@@ -47,10 +47,57 @@ class GHGBlock:
         return bool(getattr(self.seen, "scenario_losses", False)) \
             and str(_settings().get("environment.manure_loss_base")) == "capri"
 
-    def set_scenario_losses(self, on: bool) -> None:
+    def set_scenario_losses(self, on: bool, accounts: bool = False) -> None:
         """The run is a scenario (True) or the baseline (False): the manure pool's starting point (_manure_loss_shares;
-        CAPRIModel's scenario runner)."""
+        CAPRIModel's scenario runner). accounts: the accounts' module, whose baseline also takes the manure gases at
+        CAPRI's reference losses (_gases_at_reference); the supply side's module keeps the cascade's."""
         self.seen.scenario_losses = bool(on)
+        self.seen.gases_ref = bool(accounts) and not on
+
+    def _gases_at_reference(self) -> bool:
+        """True in the accounts' baseline with environment.manure_loss_base "capri" and manure_n_form "cascade": the
+        manure gases and runoff per kg excreted at CAPRI's 2030 reference (_reference_gas_losses) in place of the loss
+        cascade at the initial shares (nox.py _cascade_animals). CAPRI's reference has ghgAbatement off, its losses
+        p_emiLoss, its scenario runs the cascade (KNOWN_ISSUES K189), so the baseline-to-scenario change includes the
+        change from the one to the other, as CAPRI's reported change does (the project lead, 3 December 2026: "as
+        capri")."""
+        from capri_mod.settings import current as _settings
+        st = _settings()
+        return bool(getattr(self.seen, "gases_ref", False)) \
+            and str(st.get("environment.manure_loss_base")) == "capri" \
+            and str(st.get("environment.manure_n_form")) == "cascade"
+
+    def _reference_gas_losses(self, region: str) -> dict:
+        """{animal: {(gas, stage): N per kg of N excreted, ("N", RunHous | RunSurf | RunTot | GasRunTot): ...}} of
+        CAPRI's 2030 reference (manure_gas_shares_ref_2030.csv; tools/build/build_manure_gas_shares_ref_2030.py), in the
+        loss cascade's keys (n_flow.py losses): housing and storage in "Hous" ("Stor" 0, CAPRI's report holds their sum),
+        N2 the gases' total less the three gases, in "Stor"; RunHous from the housing runoff's N2O (gases.gms l. 751-752:
+        MANN x RunHous x EF5 x 44/28), RunSurf = RunTot - RunHous. Raises where the table is missing."""
+        c = _est.setdefault(self.par, "mgas_ref_cache", {})
+        if region not in c:
+            t = self.data.get("manure_gas_shares_ref") if hasattr(self, "data") else None
+            if t is None:
+                raise RuntimeError("no CAPRI reference manure gas shares (manure_gas_shares_ref_2030.csv)")
+            ef5 = param("EF5_LEACHING_N2O")
+            out = {}
+            rows = t.loc[[region]] if region in t.index else t.iloc[0:0]
+            for r in rows.itertuples():
+                L = {}
+                for g, p_ in (("N2O", "n2o"), ("NH3", "nh3"), ("NOX", "nox")):
+                    L[(g, "Hous")] = float(getattr(r, p_ + "_hs"))
+                    L[(g, "Stor")] = 0.0
+                    L[(g, "Appl")] = float(getattr(r, p_ + "_appl"))
+                    L[(g, "Graz")] = float(getattr(r, p_ + "_graz"))
+                n2 = float(r.gas_tot) - sum(v for v in L.values())
+                L.update({("N2", "Hous"): 0.0, ("N2", "Stor"): n2, ("N2", "Appl"): 0.0, ("N2", "Graz"): 0.0})
+                run_h = float(r.n2o_lea) / ef5 if ef5 > 0 else 0.0
+                L[("N", "RunHous")] = run_h
+                L[("N", "RunTot")] = float(r.run_tot)
+                L[("N", "RunSurf")] = float(r.run_tot) - run_h
+                L[("N", "GasRunTot")] = float(r.gas_tot) + float(r.run_tot)
+                out[str(r.animal)] = L
+            c[region] = out
+        return c[region]
 
     def at_reference(self, f):
         """f() with the manure pool at CAPRI's reference losses, the baseline's starting point (_manure_loss_shares):
@@ -78,7 +125,8 @@ class GHGBlock:
             wc0, _ = self._winter_cover_now(region, None)
             out = {}
             for a_, _x, _n, items in self._cascade_animals(region, {a: 1.0 for a in ANIMALS}, self._option_shares(None),
-                                                            wc0, initial=True, fert_mrun=0.0, buff=1.0, fert_appl=None):
+                                                            wc0, initial=True, fert_mrun=0.0, buff=1.0, fert_appl=None,
+                                                            reference=False):
                 W = sum(w for w, *_ in items)
                 if W > 0:
                     out[a_] = sum(w * L[("N", "GasRunTot")] for w, L, *_ in items) / W

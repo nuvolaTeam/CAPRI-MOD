@@ -4875,6 +4875,20 @@
    },
    "catalogue_note": "CAPMOD's LULUCF input p_soilCarbonOrig as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
   },
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_gas_shares_ref_2030.csv": {
+   "description": "CAPRI's 2030 reference's manure N lost by gas and stage per kg of N excreted, per model region and animal (dataOut of res_2_1730greendeal_refdefaulta, ghgAbatement off: p_emiLoss; reports/calc_nbalance.gms l. 69-90, envind/gases.gms l. 640-643, 751-752), the CAPRI activities aggregated with LEVL x MANN; the accounts' baseline manure gases (environment.manure_loss_base \"capri\"; KNOWN_ISSUES K189; tools/build/build_manure_gas_shares_ref_2030.py)",
+   "kind": "coefficients",
+   "rows": 2746,
+   "columns": 15,
+   "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/data/loaders.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_manure_gas_shares_ref_2030"
+   }
+  },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_housing_losses_2030.csv": {
    "description": "CAPRI's manure N lost in housing and storage, per model region and animal (fertDistExcr_ input). (tools/build/build_manure_losses.py)",
    "kind": "coefficients",
@@ -13273,6 +13287,16 @@
    "origin": {
     "nature": "source-extract",
     "builder": "convert_sources"
+   }
+  },
+  "capri_data/sources/raw/capri/results/capmod/res_2_1730greendeal_ref/manure_gases.parquet": {
+   "description": "CAPRI's 2030 reference's animal rows of the manure N losses (the raw set nuvolaTeam/capri-mod-raw, capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut), kept by tools/build/build_manure_gas_shares_ref_2030.py --download: LEVL (1000 heads), MANN (kg N per head), the N2O items (kg N2O per head), NH3 and NOX items, GASANI, RUNANI (kg N per head)",
+   "kind": "coefficients",
+   "rows": 65099,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/results/capreg/carbon_balance_2017.parquet": {

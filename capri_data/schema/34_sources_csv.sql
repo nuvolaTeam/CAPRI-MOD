@@ -468,6 +468,18 @@ COMMENT ON TABLE src_no_mirror_reduccontrolstrategies IS 'CAPRI''s p_NO_ReducCon
 INSERT INTO value_units VALUES
   ('src_no_mirror_reduccontrolstrategies', 'value', NULL, 'open', 'as CAPRI''s ReducControlStrategies');
 
+-- file: capri_data/sources/raw/capri/results/capmod/res_2_1730greendeal_ref/manure_gases.parquet
+CREATE TABLE src_res_2_1730greendeal_ref_manure_gases (
+    region VARCHAR NOT NULL,
+    act VARCHAR NOT NULL,
+    item VARCHAR NOT NULL CHECK (item IN ('LEVL', 'MANN', 'N2OMAN', 'N2OAPP', 'N2OGRA', 'N2OLEA', 'NH3MAN', 'NH3APP', 'NH3GRA', 'NOXMAN', 'NOXAPP', 'NOXGRA', 'GASANI', 'RUNANI')),
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, act, item)
+);
+COMMENT ON TABLE src_res_2_1730greendeal_ref_manure_gases IS 'CAPRI''s 2030 reference''s animal rows of the manure N losses (the raw set nuvolaTeam/capri-mod-raw, capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut), kept by tools/build/build_manure_gas_shares_ref_2030.py --download: LEVL (1000 heads), MANN (kg N per head), the N2O items (kg N2O per head), NH3 and NOX items, GASANI, RUNANI (kg N per head)';
+INSERT INTO value_units VALUES
+  ('src_res_2_1730greendeal_ref_manure_gases', 'value', NULL, 'open', 'by item: LEVL 1000 heads, MANN and the N items kg N per head, the N2O items kg N2O per head');
+
 -- file: capri_data/sources/raw/capri/results/sim_ini_21730/n2oregio.parquet
 CREATE TABLE src_sim_ini_21730_n2oregio (
     ms VARCHAR NOT NULL,

@@ -3458,6 +3458,7 @@
      "build_fodder_balance",
      "build_ghg_coefs_2017",
      "build_land_market",
+     "build_manure_gas_shares_ref_2030",
      "build_manure_losses",
      "build_manure_trade_base",
      "build_nh3_factors"
@@ -29294,6 +29295,201 @@
     ]
    }
   },
+  "env_manure_gas_shares_ref_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_gas_shares_ref_2030.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's 2030 reference's manure N lost by gas and stage per kg of N excreted, per model region and animal (dataOut of res_2_1730greendeal_refdefaulta, ghgAbatement off: p_emiLoss; reports/calc_nbalance.gms l. 69-90, envind/gases.gms l. 640-643, 751-752), the CAPRI activities aggregated with LEVL x MANN; the accounts' baseline manure gases (environment.manure_loss_base \"capri\"; KNOWN_ISSUES K189; tools/build/build_manure_gas_shares_ref_2030.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "animal",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "source",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "n2o_hs",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "n2o_appl",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "n2o_graz",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "n2o_lea",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "nh3_hs",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "nh3_appl",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "nh3_graz",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "nox_hs",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "nox_appl",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "nox_graz",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "gas_tot",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "run_tot",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "animal"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "(\"source\" IN ('regional', 'national'))",
+    "(n2o_hs >= 0)",
+    "(n2o_appl >= 0)",
+    "(n2o_graz >= 0)",
+    "(n2o_lea >= 0)",
+    "(nh3_hs >= 0)",
+    "(nh3_appl >= 0)",
+    "(nh3_graz >= 0)",
+    "(nox_hs >= 0)",
+    "(nox_appl >= 0)",
+    "(nox_graz >= 0)",
+    "(gas_tot >= 0)",
+    "(run_tot >= 0)"
+   ],
+   "units": [
+    {
+     "item": "gas_tot",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: N of every gas, N2 included, at every stage (GASANI / MANN)"
+    },
+    {
+     "item": "n2o_appl",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: N2O-N at application (N2OAPP)"
+    },
+    {
+     "item": "n2o_graz",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: N2O-N at grazing (N2OGRA)"
+    },
+    {
+     "item": "n2o_hs",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: N2O-N in housing and storage (N2OMAN / MANN x 28/44)"
+    },
+    {
+     "item": "n2o_lea",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: N2O-N of the housing runoff (N2OLEA)"
+    },
+    {
+     "item": "nh3_appl",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: NH3-N at application (NH3APP)"
+    },
+    {
+     "item": "nh3_graz",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: NH3-N at grazing (NH3GRA)"
+    },
+    {
+     "item": "nh3_hs",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: NH3-N in housing and storage (NH3MAN / MANN)"
+    },
+    {
+     "item": "nox_appl",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: NOx-N at application (NOXAPP)"
+    },
+    {
+     "item": "nox_graz",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: NOx-N at grazing (NOXGRA)"
+    },
+    {
+     "item": "nox_hs",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: NOx-N in housing and storage (NOXMAN)"
+    },
+    {
+     "item": "run_tot",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: N run off (RUNANI / MANN)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_manure_gas_shares_ref_2030",
+    "sources": "$EXPORTS/res_2_1730greendeal_refdefaulta.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/data/loaders.py"
+    ],
+    "builders": [],
+    "checks": [],
+    "tests": [
+     "capri_mod/tests/test_manure_loss_base.py"
+    ]
+   }
+  },
   "env_manure_housing_losses_2030": {
    "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_housing_losses_2030.csv",
    "declared_in": "17_environment.sql",
@@ -29348,9 +29544,13 @@
     "model": [
      "capri_mod/data/loaders.py"
     ],
-    "builders": [],
+    "builders": [
+     "build_manure_gas_shares_ref_2030"
+    ],
     "checks": [],
-    "tests": []
+    "tests": [
+     "capri_mod/tests/test_manure_loss_base.py"
+    ]
    }
   },
   "env_manure_n2o_factors": {
@@ -48680,6 +48880,7 @@
      "build_livestock_units",
      "build_lownfeed_effects",
      "build_luc_market",
+     "build_manure_gas_shares_ref_2030",
      "build_manure_losses",
      "build_manure_n2o",
      "build_manure_pool_calibration",
@@ -49595,6 +49796,7 @@
      "build_livestock_units",
      "build_lownfeed_effects",
      "build_luc_market",
+     "build_manure_gas_shares_ref_2030",
      "build_manure_losses",
      "build_manure_n2o",
      "build_manure_pool_calibration",
@@ -49818,6 +50020,7 @@
      "build_livestock_units",
      "build_lownfeed_effects",
      "build_luc_market",
+     "build_manure_gas_shares_ref_2030",
      "build_manure_losses",
      "build_manure_n2o",
      "build_manure_pool_calibration",
@@ -63580,6 +63783,67 @@
     "model": [],
     "builders": [
      "build_supplement_effects"
+    ],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "src_res_2_1730greendeal_ref_manure_gases": {
+   "file": "capri_data/sources/raw/capri/results/capmod/res_2_1730greendeal_ref/manure_gases.parquet",
+   "declared_in": "34_sources_csv.sql",
+   "layout": [],
+   "comment": "CAPRI's 2030 reference's animal rows of the manure N losses (the raw set nuvolaTeam/capri-mod-raw, capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut), kept by tools/build/build_manure_gas_shares_ref_2030.py --download: LEVL (1000 heads), MANN (kg N per head), the N2O items (kg N2O per head), NH3 and NOX items, GASANI, RUNANI (kg N per head)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "act",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "item",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "act",
+    "item"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "(item IN ('LEVL', 'MANN', 'N2OMAN', 'N2OAPP', 'N2OGRA', 'N2OLEA', 'NH3MAN', 'NH3APP', 'NH3GRA', 'NOXMAN', 'NOXAPP', 'NOXGRA', 'GASANI', 'RUNANI'))"
+   ],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "by item: LEVL 1000 heads, MANN and the N items kg N per head, the N2O items kg N2O per head"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": null,
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [
+     "build_manure_gas_shares_ref_2030"
     ],
     "checks": [],
     "tests": []

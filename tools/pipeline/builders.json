@@ -5598,6 +5598,34 @@
    ]
   },
   {
+   "task": "build_manure_gas_shares_ref_2030",
+   "builder": "build_manure_gas_shares_ref_2030",
+   "args": [],
+   "inputs": [
+    "capri_data/2017/supply/base_areas.csv",
+    "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_housing_losses_2030.csv",
+    "capri_data/codes/capri_member_state_codes.csv",
+    "capri_data/codes/eu_market_blocks.csv",
+    "capri_data/codes/regional_units.csv",
+    "capri_data/sources/raw/capri/results/capmod/res_2_1730greendeal_ref/manure_gases.parquet"
+   ],
+   "code": [
+    "capri_mod/__init__.py",
+    "capri_mod/csvio.py",
+    "capri_mod/run_manifest.py",
+    "capri_mod/tableio.py",
+    "tools/build/build_manure_gas_shares_ref_2030.py",
+    "tools/build/build_manure_losses.py",
+    "tools/lib/_model_regions.py",
+    "tools/lib/_sources_io.py",
+    "tools/lib/paths.py"
+   ],
+   "external": [],
+   "outputs": [
+    "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_gas_shares_ref_2030.csv"
+   ]
+  },
+  {
    "task": "build_sugar_processing",
    "builder": "build_sugar_processing",
    "args": [],

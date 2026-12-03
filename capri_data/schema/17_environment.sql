@@ -332,6 +332,40 @@ INSERT INTO value_units VALUES
   ('env_crop_residue_use_2030', 'crfu', NULL, 'open', 'a share (0-1) of the crop residues'),
   ('env_crop_residue_use_2030', 'crfe', NULL, 'open', 'a share (0-1) of the crop residues');
 
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_gas_shares_ref_2030.csv
+CREATE TABLE env_manure_gas_shares_ref_2030 (
+    region VARCHAR NOT NULL,
+    animal VARCHAR NOT NULL,
+    source VARCHAR NOT NULL CHECK (source IN ('regional', 'national')),
+    n2o_hs DOUBLE NOT NULL CHECK (n2o_hs >= 0),
+    n2o_appl DOUBLE NOT NULL CHECK (n2o_appl >= 0),
+    n2o_graz DOUBLE NOT NULL CHECK (n2o_graz >= 0),
+    n2o_lea DOUBLE NOT NULL CHECK (n2o_lea >= 0),
+    nh3_hs DOUBLE NOT NULL CHECK (nh3_hs >= 0),
+    nh3_appl DOUBLE NOT NULL CHECK (nh3_appl >= 0),
+    nh3_graz DOUBLE NOT NULL CHECK (nh3_graz >= 0),
+    nox_hs DOUBLE NOT NULL CHECK (nox_hs >= 0),
+    nox_appl DOUBLE NOT NULL CHECK (nox_appl >= 0),
+    nox_graz DOUBLE NOT NULL CHECK (nox_graz >= 0),
+    gas_tot DOUBLE NOT NULL CHECK (gas_tot >= 0),
+    run_tot DOUBLE NOT NULL CHECK (run_tot >= 0),
+    PRIMARY KEY (region, animal)
+);
+COMMENT ON TABLE env_manure_gas_shares_ref_2030 IS 'CAPRI''s 2030 reference''s manure N lost by gas and stage per kg of N excreted, per model region and animal (dataOut of res_2_1730greendeal_refdefaulta, ghgAbatement off: p_emiLoss; reports/calc_nbalance.gms l. 69-90, envind/gases.gms l. 640-643, 751-752), the CAPRI activities aggregated with LEVL x MANN; the accounts'' baseline manure gases (environment.manure_loss_base "capri"; KNOWN_ISSUES K189; tools/build/build_manure_gas_shares_ref_2030.py)';
+INSERT INTO value_units VALUES
+  ('env_manure_gas_shares_ref_2030', 'n2o_hs', NULL, 'open', 'a share (0-1) of the manure N excreted: N2O-N in housing and storage (N2OMAN / MANN x 28/44)'),
+  ('env_manure_gas_shares_ref_2030', 'n2o_appl', NULL, 'open', 'a share (0-1) of the manure N excreted: N2O-N at application (N2OAPP)'),
+  ('env_manure_gas_shares_ref_2030', 'n2o_graz', NULL, 'open', 'a share (0-1) of the manure N excreted: N2O-N at grazing (N2OGRA)'),
+  ('env_manure_gas_shares_ref_2030', 'n2o_lea', NULL, 'open', 'a share (0-1) of the manure N excreted: N2O-N of the housing runoff (N2OLEA)'),
+  ('env_manure_gas_shares_ref_2030', 'nh3_hs', NULL, 'open', 'a share (0-1) of the manure N excreted: NH3-N in housing and storage (NH3MAN / MANN)'),
+  ('env_manure_gas_shares_ref_2030', 'nh3_appl', NULL, 'open', 'a share (0-1) of the manure N excreted: NH3-N at application (NH3APP)'),
+  ('env_manure_gas_shares_ref_2030', 'nh3_graz', NULL, 'open', 'a share (0-1) of the manure N excreted: NH3-N at grazing (NH3GRA)'),
+  ('env_manure_gas_shares_ref_2030', 'nox_hs', NULL, 'open', 'a share (0-1) of the manure N excreted: NOx-N in housing and storage (NOXMAN)'),
+  ('env_manure_gas_shares_ref_2030', 'nox_appl', NULL, 'open', 'a share (0-1) of the manure N excreted: NOx-N at application (NOXAPP)'),
+  ('env_manure_gas_shares_ref_2030', 'nox_graz', NULL, 'open', 'a share (0-1) of the manure N excreted: NOx-N at grazing (NOXGRA)'),
+  ('env_manure_gas_shares_ref_2030', 'gas_tot', NULL, 'open', 'a share (0-1) of the manure N excreted: N of every gas, N2 included, at every stage (GASANI / MANN)'),
+  ('env_manure_gas_shares_ref_2030', 'run_tot', NULL, 'open', 'a share (0-1) of the manure N excreted: N run off (RUNANI / MANN)');
+
 -- file: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_housing_losses_2030.csv
 CREATE TABLE env_manure_housing_losses_2030 (
     region VARCHAR NOT NULL,

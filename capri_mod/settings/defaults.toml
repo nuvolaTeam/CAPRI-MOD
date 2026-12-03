@@ -909,12 +909,16 @@ ammapp_sign = "capri"
 # on, as the NOx) or "reference_shares", the 2030 reference's per-head shares (greendeal_ref, ghgAbatement off) with the
 # options applied as the cascade's ratio and the NH3 kept (the form until 29 November 2026)
 manure_n_form = "cascade"
-# the starting point of a scenario's manure N pool, before the N the options keep (KNOWN_ISSUES K189 item 7): "capri",
-# CAPRI's loss cascade at its initial shares (environmental/ghg.py _manure_loss_shares_ini), so that the pool is the
-# cascade's at the solution as in CAPRI's scenario runs (ghgAbatement on: v_emiLoss.l, reports/calc_nbalance.gms
-# l. 69-71), the baseline keeping the 2030 reference's (GASANI + RUNANI) / MANN (ghgAbatement off there); "reference",
-# the reference's in the scenario too (the form until 3 December 2026, without the cascade's level at CAPRI's initial
-# shares: CAPRI's endogenous-technology ini run loses 1.5% more manure N than its reference, the Netherlands 17%)
+# the manure N losses of the baseline and of a scenario (KNOWN_ISSUES K189; the project lead, 3 December 2026: "as
+# capri"): "capri", as CAPRI's reference (ghgAbatement off: p_emiLoss) against its scenario runs (ghgAbatement on: the
+# loss cascade, v_emiLoss.l, reports/calc_nbalance.gms l. 69-71): the baseline's manure N pool at the 2030 reference's
+# (GASANI + RUNANI) / MANN and, in the accounts with manure_n_form "cascade", its manure N2O, NH3, NOx and runoff at the
+# reference's per-head losses (manure_gas_shares_ref_2030.csv); a scenario's pool from the cascade at CAPRI's initial
+# shares (environmental/ghg.py _manure_loss_shares_ini), so that with the N the options keep it is the cascade's at the
+# solution, and its gases from the cascade; "reference", the pool from the reference's losses in the scenario too and
+# the baseline's gases from the cascade (the form until 3 December 2026: the change left out the cascade's level at
+# CAPRI's initial shares; CAPRI's endogenous-technology ini run loses 1.5% more manure N than its reference, the
+# Netherlands 17%, and its DK manure N2O of housing and storage is 1.95 x the reference's)
 manure_loss_base = "capri"
 # the cattle's enteric CH4 of the milk feeds FMIL in 2030 runs (KNOWN_ISSUES K247, register FIX-19): "capri", CAPRI's
 # own gross energy (its products WMIO, WHEP and CASE without a composition, so FMIL's GE 0.0007-4.31 Mcal per kg DM by

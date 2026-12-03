@@ -96,14 +96,14 @@ def test_the_runner_sets_the_starting_point_on_every_environmental_module():
     from capri_mod.model import CAPRIModel
     from capri_mod.settings import override
     calls = []
-    mod = lambda tag: SimpleNamespace(set_scenario_losses=lambda on: calls.append((tag, on)))
+    mod = lambda tag: SimpleNamespace(set_scenario_losses=lambda on, accounts=False: calls.append((tag, on, accounts)))
     sup = SimpleNamespace(seen=SimpleNamespace(), par=SimpleNamespace(env_for_surplus=mod("supply")))
     m = SimpleNamespace(env_module=mod("accounts"), supply_module=sup)
     with override({"environment.manure_loss_base": "capri"}):
         CAPRIModel._set_scenario_losses(m, True)
-        assert calls == [("accounts", True), ("supply", True)] and sup.seen.scenario_losses is True
+        assert calls == [("accounts", True, True), ("supply", True, False)] and sup.seen.scenario_losses is True
         CAPRIModel._set_scenario_losses(m, False)
-        assert calls[-2:] == [("accounts", False), ("supply", False)] and sup.seen.scenario_losses is False
+        assert calls[-2:] == [("accounts", False, True), ("supply", False, False)] and sup.seen.scenario_losses is False
     src = (ROOT / "capri_mod" / "coupling" / "run_scenario.py").read_text()
     assert src.count("self._set_scenario_losses(False)") == 1 and src.count("self._set_scenario_losses(True)") == 1
 
@@ -125,3 +125,54 @@ def test_the_need_factor_is_calibrated_at_the_reference_losses(env):
         env.set_scenario_losses(False)
     src = (ROOT / "capri_mod" / "supply" / "fertilisation.py").read_text()
     assert 'env_.at_reference(_eN) if nut == "N" else man' in src
+
+
+def test_the_accounts_baseline_takes_capris_reference_gases(env):
+    """The accounts' baseline (set_scenario_losses(False, accounts=True)): the manure gases per kg excreted are CAPRI's
+    2030 reference's (manure_gas_shares_ref_2030.csv: N2OMAN, NH3MAN, NOXMAN... over MANN; ghgAbatement off there), a
+    scenario's the loss cascade, the supply side's module the cascade in both (it prices nothing at the baseline);
+    the cascade's base point for a scenario's pool (_manure_loss_shares_ini) is the cascade's in either phase."""
+    from capri_mod.settings import override
+    reg = "DE210000"
+    t = env.data["manure_gas_shares_ref"].loc[[reg]].set_index("animal")
+    acts = {"DCOW": 10.0, "PIGF": 100.0}
+    ini0 = dict(env._manure_loss_shares_ini(reg))
+    env.set_scenario_losses(True, accounts=True)
+    casc = env.manure_cascade_shares(reg, acts, None)
+    nox_c = env.compute_nox(reg, acts, {"n_mineral_input": 0.0})["nox_manure"]
+    env.set_scenario_losses(False, accounts=True)
+    try:
+        ref = env.manure_cascade_shares(reg, acts, None)
+        r = t.loc["DCOW"]
+        assert ref["DCOW"][("N2O", "Hous")] + ref["DCOW"][("N2O", "Stor")] == pytest.approx(float(r.n2o_hs), rel=1e-12)
+        assert ref["DCOW"][("NH3", "Appl")] == pytest.approx(float(r.nh3_appl), rel=1e-12)
+        assert ref["DCOW"][("NOX", "Graz")] == pytest.approx(float(r.nox_graz), rel=1e-12)
+        # the housing runoff's N2O: RunHous x EF5 = the reference's N2OLEA / MANN (gases.gms l. 751-752)
+        from capri_mod.params import param
+        assert ref["DCOW"][("N", "RunHous")] * param("EF5_LEACHING_N2O") == pytest.approx(float(r.n2o_lea), rel=1e-12)
+        assert ref["DCOW"] != casc["DCOW"]
+        nox_r = env.compute_nox(reg, acts, {"n_mineral_input": 0.0})["nox_manure"]
+        exp = sum(env._n_excretion(reg, a) * x * 1000.0 / 1e6 * float(t.loc[a, "nox_hs"]) for a, x in acts.items())
+        assert nox_r == pytest.approx(exp, rel=1e-12) and nox_r != pytest.approx(nox_c, rel=1e-6)
+        assert env._manure_loss_shares_ini(reg) == ini0                # the cascade's, not the reference's
+        with override({"environment.manure_loss_base": "reference"}):
+            assert env.manure_cascade_shares(reg, acts, None) == casc
+        env.set_scenario_losses(False)                                 # the supply side's module: the cascade
+        assert env.manure_cascade_shares(reg, acts, None) == casc
+    finally:
+        env.set_scenario_losses(False)
+
+
+def test_the_reference_gas_shares_are_capris_report():
+    """manure_gas_shares_ref_2030.csv against CAPRI's 2030 reference: the stages within GASANI, gas_tot + run_tot the
+    manure losses table's (GASANI + RUNANI) / MANN (the builder's check), every model region."""
+    from capri_mod.csvio import read_csv
+    d = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+    t = read_csv(d / "manure_gas_shares_ref_2030.csv", keep_default_na=False)
+    ml = read_csv(d / "manure_housing_losses_2030.csv", keep_default_na=False)
+    j = t.merge(ml, on=["region", "animal"])
+    assert len(j) == len(t) == len(ml)
+    assert ((j.gas_tot + j.run_tot) - j.loss_share).abs().max() < 1e-12
+    st = j[["n2o_hs", "n2o_appl", "n2o_graz", "nh3_hs", "nh3_appl", "nh3_graz", "nox_hs", "nox_appl", "nox_graz"]]
+    assert (st.sum(axis=1) <= j.gas_tot + 1e-12).all() and (st >= 0).all().all()
+    assert (j.n2o_lea >= 0).all()
