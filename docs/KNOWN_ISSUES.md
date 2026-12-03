@@ -5527,6 +5527,25 @@ ended after 50 minutes (the run's limit).
   0), so with raw milk at 10% the fat and protein balances can be met with some products' production far below 0 and
   others' far above. Not fixed: checking it needs the block's state at the step where it runs off (a run of about 15
   minutes per test), left with the status above.
+- **The floor ported 3 December 2026** (the project lead, 17:11: "so now you are able to fix k231?"; 17:33: "ok,
+  proceed with 1 and2"). Confirmed first (scratchpad k231/diag_neg.py, every block solve logged): at iteration 1 97 of
+  505 product cells of the dairy blocks below 0, 191 at iteration 6 (Greek skimmed milk powder -13,800 kt against a base
+  of 0.19 at iteration 13, Italian skimmed milk powder +3.2 million kt against 18.8 at 14). Port: CAPRI's ProdFudge_ on every
+  product's output per region of a block (market/equations/market_model/dairy.py ProdFudge_, ProdFudge_smooth;
+  dairy_ad.py), FatsProtBal_ on the floored output, the block's Newton damped with a guard against singular Jacobians
+  (an output deep under the floor has a derivative that underflows). The floor is written as ProdFudge_ less its value
+  at the calibration point plus Q0, so an output above about 34 z (z = 0.01 min(1000, Q0)) is the linear output to the
+  last digit; CAPRI applies ProdFudge_ only after arm/widen_bounds.gms has lowered the bound to 0 or below, at 1e-11 kt
+  above 0 (the model at 0). Ordinary shocks (scratchpad k231/floor_ab.py, the market at CAPRI's base supply rows, the
+  floor on against off): the base and wheat +5%, beef -10%, pork -15%, cereals -10% within 4e-14; milk +10% and the
+  F2F-like cut move, because without the floor an output went below 0 there (k231/low_cells.py: Albania's casein
+  -0.021 kt against a base of 0.20 at milk +10%; Greece's casein -0.047 kt against 0.25 in the F2F-like cut): the
+  prices within 1.3e-3 (WBA's whey) and 8.4e-5 (Switzerland's casein). So the model had small negative dairy outputs in
+  ordinary shocks before; with the floor they are CAPRI's 0.
+- With the floor the milk -90% shock gets past the old break (no output below -4e-9 kt, round-off), but the fixed point still
+  diverges, now upward in non-EU dairy blocks whose raw milk supply responds to the milk price (Norway's casein 548 kt
+  at iteration 5 against a base of 2.1, 523,000 kt at 10; the Western Balkans' whole milk powder 5,483 kt against 4.0):
+  the fixed point's price updates for the traded dairy products, not the block.
 
 <a id="k230"></a>
 ### K230: CAPRI's per-loop fixings of its supply regions' small production cells are not in the model (found 30 November 2026)

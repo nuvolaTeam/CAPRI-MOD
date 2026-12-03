@@ -3888,6 +3888,10 @@ def test_projection_carries_permanent_crops():
 
 
 
+# The bridge reads SUPBAL_'s output per activity and product, columns "ACTIVITY.PRODUCT" (SupplyResult.production,
+# aggregate_supply; the sets plan's S5b, 3 December 2026): the tests below pass a crop's own product as "ACT.ACT".
+
+
 def _marketed(ms: str, product: str) -> float:
     """CAPRI's marketed over gross production of a member state's product at the 2030 calibration point (grofNEprod;
     market_prod_grof_2030.csv), the factor the bridge applies to the supply models' gross output (CAPRI's market calibration)."""
@@ -3903,7 +3907,7 @@ def test_rye_and_oats_are_markets(model):
     from capri_mod.supply.supply_module import SupplyModule
     for c in ("RYEM", "OATS", "OCER"):
         assert c in MARKET_COMMODITIES
-    agg = pd.DataFrame({"RYEM": [3.0], "OATS": [5.0], "OCER": [7.0]}, index=["DE000000"])
+    agg = pd.DataFrame({"RYEM.RYEM": [3.0], "OATS.OATS": [5.0], "OCER.OCER": [7.0]}, index=["DE000000"])
     ms = model._bridge_supply_to_market(agg)
     # each reaches its own market at CAPRI's marketed share of the gross output (CAPRI's market calibration, grofNEprod)
     assert ms.at["DE000000", "RYEM"] == 3.0 * _marketed("DE000000", "RYEM")
@@ -3923,7 +3927,7 @@ def test_table_grapes_and_tobacco_are_markets(model):
     from capri_mod.data.definitions import MARKET_COMMODITIES
     for c in ("TAGR", "TOBA"):
         assert c in MARKET_COMMODITIES
-    agg = pd.DataFrame({"TAGR": [2.0], "TOBA": [0.5]}, index=["IT000000"])
+    agg = pd.DataFrame({"TAGR.TAGR": [2.0], "TOBA.TOBA": [0.5]}, index=["IT000000"])
     ms = model._bridge_supply_to_market(agg)
     assert ms.at["IT000000", "TAGR"] == 2.0 * _marketed("IT000000", "TAGR")
     assert ms.at["IT000000", "TOBA"] == 0.5 * _marketed("IT000000", "TOBA")
@@ -3947,7 +3951,7 @@ def test_table_olives_are_a_market_of_their_own(model, data):
     assert 4500 < ar["OLIV"].sum() < 4900 and 250 < ar["TABO"].sum() < 350          # kha: CAPRI 2017 4,703 and 307
     for k in ("yields", "variable_costs"):
         assert pd.read_csv(DATA_DIR / "2017" / "supply" / f"{k}.csv", index_col=0)["TABO"].notna().all()
-    agg = pd.DataFrame({"OLIV": [10.0], "TABO": [2.0]}, index=["IT000000"])
+    agg = pd.DataFrame({"OLIV.OLIV": [10.0], "TABO.TABO": [2.0]}, index=["IT000000"])
     ms = model._bridge_supply_to_market(agg)
     assert ms.at["IT000000", "TABO"] == 2.0 * _marketed("IT000000", "TABO")
     assert 0.0 < ms.at["IT000000", "OLIV"] < 10.0 * 0.5                              # olive oil, not olives
@@ -3967,7 +3971,7 @@ def test_textile_crops_are_one_activity_and_market(model, data):
     ar = ar.loc[[r for r in ar.index if is_eu(r)]]                                  # the EU's units: CAPRI 2017's EU figure
     assert 520 < ar["TEXT"].sum() < 550                                              # kha, CAPRI 2017: 534.7
     assert ar.loc[[r for r in ar.index if r.startswith("EL")], "TEXT"].sum() > 300  # Greek cotton
-    agg = pd.DataFrame({"TEXT": [3.0]}, index=["EL000000"])
+    agg = pd.DataFrame({"TEXT.TEXT": [3.0]}, index=["EL000000"])
     assert model._bridge_supply_to_market(agg).at["EL000000", "TEXT"] == 3.0 * _marketed("EL000000", "TEXT")
     arm = pd.read_csv(DATA_DIR / "2017" / "market" / "armington_rho.csv").groupby("commodity").rho1
     assert set(arm.get_group("TEXT")) == {8.2}                                      # p_rhoArm1 (market1_ch.gms)
