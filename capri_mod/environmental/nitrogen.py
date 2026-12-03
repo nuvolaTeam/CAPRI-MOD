@@ -890,27 +890,6 @@ class NitrogenBlock:
             w1 = float(cv["cascade_share"])         # the share the loss cascade takes (fixed in the Green Deal group, K170)
         return w0, w1
 
-    def _leach_animals(self, region, acts, ms, wc, initial=False, fert_mrun=0.0, buff=1.0, fert_appl=None):
-        """Per animal (t N excreted, RunSurf, GasRunTot, sum over the application options of no3mlea x share) through
-        CAPRI's cascade at the current option shares ms (or the initial shares), the sub-activities weighted by their
-        manure N; animals without cascade data are left out. buff: the buffer strips' factor of RUNSURFN_ and APPLN_
-        (buff_factors); fert_mrun, fert_appl: the options on applied manure's terms (nox.py manure_option_terms)."""
-        from capri_mod.supply.n_leaching import APPL
-        out = []
-        # the cascade's pass (nox.py _cascade_animals, shared with the NOx account), accumulated in the order of
-        # this method until 29 November 2026
-        for _a, _x, n_a, items in self._cascade_animals(region, acts, ms, wc, initial=initial, fert_mrun=fert_mrun,
-                                                       buff=buff, fert_appl=fert_appl):
-            W = RS = GR = AG = 0.0
-            for w, L, s_, eff in items:
-                W += w
-                RS += w * L[("N", "RunSurf")]
-                GR += w * L[("N", "GasRunTot")]
-                AG += w * sum(float(eff.get((t_, "no3mlea"), 0.0)) * float(s_.get(t_, 0.0)) for t_ in APPL)
-            if W > 0:
-                out.append((n_a, RS / W, GR / W, AG / W))
-        return out
-
     def _mineral_n2o_n(self, region):
         """(direct, indirect) N2O-N per unit of mineral N: CAPRI's from the region's MITERRA fractions
         (n_cascade.mineral_n2o_n), else IPCC's EF1 and 10% x EF4."""
@@ -990,10 +969,14 @@ class NitrogenBlock:
             b2_ini = _nf.LEACHN_B2(nmin_sh, nman_sh, tl_["slea"][0], tl_["mlea"][0])
             if b2_ini > 0:
                 L = max(0.0, L * b2_now / b2_ini)
-        comp = _nl.crop_n(M, nf["RunTot"], nf["GasRunTot"], nf["N2O"], [(n, r_, gr) for n, r_, gr, _ in an1],
+        comp = _nl.crop_n(M, nf["RunTot"], nf["GasRunTot"], nf["N2O"], [(n, r_, gr) for n, r_, gr, *_ in an1],
                           -float(nb.get("n_manure_import", 0.0) or 0.0),
                           float(nb.get("n_crop_residues", 0.0) or 0.0) + float(nb.get("n_deposition", 0.0) or 0.0),
                           float(nb.get("n_fixation", 0.0) or 0.0), L, e)
         tot = sum(comp.values())
+        # CAPRI's supply-model rows NO3RUN_ (the whole runoff, the housing runoff included) and NO3LEA_ (l. 3592-3609)
+        from capri_mod.supply.equations.supply_model.air_water import NO3RUN_
+        no3run = sum(NO3RUN_(M, nf["RunTot"], [(n, rs_ + rh_) for n, rs_, _g, _a, rh_ in an1]).values())
+        no3lea = sum(v for k, v in comp.items() if k.endswith("_lea"))
         return {"share": L, "b1": b_now, "b1_ini": b_ini, "components": comp, "n_runoff_leached": tot,
-                "n2o_n": GWPN2OLEA_(tot, param("EF5_LEACHING_N2O"))}
+                "n2o_n": GWPN2OLEA_(tot, param("EF5_LEACHING_N2O")), "no3_run": no3run, "no3_lea": no3lea}

@@ -76,7 +76,8 @@ def crop_n(mineral, run_tot_netf, grt_netf, n2o_netf, manure_terms, mtrade, dep_
     """t N leached or run off allocated to crops (gases.gms l. 696-745). manure_terms: [(N_a, RunSurf_a,
     GasRunTot_a)], N_a t N excreted; mtrade: net manure exports (t N, + = export); dep_res: deposition + residues (t N);
     fixation (t N). Returns {component: t N}."""
-    from capri_mod.supply.equations.supply_model.air_water import NO3LEA_, NO3RUN_   # CAPRI's NO3 rows by source
-    out = {**NO3RUN_(mineral, run_tot_netf, manure_terms),
+    from capri_mod.supply.equations.supply_model.air_water import NO3LEA_   # CAPRI's NO3 rows by source
+    from capri_mod.environmental.equations.gases import EMISCALC_N2OLEA_run   # the report's runoff to the crops
+    out = {**EMISCALC_N2OLEA_run(mineral, run_tot_netf, manure_terms),
            **NO3LEA_(mineral, grt_netf, n2o_netf, manure_terms, mtrade, dep_res, fixation, L, e)}
     return out

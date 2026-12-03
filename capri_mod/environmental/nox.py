@@ -60,6 +60,29 @@ class NoxBlock:
             out.append((a_, x_, n_a, items))
         return out
 
+    def _leach_animals(self, region, acts, ms, wc, initial=False, fert_mrun=0.0, buff=1.0, fert_appl=None):
+        """Per animal (t N excreted, RunSurf, GasRunTot, sum over the application options of no3mlea x share, RunHous) through
+        CAPRI's cascade at the current option shares ms (or the initial shares), the sub-activities weighted by their
+        manure N; animals without cascade data are left out. buff: the buffer strips' factor of RUNSURFN_ and APPLN_
+        (buff_factors); fert_mrun, fert_appl: the options on applied manure's terms (manure_option_terms). Moved from
+        nitrogen.py on 3 December 2026, the housing runoff added (CAPRI's NO3RUN_ on RunTot)."""
+        from capri_mod.supply.n_leaching import APPL
+        out = []
+        # the cascade's pass (nox.py _cascade_animals, shared with the NOx account), accumulated in the order of
+        # this method until 29 November 2026
+        for _a, _x, n_a, items in self._cascade_animals(region, acts, ms, wc, initial=initial, fert_mrun=fert_mrun,
+                                                       buff=buff, fert_appl=fert_appl):
+            W = RS = GR = AG = RH = 0.0
+            for w, L, s_, eff in items:
+                W += w
+                RS += w * L[("N", "RunSurf")]
+                RH += w * L[("N", "RunHous")]
+                GR += w * L[("N", "GasRunTot")]
+                AG += w * sum(float(eff.get((t_, "no3mlea"), 0.0)) * float(s_.get(t_, 0.0)) for t_ in APPL)
+            if W > 0:
+                out.append((n_a, RS / W, GR / W, AG / W, RH / W))
+        return out
+
     def manure_option_terms(self, region, supply_result):
         """The options on applied manure at a solution (the inhibitor on manure NITR_INH_MAN, fertiliser timing on
         manure FERTTIME_MAN; SupplyResult.fert_tech_shares) for the cascade: (sum_o s_o othImpact_o NO3MRUN, {gas: sum_o

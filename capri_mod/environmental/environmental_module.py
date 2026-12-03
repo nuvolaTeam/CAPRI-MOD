@@ -96,6 +96,9 @@ class EnvironmentalIndicators:
     #: fields that carries the indirect N2O (t N)
     leach_share: float = 0.0
     n_runoff_leached: float = 0.0
+    #: CAPRI's v_NO3Emis (t N, supply_model/air_water.py): NO3RUN_ (all runoff, the housing's too), NO3LEA_ by source
+    n_no3_run: float = 0.0
+    n_no3_lea: float = 0.0
     ghg_liming: float = 0.0
     ghg_urea: float = 0.0
     #: all items; non-CO2 (CH4 + N2O, JRC121368's "non-CO2 GHG"); CAPRI's GGWP, the emission tax's base
@@ -200,26 +203,6 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
     """
 
 
-    def _split_manure_heads(self, region, supply_result, rel="dmann_rel") -> dict:
-        """{animal: manure-equivalent heads} of the dairy and cattle split columns of the region's solution: z heads
-        (stalls) moved to the low-intensity activity carry `rel` (dmann_rel, dmanp_rel or dmank_rel: CAPRI's MANN,
-        MANP or MANK per head, low - high, over the animal's average; dairy_intensity, cattle_intensity) of a head's
-        manure each, as the regional model's manure rows (RegionalSupplyModel._split_manure_factors)."""
-        out = {}
-        if supply_result is None or not hasattr(self, "data"):
-            return out
-        _dz = float(getattr(supply_result, "dairy_low_shift", 0.0) or 0.0)
-        _dtab = self.data.get("dairy_intensity")
-        if _dz and _dtab is not None and region in _dtab.index and rel in _dtab.columns:
-            out["DCOW"] = _dz * float(_dtab.at[region, rel])
-        # the bull and heifer splits and the calves' the same way, every split of the animal (key "BULF",
-        # "HFRS:rep", "CALV:male", ...)
-        _ctab = (self.data.get("cattle_intensity") or {}).get(region)
-        for _k, _z in (getattr(supply_result, "cattle_shift", None) or {}).items():
-            _a = _k.split(":")[0]
-            if _z and _ctab and _k in _ctab and rel in _ctab[_k].index:
-                out[_a] = float(out.get(_a, 0.0)) + float(_z) * float(_ctab[_k][rel])
-        return {a: v for a, v in out.items() if v}
     def _member_ch4man_delta(self, region, supply_result) -> float:
         r"""The CAPRI cattle activities' own manure CH4 against the model animal's per head (kt CO2-eq; with
         supply.cattle_member_terms): each member's herd x_m = s_m X + sum_k E_mk z_k (premium_response.model_splits,
@@ -434,9 +417,7 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
             nb["n_deposition"] = float(nb["n_deposition"]) + e_ATMOSD(_idl, _dha)
             nb["n_surplus"] = float(nb["n_surplus"]) + SURTOT_idlHis(_idl, _dha)
             _nb_raw["n_residue_pool"] = float(_nb_raw.get("n_residue_pool", 0.0) or 0.0) + fertDistCres_idlHis(_idl, _dha)
-        if _idl > 0:
-            # CAPRI's liming CO2 on every crop activity with a level, the idled histosols IHISCR and IHISGR among them
-            # (GWPCO2LIM_ over MCACT; their EMISCALC(CO2LIM) the region's per ha value, K189)
+        if _idl > 0:      # CAPRI's GWPCO2LIM_ over MCACT, the idled histosols IHISCR and IHISGR among them (K189)
             from capri_mod.supply.equations.supply_model.gwp import GWPCO2LIM_
             ghg["CO2_LIME"] = float(ghg.get("CO2_LIME", 0.0)) + GWPCO2LIM_(_idl, self._co2_coefs(region)[0])
         # MANURE MARKET (when on): the region's endogenous manure trade and its
@@ -914,6 +895,8 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
             ghg_fixation_n2o=float(ghg_fix_n2o),
             leach_share=float(_lea["share"]) if _lea is not None else 0.0,
             n_runoff_leached=float(_lea["n_runoff_leached"]) if _lea is not None else 0.0,
+            n_no3_run=float(_lea["no3_run"]) if _lea is not None else 0.0,
+            n_no3_lea=float(_lea["no3_lea"]) if _lea is not None else 0.0,
             ghg_liming=ghg["CO2_LIME"],
             ghg_urea=float(ghg.get("CO2_UREA", 0.0)),
             ghg_total=ghg_total,

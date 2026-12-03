@@ -526,8 +526,8 @@ def LEACHN_(leach_ini, leach_base, b1_now, b1_ini):
 def AMMOAGG_(manure):
     """v_ammoAppLeaAgg (AMMOAGG_, l. 3427-3442): the application options' effect on leaching (no3mlea x share), the
     average over the animals weighted by their manure N net of the cascade's losses, N_a (1 - GasRunTot_a). manure:
-    [(N_a, RunSurf_a, GasRunTot_a, sum over AmmAppHE and AmmAppLE of no3mlea x share)] (the accounts'
-    _leach_animals); 0 without manure N.
+    [(N_a, RunSurf_a, GasRunTot_a, sum over AmmAppHE and AmmAppLE of no3mlea x share, ...)] (the accounts'
+    _leach_animals, whose fifth element is RunHous_a); 0 without manure N.
 
     CAPRI's GAMS, AMMOAGG_ (l. 3427-3442):
 
@@ -545,8 +545,8 @@ def AMMOAGG_(manure):
                        * p_ghgMiti(RUNR,MAACT,"AmmAppLE","othImpact","no3mlea") * v_Miti(RUNR,MAACT,"AmmAppLE","NH3APP"))
     ;
     """
-    w = sum(n * (1.0 - gr) for n, _, gr, _ in manure)
-    return sum(n * (1.0 - gr) * ag for n, _, gr, ag in manure) / w if w > 0 else 0.0
+    w = sum(n * (1.0 - gr) for n, _, gr, *_ in manure)
+    return sum(n * (1.0 - gr) * ag for n, _, gr, ag, *_ in manure) / w if w > 0 else 0.0
 
 
 def GASTOTNETF_fertSyn(fert_syn, othImpact, v_Miti):
