@@ -7,6 +7,8 @@ this module once supply_module is loaded (capri_mod.utils.mixins.inject_names); 
 """
 from __future__ import annotations
 
+from capri_mod.data.inputs import sim_name as _sim_name
+
 
 class NLPBlock:
     def _aug_col_labels(self, n_cols):
@@ -921,10 +923,10 @@ class NLPBlock:
         inp = _cur()
         sh = inp.cached("leaching_row_share_nman", lambda i: {
             (r_.capri_region, r_.crop): float(r_.share_nman) for r_ in
-            i.csv("leaching_row_share_nman_2030.csv", "environment").itertuples(index=False)})
+            i.csv(_sim_name("leaching_row_share_nman_{SIMY}.csv"), "environment").itertuples(index=False)})
         cc = inp.cached("leaching_row_crop_n", lambda i: {
             (r_.capri_region, r_.crop): (float(r_.data_mann), float(r_.data_nitf) * float(r_.biofix_rate))
-            for r_ in i.csv("capri_crop_n_coefs_2030.csv", "environment").fillna(0.0).itertuples(index=False)})
+            for r_ in i.csv(_sim_name("capri_crop_n_coefs_{SIMY}.csv"), "environment").fillna(0.0).itertuples(index=False)})
         dep = inp.cached("leaching_row_dep", lambda i: i.csv("n_deposition_regional.csv", "environment").set_index(
             "region")["deposition_kg_n_per_ha"].to_dict())
         nm_ = {str(o_[0]): float(o_[1]) for o_ in (getattr(self.seen, "fert_techs_all", None) or [])}

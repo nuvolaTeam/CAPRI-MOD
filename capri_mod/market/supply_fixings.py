@@ -20,6 +20,7 @@ products of a supply region with at most 0.25 kt (and at most 0.25 kt at the tre
 that level (hess_fix_adjust: the region's rows less the fixed countries' rows of the Hessian)."""
 from __future__ import annotations
 
+from capri_mod.data.inputs import sim_name as _sim_name
 from capri_mod.settings import current as _settings
 
 
@@ -90,7 +91,7 @@ class SupplyFixingsMixin:
         c = getattr(self, "_prod_trd_cache", False)
         if c is not False:
             return c
-        t = self._inp().csv("rmssup_prod_trd_2030.csv", required=False, keep_default_na=False)
+        t = self._inp().csv(_sim_name("rmssup_prod_trd_{SIMY}.csv"), required=False, keep_default_na=False)
         if t is None:
             c = None
         else:

@@ -61,7 +61,7 @@ def test_the_animals_capris_2017_data_pay_none_take_capris_2030_premium_per_head
     per head, 2017 money). There the projection takes CAPRI's 2030 premium per model head itself
     (capri_livestock_premium_2030.csv); elsewhere the coefficient x the ratio, which equals it within 0.4% (Finland's
     calves: the 2017 coefficient from the res_17 dumps)."""
-    from capri_mod.projection.prices import apply_capri_prices_2030
+    from capri_mod.projection.prices import apply_capri_prices
     lp = pd.read_csv(ROOT / "capri_data" / "2017" / "supply" / "livestock_premium_coef.csv", index_col=0)
     lsk = pd.read_csv(TRAJ / "capri_livestock_premium_ratio_2030.csv", index_col=0)
     a30 = pd.read_csv(TRAJ / "capri_livestock_premium_2030.csv", index_col=0)
@@ -71,7 +71,7 @@ def test_the_animals_capris_2017_data_pay_none_take_capris_2030_premium_per_head
     assert ((a30[m] - both[m]) / both[m]).abs().max().max() < 4e-3
     regs = ["HR000000", "SE020000", "DK000000", "EL110000"]
     d = {"livestock_premium_coef": lp.loc[regs].copy()}
-    s = apply_capri_prices_2030(d, TRAJ, {}, {})
+    s = apply_capri_prices(d, TRAJ, {}, {})
     out = d["livestock_premium_coef"]
     cattle = ["DCOW", "SCOW", "BULF", "HFRS"]
     assert lp.loc["HR000000"].isna().all() and lp.loc["SE020000", cattle].isna().all()
@@ -82,4 +82,4 @@ def test_the_animals_capris_2017_data_pay_none_take_capris_2030_premium_per_head
     assert out.at["EL110000", "DCOW"] == 0.0                     # the ratio's 0 kept (Greece's dairy cows, above)
     assert out.at["EL110000", "SHGF"] == pytest.approx(a30.at["EL110000", "SHGF"], rel=1e-12)
     l4 = lp.loc[regs]
-    assert s["livestock_premium_2030_cells"] == int(((l4.isna() | (l4 == 0)) & a30.reindex_like(l4).notna()).sum().sum())
+    assert s["livestock_premium_y_cells"] == int(((l4.isna() | (l4 == 0)) & a30.reindex_like(l4).notna()).sum().sum())

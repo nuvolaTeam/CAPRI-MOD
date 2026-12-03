@@ -1,12 +1,12 @@
 # tools/
 
 Scripts around the model, by role. Run every tool from the repository root, e.g.
-`python tools/run/run_f2f_2030.py OUT.pkl`.
+`python tools/run/run_f2f.py OUT.pkl`.
 
 | Folder | Content |
 |---|---|
 | `build/` | Builders of the model's data files in `capri_data/` (and of the CAPRI reference copies in `capri_reference/`). Each data file names its builder in `capri_data/DATA_SOURCING_REGISTRY.json` or in its own docstring. |
-| `run/` | Model runs: `run_f2f_2030.py` (Farm-to-Fork / Green Deal 2030), `run_vcs_2030.py`, `run_policy_comparison.py`, and the test runner `run_tests.py` (used by the Dockerfile). |
+| `run/` | Model runs: `run_f2f.py` (Farm-to-Fork / Green Deal 2030), `run_vcs_2030.py`, `run_policy_comparison.py`, and the test runner `run_tests.py` (used by the Dockerfile). |
 | `check/` | Comparisons with CAPRI and diagnostics. They write only reports (`capri_data/validation/`, or paths given on the command line). |
 | `gams/` | GAMS export scripts to run in a CAPRI installation; they produce the extracts the builders read. |
 | `solvers/` | Builds of solver libraries kept outside the repository: `build_ipopt_spral_omp.py` (IPOPT with SPRAL in OpenMP) and `build_ipopt_pardiso_mkl.py` (IPOPT with Intel MKL's PARDISO, linear solver `pardisomkl`), each for `supply.nlp_ipopt_library`. Their benchmark against MUMPS: `check/bench_ipopt_linear_solvers.py`. |

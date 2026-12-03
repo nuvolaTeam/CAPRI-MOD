@@ -23,6 +23,7 @@ do not change. Purchased protein feed follows CAPRI's 2030 oilcake producer pric
 """
 from __future__ import annotations
 
+from capri_mod.data.inputs import sim_name as _sim_name
 from pathlib import Path
 from typing import Dict, Optional
 
@@ -55,17 +56,17 @@ def _ms(region: str) -> str:
 
 
 def load_price_tables(traj_dir: Path):
-    pr = read_input(traj_dir / "capri_price_ratios_2030.csv")
+    pr = read_input(traj_dir / _sim_name("capri_price_ratios_{SIMY}.csv"))
     ratio = {(r.ms, r.product): float(r.real_ratio) for r in pr.itertuples()}
     eu = pr[pr["ms"].map(is_eu)].groupby("product")["real_ratio"].median().to_dict()
-    cap = read_input(traj_dir / "capri_cap_premium_2030.csv", index_col=0)
-    lsk = read_input(traj_dir / "capri_livestock_premium_ratio_2030.csv", index_col=0)
-    lsk30 = read_input(traj_dir / "capri_livestock_premium_2030.csv", index_col=0)
+    cap = read_input(traj_dir / _sim_name("capri_cap_premium_{SIMY}.csv"), index_col=0)
+    lsk = read_input(traj_dir / _sim_name("capri_livestock_premium_ratio_{SIMY}.csv"), index_col=0)
+    lsk30 = read_input(traj_dir / _sim_name("capri_livestock_premium_{SIMY}.csv"), index_col=0)
     return ratio, eu, cap, lsk, lsk30
 
 
-def apply_capri_prices_2030(data: Dict, traj_dir: Path, young_table: Dict, feed_cereal_mix: Dict,
-                            cake_index=None, young_table_base: Optional[Dict] = None) -> Dict:
+def apply_capri_prices(data: Dict, traj_dir: Path, young_table: Dict, feed_cereal_mix: Dict,
+                       cake_index=None, young_table_base: Optional[Dict] = None) -> Dict:
     """Put CAPRI's 2030 prices (2017 money) into a projected data dict, in place. Returns a summary. young_table: the
     young-animal coefficients of the year (2030: CAPRI's, KNOWN_ISSUES K178); young_table_base: the base year's, whose
     young animals the base year's total output and inputs per head hold (None: the year's table, the change of the
@@ -113,7 +114,7 @@ def apply_capri_prices_2030(data: Dict, traj_dir: Path, young_table: Dict, feed_
         # (tools/build/build_fodder_value_2030.py, the baseline layer's feed folder); it replaces the 2017 value scaled
         # above (the highest 2017 ration price of the region's animals x the member state's 2030/2017 UVAG ratio)
         # read from the same baseline layer as the price ratios (traj_dir = <baseline>/<BAS><SIM>/trajectories)
-        _fvp = Path(traj_dir).parent / "feed" / "fodder_value_2030.csv"
+        _fvp = Path(traj_dir).parent / "feed" / _sim_name("fodder_value_{SIMY}.csv")
         fv = read_input(_fvp) if _fvp.exists() else None
         if fv is not None:
             v30 = {(t.region, t.fodder): float(t.value_eur_t) for t in fv.itertuples(index=False)}
@@ -124,13 +125,13 @@ def apply_capri_prices_2030(data: Dict, traj_dir: Path, young_table: Dict, feed_
                     if v is not None and v > 0:
                         rec["value_eur_t"] = v
                         n_30 += 1
-            summary["fodder_values_capri_2030"] = n_30
+            summary["fodder_values_capri_y"] = n_30
         # CAPRI's milk for feeding (COMF, SGMF): non-tradable outputs of the cows and the milk sheep and goats, fed to
         # the calves and the sheep and goats as FCOM and FSGM, in SUPBAL_ with CAPRI's losses (use <= output; supply/
         # supply_model.gms l. 4551-4611, FEDUSE_ l. 789-803, supply/prep_sim.gms l. 222-223), valued at the balance's
         # dual, CAPRI's 2030 UVAG in 2017 money (tools/build/build_milk_for_feeding_2030.py; KNOWN_ISSUES K189). The
         # users are the animals whose ration feeds the milk (livestock.py _fodder_rows)
-        _mfp = Path(traj_dir).parent / "feed" / "milk_for_feeding_2030.csv"
+        _mfp = Path(traj_dir).parent / "feed" / _sim_name("milk_for_feeding_{SIMY}.csv")
         mf = read_input(_mfp) if _mfp.exists() else None
         if mf is not None:
             n_m = 0
@@ -149,7 +150,7 @@ def apply_capri_prices_2030(data: Dict, traj_dir: Path, young_table: Dict, feed_
         # base ration feeds straw (livestock.py _fodder_rows), the right-hand side CAPRI's (no exogenous demand of
         # straw), its value at the base the dual 0 of CAPRI's 2030 reference (tools/build/build_straw_balance_2030.py)
         from capri_mod.settings import current as _settings
-        _stp = Path(traj_dir).parent / "feed" / "straw_balance_2030.csv"
+        _stp = Path(traj_dir).parent / "feed" / _sim_name("straw_balance_{SIMY}.csv")
         st_ = read_input(_stp) if _stp.exists() and bool(_settings().get("supply.straw_balance")) else None
         if st_ is not None:
             n_s = 0
@@ -318,7 +319,7 @@ def apply_capri_prices_2030(data: Dict, traj_dir: Path, young_table: Dict, feed_
         a30 = lsk30.reindex(index=lp.index, columns=lp.columns)
         fill = (lp.isna() | (lp == 0)) & a30.notna()
         data["livestock_premium_coef"] = new.mask(fill, a30)
-        summary["livestock_premium_2030_cells"] = int(fill.sum().sum())
+        summary["livestock_premium_y_cells"] = int(fill.sum().sum())
     summary["young_regions"] = len(yfac)
     return summary
 

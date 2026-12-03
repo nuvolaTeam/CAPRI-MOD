@@ -24,7 +24,7 @@ not state takes capri-mod's (star 3.0's) default.** The star 3.0 defaults are th
 Each setting holds for the scenario AND the baseline it is compared with (CAPRI's scenario file loads its reference;
 capri-mod's baseline cache is keyed by the settings). Code: `PolicyScenario.manure_trade`, `.biofuel_markets`,
 `.surplus_rule`, `.surplus_cut`, `.pesticide_rule`, `.endotech`; `CAPRIModel.run(manure_trade=, biofuel_markets=,
-endotech=)`; `tools/run/run_f2f_2030.py --scenario f2f|greendeal|greendeal2030`.
+endotech=)`; `tools/run/run_f2f.py --scenario f2f|greendeal|greendeal2030`.
 
 Note: `PolicyScenario`'s own default for `pesticide_rule` is `"jrc121368"`; `greendeal_scenario()` sets `"star3"`.
 A `PolicyScenario` built by hand with a pesticide target therefore applies the JRC121368 yield loss unless told
@@ -33,9 +33,9 @@ otherwise.
 Policy shocks, not configurations (scenario only, not its baseline):
 
 - `PolicyScenario.biofuel_mandate`: CAPRI's `scen/bio_fuels/change_biof_mandate.gms` (EU and UK blending mandates
-  QUTS × factor; `run_f2f_2030.py --biofuel-mandate`).
+  QUTS × factor; `run_f2f.py --biofuel-mandate`).
 - `PolicyScenario.mineral_redu`: the Green Deal's mineral fertiliser reduction (`mineRedu`, `minfert_redu_uaa.gms` /
-  `minfert_redu_by_crop.gms`, EU27 only; `run_f2f_2030.py --mine-redu`; docs/FERTILISER_ALLOCATION.md).
+  `minfert_redu_by_crop.gms`, EU27 only; `run_f2f.py --mine-redu`; docs/FERTILISER_ALLOCATION.md).
   `farm_to_fork_scenario()` and `greendeal_scenario()` with its defaults run without it (`mine00`), as CAPRI's
   switchboard does; `greendeal_2030_scenario()` sets `13crp`.
 
@@ -55,7 +55,7 @@ workspace: register DEP-20).
 | Year | lndscpTarg | orgTarg | pestRedu | mineRedu | surpRedu | capri-mod |
 |---|---|---|---|---|---|---|
 | 2025 | 7 | 15 | 13 | 10crp | 20 | `greendeal_series_scenario(2025)` |
-| 2030 | 8 | 18 | 20 | 13crp | 30 | `greendeal_2030_scenario()`; `run_f2f_2030.py --scenario greendeal2030` |
+| 2030 | 8 | 18 | 20 | 13crp | 30 | `greendeal_2030_scenario()`; `run_f2f.py --scenario greendeal2030` |
 | 2035 | 9 | 22 | 26 | 17crp | 40 | `greendeal_series_scenario(2035)` |
 | 2040 | 10 | 25 | 32 | 20crp | 50 | `greendeal_series_scenario(2040)` |
 | 2050 | 10 | 25 | 32 | 20crp | 50 | `greendeal_series_scenario(2050)` |
@@ -64,7 +64,7 @@ dietShift and othPol are 00 in every year. The batch's blocks for 2060 and 2070 
 years they keep the values set last, 2050's (the 2070 block's reference for carbon accounting, the 2060 result, is
 named lnds10_org25_pest32_mine20crp_surp50); they are not rows of the table.
 
-`greendeal_scenario()` with its defaults (and `run_f2f_2030.py --scenario greendeal`) applies lnds10 org25 pest50
+`greendeal_scenario()` with its defaults (and `run_f2f.py --scenario greendeal`) applies lnds10 org25 pest50
 mine00 surp50 in 2030: stronger than any year of the batch (pestRedu 50 against 32 at the end point). The comparison
 of the runs with the end-point and the 2030 targets is in docs/KNOWN_ISSUES.md, K38 (19 October 2026).
 

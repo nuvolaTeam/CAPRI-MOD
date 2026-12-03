@@ -24,7 +24,7 @@ fixed at its first solve, capri_mod/utils/ipopt_library.py):
 
 The workloads (--workloads):
 
-  pair     CAPRI's Green Deal 2030 step on IR010000 and DK000000 (tools/run/run_f2f_2030.py --scenario greendeal2030
+  pair     CAPRI's Green Deal 2030 step on IR010000 and DK000000 (tools/run/run_f2f.py --scenario greendeal2030
            --regions), the gates' pair
   eu       the same step on the full EU (the checkpoints' Green Deal run)
   ctax     the carbon tax scenario (capri_data/scenarios/carbontax, the checkpoints' CARBON_TAX_50) on the pair
@@ -171,7 +171,7 @@ def main() -> None:
     ap.add_argument("--shocks", default="wheat+5", help="the market battery's shocks (comma-separated)")
     ap.add_argument("--set", action="append", default=[], help="a setting for every run (section.key=value)")
     ap.add_argument("--ref", action="append", default=[],
-                    help="WORKLOAD=RUN.pkl: an existing MUMPS run of the workload (run_f2f_2030.py with the same "
+                    help="WORKLOAD=RUN.pkl: an existing MUMPS run of the workload (run_f2f.py with the same "
                          "options and settings) as the comparison's reference, in place of a mumps run here")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
@@ -204,7 +204,7 @@ def main() -> None:
             if wl not in WORKLOADS:
                 sys.exit(f"unknown workload {wl!r}")
             pkl = d / "run.pkl"
-            cmd = [sys.executable, "tools/run/run_f2f_2030.py", str(pkl)] + WORKLOADS[wl] + \
+            cmd = [sys.executable, "tools/run/run_f2f.py", str(pkl)] + WORKLOADS[wl] + \
                 sum((["--set", s] for s in sets), [])
             st, sec = run(cmd, env, d / "log.txt")
             row = {"config": c, "workload": wl, "status": st, "wall_s": round(sec, 1)}

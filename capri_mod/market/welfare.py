@@ -44,6 +44,7 @@ of the levels (CAPRIModel.compare), in which the base values cancel.
 
 from __future__ import annotations
 
+from capri_mod.data.inputs import sim_name as _sim_name
 from typing import Dict, Optional
 
 import numpy as np
@@ -677,7 +678,7 @@ class WelfareMixin:
         cached = getattr(self, "_welf_base_cache", None)
         if cached is not None:
             return cached
-        bb = self._inp().csv("welfare_base_2030.csv")
+        bb = self._inp().csv(_sim_name("welfare_base_{SIMY}.csv"))
         out: Dict[str, Dict[str, float]] = {}
         for rms, mr, comp, v in bb[["rms", "model_region", "component", "value"]].itertuples(index=False):
             if mr == "EU27":

@@ -7,13 +7,14 @@ their inputs and calls them.
 """
 from __future__ import annotations
 
+from capri_mod.data.inputs import sim_name as _sim_name
 from typing import Dict, Iterable, Mapping, Optional
 
-INPUTS = {"p_levlClimLuJRC": "lulucf_land_climzone_jrc_2030.csv", "p_biomassJrc": "lulucf_biomass_jrc_2030.csv",
-          "p_SOCfactorJRC": "lulucf_soc_factor_jrc_2030.csv", "p_soilCarbonOrig": "lulucf_soil_carbon_orig_2030.csv",
-          "p_shareOrganicSoil": "lulucf_organic_soil_share_2030.csv",
-          "p_emifacOrganicSoil": "lulucf_organic_soil_ef_2030.csv", "p_dataCrf": "lulucf_crf_data_2030.csv",
-          "p_CN": "lulucf_cn_ratio_2030.csv"}
+INPUTS = {"p_levlClimLuJRC": "lulucf_land_climzone_jrc_{SIMY}.csv", "p_biomassJrc": "lulucf_biomass_jrc_{SIMY}.csv",
+          "p_SOCfactorJRC": "lulucf_soc_factor_jrc_{SIMY}.csv", "p_soilCarbonOrig": "lulucf_soil_carbon_orig_{SIMY}.csv",
+          "p_shareOrganicSoil": "lulucf_organic_soil_share_{SIMY}.csv",
+          "p_emifacOrganicSoil": "lulucf_organic_soil_ef_{SIMY}.csv", "p_dataCrf": "lulucf_crf_data_{SIMY}.csv",
+          "p_CN": "lulucf_cn_ratio_{SIMY}.csv"}
 CORF = "lulucf_corf_coco2.csv"
 
 
@@ -29,7 +30,7 @@ def read_inputs(inp=None) -> Dict[str, dict]:
     kw = dict(keep_default_na=False, dtype=str)
     out = {}
     for name, f in INPUTS.items():
-        t = inp.csv(f, "environment", **kw)
+        t = inp.csv(_sim_name(f), "environment", **kw)
         t["value"] = t["value"].astype(float)
         out[name] = _keyed(t)
     t = inp.csv(CORF, "environment", **kw)
@@ -94,7 +95,7 @@ def supply_coefficients() -> Dict[str, object]:
     key = (str(getattr(inp, "root", "")), str(getattr(inp, "base_year", "")))
     if key in _SUPPLY_COEF:
         return _SUPPLY_COEF[key]
-    t = inp.csv("luc_2030.csv", "environment")
+    t = inp.csv(_sim_name("luc_{SIMY}.csv"), "environment")
     D = {u: dict(zip(g.item, g.value)) for u, g in t.groupby("capri_region")}
     ru = [str(u) for u in inp.csv("regional_units.csv", "codes", keep_default_na=False).region]
     units = [u for u in ru if u in D]

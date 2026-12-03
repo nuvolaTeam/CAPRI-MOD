@@ -96,7 +96,7 @@ source). The environmental accounts take the purchases as mineral N.
 ## Mineral fertiliser reduction, CAPRI's `mineRedu`
 
 A Green Deal policy shock (EU27; scenario only): `greendeal_scenario(mineRedu=...)`, `PolicyScenario.mineral_redu`,
-`run_f2f_2030.py --mine-redu`. Values as star 3.0's GUI: 00, 20, 10crp, 13crp, 17crp, 20crp.
+`run_f2f.py --mine-redu`. Values as star 3.0's GUI: 00, 20, 10crp, 13crp, 17crp, 20crp.
 
 | CAPRI | capri-mod (NLP form) |
 |---|---|

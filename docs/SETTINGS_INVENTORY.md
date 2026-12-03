@@ -35,7 +35,7 @@ S201 and S222 corrected).
 | toml | 160 | | supply/* | 129 | 68 / 26 / 18 / 0 / 0 / 17 |
 | param_csv | 106 (53 existing rows + 53 new) | | model_parameters.csv | 67 | 14 / 53 / - / - / - / - |
 | mapping_csv | 55 | | model.py | 58 | 47 / 1 / 6 / 4 / 0 / 0 |
-| cli | 41 | | tools/run/run_f2f_2030.py (+compare_runs) | 46 | 3 / 0 / 0 / 2 / 41 / 0 |
+| cli | 41 | | tools/run/run_f2f.py (+compare_runs) | 46 | 3 / 0 / 0 / 2 / 41 / 0 |
 | keep_code | 35 | | market/* | 38 | 17 / 7 / 10 / 2 / 0 / 2 |
 | scenario_file | 30 | | policy/* + scenarios/* | 31 | 1 / 5 / 1 / 22 / 0 / 2 |
 | | | | environmental, feed, fert, data, projection, utils, other | 58 | 10 / 14 / 20 / 0 / 0 / 14 |
@@ -132,7 +132,7 @@ toml.
    `jrc_capped_override`, `n_relax_sticky`, `nlp_n_relax`, `land_row_equality` and `fodder_band`.
 4. **Projection carry-over:** `ProjectionModule.CARRIED_SETTINGS` copies 18 instance attributes plus market
    `use_dairy_block`. Instance changes to anything else are lost in 2030 runs:
-   - `--no-gl-demand` (sets `market_module.food_demand_gl`) had no effect in run_f2f_2030: **fixed 23 October 2026**
+   - `--no-gl-demand` (sets `market_module.food_demand_gl`) had no effect in run_f2f: **fixed 23 October 2026**
      (carried with `use_dairy_block`; default runs unchanged, the flag is True in both models).
    - The same loss affects `calibrate_baseline`, `nlp_*`, `milk_ms_step`, `ration_damping` and `use_yani_secant`.
    - The run tool avoids it for `--eu-blocks`, `--cattle-member-splits`, `--yani-pmp-response`, `--nutmin`, `--pmp` and

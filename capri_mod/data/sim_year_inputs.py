@@ -1,0 +1,100 @@
+"""The inputs a run reads at its simulation year (CAPRI's %SIMY%, the setting projection.sim_year): what a projection
+to that year needs in the baseline's folder <data_dir>/baselines/<baseline>/<BAS><SIM> (capri_mod.data.inputs.year_dir)
+and in the reference trajectory's folder <data_dir>/scenarios/capri_ref_<SIMY>. Every name carries the year as "{SIMY}"
+(capri_mod.data.inputs.sim_name), as the files carry it ("input_coefs_2030.csv"), the way CAPRI names its own files by
+year (sim_ini_21730, res_2_1730...).
+
+check_sim_year_inputs stops a projection whose year lacks any of them, naming the missing files (4 December 2026, the
+year as a parameter, KB plans/year2040/YEAR_2040_PLAN_2026-12-03.md step Y1: before, several readers took a missing
+file as "no data" and the run went on with the base year's or none). capri_mod/tests/test_sim_year.py keeps the list
+complete: every "{SIMY}" name in the code and every file of the 2030 folder is in it, or is a key, column or folder
+name, or the builders' own file (BUILDER_ONLY).
+"""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import List, Optional
+
+#: the baseline folder's inputs of the simulation year, <area>/<name> under year_dir(root, year)
+SIM_YEAR_INPUTS = (
+    # environment
+    "environment/capri_crop_fertned_parts_{SIMY}.csv", "environment/capri_crop_n_coefs_{SIMY}.csv",
+    "environment/capri_gnb_components_{SIMY}.csv", "environment/carbon_animals_{SIMY}.csv",
+    "environment/carbon_dm_energy_{SIMY}.csv", "environment/crop_nut_need_mult_fact_{SIMY}.csv",
+    "environment/crop_residue_use_{SIMY}.csv", "environment/crop_residues_{SIMY}.csv",
+    "environment/enteric_feed_factors_{SIMY}.csv", "environment/fert_dist_crop_groups_{SIMY}.csv",
+    "environment/fert_dist_priors_{SIMY}.csv", "environment/fert_dist_priors_npk_{SIMY}.csv",
+    "environment/fertiliser_substitution_{SIMY}.csv", "environment/leaching_row_share_nman_{SIMY}.csv",
+    "environment/livestock_manure_k_coef_{SIMY}.csv", "environment/livestock_manure_n_coef_{SIMY}.csv",
+    "environment/livestock_manure_p_coef_{SIMY}.csv", "environment/livestock_n_export_coef_{SIMY}.csv",
+    "environment/luc_{SIMY}.csv", "environment/luc_priors_{SIMY}.csv", "environment/lulucf_biomass_jrc_{SIMY}.csv",
+    "environment/lulucf_cn_ratio_{SIMY}.csv", "environment/lulucf_crf_data_{SIMY}.csv",
+    "environment/lulucf_land_climzone_jrc_{SIMY}.csv", "environment/lulucf_organic_soil_ef_{SIMY}.csv",
+    "environment/lulucf_organic_soil_share_{SIMY}.csv", "environment/lulucf_soc_factor_jrc_{SIMY}.csv",
+    "environment/lulucf_soil_carbon_orig_{SIMY}.csv", "environment/manure_gas_shares_ref_{SIMY}.csv",
+    "environment/manure_housing_losses_{SIMY}.csv", "environment/manure_n_shares_{SIMY}.csv",
+    "environment/manure_npk_applied_share_{SIMY}.csv", "environment/manure_pool_calibration_{SIMY}.csv",
+    "environment/manure_pool_market_{SIMY}.csv", "environment/manure_trade_{SIMY}.csv",
+    "environment/npk_crop_coefs_{SIMY}.csv", "environment/npk_region_{SIMY}.csv",
+    "environment/p_balance_crop_coefs_{SIMY}.csv", "environment/wintercov_inishare_{SIMY}.csv",
+    # feed
+    "feed/feed_cereal_mix_{SIMY}.csv", "feed/fodder_onfarm_share_{SIMY}.csv", "feed/fodder_value_{SIMY}.csv",
+    "feed/milk_for_feeding_{SIMY}.csv", "feed/straw_balance_{SIMY}.csv",
+    # market
+    "market/bilateral_flows_{SIMY}.csv", "market/bilateral_regions_{SIMY}.csv", "market/bilateral_trq_{SIMY}.csv",
+    "market/bilateral_trq_global_{SIMY}.csv", "market/biofuel_feedstock_{SIMY}.csv",
+    "market/biofuel_market_{SIMY}.csv", "market/biofuel_use_share_{SIMY}.csv", "market/border_measures_{SIMY}.csv",
+    "market/border_pairs_{SIMY}.csv", "market/crushing_parameters_{SIMY}.csv", "market/eu_ms_balance_{SIMY}.csv",
+    "market/market_prod_grof_{SIMY}.csv", "market/raw_milk_prices_{SIMY}.csv", "market/rmssup_prod_trd_{SIMY}.csv",
+    "market/welfare_base_{SIMY}.csv",
+    # policy
+    "policy/cap_ceilings_{SIMY}.csv", "policy/premium_output_shares_{SIMY}.csv",
+    "policy/premium_scheme_shares_{SIMY}.csv",
+    # supply
+    "supply/crop_inputs_{SIMY}.csv", "supply/input_coefs_{SIMY}.csv", "supply/land_market_{SIMY}.csv",
+    "supply/land_market_{SIMY}_regions.csv", "supply/land_rents_{SIMY}.csv", "supply/livestock_input_cost_{SIMY}.csv",
+    "supply/livestock_output_by_product_coef_{SIMY}.csv", "supply/ms_farm_balance_{SIMY}.csv",
+    "supply/necr_{SIMY}.csv", "supply/pesticide_margins_{SIMY}.csv", "supply/pesticide_par_{SIMY}.csv",
+    "supply/plant_protection_capri_step_{SIMY}.csv", "supply/pmp_capri_{SIMY}.csv",
+    "supply/pmp_capri_{SIMY}_animals.csv", "supply/pmp_capri_{SIMY}_animals_members.csv",
+    "supply/pmp_capri_{SIMY}_cattle_members.csv", "supply/pmp_capri_{SIMY}_mix.csv", "supply/pmp_recipe_{SIMY}.csv",
+    "supply/pmp_recipe_{SIMY}_animals.csv", "supply/pmp_recipe_{SIMY}_animals_members.csv",
+    "supply/price_transmission_{SIMY}.csv", "supply/techn_mix_{SIMY}.csv", "supply/young_animals_{SIMY}.csv",
+    "supply/young_animals_{SIMY}_coef.csv", "supply/young_animals_by_sex_{SIMY}.csv",
+    "supply/young_animals_by_sex_{SIMY}_coef.csv",
+    # trajectories
+    "trajectories/capri_cap_premium_{SIMY}.csv", "trajectories/capri_livestock_premium_{SIMY}.csv",
+    "trajectories/capri_livestock_premium_ratio_{SIMY}.csv", "trajectories/capri_price_ratios_{SIMY}.csv",
+    "trajectories/capri_ref_fodder_{SIMY}.csv", "trajectories/capri_ref_ration_{SIMY}.csv",
+    "trajectories/chain_fodder_{SIMY}.csv", "trajectories/chain_ration_{SIMY}.csv",
+    "trajectories/chain_ration_members_{SIMY}.csv", "trajectories/feed_slope_members_{SIMY}.csv",
+)
+#: the reference trajectory's files (capri_ref_<SIMY>: the projection's growth to CAPRI's reference of the year, with
+#: --trajectory capri_ref, and the reference's N surplus per ha)
+TRAJECTORY_INPUTS = ("scenarios/capri_ref_{SIMY}/growth.csv", "scenarios/capri_ref_{SIMY}/regional.csv",
+                     "scenarios/capri_ref_{SIMY}/settings.toml", "scenarios/capri_ref_{SIMY}/capri_baseline_surplus_{SIMY}.csv")
+#: files of the year's folder that the builders read and the model does not (CAPRI's manure days, LEVL and MANN per
+#: animal, written by tools/build/build_ammonia_herd_inputs.py, read by build_ammonia_cost_curves.py,
+#: build_ammonia_tech_model.py, build_buffer_strip_options.py and others)
+BUILDER_ONLY = ("abatement/ammonia/capri_mann_days_{SIMY}.csv",)
+
+
+def missing_sim_year_inputs(year: int, root=None, base_year=None, baseline=None, trajectory: bool = True) -> List[Path]:
+    """The inputs of SIM_YEAR_INPUTS (and TRAJECTORY_INPUTS with trajectory) missing for `year`."""
+    from capri_mod.data.inputs import REPO_DATA, sim_name, year_dir
+    root = Path(root) if root else REPO_DATA
+    yd = year_dir(root, int(year), base_year, baseline)
+    miss = [yd / sim_name(f, year) for f in SIM_YEAR_INPUTS if not (yd / sim_name(f, year)).exists()]
+    if trajectory:
+        miss += [root / sim_name(f, year) for f in TRAJECTORY_INPUTS if not (root / sim_name(f, year)).exists()]
+    return miss
+
+
+def check_sim_year_inputs(year: int, root=None, base_year=None, baseline=None, trajectory: bool = True) -> None:
+    """Stop where the simulation year's inputs are not all there (missing_sim_year_inputs), naming them."""
+    miss = missing_sim_year_inputs(year, root, base_year, baseline, trajectory)
+    if miss:
+        head = "\n  ".join(str(p) for p in miss[:40])
+        more = f"\n  ... and {len(miss) - 40} more" if len(miss) > 40 else ""
+        raise FileNotFoundError(f"simulation year {int(year)}: {len(miss)} of its inputs are missing (the builders write "
+                                f"them for that year: KB plans/year2040, step Y2):\n  {head}{more}")

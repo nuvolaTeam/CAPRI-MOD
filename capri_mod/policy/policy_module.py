@@ -27,6 +27,7 @@ Reference: EU Regulation 2021/2115 (CAP Strategic Plans)
            CAPRI Policy Module documentation (Britz & Witzke 2012, Ch. 3)
 """
 
+from capri_mod.data.inputs import sim_name as _sim_name
 import numpy as np
 import pandas as pd
 from dataclasses import dataclass, field
@@ -221,15 +222,15 @@ class DirectPaymentsEngine:
     def __init__(self, scenario: Optional[PolicyScenario] = None, data: Optional[dict] = None):
         self.scenario = scenario or PolicyScenario(name="baseline")
         self.data = data or {}
-        self.ceilings = self.data.get("cap_ceilings_2030")
+        self.ceilings = self.data.get("cap_ceilings_y")
         self._shares = None
 
     def _scheme_shares(self) -> pd.DataFrame:
         """region x scheme: the part of the region's base-year premiums paid under each CAPRI scheme."""
         if self._shares is None:
-            sh = self.data.get("premium_scheme_shares_2030")
+            sh = self.data.get("premium_scheme_shares_y")
             if sh is None:
-                raise ValueError("no CAPRI premium split by scheme (premium_scheme_shares_2030.csv, "
+                raise ValueError(f"no CAPRI premium split by scheme ({_sim_name('premium_scheme_shares_{SIMY}.csv')}, "
                                  "tools/build/build_cap_ceilings_2030.py)")
             prem, areas = self.data.get("cap_premium"), self.data.get("areas")
             lpc, herds = self.data.get("livestock_premium_coef"), self.data.get("animal_numbers")
@@ -287,7 +288,7 @@ class DirectPaymentsEngine:
         payments are CAPRI's 2017 premiums on the model's land, so the comparison is between years."""
         from capri_mod.data.definitions import capri_ms
         if self.ceilings is None:
-            raise ValueError("no CAPRI CAP budgets (cap_ceilings_2030.csv, tools/build/build_cap_ceilings_2030.py)")
+            raise ValueError(f"no CAPRI CAP budgets ({_sim_name('cap_ceilings_{SIMY}.csv')}, tools/build/build_cap_ceilings_2030.py)")
         sim = regional_payments["total_payments"].groupby([capri_ms(r) for r in regional_payments.index]).sum() / 1000.0
         env = self.ceilings["DPTOTAL"].reindex(sim.index)
         budget = pd.DataFrame({"simulated_EUR_million": sim, "envelope_EUR_million": env})
@@ -384,10 +385,10 @@ class PolicyModule:
                "DPRD_N2K": float(sc.n2k_budget_change or 0.0)}
         if not any(chg.values()):
             return out
-        sh = self.data.get("premium_scheme_shares_2030")
+        sh = self.data.get("premium_scheme_shares_y")
         if sh is None:
             raise ValueError("Pillar II budget changes need CAPRI's premium split by scheme "
-                             "(premium_scheme_shares_2030.csv, tools/build/build_cap_ceilings_2030.py)")
+                             f"({_sim_name('premium_scheme_shares_{SIMY}.csv')}, tools/build/build_cap_ceilings_2030.py)")
         f = 1.0 + sum(c * sh[k] for k, c in chg.items() if c)
         for r, a, v in zip(sh["region"], sh["activity"], f):
             if v != 1.0:

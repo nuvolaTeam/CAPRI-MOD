@@ -80,7 +80,7 @@ def test_run_overrides_and_command_are_checked():
     errs = T.check_overrides({"outer_loop.max_outer_iter": "x", "no.such": 1})
     assert len(errs) == 2
     cmd = T.run_command("ctax80", Path("out.pkl"), Path("scen"), "DE110000", {"outer_loop.max_outer_iter": 30})
-    assert cmd[1].endswith("tools/run/run_f2f_2030.py") and cmd[3:5] == ["--scenario", "ctax80"]
+    assert cmd[1].endswith("tools/run/run_f2f.py") and cmd[3:5] == ["--scenario", "ctax80"]
     assert ["--set", "outer_loop.max_outer_iter=30"] == cmd[-2:]
 
 

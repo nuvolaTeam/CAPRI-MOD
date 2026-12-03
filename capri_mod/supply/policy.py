@@ -430,12 +430,12 @@ class PolicyBlock:
         v = t.at[activity, col]
         return float(v) if pd.notna(v) else None
 
-    def _input_row_2030(self, activity: str, col: str) -> Optional[float]:
+    def _input_row_y(self, activity: str, col: str) -> Optional[float]:
         """CAPRI's simulation-year coefficient of this region and activity at the 2030 market year
         (data.input_coefs_2030, tools/build/build_input_coefs_2030.py: DATA(BAS) x (1 - f + f G) before TF_I, at the
         member state's UVAP(2030)), in the model's money; the factor columns (yield_growth, inpo_yield_factor) as they
         are. None outside the 2030 market year or where CAPRI has none (the caller takes the 2017 row)."""
-        t = getattr(self.data, "input_coefs_2030", None)
+        t = getattr(self.data, "input_coefs_y", None)
         sim = getattr(self.data, "sim_year", None)
         if t is None or sim is None or activity not in t.index or col not in t.columns:
             return None
@@ -462,7 +462,7 @@ class PolicyBlock:
         """The cost row the Green Deal's input changes and the yields' input update act on: CAPRI's simulation-year
         coefficient at the 2030 market year (_input_row_2030, register DEP-21), else CAPRI's 2017 coefficient at the
         region's 2017 unit value (_input_row)."""
-        v = self._input_row_2030(activity, col)
+        v = self._input_row_y(activity, col)
         return v if v is not None else self._input_row(activity, col)
 
     def _greendeal_tech_progress(self) -> float:
@@ -530,7 +530,7 @@ class PolicyBlock:
                 elif sh is not None and pc_inpo != 0.0:
                     # the INPO coefficient's yield-growth part at the 2030 market year (define_inputs.gms l. 107-112;
                     # the per-head basis is the model's, DEP-13)
-                    yf = self._input_row_2030(a, "inpo_yield_factor") or 1.0
+                    yf = self._input_row_y(a, "inpo_yield_factor") or 1.0
                     d = delta(sh * self._animal_cost_per_head(a) * yf, 0.0, pc_inpo)
                 if d:
                     # the change per head of the animal's average, in either form; its split columns move heads

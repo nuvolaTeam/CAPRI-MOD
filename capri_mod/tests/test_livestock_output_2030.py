@@ -45,7 +45,7 @@ def test_the_outputs_per_head_take_capris_2030_and_the_values_follow():
     pvc = pd.DataFrame({"DCOW": [3100.0, 2640.0]}, index=["R1", "R2"])
     rev = pd.DataFrame({"DCOW": [2900.0, 2500.0]}, index=["R1", "R2"])
     ov = pd.DataFrame({"DCOW": [3500.0, 3000.0]}, index=["R1", "R2"])
-    data = {"livestock_output_by_product_coef_2030": t,
+    data = {"livestock_output_by_product_coef_y": t,
             "livestock_product_value_coef": pvc, "livestock_revenue_coef": rev, "livestock_output_value_coef": ov}
     ProjectionModule.SUPBAL_outputsPerHead_Y(data, 2030, bp, pv)
     assert bp.at["R1", "DCOW.BEEF"] == pytest.approx(0.11) and bp.at["R2", "DCOW.COMI"] == pytest.approx(6.0)

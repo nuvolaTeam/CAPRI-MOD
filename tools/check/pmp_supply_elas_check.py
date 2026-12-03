@@ -78,7 +78,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=None)
     a = ap.parse_args()
     prods = a.products.split(",")
-    tab = pd.DataFrame({"capri2030": model_elas("capri2030", a.ms, prods, a.shock),
+    tab = pd.DataFrame({"capri": model_elas("capri", a.ms, prods, a.shock),
                         "CAPRI 2020": capri_elas(a.ms, prods)})
     print(f"{a.ms}: own-price supply elasticities of the crops (production), model at its 2030 baseline vs CAPRI's 2020")
     print(tab.round(2).to_string())

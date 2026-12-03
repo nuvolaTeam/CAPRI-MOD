@@ -1,4 +1,4 @@
-"""Compare 2030 Farm-to-Fork runs saved by tools/run/run_f2f_2030.py (and CAPRI's results).
+"""Compare 2030 Farm-to-Fork runs saved by tools/run/run_f2f.py (and CAPRI's results).
 
 Twenty indicators from JRC121368 (prices, herds, production, nitrogen surplus, N2O, CH4,
 GHG) plus ammonia, for one or two runs; --capri adds CAPRI's figures and the mean absolute
@@ -98,7 +98,7 @@ def main():
         if len(res) == 2:
             row += f" {vals[1] - vals[0]:+8.1f}"
         print(f"{k:16s} {row}")
-    # a run on a subset of regional units (run_f2f_2030.py --regions): its indicators cover two sets of units
+    # a run on a subset of regional units (run_f2f.py --regions): its indicators cover two sets of units
     # (KNOWN_ISSUES K83)
     for i, o in enumerate(objs):
         sub = [r for r in str(((o.get("meta") or {}).get("options") or {}).get("regions") or "").split(",") if r]

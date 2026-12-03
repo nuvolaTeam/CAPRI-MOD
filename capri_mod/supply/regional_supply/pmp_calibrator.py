@@ -182,7 +182,7 @@ class PMPCalibrator:
         # documentation sect. 7.3, tools/check/pmp_cross_term_check.py): with "none" CAPRI's terms enter diagonal only.
         mode = str(getattr(type(self), "CROSS_TERMS", "capri"))
 
-        # CAPRI's own PMP matrix of the crops at its 2030 baseline calibration (pmp_source "capri2030", K61): technology
+        # CAPRI's own PMP matrix of the crops at its 2030 baseline calibration (pmp_source "capri", K61): technology
         # terms and the crop groups' terms on the groups' levels (QUADRA_ / GRPLEVL_), collapsed to the model's activities
         # and territory (tools/build/build_pmp_capri_2030.py). It replaces the elasticity-calibrated block of the crops it
         # covers, cross terms included; activities it does not cover (animals, crops CAPRI has no terms for in the

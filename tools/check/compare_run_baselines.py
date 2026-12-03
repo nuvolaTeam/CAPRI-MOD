@@ -1,4 +1,4 @@
-"""Two runs' baselines compared (tools/run/run_f2f_2030.py pickles or stored runs): the regional activity levels, the
+"""Two runs' baselines compared (tools/run/run_f2f.py pickles or stored runs): the regional activity levels, the
 EU's activity, output and production totals and the baseline market's EU prices, each as the largest relative
 difference. The use: a setting that should leave the baseline unchanged, here CAPRI's pesticide module with its
 applications exogenous (supply.pest_disagg "agg5" against "none"; PESTICIDE_P4_PLAN.md P7 in the developer notes):

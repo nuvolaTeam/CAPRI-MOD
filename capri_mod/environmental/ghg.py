@@ -5,6 +5,7 @@ docs/dev/ARCHITECTURE_REFACTOR.md); the module-level names they use are environm
 module once environmental_module is loaded (capri_mod.utils.mixins.inject_names); the annotations are not evaluated.
 """
 from __future__ import annotations
+from capri_mod.data.inputs import sim_name as _sim_name
 from capri_mod import statekit as _est
 from capri_mod.params import param
 from capri_mod.units import M_N2O, M_N2O_N   # the state objects' helpers
@@ -29,7 +30,7 @@ class GHGBlock:
         if region not in c:
             t = self.data.get("manure_housing_losses") if hasattr(self, "data") else None
             if t is None:
-                raise RuntimeError("no CAPRI manure housing losses (manure_housing_losses_2030.csv)")
+                raise RuntimeError(f"no CAPRI manure housing losses ({_sim_name('manure_housing_losses_{SIMY}.csv')})")
             if region not in t.index:
                 c[region] = {}
             else:
@@ -77,7 +78,7 @@ class GHGBlock:
         if region not in c:
             t = self.data.get("manure_gas_shares_ref") if hasattr(self, "data") else None
             if t is None:
-                raise RuntimeError("no CAPRI reference manure gas shares (manure_gas_shares_ref_2030.csv)")
+                raise RuntimeError(f"no CAPRI reference manure gas shares ({_sim_name('manure_gas_shares_ref_{SIMY}.csv')})")
             ef5 = param("EF5_LEACHING_N2O")
             out = {}
             rows = t.loc[[region]] if region in t.index else t.iloc[0:0]
@@ -164,10 +165,10 @@ class GHGBlock:
         from capri_mod.supply.equations.supply_model.n2o import N2OREGIO_factor
         t = self.data.get("crop_residue_use") if hasattr(self, "data") else None
         if t is None:
-            raise RuntimeError("no CAPRI crop residue use shares (crop_residue_use_2030.csv)")
+            raise RuntimeError(f"no CAPRI crop residue use shares ({_sim_name('crop_residue_use_{SIMY}.csv')})")
         ms = capri_ms(region)
         if ms not in t.index:
-            raise RuntimeError(f"crop_residue_use_2030.csv: no row for {ms} ({region})")
+            raise RuntimeError(f"{_sim_name('crop_residue_use_{SIMY}.csv')}: no row for {ms} ({region})")
         r = t.loc[ms]
         return N2OREGIO_factor(float(r["crbu"]), float(r["crfu"]), float(r["crfe"]))
 
@@ -326,9 +327,10 @@ class GHGBlock:
     def _enteric_factors(self) -> dict:
         """{animal: {"ym": Ym, "ge": {key: {feed: GE Mcal/kg DM, ...}}, "ge_m": {region: {member: {feed: GE}}}}}: the
         cattle's gross energy per kg of dry matter of each feed group (CAPRI's p_emisFeed(r, act, "T", FEED, "GE"),
-        envind/gases.gms l. 367-376). In a 2030 run (the run's market year) CAPRI's own 2030 values per region, model
-        animal and CAPRI activity (capri_data/baselines/capri_greendeal_ref/1730/environment/
-        enteric_feed_factors_2030.csv, tools/build/build_enteric_feed_factors_2030.py; KNOWN_ISSUES K245), the key the
+        envind/gases.gms l. 367-376). In a run at the simulation year (the run's market year) CAPRI's own values of
+        that year per region, model animal and CAPRI activity (enteric_feed_factors_<SIMY>.csv; at 2030
+        capri_data/baselines/capri_greendeal_ref/1730/environment/enteric_feed_factors_2030.csv,
+        tools/build/build_enteric_feed_factors_2030.py; KNOWN_ISSUES K245), the key the
         region, a feed without CAPRI's GE counting no CH4 as in CAPRI (no "_mean"); else the base year's table per
         country (capri_data/2017/environment/enteric_feed_factors.csv, tools/build/build_enteric_feed_factors.py), the
         key the member state, a feed without a row at the table's mean ("_mean"). environment.milk_products_ge
@@ -336,18 +338,18 @@ class GHGBlock:
         without a composition (KNOWN_ISSUES K247); "capri" CAPRI's own."""
         cls = type(self)
         yr = getattr(_inputs.current(), "market_year", None)
-        key = "2030" if yr is not None and int(yr) == 2030 else "base"
+        key = f"y{int(yr)}" if _inputs.at_sim_year(yr) else "base"   # the simulation year's table, else the base year's
         from capri_mod.settings import current as _settings_now
         col = ("ge_similar_products_mcal_per_kg_dm" if str(_settings_now().get("environment.milk_products_ge"))
                == "similar_products" else "ge_mcal_per_kg_dm")             # K247: FMIL with the default products
-        key = f"{key}:{col}" if key == "2030" else key
+        key = f"{key}:{col}" if key != "base" else key
         if cls._ENT_CACHE is None or not isinstance(cls._ENT_CACHE, dict) or "_by_year" not in cls._ENT_CACHE:
             cls._ENT_CACHE = {"_by_year": {}}
         byy = cls._ENT_CACHE["_by_year"]
         if key not in byy:
             out = {}
-            if key.startswith("2030"):
-                for r in _inputs.current().rows("enteric_feed_factors_2030.csv", "environment"):
+            if key != "base":
+                for r in _inputs.current().rows(_sim_name("enteric_feed_factors_{SIMY}.csv"), "environment"):
                     d = out.setdefault(r["animal"], {"ym": float(r["ym"]), "ge": {}, "ge_m": {}})
                     if r["member"]:
                         d["ge_m"].setdefault(r["region"], {}).setdefault(r["member"], {})[r["feed"]] = float(r[col])

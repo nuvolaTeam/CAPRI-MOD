@@ -16,7 +16,7 @@ def _model(last_pest):
     ci = pd.DataFrame({"PLAP": [120.0], "INPO": [80.0]}, index=["SWHE"])
     return SimpleNamespace(
         res=SimpleNamespace(last_pest=last_pest),
-        data=SimpleNamespace(crop_inputs_2030=ci, sim_year=2030),
+        data=SimpleNamespace(crop_inputs_y=ci, sim_year=2030),
         ev=SimpleNamespace(nr_items={"SWHE": [("I", "PLAP", 4.0, None, None), ("I", "INPO", 2.0, None, None),
                                               ("O", "SWHE", -10.0, -5.0, 200.0)]},
                            mix_parts={"SWHE": {"I": {"PLAP": 6.0, "INPO": 1.0}}}),
@@ -48,7 +48,7 @@ def test_plap_out_of_a_crop_without_module_terms():
     # data has it taken out with no aggregate in its place
     lp = {("SWHE", "T1"): {"x": 100.0, "y": 1.0, "R": 1000.0, "appl": {"PESTOF": 1.0}, "price": {"PESTOF": 10.0}}}
     m = _model(lp)
-    m.data.crop_inputs_2030 = pd.DataFrame({"PLAP": [120.0, 50.0], "INPO": [80.0, 5.0]}, index=["SWHE", "FLOW"])
+    m.data.crop_inputs_y = pd.DataFrame({"PLAP": [120.0, 50.0], "INPO": [80.0, 5.0]}, index=["SWHE", "FLOW"])
     t = pesticide_terms(m)
     assert set(t) == {"SWHE", "FLOW"}
     f = t["FLOW"]

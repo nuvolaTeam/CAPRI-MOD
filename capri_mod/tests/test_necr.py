@@ -26,7 +26,7 @@ def test_the_year_data_carry_capris_2030_level_and_output():
     assert t.at["DK000000", "yield"] == pytest.approx(0.24999287726574582, rel=1e-12)
     areas = pd.DataFrame({"OCRO": [1.0, 2.0]}, index=["DK000000", "AT130000"])
     yields = pd.DataFrame({"OCRO": [3.5, 3.0]}, index=["DK000000", "AT130000"])
-    data = {"necr_2030": t, "areas": areas.copy(), "yields": yields.copy()}
+    data = {"necr_y": t, "areas": areas.copy(), "yields": yields.copy()}
     ProjectionModule.DATA_NECR_Y(data, 2017)
     assert "NECR" not in data["areas"].columns
     ProjectionModule.DATA_NECR_Y(data, 2030)
@@ -79,10 +79,10 @@ def test_necr_inputs_at_the_year_are_its_fertilisers_need():
     from types import SimpleNamespace
     from capri_mod.fert.npk import NPKData
     from capri_mod.income.income_module import IncomeDistributionModule as I
-    data = SimpleNamespace(input_coefs_2030=pd.DataFrame(index=["SWHE"]), sim_year=2030,
+    data = SimpleNamespace(input_coefs_y=pd.DataFrame(index=["SWHE"]), sim_year=2030,
                            variable_costs=pd.Series({"SWHE": 1445.6, "PULS": 830.7}))
     m = SimpleNamespace(data=data, net_revenues=pd.Series({"SWHE": 1.0, "PULS": 1.0, "NECR": 1.0}),
-                        _input_row_2030=lambda a, col: 1000.0 if a == "SWHE" else None,
+                        _input_row_y=lambda a, col: 1000.0 if a == "SWHE" else None,
                         _greendeal_tech_progress=lambda: 1.0)
     out = I.crop_toin_y("DK000000", m)
     v = _npk_value("DK000000", NPKData.get())

@@ -5,7 +5,7 @@ versions (JRC's 2020 CAPRI, base 2012, OECD-FAO 2017-2026 baseline; our star 3.0
 Green Deal reference of the version we have (res_2_1730greendeal_refdefaulta; capri_data/validation) has no
 version gap: with no policy shock the model should land on it, and what it misses is the model's own doing.
 
-Compared, EU27, model baseline of a run saved by tools/run/run_f2f_2030.py against CAPRI's reference:
+Compared, EU27, model baseline of a run saved by tools/run/run_f2f.py against CAPRI's reference:
   activity levels  (1000 ha / 1000 heads)   capri_eu27_levels_2030_ref.csv (EU27yr19 LEVL, extracted from
                                             markmarket_greendeal_1730et_base_1717); laying hens: CAPRI counts
                                             1000s of the model's unit; fattened pigs and broilers are left out
@@ -220,7 +220,7 @@ def main():
     a = ap.parse_args()
     o = load_run(a.run)
     if not o.get("base_market"):
-        raise SystemExit("run has no base_market block: re-run tools/run/run_f2f_2030.py")
+        raise SystemExit("run has no base_market block: re-run tools/run/run_f2f.py")
     out = rows(o)
     print(f"{'block':17s} {'model':6s} {'CAPRI':22s} {'model':>11s} {'CAPRI':>11s} {'dev %':>8s}")
     blocks = {}

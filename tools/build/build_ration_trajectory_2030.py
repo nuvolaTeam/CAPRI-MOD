@@ -433,7 +433,8 @@ def main():
     sys.path.insert(0, str(ROOT))
     from capri_mod.projection.trajectory import BaselineTrajectory
     from capri_mod.projection.projection_module import RATION_FACTOR_TRAJECTORY      # the projection's guard (K244)
-    traj = BaselineTrajectory.from_file(ROOT / "capri_data" / "scenarios" / RATION_FACTOR_TRAJECTORY)   # herds' growth
+    from capri_mod.data.inputs import sim_name
+    traj = BaselineTrajectory.from_file(ROOT / "capri_data" / "scenarios" / sim_name(RATION_FACTOR_TRAJECTORY, 2030))   # herds' growth
     # the herds' growth on the model's own herds (its animal names: CAPRI's HEIF is the model's HFRS)
     from capri_mod.data.loaders import load_regional_animal_numbers
     rows = ration_rows(data, groups, load_regional_animal_numbers(ROOT / "capri_data"), C2M, FEEDS, national, traj)

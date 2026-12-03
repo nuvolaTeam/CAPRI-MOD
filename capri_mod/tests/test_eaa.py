@@ -21,8 +21,8 @@ def _region():
         output_items={"SWHE": [("SWHE", 6000.0, 150.0, 900.0)],
                       "DCOW": [("MILK", None, None, 2500.0), ("BEEF", None, None, 300.0), ("OTHER_O", None, None, 200.0)],
                       "BULF": [("BEEF", None, None, 1500.0)]},
-        data=SimpleNamespace(variable_costs=pd.Series({"SWHE": 500.0}), sim_year=None, crop_inputs_2030=None,
-                             input_coefs_2030=None,
+        data=SimpleNamespace(variable_costs=pd.Series({"SWHE": 500.0}), sim_year=None, crop_inputs_y=None,
+                             input_coefs_y=None,
                              livestock_input_cost=pd.DataFrame({"ELEC": [50.0, float("nan")], "FEED": [800.0, 400.0],
                                                                 "INPO": [100.0, 50.0], "YOUNG": [150.0, float("nan")]},
                                                                index=["DCOW", "BULF"])),
@@ -95,7 +95,7 @@ def test_the_gross_account_at_the_years_coefficients(monkeypatch):
     monkeypatch.setattr(I, "crop_toin_y", staticmethod(lambda region, m_: {"SWHE": (500.0, toin_y)}))
     monkeypatch.setattr(eaa, "_crop_npk_parts", lambda region, m_, toin: {"SWHE": dict(npk)})
     m.data.sim_year = 2030
-    m.data.crop_inputs_2030 = pd.DataFrame(items, index=["SWHE"])
+    m.data.crop_inputs_y = pd.DataFrame(items, index=["SWHE"])
     m._greendeal_tech_progress = lambda: tf
     ip["MGVA_act"]["SWHE"] = 540.0 - (toin_y - 500.0)
     ip["MGVA"] -= (toin_y - 500.0) * 100

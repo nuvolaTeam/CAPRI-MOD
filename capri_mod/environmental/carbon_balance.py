@@ -14,6 +14,7 @@ capri_greendeal_ref/1730/environment/crop_residues_2030.csv), the dry matter and
 """
 from __future__ import annotations
 
+from capri_mod.data.inputs import sim_name as _sim_name
 from dataclasses import dataclass
 from typing import Dict, Mapping, Tuple
 
@@ -63,12 +64,12 @@ class CarbonData:
         for r in rd("carbon_balance_capreg_2017.csv", "environment").itertuples(index=False):
             capreg.setdefault(r.region, {})[r.item] = float(r.value)
         residues: Dict[str, Dict[str, Tuple[float, float]]] = {}
-        for r in rd("crop_residues_2030.csv", "environment").itertuples(index=False):
+        for r in rd(_sim_name("crop_residues_{SIMY}.csv"), "environment").itertuples(index=False):
             residues.setdefault(r.region, {})[r.activity] = (float(r.crag_kg_dm_ha), float(r.crbg_kg_dm_ha))
         dm_energy = {(r.region, r.row): (float(r.drma), float(r.enne))
-                     for r in rd("carbon_dm_energy_2030.csv", "environment").itertuples(index=False)}
+                     for r in rd(_sim_name("carbon_dm_energy_{SIMY}.csv"), "environment").itertuples(index=False)}
         nemi = {(r.region, r.maact, r.item, r.system): float(r.value)
-                for r in rd("manure_n_shares_2030.csv", "environment").itertuples(index=False)}
+                for r in rd(_sim_name("manure_n_shares_{SIMY}.csv"), "environment").itertuples(index=False)}
         up = lambda xs: tuple(str(x).upper() for x in xs)  # noqa: E731
         return cls(share=share, cont=cont, yani=yani, slopes=slopes, options=options, capreg=capreg,
                    residues=residues, dm_energy=dm_energy, nemi=nemi,

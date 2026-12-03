@@ -2,7 +2,7 @@
 in capri_data/codes/results_items.csv, the reference stored once in the Delta store, each run under the SHA-256 of
 its results and definition, the pickle's blocks rebuilt.
 
-The run script checks every run's table against its pickle (tools/run/run_f2f_2030.py: "identical to the pickle's
+The run script checks every run's table against its pickle (tools/run/run_f2f.py: "identical to the pickle's
 blocks"); these tests check the mechanics on a small set of results in the shape of the model's."""
 from __future__ import annotations
 

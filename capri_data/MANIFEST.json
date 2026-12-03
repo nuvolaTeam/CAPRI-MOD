@@ -3933,7 +3933,7 @@
     "nature": "capri",
     "builder": "build_livestock_units"
    },
-   "catalogue_note": "reporting only: weights of the animal options' adoption shares (results['adoption_lu'], tools/run/run_f2f_2030.py); 319 of 2724 values from the member-state row; HFRS's large values (median 5.05) follow capri_level_ratio's heifer ratio (not re-checked)"
+   "catalogue_note": "reporting only: weights of the animal options' adoption shares (results['adoption_lu'], tools/run/run_f2f.py); 319 of 2724 values from the member-state row; HFRS's large values (median 5.05) follow capri_level_ratio's heifer ratio (not re-checked)"
   },
   "capri_data/2017/supply/mineral_n_price.csv": {
    "description": "CAPRI's 2017 unit value of mineral N fertiliser per country (res_17* national UVAG of NITF); read only with use_fert_allocation (off by default). No builder in the repository",

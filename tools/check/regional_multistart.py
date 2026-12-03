@@ -6,7 +6,7 @@ the run's last iteration. This tool solves that problem with IPOPT from the run'
 levels other runs ended at (their act_regional), and prints each start's status, objective and the activities that
 differ. The lowest objective is the better local optimum of that problem (the regional model minimises).
 
-    CAPRI_NLP_DUMP=DUMP_DIR python tools/run/run_f2f_2030.py OUT.pkl      (the run whose last problem is taken)
+    CAPRI_NLP_DUMP=DUMP_DIR python tools/run/run_f2f.py OUT.pkl      (the run whose last problem is taken)
     python tools/check/regional_multistart.py DUMP_DIR FR820000 r194_f2f_gate9.pkl r196_f2f_gate10.pkl [--tol 1e-10]
 
 Diagnostic only: the run's results are not changed by the dump.

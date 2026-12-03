@@ -5,6 +5,7 @@ docs/dev/ARCHITECTURE_REFACTOR.md); the module-level names they use are environm
 module once environmental_module is loaded (capri_mod.utils.mixins.inject_names); the annotations are not evaluated.
 """
 from __future__ import annotations
+from capri_mod.data.inputs import sim_name as _sim_name
 from capri_mod import statekit as _est   # the state objects' helpers
 from capri_mod.data.definitions import capri_ms  # noqa: E402  (TUR for Turkey's units)
 from capri_mod.settings import current as _settings
@@ -106,7 +107,7 @@ class PhosphorusBlock:
             yields = yields.to_dict()
         cr = self._p_capri_region(region)
         if cr is None:
-            raise RuntimeError(f"no CAPRI fertilisation data for {region} (fert_dist_priors_2030.csv)")
+            raise RuntimeError(f"no CAPRI fertilisation data for {region} ({_sim_name('fert_dist_priors_{SIMY}.csv')})")
         D, C = NPKData.get(), _pb.PCropCoefs.get()
         y0 = self._cached_row("yields", region) or {}
         # CAPRI's in-solve yield factors (the technology mix, the pesticide module's; SupplyResult.insolve_yield): x (1 +

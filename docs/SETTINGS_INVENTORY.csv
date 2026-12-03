@@ -121,7 +121,7 @@ S130,RegionalSupplyModel.nlp_n_relax (hidden),capri_mod/supply/supply_module.py:
 S131,price-response safety rail,capri_mod/supply/supply_module.py:6081,numeric_constant,"0.3, x4, [0.5,6.0]",param_csv,,,no,unsourced; QP path without surplus row,
 S132,SupplyModule default elasticity 0.25,capri_mod/supply/supply_module.py:6375,numeric_constant,0.25,param_csv,,,no,unsourced fallback,
 S133,_MS_ALIAS,capri_mod/supply/supply_module.py:6292,table,"GR->EL, UK->UK",mapping_csv,,,yes,,
-S134,SupplyModule.pmp_source,capri_mod/supply/supply_module.py:6333,switch,capri2030,toml:supply,supply.pmp_source,"p_pmpQuadTechn, p_pmpQuadPact (K61)",yes: project lead decision 22 Oct 2026,"values capri2030 or recipe; 'elasticity' removed 28 Oct 2026 (the supply audit's finding S13 (ARCHITECTURE_REFACTOR.md section 5.2)); getattr fallbacks capri2030",
+S134,SupplyModule.pmp_source,capri_mod/supply/supply_module.py:6333,switch,capri,toml:supply,supply.pmp_source,"p_pmpQuadTechn, p_pmpQuadPact (K61)",yes: project lead decision 22 Oct 2026,"values capri or recipe (capri2030 until 4 December 2026: the terms of CAPRI's calibration at the simulation year, projection.sim_year; the market Hessian's cache key keeps capri<SIMY>); 'elasticity' removed 28 Oct 2026 (the supply audit's finding S13 (ARCHITECTURE_REFACTOR.md section 5.2)); getattr fallbacks capri",
 S135,SupplyModule.pmp_capri_parts,capri_mod/supply/supply_module.py:6336,switch,all four,toml:supply,supply.pmp_capri_parts,,yes,cli --pmp-parts sets CLASS attr,
 S136,RegionalSupplyModel.__init__ use_share_term,capri_mod/supply/supply_module.py:2025,switch,True,toml:supply,supply.pmp_share_term,CAPRI PMP share term (SHARE_COEF),partial,SupplyModule passes use_capri_elasticities (:6514),
 S137,SupplyModule.__init__ use_capri_elasticities,capri_mod/supply/supply_module.py:6362,switch,True,toml:supply,supply.use_capri_elasticities,,n/a,,removed 27 Oct 2026: earlier CAPRI-mod alternative never run; CAPRI's form kept
@@ -203,7 +203,7 @@ S213,fert efficiency fallback 1.2,capri_mod/fert/fert_module.py:154,numeric_cons
 S214,per_crop_rates max_plausible,capri_mod/fert/fert_module.py:158,numeric_constant,500 kg/ha,keep_code,,,no,unsourced data guard,
 S215,inner fert SOURCES / PERM_NGRP,capri_mod/fert/inner_fert_dist.py:42,code_list,MINE EXCR CRES; GRAS PERM,mapping_csv,,PERM_NGRP,yes,duplicated in fert/npk.py:23-24,
 S216,beta_regulation accuracy / mode share,capri_mod/fert/inner_fert_dist.py:53,numeric_constant,"0.25, 0.75",param_csv,,set_fert_priors.gms generic 'f2f' regulation,yes: CAPRI (cited),"same literals at supply_module.py:1086,1133,2651 and inner_fert_dist.py:392",
-S217,SIM_YEAR,capri_mod/fert/inner_fert_dist.py:63,switch,2030,toml:projection,projection.sim_year,%SIMY%,yes,hard-coded year; must follow the projection year,
+S217,SIM_YEAR,capri_mod/data/inputs.py sim_year,switch,2030,toml:projection,projection.sim_year,%SIMY%,yes,"the run's simulation year (4 December 2026, the year as a parameter: every input of the year by its name _<SIMY>, capri_mod/data/sim_year_inputs.py, the runner's --year; before, the fertiliser caps' exemptions only)",
 S218,inner fert solve tol / max_iter,capri_mod/fert/inner_fert_dist.py:350,tolerance,1e-9 / 100,toml:fertiliser,"fertiliser.fd_tol, fd_max_iter",,n/a,,
 S219,fert/npk ENDO_MAN_AV_SLOPE,capri_mod/fert/npk.py:27,numeric_constant,"N -0.0015, P 0, K 0",param_csv,,fert/endoManAvail.gms:61-65 [v],yes,duplicate of environmental_module.py:392,
 S220,EF5,capri_mod/supply/n_leaching.py:38,numeric_constant,0.0075,param_csv,,GHGEFS (envind/create_rawdat_gascoeff_gdx.gms l.713),yes: module docstring,IPCC 2006 EF5,
@@ -296,48 +296,48 @@ S309,cap_2023_2027_scenario,capri_mod/scenarios/scenarios.py:98,scenario_preset,
 S310,set_aside_10_scenario,capri_mod/scenarios/scenarios.py:112,scenario_preset,set-aside 0.10,scenario_file,,scen/set_aside/set_aside_10.gms (SETR 10) [v],yes,,removed 3 November 2026 (not CAPRI's rule)
 S311,wto_falconer_scenario,capri_mod/scenarios/scenarios.py:124,scenario_preset,"per-commodity cuts, TRQ",scenario_file,,"scen/trade_policies/WTO/falconer.gms (defines a tiered formula, not these cuts)",partial,per-commodity values unsourced,
 S312,n_limits_scenario,capri_mod/scenarios/scenarios.py:144,scenario_preset,"nitrate limit -20, AECS +20",scenario_file,,scen/NLimits/sur_nlimits.gms (sets p_nMinLimit by group; not -20 kg/ha),partial,proxy,"removed (the preset earlier; its nitrate_limit instrument retired 27 Oct 2026, K33)"
-S313,carbon_tax_scenario,capri_mod/scenarios/scenarios.py:158,scenario_preset,100 EUR/t (run tool: 50),scenario_file,,pol_input/ecampa/carbtax50_endotech_set14td.gms [v file],yes,"default 100 here, run tool uses 50 (run_f2f_2030.py:199)",
+S313,carbon_tax_scenario,capri_mod/scenarios/scenarios.py:158,scenario_preset,100 EUR/t (run tool: 50),scenario_file,,pol_input/ecampa/carbtax50_endotech_set14td.gms [v file],yes,"default 100 here, run tool uses 50 (run_f2f.py:199)",
 S314,green_deal_f2f_scenario,capri_mod/scenarios/scenarios.py:184,scenario_preset,"set-aside 0.10, N -30, organic rate +50",scenario_file,,,partial: self-declared proxy,superseded by greendeal.farm_to_fork_scenario; registered as GREEN_DEAL_F2F,
-S315,out (positional),tools/run/run_f2f_2030.py:34,cli_flag,,cli,,,n/a,output pickle path; CLI only,
-S318,--nitrate,tools/run/run_f2f_2030.py:37,cli_flag,,cli,supply.use_nitrate_in_ration=true,,n/a,,removed 27 Oct 2026: use --set
-S319,--surplus-per-ha,tools/run/run_f2f_2030.py:40,cli_flag,,cli,supply.surplus_per_current_ha=true,,n/a,no-op (default); duplicate of --surplus-current-ha,removed 27 Oct 2026: use --set
-S320,--land-no-slack,tools/run/run_f2f_2030.py:41,cli_flag,,cli,supply.land_no_slack=true,,n/a,no-op (default),removed 27 Oct 2026: use --set
-S321,--young-animals,tools/run/run_f2f_2030.py:42,cli_flag,,cli,young_animals.enabled=true,,n/a,no-op (default),removed 27 Oct 2026: use --set
-S322,--no-young-animals,tools/run/run_f2f_2030.py:43,cli_flag,,cli,young_animals.enabled=false,,n/a,,removed 27 Oct 2026: use --set
-S323,--surplus-current-ha,tools/run/run_f2f_2030.py:44,cli_flag,,cli,supply.surplus_per_current_ha=true,,n/a,no-op (default),removed 27 Oct 2026: use --set
-S324,--manure-market,tools/run/run_f2f_2030.py:45,cli_flag,,cli,run.manure_trade=true,,n/a,sets the scenario's manure_trade (overrides scenario),
-S325,--no-land-rules,tools/run/run_f2f_2030.py:46,cli_flag,,cli,supply.land_no_slack=false; supply.surplus_per_current_ha=false,,n/a,,removed 27 Oct 2026: use --set
-S326,--no-manure-techs,tools/run/run_f2f_2030.py:48,cli_flag,,cli,supply.use_manure_techs=false,,n/a,,removed 27 Oct 2026: use --set
-S327,--no-dairy-block,tools/run/run_f2f_2030.py:49,cli_flag,,cli,market.use_dairy_block=false,,n/a,help text says '(the default)' but default is on (stale),removed 27 Oct 2026: use --set
-S328,--dairy-block,tools/run/run_f2f_2030.py:51,cli_flag,,cli,market.use_dairy_block=true,,n/a,no-op (default),removed 27 Oct 2026: use --set
-S329,--endotech,tools/run/run_f2f_2030.py:53,cli_flag,,cli,endotech.* (or preset 'jrc121368'),,n/a,applied to the scenario's endotech,
-S330,--carbon-tax,tools/run/run_f2f_2030.py:57,cli_flag,,cli,scenario carbon_tax,,n/a,scenario override; with --scenario carbontax default 50,
-S331,--scenario,tools/run/run_f2f_2030.py:61,cli_flag,,cli,run.scenario,,n/a,f2f|greendeal|greendeal2030|carbontax,
-S332,--pesticide-rule,tools/run/run_f2f_2030.py:69,cli_flag,,cli,scenario pesticide_rule,,n/a,scenario override,
-S334,--no-manure-market,tools/run/run_f2f_2030.py:75,cli_flag,,cli,run.manure_trade=false,,n/a,scenario override,
-S335,--biofuel-markets,tools/run/run_f2f_2030.py:76,cli_flag,,cli,market.biofuel_markets=true,,n/a,scenario override,
-S336,--biofuel-mandate,tools/run/run_f2f_2030.py:77,cli_flag,,cli,scenario biofuel_mandate,,n/a,scenario shock,
-S337,--no-biofuel-markets,tools/run/run_f2f_2030.py:79,cli_flag,,cli,market.biofuel_markets=false,,n/a,scenario override,
-S338,--surplus-rule,tools/run/run_f2f_2030.py:81,cli_flag,,cli,scenario surplus_rule,,n/a,scenario override,
-S339,--mine-redu,tools/run/run_f2f_2030.py:83,cli_flag,,cli,scenario mineral_redu,,n/a,scenario override; also rewrites scenario name,
-S342,--pmp,tools/run/run_f2f_2030.py:88,cli_flag,,cli,supply.pmp_source,,n/a,sets the CLASS attribute (fresh projected models),removed 27 Oct 2026: use --set
-S343,--pmp-parts,tools/run/run_f2f_2030.py:90,cli_flag,,cli,supply.pmp_capri_parts,,n/a,sets the CLASS attribute,removed 27 Oct 2026: use --set
-S344,--market-nq,tools/run/run_f2f_2030.py:92,cli_flag,,cli,market.market_supply_nq=true,,n/a,,removed 27 Oct 2026: use --set
-S345,--no-market-nq,tools/run/run_f2f_2030.py:94,cli_flag,,cli,market.market_supply_nq=false,,n/a,no-op (default),removed 27 Oct 2026: use --set
-S346,--eu-blocks,tools/run/run_f2f_2030.py:96,cli_flag,,cli,market.eu_blocks=true,,n/a,sets the CLASS attribute,removed 27 Oct 2026: use --set
-S347,--no-gl-demand,tools/run/run_f2f_2030.py:98,cli_flag,,cli,market.food_demand_gl=false,,n/a,"BUG: set on the outer model's market only; not carried to the projected 2030 model, so ineffective",removed 27 Oct 2026: use --set
-S348,--verbose,tools/run/run_f2f_2030.py:100,cli_flag,,cli,diagnostics.trace_outer=true,,n/a,,removed 27 Oct 2026: use --set
-S349,--targets,tools/run/run_f2f_2030.py:101,cli_flag,,cli,scenario greendeal targets,,n/a,"lndscpTarg,orgTarg,pestRedu,mineRedu,surpRedu",
-S350,--capped-regions,tools/run/run_f2f_2030.py:103,cli_flag,,cli,supply.jrc_capped_override,,n/a,,
-S351,--trajectory,tools/run/run_f2f_2030.py:106,cli_flag,,cli,projection.trajectory,,n/a,capri_ref|captrd|file,
-S352,--cattle-member-splits,tools/run/run_f2f_2030.py:109,cli_flag,,cli,supply.use_cattle_member_splits=true,,n/a,"CLASS attribute, before data load",removed 27 Oct 2026: use --set
-S353,--yani-pmp-response,tools/run/run_f2f_2030.py:112,cli_flag,,cli,young_animals.use_exact=false,,n/a,CLASS attribute,removed 27 Oct 2026: use --set
-S354,--base-prices,tools/run/run_f2f_2030.py:114,cli_flag,,cli,projection.capri_prices=false,,n/a,,
-S355,PYTHONHASHSEED re-exec,tools/run/run_f2f_2030.py:17,switch,0,toml:run,run.hash_seed,,yes: Sprint 9n,must be set before interpreter start; stays in the launcher,
-S356,carbontax default 50,tools/run/run_f2f_2030.py:199,scenario_preset,50,scenario_file,,carbtax50_endotech_*.gms,yes,differs from carbon_tax_scenario default 100,
-S357,F2F-with-targets surplus rule switch,tools/run/run_f2f_2030.py:208,scenario_preset,"jrc121368 if surpRedu in (0,50)",scenario_file,,,n/a,scenario-construction logic in the tool,
-S358,trajectory file map,tools/run/run_f2f_2030.py:188,table,"capri_ref, captrd -> json",toml:projection,projection.trajectory,,n/a,,
-S359,CAPRI_DUMP_REGIONS env,tools/run/run_f2f_2030.py:486,switch,unset,toml:diagnostics,diagnostics.dump_regions,,n/a,,
+S315,out (positional),tools/run/run_f2f.py:34,cli_flag,,cli,,,n/a,output pickle path; CLI only,
+S318,--nitrate,tools/run/run_f2f.py:37,cli_flag,,cli,supply.use_nitrate_in_ration=true,,n/a,,removed 27 Oct 2026: use --set
+S319,--surplus-per-ha,tools/run/run_f2f.py:40,cli_flag,,cli,supply.surplus_per_current_ha=true,,n/a,no-op (default); duplicate of --surplus-current-ha,removed 27 Oct 2026: use --set
+S320,--land-no-slack,tools/run/run_f2f.py:41,cli_flag,,cli,supply.land_no_slack=true,,n/a,no-op (default),removed 27 Oct 2026: use --set
+S321,--young-animals,tools/run/run_f2f.py:42,cli_flag,,cli,young_animals.enabled=true,,n/a,no-op (default),removed 27 Oct 2026: use --set
+S322,--no-young-animals,tools/run/run_f2f.py:43,cli_flag,,cli,young_animals.enabled=false,,n/a,,removed 27 Oct 2026: use --set
+S323,--surplus-current-ha,tools/run/run_f2f.py:44,cli_flag,,cli,supply.surplus_per_current_ha=true,,n/a,no-op (default),removed 27 Oct 2026: use --set
+S324,--manure-market,tools/run/run_f2f.py:45,cli_flag,,cli,run.manure_trade=true,,n/a,sets the scenario's manure_trade (overrides scenario),
+S325,--no-land-rules,tools/run/run_f2f.py:46,cli_flag,,cli,supply.land_no_slack=false; supply.surplus_per_current_ha=false,,n/a,,removed 27 Oct 2026: use --set
+S326,--no-manure-techs,tools/run/run_f2f.py:48,cli_flag,,cli,supply.use_manure_techs=false,,n/a,,removed 27 Oct 2026: use --set
+S327,--no-dairy-block,tools/run/run_f2f.py:49,cli_flag,,cli,market.use_dairy_block=false,,n/a,help text says '(the default)' but default is on (stale),removed 27 Oct 2026: use --set
+S328,--dairy-block,tools/run/run_f2f.py:51,cli_flag,,cli,market.use_dairy_block=true,,n/a,no-op (default),removed 27 Oct 2026: use --set
+S329,--endotech,tools/run/run_f2f.py:53,cli_flag,,cli,endotech.* (or preset 'jrc121368'),,n/a,applied to the scenario's endotech,
+S330,--carbon-tax,tools/run/run_f2f.py:57,cli_flag,,cli,scenario carbon_tax,,n/a,scenario override; with --scenario carbontax default 50,
+S331,--scenario,tools/run/run_f2f.py:61,cli_flag,,cli,run.scenario,,n/a,f2f|greendeal|greendeal2030|carbontax,
+S332,--pesticide-rule,tools/run/run_f2f.py:69,cli_flag,,cli,scenario pesticide_rule,,n/a,scenario override,
+S334,--no-manure-market,tools/run/run_f2f.py:75,cli_flag,,cli,run.manure_trade=false,,n/a,scenario override,
+S335,--biofuel-markets,tools/run/run_f2f.py:76,cli_flag,,cli,market.biofuel_markets=true,,n/a,scenario override,
+S336,--biofuel-mandate,tools/run/run_f2f.py:77,cli_flag,,cli,scenario biofuel_mandate,,n/a,scenario shock,
+S337,--no-biofuel-markets,tools/run/run_f2f.py:79,cli_flag,,cli,market.biofuel_markets=false,,n/a,scenario override,
+S338,--surplus-rule,tools/run/run_f2f.py:81,cli_flag,,cli,scenario surplus_rule,,n/a,scenario override,
+S339,--mine-redu,tools/run/run_f2f.py:83,cli_flag,,cli,scenario mineral_redu,,n/a,scenario override; also rewrites scenario name,
+S342,--pmp,tools/run/run_f2f.py:88,cli_flag,,cli,supply.pmp_source,,n/a,sets the CLASS attribute (fresh projected models),removed 27 Oct 2026: use --set
+S343,--pmp-parts,tools/run/run_f2f.py:90,cli_flag,,cli,supply.pmp_capri_parts,,n/a,sets the CLASS attribute,removed 27 Oct 2026: use --set
+S344,--market-nq,tools/run/run_f2f.py:92,cli_flag,,cli,market.market_supply_nq=true,,n/a,,removed 27 Oct 2026: use --set
+S345,--no-market-nq,tools/run/run_f2f.py:94,cli_flag,,cli,market.market_supply_nq=false,,n/a,no-op (default),removed 27 Oct 2026: use --set
+S346,--eu-blocks,tools/run/run_f2f.py:96,cli_flag,,cli,market.eu_blocks=true,,n/a,sets the CLASS attribute,removed 27 Oct 2026: use --set
+S347,--no-gl-demand,tools/run/run_f2f.py:98,cli_flag,,cli,market.food_demand_gl=false,,n/a,"BUG: set on the outer model's market only; not carried to the projected 2030 model, so ineffective",removed 27 Oct 2026: use --set
+S348,--verbose,tools/run/run_f2f.py:100,cli_flag,,cli,diagnostics.trace_outer=true,,n/a,,removed 27 Oct 2026: use --set
+S349,--targets,tools/run/run_f2f.py:101,cli_flag,,cli,scenario greendeal targets,,n/a,"lndscpTarg,orgTarg,pestRedu,mineRedu,surpRedu",
+S350,--capped-regions,tools/run/run_f2f.py:103,cli_flag,,cli,supply.jrc_capped_override,,n/a,,
+S351,--trajectory,tools/run/run_f2f.py:106,cli_flag,,cli,projection.trajectory,,n/a,capri_ref|captrd|file,
+S352,--cattle-member-splits,tools/run/run_f2f.py:109,cli_flag,,cli,supply.use_cattle_member_splits=true,,n/a,"CLASS attribute, before data load",removed 27 Oct 2026: use --set
+S353,--yani-pmp-response,tools/run/run_f2f.py:112,cli_flag,,cli,young_animals.use_exact=false,,n/a,CLASS attribute,removed 27 Oct 2026: use --set
+S354,--base-prices,tools/run/run_f2f.py:114,cli_flag,,cli,projection.capri_prices=false,,n/a,,
+S355,PYTHONHASHSEED re-exec,tools/run/run_f2f.py:17,switch,0,toml:run,run.hash_seed,,yes: Sprint 9n,must be set before interpreter start; stays in the launcher,
+S356,carbontax default 50,tools/run/run_f2f.py:199,scenario_preset,50,scenario_file,,carbtax50_endotech_*.gms,yes,differs from carbon_tax_scenario default 100,
+S357,F2F-with-targets surplus rule switch,tools/run/run_f2f.py:208,scenario_preset,"jrc121368 if surpRedu in (0,50)",scenario_file,,,n/a,scenario-construction logic in the tool,
+S358,trajectory file map,tools/run/run_f2f.py:188,table,"capri_ref, captrd -> json",toml:projection,projection.trajectory,,n/a,,
+S359,CAPRI_DUMP_REGIONS env,tools/run/run_f2f.py:486,switch,unset,toml:diagnostics,diagnostics.dump_regions,,n/a,,
 S360,compare_runs --capri,tools/check/compare_runs.py:81,cli_flag,,cli,,,n/a,reporting flag only; compare_runs has no model settings,
 S361,EF_SOIL_N2O_DIRECT,capri_data/codes/model_parameters.csv:2,numeric_constant,0.01,param_csv,,"IPCC 2006 EF1 as CAPRI envind/gases.gms N2OSYN, N2OCRO","yes: IPCC 2006 EF1 as CAPRI envind/gases.gms N2OSYN, N2OCRO",kind=ipcc; stays; used_in environmental_module,
 S362,EF_SOIL_N2O_INDIRECT,capri_data/codes/model_parameters.csv:3,numeric_constant,0.01,param_csv,,IPCC 2006 EF4 as CAPRI envind/gases.gms N2OAMM (volatilised share 10%),yes: IPCC 2006 EF4 as CAPRI envind/gases.gms N2OAMM (volatilised share 10%),kind=ipcc; stays; used_in environmental_module,

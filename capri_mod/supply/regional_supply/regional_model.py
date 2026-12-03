@@ -356,7 +356,7 @@ class RegionalSupplyModel(NetRevenuesBlock, ConstraintsBlock, SolveBlock, Region
 
     #: EU feed use per cereal, CAPRI 2030 reference (FEDM, kt): the weights of
     #: the feed-cereal price change (other cereals include rye and oats)
-    FEED_CEREAL_MIX = _InputColumn("feed_cereal_mix_2030.csv", "feed", "fedm_kt")
+    FEED_CEREAL_MIX = _InputColumn("feed_cereal_mix_{SIMY}.csv", "feed", "fedm_kt")
 
 
 # the parts that name the class in their code (the young-animal tables' sex split, tables.young_animal_table) get it

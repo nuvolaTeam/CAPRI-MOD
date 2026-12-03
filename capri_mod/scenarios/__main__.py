@@ -6,7 +6,7 @@
     python -m capri_mod.scenarios check NAME [--dir FOLDER]    checks a folder without running the model
 
 --dir is the folder of your own scenarios (the setting run.scenarios_dir; default: capri_data/scenarios). A run takes
-the scenario by name: python tools/run/run_f2f_2030.py OUT.pkl --scenario NAME [--scenarios-dir FOLDER].
+the scenario by name: python tools/run/run_f2f.py OUT.pkl --scenario NAME [--scenarios-dir FOLDER].
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ TEMPLATE = '''# A scenario of capri-mod (python -m capri_mod.scenarios check {na
 name = "{name}"
 kind = "scenario"
 description = ""
-# its name in the result names (res_2_1730<short_name>...; default: the folder's name)
+# its name in the result names (res_2_<BAS><SIM><short_name>...; default: the folder's name)
 # short_name = ""
 # the CAPRI files this scenario follows (paths under CAPRI's gams folder), for the record
 capri_files = []

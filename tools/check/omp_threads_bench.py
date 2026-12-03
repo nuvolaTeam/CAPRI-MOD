@@ -39,7 +39,7 @@ def run(out, library, threads):
     from capri_mod.supply import capri_regional_nlp as C
     from capri_mod.utils import ipopt_library as IL
     sys.path.insert(0, str(ROOT / "tools" / "run"))
-    import run_f2f_2030
+    import run_f2f
     from run_mini_eu import UNITS
 
     orig = C.CapriRegionalNLP.solve
@@ -73,11 +73,11 @@ def run(out, library, threads):
         return r
 
     C.CapriRegionalNLP.solve = probe
-    sys.argv = ["run_f2f_2030.py", str(Path(out).with_suffix(".pkl")), "--scenario", "f2f",
+    sys.argv = ["run_f2f.py", str(Path(out).with_suffix(".pkl")), "--scenario", "f2f",
                 "--regions", ",".join(UNITS), "--set", f"supply.nlp_ipopt_library={json.dumps(str(library))}",
                 "--set", 'supply.nlp_linear_solver="spral"', "--set", "run.n_workers=1"]   # one process
     try:
-        run_f2f_2030.main()
+        run_f2f.main()
     finally:
         C.CapriRegionalNLP.solve = orig
         fh.close()

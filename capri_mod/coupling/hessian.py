@@ -12,6 +12,7 @@ import functools as _functools
 import hashlib as _hashlib
 from pathlib import Path as _Path
 from capri_mod import statekit as _cst   # the state objects' helpers
+from capri_mod.data import inputs as _inputs_h
 
 #: the packages whose code cannot change the supply models' price response: the market, the tests, the CAPTRD pipeline
 _NOT_SUPPLY_CODE = ("market", "tests", "pipeline")
@@ -176,7 +177,9 @@ class HessianBlock:
                         bool(getattr(self, "use_manure_market", False)), str(getattr(self.par, "endotech_key", "")),
                         # the regional models' calibration (K58): a Hessian measured before the ridge fit is stale
                         "nlp",               # the supply form, when there were two (keeps the cached Hessians' keys)
-                        str(getattr(self.supply_module, "pmp_source", "capri2030")),
+                        # the PMP terms' source and, for CAPRI's, their year (the cached 2030 keys' "capri2030")
+                        (lambda s_: f"capri{_inputs_h.sim_year()}" if s_ == "capri" else s_)(
+                            str(getattr(self.supply_module, "pmp_source", "capri"))),
                         tuple(getattr(self.supply_module, "pmp_capri_parts", ())),
                         float(_settings().get("supply.nlp_cal_ridge")),
                         tuple(yani_goods),

@@ -6,6 +6,7 @@ module once model is loaded (capri_mod.coupling.inject); the annotations are not
 """
 from __future__ import annotations
 
+from capri_mod.data.inputs import sim_name as _sim_name
 from capri_mod.data.definitions import CROPS, MARKET_COMMODITIES, COMMODITY_CAPRI_CODE, CAPRI_MEMBERS
 from capri_mod.coupling.equations.simu_calibration_to_supply import p_itemsInIters_prod
 
@@ -167,7 +168,7 @@ class BridgeBlock:
             from pathlib import Path
             from capri_mod.data.loaders import resolve_data_file
             base = Path(getattr(self, "data_dir", None) or Path(__file__).resolve().parents[2] / "capri_data")
-            t = read_input(resolve_data_file(base, "market_prod_grof_2030.csv"))
+            t = read_input(resolve_data_file(base, _sim_name("market_prod_grof_{SIMY}.csv")))
             tab = {(r["capri_ms"], r["product"]): float(r["ratio"]) for _, r in t.iterrows()}
             self.par.prod_grof_cache = tab
         out = market_supply.copy()

@@ -116,10 +116,10 @@ CAPRI's results are used to check, not to tune: no parameter is fitted to them.
 
 ```shell
 # the Green Deal 2030 step on CAPRI's Green Deal baseline, at the settings of the comparison runs
-python tools/run/run_f2f_2030.py runs/gd.pkl --scenario greendeal2030 --settings capri_mod/settings/capri_comparison.toml
+python tools/run/run_f2f.py runs/gd.pkl --scenario greendeal2030 --settings capri_mod/settings/capri_comparison.toml
 python tools/check/compare_capri_gd.py runs/gd.pkl --ms        # EU27 and member states against CAPRI's step
 # Farm-to-Fork 2030 with JRC121368's settings (tiered surplus target with its 36% cap, no manure trade, genomics 0.2)
-python tools/run/run_f2f_2030.py runs/f2f.pkl --scenario f2f
+python tools/run/run_f2f.py runs/f2f.pkl --scenario f2f
 python tools/check/compare_runs.py runs/f2f.pkl --capri         # the 20 indicators against JRC121368
 ```
 
@@ -268,12 +268,12 @@ Or in a container (Debian bookworm, `Dockerfile`):
 ```shell
 docker build -t capri-mod .
 docker run --rm capri-mod                                        # the test suite
-docker run --rm -v "$PWD/runs:/runs" capri-mod python tools/run/run_f2f_2030.py /runs/f2f.pkl
+docker run --rm -v "$PWD/runs:/runs" capri-mod python tools/run/run_f2f.py /runs/f2f.pkl
 ```
 
 **Running.** The runners (`tools/run/`) fix Python's string-hash seed themselves (without it two runs of one scenario
 can differ by about 0.2%); a script of your own that calls `CAPRIModel` should do the same (the first lines of
-`tools/run/run_f2f_2030.py`). Nothing is read from the environment: the regional solves' worker processes are a
+`tools/run/run_f2f.py`). Nothing is read from the environment: the regional solves' worker processes are a
 setting (`--set run.n_workers=2`; 0 every core), which does not change results. A run prints CAPRI's run log
 (`run.verbosity`: quiet, capri, detailed, solver, debug) and writes it beside its output, with the step report per
 iteration as CSV.
@@ -475,7 +475,7 @@ python -m capri_mod.scenarios list                                   # reference
 python -m capri_mod.scenarios new carbon_tax_80 --reference ref_star3 --dir ~/my_scenarios
 # edit ~/my_scenarios/carbon_tax_80/settings.toml: under [scenario.shocks], carbon_tax = 80.0
 python -m capri_mod.scenarios check carbon_tax_80 --dir ~/my_scenarios   # every error with its key, no run
-python tools/run/run_f2f_2030.py out.pkl --scenario carbon_tax_80 --scenarios-dir ~/my_scenarios
+python tools/run/run_f2f.py out.pkl --scenario carbon_tax_80 --scenarios-dir ~/my_scenarios
 ```
 
 In Python:
@@ -506,7 +506,7 @@ with settings.override({"market.biofuel_markets": False}):    # temporarily, res
     model.run(...)
 ```
 
-**The results store.** `tools/run/run_f2f_2030.py` writes each run to `results/` as a Delta Lake table in CAPRI's
+**The results store.** `tools/run/run_f2f.py` writes each run to `results/` as a Delta Lake table in CAPRI's
 DATAOUT layout (region, dim5, cols, rows, year, value), under a run id (the SHA-256 of its results and definition) and
 a result name as CAPRI names its result files (`res_2_1730<short name>[_<n>u][_<label>]`). `results/RUNS.csv` lists
 every run with its status as CAPRI's p_INFES and META would (`tools/check/list_runs.py`).

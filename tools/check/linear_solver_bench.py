@@ -37,7 +37,7 @@ def run(out, solvers, hsllib):
     from capri_mod import settings as S
     from capri_mod.supply import capri_regional_nlp as C
     sys.path.insert(0, str(ROOT / "tools" / "run"))
-    import run_f2f_2030
+    import run_f2f
     from run_mini_eu import UNITS
 
     orig = C.CapriRegionalNLP.solve
@@ -68,10 +68,10 @@ def run(out, solvers, hsllib):
         return r
 
     C.CapriRegionalNLP.solve = probe
-    sys.argv = ["run_f2f_2030.py", str(Path(out).with_suffix(".pkl")), "--scenario", "f2f",
+    sys.argv = ["run_f2f.py", str(Path(out).with_suffix(".pkl")), "--scenario", "f2f",
                 "--regions", ",".join(UNITS)]
     try:
-        run_f2f_2030.main()
+        run_f2f.main()
     finally:
         C.CapriRegionalNLP.solve = orig
         fh.close()

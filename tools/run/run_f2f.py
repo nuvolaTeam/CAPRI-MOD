@@ -1,14 +1,17 @@
-"""Run the full-EU 2030 Farm-to-Fork scenario (JRC121368 set-up) and save the results.
+"""Run a scenario at the simulation year (default the Farm-to-Fork scenario, JRC121368 set-up, at 2030) and save the
+results.
 
-Baseline and scenario for 2030 through the projection module, with the model's default
+Baseline and scenario for the simulation year (--year, the setting projection.sim_year, CAPRI's %SIMY%: 2030 by
+default) through the projection module, with the model's default
 settings unless options say otherwise. Saves a pickle read by tools/check/compare_runs.py:
 EU27 domestic price changes, activity and output totals (base, scenario), the
 environmental tables (base, scenario) and convergence metadata; beside it OUT.settings.toml (the effective settings)
 and OUT.manifest.json (the run manifest: commit, software, every input read with its SHA-256; capri_mod/run_manifest.py).
 
-Usage: python tools/run/run_f2f_2030.py OUT.pkl [--scenario f2f|greendeal|greendeal2030|carbontax]
-                                            [--targets lndscpTarg=0,orgTarg=0,pestRedu=0,surpRedu=0]
-                                            [--settings FILE.toml] [--set section.key=value] ...
+Usage: python tools/run/run_f2f.py OUT.pkl [--year 2030] [--scenario f2f|greendeal|greendeal2030|carbontax]
+                                       [--targets lndscpTarg=0,orgTarg=0,pestRedu=0,surpRedu=0]
+                                       [--settings FILE.toml] [--set section.key=value] ...
+(tools/run/run_f2f_2030.py until 4 December 2026, when the year became a parameter.)
 Any setting of capri_mod/settings/defaults.toml is changed with --set (e.g. --set market.biofuel_markets=false,
 --set diagnostics.trace_outer=true for the outer-loop trace) or a --settings file.
 """
@@ -75,6 +78,10 @@ def _option_heads(v) -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
+    ap.add_argument("--year", type=int, default=None,
+                    help="the simulation year (CAPRI's %%SIMY%%; the setting projection.sim_year, 2030 by default): the "
+                         "baseline's inputs of that year (capri_data/baselines/<baseline>/<BAS><SIM>) and the trajectory "
+                         "to it; a year without its inputs stops the run, naming them")
     ap.add_argument("--regions", default="", help="diagnostics: a comma-separated subset of regions")
     ap.add_argument("--manure-market", action="store_true", help="manure trade on (overrides the scenario)")
     ap.add_argument("--endotech", default="",
@@ -118,7 +125,8 @@ def main():
                     help="sensitivity: regions given JRC121368's 36%% cut instead of the nine highest "
                          "CAPRI baseline surpluses per ha (comma list; '+' prefix adds to the nine)")
     ap.add_argument("--trajectory", default="capri_ref",
-                    help="2030 baseline trajectory: capri_ref (CAPRI's 2030 reference, default), captrd (CAPRI's trend "
+                    help="the baseline trajectory to the year: capri_ref (CAPRI's reference of the year, capri_ref_<year>, "
+                         "default), captrd (CAPRI's trend "
                          "projection) or a scenario folder name in capri_data/scenarios")
     ap.add_argument("--scenarios-dir", default="",
                     help="a folder of your own scenarios (python -m capri_mod.scenarios new/check), looked in before "
@@ -128,12 +136,13 @@ def main():
     ap.add_argument("--set", action="append", default=[],
                     help="one setting, e.g. --set market.biofuel_markets=false (after the files and the flags)")
     ap.add_argument("--label", default="",
-                    help="your name for the run, appended to its result name (res_2_1730<scenario>[_<n>u]_<label>) "
+                    help="your name for the run, appended to its result name (res_2_<BAS><SIM><scenario>[_<n>u]_<label>) "
                          "and shown in the store's catalogue (results/RUNS.csv)")
     ap.add_argument("--series", default="",
                     help="a series the run belongs to (e.g. a sensitivity or a review round), shown in RUNS.csv")
     ap.add_argument("--base-prices", action="store_true",
-                    help="keep 2017 prices in the 2030 baseline (default: CAPRI's 2030 prices in 2017 money)")
+                    help="keep the base year's prices in the year's baseline (default: CAPRI's prices of the year in "
+                         "base-year money)")
     a = ap.parse_args()
     Path(a.out).expanduser().resolve().parent.mkdir(parents=True, exist_ok=True)   # e.g. runs/ in the repository
     warnings.filterwarnings("ignore")
@@ -167,6 +176,8 @@ def main():
     for on, k, v in flag_map:
         if on:
             ov[k] = v
+    if a.year is not None:
+        ov["projection.sim_year"] = int(a.year)
     import tomllib as _tl
     for kv in a.set:
         k, v = kv.split("=", 1)
@@ -194,13 +205,14 @@ def main():
     m = CAPRIModel(data_dir=str(ROOT / "capri_data"), verbose=_rl.at("debug"))
     _rl.log("Data preparation done")
     t0 = time.time()
-    # CAPRI simulates from its calibrated 2030 reference (CAPMOD's reference run); the trend projection (CAPTRD) is
-    # that calibration's input and stays available (--trajectory captrd)
-    _tf = {"capri_ref": "capri_ref_2030", "captrd": "captrd_2030"}.get(a.trajectory, a.trajectory)
+    # CAPRI simulates from its calibrated reference of the year (CAPMOD's reference run); the trend projection (CAPTRD)
+    # is that calibration's input and stays available (--trajectory captrd)
+    _sy = int(run_settings.get("projection.sim_year"))      # the simulation year (--year)
+    _tf = {"capri_ref": f"capri_ref_{_sy}", "captrd": f"captrd_{_sy}"}.get(a.trajectory, a.trajectory)
     traj = BaselineTrajectory.from_file(str(ROOT / "capri_data" / "scenarios" / _tf))
     kw = {k: (v if k == "mineRedu" else int(v)) for k, v in (x.split("=") for x in a.targets.split(",") if x)}
     from capri_mod.data.inputs import trajectories_dir
-    _pdir = None if a.base_prices else str(trajectories_dir(ROOT / "capri_data", 2030))
+    _pdir = None if a.base_prices else str(trajectories_dir(ROOT / "capri_data", _sy))
     pmod = ProjectionModule(m, traj, capri_prices_dir=_pdir)
     from capri_mod.policy.endotech import JRC121368_ENDOTECH, effective
     _et = (dict(JRC121368_ENDOTECH) if a.endotech.lower() == "jrc121368"
@@ -219,6 +231,8 @@ def main():
     if a.scenario not in _folders and a.scenario not in ("f2f", "greendeal", "greendeal2030", "carbontax"):
         ap.error(f"--scenario {a.scenario!r}: one of f2f, greendeal, greendeal2030, carbontax or a scenario folder "
                  f"({sorted(_folders)})")
+    if a.scenario == "greendeal2030" and _sy != 2030:      # the scenario's own year, not the run's
+        ap.error(f"--scenario greendeal2030 is CAPRI's 2030 step of its Green Deal series; the run's year is {_sy}")
     if _folder is not None:
         _sdef = _SD.load(_folder)
         _scen = _SD.to_policy_scenario(_sdef)
@@ -259,10 +273,10 @@ def main():
             _over[field] = value
             setattr(_scen, field, value)
     _scen.endotech = effective(_scen.endotech)
-    _rl.title(f"Projection to 2030: baseline, then {_scen.name}")
-    res = pmod.run(policy_scenario=_scen, years=[2030], **({"regions": _subset} if _subset else {}))
+    _rl.title(f"Projection to {_sy}: baseline, then {_scen.name}")
+    res = pmod.run(policy_scenario=_scen, years=[_sy], **({"regions": _subset} if _subset else {}))
     _rl.title("Generate tables and write the results")
-    b, s = res.baseline[2030], res.scenario[2030]
+    b, s = res.baseline[_sy], res.scenario[_sy]
     _pmm = (getattr(pmod, "_last_projected_model", None) or m).market_module
     db, ds = b["market"].domestic_prices.loc["EU27"], s["market"].domestic_prices.loc["EU27"]
 
@@ -688,7 +702,7 @@ def main():
         _ref = _SD.load(_fam).reference
         _git = out["meta"]["run_manifest"].get("git") or {}
         _own = (f"capri_data/scenarios/{_tf}/", f"capri_data/scenarios/{_ref}/")
-        _fp = {"reference": _ref, "trajectory": _tf, "years": [2030], "regions": _subset,
+        _fp = {"reference": _ref, "trajectory": _tf, "years": [_sy], "regions": _subset,
                "endotech": dict(_scen.endotech), "manure_trade": _scen.manure_trade,
                "biofuel_markets": _scen.biofuel_markets,
                "settings": {sec: {k: v for k, v in kv.items() if (sec, k) not in (("run", "scenarios_dir"),
@@ -713,14 +727,14 @@ def main():
                    "inputs": {k: v for k, v in (out["meta"]["run_manifest"].get("inputs") or {}).items()
                               if k.startswith("capri_data/scenarios/")}}
         _rec = _IO.write_run(_IO.with_capri_codes(_IO.to_long(b, "base")), _IO.with_capri_codes(_IO.to_long(s, "scen")),
-                             scenario=_scen.name, reference=_ref, year=2030, fingerprint_parts=_fp,
+                             scenario=_scen.name, reference=_ref, year=_sy, fingerprint_parts=_fp,
                              scenario_parts=_sparts, meta=out["meta"], root=_rroot, summary=_IO.summary_of(out),
                              iterations=out["outer_history"],
                              created=(out["meta"]["run_manifest"].get("created") or None),
                              # CAPRI's result names (io_results.result_name), the label and series, the solve status
-                             names={"result_name": _IO.result_name(_IO.short_name(_scen.name), _by, 2030,
+                             names={"result_name": _IO.result_name(_IO.short_name(_scen.name), _by, _sy,
                                                                    n_units=_nu, label=a.label),
-                                    "reference_result_name": _IO.result_name(_IO.short_name(_ref), _by, 2030,
+                                    "reference_result_name": _IO.result_name(_IO.short_name(_ref), _by, _sy,
                                                                              n_units=_nu, label=a.label),
                                     "label": a.label, "series": a.series, "status": _IO.status_of(out["meta"])},
                              units=sorted(s["supply"]))

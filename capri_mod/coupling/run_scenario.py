@@ -1228,7 +1228,7 @@ class RunScenarioBlock:
                 "young_animal_prices": dict(self.supply_module.seen.yani_price_ratio or {}),
                 "young_animal_imbalance": float(getattr(self.res, "yani_imbalance", 0.0) or 0.0),
                 "young_animal_markets": dict(getattr(self.res, "yani_detail", None) or {}),
-                "pmp_source": str(getattr(self.supply_module, "pmp_source", "capri2030")),
+                "pmp_source": str(getattr(self.supply_module, "pmp_source", "capri")),
                 "pmp_capri_parts": list(getattr(self.supply_module, "pmp_capri_parts", ())),
                 # regions whose NLP solve took a fallback in this run (JRC121368's relaxed N target, IPOPT's last
                 # point kept as CAPRI keeps a non-optimal solve), each with IPOPT's status (supply_module._nlp_solve)

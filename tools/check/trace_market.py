@@ -1,9 +1,9 @@
 """Where a run spends its time and how the market solve behaves in each outer iteration.
 
-python tools/check/trace_market.py OUT.pkl [run_f2f_2030.py options]
+python tools/check/trace_market.py OUT.pkl [run_f2f.py options]
 
 Wraps MarketModule.solve and MarketModule._solve_bilateral and SupplyModule.solve_all (whichever exist) with timers,
-runs tools/run/run_f2f_2030.py unchanged, and prints per outer iteration: supply time, market time, bilateral market
+runs tools/run/run_f2f.py unchanged, and prints per outer iteration: supply time, market time, bilateral market
 steps, converged flag and final residual. A diagnostic only - the run itself is not changed.
 """
 import runpy
@@ -46,7 +46,7 @@ for nm in ("solve_all", "solve_regions", "run"):
         _wrap(sm.SupplyModule, nm, "supply")
         break
 
-sys.argv = [str(ROOT / "tools" / "run" / "run_f2f_2030.py")] + sys.argv[1:]
+sys.argv = [str(ROOT / "tools" / "run" / "run_f2f.py")] + sys.argv[1:]
 t_start = time.time()
 try:
     runpy.run_path(sys.argv[0], run_name="__main__")

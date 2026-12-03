@@ -1,5 +1,5 @@
 """K79: which regions and activities keep moving between outer iterations (a run with
-diagnostics.record_regional_levels = true; tools/run/run_f2f_2030.py stores outer_history).
+diagnostics.record_regional_levels = true; tools/run/run_f2f.py stores outer_history).
 
 Per member state and activity, the level summed over the member state's regions at each scenario iteration, its
 change against the previous iteration in CAPRI's measure (2 |x1 - x0| / (x1 + x0) x 100, capri_mod/utils/capri_stop.py)
