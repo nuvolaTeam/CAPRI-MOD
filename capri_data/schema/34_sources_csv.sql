@@ -278,6 +278,17 @@ COMMENT ON TABLE src_irrishare_p_irrishare IS 'CAPRI''s p_irriShare(region, item
 INSERT INTO value_units VALUES
   ('src_irrishare_p_irrishare', 'value', NULL, 'open', 'the dump says % but holds shares (0.0217): unit to be established');
 
+-- file: capri_data/sources/raw/capri/results/sim_ini_21730/straw_items.parquet
+CREATE TABLE src_sim_ini_21730_straw_items (
+    region VARCHAR NOT NULL,
+    col VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, col)
+);
+COMMENT ON TABLE src_sim_ini_21730_straw_items IS 'The rows of sim_ini_21730''s DATA (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/DATA) of the straw at "Y" that tools/build/build_straw_balance_2030.py uses, kept by its --download: col a crop (DATA(region, crop, STRA, Y), kg per ha) or GROF, LOSF (DATA(region, item, STRA, Y), 1000 t)';
+INSERT INTO value_units VALUES
+  ('src_sim_ini_21730_straw_items', 'value', NULL, 'open', 'kg per ha for the crops; 1000 t for GROF and LOSF');
+
 -- file: capri_data/sources/raw/capri/dat/water/irrigation_inputs_2017.parquet
 CREATE TABLE src_irrigation_inputs_2017 (
     source VARCHAR NOT NULL,

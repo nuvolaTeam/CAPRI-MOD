@@ -619,6 +619,13 @@ fert_timing_manure = true
 # inhibitor on manure leaves CAPRI's relSubs0 x costParLin at their initial share, with the saving at the model's own
 # value of N, equations/ghgmiti.py pmpParlin_fertTech_DEP30; the form of before 21 November 2026 is gone, KNOWN_ISSUES K196)
 
+# CAPRI's straw balance in the regional supply models of 2030 runs (KNOWN_ISSUES K211, 3 December 2026): the straw fed
+# (FSTR) at most the crops' straw less 90% of the region's losses (SUPBAL_ for STRA, FEDUSE_ with v_lossQuant(STRA)
+# between 0 and infinity; p_onFarmShare(STRA) = 0.9 LOSF / GROF), the straw at its dual in the rations and the income.
+# Slack at CAPRI's 2030 reference (its dual 0 in every region); binding in about 25 regions of CAPRI's Green Deal step
+# (PSHW(STRA) up to 38.6 EUR per t). false: no straw balance (the straw unpriced, the model until 3 December 2026)
+straw_balance = true
+
 [fertiliser]
 # the inner model's duals widened to +-1000 where CAPRI's +-10 admit no allocation (REGISTERED, CAPRI's own
 # workaround is a slack)

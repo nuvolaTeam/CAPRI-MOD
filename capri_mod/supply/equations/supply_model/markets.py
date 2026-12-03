@@ -119,6 +119,43 @@ def SUPBAL_fodder_rhs(row_base, x0, scale):
     return float(row_base @ x0) + 1e-9 * scale
 
 
+def SUPBAL_straw_rhs(row_base, x0, scale):
+    r"""The straw balance's right-hand side (SUPBAL_ for STRA with FEDUSE_'s straw losses, KNOWN_ISSUES K211): CAPRI's,
+    0 (fed straw - usable straw <= -p_exoDemand(DEMD, STRA), which CAPRI sets for MAIF only), with the losses
+    v_lossQuant(STRA) as the slack between 0 and infinity; where the model's base rations feed more straw than the
+    region's usable straw at the base levels, the base gap (row_base @ x0) instead, so the base point stays feasible (a
+    guard, not in CAPRI: CAPRI's data hold FEDM <= GROF - 0.9 LOSF); + 1e-9 x the row's scale (a tolerance; not in
+    CAPRI).
+
+    CAPRI's GAMS (supply/supply_model.gms l. 789-803):
+
+           FEDUSE_(RUNR,FEED %addtimedim%) $ ( v_feedQuantReg.LO(RUNR,FEED %addtimedim%) ne v_feedQuantReg.UP(RUNR,FEED %addtimedim%) ) ..
+        *
+        *    ---  add up feed use over animals and alternatives (endogenous input coefficient in kg times
+        *         herd size in 1000 animals), scaling to define feed use in 1000 t
+        *
+             SUM( (MAACT,A) $ p_maxFeedShare(RUNR,MAACT,A,FEED %addtimedim%),
+        *
+                 v_feedInpCoeff(RUNR,MAACT,A,FEED %addtimedim%)*v_actLevl%over_time%(RUNR,MAACT,A %addtimedim%) ) / 1000.
+        *
+        *     --- permit some variation of straw v_lossQuant
+        *
+                              + v_lossQuant(RUNR,"STRA" %addtimedim%) $ SAMEAS(FEED,"FSTR")
+                              + v_lossQuant(RUNR,"COMF" %addtimedim%) $ SAMEAS(FEED,"FCOM")
+        *
+                          =E= v_feedQuantReg(RUNR,FEED %addtimedim%);
+
+    and (supply/prep_sim.gms l. 214-218):
+
+        *
+        *       --- at extremum, all the straw can be used for feeding and all can be lost
+        *
+                v_lossQuant.LO(%regions%,"STRA") = 0;
+                v_lossQuant.UP(%regions%,"STRA") = inf;
+    """
+    return max(0.0, float(row_base @ x0)) + 1e-9 * scale
+
+
 def SUPBAL_fodder_use(row_scaled, v_feedQuantReg, inv_rs):
     r"""SUPBAL_ for a non-tradable fodder in the regional NLP, scaled by the row's scale rs: the QP's row (its animals'
     cells replaced, the fixed feeds' FEDUSE_ on the herd columns) / rs, + the flexible feeds' FEDUSE_ sum (CAPRI's
