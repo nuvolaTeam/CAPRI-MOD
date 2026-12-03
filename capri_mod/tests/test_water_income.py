@@ -62,6 +62,15 @@ def test_water_demand_geography(data):
     assert south / eu > 0.7                                   # the EU's irrigation concentrates in the Mediterranean
     assert df.loc["ES610000", "water_demand_m3_per_ha"] > 2 * df.loc["DE110000", "water_demand_m3_per_ha"]
     assert res.notes["regions_without_irrigation_data"] == []
+    # register FIX-20 (water.fao_irrigated_area "uaa_total"): only the FAOSTAT regions change, Turkey's irrigated area
+    # rises to FAOSTAT's
+    from capri_mod import settings as S
+    with S.override({"water.fao_irrigated_area": "uaa_total"}):
+        fx = WaterDemandModule(data).compute()
+    d_ = (fx.by_region.irrigated_area_1000ha - df.irrigated_area_1000ha).abs()
+    assert set(d_[d_ > 1e-9].index.str[:2]) <= {"TR", "AL", "BA", "CS", "MO"}
+    tr = lambda r_: float(r_.by_region[r_.by_region.index.str.startswith("TR")].irrigated_area_1000ha.sum())  # noqa
+    assert tr(fx) > 1.5 * tr(res) and fx.notes["fao_irrigated_area"] == "uaa_total"
     # solved areas move the indicator: doubling every area doubles the requirement
     from types import SimpleNamespace
     sr = {r: SimpleNamespace(activities=2.0 * data["areas"].loc[r]) for r in ["ES610000", "IT400000"]}

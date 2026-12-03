@@ -1306,4 +1306,4 @@ INSERT INTO code_data VALUES
   ('capri_mod/water/equations/water_database.py', 'm_hpdIrrArea', 50.0, 1, '504', 'w, t = (50.0, d) if d >= 1e-3 else (10.0, float(spp[(r, c)])) if c in WAGG_HIG else \'),
   ('capri_mod/water/equations/water_database.py', 'm_hpdIrrArea', 200.0, 1, '494', 'term(vid(m), 200.0, d, max(0.001, d))'),
   ('capri_mod/water/equations/water_database.py', 'trend_fill', 0.65, 1, '232', 'if n > 0.65 * n_years:'),
-  ('capri_mod/water/water_module.py', 'MM_HA_TO_M3', 10.0, 1, '46', 'MM_HA_TO_M3 = 10.0   # 1 mm depth over 1 ha = 10 m3');
+  ('capri_mod/water/water_module.py', 'MM_HA_TO_M3', 10.0, 1, '50', 'MM_HA_TO_M3 = 10.0   # 1 mm depth over 1 ha = 10 m3');

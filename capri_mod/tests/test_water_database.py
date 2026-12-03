@@ -184,3 +184,22 @@ def test_p_irriData_bas_average_and_cap():
     assert levi[("R", "MAIZ")] == pytest.approx(7.0)                   # no year with an area: kept
     assert levi[("R", "PARI")] == pytest.approx(4.0)                   # at most the base area
     assert irsh[("R", "PARI")] == pytest.approx(1.0)
+
+
+def test_p_irriData_fao_uaa_total_keeps_faostats_irrigated_area():
+    # register FIX-20: the crops other than rice at the share keeping share x UAA, at least CAPRI's share, at most 1
+    levl = pd.Series({("AL000000", "SWHE"): 50.0, ("AL000000", "PARI"): 2.0, ("AL000000", "MAIZ"): 30.0,
+                      ("TR100000", "MAIZ"): 30.0})
+    shares = {"AL000000": 0.146, "TUR": 0.2}
+    ms_of = {"AL000000": "AL000000", "TR100000": "TUR"}
+    uaar = {"AL000000": 400.0, "TR100000": 40.0}
+    levi, irsh, _ = W.p_irriData_fao_uaa_total(shares, levl, uaar, pd.Series(dtype=float), list(ms_of), ms_of)
+    al = sum(levi[k] for k in levi.index if k[0] == "AL000000")
+    assert al == pytest.approx(0.146 * 400.0 if 0.146 * 400.0 <= 82.0 else 82.0)       # capped by the crops' area
+    assert irsh[("AL000000", "PARI")] == 1.0
+    assert irsh[("TR100000", "MAIZ")] == pytest.approx(0.2 * 40.0 / 30.0)            # 8 of 40 thousand ha UAA
+    # never below CAPRI's share
+    levi2, irsh2, _ = W.p_irriData_fao_uaa_total({"TUR": 0.2}, pd.Series({("TR100000", "MAIZ"): 30.0}),
+                                                  {"TR100000": 10.0}, pd.Series(dtype=float), ["TR100000"],
+                                                  {"TR100000": "TUR"})
+    assert irsh2[("TR100000", "MAIZ")] == pytest.approx(0.2)

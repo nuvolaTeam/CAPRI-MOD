@@ -56,7 +56,8 @@ CHOICES = {"market.solver": ("fixed_point", "chain", "ipopt", "newton_krylov"),
            "supply.till_n2o_form": ("capri_step", "initial_shares"),
     "supply.cattle_form": ("splits", "members"),
            "young_animals.price_bounds": ("capri", "ratio_bounds"),
-           "supply.winter_cover_share": ("capri", "filled")}
+           "supply.winter_cover_share": ("capri", "filled"),
+           "water.fao_irrigated_area": ("capri", "uaa_total")}
 
 
 def _type_ok(default: Any, value: Any) -> bool:

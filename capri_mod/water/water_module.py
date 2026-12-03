@@ -28,6 +28,10 @@ Scope
 - Comparative-static: the shares are fixed, the indicator moves with the crop areas; the irrigated/rainfed split of
   CAPRI's water module (supply with water, 'Use water module in supply models', off in CAPRI's reference runs) is not
   modelled.
+- The FAOSTAT regions (Turkey, Albania, Bosnia, Serbia, Montenegro): CAPRI puts FAOSTAT's irrigated share of the UAA
+  on each irrigable crop, which leaves their irrigated area at that share times the crops' area (Turkey 2.80 Mha
+  against FAOSTAT's 5.31); the setting water.fao_irrigated_area "uaa_total" (register FIX-20, not the default) keeps
+  FAOSTAT's total.
 - Ireland has no irrigation data in CAPRI's sources: CAPRI's fit gives its crops the support share 0.1%. Norway has no
   CROPWAT requirements, so CAPRI's fit leaves it without irrigation; textile crops have none either (no contribution,
   reported in the result's notes).
@@ -83,8 +87,14 @@ class WaterDemandModule:
         """supply_results: {region: SupplyResult}; without them, the base areas. Regions not in the irrigation table
         are left out (and listed in the notes); crops without a CNIR count as no requirement and are listed in the
         notes."""
+        from capri_mod.settings import current as _settings
         areas = self._areas(supply_results)
         t = self.table[self.table.region.isin(areas.index) & self.table.activity.isin(areas.columns)].copy()
+        # the FAOSTAT regions' shares: CAPRI's ("capri") or keeping FAOSTAT's irrigated area of the UAA ("uaa_total",
+        # register FIX-20; the table's *_uaa_total columns)
+        fao_form = str(_settings().get("water.fao_irrigated_area"))
+        if fao_form == "uaa_total":
+            t["irrigated_share"], t["irr2_share"] = t.irrigated_share_uaa_total, t.irr2_share_uaa_total
         t["area_1000ha"] = [float(areas.at[r, a]) for r, a in zip(t.region, t.activity)]
         t["irrigated_1000ha"] = t.irrigated_share * t.area_1000ha
         t["demand_Mm3"] = t.cnir_mm * MM_HA_TO_M3 * t.irrigated_1000ha * 1000.0 / 1e6
@@ -113,5 +123,6 @@ class WaterDemandModule:
                                                   missing.groupby("activity").irrigated_1000ha.sum().items()},
                 "scope": "net irrigation requirement at the field (no irrigation-method efficiency); "
                          "comparative-static (read the change against the base)",
+                "fao_irrigated_area": fao_form,
             },
         )

@@ -26,10 +26,13 @@ Model activities: CORN = CAPRI's MAIZ, WINE = TWIN; ROOF and OFAR their own. Gra
 tobacco are not irrigable in CAPRI's water module (no WAggAct).
 
 Output: capri_data/2017/environment/irrigation_2017.csv
-    region, activity, irrigated_share, cnir_mm, irr2_share, irr2_year, irr2_level (regional | national)
+    region, activity, irrigated_share, cnir_mm, irr2_share, irr2_year, irr2_level (regional | national),
+    irrigated_share_uaa_total, irr2_share_uaa_total
     irrigated_share: CAPRI's IRSH at BAS; irr2_share: the region's irrigated share of the UAA at BAS; irr2_year 2017
     (BAS, the average of 2016-2018); irr2_level: regional where the unit has its own IRR2 share in the irrigation data
-    of 2016-2018, national where its member state's only.
+    of 2016-2018, national where its member state's only; *_uaa_total: the same with the FAOSTAT regions' crops at the
+    share that keeps FAOSTAT's irrigated area of the UAA (register FIX-20, the water indicator's setting
+    water.fao_irrigated_area "uaa_total"; equal to the first two elsewhere).
 
     python tools/build/build_irrigation_2017.py [--download]
 """
@@ -192,19 +195,24 @@ def main() -> None:
         irsh_all[y] = ir.reindex(crops_idx).fillna(0.0).where(levl[y] != 0.0, irsh_all[y])
     if any(s not in ("Solved", "SolverStatus.Solved") for s in status.values()):
         raise SystemExit(f"m_hpdIrrArea: {status}")
-    # --- the FAOSTAT regions (l. 655-675)
+    # --- the FAOSTAT regions (l. 655-675); and the fix that keeps FAOSTAT's irrigated area of the UAA (register
+    # FIX-20, setting water.fao_irrigated_area "uaa_total": the columns *_uaa_total)
     fao = [u for u in units if ms_of[u] == "TUR" or u in FAO_REGIONS]
     ir2 = irsh_tab.xs("IRR2", level=1)
+    levi_fix, irsh_fix = levi_all.copy(), irsh_all.copy()
     for y in years:
         share = {r: float(ir2.at["TUR", y]) if ms_of[r] == "TUR" else float(ir2[y].get(r, 0.0)) for r in fao}
-        li, ir, _ = W.p_irriData_fao({**share, "TUR": float(ir2.at["TUR", y]) if "TUR" in ir2.index else 0.0},
-                                     levl[y], irsh_all[y], fao, ms_of)
+        share["TUR"] = float(ir2.at["TUR", y]) if "TUR" in ir2.index else 0.0
+        li, ir, _ = W.p_irriData_fao(share, levl[y], irsh_all[y], fao, ms_of)
+        lf, irf, _ = W.p_irriData_fao_uaa_total(share, levl[y], uaar_u[y], irsh_all[y], fao, ms_of)
         for k in li.index:
-            levi_all.at[k, y] = li[k]
-            irsh_all.at[k, y] = ir[k]
+            levi_all.at[k, y], irsh_all.at[k, y] = li[k], ir[k]
+            levi_fix.at[k, y], irsh_fix.at[k, y] = lf[k], irf[k]
     # --- the base year (l. 734-765)
     levi_bas, irsh_bas = W.p_irriData_bas(levi_all[list(BAS_YEARS)], levi_all["BAS"], levl["BAS"], BAS_YEARS)
     irr2_bas = levi_bas.groupby(level=0).sum()
+    levi_bas_f, irsh_bas_f = W.p_irriData_bas(levi_fix[list(BAS_YEARS)], levi_fix["BAS"], levl["BAS"], BAS_YEARS)
+    irr2_bas_f = levi_bas_f.groupby(level=0).sum()
     # --- the output per model activity
     obs_reg = {r for r in units if r in ir2.index and float(ir2.loc[r, list(BAS_YEARS)].abs().sum()) > 0.0}
     rows = []
@@ -215,13 +223,15 @@ def main() -> None:
         rows.append({"region": r, "activity": MODEL_OF.get(c, c), "irrigated_share": float(irsh_bas[(r, c)]),
                      "cnir_mm": float(cw["CNIR"].get((r, c), np.nan)) if (r, c) in cw.index else np.nan,
                      "irr2_share": float(irr2_bas.get(r, 0.0)) / U if U > 1e-4 else np.nan,
-                     "irr2_year": 2017, "irr2_level": "regional" if r in obs_reg else "national"})
+                     "irr2_year": 2017, "irr2_level": "regional" if r in obs_reg else "national",
+                     "irrigated_share_uaa_total": float(irsh_bas_f[(r, c)]),
+                     "irr2_share_uaa_total": float(irr2_bas_f.get(r, 0.0)) / U if U > 1e-4 else np.nan})
     out = pd.DataFrame(rows)
     DEST.parent.mkdir(parents=True, exist_ok=True)
     to_csv(out, DEST, index=False)
     print(f"wrote {DEST.relative_to(ROOT)}: {len(out)} rows, {out.region.nunique()} units; the HPD estimate's status "
           f"per year: {sorted(set(status.values()))}; the irrigated area at BAS, all units: "
-          f"{float(irr2_bas.sum()):.1f} thousand ha")
+          f"{float(irr2_bas.sum()):.1f} thousand ha (with FIX-20's FAOSTAT totals {float(irr2_bas_f.sum()):.1f})")
 
 
 if __name__ == "__main__":

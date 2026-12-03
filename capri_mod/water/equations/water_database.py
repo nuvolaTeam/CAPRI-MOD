@@ -750,6 +750,37 @@ def p_irriData_fao(irr2_irsh_ms, levl, irsh_before, regions, ms_of):
     return pd.Series(levi), pd.Series(irsh), pd.Series(sh)
 
 
+def p_irriData_fao_uaa_total(irr2_irsh_ms, levl, uaar, irsh_before, regions, ms_of):
+    r"""A fix of CAPRI's FAOSTAT rule (register FIX-20; setting water.fao_irrigated_area "uaa_total", not the default):
+    CAPRI's p_irriData_fao puts the irrigated share of the UAA on each irrigable crop, so the regions' irrigated area is
+    that share times the irrigable crops' area, not times the UAA (Turkey 2.80 Mha at the base year against FAOSTAT's
+    5.31). Here the crops other than rice take one share such that rice (fully irrigated, as CAPRI) and they add up to
+    the share x the UAA, at least CAPRI's share and at most 1 (the region's irrigated area is then FAOSTAT's where its
+    irrigable crops are large enough). Arguments as p_irriData_fao, with uaar {region: the UAA} at the year. Returns
+    (LEVi, IRSH) Series indexed (r, crop) and the regions' UAA share.
+
+    CAPRI's GAMS: p_irriData_fao's docstring (water_database.gms l. 655-675), which this departs from in the crops'
+    share."""
+    sh, levi, irsh = {}, {}, {}
+    for r in regions:
+        s = irr2_irsh_ms.get(ms_of[r], 0.0) if ms_of[r] == "TUR" else irr2_irsh_ms.get(r, 0.0)
+        s = max(0.01, float(s or 0.0))
+        sh[r] = s
+        area = {c: float(levl.get((r, c), 0.0) or 0.0) for c in WAGG_ACT}
+        rice = area["PARI"] if area["PARI"] > 1e-4 else 0.0
+        others = sum(L for c, L in area.items() if c != "PARI" and L > 1e-4)
+        target = s * float(uaar.get(r, 0.0) or 0.0)
+        s_c = min(1.0, max(max(0.001, s), (target - rice) / others)) if others > 0 else max(0.001, s)
+        for c in WAGG_ACT:
+            L = area[c]
+            ir = float(irsh_before.get((r, c), 0.0) or 0.0)
+            if L > 1e-4:
+                ir = 1.0 if c == "PARI" else s_c
+            irsh[(r, c)] = ir
+            levi[(r, c)] = ir * L
+    return pd.Series(levi), pd.Series(irsh), pd.Series(sh)
+
+
 def p_irriData_bas(levi_years, levi_bas, levl_bas, years):
     r"""The base year's irrigated area: where the base year and the years before and after it have an irrigated area,
     their average over those years, else the base year's as before (the crop water rules', l. 503-504); at most the

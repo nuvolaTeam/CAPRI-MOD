@@ -256,14 +256,18 @@ CREATE TABLE env_irrigation_2017 (
     irr2_share DOUBLE NOT NULL,
     irr2_year BIGINT NOT NULL,
     irr2_level VARCHAR NOT NULL,
+    irrigated_share_uaa_total DOUBLE NOT NULL,
+    irr2_share_uaa_total DOUBLE NOT NULL,
     PRIMARY KEY (region, activity, irr2_level)
 );
-COMMENT ON TABLE env_irrigation_2017 IS 'Irrigated shares and net irrigation requirements per regional unit and crop, base year 2017, for the irrigation (tools/build/build_irrigation_2017.py)';
+COMMENT ON TABLE env_irrigation_2017 IS 'Irrigated shares and net irrigation requirements per regional unit and crop at CAPRI''s water database''s base year (the average of 2016-2018), for the irrigation water indicator (tools/build/build_irrigation_2017.py, capri_mod/water/equations/water_database.py); the *_uaa_total columns: the FAOSTAT regions'' shares keeping FAOSTAT''s irrigated area of the UAA (register FIX-20, water.fao_irrigated_area)';
 INSERT INTO value_units VALUES
   ('env_irrigation_2017', 'irrigated_share', NULL, 'open', 'irrigation_2017.irrigated_share: unit to be established'),
   ('env_irrigation_2017', 'cnir_mm', NULL, 'open', 'irrigation_2017.cnir_mm: unit to be established'),
   ('env_irrigation_2017', 'irr2_share', NULL, 'open', 'irrigation_2017.irr2_share: unit to be established'),
-  ('env_irrigation_2017', 'irr2_year', NULL, 'open', 'irrigation_2017.irr2_year: unit to be established');
+  ('env_irrigation_2017', 'irr2_year', NULL, 'open', 'irrigation_2017.irr2_year: unit to be established'),
+  ('env_irrigation_2017', 'irrigated_share_uaa_total', NULL, 'open', 'a share of the crop''s area (0-1), as irrigated_share'),
+  ('env_irrigation_2017', 'irr2_share_uaa_total', NULL, 'open', 'a share of the UAA (0-1), as irr2_share');
 
 -- file: capri_data/baselines/capri_greendeal_ref/1730/environment/luc_2030.csv
 CREATE TABLE env_luc_2030 (

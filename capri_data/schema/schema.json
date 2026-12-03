@@ -26899,7 +26899,7 @@
    "file": "capri_data/2017/environment/irrigation_2017.csv",
    "declared_in": "17_environment.sql",
    "layout": [],
-   "comment": "Irrigated shares and net irrigation requirements per regional unit and crop, base year 2017, for the irrigation (tools/build/build_irrigation_2017.py)",
+   "comment": "Irrigated shares and net irrigation requirements per regional unit and crop at CAPRI's water database's base year (the average of 2016-2018), for the irrigation water indicator (tools/build/build_irrigation_2017.py, capri_mod/water/equations/water_database.py); the *_uaa_total columns: the FAOSTAT regions' shares keeping FAOSTAT's irrigated area of the UAA (register FIX-20, water.fao_irrigated_area)",
    "columns": [
     {
      "name": "region",
@@ -26935,6 +26935,16 @@
      "name": "irr2_level",
      "type": "VARCHAR",
      "not_null": true
+    },
+    {
+     "name": "irrigated_share_uaa_total",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "irr2_share_uaa_total",
+     "type": "DOUBLE",
+     "not_null": true
     }
    ],
    "primary_key": [
@@ -26959,6 +26969,12 @@
      "basis": "irrigation_2017.irr2_share: unit to be established"
     },
     {
+     "item": "irr2_share_uaa_total",
+     "unit": null,
+     "status": "open",
+     "basis": "a share of the UAA (0-1), as irr2_share"
+    },
+    {
      "item": "irr2_year",
      "unit": null,
      "status": "open",
@@ -26969,6 +26985,12 @@
      "unit": null,
      "status": "open",
      "basis": "irrigation_2017.irrigated_share: unit to be established"
+    },
+    {
+     "item": "irrigated_share_uaa_total",
+     "unit": null,
+     "status": "open",
+     "basis": "a share of the crop's area (0-1), as irrigated_share"
     }
    ],
    "provenance": {

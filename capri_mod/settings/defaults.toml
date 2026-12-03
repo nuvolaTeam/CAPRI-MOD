@@ -983,6 +983,15 @@ urea_cost_base = "supply_model"
 # "supply_model", the objective's tax (supply_model.gms l. 4712-4724: the level x p_globWarmPot)
 emission_tax_gwp = "capri"
 
+[water]
+# The irrigation water indicator (capri_mod/water) in the FAOSTAT regions (Turkey, Albania, Bosnia, Serbia, Montenegro;
+# register FIX-20, the project lead, 3 December 2026): "capri", CAPRI's water database as coded (water_database.gms
+# l. 655-675: FAOSTAT's irrigated share of the UAA on each irrigable crop, so the irrigated area is that share times
+# the crops' area: Turkey 2.80 Mha at the base year against FAOSTAT's 5.31); "uaa_total", the crops other than rice at
+# the share that keeps FAOSTAT's irrigated area of the UAA (at least CAPRI's share, at most 1; Turkey 5.31). The
+# irrigation table carries both (irrigation_2017.csv, the *_uaa_total columns)
+fao_irrigated_area = "capri"
+
 [diagnostics]
 verbose = true
 # outer-loop trace
