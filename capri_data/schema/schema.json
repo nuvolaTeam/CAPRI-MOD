@@ -3457,7 +3457,6 @@
      "build_eu_producer_prices",
      "build_fodder_balance",
      "build_ghg_coefs_2017",
-     "build_irrigation_2017",
      "build_land_market",
      "build_manure_losses",
      "build_manure_trade_base",
@@ -26976,7 +26975,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_irrigation_2017",
-    "sources": "$EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/capri_export/DATA2_<CC>.txt; $SOURCES/gams/aggregation/defaultA.agg"
+    "sources": "$EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $SOURCES/gams/aggregation/defaultA.agg"
    },
    "notes": [],
    "read_by": {
@@ -49362,7 +49361,6 @@
      "build_gl_demand",
      "build_histosol",
      "build_intensity_q_2030",
-     "build_irrigation_2017",
      "build_labour_setaside",
      "build_land_market",
      "build_land_rents",
@@ -49585,7 +49583,6 @@
      "build_gl_demand",
      "build_histosol",
      "build_intensity_q_2030",
-     "build_irrigation_2017",
      "build_labour_setaside",
      "build_land_market",
      "build_land_rents",
@@ -52740,7 +52737,6 @@
    "read_by": {
     "model": [],
     "builders": [
-     "build_irrigation_2017",
      "build_livestock_premium_coef"
     ],
     "checks": [],
@@ -57488,7 +57484,7 @@
    "file": "capri_data/sources/raw/capri/dat/water/cropwat_p_cropwatReq.parquet",
    "declared_in": "34_sources_csv.sql",
    "layout": [],
-   "comment": "CAPRI's p_cropwatReq(region, crop, item) (\"crop water requirements (mm) from CROPWAT\": CPET, CRAIN, CNIR in mm; YRATIO, YFACT ratios), every record of the gdxdump cropwat.gms (as uploaded), converted from the gdxdump text by tools/build/convert_sources.py; read by tools/build/build_irrigation_2017.py (CNIR).",
+   "comment": "CAPRI's p_cropwatReq(region, crop, item) (\"crop water requirements (mm) from CROPWAT\": CPET, CRAIN, CNIR in mm; YRATIO, YFACT ratios), every record of the gdxdump cropwat.gms (as uploaded), converted from the gdxdump text by tools/build/convert_sources.py; read by tools/build/build_irrigation_2017.py (CPET, CNIR, YRATIO).",
    "columns": [
     {
      "name": "region",
@@ -59218,11 +59214,76 @@
     "tests": []
    }
   },
+  "src_irrigation_inputs_2017": {
+   "file": "capri_data/sources/raw/capri/dat/water/irrigation_inputs_2017.parquet",
+   "declared_in": "34_sources_csv.sql",
+   "layout": [],
+   "comment": "The rows of CAPRI's water database inputs that tools/build/build_irrigation_2017.py uses, kept from the raw set nuvolaTeam/capri-mod-raw by its --download (so the builder reruns offline): source fss = p_wdata_fss(region, col, IRSH, year) of capri/dat/water/dataFSS_1990_2013 (Eurostat FSS crop-specific irrigated shares, 2001-2018); mapvar = mapvar_FSS(region = FSS variable, col = CAPRI activity); map_tur_12 = map_tur_12(region = Turkey's NUTS1 unit, col = its NUTS2 region) of capri/results/simini/sim_ini_21730; levl = DATA1(region, col, LEVL, year) of capri/results/capreg/res_time_series_17<CC> (CAPREG's areas, UAAR and the irrigable crops, 2001-2018); levl_bas = DATA2(region, col, LEVL, Y) of capri/results/capreg/res_17<CC> (the base year; year 0). Records equal across the member states' files (checked by the builder).",
+   "columns": [
+    {
+     "name": "source",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "col",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "year",
+     "type": "BIGINT",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "source",
+    "region",
+    "col",
+    "year"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "by source: 1000 ha for levl and levl_bas; a share (0-1) for fss; 1 (a mapping) for mapvar and map_tur_12"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": null,
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [
+     "build_irrigation_2017"
+    ],
+    "checks": [],
+    "tests": []
+   }
+  },
   "src_irrishare_p_irrishare": {
    "file": "capri_data/sources/raw/capri/dat/water/irrishare_p_irriShare.parquet",
    "declared_in": "34_sources_csv.sql",
    "layout": [],
-   "comment": "CAPRI's p_irriShare(region, item, type, year) (\"share of irrigable and irrigated area in UAAR (%)\": IRRI irrigable, IRR2 irrigated once a year; Eurostat FSS), every record of the gdxdump irrishare.gms (as uploaded), converted from the gdxdump text by tools/build/convert_sources.py; read by tools/build/build_irrigation_2017.py (IRR2 IRSH).",
+   "comment": "CAPRI's p_irriShare(region, item, type, year) (\"share of irrigable and irrigated area in UAAR (%)\": IRRI irrigable, IRR2 irrigated once a year; Eurostat FSS), every record of the gdxdump irrishare.gms (as uploaded), converted from the gdxdump text by tools/build/convert_sources.py; read by tools/build/build_irrigation_2017.py (IRRI and IRR2 IRSH).",
    "columns": [
     {
      "name": "region",
@@ -78832,7 +78893,7 @@
   }
  ],
  "code_data": {
-  "capri/keep": 1174,
+  "capri/keep": 1177,
   "capri-mod/check": 2,
   "capri-mod/keep": 1,
   "literature/keep": 11,

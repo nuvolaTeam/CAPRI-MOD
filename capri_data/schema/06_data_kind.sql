@@ -905,6 +905,7 @@ INSERT INTO data_kind VALUES
   ('capri_data/sources/raw/unsourced/producer_prices_no_builder.parquet', 'base', 'by file: producer prices, no builder (flagged)'),
   ('capri_data/sources/raw/capri/dat/water/cropwat_p_cropwatReq.parquet', 'coefficients', 'by rule: CAPRI''s parameter tables (abatement, environment, fertiliser, policy)'),
   ('capri_data/sources/raw/capri/dat/water/irrishare_p_irriShare.parquet', 'coefficients', 'by rule: CAPRI''s parameter tables (abatement, environment, fertiliser, policy)'),
+  ('capri_data/sources/raw/capri/dat/water/irrigation_inputs_2017.parquet', 'coefficients', 'by file: CAPRI''s water database inputs (FSS irrigated shares, CAPREG''s areas, mappings)'),
   ('capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_cap_premium_2030.csv', 'coefficients', 'by file: policy instruments on the path to 2030'),
   ('capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_livestock_premium_2030.csv', 'coefficients', 'by file: policy instruments on the path to 2030'),
   ('capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_livestock_premium_ratio_2030.csv', 'coefficients', 'by file: policy instruments on the path to 2030'),

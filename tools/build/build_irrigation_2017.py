@@ -1,132 +1,227 @@
 """Irrigated shares and net irrigation requirements per regional unit and crop, base year 2017, for the irrigation
-water-demand indicator (capri_mod/water).
+water-demand indicator (capri_mod/water), by CAPRI's water database (water_database.gms sections #4-#7, ported in
+capri_mod/water/equations/water_database.py).
 
-Sources (CAPRI's water database inputs, gams/water_database.gms, as uploaded; gdxdumps converted to CSV by
-tools/build/convert_sources.py):
-  capri_data/sources/raw/capri/dat/water/irrishare_p_irriShare.parquet   p_irriShare(region, IRRI|IRR2, IRSH, year): share of
-                                           irrigable (IRRI) and irrigated (IRR2, 'irrigated once a year') area in UAAR,
-                                           Eurostat FSS
-  capri_data/sources/raw/capri/dat/water/cropwat_p_cropwatReq.parquet   p_cropwatReq(region, crop, CPET|CRAIN|CNIR|YRATIO|YFACT):
-                                           CROPWAT crop water requirements, mm
-  capri_data/sources/intermediate/capreg/capreg_activity_levels.parquet   CAPRI's 2017 levels
+Sources (CAPRI's water database inputs):
+  the raw dataset nuvolaTeam/capri-mod-raw (with --download; the rows used are kept in
+  capri_data/sources/raw/capri/dat/water/irrigation_inputs_2017.parquet, so the builder reruns without it):
+    capri/dat/water/dataFSS_1990_2013   p_wdata_fss IRSH, mapvar_FSS: Eurostat FSS crop-specific irrigated shares
+    capri/results/capreg/res_time_series_17<CC>   DATA1: CAPREG's areas per year (UAAR and the irrigable crops, LEVL)
+    capri/results/capreg/res_17<CC>   DATA2: CAPREG's base year (the same at "Y")
+    capri/results/simini/sim_ini_21730/map_tur_12   CAPRI's map of Turkey's NUTS1 units to its NUTS2 regions
+  capri_data/sources/raw/capri/dat/water/irrishare_p_irriShare.parquet   p_irriShare(region, IRRI|IRR2, IRSH, year):
+    the irrigable and irrigated shares of the UAA (Eurostat, FAOSTAT)
+  capri_data/sources/raw/capri/dat/water/cropwat_p_cropwatReq.parquet   p_cropwatReq: CROPWAT's CPET, CNIR, YRATIO (mm)
 
-Method. CAPRI's water database (water_database.gms) estimates each EU region's irrigated area per crop with a
-highest-posterior-density fit (lines 513-640) to the FSS irrigated area of the region (IRR2, 'irrigated once a year':
-the crops' irrigated areas add up to it, irArea_) and the FSS crop-specific irrigated areas (p_wdata_fss); rice
-(PARI) is irrigated entirely. The FSS crop-specific data are not among our sources. Without them this builder keeps
-CAPRI's two data-based parts and spreads the rest evenly:
-  - the region's irrigated area = its IRR2 share x its UAA (the model's 2017 crop areas), as in CAPRI's fit;
-  - rice entirely irrigated (lines 290-292);
-  - the remaining irrigated area on the other crops CAPRI's water module irrigates (sets_water.gms WAggAct, with
-    WaterDB on), one share for all of them, between 0.001 (line 668) and 1. CAPRI assumes one share across crops
-    where the FSS gives a crop group only (line 294) and, where no crop data exist (Turkey, the Western Balkans, lines
-    664-668), the IRR2 share on every crop without the adding-up; with the adding-up the region's observed irrigated
-    area is kept, which CAPRI's EU estimate also does. A departure (docs/dev/DEPARTURES_FROM_CAPRI.md).
-Where the irrigated area exceeds all irrigable crops (irrigated grassland), the excess is left out and printed.
-The IRR2 share is the unit's latest FSS observation up to 2017 (CAPRI fills the years between surveys with trend
-estimates, lines 325-440; 2017 itself has regional values for 8 units only); a unit without a regional observation
-takes its member state's (CAPRI's rule where data are national only, line 658).
-The water requirement per irrigated ha is CROPWAT's net irrigation requirement CNIR (CAPRI's CWRB = 10 x CNIR m3/ha).
+Method: CAPRI's, step by step (the equations module's functions): the shares of the UAA as areas (l. 254-265); the FSS
+crop shares (l. 288-302, 321-322); the trend estimates of the regions' irrigated areas and of the crops' over 2001-2018
+(l. 348-438); the crop water rules (l. 463-504: Turkey's units take the average of their NUTS2 regions' CROPWAT
+values; rice and the crops with a yield ratio at or below 0.1 fully irrigated); the HPD estimate of every NUTS2
+region's crops per year (m_hpdIrrArea, l. 524-646); the FAOSTAT regions (l. 655-675); the regions' totals (l.
+680-691); the base year, the average of 2016-2018 (l. 734-765). Until 3 December 2026 the builder spread the region's
+irrigated area evenly over its irrigable crops (CAPRI's FSS crop data were not among the sources; register DEP-6, now
+closed).
 
-Model activities: CORN = CAPRI's MAIZ, WINE = TWIN; ROOF and OFAR their own (until 7 November 2026, OFOD = ROOF +
-OFAR, CNIR weighted by CAPRI's 2017 levels).
-Grassland, rye, oats, other cereals and tobacco are not irrigable in CAPRI's water module (no WAggAct).
+Model activities: CORN = CAPRI's MAIZ, WINE = TWIN; ROOF and OFAR their own. Grassland, rye, oats, other cereals and
+tobacco are not irrigable in CAPRI's water module (no WAggAct).
 
 Output: capri_data/2017/environment/irrigation_2017.csv
     region, activity, irrigated_share, cnir_mm, irr2_share, irr2_year, irr2_level (regional | national)
-    python tools/build/build_irrigation_2017.py
+    irrigated_share: CAPRI's IRSH at BAS; irr2_share: the region's irrigated share of the UAA at BAS; irr2_year 2017
+    (BAS, the average of 2016-2018); irr2_level: regional where the unit has its own IRR2 share in the irrigation data
+    of 2016-2018, national where its member state's only.
+
+    python tools/build/build_irrigation_2017.py [--download]
 """
 from __future__ import annotations
 
-import csv
+import argparse
 import sys
+import tempfile
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from capri_mod.csvio import read_csv, to_csv  # noqa: E402
-import sys as _sys_nc  # noqa: E402
-_sys_nc.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[2] / "tools" / "lib"))
-from _model_regions import national_code as _national_code  # noqa: E402  (TUR for Turkey's units, 4 November 2026)
-from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
+from capri_mod.water.equations import water_database as W  # noqa: E402
+from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
 SRC = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "water"
+KEEP = SRC / "irrigation_inputs_2017.parquet"
 DEST = ROOT / "capri_data" / "2017" / "environment" / "irrigation_2017.csv"
-BASE_YEAR = 2017
-#: sets_water.gms MAP_AA: crops with rainfed and irrigated variants (ROOF, OFAR, TEXT with WaterDB on)
-WAGG = ["SWHE", "DWHE", "BARL", "MAIZ", "RAPE", "SUNF", "SOYA", "MAIF", "ROOF", "OFAR", "PARI", "OLIV", "PULS", "POTA",
-        "SUGB", "TEXT", "TOMA", "OVEG", "APPL", "OFRU", "CITR", "TAGR", "TABO", "TWIN"]
-#: model activity -> CAPRI activities
-MODEL = {**{c: (c,) for c in WAGG if c not in ("MAIZ", "TWIN")},
-         "CORN": ("MAIZ",), "WINE": ("TWIN",)}   # ROOF and OFAR the model's own since 7 November 2026
-#: capreg_activity_levels.parquet names CAPRI's MAIZ as the model does
-LEVEL_COL = {"MAIZ": "CORN"}
-IRSH_MIN = 0.001      # water_database.gms line 668: max(0.001, IRR2 share)
+REPO = "nuvolaTeam/capri-mod-raw"
+#: CAPREG's file per member state (the raw set's res_time_series_17<CC>, res_17<CC>)
+COUNTRIES = ("AL", "AT", "BA", "BG", "BL", "CS", "CY", "CZ", "DE", "DK", "EE", "EL", "ES", "FI", "FR", "HR", "HU", "IR",
+             "IT", "KO", "LT", "LV", "MK", "MO", "MT", "NL", "NO", "PL", "PT", "RO", "SE", "SI", "SK", "TU", "UK")
+#: water_database.gms l. 655: the regions without EUROSTAT irrigation data (Turkey's units: R_TUR_NUTS2)
+FAO_REGIONS = ("AL000000", "BA000000", "CS000000", "MO000000")
+#: l. 726-728: the base year's average over the base year and the years before and after it
+BAS_YEARS = (2016, 2017, 2018)
+#: model activity -> CAPRI's crop (WAggAct)
+MODEL_OF = {"MAIZ": "CORN", "TWIN": "WINE"}
 
 
-def records(name):
-    """A gdxdump converted to CSV (tools/build/convert_sources.py), every column as text."""
-    return read_source(SRC / name, dtype=str, keep_default_na=False)       # Parquet (_sources_io)
+def _extract(units, nuts0) -> pd.DataFrame:
+    """The rows the builder uses, from the raw set (one member state's files at a time, deleted after reading):
+    source (fss | levl | levl_bas | mapvar), region, col, year, value."""
+    from huggingface_hub import hf_hub_download
+    keep_reg = set(units) | set(nuts0)
+    cols = set(W.WAGG_ACT) | {"UAAR"}
+    rows = []
+    with tempfile.TemporaryDirectory() as td:
+        def get(path):
+            return Path(hf_hub_download(REPO, path, repo_type="dataset", local_dir=td))
+        f = pd.read_parquet(get("capri/dat/water/dataFSS_1990_2013/p_wdata_fss.parquet"))
+        f = f[(f.d3 == "IRSH") & f.d4.astype(int).between(min(W.EXPOST), max(W.EXPOST))]
+        rows.append(pd.DataFrame({"source": "fss", "region": f.d1, "col": f.d2, "year": f.d4.astype(int),
+                                  "value": f.value.astype(float)}))
+        m = pd.read_parquet(get("capri/dat/water/dataFSS_1990_2013/mapvar_FSS.parquet"))
+        rows.append(pd.DataFrame({"source": "mapvar", "region": m.d1, "col": m.d2, "year": 0, "value": 1.0}))
+        t = pd.read_parquet(get("capri/results/simini/sim_ini_21730/map_tur_12.parquet"))
+        rows.append(pd.DataFrame({"source": "map_tur_12", "region": t.d1, "col": t.d2, "year": 0, "value": 1.0}))
+        seen = {}
+        for cc in COUNTRIES:
+            p = get(f"capri/results/capreg/res_time_series_17{cc}/DATA1.parquet")
+            d = pd.read_parquet(p)
+            d = d[(d.d3 == "LEVL") & d.d2.isin(cols) & d.d1.isin(keep_reg) & d.d4.isin([str(y) for y in W.EXPOST])]
+            d = pd.DataFrame({"source": "levl", "region": d.d1, "col": d.d2, "year": d.d4.astype(int),
+                              "value": d.value.astype(float), "file": cc})
+            rows.append(d)
+            p.unlink()
+            q = get(f"capri/results/capreg/res_17{cc}/DATA2.parquet")
+            e = pd.read_parquet(q)
+            e = e[(e.d3 == "LEVL") & e.d2.isin(cols) & e.d1.isin(keep_reg) & (e.d4 == "Y")]
+            rows.append(pd.DataFrame({"source": "levl_bas", "region": e.d1, "col": e.d2, "year": 0,
+                                      "value": e.value.astype(float), "file": cc}))
+            q.unlink()
+            seen[cc] = len(d)
+    out = pd.concat(rows, ignore_index=True)
+    # CAPRI merges the member states' files with execute_loadpoint (l. 125-150): a record in several files takes the
+    # last file's value. The files agree wherever they overlap (checked here), so the order does not matter.
+    for src in ("levl", "levl_bas"):
+        s = out[out.source == src]
+        dup = s.groupby(["region", "col", "year"]).value.agg(["min", "max"])
+        bad = dup[(dup["max"] - dup["min"]).abs() > 1e-9 * dup["max"].abs().clip(lower=1.0)]
+        if len(bad):
+            raise SystemExit(f"{src}: the member states' files disagree on {len(bad)} records, e.g. {bad.head(3)}")
+    out = out.drop(columns=["file"]).drop_duplicates(["source", "region", "col", "year"])
+    print(f"extracted {len(out)} rows (CAPREG time series rows per member state's file: {seen})")
+    return out
 
 
-def main():
-    units = list(read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv").region)
-    sh = records("irrishare_p_irriShare.parquet")
-    sh = sh[(sh["item"] == "IRR2") & (sh.type == "IRSH")].astype({"year": int, "value": float})
-    sh = sh[sh.year <= BASE_YEAR]
-    latest = sh.sort_values("year").groupby("region").last()
-    cw = records("cropwat_p_cropwatReq.parquet")
-    cnir = cw[cw["item"] == "CNIR"].astype({"value": float}).pivot_table(index="region", columns="crop", values="value")
-    lev = read_source(ROOT / "capri_data" / "sources" / "intermediate" / "capreg" / "capreg_activity_levels.parquet", index_col=0)
+def _wide(df, idx_cols, years):
+    """A long table (idx_cols, year, value) as a DataFrame indexed by idx_cols with one column per year."""
+    w = df.pivot_table(index=idx_cols, columns="year", values="value", aggfunc="first")
+    return w.reindex(columns=list(years))
 
-    uaa = read_csv(ROOT / "capri_data" / "2017" / "supply" / "base_areas.csv", index_col=0).sum(axis=1)
-    rows, none, unplaced = [], [], {}
-    for u in units:
-        if u in latest.index:
-            share, year, level = float(latest.at[u, "value"]), int(latest.at[u, "year"]), "regional"
-        elif _national_code(u) in latest.index:
-            n = _national_code(u)
-            share, year, level = float(latest.at[n, "value"]), int(latest.at[n, "year"]), "national"
-        else:
-            none.append(u)
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--download", action="store_true", help="read the raw set (else the kept extract)")
+    a = ap.parse_args()
+    reg = read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv")
+    units = list(reg.region)
+    ms_of = dict(zip(reg.region, reg.capri_ms))
+    nuts0 = sorted(set(ms_of.values()))
+    if a.download:
+        ex = _extract(units, nuts0)
+        write_source(ex, KEEP, index=False)
+        print(f"kept {KEEP.relative_to(ROOT)}")
+    ex = read_source(KEEP)
+    years = list(W.EXPOST)
+    allyears = years + ["BAS"]
+    # --- CAPREG's areas (l. 152-168, 188-193): LEVL per year and at BAS, the UAA
+    lv = ex[ex.source == "levl"]
+    lb = ex[ex.source == "levl_bas"].assign(year="BAS")
+    levl_all = _wide(pd.concat([lv, lb]), ["region", "col"], allyears).fillna(0.0)
+    levl_all = levl_all.where(levl_all > 1e-6, 0.0)
+    uaar_all = levl_all.xs("UAAR", level=1)
+    crops_idx = pd.MultiIndex.from_product([units, W.WAGG_ACT])
+    levl = levl_all.reindex(crops_idx).fillna(0.0)
+    # --- the shares of the UAA (l. 254-265)
+    sh = read_source(SRC / "irrishare_p_irriShare.parquet")
+    sh = sh[sh.type == "IRSH"].astype({"year": int, "value": float})
+    irsh_tab = _wide(sh.rename(columns={"item": "col"}), ["region", "col"], years).fillna(0.0)
+    irri_levl, irr2_levi = W.p_irriData_irriShare(irsh_tab, uaar_all.reindex(list(dict.fromkeys(units + nuts0)))[years]
+                                                   .fillna(0.0))
+    # --- the FSS crop shares (l. 288-302, 321-322)
+    fss = ex[ex.source == "fss"]
+    fss_irsh = _wide(fss, ["region", "col"], years).fillna(0.0)
+    mapvar = [(r.region, r.col) for r in ex[ex.source == "mapvar"].itertuples()]
+    irsh, levi, obs = W.p_irriData_fss(fss_irsh, mapvar, levl[years], units)
+    # --- the trend estimates (l. 348-429) of the regions' irrigated areas and of the crops' (not rice)
+    irr2_f = irr2_levi.reindex(units)[years].fillna(0.0).copy()
+    for r in units:
+        irr2_f.loc[r] = W.trend_fill(irr2_f.loc[r].values)
+    for (r, c) in levi.index:
+        if c != "PARI":
+            levi.loc[(r, c)] = W.trend_fill(levi.loc[(r, c)].values)
+    levi = W.p_irriData_levi_after_trend(levi, levl[years])
+    # --- the crop water requirements (l. 463-504)
+    cw = read_source(SRC / "cropwat_p_cropwatReq.parquet").astype({"value": float})
+    cw = cw.pivot_table(index=["region", "crop"], columns="item", values="value")
+    # l. 466-468: Turkey's units (NUTS1) the simple average of their NUTS2 regions with a value (map_tur_12)
+    mt = ex[ex.source == "map_tur_12"]
+    cw = W.p_cropwatReq_tur(cw, {u: list(g.col) for u, g in mt.groupby("region")})
+    yratio_s = cw["YRATIO"].reindex(crops_idx)
+    cpet_s = cw["CPET"].reindex(crops_idx)
+    yratio = pd.DataFrame({y: yratio_s for y in allyears}).fillna(0.0)
+    cwrt = pd.DataFrame({y: 10.0 * cpet_s for y in allyears}).fillna(0.0)
+    levi_all = levi.reindex(columns=allyears).fillna(0.0)
+    irsh_all = irsh.reindex(columns=allyears).fillna(0.0)
+    yratio, irsh_all, levi_all = W.p_irriData_yratio(yratio, levi_all, levl, irsh_all)
+    # --- the HPD estimate per ex-post year (l. 524-646)
+    uaar_u = uaar_all.reindex(units).fillna(0.0)
+    uaar_m = uaar_all.reindex(nuts0).fillna(0.0)
+    irr2_m = irr2_levi.reindex(nuts0).fillna(0.0)
+    status = {}
+    for y in years:
+        nuts0_y = irr2_m[y].copy()
+        for m in nuts0:
+            if m in units:                  # a member state that is one NUTS2 region: its trend-filled area
+                nuts0_y[m] = irr2_f.at[m, y]
+        cv, rv, mv, st = W.m_hpdIrrArea(units, ms_of, levl[y], levi_all[y], irr2_f[y], nuts0_y, uaar_u[y], uaar_m[y],
+                                        obs[y], yratio[y], cwrt[y])
+        status[y] = st
+        li, ir = W.p_irriData_after_hpd(cv, levl[y])
+        levi_all[y] = li.reindex(crops_idx).fillna(0.0)
+        irsh_all[y] = ir.reindex(crops_idx).fillna(0.0).where(levl[y] != 0.0, irsh_all[y])
+    if any(s not in ("Solved", "SolverStatus.Solved") for s in status.values()):
+        raise SystemExit(f"m_hpdIrrArea: {status}")
+    # --- the FAOSTAT regions (l. 655-675)
+    fao = [u for u in units if ms_of[u] == "TUR" or u in FAO_REGIONS]
+    ir2 = irsh_tab.xs("IRR2", level=1)
+    for y in years:
+        share = {r: float(ir2.at["TUR", y]) if ms_of[r] == "TUR" else float(ir2[y].get(r, 0.0)) for r in fao}
+        li, ir, _ = W.p_irriData_fao({**share, "TUR": float(ir2.at["TUR", y]) if "TUR" in ir2.index else 0.0},
+                                     levl[y], irsh_all[y], fao, ms_of)
+        for k in li.index:
+            levi_all.at[k, y] = li[k]
+            irsh_all.at[k, y] = ir[k]
+    # --- the base year (l. 734-765)
+    levi_bas, irsh_bas = W.p_irriData_bas(levi_all[list(BAS_YEARS)], levi_all["BAS"], levl["BAS"], BAS_YEARS)
+    irr2_bas = levi_bas.groupby(level=0).sum()
+    # --- the output per model activity
+    obs_reg = {r for r in units if r in ir2.index and float(ir2.loc[r, list(BAS_YEARS)].abs().sum()) > 0.0}
+    rows = []
+    for (r, c), L in levl["BAS"].items():
+        if L <= 1e-4 or pd.isna(irsh_bas.get((r, c))):
             continue
-        lv, req = {}, {}
-        for act, caps in MODEL.items():
-            l_ = {}
-            for c in caps:
-                k = LEVEL_COL.get(c, c)
-                if k not in lev.columns:
-                    raise KeyError(f"{k}: not in capreg_activity_levels.parquet")
-                l_[c] = float(lev.at[u, k]) if pd.notna(lev.at[u, k]) else 0.0
-            if sum(l_.values()) <= 1e-4:                                  # CAPRI: LEVL gt 1.e-4
-                continue
-            lv[act] = sum(l_.values())
-            have = {c: float(cnir.at[u, c]) for c in caps if u in cnir.index and c in cnir.columns
-                    and pd.notna(cnir.at[u, c])}
-            w = sum(l_[c] for c in have)
-            req[act] = sum(have[c] * l_[c] for c in have) / w if w > 0 else float("nan")
-        # the region's irrigated area (IRR2 share x UAA) on its irrigable crops: rice entirely, the rest one share
-        irr = share * float(uaa[u])
-        rest = sum(v for a, v in lv.items() if a != "PARI")
-        common = min(1.0, max(IRSH_MIN, (irr - lv.get("PARI", 0.0)) / rest)) if rest > 0 else IRSH_MIN
-        placed = lv.get("PARI", 0.0) + common * rest
-        if placed < 0.999 * irr:
-            unplaced[u] = irr - placed
-        for act in lv:
-            rows.append({"region": u, "activity": act, "irrigated_share": 1.0 if act == "PARI" else common,
-                         "cnir_mm": req[act], "irr2_share": share, "irr2_year": year, "irr2_level": level})
+        U = float(uaar_u.at[r, "BAS"])
+        rows.append({"region": r, "activity": MODEL_OF.get(c, c), "irrigated_share": float(irsh_bas[(r, c)]),
+                     "cnir_mm": float(cw["CNIR"].get((r, c), np.nan)) if (r, c) in cw.index else np.nan,
+                     "irr2_share": float(irr2_bas.get(r, 0.0)) / U if U > 1e-4 else np.nan,
+                     "irr2_year": 2017, "irr2_level": "regional" if r in obs_reg else "national"})
     out = pd.DataFrame(rows)
     DEST.parent.mkdir(parents=True, exist_ok=True)
     to_csv(out, DEST, index=False)
-    reg = out.drop_duplicates("region")
-    print(f"wrote {DEST.relative_to(ROOT)}: {len(out)} rows, {reg.region.nunique()} units "
-          f"({(reg.irr2_level == 'national').sum()} on their member state's share; years "
-          f"{reg.irr2_year.value_counts().sort_index().to_dict()}); no irrigation data: {none}; "
-          f"rows without CNIR: {int(out.cnir_mm.isna().sum())} "
-          f"({sorted(out[out.cnir_mm.isna()].region.unique())[:8]}...); irrigated area beyond the irrigable crops "
-          f"(1000 ha): { {k: round(v, 2) for k, v in unplaced.items()} }")
+    print(f"wrote {DEST.relative_to(ROOT)}: {len(out)} rows, {out.region.nunique()} units; the HPD estimate's status "
+          f"per year: {sorted(set(status.values()))}; the irrigated area at BAS, all units: "
+          f"{float(irr2_bas.sum()):.1f} thousand ha")
 
 
 if __name__ == "__main__":

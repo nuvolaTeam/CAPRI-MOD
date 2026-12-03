@@ -17,34 +17,51 @@ def data():
     return load_all_data(str(DATA_DIR))
 
 
-def test_irrigation_table_adds_up_to_fss_irrigated_area(data):
+def test_irrigation_table_is_capris_water_database_at_its_base_year(data):
+    """tools/build/build_irrigation_2017.py: CAPRI's water database (capri_mod/tests/test_water_database.py tests its
+    equations): every unit, the irrigable crops only, rice fully irrigated, the region's share of the UAA the crops'
+    irrigated area over the UAA at the base year, the large irrigating member states near their Eurostat survey."""
+    import sys
+    sys.path.insert(0, str(ROOT / "tools" / "lib"))
+    from _sources_io import read_source
     t = read_csv(DATA_DIR / "2017" / "environment" / "irrigation_2017.csv")
-    t = t[t.region.isin(data["areas"].index)]                  # the run's units (data: the default countries' only)
-    # no Irish, Bosnian or Serbian share in the data
-    assert set(t.region) == set(data["areas"].index) - {"IR010000", "IR020000", "BA000000", "CS000000"}
-    assert (t[t.activity == "PARI"].irrigated_share == 1.0).all()
-    assert t.irrigated_share.between(0.001, 1.0).all()
+    assert set(t.region) == set(data["areas"].index)                  # all 250 units (Ireland at CAPRI's support)
+    assert t[t.activity == "PARI"].irrigated_share.to_numpy() == pytest.approx(1.0, rel=1e-9)   # LEVi / LEVL at BAS
+    assert t.irrigated_share.between(0.0, 1.0).all()
     assert not t.activity.isin(["GRAE", "GRAI", "RYEM", "OATS", "OCER", "TOBA"]).any()      # not irrigable in CAPRI
-    # the irrigable crops' irrigated area = the unit's IRR2 share x its UAA, within [rice + 0.001 x the rest, all of them]
-    areas = data["areas"]
+    assert set(t.irr2_year) == {2017}
+    # irr2_share x the UAA at BAS = the crops' irrigated area at BAS (water_database.gms l. 748-767), on CAPREG's
+    # base year areas (the builder's kept extract)
+    ex = read_source(DATA_DIR / "sources" / "raw" / "capri" / "dat" / "water" / "irrigation_inputs_2017.parquet")
+    lb = ex[ex.source == "levl_bas"].set_index(["region", "col"]).value
+    of = {"CORN": "MAIZ", "WINE": "TWIN"}
+    t["levl"] = [float(lb.get((r, of.get(a, a)), 0.0)) for r, a in zip(t.region, t.activity)]
     for r, g in t.groupby("region"):
-        a = areas.loc[r, list(g.activity)]
-        irr = float(g.irr2_share.iloc[0]) * float(areas.loc[r].sum())
-        rice = float(a.get("PARI", 0.0))
-        lo, hi = rice + 0.001 * (float(a.sum()) - rice), float(a.sum())
-        got = float((g.irrigated_share.to_numpy() * a.to_numpy()).sum())
-        assert got == pytest.approx(min(max(irr, lo), hi), rel=1e-9, abs=1e-12), r
+        got = float((g.irrigated_share * g.levl).sum())
+        assert got == pytest.approx(float(g.irr2_share.iloc[0]) * float(lb[(r, "UAAR")]), rel=1e-9, abs=1e-9), r
+    # the five largest irrigating EU member states within 5% of Eurostat's 2016 survey (p_irriShare IRR2 x CAPREG's
+    # UAA of 2016): the fit's targets are the surveys of 2016 and the years around the base year
+    sh = read_source(DATA_DIR / "sources" / "raw" / "capri" / "dat" / "water" / "irrishare_p_irriShare.parquet")
+    sh = sh[(sh.item == "IRR2") & (sh.type == "IRSH") & (sh.year.astype(int) == 2016)].set_index("region").value
+    ua = ex[(ex.source == "levl") & (ex.col == "UAAR") & (ex.year == 2016)].set_index("region").value
+    t["ms"] = t.region.str[:2]
+    for ms in ("ES", "IT", "FR", "PT", "DE"):
+        model = float((t[t.ms == ms].irrigated_share * t[t.ms == ms].levl).sum())
+        survey = float(sh[f"{ms}000000"]) * float(ua[f"{ms}000000"])
+        assert model == pytest.approx(survey, rel=0.05), ms
+
 
 def test_water_demand_geography(data):
     from capri_mod.water import WaterDemandModule
     res = WaterDemandModule(data).compute()
     df = res.by_region
     from capri_mod.data.definitions import is_eu
-    assert sum(1 for r in df.index if is_eu(r)) == 213        # the EU's 215 units without Ireland's two
+    assert sum(1 for r in df.index if is_eu(r)) == 215        # the EU's 215 units
     south = df[df.index.str[:2].isin(["ES", "IT", "EL", "PT"])].water_demand_Mm3.sum()
-    assert south / res.total_demand_Mm3 > 0.7                 # irrigation concentrates in the Mediterranean
-    assert df.loc["ES610000", "water_demand_m3_per_ha"] > 3 * df.loc["DE110000", "water_demand_m3_per_ha"]
-    assert set(res.notes["regions_without_irrigation_data"]) == {"IR010000", "IR020000", "BA000000", "CS000000"}
+    eu = df[[is_eu(r) for r in df.index]].water_demand_Mm3.sum()
+    assert south / eu > 0.7                                   # the EU's irrigation concentrates in the Mediterranean
+    assert df.loc["ES610000", "water_demand_m3_per_ha"] > 2 * df.loc["DE110000", "water_demand_m3_per_ha"]
+    assert res.notes["regions_without_irrigation_data"] == []
     # solved areas move the indicator: doubling every area doubles the requirement
     from types import SimpleNamespace
     sr = {r: SimpleNamespace(activities=2.0 * data["areas"].loc[r]) for r in ["ES610000", "IT400000"]}

@@ -1216,8 +1216,8 @@ INSERT INTO code_data VALUES
   ('capri_mod/supply/equations/digestibility.py', 'p_nfixRate_gras_digest', 0.05, 1, '52', 'return min(v if v else 0.05, 0.75)'),
   ('capri_mod/supply/equations/digestibility.py', 'p_nfixRate_gras_digest', 0.75, 1, '52', 'return min(v if v else 0.05, 0.75)'),
   ('capri_mod/supply/equations/digestibility.py', 'p_nutPerDryMt_bounds.out', 0.2, 4, '187,187,188,188', 'return (F > NDF + max(NDF * 0.2, 5) or F < NDF - max(NDF * 0.2, 5)'),
-  ('capri_mod/supply/equations/fertned.py', 'DATA_FNUT_yield', 15.0, 1, '144', 's = sum(max(15.0, float(O_HP_) * 0.001 * float(n) + float(STRA or 0.0) * 0.001 * float(need_STRA or 0.0))'),
-  ('capri_mod/supply/equations/fertned.py', 'DATA_FOUT_resid', 0.95, 1, '202', 'return min(float(DATA_FOUT or 0.0) + n * float(residRel or 0.0), 0.95 * n)'),
+  ('capri_mod/supply/equations/fertned.py', 'DATA_FNUT_yield', 15.0, 1, '145', 's = sum(max(15.0, float(O_HP_) * 0.001 * float(n) + float(STRA or 0.0) * 0.001 * float(need_STRA or 0.0))'),
+  ('capri_mod/supply/equations/fertned.py', 'DATA_FOUT_resid', 0.95, 1, '203', 'return min(float(DATA_FOUT or 0.0) + n * float(residRel or 0.0), 0.95 * n)'),
   ('capri_mod/supply/equations/grass_miti_biochar.py', 'COST_PAR_LIN_BIOCHAR', 100.0, 1, '23', 'COST_PAR_LIN_BIOCHAR = 100.0'),
   ('capri_mod/supply/equations/grass_miti_biochar.py', 'COST_PAR_LIN_ROTGRAZ', 100.0, 1, '22', 'COST_PAR_LIN_ROTGRAZ = 100.0'),
   ('capri_mod/supply/equations/grass_miti_biochar.py', 'MAN_RUM_CAP_KG_HA', 170.0, 1, '19', 'MAN_RUM_CAP_KG_HA = 170.0'),
@@ -1303,4 +1303,7 @@ INSERT INTO code_data VALUES
   ('capri_mod/utils/capri_stop.py', 'CapriStopRule.__init__', 15.0, 1, '68', 'self.late_out = dict(late_out) if late_out is not None else {norway: int(norway_last_step), "TUR": 15}'),
   ('capri_mod/utils/capri_stop.py', '_schg', 200.0, 1, '48', 'return 200.0 * (x1 - x0) / s if s > 0 else 0.0'),
   ('capri_mod/utils/utils.py', 'ConvergenceTracker', 50.0, 1, '46', 'def __init__(self, tolerance: float = 0.001, max_iter: int = 50):'),
-  ('capri_mod/water/water_module.py', 'MM_HA_TO_M3', 10.0, 1, '42', 'MM_HA_TO_M3 = 10.0   # 1 mm depth over 1 ha = 10 m3');
+  ('capri_mod/water/equations/water_database.py', 'm_hpdIrrArea', 50.0, 1, '504', 'w, t = (50.0, d) if d >= 1e-3 else (10.0, float(spp[(r, c)])) if c in WAGG_HIG else \'),
+  ('capri_mod/water/equations/water_database.py', 'm_hpdIrrArea', 200.0, 1, '494', 'term(vid(m), 200.0, d, max(0.001, d))'),
+  ('capri_mod/water/equations/water_database.py', 'trend_fill', 0.65, 1, '232', 'if n > 0.65 * n_years:'),
+  ('capri_mod/water/water_module.py', 'MM_HA_TO_M3', 10.0, 1, '46', 'MM_HA_TO_M3 = 10.0   # 1 mm depth over 1 ha = 10 m3');

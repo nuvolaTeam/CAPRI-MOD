@@ -261,7 +261,7 @@ CREATE TABLE src_cropwat_p_cropwatreq (
     "value" DOUBLE NOT NULL,
     PRIMARY KEY (region, crop, "item")
 );
-COMMENT ON TABLE src_cropwat_p_cropwatreq IS 'CAPRI''s p_cropwatReq(region, crop, item) ("crop water requirements (mm) from CROPWAT": CPET, CRAIN, CNIR in mm; YRATIO, YFACT ratios), every record of the gdxdump cropwat.gms (as uploaded), converted from the gdxdump text by tools/build/convert_sources.py; read by tools/build/build_irrigation_2017.py (CNIR).';
+COMMENT ON TABLE src_cropwat_p_cropwatreq IS 'CAPRI''s p_cropwatReq(region, crop, item) ("crop water requirements (mm) from CROPWAT": CPET, CRAIN, CNIR in mm; YRATIO, YFACT ratios), every record of the gdxdump cropwat.gms (as uploaded), converted from the gdxdump text by tools/build/convert_sources.py; read by tools/build/build_irrigation_2017.py (CPET, CNIR, YRATIO).';
 INSERT INTO value_units VALUES
   ('src_cropwat_p_cropwatreq', 'value', NULL, 'open', 'mm for CPET, CRAIN, CNIR; ratios for YRATIO, YFACT');
 
@@ -274,9 +274,22 @@ CREATE TABLE src_irrishare_p_irrishare (
     "value" DOUBLE NOT NULL,
     PRIMARY KEY (region, "item", "type", "year")
 );
-COMMENT ON TABLE src_irrishare_p_irrishare IS 'CAPRI''s p_irriShare(region, item, type, year) ("share of irrigable and irrigated area in UAAR (%)": IRRI irrigable, IRR2 irrigated once a year; Eurostat FSS), every record of the gdxdump irrishare.gms (as uploaded), converted from the gdxdump text by tools/build/convert_sources.py; read by tools/build/build_irrigation_2017.py (IRR2 IRSH).';
+COMMENT ON TABLE src_irrishare_p_irrishare IS 'CAPRI''s p_irriShare(region, item, type, year) ("share of irrigable and irrigated area in UAAR (%)": IRRI irrigable, IRR2 irrigated once a year; Eurostat FSS), every record of the gdxdump irrishare.gms (as uploaded), converted from the gdxdump text by tools/build/convert_sources.py; read by tools/build/build_irrigation_2017.py (IRRI and IRR2 IRSH).';
 INSERT INTO value_units VALUES
   ('src_irrishare_p_irrishare', 'value', NULL, 'open', 'the dump says % but holds shares (0.0217): unit to be established');
+
+-- file: capri_data/sources/raw/capri/dat/water/irrigation_inputs_2017.parquet
+CREATE TABLE src_irrigation_inputs_2017 (
+    source VARCHAR NOT NULL,
+    region VARCHAR NOT NULL,
+    col VARCHAR NOT NULL,
+    "year" BIGINT NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (source, region, col, "year")
+);
+COMMENT ON TABLE src_irrigation_inputs_2017 IS 'The rows of CAPRI''s water database inputs that tools/build/build_irrigation_2017.py uses, kept from the raw set nuvolaTeam/capri-mod-raw by its --download (so the builder reruns offline): source fss = p_wdata_fss(region, col, IRSH, year) of capri/dat/water/dataFSS_1990_2013 (Eurostat FSS crop-specific irrigated shares, 2001-2018); mapvar = mapvar_FSS(region = FSS variable, col = CAPRI activity); map_tur_12 = map_tur_12(region = Turkey''s NUTS1 unit, col = its NUTS2 region) of capri/results/simini/sim_ini_21730; levl = DATA1(region, col, LEVL, year) of capri/results/capreg/res_time_series_17<CC> (CAPREG''s areas, UAAR and the irrigable crops, 2001-2018); levl_bas = DATA2(region, col, LEVL, Y) of capri/results/capreg/res_17<CC> (the base year; year 0). Records equal across the member states'' files (checked by the builder).';
+INSERT INTO value_units VALUES
+  ('src_irrigation_inputs_2017', 'value', NULL, 'open', 'by source: 1000 ha for levl and levl_bas; a share (0-1) for fss; 1 (a mapping) for mapvar and map_tur_12');
 
 -- file: capri_data/sources/raw/capri/dat_local/envind/lulucf_emissions_original_source_p_PEATSH_def.parquet
 CREATE TABLE src_lulucf_emissions_original_source_p_peatsh_def (
