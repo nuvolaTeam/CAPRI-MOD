@@ -6109,6 +6109,34 @@ def test_milk_for_feeding_is_capris_balance(model):
     assert float(r.p0[list(r.feeds).index("FCOM")]) == pytest.approx(rec["value_eur_t"] / 1000.0, rel=1e-9)
 
 
+@pytest.mark.slow
+def test_the_straw_balance_is_capris_and_slack_at_the_2030_base(model):
+    """KNOWN_ISSUES K211: CAPRI's straw balance (SUPBAL_ for STRA, FEDUSE_ with v_lossQuant(STRA) between 0 and
+    infinity): the straw fed at most the cereals' straw less 90% of the losses. At FR630000's 2030 base the cereals'
+    usable straw is CAPRI's GROF x (1 - 0.9 LOSF / GROF) = 138.674 x 0.28 = 38.83 thousand t against the straw fed,
+    CAPRI's GROF - LOSF = 27.735 (the eight-region probe of 3 December 2026): slack, the dual 0, as CAPRI's 2030
+    reference (PSHW(STRA) 0 in every region)."""
+    from capri_mod.projection import ProjectionModule, BaselineTrajectory
+
+    root = _repo_root()
+    traj = BaselineTrajectory.from_file(str(root / "capri_data" / "scenarios" / "capri_ref_2030"))
+    pmod = ProjectionModule(model, traj, capri_prices_dir=str(trajectories_dir(root / "capri_data", 2030)))
+    pmod.run(years=[2030], regions=["FR630000"], max_outer_iter=1)
+    pm = getattr(pmod, "_last_projected_model", None) or model
+    mo = pm.supply_module._models["FR630000"]
+    assert mo.res.nlp_ok
+    rec = mo.data.fodder_balance["FSTR"]
+    assert rec["straw"] and rec["value_eur_t"] == 0.0
+    assert rec["onfarm_share"] == pytest.approx(0.9 * 110.93944 / 138.6743, rel=1e-6)
+    lab = list(mo.ev.aug_labels)
+    assert "fodder_FSTR" in lab and "FSTR" in set(mo.ev.fodder_le)
+    Q, c, A, b, y = mo.res.last_aug
+    i = lab.index("fodder_FSTR")
+    out = -sum(A[i, j] * y[j] for j in range(len(mo.acts)) if A[i, j] < 0)
+    assert out == pytest.approx(138.6743 * (1.0 - 0.9 * 110.93944 / 138.6743), rel=2e-3)
+    assert abs(float(mo.ev.last_duals[i])) < 1e-6
+
+
 def test_the_entitlement_overshoot_keeps_its_cut_in_the_nlp_calibration(model):
     """K177: the NLP calibration drops the entitlement row (the crops at their trend levels, as CAPRI's calibration
     point) and takes the overshoot at zero, at its bound, so that its cost stays the cut. Mazowieckie's QP start held

@@ -9,7 +9,7 @@ The data sourcing registry's log of checks, fixes and decisions (201 entries, mo
 [KNOWN_ISSUES_REGISTRY_LOG.md](dev/KNOWN_ISSUES_REGISTRY_LOG.md), verbatim, with the triage of its open entries against
 the code: they became K92-K96, joined K73, K80, K91, or were closed or historical.
 
-## Open (25)
+## Open (24)
 
 | # | Issue | Status |
 |---|---|---|
@@ -26,7 +26,6 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K189](#k189) | The equation refactor's findings for the main line: CAPRI rows of the Green Deal step not in the model (rice CH4, NOx, the LULUCF block, the histosols' CO2 and CH4) and about 25 porting differences; sorted 20 November 2026: most are in the accounts only or have no effect in the step; ARTIF held fixed had one (small for the EU, a few thousand ha in some Spanish and French units) | open: ARTIF, the milk for feeding and the yield factors of the crops' N and P terms ported 20 November 2026 (as CAPRI's); the animals' per-head terms ported 21 November 2026 (the members' INPO difference under the Green Deal's input change); fertned's two items left closed 23 November 2026 (the price-driven O_HP needs no port; the residues' variant factor at the moved MANN ported); the LULUCF block's inputs, per-hectare coefficients and supply-model rows ported 28 November 2026 (calc_lulucf_carbon.gms checked against the market regions' values in sim_ini_21730; the rows and the report call at CAPRI's 2030 reference against its reported items: the report's within 1e-12); in the run's results since 28 November 2026 (block lulucf), without CARBERO_; CAPRI's carbon balance and CO2SEQ (reports/calc_cbalance.gms) ported 28 November 2026, at CAPRI's 2030 reference every regional unit's items within 2.4e-13, in the run's results the same day (block carbon; lulucf's CO2SEQ); the histosols' CO2 and CH4 in the accounts with the LULUCF block; the land-use change estimation in the regional NLP under a GLUC price 29 November 2026 (K223); rice CH4 (GWPCH4RIC_) and NOx (NOXMAN_, NOXAPP_, NOXGRA_, NOXTOT_, the mineral N's as CAPRI's NOXSYN) in the accounts 29 November 2026; CARBERO_ unused by CAPRI's runs. Left (2 December 2026): the differences sorted as in the accounts only or without effect in the step (the section's list); those with an effect are ported (ARTIF and e_artoBal 20 November, the milk for feeding, the yield factors), the GWP rows under a tax by DEP-11 |
 | [K198](#k198) | The assignments refactor's findings for the main line (its inventory of the CAPRI statements the model ports or cites, blocks A0-A6): porting differences in the market supply Hessian, the price transmission, the stop rule, the welfare, the premiums, the Green Deal's regional rules and the accounts, sorted by where they act, not measured; A0's 14 wrong line citations corrected; from the phase's runs, a measured and a cached Hessian moving a run's last digits (1e-5 after the scenario; diagnosed and fixed: the manure value left by the last shock), the thread oversubscription (fixed) and the Hessian step's log (done) | open (2 December 2026: one item left, CAPRI's check of the feed bulks' own effects, no counterpart to port as it is) |
 | [K206](#k206) | The ported baseline feed calibration ends at a slightly worse local optimum than CAPRI's in five countries (PT, TUR, BG, ES, CZ); every coefficient within 1% of CAPRI's | open (25 November 2026) |
-| [K211](#k211) | The model has no straw balance: CAPRI values the straw at zero at its 2030 reference too (its straw balance slack, the dual 0 in every region), so only a scenario in which the straw becomes scarce would differ | open (narrowed 26 November 2026): the balance's port, if a scenario needs it |
 | [K219](#k219) | The Green Deal's regional crop mix against CAPRI's own run: 10 of 215 EU regions more than 10% of their crop area away (Finland's fallow and set-aside, the grassland splits in EL, IT, AT; AT340000's land supply), median 2.6%; on ckpt9 (e718437) 8 of 215, median 2.04% (FI180000, FI190000, FI1A0000 below 10%) | open (28 November 2026); Finland's part mostly FIX-5 and FIX-6: at CAPRI's prices with both as coded the five units' idle land within 2% of CAPRI's, both CAPRI's code by default since 1 December 2026 (options-per-member 67d6e65, local); the full-EU check, FI130000's fallow / set-aside split, the grassland splits and AT340000 left; 2 December 2026: four of the ten (AT340000, AT330000, IT310000, EL210000) are units where CAPRI's own Green Deal solution does not hold its winter cover row winterCover_ (by 35.6, 29.1, 15.8 and 14.1 thousand ha at the UAA of the data; the model's holds it, binding in AT340000), so CAPRI's solves there were presumably infeasible: a question for the CAPRI team |
 | [K230](#k230) | CAPRI's per-loop fixings of its supply regions' small production cells (simu_calibration_to_supply.gms l. 356-357, 375-379, 403-410) are not in the model: they need DATA(RMSSUP, "Prod", XX, "TRD"), which none of the CAPRI material at hand carries | open (30 November 2026): waiting for CAPRI's production at the trend |
 | [K231](#k231) | The market's fixed point stops at the battery's milk -90% shock: the quotas' inner Newton (_bilateral_inner_trq) raises numpy's LinAlgError (the least-squares fallback's SVD did not converge) | guarded (30 November 2026): both stops end with a warning; the shock's solve did not end within 50 minutes (open; after Bonn, the project lead, 1 December 2026) |
@@ -39,10 +38,11 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K247](#k247) | CAPRI's milk feeds FMIL have a gross energy of 0.0007-4.31 Mcal per kg DM by member state: under %MLK_DISAGG% YES three of their products (WMIO, WHEP, CASE, the parts of whole milk powder) have no composition and no default product (DEF_PRD), so they count with GE 0 | fix available, CAPRI's form the default (environment.milk_products_ge, register FIX-19): the three products with a default product give FMIL 3.99-5.53 and the calves' enteric CH4 +1-2% (median, up to +27%) on CAPRI's 2030 rations; the default for the project lead to decide (2 December 2026) |
 | [K248](#k248) | The manure pool market left out CAPRI's calibration wedges v_mPoolPriceCal (e_mPoolBenefits' fixed term), so the links' cost against the pools' prices was not shifted (IT to FR 1,262 instead of 414 EUR per t of N, BL, DE, NL to FR not 0) and the calibration's flows could not shrink: in the Green Deal France's net manure imports +9.3 kt N against CAPRI's +62.7, Italy's net exports +55.6 against +73.8, France's herds 1.7-3.8 points above CAPRI's, Italy's below | fixed in the code (2 December 2026, outer_loop.manure_pool_calibration "capri"; CAPRI's calibration ported, its wedges equal CAPRI's dumps' within 7.4e-7 EUR per t); the effect needs a full-EU Green Deal run |
 
-## Resolved (225)
+## Resolved (226)
 
 | # | Issue | Status |
 |---|---|---|
+| [K211](#k211) | The model had no straw balance: CAPRI's is slack at its 2030 reference but binds in about 25 regions of its Green Deal step (PSHW(STRA) up to 38.6 EUR per t) | fixed 3 December 2026: CAPRI's balance in the 2030 runs (supply.straw_balance), the straw at its dual in the rations and the income; at CAPRI's Green Deal prices the dual within 10% of CAPRI's in IR020000, FR630000, ES130000 |
 | [K251](#k251) | The manure trade column of a direction a region does not trade at CAPRI's calibration point carried CAPRI's reduced cost MAX(10, P - v) - (P - v) as its cost, and the regional NLP's rows add the manure value v again: the first t of exports cost the dual twice (DE210000 933 against CAPRI's 470 EUR per t in the model's money; ES410000 opened at a fall of its value of 604 against CAPRI's 307) | fixed 3 December 2026: the column carries CAPRI's constant less the pool price at calibration (MAX(10, P - v) - P), its reduced cost at calibration CAPRI's; Green Deal runs pending (cloud) |
 | [K250](#k250) | The regions' manure value (CAPRI's PSHW, ManureNPK_.M), the pool market's calibration point, was the dual of the fertilisation block's EXCR pool row alone: it missed the N-surplus rows (the trade columns enter them directly) and NUTNED_'s rows through the endogenous availability factor (DE210000 at the 2030 base 577 against CAPRI's 463; in the Green Deal +174 in DK000000 where CAPRI's is negative), so the pool market with CAPRI's trade constants stalled (ckpt11_gd_mconst: 99 loops, 7.3 points from CAPRI) | fixed 3 December 2026: the export column's first-order value but its own cost (CAPRI's identity P - cs0 - cs1 e + rc); with CAPRI's constants the pool test is CAPRI's stop rule; runs pending (cloud) |
 | [K249](#k249) | The Space's Green Deal N balance summed every unit but Norway's into its EU27 row (the UK, Turkey and the Western Balkans against CAPRI's EU27yr19: MINFER -26.4% against -33.9%) and compared the manure kept on the region's land (n_organic_input) with CAPRI's EXCRET | fixed 2 December 2026: the EU's units only; the accounts report EXCRET and MTRADE (n_manure_excretion, n_manure_net_export); on ckpt10 EU27 MINFER -34.4 / -33.9%, EXCRET -11.9 / -12.2%, SURTOT -28.8 / -28.6% |
@@ -6065,7 +6065,7 @@ activities' income falls by 293 less in the scenario.
   November 17:52: whether the file name is a bug; the 35 files of CAPRI's baseline run are in hand)
 
 <a id="k211"></a>
-### K211: The straw: no straw balance in the model (found 26 November 2026; split from K207; narrowed the same day)
+### K211: The straw: no straw balance in the model (found 26 November 2026; split from K207; narrowed the same day; fixed 3 December 2026)
 
 CAPRI values the straw at the solution both ways, in its activities' income and in its accounts: a crop's straw output
 (DATA(RU, crop, "STRA"), kg per ha) at UVAG(STRA) and the herds' fed straw (FSTR) at UVAG(FSTR) = UVAG(STRA) / (1 -
@@ -6085,13 +6085,36 @@ model (the rations' FSTR at a report price of 0, no straw output value). The cro
 the straw's (K207's trace), is their residues' nutrients (K212). The other fodders' markups are not zero (median
 GRAS 7.2, MAIF 4.4, OFAR 15.8, ROOF 15.7 EUR/t).
 
-What remains: the model has no straw balance (the crops' straw against the fed straw and the loss quantity). At
-CAPRI's reference it is slack in every region; its dual, and so the straw's value, becomes positive only in a scenario
-where the straw becomes scarce. Not checked on CAPRI's scenario runs.
+What remained: the model had no straw balance (the crops' straw against the fed straw and the loss quantity).
+Checked on 3 December 2026 against CAPRI's Green Deal step (the raw set's res_2_1730greendeal_lnds8_org18_pest20_
+mine13crp_surp30_diet00_oth00defaultA, dataOut, a check only): the balance binds there in about 25 regions, PSHW(STRA)
+from 0.4 to 38.6 EUR per t (IR020000 38.6, FR630000 24.1, ES130000 24.0, IT330000 21.0, AT330000 20.9, EL420000 18.9),
+where cereal area falls and the ruminants keep their straw; so the premise above ("only a scenario in which the straw
+becomes scarce") held at the reference only, and the Green Deal is such a scenario.
 
-- **Effect:** none at the 2030 reference; a scenario in which the straw becomes scarce
+Fixed 3 December 2026 (the project lead, 14:54: "can we try to fix ... K211"; KB plans/k211/K211_STRAW_BALANCE_
+2026-12-03.md): CAPRI's balance in the 2030 runs (supply.straw_balance, S605, true by default):
+- data: tools/build/build_straw_balance_2030.py, from sim_ini_21730's DATA at "Y" (the raw set; extract kept):
+  straw_balance_2030.csv, the six cereals' straw per ha and the region's p_onFarmShare(STRA) = 0.9 LOSF / GROF;
+- the balance: a fodder balance FSTR (projection/prices.py, as the milk for feeding): the straw fed by the animals
+  whose base ration feeds straw (livestock.py _fodder_rows) at most the cereals' straw x (1 - p_onFarmShare), the
+  right-hand side CAPRI's 0 (no exogenous straw demand; SUPBAL_straw_rhs, the base gap only where the base rations
+  would feed more than the usable straw, a guard), the mix columns' straw through their yield difference (CAPRI's
+  p_technFact(STRA) is the main output's), the pesticide yield factor as for the other fodders; the balance's value at
+  the base 0 (CAPRI's dual at its reference), so the rations' straw price is 0 (it was 3e-7 EUR per kg);
+- the income: the cereals' straw at UVAG(STRA) = PSHW (1 - p_onFarmShare) (IncomeDistributionModule.crop_straw_output,
+  DATA_MGVA's TOOU_STRA, the EAA's item STRA), the fed straw at the dual (feed_by_animal, as before for the fodders);
+  crop_fodder_output leaves the straw out.
+Check (eight units at CAPRI's Green Deal prices, tools/check/check_supply_gd.py; scratchpad k211/p1): the dual 0 at the
+2030 base in all eight (the balance slack: FR630000 feeds 27.7 of 38.8 thousand t usable); in the Green Deal, in the
+model's 2017 money against CAPRI's PSHW / 1.2772: IR020000 30.09 against 30.21, FR630000 20.59 against 18.86,
+ES130000 20.73 against 18.80, EL420000 11.44 against 14.83, IT330000 8.01 against 16.47, AT330000 0 against 16.40 (its
+crop mix is K219's), DK000000 and DE210000 0 as CAPRI's.
+
+- **Effect:** none at the 2030 base; in the Green Deal the straw's value where it binds (the rations' straw, the
+  cereals' income)
 - **In 9t:** not checked
-- **Status:** **open** (narrowed): the straw balance's port, if a scenario needs it
+- **Status:** **fixed** (3 December 2026); the run without it: supply.straw_balance false
 
 <a id="k212"></a>
 ### K212: The crops' residue nutrients not in their output value (found and fixed 26 November 2026)

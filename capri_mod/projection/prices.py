@@ -142,6 +142,27 @@ def apply_capri_prices_2030(data: Dict, traj_dir: Path, young_table: Dict, feed_
                                  "use_t_head": {}, "value_eur_t": float(g.value_eur_t.iloc[0]), "losses": True}
                 n_m += 1
             summary["milk_for_feeding_balances"] = n_m
+        # CAPRI's straw balance (supply.straw_balance; KNOWN_ISSUES K211): the straw fed (FSTR) at most the crops'
+        # straw less 90% of the region's losses (SUPBAL_ for STRA with FEDUSE_'s v_lossQuant between 0 and infinity,
+        # supply/supply_model.gms l. 789-803, 4551-4611; supply/prep_sim.gms l. 217-218; p_onFarmShare(STRA), supply/
+        # pmp.gms l. 41-49), the crops' usable straw per ha stra x (1 - p_onFarmShare), the users the animals whose
+        # base ration feeds straw (livestock.py _fodder_rows), the right-hand side CAPRI's (no exogenous demand of
+        # straw), its value at the base the dual 0 of CAPRI's 2030 reference (tools/build/build_straw_balance_2030.py)
+        from capri_mod.settings import current as _settings
+        _stp = Path(traj_dir).parent / "feed" / "straw_balance_2030.csv"
+        st_ = read_input(_stp) if _stp.exists() and bool(_settings().get("supply.straw_balance")) else None
+        if st_ is not None:
+            n_s = 0
+            for reg, g in st_.groupby("region"):
+                if reg not in fb:
+                    continue
+                fb[reg] = fb[reg] if fb[reg] is not None else {}
+                fb[reg]["FSTR"] = {"crops": {str(c): float(t) * (1.0 - float(sh))
+                                             for c, t, sh in zip(g.crop, g.stra_t_ha, g.onfarm_share)},
+                                   "use_t_head": {}, "value_eur_t": 0.0, "losses": True, "straw": True,
+                                   "onfarm_share": float(g.onfarm_share.iloc[0])}
+                n_s += 1
+            summary["straw_balances"] = n_s
         # the rations price each fodder at its balance's base value (CAPRI: the fodder's price in the feeding problem
         # is the dual of its SUPBAL_, one per region): the projected value, EUR per kg as the ration data
         # (feed/ration.py, ration_model_for). Until 16 November 2026 the rations kept the 2017 value (ES41 grass 20.15

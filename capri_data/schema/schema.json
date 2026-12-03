@@ -4537,6 +4537,7 @@
      "build_nh3_factors",
      "build_npk_balance_2030",
      "build_price_trajectory_2030",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -4870,6 +4871,7 @@
     "model": [],
     "builders": [
      "build_legsh_option",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_tillage_options",
@@ -6073,6 +6075,7 @@
      "build_nh3_factors",
      "build_npk_balance_2030",
      "build_price_trajectory_2030",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -8562,6 +8565,7 @@
      "capri_mod/supply/entitlements.py"
     ],
     "builders": [
+     "build_straw_balance_2030",
      "build_tillage_options"
     ],
     "checks": [],
@@ -10234,7 +10238,9 @@
     "model": [
      "capri_mod/data/definitions.py"
     ],
-    "builders": [],
+    "builders": [
+     "build_straw_balance_2030"
+    ],
     "checks": [
      "tools/check/captrd_parity_dump.py",
      "tools/check/check_sim_ini_requirements_2030.py",
@@ -10307,6 +10313,7 @@
      "build_nh3_factors",
      "build_npk_balance_2030",
      "build_price_trajectory_2030",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -11377,6 +11384,7 @@
      "build_price_trajectory_2030",
      "build_processing_nq",
      "build_processing_seeds",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -11658,6 +11666,7 @@
      "build_nh3_factors",
      "build_npk_balance_2030",
      "build_price_trajectory_2030",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -25945,7 +25954,8 @@
      "tools/check/make_provenance.py"
     ],
     "tests": [
-     "capri_mod/tests/test_calc_cbalance.py"
+     "capri_mod/tests/test_calc_cbalance.py",
+     "capri_mod/tests/test_straw_balance.py"
     ]
    }
   },
@@ -32754,6 +32764,110 @@
      "tools/check/make_provenance.py"
     ],
     "tests": []
+   }
+  },
+  "feed_straw_balance_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/feed/straw_balance_2030.csv",
+   "declared_in": "25_feed.sql",
+   "layout": [],
+   "comment": "CAPRI's straw balance at 2030 (KNOWN_ISSUES K211; tools/build/build_straw_balance_2030.py): the crops' straw per ha DATA(region, crop, STRA, Y) and the region's p_onFarmShare(STRA) = 0.9 LOSF / GROF (supply/pmp.gms l. 41-49) of sim_ini_21730; the balance's usable straw per ha stra_t_ha x (1 - onfarm_share) (capri_mod/projection/prices.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "crop",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "stra_t_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "onfarm_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "grof_stra",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "losf_stra",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "crop"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "region"
+     ],
+     "references": "regional_units",
+     "ref_columns": [
+      "region"
+     ]
+    }
+   ],
+   "checks": [
+    "(crop IN ('SWHE', 'DWHE', 'RYEM', 'BARL', 'OATS', 'OCER'))",
+    "(stra_t_ha > 0)",
+    "((onfarm_share >= 0) AND (onfarm_share < 1))",
+    "(grof_stra >= 0)",
+    "(losf_stra >= 0)"
+   ],
+   "units": [
+    {
+     "item": "grof_stra",
+     "unit": null,
+     "status": "open",
+     "basis": "1000 t of straw, the region's GROF at Y"
+    },
+    {
+     "item": "losf_stra",
+     "unit": null,
+     "status": "open",
+     "basis": "1000 t of straw, the region's LOSF at Y"
+    },
+    {
+     "item": "onfarm_share",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the straw produced"
+    },
+    {
+     "item": "stra_t_ha",
+     "unit": null,
+     "status": "open",
+     "basis": "t of straw per ha (CAPRI's DATA kg per ha / 1000)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_straw_balance_2030",
+    "sources": "$EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/projection/prices.py"
+    ],
+    "builders": [],
+    "checks": [],
+    "tests": [
+     "capri_mod/tests/test_straw_balance.py"
+    ]
    }
   },
   "fert_options_jul15": {
@@ -40499,6 +40613,7 @@
      "build_pmp_capri_2030",
      "build_price_trajectory_2030",
      "build_price_transmission_2030",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -40703,6 +40818,7 @@
      "build_plant_protection_cost",
      "build_price_trajectory_2030",
      "build_price_transmission_2030",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -40816,6 +40932,7 @@
      "build_nh3_factors",
      "build_npk_balance_2030",
      "build_price_trajectory_2030",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -41000,6 +41117,7 @@
      "build_npk_balance_2030",
      "build_price_trajectory_2030",
      "build_price_transmission_2030",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -41151,6 +41269,7 @@
      "build_nh3_factors",
      "build_npk_balance_2030",
      "build_price_trajectory_2030",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -41354,6 +41473,7 @@
      "build_nh3_factors",
      "build_npk_balance_2030",
      "build_price_trajectory_2030",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -41450,6 +41570,7 @@
      "build_nh3_factors",
      "build_npk_balance_2030",
      "build_price_trajectory_2030",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -48508,6 +48629,7 @@
      "build_processing_yields",
      "build_ration_trajectory_2030",
      "build_set_aside_scenario",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -48714,6 +48836,7 @@
      "build_price_trajectory_2030",
      "build_processing_nq",
      "build_processing_seeds",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -49420,6 +49543,7 @@
      "build_processing_yields",
      "build_ration_trajectory_2030",
      "build_regional_units",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -49642,6 +49766,7 @@
      "build_ration_trajectory_2030",
      "build_regional_units",
      "build_set_aside_scenario",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -49736,6 +49861,7 @@
      "build_captrd_trajectory",
      "build_livestock_manure_2030",
      "build_luc_market",
+     "build_straw_balance_2030",
      "build_supply_elasticities_regional",
      "build_trajectory_capri_ref",
      "build_young_animals_2030"
@@ -63377,6 +63503,59 @@
     "model": [],
     "builders": [
      "build_supplement_effects"
+    ],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "src_sim_ini_21730_straw_items": {
+   "file": "capri_data/sources/raw/capri/results/sim_ini_21730/straw_items.parquet",
+   "declared_in": "34_sources_csv.sql",
+   "layout": [],
+   "comment": "The rows of sim_ini_21730's DATA (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/DATA) of the straw at \"Y\" that tools/build/build_straw_balance_2030.py uses, kept by its --download: col a crop (DATA(region, crop, STRA, Y), kg per ha) or GROF, LOSF (DATA(region, item, STRA, Y), 1000 t)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "col",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "col"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "kg per ha for the crops; 1000 t for GROF and LOSF"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": null,
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [
+     "build_straw_balance_2030"
     ],
     "checks": [],
     "tests": []

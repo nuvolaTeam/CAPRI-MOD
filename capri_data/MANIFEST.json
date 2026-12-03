@@ -5091,6 +5091,20 @@
     "builder": "build_milk_for_feeding_2030"
    }
   },
+  "capri_data/baselines/capri_greendeal_ref/1730/feed/straw_balance_2030.csv": {
+   "description": "CAPRI's straw balance at 2030 (KNOWN_ISSUES K211; tools/build/build_straw_balance_2030.py): the crops' straw per ha DATA(region, crop, STRA, Y) and the region's p_onFarmShare(STRA) = 0.9 LOSF / GROF (supply/pmp.gms l. 41-49) of sim_ini_21730; the balance's usable straw per ha stra_t_ha x (1 - onfarm_share) (capri_mod/projection/prices.py)",
+   "kind": "coefficients",
+   "rows": 1382,
+   "columns": 6,
+   "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/projection/prices.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_straw_balance_2030"
+   }
+  },
   "capri_data/baselines/capri_greendeal_ref/1730/market/bilateral_flows_2030.csv": {
    "description": "CAPRI's bilateral trade data for the model's trade regions (Sprint 8m: CAPRI's full market). (tools/build/build_bilateral_market.py)",
    "kind": "reference",
@@ -13891,6 +13905,16 @@
     "builder": "build_pesticide_calibration_2030 (not in the trace yet)"
    },
    "catalogue_note": "extract of CAPRI's sim_ini_21730.gdx (the reference export) written and read back by its builder (not re-checked)"
+  },
+  "capri_data/sources/raw/capri/results/sim_ini_21730/straw_items.parquet": {
+   "description": "The rows of sim_ini_21730's DATA (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/DATA) of the straw at \"Y\" that tools/build/build_straw_balance_2030.py uses, kept by its --download: col a crop (DATA(region, crop, STRA, Y), kg per ha) or GROF, LOSF (DATA(region, item, STRA, Y), 1000 t)",
+   "kind": "coefficients",
+   "rows": 1882,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "source-extract"
+   }
   },
   "capri_data/sources/raw/capri/results/simini/sim_ini_21730/captrd_estimation_params.parquet": {
    "description": "CAPRI's p_carcassShare, p_startWgt and p_NCNC_CONT as in sim_ini_21730 (the raw dataset nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/), the records tools/build/build_captrd_estimation_params.py uses, kept so it rebuilds without the raw files; d1 only for p_NCNC_CONT.",
