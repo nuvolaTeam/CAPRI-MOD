@@ -24,6 +24,7 @@ class EnvParameters(_Slots):
     """Memos of the base data, built on first use."""
     __slots__ = (
         "mloss_cache",        # manure N lost in housing and storage, by region and animal
+        "mloss_ini_cache",    # manure N lost through the loss cascade at CAPRI's initial shares, by region and animal
         "nexc_cache",         # manure N per head, by (region, animal)
         "mn2o_cache",         # manure N2O factors, by (region, animal)
         "mn2o_tech_cache",    # the technologies' N2O effects and base shares, by region
@@ -62,6 +63,7 @@ class EnvSeen(_Slots):
     """What the caller set before the evaluation."""
     __slots__ = (
         "manure_trade_on",    # the run's manure trade switch (set_manure_trade; read with the default True)
+        "scenario_losses",    # a scenario run: the manure pool from the cascade (set_scenario_losses; default False)
     )
 
 

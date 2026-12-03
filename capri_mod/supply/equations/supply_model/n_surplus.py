@@ -91,9 +91,14 @@ def e_GASRUNANI(v_actLevl, MANN, GasRunTot):
 
         e_GASRUNANI:  GASRUNANI_a = h_a x MANN_a x g_a
 
-    Departures from CAPRI: the accounts' share g_a is CAPRI's 2030 reference, (GASANI + RUNANI) / MANN by animal
-    (manure_housing_losses_2030.csv, environmental/ghg.py _manure_loss_shares), without the options' factors (lowNFeed,
-    rumFedEff, mlkYld) and without the cascade's change (the regional NLP's ManureNPK_ has both: n_flow.py).
+    Departures from CAPRI: g_a is the manure pool's starting point (environmental/ghg.py _manure_loss_shares): in the
+    baseline CAPRI's 2030 reference, (GASANI + RUNANI) / MANN by animal (manure_housing_losses_2030.csv; ghgAbatement
+    off there), in a scenario the loss cascade at CAPRI's initial shares (environment.manure_loss_base "capri"); the
+    cascade's change from the initial shares to the solution enters the manure applied as the N the options keep
+    (ev.n_kept_last; ManureNPK_ammKept in the regional NLP, n_flow.py), not this item, so the pool is the cascade's at
+    the solution, as CAPRI's v_emiLoss(GasRunTot) in a scenario run. The options' factors on MANN: the genetics' and
+    the splits' as manure-equivalent heads (environmental_module.py), lowNFeed's and genet_eff's among the genetics'
+    (their columns tied to the members' effects, supply/supplement_members.py).
     """
     return v_actLevl * MANN * GasRunTot
 

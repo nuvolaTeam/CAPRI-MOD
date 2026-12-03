@@ -389,6 +389,15 @@ class CAPRIModel(RunScenarioBlock, ResultTablesBlock, ModelStateMixin, HessianBl
 
 
 
+    def _set_scenario_losses(self, on: bool) -> None:
+        """The run is a scenario (True) or the baseline (False) for the manure pool's starting point (environmental
+        ghg.py _manure_loss_shares; KNOWN_ISSUES K189 item 7): on the accounts' module, the supply module (which passes
+        it to the environmental module it creates) and that module where it exists."""
+        self.env_module.set_scenario_losses(on)
+        self.supply_module.seen.scenario_losses = bool(on)
+        if getattr(self.supply_module.par, "env_for_surplus", None) is not None:
+            self.supply_module.par.env_for_surplus.set_scenario_losses(on)
+
     # ------------------------------------------------------------------
     # SCENARIO COMPARISON
     # ------------------------------------------------------------------

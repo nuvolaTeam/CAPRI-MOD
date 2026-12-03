@@ -323,6 +323,7 @@ class ModuleSeen(_Slots):
         "manure_pool_price",  # the manure pools' N prices by member state
         "manure_pool_price_pk",  # their P and K prices
         "manure_trade_on",    # manure trade between regions (read with the default True)
+        "scenario_losses",    # a scenario run: the manure pool from the loss cascade (environmental ghg.py; default False)
         "yani_price_ratio",   # the young-animal price ratios, EU
         "yani_price_ratio_ms",  # idem by member state
         "yani_price_ratio_m",   # idem by market region (the coupling's own storage)

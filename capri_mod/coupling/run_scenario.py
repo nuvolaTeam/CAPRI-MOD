@@ -83,6 +83,7 @@ class RunScenarioBlock:
         self.par.eu_base_cache = _cache
         _mm = self.market_module
         if _is_base:
+            self._set_scenario_losses(False)       # the manure pool from CAPRI's reference losses (K189 item 7)
             # a baseline's market runs without a market supply Hessian (the one of an earlier baseline belonged to
             # another solution, possibly another region set); its own is measured when a scenario needs it
             _mm.par.supply_hessian = None
@@ -120,6 +121,7 @@ class RunScenarioBlock:
                 self.policy_module.apply_scenario(pol_scenario)
                 for _m in (getattr(self.supply_module, "_models", None) or {}).values():
                     _m.res.nlp_fallback_log = []  # the baseline's fallbacks are in the baseline's own metadata
+            self._set_scenario_losses(True)        # after the baseline above: the pool from the cascade (K189 item 7)
             # reuse the calibration of the baseline for the same region set
             if len(_cache[_key]) > 2:
                 _cal, _bp, _bc = _cache[_key][2:5]

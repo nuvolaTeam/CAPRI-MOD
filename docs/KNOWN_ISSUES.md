@@ -7018,10 +7018,31 @@ docs/dev/EQUATION_REFACTOR_HANDOFF.md section 8). The refactor fixed none of the
   0.2074 against 0.207 kt N2O; arithmetic on the base accounts, not a new run);
   (2) the catch crops' BioFix in the N input shares' denominator (nminInputSh_, nmanInputSh_ l. 1815-1817,
   1847-1849), in the accounts' leaching and the GWP rows; (3) compute_ghg's own soil N2O and urea CO2, which
-  compute_indicators replaced, removed (no result changes); the GWP equations' departure notes corrected. Left open:
-  e_GASRUNANI's share in the accounts without the options' factors, the low-N feed's factor on MANN in the accounts,
-  NO3 by source (CAPRI's report form, registered), the fodder balance's base gap, ES12's land (to check). Tests:
-  test_crop_residue_use.py, test_n_input_shares.py.
+  compute_indicators replaced, removed (no result changes); (4) the liming CO2 of the idled histosols (CAPRI's
+  GWPCO2LIM_ sums every MCACT with a level, IHISCR and IHISGR among them, at the region's per-ha value: the accounts
+  summed the crops only, the idled area left out; test_idled_histosols_keep_their_deposition); (5) e_GASRUNANI's
+  starting point in a scenario (item 7 of the audit): the manure pool (the accounts' n_manure_applied and the regional
+  models' ManureNPK_ through the unit balances) started from CAPRI's 2030 reference losses ((GASANI + RUNANI) / MANN,
+  manure_housing_losses_2030.csv) plus the cascade's change from CAPRI's initial shares to the solution (the N kept).
+  CAPRI's reference has ghgAbatement off (its losses envind/ammo.gms's p_emiLoss), its scenario runs have it on and
+  report the cascade's v_emiLoss.l (reports/calc_nbalance.gms l. 69-71), so the step's level includes the cascade's
+  own level at the initial shares, which the model left out. CAPRI's runs (dataOut, all countries, EU and others, kt N lost before
+  application / share of the excreted N): the reference 3,764 / 0.3138, its endogenous-technology ini run (the
+  reference policy, the technologies at their initial shares; excreted N within 0.03% of the reference's) 3,820 /
+  0.3184, the Green Deal step 3,513 / 0.3211 (the Netherlands 0.2413, 0.2818, 0.2662; Germany 0.3040, 0.3090,
+  0.3218; France 0.3293, 0.3325, 0.3412): about three fifths of the step's change in the share is this level. Fixed:
+  in a scenario the pool starts from the cascade at CAPRI's initial shares (environmental/ghg.py
+  _manure_loss_shares_ini; within 0.0015 of CAPRI's ini run for the dairy cows, pigs and poultry of DE110000,
+  NL220000, PL220000; the reference's up to 0.024 away), the baseline from the reference's
+  (environment.manure_loss_base "capri"; "reference" the form until now); the need factor (CAPRI's
+  v_cropNutNeedMultFact) and the mineral N caps' base allocation stay at the reference's losses (at_reference).
+  Tests: test_manure_loss_base.py. Not yet measured in a run. Checked and in place: the low-N feed's factor on MANN
+  in the accounts (its per-head effect is in the genetics table, lownfeed_effects.csv; the accounts' manure-equivalent
+  heads take genetics_shift x d_mann_rel, which the column's tie to the members makes the members' effect,
+  supply/supplement_members.py w_m = d_m mrel_m / d_a); GWPN2OAMM_'s NOx in the accounts (the cascade form: NH3 and
+  NOx of every stage, as CAPRI's report's N2OAMM, envind/gases.gms l. 640-643). Left open: NO3 by source (CAPRI's
+  report form, registered), the fodder balance's base gap, ES12's land (to check).
+  Tests: test_crop_residue_use.py, test_n_input_shares.py.
 - **Status:** open (registered 20 November 2026; sorted, ARTIF, the milk for feeding and the yield factors ported 20
   November 2026, the animals' per-head terms ported 21 November 2026, above). The rows not in the model, done: the
   LULUCF block, the histosols' CO2 and CH4 and CO2SEQ (28 November 2026), the land-use change estimation in the

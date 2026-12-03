@@ -260,10 +260,9 @@ class FertilisationBlock:
         # losses; with supply.manure_base_trade "shares" also net of the base trade shares, imports per ha of crops; with
         # "capri" the base trade is the region's constant E_const below), as the inner model reads it
         mint = dict(getattr(self.ev, "n_intensity", {}) or {})
-        unitsN = {a: env_.unit_nitrogen_balance(a, ycur, rid, {k_: v_ for k_, v_ in mint.items() if k_ in (a, "__credit__")},
-                                           yields_scen=self._yields_scen_now())
-                  for a in acts}
-        eN = np.array([float(unitsN[a].get("n_manure_applied", 0.0)) for a in acts])
+        _eN = lambda: np.array([float(env_.unit_nitrogen_balance(a, ycur, rid, {k_: v_ for k_, v_ in mint.items() if k_ in (
+            a, "__credit__")}, yields_scen=self._yields_scen_now()).get("n_manure_applied", 0.0)) for a in acts])
+        eN = _eN()
         pool = [int(p_) for p_ in (getattr(self.ev, "pool_cols", None) or []) if int(p_) < n_cols]
         lt = list(getattr(self.ev, "land_types_used", None) or [])
         land_cols = [n + lt.index(t) for t in ("ARAC", "GRAS", "FRUN") if t in lt and n + lt.index(t) < n_cols] \
@@ -367,7 +366,8 @@ class FertilisationBlock:
             #   kappa x (need0 - gc x own0) = eff x M0 + g0 x E0 + gc x C0
             key = (cr, nut)
             if key not in kap:
-                need0 = float(need @ xb); M0 = float(mine0 @ xb); E0 = float(man @ xb) + E_const
+                # (E0 the pool at CAPRI's reference losses, also where a scenario's solve comes first: env's at_reference)
+                need0 = float(need @ xb); M0 = float(mine0 @ xb); E0 = float((env_.at_reference(_eN) if nut == "N" else man) @ xb) + E_const
                 C0 = float(poolc @ xb); O0 = float(own @ xb)
                 perm_g = [(sum(float(shares.get(acts[j], {}).get(g_, 0.0)) * need[j] * xb[j] for j in crop_cols),
                            sum(float(shares.get(acts[j], {}).get(g_, 0.0)) * own[j] * xb[j] for j in crop_cols))

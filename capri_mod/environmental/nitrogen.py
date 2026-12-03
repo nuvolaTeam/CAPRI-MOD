@@ -357,7 +357,7 @@ class NitrogenBlock:
                               techn_fact: Optional[tuple] = None) -> Dict[str, float]:
         """compute_nitrogen_balance for ONE unit of one activity, memoised. The balance of {a: 1} reads only the
         activity's own yield (and its yield before the price response, yields_scen), its own intensity factor and the
-        "__credit__" factor (plus static data and the manure trade setting), so those form the key; the supply models
+        "__credit__" factor (+ static data, the manure trade, _loss_base_key), so those form the key; the supply models
         ask for it hundreds of thousands of times per run. techn_fact: (tf, ned) of a technology variant of the
         activity (compute_nitrogen_balance), None: the mean technology."""
         y = yields.get(activity) if hasattr(yields, "get") else None
@@ -366,7 +366,7 @@ class NitrogenBlock:
         tfk = None if techn_fact is None else (float(techn_fact[0]), float(techn_fact[1]))
         key = (region, activity, None if y is None else float(y), None if ys is None else float(ys),
                mi.get(activity), mi.get("__credit__"), bool(getattr(self.seen, "manure_trade_on", True)),
-               str(_settings().get("supply.manure_base_trade")), tfk)
+               str(_settings().get("supply.manure_base_trade")), tfk, self._loss_base_key())
         memo = _est.setdefault(self.par, "unit_nb_memo", {})
         r = memo.get(key)
         if r is None:
@@ -485,7 +485,7 @@ class NitrogenBlock:
 
         # Organic N from manure
         n_organic = 0.0
-        n_housing_loss = 0.0          # CAPRI GASANI + RUNANI: lost in housing and storage before application
+        n_housing_loss = 0.0          # CAPRI GASANI + RUNANI: lost before application (the pool's start, ghg.py)
         _ls = self._manure_loss_shares(region)
         for animal in ANIMALS:
             # Activity levels are in 1000 head and _n_excretion returns kg N per

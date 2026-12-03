@@ -434,6 +434,11 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
             nb["n_deposition"] = float(nb["n_deposition"]) + e_ATMOSD(_idl, _dha)
             nb["n_surplus"] = float(nb["n_surplus"]) + SURTOT_idlHis(_idl, _dha)
             _nb_raw["n_residue_pool"] = float(_nb_raw.get("n_residue_pool", 0.0) or 0.0) + fertDistCres_idlHis(_idl, _dha)
+        if _idl > 0:
+            # CAPRI's liming CO2 on every crop activity with a level, the idled histosols IHISCR and IHISGR among them
+            # (GWPCO2LIM_ over MCACT; their EMISCALC(CO2LIM) the region's per ha value, K189)
+            from capri_mod.supply.equations.supply_model.gwp import GWPCO2LIM_
+            ghg["CO2_LIME"] = float(ghg.get("CO2_LIME", 0.0)) + GWPCO2LIM_(_idl, self._co2_coefs(region)[0])
         # MANURE MARKET (when on): the region's endogenous manure trade and its
         # allocated mineral N (fertiliser allocation) replace the fixed-rule
         # values, so the reported balance is the one the regional model met.

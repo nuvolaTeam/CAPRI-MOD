@@ -77525,6 +77525,7 @@
     ],
     "tests": [
      "capri_mod/tests/test_capri.py",
+     "capri_mod/tests/test_manure_loss_base.py",
      "capri_mod/tests/test_p_balance.py"
     ]
    }

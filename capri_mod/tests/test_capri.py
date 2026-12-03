@@ -4851,7 +4851,7 @@ def test_idled_histosols_keep_their_deposition(model):
     """KNOWN_ISSUES K184: CAPRI's idled histosols (iHisCr, iHisGr, crops of MCACT in the group idlHis) carry MANN = the
     region's deposition p_nitrBalance(AtmDep), so an idled hectare keeps its deposition in the residue pool
     (fertDistCres_) and in the N surplus (e_ATMOSD, e_CRESID). The histosol columns carry it in the NLP's N pool and on
-    the N-surplus row, and the accounts report it (deposition and surplus) with the idled area."""
+    the N-surplus row, and the accounts report it (deposition and surplus) with the idled area, and its liming CO2."""
     import copy
     region = "IR010000"
     r = model.run(scenario="BASELINE", regions=[region], max_outer_iter=1)
@@ -4884,6 +4884,11 @@ def test_idled_histosols_keep_their_deposition(model):
     e1 = model.env_module.compute_indicators(sr)
     assert abs((e1.n_deposition - e0.n_deposition) - 10.0 * dep) < 1e-9
     assert abs((e1.n_surplus - e0.n_surplus) - 10.0 * dep) < 1e-9
+    # and the liming CO2 (GWPCO2LIM_ over MCACT, the idled histosols among them; K189): 10 x the region's CO2LIM per ha
+    from capri_mod.supply.equations.supply_model.gwp import GWPCO2LIM_
+    lim = model.env_module._co2_coefs(region)[0]
+    assert lim > 0
+    assert abs((e1.ghg_liming - e0.ghg_liming) - GWPCO2LIM_(10.0, lim)) < 1e-9
 
 
 def test_fallow_and_set_aside_have_no_nutrient_need(model):

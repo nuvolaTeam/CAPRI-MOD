@@ -12,8 +12,19 @@ from capri_mod.units import M_N2O, M_N2O_N   # the state objects' helpers
 
 class GHGBlock:
     def _manure_loss_shares(self, region: str) -> dict:
-        """CAPRI's manure N lost in housing and storage per kg excreted, by animal ((GASANI + RUNANI) / MANN, 2030
-        reference; capri_data/baselines/capri_greendeal_ref/1730/environment/manure_housing_losses_2030.csv). Raises where the data is missing."""
+        """CAPRI's manure N lost before it is applied, per kg excreted, by animal (v_emiLoss(N, GasRunTot): every gas at
+        grazing, in housing and storage and at application, and the runoff; its report's (GASANI + RUNANI) / MANN,
+        reports/calc_nbalance.gms l. 69-71). The starting point of the accounts' and the regional models' manure pool,
+        to which the N the options keep through the cascade is added (ev.n_kept_last, ManureNPK_ammKept: the cascade's
+        change from CAPRI's initial shares to the solution):
+          the baseline   the 2030 reference's (GASANI + RUNANI) / MANN (manure_housing_losses_2030.csv; CAPRI's
+                         reference has ghgAbatement off, its losses envind/ammo.gms's p_emiLoss);
+          a scenario     with environment.manure_loss_base "capri" (the default), the loss cascade at CAPRI's initial
+                         shares (_manure_loss_shares_ini; CAPRI's scenario runs have ghgAbatement on, their report
+                         v_emiLoss.l), so that with the N kept the pool is the cascade's at the solution, as CAPRI's
+                         step; the animals without the cascade's data keep the reference's. With "reference", the
+                         reference's in both (the form until 3 December 2026; KNOWN_ISSUES K189 item 7).
+        Raises where the data is missing."""
         c = _est.setdefault(self.par, "mloss_cache", {})
         if region not in c:
             t = self.data.get("manure_housing_losses") if hasattr(self, "data") else None
@@ -24,6 +35,54 @@ class GHGBlock:
             else:
                 r = t.loc[[region]]
                 c[region] = dict(zip(r["animal"], r["loss_share"].astype(float)))
+        if not self._loss_base_key():
+            return c[region]
+        ini = self._manure_loss_shares_ini(region)
+        return {a: float(ini.get(a, g)) for a, g in c[region].items()}
+
+    def _loss_base_key(self) -> bool:
+        """True where the manure pool starts from the loss cascade at CAPRI's initial shares: a scenario run
+        (set_scenario_losses) with environment.manure_loss_base "capri" (_manure_loss_shares)."""
+        from capri_mod.settings import current as _settings
+        return bool(getattr(self.seen, "scenario_losses", False)) \
+            and str(_settings().get("environment.manure_loss_base")) == "capri"
+
+    def set_scenario_losses(self, on: bool) -> None:
+        """The run is a scenario (True) or the baseline (False): the manure pool's starting point (_manure_loss_shares;
+        CAPRIModel's scenario runner)."""
+        self.seen.scenario_losses = bool(on)
+
+    def at_reference(self, f):
+        """f() with the manure pool at CAPRI's reference losses, the baseline's starting point (_manure_loss_shares):
+        the regional models' need factor (fertilisation.py kappa) is calibrated at the baseline, also where a
+        scenario's solve calibrates it first."""
+        if not getattr(self.seen, "scenario_losses", False):
+            return f()
+        self.seen.scenario_losses = False
+        try:
+            return f()
+        finally:
+            self.seen.scenario_losses = True
+
+    def _manure_loss_shares_ini(self, region: str) -> dict:
+        """{animal: L(N, GasRunTot)} of CAPRI's loss cascade at its initial shares (n_flow.py GASRUNTOTN_; the ammonia
+        options at IniShare, the base winter cover share, no option on applied manure, the buffer strips' and landscape
+        features' factor 1), the sub-activities weighted by their manure N (_cascade_animals); the starting point of
+        a scenario's manure pool (_manure_loss_shares). The cascade with CAPRI's shares reproduces the per-head losses of
+        its endogenous-technology ini run (res_2_1730greendeal_refpol_endotech_all_ini, test_n_cascade_reproduces_capri).
+        Departures from CAPRI: with the buffer strips or the landscape features on (off in the Green Deal group), the
+        kept N's base point takes their factor at the initial shares, this one 1 (to port with them)."""
+        c = _est.setdefault(self.par, "mloss_ini_cache", {})
+        if region not in c:
+            from capri_mod.environmental.environmental_module import ANIMALS
+            wc0, _ = self._winter_cover_now(region, None)
+            out = {}
+            for a_, _x, _n, items in self._cascade_animals(region, {a: 1.0 for a in ANIMALS}, self._option_shares(None),
+                                                            wc0, initial=True, fert_mrun=0.0, buff=1.0, fert_appl=None):
+                W = sum(w for w, *_ in items)
+                if W > 0:
+                    out[a_] = sum(w * L[("N", "GasRunTot")] for w, L, *_ in items) / W
+            c[region] = out
         return c[region]
 
     def _residue_regio(self, region: str) -> float:
