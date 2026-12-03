@@ -36,6 +36,8 @@ CACHE_STATS = {"hit": 0, "miss": 0}
 
 #: the KKT step's functions per graph (the Lagrangian's gradient's and the rows' directional derivatives in p)
 _KKT: "OrderedDict[str, tuple]" = OrderedDict()
+#: the rows' directional derivative in the columns per graph (one column's Jacobian), for CapriRegionalNLP.manure_values
+_JCOL: "OrderedDict[str, object]" = OrderedDict()
 
 
 def _feed_hash(h, o, depth=0):

@@ -476,23 +476,28 @@ def test_emission_tax_in_supply_follows_capri(model):
 def test_manure_trade_opens_at_capris_calibrated_constants():
     """CAPRI's manure trade costs (supply/define_manure_trade_costs.gms FINALIZE) as the regional model takes them
     (manure_pool_market_2030.csv, tools/build/build_manure_pool_market.py, from the constants CAPRI stores in its
-    priFertDist files): a region that does not export (import) at the calibration point opens that direction at
-    MAX(10, P - v) - (P - v) (MAX(10, v - P) - (v - P)), P = 0.5 EUR per t the pool price at calibration (l. 45), v its
-    calibration dual; a direction it trades has no opening cost (its constant is calibrated to its trade); the slopes are
-    CAPRI's, 50 / (GROF / 100) (ES410000, N: 32.07 EUR per t per kt). In the model's money (EUR 1000, 2017, per t), the 2030 deflator being the dual's."""
+    priFertDist files): a direction a region does not trade at the calibration point carries CAPRI's constant less the
+    pool price the export earns (plus the price the import pays), MAX(10, P - v) - P (MAX(10, v - P) + P), P = 0.5 EUR
+    per t the pool price at calibration (l. 45), v its calibration dual, which the regional NLP's rows add (so the
+    export's reduced cost at calibration is CAPRI's, MAX(10, P - v) - (P - v): ES410000 opens its exports once its
+    manure value falls 307 EUR per t; until 3 December 2026 the column carried that reduced cost itself and the dual
+    counted twice, KNOWN_ISSUES K251); a direction it trades has no opening cost (its constant is calibrated to its
+    trade); the slopes are CAPRI's, 50 / (GROF / 100) (ES410000, N: 32.07 EUR per t per kt). In the model's money (EUR
+    1000, 2017, per t), the 2030 deflator being the dual's."""
     t = pd.read_csv(ROOT / "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_pool_market_2030.csv",
                     float_precision="round_trip")
     money = (t.dual_cal_eur_t / (1000.0 * t.dual_cal)).median()
     assert abs(money - 1.2772) < 1e-3
     gap = 0.5 - t.dual_cal_eur_t                                        # P - v
-    o_e = np.where(t.base_export_kt > 0, 0.0, np.maximum(10.0, gap) - gap) / 1000.0 / money
-    o_i = np.where(t.base_import_kt > 0, 0.0, np.maximum(10.0, -gap) + gap) / 1000.0 / money
+    o_e = np.where(t.base_export_kt > 0, 0.0, np.maximum(10.0, gap) - 0.5) / 1000.0 / money
+    o_i = np.where(t.base_import_kt > 0, 0.0, np.maximum(10.0, -gap) + 0.5) / 1000.0 / money
     assert np.allclose(t.open_export, o_e, rtol=1e-9, atol=1e-12) and np.allclose(t.open_import, o_i, rtol=1e-9, atol=1e-12)
     # gross trade consistent with CAPRI's net trade; one direction per region at the calibration point
     assert np.allclose(t.base_export_kt - t.base_import_kt, t.base_net_export_kt, atol=1e-6)
     es = t[(t.region == "ES410000") & (t.fout == "MANN")].iloc[0]
     assert abs(es.base_import_kt - 145.5175) < 1e-3 and es.base_export_kt == 0.0
-    assert abs(es.open_export * 1000.0 * money - 306.979) < 1e-2 and es.open_import == 0.0
+    assert abs(es.open_export * 1000.0 * money - 9.5) < 1e-2 and es.open_import == 0.0
+    assert abs((es.open_export + es.dual_cal) * 1000.0 * money - 306.979) < 1e-2    # the reduced cost at calibration
     assert abs(es.sell_slope * 1e6 * money - 32.0744) < 1e-3 and es.buy_slope == es.sell_slope   # CAPRI's, EUR/t/kt
 
 
@@ -546,7 +551,8 @@ def test_manure_n_trade_moves_under_the_emission_tax(model):
 def test_manure_market_and_ammonia_options_in_every_eu_solve(model):
     """The manure and ammonia accounts in every EU solve: CAPRI's crop nutrient balance (NUTNED_) and manure market (e_netMTrade, e_costMTrade) are in every
     run, not only under the N target: each EU solve carries the crop-need row and, with manure trade on, the pool
-    columns, whose cost is the pool price alone (CAPRI's calibrated constants; no fertiliser terms), plus the tax on
+    columns, whose cost is the pool price and CAPRI's opening cost of an untraded direction (CAPRI's calibrated
+    constants, K251; no fertiliser terms), plus the tax on
     the mineral N bought or saved. Under the emission tax the ammonia options are in the regional model with their
     emissions (manure N2O through the loss cascade, indirect N2O of the NH3 kept, soil N2O of the mineral N
     displaced) and are adopted beyond their base shares; outside the EU nothing changes. The options as choices are
@@ -564,9 +570,12 @@ def _manure_and_ammonia_checks(model, carbon_tax_scenario):
     mo = model.supply_module._models["BL210000"]
     assert mo._mctx() is not None and mo.ev.need_row is not None
     if model.use_manure_market:
+        from capri_mod.supply.supply_module import manure_trade_terms
         je, ji = mo.ev.pool_cols
         Q, c, A, bb, y = mo.res.last_aug
-        assert abs(float(c[je]) - float(mo.seen.manure_pool_price)) < 1e-9 and abs(float(c[ji]) + float(c[je])) < 1e-9
+        tt, pp_ = manure_trade_terms("BL210000", "MANN"), float(mo.seen.manure_pool_price)
+        # the pool price and CAPRI's opening cost of the direction the region does not trade (K251)
+        assert abs(float(c[je]) - pp_ - tt["open_export"]) < 1e-9 and abs(float(c[ji]) + pp_ - tt["open_import"]) < 1e-9
     if "NO080000" in regs:
         assert model.supply_module._models["NO080000"].seen.manure_ctx is None
     sh0 = dict(b["supply"]["BL210000"].manure_tech_shares)

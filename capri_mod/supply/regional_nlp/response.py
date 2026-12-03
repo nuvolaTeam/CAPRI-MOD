@@ -11,7 +11,7 @@ import numpy as np
 
 from capri_mod.settings import current as _settings   # the numerical settings
 from capri_mod.supply.regional_nlp.feed_terms import _AtP  # noqa: E402
-from capri_mod.supply.regional_nlp.solver_options import _BLOCKS, _KKT, _SENS, _cache_max  # noqa: E402
+from capri_mod.supply.regional_nlp.solver_options import _BLOCKS, _JCOL, _KKT, _SENS, _cache_max  # noqa: E402
 
 
 class ResponseBlock:
@@ -176,14 +176,68 @@ class ResponseBlock:
                 "warm": False}
 
     # ---------------- results in the regional QP's terms ----------------
-    def manure_values(self, res) -> dict:
-        """The value of one more t of manure nutrient applied in the region, per nutrient (EUR 1000 per t): the dual of
-        the fertilisation block's EXCR pool row (fertDistExcr_), which carries the value of CAPRI's ManureNPK_ - CAPRI's
-        PSHW (capmod/report_supply_model.gms l. 261: ManureNPK_.M), the point of the manure pool market's excess supply
-        function (manuremarket/simu_manure_market.gms l. 60-89). The objective is a cost to minimise, the row
-        (applied - manure) / scale = 0: the value is lambda / scale."""
-        lam = res["lam_g"]
-        return {nut: float(lam[gi]) / sc for nut, (gi, sc) in (getattr(self, "excr_rows", None) or {}).items()}
+    @staticmethod
+    def pool_export_cols(ev) -> dict:
+        """The region's manure export columns per nutrient ({"N": j, "P": j, "K": j}; land.py's pool_cols and
+        pool_cols_pk, export first), those it has."""
+        out = {n_: int(c_[0]) for n_, c_ in (getattr(ev, "pool_cols_pk", None) or {}).items() if len(c_ or []) == 2}
+        pc = getattr(ev, "pool_cols", None) or []
+        if len(pc) == 2:
+            out["N"] = int(pc[0])
+        return out
+
+    def manure_values(self, res, export_cols=None) -> dict:
+        """CAPRI's PSHW per nutrient (EUR 1000 per t): the value of one more t of the manure nutrient in the region,
+        CAPRI's ManureNPK_.M (capmod/report_supply_model.gms l. 261), the point of the manure pool market's excess supply
+        function (manuremarket/simu_manure_market.gms l. 60-89).
+
+        In CAPRI the region's export v_manureExports enters ManureNPK_ alone among the rows (e_MTRADEHa's
+        v_manureNetExportHa enters e_EXCRET and e_SURTOTHa with opposite signs, so the surplus reaches the export
+        through v_ManureNPK; e_costMTrade and the netput's definition are the objective's own terms of the column),
+        so ManureNPK_.M is the export's first-order value P - cs0 - cs1 e + rc (CAPRI's dumps of 2030 runs: equal to
+        0.1 EUR per t; DK000000 -1,646 to -7,191 EUR per t over the Farm-to-Fork attempt's steps, its surplus row
+        binding). Everything v_ManureNPK reaches is in it: the fertiliser distribution (fertDistExcr_, NUTNED_ through
+        the endogenous availability factor), the surplus rows (e_EXCRET, e_SURTOTHa), the options' cost on the manure
+        applied (GHG_Mit_Cost_). In the model the export column enters those through the EXCR pool's level E (the
+        fertilisation block's rows and the options' cost terms) and the N rows (the surplus rows, written with the net
+        exports): export_cols {nutrient: the export column} gives the value as the column's first-order terms but its
+        own (the regional QP's linear and quadratic terms: the pool price, CAPRI's cost terms, the base calibration's
+        term) and its cap row's (a bound of the column, in CAPRI the variable's): the rows' sum_r lambda_r dg_r / dy_e
+        and the blocks' objective terms d(obj_rest - obj_base) / dy_e (the options', the fertilisation block's; the
+        PMP quadratic, which holds the column's slope, apart; the Lagrangian f + lambda'g, a cost to minimise), so
+        that the column's reduced cost is its own cost plus this value, CAPRI's identity. At the 2030 base it equals
+        CAPRI's calibration dual p_dualValueManureCal (seven units checked to 0.1 EUR per t). Without an export column
+        the EXCR pool row's dual alone (lambda / scale): the model's form until 3 December 2026 for every region, which
+        missed the surplus rows and the availability factor's rows (DE210000 at the base 577 against CAPRI's 463, in
+        the Green Deal positive where CAPRI's is negative), so the pool market with CAPRI's constants stalled (DEP-17)."""
+        lam = np.asarray(res["lam_g"], float).ravel()
+        out = {nut: float(lam[gi]) / sc for nut, (gi, sc) in (getattr(self, "excr_rows", None) or {}).items()}
+        if not export_cols:
+            return out
+        import casadi as ca
+        key = self.graph_key()
+        fn = _JCOL.get(key)
+        if fn is None:
+            seed = ca.SX.sym("seed", int(self.X.shape[0]))
+            fn = ca.Function("mvcol", [self.X, self.p, seed], [ca.jtimes(self.g, self.X, seed),
+                                                                ca.jtimes(self._obj_rest - self._obj_base, self.X, seed)])
+            _JCOL[key] = fn
+            while len(_JCOL) > _cache_max():
+                _JCOL.popitem(last=False)
+        x = np.asarray(res["x"], float).ravel()
+        caps = {f"manure_export_cap_{n_}" if n_ != "N" else "manure_export_cap": n_ for n_ in export_cols}
+        cap_g = {caps[self.labels[i]]: gi for gi, (kind, i, jr, rs) in enumerate(self.gmap)
+                 if self.labels[i] in caps}
+        for nut, je in export_cols.items():
+            if nut not in out or je is None or int(je) >= self.n0:
+                continue
+            s = np.zeros(int(self.X.shape[0])); s[int(je)] = 1.0
+            dg_, db_ = fn(x, self.pval, s)
+            dg = np.asarray(ca.DM(dg_).full(), float).ravel()
+            if nut in cap_g:
+                dg[cap_g[nut]] = 0.0
+            out[nut] = (float(lam @ dg) + float(ca.DM(db_))) / float(self.sc[int(je)])
+        return out
 
     def objective_parts(self, x) -> dict:
         """The objective at a point by part (income I3: the PMP terms CAPRI reports with its producer surplus,

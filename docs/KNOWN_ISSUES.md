@@ -39,10 +39,12 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K247](#k247) | CAPRI's milk feeds FMIL have a gross energy of 0.0007-4.31 Mcal per kg DM by member state: under %MLK_DISAGG% YES three of their products (WMIO, WHEP, CASE, the parts of whole milk powder) have no composition and no default product (DEF_PRD), so they count with GE 0 | fix available, CAPRI's form the default (environment.milk_products_ge, register FIX-19): the three products with a default product give FMIL 3.99-5.53 and the calves' enteric CH4 +1-2% (median, up to +27%) on CAPRI's 2030 rations; the default for the project lead to decide (2 December 2026) |
 | [K248](#k248) | The manure pool market left out CAPRI's calibration wedges v_mPoolPriceCal (e_mPoolBenefits' fixed term), so the links' cost against the pools' prices was not shifted (IT to FR 1,262 instead of 414 EUR per t of N, BL, DE, NL to FR not 0) and the calibration's flows could not shrink: in the Green Deal France's net manure imports +9.3 kt N against CAPRI's +62.7, Italy's net exports +55.6 against +73.8, France's herds 1.7-3.8 points above CAPRI's, Italy's below | fixed in the code (2 December 2026, outer_loop.manure_pool_calibration "capri"; CAPRI's calibration ported, its wedges equal CAPRI's dumps' within 7.4e-7 EUR per t); the effect needs a full-EU Green Deal run |
 
-## Resolved (223)
+## Resolved (225)
 
 | # | Issue | Status |
 |---|---|---|
+| [K251](#k251) | The manure trade column of a direction a region does not trade at CAPRI's calibration point carried CAPRI's reduced cost MAX(10, P - v) - (P - v) as its cost, and the regional NLP's rows add the manure value v again: the first t of exports cost the dual twice (DE210000 933 against CAPRI's 470 EUR per t in the model's money; ES410000 opened at a fall of its value of 604 against CAPRI's 307) | fixed 3 December 2026: the column carries CAPRI's constant less the pool price at calibration (MAX(10, P - v) - P), its reduced cost at calibration CAPRI's; Green Deal runs pending (cloud) |
+| [K250](#k250) | The regions' manure value (CAPRI's PSHW, ManureNPK_.M), the pool market's calibration point, was the dual of the fertilisation block's EXCR pool row alone: it missed the N-surplus rows (the trade columns enter them directly) and NUTNED_'s rows through the endogenous availability factor (DE210000 at the 2030 base 577 against CAPRI's 463; in the Green Deal +174 in DK000000 where CAPRI's is negative), so the pool market with CAPRI's trade constants stalled (ckpt11_gd_mconst: 99 loops, 7.3 points from CAPRI) | fixed 3 December 2026: the export column's first-order value but its own cost (CAPRI's identity P - cs0 - cs1 e + rc); with CAPRI's constants the pool test is CAPRI's stop rule; runs pending (cloud) |
 | [K249](#k249) | The Space's Green Deal N balance summed every unit but Norway's into its EU27 row (the UK, Turkey and the Western Balkans against CAPRI's EU27yr19: MINFER -26.4% against -33.9%) and compared the manure kept on the region's land (n_organic_input) with CAPRI's EXCRET | fixed 2 December 2026: the EU's units only; the accounts report EXCRET and MTRADE (n_manure_excretion, n_manure_net_export); on ckpt10 EU27 MINFER -34.4 / -33.9%, EXCRET -11.9 / -12.2%, SURTOT -28.8 / -28.6% |
 | [K245](#k245) | The cattle's enteric CH4 took the model's own gross energy table, not CAPRI's p_emisFeed: on CAPRI's own 2030 rations the calves' CH4ENT +2 to +7% (+17 to +33% in NL220000) | fixed 2 December 2026 (options-per-member, local): CAPRI's own 2030 GE per region, activity and feed for 2030 runs (enteric_feed_factors_2030.csv), the base year's table kept; the six-region 2030 base's CH4ENT within 6e-6 of CAPRI's in all 66 cattle activity cells (0.974-1.325 before); CAPRI's FMIL value a question for its team |
 | [K244](#k244) | The 2030 per-head factors of the bulls' and heifers' rations were per animal produced while their heads are stall places (the 2030 feed totals 0.971-1.019 of CAPRI's for BULF, 0.983-1.019 for HFRS); the members' option tables converted CAPRI's per-level numbers with CAPREG's 2017 herd per level | fixed 2 December 2026 (options-per-member, local): the factors per model head (CAPRI's total growth over the model's herd growth) and the members' 2030 heads per CAPRI level; the six-region 2030 base's feed totals CAPRI's within 5e-4 for every animal (3e-6 for the cattle), the options' value per head CAPRI's costsaving0 within 1.1% (10% before) |
@@ -4737,6 +4739,68 @@ pesticide_items.py).
 
 Tests: capri_mod/tests/test_pesti_supply.py (the loader's codes; the mean technology in the spec),
 capri_mod/tests/test_pesticide_income.py (PLAP out of a crop without module terms).
+
+<a id="k251"></a>
+### K251: the opening cost of an untraded manure trade direction counted the manure value twice (found 3 December 2026)
+
+Found tracing K250. CAPRI's FINALIZE (supply/define_manure_trade_costs.gms l. 160-206) sets the constant of a direction
+a region does not trade at its calibration point to MAX(10, P - v) (exports; MAX(10, v - P) imports), P the pool price
+at calibration (p_manurePoolPrice, 0.5 EUR per t), v its calibration dual; CAPRI's supply model has P e - e (cs0 + cs1 e
+/ 2) in its objective and the export enters ManureNPK_, so the export's reduced cost at calibration is v + cs0 - P =
+MAX(10, P - v) - (P - v) (ES410000, N: 307 EUR per t). tools/build/build_manure_pool_market.py stored that reduced cost
+as the column's opening cost (open_export = cs0 - (P - v)) and the regional NLP's rows add the region's manure value
+v to the column's first-order condition (fertDistExcr_, NUTNED_, the N rows; K250), so the first t of exports cost v
+twice: at the 2030 base DE210000's export reduced cost 933.6 against CAPRI's 470.2 (model money), AT120000 1,504 against
+756, DK000000 235 against 121. In the Green Deal DE210000, AT120000 and FR210000 did not export where CAPRI's Farm-to-Fork
+attempt has them exporting 9.6, 9.7 and 7.1 kt N at its first step. The import side was right in effect: a column
+interior at base took the residual into its linear term (the NLP calibration), which is the same cost.
+
+- **Fix:** the column carries CAPRI's constant less the pool price the export earns, MAX(10, P - v) - P (imports:
+  MAX(10, v - P) + P), the value coming from the rows: the reduced cost at calibration is CAPRI's (DE210000 470.8, the
+  0.7 above CAPRI's being its dual's own gap, K250). manure_pool_market_2030.csv rebuilt (open_export, open_import only;
+  424 of 750 rows' open_export, the rest's open_import). Tests: test_capri.py::
+  test_manure_trade_opens_at_capris_calibrated_constants (the costs), test_manure_value.py::
+  test_the_manure_value_is_capris_manurenpk_m_and_the_export_opens_at_capris_reduced_cost (the reduced cost at the
+  2030 calibration point).
+- **Effect:** the regions that do not export at base open their exports at CAPRI's threshold, so the default Green
+  Deal run changes; its full-EU run is the next cloud job.
+- **Status:** fixed (local), runs pending.
+
+<a id="k250"></a>
+### K250: the manure value the pool market reads was not CAPRI's ManureNPK_.M (found 3 December 2026)
+
+Found tracing ckpt11_gd_mconst (DEP-17's CAPRI trade constants, cloud job f: not converged in 99 loops, the pool test
+stuck at 0.331, 7.3 points from CAPRI's Green Deal step against 0.6 for the default). CAPRI's pool market calibrates
+each region's excess supply at its PSHW, ManureNPK_.M (simu_manure_market.gms l. 60-89; capmod/report_supply_model.gms
+l. 261). The region's export enters ManureNPK_ alone among CAPRI's rows (e_MTRADEHa's v_manureNetExportHa enters
+e_EXCRET and e_SURTOTHa with opposite signs), so ManureNPK_.M = P - cs0 - cs1 e + rc, the export's first-order value:
+CAPRI's dumps (chk_manure_trade_1730*.gdx, local) hold it to 0.1 EUR per t in DK000000, PL410000, IT320000, ES410000 and
+DE210000 at every step. With a surplus row binding it goes strongly negative (the project lead's Farm-to-Fork attempt
+in CAPRI: DK000000 -1,646 to -7,191 EUR per t over its 9 steps), the pool prices follow it down and the supply models'
+exports fall step by step; CAPRI's own gap between the supply models' net trade and the market's (TOP losf) stays at
+2.0-3.1 Mt N there, untested (its stop rule is on changes).
+
+The model took the dual of the fertilisation block's EXCR pool row alone (fertDistExcr_). The trade columns also enter
+the N rows (the surplus rows, written with the net exports) and, through the pool's level, NUTNED_'s rows (CAPRI's
+endogenous availability factor) and the options' cost on the manure applied. So at the 2030 base the value was CAPRI's
+in DK000000 only (DE210000 577 against CAPRI's 463, AT120000 788 against 748, IT320000 620 against 547 in the model's
+money), and in the Green Deal it stayed positive (DK000000 +174) where CAPRI's equivalent is about -460: with CAPRI's
+fixed constants the market read the regions as far from their export optimum, planned no trade while the regions kept
+exporting (DK000000 49 kt N), and stalled; the regions met the surplus target by exporting manure no one took (pigs
+-1.9% against CAPRI's -9.2%). With the model's own constants ("solution", the default) the value cancels from the
+market problem, so the default runs are not affected by this part.
+
+- **Fix:** the value is the export column's first-order value but its own cost (the regional QP's linear and quadratic
+  terms) and its cap row's: the rows' duals times their derivatives and the blocks' objective terms
+  (capri_mod/supply/regional_nlp/response.py manure_values, its export columns from land.py's pool columns); the
+  column's reduced cost is then its own cost plus the value, CAPRI's identity (residual 0 in the checks). At the 2030
+  base the value is CAPRI's calibration dual within 0.15% (seven units: DE210000 463.4 against 462.7, the others
+  within 0.04%). With CAPRI's constants the pool test is CAPRI's stop rule alone (coupling/manure.py pool_test), the
+  EU's unaccounted share kept as pool_eu_unaccounted. Tests: test_manure_value.py.
+- **Seven units, CAPRI's constants (the probe in the knowledge base's plans/dep17/):** the value falls with the pool
+  price as CAPRI's (DK000000 -556, -1,045, ... -2,433 over 12 loops), the pool prices drift down, DK000000's exports
+  fall from 40 to 4 kt N: CAPRI's dynamics, which in CAPRI's Farm-to-Fork attempt did not settle in 9 steps.
+- **Status:** fixed (local), full-EU runs pending.
 
 <a id="k249"></a>
 ### K249: the Space's Green Deal N balance: non-EU units in its EU27 row, the manure kept on the land against CAPRI's excretion (found 2 December 2026)

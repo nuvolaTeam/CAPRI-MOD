@@ -22,14 +22,19 @@ Per CAPRI region r and FOUT (MANN, MANP, MANK; sets.gms FOUT_T_N: NITF, PHOF, PO
                   can cut its exports or imports to zero)
   sell_slope, buy_slope  p_manureSellCostSlope, p_manureBuyCostSlope (supply/define_manure_trade_costs.gms l. 66-71:
                   50 / (GROF / 100), EUR per t per kt traded) in the model's units: EUR 1000 (2017 money) per t per t
-  open_export, open_import  for a region that does not export (import) at the calibration point, what its first t of
-                  exports (imports) costs beyond its manure value at the calibration point, in the model's units
-                  (EUR 1000, 2017 money, per t): CAPRI's calibrated constant p_manureSellCostConst (BuyCostConst),
-                  MAX(10, the pool price less (more) the region's dual) for such a region (FINALIZE, l. 160-185),
-                  less the gap it closes, p_manurePoolPrice - p_dualValueManureCal (the reverse for imports); zero where
-                  the region trades that way at the calibration point (its constant is calibrated to its trade, l.
-                  187-206). An importer with a dual of 297 EUR per t (ES410000, N) starts to export once its manure
-                  value falls 307 EUR per t, an exporter's imports respond from the calibration point on
+  open_export, open_import  for a region that does not export (import) at the calibration point, the linear cost of its
+                  trade column beyond the pool price's change, in the model's units (EUR 1000, 2017 money, per t):
+                  CAPRI's calibrated constant p_manureSellCostConst (BuyCostConst), MAX(10, the pool price less (more)
+                  the region's dual) for such a region (FINALIZE, l. 160-185), less (plus) the pool price at the
+                  calibration point p_manurePoolPrice(MS, FOUT, "Y") the export earns (the import pays), as CAPRI's
+                  supply model has P e - e (cs0 + cs1 e / 2) in its objective; the region's manure value enters through
+                  the regional NLP's rows (fertDistExcr_ and the N rows the trade columns enter), so the column's
+                  reduced cost at the calibration point is CAPRI's, cs0 + v - P; zero where the region trades that way
+                  at the calibration point (its constant is calibrated to its trade, l. 187-206). An importer with a
+                  dual of 297 EUR per t (ES410000, N) starts to export once its manure value falls 307 EUR per t, an
+                  exporter's imports respond from the calibration point on. (Until 3 December 2026 the column carried
+                  cs0 - (P - v), the reduced cost itself, so with the rows' v the first t of exports cost the dual twice:
+                  ES410000 opened at a fall of 604 EUR per t; DEP-17)
   buffer, buffer_greendeal  p_mTradeAutarkyBuffer of the region's pool in the model's units (EUR 1000, 2017 money, per
                   t): CAPRI's 10 EUR per t, and in the Green Deal group 50,000 for its isolated pools (UK, MT, NO, CS, AL,
                   MO, BA, MK, KO, TUR, CY; l. 401-420), added to the trade cost of the links unused at the calibration
@@ -179,11 +184,12 @@ def main() -> None:
         buf = AUTARKY_BUFFER / EUR_TO_KEUR / money
         buf_gd = (AUTARKY_BUFFER_ISOLATED_GREENDEAL if r[:2] in ISOLATED else AUTARKY_BUFFER) / EUR_TO_KEUR / money
         # the opening cost of a trade direction the region does not use at the calibration point (FINALIZE): its
-        # calibrated constant less the gap between the pool price and its dual it closes; zero where it trades so
+        # calibrated constant less (plus) the pool price at calibration the export earns (the import pays); the manure
+        # value comes from the regional NLP's rows; zero where it trades so (calibrated with the model's base)
         ex_, im_ = v[(r, fo, "base_export_kt")], v[(r, fo, "base_import_kt")]
-        gap = v[(r, fo, "pool_price_cal")] - d_                    # pool price - dual, EUR per t
-        o_e = 0.0 if ex_ > 0 else v[(r, fo, "sell_const")] - gap
-        o_i = 0.0 if im_ > 0 else v[(r, fo, "buy_const")] + gap
+        p_cal = v[(r, fo, "pool_price_cal")]                       # p_manurePoolPrice(MS, FOUT, "Y"), EUR per t
+        o_e = 0.0 if ex_ > 0 else v[(r, fo, "sell_const")] - p_cal
+        o_i = 0.0 if im_ > 0 else v[(r, fo, "buy_const")] + p_cal
         if o_e < -1e-6 or o_i < -1e-6:
             raise SystemExit(f"{r} {fo}: a negative opening cost ({o_e:.6g}, {o_i:.6g}): not CAPRI's calibration")
         per_t = KT_TO_T * EUR_TO_KEUR * money                     # EUR per t per kt -> EUR 1000 (2017) per t per t

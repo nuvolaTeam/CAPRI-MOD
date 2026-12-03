@@ -686,8 +686,8 @@ class NLPBlock:
             import warnings as _w
             _w.warn(f"{self.data.region_id}: the objective's parts were not recorded ({_exc!r})", RuntimeWarning)
             self.res.obj_parts = None
-        # the region's value of manure applied, per nutrient (CAPRI's PSHW, the manure pool market's point)
-        self.res.manure_value = nlp.manure_values(res)
+        # the region's value of manure per nutrient (CAPRI's PSHW, ManureNPK_.M, the pool market's point)
+        self.res.manure_value = nlp.manure_values(res, nlp.pool_export_cols(self.ev))
         self.sv.nlp_y = np.asarray(y, float).ravel().copy()
         self.sv.nlp_cols = list(cols)
         # the young-animal markets' price update: this solution's response to the young-animal prices (K65)
