@@ -208,3 +208,49 @@ def test_spral_with_casadis_own_ipopt_in_a_fresh_process(tmp_path):
     assert out["active"] is True and out["env"] == "TRUE" and out["status"] == "Solve_Succeeded"
     if not out["casadi_gomp"]:                       # PyPI's CasADi: no OpenMP in its IPOPT
         assert out["gomp"] is None
+
+
+def test_the_regional_pass_loads_the_library_before_it_sets_the_threads(monkeypatch):
+    """The starting process's threads (ipopt_library.for_parent) are set only for an IPOPT with OpenMP in the process
+    (ipopt_library.active()); the run's library is loaded by solver_options.linear_solver_options. The regional pass
+    calls the latter first, so its first pass sets the threads too (1 December 2026: the library was loaded inside the
+    first region's solve, after the check, so a pass without workers ran on one thread)."""
+    from capri_mod.utils import ipopt_library as il
+    from capri_mod.supply.regional_nlp import solver_options as so
+    from capri_mod.supply.regional_supply.region_loop import RegionLoopBlock
+    calls, state = [], {"loaded": False}
+
+    def lso():
+        calls.append("load")
+        state["loaded"] = True
+        return {}
+    monkeypatch.setattr(so, "linear_solver_options", lso)
+    monkeypatch.setattr(il, "active", lambda: state["loaded"])
+    monkeypatch.setattr(il, "for_parent", lambda w, c: calls.append(("threads", w, c)))
+
+    class _Fake:
+        def workers(self, n):
+            return 1
+
+        def _solve_region(self, r, *a, **k):
+            calls.append(("solve", r))
+            return r
+    out = list(RegionLoopBlock._solve_regions(_Fake(), ["R1", "R2"], None, None))
+    assert out == ["R1", "R2"]
+    assert calls == ["load", ("threads", 1, 1), ("solve", "R1"), ("solve", "R2")]
+
+
+def test_the_market_solve_sets_the_threads_by_the_configured_workers(monkeypatch):
+    """Before a market IPOPT solve (market_chain) the process takes supply.nlp_omp_threads only where the run will not
+    fork workers (run.n_workers 1), else one thread (ipopt_library.for_market -> for_parent)."""
+    from capri_mod.utils import ipopt_library as il
+    from capri_mod.settings import override
+    seen = []
+    monkeypatch.setattr(il, "for_parent", lambda w, c: seen.append((w, c)))
+    with override({"run.n_workers": 1}):
+        il.for_market()
+    with override({"run.n_workers": 4}):
+        il.for_market()
+    assert seen == [(1, 1), (1, 4)]
+    with override({"run.n_workers": 0}):
+        assert il.configured_workers() >= 1

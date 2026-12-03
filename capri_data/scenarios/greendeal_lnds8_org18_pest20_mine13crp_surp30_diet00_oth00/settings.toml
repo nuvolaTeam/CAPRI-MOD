@@ -8,6 +8,9 @@ kind = "scenario"
 capri_files = ["pol_input/greendeal/greendeal_scenarios.gms"]
 group = "greendeal_group"
 reference = "ref_star3"
+# CAPRI's pesticide module off for the scenario and its baseline, as CAPRI's own Green Deal step ran (its
+# reference with the module on; the model's default "agg5"; register DEP-51)
+pest_disagg = "none"
 manure_trade = true
 
 [scenario.greendeal]

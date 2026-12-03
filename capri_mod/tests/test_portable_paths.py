@@ -43,8 +43,9 @@ def test_no_file_names_a_machine_folder():
 #: Linux, checked before use) and pdftotext (one validation builder, checked before use); docs/EXTERNAL_SOURCES.md
 PROGRAMS_ALLOWED = {"git", "strace", "pdftotext"}
 #: the builds of native solver libraries (tools/solvers, Linux only by their own statement) run the toolchain they
-#: build with: binutils' ar and nm, glibc's ldd, next to gcc, make, cmake and meson
-PROGRAMS_ALLOWED_IN = {"tools/solvers/": {"ar", "nm", "ldd"}}
+#: build with: binutils' ar, nm and readelf (the soname of build_casadi_openblas_dynamic.py's library), glibc's ldd, next
+#: to gcc, make, cmake and meson
+PROGRAMS_ALLOWED_IN = {"tools/solvers/": {"ar", "nm", "readelf", "ldd"}}
 _RUN = re.compile(r"""(?:subprocess\.\w+|_sp\w*\.\w+)\(\s*\[\s*["']([\w.-]+)["']""")
 
 

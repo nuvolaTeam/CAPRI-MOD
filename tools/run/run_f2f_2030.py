@@ -99,6 +99,10 @@ def main():
                     help="yield effect of the pesticide target: 'jrc121368' (10%% at a 50%% cut) or 'star3' (none, "
                          "CAPRI star 3.0's Green Deal group); default: the scenario's (f2f jrc121368, greendeal star3)")
     ap.add_argument("--no-manure-market", action="store_true", help="manure trade off (overrides the scenario)")
+    ap.add_argument("--pest-disagg", default="", choices=("", "none", "agg5"),
+                    help="CAPRI's pesticide module for the scenario and its baseline (overrides the scenario's: the "
+                         "Green Deal group's 'none' as CAPRI's Green Deal step; otherwise the setting "
+                         "supply.pest_disagg, 'agg5' by default)")
     ap.add_argument("--biofuel-markets", action="store_true", help="endogenous biofuel markets on (BIOF_M)")
     ap.add_argument("--biofuel-mandate", type=float, default=None,
                     help="EU and UK blending mandates x this factor (CAPRI change_biof_mandate.gms)")
@@ -241,6 +245,7 @@ def main():
     _over = {}
     for on, field, value in ((a.surplus_rule, "surplus_rule", a.surplus_rule),
                              (a.pesticide_rule, "pesticide_rule", a.pesticide_rule),
+                             (a.pest_disagg, "pest_disagg", a.pest_disagg),
                              (a.manure_market, "manure_trade", True), (a.no_manure_market, "manure_trade", False),
                              (a.biofuel_markets, "biofuel_markets", True),
                              (a.no_biofuel_markets, "biofuel_markets", False),
@@ -374,6 +379,8 @@ def main():
            "endotech": dict(_scen.endotech),
            "scenario_settings": {"name": _scen.name, "surplus_rule": _scen.surplus_rule,
                                  "manure_trade": _scen.manure_trade, "biofuel_markets": _scen.biofuel_markets,
+                                 "pest_disagg": (_scen.pest_disagg if _scen.pest_disagg is not None
+                                                 else str(run_settings.get("supply.pest_disagg"))),
                                  "biofuel_mandate": _scen.biofuel_mandate,
                                  "mineral_redu": _scen.mineral_redu,
                                  "endotech": dict(_scen.endotech)},

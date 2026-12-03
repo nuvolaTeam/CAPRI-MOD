@@ -8,6 +8,10 @@ description = "Farm-to-Fork as JRC121368: landscape 10%, organic 25%, pesticides
 capri_files = ["pol_input/greendeal/greendeal_scenarios.gms"]
 group = "greendeal_group"
 reference = "ref_jrc121368"
+# CAPRI's pesticide module off for the scenario and its baseline: JRC121368 set the pesticide cut's yield effect by
+# assumption (10% at a 50% cut, pesticide_rule "jrc121368"), not by an endogenous pesticide response (the model's
+# default "agg5")
+pest_disagg = "none"
 
 [scenario.greendeal]
 lndscpTarg = 10

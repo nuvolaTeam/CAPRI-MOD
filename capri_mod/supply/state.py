@@ -63,6 +63,8 @@ class RegionalParameters(_Slots):
         "base_levels_cache",  # the base levels (a memo keyed on the base data's identity)
         "input_cost_memo",    # the input costs (a memo)
         "oyg_memo",           # the organic yield gaps (a memo)
+        "pest_disagg",        # the pesticide module the model was built with ("agg5" or "none"; its data are taken at
+                              # the build: RegionData.pesticides; CAPRIModel.run checks a run against it)
     )
 
 
@@ -166,6 +168,8 @@ class RegionalEvalState(_Slots):
         "organic_group_target",  # CAPRI's organic target per fertiliser crop group (p_organicAreaTargetCrops)
         "fert_partial_slack",    # the Green Deal group's slack on the fertiliser priors' partial derivative
         "greendeal_group",       # the scenario is CAPRI's Green Deal group (greendeal_scenarios.gms)
+        "ghg_abatement",         # the scenario has CAPRI's %ghgAbatement% on (PolicyScenario.ghg_abatement)
+        "till_n2o_terms",        # (current, base) of GASTOTNETF_'s tillage term in the solve (DEP-52; abatement._till_spec)
         "set_aside_rates",       # CAPRI's obligatory set-aside rates of the region's arable activities (SETA_)
         "seta_obl_vec",          # the obligatory set-aside per unit of each activity, r / (1 - r) (SETA_; land.py)
         "yield_price_factor", # the yields' price factors

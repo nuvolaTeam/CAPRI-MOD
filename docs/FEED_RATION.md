@@ -53,7 +53,20 @@ Each feed coefficient carries a cost x (CNST + 1/2 SLOP x):
   nutrient prices to a median 4.6% residual, the opposite reading 54.5% (check made when the slopes were received).
 - Assumed own-price feed elasticities (`supply/pmp_elas.gms`): cereals and fodder -10, protein-rich -5, other -1,
   energy-rich, milk feeds and straw -0.5 (the in-code comment says 0.1; the values are what count).
-- CNST from the first-order conditions at base, so the observed base ration is optimal at base prices.
+- CNST from the first-order conditions at base, so the observed base ration is optimal at base prices:
+  p + CNST + SLOP x0 = lam_E ENNE + lam_P CRPR for each feed. The energy and protein values lam are CAPRI's
+  calibration duals (supply/prep_cal.gms l. 195-243, `supply.feed_ration_duals = "capri"`, since 2 December 2026,
+  KNOWN_ISSUES K243): CAPRI's calibration step fixes every feed coefficient at the base ration but the first two
+  marketable feeds in its FEED order (FCER and FPRO in all 2,726 rations; with fewer, fodder: p_ordFeed), so the
+  requirement rows' duals are those that price these two at cost (`capri_mod/supply/equations/prep_cal.py` p_ordFeed,
+  REQSE_M), the same for every animal of a member state; CNST is then -SLOP x0 for the two, as CAPRI's from
+  v_feedInpCoeff.M = 0 (`pmp_terms/define_const_pmp_param.gms` l. 126-138). At the model's 2030 prices this gives
+  CAPRI's own 2030 duals (its reference run's D_ENNE and D_CRPR per unit, reports/margcr.gms l. 36-48) within 4.2e-5 in
+  all 2,723 rations CAPRI has (`capri_mod/tests/test_feed_ration_duals.py`; Norway's negative energy value and the
+  United Kingdom's negative protein value included: the rows are equalities). Until 2 December 2026 lam was the model's
+  non-negative least squares fit of the flexible feeds' prices on their contents (`"nnls"`, kept as the setting's
+  other choice), which put the dairy cows' value on protein (energy 0.23-0.97 and protein 1.02-1.74 times CAPRI's in
+  six cattle regions).
 - Feeds with no assumed elasticity in CAPRI (FRMI, FPRI, FENI) have no PMP term; capri-mod holds them at their base
   quantity per head.
 
@@ -128,5 +141,5 @@ in the outside ration and in the rations' calibration, not in the NLP form:
 
 Requirements per year are CAPRI's per-day requirements x CAPRI's `DAYS` (`tools/build/build_feed_ration.py`).
 
-REGISTERED: nutrient shadow prices at base fitted by non-negative least squares to feed prices (standing in for the
-duals of CAPRI's calibration step).
+The nutrient shadow prices at base are CAPRI's calibration duals since 2 December 2026 (above; until then a
+non-negative least squares fit, the registered stand-in, now the setting's "nnls").

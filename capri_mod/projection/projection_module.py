@@ -48,6 +48,11 @@ from capri_mod.params import param, param_table
 from capri_mod.tableio import read_input
 
 
+#: the trajectory whose herd growth the 2030 ration factors per model head rest on (tools/build/
+#: build_ration_trajectory_2030.py per_head_factor; KNOWN_ISSUES K244)
+RATION_FACTOR_TRAJECTORY = "capri_ref_2030"
+
+
 @dataclass
 class ProjectionResult:
     """Projection output, with baseline drift and policy increment separated."""
@@ -285,6 +290,11 @@ class ProjectionModule:
             if src_ not in ("capri_ref", "chain"):
                 raise ValueError(f"projection.ration_source: {src_!r}, not capri_ref or chain")
             f_ = _P(self.capri_prices_dir) / f"{src_}_ration_2030.csv"
+            # the factors are per model head on the herd growth of capri_ref_2030 (build_ration_trajectory_2030.py
+            # per_head_factor, KNOWN_ISSUES K244): another trajectory's herds would need its own build
+            if f_.exists() and str(getattr(traj, "name", "")) != RATION_FACTOR_TRAJECTORY:
+                raise ValueError(f"{f_.name}: its factors per head rest on {RATION_FACTOR_TRAJECTORY}'s herd growth; the "
+                                 f"trajectory {getattr(traj, 'name', '')!r} needs its own build of them")
             if f_.exists():
                 t_ = read_input(f_)
                 rf = {}
@@ -736,6 +746,9 @@ class ProjectionModule:
                 # ... and its biofuel market setting
                 if getattr(policy_scenario, "biofuel_markets", None) is not None and run_kwargs.get("biofuel_markets") is None:
                     run_kwargs["biofuel_markets"] = bool(policy_scenario.biofuel_markets)
+                # ... and its pesticide module (the Green Deal group's "none", as CAPRI's Green Deal step)
+                if getattr(policy_scenario, "pest_disagg", None) is not None and run_kwargs.get("pest_disagg") is None:
+                    run_kwargs["pest_disagg"] = str(policy_scenario.pest_disagg)
                 base_res = pm.run(scenario="BASELINE", **run_kwargs)
                 result.baseline[year] = base_res
                 scen_res = pm.run(custom_scenario=policy_scenario, **run_kwargs)
@@ -744,6 +757,12 @@ class ProjectionModule:
                 carried = self._state_from(base_res)
                 continue
 
+            if isinstance(policy_scenario, str) and run_kwargs.get("pest_disagg") is None:
+                # a registered scenario's pesticide module holds for its baseline too (as above)
+                from capri_mod.scenarios.scenarios import get_scenario
+                _pd = getattr(get_scenario(policy_scenario), "pest_disagg", None)
+                if _pd is not None:
+                    run_kwargs["pest_disagg"] = str(_pd)
             base_res = self._solve(data, scenario="BASELINE", **run_kwargs)
             result.baseline[year] = base_res
 

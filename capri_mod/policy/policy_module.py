@@ -126,6 +126,11 @@ class PolicyScenario:
     #: CAPRI's endogenous biofuel markets (GUI "Endogenous bio-fuel markets", BIOF_M) for this scenario and its
     #: baseline; None = capri-mod's default (CAPRIModel.biofuel_markets: on, as star 3.0's GUI)
     biofuel_markets: Optional[bool] = None
+    #: CAPRI's pesticide module (GUI "Stage of pesticide disaggregation", pestDisaggStage; setting supply.pest_disagg)
+    #: for this scenario and its baseline: "none" or "agg5"; None = the run's setting. The Green Deal group's
+    #: scenarios take "none" (capri_mod/policy/greendeal.py: CAPRI's own Green Deal step ran with the module off,
+    #: its reference with it on; register DEP-51)
+    pest_disagg: Optional[str] = None
     #: CAPRI's biofuel mandate scenario (scen/bio_fuels/change_biof_mandate.gms): the EU member states' and the
     #: UK's blending mandates (QUTS) times this factor; a policy shock of the scenario (None = unchanged). Acts
     #: with endogenous biofuel markets.

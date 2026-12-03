@@ -52,7 +52,7 @@ from capri_mod.utils.utils import (
 )
 from capri_mod.scenarios.scenarios import get_scenario, list_scenarios
 from capri_mod.params import param, param_table
-from capri_mod.settings import setting, tri_state, current as _settings
+from capri_mod.settings import setting, tri_state, override, current as _settings
 from capri_mod.data.definitions import MS_CODE, capri_ms, REGION_TO_COUNTRY, EU_MS_BLOCK, sup_noneu, is_eu as _is_eu
 from capri_mod.data.definitions import PRICE_FOLLOWS_EU, PRICE_FOLLOWS_ALL, PRICE_FOLLOWS_SHARE, CAPRI_FEED_TRD
 from capri_mod.market.equations.set_prices import DATA_UVAG_DWHE
@@ -77,6 +77,17 @@ from capri_mod.coupling.run_scenario import (  # noqa: E402,F401  the parts (mov
     RunScenarioBlock)
 from capri_mod.coupling.result_tables import (  # noqa: E402,F401  the parts (moved as they were)
     _luc_table, _npk_table, _set_aside_table, _labour_table, ResultTablesBlock)
+
+
+def pest_disagg_choice(call=None, scenario=None, setting=None) -> tuple:
+    """CAPRI's pesticide module for a run (supply.pest_disagg, GUI "Stage of pesticide disaggregation"): the call's
+    value, else the scenario's (a scenario setting, for the run and its baseline: the Green Deal group's "none", as
+    CAPRI's Green Deal step), else the setting's. Returns (value, where it came from), the run log's line."""
+    if call is not None:
+        return str(call), "the call's"
+    if scenario is not None:
+        return str(scenario), "the scenario's"
+    return str(setting), "the setting supply.pest_disagg"
 
 
 class CAPRIModel(RunScenarioBlock, ResultTablesBlock, ModelStateMixin, HessianBlock, FeedBlock, YoungAnimalBlock,
@@ -287,6 +298,7 @@ class CAPRIModel(RunScenarioBlock, ResultTablesBlock, ModelStateMixin, HessianBl
         endotech: Optional[Dict[str, float]] = None,
         manure_trade: Optional[bool] = None,
         biofuel_markets: Optional[bool] = None,
+        pest_disagg: Optional[str] = None,
     ) -> Dict:
         """
         Run a full CAPRI simulation.
@@ -312,6 +324,10 @@ class CAPRIModel(RunScenarioBlock, ResultTablesBlock, ModelStateMixin, HessianBl
         manure_trade      : CAPRI's manure trade between regions (default: the model's, on as star 3.0's GUI)
         biofuel_markets   : CAPRI's endogenous biofuel markets, BIOF_M (default: the model's, on as star 3.0's
                             GUI); both are scenario settings that hold for the run and its baseline
+        pest_disagg       : CAPRI's pesticide module, "none" or "agg5" (default: the scenario's, else the setting
+                            supply.pest_disagg); a scenario setting too, for the run and its baseline. The regional
+                            models take the module's data when they are built, so a model whose regional models
+                            were built at another value stops (a baseline and its scenario run on one model)
 
         Returns
         -------
@@ -349,10 +365,24 @@ class CAPRIModel(RunScenarioBlock, ResultTablesBlock, ModelStateMixin, HessianBl
         self.supply_module.seen.manure_trade_on = bool(_mt)
         if getattr(self.supply_module.par, "env_for_surplus", None) is not None:
             self.supply_module.par.env_for_surplus.set_manure_trade(bool(_mt))
+        # CAPRI's pesticide module (supply.pest_disagg): the call's, else the scenario's, else the setting's
+        _pd, _pd_src = pest_disagg_choice(pest_disagg, getattr(pol_scenario, "pest_disagg", None),
+                                          _settings().get("supply.pest_disagg"))
+        # ... as the run has it (off where the module has no calibration) against the regional models' own
+        _pd_eff = self.supply_module.pest_disagg_effective(self.supply_module.data, _pd)
+        # the run's log says which (the run's settings file holds the setting, not the scenario's value)
+        _runlog.current().log(f"CAPRI's pesticide module {'on' if _pd_eff == 'agg5' else 'off'} for this run and its "
+                              f"baseline: pest_disagg {_pd!r}, {_pd_src}")
+        _built = {str(getattr(m_.par, "pest_disagg", _pd_eff)) for m_ in self.supply_module._models.values()}
+        if _built - {_pd_eff}:
+            raise ValueError(f"the pesticide module {_pd_eff!r} for this run (supply.pest_disagg {_pd!r}), but its "
+                             f"regional models were built with {sorted(_built)}: a baseline and its scenario take the "
+                             f"same value (the scenario's holds for its baseline; one model per value)")
         try:
-            return self._run_scenario(pol_scenario, scenario, world_price_shock, custom_scenario, max_outer_iter,
-                                      outer_tolerance, market_max_iter, run_environmental, run_biofuel,
-                                      carbon_price, biofuel_output_scale, regions, endotech, _mt, _bm)
+            with override({"supply.pest_disagg": _pd}):
+                return self._run_scenario(pol_scenario, scenario, world_price_shock, custom_scenario, max_outer_iter,
+                                          outer_tolerance, market_max_iter, run_environmental, run_biofuel,
+                                          carbon_price, biofuel_output_scale, regions, endotech, _mt, _bm)
         finally:
             del self.use_manure_market                         # back to the setting
             del self.market_module.biofuel_markets
@@ -416,11 +446,13 @@ class CAPRIModel(RunScenarioBlock, ResultTablesBlock, ModelStateMixin, HessianBl
     use_yani_exact = setting("young_animals.use_exact", tri_state)
 
 
-    #: young-animal price ratios: a numeric guard only. CAPRI bounds young-animal prices at +-10 x (|level| + 10) x
-    #: its limit factor, negative prices allowed, and widens a bound that binds (arm/set_start_val.gms:536-580,
-    #: arm/widen_bounds.gms:418-484); the earlier bounds 0.2 and 5 x base bound the Green Deal run's lamb and calf
-    #: prices and left their markets open (K37)
+    #: young-animal price ratios under young_animals.price_bounds "ratio_bounds": a numeric guard (19 October 2026);
+    #: the earlier bounds 0.2 and 5 x base bound the Green Deal run's lamb and calf prices and left their markets open
+    #: (K37)
     YANI_RATIO_BOUNDS = setting("young_animals.ratio_bounds", tuple)
+    #: "capri": CAPRI's bounds on the young-animal prices instead (arm/set_start_val.gms l. 536-537,
+    #: capri_mod/market/equations/set_start_val.py v_marketPrice_yani_bounds; DEP-26); "ratio_bounds" the pair above
+    YANI_PRICE_BOUNDS = setting("young_animals.price_bounds")
 
 
     #: CAPRI's tradable feed bulks (global/fromimpact/sets.gms FEED_TRD), priced by the market (feedBlkPrice_), in

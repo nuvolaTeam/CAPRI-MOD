@@ -113,6 +113,25 @@ def runs(root) -> pd.DataFrame:
 ID_SHOWN = 12
 
 
+#: the scenario of CAPRI's Green Deal run that the "Green Deal 2030 · CAPRI's run" comparison holds (capri_data/
+#: validation/greendeal_2030: CAPRI's 2030 step res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00),
+#: and the Farm-to-Fork scenarios JRC121368's figures are for (farm_to_fork_jrc121368 and its variants)
+GD_CAPRI_SCENARIO = "greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00"
+F2F_SCENARIO_PREFIX = "farm_to_fork"
+
+
+def capri_comparison_holds(scenario: str, kind: str):
+    """(True, "") where the comparison kind ("Green Deal 2030 · ..." or "Farm-to-Fork 2030 · ...") holds CAPRI's result
+    for the run's scenario, else (False, why): each comparison has CAPRI's result of one scenario, and a run of another
+    (a carbon-tax run against CAPRI's Green Deal step) would read the two policies' difference as the model's gap."""
+    f2f = kind.startswith("Farm-to-Fork")
+    if (scenario.startswith(F2F_SCENARIO_PREFIX) if f2f else scenario == GD_CAPRI_SCENARIO):
+        return True, ""
+    want = F2F_SCENARIO_PREFIX + "..." if f2f else GD_CAPRI_SCENARIO
+    return False, (f"This comparison holds CAPRI's result for the scenario {want} only; the run is {scenario}, for "
+                   "which no CAPRI result is held (for a carbon-tax run, CAPRI's run of the tax scenario is requested "
+                   "from the CAPRI team). Its 2030 baseline can be compared in the '2030 baseline' tab.")
+
 def run_label(scenario: str, run_id: str) -> str:
     return f"{scenario} | {run_id[:ID_SHOWN]}"
 
@@ -580,15 +599,23 @@ def regional_items(root, scenario: str, run_id: str) -> pd.DataFrame:
 # --------------------------------------------------------------------------- #
 # Green Deal 2030 against CAPRI's: tools/check/compare_capri_gd.py on a stored run
 # --------------------------------------------------------------------------- #
-#: the N balance items compared: label -> (the model's environmental account column, CAPRI's dataOut item with NITF);
-#: both in 1000 t N (the model's accounts are in t). At member-state level the model's manure item includes the
-#: manure traded between its regions (environmental_module), CAPRI's EXCRET does not
-GD_N_ITEMS = {"mineral fertiliser (MINFER)": ("n_mineral_input", "MINFER"),
-              "manure (EXCRET)": ("n_organic_input", "EXCRET"),
-              "biological fixation (BIOFIX)": ("n_fixation", "BIOFIX"),
-              "atmospheric deposition (ATMOSD)": ("n_deposition", "ATMOSD"),
-              "removal with crop products (EXPPRD)": ("n_crop_uptake", "EXPPRD"),
-              "gross surplus (SURTOT)": ("n_surplus", "SURTOT")}
+#: the N balance items compared: label -> (the model's environmental account column(s), CAPRI's dataOut item(s) with
+#: NITF, the measure). Both in 1000 t N (the model's accounts are in t). A pair of columns is the first less the second:
+#: the manure applied, EXCRET - MTRADE. The model's n_organic_input is not compared: it is the manure kept on the
+#: region's own land (excretion less exports, the base imports apart), which has no item of CAPRI's (until 2 December
+#: 2026 it stood against EXCRET, which mixed the manure trade's response into the excretion's). The net manure exports
+#: are compared by their change in 1000 t ("diff"): a net trade has no meaningful % change. Runs stored before the
+#: accounts reported n_manure_excretion and n_manure_net_export (2 December 2026) take the excretion from the
+#: emissions per CAPRI activity (activity_emissions MANN) and show no trade items.
+GD_N_ITEMS = {"mineral fertiliser (MINFER)": (("n_mineral_input",), ("MINFER",), "pct"),
+              "manure excreted (EXCRET)": (("n_manure_excretion",), ("EXCRET",), "pct"),
+              "manure net exports (MTRADE)": (("n_manure_net_export",), ("MTRADE",), "diff"),
+              "manure applied (EXCRET - MTRADE)": (("n_manure_excretion", "n_manure_net_export"),
+                                                   ("EXCRET", "MTRADE"), "pct"),
+              "biological fixation (BIOFIX)": (("n_fixation",), ("BIOFIX",), "pct"),
+              "atmospheric deposition (ATMOSD)": (("n_deposition",), ("ATMOSD",), "pct"),
+              "removal with crop products (EXPPRD)": (("n_crop_uptake",), ("EXPPRD",), "pct"),
+              "gross surplus (SURTOT)": (("n_surplus",), ("SURTOT",), "pct")}
 #: the model's accounts in t, CAPRI's dataOut in 1000 t
 GD_N_UNIT_FACTOR = 1.0e-3
 
@@ -677,30 +704,55 @@ def gd_yields(root, scenario: str, run_id: str) -> pd.DataFrame:
     return t
 
 
+def _excretion_from_activities(o: dict) -> tuple:
+    """(reference, scenario) {region: manure N excreted, t}: the run's emissions per CAPRI activity summed (MANN in kt N,
+    supply activity_emissions), for the runs stored without the accounts' n_manure_excretion."""
+    out = ({}, {})
+    for reg, d in (o.get("regional") or {}).items():
+        ae = d.get("activity_emissions") if isinstance(d, dict) else None
+        if not ae:
+            continue
+        for k in (0, 1):
+            out[k][reg] = 1e3 * sum(float(v.get("MANN", 0.0) or 0.0) for v in (ae[k] or {}).values())
+    return out
+
+
 def gd_n_balance(root, scenario: str, run_id: str) -> pd.DataFrame:
-    """The N balance items (GD_N_ITEMS), EU27 and per member state: region, item, the model's and CAPRI's reference
-    and scenario (1000 t N) and % changes."""
+    """The N balance items (GD_N_ITEMS), EU27 and per member state, over the EU's regional units only (definitions.is_eu;
+    until 2 December 2026 every unit but Norway's, so the EU27 row held the UK, Turkey and the Western Balkans against
+    CAPRI's EU27yr19): region, item, measure, the model's and CAPRI's reference and scenario (1000 t N), their changes
+    (1000 t N) and % changes, and the gap (points for "pct", 1000 t N for "diff")."""
+    from capri_mod.data.definitions import is_eu
     o = _loaded(root, scenario, run_id)
-    eb, es = o["environmental"]
+    eb, es = (e.copy() for e in o["environmental"])
+    if "n_manure_excretion" not in eb.columns or "n_manure_excretion" not in es.columns:
+        xb, xs = _excretion_from_activities(o)
+        if xb and xs:
+            eb["n_manure_excretion"], es["n_manure_excretion"] = pd.Series(xb), pd.Series(xs)
     c = gd_capri_effect()
     c = c[c["item"] == "NITF"].set_index(["region", "activity"])
-    regs = _eu_regions(eb.index)
+    regs = [r for r in eb.index if is_eu(str(r))]
     groups = [("EU27", "EU27yr19", regs)]
     groups += [(m, f"{m}000000", [r for r in regs if str(r)[:2] == m]) for m in sorted({str(r)[:2] for r in regs})]
     rows = []
     for label, creg, rr in groups:
-        for name, (mc, cc) in GD_N_ITEMS.items():
-            if mc not in eb.columns or (creg, cc) not in c.index:
+        for name, (mc, cc, measure) in GD_N_ITEMS.items():
+            if not all(k in eb.columns and k in es.columns for k in mc) or not all((creg, k) in c.index for k in cc):
                 continue
-            mb = float(eb.loc[rr, mc].sum()) * GD_N_UNIT_FACTOR
-            ms_ = float(es.reindex(rr)[mc].sum()) * GD_N_UNIT_FACTOR
-            cb, cs = float(c.at[(creg, cc), "ref"]), float(c.at[(creg, cc), "scen"])
-            rows.append((label, name, mb, ms_, cb, cs))
-    t = pd.DataFrame(rows, columns=["region", "item", "model_ref", "model_scen", "capri_ref", "capri_scen"])
+            sg = [1.0] + [-1.0] * (len(mc) - 1)
+            mb = sum(g * float(eb.reindex(rr)[k].sum()) for g, k in zip(sg, mc)) * GD_N_UNIT_FACTOR
+            ms_ = sum(g * float(es.reindex(rr)[k].sum()) for g, k in zip(sg, mc)) * GD_N_UNIT_FACTOR
+            cb = sum(g * float(c.at[(creg, k), "ref"]) for g, k in zip(sg, cc))
+            cs = sum(g * float(c.at[(creg, k), "scen"]) for g, k in zip(sg, cc))
+            rows.append((label, name, measure, mb, ms_, cb, cs))
+    t = pd.DataFrame(rows, columns=["region", "item", "measure", "model_ref", "model_scen", "capri_ref", "capri_scen"])
+    t["model_diff"] = t["model_scen"] - t["model_ref"]
+    t["capri_diff"] = t["capri_scen"] - t["capri_ref"]
     with np.errstate(divide="ignore", invalid="ignore"):
-        t["model_pct"] = 100.0 * (t["model_scen"] / t["model_ref"] - 1.0)
-        t["capri_pct"] = 100.0 * (t["capri_scen"] / t["capri_ref"] - 1.0)
-    t["gap_pts"] = t["model_pct"] - t["capri_pct"]
+        pct = t["measure"] == "pct"
+        t["model_pct"] = np.where(pct, 100.0 * (t["model_scen"] / t["model_ref"] - 1.0), np.nan)
+        t["capri_pct"] = np.where(pct, 100.0 * (t["capri_scen"] / t["capri_ref"] - 1.0), np.nan)
+    t["gap_pts"] = np.where(pct, t["model_pct"] - t["capri_pct"], t["model_diff"] - t["capri_diff"])
     return t
 
 

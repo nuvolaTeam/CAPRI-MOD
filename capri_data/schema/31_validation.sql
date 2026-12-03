@@ -185,3 +185,54 @@ CREATE TABLE val_capri_ref_lulucf_market (
 COMMENT ON TABLE val_capri_ref_lulucf_market IS 'CAPRI''s 2030 reference (res_2_1730greendeal_refdefaulta, dataOut of the raw set) for its 45 market regions without supply models: LEVL of the land classes, the land types GRAS, ARAC, FRUN and the 36 transitions, GROF of the LULUCF gases and GLUC (tools/build/build_lulucf_market_validation.py; the check of capri_mod/market/lulucf.py)';
 INSERT INTO value_units VALUES
   ('val_capri_ref_lulucf_market', 'value', NULL, 'open', 'capri_ref_lulucf_market.value: 1000 ha for LEVL (annual off the diagonal of the transitions), kt for the gases, kt CO2-eq for GLUC');
+
+-- file: capri_data/validation/greendeal_2030/noneu_landuse_welfare.csv
+CREATE TABLE val_noneu_landuse_welfare (
+    rms VARCHAR NOT NULL,
+    lu VARCHAR NOT NULL CHECK (lu IN ('FORE', 'ARTIF', 'OLND', 'TCRP', 'FODFAL', 'FRUN')),
+    d_area DOUBLE,
+    profit_landuse DOUBLE,
+    PRIMARY KEY (rms, lu)
+);
+COMMENT ON TABLE val_noneu_landuse_welfare IS 'CAPRI''s Green Deal 2030 step (res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA dataOut on the raw set): the rent per ha (D_AREA) and the land owners'' surplus (ProfitLandUse) per non-EU market region and land type, the check of the welfare''s land owners (tools/build/build_noneu_land_welfare.py; capri_mod/tests/test_noneu_land_welfare.py)';
+INSERT INTO value_units VALUES
+  ('val_noneu_landuse_welfare', 'd_area', 'U_EuPerHa', 'capri', 'CAPRI dataOut D_AREA of the land type, 2030 money'),
+  ('val_noneu_landuse_welfare', 'profit_landuse', 'U_MioEur', 'capri', 'CAPRI dataOut ProfitLandUse of the land type');
+
+-- file: capri_data/validation/greendeal_2030/capri_ref_req_duals_2030.csv
+CREATE TABLE val_capri_ref_req_duals_2030 (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    animal VARCHAR NOT NULL REFERENCES model_activities (code),
+    member VARCHAR,                          -- empty: the model animal; else the CAPRI cattle activity (MAACT)
+    lam_enne DOUBLE NOT NULL,
+    lam_crpr DOUBLE NOT NULL,
+    d_enne DOUBLE NOT NULL,
+    d_crpr DOUBLE NOT NULL,
+    req_enne DOUBLE NOT NULL CHECK (req_enne > 0),
+    req_crpr DOUBLE NOT NULL CHECK (req_crpr > 0),
+    levl DOUBLE NOT NULL CHECK (levl > 0),
+    UNIQUE (region, animal, member)
+);
+COMMENT ON TABLE val_capri_ref_req_duals_2030 IS 'CAPRI''s 2030 requirement duals per unit of the nutrient (KNOWN_ISSUES K243): its reference run''s (res_2_1730greendeal_refdefaulta, dataOut) D_ENNE and D_CRPR per head (reports/margcr.gms l. 36-48: p_animReq x p_animProdDays x REQSE_.M / LEVL) over the requirement per head (sim_ini_21730 p_animReq "T" x p_animProdDays), per CAPRI cattle activity (member) and per model animal (LEVL-weighted over its activities), in the model''s 2017 money; the check of the feed rations'' calibration rule (capri_mod/feed/ration.py, supply/prep_cal.gms l. 195-243: the duals that price FCER and FPRO at cost; capri_mod/tests/test_feed_ration_duals.py), not a model input (tools/build/build_feed_req_duals_2030.py)';
+INSERT INTO value_units VALUES
+  ('val_capri_ref_req_duals_2030', 'lam_enne', 'U_EuPerEnne', 'builder', 'D_ENNE over p_animReq ENNE x p_animProdDays, over CAPRI''s inflation to 2030'),
+  ('val_capri_ref_req_duals_2030', 'lam_crpr', 'U_EuPerKg', 'builder', 'D_CRPR over p_animReq CRPR x p_animProdDays (kg crude protein), over CAPRI''s inflation to 2030'),
+  ('val_capri_ref_req_duals_2030', 'd_enne', 'U_EuPerHd', 'capri', 'CAPRI dataOut D_ENNE, 2030 money'),
+  ('val_capri_ref_req_duals_2030', 'd_crpr', 'U_EuPerHd', 'capri', 'CAPRI dataOut D_CRPR, 2030 money'),
+  ('val_capri_ref_req_duals_2030', 'req_enne', 'U_EnnePerHd', 'builder', 'p_animReq ENNE (per day) x p_animProdDays'),
+  ('val_capri_ref_req_duals_2030', 'req_crpr', 'U_kgperhd', 'builder', 'p_animReq CRPR (kg per day) x p_animProdDays'),
+  ('val_capri_ref_req_duals_2030', 'levl', 'U_1000hd', 'capri', 'CAPRI dataOut LEVL, 2030');
+
+-- file: capri_data/validation/greendeal_2030/noneu_profitagr.csv
+CREATE TABLE val_noneu_profitagr (
+    run VARCHAR NOT NULL CHECK (run IN ('ref', 'gd')),
+    rms VARCHAR NOT NULL,
+    capri_x VARCHAR NOT NULL,
+    ppri DOUBLE,
+    profitagr DOUBLE,
+    PRIMARY KEY (run, rms, capri_x)
+);
+COMMENT ON TABLE val_noneu_profitagr IS 'CAPRI''s 2030 reference of the Green Deal group (res_2_1730greendeal_refdefaulta, run ref) and its Green Deal step (res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA, run gd), dataOut on the raw set: the producer price (the rent for the land types) and the farms'' profit per product, aggregate and land type of the non-EU market regions, the check of the welfare''s attribution (tools/build/build_noneu_land_welfare.py; capri_mod/tests/test_noneu_land_welfare.py)';
+INSERT INTO value_units VALUES
+  ('val_noneu_profitagr', 'ppri', 'U_EuPerTon', 'capri', 'CAPRI dataOut PPRI, 2030 money (EUR per ha for the land types)'),
+  ('val_noneu_profitagr', 'profitagr', 'U_MioEur', 'capri', 'CAPRI dataOut PROFITAGR');

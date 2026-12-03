@@ -63,6 +63,28 @@ def v_marketPrice_bounds(has_PMrk, level, lowLimitFactPrice, uppLimitFactPrice):
     return np.where(has, lowLimitFactPrice, level), np.where(has, uppLimitFactPrice, level)
 
 
+def v_marketPrice_yani_bounds(level, uppLimitFactPrice):
+    r"""(v_marketPrice.LO, v_marketPrice.UP)(RM, xxOmYani): a young-animal market price's bounds, -+|level + 10| x
+    P_uppLimitFactPrice (10) x 10, negative prices allowed (numbers or arrays).
+
+    CAPRI's GAMS (arm/set_start_val.gms l. 536-537):
+
+         v_marketPrice.UP(RM,xxOmYani) $ DATA(RM,"PMrk",xxOmYani,"CUR")    =  abs(v_marketPrice.L(RM,xxOmYani)+10) * P_uppLimitFactPrice * 10;
+         v_marketPrice.LO(RM,xxOmYani) $ DATA(RM,"PMrk",xxOmYani,"CUR")    = -abs(v_marketPrice.L(RM,xxOmYani)+10) * P_uppLimitFactPrice * 10;
+
+    In this project's notation: level = v_marketPrice.L(RM, xxOmYani) at the market's start, DATA(RM, "PMrk",
+    xxOmYani, "CUR") (l. 526). CAPRI's young-animal market prices are normalised to 1 at its calibration point (Data_CAL
+    PMRK 1.0 for its six young-animal goods, data_market_1730defaulta.gdx) and its producer prices follow them with
+    multiplicative margins (PPri_, arm/market_model.gms l. 3046-3059), so v_marketPrice is the model's price ratio and
+    the bounds apply to the ratios as they are (+-1100 at the start level 1). CAPRI sets them at the market's start
+    (cgemrk/ini_ref.gms l. 50, 102) and carries them through the simulation (arm/simu_prestep.gms l. 152-153).
+    Departures from CAPRI: the widening of a bound that binds (cgemrk/widen_bounds.gms l. 212-218) not ported (no bound
+    reached in the model's runs); the aggregates' (rmtpAgg) bounds of l. 557-558 not needed (the model clears no
+    aggregate's young-animal market)."""
+    up = np.abs(np.asarray(level, float) + 10.0) * uppLimitFactPrice * 10.0
+    return -up, up
+
+
 def V_prodQuant_fixed(Prod, MLK, xxOmYani=False):
     r"""CAPRI's fixing of a market region's small production cell (V_prodQuant.fx where DATA(RMS, "Prod", XX, "CUR")
     is at most 0.1 kt, at most 0.01 kt for raw milk and the dairy products, the young animals never): True where fixed

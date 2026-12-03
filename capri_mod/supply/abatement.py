@@ -11,6 +11,21 @@ from capri_mod.supply.equations.ghgmiti import (
     p_ghgMiti_pmpParsqr, p_ghgMiti_pmpParsqr_saving, p_ghgMiti_QEmitt_NITR_INH)
 
 
+def till_n2o_terms(form, ghg_abatement) -> tuple:
+    """(current, base): whether GASTOTNETF_'s tillage term (supply_model.gms l. 3392-3393: - sum over ConsTill and NoTill
+    of othImpact N2OSYN x v_Miti) counts at the options' shares in the solve and in its base (supply.till_n2o_form,
+    register DEP-52). "capri_step", CAPRI's: its Green Deal step (%ghgAbatement% on) has the term at the shares, its 2030
+    reference (off) none: in a solve with the scenario's ghgAbatement on the term at the shares (no base term); without
+    it the term from the initial shares, 0 at the base point as in CAPRI's reference, with its marginal kept, so the
+    options' base stays their first-order point (CAPRI's reference has no options at all; the model's are choices
+    calibrated with the term: without it in the baseline DE210000's NoTill moved from 0.009 to 0.049, cloud job f of
+    2 December 2026); "initial_shares", the term from the initial shares in every solve (the model's form of 21
+    November 2026)."""
+    if str(form) == "capri_step" and ghg_abatement:
+        return (True, False)
+    return (True, True)
+
+
 def urea_cost_money(year) -> float:
     """The factor on the urea substitution's cost and its calibrated terms (urea_subst_option.csv, the base year's
     money): 1, the real cost in every year (register FIX-17: CAPRI leaves the cost in the base year's money next to the
@@ -73,13 +88,32 @@ class AbatementBlock:
         return ("N_balance" in labels or "mineral_N" in labels
                 or float(getattr(self.seen, "ghg_tax", 0.0) or 0.0) > 0)
 
+    @staticmethod
+    def _wcs_col() -> str:
+        """The column of winter_cover_share.csv that CAPRI's winterCover_ row takes (supply.winter_cover_share):
+        "share0", the shares as given, as CAPRI's runs have p_winterCoverShare ("capri"), or "share", the filled
+        shares ("filled").
+
+        CAPRI's code: policy/define_greening_limits.gms l. 38-67 fills p_winterCoverShare NUTS2 <- member state <- EU
+        under activeGreeningMeasures("ecoSetAside") or, with %ghgAbatement% on, p_ghgTechWinterCov, which the Green
+        Deal reference meets (pol_input/greendeal/refpol_endotech_all_sup.gms l. 36 and 162-163); with
+        %ghgTechWinterCov% 1, reports/calc_cbalance.gms l. 601-605 (capmod.gms l. 1123, before the simulation's loop)
+        includes envind/cover_crops.gms, whose l. 19 includes dat/policy/wintercovershare.gms again, and that file ends
+        with p_wintercovershare(rall,pact) = p_wintercovershare0(rall,pact) (cover_crops.gms l. 18's guard "$if not
+        defined p_winterCoverShare" is commented out): the simulation takes the data as given. The model's winter
+        cover option is always on (no ghgTechWinterCov switch; CAPRI's Green Deal and carbon-tax references set it
+        to 1), so "capri" is share0 in every run; CAPRI would keep the filled shares only with ecoSetAside active
+        and the option off."""
+        return "share0" if str(_settings().get("supply.winter_cover_share")) == "capri" else "share"
+
     def _catc_spec(self):
         """The winter cover option of this region for the NLP form ({"uaa", "m0", "lb", "ub", "k1", "lin", "sqr",
         "biofix", "row", "rhs"}), or None (switch off, outside the EU without winterCovInAllRmssup, no data). UAAR: the region's base crop area
         (CAPRI's data UAAR, fixed); lb: the Farm-to-Fork requirement's share (e_minCoverCrops), set by the caller in
         the simulation; the winterCover_ row: sum_c winter cover share_c x crop_c + m x UAAR <= UAAR + fallow floor
-        (supply_model.gms l. 1979-1992), its right-hand side at least the base point's (REGISTERED: CAPRI's MaxShare
-        is from CAPRI's crop levels, the row from the model's)."""
+        (supply_model.gms l. 1979-1992), CAPRI's right-hand side; with the filled shares (supply.winter_cover_share
+        "filled") at least the base point's (register DEP-25: with CAPRI's shares the base point holds the row in all
+        215 EU units, 2 December 2026; with the filled ones it did not in 97)."""
         if not is_eu(self.data.region_id):
             # CAPRI's %winterCovInAllRmssup% (cover_crops.gms): outside the EU only with it on (the run's endotech
             # settings; until 4 November 2026 never, SUPPLY_NONEU_DESIGN section 4)
@@ -103,9 +137,13 @@ class AbatementBlock:
         bf = cc.get("biofix_t_n_ha")
         bf = float(bf) if bf is not None and not pd.isna(bf) else 0.0
         m0 = float(opt.at[reg, "ini_share"])
-        row = [(j, float(wcs.at[a, "share"])) for j, a in enumerate(self.acts) if a in wcs.index and float(wcs.at[a, "share"]) > 0]
+        _wc = self._wcs_col()                         # CAPRI's p_winterCoverShare as its run has it
+        row = [(j, float(wcs.at[a, _wc] or 0.0)) for j, a in enumerate(self.acts)
+               if a in wcs.index and float(wcs.at[a, _wc] or 0.0) > 0]
         cov0 = sum(float(base.get(self.acts[j], 0.0) or 0.0) * s for j, s in row)
-        rhs = max(uaa + float(getattr(self.ev, "fall_floor", 0.0) or 0.0), cov0 + m0 * uaa)
+        rhs = uaa + float(getattr(self.ev, "fall_floor", 0.0) or 0.0)
+        if _wc != "share0":
+            rhs = max(rhs, cov0 + m0 * uaa)
         # the upper bound CAPRI's MaxShare (supply/set_miti_bounds.gms l. 30-34; K74, 29 October 2026: was
         # max(MaxShare, IniShare), the same in every unit, none has its initial share above the maximum)
         return {"uaa": uaa, "m0": m0, "lb": 0.0, "ub": float(opt.at[reg, "max_share"]),
@@ -121,7 +159,9 @@ class AbatementBlock:
         v_Miti(cropMiti, tech, CO2SEQ) of the tillage area (the levels of the tillage crops, CAPRI's CFACTOR_ARAB, whose
         DATA(ru, crop, TILLSET, Y) is 1, l. 324), between 0 and MaxShare (1); the cost per ha of tillage area
         costParLin, pmpParLin and pmpParSqr (l. 401-402, 605-849); NoTill's othImpact on the N2O of mineral N
-        (l. 579-582)."""
+        (l. 579-582), counted as till_n2o_terms has it ("n2o_terms", also ev.till_n2o_terms for the accounts)."""
+        self.ev.till_n2o_terms = till_n2o_terms(_settings().get("supply.till_n2o_form"),
+                                                getattr(self.ev, "ghg_abatement", False))
         if not is_eu(self.data.region_id):
             return None
         act_ = active_technologies()
@@ -141,7 +181,7 @@ class AbatementBlock:
                           "subs0": float(r.subs0), "n2osyn": float(r.n2osyn),
                           # LEACHN_'s second factor (GWPN2OLEA_ rows, supply.ghg_tax_form "capri_rows")
                           "no3slea": float(r.no3slea), "no3mlea": float(r.no3mlea)})
-        return {"cols": cols, "techs": techs} if techs else None
+        return {"cols": cols, "techs": techs, "n2o_terms": tuple(self.ev.till_n2o_terms)} if techs else None
 
     def _buff_spec(self):
         """CAPRI's buffer strips along water courses of this region for the NLP form (envind/bufferStrips.gms; the table
@@ -499,11 +539,14 @@ class AbatementBlock:
         CAPRI subtracts the area under winter cover with p_winterCoverShare0, the shares as given
         (NUTS2 entries for Austria and a few German regions only), so elsewhere the requirement is on
         the whole UAAR: in CAPRI's Green Deal run (lnds8_org18_pest20) the catch crops rise by 9.5-10.5%
-        of UAAR in 182 of 207 EU units. Its own winterCover_ row uses the filled shares (NUTS2 <-
-        member state <- EU, define_greening_limits.gms); where the requirement exceeds the land that
-        row leaves at the base point it is capped there (REGISTERED, KNOWN_ISSUES K170: CAPRI's
-        Farm-to-Fork targets exceed it in about 100 units; until 18 November 2026 the filled shares
-        were used for the requirement too, supply.cover_crop_requirement_area "filled"). Sets
+        of UAAR in 182 of 207 EU units. Its winterCover_ row takes the same shares in CAPRI's runs
+        (supply.winter_cover_share "capri", the default since 2 December 2026: define_greening_limits.gms
+        fills them NUTS2 <- member state <- EU, but with the winter cover option on the carbon balance's
+        include of envind/cover_crops.gms sets them back to the data as given (abatement.py _wcs_col);
+        "filled" the model's reading until then); where the requirement exceeds the land that row
+        leaves at the base point it is capped there (REGISTERED, KNOWN_ISSUES K170: with the filled shares
+        CAPRI's Farm-to-Fork targets exceeded it in about 100 units; until 18 November 2026 the filled
+        shares were used for the requirement too, supply.cover_crop_requirement_area "filled"). Sets
         self.ev.cover: requirement and increment (1000 ha), UAAR, catch-crop N per ha and cost per ha."""
         cc = getattr(self.data, "cover_crops", None)
         wcs = getattr(self.data, "winter_cover_share", None)
@@ -513,7 +556,8 @@ class AbatementBlock:
         uaa = float(sum(float(base.get(c, 0.0) or 0.0) for c in CROPS if c in base.index))
         if uaa <= 0:
             return
-        covered = sum(float(base.get(c, 0.0) or 0.0) * float(wcs.at[c, "share"])
+        _wc = self._wcs_col()                         # the winterCover_ row's shares (supply.winter_cover_share)
+        covered = sum(float(base.get(c, 0.0) or 0.0) * float(wcs.at[c, _wc] or 0.0)
                       for c in wcs.index if c in base.index)
         # the area the requirement applies to: CAPRI's, UAAR less the crops under winter cover by the shares as given
         # (p_winterCoverShare0; supply.cover_crop_requirement_area "capri", the default since 18 November 2026), or

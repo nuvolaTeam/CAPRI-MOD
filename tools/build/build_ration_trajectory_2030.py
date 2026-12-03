@@ -11,6 +11,13 @@ tools/build/build_feed_ration.CAPRI_TO_MODEL, the bulls' and heifers' elementary
 KNOWN_ISSUES K201), per feed and per requirement:
 
     factor = (sum_a LEVL_a,2030 x item_a,2030 / sum_a LEVL_a,2030) / (same in 2017)
+             x (sum_a LEVL_a,2030 / sum_a LEVL_a,2017) / (the model's herd growth to 2030)
+
+the per-animal-produced factor (the first line, until 2 December 2026) turned to a factor per model head (the second
+line, per_head_factor; KNOWN_ISSUES K244): the model's 2030 total of each item is then CAPRI's, whatever the model's
+head counts (a stall place: CAPRI's HERD, K180; the herd's growth the projection's, the trajectory capri_ref_2030's
+herd factor weighted by the group's 2017 herds). Where the herd grows as the activities' level (dairy cows, sows,
+fattening pigs) the two lines are equal.
 
 items: the feeds (kg per head), ENNE and CRPR per day x DAYS, DRMN and |DRMX| x DAYS, and (the removal of synthetic data) manure and
 enteric methane per head, CH4MAN and CH4ENT (items ghg_CH4MAN, ghg_CH4ENT: the 2030 factors on the 2017 per-head
@@ -201,9 +208,47 @@ def totals(data: dict, yr: str, codes, animal: str, C2M: dict, FEEDS) -> dict | 
     return ({k: v / lv_sum for k, v in acc.items()} if lv_sum > 0 else None)
 
 
-def ration_rows(data: dict, groups: dict, herds, C2M: dict, FEEDS, national) -> list:
-    """The factors per group of regions and model animal, then per member state where a model region has no regional
-    rows (national(ms): the CAPRI regions of the member state's row)."""
+def levl_sum(data: dict, yr: str, codes, animal: str, C2M: dict) -> float:
+    """The CAPRI activities' level of a model animal in a set of CAPRI regions (the weight sum of totals())."""
+    out = 0.0
+    for c in codes:
+        for ca, ma in C2M.items():
+            d = data[yr].get((c, ca)) if ma == animal else None
+            if d and d.get("LEVL", 0.0) > 0 and d.get("DAYS", 0.0) > 0:
+                out += d["LEVL"]
+    return out
+
+
+def herd_growth(herds, traj, regs, animal: str):
+    """The model's herd growth to 2030 of a group of model regions: the trajectory's herd factor (capri_ref_2030, as
+    the projection applies it, capri_mod/projection/projection_module.py) weighted by the regions' 2017 herds
+    (the model's, capri_mod/data/loaders.load_regional_animal_numbers: its animal names); None without herds."""
+    if herds is None or traj is None or animal not in getattr(herds, "columns", ()):
+        return None
+    num = den = 0.0
+    for r in regs:
+        if r in herds.index:
+            h = float(herds.at[r, animal] or 0.0)
+            if h > 0:
+                num += h * float(traj.factor("herds", animal, 2030, region=r))
+                den += h
+    return num / den if den > 0 else None
+
+
+def per_head_factor(t30k: float, v17: float, l30: float, l17: float, hg) -> float:
+    """The 2030 over 2017 factor of an item per model head (KNOWN_ISSUES K244): CAPRI's total of the item over the
+    model's herd, the total's growth (sum L x item) over the herd's (hg, herd_growth); the model's 2030 total is then
+    CAPRI's, whatever a head counts (a stall place, CAPRI's HERD, K180; CAPRI's per-animal items are per animal produced).
+    Until 2 December 2026 the per-animal-produced factor t30 / v17, which is per head only where the herd grows as the
+    level (the bulls' and heifers' aggregate activities BULF, HEIT grow as stall places: their 2030 feed 0.971-1.019 of
+    CAPRI's). Without the herd's growth the level's (the earlier factor)."""
+    g = (l30 / l17) if hg is None else float(hg)
+    return (t30k * l30) / (v17 * l17) / g if g > 0 and l17 > 0 else t30k / v17
+
+
+def ration_rows(data: dict, groups: dict, herds, C2M: dict, FEEDS, national, traj=None) -> list:
+    """The factors per head per group of regions and model animal (per_head_factor), then per member state where a model
+    region has no regional rows (national(ms): the CAPRI regions of the member state's row)."""
     animals = sorted(set(C2M.values()))
     rows, covered = [], set()
     for g, (codes, regs) in groups.items():
@@ -211,9 +256,11 @@ def ration_rows(data: dict, groups: dict, herds, C2M: dict, FEEDS, national) -> 
             t17, t30 = totals(data, "2017", codes, an, C2M, FEEDS), totals(data, "2030", codes, an, C2M, FEEDS)
             if not t17 or not t30:
                 continue
+            l17, l30 = levl_sum(data, "2017", codes, an, C2M), levl_sum(data, "2030", codes, an, C2M)
+            hg = herd_growth(herds, traj, regs, an)
             for k, v17 in t17.items():
                 if v17 > 0 and k in t30:
-                    f = min(max(t30[k] / v17, 0.0 if not k.startswith("req_") else 0.2), 5.0)
+                    f = min(max(per_head_factor(t30[k], v17, l30, l17, hg), 0.0 if not k.startswith("req_") else 0.2), 5.0)
                     for r in regs:
                         rows.append((r, an, k, f, "region"))
                         covered.add((r, an))
@@ -227,9 +274,12 @@ def ration_rows(data: dict, groups: dict, herds, C2M: dict, FEEDS, national) -> 
             t17, t30 = totals(data, "2017", codes, an, C2M, FEEDS), totals(data, "2030", codes, an, C2M, FEEDS)
             if not t17 or not t30:
                 continue
+            l17, l30 = levl_sum(data, "2017", codes, an, C2M), levl_sum(data, "2030", codes, an, C2M)
+            hg = herd_growth(herds, traj, [r], an)
             for k, v17 in t17.items():
                 if v17 > 0 and k in t30:
-                    rows.append((r, an, k, min(max(t30[k] / v17, 0.0 if not k.startswith("req_") else 0.2), 5.0), "member state"))
+                    f = per_head_factor(t30[k], v17, l30, l17, hg)
+                    rows.append((r, an, k, min(max(f, 0.0 if not k.startswith("req_") else 0.2), 5.0), "member state"))
     return rows
 
 
@@ -380,7 +430,13 @@ def main():
         out_path = OUT
     herds = _read_csv(ROOT / "capri_data" / "2017" / "supply" / "animal_numbers.csv", index_col=0)
     c2g, groups = mr.capri_groups(list(herds.index))
-    rows = ration_rows(data, groups, herds, C2M, FEEDS, national)
+    sys.path.insert(0, str(ROOT))
+    from capri_mod.projection.trajectory import BaselineTrajectory
+    from capri_mod.projection.projection_module import RATION_FACTOR_TRAJECTORY      # the projection's guard (K244)
+    traj = BaselineTrajectory.from_file(ROOT / "capri_data" / "scenarios" / RATION_FACTOR_TRAJECTORY)   # herds' growth
+    # the herds' growth on the model's own herds (its animal names: CAPRI's HEIF is the model's HFRS)
+    from capri_mod.data.loaders import load_regional_animal_numbers
+    rows = ration_rows(data, groups, load_regional_animal_numbers(ROOT / "capri_data"), C2M, FEEDS, national, traj)
     fo_path = OUT_FODDER if a.source == "capri_ref" else OUT_CHAIN_FODDER
     fo = pd.DataFrame(fodder_rows(a.ref, a.dump_dir, groups, herds, fod30 if a.source == "chain" else None),
                       columns=["region", "crop", "factor", "level"])

@@ -102,7 +102,7 @@ class MemberEmissionsBlock:
             _sf = float(_sc.get(a, 1.0))
             _nf = max(0.0, 1.0 - param("NITRATE_CH4_REDUCTION") * float(_ns.get(a, 0.0)))
             fac = self._enteric_factors().get(a) if fdm.get(a) else None
-            ge = (fac["ge"].get(ctry) or fac["ge"].get("EU")) if fac else None
+            ge = self.enteric_ge(fac, str(region), ctry) if fac else None    # the region's own in a 2030 run (K245)
             mdm = {}
             for (a_, m_, f_), t_ in mft.items():
                 tt = float((ft.get(a_) or {}).get(f_, 0.0) or 0.0)
@@ -111,7 +111,8 @@ class MemberEmissionsBlock:
             smm = _smr.get(a)
             for m, x_m in ms.items():
                 if ge and m in mdm:
-                    kg = sum(float(d) * 1000.0 * float(ge.get(f, ge.get("_mean", 0.0))) for f, d in mdm[m].items())
+                    gm = self.enteric_ge_member(fac, str(region), m, ge)        # the CAPRI activity's own (K245)
+                    kg = sum(float(d) * 1000.0 * float(gm.get(f, gm.get("_mean", 0.0))) for f, d in mdm[m].items())
                     v = _ch4m.GWPCH4ENTaact_feed(kg, fac["ym"], _nf, smm.get(m, smm["_other"]) if smm else _sf)
                 elif ge and len(ms) == 1:
                     kg = sum(float(d) * 1000.0 * float(ge.get(f, ge.get("_mean", 0.0))) for f, d in fdm[a].items())

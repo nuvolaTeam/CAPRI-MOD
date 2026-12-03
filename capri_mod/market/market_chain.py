@@ -648,6 +648,7 @@ def _ipopt_opts(tol, max_iter, confirm=False) -> dict:
         # the market's solves use the one IPOPT of the process (capri_mod/utils/ipopt_library.py)
         from capri_mod.utils import ipopt_library as _il
         _il.ensure_loaded(lib_)
+        _il.for_market()                    # the threads: supply.nlp_omp_threads where the process will not fork
     return opts
 
 
@@ -689,7 +690,9 @@ def _ipopt(ctx, x0, lbx, ubx, tol, max_iter) -> tuple:
         opts["hess_lag"] = _hess_objective_only(x, ca.SX(0.0), int(g.shape[0]))
     solver = ca.nlpsol("market_system_ipopt", "ipopt", {"x": x, "f": ca.SX(0.0), "g": g}, opts)
     t0_ = time.perf_counter()
-    sol = solver(x0=x0, lbx=lbx, ubx=ubx, lbg=0.0, ubg=0.0)
+    from capri_mod.utils.ipopt_library import casadi_blas_threads
+    with casadi_blas_threads(int(_settings().get("market.ipopt_blas_threads"))):    # MUMPS's BLAS threads
+        sol = solver(x0=x0, lbx=lbx, ubx=ubx, lbg=0.0, ubg=0.0)
     tt = time.perf_counter() - t0_
     stats = solver.stats()
     xs = np.asarray(sol["x"], float).ravel()
@@ -788,7 +791,9 @@ def _phase1(ctx, x0, lbx, ubx, tol, max_iter, confirm=False) -> tuple:
     z0 = np.concatenate([np.asarray(x0, float), r0, r0])
     lbz = np.concatenate([lbx, np.zeros(2 * m)])
     ubz = np.concatenate([ubx, np.full(2 * m, np.inf)])
-    sol = solver(x0=z0, lbx=lbz, ubx=ubz, lbg=0.0, ubg=0.0)
+    from capri_mod.utils.ipopt_library import casadi_blas_threads
+    with casadi_blas_threads(int(_settings().get("market.ipopt_blas_threads"))):    # MUMPS's BLAS threads
+        sol = solver(x0=z0, lbx=lbz, ubx=ubz, lbg=0.0, ubg=0.0)
     st_ = solver.stats()
     # IPOPT's outcome, for the callers' messages (a least-infeasibility point that IPOPT did not reach names no bound)
     ctx["phase1_status"] = (str(st_.get("return_status")), int(st_.get("iter_count", -1)))

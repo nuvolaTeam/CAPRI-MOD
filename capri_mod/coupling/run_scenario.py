@@ -435,6 +435,7 @@ class RunScenarioBlock:
                     "pest_quota_factor": float(getattr(pol_scenario, "pest_quota_factor", 0.0) or 0.0),
                     # CAPRI's Green Deal group: the fertiliser priors' partial-derivative slack in its listed regions
                     "greendeal_group": bool(getattr(pol_scenario, "greendeal_group", False)),
+                    "ghg_abatement": bool(getattr(pol_scenario, "ghg_abatement", False)),   # CAPRI's %ghgAbatement%
                     # CAPRI's obligatory set-aside rates, {region: {activity: pct}} (SETA_)
                     "set_aside_rates": dict(getattr(pol_scenario, "set_aside_rates", None) or {}),
                 }
@@ -1066,6 +1067,8 @@ class RunScenarioBlock:
 
         # --- Step 3: Environmental module ---
         env_df = None
+        if getattr(self, "use_manure_market", False):
+            self._attach_pool_plan(supply_results)          # CAPRI's MTRADE: the manure N market's plan
         if run_environmental and supply_results:
             if self.verbose:
                 print("  [Environmental] Computing indicators...")
@@ -1238,7 +1241,8 @@ class RunScenarioBlock:
         # CAPRI's premium outlays per member state and product and their budgets (income I4, reports/feoga.gms)
         results["feoga"] = self._feoga(supply_results)
         # CAPRI's farm profit and domestic support per member state and market product (reports/welfare.gms)
-        results["welfare_products"] = self._welfare_products(supply_results, results["feoga"], results["welfare_supply"])
+        results["welfare_products"] = self._welfare_products(supply_results, results["feoga"], results["welfare_supply"],
+                                                             getattr(market_eq, "welfare_products", None))
         # CAPRI's report of the emission taxes (reports/sol_simy.gms l. 1728-1751; capri_mod/income/emission_tax.py) and
         # the farms' profit net of the tax on GWPA (welfare.gms l. 851-855); the baseline's levels kept as the
         # allowances' reference of its scenarios (emission_tax_reference "baseline", CAPRI's Green Deal file)

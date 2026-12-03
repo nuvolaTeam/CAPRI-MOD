@@ -7,13 +7,20 @@ The configurations (--configs, comma-separated; each run in its own process, the
 fixed at its first solve, capri_mod/utils/ipopt_library.py):
 
   mumps          CasADi's IPOPT with MUMPS (the default)
+  mumps-T        the same with T BLAS threads (OPENBLAS_NUM_THREADS = T; CasADi's MUMPS is sequential, its BLAS
+                 OpenBLAS 0.3.24 with pthreads) and run.n_workers = 1, as spral-T and pardisomkl-T: compare
+                 configurations of the same T (the same processes and threads). Worker processes and threads are not
+                 used together (the project lead, 2 December 2026; ipopt_library.check_no_mixed): a T > 1
+                 configuration runs without workers (until then run.n_workers = the cores over T)
   pardisomkl     IPOPT built with Intel MKL's PARDISO (--pardiso-lib: tools/solvers/build_ipopt_pardiso_mkl.py), one
                  MKL thread per worker
-  pardisomkl-T   the same with T threads per worker (supply.nlp_omp_threads and MKL_NUM_THREADS = T) and
-                 run.n_workers = the cores over T
+  pardisomkl-T   the same with T threads (supply.nlp_omp_threads and MKL_NUM_THREADS = T) and run.n_workers = 1
   ma27, ma57     CasADi's IPOPT with Coin-HSL's solver (--hsllib: the user's own HSL library; HSL may not be
                  redistributed)
   spral          IPOPT with SPRAL in OpenMP (--spral-lib: tools/solvers/build_ipopt_spral_omp.py), one thread per worker
+  spral-T        the same with T OpenMP threads (supply.nlp_omp_threads = T) and run.n_workers = 1: the starting
+                 process takes the T threads (no fork; CasADi's own SPRAL is built without OpenMP, so one thread
+                 whatever the setting)
 
 The workloads (--workloads):
 
@@ -58,12 +65,18 @@ WORKLOADS = {
 
 def config(name: str, a) -> tuple:
     """(settings as --set pairs, environment) of a configuration."""
-    cores = os.cpu_count() or 1
     env = {"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "PYTHONHASHSEED": "0",
            # MKL's GNU OpenMP layer for every MKL user of the process (the IPOPT library's and pypardiso's mkl_rt)
            "MKL_THREADING_LAYER": "GNU"}
-    if name == "mumps":
-        return [], env
+    if name == "mumps" or name.startswith("mumps-"):
+        # CasADi's MUMPS is the sequential build; its dense kernels go to CasADi's OpenBLAS (0.3.24, pthreads,
+        # MAX_THREADS=16), so "mumps-T" gives it T BLAS threads with the same processes as "spral-T" and
+        # "pardisomkl-T" (run.n_workers = 1: no worker processes with threads): the same processes and threads
+        t = int(name.split("-")[1]) if "-" in name else 1
+        if t == 1:
+            return [], env
+        env["OPENBLAS_NUM_THREADS"] = str(t)
+        return [f"supply.nlp_omp_threads={t}", "run.n_workers=1"], env
     if name.startswith("pardisomkl"):
         if not a.pardiso_lib:
             sys.exit(f"{name}: --pardiso-lib (tools/solvers/build_ipopt_pardiso_mkl.py)")
@@ -71,7 +84,7 @@ def config(name: str, a) -> tuple:
         sets = [f"supply.nlp_ipopt_library={a.pardiso_lib}", "supply.nlp_linear_solver=pardisomkl",
                 "market.ipopt_linear_solver=pardisomkl", f"supply.nlp_omp_threads={t}"]
         if t > 1:
-            sets.append(f"run.n_workers={max(1, cores // t)}")
+            sets.append("run.n_workers=1")
             env["MKL_NUM_THREADS"] = str(t)
         return sets, env
     if name in ("ma27", "ma57", "ma86", "ma97"):
@@ -79,12 +92,18 @@ def config(name: str, a) -> tuple:
             sys.exit(f"{name}: --hsllib (the user's Coin-HSL library)")
         return [f"supply.nlp_linear_solver={name}", f"supply.nlp_hsllib={a.hsllib}",
                 f"market.ipopt_linear_solver={name}", f"market.hsl_library={a.hsllib}"], env
-    if name == "spral":
+    if name == "spral" or name.startswith("spral-"):
         if not a.spral_lib:
-            sys.exit("spral: --spral-lib (tools/solvers/build_ipopt_spral_omp.py)")
+            sys.exit(f"{name}: --spral-lib (tools/solvers/build_ipopt_spral_omp.py)")
         env.update({"OMP_CANCELLATION": "TRUE", "OMP_PROC_BIND": "TRUE"})
-        return [f"supply.nlp_ipopt_library={a.spral_lib}", "supply.nlp_linear_solver=spral",
-                "market.ipopt_linear_solver=spral"], env
+        t = int(name.split("-")[1]) if "-" in name else 1
+        sets = [f"supply.nlp_ipopt_library={a.spral_lib}", "supply.nlp_linear_solver=spral",
+                "market.ipopt_linear_solver=spral", f"supply.nlp_omp_threads={t}"]
+        if t > 1:
+            # the threads reach the starting process (the market's IPOPT) only without workers: a process that ran
+            # OpenMP on several threads hangs the workers it forks (capri_mod/utils/ipopt_library.py)
+            sets.append("run.n_workers=1")
+        return sets, env
     sys.exit(f"unknown configuration {name!r}")
 
 
@@ -171,7 +190,7 @@ def main() -> None:
             d = a.out / f"{wl}__{c}"
             d.mkdir(exist_ok=True)
             if wl == "market":
-                ls = {"mumps": "mumps", "spral": "spral"}.get(c, "pardisomkl" if c.startswith("pardisomkl") else c)
+                ls = next((b for b in ("mumps", "spral", "pardisomkl") if c == b or c.startswith(b + "-")), c)
                 cmd = [sys.executable, "tools/check/market_solver_battery.py", "--shocks", a.shocks,
                        "--methods", f"ipopt:{ls}"] + sum((["--set", s]
                                                           for s in ["market.ipopt_hessian=zero"] + sets), [])

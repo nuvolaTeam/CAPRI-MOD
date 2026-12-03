@@ -258,3 +258,51 @@ def test_the_tabs_read_as_a_menu(store, tmp_path):
                  "font-weight: 700", "font-weight: 600", ".selected", "var(--color-accent)", ":disabled"):
         assert part in RB.TAB_CSS, part
     assert RB.TAB_CSS in G.PAGE_CSS and RB.TAB_CSS in RB.PAGE_STYLE
+
+
+def test_a_run_is_compared_only_with_capris_result_for_its_own_scenario():
+    """The comparison with CAPRI holds one scenario's CAPRI result each: a carbon-tax run is not compared with CAPRI's
+    Green Deal step (the policies' difference would read as the model's gap)."""
+    gd = "Green Deal 2030 · CAPRI's run"
+    f2f = "Farm-to-Fork 2030 · JRC121368"
+    assert RD.capri_comparison_holds(RD.GD_CAPRI_SCENARIO, gd) == (True, "")
+    ok, why = RD.capri_comparison_holds("CARBON_TAX_50", gd)
+    assert not ok and "CARBON_TAX_50" in why
+    assert RD.capri_comparison_holds("farm_to_fork_jrc121368", f2f)[0]
+    assert not RD.capri_comparison_holds(RD.GD_CAPRI_SCENARIO, f2f)[0]
+    assert not RD.capri_comparison_holds("CARBON_TAX_50", f2f)[0]
+
+
+
+def test_the_n_balance_compares_capris_items_over_the_eu_units_only(monkeypatch):
+    """The Green Deal tab's N balance (gd_n_balance): the EU27 row sums the EU's units only (until 2 December 2026 every
+    unit but Norway's, so the UK's, Turkey's and the Western Balkans' N stood against CAPRI's EU27yr19); the excretion
+    against CAPRI's EXCRET, the manure applied against EXCRET - MTRADE, the net exports by their change in 1000 t; a
+    run stored without the accounts' excretion takes it from its emissions per CAPRI activity (MANN, kt N)."""
+    import pandas as pd
+    cols = sorted({k for mc, _, _ in RD.GD_N_ITEMS.values() for k in mc})
+    assert "n_organic_input" not in cols
+    idx = ["DE110000", "UKC00000", "TR100000"]
+    eb = pd.DataFrame({k: [1000.0, 9.0e6, 9.0e6] for k in cols}, index=idx)
+    es = eb * 1.1
+    es.loc["DE110000", "n_manure_net_export"] = 1500.0
+    o = {"environmental": (eb, es), "regional": {}}
+    monkeypatch.setattr(RD, "_loaded", lambda root, s, r: o)
+    t = RD.gd_n_balance(None, "s", "r").set_index(["region", "item"])
+    assert {"EU27", "DE"} == set(t.index.get_level_values(0))
+    ex = t.loc[("EU27", "manure excreted (EXCRET)")]
+    assert ex["model_ref"] == pytest.approx(1.0) and ex["model_pct"] == pytest.approx(10.0)
+    ap = t.loc[("EU27", "manure applied (EXCRET - MTRADE)")]
+    assert ap["model_ref"] == pytest.approx(0.0) and ap["model_scen"] == pytest.approx(1.1 - 1.5)
+    mt = t.loc[("EU27", "manure net exports (MTRADE)")]
+    assert mt["measure"] == "diff" and np.isnan(mt["model_pct"])
+    assert mt["gap_pts"] == pytest.approx(mt["model_diff"] - mt["capri_diff"]) and mt["model_diff"] == pytest.approx(0.5)
+    # a run stored before the two items: the excretion from activity_emissions, no trade items
+    o2 = {"environmental": (eb.drop(columns=["n_manure_excretion", "n_manure_net_export"]),
+                            es.drop(columns=["n_manure_excretion", "n_manure_net_export"])),
+          "regional": {"DE110000": {"activity_emissions": ({"DCOW|DCOH": {"MANN": 2.0}}, {"DCOW|DCOH": {"MANN": 1.5}})}}}
+    monkeypatch.setattr(RD, "_loaded", lambda root, s, r: o2)
+    t2 = RD.gd_n_balance(None, "s", "r").set_index(["region", "item"])
+    e2 = t2.loc[("EU27", "manure excreted (EXCRET)")]
+    assert e2["model_ref"] == pytest.approx(2.0) and e2["model_pct"] == pytest.approx(-25.0)
+    assert not any("MTRADE" in i for i in t2.index.get_level_values(1))

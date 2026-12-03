@@ -367,3 +367,54 @@ def p_ghgMiti_othImpact_mitisyn(litRev, NMIN, share):
     multiplier of the accounts (capri_mod/environmental/nitrogen.py fert_side_factors), not the side effect itself;
     the manure's side effects (l. 557-565) the regional NLP's (abatement.py)."""
     return 1.0 - share + share * (1.0 - litRev) * (1.0 + NMIN)
+
+
+def pmpParlin_animal_capri(costsaving0, costParLin, relSubs0, pmpParsqr=0.0, IniShare=0.0):
+    r"""p_ghgMiti(RU, MAACT, tech, target, "pmpParlin"): an animal option's linear calibration term in CAPRI's form, from
+    CAPRI's own marginal value of the share in its ini calibration run (costsaving0, v_Miti.m per head), for the feed
+    supplements, the low-N feed and the breeding options (the same statement in the three files).
+
+    CAPRI's GAMS (envind/line_nitr.gms l. 437-443):
+
+          p_ghgMiti(RU,MAACT,supplTechtot,"CH4ENT","pmpParlin")
+               $ (p_ghgMiti(RU,MAACT,supplTechtot,"CH4ENT","costParLin") $ p_ghgMiti(RU,MAACT,supplTechtot,"CH4ENT","MaxShare"))
+
+            =   p_ghgMiti(RU,MAACT,supplTechtot,"CH4ENT","costsaving0")-p_ghgMiti(RU,MAACT,supplTechtot,"CH4ENT","costParLin")
+              - p_ghgMiti(RU,MAACT,supplTechtot,"CH4ENT","pmpParsqr") * p_ghgMiti(RU,MAACT,supplTechtot,"CH4ENT","IniShare")
+              + p_ghgMiti(RU,MAACT,supplTechtot,"CH4ENT","relSubs0")*p_ghgMiti(RU,MAACT,supplTechtot,"CH4ENT","costParLin")
+          ;
+
+    CAPRI's GAMS (envind/low_n_feed.gms l. 275-281):
+
+           p_ghgMiti(RU,MAACT,"lowNFeed","N2Oexcr","pmpParlin")
+                  $ (p_ghgMiti(RU,MAACT,"lowNFeed","N2Oexcr","costParLin") $ p_ghgMiti(RU,MAACT,"lowNFeed","N2Oexcr","MaxShare"))
+
+            =   p_ghgMiti(RU,MAACT,"lowNFeed","N2Oexcr","costsaving0")-p_ghgMiti(RU,MAACT,"lowNFeed","N2Oexcr","costParLin")
+              - p_ghgMiti(RU,MAACT,"lowNFeed","N2Oexcr","pmpParsqr") * p_ghgMiti(RU,MAACT,"lowNFeed","N2Oexcr","IniShare")
+              + p_ghgMiti(RU,MAACT,"lowNFeed","N2Oexcr","relSubs0")*p_ghgMiti(RU,MAACT,"lowNFeed","N2Oexcr","costParLin")
+           ;
+
+    CAPRI's GAMS (envind/breeding.gms l. 460-466):
+
+           p_ghgMiti(RU,MAACT,techGenet,mitiTarget,"pmpParlin")
+                  $ (p_ghgMiti(RU,MAACT,techGenet,mitiTarget,"costParLin") $ p_ghgMiti(RU,MAACT,techGenet,mitiTarget,"MaxShare"))
+
+            = ( p_ghgMiti(RU,MAACT,techGenet,mitiTarget,"costsaving0")-p_ghgMiti(RU,MAACT,techGenet,mitiTarget,"costParLin"))
+              + p_ghgMiti(RU,MAACT,techGenet,mitiTarget,"relSubs0")*p_ghgMiti(RU,MAACT,techGenet,mitiTarget,"costParLin")
+              - p_ghgMiti(RU,MAACT,techGenet,mitiTarget,"pmpParsqr") * p_ghgMiti(RU,MAACT,techGenet,mitiTarget,"IniShare")
+           ;
+
+    In this model's notation, per model head of the member (CAPRI activity) adopting:
+
+        beta = costsaving0 - c - gamma m0 + relSubs0 c
+
+    with c the option's cost per head (costParLin), gamma its curvature (pmpParsqr) and m0 the initial share (0 for
+    these options in the 2030 baseline). At m0 = 0 the share's first-order condition is c + beta - V = relSubs0 c +
+    (costsaving0 - V): the share stays at 0 where the model's own marginal value V is below costsaving0 + relSubs0 c.
+
+    costsaving0: CAPRI's ini-run v_Miti.m of the member's option over its 2030 level and its model heads per level unit,
+    in the model's 2017 money (tools/lib/_capri_costsavings.py costsaving0_members; the member tables' costsaving0).
+    Departures from CAPRI: none (the default supply.animal_option_cal "capri", 2 December 2026; "model" is DEP-30's
+    rule, pmpParlin_fertTech_DEP30 with the model's own marginal value in place of costsaving0)."""
+    return (float(costsaving0) - float(costParLin) - float(pmpParsqr) * float(IniShare)
+            + float(relSubs0) * float(costParLin))

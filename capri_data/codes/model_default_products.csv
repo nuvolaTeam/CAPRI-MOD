@@ -1,0 +1,4 @@
+feed,default,source
+WMIO,WMIP,"the model's addition to CAPRI's DEF_PRD (envind/def_digestibility.gms l. 43-55): whole milk powder only, one of WMIP's parts under %MLK_DISAGG% YES (sets.gms WMIP_ROWS), takes WMIP's composition (KNOWN_ISSUES K247)"
+WHEP,FRMI,"the model's addition to CAPRI's DEF_PRD: whey powder, one of WMIP's parts under %MLK_DISAGG% YES, takes the composition CAPRI's table gives for whey (the FRMI row, commented whey, def_digestibility.gms l. 95-96) (KNOWN_ISSUES K247)"
+CASE,SMIP,"the model's addition to CAPRI's DEF_PRD: casein and caseinates, one of WMIP's parts under %MLK_DISAGG% YES, take the composition of skimmed milk powder, the milk protein product of CAPRI's table (KNOWN_ISSUES K247)"

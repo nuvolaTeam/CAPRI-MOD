@@ -113,3 +113,47 @@ def test_tillage_effects_in_the_accounts():
     assert nb.till_effects("DE210000", SimpleNamespace(till_shares={})) is None
     # B2: 1 - nminSh x slea - nmanSh x mlea; NoTill raises the leaching (othImpact < 0)
     assert LEACHN_B2(0.6, 0.3, e["slea"][1], e["mlea"][1]) > LEACHN_B2(0.6, 0.3, e["slea"][0], e["mlea"][0])
+
+
+def test_capris_step_for_the_tillage_n2o_term():
+    """Register DEP-52 (supply.till_n2o_form "capri_step", the default): CAPRI's Green Deal step (%ghgAbatement% on)
+    has GASTOTNETF_'s tillage term (supply_model.gms l. 3392-3393) at the options' shares, its 2030 reference (off)
+    none. So the regional NLP's base term is 0 and its current term the shares' in a scenario with ghgAbatement; without
+    it the term from the initial shares (0 at the base point, its marginal kept: the options' base stays their
+    first-order point); the accounts take the same terms; "initial_shares" keeps the model's earlier form."""
+    import casadi as ca
+    from types import SimpleNamespace
+    from capri_mod.settings import current
+    from capri_mod.supply.abatement import till_n2o_terms
+    from capri_mod.supply.capri_regional_nlp import CapriRegionalNLP
+    from capri_mod.environmental.nitrogen import NitrogenBlock
+    assert current().get("supply.till_n2o_form") == "capri_step"
+    assert till_n2o_terms("capri_step", True) == (True, False) and till_n2o_terms("capri_step", False) == (True, True)
+    assert till_n2o_terms("initial_shares", False) == (True, True)
+    techs = [{"name": "NoTill", "m0": 0.009, "ub": 1.0, "k1": -44.0, "lin": 43.572, "sqr": 8.8, "subs0": 0.0,
+              "n2osyn": -0.12}]
+
+    def block(terms):
+        nlp = CapriRegionalNLP.__new__(CapriRegionalNLP)
+        nlp._pv = lambda v: ca.DM(float(v)) if np.ndim(v) == 0 else ca.DM(np.asarray(v, float))
+        nlp.xb = np.array([300.0, 100.0])
+        X0 = ca.SX.sym("x", 2)
+        X, _ = nlp._abatement_block({"till": {"cols": [0, 1], "techs": techs, "n2o_terms": terms}}, X0, X0, 0,
+                                    [], [], [], [], [])
+        return nlp, X
+    nlp, X = block((True, False))
+    now, base = nlp._till_n2o
+    assert base == 0.0 and float(ca.Function("t", [X], [now])(np.array([300.0, 100.0, 0.05]))) == pytest.approx(-0.006)
+    assert block((False, False))[0]._till_n2o is None
+    assert block((True, True))[0]._till_n2o[1] == pytest.approx(-0.12 * 0.009)
+    nb = NitrogenBlock.__new__(NitrogenBlock)
+    t = pd.read_csv(__import__("pathlib").Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "abatement"
+                    / "mitigation" / "tillage_options.csv", float_precision="round_trip")
+    r = t[(t["region"] == "DE210000")].set_index("technology")
+    sh = {"NoTill": 0.1, "ConsTill": float(r.at["ConsTill", "ini_share"])}
+    e1 = nb.till_effects("DE210000", SimpleNamespace(till_shares=sh, till_n2o_terms=(True, False)))
+    e0 = nb.till_effects("DE210000", SimpleNamespace(till_shares=sh, till_n2o_terms=(False, False)))
+    ei = nb.till_effects("DE210000", SimpleNamespace(till_shares=sh))
+    assert e1["n2o"] == (0.0, pytest.approx(-0.12 * 0.1)) and e0["n2o"] == (0.0, 0.0)
+    assert ei["n2o"][0] == pytest.approx(-0.12 * float(r.at["NoTill", "ini_share"]))
+    assert e1["mlea"] == ei["mlea"] and e0["slea"] == ei["slea"]          # the leaching terms are not DEP-52's

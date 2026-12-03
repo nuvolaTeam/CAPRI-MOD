@@ -275,6 +275,23 @@ COMMENT ON TABLE env_luc_2030 IS 'CAPRI''s land-use change (LUC) transition mode
 INSERT INTO value_units VALUES
   ('env_luc_2030', 'value', NULL, 'open', 'luc_2030.value: unit to be established');
 
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/enteric_feed_factors_2030.csv
+CREATE TABLE env_enteric_feed_factors_2030 (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    animal VARCHAR NOT NULL REFERENCES model_activities (code),
+    member VARCHAR,                          -- empty: the model animal (its activities' level- and feed-weighted mean)
+    feed VARCHAR NOT NULL,
+    ge_mcal_per_kg_dm DOUBLE NOT NULL CHECK (ge_mcal_per_kg_dm > 0),
+    ym DOUBLE NOT NULL CHECK (ym > 0 AND ym < 1),
+    ge_similar_products_mcal_per_kg_dm DOUBLE NOT NULL CHECK (ge_similar_products_mcal_per_kg_dm > 0),   -- K247
+    UNIQUE (region, animal, member, feed)
+);
+COMMENT ON TABLE env_enteric_feed_factors_2030 IS 'CAPRI''s own 2030 gross energy of the feeds of its cattle activities (p_emisFeed(r, act, "T", FEED, "GE") of its 2030 calibration run, the raw set''s results/permits/res_greendeal_refpol_endotech_all_ini_21730; envind/gases.gms l. 367-376, digestibility.gms l. 217-218) per model region, model animal and CAPRI activity, and Ym (0.065), for the cattle''s enteric CH4 in 2030 runs (capri_mod/environmental/ghg.py _enteric_factors; KNOWN_ISSUES K245; tools/build/build_enteric_feed_factors_2030.py)';
+INSERT INTO value_units VALUES
+  ('env_enteric_feed_factors_2030', 'ge_mcal_per_kg_dm', 'U_McalPerKgDM', 'capri', 'CAPRI p_emisFeed GE'),
+  ('env_enteric_feed_factors_2030', 'ym', 'U_ratio', 'capri', 'CAPRI EMISCALC YM: the share of gross energy lost as methane'),
+  ('env_enteric_feed_factors_2030', 'ge_similar_products_mcal_per_kg_dm', 'U_McalPerKgDM', 'builder', 'CAPRI p_emisFeed GE, FMIL recomputed with CAPRI''s statements and the model''s default products for WMIO, WHEP, CASE (KNOWN_ISSUES K247)');
+
 -- file: capri_data/baselines/capri_greendeal_ref/1730/environment/leaching_row_share_nman_2030.csv
 CREATE TABLE env_leaching_row_share_nman_2030 (
     capri_region VARCHAR NOT NULL REFERENCES regional_units (region),
@@ -391,6 +408,19 @@ INSERT INTO value_units VALUES
   ('env_manure_pool_market_2030', 'buy_slope', 'U_1000EuPerTonPerTon', 'builder', 'p_manureBuyCostSlope (EUR per t per 1000 t) / 1000 / 1000 / deflator(2030)'),
   ('env_manure_pool_market_2030', 'open_export', 'U_1000EuPerTon', 'builder', 'zero where the region exports at calibration, else p_manureSellCostConst - (p_manurePoolPrice - p_dualValueManureCal), / 1000 / deflator(2030)'),
   ('env_manure_pool_market_2030', 'open_import', 'U_1000EuPerTon', 'builder', 'zero where the region imports at calibration, else p_manureBuyCostConst + (p_manurePoolPrice - p_dualValueManureCal), / 1000 / deflator(2030)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_pool_calibration_2030.csv
+CREATE TABLE env_manure_pool_calibration_2030 (
+    fout VARCHAR NOT NULL,
+    "item" VARCHAR NOT NULL CHECK ("item" IN ('price_cal_eur_t', 'price_cal', 'base_flow_kt', 'trade_cost')),
+    pool VARCHAR NOT NULL,
+    to_pool VARCHAR,                         -- empty: a pool's row (price_cal_eur_t, price_cal); else the link pool -> to_pool
+    "value" DOUBLE NOT NULL,
+    UNIQUE (fout, "item", pool, to_pool)
+);
+COMMENT ON TABLE env_manure_pool_calibration_2030 IS 'CAPRI''s calibration of its manure pool market (m_mPoolMarketCal, manuremarket/declare_manure_market.gms l. 168-211, 300-395) solved on CAPRI''s data per manure nutrient: the pools'' price wedges v_mPoolPriceCal (item price_cal_eur_t, CAPRI''s 2030 money; price_cal, the model''s units) the links'' trade at the calibration point (base_flow_kt, pool -> to_pool) and CAPRI''s 2030 trade costs of the links (trade_cost); read by the pool market with outer_loop.manure_pool_calibration "capri" (KNOWN_ISSUES K248). (tools/build/build_manure_pool_calibration.py)';
+INSERT INTO value_units VALUES
+  ('env_manure_pool_calibration_2030', 'value', NULL, 'open', 'manure_pool_calibration_2030.value: by item: price_cal_eur_t EUR per t (CAPRI''s 2030 money), price_cal EUR 1000 (2017 money) per t (/ 1000 / deflator(2030)), base_flow_kt 1000 t of nutrient, trade_cost EUR 1000 (2017 money) per t (CAPRI''s 2030 p_mPoolTradeCost / 1000 / deflator(2030))');
 
 -- file: capri_data/2017/environment/n_deposition_regional.csv
 CREATE TABLE env_n_deposition_regional (

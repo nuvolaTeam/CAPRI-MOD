@@ -192,8 +192,10 @@ member's share (CAPRI's v_Miti per MAACT, 0 to its MaxShare) on its own herd, wi
 curvature (GHG_Mit_Cost_), its own requirement change (REQSE_, l. 580-600), enteric CH4 factor (GWPCH4ENT_) and ration
 fat row (SupplementPerc_ per MAACT, its intake 365 x the activity's DRMA); the model animal's column is the members'
 heads adopting (capri_mod/supply/regional_nlp/supplement_members.py; supplement_effects_members.csv). The calibration
-term per share is CAPRI's (line_nitr.gms l. 436-444) with the model's own marginal value for costsaving0 (DEP-30's
-rule). The accounts' enteric CH4 and the income's option cost follow the members. SCOW (one member) and an animal
+term per share is CAPRI's (line_nitr.gms l. 437-443; the low-N feed's and genet_eff's low_n_feed.gms l. 275-281,
+breeding.gms l. 460-466) with CAPRI's ini-run costsaving0 per model head of the member (supply.animal_option_cal
+"capri", the default since 2 December 2026; "model" takes the model's own marginal value in its place, DEP-30's rule
+until then; at the 2030 base the two agree within 1.1%). The accounts' enteric CH4 and the income's option cost follow the members. SCOW (one member) and an animal
 without member rations keep one column. CAPRI's maximum shares already carry its
 correction for the fat balance (line_nitr.gms l. 242-267, in the max-run levels), so the row binds only where the
 ration's own fat rises or the model's fat share at base is above CAPRI's. 3-NOP has no cost saving in CAPRI's calibration runs, so
@@ -274,7 +276,9 @@ regional problem tax x its emission per unit, taken at the baseline solution:
   histosol fallowing: the change of the region's GHG total (`EnvironmentalModule.compute_indicators`) per unit of the
   column, by finite differences at the baseline;
 - cattle feeding (CAPRI's feed-based CH4ENT): each flexible feed per t fed, dry matter x GE x 4.1868 x Ym / 55.65 x
-  GWP(CH4); the fixed feeds' CH4 per head on the animal;
+  GWP(CH4); the fixed feeds' CH4 per head on the animal. GE in a 2030 run CAPRI's own per region, activity and feed
+  (enteric_feed_factors_2030.csv, its p_emisFeed; a member's feeding unit its activity's, KNOWN_ISSUES K245), in a
+  base-year run the base year's table per member state;
 - ammonia options: their manure N2O through the cascade per unit of share, and the indirect N2O of the NH3 they keep;
 - NLP form (`_nlp_tax_terms`): mineral N is the fertilisation block's purchases, taxed at the soil N2O factor (direct
   plus volatilised x indirect, with the nitrification inhibitor's side-effect factor on its share) and the indirect N2O

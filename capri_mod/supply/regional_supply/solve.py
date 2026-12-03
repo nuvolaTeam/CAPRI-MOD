@@ -92,6 +92,7 @@ class SolveBlock:
         res.organic_conv = dict(getattr(self.ev, "organic_conv", {}) or {})   # conventional share per crop (accounts: organic area)
         res.fert_tech_shares = dict(getattr(self.res, "fert_tech_shares", {}) or {})   # before the reset below
         res.till_shares = dict(getattr(self.res, "till_shares", {}) or {})             # the tillage options' shares
+        res.till_n2o_terms = getattr(self.ev, "till_n2o_terms", None) or (True, True)  # their N2O term (DEP-52)
         res.buff_shares = dict(getattr(self.res, "buff_shares", {}) or {})             # the buffer strips' shares
         res.biod_shares = dict(getattr(self.res, "biod_shares", {}) or {})             # the landscape features' shares
         res.graz_biochar_shares = dict(getattr(self.res, "graz_biochar_shares", {}) or {})   # rotGraz, biochar
@@ -301,6 +302,8 @@ class SolveBlock:
         # derivative has a slack in the listed regions
         self.ev.fert_partial_slack = bool(isinstance(policy_shock, dict) and policy_shock.get("greendeal_group"))
         self.ev.greendeal_group = self.ev.fert_partial_slack
+        # the scenario's CAPRI %ghgAbatement% (off in CAPRI's 2030 reference: the baseline's solves)
+        self.ev.ghg_abatement = bool(isinstance(policy_shock, dict) and policy_shock.get("ghg_abatement"))
         # CAPRI's obligatory set-aside rates of this region's arable activities (percent; SETA_, land.py)
         self.ev.set_aside_rates = dict(((policy_shock.get("set_aside_rates") or {}) if isinstance(policy_shock, dict)
                                         else {}).get(self.data.region_id) or {})

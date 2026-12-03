@@ -35,6 +35,8 @@ from capri_mod.supply.equations.ghgmiti import pmpParlin_fertTechNoSD, pmpParlin
 from capri_mod.supply.regional_supply.regional_model import RegionalSupplyModel  # noqa: E402
 from capri_mod.supply.regional_supply.tables import RegionData, active_technologies, fert_side_value, overfert_factor  # noqa: E402
 
+#: the reasons a run with supply.pest_disagg "agg5" has the pesticide module off, said once each in the run log
+_PEST_OFF_SAID: set = set()
 
 
 
@@ -215,23 +217,35 @@ class RegionBuildBlock:
             return None
         return (d.get("techn_mix") or {}).get(region)
 
-    def _pesticides_for(self, d, region):
-        """The region's calibrated pesticide cells and NoDamageFac (pesticide_par_2030.csv) with supply.pest_disagg
-        "agg5" at the 2030 market year; None with "none". The module works on CAPRI's two technologies: with "agg5"
-        and the technologies off (supply.crop_technologies false) the build stops."""
-        mode = str(_settings().get("supply.pest_disagg"))
-        if mode == "none":
-            return None
-        if mode != "agg5":
+    @staticmethod
+    def pest_disagg_effective(d, mode=None) -> str:
+        """CAPRI's pesticide module as a run on the data `d` has it: "agg5" with supply.pest_disagg (or `mode`) "agg5"
+        where the module's calibration exists (CAPRI's cal_pesti.gms at its 2030 reference: the 2030 market year,
+        CAPRI's two technologies, supply.crop_technologies, and pesticide_par_2030.csv), else "none". With "agg5"
+        and no calibration the run says once in its log that it has the module off (the default "agg5" since 2
+        December 2026, so a base-year run or one without the technologies takes PLAP as CAPRI's "none")."""
+        mode = str(_settings().get("supply.pest_disagg")) if mode is None else str(mode)
+        if mode not in ("none", "agg5"):
             raise ValueError(f"supply.pest_disagg {mode!r}: 'none' or 'agg5'")
-        if _inputs.market_year(d) != 2030:
-            raise ValueError("supply.pest_disagg 'agg5' needs the 2030 market year (pesticide_par_2030.csv)")
-        if not bool(_settings().get("supply.crop_technologies")):
-            raise ValueError("supply.pest_disagg 'agg5' needs CAPRI's two technologies (supply.crop_technologies)")
-        t = d.get("pesticides")
-        if t is None:
-            raise ValueError("supply.pest_disagg 'agg5' needs pesticide_par_2030.csv")
-        return t.get(region)
+        if mode == "none":
+            return "none"
+        why = ("the market year is not 2030" if _inputs.market_year(d) != 2030 else
+               "CAPRI's two technologies are off (supply.crop_technologies)"
+               if not bool(_settings().get("supply.crop_technologies")) else
+               "no pesticide_par_2030.csv" if d.get("pesticides") is None else "")
+        if why and why not in _PEST_OFF_SAID:
+            _PEST_OFF_SAID.add(why)
+            from capri_mod import runlog as _rl
+            _rl.current().log(f"supply.pest_disagg 'agg5': the pesticide module is off in this run ({why}; its "
+                              f"calibration is CAPRI's 2030 reference's), plant protection as PLAP")
+        return "none" if why else "agg5"
+
+    def _pesticides_for(self, d, region):
+        """The region's calibrated pesticide cells and NoDamageFac (pesticide_par_2030.csv) where the run has the
+        module (pest_disagg_effective "agg5"); None otherwise."""
+        if self.pest_disagg_effective(d) == "none":
+            return None
+        return d["pesticides"].get(region)
 
     def _pmp_capri_parts_of(self, g):
         """The region's CAPRI 2030 terms restricted to pmp_capri_parts (crops' matrix, animals' herd terms)."""
@@ -254,6 +268,8 @@ class RegionBuildBlock:
                 eps = row.reindex(ALL_ACTIVITIES).fillna(eps)
             self._models[region] = RegionalSupplyModel(rd, eps, use_share_term=True)
             self._models[region].par.genet_key = getattr(self.par, "genetics_key", None)
+            # the pesticide module the model was built with (its data are the region's from now on; CAPRIModel.run)
+            self._models[region].par.pest_disagg = self.pest_disagg_effective(self.data)
             self._set_mitigation_scope_of(self._models[region])
         return self._models[region]
 

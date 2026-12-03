@@ -567,7 +567,7 @@
    "domain": "abatement",
    "status": "live",
    "rows": 2451,
-   "columns": 21,
+   "columns": 22,
    "units": "U_1000hd, U_EuPerHd, U_ratio",
    "read_by_model": [
     "capri_mod/data/loaders.py"
@@ -663,7 +663,7 @@
    "domain": "abatement",
    "status": "live",
    "rows": 2603,
-   "columns": 20,
+   "columns": 21,
    "units": "U_1000hd, U_EuPerHd, U_ratio",
    "read_by_model": [
     "capri_mod/data/loaders.py"
@@ -730,7 +730,7 @@
    "domain": "abatement",
    "status": "live",
    "rows": 5130,
-   "columns": 24,
+   "columns": 25,
    "units": "U_1000hd, U_EuPerHd, U_kgperhd, U_ratio",
    "read_by_model": [
     "capri_mod/data/loaders.py"
@@ -1227,7 +1227,7 @@
     "builder": "build_manure_pool_costs"
    },
    "notes": [
-    "The haul cost is fixed at CAPRI's 0.18 EUR/t/km base value. CAPRI inflates it to the simulation year by p_infl (1.019 per year), so the model's manure trade costs between pools are lower than CAPRI's at 2030. (checked 2026-10-29)"
+    "The costs in 2017 money: the haul cost at CAPRI's 0.18 EUR/t/km, the loading cost 1 EUR per t of fresh manure. CAPRI inflates the haul cost to the simulation year by p_infl (1.019 per year) and not the loading cost, so in the model's 2017 money CAPRI's 2030 haul cost is this one and its loading cost 1 / 1.277 EUR. Since 2 December 2026 the 2030 runs with outer_loop.manure_pool_calibration \"capri\" take CAPRI's 2030 costs from manure_pool_calibration_2030.csv (trade_cost); this file serves the former form and the base year (KNOWN_ISSUES K248). (checked 2026-10-29)"
    ],
    "catalogue_note": "34 country pools, 930 connected pairs; used only with use_manure_market (off). With manure_pool_centres.csv; converted from JSON on 31 October 2026 (capri_mod/data/nested_tables.py), the same values. (not re-checked)"
   },
@@ -2212,6 +2212,25 @@
     "builder": "build_noneu_feed_nq"
    }
   },
+  "capri_data/2017/market/noneu_land_elas.csv": {
+   "description": "CAPRI's land-use elasticities p_elasLU at the calibration point (the land of lu to the rent of lu1) and the input price index DATA PPri Inpe CAL per non-EU market region, from sim_ini_21730 on the raw set: the land owners' welfare (reports/welfare.gms l. 345-400; tools/build/build_noneu_land_welfare.py; register DEP-43)",
+   "kind": "calibrated",
+   "vintage": "2030 calibration point",
+   "domain": "market",
+   "status": "live",
+   "rows": 1609,
+   "columns": 5,
+   "units": "U_Elasticity, U_ratio",
+   "read_by_model": [
+    "capri_mod/market/inputs.py",
+    "capri_mod/market/welfare.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_noneu_land_welfare (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's land-use elasticities p_elasLU and the input price index per non-EU market region, for the land owners' welfare (not re-checked)"
+  },
   "capri_data/2017/market/noneu_land_market.csv": {
    "description": "CAPRI's market land block per non-EU market region without supply models (LandSupplyMNL_, LndSupplyEqualsDemand_, rentFromProdpriceLand_, arm/market_model.gms l. 1696-1790): land, rent, MNL constant p_aLU CUR and ARTO - INLW per land type, from sim_ini_21730 (tools/build/build_noneu_market_supply_nq.py build_land_market; MARKET_TRQ_PORT.md stage 7)",
    "kind": "calibrated",
@@ -2223,7 +2242,8 @@
    "units": "U_1000ha, U_1unit, U_EuPerHa, U_ratio",
    "read_by_model": [
     "capri_mod/market/inputs.py",
-    "capri_mod/market/land_market.py"
+    "capri_mod/market/land_market.py",
+    "capri_mod/market/welfare.py"
    ],
    "origin": {
     "nature": "capri",
@@ -2261,7 +2281,8 @@
    "units": "U_1000t, U_1unit",
    "read_by_model": [
     "capri_mod/market/inputs.py",
-    "capri_mod/market/supply_fixings.py"
+    "capri_mod/market/supply_fixings.py",
+    "capri_mod/market/welfare.py"
    ],
    "origin": {
     "nature": "capri",
@@ -2282,13 +2303,33 @@
     "capri_mod/market/feed.py",
     "capri_mod/market/inputs.py",
     "capri_mod/market/land_market.py",
-    "capri_mod/market/supply.py"
+    "capri_mod/market/supply.py",
+    "capri_mod/market/welfare.py"
    ],
    "origin": {
     "nature": "capri",
     "builder": "build_noneu_market_supply_nq"
    },
    "catalogue_note": "CAPRI's market supply functions (ProdNQ_) of the non-EU market regions with their cross-price terms (tools/build/build_noneu_market_supply_nq.py; K54-3, market step D); the land demand rows and rent columns TCRP, FODFAL, FRUN are the land market's (noneu_land_market.csv) (not re-checked)"
+  },
+  "capri_data/2017/market/noneu_supply_order.csv": {
+   "description": "CAPRI's label order of its market supply netputs (GAMS's universe order: the record order of p_hessNQSupp in elas_2_1730defaulta on the raw set), the order of reports/welfare.gms's LOOP over XX1 that attributes the farms' profit of the market regions to the netputs (tools/build/build_noneu_land_welfare.py; register DEP-43)",
+   "kind": "calibrated",
+   "vintage": "2030 calibration point",
+   "domain": "market",
+   "status": "live",
+   "rows": 52,
+   "columns": 2,
+   "units": "U_1unit",
+   "read_by_model": [
+    "capri_mod/market/inputs.py",
+    "capri_mod/market/welfare.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_noneu_land_welfare (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's label order of the market supply netputs (GAMS's universe order, the record order of its 2030 supply Hessian), the order of the welfare's attribution of the farms' profit (not re-checked)"
   },
   "capri_data/2017/market/policy_blocks.csv": {
    "description": "Each model market region's CAPRI policy block (codes/capri/RM_TO_RMTP.csv; the EU's two market regions in block EU) (tools/build/build_bilateral_market.py build_border_measures).",
@@ -4465,6 +4506,24 @@
    },
    "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
   },
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/enteric_feed_factors_2030.csv": {
+   "description": "CAPRI's own 2030 gross energy of the feeds of its cattle activities (p_emisFeed(r, act, \"T\", FEED, \"GE\") of its 2030 calibration run, the raw set's results/permits/res_greendeal_refpol_endotech_all_ini_21730; envind/gases.gms l. 367-376, digestibility.gms l. 217-218) per model region, model animal and CAPRI activity, and Ym (0.065), for the cattle's enteric CH4 in 2030 runs (capri_mod/environmental/ghg.py _enteric_factors; KNOWN_ISSUES K245; tools/build/build_enteric_feed_factors_2030.py)",
+   "kind": "coefficients",
+   "vintage": "2030 reference",
+   "domain": "environment",
+   "status": "live",
+   "rows": 47929,
+   "columns": 7,
+   "units": "U_McalPerKgDM, U_ratio",
+   "read_by_model": [
+    "capri_mod/environmental/ghg.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_enteric_feed_factors_2030 (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's own 2030 gross energy of the cattle's feeds (p_emisFeed GE) per region, animal and CAPRI activity, for the enteric CH4 of 2030 runs (K245) (not re-checked)"
+  },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/fert_dist_crop_groups_2030.csv": {
    "description": "CAPRI's priors for the inner fertiliser distribution model (supply/set_fert_priors.gms, simulation mode). (tools/build/build_fert_dist_priors.py)",
    "kind": "coefficients",
@@ -4847,6 +4906,24 @@
     "nature": "capri",
     "builder": "build_npk_balance_2030"
    }
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_pool_calibration_2030.csv": {
+   "description": "CAPRI's calibration of its manure pool market (m_mPoolMarketCal, manuremarket/declare_manure_market.gms l. 168-211, 300-395) solved on CAPRI's data per manure nutrient: the pools' price wedges v_mPoolPriceCal (item price_cal_eur_t, CAPRI's 2030 money; price_cal, the model's units) the links' trade at the calibration point (base_flow_kt, pool -> to_pool) and CAPRI's 2030 trade costs of the links (trade_cost); read by the pool market with outer_loop.manure_pool_calibration \"capri\" (KNOWN_ISSUES K248). (tools/build/build_manure_pool_calibration.py)",
+   "kind": "coefficients",
+   "vintage": "2030",
+   "domain": "environment",
+   "status": "live",
+   "rows": 3006,
+   "columns": 5,
+   "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/coupling/manure.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_manure_pool_calibration"
+   },
+   "catalogue_note": "CAPRI's calibration of its manure pool market (m_mPoolMarketCal) on CAPRI's data: the price wedges per pool and nutrient, the links' trade at the calibration point; read by the pools' \"capri\" form with outer_loop.manure_pool_calibration \"capri\" (KNOWN_ISSUES K248). (not re-checked)"
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_pool_market_2030.csv": {
    "description": "CAPRI's manure pool market terms per CAPRI region and manure nutrient (MANN, MANP, MANK): the manure distributed to crops, the calibration dual, CAPRI's excess-supply slope p_mPoolSupSlope and its value in the model's units (manuremarket/declare_manure_market.gms l. 466-505; outer_loop.manure_pool_form \"capri\"); the region's gross trade at the calibration point, its trade cost slopes and the opening costs of the direction it does not trade (supply/define_manure_trade_costs.gms; supply.manure_trade_form \"capri\"). (tools/build/build_manure_pool_market.py)",
@@ -8088,6 +8165,15 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/model_default_products.csv": {
+   "description": "the model's additions to CAPRI's default products DEF_PRD (envind/def_digestibility.gms l. 43-55) for the dairy products CAPRI split out of whole milk powder under %MLK_DISAGG% YES (WMIO, WHEP, CASE), which have no composition in its table and no default, so their gross energy is 0 and the milk feeds' FMIL gross energy falls to 0.001-4.31 Mcal per kg DM by member state (KNOWN_ISSUES K247); read with environment.milk_products_ge \"similar_products\" (tools/build/build_enteric_feed_factors_2030.py); a declared table",
+   "kind": "structure",
+   "rows": 3,
+   "columns": 3,
+   "origin": {
+    "nature": "declared"
+   }
+  },
   "capri_data/codes/model_land_types.csv": {
    "description": "the land types of the model's land market, in its column order (refactor stage 3, N6)",
    "kind": "structure",
@@ -8152,7 +8238,7 @@
   "capri_data/codes/model_units.csv": {
    "description": "The model's own units that CAPRI's unit catalogue (CAPRIunits.gms) lacks: code, description and the tables using it; hand-kept, no builder; tools/build/build_unit_catalogue.py adds them to units.csv with capri = no.",
    "kind": "structure",
-   "rows": 22,
+   "rows": 25,
    "columns": 3,
    "origin": {
     "nature": "declared"
@@ -8193,7 +8279,7 @@
   "capri_data/codes/results_items.csv": {
    "description": "The items of the long results table (capri_mod/io_results.py) and their CAPRI codes in DATAOUT's cols and rows (\"*\": the model's own coordinate translated, \"act\": the activity's code in rows, \"=\": the row is CAPRI's code itself; applies_to: the activities or products the mapping holds for, empty for all; empty codes: no CAPRI item or not determined)",
    "kind": "structure",
-   "rows": 312,
+   "rows": 317,
    "columns": 8,
    "read_by_model": [
     "capri_mod/io_results.py"
@@ -8229,7 +8315,7 @@
   "capri_data/codes/units.csv": {
    "description": "the unit catalogue: CAPRI's set capri_u (gams/CAPRIunits.gms) and the model's own units (tools/build/build_unit_catalogue.py)",
    "kind": "structure",
-   "rows": 61,
+   "rows": 64,
    "columns": 3,
    "origin": {
     "nature": "capri",
@@ -13309,12 +13395,12 @@
    "catalogue_note": "extract of CAPRI's raw file written and read back by tools/build/build_world_market_baseline.py, kept so its input can be rebuilt without the raw file (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },
   "capri_data/sources/raw/capri/results/fert/manure_pool_inputs_2030.parquet": {
-   "description": "CAPRI's records of its 2030 Green Deal baseline fertiliser distribution (priFertDist_<MS>1730defaulta.gdx, results/fert; the raw dataset nuvolaTeam/capri-mod-raw, uploaded 11 November 2026) per CAPRI region and manure nutrient: supply_t (p_priFertDist postMode EXCR summed over the groups, t), dual_cal_eur_t (p_dualValueManureCal, EUR per t) and base_net_export_kt (p_priorMTrade postMode, kt) (tools/build/build_manure_pool_market.py).",
+   "description": "CAPRI's records of its 2030 Green Deal baseline fertiliser distribution (priFertDist_<MS>1730defaulta.gdx, results/fert; the raw dataset nuvolaTeam/capri-mod-raw, uploaded 11 November 2026) per CAPRI region and manure nutrient: supply_t (p_priFertDist postMode EXCR summed over the groups, t), dual_cal_eur_t (p_dualValueManureCal, EUR per t) and base_net_export_kt (p_priorMTrade postMode, kt), the gross trade, the trade cost terms, the pool price at Y (pool_price_cal) and BAS (pool_price_bas, the calibration's start price) and the exports to third countries at Y (third_country_kt, p_manureExportsToThirdCountries, kt; since 2 December 2026) (tools/build/build_manure_pool_market.py, tools/build/build_manure_pool_calibration.py).",
    "kind": "reference",
    "vintage": "2030",
    "domain": "environment",
    "status": "source",
-   "rows": 7500,
+   "rows": 9000,
    "columns": 4,
    "units": "to be established (value_units: open)",
    "origin": {
@@ -14010,6 +14096,21 @@
     "builder": "extract_capri_marginal_terms"
    }
   },
+  "capri_data/validation/greendeal_2030/capri_ref_req_duals_2030.csv": {
+   "description": "CAPRI's 2030 requirement duals per unit of the nutrient (KNOWN_ISSUES K243): its reference run's (res_2_1730greendeal_refdefaulta, dataOut) D_ENNE and D_CRPR per head (reports/margcr.gms l. 36-48: p_animReq x p_animProdDays x REQSE_.M / LEVL) over the requirement per head (sim_ini_21730 p_animReq \"T\" x p_animProdDays), per CAPRI cattle activity (member) and per model animal (LEVL-weighted over its activities), in the model's 2017 money; the check of the feed rations' calibration rule (capri_mod/feed/ration.py, supply/prep_cal.gms l. 195-243: the duals that price FCER and FPRO at cost; capri_mod/tests/test_feed_ration_duals.py), not a model input (tools/build/build_feed_req_duals_2030.py)",
+   "kind": "validation",
+   "vintage": "2030",
+   "domain": "validation",
+   "status": "validation",
+   "rows": 5452,
+   "columns": 10,
+   "units": "U_1000hd, U_EnnePerHd, U_EuPerEnne, U_EuPerHd, U_EuPerKg, U_kgperhd",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_feed_req_duals_2030 (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's 2030 reference: the requirement duals per unit of energy and crude protein per region, model animal and cattle activity (dataOut D_ENNE, D_CRPR over the requirement), the check of the feed rations' calibration rule (K243) (not re-checked)"
+  },
   "capri_data/validation/greendeal_2030/capri_unit_values_ref_2030.csv": {
    "description": "CAPRI's 2030 unit values UVAG per region and product from the dataOut of res_2_1730greendeal_refdefaulta (CAPRI's 2030 Green Deal baseline) (tools/build/extract_capri_marginal_terms.py, tag ini).",
    "kind": "validation",
@@ -14020,6 +14121,36 @@
     "nature": "capri",
     "builder": "extract_capri_marginal_terms"
    }
+  },
+  "capri_data/validation/greendeal_2030/noneu_landuse_welfare.csv": {
+   "description": "CAPRI's Green Deal 2030 step (res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA dataOut on the raw set): the rent per ha (D_AREA) and the land owners' surplus (ProfitLandUse) per non-EU market region and land type, the check of the welfare's land owners (tools/build/build_noneu_land_welfare.py; capri_mod/tests/test_noneu_land_welfare.py)",
+   "kind": "validation",
+   "vintage": "2030",
+   "domain": "validation",
+   "status": "validation",
+   "rows": 269,
+   "columns": 4,
+   "units": "U_EuPerHa, U_MioEur",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_noneu_land_welfare (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's Green Deal step: the rents and the land owners' surplus per non-EU market region and land type, the check of the welfare's land owners (not re-checked)"
+  },
+  "capri_data/validation/greendeal_2030/noneu_profitagr.csv": {
+   "description": "CAPRI's 2030 reference of the Green Deal group (res_2_1730greendeal_refdefaulta, run ref) and its Green Deal step (res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA, run gd), dataOut on the raw set: the producer price (the rent for the land types) and the farms' profit per product, aggregate and land type of the non-EU market regions, the check of the welfare's attribution (tools/build/build_noneu_land_welfare.py; capri_mod/tests/test_noneu_land_welfare.py)",
+   "kind": "validation",
+   "vintage": "2030",
+   "domain": "validation",
+   "status": "validation",
+   "rows": 5038,
+   "columns": 5,
+   "units": "U_EuPerTon, U_MioEur",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_noneu_land_welfare (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's 2030 reference of the Green Deal group and its Green Deal step: the producer price and the farms' profit per product of the non-EU market regions (dataOut PPRI, PROFITAGR) (not re-checked)"
   },
   "capri_data/validation/lulucf_market_2030/capri_ref_lulucf_market.csv": {
    "description": "CAPRI's 2030 reference (res_2_1730greendeal_refdefaulta, dataOut of the raw set) for its 45 market regions without supply models: LEVL of the land classes, the land types GRAS, ARAC, FRUN and the 36 transitions, GROF of the LULUCF gases and GLUC (tools/build/build_lulucf_market_validation.py; the check of capri_mod/market/lulucf.py)",

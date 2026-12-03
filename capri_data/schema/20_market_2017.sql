@@ -148,6 +148,29 @@ COMMENT ON TABLE noneu_land_mnl IS 'CAPRI''s MNL land supply coefficients p_bLu 
 INSERT INTO value_units VALUES
   ('noneu_land_mnl', 'b', 'U_ratio', 'capri', 'CAPRI p_bLu CUR, per EUR/ha of rent (the exponent is dimensionless)');
 
+-- file: capri_data/2017/market/noneu_land_elas.csv
+CREATE TABLE noneu_land_elas (
+    rms VARCHAR NOT NULL REFERENCES rms_to_rm (rms),
+    lu VARCHAR NOT NULL CHECK (lu IN ('FORE', 'ARTIF', 'OLND', 'TCRP', 'FODFAL', 'FRUN')),
+    lu1 VARCHAR NOT NULL CHECK (lu1 IN ('FORE', 'ARTIF', 'OLND', 'TCRP', 'FODFAL', 'FRUN')),
+    elas DOUBLE NOT NULL,
+    inpe DOUBLE NOT NULL CHECK (inpe > 0),
+    PRIMARY KEY (rms, lu, lu1)
+);
+COMMENT ON TABLE noneu_land_elas IS 'CAPRI''s land-use elasticities p_elasLU at the calibration point (the land of lu to the rent of lu1) and the input price index DATA PPri Inpe CAL per non-EU market region, from sim_ini_21730 on the raw set: the land owners'' welfare (reports/welfare.gms l. 345-400; tools/build/build_noneu_land_welfare.py; register DEP-43)';
+INSERT INTO value_units VALUES
+  ('noneu_land_elas', 'elas', 'U_Elasticity', 'capri', 'CAPRI p_elasLU(RMS, luEla, luEla1, "CAL")'),
+  ('noneu_land_elas', 'inpe', 'U_ratio', 'capri', 'CAPRI DATA(RMS, "PPri", "Inpe", "CAL"), the input price index (welfare.gms divides the rents by it)');
+
+-- file: capri_data/2017/market/noneu_supply_order.csv
+CREATE TABLE noneu_supply_order (
+    capri_x VARCHAR NOT NULL PRIMARY KEY,
+    position INTEGER NOT NULL UNIQUE CHECK (position > 0)
+);
+COMMENT ON TABLE noneu_supply_order IS 'CAPRI''s label order of its market supply netputs (GAMS''s universe order: the record order of p_hessNQSupp in elas_2_1730defaulta on the raw set), the order of reports/welfare.gms''s LOOP over XX1 that attributes the farms'' profit of the market regions to the netputs (tools/build/build_noneu_land_welfare.py; register DEP-43)';
+INSERT INTO value_units VALUES
+  ('noneu_supply_order', 'position', 'U_1unit', 'capri', 'the label''s position in CAPRI''s universe order (1 the first)');
+
 -- file: capri_data/2017/market/luc_market_priors.csv
 CREATE TABLE luc_market_priors (
     rms VARCHAR NOT NULL REFERENCES rms_to_rm (rms),

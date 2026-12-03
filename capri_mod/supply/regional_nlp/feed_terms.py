@@ -92,7 +92,8 @@ def calibrate_feed_terms(r, fodder=()):
             # the ration's requirements were below the base supply (not binding: its terms give the feeds no marginal
             # value). CAPRI simulates with the requirement trimmed to the base supply, which binds: the requirement
             # duals are then the fit of the feeds' base prices on their contents (non-negative), as feed/ration.py
-            # does for a binding requirement
+            # does for a binding requirement with supply.feed_ration_duals "nnls" (with "capri" the ration carries
+            # CAPRI's calibration duals, supply/prep_cal.gms l. 195-243, and this branch is not reached)
             from scipy.optimize import nnls
             sc_ = np.maximum(np.abs(M).max(axis=0), 1e-12)
             sol, _ = nnls(M / sc_, r.p0[pos])

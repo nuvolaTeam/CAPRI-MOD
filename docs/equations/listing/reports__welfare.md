@@ -1,6 +1,6 @@
 # reports/welfare.gms
 
-Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/reports/welfare.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 19 quoted blocks, 0 of them equations; 11 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
+Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/reports/welfare.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 24 quoted blocks, 0 of them equations; 11 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
 
 | CAPRI's lines | CAPRI's name | CAPRI-MOD | Status |
 |---|---|---|---|
@@ -10,19 +10,24 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 | [183-187](#e4) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_ProfitProc` | departure |
 | [201-204](#e5) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_ProfitProc_RESIMPX` | departure |
 | [211-213](#e6) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_ProfitProc_XXBIOF` | departure |
-| [448-449](#e7) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_ProfitAgr` | departure |
-| [451-456](#e8) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_ProfitAgr_INPE` | departure |
-| [459-460](#e9) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_ProfitAgr_LAND` | ported |
-| [507-514](#e10) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_ProfitFeed` | departure |
-| [714-740](#e11) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_PSEs_XX1` | departure |
-| [742-746](#e12) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_PSEs_INPE` | ported |
-| [748-749](#e13) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_EAAG_PSEs` | ported |
-| [841-846](#e14) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_EAAG_ProfitAgr` | departure |
-| [851-855](#e15) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_EAAG_ProfitAgrNetTax` | ported |
-| [861-868](#e16) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_rmAgg` | ported |
-| [872-885](#e17) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_Welfare` | departure |
-| [897](#e18) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_OAGG` | ported |
-| [901-902](#e19) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_RW` | ported |
+| [289-339](#e7) | `PS_CAL` | `capri_mod.market.equations.welfare.p_welfareRes_ProfitAgr_XX1` | ported |
+| [296-328](#e8) | `p_hessNQSupp` | `capri_mod.market.equations.welfare.p_welfareRes_ProfitAgr_landRows` | ported |
+| [349-352](#e9) | `p_hessLU` | `capri_mod.market.equations.welfare.p_hessLU` | ported |
+| [354-360](#e10) | `p_cnstLU` | `capri_mod.market.equations.welfare.p_cnstLU` | ported |
+| [363-398](#e11) | `p_rentCal` | `capri_mod.market.equations.welfare.p_welfareRes_ProfitLanduse` | ported |
+| [448-449](#e12) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_ProfitAgr` | departure |
+| [451-456](#e13) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_ProfitAgr_INPE` | departure |
+| [459-460](#e14) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_ProfitAgr_LAND` | ported |
+| [507-514](#e15) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_ProfitFeed` | departure |
+| [714-740](#e16) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_PSEs_XX1` | departure |
+| [742-746](#e17) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_PSEs_INPE` | ported |
+| [748-749](#e18) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_EAAG_PSEs` | ported |
+| [841-846](#e19) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_EAAG_ProfitAgr` | departure |
+| [851-855](#e20) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_EAAG_ProfitAgrNetTax` | ported |
+| [861-868](#e21) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_rmAgg` | ported |
+| [872-885](#e22) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_Welfare` | departure |
+| [897](#e23) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_OAGG` | ported |
+| [901-902](#e24) | `p_welfareRes` | `capri_mod.market.equations.welfare.p_welfareRes_RW` | ported |
 
 <a id="e1"></a>
 ## p_pbGL (l. 100)
@@ -127,6 +132,193 @@ p_welfareRes(RMS,"ProfitProc",XXBIOF,"%SIMY%") $ (DATA(RMS,"Prod",XXBIOF,"TRD") 
 Departures from CAPRI: the difference divided by 1000 (CAPRI's each term x 0.001: the same value up to rounding).
 
 <a id="e7"></a>
+## PS_CAL (l. 289-339)
+
+CAPRI-MOD: `capri_mod/market/equations/welfare.py`, `p_welfareRes_ProfitAgr_XX1`: p_welfareRes(RMS, "ProfitAgr", XX1, SIMY): the farms' profit of a market region without supply models per netput, EUR million in CAPRI's money: the change of the normalised quadratic profit function from shifting the netputs' prices one after the other, in CAPRI's label order, from the calibration point to the simulation, plus the netput's value at the trend point (+ for the products, - for the land types and FEDE, %supremaMrk% on).
+
+```gams
+   PS_CAL(RMS,XX1)   = (  DATA(RMS,"PPri",XX1,"TRD")
+                       + (DATA(RMS,"PSEd",XX1,"CAL")
+                       +  DATA(RMS,"PSEI",XX1,"CAL")
+                       +  DATA(RMS,"AREP",XX1,"CAL")*(1-DATA(RMS,"DECP",XX1,"CAL"))) $ SAMEAS(XX1,"MILK")
+                       -  DATA(RMS,"PSEd",XX1,"CAL")  $ SAMEAS(XX1,"LAND")
+                       ) /DATA(RMS,"PPri","Inpe","TRD");
+   PS_Y(RMS,XX1)     = PS_CAL(RMS,XX1);
+*
+*  --- turn sign of Hessian for land and feed energy - netputs
+*
+  p_hessNQSupp(RMS,"LAND",YY1,"CUR")      = -p_hessNQSupp(RMS,"LAND",YY1,"CUR");
+  p_cnstNQSupp(RMS,"LAND")                = -p_cnstNQSupp(RMS,"LAND");
+*
+  p_hessNQSupp(RMS,"FEDE",YY1,"CUR")      = -p_hessNQSupp(RMS,"FEDE",YY1,"CUR");
+  p_cnstNQSupp(RMS,"FEDE")                = -p_cnstNQSupp(RMS,"FEDE");
+
+
+*
+   LOOP ( XX1,
+*
+*      --- set price in current market to price in simulation
+*          ( all markets "after" XX are still at reference prices)
+*
+       PS_Y(RMS,XX1)   = (   DATA(RMS,"PPRI",XX1,"%SIMY%")
+                          + (DATA(RMS,"PSEd",XX1,"%SIMY%")
+                          +  DATA(RMS,"PSEI",XX1,"%SIMY%")
+                          +  DATA(RMS,"AREP",XX1,"%SIMY%")*(1-DATA(RMS,"DECP",XX1,"%SIMY%")))$ SAMEAS(XX1,"MILK")
+                          -  DATA(RMS,"PSEd",XX1,"%SIMY%") $ SAMEAS(XX1,"LAND")
+                         ) / DATA(RMS,"PPri","Inpe","TRD");
+*
+       p_welfareRes(RMS,"ProfitAgr",XX1,"%SIMY%")
+           =        SUM(  ZZ1 $ p_cnstNQSupp(RMS,ZZ1),
+                           p_cnstNQSupp(RMS,ZZ1) * (PS_Y(RMS,ZZ1)  - PS_CAL(RMS,ZZ1))) * 0.001
+
+            + 0.5 * SUM( (ZZ1,YY1) $ p_hessNQSupp(RMS,ZZ1,YY1,"CUR"),
+                              p_hessNQSupp(RMS,ZZ1,YY1,"CUR")
+                            * ( PS_Y  (RMS,ZZ1)*PS_Y  (RMS,YY1)
+                               -PS_CAL(RMS,ZZ1)*PS_CAL(RMS,YY1))) * 0.001;
+       PS_CAL(RMS,XX1) = PS_Y(RMS,XX1);
+   );
+*
+*  ---- undo normalisation and add baseline profit
+*       (for XX1 to also cover the contribution from land to profit change)
+*
+   p_welfareRes(RMS,"ProfitAgr",XX1,"%SIMY%")
+                                  = p_welfareRes(RMS,"ProfitAgr",XX1,"%SIMY%") * DATA(RMS,"PPri","Inpe","TRD")
+                                  + DATA(RMS,"Prod",XX1,"TRD")*DATA(RMS,"PPri",XX1,"TRD") *
+*                                    baseline profit = 50 % of baseline revenues usually
+$ifi not %supremaMrk%==on            0.5 * 0.001 $ p_hessNQSupp(RMS,XX1,XX1,"CUR");
+*                                    but under suprema use 100 % of baseline revenues as we are deducting land rents
+$ifi     %supremaMrk%==on           (0.001 $ XX(XX1) - 0.001 $ (not XX(XX1))) $ p_hessNQSupp(RMS,XX1,XX1,"CUR") ;
+```
+
+Departures from CAPRI: none for the netputs attributed (checked on CAPRI's 2030 reference of the Green Deal group, capri_mod/tests/test_noneu_land_welfare.py).
+
+<a id="e8"></a>
+## p_hessNQSupp (l. 296-328)
+
+CAPRI-MOD: `capri_mod/market/equations/welfare.py`, `p_welfareRes_ProfitAgr_landRows`: The land rows of the farms' profit of a non-EU CAPRI region with a land market (%supremaMrk% on): the land types' netputs TCRP, FODFAL, FRUN of CAPRI's market supply function (ProdNQ_) in the profit's integral, with what their columns add to the products' rows, EUR million.
+
+```gams
+*
+*  --- turn sign of Hessian for land and feed energy - netputs
+*
+  p_hessNQSupp(RMS,"LAND",YY1,"CUR")      = -p_hessNQSupp(RMS,"LAND",YY1,"CUR");
+  p_cnstNQSupp(RMS,"LAND")                = -p_cnstNQSupp(RMS,"LAND");
+*
+  p_hessNQSupp(RMS,"FEDE",YY1,"CUR")      = -p_hessNQSupp(RMS,"FEDE",YY1,"CUR");
+  p_cnstNQSupp(RMS,"FEDE")                = -p_cnstNQSupp(RMS,"FEDE");
+
+
+*
+   LOOP ( XX1,
+*
+*      --- set price in current market to price in simulation
+*          ( all markets "after" XX are still at reference prices)
+*
+       PS_Y(RMS,XX1)   = (   DATA(RMS,"PPRI",XX1,"%SIMY%")
+                          + (DATA(RMS,"PSEd",XX1,"%SIMY%")
+                          +  DATA(RMS,"PSEI",XX1,"%SIMY%")
+                          +  DATA(RMS,"AREP",XX1,"%SIMY%")*(1-DATA(RMS,"DECP",XX1,"%SIMY%")))$ SAMEAS(XX1,"MILK")
+                          -  DATA(RMS,"PSEd",XX1,"%SIMY%") $ SAMEAS(XX1,"LAND")
+                         ) / DATA(RMS,"PPri","Inpe","TRD");
+*
+       p_welfareRes(RMS,"ProfitAgr",XX1,"%SIMY%")
+           =        SUM(  ZZ1 $ p_cnstNQSupp(RMS,ZZ1),
+                           p_cnstNQSupp(RMS,ZZ1) * (PS_Y(RMS,ZZ1)  - PS_CAL(RMS,ZZ1))) * 0.001
+
+            + 0.5 * SUM( (ZZ1,YY1) $ p_hessNQSupp(RMS,ZZ1,YY1,"CUR"),
+                              p_hessNQSupp(RMS,ZZ1,YY1,"CUR")
+                            * ( PS_Y  (RMS,ZZ1)*PS_Y  (RMS,YY1)
+                               -PS_CAL(RMS,ZZ1)*PS_CAL(RMS,YY1))) * 0.001;
+       PS_CAL(RMS,XX1) = PS_Y(RMS,XX1);
+   );
+```
+
+In CAPRI-MOD's notation: the loop's sum over the products telescopes, so the region's total is F(p1) - F(p0), F(p) = sum_z c_z p_z + 1/2 sum_zy H_zy p_z p_y (the order matters only for the attribution to the products); per row z with P the prices in money (P = p x INPE), g = H / INPE and c from the base quantity q0, R_z = q0_z dP_z + 1/2 sum_y g_zy (P0_z dP_y - P0_y dP_z + dP_z dP_y). The model's products' part is the line integral of their rows, L_z = (q0_z + dq_z / 2) dP_z (capri_mod/market/ welfare.py _welfare_agr_feed, and the raw milk's in _welfare_dairy); R_z - L_z = 1/2 sum_y g_zy (P0_z dP_y - P0_y dP_z), which cancels over the products' symmetric block but not against the land rows, whose sign is turned. So this function returns, x 0.001, sign x sum_l R_l + 1/2 sum_z sum_l g_zl (P0_z dP_l - P0_l dP_z), l the free land types (L0 the base land, 1000 ha; rent0, d_rent EUR/ha), y over the land row's columns: the products, raw milk and FEDE through rows ({l: {y: h_ratio = g_ly P0_y}}, rho {y: the price ratio}) and the land types through H_land ({(l, k): g_lk}); z the products in prod_land ({z: {l: g_zl}}, P0 {z: base price}, rho_prod {z: ratio}). sign 1: CAPRI's code; -1: the land rows turned back (the farms pay the rents' change).
+
+Departures from CAPRI: none in the total; the attribution to the products and land types is p_welfareRes_ProfitAgr_XX1's (CAPRI's loop on its own, since 2 December 2026; the model's ProfitAgr total is this sum and the products' integrals).
+
+<a id="e9"></a>
+## p_hessLU (l. 349-352)
+
+CAPRI-MOD: `capri_mod/market/equations/welfare.py`, `p_hessLU`: p_hessLU(RMS, luEla, luEla1, "CUR"): the Hessian of the normalised quadratic land owner revenue function that approximates CAPRI's MNL land supply at the calibration point, recovered from the land-use elasticities.
+
+```gams
+*       --- recover hessian from elasticities
+*
+           p_hessLU(RMS,luEla,luEla1,"Cur") $ (DATA(RMS,luEla,"LEVL","TRD") $ DATA(RMS,luEla1,"D_AREA","TRD"))
+           = p_elasLU(RMS,luEla,luEla1,"Cal") * DATA(RMS,luEla,"LEVL","TRD") / (DATA(RMS,luEla1,"D_AREA","TRD") /  DATA(RMS,"PPri","Inpe","TRD"));
+```
+
+In CAPRI-MOD's notation: H_ab = e_ab L_a / (r_b / INPE), L the land at the trend point (1000 ha), r the rent (EUR per ha), e CAPRI's p_elasLU at "Cal", INPE the region's input price index; only where L_a, r_b and e_ab are not 0 (GAMS stores no zeros). Departures from CAPRI: none.
+
+Departures from CAPRI: none.
+
+<a id="e10"></a>
+## p_cnstLU (l. 354-360)
+
+CAPRI-MOD: `capri_mod/market/equations/welfare.py`, `p_cnstLU`: p_cnstLU(RMS, luEla): the constant of the land owners' normalised quadratic land supply, so that it gives the trend point's land at the trend point's rents.
+
+```gams
+*       --- recompute the constants
+*
+           p_cnstLU(RMS,luEla)
+           = DATA(RMS,luEla,"LEVL","TRD")
+              - SUM( luEla1 $ DATA(RMS,luEla1,"D_AREA","TRD"),
+                                 p_hessLU(RMS,luEla,luEla1,"CUR")
+                             *   DATA(RMS,luEla1,"D_AREA","TRD")) / DATA(RMS,"PPri","Inpe","TRD");
+```
+
+In CAPRI-MOD's notation: c_a = L_a - sum_b H_ab r_b / INPE (H_row: {b: H_ab}, D_AREA_TRD: {b: r_b}). Departures from CAPRI: none.
+
+Departures from CAPRI: none.
+
+<a id="e11"></a>
+## p_rentCal (l. 363-398)
+
+CAPRI-MOD: `capri_mod/market/equations/welfare.py`, `p_welfareRes_ProfitLanduse`: p_welfareRes(RMS, luEla, "ProfitLanduse", SIMY): the land owners' surplus per land type of a market region without supply models (%supremaMrk% on), EUR million in CAPRI's money: the change from shifting the rents one land type after the other, in CAPRI's order of luEla, from the trend point to the simulation, on the normalised quadratic revenue function, plus the type's rent income at the trend point.
+
+```gams
+*       --- the change in land owner surplus from shifting one rent after another from trend to simulation values.
+*           Then add absolute revenue in the calibration point to the result, to obtain absolute revenue per land type in the sceanrio
+*
+*           -- Get normalized rent in calibration point
+*
+   p_rentCal(RMS,luEla) = (DATA(RMS,luEla,"D_AREA","TRD") / DATA(RMS,"PPri","Inpe","TRD")) ;
+*
+*  --- Set simulation point price to the same as the calibration point price
+*
+   p_rentCur(RMS,luEla) = p_rentCal(RMS,luEla) ;
+*
+*  --- Revenue change, one land use after the other:
+*
+   LOOP ( luEla,
+*
+*      --- set rent in land market to rent in simulation
+*          ( all markets "after" luEla are still at reference prices)
+*
+       p_rentCur(RMS,luEla) = DATA(RMS,luEla,"D_AREA","%SIMY%")  /DATA(RMS,"PPri","Inpe","TRD");
+
+*
+*      --- Compute change in land owner surplus
+*
+       p_welfareRes(RMS,luEla,"ProfitLanduse","%SIMY%")
+           =        SUM(  luEla1 $ p_cnstLU(RMS,luEla1), p_cnstLU(RMS,luEla1)    * (p_rentCur(RMS,luEla1) - p_rentCal(RMS,luEla1))) * 0.001
+            + 0.5 * SUM( (luEla1,luEla2) $ p_hessLU(RMS,luEla1,luEla2,"CUR"),
+                             p_hessLU(RMS,luEla1,luEla2,"CUR")
+                             * ( p_rentCur  (RMS,luEla1)*p_rentCur  (RMS,luEla2) -p_rentCal(RMS,luEla1)*p_rentCal(RMS,luEla2))) * 0.001;
+
+       p_rentCal(RMS,luEla) = p_rentCur(RMS,luEla);
+   );
+*
+*  --- Undo normalization and add sum of rents in the calibration point
+*
+   p_welfareRes(RMS,luEla,"ProfitLanduse","%SIMY%")= p_welfareRes(RMS,luEla,"ProfitLanduse","%SIMY%")* DATA(RMS,"PPri","Inpe","TRD")
+                                                   + (DATA(RMS,luEla,"LEVL","TRD") *  DATA(RMS,luEla,"D_AREA","TRD")* 0.001) $ p_hessLU(RMS,luEla,luEla,"CUR");
+```
+
+Departures from CAPRI: none (checked on CAPRI's Green Deal step: its ProfitLandUse in all 45 regions from its own data, capri_mod/tests/test_noneu_land_welfare.py).
+
+<a id="e12"></a>
 ## p_welfareRes (l. 448-449)
 
 CAPRI-MOD: `capri_mod/market/equations/welfare.py`, `p_welfareRes_ProfitAgr`: p_welfareRes(RMSSUP, "ProfitAgr"): the agricultural profit, sum over the activities of their gross value added per unit (MGVA, the model's net revenue per ha or head) times their levels (sequences in the same order).
@@ -140,7 +332,7 @@ In CAPRI-MOD's notation: ProfitAgr_XX1 = sum over the activities a with PACT_TO_
 
 Departures from CAPRI: the units (EUR 1000 from EUR per ha or head and 1000 ha or heads; the caller's x 0.001 to million EUR); the outputs and inputs no activity holds: p_welfareRes_ProfitAgr_INPE.
 
-<a id="e8"></a>
+<a id="e13"></a>
 ## p_welfareRes (l. 451-456)
 
 CAPRI-MOD: `capri_mod/market/equations/welfare.py`, `p_welfareRes_ProfitAgr_INPE`: p_welfareRes(RMSSUP, "ProfitAgr", "INPE"): the profit of the outputs and inputs no activity produces or uses, added to the activities' assigned to INPE (EUR million).
@@ -158,7 +350,7 @@ In CAPRI-MOD's notation: INPE += sum EAAG_O - sum EAAG_I over the items outside 
 
 Departures from CAPRI: the model's are the mitigation options' revenue and cost (mitiO, mitiI), booked at the region (register DEP-54), where CAPRI's are the activities' (sol_simy.gms l. 1471-1473) and so in their product's ProfitAgr.
 
-<a id="e9"></a>
+<a id="e14"></a>
 ## p_welfareRes (l. 459-460)
 
 CAPRI-MOD: `capri_mod/market/equations/welfare.py`, `p_welfareRes_ProfitAgr_LAND`: p_welfareRes(RMSSUP, "ProfitAgr", "LAND"): the land rents, with CAPRI's land market (supremaMrk, as in its 2030 reference run), a cost of the farms (EUR million).
@@ -170,7 +362,7 @@ $iftheni.spam36 %supremaMrk%==on
 
 Departures from CAPRI: none.
 
-<a id="e10"></a>
+<a id="e15"></a>
 ## p_welfareRes (l. 507-514)
 
 CAPRI-MOD: `capri_mod/market/equations/welfare.py`, `p_welfareRes_ProfitFeed`: p_welfareRes(RMS, "ProfitFeed", XX1, SIMY) of the regions without supply models with CAPRI's feed functions (FeedNQ_): one feed's (or the feed energy's, FEDE) term on the straight path, p0 (r - 1) (q0 + dq / 2), the caller subtracting the feeds' and adding the energy's.
@@ -190,7 +382,7 @@ In CAPRI-MOD's notation: dPi = - sum_x p0_x (r_x - 1)(F0_x + dF_x / 2) + p_E (ph
 
 Departures from CAPRI: the straight-path integral (all prices at once; CAPRI's good by good, the same value for its symmetric Hessian); the energy's term from the energy fed (REGISTERED: it stands for CAPRI's FEDE row).
 
-<a id="e11"></a>
+<a id="e16"></a>
 ## p_welfareRes (l. 714-740)
 
 CAPRI-MOD: `capri_mod/market/equations/welfare.py`, `p_welfareRes_PSEs_XX1`: p_welfareRes(RMS, "PSEs", XX1): the domestic support of a market product, the budget's cost: the premiums paid to its outputs (FEOP over CAP_TO_TRD, a sequence), the market's support wedges times their quantities, the export subsidies and the intervention costs, with a minus sign (EUR million).
@@ -229,7 +421,7 @@ In CAPRI-MOD's notation: PSEs = - sum FEOP - (CSEi + CSEd) Hcon / 1000 - (PSEd +
 
 Departures from CAPRI: the model's member states pass FEOP alone (capri_mod/income/feoga.py): the market's support wedges, export subsidies and intervention are 0 for the EU member states at CAPRI's 2030 reference (Denmark's PSEs = - FEOP product by product, its total -882.3 = - FEOP TOOA, EUR million of 2030; ref2030_welfare.parquet, dataOut).
 
-<a id="e12"></a>
+<a id="e17"></a>
 ## p_welfareRes (l. 742-746)
 
 CAPRI-MOD: `capri_mod/market/equations/welfare.py`, `p_welfareRes_PSEs_INPE`: p_welfareRes(RMSSUP, "PSEs", "INPE"): the support of the outputs outside the market's products (the fodder, the young animals, raw milk ...), their FEOGA outlays with a minus sign (a sequence; EUR million).
@@ -246,7 +438,7 @@ In CAPRI-MOD's notation: INPE = - sum FEOG over the outputs outside CAP_TO_TRD; 
 
 Departures from CAPRI: none in the statement.
 
-<a id="e13"></a>
+<a id="e18"></a>
 ## p_welfareRes (l. 748-749)
 
 CAPRI-MOD: `capri_mod/market/equations/welfare.py`, `p_welfareRes_EAAG_PSEs`: p_welfareRes(RMS, "EAAG", "PSEs") and p_welfareRes(RMS, "PSEs", "INCE"): the domestic support, the sum over the products (XX1, INPE included; EUR million).
@@ -258,7 +450,7 @@ p_welfareRes(RMS,"PSEs","INCE","%SIMY%") = p_welfareRes(RMS,"EAAG","PSEs","%SIMY
 
 Departures from CAPRI: none.
 
-<a id="e14"></a>
+<a id="e19"></a>
 ## p_welfareRes (l. 841-846)
 
 CAPRI-MOD: `capri_mod/market/equations/welfare.py`, `p_welfareRes_EAAG_ProfitAgr`: p_welfareRes(RMSSUP, "EAAG", "ProfitAgr") and p_welfareRes(RMSSUP, "ProfitAgr", "INCE"): the farms' total profit, the region's income less the land rents (CAPRI's land market, supremaMrk, as in its 2030 reference run).
@@ -276,7 +468,7 @@ In CAPRI-MOD's notation: ProfitAgr = MGVA - RENT. Departures from CAPRI: the reg
 
 Departures from CAPRI: the region's activity-based income (sol_simy.gms l. 2586, AGGT, coupling/equations/sol_simy.py DATA_AGGT_MGVA) in place of the product-based EAAG MGVA, which CAPRI compares with it (sol_simy.gms l. 2600-2615: a difference above EUR 1,000 is reported) and the model does not compute yet (income I2); the caller's units.
 
-<a id="e15"></a>
+<a id="e20"></a>
 ## p_welfareRes (l. 851-855)
 
 CAPRI-MOD: `capri_mod/market/equations/welfare.py`, `p_welfareRes_EAAG_ProfitAgrNetTax`: p_welfareRes(RMSSUP, "EAAG", "ProfitAgrNetTax") and p_welfareRes(RMSSUP, "ProfitAgrNetTax", "INCE"): the farms' profit net of the emission tax on GWPA (its net tax DATA(RMSSUP, "EmiNetTaxAgr", "GWPA"), capri_mod/income/ emission_tax.py; the GLUC tax is not in it), the caller's units.
@@ -291,7 +483,7 @@ p_welfareRes(RMSSUP,"ProfitAgrNetTax","INCE","%SIMY%")   = p_welfareRes(RMSSUP,"
 
 Departures from CAPRI: none.
 
-<a id="e16"></a>
+<a id="e21"></a>
 ## p_welfareRes (l. 861-868)
 
 CAPRI-MOD: `capri_mod/market/equations/welfare.py`, `p_welfareRes_rmAgg`: p_welfareRes(rmAgg, WelfPos, ROWS1, SIMY): a market region's welfare position (ProfitAgr, PSEs) per row, the sum over its member states (RMS_TO_RM: A_EU_WEST, A_EU_EAST).
@@ -309,7 +501,7 @@ CAPRI-MOD: `capri_mod/market/equations/welfare.py`, `p_welfareRes_rmAgg`: p_welf
 
 Departures from CAPRI: none (computed where all the region's member states are in the run: capri_mod/income/eaa_aggregates.py).
 
-<a id="e17"></a>
+<a id="e22"></a>
 ## p_welfareRes (l. 872-885)
 
 CAPRI-MOD: `capri_mod/market/equations/welfare.py`, `p_welfareRes_Welfare`: p_welfareRes(RMAll, "Welfare", ROWS1, SIMY): the total welfare, the sum of its components per region (a DataFrame of the components by region; pandas' sum over the columns).
@@ -333,7 +525,7 @@ CAPRI-MOD: `capri_mod/market/equations/welfare.py`, `p_welfareRes_Welfare`: p_we
 
 Departures from CAPRI: the market's agents' components (CSSP, ProfitProc, ProfitDairy, ProfitAgr, ProfitFeed, TariffRev, TRQRents); the supply models' ProfitLandUse and PSES are coupling/reporting.py's, added in its totals.
 
-<a id="e18"></a>
+<a id="e23"></a>
 ## p_welfareRes (l. 897)
 
 CAPRI-MOD: `capri_mod/market/equations/welfare.py`, `p_welfareRes_OAGG`: p_welfareRes(RMAll, WelfPos, OAGG, SIMY): a product aggregate's welfare position, the sum over its market products (R_T_OAGG(OAGG, XX)).
@@ -344,7 +536,7 @@ p_welfareRes(RMAll,WelfPos,OAGG,"%SIMY%")        = SUM(R_T_OAGG(OAGG,XX),  p_wel
 
 Departures from CAPRI: none.
 
-<a id="e19"></a>
+<a id="e24"></a>
 ## p_welfareRes (l. 901-902)
 
 CAPRI-MOD: `capri_mod/market/equations/welfare.py`, `p_welfareRes_RW`: p_welfareRes(RW, WelfPos, Rows, SIMY): a world region's welfare position (EU, EU27yr19: A_EU_WEST and A_EU_EAST), the sum over its market regions (RW_TO_RM).

@@ -57,16 +57,18 @@ def _ghg_parts(env, res):
             float(getattr(ind, "ghg_rows_n2olea", 0.0)))
 
 
-def _enteric_per_t_dm(env, region: str, animal: str) -> Optional[Dict[str, float]]:
-    """t CO2-eq per t of dry matter of each feed group fed to a cattle animal (None for other animals)."""
+def _enteric_per_t_dm(env, region: str, animal: str, member: Optional[str] = None) -> Optional[Dict[str, float]]:
+    """t CO2-eq per t of dry matter of each feed group fed to a cattle animal (None for other animals); with member, a
+    CAPRI activity's own (2030 runs: CAPRI's p_emisFeed per MAACT, KNOWN_ISSUES K245), else the animal's."""
     from capri_mod.environmental.environmental_module import GWP_CH4
     fac = env._enteric_factors().get(animal)
     if not fac:
         return None
-    ctry = capri_ms(region)
-    ge = fac["ge"].get(ctry) or fac["ge"].get("EU")
+    ge = env.enteric_ge(fac, str(region), capri_ms(region))
     if not ge:
         return None
+    if member is not None:
+        ge = env.enteric_ge_member(fac, str(region), member, ge)
     from capri_mod.supply.equations.supply_model.methane import GWPCH4ENTaact_feedCoef
     k = GWPCH4ENTaact_feedCoef(float(fac["ym"]), GWP_CH4)       # CAPRI's p_emisFeed(CH4ENT) per Mcal, CO2-eq
     return {f: float(v) * k for f, v in ge.items()}
@@ -83,7 +85,7 @@ def ghg_coefficients(env, region: str, res, rations: Optional[dict]) -> dict:
            # the NLP's GWPCH4ENT_ row (supply.ghg_tax_form "capri_rows"): the feeds' CO2-eq per t of dry matter of the
            # cattle, the tier-1 CH4 per head x GWP of the others, the fixed feeds' CO2-eq per head
            "ent": {"act": {}, "dairy": 0.0, "cattle": {}, "genet": {}, "hist": {}},
-           "ent_dm": {}, "ent_head": {}, "fixed_ent": {},
+           "ent_dm": {}, "ent_dm_m": {}, "ent_head": {}, "fixed_ent": {},
            # the manure N rows' part (the same differences of the accounts' cascade items) of the activities', the
            # split and genetics columns' ("dairy", "cattle", "genet") and the ammonia options' coefficients, per unit
            # and per unit of M (share x heads)
@@ -193,6 +195,10 @@ def ghg_coefficients(env, region: str, res, rations: Optional[dict]) -> dict:
             out["act"][a] += fixed
         out["ent_dm"][a] = dict(e_dm)
         out["fixed_ent"][a] = fixed
+        # each CAPRI activity's own (2030 runs, K245): the GWP rows' feeding units with the supplements per member
+        gm_ = (((env._enteric_factors().get(a) or {}).get("ge_m") or {}).get(str(region)) or {})
+        if gm_:
+            out["ent_dm_m"][a] = {m_: dict(_enteric_per_t_dm(env, region, a, m_) or e_dm) for m_ in gm_}
     from capri_mod.environmental.environmental_module import ANIMALS as _AN, GWP_CH4 as _gwp
     for a in _AN:
         try:

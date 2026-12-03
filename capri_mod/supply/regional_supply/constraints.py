@@ -422,7 +422,8 @@ class ConstraintsBlock:
         _cv = getattr(self.ev, "cover", None)
         wcs_ = getattr(self.data, "winter_cover_share", None)
         if _cv and _cv.get("delta", 0.0) > 0 and wcs_ is not None:
-            row_W = np.array([float(wcs_.at[a, "share"]) if a in wcs_.index else 0.0 for a in self.acts])
+            _wc = self._wcs_col()                     # CAPRI's p_winterCoverShare as its run has it
+            row_W = np.array([float(wcs_.at[a, _wc] or 0.0) if a in wcs_.index else 0.0 for a in self.acts])
             if row_W.any():
                 A_rows.append(row_W)
                 b_rows.append(_cv["uaa"] - _cv["req"] + float(getattr(self.ev, "fall_floor", 0.0) or 0.0)

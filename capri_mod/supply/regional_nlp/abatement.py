@@ -75,8 +75,8 @@ class NLPAbatementBlock:
             # GHG_Mit_Cost_ on the UAA; winterCover_ with catcMiti_'s area (mitigation.py, premiums.py)
             obj = obj + GHG_Mit_Cost_catc(uaaEqu, self._pv(float(cs["k1"]) + float(cs["lin"]) + dl),
                                           self._pv(0.5 * float(cs["sqr"])), m)
-            g_rows.append(winterCover_(self._lin(y, [(int(j), float(s)) for j, s in cs["row"]]),
-                                       catc_lev, self._pv(1.0 / uaa)))
+            g_rows.append(winterCover_(self._lin(y, [(int(j), float(s)) for j, s in cs["row"]]), catc_lev,
+                                       self._pv(1.0 / uaa)))
             lbg.append(-np.inf); ubg.append(float(cs["rhs"]) / uaa)
             self._catc_m = m
             # ecoSetAside_: catch crops on the eligible side at CAPRI's weight (setaEco includes CATC)
@@ -349,9 +349,12 @@ class NLPAbatementBlock:
                 obj = obj + GHG_Mit_Cost_till(L, self._pv(c1), self._pv(0.5 * float(t["sqr"])), zt[k_])
             # TotMit_(cropMiti, CO2SEQ): no control + the options = 1, no control >= 0
             g_rows.append(TotMit_([zt[k_] for k_ in range(len(T_))])); lbg.append(-np.inf); ubg.append(1.0)
-            # GASTOTNETF_'s tillage term, sum over the options of othImpact N2OSYN x share, and its base value
-            self._till_n2o = (sum(self._pv(float(t["n2osyn"])) * zt[k_] for k_, t in enumerate(T_)),
-                              sum(float(t["n2osyn"]) * float(t["m0"]) for t in T_))
+            # GASTOTNETF_'s tillage term, sum over the options of othImpact N2OSYN x share, and its base value, as
+            # supply.till_n2o_form has them (abatement._till_spec, register DEP-52); None where neither counts
+            _tn, _tb = ts.get("n2o_terms", (True, True))
+            self._till_n2o = (((sum(self._pv(float(t["n2osyn"])) * zt[k_] for k_, t in enumerate(T_)) if _tn else 0.0),
+                               (sum(float(t["n2osyn"]) * float(t["m0"]) for t in T_) if _tb else 0.0))
+                              if (_tn or _tb) else None)
             o = nx0 + sum(int(v.shape[0]) for v in new)
             new.append(zt)
             lbx += [0.0] * len(T_); ubx += [float(t["ub"]) for t in T_]

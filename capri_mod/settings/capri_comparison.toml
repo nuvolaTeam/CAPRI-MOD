@@ -1,9 +1,13 @@
+# Since 1 December 2026 all four values below are the defaults (defaults.toml; the project lead: a correction of
+# CAPRI that moves the results away from CAPRI's is set to CAPRI's), so this file changes nothing; it is kept as the
+# record of the comparison runs of 19 November - 1 December 2026, which took it on top of the defaults then.
+#
 # Settings of the runs compared with CAPRI's own results (the comparison runs for the CAPRI team in Bonn; the project
 # lead's decisions of 19 and 21 November 2026). Two of CAPRI's code errors that capri-mod fixes by default are run as
 # CAPRI codes them, and its Green Deal step's valuation of each crop's plant protection is CAPRI's (DEP-51's crop-level
 # and T1 - T2 parts), so that a comparison with CAPRI's runs shows the port and not the fixes or the model's one
 # representation.
-# The defaults (defaults.toml) keep the fixes and the one representation. Use: tools/run/run_f2f_2030.py OUT.pkl --scenario greendeal2030 --settings
+# The defaults (defaults.toml) kept the two fixes and the one representation until 1 December 2026. Use: tools/run/run_f2f_2030.py OUT.pkl --scenario greendeal2030 --settings
 # capri_mod/settings/capri_comparison.toml (docs/dev/DEPARTURES_FROM_CAPRI.md; docs/dev/CAPRI_DEPARTURES_REGISTER.md FIX-5, FIX-6).
 #
 # Measured on the full-EU 2030 Green Deal run (19 November 2026, both false against both true): EU producer prices'

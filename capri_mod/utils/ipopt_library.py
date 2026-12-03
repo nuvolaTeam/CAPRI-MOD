@@ -43,6 +43,7 @@ OpenMP inside the model's process structure (what makes a wheel's OpenMP awkward
 """
 from __future__ import annotations
 
+import contextlib
 import ctypes
 import os
 import re
@@ -218,6 +219,107 @@ def for_parent(workers: int, configured: int) -> None:
     else:
         set_threads(n)
         _THREADED_PARENT = True
+
+
+def configured_workers() -> int:
+    """The run's worker processes as configured (run.n_workers; 0: the machine's cores), as the regional pass counts
+    them before capping by its regions (regional_supply/region_loop.py workers)."""
+    from capri_mod.settings import current as _settings
+    n = int(_settings().get("run.n_workers") or 0)
+    if n == 0:
+        try:
+            n = len(os.sched_getaffinity(0))
+        except AttributeError:
+            n = os.cpu_count() or 1
+    return max(1, n)
+
+
+#: the environment's thread counts of the BLAS and OpenMP libraries (capri_mod/__init__.py sets each to 1 by default)
+_THREAD_ENV = ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS")
+
+
+def check_no_mixed(workers: int) -> None:
+    """Worker processes and threads are not used together (the project lead, 2 December 2026: "no multiprocesses and
+    multithreading together"): with more than one worker process (run.n_workers, the run's configured count) every
+    process runs on one thread, so supply.nlp_omp_threads, the environment's OPENBLAS_NUM_THREADS, OMP_NUM_THREADS and
+    MKL_NUM_THREADS and CasADi's OpenBLAS must be at 1; raises otherwise. Threads are for a run without workers
+    (run.n_workers = 1) and for the market's solves, which run when no worker is alive (market.ipopt_blas_threads)."""
+    if int(workers) <= 1:
+        return
+    from capri_mod.settings import current as _settings
+    bad = []
+    n = int(_settings().get("supply.nlp_omp_threads"))
+    if n > 1:
+        bad.append(f"supply.nlp_omp_threads = {n}")
+    for v in _THREAD_ENV:
+        s = os.environ.get(v, "1").strip() or "1"
+        try:
+            k = int(s)
+        except ValueError:
+            k = 2                          # a list or another form: not one thread
+        if k != 1:
+            bad.append(f"{v}={s}")
+    lib = _casadi_openblas()
+    if lib is not None and int(lib.openblas_get_num_threads()) > 1:
+        bad.append(f"CasADi's OpenBLAS at {int(lib.openblas_get_num_threads())} threads")
+    if bad:
+        raise RuntimeError(f"{int(workers)} worker processes with threads ({', '.join(bad)}): worker processes and "
+                           "threads are not used together; for threads run.n_workers = 1, for the market's solves "
+                           "market.ipopt_blas_threads")
+
+
+def for_market() -> None:
+    """The starting process before a market IPOPT solve (market_chain): the threads by for_parent's rule, the run's
+    configured workers deciding whether the process will fork (one thread if it will, else supply.nlp_omp_threads).
+    Without it a process whose market solve loads the library (a market-only tool, or a run's first loop before its
+    second regional pass) solved on one thread (found 1 December 2026: the market battery's "spral-2" at 100% CPU)."""
+    for_parent(1, configured_workers())
+
+
+_CASADI_BLAS = None          # CasADi's OpenBLAS (ctypes), False where the wheel has none
+
+
+def _casadi_openblas():
+    """CasADi's OpenBLAS (its wheel's libcasadi-tp-openblas.so.0, the BLAS of its sequential MUMPS: 0.3.24, pthreads,
+    MAX_THREADS=16, the CORE2 kernels), or None where it is not found or lacks the thread calls."""
+    global _CASADI_BLAS
+    if _CASADI_BLAS is None:
+        lib = None
+        try:
+            import casadi
+            p = Path(casadi.__file__).resolve().parent / "libcasadi-tp-openblas.so.0"
+            if p.exists():
+                lib = ctypes.CDLL(str(p))
+                if not all(hasattr(lib, s) for s in ("openblas_set_num_threads", "openblas_get_num_threads")):
+                    lib = None
+        except (ImportError, OSError):
+            lib = None
+        _CASADI_BLAS = lib if lib is not None else False
+    return _CASADI_BLAS or None
+
+
+@contextlib.contextmanager
+def casadi_blas_threads(n: int):
+    """CasADi's OpenBLAS at n threads inside the block (market.ipopt_blas_threads: the market's IPOPT solves with
+    CasADi's MUMPS, whose only threads are its BLAS's), its threads before restored after. The process runs its
+    regional passes' workers with one BLAS thread each (OPENBLAS_NUM_THREADS=1); the market solves in the starting
+    process with no workers alive, so the threads are free then. OpenBLAS's pthreads pool shuts down at a fork
+    (its pthread_atfork handler), and the count is back at its value before the next pass forks. n = 1, or no CasADi
+    OpenBLAS in the process: nothing changes. Not for an IPOPT library of its own (supply.nlp_ipopt_library: its
+    BLAS is inside it, its threads supply.nlp_omp_threads, for_market)."""
+    n = int(n)
+    if n < 1:
+        raise ValueError(f"market.ipopt_blas_threads: {n} (at least 1)")
+    lib = _casadi_openblas() if n > 1 else None
+    if lib is None:
+        yield
+        return
+    prev = int(lib.openblas_get_num_threads())
+    lib.openblas_set_num_threads(n)
+    try:
+        yield
+    finally:
+        lib.openblas_set_num_threads(prev)
 
 
 def for_worker() -> None:

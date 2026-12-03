@@ -1421,7 +1421,7 @@ CREATE TABLE src_manure_pool_inputs_2030 (
     "value" DOUBLE NOT NULL,
     PRIMARY KEY (capri_region, fout, "item")
 );
-COMMENT ON TABLE src_manure_pool_inputs_2030 IS 'CAPRI''s records of its 2030 Green Deal baseline fertiliser distribution (priFertDist_<MS>1730defaulta.gdx, results/fert; the raw dataset nuvolaTeam/capri-mod-raw, uploaded 11 November 2026) per CAPRI region and manure nutrient: supply_t (p_priFertDist postMode EXCR summed over the groups, t), dual_cal_eur_t (p_dualValueManureCal, EUR per t) and base_net_export_kt (p_priorMTrade postMode, kt) (tools/build/build_manure_pool_market.py).';
+COMMENT ON TABLE src_manure_pool_inputs_2030 IS 'CAPRI''s records of its 2030 Green Deal baseline fertiliser distribution (priFertDist_<MS>1730defaulta.gdx, results/fert; the raw dataset nuvolaTeam/capri-mod-raw, uploaded 11 November 2026) per CAPRI region and manure nutrient: supply_t (p_priFertDist postMode EXCR summed over the groups, t), dual_cal_eur_t (p_dualValueManureCal, EUR per t) and base_net_export_kt (p_priorMTrade postMode, kt), the gross trade, the trade cost terms, the pool price at Y (pool_price_cal) and BAS (pool_price_bas, the calibration''s start price) and the exports to third countries at Y (third_country_kt, p_manureExportsToThirdCountries, kt; since 2 December 2026) (tools/build/build_manure_pool_market.py, tools/build/build_manure_pool_calibration.py).';
 INSERT INTO value_units VALUES
   ('src_manure_pool_inputs_2030', 'value', NULL, 'open', 'manure_pool_inputs_2030.value: by item, t (supply_t), EUR per t (dual_cal_eur_t) or kt (base_net_export_kt)');
 

@@ -29,6 +29,17 @@ class YoungAnimalBlock:
         return (mm.sup_region_of_country(reg) if hasattr(mm, "sup_region_of_country") else None) \
             or mm.eu_region_of_country(reg) or mm.EU[0]
 
+    def _yani_price_bounds(self) -> tuple:
+        """(lower, upper) bound of each young-animal market's price ratio: CAPRI's (young_animals.price_bounds "capri",
+        v_marketPrice_yani_bounds at the market's start level, the ratio 1: CAPRI's young-animal market prices are
+        normalised to 1 at its calibration point) or the fixed pair young_animals.ratio_bounds."""
+        if self.YANI_PRICE_BOUNDS == "capri":
+            from capri_mod.market.equations.set_start_val import v_marketPrice_yani_bounds
+            from capri_mod.market.market_bounds import UPP_PRICE
+            lo, hi = v_marketPrice_yani_bounds(1.0, UPP_PRICE)
+            return float(lo), float(hi)
+        return tuple(float(v) for v in self.YANI_RATIO_BOUNDS)
+
     def _young_animal_net_by_country(self, supply_results) -> dict:
         """{country: {good: net balance (production - use, 1000 head)}} - _young_animal_balance per country (CAPRI's
         p_hessNQSupp rows for xxOmYani are per member state, calibrate_supply.gms)."""
@@ -111,7 +122,7 @@ class YoungAnimalBlock:
         markets = sorted({mr for (mr, _g) in ref})
         ratio_m = dict(getattr(sm.seen, "yani_price_ratio_m", None) or {})
         worst = 0.0
-        lo, hi = self.YANI_RATIO_BOUNDS
+        lo, hi = self._yani_price_bounds()
         for mr in markets:
             goods = sorted(g for (m_, g) in ref if m_ == mr)
             gi = {g: i for i, g in enumerate(goods)}
@@ -238,7 +249,7 @@ class YoungAnimalBlock:
             st[mr] = {"goods": goods, "net": {g: float(net.get((mr, g), 0.0)) for g in goods},
                       "ref": {g: float(ref[(mr, g)]) for g in goods},
                       "seen": {g: float((ratio_m.get(mr) or {}).get(g, 1.0)) for g in goods},
-                      "bounds": tuple(self.YANI_RATIO_BOUNDS)}
+                      "bounds": self._yani_price_bounds()}
         self.res.yani_imbalance = worst
         self.ev.yani_np = (net, prod)
         self.market_module.seen.yani_state = st

@@ -106,8 +106,20 @@ def test_market_welfare_at_base_and_after_a_supply_shock():
     base = mm._welfare_base()
     for reg in w0.index:
         for c in mm.WELFARE_COMPONENTS:
-            if c not in ("TariffRev", "TRQRents"):
+            if c not in ("TariffRev", "TRQRents", "ProfitLandUse"):
                 assert abs(w0.at[reg, c] - base.get(reg, {}).get(c, 0.0)) < 1e-6 * max(1.0, abs(w0.at[reg, c])), (reg, c)
+    # the land owners at the calibration rents: their rent income at the trend point, land x rent of the types with an
+    # own-rent elasticity (CAPRI's reports/welfare.gms l. 397-398, $ p_hessLU(RMS, luEla, luEla)), per trade region;
+    # none for the EU (its supply models' ProfitLandUse)
+    D = Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "market"
+    lm = pd.read_csv(D / "noneu_land_market.csv", keep_default_na=False)
+    el = pd.read_csv(D / "noneu_land_elas.csv", keep_default_na=False)
+    own = set(zip(el.rms[(el.lu == el.lu1) & (el.elas != 0.0)], el.lu[(el.lu == el.lu1) & (el.elas != 0.0)]))
+    lm = lm[[(r, u) in own and a != 0.0 and b != 0.0 for r, u, a, b in zip(lm.rms, lm.lu, lm.land_kha, lm.rent)]]
+    inc = (lm.land_kha * lm.rent * 0.001).groupby(lm.trade_region).sum()
+    for reg in ("BRA", "USA", "CHN"):
+        assert abs(w0.at[reg, "ProfitLandUse"] - inc[reg]) < 1e-6 * inc[reg], (reg, w0.at[reg, "ProfitLandUse"], inc[reg])
+    assert weu(w0, "ProfitLandUse") == 0.0
     from capri_mod.tests._sources import read_source
     ref = read_source(Path(__file__).resolve().parents[2] / "capri_data" / "sources" / "raw" / "capri" / "results" / "ref2030_welfare.parquet")
     ref = ref[(ref["col"].str.upper() == "CSSP") & (ref["row"].str.upper() == "INCE")].set_index("region")["value"]

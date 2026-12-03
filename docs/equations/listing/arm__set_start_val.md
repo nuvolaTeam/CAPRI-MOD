@@ -1,6 +1,6 @@
 # arm/set_start_val.gms
 
-Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/arm/set_start_val.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 4 quoted blocks, 0 of them equations; 2 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
+Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/arm/set_start_val.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 5 quoted blocks, 0 of them equations; 3 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
 
 | CAPRI's lines | CAPRI's name | CAPRI-MOD | Status |
 |---|---|---|---|
@@ -8,6 +8,7 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 | [140-141](#e2) | `V_prodQuant_fixed` | `capri_mod.market.equations.set_start_val.V_prodQuant_fixed` | ported |
 | [188-193](#e3) | `v_feedQuant_fixed_start` | `capri_mod.market.equations.set_start_val.v_feedQuant_fixed_start` | ported |
 | [525-530](#e4) | `v_marketPrice_bounds` | `capri_mod.market.equations.set_start_val.v_marketPrice_bounds` | departure |
+| [536-537](#e5) | `v_marketPrice_yani_bounds` | `capri_mod.market.equations.set_start_val.v_marketPrice_yani_bounds` | departure |
 
 <a id="e1"></a>
 ## v_procQuant_bounds (l. 32-37)
@@ -72,3 +73,17 @@ $ifi "%scenarioGroup%%shocktype%%simy%"=="agClim50iiimin2030"                   
 ```
 
 Departures from CAPRI: in ratios to CAPRI's price (the model's unknowns), the cells without a price fixed at their start level (CAPRI's at 0: no market price); the agClim50 scenario's FPRI bound not ported; the PMrk_ cells' ratio floored at 1e-3 instead (capri_mod/market/bilateral.py pmrk_ratios).
+
+<a id="e5"></a>
+## v_marketPrice_yani_bounds (l. 536-537)
+
+CAPRI-MOD: `capri_mod/market/equations/set_start_val.py`, `v_marketPrice_yani_bounds`: (v_marketPrice.LO, v_marketPrice.UP)(RM, xxOmYani): a young-animal market price's bounds, -+|level + 10| x P_uppLimitFactPrice (10) x 10, negative prices allowed (numbers or arrays).
+
+```gams
+v_marketPrice.UP(RM,xxOmYani) $ DATA(RM,"PMrk",xxOmYani,"CUR")    =  abs(v_marketPrice.L(RM,xxOmYani)+10) * P_uppLimitFactPrice * 10;
+v_marketPrice.LO(RM,xxOmYani) $ DATA(RM,"PMrk",xxOmYani,"CUR")    = -abs(v_marketPrice.L(RM,xxOmYani)+10) * P_uppLimitFactPrice * 10;
+```
+
+In CAPRI-MOD's notation: level = v_marketPrice.L(RM, xxOmYani) at the market's start, DATA(RM, "PMrk", xxOmYani, "CUR") (l. 526). CAPRI's young-animal market prices are normalised to 1 at its calibration point (Data_CAL PMRK 1.0 for its six young-animal goods, data_market_1730defaulta.gdx) and its producer prices follow them with multiplicative margins (PPri_, arm/market_model.gms l. 3046-3059), so v_marketPrice is the model's price ratio and the bounds apply to the ratios as they are (+-1100 at the start level 1). CAPRI sets them at the market's start (cgemrk/ini_ref.gms l. 50, 102) and carries them through the simulation (arm/simu_prestep.gms l. 152-153). Departures from CAPRI: the widening of a bound that binds (cgemrk/widen_bounds.gms l. 212-218) not ported (no bound reached in the model's runs); the aggregates' (rmtpAgg) bounds of l. 557-558 not needed (the model clears no aggregate's young-animal market).
+
+Departures from CAPRI: the widening of a bound that binds (cgemrk/widen_bounds.gms l. 212-218) not ported (no bound reached in the model's runs); the aggregates' (rmtpAgg) bounds of l. 557-558 not needed (the model clears no aggregate's young-animal market).
