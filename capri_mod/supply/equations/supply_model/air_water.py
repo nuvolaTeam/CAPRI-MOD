@@ -25,13 +25,15 @@ In this project's notation (kt N; NH3 x 17/14):
     NO3LEA_                        by source: M (1 - GasRunTot_NETF - e) L + [sum_a N_a (1 - GasRunTot_a - e) - MTRADE
                                    (1 - e)] L + (ATMOSD + CRESID)(1 - N2O_NETF - e) L + BIOFIX (1 - e) L
 
-Departures from CAPRI: the manure NH3 takes CAPRI's 2030 shares, the stages summed, the options' effects added
-afterwards (environmental_module.py: the N the ammonia options keep, the inhibitor on manure), without the lowNFeed,
-genet_eff and genet_yld factors on MANN; the mineral NH3 share is CAPRI's 2030 ratio, rescaled by the fertiliser
-options' factor (fert_side_factors); NO3RUN_'s manure term is the surface runoff (CAPRI: RunTot, the housing runoff
-included; the model's housing runoff is in the manure N2O factors, n2o.py GWPN2OMAN_); NO3LEA_ is computed by source,
-as CAPRI's accounts allocate it to the crops (envind/gases.gms l. 696-745), not as CAPRI's v_nutSurSoiKt x
-v_nitrBalance(Leach) (e = EXPPRD / IMPORT of CAPRI's 2030 reference).
+Departures from CAPRI: with environment.manure_n_form "cascade" (the default) the manure NH3 of every stage is CAPRI's
+loss cascade at the solution (NH3MAN_ on v_emiLoss; environmental_module.py), the genetics columns' manure N (genet_eff,
+genet_yld: genetics_shift) and the splits' as manure-equivalent heads (the low-N feed's factor on MANN in the accounts
+to check, KNOWN_ISSUES K189); in the other form CAPRI's 2030 shares, the stages summed, the options' effects added
+afterwards (the N the ammonia options keep, the inhibitor on manure); the mineral NH3 share is CAPRI's 2030 ratio,
+rescaled by the fertiliser options' factor (fert_side_factors); NO3RUN_'s manure term is the surface runoff (CAPRI:
+RunTot, the housing runoff included; the model's housing runoff is in the manure N2O factors, n2o.py GWPN2OMAN_);
+NO3LEA_ is computed by source, as CAPRI's accounts allocate it to the crops (envind/gases.gms l. 696-745), not as
+CAPRI's v_nutSurSoiKt x v_nitrBalance(Leach) (e = EXPPRD / IMPORT of CAPRI's 2030 reference).
 """
 from __future__ import annotations
 

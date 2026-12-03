@@ -253,22 +253,23 @@ def e_BIOFIX_legSh(BIOFIX_OFAR, othImpact_BioFix, v_Miti):
     return BIOFIX_OFAR * othImpact_BioFix * v_Miti
 
 
-def nminInputSh_den(nminKept, ManureNPK, MANN, N2O):
+def nminInputSh_den(nminKept, ManureNPK, MANN, N2O, catcBioFix=0.0):
     r"""The N input to the soil that nminInputSh_ and nmanInputSh_ (l. 1789-1851) share out (t N): the mineral N kept
     (-v_netPutQuant(NITF) x (1 - v_emiLoss(NETF, N, GasRunTot))), the manure applied (v_ManureNPK(NITF)), the crops'
-    residues and deposition (CAPRI's MANN sum) x (1 - v_emiLoss(NETF, N2O, GasTot)).
+    residues and deposition (CAPRI's MANN sum) x (1 - v_emiLoss(NETF, N2O, GasTot)), and the catch crops' N fixed
+    (p_ghgMiti(CATC, WinterCov, othImpact, BioFix) x v_actLevl(CATC, T), catcBioFix; t N).
 
     CAPRI's GAMS of the two equations: nminInputSh_'s and nmanInputSh_'s docstrings.
 
     In this project's notation (M the mineral N, g its GasRunTot share, A the manure applied, R the residues and
-    deposition, n the N2O share):
+    deposition, n the N2O share, B the catch crops' N fixed):
 
-        den = M (1 - g) + A + R (1 - n)
+        den = M (1 - g) + A + R (1 - n) + B
 
-    Departures from CAPRI: the catch crops' BioFix term, p_ghgMiti(CATC, WinterCov, othImpact, BioFix) x
-    v_actLevl(CATC), is not in the model's sum (the accounts' leaching, environmental/nitrogen.py leaching).
+    Departures from CAPRI: none (the catch crops' term in the model's sum since 3 December 2026, KNOWN_ISSUES K189; B is
+    the catch crops' N the balance and the leaching count, supply.catch_crop_biofix_area).
     """
-    return nminKept + ManureNPK + MANN * (1.0 - N2O)
+    return nminKept + ManureNPK + MANN * (1.0 - N2O) + catcBioFix
 
 
 def nminInputSh_(nminKept, den):

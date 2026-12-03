@@ -4487,6 +4487,20 @@
     "builder": "build_overfert_factors"
    }
   },
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residue_use_2030.csv": {
+   "description": "CAPRI's shares of the crop residues burned (CRBU), used for fuel (CRFU) and fed (CRFE) per member state or region, N2OREGIO of sim_ini_21730 (envind/gascoeff.gms l. 321-343), 0 where N2OREGIO holds none; the residues' N2O x (1 - CRBU - CRFU - CRFE) (GWPN2OCRO_; KNOWN_ISSUES K189; tools/build/build_crop_residue_use_2030.py)",
+   "kind": "coefficients",
+   "rows": 40,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/data/loaders.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_crop_residue_use_2030"
+   }
+  },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residues_2030.csv": {
    "description": "CAPRI's EMISCALC(RS, MCACT, T, CRag | CRbg, Y): the above-ground residues net of straw and the below-ground residues per ha at the simulation year's yields, IPCC 2006 table 11.2 (envind/cropresidues.gms l. 72-202, fert/fertned.gms l. 104; capri_mod/environmental/equations/cropresidues.py; tools/build/build_carbon_balance.py)",
    "kind": "calibrated",
@@ -13861,6 +13875,16 @@
     "builder": "build_ms_farm_balance (not in the trace yet)"
    },
    "catalogue_note": "extract of CAPRI's sim_ini_21730.gdx DATA(MS, GROF | SEDF | LOSF, O, BAS | Y) and DATA(MS, UVAG | UVAP | UVAB, IO, BAS) (the reference export) written and read back by tools/build/build_ms_farm_balance.py, kept so its input can be rebuilt without the reference export (docs/EXTERNAL_SOURCES.md) (not re-checked)"
+  },
+  "capri_data/sources/raw/capri/results/sim_ini_21730/n2oregio.parquet": {
+   "description": "sim_ini_21730's N2OREGIO (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/N2OREGIO), kept by tools/build/build_crop_residue_use_2030.py --download: CAPRI's shares of the crop residues burned, used for fuel and fed (envind/gascoeff.gms l. 321-343)",
+   "kind": "coefficients",
+   "rows": 30,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "source-extract"
+   }
   },
   "capri_data/sources/raw/capri/results/sim_ini_21730/necr_items.parquet": {
    "description": "sim_ini_21730's DATA(RU, \"NECR\", col, \"Y\") of the regional units (the reference export): the level, the output OCRO per ha and the level's split by use (LEVL_1 the area for fuel bioenergy, LEVL_2 the rest); written and read back by tools/build/build_necr_2030.py",

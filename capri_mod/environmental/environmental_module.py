@@ -401,8 +401,7 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
 
         # GHG
         mint = dict(getattr(supply_result, "n_intensity", {}) or {})
-        ghg = self.compute_ghg(acts, region, mint)
-        ghg_total = sum(ghg.values())
+        ghg = self.compute_ghg(acts, region)
 
         # CAPRI's in-solve yield factors (the technology mix, the pesticide module's v_yldPestFac: SupplyResult.
         # insolve_yield, {crop: {"tf", "ned"}}) multiply the crops' removal, residues, fixation and need as CAPRI's rows do
@@ -476,7 +475,7 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
                        "n_manure_excretion", "n_manure_net_export"):
                 if _k in nb and _k in _nb_k:
                     nb[_k] = float(nb[_k]) + float(_nb_k[_k]) - float(_nb_0[_k])
-            _g_k = self.compute_ghg(_acts_k, region, mint)
+            _g_k = self.compute_ghg(_acts_k, region)
             if "N2O_MAN" in ghg:
                 ghg["N2O_MAN"] += float(_g_k.get("N2O_MAN", 0.0)) - float(ghg["N2O_MAN"])
         # the CAPRI cattle activities' own manure CH4 (supply.cattle_member_terms; the members' composition)
@@ -590,8 +589,9 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
         if "N2O_SOIL" in ghg:
             ghg["N2O_SOIL"] = _n2o.GWPN2OSYN_(max(0.0, float(nb.get("n_mineral_input", 0.0))) / 1000.0,
                                               _dn[0], _dn[1], GWP_N2O)
+        # (x the member state's residues returned to the soil, CAPRI's 1 - N2OREGIO's burned, fuel and feed shares)
         ghg["N2O_CRO"] = _n2o.GWPN2OCRO_(max(0.0, float(nb.get("n_crop_residues", 0.0) or 0.0)) / 1000.0,
-                                         EF_SOIL_N2O_DIRECT, GWP_N2O)
+                                         EF_SOIL_N2O_DIRECT, GWP_N2O, self._residue_regio(region))
         # CAPRI's N2O of the crops' biological fixation as its accounts report it (envind/gases.gms l. 600-616,
         # EMISCALC N2OFIX; the supply model's GWPN2OFIX_ l. 3743-3761 the same on DATA(crop, NITF)): out of the N2O
         # total GN2O (GWPN2O_ l. 3920-3941), so neither in GGWP nor in the emission tax's base; the accounts' crop

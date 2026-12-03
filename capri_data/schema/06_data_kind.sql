@@ -907,6 +907,8 @@ INSERT INTO data_kind VALUES
   ('capri_data/sources/raw/capri/dat/water/irrishare_p_irriShare.parquet', 'coefficients', 'by rule: CAPRI''s parameter tables (abatement, environment, fertiliser, policy)'),
   ('capri_data/sources/raw/capri/results/sim_ini_21730/straw_items.parquet', 'coefficients', 'by file: CAPRI''s 2030 straw data (sim_ini_21730)'),
   ('capri_data/baselines/capri_greendeal_ref/1730/feed/straw_balance_2030.csv', 'coefficients', 'by file: CAPRI''s 2030 straw balance (sim_ini_21730)'),
+  ('capri_data/sources/raw/capri/results/sim_ini_21730/n2oregio.parquet', 'coefficients', 'by file: CAPRI''s residue use shares N2OREGIO (sim_ini_21730)'),
+  ('capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residue_use_2030.csv', 'coefficients', 'by file: CAPRI''s residue use shares N2OREGIO (sim_ini_21730)'),
   ('capri_data/sources/raw/capri/dat/water/irrigation_inputs_2017.parquet', 'coefficients', 'by file: CAPRI''s water database inputs (FSS irrigated shares, CAPREG''s areas, mappings)'),
   ('capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_cap_premium_2030.csv', 'coefficients', 'by file: policy instruments on the path to 2030'),
   ('capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_livestock_premium_2030.csv', 'coefficients', 'by file: policy instruments on the path to 2030'),

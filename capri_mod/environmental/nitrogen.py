@@ -964,7 +964,8 @@ class NitrogenBlock:
         # CAPRI's nminInputSh_ and nmanInputSh_ (n_surplus.py): the mineral N kept and the manure applied over the N input
         nmin_kept = M * (1.0 - nf["GasRunTot"])
         den = _ns.nminInputSh_den(nmin_kept, man_net, float(nb.get("n_crop_residues", 0.0) or 0.0)
-                                  + float(nb.get("n_deposition", 0.0) or 0.0), nf["N2O"])
+                                  + float(nb.get("n_deposition", 0.0) or 0.0), nf["N2O"],
+                                  float(nb.get("n_fixation_catch_crops", 0.0) or 0.0))
         nmin_sh = _ns.nminInputSh_(nmin_kept, den)
         nman_sh = _ns.nmanInputSh_(man_net, den)
 

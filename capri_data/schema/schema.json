@@ -25878,6 +25878,81 @@
     "tests": []
    }
   },
+  "env_crop_residue_use_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residue_use_2030.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's shares of the crop residues burned (CRBU), used for fuel (CRFU) and fed (CRFE) per member state or region, N2OREGIO of sim_ini_21730 (envind/gascoeff.gms l. 321-343), 0 where N2OREGIO holds none; the residues' N2O x (1 - CRBU - CRFU - CRFE) (GWPN2OCRO_; KNOWN_ISSUES K189; tools/build/build_crop_residue_use_2030.py)",
+   "columns": [
+    {
+     "name": "ms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "crbu",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "crfu",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "crfe",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "ms"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "((crbu >= 0) AND (crbu <= 1))",
+    "((crfu >= 0) AND (crfu <= 1))",
+    "((crfe >= 0) AND (crfe <= 1))"
+   ],
+   "units": [
+    {
+     "item": "crbu",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the crop residues"
+    },
+    {
+     "item": "crfe",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the crop residues"
+    },
+    {
+     "item": "crfu",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the crop residues"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_crop_residue_use_2030",
+    "sources": "$EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/data/loaders.py"
+    ],
+    "builders": [],
+    "checks": [],
+    "tests": [
+     "capri_mod/tests/test_crop_residue_use.py"
+    ]
+   }
+  },
   "env_crop_residues": {
    "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residues_2030.csv",
    "declared_in": "17_environment.sql",
@@ -48570,6 +48645,7 @@
      "build_cover_crops",
      "build_crop_cost_shares",
      "build_crop_economics_2017",
+     "build_crop_residue_use_2030",
      "build_crushing_parameters",
      "build_dairy_intensity",
      "build_dairy_processing",
@@ -48654,6 +48730,7 @@
     "tests": [
      "capri_mod/tests/test_bps.py",
      "capri_mod/tests/test_capri.py",
+     "capri_mod/tests/test_crop_residue_use.py",
      "capri_mod/tests/test_data_schema.py",
      "capri_mod/tests/test_declared.py",
      "capri_mod/tests/test_lulucf_parameters.py",
@@ -63503,6 +63580,61 @@
     "model": [],
     "builders": [
      "build_supplement_effects"
+    ],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "src_sim_ini_21730_n2oregio": {
+   "file": "capri_data/sources/raw/capri/results/sim_ini_21730/n2oregio.parquet",
+   "declared_in": "34_sources_csv.sql",
+   "layout": [],
+   "comment": "sim_ini_21730's N2OREGIO (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/N2OREGIO), kept by tools/build/build_crop_residue_use_2030.py --download: CAPRI's shares of the crop residues burned, used for fuel and fed (envind/gascoeff.gms l. 321-343)",
+   "columns": [
+    {
+     "name": "ms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "item",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "ms",
+    "item"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "(item IN ('CRBU', 'CRFU', 'CRFE'))"
+   ],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the crop residues"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": null,
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [
+     "build_crop_residue_use_2030"
     ],
     "checks": [],
     "tests": []
@@ -79094,11 +79226,11 @@
   }
  ],
  "code_data": {
-  "capri/keep": 1177,
+  "capri/keep": 1178,
   "capri-mod/check": 2,
   "capri-mod/keep": 1,
   "literature/keep": 11,
-  "numerical/keep": 43,
+  "numerical/keep": 44,
   "physical/keep": 18,
   "technical/keep": 43
  },

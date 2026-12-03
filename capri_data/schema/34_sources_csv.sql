@@ -467,3 +467,14 @@ CREATE TABLE src_no_mirror_reduccontrolstrategies (
 COMMENT ON TABLE src_no_mirror_reduccontrolstrategies IS 'CAPRI''s p_NO_ReducControlStrategies of dat/miterra/mirror_non_changeable_parameters_norway.gdx: Norway''s MITERRA data, copied to NO000000 by envind/ammo.gms l. 252-343 (tools/build/extract_capri_dat.py; applied by tools/build/build_ammonia_tech_inputs.py).';
 INSERT INTO value_units VALUES
   ('src_no_mirror_reduccontrolstrategies', 'value', NULL, 'open', 'as CAPRI''s ReducControlStrategies');
+
+-- file: capri_data/sources/raw/capri/results/sim_ini_21730/n2oregio.parquet
+CREATE TABLE src_sim_ini_21730_n2oregio (
+    ms VARCHAR NOT NULL,
+    item VARCHAR NOT NULL CHECK (item IN ('CRBU', 'CRFU', 'CRFE')),
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (ms, item)
+);
+COMMENT ON TABLE src_sim_ini_21730_n2oregio IS 'sim_ini_21730''s N2OREGIO (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/N2OREGIO), kept by tools/build/build_crop_residue_use_2030.py --download: CAPRI''s shares of the crop residues burned, used for fuel and fed (envind/gascoeff.gms l. 321-343)';
+INSERT INTO value_units VALUES
+  ('src_sim_ini_21730_n2oregio', 'value', NULL, 'open', 'a share (0-1) of the crop residues');

@@ -71,6 +71,7 @@ _FILE_CATEGORY = {
     "n_deposition_regional.csv": "environment",
     "manure_trade_2030.csv": "environment",
     "manure_housing_losses_2030.csv": "environment",
+    "crop_residue_use_2030.csv": "environment",
     "fertiliser_substitution_2030.csv": "environment",
     "livestock_manure_n_coef.csv": "environment", "livestock_manure_n_coef_2030.csv": "environment",
     "livestock_n_export_coef.csv": "environment",
@@ -808,6 +809,9 @@ def load_all_data(data_dir: Optional[Path] = None, validate: bool = False,
         # manure N lost in housing and storage per kg excreted, by region and animal, CAPRI 2030 reference
         # ((GASANI + RUNANI) / MANN; fertDistExcr_ distributes what is left; tools/build/build_manure_losses.py)
         "manure_housing_losses": _load_optional_csv(data_dir, "manure_housing_losses_2030.csv"),
+        # CAPRI's shares of the crop residues burned, used for fuel and fed, per member state (N2OREGIO; the residues'
+        # N2O x (1 - CRBU - CRFU - CRFE); tools/build/build_crop_residue_use_2030.py)
+        "crop_residue_use": _load_optional_csv(data_dir, "crop_residue_use_2030.csv"),
         # manure availability and mineral efficiency per region (CAPRI allocation)
         "fertiliser_substitution": _load_optional_csv(data_dir, "fertiliser_substitution_2030.csv"),
         # manure N per head: CAPRI 2017 regional totals / this model's herds

@@ -2091,7 +2091,7 @@ Departures from CAPRI: stated for the block in the module's docstring ([capri_mo
 <a id="e95"></a>
 ## GWPN2OCRO_ (l. 3718-3740)
 
-CAPRI-MOD: `capri_mod/supply/equations/supply_model/n2o.py`, `GWPN2OCRO_`: GWPN2OCRO_(r) (l. 3718-3740) in CO2-eq: the residues' N (kt; the accounts' n_crop_residues, or the catch crops' BioFix) x EF1A x 44/28 x GWP(N2O).
+CAPRI-MOD: `capri_mod/supply/equations/supply_model/n2o.py`, `GWPN2OCRO_`: GWPN2OCRO_(r) (l. 3718-3740) in CO2-eq: the residues' N (kt; the accounts' n_crop_residues, or the catch crops' BioFix) x regio x EF1A x 44/28 x GWP(N2O), regio the member state's residues returned to the soil, 1 - N2OREGIO(CRBU) - N2OREGIO(CRFU) - N2OREGIO(CRFE) (N2OREGIO_factor), on the crops' residues only (1 for the catch crops' term).
 
 ```gams
 GWPN2OCRO_(RUNR)  ..
@@ -2968,7 +2968,7 @@ The departures the modules' docstrings state for their blocks, for the entries a
 <a id="m-capri-mod-supply-equations-supply-model-air-water-py"></a>
 ### capri_mod/supply/equations/supply_model/air_water.py
 
-Departures from CAPRI: the manure NH3 takes CAPRI's 2030 shares, the stages summed, the options' effects added afterwards (environmental_module.py: the N the ammonia options keep, the inhibitor on manure), without the lowNFeed, genet_eff and genet_yld factors on MANN; the mineral NH3 share is CAPRI's 2030 ratio, rescaled by the fertiliser options' factor (fert_side_factors); NO3RUN_'s manure term is the surface runoff (CAPRI: RunTot, the housing runoff included; the model's housing runoff is in the manure N2O factors, n2o.py GWPN2OMAN_); NO3LEA_ is computed by source, as CAPRI's accounts allocate it to the crops (envind/gases.gms l. 696-745), not as CAPRI's v_nutSurSoiKt x v_nitrBalance(Leach) (e = EXPPRD / IMPORT of CAPRI's 2030 reference).
+Departures from CAPRI: with environment.manure_n_form "cascade" (the default) the manure NH3 of every stage is CAPRI's loss cascade at the solution (NH3MAN_ on v_emiLoss; environmental_module.py), the genetics columns' manure N (genet_eff, genet_yld: genetics_shift) and the splits' as manure-equivalent heads (the low-N feed's factor on MANN in the accounts to check, KNOWN_ISSUES K189); in the other form CAPRI's 2030 shares, the stages summed, the options' effects added afterwards (the N the ammonia options keep, the inhibitor on manure); the mineral NH3 share is CAPRI's 2030 ratio, rescaled by the fertiliser options' factor (fert_side_factors); NO3RUN_'s manure term is the surface runoff (CAPRI: RunTot, the housing runoff included; the model's housing runoff is in the manure N2O factors, n2o.py GWPN2OMAN_); NO3LEA_ is computed by source, as CAPRI's accounts allocate it to the crops (envind/gases.gms l. 696-745), not as CAPRI's v_nutSurSoiKt x v_nitrBalance(Leach) (e = EXPPRD / IMPORT of CAPRI's 2030 reference).
 
 <a id="m-capri-mod-supply-equations-supply-model-feeding-py"></a>
 ### capri_mod/supply/equations/supply_model/feeding.py
@@ -2978,7 +2978,7 @@ Departures from CAPRI: the feeds outside feed/ration.py's FEED_ELAS are held at 
 <a id="m-capri-mod-supply-equations-supply-model-gwp-py"></a>
 ### capri_mod/supply/equations/supply_model/gwp.py
 
-Departures from CAPRI: one liming coefficient per ha for every crop (CAPRI: EMISCALC(CO2LIM) per activity); the urea share is fixed (CAPRI: IniShare - v_Miti(UreaSubst), the urea substitution option not built, KNOWN_ISSUES K93); GWPTOT_ has no NETTRD (CAPRI's permits bought as a security device, priced at 10 x the tax). compute_ghg's own CO2UREA (on the crops' base mineral rates) is replaced in compute_indicators by GWPCO2UREA_ on the balance's mineral N.
+Departures from CAPRI: one liming coefficient per ha for every crop (CAPRI: EMISCALC(CO2LIM) per activity, which is the region's UAAR value for every crop in CAPRI's Green Deal step, so the same; KNOWN_ISSUES K189); CO2UREA in CAPRI's report form, the urea share less the share switched by the urea substitution (gases.gms l. 833-835, environmental/equations/gases.py EMISCALC_CO2UREA; environmental_module.py), where the supply model's row takes IniShare - v_Miti with IniShare 0 (envind/ammo_tech.gms l. 2353); neither enters GGWP (CAPRI's GCO2 is CO2LIM only); GWPTOT_ has no NETTRD (CAPRI's permits bought as a security device, priced at 10 x the tax). (compute_ghg's own CO2UREA, which compute_indicators replaced, was removed on 3 December 2026.)
 
 <a id="m-capri-mod-supply-equations-supply-model-inner-fert-py"></a>
 ### capri_mod/supply/equations/supply_model/inner_fert.py
@@ -2998,7 +2998,7 @@ Departures from CAPRI: the cattle's enteric CH4 from the feed mix follows CAPRI'
 <a id="m-capri-mod-supply-equations-supply-model-n2o-py"></a>
 ### capri_mod/supply/equations/supply_model/n2o.py
 
-Departures from CAPRI: the manure stages are summed on one item (N2O_MAN) with CAPRI's 2017 shares, the options' effects applied to it afterwards (environmental_module.py: the cascade's housing and application multipliers, the inhibitor on manure), without the lowNFeed, genet_eff and genet_yld factors on MANN; GWPN2OAMM_'s manure term takes NH3 only (CAPRI: NH3 + NOx of each stage); GWPN2OSYN_ and GWPN2OAMM_'s mineral term are one line, rescaled by the fertiliser options' factors (fert_side_factors); GWPN2OCRO_'s residues are the N balance's CRESID (CAPRI: MANN - AtmDep - Mineralis, less the burned, fuel and feed shares N2OREGIO); compute_ghg's own soil N2O (IPCC's EF1 and EF4 x FracGASF on the crops' base mineral rates) is replaced in compute_indicators by GWPN2OSYN_ on the balance's mineral N.
+Departures from CAPRI: with environment.manure_n_form "cascade" (the default since 30 November 2026) the manure stages are CAPRI's loss cascade at the solution's option shares (environmental/nox.py manure_cascade_shares), the genetics columns' manure N (genet_eff, genet_yld: genetics_shift) and the splits' as manure-equivalent heads (the low-N feed's factor on MANN in the accounts to check, KNOWN_ISSUES K189), and GWPN2OAMM_'s manure term in the GWP rows NH3 + NOx of each stage (CAPRI's); in the other form the stages are summed on one item (N2O_MAN) with CAPRI's 2017 shares and the options' effects applied afterwards, NH3 only in GWPN2OAMM_'s manure term. GWPN2OSYN_ and GWPN2OAMM_'s mineral term are one line, rescaled by the fertiliser options' factors (fert_side_factors); GWPN2OCRO_'s residues are the N balance's CRESID (CAPRI's MANN - AtmDep - Mineralis at its 2030 reference: the residue N2O of IR020000, FR630000, DK000000, DE210000 equal to its reported N2OCRO), with N2OREGIO's burned, fuel and feed shares taken out since 3 December 2026 (N2OREGIO_factor; KNOWN_ISSUES K189). (compute_ghg's own soil N2O, which compute_indicators replaced by GWPN2OSYN_ on the balance's mineral N, was removed on 3 December 2026.)
 
 <a id="m-capri-mod-supply-equations-supply-model-n-flow-py"></a>
 ### capri_mod/supply/equations/supply_model/n_flow.py

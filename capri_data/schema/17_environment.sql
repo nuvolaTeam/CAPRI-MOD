@@ -319,6 +319,19 @@ COMMENT ON TABLE env_luc_priors_2030 IS 'CAPRI''s simulation priors of the EU un
 INSERT INTO value_units VALUES
   ('env_luc_priors_2030', 'mode', 'U_1000ha', 'capri', 'CAPRI p_lucPrior mode: 1000 ha, per year for a change');
 
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residue_use_2030.csv
+CREATE TABLE env_crop_residue_use_2030 (
+    ms VARCHAR NOT NULL PRIMARY KEY,
+    crbu DOUBLE NOT NULL CHECK (crbu >= 0 AND crbu <= 1),
+    crfu DOUBLE NOT NULL CHECK (crfu >= 0 AND crfu <= 1),
+    crfe DOUBLE NOT NULL CHECK (crfe >= 0 AND crfe <= 1)
+);
+COMMENT ON TABLE env_crop_residue_use_2030 IS 'CAPRI''s shares of the crop residues burned (CRBU), used for fuel (CRFU) and fed (CRFE) per member state or region, N2OREGIO of sim_ini_21730 (envind/gascoeff.gms l. 321-343), 0 where N2OREGIO holds none; the residues'' N2O x (1 - CRBU - CRFU - CRFE) (GWPN2OCRO_; KNOWN_ISSUES K189; tools/build/build_crop_residue_use_2030.py)';
+INSERT INTO value_units VALUES
+  ('env_crop_residue_use_2030', 'crbu', NULL, 'open', 'a share (0-1) of the crop residues'),
+  ('env_crop_residue_use_2030', 'crfu', NULL, 'open', 'a share (0-1) of the crop residues'),
+  ('env_crop_residue_use_2030', 'crfe', NULL, 'open', 'a share (0-1) of the crop residues');
+
 -- file: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_housing_losses_2030.csv
 CREATE TABLE env_manure_housing_losses_2030 (
     region VARCHAR NOT NULL,

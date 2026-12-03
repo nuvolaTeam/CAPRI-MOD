@@ -5577,6 +5577,27 @@
    ]
   },
   {
+   "task": "build_crop_residue_use_2030",
+   "builder": "build_crop_residue_use_2030",
+   "args": [],
+   "inputs": [
+    "capri_data/codes/regional_units.csv",
+    "capri_data/sources/raw/capri/results/sim_ini_21730/n2oregio.parquet"
+   ],
+   "code": [
+    "capri_mod/__init__.py",
+    "capri_mod/csvio.py",
+    "capri_mod/run_manifest.py",
+    "capri_mod/tableio.py",
+    "tools/build/build_crop_residue_use_2030.py",
+    "tools/lib/_sources_io.py"
+   ],
+   "external": [],
+   "outputs": [
+    "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residue_use_2030.csv"
+   ]
+  },
+  {
    "task": "build_sugar_processing",
    "builder": "build_sugar_processing",
    "args": [],

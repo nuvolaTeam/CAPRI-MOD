@@ -7,7 +7,7 @@ module once environmental_module is loaded (capri_mod.utils.mixins.inject_names)
 from __future__ import annotations
 from capri_mod import statekit as _est
 from capri_mod.params import param
-from capri_mod.units import M_N2O, M_N2O_N, M_CO2, M_UREA_N   # the state objects' helpers
+from capri_mod.units import M_N2O, M_N2O_N   # the state objects' helpers
 
 
 class GHGBlock:
@@ -25,6 +25,22 @@ class GHGBlock:
                 r = t.loc[[region]]
                 c[region] = dict(zip(r["animal"], r["loss_share"].astype(float)))
         return c[region]
+
+    def _residue_regio(self, region: str) -> float:
+        """The share of the crops' residues returned to the soil in the region's member state, CAPRI's 1 - N2OREGIO(CRBU)
+        - N2OREGIO(CRFU) - N2OREGIO(CRFE) (supply_model/n2o.py N2OREGIO_factor; crop_residue_use_2030.csv,
+        tools/build/build_crop_residue_use_2030.py). Raises where the data or the member state is missing (KNOWN_ISSUES
+        K189)."""
+        from capri_mod.data.definitions import capri_ms
+        from capri_mod.supply.equations.supply_model.n2o import N2OREGIO_factor
+        t = self.data.get("crop_residue_use") if hasattr(self, "data") else None
+        if t is None:
+            raise RuntimeError("no CAPRI crop residue use shares (crop_residue_use_2030.csv)")
+        ms = capri_ms(region)
+        if ms not in t.index:
+            raise RuntimeError(f"crop_residue_use_2030.csv: no row for {ms} ({region})")
+        r = t.loc[ms]
+        return N2OREGIO_factor(float(r["crbu"]), float(r["crfu"]), float(r["crfe"]))
 
     def _n_excretion(self, region: str, animal: str) -> float:
         cache = _est.setdefault(self.par, "nexc_cache", {})
@@ -93,7 +109,6 @@ class GHGBlock:
         self,
         activities: pd.Series,   # activity levels (1000 ha / 1000 heads)
         region: str,
-        n_intensity: Optional[Dict[str, float]] = None,
     ) -> Dict[str, float]:
         """
         Compute GHG emissions (kt CO2-eq) for a region (the grassland activities GRAE and GRAI each with its own
@@ -162,35 +177,20 @@ class GHGBlock:
         ghg["CH4_RIC"] += _ch4m.GWPCH4RIC_(float(activities.get("PARI", 0.0) or 0.0), param("EF_CH4_RICE"),
                                            1.0) * GWP_CH4
 
-        # 3. Agricultural soils (N2O)
-        # N applied to soils = mineral fertiliser + organic (from manure) + fixation
-        total_n_applied = 0.0
-        for crop in CROPS:
-            area = activities.get(crop, 0.0)
-            n_rate = self._base_mineral_rate(region, crop) if area > 0 else 0.0
-            # fertiliser per ha follows the crop's N intensity (1 = base)
-            n_rate = n_rate * float((n_intensity or {}).get(crop, 1.0))
-            total_n_applied += area * n_rate / 1e3   # 1000 ha x kg/ha = t; /1e3 -> kt N
-            # (was /1e6: soil N2O, liming and urea CO2 came out in Mt while every other gas is in kt,
-            # so the GHG total left them out - 83 kt of soil N2O in the EU instead of 83 Mt)
-
-        # Direct N2O from soils
-        n2o_soil_n = total_n_applied * EF_SOIL_N2O_DIRECT
-        ghg["N2O_SOIL"] += (n2o_soil_n * M_N2O / M_N2O_N) * GWP_N2O
-
-        # Indirect N2O (volatilisation path)
-        n2o_indirect_n = total_n_applied * param("FRAC_GASF") * EF_SOIL_N2O_INDIRECT
-        ghg["N2O_SOIL"] += (n2o_indirect_n * M_N2O / M_N2O_N) * GWP_N2O
+        # 3. Agricultural soils (N2O): CAPRI's N2OSYN (GWPN2OSYN_) on the N balance's mineral N, written by
+        # compute_indicators (environmental_module.py) with the region's MITERRA loss fractions; this method's own soil N2O
+        # (IPCC's EF1 and EF4 x FRAC_GASF on the crops' base mineral rates), which compute_indicators replaced, removed
+        # 3 December 2026 (KNOWN_ISSUES K189: dead in the indicators' path); N2O_SOIL stays 0 here
 
         # 4. Liming (CO2): CAPRI's coefficient per ha of every crop activity, grassland and fallow included
         # (gases.gms (16): the region's UAAR CO2LIM, kg CO2/ha; tools/build/build_ghg_coefs_2017.py)
-        lim, urea_share = self._co2_coefs(region)
+        lim = self._co2_coefs(region)[0]
         from capri_mod.supply.equations.supply_model.gwp import GWPCO2LIM_
         ghg["CO2_LIME"] = GWPCO2LIM_(sum(activities.get(c, 0.0) for c in CROPS), lim)     # 1000 ha x kg/ha -> kt CO2
 
-        # 5. Urea (CO2): mineral N x the member state's urea share x 44/28 (gases.gms (17)); compute_indicators
-        # applies it to the balance's mineral N, as soil N2O
-        ghg["CO2_UREA"] = total_n_applied * urea_share * M_CO2 / M_UREA_N
+        # 5. Urea (CO2): CAPRI's CO2UREA (GWPCO2UREA_, gases.gms (17) with the urea substitution) on the balance's
+        # mineral N, written by compute_indicators; this method's own (on the base mineral rates) removed 3 December 2026
+        # (K189); CO2_UREA stays 0 here
 
         return ghg
 
