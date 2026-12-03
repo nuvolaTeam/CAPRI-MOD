@@ -331,7 +331,7 @@ def _animal_products_t(region, data, lev, split=None) -> pd.DataFrame:
     I2c): DataFrame activity, item (CAPRI's output), GROF (1000 t): the run's outputs per head (data
     "livestock_output_by_product_coef", t; CAPRI's 2030 at the 2030 market year, projection_module
     SUPBAL_outputsPerHead_Y) x level, with the split columns' products per head moved x their level (split: income_parts'
-    MGVA_split, DEP-9's E3: the market's SupplyResult.output_shift but the genetics options'). Empty without the
+    MGVA_split, DEP-9's E3: the split columns' terms of SupplyResult.production but the genetics options'). Empty without the
     table."""
     t = data.get("livestock_output_by_product_coef") if hasattr(data, "get") else None
     g = {}

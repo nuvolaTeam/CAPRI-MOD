@@ -263,7 +263,7 @@ def _reconcile_grass_yield_units(yields: pd.DataFrame, data_dir=None) -> pd.Data
 
     It is done here rather than in each consumer because the raw value has
     already caused the same defect FIVE times, in the nitrogen balance, the
-    fertiliser module, the income module, `gross_output` and net revenues. Each
+    fertiliser module, the income module, the output (SUPBAL_'s production) and net revenues. Each
     was patched where it surfaced, which fixed the symptom and left the cause:
     every consumer of `yields` was converting independently, and any new
     consumer inherited the bug by default. The failures were severe — grass
@@ -613,12 +613,6 @@ def load_all_data(data_dir: Optional[Path] = None, validate: bool = False,
         "producer_prices": load_producer_prices(data_dir),
         "producer_prices_regional": load_regional_producer_prices(data_dir),
         "cap_premium": load_cap_premium(data_dir),
-        # Marketed final-product output per head for livestock (kt per 1000
-        # head). Built from CAPRI capreg DATA2 by
-        # tools/build/build_livestock_output_coef.py; absent -> livestock gross
-        # output is reported as NaN rather than from YILD.
-        "livestock_output_coef": _load_optional_csv(
-            data_dir, "livestock_output_coef.csv"),
         # Mineral nitrogen applied per hectare, by region and crop, from
         # CAPRI's NMIN. Regional rates matter: German grassland gets 44 kg N/ha
         # of mineral nitrogen where the EU average is far lower, and a single
@@ -739,8 +733,9 @@ def load_all_data(data_dir: Optional[Path] = None, validate: bool = False,
         # the same by product, columns 'ACT.MARKET' (EUR per head): what each market price moves
         "livestock_product_value_by_market_coef": _load_optional_csv(
             data_dir, "livestock_product_value_by_market_coef.csv"),
-        # livestock output by CAPRI final product, 'ACT.PRODUCT' (kt per 1000 head; sums to
-        # livestock_output_coef): the market bridge splits each animal's output into its products
+        # livestock output by CAPRI final product, 'ACT.PRODUCT' (kt per 1000 head; CAPRI capreg DATA2's products per
+        # head, tools/build/build_livestock_output_coef.py and build_livestock_products.py): SUPBAL_'s output per
+        # product (SupplyResult.production); an animal without them has its output NaN, not level x YILD
         "livestock_output_by_product_coef": _load_optional_csv(data_dir, "livestock_output_by_product_coef.csv"),
         # CAPRI's 2030 final-product output per model head, the same layout: CAPRI's 2030 production over the model's
         # 2030 base heads (tools/build/build_livestock_output_2030.py, register DEP-13 step 2), for the 2030 market year

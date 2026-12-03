@@ -220,11 +220,11 @@ def pest_yield_coefficients(res, diff) -> dict:
     if str(_settings().get("supply.pest_disagg")) == "none":
         return {}
     isf = dict(getattr(res, "insolve_yield", None) or {})
-    acts, go = res.activities, res.gross_output
+    acts, go = res.activities, dict(getattr(res, "production", None) or {})
     out = {}
     for a, f in isf.items():
         X = float(acts.get(a, 0.0) or 0.0)
-        if not X > 1e-6 or a not in go.index:
+        if not X > 1e-6 or f"{a}.{a}" not in go:
             continue
         tf0 = float(f["tf"])
 
@@ -232,8 +232,8 @@ def pest_yield_coefficients(res, diff) -> dict:
             d = {k: dict(v) for k, v in isf.items()}
             d[a]["tf"] = tf0 + h_
             r1.insolve_yield = d
-            g1 = go.copy()
-            g1[a] = float(go[a]) * (1.0 + tf0 + h_) / (1.0 + tf0)
-            r1.gross_output = g1
+            g1 = dict(go)
+            g1[f"{a}.{a}"] = float(go[f"{a}.{a}"]) * (1.0 + tf0 + h_) / (1.0 + tf0)
+            r1.production = g1
         out[a] = diff(m, 0.01) / X
     return out

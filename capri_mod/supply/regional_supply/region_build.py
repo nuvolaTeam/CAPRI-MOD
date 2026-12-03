@@ -308,10 +308,6 @@ class RegionBuildBlock:
             cap_payments=d["cap_payments"].loc[region]
                          if region in d["cap_payments"].index
                          else pd.Series(dtype=float),
-            livestock_output_coef=(
-                d["livestock_output_coef"].loc[region]
-                if d.get("livestock_output_coef") is not None
-                and region in d["livestock_output_coef"].index else None),
             livestock_output_by_product=(
                 d["livestock_output_by_product_coef"].loc[region]
                 if d.get("livestock_output_by_product_coef") is not None

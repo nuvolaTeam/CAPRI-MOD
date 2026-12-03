@@ -3659,7 +3659,7 @@
    "domain": "supply",
    "status": "live",
    "rows": 250,
-   "columns": 51,
+   "columns": 53,
    "units": "to be established (value_units: open)",
    "read_by_model": [
     "capri_mod/data/loaders.py"
@@ -3824,7 +3824,7 @@
    "kind": "coefficients",
    "vintage": "2017",
    "domain": "supply",
-   "status": "live",
+   "status": "live (builder input)",
    "rows": 250,
    "columns": 12,
    "units": "to be established (value_units: open)",
@@ -3835,7 +3835,7 @@
     "nature": "capri",
     "builder": "build_livestock_output_coef"
    },
-   "catalogue_note": "Marketed product per head: CAPRI's COMI/BEEF/PORK/POUM/EGGS/SGMT/SGMI over elementary activities, divided by this model's head count. Replaces YILD for livestock, which for breeding and suckler activities is not a marketed product. | Rebuilt 2026-10 with the corrected NUTS correspondence (73 regions now regional CAPRI values). | Norway's pig cells rebuilt 21 October 2026 (tools/build/build_norway_pigs.py --rebuild) (not re-checked)"
+   "catalogue_note": "Marketed product per head: CAPRI's COMI/BEEF/PORK/POUM/EGGS/SGMT/SGMI over elementary activities, divided by this model's head count. Replaces YILD for livestock, which for breeding and suckler activities is not a marketed product. Since 3 December 2026 (the sets plan's S5b) the model reads the products per head (livestock_output_by_product_coef.csv, which tools/build/build_livestock_products.py splits from this file), not this total. | Rebuilt 2026-10 with the corrected NUTS correspondence (73 regions now regional CAPRI values). | Norway's pig cells rebuilt 21 October 2026 (tools/build/build_norway_pigs.py --rebuild) (not re-checked)"
   },
   "capri_data/2017/supply/livestock_output_value_coef.csv": {
    "description": "CAPRI's output value per model head (tools/build/build_livestock_output_coef.py)",
@@ -8279,7 +8279,7 @@
   "capri_data/codes/results_items.csv": {
    "description": "The items of the long results table (capri_mod/io_results.py) and their CAPRI codes in DATAOUT's cols and rows (\"*\": the model's own coordinate translated, \"act\": the activity's code in rows, \"=\": the row is CAPRI's code itself; applies_to: the activities or products the mapping holds for, empty for all; empty codes: no CAPRI item or not determined)",
    "kind": "structure",
-   "rows": 317,
+   "rows": 319,
    "columns": 8,
    "read_by_model": [
     "capri_mod/io_results.py"

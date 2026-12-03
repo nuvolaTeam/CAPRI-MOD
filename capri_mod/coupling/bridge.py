@@ -11,52 +11,32 @@ from capri_mod.coupling.equations.simu_calibration_to_supply import p_itemsInIte
 
 
 class BridgeBlock:
-    def _livestock_products_by_country(self, supply_results):
-        """Livestock market supply by country (1000 t): each region's animal output split into CAPRI's
-        final products at the region's own product composition (livestock_output_by_product_coef) -
-        dairy cows into milk and cull-cow beef, sheep and goats into meat and milk, laying hens into eggs
-        and poultry meat. The herd's output is split at the base composition per head; the intensity splits'
-        and the cattle genomics' change of the output (SupplyResult.output_shift, by product: the dairy
-        split's milk and cull-cow beef, DEP-9's gap G5) goes to its own product (before 1 December 2026 it
-        was split at the base composition too)."""
-        coef = self.data.get("livestock_output_by_product_coef") if isinstance(self.data, dict) else None
-        if coef is None or not supply_results:
+    def _livestock_products_by_country(self, supply_agg):
+        """Livestock market supply by country (1000 t) from SUPBAL_'s output per activity and product (the regions'
+        SupplyResult.production aggregated by aggregate_supply, columns "ACT.PRODUCT"): each final product of the
+        animals summed into its market (LIVESTOCK_PRODUCT_MARKET: cow and sheep and goat milk into raw milk, poultry
+        meat POUM into POUL), the split columns' terms already in each product (regional_supply/solve.py). Until 3
+        December 2026 (the sets plan's S5b) each animal's gross output was split into products at the base
+        composition per head, the split columns' change added to its own product (SupplyResult.output_shift): the same
+        numbers. None without any animal product."""
+        if supply_agg is None or not len(supply_agg.columns):
             return None
-        from collections import defaultdict as _dd
-        from capri_mod.data.definitions import REGION_TO_COUNTRY
-        cols = {}
-        for c in coef.columns:
-            a, p = c.split(".", 1)
-            if p in self.LIVESTOCK_PRODUCT_MARKET:
-                cols.setdefault(a, []).append((c, self.LIVESTOCK_PRODUCT_MARKET[p]))
-        rows = _dd(lambda: _dd(float))
-        for r, res in supply_results.items():
-            go = getattr(res, "gross_output", None)
-            if go is None or r not in coef.index:
-                continue
-            key = REGION_TO_COUNTRY.get(r, r)
-            sh = getattr(res, "output_shift", None) or {}
-            for a, parts in cols.items():
-                g = float(go.get(a, 0.0)) if a in go.index else 0.0
-                if not g == g or g == 0.0:
-                    continue
-                v = [(float(coef.at[r, c]) if pd.notna(coef.at[r, c]) else 0.0, m, float(sh.get(c, 0.0)))
-                     for c, m in parts]
-                tot = sum(x for x, _m, _d in v)
-                if tot > 0:
-                    # the herd's part at the base composition, the split columns' change by product
-                    # (SUPBAL_split_outputs)
-                    g0 = g - sum(d for _x, _m, d in v)
-                    for x, m, d in v:
-                        rows[key][m] += g0 * x / tot + d
-        return pd.DataFrame({k: dict(v) for k, v in rows.items()}).T.fillna(0.0) if rows else None
+        from capri_mod.data.definitions import ANIMALS
+        out = {}
+        for c in supply_agg.columns:
+            a, _, prod = str(c).partition(".")
+            m = self.LIVESTOCK_PRODUCT_MARKET.get(prod)
+            if a in ANIMALS and m is not None:
+                v = supply_agg[c].fillna(0.0)
+                out[m] = out[m] + v if m in out else v
+        return pd.DataFrame(out) if out else None
 
     def _bridge_supply_to_market(
         self,
         supply_agg: pd.DataFrame,
     ) -> pd.DataFrame:
         """
-        Map supply module activity gross outputs (crops/animals) to
+        Map the supply models' output per activity and product (SUPBAL_'s production, aggregate_supply) to
         market module commodity definitions.
 
         Some activities produce multiple commodities (e.g. oilseeds → oil + meal).
@@ -77,7 +57,7 @@ class BridgeBlock:
         # meat, milk and egg supply never moved with the herds: under
         # Farm-to-Fork pig supply fell ~10% while the pork price changed by
         # exactly 0.0% (CAPRI: +43%). Each product is the sum of the
-        # activities producing it, from their marketed gross output.
+        # activities producing it, from SUPBAL_'s output per product.
         # The model's own animal codes (definitions.ANIMALS): SCOW suckler cows,
         # HFRS heifers, PIGF a second pig activity, SHGM / SHGF sheep and goats. An
         # earlier version of this map used HEIF/SCOW/SOWS/SHEP/GOAT, which do not
@@ -91,24 +71,26 @@ class BridgeBlock:
             "SGMT": ("SHGM", "SHGF"),
         }
         # (Oil and cake supply now comes from crushing inside the market.)
-        _lsc = getattr(self.ev, "ls_by_country", None)
-        for mcomm, acts in livestock_maps.items():
-            present = [a for a in acts if a in supply_agg.columns]
+        _lsc = self._livestock_products_by_country(supply_agg)
+        for mcomm in livestock_maps:
             if _lsc is not None and mcomm in _lsc.columns and mcomm in market_supply.columns:
                 market_supply[mcomm] = _lsc[mcomm].reindex(market_supply.index).fillna(0.0)
-            elif present and mcomm in market_supply.columns:
-                market_supply[mcomm] = supply_agg[present].sum(axis=1)
+
+        def own(act):
+            """a crop's own product (SupplyResult.production's ACT.ACT)"""
+            return supply_agg[f"{act}.{act}"]
+        has = {str(c).partition(".")[0] for c in supply_agg.columns if str(c).partition(".")[2] == str(c).partition(".")[0]}
 
         for act, mcomm in direct_maps.items():
-            if act in supply_agg.columns and mcomm in market_supply.columns:
-                market_supply[mcomm] = supply_agg[act]
+            if act in has and mcomm in market_supply.columns:
+                market_supply[mcomm] = own(act)
         # wheat: CAPRI's market product is wheat (WHEA = soft + durum); durum's price follows it
         if "SWHE" in market_supply.columns:
-            market_supply["SWHE"] = sum(supply_agg[a] for a in ("SWHE", "DWHE") if a in supply_agg.columns)
+            market_supply["SWHE"] = sum(own(a) for a in ("SWHE", "DWHE") if a in has)
         # olives and paddy rice reach the market as CAPRI's olive oil and milled rice (processing_yields.csv)
         for act, mc in (("OLIV", "OLIV"), ("PARI", "PARI")):
-            if act in supply_agg.columns and mc in market_supply.columns:
-                market_supply[mc] = supply_agg[act] * pd.Series(
+            if act in has and mc in market_supply.columns:
+                market_supply[mc] = own(act) * pd.Series(
                     {r: self._processing_yield(r, act) for r in supply_agg.index}).reindex(supply_agg.index)
         # rye (RYEM) and oats (OATS) are markets of their own, as in CAPRI (arm/arm_sets.gms CERE_DEF)
 
@@ -122,26 +104,20 @@ class BridgeBlock:
         # instead of ~19 and ~10. Percentage changes survived the constant
         # factor, which is why it went unnoticed; the EU's weight in world
         # oilseed markets did not.
-        if "RAPE" in supply_agg.columns:
-            market_supply["RAPE"] = supply_agg["RAPE"]
-        if "SUNF" in supply_agg.columns:
-            market_supply["SUNF"] = supply_agg["SUNF"]
-        if "SOYA" in supply_agg.columns:
-            market_supply["SOYA"] = supply_agg["SOYA"]
+        for act in ("RAPE", "SUNF", "SOYA"):
+            if act in has:
+                market_supply[act] = own(act)
 
         # Sugar beet -> white sugar in the member state (CAPRI: MAPR(SUGA) = PRCY x PRCM(SUGB), 96% of the EU
         # harvest processed): sugar per tonne of beet harvested from CAPRI's 2030 reference, per member state
         # (tools/build/build_sugar_processing.py). Beet has no market of its own; its price follows the sugar price.
-        if "SUGB" in supply_agg.columns and "SUGR" in market_supply.columns:
-            market_supply["SUGR"] = supply_agg["SUGB"] * pd.Series(
+        if "SUGB" in has and "SUGR" in market_supply.columns:
+            market_supply["SUGR"] = own("SUGB") * pd.Series(
                 {r: self._sugar_per_beet(r) for r in supply_agg.index}).reindex(supply_agg.index)
 
-        # Dairy: DCOW gross output -> milk tonnes via a calibrated factor, then
-        # split into products with real FAO ratios. DCOW gross_output is already
-        # a (per-animal, non-tonne) unit, so a single calibrated factor maps it
-        # to base milk production; re-multiplying by a raw milk yield here would
-        # double-convert (it inflated milk ~1.3x and all dairy products with it).
-        if "DCOW" in supply_agg.columns:
+        # Dairy: raw milk from the cows' and the sheep and goats' milk (SUPBAL_'s COMI and SGMI), then the dairy
+        # products at CAPRI's member-state processing yields.
+        if "DCOW.COMI" in supply_agg.columns or "DCOW.DCOW" in supply_agg.columns:
             # raw milk = cow milk COMI + sheep and goat milk SGMI by CAPRI's product split of each
             # animal's output (livestock_output_by_product_coef); the old route took dairy-cow output
             # x 0.9575 and left sheep and goat milk in the sheep-meat market (that stand-in, never reached, removed
@@ -204,7 +180,8 @@ class BridgeBlock:
             for ctry in out.index:
                 ms = MS_OF_PREFIX.get(str(ctry)[:2])
                 f = tab.get((ms, x), 0.0)
-                gross = (float(supply_agg.at[ctry, raw[mc]]) if mc in raw and raw[mc] in supply_agg.columns
+                rc = f"{raw[mc]}.{raw[mc]}" if mc in raw else None
+                gross = (float(supply_agg.at[ctry, rc]) if rc is not None and rc in supply_agg.columns
                          else float(out.at[ctry, mc]))
                 if f == 0.0 and gross > 0.0:
                     left[(ctry, mc)] = gross
@@ -215,8 +192,8 @@ class BridgeBlock:
     def _excluded_base_supply(self, run_regions, non_eu: bool = False):
         """KNOWN_ISSUES K83: the base output of the EU's regional units not in a run on a subset of them, per country
         and market commodity (kt), through the same bridge as the supply models' output; None when the run has every
-        EU unit. A unit's base gross output from the run's data as the regional model computes it at its base levels
-        (crops: area x yield; animals: herd x CAPRI's output per head, livestock_output_coef). CAPRI switches whole
+        EU unit. A unit's base output from the run's data as the regional model computes it at its base levels
+        (crops: area x yield; animals: herd x CAPRI's products per head, livestock_output_by_product_coef). CAPRI switches whole
         countries off and keeps them in the market with their market supply functions (ProdNQ_; a country off leaves
         RMSSUP, capmod/create_sim_ini_gdx.gms l. 73); a subset here can cut through a member state, so the part outside
         the run is its units' own output (the model's departure, KNOWN_ISSUES K83)."""
@@ -241,26 +218,20 @@ class BridgeBlock:
             self.par.excluded_units = list(units)          # the feed bulks' base (coupling/feed.py) reads them too
             if not units:
                 return None
-        yld, an, oc = d.get("yields"), d.get("animal_numbers"), d.get("livestock_output_coef")
+        yld, an, bp = d.get("yields"), d.get("animal_numbers"), d.get("livestock_output_by_product_coef")
         res = {}
         for r in units:
-            go = {}
+            prod = {}
             for c in areas.columns:
                 y = float(yld.at[r, c]) if (yld is not None and c in yld.columns and pd.notna(yld.at[r, c])) else 0.0
-                go[c] = float(areas.at[r, c]) * y
-            if an is not None and oc is not None and r in oc.index:
-                for a in an.columns:
-                    if a in oc.columns and pd.notna(oc.at[r, a]):
-                        go[a] = float(an.at[r, a]) * float(oc.at[r, a])
-            res[r] = SimpleNamespace(gross_output=pd.Series(go, dtype=float))
-        agg = self.supply_module.aggregate_supply(res, by_country=True)
-        saved = getattr(self.ev, "ls_by_country", None)
-        try:
-            self.ev.ls_by_country = self._livestock_products_by_country(res)
-            out = self._bridge_supply_to_market(agg)
-        finally:
-            self.ev.ls_by_country = saved
-        return out
+                prod[f"{c}.{c}"] = float(areas.at[r, c]) * y
+            if an is not None and bp is not None and r in bp.index:
+                for col in bp.columns:
+                    a = str(col).split(".", 1)[0]
+                    if a in an.columns and pd.notna(bp.at[r, col]):
+                        prod[col] = float(an.at[r, a]) * float(bp.at[r, col])
+            res[r] = SimpleNamespace(production=prod)
+        return self._bridge_supply_to_market(self.supply_module.aggregate_supply(res, by_country=True))
 
     def _dairy_yield(self, region: str, product: str) -> float:
         """A dairy product's output less processing per tonne of raw milk (cow + sheep and goat) in the

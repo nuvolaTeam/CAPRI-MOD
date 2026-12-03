@@ -216,20 +216,15 @@ class SupplyModule(RegionBuildBlock, NBalancesBlock, RegionLoopBlock, ModuleStat
         results: Dict[str, SupplyResult],
         by_country: bool = False,
     ) -> pd.DataFrame:
-        """
-        Aggregate gross outputs across all regions (1000 t).
-
-        Returns DataFrame [region × activity] or [country × activity].
-        """
+        """SUPBAL_'s output per activity and product (SupplyResult.production) summed over the regions (1000 t):
+        a DataFrame [region or country x "ACT.PRODUCT"]."""
         from capri_mod.data.definitions import REGION_TO_COUNTRY
 
         rows = {}
         for region, res in results.items():
             key = REGION_TO_COUNTRY.get(region, region) if by_country else region
-            if key not in rows:
-                rows[key] = res.gross_output.copy()
-            else:
-                rows[key] = rows[key].add(res.gross_output, fill_value=0)
+            p = pd.Series(getattr(res, "production", None) or {}, dtype=float)
+            rows[key] = p.copy() if key not in rows else rows[key].add(p, fill_value=0)
 
         return pd.DataFrame(rows).T
 

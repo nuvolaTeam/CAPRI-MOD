@@ -229,13 +229,9 @@ class RegionData:
     # Optional: exogenous yield trend multipliers for projections
     yield_trend: Optional[pd.Series] = None
 
-    # Optional: marketed final-product output per head for livestock, in kt per
-    # 1000 head, built from CAPRI's COMI/BEEF/PORK/POUM/EGGS/SGMT/SGMI items by
-    # tools/build/build_livestock_output_coef.py. Used for gross_output in place of
-    # YILD, which for breeding and suckler activities is not a marketed product.
-    livestock_output_coef: Optional[pd.Series] = None
-    #: the same by CAPRI final product, 'ACT.PRODUCT' (livestock_output_by_product_coef; sums to
-    #: livestock_output_coef): the intensity splits' output change by product (DCOW's milk and cull-cow beef)
+    #: an animal's final products per head as CAPRI's rows, 'ACT.PRODUCT' (livestock_output_by_product_coef): SUPBAL_'s
+    #: output per product (SupplyResult.production), not YILD, which for breeding and suckler activities is not a
+    #: marketed product
     livestock_output_by_product: Optional[pd.Series] = None
 
     #: Market revenue per head for livestock, EUR/head, from CAPRI's MREV.
@@ -337,7 +333,11 @@ class SupplyResult:
     """Output of a regional supply module solve."""
     region_id: str
     activities: pd.Series          # optimal activity levels (1000 ha / heads)
-    gross_output: pd.Series        # 1000 t
+    #: SUPBAL_'s output side per activity and product, {"ACT.PRODUCT": 1000 t}: v_actLevl x DATA(r, act, OMS, "Y") x
+    #: the factors (supply_model.gms l. 4585-4595; regional_supply/solve.py): a crop's own product (ACT.ACT), an
+    #: animal's final products as CAPRI's rows (COMI, BEEF, PORK, POUM, EGGS, SGMT, SGMI) with the split columns' terms;
+    #: in place of the gross output per activity and its product split (the sets plan's S5b, 3 December 2026)
+    production: Dict[str, float]
     #: EUR 1000: the activities' margins x levels at the solve; the regional solve sets it to the region's income in
     #: CAPRI's form, income["MGVA"] (capri_mod/income/income_module.py income_parts)
     gross_margin: float

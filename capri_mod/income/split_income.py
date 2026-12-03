@@ -29,7 +29,7 @@ The feed is apart: the regional NLP feeds each member and the solved ration is t
 "capri", the default: SupplyResult.feed_lin has the animal); elsewhere ("toin") it is left out, as before E3. Its
 market products at the solve's prices: MILK, BEEF = drel_k(COMI), drel_k(BEEF) x the model animal's product value per
 head at the solution (RegionalSupplyModel.output_items), their quantities drel_k x the product per head
-(livestock_output_by_product, t; SUPBAL_split_outputs' terms, SupplyResult.output_shift).
+(livestock_output_by_product, t; SUPBAL_split_outputs' terms, in SupplyResult.production).
 
 Departures from CAPRI: the members' items are the model animal's per head times CAPRI's relative differences (the split
 tables' form, as the columns' rows), not each CAPRI activity's own values; they are CAPRI's where the model animal's are

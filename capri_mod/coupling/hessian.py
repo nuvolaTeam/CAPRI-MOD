@@ -141,7 +141,6 @@ class HessianBlock:
         yani_goods = sorted({g for rec in _yat().values() for g in rec})
 
         def bridged(res):
-            self.ev.ls_by_country = self._livestock_products_by_country(res)
             q_ = self._bridge_supply_to_market(sm.aggregate_supply(res, by_country=True)).fillna(0.0)
             if yani_goods:
                 yn = self._young_animal_net_by_country(res)
@@ -443,7 +442,6 @@ class HessianBlock:
         n_ver = len(getattr(sm.res, "hess_verify", None) or {})
         _st.pop(sm.res, "hess_fp", None)
         _st.pop(sm.res, "hess_verify", None)
-        self.ev.ls_by_country = self._livestock_products_by_country(supply_results)
         t = pd.DataFrame(rows, columns=["ms", "x", "y", "dq"])
         cdir.mkdir(parents=True, exist_ok=True)
         # written whole, then renamed: another process (parallel test workers, two runs) reads a complete file or none

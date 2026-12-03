@@ -100,6 +100,19 @@ def SUPBAL_fodder(width, use, crops):
     return row
 
 
+def SUPBAL_fodder_split(t_head, rel):
+    r"""SUPBAL_fodder's coefficient of a split column (1000 heads moved from the high to the low CAPRI activity of a
+    model animal) in a milk-for-feeding balance: the output side, -(t per head of the model animal) x rel, rel = (o_low -
+    o_high) / o_animal of CAPRI's DATA per head (dairy_intensity's dcomf_rel for DCOL and DCOH's COMF). With the members'
+    herds x_low = s X + z and x_high = (1 - s) X - z, x_low o_low + x_high o_high = X o_animal + z o_animal rel at the
+    base shares, as SUPBAL_split_outputs for the tradable outputs. CAPRI's GAMS: SUPBAL_fodder's docstring.
+
+    Departures from CAPRI: o_animal is the model animal's output per head (milk_for_feeding_2030.csv, CAPRI's DCOW per
+    head) and rel CAPRI's per head of its activities; the sum is CAPRI's where o_animal is the activities' average at
+    the base shares."""
+    return -float(t_head) * float(rel)
+
+
 def SUPBAL_fodder_rhs(row_base, x0, scale):
     r"""SUPBAL_fodder's right-hand side: the balance's gap at the base (the row at the base rations, row_base, at the
     base levels x0) + 1e-9 x the row's scale (a tolerance; not in CAPRI). CAPRI's GAMS: SUPBAL_fodder's docstring."""

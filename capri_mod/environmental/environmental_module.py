@@ -379,14 +379,15 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
         # uptake too. With base yields the accounts counted the fertiliser cut
         # but not the lost uptake, so the reported nitrogen surplus fell far more
         # than it did (Farm-to-Fork: -47.5% against the constraint's own cut).
-        # Realised yield = gross output / area, wherever both are positive.
+        # Realised yield = the crop's own product (SUPBAL_'s output, SupplyResult.production ACT.ACT) / area, wherever
+        # both are positive.
         try:
-            go = getattr(supply_result, "gross_output", None)
+            go = getattr(supply_result, "production", None)
             ac = getattr(supply_result, "activities", None)
             if go is not None and ac is not None:
-                realised = {c: float(go[c]) / float(ac[c]) for c in CROPS
-                            if c in go.index and c in ac.index
-                            and float(ac[c]) > 1e-9 and float(go[c]) > 0}
+                realised = {c: float(go[f"{c}.{c}"]) / float(ac[c]) for c in CROPS
+                            if f"{c}.{c}" in go and c in ac.index
+                            and float(ac[c]) > 1e-9 and float(go[f"{c}.{c}"]) > 0}
                 if realised:
                     yields = yields.copy()
                     for c, v in realised.items():

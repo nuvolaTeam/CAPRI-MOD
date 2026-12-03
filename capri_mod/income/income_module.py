@@ -554,9 +554,21 @@ class IncomeDistributionModule:
         (data.fodder_balance's FCOM, FSGM "producers", t per head; projection/prices.py) x the dual of the balance
         ("fodder_<feed>", SupplyResult.fodder_duals) and x the balance's value (value_eur_t, CAPRI's UVAG of the milk for
         feeding). CAPRI's COMF and SGMF are fodder outputs (FODDO): UVAG(FODDO, SIM) = PSHW x (1 - p_onFarmShare) (sol_simy.gms
-        l. 753), p_onFarmShare 0 for them in CAPRI's 2030 data. Empty without the solution's duals."""
+        l. 753), p_onFarmShare 0 for them in CAPRI's 2030 data. Empty without the solution's duals. The dairy cows' COMF
+        at the dual is per head of the solution's herd: the split column's part (z x t x dcomf_rel, the balance's term
+        SUPBAL_fodder_split; the sets plan's S5) over the herd X; the value the output value per head carries stays per
+        head of the base composition."""
         dual = getattr(res, "fodder_duals", None) or {}
-        fb = getattr(getattr(m, "data", None), "fodder_balance", None) or {}
+        data = getattr(m, "data", None)
+        fb = getattr(data, "fodder_balance", None) or {}
+        # the dairy split's milk for feeding per head moved, (COMF_DCOL - COMF_DCOH) / COMF_DCOW, as a factor on the
+        # cows' per head output: 1 + dcomf_rel x z / X
+        from capri_mod.supply.livestock import _rel
+        di = getattr(data, "dairy_intensity", None)
+        acts = getattr(res, "activities", None)
+        X = float(acts.get("DCOW", 0.0) or 0.0) if acts is not None else 0.0
+        dz = float(getattr(res, "dairy_low_shift", 0.0) or 0.0)
+        split = {("FCOM", "DCOW"): 1.0 + _rel(di, "dcomf_rel") * dz / X} if X > 0 and dz else {}
         out = {}
         for f, rec in fb.items():
             pr = (rec or {}).get("producers") or {}
@@ -566,7 +578,7 @@ class IncomeDistributionModule:
             v0 = float(rec.get("value_eur_t", 0.0) or 0.0)
             for a, t in pr.items():
                 o = out.get(a, (0.0, 0.0))
-                out[a] = (o[0] + float(t) * float(dual[k]), o[1] + float(t) * v0)
+                out[a] = (o[0] + float(t) * split.get((f, a), 1.0) * float(dual[k]), o[1] + float(t) * v0)
         return out
 
     @staticmethod

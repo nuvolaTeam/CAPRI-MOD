@@ -134,7 +134,6 @@ def flatten_outputs(results: dict) -> dict:
             return sum(vals) if vals else None
 
         for field, name in [("gross_margin", "supply_total_gross_margin"),
-                            ("gross_output", "supply_total_gross_output"),
                             ("ghg_emissions", "supply_total_ghg")]:
             v = _agg(field)
             if v is not None:
@@ -325,7 +324,7 @@ def _write_supply(sup, run_dir: Path):
         if a is not None:
             acts[reg] = a
         row = {}
-        for f in ("gross_margin", "gross_output", "ghg_emissions", "converged"):
+        for f in ("gross_margin", "ghg_emissions", "converged"):
             v = getattr(res, f, None)
             if v is not None and not hasattr(v, "__len__"):
                 row[f] = v
@@ -405,6 +404,30 @@ def _leaves(x, path=()):
             yield path, v
 
 
+def grof_of(production) -> dict:
+    """{product: 1000 t}: SUPBAL_'s output per product, a region's SupplyResult.production ("ACT.PRODUCT") summed over
+    the activities in the keys' order, non-finite values skipped (CAPRI's GROF; the sets plan's S5b)."""
+    import numpy as _np
+    o: dict = {}
+    for k, x in (production or {}).items():
+        if _np.isfinite(x):
+            p_ = str(k).partition(".")[2]
+            o[p_] = o.get(p_, 0.0) + float(x)
+    return o
+
+
+def _eu_grof(sup: dict) -> dict:
+    """The EU's grof_of: the EU regions' production summed per product (the regions in the results' order, outside the
+    EU left out, as _eu_sum)."""
+    from capri_mod.data.definitions import is_eu as _is_eu
+    o: dict = {}
+    for reg, v in sup.items():
+        if _is_eu(str(reg)):
+            for k, x in grof_of(getattr(v, "production", None)).items():
+                o[k] = o.get(k, 0.0) + x
+    return o
+
+
 def _key(parts):
     """The last key of a path and the rest for dim5: a tuple key (activity, option) gives the activity as the key and
     the option to dim5."""
@@ -456,9 +479,15 @@ def to_long(results: dict, point: str) -> pd.DataFrame:
                 continue
             for p, val in _leaves(x):
                 item_in_rows("supply", reg, f, p, val)
-    for f in ("activities", "gross_output"):
+        # CAPRI's DATA(RU, "GROF", product): SUPBAL_'s output per product, the region's production summed over the
+        # activities (grof_of)
+        for k, val in grof_of(getattr(v, "production", None)).items():
+            item_in_rows("supply", reg, "grof", (k,), val)
+    for f in ("activities", "production"):
         for k, val in _eu_sum(sup, f).items():
             add((point, "supply", EU, "", str(k), f, val))
+    for k, val in _eu_grof(sup).items():
+        add((point, "supply", EU, "", str(k), "grof", val))
     mkt = results.get("market")
     known.add("market")
     if mkt is not None:
@@ -657,8 +686,8 @@ def with_capri_codes(long: pd.DataFrame) -> pd.DataFrame:
 
 def pickle_blocks(base: pd.DataFrame, scen: pd.DataFrame) -> dict:
     """The run pickle's blocks that the readers use (tools/check/compare_runs.py and others), rebuilt from the long
-    rows of the reference (base) and the scenario (scen): act, out, prod, environmental, labour, set_aside,
-    act_regional, base_market, scen_market. check_pickle compares them with the pickle."""
+    rows of the reference (base) and the scenario (scen): act, out, production, prod, environmental, labour,
+    set_aside, act_regional, base_market, scen_market. check_pickle compares them with the pickle."""
     import numpy as _np
 
     def pick(d, block, **eq):
@@ -689,6 +718,19 @@ def pickle_blocks(base: pd.DataFrame, scen: pd.DataFrame) -> dict:
                 "price": dct(m[m["cols"] == "domestic_prices"], "rows", EU),
                 "world": dct(m[m["cols"] == "world_prices"], "rows", "WORLD")}
 
+    def out_by_activity(d):
+        """the EU output per activity: SUPBAL_'s output per activity and product (rows production, cols
+        "ACT.PRODUCT"; the sets plan's S5b, 3 December 2026) summed over the activity's products, or the gross output
+        per activity of the runs stored before"""
+        x = pick(d, "supply", rows="production")
+        if not len(x):
+            return dct(pick(d, "supply", rows="gross_output"), "cols", EU)
+        o = {}
+        for k, v in dct(x, "cols", EU).items():
+            a = str(k).partition(".")[0]
+            o[a] = o.get(a, 0.0) + float(v)
+        return o
+
     def act_regional(d):
         x = pick(d, "supply", rows="activities")
         x = x[(x["region"] != EU) & _np.isfinite(x["value"].astype(float))]
@@ -696,7 +738,8 @@ def pickle_blocks(base: pd.DataFrame, scen: pd.DataFrame) -> dict:
 
     return {
         "act": two(lambda d: dct(pick(d, "supply", rows="activities"), "cols", EU)),
-        "out": two(lambda d: dct(pick(d, "supply", rows="gross_output"), "cols", EU)),
+        "out": two(out_by_activity),
+        "production": two(lambda d: dct(pick(d, "supply", rows="production"), "cols", EU)),
         "prod": two(lambda d: {c: v for c, v in dct(pick(d, "market", cols="production"), "rows", EU).items()
                                if c in ("BEEF", "PORK", "POUL", "MILK", "EGGS", "SGMT")}),
         "environmental": two(lambda d: table(d, "environmental")),
@@ -737,6 +780,11 @@ def check_pickle(blocks: dict, out: dict) -> list:
             diffs.append(f"{path}: {a!r} vs {b!r}")
 
     for k, v in blocks.items():
+        if k not in out:
+            # a block the runs written before do not have (production, the sets plan's S5b): empty in their rows
+            if any(v):
+                diffs.append(f"{k}: not in the pickle")
+            continue
         cmp(k, v, out[k])
     return diffs
 
@@ -1378,8 +1426,8 @@ def summary_of(out: dict) -> dict:
 
 #: the pickle's blocks rebuilt from the long rows (pickle_blocks); the others are the run script's summaries, stored
 #: as records, and the metadata
-LONG_BLOCKS = ("act", "out", "prod", "environmental", "labour", "set_aside", "act_regional", "base_market",
-               "scen_market")
+LONG_BLOCKS = ("act", "out", "production", "prod", "environmental", "labour", "set_aside", "act_regional",
+               "base_market", "scen_market")
 
 
 def _record(root, table, scenario, run_id):

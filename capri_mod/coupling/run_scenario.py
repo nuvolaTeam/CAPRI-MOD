@@ -527,7 +527,6 @@ class RunScenarioBlock:
             )
 
             # Map to market commodities (simplified bridge); livestock by CAPRI final product
-            self.ev.ls_by_country = self._livestock_products_by_country(supply_results)
             eu_supply_market = self._bridge_supply_to_market(eu_supply_agg)
             _xs = getattr(self.par, "excluded_sup_base", None)
             if _xs is not None:
@@ -917,11 +916,18 @@ class RunScenarioBlock:
                                 f" netexp {float(market_eq.net_exports.loc[_eu_, _mc].sum()):.1f}"
                                 f" | BIOE EU cons {float(market_eq.consumption.loc[_eu_, 'BIOE'].sum()) if 'BIOE' in market_eq.consumption.columns else float('nan'):.1f}"
                                 f" | excess {float(market_eq.excess_demand.get(_mc, float('nan'))):.3g} conv {market_eq.converged}")
-                    # the regions whose gross output of the gap's activity changed most since the last iteration
+                    # the regions whose output of the gap's activity (SUPBAL_'s, over its products) changed most since the last iteration
                     _sr = getattr(self.seen, "last_supply_results", None) or {}
-                    _go = {r_: float(getattr(x_, "gross_output", pd.Series(dtype=float)).get(_gc, 0.0)) for r_, x_ in _sr.items()}
+                    def _by_act(x_):
+                        """SUPBAL_'s output (SupplyResult.production) summed per activity over its products"""
+                        o_ = {}
+                        for k_, v_ in (getattr(x_, "production", None) or {}).items():
+                            if v_ == v_:
+                                o_[str(k_).partition(".")[0]] = o_.get(str(k_).partition(".")[0], 0.0) + float(v_)
+                        return o_
+                    _go = {r_: float(_by_act(x_).get(_gc, 0.0)) for r_, x_ in _sr.items()}
                     _lv = {r_: float(x_.activities.get(_gc, 0.0)) for r_, x_ in _sr.items()}
-                    # the previous iteration's gross output of the same product (each region's whole gross output is
+                    # the previous iteration's output of the same activity (each region's whole output per activity is
                     # kept: the gap's product changes between iterations)
                     _gprev_all = getattr(self.sv, "trace_go_prev", None) or {}
                     _gprev = {r_: float(s_.get(_gc, 0.0)) for r_, s_ in _gprev_all.items()}
@@ -930,8 +936,7 @@ class RunScenarioBlock:
                         print(f'    [gap {_gc} output] EU {sum(_go.values()):.1f} (prev {sum(_gprev.values()):.1f}) | '
                               + ', '.join(f'{r_} {_gprev.get(r_, 0.0):.1f}->{_go[r_]:.1f} (lvl {_lv.get(r_, float("nan")):.2f})'
                                           for _, r_ in _dd), flush=True)
-                    self.sv.trace_go_prev = {r_: getattr(x_, "gross_output", pd.Series(dtype=float)).copy()
-                                             for r_, x_ in _sr.items()}
+                    self.sv.trace_go_prev = {r_: pd.Series(_by_act(x_), dtype=float) for r_, x_ in _sr.items()}
                     print(f'    [gap {_gc}->{_mc}] EU supply {float(agg_qty.get(_mc, float("nan"))):.1f}'
                           f' (beet {float(agg_qty.get("SUGB", float("nan"))):.1f}) | world ratio {float((_dv + 1.0).get(_mc, float("nan"))):.4f}'
                           f' | premium {float(_pr.get(_mc, float("nan"))) if _pr is not None else float("nan"):.4f}'

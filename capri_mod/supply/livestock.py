@@ -563,6 +563,14 @@ class LivestockBlock:
                 rows_.append(k)
         for i in rows_:
             col[i] = float(Aa[i, jd]) * dm
+        # the milk for feeding (COMF, fed to the calves as FCOM): the cows' output in its balance (SUPBAL_, _fodder_rows)
+        # moves with the heads moved as CAPRI's DCOL and DCOH differ per head, (COMF_DCOL - COMF_DCOH) / COMF_DCOW
+        # (dcomf_rel: 0 at 2017, CAPRI's 2030 at 2030, up to 0.14% in the EU's units; the sets plan's S5)
+        from capri_mod.supply.equations.supply_model.markets import SUPBAL_fodder_split
+        _fo = (getattr(self.ev, "fodder_out", None) or {}).get("FCOM") or {}
+        _dcf = _rel(di, "dcomf_rel")
+        if _dcf and jd in _fo and "fodder_FCOM" in labels:
+            col[labels.index("fodder_FCOM")] = SUPBAL_fodder_split(float(_fo[jd]), _dcf)
         req = {"E": float(r.E) * float(di["denne_rel"]), "P": float(r.P) * float(di["dcrpr_rel"]),
                "DMIN": float(r.DMIN) * float(di["ddrmn_rel"])}
         if np.isfinite(float(r.DMAX)):

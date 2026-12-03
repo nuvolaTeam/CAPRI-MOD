@@ -1450,10 +1450,14 @@ def test_genetics_not_adopted_at_base(model):
 
 
 def test_livestock_output_by_product_sums_to_total(model):
-    """The product split of each animal's output (sheep and goats: meat + milk; dairy cows: milk + cull
-    beef) adds up to the animal's output coefficient."""
+    """The builders' products per head of each animal (sheep and goats: meat + milk; dairy cows: milk + cull beef;
+    livestock_output_by_product_coef.csv, tools/build/build_livestock_products.py) add up to the animal's total per
+    head they are split from (livestock_output_coef.csv, the builder's input; the model reads the products since the
+    sets plan's S5b)."""
+    import pandas as pd
     q = model.data["livestock_output_by_product_coef"]
-    tot = model.data["livestock_output_coef"]
+    tot = pd.read_csv(DATA_DIR / "2017" / "supply" / "livestock_output_coef.csv", index_col=0,
+                      float_precision="round_trip")
     for a in tot.columns:
         parts = [c for c in q.columns if c.startswith(a + ".")]
         if parts:
@@ -2738,22 +2742,22 @@ def test_solve_leaves_no_state_behind(data):
 
 
 @pytest.mark.no_market_hessian
-def test_livestock_gross_output_is_marketed_product(de4_baseline):
-    """Livestock gross output must be real marketed product, in kt.
+def test_livestock_output_is_marketed_product(de4_baseline):
+    """The animals' output (SUPBAL_'s output per activity and product, SupplyResult.production) must be real marketed
+    product, in kt.
 
     It used to be level x CAPRI's YILD, which for breeding and suckler
     activities is not a marketed product (suckler cows: YILD 422.6 against 21.8
     of beef; sows: 19,917 against 50.6 of pork). One region reported 3.9
     billion tonnes of pig output. It was then suppressed as NaN.
 
-    It is now built from CAPRI's final-product coefficients (COMI, BEEF, PORK,
-    POUM, EGGS, SGMT, SGMI) by tools/build/build_livestock_output_coef.py, which
-    reproduce real 2017 EU production to within 0.94-1.08 by product.
+    It is built from CAPRI's final products per head (COMI, BEEF, PORK, POUM, EGGS, SGMT, SGMI;
+    livestock_output_by_product_coef.csv, tools/build/build_livestock_output_coef.py), which reproduce real 2017 EU
+    production to within 0.94-1.08 by product.
     """
     import math
 
     model, res = de4_baseline
-    regions = DE4
 
     # NOT checked: output per head. Head counts are in CAPRI's own units, which
     # differ by species (poultry are in MILLION head, cattle in thousand), and
@@ -2762,17 +2766,19 @@ def test_livestock_gross_output_is_marketed_product(de4_baseline):
     # product divided by the model's own count - but a per-head plausibility
     # test is not, and an earlier version of this test failed on it wrongly.
     import pandas as pd
-    coef_path = DATA_DIR / "2017" / "supply" / "livestock_output_coef.csv"
-    assert coef_path.exists(), "livestock_output_coef.csv missing"
+    coef_path = DATA_DIR / "2017" / "supply" / "livestock_output_by_product_coef.csv"
+    assert coef_path.exists(), "livestock_output_by_product_coef.csv missing"
 
     for region, sr in res["supply"].items():
-        g = sr.gross_output
-        total = g.sum()
+        g = {}
+        for k, v in sr.production.items():
+            g[k.partition(".")[0]] = g.get(k.partition(".")[0], 0.0) + float(v)
+        total = sum(v for v in g.values() if not math.isnan(v))
         assert total < 1e5, (
-            f"{region} gross output sums to {total:,.0f} kt — implausible for "
+            f"{region} output sums to {total:,.0f} kt — implausible for "
             "one NUTS-2 region; a non-product quantity is leaking in")
         for act in ("DCOW", "PIGS", "LAYS", "BROI"):
-            if act in g.index and not math.isnan(float(g[act])):
+            if act in g and not math.isnan(float(g[act])):
                 assert float(g[act]) < 2e4, (
                     f"{region} {act} = {float(g[act]):,.0f} kt exceeds any "
                     "single region's real livestock output")
@@ -2785,10 +2791,10 @@ def test_livestock_gross_output_is_marketed_product(de4_baseline):
     from capri_mod.data.definitions import is_eu
     eu = [r for r in coef.index if is_eu(r)]                      # the EU's units (not the non-EU supply countries')
     milk = float((herds.reindex(eu)["DCOW"].fillna(0)
-                  * coef.loc[eu, "DCOW"].fillna(0)).sum())
+                  * coef.loc[eu, ["DCOW.COMI", "DCOW.BEEF"]].fillna(0).sum(axis=1)).sum())
     # pigs are CAPRI's two activities since the pig split: sows (PIGS) and fattening pigs (PIGF)
-    pork = sum(float((herds.reindex(eu)[a].fillna(0) * coef.loc[eu, a].fillna(0)).sum())
-               for a in ("PIGS", "PIGF") if a in coef.columns and a in herds.columns)
+    pork = sum(float((herds.reindex(eu)[a].fillna(0) * coef.loc[eu, f"{a}.PORK"].fillna(0)).sum())
+               for a in ("PIGS", "PIGF") if f"{a}.PORK" in coef.columns and a in herds.columns)
     assert 125_000 < milk < 160_000, f"EU dairy output {milk:,.0f} kt off CAPRI"
     assert 20_000 < pork < 25_000, f"EU pig output {pork:,.0f} kt off CAPRI"
 

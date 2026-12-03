@@ -271,6 +271,15 @@ def main():
     from capri_mod.data.definitions import is_eu as _is_eu
     sEU = {r_: v_ for r_, v_ in s["supply"].items() if _is_eu(str(r_))}
     bEU = {r_: v_ for r_, v_ in b["supply"].items() if _is_eu(str(r_))}
+    def by_activity(p):
+        """{activity: the sum of its products} of {"ACT.PRODUCT": value}, in the order of the keys (as
+        io_results.pickle_blocks's out)"""
+        o = {}
+        for k, v in p.items():
+            a_ = str(k).partition(".")[0]
+            o[a_] = o.get(a_, 0.0) + float(v)
+        return o
+
     def agg(r, f):
         """EU27 totals of the regional results: the regions outside the EU left out (CAPRI's EU27 figures, KNOWN_ISSUES
         K56; until 23 November 2026 Norway's alone, which put the other countries' units into the EU's totals when
@@ -336,7 +345,10 @@ def main():
 
     out = {"prices": {c: float(ds[c] / db[c] - 1) for c in db.index if db[c] > 0},
            "act": (agg(b, "activities"), agg(s, "activities")),
-           "out": (agg(b, "gross_output"), agg(s, "gross_output")),
+           # SUPBAL_'s output per activity and product, "ACT.PRODUCT" (SupplyResult.production; the sets plan's S5b),
+           # and its sum per activity (the gross output per activity of the runs before 3 December 2026)
+           "production": (agg(b, "production"), agg(s, "production")),
+           "out": tuple(by_activity(agg(x, "production")) for x in (b, s)),
            # EU production of the market commodities (1000 t), baseline and scenario
            "prod": tuple({c: float(x["market"].production.loc["EU27"].get(c, float("nan")))
                           for c in ("BEEF", "PORK", "POUL", "MILK", "EGGS", "SGMT")} for x in (b, s)),

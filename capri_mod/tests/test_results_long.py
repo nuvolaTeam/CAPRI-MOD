@@ -25,7 +25,7 @@ def _results(scale=1.0):
     sup = {}
     for reg, k in (("DE110000", 1.0), ("FR240000", 2.0), ("NO080000", 5.0)):
         v = SupplyResult(region_id=reg, activities=pd.Series({"SWHE": 10.0 * k * scale, "DCOW": 3.0 * k}),
-                         gross_output=pd.Series({"SWHE": 70.0 * k * scale, "DCOW": 21.0 * k}),
+                         production={"SWHE.SWHE": 70.0 * k * scale, "DCOW.COMI": 20.0 * k, "DCOW.BEEF": 1.0 * k},
                          gross_margin=100.0 * k, shadow_prices={"arable_land": 0.5 * k})
         v.manure_tech_shares = {("DCOW", "AmmAppHE"): 0.25}
         v.converged = True
@@ -57,14 +57,20 @@ def test_the_table_has_dataouts_layout_and_capris_codes():
     # bilateral flows: the importer as region, the exporter in dim5 (DATAOUT(RMALL, RMALL1, "ImportQ", XX))
     r = t[(t.cols == "trade_flows") & (t.region == "NO000000") & (t.dim5 == "USA") & (t.rows == "SWHE")].iloc[0]
     assert (r.capri_region, r.capri_dim5, r.capri_cols) == ("NO000000", "USA", "ImportQ")
-    # a crop's gross output is its product's GROF; an animal's is not mapped (applies_to)
-    r = t[(t.block == "supply") & (t.region == "DE110000") & (t.cols == "SWHE") & (t.rows == "gross_output")].iloc[0]
+    # a crop's product's output is CAPRI's GROF (SUPBAL_'s output summed per product); an animal's products and the
+    # output per activity and product are not mapped (applies_to; the sets plan's S5b)
+    r = t[(t.block == "supply") & (t.region == "DE110000") & (t.cols == "SWHE") & (t.rows == "grof")].iloc[0]
     assert (r.capri_cols, r.capri_rows, r.value) == ("GROF", "SWHE", 70.0)
-    # an aggregated activity (DCOW: CAPRI's DCOL and DCOH), an animal's gross output and an unmapped item keep CAPRI's
-    # columns empty
-    for m in ((t.cols == "DCOW") & (t.rows == "activities"), (t.cols == "DCOW") & (t.rows == "gross_output"),
-              t.rows == "gross_margin"):
-        assert (t[m][["capri_region", "capri_cols", "capri_rows"]] == "").all().all()
+    r = t[(t.block == "supply") & (t.region == "FR240000") & (t.cols == "COMI") & (t.rows == "grof")].iloc[0]
+    assert r.value == 40.0
+    # an aggregated activity (DCOW: CAPRI's DCOL and DCOH), an animal's product, the output per activity and product
+    # and an unmapped item keep CAPRI's columns empty
+    for m in ((t.cols == "DCOW") & (t.rows == "activities"), (t.cols == "COMI") & (t.rows == "grof"),
+              t.rows == "production", t.rows == "gross_margin"):
+        assert m.any() and (t[m][["capri_region", "capri_cols", "capri_rows"]] == "").all().all()
+    # the EU's GROF and production: Norway's regions left out
+    eu = t[(t.region == "EU27") & (t.block == "supply") & (t.rows == "grof")]
+    assert dict(zip(eu.cols, eu.value)) == {"SWHE": 210.0, "COMI": 60.0, "BEEF": 3.0}
     # EU totals as the run script sums them: Norway's regions left out; no total of a share (n_use_efficiency)
     eu = t[(t.region == "EU27") & (t.block == "supply") & (t.rows == "activities")]
     assert dict(zip(eu.cols, eu.value)) == {"SWHE": 30.0, "DCOW": 9.0}
@@ -193,6 +199,12 @@ def test_the_reference_is_stored_once_and_the_pickles_blocks_come_back(tmp_path)
     assert blocks["act"] == ({"SWHE": 30.0, "DCOW": 9.0}, {"SWHE": 45.0, "DCOW": 9.0})
     assert blocks["base_market"]["prod"] == {"SWHE": 1.0, "MILK": 2.0}
     assert blocks["act_regional"][1]["NO080000"] == {"SWHE": 75.0, "DCOW": 15.0}
+    # SUPBAL_'s output per activity and product (production) and its sum per activity (out) of the EU's regions
+    assert blocks["production"][0] == {"SWHE.SWHE": 210.0, "DCOW.COMI": 60.0, "DCOW.BEEF": 3.0}
+    assert blocks["out"] == ({"SWHE": 210.0, "DCOW": 63.0}, {"SWHE": 315.0, "DCOW": 63.0})
+    # a pickle written before (no production block) passes the check without it
+    old = {k: v for k, v in blocks.items() if k != "production"}
+    assert not IO.check_pickle({**blocks, "production": ({}, {})}, old)
     env = blocks["environmental"][0]
     assert env.loc["FR240000", "n_use_efficiency"] == 0.6 and "EU27" not in env.index
     # check_pickle finds a changed number

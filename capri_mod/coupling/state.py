@@ -76,7 +76,7 @@ class ModelSolveState(_Slots):
         "yani_gprev",         # their previous gaps
         "capri_stop",         # CAPRI's stop rule (accumulates the steps)
         "trace_prev_prem",    # the trace's last premium
-        "trace_go_prev",      # the trace's last gross output
+        "trace_go_prev",      # the trace's last output per activity (SUPBAL_'s production)
         "trace_nlp_prev",     # the trace's last NLP levels
         "trace_nlp_t",        # the trace's last time
         # the manure pools (E6)
@@ -92,8 +92,7 @@ class ModelEvalState(_Slots):
         "outer_iter_now",     # the outer iteration
         "greendeal_group",    # the run's scenario is of CAPRI's Green Deal group (%scenarioGroup%==greendeal)
         "ghg_abatement",      # the run's scenario has CAPRI's %ghgAbatement% on (PolicyScenario.ghg_abatement)
-        "ls_by_country",      # livestock products by country (the bridge's input; the Hessian overwrites it)
-        "unmarketed_supply",  # gross output the market does not take (no marketed production in CAPRI; grofNEprod)
+        "unmarketed_supply",  # gross production the market does not take (no marketed production in CAPRI; grofNEprod)
         "blockdev_target_now", # the trade blocks' target departures of the iteration
         "hessian_at_scenario", # set around a scenario's Hessian measurement (in its cache key)
         "yani_np",            # the young animals' (net, production) of the iteration
@@ -194,7 +193,6 @@ MOVED_MODEL: dict = {
     "_last_spol": "seen.last_spol",
     "_last_supply_results": "seen.last_supply_results",
     "_outer_iter_now": "ev.outer_iter_now",
-    "_ls_by_country": "ev.ls_by_country",
     "_blockdev_target_now": "ev.blockdev_target_now",
     "_hessian_at_scenario": "ev.hessian_at_scenario",
     "_yani_np": "ev.yani_np",

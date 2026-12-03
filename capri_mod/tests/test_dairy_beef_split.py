@@ -1,6 +1,6 @@
 """The dairy split's cull-cow beef (DEP-9's gap G5) and young animals (G5b): SUPBAL_'s output of CAPRI's two dairy
 activities in the model's coordinates (equations/supply_model/markets.py SUPBAL_split_outputs), the split columns'
-change by product in the market's bridge (coupling/bridge.py _livestock_products_by_country), the calves and
+output per product in the market's bridge (coupling/bridge.py _livestock_products_by_country), the calves and
 replacement cows of the dairy column in the young-animal columns and balance, and the builder's terms
 (dairy_intensity.csv)."""
 from __future__ import annotations
@@ -34,25 +34,24 @@ def test_the_members_outputs_are_the_animals_plus_the_split():
             assert X * o_a[p] + d[p] == pytest.approx(members, rel=1e-13)
 
 
-def test_the_bridge_gives_the_splits_change_to_its_product():
-    """The herd's output at the base composition per head, the split columns' change (SupplyResult.output_shift) to
-    its own product: the dairy split's beef change is beef, not milk and beef at the base composition."""
+def test_the_bridge_sums_supbals_output_per_product():
+    """The market's supply of the animals' products is SUPBAL_'s output per product summed over the activities
+    (SupplyResult.production "ACT.PRODUCT", the split columns' terms in each product; the sets plan's S5b): cow and
+    sheep and goat milk into raw milk, beef from every cattle activity; NaN (an animal without its products per head)
+    left out."""
     from capri_mod.coupling.bridge import BridgeBlock
     from capri_mod.model import CAPRIModel
-    r = "DK000000"
-    coef = pd.DataFrame({"DCOW.COMI": [9.0], "DCOW.BEEF": [0.1]}, index=[r])
+    from capri_mod.supply.supply_module import SupplyModule
     X, d_milk, d_beef = 100.0, -4.5, 0.02
-    go = pd.Series({"DCOW": X * 9.1 + d_milk + d_beef})
-    res = SimpleNamespace(gross_output=go, output_shift={"DCOW.COMI": d_milk, "DCOW.BEEF": d_beef})
-    me = SimpleNamespace(data={"livestock_output_by_product_coef": coef},
-                         LIVESTOCK_PRODUCT_MARKET=CAPRIModel.LIVESTOCK_PRODUCT_MARKET)
-    out = BridgeBlock._livestock_products_by_country(me, {r: res})
-    row = out.iloc[0]
-    assert row["MILK"] == pytest.approx(X * 9.0 + d_milk, rel=1e-14)
-    assert row["BEEF"] == pytest.approx(X * 0.1 + d_beef, rel=1e-14)
-    res.output_shift = {}                     # without the split's record: the base composition, the total the same
-    row0 = BridgeBlock._livestock_products_by_country(me, {r: res}).iloc[0]
-    assert row0["MILK"] + row0["BEEF"] == pytest.approx(row["MILK"] + row["BEEF"], rel=1e-14)
+    prod = {"DCOW.COMI": X * 9.0 + d_milk, "DCOW.BEEF": X * 0.1 + d_beef, "SHGM.SGMI": 3.0, "SHGM.SGMT": 0.5,
+            "BULF.BEEF": 7.0, "SWHE.SWHE": 500.0, "PIGS.PIGS": float("nan")}
+    res = {"DK000000": SimpleNamespace(production=prod)}
+    agg = SupplyModule.aggregate_supply(None, res, by_country=True)
+    me = SimpleNamespace(LIVESTOCK_PRODUCT_MARKET=CAPRIModel.LIVESTOCK_PRODUCT_MARKET)
+    row = BridgeBlock._livestock_products_by_country(me, agg).iloc[0]
+    assert row["MILK"] == pytest.approx(X * 9.0 + d_milk + 3.0, rel=1e-14)
+    assert row["BEEF"] == pytest.approx(X * 0.1 + d_beef + 7.0, rel=1e-14)
+    assert row["SGMT"] == pytest.approx(0.5) and "PORK" not in row.index and "SWHE" not in row.index
 
 
 def test_the_dairy_tables_beef_terms():
@@ -106,3 +105,33 @@ def test_the_dairy_splits_young_animals_in_the_young_animal_balance(monkeypatch)
     net1, _p = YoungAnimalBlock._young_animal_balance(me, {"R1": SimpleNamespace(activities=acts, dairy_low_shift=5.0)})
     assert net1[("EU27", "calves_m")] - net0[("EU27", "calves_m")] == pytest.approx(0.43 * 5.0 * 0.002)
     assert net1[("EU27", "cows")] - net0[("EU27", "cows")] == pytest.approx(-0.26 * 5.0 * 0.025)
+
+
+def test_the_milk_for_feeding_of_the_dairy_members():
+    """The sets plan's S5: CAPRI's DCOL and DCOH have their own COMF per head (the milk fed to the calves as FCOM). The
+    split column's term in the balance, SUPBAL_fodder_split = -t rel, gives the members' output on the balance's output
+    side, -(x_low c_low + x_high c_high) = -X c_a + z (-c_a rel); the income's milk for feeding per head of the herd
+    takes the same factor 1 + rel z / X. The table: 0 at 2017 (CAPRI's rounding), at 2030 within 0.2% of DCOW's in
+    the EU's units and Lithuania's 0.14%, Montenegro's 5.7% the largest."""
+    from capri_mod.income.income_module import IncomeDistributionModule as IDM
+    from capri_mod.supply.equations.supply_model.markets import SUPBAL_fodder_split
+    s, X, z = 0.4, 80.0, 2.5
+    c_lo, c_hi = 0.21, 0.19
+    c_a = s * c_lo + (1 - s) * c_hi
+    rel = (c_lo - c_hi) / c_a
+    members = -((s * X + z) * c_lo + ((1 - s) * X - z) * c_hi)
+    assert -X * c_a + z * SUPBAL_fodder_split(c_a, rel) == pytest.approx(members, rel=1e-13)
+    data = SimpleNamespace(fodder_balance={"FCOM": {"producers": {"DCOW": c_a, "SCOW": 0.05}, "value_eur_t": 300.0}},
+                           dairy_intensity=pd.Series({"dcomf_rel": rel}))
+    res = SimpleNamespace(fodder_duals={"fodder_FCOM": 250.0}, activities=pd.Series({"DCOW": X, "SCOW": 10.0}),
+                          dairy_low_shift=z)
+    mff = IDM.milk_for_feeding_output(SimpleNamespace(data=data), res)
+    assert mff["DCOW"][0] * X == pytest.approx(-members * 250.0, rel=1e-13)
+    assert mff["DCOW"][1] == pytest.approx(c_a * 300.0) and mff["SCOW"] == pytest.approx((0.05 * 250.0, 0.05 * 300.0))
+    di = pd.read_csv(ROOT / "capri_data" / "2017" / "supply" / "dairy_intensity.csv", index_col=0,
+                     float_precision="round_trip")
+    assert di["dcomf_rel"].abs().max() < 1e-9
+    d30 = di["dcomf_rel_2030"].abs()
+    assert d30.notna().all() and d30.max() < 0.06 and d30.idxmax() == "MO000000"
+    eu = [r for r in d30.index if r[:2] not in ("MO", "BA", "AL", "MK", "KO", "CS", "TU", "NO", "UK")]
+    assert d30[eu].max() < 0.002

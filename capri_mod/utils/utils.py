@@ -125,7 +125,7 @@ class ResultsReporter:
         for region, res in supply_results.items():
             country = REGION_TO_COUNTRY.get(region, region) if by_country else region
             row = {"region" if not by_country else "country": country}
-            row.update(res.gross_output.to_dict())
+            row.update(dict(getattr(res, "production", None) or {}))    # SUPBAL_'s output, "ACT.PRODUCT"
             row["gross_margin_EUR_1000"] = res.gross_margin
             rows.append(row)
 
