@@ -718,7 +718,13 @@ class NitrogenBlock:
             caps = {(g, "MINE"): v for g, v in gcaps.items() if v > 0}
             for g, v in (mineral_cap.get("limcres") or {}).items():
                 caps[(g, "CRES")] = v
-        out = inner.allocate(region, crops, M, E, C, av, crop_factor=fac, caps=caps, mode_crop_areas=mode_crops)
+        # each crop's own need (CAPRI's DATA(crop, NITF); none without a main-output yield, K185), so that a group's need
+        # follows its crops' (InnerFertDist.crop_need_weight, K241)
+        from capri_mod.supply.equations.fertned import DATA_FNUT
+        cneed = {c: DATA_FNUT(_D.crop_coef(_cr, "N", c, "need_kg_ha"), float(yields.get(c, _yb.get(c, 0.0)) or 0.0)
+                              if hasattr(yields, "get") else float(_yb.get(c, 0.0) or 0.0)) for c in crops} if _cr else None
+        out = inner.allocate(region, crops, M, E, C, av, crop_factor=fac, caps=caps, mode_crop_areas=mode_crops,
+                             crop_need=cneed)
         cap_scale = 1.0
         if caps and (out is None or not out["converged"]):
             # The supply model holds mineral N at most at the caps' capacity, sum_g cap_g x area_g; the beta

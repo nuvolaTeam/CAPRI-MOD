@@ -267,13 +267,16 @@ class InnerFertDist:
 
     def allocate(self, region: str, crop_areas: Dict[str, float], M: float, E: float, C: float, e_cres: float,
                  crop_factor: Optional[Dict[str, float]] = None, caps=None,
-                 mode_crop_areas: Optional[Dict[str, float]] = None) -> Optional[dict]:
+                 mode_crop_areas: Optional[Dict[str, float]] = None,
+                 crop_need: Optional[Dict[str, float]] = None) -> Optional[dict]:
         """CAPRI's inner model for a model region: group areas from the crop areas, needs at CAPRI's base per ha
         x area x need factor, mineral efficiency and manure availability of the region's CAPRI data, residue
         availability e_cres; distributes M (mineral), E (manure applied), C (arable residue pool), t N.
         mode_crop_areas: the crop areas the priors' modes are set at (CAPRI prep_sim.gms / set_fert_priors.gms:
         priModePerHa x the group's area at the simulation's starting point, fixed during the simulation with
-        UPDATE_FERTMAX_IN_STEPS off, CAPRI's default); None: the current areas."""
+        UPDATE_FERTMAX_IN_STEPS off, CAPRI's default); None: the current areas. crop_need: each crop's own need per ha
+        (CAPRI's DATA(crop, NITF), kg/ha): with mode_crop_areas the groups' need follows their crops'
+        (crop_need_weight, NUTNED_'s sum over the group's crops; KNOWN_ISSUES K241), else the group's prior per ha."""
         area = self.group_areas(region, crop_areas)
         mode_area = self.group_areas(region, mode_crop_areas) if mode_crop_areas else None
         if not area:
@@ -282,6 +285,8 @@ class InnerFertDist:
         e = {"MINE": me if me == me else 1.0, "EXCR": ea if ea == ea else 1.0, "CRES": float(e_cres or 1.0)}
         fac = self.group_factors(region, crop_areas, crop_factor) if crop_factor else None
         w = self.base_need_weight(region, area, e, fac)
+        if crop_need and mode_crop_areas:
+            w = self.crop_need_weight(region, crop_areas, mode_crop_areas, crop_need, e, crop_factor, w)
         out = self.solve(region, area, w, max(M, 0.0), max(E, 0.0), max(C, 0.0), e, caps=caps, mode_area=mode_area)
         if out is not None:
             out["area"] = area
@@ -491,6 +496,51 @@ class InnerFertDist:
                 "lambda": {g: float(z[gi[g]]) for g in G},
                 "mu": {s: float(z[len(G) + k]) for k, s in enumerate(dual_pools)}, "mineral": M,
                 "capri_region": r}
+
+    def crop_need_weight(self, region: str, crop_areas: Dict[str, float], mode_crop_areas: Dict[str, float],
+                         crop_need: Dict[str, float], e: Dict[str, float], crop_factor: Optional[Dict[str, float]],
+                         fallback: Dict[str, float]) -> Dict[str, float]:
+        r"""Each group's need as CAPRI's NUTNED_ writes it, the sum over the group's crops of each crop's level x its own
+        need (x its need factor), scaled to the group's distributed need at the priors' composition: w_g = W0_g x
+        sum_c a_c s_cg n_c f_c / sum_c a0_c s_cg n_c, W0_g base_need_weight at the mode areas a0 (the priors' point),
+        s_cg the crop's share in the group, n_c its need per ha (DATA(crop, NITF)), f_c its need factor. At the priors'
+        composition and f = 1 it is base_need_weight; it moves with the group's composition (a fallow share adds no
+        need, K241). A group whose crops carry no need keeps fallback's (base_need_weight at the current areas).
+
+        CAPRI's GAMS (supply/supply_model.gms l. 1094-1108):
+
+        *
+           NUTNED_(RUNR,NGRP,FNUT) $ SUM( (CACT_TO_NGRP(MCACT,NGRP),A) $ [p_technFact(RUNR,MCACT,"LEVL",A) and %data%(RUNR,MCACT,"levl","Y")], 1) ..
+
+             SUM( (CACT_TO_NGRP(MCACT,NGRP),A) $ p_technFact(RUNR,MCACT,"LEVL",A), v_actLevl(RUNR,MCACT,A)
+        *
+        *      --- total nutrient need of crops (retention - biolog. fixation for certain crops) * nutrient factor
+        *
+                * (%data%(RUNR,MCACT,FNUT,"Y")
+        *      --- mitigation effect on yield considered
+        $iftheni.till1 %ghgAbatement%==on
+                * v_yldMit(RUNR,MCACT)
+        $endif.till1
+        $iftheni.Pes5 %PEST_DISAGG%==ON
+                * (1 +(v_yldPestFac(RUNR,mCact,A)-1) $ v_yldPestFac.range(RUNR,mCact,A))
+        $endif.Pes5
+
+        Departures from CAPRI: the inner model's need is CAPRI's distributed need at its priors (e_M mine + e_E excr +
+        e_C cres per ha), so the crops' need enters as the ratio to the priors' composition."""
+        sh = self.crop_shares(region)
+        w0 = self.base_need_weight(region, self.group_areas(region, mode_crop_areas), e)
+
+        def _sum(areas, fac):
+            out = {}
+            for c, a in areas.items():
+                a, n_ = float(a or 0.0), float(crop_need.get(c, 0.0) or 0.0)
+                if a > 0:
+                    for g, s_ in sh.get(c, {}).items():
+                        out[g] = out.get(g, 0.0) + a * s_ * n_ * float((fac or {}).get(c, 1.0))
+            return out
+        r0, r1 = _sum(mode_crop_areas, None), _sum(crop_areas, crop_factor)
+        return {g: (w0[g] * r1.get(g, 0.0) / r0[g] if r0.get(g, 0.0) > 0 and g in w0 else v)
+                for g, v in fallback.items()}
 
     def base_need_weight(self, region: str, area: Dict[str, float], e: Dict[str, float],
                          factor: Optional[Dict[str, float]] = None) -> Dict[str, float]:

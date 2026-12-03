@@ -242,8 +242,10 @@ cattle_member_terms = true
 # members' herds h_m tied to them (DEP-9, closed by equivalence); "members", CAPRI's form (v_actLevl per MAACT, lower
 # bound 0): the members' herds are the solver's columns, X and z eliminated by the exact map of DEP-9's E1
 # (capri_mod/supply/regional_nlp/member_columns.py). The same problem: results equal to the solver's tolerance. Needs
-# cattle_member_terms (the members' herds); a region the map does not fit keeps "splits"
-cattle_form = "splits"
+# cattle_member_terms (the members' herds); a region the map does not fit keeps "splits". "members" by default since
+# 3 December 2026 (the project lead's decision, after cloud job h's full-EU Green Deal pair: every headline within 0.1
+# point of "splits", the gaps to CAPRI's step the same, the loops 9% longer)
+cattle_form = "members"
 # The energy and protein values that calibrate the feed rations' PMP constants (capri_mod/feed/ration.py Ration;
 # KNOWN_ISSUES K243): "capri", CAPRI's calibration rule (supply/prep_cal.gms l. 195-243: every feed coefficient fixed
 # at the base ration but the first two marketable feeds, FCER and FPRO in all 2,726 rations, whose prices then set the
