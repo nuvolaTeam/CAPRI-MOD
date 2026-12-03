@@ -849,8 +849,11 @@ bounds_state = "carried"
 # released where at most one product of the bulk is left free; arm/set_start_val.gms: human consumption at most 0.1 kt
 # per behavioural region and processing at most 0.1 kt held at their level for the run, l. 140-141 the production of
 # the market supply functions' cells at most 0.1 kt, raw milk 0.01 kt, outside the supply-model products of CAPRI's
-# supply regions, K230; l. 193 the non-EU regions' feed at most 0.5 kt); false: every cell responds (the form until 30
-# November 2026)
+# supply regions; l. 193 the non-EU regions' feed at most 0.5 kt; and the supply regions' per-loop rules of
+# simu_calibration_to_supply.gms l. 356-357, 374-379, 403-410 on CAPRI's production at the trend, rmssup_prod_trd_2030.csv:
+# a product's Hessian row at most 0.10 kt at the trend set to 0 in the market products' prices, a supply-model product
+# at most 0.25 kt (and at most 0.25 kt at the trend) or at most 0 at the trend held at that level, KNOWN_ISSUES K230,
+# since 3 December 2026); false: every cell responds (the form until 30 November 2026)
 capri_small_cells = true
 # the widening (with bounds = "capri"): the solves after the first (CAPRI's simu_market.gms: two solves in
 # all, the bounds widened between), and the proximity term of the least-infeasibility solve that names the bounds to

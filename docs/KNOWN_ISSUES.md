@@ -27,7 +27,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K198](#k198) | The assignments refactor's findings for the main line (its inventory of the CAPRI statements the model ports or cites, blocks A0-A6): porting differences in the market supply Hessian, the price transmission, the stop rule, the welfare, the premiums, the Green Deal's regional rules and the accounts, sorted by where they act, not measured; A0's 14 wrong line citations corrected; from the phase's runs, a measured and a cached Hessian moving a run's last digits (1e-5 after the scenario; diagnosed and fixed: the manure value left by the last shock), the thread oversubscription (fixed) and the Hessian step's log (done) | closed 3 December 2026: every item ported or checked; the last, CAPRI's abort on a positive own effect of the feed bulks' netput elasticities (calibrate_supply.gms), has no counterpart (the model's feed columns are the feed products, measured as their own price effects), not ported; before: open (2 December 2026: one item left, CAPRI's check of the feed bulks' own effects, no counterpart to port as it is) |
 | [K206](#k206) | The ported baseline feed calibration ends at a slightly worse local optimum than CAPRI's in five countries (PT, TUR, BG, ES, CZ); every coefficient within 1% of CAPRI's | open (25 November 2026) |
 | [K219](#k219) | The Green Deal's regional crop mix against CAPRI's own run: 10 of 215 EU regions more than 10% of their crop area away (Finland's fallow and set-aside, the grassland splits in EL, IT, AT; AT340000's land supply), median 2.6%; on ckpt9 (e718437) 8 of 215, median 2.04% (FI180000, FI190000, FI1A0000 below 10%) | open (28 November 2026); Finland's part mostly FIX-5 and FIX-6: at CAPRI's prices with both as coded the five units' idle land within 2% of CAPRI's, both CAPRI's code by default since 1 December 2026 (options-per-member 67d6e65, local); the full-EU check, FI130000's fallow / set-aside split, the grassland splits and AT340000 left; 2 December 2026: four of the ten (AT340000, AT330000, IT310000, EL210000) are units where CAPRI's own Green Deal solution does not hold its winter cover row winterCover_ (by 35.6, 29.1, 15.8 and 14.1 thousand ha at the UAA of the data; the model's holds it, binding in AT340000), so CAPRI's solves there were presumably infeasible: a question for the CAPRI team |
-| [K230](#k230) | CAPRI's per-loop fixings of its supply regions' small production cells (simu_calibration_to_supply.gms l. 356-357, 375-379, 403-410) are not in the model: they need DATA(RMSSUP, "Prod", XX, "TRD"), which none of the CAPRI material at hand carries | open (30 November 2026): waiting for CAPRI's production at the trend |
+| [K230](#k230) | CAPRI's per-loop fixings of its supply regions' small production cells (simu_calibration_to_supply.gms l. 356-357, 374-379, 403-410) are not in the model: they need DATA(RMSSUP, "Prod", XX, "TRD"), which none of the CAPRI material at hand carries | fixed 3 December 2026: CAPRI's DATA(RMSSUP, "Prod", XX, "TRD") found in its Green Deal step's market data (p_dataCopy of chk_market_data_greendeal_greendeal_scenarios), the rules ported under market.capri_small_cells; before: open (30 November 2026): waiting for CAPRI's production at the trend |
 | [K231](#k231) | The market's fixed point stops at the battery's milk -90% shock: the quotas' inner Newton (_bilateral_inner_trq) raises numpy's LinAlgError (the least-squares fallback's SVD did not converge) | guarded (30 November 2026): both stops end with a warning; the shock's solve did not end within 50 minutes (open; after Bonn, the project lead, 1 December 2026); 3 December 2026: CAPRI's floor of the dairy outputs ported (ProdFudge_; the outputs had gone below 0); the shock still does not solve (the fixed point diverges upward in non-EU dairy blocks; Newton, continuation, IPOPT fail): with the whole-market joint solve after Bonn (the project lead) |
 | [K233](#k233) | The fertiliser options' 2030 baseline shares in CAPRI's form against CAPRI's own reference: PT30's inhibitor on mineral N stays at 0 (CAPRI's at its bound, 0.588), NL41's inhibitor on manure at 0 (0.107), ES13's moves to 0.027 (0); timing on manure above CAPRI's in BG02, ES12, RO01 | open (30 November 2026) |
 | [K235](#k235) | The tillage options (and DEP-8's ini-run options) calibrated with the model's own marginal value at the initial share: CAPRI's ini-run numbers (costsaving0) to be ported | open: the tillage options in CAPRI's form by default (30 November 2026); the ammonia options in CAPRI's form (Subs0 + the marginal value at every initial share, the shares out of the fit) with the model's own marginal; the buffer strips and landscape features in CAPRI's form (2 December 2026); CAPRI's numbers, the winter cover and RedFert to do |
@@ -5616,9 +5616,31 @@ supply-model cells above (AL000000 TEXT, BA000000 CITR, KO000000 OCER and SUNF) 
 where CAPRI would fix those at or below 0.25 kt whose trend is at most 0.25 kt. The carried bounds
 (capri_mod/market/market_bounds.py carried_bounds) port l. 395-399 and leave the fixings out, as registered there.
 
-- **Status:** open: waiting for CAPRI's production at the trend of its 2030 baseline (DATA(RMSSUP, "Prod", XX, "TRD"),
-  for example from the market model's DATA at the simulation's start). The one-time fixing (set_start_val.gms
-  l. 140-141) is ported for every other cell of the market supply functions (capri_mod/market/supply_fixings.py).
+- **Status:** fixed 3 December 2026 (the project lead: "Maybe some issues we are waiting for data, now can be solved").
+  CAPRI's DATA(RMSSUP, "Prod", XX, "TRD") is in its 2030 Green Deal step's market data: p_dataCopy of
+  chk_market_data_greendeal_greendeal_scenarios (on the raw set since 10 November; arm/unload_market_data_for_debugging.gms
+  copies DATA for cal, CUR, TRD, Y and the simulation year from prep_market.gms l. 1211, before the step's loop): 1,999
+  records over CAPRI's 35 supply regions, 237 at or below 0.25 kt (the young animals among them). I had missed it on
+  30 November: the market exports I looked at carry no TRD, this file was not among them. In that run CAPRI's trend
+  production equals its PROD at CAL in all 823 cells sim_ini_21730's extract has (so the rules' inputs are CAPRI's
+  calibration point there). Ported (tools/build/build_rmssup_prod_trd_2030.py, rmssup_prod_trd_2030.csv; the equations
+  p_hessNQSupp_trd_zero and V_prodQuant_fx in capri_mod/market/equations/simu_calibration_to_supply.py; applied by
+  capri_mod/market/supply_fixings.py, under market.capri_small_cells): l. 356-357 sets each CAPRI supply region's market
+  supply Hessian row of a product with at most 0.10 kt at the trend (0 without a record, as GAMS reads it) to 0 in the
+  market products' prices (XX and YY are aliases: both statements set rows; FEDE, the land rents and the feed bulks'
+  prices are not XX and stay), before the countries' Hessians are summed per market region (coupling/hessian.py
+  _split_hessian_ms); l. 374-379 and 403-410 hold a supply-model product (XX_SUPPLY, not a young animal) of a supply
+  region at its level where it is at most 0.25 kt and its trend at most 0.25 kt (the start 0.26 frees the others), at
+  its trend where that is at most 0, in every market evaluation (the region's Hessian rows less the fixed countries';
+  hess_fix_adjust). BE and LU share BL000000's trend (CAPRI's one region). No produced cell of CAPRI's 2030 base (1,113
+  above 0.25 kt) lacks a trend record.
+  The six-unit Green Deal at 0309871 (CY000000, MT000000, EE000000, SI000000, DK000000, SK010000; the rules against the
+  rules off): the rules zeroed 1 row and held about 30 cells (nearly all without production), the only level change
+  Denmark's PULS trend of -1e-8 kt; the baseline equal within 8e-11, the scenario's regional levels within 1.3e-7,
+  every headline the same to 0.1 point; 21 iterations both. Tests: test_rmssup_trend_rules.py (5).
+  Correction to the text above: since 24 November 2026 (DEP-7, run.supply_countries_outside_eu) the UK, Turkey and the
+  Western Balkans have supply models in the model as in CAPRI, so their supply-model products are on the measured
+  Hessian too, and the rules apply to them as to the member states and Norway.
 
 <a id="k229"></a>
 ### K229: The fertiliser options' EmiCalmin took the literature effects, not CAPRI's othImpact (found and fixed 30 November 2026)

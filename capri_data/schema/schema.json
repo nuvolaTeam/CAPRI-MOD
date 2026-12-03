@@ -40419,6 +40419,67 @@
     "tests": []
    }
   },
+  "mkt_rmssup_prod_trd_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/market/rmssup_prod_trd_2030.csv",
+   "declared_in": "23_market_more.sql",
+   "layout": [],
+   "comment": "CAPRI's production at the trend of its supply regions, DATA(RMSSUP, \"Prod\", XX, \"TRD\"), of its 2030 Green Deal step's market data (p_dataCopy of chk_market_data_greendeal_greendeal_scenarios, the raw set): the input of its per-loop rules for small supply cells (arm/simu_calibration_to_supply.gms l. 356-357, 374-379, 403-410; KNOWN_ISSUES K230); x the model's market product, empty where the model's market has none (tools/build/build_rmssup_prod_trd_2030.py)",
+   "columns": [
+    {
+     "name": "rms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "capri_x",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "x",
+     "type": "VARCHAR",
+     "not_null": false
+    },
+    {
+     "name": "prod_trd",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "rms",
+    "capri_x"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "prod_trd",
+     "unit": "U_1000t",
+     "status": "capri",
+     "basis": "CAPRI's DATA(RMSSUP, \"Prod\", XX, \"TRD\"), 1000 t; EPS records as 0"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_rmssup_prod_trd_2030",
+    "sources": "$EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CAP_TO_TRD.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMSSUP.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/XX_SUPPLY.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/sets/simini_21730/xxOmYani.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/market/inputs.py",
+     "capri_mod/market/supply_fixings.py"
+    ],
+    "builders": [],
+    "checks": [],
+    "tests": [
+     "capri_mod/tests/test_rmssup_trend_rules.py"
+    ]
+   }
+  },
   "mkt_sugar_processing": {
    "file": "capri_data/2017/market/sugar_processing.csv",
    "declared_in": "23_market_more.sql",
@@ -41392,6 +41453,7 @@
      "build_npk_balance_2030",
      "build_price_trajectory_2030",
      "build_price_transmission_2030",
+     "build_rmssup_prod_trd_2030",
      "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
@@ -57775,6 +57837,59 @@
     "tests": []
    }
   },
+  "src_chk_market_data_greendeal_rmssup_prod_trd": {
+   "file": "capri_data/sources/raw/capri/results/arm/chk_market_data_greendeal/rmssup_prod_trd.parquet",
+   "declared_in": "34_sources_csv.sql",
+   "layout": [],
+   "comment": "CAPRI's DATA(RMSSUP, \"Prod\", XX, \"TRD\") of its 2030 Green Deal step's market data (the raw set nuvolaTeam/capri-mod-raw, capri/results/arm/chk_market_data_greendeal_greendeal_scenarios: p_dataCopy, RMSSUP), kept by tools/build/build_rmssup_prod_trd_2030.py --download; EPS as 0",
+   "columns": [
+    {
+     "name": "rms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "capri_x",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "prod_trd",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "rms",
+    "capri_x"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "prod_trd",
+     "unit": "U_1000t",
+     "status": "capri",
+     "basis": "CAPRI's DATA(RMSSUP, \"Prod\", XX, \"TRD\"), 1000 t; EPS as 0"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": null,
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [
+     "build_rmssup_prod_trd_2030"
+    ],
+    "checks": [],
+    "tests": []
+   }
+  },
   "src_crop_nut_need_factors_2030": {
    "file": "capri_data/sources/raw/capri/results/sim_ini_21730/crop_nut_need_factors_2030.parquet",
    "declared_in": "30_sources.sql",
@@ -58265,7 +58380,9 @@
    "notes": [],
    "read_by": {
     "model": [],
-    "builders": [],
+    "builders": [
+     "build_rmssup_prod_trd_2030"
+    ],
     "checks": [],
     "tests": []
    }
@@ -79491,7 +79608,7 @@
   }
  ],
  "code_data": {
-  "capri/keep": 1178,
+  "capri/keep": 1180,
   "capri-mod/check": 2,
   "capri-mod/keep": 1,
   "literature/keep": 11,

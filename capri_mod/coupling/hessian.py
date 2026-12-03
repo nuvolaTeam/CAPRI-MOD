@@ -251,7 +251,7 @@ class HessianBlock:
             run_manifest.note_read(cfile)              # the cached Hessian the run uses (run manifest)
             t = pd.read_parquet(cfile)
             ms_h = {ms: g.pivot(index="x", columns="y", values="dq").fillna(0.0) for ms, g in t.groupby("ms")}
-            eu, sup, blocks = self._split_hessian(ms_h)
+            ms_h, eu, sup, blocks = self._split_hessian_ms(ms_h)
             # "products" kept as before (the columns with a response here, the prices shocked when computed); both
             # counts named in either case (29 October 2026)
             self.res.market_supply_hessian_info = {"source": "cache", "file": str(cfile), "products": len(eu.columns),
@@ -450,7 +450,7 @@ class HessianBlock:
         t.to_parquet(_tmp, index=False)
         _os.replace(_tmp, cfile)
         ms_h = {ms: g.pivot(index="x", columns="y", values="dq").fillna(0.0) for ms, g in t.groupby("ms")}
-        eu, sup, blocks = self._split_hessian(ms_h)
+        ms_h, eu, sup, blocks = self._split_hessian_ms(ms_h)
         self.res.market_supply_hessian_info = {"source": "computed", "file": str(cfile), "products": len(cols_y),
                                            "prices_shocked": len(cols_y), "columns_with_response": len(eu.columns),
                                            "seconds": round(_t.time() - t0, 1), "base_resolve_max_dev_kt": dev}
@@ -475,13 +475,22 @@ class HessianBlock:
         return {"eu": eu, "ms": ms_h, "sup": sup, "blocks": blocks}
 
     def _split_hessian(self, ms_h):
+        """_split_hessian_ms without the countries' frames: (eu, sup, blocks)."""
+        return self._split_hessian_ms(ms_h)[1:]
+
+    def _split_hessian_ms(self, ms_h):
         """The market supply Hessian per country summed for the EU, and kept per non-EU market region with supply
         models (Norway: its own market supply function, K56). Norway's shocks are the same products' prices (one
         shock per product for all models; the cross terms between Norway's and the EU's prices do not arise, as each
         market region's supply depends only on the prices its own models see). CAPRI's check on negative own-price
-        effects first (p_hessNQSupp_NEG_abort)."""
+        effects first (p_hessNQSupp_NEG_abort, calibrate_supply.gms), then its rule for the supply regions' products
+        with at most 0.10 kt at the trend (arm/simu_calibration_to_supply.gms l. 356-357, the market's hess_trd_zero,
+        K230). Returns (the countries' frames after the rule, eu, sup, blocks)."""
         mm = self.market_module
         p_hessNQSupp_NEG_abort(ms_h, set(getattr(mm, "DAIRY_TRADED", {}).values()))
+        _z = getattr(mm, "hess_trd_zero", None)
+        if callable(_z):
+            ms_h = _z(ms_h)
         sup_of = getattr(mm, "sup_region_of_country", lambda c: None)
         eu = self._sum_frames([h for cc, h in ms_h.items() if sup_of(cc) is None])
         sup = {}
@@ -500,7 +509,7 @@ class HessianBlock:
             if b_ is None:
                 raise ValueError(f"member state {cc} has no EU trade block (eu_market_blocks.csv)")
             blocks[b_] = h if b_ not in blocks else blocks[b_].add(h, fill_value=0.0)
-        return eu, sup, blocks
+        return ms_h, eu, sup, blocks
 
     @staticmethod
     def _sum_frames(frames):

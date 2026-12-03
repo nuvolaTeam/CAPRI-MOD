@@ -5376,6 +5376,21 @@
    },
    "catalogue_note": "CAPRI's raw milk market price per market region (not re-checked)"
   },
+  "capri_data/baselines/capri_greendeal_ref/1730/market/rmssup_prod_trd_2030.csv": {
+   "description": "CAPRI's production at the trend of its supply regions, DATA(RMSSUP, \"Prod\", XX, \"TRD\"), of its 2030 Green Deal step's market data (p_dataCopy of chk_market_data_greendeal_greendeal_scenarios, the raw set): the input of its per-loop rules for small supply cells (arm/simu_calibration_to_supply.gms l. 356-357, 374-379, 403-410; KNOWN_ISSUES K230); x the model's market product, empty where the model's market has none (tools/build/build_rmssup_prod_trd_2030.py)",
+   "kind": "reference",
+   "rows": 1999,
+   "columns": 4,
+   "units": "U_1000t",
+   "read_by_model": [
+    "capri_mod/market/inputs.py",
+    "capri_mod/market/supply_fixings.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_rmssup_prod_trd_2030"
+   }
+  },
   "capri_data/baselines/capri_greendeal_ref/1730/market/welfare_base_2030.csv": {
    "description": "CAPRI's welfare report levels at the calibration point (reports/welfare.gms): the base terms CAPRI adds to each (tools/build/build_welfare_base.py)",
    "kind": "reference",
@@ -13287,6 +13302,16 @@
    "origin": {
     "nature": "source-extract",
     "builder": "convert_sources"
+   }
+  },
+  "capri_data/sources/raw/capri/results/arm/chk_market_data_greendeal/rmssup_prod_trd.parquet": {
+   "description": "CAPRI's DATA(RMSSUP, \"Prod\", XX, \"TRD\") of its 2030 Green Deal step's market data (the raw set nuvolaTeam/capri-mod-raw, capri/results/arm/chk_market_data_greendeal_greendeal_scenarios: p_dataCopy, RMSSUP), kept by tools/build/build_rmssup_prod_trd_2030.py --download; EPS as 0",
+   "kind": "reference",
+   "rows": 1999,
+   "columns": 3,
+   "units": "U_1000t",
+   "origin": {
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/results/capmod/res_2_1730greendeal_ref/manure_gases.parquet": {

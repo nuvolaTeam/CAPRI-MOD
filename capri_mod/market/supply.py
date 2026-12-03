@@ -255,7 +255,9 @@ class SupplyMixin(MarketStateMixin):
                 if H is None or s_exo_eu is None or not len(H) or reg_ not in s_exo_eu or reg_ not in _sv_eu:
                     continue
                 ie_ = list(supply.index).index(reg_)
-                ck = (id(H), tuple(cols), tuple(exogenous_supply.columns))
+                # CAPRI's per-loop fixings of the supply regions' small supply-model cells (supply_fixings.py, K230)
+                H0_, (H, ds_, fk_) = H, self._fix_region_hessian(reg_, H, exogenous_supply)
+                ck = (id(H0_), fk_, tuple(cols), tuple(exogenous_supply.columns))
                 hc = _hcache.get(reg_)
                 if hc is None or hc[0] != ck:
                     ex_cols = set(exogenous_supply.columns)
@@ -265,7 +267,7 @@ class SupplyMixin(MarketStateMixin):
                     _hcache[reg_] = hc
                 _, xs, xj, Hm, _hf = hc
                 if xs:
-                    s0 = s_exo_eu[reg_].to_numpy(dtype=float)[xj]
+                    s0 = s_exo_eu[reg_].to_numpy(dtype=float)[xj] + np.array([ds_.get(x, 0.0) for x in xs])
                     dP_ = self._nq_price_change(rr[ie_] - _sv_eu[reg_], cols)
                     items_[reg_] = (H, xs, xj, _hf, s0, dP_, self._milk_terms(cols, xs, H, reg_))
             # the member states' raw milk inside the market (audit M5) with the young-animal markets, cleared together:
@@ -290,13 +292,14 @@ class SupplyMixin(MarketStateMixin):
                 if reg not in sup_cols or Hs is None or not len(Hs):
                     continue
                 i_ = list(supply.index).index(reg)
+                Hs, ds_, _fk = self._fix_region_hessian(reg, Hs, exo_all)          # CAPRI's fixings (K230)
                 xs = [x for x in Hs.index if x in cols and x in sup_cols[reg]]
                 if not xs:
                     continue
                 xj = [cols.index(x) for x in xs]
                 Hm = Hs.reindex(index=xs, columns=cols).fillna(0.0).to_numpy(dtype=float)
                 _hf = self._hess_fn(f"hess_{reg}", Hm)
-                s0 = s_exo_sup[reg].to_numpy(dtype=float)[xj]
+                s0 = s_exo_sup[reg].to_numpy(dtype=float)[xj] + np.array([ds_.get(x, 0.0) for x in xs])
                 dP_ = self._nq_price_change(rr[i_] - _sv_sup[reg], cols)
                 mk_ = self._sup_milk_terms(reg, Hs, cols, xs, _sv_sup[reg])
                 # CAPRI's ProdNQ_ with the measured Hessian, written once in CasADi (supply_ad.py); the

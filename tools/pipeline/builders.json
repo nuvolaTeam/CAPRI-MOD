@@ -5626,6 +5626,28 @@
    ]
   },
   {
+   "task": "build_rmssup_prod_trd_2030",
+   "builder": "build_rmssup_prod_trd_2030",
+   "args": [],
+   "inputs": [
+    "capri_data/codes/model_commodities.csv",
+    "capri_data/sources/raw/capri/results/arm/chk_market_data_greendeal/rmssup_prod_trd.parquet",
+    "capri_data/sources/raw/capri/results/sim_ini_21730/data_prod_grof_rmssup.parquet"
+   ],
+   "code": [
+    "capri_mod/__init__.py",
+    "capri_mod/csvio.py",
+    "capri_mod/run_manifest.py",
+    "capri_mod/tableio.py",
+    "tools/build/build_rmssup_prod_trd_2030.py",
+    "tools/lib/_sources_io.py"
+   ],
+   "external": [],
+   "outputs": [
+    "capri_data/baselines/capri_greendeal_ref/1730/market/rmssup_prod_trd_2030.csv"
+   ]
+  },
+  {
    "task": "build_sugar_processing",
    "builder": "build_sugar_processing",
    "args": [],

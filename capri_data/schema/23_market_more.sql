@@ -851,3 +851,15 @@ CREATE TABLE mkt_raw_milk_prices_2030 (
 COMMENT ON TABLE mkt_raw_milk_prices_2030 IS 'CAPRI''s raw milk market price (DATA PMRK MILK) per market region, 2030: with the bilateral regions'' PMRK the market''s reference price levels (tools/build/build_bilateral_market.py build_raw_milk_prices).';
 INSERT INTO value_units VALUES
   ('mkt_raw_milk_prices_2030', 'pmrk', 'U_EuPerTon', 'builder', 'CAPRI DATA PMRK MILK');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/market/rmssup_prod_trd_2030.csv
+CREATE TABLE mkt_rmssup_prod_trd_2030 (
+    rms VARCHAR NOT NULL,
+    capri_x VARCHAR NOT NULL,
+    x VARCHAR,
+    prod_trd DOUBLE NOT NULL,
+    PRIMARY KEY (rms, capri_x)
+);
+COMMENT ON TABLE mkt_rmssup_prod_trd_2030 IS 'CAPRI''s production at the trend of its supply regions, DATA(RMSSUP, "Prod", XX, "TRD"), of its 2030 Green Deal step''s market data (p_dataCopy of chk_market_data_greendeal_greendeal_scenarios, the raw set): the input of its per-loop rules for small supply cells (arm/simu_calibration_to_supply.gms l. 356-357, 374-379, 403-410; KNOWN_ISSUES K230); x the model''s market product, empty where the model''s market has none (tools/build/build_rmssup_prod_trd_2030.py)';
+INSERT INTO value_units VALUES
+  ('mkt_rmssup_prod_trd_2030', 'prod_trd', 'U_1000t', 'capri', 'CAPRI''s DATA(RMSSUP, "Prod", XX, "TRD"), 1000 t; EPS records as 0');

@@ -251,6 +251,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_straw_balance_2030", [], []),
     ("build_crop_residue_use_2030", [], []),
     ("build_manure_gas_shares_ref_2030", [], []),
+    ("build_rmssup_prod_trd_2030", [], []),
     ("build_luc_2030", [], [EXPORTS / "res_2_1730greendeal_refdefaulta.zip"]),
     ("build_manure_pool_costs", ["--dist", str(EXPORTS / "nuts2_center_distance.csv")], [EXPORTS / "nuts2_center_distance.csv"]),
     ("build_mineral_redu_rules", [], []),

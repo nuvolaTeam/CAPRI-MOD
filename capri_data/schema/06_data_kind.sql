@@ -1110,4 +1110,6 @@ INSERT INTO data_kind VALUES
   ('capri_data/codes/capri/IYAniToProd.csv', 'structure', 'by rule: codes, sets, correspondences'),
   ('capri_data/2017/environment/crop_residue_ipcc.csv', 'reference', 'by file: CAPRI''s crop residue factors'),
   ('capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_animals_2030.csv', 'reference', 'by file: CAPRI''s 2030 data and prices'),
-  ('capri_data/baselines/capri_greendeal_ref/1730/environment/wintercov_inishare_2030.csv', 'calibrated', 'by file: CAPRI''s option shares as its code computes them');
+  ('capri_data/baselines/capri_greendeal_ref/1730/environment/wintercov_inishare_2030.csv', 'calibrated', 'by file: CAPRI''s option shares as its code computes them'),
+  ('capri_data/baselines/capri_greendeal_ref/1730/market/rmssup_prod_trd_2030.csv', 'reference', 'by file: CAPRI''s 2030 trend production of its supply regions (the Green Deal step''s market data)'),
+  ('capri_data/sources/raw/capri/results/arm/chk_market_data_greendeal/rmssup_prod_trd.parquet', 'reference', 'by file: CAPRI''s 2030 trend production of its supply regions (the Green Deal step''s market data)');

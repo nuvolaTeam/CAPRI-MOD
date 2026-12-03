@@ -490,3 +490,14 @@ CREATE TABLE src_sim_ini_21730_n2oregio (
 COMMENT ON TABLE src_sim_ini_21730_n2oregio IS 'sim_ini_21730''s N2OREGIO (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/N2OREGIO), kept by tools/build/build_crop_residue_use_2030.py --download: CAPRI''s shares of the crop residues burned, used for fuel and fed (envind/gascoeff.gms l. 321-343)';
 INSERT INTO value_units VALUES
   ('src_sim_ini_21730_n2oregio', 'value', NULL, 'open', 'a share (0-1) of the crop residues');
+
+-- file: capri_data/sources/raw/capri/results/arm/chk_market_data_greendeal/rmssup_prod_trd.parquet
+CREATE TABLE src_chk_market_data_greendeal_rmssup_prod_trd (
+    rms VARCHAR NOT NULL,
+    capri_x VARCHAR NOT NULL,
+    prod_trd DOUBLE NOT NULL,
+    PRIMARY KEY (rms, capri_x)
+);
+COMMENT ON TABLE src_chk_market_data_greendeal_rmssup_prod_trd IS 'CAPRI''s DATA(RMSSUP, "Prod", XX, "TRD") of its 2030 Green Deal step''s market data (the raw set nuvolaTeam/capri-mod-raw, capri/results/arm/chk_market_data_greendeal_greendeal_scenarios: p_dataCopy, RMSSUP), kept by tools/build/build_rmssup_prod_trd_2030.py --download; EPS as 0';
+INSERT INTO value_units VALUES
+  ('src_chk_market_data_greendeal_rmssup_prod_trd', 'prod_trd', 'U_1000t', 'capri', 'CAPRI''s DATA(RMSSUP, "Prod", XX, "TRD"), 1000 t; EPS as 0');

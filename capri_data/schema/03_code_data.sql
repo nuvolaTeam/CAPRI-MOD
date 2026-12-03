@@ -589,6 +589,8 @@ INSERT INTO code_data VALUES
   ('capri_mod/market/equations/market_model/lulucf.py', 'C_TO_CO2', 12.0, 1, '24', 'C_TO_CO2 = 44.0 / 12.0'),
   ('capri_mod/market/equations/market_model/lulucf.py', 'C_TO_CO2', 44.0, 1, '24', 'C_TO_CO2 = 44.0 / 12.0'),
   ('capri_mod/market/equations/market_model/lulucf.py', 'GWPN2OSOIMrkLu_', 28.0, 1, '358', 'return {c: float(v) / float(p_CN) * 12.0 / 28.0 * 0.01 for c, v in v_CO2EquEmisMrkLu_CO2SOI.items()}'),
+  ('capri_mod/market/equations/simu_calibration_to_supply.py', 'V_prodQuant_fx', 0.25, 3, '93,93,94', 'start = 0.26 if (cur <= 0.25 and trd > 0.25) else cur'),
+  ('capri_mod/market/equations/simu_calibration_to_supply.py', 'V_prodQuant_fx', 0.26, 1, '93', 'start = 0.26 if (cur <= 0.25 and trd > 0.25) else cur'),
   ('capri_mod/market/equations/welfare.py', 'PS_Y', 0.05, 1, '219', 'return np.maximum(p, 0.05 * CPRI0)'),
   ('capri_mod/market/equations/welfare.py', 'p_welfareRes_ProfitAgr_XX1', -0.001, 1, '694', '* (0.001 if k in XX else -0.001)) if (k, k) in hess else 0.0)'),
   ('capri_mod/market/inputs.py', 'REPO_DATA', 2.0, 1, '23', 'REPO_DATA = Path(__file__).resolve().parents[2] / "capri_data"'),
