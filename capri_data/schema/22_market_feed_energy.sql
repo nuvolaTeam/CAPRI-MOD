@@ -104,17 +104,29 @@ CREATE TABLE eu_cake_feed_bas (
 COMMENT ON TABLE eu_cake_feed_bas IS 'the EU''s base-period feed use of the oilseed cakes, CAPRI''s FAO_agg p_dataMarket FEDM BAS summed over the member states: the weights of the supply models'' cake index (tools/build/build_eu_cake_feed.py)';
 INSERT INTO value_units VALUES ('eu_cake_feed_bas', 'feed_kt', 'U_1000t', 'capri', 'FAO_agg FEDM (t) / 1000');
 
--- file: capri_data/2017/market/supply_elas_eu.csv
-CREATE TABLE supply_elas_eu (
+-- file: capri_data/2017/market/supply_elas_eu_2017.csv
+CREATE TABLE supply_elas_eu_2017 (
     commodity VARCHAR PRIMARY KEY REFERENCES model_commodities (code),
     capri_code VARCHAR NOT NULL REFERENCES capri_xx (code),
     elasticity DOUBLE NOT NULL CHECK (elasticity > 0),
     member_states INTEGER NOT NULL CHECK (member_states BETWEEN 1 AND 26)
 );
-COMMENT ON TABLE supply_elas_eu IS 'the EU rows'' own-price supply elasticity: median of CAPRI''s p_elasSupp (elas1717 CAL) over the model''s EU member states per market commodity (tools/build/build_capri_supply_elas_market.py)';
+COMMENT ON TABLE supply_elas_eu_2017 IS 'the EU rows'' own-price supply elasticity for a base-year run: median of CAPRI''s p_elasSupp (CAL) of the 1717 copy (the copy of CAPRI''s last baseline calibration, which its ex-post run reads; KNOWN_ISSUES K255) over the model''s EU member states per market commodity (tools/build/build_capri_supply_elas_market.py)';
 INSERT INTO value_units VALUES
-  ('supply_elas_eu', 'elasticity', 'U_Elasticity', 'capri', 'CAPRI''s p_elasSupp, own-price, median'),
-  ('supply_elas_eu', 'member_states', 'U_1unit', 'builder', 'how many member states have it (a count)');
+  ('supply_elas_eu_2017', 'elasticity', 'U_Elasticity', 'capri', 'CAPRI''s p_elasSupp, own-price, median'),
+  ('supply_elas_eu_2017', 'member_states', 'U_1unit', 'builder', 'how many member states have it (a count)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/market/supply_elas_eu_2030.csv
+CREATE TABLE supply_elas_eu_2030 (
+    commodity VARCHAR PRIMARY KEY REFERENCES model_commodities (code),
+    capri_code VARCHAR NOT NULL REFERENCES capri_xx (code),
+    elasticity DOUBLE NOT NULL CHECK (elasticity > 0),
+    member_states INTEGER NOT NULL CHECK (member_states BETWEEN 1 AND 26)
+);
+COMMENT ON TABLE supply_elas_eu_2030 IS 'the EU rows'' own-price supply elasticity for a 2030 run: median of CAPRI''s p_elasSupp (CAL) of elas_2_1730defaulta (raw set; KNOWN_ISSUES K255) over the model''s EU member states per market commodity (tools/build/build_capri_supply_elas_market.py --year 2030)';
+INSERT INTO value_units VALUES
+  ('supply_elas_eu_2030', 'elasticity', 'U_Elasticity', 'capri', 'CAPRI''s p_elasSupp, own-price, median'),
+  ('supply_elas_eu_2030', 'member_states', 'U_1unit', 'builder', 'how many member states have it (a count)');
 
 -- rule: FedeBal_ holds at the calibration point (energy of the feed = output x feed conversion) in every region
 SELECT e.rms, e.fede_kcal, b.fed, c.need FROM noneu_feed_energy e

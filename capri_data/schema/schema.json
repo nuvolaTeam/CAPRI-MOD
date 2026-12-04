@@ -3043,8 +3043,7 @@
    ],
    "read_by": {
     "model": [
-     "capri_mod/data/loaders.py",
-     "capri_mod/feed/ration.py"
+     "capri_mod/data/loaders.py"
     ],
     "builders": [
      "build_capri_level_ratio",
@@ -4527,6 +4526,7 @@
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
+     "build_capri_supply_elas_market",
      "build_captrd_trajectory",
      "build_cattle_intensity",
      "build_crop_economics_2017",
@@ -4890,6 +4890,7 @@
     "builders": [
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
+     "build_capri_supply_elas_market",
      "build_legsh_option",
      "build_manure_pool_calibration",
      "build_manure_pool_market",
@@ -4898,6 +4899,7 @@
      "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
+     "build_supply_elas_nonEU",
      "build_tillage_options",
      "build_urea_subst_option"
     ],
@@ -6077,6 +6079,7 @@
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
+     "build_capri_supply_elas_market",
      "build_captrd_trajectory",
      "build_cattle_intensity",
      "build_crop_economics_2017",
@@ -10280,11 +10283,13 @@
     "builders": [
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
+     "build_capri_supply_elas_market",
      "build_manure_pool_calibration",
      "build_manure_pool_market",
      "build_manure_trade_base",
      "build_npk_balance_2030",
-     "build_straw_balance_2030"
+     "build_straw_balance_2030",
+     "build_supply_elas_nonEU"
     ],
     "checks": [
      "tools/check/captrd_parity_dump.py",
@@ -10334,6 +10339,7 @@
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
+     "build_capri_supply_elas_market",
      "build_captrd_trajectory",
      "build_cattle_intensity",
      "build_crop_economics_2017",
@@ -11417,6 +11423,7 @@
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
+     "build_capri_supply_elas_market",
      "build_captrd_trajectory",
      "build_cattle_intensity",
      "build_crop_economics_2017",
@@ -11711,6 +11718,7 @@
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
+     "build_capri_supply_elas_market",
      "build_captrd_trajectory",
      "build_cattle_intensity",
      "build_crop_economics_2017",
@@ -44089,6 +44097,7 @@
      "build_capri_base",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
+     "build_capri_supply_elas_market",
      "build_captrd_trajectory",
      "build_cattle_intensity",
      "build_code_lists",
@@ -44304,6 +44313,7 @@
      "build_capri_base",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
+     "build_capri_supply_elas_market",
      "build_captrd_trajectory",
      "build_cattle_intensity",
      "build_code_lists",
@@ -44427,6 +44437,7 @@
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
+     "build_capri_supply_elas_market",
      "build_captrd_trajectory",
      "build_cattle_intensity",
      "build_code_lists",
@@ -44763,6 +44774,7 @@
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
+     "build_capri_supply_elas_market",
      "build_captrd_trajectory",
      "build_cattle_intensity",
      "build_code_lists",
@@ -44971,6 +44983,7 @@
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
+     "build_capri_supply_elas_market",
      "build_captrd_trajectory",
      "build_cattle_intensity",
      "build_code_lists",
@@ -45073,6 +45086,7 @@
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
+     "build_capri_supply_elas_market",
      "build_captrd_trajectory",
      "build_cattle_intensity",
      "build_crop_economics_2017",
@@ -52725,6 +52739,7 @@
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
+     "build_capri_supply_elas_market",
      "build_captrd_trajectory",
      "build_cattle_intensity",
      "build_crop_economics_2017",
@@ -54718,7 +54733,9 @@
    "notes": [],
    "read_by": {
     "model": [],
-    "builders": [],
+    "builders": [
+     "build_supply_elas_nonEU"
+    ],
     "checks": [],
     "tests": []
    }
@@ -68428,6 +68445,65 @@
     "tests": []
    }
   },
+  "src_supply_elas_2030": {
+   "file": "capri_data/sources/raw/capri/results/elas_2_1730defaulta/supply_elas_2030.parquet",
+   "declared_in": "30_sources.sql",
+   "layout": [],
+   "comment": "CAPRI's market supply elasticities p_elasSupp(region, product, product', 'CAL') of elas_2_1730defaulta (the raw set's capri/results/arm/elas_2_1730defaulta/p_elasSupp.parquet), every CAL record in its order (tools/build/build_capri_supply_elas_market.py --year 2030; KNOWN_ISSUES K255).",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "prod",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "wrt",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "prod",
+    "wrt"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": "U_Elasticity",
+     "status": "capri",
+     "basis": "CAPRI's p_elasSupp at CAL"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_capri_supply_elas_market:year_2030",
+    "sources": "$EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [
+     "build_supply_elas_nonEU"
+    ],
+    "checks": [],
+    "tests": []
+   }
+  },
   "src_techn_fact_2030": {
    "file": "capri_data/sources/intermediate/technology/techn_fact_2030.parquet",
    "declared_in": "30_sources.sql",
@@ -69707,11 +69783,11 @@
     "tests": []
    }
   },
-  "sup_capri_supply_elas_market_1717": {
-   "file": "capri_data/2017/supply/capri_supply_elas_market_1717.csv",
+  "sup_capri_supply_elas_market_2017": {
+   "file": "capri_data/2017/supply/capri_supply_elas_market_2017.csv",
    "declared_in": "13_supply_rents_elas.sql",
    "layout": [],
-   "comment": "Every record of CAPRI's p_elasSupp(region, prod, wrt, 'CAL') from elas1717defaulta.gdx (gdxdump p_elasSupp.txt): the supply elasticity of prod with respect to the price of wrt, per market region (countries and trade regions), 73528 rows (tools/build/build_capri_supply_elas_market.py).",
+   "comment": "Every record of CAPRI's p_elasSupp(region, prod, wrt, 'CAL') from elas1717defaulta.gdx (gdxdump p_elasSupp.txt; the copy of CAPRI's last baseline calibration, which its ex-post run reads, KNOWN_ISSUES K255): the supply elasticity of prod with respect to the price of wrt, per market region (countries and trade regions), 73528 rows; read in a base-year run (tools/build/build_capri_supply_elas_market.py; capri_supply_elas_market_1717.csv until 4 December 2026).",
    "columns": [
     {
      "name": "region",
@@ -69747,31 +69823,88 @@
      "item": "value",
      "unit": null,
      "status": "open",
-     "basis": "capri_supply_elas_market_1717.value: unit to be established"
+     "basis": "capri_supply_elas_market_2017.value: unit to be established"
     }
    ],
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_capri_supply_elas_market",
+    "builder": "build_capri_supply_elas_market:src_p_elasSupp.txt",
     "sources": "$EXPORTS/p_elasSupp.txt; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
    },
    "notes": [
     {
      "kind": "origin",
-     "note": "Every record of CAPRI's p_elasSupp(region, prod, wrt, 'CAL') from elas1717defaulta (73528 rows, 80 regions of which 34 are CAPRI national codes, 45 products, 2635 own-price records). Market level: country and trade-region codes, market products. Read by the model in capri_pmp.build_elasticity_table for the livestock elasticities (each animal takes its product's member-state value) and by build_supply_elas_nonEU.py. Its EU medians go to 2017/market/supply_elas_eu.csv, read by capri_mod/market/supply.py: MILK 0.556, BEEF 0.719, PORK 0.690, EGGS 0.761, POUM 0.750, SGMT 0.816.",
-     "evidence": "tools/build/build_capri_supply_elas_market.py:1-16, :40-66; capri_mod/supply/capri_pmp.py:136-138, :250-300; tools/build/build_supply_elas_nonEU.py:6, :35; capri_mod/market/supply.py:113-118; capri_data/2017/market/supply_elas_eu.csv; CSV: 73528 rows, 80 regions, 45 prods, 2635 diagonal",
-     "checked": "2026-10-29"
+     "note": "Every record of CAPRI's p_elasSupp(region, prod, wrt, 'CAL') from elas1717defaulta (73528 rows, 80 regions of which 34 are CAPRI national codes, 45 products, 2635 own-price records): the copy of CAPRI's last baseline calibration, which CAPRI's ex-post run reads (KNOWN_ISSUES K255; capri_supply_elas_market_1717.csv until 4 December 2026). Market level: country and trade-region codes, market products. Read in a base-year run by capri_pmp.build_elasticity_table for the livestock elasticities (each animal takes its product's member-state value; the animals CAPRI's PMP terms do not cover) and by build_supply_elas_nonEU.py --year 2017. Its EU medians go to 2017/market/supply_elas_eu_2017.csv, read by capri_mod/market/supply.py in a base-year run: MILK 0.556, BEEF 0.719, PORK 0.690, EGGS 0.761, POUM 0.750, SGMT 0.816. A 2030 run reads the 2030 calibration's, baselines/capri_greendeal_ref/1730/supply/capri_supply_elas_market_2030.csv (elas_2_1730defaulta, 74393 rows).",
+     "evidence": "tools/build/build_capri_supply_elas_market.py:1-40, :86-120; capri_mod/supply/capri_pmp.py:96-99, :223-235; tools/build/build_supply_elas_nonEU.py:6, :48; capri_mod/market/supply.py; capri_data/2017/market/supply_elas_eu_2017.csv; CSV: 73528 rows, 80 regions, 45 prods, 2635 diagonal",
+     "checked": "2026-12-04"
     }
    ],
    "read_by": {
-    "model": [
-     "capri_mod/supply/capri_pmp.py"
-    ],
+    "model": [],
     "builders": [
      "build_supply_elas_nonEU"
     ],
     "checks": [],
+    "tests": []
+   }
+  },
+  "sup_capri_supply_elas_market_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/supply/capri_supply_elas_market_2030.csv",
+   "declared_in": "13_supply_rents_elas.sql",
+   "layout": [],
+   "comment": "Every record of CAPRI's p_elasSupp(region, prod, wrt, 'CAL') of its 2030 calibration, elas_2_1730defaulta (the raw set's capri/results/arm/elas_2_1730defaulta/p_elasSupp.parquet): the supply elasticity of prod with respect to the price of wrt, per market region, 74393 rows; read in a 2030 run (tools/build/build_capri_supply_elas_market.py --year 2030; KNOWN_ISSUES K255).",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "prod",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "wrt",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "prod",
+    "wrt"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "capri_supply_elas_market_2030.value: unit to be established"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_capri_supply_elas_market:year_2030",
+    "sources": "$EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
     "tests": []
    }
   },
@@ -78351,11 +78484,11 @@
     ]
    }
   },
-  "supply_elas_eu": {
-   "file": "capri_data/2017/market/supply_elas_eu.csv",
+  "supply_elas_eu_2017": {
+   "file": "capri_data/2017/market/supply_elas_eu_2017.csv",
    "declared_in": "22_market_feed_energy.sql",
    "layout": [],
-   "comment": "the EU rows' own-price supply elasticity: median of CAPRI's p_elasSupp (elas1717 CAL) over the model's EU member states per market commodity (tools/build/build_capri_supply_elas_market.py)",
+   "comment": "the EU rows' own-price supply elasticity for a base-year run: median of CAPRI's p_elasSupp (CAL) of the 1717 copy (the copy of CAPRI's last baseline calibration, which its ex-post run reads; KNOWN_ISSUES K255) over the model's EU member states per market commodity (tools/build/build_capri_supply_elas_market.py)",
    "columns": [
     {
      "name": "commodity",
@@ -78423,7 +78556,7 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_capri_supply_elas_market",
+    "builder": "build_capri_supply_elas_market:src_p_elasSupp.txt",
     "sources": "$EXPORTS/p_elasSupp.txt; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
    },
    "notes": [
@@ -78435,21 +78568,102 @@
     }
    ],
    "read_by": {
-    "model": [
-     "capri_mod/market/inputs.py",
-     "capri_mod/market/supply.py",
-     "capri_mod/market/supply_system_ad.py"
-    ],
+    "model": [],
     "builders": [],
     "checks": [],
     "tests": []
    }
   },
-  "supply_elas_region": {
-   "file": "capri_data/2017/market/supply_elas_region.csv",
+  "supply_elas_eu_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/market/supply_elas_eu_2030.csv",
+   "declared_in": "22_market_feed_energy.sql",
+   "layout": [],
+   "comment": "the EU rows' own-price supply elasticity for a 2030 run: median of CAPRI's p_elasSupp (CAL) of elas_2_1730defaulta (raw set; KNOWN_ISSUES K255) over the model's EU member states per market commodity (tools/build/build_capri_supply_elas_market.py --year 2030)",
+   "columns": [
+    {
+     "name": "commodity",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "capri_code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "elasticity",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "member_states",
+     "type": "INTEGER",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "commodity"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "commodity"
+     ],
+     "references": "model_commodities",
+     "ref_columns": [
+      "code"
+     ]
+    },
+    {
+     "columns": [
+      "capri_code"
+     ],
+     "references": "capri_xx",
+     "ref_columns": [
+      "code"
+     ]
+    }
+   ],
+   "checks": [
+    "(elasticity > 0)",
+    "(member_states BETWEEN 1 AND 26)"
+   ],
+   "units": [
+    {
+     "item": "elasticity",
+     "unit": "U_Elasticity",
+     "status": "capri",
+     "basis": "CAPRI's p_elasSupp, own-price, median"
+    },
+    {
+     "item": "member_states",
+     "unit": "U_1unit",
+     "status": "builder",
+     "basis": "how many member states have it (a count)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_capri_supply_elas_market:year_2030",
+    "sources": "$EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
+   }
+  },
+  "supply_elas_region_2017": {
+   "file": "capri_data/2017/market/supply_elas_region_2017.csv",
    "declared_in": "21_market_inputs.sql",
    "layout": [],
-   "comment": "CAPRI's own-price market supply elasticities p_elasSupp of the non-EU market regions per model trade region, production-weighted over its CAPRI regions (tools/build/build_supply_elas_nonEU.py); with market.noneu_supply_nq (default) the non-EU supply is CAPRI's ProdNQ_ (noneu_market_supply_nq.csv) and this file serves Norway's products without a supply model and the setting's off state",
+   "comment": "CAPRI's own-price market supply elasticities p_elasSupp of the non-EU market regions per model trade region for a base-year run (the 1717 copy, KNOWN_ISSUES K255), weighted with CAPRI's 2017 market solution's production over its CAPRI regions (tools/build/build_supply_elas_nonEU.py); the non-EU supply is CAPRI's ProdNQ_ (noneu_market_supply_nq.csv): this file serves the anticipation of Norway's supply-model products",
    "columns": [
     {
      "name": "region",
@@ -78523,19 +78737,106 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_supply_elas_nonEU",
+    "builder": "build_supply_elas_nonEU:",
     "sources": "$EXPORTS/market_base_1717.txt; $EXPORTS/markmarket_greendeal_1730et_base_1717.txt; $EXPORTS/p_elasSupp.txt; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_doubleZero.csv.gz; $REFERENCE/simini/simini_21730/p_entryPriceFac.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
    },
    "notes": [],
    "read_by": {
-    "model": [
-     "capri_mod/market/inputs.py",
-     "capri_mod/market/supply.py"
-    ],
+    "model": [],
     "builders": [],
     "checks": [],
     "tests": [
-     "capri_mod/tests/test_capri.py",
+     "capri_mod/tests/test_norway_market.py"
+    ]
+   }
+  },
+  "supply_elas_region_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/market/supply_elas_region_2030.csv",
+   "declared_in": "21_market_inputs.sql",
+   "layout": [],
+   "comment": "CAPRI's own-price market supply elasticities p_elasSupp of the non-EU market regions per model trade region for a 2030 run (elas_2_1730defaulta, KNOWN_ISSUES K255), weighted with CAPRI's 2030 reference's production over its CAPRI regions (tools/build/build_supply_elas_nonEU.py --year 2030); the non-EU supply is CAPRI's ProdNQ_: this file serves the anticipation of Norway's supply-model products",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "commodity",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "elasticity",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "capri_regions",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "prod_kt",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "commodity"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "region"
+     ],
+     "references": "model_trade_regions",
+     "ref_columns": [
+      "code"
+     ]
+    },
+    {
+     "columns": [
+      "commodity"
+     ],
+     "references": "model_commodities",
+     "ref_columns": [
+      "code"
+     ]
+    }
+   ],
+   "checks": [
+    "(elasticity > 0)",
+    "(prod_kt >= 0)"
+   ],
+   "units": [
+    {
+     "item": "elasticity",
+     "unit": "U_Elasticity",
+     "status": "capri",
+     "basis": "CAPRI's p_elasSupp (own-price), weighted by production"
+    },
+    {
+     "item": "prod_kt",
+     "unit": "U_1000t",
+     "status": "capri",
+     "basis": "the weights: CAPRI's production of the trade region's CAPRI regions"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_supply_elas_nonEU:year_2030",
+    "sources": "$EXPORTS/market_base_1717.txt; $EXPORTS/markmarket_greendeal_1730et_base_1717.txt; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_doubleZero.csv.gz; $REFERENCE/simini/simini_21730/p_entryPriceFac.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": [
      "capri_mod/tests/test_norway_market.py"
     ]
    }

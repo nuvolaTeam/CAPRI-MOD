@@ -39,12 +39,6 @@ from capri_mod.supply.equations.prep_cal import p_ordFeed, REQSE_M
 from capri_mod.data.definitions import capri_set
 from capri_mod.settings import current as _settings
 
-#: the herd table's column (2017/supply/animal_numbers.csv, CAPRI's herd codes) a model animal is looked up under in
-#: _contexts, as before the renames of 4 December 2026: under the model's former names, so the sows find CAPRI's PIGS
-#: and the laying hens and poultry for fattening (LAYS, BROI before), like the heifers (HFRS; CAPRI's HEIF), find no
-#: column and count 0 (KNOWN_ISSUES K254: to be looked up through loaders.HERD_ALIASES, a change of results of its own)
-_HERD_COL_AS_BEFORE = {"SOWS": "PIGS", "HENS": "LAYS", "POUF": "BROI"}
-
 #: CAPRI supply/pmp_elas.gms: FODDI (incl. straw, overridden) and named feeds
 FEED_ELAS = {"FGRA": -10.0, "FMAI": -10.0, "FOFA": -10.0, "FROO": -10.0, "FCOM": -10.0,
              "FSGM": -10.0, "FCER": -10.0, "FPRO": -5.0, "FOTH": -1.0, "FENE": -0.5,
@@ -325,8 +319,12 @@ class RationModel:
         total feed dry matter excluding straw (CAPRI: DCOW rule applied to all).
         """
         import pandas as pd
+        # the model's herds of the base year (loaders.load_regional_animal_numbers: CAPRI's herd table under the model's
+        # animal codes, poultry in 1000 head). Until 4 December 2026 the raw herd table was read by the model's codes,
+        # so the heifers (CAPRI's HEIF), the laying hens and the poultry for fattening counted 0 (KNOWN_ISSUES K254)
+        from capri_mod.data.loaders import load_regional_animal_numbers
         try:
-            herds = read_input(Path(root) / _base_year() / "supply" / "animal_numbers.csv", index_col=0)
+            herds = load_regional_animal_numbers(Path(root))
         except Exception:
             return {}
         out, ms_dm, ms_foth = {}, {}, {}
@@ -334,8 +332,7 @@ class RationModel:
             en = {f: 0.0 for f in _FIBRE}
             straw = False
             for act, rec in acts.items():
-                col = _HERD_COL_AS_BEFORE.get(act, act)
-                h = float(herds.at[reg, col]) if reg in herds.index and col in herds.columns else 0.0
+                h = float(herds.at[reg, act]) if reg in herds.index and act in herds.columns else 0.0
                 for f, x in rec["ration"].items():
                     if f in _FIBRE:
                         en[f] += h * x * rec["content"][f]["ENNE"]

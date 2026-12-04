@@ -86,7 +86,7 @@ Supply (`supply_response`, region_ratio given):
   FeedBal_ ([FEED_MARKETS.md](FEED_MARKETS.md), audit M3, since 29 October 2026), and the rents of CAPRI's land inputs
   (TCRP, FRUN, FODFAL) with CAPRI's market land block (LandSupplyMNL_, since 4 November 2026; held at the calibration
   point before). From 20 to 29 October 2026 the form was one own-price constant elasticity per region and product,
-  CAPRI's 2017 p_elasSupp (`supply_elas_region.csv`, still the anticipation of Norway's supply-model products). Crushing, the non-EU dairy blocks and the biofuel markets set their products' supply at
+  CAPRI's p_elasSupp of the run's year (`supply_elas_region_<SIMY>.csv`, KNOWN_ISSUES K255; still the anticipation of Norway's supply-model products). Crushing, the non-EU dairy blocks and the biofuel markets set their products' supply at
   the regional prices ([OILSEED_CRUSHING.md](OILSEED_CRUSHING.md), [DAIRY_PROCESSING.md](DAIRY_PROCESSING.md),
   [BIOFUEL_MARKET.md](BIOFUEL_MARKET.md)).
 - EU: the supply models' output, anticipated against the price the supply models last saw:
@@ -98,7 +98,7 @@ Supply (`supply_response`, region_ratio given):
 - Norway (`MarketModule.SUP_NONEU_REGIONS`, CAPRI's RMSSUP outside the EU): as the EU, its market supply is its supply
   models' output (country NO of the bridged supply, `_split_supply`), fixed within one market solve and anticipated
   against the prices its models last saw (`_sup_price_seen`) with Norway's own CAPRI elasticity (p_elasSupp of
-  NO000000, `supply_elas_region.csv`); products without a supply-model activity in Norway (fish) keep CAPRI's market
+  NO000000, `supply_elas_region_<SIMY>.csv`); products without a supply-model activity in Norway (fish) keep CAPRI's market
   supply function at Norway's price against base (pork did until Norway's regions got CAPRI's pig herds, 21 October
   2026: the switch is per product, by the supply models' output). Its raw milk goes to
   its own dairy block (CAPRI's NO000000 block in `dairy_world_processing.csv`, raw milk delivered from its supply

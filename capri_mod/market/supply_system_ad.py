@@ -126,7 +126,8 @@ def supply_system(mm, exogenous_supply):
     # the own-price anticipation (supply models' rows against the prices they saw; ProdNQ_ outside the EU: 0)
     real = getattr(mm, "_real_supply_elas", None)
     if real is None:
-        _se = mm._inp().csv("supply_elas_eu.csv")
+        from capri_mod.data.inputs import sim_name as _sim_name
+        _se = mm._inp().csv(_sim_name("supply_elas_eu_{SIMY}.csv"))
         real = {str(c): float(v) for c, v in zip(_se.commodity, _se.elasticity)}
     import pandas as pd
     el = pd.Series({c: (float(real[c]) if c in real else 0.0) for c in comms})

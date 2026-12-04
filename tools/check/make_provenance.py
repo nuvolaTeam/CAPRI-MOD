@@ -116,6 +116,11 @@ UNTRACED = {
     "capri_data/validation/greendeal_2030/capri_ref_req_duals_2030.csv": ("build_feed_req_duals_2030", "CAPRI"),
     "capri_data/baselines/capri_greendeal_ref/1730/environment/leaching_row_share_nman_2030.csv": ("build_leaching_row_2030", "CAPRI"),
     "capri_data/baselines/capri_greendeal_ref/1730/environment/enteric_feed_factors_2030.csv": ("build_enteric_feed_factors_2030", "CAPRI"),
+    # CAPRI's 2030 market supply elasticities (elas_2_1730defaulta's p_elasSupp on the raw set) and their kept extract
+    # (KNOWN_ISSUES K255)
+    "capri_data/baselines/capri_greendeal_ref/1730/market/supply_elas_eu_2030.csv": ("build_capri_supply_elas_market", "CAPRI"),
+    "capri_data/sources/raw/capri/results/elas_2_1730defaulta/supply_elas_2030.parquet": ("build_capri_supply_elas_market", "CAPRI"),
+    "capri_data/baselines/capri_greendeal_ref/1730/supply/capri_supply_elas_market_2030.csv": ("build_capri_supply_elas_market", "CAPRI"),
     # CAPRI's base-period land of the market regions, for the market's LULUCF coefficients (register DEP-44), and
     # CAPRI's 2030 reference of their LULUCF items (the check of the market's LULUCF block)
     "capri_data/2017/market/luc_market_land_bas.csv": ("build_luc_market", "CAPRI"),

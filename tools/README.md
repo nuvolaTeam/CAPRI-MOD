@@ -55,4 +55,5 @@ history may still name a removed tool.
     from `build/build_bilateral_market.py`).
 
 **Kept as a record although nothing reads its output:** `gams/dump_elas1717.gms`, the only record of how
-`capri_supply_elas_market_1717.csv` was extracted.
+`capri_data/2017/supply/capri_supply_elas_market_2017.csv` (`capri_supply_elas_market_1717.csv` until 4 December
+2026) was extracted.

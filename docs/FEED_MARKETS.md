@@ -74,7 +74,7 @@ The supply models buy feed as bulks; the market splits each member state's bulk 
   regional market prices and Armington elasticities (FENI 4 / 8 from `special_ch/market1_ch.gms`, FPRI 8 / 10, CAPRI's
   default); world prices FENI 312.77 EUR/t (FAO_agg World PMRK, base period), FPRI 252.74 EUR/t (FAO_agg has none:
   CAPRI's 2017 market, export-weighted market prices; 252.66 before Norway's exports counted as such, K56). Non-EU supply: each region's own-price
-  elasticity, CAPRI's p_elasSupp of its CAPRI regions (`supply_elas_region.csv`; until 23 October 2026 one value per
+  elasticity, CAPRI's p_elasSupp of its CAPRI regions (`supply_elas_region_<SIMY>.csv`, the run's year; until 23 October 2026 one value per
   product from `armington_params.csv`, removed on 29 October 2026, KNOWN_ISSUES K72). Non-EU feed demand (the trade
   regions without CAPRI's FeedNQ_ regions, outside a market evaluation, and the dairy products fed): CAPRI's
   p_ElasFeed (`feed_demand_nonEU.csv`; the generic response of `armington_params.csv`'s eta column was removed on 24

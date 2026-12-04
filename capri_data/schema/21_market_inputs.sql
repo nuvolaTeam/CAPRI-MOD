@@ -15,8 +15,8 @@ SELECT b.price AS beef, w.price AS wheat
 FROM world_prices b, world_prices w
 WHERE b.commodity = 'BEEF' AND w.commodity = 'SWHE' AND NOT b.price > 5 * w.price;
 
--- file: capri_data/2017/market/supply_elas_region.csv
-CREATE TABLE supply_elas_region (
+-- file: capri_data/2017/market/supply_elas_region_2017.csv
+CREATE TABLE supply_elas_region_2017 (
     region VARCHAR NOT NULL REFERENCES model_trade_regions (code),
     commodity VARCHAR NOT NULL REFERENCES model_commodities (code),
     elasticity DOUBLE NOT NULL CHECK (elasticity > 0),
@@ -24,10 +24,24 @@ CREATE TABLE supply_elas_region (
     prod_kt DOUBLE NOT NULL CHECK (prod_kt >= 0),
     PRIMARY KEY (region, commodity)
 );
-COMMENT ON TABLE supply_elas_region IS 'CAPRI''s own-price market supply elasticities p_elasSupp of the non-EU market regions per model trade region, production-weighted over its CAPRI regions (tools/build/build_supply_elas_nonEU.py); with market.noneu_supply_nq (default) the non-EU supply is CAPRI''s ProdNQ_ (noneu_market_supply_nq.csv) and this file serves Norway''s products without a supply model and the setting''s off state';
+COMMENT ON TABLE supply_elas_region_2017 IS 'CAPRI''s own-price market supply elasticities p_elasSupp of the non-EU market regions per model trade region for a base-year run (the 1717 copy, KNOWN_ISSUES K255), weighted with CAPRI''s 2017 market solution''s production over its CAPRI regions (tools/build/build_supply_elas_nonEU.py); the non-EU supply is CAPRI''s ProdNQ_ (noneu_market_supply_nq.csv): this file serves the anticipation of Norway''s supply-model products';
 INSERT INTO value_units VALUES
-  ('supply_elas_region', 'elasticity', 'U_Elasticity', 'capri', 'CAPRI''s p_elasSupp (own-price), weighted by production'),
-  ('supply_elas_region', 'prod_kt', 'U_1000t', 'capri', 'the weights: CAPRI''s production of the trade region''s CAPRI regions');
+  ('supply_elas_region_2017', 'elasticity', 'U_Elasticity', 'capri', 'CAPRI''s p_elasSupp (own-price), weighted by production'),
+  ('supply_elas_region_2017', 'prod_kt', 'U_1000t', 'capri', 'the weights: CAPRI''s production of the trade region''s CAPRI regions');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/market/supply_elas_region_2030.csv
+CREATE TABLE supply_elas_region_2030 (
+    region VARCHAR NOT NULL REFERENCES model_trade_regions (code),
+    commodity VARCHAR NOT NULL REFERENCES model_commodities (code),
+    elasticity DOUBLE NOT NULL CHECK (elasticity > 0),
+    capri_regions VARCHAR NOT NULL,                    -- the trade region's CAPRI regions, space-separated
+    prod_kt DOUBLE NOT NULL CHECK (prod_kt >= 0),
+    PRIMARY KEY (region, commodity)
+);
+COMMENT ON TABLE supply_elas_region_2030 IS 'CAPRI''s own-price market supply elasticities p_elasSupp of the non-EU market regions per model trade region for a 2030 run (elas_2_1730defaulta, KNOWN_ISSUES K255), weighted with CAPRI''s 2030 reference''s production over its CAPRI regions (tools/build/build_supply_elas_nonEU.py --year 2030); the non-EU supply is CAPRI''s ProdNQ_: this file serves the anticipation of Norway''s supply-model products';
+INSERT INTO value_units VALUES
+  ('supply_elas_region_2030', 'elasticity', 'U_Elasticity', 'capri', 'CAPRI''s p_elasSupp (own-price), weighted by production'),
+  ('supply_elas_region_2030', 'prod_kt', 'U_1000t', 'capri', 'the weights: CAPRI''s production of the trade region''s CAPRI regions');
 
 -- file: capri_data/2017/market/feed_bulks_eu.csv
 CREATE TABLE feed_bulks_eu (
@@ -161,7 +175,8 @@ WHERE commodity NOT IN (SELECT code FROM model_commodities) AND commodity NOT IN
 SELECT code FROM model_commodities WHERE code NOT IN (SELECT commodity FROM world_prices);
 
 -- rule: the non-EU supply elasticities' CAPRI regions are in RALL
-SELECT DISTINCT code FROM (SELECT unnest(string_split(capri_regions, ' ')) AS code FROM supply_elas_region) t
+SELECT DISTINCT code FROM (SELECT unnest(string_split(capri_regions, ' ')) AS code FROM supply_elas_region_2017
+  UNION ALL SELECT unnest(string_split(capri_regions, ' ')) FROM supply_elas_region_2030) t
 WHERE code NOT IN (SELECT code FROM capri_rall);
 
 -- rule: a CAPRI feed product belongs to one bulk and one model commodity, the same in the EU's and Norway's tables

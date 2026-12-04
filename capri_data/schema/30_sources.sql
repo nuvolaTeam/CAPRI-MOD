@@ -1668,6 +1668,18 @@ COMMENT ON TABLE src_dairy_dataout_2030 IS 'CAPRI''s dairy market items (PROD, P
 INSERT INTO value_units VALUES
   ('src_dairy_dataout_2030', 'value', NULL, 'open', 'dairy_dataout_2030.value: unit to be established');
 
+-- file: capri_data/sources/raw/capri/results/elas_2_1730defaulta/supply_elas_2030.parquet
+CREATE TABLE src_supply_elas_2030 (
+    region VARCHAR NOT NULL,
+    prod VARCHAR NOT NULL,
+    wrt VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, prod, wrt)
+);
+COMMENT ON TABLE src_supply_elas_2030 IS 'CAPRI''s market supply elasticities p_elasSupp(region, product, product'', ''CAL'') of elas_2_1730defaulta (the raw set''s capri/results/arm/elas_2_1730defaulta/p_elasSupp.parquet), every CAL record in its order (tools/build/build_capri_supply_elas_market.py --year 2030; KNOWN_ISSUES K255).';
+INSERT INTO value_units VALUES
+  ('src_supply_elas_2030', 'value', 'U_Elasticity', 'capri', 'CAPRI''s p_elasSupp at CAL');
+
 -- file: capri_data/sources/raw/capri/results/elas_2_1730defaulta/dairy_elasticities_2030.parquet
 CREATE TABLE src_dairy_elasticities_2030 (
     param VARCHAR NOT NULL,

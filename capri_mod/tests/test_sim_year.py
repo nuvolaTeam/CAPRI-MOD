@@ -56,7 +56,7 @@ def test_a_year_without_its_inputs_stops_naming_them(tmp_path):
     miss = missing_sim_year_inputs(2040, root=tmp_path)
     assert len(miss) == len(SIM_YEAR_INPUTS) + len(TRAJECTORY_INPUTS)
     assert tmp_path / "baselines" / "capri_greendeal_ref" / "1740" / "supply" / "input_coefs_2040.csv" in miss
-    with pytest.raises(FileNotFoundError, match=r"simulation year 2040: 102 of its inputs are missing"):
+    with pytest.raises(FileNotFoundError, match=r"simulation year 2040: 105 of its inputs are missing"):
         check_sim_year_inputs(2040, root=tmp_path)
     check_sim_year_inputs(2030)                                     # the repository's 2030 inputs: nothing missing
 
@@ -123,7 +123,7 @@ def test_the_code_names_no_2030_input():
             bad.append(f"{p.relative_to(ROOT)}:{t.start[0]}")
     # and the year the base folder's files of CAPRI's 2030 run hold (BASE_FOLDER_YEAR, KNOWN_ISSUES K253): a fact of
     # those files, not a name of an input
-    assert bad == ["capri_mod/data/sim_year_inputs.py:115", "capri_mod/policy/greendeal.py:184"], bad
+    assert bad == ["capri_mod/data/sim_year_inputs.py:119", "capri_mod/policy/greendeal.py:184"], bad
 
 
 def test_the_year_tables_cached_on_the_class_follow_the_year():
@@ -156,6 +156,6 @@ def test_a_base_year_run_takes_the_base_years_own_inputs(tmp_path):
         assert sim_name("eu_ms_balance_{SIMY}.csv") == "eu_ms_balance_2017.csv"
         assert year_dir(DATA, year_of_file("eu_ms_balance_2017.csv", "2017") or "2017", "2017") == DATA / "2017"
     assert set(BASE_RUN_INPUTS) <= set(SIM_YEAR_INPUTS)               # each is an input of the year
-    assert missing_base_run_inputs(DATA) == []                        # all 41 built (K252 (c), 4 December 2026)
+    assert missing_base_run_inputs(DATA) == []                        # all 44 built (K252 (c), K255; 4 December 2026)
     miss = missing_base_run_inputs(tmp_path)                          # a folder without them names each one,
-    assert len(miss) == 41 and all("2017" in m for m in miss)         # at the base year
+    assert len(miss) == 44 and all("2017" in m for m in miss)         # at the base year

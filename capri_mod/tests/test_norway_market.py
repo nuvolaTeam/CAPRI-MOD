@@ -103,8 +103,9 @@ def test_norway_market_data_are_capris_no000000():
     from capri_mod.data.nested_tables import read_feed_demand
     fd = read_feed_demand(MKT / "feed_demand_nonEU.csv")
     assert not any(k.startswith("NO000000|") for k in fd)
-    se = pd.read_csv(MKT / "supply_elas_region.csv")
-    assert (se.region == "NO000000").any()
+    for se in (pd.read_csv(MKT / "supply_elas_region_2017.csv"),    # a base-year run's, and a 2030 run's (K255)
+               pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "supply_elas_region_2030.csv")):
+        assert (se.region == "NO000000").any()
 
 
 def test_eu_and_norway_rows_are_split(data):

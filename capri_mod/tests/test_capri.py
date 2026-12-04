@@ -4722,12 +4722,14 @@ def test_interface_audit_fixes():
 
 def test_non_eu_supply_elasticities_are_capri_regional(data):
     """KNOWN_ISSUES K54-3: each non-EU trade region's own-price supply elasticity is CAPRI's p_elasSupp of its CAPRI
-    regions (supply_elas_region.csv); the EU rows keep the product value (their supply comes from the supply models)."""
+    regions (supply_elas_region_<SIMY>.csv, the run's year: KNOWN_ISSUES K255); the EU rows keep the product value (their
+    supply comes from the supply models)."""
     import numpy as np
     import pandas as pd
+    from capri_mod.data.inputs import sim_name
     from capri_mod.market.market_module import MarketModule
     mm = MarketModule(data)
-    tab = pd.read_csv(DATA_DIR / "2017" / "market" / "supply_elas_region.csv")
+    tab = pd.read_csv(mm._inp().path(sim_name("supply_elas_region_{SIMY}.csv")))
     cols = ["SWHE", "BEEF", "SOYA"]
     el = pd.Series({"SWHE": 0.3, "BEEF": 0.5, "SOYA": 0.4})
     regs = list(mm.regions)

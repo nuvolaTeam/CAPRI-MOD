@@ -43,7 +43,9 @@ their markets open (K37).
 ## Livestock supply elasticities
 
 Each animal activity's PMP calibration takes CAPRI's own calibrated supply elasticity of its product for its member
-state (`capri_data/2017/supply/capri_supply_elas_market_1717.csv`, `elas_2_1717` p_elasSupp, level CAL): dairy cows
+state (p_elasSupp, level CAL, of the run's year: `capri_data/2017/supply/capri_supply_elas_market_2017.csv`, the
+`elas_2_1717` copy, in a base-year run; `baselines/capri_greendeal_ref/1730/supply/capri_supply_elas_market_2030.csv`,
+`elas_2_1730`, in a 2030 run; KNOWN_ISSUES K255; it acts on the animals CAPRI's PMP terms do not cover): dairy cows
 milk; suckler cows, bulls, heifers and calves beef; pigs pork; laying hens eggs; broilers poultry meat; fattening sheep
 and goats sheep and goat meat; sheep and goats for milk raw milk (CAPRI's MILK market holds cow and sheep-goat milk).
 Medians over the 34 regions of the file: milk 0.59, beef 0.72, pork 0.70, eggs 0.76, poultry meat 0.76, sheep and goat

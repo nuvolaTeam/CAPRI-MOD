@@ -759,6 +759,13 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   the codes (the feed rations' share rules read CAPRI's herd table by the model's codes) is kept as it was and
   recorded as KNOWN_ISSUES K254. Wheat, paddy rice and olive oil (SWHE -> WHEA, PARI -> RICE, OLIV -> OLIO as market
   products only) are stage 2.
+- **K254, K255, K256 fixed (4 December 2026):** the feed rations' share rules weigh the rations by the supply base's
+  herds (loaders.load_regional_animal_numbers: the heifers, the laying hens and the poultry for fattening no longer
+  count 0, K254); each run reads the supply elasticities of its year, the 2030 runs elas_2_1730's from the raw set
+  in place of the 1717 copy (the copy of CAPRI's last baseline calibration; capri_supply_elas_market_<year>.csv,
+  supply_elas_eu_<year>.csv, supply_elas_region_<year>.csv, the 2017 ones byte-identical under the year's name;
+  K255); the five files the builder audit found stale rebuilt (NECR's winter cover share and 2030 PMP rows, the
+  recipe tables, K256). These change results: the 20-unit Green Deal pair of the fix commit measures them.
 - **K225: the cattle split columns calibrated as CAPRI's member activities (29 November 2026):** the regional NLP's
   calibration held the split columns as activities only with the members' rations; elsewhere (the form without them,
   and Finland's calves in the default) they were free in the least-squares fit and set the fodders' base multipliers

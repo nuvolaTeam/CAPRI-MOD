@@ -116,17 +116,29 @@ WHERE NOT EXISTS (SELECT 1 FROM regional_units r WHERE r.country = m.country);
 SELECT r.region FROM regional_units r
 WHERE r.region NOT IN (SELECT region FROM land_rents_2030) OR r.region NOT IN (SELECT region FROM land_rents_2017);
 
--- file: capri_data/2017/supply/capri_supply_elas_market_1717.csv
-CREATE TABLE sup_capri_supply_elas_market_1717 (
+-- file: capri_data/2017/supply/capri_supply_elas_market_2017.csv
+CREATE TABLE sup_capri_supply_elas_market_2017 (
     region VARCHAR NOT NULL,
     prod VARCHAR NOT NULL,
     wrt VARCHAR NOT NULL,
     "value" DOUBLE NOT NULL,
     PRIMARY KEY (region, prod, wrt)
 );
-COMMENT ON TABLE sup_capri_supply_elas_market_1717 IS 'Every record of CAPRI''s p_elasSupp(region, prod, wrt, ''CAL'') from elas1717defaulta.gdx (gdxdump p_elasSupp.txt): the supply elasticity of prod with respect to the price of wrt, per market region (countries and trade regions), 73528 rows (tools/build/build_capri_supply_elas_market.py).';
+COMMENT ON TABLE sup_capri_supply_elas_market_2017 IS 'Every record of CAPRI''s p_elasSupp(region, prod, wrt, ''CAL'') from elas1717defaulta.gdx (gdxdump p_elasSupp.txt; the copy of CAPRI''s last baseline calibration, which its ex-post run reads, KNOWN_ISSUES K255): the supply elasticity of prod with respect to the price of wrt, per market region (countries and trade regions), 73528 rows; read in a base-year run (tools/build/build_capri_supply_elas_market.py; capri_supply_elas_market_1717.csv until 4 December 2026).';
 INSERT INTO value_units VALUES
-  ('sup_capri_supply_elas_market_1717', 'value', NULL, 'open', 'capri_supply_elas_market_1717.value: unit to be established');
+  ('sup_capri_supply_elas_market_2017', 'value', NULL, 'open', 'capri_supply_elas_market_2017.value: unit to be established');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/supply/capri_supply_elas_market_2030.csv
+CREATE TABLE sup_capri_supply_elas_market_2030 (
+    region VARCHAR NOT NULL,
+    prod VARCHAR NOT NULL,
+    wrt VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, prod, wrt)
+);
+COMMENT ON TABLE sup_capri_supply_elas_market_2030 IS 'Every record of CAPRI''s p_elasSupp(region, prod, wrt, ''CAL'') of its 2030 calibration, elas_2_1730defaulta (the raw set''s capri/results/arm/elas_2_1730defaulta/p_elasSupp.parquet): the supply elasticity of prod with respect to the price of wrt, per market region, 74393 rows; read in a 2030 run (tools/build/build_capri_supply_elas_market.py --year 2030; KNOWN_ISSUES K255).';
+INSERT INTO value_units VALUES
+  ('sup_capri_supply_elas_market_2030', 'value', NULL, 'open', 'capri_supply_elas_market_2030.value: unit to be established');
 
 -- file: capri_data/2017/supply/capri_supply_elas_young_1720.csv
 CREATE TABLE sup_capri_supply_elas_young_1720 (

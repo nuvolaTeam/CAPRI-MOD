@@ -46,12 +46,12 @@ SIM_YEAR_INPUTS = (
     "market/biofuel_market_{SIMY}.csv", "market/biofuel_use_share_{SIMY}.csv", "market/border_measures_{SIMY}.csv",
     "market/border_pairs_{SIMY}.csv", "market/crushing_parameters_{SIMY}.csv", "market/eu_ms_balance_{SIMY}.csv",
     "market/market_prod_grof_{SIMY}.csv", "market/raw_milk_prices_{SIMY}.csv", "market/rmssup_prod_trd_{SIMY}.csv",
-    "market/welfare_base_{SIMY}.csv",
+    "market/supply_elas_eu_{SIMY}.csv", "market/supply_elas_region_{SIMY}.csv", "market/welfare_base_{SIMY}.csv",
     # policy
     "policy/cap_ceilings_{SIMY}.csv", "policy/premium_output_shares_{SIMY}.csv",
     "policy/premium_scheme_shares_{SIMY}.csv",
     # supply
-    "supply/crop_inputs_{SIMY}.csv", "supply/input_coefs_{SIMY}.csv", "supply/land_market_{SIMY}.csv",
+    "supply/capri_supply_elas_market_{SIMY}.csv", "supply/crop_inputs_{SIMY}.csv", "supply/input_coefs_{SIMY}.csv", "supply/land_market_{SIMY}.csv",
     "supply/land_market_{SIMY}_regions.csv", "supply/land_rents_{SIMY}.csv", "supply/livestock_input_cost_{SIMY}.csv",
     "supply/livestock_output_by_product_coef_{SIMY}.csv", "supply/ms_farm_balance_{SIMY}.csv",
     "supply/necr_{SIMY}.csv", "supply/pesticide_margins_{SIMY}.csv", "supply/pesticide_par_{SIMY}.csv",
@@ -87,6 +87,10 @@ BUILDER_ONLY = ("abatement/ammonia/capri_mann_days_{SIMY}.csv",)
 BASE_RUN_INPUTS = (
     "market/eu_ms_balance_{SIMY}.csv", "market/market_prod_grof_{SIMY}.csv", "market/rmssup_prod_trd_{SIMY}.csv",
     "market/welfare_base_{SIMY}.csv",
+    # the supply elasticities of the year's elasticity file (KNOWN_ISSUES K255; until 4 December 2026 every run read
+    # the base year's, the 1717 copy)
+    "market/supply_elas_eu_{SIMY}.csv", "market/supply_elas_region_{SIMY}.csv",
+    "supply/capri_supply_elas_market_{SIMY}.csv",
     "environment/crop_nut_need_mult_fact_{SIMY}.csv", "environment/manure_pool_market_{SIMY}.csv",
     "environment/manure_pool_calibration_{SIMY}.csv", "environment/fertiliser_substitution_{SIMY}.csv",
     "environment/fert_dist_priors_{SIMY}.csv", "environment/fert_dist_crop_groups_{SIMY}.csv",

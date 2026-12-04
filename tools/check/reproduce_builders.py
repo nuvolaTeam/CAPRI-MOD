@@ -252,6 +252,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_mineral_n_price", [str(D17)], [D17]),
     ("build_pmp_own_price_elasticities", ["--dump-dir", str(SOURCES / "estnlp")], [SOURCES / "estnlp"]),
     ("build_capri_supply_elas_market", ["--src", str(EXPORTS / "p_elasSupp.txt")], [EXPORTS / "p_elasSupp.txt"]),
+    ("build_capri_supply_elas_market", ["--year", "2030"], []),   # the raw set's elas_2_1730defaulta (K255)
     ("build_capri_own_price_elasticities", ["--src", str(EXPORTS)], [EXPORTS]),
     ("build_captrd_trajectory", ["--series", str(REFERENCE / "captrd_results/1770/series.csv.gz")],
      [REFERENCE / "captrd_results/1770/series.csv.gz"]),
@@ -301,6 +302,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
                               REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"]),
     ("build_sugar_processing", [], []),
     ("build_supply_elas_nonEU", [], []),
+    ("build_supply_elas_nonEU", ["--year", "2030"], []),
     ("build_use_components", [], []),
     ("build_world_market_baseline", [], []),
     # the zip of the other member states' dumps is extracted first (the builder reads text files): see run()
