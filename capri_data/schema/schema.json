@@ -209,7 +209,9 @@
    },
    "notes": [],
    "read_by": {
-    "model": [],
+    "model": [
+     "capri_mod/data/sim_year_inputs.py"
+    ],
     "builders": [
      "build_ammonia_tech_model"
     ],
@@ -492,6 +494,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/environmental/ghg.py",
      "capri_mod/supply/abatement.py"
     ],
@@ -639,7 +642,9 @@
    },
    "notes": [],
    "read_by": {
-    "model": [],
+    "model": [
+     "capri_mod/data/sim_year_inputs.py"
+    ],
     "builders": [
      "build_ammonia_tech_model"
     ],
@@ -978,7 +983,9 @@
    },
    "notes": [],
    "read_by": {
-    "model": [],
+    "model": [
+     "capri_mod/data/sim_year_inputs.py"
+    ],
     "builders": [
      "build_ad_option",
      "build_ammonia_cost_curves",
@@ -1035,7 +1042,9 @@
    },
    "notes": [],
    "read_by": {
-    "model": [],
+    "model": [
+     "capri_mod/data/sim_year_inputs.py"
+    ],
     "builders": [
      "build_ad_option"
     ],
@@ -1343,6 +1352,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/supply/n_cascade.py"
     ],
     "builders": [],
@@ -1402,6 +1412,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/supply/n_cascade.py"
     ],
     "builders": [
@@ -1458,6 +1469,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/supply/n_cascade.py"
     ],
     "builders": [
@@ -1531,6 +1543,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/supply/n_leaching.py"
     ],
     "builders": [],
@@ -28057,6 +28070,7 @@
    "read_by": {
     "model": [
      "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/environmental/lulucf.py"
     ],
     "builders": [],
@@ -32802,6 +32816,7 @@
    "read_by": {
     "model": [
      "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/supply/nlp.py"
     ],
     "builders": [
@@ -32881,6 +32896,7 @@
    "read_by": {
     "model": [
      "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/environmental/ammonia.py"
     ],
     "builders": [],
@@ -32956,7 +32972,8 @@
    "notes": [],
    "read_by": {
     "model": [
-     "capri_mod/data/loaders.py"
+     "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py"
     ],
     "builders": [],
     "checks": [],
@@ -34193,6 +34210,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/supply.py",
      "capri_mod/market/supply_fixings.py"
     ],
@@ -34337,6 +34355,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/inputs.py",
      "capri_mod/market/supply.py"
     ],
@@ -34459,6 +34478,7 @@
    "read_by": {
     "model": [
      "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/feed.py",
      "capri_mod/market/inputs.py"
     ],
@@ -34547,6 +34567,7 @@
    "read_by": {
     "model": [
      "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/feed.py",
      "capri_mod/market/inputs.py"
     ],
@@ -34614,6 +34635,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/feed.py",
      "capri_mod/market/inputs.py"
     ],
@@ -34745,6 +34767,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/feed.py"
     ],
     "builders": [
@@ -36274,6 +36297,7 @@
    ],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/environmental/nitrogen.py",
      "capri_mod/environmental/nox.py",
      "capri_mod/supply/regional_supply/tables.py"
@@ -36503,7 +36527,8 @@
    "notes": [],
    "read_by": {
     "model": [
-     "capri_mod/data/loaders.py"
+     "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py"
     ],
     "builders": [],
     "checks": [],
@@ -36784,7 +36809,8 @@
    "notes": [],
    "read_by": {
     "model": [
-     "capri_mod/data/loaders.py"
+     "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py"
     ],
     "builders": [],
     "checks": [],
@@ -37966,6 +37992,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/environmental/carbon_report.py",
      "capri_mod/environmental/nitrogen.py",
      "capri_mod/income/income_module.py",
@@ -38198,7 +38225,8 @@
    "notes": [],
    "read_by": {
     "model": [
-     "capri_mod/data/loaders.py"
+     "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py"
     ],
     "builders": [],
     "checks": [],
@@ -38469,7 +38497,8 @@
    "notes": [],
    "read_by": {
     "model": [
-     "capri_mod/data/loaders.py"
+     "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py"
     ],
     "builders": [],
     "checks": [],
@@ -38551,6 +38580,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/inputs.py",
      "capri_mod/market/luc.py"
     ],
@@ -38762,6 +38792,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/inputs.py",
      "capri_mod/market/luc.py"
     ],
@@ -38837,6 +38868,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/inputs.py",
      "capri_mod/market/luc.py"
     ],
@@ -41684,6 +41716,7 @@
    "read_by": {
     "model": [
      "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/dairy.py",
      "capri_mod/market/inputs.py"
     ],
@@ -41739,6 +41772,7 @@
    "read_by": {
     "model": [
      "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/dairy.py",
      "capri_mod/market/inputs.py"
     ],
@@ -41800,6 +41834,7 @@
    "read_by": {
     "model": [
      "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/dairy.py",
      "capri_mod/market/inputs.py"
     ],
@@ -41914,6 +41949,7 @@
     "model": [
      "capri_mod/coupling/bridge.py",
      "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/dairy.py",
      "capri_mod/market/inputs.py"
     ],
@@ -42044,6 +42080,7 @@
    "read_by": {
     "model": [
      "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/dairy.py",
      "capri_mod/market/inputs.py"
     ],
@@ -42105,6 +42142,7 @@
    "read_by": {
     "model": [
      "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/dairy.py",
      "capri_mod/market/inputs.py"
     ],
@@ -42244,6 +42282,7 @@
     "model": [
      "capri_mod/coupling/bridge.py",
      "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/dairy.py",
      "capri_mod/market/inputs.py"
     ],
@@ -42537,6 +42576,7 @@
    "read_by": {
     "model": [
      "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/feed.py",
      "capri_mod/market/inputs.py"
     ],
@@ -42594,6 +42634,7 @@
    "read_by": {
     "model": [
      "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/feed.py",
      "capri_mod/market/inputs.py"
     ],
@@ -42646,6 +42687,7 @@
    "read_by": {
     "model": [
      "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/inputs.py"
     ],
     "builders": [],
@@ -42706,6 +42748,7 @@
    "read_by": {
     "model": [
      "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/inputs.py"
     ],
     "builders": [],
@@ -42765,6 +42808,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/demand.py",
      "capri_mod/market/inputs.py"
     ],
@@ -42872,6 +42916,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/demand.py",
      "capri_mod/market/inputs.py"
     ],
@@ -42954,6 +42999,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/demand.py",
      "capri_mod/market/inputs.py"
     ],
@@ -43080,6 +43126,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/inputs.py",
      "capri_mod/market/processing.py",
      "capri_mod/market/welfare.py"
@@ -43174,6 +43221,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/inputs.py",
      "capri_mod/market/processing.py",
      "capri_mod/market/welfare.py"
@@ -43337,6 +43385,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/processing.py"
     ],
     "builders": [],
@@ -43636,7 +43685,8 @@
    "notes": [],
    "read_by": {
     "model": [
-     "capri_mod/data/loaders.py"
+     "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py"
     ],
     "builders": [],
     "checks": [],
@@ -43739,6 +43789,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/demand.py"
     ],
     "builders": [],
@@ -45177,6 +45228,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/feed.py"
     ],
     "builders": [],
@@ -45303,6 +45355,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/feed.py"
     ],
     "builders": [],
@@ -45424,6 +45477,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/feed.py",
      "capri_mod/market/welfare.py"
     ],
@@ -45567,6 +45621,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/feed.py"
     ],
     "builders": [],
@@ -45641,6 +45696,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/feed.py"
     ],
     "builders": [],
@@ -45857,6 +45913,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/inputs.py",
      "capri_mod/market/land_market.py",
      "capri_mod/market/welfare.py"
@@ -45934,6 +45991,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/inputs.py",
      "capri_mod/market/land_market.py"
     ],
@@ -46041,6 +46099,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/inputs.py",
      "capri_mod/market/supply_fixings.py",
      "capri_mod/market/welfare.py"
@@ -46205,6 +46264,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/market/feed.py",
      "capri_mod/market/inputs.py",
      "capri_mod/market/land_market.py",
@@ -52072,7 +52132,8 @@
    "read_by": {
     "model": [
      "capri_mod/coupling/bridge.py",
-     "capri_mod/data/loaders.py"
+     "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py"
     ],
     "builders": [],
     "checks": [],
@@ -75692,7 +75753,8 @@
    "notes": [],
    "read_by": {
     "model": [
-     "capri_mod/data/loaders.py"
+     "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py"
     ],
     "builders": [],
     "checks": [],
@@ -77915,7 +77977,8 @@
    "notes": [],
    "read_by": {
     "model": [
-     "capri_mod/data/loaders.py"
+     "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py"
     ],
     "builders": [
      "build_supplement_fat"
@@ -78235,7 +78298,8 @@
    "notes": [],
    "read_by": {
     "model": [
-     "capri_mod/data/loaders.py"
+     "capri_mod/data/loaders.py",
+     "capri_mod/data/sim_year_inputs.py"
     ],
     "builders": [],
     "checks": [],
@@ -78342,6 +78406,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/supply/abatement.py"
     ],
     "builders": [],
@@ -78961,6 +79026,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/environmental/carbon_report.py",
      "capri_mod/environmental/nitrogen.py",
      "capri_mod/income/income_module.py",
@@ -80726,7 +80792,9 @@
    },
    "notes": [],
    "read_by": {
-    "model": [],
+    "model": [
+     "capri_mod/data/sim_year_inputs.py"
+    ],
     "builders": [
      "build_genetics_effects"
     ],
@@ -80944,6 +81012,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/environmental/nitrogen.py",
      "capri_mod/income/income_module.py",
      "capri_mod/supply/abatement.py"
@@ -82734,6 +82803,7 @@
    "notes": [],
    "read_by": {
     "model": [
+     "capri_mod/data/sim_year_inputs.py",
      "capri_mod/income/income_module.py",
      "capri_mod/supply/abatement.py"
     ],
@@ -83755,6 +83825,7 @@
  ],
  "code_data": {
   "capri/keep": 1178,
+  "capri-data/keep": 1,
   "capri-mod/keep": 1,
   "literature/keep": 11,
   "numerical/keep": 43,

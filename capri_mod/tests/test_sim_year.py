@@ -61,6 +61,23 @@ def test_a_year_without_its_inputs_stops_naming_them(tmp_path):
     check_sim_year_inputs(2030)                                     # the repository's 2030 inputs: nothing missing
 
 
+def test_the_base_folders_files_of_capri_s_2030_run_stop_another_year(tmp_path):
+    """KNOWN_ISSUES K253: the base folder's files that hold CAPRI's 2030 run (BASE_FOLDER_OF_THE_YEAR, KB
+    plans/year2040/k253/K253_CLASSIFICATION.csv) are there, carry no year in their name, and a projection to another
+    year stops naming them (none at 2030)."""
+    import re
+    from capri_mod.data.sim_year_inputs import BASE_FOLDER_OF_THE_YEAR, BASE_FOLDER_YEAR, base_folder_of_another_year
+    assert len(BASE_FOLDER_OF_THE_YEAR) == len(set(BASE_FOLDER_OF_THE_YEAR)) == 66
+    for f in BASE_FOLDER_OF_THE_YEAR:
+        assert (DATA / "2017" / f).exists(), f
+        assert not re.search(r"_20[0-9]{2}\.csv$", f), f                 # not a file named with its year
+    assert base_folder_of_another_year(BASE_FOLDER_YEAR) == []
+    other = base_folder_of_another_year(2040)
+    assert len(other) == 66 and str(other[0]).endswith(BASE_FOLDER_OF_THE_YEAR[0])
+    with pytest.raises(FileNotFoundError, match="hold CAPRI's 2030 run"):
+        check_sim_year_inputs(2040, root=tmp_path)
+
+
 def test_the_projection_goes_to_the_runs_year_only():
     """ProjectionModule.run: a year other than projection.sim_year (or the base year, the null trajectory's check)
     stops before any data are read; at another simulation year the missing inputs stop it, named."""
@@ -82,7 +99,8 @@ def test_the_projection_goes_to_the_runs_year_only():
 def test_the_code_names_no_2030_input():
     """No input of the year is named with a fixed 2030 in the model's code (comments and docstrings aside): the names
     go through sim_name. Left: CAPRI's own constants in the CAPTRD port (capri_mod/pipeline/captrd), the named CAPRI
-    scenario greendeal_2030_scenario (its 2030 step) and the builders' names in messages (KB plans/year2040, step Y2)."""
+    scenario greendeal_2030_scenario (its 2030 step), the builders' names in messages (KB plans/year2040, step Y2) and
+    the year the base folder's files of CAPRI's 2030 run hold (KNOWN_ISSUES K253)."""
     import io
     import tokenize
     bad = []
@@ -103,7 +121,9 @@ def test_the_code_names_no_2030_input():
                     and nxt == tokenize.NEWLINE:
                 continue                                             # a docstring
             bad.append(f"{p.relative_to(ROOT)}:{t.start[0]}")
-    assert bad == ["capri_mod/policy/greendeal.py:184"], bad
+    # and the year the base folder's files of CAPRI's 2030 run hold (BASE_FOLDER_YEAR, KNOWN_ISSUES K253): a fact of
+    # those files, not a name of an input
+    assert bad == ["capri_mod/data/sim_year_inputs.py:115", "capri_mod/policy/greendeal.py:184"], bad
 
 
 def test_the_year_tables_cached_on_the_class_follow_the_year():

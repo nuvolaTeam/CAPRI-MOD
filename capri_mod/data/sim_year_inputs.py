@@ -110,6 +110,55 @@ BASE_RUN_INPUTS = (
 BASE_RUN_COLUMNS = (("supply/cover_crops.csv", "catc_share_{SIMY}"),)
 
 
+#: the year of CAPRI's run that the base folder's files of BASE_FOLDER_OF_THE_YEAR hold (the baseline the model's 2030
+#: base is taken from, capri_greendeal_ref 1730)
+BASE_FOLDER_YEAR = 2030
+#: the base folder's files that hold CAPRI's run of BASE_FOLDER_YEAR without the year in their name or columns
+#: (KNOWN_ISSUES K253; KB plans/year2040/k253/K253_CLASSIFICATION.csv, classes Y and Y+M: the market's terms at CAPRI's
+#: 2030 calibration point, the options' and the N cascade's terms at CAPRI's 2030 levels, prices and ini runs, the
+#: environmental files of CAPRI's 2030 reference), <area>/<name> under the base year's folder. Every run reads them. A
+#: projection to another year stops naming them with its missing inputs (their counterparts of that year come with the
+#: year's other inputs, KB plans/year2040 step Y2: the file then moves to the year's folder, named with the year); a
+#: base-year run takes them and says so in its log (their base-year counterparts, K253 step 3)
+BASE_FOLDER_OF_THE_YEAR = (
+    # abatement
+    "abatement/fert_side_effects.csv",
+    # abatement/ammonia
+    "abatement/ammonia/ad_option.csv", "abatement/ammonia/ammonia_tech_model.csv",
+    "abatement/ammonia/ammonia_technologies.csv", "abatement/ammonia/farm_size_noneu.csv",
+    "abatement/ammonia/farm_size_noneu_sf.csv", "abatement/ammonia/n_cascade_effects.csv",
+    "abatement/ammonia/n_cascade_factors.csv", "abatement/ammonia/n_cascade_region.csv",
+    "abatement/ammonia/n_leaching_region.csv",
+    # abatement/mitigation
+    "abatement/mitigation/genetics_effects.csv", "abatement/mitigation/genetics_effects_members.csv",
+    "abatement/mitigation/legsh_option.csv", "abatement/mitigation/lownfeed_effects.csv",
+    "abatement/mitigation/lownfeed_effects_members.csv", "abatement/mitigation/supplement_effects.csv",
+    "abatement/mitigation/supplement_effects_members.csv", "abatement/mitigation/supplement_fat.csv",
+    "abatement/mitigation/tillage_options.csv", "abatement/mitigation/trends_milk_yield_1730.csv",
+    "abatement/mitigation/urea_subst_option.csv", "abatement/mitigation/winter_cover_option.csv",
+    # environment
+    "environment/histosol.csv",
+    "environment/n_deposition_regional.csv", "environment/nh3_factors_capri.csv",
+    "environment/nh3_factors_capri_regions.csv",
+    # market
+    "market/dairy_eu_balance.csv", "market/dairy_eu_demand_elas.csv", "market/dairy_hessian.csv",
+    "market/dairy_processing.csv", "market/dairy_world_demand_elas.csv", "market/dairy_world_hessian.csv",
+    "market/dairy_world_processing.csv", "market/eu_market_supply_base.csv", "market/eu_market_supply_nq.csv",
+    "market/feed_bulks_eu.csv", "market/feed_bulks_eu_share.csv", "market/feed_bulks_grof.csv",
+    "market/feed_bulks_noneu.csv", "market/feed_byproducts.csv", "market/feed_demand_nonEU.csv",
+    "market/feed_demand_nonEU_capri_regions.csv", "market/feed_demand_nonEU_elasticities.csv",
+    "market/gl_demand_b.csv", "market/gl_demand_goods.csv", "market/gl_demand_regions.csv",
+    "market/luc_market_classes.csv", "market/luc_market_priors.csv", "market/luc_market_shares.csv",
+    "market/noneu_feed_base.csv", "market/noneu_feed_conv.csv", "market/noneu_feed_energy.csv",
+    "market/noneu_feed_nq.csv", "market/noneu_feed_totals.csv", "market/noneu_land_market.csv",
+    "market/noneu_land_mnl.csv", "market/noneu_market_prod.csv", "market/noneu_market_supply_nq.csv",
+    "market/processing_nq_base.csv", "market/processing_nq_hessian.csv", "market/processing_seeds.csv",
+    "market/processing_yields.csv", "market/sugar_processing.csv", "market/use_components.csv",
+    # supply
+    "supply/cover_crops.csv", "supply/plant_protection_cost.csv",
+)
+
+
 def missing_base_run_inputs(root=None, base_year=None) -> List[str]:
     """The inputs of BASE_RUN_INPUTS and BASE_RUN_COLUMNS missing at the base year (file paths, "file: column")."""
     from capri_mod.data.inputs import REPO_DATA, default_base_year, sim_name, year_dir
@@ -147,11 +196,34 @@ def missing_sim_year_inputs(year: int, root=None, base_year=None, baseline=None,
     return miss
 
 
+def base_folder_of_another_year(year: int, root=None, base_year=None) -> List[Path]:
+    """The base folder's files that hold CAPRI's run of BASE_FOLDER_YEAR (BASE_FOLDER_OF_THE_YEAR), where `year` is
+    another year: a run of `year` would take another year's numbers from them (KNOWN_ISSUES K253); [] at
+    BASE_FOLDER_YEAR."""
+    from capri_mod.data.inputs import REPO_DATA, default_base_year, year_dir
+    if int(year) == BASE_FOLDER_YEAR:
+        return []
+    root = Path(root) if root else REPO_DATA
+    by = int(base_year or default_base_year())
+    return [year_dir(root, by, by) / f for f in BASE_FOLDER_OF_THE_YEAR]
+
+
 def check_sim_year_inputs(year: int, root=None, base_year=None, baseline=None, trajectory: bool = True) -> None:
-    """Stop where the simulation year's inputs are not all there (missing_sim_year_inputs), naming them."""
+    """Stop where the simulation year's inputs are not all there (missing_sim_year_inputs), naming them, and the base
+    folder's files that hold another year's run (base_folder_of_another_year)."""
     miss = missing_sim_year_inputs(year, root, base_year, baseline, trajectory)
-    if miss:
-        head = "\n  ".join(str(p) for p in miss[:40])
-        more = f"\n  ... and {len(miss) - 40} more" if len(miss) > 40 else ""
-        raise FileNotFoundError(f"simulation year {int(year)}: {len(miss)} of its inputs are missing (the builders write "
-                                f"them for that year: KB plans/year2040, step Y2):\n  {head}{more}")
+    other = base_folder_of_another_year(year, root, base_year)
+    if miss or other:
+        msg = f"simulation year {int(year)}:"
+        if miss:
+            head = "\n  ".join(str(p) for p in miss[:40])
+            more = f"\n  ... and {len(miss) - 40} more" if len(miss) > 40 else ""
+            msg += (f" {len(miss)} of its inputs are missing (the builders write them for that year: KB plans/year2040, "
+                    f"step Y2):\n  {head}{more}")
+        if other:
+            head = "\n  ".join(str(p) for p in other[:40])
+            more = f"\n  ... and {len(other) - 40} more" if len(other) > 40 else ""
+            msg += (f"{chr(10) if miss else ' '}{len(other)} files of the base folder hold CAPRI's {BASE_FOLDER_YEAR} run "
+                    f"(KNOWN_ISSUES K253; their counterparts of {int(year)} come with the year's other inputs):\n  "
+                    f"{head}{more}")
+        raise FileNotFoundError(msg)
