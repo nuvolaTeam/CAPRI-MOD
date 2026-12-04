@@ -1307,6 +1307,18 @@ COMMENT ON TABLE src_gd2030_ref_pbalance IS 'CAPRI''s P2O5 balance items (1000 t
 INSERT INTO value_units VALUES
   ('src_gd2030_ref_pbalance', 'value', NULL, 'open', 'gd2030_ref_pbalance.value: unit to be established');
 
+-- file: capri_data/sources/intermediate/capri_res/capreg2017_pbalance.parquet
+CREATE TABLE src_capreg2017_pbalance (
+    region VARCHAR NOT NULL,
+    col VARCHAR NOT NULL,
+    row VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, col, row)
+);
+COMMENT ON TABLE src_capreg2017_pbalance IS 'CAPREG''s 2017 P2O5 balance rows (DATA2 at Y of res_17<CC>, the raw set; the regional balance items in kg P2O5 per ha of UAAR, NETF, UAAR LEVL and the crops'' LEVL, PRET, PCRD) (region, col, row, value), kept by tools/build/build_p_balance.py --year 2017 --download (KNOWN_ISSUES K252).';
+INSERT INTO value_units VALUES
+  ('src_capreg2017_pbalance', 'value', NULL, 'open', 'capreg2017_pbalance.value: unit to be established');
+
 -- file: capri_data/sources/raw/capri/results/ref2030_welfare.parquet
 CREATE TABLE src_ref2030_welfare (
     region VARCHAR NOT NULL,
@@ -1424,6 +1436,18 @@ CREATE TABLE src_manure_pool_inputs_2030 (
 COMMENT ON TABLE src_manure_pool_inputs_2030 IS 'CAPRI''s records of its 2030 Green Deal baseline fertiliser distribution (priFertDist_<MS>1730defaulta.gdx, results/fert; the raw dataset nuvolaTeam/capri-mod-raw, uploaded 11 November 2026) per CAPRI region and manure nutrient: supply_t (p_priFertDist postMode EXCR summed over the groups, t), dual_cal_eur_t (p_dualValueManureCal, EUR per t) and base_net_export_kt (p_priorMTrade postMode, kt), the gross trade, the trade cost terms, the pool price at Y (pool_price_cal) and BAS (pool_price_bas, the calibration''s start price) and the exports to third countries at Y (third_country_kt, p_manureExportsToThirdCountries, kt; since 2 December 2026) (tools/build/build_manure_pool_market.py, tools/build/build_manure_pool_calibration.py).';
 INSERT INTO value_units VALUES
   ('src_manure_pool_inputs_2030', 'value', NULL, 'open', 'manure_pool_inputs_2030.value: by item, t (supply_t), EUR per t (dual_cal_eur_t) or kt (base_net_export_kt)');
+
+-- file: capri_data/sources/raw/capri/results/fert/manure_pool_inputs_bas.parquet
+CREATE TABLE src_manure_pool_inputs_2017 (
+    capri_region VARCHAR NOT NULL,
+    fout VARCHAR NOT NULL,
+    "item" VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (capri_region, fout, "item")
+);
+COMMENT ON TABLE src_manure_pool_inputs_2017 IS 'Extract of CAPRI''s priFertDist_<CC>1730defaulta files at the base year (BAS, the base year''s own records): the manure distributed to crops (p_priFertDist postMode EXCR, t), the net and gross manure trade at the calibration point (p_priorMTrade postMode, p_manureExports, p_manureImports, kt), the pool price p_manurePoolPrice and the third countries'' trade, per region of CAPRI''s supply models and FOUT, kept by tools/build/build_manure_pool_market.py --year 2017 --download (KNOWN_ISSUES K252)';
+INSERT INTO value_units VALUES
+  ('src_manure_pool_inputs_2017', 'value', NULL, 'open', 'manure_pool_inputs_bas.value: by item, t (supply_t), EUR per t (dual_cal_eur_t) or kt (base_net_export_kt)');
 
 -- file: capri_data/sources/intermediate/estnlp/pela_own_price.parquet
 CREATE TABLE src_pela_own_price (
@@ -1837,7 +1861,7 @@ CREATE TABLE src_data_prod_grof_rmssup (
     "value" DOUBLE NOT NULL,
     PRIMARY KEY (capri_ms, "item", "row", col)
 );
-COMMENT ON TABLE src_data_prod_grof_rmssup IS 'CAPRI''s DATA(RMSSUP, "PROD", row, "CAL") and DATA(RMSSUP, "GROF", row, "TRD") of the market products of the supply models and their gross rows, from sim_ini_21730.gdx (tools/build/build_market_prod_grof_2030.py).';
+COMMENT ON TABLE src_data_prod_grof_rmssup IS 'CAPRI''s DATA(RMSSUP, "PROD", row, "CAL" and "BAS") and DATA(RMSSUP, "GROF", row, "TRD" and "BAS") of the market products of the supply models and their gross rows, from sim_ini_21730.gdx (tools/build/build_market_prod_grof_2030.py; BAS for a base-year run, KNOWN_ISSUES K252).';
 INSERT INTO value_units VALUES
   ('src_data_prod_grof_rmssup', 'value', 'U_1000t', 'capri', 'CAPRI''s production (1000 t)');
 

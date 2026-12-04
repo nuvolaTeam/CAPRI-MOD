@@ -9,10 +9,12 @@ The data sourcing registry's log of checks, fixes and decisions (201 entries, mo
 [KNOWN_ISSUES_REGISTRY_LOG.md](dev/KNOWN_ISSUES_REGISTRY_LOG.md), verbatim, with the triage of its open entries against
 the code: they became K92-K96, joined K73, K80, K91, or were closed or historical.
 
-## Open (24)
+## Open (26)
 
 | # | Issue | Status |
 |---|---|---|
+| [K253](#k253) | Files of the base year's folder built from CAPRI's 2030 run (up to 83 of 44 builders; a one-unit base-year run opens 82): the market's GL demand at CAPRI's 2030 calibration, NQ Hessians, feed bulks, the mitigation options' costs; not named with the year, so a 2040 run would take them silently | open (4 December 2026): to classify file by file (KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md 4c) |
+| [K252](#k252) | A run of the base year's data set (CAPRIModel.run without the projection, 2017) takes 41 inputs of the simulation year (2030): the market's EU split and balances, the fertiliser and NPK blocks, the manure pool, the catch-crop share, the CAP ceilings and premium splits, most environmental accounts | fixed (local, 4 December 2026): (a) the run's log says so; (c) a base-year run at projection.sim_year 2017 takes the base year's own 41 inputs (CAPRI's ex-post mode), checked before the run; the default stays 2030, whose six-unit Green Deal pair is unchanged at rtol 0; K253 still open |
 | [K13](#k13) | Farm-to-Fork milk price | open: waiting for CAPRI's scenario results |
 | [K29](#k29) | NL11 and NL13 meet the tiered N target only at corner solutions (Farm-to-Fork) | open: waiting for CAPRI's scenario results |
 | [K66](#k66) | Farmland expands under the per-hectare N target more than in CAPRI | open: waiting for CAPRI's scenario results |
@@ -4773,6 +4775,77 @@ pesticide_items.py).
 
 Tests: capri_mod/tests/test_pesti_supply.py (the loader's codes; the mean technology in the spec),
 capri_mod/tests/test_pesticide_income.py (PLAP out of a crop without module terms).
+
+<a id="k253"></a>
+### K253: files of the base year's folder carry CAPRI's 2030 values (found 4 December 2026)
+
+Found tracing K252 (c) (KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md, section 4c). The inputs named with
+the simulation year are listed and checked (capri_mod/data/sim_year_inputs.py, K252), but the base year's folder
+capri_data/2017 has files whose builders read CAPRI's 2030 run: by the pipeline's trace 83 files of 44 builders (KB
+plans/year2040/k252c/base_folder_2030_sources.csv; an upper bound: the trace lists a builder's sources, not each
+output's, and build_bilateral_market's 2017 files come from CAPRI's 2017 market). A one-unit base-year run (DK000000,
+strace of the files opened) opens 82 of them. Among them: the market's GL demand system at CAPRI's 2030 calibration point
+(gl_demand_goods.csv, gl_demand_b.csv, gl_demand_regions.csv: data_market_1730 and elas_2_1730 at CAL), the NQ
+Hessians of processing, dairy and the non-EU supply and feed (elas_2_1730), the feed bulks (CAPRI's 2030 market
+solution), and the mitigation options' costs (CAPRI's 2030 prices and cost savings).
+
+- **Effect:** a base-year run takes these with the base year's data (with K252); a run at another simulation year
+  (2040) would take them silently, since they are not named with the year and the check of the year's inputs does
+  not see them. A 2030 run takes them at their year.
+- **To do:** classify each file (of the year or not; read by which runs), then name the year's ones with it and add
+  them to the year's inputs (Y2 for 2040, K252 (c) for the base year).
+- **Status:** open (found; not classified yet).
+
+<a id="k252"></a>
+### K252: a base-year run takes the simulation year's inputs (found 4 December 2026)
+
+Found making the year a parameter (KB plans/year2040/Y1_YEAR_AS_PARAMETER_2026-12-04.md, section 4). Two probes on
+CAPRIModel.run("BASELINE") for DK000000 and IR010000 at 2017: with projection.sim_year 2040, where no file of the year
+exists, the run stops at the model's construction (the market's calibration splits its EU blocks by CAPRI's 2030
+member-state balance, eu_ms_balance_2030.csv); with the 2030 files, every reader logged: the run takes 41 inputs of the
+simulation year.
+
+| Block | Inputs of the simulation year a base-year run takes |
+|---|---|
+| Market (construction and run) | eu_ms_balance, market_prod_grof, welfare_base, rmssup_prod_trd |
+| Supply | catc_share_<SIMY> of cover_crops.csv, crop_nut_need_mult_fact, manure_pool_market, fertiliser_substitution, fert_dist_priors, fert_dist_crop_groups, npk_crop_coefs, npk_region, fert_dist_priors_npk, capri_crop_fertned_parts, manure_npk_applied_share |
+| Coupling | manure_pool_market, manure_pool_calibration |
+| Environmental accounts | capri_gnb_components, capri_crop_n_coefs, npk_crop_coefs, manure_trade, manure_housing_losses, manure_gas_shares_ref, crop_residue_use, fertiliser_substitution, crop_residues, carbon_dm_energy, manure_n_shares, carbon_animals, wintercov_inishare, luc, luc_priors, the 8 lulucf_* files, p_balance_crop_coefs |
+| Policy and income | cap_ceilings, premium_scheme_shares, premium_output_shares |
+
+The model's runs (tools/run/run_f2f.py, the cloud checkpoints) are at the simulation year, where every one of these is
+the right year's; the base-year run serves the tests and the null trajectory's identity check. The project lead's
+choice (4 December 2026, 12:17): "(a) now and (c) later with stage 4 ... This a bad bug, to be fixed soon": (a) the
+base-year run's log says which blocks take the simulation year's inputs (capri_mod/model.py, CAPRIModel.run); (c) the
+base year's own counterparts, built from CAPREG's 2017 results where CAPRI has them (res_17<CC>, fert_out_17, ...),
+with independence stage 4.
+
+LUC at the base year, a choice (the project lead, 4 December 2026, 13:50: "Ok, seems good"): CAPRI's ex-post run
+(%BAS% = %SIM%) without an initial land-use file would weigh the land-use changes by a step of CUR - BAS = 0 years,
+which leaves them without weight; luc_2017.csv and luc_priors_2017.csv take CAPREG's own base-year estimation instead
+(supply/prep_sim_luc.gms l. 177, 207-208: "ini" = BAS - 1, p_lucAnnualFac_sup = 1, a one-year step;
+tools/build/build_luc_2030.py --year 2017, tools/build/build_luc_priors_2030.py --year 2017).
+
+(c) done (4 December 2026, fixes-dec3 local commits 7aa99b5 .. 1e6d2f6; KB plans/year2040/
+K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md 4b-4f). A base-year run is a run with projection.sim_year = the base year
+(CAPRI's ex-post mode, %BAS% = %SIM%; capri_mod.data.inputs.base_year_run): the year's names resolve in the base
+year's folder, at_sim_year is false (the model's own calibration of the base data), and the 41 inputs are checked
+before the run (capri_mod/data/sim_year_inputs.py BASE_RUN_INPUTS, BASE_RUN_COLUMNS; a missing one stops the run, no
+input of another year is taken). Each is what CAPRI's ex-post mode reads or computes, built by the 2030 file's builder
+with --year 2017 (each builder's 2030 file rebuilt byte for byte): the market's four from DATA_CAL at "BAS"; the
+fertiliser and NPK blocks from priFertDist_<CC>1730defaulta at "BAS" (CAPRI's fertDistPriorYear "bas") with CAPREG's
+2017 data; the environmental accounts from CAPREG's 2017 results (res_17<CC>, fert_out) by the builders' ports; the
+catch-crop share CAPRI's eps at "BAS"; the CAP ceilings and premium splits from the model's premium chain at 2017
+(CAPMOD's policy.gms + prmcut.gms); the manure pool from priFertDist at "BAS" with the calibration value of manure from
+the model's own base-year calibration (tools/run/base_year_manure_values.py, a fixed point: CAPRI's ex-post dual is in
+no available file). Two differences to CAPRI's ex-post, recorded: the LUC step (above) and the premiums the supply
+model reads (CAPREG's DATA PRME of the base data, where CAPRI's ex-post prmcut would write the chain's sum of schemes,
+prmcut.gms l. 297-298: EU 45.1 against 47.2 bn EUR, a regime difference of CAPREG's pre-2014 schemes). The default
+stays projection.sim_year 2030: a base-year run at the default keeps (a)'s hybrid and log line. K253 (the base
+folder's files built from CAPRI's 2030 run) is still open.
+
+- **Check:** the six-unit Green Deal pair (CY, MT, EE, SI, DK, SK01; tools/run/run_f2f.py) at 1e6d2f6 against d5f44b8, before K252 (c): every result identical at rtol 0 (61 differences, all metadata: the commit, times, the Hessian cache file, and the run manifest's list of files opened, which now names the 2017 files the loaders read; the 2030 run does not use them). Tests: capri_mod/tests/test_sim_year.py (test_a_base_year_run_takes_the_base_years_own_inputs: none missing), test_base_year.py, the builders' 2030 files rebuilt byte for byte.
+- **Status:** fixed (local).
 
 <a id="k251"></a>
 ### K251: the opening cost of an untraded manure trade direction counted the manure value twice (found 3 December 2026)

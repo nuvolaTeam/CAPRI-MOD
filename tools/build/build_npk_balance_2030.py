@@ -55,6 +55,24 @@ Outputs (capri_data/baselines/capri_greendeal_ref/1730/environment/; the two liv
                             (tools/build/build_livestock_output_coef.py), from the CAPREG dumps (--capreg-dir)
 
     python tools/build/build_npk_balance_2030.py [--dump res_2_1730greendeal_refdefaulta.zip] [--capreg-dir DIR]
+
+At the base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md) the four
+tables come from CAPRI's report at the base year as its ex-post mode would write it (report_bas): the supply model's
+fertiliser calibration at "bas" (capmod/load_fert_baseline.gms l. 140-141), whose solution is the posterior of CAPRI's
+base year estimation (p_priFertDist postMode at "BAS" of priFertDist_<CC>1730defaulta; fert/ferttrm_bas.gms; the
+"BAS" records are the same in the 2040 baseline's files); the posterior's availability factors and the need factors
+at "BAS" of the same files; CAPREG's 2017 data (res_17<CC> DATA2 at "Y": LEVL, MANN/MANP/MANK, the balance items;
+fert_out<CC>'s DEFR); the retention DATA(crop, FNUT, "Y") of fert/fertned.gms on CAPREG's data (capri_crop_fertned_
+parts_2017.csv) and the BioFix rates (capri_crop_n_coefs_2017.csv); the technology term of intens/techf.gms
+(NUTNED_technTerm); the loss shares of the 2030 report (ScenYear 2020 for every simulation year after 2010,
+capmod/create_sim_ini_gdx.gms l. 176-178; loss_shares). At the posterior NUTNED_'s two sides agree per group (the
+check printed): the posterior is the ex-post solution. The crops' need is the report's managed need
+(DATA_FNUT_managed); the unit values are CAPREG's 2017 UVAG (the model's money is 2017's). The records used are kept
+as capri_data/sources/raw/capri/results/fert/npk_bas.parquet; --download reads the raw set. Outputs in
+capri_data/2017/environment/: npk_crop_coefs_2017.csv, npk_region_2017.csv, fert_dist_priors_npk_2017.csv,
+manure_npk_applied_share_2017.csv (the same columns).
+
+    python tools/build/build_npk_balance_2030.py --year 2017 [--download]
 """
 from __future__ import annotations
 
@@ -222,38 +240,269 @@ def applied_share(src: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows).sort_values(["capri_region", "nutrient"])
 
 
-def main():
-    sys.path.insert(0, str(ROOT / "tools" / "lib"))
-    import _money
-    money = _money.deflator(2030)
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--dump", type=Path, default=EXPORTS / "res_2_1730greendeal_refdefaulta.zip")
-    ap.add_argument("--capreg-dir", type=Path, default=SOURCES / "capreg")
-    ap.add_argument("--out-dir", type=Path, default=ENV, help="where to write the outputs (default: the data folder)")
-    a = ap.parse_args()
-    out = a.out_dir
-    out.mkdir(parents=True, exist_ok=True)
-    if a.dump.exists():
-        src = extract(a.dump)
-        SRC.parent.mkdir(parents=True, exist_ok=True)
-        write_source(src, SRC, index=False)
-        print(f"extracted {len(src)} rows -> {SRC.relative_to(ROOT)}")
-    src = read_source(SRC, keep_default_na=False)
-    applied_share(src).to_csv(out / "manure_npk_applied_share_2030.csv", index=False)
-    v = {(r.region, r.item, r.row, r.col): r.value for r in src.itertuples(index=False)}
-    regions = sorted({r for r in src.region if len(r) == 8})
-    nuts0 = {r for r in regions if r.endswith("000000") and
-             any(x.startswith(r[:2]) and not x.endswith("000000") for x in regions)}
-    rev = {c: mc for mc, cs in MODEL.items() for c in cs}
-    nf = need_factors()
-    from capri_mod.coupling.equations.inflation_and_trend_interpolation import DATA_UVAG_IO_SIMY, p_inflationFactor
+# ---------------------------------------------------------------------------------------------------------------------
+# The base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md)
+# ---------------------------------------------------------------------------------------------------------------------
+REPO = "nuvolaTeam/capri-mod-raw"
+KEEP_BAS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "fert" / "npk_bas.parquet"
+TECHF = ROOT / "capri_data" / "sources" / "intermediate" / "technology" / "techn_fact_2030.parquet"
+#: CAPREG's mineral N items of the base year's balance: gaseous and runoff losses, purchases (kg N per ha of UAAR)
+MINE_LOSS = ("GASMIN", "RUNMIN", "MINFER")
+
+
+def extract_bas() -> pd.DataFrame:
+    """The base year's records from the raw set (region, item, row, col, value): of every priFertDist_<CC>1730defaulta
+    (capri/results/fert) p_priFertDist's posterior mode at "BAS" (item "postMode:MINE|EXCR|CRES", row the crop group,
+    col FNUT; t), p_priNutAvailFact's at "BAS" (item "avail:EXCR|CRES", col FOUT), p_CropNutNeedMultFact at "T" and
+    p_CropNutNeedAddFact at "BAS" (items "mult", "add", col FNUT); of CAPREG's res_17<CC> DATA2 at "Y" (CAPMOD's "BAS")
+    the crops' LEVL, MANN, MANP, MANK, the regional EXCRET, MTRADE, GASANI, RUNANI (kg per ha of UAAR), NETF (1000 t)
+    and UVAG (EUR per t) of NITF, PHOF and POTF, the mineral N's losses GASMIN, RUNMIN and MINFER (kg N per ha of UAAR),
+    UAAR's LEVL (item "DATA2"); of CAPREG's fert_out<CC> the region's DEFR (item "DEFR")."""
+    import tempfile
+    from huggingface_hub import snapshot_download
+    rows = []
+    fnut = tuple(NUTS)
+    with tempfile.TemporaryDirectory() as td:
+        d = Path(snapshot_download(REPO, repo_type="dataset", local_dir=td, allow_patterns=[
+            *(f"capri/results/fert/priFertDist_*1730defaulta/{s_}.parquet" for s_ in (
+                "p_priFertDist", "p_priNutAvailFact", "p_CropNutNeedMultFact", "p_CropNutNeedAddFact")),
+            "capri/results/capreg/res_17*/DATA2.parquet", "capri/results/capreg/fert_out*/fert_out.parquet"]))
+        for f in sorted((d / "capri" / "results" / "fert").glob("priFertDist_*1730defaulta")):
+            t = pd.read_parquet(f / "p_priFertDist.parquet")
+            t = t[(t.d2 == "postMode") & (t.d6 == "BAS")]
+            rows += [(r, f"postMode:{s_}", g, n, float(x)) for r, s_, n, g, x in zip(t.d1, t.d3, t.d4, t.d5, t.value)]
+            t = pd.read_parquet(f / "p_priNutAvailFact.parquet")
+            t = t[(t.d2 == "postMode") & (t.d5 == "BAS")]
+            rows += [(r, f"avail:{s_}", "", fo, float(x)) for r, s_, fo, x in zip(t.d1, t.d3, t.d4, t.value)]
+            t = pd.read_parquet(f / "p_CropNutNeedMultFact.parquet")
+            t = t[(t.d3 == "T") & (t.d4 == "BAS")]
+            rows += [(r, "mult", "", n, float(x)) for r, n, x in zip(t.d1, t.d2, t.value)]
+            t = pd.read_parquet(f / "p_CropNutNeedAddFact.parquet")
+            t = t[t.d3 == "BAS"]
+            rows += [(r, "add", "", n, float(x)) for r, n, x in zip(t.d1, t.d2, t.value)]
+        for f in sorted((d / "capri" / "results" / "capreg").glob("res_17*")):
+            t = pd.read_parquet(f / "DATA2.parquet")
+            t = t[(t.d4 == "Y") & (t.special.fillna("") == "")]
+            keep = ((t.d2.isin(ELEM) & t.d3.isin(("LEVL",) + tuple(MANX.values()))) | (t.d2.isin(BAL) & t.d3.isin(fnut))
+                    | (t.d2.isin(MINE_LOSS) & (t.d3 == "NITF")) | ((t.d2 == "UAAR") & (t.d3 == "LEVL")))
+            t = t[keep]
+            rows += [(r, "DATA2", a_, b_, float(x)) for r, a_, b_, x in zip(t.d1, t.d2, t.d3, t.value)]
+        for f in sorted((d / "capri" / "results" / "capreg").glob("fert_out*")):
+            t = pd.read_parquet(f / "fert_out.parquet")
+            t = t[t.d2 == "DEFR"]
+            rows += [(r, "DEFR", "", "", float(x)) for r, x in zip(t.d1, t.value)]
+    return (pd.DataFrame(rows, columns=["region", "item", "row", "col", "value"])
+            .sort_values(["region", "item", "row", "col"]).reset_index(drop=True))
+
+
+def NUTNED_technTerm(levl_a: dict, yield_a: dict, crop: str) -> float:
+    """The technology term of a crop's need in NUTNED_ and in calc_managed_need (supply/supply_model.gms l. 1127-1137,
+    fert/calc_managed_need.gms l. 43-48): the variants' shares p_technFact(LEVL, A) times SQRT(1 + p_technFact(Yield, A)
+    + 0.2 $ GRAI - 0.2 $ GRAE) x (1 + p_technFact(FNUT, A)), p_technFact(FNUT, A) the variant's yield factor
+    (fert/fertned.gms l. 206-207, p_technFact_FNUT; P2O5 and K2O keep it, l. 314-318):
+
+          * SQRT(   (1.+p_technFact(RUNR,MCACT,"yield",A))
+                  + 0.2 $ SAMEAS(MCACT,"GRAI")
+                  - 0.2 $ SAMEAS(MCACT,"GRAE"))
+
+          * p_technFact(RUNR,MCACT,"LEVL",A)
+          * (1.+p_technFact(RUNR,MCACT,FNUT,A))
+
+    levl_a {A: share}, yield_a {A: factor} (CAPRI's intens/techf.gms: T1 and T2 at 0.5 with +-0.2 for the crops with
+    two variants, T alone for the others; sim_ini_21730's p_technFact, the same in every region). A crop without
+    variants takes T at share 1."""
+    from capri_mod.supply.equations.fertned import p_technFact_FNUT
+    if not levl_a:
+        levl_a = {"T": 1.0}
+    g = 0.2 * (crop == "GRAI") - 0.2 * (crop == "GRAE")
+    return sum(sh * np.sqrt(1.0 + yield_a.get(a_, 0.0) + g) * p_technFact_FNUT(yield_a.get(a_, 0.0))
+               for a_, sh in levl_a.items())
+
+
+def DATA_FNUT_managed(retention: float, biofix: float, mult: float, add: float, DEFR: float, techn: float) -> float:
+    """A crop's managed (valued) need per ha, CAPRI's report of DATA(RUNR, MCACT, FNUT) (fert/calc_managed_need.gms
+    l. 27-50, the report's DATA(crop, FNUT) row; in NUTNED_ the crops without DATA(crop, FNUT, "Y") drop out by the
+    SQRT term's $ condition):
+
+       DATA(RUNR,MCACT,FNUT,%1) $ DATA(RUNR,MCACT,"LEVL",%1)
+            =
+         SUM(A $  p_technFact(RUNR,MCACT,"LEVL",A),
+          (DATA(RUNR,MCACT,FNUT,"Y")
+              * (1-p_nitrFact(RUNR,MCACT,"BioFix") $ SAMEAS(FNUT,"NITF"))
+                   * v_cropNutNeedMultFact.L(RUNR,FNUT,A)
+              + v_cropNutNeedAddFact.L(RUNR,FNUT))
+
+              * (   p_nitrFact(RUNR,"ALL","DEFR") $ SAMEAS(FNUT,"NITF")
+                  + 1 $ (NOT SAMEAS(FNUT,"NITF")))
+              * <NUTNED_technTerm> );
+
+    retention DATA(crop, FNUT, "Y") (kg/ha; fertned.gms at the year's yields), biofix the BioFix rate (N only, else
+    0), mult and add v_cropNutNeedMultFact (the same for every variant in CAPRI's files) and AddFact, DEFR (N only,
+    else 1), techn NUTNED_technTerm."""
+    return (retention * (1.0 - biofix) * mult + add) * DEFR * techn
+
+
+def loss_shares(src: pd.DataFrame) -> tuple:
+    """{region: share}: CAPRI's mineral N loss share v_emiLoss(NETF, N, GasRunTot) and residue N2O share
+    v_emiLoss(NETF, N2O, GasTot) of the 2030 report (reports/fert_dist_results.gms l. 68-88: the loss items over their
+    flows). The residue share is the base year's too (NUTNED_ closes with it at the base year's posterior where the
+    mineral share is right); the mineral share is not (the mineral fertilisers' mix moves it: Romania 0.154 at 2017
+    against 0.143 at 2030), so report_bas takes CAPREG's 2017 (GASMIN + RUNMIN) / MINFER where CAPREG has it."""
+    t = src[src.row.isin(ELEM) & (src.col == "NITF")]
+    L, Lc = {}, {}
+    for r, g in t.groupby("region"):
+        it = dict(g.groupby("item").value.sum())
+        mine, cres = it.get("fertDist_mine", 0.0), it.get("fertDist_cres", 0.0) + it.get("perm_cres", 0.0)
+        if mine:
+            L[r] = -it.get("nutNed_mine_loss_gasRunTot", 0.0) / mine
+        if cres:
+            Lc[r] = -it.get("nutNed_cres_loss_gasRunTot", 0.0) / cres
+    return L, Lc
+
+
+def report_bas(b: pd.DataFrame, regions, nuts0, L: dict, Lc: dict, defr30: dict) -> tuple:
+    """CAPRI's fertiliser report at the base year (reports/fert_dist_results.gms l. 50-128, 194-210, 265-270, 382-410)
+    in the dump's layout (tables()), for CAPRI's ex-post mode: the supply model's fertiliser distribution calibrated at
+    "bas" (capmod/load_fert_baseline.gms l. 140-141), whose solution is the posterior mode of CAPRI's base year
+    estimation (p_priFertDist "postMode", "BAS"; fert/ferttrm_bas.gms): the flows v_fertDist per group, the posterior's
+    availability factors v_nutAvailFactExcr and v_nutAvailFactCRes, the need factors at "BAS", CAPREG's 2017 data
+    (LEVL, MANN/MANP/MANK, the balance items, the mineral N losses), DEFR (CAPREG's fert_out), the retention
+    DATA(crop, FNUT, "Y") of fert/fertned.gms on CAPREG's 2017 data (capri_crop_fertned_parts_2017.csv), the BioFix
+    rates of 2017 (capri_crop_n_coefs_2017.csv), the technology term (NUTNED_technTerm) and the residues' N2O share
+    (loss_shares). Each group
+    item is spread over the group's crops by area (l. 382-410); the countries with regions (nuts0) sum their regions'
+    items (l. 335-338) and take their own need factors. DEFR is CAPREG's (fert_out<CC>); where CAPREG's file has none
+    (Norway's and Turkey's regions under their current codes) the soil factor CAPRI's 2030 reference implies
+    (defr30: build_pesticide_calibration_2030.defr(); a soil property, the same at both years: checked against CAPREG's
+    where both exist). Returns (v, nf, worst): worst is the largest relative gap between NUTNED_'s two sides at the
+    posterior per group (the posterior is the ex-post solution where it is ~0)."""
+    from capri_mod.supply.equations.fertned import DATA_FNUT_yield
+    pm, av, fac, defr, dat = {}, {}, {}, {}, {}
+    for r, i, row, col, x in zip(b.region, b["item"], b.row, b.col, b.value):
+        if i.startswith("postMode:"):
+            pm[(r, i.split(":")[1], row, col)] = x
+        elif i.startswith("avail:"):
+            av[(r, i.split(":")[1], col)] = x
+        elif i in ("mult", "add"):
+            fac[(r, i, col)] = x
+        elif i == "DEFR":
+            defr[r] = x
+        else:
+            dat[(r, row, col)] = x
+    tf = read_source(TECHF)
+    tf = tf[tf.row.isin(["LEVL", "Yield"])]
+    techn = {}
+    for r, c, row, a_, x in zip(tf.region, tf.activity, tf.row, tf.tech, tf.value):
+        techn.setdefault((r, c), ({}, {}))[0 if row == "LEVL" else 1][a_] = float(x)
+    fp_ = _read_csv(ENV_BASE / "capri_crop_fertned_parts_2017.csv")
+    ret = {(t.capri_region, t.crop, t.nutrient): (DATA_FNUT_yield(t.o_hp, t.stra, [t.need_main], t.need_stra, t.maxf,
+                                                                  bool(t.double_maxf)) if t.o_hp > 0 else 0.0)
+           for t in fp_.itertuples(index=False)}
+    bfc = _read_csv(ENV_BASE / "capri_crop_n_coefs_2017.csv", usecols=["capri_region", "crop", "biofix_rate"])
+    bfr = {(r_, c_): float(x) for r_, c_, x in zip(bfc.capri_region, bfc.crop, bfc.biofix_rate) if x == x}
+    v, nf, worst, done = {}, {}, 0.0, []
+    for r in regions:
+        if r in nuts0:
+            continue
+        lev = {c: dat.get((r, c, "LEVL"), 0.0) for c in ELEM}
+        lev = {c: x for c, x in lev.items() if x > 0}
+        if r not in defr and r in defr30:
+            defr[r] = defr30[r]
+        if not lev or r not in defr or not any(k[0] == r for k in pm):
+            continue
+        done.append(r)
+        U = dat.get((r, "UAAR", "LEVL"), 0.0)
+        v[(r, "", "UAAR", "LEVL")] = U
+        for c, x in lev.items():
+            v[(r, "", c, "LEVL")] = x
+            for fo in MANX.values():
+                if (r, c, fo) in dat:
+                    v[(r, "", c, fo)] = dat[(r, c, fo)]
+        for col in NUTS:
+            # CAPREG's balance items per ha of UAAR, to 1000 t (NETF is a total; UVAG EUR per t)
+            for it in ("EXCRET", "MTRADE", "GASANI", "RUNANI"):
+                if (r, it, col) in dat:
+                    v[(r, "", it, col)] = dat[(r, it, col)] * U / 1000.0
+            for it in ("NETF", "UVAG"):
+                if (r, it, col) in dat:
+                    v[(r, "", it, col)] = dat[(r, it, col)]
+            m, a = fac.get((r, "mult", col), 1.0), fac.get((r, "add", col), 0.0)
+            nf[(r, col)] = (m, a)
+            Df = defr[r] if col == "NITF" else 1.0
+            # the mineral N loss share: CAPREG's 2017 losses over its purchases (GasRunTot: gaseous and runoff), the
+            # residues' N2O share of the 2030 report (loss_shares)
+            mf_ = dat.get((r, "MINFER", "NITF"), 0.0)
+            l_ = ((dat.get((r, "GASMIN", "NITF"), 0.0) + dat.get((r, "RUNMIN", "NITF"), 0.0)) / mf_ if mf_ > 0
+                  else L.get(r, 0.0))
+            l_, lc_ = (l_, Lc.get(r, 0.0)) if col == "NITF" else (0.0, 0.0)
+            avE, avC = av.get((r, "EXCR", MANX[col]), 1.0), av.get((r, "CRES", MANX[col]), 1.0)
+            need = {}
+            for c in lev:
+                la, ya = techn.get((r, c), ({}, {}))
+                bf = bfr.get((r, c), 0.0) if col == "NITF" else 0.0
+                need[c] = DATA_FNUT_managed(ret.get((r, c, col), 0.0), bf, m, a, Df, NUTNED_technTerm(la, ya, c))
+                v[(r, "", c, col)] = need[c]
+            for g in {ngrp(c) for c in lev}:
+                cs = [c for c in lev if ngrp(c) == g]
+                A = sum(lev[c] for c in cs)
+                mi, ex, cr = (pm.get((r, s_, g, col), 0.0) / 1000.0 for s_ in ("MINE", "EXCR", "CRES"))
+                perm = g in PERM_NGRP
+                own = sum(lev[c] * dat.get((r, c, MANX[col]), 0.0) for c in cs) / 1000.0 if perm else 0.0
+                crp = 0.0 if perm else cr
+                rt = sum(lev[c] * ret.get((r, c, col), 0.0) * sum(sh * (1.0 + techn.get((r, c), ({}, {}))[1].get(a_, 0.0))
+                                                                    for a_, sh in (techn.get((r, c), ({}, {}))[0] or {"T": 1.0}).items())
+                         for c in cs) / 1000.0
+                bfx = sum(lev[c] * ret.get((r, c, col), 0.0) * bfr.get((r, c), 0.0) for c in cs) / 1000.0 \
+                    if col == "NITF" else 0.0
+                # NUTNED_'s left-hand side: the crops with DATA(crop, FNUT, "Y") (the SQRT term's $ condition)
+                lhs = sum(lev[c] * need[c] for c in cs if ret.get((r, c, col), 0.0) > 0) / 1000.0
+                g_it = {"fertDist_mine": mi, "fertDist_excr": ex, "fertDist_cres": cr, "perm_cres": own,
+                        "nutNed_mine_loss_gasRunTot": -mi * l_, "nutNed_cres_loss_gasRunTot": -(crp + own) * lc_,
+                        "nutNed_excr_unavailable": -ex * (1.0 - avE),
+                        "nutNed_cres_unavailable": -(crp + own) * (1.0 - lc_) * (1.0 - avC),
+                        "nutNed_retention": -rt, "nutNed_biofix": bfx, "nutNed_lhs": lhs}
+                rhs = mi * (1.0 - l_) + ex * avE + (crp + own) * (1.0 - lc_) * avC
+                if max(lhs, rhs) > 0.01:
+                    worst = max(worst, abs(lhs - rhs) / max(lhs, rhs))
+                for c in cs:
+                    for it, x in g_it.items():
+                        v[(r, it, c, col)] = x * lev[c] / A
+    # the countries with regions: their regions' sums (the report's MSagg rows), their own need factors
+    for n0 in sorted(nuts0):
+        regs = [r for r in done if r[:2] == n0[:2] and r != n0]
+        if not regs:
+            continue
+        acc = {}
+        for (r, it, row, col), x in v.items():
+            if r in regs:
+                acc.setdefault((it, row, col), []).append((r, x))
+        lev = {row: sum(x for _, x in xs) for (it, row, col), xs in acc.items() if it == "" and col == "LEVL"}
+        for (it, row, col), xs in acc.items():
+            if it == "" and row in ELEM and col != "LEVL":
+                # per ha rows: the regions' level-weighted mean
+                w = sum(v[(r, "", row, "LEVL")] for r, _ in xs)
+                v[(n0, it, row, col)] = sum(v[(r, "", row, "LEVL")] * x for r, x in xs) / w if w else 0.0
+            elif it == "" and row == "UVAG":
+                if (n0, "UVAG", col) in dat:
+                    v[(n0, it, row, col)] = dat[(n0, "UVAG", col)]
+            else:
+                v[(n0, it, row, col)] = sum(x for _, x in xs)
+        for row, x in lev.items():
+            v[(n0, "", row, "LEVL")] = x
+        for col in NUTS:
+            nf[(n0, col)] = (fac.get((n0, "mult", col), 1.0), fac.get((n0, "add", col), 0.0))
+    return v, nf, worst
+
+
+def tables(v: dict, regions, nuts0, nf: dict, with_data: set, fuv: dict, infl: float, money: float):
+    """The three tables (npk_crop_coefs, npk_region, fert_dist_priors_npk) from CAPRI's fertiliser report v
+    ({(region, item, row, col): value}, the dump's layout: the report's items per crop and nutrient in 1000 t, the
+    crops' LEVL and DATA rows, the regional balance items in 1000 t) for the regions (nuts0: the countries with
+    regions), with CAPRI's need factors nf ({(region, FNUT): (mult, add)}), the crops with DATA(c, FNUT) with_data,
+    the nutrients' output unit values fuv, CAPRI's inflation factor infl to the year and the model's deflator money."""
+    from capri_mod.coupling.equations.inflation_and_trend_interpolation import DATA_UVAG_IO_SIMY
     from capri_mod.data.definitions import capri_ms
-    fuv = fout_uvag()
-    infl = p_inflationFactor(1.019, 2030, 2017)       # CAPRI's p_infl (pol_input/agenda.gms l. 46)
-    assert abs(infl / money - 1.0) < 1e-9, (infl, money)
-    # the crops with DATA(c, FNUT) at CAPRI's 2030 solution: fertned's crops with a main-output yield
-    fp_ = _read_csv(ENV / "capri_crop_fertned_parts_2030.csv", usecols=["capri_region", "crop", "o_hp"])
-    with_data = {(r_, c_) for r_, c_, o_ in zip(fp_.capri_region, fp_.crop, fp_.o_hp) if o_ > 0}
+    rev = {c: mc for mc, cs in MODEL.items() for c in cs}
     k_rng = []
     crow, rrow, prow = [], [], []
     worst_need = worst_man = worst_min = worst_grp = worst_own = 0.0
@@ -390,6 +639,96 @@ def main():
     cdf = pd.DataFrame(crow).sort_values(["capri_region", "model_crop", "nutrient"])
     rdf = pd.DataFrame(rrow).sort_values(["capri_region", "nutrient"])
     pdf = pd.DataFrame(prow).sort_values(["capri_region", "nutrient", "ngrp"])
+    return cdf, rdf, pdf
+
+
+def main_bas(download: bool) -> None:
+    """The base year's four tables (see the docstring) from CAPRI's report at the base year (report_bas)."""
+    sys.path.insert(0, str(ROOT / "tools" / "lib"))
+    import _money
+    from capri_mod.coupling.equations.inflation_and_trend_interpolation import p_inflationFactor
+    if download:
+        KEEP_BAS.parent.mkdir(parents=True, exist_ok=True)
+        write_source(extract_bas(), KEEP_BAS, index=False)
+        print(f"kept {KEEP_BAS.relative_to(ROOT)}")
+    b = read_source(KEEP_BAS, dtype={"region": str, "item": str, "row": str, "col": str}, keep_default_na=False)
+    b["value"] = b["value"].astype(float)
+    # the regions as the 2030 path takes them (the dataOut's NUTS 2 regions and countries): the set is not of the year
+    src = read_source(SRC, keep_default_na=False)
+    regions = sorted({r for r in src.region if len(r) == 8})
+    nuts0 = {r for r in regions if r.endswith("000000") and
+             any(x.startswith(r[:2]) and not x.endswith("000000") for x in regions)}
+    L, Lc = loss_shares(src)
+    import build_pesticide_calibration_2030 as PC
+    defr30, _sp = PC.defr()
+    d17 = {r: x for r, i, x in zip(b.region, b["item"], b.value) if i == "DEFR"}
+    dd = [abs(d17[r] / defr30[r] - 1.0) for r in d17 if r in defr30]
+    print(f"DEFR: CAPREG's (fert_out) against CAPRI's 2030 reference in {len(dd)} regions: largest relative difference "
+          f"{max(dd):.1e}; the 2030 reference's taken in {len([r for r in defr30 if r not in d17])} regions without CAPREG's")
+    v, nf, worst = report_bas(b, regions, nuts0, L, Lc, defr30)
+    print(f"NUTNED_ at the base year's posterior (CAPRI's ex-post solution): largest relative gap between its sides per "
+          f"group {worst:.2e}")
+    have = sorted({k[0] for k in v})
+    missing = [r for r in regions if r not in have]
+    if missing:
+        print(f"regions of the 2030 file without base-year records (left out): {missing}")
+    fp_ = _read_csv(ENV_BASE / "capri_crop_fertned_parts_2017.csv", usecols=["capri_region", "crop", "o_hp"])
+    with_data = {(r_, c_) for r_, c_, o_ in zip(fp_.capri_region, fp_.crop, fp_.o_hp) if o_ > 0}
+    money = _money.deflator(2017)
+    infl = p_inflationFactor(1.019, 2017, 2017)
+    cdf, rdf, pdf = tables(v, have, nuts0 & set(have), nf, with_data, fout_uvag(), infl, money)
+    out = ENV_BASE
+    sh = pd.DataFrame([dict(region=r, item=i, row=row, col=c, value=x) for (r, i, row, c), x in v.items()
+                       if i == "" and row in ("EXCRET", "MTRADE")])
+    applied_share(sh).to_csv(out / "manure_npk_applied_share_2017.csv", index=False)
+    cdf.to_csv(out / "npk_crop_coefs_2017.csv", index=False)
+    rdf.to_csv(out / "npk_region_2017.csv", index=False)
+    pdf.to_csv(out / "fert_dist_priors_npk_2017.csv", index=False)
+    print(f"npk_crop_coefs_2017.csv {len(cdf)} rows; npk_region_2017.csv {len(rdf)} rows; "
+          f"fert_dist_priors_npk_2017.csv {len(pdf)} rows")
+    old = _read_csv(out / "fert_dist_priors_2017.csv")
+    m = pdf[pdf.nutrient == "N"].merge(old, on=["capri_region", "ngrp"], suffixes=("", "_old"))
+    d = max((m[c] - m[c + "_old"]).abs().max() for c in ("mine_kg_ha", "excr_kg_ha", "cres_kg_ha"))
+    print(f"N priors against fert_dist_priors_2017.csv: {len(m)} rows of {len(old)}, largest difference {d:.2e} kg/ha")
+
+
+def main():
+    sys.path.insert(0, str(ROOT / "tools" / "lib"))
+    import _money
+    money = _money.deflator(2030)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dump", type=Path, default=EXPORTS / "res_2_1730greendeal_refdefaulta.zip")
+    ap.add_argument("--capreg-dir", type=Path, default=SOURCES / "capreg")
+    ap.add_argument("--out-dir", type=Path, default=ENV, help="where to write the outputs (default: the data folder)")
+    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's reference) or 2017 (the base year)")
+    ap.add_argument("--download", action="store_true", help="with --year 2017: read the raw set (else the kept extract)")
+    a = ap.parse_args()
+    if a.year == 2017:
+        return main_bas(a.download)
+    if a.year != 2030:
+        raise SystemExit(f"--year {a.year}: 2030 or 2017 (the base year)")
+    out = a.out_dir
+    out.mkdir(parents=True, exist_ok=True)
+    if a.dump.exists():
+        src = extract(a.dump)
+        SRC.parent.mkdir(parents=True, exist_ok=True)
+        write_source(src, SRC, index=False)
+        print(f"extracted {len(src)} rows -> {SRC.relative_to(ROOT)}")
+    src = read_source(SRC, keep_default_na=False)
+    applied_share(src).to_csv(out / "manure_npk_applied_share_2030.csv", index=False)
+    v = {(r.region, r.item, r.row, r.col): r.value for r in src.itertuples(index=False)}
+    regions = sorted({r for r in src.region if len(r) == 8})
+    nuts0 = {r for r in regions if r.endswith("000000") and
+             any(x.startswith(r[:2]) and not x.endswith("000000") for x in regions)}
+    nf = need_factors()
+    from capri_mod.coupling.equations.inflation_and_trend_interpolation import p_inflationFactor
+    fuv = fout_uvag()
+    infl = p_inflationFactor(1.019, 2030, 2017)       # CAPRI's p_infl (pol_input/agenda.gms l. 46)
+    assert abs(infl / money - 1.0) < 1e-9, (infl, money)
+    # the crops with DATA(c, FNUT) at CAPRI's 2030 solution: fertned's crops with a main-output yield
+    fp_ = _read_csv(ENV / "capri_crop_fertned_parts_2030.csv", usecols=["capri_region", "crop", "o_hp"])
+    with_data = {(r_, c_) for r_, c_, o_ in zip(fp_.capri_region, fp_.crop, fp_.o_hp) if o_ > 0}
+    cdf, rdf, pdf = tables(v, regions, nuts0, nf, with_data, fuv, infl, money)
     cdf.to_csv(out / "npk_crop_coefs_2030.csv", index=False)
     rdf.to_csv(out / "npk_region_2030.csv", index=False)
     pdf.to_csv(out / "fert_dist_priors_npk_2030.csv", index=False)

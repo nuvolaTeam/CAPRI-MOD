@@ -29,7 +29,13 @@ the value as written (full precision):
     lulucf_land_climzone_jrc_2030.csv   p_levlClimLuJRC(region, climzone, lu_jrc)      land by climate zone, year 2000
                                                                                  (regions as FAO codes and CAPRI's)
 
-    python tools/build/build_lulucf_parameters.py
+At the base year (--year 2017; KNOWN_ISSUES K252): the same records under the base year's names in
+capri_data/2017/environment. CAPMOD's LULUCF parameters do not depend on the simulation year: prep_lulucf_carbon.gms
+reads the seven tables without a year from CAPRI's data files, and p_dataCrf's "Y" (CAPMOD's only T, envind/
+lulucf_carbon_decl.gms l. 41-42) is the average over the CRF years crfLst at any %SIMY% (prep_lulucf_carbon.gms l.
+198-200, "Y" holding no CRF data of its own), so a base-year run (CAPRI's ex-post mode) has the same values.
+
+    python tools/build/build_lulucf_parameters.py [--year 2030 | 2017]
 """
 from __future__ import annotations
 
@@ -72,12 +78,20 @@ def union(sym: str) -> pd.DataFrame:
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--year", type=int, default=2030, help="2030, or 2017 for a base-year run (the same values)")
+    a = ap.parse_args()
+    if a.year not in (2030, 2017):
+        raise SystemExit(f"--year {a.year}: 2030 or 2017")
     if not RECEIVED.exists():
         raise SystemExit(f"{RECEIVED} not found: the scratch files are needed (the files under capri_data stay)")
+    out = OUT if a.year == 2030 else ROOT / "capri_data" / "2017" / "environment"
+    out.mkdir(parents=True, exist_ok=True)
     for sym, (name, _) in SYMBOLS.items():
         t = union(sym)
-        t.to_csv(OUT / name, index=False)
-        print(f"{name}: {len(t)} records")
+        t.to_csv(out / name.replace("_2030", f"_{a.year}"), index=False)
+        print(f"{name.replace('_2030', f'_{a.year}')}: {len(t)} records")
 
 
 if __name__ == "__main__":

@@ -15,7 +15,11 @@ and lowers each option's maximum share where crop need lies above precision farm
 Output: capri_data/baselines/capri_greendeal_ref/1730/environment/crop_nut_need_mult_fact_2030.csv
         (region = the model's region, CAPRI's regional unit; capri_region, x); model regions without a regional CAPRI
         entry take their country's value (the model's registered national fallback).
-Usage:  python tools/build/build_overfert_factors.py <dump file> [<dump file> ...] [--year 2030]
+At the base year (--year BAS, KNOWN_ISSUES K252): the records at "BAS" (the dump holds every year of CAPRI's
+fertiliser results, 1984-2018, 2030 and BAS; CAPRI's ex-post mode reads "bas", capmod/load_fert_baseline.gms
+l. 140-141), written to capri_data/2017/environment/crop_nut_need_mult_fact_2017.csv.
+
+Usage:  python tools/build/build_overfert_factors.py <dump file> [<dump file> ...] [--year 2030 | BAS]
 """
 import argparse
 import csv
@@ -26,6 +30,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "crop_nut_need_mult_fact_2030.csv"
+#: the output per record year: the simulation year 2030; "BAS", the base year's for a base-year run (CAPRI's ex-post
+#: mode takes fertDistPriorYear "bas", capmod/load_fert_baseline.gms l. 140-141; KNOWN_ISSUES K252)
+OUTS = {"2030": OUT, "BAS": ROOT / "capri_data" / "2017" / "environment" / "crop_nut_need_mult_fact_2017.csv"}
 LINE = re.compile(r"^\s*'([^']+)'\.'([^']+)'\.'([^']+)'\.'([^']+)'\s+([-+0-9.eE]+)")
 
 
@@ -34,6 +41,9 @@ def main():
     ap.add_argument("dumps", nargs="+")
     ap.add_argument("--year", default="2030")
     a = ap.parse_args()
+    if a.year not in OUTS:
+        raise SystemExit(f"--year {a.year}: 2030 or BAS (the base year's, for a base-year run)")
+    out = OUTS[a.year]
     x = {}
     for f in a.dumps:
         for line in open(f, encoding="latin-1"):
@@ -56,11 +66,11 @@ def main():
         nc = mr.national_code(reg)
         if nc in x:                               # national entry (single-region country or fallback)
             rows.append([reg, nc, x[nc]]); have.add(reg)
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    with open(OUT, "w", newline="") as fh:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "w", newline="") as fh:
         w = csv.writer(fh); w.writerow(["region", "capri_region", "x"]); w.writerows(sorted(rows))
     vals = [r[2] for r in rows]
-    print(f"{len(x)} CAPRI codes read; {len(rows)} model regions written to {OUT.name}; "
+    print(f"{len(x)} CAPRI codes read; {len(rows)} model regions written to {out.name}; "
           f"x median {sorted(vals)[len(vals) // 2]:.3f}, min {min(vals):.3f}, max {max(vals):.3f}; "
           f"x + 0.1 <= 1 (no technology saving allowed) in {sum(1 for v in vals if v + 0.1 <= 1)} regions")
 

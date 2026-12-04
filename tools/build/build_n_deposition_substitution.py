@@ -27,9 +27,18 @@ ENV = ROOT / "capri_data" / "2017" / "environment"
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--year", type=int, default=2030, help="2030, or 2017: the substitution terms of a base-year run "
+                                                             "(from capri_gnb_components_2017.csv; KNOWN_ISSUES K252)")
+    a = ap.parse_args()
+    if a.year not in (2030, 2017):
+        raise SystemExit(f"--year {a.year}: 2030 or 2017")
     sp = importlib.util.spec_from_file_location("_mr", ROOT / "tools" / "lib" / "_model_regions.py")
     mr = importlib.util.module_from_spec(sp); sp.loader.exec_module(mr)
-    g = pd.read_csv(ENV.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "capri_gnb_components_2030.csv", float_precision="round_trip").pivot_table(
+    gnb = (ENV.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "capri_gnb_components_2030.csv"
+           if a.year == 2030 else ENV / "capri_gnb_components_2017.csv")
+    g = pd.read_csv(gnb, float_precision="round_trip").pivot_table(
         index="capri_region", columns="item", values="kg_n_per_ha")
     dep, sub = [], []
     for reg in mr.model_regions():
@@ -37,7 +46,8 @@ def main():
         if src not in g.index:
             continue
         x = g.loc[src]
-        how = f"CAPRI 2030 reference (res_2_1730greendeal_refdefaulta dataOut), {src}"
+        how = (f"CAPRI 2030 reference (res_2_1730greendeal_refdefaulta dataOut), {src}" if a.year == 2030 else
+               f"CAPRI base year (CAPREG 2017, priFertDist at BAS; capri_gnb_components_2017.csv), {src}")
         if pd.notna(x.get("ATMOSD")):
             dep.append({"region": reg, "deposition_kg_n_per_ha": float(x["ATMOSD"]), "source": how})
         me, ex = x.get("fertDist_mine_perha"), x.get("fertDist_excr_perha")
@@ -46,6 +56,10 @@ def main():
                         "manure_availability": 1.0 + float(x.get("nutNed_excr_unavailable_perha", 0.0)) / float(ex),
                         "mineral_efficiency": 1.0 + float(x.get("nutNed_mine_loss_gasRunTot_perha", 0.0)) / float(me),
                         "source": how})
+    if a.year == 2017:                 # the base year's substitution terms only (the deposition file is K253's)
+        pd.DataFrame(sub).to_csv(ENV / "fertiliser_substitution_2017.csv", index=False)
+        print(f"fertiliser_substitution_2017.csv: {len(sub)} regions (of {len(mr.model_regions())})")
+        return
     pd.DataFrame(dep).to_csv(ENV / "n_deposition_regional.csv", index=False)
     pd.DataFrame(sub).to_csv(ENV.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "fertiliser_substitution_2030.csv", index=False)
     print(f"n_deposition_regional.csv: {len(dep)} regions; fertiliser_substitution_2030.csv: {len(sub)} regions "

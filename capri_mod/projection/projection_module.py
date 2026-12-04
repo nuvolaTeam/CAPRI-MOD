@@ -778,6 +778,10 @@ class ProjectionModule:
                              f"projects to its simulation year only (set projection.sim_year, the runner's --year)")
         if sy not in {int(y) for y in years}:
             return
+        if sy == by:         # a base-year run (CAPRI's ex-post): the base year's own inputs (K252)
+            from capri_mod.data.sim_year_inputs import check_base_run_inputs
+            check_base_run_inputs(getattr(m, "data_dir", None), by)
+            return
         check_sim_year_inputs(sy, getattr(m, "data_dir", None), getattr(m, "base_year", None),
                               trajectory=str(getattr(self.trajectory, "name", "")).startswith("capri_ref"))
 

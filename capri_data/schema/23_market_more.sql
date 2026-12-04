@@ -553,6 +553,26 @@ INSERT INTO value_units VALUES
   ('mkt_eu_ms_balance_2030', 'proc_kt', NULL, 'open', 'eu_ms_balance_2030.proc_kt: unit to be established'),
   ('mkt_eu_ms_balance_2030', 'biof_kt', NULL, 'open', 'eu_ms_balance_2030.biof_kt: unit to be established');
 
+-- file: capri_data/2017/market/eu_ms_balance_2017.csv
+CREATE TABLE mkt_eu_ms_balance_2017 (
+    ms VARCHAR NOT NULL,
+    block VARCHAR NOT NULL,
+    product VARCHAR NOT NULL,
+    commodity VARCHAR,
+    prod_kt DOUBLE NOT NULL,
+    hcon_kt DOUBLE NOT NULL,
+    feed_kt DOUBLE NOT NULL,
+    proc_kt DOUBLE NOT NULL,
+    biof_kt DOUBLE NOT NULL
+);
+COMMENT ON TABLE mkt_eu_ms_balance_2017 IS 'CAPRI''s base-year market balance per EU member state (DATA_CAL at BAS of data_market_1730defaulta: CAPRI''s ex-post calibration point, arm/load_cal.gms l. 170-245), for the market with the EU in a base-year run (KNOWN_ISSUES K252: the base year''s own, CAPRI''s ex-post mode) (tools/build/build_eu_ms_balance.py --year 2017)';
+INSERT INTO value_units VALUES
+  ('mkt_eu_ms_balance_2017', 'prod_kt', NULL, 'open', 'eu_ms_balance_2017.prod_kt: unit to be established'),
+  ('mkt_eu_ms_balance_2017', 'hcon_kt', NULL, 'open', 'eu_ms_balance_2017.hcon_kt: unit to be established'),
+  ('mkt_eu_ms_balance_2017', 'feed_kt', NULL, 'open', 'eu_ms_balance_2017.feed_kt: unit to be established'),
+  ('mkt_eu_ms_balance_2017', 'proc_kt', NULL, 'open', 'eu_ms_balance_2017.proc_kt: unit to be established'),
+  ('mkt_eu_ms_balance_2017', 'biof_kt', NULL, 'open', 'eu_ms_balance_2017.biof_kt: unit to be established');
+
 -- file: capri_data/2017/market/feed_byproducts.csv
 CREATE TABLE mkt_feed_byproducts (
     product VARCHAR NOT NULL,
@@ -729,6 +749,18 @@ COMMENT ON TABLE mkt_welfare_base_2030 IS 'CAPRI''s welfare report levels at the
 INSERT INTO value_units VALUES
   ('mkt_welfare_base_2030', 'value', NULL, 'open', 'welfare_base_2030.value: unit to be established');
 
+-- file: capri_data/2017/market/welfare_base_2017.csv
+CREATE TABLE mkt_welfare_base_2017 (
+    rms VARCHAR NOT NULL,
+    model_region VARCHAR NOT NULL,
+    component VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (rms, model_region, component)
+);
+COMMENT ON TABLE mkt_welfare_base_2017 IS 'CAPRI''s welfare report levels at the base year''s calibration point (DATA_CAL at BAS, elas_2_1717defaulta''s NQ Hessians, market_base_1717''s PROCMARG at 2017) (KNOWN_ISSUES K252: the base year''s own, CAPRI''s ex-post mode) (tools/build/build_welfare_base.py --year 2017)';
+INSERT INTO value_units VALUES
+  ('mkt_welfare_base_2017', 'value', NULL, 'open', 'welfare_base_2017.value: unit to be established');
+
 -- file: capri_data/2017/market/dairy_world_baseline.csv
 CREATE TABLE mkt_dairy_world_baseline (
     region VARCHAR NOT NULL,
@@ -863,3 +895,16 @@ CREATE TABLE mkt_rmssup_prod_trd_2030 (
 COMMENT ON TABLE mkt_rmssup_prod_trd_2030 IS 'CAPRI''s production at the trend of its supply regions, DATA(RMSSUP, "Prod", XX, "TRD"), of its 2030 Green Deal step''s market data (p_dataCopy of chk_market_data_greendeal_greendeal_scenarios, the raw set): the input of its per-loop rules for small supply cells (arm/simu_calibration_to_supply.gms l. 356-357, 374-379, 403-410; KNOWN_ISSUES K230); x the model''s market product, empty where the model''s market has none (tools/build/build_rmssup_prod_trd_2030.py)';
 INSERT INTO value_units VALUES
   ('mkt_rmssup_prod_trd_2030', 'prod_trd', 'U_1000t', 'capri', 'CAPRI''s DATA(RMSSUP, "Prod", XX, "TRD"), 1000 t; EPS records as 0');
+
+
+-- file: capri_data/2017/market/rmssup_prod_trd_2017.csv
+CREATE TABLE mkt_rmssup_prod_trd_2017 (
+    rms VARCHAR NOT NULL,
+    capri_x VARCHAR NOT NULL,
+    x VARCHAR,
+    prod_trd DOUBLE NOT NULL,
+    PRIMARY KEY (rms, capri_x)
+);
+COMMENT ON TABLE mkt_rmssup_prod_trd_2017 IS 'CAPRI''s production of its supply regions at the trend in a base-year run, DATA(RMSSUP, PROD, XX, BAS) of sim_ini_21730 (CAPRI''s ex-post: TRD = BAS, capmod/load_base_data_and_trends.gms l. 653-654) (KNOWN_ISSUES K252: the base year''s own, CAPRI''s ex-post mode) (tools/build/build_rmssup_prod_trd_2030.py --year 2017)';
+INSERT INTO value_units VALUES
+  ('mkt_rmssup_prod_trd_2017', 'prod_trd', 'U_1000t', 'capri', 'CAPRI''s DATA(RMSSUP, "PROD", XX, "BAS"), the trend of its ex-post mode, 1000 t; EPS records as 0');

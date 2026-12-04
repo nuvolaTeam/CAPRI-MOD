@@ -121,3 +121,21 @@ def test_the_year_tables_cached_on_the_class_follow_the_year():
     with override({"projection.sim_year": 2040}):
         _year_caches(C)
         assert C._GNB_TOT is None and C._MIN30 is None and C._CACHE_SIMY == 2040
+
+
+def test_a_base_year_run_takes_the_base_years_own_inputs(tmp_path):
+    """projection.sim_year = the base year marks a base-year run (CAPRI's ex-post mode, KNOWN_ISSUES K252): the year's
+    names resolve in the base year's folder, the simulation year's branches are not taken (at_sim_year false: the
+    model's own calibration of the base data), and its inputs are checked (BASE_RUN_INPUTS), naming what is missing."""
+    from capri_mod.data.inputs import base_year_run
+    from capri_mod.data.sim_year_inputs import BASE_RUN_INPUTS, missing_base_run_inputs
+    assert not base_year_run()                                       # the default: 2030
+    with override({"projection.sim_year": 2017}):
+        assert base_year_run() and not at_sim_year(2017)
+        from capri_mod.data.inputs import year_of_file
+        assert sim_name("eu_ms_balance_{SIMY}.csv") == "eu_ms_balance_2017.csv"
+        assert year_dir(DATA, year_of_file("eu_ms_balance_2017.csv", "2017") or "2017", "2017") == DATA / "2017"
+    assert set(BASE_RUN_INPUTS) <= set(SIM_YEAR_INPUTS)               # each is an input of the year
+    assert missing_base_run_inputs(DATA) == []                        # all 41 built (K252 (c), 4 December 2026)
+    miss = missing_base_run_inputs(tmp_path)                          # a folder without them names each one,
+    assert len(miss) == 41 and all("2017" in m for m in miss)         # at the base year

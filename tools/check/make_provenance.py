@@ -130,6 +130,15 @@ UNTRACED = {
     "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_share_2030.csv": ("build_lulucf_parameters", "CAPRI"),
     "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_ef_2030.csv": ("build_lulucf_parameters", "CAPRI"),
     "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_land_climzone_jrc_2030.csv": ("build_lulucf_parameters", "CAPRI"),
+    # the same records for a base-year run (build_lulucf_parameters.py --year 2017; KNOWN_ISSUES K252)
+    "capri_data/2017/environment/lulucf_crf_data_2017.csv": ("build_lulucf_parameters", "CAPRI"),
+    "capri_data/2017/environment/lulucf_biomass_jrc_2017.csv": ("build_lulucf_parameters", "CAPRI"),
+    "capri_data/2017/environment/lulucf_soc_factor_jrc_2017.csv": ("build_lulucf_parameters", "CAPRI"),
+    "capri_data/2017/environment/lulucf_soil_carbon_orig_2017.csv": ("build_lulucf_parameters", "CAPRI"),
+    "capri_data/2017/environment/lulucf_cn_ratio_2017.csv": ("build_lulucf_parameters", "CAPRI"),
+    "capri_data/2017/environment/lulucf_organic_soil_share_2017.csv": ("build_lulucf_parameters", "CAPRI"),
+    "capri_data/2017/environment/lulucf_organic_soil_ef_2017.csv": ("build_lulucf_parameters", "CAPRI"),
+    "capri_data/2017/environment/lulucf_land_climzone_jrc_2017.csv": ("build_lulucf_parameters", "CAPRI"),
     # CAPRI's carbon balance inputs (reports/calc_cbalance.gms; tools/build/build_carbon_balance.py) and their sets
     "capri_data/2017/environment/carbon_product_shares.csv": ("build_carbon_balance", "CAPRI"),
     "capri_data/2017/environment/carbon_product_contents.csv": ("build_carbon_balance", "CAPRI"),
@@ -138,6 +147,18 @@ UNTRACED = {
     "capri_data/2017/environment/carbon_century_options.csv": ("build_carbon_balance", "CAPRI"),
     "capri_data/2017/environment/carbon_balance_capreg_2017.csv": ("build_carbon_balance", "CAPRI"),
     "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residues_2030.csv": ("build_carbon_balance", "CAPRI"),
+    # a base-year run's (--year 2017; KNOWN_ISSUES K252)
+    "capri_data/2017/environment/crop_residues_2017.csv": ("build_carbon_balance", "CAPRI"),
+    "capri_data/2017/environment/carbon_dm_energy_2017.csv": ("build_carbon_balance", "CAPRI"),
+    "capri_data/2017/environment/manure_n_shares_2017.csv": ("build_carbon_balance", "CAPRI"),
+    "capri_data/2017/environment/carbon_animals_2017.csv": ("build_carbon_balance", "CAPRI"),
+    "capri_data/2017/environment/wintercov_inishare_2017.csv": ("build_carbon_balance", "CAPRI"),
+    "capri_data/2017/environment/luc_priors_2017.csv": ("build_luc_priors_2030", "CAPRI"),
+    "capri_data/sources/raw/capri/results/capreg/carbon_data_2017.parquet": ("build_carbon_balance", "CAPRI"),
+    "capri_data/sources/intermediate/capri_res/capreg2017_pbalance.parquet": ("build_p_balance", "CAPRI"),
+    "capri_data/sources/raw/capri/results/fert/npk_bas.parquet": ("build_npk_balance_2030", "CAPRI"),
+    "capri_data/sources/raw/capri/results/capreg/prme_noneu_2017.parquet": ("build_cap_ceilings_2030", "CAPRI"),
+    "capri_data/sources/raw/capri/results/fert/manure_pool_inputs_bas.parquet": ("build_manure_pool_market", "CAPRI"),
     "capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_dm_energy_2030.csv": ("build_carbon_balance", "CAPRI"),
     "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_n_shares_2030.csv": ("build_carbon_balance", "CAPRI"),
     "capri_data/sources/raw/capri/results/sim_ini_21730/carbon_balance_simini.parquet": ("build_carbon_balance", "CAPRI"),
@@ -471,6 +492,9 @@ NO_BUILDER_ORIGIN = {
     "capri_data/sources/raw/capri/dat/sugar/p_SQuotas.parquet": "CAPRI",
     "capri_data/sources/raw/capri/dat/sugar/p_PPSQRenounce.parquet": "CAPRI",
     "capri_data/sources/raw/capri/dat/sugar/p_PPSQCBuyBack.parquet": "CAPRI",
+    # the model's base-year calibration value of manure (tools/run/base_year_manure_values.py, which runs the model:
+    # not a builder; KNOWN_ISSUES K252), from the base-year inputs, all of CAPRI's origin
+    "capri_data/2017/environment/manure_value_cal_2017.csv": "CAPRI",
 }
 
 

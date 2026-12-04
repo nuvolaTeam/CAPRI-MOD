@@ -24,10 +24,18 @@ Output: capri_data/baselines/capri_greendeal_ref/1730/market/market_prod_grof_20
   ratio      prod_kt / grof_kt
   (a pair is written where both are positive)
 
-    python tools/build/build_market_prod_grof_2030.py
+At the base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md) the ratio
+of CAPRI's ex-post mode (%SIM% == %BAS%): its market's calibration point is DATA_CAL at "BAS" (arm/load_cal.gms l. 181,
+COL_STORE with Prod) and its trend is the base year (capmod/load_base_data_and_trends.gms l. 653-654: DATA(RS, ColsRead,
+RowsRead, "TRD") = DATA(..., "BAS")), so prod_kt = DATA(capri_ms, "Prod", product, "BAS") and grof_kt the sum of
+DATA(capri_ms, "GROF", row, "BAS"), from the same file's "BAS" column (sim_ini_21730's DATA at "BAS" is the base year's:
+its PROD at "BAS" is data_market_1730defaulta's DATA_CAL at "BAS"). Output: capri_data/2017/market/market_prod_grof_2017.csv.
+
+    python tools/build/build_market_prod_grof_2030.py [--year 2030 | 2017]
 """
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -43,6 +51,9 @@ SETS = REFERENCE / "sets" / "simini_21730"
 KEEP_DIR = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "sim_ini_21730"
 KEEP = KEEP_DIR / "data_prod_grof_rmssup.parquet"
 OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "market_prod_grof_2030.csv"
+#: the columns of DATA per year: (PROD's, GROF's); 2030 the calibration point and the trend, the base year 2017 "BAS" for
+#: both (CAPRI's ex-post mode)
+COLUMNS = {2030: ("CAL", "TRD"), 2017: ("BAS", "BAS")}
 #: the market products whose gross rows are not their own (arm/simu_calibration_to_supply.gms l. 230-243)
 SPECIAL = {"RICE": ("PARI",), "OLIO": ("OLIV",), "MILK": ("COMI", "SGMI")}
 
@@ -57,19 +68,19 @@ def _pairs(name: str) -> list:
 
 
 def extract() -> pd.DataFrame:
-    """The records of DATA used: PROD at CAL and GROF at TRD of the countries with supply models."""
+    """The records of DATA used: PROD at CAL and GROF at TRD of the countries with supply models, and both at BAS."""
     rmssup = set(_set("RMSSUP"))
     keep = []
     for ch in pd.read_csv(SIMINI, dtype=str, chunksize=500_000):
         c = ch[ch["d0"].isin(rmssup)
-               & (((ch["d1"] == "PROD") & (ch["d3"] == "CAL")) | ((ch["d1"] == "GROF") & (ch["d3"] == "TRD")))]
+               & (((ch["d1"] == "PROD") & ch["d3"].isin(["CAL", "BAS"])) | ((ch["d1"] == "GROF") & ch["d3"].isin(["TRD", "BAS"])))]
         keep.append(c[["d0", "d1", "d2", "d3", "value"]])
     out = pd.concat(keep).rename(columns={"d0": "capri_ms", "d1": "item", "d2": "row", "d3": "col"})
     used = set()
     for xx, grof_rows in _products().items():
         used |= {("PROD", xx)} | {("GROF", r) for r in grof_rows}
     out = out[[(i, r) in used for i, r in zip(out["item"], out["row"])]]
-    return out.sort_values(["capri_ms", "item", "row"]).reset_index(drop=True)
+    return out.sort_values(["capri_ms", "item", "row", "col"]).reset_index(drop=True)
 
 
 def _products() -> dict:
@@ -86,10 +97,19 @@ def _products() -> dict:
 
 
 def main() -> None:
-    if SIMINI.exists():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's calibration point) or 2017 (the base year)")
+    a = ap.parse_args()
+    if a.year not in COLUMNS:
+        raise SystemExit(f"--year {a.year}: sim_ini_21730 holds 2030 (CAL, TRD) and the base year 2017 (BAS); another "
+                         f"simulation year needs its own simulation start (KB plans/year2040, Y3)")
+    pcol, gcol = COLUMNS[a.year]
+    out_ = OUT if a.year == 2030 else ROOT / "capri_data" / str(a.year) / "market" / f"market_prod_grof_{a.year}.csv"
+    if SIMINI.exists() and a.year == 2030:          # the 2030 invocation keeps the extract (both years' records)
         KEEP_DIR.mkdir(parents=True, exist_ok=True)
         write_source(extract(), KEEP, index=False)
     src = read_source(KEEP, dtype={"capri_ms": str, "item": str, "row": str, "col": str})
+    src = src[((src["item"] == "PROD") & (src["col"] == pcol)) | ((src["item"] == "GROF") & (src["col"] == gcol))]
     v = {(r.capri_ms, r.item, r.row): float(r.value) for r in src.itertuples()}
     products = _products()
     rows = []
@@ -100,8 +120,9 @@ def main() -> None:
             if p > 0 and g > 0:
                 rows.append(dict(capri_ms=ms, product=xx, prod_kt=p, grof_kt=g, ratio=p / g))
     df = pd.DataFrame(rows)
-    df.to_csv(OUT, index=False)
-    print(f"{len(df)} rows -> {OUT.relative_to(ROOT)}")
+    out_.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(out_, index=False)
+    print(f"{len(df)} rows -> {out_.relative_to(ROOT)} (PROD at {pcol}, GROF at {gcol})")
     print(df.groupby("product")["ratio"].describe()[["count", "min", "50%", "max"]].to_string(float_format=lambda x: f"{x:.4f}"))
 
 

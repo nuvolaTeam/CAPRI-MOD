@@ -159,11 +159,193 @@ def _extract(folders) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["capri_region", "fout", "item", "value"])
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# The base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md)
+# ---------------------------------------------------------------------------------------------------------------------
+KEEP_BAS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "fert" / "manure_pool_inputs_bas.parquet"
+OUT_BAS = ROOT / "capri_data" / "2017" / "environment" / "manure_pool_market_2017.csv"
+#: the model's calibration value of manure at the base year (CAPRI's p_dualValueManureCal, ManureNPK_.M at the
+#: calibration point, define_manure_trade_costs.gms l. 142-143), written by tools/run/base_year_manure_values.py
+DUAL_BAS = ROOT / "capri_data" / "2017" / "environment" / "manure_value_cal_2017.csv"
+#: CAPREG's 2017 excretion and UAAR (kept by tools/build/build_npk_balance_2030.py --year 2017)
+NPK_BAS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "fert" / "npk_bas.parquet"
+BAS_SYMBOLS = ["p_priFertDist", "p_priorMTrade", "p_manureExports", "p_manureImports", "p_manurePoolPrice",
+               "p_manureExportsToThirdCountries", "p_dualValueManureCal"]
+
+
+def _extract_bas(folders) -> pd.DataFrame:
+    """The base year's records of every priFertDist_<CC>1730defaulta (the "BAS" records are the base year's own, the
+    same in the 2040 baseline's files): supply_t (p_priFertDist postMode EXCR at "BAS", t), base_net_export_kt
+    (p_priorMTrade postMode at "BAS"), base_export_kt, base_import_kt (p_manureExports, p_manureImports at "BAS"),
+    pool_price (p_manurePoolPrice "BAS", which define_manure_trade_costs.gms l. 45-48 sets to 0.5 at "bas" and "y" in
+    every run), third_country_kt (p_manureExportsToThirdCountries at "BAS"), per region and FOUT: the regions of
+    CAPRI's supply models (%regions%, those p_dualValueManureCal is written for; its values are the baseline's and are
+    not read), not the member states' aggregates of their regions."""
+    rows = []
+    for f in folders:
+        pf = pd.read_parquet(f / "p_priFertDist.parquet")
+        pf = pf[(pf.d2.str.lower() == "postmode") & (pf.d3.str.upper() == "EXCR") & (pf.d6 == "BAS")]
+        sup = pf.groupby(["d1", "d4"]).value.sum()
+        pm = pd.read_parquet(f / "p_priorMTrade.parquet")
+        pm = pm[(pm.d2 == "postMode") & (pm.d4 == "BAS")]
+        net = {(r, fo): float(v) for r, fo, v in zip(pm.d1, pm.d3, pm.value)}
+        gross = {}
+        for sym, it in (("p_manureExports", "base_export_kt"), ("p_manureImports", "base_import_kt")):
+            g_ = pd.read_parquet(f / f"{sym}.parquet")
+            g_ = g_[g_.d3 == "BAS"]
+            gross.update({(r, fo, it): float(v) for r, fo, v in zip(g_.d1, g_.d2, g_.value)})
+        pp_ = pd.read_parquet(f / "p_manurePoolPrice.parquet")
+        pool = {fo: float(v) for fo, y_, v in zip(pp_.d2, pp_.d3, pp_.value) if y_ == "BAS"}
+        pool_y = {fo: float(v) for fo, y_, v in zip(pp_.d2, pp_.d3, pp_.value) if y_ == "Y"}
+        if pool != pool_y:
+            raise SystemExit(f"{f.name}: p_manurePoolPrice differs at BAS and Y ({pool}, {pool_y})")
+        tc_ = pd.read_parquet(f / "p_manureExportsToThirdCountries.parquet")
+        third = {(r, fo): float(v) for r, fo, y_, v in zip(tc_.d1, tc_.d2, tc_.d3, tc_.value) if y_ == "BAS"}
+        du = pd.read_parquet(f / "p_dualValueManureCal.parquet")
+        for r, fo in sorted(set(zip(du.d1, du.d2))):
+            rows.append([r, fo, "supply_t", float(sup.get((r, FOUT_T_N[fo]), 0.0))])
+            rows.append([r, fo, "base_net_export_kt", net.get((r, fo), 0.0)])
+            for it in ("base_export_kt", "base_import_kt"):
+                rows.append([r, fo, it, gross.get((r, fo, it), 0.0)])
+            rows.append([r, fo, "pool_price", pool[fo]])
+            rows.append([r, fo, "third_country_kt", third.get((r, fo), 0.0)])
+    return pd.DataFrame(rows, columns=["capri_region", "fout", "item", "value"])
+
+
+FOUT_INV = {v: k for k, v in FOUT_T_N.items()}
+
+
+def p_dualValueManureCal_eps(value: float) -> float:
+    r"""CAPRI's calibration value of manure where its dual is zero (eps): 1000 (EUR per t).
+
+    CAPRI's GAMS (supply/define_manure_trade_costs.gms l. 145-146):
+
+        *   --- in case eps set to 1000
+            p_dualValueManureCal(%regions%,fout)$(p_dualValueManureCal(%regions%,fout) eq eps) = 1000;
+    """
+    return 1000.0 if value == 0.0 else value
+
+
+def p_manureSellCostConst(P: float, v: float, e: float, slope: float) -> float:
+    r"""p_manureSellCostConst(regions, FOUT): the trade cost constant of the export, CAPRI's FINALIZE (EUR per t; P the
+    pool price p_manurePoolPrice(MS, fout, "y"), v the calibration dual, e the export at calibration, kt).
+
+    CAPRI's GAMS (supply/define_manure_trade_costs.gms l. 165-174, 187-195):
+
+            p_manureSellCostConst(%regions%,FOUT) $ [autarkyMTrade(%regions%,FOUT)
+                                                     or importerMTrade(%regions%,FOUT)]
+                =  MAX(10,
+                        SUM(R_RAGG(%regions%,MS),
+                              p_manurePoolPrice(MS,fout,"y")
+                            - p_dualValueManureCal(%regions%,fout)
+                           )
+                      );
+        ...
+            p_manureSellCostConst(%regions%,FOUT) $ exporterMTrade(%regions%,FOUT)
+                =  SUM(R_RAGG(%regions%,MS),
+                          p_manurePoolPrice(MS,fout,"y")
+                        - p_dualValueManureCal(%regions%,fout)
+                      )
+
+                   - v_manureExports.l(%regions%,FOUT) * p_manureSellCostSlope(%regions%,FOUT);
+
+    Reproduces CAPRI's 2030 constants of the priFertDist files exactly from their duals (4 December 2026)."""
+    return (P - v - e * slope) if e > 0 else max(10.0, P - v)
+
+
+def p_manureBuyCostConst(P: float, v: float, i: float, slope: float) -> float:
+    r"""p_manureBuyCostConst(regions, FOUT): the import's, as p_manureSellCostConst.
+
+    CAPRI's GAMS (supply/define_manure_trade_costs.gms l. 177-185, 199-206):
+
+            p_manureBuyCostConst(%regions%,FOUT) $ [autarkyMTrade(%regions%,FOUT)
+                                                    or exporterMTrade(%regions%,FOUT)]
+                =  MAX(10,
+                        SUM(R_RAGG(%regions%,MS),
+                              p_dualValueManureCal(%regions%,fout)
+                            - p_manurePoolPrice(MS,fout,"y")
+                           )
+                    );
+        ...
+            p_manureBuyCostConst(%regions%,FOUT) $ importerMTrade(%regions%,FOUT)
+                =  SUM(R_RAGG(%regions%,MS),
+                          p_dualValueManureCal(%regions%,fout)
+                        - p_manurePoolPrice(MS,fout,"y")
+                      )
+
+                   - v_manureImports.l(%regions%,FOUT) * p_manureBuyCostSlope(%regions%,FOUT);
+    """
+    return (v - P - i * slope) if i > 0 else max(10.0, v - P)
+
+
+def main_bas(download: bool) -> None:
+    """The base year's pool terms (CAPRI's ex-post: FINALIZE on the base-year calibration, see the docstring)."""
+    from capri_mod.supply.equations.define_manure_trade_costs import p_manureBuyCostSlope
+    from capri_mod.csvio import read_csv
+    if download:
+        from huggingface_hub import snapshot_download
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            p = snapshot_download(REPO, repo_type="dataset", local_dir=td, allow_patterns=[
+                f"capri/results/fert/priFertDist_*1730defaulta/{s}.parquet" for s in BAS_SYMBOLS])
+            ex = _extract_bas(sorted((Path(p) / "capri" / "results" / "fert").glob("priFertDist_*1730defaulta")))
+        KEEP_BAS.parent.mkdir(parents=True, exist_ok=True)
+        write_source(ex, KEEP_BAS, index=False)
+        print(f"kept {KEEP_BAS.relative_to(ROOT)} ({len(ex)} rows)")
+    src = read_source(KEEP_BAS)
+    v = {(r, fo, it): float(x) for r, fo, it, x in zip(src.capri_region, src.fout, src["item"], src.value)}
+    # CAPRI's manure supply at the base year, p_manureSupply(r, FOUT, "GROF") = sum LEVL x DATA(FOUT) x 0.001 (kt;
+    # l. 58-62): CAPREG's EXCRET (kg per ha of UAAR) x UAAR / 1000 (at 2030 the dataOut's EXCRET gives CAPRI's
+    # slopes within 9e-5)
+    nb = read_source(NPK_BAS, keep_default_na=False)
+    dat = {(r, row, col): float(x) for r, i, row, col, x in zip(nb.region, nb["item"], nb.row, nb.col, nb.value)
+           if i == "DATA2"}
+    if not DUAL_BAS.exists():
+        raise SystemExit(f"{DUAL_BAS.relative_to(ROOT)} missing: run tools/run/base_year_manure_values.py (the model's "
+                         "base-year calibration value of manure, CAPRI's p_dualValueManureCal)")
+    du = read_csv(DUAL_BAS)
+    money = _money.deflator(2017)
+    dual = {(r, fo): float(x) * EUR_TO_KEUR * money for r, fo, x in zip(du.region, du.fout, du.dual_cal)}
+    rows = []
+    for (r, fo) in sorted(dual):
+        d_ = p_dualValueManureCal_eps(dual[(r, fo)])
+        s_ = v.get((r, fo, "supply_t"), 0.0)
+        b = POINT_SUP_ELAS * s_ / d_
+        grof = dat.get((r, "EXCRET", FOUT_T_N[fo]), 0.0) * dat.get((r, "UAAR", "LEVL"), 0.0) / 1000.0
+        sl = p_manureBuyCostSlope(50.0, grof) if grof > 0 else 10.0      # l. 53-54: 10 where there is no manure
+        ex_, im_ = v.get((r, fo, "base_export_kt"), 0.0), v.get((r, fo, "base_import_kt"), 0.0)
+        p_cal = v[(r, fo, "pool_price")]
+        cs = p_manureSellCostConst(p_cal, d_, ex_, sl)
+        cb = p_manureBuyCostConst(p_cal, d_, im_, sl)
+        o_e = 0.0 if ex_ > 0 else cs - p_cal
+        o_i = 0.0 if im_ > 0 else cb + p_cal
+        if o_e < -1e-6 or o_i < -1e-6:
+            raise SystemExit(f"{r} {fo}: a negative opening cost ({o_e:.6g}, {o_i:.6g}): not CAPRI's calibration")
+        buf = AUTARKY_BUFFER / EUR_TO_KEUR / money
+        buf_gd = (AUTARKY_BUFFER_ISOLATED_GREENDEAL if r[:2] in ISOLATED else AUTARKY_BUFFER) / EUR_TO_KEUR / money
+        per_t = KT_TO_T * EUR_TO_KEUR * money
+        rows.append([r, fo, s_, d_, b, b * KT_TO_T * EUR_TO_KEUR * money, d_ / EUR_TO_KEUR / money,
+                     v.get((r, fo, "base_net_export_kt"), 0.0), buf, buf_gd, ex_, im_, sl / per_t, sl / per_t,
+                     max(o_e, 0.0) / EUR_TO_KEUR / money, max(o_i, 0.0) / EUR_TO_KEUR / money])
+    with open(OUT_BAS, "w", newline="") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(["region", "fout", "supply_t", "dual_cal_eur_t", "slope_capri", "es_slope", "dual_cal",
+                    "base_net_export_kt", "buffer", "buffer_greendeal", "base_export_kt", "base_import_kt",
+                    "sell_slope", "buy_slope", "open_export", "open_import"])
+        w.writerows(rows)
+    print(f"{OUT_BAS.relative_to(ROOT)}: {len(rows)} records")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--parquet", type=Path, default=None)
     ap.add_argument("--download", action="store_true")
+    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's 2030 baseline) or 2017 (the base year)")
     a = ap.parse_args()
+    if a.year == 2017:
+        return main_bas(a.download)
+    if a.year != 2030:
+        raise SystemExit(f"--year {a.year}: 2030 or 2017 (the base year)")
     folders = _folders(a.parquet, a.download)
     if folders:
         ex = _extract(folders)

@@ -177,8 +177,11 @@ class CAPRIModel(RunScenarioBlock, ResultTablesBlock, ModelStateMixin, HessianBl
             base_year = str(_settings().get("run.base_year"))
         base_year = str(base_year)
         if data is None:
-            from capri_mod.data.inputs import check_base_year as _check_by
+            from capri_mod.data.inputs import check_base_year as _check_by, base_year_run as _byr
             _check_by(data_dir, base_year)
+            if _byr():       # a base-year run on the base year's own inputs (K252): all there, or it stops
+                from capri_mod.data.sim_year_inputs import check_base_run_inputs as _chk_br
+                _chk_br(data_dir, base_year)
         self.verbose   = bool(_settings().get("diagnostics.verbose")) if verbose is None else bool(verbose)
         self.data_dir  = Path(data_dir) if data_dir else None
         self.regions   = regions
@@ -373,6 +376,20 @@ class CAPRIModel(RunScenarioBlock, ResultTablesBlock, ModelStateMixin, HessianBl
         # the run's log says which (the run's settings file holds the setting, not the scenario's value)
         _runlog.current().log(f"CAPRI's pesticide module {'on' if _pd_eff == 'agg5' else 'off'} for this run and its "
                               f"baseline: pest_disagg {_pd!r}, {_pd_src}")
+        # a run of the base year's data set at another simulation year takes that year's inputs in several blocks
+        # (KNOWN_ISSUES K252): its log says so; at projection.sim_year = the base year it takes the base year's own
+        # (CAPRI's ex-post mode, capri_mod.data.inputs.base_year_run)
+        if _mkt_year(self.data) in (None, int(self.base_year)):
+            from capri_mod.data.inputs import sim_year as _sim_year, base_year_run as _byr
+            if _byr():
+                _runlog.current().log(f"base-year run ({self.base_year}) on the base year's own inputs (CAPRI's "
+                                      f"ex-post mode, projection.sim_year {_sim_year()}; KNOWN_ISSUES K252)")
+            else:
+                _runlog.current().log(
+                    f"base-year run ({self.base_year}): the simulation year's inputs ({_sim_year()}) are taken for the "
+                    f"market's EU split and balances, the fertiliser and NPK blocks, the manure pool, the catch-crop "
+                    f"share, the CAP ceilings and premium splits and most environmental accounts (KNOWN_ISSUES K252: "
+                    f"projection.sim_year {self.base_year} takes the base year's own)")
         _built = {str(getattr(m_.par, "pest_disagg", _pd_eff)) for m_ in self.supply_module._models.values()}
         if _built - {_pd_eff}:
             raise ValueError(f"the pesticide module {_pd_eff!r} for this run (supply.pest_disagg {_pd!r}), but its "

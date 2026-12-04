@@ -830,6 +830,54 @@
    },
    "catalogue_note": "tools/build/build_winter_cover_option.py (not re-checked)"
   },
+  "capri_data/2017/environment/capri_crop_fertned_parts_2017.csv": {
+   "description": "fertned.gms's arguments per region, crop and nutrient at the base year (CAPREG's 2017 DATA2) (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_capri_crop_n_coefs.py --year 2017)",
+   "kind": "coefficients",
+   "rows": 27195,
+   "columns": 13,
+   "units": "U_1000t, U_kgperha, U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_capri_crop_n_coefs:year_2017"
+   }
+  },
+  "capri_data/2017/environment/capri_crop_n_coefs_2017.csv": {
+   "description": "CAPRI's per-crop N coefficients at the base year: CAPREG's 2017 DATA2 at Y (LEVL, YILD, NITF, NCRD, MANN) and fertned.gms on it (data_nitf, data_mann), fertpar.gms's fixation rates; biofix_t empty (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_capri_crop_n_coefs.py --year 2017)",
+   "kind": "coefficients",
+   "rows": 9492,
+   "columns": 11,
+   "units": "U_kgperha, U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_capri_crop_n_coefs:year_2017"
+   }
+  },
+  "capri_data/2017/environment/capri_gnb_components_2017.csv": {
+   "description": "CAPRI's gross N balance components at the base year (kg N per ha of CAPREG's 2017 UAAR): CAPREG's 2017 balance items, MTRADE from p_priorMTrade BAS, the fertiliser report's items from priFertDist at BAS (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_capri_gnb_components.py --year 2017)",
+   "kind": "coefficients",
+   "rows": 4305,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_capri_gnb_components:year_2017"
+   }
+  },
+  "capri_data/2017/environment/carbon_animals_2017.csv": {
+   "description": "the carbon balance's carbon_animals at the base year: CAPREG's 2017 DATA2 at Y (CAPRI's ex-post data; MITERRA's shares of ScenYear 2020, the same as the reference's) (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_carbon_balance.py --year 2017)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 11256,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_carbon_balance (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
+  },
   "capri_data/2017/environment/carbon_balance_capreg_2017.csv": {
    "description": "CAPREG's 2017 carbon balance, DATA2 of res_17<CC>.gdx at Y: the residues' (CRESID), grazing animals' (INPGRA) and applied manure's (INPAPP) carbon in 1000 t C and the UAA (UAAR, 1000 ha); the base p_carbSeqBas of reports/calc_cbalance.gms l. 215-234 (reports/calc_cbalance.gms; tools/build/build_carbon_balance.py)",
    "kind": "reference",
@@ -878,6 +926,21 @@
    "read_by_model": [
     "capri_mod/environmental/carbon_balance.py"
    ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_carbon_balance (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
+  },
+  "capri_data/2017/environment/carbon_dm_energy_2017.csv": {
+   "description": "the carbon balance's carbon_dm_energy at the base year: CAPREG's 2017 DATA2 at Y (CAPRI's ex-post data; MITERRA's shares of ScenYear 2020, the same as the reference's) (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_carbon_balance.py --year 2017)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 21310,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
     "builder": "build_carbon_balance (not in the trace yet)"
@@ -971,6 +1034,17 @@
     "builder": "build_ghg_coefs_2017"
    }
   },
+  "capri_data/2017/environment/crop_nut_need_mult_fact_2017.csv": {
+   "description": "CAPRI's over-fertilisation factor p_CropNutNeedMultFact(ru, NITF, T, BAS) of priFertDist_<MS>1730 (CAPRI's ex-post fertDistPriorYear bas, capmod/load_fert_baseline.gms l. 140-141) (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_overfert_factors.py --year BAS)",
+   "kind": "calibrated",
+   "rows": 250,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_overfert_factors:multfact_1730.txt_year_BAS"
+   }
+  },
   "capri_data/2017/environment/crop_residue_ipcc.csv": {
    "description": "CAPRI's p_ipcc11_2: IPCC 2006 table 11.2 as envind/cropresidues.gms fills, maps to the crop activities (PACT_TO_Y) and adjusts it (l. 72-128); the run's crop residues at its yields (capri_mod/environmental/carbon_report.py; tools/build/build_carbon_balance.py)",
    "kind": "reference",
@@ -983,6 +1057,32 @@
    "read_by_model": [
     "capri_mod/environmental/carbon_report.py"
    ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_carbon_balance (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
+  },
+  "capri_data/2017/environment/crop_residue_use_2017.csv": {
+   "description": "CAPRI's shares of the crop residues burned, used for fuel and fed (N2OREGIO, envind/gascoeff.gms l. 321-343: no year) for a base-year run (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_crop_residue_use_2030.py --year 2017)",
+   "kind": "coefficients",
+   "rows": 40,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_crop_residue_use_2030:year_2017"
+   }
+  },
+  "capri_data/2017/environment/crop_residues_2017.csv": {
+   "description": "the carbon balance's crop_residues at the base year: CAPREG's 2017 DATA2 at Y (CAPRI's ex-post data; MITERRA's shares of ScenYear 2020, the same as the reference's) (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_carbon_balance.py --year 2017)",
+   "kind": "calibrated",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 6180,
+   "columns": 5,
+   "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
     "builder": "build_carbon_balance (not in the trace yet)"
@@ -1002,6 +1102,62 @@
     "nature": "capri",
     "builder": "build_enteric_feed_factors"
    }
+  },
+  "capri_data/2017/environment/fert_dist_crop_groups_2017.csv": {
+   "description": "model crop to CAPRI fertiliser group at the base year, CAPREG's 2017 crop areas (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_fert_dist_priors.py --year 2017)",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 8309,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_fert_dist_priors:year_2017"
+   },
+   "catalogue_note": "Model crop -> CAPRI crop group (NGRP) with area shares per CAPRI region (OFOD = OFAR + ROOF, OLIV = OLIV + TABO, GRAS = GRAE + GRAI); tools/build/build_fert_dist_priors.py. (not re-checked)"
+  },
+  "capri_data/2017/environment/fert_dist_priors_2017.csv": {
+   "description": "CAPRI's inner fertiliser model priors at the base year: p_priFertDist postModePerHa and accuracy at BAS, p_priNutAvailFact EXCR MANN at BAS (priFertDist_<CC>1730defaulta), CAPREG's 2017 crop areas; mineral efficiency the 2030 extract's (ScenYear 2020) (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_fert_dist_priors.py --year 2017)",
+   "kind": "calibrated",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 4239,
+   "columns": 11,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_fert_dist_priors:year_2017"
+   },
+   "catalogue_note": "Priors of CAPRI's inner fertiliser distribution model (supply/set_fert_priors.gms, simulation: baseline posterior mode per ha, accuracy 1): per CAPRI region and crop group the mineral, manure and residue N per ha, area, mineral efficiency and manure availability; tools/build/build_fert_dist_priors.py, docs/FERTILISER_ALLOCATION.md. (not re-checked)"
+  },
+  "capri_data/2017/environment/fert_dist_priors_npk_2017.csv": {
+   "description": "CAPRI's report of its crop nutrient balance at the base year (KNOWN_ISSUES K252; CAPRI's ex-post mode: the fertiliser calibration at bas, whose solution is the posterior of CAPRI's base year estimation, p_priFertDist postMode BAS; with CAPREG's 2017 data, fertned's 2017 retention, the need factors at BAS and CAPREG's mineral N losses NUTNED_ closes per group within 1.2e-4), the same columns as the 2030 file (tools/build/build_npk_balance_2030.py --year 2017): the posterior mode per ha of each crop group, source and nutrient (accuracy 1)",
+   "kind": "calibrated",
+   "rows": 12717,
+   "columns": 10,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_npk_balance_2030:year_2017"
+   }
+  },
+  "capri_data/2017/environment/fertiliser_substitution_2017.csv": {
+   "description": "manure availability and mineral efficiency per model region at the base year, from capri_gnb_components_2017.csv (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_n_deposition_substitution.py --year 2017)",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 250,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_n_deposition_substitution:year_2017"
+   },
+   "catalogue_note": "Manure-N availability and mineral-N efficiency per region (CAPRI fertiliser allocation): manure displaces mineral fertiliser at availability/efficiency; need_at_floor_share: share of crop need at CAPRI's minimum-mineral floor (fert/fertpar.gms p_minShareMinFert: 0.4 arable, 0.5 vegetables/permanent, 0.3 maize, 0.2 silage maize, 0.05 grass, 0 pulses), EU median where unmatched (not re-checked)"
   },
   "capri_data/2017/environment/fnut_unit_values_2017.csv": {
    "description": "CAPRI's base year unit values of the mineral fertilisers at producer and basic prices per member state, sim_ini_21730's DATA(MS, \"UVAP\" | \"UVAB\", FNUT, \"BAS\"); the simulation year's are these x the inflation (capmod/inflation_and_trend_interpolation.gms l. 69-70), the purchases' account at producer and basic prices (income I2b, capri_mod/income/eaa.py eaap_eaab). (tools/build/build_fnut_unit_values.py)",
@@ -1093,7 +1249,7 @@
    "units": "U_kgperhd",
    "origin": {
     "nature": "capri",
-    "builder": "build_npk_balance_2030"
+    "builder": "build_npk_balance_2030:"
    }
   },
   "capri_data/2017/environment/livestock_manure_n_coef.csv": {
@@ -1122,7 +1278,7 @@
    "units": "U_kgperhd",
    "origin": {
     "nature": "capri",
-    "builder": "build_npk_balance_2030"
+    "builder": "build_npk_balance_2030:"
    }
   },
   "capri_data/2017/environment/livestock_n_export_coef.csv": {
@@ -1138,6 +1294,62 @@
     "nature": "capri",
     "builder": "build_livestock_n_export_coef"
    }
+  },
+  "capri_data/2017/environment/luc_2017.csv": {
+   "description": "CAPREG's base-year LUC: land types, classes and transitions of res_17<CC> DATA2 at Y, one-year step, initial classes the transitions' sums (prep_sim_luc.gms l. 177, 207-208) (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_luc_2030.py --year 2017)",
+   "kind": "coefficients",
+   "rows": 19320,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_luc_2030:year_2017"
+   }
+  },
+  "capri_data/2017/environment/luc_priors_2017.csv": {
+   "description": "CAPRI's LUC simulation priors (prep_sim_luc.gms l. 226-412) on CAPREG's 2017 data and luc_2017.csv's step and initial classes (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_luc_priors_2030.py --year 2017)",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 9000,
+   "columns": 4,
+   "units": "U_1000ha",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_luc_priors_2030 (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's simulation priors of the EU units' land-use change (supply/prep_sim_luc.gms l. 226-412): the prior mode of each transition (per year for a change) and its density, gamma or a spike fixing it at the mode; tools/build/build_luc_priors_2030.py (not re-checked)"
+  },
+  "capri_data/2017/environment/lulucf_biomass_jrc_2017.csv": {
+   "description": "CAPMOD's LULUCF parameter for a base-year run: the same records as lulucf_biomass_jrc_2030.csv (no dependence on the simulation year: prep_lulucf_carbon.gms reads the tables without a year, p_dataCrf's Y is the CRF years' average at any SIMY, l. 198-200) (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_lulucf_parameters.py --year 2017)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 21650,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_lulucf_parameters (not in the trace yet)"
+   },
+   "catalogue_note": "CAPMOD's LULUCF input p_bioMassJRC as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
+  },
+  "capri_data/2017/environment/lulucf_cn_ratio_2017.csv": {
+   "description": "CAPMOD's LULUCF parameter for a base-year run: the same records as lulucf_cn_ratio_2030.csv (no dependence on the simulation year: prep_lulucf_carbon.gms reads the tables without a year, p_dataCrf's Y is the CRF years' average at any SIMY, l. 198-200) (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_lulucf_parameters.py --year 2017)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 316,
+   "columns": 2,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_lulucf_parameters (not in the trace yet)"
+   },
+   "catalogue_note": "CAPMOD's LULUCF input p_CN as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
   },
   "capri_data/2017/environment/lulucf_corf_coco2.csv": {
    "description": "CAPRI's correction factors of the biomass CO2 of the transitions from and to forest (CORF CO2BIOfrom, CO2BIOto) by member state and CRF year: COCO2's DATA2(MSact, \"COCO2\", \"CORF\", row, crfYrs), as CAPMOD loads them (envind/prep_lulucf_carbon.gms l. 58-66); the value at the simulation year is CAPRI's average over crfLst (l. 204-205, capri_mod/environmental/equations/calc_lulucf_carbon.py data_CORF_t) (tools/build/build_lulucf_corf.py)",
@@ -1156,6 +1368,118 @@
     "builder": "build_lulucf_corf (not in the trace yet)"
    },
    "catalogue_note": "COCO2's forest correction factors of the biomass CO2 (CORF), by member state and CRF year, as CAPMOD loads them for its LULUCF block (not re-checked)"
+  },
+  "capri_data/2017/environment/lulucf_crf_data_2017.csv": {
+   "description": "CAPMOD's LULUCF parameter for a base-year run: the same records as lulucf_crf_data_2030.csv (no dependence on the simulation year: prep_lulucf_carbon.gms reads the tables without a year, p_dataCrf's Y is the CRF years' average at any SIMY, l. 198-200) (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_lulucf_parameters.py --year 2017)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 62525,
+   "columns": 5,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_lulucf_parameters (not in the trace yet)"
+   },
+   "catalogue_note": "CAPMOD's LULUCF input p_dataCrf as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
+  },
+  "capri_data/2017/environment/lulucf_land_climzone_jrc_2017.csv": {
+   "description": "CAPMOD's LULUCF parameter for a base-year run: the same records as lulucf_land_climzone_jrc_2030.csv (no dependence on the simulation year: prep_lulucf_carbon.gms reads the tables without a year, p_dataCrf's Y is the CRF years' average at any SIMY, l. 198-200) (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_lulucf_parameters.py --year 2017)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 13739,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_lulucf_parameters (not in the trace yet)"
+   },
+   "catalogue_note": "CAPMOD's LULUCF input p_levlClimLuJRC as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
+  },
+  "capri_data/2017/environment/lulucf_organic_soil_ef_2017.csv": {
+   "description": "CAPMOD's LULUCF parameter for a base-year run: the same records as lulucf_organic_soil_ef_2030.csv (no dependence on the simulation year: prep_lulucf_carbon.gms reads the tables without a year, p_dataCrf's Y is the CRF years' average at any SIMY, l. 198-200) (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_lulucf_parameters.py --year 2017)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 76,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_lulucf_parameters (not in the trace yet)"
+   },
+   "catalogue_note": "CAPMOD's LULUCF input p_emifacOrganicSoil as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
+  },
+  "capri_data/2017/environment/lulucf_organic_soil_share_2017.csv": {
+   "description": "CAPMOD's LULUCF parameter for a base-year run: the same records as lulucf_organic_soil_share_2030.csv (no dependence on the simulation year: prep_lulucf_carbon.gms reads the tables without a year, p_dataCrf's Y is the CRF years' average at any SIMY, l. 198-200) (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_lulucf_parameters.py --year 2017)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 424,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_lulucf_parameters (not in the trace yet)"
+   },
+   "catalogue_note": "CAPMOD's LULUCF input p_shareOrganicSoil as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
+  },
+  "capri_data/2017/environment/lulucf_soc_factor_jrc_2017.csv": {
+   "description": "CAPMOD's LULUCF parameter for a base-year run: the same records as lulucf_soc_factor_jrc_2030.csv (no dependence on the simulation year: prep_lulucf_carbon.gms reads the tables without a year, p_dataCrf's Y is the CRF years' average at any SIMY, l. 198-200) (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_lulucf_parameters.py --year 2017)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 25434,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_lulucf_parameters (not in the trace yet)"
+   },
+   "catalogue_note": "CAPMOD's LULUCF input p_SOCfactorJRC as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
+  },
+  "capri_data/2017/environment/lulucf_soil_carbon_orig_2017.csv": {
+   "description": "CAPMOD's LULUCF parameter for a base-year run: the same records as lulucf_soil_carbon_orig_2030.csv (no dependence on the simulation year: prep_lulucf_carbon.gms reads the tables without a year, p_dataCrf's Y is the CRF years' average at any SIMY, l. 198-200) (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_lulucf_parameters.py --year 2017)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 17470,
+   "columns": 5,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_lulucf_parameters (not in the trace yet)"
+   },
+   "catalogue_note": "CAPMOD's LULUCF input p_soilCarbonOrig as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
+  },
+  "capri_data/2017/environment/manure_gas_shares_ref_2017.csv": {
+   "description": "CAPRI's manure N losses by gas and stage per kg excreted for a base-year run: each CAPRI animal's shares the reference's (ScenYear 2020 factors), CAPREG's 2017 LEVL x MANN as the weights (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_manure_gas_shares_ref_2030.py --year 2017)",
+   "kind": "coefficients",
+   "rows": 2746,
+   "columns": 15,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_manure_gas_shares_ref_2030:year_2017"
+   }
+  },
+  "capri_data/2017/environment/manure_housing_losses_2017.csv": {
+   "description": "CAPRI's manure N lost in housing and storage per kg excreted for a base-year run: each CAPRI animal's share the reference's (ScenYear 2020 factors at any year after 2010), CAPREG's 2017 LEVL x MANN as the weights (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_manure_losses.py --year 2017)",
+   "kind": "coefficients",
+   "rows": 2746,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_manure_losses:year_2017"
+   }
   },
   "capri_data/2017/environment/manure_n2o_factors.csv": {
    "description": "CAPRI's manure N2O by source, per model region and animal, and the ammonia technologies' N2O effects. (tools/build/build_manure_n2o.py)",
@@ -1190,6 +1514,47 @@
     "nature": "capri",
     "builder": "build_manure_n2o"
    }
+  },
+  "capri_data/2017/environment/manure_n_shares_2017.csv": {
+   "description": "the carbon balance's manure_n_shares at the base year: CAPREG's 2017 DATA2 at Y (CAPRI's ex-post data; MITERRA's shares of ScenYear 2020, the same as the reference's) (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_carbon_balance.py --year 2017)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 11095,
+   "columns": 5,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_carbon_balance (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
+  },
+  "capri_data/2017/environment/manure_npk_applied_share_2017.csv": {
+   "description": "CAPREG's 2017 manure applied in the region per unit excreted, 1 - MTRADE / EXCRET (supply_model.gms ManureNPK_, manExportOrAppl_), N P K, for a base-year run (KNOWN_ISSUES K252; tools/build/build_npk_balance_2030.py --year 2017)",
+   "kind": "coefficients",
+   "rows": 810,
+   "columns": 5,
+   "units": "U_1000t, U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_npk_balance_2030:year_2017"
+   }
+  },
+  "capri_data/2017/environment/manure_pool_calibration_2017.csv": {
+   "description": "CAPRI's calibration of its manure pool market (m_mPoolMarketCal, manuremarket/declare_manure_market.gms l. 168-211, 300-395) at the base year, for a base-year run (KNOWN_ISSUES K252), solved on the base year's records of CAPRI's files (p_priorMTrade postMode, p_manureExportsToThirdCountries and p_manurePoolPrice at BAS, manure_pool_inputs_bas.parquet) with the haul cost of 2017, per manure nutrient: the pools' price wedges v_mPoolPriceCal (price_cal_eur_t, EUR per t of 2017; price_cal, the model's units), the links' trade at the calibration point (base_flow_kt, pool -> to_pool) and the links' trade costs (trade_cost). (tools/build/build_manure_pool_calibration.py --year 2017)",
+   "kind": "calibrated",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 3006,
+   "columns": 5,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_manure_pool_calibration:year_2017"
+   },
+   "catalogue_note": "CAPRI's calibration of its manure pool market (m_mPoolMarketCal) at the base year, on the base year's records of CAPRI's files (BAS), for a base-year run (KNOWN_ISSUES K252): the price wedges per pool and nutrient, the links' trade at the calibration point. (not re-checked)"
   },
   "capri_data/2017/environment/manure_pool_centres.csv": {
    "description": "the centre region of each country's manure pool, CAPRI's rManPool_centre (manuremarket/define_manure_market_structure.gms); with manure_pool_costs.csv, from manure_pool_costs.json until 31 October 2026 (tools/build/build_manure_pool_costs.py; capri_mod/data/nested_tables.py)",
@@ -1231,6 +1596,53 @@
    ],
    "catalogue_note": "34 country pools, 930 connected pairs; used only with use_manure_market (off). With manure_pool_centres.csv; converted from JSON on 31 October 2026 (capri_mod/data/nested_tables.py), the same values. (not re-checked)"
   },
+  "capri_data/2017/environment/manure_pool_market_2017.csv": {
+   "description": "CAPRI's manure pool market terms at the base year per CAPRI region and manure nutrient (MANN, MANP, MANK), for a base-year run (KNOWN_ISSUES K252): the manure distributed to crops (p_priFertDist postMode EXCR at BAS), the calibration value of manure (the model's, manure_value_cal_2017.csv), CAPRI's excess-supply slope p_mPoolSupSlope and its value in the model's units (manuremarket/declare_manure_market.gms l. 466-505); the region's gross trade at the calibration point (p_manureExports, p_manureImports at BAS), its trade cost slopes (from CAPREG's 2017 excretion) and the opening costs of the direction it does not trade (supply/define_manure_trade_costs.gms, FINALIZE). (tools/build/build_manure_pool_market.py --year 2017)",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 750,
+   "columns": 16,
+   "units": "U_1000EuPerTon, U_1000EuPerTonPerTon, U_1000t, U_1000tPerEuPerTon, U_EuPerTon, U_Ton, U_TonPer1000EuPerTon",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_manure_pool_market:year_2017"
+   },
+   "catalogue_note": "The same pool market terms at the base year, for a base-year run (KNOWN_ISSUES K252): CAPRI's base-year manure supply and trade (BAS), the model's calibration value of manure, FINALIZE's trade cost terms; read by the pools' \"capri\" form (outer_loop.manure_pool_form). (not re-checked)"
+  },
+  "capri_data/2017/environment/manure_trade_2017.csv": {
+   "description": "CAPRI's manure trade per model region at the base year: p_priorMTrade postMode MANN at BAS (priFertDist_<CC>1730defaulta) and CAPREG's 2017 excretion (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_manure_trade_base.py --year 2017)",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 250,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_manure_trade_base:year_2017"
+   },
+   "catalogue_note": "CAPRI's manure N trade between regions at the base year (p_priorMTrade postMode at BAS, CAPREG's 2017 excretion), for a base-year run (KNOWN_ISSUES K252): export share of excretion, import per ha of cropland; counts only where the run trades manure (manureTradeNew). (not re-checked)"
+  },
+  "capri_data/2017/environment/manure_value_cal_2017.csv": {
+   "description": "The model's calibration value of manure at the base year per CAPRI region and manure nutrient: CAPRI's p_dualValueManureCal (ManureNPK_.M at the calibration point, supply/define_manure_trade_costs.gms l. 142-146) of its ex-post mode, whose files are not available (CAPRI's are its baselines'); each region's value of N, P2O5 and K2O at its solution of a base-year run's first pass (projection.sim_year = 2017), a fixed point with the pool terms built from it (source model); start: CAPRI's 2030 dual, kept where a region has no regional model (KNOWN_ISSUES K252). Written by tools/run/base_year_manure_values.py, read by tools/build/build_manure_pool_market.py --year 2017.",
+   "kind": "calibrated",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 750,
+   "columns": 4,
+   "units": "U_1000EuPerTon",
+   "origin": {
+    "nature": "capri"
+   },
+   "notes": [
+    "The model's calibration value of manure (N, P2O5, K2O; EUR 1000 of 2017 per t) at the base year for the 250 regions of CAPRI's p_dualValueManureCal, 750 values, all from the model (source model). CAPRI's p_dualValueManureCal (ManureNPK_.M at the calibration point) of its ex-post mode is not in CAPRI's files, which hold its baselines' values. No builder: written by tools/run/base_year_manure_values.py, which runs the model's base-year calibration (the first pass of a base-year run, projection.sim_year 2017) on the base-year data and takes each regional model's value of the nutrients at its solution; the pool terms built from these values (tools/build/build_manure_pool_market.py --year 2017) enter that pass, so the tool iterates to a fixed point: a second pass reproduced the 750 values within 6.3e-6 relative. The model's value at CAPRI's 2030 calibration point is CAPRI's dual within 0.2% (capri_mod/tests/test_manure_value.py), which is the basis for using it for CAPRI's. Read by tools/build/build_manure_pool_market.py --year 2017 only. (checked 2026-12-04)"
+   ],
+   "catalogue_note": "The model's calibration value of manure (N, P2O5, K2O) at the base year per CAPRI region, CAPRI's p_dualValueManureCal of its ex-post mode, from the model's base-year calibration (tools/run/base_year_manure_values.py; KNOWN_ISSUES K252); read by tools/build/build_manure_pool_market.py --year 2017. (not re-checked)"
+  },
   "capri_data/2017/environment/n_deposition_regional.csv": {
    "description": "Atmospheric N deposition and the fertiliser substitution terms per model region, from CAPRI's 2030 reference. (tools/build/build_n_deposition_substitution.py)",
    "kind": "coefficients",
@@ -1246,7 +1658,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_n_deposition_substitution"
+    "builder": "build_n_deposition_substitution:"
    },
    "catalogue_note": "Atmospheric N deposition per ha by region (CAPRI 2030 reference, EMEP-based); 157 NUTS-2, 91 national. Deposition changes slowly; 2030 used for the 2017 base. (not re-checked)"
   },
@@ -1286,6 +1698,43 @@
     "builder": "build_nh3_factors"
    },
    "catalogue_note": "Ammonia share of mineral N (NH3MIN/MINFER) per region, the factors' source (regional or national) and CAPRI's NH3 total; converted from JSON on 31 October 2026 (capri_mod/data/nested_tables.py), the same values. (not re-checked)"
+  },
+  "capri_data/2017/environment/npk_crop_coefs_2017.csv": {
+   "description": "CAPRI's report of its crop nutrient balance at the base year (KNOWN_ISSUES K252; CAPRI's ex-post mode: the fertiliser calibration at bas, whose solution is the posterior of CAPRI's base year estimation, p_priFertDist postMode BAS; with CAPREG's 2017 data, fertned's 2017 retention, the need factors at BAS and CAPREG's mineral N losses NUTNED_ closes per group within 1.2e-4), the same columns as the 2030 file (tools/build/build_npk_balance_2030.py --year 2017): per CAPRI region, model crop and nutrient the managed need, the residue pool and own residues, the mineral flow, the additive need share",
+   "kind": "coefficients",
+   "rows": 24390,
+   "columns": 9,
+   "units": "U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_npk_balance_2030:year_2017"
+   }
+  },
+  "capri_data/2017/environment/npk_region_2017.csv": {
+   "description": "CAPRI's report of its crop nutrient balance at the base year (KNOWN_ISSUES K252; CAPRI's ex-post mode: the fertiliser calibration at bas, whose solution is the posterior of CAPRI's base year estimation, p_priFertDist postMode BAS; with CAPREG's 2017 data, fertned's 2017 retention, the need factors at BAS and CAPREG's mineral N losses NUTNED_ closes per group within 1.2e-4), the same columns as the 2030 file (tools/build/build_npk_balance_2030.py --year 2017): per CAPRI region and nutrient the mineral efficiency, manure and residue availability, CAPREG's 2017 unit values (the model's 2017 money) and the flows",
+   "kind": "coefficients",
+   "rows": 810,
+   "columns": 15,
+   "units": "U_EuPerTon",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_npk_balance_2030:year_2017"
+   }
+  },
+  "capri_data/2017/environment/p_balance_crop_coefs_2017.csv": {
+   "description": "The P2O5 balance's crop coefficients at the base year (KNOWN_ISSUES K252; CAPRI's ex-post mode): per region and model crop, CAPREG's 2017 area (1000 ha) and P2O5 retention and crop residue output per ha (kg P2O5/ha), pooled from CAPRI's crops by area, from CAPREG's 2017 DATA2 at Y (tools/build/build_p_balance.py --year 2017). CAPREG's NUTS1 aggregates, which hold no P coefficients, are left out.",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 8161,
+   "columns": 5,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_p_balance:year_2017"
+   },
+   "catalogue_note": "The same coefficients at the base year, for a base-year run (KNOWN_ISSUES K252): CAPREG's 2017 P2O5 retention and crop residue output per ha of the model's crops, per CAPRI region, from CAPREG's 2017 DATA2 at Y; tools/build/build_p_balance.py --year 2017. At CAPREG's own areas the coefficients give its EXPPRD and CRESID (kg P2O5 per ha of UAAR) within 4e-8. (not re-checked)"
   },
   "capri_data/2017/environment/soil_erosion_cc_factors.csv": {
    "description": "CAPRI's RUSLE crop cover factor per member state and crop, TABLE p_CcFactorsData (reports/def_cbalance.gms l. 1520-1566) with CAPRI's corrections (l. 1570-1576: GRAE 0.05, MAIF 0.38, the idled histosols 0.05); tools/build/build_soil_erosion_factors.py",
@@ -1340,6 +1789,21 @@
     "builder": "build_soil_erosion_factors (not in the trace yet)"
    },
    "catalogue_note": "CAPRI's soil erosion (reports/soil_erosion.gms) input (not re-checked)"
+  },
+  "capri_data/2017/environment/wintercov_inishare_2017.csv": {
+   "description": "the carbon balance's wintercov_inishare at the base year: CAPREG's 2017 DATA2 at Y (CAPRI's ex-post data; MITERRA's shares of ScenYear 2020, the same as the reference's) (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_carbon_balance.py --year 2017)",
+   "kind": "calibrated",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 250,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_carbon_balance (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
   },
   "capri_data/2017/feed/fedtrm_params.csv": {
    "description": "CAPRI's literal table of the baseline feed calibration's priors, star 3.0: feed/fedtrm_prior_pw.gms's p_FeedAggrPrior (l. 39-59: the expected shares of FeedCons and FeedOth in an animal's dry matter intake, shInAact, and the bounds of the corrections in the priors' rounds, maxCorrUp and maxCorrDown); tools/build/build_fedtrm_params.py; read by capri_mod/feed/equations/fedtrm_prior_pw.py",
@@ -1844,6 +2308,21 @@
    },
    "catalogue_note": "CAPRI's market supply functions (ProdNQ_) of the EU products no supply model produces (tools/build/build_eu_market_supply_nq.py); they reproduce CAPRI's p_elasSupp at the calibration point; the Hessian completed as CAPRI's market model completes it on loading (tools/lib/_capri_nq.py: symmetric; 29 October 2026, K98) (not re-checked)"
   },
+  "capri_data/2017/market/eu_ms_balance_2017.csv": {
+   "description": "CAPRI's base-year market balance per EU member state (DATA_CAL at BAS of data_market_1730defaulta: CAPRI's ex-post calibration point, arm/load_cal.gms l. 170-245), for the market with the EU in a base-year run (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_eu_ms_balance.py --year 2017)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "market",
+   "status": "live",
+   "rows": 3615,
+   "columns": 9,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_eu_ms_balance:year_2017"
+   },
+   "catalogue_note": "splits EU-level market data between the EU trade blocks in a base-year run (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_eu_ms_balance.py --year 2017) (not re-checked)"
+  },
   "capri_data/2017/market/feed_bulks_eu.csv": {
    "description": "CAPRI's feed bulks per member state: 2030 feed use (FEED) of each product of the bulk (FEED_TO_O), the EU27yr19 Arm1 prices of markmarket_greendeal_1730et_base_1717, p_rhoFeed of arm/market1.gms l. 78-95 (tools/build/build_feed_bulks.py; docs/FEED_MARKETS.md)",
    "kind": "base",
@@ -2141,6 +2620,21 @@
     "builder": "build_luc_market"
    },
    "catalogue_note": "CAPRI's shares linking the market's land types to the UNFCCC land classes (not re-checked)"
+  },
+  "capri_data/2017/market/market_prod_grof_2017.csv": {
+   "description": "CAPRI's marketed over gross production at the base year (DATA PROD and GROF at BAS of sim_ini_21730: CAPRI's ex-post calibration point and trend) (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_market_prod_grof_2030.py --year 2017)",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "market",
+   "status": "live",
+   "rows": 820,
+   "columns": 5,
+   "units": "U_1000t, U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_market_prod_grof_2030:year_2017"
+   },
+   "catalogue_note": "CAPRI's marketed over gross production per country with supply models and market product, grofNEprod (tools/build/build_market_prod_grof_2030.py) (not re-checked)"
   },
   "capri_data/2017/market/noneu_feed_base.csv": {
    "description": "the same regions' feed per CAPRI product at CAL (Data_CAL FEED of data_market_1730defaulta) with its calories (tools/build/build_noneu_feed_nq.py)",
@@ -2462,6 +2956,17 @@
    },
    "catalogue_note": "CAPRI's raw milk market price per market region (not re-checked)"
   },
+  "capri_data/2017/market/rmssup_prod_trd_2017.csv": {
+   "description": "CAPRI's production of its supply regions at the trend in a base-year run, DATA(RMSSUP, PROD, XX, BAS) of sim_ini_21730 (CAPRI's ex-post: TRD = BAS, capmod/load_base_data_and_trends.gms l. 653-654) (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_rmssup_prod_trd_2030.py --year 2017)",
+   "kind": "reference",
+   "rows": 4349,
+   "columns": 4,
+   "units": "U_1000t",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_rmssup_prod_trd_2030:year_2017"
+   }
+  },
   "capri_data/2017/market/sugar_processing.csv": {
    "description": "CAPRI's sugar processing per member state: white sugar from sugar beet (arm/data_cal.gms, set_prices.gms). (tools/build/build_sugar_processing.py)",
    "kind": "coefficients",
@@ -2535,6 +3040,21 @@
     "nature": "capri",
     "builder": "build_use_components"
    }
+  },
+  "capri_data/2017/market/welfare_base_2017.csv": {
+   "description": "CAPRI's welfare report levels at the base year's calibration point (DATA_CAL at BAS, elas_2_1717defaulta's NQ Hessians, market_base_1717's PROCMARG at 2017) (KNOWN_ISSUES K252: the base year's own, CAPRI's ex-post mode) (tools/build/build_welfare_base.py --year 2017)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "market",
+   "status": "live",
+   "rows": 346,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_welfare_base:year_2017"
+   },
+   "catalogue_note": "CAPRI's welfare report base values per behavioural region (reports/welfare.gms conventions; tools/build/build_welfare_base.py): the welfare levels are these plus the change from the calibration point (not re-checked)"
   },
   "capri_data/2017/market/world_market_baseline.csv": {
    "description": "CAPRI's base-period balances of the market products per model trade region (FAO_agg p_dataMarket, fao_agg_17_datamarket, year BAS: MAPR production, DOMM consumption, IMPT, EXPT; EU27 the sum of the member states); tools/build/build_world_market_baseline.py; world_market_baseline.json until 31 October 2026 (capri_mod/data/nested_tables.py)",
@@ -2756,6 +3276,21 @@
     "builder": "build_cap14_entitlements (not in the trace yet)"
    },
    "catalogue_note": "Settings of CAPRI's CAP 2014-2020 chain (greening share, BPS years, SAPS member states, cut schemes, trend year). (not re-checked)"
+  },
+  "capri_data/2017/policy/cap_ceilings_2017.csv": {
+   "description": "CAPRI's premiums of the base year by scheme aggregate (KNOWN_ISSUES K252; CAPRI's ex-post mode: CAPMOD's premium chain of the simulation year 2017, capri_mod/policy/premiums.py, at CAPREG's 2017 levels and BAS data, the EU's units the UK among them, Norway's port, outside the EU CAPREG's PRME as DPNONCAP; the aggregates by CAPRI's p_aggToPsdPay, policy/policy_sets.gms l. 1209-1281; tools/build/build_cap_ceilings_2030.py --year 2017): the budgets per CAPRI region and aggregate, million EUR of 2017 (a scheme's where CAPRI declares it, else its units' sum)",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "policy",
+   "status": "live",
+   "rows": 289,
+   "columns": 8,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_cap_ceilings_2030:year_2017"
+   },
+   "catalogue_note": "tools/build/build_cap_ceilings_2030.py --year 2017 (the base year's, KNOWN_ISSUES K252); national envelopes of the payments report (CAPRI member states; Norway has none) (not re-checked)"
   },
   "capri_data/2017/policy/cap_greening_2013_2020.csv": {
    "description": "CAPRI's CAP 2014-2020 greening (the policy of CAPRI's 2030 reference, pol_input/cap_after_2014/ref.gms -> (tools/build/build_cap_greening.py)",
@@ -3247,6 +3782,36 @@
    },
    "catalogue_note": "The premium groups CAPRI's chain redefines at run time (pol_input/mtr_until2013.gms: PGFRM, PGREF). (not re-checked)"
   },
+  "capri_data/2017/policy/premium_output_shares_2017.csv": {
+   "description": "CAPRI's premiums of the base year by scheme aggregate (KNOWN_ISSUES K252; CAPRI's ex-post mode: CAPMOD's premium chain of the simulation year 2017, capri_mod/policy/premiums.py, at CAPREG's 2017 levels and BAS data, the EU's units the UK among them, Norway's port, outside the EU CAPREG's PRME as DPNONCAP; the aggregates by CAPRI's p_aggToPsdPay, policy/policy_sets.gms l. 1209-1281; tools/build/build_cap_ceilings_2030.py --year 2017): the same by the members' main outputs (PACT_TO_Y)",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "policy",
+   "status": "live",
+   "rows": 10735,
+   "columns": 9,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_cap_ceilings_2030:year_2017"
+   },
+   "catalogue_note": "tools/build/build_cap_ceilings_2030.py --year 2017 (the base year's, KNOWN_ISSUES K252); the premium outlays per product and their budgets (capri_mod/income/feoga.py: income I4) (not re-checked)"
+  },
+  "capri_data/2017/policy/premium_scheme_shares_2017.csv": {
+   "description": "CAPRI's premiums of the base year by scheme aggregate (KNOWN_ISSUES K252; CAPRI's ex-post mode: CAPMOD's premium chain of the simulation year 2017, capri_mod/policy/premiums.py, at CAPREG's 2017 levels and BAS data, the EU's units the UK among them, Norway's port, outside the EU CAPREG's PRME as DPNONCAP; the aggregates by CAPRI's p_aggToPsdPay, policy/policy_sets.gms l. 1209-1281; tools/build/build_cap_ceilings_2030.py --year 2017): per model region and activity the share of its premium per unit paid under each aggregate, level-weighted over its CAPRI members",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "policy",
+   "status": "live",
+   "rows": 10432,
+   "columns": 8,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_cap_ceilings_2030:year_2017"
+   },
+   "catalogue_note": "tools/build/build_cap_ceilings_2030.py --year 2017 (the base year's, KNOWN_ISSUES K252); Pillar II budget changes (PolicyScenario.lfa_/ae_/n2k_budget_change) and the payments report's split by scheme (not re-checked)"
+  },
   "capri_data/2017/policy/premium_settings.csv": {
    "description": "The flags of policy/policy.gms: ntslvl (re-aggregate the declared premiums to NUTS 1 and the member states) and p_AggregNUTS2 (farm types) of sim_ini_21730 (tools/build/build_premium_policy_inputs.py)",
    "kind": "parameters",
@@ -3612,10 +4177,11 @@
    "status": "live",
    "vintage_exception": "CAPRI's 2030 catch-crop share of UAAR: the Farm-to-Fork requirement adds to the 2030 baseline",
    "rows": 250,
-   "columns": 6,
+   "columns": 7,
    "units": "U_EuPerHa",
    "read_by_model": [
-    "capri_mod/data/loaders.py"
+    "capri_mod/data/loaders.py",
+    "capri_mod/data/sim_year_inputs.py"
    ],
    "origin": {
     "nature": "capri",
@@ -4405,7 +4971,7 @@
    "units": "U_1000t, U_kgperha, U_ratio",
    "origin": {
     "nature": "capri",
-    "builder": "build_capri_crop_n_coefs"
+    "builder": "build_capri_crop_n_coefs:res_2_1730greendeal_refdefaulta.zip"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/capri_crop_n_coefs_2030.csv": {
@@ -4416,7 +4982,7 @@
    "units": "U_kgperha, U_ratio",
    "origin": {
     "nature": "capri",
-    "builder": "build_capri_crop_n_coefs"
+    "builder": "build_capri_crop_n_coefs:res_2_1730greendeal_refdefaulta.zip"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/capri_gnb_components_2030.csv": {
@@ -4427,7 +4993,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_capri_gnb_components"
+    "builder": "build_capri_gnb_components:res_2_1730greendeal_refdefaulta.zip"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_animals_2030.csv": {
@@ -4468,7 +5034,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_overfert_factors"
+    "builder": "build_overfert_factors:multfact_1730.txt"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residue_use_2030.csv": {
@@ -4479,7 +5045,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_crop_residue_use_2030"
+    "builder": "build_crop_residue_use_2030:"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residues_2030.csv": {
@@ -4523,7 +5089,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_fert_dist_priors"
+    "builder": "build_fert_dist_priors:"
    },
    "catalogue_note": "Model crop -> CAPRI crop group (NGRP) with area shares per CAPRI region (OFOD = OFAR + ROOF, OLIV = OLIV + TABO, GRAS = GRAE + GRAI); tools/build/build_fert_dist_priors.py. (not re-checked)"
   },
@@ -4538,7 +5104,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_fert_dist_priors"
+    "builder": "build_fert_dist_priors:"
    },
    "catalogue_note": "Priors of CAPRI's inner fertiliser distribution model (supply/set_fert_priors.gms, simulation: baseline posterior mode per ha, accuracy 1): per CAPRI region and crop group the mineral, manure and residue N per ha, area, mineral efficiency and manure availability; tools/build/build_fert_dist_priors.py, docs/FERTILISER_ALLOCATION.md. (not re-checked)"
   },
@@ -4550,7 +5116,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_npk_balance_2030"
+    "builder": "build_npk_balance_2030:"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/fertiliser_substitution_2030.csv": {
@@ -4564,7 +5130,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_n_deposition_substitution"
+    "builder": "build_n_deposition_substitution:"
    },
    "catalogue_note": "Manure-N availability and mineral-N efficiency per region (CAPRI fertiliser allocation): manure displaces mineral fertiliser at availability/efficiency; need_at_floor_share: share of crop need at CAPRI's minimum-mineral floor (fert/fertpar.gms p_minShareMinFert: 0.4 arable, 0.5 vegetables/permanent, 0.3 maize, 0.2 silage maize, 0.05 grass, 0 pulses), EU median where unmatched (not re-checked)"
   },
@@ -4655,7 +5221,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_luc_2030"
+    "builder": "build_luc_2030:"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/luc_priors_2030.csv": {
@@ -4801,7 +5367,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_manure_gas_shares_ref_2030"
+    "builder": "build_manure_gas_shares_ref_2030:"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_housing_losses_2030.csv": {
@@ -4812,7 +5378,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_manure_losses"
+    "builder": "build_manure_losses:"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_n_shares_2030.csv": {
@@ -4838,7 +5404,7 @@
    "units": "U_1000t, U_ratio",
    "origin": {
     "nature": "capri",
-    "builder": "build_npk_balance_2030"
+    "builder": "build_npk_balance_2030:"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_pool_calibration_2030.csv": {
@@ -4852,7 +5418,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_manure_pool_calibration"
+    "builder": "build_manure_pool_calibration:"
    },
    "catalogue_note": "CAPRI's calibration of its manure pool market (m_mPoolMarketCal) on CAPRI's data: the price wedges per pool and nutrient, the links' trade at the calibration point; read by the pools' \"capri\" form with outer_loop.manure_pool_calibration \"capri\" (KNOWN_ISSUES K248). (not re-checked)"
   },
@@ -4867,7 +5433,7 @@
    "units": "U_1000EuPerTon, U_1000EuPerTonPerTon, U_1000t, U_1000tPerEuPerTon, U_EuPerTon, U_Ton, U_TonPer1000EuPerTon",
    "origin": {
     "nature": "capri",
-    "builder": "build_manure_pool_market"
+    "builder": "build_manure_pool_market:"
    },
    "catalogue_note": "CAPRI's manure pool market terms per CAPRI region and nutrient (m_mPoolMarket): manure supply, calibration dual, the excess-supply slope; read by the pools' \"capri\" form (outer_loop.manure_pool_form). (not re-checked)"
   },
@@ -4882,9 +5448,9 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_manure_trade_base"
+    "builder": "build_manure_trade_base:"
    },
-   "catalogue_note": "CAPRI's 2030 manure N trade between regions: export share of excretion, import per ha of cropland; counts only where the run trades manure (manureTradeNew). (not re-checked)"
+   "catalogue_note": "CAPRI's manure N trade between regions at the base year (p_priorMTrade postMode at BAS, CAPREG's 2017 excretion), for a base-year run (KNOWN_ISSUES K252): export share of excretion, import per ha of cropland; counts only where the run trades manure (manureTradeNew). (not re-checked)"
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/npk_crop_coefs_2030.csv": {
    "description": "CAPRI's crop nutrient balance for N, P and K (supply/supply_model.gms NUTNED_, fertDistMine_, fertDistExcr_, (tools/build/build_npk_balance_2030.py)",
@@ -4894,7 +5460,7 @@
    "units": "U_ratio",
    "origin": {
     "nature": "capri",
-    "builder": "build_npk_balance_2030"
+    "builder": "build_npk_balance_2030:"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/npk_region_2030.csv": {
@@ -4905,7 +5471,7 @@
    "units": "U_EuPerTon",
    "origin": {
     "nature": "capri",
-    "builder": "build_npk_balance_2030"
+    "builder": "build_npk_balance_2030:"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/p_balance_crop_coefs_2030.csv": {
@@ -4919,7 +5485,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_p_balance"
+    "builder": "build_p_balance:"
    },
    "notes": [
     "The coefficients exist only for crops with a CAPRI 2030 level in the region. 258 region-crop cells with 2017 area (71 kha in total) have no regional row: 66 take the member state's coefficient and the rest count zero P2O5 removal and residues. (checked 2026-10-29)"
@@ -5193,7 +5759,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_eu_ms_balance"
+    "builder": "build_eu_ms_balance:"
    },
    "catalogue_note": "splits EU-level market data without member-state detail between the EU trade blocks (tools/build/build_eu_ms_balance.py); EU totals stay those of their own sources (2030 Green Deal reference) (not re-checked)"
   },
@@ -5208,7 +5774,7 @@
    "units": "U_1000t, U_ratio",
    "origin": {
     "nature": "capri",
-    "builder": "build_market_prod_grof_2030"
+    "builder": "build_market_prod_grof_2030:"
    },
    "catalogue_note": "CAPRI's marketed over gross production per country with supply models and market product, grofNEprod (tools/build/build_market_prod_grof_2030.py) (not re-checked)"
   },
@@ -5238,7 +5804,7 @@
    "units": "U_1000t",
    "origin": {
     "nature": "capri",
-    "builder": "build_rmssup_prod_trd_2030"
+    "builder": "build_rmssup_prod_trd_2030:"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/market/welfare_base_2030.csv": {
@@ -5252,7 +5818,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_welfare_base"
+    "builder": "build_welfare_base:"
    },
    "catalogue_note": "CAPRI's welfare report base values per behavioural region (reports/welfare.gms conventions; tools/build/build_welfare_base.py): the welfare levels are these plus the change from the calibration point (not re-checked)"
   },
@@ -5267,7 +5833,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_cap_ceilings_2030"
+    "builder": "build_cap_ceilings_2030:"
    },
    "catalogue_note": "tools/build/build_cap_ceilings_2030.py; national envelopes of the payments report (CAPRI member states; Norway has none) (not re-checked)"
   },
@@ -5297,7 +5863,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_cap_ceilings_2030"
+    "builder": "build_cap_ceilings_2030:"
    },
    "catalogue_note": "tools/build/build_cap_ceilings_2030.py; Pillar II budget changes (PolicyScenario.lfa_/ae_/n2k_budget_change) and the payments report's split by scheme (not re-checked)"
   },
@@ -12127,6 +12693,17 @@
     "builder": "build_land_rents:year_2030"
    }
   },
+  "capri_data/sources/intermediate/capri_res/capreg2017_pbalance.parquet": {
+   "description": "CAPREG's 2017 P2O5 balance rows (DATA2 at Y of res_17<CC>, the raw set; the regional balance items in kg P2O5 per ha of UAAR, NETF, UAAR LEVL and the crops' LEVL, PRET, PCRD) (region, col, row, value), kept by tools/build/build_p_balance.py --year 2017 --download (KNOWN_ISSUES K252).",
+   "kind": "reference",
+   "rows": 28420,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_p_balance (not in the trace yet)"
+   }
+  },
   "capri_data/sources/intermediate/capri_res/gd2030_endotech_ini_nbalance.parquet": {
    "description": "CAPRI's regional N balance items (dataOut '' . item . NITF . 2030, 1000 t N: MINFER, EXCRET, SURSOI, ...) plus UAAR LEVL (1000 ha) and N2OLEA, per region, from res_2_1730greendeal_refpol_endotech_all_inidefaulta (tools/build/extract_gd2030_nbalance.py).",
    "kind": "reference",
@@ -12146,7 +12723,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_p_balance"
+    "builder": "build_p_balance:"
    }
   },
   "capri_data/sources/intermediate/capri_res/gd2030_ref_pbalance.parquet": {
@@ -12157,7 +12734,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_p_balance"
+    "builder": "build_p_balance:"
    }
   },
   "capri_data/sources/intermediate/envind/capri_digest_default_prd.parquet": {
@@ -13078,6 +13655,20 @@
     "nature": "source-extract"
    }
   },
+  "capri_data/sources/raw/capri/results/capreg/animals_levl_mann_2017.parquet": {
+   "description": "CAPREG's 2017 LEVL (1000 heads) and MANN (kg N per head) of CAPRI's animal activities, DATA2 at Y of res_17<CC> (the raw set nuvolaTeam/capri-mod-raw), kept by tools/build/build_manure_losses.py --year 2017 --download (KNOWN_ISSUES K252)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "source",
+   "rows": 11256,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "source-extract"
+   },
+   "catalogue_note": "extract of CAPREG's 2017 animal LEVL and MANN kept by tools/build/build_manure_losses.py --year 2017 --download (KNOWN_ISSUES K252) (not re-checked)"
+  },
   "capri_data/sources/raw/capri/results/capreg/carbon_balance_2017.parquet": {
    "description": "CAPREG's DATA2(region, item, row, \"Y\") of res_17<CC>.gdx: the residues', grazing animals' and applied manure's carbon (CARB, 1000 t C) and the UAA (LEVL, 1000 ha), the base of reports/calc_cbalance.gms l. 215-234; written and read back by tools/build/build_carbon_balance.py",
    "kind": "reference",
@@ -13092,6 +13683,49 @@
     "builder": "build_carbon_balance (not in the trace yet)"
    },
    "catalogue_note": "extract of CAPREG's res_17<CC>.gdx written and read back by its builder (not re-checked)"
+  },
+  "capri_data/sources/raw/capri/results/capreg/carbon_data_2017.parquet": {
+   "description": "CAPREG's 2017 DATA2 at Y of res_17<CC> (the raw set), the rows the carbon balance's tables need (DRMA, ENNE; the crops' LEVL, STRA and products; the animals' LEVL and young animals), kept by tools/build/build_carbon_balance.py --year 2017 --download (KNOWN_ISSUES K252)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "source",
+   "rows": 74263,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_carbon_balance (not in the trace yet)"
+   },
+   "catalogue_note": "extract of CAPREG's 2017 DATA2 kept by tools/build/build_carbon_balance.py --year 2017 --download (KNOWN_ISSUES K252) (not re-checked)"
+  },
+  "capri_data/sources/raw/capri/results/capreg/crop_n_data_2017.parquet": {
+   "description": "CAPREG's 2017 DATA2 at Y of res_17<CC> (the raw set), the rows fertned.gms and the LUC need (crops' levels, yields, nutrient rows, the products' contents, LOSF and GROF, FLEG, ATMOSD, EXPPRD, UAAR, every LEVL row), kept by tools/build/build_capri_crop_n_coefs.py --year 2017 --download (KNOWN_ISSUES K252)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "source",
+   "rows": 549376,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "source-extract"
+   },
+   "catalogue_note": "extract of CAPREG's 2017 DATA2 kept by tools/build/build_capri_crop_n_coefs.py --year 2017 --download (KNOWN_ISSUES K252) (not re-checked)"
+  },
+  "capri_data/sources/raw/capri/results/capreg/gnb_components_bas.parquet": {
+   "description": "the base year's N balance records: CAPREG's 2017 balance items, UAAR and permanent crops' residues (res_17<CC> DATA2), the priors' flows and availabilities and the manure trade at BAS (priFertDist_<CC>1730defaulta), the reference's residue N2O and mineral loss shares (res_2_1730greendeal_refdefaulta dataOut), from the raw set, kept by tools/build/build_capri_gnb_components.py --year 2017 --download (KNOWN_ISSUES K252)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "source",
+   "rows": 5803,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "source-extract"
+   },
+   "catalogue_note": "the base year's N balance records kept by tools/build/build_capri_gnb_components.py --year 2017 --download (KNOWN_ISSUES K252) (not re-checked)"
   },
   "capri_data/sources/raw/capri/results/capreg/pesticide_data.parquet": {
    "description": "CAPREG's 2017 DATA(region, col, PESTOF..PESTOO, \"Y\") of capreg/res_17<CC>.gdx (DATA2), every column with a value: the crops' applications (g per ha), the unit values (UVAG, UVAB: EUR per kg) and CAPREG's aggregates and accounts; written and read back by tools/build/build_pesticides_2017.py (a build without capri_sources)",
@@ -13122,6 +13756,21 @@
     "builder": "build_pesticides_2017 (not in the trace yet)"
    },
    "catalogue_note": "extract of CAPREG's pmppar_17<CC>.gdx written and read back by its builder (not re-checked)"
+  },
+  "capri_data/sources/raw/capri/results/capreg/prme_noneu_2017.parquet": {
+   "description": "CAPREG's 2017 premiums (PRME, EUR per unit) and levels (LEVL) of CAPRI's activities in the regions outside the EU and Norway, DATA2 at Y of res_17<CC> (the raw set nuvolaTeam/capri-mod-raw), kept by tools/build/build_cap_ceilings_2030.py --year 2017 --download (KNOWN_ISSUES K252)",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "policy",
+   "status": "source",
+   "rows": 1444,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_cap_ceilings_2030 (not in the trace yet)"
+   },
+   "catalogue_note": "extract of CAPREG's 2017 PRME and LEVL outside the EU and Norway kept by tools/build/build_cap_ceilings_2030.py --year 2017 --download (KNOWN_ISSUES K252) (not re-checked)"
   },
   "capri_data/sources/raw/capri/results/data_market_1730defaulta/feed_demand_nonEU_use_2030.parquet": {
    "description": "CAPRI's uses HCON, FEED, PROC, BIOF per market region (EU member states included) and product at the 2030 calibration point CAL, from data_market_1730defaulta (tools/build/build_feed_demand_nonEU.py).",
@@ -13235,6 +13884,20 @@
    },
    "catalogue_note": "extract of CAPRI's raw file written and read back by tools/build/build_world_market_baseline.py, kept so its input can be rebuilt without the raw file (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },
+  "capri_data/sources/raw/capri/results/fert/fert_dist_priors_bas.parquet": {
+   "description": "CAPRI's fertiliser calibration at BAS (p_priFertDist postModePerHa and accuracy, NITF; p_priNutAvailFact postMode EXCR MANN) of priFertDist_<CC>1730defaulta and CAPREG's 2017 crop levels (DATA2 LEVL at Y of res_17<CC>), from the raw set nuvolaTeam/capri-mod-raw; kept by tools/build/build_fert_dist_priors.py --year 2017 --download (KNOWN_ISSUES K252)",
+   "kind": "calibrated",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "source",
+   "rows": 39668,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "source-extract"
+   },
+   "catalogue_note": "extract of CAPRI's priFertDist_<CC>1730defaulta at BAS and CAPREG's 2017 crop levels kept by tools/build/build_fert_dist_priors.py --year 2017 --download (KNOWN_ISSUES K252) (not re-checked)"
+  },
   "capri_data/sources/raw/capri/results/fert/manure_pool_inputs_2030.parquet": {
    "description": "CAPRI's records of its 2030 Green Deal baseline fertiliser distribution (priFertDist_<MS>1730defaulta.gdx, results/fert; the raw dataset nuvolaTeam/capri-mod-raw, uploaded 11 November 2026) per CAPRI region and manure nutrient: supply_t (p_priFertDist postMode EXCR summed over the groups, t), dual_cal_eur_t (p_dualValueManureCal, EUR per t) and base_net_export_kt (p_priorMTrade postMode, kt), the gross trade, the trade cost terms, the pool price at Y (pool_price_cal) and BAS (pool_price_bas, the calibration's start price) and the exports to third countries at Y (third_country_kt, p_manureExportsToThirdCountries, kt; since 2 December 2026) (tools/build/build_manure_pool_market.py, tools/build/build_manure_pool_calibration.py).",
    "kind": "reference",
@@ -13248,6 +13911,50 @@
     "nature": "source-extract"
    },
    "catalogue_note": "extract of CAPRI's priFertDist_<MS>1730defaulta.gdx (the raw dataset) written and read back by tools/build/build_manure_pool_market.py, kept so its output can be rebuilt without the raw files (docs/EXTERNAL_SOURCES.md) (not re-checked)"
+  },
+  "capri_data/sources/raw/capri/results/fert/manure_pool_inputs_bas.parquet": {
+   "description": "Extract of CAPRI's priFertDist_<CC>1730defaulta files at the base year (BAS, the base year's own records): the manure distributed to crops (p_priFertDist postMode EXCR, t), the net and gross manure trade at the calibration point (p_priorMTrade postMode, p_manureExports, p_manureImports, kt), the pool price p_manurePoolPrice and the third countries' trade, per region of CAPRI's supply models and FOUT, kept by tools/build/build_manure_pool_market.py --year 2017 --download (KNOWN_ISSUES K252)",
+   "kind": "calibrated",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "source",
+   "rows": 4500,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_manure_pool_market (not in the trace yet)"
+   },
+   "catalogue_note": "extract of CAPRI's priFertDist_<CC>1730defaulta at BAS (the raw dataset) written and read back by tools/build/build_manure_pool_market.py --year 2017 (KNOWN_ISSUES K252), kept so its output can be rebuilt without the raw files (docs/EXTERNAL_SOURCES.md) (not re-checked)"
+  },
+  "capri_data/sources/raw/capri/results/fert/manure_trade_bas.parquet": {
+   "description": "CAPRI's net manure N trade at the base year, p_priorMTrade(r, postMode, MANN, BAS) of priFertDist_<CC>1730defaulta (the raw set), kept by tools/build/build_manure_trade_base.py --year 2017 --download (KNOWN_ISSUES K252)",
+   "kind": "calibrated",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "source",
+   "rows": 265,
+   "columns": 2,
+   "units": "U_1000t",
+   "origin": {
+    "nature": "source-extract"
+   },
+   "catalogue_note": "extract of CAPRI's p_priorMTrade at BAS kept by tools/build/build_manure_trade_base.py --year 2017 --download (KNOWN_ISSUES K252) (not re-checked)"
+  },
+  "capri_data/sources/raw/capri/results/fert/npk_bas.parquet": {
+   "description": "CAPRI's fertiliser calibration at BAS of every priFertDist_<CC>1730defaulta (p_priFertDist postMode, p_priNutAvailFact postMode, p_CropNutNeedMultFact at T and p_CropNutNeedAddFact, NITF PHOF POTF), CAPREG's 2017 data (DATA2 at Y of res_17<CC>: the crops' LEVL, MANN, MANP, MANK; the regional EXCRET, MTRADE, GASANI, RUNANI, NETF, UVAG; GASMIN, RUNMIN, MINFER; UAAR) and fert_out<CC>'s DEFR, from the raw set nuvolaTeam/capri-mod-raw; kept by tools/build/build_npk_balance_2030.py --year 2017 --download (KNOWN_ISSUES K252)",
+   "kind": "calibrated",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "source",
+   "rows": 90989,
+   "columns": 5,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_npk_balance_2030 (not in the trace yet)"
+   },
+   "catalogue_note": "extract of CAPRI's priFertDist_<CC>1730defaulta at BAS (N, P2O5, K2O), CAPREG's 2017 data and fert_out DEFR kept by tools/build/build_npk_balance_2030.py --year 2017 --download (KNOWN_ISSUES K252) (not re-checked)"
   },
   "capri_data/sources/raw/capri/results/market_base_1717/bilateral_dataout_2017.parquet": {
    "description": "CAPRI's 2017 market data per pair of market regions (r2 empty for a region's own items) and product, the items the bilateral market is built from, extracted from market_base_1717 (tools/build/build_bilateral_market.py).",
@@ -13449,7 +14156,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_manure_trade_base"
+    "builder": "build_manure_trade_base:"
    },
    "catalogue_note": "extract of CAPRI's raw file written and read back by tools/build/build_manure_trade_base.py, kept so its input can be rebuilt without the raw file (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },
@@ -13479,7 +14186,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_fert_dist_priors"
+    "builder": "build_fert_dist_priors:"
    },
    "catalogue_note": "extract of CAPRI's raw file written and read back by its builder (not re-checked)"
   },
@@ -13494,7 +14201,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_npk_balance_2030"
+    "builder": "build_npk_balance_2030:"
    },
    "catalogue_note": "extract of CAPRI's raw file written and read back by its builder (not re-checked)"
   },
@@ -13553,8 +14260,8 @@
    "columns": 4,
    "units": "U_kgperha, U_ratio",
    "origin": {
-    "nature": "source-extract",
-    "builder": "build_npk_balance_2030 (not in the trace yet)"
+    "nature": "capri",
+    "builder": "build_npk_balance_2030:year_2017"
    },
    "catalogue_note": "extract of CAPRI's sim_ini_21730.gdx v_cropNutNeedMultFact and v_cropNutNeedAddFact (the reference export) written and read back by tools/build/build_npk_balance_2030.py, kept so its input can be rebuilt without the reference export (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },
@@ -13574,19 +14281,19 @@
    "catalogue_note": "extract of CAPRI's sim_ini_21730.gdx (the reference export) written and read back by its builder (not re-checked)"
   },
   "capri_data/sources/raw/capri/results/sim_ini_21730/data_prod_grof_rmssup.parquet": {
-   "description": "CAPRI's DATA(RMSSUP, \"PROD\", row, \"CAL\") and DATA(RMSSUP, \"GROF\", row, \"TRD\") of the market products of the supply models and their gross rows, from sim_ini_21730.gdx (tools/build/build_market_prod_grof_2030.py).",
+   "description": "CAPRI's DATA(RMSSUP, \"PROD\", row, \"CAL\" and \"BAS\") and DATA(RMSSUP, \"GROF\", row, \"TRD\" and \"BAS\") of the market products of the supply models and their gross rows, from sim_ini_21730.gdx (tools/build/build_market_prod_grof_2030.py; BAS for a base-year run, KNOWN_ISSUES K252).",
    "kind": "coefficients",
-   "vintage": "2030",
+   "vintage": "2030 and 2017",
    "domain": "market",
    "status": "source",
-   "rows": 1671,
+   "rows": 3364,
    "columns": 5,
    "units": "U_1000t",
    "origin": {
     "nature": "capri",
-    "builder": "build_market_prod_grof_2030"
+    "builder": "build_market_prod_grof_2030:"
    },
-   "catalogue_note": "extract of CAPRI's sim_ini_21730.gdx DATA (PROD at CAL, GROF at TRD) written and read back by tools/build/build_market_prod_grof_2030.py, kept so its input can be rebuilt without the raw file (docs/EXTERNAL_SOURCES.md) (not re-checked)"
+   "catalogue_note": "extract of CAPRI's sim_ini_21730.gdx DATA (PROD at CAL and BAS, GROF at TRD and BAS) written and read back by tools/build/build_market_prod_grof_2030.py, kept so its input can be rebuilt without the raw file (docs/EXTERNAL_SOURCES.md; BAS for a base-year run, KNOWN_ISSUES K252) (not re-checked)"
   },
   "capri_data/sources/raw/capri/results/sim_ini_21730/fnut_uvap_uvab_bas.parquet": {
    "description": "CAPRI's member states' base year unit values of the mineral fertilisers at producer and basic prices, sim_ini_21730's DATA(MS, UVAP | UVAB, NITF | PHOF | POTF, \"BAS\") (the reference export), written and read back by tools/build/build_fnut_unit_values.py (fnut_unit_values_2017.csv; income I2b)",
@@ -13628,8 +14335,8 @@
    "columns": 3,
    "units": "U_EuPerTon",
    "origin": {
-    "nature": "source-extract",
-    "builder": "build_npk_balance_2030 (not in the trace yet)"
+    "nature": "capri",
+    "builder": "build_npk_balance_2030:year_2017"
    },
    "catalogue_note": "extract of CAPRI's sim_ini_21730.gdx DATA(MS, 'UVAG', MANN | MANP | MANK, 'BAS') (the reference export) written and read back by tools/build/build_npk_balance_2030.py, kept so its input can be rebuilt without the reference export (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },
@@ -13732,6 +14439,20 @@
     "builder": "build_pesticide_calibration_2030 (not in the trace yet)"
    },
    "catalogue_note": "extract of CAPRI's sim_ini_21730.gdx (the reference export) written and read back by its builder (not re-checked)"
+  },
+  "capri_data/sources/raw/capri/results/sim_ini_21730/rmssup_prod_bas.parquet": {
+   "description": "CAPRI's DATA(RMSSUP, \"PROD\", XX, \"BAS\") of sim_ini_21730 (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730: DATA, RMSSUP), the trend of a base-year run (CAPRI's ex-post mode; KNOWN_ISSUES K252), kept by tools/build/build_rmssup_prod_trd_2030.py --year 2017 --download; EPS as 0",
+   "kind": "reference",
+   "vintage": "2017",
+   "domain": "market",
+   "status": "source",
+   "rows": 4349,
+   "columns": 3,
+   "units": "U_1000t",
+   "origin": {
+    "nature": "source-extract"
+   },
+   "catalogue_note": "extract of CAPRI's sim_ini_21730 DATA(RMSSUP, PROD, XX, BAS) kept by tools/build/build_rmssup_prod_trd_2030.py --year 2017 --download (KNOWN_ISSUES K252) (not re-checked)"
   },
   "capri_data/sources/raw/capri/results/sim_ini_21730/straw_items.parquet": {
    "description": "The rows of sim_ini_21730's DATA (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/DATA) of the straw at \"Y\" that tools/build/build_straw_balance_2030.py uses, kept by its --download: col a crop (DATA(region, crop, STRA, Y), kg per ha) or GROF, LOSF (DATA(region, item, STRA, Y), 1000 t)",

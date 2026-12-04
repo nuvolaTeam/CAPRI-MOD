@@ -1087,6 +1087,7 @@ INSERT INTO code_data_status VALUES
   ('capri_mod/pipeline/captrd/policy.py', 'sugar_quotas', 2006.0, 'capri', 'keep', 'gams/policy/reformsugarquotas.gms l. 82-83', 'A and B quotas merged from the 2006 reform'),
   ('capri_mod/pipeline/captrd/policy.py', 'sugar_quotas', 2017.0, 'capri', 'keep', 'gams/policy/reformsugarquotas.gms l. 136-139', 'sugar quotas zero from 2017 where the Aglink version assumes none'),
   ('capri_mod/data/find_symbol.py', '<module>', 15.0, 'technical', 'keep', NULL, 'number of search hits shown by the symbol finder'),
+  ('capri_mod/data/sim_year_inputs.py', 'check_base_run_inputs', 40.0, 'technical', 'keep', NULL, 'the missing base-year inputs named in the stop message (the rest counted)'),
   ('capri_mod/data/sim_year_inputs.py', 'check_sim_year_inputs', 40.0, 'technical', 'keep', NULL, 'the missing inputs named in the stop message (the rest counted)'),
   ('capri_mod/io_results.py', 'DIGEST_CHUNK_LINES', 250000.0, 'technical', 'keep', NULL, 'lines sorted in memory per chunk by the run digest before the merge'),
   ('capri_mod/io_results.py', 'verify_run', 200000.0, 'technical', 'keep', NULL, 'rows per batch read when a run id is recomputed (bounded memory)'),

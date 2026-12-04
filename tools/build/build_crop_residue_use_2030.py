@@ -15,7 +15,10 @@ Output: capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residue_u
     and per member state of the model's units (capri_data/codes/regional_units.csv capri_ms), 0 where N2OREGIO holds
     none (GAMS's zero)
 
-    python tools/build/build_crop_residue_use_2030.py [--download]
+At the base year (--year 2017; KNOWN_ISSUES K252): the same shares in capri_data/2017/environment/crop_residue_use_2017.csv;
+CAPRI's table has no year (envind/gascoeff.gms l. 321-343), so a base-year run (CAPRI's ex-post mode) has the same.
+
+    python tools/build/build_crop_residue_use_2030.py [--download] [--year 2030 | 2017]
 """
 from __future__ import annotations
 
@@ -56,7 +59,11 @@ def _extract() -> pd.DataFrame:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--download", action="store_true", help="read the raw set (else the kept extract)")
+    ap.add_argument("--year", type=int, default=2030, help="2030, or 2017 for a base-year run (the same shares)")
     a = ap.parse_args()
+    if a.year not in (2030, 2017):
+        raise SystemExit(f"--year {a.year}: 2030 or 2017")
+    out_path = OUT if a.year == 2030 else ROOT / "capri_data" / "2017" / "environment" / "crop_residue_use_2017.csv"
     if a.download:
         write_source(_extract(), KEEP, index=False)
         print(f"kept {KEEP.relative_to(ROOT)}")
@@ -68,9 +75,9 @@ def main() -> None:
     out.index.name = "ms"
     out.columns = [c.lower() for c in out.columns]
     out = out.reset_index().sort_values("ms")
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    to_csv(out, OUT, index=False)
-    print(f"wrote {OUT.relative_to(ROOT)}: {len(out)} codes; crbu > 0 in {int((out.crbu > 0).sum())}")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    to_csv(out, out_path, index=False)
+    print(f"wrote {out_path.relative_to(ROOT)}: {len(out)} codes; crbu > 0 in {int((out.crbu > 0).sum())}")
 
 
 if __name__ == "__main__":

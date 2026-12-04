@@ -14,7 +14,16 @@ Source: CAPRI's 2030 Green Deal reference results, res_2_1730greendeal_refdefaul
 Output: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_housing_losses_2030.csv
         region, animal, loss_share (kg N lost per kg N excreted), source (regional / national)
 
+At the base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md): CAPRI's
+ex-post mode runs its loss cascade on MITERRA's ScenYear 2020 factors as every simulation after 2010 does
+(capmod/create_sim_ini_gdx.gms l. 176-178), so each CAPRI animal's loss per kg excreted is the reference's (checked:
+(GASANI + RUNANI) / MANN of res_2_1730 and res_2_1740 equal within 4.4e-16 in all 3,952 cells); the model animal's
+share takes CAPREG's 2017 weights, LEVL x MANN of DATA2 at "Y" (res_17<CC>; kept with --download as
+capri_data/sources/raw/capri/results/capreg/animals_levl_mann_2017.parquet). Output:
+capri_data/2017/environment/manure_housing_losses_2017.csv.
+
     python tools/build/build_manure_losses.py [--zip capri_sources/exports/res_2_1730greendeal_refdefaulta.zip]
+                                              [--year 2030 | 2017 [--download]]
 """
 from __future__ import annotations
 import argparse, importlib.util, re, subprocess, sys, zipfile
@@ -72,12 +81,70 @@ def read(zpath: Path):
     return v
 
 
+KEEP17 = _ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "capreg" / "animals_levl_mann_2017.parquet"
+
+
+def capreg_animals_2017(download: bool = False) -> dict:
+    """CAPREG's 2017 LEVL and MANN of CAPRI's animal activities (DATA2 at "Y" of res_17<CC>, the raw set):
+    {region: {(activity, item): value}}; with download the records are kept as KEEP17."""
+    import pandas as pd
+    sys.path.insert(0, str(_ROOT / "tools" / "lib"))
+    from _sources_io import read_source, write_source
+    if download:
+        import tempfile
+        from huggingface_hub import snapshot_download
+        rows = []
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(snapshot_download("nuvolaTeam/capri-mod-raw", repo_type="dataset", local_dir=td,
+                                       allow_patterns=["capri/results/capreg/res_17*/DATA2.parquet"]))
+            for f in sorted((d / "capri" / "results" / "capreg").glob("res_17*")):
+                t = pd.read_parquet(f / "DATA2.parquet")
+                t = t[t.d3.isin(["LEVL", "MANN"]) & (t.d4 == "Y") & t.d2.isin(list(CAPRI_TO_MODEL))
+                      & (t.special.fillna("") == "")]
+                rows.append(pd.DataFrame({"region": t.d1.values, "act": t.d2.values, "item": t.d3.values,
+                                          "value": t.value.astype(float).values}))
+        KEEP17.parent.mkdir(parents=True, exist_ok=True)
+        write_source(pd.concat(rows).sort_values(["region", "act", "item"]), KEEP17, index=False)
+        print(f"kept {KEEP17.relative_to(_ROOT)}")
+    out = defaultdict(dict)
+    for r in read_source(KEEP17).itertuples(index=False):
+        out[r.region][(r.act, r.item)] = float(r.value)
+    return out
+
+
+def at_base_year(v: dict, w17: dict, items) -> dict:
+    """The reference's per-head items of each CAPRI animal rescaled to CAPREG's 2017 excretion, with CAPREG's 2017
+    level and excretion: the loss per kg excreted is the reference's (ScenYear 2020 factors at any year after 2010),
+    the weights LEVL x MANN the base year's."""
+    out = defaultdict(dict)
+    for code, d in v.items():
+        e = w17.get(code, {})
+        for k, val in d.items():
+            if k[1] not in items and k[0] not in CAPRI_TO_MODEL:
+                out[code][k] = val                                      # the region's own rows (identity check)
+        for act in CAPRI_TO_MODEL:
+            m30, lev, m17 = d.get((act, "MANN"), 0.0), e.get((act, "LEVL"), 0.0), e.get((act, "MANN"), 0.0)
+            if m30 <= 0 or lev <= 0 or m17 <= 0:
+                continue
+            out[code][(act, "LEVL")], out[code][(act, "MANN")] = lev, m17
+            for it in items:
+                if (act, it) in d:
+                    out[code][(act, it)] = d[(act, it)] / m30 * m17
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--zip", type=Path, default=EXPORTS / "res_2_1730greendeal_refdefaulta.zip")
+    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's reference) or 2017 (the base year)")
+    ap.add_argument("--download", action="store_true", help="with --year 2017: read CAPREG's 2017 data from the raw set")
     args = ap.parse_args()
+    if args.year not in (2030, 2017):
+        raise SystemExit(f"--year {args.year}: 2030 or 2017")
     import pandas as pd
     v = read(args.zip)
+    if args.year == 2017:
+        v = at_base_year(v, capreg_animals_2017(args.download), ("GASANI", "RUNANI"))
     # CAPRI's identity, and the per-animal losses adding up to the regional ones
     bad = []
     for code, d in v.items():
@@ -89,7 +156,8 @@ def main() -> None:
             lr = d.get(("GASANI", "REG"), 0) + d.get(("RUNANI", "REG"), 0)
             if lr > 0.1 and code[2:] != "000000" and abs(la / lr - 1) > 0.02:
                 bad.append(code + " (animals)")
-    print("identity checked:", "all hold" if not bad else f"fails in {bad[:10]}")
+    print("identity checked:", "all hold" if not bad else f"fails in {bad[:10]}",
+          "(at 2017 the animals' sum against the reference's regional losses is not an identity)" if args.year == 2017 else "")
 
     def shares(codes):
         num, den = defaultdict(float), defaultdict(float)
@@ -118,7 +186,8 @@ def main() -> None:
             kind = "regional" if a in own else "national"
             rows.append(dict(region=reg, animal=a, loss_share=s, source=kind))
             src[kind] += 1
-    dest = _ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "manure_housing_losses_2030.csv"
+    dest = (_ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "manure_housing_losses_2030.csv"
+            if args.year == 2030 else _ROOT / "capri_data" / "2017" / "environment" / "manure_housing_losses_2017.csv")
     pd.DataFrame(rows).to_csv(dest, index=False)
     print(f"wrote {dest}: {len(rows)} rows, {len({r['region'] for r in rows})} regions ({dict(src)})")
 

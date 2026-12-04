@@ -26,8 +26,27 @@ Outputs (capri_data/2017/environment/)
   fert_dist_crop_groups_2030.csv  capri_region, model_crop, ngrp, share   (model crop -> CAPRI group, area shares;
                                   OFAR and ROOF their own since 7 November 2026)
 
+At the base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md): CAPRI's
+ex-post mode reads its fertiliser calibration at "bas" (capmod/load_fert_baseline.gms l. 140-141: fertDistPriorYear
+"bas"), so the priors are the posterior modes per ha at "BAS" of the same priFertDist results (p_priFertDist
+postModePerHa, accuracy; the raw set's capri/results/fert/priFertDist_<CC>1730defaulta: the "BAS" records are the base
+year's own, the same in the 2040 baseline's files) and the manure availability its p_priNutAvailFact("postMode", "EXCR",
+"MANN", "BAS") (at 2030 this equals the dataOut's 1 + unavailable / delivered in all 250 regions, within 1.7e-6). The
+areas and the crop groups' members are CAPREG's 2017 levels (DATA2 "LEVL" at "Y" of capri/results/capreg/res_17<CC>,
+CAPMOD's "BAS"), summed over the group's crop activities (not CAPREG's SETA aggregate: CAPRI's CACT_TO_NGRP(MCACT,
+NGRP), reports/fert_dist_results.gms l. 333-334); a country's row (level nuts0) sums its regions' flows (posterior mode
+per ha x area) over their areas, as the dataOut's country rows. The mineral efficiency (1 - v_emiLoss(NETF, N,
+GasRunTot)) is CAPREG's 2017 (1 - (GASMIN + RUNMIN) / MINFER, DATA2 at "Y"; the mineral fertilisers' mix moves it
+between years, Romania's loss share 0.154 at 2017 against 0.143 at 2030; with it NUTNED_ closes at the base year's
+posterior, tools/build/build_npk_balance_2030.py --year 2017), the 2030 extract's where CAPREG has none. (Until 4
+December 2026, 14:40, the 2030 extract's everywhere, taken for year-independent, and SETA counted in the areas.) The
+records used are kept as
+capri_data/sources/raw/capri/results/fert/fert_dist_priors_bas.parquet; --download reads the raw set.
+Outputs: capri_data/2017/environment/fert_dist_priors_2017.csv, fert_dist_crop_groups_2017.csv (the same columns).
+
     python tools/build/build_fert_dist_priors.py [--dump capri_sources/exports/res_2_1730greendeal_refdefaulta.zip]
                                            [--prifertdist capri_sources/exports/priFertDist_1730defaulta.zip]
+    python tools/build/build_fert_dist_priors.py --year 2017 [--download]
 """
 from __future__ import annotations
 import argparse, io, re, zipfile
@@ -118,11 +137,153 @@ def extract(dump: Path) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+KEEP_BAS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "fert" / "fert_dist_priors_bas.parquet"
+REPO = "nuvolaTeam/capri-mod-raw"
+
+
+#: CAPREG's mineral N items of the base year's balance: gaseous and runoff losses, purchases (kg N per ha of UAAR)
+MINE_LOSS = ("GASMIN", "RUNMIN", "MINFER")
+
+
+def extract_bas() -> pd.DataFrame:
+    """The base year's records from the raw set: p_priFertDist (postModePerHa, accuracy; NITF; "BAS") and
+    p_priNutAvailFact ("postMode", "EXCR", "MANN", "BAS") of every priFertDist_<CC>1730defaulta, and CAPREG's 2017
+    crop levels (DATA2 LEVL at "Y" of res_17<CC>, the crops of CROPS) and mineral N items (GASMIN, RUNMIN, MINFER of
+    NITF, kg N per ha of UAAR): region, item, key, value."""
+    import tempfile
+    from huggingface_hub import snapshot_download
+    rows = []
+    with tempfile.TemporaryDirectory() as td:
+        d = Path(snapshot_download(REPO, repo_type="dataset", local_dir=td, allow_patterns=[
+            "capri/results/fert/priFertDist_*1730defaulta/p_priFertDist.parquet",
+            "capri/results/fert/priFertDist_*1730defaulta/p_priNutAvailFact.parquet",
+            "capri/results/capreg/res_17*/DATA2.parquet"]))
+        for f in sorted((d / "capri" / "results" / "fert").glob("priFertDist_*1730defaulta")):
+            pf = pd.read_parquet(f / "p_priFertDist.parquet")
+            pf = pf[pf.d2.isin(["postModePerHa", "accuracy"]) & (pf.d4 == "NITF") & (pf.d6 == "BAS")]
+            rows += [dict(region=r, item=f"{i}:{src}", key=g, value=float(v))
+                     for r, i, src, g, v in zip(pf.d1, pf.d2, pf.d3, pf.d5, pf.value)]
+            na = pd.read_parquet(f / "p_priNutAvailFact.parquet")
+            na = na[(na.d2 == "postMode") & (na.d3 == "EXCR") & (na.d4 == "MANN") & (na.d5 == "BAS")]
+            rows += [dict(region=r, item="excr_avail", key="", value=float(v)) for r, v in zip(na.d1, na.value)]
+        for f in sorted((d / "capri" / "results" / "capreg").glob("res_17*")):
+            t = pd.read_parquet(f / "DATA2.parquet")
+            t = t[(t.d4 == "Y") & (t.special.fillna("") == "")]
+            ml = t[t.d2.isin(MINE_LOSS) & (t.d3 == "NITF")]
+            t = t[(t.d3 == "LEVL") & t.d2.isin(CROPS)]
+            rows += [dict(region=r, item="LEVL", key=c, value=float(v)) for r, c, v in zip(t.d1, t.d2, t.value)]
+            rows += [dict(region=r, item=c, key="NITF", value=float(v)) for r, c, v in zip(ml.d1, ml.d2, ml.value)]
+    return pd.DataFrame(rows).sort_values(["region", "item", "key"]).reset_index(drop=True)
+
+
+def main_bas(download: bool) -> None:
+    """The base year's priors and crop groups (CAPRI's ex-post: the calibration at "bas"); see the docstring."""
+    if download:
+        KEEP_BAS.parent.mkdir(parents=True, exist_ok=True)
+        write_source(extract_bas(), KEEP_BAS, index=False)
+        print(f"kept {KEEP_BAS.relative_to(ROOT)}")
+    b = read_source(KEEP_BAS, dtype={"region": str, "item": str, "key": str}, keep_default_na=False)
+    b["value"] = b["value"].astype(float)
+    per_ha = {(r, i.split(":")[1], k): v for r, i, k, v in zip(b.region, b.item, b.key, b.value)
+              if i.startswith("postModePerHa:")}
+    acc = {(r, k): v for r, i, k, v in zip(b.region, b.item, b.key, b.value) if i == "accuracy:MINE"}
+    avail = {r: v for r, i, v in zip(b.region, b.item, b.value) if i == "excr_avail"}
+    levl = {}
+    for r, i, c, v in zip(b.region, b.item, b.key, b.value):
+        if i == "LEVL" and v > 0:
+            levl.setdefault(r, {})[c] = v
+    # the mineral efficiency 1 - v_emiLoss(NETF, N, GasRunTot): CAPREG's 2017 gaseous and runoff losses of mineral N
+    # over its purchases ((GASMIN + RUNMIN) / MINFER; the mineral fertilisers' mix moves the share between years:
+    # Romania 0.154 at 2017 against 0.143 at 2030; it closes NUTNED_ at the base year's posterior, KB K252C plan 4d),
+    # else the 2030 extract's (a region without CAPREG's items)
+    src = read_source(SRC)
+    v30 = {(r.region, r.item, r.product): r.value for r in src.itertuples(index=False)}
+    meff = {}
+    for r in {x for x in src.region}:
+        ml, mp = v30.get((r, "nutNed_mine_loss_gasRunTot_perha", "AGGT")), v30.get((r, "fertDist_mine_perha", "AGGT"))
+        meff[r] = 1.0 + ml / mp if (ml is not None and mp) else float("nan")
+    mloss = {(r, i): v for r, i, k, v in zip(b.region, b.item, b.key, b.value) if i in MINE_LOSS}
+    for r in {r for r, _ in mloss}:
+        if mloss.get((r, "MINFER"), 0.0) > 0:
+            meff[r] = 1.0 - (mloss.get((r, "GASMIN"), 0.0) + mloss.get((r, "RUNMIN"), 0.0)) / mloss[(r, "MINFER")]
+    # the regions as the 2030 path takes them (the dataOut's: NUTS 2 regions and countries; a country with regions
+    # gets the level "nuts0" row below): the region set is not of the year
+    all30 = sorted({r for r in src.region if len(r) == 8})
+    nuts0 = sorted(r for r in all30 if r.endswith("000000") and any(x.startswith(r[:2]) and not x.endswith("000000")
+                                                                   for x in src.region))
+    ru = [r for r in all30 if r not in nuts0 and r in levl and r in per_ha_regions(per_ha)]
+    missing = [r for r in all30 if r not in nuts0 and r not in ru]
+    if missing:
+        print(f"regions of the 2030 file without base-year records (left out): {missing}")
+    rows, mrows, flows = [], [], {}
+    for r in ru:
+        garea = {}
+        for c, x in levl[r].items():
+            # CAPRI's group area sums the group's crop activities (CACT_TO_NGRP(MCACT, NGRP), reports/
+            # fert_dist_results.gms l. 333-334); SETA is CAPREG's aggregate of the set-aside activities (VSET, ...), not
+            # one of them (the 2030 path's area_kha counts it: VSET twice; its per ha values are the dump's)
+            if c != "SETA":
+                garea[ngrp(c)] = garea.get(ngrp(c), 0.0) + x
+        for g in NGRPS:
+            A = garea.get(g, 0.0)
+            if A <= 0:
+                continue
+            mine, excr = per_ha.get((r, "MINE", g), 0.0), per_ha.get((r, "EXCR", g), 0.0)
+            cres = 0.0 if g in PERM_NGRP else per_ha.get((r, "CRES", g), 0.0)
+            if mine + excr + cres <= 0:
+                continue
+            flows[(r, g)] = (A, mine * A, excr * A, cres * A)
+            rows.append(dict(capri_region=r, level="ru", ngrp=g, perm=int(g in PERM_NGRP), area_kha=A, mine_kg_ha=mine,
+                             excr_kg_ha=excr, cres_kg_ha=cres, accuracy=acc.get((r, g), 1.0),
+                             mine_eff=meff.get(r, float("nan")), excr_avail=avail.get(r, float("nan"))))
+        rev = {c: mc for mc, cs in MODEL.items() for c in cs}
+        for c, x in levl[r].items():
+            mrows.append(dict(capri_region=r, model_crop=rev.get(c, c), ngrp=ngrp(c), area=x))
+    # countries with regions: their rows sum the regions' flows over their areas (as the dataOut's country rows)
+    for n0 in nuts0:
+        regs = [r for r in ru if r[:2] == n0[:2] and not r.endswith("000000")]
+        ex_w = sum(f[2] for (r, g), f in flows.items() if r in regs)
+        av = sum(avail.get(r, 0.0) * f[2] for (r, g), f in flows.items() if r in regs) / ex_w if ex_w else float("nan")
+        mi_w = sum(f[1] for (r, g), f in flows.items() if r in regs)
+        me = (sum(meff.get(r, 0.0) * f[1] for (r, g), f in flows.items() if r in regs) / mi_w) if mi_w else float("nan")
+        for g in NGRPS:
+            fs = [flows[(r, g)] for r in regs if (r, g) in flows]
+            A = sum(f[0] for f in fs)
+            if A <= 0:
+                continue
+            rows.append(dict(capri_region=n0, level="nuts0", ngrp=g, perm=int(g in PERM_NGRP), area_kha=A,
+                             mine_kg_ha=sum(f[1] for f in fs) / A, excr_kg_ha=sum(f[2] for f in fs) / A,
+                             cres_kg_ha=sum(f[3] for f in fs) / A, accuracy=1.0, mine_eff=me, excr_avail=av))
+        for r in regs:
+            for c, x in levl[r].items():
+                rev = {c_: mc for mc, cs in MODEL.items() for c_ in cs}
+                mrows.append(dict(capri_region=n0, model_crop=rev.get(c, c), ngrp=ngrp(c), area=x))
+    env = ROOT / "capri_data" / "2017" / "environment"
+    pri = pd.DataFrame(rows).sort_values(["capri_region", "ngrp"])
+    pri.to_csv(env / "fert_dist_priors_2017.csv", index=False)
+    mg = pd.DataFrame(mrows).groupby(["capri_region", "model_crop", "ngrp"], as_index=False).area.sum()
+    mg["share"] = mg.area / mg.groupby(["capri_region", "model_crop"]).area.transform("sum")
+    mg.drop(columns="area").to_csv(env / "fert_dist_crop_groups_2017.csv", index=False)
+    print(f"fert_dist_priors_2017.csv: {len(pri)} rows, {pri[pri.level == 'ru'].capri_region.nunique()} CAPRI regions, "
+          f"{pri[pri.level == 'nuts0'].capri_region.nunique()} countries' rows; accuracy min {pri.accuracy.min():.3g} "
+          f"max {pri.accuracy.max():.3g}; manure availability median {pri.excr_avail.median():.3f}")
+
+
+def per_ha_regions(per_ha: dict) -> set:
+    return {r for (r, _s, _g) in per_ha}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dump", type=Path, default=EXPORTS / "res_2_1730greendeal_refdefaulta.zip")
     ap.add_argument("--prifertdist", type=Path, default=EXPORTS / "priFertDist_1730defaulta.zip")
+    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's reference) or 2017 (the base year)")
+    ap.add_argument("--download", action="store_true", help="with --year 2017: read the raw set (else the kept extract)")
     a = ap.parse_args()
+    if a.year == 2017:
+        return main_bas(a.download)
+    if a.year != 2030:
+        raise SystemExit(f"--year {a.year}: 2030 or 2017 (the base year)")
     if a.dump.exists():
         src = extract(a.dump)
         SRC.parent.mkdir(parents=True, exist_ok=True)

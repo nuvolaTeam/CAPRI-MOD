@@ -36,6 +36,13 @@ The builder checks the identities above on both runs (every region with a UAAR):
 coefficients against CAPRI's regional items, and the balance identities.
 
     python tools/build/build_p_balance.py [--ref res_2_1730greendeal_refdefaulta.zip] [--ini res_..._inidefaulta.csv]
+
+At the base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md): the same
+coefficients from CAPREG's 2017 balance (DATA2 at "Y" of res_17<CC>, CAPRI's ex-post data; the regional PHOF items, UAAR,
+the crops' LEVL, PRET, PCRD), kept with --download as capri_data/sources/intermediate/capri_res/capreg2017_pbalance.parquet,
+checked with the same identities. Output: capri_data/2017/environment/p_balance_crop_coefs_2017.csv.
+
+    python tools/build/build_p_balance.py --year 2017 [--download]
 """
 from __future__ import annotations
 
@@ -114,22 +121,24 @@ def read(src: Path) -> dict:
     return d
 
 
-def check(d: dict, name: str, animals: bool) -> None:
-    """CAPRI's identities on the run's own data: the items from the coefficients and the balance."""
+def check(d: dict, name: str, animals: bool, per_ha: bool = False) -> None:
+    """CAPRI's identities on the run's own data: the items from the coefficients and the balance. per_ha: the balance
+    items are kg per ha of UAAR (CAPREG's DATA2), so the totals from the coefficients are divided by UAAR."""
     worst = defaultdict(float)
     n = nr = 0
     for reg, x in d.items():
-        if x.get(("UAAR", "LEVL"), 0.0) <= 0 or ("EXPPRD", "PHOF") not in x:
+        if x.get(("UAAR", "LEVL"), 0.0) <= 0 or ("EXPPRD", "PHOF") not in x or not _has_p(x):
             continue
         n += 1
         it = lambda k: x.get((k, "PHOF"), 0.0)
+        tot = 1.0 / x[("UAAR", "LEVL")] if per_ha else 1.0 / 1000.0
         calc = {
-            "EXPPRD": sum(x.get((c, "LEVL"), 0.0) * x.get((c, "PRET"), 0.0) for c in CROPS) / 1000.0,
-            "CRESID": sum(x.get((c, "LEVL"), 0.0) * x.get((c, "PCRD"), 0.0) for c in CROPS) / 1000.0,
+            "EXPPRD": sum(x.get((c, "LEVL"), 0.0) * x.get((c, "PRET"), 0.0) for c in CROPS) * tot,
+            "CRESID": sum(x.get((c, "LEVL"), 0.0) * x.get((c, "PCRD"), 0.0) for c in CROPS) * tot,
             "IMPORT": it("EXCRET") - it("MTRADE") + it("MINFER") + it("CRESID"),
             "SURTOT": it("EXCRET") - it("MTRADE") + it("MINFER") + it("CRESID") - it("EXPPRD"),
             "SURSOI": it("EXCRET") - it("MTRADE") + it("MINFER") + it("CRESID") - it("EXPPRD") - it("RUNANI"),
-            "MINFER": it("NETF"),
+            "MINFER": it("NETF") * (1000.0 * tot if per_ha else 1.0),
         }
         if animals:
             calc["EXCRET"] = sum(x.get((a, "LEVL"), 0.0) * x.get((a, "MANP"), 0.0) for a in ANIMALS) / 1000.0
@@ -141,16 +150,25 @@ def check(d: dict, name: str, animals: bool) -> None:
         for k, v in calc.items():
             worst[k] = max(worst[k], abs(v - it(k)) / max(1.0, abs(it(k))))
     print(f"{name}: {n} regions ({nr} with per-activity RUNANI); largest deviation of CAPRI's formula from its item "
-          "(relative, at least 1 kt): " + ", ".join(f"{k} {v:.1e}" for k, v in sorted(worst.items())))
+          f"(relative, at least 1 {'kg/ha' if per_ha else 'kt'}): " + ", ".join(f"{k} {v:.1e}" for k, v in sorted(worst.items())))
 
 
-def build(d: dict) -> int:
+def _has_p(x: dict) -> bool:
+    """The region holds crop P coefficients (CAPREG's NUTS1 aggregates and TUR hold crop levels without them)."""
+    return any(x.get((c, k), 0.0) != 0 for c in CROPS for k in ("PRET", "PCRD"))
+
+
+def build(d: dict, out: Path = None) -> int:
     rev = {c: mc for mc, cs in MODEL.items() for c in cs}
     rows = []
+    skipped = []
     for reg in sorted(d):
         x = d[reg]
         lev = {c: x.get((c, "LEVL"), 0.0) for c in CROPS if x.get((c, "LEVL"), 0.0) > 0}
         if not lev:
+            continue
+        if not _has_p(x):
+            skipped.append(reg)
             continue
         agg = {}
         for c, L in lev.items():
@@ -162,19 +180,57 @@ def build(d: dict) -> int:
         # (GRAE and GRAI on their own rows here too until 7 November 2026: the model's crops since)
         for mc, (L, pr, pc) in sorted(agg.items()):
             rows.append([reg, mc.lstrip("_"), f"{L:.10g}", f"{pr / L:.10g}", f"{pc / L:.10g}"])
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    with open(OUT, "w", newline="") as fh:
+    out = out or OUT
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["capri_region", "model_crop", "levl_kha", "pret_kg_ha", "pcrd_kg_ha"])
         w.writerows(rows)
+    if skipped:
+        print(f"{len(skipped)} regions with crop levels but no P coefficients left out: {' '.join(skipped)}")
     return len(rows)
+
+
+SRC_17 = SRC_DIR / "capreg2017_pbalance.parquet"
+
+
+def extract_2017() -> int:
+    """CAPREG's 2017 P balance rows (DATA2 at "Y" of res_17<CC>, the raw set; the regional items' PHOF, UAAR LEVL,
+    the crops' LEVL, PRET, PCRD) -> SRC_17 (region, col, row, value)."""
+    import tempfile
+    from huggingface_hub import snapshot_download
+    frames = []
+    with tempfile.TemporaryDirectory() as td:
+        d = Path(snapshot_download("nuvolaTeam/capri-mod-raw", repo_type="dataset", local_dir=td,
+                                   allow_patterns=["capri/results/capreg/res_17*/DATA2.parquet"]))
+        for f in sorted((d / "capri" / "results" / "capreg").glob("res_17*")):
+            t = pd.read_parquet(f / "DATA2.parquet")
+            t = t[(t.d4 == "Y") & (t.special.fillna("") == "") & (t.value != 0)]
+            keep = [_wanted(c, r, False) for c, r in zip(t.d2, t.d3)]
+            t = t[keep]
+            frames.append(pd.DataFrame({"region": t.d1.values, "col": t.d2.values, "row": t.d3.values,
+                                        "value": [repr(float(v)) for v in t.value]}))
+    write_source(pd.concat(frames, ignore_index=True), SRC_17, index=False)
+    return sum(len(f) for f in frames)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ref", type=Path, default=UP / "res_2_1730greendeal_refdefaulta.zip")
     ap.add_argument("--ini", type=Path, default=UP / "res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv")
+    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's reference) or 2017 (CAPREG's base year)")
+    ap.add_argument("--download", action="store_true", help="with --year 2017: read CAPREG's DATA2 from the raw set")
     a = ap.parse_args()
+    if a.year == 2017:
+        if a.download:
+            print(extract_2017(), "records ->", SRC_17.relative_to(ROOT))
+        d17 = read(SRC_17)
+        check(d17, "CAPREG 2017 (items per ha of UAAR)", animals=False, per_ha=True)
+        out = ROOT / "capri_data" / "2017" / "environment" / "p_balance_crop_coefs_2017.csv"
+        print(build(d17, out), "rows ->", out.relative_to(ROOT))
+        return
+    if a.year != 2030:
+        raise SystemExit(f"--year {a.year}: 2030 or 2017")
     if a.ref.exists():
         print(extract(a.ref, SRC_REF, animals=False), "records ->", SRC_REF.relative_to(ROOT))
     if a.ini.exists():

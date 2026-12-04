@@ -79,6 +79,63 @@ TRAJECTORY_INPUTS = ("scenarios/capri_ref_{SIMY}/growth.csv", "scenarios/capri_r
 BUILDER_ONLY = ("abatement/ammonia/capri_mann_days_{SIMY}.csv",)
 
 
+#: the inputs named with the year that a run of the base year's data set reads (KNOWN_ISSUES K252: measured on
+#: CAPRIModel.run("BASELINE") for DK000000 and IR010000, every reader logged, KB plans/year2040/
+#: Y1_YEAR_AS_PARAMETER_2026-12-04.md section 4); in a base-year run (capri_mod.data.inputs.base_year_run) each at the
+#: base year in the base year's folder, CAPRI's ex-post counterparts (KB plans/year2040/
+#: K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md)
+BASE_RUN_INPUTS = (
+    "market/eu_ms_balance_{SIMY}.csv", "market/market_prod_grof_{SIMY}.csv", "market/rmssup_prod_trd_{SIMY}.csv",
+    "market/welfare_base_{SIMY}.csv",
+    "environment/crop_nut_need_mult_fact_{SIMY}.csv", "environment/manure_pool_market_{SIMY}.csv",
+    "environment/manure_pool_calibration_{SIMY}.csv", "environment/fertiliser_substitution_{SIMY}.csv",
+    "environment/fert_dist_priors_{SIMY}.csv", "environment/fert_dist_crop_groups_{SIMY}.csv",
+    "environment/npk_crop_coefs_{SIMY}.csv", "environment/npk_region_{SIMY}.csv",
+    "environment/fert_dist_priors_npk_{SIMY}.csv", "environment/capri_crop_fertned_parts_{SIMY}.csv",
+    "environment/manure_npk_applied_share_{SIMY}.csv", "environment/capri_gnb_components_{SIMY}.csv",
+    "environment/capri_crop_n_coefs_{SIMY}.csv", "environment/manure_trade_{SIMY}.csv",
+    "environment/manure_housing_losses_{SIMY}.csv", "environment/manure_gas_shares_ref_{SIMY}.csv",
+    "environment/crop_residue_use_{SIMY}.csv", "environment/crop_residues_{SIMY}.csv",
+    "environment/carbon_dm_energy_{SIMY}.csv", "environment/manure_n_shares_{SIMY}.csv",
+    "environment/carbon_animals_{SIMY}.csv", "environment/wintercov_inishare_{SIMY}.csv", "environment/luc_{SIMY}.csv",
+    "environment/luc_priors_{SIMY}.csv", "environment/lulucf_biomass_jrc_{SIMY}.csv",
+    "environment/lulucf_cn_ratio_{SIMY}.csv", "environment/lulucf_crf_data_{SIMY}.csv",
+    "environment/lulucf_land_climzone_jrc_{SIMY}.csv", "environment/lulucf_organic_soil_ef_{SIMY}.csv",
+    "environment/lulucf_organic_soil_share_{SIMY}.csv", "environment/lulucf_soc_factor_jrc_{SIMY}.csv",
+    "environment/lulucf_soil_carbon_orig_{SIMY}.csv", "environment/p_balance_crop_coefs_{SIMY}.csv",
+    "policy/cap_ceilings_{SIMY}.csv", "policy/premium_scheme_shares_{SIMY}.csv",
+    "policy/premium_output_shares_{SIMY}.csv",
+)
+#: columns of the year in files of the base folder that a base-year run reads (the catch-crop share)
+BASE_RUN_COLUMNS = (("supply/cover_crops.csv", "catc_share_{SIMY}"),)
+
+
+def missing_base_run_inputs(root=None, base_year=None) -> List[str]:
+    """The inputs of BASE_RUN_INPUTS and BASE_RUN_COLUMNS missing at the base year (file paths, "file: column")."""
+    from capri_mod.data.inputs import REPO_DATA, default_base_year, sim_name, year_dir
+    root = Path(root) if root else REPO_DATA
+    by = int(base_year or default_base_year())
+    yd = year_dir(root, by, by)
+    miss = [str(yd / sim_name(f, by)) for f in BASE_RUN_INPUTS if not (yd / sim_name(f, by)).exists()]
+    for f, col in BASE_RUN_COLUMNS:
+        c = sim_name(col, by)
+        p = yd / f
+        if not p.exists() or c not in p.open().readline().strip().split(","):
+            miss.append(f"{p}: column {c}")
+    return miss
+
+
+def check_base_run_inputs(root=None, base_year=None) -> None:
+    """Stop a base-year run (capri_mod.data.inputs.base_year_run) whose base-year inputs are not all there, naming
+    them (no input of another year is taken in their place)."""
+    miss = missing_base_run_inputs(root, base_year)
+    if miss:
+        head = "\n  ".join(miss[:40])
+        more = f"\n  ... and {len(miss) - 40} more" if len(miss) > 40 else ""
+        raise FileNotFoundError(f"base-year run: {len(miss)} of the base year's own inputs are missing (KNOWN_ISSUES "
+                                f"K252; their builders take --year <base year>):\n  {head}{more}")
+
+
 def missing_sim_year_inputs(year: int, root=None, base_year=None, baseline=None, trajectory: bool = True) -> List[Path]:
     """The inputs of SIM_YEAR_INPUTS (and TRAJECTORY_INPUTS with trajectory) missing for `year`."""
     from capri_mod.data.inputs import REPO_DATA, sim_name, year_dir
