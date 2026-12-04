@@ -300,16 +300,15 @@ def _casadi_openblas():
 
 @contextlib.contextmanager
 def casadi_blas_threads(n: int):
-    """CasADi's OpenBLAS at n threads inside the block (market.ipopt_blas_threads: the market's IPOPT solves with
+    """CasADi's OpenBLAS at n threads (0: every core of the process; else capped at them) inside the block
+    (market.ipopt_blas_threads: the market's IPOPT solves with
     CasADi's MUMPS, whose only threads are its BLAS's), its threads before restored after. The process runs its
     regional passes' workers with one BLAS thread each (OPENBLAS_NUM_THREADS=1); the market solves in the starting
     process with no workers alive, so the threads are free then. OpenBLAS's pthreads pool shuts down at a fork
     (its pthread_atfork handler), and the count is back at its value before the next pass forks. n = 1, or no CasADi
     OpenBLAS in the process: nothing changes. Not for an IPOPT library of its own (supply.nlp_ipopt_library: its
     BLAS is inside it, its threads supply.nlp_omp_threads, for_market)."""
-    n = int(n)
-    if n < 1:
-        raise ValueError(f"market.ipopt_blas_threads: {n} (at least 1)")
+    n = _threads_of("market.ipopt_blas_threads", n)
     lib = _casadi_openblas() if n > 1 else None
     if lib is None:
         yield
@@ -320,6 +319,71 @@ def casadi_blas_threads(n: int):
         yield
     finally:
         lib.openblas_set_num_threads(prev)
+
+
+def cores() -> int:
+    """The cores this process may run on (its CPU affinity; os.cpu_count where the platform has none): the cap of the
+    market's thread settings (market.ipopt_blas_threads, market.mkl_threads)."""
+    try:
+        return max(1, len(os.sched_getaffinity(0)))
+    except (AttributeError, OSError):
+        return max(1, int(os.cpu_count() or 1))
+
+
+def _threads_of(name: str, n) -> int:
+    """A market thread setting's count: 0 = every core of the process (the default since 4 December 2026, the project
+    lead: "all the cores"), else n capped at the cores; below 0 an error."""
+    n = int(n)
+    if n < 0:
+        raise ValueError(f"{name}: {n} (0 for every core, or a count of at least 1)")
+    return cores() if n == 0 else min(n, cores())
+
+
+_MKL = None                  # MKL's thread setters in the process (ctypes), loaded lazily; [] where none is mapped
+
+
+def _mkl_setters() -> list:
+    """MKL's C service function MKL_Set_Num_Threads_Local of each MKL interface mapped in the process: pypardiso's
+    libmkl_rt (market.newton_linear_solver "pardiso") and the LP64 interface an IPOPT built against MKL links
+    (libmkl_intel_lp64, supply.nlp_ipopt_library with the linear solver "pardisomkl",
+    tools/solvers/build_ipopt_pardiso_mkl.py). None is loaded here; the list is kept once one is found. The lower-case
+    mkl_set_num_threads_local these libraries also export is the Fortran interface (its argument by reference)."""
+    global _MKL
+    if _MKL:
+        return _MKL
+    out = []
+    for f in _mapped():
+        b = os.path.basename(f)
+        if not (b.startswith("libmkl_rt.so") or b.startswith("libmkl_intel_lp64.so")):
+            continue
+        try:
+            fn = ctypes.CDLL(f).MKL_Set_Num_Threads_Local
+        except (OSError, AttributeError):
+            continue
+        fn.restype, fn.argtypes = ctypes.c_int, [ctypes.c_int]
+        out.append(fn)
+    _MKL = out
+    return out
+
+
+@contextlib.contextmanager
+def mkl_threads(n: int):
+    """MKL's threads at n (0: every core of the process; else capped at them) for the calling thread inside the block, its setting before
+    restored after (market.mkl_threads: the market's PARDISO solves, the chain's Newton through pypardiso and IPOPT's
+    "pardisomkl"). The run starts with MKL_NUM_THREADS=1 so that the regional workers run one thread each
+    (capri_mod/__init__.py THREAD_LIMITS); MKL ranks its own setting above OpenMP's, so supply.nlp_omp_threads does not
+    reach it. The market solves in the starting process with no worker alive (the rule of 2 December 2026: worker
+    processes and threads are not used together), and MKL_Set_Num_Threads_Local acts on the calling thread only:
+    the count is back at the run's before the next pass forks. n = 1, or no MKL in the process: nothing changes. Call
+    it after the library is loaded (pypardiso imported, the IPOPT library loaded)."""
+    n = _threads_of("market.mkl_threads", n)
+    setters = _mkl_setters() if n > 1 else []
+    prev = [fn(n) for fn in setters]
+    try:
+        yield
+    finally:
+        for fn, p in reversed(list(zip(setters, prev))):    # in reverse: two interfaces may share MKL's state
+            fn(p)
 
 
 def for_worker() -> None:

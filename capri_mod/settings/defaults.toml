@@ -809,9 +809,19 @@ ipopt_hessian = "limited-memory"
 # BLAS threads of the market system's IPOPT solves with CasADi's MUMPS (capri_mod/utils/ipopt_library.py
 # casadi_blas_threads; the project lead, 2 December 2026, for the whole-market IPOPT as a check): CasADi's MUMPS is
 # sequential and its BLAS threads are its only ones; the regional workers keep one each, the market solves when none is
-# alive. 1 as before; the cloud benchmark of 1 December 2026 (job d, wheat +5%, 59 iterations): 394.0 s at 1 thread,
-# 267.3 at 2, 208.9 at 4. Not CAPRI's (CAPRI solves its market with CONOPT in GAMS)
-ipopt_blas_threads = 1
+# alive. 0 = every core of the process (ipopt_library.cores), a count capped at them; 0 since 4 December 2026 (the
+# project lead: threads on the market's MUMPS and PARDISO runs, "all the cores"; 1 until then); the cloud benchmark of
+# 1 December 2026 (job d, wheat +5%, 59 iterations): 394.0 s at 1 thread, 267.3 at 2, 208.9 at 4 (more not measured).
+# Not CAPRI's (CAPRI solves its market with CONOPT in GAMS)
+ipopt_blas_threads = 0
+# MKL's threads in the market's PARDISO solves (capri_mod/utils/ipopt_library.py mkl_threads): the chain's Newton
+# through pypardiso (newton_linear_solver "pardiso") and IPOPT's "pardisomkl" (ipopt_linear_solver, with the IPOPT built
+# against MKL). The run starts with MKL_NUM_THREADS=1 for the regional workers, which MKL ranks above OpenMP's count;
+# the market solves with no worker alive, so its threads are set for the solve and given back after (the project
+# lead, 4 December 2026: threads on the market's MUMPS and PARDISO runs, "all the cores"; job l's chain solved on one
+# thread). 0 = every core of the process, a count capped at them. Not CAPRI's (CAPRI solves its market with CONOPT in
+# GAMS)
+mkl_threads = 0
 # Uno's preset for the market system's method "uno" (the solver battery; filtersqp: an active-set filter SQP, BQPD for
 # its QP subproblems; ipopt: Uno's interior point)
 uno_preset = "filtersqp"

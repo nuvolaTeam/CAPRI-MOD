@@ -772,6 +772,11 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   elasticity file's GL terms on CAPRI's ex-post point (DATA_CAL "BAS"), the commitments re-fitted at the start as
   CAPRI's ex-post simulation does (gl_demand_*_2017.csv, tools/build/build_gl_demand.py --year 2017); the 2030 files
   moved to the baseline's folder as gl_demand_*_2030.csv, byte-identical. The 2030 runs are unchanged.
+- **Threads in the market's solves (4 December 2026; the project lead: "all the cores"):** market.ipopt_blas_threads
+  (MUMPS's BLAS in the market's IPOPT solves) and the new market.mkl_threads (MKL's PARDISO in the chain's Newton and
+  IPOPT's pardisomkl) default to 0, every core of the process, a count capped at them; set for the market's solve and
+  given back after, so the regional workers keep one thread each. Until then MUMPS's BLAS ran on 1 thread and PARDISO on
+  the run's MKL_NUM_THREADS=1 (job l's chain).
 - **The base year's market terms from CAPRI's 2030 calibration (4 December 2026; the project lead's choice (b)):**
   CAPRI's ex-post run reads the "1717" elasticity file, a copy of the installation's last baseline calibration (2050's
   on the project lead's), so its base-year results depend on that history; the model's base-year inputs take CAPRI's
