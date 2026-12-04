@@ -26,6 +26,8 @@ class PhosphorusBlock:
         """Manure P2O5 applied in the region per unit excreted at CAPRI's 2030 reference, 1 - MTRADE / EXCRET (the
         fertilisation block's ManureNPK_ for P, SupplyModel._npk_applied_ratio: capri_mod/fert/npk.manure_applied_share,
         tools/build/build_npk_balance_2030.py)."""
+        from capri_mod.environmental.nitrogen import _year_caches
+        _year_caches(type(self))
         c = getattr(type(self), "_P_APPL", None)
         if c is None:
             from capri_mod.fert.npk import manure_applied_share

@@ -11,6 +11,18 @@ from capri_mod.fert.npk import endo_slope as _endo_slope
 from capri_mod.fert.inner_fert_dist import SOURCES as _FERT_SOURCES   # CAPRI's nutrient sources, one definition
 
 
+def _year_caches(cls) -> None:
+    """The class-level caches of the simulation year's tables (CAPRI's N balance items, crop N, mineral N of the
+    year) emptied when the run's simulation year differs from theirs (projection.sim_year; one year per run, but a
+    process can hold runs of two years, e.g. the tests)."""
+    from capri_mod.data.inputs import sim_year
+    sy = sim_year()
+    if getattr(cls, "_CACHE_SIMY", None) != sy:
+        for n in ("_GNB_TOT", "_MIN30", "_CROP_N", "_P_APPL"):
+            setattr(cls, n, None)
+        cls._CACHE_SIMY = sy
+
+
 class NitrogenBlock:
     def set_manure_trade(self, on: bool) -> None:
         """CAPRI's manure trade on or off for the run (CAPRIModel; the base trade shares count only when on)."""
@@ -78,6 +90,7 @@ class NitrogenBlock:
     def _gnb_row(self, region):
         """CAPRI's 2030 balance items for the CAPRI region of a model region (national where the
         region is not separate in CAPRI), from capri_gnb_components_2030.csv, or {}."""
+        _year_caches(type(self))
         g = getattr(type(self), "_GNB_TOT", None)
         if g is None:
             g = _inputs.current().csv(_sim_name("capri_gnb_components_{SIMY}.csv"), "environment").pivot_table(
@@ -142,6 +155,7 @@ class NitrogenBlock:
     @classmethod
     def _mineral_y(cls):
         """{CAPRI region: {model crop: kg mineral N per ha}} of CAPRI's 2030 reference (npk_crop_coefs_2030.csv, N)."""
+        _year_caches(cls)
         if getattr(cls, "_MIN30", None) is None:
             t = _inputs.current().csv(_sim_name("npk_crop_coefs_{SIMY}.csv"), "environment")
             t = t[t["nutrient"] == "N"]
@@ -157,6 +171,7 @@ class NitrogenBlock:
         simulation data (fertned.gms, fertpar.gms; K191), residues CAPRI's 2030 MANN less deposition (K163), removal and
         residues scaled so the region's totals equal CAPRI's EXPPRD and CRESID."""
         cls = type(self)
+        _year_caches(cls)
         if cls._CROP_N is None:
             inp = _inputs.current()
             cls._CROP_N = {}

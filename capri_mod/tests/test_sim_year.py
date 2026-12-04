@@ -46,7 +46,7 @@ def test_every_input_of_the_year_is_there_at_2030_and_listed():
     code = subprocess.run(["git", "grep", "-h", "-o", "-E", r"[\"'][A-Za-z_./-]*\{SIMY\}[A-Za-z_./-]*[\"']", "--",
                            "capri_mod", ":!capri_mod/tests"], capture_output=True, text=True, cwd=ROOT).stdout
     names = {n[1:-1] for n in code.split()}
-    listed = {f.split("/")[-1] for f in SIM_YEAR_INPUTS} | {f.split("/")[-1] for f in TRAJECTORY_INPUTS}
+    listed = {f.split("/")[-1] for f in SIM_YEAR_INPUTS + TRAJECTORY_INPUTS + BUILDER_ONLY}
     unlisted = sorted(n for n in names - NOT_FILES if n.split("/")[-1] not in listed)
     assert not unlisted, unlisted
     assert len(names) > 80                                          # the scan finds the code's names

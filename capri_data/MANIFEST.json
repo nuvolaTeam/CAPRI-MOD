@@ -1365,7 +1365,8 @@
    "columns": 6,
    "units": "to be established (value_units: open)",
    "read_by_model": [
-    "capri_mod/feed/ration.py"
+    "capri_mod/feed/ration.py",
+    "capri_mod/projection/projection_module.py"
    ],
    "origin": {
     "nature": "capri",
@@ -3696,6 +3697,7 @@
    "columns": 10,
    "units": "to be established (value_units: open)",
    "read_by_model": [
+    "capri_mod/coupling/result_tables.py",
     "capri_mod/data/loaders.py"
    ],
    "origin": {
@@ -4195,6 +4197,7 @@
    "columns": 5,
    "units": "U_EuPerHa",
    "read_by_model": [
+    "capri_mod/coupling/result_tables.py",
     "capri_mod/data/loaders.py"
    ],
    "origin": {
@@ -4400,9 +4403,6 @@
    "rows": 22320,
    "columns": 13,
    "units": "U_1000t, U_kgperha, U_ratio",
-   "read_by_model": [
-    "capri_mod/fert/npk.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_capri_crop_n_coefs"
@@ -4414,10 +4414,6 @@
    "rows": 8388,
    "columns": 11,
    "units": "U_kgperha, U_ratio",
-   "read_by_model": [
-    "capri_mod/environmental/nitrogen.py",
-    "capri_mod/supply/nlp.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_capri_crop_n_coefs"
@@ -4429,9 +4425,6 @@
    "rows": 4336,
    "columns": 3,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/environmental/nitrogen.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_capri_gnb_components"
@@ -4446,9 +4439,6 @@
    "rows": 10447,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/environmental/carbon_report.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_carbon_balance (not in the trace yet)"
@@ -4464,9 +4454,6 @@
    "rows": 2357,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/environmental/carbon_balance.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_carbon_balance (not in the trace yet)"
@@ -4479,9 +4466,6 @@
    "rows": 250,
    "columns": 3,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/supply/regional_supply/tables.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_overfert_factors"
@@ -4493,9 +4477,6 @@
    "rows": 40,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_crop_residue_use_2030"
@@ -4510,10 +4491,6 @@
    "rows": 5038,
    "columns": 5,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/environmental/carbon_balance.py",
-    "capri_mod/environmental/carbon_report.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_carbon_balance (not in the trace yet)"
@@ -4529,9 +4506,6 @@
    "rows": 47929,
    "columns": 7,
    "units": "U_McalPerKgDM, U_ratio",
-   "read_by_model": [
-    "capri_mod/environmental/ghg.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_enteric_feed_factors_2030 (not in the trace yet)"
@@ -4547,11 +4521,6 @@
    "rows": 8015,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py",
-    "capri_mod/fert/inner_fert_dist.py",
-    "capri_mod/fert/npk.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_fert_dist_priors"
@@ -4567,10 +4536,6 @@
    "rows": 4094,
    "columns": 11,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py",
-    "capri_mod/fert/inner_fert_dist.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_fert_dist_priors"
@@ -4583,9 +4548,6 @@
    "rows": 12282,
    "columns": 10,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/fert/npk.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_npk_balance_2030"
@@ -4600,10 +4562,6 @@
    "rows": 250,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py",
-    "capri_mod/supply/fertilisation.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_n_deposition_substitution"
@@ -4619,9 +4577,6 @@
    "rows": 6703,
    "columns": 3,
    "units": "U_Per1000ha",
-   "read_by_model": [
-    "capri_mod/supply/nlp.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_leaching_row_2030 (not in the trace yet)"
@@ -4654,9 +4609,6 @@
    "rows": 250,
    "columns": 12,
    "units": "U_kgperhd",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_livestock_manure_2030"
@@ -4689,9 +4641,6 @@
    "rows": 250,
    "columns": 12,
    "units": "U_kgperhd",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_livestock_n_export_2030 (not in the trace yet)"
@@ -4704,10 +4653,6 @@
    "rows": 16200,
    "columns": 3,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/environmental/luc.py",
-    "capri_mod/environmental/lulucf.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_luc_2030"
@@ -4722,9 +4667,6 @@
    "rows": 9000,
    "columns": 4,
    "units": "U_1000ha",
-   "read_by_model": [
-    "capri_mod/environmental/luc.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_luc_priors_2030 (not in the trace yet)"
@@ -4740,9 +4682,6 @@
    "rows": 21650,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/environmental/lulucf.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_lulucf_parameters (not in the trace yet)"
@@ -4758,9 +4697,6 @@
    "rows": 316,
    "columns": 2,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/environmental/lulucf.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_lulucf_parameters (not in the trace yet)"
@@ -4776,9 +4712,6 @@
    "rows": 62525,
    "columns": 5,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/environmental/lulucf.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_lulucf_parameters (not in the trace yet)"
@@ -4794,9 +4727,6 @@
    "rows": 13739,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/environmental/lulucf.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_lulucf_parameters (not in the trace yet)"
@@ -4812,9 +4742,6 @@
    "rows": 76,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/environmental/lulucf.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_lulucf_parameters (not in the trace yet)"
@@ -4830,9 +4757,6 @@
    "rows": 424,
    "columns": 3,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/environmental/lulucf.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_lulucf_parameters (not in the trace yet)"
@@ -4848,9 +4772,6 @@
    "rows": 25434,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/environmental/lulucf.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_lulucf_parameters (not in the trace yet)"
@@ -4866,9 +4787,6 @@
    "rows": 17470,
    "columns": 5,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/environmental/lulucf.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_lulucf_parameters (not in the trace yet)"
@@ -4881,9 +4799,6 @@
    "rows": 2746,
    "columns": 15,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_manure_gas_shares_ref_2030"
@@ -4895,9 +4810,6 @@
    "rows": 2746,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_manure_losses"
@@ -4912,9 +4824,6 @@
    "rows": 11095,
    "columns": 5,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/environmental/carbon_balance.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_carbon_balance (not in the trace yet)"
@@ -4927,9 +4836,6 @@
    "rows": 819,
    "columns": 5,
    "units": "U_1000t, U_ratio",
-   "read_by_model": [
-    "capri_mod/fert/npk.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_npk_balance_2030"
@@ -4944,9 +4850,6 @@
    "rows": 3006,
    "columns": 5,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/coupling/manure.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_manure_pool_calibration"
@@ -4962,10 +4865,6 @@
    "rows": 750,
    "columns": 16,
    "units": "U_1000EuPerTon, U_1000EuPerTonPerTon, U_1000t, U_1000tPerEuPerTon, U_EuPerTon, U_Ton, U_TonPer1000EuPerTon",
-   "read_by_model": [
-    "capri_mod/coupling/manure.py",
-    "capri_mod/supply/regional_supply/tables.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_manure_pool_market"
@@ -4981,9 +4880,6 @@
    "rows": 250,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_manure_trade_base"
@@ -4996,10 +4892,6 @@
    "rows": 23511,
    "columns": 9,
    "units": "U_ratio",
-   "read_by_model": [
-    "capri_mod/environmental/nitrogen.py",
-    "capri_mod/fert/npk.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_npk_balance_2030"
@@ -5011,9 +4903,6 @@
    "rows": 810,
    "columns": 15,
    "units": "U_EuPerTon",
-   "read_by_model": [
-    "capri_mod/fert/npk.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_npk_balance_2030"
@@ -5028,9 +4917,6 @@
    "rows": 7837,
    "columns": 5,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/environmental/p_balance.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_p_balance"
@@ -5049,9 +4935,6 @@
    "rows": 250,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/environmental/carbon_report.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_carbon_balance (not in the trace yet)"
@@ -5064,9 +4947,6 @@
    "rows": 6,
    "columns": 2,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/supply/regional_supply/regional_model.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_feed_bulks"
@@ -5097,9 +4977,6 @@
    "rows": 861,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/projection/prices.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_fodder_value_2030"
@@ -5111,9 +4988,6 @@
    "rows": 707,
    "columns": 7,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/projection/prices.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_milk_for_feeding_2030"
@@ -5125,9 +4999,6 @@
    "rows": 1382,
    "columns": 6,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/projection/prices.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_straw_balance_2030"
@@ -5143,7 +5014,6 @@
    "columns": 9,
    "units": "to be established (value_units: open)",
    "read_by_model": [
-    "capri_mod/data/loaders.py",
     "capri_mod/market/bilateral_solve.py",
     "capri_mod/market/calibration.py"
    ],
@@ -5163,7 +5033,6 @@
    "columns": 4,
    "units": "to be established (value_units: open)",
    "read_by_model": [
-    "capri_mod/data/loaders.py",
     "capri_mod/market/bilateral_solve.py",
     "capri_mod/market/calibration.py"
    ],
@@ -5183,7 +5052,6 @@
    "columns": 11,
    "units": "U_1000t, U_EuPerTon, U_percent",
    "read_by_model": [
-    "capri_mod/data/loaders.py",
     "capri_mod/market/bilateral_solve.py"
    ],
    "origin": {
@@ -5220,7 +5088,6 @@
    "columns": 13,
    "units": "to be established (value_units: open)",
    "read_by_model": [
-    "capri_mod/data/loaders.py",
     "capri_mod/market/biofuel.py"
    ],
    "origin": {
@@ -5239,7 +5106,6 @@
    "columns": 31,
    "units": "to be established (value_units: open)",
    "read_by_model": [
-    "capri_mod/data/loaders.py",
     "capri_mod/market/biofuel.py"
    ],
    "origin": {
@@ -5258,7 +5124,6 @@
    "columns": 4,
    "units": "to be established (value_units: open)",
    "read_by_model": [
-    "capri_mod/data/loaders.py",
     "capri_mod/market/biofuel.py"
    ],
    "origin": {
@@ -5310,7 +5175,6 @@
    "columns": 9,
    "units": "to be established (value_units: open)",
    "read_by_model": [
-    "capri_mod/data/loaders.py",
     "capri_mod/market/processing.py"
    ],
    "origin": {
@@ -5327,10 +5191,6 @@
    "rows": 3941,
    "columns": 9,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/market/inputs.py",
-    "capri_mod/market/market_module.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_eu_ms_balance"
@@ -5346,12 +5206,6 @@
    "rows": 799,
    "columns": 5,
    "units": "U_1000t, U_ratio",
-   "read_by_model": [
-    "capri_mod/coupling/bridge.py",
-    "capri_mod/data/loaders.py",
-    "capri_mod/market/calibration.py",
-    "capri_mod/market/market_module.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_market_prod_grof_2030"
@@ -5382,10 +5236,6 @@
    "rows": 1999,
    "columns": 4,
    "units": "U_1000t",
-   "read_by_model": [
-    "capri_mod/market/inputs.py",
-    "capri_mod/market/supply_fixings.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_rmssup_prod_trd_2030"
@@ -5400,10 +5250,6 @@
    "rows": 346,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/market/inputs.py",
-    "capri_mod/market/welfare.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_welfare_base"
@@ -5419,9 +5265,6 @@
    "rows": 289,
    "columns": 8,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_cap_ceilings_2030"
@@ -5437,9 +5280,6 @@
    "rows": 10528,
    "columns": 9,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_cap_ceilings_2030 (not in the trace yet)"
@@ -5455,9 +5295,6 @@
    "rows": 10211,
    "columns": 8,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_cap_ceilings_2030"
@@ -5474,9 +5311,6 @@
    "rows": 56761,
    "columns": 4,
    "units": "U_EuPerHa",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_input_coefs_2030 (not in the trace yet)"
@@ -5493,9 +5327,6 @@
    "rows": 9673,
    "columns": 13,
    "units": "U_1000ha, U_EuPerHa, U_ratio",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_input_coefs_2030"
@@ -5512,9 +5343,6 @@
    "rows": 10500,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_land_market:year_2030"
@@ -5527,9 +5355,6 @@
    "rows": 250,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_land_market:year_2030"
@@ -5564,9 +5389,6 @@
    "rows": 17559,
    "columns": 4,
    "units": "U_EuPerHd",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_livestock_input_cost (not in the trace yet)"
@@ -5583,9 +5405,6 @@
    "rows": 250,
    "columns": 15,
    "units": "U_TonPerHd",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_livestock_output_2030 (not in the trace yet)"
@@ -5621,9 +5440,6 @@
    "rows": 119,
    "columns": 3,
    "units": "U_1000ha, U_ValueUnitPerHa",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_necr_2030 (not in the trace yet)"
@@ -5639,9 +5455,6 @@
    "rows": 12869,
    "columns": 9,
    "units": "U_1unit, U_EuPerHa",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_pesticide_calibration_2030 (not in the trace yet)"
@@ -5657,9 +5470,6 @@
    "rows": 68560,
    "columns": 20,
    "units": "U_1unit, U_EuPerKg, U_haPerKg, U_kgperha, U_ratio",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_pesticide_calibration_2030 (not in the trace yet)"
@@ -5675,9 +5485,6 @@
    "rows": 6380,
    "columns": 5,
    "units": "U_1000ha, U_EuPerHa",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_plant_protection_capri_step_2030"
@@ -5694,9 +5501,6 @@
    "rows": 44520,
    "columns": 7,
    "units": "U_1000ha, U_EuPerHa",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_pmp_capri_2030:"
@@ -5718,9 +5522,6 @@
    "rows": 2723,
    "columns": 6,
    "units": "U_EuPerHd, U_ratio",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_animal_pmp_capri_2030:"
@@ -5740,9 +5541,6 @@
    "rows": 2723,
    "columns": 6,
    "units": "U_EuPerHd, U_ratio",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_animal_pmp_capri_2030:splits"
@@ -5762,9 +5560,6 @@
    "rows": 2729,
    "columns": 5,
    "units": "U_1000hd",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_cattle_member_pmp_2030 (not in the trace yet)"
@@ -5781,9 +5576,6 @@
    "rows": 5417,
    "columns": 7,
    "units": "U_1000ha, U_EuPerHa",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_pmp_capri_2030:"
@@ -5803,9 +5595,6 @@
    "rows": 44520,
    "columns": 7,
    "units": "U_1000ha, U_EuPerHa",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_pmp_capri_2030:techn_recipe_2030_quad_techn.csv_year_2030_out_pmp_recipe_2030.csv"
@@ -5825,9 +5614,6 @@
    "rows": 2723,
    "columns": 6,
    "units": "U_EuPerHd, U_ratio",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_animal_pmp_capri_2030:techn_recipe_2030_quad_techn.csv_year_2030_out_pmp_recipe_2030_animals.csv"
@@ -5844,9 +5630,6 @@
    "rows": 2723,
    "columns": 6,
    "units": "U_EuPerHd, U_ratio",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_animal_pmp_capri_2030:techn_recipe_2030_quad_techn.csv_year_2030_splits_out_pmp_recipe_2030_animals_me"
@@ -5863,9 +5646,6 @@
    "rows": 92,
    "columns": 9,
    "units": "U_EuPerTon, U_ratio",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_price_transmission_2030"
@@ -5882,9 +5662,6 @@
    "rows": 5417,
    "columns": 12,
    "units": "U_EuPerHa, U_ratio",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_techn_mix_2030"
@@ -5905,7 +5682,6 @@
    "columns": 4,
    "units": "to be established (value_units: open)",
    "read_by_model": [
-    "capri_mod/data/loaders.py",
     "capri_mod/supply/regional_supply/tables.py"
    ],
    "origin": {
@@ -5924,9 +5700,6 @@
    "rows": 3734,
    "columns": 5,
    "units": "U_HdPerHd",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_young_animals_2030"
@@ -5944,7 +5717,6 @@
    "columns": 4,
    "units": "to be established (value_units: open)",
    "read_by_model": [
-    "capri_mod/data/loaders.py",
     "capri_mod/supply/regional_supply/tables.py"
    ],
    "origin": {
@@ -5963,9 +5735,6 @@
    "rows": 4733,
    "columns": 5,
    "units": "U_HdPerHd",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_young_animals_2030"
@@ -5978,9 +5747,6 @@
    "rows": 250,
    "columns": 81,
    "units": "U_EuPerHa",
-   "read_by_model": [
-    "capri_mod/projection/prices.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_price_trajectory_2030"
@@ -5992,9 +5758,6 @@
    "rows": 250,
    "columns": 12,
    "units": "U_EuPerHd",
-   "read_by_model": [
-    "capri_mod/projection/prices.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_price_trajectory_2030 (not in the trace yet)"
@@ -6006,9 +5769,6 @@
    "rows": 250,
    "columns": 12,
    "units": "U_ratio",
-   "read_by_model": [
-    "capri_mod/projection/prices.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_price_trajectory_2030"
@@ -6021,8 +5781,7 @@
    "columns": 6,
    "units": "to be established (value_units: open)",
    "read_by_model": [
-    "capri_mod/data/inputs.py",
-    "capri_mod/projection/prices.py"
+    "capri_mod/data/inputs.py"
    ],
    "origin": {
     "nature": "capri",
@@ -6085,9 +5844,6 @@
    "rows": 49601,
    "columns": 6,
    "units": "U_ratio",
-   "read_by_model": [
-    "capri_mod/projection/projection_module.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_ration_trajectory_2030 (not in the trace yet)"
@@ -6099,9 +5855,6 @@
    "rows": 25026,
    "columns": 4,
    "units": "U_EuPerKg2PerHd",
-   "read_by_model": [
-    "capri_mod/projection/projection_module.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_feed_slope_members_2030 (not in the trace yet)"
@@ -11768,9 +11521,6 @@
    "rows": 250,
    "columns": 3,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_capri_baseline_surplus"
@@ -11787,6 +11537,7 @@
    "columns": 4,
    "units": "to be established (value_units: open)",
    "read_by_model": [
+    "capri_mod/data/sim_year_inputs.py",
     "capri_mod/projection/scenario_io.py"
    ],
    "origin": {
@@ -11805,6 +11556,7 @@
    "columns": 5,
    "units": "to be established (value_units: open)",
    "read_by_model": [
+    "capri_mod/data/sim_year_inputs.py",
     "capri_mod/projection/scenario_io.py"
    ],
    "origin": {
@@ -11830,6 +11582,7 @@
    "columns": 4,
    "units": "to be established (value_units: open)",
    "read_by_model": [
+    "capri_mod/data/sim_year_inputs.py",
     "capri_mod/projection/scenario_io.py"
    ],
    "origin": {
@@ -11848,6 +11601,7 @@
    "columns": 5,
    "units": "to be established (value_units: open)",
    "read_by_model": [
+    "capri_mod/data/sim_year_inputs.py",
     "capri_mod/projection/scenario_io.py"
    ],
    "origin": {
