@@ -83,10 +83,10 @@ class CalibrationMixin(MarketStateMixin):
                 self.par.base_production.at[r, c] = p_
                 self.par.base_consumption.at[r, c] = u_ if u_ > 0 else p_
         # RAW MILK outside the EU where a region has a dairy block: CAPRI's market data, the milk delivered to the
-        # dairies (DATA(RM, "PROD", "MILK", "CAL"), the block's own raw milk, dairy_world_processing.csv), as supply and
-        # use alike (raw milk is not traded; the dairies take the delivery). FAO_agg's production also counts the milk
-        # used on farms and drunk fresh: Turkey 20,173 kt against CAPRI's 13,145 (KNOWN_ISSUES K150). Norway's raw milk
-        # is its supply models' (sup_milk0).
+        # dairies (DATA(RM, "PROD", "MILK", "CAL"), the block's own raw milk, dairy_world_processing_<year>.csv), as
+        # supply and use alike (raw milk is not traded; the dairies take the delivery). FAO_agg's production also
+        # counts the milk used on farms and drunk fresh: Turkey 20,173 kt against CAPRI's 13,145 (KNOWN_ISSUES K150).
+        # Norway's raw milk is its supply models' (sup_milk0).
         if "MILK" in comms:
             for r, prm in (self._dairy_world_params() or {}).items():
                 if r in regions and r not in self.EU and r not in getattr(self, "SUP", ()):

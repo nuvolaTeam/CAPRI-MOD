@@ -96,9 +96,9 @@ def test_norway_market_data_are_capris_no000000():
     assert (tq.importer == "NO000000").sum() == 5
     gl = pd.read_csv(_mkt("gl_demand_regions_2030.csv"))
     assert gl.loc[gl.rms == "NO000000", "model_region"].tolist() == ["NO000000"]
-    assert "NO000000" in set(pd.read_csv(MKT / "processing_nq_base.csv").query("rms == 'NO000000'").model_region)
-    assert "NO000000" not in set(pd.read_csv(MKT / "dairy_processing.csv").ms)
-    wp = pd.read_csv(MKT / "dairy_world_processing.csv")
+    assert "NO000000" in set(pd.read_csv(_mkt("processing_nq_base_2030.csv")).query("rms == 'NO000000'").model_region)
+    assert "NO000000" not in set(pd.read_csv(_mkt("dairy_processing_2030.csv")).ms)
+    wp = pd.read_csv(_mkt("dairy_world_processing_2030.csv"))
     assert set(wp.loc[wp.rms == "NO000000", "trade_region"]) == {"NO000000"}
     from capri_mod.data.nested_tables import read_feed_demand
     fd = read_feed_demand(MKT / "feed_demand_nonEU.csv")

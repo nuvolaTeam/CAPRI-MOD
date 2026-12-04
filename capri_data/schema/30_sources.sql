@@ -1656,6 +1656,18 @@ COMMENT ON TABLE src_dairy_dataout_2030 IS 'CAPRI''s dairy market items (PROD, P
 INSERT INTO value_units VALUES
   ('src_dairy_dataout_2030', 'value', NULL, 'open', 'dairy_dataout_2030.value: unit to be established');
 
+-- file: capri_data/sources/raw/capri/results/market_base_1717/dairy_dataout_2017.parquet
+CREATE TABLE src_dairy_dataout_2017 (
+    region VARCHAR NOT NULL,
+    "item" VARCHAR NOT NULL,
+    product VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, "item", product)
+);
+COMMENT ON TABLE src_dairy_dataout_2017 IS 'CAPRI''s dairy market items (PROD, PROC, GROF, HCOM, PPRI, FATS, PROT, ...) per member state and ''EU'' and dairy product, from market_base_1717 dataOut (CAPRI''s ex-post market solution at Data_CAL BAS), 2017 (tools/build/build_dairy_processing.py --year 2017; KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('src_dairy_dataout_2017', 'value', NULL, 'open', 'dairy_dataout_2017.value: unit to be established');
+
 -- file: capri_data/sources/raw/capri/results/elas_2_1730defaulta/supply_elas_2030.parquet
 CREATE TABLE src_supply_elas_2030 (
     region VARCHAR NOT NULL,
@@ -1692,6 +1704,18 @@ CREATE TABLE src_dairy_world_dataout_2030 (
 COMMENT ON TABLE src_dairy_world_dataout_2030 IS 'CAPRI''s dairy market items (PROD, PROC, FATS, PROT, PPRI, HCON, FEED, Imports_noIntra, Exports_noIntra) per market region and dairy product, from markmarket_greendeal_1730et_base_1717 dataOut, 2030 (tools/build/build_dairy_world_blocks.py).';
 INSERT INTO value_units VALUES
   ('src_dairy_world_dataout_2030', 'value', NULL, 'open', 'dairy_world_dataout_2030.value: unit to be established');
+
+-- file: capri_data/sources/raw/capri/results/market_base_1717/dairy_world_dataout_2017.parquet
+CREATE TABLE src_dairy_world_dataout_2017 (
+    region VARCHAR NOT NULL,
+    "item" VARCHAR NOT NULL,
+    product VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, "item", product)
+);
+COMMENT ON TABLE src_dairy_world_dataout_2017 IS 'CAPRI''s dairy market items of the non-EU market regions, from market_base_1717 dataOut (CAPRI''s ex-post market solution at Data_CAL BAS), 2017 (tools/build/build_dairy_world_blocks.py --year 2017; KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('src_dairy_world_dataout_2017', 'value', NULL, 'open', 'dairy_world_dataout_2017.value: unit to be established');
 
 -- file: capri_data/sources/raw/capri/results/elas_2_1730defaulta/dairy_world_elasticities_2030.parquet
 CREATE TABLE src_dairy_world_elasticities_2030 (

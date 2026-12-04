@@ -215,7 +215,9 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
                                    "--elas", str(EXPORTS / "elas_2_1730defaulta.csv")],
      [EXPORTS / "markmarket_greendeal_1730et_base_1717.txt", EXPORTS / "elas_2_1730defaulta.csv"]),
     ("build_dairy_processing", [], []),
+    ("build_dairy_processing", ["--year", "2017"], []),   # the ex-post point (K253)
     ("build_dairy_world_blocks", [], []),
+    ("build_dairy_world_blocks", ["--year", "2017"], []),   # the ex-post point (K253)
     ("build_dairy_world_markets", [], []),
     ("build_enteric_feed_factors", [str(GAMS), str(D17)], [GAMS, D17]),
     ("build_eu_ms_balance", [], []),
@@ -284,6 +286,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_p_balance", [], []),
     ("build_p_balance", ["--year", "2017"], []),
     ("build_processing_nq", [], [EXPORTS / "elas_2_1730defaulta.csv", EXPORTS / "markmarket_greendeal_1730et_base_1717.txt"]),
+    ("build_processing_nq", ["--year", "2017"], [EXPORTS / "elas_2_1730defaulta.csv"]),   # the ex-post point (K253)
     ("build_welfare_base", [], [EXPORTS / "elas_2_1730defaulta.csv", EXPORTS / "data_market_1730defaulta.csv",
                                  EXPORTS / "markmarket_greendeal_1730et_base_1717.txt"]),
     ("build_welfare_base", ["--year", "2017"], [EXPORTS / "elas_2_1730defaulta.csv", EXPORTS / "data_market_1730defaulta.csv",

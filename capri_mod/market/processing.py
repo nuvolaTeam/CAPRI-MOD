@@ -49,8 +49,8 @@ class ProcessingMixin(MarketStateMixin):
         out = {}
         try:
             inp = self._inp()
-            hh = inp.csv("processing_nq_hessian.csv", keep_default_na=False, na_values=[""])
-            bb = inp.csv("processing_nq_base.csv", keep_default_na=False, na_values=[""])
+            hh = inp.csv(_sim_name("processing_nq_hessian_{SIMY}.csv"), keep_default_na=False, na_values=[""])
+            bb = inp.csv(_sim_name("processing_nq_base_{SIMY}.csv"), keep_default_na=False, na_values=[""])
 
             def mreg(rms, mr):
                 if mr == "EU27":

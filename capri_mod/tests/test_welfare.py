@@ -63,8 +63,8 @@ def test_dairy_profit_is_the_integral_of_its_nq_function():
 
     class _D(DairyMixin):
         pass
-    dp = pd.read_csv(DATA / "dairy_processing.csv")
-    hh = pd.read_csv(DATA / "dairy_hessian.csv")
+    dp = pd.read_csv(DATA.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "dairy_processing_2030.csv")
+    hh = pd.read_csv(DATA.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "dairy_hessian_2030.csv")
     ms = "FR000000"
     g = dp[dp.ms == ms].set_index("item")
     a = _D()._dairy_algebra([(g, {(e.row, e.col): e.h for e in hh[hh.ms == ms].itertuples()}, None)])

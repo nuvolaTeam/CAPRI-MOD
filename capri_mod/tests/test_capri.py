@@ -3938,7 +3938,7 @@ def test_table_grapes_and_tobacco_are_markets(model):
     assert ms.at["IT000000", "TOBA"] == 0.5 * _marketed("IT000000", "TOBA")
     arm = pd.read_csv(DATA_DIR / "2017" / "market" / "armington_rho.csv").groupby("commodity").rho1
     assert set(arm.get_group("TAGR")) == {3.7} and set(arm.get_group("TOBA")) == {1.8}  # every market region
-    h = pd.read_csv(DATA_DIR / "2017" / "market" / "processing_nq_hessian.csv")
+    h = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "processing_nq_hessian_2030.csv")
     eu = h[(h.model_region == "EU27") & (h.x == "TOBA") & (h.y == "TOBA")]
     assert len(eu) > 0 and (eu.h > 0).all() and (eu.arm1p_y > 0).all()
 
@@ -3980,7 +3980,7 @@ def test_textile_crops_are_one_activity_and_market(model, data):
     assert model._bridge_supply_to_market(agg).at["EL000000", "TEXT"] == 3.0 * _marketed("EL000000", "TEXT")
     arm = pd.read_csv(DATA_DIR / "2017" / "market" / "armington_rho.csv").groupby("commodity").rho1
     assert set(arm.get_group("TEXT")) == {8.2}                                      # p_rhoArm1 (market1_ch.gms)
-    h = pd.read_csv(DATA_DIR / "2017" / "market" / "processing_nq_hessian.csv")
+    h = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "processing_nq_hessian_2030.csv")
     assert len(h[(h.model_region == "EU27") & (h.x == "TEXT") & (h.y == "TEXT") & (h.h > 0)]) > 0
 
 
@@ -4288,9 +4288,10 @@ def test_processing_inpe_and_nonEU_feed_are_capris_2030():
     import json
     from capri_mod.market.market_module import MarketModule
     MK = DATA_DIR / "2017" / "market"
-    pb = pd.read_csv(MK / "processing_nq_base.csv")
+    MK30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market"  # K253
+    pb = pd.read_csv(MK30 / "processing_nq_base_2030.csv")
     assert np.allclose(pb["inpe"], 1.019 ** 13, rtol=1e-9)
-    hh = pd.read_csv(MK / "processing_nq_hessian.csv")
+    hh = pd.read_csv(MK30 / "processing_nq_hessian_2030.csv")
     mm = MarketModule.__new__(MarketModule)          # the parameter reader only needs regions and commodities
     mm.regions, mm.commodities, mm.EU = ["USA", "EU_WEST", "EU_EAST"], list(pd.unique(hh["x"])), ("EU_WEST", "EU_EAST")
     mm.SUP_NONEU_MS = {}                             # no supply-model country outside the EU in this reader test

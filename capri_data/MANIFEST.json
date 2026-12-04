@@ -2129,88 +2129,63 @@
     "builder": "build_crushing_parameters:year_2017_market_market_base_1717.txt_elas_elas_2_1730defaulta.csv"
    }
   },
-  "capri_data/2017/market/dairy_eu_balance.csv": {
-   "description": "CAPRI's dairy processing, per member state: fat and protein balance and the dairies' normalised (tools/build/build_dairy_processing.py)",
+  "capri_data/2017/market/dairy_eu_balance_2017.csv": {
+   "description": "CAPRI's dairy processing, per member state: fat and protein balance and the dairies' normalised (tools/build/build_dairy_processing.py) The base year's: CAPRI's ex-post market solution (market_base_1717, Data_CAL BAS) with the terms of CAPRI's 2030 calibration (the project lead's choice (b); KNOWN_ISSUES K253).",
    "kind": "base",
-   "vintage": "2030 reference",
+   "vintage": "2017 ex-post point",
    "domain": "market",
    "status": "live",
    "rows": 9,
    "columns": 10,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py",
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/market/dairy.py",
-    "capri_mod/market/inputs.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_dairy_processing"
+    "builder": "build_dairy_processing:year_2017"
    },
    "catalogue_note": "EU27 balance of the nine dairy products (production, food, feed, industry, losses, processing, extra-EU net imports) and HCOM-weighted own-price demand elasticity. Sums of the EU27 member states (Norway left out since 21 October 2026, K56). (not re-checked)"
   },
-  "capri_data/2017/market/dairy_eu_demand_elas.csv": {
-   "description": "CAPRI's dairy processing, per member state: fat and protein balance and the dairies' normalised (tools/build/build_dairy_processing.py)",
+  "capri_data/2017/market/dairy_eu_demand_elas_2017.csv": {
+   "description": "CAPRI's dairy processing, per member state: fat and protein balance and the dairies' normalised (tools/build/build_dairy_processing.py) The base year's: CAPRI's ex-post market solution (market_base_1717, Data_CAL BAS) with the terms of CAPRI's 2030 calibration (the project lead's choice (b); KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "vintage": "2030 reference",
+   "vintage": "2017 ex-post point",
    "domain": "market",
    "status": "live",
    "rows": 81,
    "columns": 3,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py",
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/market/dairy.py",
-    "capri_mod/market/inputs.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_dairy_processing"
+    "builder": "build_dairy_processing:year_2017"
    },
    "catalogue_note": "EU food demand elasticities among the nine dairy products, own and cross. (not re-checked)"
   },
-  "capri_data/2017/market/dairy_hessian.csv": {
-   "description": "CAPRI's dairy processing, per member state: fat and protein balance and the dairies' normalised (tools/build/build_dairy_processing.py)",
+  "capri_data/2017/market/dairy_hessian_2017.csv": {
+   "description": "CAPRI's dairy processing, per member state: fat and protein balance and the dairies' normalised (tools/build/build_dairy_processing.py) The base year's: CAPRI's ex-post market solution (market_base_1717, Data_CAL BAS) with the terms of CAPRI's 2030 calibration (the project lead's choice (b); KNOWN_ISSUES K253).",
    "kind": "calibrated",
-   "vintage": "2030 reference",
+   "vintage": "2017 ex-post point",
    "domain": "market",
    "status": "live",
    "rows": 2162,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py",
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/market/dairy.py",
-    "capri_mod/market/inputs.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_dairy_processing"
+    "builder": "build_dairy_processing:year_2017"
    },
    "catalogue_note": "Hessian of CAPRI's dairy normalised quadratic production function per member state; reproduces CAPRI's p_ElasDair own-price elasticities (max difference 7e-5). EU member states only since 21 October 2026 (Norway, NO000000, is in dairy_world_processing.csv as trade region NOR: KNOWN_ISSUES K56). (not re-checked)"
   },
-  "capri_data/2017/market/dairy_processing.csv": {
-   "description": "CAPRI's dairy processing, per member state: fat and protein balance and the dairies' normalised (tools/build/build_dairy_processing.py)",
+  "capri_data/2017/market/dairy_processing_2017.csv": {
+   "description": "CAPRI's dairy processing, per member state: fat and protein balance and the dairies' normalised (tools/build/build_dairy_processing.py) The base year's: CAPRI's ex-post market solution (market_base_1717, Data_CAL BAS) with the terms of CAPRI's 2030 calibration (the project lead's choice (b); KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "vintage": "2030 reference",
+   "vintage": "2017 ex-post point",
    "domain": "market",
    "status": "live",
    "rows": 382,
    "columns": 8,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/coupling/bridge.py",
-    "capri_mod/data/loaders.py",
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/market/dairy.py",
-    "capri_mod/market/inputs.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_dairy_processing"
+    "builder": "build_dairy_processing:year_2017"
    },
    "catalogue_note": "CAPRI's dairy block per member state: quantities, processing, fat and protein contents, prices, raw milk, fat and protein prices (tools/build/build_dairy_processing.py). EU member states only since 21 October 2026 (Norway, NO000000, is in dairy_world_processing.csv as trade region NOR: KNOWN_ISSUES K56). (not re-checked)"
   },
@@ -2234,67 +2209,48 @@
    },
    "catalogue_note": "World base balances of the dairy products (BUTT, SMIP, CHES, WHEP, FRMI, CREM, COCM, WMIO, CASE) per model trade region (tools/build/build_dairy_world_markets.py); converted from JSON on 31 October 2026 (capri_mod/data/nested_tables.py), the same values. (not re-checked)"
   },
-  "capri_data/2017/market/dairy_world_demand_elas.csv": {
-   "description": "CAPRI's dairy block for the non-EU market regions. (tools/build/build_dairy_world_blocks.py)",
+  "capri_data/2017/market/dairy_world_demand_elas_2017.csv": {
+   "description": "CAPRI's dairy block for the non-EU market regions. (tools/build/build_dairy_world_blocks.py) The base year's: CAPRI's ex-post market solution (market_base_1717, Data_CAL BAS) with the terms of CAPRI's 2030 calibration (the project lead's choice (b); KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "vintage": "2030 reference",
+   "vintage": "2017 ex-post point",
    "domain": "market",
    "status": "live",
    "rows": 3270,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py",
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/market/dairy.py",
-    "capri_mod/market/inputs.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_dairy_world_blocks"
+    "builder": "build_dairy_world_blocks:year_2017"
    },
    "catalogue_note": "Food demand elasticities among the nine dairy products, non-EU market regions. (not re-checked)"
   },
-  "capri_data/2017/market/dairy_world_hessian.csv": {
-   "description": "CAPRI's dairy block for the non-EU market regions. (tools/build/build_dairy_world_blocks.py)",
+  "capri_data/2017/market/dairy_world_hessian_2017.csv": {
+   "description": "CAPRI's dairy block for the non-EU market regions. (tools/build/build_dairy_world_blocks.py) The base year's: CAPRI's ex-post market solution (market_base_1717, Data_CAL BAS) with the terms of CAPRI's 2030 calibration (the project lead's choice (b); KNOWN_ISSUES K253).",
    "kind": "calibrated",
-   "vintage": "2030 reference",
+   "vintage": "2017 ex-post point",
    "domain": "market",
    "status": "live",
    "rows": 3155,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py",
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/market/dairy.py",
-    "capri_mod/market/inputs.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_dairy_world_blocks"
+    "builder": "build_dairy_world_blocks:year_2017"
    },
    "catalogue_note": "Dairy NQ Hessians of the non-EU market regions. (not re-checked)"
   },
-  "capri_data/2017/market/dairy_world_processing.csv": {
-   "description": "CAPRI's dairy block for the non-EU market regions. (tools/build/build_dairy_world_blocks.py)",
+  "capri_data/2017/market/dairy_world_processing_2017.csv": {
+   "description": "CAPRI's dairy block for the non-EU market regions. (tools/build/build_dairy_world_blocks.py) The base year's: CAPRI's ex-post market solution (market_base_1717, Data_CAL BAS) with the terms of CAPRI's 2030 calibration (the project lead's choice (b); KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "vintage": "2030 reference",
+   "vintage": "2017 ex-post point",
    "domain": "market",
    "status": "live",
    "rows": 621,
    "columns": 11,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/coupling/bridge.py",
-    "capri_mod/data/loaders.py",
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/market/dairy.py",
-    "capri_mod/market/inputs.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_dairy_world_blocks"
+    "builder": "build_dairy_world_blocks:year_2017"
    },
    "catalogue_note": "CAPRI's dairy block data for the 54 non-EU market regions (53 before Norway was its own, K56) with a dairy Hessian, mapped to the model's trade regions; row MILKSUP = raw milk supply slope (dairy Stage 4, tools/build/build_dairy_world_blocks.py). Norway (NO000000) included as trade region NOR since 21 October 2026 (K56): its raw milk from its supply models in the market. (not re-checked)"
   },
@@ -2498,7 +2454,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_feed_demand_nonEU"
+    "builder": "build_feed_demand_nonEU:"
    },
    "catalogue_note": "Non-EU feed demand per trade region (ROW and the grouped regions included) for every product with a CAPRI feed function that the model trades: feed share of CAPRI's use (HCON+FEED+PROC+BIOF); elasticities in feed_demand_nonEU_elasticities.csv, CAPRI regions in feed_demand_nonEU_capri_regions.csv (tools/build/build_feed_demand_nonEU.py); converted from JSON on 31 October 2026 (capri_mod/data/nested_tables.py), the same values. (not re-checked)"
   },
@@ -2517,7 +2473,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_feed_demand_nonEU"
+    "builder": "build_feed_demand_nonEU:"
    },
    "catalogue_note": "The CAPRI regions of each trade region's feed function; converted from JSON on 31 October 2026 (capri_mod/data/nested_tables.py), the same values. (not re-checked)"
   },
@@ -2537,7 +2493,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_feed_demand_nonEU"
+    "builder": "build_feed_demand_nonEU:"
    },
    "catalogue_note": "Feed-weighted p_ElasFeed per trade region, product and price; converted from JSON on 31 October 2026 (capri_mod/data/nested_tables.py), the same values. (not re-checked)"
   },
@@ -2896,45 +2852,33 @@
    },
    "catalogue_note": "each market region's CAPRI policy block (not re-checked)"
   },
-  "capri_data/2017/market/processing_nq_base.csv": {
-   "description": "CAPRI's processing demand functions (arm/market_model.gms ProcNQ_) per behavioural region, for the market. (tools/build/build_processing_nq.py)",
+  "capri_data/2017/market/processing_nq_base_2017.csv": {
+   "description": "CAPRI's processing demand functions (arm/market_model.gms ProcNQ_) per behavioural region, for the market. (tools/build/build_processing_nq.py) The base year's: CAPRI's processing and use at the ex-post point, Data_CAL BAS, P_INPE at the base year (KNOWN_ISSUES K253).",
    "kind": "base",
-   "vintage": "2030 calibration point",
+   "vintage": "2017 ex-post point",
    "domain": "market",
    "status": "live",
    "rows": 1851,
    "columns": 6,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/market/inputs.py",
-    "capri_mod/market/processing.py",
-    "capri_mod/market/welfare.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_processing_nq"
+    "builder": "build_processing_nq:year_2017"
    },
    "catalogue_note": "processing and total use per behavioural region and product, for the processing share of use (not re-checked)"
   },
-  "capri_data/2017/market/processing_nq_hessian.csv": {
-   "description": "CAPRI's processing demand functions (arm/market_model.gms ProcNQ_) per behavioural region, for the market. (tools/build/build_processing_nq.py)",
+  "capri_data/2017/market/processing_nq_hessian_2017.csv": {
+   "description": "CAPRI's processing demand functions (arm/market_model.gms ProcNQ_) per behavioural region, for the market. (tools/build/build_processing_nq.py) The base year's: the Hessian of CAPRI's 2030 calibration (the project lead's choice (b)) with the Armington prices at the ex-post point, Data_CAL BAS (KNOWN_ISSUES K253).",
    "kind": "calibrated",
-   "vintage": "2030 calibration point",
+   "vintage": "2017 ex-post point",
    "domain": "market",
    "status": "live",
    "rows": 2338,
    "columns": 7,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/market/inputs.py",
-    "capri_mod/market/processing.py",
-    "capri_mod/market/welfare.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_processing_nq"
+    "builder": "build_processing_nq:year_2017"
    },
    "catalogue_note": "CAPRI's processing Hessian per behavioural region (ProcNQ_; tools/build/build_processing_nq.py) (not re-checked)"
   },
@@ -5787,6 +5731,111 @@
     "builder": "build_crushing_parameters:year_2030_market_markmarket_greendeal_1730et_base_1717.txt_elas_elas_2_1730defau"
    }
   },
+  "capri_data/baselines/capri_greendeal_ref/1730/market/dairy_eu_balance_2030.csv": {
+   "description": "CAPRI's dairy processing, per member state: fat and protein balance and the dairies' normalised (tools/build/build_dairy_processing.py) The 2030 run's (capri_data/2017/market/dairy_eu_balance.csv until 4 December 2026, KNOWN_ISSUES K253).",
+   "kind": "base",
+   "vintage": "2030 reference",
+   "domain": "market",
+   "status": "live",
+   "rows": 9,
+   "columns": 10,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_dairy_processing:"
+   },
+   "catalogue_note": "EU27 balance of the nine dairy products (production, food, feed, industry, losses, processing, extra-EU net imports) and HCOM-weighted own-price demand elasticity. Sums of the EU27 member states (Norway left out since 21 October 2026, K56). (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/market/dairy_eu_demand_elas_2030.csv": {
+   "description": "CAPRI's dairy processing, per member state: fat and protein balance and the dairies' normalised (tools/build/build_dairy_processing.py) The 2030 run's (capri_data/2017/market/dairy_eu_demand_elas.csv until 4 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2030 reference",
+   "domain": "market",
+   "status": "live",
+   "rows": 81,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_dairy_processing:"
+   },
+   "catalogue_note": "EU food demand elasticities among the nine dairy products, own and cross. (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/market/dairy_hessian_2030.csv": {
+   "description": "CAPRI's dairy processing, per member state: fat and protein balance and the dairies' normalised (tools/build/build_dairy_processing.py) The 2030 run's (capri_data/2017/market/dairy_hessian.csv until 4 December 2026, KNOWN_ISSUES K253).",
+   "kind": "calibrated",
+   "vintage": "2030 reference",
+   "domain": "market",
+   "status": "live",
+   "rows": 2162,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_dairy_processing:"
+   },
+   "catalogue_note": "Hessian of CAPRI's dairy normalised quadratic production function per member state; reproduces CAPRI's p_ElasDair own-price elasticities (max difference 7e-5). EU member states only since 21 October 2026 (Norway, NO000000, is in dairy_world_processing.csv as trade region NOR: KNOWN_ISSUES K56). (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/market/dairy_processing_2030.csv": {
+   "description": "CAPRI's dairy processing, per member state: fat and protein balance and the dairies' normalised (tools/build/build_dairy_processing.py) The 2030 run's (capri_data/2017/market/dairy_processing.csv until 4 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2030 reference",
+   "domain": "market",
+   "status": "live",
+   "rows": 382,
+   "columns": 8,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_dairy_processing:"
+   },
+   "catalogue_note": "CAPRI's dairy block per member state: quantities, processing, fat and protein contents, prices, raw milk, fat and protein prices (tools/build/build_dairy_processing.py). EU member states only since 21 October 2026 (Norway, NO000000, is in dairy_world_processing.csv as trade region NOR: KNOWN_ISSUES K56). (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/market/dairy_world_demand_elas_2030.csv": {
+   "description": "CAPRI's dairy block for the non-EU market regions. (tools/build/build_dairy_world_blocks.py) The 2030 run's (capri_data/2017/market/dairy_world_demand_elas.csv until 4 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2030 reference",
+   "domain": "market",
+   "status": "live",
+   "rows": 3270,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_dairy_world_blocks:"
+   },
+   "catalogue_note": "Food demand elasticities among the nine dairy products, non-EU market regions. (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/market/dairy_world_hessian_2030.csv": {
+   "description": "CAPRI's dairy block for the non-EU market regions. (tools/build/build_dairy_world_blocks.py) The 2030 run's (capri_data/2017/market/dairy_world_hessian.csv until 4 December 2026, KNOWN_ISSUES K253).",
+   "kind": "calibrated",
+   "vintage": "2030 reference",
+   "domain": "market",
+   "status": "live",
+   "rows": 3155,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_dairy_world_blocks:"
+   },
+   "catalogue_note": "Dairy NQ Hessians of the non-EU market regions. (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/market/dairy_world_processing_2030.csv": {
+   "description": "CAPRI's dairy block for the non-EU market regions. (tools/build/build_dairy_world_blocks.py) The 2030 run's (capri_data/2017/market/dairy_world_processing.csv until 4 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2030 reference",
+   "domain": "market",
+   "status": "live",
+   "rows": 621,
+   "columns": 11,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_dairy_world_blocks:"
+   },
+   "catalogue_note": "CAPRI's dairy block data for the 54 non-EU market regions (53 before Norway was its own, K56) with a dairy Hessian, mapped to the model's trade regions; row MILKSUP = raw milk supply slope (dairy Stage 4, tools/build/build_dairy_world_blocks.py). Norway (NO000000) included as trade region NOR since 21 October 2026 (K56): its raw milk from its supply models in the market. (not re-checked)"
+  },
   "capri_data/baselines/capri_greendeal_ref/1730/market/eu_ms_balance_2030.csv": {
    "description": "CAPRI's 2030 market balance per EU member state (Data_CAL of data_market_1730defaulta), for the market with the EU (tools/build/build_eu_ms_balance.py)",
    "kind": "reference",
@@ -5861,6 +5910,36 @@
     "builder": "build_market_prod_grof_2030:"
    },
    "catalogue_note": "CAPRI's marketed over gross production per country with supply models and market product, grofNEprod (tools/build/build_market_prod_grof_2030.py) (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/market/processing_nq_base_2030.csv": {
+   "description": "CAPRI's processing demand functions (arm/market_model.gms ProcNQ_) per behavioural region, for the market. (tools/build/build_processing_nq.py) The 2030 run's (capri_data/2017/market/processing_nq_base.csv until 4 December 2026, KNOWN_ISSUES K253).",
+   "kind": "base",
+   "vintage": "2030 calibration point",
+   "domain": "market",
+   "status": "live",
+   "rows": 1851,
+   "columns": 6,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_processing_nq:"
+   },
+   "catalogue_note": "processing and total use per behavioural region and product, for the processing share of use (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/market/processing_nq_hessian_2030.csv": {
+   "description": "CAPRI's processing demand functions (arm/market_model.gms ProcNQ_) per behavioural region, for the market. (tools/build/build_processing_nq.py) The 2030 run's (capri_data/2017/market/processing_nq_hessian.csv until 4 December 2026, KNOWN_ISSUES K253).",
+   "kind": "calibrated",
+   "vintage": "2030 calibration point",
+   "domain": "market",
+   "status": "live",
+   "rows": 2338,
+   "columns": 7,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_processing_nq:"
+   },
+   "catalogue_note": "CAPRI's processing Hessian per behavioural region (ProcNQ_; tools/build/build_processing_nq.py) (not re-checked)"
   },
   "capri_data/baselines/capri_greendeal_ref/1730/market/processing_seeds_2030.csv": {
    "description": "CAPRI's oilseed crushing per behavioural region, for the market's processing block (arm/market_model.gms ProcMargO_, (tools/build/build_processing_seeds.py) The 2030 run's (capri_data/2017/market/processing_seeds.csv until 4 December 2026, KNOWN_ISSUES K253).",
@@ -13927,7 +14006,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_feed_demand_nonEU"
+    "builder": "build_feed_demand_nonEU:"
    }
   },
   "capri_data/sources/raw/capri/results/elas_2_1730defaulta/biofuel_proc_hessian_2030.parquet": {
@@ -13956,7 +14035,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_dairy_processing"
+    "builder": "build_dairy_processing:, build_dairy_processing:year_2017"
    },
    "catalogue_note": "extract of CAPRI's raw file written and read back by tools/build/build_dairy_processing.py, kept so its input can be rebuilt without the raw file (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },
@@ -13971,7 +14050,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_dairy_world_blocks"
+    "builder": "build_dairy_world_blocks:, build_dairy_world_blocks:year_2017"
    },
    "catalogue_note": "extract of CAPRI's raw file written and read back by tools/build/build_dairy_world_blocks.py, kept so its input can be rebuilt without the raw file (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },
@@ -13983,7 +14062,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_feed_demand_nonEU"
+    "builder": "build_feed_demand_nonEU:"
    }
   },
   "capri_data/sources/raw/capri/results/elas_2_1730defaulta/supply_elas_2030.parquet": {
@@ -14140,6 +14219,36 @@
    },
    "catalogue_note": "extract of CAPRI's raw file written and read back by its builder (not re-checked)"
   },
+  "capri_data/sources/raw/capri/results/market_base_1717/dairy_dataout_2017.parquet": {
+   "description": "CAPRI's dairy market items (PROD, PROC, GROF, HCOM, PPRI, FATS, PROT, ...) per member state and 'EU' and dairy product, from market_base_1717 dataOut (CAPRI's ex-post market solution at Data_CAL BAS), 2017 (tools/build/build_dairy_processing.py --year 2017; KNOWN_ISSUES K253).",
+   "kind": "base",
+   "vintage": "2017",
+   "domain": "market",
+   "status": "source",
+   "rows": 2836,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_dairy_processing:year_2017"
+   },
+   "catalogue_note": "extract of CAPRI's raw file written and read back by tools/build/build_dairy_processing.py, kept so its input can be rebuilt without the raw file (docs/EXTERNAL_SOURCES.md) (not re-checked)"
+  },
+  "capri_data/sources/raw/capri/results/market_base_1717/dairy_world_dataout_2017.parquet": {
+   "description": "CAPRI's dairy market items of the non-EU market regions, from market_base_1717 dataOut (CAPRI's ex-post market solution at Data_CAL BAS), 2017 (tools/build/build_dairy_world_blocks.py --year 2017; KNOWN_ISSUES K253).",
+   "kind": "base",
+   "vintage": "2017",
+   "domain": "market",
+   "status": "source",
+   "rows": 6770,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_dairy_world_blocks:year_2017"
+   },
+   "catalogue_note": "extract of CAPRI's raw file written and read back by tools/build/build_dairy_world_blocks.py, kept so its input can be rebuilt without the raw file (docs/EXTERNAL_SOURCES.md) (not re-checked)"
+  },
   "capri_data/sources/raw/capri/results/market_base_1717/raw_milk_prices_dataout_2017.parquet": {
    "description": "CAPRI's DATA PMRK MILK of every region of the listing, from market_base_1717 dataOut, 2017 (tools/build/build_bilateral_market.py build_raw_milk_prices).",
    "kind": "base",
@@ -14203,7 +14312,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_dairy_processing"
+    "builder": "build_dairy_processing:"
    },
    "catalogue_note": "extract of CAPRI's raw file written and read back by tools/build/build_dairy_processing.py, kept so its input can be rebuilt without the raw file (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },
@@ -14218,7 +14327,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_dairy_world_blocks"
+    "builder": "build_dairy_world_blocks:"
    },
    "catalogue_note": "extract of CAPRI's raw file written and read back by tools/build/build_dairy_world_blocks.py, kept so its input can be rebuilt without the raw file (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },

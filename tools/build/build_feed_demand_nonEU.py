@@ -94,7 +94,8 @@ def main():
     us = read_source(KEEP_U)
     # CAPRI's behavioural regions (RMS: the 80 regions of its processing functions, the same elasticity export);
     # the data also hold trade blocks and reporting sums of them (A_EU_*, EU, MED, MER, MER_OTH, URUPAR, WBA)
-    beh = set(_read_csv(ROOT / "capri_data" / "2017" / "market" / "processing_nq_base.csv").rms)
+    beh = set(_read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market"
+                         / "processing_nq_base_2030.csv").rms)
     rms_set = set(el.rms)
     is_eu = lambda r: r[:2] in EU and r.endswith("000000")
     mreg = model_region

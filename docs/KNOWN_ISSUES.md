@@ -13,7 +13,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 
 | # | Issue | Status |
 |---|---|---|
-| [K253](#k253) | Files of the base year's folder built from CAPRI's 2030 run: 66 of 77 traced hold its numbers (the market's terms at CAPRI's 2030 calibration point, the mitigation options' and the N cascade's terms, NH3 factors, N deposition, histosols), not named with the year | narrowed (4 December 2026): declared (a projection to another year stops naming them, a base-year run says so in its log); the GL food demand, use components and seed crushing at the base year's point built (CAPRI's ex-post form; the base year's market terms from CAPRI's 2030 calibration, the project lead's choice (b)), 61 left |
+| [K253](#k253) | Files of the base year's folder built from CAPRI's 2030 run: 66 of 77 traced hold its numbers (the market's terms at CAPRI's 2030 calibration point, the mitigation options' and the N cascade's terms, NH3 factors, N deposition, histosols), not named with the year | narrowed (5 December 2026): declared (a projection to another year stops naming them, a base-year run says so in its log); the GL food demand, use components, seed crushing, the processing functions and the dairy blocks at the base year's point built (CAPRI's ex-post form; the base year's market terms from CAPRI's 2030 calibration, the project lead's choice (b)), 52 left |
 | [K13](#k13) | Farm-to-Fork milk price | narrowed (4 December 2026): on CAPRI star 3.0's own Green Deal step within 0.4 points (ckpt13); the gap to JRC121368 is another CAPRI version's |
 | [K79](#k79) | Member-state production that keeps moving between iterations | open (a comparison only): RO000000's soya in the carbon tax, a damped oscillation CAPRI's stop rule ends at iteration 12 (1.6%); its supply elasticity is CAPRI's (7.64 against CAPRI's 8.28, 3 December 2026), so CAPRI's behaviour; waiting for CAPRI's own tax run to compare |
 | [K92](#k92) | Farm-to-Fork changes furthest from JRC121368, besides the milk price | narrowed (4 December 2026): on CAPRI star 3.0's own Green Deal step the prices and herds within 0.7 points (ckpt13); the gap to JRC121368 is another CAPRI version's |
@@ -4930,7 +4930,16 @@ solution), and the mitigation options' costs (CAPRI's 2030 prices and cost savin
 - **Also at the base year's point (4 December 2026, local):** use_components and processing_seeds (Data_CAL "BAS" in
   place of "CAL"; the 2030 files moved under the year's name, byte-identical but for use_components' row order, the
   renamed codes sorted). 61 files left in BASE_FOLDER_OF_THE_YEAR.
-- **Left:** the market's other 35 (the NQ Hessians and constants of processing, dairy, the non-EU supply and feed, the
+- **The processing demand functions (5 December 2026, local):** processing_nq_hessian and processing_nq_base by year:
+  the base year's with the Hessian of the 2030 calibration (choice (b)), the Armington prices, processing and use at
+  Data_CAL "BAS", P_INPE at the base year (DATA "BAS" x p_inflationFactor = p_infl**0, arm/market1.gms l. 254,
+  capmod.gms l. 680: 1); the 2030 files moved under the year's name, byte-identical. 59 files left.
+- **The dairy blocks (5 December 2026, local):** the EU member states' (dairy_processing, dairy_hessian,
+  dairy_eu_balance, dairy_eu_demand_elas) and the non-EU regions' (dairy_world_processing, _hessian, _demand_elas) by
+  year: the base year's from CAPRI's ex-post market solution (market_base_1717, the 2017 calibration run's dataOut:
+  quantities, contents, prices at Data_CAL "BAS") with the 2030 calibration's p_hessNQDairy, p_ElasDem and
+  p_hessNQSupp(MILK); the fat and protein balances close (worst 9.7e-8 outside the EU). 52 files left.
+- **Left:** the market's other 26 (the NQ Hessians and constants of the non-EU supply and feed, the
   feed bulks), the environmental 4 from CAPREG's 2017 results, the options' 22 at the base point (CAPRI's ini runs at
   2017 being in no file in hand), and the 2040 counterparts with Y2.
 - **Status:** narrowed (4 December 2026): no silent use left (a 2040 projection stops, a base-year run says so); the

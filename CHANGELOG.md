@@ -785,6 +785,18 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   elasticities of 2017 rebuilt (the GL food demand's own-price elasticities at the 2017 point: median -0.65 against
   -1.03 with the 2050 terms). use_components and processing_seeds at the base year's point (Data_CAL "BAS") too. The
   2030 runs are unchanged.
+- **K253: the dairy blocks of the base year (5 December 2026):** build_dairy_processing.py and
+  build_dairy_world_blocks.py take --year: the base year's from CAPRI's ex-post market solution (market_base_1717.txt,
+  the 2017 calibration run's dataOut at Data_CAL "BAS") with the 2030 calibration's dairy Hessians, demand
+  elasticities and raw milk supply slopes; the 2030 files moved under the year's name (byte-identical); the market's
+  dairy blocks and the bridge's dairy yields read the run's year. capri_mod/market/inputs.py named the world blocks'
+  builder build_dairy_world_markets.py (another builder's): corrected. 52 base-folder files left.
+- **K253: the processing demand functions of the base year (5 December 2026):** build_processing_nq.py --year 2017
+  writes processing_nq_hessian_2017.csv and processing_nq_base_2017.csv: the Hessian of CAPRI's 2030 calibration (the
+  project lead's choice (b)), the Armington prices, processing and use at Data_CAL "BAS" (the ex-post point), P_INPE
+  at the base year (DATA "BAS" x p_infl**0: 1). The 2030 files moved to the baseline's year folder under the year's
+  name (byte-identical); the market's processing and welfare read the run's year. 59 base-folder files left. The
+  non-EU feed demand builder's three outputs rewritten in its own row order (content unchanged).
 - **Runs added to the published results stores without downloading them (4 December 2026; the project lead: "is not
   there a way to update without downloading?"):** tools/run/copy_store_runs.py --sparse copies runs into a store of which
   only the runs table, the other tables' Delta logs and RUNS.csv are at hand (an append writes new Parquet files and a

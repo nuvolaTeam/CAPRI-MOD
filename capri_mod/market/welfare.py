@@ -115,13 +115,14 @@ class WelfareMixin:
     # ------------------------------------------------------------------
     def _welfare_proc_tables(self) -> dict:
         """Per behavioural region: the processing Hessian h / INPE (symmetric) and the Armington prices ARM1P of its
-        goods, and CAPRI's base processing (processing_nq_hessian.csv, processing_nq_base.csv)."""
+        goods, and CAPRI's base processing (processing_nq_hessian_<year>.csv, processing_nq_base_<year>.csv: the run's
+        year, KNOWN_ISSUES K253)."""
         cached = getattr(self, "_welf_proc_cache", None)
         if cached is not None:
             return cached
         inp = self._inp()
-        hh = inp.csv("processing_nq_hessian.csv", keep_default_na=False, na_values=[""])
-        bb = inp.csv("processing_nq_base.csv", keep_default_na=False, na_values=[""])
+        hh = inp.csv(_sim_name("processing_nq_hessian_{SIMY}.csv"), keep_default_na=False, na_values=[""])
+        bb = inp.csv(_sim_name("processing_nq_base_{SIMY}.csv"), keep_default_na=False, na_values=[""])
         inpe = bb.groupby("rms")["inpe"].first().to_dict()
 
         def mreg(rms, mr):
