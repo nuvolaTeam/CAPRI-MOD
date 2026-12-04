@@ -2261,13 +2261,19 @@ def test_projection_matches_capri_2030_reference(model):
     traj = BaselineTrajectory.from_file(traj_path)
     res = ProjectionModule(model, traj).run(regions=regions, max_outer_iter=1)
 
+    # the model's levels in CAPRI's units: some herds are counted in other units than CAPRI's activity levels (the
+    # poultry in heads against CAPRI's 1000 heads, the fattening pigs per place: capri_level_ratio.csv, the model's
+    # level over CAPRI's per region, KNOWN_ISSUES K63). Since the renames to CAPRI's codes (4 December 2026) the
+    # model's HENS and POUF meet CAPRI's rows of the same name, about 1000 and 240 times larger in the model's units.
+    ratio = model.data["capri_level_ratio"]
     ours = {}
     for reg, v in res.baseline[2030].get("supply", {}).items():
         acts = getattr(v, "activities", None)
         if acts is None:
             continue
         for a, val in acts.items():
-            ours[a] = ours.get(a, 0.0) + float(val)
+            q = float(ratio.at[reg, a]) if (reg in ratio.index and a in ratio.columns) else 1.0
+            ours[a] = ours.get(a, 0.0) + float(val) / (q if q > 0 else 1.0)
     ours = pd.Series(ours)
 
     common = [a for a in ours.index
