@@ -112,7 +112,7 @@ value given at launch wins, and the same value holds in the reference and the po
 `capri_mod/policy/endotech.py` (star 3.0 defaults ghgTechMYld 0, so the milk-yield option does not exist, as
 breeding.gms defines it only `$ p_ghgTechMYld`; ghgTechFEff 0.1), set through `run(endotech=...)` or
 `PolicyScenario.endotech`; the table is written per unit of the parameter; the setting holds for the scenario and its
-baseline (baseline cache and calibration kept per setting, K53). `run_f2f_2030.py --endotech jrc121368` gives the
+baseline (baseline cache and calibration kept per setting, K53). `run_f2f.py --endotech jrc121368` gives the
 JRC121368-era setting (milk yield 0.2, from CAPRI's ecampa reference `refpol_endotech_set14_ini.gms`).
 
 Regional model (`_genetics_columns`, always on): one column per animal and
@@ -288,7 +288,7 @@ regional problem tax x its emission per unit, taken at the baseline solution:
 - Norway is not taxed (CAPRI: EU regions); the reference emissions (a constant) are left out.
 
 Interface: `PolicyScenario.carbon_tax`, `carbon_tax_scenario(price)` (the tax as the only shock),
-`CAPRIModel.run(carbon_price=)`, `tools/run/run_f2f_2030.py --scenario carbontax --carbon-tax 50`.
+`CAPRIModel.run(carbon_price=)`, `tools/run/run_f2f.py --scenario carbontax --carbon-tax 50`.
 
 REGISTERED: the coefficients are held at the baseline solution; in the conic form the inhibitors' side effects are
 linearised at no adoption and the manure inhibitors' tax value is weighted over animals by base manure N; the

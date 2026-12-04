@@ -85,7 +85,7 @@ def _iter_rows(path: Path, years: Iterable[str], datatype: str = "series"):
 def extract_trajectory(
     captrd_csv: Path,
     base_year: Optional[int] = None,
-    target_year: int = 2030,
+    target_year: Optional[int] = None,
     name: str = "captrd_baseline",
     source: str = "CAPRI captrd trend results (p_result, series), "
                   "reconciled against AGLINK/EU Outlook supports",
@@ -103,6 +103,9 @@ def extract_trajectory(
     if base_year is None:                           # the run's base year (K52f)
         from capri_mod.data.inputs import default_base_year
         base_year = int(default_base_year())
+    if target_year is None:                         # the run's simulation year (projection.sim_year)
+        from capri_mod.data.inputs import sim_year
+        target_year = sim_year()
     base, target = str(base_year), str(target_year)
     values: Dict[tuple, Dict[str, float]] = defaultdict(dict)
 

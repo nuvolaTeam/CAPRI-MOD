@@ -223,7 +223,7 @@
   <text x="784" y="1008" class="t">• baseline calibrated, then scenario</text>
 
   <rect x="1042" y="928" width="236" height="96" rx="8" fill="#e6f0fc" stroke="#2a62b8"/>
-  <text x="1054" y="950" class="h">tools/run/run_f2f_2030.py</text>
+  <text x="1054" y="950" class="h">tools/run/run_f2f.py</text>
   <text x="1054" y="972" class="t">• 2030 baseline and scenario</text>
   <text x="1054" y="990" class="t">• --scenario f2f, greendeal,</text>
   <text x="1066" y="1008" class="t">greendeal2030, carbontax</text>

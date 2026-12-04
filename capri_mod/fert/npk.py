@@ -20,6 +20,7 @@ Crop groups of the model crops: fert_dist_crop_groups_2030.csv (CAPRI's 2030 are
 """
 from __future__ import annotations
 
+from capri_mod.data.inputs import sim_name as _sim_name
 from typing import Dict, Optional
 
 import pandas as pd
@@ -65,7 +66,7 @@ def manure_applied_share() -> Dict[tuple, float]:
     cache = _inputs.current().cache
     c = cache.get("npk_applied_ratio")
     if c is None:
-        t = _inputs.current().csv("manure_npk_applied_share_2030.csv", "environment")
+        t = _inputs.current().csv(_sim_name("manure_npk_applied_share_{SIMY}.csv"), "environment")
         c = {(r, n): float(x) for r, n, x in zip(t.capri_region, t.nutrient, t.applied_share)}
         cache["npk_applied_ratio"] = c
     return c
@@ -114,20 +115,20 @@ class NPKData:
     def __init__(self, data_dir: Optional[str] = None):
         from capri_mod.data.inputs import RunInputs, current
         inp = RunInputs(data_dir, current().base_year) if data_dir else current()
-        c = inp.csv("npk_crop_coefs_2030.csv", "environment")
+        c = inp.csv(_sim_name("npk_crop_coefs_{SIMY}.csv"), "environment")
         self.crop = {(r, n): d.set_index("model_crop") for (r, n), d in c.groupby(["capri_region", "nutrient"])}
         # fertned.gms's arguments, {(CAPRI region, model crop, nutrient): FERTNED_PARTS values} (the model's crops are
         # CAPRI's one to one: CAPRI_MEMBERS)
-        fp = inp.csv("capri_crop_fertned_parts_2030.csv", "environment")
+        fp = inp.csv(_sim_name("capri_crop_fertned_parts_{SIMY}.csv"), "environment")
         mc = {cs[0]: m for m, cs in CAPRI_MEMBERS.items() if len(cs) == 1}
         nut = {v: k for k, v in FNUT_OF.items()}
         self.fertned_parts = {(t.capri_region, mc.get(t.crop, t.crop), nut[t.nutrient]): tuple(float(getattr(t, k)) for k in FERTNED_PARTS)
                               for t in fp.itertuples(index=False)}
-        g = inp.csv("npk_region_2030.csv", "environment")
+        g = inp.csv(_sim_name("npk_region_{SIMY}.csv"), "environment")
         self.reg = {(t.capri_region, t.nutrient): t for t in g.itertuples(index=False)}
-        p = inp.csv("fert_dist_priors_npk_2030.csv", "environment")
+        p = inp.csv(_sim_name("fert_dist_priors_npk_{SIMY}.csv"), "environment")
         self.pri = {(r, n): d.set_index("ngrp") for (r, n), d in p.groupby(["capri_region", "nutrient"])}
-        gr = inp.csv("fert_dist_crop_groups_2030.csv", "environment")
+        gr = inp.csv(_sim_name("fert_dist_crop_groups_{SIMY}.csv"), "environment")
         self.groups = {r: d for r, d in gr.groupby("capri_region")}
         w = gr.groupby(["model_crop", "ngrp"]).share.sum()
         tot = w.groupby(level=0).transform("sum")

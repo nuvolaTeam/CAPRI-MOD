@@ -128,39 +128,41 @@ class RegionBuildBlock:
     options, calibrate_to_base)."""
 
     def _pmp_terms_for(self, d, region):
-        """The region's PMP terms in the model's form for pmp_source and the market year: "capri2030" CAPRI's exported
-        2030 terms (2030; at 2017 CAPRI's recipe at CAPRI's 2017 point), "recipe" capri-mod's own with CAPRI's recipe
-        (2017 or 2030). The elasticity calibration ("elasticity") was removed on 28 October 2026 (the supply audit's finding S13, ARCHITECTURE_REFACTOR.md section 5.2)."""
-        src = str(getattr(self, "pmp_source", "capri2030"))
-        if src not in ("capri2030", "recipe"):
-            raise ValueError(f"supply.pmp_source {src!r}: 'capri2030' or 'recipe' (the elasticity calibration was "
+        """The region's PMP terms in the model's form for pmp_source and the market year: "capri" CAPRI's exported
+        terms of its baseline calibration at the simulation year (pmppar_2<BAS><SIM>; at the base year CAPRI's recipe at
+        CAPRI's base-year point), "recipe" capri-mod's own with CAPRI's recipe (the base year or the simulation year). The elasticity calibration ("elasticity") was removed on 28 October 2026 (the supply audit's finding S13, ARCHITECTURE_REFACTOR.md section 5.2)."""
+        src = str(getattr(self, "pmp_source", "capri"))
+        if src not in ("capri", "recipe"):
+            raise ValueError(f"supply.pmp_source {src!r}: 'capri' or 'recipe' (the elasticity calibration was "
                              "removed on 28 October 2026; the supply audit's finding S13, ARCHITECTURE_REFACTOR.md section 5.2)")
         yr = _inputs.market_year(d)
-        if src == "capri2030" and yr == 2030:
-            return self._pmp_capri_parts_of((d.get("pmp_capri_2030") or {}).get(region))
-        # CAPRI's own terms exist only for its 2030 calibration (pmppar_21730); at 2017 "capri2030" takes CAPRI's
-        # recipe at CAPRI's 2017 point, as "recipe" does (23 October 2026: before, the elasticity calibration, which
+        if src == "capri" and _inputs.at_sim_year(yr):
+            return self._pmp_capri_parts_of((d.get("pmp_capri_y") or {}).get(region))
+        # CAPRI's own terms exist only for its calibration at the simulation year (pmppar_21730 at 2030); at the base
+        # year "capri" takes CAPRI's recipe at CAPRI's base-year point, as "recipe" does (23 October 2026: before, the elasticity calibration, which
         # needed literature elasticities where CAPRI has none - no proxies)
-        if src == "recipe" or (src == "capri2030" and yr == int(_inputs.base_year())):
+        if src == "recipe" or (src == "capri" and yr == int(_inputs.base_year())):
             return self._pmp_capri_parts_of(((d.get("pmp_recipe") or {}).get(yr) or {}).get(region))
         return None
 
-    def _capri2030_animals(self, d) -> bool:
-        """True where the region's animal PMP terms are CAPRI's own of its 2030 calibration: the 2030 market year,
-        pmp_source "capri2030" and "animals" among pmp_capri_parts (as _intensity_q_at's _capri2030 terms)."""
-        return (_inputs.market_year(d) == 2030 and str(getattr(self, "pmp_source", "capri2030")) == "capri2030"
+    def _capri_animals_y(self, d) -> bool:
+        """True where the region's animal PMP terms are CAPRI's own of its calibration at the simulation year: the
+        simulation year's market year, pmp_source "capri" and "animals" among pmp_capri_parts (as _intensity_q_at's
+        _capri<SIMY> terms)."""
+        return (_inputs.at_sim_year(_inputs.market_year(d)) and str(getattr(self, "pmp_source", "capri")) == "capri"
                 and "animals" in tuple(getattr(self, "pmp_capri_parts", ())))
 
     def _intensity_q_at(self, d, row, cols, part):
-        """An intensity split's row with its curvature at the PMP terms' calibration point: at the 2030 market year
-        with pmp_source "capri2030" or "recipe" (and `part` among pmp_capri_parts), q_<x> := q_<x>_capri2030 /
-        q_<x>_recipe2030 (CAPRI's / the recipe's 2030 p_pmpQuadTechn of the two variants, tools/build/build_intensity_q_2030.py);
-        else the base year's terms. The _capri2030 / _recipe2030 entries are removed either way."""
+        """An intensity split's row with its curvature at the PMP terms' calibration point: at the simulation year's
+        market year with pmp_source "capri" or "recipe" (and `part` among pmp_capri_parts), q_<x> := q_<x>_capri<SIMY> /
+        q_<x>_recipe<SIMY> (CAPRI's / the recipe's p_pmpQuadTechn of the two variants at the simulation year,
+        tools/build/build_intensity_q_2030.py at 2030); else the base year's terms. The _capri<year> / _recipe<year>
+        entries are removed either way."""
         if row is None:
             return row
-        src = str(getattr(self, "pmp_source", "capri2030"))
+        src = str(getattr(self, "pmp_source", "capri"))
         yr = _inputs.market_year(d)
-        sfx = {"capri2030": "_capri2030", "recipe": "_recipe2030"}.get(src) if yr == 2030 else None
+        sfx = {"capri": f"_capri{yr}", "recipe": f"_recipe{yr}"}.get(src) if _inputs.at_sim_year(yr) else None
         if sfx and part not in tuple(getattr(self, "pmp_capri_parts", ())):
             sfx = None
         out = row.copy()
@@ -169,7 +171,8 @@ class RegionBuildBlock:
                 v = out.get(c + sfx)
                 if v is not None and v == v and float(v) > 0:
                     out[c] = float(v)
-        return out.drop([k for k in out.index if str(k).endswith(("_capri2030", "_recipe2030"))])
+        import re as _re
+        return out.drop([k for k in out.index if _re.search(r"_(?:capri|recipe)\d{4}$", str(k))])
 
     def _uncalibrated(self, d, region) -> frozenset:
         """Activities of the region held at their level: those of the parts calibrated with PMP terms (pmp_capri_parts:
@@ -202,16 +205,17 @@ class RegionBuildBlock:
 
     def _price_transmission_for(self, d, region):
         """The region's member state's factors on the market's relative price change (CAPRI's absolute transmission,
-        arm/set_prices.gms; K169), at the 2030 market year (the factors are CAPRI's 2030 reference's) with
-        supply.price_transmission "capri"; None otherwise (the market's relative change)."""
-        if str(_settings().get("supply.price_transmission")) != "capri" or _inputs.market_year(d) != 2030:
+        arm/set_prices.gms; K169), at the simulation year's market year (the factors are CAPRI's reference's at that
+        year) with supply.price_transmission "capri"; None otherwise (the market's relative change)."""
+        if str(_settings().get("supply.price_transmission")) != "capri" or not _inputs.at_sim_year(_inputs.market_year(d)):
             return None
         return (d.get("price_transmission") or {}).get(capri_ms(region))
 
     def _techn_mix_for(self, d, region):
-        """The region's crop technologies where its crops take CAPRI's 2030 PMP terms (pmp_source "capri2030" at the
-        2030 market year, "crops" among pmp_capri_parts): the mix terms are that calibration's; None otherwise."""
-        if str(getattr(self, "pmp_source", "capri2030")) != "capri2030" or _inputs.market_year(d) != 2030:
+        """The region's crop technologies where its crops take CAPRI's PMP terms at the simulation year (pmp_source
+        "capri" at the simulation year's market year, "crops" among pmp_capri_parts): the mix terms are that
+        calibration's; None otherwise."""
+        if str(getattr(self, "pmp_source", "capri")) != "capri" or not _inputs.at_sim_year(_inputs.market_year(d)):
             return None
         if "crops" not in tuple(getattr(self, "pmp_capri_parts", ())):
             return None
@@ -220,8 +224,8 @@ class RegionBuildBlock:
     @staticmethod
     def pest_disagg_effective(d, mode=None) -> str:
         """CAPRI's pesticide module as a run on the data `d` has it: "agg5" with supply.pest_disagg (or `mode`) "agg5"
-        where the module's calibration exists (CAPRI's cal_pesti.gms at its 2030 reference: the 2030 market year,
-        CAPRI's two technologies, supply.crop_technologies, and pesticide_par_2030.csv), else "none". With "agg5"
+        where the module's calibration exists (CAPRI's cal_pesti.gms at its reference of the simulation year: that market
+        year, CAPRI's two technologies, supply.crop_technologies, and pesticide_par_<SIMY>.csv), else "none". With "agg5"
         and no calibration the run says once in its log that it has the module off (the default "agg5" since 2
         December 2026, so a base-year run or one without the technologies takes PLAP as CAPRI's "none")."""
         mode = str(_settings().get("supply.pest_disagg")) if mode is None else str(mode)
@@ -229,15 +233,16 @@ class RegionBuildBlock:
             raise ValueError(f"supply.pest_disagg {mode!r}: 'none' or 'agg5'")
         if mode == "none":
             return "none"
-        why = ("the market year is not 2030" if _inputs.market_year(d) != 2030 else
+        why = (f"the market year is not the simulation year {_inputs.sim_year()}"
+               if not _inputs.at_sim_year(_inputs.market_year(d)) else
                "CAPRI's two technologies are off (supply.crop_technologies)"
                if not bool(_settings().get("supply.crop_technologies")) else
-               "no pesticide_par_2030.csv" if d.get("pesticides") is None else "")
+               f"no {_inputs.sim_name('pesticide_par_{SIMY}.csv')}" if d.get("pesticides") is None else "")
         if why and why not in _PEST_OFF_SAID:
             _PEST_OFF_SAID.add(why)
             from capri_mod import runlog as _rl
             _rl.current().log(f"supply.pest_disagg 'agg5': the pesticide module is off in this run ({why}; its "
-                              f"calibration is CAPRI's 2030 reference's), plant protection as PLAP")
+                              f"calibration is CAPRI's reference's at {_inputs.sim_year()}), plant protection as PLAP")
         return "none" if why else "agg5"
 
     def _pesticides_for(self, d, region):
@@ -332,11 +337,11 @@ class RegionBuildBlock:
             young_value_factor=(d.get("young_animal_value_factor") or {}).get(region),
             input_costs_ha=(d.get("plant_protection_cost") or {}).get(region),
             plap_capri_step=((d.get("plant_protection_capri_step") or {}).get(region)
-                             if _inputs.market_year(d) == 2030 else None),
-            input_coefs_2030=((d.get("input_coefs_2030") or {}).get(region)
-                              if _inputs.market_year(d) == 2030 else None),
-            crop_inputs_2030=((d.get("crop_inputs_2030") or {}).get(region)
-                              if _inputs.market_year(d) == 2030 else None),
+                             if _inputs.at_sim_year(_inputs.market_year(d)) else None),
+            input_coefs_y=((d.get("input_coefs_y") or {}).get(region)
+                           if _inputs.at_sim_year(_inputs.market_year(d)) else None),
+            crop_inputs_y=((d.get("crop_inputs_y") or {}).get(region)
+                           if _inputs.at_sim_year(_inputs.market_year(d)) else None),
             sim_year=(int(d["market_year"]) if d.get("market_year") else None),
             cover_crops=(d["cover_crops"].loc[region] if d.get("cover_crops") is not None
                          and region in d["cover_crops"].index else None),
@@ -351,10 +356,10 @@ class RegionBuildBlock:
                               if ci else ci)((d.get("cattle_intensity") or {}).get(region)),
             genetics_effects=(d.get("genetics_effects") or {}).get(region),
             supplement_members=(d.get("supplement_members") or {}).get(region),
-            # CAPRI's 2030 PMP terms and levels of its cattle activities, where the region's PMP terms are CAPRI's 2030
-            # ones for the animals (livestock.py, the cattle members' QUADRA_ in CAPRI's form)
-            cattle_member_pmp=((d.get("pmp_capri_2030_cattle_members") or {}).get(region)
-                               if self._capri2030_animals(d) else None),
+            # CAPRI's PMP terms and levels of its cattle activities at the simulation year, where the region's PMP terms
+            # are CAPRI's ones for the animals (livestock.py, the cattle members' QUADRA_ in CAPRI's form)
+            cattle_member_pmp=((d.get("pmp_capri_cattle_members_y") or {}).get(region)
+                               if self._capri_animals_y(d) else None),
             price_transmission=self._price_transmission_for(d, region),
             livestock_product_value_by_market_coef=(
                 d["livestock_product_value_by_market_coef"].loc[region]
@@ -378,17 +383,19 @@ class RegionBuildBlock:
                 if d.get("capri_level_ratio") is not None
                 and region in d["capri_level_ratio"].index else None),
             fodder_balance=(d.get("fodder_balance") or {}).get(region),
-            # CAPRI's land market of its 2030 baseline calibration with CAPRI's 2030 PMP terms (K61), else the 2017 one
-            land_market=((d.get("land_market_2030") or {}).get(region)
-                         if _inputs.market_year(d) == 2030
-                         and str(getattr(self, "pmp_source", "capri2030")) in ("capri2030", "recipe")
+            # CAPRI's land market of its baseline calibration at the simulation year with CAPRI's PMP terms (K61), else
+            # the base year's
+            land_market=((d.get("land_market_y") or {}).get(region)
+                         if _inputs.at_sim_year(_inputs.market_year(d))
+                         and str(getattr(self, "pmp_source", "capri")) in ("capri", "recipe")
                          and "land" in tuple(getattr(self, "pmp_capri_parts", ()))
-                         and (d.get("land_market_2030") or {}).get(region)
+                         and (d.get("land_market_y") or {}).get(region)
                          else (d.get("land_market") or {}).get(region)),
             # CAPRI's land rents at the market year's calibration point (tools/build/build_land_rents.py: 2030 reference,
             # 2017 results)
             land_rents=(((d.get("land_rents") or {}).get(_inputs.market_year(d)) or {}).get(region)),
-            # CAPRI's PMP terms of its 2030 baseline calibration (K61): at the 2030 market year, with pmp_source "capri2030"
+            # CAPRI's PMP terms of its baseline calibration at the simulation year (K61): at that market year, with
+            # pmp_source "capri"
             pmp_capri=self._pmp_terms_for(d, region),
             techn_mix=self._techn_mix_for(d, region),
             pesticides=self._pesticides_for(d, region),

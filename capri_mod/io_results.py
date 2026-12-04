@@ -441,7 +441,7 @@ def _key(parts):
 
 
 def _eu_sum(sup: dict, field: str) -> dict:
-    """EU totals of a supply field, as the run script sums them (tools/run/run_f2f_2030.py agg): the regions in the
+    """EU totals of a supply field, as the run script sums them (tools/run/run_f2f.py agg): the regions in the
     results' order, the regions outside the EU left out (definitions.is_eu; KNOWN_ISSUES K56), non-finite values
     skipped."""
     import numpy as _np

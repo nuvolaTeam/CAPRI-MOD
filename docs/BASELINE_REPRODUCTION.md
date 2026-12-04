@@ -15,7 +15,7 @@ doing.
 
 ## What is compared
 
-EU27, the 2030 baseline of a run saved by `tools/run/run_f2f_2030.py` (projection with the `capri_ref_2030` trajectory),
+EU27, the 2030 baseline of a run saved by `tools/run/run_f2f.py` (projection with the `capri_ref_2030` trajectory),
 against:
 
 | Block | CAPRI source (`capri_data/validation/`) |
@@ -61,7 +61,7 @@ Each step is what CAPRI does; the code is in `capri_mod/projection/` and `capri_
    model's base is CAPRI's own; the linear terms are the model's, calibrated in step 7). The trajectory carries the reference's levels and yields
    over CAPRI's 2017 results, per region and activity (sheep and goats, calves as CAPRI's totals), and the land types
    (ARAC, FRUN, GRAS, FALL; CAPRI's 2030 UAA is 2.1% below 2017). The trend projection stays available
-   (`scenarios/captrd_2030`, `run_f2f_2030.py --trajectory captrd`); it is keyed by CAPRI codes and regions, and
+   (`scenarios/captrd_2030`, `run_f2f.py --trajectory captrd`); it is keyed by CAPRI codes and regions, and
    `tools/build/build_trajectory_model_keys.py` adds model-keyed entries.
 2. **Livestock output per head follows the projected yield** (`ProjectionModule._project_livestock`), and so do the
    requirements (dairy cows: energy, protein and dry matter from `breeding.gms`'s functions, manure N per kg milk;

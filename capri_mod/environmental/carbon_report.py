@@ -38,6 +38,7 @@ scenario's data). The winter cover's initial share is CAPRI's (cover_crops.IniSh
 """
 from __future__ import annotations
 
+from capri_mod.data.inputs import sim_name as _sim_name
 from collections import defaultdict
 from typing import Dict, Mapping, Optional
 
@@ -96,13 +97,13 @@ class CarbonRunData:
         self.capri_of = {str(c): str(m).split(";") for c, m in zip(ma.code, ma.capri_codes)}
         rows = lambda n: inp.csv(n, "environment").itertuples(index=False)  # noqa: E731
         self.anim = defaultdict(dict)
-        for r in rows("carbon_animals_2030.csv"):
+        for r in rows(_sim_name("carbon_animals_{SIMY}.csv")):
             self.anim[(r.region, r.maact)][r.item] = float(r.value)
         self.ipcc = defaultdict(dict)
         for r in rows("crop_residue_ipcc.csv"):
             self.ipcc[r.activity][r.par] = float(r.value)
-        self.stra = {(r.region, r.activity): float(r.stra_kg_ha) for r in rows("crop_residues_2030.csv")}
-        self.wc_ini = {r.region: float(r.ini_share) for r in rows("wintercov_inishare_2030.csv")}
+        self.stra = {(r.region, r.activity): float(r.stra_kg_ha) for r in rows(_sim_name("crop_residues_{SIMY}.csv"))}
+        self.wc_ini = {r.region: float(r.ini_share) for r in rows(_sim_name("wintercov_inishare_{SIMY}.csv"))}
         till = inp.csv("tillage_options.csv", "abatement/mitigation")
         self.till_ini = {(r.region, str(r.technology).upper()): float(r.ini_share) for r in till.itertuples(index=False)}
         leg = inp.csv("legsh_option.csv", "abatement/mitigation")

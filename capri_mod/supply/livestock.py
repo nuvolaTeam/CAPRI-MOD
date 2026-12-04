@@ -379,7 +379,7 @@ class LivestockBlock:
         X0 = float(self._base_levels().get(a, 0.0) or 0.0)
         mem = sorted(shares)
         if not tab or set(tab) != set(mem) or not X0 > 0 or not all(float(shares[m]) > 0 for m in mem):
-            rec[a] = "schur (no CAPRI 2030 term, level or base herd for every member)"
+            rec[a] = "schur (no CAPRI term of the simulation year, level or base herd for every member)"
             return None
         q = [float(tab[m][0]) * (float(tab[m][1]) / (float(shares[m]) * X0)) ** 2 for m in mem]
         E = [[1.0 if m == g else (-1.0 if m == v else 0.0) for _c, (g, v) in splits] for m in mem]

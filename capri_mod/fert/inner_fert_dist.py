@@ -31,6 +31,7 @@ condition in closed form.
 """
 from __future__ import annotations
 
+from capri_mod.data.inputs import sim_name as _sim_name
 from math import sqrt
 from typing import Dict, Optional, Tuple
 
@@ -117,8 +118,8 @@ class InnerFertDist:
         from capri_mod.data.inputs import RunInputs, current
         inp = RunInputs(data_dir, current().base_year) if data_dir else current()
         self._inp = inp
-        self.priors = inp.csv("fert_dist_priors_2030.csv", "environment")
-        self.groups = inp.csv("fert_dist_crop_groups_2030.csv", "environment")
+        self.priors = inp.csv(_sim_name("fert_dist_priors_{SIMY}.csv"), "environment")
+        self.groups = inp.csv(_sim_name("fert_dist_crop_groups_{SIMY}.csv"), "environment")
         self._pri = {r: d.set_index("ngrp") for r, d in self.priors.groupby("capri_region")}
         # priors calibrated at a run's own base where CAPRI's star 3.0 posterior has no allocation there
         # (calibrate()), by CAPRI region and configuration variant (the manure-trade setting)

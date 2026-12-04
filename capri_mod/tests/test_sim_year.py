@@ -1,0 +1,123 @@
+"""The simulation year as a parameter of the run (CAPRI's %SIMY%, the setting projection.sim_year; KB
+plans/year2040/YEAR_2040_PLAN_2026-12-03.md step Y1): the inputs of the year by their names "_<SIMY>"
+(capri_mod.data.inputs.sim_name), the list of them a projection needs (capri_mod/data/sim_year_inputs.py) and its
+check, the projection to the run's year only."""
+import re
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from capri_mod.data.inputs import at_sim_year, sim_name, sim_year, year_dir
+from capri_mod.data.sim_year_inputs import (BUILDER_ONLY, SIM_YEAR_INPUTS, TRAJECTORY_INPUTS, check_sim_year_inputs,
+                                            missing_sim_year_inputs)
+from capri_mod.settings import override
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "capri_data"
+
+#: "{SIMY}" names in the code that are not files of the year: data keys, columns, folder and trajectory names
+NOT_FILES = {"{SIMY}", "_{SIMY}", "catc_share_{SIMY}", "capri_ref_{SIMY}", "pmp_capri_{SIMY}", "land_market_{SIMY}",
+             "scenarios/capri_ref_{SIMY}"}
+
+
+def test_the_names_take_the_runs_year():
+    assert sim_year() == 2030                                     # the default
+    assert sim_name("input_coefs_{SIMY}.csv") == "input_coefs_2030.csv"
+    assert sim_name("pmp_capri_{SIMY}_mix.csv", 2040) == "pmp_capri_2040_mix.csv"
+    with override({"projection.sim_year": 2040}):
+        assert sim_year() == 2040 and sim_name("luc_{SIMY}.csv") == "luc_2040.csv"
+        assert at_sim_year(2040) and not at_sim_year(2030) and not at_sim_year(None)
+        # the resolver puts a file of the year in the baseline's folder of that year (<BAS><SIM>)
+        from capri_mod.data.loaders import resolve_data_file
+        p = resolve_data_file(DATA, "input_coefs_2040.csv")
+        assert p == DATA / "baselines" / "capri_greendeal_ref" / "1740" / "supply" / "input_coefs_2040.csv"
+        assert resolve_data_file(DATA, "capri_baseline_surplus_2040.csv") == \
+            DATA / "scenarios" / "capri_ref_2040" / "capri_baseline_surplus_2040.csv"
+
+
+def test_every_input_of_the_year_is_there_at_2030_and_listed():
+    """The list holds every file of the 2030 folder (but the builders' own) and every "{SIMY}" file name the model's
+    code reads; each is there at 2030."""
+    assert missing_sim_year_inputs(2030) == []
+    yd = year_dir(DATA, 2030)
+    have = {str(p.relative_to(yd)).replace("_2030", "_{SIMY}") for p in yd.rglob("*") if p.is_file()}
+    assert have == set(SIM_YEAR_INPUTS) | set(BUILDER_ONLY), sorted(have ^ (set(SIM_YEAR_INPUTS) | set(BUILDER_ONLY)))
+    code = subprocess.run(["git", "grep", "-h", "-o", "-E", r"[\"'][A-Za-z_./-]*\{SIMY\}[A-Za-z_./-]*[\"']", "--",
+                           "capri_mod", ":!capri_mod/tests"], capture_output=True, text=True, cwd=ROOT).stdout
+    names = {n[1:-1] for n in code.split()}
+    listed = {f.split("/")[-1] for f in SIM_YEAR_INPUTS + TRAJECTORY_INPUTS + BUILDER_ONLY}
+    unlisted = sorted(n for n in names - NOT_FILES if n.split("/")[-1] not in listed)
+    assert not unlisted, unlisted
+    assert len(names) > 80                                          # the scan finds the code's names
+
+
+def test_a_year_without_its_inputs_stops_naming_them(tmp_path):
+    miss = missing_sim_year_inputs(2040, root=tmp_path)
+    assert len(miss) == len(SIM_YEAR_INPUTS) + len(TRAJECTORY_INPUTS)
+    assert tmp_path / "baselines" / "capri_greendeal_ref" / "1740" / "supply" / "input_coefs_2040.csv" in miss
+    with pytest.raises(FileNotFoundError, match=r"simulation year 2040: 102 of its inputs are missing"):
+        check_sim_year_inputs(2040, root=tmp_path)
+    check_sim_year_inputs(2030)                                     # the repository's 2030 inputs: nothing missing
+
+
+def test_the_projection_goes_to_the_runs_year_only():
+    """ProjectionModule.run: a year other than projection.sim_year (or the base year, the null trajectory's check)
+    stops before any data are read; at another simulation year the missing inputs stop it, named."""
+    from types import SimpleNamespace
+    from capri_mod.projection.projection_module import ProjectionModule
+    p = ProjectionModule.__new__(ProjectionModule)
+    p.model = SimpleNamespace(data_dir=str(DATA), base_year="2017")
+    p.trajectory = SimpleNamespace(name="capri_ref_2040", is_null=lambda: False, target_years=[2040])
+    p.capri_prices_dir = None
+    with pytest.raises(ValueError, match=r"projection to \[2040\]: the run's simulation year is 2030"):
+        p.check_years([2040])
+    p.check_years([2017])                                           # the base year: no inputs of another year
+    p.check_years([2030])
+    with override({"projection.sim_year": 2040}):
+        with pytest.raises(FileNotFoundError, match=r"simulation year 2040: \d+ of its inputs are missing"):
+            p.check_years([2040])
+
+
+def test_the_code_names_no_2030_input():
+    """No input of the year is named with a fixed 2030 in the model's code (comments and docstrings aside): the names
+    go through sim_name. Left: CAPRI's own constants in the CAPTRD port (capri_mod/pipeline/captrd), the named CAPRI
+    scenario greendeal_2030_scenario (its 2030 step) and the builders' names in messages (KB plans/year2040, step Y2)."""
+    import io
+    import tokenize
+    bad = []
+    for p in sorted((ROOT / "capri_mod").rglob("*.py")):
+        if "tests" in p.parts or "pipeline" in p.parts:
+            continue
+        src = p.read_text()
+        toks = [t for t in tokenize.generate_tokens(io.StringIO(src).readline)
+                if t.type not in (tokenize.NL, tokenize.COMMENT)]
+        for i, t in enumerate(toks):
+            if t.type not in (tokenize.STRING, tokenize.NUMBER, getattr(tokenize, "FSTRING_MIDDLE", -1)):
+                continue
+            if not re.search(r"(?<!\d)2030(?!\d)", t.string) or re.search(r"build_\w+_2030\.py", t.string):
+                continue
+            prev = toks[i - 1].type if i else tokenize.NEWLINE
+            nxt = toks[i + 1].type if i + 1 < len(toks) else tokenize.NEWLINE
+            if t.type == tokenize.STRING and prev in (tokenize.NEWLINE, tokenize.INDENT, tokenize.DEDENT) \
+                    and nxt == tokenize.NEWLINE:
+                continue                                             # a docstring
+            bad.append(f"{p.relative_to(ROOT)}:{t.start[0]}")
+    assert bad == ["capri_mod/policy/greendeal.py:184"], bad
+
+
+def test_the_year_tables_cached_on_the_class_follow_the_year():
+    """The environmental block's class-level caches of the year's tables (_GNB_TOT, _MIN30, _CROP_N, _P_APPL) are
+    emptied when the run's simulation year changes (a process holding runs of two years)."""
+    from capri_mod.environmental.nitrogen import _year_caches
+
+    class C:
+        _GNB_TOT = _MIN30 = _CROP_N = _P_APPL = None
+
+    _year_caches(C)
+    C._GNB_TOT, C._MIN30 = "2030 table", {"x": 1}
+    _year_caches(C)
+    assert C._GNB_TOT == "2030 table"                               # the same year: kept
+    with override({"projection.sim_year": 2040}):
+        _year_caches(C)
+        assert C._GNB_TOT is None and C._MIN30 is None and C._CACHE_SIMY == 2040

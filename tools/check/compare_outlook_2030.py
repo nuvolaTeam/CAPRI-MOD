@@ -2,7 +2,7 @@
 
 python tools/check/compare_outlook_2030.py RUN.pkl [OUT.csv]
 
-RUN.pkl: a run saved by tools/run/run_f2f_2030.py (its baseline is the 2030 baseline). Three columns per item: the
+RUN.pkl: a run saved by tools/run/run_f2f.py (its baseline is the 2030 baseline). Three columns per item: the
 outlook's 2030 (capri_data/validation/eu_outlook_2020_2030.csv, tools/build/build_eu_outlook_2030.py), CAPRI's 2030
 reference (capri_data/validation/capri_eu27_market_balance_2030_ref.json, levels from capri_eu27_levels_2030_ref.csv)
 and CAPRI-mod's baseline. Trade is compared as net exports only: CAPRI's IMPT / EXPT are sums over member states and

@@ -1,7 +1,7 @@
 """The supply side at CAPRI's Green Deal 2030 prices (the mirror of tools/check/check_market_gd.py): given CAPRI's own
 market prices, do the regional models give CAPRI's supply? (KNOWN_ISSUES K196: the Green Deal's N-surplus dual.)
 
-The run script's Green Deal run (tools/run/run_f2f_2030.py: the baseline, then the scenario) with one change: in the
+The run script's Green Deal run (tools/run/run_f2f.py: the baseline, then the scenario) with one change: in the
 scenario, after each market solve, the prices handed to the supply models are CAPRI's Green Deal prices over its
 reference (capri_data/validation/greendeal_2030/capri_gd_market_2030.csv, tools/build/extract_capri_gd_market.py):
 
@@ -20,7 +20,7 @@ own, so the run is comparable with CAPRI region by region, also on a subset of r
 the EU's prices (the N-surplus dual, K196) are comparable on the full EU only. A check, not the model: it reads
 CAPRI's results, which the model itself never takes (CAPRI's results check, they do not steer).
 
-    python tools/check/check_supply_gd.py OUT.pkl [--regions R1,R2,...] [--label LABEL] [-- run_f2f_2030 options]
+    python tools/check/check_supply_gd.py OUT.pkl [--regions R1,R2,...] [--label LABEL] [-- run_f2f options]
 
 OUT.log beside OUT.pkl records each market solve's setting of the prices. Without --regions the run's own regions
 (the full EU).
@@ -163,9 +163,9 @@ def main() -> None:
     os.chdir(ROOT)                                             # the run script's paths are the repository's
     log = open(out + ".log", "w")
     install(log, {"scen": False, "n": 0})
-    sys.argv = (["tools/run/run_f2f_2030.py", out, "--scenario", "greendeal2030", "--label", a.label]
+    sys.argv = (["tools/run/run_f2f.py", out, "--scenario", "greendeal2030", "--label", a.label]
                 + (["--regions", a.regions] if a.regions else []) + rest)
-    runpy.run_path(str(ROOT / "tools" / "run" / "run_f2f_2030.py"), run_name="__main__")
+    runpy.run_path(str(ROOT / "tools" / "run" / "run_f2f.py"), run_name="__main__")
 
 
 if __name__ == "__main__":

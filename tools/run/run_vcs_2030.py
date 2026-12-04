@@ -14,7 +14,7 @@ national row (as in the other builders).
 
     python tools/run/run_vcs_2030.py OUT.pkl [--regions R1,R2,...] [--verbose]
 
---regions solves a subset of the units on the whole data set (as tools/run/run_f2f_2030.py does: the other units stay
+--regions solves a subset of the units on the whole data set (as tools/run/run_f2f.py does: the other units stay
 in the data and supply the market through their member states' market supply functions); the refactor's gates use
 it (docs/dev/ASSIGNMENTS_REFACTOR_PLAN.md section 4).
 

@@ -3,6 +3,7 @@
 Part of capri_mod.market.market_module.MarketModule (a mixin); moved out of market_module.py on 24 October 2026
 without changing the code. CAPRI references are in the methods' docstrings."""
 
+from capri_mod.data.inputs import sim_name as _sim_name
 import numpy as np
 import pandas as pd
 from scipy.optimize import fsolve  # noqa: F401
@@ -144,7 +145,7 @@ class CalibrationMixin(MarketStateMixin):
         the member state's own dairies), the dairy block's base delivery per member state and block; Norway's
         (and any non-EU market region with supply models) the same. Replaces the FAO base-period raw milk of
         _calibrate_baseline for these regions."""
-        t = self._inp().csv("market_prod_grof_2030.csv")
+        t = self._inp().csv(_sim_name("market_prod_grof_{SIMY}.csv"))
         milk = {str(r["capri_ms"]): float(r["prod_kt"]) for _, r in t[t["product"] == "MILK"].iterrows()}
         eu_ms = {m: q for m, q in milk.items() if self.eu_region_of_ms(m) in self.EU}
         reg = {rg: 0.0 for rg in self.EU}

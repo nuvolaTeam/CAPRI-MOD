@@ -60,6 +60,26 @@ def year_dir(root, year, base_year=None, baseline=None) -> Path:
     return Path(root) / "baselines" / (baseline or default_baseline()) / f"{by[-2:]}{str(year)[-2:]}"
 
 
+def sim_year() -> int:
+    """The run's simulation year, CAPRI's %SIMY% (the setting projection.sim_year): the year of the projected inputs the
+    run reads, in <root>/baselines/<baseline>/<BAS><SIM> (year_dir) under names that carry the year ("_<SIMY>",
+    sim_name). One per run, as CAPRI's CAPMOD run has one %SIMY% (ProjectionModule.run projects to it)."""
+    from capri_mod.settings import current as _settings
+    return int(_settings().get("projection.sim_year"))
+
+
+def sim_name(template: str, year=None) -> str:
+    """A projected input's name at the run's simulation year (or `year`): "{SIMY}" replaced by the year
+    ("input_coefs_{SIMY}.csv" -> "input_coefs_2030.csv", "capri_ref_{SIMY}" -> "capri_ref_2030")."""
+    return str(template).replace("{SIMY}", str(int(year) if year is not None else sim_year()))
+
+
+def at_sim_year(year) -> bool:
+    """True where `year` (a data set's market year, capri_mod.data.inputs.market_year) is the run's simulation year:
+    the data set is the projection's, and the inputs of the simulation year (CAPRI's calibration at %SIMY%) apply."""
+    return year is not None and int(year) == sim_year()
+
+
 def trajectories_dir(root, year, base_year=None, baseline=None) -> Path:
     """The baseline's projection tables from the base year to year (prices, premiums, rations, fodder: the projection
     layer's, capri_mod/projection), <year_dir>/trajectories."""

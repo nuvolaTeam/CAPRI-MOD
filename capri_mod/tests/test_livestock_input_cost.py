@@ -62,7 +62,7 @@ def test_the_years_inputs_replace_2017s():
     c17 = {"R1": pd.DataFrame({"INPO": [30.0], "IPHA": [70.0], "YOUNG": [300.0], "FEED": [900.0]}, index=["DCOW"])}
     c30 = {"R1": pd.DataFrame({"INPO": [40.0], "IPHA": [90.0]}, index=["DCOW"])}
     toin = pd.DataFrame({"DCOW": [1300.0]}, index=["R1"])
-    data = {"livestock_input_cost": c17, "livestock_input_cost_2030": c30, "livestock_cost_coef": toin}
+    data = {"livestock_input_cost": c17, "livestock_input_cost_y": c30, "livestock_cost_coef": toin}
     ProjectionModule.p_linObjeCont_animals_Y(data, 2030)
     tf = TF_I_trend(param("INPUT_SAVING_PROGRESS"), 2030, int(_inputs.base_year()))
     defl = _inputs.money_deflator(2030)
@@ -84,7 +84,7 @@ def test_the_young_animals_at_capris_2030_value():
                               index=["BULF", "SHGF"])}
     c30 = {"R1": pd.DataFrame({"INPO": [40.0, 6.0], "YOUNG": [3000.0, float("nan")]}, index=["BULF", "SHGF"])}
     toin = pd.DataFrame({"BULF": [3200.0], "SHGF": [130.0]}, index=["R1"])
-    ProjectionModule.p_linObjeCont_animals_Y({"livestock_input_cost": c17, "livestock_input_cost_2030": c30,
+    ProjectionModule.p_linObjeCont_animals_Y({"livestock_input_cost": c17, "livestock_input_cost_y": c30,
                                               "livestock_cost_coef": toin}, 2030)
     tf = TF_I_trend(param("INPUT_SAVING_PROGRESS"), 2030, int(_inputs.base_year()))
     defl = _inputs.money_deflator(2030)

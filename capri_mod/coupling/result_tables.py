@@ -12,6 +12,7 @@ from capri_mod.data.loaders import load_all_data
 from capri_mod.supply.supply_module import SupplyModule
 from capri_mod.supply import state as _sst   # the supply's state objects
 from capri_mod.data.inputs import market_year as _mkt_year   # the market year, else the base year (K52f)
+from capri_mod.data.inputs import at_sim_year as _at_sim_year
 from capri_mod.market.market_module import MarketModule
 from capri_mod.policy.policy_module import PolicyModule, PolicyScenario
 from capri_mod.environmental.environmental_module import EnvironmentalModule
@@ -146,13 +147,14 @@ def _set_aside_table(supply_results, data):
     set-aside rates only), per region (1000 ha; premiums million EUR), VSET and FALL the model's own
     activities since 7 November 2026 (before, the model's SETA split by CAPRI's VSET share and PMP terms, K111):
     their levels and premiums per ha (tools/build/build_labour_setaside.py, set_aside_split.csv prem_vset, prem_fall,
-    the 2030 values at the 2030 market year). None without the data."""
+    the simulation year's values (prem_vset_<SIMY>) at that market year). None without the data."""
     import pandas as pd
     sa = data.get("set_aside_split")
     if sa is None:
         return None
     yr = _mkt_year(data)
-    vt = "_2030" if yr == 2030 else ""
+    vt = f"_{yr}" if _at_sim_year(yr) else ""
+    _need_year_columns(sa, ("prem_vset", "prem_fall"), vt, "set_aside_split.csv")
     rows = {}
     for r, res in (supply_results or {}).items():
         x = getattr(res, "activities", None)
@@ -167,16 +169,26 @@ def _set_aside_table(supply_results, data):
     return pd.DataFrame.from_dict(rows, orient="index") if rows else None
 
 
+def _need_year_columns(t, cols, vt, name) -> None:
+    """Stop where a table lacks the simulation year's columns (<col>_<SIMY>) the run's year asks for: a region without a
+    value keeps the base year's (the tables' rule), a table without the year's columns would give the base year's
+    everywhere."""
+    miss = [c + vt for c in cols if vt and c + vt not in t.columns]
+    if miss:
+        raise KeyError(f"{name}: no columns {miss} for the simulation year")
+
+
 def _labour_table(supply_results, data):
     """CAPRI's labour accounts per region (million hours): total LABT, family LABF, paid LABP, as CAPRI's GROF =
-    sum over activities of the level x labour per unit / 1000 (tools/build/build_labour_setaside.py; the 2030 coefficients
-    at the 2030 market year; VSET and FALL their own activities since 7 November 2026). None without the data."""
+    sum over activities of the level x labour per unit / 1000 (tools/build/build_labour_setaside.py; the simulation
+    year's coefficients (<item>_<SIMY>) at that market year; VSET and FALL their own activities since 7 November 2026). None without the data."""
     import pandas as pd
     lc = data.get("labour_coef")
     if lc is None:
         return None
     yr = _mkt_year(data)
-    vt = "_2030" if yr == 2030 else ""
+    vt = f"_{yr}" if _at_sim_year(yr) else ""
+    _need_year_columns(lc, ("labt", "labf", "labp"), vt, "labour_coef.csv")
     if not isinstance(lc.index, pd.MultiIndex):
         lc = lc.reset_index().set_index(["region", "activity"]) if "activity" in lc.columns else lc
     rows = {}

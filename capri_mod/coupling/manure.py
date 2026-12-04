@@ -7,6 +7,7 @@ module once model is loaded (capri_mod.coupling.inject); the annotations are not
 from __future__ import annotations
 
 
+from capri_mod.data.inputs import sim_name as _sim_name
 from capri_mod import statekit as _cst   # the state objects' helpers
 from capri_mod.market.equations.manuremarket.declare_manure_market import (e_mPoolBenefits, e_mPoolClear,
                                                                            e_mPoolExcessSupply,
@@ -402,7 +403,7 @@ class ManureBlock:
         bc = getattr(self.par, "pool_es_cache", None)
         if bc is None:
             from capri_mod.data import inputs as _inputs
-            t = _inputs.current().csv("manure_pool_market_2030.csv", "environment", float_precision="round_trip")
+            t = _inputs.current().csv(_sim_name("manure_pool_market_{SIMY}.csv"), "environment", float_precision="round_trip")
             bc = {(r, f): (float(b), float(d)) for r, f, b, d in zip(t.region, t.fout, t.es_slope, t.dual_cal)}
             # CAPRI's autarky buffers (declare_manure_market.gms l. 396-436): the pools' base net exports (kt, any
             # nutrient) and buffers (EUR 1000 per t; the Green Deal group's for its isolated pools)
@@ -414,7 +415,7 @@ class ManureBlock:
                 buf[k], buf_gd[k] = max(buf.get(k, 0.0), float(b0)), max(buf_gd.get(k, 0.0), float(b1))
             # CAPRI's calibration of the pool market (m_mPoolMarketCal; tools/build/build_manure_pool_calibration.py):
             # its price wedges v_mPoolPriceCal (EUR 1000 per t) and its links' trade at the calibration point (t)
-            cal_t = _inputs.current().csv("manure_pool_calibration_2030.csv", "environment", keep_default_na=False,
+            cal_t = _inputs.current().csv(_sim_name("manure_pool_calibration_{SIMY}.csv"), "environment", keep_default_na=False,
                                           float_precision="round_trip")
             wedge = {(k, f): float(v) for k, f, it, v in zip(cal_t.pool, cal_t.fout, cal_t["item"], cal_t.value)
                      if it == "price_cal"}
@@ -454,7 +455,7 @@ class ManureBlock:
         for q, r_ in enumerate(crec):
             key = (r_["reg"], fout)
             if key not in bc["es"]:
-                raise KeyError(f"manure_pool_market_2030.csv: no slope for {key}")
+                raise KeyError(f"{_sim_name('manure_pool_market_{SIMY}.csv')}: no slope for {key}")
             b, dual = bc["es"][key][0] / b_div, bc["es"][key][1]
             # CAPRI's fall-back (simu_manure_market.gms l. 50-66) where the value is missing: last step's price sent
             # (the value, - the fee), at the first step the calibration dual (in the model's money, EUR 1000 per t)

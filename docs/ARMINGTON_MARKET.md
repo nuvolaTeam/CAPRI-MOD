@@ -19,7 +19,7 @@ Code: `capri_mod/market/bilateral.py` (`BilateralCommodity`: one product's trade
   since 21 October 2026, KNOWN_ISSUES K56): CAPRI's market region NO000000, its own market region in
   `gams/aggregation/defaultA.agg` and linked to supply models (RMSSUP); before, CAPRI's bilateral data folded it into
   ROW while its supply regions NO01-NO07 fed the EU's market supply.
-- The EU is one market region by default. With `MarketModule.eu_blocks = True` (`run_f2f_2030.py --eu-blocks`) it is
+- The EU is one market region by default. With `MarketModule.eu_blocks = True` (`run_f2f.py --eu-blocks`) it is
   CAPRI's two trade blocks of `gams/aggregation/defaultA.agg`, EU_WEST (EU-14, with Belgium and Luxembourg as CAPRI's
   BL) and EU_EAST (EU-13), each with its own market prices and bilateral trade between them
   (`capri_data/codes/eu_market_blocks.csv`, data files `*_eu2.csv`). The EU's common external tariff and the EU's

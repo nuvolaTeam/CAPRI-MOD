@@ -5030,7 +5030,7 @@ def test_capri_2030_pmp_matrix_is_positive_definite_and_enters_q(data):
     matrix, and PMPCalibrator puts it into Q as g / sqrt(x_i x_j), the base still a first-order point."""
     import numpy as np
     from capri_mod.supply.supply_module import PMPCalibrator
-    pm = data["pmp_capri_2030"]
+    pm = data["pmp_capri_y"]
     assert pm is not None and len(pm) >= 220
     for reg in ("AT110000", "DE110000", "FR520000", "IR020000", "NO090000"):
         g = pm[reg]
@@ -5069,7 +5069,7 @@ def test_capri_2030_animal_terms_and_land_market(data):
     as QUADRA_), and the 2030 land market (tools/build/build_land_market.py --year 2030) holds CAPRI's 2030 land-type terms
     for every region the 2017 one has, positive definite up to rounding."""
     import numpy as np
-    pm = data["pmp_capri_2030"]
+    pm = data["pmp_capri_y"]
     for reg in ("DE110000", "FR520000", "NL220000"):
         g = pm[reg]
         for a in ("DCOW", "PIGF", "SCOW"):
@@ -5081,7 +5081,7 @@ def test_capri_2030_animal_terms_and_land_market(data):
     for a in ("PIGF", "DCOW", "BULF"):
         g_ = pm["DE110000"][(a, a)]
         assert 100.0 < g_ < 30000.0, (a, g_)
-    lm17, lm30 = data["land_market"], data["land_market_2030"]
+    lm17, lm30 = data["land_market"], data["land_market_y"]
     assert set(lm30) == set(lm17)
     bad = [r for r, v in lm30.items() if np.linalg.eigvalsh(np.array(v["quad"])).min() < -1e-12]
     assert not bad, bad
@@ -5160,7 +5160,7 @@ def test_intensity_splits_take_the_2030_curvature_with_capris_2030_terms(data):
     splits take CAPRI's 2030 p_pmpQuadTechn of their two variants (q_<x>_capri2030); at 2017 the base year's."""
     from capri_mod.supply.supply_module import SupplyModule
     sm = SupplyModule.__new__(SupplyModule)
-    assert sm.pmp_source == "capri2030" and sm.pmp_capri_parts == ("crops", "animals", "feed", "land")   # settings
+    assert sm.pmp_source == "capri" and sm.pmp_capri_parts == ("crops", "animals", "feed", "land")   # settings
     di = data["dairy_intensity"].loc["AT110000"]
     d30 = dict(data, market_year=2030)
     out = sm._intensity_q_at(d30, di, ("q_low", "q_high"), "animals")
@@ -6195,7 +6195,7 @@ def test_the_grassland_need_carries_capris_split():
 def test_the_fodders_2030_base_value_is_capris_regional_unit_value():
     """K161: the fodder balance's 2030 base value is CAPRI's own UVAG of the fed fodder (region, fodder), in 2017
     money; a pair without CAPRI's UVAG keeps the 2017 value times CAPRI's 2030/2017 ratio."""
-    from capri_mod.projection.prices import apply_capri_prices_2030
+    from capri_mod.projection.prices import apply_capri_prices
     sys.path.insert(0, str(ROOT / "tools" / "lib"))
     import _money
     fv = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "feed" / "fodder_value_2030.csv")
@@ -6206,9 +6206,9 @@ def test_the_fodders_2030_base_value_is_capris_regional_unit_value():
     assert not ((fv.region == "DE910000") & (fv.fodder == "FROO")).any()
     d = {"fodder_balance": {"ES410000": {"FGRA": {"crops": {"GRAE": 1.0, "GRAI": 2.0}, "value_eur_t": 20.15}},
                             "DE910000": {"FROO": {"crops": {"ROOF": 1.0}, "value_eur_t": 29.354064}}}}
-    s = apply_capri_prices_2030(d, trajectories_dir(DATA_DIR, 2030), {}, {})
+    s = apply_capri_prices(d, trajectories_dir(DATA_DIR, 2030), {}, {})
     assert d["fodder_balance"]["ES410000"]["FGRA"]["value_eur_t"] == pytest.approx(float(es.value_eur_t), rel=1e-12)
-    assert s["fodder_values_capri_2030"] == 1
+    assert s["fodder_values_capri_y"] == 1
     # DE91's fodder roots: no UVAG in CAPRI's 2030 baseline, the 2017 value times the ratio
     from capri_mod.projection.prices import load_price_tables, _ms
     ratio, eu = load_price_tables(trajectories_dir(DATA_DIR, 2030))[:2]

@@ -39,6 +39,17 @@ def urea_cost_money(year) -> float:
     return 1.0 / float(money_deflator(int(year)))
 
 
+def _catc_share_y(cc):
+    """The region's catch-crop share at the simulation year, cover_crops.csv catc_share_<SIMY> (CAPRI's winter cover
+    share at its reference of that year; NaN without a value); the column missing stops the run (no share of another
+    year in its place)."""
+    from capri_mod.data.inputs import sim_name
+    col = sim_name("catc_share_{SIMY}")
+    if col not in getattr(cc, "index", ()):
+        raise KeyError(f"cover_crops.csv: no column {col} (the catch-crop share at the simulation year)")
+    return cc.get(col)
+
+
 class AbatementBlock:
     def _techs_inside(self) -> bool:
         """CAPRI's ammonia technologies are decision variables of the regional model (technologies on, rations
@@ -574,7 +585,7 @@ class AbatementBlock:
             o = (float(v) / 100.0 * self._organic_target_scale(float(organic_share)) if v is not None and not pd.isna(v)
                  else max(0.0, float(organic_share) - self._organic_baseline()))
         f = 0.5 * o + 0.5 * max(0.0, reduction - o)
-        c0 = float(cc.get("catc_share_2030", 0.0) or 0.0) * uaa
+        c0 = float(_catc_share_y(cc) or 0.0) * uaa
         pot = max(0.0, uaa - covered)                  # the land the winterCover_ row leaves at the base point
         req = min(f * max(0.0, uaa - covered_req) + c0, max(pot, c0))
         bf = cc.get("biofix_t_n_ha")
@@ -642,13 +653,13 @@ class AbatementBlock:
         return bool(((spec.get("cap_rules") or {}).get("ecoSetAside") or {}).get("catc_fill", False))
 
     def _winter_cover_shares(self):
-        """(base, current) winter cover share of the region, CAPRI's v_Miti(CATC, WinterCov): the 2030 catch-crop share
-        (cover_crops.csv catc_share_2030, CAPRI's value) and, under the Farm-to-Fork catch-crop requirement, the required
+        """(base, current) winter cover share of the region, CAPRI's v_Miti(CATC, WinterCov): the catch-crop share at the
+        simulation year (cover_crops.csv catc_share_<SIMY>, CAPRI's value) and, under the Farm-to-Fork catch-crop requirement, the required
         area over UAAR (self.ev.cover)."""
         cc = getattr(self.data, "cover_crops", None)
         w0 = 0.0
         if cc is not None and hasattr(cc, "get"):
-            v = cc.get("catc_share_2030")
+            v = _catc_share_y(cc)
             w0 = float(v) if v is not None and not pd.isna(v) else 0.0
         if self._wc_fixed():
             return w0, w0                                           # the Green Deal group's fixed share (K170)

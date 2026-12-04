@@ -35,6 +35,7 @@ types is the same (docs/dev/NLP_PORT_DESIGN.md). Under a GLUC price the regional
 """
 from __future__ import annotations
 
+from capri_mod.data.inputs import sim_name as _sim_name
 from typing import Dict, Optional
 
 import numpy as np
@@ -56,9 +57,9 @@ class LUCModel:
     def __init__(self, data_dir: Optional[str] = None):
         from capri_mod.data.inputs import RunInputs, current
         inp = RunInputs(data_dir, current().base_year) if data_dir else current()
-        t = inp.csv("luc_2030.csv", "environment")
+        t = inp.csv(_sim_name("luc_{SIMY}.csv"), "environment")
         self.v = {r: dict(zip(d.item, d.value)) for r, d in t.groupby("capri_region")}
-        pr = inp.csv("luc_priors_2030.csv", "environment", keep_default_na=False)
+        pr = inp.csv(_sim_name("luc_priors_{SIMY}.csv"), "environment", keep_default_na=False)
         self.pr = {r: {lp: (float(m_), str(d_)) for lp, m_, d_ in zip(g.lucpos, g["mode"], g.density)}
                    for r, g in pr.groupby("capri_region")}
         self._priors: Dict[str, Optional[dict]] = {}

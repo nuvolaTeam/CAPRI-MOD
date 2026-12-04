@@ -34,7 +34,7 @@ def pesticide_terms(m) -> dict:
     if not lp:
         return {}
     data = getattr(m, "data", None)
-    ci = getattr(data, "crop_inputs_2030", None)
+    ci = getattr(data, "crop_inputs_y", None)
     sim = getattr(data, "sim_year", None)
     defl = money_deflator(int(sim)) if sim else 1.0
     tf = float(m._greendeal_tech_progress()) if hasattr(m, "_greendeal_tech_progress") else 1.0

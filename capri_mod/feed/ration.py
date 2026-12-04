@@ -362,15 +362,16 @@ class RationModel:
         return p
 
 
-def ration_model_for(data, data_dir=None, pmp_source: str = "capri2030", pmp_capri_parts=()) -> RationModel:
+def ration_model_for(data, data_dir=None, pmp_source: str = "capri", pmp_capri_parts=()) -> RationModel:
     """CAPRI's rations of a run: the RationModel the model builds once per run (CAPRIModel._update_rations) and a
     SupplyModule used on its own builds at base (SupplyModule._base_rations), from the same data. (Nitrate is CAPRI's
     supplement option in the supply model, envind/line_nitr.gms, the port of CAPRI's feed options; the ration model's own nitrate ingredient
-    was removed 27 October 2026.) With CAPRI's 2030 PMP terms for feed, the feed-PMP slopes of CAPRI's 2030 baseline
-    calibration (K61)."""
+    was removed 27 October 2026.) With CAPRI's PMP terms for feed at the simulation year, the feed-PMP slopes of
+    CAPRI's baseline calibration at that year (K61; the column capri_slope_<SIMY>)."""
+    from capri_mod.data.inputs import at_sim_year
     d = data if isinstance(data, dict) else {}
-    slope_key = ("capri_slope_2030" if _market_year(d) == 2030
-                 and str(pmp_source) in ("capri2030", "recipe") and "feed" in tuple(pmp_capri_parts or ())
+    slope_key = (f"capri_slope_{_market_year(d)}" if at_sim_year(_market_year(d))
+                 and str(pmp_source) in ("capri", "recipe") and "feed" in tuple(pmp_capri_parts or ())
                  else "capri_slope")
     return RationModel(data_dir, scale=d.get("ration_scale"), price_scale=d.get("ration_bulk_price"),
                        factor=d.get("ration_factor"), slope_key=slope_key, fodder_price=d.get("ration_fodder_price"))
