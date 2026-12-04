@@ -111,6 +111,8 @@ def eaag_items(region, res, supply_module, ip=None) -> dict:
     # the milk for feeding the animals produce at its balance's dual (income_parts, K213): the change against the value
     # their output value per head carries is on OTHER_O
     mff = IDM.milk_for_feeding_output(m, res)
+    # the cereals' straw at CAPRI's UVAG(STRA), the straw balance's dual (K211)
+    sto = IDM.crop_straw_output(m, res)
     fdual = getattr(res, "fodder_duals", None) or {}
     # CAPRI's pesticide module (income/pesticide_items.py): PESTO* in place of PLAP, the output with the yield factor
     from capri_mod.income.pesticide_items import pesticide_terms
@@ -140,6 +142,10 @@ def eaag_items(region, res, supply_module, ip=None) -> dict:
             # the residues' nutrients (MANN, MANP, MANK) in quantity at the member state's unit value
             for it, (q, uv) in (fo.get(a) or {}).items():
                 add(a, "O", it, float(q) * float(uv) / 1000.0, L, kg=float(q), uv=float(uv))
+            if a in sto:
+                # the straw (t per ha) at CAPRI's UVAG(STRA) (EUR per t)
+                t_, uv_ = sto[a]
+                add(a, "O", "STRA", t_ * uv_, L, kg=t_ * 1000.0, uv=uv_)
             if a in toin:
                 # CAPRI's TOIN at the year's coefficients (DATA_TOIN_Y): the yield-dependent inputs item by item where
                 # the builder has them (else one item, IY), the NPK need per nutrient
@@ -194,6 +200,10 @@ def eaag_items(region, res, supply_module, ip=None) -> dict:
         for it, q in (fom.get(a) or {}).items():
             uv = float(fo[a][it][1])
             add(None, "O", it, float(q) * uv / 1000.0, z, kg=float(q), uv=uv, owner=a)
+        tm_ = getattr(data, "techn_mix", None)
+        if a in sto and tm_ is not None and a in tm_.index:
+            t_ = float(tm_.at[a, "yield_diff"]) * sto[a][0]
+            add(None, "O", "STRA", t_ * sto[a][1], z, kg=t_ * 1000.0, uv=sto[a][1], owner=a)
     # CAPRI's cattle activities on the split columns (DEP-9's E3, income/split_income.py), per head moved x the column's
     # level z, with their model animal: the market products (MILK, BEEF) at the solution, the rest of the output value
     # (OTHER_O), the inputs without the feed in one item (TOIN_lin; the members' feed is the herd's solved ration
@@ -298,9 +308,10 @@ def eaap_eaab(region, res, m, lev, sim=None, split=None) -> dict:
     tm = getattr(getattr(m, "data", None), "techn_mix", None)
     prs = [float(pr.get(a, 0.0)) if pr is not None else 0.0 for a in lev]
     lvs = [float(lev[a]) for a in lev]
+    pmf = dict(getattr(getattr(m, "ev", None), "premium_mix_factor", None) or {})          # the step's cut (K140)
     for a, z in mz.items():
         if tm is not None and a in tm.index and pr is not None:
-            prs.append(float(tm.at[a, "prem_diff_share"]) * float(pr.get(a, 0.0)))
+            prs.append(float(tm.at[a, "prem_diff_share"]) * float(pr.get(a, 0.0)) * float(pmf.get(a, 1.0)))
             lvs.append(float(z))
     for r_ in (split or {}).values():
         prs.append(float(r_["PRME"]))
@@ -331,7 +342,7 @@ def _animal_products_t(region, data, lev, split=None) -> pd.DataFrame:
     I2c): DataFrame activity, item (CAPRI's output), GROF (1000 t): the run's outputs per head (data
     "livestock_output_by_product_coef", t; CAPRI's 2030 at the 2030 market year, projection_module
     SUPBAL_outputsPerHead_Y) x level, with the split columns' products per head moved x their level (split: income_parts'
-    MGVA_split, DEP-9's E3: the market's SupplyResult.output_shift but the genetics options'). Empty without the
+    MGVA_split, DEP-9's E3: the split columns' terms of SupplyResult.production but the genetics options'). Empty without the
     table."""
     t = data.get("livestock_output_by_product_coef") if hasattr(data, "get") else None
     g = {}

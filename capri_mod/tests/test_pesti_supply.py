@@ -79,14 +79,14 @@ def test_the_tax_coefficient_of_the_yield_factor_moves_the_output_and_the_factor
     from capri_mod.supply.ghg_tax import pest_yield_coefficients
     from capri_mod.supply.equations.supply_model.objective import LINEAR_carbonTax_pestYield
     res = SimpleNamespace(activities=pd.Series({"SWHE": 200.0, "BARL": 0.0}),
-                          gross_output=pd.Series({"SWHE": 1600.0, "BARL": 0.0}),
+                          production={"SWHE.SWHE": 1600.0, "BARL.BARL": 0.0},
                           insolve_yield={"SWHE": {"tf": 0.02, "ned": 1.03}, "BARL": {"tf": 0.0, "ned": 1.0}})
     seen = []
 
     def diff(mutate, h):
         r1 = copy.copy(res)
         mutate(r1, h)
-        seen.append((r1.insolve_yield["SWHE"]["tf"], float(r1.gross_output["SWHE"])))
+        seen.append((r1.insolve_yield["SWHE"]["tf"], float(r1.production["SWHE.SWHE"])))
         # a tax base linear in the residues, which follow the in-solve factor: 3 kt CO2-eq per unit of (1 + tf)
         return 3.0 * ((1.0 + r1.insolve_yield["SWHE"]["tf"]) - 1.02) / h
     with override({"supply.pest_disagg": "none"}):
@@ -95,7 +95,7 @@ def test_the_tax_coefficient_of_the_yield_factor_moves_the_output_and_the_factor
     assert set(co) == {"SWHE"} and co["SWHE"] == pytest.approx(3.0 / 200.0, rel=1e-12)
     tf1, go1 = seen[-1]
     assert tf1 == pytest.approx(0.03) and go1 == pytest.approx(1600.0 * 1.03 / 1.02, rel=1e-12)
-    assert res.insolve_yield["SWHE"]["tf"] == 0.02 and res.gross_output["SWHE"] == 1600.0    # the baseline untouched
+    assert res.insolve_yield["SWHE"]["tf"] == 0.02 and res.production["SWHE.SWHE"] == 1600.0    # the baseline untouched
     assert LINEAR_carbonTax_pestYield(50.0 * co["SWHE"], -4.0) == pytest.approx(-50.0 * 3.0 / 200.0 * 4.0)
 
 

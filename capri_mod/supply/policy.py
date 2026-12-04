@@ -288,7 +288,7 @@ class PolicyBlock:
             conv = 1.0 - o
             # The yield loss must reach BOTH the objective and the reported
             # yields. It used to change net revenue only, so it steered what
-            # farmers grew but left gross_output computed on unshocked yields:
+            # farmers grew but left the output computed on unshocked yields:
             # EU cereal PRODUCTION fell 6% where CAPRI reports 15%, even though
             # our cereal AREA fell 5.9% against CAPRI's 4%. The area response
             # was never the problem; the yield effect was missing from the

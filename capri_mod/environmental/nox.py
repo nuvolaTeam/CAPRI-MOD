@@ -13,7 +13,8 @@ from __future__ import annotations
 
 
 class NoxBlock:
-    def _cascade_animals(self, region, acts, ms, wc, initial=False, fert_mrun=0.0, buff=1.0, fert_appl=None):
+    def _cascade_animals(self, region, acts, ms, wc, initial=False, fert_mrun=0.0, buff=1.0, fert_appl=None,
+                         reference=None):
         """[(animal, level, t N excreted, [(weight, losses, shares, effects)])]: each animal's sub-activities through
         CAPRI's cascade (n_flow.py losses, CAPRI's v_emiLoss) at the current option shares ms (or the initial shares),
         the winter cover share wc (RUNSURFN_, APPLN_) and the buffer strips' factor buff (buff_factors); the weight of
@@ -21,18 +22,25 @@ class NoxBlock:
         _leach_animals on 29 November 2026, unchanged, so that the NOx and the leaching take one pass. fert_mrun,
         fert_appl: the options on applied manure's terms (manure_option_terms): the runoff term in RUNSURFN_'s and
         APPLN_'s runoff factor (l. 3283-3286, 3309-3312; until 30 November 2026 in RUNSURFN_'s alone) and APPLN_'s
-        application terms by gas (l. 3319-3326)."""
+        application terms by gas (l. 3319-3326). reference (None: the accounts' baseline, ghg.py _gases_at_reference):
+        each animal with the cascade's data takes CAPRI's 2030 reference losses (_reference_gas_losses) as one item of
+        weight 1, no options, where the table has the animal (K189)."""
         from capri_mod.supply import ammonia_techs as _at
         from capri_mod.supply.equations.supply_model import n_flow as _nf
         out = []
         self._manure_n2o_tech(region)                 # loads CAPRI's sub-activities (ammonia_tech_model.csv)
         tm = (getattr(self.par, "amm_tm", None) or {}).get(region, {})
+        ref = self._reference_gas_losses(region) if (self._gases_at_reference() if reference is None else reference) \
+            else {}
         for a_ in ANIMALS:
             x_ = float(acts.get(a_, 0.0) or 0.0)
             subs = tm.get(a_) or []
             if x_ <= 0 or not subs or any(_at.cascade_data(sb) is None for sb in subs):
                 continue
             n_a = self._n_excretion(region, a_) * x_ * 1000.0 / 1e3          # kg/head x 1000 heads -> t N
+            if a_ in ref:
+                out.append((a_, x_, n_a, [(1.0, ref[a_], {}, {})]))
+                continue
             sh = {k[1]: v for k, v in (ms or {}).items() if len(k) == 2 and k[0] == a_}
             items = []
             for sb in subs:
@@ -50,6 +58,29 @@ class NoxBlock:
                 L = _nf.losses(f, rsurf, s_, eff, m_runsurf=(m, buff), m_appl_run=m * buff, fert_appl=fert_appl)
                 items.append((w, L, s_, eff))
             out.append((a_, x_, n_a, items))
+        return out
+
+    def _leach_animals(self, region, acts, ms, wc, initial=False, fert_mrun=0.0, buff=1.0, fert_appl=None):
+        """Per animal (t N excreted, RunSurf, GasRunTot, sum over the application options of no3mlea x share, RunHous) through
+        CAPRI's cascade at the current option shares ms (or the initial shares), the sub-activities weighted by their
+        manure N; animals without cascade data are left out. buff: the buffer strips' factor of RUNSURFN_ and APPLN_
+        (buff_factors); fert_mrun, fert_appl: the options on applied manure's terms (manure_option_terms). Moved from
+        nitrogen.py on 3 December 2026, the housing runoff added (CAPRI's NO3RUN_ on RunTot)."""
+        from capri_mod.supply.n_leaching import APPL
+        out = []
+        # the cascade's pass (nox.py _cascade_animals, shared with the NOx account), accumulated in the order of
+        # this method until 29 November 2026
+        for _a, _x, n_a, items in self._cascade_animals(region, acts, ms, wc, initial=initial, fert_mrun=fert_mrun,
+                                                       buff=buff, fert_appl=fert_appl):
+            W = RS = GR = AG = RH = 0.0
+            for w, L, s_, eff in items:
+                W += w
+                RS += w * L[("N", "RunSurf")]
+                RH += w * L[("N", "RunHous")]
+                GR += w * L[("N", "GasRunTot")]
+                AG += w * sum(float(eff.get((t_, "no3mlea"), 0.0)) * float(s_.get(t_, 0.0)) for t_ in APPL)
+            if W > 0:
+                out.append((n_a, RS / W, GR / W, AG / W, RH / W))
         return out
 
     def manure_option_terms(self, region, supply_result):

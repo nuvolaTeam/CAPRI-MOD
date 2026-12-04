@@ -64,7 +64,8 @@ def model_elas(pmp: str, ms: str, products, shock: float) -> pd.Series:
             q = []
             for s in (shock, -shock):
                 res = pm.supply_module.run(price_signals=pd.Series({p: s}), policy_scenario=pol, regions=regions)
-                q.append(sum(float(res[r].gross_output.get(p, 0.0)) for r in regions))
+                # the crop's own product (SUPBAL_'s output, SupplyResult.production ACT.ACT)
+                q.append(sum(float(res[r].production.get(f"{p}.{p}", 0.0)) for r in regions))
             out[p] = (q[0] - q[1]) / (q[0] + q[1]) / shock if (q[0] + q[1]) > 0 else float("nan")
     return pd.Series(out)
 

@@ -22,6 +22,18 @@ _POOL_STATE = ("sv.pool_state", "sv.pool_accel", _POOL_IMBALANCE, _POOL_WORST_KE
                "res.pool_eu_unaccounted", "res.pool_losf")
 
 
+def pool_test(worst, eu_unacc, form, consts):
+    """The pool market's convergence measure of a clearing: with CAPRI's pool market and its trade cost constants
+    (outer_loop.manure_pool_form "capri", outer_loop.manure_pool_trade_consts "capri") CAPRI's stop rule alone, worst
+    (the changes of the market's plan and of the regions' trade, capmod.gms l. 1369): CAPRI does not test the EU's sum
+    of the supply models' net trade (its TOP losf, manuremarket/simu_manure_market.gms l. 199-202, a report: 2.0-3.1 Mt
+    N over the 9 steps of the project lead's Farm-to-Fork attempt in CAPRI, 12 November 2026), kept as
+    pool_eu_unaccounted (KNOWN_ISSUES K250); otherwise the larger of worst and the EU's unaccounted share eu_unacc."""
+    if form == "capri" and consts == "capri":
+        return float(worst)
+    return float(max(worst, eu_unacc))
+
+
 class ManureBlock:
     def _update_manure_pools(self) -> None:
         """Clear CAPRI's manure markets, one per nutrient as CAPRI (manuremarket/simu_manure_market.gms: loop over
@@ -281,9 +293,10 @@ class ManureBlock:
         worst = max(abs(p_mTradeReport_losf(es[k], plan_now.get(k, 0.0))) / sup[k] for k in keys)
         self.res.pool_losf = float(worst)
         if form == "capri" and str(_settings().get("outer_loop.manure_pool_trade_consts")) == "capri":
-            # with CAPRI's fixed trade cost constants the pool market does not see what else moves the regions' trade
-            # (their N-surplus row), so the regions' trade and the market's plan need not meet: CAPRI reports the gap
-            # (losf, simu_manure_market.gms l. 199-204: the supply models' net trade less the market's) and stops on
+            # with CAPRI's fixed trade cost constants the market's excess supply (slope b) is not the regions' response
+            # (their N-surplus row moves it: the regions' PSHW, ManureNPK_.M, falls with the pool price while their
+            # trade stays), so within a step the regions' trade and the market's plan need not meet: CAPRI reports the
+            # gap (losf, simu_manure_market.gms l. 199-204: the supply models' net trade less the market's) and stops on
             # changes between its steps (capmod.gms l. 1369, p_itemsInIters with the market's EXPT and IMPT and the
             # supply models' MTRADE): the test is the change of the market's plan and of the regions' trade since
             # the clearing before, relative to the pool's supply; the gap kept as pool_losf
@@ -351,7 +364,8 @@ class ManureBlock:
         # unaccounted at iteration 6 while every pool was within ~6%)
         eu_unacc = abs(sum(es.values())) / max(sum(sup.values()), 1e-9)
         self.res.pool_eu_unaccounted = float(eu_unacc)
-        self.res.pool_imbalance = float(max(worst, eu_unacc))
+        self.res.pool_imbalance = pool_test(worst, eu_unacc, form,
+                                            str(_settings().get("outer_loop.manure_pool_trade_consts")))
 
     def _clear_pool_capri(self, prod, keys, crec, cost, hist):
         """CAPRI's pool market m_mPoolMarket (manuremarket/declare_manure_market.gms l. 99-204; simu_manure_market.gms

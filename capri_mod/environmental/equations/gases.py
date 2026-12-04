@@ -3,7 +3,8 @@ r"""CAPRI's emission accounts (envind/gases.gms, star 3.0): the statements the a
 Most of gases.gms's emission items are the supply model's equations of the first phase (N14a), which the accounts call
 (capri_mod/supply/equations/supply_model/n2o.py GWPN2OSYN_, GWPN2OCRO_, GWPN2OMAN_, GWPN2OHIS_, GWPN2OLEA_; methane.py;
 gwp.py GWPCO2LIM_, GWPCO2UREA_; air_water.py). This module holds the statements they do not write: the urea
-substitution's effect on the CO2 from urea (CO2UREA); and the methane per head of enteric fermentation and manure
+substitution's effect on the CO2 from urea (CO2UREA); the runoff allocated to the crops in the indirect N2O of
+leaching and runoff (N2OLEA's runoff terms, EMISCALC_N2OLEA_run); and the methane per head of enteric fermentation and manure
 management (sections (1) and (2), l. 302-443: the conversion ratios NEG and GENE, the gross energy intake, IPCC's tier 2
 and tier 1 CH4ENT and CH4MAN, the volatile solids, the ammonia techniques' factor), which CAPRI computes at "Y" where
 %ghgAbatement% is on (capmod.gms l. 1139) and in the reports (reports/sol_simy.gms). Their digestibility comes from
@@ -14,7 +15,8 @@ the tier 2 value kept as CH4ENTstd; DATA_GHGS writes the per-head values to DATA
 this docstring said the switch was off in CAPRI's runs, which was wrong. Not ported: l. 411, which sets
 p_animReq(GENE) back to 0 (the caller's).
 
-EMISCALC_CO2UREA is used by capri_mod/environmental/environmental_module.py (EnvironmentalModule.compute_indicators);
+EMISCALC_CO2UREA is used by capri_mod/environmental/environmental_module.py (EnvironmentalModule.compute_indicators),
+EMISCALC_N2OLEA_run by capri_mod/supply/n_leaching.py crop_n;
 the methane functions are not called by the model's run: capri_mod/environmental/methane_per_head.py feeds them in
 CAPRI's order (checked against CAPREG's 2017 results, tools/check/check_methane_2017.py).
 """
@@ -305,3 +307,35 @@ def DATA_CH4ENT_fromFEED(ration, p_emisFeed_A, p_technFact_A):
     return sum(float(s) * sum(float(q or 0.0) * float(p_emisFeed_A.get(t, {}).get(f, 0.0) or 0.0)
                               for f, q in ration.items())
                for t, s in p_technFact_A.items() if s)
+
+
+def EMISCALC_N2OLEA_run(mineral, run_tot_netf, manure_terms):
+    r"""EMISCALC(RU, MCACT, A, "N2OLEA")'s runoff terms summed over the crops, t N: {"min_run": the mineral N x
+    RunTot_NETF, "man_run": sum_a N_a x RunSurf_a} (p_share_NMAN sums to 1 over the crops); manure_terms [(N_a,
+    RunSurf_a, GasRunTot_a)] (n_leaching.crop_n's). The housing runoff (RunHous) is the animals' (EMISCALC(MAACT,
+    N2OLEA), gases.gms l. 751-752; the accounts' manure N2O), so the crops take the surface runoff; the supply model's
+    NO3RUN_ takes the whole runoff (supply/equations/supply_model/air_water.py).
+
+    CAPRI's GAMS (envind/gases.gms l. 696-707):
+
+          EMISCALC(RU,MCACT,A,"N2OLEA",%1) $ (p_technFact(RU,MCACT,"LEVL",A) $ DATA(RU,MCACT,"LEVL",%1))  =
+        *
+        *             Most components are allocated to crops:
+
+                   (
+        *             Runoff from mineral fertilizer application
+                                     DATA(RU,MCACT,"NMIN",%1) * (v_emiLoss.l(RU,"NETF","N","RunTot") + p_emiLoss(RU,"NETF","N","RunTot") $ (not v_emiLoss.l(RU,"NETF","N","RunTot")))
+
+        *             Surface Runoff from manure application and grazing
+                                  + SUM( MAACT $ DATA(RU,MAACT,"LEVL",%1), DATA(RU,MAACT,"LEVL",%1) * DATA(RU,MAACT,"MANN",%1)
+                                  * (v_emiLoss.l(RU,MAACT,"N","RunSurf") + p_emiLoss(RU,MAACT,"N","RunSurf") $ (not v_emiLoss.l(RU,MAACT,"N","RunSurf"))))
+                                  * p_share_NMAN(RU,MCACT,%1)
+
+    In this project's notation (M the mineral N, N_a the animal's manure N):
+
+        runoff to crops = M x RunTot_NETF + sum_a N_a x RunSurf_a
+
+    Departures from CAPRI: none (summed over the crops before the product with EF5 x 44/28, GWPN2OLEA_).
+    """
+    return {"min_run": mineral * run_tot_netf,
+            "man_run": sum(n * rs_ for n, rs_, _ in manure_terms)}

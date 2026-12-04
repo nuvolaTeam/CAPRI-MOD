@@ -414,8 +414,7 @@ class ProjectionModule:
         # factor (KNOWN_ISSUES K239: until 1 December 2026 it was, the year's young animals counted twice, DK000000's
         # calves' young animals sold 11.9% above CAPRI's 2030 value)
         yov = data.get("young_output_value") or {}
-        for key in ("livestock_output_coef", "livestock_revenue_coef", "livestock_product_value_coef",
-                    "livestock_output_value_coef"):
+        for key in ("livestock_revenue_coef", "livestock_product_value_coef", "livestock_output_value_coef"):
             tab = data.get(key)
             if not isinstance(tab, pd.DataFrame):
                 continue
@@ -426,8 +425,7 @@ class ProjectionModule:
                 for r in tab.index.intersection(F.index):
                     f = float(F.at[r, a])
                     if a == "DCOW":
-                        sh = (milk_share(bp, (("DCOW.COMI",), ("DCOW.BEEF",)), r) if key == "livestock_output_coef"
-                              else milk_share(pv, (("DCOW.MILK",), ("DCOW.BEEF",)), r))
+                        sh = milk_share(pv, (("DCOW.MILK",), ("DCOW.BEEF",)), r)
                         f = sh * f + (1.0 - sh)
                     v = tab.at[r, a]
                     if pd.notna(v):
@@ -448,11 +446,6 @@ class ProjectionModule:
                             tab.at[r, col] = float(tab.at[r, col]) * f_
                     continue
                 tab.loc[idx, col] = tab.loc[idx, col] * F.loc[idx, a]
-        # SHGM's two products follow two factors (milk SHGM's, meat SHGF's): its output is their sum, not its output
-        # x the value-weighted factor above (the revenue's; until 24 November 2026 the output's too, up to 15% off the
-        # sum of its products at 2030, KNOWN_ISSUES K200)
-        if prod_f:
-            self.SUPBAL_animalOutputSum(data, bp, {(r, "SHGM") for (r, _a, _p) in prod_f})
         scale = {}
         nexp = data.get("livestock_n_export_coef")
         for r in F.index:
@@ -609,8 +602,8 @@ class ProjectionModule:
         model's 2030 base production of each product is CAPRI's 2030 production. Called by project_data with CAPRI's
         2030 reference as the trajectory (capri_ref, as CAPRI's 2030 rations); a trend projection keeps its own yields. Each product's value per head
         (livestock_product_value_by_market_coef: what its market price moves) follows its quantity, and the animal's
-        totals take the change: livestock_output_coef the quantities' (their sum), livestock_product_value_coef,
-        livestock_revenue_coef and livestock_output_value_coef the products' value (the young animals' part of the
+        totals take the change: livestock_product_value_coef, livestock_revenue_coef and livestock_output_value_coef
+        the products' value (the young animals' part of the
         revenue and output value unchanged). A cell without CAPRI's 2030 output keeps the projected one. Register DEP-13
         step 2 (23 November 2026; until then all products per head followed f).
 
@@ -633,7 +626,7 @@ class ProjectionModule:
             return
         from capri_mod.model import CAPRIModel
         mkt = CAPRIModel.LIVESTOCK_PRODUCT_MARKET
-        dq, dv = {}, {}
+        dv = {}
         for col in bp.columns.intersection(t.columns):
             a, prod = col.split(".", 1)
             mcol = f"{a}.{mkt.get(prod, prod)}"
@@ -648,8 +641,6 @@ class ProjectionModule:
                     pv.at[r, mcol] = v0 * float(new) / old
                     dv[(r, a)] = dv.get((r, a), 0.0) + v0 * (float(new) / old - 1.0)
                 bp.at[r, col] = float(new)
-                dq[(r, a)] = dq.get((r, a), 0.0) + float(new) - old
-        ProjectionModule.SUPBAL_animalOutputSum(data, bp, set(dq))
         for key in ("livestock_product_value_coef", "livestock_revenue_coef", "livestock_output_value_coef"):
             tab = data.get(key)
             if not isinstance(tab, pd.DataFrame):
@@ -685,22 +676,6 @@ class ProjectionModule:
                 v = t.at[r, a]
                 if pd.notna(v):
                     tab.at[r, a] = float(v)
-
-    @staticmethod
-    def SUPBAL_animalOutputSum(data: Dict, bp, cells) -> None:
-        """An animal's output per head (livestock_output_coef, which the market bridge splits into its products at their
-        shares, coupling/bridge.py) as the sum of its final products per head, as SUPBAL_'s total output sums
-        v_actLevl x DATA(r, act, OMS, "Y") over the products OMS of the activity (supply/supply_model.gms l. 4585-4595,
-        quoted at SUPBAL_outputsPerHead_Y); for the (region, animal) cells given. KNOWN_ISSUES K200."""
-        tab = data.get("livestock_output_coef")
-        if not isinstance(tab, pd.DataFrame) or not isinstance(bp, pd.DataFrame):
-            return
-        parts = {}
-        for c in bp.columns:
-            parts.setdefault(c.split(".", 1)[0], []).append(c)
-        for (r, a) in cells:
-            if r in tab.index and a in tab.columns and r in bp.index and a in parts and pd.notna(tab.at[r, a]):
-                tab.at[r, a] = float(sum(float(bp.at[r, c]) for c in parts[a] if pd.notna(bp.at[r, c])))
 
     # -------------------------------------------------------------------- run
     def run(self,

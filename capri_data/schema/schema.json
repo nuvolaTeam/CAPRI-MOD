@@ -3457,8 +3457,8 @@
      "build_eu_producer_prices",
      "build_fodder_balance",
      "build_ghg_coefs_2017",
-     "build_irrigation_2017",
      "build_land_market",
+     "build_manure_gas_shares_ref_2030",
      "build_manure_losses",
      "build_manure_trade_base",
      "build_nh3_factors"
@@ -4538,6 +4538,7 @@
      "build_nh3_factors",
      "build_npk_balance_2030",
      "build_price_trajectory_2030",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -4871,6 +4872,7 @@
     "model": [],
     "builders": [
      "build_legsh_option",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_tillage_options",
@@ -6074,6 +6076,7 @@
      "build_nh3_factors",
      "build_npk_balance_2030",
      "build_price_trajectory_2030",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -8563,6 +8566,7 @@
      "capri_mod/supply/entitlements.py"
     ],
     "builders": [
+     "build_straw_balance_2030",
      "build_tillage_options"
     ],
     "checks": [],
@@ -10235,7 +10239,9 @@
     "model": [
      "capri_mod/data/definitions.py"
     ],
-    "builders": [],
+    "builders": [
+     "build_straw_balance_2030"
+    ],
     "checks": [
      "tools/check/captrd_parity_dump.py",
      "tools/check/check_sim_ini_requirements_2030.py",
@@ -10308,6 +10314,7 @@
      "build_nh3_factors",
      "build_npk_balance_2030",
      "build_price_trajectory_2030",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -11378,6 +11385,7 @@
      "build_price_trajectory_2030",
      "build_processing_nq",
      "build_processing_seeds",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -11659,6 +11667,7 @@
      "build_nh3_factors",
      "build_npk_balance_2030",
      "build_price_trajectory_2030",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -25870,6 +25879,81 @@
     "tests": []
    }
   },
+  "env_crop_residue_use_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residue_use_2030.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's shares of the crop residues burned (CRBU), used for fuel (CRFU) and fed (CRFE) per member state or region, N2OREGIO of sim_ini_21730 (envind/gascoeff.gms l. 321-343), 0 where N2OREGIO holds none; the residues' N2O x (1 - CRBU - CRFU - CRFE) (GWPN2OCRO_; KNOWN_ISSUES K189; tools/build/build_crop_residue_use_2030.py)",
+   "columns": [
+    {
+     "name": "ms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "crbu",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "crfu",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "crfe",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "ms"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "((crbu >= 0) AND (crbu <= 1))",
+    "((crfu >= 0) AND (crfu <= 1))",
+    "((crfe >= 0) AND (crfe <= 1))"
+   ],
+   "units": [
+    {
+     "item": "crbu",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the crop residues"
+    },
+    {
+     "item": "crfe",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the crop residues"
+    },
+    {
+     "item": "crfu",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the crop residues"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_crop_residue_use_2030",
+    "sources": "$EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/data/loaders.py"
+    ],
+    "builders": [],
+    "checks": [],
+    "tests": [
+     "capri_mod/tests/test_crop_residue_use.py"
+    ]
+   }
+  },
   "env_crop_residues": {
    "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residues_2030.csv",
    "declared_in": "17_environment.sql",
@@ -25946,7 +26030,8 @@
      "tools/check/make_provenance.py"
     ],
     "tests": [
-     "capri_mod/tests/test_calc_cbalance.py"
+     "capri_mod/tests/test_calc_cbalance.py",
+     "capri_mod/tests/test_straw_balance.py"
     ]
    }
   },
@@ -26900,7 +26985,7 @@
    "file": "capri_data/2017/environment/irrigation_2017.csv",
    "declared_in": "17_environment.sql",
    "layout": [],
-   "comment": "Irrigated shares and net irrigation requirements per regional unit and crop, base year 2017, for the irrigation (tools/build/build_irrigation_2017.py)",
+   "comment": "Irrigated shares and net irrigation requirements per regional unit and crop at CAPRI's water database's base year (the average of 2016-2018), for the irrigation water indicator (tools/build/build_irrigation_2017.py, capri_mod/water/equations/water_database.py); the *_uaa_total columns: the FAOSTAT regions' shares keeping FAOSTAT's irrigated area of the UAA (register FIX-20, water.fao_irrigated_area)",
    "columns": [
     {
      "name": "region",
@@ -26936,6 +27021,16 @@
      "name": "irr2_level",
      "type": "VARCHAR",
      "not_null": true
+    },
+    {
+     "name": "irrigated_share_uaa_total",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "irr2_share_uaa_total",
+     "type": "DOUBLE",
+     "not_null": true
     }
    ],
    "primary_key": [
@@ -26960,6 +27055,12 @@
      "basis": "irrigation_2017.irr2_share: unit to be established"
     },
     {
+     "item": "irr2_share_uaa_total",
+     "unit": null,
+     "status": "open",
+     "basis": "a share of the UAA (0-1), as irr2_share"
+    },
+    {
      "item": "irr2_year",
      "unit": null,
      "status": "open",
@@ -26970,13 +27071,19 @@
      "unit": null,
      "status": "open",
      "basis": "irrigation_2017.irrigated_share: unit to be established"
+    },
+    {
+     "item": "irrigated_share_uaa_total",
+     "unit": null,
+     "status": "open",
+     "basis": "a share of the crop's area (0-1), as irrigated_share"
     }
    ],
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_irrigation_2017",
-    "sources": "$EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/capri_export/DATA2_<CC>.txt; $SOURCES/gams/aggregation/defaultA.agg"
+    "sources": "$EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $SOURCES/gams/aggregation/defaultA.agg"
    },
    "notes": [],
    "read_by": {
@@ -29188,6 +29295,201 @@
     ]
    }
   },
+  "env_manure_gas_shares_ref_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_gas_shares_ref_2030.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's 2030 reference's manure N lost by gas and stage per kg of N excreted, per model region and animal (dataOut of res_2_1730greendeal_refdefaulta, ghgAbatement off: p_emiLoss; reports/calc_nbalance.gms l. 69-90, envind/gases.gms l. 640-643, 751-752), the CAPRI activities aggregated with LEVL x MANN; the accounts' baseline manure gases (environment.manure_loss_base \"capri\"; KNOWN_ISSUES K189; tools/build/build_manure_gas_shares_ref_2030.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "animal",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "source",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "n2o_hs",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "n2o_appl",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "n2o_graz",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "n2o_lea",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "nh3_hs",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "nh3_appl",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "nh3_graz",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "nox_hs",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "nox_appl",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "nox_graz",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "gas_tot",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "run_tot",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "animal"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "(\"source\" IN ('regional', 'national'))",
+    "(n2o_hs >= 0)",
+    "(n2o_appl >= 0)",
+    "(n2o_graz >= 0)",
+    "(n2o_lea >= 0)",
+    "(nh3_hs >= 0)",
+    "(nh3_appl >= 0)",
+    "(nh3_graz >= 0)",
+    "(nox_hs >= 0)",
+    "(nox_appl >= 0)",
+    "(nox_graz >= 0)",
+    "(gas_tot >= 0)",
+    "(run_tot >= 0)"
+   ],
+   "units": [
+    {
+     "item": "gas_tot",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: N of every gas, N2 included, at every stage (GASANI / MANN)"
+    },
+    {
+     "item": "n2o_appl",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: N2O-N at application (N2OAPP)"
+    },
+    {
+     "item": "n2o_graz",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: N2O-N at grazing (N2OGRA)"
+    },
+    {
+     "item": "n2o_hs",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: N2O-N in housing and storage (N2OMAN / MANN x 28/44)"
+    },
+    {
+     "item": "n2o_lea",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: N2O-N of the housing runoff (N2OLEA)"
+    },
+    {
+     "item": "nh3_appl",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: NH3-N at application (NH3APP)"
+    },
+    {
+     "item": "nh3_graz",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: NH3-N at grazing (NH3GRA)"
+    },
+    {
+     "item": "nh3_hs",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: NH3-N in housing and storage (NH3MAN / MANN)"
+    },
+    {
+     "item": "nox_appl",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: NOx-N at application (NOXAPP)"
+    },
+    {
+     "item": "nox_graz",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: NOx-N at grazing (NOXGRA)"
+    },
+    {
+     "item": "nox_hs",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: NOx-N in housing and storage (NOXMAN)"
+    },
+    {
+     "item": "run_tot",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the manure N excreted: N run off (RUNANI / MANN)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_manure_gas_shares_ref_2030",
+    "sources": "$EXPORTS/res_2_1730greendeal_refdefaulta.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/data/loaders.py"
+    ],
+    "builders": [],
+    "checks": [],
+    "tests": [
+     "capri_mod/tests/test_manure_loss_base.py"
+    ]
+   }
+  },
   "env_manure_housing_losses_2030": {
    "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_housing_losses_2030.csv",
    "declared_in": "17_environment.sql",
@@ -29242,9 +29544,13 @@
     "model": [
      "capri_mod/data/loaders.py"
     ],
-    "builders": [],
+    "builders": [
+     "build_manure_gas_shares_ref_2030"
+    ],
     "checks": [],
-    "tests": []
+    "tests": [
+     "capri_mod/tests/test_manure_loss_base.py"
+    ]
    }
   },
   "env_manure_n2o_factors": {
@@ -29965,7 +30271,8 @@
     "checks": [],
     "tests": [
      "capri_mod/tests/test_capri.py",
-     "capri_mod/tests/test_manure_pool_nlp.py"
+     "capri_mod/tests/test_manure_pool_nlp.py",
+     "capri_mod/tests/test_manure_value.py"
     ]
    }
   },
@@ -32732,6 +33039,110 @@
      "tools/check/make_provenance.py"
     ],
     "tests": []
+   }
+  },
+  "feed_straw_balance_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/feed/straw_balance_2030.csv",
+   "declared_in": "25_feed.sql",
+   "layout": [],
+   "comment": "CAPRI's straw balance at 2030 (KNOWN_ISSUES K211; tools/build/build_straw_balance_2030.py): the crops' straw per ha DATA(region, crop, STRA, Y) and the region's p_onFarmShare(STRA) = 0.9 LOSF / GROF (supply/pmp.gms l. 41-49) of sim_ini_21730; the balance's usable straw per ha stra_t_ha x (1 - onfarm_share) (capri_mod/projection/prices.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "crop",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "stra_t_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "onfarm_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "grof_stra",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "losf_stra",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "crop"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "region"
+     ],
+     "references": "regional_units",
+     "ref_columns": [
+      "region"
+     ]
+    }
+   ],
+   "checks": [
+    "(crop IN ('SWHE', 'DWHE', 'RYEM', 'BARL', 'OATS', 'OCER'))",
+    "(stra_t_ha > 0)",
+    "((onfarm_share >= 0) AND (onfarm_share < 1))",
+    "(grof_stra >= 0)",
+    "(losf_stra >= 0)"
+   ],
+   "units": [
+    {
+     "item": "grof_stra",
+     "unit": null,
+     "status": "open",
+     "basis": "1000 t of straw, the region's GROF at Y"
+    },
+    {
+     "item": "losf_stra",
+     "unit": null,
+     "status": "open",
+     "basis": "1000 t of straw, the region's LOSF at Y"
+    },
+    {
+     "item": "onfarm_share",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the straw produced"
+    },
+    {
+     "item": "stra_t_ha",
+     "unit": null,
+     "status": "open",
+     "basis": "t of straw per ha (CAPRI's DATA kg per ha / 1000)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_straw_balance_2030",
+    "sources": "$EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/projection/prices.py"
+    ],
+    "builders": [],
+    "checks": [],
+    "tests": [
+     "capri_mod/tests/test_straw_balance.py"
+    ]
    }
   },
   "fert_options_jul15": {
@@ -40477,6 +40888,7 @@
      "build_pmp_capri_2030",
      "build_price_trajectory_2030",
      "build_price_transmission_2030",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -40681,6 +41093,7 @@
      "build_plant_protection_cost",
      "build_price_trajectory_2030",
      "build_price_transmission_2030",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -40794,6 +41207,7 @@
      "build_nh3_factors",
      "build_npk_balance_2030",
      "build_price_trajectory_2030",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -40978,6 +41392,7 @@
      "build_npk_balance_2030",
      "build_price_trajectory_2030",
      "build_price_transmission_2030",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -41129,6 +41544,7 @@
      "build_nh3_factors",
      "build_npk_balance_2030",
      "build_price_trajectory_2030",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -41332,6 +41748,7 @@
      "build_nh3_factors",
      "build_npk_balance_2030",
      "build_price_trajectory_2030",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -41428,6 +41845,7 @@
      "build_nh3_factors",
      "build_npk_balance_2030",
      "build_price_trajectory_2030",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -48427,6 +48845,7 @@
      "build_cover_crops",
      "build_crop_cost_shares",
      "build_crop_economics_2017",
+     "build_crop_residue_use_2030",
      "build_crushing_parameters",
      "build_dairy_intensity",
      "build_dairy_processing",
@@ -48461,6 +48880,7 @@
      "build_livestock_units",
      "build_lownfeed_effects",
      "build_luc_market",
+     "build_manure_gas_shares_ref_2030",
      "build_manure_losses",
      "build_manure_n2o",
      "build_manure_pool_calibration",
@@ -48486,6 +48906,7 @@
      "build_processing_yields",
      "build_ration_trajectory_2030",
      "build_set_aside_scenario",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -48510,6 +48931,7 @@
     "tests": [
      "capri_mod/tests/test_bps.py",
      "capri_mod/tests/test_capri.py",
+     "capri_mod/tests/test_crop_residue_use.py",
      "capri_mod/tests/test_data_schema.py",
      "capri_mod/tests/test_declared.py",
      "capri_mod/tests/test_lulucf_parameters.py",
@@ -48692,6 +49114,7 @@
      "build_price_trajectory_2030",
      "build_processing_nq",
      "build_processing_seeds",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -49361,7 +49784,6 @@
      "build_gl_demand",
      "build_histosol",
      "build_intensity_q_2030",
-     "build_irrigation_2017",
      "build_labour_setaside",
      "build_land_market",
      "build_land_rents",
@@ -49374,6 +49796,7 @@
      "build_livestock_units",
      "build_lownfeed_effects",
      "build_luc_market",
+     "build_manure_gas_shares_ref_2030",
      "build_manure_losses",
      "build_manure_n2o",
      "build_manure_pool_calibration",
@@ -49399,6 +49822,7 @@
      "build_processing_yields",
      "build_ration_trajectory_2030",
      "build_regional_units",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -49584,7 +50008,6 @@
      "build_gl_demand",
      "build_histosol",
      "build_intensity_q_2030",
-     "build_irrigation_2017",
      "build_labour_setaside",
      "build_land_market",
      "build_land_rents",
@@ -49597,6 +50020,7 @@
      "build_livestock_units",
      "build_lownfeed_effects",
      "build_luc_market",
+     "build_manure_gas_shares_ref_2030",
      "build_manure_losses",
      "build_manure_n2o",
      "build_manure_pool_calibration",
@@ -49622,6 +50046,7 @@
      "build_ration_trajectory_2030",
      "build_regional_units",
      "build_set_aside_scenario",
+     "build_straw_balance_2030",
      "build_supplement_effects",
      "build_supplement_fat",
      "build_supply_elas_nonEU",
@@ -49716,6 +50141,7 @@
      "build_captrd_trajectory",
      "build_livestock_manure_2030",
      "build_luc_market",
+     "build_straw_balance_2030",
      "build_supply_elasticities_regional",
      "build_trajectory_capri_ref",
      "build_young_animals_2030"
@@ -52739,7 +53165,6 @@
    "read_by": {
     "model": [],
     "builders": [
-     "build_irrigation_2017",
      "build_livestock_premium_coef"
     ],
     "checks": [],
@@ -57487,7 +57912,7 @@
    "file": "capri_data/sources/raw/capri/dat/water/cropwat_p_cropwatReq.parquet",
    "declared_in": "34_sources_csv.sql",
    "layout": [],
-   "comment": "CAPRI's p_cropwatReq(region, crop, item) (\"crop water requirements (mm) from CROPWAT\": CPET, CRAIN, CNIR in mm; YRATIO, YFACT ratios), every record of the gdxdump cropwat.gms (as uploaded), converted from the gdxdump text by tools/build/convert_sources.py; read by tools/build/build_irrigation_2017.py (CNIR).",
+   "comment": "CAPRI's p_cropwatReq(region, crop, item) (\"crop water requirements (mm) from CROPWAT\": CPET, CRAIN, CNIR in mm; YRATIO, YFACT ratios), every record of the gdxdump cropwat.gms (as uploaded), converted from the gdxdump text by tools/build/convert_sources.py; read by tools/build/build_irrigation_2017.py (CPET, CNIR, YRATIO).",
    "columns": [
     {
      "name": "region",
@@ -59217,11 +59642,76 @@
     "tests": []
    }
   },
+  "src_irrigation_inputs_2017": {
+   "file": "capri_data/sources/raw/capri/dat/water/irrigation_inputs_2017.parquet",
+   "declared_in": "34_sources_csv.sql",
+   "layout": [],
+   "comment": "The rows of CAPRI's water database inputs that tools/build/build_irrigation_2017.py uses, kept from the raw set nuvolaTeam/capri-mod-raw by its --download (so the builder reruns offline): source fss = p_wdata_fss(region, col, IRSH, year) of capri/dat/water/dataFSS_1990_2013 (Eurostat FSS crop-specific irrigated shares, 2001-2018); mapvar = mapvar_FSS(region = FSS variable, col = CAPRI activity); map_tur_12 = map_tur_12(region = Turkey's NUTS1 unit, col = its NUTS2 region) of capri/results/simini/sim_ini_21730; levl = DATA1(region, col, LEVL, year) of capri/results/capreg/res_time_series_17<CC> (CAPREG's areas, UAAR and the irrigable crops, 2001-2018); levl_bas = DATA2(region, col, LEVL, Y) of capri/results/capreg/res_17<CC> (the base year; year 0). Records equal across the member states' files (checked by the builder).",
+   "columns": [
+    {
+     "name": "source",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "col",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "year",
+     "type": "BIGINT",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "source",
+    "region",
+    "col",
+    "year"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "by source: 1000 ha for levl and levl_bas; a share (0-1) for fss; 1 (a mapping) for mapvar and map_tur_12"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": null,
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [
+     "build_irrigation_2017"
+    ],
+    "checks": [],
+    "tests": []
+   }
+  },
   "src_irrishare_p_irrishare": {
    "file": "capri_data/sources/raw/capri/dat/water/irrishare_p_irriShare.parquet",
    "declared_in": "34_sources_csv.sql",
    "layout": [],
-   "comment": "CAPRI's p_irriShare(region, item, type, year) (\"share of irrigable and irrigated area in UAAR (%)\": IRRI irrigable, IRR2 irrigated once a year; Eurostat FSS), every record of the gdxdump irrishare.gms (as uploaded), converted from the gdxdump text by tools/build/convert_sources.py; read by tools/build/build_irrigation_2017.py (IRR2 IRSH).",
+   "comment": "CAPRI's p_irriShare(region, item, type, year) (\"share of irrigable and irrigated area in UAAR (%)\": IRRI irrigable, IRR2 irrigated once a year; Eurostat FSS), every record of the gdxdump irrishare.gms (as uploaded), converted from the gdxdump text by tools/build/convert_sources.py; read by tools/build/build_irrigation_2017.py (IRRI and IRR2 IRSH).",
    "columns": [
     {
      "name": "region",
@@ -63298,6 +63788,175 @@
     "tests": []
    }
   },
+  "src_res_2_1730greendeal_ref_manure_gases": {
+   "file": "capri_data/sources/raw/capri/results/capmod/res_2_1730greendeal_ref/manure_gases.parquet",
+   "declared_in": "34_sources_csv.sql",
+   "layout": [],
+   "comment": "CAPRI's 2030 reference's animal rows of the manure N losses (the raw set nuvolaTeam/capri-mod-raw, capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut), kept by tools/build/build_manure_gas_shares_ref_2030.py --download: LEVL (1000 heads), MANN (kg N per head), the N2O items (kg N2O per head), NH3 and NOX items, GASANI, RUNANI (kg N per head)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "act",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "item",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "act",
+    "item"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "(item IN ('LEVL', 'MANN', 'N2OMAN', 'N2OAPP', 'N2OGRA', 'N2OLEA', 'NH3MAN', 'NH3APP', 'NH3GRA', 'NOXMAN', 'NOXAPP', 'NOXGRA', 'GASANI', 'RUNANI'))"
+   ],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "by item: LEVL 1000 heads, MANN and the N items kg N per head, the N2O items kg N2O per head"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": null,
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [
+     "build_manure_gas_shares_ref_2030"
+    ],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "src_sim_ini_21730_n2oregio": {
+   "file": "capri_data/sources/raw/capri/results/sim_ini_21730/n2oregio.parquet",
+   "declared_in": "34_sources_csv.sql",
+   "layout": [],
+   "comment": "sim_ini_21730's N2OREGIO (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/N2OREGIO), kept by tools/build/build_crop_residue_use_2030.py --download: CAPRI's shares of the crop residues burned, used for fuel and fed (envind/gascoeff.gms l. 321-343)",
+   "columns": [
+    {
+     "name": "ms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "item",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "ms",
+    "item"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "(item IN ('CRBU', 'CRFU', 'CRFE'))"
+   ],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "a share (0-1) of the crop residues"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": null,
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [
+     "build_crop_residue_use_2030"
+    ],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "src_sim_ini_21730_straw_items": {
+   "file": "capri_data/sources/raw/capri/results/sim_ini_21730/straw_items.parquet",
+   "declared_in": "34_sources_csv.sql",
+   "layout": [],
+   "comment": "The rows of sim_ini_21730's DATA (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/DATA) of the straw at \"Y\" that tools/build/build_straw_balance_2030.py uses, kept by its --download: col a crop (DATA(region, crop, STRA, Y), kg per ha) or GROF, LOSF (DATA(region, item, STRA, Y), 1000 t)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "col",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "col"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "kg per ha for the crops; 1000 t for GROF and LOSF"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": null,
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [
+     "build_straw_balance_2030"
+    ],
+    "checks": [],
+    "tests": []
+   }
+  },
   "src_smal_pshar_p_smallprodshare": {
    "file": "capri_data/sources/raw/capri/dat/policy/smal_pshar_p_smallProdShare.parquet",
    "declared_in": "34_sources_csv.sql",
@@ -66517,6 +67176,16 @@
      "name": "dprme_rel_2030",
      "type": "DOUBLE",
      "not_null": true
+    },
+    {
+     "name": "dcomf_rel",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "dcomf_rel_2030",
+     "type": "DOUBLE",
+     "not_null": true
     }
    ],
    "primary_key": [
@@ -66541,6 +67210,18 @@
      "unit": null,
      "status": "open",
      "basis": "dairy_intensity.dbeef_rel_2030: the column at CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)"
+    },
+    {
+     "item": "dcomf_rel",
+     "unit": null,
+     "status": "open",
+     "basis": "dairy_intensity.dcomf_rel: the milk for feeding (CAPRI COMF) per head, low - high over the animal's average (the sets plan's S5)"
+    },
+    {
+     "item": "dcomf_rel_2030",
+     "unit": null,
+     "status": "open",
+     "basis": "dairy_intensity.dcomf_rel_2030: the column at CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta)"
     },
     {
      "item": "dcomi_rel",
@@ -67895,6 +68576,7 @@
     ],
     "checks": [],
     "tests": [
+     "capri_mod/tests/test_capri.py",
      "capri_mod/tests/test_livestock_output_2030.py",
      "capri_mod/tests/test_norway_market.py"
     ]
@@ -77107,6 +77789,7 @@
     ],
     "tests": [
      "capri_mod/tests/test_capri.py",
+     "capri_mod/tests/test_manure_loss_base.py",
      "capri_mod/tests/test_p_balance.py"
     ]
    }
@@ -78808,11 +79491,11 @@
   }
  ],
  "code_data": {
-  "capri/keep": 1174,
+  "capri/keep": 1178,
   "capri-mod/check": 2,
   "capri-mod/keep": 1,
   "literature/keep": 11,
-  "numerical/keep": 43,
+  "numerical/keep": 44,
   "physical/keep": 18,
   "technical/keep": 43
  },

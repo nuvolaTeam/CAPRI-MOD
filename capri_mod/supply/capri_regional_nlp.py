@@ -77,6 +77,8 @@ from capri_mod.supply.regional_nlp.amm_members import (  # noqa: E402,F401  the 
     NLPAmmMembersBlock)
 from capri_mod.supply.regional_nlp.aux_vars import (  # noqa: E402,F401  the auxiliary variables (sparse Hessian)
     NLPAuxBlock)
+from capri_mod.supply.regional_nlp.member_columns import (  # noqa: E402,F401  CAPRI's cattle activities as columns
+    NLPMemberColumnsBlock)
 
 
 # the ridge weight of the calibration's multiplier fit (CapriRegionalNLP.calibrate): the setting supply.nlp_cal_ridge
@@ -95,7 +97,8 @@ SOLVE_PROBE = None
 
 class CapriRegionalNLP(ProblemBlock, NLPFertilisationBlock, NLPAbatementBlock, CalibrationBlock,
                        ResponseBlock, NLPPesticideBlock, NLPBufferStripsBlock, NLPLandscapeBlock, NLPCo2seqBlock,
-                       NLPLucBlock, NLPSupplementMembersBlock, NLPAmmMembersBlock, NLPAuxBlock):
+                       NLPLucBlock, NLPSupplementMembersBlock, NLPAmmMembersBlock, NLPAuxBlock,
+                       NLPMemberColumnsBlock):
     """One region's supply model in CAPRI's form.
 
     spec: Q, c, A, b (the regional QP, A y <= b), labels (one per row of A), acts (activity names: the first len(acts)
@@ -227,8 +230,22 @@ class CapriRegionalNLP(ProblemBlock, NLPFertilisationBlock, NLPAbatementBlock, C
 
     def _get_solver(self, opts):
         import casadi as ca
+        red = self.member_reduction()
         key = self.structure_key(opts)
+        if red is not None:
+            # supply.cattle_form "members": the problem in the members' columns (member_columns.py), its own entry
+            key = (key, self._member_key())
         S = _SOLVERS.get(key)
+        if S is None and red is not None:
+            CACHE_STATS["miss"] += 1
+            mg = self._member_graph(heavy=True)
+            o = dict(opts)
+            o.update({"grad_f": mg["grad_f"], "hess_lag": mg["hess_lag"]})
+            S = ca.nlpsol("S", "ipopt", {"x": mg["V"], "p": mg["P2"], "f": mg["obj"], "g": mg["g"]}, o)
+            _SOLVERS[key] = S
+            while len(_SOLVERS) > _cache_max():
+                _SOLVERS.popitem(last=False)
+            return S
         if S is None:
             CACHE_STATS["miss"] += 1
             o = dict(opts)
@@ -314,14 +331,32 @@ class CapriRegionalNLP(ProblemBlock, NLPFertilisationBlock, NLPAbatementBlock, C
         kw = dict(x0=x0, p=self.pval, lbx=self.lbx, ubx=self.ubx, lbg=self.lbg, ubg=self.ubg)
         if warm:
             kw.update(lam_x0=np.asarray(lam[0], float), lam_g0=np.asarray(lam[1], float))
+        red = self.member_reduction()
+        if red is not None:
+            # the members as the columns (supply.cattle_form "members"): the reduced variables, the map's parameters,
+            # the members' rows free (identities)
+            kp = red["keep"]
+            lbg_, ubg_ = np.array(self.lbg, float), np.array(self.ubg, float)
+            lbg_[red["rows"]] = -np.inf; ubg_[red["rows"]] = np.inf
+            lbg_ = np.concatenate([lbg_, red["bnd_lb"]]); ubg_ = np.concatenate([ubg_, red["bnd_ub"]])
+            kw = dict(x0=np.asarray(x0, float)[kp], p=self.member_pval(), lbx=np.asarray(self.lbx, float)[kp],
+                      ubx=np.asarray(self.ubx, float)[kp], lbg=lbg_, ubg=ubg_)
+            if warm:
+                lg0 = np.asarray(lam[1], float).copy(); lg0[red["rows"]] = 0.0
+                lg0 = np.concatenate([lg0, np.asarray(lam[0], float)[red["bnd"]]])
+                kw.update(lam_x0=np.asarray(lam[0], float)[kp], lam_g0=lg0)
         if SOLVE_PROBE is not None:
             SOLVE_PROBE(problem_fingerprint(self.spec, kw, opts))
         r = S(**kw)
         st = S.stats()
         self.solve_s = _t.time() - t0
         x = np.asarray(r["x"]).ravel()
-        out = {"x": x, "f": float(r["f"]), "lam_g": np.asarray(r["lam_g"]).ravel(),
-               "lam_x": np.asarray(r["lam_x"]).ravel(), "status": st["return_status"],
+        lam_g_, lam_x_ = np.asarray(r["lam_g"]).ravel(), np.asarray(r["lam_x"]).ravel()
+        if red is not None:
+            # the full form's primal-dual point (member_columns.member_full_point)
+            x, lam_x_, lam_g_ = self.member_full_point(x, lam_x_, lam_g_)
+        out = {"x": x, "f": float(r["f"]), "lam_g": lam_g_,
+               "lam_x": lam_x_, "status": st["return_status"],
                "iterations": st.get("iter_count"), "success": bool(st.get("success")), "warm": warm}
         if _log_file is not None:
             out["log"] = {"log": _runlog.read_solver_log(_log_file, _log_at), "n_x": int(len(self.lbx)), "n_g": int(len(self.lbg)), "seconds": self.solve_s,

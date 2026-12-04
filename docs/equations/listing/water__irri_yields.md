@@ -27,4 +27,4 @@ $endif.wats3
                          + p_dataCopy(RS,%pacts%,"STRA",%Y%)*0.001 * p_cropNeed(RS,"STRA",FNUT,%Y%))));
 ```
 
-Departures from CAPRI: the water module's term (inside $iftheni defined MWAggAct, in fertned's second call from water/irri_yields.gms) is not in the model, which has no water module (register DEP-6); otherwise none.
+Departures from CAPRI: the water module's term (inside $iftheni defined MWAggAct, in fertned's second call from water/irri_yields.gms) is not in the model, which has no water module in the supply models (CAPRI's 'Use water module in supply models', off in its reference runs); otherwise none.

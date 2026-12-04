@@ -36,23 +36,21 @@ def test_the_2030_table_covers_every_animal_with_a_2030_herd():
 
 def test_the_outputs_per_head_take_capris_2030_and_the_values_follow():
     """SUPBAL_outputsPerHead_Y: each product's quantity per head becomes CAPRI's 2030, its value per head moves in
-    proportion, the animal's totals by the change (the young animals' part of revenue and output value kept); a cell
+    proportion, the animal's value totals by the change (the young animals' part of revenue and output value kept); a cell
     without CAPRI's 2030 output keeps the projected one."""
     from capri_mod.projection.projection_module import ProjectionModule
     bp = pd.DataFrame({"DCOW.COMI": [7.0, 6.0], "DCOW.BEEF": [0.10, 0.08]}, index=["R1", "R2"])
     pv = pd.DataFrame({"DCOW.MILK": [2800.0, 2400.0], "DCOW.BEEF": [300.0, 240.0]}, index=["R1", "R2"])
     t = pd.DataFrame({"DCOW.COMI": [7.0, float("nan")], "DCOW.BEEF": [0.11, 0.06]}, index=["R1", "R2"])
-    oc = pd.DataFrame({"DCOW": [7.10, 6.08]}, index=["R1", "R2"])
     pvc = pd.DataFrame({"DCOW": [3100.0, 2640.0]}, index=["R1", "R2"])
     rev = pd.DataFrame({"DCOW": [2900.0, 2500.0]}, index=["R1", "R2"])
     ov = pd.DataFrame({"DCOW": [3500.0, 3000.0]}, index=["R1", "R2"])
-    data = {"livestock_output_by_product_coef_2030": t, "livestock_output_coef": oc,
+    data = {"livestock_output_by_product_coef_2030": t,
             "livestock_product_value_coef": pvc, "livestock_revenue_coef": rev, "livestock_output_value_coef": ov}
     ProjectionModule.SUPBAL_outputsPerHead_Y(data, 2030, bp, pv)
     assert bp.at["R1", "DCOW.BEEF"] == pytest.approx(0.11) and bp.at["R2", "DCOW.COMI"] == pytest.approx(6.0)
     assert pv.at["R1", "DCOW.BEEF"] == pytest.approx(330.0) and pv.at["R2", "DCOW.BEEF"] == pytest.approx(180.0)
     assert pv.at["R1", "DCOW.MILK"] == pytest.approx(2800.0)
-    assert oc.at["R1", "DCOW"] == pytest.approx(7.11) and oc.at["R2", "DCOW"] == pytest.approx(6.06)
     for tab, v0 in ((pvc, 3100.0), (rev, 2900.0), (ov, 3500.0)):
         assert tab.at["R1", "DCOW"] == pytest.approx(v0 + 30.0)
     assert rev.at["R2", "DCOW"] == pytest.approx(2500.0 - 60.0)
@@ -63,7 +61,7 @@ def test_the_outputs_per_head_take_capris_2030_and_the_values_follow():
 
 def test_the_projection_to_capris_2030_reference_takes_its_outputs_per_head():
     """project_data with CAPRI's 2030 reference as the trajectory: every positive cell of the 2030 table is the
-    projected coefficient, and each animal's output is the sum of its products (a trend projection, captrd_2030,
+    projected coefficient (SUPBAL_'s output per product, SupplyResult.production; a trend projection, captrd_2030,
     keeps the outputs per head following its own yields: test_capri.test_projection_livestock_output_follows_yield)."""
     from capri_mod.data.inputs import trajectories_dir
     from capri_mod.model import CAPRIModel
@@ -79,8 +77,3 @@ def test_the_projection_to_capris_2030_reference_takes_its_outputs_per_head():
             assert bp.at[r, c] == pytest.approx(float(t.at[r, c]), rel=1e-12), (r, c)
             n += 1
     assert n > 2000
-    tot = data["livestock_output_coef"]
-    for a in tot.columns:
-        parts = [c for c in bp.columns if c.startswith(a + ".")]
-        if parts:
-            assert (bp[parts].sum(axis=1) - tot[a]).abs().max() < 1e-9, a

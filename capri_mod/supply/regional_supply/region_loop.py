@@ -196,8 +196,8 @@ class RegionLoopBlock:
         if mode == "verify" and first["fp"] is not None \
                 and first["fp"] == (getattr(self.res, "hess_fp", None) or {}).get(region) and out[1] is not None:
             b, r = self.seen.hess_base_res[region], out[1]
-            same = all(pd.Series(getattr(r, k_)).equals(pd.Series(getattr(b, k_)))
-                       for k_ in ("activities", "gross_output") if hasattr(b, k_))
+            same = all(pd.Series(getattr(r, k_), dtype=float).equals(pd.Series(getattr(b, k_), dtype=float))
+                       for k_ in ("activities", "production") if hasattr(b, k_))
             _st.setdefault(self.res, "hess_verify", {})[(getattr(self.seen, "hess_shock", ""), region)] = same
         return out
 
@@ -364,6 +364,7 @@ class RegionLoopBlock:
                 from capri_mod.environmental.environmental_module import EnvironmentalModule
                 self.par.env_for_surplus = EnvironmentalModule(self.data)
                 self.par.env_for_surplus.set_manure_trade(getattr(self.seen, "manure_trade_on", True))
+                self.par.env_for_surplus.set_scenario_losses(getattr(self.seen, "scenario_losses", False))
             model.seen.env_for_surplus = self.par.env_for_surplus
             # CAPRI's crop nutrient balance and manure market in every EU solve (the manure and ammonia accounts in every EU solve)
             model.seen.manure_ctx = self._manure_context(region, model)
@@ -593,6 +594,7 @@ class RegionLoopBlock:
             from capri_mod.environmental.environmental_module import EnvironmentalModule
             self.par.env_for_surplus = EnvironmentalModule(self.data)
             self.par.env_for_surplus.set_manure_trade(getattr(self.seen, "manure_trade_on", True))
+            self.par.env_for_surplus.set_scenario_losses(getattr(self.seen, "scenario_losses", False))
         cs = self.data.get("capri_baseline_surplus")
         if cs is not None:
             self._jrc_capped_regions(cs)

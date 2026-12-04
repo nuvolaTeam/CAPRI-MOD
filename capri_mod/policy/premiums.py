@@ -70,8 +70,9 @@ class YearPremiums:
     ceilings: dict = field(default_factory=dict)
     regions: dict = field(default_factory=dict)       # member state -> CeilingRegions
 
-    def cut(self, levels: dict) -> dict:
-        """prmcut.gms at the levels {(unit, activity): level}: {(unit, activity, scheme): PRME}."""
+    def cut(self, levels: dict, techn: dict = None) -> dict:
+        """prmcut.gms at the levels {(unit, activity): level}: {(unit, activity, scheme): PRME}; techn {(region,
+        activity, scheme): p_technFactMod} (premium_cut.premiums; none: CAPRI's calibration shares, 0)."""
         out = {}
         for ms, cr in self.regions.items():
             us = set(cr.member_states[ms])
@@ -79,7 +80,8 @@ class YearPremiums:
             pr = {k: v for k, v in self.prmd.items() if k[0] in us}
             w = {k: self.weight[k] for k in pr}
             c = {k: v for k, v in self.ceilings.items() if k[0] == ms or k[0] in us or k[0] in cr.nuts1}
-            out.update(premiums(lev, pr, w, c, cr)["prme"])
+            t = {k: v for k, v in (techn or {}).items() if k[0] in us or k[0] == ms}
+            out.update(premiums(lev, pr, w, c, cr, techn=t)["prme"])
         return out
 
 

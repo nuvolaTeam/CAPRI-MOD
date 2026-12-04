@@ -137,7 +137,8 @@ def DATA_FNUT_yield(O_HP_: float, STRA: float, need_main: list, need_STRA: float
     already doubled there). Zero without a level or O_HP (the condition; DATA_FNUT's rule).
 
     Departures from CAPRI: the water module's term (inside $iftheni defined MWAggAct, in fertned's second call from
-    water/irri_yields.gms) is not in the model, which has no water module (register DEP-6); otherwise none.
+    water/irri_yields.gms) is not in the model, which has no water module in the supply models (CAPRI's 'Use water
+    module in supply models', off in its reference runs); otherwise none.
     """
     if not float(O_HP_ or 0.0) > 0.0:
         return 0.0

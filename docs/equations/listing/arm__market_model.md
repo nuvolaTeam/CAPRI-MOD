@@ -1,6 +1,6 @@
 # arm/market_model.gms
 
-Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/arm/market_model.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 78 quoted blocks, 47 of them equations; 62 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
+Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; do not edit. CAPRI's text is quoted from CAPRI star 3.0 (gams/arm/market_model.gms), its line numbers the docstrings' (checked by tools/refactor/check_gams_quotes.py). 79 quoted blocks, 47 of them equations; 63 with a departure stated. The equations and their design are the work of the CAPRI developers (the CAPRI Network, www.capri-model.org).
 
 | CAPRI's lines | CAPRI's name | CAPRI-MOD | Status |
 |---|---|---|---|
@@ -60,28 +60,29 @@ Generated from CAPRI-MOD's docstrings by tools/check/make_equation_listing.py; d
 | [2324-2334](#e54) | `GWPCH4HISMrkLU_` | `capri_mod.market.equations.market_model.lulucf.GWPCH4HISMrkLU_` | ported |
 | [2345-2353](#e55) | `GWPglucMrkLu_` | `capri_mod.market.equations.market_model.lulucf.GWPglucMrkLu_` | ported |
 | [2357-2366](#e56) | `glucCostPerHa_` | `capri_mod.market.equations.market_model.lulucf.glucCostPerHa_` | departure |
-| [2420-2432](#e57) | `ProdFudge_` | `capri_mod.market.equations.market_model.fudging.ProdFudge_` | the module's |
-| [2632-2650](#e58) | `SupBalM_` | `capri_mod.market.equations.market_model.armington.SupBalM_` | the module's |
-| [2706-2715](#e59) | `arm2QuantShares_` | `capri_mod.market.equations.market_model.armington.arm2QuantShares_` | the module's |
-| [2721-2730](#e60) | `domSalesShares_` | `capri_mod.market.equations.market_model.armington.domSalesShares_` | the module's |
-| [2749-2781](#e61) | `importShares_` | `capri_mod.market.equations.market_model.armington.importShares_` | the module's |
-| [2849-2910](#e62) | `impPrice_` | `capri_mod.market.equations.market_model.prices.impPrice_` | the module's |
-| [2921-2931](#e63) | `arm1Price_` | `capri_mod.market.equations.cal_armington.arm1Price_` | the module's |
-| [2950-2956](#e64) | `arm1PriceAgg_` | `capri_mod.market.equations.market_model.prices.arm1PriceAgg_` | the module's |
-| [3004-3028](#e65) | `arm2PriceAgg_` | `capri_mod.market.equations.market_model.prices.arm2PriceAgg_` | the module's |
-| [3032-3038](#e66) | `Cpri_` | `capri_mod.market.equations.market_model.prices.CPri_` | the module's |
-| [3074-3080](#e67) | `PMrk_` | `capri_mod.market.equations.market_model.prices.PMrk_` | the module's |
-| [3088-3100](#e68) | `MarketPriceAgg_` | `capri_mod.market.equations.market_model.prices.MarketPriceAgg_weights` | the module's |
-| [3176-3189](#e69) | `EntryPriceDriver_` | `capri_mod.market.equations.market_model.border.EntryPriceDriver_` | the module's |
-| [3204-3216](#e70) | `tarSpecIfEntryPrice_` | `capri_mod.market.equations.market_model.border.tarSpecIfEntryPrice_` | the module's |
-| [3236-3252](#e71) | `FlexLevyNotCut_` | `capri_mod.market.equations.market_model.border.FlexLevyNotCut_` | the module's |
-| [3258-3268](#e72) | `FlexLevy_` | `capri_mod.market.equations.market_model.border.FlexLevy_` | the module's |
-| [3275-3284](#e73) | `trqSigmoidFunc_` | `capri_mod.market.equations.market_model.border.trqSigmoidFunc_` | the module's |
-| [3292-3363](#e74) | `tarSpec_` | `capri_mod.market.equations.market_model.border.tarSpec_` | the module's |
-| [3369-3394](#e75) | `prefTriggerPrice_` | `capri_mod.market.equations.market_model.border.prefTriggerPrice_` | the module's |
-| [3399-3412](#e76) | `tarSpecW_` | `capri_mod.market.equations.market_model.border.tarSpecW_` | the module's |
-| [3417-3470](#e77) | `tarAdval_` | `capri_mod.market.equations.market_model.border.tarAdVal_` | the module's |
-| [3475-3487](#e78) | `tarAdValW_` | `capri_mod.market.equations.market_model.border.tarAdValW_` | the module's |
+| [2420-2432](#e57) | `ProdFudge_` | `capri_mod.market.equations.market_model.dairy.ProdFudge_` | the module's |
+| [2420-2432](#e58) | `ProdFudge_` | `capri_mod.market.equations.market_model.fudging.ProdFudge_` | the module's |
+| [2632-2650](#e59) | `SupBalM_` | `capri_mod.market.equations.market_model.armington.SupBalM_` | the module's |
+| [2706-2715](#e60) | `arm2QuantShares_` | `capri_mod.market.equations.market_model.armington.arm2QuantShares_` | the module's |
+| [2721-2730](#e61) | `domSalesShares_` | `capri_mod.market.equations.market_model.armington.domSalesShares_` | the module's |
+| [2749-2781](#e62) | `importShares_` | `capri_mod.market.equations.market_model.armington.importShares_` | the module's |
+| [2849-2910](#e63) | `impPrice_` | `capri_mod.market.equations.market_model.prices.impPrice_` | the module's |
+| [2921-2931](#e64) | `arm1Price_` | `capri_mod.market.equations.cal_armington.arm1Price_` | the module's |
+| [2950-2956](#e65) | `arm1PriceAgg_` | `capri_mod.market.equations.market_model.prices.arm1PriceAgg_` | the module's |
+| [3004-3028](#e66) | `arm2PriceAgg_` | `capri_mod.market.equations.market_model.prices.arm2PriceAgg_` | the module's |
+| [3032-3038](#e67) | `Cpri_` | `capri_mod.market.equations.market_model.prices.CPri_` | the module's |
+| [3074-3080](#e68) | `PMrk_` | `capri_mod.market.equations.market_model.prices.PMrk_` | the module's |
+| [3088-3100](#e69) | `MarketPriceAgg_` | `capri_mod.market.equations.market_model.prices.MarketPriceAgg_weights` | the module's |
+| [3176-3189](#e70) | `EntryPriceDriver_` | `capri_mod.market.equations.market_model.border.EntryPriceDriver_` | the module's |
+| [3204-3216](#e71) | `tarSpecIfEntryPrice_` | `capri_mod.market.equations.market_model.border.tarSpecIfEntryPrice_` | the module's |
+| [3236-3252](#e72) | `FlexLevyNotCut_` | `capri_mod.market.equations.market_model.border.FlexLevyNotCut_` | the module's |
+| [3258-3268](#e73) | `FlexLevy_` | `capri_mod.market.equations.market_model.border.FlexLevy_` | the module's |
+| [3275-3284](#e74) | `trqSigmoidFunc_` | `capri_mod.market.equations.market_model.border.trqSigmoidFunc_` | the module's |
+| [3292-3363](#e75) | `tarSpec_` | `capri_mod.market.equations.market_model.border.tarSpec_` | the module's |
+| [3369-3394](#e76) | `prefTriggerPrice_` | `capri_mod.market.equations.market_model.border.prefTriggerPrice_` | the module's |
+| [3399-3412](#e77) | `tarSpecW_` | `capri_mod.market.equations.market_model.border.tarSpecW_` | the module's |
+| [3417-3470](#e78) | `tarAdval_` | `capri_mod.market.equations.market_model.border.tarAdVal_` | the module's |
+| [3475-3487](#e79) | `tarAdValW_` | `capri_mod.market.equations.market_model.border.tarAdValW_` | the module's |
 
 <a id="e1"></a>
 ## GLDemandFS_ (l. 826-839)
@@ -1193,6 +1194,29 @@ Departures from CAPRI: the cost is 0 for a final class without land, where CAPRI
 <a id="e57"></a>
 ## ProdFudge_ (l. 2420-2432)
 
+CAPRI-MOD: `capri_mod/market/equations/market_model/dairy.py`, `ProdFudge_`: ProdFudge_(RMS, XX1) (l. 2420-2432) for a dairy product of a region: its output, CAPRI's smooth max(q, 0) of the NQ output q (v_prodQuantNeg; DairyNQ_ writes it there where the lower bound is at most 0), with q0 the output at the calibration point; the mapping is ProcFudge_'s (processing.py), q + z (max(0, u) + log1p(exp(-|u|))) + 1e-11, u = -q / z, z = 0.01 min(1000, max(1e-11, q0)). CasADi.
+
+```gams
+ProdFudge_(RMS,XX1) $ (
+                             ((v_prodQuant.lo(RMS,XX1) ne v_prodQuant.up(RMS,XX1)))
+                           $ (XXX1(XX1) or XXX1("Fede"))
+                           $ (not XXBIOF(XX1))
+                           $ (not sum(sameas(xxOmYani,XX1),1))
+                           $ (v_prodQuant.lo(RMS,XX1) LE 0)
+                           $ DATA(RMS,"Prod",XX1,"CUR")
+                           $ (NOT SAMEAS(XX1,"DDGS")) ) ..
+
+      v_prodQuant(RMS,XX1)
+          /(abs(DATA(RMS,"Prod",XX1,"CUR"))+0.1)
+       =E=  (-ncpcm(-v_prodQuantNeg(RMS,XX1),0,1.E-2*min(1000,Max(1.E-11,data(RMS,"Prod",XX1,"CUR")))) + 1.E-11)
+          /(abs(DATA(RMS,"Prod",XX1,"CUR"))+0.1);
+```
+
+Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/market_model/dairy.py](#m-capri-mod-market-equations-market-model-dairy-py)).
+
+<a id="e58"></a>
+## ProdFudge_ (l. 2420-2432)
+
 CAPRI-MOD: `capri_mod/market/equations/market_model/fudging.py`, `ProdFudge_`: ProdFudge_(RMS, XX1) (l. 2420-2432): CAPRI's smooth max of a cell's ProdNQ_ row qr, max(qr, 0) + z log1p(exp(-|qr| / z)) + 1e-11, z ProdFudge_Z of the cell's base production. CasADi. FeedFudge_ (l. 1053-1063) is the same function of a feed row, z from the feed at the calibration point.
 
 ```gams
@@ -1212,7 +1236,7 @@ ProdFudge_(RMS,XX1) $ (
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/market_model/fudging.py](#m-capri-mod-market-equations-market-model-fudging-py)).
 
-<a id="e58"></a>
+<a id="e59"></a>
 ## SupBalM_ (l. 2632-2650)
 
 CAPRI-MOD: `capri_mod/market/equations/market_model/armington.py`, `SupBalM_`: SupBalM_(RM, XXX) (l. 2632-2650): the supply balance's residual, S - sold, sold the domestic sales plus the exports (1000 t). Elementwise.
@@ -1237,7 +1261,7 @@ $ifi %capri_sr%==on     - (V_privStockFin(RM,XXX)-DATA(RM,"STKINI",XXX,"CUR")) $
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/market_model/armington.py](#m-capri-mod-market-equations-market-model-armington-py)).
 
-<a id="e59"></a>
+<a id="e60"></a>
 ## arm2QuantShares_ (l. 2706-2715)
 
 CAPRI-MOD: `capri_mod/market/equations/market_model/armington.py`, `arm2QuantShares_`: arm2QuantShares_(RM, XXX) (l. 2706-2715): the import aggregate, D dm (PA / PM)^s1. Elementwise.
@@ -1252,7 +1276,7 @@ arm2QuantShares_(RM,XXX) $ ( v_arm2Quant.up(RM,XXX) $ (v_arm2Quant.LO(RM,XXX) ne
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/market_model/armington.py](#m-capri-mod-market-equations-market-model-armington-py)).
 
-<a id="e60"></a>
+<a id="e61"></a>
 ## domSalesShares_ (l. 2721-2730)
 
 CAPRI-MOD: `capri_mod/market/equations/market_model/armington.py`, `domSalesShares_`: domSalesShares_(RM, XXX) (l. 2721-2730): the domestic sales, D dd (PA / Pd)^s1. Elementwise (NumPy or CasADi).
@@ -1267,7 +1291,7 @@ domSalesShares_(RM,XXX) $ ( v_domSales.up(RM,XXX) $ (v_domSales.LO(RM,XXX) ne v_
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/market_model/armington.py](#m-capri-mod-market-equations-market-model-armington-py)).
 
-<a id="e61"></a>
+<a id="e62"></a>
 ## importShares_ (l. 2749-2781)
 
 CAPRI-MOD: `capri_mod/market/equations/market_model/armington.py`, `importShares_`: importShares_(RM, RM1, XXX) (l. 2749-2781): a bilateral import flow, M beta (PM / p)^s2 (the standard CES share: v_gammaCES and pv_theta at 1, no commitment term in the step). Elementwise.
@@ -1292,7 +1316,7 @@ importShares_(RM,RM1,XXX) $ ( (p_tradeFlows(RM,RM1,XXX,"Cur") or p_arm2Commit(rm
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/market_model/armington.py](#m-capri-mod-market-equations-market-model-armington-py)).
 
-<a id="e62"></a>
+<a id="e63"></a>
 ## impPrice_ (l. 2849-2910)
 
 CAPRI-MOD: `capri_mod/market/equations/market_model/prices.py`, `impPrice_`: impPrice_(RM, RM1, XXX) (l. 2849-2910), the import price's part in the exporter's market price: a r + b, a the part proportional to the exporter's market price ratio r (the market price with the ad valorem tariff and the exchange rate), b the fixed part (transport cost, specific tariffs, the quotas' base terms). Elementwise. The quotas' and border measures' terms are added by the callers (M5).
@@ -1326,7 +1350,7 @@ impPrice_(RM,RM1,XXX) $ ((p_tradeFlows(RM,RM1,XXX,"CUR") or p_arm2Commit(rm,rm1,
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/market_model/prices.py](#m-capri-mod-market-equations-market-model-prices-py)).
 
-<a id="e63"></a>
+<a id="e64"></a>
 ## arm1Price_ (l. 2921-2931)
 
 CAPRI-MOD: `capri_mod/market/equations/cal_armington.py`, `arm1Price_`: arm1Price_(RM, XXX) (arm/market_model.gms l. 2921-2931), the Armington price at the calibration point by value, (DS Pd + M PM) / D. Elementwise.
@@ -1344,7 +1368,7 @@ arm1Price_(RM,XXX) $ ( (v_domSales.up(RM,XXX) ne 0) or (v_Arm2Quant.up(RM,XXX) n
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/cal_armington.py](#m-capri-mod-market-equations-cal-armington-py)).
 
-<a id="e64"></a>
+<a id="e65"></a>
 ## arm1PriceAgg_ (l. 2950-2956)
 
 CAPRI-MOD: `capri_mod/market/equations/market_model/prices.py`, `arm1PriceAgg_`: arm1PriceAgg_(RM, XXX) (l. 2950-2956): the Armington price from the sum of its terms pa (arm1PriceAgg_term), pa^(1 / (1 - s1)). Elementwise.
@@ -1359,7 +1383,7 @@ arm1PriceAgg_(RM,XXX) $ ( (v_domSales.up(RM,XXX) ne 0) or (v_Arm2Quant.up(RM,XXX
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/market_model/prices.py](#m-capri-mod-market-equations-market-model-prices-py)).
 
-<a id="e65"></a>
+<a id="e66"></a>
 ## arm2PriceAgg_ (l. 3004-3028)
 
 CAPRI-MOD: `capri_mod/market/equations/market_model/prices.py`, `arm2PriceAgg_`: arm2PriceAgg_(RM, XXX) (l. 3004-3028): the import aggregate's price from the sum of its terms pm (arm2PriceAgg_term), pm^(1 / (1 - s2)) (v_gammaCES and pv_theta at 1). Elementwise.
@@ -1384,7 +1408,7 @@ arm2PriceAgg_(RM,XXX) $ ( (v_Arm2Val.lo(RM,XXX) ne v_Arm2Val.up(RM,XXX))
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/market_model/prices.py](#m-capri-mod-market-equations-market-model-prices-py)).
 
-<a id="e66"></a>
+<a id="e67"></a>
 ## Cpri_ (l. 3032-3038)
 
 CAPRI-MOD: `capri_mod/market/equations/market_model/prices.py`, `CPri_`: CPri_(RMS, XXX) (l. 3032-3038): the consumer price, cpri0 + (ra - 1) x arm1p0 (EUR/kg): CAPRI's consumer price at the calibration point moved by the change of the Armington price (ra its ratio, arm1p0 CAPRI's Armington price at the calibration point), the margins held.
@@ -1400,7 +1424,7 @@ Cpri_(RMS,XXX) $ ( (DATA(RMS,"HCon",XXX,"CUR") or DATA(RMS,"BIOF",XXX,"CUR") $XX
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/market_model/prices.py](#m-capri-mod-market-equations-market-model-prices-py)).
 
-<a id="e67"></a>
+<a id="e68"></a>
 ## PMrk_ (l. 3074-3080)
 
 CAPRI-MOD: `capri_mod/market/equations/market_model/prices.py`, `PMrk_`: PMrk_(RM, XXX) (l. 3074-3080): the market price ratio of a region without production, (PA + Pd0 - PA0) / Pd0: its Armington price PA (EUR/t) plus the margin calibrated at the calibration point (CAPRI's DATA PMrkMrg = PMrk - arm1P, arm/data_fit.gms l. 955). Elementwise.
@@ -1415,7 +1439,7 @@ PMrk_(RM,XXX)  $ (  (NOT v_prodQuant.UP(RM,XXX))
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/market_model/prices.py](#m-capri-mod-market-equations-market-model-prices-py)).
 
-<a id="e68"></a>
+<a id="e69"></a>
 ## MarketPriceAgg_ (l. 3088-3100)
 
 CAPRI-MOD: `capri_mod/market/equations/market_model/prices.py`, `MarketPriceAgg_weights`: MarketPriceAgg_(RMTP, XXX) (l. 3088-3100), the weights of an aggregate block's average market price: 1 + D_i (+ S_i where nod_i, the region without use at the calibration point), per region; S, D NumPy arrays or CasADi expressions. A list.
@@ -1435,7 +1459,7 @@ MarketPriceAgg_(RMTP,XXX) $ { (not xxOmYani(XXX))
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/market_model/prices.py](#m-capri-mod-market-equations-market-model-prices-py)).
 
-<a id="e69"></a>
+<a id="e70"></a>
 ## EntryPriceDriver_ (l. 3176-3189)
 
 CAPRI-MOD: `capri_mod/market/equations/market_model/border.py`, `EntryPriceDriver_`: EntryPriceDriver_(RMTP, RMTP1, XXX) (l. 3176-3189): the entry price's driver, (E 0.95 - cif) / trig x fac (0.95 CAPRI's (0.98 + 0.92) / 2; trig the trigger price, 1 where it is not positive). Elementwise.
@@ -1454,7 +1478,7 @@ EntryPriceDriver_(RMTP,RMTP1,XXX) $ (  (DATA(RMTP,"TriggerP",XXX,"CUR") gt eps)
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/market_model/border.py](#m-capri-mod-market-equations-market-model-border-py)).
 
-<a id="e70"></a>
+<a id="e71"></a>
 ## tarSpecIfEntryPrice_ (l. 3204-3216)
 
 CAPRI-MOD: `capri_mod/market/equations/market_model/border.py`, `tarSpecIfEntryPrice_`: tarSpecIfEntryPrice_(RMTP, RMTP1, XXX) (l. 3204-3216): the specific tariff of a flow under the entry price, exp(min(0, d)) / (1 + 20 exp(-|d|)) x tars, d EntryPriceDriver_'s. CasADi.
@@ -1473,7 +1497,7 @@ tarSpecIfEntryPrice_(RMTP,RMTP1,XXX) $ (    (DATA(RMTP,"TriggerP",XXX,"CUR") gt 
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/market_model/border.py](#m-capri-mod-market-equations-market-model-border-py)).
 
-<a id="e71"></a>
+<a id="e72"></a>
 ## FlexLevyNotCut_ (l. 3236-3252)
 
 CAPRI-MOD: `capri_mod/market/equations/market_model/border.py`, `FlexLevyNotCut_`: FlexLevyNotCut_(RMTP, RMTP1, XXX) (l. 3236-3252): the levy before its cut, -ncpcm(-(minbord - cif), 0, z), CAPRI's smoothed max(0, minimum border price - cif); ncpcm the caller's form. Elementwise.
@@ -1493,7 +1517,7 @@ FlexLevyNotCut_(RMTP,RMTP1,XXX) $ ((DATA(RMTP,"MinBordP",XXX,"CUR") gt eps)
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/market_model/border.py](#m-capri-mod-market-equations-market-model-border-py)).
 
-<a id="e72"></a>
+<a id="e73"></a>
 ## FlexLevy_ (l. 3258-3268)
 
 CAPRI-MOD: `capri_mod/market/equations/market_model/border.py`, `FlexLevy_`: FlexLevy_(RMTP, RMTP1, XXX) (l. 3258-3268): the levy cut at the flow's specific tariff, ncpcm(notcut, tars, z). Elementwise.
@@ -1511,7 +1535,7 @@ FlexLevy_(RMTP,RMTP1,XXX) $ ( (DATA(RMTP,"MinBordP",XXX,"CUR") gt eps)
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/market_model/border.py](#m-capri-mod-market-equations-market-model-border-py)).
 
-<a id="e73"></a>
+<a id="e74"></a>
 ## trqSigmoidFunc_ (l. 3275-3284)
 
 CAPRI-MOD: `capri_mod/market/equations/market_model/border.py`, `trqSigmoidFunc_`: trqSigmoidFunc_(RMTP, RMTP1, XXX) (l. 3275-3284): a quota's sigma at its fill f over the volume, 1 / (1 + exp(-a)), a = slope (f - mid) clipped to [-clip, clip]. CasADi (the global quotas' sigmoid of tarSpecW_ and tarAdValW_ too, f their TRQImports_ over the volume).
@@ -1528,7 +1552,7 @@ trqSigmoidFunc_(RMTP,RMTP1,XXX) $
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/market_model/border.py](#m-capri-mod-market-equations-market-model-border-py)).
 
-<a id="e74"></a>
+<a id="e75"></a>
 ## tarSpec_ (l. 3292-3363)
 
 CAPRI-MOD: `capri_mod/market/equations/market_model/border.py`, `tarSpec_`: tarSpec_(RMTP, RMTP1, XXX) (l. 3292-3363), a bilateral quota's specific rate (EUR/t): ts_pref + dts s. Elementwise.
@@ -1578,7 +1602,7 @@ tarSpec_(RMTP,RMTP1,XXX) $ ( ((v_tarSpec.LO(RMTP,RMTP1,XXX) NE v_tarSpec.up(RMTP
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/market_model/border.py](#m-capri-mod-market-equations-market-model-border-py)).
 
-<a id="e75"></a>
+<a id="e76"></a>
 ## prefTriggerPrice_ (l. 3369-3394)
 
 CAPRI-MOD: `capri_mod/market/equations/market_model/border.py`, `prefTriggerPrice_`: prefTriggerPrice_(RMTP, RMTP1, XXX) (l. 3369-3394): the entry price under a quota with a preferential trigger price, pref + (trig - pref) s. Elementwise.
@@ -1601,7 +1625,7 @@ prefTriggerPrice_(RMTP,RMTP1,XXX) $ ( ((v_tarSpec.LO(RMTP,RMTP1,XXX) NE v_tarSpe
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/market_model/border.py](#m-capri-mod-market-equations-market-model-border-py)).
 
-<a id="e76"></a>
+<a id="e77"></a>
 ## tarSpecW_ (l. 3399-3412)
 
 CAPRI-MOD: `capri_mod/market/equations/market_model/border.py`, `tarSpecW_`: tarSpecW_(RMTP, "Rw", XXX) (l. 3399-3412), a global quota's specific rate: ts_pref + dts s. Elementwise.
@@ -1622,7 +1646,7 @@ tarSpecW_(RMTP,"Rw",XXX) $ (  (p_trqGlobl(RMTP,XXX,"TrqNt","CUR")   gt eps)
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/market_model/border.py](#m-capri-mod-market-equations-market-model-border-py)).
 
-<a id="e77"></a>
+<a id="e78"></a>
 ## tarAdval_ (l. 3417-3470)
 
 CAPRI-MOD: `capri_mod/market/equations/market_model/border.py`, `tarAdVal_`: tarAdVal_(RMTP, RMTP1, XXX) (l. 3417-3470), a bilateral quota's ad valorem rate (points): ta_pref + dta s, dta the out-of-quota rate less the preferential one. Elementwise.
@@ -1661,7 +1685,7 @@ tarAdval_(RMTP,RMTP1,XXX) $ (  ((v_tarAdval.LO(RMTP,RMTP1,XXX) NE v_tarAdval.up(
 
 Departures from CAPRI: stated for the block in the module's docstring ([capri_mod/market/equations/market_model/border.py](#m-capri-mod-market-equations-market-model-border-py)).
 
-<a id="e78"></a>
+<a id="e79"></a>
 ## tarAdValW_ (l. 3475-3487)
 
 CAPRI-MOD: `capri_mod/market/equations/market_model/border.py`, `tarAdValW_`: tarAdValW_(RMTP, "Rw", XXX) (l. 3475-3487), a global quota's ad valorem rate: ta_pref + dta s. Elementwise.
@@ -1708,7 +1732,7 @@ Departures from CAPRI: the rows unscaled; the sigmoid's argument slope (f - 0.97
 <a id="m-capri-mod-market-equations-market-model-dairy-py"></a>
 ### capri_mod/market/equations/market_model/dairy.py
 
-Departures from CAPRI: the block linear in z (CAPRI's NQ netput is linear in its normalised prices; the margins' change is linear in the price ratios) and solved with the raw milk, fat and protein prices as the unknowns (one Newton step); the rows unscaled; the processing change of the products (ProcNQ_, audit M9) enters the fat and protein rows.
+Departures from CAPRI: the netput linear in z (CAPRI's NQ netput is linear in its normalised prices; the margins' change is linear in the price ratios) and solved with the raw milk, fat and protein prices as the unknowns (Newton steps, one where no output is near 0); the rows unscaled; the processing change of the products (ProcNQ_, audit M9) enters the fat and protein rows. ProdFudge_ applies to every product's output whose change is not exactly 0, where CAPRI applies it once arm/widen_bounds.gms has lowered the output's lower bound to 0 or below (after a solve in which the bound was binding). The block writes ProdFudge_ less its value at the calibration point plus Q0 (ProdFudge_smooth), so the output is Q0 + G z exactly (in double precision) above about 34 z, z = 0.01 min(1000, Q0), within a relative 1e-10 above 20 z and 5e-6 above 10 z, and floored near 0 where CAPRI's bound would bind (at 0 where CAPRI's is at 1e-11 kt); whether CAPRI's bound binds first at a positive level (its start bounds) is not modelled.
 
 <a id="m-capri-mod-market-equations-market-model-demand-py"></a>
 ### capri_mod/market/equations/market_model/demand.py

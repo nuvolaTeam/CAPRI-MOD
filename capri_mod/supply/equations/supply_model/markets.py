@@ -100,10 +100,60 @@ def SUPBAL_fodder(width, use, crops):
     return row
 
 
+def SUPBAL_fodder_split(t_head, rel):
+    r"""SUPBAL_fodder's coefficient of a split column (1000 heads moved from the high to the low CAPRI activity of a
+    model animal) in a milk-for-feeding balance: the output side, -(t per head of the model animal) x rel, rel = (o_low -
+    o_high) / o_animal of CAPRI's DATA per head (dairy_intensity's dcomf_rel for DCOL and DCOH's COMF). With the members'
+    herds x_low = s X + z and x_high = (1 - s) X - z, x_low o_low + x_high o_high = X o_animal + z o_animal rel at the
+    base shares, as SUPBAL_split_outputs for the tradable outputs. CAPRI's GAMS: SUPBAL_fodder's docstring.
+
+    Departures from CAPRI: o_animal is the model animal's output per head (milk_for_feeding_2030.csv, CAPRI's DCOW per
+    head) and rel CAPRI's per head of its activities; the sum is CAPRI's where o_animal is the activities' average at
+    the base shares."""
+    return -float(t_head) * float(rel)
+
+
 def SUPBAL_fodder_rhs(row_base, x0, scale):
     r"""SUPBAL_fodder's right-hand side: the balance's gap at the base (the row at the base rations, row_base, at the
     base levels x0) + 1e-9 x the row's scale (a tolerance; not in CAPRI). CAPRI's GAMS: SUPBAL_fodder's docstring."""
     return float(row_base @ x0) + 1e-9 * scale
+
+
+def SUPBAL_straw_rhs(row_base, x0, scale):
+    r"""The straw balance's right-hand side (SUPBAL_ for STRA with FEDUSE_'s straw losses, KNOWN_ISSUES K211): CAPRI's,
+    0 (fed straw - usable straw <= -p_exoDemand(DEMD, STRA), which CAPRI sets for MAIF only), with the losses
+    v_lossQuant(STRA) as the slack between 0 and infinity; where the model's base rations feed more straw than the
+    region's usable straw at the base levels, the base gap (row_base @ x0) instead, so the base point stays feasible (a
+    guard, not in CAPRI: CAPRI's data hold FEDM <= GROF - 0.9 LOSF); + 1e-9 x the row's scale (a tolerance; not in
+    CAPRI).
+
+    CAPRI's GAMS (supply/supply_model.gms l. 789-803):
+
+           FEDUSE_(RUNR,FEED %addtimedim%) $ ( v_feedQuantReg.LO(RUNR,FEED %addtimedim%) ne v_feedQuantReg.UP(RUNR,FEED %addtimedim%) ) ..
+        *
+        *    ---  add up feed use over animals and alternatives (endogenous input coefficient in kg times
+        *         herd size in 1000 animals), scaling to define feed use in 1000 t
+        *
+             SUM( (MAACT,A) $ p_maxFeedShare(RUNR,MAACT,A,FEED %addtimedim%),
+        *
+                 v_feedInpCoeff(RUNR,MAACT,A,FEED %addtimedim%)*v_actLevl%over_time%(RUNR,MAACT,A %addtimedim%) ) / 1000.
+        *
+        *     --- permit some variation of straw v_lossQuant
+        *
+                              + v_lossQuant(RUNR,"STRA" %addtimedim%) $ SAMEAS(FEED,"FSTR")
+                              + v_lossQuant(RUNR,"COMF" %addtimedim%) $ SAMEAS(FEED,"FCOM")
+        *
+                          =E= v_feedQuantReg(RUNR,FEED %addtimedim%);
+
+    and (supply/prep_sim.gms l. 214-218):
+
+        *
+        *       --- at extremum, all the straw can be used for feeding and all can be lost
+        *
+                v_lossQuant.LO(%regions%,"STRA") = 0;
+                v_lossQuant.UP(%regions%,"STRA") = inf;
+    """
+    return max(0.0, float(row_base @ x0)) + 1e-9 * scale
 
 
 def SUPBAL_fodder_use(row_scaled, v_feedQuantReg, inv_rs):

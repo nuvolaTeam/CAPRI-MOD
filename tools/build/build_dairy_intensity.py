@@ -30,6 +30,10 @@ DCOL = s0 x DCOW + z), with per-head changes relative to the average cow (DCOW):
                      270 units): ICOW -2.4% to +2.8% of DCOW's (as BEEF: the cull and replacement rate), YCAM and YCAF
                      up to 0.2% (DEP-9's gap G5b)
 
+  dcomf_rel          the same for COMF, the milk for feeding per head (CAPRI's FODDO output of the cows, fed to the
+                     calves as FCOM): the split column's term in the milk-for-feeding balance (the sets plan's S5,
+                     3 December 2026); 0 where CAPRI has none
+
   dtoou_rel, dyani_rel, dresti_rel, dprme_rel
                      the same for CAPRI's income items per head (reports/calc_inc_indic.gms: TOOU the output value,
                      TOIN = FEEDS + YANI + RESTI the inputs, rep_sets.gms CROWS: YANI the young animals bought, RESTI
@@ -67,7 +71,7 @@ Q_SOURCES = (("", ROOT / "capri_data" / "sources" / "intermediate" / "capreg" / 
              ("_capri2030", ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp" / "intensity_q_capri2030.parquet"),
              ("_recipe2030", ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp" / "intensity_q_recipe2030.parquet"))
 ITEMS = ("LEVL", "COMI", "MANN", "MANP", "MANK", "ENNE", "CRPR", "DRMN", "DRMX", "INPO", "BEEF", "YCAM", "YCAF", "ICOW",
-         "TOOU", "YANI", "RESTI", "PRME")
+         "TOOU", "YANI", "RESTI", "PRME", "COMF")
 #: CAPRI's income items per head but the feed (calc_inc_indic.gms; TOIN = FEEDS + YANI + RESTI, rep_sets.gms CROWS),
 #: the columns d<item>_rel
 #: (DEP-9's E3)
@@ -114,6 +118,10 @@ def split_terms(d: dict):
     # cull-cow beef per head (DEP-9's gap G5): 0 where CAPRI has none
     lo, hi, av = (abs(d.get((x, "BEEF"), 0.0)) for x in ("DCOL", "DCOH", "DCOW"))
     rel["BEEF"] = (lo - hi) / av if av > 0 else 0.0
+    # the milk for feeding per head (COMF, CAPRI's FODDO output of the cows fed to the calves as FCOM; the sets plan's
+    # S5): 0 where CAPRI has none
+    lo, hi, av = (abs(d.get((x, "COMF"), 0.0)) for x in ("DCOL", "DCOH", "DCOW"))
+    rel["COMF"] = (lo - hi) / av if av > 0 else 0.0
     # the young animals per cow (DEP-9's gap G5b): the calves produced (YCAM, YCAF; the pooled good their sum) and the
     # replacement cows used (ICOW), named as the young-animal goods (tools/build/build_young_animals_2030.py
     # BAL_BY_SEX, BAL_POOLED) and the cattle splits' columns (dprod_<good>_rel, duse_<good>_rel); 0 where CAPRI has none
@@ -194,6 +202,8 @@ def main():
     last = [f"d{n_}_rel{x_}" for n_ in ["beef"] + [k.lower() for k in YOUNG] for x_ in ("", "_2030")]
     # then CAPRI's income items (DEP-9's E3, 1 December 2026)
     last += [f"d{n_.lower()}_rel{x_}" for n_ in INCOME for x_ in ("", "_2030")]
+    # then the milk for feeding (the sets plan's S5, 3 December 2026)
+    last += [f"dcomf_rel{x_}" for x_ in ("", "_2030")]
     new = ["dmanp_rel", "dmank_rel", "dinpo_rel"] + [c for c in out.columns if c.endswith("_2030") and c not in last]
     new += last                     # the cull-cow beef, the young animals and the income items (1 December 2026), last
     out = out[[c for c in out.columns if c not in new] + new]

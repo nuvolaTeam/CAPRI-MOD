@@ -563,6 +563,14 @@ class LivestockBlock:
                 rows_.append(k)
         for i in rows_:
             col[i] = float(Aa[i, jd]) * dm
+        # the milk for feeding (COMF, fed to the calves as FCOM): the cows' output in its balance (SUPBAL_, _fodder_rows)
+        # moves with the heads moved as CAPRI's DCOL and DCOH differ per head, (COMF_DCOL - COMF_DCOH) / COMF_DCOW
+        # (dcomf_rel: 0 at 2017, CAPRI's 2030 at 2030, up to 0.14% in the EU's units; the sets plan's S5)
+        from capri_mod.supply.equations.supply_model.markets import SUPBAL_fodder_split
+        _fo = (getattr(self.ev, "fodder_out", None) or {}).get("FCOM") or {}
+        _dcf = _rel(di, "dcomf_rel")
+        if _dcf and jd in _fo and "fodder_FCOM" in labels:
+            col[labels.index("fodder_FCOM")] = SUPBAL_fodder_split(float(_fo[jd]), _dcf)
         req = {"E": float(r.E) * float(di["denne_rel"]), "P": float(r.P) * float(di["dcrpr_rel"]),
                "DMIN": float(r.DMIN) * float(di["ddrmn_rel"])}
         if np.isfinite(float(r.DMAX)):
@@ -646,7 +654,7 @@ class LivestockBlock:
         """CAPRI-consistent fodder balance rows (non-tradable fodder, SUPBAL_):
         sum_animals use_t_head x heads - sum_crops u_crop x area_crop <= 0, exact at base (grass: GRAE and GRAI).
         Returns [(row, base value EUR/t, rhs, label)]."""
-        from capri_mod.supply.equations.supply_model.markets import SUPBAL_fodder, SUPBAL_fodder_rhs
+        from capri_mod.supply.equations.supply_model.markets import SUPBAL_fodder, SUPBAL_fodder_rhs, SUPBAL_straw_rhs
         fb = getattr(self.data, "fodder_balance", None) or {}
         acts_idx = {a: i for i, a in enumerate(self.acts)}
         x0 = self._base_levels().reindex(self.acts).fillna(0.0).values
@@ -663,8 +671,9 @@ class LivestockBlock:
             _rs = getattr(self.seen, "ration_state", None) or {}
             _fr = getattr(self.seen, "feed_rations", None) or {}
             users = dict(rec.get("use_t_head", {}))
-            if producers:
-                # the users of the milk: the animals whose base ration feeds it (CAPRI's FEDUSE_ over p_maxFeedShare)
+            if producers or rec.get("straw"):
+                # the users of the milk or the straw: the animals whose base ration feeds it (CAPRI's FEDUSE_ over
+                # p_maxFeedShare)
                 for a, r_ in _fr.items():
                     if a in acts_idx and feed in list(r_.feeds):
                         x_ = float(r_.x0[list(r_.feeds).index(feed)])
@@ -703,6 +712,11 @@ class LivestockBlock:
             # the balance's right-hand side moved with the rations every iteration - with feeding inside the regional
             # models (animal cells of this row replaced by the feed columns) a fodder balance that loosened or tightened
             # with the last solution's feeding; before, with the ration chosen outside the models at current prices.
-            rhs = SUPBAL_fodder_rhs(row_b, x0, scale)
+            if rec.get("straw"):
+                # CAPRI's straw balance (K211): the right-hand side CAPRI's (no exogenous demand of straw), the base gap
+                # only where the model's base rations feed more than the usable straw
+                rhs = SUPBAL_straw_rhs(row_b, x0, scale)
+            else:
+                rhs = SUPBAL_fodder_rhs(row_b, x0, scale)
             out.append((row, float(rec.get("value_eur_t", 0.0)), rhs, "fodder_" + feed))
         return out

@@ -64,6 +64,9 @@ class TechnMixBlock:
         oc = float((getattr(self.ev, "organic_conv", None) or {}).get(a, 1.0))
         fert = float(self._input_cost(a, "fert", self.FERT_COST_SHARE)) * oc
         prem = float(self.premiums.get(a, 0.0) or 0.0) if getattr(self, "premiums", None) is not None else 0.0
+        # the premium of T1 less T2 moved by the scenario's cut (prmcut.gms l. 303-316; policy/premium_response.py
+        # _mix_change, KNOWN_ISSUES K140): a factor on prem_diff_share x the crop's (factored) premium
+        prem *= float((getattr(self.ev, "premium_mix_factor", None) or {}).get(a, 1.0))
         dnr = (float(r["yield_diff"]) * p * y - float(r["rest_cost_diff_eur_ha"]) - float(r["inpo_diff"]) * inpo
                - float(r["plap_diff"]) * plap - float(r["need_diff"]) * fert + float(r["prem_diff_share"]) * prem)
         step = self._plap_mix_capri_step(a, float(r["plap_diff"]), d_p)

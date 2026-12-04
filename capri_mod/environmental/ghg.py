@@ -7,13 +7,24 @@ module once environmental_module is loaded (capri_mod.utils.mixins.inject_names)
 from __future__ import annotations
 from capri_mod import statekit as _est
 from capri_mod.params import param
-from capri_mod.units import M_N2O, M_N2O_N, M_CO2, M_UREA_N   # the state objects' helpers
+from capri_mod.units import M_N2O, M_N2O_N   # the state objects' helpers
 
 
 class GHGBlock:
     def _manure_loss_shares(self, region: str) -> dict:
-        """CAPRI's manure N lost in housing and storage per kg excreted, by animal ((GASANI + RUNANI) / MANN, 2030
-        reference; capri_data/baselines/capri_greendeal_ref/1730/environment/manure_housing_losses_2030.csv). Raises where the data is missing."""
+        """CAPRI's manure N lost before it is applied, per kg excreted, by animal (v_emiLoss(N, GasRunTot): every gas at
+        grazing, in housing and storage and at application, and the runoff; its report's (GASANI + RUNANI) / MANN,
+        reports/calc_nbalance.gms l. 69-71). The starting point of the accounts' and the regional models' manure pool,
+        to which the N the options keep through the cascade is added (ev.n_kept_last, ManureNPK_ammKept: the cascade's
+        change from CAPRI's initial shares to the solution):
+          the baseline   the 2030 reference's (GASANI + RUNANI) / MANN (manure_housing_losses_2030.csv; CAPRI's
+                         reference has ghgAbatement off, its losses envind/ammo.gms's p_emiLoss);
+          a scenario     with environment.manure_loss_base "capri" (the default), the loss cascade at CAPRI's initial
+                         shares (_manure_loss_shares_ini; CAPRI's scenario runs have ghgAbatement on, their report
+                         v_emiLoss.l), so that with the N kept the pool is the cascade's at the solution, as CAPRI's
+                         step; the animals without the cascade's data keep the reference's. With "reference", the
+                         reference's in both (the form until 3 December 2026; KNOWN_ISSUES K189 item 7).
+        Raises where the data is missing."""
         c = _est.setdefault(self.par, "mloss_cache", {})
         if region not in c:
             t = self.data.get("manure_housing_losses") if hasattr(self, "data") else None
@@ -24,7 +35,141 @@ class GHGBlock:
             else:
                 r = t.loc[[region]]
                 c[region] = dict(zip(r["animal"], r["loss_share"].astype(float)))
+        if not self._loss_base_key():
+            return c[region]
+        ini = self._manure_loss_shares_ini(region)
+        return {a: float(ini.get(a, g)) for a, g in c[region].items()}
+
+    def _loss_base_key(self) -> bool:
+        """True where the manure pool starts from the loss cascade at CAPRI's initial shares: a scenario run
+        (set_scenario_losses) with environment.manure_loss_base "capri" (_manure_loss_shares)."""
+        from capri_mod.settings import current as _settings
+        return bool(getattr(self.seen, "scenario_losses", False)) \
+            and str(_settings().get("environment.manure_loss_base")) == "capri"
+
+    def set_scenario_losses(self, on: bool, accounts: bool = False) -> None:
+        """The run is a scenario (True) or the baseline (False): the manure pool's starting point (_manure_loss_shares;
+        CAPRIModel's scenario runner). accounts: the accounts' module, whose baseline also takes the manure gases at
+        CAPRI's reference losses (_gases_at_reference); the supply side's module keeps the cascade's."""
+        self.seen.scenario_losses = bool(on)
+        self.seen.gases_ref = bool(accounts) and not on
+
+    def _gases_at_reference(self) -> bool:
+        """True in the accounts' baseline with environment.manure_loss_base "capri" and manure_n_form "cascade": the
+        manure gases and runoff per kg excreted at CAPRI's 2030 reference (_reference_gas_losses) in place of the loss
+        cascade at the initial shares (nox.py _cascade_animals). CAPRI's reference has ghgAbatement off, its losses
+        p_emiLoss, its scenario runs the cascade (KNOWN_ISSUES K189), so the baseline-to-scenario change includes the
+        change from the one to the other, as CAPRI's reported change does (the project lead, 3 December 2026: "as
+        capri")."""
+        from capri_mod.settings import current as _settings
+        st = _settings()
+        return bool(getattr(self.seen, "gases_ref", False)) \
+            and str(st.get("environment.manure_loss_base")) == "capri" \
+            and str(st.get("environment.manure_n_form")) == "cascade"
+
+    def _reference_gas_losses(self, region: str) -> dict:
+        """{animal: {(gas, stage): N per kg of N excreted, ("N", RunHous | RunSurf | RunTot | GasRunTot): ...}} of
+        CAPRI's 2030 reference (manure_gas_shares_ref_2030.csv; tools/build/build_manure_gas_shares_ref_2030.py), in the
+        loss cascade's keys (n_flow.py losses): housing and storage in "Hous" ("Stor" 0, CAPRI's report holds their sum),
+        N2 the gases' total less the three gases, in "Stor"; RunHous from the housing runoff's N2O (gases.gms l. 751-752:
+        MANN x RunHous x EF5 x 44/28), RunSurf = RunTot - RunHous. Raises where the table is missing."""
+        c = _est.setdefault(self.par, "mgas_ref_cache", {})
+        if region not in c:
+            t = self.data.get("manure_gas_shares_ref") if hasattr(self, "data") else None
+            if t is None:
+                raise RuntimeError("no CAPRI reference manure gas shares (manure_gas_shares_ref_2030.csv)")
+            ef5 = param("EF5_LEACHING_N2O")
+            out = {}
+            rows = t.loc[[region]] if region in t.index else t.iloc[0:0]
+            for r in rows.itertuples():
+                L = {}
+                for g, p_ in (("N2O", "n2o"), ("NH3", "nh3"), ("NOX", "nox")):
+                    L[(g, "Hous")] = float(getattr(r, p_ + "_hs"))
+                    L[(g, "Stor")] = 0.0
+                    L[(g, "Appl")] = float(getattr(r, p_ + "_appl"))
+                    L[(g, "Graz")] = float(getattr(r, p_ + "_graz"))
+                n2 = float(r.gas_tot) - sum(v for v in L.values())
+                L.update({("N2", "Hous"): 0.0, ("N2", "Stor"): n2, ("N2", "Appl"): 0.0, ("N2", "Graz"): 0.0})
+                run_h = float(r.n2o_lea) / ef5 if ef5 > 0 else 0.0
+                L[("N", "RunHous")] = run_h
+                L[("N", "RunTot")] = float(r.run_tot)
+                L[("N", "RunSurf")] = float(r.run_tot) - run_h
+                L[("N", "GasRunTot")] = float(r.gas_tot) + float(r.run_tot)
+                out[str(r.animal)] = L
+            c[region] = out
         return c[region]
+
+    def at_reference(self, f):
+        """f() with the manure pool at CAPRI's reference losses, the baseline's starting point (_manure_loss_shares):
+        the regional models' need factor (fertilisation.py kappa) is calibrated at the baseline, also where a
+        scenario's solve calibrates it first."""
+        if not getattr(self.seen, "scenario_losses", False):
+            return f()
+        self.seen.scenario_losses = False
+        try:
+            return f()
+        finally:
+            self.seen.scenario_losses = True
+
+    def _manure_loss_shares_ini(self, region: str) -> dict:
+        """{animal: L(N, GasRunTot)} of CAPRI's loss cascade at its initial shares (n_flow.py GASRUNTOTN_; the ammonia
+        options at IniShare, the base winter cover share, no option on applied manure, the buffer strips' and landscape
+        features' factor 1), the sub-activities weighted by their manure N (_cascade_animals); the starting point of
+        a scenario's manure pool (_manure_loss_shares). The cascade with CAPRI's shares reproduces the per-head losses of
+        its endogenous-technology ini run (res_2_1730greendeal_refpol_endotech_all_ini, test_n_cascade_reproduces_capri).
+        Departures from CAPRI: with the buffer strips or the landscape features on (off in the Green Deal group), the
+        kept N's base point takes their factor at the initial shares, this one 1 (to port with them)."""
+        c = _est.setdefault(self.par, "mloss_ini_cache", {})
+        if region not in c:
+            from capri_mod.environmental.environmental_module import ANIMALS
+            wc0, _ = self._winter_cover_now(region, None)
+            out = {}
+            for a_, _x, _n, items in self._cascade_animals(region, {a: 1.0 for a in ANIMALS}, self._option_shares(None),
+                                                            wc0, initial=True, fert_mrun=0.0, buff=1.0, fert_appl=None,
+                                                            reference=False):
+                W = sum(w for w, *_ in items)
+                if W > 0:
+                    out[a_] = sum(w * L[("N", "GasRunTot")] for w, L, *_ in items) / W
+            c[region] = out
+        return c[region]
+
+    def _split_manure_heads(self, region, supply_result, rel="dmann_rel") -> dict:
+        """{animal: manure-equivalent heads} of the dairy and cattle split columns of the region's solution: z heads
+        (stalls) moved to the low-intensity activity carry `rel` (dmann_rel, dmanp_rel or dmank_rel: CAPRI's MANN,
+        MANP or MANK per head, low - high, over the animal's average; dairy_intensity, cattle_intensity) of a head's
+        manure each, as the regional model's manure rows (RegionalSupplyModel._split_manure_factors). Moved from
+        environmental_module.py on 3 December 2026, unchanged."""
+        out = {}
+        if supply_result is None or not hasattr(self, "data"):
+            return out
+        _dz = float(getattr(supply_result, "dairy_low_shift", 0.0) or 0.0)
+        _dtab = self.data.get("dairy_intensity")
+        if _dz and _dtab is not None and region in _dtab.index and rel in _dtab.columns:
+            out["DCOW"] = _dz * float(_dtab.at[region, rel])
+        # the bull and heifer splits and the calves' the same way, every split of the animal (key "BULF",
+        # "HFRS:rep", "CALV:male", ...)
+        _ctab = (self.data.get("cattle_intensity") or {}).get(region)
+        for _k, _z in (getattr(supply_result, "cattle_shift", None) or {}).items():
+            _a = _k.split(":")[0]
+            if _z and _ctab and _k in _ctab and rel in _ctab[_k].index:
+                out[_a] = float(out.get(_a, 0.0)) + float(_z) * float(_ctab[_k][rel])
+        return {a: v for a, v in out.items() if v}
+
+    def _residue_regio(self, region: str) -> float:
+        """The share of the crops' residues returned to the soil in the region's member state, CAPRI's 1 - N2OREGIO(CRBU)
+        - N2OREGIO(CRFU) - N2OREGIO(CRFE) (supply_model/n2o.py N2OREGIO_factor; crop_residue_use_2030.csv,
+        tools/build/build_crop_residue_use_2030.py). Raises where the data or the member state is missing (KNOWN_ISSUES
+        K189)."""
+        from capri_mod.data.definitions import capri_ms
+        from capri_mod.supply.equations.supply_model.n2o import N2OREGIO_factor
+        t = self.data.get("crop_residue_use") if hasattr(self, "data") else None
+        if t is None:
+            raise RuntimeError("no CAPRI crop residue use shares (crop_residue_use_2030.csv)")
+        ms = capri_ms(region)
+        if ms not in t.index:
+            raise RuntimeError(f"crop_residue_use_2030.csv: no row for {ms} ({region})")
+        r = t.loc[ms]
+        return N2OREGIO_factor(float(r["crbu"]), float(r["crfu"]), float(r["crfe"]))
 
     def _n_excretion(self, region: str, animal: str) -> float:
         cache = _est.setdefault(self.par, "nexc_cache", {})
@@ -93,7 +238,6 @@ class GHGBlock:
         self,
         activities: pd.Series,   # activity levels (1000 ha / 1000 heads)
         region: str,
-        n_intensity: Optional[Dict[str, float]] = None,
     ) -> Dict[str, float]:
         """
         Compute GHG emissions (kt CO2-eq) for a region (the grassland activities GRAE and GRAI each with its own
@@ -162,35 +306,20 @@ class GHGBlock:
         ghg["CH4_RIC"] += _ch4m.GWPCH4RIC_(float(activities.get("PARI", 0.0) or 0.0), param("EF_CH4_RICE"),
                                            1.0) * GWP_CH4
 
-        # 3. Agricultural soils (N2O)
-        # N applied to soils = mineral fertiliser + organic (from manure) + fixation
-        total_n_applied = 0.0
-        for crop in CROPS:
-            area = activities.get(crop, 0.0)
-            n_rate = self._base_mineral_rate(region, crop) if area > 0 else 0.0
-            # fertiliser per ha follows the crop's N intensity (1 = base)
-            n_rate = n_rate * float((n_intensity or {}).get(crop, 1.0))
-            total_n_applied += area * n_rate / 1e3   # 1000 ha x kg/ha = t; /1e3 -> kt N
-            # (was /1e6: soil N2O, liming and urea CO2 came out in Mt while every other gas is in kt,
-            # so the GHG total left them out - 83 kt of soil N2O in the EU instead of 83 Mt)
-
-        # Direct N2O from soils
-        n2o_soil_n = total_n_applied * EF_SOIL_N2O_DIRECT
-        ghg["N2O_SOIL"] += (n2o_soil_n * M_N2O / M_N2O_N) * GWP_N2O
-
-        # Indirect N2O (volatilisation path)
-        n2o_indirect_n = total_n_applied * param("FRAC_GASF") * EF_SOIL_N2O_INDIRECT
-        ghg["N2O_SOIL"] += (n2o_indirect_n * M_N2O / M_N2O_N) * GWP_N2O
+        # 3. Agricultural soils (N2O): CAPRI's N2OSYN (GWPN2OSYN_) on the N balance's mineral N, written by
+        # compute_indicators (environmental_module.py) with the region's MITERRA loss fractions; this method's own soil N2O
+        # (IPCC's EF1 and EF4 x FRAC_GASF on the crops' base mineral rates), which compute_indicators replaced, removed
+        # 3 December 2026 (KNOWN_ISSUES K189: dead in the indicators' path); N2O_SOIL stays 0 here
 
         # 4. Liming (CO2): CAPRI's coefficient per ha of every crop activity, grassland and fallow included
         # (gases.gms (16): the region's UAAR CO2LIM, kg CO2/ha; tools/build/build_ghg_coefs_2017.py)
-        lim, urea_share = self._co2_coefs(region)
+        lim = self._co2_coefs(region)[0]
         from capri_mod.supply.equations.supply_model.gwp import GWPCO2LIM_
         ghg["CO2_LIME"] = GWPCO2LIM_(sum(activities.get(c, 0.0) for c in CROPS), lim)     # 1000 ha x kg/ha -> kt CO2
 
-        # 5. Urea (CO2): mineral N x the member state's urea share x 44/28 (gases.gms (17)); compute_indicators
-        # applies it to the balance's mineral N, as soil N2O
-        ghg["CO2_UREA"] = total_n_applied * urea_share * M_CO2 / M_UREA_N
+        # 5. Urea (CO2): CAPRI's CO2UREA (GWPCO2UREA_, gases.gms (17) with the urea substitution) on the balance's
+        # mineral N, written by compute_indicators; this method's own (on the base mineral rates) removed 3 December 2026
+        # (K189); CO2_UREA stays 0 here
 
         return ghg
 

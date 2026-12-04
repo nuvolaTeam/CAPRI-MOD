@@ -7,9 +7,9 @@ times the ceiling at the levels.
 capri_mod/policy/rd.py (rd_declarations) loops over the regions, schemes, farm types and years and calls these; the
 region sets (l. 50-61), the application types (perLevl), the default agri-environment rate (l. 258-260), the copies
 (the livestock units as weights, l. 232 and 292-294; Luxembourg's FADN as BL400000's, l. 119) and Sweden's expert
-data (l. 351-406: constants and a copy) stay in the caller's loops. Not ported: the technology factors (l. 237-244,
-330-334, 392-393: capri_mod/supply/techn_mix.py's prem_diff_share), the debug output and article 68's 2010 payments
-(l. 413-425, schemes dp68*, not RD). GAMS's EPS arithmetic: capri_mod/policy/equations/extend_rd_baseline.py.
+data (l. 351-406: constants and a copy) stay in the caller's loops; the technology factors (l. 235-244, 330-334,
+392-393) are the last three functions (since 3 December 2026, KNOWN_ISSUES K140; rd.py rd_techn_factors). Not ported:
+the debug output and article 68's 2010 payments (l. 413-425, schemes dp68*, not RD). GAMS's EPS arithmetic: capri_mod/policy/equations/extend_rd_baseline.py.
 """
 from __future__ import annotations
 
@@ -384,3 +384,62 @@ def p_premDataE_scaled(v, f):
     if x:
         return min(2000.0, x * 1.5)
     return None
+
+
+def p_technFact_DPRD_N2K(T, has_T2, in_lcAgri, act):
+    r"""p_technFact(rs, MPACT, "DPRD_N2K", T): the Natura 2000 payment's technology factor, +1 for the low-intensity
+    variant T2 and -1 for T1, where the activity has a T2 variant and belongs to an agricultural land-cover group (the
+    payment to T2 alone); 0 for the set-asides ISET and VSET; None (no factor) elsewhere.
+
+    CAPRI's GAMS (policy/rd_logic.gms l. 235-244):
+
+        * --- 2.2) asssign N2K payments only to low intensity technology variant
+        *
+         p_technFact(rs,MPACT,"DPRD_N2K","T2") $ ( p_technFact(RS,MPACT,"LEVL","T2") $ SUM(PSG_TO_A(lcAgri,MPACT),1))
+            = 1;
+
+         p_technFact(rs,MPACT,"DPRD_N2K","T1") $ ( p_technFact(RS,MPACT,"LEVL","T2") $ SUM(PSG_TO_A(lcAgri,MPACT),1))
+            = -1;
+
+         p_technFact(rs,"ISET","DPRD_N2K",T_TACT) $ p_technFact(RS,"ISET","LEVL",T_TACT) = 0;
+         p_technFact(rs,"VSET","DPRD_N2K",T_TACT) $ p_technFact(RS,"VSET","LEVL",T_TACT) = 0;
+    """
+    if act in ("ISET", "VSET") and has_T2:
+        return 0.0
+    if has_T2 and in_lcAgri:
+        return 1.0 if T == "T2" else -1.0
+    return None
+
+
+def p_technFact_psdpay_ae(T, has_T2, act):
+    r"""p_technFact(rs, MPACT, psdpay_ae, T): the agri-environment payments' technology factor, +0.5 for T2 and -0.5 for
+    T1 where the activity has a T2 variant; 0 for ISET and VSET; None elsewhere.
+
+    CAPRI's GAMS (policy/rd_logic.gms l. 330-334):
+
+         p_technFact(rs,MPACT,psdpay_ae,"T2") $ p_technFact(rs,MPACT,"LEVL","T2") =  0.5;
+         p_technFact(rs,MPACT,psdpay_ae,"T1") $ p_technFact(rs,MPACT,"LEVL","T2") = -0.5;
+
+         p_technFact(rs,"ISET",psdpay_ae,T_TACT) $ p_technFact(RS,"ISET","LEVL",T_TACT) = 0;
+         p_technFact(rs,"VSET",psdpay_ae,T_TACT) $ p_technFact(RS,"VSET","LEVL",T_TACT) = 0;
+    """
+    if not has_T2:
+        return None
+    if act in ("ISET", "VSET"):
+        return 0.0
+    return 0.5 if T == "T2" else -0.5
+
+
+def p_technFact_DPRD_SeExte(T, has_T):
+    r"""p_technFact(rserun, MPACT, "DPRD_SeExte", T): Sweden's extensification payment's technology factor, +1/3 for T2
+    and -1/3 for T1 where the activity has that variant (Sweden's RD regions; it replaces the agri-environment
+    factor of p_technFact_psdpay_ae there, DPRD_SeExte being in psdpay_ae); None elsewhere.
+
+    CAPRI's GAMS (policy/rd_logic.gms l. 392-393):
+
+        p_technFact(rserun,MPACT,"DPRD_SeExte","T2") $ p_technFact(rserun,MPACT,"LEVL","T2") =  1/3;
+        p_technFact(rserun,MPACT,"DPRD_SeExte","T1") $ p_technFact(rserun,MPACT,"LEVL","T1") = -1/3;
+    """
+    if not has_T:
+        return None
+    return 1.0 / 3.0 if T == "T2" else -1.0 / 3.0

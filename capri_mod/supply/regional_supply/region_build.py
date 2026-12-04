@@ -308,10 +308,6 @@ class RegionBuildBlock:
             cap_payments=d["cap_payments"].loc[region]
                          if region in d["cap_payments"].index
                          else pd.Series(dtype=float),
-            livestock_output_coef=(
-                d["livestock_output_coef"].loc[region]
-                if d.get("livestock_output_coef") is not None
-                and region in d["livestock_output_coef"].index else None),
             livestock_output_by_product=(
                 d["livestock_output_by_product_coef"].loc[region]
                 if d.get("livestock_output_by_product_coef") is not None
@@ -567,6 +563,7 @@ class RegionBuildBlock:
             from capri_mod.environmental.environmental_module import EnvironmentalModule
             self.par.env_for_surplus = EnvironmentalModule(self.data)
             self.par.env_for_surplus.set_manure_trade(getattr(self.seen, "manure_trade_on", True))
+            self.par.env_for_surplus.set_scenario_losses(getattr(self.seen, "scenario_losses", False))
         ylds = self.data["yields"].loc[region]
         man = {}
         for a in model.acts:

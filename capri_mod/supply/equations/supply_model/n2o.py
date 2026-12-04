@@ -25,14 +25,17 @@ In this project's notation (t or kt of N, CO2-eq by x 44/28 x GWP(N2O)):
     GWPN2OHIS_       sum_l x_l e_l - the idled histosols' factor x their area
     GWPN2OLEA_       the leached and run-off N x EF5          (n_leaching.crop_n)
 
-Departures from CAPRI: the manure stages are summed on one item (N2O_MAN) with CAPRI's 2017 shares, the options'
-effects applied to it afterwards (environmental_module.py: the cascade's housing and application multipliers, the
-inhibitor on manure), without the lowNFeed, genet_eff and genet_yld factors on MANN; GWPN2OAMM_'s manure term takes
-NH3 only (CAPRI: NH3 + NOx of each stage); GWPN2OSYN_ and GWPN2OAMM_'s mineral term are one line, rescaled by the
-fertiliser options' factors (fert_side_factors); GWPN2OCRO_'s residues are the N balance's CRESID (CAPRI: MANN -
-AtmDep - Mineralis, less the burned, fuel and feed shares N2OREGIO); compute_ghg's own soil N2O (IPCC's EF1 and EF4
-x FracGASF on the crops' base mineral rates) is replaced in compute_indicators by GWPN2OSYN_ on the balance's mineral
-N.
+Departures from CAPRI: with environment.manure_n_form "cascade" (the default since 30 November 2026) the manure stages
+are CAPRI's loss cascade at the solution's option shares (environmental/nox.py manure_cascade_shares), the genetics
+columns' manure N (genet_eff, genet_yld: genetics_shift) and the splits' as manure-equivalent heads (the low-N feed's
+factor on MANN in the accounts to check, KNOWN_ISSUES K189), and GWPN2OAMM_'s manure term in the GWP rows NH3 + NOx of
+each stage (CAPRI's); in the other form the stages are summed on one item (N2O_MAN) with CAPRI's 2017 shares and the
+options' effects applied afterwards, NH3 only in GWPN2OAMM_'s manure term. GWPN2OSYN_ and GWPN2OAMM_'s mineral term are
+one line, rescaled by the fertiliser options' factors (fert_side_factors); GWPN2OCRO_'s residues are the N balance's
+CRESID (CAPRI's MANN - AtmDep - Mineralis at its 2030 reference: the residue N2O of IR020000, FR630000, DK000000,
+DE210000 equal to its reported N2OCRO), with N2OREGIO's burned, fuel and feed shares taken out since 3 December 2026
+(N2OREGIO_factor; KNOWN_ISSUES K189). (compute_ghg's own soil N2O, which compute_indicators replaced by GWPN2OSYN_ on the
+balance's mineral N, was removed on 3 December 2026.)
 """
 from __future__ import annotations
 
@@ -117,9 +120,10 @@ def GWPN2OSYN_(M_kt, n2o, vol, gwp):
     return M_kt * (n2o + vol) * M_N2O / M_N2O_N * gwp
 
 
-def GWPN2OCRO_(R_kt, EF1A, gwp):
+def GWPN2OCRO_(R_kt, EF1A, gwp, regio=1.0):
     r"""GWPN2OCRO_(r) (l. 3718-3740) in CO2-eq: the residues' N (kt; the accounts' n_crop_residues, or the catch crops'
-    BioFix) x EF1A x 44/28 x GWP(N2O).
+    BioFix) x regio x EF1A x 44/28 x GWP(N2O), regio the member state's residues returned to the soil, 1 - N2OREGIO(CRBU)
+    - N2OREGIO(CRFU) - N2OREGIO(CRFE) (N2OREGIO_factor), on the crops' residues only (1 for the catch crops' term).
 
     CAPRI's GAMS, GWPN2OCRO_ (l. 3718-3740):
 
@@ -143,7 +147,15 @@ def GWPN2OCRO_(R_kt, EF1A, gwp):
     *            $ (  p_entlLimit(runr,"DPGREEN","DDGreen","Limit") $ p_DPGreeningLimits(runr,"ecoSetAside") )
                  ] *  GHGEFS("EF1A") * 44/28;
     """
-    return R_kt * EF1A * M_N2O / M_N2O_N * gwp
+    return R_kt * regio * EF1A * M_N2O / M_N2O_N * gwp
+
+
+def N2OREGIO_factor(CRBU, CRFU, CRFE):
+    r"""GWPN2OCRO_'s SUM(R_RAGG(RUNR, MSACT), 1 - N2OREGIO(MSACT, "CRBU") - N2OREGIO(MSACT, "CRFU") - N2OREGIO(MSACT,
+    "CRFE")): the share of the crops' residues returned to the soil, the member state's shares burned, used for fuel and
+    fed taken out (envind/gascoeff.gms l. 321-343; capri_data/.../environment/crop_residue_use_2030.csv). CAPRI's GAMS:
+    GWPN2OCRO_'s docstring; the report's EMISCALC N2OCRO the same (envind/gases.gms l. 544-549)."""
+    return 1.0 - CRBU - CRFU - CRFE
 
 
 def GWPN2OFIX_(F_kt, multFact, EF1A, gwp):

@@ -476,23 +476,28 @@ def test_emission_tax_in_supply_follows_capri(model):
 def test_manure_trade_opens_at_capris_calibrated_constants():
     """CAPRI's manure trade costs (supply/define_manure_trade_costs.gms FINALIZE) as the regional model takes them
     (manure_pool_market_2030.csv, tools/build/build_manure_pool_market.py, from the constants CAPRI stores in its
-    priFertDist files): a region that does not export (import) at the calibration point opens that direction at
-    MAX(10, P - v) - (P - v) (MAX(10, v - P) - (v - P)), P = 0.5 EUR per t the pool price at calibration (l. 45), v its
-    calibration dual; a direction it trades has no opening cost (its constant is calibrated to its trade); the slopes are
-    CAPRI's, 50 / (GROF / 100) (ES410000, N: 32.07 EUR per t per kt). In the model's money (EUR 1000, 2017, per t), the 2030 deflator being the dual's."""
+    priFertDist files): a direction a region does not trade at the calibration point carries CAPRI's constant less the
+    pool price the export earns (plus the price the import pays), MAX(10, P - v) - P (MAX(10, v - P) + P), P = 0.5 EUR
+    per t the pool price at calibration (l. 45), v its calibration dual, which the regional NLP's rows add (so the
+    export's reduced cost at calibration is CAPRI's, MAX(10, P - v) - (P - v): ES410000 opens its exports once its
+    manure value falls 307 EUR per t; until 3 December 2026 the column carried that reduced cost itself and the dual
+    counted twice, KNOWN_ISSUES K251); a direction it trades has no opening cost (its constant is calibrated to its
+    trade); the slopes are CAPRI's, 50 / (GROF / 100) (ES410000, N: 32.07 EUR per t per kt). In the model's money (EUR
+    1000, 2017, per t), the 2030 deflator being the dual's."""
     t = pd.read_csv(ROOT / "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_pool_market_2030.csv",
                     float_precision="round_trip")
     money = (t.dual_cal_eur_t / (1000.0 * t.dual_cal)).median()
     assert abs(money - 1.2772) < 1e-3
     gap = 0.5 - t.dual_cal_eur_t                                        # P - v
-    o_e = np.where(t.base_export_kt > 0, 0.0, np.maximum(10.0, gap) - gap) / 1000.0 / money
-    o_i = np.where(t.base_import_kt > 0, 0.0, np.maximum(10.0, -gap) + gap) / 1000.0 / money
+    o_e = np.where(t.base_export_kt > 0, 0.0, np.maximum(10.0, gap) - 0.5) / 1000.0 / money
+    o_i = np.where(t.base_import_kt > 0, 0.0, np.maximum(10.0, -gap) + 0.5) / 1000.0 / money
     assert np.allclose(t.open_export, o_e, rtol=1e-9, atol=1e-12) and np.allclose(t.open_import, o_i, rtol=1e-9, atol=1e-12)
     # gross trade consistent with CAPRI's net trade; one direction per region at the calibration point
     assert np.allclose(t.base_export_kt - t.base_import_kt, t.base_net_export_kt, atol=1e-6)
     es = t[(t.region == "ES410000") & (t.fout == "MANN")].iloc[0]
     assert abs(es.base_import_kt - 145.5175) < 1e-3 and es.base_export_kt == 0.0
-    assert abs(es.open_export * 1000.0 * money - 306.979) < 1e-2 and es.open_import == 0.0
+    assert abs(es.open_export * 1000.0 * money - 9.5) < 1e-2 and es.open_import == 0.0
+    assert abs((es.open_export + es.dual_cal) * 1000.0 * money - 306.979) < 1e-2    # the reduced cost at calibration
     assert abs(es.sell_slope * 1e6 * money - 32.0744) < 1e-3 and es.buy_slope == es.sell_slope   # CAPRI's, EUR/t/kt
 
 
@@ -546,7 +551,8 @@ def test_manure_n_trade_moves_under_the_emission_tax(model):
 def test_manure_market_and_ammonia_options_in_every_eu_solve(model):
     """The manure and ammonia accounts in every EU solve: CAPRI's crop nutrient balance (NUTNED_) and manure market (e_netMTrade, e_costMTrade) are in every
     run, not only under the N target: each EU solve carries the crop-need row and, with manure trade on, the pool
-    columns, whose cost is the pool price alone (CAPRI's calibrated constants; no fertiliser terms), plus the tax on
+    columns, whose cost is the pool price and CAPRI's opening cost of an untraded direction (CAPRI's calibrated
+    constants, K251; no fertiliser terms), plus the tax on
     the mineral N bought or saved. Under the emission tax the ammonia options are in the regional model with their
     emissions (manure N2O through the loss cascade, indirect N2O of the NH3 kept, soil N2O of the mineral N
     displaced) and are adopted beyond their base shares; outside the EU nothing changes. The options as choices are
@@ -564,9 +570,12 @@ def _manure_and_ammonia_checks(model, carbon_tax_scenario):
     mo = model.supply_module._models["BL210000"]
     assert mo._mctx() is not None and mo.ev.need_row is not None
     if model.use_manure_market:
+        from capri_mod.supply.supply_module import manure_trade_terms
         je, ji = mo.ev.pool_cols
         Q, c, A, bb, y = mo.res.last_aug
-        assert abs(float(c[je]) - float(mo.seen.manure_pool_price)) < 1e-9 and abs(float(c[ji]) + float(c[je])) < 1e-9
+        tt, pp_ = manure_trade_terms("BL210000", "MANN"), float(mo.seen.manure_pool_price)
+        # the pool price and CAPRI's opening cost of the direction the region does not trade (K251)
+        assert abs(float(c[je]) - pp_ - tt["open_export"]) < 1e-9 and abs(float(c[ji]) + pp_ - tt["open_import"]) < 1e-9
     if "NO080000" in regs:
         assert model.supply_module._models["NO080000"].seen.manure_ctx is None
     sh0 = dict(b["supply"]["BL210000"].manure_tech_shares)
@@ -581,8 +590,11 @@ def _manure_and_ammonia_checks(model, carbon_tax_scenario):
     sh1 = s["supply"]["BL210000"].manure_tech_shares
     assert any(sh1.get(k, 0.0) > v + 1e-3 for k, v in sh0.items())
     assert sh1.get(("DCOW", "AmmAppLE"), 0.0) < sh0[("DCOW", "AmmAppLE")]
-    e0, e1 = b["environmental"].loc["BL210000"], s["environmental"].loc["BL210000"]
-    assert float(e1["ghg_manure_n2o"]) < float(e0["ghg_manure_n2o"])
+    # (the tax's effect against the baseline's solution in the scenario's accounts: the reported baseline takes CAPRI's
+    # reference losses, environment.manure_loss_base "capri", K189)
+    e1 = s["environmental"].loc["BL210000"]
+    e0n2o = float(model.env_module.compute_indicators(b["supply"]["BL210000"]).ghg_manure_n2o)
+    assert float(e1["ghg_manure_n2o"]) < e0n2o
     assert s["supply"]["BL210000"].animal_nh3_saved
     # K186: under the tax the winter cover option is a choice and its catch crops are the share times the current land
     # (catcMiti_: U + the land market's change from its base)
@@ -1450,10 +1462,14 @@ def test_genetics_not_adopted_at_base(model):
 
 
 def test_livestock_output_by_product_sums_to_total(model):
-    """The product split of each animal's output (sheep and goats: meat + milk; dairy cows: milk + cull
-    beef) adds up to the animal's output coefficient."""
+    """The builders' products per head of each animal (sheep and goats: meat + milk; dairy cows: milk + cull beef;
+    livestock_output_by_product_coef.csv, tools/build/build_livestock_products.py) add up to the animal's total per
+    head they are split from (livestock_output_coef.csv, the builder's input; the model reads the products since the
+    sets plan's S5b)."""
+    import pandas as pd
     q = model.data["livestock_output_by_product_coef"]
-    tot = model.data["livestock_output_coef"]
+    tot = pd.read_csv(DATA_DIR / "2017" / "supply" / "livestock_output_coef.csv", index_col=0,
+                      float_precision="round_trip")
     for a in tot.columns:
         parts = [c for c in q.columns if c.startswith(a + ".")]
         if parts:
@@ -2738,22 +2754,22 @@ def test_solve_leaves_no_state_behind(data):
 
 
 @pytest.mark.no_market_hessian
-def test_livestock_gross_output_is_marketed_product(de4_baseline):
-    """Livestock gross output must be real marketed product, in kt.
+def test_livestock_output_is_marketed_product(de4_baseline):
+    """The animals' output (SUPBAL_'s output per activity and product, SupplyResult.production) must be real marketed
+    product, in kt.
 
     It used to be level x CAPRI's YILD, which for breeding and suckler
     activities is not a marketed product (suckler cows: YILD 422.6 against 21.8
     of beef; sows: 19,917 against 50.6 of pork). One region reported 3.9
     billion tonnes of pig output. It was then suppressed as NaN.
 
-    It is now built from CAPRI's final-product coefficients (COMI, BEEF, PORK,
-    POUM, EGGS, SGMT, SGMI) by tools/build/build_livestock_output_coef.py, which
-    reproduce real 2017 EU production to within 0.94-1.08 by product.
+    It is built from CAPRI's final products per head (COMI, BEEF, PORK, POUM, EGGS, SGMT, SGMI;
+    livestock_output_by_product_coef.csv, tools/build/build_livestock_output_coef.py), which reproduce real 2017 EU
+    production to within 0.94-1.08 by product.
     """
     import math
 
     model, res = de4_baseline
-    regions = DE4
 
     # NOT checked: output per head. Head counts are in CAPRI's own units, which
     # differ by species (poultry are in MILLION head, cattle in thousand), and
@@ -2762,17 +2778,19 @@ def test_livestock_gross_output_is_marketed_product(de4_baseline):
     # product divided by the model's own count - but a per-head plausibility
     # test is not, and an earlier version of this test failed on it wrongly.
     import pandas as pd
-    coef_path = DATA_DIR / "2017" / "supply" / "livestock_output_coef.csv"
-    assert coef_path.exists(), "livestock_output_coef.csv missing"
+    coef_path = DATA_DIR / "2017" / "supply" / "livestock_output_by_product_coef.csv"
+    assert coef_path.exists(), "livestock_output_by_product_coef.csv missing"
 
     for region, sr in res["supply"].items():
-        g = sr.gross_output
-        total = g.sum()
+        g = {}
+        for k, v in sr.production.items():
+            g[k.partition(".")[0]] = g.get(k.partition(".")[0], 0.0) + float(v)
+        total = sum(v for v in g.values() if not math.isnan(v))
         assert total < 1e5, (
-            f"{region} gross output sums to {total:,.0f} kt — implausible for "
+            f"{region} output sums to {total:,.0f} kt — implausible for "
             "one NUTS-2 region; a non-product quantity is leaking in")
         for act in ("DCOW", "PIGS", "LAYS", "BROI"):
-            if act in g.index and not math.isnan(float(g[act])):
+            if act in g and not math.isnan(float(g[act])):
                 assert float(g[act]) < 2e4, (
                     f"{region} {act} = {float(g[act]):,.0f} kt exceeds any "
                     "single region's real livestock output")
@@ -2785,10 +2803,10 @@ def test_livestock_gross_output_is_marketed_product(de4_baseline):
     from capri_mod.data.definitions import is_eu
     eu = [r for r in coef.index if is_eu(r)]                      # the EU's units (not the non-EU supply countries')
     milk = float((herds.reindex(eu)["DCOW"].fillna(0)
-                  * coef.loc[eu, "DCOW"].fillna(0)).sum())
+                  * coef.loc[eu, ["DCOW.COMI", "DCOW.BEEF"]].fillna(0).sum(axis=1)).sum())
     # pigs are CAPRI's two activities since the pig split: sows (PIGS) and fattening pigs (PIGF)
-    pork = sum(float((herds.reindex(eu)[a].fillna(0) * coef.loc[eu, a].fillna(0)).sum())
-               for a in ("PIGS", "PIGF") if a in coef.columns and a in herds.columns)
+    pork = sum(float((herds.reindex(eu)[a].fillna(0) * coef.loc[eu, f"{a}.PORK"].fillna(0)).sum())
+               for a in ("PIGS", "PIGF") if f"{a}.PORK" in coef.columns and a in herds.columns)
     assert 125_000 < milk < 160_000, f"EU dairy output {milk:,.0f} kt off CAPRI"
     assert 20_000 < pork < 25_000, f"EU pig output {pork:,.0f} kt off CAPRI"
 
@@ -3873,6 +3891,10 @@ def test_projection_carries_permanent_crops():
 
 
 
+# The bridge reads SUPBAL_'s output per activity and product, columns "ACTIVITY.PRODUCT" (SupplyResult.production,
+# aggregate_supply; the sets plan's S5b, 3 December 2026): the tests below pass a crop's own product as "ACT.ACT".
+
+
 def _marketed(ms: str, product: str) -> float:
     """CAPRI's marketed over gross production of a member state's product at the 2030 calibration point (grofNEprod;
     market_prod_grof_2030.csv), the factor the bridge applies to the supply models' gross output (CAPRI's market calibration)."""
@@ -3888,7 +3910,7 @@ def test_rye_and_oats_are_markets(model):
     from capri_mod.supply.supply_module import SupplyModule
     for c in ("RYEM", "OATS", "OCER"):
         assert c in MARKET_COMMODITIES
-    agg = pd.DataFrame({"RYEM": [3.0], "OATS": [5.0], "OCER": [7.0]}, index=["DE000000"])
+    agg = pd.DataFrame({"RYEM.RYEM": [3.0], "OATS.OATS": [5.0], "OCER.OCER": [7.0]}, index=["DE000000"])
     ms = model._bridge_supply_to_market(agg)
     # each reaches its own market at CAPRI's marketed share of the gross output (CAPRI's market calibration, grofNEprod)
     assert ms.at["DE000000", "RYEM"] == 3.0 * _marketed("DE000000", "RYEM")
@@ -3908,7 +3930,7 @@ def test_table_grapes_and_tobacco_are_markets(model):
     from capri_mod.data.definitions import MARKET_COMMODITIES
     for c in ("TAGR", "TOBA"):
         assert c in MARKET_COMMODITIES
-    agg = pd.DataFrame({"TAGR": [2.0], "TOBA": [0.5]}, index=["IT000000"])
+    agg = pd.DataFrame({"TAGR.TAGR": [2.0], "TOBA.TOBA": [0.5]}, index=["IT000000"])
     ms = model._bridge_supply_to_market(agg)
     assert ms.at["IT000000", "TAGR"] == 2.0 * _marketed("IT000000", "TAGR")
     assert ms.at["IT000000", "TOBA"] == 0.5 * _marketed("IT000000", "TOBA")
@@ -3932,7 +3954,7 @@ def test_table_olives_are_a_market_of_their_own(model, data):
     assert 4500 < ar["OLIV"].sum() < 4900 and 250 < ar["TABO"].sum() < 350          # kha: CAPRI 2017 4,703 and 307
     for k in ("yields", "variable_costs"):
         assert pd.read_csv(DATA_DIR / "2017" / "supply" / f"{k}.csv", index_col=0)["TABO"].notna().all()
-    agg = pd.DataFrame({"OLIV": [10.0], "TABO": [2.0]}, index=["IT000000"])
+    agg = pd.DataFrame({"OLIV.OLIV": [10.0], "TABO.TABO": [2.0]}, index=["IT000000"])
     ms = model._bridge_supply_to_market(agg)
     assert ms.at["IT000000", "TABO"] == 2.0 * _marketed("IT000000", "TABO")
     assert 0.0 < ms.at["IT000000", "OLIV"] < 10.0 * 0.5                              # olive oil, not olives
@@ -3952,7 +3974,7 @@ def test_textile_crops_are_one_activity_and_market(model, data):
     ar = ar.loc[[r for r in ar.index if is_eu(r)]]                                  # the EU's units: CAPRI 2017's EU figure
     assert 520 < ar["TEXT"].sum() < 550                                              # kha, CAPRI 2017: 534.7
     assert ar.loc[[r for r in ar.index if r.startswith("EL")], "TEXT"].sum() > 300  # Greek cotton
-    agg = pd.DataFrame({"TEXT": [3.0]}, index=["EL000000"])
+    agg = pd.DataFrame({"TEXT.TEXT": [3.0]}, index=["EL000000"])
     assert model._bridge_supply_to_market(agg).at["EL000000", "TEXT"] == 3.0 * _marketed("EL000000", "TEXT")
     arm = pd.read_csv(DATA_DIR / "2017" / "market" / "armington_rho.csv").groupby("commodity").rho1
     assert set(arm.get_group("TEXT")) == {8.2}                                      # p_rhoArm1 (market1_ch.gms)
@@ -4832,7 +4854,7 @@ def test_idled_histosols_keep_their_deposition(model):
     """KNOWN_ISSUES K184: CAPRI's idled histosols (iHisCr, iHisGr, crops of MCACT in the group idlHis) carry MANN = the
     region's deposition p_nitrBalance(AtmDep), so an idled hectare keeps its deposition in the residue pool
     (fertDistCres_) and in the N surplus (e_ATMOSD, e_CRESID). The histosol columns carry it in the NLP's N pool and on
-    the N-surplus row, and the accounts report it (deposition and surplus) with the idled area."""
+    the N-surplus row, and the accounts report it (deposition and surplus) with the idled area, and its liming CO2."""
     import copy
     region = "IR010000"
     r = model.run(scenario="BASELINE", regions=[region], max_outer_iter=1)
@@ -4865,6 +4887,11 @@ def test_idled_histosols_keep_their_deposition(model):
     e1 = model.env_module.compute_indicators(sr)
     assert abs((e1.n_deposition - e0.n_deposition) - 10.0 * dep) < 1e-9
     assert abs((e1.n_surplus - e0.n_surplus) - 10.0 * dep) < 1e-9
+    # and the liming CO2 (GWPCO2LIM_ over MCACT, the idled histosols among them; K189): 10 x the region's CO2LIM per ha
+    from capri_mod.supply.equations.supply_model.gwp import GWPCO2LIM_
+    lim = model.env_module._co2_coefs(region)[0]
+    assert lim > 0
+    assert abs((e1.ghg_liming - e0.ghg_liming) - GWPCO2LIM_(10.0, lim)) < 1e-9
 
 
 def test_fallow_and_set_aside_have_no_nutrient_need(model):
@@ -6092,6 +6119,34 @@ def test_milk_for_feeding_is_capris_balance(model):
     assert float(mo.ev.last_duals[i]) == pytest.approx(rec["value_eur_t"], rel=0.02)
     r = mo.seen.feed_rations["CALV"]
     assert float(r.p0[list(r.feeds).index("FCOM")]) == pytest.approx(rec["value_eur_t"] / 1000.0, rel=1e-9)
+
+
+@pytest.mark.slow
+def test_the_straw_balance_is_capris_and_slack_at_the_2030_base(model):
+    """KNOWN_ISSUES K211: CAPRI's straw balance (SUPBAL_ for STRA, FEDUSE_ with v_lossQuant(STRA) between 0 and
+    infinity): the straw fed at most the cereals' straw less 90% of the losses. At FR630000's 2030 base the cereals'
+    usable straw is CAPRI's GROF x (1 - 0.9 LOSF / GROF) = 138.674 x 0.28 = 38.83 thousand t against the straw fed,
+    CAPRI's GROF - LOSF = 27.735 (the eight-region probe of 3 December 2026): slack, the dual 0, as CAPRI's 2030
+    reference (PSHW(STRA) 0 in every region)."""
+    from capri_mod.projection import ProjectionModule, BaselineTrajectory
+
+    root = _repo_root()
+    traj = BaselineTrajectory.from_file(str(root / "capri_data" / "scenarios" / "capri_ref_2030"))
+    pmod = ProjectionModule(model, traj, capri_prices_dir=str(trajectories_dir(root / "capri_data", 2030)))
+    pmod.run(years=[2030], regions=["FR630000"], max_outer_iter=1)
+    pm = getattr(pmod, "_last_projected_model", None) or model
+    mo = pm.supply_module._models["FR630000"]
+    assert mo.res.nlp_ok
+    rec = mo.data.fodder_balance["FSTR"]
+    assert rec["straw"] and rec["value_eur_t"] == 0.0
+    assert rec["onfarm_share"] == pytest.approx(0.9 * 110.93944 / 138.6743, rel=1e-6)
+    lab = list(mo.ev.aug_labels)
+    assert "fodder_FSTR" in lab and "FSTR" in set(mo.ev.fodder_le)
+    Q, c, A, b, y = mo.res.last_aug
+    i = lab.index("fodder_FSTR")
+    out = -sum(A[i, j] * y[j] for j in range(len(mo.acts)) if A[i, j] < 0)
+    assert out == pytest.approx(138.6743 * (1.0 - 0.9 * 110.93944 / 138.6743), rel=2e-3)
+    assert abs(float(mo.ev.last_duals[i])) < 1e-6
 
 
 def test_the_entitlement_overshoot_keeps_its_cut_in_the_nlp_calibration(model):

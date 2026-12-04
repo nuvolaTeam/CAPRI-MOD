@@ -184,8 +184,9 @@ def test_flatten_outputs_exports_eu_p_totals():
 def _realised_yields(m, reg, sr):
     y = m.data["yields"].loc[reg].copy()
     for c in sr.activities.index:
-        if c in sr.gross_output.index and float(sr.activities[c]) > 1e-9 and float(sr.gross_output[c]) > 0:
-            y[c] = float(sr.gross_output[c]) / float(sr.activities[c])
+        q = sr.production.get(f"{c}.{c}")                  # the crop's own product (SUPBAL_'s output)
+        if q is not None and float(sr.activities[c]) > 1e-9 and float(q) > 0:
+            y[c] = float(q) / float(sr.activities[c])
     return y
 
 

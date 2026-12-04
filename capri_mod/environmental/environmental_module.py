@@ -96,6 +96,9 @@ class EnvironmentalIndicators:
     #: fields that carries the indirect N2O (t N)
     leach_share: float = 0.0
     n_runoff_leached: float = 0.0
+    #: CAPRI's v_NO3Emis (t N, supply_model/air_water.py): NO3RUN_ (all runoff, the housing's too), NO3LEA_ by source
+    n_no3_run: float = 0.0
+    n_no3_lea: float = 0.0
     ghg_liming: float = 0.0
     ghg_urea: float = 0.0
     #: all items; non-CO2 (CH4 + N2O, JRC121368's "non-CO2 GHG"); CAPRI's GGWP, the emission tax's base
@@ -200,26 +203,6 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
     """
 
 
-    def _split_manure_heads(self, region, supply_result, rel="dmann_rel") -> dict:
-        """{animal: manure-equivalent heads} of the dairy and cattle split columns of the region's solution: z heads
-        (stalls) moved to the low-intensity activity carry `rel` (dmann_rel, dmanp_rel or dmank_rel: CAPRI's MANN,
-        MANP or MANK per head, low - high, over the animal's average; dairy_intensity, cattle_intensity) of a head's
-        manure each, as the regional model's manure rows (RegionalSupplyModel._split_manure_factors)."""
-        out = {}
-        if supply_result is None or not hasattr(self, "data"):
-            return out
-        _dz = float(getattr(supply_result, "dairy_low_shift", 0.0) or 0.0)
-        _dtab = self.data.get("dairy_intensity")
-        if _dz and _dtab is not None and region in _dtab.index and rel in _dtab.columns:
-            out["DCOW"] = _dz * float(_dtab.at[region, rel])
-        # the bull and heifer splits and the calves' the same way, every split of the animal (key "BULF",
-        # "HFRS:rep", "CALV:male", ...)
-        _ctab = (self.data.get("cattle_intensity") or {}).get(region)
-        for _k, _z in (getattr(supply_result, "cattle_shift", None) or {}).items():
-            _a = _k.split(":")[0]
-            if _z and _ctab and _k in _ctab and rel in _ctab[_k].index:
-                out[_a] = float(out.get(_a, 0.0)) + float(_z) * float(_ctab[_k][rel])
-        return {a: v for a, v in out.items() if v}
     def _member_ch4man_delta(self, region, supply_result) -> float:
         r"""The CAPRI cattle activities' own manure CH4 against the model animal's per head (kt CO2-eq; with
         supply.cattle_member_terms): each member's herd x_m = s_m X + sum_k E_mk z_k (premium_response.model_splits,
@@ -379,14 +362,15 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
         # uptake too. With base yields the accounts counted the fertiliser cut
         # but not the lost uptake, so the reported nitrogen surplus fell far more
         # than it did (Farm-to-Fork: -47.5% against the constraint's own cut).
-        # Realised yield = gross output / area, wherever both are positive.
+        # Realised yield = the crop's own product (SUPBAL_'s output, SupplyResult.production ACT.ACT) / area, wherever
+        # both are positive.
         try:
-            go = getattr(supply_result, "gross_output", None)
+            go = getattr(supply_result, "production", None)
             ac = getattr(supply_result, "activities", None)
             if go is not None and ac is not None:
-                realised = {c: float(go[c]) / float(ac[c]) for c in CROPS
-                            if c in go.index and c in ac.index
-                            and float(ac[c]) > 1e-9 and float(go[c]) > 0}
+                realised = {c: float(go[f"{c}.{c}"]) / float(ac[c]) for c in CROPS
+                            if f"{c}.{c}" in go and c in ac.index
+                            and float(ac[c]) > 1e-9 and float(go[f"{c}.{c}"]) > 0}
                 if realised:
                     yields = yields.copy()
                     for c, v in realised.items():
@@ -400,8 +384,7 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
 
         # GHG
         mint = dict(getattr(supply_result, "n_intensity", {}) or {})
-        ghg = self.compute_ghg(acts, region, mint)
-        ghg_total = sum(ghg.values())
+        ghg = self.compute_ghg(acts, region)
 
         # CAPRI's in-solve yield factors (the technology mix, the pesticide module's v_yldPestFac: SupplyResult.
         # insolve_yield, {crop: {"tf", "ned"}}) multiply the crops' removal, residues, fixation and need as CAPRI's rows do
@@ -434,6 +417,9 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
             nb["n_deposition"] = float(nb["n_deposition"]) + e_ATMOSD(_idl, _dha)
             nb["n_surplus"] = float(nb["n_surplus"]) + SURTOT_idlHis(_idl, _dha)
             _nb_raw["n_residue_pool"] = float(_nb_raw.get("n_residue_pool", 0.0) or 0.0) + fertDistCres_idlHis(_idl, _dha)
+        if _idl > 0:      # CAPRI's GWPCO2LIM_ over MCACT, the idled histosols IHISCR and IHISGR among them (K189)
+            from capri_mod.supply.equations.supply_model.gwp import GWPCO2LIM_
+            ghg["CO2_LIME"] = float(ghg.get("CO2_LIME", 0.0)) + GWPCO2LIM_(_idl, self._co2_coefs(region)[0])
         # MANURE MARKET (when on): the region's endogenous manure trade and its
         # allocated mineral N (fertiliser allocation) replace the fixed-rule
         # values, so the reported balance is the one the regional model met.
@@ -475,7 +461,7 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
                        "n_manure_excretion", "n_manure_net_export"):
                 if _k in nb and _k in _nb_k:
                     nb[_k] = float(nb[_k]) + float(_nb_k[_k]) - float(_nb_0[_k])
-            _g_k = self.compute_ghg(_acts_k, region, mint)
+            _g_k = self.compute_ghg(_acts_k, region)
             if "N2O_MAN" in ghg:
                 ghg["N2O_MAN"] += float(_g_k.get("N2O_MAN", 0.0)) - float(ghg["N2O_MAN"])
         # the CAPRI cattle activities' own manure CH4 (supply.cattle_member_terms; the members' composition)
@@ -589,8 +575,9 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
         if "N2O_SOIL" in ghg:
             ghg["N2O_SOIL"] = _n2o.GWPN2OSYN_(max(0.0, float(nb.get("n_mineral_input", 0.0))) / 1000.0,
                                               _dn[0], _dn[1], GWP_N2O)
+        # (x the member state's residues returned to the soil, CAPRI's 1 - N2OREGIO's burned, fuel and feed shares)
         ghg["N2O_CRO"] = _n2o.GWPN2OCRO_(max(0.0, float(nb.get("n_crop_residues", 0.0) or 0.0)) / 1000.0,
-                                         EF_SOIL_N2O_DIRECT, GWP_N2O)
+                                         EF_SOIL_N2O_DIRECT, GWP_N2O, self._residue_regio(region))
         # CAPRI's N2O of the crops' biological fixation as its accounts report it (envind/gases.gms l. 600-616,
         # EMISCALC N2OFIX; the supply model's GWPN2OFIX_ l. 3743-3761 the same on DATA(crop, NITF)): out of the N2O
         # total GN2O (GWPN2O_ l. 3920-3941), so neither in GGWP nor in the emission tax's base; the accounts' crop
@@ -908,6 +895,8 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
             ghg_fixation_n2o=float(ghg_fix_n2o),
             leach_share=float(_lea["share"]) if _lea is not None else 0.0,
             n_runoff_leached=float(_lea["n_runoff_leached"]) if _lea is not None else 0.0,
+            n_no3_run=float(_lea["no3_run"]) if _lea is not None else 0.0,
+            n_no3_lea=float(_lea["no3_lea"]) if _lea is not None else 0.0,
             ghg_liming=ghg["CO2_LIME"],
             ghg_urea=float(ghg.get("CO2_UREA", 0.0)),
             ghg_total=ghg_total,
