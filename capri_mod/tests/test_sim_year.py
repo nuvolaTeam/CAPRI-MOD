@@ -104,3 +104,20 @@ def test_the_code_names_no_2030_input():
                 continue                                             # a docstring
             bad.append(f"{p.relative_to(ROOT)}:{t.start[0]}")
     assert bad == ["capri_mod/policy/greendeal.py:184"], bad
+
+
+def test_the_year_tables_cached_on_the_class_follow_the_year():
+    """The environmental block's class-level caches of the year's tables (_GNB_TOT, _MIN30, _CROP_N, _P_APPL) are
+    emptied when the run's simulation year changes (a process holding runs of two years)."""
+    from capri_mod.environmental.nitrogen import _year_caches
+
+    class C:
+        _GNB_TOT = _MIN30 = _CROP_N = _P_APPL = None
+
+    _year_caches(C)
+    C._GNB_TOT, C._MIN30 = "2030 table", {"x": 1}
+    _year_caches(C)
+    assert C._GNB_TOT == "2030 table"                               # the same year: kept
+    with override({"projection.sim_year": 2040}):
+        _year_caches(C)
+        assert C._GNB_TOT is None and C._MIN30 is None and C._CACHE_SIMY == 2040
