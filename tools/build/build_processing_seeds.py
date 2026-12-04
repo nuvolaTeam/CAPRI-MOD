@@ -10,13 +10,19 @@ CAPRI, per behavioural region RMS and oilseed SED with its oil OIL and cake CAK:
 The prices enter as changes from the calibration point: ARM1P of the seed in the region's market region (RMS_TO_RM),
 PPRI of the oil and cake in the behavioural region.
 
-Output: capri_data/2017/market/processing_seeds.csv
+Output: the year's market folder, processing_seeds_<year>.csv (below)
     rms, model_region, seed, oil, cake, proc_kt, arm1p_seed, prcy_oil, prcy_cake, ppri_oil, ppri_cake, prod_oil_kt,
     prod_cake_kt, rho_proc
 from CAPRI's 2030 calibration (data_market_1730defaulta, Data_CAL, 'CAL'). A region is listed where CAPRI crushes the
 seed (PROC > 0) and produces its oil or cake.
 
-    python tools/build/build_processing_seeds.py
+    python tools/build/build_processing_seeds.py [--year 2030 | 2017]
+
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) CAPRI's 2030 calibration point, Data_CAL 'CAL', written to
+capri_data/baselines/capri_greendeal_ref/1730/market/processing_seeds_2030.csv (capri_data/2017/market/processing_seeds.csv until
+4 December 2026); 2017, the base year, CAPRI's ex-post point, Data_CAL 'BAS' (arm/load_cal.gms l. 170-245: the
+ex-post mode's CAL is DATA_CAL 'BAS'; data_market_1730defaulta's 'BAS' records equal the 1717 copy's), written to
+capri_data/2017/market/processing_seeds_2017.csv.
 """
 from __future__ import annotations
 
@@ -32,7 +38,8 @@ from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repositor
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
 DATA = EXPORTS / "data_market_1730defaulta.csv"
-OUT = ROOT / "capri_data" / "2017" / "market" / "processing_seeds.csv"
+#: the column of the calibration point by year (the ex-post mode's is the base year's, Data_CAL "BAS")
+DATA_COL = {2030: "CAL", 2017: "BAS"}
 CHAINS = {"RAPE": ("RAPO", "RAPC"), "SUNF": ("SUNO", "SUNC"), "SOYA": ("SOYO", "SOYC")}
 RHO_PROC = 0.01                       # arm/market1.gms l. 185: p_rhoProc(RMS,SED) = 0.01
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
@@ -46,10 +53,17 @@ def num(s: str) -> float:
 
 
 def main() -> None:
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--year", type=int, default=2030, choices=sorted(DATA_COL))
+    year = ap.parse_args().year
+    sys.path.insert(0, str(ROOT))
+    from capri_mod.data.inputs import year_dir
+    OUT = year_dir(ROOT / "capri_data", year) / "market" / f"processing_seeds_{year}.csv"
     sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build")]
     from _market_regions import model_region  # the market's grouping step (tools/lib/_market_regions.py)
     goods = set(CHAINS) | {x for oc in CHAINS.values() for x in oc}
-    pat = re.compile(r"^'([^']*)'\.'(PROC|PROD|PRCY|PPRI|ARM1P)'\.'([A-Z]+)'\.'CAL'\s+(\S+)")
+    pat = re.compile(r"^'([^']*)'\.'(PROC|PROD|PRCY|PPRI|ARM1P)'\.'([A-Z]+)'\.'" + DATA_COL[year] + r"'\s+(\S+)")
     v = {}
     for line in open(DATA, encoding="latin-1"):
         if not line.startswith("'"):

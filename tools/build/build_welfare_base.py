@@ -24,7 +24,9 @@ Output: capri_data/baselines/capri_greendeal_ref/1730/market/welfare_base_2030.c
 
 At the base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md), CAPRI's
 ex-post mode (%SIM% == %BAS%): the calibration point is DATA_CAL at "BAS" (arm/load_cal.gms l. 170-245, COL_STORE),
-the NQ Hessians are those of CAPRI's 2017 market calibration (elas_2_1717defaulta.csv at CAL) and the processing
+the NQ Hessians are those of the elasticity file the base year takes (tools/lib/_calibration.py: CAPRI's 2030
+calibration, elas_2_1730defaulta.csv at CAL, the project lead's choice (b) of 4 December 2026; the "1717" copy, the
+installation's last calibration, until then) and the processing
 margins those of CAPRI's 2017 market solution (market_base_1717.txt: PROCMARG at 2017); CSSP's goods are the GL demand
 system's (gl_demand_goods_<year>.csv), each at HCON x CPRI of the year's column. Output:
 capri_data/2017/market/welfare_base_2017.csv.
@@ -42,6 +44,7 @@ from pathlib import Path
 import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
 from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repository)
+from _calibration import elas_file  # noqa: E402  (the calibration whose terms a year takes)
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -54,7 +57,7 @@ DUMP = UP / "markmarket_greendeal_1730et_base_1717.txt"
 OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "welfare_base_2030.csv"
 #: per year: the Hessians' file, DATA_CAL's column, the market solution's dump and its year (2017: CAPRI's ex-post mode)
 SOURCES = {2030: (ELAS, "CAL", DUMP, "2030"),
-           2017: (UP / "elas_2_1717defaulta.csv", "BAS", UP / "market_base_1717.txt", "2017")}
+           2017: (UP / f"{elas_file(2017)}.csv", "BAS", UP / "market_base_1717.txt", "2017")}
 #: CAPRI's oilseeds (SED: their processing is priced at the crushing margin)
 SED = {"RAPE", "SUNF", "SOYA", "OLIV"}
 ITEMS = ("PROD", "PPRI", "PROC", "FEED", "ARM1P", "HCON", "CPRI")

@@ -24,7 +24,7 @@ CREATE TABLE supply_elas_region_2017 (
     prod_kt DOUBLE NOT NULL CHECK (prod_kt >= 0),
     PRIMARY KEY (region, commodity)
 );
-COMMENT ON TABLE supply_elas_region_2017 IS 'CAPRI''s own-price market supply elasticities p_elasSupp of the non-EU market regions per model trade region for a base-year run (the 1717 copy, KNOWN_ISSUES K255), weighted with CAPRI''s 2017 market solution''s production over its CAPRI regions (tools/build/build_supply_elas_nonEU.py); the non-EU supply is CAPRI''s ProdNQ_ (noneu_market_supply_nq.csv): this file serves the anticipation of Norway''s supply-model products';
+COMMENT ON TABLE supply_elas_region_2017 IS 'CAPRI''s own-price market supply elasticities p_elasSupp of the non-EU market regions per model trade region for a base-year run (of the base year''s terms from CAPRI''s 2030 calibration elas_2_1730defaulta (tools/lib/_calibration.py: the project lead''s choice (b) of 4 December 2026, in place of the 1717 copy of the installation''s last calibration, 2050''s); KNOWN_ISSUES K255), weighted with CAPRI''s 2017 market solution''s production over its CAPRI regions (tools/build/build_supply_elas_nonEU.py); the non-EU supply is CAPRI''s ProdNQ_ (noneu_market_supply_nq.csv): this file serves the anticipation of Norway''s supply-model products';
 INSERT INTO value_units VALUES
   ('supply_elas_region_2017', 'elasticity', 'U_Elasticity', 'capri', 'CAPRI''s p_elasSupp (own-price), weighted by production'),
   ('supply_elas_region_2017', 'prod_kt', 'U_1000t', 'capri', 'the weights: CAPRI''s production of the trade region''s CAPRI regions');

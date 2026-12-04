@@ -38,7 +38,9 @@ with only the own term for BIOE in CAPRI's Hessian (elas_2_1730defaulta p_hessNQ
 DDGS output = sum over the cereal feedstocks of BIOF x PRCBY (prodQuantBiofBy_); checked against CAPRI's PROD DDGS.
 
 Source, per market year: CAPRI's market data of the year (dataOut of the market model's calibration point) -
-2017: market_base_1717 (base year 2017 calibrated from data), with p_hessNQProc of elas_2_1717defaulta;
+2017: market_base_1717 (base year 2017 calibrated from data), with p_hessNQProc of the elasticity file the base year
+takes (tools/lib/_calibration.py: CAPRI's 2030 calibration elas_2_1730defaulta, the project lead's choice (b) of
+4 December 2026; elas_2_1717defaulta, the copy of the installation's last calibration, 2050's, until then);
 2030: the 2030 Green Deal reference market results (markmarket_greendeal_1730et_base_1717), with elas_2_1730defaulta.
 Until 30 October 2026 only the 2030 files existed and a 2017 market ran with CAPRI's 2030 biofuel output (Argentina's
 biodiesel 1,862 kt against 2,819 in 2017; KNOWN_ISSUES K106). Every CAPRI market region (RMS): BIOF (feedstock to biofuels; biofuel use), PRCB, PRCBY, ARM1P, PPRI, CPRI, PROD,
@@ -67,7 +69,7 @@ Outputs (capri_data/2017/market/, one set per market year <YEAR>)
                           fossil_cpri, hcon_kt, oil_eq, oil_eq_fossil, quts, cal_share, dem_max, dem_slope,
                           dem_turn
 
-    python tools/build/build_biofuel_market.py --year 2017 --dump market_base_1717.txt --elas elas_2_1717defaulta.csv
+    python tools/build/build_biofuel_market.py --year 2017 --dump market_base_1717.txt --elas elas_2_1730defaulta.csv
     python tools/build/build_biofuel_market.py --year 2030 --dump markmarket_greendeal_1730et_base_1717.txt \
         --elas elas_2_1730defaulta.csv
 """
@@ -84,7 +86,8 @@ sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from paths import data_year  # noqa: E402  (the year folders of capri_data)
 # the kept extracts, in the folders of the CAPRI dump and elasticity files they come from (DATA_LAYOUT.md)
 DUMP_DIR = {"2017": ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "market_base_1717", "2030": ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "markmarket_greendeal_1730et_base_1717"}
-ELAS_DIR = {"2017": ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "elas_2_1717defaulta", "2030": ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "elas_2_1730defaulta"}
+#: the extract of each calibration's biofuel processing Hessian (by the calibration's simulation year)
+ELAS_DIR = {"2030": ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "elas_2_1730defaulta"}
 DEST = {y: data_year(y) / "market" for y in ("2017", "2030")}   # by market year (DATA_LAYOUT steps (b), (d))
 FUEL = {"BIOE": ("WHEA", "BARL", "MAIZ", "RYEM", "OATS", "OCER", "SUGA", "TWIN"),
         "BIOD": ("RAPO", "SUNO", "SOYO", "PLMO", "OTHO")}
@@ -186,7 +189,12 @@ def main():
     ap.add_argument("--elas", type=Path, required=True)
     a = ap.parse_args()
     SRC = DUMP_DIR[str(a.year)] / f"biofuel_dataout_{a.year}.parquet"
-    HESS = ELAS_DIR[str(a.year)] / f"biofuel_proc_hessian_{a.year}.parquet"
+    # the calibration whose Hessian the year takes (tools/lib/_calibration.py)
+    from _calibration import ELAS_CALIBRATION, elas_file
+    cal = str(ELAS_CALIBRATION[int(a.year)])
+    if a.elas.name != f"{elas_file(int(a.year))}.csv":
+        raise SystemExit(f"--year {a.year} takes {elas_file(int(a.year))}.csv (tools/lib/_calibration.py), not {a.elas.name}")
+    HESS = ELAS_DIR[cal] / f"biofuel_proc_hessian_{cal}.parquet"
     sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
     from recalibrate_trade_2017 import AGGREGATES
     if a.dump.exists():

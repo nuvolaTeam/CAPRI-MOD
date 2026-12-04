@@ -124,7 +124,7 @@ CREATE TABLE sup_capri_supply_elas_market_2017 (
     "value" DOUBLE NOT NULL,
     PRIMARY KEY (region, prod, wrt)
 );
-COMMENT ON TABLE sup_capri_supply_elas_market_2017 IS 'Every record of CAPRI''s p_elasSupp(region, prod, wrt, ''CAL'') from elas1717defaulta.gdx (gdxdump p_elasSupp.txt; the copy of CAPRI''s last baseline calibration, which its ex-post run reads, KNOWN_ISSUES K255): the supply elasticity of prod with respect to the price of wrt, per market region (countries and trade regions), 73528 rows; read in a base-year run (tools/build/build_capri_supply_elas_market.py; capri_supply_elas_market_1717.csv until 4 December 2026).';
+COMMENT ON TABLE sup_capri_supply_elas_market_2017 IS 'Every record of CAPRI''s p_elasSupp(region, prod, wrt, ''CAL'') of the elasticity file the base year takes: CAPRI''s 2030 calibration elas_2_1730defaulta (the raw set''s p_elasSupp.parquet; tools/lib/_calibration.py: the project lead''s choice (b) of 4 December 2026), the same records as capri_supply_elas_market_2030.csv, 74393 rows; read in a base-year run (tools/build/build_capri_supply_elas_market.py). Until 4 December 2026 capri_supply_elas_market_1717.csv: the 1717 copy of the installation''s last calibration, 2050''s (gdxdump p_elasSupp.txt, 73528 rows), read by every run (KNOWN_ISSUES K255).';
 INSERT INTO value_units VALUES
   ('sup_capri_supply_elas_market_2017', 'value', NULL, 'open', 'capri_supply_elas_market_2017.value: unit to be established');
 

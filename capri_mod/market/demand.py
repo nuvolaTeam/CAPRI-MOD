@@ -199,12 +199,12 @@ class DemandMixin(MarketStateMixin):
 
     def _use_components(self) -> dict:
         """CAPRI's split of each region's Armington use into its four components (ArmBal1_, market_model.gms
-        l. 2602-2620; use_components.csv, tools/build/build_use_components.py): {(region, commodity): {"hcon", "feed",
+        l. 2602-2620; use_components_<year>.csv, tools/build/build_use_components.py): {(region, commodity): {"hcon", "feed",
         "proc", "biof"}} as shares of their sum, summed over the region's behavioural regions."""
         cached = getattr(self, "_usecomp_cache", None)
         if cached is not None:
             return cached
-        t = self._inp().csv("use_components.csv")
+        t = self._inp().csv(_sim_name("use_components_{SIMY}.csv"))     # the run's year (KNOWN_ISSUES K253)
         tot = {}
         for r in t.itertuples(index=False):
             R = r.model_region

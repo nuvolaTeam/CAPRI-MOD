@@ -3,7 +3,10 @@
 Per (trade region, seed) for rapeseed, sunflower and soybeans, from CAPRI's market data of the market year (dataOut of
 the market model's calibration point: market_base_1717 for 2017, markmarket_greendeal_1730et_base_1717 for 2030):
 crush = the seed's processing PROC, oil and cake yields = CAPRI's PRCY (summed over CAPRI regions as sum PROD / sum
-PROC), and the crushing elasticity p_ElasProc(r, seed, seed, 'CAL') (elas_2_17<YEAR>defaulta). In CAPRI's data the
+PROC), and the crushing elasticity p_ElasProc(r, seed, seed, 'CAL') of the elasticity file the year takes
+(tools/lib/_calibration.py: CAPRI's 2030 calibration elas_2_1730defaulta for 2017 and 2030, the base year by the project
+lead's choice (b) of 4 December 2026; elas_2_1717defaulta, the copy of the installation's last calibration, 2050's,
+for 2017 until then). In CAPRI's data the
 processing identity ProcO_ holds (PROD(oil, cake) = PROC(seed) x PRCY; arm/calibrate_market_data.gms l. 72-82 and
 1123-1130), so the market's crushing reproduces CAPRI's oil and cake production of the market year. CAPRI regions that
 the model does not trade separately are summed into ROW (CAPRI's behavioural regions, codes/rms.csv without the EU, by
@@ -23,7 +26,7 @@ band (oil + cake > 1.05 t per t, a yield outside 0.1-0.95) were left out. Those 
 back to a flat elasticity of 0.10-0.107 (armington_params.csv eps, no CAPRI source). Now every region with CAPRI
 crushing data has its row, with CAPRI's yields as they are.
 
-    python tools/build/build_crushing_parameters.py --year 2017 --market market_base_1717.txt --elas elas_2_1717defaulta.csv
+    python tools/build/build_crushing_parameters.py --year 2017 --market market_base_1717.txt --elas elas_2_1730defaulta.csv
     python tools/build/build_crushing_parameters.py --year 2030 --market markmarket_greendeal_1730et_base_1717.txt \
         --elas elas_2_1730defaulta.csv
 """
@@ -157,6 +160,9 @@ def main():
     ap.add_argument("--market", type=Path, required=True)
     ap.add_argument("--elas", type=Path, required=True)
     a = ap.parse_args()
+    from _calibration import elas_file      # the calibration whose terms the year takes (tools/lib/_calibration.py)
+    if a.elas.name != f"{elas_file(int(a.year))}.csv":
+        raise SystemExit(f"--year {a.year} takes {elas_file(int(a.year))}.csv (tools/lib/_calibration.py), not {a.elas.name}")
     rows = build(a.market, a.year, a.elas)
     out = eu_build(a.market, a.year, a.elas) + rows
     OUT = data_year(a.year) / "market" / f"crushing_parameters_{a.year}.csv"

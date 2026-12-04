@@ -644,7 +644,7 @@ CREATE TABLE mkt_gl_demand_b_2017 (
     b DOUBLE NOT NULL,
     PRIMARY KEY (rms, i, j)
 );
-COMMENT ON TABLE mkt_gl_demand_b_2017 IS 'CAPRI''s food demand system (Generalised Leontief) per behavioural region, for the market model: the b terms p_pbGL (upper triangle) of the base year''s elasticity file (elas_2_1717defaulta at CAL, the copy of CAPRI''s last baseline calibration) on CAPRI''s ex-post point, Data_CAL at BAS (arm/load_cal.gms); the commitments do not reproduce the point''s human consumption (max_rel_err 1.3 to 74) and are re-fitted at the run''s start, as CAPRI''s ex-post simulation does (arm/recalibrate_commitments.gms) (tools/build/build_gl_demand.py --year 2017; KNOWN_ISSUES K253)';
+COMMENT ON TABLE mkt_gl_demand_b_2017 IS 'CAPRI''s food demand system (Generalised Leontief) per behavioural region, for the market model: the b terms p_pbGL (upper triangle) of the base year''s terms from CAPRI''s 2030 calibration elas_2_1730defaulta (tools/lib/_calibration.py: the project lead''s choice (b) of 4 December 2026, in place of the 1717 copy of the installation''s last calibration, 2050''s) at CAL, on CAPRI''s ex-post point, Data_CAL at BAS (arm/load_cal.gms); the commitments do not reproduce the point''s human consumption (max_rel_err up to 71) and are re-fitted at the run''s start, as CAPRI''s ex-post simulation does (arm/recalibrate_commitments.gms) (tools/build/build_gl_demand.py --year 2017; KNOWN_ISSUES K253)';
 INSERT INTO value_units VALUES
   ('mkt_gl_demand_b_2017', 'b', NULL, 'open', 'gl_demand_b_2017.b: unit to be established');
 
@@ -660,7 +660,7 @@ CREATE TABLE mkt_gl_demand_goods_2017 (
     use DOUBLE NOT NULL,
     arm1p DOUBLE NOT NULL
 );
-COMMENT ON TABLE mkt_gl_demand_goods_2017 IS 'CAPRI''s food demand system (Generalised Leontief) per behavioural region, for the market model: the commitments p_pdGL and the calibration point (CPRI, HCON, the uses, ARM1P) of the base year''s elasticity file (elas_2_1717defaulta at CAL, the copy of CAPRI''s last baseline calibration) on CAPRI''s ex-post point, Data_CAL at BAS (arm/load_cal.gms); the commitments do not reproduce the point''s human consumption (max_rel_err 1.3 to 74) and are re-fitted at the run''s start, as CAPRI''s ex-post simulation does (arm/recalibrate_commitments.gms) (tools/build/build_gl_demand.py --year 2017; KNOWN_ISSUES K253)';
+COMMENT ON TABLE mkt_gl_demand_goods_2017 IS 'CAPRI''s food demand system (Generalised Leontief) per behavioural region, for the market model: the commitments p_pdGL and the calibration point (CPRI, HCON, the uses, ARM1P) of the base year''s terms from CAPRI''s 2030 calibration elas_2_1730defaulta (tools/lib/_calibration.py: the project lead''s choice (b) of 4 December 2026, in place of the 1717 copy of the installation''s last calibration, 2050''s) at CAL, on CAPRI''s ex-post point, Data_CAL at BAS (arm/load_cal.gms); the commitments do not reproduce the point''s human consumption (max_rel_err up to 71) and are re-fitted at the run''s start, as CAPRI''s ex-post simulation does (arm/recalibrate_commitments.gms) (tools/build/build_gl_demand.py --year 2017; KNOWN_ISSUES K253)';
 INSERT INTO value_units VALUES
   ('mkt_gl_demand_goods_2017', 'd', NULL, 'open', 'gl_demand_goods_2017.d: unit to be established'),
   ('mkt_gl_demand_goods_2017', 'cpri', NULL, 'open', 'gl_demand_goods_2017.cpri: unit to be established'),
@@ -677,7 +677,7 @@ CREATE TABLE mkt_gl_demand_regions_2017 (
     max_rel_err DOUBLE NOT NULL,
     PRIMARY KEY (rms, model_region)
 );
-COMMENT ON TABLE mkt_gl_demand_regions_2017 IS 'CAPRI''s food demand system (Generalised Leontief) per behavioural region, for the market model: income per head, inhabitants and the reproduction of CAPRI''s human consumption with the file''s commitments at the point of the base year''s elasticity file (elas_2_1717defaulta at CAL, the copy of CAPRI''s last baseline calibration) on CAPRI''s ex-post point, Data_CAL at BAS (arm/load_cal.gms); the commitments do not reproduce the point''s human consumption (max_rel_err 1.3 to 74) and are re-fitted at the run''s start, as CAPRI''s ex-post simulation does (arm/recalibrate_commitments.gms) (tools/build/build_gl_demand.py --year 2017; KNOWN_ISSUES K253)';
+COMMENT ON TABLE mkt_gl_demand_regions_2017 IS 'CAPRI''s food demand system (Generalised Leontief) per behavioural region, for the market model: income per head, inhabitants and the reproduction of CAPRI''s human consumption with the file''s commitments at the point of the base year''s terms from CAPRI''s 2030 calibration elas_2_1730defaulta (tools/lib/_calibration.py: the project lead''s choice (b) of 4 December 2026, in place of the 1717 copy of the installation''s last calibration, 2050''s) at CAL, on CAPRI''s ex-post point, Data_CAL at BAS (arm/load_cal.gms); the commitments do not reproduce the point''s human consumption (max_rel_err up to 71) and are re-fitted at the run''s start, as CAPRI''s ex-post simulation does (arm/recalibrate_commitments.gms) (tools/build/build_gl_demand.py --year 2017; KNOWN_ISSUES K253)';
 INSERT INTO value_units VALUES
   ('mkt_gl_demand_regions_2017', 'Y', NULL, 'open', 'gl_demand_regions_2017.Y: unit to be established'),
   ('mkt_gl_demand_regions_2017', 'inha', NULL, 'open', 'gl_demand_regions_2017.inha: unit to be established'),
@@ -716,8 +716,8 @@ INSERT INTO value_units VALUES
   ('mkt_processing_nq_hessian', 'arm1p_x', NULL, 'open', 'processing_nq_hessian.arm1p_x: unit to be established'),
   ('mkt_processing_nq_hessian', 'arm1p_y', NULL, 'open', 'processing_nq_hessian.arm1p_y: unit to be established');
 
--- file: capri_data/2017/market/processing_seeds.csv
-CREATE TABLE mkt_processing_seeds (
+-- file: capri_data/baselines/capri_greendeal_ref/1730/market/processing_seeds_2030.csv
+CREATE TABLE mkt_processing_seeds_2030 (
     rms VARCHAR NOT NULL,
     model_region VARCHAR NOT NULL,
     seed VARCHAR NOT NULL,
@@ -734,17 +734,47 @@ CREATE TABLE mkt_processing_seeds (
     rho_proc DOUBLE NOT NULL,
     PRIMARY KEY (rms, model_region, seed, oil, cake)
 );
-COMMENT ON TABLE mkt_processing_seeds IS 'CAPRI''s oilseed crushing per behavioural region, for the market''s processing block (arm/market_model.gms ProcMargO_, (tools/build/build_processing_seeds.py)';
+COMMENT ON TABLE mkt_processing_seeds_2030 IS 'CAPRI''s oilseed crushing per behavioural region, for the market''s processing block (arm/market_model.gms ProcMargO_, (tools/build/build_processing_seeds.py) The 2030 run''s (capri_data/2017/market/processing_seeds.csv until 4 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('mkt_processing_seeds', 'proc_kt', NULL, 'open', 'processing_seeds.proc_kt: unit to be established'),
-  ('mkt_processing_seeds', 'arm1p_seed', NULL, 'open', 'processing_seeds.arm1p_seed: unit to be established'),
-  ('mkt_processing_seeds', 'prcy_oil', NULL, 'open', 'processing_seeds.prcy_oil: unit to be established'),
-  ('mkt_processing_seeds', 'prcy_cake', NULL, 'open', 'processing_seeds.prcy_cake: unit to be established'),
-  ('mkt_processing_seeds', 'ppri_oil', NULL, 'open', 'processing_seeds.ppri_oil: unit to be established'),
-  ('mkt_processing_seeds', 'ppri_cake', NULL, 'open', 'processing_seeds.ppri_cake: unit to be established'),
-  ('mkt_processing_seeds', 'prod_oil_kt', NULL, 'open', 'processing_seeds.prod_oil_kt: unit to be established'),
-  ('mkt_processing_seeds', 'prod_cake_kt', NULL, 'open', 'processing_seeds.prod_cake_kt: unit to be established'),
-  ('mkt_processing_seeds', 'rho_proc', NULL, 'open', 'processing_seeds.rho_proc: unit to be established');
+  ('mkt_processing_seeds_2030', 'proc_kt', NULL, 'open', 'processing_seeds_2030.proc_kt: unit to be established'),
+  ('mkt_processing_seeds_2030', 'arm1p_seed', NULL, 'open', 'processing_seeds_2030.arm1p_seed: unit to be established'),
+  ('mkt_processing_seeds_2030', 'prcy_oil', NULL, 'open', 'processing_seeds_2030.prcy_oil: unit to be established'),
+  ('mkt_processing_seeds_2030', 'prcy_cake', NULL, 'open', 'processing_seeds_2030.prcy_cake: unit to be established'),
+  ('mkt_processing_seeds_2030', 'ppri_oil', NULL, 'open', 'processing_seeds_2030.ppri_oil: unit to be established'),
+  ('mkt_processing_seeds_2030', 'ppri_cake', NULL, 'open', 'processing_seeds_2030.ppri_cake: unit to be established'),
+  ('mkt_processing_seeds_2030', 'prod_oil_kt', NULL, 'open', 'processing_seeds_2030.prod_oil_kt: unit to be established'),
+  ('mkt_processing_seeds_2030', 'prod_cake_kt', NULL, 'open', 'processing_seeds_2030.prod_cake_kt: unit to be established'),
+  ('mkt_processing_seeds_2030', 'rho_proc', NULL, 'open', 'processing_seeds_2030.rho_proc: unit to be established');
+
+-- file: capri_data/2017/market/processing_seeds_2017.csv
+CREATE TABLE mkt_processing_seeds_2017 (
+    rms VARCHAR NOT NULL,
+    model_region VARCHAR NOT NULL,
+    seed VARCHAR NOT NULL,
+    oil VARCHAR NOT NULL,
+    cake VARCHAR NOT NULL,
+    proc_kt DOUBLE NOT NULL,
+    arm1p_seed DOUBLE NOT NULL,
+    prcy_oil DOUBLE NOT NULL,
+    prcy_cake DOUBLE NOT NULL,
+    ppri_oil DOUBLE NOT NULL,
+    ppri_cake DOUBLE NOT NULL,
+    prod_oil_kt DOUBLE NOT NULL,
+    prod_cake_kt DOUBLE NOT NULL,
+    rho_proc DOUBLE NOT NULL,
+    PRIMARY KEY (rms, model_region, seed, oil, cake)
+);
+COMMENT ON TABLE mkt_processing_seeds_2017 IS 'CAPRI''s oilseed crushing per behavioural region, for the market''s processing block (arm/market_model.gms ProcMargO_, (tools/build/build_processing_seeds.py) The base year''s (CAPRI''s ex-post point, Data_CAL BAS; tools/build/build_processing_seeds.py --year 2017; KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('mkt_processing_seeds_2017', 'proc_kt', NULL, 'open', 'processing_seeds_2017.proc_kt: unit to be established'),
+  ('mkt_processing_seeds_2017', 'arm1p_seed', NULL, 'open', 'processing_seeds_2017.arm1p_seed: unit to be established'),
+  ('mkt_processing_seeds_2017', 'prcy_oil', NULL, 'open', 'processing_seeds_2017.prcy_oil: unit to be established'),
+  ('mkt_processing_seeds_2017', 'prcy_cake', NULL, 'open', 'processing_seeds_2017.prcy_cake: unit to be established'),
+  ('mkt_processing_seeds_2017', 'ppri_oil', NULL, 'open', 'processing_seeds_2017.ppri_oil: unit to be established'),
+  ('mkt_processing_seeds_2017', 'ppri_cake', NULL, 'open', 'processing_seeds_2017.ppri_cake: unit to be established'),
+  ('mkt_processing_seeds_2017', 'prod_oil_kt', NULL, 'open', 'processing_seeds_2017.prod_oil_kt: unit to be established'),
+  ('mkt_processing_seeds_2017', 'prod_cake_kt', NULL, 'open', 'processing_seeds_2017.prod_cake_kt: unit to be established'),
+  ('mkt_processing_seeds_2017', 'rho_proc', NULL, 'open', 'processing_seeds_2017.rho_proc: unit to be established');
 
 -- file: capri_data/2017/market/sugar_processing.csv
 CREATE TABLE mkt_sugar_processing (
@@ -764,8 +794,8 @@ INSERT INTO value_units VALUES
   ('mkt_sugar_processing', 'prcy', NULL, 'open', 'sugar_processing.prcy: unit to be established'),
   ('mkt_sugar_processing', 'sugar_per_beet', NULL, 'open', 'sugar_processing.sugar_per_beet: unit to be established');
 
--- file: capri_data/2017/market/use_components.csv
-CREATE TABLE mkt_use_components (
+-- file: capri_data/baselines/capri_greendeal_ref/1730/market/use_components_2030.csv
+CREATE TABLE mkt_use_components_2030 (
     rms VARCHAR NOT NULL,
     model_region VARCHAR NOT NULL,
     commodity VARCHAR NOT NULL,
@@ -776,13 +806,33 @@ CREATE TABLE mkt_use_components (
     arm1_kt DOUBLE,
     PRIMARY KEY (rms, model_region, commodity)
 );
-COMMENT ON TABLE mkt_use_components IS 'CAPRI''s Armington use split into its four components per behavioural region (arm/market_model.gms ArmBal1_): (tools/build/build_use_components.py)';
+COMMENT ON TABLE mkt_use_components_2030 IS 'CAPRI''s Armington use split into its four components per behavioural region (arm/market_model.gms ArmBal1_): (tools/build/build_use_components.py) The 2030 run''s (capri_data/2017/market/use_components.csv until 4 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('mkt_use_components', 'hcon_kt', NULL, 'open', 'use_components.hcon_kt: unit to be established'),
-  ('mkt_use_components', 'feed_kt', NULL, 'open', 'use_components.feed_kt: unit to be established'),
-  ('mkt_use_components', 'proc_kt', NULL, 'open', 'use_components.proc_kt: unit to be established'),
-  ('mkt_use_components', 'biof_kt', NULL, 'open', 'use_components.biof_kt: unit to be established'),
-  ('mkt_use_components', 'arm1_kt', NULL, 'open', 'use_components.arm1_kt: unit to be established');
+  ('mkt_use_components_2030', 'hcon_kt', NULL, 'open', 'use_components_2030.hcon_kt: unit to be established'),
+  ('mkt_use_components_2030', 'feed_kt', NULL, 'open', 'use_components_2030.feed_kt: unit to be established'),
+  ('mkt_use_components_2030', 'proc_kt', NULL, 'open', 'use_components_2030.proc_kt: unit to be established'),
+  ('mkt_use_components_2030', 'biof_kt', NULL, 'open', 'use_components_2030.biof_kt: unit to be established'),
+  ('mkt_use_components_2030', 'arm1_kt', NULL, 'open', 'use_components_2030.arm1_kt: unit to be established');
+
+-- file: capri_data/2017/market/use_components_2017.csv
+CREATE TABLE mkt_use_components_2017 (
+    rms VARCHAR NOT NULL,
+    model_region VARCHAR NOT NULL,
+    commodity VARCHAR NOT NULL,
+    hcon_kt DOUBLE NOT NULL,
+    feed_kt DOUBLE NOT NULL,
+    proc_kt DOUBLE NOT NULL,
+    biof_kt DOUBLE NOT NULL,
+    arm1_kt DOUBLE,
+    PRIMARY KEY (rms, model_region, commodity)
+);
+COMMENT ON TABLE mkt_use_components_2017 IS 'CAPRI''s Armington use split into its four components per behavioural region (arm/market_model.gms ArmBal1_): (tools/build/build_use_components.py) The base year''s (CAPRI''s ex-post point, Data_CAL BAS; tools/build/build_use_components.py --year 2017; KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('mkt_use_components_2017', 'hcon_kt', NULL, 'open', 'use_components_2017.hcon_kt: unit to be established'),
+  ('mkt_use_components_2017', 'feed_kt', NULL, 'open', 'use_components_2017.feed_kt: unit to be established'),
+  ('mkt_use_components_2017', 'proc_kt', NULL, 'open', 'use_components_2017.proc_kt: unit to be established'),
+  ('mkt_use_components_2017', 'biof_kt', NULL, 'open', 'use_components_2017.biof_kt: unit to be established'),
+  ('mkt_use_components_2017', 'arm1_kt', NULL, 'open', 'use_components_2017.arm1_kt: unit to be established');
 
 -- file: capri_data/baselines/capri_greendeal_ref/1730/market/welfare_base_2030.csv
 CREATE TABLE mkt_welfare_base_2030 (
@@ -804,7 +854,7 @@ CREATE TABLE mkt_welfare_base_2017 (
     "value" DOUBLE NOT NULL,
     PRIMARY KEY (rms, model_region, component)
 );
-COMMENT ON TABLE mkt_welfare_base_2017 IS 'CAPRI''s welfare report levels at the base year''s calibration point (DATA_CAL at BAS, elas_2_1717defaulta''s NQ Hessians, market_base_1717''s PROCMARG at 2017) (KNOWN_ISSUES K252: the base year''s own, CAPRI''s ex-post mode) (tools/build/build_welfare_base.py --year 2017)';
+COMMENT ON TABLE mkt_welfare_base_2017 IS 'CAPRI''s welfare report levels at the base year''s calibration point (DATA_CAL at BAS, the NQ Hessians of the base year''s terms from CAPRI''s 2030 calibration elas_2_1730defaulta (tools/lib/_calibration.py: the project lead''s choice (b) of 4 December 2026, in place of the 1717 copy of the installation''s last calibration, 2050''s), market_base_1717''s PROCMARG at 2017) (KNOWN_ISSUES K252: the base year''s own, CAPRI''s ex-post mode) (tools/build/build_welfare_base.py --year 2017)';
 INSERT INTO value_units VALUES
   ('mkt_welfare_base_2017', 'value', NULL, 'open', 'welfare_base_2017.value: unit to be established');
 

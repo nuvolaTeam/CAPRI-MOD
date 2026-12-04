@@ -16,6 +16,7 @@ from capri_mod.data.definitions import (
 )
 from capri_mod.data.definitions import MS_CODE
 from capri_mod.market.equilibrium import MarketEquilibrium  # noqa: F401
+from capri_mod.data.inputs import sim_name as _sim_name
 from capri_mod.market.state import MarketStateMixin
 from capri_mod.market.processing_ad import crush_function, crush_columns
 
@@ -102,9 +103,9 @@ class ProcessingMixin(MarketStateMixin):
             # the share of use CAPRI's processing function carries (ProcNQ_ moves the processing quantity itself); at
             # most the whole use (where CAPRI's data have processing above use); before 23 October 2026 capped at 0.98
             share = {k: min(1.0, pr[k] / us[k]) for k in pr if us.get(k, 0.0) > 0 and pr[k] > 0}
-            # crushing per behavioural region (processing_seeds.csv): the seed's base crush, oil and cake yields and
+            # crushing per behavioural region (processing_seeds_<year>.csv): the seed's base crush, oil and cake yields and
             # producer prices, the seed's Armington price, p_rhoProc
-            sd = inp.csv("processing_seeds.csv")
+            sd = inp.csv(_sim_name("processing_seeds_{SIMY}.csv"))     # the run's year (KNOWN_ISSUES K253)
             seeds = {}
             for r in sd.itertuples(index=False):
                 R = mreg(r.rms, r.model_region)

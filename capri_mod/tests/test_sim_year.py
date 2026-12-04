@@ -56,7 +56,7 @@ def test_a_year_without_its_inputs_stops_naming_them(tmp_path):
     miss = missing_sim_year_inputs(2040, root=tmp_path)
     assert len(miss) == len(SIM_YEAR_INPUTS) + len(TRAJECTORY_INPUTS)
     assert tmp_path / "baselines" / "capri_greendeal_ref" / "1740" / "supply" / "input_coefs_2040.csv" in miss
-    with pytest.raises(FileNotFoundError, match=r"simulation year 2040: 108 of its inputs are missing"):
+    with pytest.raises(FileNotFoundError, match=r"simulation year 2040: 110 of its inputs are missing"):
         check_sim_year_inputs(2040, root=tmp_path)
     check_sim_year_inputs(2030)                                     # the repository's 2030 inputs: nothing missing
 
@@ -67,13 +67,13 @@ def test_the_base_folders_files_of_capri_s_2030_run_stop_another_year(tmp_path):
     year stops naming them (none at 2030)."""
     import re
     from capri_mod.data.sim_year_inputs import BASE_FOLDER_OF_THE_YEAR, BASE_FOLDER_YEAR, base_folder_of_another_year
-    assert len(BASE_FOLDER_OF_THE_YEAR) == len(set(BASE_FOLDER_OF_THE_YEAR)) == 63
+    assert len(BASE_FOLDER_OF_THE_YEAR) == len(set(BASE_FOLDER_OF_THE_YEAR)) == 61
     for f in BASE_FOLDER_OF_THE_YEAR:
         assert (DATA / "2017" / f).exists(), f
         assert not re.search(r"_20[0-9]{2}\.csv$", f), f                 # not a file named with its year
     assert base_folder_of_another_year(BASE_FOLDER_YEAR) == []
     other = base_folder_of_another_year(2040)
-    assert len(other) == 63 and str(other[0]).endswith(BASE_FOLDER_OF_THE_YEAR[0])
+    assert len(other) == 61 and str(other[0]).endswith(BASE_FOLDER_OF_THE_YEAR[0])
     with pytest.raises(FileNotFoundError, match="hold CAPRI's 2030 run"):
         check_sim_year_inputs(2040, root=tmp_path)
 
@@ -123,7 +123,10 @@ def test_the_code_names_no_2030_input():
             bad.append(f"{p.relative_to(ROOT)}:{t.start[0]}")
     # and the year the base folder's files of CAPRI's 2030 run hold (BASE_FOLDER_YEAR, KNOWN_ISSUES K253): a fact of
     # those files, not a name of an input
-    assert bad == ["capri_mod/data/sim_year_inputs.py:123", "capri_mod/policy/greendeal.py:184"], bad
+    # (its line found, not written: the input lists above it change length)
+    yl = next(i for i, l in enumerate((ROOT / "capri_mod" / "data" / "sim_year_inputs.py").read_text().split("\n"), 1)
+              if l.startswith("BASE_FOLDER_YEAR = 2030"))
+    assert bad == [f"capri_mod/data/sim_year_inputs.py:{yl}", "capri_mod/policy/greendeal.py:184"], bad
 
 
 def test_the_year_tables_cached_on_the_class_follow_the_year():
@@ -156,6 +159,6 @@ def test_a_base_year_run_takes_the_base_years_own_inputs(tmp_path):
         assert sim_name("eu_ms_balance_{SIMY}.csv") == "eu_ms_balance_2017.csv"
         assert year_dir(DATA, year_of_file("eu_ms_balance_2017.csv", "2017") or "2017", "2017") == DATA / "2017"
     assert set(BASE_RUN_INPUTS) <= set(SIM_YEAR_INPUTS)               # each is an input of the year
-    assert missing_base_run_inputs(DATA) == []                        # all 47 built (K252 (c), K253, K255; 4 December 2026)
+    assert missing_base_run_inputs(DATA) == []                        # all 49 built (K252 (c), K253, K255; 4 December 2026)
     miss = missing_base_run_inputs(tmp_path)                          # a folder without them names each one,
-    assert len(miss) == 47 and all("2017" in m for m in miss)         # at the base year
+    assert len(miss) == 49 and all("2017" in m for m in miss)         # at the base year

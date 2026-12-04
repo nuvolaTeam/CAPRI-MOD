@@ -772,6 +772,14 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   elasticity file's GL terms on CAPRI's ex-post point (DATA_CAL "BAS"), the commitments re-fitted at the start as
   CAPRI's ex-post simulation does (gl_demand_*_2017.csv, tools/build/build_gl_demand.py --year 2017); the 2030 files
   moved to the baseline's folder as gl_demand_*_2030.csv, byte-identical. The 2030 runs are unchanged.
+- **The base year's market terms from CAPRI's 2030 calibration (4 December 2026; the project lead's choice (b)):**
+  CAPRI's ex-post run reads the "1717" elasticity file, a copy of the installation's last baseline calibration (2050's
+  on the project lead's), so its base-year results depend on that history; the model's base-year inputs take CAPRI's
+  2030 calibration's terms (tools/lib/_calibration.py), as CAPRI's ex-post gives them after a 2030 calibration: the GL
+  demand, the welfare base's NQ Hessians, the biofuel processing Hessian, the crushing elasticities and the supply
+  elasticities of 2017 rebuilt (the GL food demand's own-price elasticities at the 2017 point: median -0.65 against
+  -1.03 with the 2050 terms). use_components and processing_seeds at the base year's point (Data_CAL "BAS") too. The
+  2030 runs are unchanged.
 - **K225: the cattle split columns calibrated as CAPRI's member activities (29 November 2026):** the regional NLP's
   calibration held the split columns as activities only with the members' rations; elsewhere (the form without them,
   and Finland's calves in the default) they were free in the least-squares fit and set the fodders' base multipliers

@@ -13,12 +13,13 @@ calibration point.
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, written to the baseline's year folder
 (capri_data/baselines/capri_greendeal_ref/1730/market/; capri_data/2017/market/ without the year in the names until
-4 December 2026); 2017, the base year, as CAPRI's ex-post mode (%BAS% = %SIM%) calibrates its market: the GL parameters
-of its elasticity file for the base year, elas_2_1717defaulta (CAL: the copy of the installation's last baseline
-calibration, arm/trim_elas.gms l. 2185; K255), on the ex-post calibration point, Data_CAL at "BAS" (arm/load_cal.gms
+4 December 2026); 2017, the base year, as CAPRI's ex-post mode (%BAS% = %SIM%) calibrates its market: the GL b terms
+and starting commitments of the elasticity file the base year takes (tools/lib/_calibration.py: CAPRI's 2030
+calibration, elas_2_1730defaulta at CAL, the project lead's choice (b) of 4 December 2026, in place of the "1717" copy of
+the installation's last calibration, 2050's) on the ex-post calibration point, Data_CAL at "BAS" (arm/load_cal.gms
 l. 170-245: DATA(RMAll, COL_STORE, ROWS, "CAL") = DATA_CAL(..., "BAS") in the ex-post mode; read from
 data_market_1730defaulta, whose 91,002 "BAS" records equal those of the 1717 copy), written to capri_data/2017/market/.
-At that point the file's commitments do not reproduce CAPRI's human consumption (max_rel_err 1.3 to 74): CAPRI's
+At that point the file's commitments do not reproduce CAPRI's human consumption (max_rel_err up to 71): CAPRI's
 simulation re-fits them there at its start (arm/prep_market.gms l. 749, recalibrate_commitments.gms, m_trimGLCommits),
 as the model does (capri_mod/market/demand.py _gl_refit); the b terms are held.
 
@@ -48,7 +49,8 @@ _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to
 ROOT = Path(__file__).resolve().parents[2]
 #: per year: CAPRI's GL parameters (their calibration at "CAL"), the market data file and the column of the calibration
 #: point (the ex-post mode's is the base year's, Data_CAL "BAS")
-ELAS = {2030: EXPORTS / "elas_2_1730defaulta.csv", 2017: EXPORTS / "elas_2_1717defaulta.csv"}
+from _calibration import elas_file  # noqa: E402  (the calibration whose terms a year takes)
+ELAS = {y: EXPORTS / f"{elas_file(y)}.csv" for y in (2030, 2017)}
 DATA = EXPORTS / "data_market_1730defaulta.csv"
 DATA_COL = {2030: "CAL", 2017: "BAS"}
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))

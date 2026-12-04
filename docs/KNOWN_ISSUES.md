@@ -13,7 +13,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 
 | # | Issue | Status |
 |---|---|---|
-| [K253](#k253) | Files of the base year's folder built from CAPRI's 2030 run: 66 of 77 traced hold its numbers (the market's terms at CAPRI's 2030 calibration point, the mitigation options' and the N cascade's terms, NH3 factors, N deposition, histosols), not named with the year | narrowed (4 December 2026): declared (a projection to another year stops naming them, a base-year run says so in its log); the GL food demand's base-year counterpart built (CAPRI's ex-post form, 63 left); the other counterparts open |
+| [K253](#k253) | Files of the base year's folder built from CAPRI's 2030 run: 66 of 77 traced hold its numbers (the market's terms at CAPRI's 2030 calibration point, the mitigation options' and the N cascade's terms, NH3 factors, N deposition, histosols), not named with the year | narrowed (4 December 2026): declared (a projection to another year stops naming them, a base-year run says so in its log); the GL food demand, use components and seed crushing at the base year's point built (CAPRI's ex-post form; the base year's market terms from CAPRI's 2030 calibration, the project lead's choice (b)), 61 left |
 | [K13](#k13) | Farm-to-Fork milk price | narrowed (4 December 2026): on CAPRI star 3.0's own Green Deal step within 0.4 points (ckpt13); the gap to JRC121368 is another CAPRI version's |
 | [K79](#k79) | Member-state production that keeps moving between iterations | open (a comparison only): RO000000's soya in the carbon tax, a damped oscillation CAPRI's stop rule ends at iteration 12 (1.6%); its supply elasticity is CAPRI's (7.64 against CAPRI's 8.28, 3 December 2026), so CAPRI's behaviour; waiting for CAPRI's own tax run to compare |
 | [K92](#k92) | Farm-to-Fork changes furthest from JRC121368, besides the milk price | narrowed (4 December 2026): on CAPRI star 3.0's own Green Deal step the prices and herds within 0.7 points (ckpt13); the gap to JRC121368 is another CAPRI version's |
@@ -37,7 +37,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | # | Issue | Status |
 |---|---|---|
 | [K256](#k256) | Three builders did not reproduce their committed files (the builder audit of 4 December 2026): winter_cover_share.csv lacked the 250 NECR rows of build_cover_crops, pmp_capri_2030.csv and pmp_recipe_2030.csv the 119 NECR rows of build_pmp_capri_2030, and the recipe tables recipe_2017/2030_quad_techn differed from build_pmp_recipe's output in 872 cells | fixed (local, 4 December 2026): the five files rebuilt with their builders (the common rows of the PMP tables within 8.8e-11; pmp_recipe_2017.csv unchanged); the effect on the 20-unit Green Deal pair: the Green Deal within 8.5e-7 relative, the baseline within 8.7e-6 but two feed cells (PT180000's poultry FENE 8.8%, AT330000's FROO dual 1.2e-4) |
-| [K255](#k255) | The market supply elasticities named 1717 (CAPRI's copy of its last baseline calibration, the 2050 one on the project lead's installation) were read by the 2030 runs, where CAPRI's 2030 simulation reads elas_2_1730 | fixed (local, 4 December 2026): each run reads the elasticities of its year (sim_name): capri_supply_elas_market_<year>.csv, supply_elas_eu_<year>.csv, supply_elas_region_<year>.csv; the 2030 ones built from elas_2_1730defaulta on the raw set, the 2017 ones byte-identical under the year's name; the EU medians of 2030 differ from 2017's by 0.23% at the median, 3.3% at most (milk); the effect on the 20-unit Green Deal pair: the Green Deal within 8.5e-7 relative, the baseline within 8.7e-6 but two feed cells (PT180000's poultry FENE 8.8%, AT330000's FROO dual 1.2e-4) |
+| [K255](#k255) | The market supply elasticities named 1717 (CAPRI's copy of its last baseline calibration, the 2050 one on the project lead's installation) were read by the 2030 runs, where CAPRI's 2030 simulation reads elas_2_1730 | fixed (local, 4 December 2026): each run reads the elasticities of its year (sim_name): capri_supply_elas_market_<year>.csv, supply_elas_eu_<year>.csv, supply_elas_region_<year>.csv; the 2030 ones built from elas_2_1730defaulta on the raw set, the 2017 ones first byte-identical under the year's name, then (the project lead's choice (b), 22:22) from the 2030 calibration too (K253); the EU medians of 2030 differ from 2017's by 0.23% at the median, 3.3% at most (milk); the effect on the 20-unit Green Deal pair: the Green Deal within 8.5e-7 relative, the baseline within 8.7e-6 but two feed cells (PT180000's poultry FENE 8.8%, AT330000's FROO dual 1.2e-4) |
 | [K254](#k254) | The feed rations' share rules weighed the regions' rations by the herds looked up under the model's animal codes in CAPRI's herd table: the heifers, the laying hens and the poultry for fattening counted 0 in the fodder energy shares and the member states' dry matter | fixed (local, 4 December 2026): the herds of the supply base (loaders.load_regional_animal_numbers, through HERD_ALIASES); the effect on the 20-unit Green Deal pair: the Green Deal within 8.5e-7 relative, the baseline within 8.7e-6 but two feed cells (PT180000's poultry FENE 8.8%, AT330000's FROO dual 1.2e-4) |
 | [K252](#k252) | A run of the base year's data set (CAPRIModel.run without the projection, 2017) takes 41 inputs of the simulation year (2030): the market's EU split and balances, the fertiliser and NPK blocks, the manure pool, the catch-crop share, the CAP ceilings and premium splits, most environmental accounts | fixed (local, 4 December 2026): (a) the run's log says so; (c) a base-year run at projection.sim_year 2017 takes the base year's own 41 inputs (CAPRI's ex-post mode), checked before the run; the default stays 2030, whose six-unit Green Deal pair is unchanged at rtol 0; K253 still open |
 | [K29](#k29) | NL11 and NL13 meet the tiered N target only at corner solutions (Farm-to-Fork) | closed (4 December 2026): CAPRI's own mechanism on star 3.0 (NL11, NL13 set-aside as CAPRI's Green Deal step, ckpt12) |
@@ -4830,7 +4830,8 @@ of a calibration for 2050 and elas_2_1750's GL terms.
   anticipation in capri_mod/market/supply.py), which the 2030 runs read; CAPRI's 2030 simulation reads elas_2_1730's.
   The EU member states' 714 own-price entries: 0.24% apart at the median, 2.4% at the 90th percentile, 11.5% at most.
   The base-year inputs built from the same file (K252: the welfare terms' Hessians, the biofuel processing Hessian of
-  2017) take what CAPRI's ex-post simulation reads, so they stay.
+  2017; the crushing elasticities of 2017) took what CAPRI's ex-post simulation reads on that installation; by the
+  project lead's choice (b) (below) they take CAPRI's 2030 calibration's since 4 December 2026 22:22.
 - **Fix (4 December 2026, local):** each run reads the elasticities of its year (capri_mod.data.inputs.sim_name), listed
   with the year's inputs (sim_year_inputs.py SIM_YEAR_INPUTS and BASE_RUN_INPUTS, so a run without them stops naming
   them): supply/capri_supply_elas_market_<year>.csv (capri_pmp.LIVESTOCK_ELAS_FILE: the livestock elasticities, which
@@ -4843,6 +4844,11 @@ of a calibration for 2050 and elas_2_1750's GL terms.
   The EU medians of 2030 against 2017's: 0.23% apart at the median of the 34 commodities, 3.3% at most (MILK 0.574
   against 0.556), EGGS +2.2%, PORK -1.7%. The young animals' elasticities (capri_supply_elas_young_1720.csv, CAPRI's
   2020 member-state files) are unchanged: elas_2_1730 has none.
+- **The base year's (the project lead's choice (b), 4 December 2026 22:22; K253):** the 2017 files from CAPRI's 2030
+  calibration's p_elasSupp too (tools/lib/_calibration.py), not from the "1717" copy, whose year depends on the
+  installation's last calibration (2050's on the project lead's): capri_supply_elas_market_2017.csv and
+  supply_elas_eu_2017.csv now equal the 2030 ones, supply_elas_region_2017.csv is the 2030 calibration's weighted with
+  CAPRI's 2017 production. p_elasSupp.txt is no longer read.
 - **Effect (the three fixes together, K254-K256):** the 20-unit Green Deal pair of 97dbe31 against the renames' run (24 iterations both): the Green Deal's activities, production and prices within 1.2e-8, 1.3e-8 and 6.3e-7 relative, the regional activities, feed and environmental items within 3.4e-7, 8.4e-7 and 1.6e-7; the baseline's activities and production within 4.0e-8, the regional activities 1.6e-6, the environmental items 4.4e-6, the feed 8.7e-6 except two cells: PT180000's poultry FENE (0.00121 -> 0.00110 t per head, 8.8%) and AT330000's fodder dual of FROO (26.5006 -> 26.4975, 1.2e-4) (scratchpad fix254/effect.py; KB plans/year2040/k253/K253_PLAN_2026-12-04.md section 11). The full EU in the next cloud job's run.
 - **Status:** fixed (local, 4 December 2026)
 
@@ -4903,25 +4909,27 @@ solution), and the mitigation options' costs (CAPRI's 2030 prices and cost savin
   test_the_base_folders_files_of_capri_s_2030_run_stop_another_year. Not moved: each file moves to its year's folder,
   named with the year, when its counterpart of another year is built (KB plan section 2: about 750 references by
   name, done once per file with its counterpart).
-- **The GL food demand (4 December 2026, local; KB plans/year2040/k253/K253_PLAN_2026-12-04.md sections 7-10):** the
+- **The GL food demand (4 December 2026, local; KB plans/year2040/k253/K253_PLAN_2026-12-04.md sections 7-12):** the
   first of the market's 38. CAPRI's ex-post simulation keeps its elasticity file's GL b terms and re-fits the
   commitments at its point, DATA_CAL "BAS" (arm/load_cal.gms l. 170-245; arm/prep_market.gms l. 749,
   recalibrate_commitments.gms, m_trimGLCommits), which the model's DemandMixin._gl_refit ports. So
-  tools/build/build_gl_demand.py --year 2017 writes gl_demand_{goods,b,regions}_2017.csv in capri_data/2017/market (the
-  b terms and starting commitments of elas_2_1717defaulta at CAL, the point of data_market_1730defaulta at "BAS",
-  whose 91,002 records equal the 1717 copy's), and the 2030 files moved to baselines/capri_greendeal_ref/1730/market
-  as gl_demand_*_2030.csv (byte-identical); the market reads the run's year (sim_name), listed with the year's inputs
-  (out of BASE_FOLDER_OF_THE_YEAR: 63 left). welfare_base_<year>.csv reads the year's goods list (both builds
-  unchanged). Checked (scratchpad k253/glchk): at the 2017 point the re-fit reproduces CAPRI's human consumption in
-  all 80 behavioural regions within 2.0e-10 (the model's base use equals the file's use, k = 1); the commitments
-  move a lot (the largest relative move per region: median 11.9), the supernumerary income stays positive
-  everywhere, and the own-price elasticities at the point are a median -1.03 (5-95%: -3.29 to -0.24) against -0.50
-  for the 2030 terms at their own point. Because the 1717 file is the copy of the installation's last calibration
-  (2050's on the project lead's, K255), the base-year GL system is the 2050 calibration's b terms at 2017's prices and
-  income. With the 2030 calibration's b terms at the same point (what CAPRI's ex-post gives on an installation whose
-  last calibration was 2030): median -0.65 (5-95%: -1.88 to -0.21), commitments' moves median 5.95. Asked of the
-  project lead which of the two the base-year inputs take (the same choice for K252's welfare Hessians and K255's 2017
-  elasticities). The 2030 runs are unchanged (the same files under the year's name).
+  tools/build/build_gl_demand.py --year 2017 writes gl_demand_{goods,b,regions}_2017.csv in capri_data/2017/market,
+  and the 2030 files moved to baselines/capri_greendeal_ref/1730/market as gl_demand_*_2030.csv (byte-identical);
+  the market reads the run's year (sim_name), listed with the year's inputs. Which elasticity file: CAPRI's ex-post
+  reads the "1717" copy of the installation's last calibration, 2050's on the project lead's (K255); its b terms at
+  the 2017 point gave own-price elasticities of median -1.03 after the re-fit (5-95%: -3.29 to -0.24), the 2030
+  calibration's -0.65 (-1.88 to -0.21), the 2030 terms at their own point -0.50. The project lead's choice (b), 22:22:
+  the base year's market terms from CAPRI's 2030 calibration (tools/lib/_calibration.py), as CAPRI's ex-post gives
+  them on an installation whose last calibration was 2030; applied to every base-year input taken from an elasticity
+  file: the GL demand, the welfare base's NQ Hessians (welfare_base_2017.csv), the biofuel processing Hessian
+  (biofuel_market_2017.csv), the crushing elasticities (crushing_parameters_2017.csv) and the supply elasticities
+  (capri_supply_elas_market_2017.csv, supply_elas_eu_2017.csv, supply_elas_region_2017.csv; K255). Checked
+  (glchk.py, MarketModule at projection.sim_year 2017): the re-fit reproduces CAPRI's human consumption at the point
+  within 1.8e-11 in the 80 behavioural regions, the supernumerary income stays positive, the commitments' largest
+  relative move per region median 5.95. The 2030 runs are unchanged.
+- **Also at the base year's point (4 December 2026, local):** use_components and processing_seeds (Data_CAL "BAS" in
+  place of "CAL"; the 2030 files moved under the year's name, byte-identical but for use_components' row order, the
+  renamed codes sorted). 61 files left in BASE_FOLDER_OF_THE_YEAR.
 - **Left:** the market's other 35 (the NQ Hessians and constants of processing, dairy, the non-EU supply and feed, the
   feed bulks), the environmental 4 from CAPREG's 2017 results, the options' 22 at the base point (CAPRI's ini runs at
   2017 being in no file in hand), and the 2040 counterparts with Y2.

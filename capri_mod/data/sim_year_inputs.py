@@ -48,6 +48,8 @@ SIM_YEAR_INPUTS = (
     "market/gl_demand_b_{SIMY}.csv", "market/gl_demand_goods_{SIMY}.csv", "market/gl_demand_regions_{SIMY}.csv",
     "market/market_prod_grof_{SIMY}.csv", "market/raw_milk_prices_{SIMY}.csv", "market/rmssup_prod_trd_{SIMY}.csv",
     "market/supply_elas_eu_{SIMY}.csv", "market/supply_elas_region_{SIMY}.csv", "market/welfare_base_{SIMY}.csv",
+    "market/processing_seeds_{SIMY}.csv",
+    "market/use_components_{SIMY}.csv",
     # policy
     "policy/cap_ceilings_{SIMY}.csv", "policy/premium_output_shares_{SIMY}.csv",
     "policy/premium_scheme_shares_{SIMY}.csv",
@@ -95,6 +97,8 @@ BASE_RUN_INPUTS = (
     # the GL food demand of the year's elasticity file on the year's point (K253; the base year's: the ex-post point,
     # Data_CAL "BAS", its commitments re-fitted at the run's start as CAPRI's ex-post simulation does)
     "market/gl_demand_b_{SIMY}.csv", "market/gl_demand_goods_{SIMY}.csv", "market/gl_demand_regions_{SIMY}.csv",
+    "market/processing_seeds_{SIMY}.csv",
+    "market/use_components_{SIMY}.csv",
     "environment/crop_nut_need_mult_fact_{SIMY}.csv", "environment/manure_pool_market_{SIMY}.csv",
     "environment/manure_pool_calibration_{SIMY}.csv", "environment/fertiliser_substitution_{SIMY}.csv",
     "environment/fert_dist_priors_{SIMY}.csv", "environment/fert_dist_crop_groups_{SIMY}.csv",
@@ -159,8 +163,8 @@ BASE_FOLDER_OF_THE_YEAR = (
     "market/noneu_feed_base.csv", "market/noneu_feed_conv.csv", "market/noneu_feed_energy.csv",
     "market/noneu_feed_nq.csv", "market/noneu_feed_totals.csv", "market/noneu_land_market.csv",
     "market/noneu_land_mnl.csv", "market/noneu_market_prod.csv", "market/noneu_market_supply_nq.csv",
-    "market/processing_nq_base.csv", "market/processing_nq_hessian.csv", "market/processing_seeds.csv",
-    "market/processing_yields.csv", "market/sugar_processing.csv", "market/use_components.csv",
+    "market/processing_nq_base.csv", "market/processing_nq_hessian.csv",
+    "market/processing_yields.csv", "market/sugar_processing.csv",
     # supply
     "supply/cover_crops.csv", "supply/plant_protection_cost.csv",
 )

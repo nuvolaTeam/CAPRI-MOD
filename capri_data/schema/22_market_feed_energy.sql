@@ -111,7 +111,7 @@ CREATE TABLE supply_elas_eu_2017 (
     elasticity DOUBLE NOT NULL CHECK (elasticity > 0),
     member_states INTEGER NOT NULL CHECK (member_states BETWEEN 1 AND 26)
 );
-COMMENT ON TABLE supply_elas_eu_2017 IS 'the EU rows'' own-price supply elasticity for a base-year run: median of CAPRI''s p_elasSupp (CAL) of the 1717 copy (the copy of CAPRI''s last baseline calibration, which its ex-post run reads; KNOWN_ISSUES K255) over the model''s EU member states per market commodity (tools/build/build_capri_supply_elas_market.py)';
+COMMENT ON TABLE supply_elas_eu_2017 IS 'the EU rows'' own-price supply elasticity for a base-year run: median of CAPRI''s p_elasSupp (CAL) of the base year''s terms from CAPRI''s 2030 calibration elas_2_1730defaulta (tools/lib/_calibration.py: the project lead''s choice (b) of 4 December 2026, in place of the 1717 copy of the installation''s last calibration, 2050''s) (KNOWN_ISSUES K255) over the model''s EU member states per market commodity (tools/build/build_capri_supply_elas_market.py)';
 INSERT INTO value_units VALUES
   ('supply_elas_eu_2017', 'elasticity', 'U_Elasticity', 'capri', 'CAPRI''s p_elasSupp, own-price, median'),
   ('supply_elas_eu_2017', 'member_states', 'U_1unit', 'builder', 'how many member states have it (a count)');
