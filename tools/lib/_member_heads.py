@@ -12,7 +12,7 @@ level unit of the activity at 2030 (sim_ini_21730 DATA LEVL at Y, CAPRI's data o
 with STALL_share 1 for a model animal of one CAPRI activity (SCOW, PIGF, SOWS, HENS, POUF, SHGM, SHGF: no member
 profile). The herds are the model's (capri_mod/data/loaders.load_regional_animal_numbers: its animal names, HEIF as
 HFRS, and its units, poultry in thousand head where CAPRI's levels are in million, as capri_level_ratio.csv's 1000 for
-LAYS).
+HENS).
 
 Until 2 December 2026 the builders took CAPREG's 2017 HERD / LEVL (tools/build/build_supplement_effects.py
 capreg_herd_per_levl), 0.915-1.097 of the 2030 stall-years per animal produced in six regions: the activities' days per

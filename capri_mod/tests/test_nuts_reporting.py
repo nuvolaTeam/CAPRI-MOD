@@ -81,7 +81,7 @@ def test_extensive_totals_kept_and_one_to_one_equal(m, areas):
 
 def test_intensive_is_the_mapped_ratio(m, areas):
     yields = read_csv(SUPPLY / "yields.csv", index_col=0).loc[areas.index]
-    cols = [c for c in ("SWHE", "BARL", "CORN", "RAPE") if c in yields.columns and c in areas.columns]
+    cols = [c for c in ("SWHE", "BARL", "MAIZ", "RAPE") if c in yields.columns and c in areas.columns]
     y, a = yields[cols].reindex(areas.index), areas[cols]
     out = to_nuts2024(y, basis=a)
     prod = to_nuts2024(y * a)

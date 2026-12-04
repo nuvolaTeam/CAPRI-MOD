@@ -33,7 +33,7 @@ INSERT INTO value_units VALUES
 -- layout: wide
 CREATE TABLE supply_elasticities_regional (
     model_region VARCHAR NOT NULL REFERENCES regional_units (region),
-    crop VARCHAR NOT NULL CHECK (crop IN ('BARL', 'CORN', 'DWHE', 'MAIF', 'OATS', 'OCER', 'OFAR', 'POTA', 'PULS', 'RAPE',
+    crop VARCHAR NOT NULL CHECK (crop IN ('BARL', 'MAIZ', 'DWHE', 'MAIF', 'OATS', 'OCER', 'OFAR', 'POTA', 'PULS', 'RAPE',
                                           'RYEM', 'SOYA', 'SUGB', 'SUNF', 'SWHE')),
                                           -- model codes (OFAR the model's own since 7 November 2026)
     value DOUBLE CHECK (value > 0 AND value <= 8),     -- empty: PELA has none; <= 8: CAPRI's bound min(8, ...)
@@ -41,7 +41,7 @@ CREATE TABLE supply_elasticities_regional (
 );
 COMMENT ON TABLE supply_elasticities_regional IS 'CAPRI''s estimated own-price supply elasticities of 15 arable crops (dat/estnlp/results.gdx PELA, 2005 slice) per model region, above 4.5 bounded by CAPRI''s rule min(8, sqrt(e) + 4.5 - sqrt(4.5)) (impose_upper_bound_on_elasticity.gms; tools/build/build_supply_elasticities_regional.py)';
 INSERT INTO value_units SELECT 'supply_elasticities_regional', c, 'U_Elasticity', 'capri', 'CAPRI''s PELA (own-price elasticity of the activity''s level)'
-FROM (VALUES ('BARL'), ('CORN'), ('DWHE'), ('MAIF'), ('OATS'), ('OCER'), ('OFAR'), ('POTA'), ('PULS'), ('RAPE'), ('RYEM'),
+FROM (VALUES ('BARL'), ('MAIZ'), ('DWHE'), ('MAIF'), ('OATS'), ('OCER'), ('OFAR'), ('POTA'), ('PULS'), ('RAPE'), ('RYEM'),
              ('SOYA'), ('SUGB'), ('SUNF'), ('SWHE')) t(c);
 
 -- file: capri_data/2017/supply/pmp_own_price_elasticities.csv

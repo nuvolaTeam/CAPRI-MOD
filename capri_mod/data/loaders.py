@@ -197,9 +197,10 @@ HERD_ALIASES = {
         "HEIF": "HFRS",   # heifers
         # sheep and goats: CAPRI's SHGM (milk) and SHGF (fattening), split from the census SHGO
         # (tools/build/build_shg_split.py)
-        "HENS": "LAYS",   # laying hens
-        "POUL": "BROI",   # poultry -> broilers
-        # PIGS = breeding sows and PIGF = fattening pigs (tools/build_pig_split.py);
+        "POUL": "POUF",   # CAPRI's poultry herd -> poultry fattening (POUF; the model's BROI until 4 December 2026)
+        # the herd table's PIGS = breeding sows (the model's SOWS, its PIGS until 4 December 2026) and PIGF =
+        # fattening pigs (tools/build_pig_split.py); HENS the laying hens (the model's LAYS until then)
+        "PIGS": "SOWS",
         # COWS is an aggregate kept aside.
 }
 
@@ -214,7 +215,7 @@ def load_regional_animal_numbers(data_dir: Optional[Path] = None) -> pd.DataFram
     if data_dir and (resolve_data_file(data_dir, "animal_numbers.csv")).exists():
         df = read_input(resolve_data_file(data_dir, "animal_numbers.csv"), index_col=0)
         # CAPRI's herd data uses its own activity codes; the model's ANIMALS set
-        # uses aggregate names. Without this map, HFRS/SHGP/PIGF/LAYS/BROI (and BCOW, until
+        # uses aggregate names. Without this map, HFRS/SHGP/PIGF/HENS/POUF (and BCOW, until
         # the model took CAPRI's SCOW) silently reindex to zero in the supply base -- the same silent-drop
         # family as the MAIZ/CORN and grassland bugs -- which left livestock
         # activity levels near-zero and made regional livestock scenarios produce
@@ -250,7 +251,7 @@ GRAS_DRY_MATTER_SHARE = None
 #: per-head coefficient assuming thousands, so poultry manure, feed and
 #: emissions were understated a thousandfold. Converted once here, so all
 #: animal levels are in thousand head.
-POULTRY_MILLION_HEAD = ("LAYS", "BROI", "HENS", "POUL")
+POULTRY_MILLION_HEAD = ("HENS", "POUF", "POUL")   # the model's, and CAPRI's herd code POUL
 
 
 def _reconcile_poultry_units(herds: pd.DataFrame) -> pd.DataFrame:
@@ -345,7 +346,7 @@ def load_cap_premium(data_dir=None):
 
 def load_regional_producer_prices(data_dir=None):
     """CAPRI regional producer prices (DATA2 item MPRI, EUR/t): 2017/supply/producer_prices_regional.csv
-    (tools/build/build_model_premium_prices.py: CAPRI's TWIN column for WINE, a missing regional
+    (tools/build/build_model_premium_prices.py: CAPRI's columns, a missing regional
     price filled with the country's national price; until 31 October 2026 done here at run time from the CAPREG
     extracts in capri_data/sources).
 
@@ -478,7 +479,7 @@ def _pesticide_tables(t, m=None):
     technology): NoDamageFac}, "no_damage_yld": {(activity, technology): NoDamageYld, EUR per ha in CAPRI's money}}} of
     pesticide_par_2030.csv and pesticide_margins_2030.csv (region-indexed); None without the first. The files hold
     CAPRI's activity codes (tools/build/build_pesticide_calibration_2030.py); the tables take the model's
-    (definitions.CAPRI_TO_MODEL_ACTIVITY: MAIZ is CORN, TWIN is WINE), as the regional model's activities."""
+    (definitions.CAPRI_TO_MODEL_ACTIVITY; CAPRI's own codes since 4 December 2026), as the regional model's activities."""
     if t is None:
         return None
     from capri_mod.data.definitions import CAPRI_TO_MODEL_ACTIVITY as _c2m

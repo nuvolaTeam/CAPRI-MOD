@@ -3242,12 +3242,6 @@
      "basis": "CAPRI's LEVL of crop activities (CAPRIunits.gdx P_CAPRIunits: U_1000ha)"
     },
     {
-     "item": "CORN",
-     "unit": "U_1000ha",
-     "status": "capri",
-     "basis": "CAPRI's LEVL of crop activities (CAPRIunits.gdx P_CAPRIunits: U_1000ha)"
-    },
-    {
      "item": "DWHE",
      "unit": "U_1000ha",
      "status": "capri",
@@ -3279,6 +3273,12 @@
     },
     {
      "item": "MAIF",
+     "unit": "U_1000ha",
+     "status": "capri",
+     "basis": "CAPRI's LEVL of crop activities (CAPRIunits.gdx P_CAPRIunits: U_1000ha)"
+    },
+    {
+     "item": "MAIZ",
      "unit": "U_1000ha",
      "status": "capri",
      "basis": "CAPRI's LEVL of crop activities (CAPRIunits.gdx P_CAPRIunits: U_1000ha)"
@@ -3434,13 +3434,13 @@
      "basis": "CAPRI's LEVL of crop activities (CAPRIunits.gdx P_CAPRIunits: U_1000ha)"
     },
     {
-     "item": "VSET",
+     "item": "TWIN",
      "unit": "U_1000ha",
      "status": "capri",
      "basis": "CAPRI's LEVL of crop activities (CAPRIunits.gdx P_CAPRIunits: U_1000ha)"
     },
     {
-     "item": "WINE",
+     "item": "VSET",
      "unit": "U_1000ha",
      "status": "capri",
      "basis": "CAPRI's LEVL of crop activities (CAPRIunits.gdx P_CAPRIunits: U_1000ha)"
@@ -3455,7 +3455,7 @@
    "notes": [
     {
      "kind": "origin",
-     "note": "Crop areas (1000 ha) for the 221 regional units (6 in Norway), 34 crop columns, every cell CAPRI's 2017 LEVL from the res_17<MS> dumps through build_capri_base.CROP_MAP (OFOD = OFAR+ROOF, SETA = SETA+FALL, WINE = TWIN, TEXT one column). Read by the model (loaders.load_regional_base_areas -> data['areas']) and by eleven builders. Nothing else in the registry entry survives; see the builder docstring.",
+     "note": "Crop areas (1000 ha) for the 221 regional units (6 in Norway), 34 crop columns, every cell CAPRI's 2017 LEVL from the res_17<MS> dumps through build_capri_base.CROP_MAP (OFOD = OFAR+ROOF, SETA = SETA+FALL, WINE = TWIN, TEXT one column; the wine column TWIN since 4 December 2026). Read by the model (loaders.load_regional_base_areas -> data['areas']) and by eleven builders. Nothing else in the registry entry survives; see the builder docstring.",
      "evidence": "tools/build/build_capri_base.py:43-45 (one writer, every cell from the dumps), :82-101 (CROP_MAP), :233; capri_mod/data/loaders.py:134-143, :561; tools/pipeline/builders.json (writer build_capri_base); CSV: 221 rows x 34 cols, no NaN, no COTT/OFIB columns; AT110000 row sum 190.33 = res_17AT 'AT110000'.'UAAR'.'LEVL' 190.33",
      "checked": "2026-10-29"
     }
@@ -7496,12 +7496,6 @@
    ],
    "units": [
     {
-     "item": "BROI",
-     "unit": "U_ratio",
-     "status": "builder",
-     "basis": "the model's herd (1000 head; poultry converted from CAPRI's million) over CAPRI's LEVL in CAPRI's unit of the activity"
-    },
-    {
      "item": "BULF",
      "unit": "U_ratio",
      "status": "builder",
@@ -7520,13 +7514,13 @@
      "basis": "the model's herd (1000 head; poultry converted from CAPRI's million) over CAPRI's LEVL in CAPRI's unit of the activity"
     },
     {
-     "item": "HFRS",
+     "item": "HENS",
      "unit": "U_ratio",
      "status": "builder",
      "basis": "the model's herd (1000 head; poultry converted from CAPRI's million) over CAPRI's LEVL in CAPRI's unit of the activity"
     },
     {
-     "item": "LAYS",
+     "item": "HFRS",
      "unit": "U_ratio",
      "status": "builder",
      "basis": "the model's herd (1000 head; poultry converted from CAPRI's million) over CAPRI's LEVL in CAPRI's unit of the activity"
@@ -7538,7 +7532,7 @@
      "basis": "the model's herd (1000 head; poultry converted from CAPRI's million) over CAPRI's LEVL in CAPRI's unit of the activity"
     },
     {
-     "item": "PIGS",
+     "item": "POUF",
      "unit": "U_ratio",
      "status": "builder",
      "basis": "the model's herd (1000 head; poultry converted from CAPRI's million) over CAPRI's LEVL in CAPRI's unit of the activity"
@@ -7557,6 +7551,12 @@
     },
     {
      "item": "SHGM",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "the model's herd (1000 head; poultry converted from CAPRI's million) over CAPRI's LEVL in CAPRI's unit of the activity"
+    },
+    {
+     "item": "SOWS",
      "unit": "U_ratio",
      "status": "builder",
      "basis": "the model's herd (1000 head; poultry converted from CAPRI's million) over CAPRI's LEVL in CAPRI's unit of the activity"
@@ -28318,12 +28318,6 @@
    ],
    "units": [
     {
-     "item": "BROI",
-     "unit": "U_kgperhd",
-     "status": "builder",
-     "basis": "kg CH4 per head (the builder: CAPRI's kg CH4 per unit over the model's heads)"
-    },
-    {
      "item": "BULF",
      "unit": "U_kgperhd",
      "status": "builder",
@@ -28342,13 +28336,13 @@
      "basis": "kg CH4 per head (the builder: CAPRI's kg CH4 per unit over the model's heads)"
     },
     {
-     "item": "HFRS",
+     "item": "HENS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg CH4 per head (the builder: CAPRI's kg CH4 per unit over the model's heads)"
     },
     {
-     "item": "LAYS",
+     "item": "HFRS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg CH4 per head (the builder: CAPRI's kg CH4 per unit over the model's heads)"
@@ -28366,7 +28360,7 @@
      "basis": "kg CH4 per head (the builder: CAPRI's kg CH4 per unit over the model's heads)"
     },
     {
-     "item": "PIGS",
+     "item": "POUF",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg CH4 per head (the builder: CAPRI's kg CH4 per unit over the model's heads)"
@@ -28385,6 +28379,12 @@
     },
     {
      "item": "SHGM",
+     "unit": "U_kgperhd",
+     "status": "builder",
+     "basis": "kg CH4 per head (the builder: CAPRI's kg CH4 per unit over the model's heads)"
+    },
+    {
+     "item": "SOWS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg CH4 per head (the builder: CAPRI's kg CH4 per unit over the model's heads)"
@@ -28461,12 +28461,6 @@
    ],
    "units": [
     {
-     "item": "BROI",
-     "unit": "U_kgperhd",
-     "status": "builder",
-     "basis": "kg CH4 per head"
-    },
-    {
      "item": "BULF",
      "unit": "U_kgperhd",
      "status": "builder",
@@ -28485,13 +28479,13 @@
      "basis": "kg CH4 per head"
     },
     {
-     "item": "HFRS",
+     "item": "HENS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg CH4 per head"
     },
     {
-     "item": "LAYS",
+     "item": "HFRS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg CH4 per head"
@@ -28509,7 +28503,7 @@
      "basis": "kg CH4 per head"
     },
     {
-     "item": "PIGS",
+     "item": "POUF",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg CH4 per head"
@@ -28528,6 +28522,12 @@
     },
     {
      "item": "SHGM",
+     "unit": "U_kgperhd",
+     "status": "builder",
+     "basis": "kg CH4 per head"
+    },
+    {
+     "item": "SOWS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg CH4 per head"
@@ -28604,12 +28604,6 @@
    ],
    "units": [
     {
-     "item": "BROI",
-     "unit": "U_kgperhd",
-     "status": "builder",
-     "basis": "kg K2O per head (CAPRI's K item in K2O)"
-    },
-    {
      "item": "BULF",
      "unit": "U_kgperhd",
      "status": "builder",
@@ -28628,13 +28622,13 @@
      "basis": "kg K2O per head (CAPRI's K item in K2O)"
     },
     {
-     "item": "HFRS",
+     "item": "HENS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg K2O per head (CAPRI's K item in K2O)"
     },
     {
-     "item": "LAYS",
+     "item": "HFRS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg K2O per head (CAPRI's K item in K2O)"
@@ -28652,7 +28646,7 @@
      "basis": "kg K2O per head (CAPRI's K item in K2O)"
     },
     {
-     "item": "PIGS",
+     "item": "POUF",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg K2O per head (CAPRI's K item in K2O)"
@@ -28671,6 +28665,12 @@
     },
     {
      "item": "SHGM",
+     "unit": "U_kgperhd",
+     "status": "builder",
+     "basis": "kg K2O per head (CAPRI's K item in K2O)"
+    },
+    {
+     "item": "SOWS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg K2O per head (CAPRI's K item in K2O)"
@@ -28745,12 +28745,6 @@
    ],
    "units": [
     {
-     "item": "BROI",
-     "unit": "U_kgperhd",
-     "status": "builder",
-     "basis": "kg K2O per head (CAPRI's K item in K2O)"
-    },
-    {
      "item": "BULF",
      "unit": "U_kgperhd",
      "status": "builder",
@@ -28769,13 +28763,13 @@
      "basis": "kg K2O per head (CAPRI's K item in K2O)"
     },
     {
-     "item": "HFRS",
+     "item": "HENS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg K2O per head (CAPRI's K item in K2O)"
     },
     {
-     "item": "LAYS",
+     "item": "HFRS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg K2O per head (CAPRI's K item in K2O)"
@@ -28793,7 +28787,7 @@
      "basis": "kg K2O per head (CAPRI's K item in K2O)"
     },
     {
-     "item": "PIGS",
+     "item": "POUF",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg K2O per head (CAPRI's K item in K2O)"
@@ -28812,6 +28806,12 @@
     },
     {
      "item": "SHGM",
+     "unit": "U_kgperhd",
+     "status": "builder",
+     "basis": "kg K2O per head (CAPRI's K item in K2O)"
+    },
+    {
+     "item": "SOWS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg K2O per head (CAPRI's K item in K2O)"
@@ -28886,12 +28886,6 @@
    ],
    "units": [
     {
-     "item": "BROI",
-     "unit": "U_kgperhd",
-     "status": "builder",
-     "basis": "kg N per head"
-    },
-    {
      "item": "BULF",
      "unit": "U_kgperhd",
      "status": "builder",
@@ -28910,13 +28904,13 @@
      "basis": "kg N per head"
     },
     {
-     "item": "HFRS",
+     "item": "HENS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
     },
     {
-     "item": "LAYS",
+     "item": "HFRS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
@@ -28934,7 +28928,7 @@
      "basis": "kg N per head"
     },
     {
-     "item": "PIGS",
+     "item": "POUF",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
@@ -28953,6 +28947,12 @@
     },
     {
      "item": "SHGM",
+     "unit": "U_kgperhd",
+     "status": "builder",
+     "basis": "kg N per head"
+    },
+    {
+     "item": "SOWS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
@@ -29033,12 +29033,6 @@
    ],
    "units": [
     {
-     "item": "BROI",
-     "unit": "U_kgperhd",
-     "status": "builder",
-     "basis": "kg N per head"
-    },
-    {
      "item": "BULF",
      "unit": "U_kgperhd",
      "status": "builder",
@@ -29057,13 +29051,13 @@
      "basis": "kg N per head"
     },
     {
-     "item": "HFRS",
+     "item": "HENS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
     },
     {
-     "item": "LAYS",
+     "item": "HFRS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
@@ -29081,7 +29075,7 @@
      "basis": "kg N per head"
     },
     {
-     "item": "PIGS",
+     "item": "POUF",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
@@ -29100,6 +29094,12 @@
     },
     {
      "item": "SHGM",
+     "unit": "U_kgperhd",
+     "status": "builder",
+     "basis": "kg N per head"
+    },
+    {
+     "item": "SOWS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
@@ -29174,12 +29174,6 @@
    ],
    "units": [
     {
-     "item": "BROI",
-     "unit": "U_kgperhd",
-     "status": "builder",
-     "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
-    },
-    {
      "item": "BULF",
      "unit": "U_kgperhd",
      "status": "builder",
@@ -29198,13 +29192,13 @@
      "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
     },
     {
-     "item": "HFRS",
+     "item": "HENS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
     },
     {
-     "item": "LAYS",
+     "item": "HFRS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
@@ -29222,7 +29216,7 @@
      "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
     },
     {
-     "item": "PIGS",
+     "item": "POUF",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
@@ -29241,6 +29235,12 @@
     },
     {
      "item": "SHGM",
+     "unit": "U_kgperhd",
+     "status": "builder",
+     "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
+    },
+    {
+     "item": "SOWS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
@@ -29315,12 +29315,6 @@
    ],
    "units": [
     {
-     "item": "BROI",
-     "unit": "U_kgperhd",
-     "status": "builder",
-     "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
-    },
-    {
      "item": "BULF",
      "unit": "U_kgperhd",
      "status": "builder",
@@ -29339,13 +29333,13 @@
      "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
     },
     {
-     "item": "HFRS",
+     "item": "HENS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
     },
     {
-     "item": "LAYS",
+     "item": "HFRS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
@@ -29363,7 +29357,7 @@
      "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
     },
     {
-     "item": "PIGS",
+     "item": "POUF",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
@@ -29382,6 +29376,12 @@
     },
     {
      "item": "SHGM",
+     "unit": "U_kgperhd",
+     "status": "builder",
+     "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
+    },
+    {
+     "item": "SOWS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg P2O5 per head (CAPRI's P item in P2O5)"
@@ -29456,12 +29456,6 @@
    ],
    "units": [
     {
-     "item": "BROI",
-     "unit": "U_kgperhd",
-     "status": "builder",
-     "basis": "kg N per head"
-    },
-    {
      "item": "BULF",
      "unit": "U_kgperhd",
      "status": "builder",
@@ -29480,13 +29474,13 @@
      "basis": "kg N per head"
     },
     {
-     "item": "HFRS",
+     "item": "HENS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
     },
     {
-     "item": "LAYS",
+     "item": "HFRS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
@@ -29504,7 +29498,7 @@
      "basis": "kg N per head"
     },
     {
-     "item": "PIGS",
+     "item": "POUF",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
@@ -29523,6 +29517,12 @@
     },
     {
      "item": "SHGM",
+     "unit": "U_kgperhd",
+     "status": "builder",
+     "basis": "kg N per head"
+    },
+    {
+     "item": "SOWS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
@@ -29599,12 +29599,6 @@
    ],
    "units": [
     {
-     "item": "BROI",
-     "unit": "U_kgperhd",
-     "status": "builder",
-     "basis": "kg N per head"
-    },
-    {
      "item": "BULF",
      "unit": "U_kgperhd",
      "status": "builder",
@@ -29623,13 +29617,13 @@
      "basis": "kg N per head"
     },
     {
-     "item": "HFRS",
+     "item": "HENS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
     },
     {
-     "item": "LAYS",
+     "item": "HFRS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
@@ -29647,7 +29641,7 @@
      "basis": "kg N per head"
     },
     {
-     "item": "PIGS",
+     "item": "POUF",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
@@ -29666,6 +29660,12 @@
     },
     {
      "item": "SHGM",
+     "unit": "U_kgperhd",
+     "status": "builder",
+     "basis": "kg N per head"
+    },
+    {
+     "item": "SOWS",
      "unit": "U_kgperhd",
      "status": "builder",
      "basis": "kg N per head"
@@ -44479,7 +44479,7 @@
    "file": "capri_data/codes/model_codes_renamed.csv",
    "declared_in": "00_codes.sql",
    "layout": [],
-   "comment": "the model's codes renamed (the cattle aggregates under CAPRI's codes, 27 November 2026, register DEP-9), so the check tools and the results browser read a run written before a rename with the current codes (capri_mod/data/renamed_codes.py); a declared table",
+   "comment": "the model's codes renamed (the cattle aggregates under CAPRI's codes, 27 November 2026, register DEP-9; grain maize, wine, sows, laying hens and poultry fattening and the market's sugar, butter, skimmed milk powder, whey powder and poultry meat under CAPRI's codes, 4 December 2026), so the check tools and the results browser read a run written before a rename with the current codes (capri_mod/data/renamed_codes.py); a declared table",
    "columns": [
     {
      "name": "old",
@@ -44516,17 +44516,7 @@
     "old"
    ],
    "unique": [],
-   "foreign_keys": [
-    {
-     "columns": [
-      "new"
-     ],
-     "references": "model_activities",
-     "ref_columns": [
-      "code"
-     ]
-    }
-   ],
+   "foreign_keys": [],
    "checks": [
     "(unambiguous IN (0, 1))"
    ],
@@ -47108,7 +47098,7 @@
      "item": "x_capri",
      "unit": null,
      "status": "open",
-     "basis": "CAPRI's 2030 reference LEVL of the animal's CAPRI activities in CAPRI's unit of each: 1000 head (U_1000hd), poultry (LAYS, BROI) million head (U_Miohd); two units in one column"
+     "basis": "CAPRI's 2030 reference LEVL of the animal's CAPRI activities in CAPRI's unit of each: 1000 head (U_1000hd), poultry (HENS, POUF) million head (U_Miohd); two units in one column"
     }
    ],
    "provenance": {
@@ -47219,7 +47209,7 @@
      "item": "x_capri",
      "unit": null,
      "status": "open",
-     "basis": "CAPRI's 2030 reference LEVL of the animal's CAPRI activities in CAPRI's unit of each: 1000 head (U_1000hd), poultry (LAYS, BROI) million head (U_Miohd); two units in one column"
+     "basis": "CAPRI's 2030 reference LEVL of the animal's CAPRI activities in CAPRI's unit of each: 1000 head (U_1000hd), poultry (HENS, POUF) million head (U_Miohd); two units in one column"
     }
    ],
    "provenance": {
@@ -47521,7 +47511,7 @@
    "notes": [
     {
      "kind": "origin",
-     "note": "CAPRI's raw PELA own-price elasticities per CAPRI region (228 codes) and crop (15, CAPRI codes incl. MAIZ and OFAR), 2375 pairs. Values are from 2005 where PELA has one, and an earlier year for the rest per the builder. Read by the model as the lower-precedence PMP_CAPRI source of capri_pmp.build_elasticity_table, dampened on load and aliased MAIZ->CORN, OFAR->OFOD.",
+     "note": "CAPRI's raw PELA own-price elasticities per CAPRI region (228 codes) and crop (15, CAPRI codes incl. MAIZ and OFAR), 2375 pairs. Values are from 2005 where PELA has one, and an earlier year for the rest per the builder. Read by the model as the lower-precedence PMP_CAPRI source of capri_pmp.build_elasticity_table, dampened on load and aliased MAIZ->CORN (until 4 December 2026, when the model took CAPRI's MAIZ), OFAR->OFOD.",
      "evidence": "tools/build/build_pmp_own_price_elasticities.py:1-14, :33-49; capri_mod/supply/capri_pmp.py:127, :135, :180-205; CSV: 2375 rows, 228 regions, max 110.998 (DEB20000 OATS)",
      "checked": "2026-10-29"
     }
@@ -47745,7 +47735,7 @@
      "item": "x_capri",
      "unit": null,
      "status": "open",
-     "basis": "CAPRI's 2017 LEVL (res_17) of the animal's CAPRI activities in CAPRI's unit of each: 1000 head (U_1000hd), poultry (LAYS, BROI) million head (U_Miohd); two units in one column"
+     "basis": "CAPRI's 2017 LEVL (res_17) of the animal's CAPRI activities in CAPRI's unit of each: 1000 head (U_1000hd), poultry (HENS, POUF) million head (U_Miohd); two units in one column"
     }
    ],
    "provenance": {
@@ -47848,7 +47838,7 @@
      "item": "x_capri",
      "unit": null,
      "status": "open",
-     "basis": "CAPRI's 2017 LEVL (res_17) of the animal's CAPRI activities in CAPRI's unit of each: 1000 head (U_1000hd), poultry (LAYS, BROI) million head (U_Miohd); two units in one column"
+     "basis": "CAPRI's 2017 LEVL (res_17) of the animal's CAPRI activities in CAPRI's unit of each: 1000 head (U_1000hd), poultry (HENS, POUF) million head (U_Miohd); two units in one column"
     }
    ],
    "provenance": {
@@ -48076,7 +48066,7 @@
      "item": "x_capri",
      "unit": null,
      "status": "open",
-     "basis": "CAPRI's 2030 reference LEVL of the animal's CAPRI activities in CAPRI's unit of each: 1000 head (U_1000hd), poultry (LAYS, BROI) million head (U_Miohd); two units in one column"
+     "basis": "CAPRI's 2030 reference LEVL of the animal's CAPRI activities in CAPRI's unit of each: 1000 head (U_1000hd), poultry (HENS, POUF) million head (U_Miohd); two units in one column"
     }
    ],
    "provenance": {
@@ -48179,7 +48169,7 @@
      "item": "x_capri",
      "unit": null,
      "status": "open",
-     "basis": "CAPRI's 2030 reference LEVL of the animal's CAPRI activities in CAPRI's unit of each: 1000 head (U_1000hd), poultry (LAYS, BROI) million head (U_Miohd); two units in one column"
+     "basis": "CAPRI's 2030 reference LEVL of the animal's CAPRI activities in CAPRI's unit of each: 1000 head (U_1000hd), poultry (HENS, POUF) million head (U_Miohd); two units in one column"
     }
    ],
    "provenance": {
@@ -52197,12 +52187,6 @@
      "basis": "revenue over production of CAPRI's YILD x MPRI (build_crop_economics_2017.py: EUR/t)"
     },
     {
-     "item": "CORN",
-     "unit": "U_EuPerTon",
-     "status": "builder",
-     "basis": "revenue over production of CAPRI's YILD x MPRI (build_crop_economics_2017.py: EUR/t)"
-    },
-    {
      "item": "DWHE",
      "unit": "U_EuPerTon",
      "status": "builder",
@@ -52228,6 +52212,12 @@
     },
     {
      "item": "MAIF",
+     "unit": "U_EuPerTon",
+     "status": "builder",
+     "basis": "revenue over production of CAPRI's YILD x MPRI (build_crop_economics_2017.py: EUR/t)"
+    },
+    {
+     "item": "MAIZ",
      "unit": "U_EuPerTon",
      "status": "builder",
      "basis": "revenue over production of CAPRI's YILD x MPRI (build_crop_economics_2017.py: EUR/t)"
@@ -52377,16 +52367,16 @@
      "basis": "revenue over production of CAPRI's YILD x MPRI (build_crop_economics_2017.py: EUR/t)"
     },
     {
+     "item": "TWIN",
+     "unit": "U_EuPerTon",
+     "status": "builder",
+     "basis": "revenue over production of CAPRI's YILD x MPRI (build_crop_economics_2017.py: EUR/t)"
+    },
+    {
      "item": "VSET",
      "unit": "U_EuPerTon",
      "status": "builder",
      "basis": "0 by convention (producer_prices_no_builder.parquet)"
-    },
-    {
-     "item": "WINE",
-     "unit": "U_EuPerTon",
-     "status": "builder",
-     "basis": "revenue over production of CAPRI's YILD x MPRI (build_crop_economics_2017.py: EUR/t)"
     }
    ],
    "provenance": {
@@ -55403,7 +55393,7 @@
    "file": "capri_data/sources/intermediate/capreg/capreg_activity_levels.parquet",
    "declared_in": "30_sources.sql",
    "layout": [],
-   "comment": "CAPRI's activity levels LEVL per regional unit (rows) and activity (columns), land categories excluded, from the CAPREG DATA2_<CC>.txt dumps, year column Y; MAIZ renamed CORN (tools/build/extract_remaining_nine.py).",
+   "comment": "CAPRI's activity levels LEVL per regional unit (rows) and activity (columns), land categories excluded, from the CAPREG DATA2_<CC>.txt dumps, year column Y; MAIZ under CAPRI's code since 4 December 2026, renamed CORN before (tools/build/extract_remaining_nine.py).",
    "columns": [
     {
      "name": "model_region",
@@ -55547,11 +55537,6 @@
     },
     {
      "name": "CITR",
-     "type": "DOUBLE",
-     "not_null": false
-    },
-    {
-     "name": "CORN",
      "type": "DOUBLE",
      "not_null": false
     },
@@ -55782,6 +55767,11 @@
     },
     {
      "name": "MAIF",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "MAIZ",
      "type": "DOUBLE",
      "not_null": false
     },
@@ -56252,12 +56242,6 @@
      "basis": "capreg_activity_levels.CITR: unit to be established"
     },
     {
-     "item": "CORN",
-     "unit": null,
-     "status": "open",
-     "basis": "capreg_activity_levels.CORN: unit to be established"
-    },
-    {
      "item": "CROP",
      "unit": null,
      "status": "open",
@@ -56532,6 +56516,12 @@
      "unit": null,
      "status": "open",
      "basis": "capreg_activity_levels.MAIF: unit to be established"
+    },
+    {
+     "item": "MAIZ",
+     "unit": null,
+     "status": "open",
+     "basis": "capreg_activity_levels.MAIZ: unit to be established"
     },
     {
      "item": "NURS",
@@ -56963,7 +56953,7 @@
    "file": "capri_data/sources/intermediate/capreg/capreg_cap_premium.parquet",
    "declared_in": "30_sources.sql",
    "layout": [],
-   "comment": "CAPRI's premium PRME per regional unit (rows) and activity (columns), per ha or per head, from the CAPREG DATA2_<CC>.txt dumps, year column Y; MAIZ renamed CORN (tools/build/extract_remaining_nine.py).",
+   "comment": "CAPRI's premium PRME per regional unit (rows) and activity (columns), per ha or per head, from the CAPREG DATA2_<CC>.txt dumps, year column Y; MAIZ under CAPRI's code since 4 December 2026, renamed CORN before (tools/build/extract_remaining_nine.py).",
    "columns": [
     {
      "name": "model_region",
@@ -57056,11 +57046,6 @@
      "not_null": false
     },
     {
-     "name": "CORN",
-     "type": "DOUBLE",
-     "not_null": false
-    },
-    {
      "name": "DCOH",
      "type": "DOUBLE",
      "not_null": false
@@ -57137,6 +57122,11 @@
     },
     {
      "name": "MAIF",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "MAIZ",
      "type": "DOUBLE",
      "not_null": false
     },
@@ -57456,12 +57446,6 @@
      "basis": "capreg_cap_premium.CITR: unit to be established"
     },
     {
-     "item": "CORN",
-     "unit": null,
-     "status": "open",
-     "basis": "capreg_cap_premium.CORN: unit to be established"
-    },
-    {
      "item": "DCOH",
      "unit": null,
      "status": "open",
@@ -57556,6 +57540,12 @@
      "unit": null,
      "status": "open",
      "basis": "capreg_cap_premium.MAIF: unit to be established"
+    },
+    {
+     "item": "MAIZ",
+     "unit": null,
+     "status": "open",
+     "basis": "capreg_cap_premium.MAIZ: unit to be established"
     },
     {
      "item": "MODU",
@@ -57995,7 +57985,7 @@
    "file": "capri_data/sources/intermediate/capreg/capreg_national_prices.parquet",
    "declared_in": "30_sources.sql",
    "layout": [],
-   "comment": "CAPRI's producer price MPRI of the national row <MS>000000 per country (two-letter code) and activity, from the 2017 dumps res_17<MS>.txt, column Y, under CAPRI's code and also the model's where it differs (CORN = MAIZ) (tools/build/build_capreg_national_prices.py).",
+   "comment": "CAPRI's producer price MPRI of the national row <MS>000000 per country (two-letter code) and activity, from the 2017 dumps res_17<MS>.txt, column Y, under CAPRI's code and also the model's where it differs (none since 4 December 2026, when the model took CAPRI's MAIZ and TWIN; CORN = MAIZ and WINE = TWIN before) (tools/build/build_capreg_national_prices.py).",
    "columns": [
     {
      "name": "capri_country",
@@ -58079,11 +58069,6 @@
     },
     {
      "name": "CITR",
-     "type": "DOUBLE",
-     "not_null": false
-    },
-    {
-     "name": "CORN",
      "type": "DOUBLE",
      "not_null": false
     },
@@ -58361,11 +58346,6 @@
      "name": "UAAR",
      "type": "DOUBLE",
      "not_null": true
-    },
-    {
-     "name": "WINE",
-     "type": "DOUBLE",
-     "not_null": false
     }
    ],
    "primary_key": [
@@ -58470,12 +58450,6 @@
      "unit": null,
      "status": "open",
      "basis": "capreg_national_prices.CITR: unit to be established"
-    },
-    {
-     "item": "CORN",
-     "unit": null,
-     "status": "open",
-     "basis": "capreg_national_prices.CORN: unit to be established"
     },
     {
      "item": "DCOH",
@@ -58806,12 +58780,6 @@
      "unit": null,
      "status": "open",
      "basis": "capreg_national_prices.UAAR: unit to be established"
-    },
-    {
-     "item": "WINE",
-     "unit": null,
-     "status": "open",
-     "basis": "capreg_national_prices.WINE: unit to be established"
     }
    ],
    "provenance": {
@@ -58981,11 +58949,6 @@
      "not_null": false
     },
     {
-     "name": "CORN",
-     "type": "DOUBLE",
-     "not_null": false
-    },
-    {
      "name": "DCOH",
      "type": "DOUBLE",
      "not_null": true
@@ -59057,6 +59020,11 @@
     },
     {
      "name": "MAIF",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "MAIZ",
      "type": "DOUBLE",
      "not_null": false
     },
@@ -59254,11 +59222,6 @@
      "name": "UAAR",
      "type": "DOUBLE",
      "not_null": true
-    },
-    {
-     "name": "WINE",
-     "type": "DOUBLE",
-     "not_null": false
     }
    ],
    "primary_key": [
@@ -59365,12 +59328,6 @@
      "basis": "capreg_producer_prices.CITR: unit to be established"
     },
     {
-     "item": "CORN",
-     "unit": null,
-     "status": "open",
-     "basis": "capreg_producer_prices.CORN: unit to be established"
-    },
-    {
      "item": "DCOH",
      "unit": null,
      "status": "open",
@@ -59459,6 +59416,12 @@
      "unit": null,
      "status": "open",
      "basis": "capreg_producer_prices.MAIF: unit to be established"
+    },
+    {
+     "item": "MAIZ",
+     "unit": null,
+     "status": "open",
+     "basis": "capreg_producer_prices.MAIZ: unit to be established"
     },
     {
      "item": "NURS",
@@ -59693,12 +59656,6 @@
      "unit": null,
      "status": "open",
      "basis": "capreg_producer_prices.UAAR: unit to be established"
-    },
-    {
-     "item": "WINE",
-     "unit": null,
-     "status": "open",
-     "basis": "capreg_producer_prices.WINE: unit to be established"
     }
    ],
    "provenance": {
@@ -59722,7 +59679,7 @@
    "file": "capri_data/sources/intermediate/capreg/capreg_producer_prices_extract.parquet",
    "declared_in": "30_sources.sql",
    "layout": [],
-   "comment": "CAPRI's regional producer price MPRI (EUR/t per the builder) per regional unit (rows) and activity (columns), from the CAPREG DATA2_<CC>.txt dumps; MAIZ renamed CORN (tools/build/extract_all_from_data2.py).",
+   "comment": "CAPRI's regional producer price MPRI (EUR/t per the builder) per regional unit (rows) and activity (columns), from the CAPREG DATA2_<CC>.txt dumps; MAIZ under CAPRI's code since 4 December 2026, renamed CORN before (tools/build/extract_all_from_data2.py).",
    "columns": [
     {
      "name": "model_region",
@@ -59810,11 +59767,6 @@
      "not_null": false
     },
     {
-     "name": "CORN",
-     "type": "DOUBLE",
-     "not_null": false
-    },
-    {
      "name": "DCOH",
      "type": "DOUBLE",
      "not_null": true
@@ -59886,6 +59838,11 @@
     },
     {
      "name": "MAIF",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "MAIZ",
      "type": "DOUBLE",
      "not_null": false
     },
@@ -60189,12 +60146,6 @@
      "basis": "capreg_producer_prices_extract.CITR: unit to be established"
     },
     {
-     "item": "CORN",
-     "unit": null,
-     "status": "open",
-     "basis": "capreg_producer_prices_extract.CORN: unit to be established"
-    },
-    {
      "item": "DCOH",
      "unit": null,
      "status": "open",
@@ -60283,6 +60234,12 @@
      "unit": null,
      "status": "open",
      "basis": "capreg_producer_prices_extract.MAIF: unit to be established"
+    },
+    {
+     "item": "MAIZ",
+     "unit": null,
+     "status": "open",
+     "basis": "capreg_producer_prices_extract.MAIZ: unit to be established"
     },
     {
      "item": "NURS",
@@ -66534,7 +66491,7 @@
    "file": "capri_data/sources/intermediate/estnlp/pela_own_price.parquet",
    "declared_in": "30_sources.sql",
    "layout": [],
-   "comment": "CAPRI's estimated own-price supply elasticities PELA(region, crop, crop, '2005') from dat/estnlp/results.gdx, per regional unit (rows) and crop (columns); MAIZ renamed CORN (tools/build/ingest_pela_gtap.py).",
+   "comment": "CAPRI's estimated own-price supply elasticities PELA(region, crop, crop, '2005') from dat/estnlp/results.gdx, per regional unit (rows) and crop (columns); MAIZ under CAPRI's code since 4 December 2026, renamed CORN before (tools/build/ingest_pela_gtap.py).",
    "columns": [
     {
      "name": "model_region",
@@ -66547,17 +66504,17 @@
      "not_null": false
     },
     {
-     "name": "CORN",
-     "type": "DOUBLE",
-     "not_null": false
-    },
-    {
      "name": "DWHE",
      "type": "DOUBLE",
      "not_null": false
     },
     {
      "name": "MAIF",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "MAIZ",
      "type": "DOUBLE",
      "not_null": false
     },
@@ -66631,12 +66588,6 @@
      "basis": "pela_own_price.BARL: unit to be established"
     },
     {
-     "item": "CORN",
-     "unit": null,
-     "status": "open",
-     "basis": "pela_own_price.CORN: unit to be established"
-    },
-    {
      "item": "DWHE",
      "unit": null,
      "status": "open",
@@ -66647,6 +66598,12 @@
      "unit": null,
      "status": "open",
      "basis": "pela_own_price.MAIF: unit to be established"
+    },
+    {
+     "item": "MAIZ",
+     "unit": null,
+     "status": "open",
+     "basis": "pela_own_price.MAIZ: unit to be established"
     },
     {
      "item": "OATS",
@@ -67342,7 +67299,7 @@
    "file": "capri_data/sources/intermediate/capreg/pmp_quad_techn.parquet",
    "declared_in": "30_sources.sql",
    "layout": [],
-   "comment": "CAPRI's 2017 own-activity PMP diagonal p_pmpQuadTechn(region, activity, T1, T1) (T.T for animals) per regional unit and activity, from the quadTechn_<CC>.txt dumps of pmppar_17*.gdx; MAIZ renamed CORN (tools/build/ingest_pmp_terms.py).",
+   "comment": "CAPRI's 2017 own-activity PMP diagonal p_pmpQuadTechn(region, activity, T1, T1) (T.T for animals) per regional unit and activity, from the quadTechn_<CC>.txt dumps of pmppar_17*.gdx; MAIZ under CAPRI's code since 4 December 2026, renamed CORN before (tools/build/ingest_pmp_terms.py).",
    "columns": [
     {
      "name": "model_region",
@@ -67384,7 +67341,7 @@
    "notes": [
     {
      "kind": "origin",
-     "note": "CAPRI's 2017 p_pmpQuadTechn own-activity diagonal (quadTechn_*.txt). The regex accepts both T1.T1 (crops) and T.T (livestock) tags; MAIZ is renamed CORN. 10889 rows, 221 regional units, 56 activities, 19 of them animal activities incl. OANI. Not read by the model: inputs of build_cattle_intensity, build_dairy_intensity and build_grass_intensity, tools/check/pmp_recipe_check.py and one test. The default PMP uses CAPRI's exported 2030 terms (sources/baseline_pmp/pmp_quad_techn_2030.parquet).",
+     "note": "CAPRI's 2017 p_pmpQuadTechn own-activity diagonal (quadTechn_*.txt). The regex accepts both T1.T1 (crops) and T.T (livestock) tags; MAIZ was renamed CORN until 4 December 2026 (CAPRI's MAIZ kept since). 10889 rows, 221 regional units, 56 activities, 19 of them animal activities incl. OANI. Not read by the model: inputs of build_cattle_intensity, build_dairy_intensity and build_grass_intensity, tools/check/pmp_recipe_check.py and one test. The default PMP uses CAPRI's exported 2030 terms (sources/baseline_pmp/pmp_quad_techn_2030.parquet).",
      "evidence": "tools/build/ingest_pmp_terms.py:33-34, :52-80; tools/build/build_cattle_intensity.py:40; tools/build/build_dairy_intensity.py:37; tools/build/build_grass_intensity.py:35; tools/check/pmp_recipe_check.py:77; capri_mod/tests/test_capri.py:3705; capri_mod/settings/defaults.toml:102; CSV: 10889 x 3, 221 regions, 56 activities",
      "checked": "2026-10-29"
     }
@@ -68891,7 +68848,7 @@
      "not_null": false
     },
     {
-     "name": "CORN",
+     "name": "MAIZ",
      "type": "DOUBLE",
      "not_null": false
     },
@@ -68991,7 +68948,7 @@
      "not_null": false
     },
     {
-     "name": "WINE",
+     "name": "TWIN",
      "type": "DOUBLE",
      "not_null": false
     },
@@ -69254,11 +69211,6 @@
      "name": "SOWS",
      "type": "DOUBLE",
      "not_null": false
-    },
-    {
-     "name": "TWIN",
-     "type": "DOUBLE",
-     "not_null": false
     }
    ],
    "primary_key": [
@@ -69369,12 +69321,6 @@
      "unit": null,
      "status": "open",
      "basis": "cap_premium_activity.CITR: unit to be established (per ha for crops, per head for animals)"
-    },
-    {
-     "item": "CORN",
-     "unit": null,
-     "status": "open",
-     "basis": "cap_premium_activity.CORN: unit to be established (per ha for crops, per head for animals)"
     },
     {
      "item": "DCOH",
@@ -69489,6 +69435,12 @@
      "unit": null,
      "status": "open",
      "basis": "cap_premium_activity.MAIF: unit to be established (per ha for crops, per head for animals)"
+    },
+    {
+     "item": "MAIZ",
+     "unit": null,
+     "status": "open",
+     "basis": "cap_premium_activity.MAIZ: unit to be established (per ha for crops, per head for animals)"
     },
     {
      "item": "MODU",
@@ -69735,12 +69687,6 @@
      "unit": null,
      "status": "open",
      "basis": "cap_premium_activity.VSET: unit to be established (per ha for crops, per head for animals)"
-    },
-    {
-     "item": "WINE",
-     "unit": null,
-     "status": "open",
-     "basis": "cap_premium_activity.WINE: unit to be established (per ha for crops, per head for animals)"
     }
    ],
    "provenance": {
@@ -70872,7 +70818,7 @@
      "not_null": true
     },
     {
-     "name": "CORN",
+     "name": "MAIZ",
      "type": "DOUBLE",
      "not_null": true
     },
@@ -70972,7 +70918,7 @@
      "not_null": true
     },
     {
-     "name": "WINE",
+     "name": "TWIN",
      "type": "DOUBLE",
      "not_null": true
     },
@@ -71058,12 +71004,6 @@
      "basis": "crop_premium.CITR: unit to be established"
     },
     {
-     "item": "CORN",
-     "unit": null,
-     "status": "open",
-     "basis": "crop_premium.CORN: unit to be established"
-    },
-    {
      "item": "DWHE",
      "unit": null,
      "status": "open",
@@ -71098,6 +71038,12 @@
      "unit": null,
      "status": "open",
      "basis": "crop_premium.MAIF: unit to be established"
+    },
+    {
+     "item": "MAIZ",
+     "unit": null,
+     "status": "open",
+     "basis": "crop_premium.MAIZ: unit to be established"
     },
     {
      "item": "NURS",
@@ -71250,16 +71196,16 @@
      "basis": "crop_premium.TOMA: unit to be established"
     },
     {
+     "item": "TWIN",
+     "unit": null,
+     "status": "open",
+     "basis": "crop_premium.TWIN: unit to be established"
+    },
+    {
      "item": "VSET",
      "unit": null,
      "status": "open",
      "basis": "crop_premium.VSET: unit to be established"
-    },
-    {
-     "item": "WINE",
-     "unit": null,
-     "status": "open",
-     "basis": "crop_premium.WINE: unit to be established"
     }
    ],
    "provenance": {
@@ -72536,12 +72482,6 @@
    "checks": [],
    "units": [
     {
-     "item": "BROI",
-     "unit": null,
-     "status": "open",
-     "basis": "livestock_cost_coef: variable cost per model head"
-    },
-    {
      "item": "BULF",
      "unit": null,
      "status": "open",
@@ -72560,13 +72500,13 @@
      "basis": "livestock_cost_coef: variable cost per model head"
     },
     {
-     "item": "HFRS",
+     "item": "HENS",
      "unit": null,
      "status": "open",
      "basis": "livestock_cost_coef: variable cost per model head"
     },
     {
-     "item": "LAYS",
+     "item": "HFRS",
      "unit": null,
      "status": "open",
      "basis": "livestock_cost_coef: variable cost per model head"
@@ -72578,7 +72518,7 @@
      "basis": "livestock_cost_coef: variable cost per model head"
     },
     {
-     "item": "PIGS",
+     "item": "POUF",
      "unit": null,
      "status": "open",
      "basis": "livestock_cost_coef: variable cost per model head"
@@ -72597,6 +72537,12 @@
     },
     {
      "item": "SHGM",
+     "unit": null,
+     "status": "open",
+     "basis": "livestock_cost_coef: variable cost per model head"
+    },
+    {
+     "item": "SOWS",
      "unit": null,
      "status": "open",
      "basis": "livestock_cost_coef: variable cost per model head"
@@ -72833,12 +72779,6 @@
    "checks": [],
    "units": [
     {
-     "item": "BROI.POUM",
-     "unit": null,
-     "status": "open",
-     "basis": "livestock_output_by_product_coef: output per model head by CAPRI product (columns ACT.PRODUCT)"
-    },
-    {
      "item": "BULF.BEEF",
      "unit": null,
      "status": "open",
@@ -72863,19 +72803,19 @@
      "basis": "livestock_output_by_product_coef: output per model head by CAPRI product (columns ACT.PRODUCT)"
     },
     {
+     "item": "HENS.EGGS",
+     "unit": null,
+     "status": "open",
+     "basis": "livestock_output_by_product_coef: output per model head by CAPRI product (columns ACT.PRODUCT)"
+    },
+    {
+     "item": "HENS.POUM",
+     "unit": null,
+     "status": "open",
+     "basis": "livestock_output_by_product_coef: output per model head by CAPRI product (columns ACT.PRODUCT)"
+    },
+    {
      "item": "HFRS.BEEF",
-     "unit": null,
-     "status": "open",
-     "basis": "livestock_output_by_product_coef: output per model head by CAPRI product (columns ACT.PRODUCT)"
-    },
-    {
-     "item": "LAYS.EGGS",
-     "unit": null,
-     "status": "open",
-     "basis": "livestock_output_by_product_coef: output per model head by CAPRI product (columns ACT.PRODUCT)"
-    },
-    {
-     "item": "LAYS.POUM",
      "unit": null,
      "status": "open",
      "basis": "livestock_output_by_product_coef: output per model head by CAPRI product (columns ACT.PRODUCT)"
@@ -72887,7 +72827,7 @@
      "basis": "livestock_output_by_product_coef: output per model head by CAPRI product (columns ACT.PRODUCT)"
     },
     {
-     "item": "PIGS.PORK",
+     "item": "POUF.POUM",
      "unit": null,
      "status": "open",
      "basis": "livestock_output_by_product_coef: output per model head by CAPRI product (columns ACT.PRODUCT)"
@@ -72912,6 +72852,12 @@
     },
     {
      "item": "SHGM.SGMT",
+     "unit": null,
+     "status": "open",
+     "basis": "livestock_output_by_product_coef: output per model head by CAPRI product (columns ACT.PRODUCT)"
+    },
+    {
+     "item": "SOWS.PORK",
      "unit": null,
      "status": "open",
      "basis": "livestock_output_by_product_coef: output per model head by CAPRI product (columns ACT.PRODUCT)"
@@ -72984,12 +72930,6 @@
    "checks": [],
    "units": [
     {
-     "item": "BROI.POUM",
-     "unit": "U_TonPerHd",
-     "status": "builder",
-     "basis": "CAPRI's 2030 production over the model's 2030 heads (kt per 1000 head, t per head)"
-    },
-    {
      "item": "BULF.BEEF",
      "unit": "U_TonPerHd",
      "status": "builder",
@@ -73014,19 +72954,19 @@
      "basis": "CAPRI's 2030 production over the model's 2030 heads (kt per 1000 head, t per head)"
     },
     {
+     "item": "HENS.EGGS",
+     "unit": "U_TonPerHd",
+     "status": "builder",
+     "basis": "CAPRI's 2030 production over the model's 2030 heads (kt per 1000 head, t per head)"
+    },
+    {
+     "item": "HENS.POUM",
+     "unit": "U_TonPerHd",
+     "status": "builder",
+     "basis": "CAPRI's 2030 production over the model's 2030 heads (kt per 1000 head, t per head)"
+    },
+    {
      "item": "HFRS.BEEF",
-     "unit": "U_TonPerHd",
-     "status": "builder",
-     "basis": "CAPRI's 2030 production over the model's 2030 heads (kt per 1000 head, t per head)"
-    },
-    {
-     "item": "LAYS.EGGS",
-     "unit": "U_TonPerHd",
-     "status": "builder",
-     "basis": "CAPRI's 2030 production over the model's 2030 heads (kt per 1000 head, t per head)"
-    },
-    {
-     "item": "LAYS.POUM",
      "unit": "U_TonPerHd",
      "status": "builder",
      "basis": "CAPRI's 2030 production over the model's 2030 heads (kt per 1000 head, t per head)"
@@ -73038,7 +72978,7 @@
      "basis": "CAPRI's 2030 production over the model's 2030 heads (kt per 1000 head, t per head)"
     },
     {
-     "item": "PIGS.PORK",
+     "item": "POUF.POUM",
      "unit": "U_TonPerHd",
      "status": "builder",
      "basis": "CAPRI's 2030 production over the model's 2030 heads (kt per 1000 head, t per head)"
@@ -73063,6 +73003,12 @@
     },
     {
      "item": "SHGM.SGMT",
+     "unit": "U_TonPerHd",
+     "status": "builder",
+     "basis": "CAPRI's 2030 production over the model's 2030 heads (kt per 1000 head, t per head)"
+    },
+    {
+     "item": "SOWS.PORK",
      "unit": "U_TonPerHd",
      "status": "builder",
      "basis": "CAPRI's 2030 production over the model's 2030 heads (kt per 1000 head, t per head)"
@@ -73139,12 +73085,6 @@
    "checks": [],
    "units": [
     {
-     "item": "BROI",
-     "unit": null,
-     "status": "open",
-     "basis": "livestock_output_coef: main output per model head"
-    },
-    {
      "item": "BULF",
      "unit": null,
      "status": "open",
@@ -73163,13 +73103,13 @@
      "basis": "livestock_output_coef: main output per model head"
     },
     {
-     "item": "HFRS",
+     "item": "HENS",
      "unit": null,
      "status": "open",
      "basis": "livestock_output_coef: main output per model head"
     },
     {
-     "item": "LAYS",
+     "item": "HFRS",
      "unit": null,
      "status": "open",
      "basis": "livestock_output_coef: main output per model head"
@@ -73181,7 +73121,7 @@
      "basis": "livestock_output_coef: main output per model head"
     },
     {
-     "item": "PIGS",
+     "item": "POUF",
      "unit": null,
      "status": "open",
      "basis": "livestock_output_coef: main output per model head"
@@ -73200,6 +73140,12 @@
     },
     {
      "item": "SHGM",
+     "unit": null,
+     "status": "open",
+     "basis": "livestock_output_coef: main output per model head"
+    },
+    {
+     "item": "SOWS",
      "unit": null,
      "status": "open",
      "basis": "livestock_output_coef: main output per model head"
@@ -73278,12 +73224,6 @@
    "checks": [],
    "units": [
     {
-     "item": "BROI",
-     "unit": null,
-     "status": "open",
-     "basis": "livestock_output_value_coef: output value per model head"
-    },
-    {
      "item": "BULF",
      "unit": null,
      "status": "open",
@@ -73302,13 +73242,13 @@
      "basis": "livestock_output_value_coef: output value per model head"
     },
     {
-     "item": "HFRS",
+     "item": "HENS",
      "unit": null,
      "status": "open",
      "basis": "livestock_output_value_coef: output value per model head"
     },
     {
-     "item": "LAYS",
+     "item": "HFRS",
      "unit": null,
      "status": "open",
      "basis": "livestock_output_value_coef: output value per model head"
@@ -73320,7 +73260,7 @@
      "basis": "livestock_output_value_coef: output value per model head"
     },
     {
-     "item": "PIGS",
+     "item": "POUF",
      "unit": null,
      "status": "open",
      "basis": "livestock_output_value_coef: output value per model head"
@@ -73339,6 +73279,12 @@
     },
     {
      "item": "SHGM",
+     "unit": null,
+     "status": "open",
+     "basis": "livestock_output_value_coef: output value per model head"
+    },
+    {
+     "item": "SOWS",
      "unit": null,
      "status": "open",
      "basis": "livestock_output_value_coef: output value per model head"
@@ -73416,12 +73362,6 @@
    "checks": [],
    "units": [
     {
-     "item": "BROI",
-     "unit": null,
-     "status": "open",
-     "basis": "livestock_premium_coef: premiums per model head"
-    },
-    {
      "item": "BULF",
      "unit": null,
      "status": "open",
@@ -73440,13 +73380,13 @@
      "basis": "livestock_premium_coef: premiums per model head"
     },
     {
-     "item": "HFRS",
+     "item": "HENS",
      "unit": null,
      "status": "open",
      "basis": "livestock_premium_coef: premiums per model head"
     },
     {
-     "item": "LAYS",
+     "item": "HFRS",
      "unit": null,
      "status": "open",
      "basis": "livestock_premium_coef: premiums per model head"
@@ -73458,7 +73398,7 @@
      "basis": "livestock_premium_coef: premiums per model head"
     },
     {
-     "item": "PIGS",
+     "item": "POUF",
      "unit": null,
      "status": "open",
      "basis": "livestock_premium_coef: premiums per model head"
@@ -73477,6 +73417,12 @@
     },
     {
      "item": "SHGM",
+     "unit": null,
+     "status": "open",
+     "basis": "livestock_premium_coef: premiums per model head"
+    },
+    {
+     "item": "SOWS",
      "unit": null,
      "status": "open",
      "basis": "livestock_premium_coef: premiums per model head"
@@ -73545,12 +73491,6 @@
    "checks": [],
    "units": [
     {
-     "item": "BROI.POUL",
-     "unit": "U_EuPerHd",
-     "status": "builder",
-     "basis": "livestock_product_value_by_market_coef: value of each final product per model head by market commodity (columns ACT.MARKET)"
-    },
-    {
      "item": "BULF.BEEF",
      "unit": "U_EuPerHd",
      "status": "builder",
@@ -73575,19 +73515,19 @@
      "basis": "livestock_product_value_by_market_coef: value of each final product per model head by market commodity (columns ACT.MARKET)"
     },
     {
+     "item": "HENS.EGGS",
+     "unit": "U_EuPerHd",
+     "status": "builder",
+     "basis": "livestock_product_value_by_market_coef: value of each final product per model head by market commodity (columns ACT.MARKET)"
+    },
+    {
+     "item": "HENS.POUM",
+     "unit": "U_EuPerHd",
+     "status": "builder",
+     "basis": "livestock_product_value_by_market_coef: value of each final product per model head by market commodity (columns ACT.MARKET)"
+    },
+    {
      "item": "HFRS.BEEF",
-     "unit": "U_EuPerHd",
-     "status": "builder",
-     "basis": "livestock_product_value_by_market_coef: value of each final product per model head by market commodity (columns ACT.MARKET)"
-    },
-    {
-     "item": "LAYS.EGGS",
-     "unit": "U_EuPerHd",
-     "status": "builder",
-     "basis": "livestock_product_value_by_market_coef: value of each final product per model head by market commodity (columns ACT.MARKET)"
-    },
-    {
-     "item": "LAYS.POUL",
      "unit": "U_EuPerHd",
      "status": "builder",
      "basis": "livestock_product_value_by_market_coef: value of each final product per model head by market commodity (columns ACT.MARKET)"
@@ -73599,7 +73539,7 @@
      "basis": "livestock_product_value_by_market_coef: value of each final product per model head by market commodity (columns ACT.MARKET)"
     },
     {
-     "item": "PIGS.PORK",
+     "item": "POUF.POUM",
      "unit": "U_EuPerHd",
      "status": "builder",
      "basis": "livestock_product_value_by_market_coef: value of each final product per model head by market commodity (columns ACT.MARKET)"
@@ -73624,6 +73564,12 @@
     },
     {
      "item": "SHGM.SGMT",
+     "unit": "U_EuPerHd",
+     "status": "builder",
+     "basis": "livestock_product_value_by_market_coef: value of each final product per model head by market commodity (columns ACT.MARKET)"
+    },
+    {
+     "item": "SOWS.PORK",
      "unit": "U_EuPerHd",
      "status": "builder",
      "basis": "livestock_product_value_by_market_coef: value of each final product per model head by market commodity (columns ACT.MARKET)"
@@ -73700,12 +73646,6 @@
    "checks": [],
    "units": [
     {
-     "item": "BROI",
-     "unit": null,
-     "status": "open",
-     "basis": "livestock_product_value_coef: final product value per model head"
-    },
-    {
      "item": "BULF",
      "unit": null,
      "status": "open",
@@ -73724,13 +73664,13 @@
      "basis": "livestock_product_value_coef: final product value per model head"
     },
     {
-     "item": "HFRS",
+     "item": "HENS",
      "unit": null,
      "status": "open",
      "basis": "livestock_product_value_coef: final product value per model head"
     },
     {
-     "item": "LAYS",
+     "item": "HFRS",
      "unit": null,
      "status": "open",
      "basis": "livestock_product_value_coef: final product value per model head"
@@ -73742,7 +73682,7 @@
      "basis": "livestock_product_value_coef: final product value per model head"
     },
     {
-     "item": "PIGS",
+     "item": "POUF",
      "unit": null,
      "status": "open",
      "basis": "livestock_product_value_coef: final product value per model head"
@@ -73761,6 +73701,12 @@
     },
     {
      "item": "SHGM",
+     "unit": null,
+     "status": "open",
+     "basis": "livestock_product_value_coef: final product value per model head"
+    },
+    {
+     "item": "SOWS",
      "unit": null,
      "status": "open",
      "basis": "livestock_product_value_coef: final product value per model head"
@@ -73836,12 +73782,6 @@
    "checks": [],
    "units": [
     {
-     "item": "BROI",
-     "unit": null,
-     "status": "open",
-     "basis": "livestock_revenue_coef: market revenue per model head"
-    },
-    {
      "item": "BULF",
      "unit": null,
      "status": "open",
@@ -73860,13 +73800,13 @@
      "basis": "livestock_revenue_coef: market revenue per model head"
     },
     {
-     "item": "HFRS",
+     "item": "HENS",
      "unit": null,
      "status": "open",
      "basis": "livestock_revenue_coef: market revenue per model head"
     },
     {
-     "item": "LAYS",
+     "item": "HFRS",
      "unit": null,
      "status": "open",
      "basis": "livestock_revenue_coef: market revenue per model head"
@@ -73878,7 +73818,7 @@
      "basis": "livestock_revenue_coef: market revenue per model head"
     },
     {
-     "item": "PIGS",
+     "item": "POUF",
      "unit": null,
      "status": "open",
      "basis": "livestock_revenue_coef: market revenue per model head"
@@ -73897,6 +73837,12 @@
     },
     {
      "item": "SHGM",
+     "unit": null,
+     "status": "open",
+     "basis": "livestock_revenue_coef: market revenue per model head"
+    },
+    {
+     "item": "SOWS",
      "unit": null,
      "status": "open",
      "basis": "livestock_revenue_coef: market revenue per model head"
@@ -73979,12 +73925,6 @@
    "checks": [],
    "units": [
     {
-     "item": "BROI",
-     "unit": null,
-     "status": "open",
-     "basis": "livestock_units: livestock units per model head"
-    },
-    {
      "item": "BULF",
      "unit": null,
      "status": "open",
@@ -74003,13 +73943,13 @@
      "basis": "livestock_units: livestock units per model head"
     },
     {
-     "item": "HFRS",
+     "item": "HENS",
      "unit": null,
      "status": "open",
      "basis": "livestock_units: livestock units per model head"
     },
     {
-     "item": "LAYS",
+     "item": "HFRS",
      "unit": null,
      "status": "open",
      "basis": "livestock_units: livestock units per model head"
@@ -74021,7 +73961,7 @@
      "basis": "livestock_units: livestock units per model head"
     },
     {
-     "item": "PIGS",
+     "item": "POUF",
      "unit": null,
      "status": "open",
      "basis": "livestock_units: livestock units per model head"
@@ -74040,6 +73980,12 @@
     },
     {
      "item": "SHGM",
+     "unit": null,
+     "status": "open",
+     "basis": "livestock_units: livestock units per model head"
+    },
+    {
+     "item": "SOWS",
      "unit": null,
      "status": "open",
      "basis": "livestock_units: livestock units per model head"
@@ -74407,7 +74353,7 @@
      "not_null": false
     },
     {
-     "name": "CORN",
+     "name": "MAIZ",
      "type": "DOUBLE",
      "not_null": false
     },
@@ -74507,7 +74453,7 @@
      "not_null": false
     },
     {
-     "name": "WINE",
+     "name": "TWIN",
      "type": "DOUBLE",
      "not_null": false
     },
@@ -74593,12 +74539,6 @@
      "basis": "nutrients_regional.CITR: unit to be established"
     },
     {
-     "item": "CORN",
-     "unit": null,
-     "status": "open",
-     "basis": "nutrients_regional.CORN: unit to be established"
-    },
-    {
      "item": "DWHE",
      "unit": null,
      "status": "open",
@@ -74633,6 +74573,12 @@
      "unit": null,
      "status": "open",
      "basis": "nutrients_regional.MAIF: unit to be established"
+    },
+    {
+     "item": "MAIZ",
+     "unit": null,
+     "status": "open",
+     "basis": "nutrients_regional.MAIZ: unit to be established"
     },
     {
      "item": "NURS",
@@ -74785,16 +74731,16 @@
      "basis": "nutrients_regional.TOMA: unit to be established"
     },
     {
+     "item": "TWIN",
+     "unit": null,
+     "status": "open",
+     "basis": "nutrients_regional.TWIN: unit to be established"
+    },
+    {
      "item": "VSET",
      "unit": null,
      "status": "open",
      "basis": "nutrients_regional.VSET: unit to be established"
-    },
-    {
-     "item": "WINE",
-     "unit": null,
-     "status": "open",
-     "basis": "nutrients_regional.WINE: unit to be established"
     }
    ],
    "provenance": {
@@ -75893,7 +75839,7 @@
    "file": "capri_data/2017/supply/producer_prices_regional.csv",
    "declared_in": "18_supply_more.sql",
    "layout": [],
-   "comment": "CAPRI's regional producer prices MPRI (EUR/t) per regional unit and activity (sources/capreg/capreg_producer_prices.parquet), CAPRI's TWIN column for WINE where it is empty (and OFAR for OFOD until 7 November 2026), and a missing regional price filled with the country's national price (sources/capreg/capreg_national_prices.parquet; tools/build/build_model_premium_prices.py; done by the model's loader at run time until 31 October 2026)",
+   "comment": "CAPRI's regional producer prices MPRI (EUR/t) per regional unit and activity (sources/capreg/capreg_producer_prices.parquet), CAPRI's TWIN column for TWIN where it is empty (and OFAR for OFOD until 7 November 2026), and a missing regional price filled with the country's national price (sources/capreg/capreg_national_prices.parquet; tools/build/build_model_premium_prices.py; done by the model's loader at run time until 31 October 2026)",
    "columns": [
     {
      "name": "model_region",
@@ -75981,11 +75927,6 @@
      "not_null": false
     },
     {
-     "name": "CORN",
-     "type": "DOUBLE",
-     "not_null": false
-    },
-    {
      "name": "DCOH",
      "type": "DOUBLE",
      "not_null": false
@@ -76057,6 +75998,11 @@
     },
     {
      "name": "MAIF",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "MAIZ",
      "type": "DOUBLE",
      "not_null": false
     },
@@ -76254,11 +76200,6 @@
      "name": "UAAR",
      "type": "DOUBLE",
      "not_null": false
-    },
-    {
-     "name": "WINE",
-     "type": "DOUBLE",
-     "not_null": false
     }
    ],
    "primary_key": [
@@ -76365,12 +76306,6 @@
      "basis": "producer_prices_regional.CITR: EUR/t as CAPRI's MPRI, to be confirmed per column"
     },
     {
-     "item": "CORN",
-     "unit": null,
-     "status": "open",
-     "basis": "producer_prices_regional.CORN: EUR/t as CAPRI's MPRI, to be confirmed per column"
-    },
-    {
      "item": "DCOH",
      "unit": null,
      "status": "open",
@@ -76459,6 +76394,12 @@
      "unit": null,
      "status": "open",
      "basis": "producer_prices_regional.MAIF: EUR/t as CAPRI's MPRI, to be confirmed per column"
+    },
+    {
+     "item": "MAIZ",
+     "unit": null,
+     "status": "open",
+     "basis": "producer_prices_regional.MAIZ: EUR/t as CAPRI's MPRI, to be confirmed per column"
     },
     {
      "item": "NURS",
@@ -76693,12 +76634,6 @@
      "unit": null,
      "status": "open",
      "basis": "producer_prices_regional.UAAR: EUR/t as CAPRI's MPRI, to be confirmed per column"
-    },
-    {
-     "item": "WINE",
-     "unit": null,
-     "status": "open",
-     "basis": "producer_prices_regional.WINE: EUR/t as CAPRI's MPRI, to be confirmed per column"
     }
    ],
    "provenance": {
@@ -78646,18 +78581,12 @@
     }
    ],
    "checks": [
-    "(crop IN ('BARL', 'CORN', 'DWHE', 'MAIF', 'OATS', 'OCER', 'OFAR', 'POTA', 'PULS', 'RAPE', 'RYEM', 'SOYA', 'SUGB', 'SUNF', 'SWHE'))",
+    "(crop IN ('BARL', 'MAIZ', 'DWHE', 'MAIF', 'OATS', 'OCER', 'OFAR', 'POTA', 'PULS', 'RAPE', 'RYEM', 'SOYA', 'SUGB', 'SUNF', 'SWHE'))",
     "((\"value\" > 0) AND (\"value\" <= 8))"
    ],
    "units": [
     {
      "item": "BARL",
-     "unit": "U_Elasticity",
-     "status": "capri",
-     "basis": "CAPRI's PELA (own-price elasticity of the activity's level)"
-    },
-    {
-     "item": "CORN",
      "unit": "U_Elasticity",
      "status": "capri",
      "basis": "CAPRI's PELA (own-price elasticity of the activity's level)"
@@ -78670,6 +78599,12 @@
     },
     {
      "item": "MAIF",
+     "unit": "U_Elasticity",
+     "status": "capri",
+     "basis": "CAPRI's PELA (own-price elasticity of the activity's level)"
+    },
+    {
+     "item": "MAIZ",
      "unit": "U_Elasticity",
      "status": "capri",
      "basis": "CAPRI's PELA (own-price elasticity of the activity's level)"
@@ -79079,7 +79014,7 @@
      "not_null": false
     },
     {
-     "name": "CORN",
+     "name": "MAIZ",
      "type": "DOUBLE",
      "not_null": false
     },
@@ -79179,7 +79114,7 @@
      "not_null": false
     },
     {
-     "name": "WINE",
+     "name": "TWIN",
      "type": "DOUBLE",
      "not_null": false
     },
@@ -79444,11 +79379,6 @@
      "not_null": false
     },
     {
-     "name": "TWIN",
-     "type": "DOUBLE",
-     "not_null": false
-    },
-    {
      "name": "NECR",
      "type": "DOUBLE",
      "not_null": false
@@ -79564,12 +79494,6 @@
      "basis": "capri_cap_premium_2030.CITR: unit to be established"
     },
     {
-     "item": "CORN",
-     "unit": null,
-     "status": "open",
-     "basis": "capri_cap_premium_2030.CORN: unit to be established"
-    },
-    {
      "item": "DCOH",
      "unit": null,
      "status": "open",
@@ -79682,6 +79606,12 @@
      "unit": null,
      "status": "open",
      "basis": "capri_cap_premium_2030.MAIF: unit to be established"
+    },
+    {
+     "item": "MAIZ",
+     "unit": null,
+     "status": "open",
+     "basis": "capri_cap_premium_2030.MAIZ: unit to be established"
     },
     {
      "item": "MODU",
@@ -79934,12 +79864,6 @@
      "unit": null,
      "status": "open",
      "basis": "capri_cap_premium_2030.VSET: unit to be established"
-    },
-    {
-     "item": "WINE",
-     "unit": null,
-     "status": "open",
-     "basis": "capri_cap_premium_2030.WINE: unit to be established"
     }
    ],
    "provenance": {
@@ -80015,12 +79939,6 @@
    ],
    "units": [
     {
-     "item": "BROI",
-     "unit": "U_EuPerHd",
-     "status": "builder",
-     "basis": "CAPRI's PRME 2030 per model head, 2017 money"
-    },
-    {
      "item": "BULF",
      "unit": "U_EuPerHd",
      "status": "builder",
@@ -80039,13 +79957,13 @@
      "basis": "CAPRI's PRME 2030 per model head, 2017 money"
     },
     {
-     "item": "HFRS",
+     "item": "HENS",
      "unit": "U_EuPerHd",
      "status": "builder",
      "basis": "CAPRI's PRME 2030 per model head, 2017 money"
     },
     {
-     "item": "LAYS",
+     "item": "HFRS",
      "unit": "U_EuPerHd",
      "status": "builder",
      "basis": "CAPRI's PRME 2030 per model head, 2017 money"
@@ -80057,7 +79975,7 @@
      "basis": "CAPRI's PRME 2030 per model head, 2017 money"
     },
     {
-     "item": "PIGS",
+     "item": "POUF",
      "unit": "U_EuPerHd",
      "status": "builder",
      "basis": "CAPRI's PRME 2030 per model head, 2017 money"
@@ -80076,6 +79994,12 @@
     },
     {
      "item": "SHGM",
+     "unit": "U_EuPerHd",
+     "status": "builder",
+     "basis": "CAPRI's PRME 2030 per model head, 2017 money"
+    },
+    {
+     "item": "SOWS",
      "unit": "U_EuPerHd",
      "status": "builder",
      "basis": "CAPRI's PRME 2030 per model head, 2017 money"
@@ -80154,12 +80078,6 @@
    ],
    "units": [
     {
-     "item": "BROI",
-     "unit": "U_ratio",
-     "status": "builder",
-     "basis": "premium 2030 over 2017, real"
-    },
-    {
      "item": "BULF",
      "unit": "U_ratio",
      "status": "builder",
@@ -80178,13 +80096,13 @@
      "basis": "premium 2030 over 2017, real"
     },
     {
-     "item": "HFRS",
+     "item": "HENS",
      "unit": "U_ratio",
      "status": "builder",
      "basis": "premium 2030 over 2017, real"
     },
     {
-     "item": "LAYS",
+     "item": "HFRS",
      "unit": "U_ratio",
      "status": "builder",
      "basis": "premium 2030 over 2017, real"
@@ -80196,7 +80114,7 @@
      "basis": "premium 2030 over 2017, real"
     },
     {
-     "item": "PIGS",
+     "item": "POUF",
      "unit": "U_ratio",
      "status": "builder",
      "basis": "premium 2030 over 2017, real"
@@ -80215,6 +80133,12 @@
     },
     {
      "item": "SHGM",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "premium 2030 over 2017, real"
+    },
+    {
+     "item": "SOWS",
      "unit": "U_ratio",
      "status": "builder",
      "basis": "premium 2030 over 2017, real"
@@ -82338,12 +82262,6 @@
      "basis": "CAPRI's TOIN per ha (build_crop_economics_2017.py: EUR/ha)"
     },
     {
-     "item": "BROI",
-     "unit": null,
-     "status": "open",
-     "basis": "the column is empty: no cost is written for it"
-    },
-    {
      "item": "BULF",
      "unit": "U_EuPerHd",
      "status": "builder",
@@ -82357,12 +82275,6 @@
     },
     {
      "item": "CITR",
-     "unit": "U_EuPerHa",
-     "status": "builder",
-     "basis": "CAPRI's TOIN per ha (build_crop_economics_2017.py: EUR/ha)"
-    },
-    {
-     "item": "CORN",
      "unit": "U_EuPerHa",
      "status": "builder",
      "basis": "CAPRI's TOIN per ha (build_crop_economics_2017.py: EUR/ha)"
@@ -82404,19 +82316,25 @@
      "basis": "CAPRI's TOIN per ha (build_crop_economics_2017.py: EUR/ha)"
     },
     {
+     "item": "HENS",
+     "unit": null,
+     "status": "open",
+     "basis": "the column is empty: no cost is written for it"
+    },
+    {
      "item": "HFRS",
      "unit": null,
      "status": "open",
      "basis": "the column is empty: no cost is written for it"
     },
     {
-     "item": "LAYS",
-     "unit": null,
-     "status": "open",
-     "basis": "the column is empty: no cost is written for it"
+     "item": "MAIF",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "CAPRI's TOIN per ha (build_crop_economics_2017.py: EUR/ha)"
     },
     {
-     "item": "MAIF",
+     "item": "MAIZ",
      "unit": "U_EuPerHa",
      "status": "builder",
      "basis": "CAPRI's TOIN per ha (build_crop_economics_2017.py: EUR/ha)"
@@ -82500,16 +82418,16 @@
      "basis": "CAPRI's TOIN per head of CAPRI's activity level (not per model head: capri_level_ratio)"
     },
     {
-     "item": "PIGS",
-     "unit": null,
-     "status": "open",
-     "basis": "the column is empty: no cost is written for it"
-    },
-    {
      "item": "POTA",
      "unit": "U_EuPerHa",
      "status": "builder",
      "basis": "CAPRI's TOIN per ha (build_crop_economics_2017.py: EUR/ha)"
+    },
+    {
+     "item": "POUF",
+     "unit": null,
+     "status": "open",
+     "basis": "the column is empty: no cost is written for it"
     },
     {
      "item": "PULS",
@@ -82552,6 +82470,12 @@
      "unit": "U_EuPerHd",
      "status": "builder",
      "basis": "CAPRI's TOIN per head of CAPRI's activity level (not per model head: capri_level_ratio)"
+    },
+    {
+     "item": "SOWS",
+     "unit": null,
+     "status": "open",
+     "basis": "the column is empty: no cost is written for it"
     },
     {
      "item": "SOYA",
@@ -82608,13 +82532,13 @@
      "basis": "CAPRI's TOIN per ha (build_crop_economics_2017.py: EUR/ha)"
     },
     {
-     "item": "VSET",
+     "item": "TWIN",
      "unit": "U_EuPerHa",
      "status": "builder",
      "basis": "CAPRI's TOIN per ha (build_crop_economics_2017.py: EUR/ha)"
     },
     {
-     "item": "WINE",
+     "item": "VSET",
      "unit": "U_EuPerHa",
      "status": "builder",
      "basis": "CAPRI's TOIN per ha (build_crop_economics_2017.py: EUR/ha)"
@@ -82629,7 +82553,7 @@
    "notes": [
     {
      "kind": "origin",
-     "note": "Costs per ha (crops) or per head (some animals) as CAPRI's TOIN, LEVL-weighted over the crop's CAPRI activities, for the 221 regional units, with the member-state fallback. The animal columns DCOW, BULF (CAPRI's BULL), PIGF and OANI come from TOIN and SHGM/SHGF from tools/lib/_sheep_goat. SCOW, HFRS, CALV, PIGS, LAYS and BROI are blank, because animal costs come from livestock_cost_coef.csv. TOIN is CAPRI's total intermediate input, and CAPRI defines GVAP = TOOU - TOIN per activity. Read by the model (loaders.load_variable_costs[_regional], supply_module._region_costs).",
+     "note": "Costs per ha (crops) or per head (some animals) as CAPRI's TOIN, LEVL-weighted over the crop's CAPRI activities, for the 221 regional units, with the member-state fallback. The animal columns DCOW, BULF (CAPRI's BULL), PIGF and OANI come from TOIN and SHGM/SHGF from tools/lib/_sheep_goat. SCOW, HFRS, CALV, SOWS, HENS and POUF are blank, because animal costs come from livestock_cost_coef.csv. TOIN is CAPRI's total intermediate input, and CAPRI defines GVAP = TOOU - TOIN per activity. Read by the model (loaders.load_variable_costs[_regional], supply_module._region_costs).",
      "evidence": "tools/build/build_crop_economics_2017.py:18-27, :112-133, :160-161; capri_sources/gams/capreg/def_eaa.gms:87 (GVAP = TOOU - TOIN); capri_mod/data/loaders.py:386-416, :730-731; capri_mod/supply/supply_module.py:2319-2329, :5494-5501; CSV: 221 x 46, 1333 NaN (six animal columns fully blank, BULL 1, OANI 6), 0 cells with OVEG == TOMA",
      "checked": "2026-10-29"
     }
@@ -82854,7 +82778,7 @@
    "notes": [
     {
      "kind": "origin",
-     "note": "World prices (EUR/t), 60 rows; the source of each row (until 30 October 2026 written to sources/world_price_provenance.csv, read by nothing, removed): 58 rows are CAPRI's FAO_agg_17_defaulta p_dataMarket 'World'.'PMRK'.<CAPRI product>.'BAS' under the commodity's CAPRI code of codes/model_commodities.csv, the same code for 49 of them and another for 9 (SWHE WHEA, CORN MAIZ, PARI RICE, SUGR SUGA, WINE TWIN, BUTR BUTT, SKIM SMIP, WHEY WHEP, POUL POUM); DWHE and SUGB, which are not market commodities, take FAO_agg's own DWHE and SUGB and are kept only for the outer loop's price signal. OLIV (the model's olive market is in t of olives) is OLIO's World PMRK BAS, 2447.5 EUR/t, times the EU's olive oil per t of olives for oil, 0.2127 (FAO_agg MAPR OLIO BAS of the member states, 2,348 kt, over CAPRI's olives for oil, res_17 OLIV YILD x LEVL, 11,035 kt). FPRI, without a World PMRK in FAO_agg, is the export-weighted PMRK of the exporting regions in CAPRI's 2017 market (market_base_1717, bilateral_flows_2017.csv and bilateral_regions_2017.csv). Read by the model (loaders.load_world_prices; model.py price signal) and by the market test as its reference.",
+     "note": "World prices (EUR/t), 60 rows; the source of each row (until 30 October 2026 written to sources/world_price_provenance.csv, read by nothing, removed): 58 rows are CAPRI's FAO_agg_17_defaulta p_dataMarket 'World'.'PMRK'.<CAPRI product>.'BAS' under the commodity's CAPRI code of codes/model_commodities.csv, the same code for 56 of them and another for 2 (SWHE WHEA, PARI RICE; for 9 until 4 December 2026, when the model took CAPRI's MAIZ, SUGA, TWIN, BUTT, SMIP, WHEP, POUM for its CORN, SUGR, WINE, BUTR, SKIM, WHEY, POUL); DWHE and SUGB, which are not market commodities, take FAO_agg's own DWHE and SUGB and are kept only for the outer loop's price signal. OLIV (the model's olive market is in t of olives) is OLIO's World PMRK BAS, 2447.5 EUR/t, times the EU's olive oil per t of olives for oil, 0.2127 (FAO_agg MAPR OLIO BAS of the member states, 2,348 kt, over CAPRI's olives for oil, res_17 OLIV YILD x LEVL, 11,035 kt). FPRI, without a World PMRK in FAO_agg, is the export-weighted PMRK of the exporting regions in CAPRI's 2017 market (market_base_1717, bilateral_flows_2017.csv and bilateral_regions_2017.csv). Read by the model (loaders.load_world_prices; model.py price signal) and by the market test as its reference.",
      "evidence": "tools/build/build_world_prices.py:51-54 (FAO_SRC, SOURCE_CODE), :74-95 (olives_for_oil, fpri_price), :97-125 (build); codes/model_commodities.csv (code, capri_code); the removed provenance file (git show d4b6bbe:capri_data/sources/world_price_provenance.csv: 58 rows FAO_agg PMRK BAS, OLIV and FPRI as above); capri_mod/data/loaders.py:432-441; capri_mod/model.py:526-567; capri_mod/tests/test_capri.py:119-128; CSV: 60 rows, EGGS 1073.04, OLIV 520.6950896523276, FPRI 250.83510372575935, no SHGM row",
      "checked": "2026-10-30"
     }
@@ -83005,12 +82929,6 @@
      "basis": "CAPRI's YILD / 1000 (build_crop_economics_2017.py: t/ha)"
     },
     {
-     "item": "BROI",
-     "unit": "U_TonPerHd",
-     "status": "builder",
-     "basis": "build_animal_yields.py: t of meat per model head"
-    },
-    {
      "item": "BULF",
      "unit": "U_TonPerHd",
      "status": "builder",
@@ -83024,12 +82942,6 @@
     },
     {
      "item": "CITR",
-     "unit": "U_TonPerHa",
-     "status": "builder",
-     "basis": "CAPRI's YILD / 1000 (build_crop_economics_2017.py: t/ha)"
-    },
-    {
-     "item": "CORN",
      "unit": "U_TonPerHa",
      "status": "builder",
      "basis": "CAPRI's YILD / 1000 (build_crop_economics_2017.py: t/ha)"
@@ -83071,19 +82983,25 @@
      "basis": "CAPRI's grass output (GRAS) of GRAI, fresh matter (loaders: converted to dry matter with CAPRI's DRMA)"
     },
     {
+     "item": "HENS",
+     "unit": "U_TonPerHd",
+     "status": "builder",
+     "basis": "build_animal_yields.py: CAPRI's output unit / 1000 per hen (eggs)"
+    },
+    {
      "item": "HFRS",
      "unit": null,
      "status": "open",
      "basis": "build_animal_yields.py: CAPRI's YILD / 1000 per model head, level-weighted over members whose YILD measures different outputs (HEIL, HEIH kg of meat per head; HEIR one raised heifer as 1000): no single unit; the model reads animal yields only for DCOW (its ratio to base scales milk), the animals' output is CAPRI's output coefficients"
     },
     {
-     "item": "LAYS",
-     "unit": "U_TonPerHd",
+     "item": "MAIF",
+     "unit": "U_TonPerHa",
      "status": "builder",
-     "basis": "build_animal_yields.py: CAPRI's output unit / 1000 per hen (eggs)"
+     "basis": "CAPRI's YILD / 1000 (build_crop_economics_2017.py: t/ha)"
     },
     {
-     "item": "MAIF",
+     "item": "MAIZ",
      "unit": "U_TonPerHa",
      "status": "builder",
      "basis": "CAPRI's YILD / 1000 (build_crop_economics_2017.py: t/ha)"
@@ -83167,16 +83085,16 @@
      "basis": "build_animal_yields.py: t of meat per model head"
     },
     {
-     "item": "PIGS",
-     "unit": "U_HdPerHd",
-     "status": "builder",
-     "basis": "build_animal_yields.py: piglets per sow"
-    },
-    {
      "item": "POTA",
      "unit": "U_TonPerHa",
      "status": "builder",
      "basis": "CAPRI's YILD / 1000 (build_crop_economics_2017.py: t/ha)"
+    },
+    {
+     "item": "POUF",
+     "unit": "U_TonPerHd",
+     "status": "builder",
+     "basis": "build_animal_yields.py: t of meat per model head"
     },
     {
      "item": "PULS",
@@ -83219,6 +83137,12 @@
      "unit": "U_TonPerHd",
      "status": "builder",
      "basis": "build_animal_yields.py: t of milk per model head"
+    },
+    {
+     "item": "SOWS",
+     "unit": "U_HdPerHd",
+     "status": "builder",
+     "basis": "build_animal_yields.py: piglets per sow"
     },
     {
      "item": "SOYA",
@@ -83275,13 +83199,13 @@
      "basis": "CAPRI's YILD / 1000 (build_crop_economics_2017.py: t/ha)"
     },
     {
-     "item": "VSET",
+     "item": "TWIN",
      "unit": "U_TonPerHa",
      "status": "builder",
      "basis": "CAPRI's YILD / 1000 (build_crop_economics_2017.py: t/ha)"
     },
     {
-     "item": "WINE",
+     "item": "VSET",
      "unit": "U_TonPerHa",
      "status": "builder",
      "basis": "CAPRI's YILD / 1000 (build_crop_economics_2017.py: t/ha)"

@@ -858,7 +858,7 @@ class RunScenarioBlock:
                 _sr_ = supply_results or {}
                 _herd = {a_: float(sum(float(getattr(x_, "activities", pd.Series(dtype=float)).get(a_, 0.0))
                                        for r_, x_ in _sr_.items() if _is_eu(r_)))
-                         for a_ in ("DCOW", "SCOW", "BULF", "HFRS", "CALV", "PIGF", "PIGS", "BROI", "LAYS", "SHGM", "SHGF")}
+                         for a_ in ("DCOW", "SCOW", "BULF", "HFRS", "CALV", "PIGF", "SOWS", "POUF", "HENS", "SHGM", "SHGF")}
                 _dlh = self.market_module.ev.dairy_last or {}
                 _hist.append({"it": outer_iter + 1,
                               "signal": price_signal.astype(float).to_dict(),

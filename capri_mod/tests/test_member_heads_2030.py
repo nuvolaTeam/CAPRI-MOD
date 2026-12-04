@@ -42,7 +42,7 @@ def test_a_single_activity_animals_heads_are_its_level_ratio():
     m = pd.read_csv(ROOT / "capri_data" / "2017" / "abatement" / "mitigation" / "lownfeed_effects_members.csv",
                     keep_default_na=False)
     r = pd.read_csv(ROOT / "capri_data" / "2017" / "supply" / "capri_level_ratio.csv", index_col=0)
-    one = {"SCOW": "SCOW", "PIGF": "PIGF", "SOWS": "PIGS", "HENS": "LAYS", "POUF": "BROI", "SHGM": "SHGM",
+    one = {"SCOW": "SCOW", "PIGF": "PIGF", "SOWS": "SOWS", "HENS": "HENS", "POUF": "POUF", "SHGM": "SHGM",
            "SHGF": "SHGF"}
     n = 0
     for x in m[m.member.isin(list(one))].itertuples(index=False):

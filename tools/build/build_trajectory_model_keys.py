@@ -2,7 +2,8 @@
 
 The trajectory carries CAPRI's codes: activities as CAPRI names them (MAIZ, TWIN, SCOW, BULF, SOWS, HENS, POUF,
 SHGT, OFAR ...) and regions as the first four characters of CAPRI's region code (DE11, FR24, BL00 ...). The
-projection looks factors up by the MODEL's names (CORN, WINE, PIGS, LAYS, BROI, SHGP) and
+projection looks factors up by the MODEL's names (HFRS, CALV; CORN, WINE, PIGS, LAYS, BROI until 4 December 2026, when
+the model took CAPRI's MAIZ, TWIN, SOWS, HENS, POUF) and
 model regions (NUTS 2021: FRB0, IE04 ...), so every name that differs fell back to the activity default
 (maize yield +3.6% instead of CAPRI's +1.8%, bulls' herd 1.0 instead of 0.93) and every recoded region to the
 EU median. This adds model-keyed entries next to CAPRI's (which are kept): activity aliases below, regions
@@ -23,24 +24,24 @@ ROOT = Path(__file__).resolve().parents[2]
 ALIASES = {
     # (the model's bulls and suckler cows are CAPRI's BULF and SCOW, so need no alias since 27 November 2026: the model
     # named them BULL and BCOW until then, BULL being CAPRI's name for one of BULF's two activities)
-    "yields": {"CORN": "MAIZ", "WINE": "TWIN", "HFRS": "HEIF", "CALV": "CACR",
-               "PIGS": "SOWS", "LAYS": "HENS", "BROI": "POUF"},
+    # (MAIZ, TWIN, SOWS, HENS, POUF are the model's names too since 4 December 2026: CORN, WINE, PIGS, LAYS, BROI before)
+    "yields": {"HFRS": "HEIF", "CALV": "CACR"},
     # the herds block carries CAPRI's activity levels (LEVL), crops included: model crop names too
-    "herds": {"PIGS": "SOWS", "POUL": "POUF", "SCOW": "SCOW", "HEIF": "HEIF",
-              "CORN": "MAIZ", "WINE": "TWIN",   # (OFOD = OFAR until 7 November 2026: OFAR and ROOF their own)
+    "herds": {"POUL": "POUF", "SCOW": "SCOW", "HEIF": "HEIF",
+              # (OFOD = OFAR until 7 November 2026: OFAR and ROOF their own)
               # the model's own animal names (animal_numbers columns) had no herd factor: suckler cows, heifers,
               # laying hens, broilers, calves, sheep and goats stayed at 2017 in the projected data (K12)
-              "HFRS": "HEIF", "LAYS": "HENS", "BROI": "POUF", "CALV": "CACR"},
+              "HFRS": "HEIF", "CALV": "CACR"},
 }
 
 
 #: model names that are CAPRI's names for another item: the alias replaces them, and where the alias has no factor the
 #: model name gets none either (the region falls back to the EU factor, itself the alias's), never the other item's.
-#: PIGS (KNOWN_ISSUES K119, the project lead's
-#: decision of 6 November 2026): CAPRI's "Pigs total" aggregate (PIGF + SOWS + piglets; reports/aggreg_sets.gms l. 101,
-#: 132; CAPTRD's aggreg_and_report.gms l. 262-283, a yield mixing tonnes of pork and heads of piglets), the model's
-#: PIGS is CAPRI's SOWS (codes/model_activities.csv)
-CAPRI_OTHER = ("PIGS",)
+#: None since 4 December 2026: until then PIGS (KNOWN_ISSUES K119, the project lead's decision of 6 November 2026),
+#: CAPRI's "Pigs total" aggregate (PIGF + SOWS + piglets; reports/aggreg_sets.gms l. 101, 132; CAPTRD's
+#: aggreg_and_report.gms l. 262-283), which the model's sows carried as their name; the model's sows are SOWS now and
+#: CAPRI's PIGS row stays CAPRI's
+CAPRI_OTHER = ()
 
 
 def add_model_keys(t: dict) -> dict:

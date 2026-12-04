@@ -162,7 +162,7 @@ from capri_mod.fitness import check, caveats
 
 check("scenario.permanent_crops").status   # 'overstated'
 check("supply.gross_margin").ok            # True
-caveats(["scenario.oilseeds", "activities.WINE"])   # what to report alongside
+caveats(["scenario.oilseeds", "activities.TWIN"])   # what to report alongside
 ```
 
 Statuses are `validated`, `use_with_care`, `overstated`, `understated` and `not_supported`. Lookup falls back from the

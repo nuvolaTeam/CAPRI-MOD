@@ -11,9 +11,10 @@ work moved here, unchanged, and the model reads the two files this builder write
       CAPRI's codes, so 56 regions, and fodder, set-aside, wine and fibre everywhere, had no crop premium of their own.
   capri_data/2017/supply/producer_prices_regional.csv
       CAPRI's regional producer prices MPRI (sources/intermediate/capreg/capreg_producer_prices.parquet, EUR/t) with two of CAPRI's own
-      corrections: the five crops CAPRI codes otherwise take its columns (TWIN for WINE; OFAR for OFOD until 7 November 2026), and a region
-      without a regional price takes its country's national price (sources/intermediate/capreg/capreg_national_prices.parquet) before
-      the EU-wide one (wine: 95.5 EUR/t in eleven vine-growing regions before, against CAPRI's national 1,362-1,923).
+      corrections: a crop the model coded otherwise took CAPRI's column (TWIN for the model's WINE until 4 December 2026,
+      when the model took CAPRI's TWIN; OFAR for OFOD until 7 November 2026), and a region without a regional price
+      takes its country's national price (sources/intermediate/capreg/capreg_national_prices.parquet) before the EU-wide
+      one (wine: 95.5 EUR/t in eleven vine-growing regions before, against CAPRI's national 1,362-1,923).
 
     python tools/build/build_model_premium_prices.py
 """
@@ -36,8 +37,9 @@ SRC = ROOT / "capri_data" / "sources" / "intermediate" / "capreg"
 SUP = ROOT / "capri_data" / "2017" / "supply"
 PREMIUM = SUP / "cap_premium_activity.csv"
 PRICES = SUP / "producer_prices_regional.csv"
-#: CAPRI's activity codes of crops the model names otherwise (the price columns)
-CAPRI_PRICE_ALIASES = {"TWIN": ["WINE"]}   # OFAR the model's own since 7 November 2026 (before OFAR -> OFOD)
+#: CAPRI's activity codes of crops the model names otherwise (the price columns): none since 4 December 2026 (TWIN ->
+#: WINE until then, when the model took CAPRI's TWIN; OFAR the model's own since 7 November 2026, before OFAR -> OFOD)
+CAPRI_PRICE_ALIASES: dict = {}
 
 
 def cap_premium() -> pd.DataFrame:

@@ -365,7 +365,7 @@ def main():
            "out": tuple(by_activity(agg(x, "production")) for x in (b, s)),
            # EU production of the market commodities (1000 t), baseline and scenario
            "prod": tuple({c: float(x["market"].production.loc["EU27"].get(c, float("nan")))
-                          for c in ("BEEF", "PORK", "POUL", "MILK", "EGGS", "SGMT")} for x in (b, s)),
+                          for c in ("BEEF", "PORK", "POUM", "MILK", "EGGS", "SGMT")} for x in (b, s)),
            "environmental": (b["environmental"], s["environmental"]),
            # EU biofuel block: feedstock use by commodity and feedstock, baseline and
            # scenario (MarketEquilibrium.biofuel)
@@ -380,7 +380,7 @@ def main():
            "dairy": tuple({c: (float(x["market"].production.loc["EU27"].get(c, float("nan"))),
                                float(x["market"].consumption.loc["EU27"].get(c, float("nan"))))
                            for c in x["market"].production.columns
-                           if c in ("MILK", "BUTR", "SKIM", "CHES", "WHEY", "FRMI", "CREM", "COCM", "WMIO", "CASE")}
+                           if c in ("MILK", "BUTT", "SMIP", "CHES", "WHEP", "FRMI", "CREM", "COCM", "WMIO", "CASE")}
                           for x in (b, s)),
            # the dairy block itself (MarketEquilibrium.dairy) and the EU premium, baseline and scenario
            "dairy_block": tuple(getattr(x["market"], "dairy", None) for x in (b, s)),

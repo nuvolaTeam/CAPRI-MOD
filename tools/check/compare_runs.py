@@ -50,16 +50,16 @@ def indicators(o):
         w = {c: float(ob0.get(c, 0.0)) * _PP.get(c, 0.0) for c in cs if c in p}
         tw = sum(w.values())
         return sum(p[c] * w[c] for c in w) / tw * 100 if tw > 0 else g(cs)
-    out = {"cereal price": gv(["SWHE", "BARL", "CORN", "RYEM", "OATS", "OCER"]), "oilseed price": gv(["RAPE", "SUNF", "SOYA"]),
-           "veg+perm price": g(["TOMA", "OVEG", "APPL", "OFRU", "CITR", "OLIV", "TABO", "WINE", "TAGR"]),
-           "beef price": g(["BEEF"]), "pork price": g(["PORK"]), "poultry price": g(["POUL"]), "milk price": g(["MILK"])}
+    out = {"cereal price": gv(["SWHE", "BARL", "MAIZ", "RYEM", "OATS", "OCER"]), "oilseed price": gv(["RAPE", "SUNF", "SOYA"]),
+           "veg+perm price": g(["TOMA", "OVEG", "APPL", "OFRU", "CITR", "OLIV", "TABO", "TWIN", "TAGR"]),
+           "beef price": g(["BEEF"]), "pork price": g(["PORK"]), "poultry price": g(["POUM"]), "milk price": g(["MILK"])}
     ab, as_ = o["act"]
     for lab, acts in [("dairy cows", ["DCOW"]), ("beef animals", ["BULF", "SCOW", "HFRS", "CALV"]),
-                      ("pigs", ["PIGS", "PIGF"]), ("poultry", ["BROI", "LAYS"]), ("sheep+goats", ["SHGP", "SHGM", "SHGF"])]:
+                      ("pigs", ["SOWS", "PIGF"]), ("poultry", ["POUF", "HENS"]), ("sheep+goats", ["SHGP", "SHGM", "SHGF"])]:
         out[lab] = _pct(sum(as_.get(x, 0) for x in acts), sum(ab.get(x, 0) for x in acts))
     ob, os_ = o["out"]
-    for lab, cs in [("cereals", ["SWHE", "DWHE", "BARL", "CORN", "RYEM", "OATS", "OCER", "PARI"]), ("oilseeds", ["RAPE", "SUNF", "SOYA"]),
-                    ("veg+perm", ["TOMA", "OVEG", "APPL", "OFRU", "CITR", "OLIV", "TABO", "WINE", "TAGR"])]:
+    for lab, cs in [("cereals", ["SWHE", "DWHE", "BARL", "MAIZ", "RYEM", "OATS", "OCER", "PARI"]), ("oilseeds", ["RAPE", "SUNF", "SOYA"]),
+                    ("veg+perm", ["TOMA", "OVEG", "APPL", "OFRU", "CITR", "OLIV", "TABO", "TWIN", "TAGR"])]:
         out[lab + " prod"] = _pct(sum(os_.get(x, 0) for x in cs), sum(ob.get(x, 0) for x in cs))
     if o.get("prod"):
         pb, ps = o["prod"]

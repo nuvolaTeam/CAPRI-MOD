@@ -12,9 +12,9 @@ def test_the_model_activities_market_products_are_capris():
     PORK, sugar beet SUGA, the fodder crops, the grassland, the fixed activities and the idle land INPE (l. 122)."""
     from capri_mod.income.welfare_products import cap_to_trd, pact_to_xx
     x = pact_to_xx()
-    want = {"SWHE": "WHEA", "DWHE": "WHEA", "CORN": "MAIZ", "SUGB": "SUGA", "PARI": "RICE", "OLIV": "OLIO",
+    want = {"SWHE": "WHEA", "DWHE": "WHEA", "MAIZ": "MAIZ", "SUGB": "SUGA", "PARI": "RICE", "OLIV": "OLIO",
             "DCOW": "BUTT", "SHGM": "BUTT", "SCOW": "BEEF", "CALV": "BEEF", "HFRS": "BEEF", "BULF": "BEEF",
-            "PIGS": "PORK", "PIGF": "PORK", "LAYS": "EGGS", "BROI": "POUM", "SHGF": "SGMT", "GRAE": "INPE",
+            "SOWS": "PORK", "PIGF": "PORK", "HENS": "EGGS", "POUF": "POUM", "SHGF": "SGMT", "GRAE": "INPE",
             "MAIF": "INPE", "OANI": "INPE", "FALL": "INPE", "OCRO": "INPE"}
     for a, v in want.items():
         assert x[a] == v, a
@@ -36,7 +36,7 @@ def test_the_profit_and_support_by_product_of_a_member_state():
         return SimpleNamespace(income=inc, activities=pd.Series(lev), technology_mix=z or {})
     sr = {"DE110000": unit({"SWHE": 500.0, "DCOW": 2000.0, "GRAI": -300.0}, {"SWHE": 100.0, "DCOW": 10.0, "GRAI": 20.0},
                            mix={"SWHE": 40.0}, z={"SWHE": 5.0}, mo=10.0, mi=30.0),
-          "DE120000": unit({"DWHE": 400.0, "PIGS": 150.0}, {"DWHE": 10.0, "PIGS": 50.0})}
+          "DE120000": unit({"DWHE": 400.0, "SOWS": 150.0}, {"DWHE": 10.0, "SOWS": 50.0})}
     feop = pd.DataFrame({"FEOP": [20.0, 1.5, 2.0, 0.5]},
                         index=pd.MultiIndex.from_tuples([("DE000000", "SWHE"), ("DE000000", "COMI"),
                                                          ("DE000000", "GRAS"), ("DE000000", "DWHE")]))

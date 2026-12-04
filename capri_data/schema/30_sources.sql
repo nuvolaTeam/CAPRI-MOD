@@ -218,7 +218,6 @@ CREATE TABLE src_capreg_activity_levels (
     CER2 DOUBLE NOT NULL,
     CERE DOUBLE NOT NULL,
     CITR DOUBLE,
-    CORN DOUBLE,
     CROP DOUBLE NOT NULL,
     CRPART DOUBLE NOT NULL,
     CRPCRP DOUBLE NOT NULL,
@@ -265,6 +264,7 @@ CREATE TABLE src_capreg_activity_levels (
     INHA DOUBLE,
     INLW DOUBLE NOT NULL,
     MAIF DOUBLE,
+    MAIZ DOUBLE,
     NURS DOUBLE,
     OANI DOUBLE,
     OAR1 DOUBLE NOT NULL,
@@ -325,7 +325,7 @@ CREATE TABLE src_capreg_activity_levels (
     WETWET DOUBLE NOT NULL,
     PRIMARY KEY (model_region)
 );
-COMMENT ON TABLE src_capreg_activity_levels IS 'CAPRI''s activity levels LEVL per regional unit (rows) and activity (columns), land categories excluded, from the CAPREG DATA2_<CC>.txt dumps, year column Y; MAIZ renamed CORN (tools/build/extract_remaining_nine.py).';
+COMMENT ON TABLE src_capreg_activity_levels IS 'CAPRI''s activity levels LEVL per regional unit (rows) and activity (columns), land categories excluded, from the CAPREG DATA2_<CC>.txt dumps, year column Y; MAIZ under CAPRI''s code since 4 December 2026, renamed CORN before (tools/build/extract_remaining_nine.py).';
 INSERT INTO value_units VALUES
   ('src_capreg_activity_levels', 'AGGT', NULL, 'open', 'capreg_activity_levels.AGGT: unit to be established'),
   ('src_capreg_activity_levels', 'ANNC', NULL, 'open', 'capreg_activity_levels.ANNC: unit to be established'),
@@ -355,7 +355,6 @@ INSERT INTO value_units VALUES
   ('src_capreg_activity_levels', 'CER2', NULL, 'open', 'capreg_activity_levels.CER2: unit to be established'),
   ('src_capreg_activity_levels', 'CERE', NULL, 'open', 'capreg_activity_levels.CERE: unit to be established'),
   ('src_capreg_activity_levels', 'CITR', NULL, 'open', 'capreg_activity_levels.CITR: unit to be established'),
-  ('src_capreg_activity_levels', 'CORN', NULL, 'open', 'capreg_activity_levels.CORN: unit to be established'),
   ('src_capreg_activity_levels', 'CROP', NULL, 'open', 'capreg_activity_levels.CROP: unit to be established'),
   ('src_capreg_activity_levels', 'CRPART', NULL, 'open', 'capreg_activity_levels.CRPART: unit to be established'),
   ('src_capreg_activity_levels', 'CRPCRP', NULL, 'open', 'capreg_activity_levels.CRPCRP: unit to be established'),
@@ -402,6 +401,7 @@ INSERT INTO value_units VALUES
   ('src_capreg_activity_levels', 'INHA', NULL, 'open', 'capreg_activity_levels.INHA: unit to be established'),
   ('src_capreg_activity_levels', 'INLW', NULL, 'open', 'capreg_activity_levels.INLW: unit to be established'),
   ('src_capreg_activity_levels', 'MAIF', NULL, 'open', 'capreg_activity_levels.MAIF: unit to be established'),
+  ('src_capreg_activity_levels', 'MAIZ', NULL, 'open', 'capreg_activity_levels.MAIZ: unit to be established'),
   ('src_capreg_activity_levels', 'NURS', NULL, 'open', 'capreg_activity_levels.NURS: unit to be established'),
   ('src_capreg_activity_levels', 'OANI', NULL, 'open', 'capreg_activity_levels.OANI: unit to be established'),
   ('src_capreg_activity_levels', 'OAR1', NULL, 'open', 'capreg_activity_levels.OAR1: unit to be established'),
@@ -481,7 +481,6 @@ CREATE TABLE src_capreg_cap_premium (
     CATA DOUBLE,
     CERE DOUBLE,
     CITR DOUBLE,
-    CORN DOUBLE,
     DCOH DOUBLE,
     DCOL DOUBLE,
     DCOW DOUBLE,
@@ -498,6 +497,7 @@ CREATE TABLE src_capreg_cap_premium (
     HENS DOUBLE,
     LABT DOUBLE,
     MAIF DOUBLE,
+    MAIZ DOUBLE,
     MODU DOUBLE,
     NURS DOUBLE,
     OANI DOUBLE,
@@ -541,7 +541,7 @@ CREATE TABLE src_capreg_cap_premium (
     VSET DOUBLE,
     PRIMARY KEY (model_region)
 );
-COMMENT ON TABLE src_capreg_cap_premium IS 'CAPRI''s premium PRME per regional unit (rows) and activity (columns), per ha or per head, from the CAPREG DATA2_<CC>.txt dumps, year column Y; MAIZ renamed CORN (tools/build/extract_remaining_nine.py).';
+COMMENT ON TABLE src_capreg_cap_premium IS 'CAPRI''s premium PRME per regional unit (rows) and activity (columns), per ha or per head, from the CAPREG DATA2_<CC>.txt dumps, year column Y; MAIZ under CAPRI''s code since 4 December 2026, renamed CORN before (tools/build/extract_remaining_nine.py).';
 INSERT INTO value_units VALUES
   ('src_capreg_cap_premium', 'AGGT', NULL, 'open', 'capreg_cap_premium.AGGT: unit to be established'),
   ('src_capreg_cap_premium', 'ANNC', NULL, 'open', 'capreg_cap_premium.ANNC: unit to be established'),
@@ -560,7 +560,6 @@ INSERT INTO value_units VALUES
   ('src_capreg_cap_premium', 'CATA', NULL, 'open', 'capreg_cap_premium.CATA: unit to be established'),
   ('src_capreg_cap_premium', 'CERE', NULL, 'open', 'capreg_cap_premium.CERE: unit to be established'),
   ('src_capreg_cap_premium', 'CITR', NULL, 'open', 'capreg_cap_premium.CITR: unit to be established'),
-  ('src_capreg_cap_premium', 'CORN', NULL, 'open', 'capreg_cap_premium.CORN: unit to be established'),
   ('src_capreg_cap_premium', 'DCOH', NULL, 'open', 'capreg_cap_premium.DCOH: unit to be established'),
   ('src_capreg_cap_premium', 'DCOL', NULL, 'open', 'capreg_cap_premium.DCOL: unit to be established'),
   ('src_capreg_cap_premium', 'DCOW', NULL, 'open', 'capreg_cap_premium.DCOW: unit to be established'),
@@ -577,6 +576,7 @@ INSERT INTO value_units VALUES
   ('src_capreg_cap_premium', 'HENS', NULL, 'open', 'capreg_cap_premium.HENS: unit to be established'),
   ('src_capreg_cap_premium', 'LABT', NULL, 'open', 'capreg_cap_premium.LABT: unit to be established'),
   ('src_capreg_cap_premium', 'MAIF', NULL, 'open', 'capreg_cap_premium.MAIF: unit to be established'),
+  ('src_capreg_cap_premium', 'MAIZ', NULL, 'open', 'capreg_cap_premium.MAIZ: unit to be established'),
   ('src_capreg_cap_premium', 'MODU', NULL, 'open', 'capreg_cap_premium.MODU: unit to be established'),
   ('src_capreg_cap_premium', 'NURS', NULL, 'open', 'capreg_cap_premium.NURS: unit to be established'),
   ('src_capreg_cap_premium', 'OANI', NULL, 'open', 'capreg_cap_premium.OANI: unit to be established'),
@@ -640,7 +640,6 @@ CREATE TABLE src_capreg_national_prices (
     CATA DOUBLE NOT NULL,
     CERE DOUBLE NOT NULL,
     CITR DOUBLE,
-    CORN DOUBLE,
     DCOH DOUBLE NOT NULL,
     DCOL DOUBLE NOT NULL,
     DCOW DOUBLE NOT NULL,
@@ -696,10 +695,9 @@ CREATE TABLE src_capreg_national_prices (
     TOMA DOUBLE NOT NULL,
     TWIN DOUBLE,
     UAAR DOUBLE NOT NULL,
-    WINE DOUBLE,
     PRIMARY KEY (capri_country)
 );
-COMMENT ON TABLE src_capreg_national_prices IS 'CAPRI''s producer price MPRI of the national row <MS>000000 per country (two-letter code) and activity, from the 2017 dumps res_17<MS>.txt, column Y, under CAPRI''s code and also the model''s where it differs (CORN = MAIZ) (tools/build/build_capreg_national_prices.py).';
+COMMENT ON TABLE src_capreg_national_prices IS 'CAPRI''s producer price MPRI of the national row <MS>000000 per country (two-letter code) and activity, from the 2017 dumps res_17<MS>.txt, column Y, under CAPRI''s code and also the model''s where it differs (none since 4 December 2026, when the model took CAPRI''s MAIZ and TWIN; CORN = MAIZ and WINE = TWIN before) (tools/build/build_capreg_national_prices.py).';
 INSERT INTO value_units VALUES
   ('src_capreg_national_prices', 'AGGT', NULL, 'open', 'capreg_national_prices.AGGT: unit to be established'),
   ('src_capreg_national_prices', 'APPL', NULL, 'open', 'capreg_national_prices.APPL: unit to be established'),
@@ -717,7 +715,6 @@ INSERT INTO value_units VALUES
   ('src_capreg_national_prices', 'CATA', NULL, 'open', 'capreg_national_prices.CATA: unit to be established'),
   ('src_capreg_national_prices', 'CERE', NULL, 'open', 'capreg_national_prices.CERE: unit to be established'),
   ('src_capreg_national_prices', 'CITR', NULL, 'open', 'capreg_national_prices.CITR: unit to be established'),
-  ('src_capreg_national_prices', 'CORN', NULL, 'open', 'capreg_national_prices.CORN: unit to be established'),
   ('src_capreg_national_prices', 'DCOH', NULL, 'open', 'capreg_national_prices.DCOH: unit to be established'),
   ('src_capreg_national_prices', 'DCOL', NULL, 'open', 'capreg_national_prices.DCOL: unit to be established'),
   ('src_capreg_national_prices', 'DCOW', NULL, 'open', 'capreg_national_prices.DCOW: unit to be established'),
@@ -772,8 +769,7 @@ INSERT INTO value_units VALUES
   ('src_capreg_national_prices', 'TOBA', NULL, 'open', 'capreg_national_prices.TOBA: unit to be established'),
   ('src_capreg_national_prices', 'TOMA', NULL, 'open', 'capreg_national_prices.TOMA: unit to be established'),
   ('src_capreg_national_prices', 'TWIN', NULL, 'open', 'capreg_national_prices.TWIN: unit to be established'),
-  ('src_capreg_national_prices', 'UAAR', NULL, 'open', 'capreg_national_prices.UAAR: unit to be established'),
-  ('src_capreg_national_prices', 'WINE', NULL, 'open', 'capreg_national_prices.WINE: unit to be established');
+  ('src_capreg_national_prices', 'UAAR', NULL, 'open', 'capreg_national_prices.UAAR: unit to be established');
 
 -- file: capri_data/sources/intermediate/capreg/capreg_producer_prices.parquet
 -- OCER, OCRO, POTA, PULS, SHGF: empty where CAPRI's data have no record, as this file's other columns (the units of the UK,
@@ -796,7 +792,6 @@ CREATE TABLE src_capreg_producer_prices (
     CATA DOUBLE NOT NULL,
     CERE DOUBLE NOT NULL,
     CITR DOUBLE,
-    CORN DOUBLE,
     DCOH DOUBLE NOT NULL,
     DCOL DOUBLE NOT NULL,
     DCOW DOUBLE NOT NULL,
@@ -812,6 +807,7 @@ CREATE TABLE src_capreg_producer_prices (
     HEIR DOUBLE NOT NULL,
     HENS DOUBLE,
     MAIF DOUBLE,
+    MAIZ DOUBLE,
     NURS DOUBLE,
     OANI DOUBLE,
     OAR1 DOUBLE NOT NULL,
@@ -851,7 +847,6 @@ CREATE TABLE src_capreg_producer_prices (
     TOMA DOUBLE NOT NULL,
     TWIN DOUBLE,
     UAAR DOUBLE NOT NULL,
-    WINE DOUBLE,
     PRIMARY KEY (model_region)
 );
 COMMENT ON TABLE src_capreg_producer_prices IS 'Producer prices (EUR/t) per regional unit and activity: CAPRI''s MPRI extract (capreg_producer_prices_extract.parquet) with the model-coded crop columns written for all regions and the animal columns DCOW, BULL, PIGF, OANI (MPRI) from CAPRI''s 2017 dumps (tools/build/build_crop_economics_2017.py).';
@@ -872,7 +867,6 @@ INSERT INTO value_units VALUES
   ('src_capreg_producer_prices', 'CATA', NULL, 'open', 'capreg_producer_prices.CATA: unit to be established'),
   ('src_capreg_producer_prices', 'CERE', NULL, 'open', 'capreg_producer_prices.CERE: unit to be established'),
   ('src_capreg_producer_prices', 'CITR', NULL, 'open', 'capreg_producer_prices.CITR: unit to be established'),
-  ('src_capreg_producer_prices', 'CORN', NULL, 'open', 'capreg_producer_prices.CORN: unit to be established'),
   ('src_capreg_producer_prices', 'DCOH', NULL, 'open', 'capreg_producer_prices.DCOH: unit to be established'),
   ('src_capreg_producer_prices', 'DCOL', NULL, 'open', 'capreg_producer_prices.DCOL: unit to be established'),
   ('src_capreg_producer_prices', 'DCOW', NULL, 'open', 'capreg_producer_prices.DCOW: unit to be established'),
@@ -888,6 +882,7 @@ INSERT INTO value_units VALUES
   ('src_capreg_producer_prices', 'HEIR', NULL, 'open', 'capreg_producer_prices.HEIR: unit to be established'),
   ('src_capreg_producer_prices', 'HENS', NULL, 'open', 'capreg_producer_prices.HENS: unit to be established'),
   ('src_capreg_producer_prices', 'MAIF', NULL, 'open', 'capreg_producer_prices.MAIF: unit to be established'),
+  ('src_capreg_producer_prices', 'MAIZ', NULL, 'open', 'capreg_producer_prices.MAIZ: unit to be established'),
   ('src_capreg_producer_prices', 'NURS', NULL, 'open', 'capreg_producer_prices.NURS: unit to be established'),
   ('src_capreg_producer_prices', 'OANI', NULL, 'open', 'capreg_producer_prices.OANI: unit to be established'),
   ('src_capreg_producer_prices', 'OAR1', NULL, 'open', 'capreg_producer_prices.OAR1: unit to be established'),
@@ -926,8 +921,7 @@ INSERT INTO value_units VALUES
   ('src_capreg_producer_prices', 'TOBA', NULL, 'open', 'capreg_producer_prices.TOBA: unit to be established'),
   ('src_capreg_producer_prices', 'TOMA', NULL, 'open', 'capreg_producer_prices.TOMA: unit to be established'),
   ('src_capreg_producer_prices', 'TWIN', NULL, 'open', 'capreg_producer_prices.TWIN: unit to be established'),
-  ('src_capreg_producer_prices', 'UAAR', NULL, 'open', 'capreg_producer_prices.UAAR: unit to be established'),
-  ('src_capreg_producer_prices', 'WINE', NULL, 'open', 'capreg_producer_prices.WINE: unit to be established');
+  ('src_capreg_producer_prices', 'UAAR', NULL, 'open', 'capreg_producer_prices.UAAR: unit to be established');
 
 -- file: capri_data/sources/intermediate/capreg/capreg_producer_prices_extract.parquet
 -- OCER, PULS, SHGF: empty where CAPRI's data have no record, as this file's other columns (the units of the UK,
@@ -950,7 +944,6 @@ CREATE TABLE src_capreg_producer_prices_extract (
     CATA DOUBLE NOT NULL,
     CERE DOUBLE NOT NULL,
     CITR DOUBLE,
-    CORN DOUBLE,
     DCOH DOUBLE NOT NULL,
     DCOL DOUBLE NOT NULL,
     DCOW DOUBLE NOT NULL,
@@ -966,6 +959,7 @@ CREATE TABLE src_capreg_producer_prices_extract (
     HEIR DOUBLE NOT NULL,
     HENS DOUBLE,
     MAIF DOUBLE,
+    MAIZ DOUBLE,
     NURS DOUBLE,
     OANI DOUBLE,
     OAR1 DOUBLE NOT NULL,
@@ -1007,7 +1001,7 @@ CREATE TABLE src_capreg_producer_prices_extract (
     UAAR DOUBLE NOT NULL,
     PRIMARY KEY (model_region)
 );
-COMMENT ON TABLE src_capreg_producer_prices_extract IS 'CAPRI''s regional producer price MPRI (EUR/t per the builder) per regional unit (rows) and activity (columns), from the CAPREG DATA2_<CC>.txt dumps; MAIZ renamed CORN (tools/build/extract_all_from_data2.py).';
+COMMENT ON TABLE src_capreg_producer_prices_extract IS 'CAPRI''s regional producer price MPRI (EUR/t per the builder) per regional unit (rows) and activity (columns), from the CAPREG DATA2_<CC>.txt dumps; MAIZ under CAPRI''s code since 4 December 2026, renamed CORN before (tools/build/extract_all_from_data2.py).';
 INSERT INTO value_units VALUES
   ('src_capreg_producer_prices_extract', 'AGGT', NULL, 'open', 'capreg_producer_prices_extract.AGGT: unit to be established'),
   ('src_capreg_producer_prices_extract', 'APPL', NULL, 'open', 'capreg_producer_prices_extract.APPL: unit to be established'),
@@ -1025,7 +1019,6 @@ INSERT INTO value_units VALUES
   ('src_capreg_producer_prices_extract', 'CATA', NULL, 'open', 'capreg_producer_prices_extract.CATA: unit to be established'),
   ('src_capreg_producer_prices_extract', 'CERE', NULL, 'open', 'capreg_producer_prices_extract.CERE: unit to be established'),
   ('src_capreg_producer_prices_extract', 'CITR', NULL, 'open', 'capreg_producer_prices_extract.CITR: unit to be established'),
-  ('src_capreg_producer_prices_extract', 'CORN', NULL, 'open', 'capreg_producer_prices_extract.CORN: unit to be established'),
   ('src_capreg_producer_prices_extract', 'DCOH', NULL, 'open', 'capreg_producer_prices_extract.DCOH: unit to be established'),
   ('src_capreg_producer_prices_extract', 'DCOL', NULL, 'open', 'capreg_producer_prices_extract.DCOL: unit to be established'),
   ('src_capreg_producer_prices_extract', 'DCOW', NULL, 'open', 'capreg_producer_prices_extract.DCOW: unit to be established'),
@@ -1041,6 +1034,7 @@ INSERT INTO value_units VALUES
   ('src_capreg_producer_prices_extract', 'HEIR', NULL, 'open', 'capreg_producer_prices_extract.HEIR: unit to be established'),
   ('src_capreg_producer_prices_extract', 'HENS', NULL, 'open', 'capreg_producer_prices_extract.HENS: unit to be established'),
   ('src_capreg_producer_prices_extract', 'MAIF', NULL, 'open', 'capreg_producer_prices_extract.MAIF: unit to be established'),
+  ('src_capreg_producer_prices_extract', 'MAIZ', NULL, 'open', 'capreg_producer_prices_extract.MAIZ: unit to be established'),
   ('src_capreg_producer_prices_extract', 'NURS', NULL, 'open', 'capreg_producer_prices_extract.NURS: unit to be established'),
   ('src_capreg_producer_prices_extract', 'OANI', NULL, 'open', 'capreg_producer_prices_extract.OANI: unit to be established'),
   ('src_capreg_producer_prices_extract', 'OAR1', NULL, 'open', 'capreg_producer_prices_extract.OAR1: unit to be established'),
@@ -1112,7 +1106,7 @@ CREATE TABLE src_pmp_quad_techn (
     "value" DOUBLE NOT NULL,
     PRIMARY KEY (model_region, activity)
 );
-COMMENT ON TABLE src_pmp_quad_techn IS 'CAPRI''s 2017 own-activity PMP diagonal p_pmpQuadTechn(region, activity, T1, T1) (T.T for animals) per regional unit and activity, from the quadTechn_<CC>.txt dumps of pmppar_17*.gdx; MAIZ renamed CORN (tools/build/ingest_pmp_terms.py).';
+COMMENT ON TABLE src_pmp_quad_techn IS 'CAPRI''s 2017 own-activity PMP diagonal p_pmpQuadTechn(region, activity, T1, T1) (T.T for animals) per regional unit and activity, from the quadTechn_<CC>.txt dumps of pmppar_17*.gdx; MAIZ under CAPRI''s code since 4 December 2026, renamed CORN before (tools/build/ingest_pmp_terms.py).';
 INSERT INTO value_units VALUES
   ('src_pmp_quad_techn', 'value', NULL, 'open', 'pmp_quad_techn.value: unit to be established');
 
@@ -1453,9 +1447,9 @@ INSERT INTO value_units VALUES
 CREATE TABLE src_pela_own_price (
     model_region VARCHAR NOT NULL,
     BARL DOUBLE,
-    CORN DOUBLE,
     DWHE DOUBLE,
     MAIF DOUBLE,
+    MAIZ DOUBLE,
     OATS DOUBLE,
     OCER DOUBLE,
     OFAR DOUBLE,
@@ -1469,12 +1463,12 @@ CREATE TABLE src_pela_own_price (
     SWHE DOUBLE,
     PRIMARY KEY (model_region)
 );
-COMMENT ON TABLE src_pela_own_price IS 'CAPRI''s estimated own-price supply elasticities PELA(region, crop, crop, ''2005'') from dat/estnlp/results.gdx, per regional unit (rows) and crop (columns); MAIZ renamed CORN (tools/build/ingest_pela_gtap.py).';
+COMMENT ON TABLE src_pela_own_price IS 'CAPRI''s estimated own-price supply elasticities PELA(region, crop, crop, ''2005'') from dat/estnlp/results.gdx, per regional unit (rows) and crop (columns); MAIZ under CAPRI''s code since 4 December 2026, renamed CORN before (tools/build/ingest_pela_gtap.py).';
 INSERT INTO value_units VALUES
   ('src_pela_own_price', 'BARL', NULL, 'open', 'pela_own_price.BARL: unit to be established'),
-  ('src_pela_own_price', 'CORN', NULL, 'open', 'pela_own_price.CORN: unit to be established'),
   ('src_pela_own_price', 'DWHE', NULL, 'open', 'pela_own_price.DWHE: unit to be established'),
   ('src_pela_own_price', 'MAIF', NULL, 'open', 'pela_own_price.MAIF: unit to be established'),
+  ('src_pela_own_price', 'MAIZ', NULL, 'open', 'pela_own_price.MAIZ: unit to be established'),
   ('src_pela_own_price', 'OATS', NULL, 'open', 'pela_own_price.OATS: unit to be established'),
   ('src_pela_own_price', 'OCER', NULL, 'open', 'pela_own_price.OCER: unit to be established'),
   ('src_pela_own_price', 'OFAR', NULL, 'open', 'pela_own_price.OFAR: unit to be established'),

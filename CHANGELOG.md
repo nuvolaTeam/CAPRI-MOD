@@ -747,6 +747,18 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   at "Y", its NPK need's value (capri_mod/income/income_module.py): Denmark's NECR MGVA 587.73 -> 529.25 EUR per
   ha (CAPRI's 529.25, 2017 money), the EU's 14.47 EUR million more input cost; the model's value equals CAPRI's TOIN
   within 1e-3 EUR per ha in every unit (capri_mod/tests/test_necr.py). The NLP's solutions are unchanged.
+- **The model's codes that were not CAPRI's, renamed to CAPRI's (4 December 2026; the sets plan's S2-S3, stage 1;
+  register DEP-9):** grain maize CORN -> MAIZ and wine WINE -> TWIN (activity and market product), the sows PIGS ->
+  SOWS, the laying hens LAYS -> HENS, the poultry fattening BROI -> POUF, and the market's sugar SUGR -> SUGA, butter
+  BUTR -> BUTT, skimmed milk powder SKIM -> SMIP, whey powder WHEY -> WHEP, poultry meat POUL -> POUM: in the data (by
+  column, CAPRI's herd table and CAPRI-coded tables kept), the work tables of capri_data/sources, the code, the tests,
+  the schema and the current-state docs. A run written before is read with the current codes
+  (capri_data/codes/model_codes_renamed.csv; capri_mod/data/renamed_codes.py). The files that held the model's column
+  beside CAPRI's same-coded one (TWIN) rebuilt with one; the 2030 trajectories rebuilt without the aliases' copies.
+  No number changes: every renamed file is the old one with its labels mapped; one lookup that would have changed with
+  the codes (the feed rations' share rules read CAPRI's herd table by the model's codes) is kept as it was and
+  recorded as KNOWN_ISSUES K254. Wheat, paddy rice and olive oil (SWHE -> WHEA, PARI -> RICE, OLIV -> OLIO as market
+  products only) are stage 2.
 - **K225: the cattle split columns calibrated as CAPRI's member activities (29 November 2026):** the regional NLP's
   calibration held the split columns as activities only with the members' rations; elsewhere (the form without them,
   and Finland's calves in the default) they were free in the least-squares fit and set the fodders' base multipliers

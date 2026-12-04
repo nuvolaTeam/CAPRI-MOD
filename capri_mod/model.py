@@ -495,7 +495,7 @@ class CAPRIModel(RunScenarioBlock, ResultTablesBlock, ModelStateMixin, HessianBl
 
     #: CAPRI final product -> market commodity (tools/build/build_livestock_products.py)
     LIVESTOCK_PRODUCT_MARKET = {"COMI": "MILK", "SGMI": "MILK", "BEEF": "BEEF", "PORK": "PORK",
-                                "POUM": "POUL", "EGGS": "EGGS", "SGMT": "SGMT"}
+                                "POUM": "POUM", "EGGS": "EGGS", "SGMT": "SGMT"}
 
 
     #: model country code -> CAPRI member state (BE and LU are CAPRI's BL)

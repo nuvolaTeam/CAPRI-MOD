@@ -376,7 +376,7 @@ def main() -> None:
                 mc = {}
                 if ndy:
                     for f_, n_ in FNUT.items():
-                        # (the nutrient data's crops under the model's names: CORN for MAIZ, WINE for TWIN)
+                        # (the nutrient data's crops under the model's names: CAPRI's since 4 December 2026)
                         fy = fertned(r, MODEL_CROP.get(c, c), n_)
                         if fy is None or (r, n_) not in NR:
                             mc[f_] = 0.0

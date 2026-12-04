@@ -30,7 +30,7 @@ class DairyMixin(MarketStateMixin):
     #: CAPRI dairy product -> market commodity. CAPRI trades all nine products of its dairy block bilaterally
     #: (the switch-on of CAPRI's dairy block; until then fresh milk products, cream, concentrated milk, whole milk powder and casein cleared
     #: inside each block with fixed extra-regional trade)
-    DAIRY_TRADED = {"BUTT": "BUTR", "SMIP": "SKIM", "CHES": "CHES", "WHEP": "WHEY", "FRMI": "FRMI", "CREM": "CREM",
+    DAIRY_TRADED = {"BUTT": "BUTT", "SMIP": "SMIP", "CHES": "CHES", "WHEP": "WHEP", "FRMI": "FRMI", "CREM": "CREM",
                     "COCM": "COCM", "WMIO": "WMIO", "CASE": "CASE"}
     DAIRY_PRODUCTS = ("BUTT", "SMIP", "CHES", "FRMI", "CREM", "COCM", "WMIO", "CASE", "WHEP")
     #: products cleared inside a block (none since the switch-on of CAPRI's dairy block; the block's algebra keeps the option)

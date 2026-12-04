@@ -31,17 +31,17 @@ TABLE = ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_gd_effect
 
 #: the model's activities and the CAPRI activities whose levels they compare with (BASELINE_REPRODUCTION.md)
 ACTIVITIES = {
-    "SWHE": ["SWHE"], "DWHE": ["DWHE"], "BARL": ["BARL"], "CORN": ["MAIZ"], "RYEM": ["RYEM"], "OATS": ["OATS"],
+    "SWHE": ["SWHE"], "DWHE": ["DWHE"], "BARL": ["BARL"], "MAIZ": ["MAIZ"], "RYEM": ["RYEM"], "OATS": ["OATS"],
     "OCER": ["OCER"], "RAPE": ["RAPE"], "SUNF": ["SUNF"], "SOYA": ["SOYA"], "PULS": ["PULS"], "POTA": ["POTA"],
     "SUGB": ["SUGB"], "MAIF": ["MAIF"], "OFAR": ["OFAR"], "GRAE": ["GRAE"], "GRAI": ["GRAI"], "FALL": ["FALL"],
-    "VSET": ["VSET"], "OLIV": ["OLIV"], "WINE": ["TWIN"], "OVEG": ["OVEG"], "TOMA": ["TOMA"], "APPL": ["APPL"],
+    "VSET": ["VSET"], "OLIV": ["OLIV"], "TWIN": ["TWIN"], "OVEG": ["OVEG"], "TOMA": ["TOMA"], "APPL": ["APPL"],
     "DCOW": ["DCOW"], "SCOW": ["SCOW"], "BULF": ["BULL", "BULH"], "HFRS": ["HEIL", "HEIH", "HEIR"],
-    "CALV": ["CAMF", "CAFF", "CAMR", "CAFR"], "PIGF": ["PIGF"], "PIGS": ["SOWS"], "SHGM": ["SHGM"], "SHGF": ["SHGF"],
-    "LAYS": ["HENS"], "BROI": ["POUF"]}
+    "CALV": ["CAMF", "CAFF", "CAMR", "CAFR"], "PIGF": ["PIGF"], "SOWS": ["SOWS"], "SHGM": ["SHGM"], "SHGF": ["SHGF"],
+    "HENS": ["HENS"], "POUF": ["POUF"]}
 #: the model's market products and CAPRI's
-PRICES = {"SWHE": "SWHE", "BARL": "BARL", "CORN": "MAIZ", "RYEM": "RYEM", "OATS": "OATS", "OCER": "OCER",
+PRICES = {"SWHE": "SWHE", "BARL": "BARL", "MAIZ": "MAIZ", "RYEM": "RYEM", "OATS": "OATS", "OCER": "OCER",
           "RAPE": "RAPE", "SUNF": "SUNF", "SOYA": "SOYA", "PULS": "PULS", "POTA": "POTA", "TOMA": "TOMA",
-          "OVEG": "OVEG", "APPL": "APPL", "OLIV": "OLIV", "BEEF": "BEEF", "PORK": "PORK", "POUL": "POUM",
+          "OVEG": "OVEG", "APPL": "APPL", "OLIV": "OLIV", "BEEF": "BEEF", "PORK": "PORK", "POUM": "POUM",
           "SGMT": "SGMT", "EGGS": "EGGS", "MILK": "MILK", "RAPC": "RAPC", "SOYC": "SOYC"}
 
 

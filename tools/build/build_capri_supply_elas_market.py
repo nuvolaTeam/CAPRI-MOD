@@ -12,7 +12,7 @@
 
 Until 29 October 2026 the EU medians were supply_elas_eu_all.json (no builder until that day): over CAPRI's EU28 (the
 UK included), rounded to 3 decimals, keyed by CAPRI's code for OLIO, RICE, SUGA, TWIN (the model's OLIV, PARI, SUGR,
-WINE never found them) and with INPE, the price index of the non-agricultural good. Replaced at the project lead's
+WINE never found them; SUGA and TWIN the model's codes too since 4 December 2026) and with INPE, the price index of the non-agricultural good. Replaced at the project lead's
 decision of 29 October 2026 (the model's 27 member states and the model's codes).
 
     python tools/build/build_capri_supply_elas_market.py [--src p_elasSupp.txt]

@@ -44,7 +44,7 @@ def test_the_bridge_sums_supbals_output_per_product():
     from capri_mod.supply.supply_module import SupplyModule
     X, d_milk, d_beef = 100.0, -4.5, 0.02
     prod = {"DCOW.COMI": X * 9.0 + d_milk, "DCOW.BEEF": X * 0.1 + d_beef, "SHGM.SGMI": 3.0, "SHGM.SGMT": 0.5,
-            "BULF.BEEF": 7.0, "SWHE.SWHE": 500.0, "PIGS.PIGS": float("nan")}
+            "BULF.BEEF": 7.0, "SWHE.SWHE": 500.0, "SOWS.SOWS": float("nan")}
     res = {"DK000000": SimpleNamespace(production=prod)}
     agg = SupplyModule.aggregate_supply(None, res, by_country=True)
     me = SimpleNamespace(LIVESTOCK_PRODUCT_MARKET=CAPRIModel.LIVESTOCK_PRODUCT_MARKET)

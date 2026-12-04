@@ -167,7 +167,7 @@ CREATE TABLE sup_crop_premium (
     RYEM DOUBLE NOT NULL,
     BARL DOUBLE NOT NULL,
     OATS DOUBLE NOT NULL,
-    CORN DOUBLE NOT NULL,
+    MAIZ DOUBLE NOT NULL,
     OCER DOUBLE NOT NULL,
     PARI DOUBLE NOT NULL,
     OCRO DOUBLE NOT NULL,
@@ -187,7 +187,7 @@ CREATE TABLE sup_crop_premium (
     OFRU DOUBLE NOT NULL,
     CITR DOUBLE NOT NULL,
     TAGR DOUBLE NOT NULL,
-    WINE DOUBLE NOT NULL,
+    TWIN DOUBLE NOT NULL,
     OLIV DOUBLE NOT NULL,
     TABO DOUBLE NOT NULL,
     TOBA DOUBLE NOT NULL,
@@ -208,7 +208,7 @@ INSERT INTO value_units VALUES
   ('sup_crop_premium', 'RYEM', NULL, 'open', 'crop_premium.RYEM: unit to be established'),
   ('sup_crop_premium', 'BARL', NULL, 'open', 'crop_premium.BARL: unit to be established'),
   ('sup_crop_premium', 'OATS', NULL, 'open', 'crop_premium.OATS: unit to be established'),
-  ('sup_crop_premium', 'CORN', NULL, 'open', 'crop_premium.CORN: unit to be established'),
+  ('sup_crop_premium', 'MAIZ', NULL, 'open', 'crop_premium.MAIZ: unit to be established'),
   ('sup_crop_premium', 'OCER', NULL, 'open', 'crop_premium.OCER: unit to be established'),
   ('sup_crop_premium', 'PARI', NULL, 'open', 'crop_premium.PARI: unit to be established'),
   ('sup_crop_premium', 'PULS', NULL, 'open', 'crop_premium.PULS: unit to be established'),
@@ -224,7 +224,7 @@ INSERT INTO value_units VALUES
   ('sup_crop_premium', 'OFRU', NULL, 'open', 'crop_premium.OFRU: unit to be established'),
   ('sup_crop_premium', 'CITR', NULL, 'open', 'crop_premium.CITR: unit to be established'),
   ('sup_crop_premium', 'TAGR', NULL, 'open', 'crop_premium.TAGR: unit to be established'),
-  ('sup_crop_premium', 'WINE', NULL, 'open', 'crop_premium.WINE: unit to be established'),
+  ('sup_crop_premium', 'TWIN', NULL, 'open', 'crop_premium.TWIN: unit to be established'),
   ('sup_crop_premium', 'OLIV', NULL, 'open', 'crop_premium.OLIV: unit to be established'),
   ('sup_crop_premium', 'TABO', NULL, 'open', 'crop_premium.TABO: unit to be established'),
   ('sup_crop_premium', 'GRAE', NULL, 'open', 'crop_premium.GRAE: unit to be established'),
@@ -442,7 +442,7 @@ CREATE TABLE sup_nutrients_regional (
     RYEM DOUBLE,
     BARL DOUBLE NOT NULL,
     OATS DOUBLE,
-    CORN DOUBLE,
+    MAIZ DOUBLE,
     OCER DOUBLE,
     PARI DOUBLE,
     OCRO DOUBLE,
@@ -462,7 +462,7 @@ CREATE TABLE sup_nutrients_regional (
     OFRU DOUBLE NOT NULL,
     CITR DOUBLE,
     TAGR DOUBLE,
-    WINE DOUBLE,
+    TWIN DOUBLE,
     OLIV DOUBLE,
     TABO DOUBLE,
     TOBA DOUBLE,
@@ -483,7 +483,7 @@ INSERT INTO value_units VALUES
   ('sup_nutrients_regional', 'RYEM', NULL, 'open', 'nutrients_regional.RYEM: unit to be established'),
   ('sup_nutrients_regional', 'BARL', NULL, 'open', 'nutrients_regional.BARL: unit to be established'),
   ('sup_nutrients_regional', 'OATS', NULL, 'open', 'nutrients_regional.OATS: unit to be established'),
-  ('sup_nutrients_regional', 'CORN', NULL, 'open', 'nutrients_regional.CORN: unit to be established'),
+  ('sup_nutrients_regional', 'MAIZ', NULL, 'open', 'nutrients_regional.MAIZ: unit to be established'),
   ('sup_nutrients_regional', 'OCER', NULL, 'open', 'nutrients_regional.OCER: unit to be established'),
   ('sup_nutrients_regional', 'PARI', NULL, 'open', 'nutrients_regional.PARI: unit to be established'),
   ('sup_nutrients_regional', 'PULS', NULL, 'open', 'nutrients_regional.PULS: unit to be established'),
@@ -499,7 +499,7 @@ INSERT INTO value_units VALUES
   ('sup_nutrients_regional', 'OFRU', NULL, 'open', 'nutrients_regional.OFRU: unit to be established'),
   ('sup_nutrients_regional', 'CITR', NULL, 'open', 'nutrients_regional.CITR: unit to be established'),
   ('sup_nutrients_regional', 'TAGR', NULL, 'open', 'nutrients_regional.TAGR: unit to be established'),
-  ('sup_nutrients_regional', 'WINE', NULL, 'open', 'nutrients_regional.WINE: unit to be established'),
+  ('sup_nutrients_regional', 'TWIN', NULL, 'open', 'nutrients_regional.TWIN: unit to be established'),
   ('sup_nutrients_regional', 'OLIV', NULL, 'open', 'nutrients_regional.OLIV: unit to be established'),
   ('sup_nutrients_regional', 'TABO', NULL, 'open', 'nutrients_regional.TABO: unit to be established'),
   ('sup_nutrients_regional', 'GRAE', NULL, 'open', 'nutrients_regional.GRAE: unit to be established'),
@@ -678,7 +678,7 @@ CREATE TABLE sup_livestock_cost_coef (
     PRIMARY KEY (region, animal)
 );
 COMMENT ON TABLE sup_livestock_cost_coef IS 'CAPRI''s variable cost per model head (tools/build/build_livestock_output_coef.py)';
-INSERT INTO value_units SELECT 'sup_livestock_cost_coef', c, NULL, 'open', 'livestock_cost_coef: variable cost per model head' FROM (VALUES ('SCOW'), ('BROI'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
+INSERT INTO value_units SELECT 'sup_livestock_cost_coef', c, NULL, 'open', 'livestock_cost_coef: variable cost per model head' FROM (VALUES ('SCOW'), ('POUF'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('HENS'), ('PIGF'), ('SOWS'), ('SHGF'), ('SHGM')) x(c);
 
 -- file: capri_data/2017/supply/livestock_output_by_product_coef.csv
 -- layout: wide, unnamed
@@ -689,7 +689,7 @@ CREATE TABLE sup_livestock_output_by_product_coef (
     PRIMARY KEY (region, activity_product)
 );
 COMMENT ON TABLE sup_livestock_output_by_product_coef IS 'CAPRI''s output per model head by CAPRI product (columns ACT.PRODUCT) (tools/build/build_livestock_products.py)';
-INSERT INTO value_units SELECT 'sup_livestock_output_by_product_coef', c, NULL, 'open', 'livestock_output_by_product_coef: output per model head by CAPRI product (columns ACT.PRODUCT)' FROM (VALUES ('SCOW.BEEF'), ('BROI.POUM'), ('BULF.BEEF'), ('CALV.BEEF'), ('DCOW.BEEF'), ('DCOW.COMI'), ('HFRS.BEEF'), ('LAYS.EGGS'), ('LAYS.POUM'), ('PIGF.PORK'), ('PIGS.PORK'), ('SHGF.SGMT'), ('SHGM.SGMI'), ('SHGM.SGMT')) x(c);
+INSERT INTO value_units SELECT 'sup_livestock_output_by_product_coef', c, NULL, 'open', 'livestock_output_by_product_coef: output per model head by CAPRI product (columns ACT.PRODUCT)' FROM (VALUES ('SCOW.BEEF'), ('POUF.POUM'), ('BULF.BEEF'), ('CALV.BEEF'), ('DCOW.BEEF'), ('DCOW.COMI'), ('HFRS.BEEF'), ('HENS.EGGS'), ('HENS.POUM'), ('PIGF.PORK'), ('SOWS.PORK'), ('SHGF.SGMT'), ('SHGM.SGMI'), ('SHGM.SGMT')) x(c);
 
 -- file: capri_data/baselines/capri_greendeal_ref/1730/supply/livestock_output_by_product_coef_2030.csv
 -- layout: wide, unnamed
@@ -700,7 +700,7 @@ CREATE TABLE sup_livestock_output_by_product_coef_2030 (
     PRIMARY KEY (region, activity_product)
 );
 COMMENT ON TABLE sup_livestock_output_by_product_coef_2030 IS 'CAPRI''s 2030 final-product output per model head (columns ACT.PRODUCT): CAPRI''s 2030 production, LEVL x DATA at 2030 of the 2030 reference over the animal''s CAPRI activities, over the model''s 2030 base heads; the 2030 market year''s outputs per head (register DEP-13 step 2; tools/build/build_livestock_output_2030.py)';
-INSERT INTO value_units SELECT 'sup_livestock_output_by_product_coef_2030', c, 'U_TonPerHd', 'builder', 'CAPRI''s 2030 production over the model''s 2030 heads (kt per 1000 head, t per head)' FROM (VALUES ('SCOW.BEEF'), ('BROI.POUM'), ('BULF.BEEF'), ('CALV.BEEF'), ('DCOW.BEEF'), ('DCOW.COMI'), ('HFRS.BEEF'), ('LAYS.EGGS'), ('LAYS.POUM'), ('PIGF.PORK'), ('PIGS.PORK'), ('SHGF.SGMT'), ('SHGM.SGMI'), ('SHGM.SGMT')) x(c);
+INSERT INTO value_units SELECT 'sup_livestock_output_by_product_coef_2030', c, 'U_TonPerHd', 'builder', 'CAPRI''s 2030 production over the model''s 2030 heads (kt per 1000 head, t per head)' FROM (VALUES ('SCOW.BEEF'), ('POUF.POUM'), ('BULF.BEEF'), ('CALV.BEEF'), ('DCOW.BEEF'), ('DCOW.COMI'), ('HFRS.BEEF'), ('HENS.EGGS'), ('HENS.POUM'), ('PIGF.PORK'), ('SOWS.PORK'), ('SHGF.SGMT'), ('SHGM.SGMI'), ('SHGM.SGMT')) x(c);
 
 -- file: capri_data/2017/supply/livestock_output_coef.csv
 -- layout: wide, unnamed
@@ -711,7 +711,7 @@ CREATE TABLE sup_livestock_output_coef (
     PRIMARY KEY (region, animal)
 );
 COMMENT ON TABLE sup_livestock_output_coef IS 'CAPRI''s main output per model head (tools/build/build_livestock_output_coef.py)';
-INSERT INTO value_units SELECT 'sup_livestock_output_coef', c, NULL, 'open', 'livestock_output_coef: main output per model head' FROM (VALUES ('SCOW'), ('BROI'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
+INSERT INTO value_units SELECT 'sup_livestock_output_coef', c, NULL, 'open', 'livestock_output_coef: main output per model head' FROM (VALUES ('SCOW'), ('POUF'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('HENS'), ('PIGF'), ('SOWS'), ('SHGF'), ('SHGM')) x(c);
 
 -- file: capri_data/2017/supply/livestock_output_value_coef.csv
 -- layout: wide, unnamed
@@ -722,7 +722,7 @@ CREATE TABLE sup_livestock_output_value_coef (
     PRIMARY KEY (region, animal)
 );
 COMMENT ON TABLE sup_livestock_output_value_coef IS 'CAPRI''s output value per model head (tools/build/build_livestock_output_coef.py)';
-INSERT INTO value_units SELECT 'sup_livestock_output_value_coef', c, NULL, 'open', 'livestock_output_value_coef: output value per model head' FROM (VALUES ('SCOW'), ('BROI'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
+INSERT INTO value_units SELECT 'sup_livestock_output_value_coef', c, NULL, 'open', 'livestock_output_value_coef: output value per model head' FROM (VALUES ('SCOW'), ('POUF'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('HENS'), ('PIGF'), ('SOWS'), ('SHGF'), ('SHGM')) x(c);
 
 -- file: capri_data/2017/supply/livestock_premium_coef.csv
 -- layout: wide, unnamed
@@ -733,7 +733,7 @@ CREATE TABLE sup_livestock_premium_coef (
     PRIMARY KEY (region, animal)
 );
 COMMENT ON TABLE sup_livestock_premium_coef IS 'CAPRI''s premiums per model head (tools/build/build_livestock_premium_coef.py)';
-INSERT INTO value_units SELECT 'sup_livestock_premium_coef', c, NULL, 'open', 'livestock_premium_coef: premiums per model head' FROM (VALUES ('SCOW'), ('BROI'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
+INSERT INTO value_units SELECT 'sup_livestock_premium_coef', c, NULL, 'open', 'livestock_premium_coef: premiums per model head' FROM (VALUES ('SCOW'), ('POUF'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('HENS'), ('PIGF'), ('SOWS'), ('SHGF'), ('SHGM')) x(c);
 
 -- file: capri_data/2017/supply/livestock_product_value_by_market_coef.csv
 -- layout: wide, unnamed
@@ -744,7 +744,7 @@ CREATE TABLE sup_livestock_product_value_by_market_coef (
     PRIMARY KEY (region, activity_product)
 );
 COMMENT ON TABLE sup_livestock_product_value_by_market_coef IS 'CAPRI''s value of each final product per model head by market commodity (columns ACT.MARKET) (tools/build/build_livestock_products.py)';
-INSERT INTO value_units SELECT 'sup_livestock_product_value_by_market_coef', c, 'U_EuPerHd', 'builder', 'livestock_product_value_by_market_coef: value of each final product per model head by market commodity (columns ACT.MARKET)' FROM (VALUES ('SCOW.BEEF'), ('BROI.POUL'), ('BULF.BEEF'), ('CALV.BEEF'), ('DCOW.BEEF'), ('DCOW.MILK'), ('HFRS.BEEF'), ('LAYS.EGGS'), ('LAYS.POUL'), ('PIGF.PORK'), ('PIGS.PORK'), ('SHGF.SGMT'), ('SHGM.MILK'), ('SHGM.SGMT')) x(c);
+INSERT INTO value_units SELECT 'sup_livestock_product_value_by_market_coef', c, 'U_EuPerHd', 'builder', 'livestock_product_value_by_market_coef: value of each final product per model head by market commodity (columns ACT.MARKET)' FROM (VALUES ('SCOW.BEEF'), ('POUF.POUM'), ('BULF.BEEF'), ('CALV.BEEF'), ('DCOW.BEEF'), ('DCOW.MILK'), ('HFRS.BEEF'), ('HENS.EGGS'), ('HENS.POUM'), ('PIGF.PORK'), ('SOWS.PORK'), ('SHGF.SGMT'), ('SHGM.MILK'), ('SHGM.SGMT')) x(c);
 
 -- file: capri_data/2017/supply/livestock_product_value_coef.csv
 -- layout: wide, unnamed
@@ -755,7 +755,7 @@ CREATE TABLE sup_livestock_product_value_coef (
     PRIMARY KEY (region, animal)
 );
 COMMENT ON TABLE sup_livestock_product_value_coef IS 'CAPRI''s final product value per model head (tools/build/build_livestock_output_coef.py)';
-INSERT INTO value_units SELECT 'sup_livestock_product_value_coef', c, NULL, 'open', 'livestock_product_value_coef: final product value per model head' FROM (VALUES ('SCOW'), ('BROI'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
+INSERT INTO value_units SELECT 'sup_livestock_product_value_coef', c, NULL, 'open', 'livestock_product_value_coef: final product value per model head' FROM (VALUES ('SCOW'), ('POUF'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('HENS'), ('PIGF'), ('SOWS'), ('SHGF'), ('SHGM')) x(c);
 
 -- file: capri_data/2017/supply/livestock_revenue_coef.csv
 -- layout: wide, unnamed
@@ -766,7 +766,7 @@ CREATE TABLE sup_livestock_revenue_coef (
     PRIMARY KEY (region, animal)
 );
 COMMENT ON TABLE sup_livestock_revenue_coef IS 'CAPRI''s market revenue per model head (tools/build/build_livestock_output_coef.py)';
-INSERT INTO value_units SELECT 'sup_livestock_revenue_coef', c, NULL, 'open', 'livestock_revenue_coef: market revenue per model head' FROM (VALUES ('SCOW'), ('BROI'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
+INSERT INTO value_units SELECT 'sup_livestock_revenue_coef', c, NULL, 'open', 'livestock_revenue_coef: market revenue per model head' FROM (VALUES ('SCOW'), ('POUF'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('HENS'), ('PIGF'), ('SOWS'), ('SHGF'), ('SHGM')) x(c);
 
 -- file: capri_data/2017/supply/livestock_units.csv
 -- layout: wide, unnamed
@@ -777,7 +777,7 @@ CREATE TABLE sup_livestock_units (
     PRIMARY KEY (region, animal)
 );
 COMMENT ON TABLE sup_livestock_units IS 'CAPRI''s livestock units per model head (tools/build/build_livestock_units.py)';
-INSERT INTO value_units SELECT 'sup_livestock_units', c, NULL, 'open', 'livestock_units: livestock units per model head' FROM (VALUES ('SCOW'), ('BROI'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
+INSERT INTO value_units SELECT 'sup_livestock_units', c, NULL, 'open', 'livestock_units: livestock units per model head' FROM (VALUES ('SCOW'), ('POUF'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('HENS'), ('PIGF'), ('SOWS'), ('SHGF'), ('SHGM')) x(c);
 
 -- file: capri_data/2017/supply/cap_premium_activity.csv
 CREATE TABLE sup_cap_premium_activity (
@@ -787,7 +787,7 @@ CREATE TABLE sup_cap_premium_activity (
     RYEM DOUBLE,
     BARL DOUBLE,
     OATS DOUBLE,
-    CORN DOUBLE,
+    MAIZ DOUBLE,
     OCER DOUBLE,
     PARI DOUBLE,
     OCRO DOUBLE,
@@ -807,7 +807,7 @@ CREATE TABLE sup_cap_premium_activity (
     OFRU DOUBLE,
     CITR DOUBLE,
     TAGR DOUBLE,
-    WINE DOUBLE,
+    TWIN DOUBLE,
     OLIV DOUBLE,
     TABO DOUBLE,
     TOBA DOUBLE,
@@ -860,7 +860,6 @@ CREATE TABLE sup_cap_premium_activity (
     SHGF DOUBLE,
     SHGM DOUBLE,
     SOWS DOUBLE,
-    TWIN DOUBLE,
     PRIMARY KEY (region)
 );
 COMMENT ON TABLE sup_cap_premium_activity IS 'CAPRI''s CAP premium PRME per regional unit and activity (per ha or per head): the crop columns from crop_premium.csv (every region, model codes), the others from CAPREG''s DATA2 extract sources/capreg/capreg_cap_premium.parquet (tools/build/build_model_premium_prices.py; the model read the extract and joined them at run time until 31 October 2026)';
@@ -870,7 +869,7 @@ INSERT INTO value_units VALUES
   ('sup_cap_premium_activity', 'RYEM', NULL, 'open', 'cap_premium_activity.RYEM: unit to be established (per ha for crops, per head for animals)'),
   ('sup_cap_premium_activity', 'BARL', NULL, 'open', 'cap_premium_activity.BARL: unit to be established (per ha for crops, per head for animals)'),
   ('sup_cap_premium_activity', 'OATS', NULL, 'open', 'cap_premium_activity.OATS: unit to be established (per ha for crops, per head for animals)'),
-  ('sup_cap_premium_activity', 'CORN', NULL, 'open', 'cap_premium_activity.CORN: unit to be established (per ha for crops, per head for animals)'),
+  ('sup_cap_premium_activity', 'MAIZ', NULL, 'open', 'cap_premium_activity.MAIZ: unit to be established (per ha for crops, per head for animals)'),
   ('sup_cap_premium_activity', 'OCER', NULL, 'open', 'cap_premium_activity.OCER: unit to be established (per ha for crops, per head for animals)'),
   ('sup_cap_premium_activity', 'PARI', NULL, 'open', 'cap_premium_activity.PARI: unit to be established (per ha for crops, per head for animals)'),
   ('sup_cap_premium_activity', 'OCRO', NULL, 'open', 'cap_premium_activity.OCRO: unit to be established (per ha for crops, per head for animals)'),
@@ -890,7 +889,7 @@ INSERT INTO value_units VALUES
   ('sup_cap_premium_activity', 'OFRU', NULL, 'open', 'cap_premium_activity.OFRU: unit to be established (per ha for crops, per head for animals)'),
   ('sup_cap_premium_activity', 'CITR', NULL, 'open', 'cap_premium_activity.CITR: unit to be established (per ha for crops, per head for animals)'),
   ('sup_cap_premium_activity', 'TAGR', NULL, 'open', 'cap_premium_activity.TAGR: unit to be established (per ha for crops, per head for animals)'),
-  ('sup_cap_premium_activity', 'WINE', NULL, 'open', 'cap_premium_activity.WINE: unit to be established (per ha for crops, per head for animals)'),
+  ('sup_cap_premium_activity', 'TWIN', NULL, 'open', 'cap_premium_activity.TWIN: unit to be established (per ha for crops, per head for animals)'),
   ('sup_cap_premium_activity', 'OLIV', NULL, 'open', 'cap_premium_activity.OLIV: unit to be established (per ha for crops, per head for animals)'),
   ('sup_cap_premium_activity', 'TABO', NULL, 'open', 'cap_premium_activity.TABO: unit to be established (per ha for crops, per head for animals)'),
   ('sup_cap_premium_activity', 'TOBA', NULL, 'open', 'cap_premium_activity.TOBA: unit to be established (per ha for crops, per head for animals)'),
@@ -942,7 +941,6 @@ INSERT INTO value_units VALUES
   ('sup_cap_premium_activity', 'SHGF', NULL, 'open', 'cap_premium_activity.SHGF: unit to be established (per ha for crops, per head for animals)'),
   ('sup_cap_premium_activity', 'SHGM', NULL, 'open', 'cap_premium_activity.SHGM: unit to be established (per ha for crops, per head for animals)'),
   ('sup_cap_premium_activity', 'SOWS', NULL, 'open', 'cap_premium_activity.SOWS: unit to be established (per ha for crops, per head for animals)'),
-  ('sup_cap_premium_activity', 'TWIN', NULL, 'open', 'cap_premium_activity.TWIN: unit to be established (per ha for crops, per head for animals)'),
   ('sup_cap_premium_activity', 'VSET', NULL, 'open', 'cap_premium_activity.VSET: unit to be established (per ha for crops, per head for animals)');
 
 -- file: capri_data/2017/supply/producer_prices_regional.csv
@@ -964,7 +962,6 @@ CREATE TABLE sup_producer_prices_regional (
     CATA DOUBLE,
     CERE DOUBLE,
     CITR DOUBLE,
-    CORN DOUBLE,
     DCOH DOUBLE,
     DCOL DOUBLE,
     DCOW DOUBLE,
@@ -980,6 +977,7 @@ CREATE TABLE sup_producer_prices_regional (
     HEIR DOUBLE,
     HENS DOUBLE,
     MAIF DOUBLE,
+    MAIZ DOUBLE,
     NURS DOUBLE,
     OANI DOUBLE,
     OAR1 DOUBLE,
@@ -1019,10 +1017,9 @@ CREATE TABLE sup_producer_prices_regional (
     TOMA DOUBLE,
     TWIN DOUBLE,
     UAAR DOUBLE,
-    WINE DOUBLE,
     PRIMARY KEY (model_region)
 );
-COMMENT ON TABLE sup_producer_prices_regional IS 'CAPRI''s regional producer prices MPRI (EUR/t) per regional unit and activity (sources/capreg/capreg_producer_prices.parquet), CAPRI''s TWIN column for WINE where it is empty (and OFAR for OFOD until 7 November 2026), and a missing regional price filled with the country''s national price (sources/capreg/capreg_national_prices.parquet; tools/build/build_model_premium_prices.py; done by the model''s loader at run time until 31 October 2026)';
+COMMENT ON TABLE sup_producer_prices_regional IS 'CAPRI''s regional producer prices MPRI (EUR/t) per regional unit and activity (sources/capreg/capreg_producer_prices.parquet), CAPRI''s TWIN column for TWIN where it is empty (and OFAR for OFOD until 7 November 2026), and a missing regional price filled with the country''s national price (sources/capreg/capreg_national_prices.parquet; tools/build/build_model_premium_prices.py; done by the model''s loader at run time until 31 October 2026)';
 INSERT INTO value_units VALUES
   ('sup_producer_prices_regional', 'AGGT', NULL, 'open', 'producer_prices_regional.AGGT: EUR/t as CAPRI''s MPRI, to be confirmed per column'),
   ('sup_producer_prices_regional', 'APPL', NULL, 'open', 'producer_prices_regional.APPL: EUR/t as CAPRI''s MPRI, to be confirmed per column'),
@@ -1040,7 +1037,7 @@ INSERT INTO value_units VALUES
   ('sup_producer_prices_regional', 'CATA', NULL, 'open', 'producer_prices_regional.CATA: EUR/t as CAPRI''s MPRI, to be confirmed per column'),
   ('sup_producer_prices_regional', 'CERE', NULL, 'open', 'producer_prices_regional.CERE: EUR/t as CAPRI''s MPRI, to be confirmed per column'),
   ('sup_producer_prices_regional', 'CITR', NULL, 'open', 'producer_prices_regional.CITR: EUR/t as CAPRI''s MPRI, to be confirmed per column'),
-  ('sup_producer_prices_regional', 'CORN', NULL, 'open', 'producer_prices_regional.CORN: EUR/t as CAPRI''s MPRI, to be confirmed per column'),
+  ('sup_producer_prices_regional', 'MAIZ', NULL, 'open', 'producer_prices_regional.MAIZ: EUR/t as CAPRI''s MPRI, to be confirmed per column'),
   ('sup_producer_prices_regional', 'DCOH', NULL, 'open', 'producer_prices_regional.DCOH: EUR/t as CAPRI''s MPRI, to be confirmed per column'),
   ('sup_producer_prices_regional', 'DCOL', NULL, 'open', 'producer_prices_regional.DCOL: EUR/t as CAPRI''s MPRI, to be confirmed per column'),
   ('sup_producer_prices_regional', 'DCOW', NULL, 'open', 'producer_prices_regional.DCOW: EUR/t as CAPRI''s MPRI, to be confirmed per column'),
@@ -1094,8 +1091,7 @@ INSERT INTO value_units VALUES
   ('sup_producer_prices_regional', 'TOBA', NULL, 'open', 'producer_prices_regional.TOBA: EUR/t as CAPRI''s MPRI, to be confirmed per column'),
   ('sup_producer_prices_regional', 'TOMA', NULL, 'open', 'producer_prices_regional.TOMA: EUR/t as CAPRI''s MPRI, to be confirmed per column'),
   ('sup_producer_prices_regional', 'TWIN', NULL, 'open', 'producer_prices_regional.TWIN: EUR/t as CAPRI''s MPRI, to be confirmed per column'),
-  ('sup_producer_prices_regional', 'UAAR', NULL, 'open', 'producer_prices_regional.UAAR: EUR/t as CAPRI''s MPRI, to be confirmed per column'),
-  ('sup_producer_prices_regional', 'WINE', NULL, 'open', 'producer_prices_regional.WINE: EUR/t as CAPRI''s MPRI, to be confirmed per column');
+  ('sup_producer_prices_regional', 'UAAR', NULL, 'open', 'producer_prices_regional.UAAR: EUR/t as CAPRI''s MPRI, to be confirmed per column');
 
 -- file: capri_data/2017/supply/ms_farm_balance_2017.csv
 CREATE TABLE sup_ms_farm_balance_2017 (

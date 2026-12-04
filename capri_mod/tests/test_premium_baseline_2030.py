@@ -27,20 +27,19 @@ def port():
 
 
 def test_every_crop_takes_its_capri_codes_2030_premium(built):
-    """WINE is CAPRI's TWIN (codes/model_activities.csv): until K145 its 2030 column was empty and the model kept the
-    2017 premium."""
+    """The model's wine is CAPRI's TWIN (its code since 4 December 2026, WINE before; codes/model_activities.csv): until
+    K145 its 2030 column was empty and the model kept the 2017 premium; until the rename the file held the model's WINE
+    beside CAPRI's TWIN, equal where TWIN had a value (checked here until then). One column now."""
     cap, _, _ = built
-    both = cap["TWIN"].notna()
-    assert both.sum() > 100
-    assert cap.loc[both, "WINE"].notna().all()
-    assert (cap.loc[both, "WINE"] - cap.loc[both, "TWIN"]).abs().max() < 1e-9
+    assert "WINE" not in cap.columns and not any(str(c).startswith("TWIN.") for c in cap.columns)
+    assert cap["TWIN"].notna().sum() > 100
 
 
 def test_a_ported_units_crop_premiums_are_the_ports_in_2017_money(built, port):
     cap, _, defl = built
     for unit in ("EL110000", "FR240000", "DE110000"):
         d = defl[unit[:2]]
-        for model, capri in (("SWHE", "SWHE"), ("CORN", "MAIZ"), ("OLIV", "OLIV"), ("WINE", "TWIN")):
+        for model, capri in (("SWHE", "SWHE"), ("MAIZ", "MAIZ"), ("OLIV", "OLIV"), ("TWIN", "TWIN")):
             v = port.get((unit, capri))
             if v:
                 assert cap.at[unit, model] == pytest.approx(v / d, rel=1e-9), (unit, model)

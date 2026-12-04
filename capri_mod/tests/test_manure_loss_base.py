@@ -28,7 +28,7 @@ def test_baseline_takes_the_reference_and_a_scenario_the_cascade_at_initial_shar
     t = env.data["manure_housing_losses"].loc[[reg]]
     assert ref == dict(zip(t["animal"], t["loss_share"].astype(float)))
     ini = env._manure_loss_shares_ini(reg)
-    assert {"DCOW", "PIGF", "LAYS"} <= set(ini) <= set(ref)
+    assert {"DCOW", "PIGF", "HENS"} <= set(ini) <= set(ref)
     env.set_scenario_losses(True)
     try:
         sc = env._manure_loss_shares(reg)
@@ -49,7 +49,7 @@ def test_the_cascade_at_initial_shares_is_capris_ini_run(env):
         for r in csv.DictReader(fh):
             if r["key"] == "":
                 R[r["region"]][(r["col"], r["row"])] = float(r["value"])
-    pairs = {"DCOW": "DCOL", "PIGF": "PIGF", "PIGS": "SOWS", "LAYS": "HENS", "BROI": "POUF"}
+    pairs = {"DCOW": "DCOL", "PIGF": "PIGF", "SOWS": "SOWS", "HENS": "HENS", "POUF": "POUF"}
     n = 0
     for reg in ("DE110000", "NL220000", "PL220000"):
         ini = env._manure_loss_shares_ini(reg)

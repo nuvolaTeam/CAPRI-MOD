@@ -556,7 +556,7 @@ The 2030 baseline is also checked against the EU agricultural outlook (docs/OUTL
 ```python
 from capri_mod.fitness import check, caveats
 check("supply.gross_margin").ok                       # True
-caveats(["scenario.oilseeds", "activities.WINE"])     # what to report alongside
+caveats(["scenario.oilseeds", "activities.TWIN"])     # what to report alongside
 ```
 
 Statuses are `validated`, `use_with_care`, `overstated`, `understated` and `not_supported`; an unrecorded key returns

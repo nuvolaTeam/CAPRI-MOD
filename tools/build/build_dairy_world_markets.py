@@ -14,7 +14,7 @@ ROW; EU member states, the UK and other European countries outside EU27 are skip
 there), and converts tonnes to kt.
 
 Output: capri_data/2017/market/dairy_world_baseline.csv (region, commodity, item, value; item production,
-consumption, imports or exports; capri_mod/data/nested_tables.py, a JSON file until 31 October 2026) for BUTR, SKIM, CHES, WHEY, FRMI, CREM, COCM, WMIO, CASE (model codes); EU27 is listed for reference only (the
+consumption, imports or exports; capri_mod/data/nested_tables.py, a JSON file until 31 October 2026) for BUTT, SMIP, CHES, WHEP, FRMI, CREM, COCM, WMIO, CASE (model codes); EU27 is listed for reference only (the
 market takes the EU from the dairy block).
 
     python tools/build/build_dairy_world_markets.py [--src capri_sources/exports/fao_agg_17_datamarket.txt]
@@ -31,7 +31,7 @@ from _sources_io import read_source, source_records, write_source  # noqa: E402 
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC_KEEP = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "fao_agg_17_datamarket" / "fao_agg_dairy_products_bas.parquet"
-COMM = {"BUTT": "BUTR", "SMIP": "SKIM", "CHES": "CHES", "WHEP": "WHEY",
+COMM = {"BUTT": "BUTT", "SMIP": "SMIP", "CHES": "CHES", "WHEP": "WHEP",
         # the switch-on of CAPRI's dairy block: CAPRI's other dairy products, traded bilaterally as in CAPRI (model codes = CAPRI codes)
         "FRMI": "FRMI", "CREM": "CREM", "COCM": "COCM", "WMIO": "WMIO", "CASE": "CASE"}
 ITEMS = {"MAPR": "production", "DOMM": "consumption", "IMPT": "imports", "EXPT": "exports"}

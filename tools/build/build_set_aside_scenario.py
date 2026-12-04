@@ -11,7 +11,8 @@ CAPRI's file sets, for the regional units of the EU (RUNR(RMSSUP) $ MAP_RR("EU02
   DATA(RUNR, "OSET", "FLOOR", ...) = 0;  the obligation is a rate, not a fixed area (SETA_ applies only without it)
   p_smallProducerScheme = 0              no small-producer exemption (the model has none)
 This builder reads the rate and the sets from CAPRI's files and writes one row per EU regional unit and model activity
-with a positive rate (CAPRI's codes mapped to the model's, MAIZ -> CORN; ISET, GSET, TSET are not model activities and
+with a positive rate (CAPRI's codes mapped to the model's, the same since 4 December 2026: MAIZ -> CORN before; ISET,
+GSET, TSET are not model activities and
 carry no rate). The obligation itself is supply/land.py _obligatory_set_aside (CAPRI's SETA_).
 
     python tools/build/build_set_aside_scenario.py [CAPRI gams folder, default capri_sources/gams]

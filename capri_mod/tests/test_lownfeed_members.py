@@ -15,8 +15,8 @@ def test_lownfeed_members_give_the_table():
     t = pd.read_csv(M / "lownfeed_effects.csv", float_precision="round_trip").set_index(["region", "animal", "option"])
     m = pd.read_csv(M / "lownfeed_effects_members.csv", float_precision="round_trip")
     acts = {"DCOW": {"DCOL", "DCOH"}, "BULF": {"BULL", "BULH"}, "HFRS": {"HEIL", "HEIH", "HEIR"},
-            "CALV": {"CAMF", "CAFF", "CAMR", "CAFR"}, "SCOW": {"SCOW"}, "PIGF": {"PIGF"}, "PIGS": {"SOWS"},
-            "BROI": {"POUF"}, "LAYS": {"HENS"}, "SHGM": {"SHGM"}, "SHGF": {"SHGF"}}
+            "CALV": {"CAMF", "CAFF", "CAMR", "CAFR"}, "SCOW": {"SCOW"}, "PIGF": {"PIGF"}, "SOWS": {"SOWS"},
+            "POUF": {"POUF"}, "HENS": {"HENS"}, "SHGM": {"SHGM"}, "SHGF": {"SHGF"}}
     assert all(r.member in acts[r.animal] for r in m.itertuples())
     cols = ["elig_share", "d_crpr_rel", "d_mann_rel", "cost_per_unit"]
     g = m.groupby(["region", "animal", "option"])

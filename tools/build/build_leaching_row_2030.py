@@ -15,8 +15,9 @@ CAPRI's GAMS (envind/gases.gms l. 48-52, run with %1 = "Y" before the simulation
 
 In this project's notation: per regional unit r and crop c of CAPRI's MCACT (capri_data/codes/capri/MCACT.csv) with
 both LEVL and NMAN at "Y", share_c = NMAN_c / sum_c' NMAN_c' LEVL_c' (NMAN kg N per ha, LEVL 1000 ha: share per 1000
-ha, so sum_c LEVL_c share_c = 1 at "Y"); the crop codes as the model's (CAPRI_TO_MODEL_ACTIVITY: MAIZ is CORN, TWIN is
-WINE). Departures from CAPRI: none (the data as CAPRI's simulation reads them).
+ha, so sum_c LEVL_c share_c = 1 at "Y"); the crop codes as the model's (CAPRI_TO_MODEL_ACTIVITY: CAPRI's MAIZ and TWIN
+the model's codes too since 4 December 2026, CORN and WINE before). Departures from CAPRI: none (the data as CAPRI's
+simulation reads them).
 
 Input, from the raw set nuvolaTeam/capri-mod-raw (a local copy of its capri/ folder with --raw, else downloaded;
 huggingface_hub, its own token file, never printed): results/simini/sim_ini_21730/DATA.parquet (CAPRI's 2030

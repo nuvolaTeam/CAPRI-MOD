@@ -76,7 +76,7 @@ Model activity codes (`capri_mod/data/definitions.py`):
 | `RYEM` | rye and meslin | `TOBA` | tobacco |
 | `BARL` | barley | `TEXT` | textile crops (cotton in EL, ES, BG; flax and hemp elsewhere) |
 | `OATS` | oats | `GRAS` | grass (permanent grassland) |
-| `CORN` | grain maize | `MAIF` | maize for forage / silage |
+| `MAIZ` | grain maize (CORN until 4 December 2026) | `MAIF` | maize for forage / silage |
 | `OCER` | other cereals | `OFOD` | other fodder crops |
 | `PARI` | paddy rice (market product: milled rice) | `SETA` | set-aside |
 | `OCRO` | other marketable crops | `DCOW` | dairy cows |
@@ -86,21 +86,21 @@ Model activity codes (`capri_mod/data/definitions.py`):
 | `POTA` | potatoes | `CALV` | calves |
 | `SUGB` | sugar beet | `SHGM` | sheep and goats for milk |
 | `SUNF` | sunflower seed | `SHGF` | sheep and goats for fattening |
-| `RAPE` | rape and turnip rape | `PIGS` | breeding sows |
+| `RAPE` | rape and turnip rape | `SOWS` | breeding sows (PIGS until 4 December 2026) |
 | `SOYA` | soya beans | `PIGF` | fattening pigs |
-| `OOIL` | other oilseeds | `LAYS` | laying hens |
-| `PULS` | pulses | `BROI` | broilers |
+| `OOIL` | other oilseeds | `HENS` | laying hens (LAYS until 4 December 2026) |
+| `PULS` | pulses | `POUF` | poultry fattening (BROI until 4 December 2026) |
 | `TOMA` | tomatoes | `OANI` | other animals |
 | `OVEG` | other vegetables | | |
 | `APPL` | apples and pears | | |
 | `OFRU` | other fruit | | |
 | `CITR` | citrus | | |
 | `TAGR` | table grapes | | |
-| `WINE` | wine | | |
+| `TWIN` | wine (WINE until 4 December 2026) | | |
 
-Market-only codes: `SUGR` white sugar; `MILK` raw milk; `BUTR` butter; `SKIM` skimmed milk powder; `CHES` cheese;
-`WHEY` whey powder; `FRMI` fresh milk products; `CREM` cream; `COCM` concentrated milk; `WMIO` whole milk powder;
-`CASE` casein; `BEEF`, `PORK`, `POUL`, `SGMT` (sheep and goat meat), `EGGS`; `RAPO`, `SUNO`, `SOYO` (oils), `RAPC`,
+Market-only codes (CAPRI's since 4 December 2026 where they were not: SUGR, BUTR, SKIM, WHEY, POUL before): `SUGA`
+white sugar; `MILK` raw milk; `BUTT` butter; `SMIP` skimmed milk powder; `CHES` cheese; `WHEP` whey powder; `FRMI` fresh milk products; `CREM` cream; `COCM` concentrated milk; `WMIO` whole milk powder;
+`CASE` casein; `BEEF`, `PORK`, `POUM`, `SGMT` (sheep and goat meat), `EGGS`; `RAPO`, `SUNO`, `SOYO` (oils), `RAPC`,
 `SUNC`, `SOYC` (cakes); `PLMO` palm oil; `OTHO` other vegetable oils; `FFIS` freshwater fish; `SFIS` saltwater fish;
 `OAQU` other aquatic products; `COFF` coffee; `TEAS` tea; `COCO` cocoa; `BIOE` bio-ethanol; `BIOD` bio-diesel; `DDGS`
 distillers' dried grains; `FENI`, `FPRI` CAPRI's residual feeds; `RAPC`, `SOYC`, `SUNC` rapeseed, soya, sunflower

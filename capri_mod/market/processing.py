@@ -36,7 +36,7 @@ class ProcessingMixin(MarketStateMixin):
     #: the other products linear in the prices (cross terms among the vegetable oils)
     #: products whose processing has its own block: dairy (fixed processing in the dairy block), biofuels (the
     #: biofuel market's non-fuel processing), raw milk
-    _PROC_NQ_SKIP = frozenset({"MILK", "BUTR", "SKIM", "CHES", "WHEY", "FRMI", "CREM", "COCM", "WMIO", "CASE",
+    _PROC_NQ_SKIP = frozenset({"MILK", "BUTT", "SMIP", "CHES", "WHEP", "FRMI", "CREM", "COCM", "WMIO", "CASE",
                                "BIOE", "BIOD"})
 
     def _proc_nq_params(self) -> dict:

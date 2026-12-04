@@ -9,10 +9,13 @@ The data sourcing registry's log of checks, fixes and decisions (201 entries, mo
 [KNOWN_ISSUES_REGISTRY_LOG.md](dev/KNOWN_ISSUES_REGISTRY_LOG.md), verbatim, with the triage of its open entries against
 the code: they became K92-K96, joined K73, K80, K91, or were closed or historical.
 
-## Open (18)
+## Open (21)
 
 | # | Issue | Status |
 |---|---|---|
+| [K256](#k256) | Three builders do not reproduce their committed files (the builder audit of 4 December 2026): winter_cover_share.csv lacks the 250 NECR rows build_cover_crops writes, pmp_capri_2030.csv and pmp_recipe_2030.csv the 119 NECR rows of build_pmp_capri_2030, and the recipe tables recipe_2017/2030_quad_techn differ from build_pmp_recipe's output in 872 cells (up to 97%) | open (4 December 2026): the same at 904c057, before the renames; to rebuild with its own check |
+| [K255](#k255) | The market supply elasticities named 1717 (2017/supply/capri_supply_elas_market_1717.csv, 2017/market/supply_elas_eu.csv, from CAPRI's elas file of that name) are CAPRI's copy of its last baseline calibration, the 2050 one on the project lead's installation, and the 2030 runs read them where CAPRI's 2030 simulation reads elas_2_1730 | open (4 December 2026): the EU member states' own-price entries differ by 0.24% at the median, 11.5% at most |
+| [K254](#k254) | The feed rations' data-driven share rules weigh the regions' rations by the herds looked up under the model's animal codes in CAPRI's herd table (2017/supply/animal_numbers.csv): the heifers (HFRS; CAPRI's HEIF), the laying hens and the poultry for fattening count 0 in the fodder energy shares and the member states' dry matter | open (4 December 2026): kept as it was through the renames of 4 December 2026; the fix (the lookup through loaders.HERD_ALIASES) changes results and goes with its own run |
 | [K253](#k253) | Files of the base year's folder built from CAPRI's 2030 run: 66 of 77 traced hold its numbers (the market's terms at CAPRI's 2030 calibration point, the mitigation options' and the N cascade's terms, NH3 factors, N deposition, histosols), not named with the year | narrowed (4 December 2026): declared (a projection to another year stops naming them, a base-year run says so in its log); the base-year counterparts open |
 | [K13](#k13) | Farm-to-Fork milk price | narrowed (4 December 2026): on CAPRI star 3.0's own Green Deal step within 0.4 points (ckpt13); the gap to JRC121368 is another CAPRI version's |
 | [K79](#k79) | Member-state production that keeps moving between iterations | open (a comparison only): RO000000's soya in the carbon tax, a damped oscillation CAPRI's stop rule ends at iteration 12 (1.6%); its supply elasticity is CAPRI's (7.64 against CAPRI's 8.28, 3 December 2026), so CAPRI's behaviour; waiting for CAPRI's own tax run to compare |
@@ -4785,6 +4788,65 @@ Tests: capri_mod/tests/test_pesti_supply.py (the loader's codes; the mean techno
 capri_mod/tests/test_pesticide_income.py (PLAP out of a crop without module terms).
 
 <a id="k253"></a>
+### K256: three builders' committed files are not their builders' output (found 4 December 2026)
+
+Found by the builder audit of the renames (tools/check/reproduce_builders.py on all 187 invocations; KB
+plans/dep9/renames/RENAMES_S2_S3_2026-12-04.md); the same result at 904c057, before the renames (--only on these
+builders), so not caused by them:
+
+- 2017/supply/winter_cover_share.csv: build_cover_crops writes 250 more rows, NECR in every region (share 1.0, share0
+  0.0); the committed file has none (NECR a model crop since 27 November 2026).
+- baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030.csv and pmp_recipe_2030.csv: build_pmp_capri_2030 writes
+  119 more rows, NECR's diagonal term in 119 regions; the common rows equal within 3.5e-12.
+- sources/intermediate/baseline_pmp/recipe_2017_quad_techn and recipe_2030_quad_techn: build_pmp_recipe's output
+  differs in 872 of 30,379 cells (up to 97%; national rows such as AT000000's cereals): an input or the builder
+  changed after the tables were written; not traced.
+
+- **Effect:** not measured. NECR is a fixed crop (K138), so its PMP term may not act; its winter cover share enters
+  winterCover_'s crop set; the recipe PMP is an alternative PMP source (whether a default run reads it: to check).
+- **Fix:** rebuild the files with their builders, each with a run check of its effect.
+- **Status:** open
+
+### K255: the elasticities named 1717 are CAPRI's copy of its last baseline calibration (found 4 December 2026)
+
+CAPRI's baseline calibration writes its results twice, under the simulation year and under the base year:
+arm/trim_elas.gms l. 2184-2185 (elas_2_%BAS%%SIM% and elas_2_%BAS%%BAS%, the same symbols) and arm/define_land_params.gms
+l. 1424, 1442 (data_market_%bas%%sim% and data_market_%bas%%bas%). The files named 1717 of an installation are
+therefore the copies of its last calibration; CAPRI's ex-post simulation (SIM = BAS) reads them and recalibrates the
+constant terms and the GL commitments at the base data (KB plans/year2040/k253/K253_PLAN_2026-12-04.md sections 7-8).
+On the project lead's installation the last calibration is the 2050 one: the project lead's data_market_1717defaulta.gdx
+(4 December 2026) has the bytes of data_market_1750defaulta.gdx, and elas_2_1717defaulta (7 November 2026) the META
+of a calibration for 2050 and elas_2_1750's GL terms.
+
+- **Effect:** tools/build/build_capri_supply_elas_market.py reads that file's p_elasSupp (p_elasSupp.txt, described as
+  CAPRI's 2017 calibration) into 2017/supply/capri_supply_elas_market_1717.csv (the livestock elasticities of
+  capri_mod/supply/capri_pmp.py's elasticity table) and 2017/market/supply_elas_eu.csv (the EU rows' own-price
+  anticipation in capri_mod/market/supply.py), which the 2030 runs read; CAPRI's 2030 simulation reads elas_2_1730's.
+  The EU member states' 714 own-price entries: 0.24% apart at the median, 2.4% at the 90th percentile, 11.5% at most.
+  The base-year inputs built from the same file (K252: the welfare terms' Hessians, the biofuel processing Hessian of
+  2017) take what CAPRI's ex-post simulation reads, so they stay.
+- **Fix (proposed):** the 2030 run's elasticities from elas_2_1730defaulta (on the raw set), the base-year run's from
+  the 1717 copy, each named with its year; the builders' texts corrected. A change of results with its own run.
+- **Status:** open
+
+### K254: the feed rations' share rules look the herds up under the model's codes in CAPRI's herd table (found 4 December 2026)
+
+Found in the renames of 4 December 2026 (register DEP-9, the sets plan's S2-S3). capri_mod/feed/ration.py
+RationModel._contexts computes CAPRI's data-driven share rules' inputs (the regions' fodder energy shares, fibre_share;
+the member states' dry-matter share of other feeds, foth_max) from the base rations weighted by the 2017 herds, read from
+2017/supply/animal_numbers.csv, which keeps CAPRI's herd codes (DCOW, SCOW, BULF, HEIF, CALV, PIGS = the sows, PIGF, HENS,
+POUL = all poultry, SHGM, SHGF), by the model's animal code. The heifers (the model's HFRS), the laying hens and the
+poultry for fattening (the model's LAYS and BROI until the renames) found no column and counted 0; the sows found
+CAPRI's PIGS by their former name.
+
+- **Effect:** the heifers' rations are left out of the regions' fodder energy shares and of the member states' dry
+  matter, and the hens' and broilers' rations out of the member states' dry matter, so the fibre-rich minimum shares and the other-feeds maximum
+  differ from those of the full herds. Not measured yet.
+- **Now:** the renames keep the lookup as it was (ration._HERD_COL_AS_BEFORE: the sows under PIGS, the hens and the
+  poultry for fattening under their former codes, which name no column), so the renames change no number.
+- **Fix:** the lookup through capri_mod/data/loaders.HERD_ALIASES (as tools/build/build_fodder_balance.py does), with its
+  own run (a change of results). The same family as K215 (the young animals' base net exports, fixed 28 November 2026).
+
 ### K253: files of the base year's folder carry CAPRI's 2030 values (found 4 December 2026)
 
 Found tracing K252 (c) (KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md, section 4c). The inputs named with

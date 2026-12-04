@@ -4,12 +4,13 @@ has no price of its own (capri_mod/data/loaders.py _national_capri_prices; KNOWN
     capri_data/sources/intermediate/capreg/capreg_national_prices.parquet   capri_country, <activity>...
 
 MPRI of the national row '<MS>000000' of each 2017 dump (res_17<MS>.txt, 'Y' column), every activity with a price, under
-CAPRI's code; and under the model's code where it differs (build_capri_base.CROP_MAP, the crop's first CAPRI activity:
-CORN = MAIZ, WINE = TWIN), the code the model's price table uses. Rows: CAPRI's two-letter country codes,
+CAPRI's code; and under the model's code where it differs (build_capri_base.CROP_MAP, the crop's first CAPRI activity),
+the code the model's price table uses: none since 4 December 2026, when the model took CAPRI's MAIZ and TWIN (the
+columns CORN = MAIZ and WINE = TWIN until then). Rows: CAPRI's two-letter country codes,
 sorted; columns sorted.
 
 Until 29 October 2026 the file had no builder: the same values, without MAIZ and OAR1 and without the CORN column
-(so CORN had no national fallback; the 17 regions without a regional maize price grow none), with two columns for
+(so the model's CORN had no national fallback; the 17 regions without a regional maize price grow none), with two columns for
 CAPRI's TEXT under the old fibre codes COTT and OFIB, which no table reads.
 
     python tools/build/build_capreg_national_prices.py [dump dir, default capri_sources/capreg]

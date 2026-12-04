@@ -39,6 +39,12 @@ from capri_mod.supply.equations.prep_cal import p_ordFeed, REQSE_M
 from capri_mod.data.definitions import capri_set
 from capri_mod.settings import current as _settings
 
+#: the herd table's column (2017/supply/animal_numbers.csv, CAPRI's herd codes) a model animal is looked up under in
+#: _contexts, as before the renames of 4 December 2026: under the model's former names, so the sows find CAPRI's PIGS
+#: and the laying hens and poultry for fattening (LAYS, BROI before), like the heifers (HFRS; CAPRI's HEIF), find no
+#: column and count 0 (KNOWN_ISSUES K254: to be looked up through loaders.HERD_ALIASES, a change of results of its own)
+_HERD_COL_AS_BEFORE = {"SOWS": "PIGS", "HENS": "LAYS", "POUF": "BROI"}
+
 #: CAPRI supply/pmp_elas.gms: FODDI (incl. straw, overridden) and named feeds
 FEED_ELAS = {"FGRA": -10.0, "FMAI": -10.0, "FOFA": -10.0, "FROO": -10.0, "FCOM": -10.0,
              "FSGM": -10.0, "FCER": -10.0, "FPRO": -5.0, "FOTH": -1.0, "FENE": -0.5,
@@ -49,13 +55,13 @@ FEED_ELAS = {"FGRA": -10.0, "FMAI": -10.0, "FOFA": -10.0, "FROO": -10.0, "FCOM":
 #: Ruminants: protein <= 0.3, energy-rich <= 0.1; dairy cows, fattening bulls,
 #: calves: cereals >= 0.2, protein >= 0.1; heifers cereals and protein >= 0.05;
 #: suckler cows cereals >= 0.05; non-ruminants: cereals >= 0.6, protein <= 0.2
-#: (sows 0.3, fattening pigs 0.2: PIGS = sows and PIGF = fattening since the pig split), energy-rich
+#: (sows 0.3, fattening pigs 0.2: SOWS = sows and PIGF = fattening since the pig split), energy-rich
 #: 0.05-0.15, no fodder; other feeds >= 0.005 (0.001 sheep, suckler cows).
 #: CAPRI's data-driven rules are applied in share_rules through ctx: the maximum 'other' feed share from the
 #: member state's feed balance (foth_max) and the minimum fibre-rich shares from the region's fodder energy
 #: shares (fibre_share x _FIBRE_FACTOR).
 _RUMI = ("DCOW", "SCOW", "BULF", "HFRS", "CALV", "SHGM", "SHGF")
-_NRUMI = ("PIGS", "PIGF", "BROI", "LAYS")
+_NRUMI = ("SOWS", "PIGF", "POUF", "HENS")
 _FODDI = ("FGRA", "FMAI", "FOFA", "FROO", "FCOM", "FSGM", "FSTR")
 
 
@@ -82,8 +88,8 @@ def share_rules(act: str, ctx: dict | None = None) -> dict:
     if act in _RUMI:
         setr("FPRO", hi=0.3); setr("FENE", hi=0.1)
     if act in _NRUMI:
-        # CAPRI: 0.2 for monogastrics, 0.3 for sows (PIGS, since the pig split)
-        setr("FPRO", hi=0.3 if act == "PIGS" else 0.2); setr("FCER", lo=0.6); setr("FENE", lo=0.05, hi=0.15)
+        # CAPRI: 0.2 for monogastrics, 0.3 for sows (SOWS, since the pig split)
+        setr("FPRO", hi=0.3 if act == "SOWS" else 0.2); setr("FCER", lo=0.6); setr("FENE", lo=0.05, hi=0.15)
         for f in _FODDI:
             setr(f, hi=0.0)
     if act in ("DCOW", "BULF", "CALV"):
@@ -328,7 +334,8 @@ class RationModel:
             en = {f: 0.0 for f in _FIBRE}
             straw = False
             for act, rec in acts.items():
-                h = float(herds.at[reg, act]) if reg in herds.index and act in herds.columns else 0.0
+                col = _HERD_COL_AS_BEFORE.get(act, act)
+                h = float(herds.at[reg, col]) if reg in herds.index and col in herds.columns else 0.0
                 for f, x in rec["ration"].items():
                     if f in _FIBRE:
                         en[f] += h * x * rec["content"][f]["ENNE"]

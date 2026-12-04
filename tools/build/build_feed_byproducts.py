@@ -35,9 +35,9 @@ _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to
 ROOT = Path(__file__).resolve().parents[2]
 MKT = ROOT / "capri_data" / "2017" / "market"
 #: CAPRI RESIMP_T_O (global/fromimpact/sets.gms) mapped to model commodities, with the balance items CAPRI sums
-PARENTS = {"FPRI": {"SWHE": ("WHEA", "SWHE", "DWHE"), "BARL": ("BARL",), "CORN": ("MAIZ",),
+PARENTS = {"FPRI": {"SWHE": ("WHEA", "SWHE", "DWHE"), "BARL": ("BARL",), "MAIZ": ("MAIZ",),
                     "OCER": ("OCER",), "RYEM": ("RYEM",), "OATS": ("OATS",), "PARI": ("PARI",)},
-           "FENI": {"SUGR": ("SUGA",)}}
+           "FENI": {"SUGA": ("SUGA",)}}
 
 
 def main():

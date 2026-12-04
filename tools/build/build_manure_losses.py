@@ -51,7 +51,7 @@ sys.path[:0] = [str(_ROOT / "tools" / _d) for _d in ("lib", "build", "run", "che
 CAPRI_TO_MODEL = {"DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "SCOW", "BULL": "BULF", "BULH": "BULF",
                   "HEIL": "HFRS", "HEIH": "HFRS", "HEIR": "HFRS",
                   "CAMF": "CALV", "CAFF": "CALV", "CAMR": "CALV", "CAFR": "CALV",
-                  "SOWS": "PIGS", "PIGF": "PIGF", "HENS": "LAYS", "POUF": "BROI", "SHGM": "SHGM", "SHGF": "SHGF"}
+                  "SOWS": "SOWS", "PIGF": "PIGF", "HENS": "HENS", "POUF": "POUF", "SHGM": "SHGM", "SHGF": "SHGF"}
 
 PAT = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.'([^']*)'\.'([A-Za-z0-9_]+)'\.'([A-Za-z0-9]+)'\.'2030'\s+(-?\d[\d.Ee+\-]*)")
 ANIM_ITEMS = {"LEVL", "MANN", "GASANI", "RUNANI"}

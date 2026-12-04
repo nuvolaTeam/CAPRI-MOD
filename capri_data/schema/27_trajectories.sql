@@ -11,7 +11,7 @@ CREATE TABLE traj_capri_cap_premium_2030 (
     RYEM DOUBLE,
     BARL DOUBLE,
     OATS DOUBLE,
-    CORN DOUBLE,
+    MAIZ DOUBLE,
     OCER DOUBLE,
     PARI DOUBLE,
     OCRO DOUBLE,
@@ -31,7 +31,7 @@ CREATE TABLE traj_capri_cap_premium_2030 (
     OFRU DOUBLE,
     CITR DOUBLE,
     TAGR DOUBLE,
-    WINE DOUBLE,
+    TWIN DOUBLE,
     OLIV DOUBLE,
     TABO DOUBLE,
     TOBA DOUBLE,
@@ -84,7 +84,6 @@ CREATE TABLE traj_capri_cap_premium_2030 (
     SHGF DOUBLE,
     SHGM DOUBLE,
     SOWS DOUBLE,
-    TWIN DOUBLE,
     NECR DOUBLE,                           -- the new energy crops (no base-year column; KNOWN_ISSUES K216)
     PRIMARY KEY (region)
 );
@@ -95,7 +94,7 @@ INSERT INTO value_units VALUES
   ('traj_capri_cap_premium_2030', 'RYEM', NULL, 'open', 'capri_cap_premium_2030.RYEM: unit to be established'),
   ('traj_capri_cap_premium_2030', 'BARL', NULL, 'open', 'capri_cap_premium_2030.BARL: unit to be established'),
   ('traj_capri_cap_premium_2030', 'OATS', NULL, 'open', 'capri_cap_premium_2030.OATS: unit to be established'),
-  ('traj_capri_cap_premium_2030', 'CORN', NULL, 'open', 'capri_cap_premium_2030.CORN: unit to be established'),
+  ('traj_capri_cap_premium_2030', 'MAIZ', NULL, 'open', 'capri_cap_premium_2030.MAIZ: unit to be established'),
   ('traj_capri_cap_premium_2030', 'OCER', NULL, 'open', 'capri_cap_premium_2030.OCER: unit to be established'),
   ('traj_capri_cap_premium_2030', 'PARI', NULL, 'open', 'capri_cap_premium_2030.PARI: unit to be established'),
   ('traj_capri_cap_premium_2030', 'PULS', NULL, 'open', 'capri_cap_premium_2030.PULS: unit to be established'),
@@ -111,7 +110,7 @@ INSERT INTO value_units VALUES
   ('traj_capri_cap_premium_2030', 'OFRU', NULL, 'open', 'capri_cap_premium_2030.OFRU: unit to be established'),
   ('traj_capri_cap_premium_2030', 'CITR', NULL, 'open', 'capri_cap_premium_2030.CITR: unit to be established'),
   ('traj_capri_cap_premium_2030', 'TAGR', NULL, 'open', 'capri_cap_premium_2030.TAGR: unit to be established'),
-  ('traj_capri_cap_premium_2030', 'WINE', NULL, 'open', 'capri_cap_premium_2030.WINE: unit to be established'),
+  ('traj_capri_cap_premium_2030', 'TWIN', NULL, 'open', 'capri_cap_premium_2030.TWIN: unit to be established'),
   ('traj_capri_cap_premium_2030', 'OLIV', NULL, 'open', 'capri_cap_premium_2030.OLIV: unit to be established'),
   ('traj_capri_cap_premium_2030', 'TABO', NULL, 'open', 'capri_cap_premium_2030.TABO: unit to be established'),
   ('traj_capri_cap_premium_2030', 'GRAE', NULL, 'open', 'capri_cap_premium_2030.GRAE: unit to be established'),
@@ -167,7 +166,6 @@ INSERT INTO value_units VALUES
   ('traj_capri_cap_premium_2030', 'SHGF', NULL, 'open', 'capri_cap_premium_2030.SHGF: unit to be established'),
   ('traj_capri_cap_premium_2030', 'SHGM', NULL, 'open', 'capri_cap_premium_2030.SHGM: unit to be established'),
   ('traj_capri_cap_premium_2030', 'SOWS', NULL, 'open', 'capri_cap_premium_2030.SOWS: unit to be established'),
-  ('traj_capri_cap_premium_2030', 'TWIN', NULL, 'open', 'capri_cap_premium_2030.TWIN: unit to be established'),
   ('traj_capri_cap_premium_2030', 'NECR', 'U_EuPerHa', 'builder', 'CAPRI''s 2030 PRME of NECR per ha (the ported premium module, as the other crops), 2017 money'),
   ('traj_capri_cap_premium_2030', 'VSET', NULL, 'open', 'capri_cap_premium_2030.VSET: unit to be established');
 
@@ -273,7 +271,7 @@ CREATE TABLE traj_capri_livestock_premium_ratio_2030 (
     PRIMARY KEY (region, animal)
 );
 COMMENT ON TABLE traj_capri_livestock_premium_ratio_2030 IS 'CAPRI''s 2030 / 2017 premium ratio per model animal, real, 2017 activity levels as weights (tools/build/build_price_trajectory_2030.py)';
-INSERT INTO value_units SELECT 'traj_capri_livestock_premium_ratio_2030', c, 'U_ratio', 'builder', 'premium 2030 over 2017, real' FROM (VALUES ('SCOW'), ('BROI'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
+INSERT INTO value_units SELECT 'traj_capri_livestock_premium_ratio_2030', c, 'U_ratio', 'builder', 'premium 2030 over 2017, real' FROM (VALUES ('SCOW'), ('POUF'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('HENS'), ('PIGF'), ('SOWS'), ('SHGF'), ('SHGM')) x(c);
 
 -- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_livestock_premium_2030.csv
 -- layout: wide, unnamed
@@ -284,4 +282,4 @@ CREATE TABLE traj_capri_livestock_premium_2030 (
     PRIMARY KEY (region, animal)
 );
 COMMENT ON TABLE traj_capri_livestock_premium_2030 IS 'CAPRI''s 2030 premium per model head in 2017 money (sum of the members'' LEVL 2017 x PRME 2030 over the model''s 2017 heads; tools/build/build_price_trajectory_2030.py), taken where CAPRI''s 2017 data pay the animal none (KNOWN_ISSUES K210)';
-INSERT INTO value_units SELECT 'traj_capri_livestock_premium_2030', c, 'U_EuPerHd', 'builder', 'CAPRI''s PRME 2030 per model head, 2017 money' FROM (VALUES ('SCOW'), ('BROI'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('LAYS'), ('PIGF'), ('PIGS'), ('SHGF'), ('SHGM')) x(c);
+INSERT INTO value_units SELECT 'traj_capri_livestock_premium_2030', c, 'U_EuPerHd', 'builder', 'CAPRI''s PRME 2030 per model head, 2017 money' FROM (VALUES ('SCOW'), ('POUF'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('HENS'), ('PIGF'), ('SOWS'), ('SHGF'), ('SHGM')) x(c);

@@ -34,7 +34,7 @@ def test_irrigation_table_is_capris_water_database_at_its_base_year(data):
     # base year areas (the builder's kept extract)
     ex = read_source(DATA_DIR / "sources" / "raw" / "capri" / "dat" / "water" / "irrigation_inputs_2017.parquet")
     lb = ex[ex.source == "levl_bas"].set_index(["region", "col"]).value
-    of = {"CORN": "MAIZ", "WINE": "TWIN"}
+    of = {"MAIZ": "MAIZ", "TWIN": "TWIN"}
     t["levl"] = [float(lb.get((r, of.get(a, a)), 0.0)) for r, a in zip(t.region, t.activity)]
     for r, g in t.groupby("region"):
         got = float((g.irrigated_share * g.levl).sum())

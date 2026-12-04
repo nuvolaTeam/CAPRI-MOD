@@ -87,7 +87,7 @@ def test_norway_market_data_are_capris_no000000():
     p = src[(src.r1 == "NO000000") & (src.r2 == "") & (src["item"] == "PROD")].set_index("product")["value"].astype(float)
     rg = pd.read_csv(_mkt("bilateral_regions_2030.csv"))
     nor = rg[rg.region == "NO000000"].set_index("commodity")["prod_kt"]
-    for model_c, capri_c in (("BARL", "BARL"), ("SFIS", "SFIS"), ("POUL", "POUM"), ("PORK", "PORK")):
+    for model_c, capri_c in (("BARL", "BARL"), ("SFIS", "SFIS"), ("POUM", "POUM"), ("PORK", "PORK")):
         assert abs(float(nor[model_c]) - float(p[capri_c])) < 1e-4 * max(1.0, float(p[capri_c])), model_c
     for f in ("bilateral_flows_2017.csv", "bilateral_flows_2030.csv"):
         fl = pd.read_csv(_mkt(f))
@@ -161,7 +161,7 @@ def test_norway_market_supply_is_its_models_and_the_base_is_reproduced(data):
     S, D, PAr, F, pc = mm._bilateral_eval(r, exo)
     size = {c: np.maximum(sc.S0 + sc.D0, 1.0) for c, sc in mm.par.bilat.items()}
     assert max(float(np.max(np.abs(F[c] / size[c]))) for c in mm.par.bilat) < 1e-6
-    for c in ("BARL", "SWHE", "BEEF", "POUL", "OATS"):
+    for c in ("BARL", "SWHE", "BEEF", "POUM", "OATS"):
         assert abs(float(S.at["NO000000", c]) - float(exo.at["NO", c])) < 1e-9 * max(1.0, float(exo.at["NO", c])), c
         for rg, cc in _eu_countries(mm):
             assert abs(float(S.at[rg, c]) - float(exo.at[cc, c])) < 1e-6 * max(1.0, float(exo.at[cc, c])), (rg, c)
@@ -291,16 +291,17 @@ def test_flatten_outputs_reports_norway_apart():
 
 def test_norway_has_pig_herds_and_per_head_coefficients():
     """Norway's supply regions have CAPRI's pig herds (K56, 21 October 2026 evening; tools/build/build_capri_base.py):
-    positive sows (PIGS) and fattening pigs (PIGF), and finite, positive per-head pork output and manure N. Where
+    positive sows (SOWS) and fattening pigs (PIGF), and finite, positive per-head pork output and manure N. Where
     CAPRI's dump is at hand, heads x coefficients give CAPRI's Norwegian totals (NO000000: HERD; LEVL x PORK,
     LEVL x MANN of SOWS and PIGF)."""
     import re
     from collections import defaultdict
     sup, env = DATA_DIR / "2017" / "supply", DATA_DIR / "2017" / "environment"
-    h = pd.read_csv(sup / "animal_numbers.csv", index_col=0).loc[NO_REGIONS, ["PIGS", "PIGF"]]
+    # the herd table keeps CAPRI's herd code PIGS for the sows (the model's SOWS; capri_mod/data/loaders.py HERD_ALIASES)
+    h = pd.read_csv(sup / "animal_numbers.csv", index_col=0).loc[NO_REGIONS, ["PIGS", "PIGF"]].rename(columns={"PIGS": "SOWS"})
     assert (h.to_numpy() > 0).all()
-    pork = pd.read_csv(sup / "livestock_output_by_product_coef.csv", index_col=0).loc[NO_REGIONS, ["PIGS.PORK", "PIGF.PORK"]]
-    mann = pd.read_csv(env / "livestock_manure_n_coef.csv", index_col=0).loc[NO_REGIONS, ["PIGS", "PIGF"]]
+    pork = pd.read_csv(sup / "livestock_output_by_product_coef.csv", index_col=0).loc[NO_REGIONS, ["SOWS.PORK", "PIGF.PORK"]]
+    mann = pd.read_csv(env / "livestock_manure_n_coef.csv", index_col=0).loc[NO_REGIONS, ["SOWS", "PIGF"]]
     for t in (pork, mann):
         v = t.to_numpy(dtype=float)
         assert np.isfinite(v).all() and (v > 0).all()
@@ -313,7 +314,7 @@ def test_norway_has_pig_herds_and_per_head_coefficients():
         m = pat.match(line)
         if m:
             c[m.group(1)][m.group(2)] = float(m.group(3))
-    for col, act in (("PIGS", "SOWS"), ("PIGF", "PIGF")):
+    for col, act in (("SOWS", "SOWS"), ("PIGF", "PIGF")):
         assert abs(float(h[col].sum()) - c[act]["HERD"]) < 1e-6 * c[act]["HERD"], col
         q = float((h[col] * pork[f"{col}.PORK"]).sum())                      # kt
         assert abs(q - c[act]["LEVL"] * c[act]["PORK"] / 1000.0) < 1e-6 * q, col

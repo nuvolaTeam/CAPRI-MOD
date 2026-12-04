@@ -45,8 +45,8 @@ def _read_csv(path, *a, **k):
     return pd.read_csv(path, *a, **k)
 # model commodity -> CAPRI market commodity
 CODE_MAP = {
-    "SWHE": "WHEA", "CORN": "MAIZ", "POUL": "POUM",
-    "BUTR": "BUTT", "SKIM": "SMIP",
+    "SWHE": "WHEA", "MAIZ": "MAIZ", "POUM": "POUM",
+    "BUTT": "BUTT", "SMIP": "SMIP",
 }
 
 
@@ -101,7 +101,7 @@ def main() -> None:
               "          point in 2017; CAPRI's 1173.8 is in the right range.\n"
               "    SOYA  runs the other way -- soybeans traded near 350 EUR/t\n"
               "          in 2017, so the model's 292.6 is closer than 157.1.\n"
-              "    CHES, SKIM  both sources are outside the range published for\n"
+              "    CHES, SMIP  both sources are outside the range published for\n"
               "          2017 in opposite directions, which points at a\n"
               "          definitional difference in processing stage or product\n"
               "          aggregation rather than an error in either.\n"

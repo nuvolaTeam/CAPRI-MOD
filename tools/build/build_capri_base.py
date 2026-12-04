@@ -68,8 +68,8 @@ COSTS = SUPPLY / "variable_costs.csv"
 #: an application rate - it equals NRET, a nitrogen requirement.
 NUTRIENTS = SUPPLY / "nutrients_regional.csv"
 #: the layouts of the tables written (columns in the committed files' order)
-AREA_COLS = ["SWHE", "DWHE", "RYEM", "BARL", "OATS", "CORN", "OCER", "PARI", "PULS", "SUGB", "POTA", "TOMA", "OVEG",
-             "APPL", "OFRU", "CITR", "TAGR", "WINE", "OLIV", "TABO", "GRAE", "GRAI", "TOBA", "TEXT", "MAIF", "OFAR", "ROOF", "VSET", "FALL",
+AREA_COLS = ["SWHE", "DWHE", "RYEM", "BARL", "OATS", "MAIZ", "OCER", "PARI", "PULS", "SUGB", "POTA", "TOMA", "OVEG",
+             "APPL", "OFRU", "CITR", "TAGR", "TWIN", "OLIV", "TABO", "GRAE", "GRAI", "TOBA", "TEXT", "MAIF", "OFAR", "ROOF", "VSET", "FALL",
              "RAPE", "SUNF", "SOYA", "OOIL", "OCRO", "OIND", "NURS", "FLOW"]
 LAND_COLS = ["ARABLE", "PERMANENT", "GRASSLAND", "FALLOW"]
 HERD_COLS = ["DCOW", "SCOW", "COWS", "BULF", "HEIF", "CALV", "PIGS", "PIGF", "HENS", "POUL", "SHGM", "SHGF", "OANI"]
@@ -100,7 +100,7 @@ HERD_MAP = {"DCOW": ("DCOW",), "SCOW": ("SCOW",), "BULF": ("BULL", "BULH"), "HEI
 #: (27 November 2026), a point for the cattle members' data (register DEP-9)
 COST_ANIMALS = ("DCOW", "BULL", "PIGF", "OANI")
 COST_COLUMN = {"DCOW": "DCOW", "BULL": "BULF", "PIGF": "PIGF", "OANI": "OANI"}
-COST_EXCLUDE = ("VSET", "FALL", "WINE")   # (SETA until 7 November 2026)
+COST_EXCLUDE = ("VSET", "FALL", "TWIN")   # (SETA until 7 November 2026)
 # the crops on permanent-crop land: the model's classes (capri_data/codes/model_activity_classes.csv), one list
 # with the supply model (DEP-43 fixed, 2 November 2026: nurseries on FRUN as CAPRI)
 PERMANENT_CROPS = _MC.permanent_crops()
@@ -203,7 +203,8 @@ def main(dump_dir: Path):
         # supply/prep_sim.gms l. 250-251; KNOWN_ISSUES K207: until 26 November 2026 the column was absent, so the model
         # had them at zero)
         herds.at[reg, "OANI"] = sum(w * items(c, "LEVL").get("OANI", 0.0) for c, w in sources)
-        # pigs: PIGS = sows (CAPRI SOWS), PIGF = the census total less the sows (CAPRI's 'PIGS' HERD - 'SOWS' HERD), as
+        # pigs: PIGS = sows (CAPRI SOWS; the herd table keeps CAPRI's herd code, the model's SOWS), PIGF = the census
+        # total less the sows (CAPRI's 'PIGS' HERD - 'SOWS' HERD), as
         # tools/build_pig_split.py did (a one-off script, no longer in the repository); where CAPRI has no census total
         # (Norway, res_17NO.txt), CAPRI's own PIGF herd (as the removed tools/build/build_norway_pigs.py did for Norway)
         sows = sum(w * items(c, "HERD").get("SOWS", 0.0) for c, w in sources)

@@ -2232,7 +2232,7 @@
     "nature": "capri",
     "builder": "build_dairy_world_markets"
    },
-   "catalogue_note": "World base balances of the dairy products (BUTR, SKIM, CHES, WHEY, FRMI, CREM, COCM, WMIO, CASE) per model trade region (tools/build/build_dairy_world_markets.py); converted from JSON on 31 October 2026 (capri_mod/data/nested_tables.py), the same values. (not re-checked)"
+   "catalogue_note": "World base balances of the dairy products (BUTT, SMIP, CHES, WHEP, FRMI, CREM, COCM, WMIO, CASE) per model trade region (tools/build/build_dairy_world_markets.py); converted from JSON on 31 October 2026 (capri_mod/data/nested_tables.py), the same values. (not re-checked)"
   },
   "capri_data/2017/market/dairy_world_demand_elas.csv": {
    "description": "CAPRI's dairy block for the non-EU market regions. (tools/build/build_dairy_world_blocks.py)",
@@ -3186,7 +3186,7 @@
     "builder": "build_world_prices"
    },
    "notes": [
-    "World prices (EUR/t), 60 rows; the source of each row (until 30 October 2026 written to sources/world_price_provenance.csv, read by nothing, removed): 58 rows are CAPRI's FAO_agg_17_defaulta p_dataMarket 'World'.'PMRK'.<CAPRI product>.'BAS' under the commodity's CAPRI code of codes/model_commodities.csv, the same code for 49 of them and another for 9 (SWHE WHEA, CORN MAIZ, PARI RICE, SUGR SUGA, WINE TWIN, BUTR BUTT, SKIM SMIP, WHEY WHEP, POUL POUM); DWHE and SUGB, which are not market commodities, take FAO_agg's own DWHE and SUGB and are kept only for the outer loop's price signal. OLIV (the model's olive market is in t of olives) is OLIO's World PMRK BAS, 2447.5 EUR/t, times the EU's olive oil per t of olives for oil, 0.2127 (FAO_agg MAPR OLIO BAS of the member states, 2,348 kt, over CAPRI's olives for oil, res_17 OLIV YILD x LEVL, 11,035 kt). FPRI, without a World PMRK in FAO_agg, is the export-weighted PMRK of the exporting regions in CAPRI's 2017 market (market_base_1717, bilateral_flows_2017.csv and bilateral_regions_2017.csv). Read by the model (loaders.load_world_prices; model.py price signal) and by the market test as its reference. (checked 2026-10-30)"
+    "World prices (EUR/t), 60 rows; the source of each row (until 30 October 2026 written to sources/world_price_provenance.csv, read by nothing, removed): 58 rows are CAPRI's FAO_agg_17_defaulta p_dataMarket 'World'.'PMRK'.<CAPRI product>.'BAS' under the commodity's CAPRI code of codes/model_commodities.csv, the same code for 56 of them and another for 2 (SWHE WHEA, PARI RICE; for 9 until 4 December 2026, when the model took CAPRI's MAIZ, SUGA, TWIN, BUTT, SMIP, WHEP, POUM for its CORN, SUGR, WINE, BUTR, SKIM, WHEY, POUL); DWHE and SUGB, which are not market commodities, take FAO_agg's own DWHE and SUGB and are kept only for the outer loop's price signal. OLIV (the model's olive market is in t of olives) is OLIO's World PMRK BAS, 2447.5 EUR/t, times the EU's olive oil per t of olives for oil, 0.2127 (FAO_agg MAPR OLIO BAS of the member states, 2,348 kt, over CAPRI's olives for oil, res_17 OLIV YILD x LEVL, 11,035 kt). FPRI, without a World PMRK in FAO_agg, is the export-weighted PMRK of the exporting regions in CAPRI's 2017 market (market_base_1717, bilateral_flows_2017.csv and bilateral_regions_2017.csv). Read by the model (loaders.load_world_prices; model.py price signal) and by the market test as its reference. (checked 2026-10-30)"
    ],
    "catalogue_note": "Replaced 2026-10: the previous values ('CAPRI SUA') differed from CAPRI's base world prices for most commodities, and the oilseed rows held CAKE prices. OOIL, OLIV, FATS, OFOD_M, WMLK kept (no unambiguous CAPRI counterpart). Sprint 9f: + FRMI, CREM, COCM, WMIO, CASE (CAPRI's dairy products, traded). 29 October 2026: one builder (tools/build/build_world_prices.py), every row from its source at full precision (at most 0.02% from the 2- and 1-decimal values held before); the placeholder rows FATS and OFOD_M removed; the provenance's previous values are in the file's git history. (not re-checked)"
   },
@@ -4118,9 +4118,9 @@
     "builder": "build_capri_base"
    },
    "notes": [
-    "Crop areas (1000 ha) for the 221 regional units (6 in Norway), 34 crop columns, every cell CAPRI's 2017 LEVL from the res_17<MS> dumps through build_capri_base.CROP_MAP (OFOD = OFAR+ROOF, SETA = SETA+FALL, WINE = TWIN, TEXT one column). Read by the model (loaders.load_regional_base_areas -> data['areas']) and by eleven builders. Nothing else in the registry entry survives; see the builder docstring. (checked 2026-10-29)"
+    "Crop areas (1000 ha) for the 221 regional units (6 in Norway), 34 crop columns, every cell CAPRI's 2017 LEVL from the res_17<MS> dumps through build_capri_base.CROP_MAP (OFOD = OFAR+ROOF, SETA = SETA+FALL, WINE = TWIN, TEXT one column; the wine column TWIN since 4 December 2026). Read by the model (loaders.load_regional_base_areas -> data['areas']) and by eleven builders. Nothing else in the registry entry survives; see the builder docstring. (checked 2026-10-29)"
    ],
-   "catalogue_note": "Specialty-crop columns (TOMA, OVEG, and formerly COTT/OLIV/WINE) contain synthetic placeholder values, not observations. COTT and OLIV corrected to real geography. TOMA/OVEG still placeholder — replace with Eurostat apro_cpshr. (not re-checked)"
+   "catalogue_note": "Specialty-crop columns (TOMA, OVEG, and formerly COTT/OLIV/TWIN) contain synthetic placeholder values, not observations. COTT and OLIV corrected to real geography. TOMA/OVEG still placeholder — replace with Eurostat apro_cpshr. (not re-checked)"
   },
   "capri_data/2017/supply/biofuel_resids_params.csv": {
    "description": "CAPRI's literal parameters of biofuel/resids.gms, star 3.0: p_residYield (l. 24-35, the crop residues' yield relative to the main yield, dry weight), p_newEnergyCropYield (l. 49-57, the new energy crops' biomass yield per member state, REST for the others), p_secgConv (l. 64-67, biomass to second-generation biofuel); tools/build/build_resids_params.py; read by capri_mod/projection/equations/load_base_data_and_trends.py (ResidsParams)",
@@ -4143,7 +4143,7 @@
    "domain": "supply",
    "status": "live",
    "rows": 250,
-   "columns": 80,
+   "columns": 79,
    "units": "to be established (value_units: open)",
    "read_by_model": [
     "capri_mod/data/loaders.py"
@@ -4757,7 +4757,7 @@
     "builder": "build_pmp_own_price_elasticities"
    },
    "notes": [
-    "CAPRI's raw PELA own-price elasticities per CAPRI region (228 codes) and crop (15, CAPRI codes incl. MAIZ and OFAR), 2375 pairs. Values are from 2005 where PELA has one, and an earlier year for the rest per the builder. Read by the model as the lower-precedence PMP_CAPRI source of capri_pmp.build_elasticity_table, dampened on load and aliased MAIZ->CORN, OFAR->OFOD. (checked 2026-10-29)"
+    "CAPRI's raw PELA own-price elasticities per CAPRI region (228 codes) and crop (15, CAPRI codes incl. MAIZ and OFAR), 2375 pairs. Values are from 2005 where PELA has one, and an earlier year for the rest per the builder. Read by the model as the lower-precedence PMP_CAPRI source of capri_pmp.build_elasticity_table, dampened on load and aliased MAIZ->CORN (until 4 December 2026, when the model took CAPRI's MAIZ), OFAR->OFOD. (checked 2026-10-29)"
    ]
   },
   "capri_data/2017/supply/pmp_recipe_2017.csv": {
@@ -4809,13 +4809,13 @@
    "catalogue_note": "The animals' herd terms grouped for the cattle member splits (HEIL/HEIH/HEIR, the calves per sex: harmonic of the members' terms); tools/build/build_animal_pmp_capri_2030.py --splits. Read instead of pmp_recipe_2017_animals.csv only with the member splits on. KNOWN_ISSUES K65: off by default (RegionalSupplyModel.use_cattle_member_splits), the per-sex young-animal markets did not converge yet (not re-checked)"
   },
   "capri_data/2017/supply/producer_prices_regional.csv": {
-   "description": "CAPRI's regional producer prices MPRI (EUR/t) per regional unit and activity (sources/capreg/capreg_producer_prices.parquet), CAPRI's TWIN column for WINE where it is empty (and OFAR for OFOD until 7 November 2026), and a missing regional price filled with the country's national price (sources/capreg/capreg_national_prices.parquet; tools/build/build_model_premium_prices.py; done by the model's loader at run time until 31 October 2026)",
+   "description": "CAPRI's regional producer prices MPRI (EUR/t) per regional unit and activity (sources/capreg/capreg_producer_prices.parquet), CAPRI's TWIN column for TWIN where it is empty (and OFAR for OFOD until 7 November 2026), and a missing regional price filled with the country's national price (sources/capreg/capreg_national_prices.parquet; tools/build/build_model_premium_prices.py; done by the model's loader at run time until 31 October 2026)",
    "kind": "base",
    "vintage": "2017",
    "domain": "supply",
    "status": "live",
    "rows": 250,
-   "columns": 73,
+   "columns": 72,
    "units": "to be established (value_units: open)",
    "read_by_model": [
     "capri_mod/data/loaders.py",
@@ -4887,7 +4887,7 @@
     "builder": "build_crop_economics_2017"
    },
    "notes": [
-    "Costs per ha (crops) or per head (some animals) as CAPRI's TOIN, LEVL-weighted over the crop's CAPRI activities, for the 221 regional units, with the member-state fallback. The animal columns DCOW, BULF (CAPRI's BULL), PIGF and OANI come from TOIN and SHGM/SHGF from tools/lib/_sheep_goat. SCOW, HFRS, CALV, PIGS, LAYS and BROI are blank, because animal costs come from livestock_cost_coef.csv. TOIN is CAPRI's total intermediate input, and CAPRI defines GVAP = TOOU - TOIN per activity. Read by the model (loaders.load_variable_costs[_regional], supply_module._region_costs). (checked 2026-10-29)"
+    "Costs per ha (crops) or per head (some animals) as CAPRI's TOIN, LEVL-weighted over the crop's CAPRI activities, for the 221 regional units, with the member-state fallback. The animal columns DCOW, BULF (CAPRI's BULL), PIGF and OANI come from TOIN and SHGM/SHGF from tools/lib/_sheep_goat. SCOW, HFRS, CALV, SOWS, HENS and POUF are blank, because animal costs come from livestock_cost_coef.csv. TOIN is CAPRI's total intermediate input, and CAPRI defines GVAP = TOOU - TOIN per activity. Read by the model (loaders.load_variable_costs[_regional], supply_module._region_costs). (checked 2026-10-29)"
    ],
    "catalogue_note": "Region x activity matrix, used per-region by the supply model. Crop-specific via CAPRI TOIN-ratio redistribution (group area-weighted means preserved). Built by tools/build/build_crop_economics_2017.py from CAPRI's input costs; the 39 cells calibrated to a +50 EUR/ha margin in an earlier version (sources/residual_cost_calibration.json, removed 27 October 2026) no longer exist. (not re-checked)"
   },
@@ -6386,7 +6386,7 @@
    "description": "CAPRI's 2030 prices and premiums for the model's 2030 baseline, in 2017 money. (tools/build/build_price_trajectory_2030.py)",
    "kind": "coefficients",
    "rows": 250,
-   "columns": 81,
+   "columns": 80,
    "units": "U_EuPerHa",
    "origin": {
     "nature": "capri",
@@ -8591,9 +8591,9 @@
    }
   },
   "capri_data/codes/model_codes_renamed.csv": {
-   "description": "the model's codes renamed (the cattle aggregates under CAPRI's codes, 27 November 2026, register DEP-9), so the check tools and the results browser read a run written before a rename with the current codes (capri_mod/data/renamed_codes.py); a declared table",
+   "description": "the model's codes renamed (the cattle aggregates under CAPRI's codes, 27 November 2026, register DEP-9; grain maize, wine, sows, laying hens and poultry fattening and the market's sugar, butter, skimmed milk powder, whey powder and poultry meat under CAPRI's codes, 4 December 2026), so the check tools and the results browser read a run written before a rename with the current codes (capri_mod/data/renamed_codes.py); a declared table",
    "kind": "structure",
-   "rows": 2,
+   "rows": 12,
    "columns": 6,
    "units": "to be established (value_units: open)",
    "read_by_model": [
@@ -12174,7 +12174,7 @@
    "vintage": "2030 reference",
    "domain": "projection",
    "status": "live",
-   "rows": 141,
+   "rows": 131,
    "columns": 4,
    "units": "to be established (value_units: open)",
    "read_by_model": [
@@ -12193,7 +12193,7 @@
    "vintage": "2030 reference",
    "domain": "projection",
    "status": "live",
-   "rows": 61906,
+   "rows": 59648,
    "columns": 5,
    "units": "to be established (value_units: open)",
    "read_by_model": [
@@ -12219,7 +12219,7 @@
    "vintage": "2030 (CAPTRD)",
    "domain": "projection",
    "status": "live",
-   "rows": 181,
+   "rows": 173,
    "columns": 4,
    "units": "to be established (value_units: open)",
    "read_by_model": [
@@ -12238,7 +12238,7 @@
    "vintage": "2030 (CAPTRD)",
    "domain": "projection",
    "status": "live",
-   "rows": 70415,
+   "rows": 68928,
    "columns": 5,
    "units": "to be established (value_units: open)",
    "read_by_model": [
@@ -12652,7 +12652,7 @@
    "catalogue_note": "checked against CAPRI's terms by tools/check/pmp_recipe_check.py (not re-checked)"
   },
   "capri_data/sources/intermediate/capreg/capreg_activity_levels.parquet": {
-   "description": "CAPRI's activity levels LEVL per regional unit (rows) and activity (columns), land categories excluded, from the CAPREG DATA2_<CC>.txt dumps, year column Y; MAIZ renamed CORN (tools/build/extract_remaining_nine.py).",
+   "description": "CAPRI's activity levels LEVL per regional unit (rows) and activity (columns), land categories excluded, from the CAPREG DATA2_<CC>.txt dumps, year column Y; MAIZ under CAPRI's code since 4 December 2026, renamed CORN before (tools/build/extract_remaining_nine.py).",
    "kind": "base",
    "rows": 250,
    "columns": 134,
@@ -12663,7 +12663,7 @@
    }
   },
   "capri_data/sources/intermediate/capreg/capreg_cap_premium.parquet": {
-   "description": "CAPRI's premium PRME per regional unit (rows) and activity (columns), per ha or per head, from the CAPREG DATA2_<CC>.txt dumps, year column Y; MAIZ renamed CORN (tools/build/extract_remaining_nine.py).",
+   "description": "CAPRI's premium PRME per regional unit (rows) and activity (columns), per ha or per head, from the CAPREG DATA2_<CC>.txt dumps, year column Y; MAIZ under CAPRI's code since 4 December 2026, renamed CORN before (tools/build/extract_remaining_nine.py).",
    "kind": "coefficients",
    "rows": 250,
    "columns": 76,
@@ -12674,13 +12674,13 @@
    }
   },
   "capri_data/sources/intermediate/capreg/capreg_national_prices.parquet": {
-   "description": "CAPRI's producer price MPRI of the national row <MS>000000 per country (two-letter code) and activity, from the 2017 dumps res_17<MS>.txt, column Y, under CAPRI's code and also the model's where it differs (CORN = MAIZ) (tools/build/build_capreg_national_prices.py).",
+   "description": "CAPRI's producer price MPRI of the national row <MS>000000 per country (two-letter code) and activity, from the 2017 dumps res_17<MS>.txt, column Y, under CAPRI's code and also the model's where it differs (none since 4 December 2026, when the model took CAPRI's MAIZ and TWIN; CORN = MAIZ and WINE = TWIN before) (tools/build/build_capreg_national_prices.py).",
    "kind": "base",
    "vintage": "2017",
    "domain": "supply",
    "status": "live (builder input)",
    "rows": 35,
-   "columns": 74,
+   "columns": 72,
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
@@ -12695,7 +12695,7 @@
    "domain": "supply",
    "status": "live (builder input)",
    "rows": 250,
-   "columns": 73,
+   "columns": 72,
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
@@ -12704,7 +12704,7 @@
    "catalogue_note": "Regional CAPRI market prices (MPRI) by NUTS-2 region; read by tools/build/build_model_premium_prices.py (by the model's loader until 31 October 2026). (not re-checked)"
   },
   "capri_data/sources/intermediate/capreg/capreg_producer_prices_extract.parquet": {
-   "description": "CAPRI's regional producer price MPRI (EUR/t per the builder) per regional unit (rows) and activity (columns), from the CAPREG DATA2_<CC>.txt dumps; MAIZ renamed CORN (tools/build/extract_all_from_data2.py).",
+   "description": "CAPRI's regional producer price MPRI (EUR/t per the builder) per regional unit (rows) and activity (columns), from the CAPREG DATA2_<CC>.txt dumps; MAIZ under CAPRI's code since 4 December 2026, renamed CORN before (tools/build/extract_all_from_data2.py).",
    "kind": "base",
    "rows": 250,
    "columns": 72,
@@ -12726,7 +12726,7 @@
    }
   },
   "capri_data/sources/intermediate/capreg/pmp_quad_techn.parquet": {
-   "description": "CAPRI's 2017 own-activity PMP diagonal p_pmpQuadTechn(region, activity, T1, T1) (T.T for animals) per regional unit and activity, from the quadTechn_<CC>.txt dumps of pmppar_17*.gdx; MAIZ renamed CORN (tools/build/ingest_pmp_terms.py).",
+   "description": "CAPRI's 2017 own-activity PMP diagonal p_pmpQuadTechn(region, activity, T1, T1) (T.T for animals) per regional unit and activity, from the quadTechn_<CC>.txt dumps of pmppar_17*.gdx; MAIZ under CAPRI's code since 4 December 2026, renamed CORN before (tools/build/ingest_pmp_terms.py).",
    "kind": "calibrated",
    "rows": 12200,
    "columns": 3,
@@ -12736,7 +12736,7 @@
     "builder": "ingest_pmp_terms"
    },
    "notes": [
-    "CAPRI's 2017 p_pmpQuadTechn own-activity diagonal (quadTechn_*.txt). The regex accepts both T1.T1 (crops) and T.T (livestock) tags; MAIZ is renamed CORN. 10889 rows, 221 regional units, 56 activities, 19 of them animal activities incl. OANI. Not read by the model: inputs of build_cattle_intensity, build_dairy_intensity and build_grass_intensity, tools/check/pmp_recipe_check.py and one test. The default PMP uses CAPRI's exported 2030 terms (sources/baseline_pmp/pmp_quad_techn_2030.parquet). (checked 2026-10-29)"
+    "CAPRI's 2017 p_pmpQuadTechn own-activity diagonal (quadTechn_*.txt). The regex accepts both T1.T1 (crops) and T.T (livestock) tags; MAIZ was renamed CORN until 4 December 2026 (CAPRI's MAIZ kept since). 10889 rows, 221 regional units, 56 activities, 19 of them animal activities incl. OANI. Not read by the model: inputs of build_cattle_intensity, build_dairy_intensity and build_grass_intensity, tools/check/pmp_recipe_check.py and one test. The default PMP uses CAPRI's exported 2030 terms (sources/baseline_pmp/pmp_quad_techn_2030.parquet). (checked 2026-10-29)"
    ]
   },
   "capri_data/sources/intermediate/capri_land_rents": {
@@ -12913,7 +12913,7 @@
    }
   },
   "capri_data/sources/intermediate/estnlp/pela_own_price.parquet": {
-   "description": "CAPRI's estimated own-price supply elasticities PELA(region, crop, crop, '2005') from dat/estnlp/results.gdx, per regional unit (rows) and crop (columns); MAIZ renamed CORN (tools/build/ingest_pela_gtap.py).",
+   "description": "CAPRI's estimated own-price supply elasticities PELA(region, crop, crop, '2005') from dat/estnlp/results.gdx, per regional unit (rows) and crop (columns); MAIZ under CAPRI's code since 4 December 2026, renamed CORN before (tools/build/ingest_pela_gtap.py).",
    "kind": "coefficients",
    "rows": 209,
    "columns": 16,
@@ -14241,7 +14241,7 @@
    "vintage": "2030",
    "domain": "sources",
    "status": "source",
-   "rows": 61176,
+   "rows": 61432,
    "columns": 5,
    "units": "to be established (value_units: open)",
    "origin": {

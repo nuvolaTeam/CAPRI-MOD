@@ -63,7 +63,7 @@ def test_the_additive_share_in_the_data():
     gras = pk.model_crop.isin(["GRAE", "GRAI"])
     assert len(pk) > 10000 and gras.sum() > 900
     assert (pk[gras].Q - 1.0).abs().max() < 1e-9
-    one = pk.model_crop.isin(["SWHE", "BARL", "CORN", "RAPE", "SUGB", "POTA", "OFAR", "MAIF", "APPL", "WINE"])
+    one = pk.model_crop.isin(["SWHE", "BARL", "MAIZ", "RAPE", "SUGB", "POTA", "OFAR", "MAIF", "APPL", "TWIN"])
     assert one.sum() > 4000 and (pk[one].Q - 1.015038).abs().max() < 1e-5
     assert pk.Q.between(1.0 - 1e-9, 1.01505).all()
     assert w[w.nutrient == "N"].Q.between(0.7, 1.05).all()

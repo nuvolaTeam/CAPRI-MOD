@@ -17,10 +17,11 @@ member states sum to EU27).
 
 Model commodity <- CAPRI products:
   SWHE <- WHEA (CAPRI's world market is wheat; the model's DWHE world market has no CAPRI counterpart and is left
-          as it was: REGISTERED), BARL, CORN <- MAIZ, RYEM, OATS, OCER separate as in CAPRI (formerly OCER + RYEM + OATS, the model's other-cereals market
-          carries rye and oats, as its supply bridge now does), RAPE, SUNF, SOYA, SUGR <- SUGA (white sugar), POTA,
-          PULS, TOMA, OVEG, APPL, OFRU, CITR, WINE <- TWIN, MILK, BEEF, PORK, POUL <- POUM, SHGM <- SGMT, EGGS,
-          RAPO, SUNO, SOYO, RAPC, SUNC, SOYC, BUTR <- BUTT, SKIM <- SMIP, CHES, WHEY <- WHEP. Not the residual feeds FENI and FPRI: FAO_agg's
+          as it was: REGISTERED), BARL, MAIZ, RYEM, OATS, OCER separate as in CAPRI (formerly OCER + RYEM + OATS, the model's other-cereals market
+          carries rye and oats, as its supply bridge now does), RAPE, SUNF, SOYA, SUGA (white sugar), POTA,
+          PULS, TOMA, OVEG, APPL, OFRU, CITR, TWIN, MILK, BEEF, PORK, POUM, SHGM <- SGMT, EGGS,
+          RAPO, SUNO, SOYO, RAPC, SUNC, SOYC, BUTT, SMIP, CHES, WHEP (MAIZ, SUGA, TWIN, POUM, BUTT, SMIP, WHEP the model's
+          CORN, SUGR, WINE, POUL, BUTR, SKIM, WHEY until 4 December 2026). Not the residual feeds FENI and FPRI: FAO_agg's
 base balances of these are not CAPRI's market balances (world FPRI 2 Mt against CAPRI's EU 27 Mt alone); their
 bases are CAPRI's market results (bilateral flows; the EU's production MaprFeed_, tools/build/build_feed_byproducts.py).
 Not covered (no CAPRI world balance under a matching product): DWHE, PARI (CAPRI's world market is milled RICE,
@@ -46,14 +47,14 @@ from _sources_io import read_source, source_records, write_source  # noqa: E402 
 ROOT = Path(__file__).resolve().parents[2]
 SRC_KEEP = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "fao_agg_17_datamarket" / "fao_agg_market_balances_bas.parquet"
 MODEL = {
-    "SWHE": ("WHEA",), "BARL": ("BARL",), "CORN": ("MAIZ",), "OCER": ("OCER",), "RYEM": ("RYEM",), "OATS": ("OATS",),
-    "RAPE": ("RAPE",), "SUNF": ("SUNF",), "SOYA": ("SOYA",), "SUGR": ("SUGA",), "POTA": ("POTA",),
+    "SWHE": ("WHEA",), "BARL": ("BARL",), "MAIZ": ("MAIZ",), "OCER": ("OCER",), "RYEM": ("RYEM",), "OATS": ("OATS",),
+    "RAPE": ("RAPE",), "SUNF": ("SUNF",), "SOYA": ("SOYA",), "SUGA": ("SUGA",), "POTA": ("POTA",),
     "PULS": ("PULS",), "TOMA": ("TOMA",), "OVEG": ("OVEG",), "APPL": ("APPL",), "OFRU": ("OFRU",),
     "CITR": ("CITR",), "TAGR": ("TAGR",), "TOBA": ("TOBA",), "TABO": ("TABO",), "TEXT": ("TEXT",), "PLMO": ("PLMO",), "OTHO": ("OTHO",),
-    "FFIS": ("FFIS",), "SFIS": ("SFIS",), "OAQU": ("OAQU",), "COFF": ("COFF",), "TEAS": ("TEAS",), "COCO": ("COCO",), "WINE": ("TWIN",), "MILK": ("MILK",), "BEEF": ("BEEF",), "PORK": ("PORK",),
-    "POUL": ("POUM",), "SGMT": ("SGMT",), "EGGS": ("EGGS",), "RAPO": ("RAPO",), "SUNO": ("SUNO",),
-    "SOYO": ("SOYO",), "RAPC": ("RAPC",), "SUNC": ("SUNC",), "SOYC": ("SOYC",), "BUTR": ("BUTT",),
-    "SKIM": ("SMIP",), "CHES": ("CHES",), "WHEY": ("WHEP",),
+    "FFIS": ("FFIS",), "SFIS": ("SFIS",), "OAQU": ("OAQU",), "COFF": ("COFF",), "TEAS": ("TEAS",), "COCO": ("COCO",), "TWIN": ("TWIN",), "MILK": ("MILK",), "BEEF": ("BEEF",), "PORK": ("PORK",),
+    "POUM": ("POUM",), "SGMT": ("SGMT",), "EGGS": ("EGGS",), "RAPO": ("RAPO",), "SUNO": ("SUNO",),
+    "SOYO": ("SOYO",), "RAPC": ("RAPC",), "SUNC": ("SUNC",), "SOYC": ("SOYC",), "BUTT": ("BUTT",),
+    "SMIP": ("SMIP",), "CHES": ("CHES",), "WHEP": ("WHEP",),
 }
 CAPRI = {c: m for m, cs in MODEL.items() for c in cs}
 ITEMS = {"MAPR": "production", "DOMM": "consumption", "IMPT": "imports", "EXPT": "exports"}

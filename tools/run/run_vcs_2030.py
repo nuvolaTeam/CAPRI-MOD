@@ -50,8 +50,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 #: indicators compared: model key -> CAPRI (region EU27yr19) activity or product
 HERDS = {"DCOW": "DCOW", "SCOW": "SCOW", "BULF": "BULF", "HFRS": "HEIF", "SHGM": "SHGM", "SHGF": "SHGF",
-         "PIGF": "PIGF", "LAYS": "HENS", "BROI": "POUF"}
-CROPS_ = {"PULS": "PULS", "SOYA": "SOYA", "SUGB": "SUGB", "DWHE": "DWHE", "SWHE": "SWHE", "CORN": "MAIZ",
+         "PIGF": "PIGF", "HENS": "HENS", "POUF": "POUF"}
+CROPS_ = {"PULS": "PULS", "SOYA": "SOYA", "SUGB": "SUGB", "DWHE": "DWHE", "SWHE": "SWHE", "MAIZ": "MAIZ",
           "BARL": "BARL", "RAPE": "RAPE", "SUNF": "SUNF", "TOMA": "TOMA", "GRAE": "GRAE", "GRAI": "GRAI",
           "MAIF": "MAIF"}
 #: the model's young-animal goods (tools/build/build_young_animals.py) -> CAPRI's products: per sex with the cattle member

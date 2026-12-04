@@ -47,7 +47,7 @@ _PEST_OFF_SAID: set = set()
 def _region_nutrients(d: dict, region: str) -> pd.DataFrame:
     """CAPRI's fertiliser coefficients of the region's crops (NITF, PHOF, POTF; nutrient_coefs_regional.csv), crops
     CAPRI has nowhere in the member state left out (no fertiliser). Until 29 October 2026 a national table without
-    builder (nutrient_coefs.csv) under them, which OFOD (OFAR and ROOF since 7 November 2026), SETA (VSET and FALL since 7 November 2026) and WINE kept in every region (KNOWN_ISSUES K100)."""
+    builder (nutrient_coefs.csv) under them, which OFOD (OFAR and ROOF since 7 November 2026), SETA (VSET and FALL since 7 November 2026) and TWIN kept in every region (KNOWN_ISSUES K100)."""
     reg = d["nutrients_regional"]
     if region not in reg.index.get_level_values(0):
         return pd.DataFrame(columns=["N", "P2O5", "K2O"], dtype=float)

@@ -15,8 +15,8 @@ class BridgeBlock:
     def _livestock_products_by_country(self, supply_agg):
         """Livestock market supply by country (1000 t) from SUPBAL_'s output per activity and product (the regions'
         SupplyResult.production aggregated by aggregate_supply, columns "ACT.PRODUCT"): each final product of the
-        animals summed into its market (LIVESTOCK_PRODUCT_MARKET: cow and sheep and goat milk into raw milk, poultry
-        meat POUM into POUL), the split columns' terms already in each product (regional_supply/solve.py). Until 3
+        animals summed into its market (LIVESTOCK_PRODUCT_MARKET: cow and sheep and goat milk into raw milk; poultry
+        meat POUM, the market's code too since 4 December 2026), the split columns' terms already in each product (regional_supply/solve.py). Until 3
         December 2026 (the sets plan's S5b) each animal's gross output was split into products at the base
         composition per head, the split columns' change added to its own product (SupplyResult.output_shift): the same
         numbers. None without any animal product."""
@@ -50,7 +50,7 @@ class BridgeBlock:
                                       columns=MARKET_COMMODITIES)
 
         # Direct mappings (activity -> market commodity): the crops whose CAPRI activity is the market product's CAPRI
-        # code (codes/model_activities.csv, model_commodities.csv: CORN = MAIZ, WINE = TWIN, ...). Wheat, olives and
+        # code (codes/model_activities.csv, model_commodities.csv: MAIZ, TWIN, ...). Wheat, olives and
         # paddy rice are not (CAPRI's WHEA, OLIO, RICE): they are bridged below, as CAPRI's wheat, olive oil and milled rice
         direct_maps = {c: c for c in CROPS
                        if c in MARKET_COMMODITIES and COMMODITY_CAPRI_CODE.get(c) in CAPRI_MEMBERS[c]}
@@ -66,9 +66,9 @@ class BridgeBlock:
         # activity of two, and sheep and goat meat got nothing.
         livestock_maps = {
             "BEEF": ("BULF", "SCOW", "HFRS", "CALV"),
-            "PORK": ("PIGS", "PIGF"),
-            "POUL": ("BROI",),
-            "EGGS": ("LAYS",),
+            "PORK": ("SOWS", "PIGF"),
+            "POUM": ("POUF",),
+            "EGGS": ("HENS",),
             "SGMT": ("SHGM", "SHGF"),
         }
         # (Oil and cake supply now comes from crushing inside the market.)
@@ -112,8 +112,8 @@ class BridgeBlock:
         # Sugar beet -> white sugar in the member state (CAPRI: MAPR(SUGA) = PRCY x PRCM(SUGB), 96% of the EU
         # harvest processed): sugar per tonne of beet harvested from CAPRI's 2030 reference, per member state
         # (tools/build/build_sugar_processing.py). Beet has no market of its own; its price follows the sugar price.
-        if "SUGB" in has and "SUGR" in market_supply.columns:
-            market_supply["SUGR"] = own("SUGB") * pd.Series(
+        if "SUGB" in has and "SUGA" in market_supply.columns:
+            market_supply["SUGA"] = own("SUGB") * pd.Series(
                 {r: self._sugar_per_beet(r) for r in supply_agg.index}).reindex(supply_agg.index)
 
         # Dairy: raw milk from the cows' and the sheep and goats' milk (SUPBAL_'s COMI and SGMI), then the dairy

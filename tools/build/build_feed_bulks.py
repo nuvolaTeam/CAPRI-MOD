@@ -19,7 +19,7 @@ member state and product, ARM1P of the member state's market region (A_EU_WEST o
 EU27yr19's until 3 November 2026); kept as
 capri_data/sources/raw/capri/results/markmarket_greendeal_1730et_base_1717/feed_bulks_dataout_2030.parquet.
 
-Model commodity of each product: WHEA -> SWHE, MAIZ -> CORN, RYEM, OATS, OCER as themselves, RICE -> PARI, OLIO -> OLIV,
+Model commodity of each product: WHEA -> SWHE, MAIZ, RYEM, OATS, OCER as themselves, RICE -> PARI, OLIO -> OLIV,
 BARL, PULS, RAPO, SUNO, SOYO, RAPC, SUNC, SOYC, DDGS, OTHO and the fish products SFIS, FFIS, OAQU by name (markets
 since 18 October 2026); OLIC, OTHC have no model market: their prices stay at the 2030 reference (REGISTERED).
 
@@ -64,28 +64,28 @@ BULKS = {"FCER": ("WHEA", "RYEM", "BARL", "OATS", "MAIZ", "OCER", "RICE"),
          "FMIL": ("SMIP", "WMIO", "CASE", "WHEP", "BUTT", "CREM", "COCM", "CHES", "FRMI")}
 #: CAPRI's balance items of domestic use (the EU's feed share of use below; Norway's in feed_bulks_noneu.csv)
 USE_ITEMS = ("HCOM", "FEDM", "INDM", "BIOF", "LOSM", "PRCM")
-COMMODITY = {"WHEA": "SWHE", "MAIZ": "CORN", "RYEM": "RYEM", "OATS": "OATS", "OCER": "OCER", "RICE": "PARI",
+COMMODITY = {"WHEA": "SWHE", "MAIZ": "MAIZ", "RYEM": "RYEM", "OATS": "OATS", "OCER": "OCER", "RICE": "PARI",
              "OLIO": "OLIV", "BARL": "BARL", "PULS": "PULS", "RAPO": "RAPO", "SUNO": "SUNO", "SOYO": "SOYO",
              "RAPC": "RAPC", "SUNC": "SUNC", "SOYC": "SOYC", "DDGS": "DDGS",
              # the completion of CAPRI's feed bulks: residual feeds traded (FENI, FPRI), other feed products with a model market
              "FENI": "FENI", "FPRI": "FPRI", "POTA": "POTA", "RAPE": "RAPE", "SUNF": "SUNF", "SOYA": "SOYA",
              "OOIL": "OOIL", "TOMA": "TOMA", "OVEG": "OVEG", "APPL": "APPL", "OFRU": "OFRU", "CITR": "CITR",
-             "TWIN": "WINE", "SUGA": "SUGR", "EGGS": "EGGS", "PORK": "PORK", "BEEF": "BEEF",
+             "TWIN": "TWIN", "SUGA": "SUGA", "EGGS": "EGGS", "PORK": "PORK", "BEEF": "BEEF",
              # markets since October 2026: table grapes, table olives
              "TAGR": "TAGR", "TABO": "TABO", "TEXT": "TEXT",
              # markets since 18 October 2026: other vegetable oils, fish
              "OTHO": "OTHO", "SFIS": "SFIS", "FFIS": "FFIS", "OAQU": "OAQU",
-             "SMIP": "SKIM", "WMIO": "WMIO", "CASE": "CASE", "WHEP": "WHEY", "BUTT": "BUTR", "CREM": "CREM",
+             "SMIP": "SMIP", "WMIO": "WMIO", "CASE": "CASE", "WHEP": "WHEP", "BUTT": "BUTT", "CREM": "CREM",
              "COCM": "COCM", "CHES": "CHES", "FRMI": "FRMI"}
 #: the dairy products' feed use is the dairy block's (MarketModule, FMIL); not in the generic feed share table
-DAIRY = {"SKIM", "WMIO", "CASE", "WHEY", "BUTR", "CREM", "COCM", "CHES", "FRMI"}
+DAIRY = {"SMIP", "WMIO", "CASE", "WHEP", "BUTT", "CREM", "COCM", "CHES", "FRMI"}
 #: the product groups of the model commodities in CAPRI's EU balance (for the feed share of use)
-GROUPS = {"SWHE": ("SWHE", "DWHE"), "CORN": ("MAIZ",), "OCER": ("OCER",), "RYEM": ("RYEM",), "OATS": ("OATS",), "PARI": ("RICE",),
+GROUPS = {"SWHE": ("SWHE", "DWHE"), "MAIZ": ("MAIZ",), "OCER": ("OCER",), "RYEM": ("RYEM",), "OATS": ("OATS",), "PARI": ("RICE",),
           "OLIV": ("OLIO",), "BARL": ("BARL",), "PULS": ("PULS",), "RAPO": ("RAPO",), "SUNO": ("SUNO",),
           "SOYO": ("SOYO",), "RAPC": ("RAPC",), "SUNC": ("SUNC",), "SOYC": ("SOYC",), "DDGS": ("DDGS",),
           "FENI": ("FENI",), "FPRI": ("FPRI",), "POTA": ("POTA",), "RAPE": ("RAPE",), "SUNF": ("SUNF",),
           "SOYA": ("SOYA",), "OOIL": ("OOIL",), "TOMA": ("TOMA",), "OVEG": ("OVEG",), "APPL": ("APPL",),
-          "OFRU": ("OFRU",), "CITR": ("CITR",), "WINE": ("TWIN",), "SUGR": ("SUGA",), "EGGS": ("EGGS",),
+          "OFRU": ("OFRU",), "CITR": ("CITR",), "TWIN": ("TWIN",), "SUGA": ("SUGA",), "EGGS": ("EGGS",),
           "PORK": ("PORK",), "BEEF": ("BEEF",), "TAGR": ("TAGR",), "TABO": ("TABO",), "TEXT": ("TEXT",),
           "OTHO": ("OTHO",), "SFIS": ("SFIS",), "FFIS": ("FFIS",), "OAQU": ("OAQU",)}
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
@@ -98,7 +98,7 @@ from _market_regions import market_region  # noqa: E402  (CAPRI's RMS_TO_RM: mem
 
 
 #: the FCER cereals weighted in the supply models' feed cereal price level (written to feed_cereal_mix_2030.csv)
-FEED_CEREAL_MIX = ("SWHE", "BARL", "CORN", "RYEM", "OATS", "OCER")
+FEED_CEREAL_MIX = ("SWHE", "BARL", "MAIZ", "RYEM", "OATS", "OCER")
 
 
 def rho_feed():

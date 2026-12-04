@@ -48,8 +48,8 @@ The dump's HCOM of the fossil fuels is the FOSSIL part; CAPRI's HCON in the cali
 data_market_1730defaulta HCON (CAL) and its HCOS share. The rows used are kept as
 capri_data/sources/raw/capri/results/<CAPRI file>/biofuel_dataout_<YEAR>.csv.xz.
 
-Feedstock -> model market commodity: WHEA -> SWHE, BARL -> BARL, MAIZ -> CORN, RYEM, OATS, OCER as themselves,
-SUGA -> SUGR, TWIN -> WINE, RAPO/SUNO/SOYO -> themselves; palm oil PLMO and other vegetable oils OTHO -> themselves
+Feedstock -> model market commodity: WHEA -> SWHE; BARL, MAIZ, RYEM, OATS, OCER, SUGA, TWIN, RAPO/SUNO/SOYO as themselves
+(MAIZ, SUGA, TWIN the model's CORN, SUGR, WINE until 4 December 2026); palm oil PLMO and other vegetable oils OTHO -> themselves
 (markets since October 2026; before, no model market and the price held at the 2030 reference). By-products: DDGS at the region's DDGS producer price, glycerine 600 EUR/t
 (arm/store_prices.gms); both held at the reference (no DDGS market in the model; REGISTERED).
 
@@ -92,11 +92,11 @@ FOSSIL = {"BIOE": "GASL", "BIOD": "DISL"}                                    # a
 OIL_EQ = {"DISL": 1.027, "GASL": 1.027, "BIOD": 0.884, "BIOE": 0.645}       # market_model.gms p_oilEqu
 BYPROD = {**{f: "DDGS" for f in ("WHEA", "BARL", "MAIZ", "RYEM", "OATS", "OCER")},
           **{f: "GLYC" for f in ("RAPO", "SUNO", "SOYO", "PLMO", "OTHO")}}          # sets.gms STOCK_TO_BY
-COMMODITY = {"WHEA": "SWHE", "BARL": "BARL", "MAIZ": "CORN", "RYEM": "RYEM", "OATS": "OATS", "OCER": "OCER",
-             "SUGA": "SUGR", "TWIN": "WINE", "RAPO": "RAPO", "SUNO": "SUNO", "SOYO": "SOYO",
+COMMODITY = {"WHEA": "SWHE", "BARL": "BARL", "MAIZ": "MAIZ", "RYEM": "RYEM", "OATS": "OATS", "OCER": "OCER",
+             "SUGA": "SUGA", "TWIN": "TWIN", "RAPO": "RAPO", "SUNO": "SUNO", "SOYO": "SOYO",
              "PLMO": "PLMO", "OTHO": "OTHO"}
-GROUPS = {"SWHE": ("SWHE",), "BARL": ("BARL",), "CORN": ("MAIZ",), "OCER": ("OCER",), "RYEM": ("RYEM",), "OATS": ("OATS",),
-          "SUGR": ("SUGA",), "WINE": ("TWIN",), "RAPO": ("RAPO",), "SUNO": ("SUNO",), "SOYO": ("SOYO",),
+GROUPS = {"SWHE": ("SWHE",), "BARL": ("BARL",), "MAIZ": ("MAIZ",), "OCER": ("OCER",), "RYEM": ("RYEM",), "OATS": ("OATS",),
+          "SUGA": ("SUGA",), "TWIN": ("TWIN",), "RAPO": ("RAPO",), "SUNO": ("SUNO",), "SOYO": ("SOYO",),
           "PLMO": ("PLMO",), "OTHO": ("OTHO",)}
 GLYC_PRICE = 600.0                           # arm/store_prices.gms
 RHO = 4.0                                    # arm/market1.gms: p_rhoBioFuel(RMS,XXBioF) = 4

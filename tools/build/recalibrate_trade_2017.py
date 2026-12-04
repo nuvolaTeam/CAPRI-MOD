@@ -31,9 +31,9 @@ AGGREGATES = {
 
 # model commodity -> CAPRI market commodity
 COMMODITY_MAP = {
-    "SWHE": "WHEA", "CORN": "MAIZ", "POUL": "POUM",
-    "BUTR": "BUTT", "SKIM": "SMIP",
+    "SWHE": "WHEA", "MAIZ": "MAIZ", "POUM": "POUM",
+    "BUTT": "BUTT", "SMIP": "SMIP",
     # added 2026-10, the same renames as the world prices: without them these
     # commodities had NO trade at all in the matrix
-    "SUGR": "SUGA", "WINE": "TWIN", "WHEY": "WHEP", "SGMT": "SGMT",
+    "SUGA": "SUGA", "TWIN": "TWIN", "WHEP": "WHEP", "SGMT": "SGMT",
 }

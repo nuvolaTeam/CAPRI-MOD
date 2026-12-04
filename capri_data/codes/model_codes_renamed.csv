@@ -1,3 +1,13 @@
 old,new,renamed,unambiguous,capri_beside,source
 BCOW,SCOW,2026-11-27,1,,"the model's suckler cows, CAPRI's activity SCOW (Suckler cows production activity), under CAPRI's code (register DEP-9; the project lead's decision of 27 November 2026: CAPRI's names for the cattle aggregates)"
 BULL,BULF,2026-11-27,0,BULH,"the model's male adult fattening, CAPRI's aggregate BULF (DAACT, sets.gms l. 249-254) of BULL and BULH, under CAPRI's code; beside BULH, BULL is CAPRI's own activity of low final weight (register DEP-9)"
+CORN,MAIZ,2026-12-04,1,,"the model's grain maize, activity and market product, under CAPRI's code MAIZ (Grain maize production activity; the market's maize) (the sets plan's renames S2-S3, the project lead's choice of the order, 4 December 2026)"
+WINE,TWIN,2026-12-04,1,,"the model's wine, activity and market product, under CAPRI's code TWIN (Wine production activity; the market's wine) (the sets plan's renames S2-S3, the project lead's choice of the order, 4 December 2026)"
+PIGS,SOWS,2026-12-04,0,SOWS,"the model's sows for piglet production, CAPRI's activity SOWS, under CAPRI's code (CAPRI's herd data hold an aggregate PIGS too: not renamed there, nor beside CAPRI's SOWS) (the sets plan's renames S2-S3, the project lead's choice of the order, 4 December 2026)"
+LAYS,HENS,2026-12-04,1,,"the model's laying hens, CAPRI's activity HENS, under CAPRI's code (the sets plan's renames S2-S3, the project lead's choice of the order, 4 December 2026)"
+BROI,POUF,2026-12-04,1,,"the model's poultry fattening, CAPRI's activity POUF, under CAPRI's code (the sets plan's renames S2-S3, the project lead's choice of the order, 4 December 2026)"
+SUGR,SUGA,2026-12-04,1,,"the model's sugar market, CAPRI's market product SUGA, under CAPRI's code (the sets plan's renames S2-S3, the project lead's choice of the order, 4 December 2026)"
+BUTR,BUTT,2026-12-04,1,,"the model's butter market, CAPRI's market product BUTT, under CAPRI's code (the sets plan's renames S2-S3, the project lead's choice of the order, 4 December 2026)"
+SKIM,SMIP,2026-12-04,1,,"the model's skimmed milk powder market, CAPRI's market product SMIP, under CAPRI's code (the sets plan's renames S2-S3, the project lead's choice of the order, 4 December 2026)"
+WHEY,WHEP,2026-12-04,1,,"the model's whey powder market, CAPRI's market product WHEP, under CAPRI's code (the sets plan's renames S2-S3, the project lead's choice of the order, 4 December 2026)"
+POUL,POUM,2026-12-04,0,HENS;POUF,"the model's poultry meat market, CAPRI's market product POUM, under CAPRI's code (CAPRI's herd data hold an aggregate POUL too: not renamed there, nor beside CAPRI's HENS or POUF) (the sets plan's renames S2-S3, the project lead's choice of the order, 4 December 2026)"

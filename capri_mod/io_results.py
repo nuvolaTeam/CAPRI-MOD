@@ -741,7 +741,7 @@ def pickle_blocks(base: pd.DataFrame, scen: pd.DataFrame) -> dict:
         "out": two(out_by_activity),
         "production": two(lambda d: dct(pick(d, "supply", rows="production"), "cols", EU)),
         "prod": two(lambda d: {c: v for c, v in dct(pick(d, "market", cols="production"), "rows", EU).items()
-                               if c in ("BEEF", "PORK", "POUL", "MILK", "EGGS", "SGMT")}),
+                               if c in ("BEEF", "PORK", "POUM", "MILK", "EGGS", "SGMT")}),
         "environmental": two(lambda d: table(d, "environmental")),
         "labour": two(lambda d: dct(pick(d, "labour"), "rows", EU)),
         "set_aside": two(lambda d: dct(pick(d, "set_aside"), "rows", EU)),

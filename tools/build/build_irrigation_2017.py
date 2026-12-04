@@ -22,7 +22,7 @@ region's crops per year (m_hpdIrrArea, l. 524-646); the FAOSTAT regions (l. 655-
 irrigated area evenly over its irrigable crops (CAPRI's FSS crop data were not among the sources; register DEP-6, now
 closed).
 
-Model activities: CORN = CAPRI's MAIZ, WINE = TWIN; ROOF and OFAR their own. Grassland, rye, oats, other cereals and
+Model activities: CAPRI's (MAIZ and TWIN the model's CORN and WINE until 4 December 2026); ROOF and OFAR their own. Grassland, rye, oats, other cereals and
 tobacco are not irrigable in CAPRI's water module (no WAggAct).
 
 Output: capri_data/2017/environment/irrigation_2017.csv
@@ -65,7 +65,7 @@ FAO_REGIONS = ("AL000000", "BA000000", "CS000000", "MO000000")
 #: l. 726-728: the base year's average over the base year and the years before and after it
 BAS_YEARS = (2016, 2017, 2018)
 #: model activity -> CAPRI's crop (WAggAct)
-MODEL_OF = {"MAIZ": "CORN", "TWIN": "WINE"}
+MODEL_OF = {"MAIZ": "MAIZ", "TWIN": "TWIN"}
 
 
 def _extract(units, nuts0) -> pd.DataFrame:

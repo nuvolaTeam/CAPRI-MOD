@@ -125,8 +125,8 @@ def measure(data_dir: str) -> dict:
     # copies of it (including rapeseed 213 and soybeans 103, which were cake
     # prices filed under the seeds) and would silently drift out of sync.
     _wp = _read_csv(os.path.join("capri_data", "2017", "market", "world_prices.csv")).set_index("commodity")["price"]
-    ref = {c: float(_wp[c]) for c in ("SWHE", "BARL", "CORN", "RAPE", "SOYA", "BEEF", "PORK",
-                                      "POUL", "MILK", "BUTR", "CHES", "SKIM") if c in _wp.index}
+    ref = {c: float(_wp[c]) for c in ("SWHE", "BARL", "MAIZ", "RAPE", "SOYA", "BEEF", "PORK",
+                                      "POUM", "MILK", "BUTT", "CHES", "SMIP") if c in _wp.index}
     out["price_reproduction_within_15pct"] = int(sum(
         1 for c, r in ref.items()
         if abs((eq.world_prices.get(c, 0) - r) / r) <= 0.15))
