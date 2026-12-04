@@ -785,6 +785,13 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   elasticities of 2017 rebuilt (the GL food demand's own-price elasticities at the 2017 point: median -0.65 against
   -1.03 with the 2050 terms). use_components and processing_seeds at the base year's point (Data_CAL "BAS") too. The
   2030 runs are unchanged.
+- **Runs added to the published results stores without downloading them (4 December 2026; the project lead: "is not
+  there a way to update without downloading?"):** tools/run/copy_store_runs.py --sparse copies runs into a store of which
+  only the runs table, the other tables' Delta logs and RUNS.csv are at hand (an append writes new Parquet files and a
+  new log entry and reads only the log); the copied ids are recomputed from the files the copy wrote
+  (io_results.verify_run's long_files) and RUNS.csv is the published one with the copied runs' rows added. Laid over
+  the published store, the new files give the full copy's store (capri_mod/tests/test_copy_store_runs.py; and on the
+  store's ckpt14 runs, the full and the sparse copies' rows, logs, metadata and RUNS.csv identical).
 - **K225: the cattle split columns calibrated as CAPRI's member activities (29 November 2026):** the regional NLP's
   calibration held the split columns as activities only with the members' rations; elsewhere (the form without them,
   and Finland's calves in the default) they were free in the least-squares fit and set the fodders' base multipliers
