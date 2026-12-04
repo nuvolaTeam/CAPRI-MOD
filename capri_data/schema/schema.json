@@ -4538,6 +4538,7 @@
      "build_fodder_balance",
      "build_genetics_effects",
      "build_ghg_coefs_2017",
+     "build_gl_demand",
      "build_land_market",
      "build_legsh_option",
      "build_livestock_manure_2030",
@@ -4563,6 +4564,7 @@
      "build_tillage_options",
      "build_trajectory_capri_ref",
      "build_urea_subst_option",
+     "build_welfare_base",
      "build_world_market_baseline",
      "build_world_prices",
      "build_young_animals",
@@ -4891,6 +4893,7 @@
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_supply_elas_market",
+     "build_gl_demand",
      "build_legsh_option",
      "build_manure_pool_calibration",
      "build_manure_pool_market",
@@ -4901,7 +4904,8 @@
      "build_supplement_fat",
      "build_supply_elas_nonEU",
      "build_tillage_options",
-     "build_urea_subst_option"
+     "build_urea_subst_option",
+     "build_welfare_base"
     ],
     "checks": [],
     "tests": []
@@ -6091,6 +6095,7 @@
      "build_fodder_balance",
      "build_genetics_effects",
      "build_ghg_coefs_2017",
+     "build_gl_demand",
      "build_land_market",
      "build_legsh_option",
      "build_livestock_manure_2030",
@@ -6116,6 +6121,7 @@
      "build_tillage_options",
      "build_trajectory_capri_ref",
      "build_urea_subst_option",
+     "build_welfare_base",
      "build_world_market_baseline",
      "build_world_prices",
      "build_young_animals",
@@ -10284,12 +10290,14 @@
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_supply_elas_market",
+     "build_gl_demand",
      "build_manure_pool_calibration",
      "build_manure_pool_market",
      "build_manure_trade_base",
      "build_npk_balance_2030",
      "build_straw_balance_2030",
-     "build_supply_elas_nonEU"
+     "build_supply_elas_nonEU",
+     "build_welfare_base"
     ],
     "checks": [
      "tools/check/captrd_parity_dump.py",
@@ -10351,6 +10359,7 @@
      "build_fodder_balance",
      "build_genetics_effects",
      "build_ghg_coefs_2017",
+     "build_gl_demand",
      "build_land_market",
      "build_legsh_option",
      "build_livestock_manure_2030",
@@ -10376,6 +10385,7 @@
      "build_tillage_options",
      "build_trajectory_capri_ref",
      "build_urea_subst_option",
+     "build_welfare_base",
      "build_world_market_baseline",
      "build_world_prices",
      "build_young_animals",
@@ -11469,6 +11479,7 @@
      "build_trajectory_capri_ref",
      "build_urea_subst_option",
      "build_use_components",
+     "build_welfare_base",
      "build_world_market_baseline",
      "build_world_prices",
      "build_young_animals",
@@ -11730,6 +11741,7 @@
      "build_fodder_balance",
      "build_genetics_effects",
      "build_ghg_coefs_2017",
+     "build_gl_demand",
      "build_land_market",
      "build_legsh_option",
      "build_livestock_manure_2030",
@@ -11755,6 +11767,7 @@
      "build_tillage_options",
      "build_trajectory_capri_ref",
      "build_urea_subst_option",
+     "build_welfare_base",
      "build_world_market_baseline",
      "build_world_prices",
      "build_young_animals",
@@ -42764,11 +42777,11 @@
     "tests": []
    }
   },
-  "mkt_gl_demand_b": {
-   "file": "capri_data/2017/market/gl_demand_b.csv",
+  "mkt_gl_demand_b_2017": {
+   "file": "capri_data/2017/market/gl_demand_b_2017.csv",
    "declared_in": "23_market_more.sql",
    "layout": [],
-   "comment": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model (October 2026). (tools/build/build_gl_demand.py)",
+   "comment": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model: the b terms p_pbGL (upper triangle) of the base year's elasticity file (elas_2_1717defaulta at CAL, the copy of CAPRI's last baseline calibration) on CAPRI's ex-post point, Data_CAL at BAS (arm/load_cal.gms); the commitments do not reproduce the point's human consumption (max_rel_err 1.3 to 74) and are re-fitted at the run's start, as CAPRI's ex-post simulation does (arm/recalibrate_commitments.gms) (tools/build/build_gl_demand.py --year 2017; KNOWN_ISSUES K253)",
    "columns": [
     {
      "name": "rms",
@@ -42804,22 +42817,75 @@
      "item": "b",
      "unit": null,
      "status": "open",
-     "basis": "gl_demand_b.b: unit to be established"
+     "basis": "gl_demand_b_2017.b: unit to be established"
     }
    ],
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_gl_demand",
+    "builder": "build_gl_demand:year_2017",
+    "sources": "$EXPORTS/data_market_1730defaulta.csv; $EXPORTS/elas_2_1717defaulta.csv; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "mkt_gl_demand_b_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_b_2030.csv",
+   "declared_in": "23_market_more.sql",
+   "layout": [],
+   "comment": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model: the b terms p_pbGL (upper triangle) of CAPRI's 2030 calibration (elas_2_1730defaulta and data_market_1730defaulta at CAL; in capri_data/2017/market without the year until 4 December 2026) (tools/build/build_gl_demand.py --year 2030; KNOWN_ISSUES K253)",
+   "columns": [
+    {
+     "name": "rms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "i",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "j",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "b",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "rms",
+    "i",
+    "j"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "b",
+     "unit": null,
+     "status": "open",
+     "basis": "gl_demand_b_2030.b: unit to be established"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_gl_demand:",
     "sources": "$EXPORTS/data_market_1730defaulta.csv; $EXPORTS/elas_2_1730defaulta.csv; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
    },
    "notes": [],
    "read_by": {
-    "model": [
-     "capri_mod/data/sim_year_inputs.py",
-     "capri_mod/market/demand.py",
-     "capri_mod/market/inputs.py"
-    ],
+    "model": [],
     "builders": [],
     "checks": [],
     "tests": [
@@ -42827,11 +42893,11 @@
     ]
    }
   },
-  "mkt_gl_demand_goods": {
-   "file": "capri_data/2017/market/gl_demand_goods.csv",
+  "mkt_gl_demand_goods_2017": {
+   "file": "capri_data/2017/market/gl_demand_goods_2017.csv",
    "declared_in": "23_market_more.sql",
    "layout": [],
-   "comment": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model (October 2026). (tools/build/build_gl_demand.py)",
+   "comment": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model: the commitments p_pdGL and the calibration point (CPRI, HCON, the uses, ARM1P) of the base year's elasticity file (elas_2_1717defaulta at CAL, the copy of CAPRI's last baseline calibration) on CAPRI's ex-post point, Data_CAL at BAS (arm/load_cal.gms); the commitments do not reproduce the point's human consumption (max_rel_err 1.3 to 74) and are re-fitted at the run's start, as CAPRI's ex-post simulation does (arm/recalibrate_commitments.gms) (tools/build/build_gl_demand.py --year 2017; KNOWN_ISSUES K253)",
    "columns": [
     {
      "name": "rms",
@@ -42888,46 +42954,146 @@
      "item": "arm1p",
      "unit": null,
      "status": "open",
-     "basis": "gl_demand_goods.arm1p: unit to be established"
+     "basis": "gl_demand_goods_2017.arm1p: unit to be established"
     },
     {
      "item": "cpri",
      "unit": null,
      "status": "open",
-     "basis": "gl_demand_goods.cpri: unit to be established"
+     "basis": "gl_demand_goods_2017.cpri: unit to be established"
     },
     {
      "item": "d",
      "unit": null,
      "status": "open",
-     "basis": "gl_demand_goods.d: unit to be established"
+     "basis": "gl_demand_goods_2017.d: unit to be established"
     },
     {
      "item": "hcon",
      "unit": null,
      "status": "open",
-     "basis": "gl_demand_goods.hcon: unit to be established"
+     "basis": "gl_demand_goods_2017.hcon: unit to be established"
     },
     {
      "item": "use",
      "unit": null,
      "status": "open",
-     "basis": "gl_demand_goods.use: unit to be established"
+     "basis": "gl_demand_goods_2017.use: unit to be established"
     }
    ],
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_gl_demand",
+    "builder": "build_gl_demand:year_2017",
+    "sources": "$EXPORTS/data_market_1730defaulta.csv; $EXPORTS/elas_2_1717defaulta.csv; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [
+     "build_welfare_base"
+    ],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "mkt_gl_demand_goods_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_goods_2030.csv",
+   "declared_in": "23_market_more.sql",
+   "layout": [],
+   "comment": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model: the commitments p_pdGL and the calibration point (CPRI, HCON, the uses, ARM1P) of CAPRI's 2030 calibration (elas_2_1730defaulta and data_market_1730defaulta at CAL; in capri_data/2017/market without the year until 4 December 2026) (tools/build/build_gl_demand.py --year 2030; KNOWN_ISSUES K253)",
+   "columns": [
+    {
+     "name": "rms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "model_region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "good",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "model_commodity",
+     "type": "VARCHAR",
+     "not_null": false
+    },
+    {
+     "name": "d",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "cpri",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "hcon",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "use",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "arm1p",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "arm1p",
+     "unit": null,
+     "status": "open",
+     "basis": "gl_demand_goods_2030.arm1p: unit to be established"
+    },
+    {
+     "item": "cpri",
+     "unit": null,
+     "status": "open",
+     "basis": "gl_demand_goods_2030.cpri: unit to be established"
+    },
+    {
+     "item": "d",
+     "unit": null,
+     "status": "open",
+     "basis": "gl_demand_goods_2030.d: unit to be established"
+    },
+    {
+     "item": "hcon",
+     "unit": null,
+     "status": "open",
+     "basis": "gl_demand_goods_2030.hcon: unit to be established"
+    },
+    {
+     "item": "use",
+     "unit": null,
+     "status": "open",
+     "basis": "gl_demand_goods_2030.use: unit to be established"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_gl_demand:",
     "sources": "$EXPORTS/data_market_1730defaulta.csv; $EXPORTS/elas_2_1730defaulta.csv; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
    },
    "notes": [],
    "read_by": {
-    "model": [
-     "capri_mod/data/sim_year_inputs.py",
-     "capri_mod/market/demand.py",
-     "capri_mod/market/inputs.py"
-    ],
+    "model": [],
     "builders": [
      "build_welfare_base"
     ],
@@ -42939,11 +43105,11 @@
     ]
    }
   },
-  "mkt_gl_demand_regions": {
-   "file": "capri_data/2017/market/gl_demand_regions.csv",
+  "mkt_gl_demand_regions_2017": {
+   "file": "capri_data/2017/market/gl_demand_regions_2017.csv",
    "declared_in": "23_market_more.sql",
    "layout": [],
-   "comment": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model (October 2026). (tools/build/build_gl_demand.py)",
+   "comment": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model: income per head, inhabitants and the reproduction of CAPRI's human consumption with the file's commitments at the point of the base year's elasticity file (elas_2_1717defaulta at CAL, the copy of CAPRI's last baseline calibration) on CAPRI's ex-post point, Data_CAL at BAS (arm/load_cal.gms); the commitments do not reproduce the point's human consumption (max_rel_err 1.3 to 74) and are re-fitted at the run's start, as CAPRI's ex-post simulation does (arm/recalibrate_commitments.gms) (tools/build/build_gl_demand.py --year 2017; KNOWN_ISSUES K253)",
    "columns": [
     {
      "name": "rms",
@@ -42983,34 +43149,103 @@
      "item": "Y",
      "unit": null,
      "status": "open",
-     "basis": "gl_demand_regions.Y: unit to be established"
+     "basis": "gl_demand_regions_2017.Y: unit to be established"
     },
     {
      "item": "inha",
      "unit": null,
      "status": "open",
-     "basis": "gl_demand_regions.inha: unit to be established"
+     "basis": "gl_demand_regions_2017.inha: unit to be established"
     },
     {
      "item": "max_rel_err",
      "unit": null,
      "status": "open",
-     "basis": "gl_demand_regions.max_rel_err: unit to be established"
+     "basis": "gl_demand_regions_2017.max_rel_err: unit to be established"
     }
    ],
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_gl_demand",
+    "builder": "build_gl_demand:year_2017",
+    "sources": "$EXPORTS/data_market_1730defaulta.csv; $EXPORTS/elas_2_1717defaulta.csv; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "mkt_gl_demand_regions_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_regions_2030.csv",
+   "declared_in": "23_market_more.sql",
+   "layout": [],
+   "comment": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model: income per head, inhabitants and the reproduction of CAPRI's human consumption with the file's commitments at the point of CAPRI's 2030 calibration (elas_2_1730defaulta and data_market_1730defaulta at CAL; in capri_data/2017/market without the year until 4 December 2026) (tools/build/build_gl_demand.py --year 2030; KNOWN_ISSUES K253)",
+   "columns": [
+    {
+     "name": "rms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "model_region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "Y",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "inha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "max_rel_err",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "rms",
+    "model_region"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "Y",
+     "unit": null,
+     "status": "open",
+     "basis": "gl_demand_regions_2030.Y: unit to be established"
+    },
+    {
+     "item": "inha",
+     "unit": null,
+     "status": "open",
+     "basis": "gl_demand_regions_2030.inha: unit to be established"
+    },
+    {
+     "item": "max_rel_err",
+     "unit": null,
+     "status": "open",
+     "basis": "gl_demand_regions_2030.max_rel_err: unit to be established"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_gl_demand:",
     "sources": "$EXPORTS/data_market_1730defaulta.csv; $EXPORTS/elas_2_1730defaulta.csv; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
    },
    "notes": [],
    "read_by": {
-    "model": [
-     "capri_mod/data/sim_year_inputs.py",
-     "capri_mod/market/demand.py",
-     "capri_mod/market/inputs.py"
-    ],
+    "model": [],
     "builders": [],
     "checks": [],
     "tests": [
@@ -43852,7 +44087,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_welfare_base:year_2017",
-    "sources": "$EXPORTS/data_market_1730defaulta.csv; $EXPORTS/elas_2_1717defaulta.csv; $EXPORTS/elas_2_1730defaulta.csv; $EXPORTS/market_base_1717.txt; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
+    "sources": "$EXPORTS/data_market_1730defaulta.csv; $EXPORTS/elas_2_1717defaulta.csv; $EXPORTS/market_base_1717.txt; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
    },
    "notes": [],
    "read_by": {
@@ -44112,6 +44347,7 @@
      "build_fodder_balance",
      "build_genetics_effects",
      "build_ghg_coefs_2017",
+     "build_gl_demand",
      "build_input_coefs_2030",
      "build_labour_setaside",
      "build_land_market",
@@ -44147,6 +44383,7 @@
      "build_tillage_options",
      "build_trajectory_capri_ref",
      "build_urea_subst_option",
+     "build_welfare_base",
      "build_winter_cover_option",
      "build_world_market_baseline",
      "build_world_prices",
@@ -44328,6 +44565,7 @@
      "build_fodder_balance",
      "build_genetics_effects",
      "build_ghg_coefs_2017",
+     "build_gl_demand",
      "build_land_market",
      "build_legsh_option",
      "build_livestock_manure_2030",
@@ -44357,6 +44595,7 @@
      "build_tillage_options",
      "build_trajectory_capri_ref",
      "build_urea_subst_option",
+     "build_welfare_base",
      "build_winter_cover_option",
      "build_world_market_baseline",
      "build_world_prices",
@@ -44450,6 +44689,7 @@
      "build_fodder_balance",
      "build_genetics_effects",
      "build_ghg_coefs_2017",
+     "build_gl_demand",
      "build_land_market",
      "build_legsh_option",
      "build_livestock_manure_2030",
@@ -44475,6 +44715,7 @@
      "build_tillage_options",
      "build_trajectory_capri_ref",
      "build_urea_subst_option",
+     "build_welfare_base",
      "build_world_market_baseline",
      "build_world_prices",
      "build_young_animals",
@@ -44628,6 +44869,7 @@
      "build_fodder_balance",
      "build_genetics_effects",
      "build_ghg_coefs_2017",
+     "build_gl_demand",
      "build_land_market",
      "build_legsh_option",
      "build_livestock_manure_2030",
@@ -44655,6 +44897,7 @@
      "build_tillage_options",
      "build_trajectory_capri_ref",
      "build_urea_subst_option",
+     "build_welfare_base",
      "build_world_market_baseline",
      "build_world_prices",
      "build_young_animals",
@@ -44787,6 +45030,7 @@
      "build_fodder_balance",
      "build_genetics_effects",
      "build_ghg_coefs_2017",
+     "build_gl_demand",
      "build_land_market",
      "build_legsh_option",
      "build_livestock_manure_2030",
@@ -44812,6 +45056,7 @@
      "build_tillage_options",
      "build_trajectory_capri_ref",
      "build_urea_subst_option",
+     "build_welfare_base",
      "build_world_market_baseline",
      "build_world_prices",
      "build_young_animals",
@@ -44996,6 +45241,7 @@
      "build_fodder_balance",
      "build_genetics_effects",
      "build_ghg_coefs_2017",
+     "build_gl_demand",
      "build_land_market",
      "build_legsh_option",
      "build_livestock_manure_2030",
@@ -45021,6 +45267,7 @@
      "build_tillage_options",
      "build_trajectory_capri_ref",
      "build_urea_subst_option",
+     "build_welfare_base",
      "build_world_market_baseline",
      "build_world_prices",
      "build_young_animals",
@@ -45098,6 +45345,7 @@
      "build_fodder_balance",
      "build_genetics_effects",
      "build_ghg_coefs_2017",
+     "build_gl_demand",
      "build_land_market",
      "build_legsh_option",
      "build_livestock_manure_2030",
@@ -45123,6 +45371,7 @@
      "build_tillage_options",
      "build_trajectory_capri_ref",
      "build_urea_subst_option",
+     "build_welfare_base",
      "build_world_market_baseline",
      "build_world_prices",
      "build_young_animals",

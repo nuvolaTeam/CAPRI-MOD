@@ -11,15 +11,27 @@ parameters and the calibration point (data_market_1730defaulta Data_CAL: CPRI, H
 other uses for the food share), and checks that the stored parameters reproduce CAPRI's human consumption at the
 calibration point.
 
-Outputs (capri_data/2017/market/):
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, written to the baseline's year folder
+(capri_data/baselines/capri_greendeal_ref/1730/market/; capri_data/2017/market/ without the year in the names until
+4 December 2026); 2017, the base year, as CAPRI's ex-post mode (%BAS% = %SIM%) calibrates its market: the GL parameters
+of its elasticity file for the base year, elas_2_1717defaulta (CAL: the copy of the installation's last baseline
+calibration, arm/trim_elas.gms l. 2185; K255), on the ex-post calibration point, Data_CAL at "BAS" (arm/load_cal.gms
+l. 170-245: DATA(RMAll, COL_STORE, ROWS, "CAL") = DATA_CAL(..., "BAS") in the ex-post mode; read from
+data_market_1730defaulta, whose 91,002 "BAS" records equal those of the 1717 copy), written to capri_data/2017/market/.
+At that point the file's commitments do not reproduce CAPRI's human consumption (max_rel_err 1.3 to 74): CAPRI's
+simulation re-fits them there at its start (arm/prep_market.gms l. 749, recalibrate_commitments.gms, m_trimGLCommits),
+as the model does (capri_mod/market/demand.py _gl_refit); the b terms are held.
+
+Outputs (the year's folder, each name with _<year>):
   gl_demand_goods.csv    rms, model_region, good, model_commodity, d, cpri, hcon, use, arm1p   (use: HCON + FEED +
                          PROC + BIOF + INDM + LOSM of the good, CAL; arm1p: the Armington price ARM1P of the good in
                          the region's market region RM (RMS_TO_RM), CAL: CAPRI's consumer price moves with it,
                          Cpri_ = Arm1P + margins, market_model.gms l. 3032-3039)
   gl_demand_b.csv        rms, i, j, b                                                    (i <= j as CAPRI stores)
-  gl_demand_regions.csv  rms, model_region, Y, inha, max_rel_err                         (check at CAL)
+  gl_demand_regions.csv  rms, model_region, Y, inha, max_rel_err                         (check at CAL; the
+                         file's commitments at the point)
 
-    python tools/build/build_gl_demand.py
+    python tools/build/build_gl_demand.py [--year 2030 | 2017]
 """
 from __future__ import annotations
 import re, sys
@@ -34,9 +46,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repository)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-ELAS = EXPORTS / "elas_2_1730defaulta.csv"
+#: per year: CAPRI's GL parameters (their calibration at "CAL"), the market data file and the column of the calibration
+#: point (the ex-post mode's is the base year's, Data_CAL "BAS")
+ELAS = {2030: EXPORTS / "elas_2_1730defaulta.csv", 2017: EXPORTS / "elas_2_1717defaulta.csv"}
 DATA = EXPORTS / "data_market_1730defaulta.csv"
-OUT = ROOT / "capri_data" / "2017" / "market"
+DATA_COL = {2030: "CAL", 2017: "BAS"}
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from _model_regions import EU_MS2 as _EU_FROM_DATA  # noqa: E402  (capri_data/codes/eu_market_blocks.csv)
 EU = set(_EU_FROM_DATA)                                  # CAPRI's EU member states, from the data
@@ -48,11 +62,11 @@ def num(s: str) -> float:
     return 0.0 if s.lower() in ("eps", "na", "undf", "") else float(s)
 
 
-def read_elas():
+def read_elas(year):
     d, b = defaultdict(dict), defaultdict(dict)
     cur = None
     pat = re.compile(r"^'([^']*)'\.'([^']*)'\.(?:'([^']*)'\.)?'CAL'\s+(\S+)")
-    for line in open(ELAS, encoding="latin-1"):
+    for line in open(ELAS[year], encoding="latin-1"):
         if line.startswith("Parameter"):
             cur = line.split("(")[0].split()[1]
             continue
@@ -68,9 +82,9 @@ def read_elas():
     return d, b
 
 
-def read_data(regions):
+def read_data(regions, year):
     v = {}
-    pat = re.compile(r"^'([^']*)'\.'([^']*)'\.'([^']*)'\.'CAL'\s+(\S+)")
+    pat = re.compile(r"^'([^']*)'\.'([^']*)'\.'([^']*)'\.'" + DATA_COL[year] + r"'\s+(\S+)")
     for line in open(DATA, encoding="latin-1"):
         if not line.startswith("'"):
             continue
@@ -102,10 +116,18 @@ def rms_to_rm() -> dict:
 
 
 def main() -> None:
-    d, b = read_elas()
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--year", type=int, default=2030, choices=sorted(ELAS))
+    year = ap.parse_args().year
+    sys.path.insert(0, str(ROOT))
+    from capri_mod.data.inputs import year_dir
+    out = year_dir(ROOT / "capri_data", year) / "market"
+    out.mkdir(parents=True, exist_ok=True)
+    d, b = read_elas(year)
     r2m = rms_to_rm()
     regions = sorted(d)
-    v = read_data(set(regions))
+    v = read_data(set(regions), year)
     g2m = model_maps()
     from _market_regions import model_region  # the market's grouping step (tools/lib/_market_regions.py)
     rows_g, rows_b, rows_r = [], [], []
@@ -143,12 +165,12 @@ def main() -> None:
             rows_g.append((r, mr, g, g2m.get(g, ""), dv[i], p[i] * 1000.0, q[i], use, v.get((rm, "ARM1P", g), float("nan"))))
         rows_r.append((r, mr, Y, inha, err))
     pd.DataFrame(rows_g, columns=["rms", "model_region", "good", "model_commodity", "d", "cpri", "hcon", "use", "arm1p"]) \
-        .to_csv(OUT / "gl_demand_goods.csv", index=False)
-    pd.DataFrame(rows_b, columns=["rms", "i", "j", "b"]).to_csv(OUT / "gl_demand_b.csv", index=False)
+        .to_csv(out / f"gl_demand_goods_{year}.csv", index=False)
+    pd.DataFrame(rows_b, columns=["rms", "i", "j", "b"]).to_csv(out / f"gl_demand_b_{year}.csv", index=False)
     reg = pd.DataFrame(rows_r, columns=["rms", "model_region", "Y", "inha", "max_rel_err"])
-    reg.to_csv(OUT / "gl_demand_regions.csv", index=False)
-    print(f"{len(reg)} regions, {len(rows_g)} region-goods, {len(rows_b)} b terms; worst reproduction of CAPRI's food "
-          f"demand at CAL: {reg.max_rel_err.max():.2e}")
+    reg.to_csv(out / f"gl_demand_regions_{year}.csv", index=False)
+    print(f"{year}: {len(reg)} regions, {len(rows_g)} region-goods, {len(rows_b)} b terms; worst reproduction of "
+          f"CAPRI's food demand at the point with the file's commitments: {reg.max_rel_err.max():.2e}")
     print(reg.groupby("model_region").rms.count().to_dict())
 
 

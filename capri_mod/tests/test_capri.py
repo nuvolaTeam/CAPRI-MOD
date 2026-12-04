@@ -4157,10 +4157,10 @@ def test_food_demand_is_capris_generalised_leontief(data):
     response (a pork price rise raises EU beef and poultry use)."""
     import numpy as np
     from capri_mod.market.market_module import MarketModule
-    mkt = DATA_DIR / "2017" / "market"
-    reg = pd.read_csv(mkt / "gl_demand_regions.csv")
+    mkt = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market"     # the 2030 run's (K253)
+    reg = pd.read_csv(mkt / "gl_demand_regions_2030.csv")
     assert reg.max_rel_err.max() < 1e-6
-    g = pd.read_csv(mkt / "gl_demand_goods.csv", keep_default_na=False, na_values=[""])
+    g = pd.read_csv(mkt / "gl_demand_goods_2030.csv", keep_default_na=False, na_values=[""])
     mm = MarketModule(data)
     prm = mm._gl_params()
     # the EU's 26 member states over its market regions (CAPRI's two blocks since 3 November 2026)

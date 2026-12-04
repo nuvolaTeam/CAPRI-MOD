@@ -16,6 +16,7 @@ from capri_mod.data.definitions import (
 )
 from capri_mod.data.definitions import MS_CODE
 from capri_mod.market.equilibrium import MarketEquilibrium  # noqa: F401
+from capri_mod.data.inputs import sim_name as _sim_name
 from capri_mod.market.state import MarketStateMixin
 from capri_mod.market.demand_ad import gl_eval, gl_block_function, gl_fixed_adjust, v_consQuant_fixed
 from capri_mod.market.processing_ad import proc_nq_function
@@ -28,7 +29,7 @@ class DemandMixin(MarketStateMixin):
 
     #: Human consumption from CAPRI's Generalised Leontief demand system (arm/market_model.gms:826-916) per
     #: behavioural region (EU member states, non-EU countries and country groups), with its cross-price and income
-    #: terms; parameters from CAPRI's 2030 calibration (tools/build/build_gl_demand.py)
+    #: terms; parameters from CAPRI's calibration of the run's year (tools/build/build_gl_demand.py)
 
     def _gl_params(self) -> dict:
         """CAPRI's GL food demand per behavioural region, grouped by model region.
@@ -43,9 +44,11 @@ class DemandMixin(MarketStateMixin):
         out = {}
         try:
             inp = self._inp()
-            goods = inp.csv("gl_demand_goods.csv", keep_default_na=False, na_values=[""])
-            bb = inp.csv("gl_demand_b.csv")
-            regs = inp.csv("gl_demand_regions.csv").set_index("rms")
+            # the run's year (KNOWN_ISSUES K253): CAPRI's 2030 calibration in a 2030 run; in a base-year run the
+            # elasticity file of the base year on the ex-post point, Data_CAL "BAS" (tools/build/build_gl_demand.py)
+            goods = inp.csv(_sim_name("gl_demand_goods_{SIMY}.csv"), keep_default_na=False, na_values=[""])
+            bb = inp.csv(_sim_name("gl_demand_b_{SIMY}.csv"))
+            regs = inp.csv(_sim_name("gl_demand_regions_{SIMY}.csv")).set_index("rms")
             Cc = {c: j for j, c in enumerate(self.commodities)}
             Rr = {r: i for i, r in enumerate(self.regions)}
             groups, hcon, use, x0 = {}, {}, {}, {}
@@ -74,7 +77,7 @@ class DemandMixin(MarketStateMixin):
                 # Arm1P + margins, market_model.gms l. 3032-3039): the change is ARM1P x (price ratio - 1)
                 a1 = g["arm1p"].to_numpy(dtype=float) / 1000.0
                 if np.any((col >= 0) & ~(a1 > 0)):
-                    raise ValueError(f"gl_demand_goods.csv: no CAPRI Armington price (arm1p) for "
+                    raise ValueError(f"gl_demand_goods_<year>.csv: no CAPRI Armington price (arm1p) for "
                                      f"{rms} {list(np.array(names)[(col >= 0) & ~(a1 > 0)])}")
                 e = {"col": col, "d": g["d"].to_numpy(dtype=float), "B": B, "p0": p0, "arm1p": a1,
                      "Y": float(regs.at[rms, "Y"]), "inha": float(regs.at[rms, "inha"]), "rms": rms,

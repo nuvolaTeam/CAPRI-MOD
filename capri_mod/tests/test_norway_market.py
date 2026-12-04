@@ -94,7 +94,7 @@ def test_norway_market_data_are_capris_no000000():
         assert ((fl.importer == "NO000000") & (fl.exporter == "NO000000")).any(), f
     tq = pd.read_csv(_mkt("bilateral_trq_2030.csv"))              # Norway's own quotas (CAPRI's p_trqBilat)
     assert (tq.importer == "NO000000").sum() == 5
-    gl = pd.read_csv(MKT / "gl_demand_regions.csv")
+    gl = pd.read_csv(_mkt("gl_demand_regions_2030.csv"))
     assert gl.loc[gl.rms == "NO000000", "model_region"].tolist() == ["NO000000"]
     assert "NO000000" in set(pd.read_csv(MKT / "processing_nq_base.csv").query("rms == 'NO000000'").model_region)
     assert "NO000000" not in set(pd.read_csv(MKT / "dairy_processing.csv").ms)

@@ -765,7 +765,13 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   in place of the 1717 copy (the copy of CAPRI's last baseline calibration; capri_supply_elas_market_<year>.csv,
   supply_elas_eu_<year>.csv, supply_elas_region_<year>.csv, the 2017 ones byte-identical under the year's name;
   K255); the five files the builder audit found stale rebuilt (NECR's winter cover share and 2030 PMP rows, the
-  recipe tables, K256). These change results: the 20-unit Green Deal pair of the fix commit measures them.
+  recipe tables, K256). On the 20-unit Green Deal pair the three together move the Green Deal's results by at most
+  8.5e-7 relative and the baseline's by 8.7e-6, but for two feed cells (PT180000's poultry FENE 8.8%, AT330000's FROO
+  dual 1.2e-4).
+- **K253: the GL food demand of the base year (4 December 2026):** a base-year run's market takes the base year's
+  elasticity file's GL terms on CAPRI's ex-post point (DATA_CAL "BAS"), the commitments re-fitted at the start as
+  CAPRI's ex-post simulation does (gl_demand_*_2017.csv, tools/build/build_gl_demand.py --year 2017); the 2030 files
+  moved to the baseline's folder as gl_demand_*_2030.csv, byte-identical. The 2030 runs are unchanged.
 - **K225: the cattle split columns calibrated as CAPRI's member activities (29 November 2026):** the regional NLP's
   calibration held the split columns as activities only with the members' rations; elsewhere (the form without them,
   and Finland's calves in the default) they were free in the least-squares fit and set the fodders' base multipliers

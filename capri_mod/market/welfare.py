@@ -27,7 +27,7 @@ functions. Each component is the exact integral of the function the market solve
   - a linear (NQ) function with a symmetric Hessian: integral = sum_i (q0_i + dq_i / 2) dp_i, the value CAPRI's
     good-by-good sum gives for a quadratic profit function (independent of the order);
   - the GL money metric: CAPRI's good-by-good sequence (it depends on the order: the goods in CAPRI's order,
-    gl_demand_goods.csv);
+    gl_demand_goods_<year>.csv);
   - the constant-elasticity non-EU feed demand with cross-price terms: good by good in the model's commodity order
     (its integral depends on the order, as CAPRI's GL money metric does).
 

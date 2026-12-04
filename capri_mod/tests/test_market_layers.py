@@ -27,8 +27,8 @@ def test_missing_input_names_its_builder(tmp_path):
     from capri_mod.market.inputs import MarketInputs
     inp = MarketInputs(tmp_path, "2017")
     with pytest.raises(FileNotFoundError, match="build_gl_demand.py"):
-        inp.csv("gl_demand_goods.csv")
-    assert inp.csv("gl_demand_goods.csv", required=False) is None
+        inp.csv("gl_demand_goods_2030.csv")
+    assert inp.csv("gl_demand_goods_2030.csv", required=False) is None
     assert inp.path("rms_to_rm.csv", "codes") == tmp_path / "codes" / "rms_to_rm.csv"
 
 

@@ -45,6 +45,7 @@ SIM_YEAR_INPUTS = (
     "market/bilateral_trq_global_{SIMY}.csv", "market/biofuel_feedstock_{SIMY}.csv",
     "market/biofuel_market_{SIMY}.csv", "market/biofuel_use_share_{SIMY}.csv", "market/border_measures_{SIMY}.csv",
     "market/border_pairs_{SIMY}.csv", "market/crushing_parameters_{SIMY}.csv", "market/eu_ms_balance_{SIMY}.csv",
+    "market/gl_demand_b_{SIMY}.csv", "market/gl_demand_goods_{SIMY}.csv", "market/gl_demand_regions_{SIMY}.csv",
     "market/market_prod_grof_{SIMY}.csv", "market/raw_milk_prices_{SIMY}.csv", "market/rmssup_prod_trd_{SIMY}.csv",
     "market/supply_elas_eu_{SIMY}.csv", "market/supply_elas_region_{SIMY}.csv", "market/welfare_base_{SIMY}.csv",
     # policy
@@ -91,6 +92,9 @@ BASE_RUN_INPUTS = (
     # the base year's, the 1717 copy)
     "market/supply_elas_eu_{SIMY}.csv", "market/supply_elas_region_{SIMY}.csv",
     "supply/capri_supply_elas_market_{SIMY}.csv",
+    # the GL food demand of the year's elasticity file on the year's point (K253; the base year's: the ex-post point,
+    # Data_CAL "BAS", its commitments re-fitted at the run's start as CAPRI's ex-post simulation does)
+    "market/gl_demand_b_{SIMY}.csv", "market/gl_demand_goods_{SIMY}.csv", "market/gl_demand_regions_{SIMY}.csv",
     "environment/crop_nut_need_mult_fact_{SIMY}.csv", "environment/manure_pool_market_{SIMY}.csv",
     "environment/manure_pool_calibration_{SIMY}.csv", "environment/fertiliser_substitution_{SIMY}.csv",
     "environment/fert_dist_priors_{SIMY}.csv", "environment/fert_dist_crop_groups_{SIMY}.csv",
@@ -151,7 +155,6 @@ BASE_FOLDER_OF_THE_YEAR = (
     "market/feed_bulks_eu.csv", "market/feed_bulks_eu_share.csv", "market/feed_bulks_grof.csv",
     "market/feed_bulks_noneu.csv", "market/feed_byproducts.csv", "market/feed_demand_nonEU.csv",
     "market/feed_demand_nonEU_capri_regions.csv", "market/feed_demand_nonEU_elasticities.csv",
-    "market/gl_demand_b.csv", "market/gl_demand_goods.csv", "market/gl_demand_regions.csv",
     "market/luc_market_classes.csv", "market/luc_market_priors.csv", "market/luc_market_shares.csv",
     "market/noneu_feed_base.csv", "market/noneu_feed_conv.csv", "market/noneu_feed_energy.csv",
     "market/noneu_feed_nq.csv", "market/noneu_feed_totals.csv", "market/noneu_land_market.csv",

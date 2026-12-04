@@ -2541,63 +2541,48 @@
    },
    "catalogue_note": "Feed-weighted p_ElasFeed per trade region, product and price; converted from JSON on 31 October 2026 (capri_mod/data/nested_tables.py), the same values. (not re-checked)"
   },
-  "capri_data/2017/market/gl_demand_b.csv": {
-   "description": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model (October 2026). (tools/build/build_gl_demand.py)",
+  "capri_data/2017/market/gl_demand_b_2017.csv": {
+   "description": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model: the b terms p_pbGL (upper triangle) of the base year's elasticity file (elas_2_1717defaulta at CAL, the copy of CAPRI's last baseline calibration) on CAPRI's ex-post point, Data_CAL at BAS (arm/load_cal.gms); the commitments do not reproduce the point's human consumption (max_rel_err 1.3 to 74) and are re-fitted at the run's start, as CAPRI's ex-post simulation does (arm/recalibrate_commitments.gms) (tools/build/build_gl_demand.py --year 2017; KNOWN_ISSUES K253)",
    "kind": "calibrated",
-   "vintage": "2030 calibration point",
+   "vintage": "2017 ex-post point (Data_CAL BAS; the 1717 elasticity file's GL terms)",
    "domain": "market",
    "status": "live",
-   "rows": 73588,
+   "rows": 73156,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/market/demand.py",
-    "capri_mod/market/inputs.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_gl_demand"
+    "builder": "build_gl_demand:year_2017"
    },
    "catalogue_note": "GL food demand b parameters (upper triangle) per behavioural region (not re-checked)"
   },
-  "capri_data/2017/market/gl_demand_goods.csv": {
-   "description": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model (October 2026). (tools/build/build_gl_demand.py)",
+  "capri_data/2017/market/gl_demand_goods_2017.csv": {
+   "description": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model: the commitments p_pdGL and the calibration point (CPRI, HCON, the uses, ARM1P) of the base year's elasticity file (elas_2_1717defaulta at CAL, the copy of CAPRI's last baseline calibration) on CAPRI's ex-post point, Data_CAL at BAS (arm/load_cal.gms); the commitments do not reproduce the point's human consumption (max_rel_err 1.3 to 74) and are re-fitted at the run's start, as CAPRI's ex-post simulation does (arm/recalibrate_commitments.gms) (tools/build/build_gl_demand.py --year 2017; KNOWN_ISSUES K253)",
    "kind": "coefficients",
-   "vintage": "2030 calibration point",
+   "vintage": "2017 ex-post point (Data_CAL BAS; the 1717 elasticity file's GL terms)",
    "domain": "market",
    "status": "live",
    "rows": 3685,
    "columns": 9,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/market/demand.py",
-    "capri_mod/market/inputs.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_gl_demand"
+    "builder": "build_gl_demand:year_2017"
    },
    "catalogue_note": "GL food demand commitments and calibration point per behavioural region (tools/build/build_gl_demand.py) (not re-checked)"
   },
-  "capri_data/2017/market/gl_demand_regions.csv": {
-   "description": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model (October 2026). (tools/build/build_gl_demand.py)",
+  "capri_data/2017/market/gl_demand_regions_2017.csv": {
+   "description": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model: income per head, inhabitants and the reproduction of CAPRI's human consumption with the file's commitments at the point of the base year's elasticity file (elas_2_1717defaulta at CAL, the copy of CAPRI's last baseline calibration) on CAPRI's ex-post point, Data_CAL at BAS (arm/load_cal.gms); the commitments do not reproduce the point's human consumption (max_rel_err 1.3 to 74) and are re-fitted at the run's start, as CAPRI's ex-post simulation does (arm/recalibrate_commitments.gms) (tools/build/build_gl_demand.py --year 2017; KNOWN_ISSUES K253)",
    "kind": "coefficients",
-   "vintage": "2030 calibration point",
+   "vintage": "2017 ex-post point (Data_CAL BAS; the 1717 elasticity file's GL terms)",
    "domain": "market",
    "status": "live",
    "rows": 80,
    "columns": 5,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/market/demand.py",
-    "capri_mod/market/inputs.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_gl_demand"
+    "builder": "build_gl_demand:year_2017"
    },
    "catalogue_note": "income per head, inhabitants and the reproduction check of each behavioural region (not re-checked)"
   },
@@ -5824,6 +5809,51 @@
     "builder": "build_eu_ms_balance:"
    },
    "catalogue_note": "splits EU-level market data without member-state detail between the EU trade blocks (tools/build/build_eu_ms_balance.py); EU totals stay those of their own sources (2030 Green Deal reference) (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_b_2030.csv": {
+   "description": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model: the b terms p_pbGL (upper triangle) of CAPRI's 2030 calibration (elas_2_1730defaulta and data_market_1730defaulta at CAL; in capri_data/2017/market without the year until 4 December 2026) (tools/build/build_gl_demand.py --year 2030; KNOWN_ISSUES K253)",
+   "kind": "calibrated",
+   "vintage": "2030 calibration point",
+   "domain": "market",
+   "status": "live",
+   "rows": 73588,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_gl_demand:"
+   },
+   "catalogue_note": "GL food demand b parameters (upper triangle) per behavioural region (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_goods_2030.csv": {
+   "description": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model: the commitments p_pdGL and the calibration point (CPRI, HCON, the uses, ARM1P) of CAPRI's 2030 calibration (elas_2_1730defaulta and data_market_1730defaulta at CAL; in capri_data/2017/market without the year until 4 December 2026) (tools/build/build_gl_demand.py --year 2030; KNOWN_ISSUES K253)",
+   "kind": "coefficients",
+   "vintage": "2030 calibration point",
+   "domain": "market",
+   "status": "live",
+   "rows": 3685,
+   "columns": 9,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_gl_demand:"
+   },
+   "catalogue_note": "GL food demand commitments and calibration point per behavioural region (tools/build/build_gl_demand.py) (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_regions_2030.csv": {
+   "description": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model: income per head, inhabitants and the reproduction of CAPRI's human consumption with the file's commitments at the point of CAPRI's 2030 calibration (elas_2_1730defaulta and data_market_1730defaulta at CAL; in capri_data/2017/market without the year until 4 December 2026) (tools/build/build_gl_demand.py --year 2030; KNOWN_ISSUES K253)",
+   "kind": "coefficients",
+   "vintage": "2030 calibration point",
+   "domain": "market",
+   "status": "live",
+   "rows": 80,
+   "columns": 5,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_gl_demand:"
+   },
+   "catalogue_note": "income per head, inhabitants and the reproduction check of each behavioural region (not re-checked)"
   },
   "capri_data/baselines/capri_greendeal_ref/1730/market/market_prod_grof_2030.csv": {
    "description": "CAPRI's marketed over gross production at the 2030 calibration point per country with supply models and market product (grofNEprod; arm/simu_calibration_to_supply.gms l. 219-247; tools/build/build_market_prod_grof_2030.py)",

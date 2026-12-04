@@ -263,6 +263,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_fert_dist_priors", ["--year", "2017"], []),
     ("build_fert_options_jul15", [], []),
     ("build_gl_demand", [], [EXPORTS / "elas_2_1730defaulta.csv"]),
+    ("build_gl_demand", ["--year", "2017"], [EXPORTS / "elas_2_1717defaulta.csv"]),   # the ex-post point (K253)
     ("build_irrigation_2017", [], []),
     ("build_straw_balance_2030", [], []),
     ("build_crop_residue_use_2030", [], []),

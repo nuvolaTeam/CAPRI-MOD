@@ -589,20 +589,20 @@ INSERT INTO value_units VALUES
   ('mkt_feed_byproducts', 'weight', NULL, 'open', 'feed_byproducts.weight: unit to be established'),
   ('mkt_feed_byproducts', 'prod0_kt', NULL, 'open', 'feed_byproducts.prod0_kt: unit to be established');
 
--- file: capri_data/2017/market/gl_demand_b.csv
-CREATE TABLE mkt_gl_demand_b (
+-- file: capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_b_2030.csv
+CREATE TABLE mkt_gl_demand_b_2030 (
     rms VARCHAR NOT NULL,
     i VARCHAR NOT NULL,
     j VARCHAR NOT NULL,
     b DOUBLE NOT NULL,
     PRIMARY KEY (rms, i, j)
 );
-COMMENT ON TABLE mkt_gl_demand_b IS 'CAPRI''s food demand system (Generalised Leontief) per behavioural region, for the market model (October 2026). (tools/build/build_gl_demand.py)';
+COMMENT ON TABLE mkt_gl_demand_b_2030 IS 'CAPRI''s food demand system (Generalised Leontief) per behavioural region, for the market model: the b terms p_pbGL (upper triangle) of CAPRI''s 2030 calibration (elas_2_1730defaulta and data_market_1730defaulta at CAL; in capri_data/2017/market without the year until 4 December 2026) (tools/build/build_gl_demand.py --year 2030; KNOWN_ISSUES K253)';
 INSERT INTO value_units VALUES
-  ('mkt_gl_demand_b', 'b', NULL, 'open', 'gl_demand_b.b: unit to be established');
+  ('mkt_gl_demand_b_2030', 'b', NULL, 'open', 'gl_demand_b_2030.b: unit to be established');
 
--- file: capri_data/2017/market/gl_demand_goods.csv
-CREATE TABLE mkt_gl_demand_goods (
+-- file: capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_goods_2030.csv
+CREATE TABLE mkt_gl_demand_goods_2030 (
     rms VARCHAR NOT NULL,
     model_region VARCHAR NOT NULL,
     good VARCHAR NOT NULL,
@@ -613,16 +613,16 @@ CREATE TABLE mkt_gl_demand_goods (
     use DOUBLE NOT NULL,
     arm1p DOUBLE NOT NULL
 );
-COMMENT ON TABLE mkt_gl_demand_goods IS 'CAPRI''s food demand system (Generalised Leontief) per behavioural region, for the market model (October 2026). (tools/build/build_gl_demand.py)';
+COMMENT ON TABLE mkt_gl_demand_goods_2030 IS 'CAPRI''s food demand system (Generalised Leontief) per behavioural region, for the market model: the commitments p_pdGL and the calibration point (CPRI, HCON, the uses, ARM1P) of CAPRI''s 2030 calibration (elas_2_1730defaulta and data_market_1730defaulta at CAL; in capri_data/2017/market without the year until 4 December 2026) (tools/build/build_gl_demand.py --year 2030; KNOWN_ISSUES K253)';
 INSERT INTO value_units VALUES
-  ('mkt_gl_demand_goods', 'd', NULL, 'open', 'gl_demand_goods.d: unit to be established'),
-  ('mkt_gl_demand_goods', 'cpri', NULL, 'open', 'gl_demand_goods.cpri: unit to be established'),
-  ('mkt_gl_demand_goods', 'hcon', NULL, 'open', 'gl_demand_goods.hcon: unit to be established'),
-  ('mkt_gl_demand_goods', 'use', NULL, 'open', 'gl_demand_goods.use: unit to be established'),
-  ('mkt_gl_demand_goods', 'arm1p', NULL, 'open', 'gl_demand_goods.arm1p: unit to be established');
+  ('mkt_gl_demand_goods_2030', 'd', NULL, 'open', 'gl_demand_goods_2030.d: unit to be established'),
+  ('mkt_gl_demand_goods_2030', 'cpri', NULL, 'open', 'gl_demand_goods_2030.cpri: unit to be established'),
+  ('mkt_gl_demand_goods_2030', 'hcon', NULL, 'open', 'gl_demand_goods_2030.hcon: unit to be established'),
+  ('mkt_gl_demand_goods_2030', 'use', NULL, 'open', 'gl_demand_goods_2030.use: unit to be established'),
+  ('mkt_gl_demand_goods_2030', 'arm1p', NULL, 'open', 'gl_demand_goods_2030.arm1p: unit to be established');
 
--- file: capri_data/2017/market/gl_demand_regions.csv
-CREATE TABLE mkt_gl_demand_regions (
+-- file: capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_regions_2030.csv
+CREATE TABLE mkt_gl_demand_regions_2030 (
     rms VARCHAR NOT NULL,
     model_region VARCHAR NOT NULL,
     Y DOUBLE NOT NULL,
@@ -630,11 +630,58 @@ CREATE TABLE mkt_gl_demand_regions (
     max_rel_err DOUBLE NOT NULL,
     PRIMARY KEY (rms, model_region)
 );
-COMMENT ON TABLE mkt_gl_demand_regions IS 'CAPRI''s food demand system (Generalised Leontief) per behavioural region, for the market model (October 2026). (tools/build/build_gl_demand.py)';
+COMMENT ON TABLE mkt_gl_demand_regions_2030 IS 'CAPRI''s food demand system (Generalised Leontief) per behavioural region, for the market model: income per head, inhabitants and the reproduction of CAPRI''s human consumption with the file''s commitments at the point of CAPRI''s 2030 calibration (elas_2_1730defaulta and data_market_1730defaulta at CAL; in capri_data/2017/market without the year until 4 December 2026) (tools/build/build_gl_demand.py --year 2030; KNOWN_ISSUES K253)';
 INSERT INTO value_units VALUES
-  ('mkt_gl_demand_regions', 'Y', NULL, 'open', 'gl_demand_regions.Y: unit to be established'),
-  ('mkt_gl_demand_regions', 'inha', NULL, 'open', 'gl_demand_regions.inha: unit to be established'),
-  ('mkt_gl_demand_regions', 'max_rel_err', NULL, 'open', 'gl_demand_regions.max_rel_err: unit to be established');
+  ('mkt_gl_demand_regions_2030', 'Y', NULL, 'open', 'gl_demand_regions_2030.Y: unit to be established'),
+  ('mkt_gl_demand_regions_2030', 'inha', NULL, 'open', 'gl_demand_regions_2030.inha: unit to be established'),
+  ('mkt_gl_demand_regions_2030', 'max_rel_err', NULL, 'open', 'gl_demand_regions_2030.max_rel_err: unit to be established');
+
+-- file: capri_data/2017/market/gl_demand_b_2017.csv
+CREATE TABLE mkt_gl_demand_b_2017 (
+    rms VARCHAR NOT NULL,
+    i VARCHAR NOT NULL,
+    j VARCHAR NOT NULL,
+    b DOUBLE NOT NULL,
+    PRIMARY KEY (rms, i, j)
+);
+COMMENT ON TABLE mkt_gl_demand_b_2017 IS 'CAPRI''s food demand system (Generalised Leontief) per behavioural region, for the market model: the b terms p_pbGL (upper triangle) of the base year''s elasticity file (elas_2_1717defaulta at CAL, the copy of CAPRI''s last baseline calibration) on CAPRI''s ex-post point, Data_CAL at BAS (arm/load_cal.gms); the commitments do not reproduce the point''s human consumption (max_rel_err 1.3 to 74) and are re-fitted at the run''s start, as CAPRI''s ex-post simulation does (arm/recalibrate_commitments.gms) (tools/build/build_gl_demand.py --year 2017; KNOWN_ISSUES K253)';
+INSERT INTO value_units VALUES
+  ('mkt_gl_demand_b_2017', 'b', NULL, 'open', 'gl_demand_b_2017.b: unit to be established');
+
+-- file: capri_data/2017/market/gl_demand_goods_2017.csv
+CREATE TABLE mkt_gl_demand_goods_2017 (
+    rms VARCHAR NOT NULL,
+    model_region VARCHAR NOT NULL,
+    good VARCHAR NOT NULL,
+    model_commodity VARCHAR,
+    d DOUBLE NOT NULL,
+    cpri DOUBLE NOT NULL,
+    hcon DOUBLE NOT NULL,
+    use DOUBLE NOT NULL,
+    arm1p DOUBLE NOT NULL
+);
+COMMENT ON TABLE mkt_gl_demand_goods_2017 IS 'CAPRI''s food demand system (Generalised Leontief) per behavioural region, for the market model: the commitments p_pdGL and the calibration point (CPRI, HCON, the uses, ARM1P) of the base year''s elasticity file (elas_2_1717defaulta at CAL, the copy of CAPRI''s last baseline calibration) on CAPRI''s ex-post point, Data_CAL at BAS (arm/load_cal.gms); the commitments do not reproduce the point''s human consumption (max_rel_err 1.3 to 74) and are re-fitted at the run''s start, as CAPRI''s ex-post simulation does (arm/recalibrate_commitments.gms) (tools/build/build_gl_demand.py --year 2017; KNOWN_ISSUES K253)';
+INSERT INTO value_units VALUES
+  ('mkt_gl_demand_goods_2017', 'd', NULL, 'open', 'gl_demand_goods_2017.d: unit to be established'),
+  ('mkt_gl_demand_goods_2017', 'cpri', NULL, 'open', 'gl_demand_goods_2017.cpri: unit to be established'),
+  ('mkt_gl_demand_goods_2017', 'hcon', NULL, 'open', 'gl_demand_goods_2017.hcon: unit to be established'),
+  ('mkt_gl_demand_goods_2017', 'use', NULL, 'open', 'gl_demand_goods_2017.use: unit to be established'),
+  ('mkt_gl_demand_goods_2017', 'arm1p', NULL, 'open', 'gl_demand_goods_2017.arm1p: unit to be established');
+
+-- file: capri_data/2017/market/gl_demand_regions_2017.csv
+CREATE TABLE mkt_gl_demand_regions_2017 (
+    rms VARCHAR NOT NULL,
+    model_region VARCHAR NOT NULL,
+    Y DOUBLE NOT NULL,
+    inha DOUBLE NOT NULL,
+    max_rel_err DOUBLE NOT NULL,
+    PRIMARY KEY (rms, model_region)
+);
+COMMENT ON TABLE mkt_gl_demand_regions_2017 IS 'CAPRI''s food demand system (Generalised Leontief) per behavioural region, for the market model: income per head, inhabitants and the reproduction of CAPRI''s human consumption with the file''s commitments at the point of the base year''s elasticity file (elas_2_1717defaulta at CAL, the copy of CAPRI''s last baseline calibration) on CAPRI''s ex-post point, Data_CAL at BAS (arm/load_cal.gms); the commitments do not reproduce the point''s human consumption (max_rel_err 1.3 to 74) and are re-fitted at the run''s start, as CAPRI''s ex-post simulation does (arm/recalibrate_commitments.gms) (tools/build/build_gl_demand.py --year 2017; KNOWN_ISSUES K253)';
+INSERT INTO value_units VALUES
+  ('mkt_gl_demand_regions_2017', 'Y', NULL, 'open', 'gl_demand_regions_2017.Y: unit to be established'),
+  ('mkt_gl_demand_regions_2017', 'inha', NULL, 'open', 'gl_demand_regions_2017.inha: unit to be established'),
+  ('mkt_gl_demand_regions_2017', 'max_rel_err', NULL, 'open', 'gl_demand_regions_2017.max_rel_err: unit to be established');
 
 -- file: capri_data/2017/market/processing_nq_base.csv
 CREATE TABLE mkt_processing_nq_base (

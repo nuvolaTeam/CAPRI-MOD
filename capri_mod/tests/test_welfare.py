@@ -6,12 +6,14 @@ import pandas as pd
 import pytest
 
 DATA = Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "market"
+#: the 2030 run's market inputs (the GL demand of CAPRI's 2030 calibration, KNOWN_ISSUES K253)
+DATA30 = Path(__file__).resolve().parents[2] / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market"
 
 
 def _gl_entry(rms="DE000000"):
-    g = pd.read_csv(DATA / "gl_demand_goods.csv", keep_default_na=False, na_values=[""])
-    bb = pd.read_csv(DATA / "gl_demand_b.csv")
-    rg = pd.read_csv(DATA / "gl_demand_regions.csv").set_index("rms")
+    g = pd.read_csv(DATA30 / "gl_demand_goods_2030.csv", keep_default_na=False, na_values=[""])
+    bb = pd.read_csv(DATA30 / "gl_demand_b_2030.csv")
+    rg = pd.read_csv(DATA30 / "gl_demand_regions_2030.csv").set_index("rms")
     gg = g[g.rms == rms]
     names = list(gg.good)
     idx = {n: k for k, n in enumerate(names)}
@@ -123,7 +125,7 @@ def test_market_welfare_at_base_and_after_a_supply_shock():
     from capri_mod.tests._sources import read_source
     ref = read_source(Path(__file__).resolve().parents[2] / "capri_data" / "sources" / "raw" / "capri" / "results" / "ref2030_welfare.parquet")
     ref = ref[(ref["col"].str.upper() == "CSSP") & (ref["row"].str.upper() == "INCE")].set_index("region")["value"]
-    gl = pd.read_csv(Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "market" / "gl_demand_goods.csv")
+    gl = pd.read_csv(DATA30 / "gl_demand_goods_2030.csv")
     eu_rms = sorted(set(gl.loc[gl.model_region == "EU27", "rms"]))
     assert abs(weu(w0, "CSSP") - float(ref.reindex(eu_rms).sum())) < 1e-6 * weu(w0, "CSSP")
     exo1 = exo.copy()
