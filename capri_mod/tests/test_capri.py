@@ -6022,8 +6022,39 @@ def test_activity_bounds_sum_capris_per_technology_bounds(data):
 
 
 def floor_uaa(m):
-    """The UAA the landscape floor is sized on (the region's four land types)."""
-    return sum(m._land_of(t) for t in ("ARABLE", "PERMANENT", "GRASSLAND", "FALLOW"))
+    """The UAA the landscape floor is sized on: CAPRI's p_baselineDataout UAAR, the land types without slack (ARAC,
+    GRAS, FRUN) at the land market's base areas, else the crops' base areas (KNOWN_ISSUES K258)."""
+    from capri_mod.data.definitions import CROPS
+    lb = (getattr(m.data, "land_market", None) or {}).get("base_kha") or {}
+    if any(t in lb for t in ("ARAC", "GRAS", "FRUN")):
+        return sum(float(lb[t]) for t in ("ARAC", "GRAS", "FRUN") if t in lb)
+    return sum(float(m._base_levels().get(a, 0.0)) for a in CROPS)
+
+
+def test_landscape_floor_is_sized_on_the_baselines_uaar(data):
+    """CAPRI sizes the Green Deal's fallow floor on its baseline's UAAR (pol_input/greendeal/landscape.gms l. 54-57,
+    p_baselineDataout(ru,"","UAAR","LEVL",simy)): here the land types without slack at the land market's base, CAPRI's
+    UAAR at the calibration point, not the region's land data (land_availability.csv), which differ from it (KNOWN_ISSUES
+    K258: 3-4% lower in BG010000 and AT120000 at 2030)."""
+    from capri_mod.supply.supply_module import SupplyModule
+    from capri_mod.supply.equations.greendeal.landscape import DATA_FALL_FLOOR
+    from capri_mod.utils.utils import calibrate_supply_elasticities
+
+    sm = SupplyModule(data, calibrate_supply_elasticities(data["areas"]))
+    sm.run(price_signals=None, regions=["BG010000"])
+    m = sm._models["BG010000"]
+    _, b, _, _ = m._build_constraints(set_aside_requirement=0.08)
+    floor = -b[list(m.ev.row_labels).index("landscape_floor")]
+    lb = m.data.land_market["base_kha"]
+    uaar = sum(float(lb[t]) for t in ("ARAC", "GRAS", "FRUN"))
+    seta0 = sum(float(m._base_levels().get(a, 0.0)) for a in ("VSET", "FALL"))
+    pp = float(m.data.landscape_target_pp)
+    assert abs(floor - DATA_FALL_FLOOR(0.08, pp, uaar, seta0)) < 1e-9
+    # at the base year the region's land data equal CAPRI's UAAR; the 2030 projection of the land data moves them away
+    # from it (BG010000: 1030.8 against 1072.8 kha) and the floor stays on the UAAR
+    m.data.land = m.data.land * 0.96
+    _, b2, _, _ = m._build_constraints(set_aside_requirement=0.08)
+    assert abs(-b2[list(m.ev.row_labels).index("landscape_floor")] - floor) < 1e-9
 
 
 def test_green_deal_targets_follow_capris_geo_to_ms_maps(data):

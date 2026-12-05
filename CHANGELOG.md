@@ -798,6 +798,10 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   the same CAPREG 2017 costs per ha, the yield-dependent parts at CAPRI's yield growth of the year (2030: 2017 -> 2030,
   median 1.07; 2017: 1, as define_inputs.gms at the base year). The 2030 file moved to the baseline's year folder
   (byte-identical); the supply reads the run's year. 27 base-folder files left.
+- **K258 fixed (5 December 2026):** the Green Deal's landscape floor and the fallow's bound under it are sized on
+  the baseline's UAAR as CAPRI's (p_baselineDataout; here the land types ARAC + GRAS + FRUN at the land market's base),
+  not on the region's projected land data (3-4% lower in BG010000 and AT120000 at 2030; the floor below CAPRI's in 57
+  regions, by 37 kha). capri_mod/supply/equations/greendeal/landscape.py p_baselineDataout_UAAR.
 - **K257 fixed (5 December 2026):** a region whose reported solve has no cattle member herds (a projected year's first
   solve: the split columns wait for its duals) is no longer left out of the environmental table; the manure CH4's
   member factors apply only where the solution has the members' herds (capri_mod/environmental/member_emissions.py).

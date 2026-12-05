@@ -36,6 +36,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 
 | # | Issue | Status |
 |---|---|---|
+| [K258](#k258) | The Green Deal's landscape floor (pol_input/greendeal/landscape.gms: lndscpTarg/10 x p_setAsideTarget x UAAR + SETF) and the fallow's bound under it were sized on the region's land data (land_availability.csv's four land types, projected to 2030) where CAPRI takes its baseline's UAAR (p_baselineDataout): 3-4% lower in BG010000 and AT120000, so the floor bound below CAPRI's in the regions where it binds (the set-aside and idled histosols 37 kha below CAPRI's floors in 57 regions, ckpt15r) | fixed (local, 5 December 2026): the floor's UAAR is the land types without slack at the land market's base (CAPRI's UAAR at the calibration point, within 1e-11 kha in all 236 regions at 2030), else the crops' base areas |
 | [K257](#k257) | A region's environmental indicators failed where its reported solve had no cattle member herds (a projected year's first solve, whose split columns wait for its duals): the manure CH4's member factors looked up the animal itself in the members' profile (KeyError 'DCOW'), and the region was left out of the environmental table (IT200000 and ES410000 in one-loop 2030 test runs) | fixed (local, 5 December 2026): the members' factors only where the solution has the members' herds; an animal reported as itself keeps its own factor |
 | [K256](#k256) | Three builders did not reproduce their committed files (the builder audit of 4 December 2026): winter_cover_share.csv lacked the 250 NECR rows of build_cover_crops, pmp_capri_2030.csv and pmp_recipe_2030.csv the 119 NECR rows of build_pmp_capri_2030, and the recipe tables recipe_2017/2030_quad_techn differed from build_pmp_recipe's output in 872 cells | fixed (local, 4 December 2026): the five files rebuilt with their builders (the common rows of the PMP tables within 8.8e-11; pmp_recipe_2017.csv unchanged); the effect on the 20-unit Green Deal pair: the Green Deal within 8.5e-7 relative, the baseline within 8.7e-6 but two feed cells (PT180000's poultry FENE 8.8%, AT330000's FROO dual 1.2e-4) |
 | [K255](#k255) | The market supply elasticities named 1717 (CAPRI's copy of its last baseline calibration, the 2050 one on the project lead's installation) were read by the 2030 runs, where CAPRI's 2030 simulation reads elas_2_1730 | fixed (local, 4 December 2026): each run reads the elasticities of its year (sim_name): capri_supply_elas_market_<year>.csv, supply_elas_eu_<year>.csv, supply_elas_region_<year>.csv; the 2030 ones built from elas_2_1730defaulta on the raw set, the 2017 ones first byte-identical under the year's name, then (the project lead's choice (b), 22:22) from the 2030 calibration too (K253); the EU medians of 2030 differ from 2017's by 0.23% at the median, 3.3% at most (milk); the effect on the 20-unit Green Deal pair: the Green Deal within 8.5e-7 relative, the baseline within 8.7e-6 but two feed cells (PT180000's poultry FENE 8.8%, AT330000's FROO dual 1.2e-4) |
@@ -4787,6 +4788,38 @@ pesticide_items.py).
 
 Tests: capri_mod/tests/test_pesti_supply.py (the loader's codes; the mean technology in the spec),
 capri_mod/tests/test_pesticide_income.py (PLAP out of a crop without module terms).
+
+<a id="k258"></a>
+### K258: the landscape floor sized on the region's land data, not on the baseline's UAAR (found and fixed 5 December 2026)
+
+Found in the Green Deal land check (KB plans/validation/GD_GAP_INVESTIGATION_2026-12-05.md section 12): in ckpt15r the
+set-aside (VSET, FALL) and the idled histosols add up to less than CAPRI's FALL.FLOOR in 57 regions, by 37 kha in all,
+all of them where the model's floor binds (BG010000 99.0 kha against CAPRI's 101.5, AT120000 98.2 against 100.1,
+FR530000 155.9 against 157.1). A probe of the floor's inputs (check_supply_gd.py with a hook on _build_constraints,
+BG010000 and AT120000) gave the cause: CAPRI sizes the floor on its baseline run's UAAR,
+
+    data(ru,"FALL","FLOOR","%simy%") $ p_baselineDataout(ru,"","UAAR","LEVL","%simy%")
+      = %lndscpTarg%/10*p_setAsideTarget(ru) * p_baselineDataout(ru,"","UAAR","LEVL","%simy%")
+        + p_baselineDataout(ru,"","SETF","LEVL","%simy%");
+
+(pol_input/greendeal/landscape.gms l. 54-57; p_baselineDataout is the baseline's DATAOUT, greendeal_scenarios.gms
+l. 120-123), the model on the region's land data: ARABLE + PERMANENT + GRASSLAND + FALLOW of land_availability.csv,
+which at the base year equal CAPRI's 2017 UAAR but at 2030 are projected by the reference's trajectory factors (capri_mod/
+projection/projection_module.py) and no longer match CAPRI's 2030 UAAR: BG010000 1030.8 against 1072.8 kha, AT120000
+837.3 against 866.1. The member states' missing shares (p_setAsideTarget) and SETF were CAPRI's.
+
+- **Effect:** a floor lower than CAPRI's where the land data fall below the UAAR (higher where above), in the Green Deal
+  runs; with the floor binding, less fallow and idled histosol (EU in ckpt15r: VSET -88, FALL -66 kha against CAPRI;
+  not all of it from this). The fallow's upper bound under the floor (0.5 x UAAR per technology) was on the same land
+  data (generous, not binding).
+- **Fix (5 December 2026, local):** capri_mod/supply/equations/greendeal/landscape.py p_baselineDataout_UAAR: the land
+  types without slack (ARAC, GRAS, FRUN, whose sum is CAPRI's UAAR) at the land market's base areas, the calibration
+  point the baseline reproduces (equal to CAPRI's 2030 UAAR within 1e-11 kha in all 236 regions; the model's own 2030
+  baseline reproduces them but in NL410000, 5.2 kha, and four Turkish regions, 1.1-1.6 kha); a region without
+  land-market data takes its crops' base areas. The floor and the fallow's bound use it (constraints.py). Departure kept:
+  the base for the baseline's result; CAPRI's fallow bound takes the solve's current UAAR. Test:
+  test_landscape_floor_is_sized_on_the_baselines_uaar.
+- **Status:** fixed (local, 5 December 2026); its effect on the Green Deal pair to be measured in the next cloud run.
 
 <a id="k257"></a>
 ### K257: a region's environmental indicators failed where its solve had no member herds (found and fixed 5 December 2026)
