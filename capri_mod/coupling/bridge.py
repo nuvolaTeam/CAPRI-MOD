@@ -88,7 +88,7 @@ class BridgeBlock:
         # wheat: CAPRI's market product is wheat (WHEA = soft + durum); durum's price follows it
         if "SWHE" in market_supply.columns:
             market_supply["SWHE"] = sum(own(a) for a in ("SWHE", "DWHE") if a in has)
-        # olives and paddy rice reach the market as CAPRI's olive oil and milled rice (processing_yields.csv)
+        # olives and paddy rice reach the market as CAPRI's olive oil and milled rice (processing_yields_<year>.csv)
         for act, mc in (("OLIV", "OLIV"), ("PARI", "PARI")):
             if act in has and mc in market_supply.columns:
                 market_supply[mc] = own(act) * pd.Series(
@@ -158,7 +158,7 @@ class BridgeBlock:
         CAPRI's marketed over gross production at the calibration point, per country (arm/simu_calibration_to_supply.gms
         l. 219-247; market_prod_grof_2030.csv, tools/build/build_market_prod_grof_2030.py): seed use and losses follow
         production and never reach the market. Olive oil and milled rice from the olive and paddy harvest at CAPRI's
-        ratio (instead of processing_yields.csv's), raw milk in proportion to cow and sheep and goat milk. A product a
+        ratio (instead of processing_yields_<year>.csv's), raw milk in proportion to cow and sheep and goat milk. A product a
         country produces where CAPRI has no marketed production at the calibration point is not marketed, as in
         CAPRI (its prod(XX, step) is defined only where prod and grof at "trd" are); the quantities so left out are
         kept in ev.unmarketed_supply."""
@@ -172,7 +172,7 @@ class BridgeBlock:
             tab = {(r["capri_ms"], r["product"]): float(r["ratio"]) for _, r in t.iterrows()}
             self.par.prod_grof_cache = tab
         out = market_supply.copy()
-        raw = {"OLIV": "OLIV", "PARI": "PARI"}           # the harvest the bridge converted with processing_yields.csv
+        raw = {"OLIV": "OLIV", "PARI": "PARI"}           # the harvest converted with processing_yields_<year>.csv
         left = {}
         for mc in out.columns:
             x = COMMODITY_CAPRI_CODE.get(mc, mc)
@@ -272,13 +272,13 @@ class BridgeBlock:
 
     def _processing_yield(self, region: str, raw: str) -> float:
         """CAPRI's olive oil per tonne of olives (member state) and milled rice per tonne of paddy (EU),
-        2030 reference (processing_yields.csv)."""
+        CAPRI's market at the run's year (processing_yields_<year>.csv)."""
         tab = getattr(self.par, "proc_yield_cache", None)
         if tab is None:
             from pathlib import Path
             from capri_mod.data.loaders import resolve_data_file
             base = Path(getattr(self, "data_dir", None) or Path(__file__).resolve().parents[2] / "capri_data")
-            f = resolve_data_file(base, "processing_yields.csv")
+            f = resolve_data_file(base, _sim_name("processing_yields_{SIMY}.csv"))   # the run's year (K253)
             py = read_input(f)
             tab = {(r["ms"], r["raw"]): float(r["yield"]) for _, r in py.iterrows()}
             self.par.proc_yield_cache = tab
@@ -304,4 +304,4 @@ class BridgeBlock:
             return tab[ms]
         if "_EU" in tab:
             return tab["_EU"]
-        raise RuntimeError("sugar_processing.csv missing: run tools/build/build_sugar_processing.py")
+        raise RuntimeError("sugar_processing_<year>.csv missing: run tools/build/build_sugar_processing.py [--year]")

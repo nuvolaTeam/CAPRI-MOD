@@ -24,3 +24,15 @@ def elas_file(year: int) -> str:
     """The name of CAPRI's elasticity file whose terms the inputs of `year` take (elas_2_1730defaulta for 2017 and
     2030)."""
     return f"elas_2_17{str(ELAS_CALIBRATION[int(year)])[-2:]}defaulta"
+
+
+#: the column of CAPRI's market calibration data (Data_CAL of data_market_1730defaulta) holding a year's calibration
+#: point: 2030's own "CAL"; the base year's "BAS", the point of CAPRI's ex-post mode (arm/load_cal.gms l. 170-245; the
+#: file's 91,002 "BAS" records equal those of the "1717" copy)
+DATA_COL = {2017: "BAS", 2030: "CAL"}
+
+#: CAPRI's market solution of a year, its dataOut as exported (the year's label in it is the year): 2030 CAPRI's Green
+#: Deal reference (markmarket_greendeal_1730et_base_1717.txt); the base year CAPRI's ex-post market solution, the
+#: 2017 calibration run's dataOut (market_base_1717.txt), whose quantities equal Data_CAL "BAS" to the solver's
+#: tolerance (e.g. DK PROC RAPE 557.0749214 against 557.0749218) and whose PPRI INPE is 1 (p_infl**0)
+MARKET_DUMP = {2017: "market_base_1717", 2030: "markmarket_greendeal_1730et_base_1717"}

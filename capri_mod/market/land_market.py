@@ -12,6 +12,7 @@ from typing import Optional
 import numpy as np
 import pandas as pd
 
+from capri_mod.data.inputs import sim_name as _sim_name
 from capri_mod.settings import current as _settings
 
 
@@ -33,7 +34,7 @@ class LandMarketMixin:
         out: dict = {}
         inp = self._inp()
         eu_ = set(self.EU)
-        lm = inp.csv("noneu_land_market.csv", keep_default_na=False)
+        lm = inp.csv(_sim_name("noneu_land_market_{SIMY}.csv"), keep_default_na=False)
         for rms, g in lm.groupby("rms", sort=True):
             tr = str(g.trade_region.iloc[0])
             if tr not in self.regions or tr in eu_:
@@ -46,12 +47,12 @@ class LandMarketMixin:
                         "rent0": g.loc[lus, "rent"].to_numpy(dtype=float),
                         "L0": np.array([float(g.at[lus[i], "land_kha"]) for i in free]),
                         "H": np.zeros((len(free), len(free))), "rows": {lus[i]: {} for i in free}, "prod": {}}
-        for t in inp.csv("noneu_land_mnl.csv", keep_default_na=False).itertuples(index=False):
+        for t in inp.csv(_sim_name("noneu_land_mnl_{SIMY}.csv"), keep_default_na=False).itertuples(index=False):
             d = out.get(t.rms)
             if d is not None and t.lu in d["lu"] and t.lu1 in d["lu"]:
                 d["B"][d["lu"].index(t.lu), d["lu"].index(t.lu1)] = float(t.b)
         land = set(self.MARKET_LAND)
-        for t in self._prodnq_rows("noneu_market_supply_nq.csv"):   # less the fixed small cells
+        for t in self._prodnq_rows(_sim_name("noneu_market_supply_nq_{SIMY}.csv")):   # less the fixed small cells
             d = out.get(t.rms)
             if d is None or not t.y:
                 continue

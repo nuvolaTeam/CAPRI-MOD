@@ -114,7 +114,8 @@ def test_market_welfare_at_base_and_after_a_supply_shock():
     # own-rent elasticity (CAPRI's reports/welfare.gms l. 397-398, $ p_hessLU(RMS, luEla, luEla)), per trade region;
     # none for the EU (its supply models' ProfitLandUse)
     D = Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "market"
-    lm = pd.read_csv(D / "noneu_land_market.csv", keep_default_na=False)
+    lm = pd.read_csv(D.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "noneu_land_market_2030.csv",
+                     keep_default_na=False)
     el = pd.read_csv(D / "noneu_land_elas.csv", keep_default_na=False)
     own = set(zip(el.rms[(el.lu == el.lu1) & (el.elas != 0.0)], el.lu[(el.lu == el.lu1) & (el.elas != 0.0)]))
     lm = lm[[(r, u) in own and a != 0.0 and b != 0.0 for r, u, a, b in zip(lm.rms, lm.lu, lm.land_kha, lm.rent)]]

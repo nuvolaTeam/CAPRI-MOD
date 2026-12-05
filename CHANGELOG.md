@@ -791,6 +791,37 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   elasticities and raw milk supply slopes; the 2030 files moved under the year's name (byte-identical); the market's
   dairy blocks and the bridge's dairy yields read the run's year. capri_mod/market/inputs.py named the world blocks'
   builder build_dairy_world_markets.py (another builder's): corrected. 52 base-folder files left.
+- **K253: the non-EU feed demand of the base year (5 December 2026):** build_feed_demand_nonEU.py takes --year: the
+  base year's feed shares at Data_CAL "BAS", the 2030 calibration's p_ElasFeed (choice (b)) weighted with the base
+  year's feed; the files named feed_demand_nonEU_<year>.csv with the companions after the year. The 2030 files moved
+  (byte-identical); the market's feed reads the run's year. 31 base-folder files left.
+- **K253: the feed bulks of the base year (5 December 2026):** build_feed_bulks.py, build_feed_bulk_grof.py and
+  build_feed_byproducts.py take --year: the base year's feed and Arm1 prices from CAPRI's ex-post market solution, the
+  use items from CAPRI's base data (sim_ini_21730 at "BAS": the solution lacks INDM, which made barley's feed share
+  0.91 in a first build), the bulks' GROF at "BAS", the residual feeds from the 2017 bilateral market. The 2030 files
+  moved under the year's name (byte-identical); the market's feed reads the run's year. 34 base-folder files left.
+- **K253: the non-EU market supply functions and land block of the base year (5 December 2026):**
+  build_noneu_market_supply_nq.py takes --year: the base year's supply functions with the 2030 calibration's Hessian on
+  Data_CAL "BAS" (INPE 1), the land block at CAPRI's ex-post market solution (market_base_1717: land and rents at 2017,
+  matching Data_CAL "BAS"), the 2030 calibration's p_bLu and the MNL constants re-fitted there as arm/trim_elas.gms
+  l. 432 (the model's choice: CAPRI's ex-post constants are in no file in hand). The 2030 files moved under the year's
+  name (byte-identical); the market's supply, fixings, feed, land market and welfare read the run's year. 39
+  base-folder files left; noneu_land_elas.csv (build_noneu_land_welfare.py, outside the pipeline) found to hold the
+  2030 calibration's terms too (KNOWN_ISSUES K253).
+- **K253: the non-EU feed energy balance and feed functions of the base year (5 December 2026):**
+  build_feed_energy.py and build_noneu_feed_nq.py take --year: the base year's feed conversion factors fitted at
+  Data_CAL "BAS" (within 5.8e-7 of CAPRI's own pv_feedConv "BAS"; build_feed_energy now checks its fit against CAPRI's
+  stored factors), the feed functions with the 2030 calibration's Hessian on the "BAS" prices, INPE 1 (computed as
+  p_infl ** (year - 2017) in place of the constant 1.019^13). The 2030 files moved under the year's name (content
+  identical; noneu_feed_totals_2030.csv re-sorted by the renamed codes); the market's feed and welfare read the run's
+  year. 43 base-folder files left.
+- **K253: sugar processing, the processing yields and the EU market supply functions of the base year (5 December
+  2026):** build_sugar_processing.py, build_processing_yields.py and build_eu_market_supply_nq.py take --year: the
+  first two at sim_ini_21730's DATA "BAS" (CAPRI's ex-post market solution has no GROF of sugar beet, olives and paddy
+  rice), the EU market supply functions with the 2030 calibration's Hessian (choice (b)) on the producer prices and
+  production at Data_CAL "BAS", INPE 1. The 2030 files moved to the baseline's year folder under the year's name
+  (byte-identical; eu_market_supply_base_2030.csv re-sorted by the renamed codes, content identical); the market's
+  supply, fixings and sugar block and the bridge's processing yields read the run's year. 48 base-folder files left.
 - **K253: the processing demand functions of the base year (5 December 2026):** build_processing_nq.py --year 2017
   writes processing_nq_hessian_2017.csv and processing_nq_base_2017.csv: the Hessian of CAPRI's 2030 calibration (the
   project lead's choice (b)), the Armington prices, processing and use at Data_CAL "BAS" (the ex-post point), P_INPE

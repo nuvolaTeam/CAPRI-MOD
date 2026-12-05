@@ -427,7 +427,7 @@ CREATE TABLE mkt_dairy_eu_balance_2030 (
     eta_hcom DOUBLE NOT NULL,
     PRIMARY KEY (product)
 );
-COMMENT ON TABLE mkt_dairy_eu_balance_2030 IS 'CAPRI''s dairy processing, per member state: fat and protein balance and the dairies'' normalised (tools/build/build_dairy_processing.py) The 2030 run''s (capri_data/2017/market/dairy_eu_balance.csv until 4 December 2026, KNOWN_ISSUES K253).';
+COMMENT ON TABLE mkt_dairy_eu_balance_2030 IS 'CAPRI''s dairy processing, per member state: fat and protein balance and the dairies'' normalised (tools/build/build_dairy_processing.py) The 2030 run''s (capri_data/2017/market/dairy_eu_balance.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
   ('mkt_dairy_eu_balance_2030', 'prod_kt', NULL, 'open', 'dairy_eu_balance_2030.prod_kt: unit to be established'),
   ('mkt_dairy_eu_balance_2030', 'hcom_kt', NULL, 'open', 'dairy_eu_balance_2030.hcom_kt: unit to be established'),
@@ -472,7 +472,7 @@ CREATE TABLE mkt_dairy_eu_demand_elas_2030 (
     elas DOUBLE NOT NULL,
     PRIMARY KEY (row, col)
 );
-COMMENT ON TABLE mkt_dairy_eu_demand_elas_2030 IS 'CAPRI''s dairy processing, per member state: fat and protein balance and the dairies'' normalised (tools/build/build_dairy_processing.py) The 2030 run''s (capri_data/2017/market/dairy_eu_demand_elas.csv until 4 December 2026, KNOWN_ISSUES K253).';
+COMMENT ON TABLE mkt_dairy_eu_demand_elas_2030 IS 'CAPRI''s dairy processing, per member state: fat and protein balance and the dairies'' normalised (tools/build/build_dairy_processing.py) The 2030 run''s (capri_data/2017/market/dairy_eu_demand_elas.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
   ('mkt_dairy_eu_demand_elas_2030', 'elas', NULL, 'open', 'dairy_eu_demand_elas_2030.elas: unit to be established');
 
@@ -495,7 +495,7 @@ CREATE TABLE mkt_dairy_hessian_2030 (
     h DOUBLE NOT NULL,
     PRIMARY KEY (ms, row, col)
 );
-COMMENT ON TABLE mkt_dairy_hessian_2030 IS 'CAPRI''s dairy processing, per member state: fat and protein balance and the dairies'' normalised (tools/build/build_dairy_processing.py) The 2030 run''s (capri_data/2017/market/dairy_hessian.csv until 4 December 2026, KNOWN_ISSUES K253).';
+COMMENT ON TABLE mkt_dairy_hessian_2030 IS 'CAPRI''s dairy processing, per member state: fat and protein balance and the dairies'' normalised (tools/build/build_dairy_processing.py) The 2030 run''s (capri_data/2017/market/dairy_hessian.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
   ('mkt_dairy_hessian_2030', 'h', NULL, 'open', 'dairy_hessian_2030.h: unit to be established');
 
@@ -523,7 +523,7 @@ CREATE TABLE mkt_dairy_processing_2030 (
     csei DOUBLE,
     PRIMARY KEY (ms, "item")
 );
-COMMENT ON TABLE mkt_dairy_processing_2030 IS 'CAPRI''s dairy processing, per member state: fat and protein balance and the dairies'' normalised (tools/build/build_dairy_processing.py) The 2030 run''s (capri_data/2017/market/dairy_processing.csv until 4 December 2026, KNOWN_ISSUES K253).';
+COMMENT ON TABLE mkt_dairy_processing_2030 IS 'CAPRI''s dairy processing, per member state: fat and protein balance and the dairies'' normalised (tools/build/build_dairy_processing.py) The 2030 run''s (capri_data/2017/market/dairy_processing.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
   ('mkt_dairy_processing_2030', 'price', NULL, 'open', 'dairy_processing_2030.price: unit to be established'),
   ('mkt_dairy_processing_2030', 'q_kt', NULL, 'open', 'dairy_processing_2030.q_kt: unit to be established'),
@@ -561,7 +561,7 @@ CREATE TABLE mkt_dairy_world_demand_elas_2030 (
     elas DOUBLE NOT NULL,
     PRIMARY KEY (rms, row, col)
 );
-COMMENT ON TABLE mkt_dairy_world_demand_elas_2030 IS 'CAPRI''s dairy block for the non-EU market regions. (tools/build/build_dairy_world_blocks.py) The 2030 run''s (capri_data/2017/market/dairy_world_demand_elas.csv until 4 December 2026, KNOWN_ISSUES K253).';
+COMMENT ON TABLE mkt_dairy_world_demand_elas_2030 IS 'CAPRI''s dairy block for the non-EU market regions. (tools/build/build_dairy_world_blocks.py) The 2030 run''s (capri_data/2017/market/dairy_world_demand_elas.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
   ('mkt_dairy_world_demand_elas_2030', 'elas', NULL, 'open', 'dairy_world_demand_elas_2030.elas: unit to be established');
 
@@ -585,7 +585,7 @@ CREATE TABLE mkt_dairy_world_hessian_2030 (
     h DOUBLE NOT NULL,
     PRIMARY KEY (rms, row, col)
 );
-COMMENT ON TABLE mkt_dairy_world_hessian_2030 IS 'CAPRI''s dairy block for the non-EU market regions. (tools/build/build_dairy_world_blocks.py) The 2030 run''s (capri_data/2017/market/dairy_world_hessian.csv until 4 December 2026, KNOWN_ISSUES K253).';
+COMMENT ON TABLE mkt_dairy_world_hessian_2030 IS 'CAPRI''s dairy block for the non-EU market regions. (tools/build/build_dairy_world_blocks.py) The 2030 run''s (capri_data/2017/market/dairy_world_hessian.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
   ('mkt_dairy_world_hessian_2030', 'h', NULL, 'open', 'dairy_world_hessian_2030.h: unit to be established');
 
@@ -616,7 +616,7 @@ CREATE TABLE mkt_dairy_world_processing_2030 (
     net_imports_kt DOUBLE,
     PRIMARY KEY (trade_region, rms, "item")
 );
-COMMENT ON TABLE mkt_dairy_world_processing_2030 IS 'CAPRI''s dairy block for the non-EU market regions. (tools/build/build_dairy_world_blocks.py) The 2030 run''s (capri_data/2017/market/dairy_world_processing.csv until 4 December 2026, KNOWN_ISSUES K253).';
+COMMENT ON TABLE mkt_dairy_world_processing_2030 IS 'CAPRI''s dairy block for the non-EU market regions. (tools/build/build_dairy_world_blocks.py) The 2030 run''s (capri_data/2017/market/dairy_world_processing.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
   ('mkt_dairy_world_processing_2030', 'price', NULL, 'open', 'dairy_world_processing_2030.price: unit to be established'),
   ('mkt_dairy_world_processing_2030', 'q_kt', NULL, 'open', 'dairy_world_processing_2030.q_kt: unit to be established'),
@@ -693,8 +693,8 @@ INSERT INTO value_units VALUES
   ('mkt_eu_ms_balance_2017', 'proc_kt', NULL, 'open', 'eu_ms_balance_2017.proc_kt: unit to be established'),
   ('mkt_eu_ms_balance_2017', 'biof_kt', NULL, 'open', 'eu_ms_balance_2017.biof_kt: unit to be established');
 
--- file: capri_data/2017/market/feed_byproducts.csv
-CREATE TABLE mkt_feed_byproducts (
+-- file: capri_data/baselines/capri_greendeal_ref/1730/market/feed_byproducts_2030.csv
+CREATE TABLE mkt_feed_byproducts_2030 (
     product VARCHAR NOT NULL,
     commodity VARCHAR NOT NULL,
     use VARCHAR NOT NULL,
@@ -703,11 +703,27 @@ CREATE TABLE mkt_feed_byproducts (
     prod0_kt DOUBLE NOT NULL,
     PRIMARY KEY (product, commodity, use)
 );
-COMMENT ON TABLE mkt_feed_byproducts IS 'CAPRI''s residual feed products FENI and FPRI as markets (arm/market_model.gms MaprFeed_; Sprint 9h). (tools/build/build_feed_byproducts.py)';
+COMMENT ON TABLE mkt_feed_byproducts_2030 IS 'CAPRI''s residual feed products FENI and FPRI as markets (arm/market_model.gms MaprFeed_; Sprint 9h). (tools/build/build_feed_byproducts.py) The 2030 run''s (capri_data/2017/market/feed_byproducts.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('mkt_feed_byproducts', 'base_kt', NULL, 'open', 'feed_byproducts.base_kt: unit to be established'),
-  ('mkt_feed_byproducts', 'weight', NULL, 'open', 'feed_byproducts.weight: unit to be established'),
-  ('mkt_feed_byproducts', 'prod0_kt', NULL, 'open', 'feed_byproducts.prod0_kt: unit to be established');
+  ('mkt_feed_byproducts_2030', 'base_kt', NULL, 'open', 'feed_byproducts_2030.base_kt: unit to be established'),
+  ('mkt_feed_byproducts_2030', 'weight', NULL, 'open', 'feed_byproducts_2030.weight: unit to be established'),
+  ('mkt_feed_byproducts_2030', 'prod0_kt', NULL, 'open', 'feed_byproducts_2030.prod0_kt: unit to be established');
+
+-- file: capri_data/2017/market/feed_byproducts_2017.csv
+CREATE TABLE mkt_feed_byproducts_2017 (
+    product VARCHAR NOT NULL,
+    commodity VARCHAR NOT NULL,
+    use VARCHAR NOT NULL,
+    base_kt DOUBLE NOT NULL,
+    weight DOUBLE NOT NULL,
+    prod0_kt DOUBLE NOT NULL,
+    PRIMARY KEY (product, commodity, use)
+);
+COMMENT ON TABLE mkt_feed_byproducts_2017 IS 'CAPRI''s residual feed products FENI and FPRI as markets (arm/market_model.gms MaprFeed_; Sprint 9h). (tools/build/build_feed_byproducts.py) The base year''s: the EU''s production of CAPRI''s 2017 bilateral market over the parents'' use in CAPRI''s base data (sim_ini_21730 DATA at BAS; KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('mkt_feed_byproducts_2017', 'base_kt', NULL, 'open', 'feed_byproducts_2017.base_kt: unit to be established'),
+  ('mkt_feed_byproducts_2017', 'weight', NULL, 'open', 'feed_byproducts_2017.weight: unit to be established'),
+  ('mkt_feed_byproducts_2017', 'prod0_kt', NULL, 'open', 'feed_byproducts_2017.prod0_kt: unit to be established');
 
 -- file: capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_b_2030.csv
 CREATE TABLE mkt_gl_demand_b_2030 (
@@ -813,7 +829,7 @@ CREATE TABLE mkt_processing_nq_base_2030 (
     inpe DOUBLE NOT NULL,
     PRIMARY KEY (rms, model_region, commodity)
 );
-COMMENT ON TABLE mkt_processing_nq_base_2030 IS 'CAPRI''s processing demand functions (arm/market_model.gms ProcNQ_) per behavioural region, for the market. (tools/build/build_processing_nq.py) The 2030 run''s (capri_data/2017/market/processing_nq_base.csv until 4 December 2026, KNOWN_ISSUES K253).';
+COMMENT ON TABLE mkt_processing_nq_base_2030 IS 'CAPRI''s processing demand functions (arm/market_model.gms ProcNQ_) per behavioural region, for the market. (tools/build/build_processing_nq.py) The 2030 run''s (capri_data/2017/market/processing_nq_base.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
   ('mkt_processing_nq_base_2030', 'proc_kt', NULL, 'open', 'processing_nq_base_2030.proc_kt: unit to be established'),
   ('mkt_processing_nq_base_2030', 'use_kt', NULL, 'open', 'processing_nq_base_2030.use_kt: unit to be established'),
@@ -846,7 +862,7 @@ CREATE TABLE mkt_processing_nq_hessian_2030 (
     arm1p_y DOUBLE NOT NULL,
     PRIMARY KEY (rms, model_region, x, y)
 );
-COMMENT ON TABLE mkt_processing_nq_hessian_2030 IS 'CAPRI''s processing demand functions (arm/market_model.gms ProcNQ_) per behavioural region, for the market. (tools/build/build_processing_nq.py) The 2030 run''s (capri_data/2017/market/processing_nq_hessian.csv until 4 December 2026, KNOWN_ISSUES K253).';
+COMMENT ON TABLE mkt_processing_nq_hessian_2030 IS 'CAPRI''s processing demand functions (arm/market_model.gms ProcNQ_) per behavioural region, for the market. (tools/build/build_processing_nq.py) The 2030 run''s (capri_data/2017/market/processing_nq_hessian.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
   ('mkt_processing_nq_hessian_2030', 'h', NULL, 'open', 'processing_nq_hessian_2030.h: unit to be established'),
   ('mkt_processing_nq_hessian_2030', 'arm1p_x', NULL, 'open', 'processing_nq_hessian_2030.arm1p_x: unit to be established'),
@@ -929,8 +945,8 @@ INSERT INTO value_units VALUES
   ('mkt_processing_seeds_2017', 'prod_cake_kt', NULL, 'open', 'processing_seeds_2017.prod_cake_kt: unit to be established'),
   ('mkt_processing_seeds_2017', 'rho_proc', NULL, 'open', 'processing_seeds_2017.rho_proc: unit to be established');
 
--- file: capri_data/2017/market/sugar_processing.csv
-CREATE TABLE mkt_sugar_processing (
+-- file: capri_data/baselines/capri_greendeal_ref/1730/market/sugar_processing_2030.csv
+CREATE TABLE mkt_sugar_processing_2030 (
     ms VARCHAR NOT NULL,
     beet_grof_kt DOUBLE NOT NULL,
     beet_prcm_kt DOUBLE NOT NULL,
@@ -939,13 +955,31 @@ CREATE TABLE mkt_sugar_processing (
     sugar_per_beet DOUBLE NOT NULL,
     PRIMARY KEY (ms)
 );
-COMMENT ON TABLE mkt_sugar_processing IS 'CAPRI''s sugar processing per member state: white sugar from sugar beet (arm/data_cal.gms, set_prices.gms). (tools/build/build_sugar_processing.py)';
+COMMENT ON TABLE mkt_sugar_processing_2030 IS 'CAPRI''s sugar processing per member state: white sugar from sugar beet (arm/data_cal.gms, set_prices.gms). (tools/build/build_sugar_processing.py) The 2030 run''s (capri_data/2017/market/sugar_processing.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('mkt_sugar_processing', 'beet_grof_kt', NULL, 'open', 'sugar_processing.beet_grof_kt: unit to be established'),
-  ('mkt_sugar_processing', 'beet_prcm_kt', NULL, 'open', 'sugar_processing.beet_prcm_kt: unit to be established'),
-  ('mkt_sugar_processing', 'sugar_mapr_kt', NULL, 'open', 'sugar_processing.sugar_mapr_kt: unit to be established'),
-  ('mkt_sugar_processing', 'prcy', NULL, 'open', 'sugar_processing.prcy: unit to be established'),
-  ('mkt_sugar_processing', 'sugar_per_beet', NULL, 'open', 'sugar_processing.sugar_per_beet: unit to be established');
+  ('mkt_sugar_processing_2030', 'beet_grof_kt', NULL, 'open', 'sugar_processing_2030.beet_grof_kt: unit to be established'),
+  ('mkt_sugar_processing_2030', 'beet_prcm_kt', NULL, 'open', 'sugar_processing_2030.beet_prcm_kt: unit to be established'),
+  ('mkt_sugar_processing_2030', 'sugar_mapr_kt', NULL, 'open', 'sugar_processing_2030.sugar_mapr_kt: unit to be established'),
+  ('mkt_sugar_processing_2030', 'prcy', NULL, 'open', 'sugar_processing_2030.prcy: unit to be established'),
+  ('mkt_sugar_processing_2030', 'sugar_per_beet', NULL, 'open', 'sugar_processing_2030.sugar_per_beet: unit to be established');
+
+-- file: capri_data/2017/market/sugar_processing_2017.csv
+CREATE TABLE mkt_sugar_processing_2017 (
+    ms VARCHAR NOT NULL,
+    beet_grof_kt DOUBLE NOT NULL,
+    beet_prcm_kt DOUBLE NOT NULL,
+    sugar_mapr_kt DOUBLE NOT NULL,
+    prcy DOUBLE NOT NULL,
+    sugar_per_beet DOUBLE NOT NULL,
+    PRIMARY KEY (ms)
+);
+COMMENT ON TABLE mkt_sugar_processing_2017 IS 'CAPRI''s sugar processing per member state: white sugar from sugar beet (arm/data_cal.gms, set_prices.gms). (tools/build/build_sugar_processing.py) The base year''s: CAPRI''s base-year data, sim_ini_21730''s DATA at BAS (KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('mkt_sugar_processing_2017', 'beet_grof_kt', NULL, 'open', 'sugar_processing_2017.beet_grof_kt: unit to be established'),
+  ('mkt_sugar_processing_2017', 'beet_prcm_kt', NULL, 'open', 'sugar_processing_2017.beet_prcm_kt: unit to be established'),
+  ('mkt_sugar_processing_2017', 'sugar_mapr_kt', NULL, 'open', 'sugar_processing_2017.sugar_mapr_kt: unit to be established'),
+  ('mkt_sugar_processing_2017', 'prcy', NULL, 'open', 'sugar_processing_2017.prcy: unit to be established'),
+  ('mkt_sugar_processing_2017', 'sugar_per_beet', NULL, 'open', 'sugar_processing_2017.sugar_per_beet: unit to be established');
 
 -- file: capri_data/baselines/capri_greendeal_ref/1730/market/use_components_2030.csv
 CREATE TABLE mkt_use_components_2030 (
@@ -1043,37 +1077,69 @@ CREATE TABLE mkt_world_market_baseline_products (
 );
 COMMENT ON TABLE mkt_world_market_baseline_products IS 'the model products of world_market_baseline.csv and the CAPRI products whose FAO_agg balances each sums (tools/build/build_world_market_baseline.py MODEL; the "_products" of world_market_baseline.json until 31 October 2026)';
 
--- file: capri_data/2017/market/feed_demand_nonEU.csv
-CREATE TABLE mkt_feed_demand_noneu (
+-- file: capri_data/baselines/capri_greendeal_ref/1730/market/feed_demand_nonEU_2030.csv
+CREATE TABLE mkt_feed_demand_noneu_2030 (
     region VARCHAR NOT NULL,
     commodity VARCHAR NOT NULL,
     feed_share DOUBLE NOT NULL CHECK (feed_share > 0 AND feed_share <= 1),
     PRIMARY KEY (region, commodity)
 );
-COMMENT ON TABLE mkt_feed_demand_noneu IS 'non-EU feed demand per model trade region and product at CAPRI''s 2030 calibration point: feed share = sum FEED / sum (HCON + FEED + PROC + BIOF) over the trade region''s CAPRI regions (data_market_1730defaulta CAL); tools/build/build_feed_demand_nonEU.py; feed_demand_nonEU.json until 31 October 2026 (capri_mod/data/nested_tables.py)';
+COMMENT ON TABLE mkt_feed_demand_noneu_2030 IS 'non-EU feed demand per model trade region and product at CAPRI''s 2030 calibration point: feed share = sum FEED / sum (HCON + FEED + PROC + BIOF) over the trade region''s CAPRI regions (data_market_1730defaulta CAL); tools/build/build_feed_demand_nonEU.py; feed_demand_nonEU.json until 31 October 2026 (capri_mod/data/nested_tables.py) The 2030 run''s (capri_data/2017/market/feed_demand_nonEU.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('mkt_feed_demand_noneu', 'feed_share', NULL, 'open', 'feed_demand_nonEU.feed_share: a share (the builder)');
+  ('mkt_feed_demand_noneu_2030', 'feed_share', NULL, 'open', 'feed_demand_nonEU_2030.feed_share: a share (the builder)');
 
--- file: capri_data/2017/market/feed_demand_nonEU_elasticities.csv
-CREATE TABLE mkt_feed_demand_noneu_elasticities (
+-- file: capri_data/2017/market/feed_demand_nonEU_2017.csv
+CREATE TABLE mkt_feed_demand_noneu_2017 (
+    region VARCHAR NOT NULL,
+    commodity VARCHAR NOT NULL,
+    feed_share DOUBLE NOT NULL CHECK (feed_share > 0 AND feed_share <= 1),
+    PRIMARY KEY (region, commodity)
+);
+COMMENT ON TABLE mkt_feed_demand_noneu_2017 IS 'non-EU feed demand per model trade region and product at the base year''s point (Data_CAL BAS): feed share = sum FEED / sum (HCON + FEED + PROC + BIOF) over the trade region''s CAPRI regions (data_market_1730defaulta CAL); tools/build/build_feed_demand_nonEU.py; feed_demand_nonEU.json until 31 October 2026 (capri_mod/data/nested_tables.py) The base year''s: the feed shares at Data_CAL BAS (KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('mkt_feed_demand_noneu_2017', 'feed_share', NULL, 'open', 'feed_demand_nonEU_2017.feed_share: a share (the builder)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/market/feed_demand_nonEU_2030_elasticities.csv
+CREATE TABLE mkt_feed_demand_noneu_elasticities_2030 (
     region VARCHAR NOT NULL,
     commodity VARCHAR NOT NULL,
     price_of VARCHAR NOT NULL,
     elasticity DOUBLE NOT NULL,
     PRIMARY KEY (region, commodity, price_of)
 );
-COMMENT ON TABLE mkt_feed_demand_noneu_elasticities IS 'CAPRI''s feed demand elasticities p_ElasFeed(RMS, feed, price-of, ''CAL'') (elas_2_1730defaulta), feed-weighted over the CAPRI regions of a trade region (tools/build/build_feed_demand_nonEU.py)';
+COMMENT ON TABLE mkt_feed_demand_noneu_elasticities_2030 IS 'CAPRI''s feed demand elasticities p_ElasFeed(RMS, feed, price-of, ''CAL'') (elas_2_1730defaulta), feed-weighted over the CAPRI regions of a trade region (tools/build/build_feed_demand_nonEU.py) The 2030 run''s (capri_data/2017/market/feed_demand_nonEU_elasticities.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('mkt_feed_demand_noneu_elasticities', 'elasticity', NULL, 'open', 'feed_demand_nonEU_elasticities.elasticity: an elasticity (the builder)');
+  ('mkt_feed_demand_noneu_elasticities_2030', 'elasticity', NULL, 'open', 'feed_demand_nonEU_2030_elasticities.elasticity: an elasticity (the builder)');
 
--- file: capri_data/2017/market/feed_demand_nonEU_capri_regions.csv
-CREATE TABLE mkt_feed_demand_noneu_capri_regions (
+-- file: capri_data/2017/market/feed_demand_nonEU_2017_elasticities.csv
+CREATE TABLE mkt_feed_demand_noneu_elasticities_2017 (
+    region VARCHAR NOT NULL,
+    commodity VARCHAR NOT NULL,
+    price_of VARCHAR NOT NULL,
+    elasticity DOUBLE NOT NULL,
+    PRIMARY KEY (region, commodity, price_of)
+);
+COMMENT ON TABLE mkt_feed_demand_noneu_elasticities_2017 IS 'CAPRI''s feed demand elasticities p_ElasFeed(RMS, feed, price-of, ''CAL'') (elas_2_1730defaulta), feed-weighted over the CAPRI regions of a trade region (tools/build/build_feed_demand_nonEU.py) The base year''s: CAPRI''s 2030 calibration''s p_ElasFeed (the project lead''s choice (b)), the feed-weighted means with the base year''s feed (KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('mkt_feed_demand_noneu_elasticities_2017', 'elasticity', NULL, 'open', 'feed_demand_nonEU_2017_elasticities.elasticity: an elasticity (the builder)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/market/feed_demand_nonEU_2030_capri_regions.csv
+CREATE TABLE mkt_feed_demand_noneu_capri_regions_2030 (
     region VARCHAR NOT NULL,
     commodity VARCHAR NOT NULL,
     capri_region VARCHAR NOT NULL,
     PRIMARY KEY (region, commodity, capri_region)
 );
-COMMENT ON TABLE mkt_feed_demand_noneu_capri_regions IS 'the CAPRI regions whose feed functions make a trade region''s feed demand of a product (tools/build/build_feed_demand_nonEU.py)';
+COMMENT ON TABLE mkt_feed_demand_noneu_capri_regions_2030 IS 'the CAPRI regions whose feed functions make a trade region''s feed demand of a product (tools/build/build_feed_demand_nonEU.py) The 2030 run''s (capri_data/2017/market/feed_demand_nonEU_capri_regions.csv until 5 December 2026, KNOWN_ISSUES K253).';
+
+-- file: capri_data/2017/market/feed_demand_nonEU_2017_capri_regions.csv
+CREATE TABLE mkt_feed_demand_noneu_capri_regions_2017 (
+    region VARCHAR NOT NULL,
+    commodity VARCHAR NOT NULL,
+    capri_region VARCHAR NOT NULL,
+    PRIMARY KEY (region, commodity, capri_region)
+);
+COMMENT ON TABLE mkt_feed_demand_noneu_capri_regions_2017 IS 'the CAPRI regions whose feed functions make a trade region''s feed demand of a product (tools/build/build_feed_demand_nonEU.py) The base year''s: the CAPRI regions with feed at Data_CAL BAS (KNOWN_ISSUES K253).';
 
 -- file: capri_data/baselines/capri_greendeal_ref/1730/market/border_measures_2030.csv
 CREATE TABLE mkt_border_measures_2030 (

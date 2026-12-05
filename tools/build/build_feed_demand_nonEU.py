@@ -20,16 +20,24 @@ function, and their feed use (e.g. 96% of ROW's soybean cake) fell on the generi
 CAPRI region -> trade region: the market's grouping step, tools/lib/_market_regions.py: codes/model_market_regions.csv (as tools/build/build_processing_nq.py), over
 CAPRI's 80 behavioural regions; EU member states are left out (EU feed comes from the supply models' feed bulks,
 tools/build/build_feed_bulks.py). Norway (trade region NO000000 since KNOWN_ISSUES K56) has no p_ElasFeed either: its feed
-comes from its supply models through its bulks (feed_bulks_noneu.csv), as CAPRI's. REGISTERED: CAPRI's other
+comes from its supply models through its bulks (feed_bulks_noneu_<year>.csv), as CAPRI's. REGISTERED: CAPRI's other
 supply-model regions (United Kingdom, the Western Balkans, Turkey) have no p_ElasFeed - their feed comes from CAPRI's
 supply models, which capri-mod does not have for them: in ROW their feed counts in the feed share and follows the
 elasticities of ROW's other regions; Turkey, a trade region of its own, keeps the generic own-price response.
 
-Output: capri_data/2017/market/feed_demand_nonEU.csv (region, commodity, feed_share),
-feed_demand_nonEU_elasticities.csv (region, commodity, price_of, elasticity) and feed_demand_nonEU_capri_regions.csv
-(region, commodity, capri_region) (capri_mod/data/nested_tables.py; a JSON file until 31 October 2026); source extracts capri_data/sources/raw/capri/results/{elas_2_1730defaulta,data_market_1730defaulta}/feed_demand_nonEU_{elas,use}_2030.csv.
+Output (the year's market folder): feed_demand_nonEU_<year>.csv (region, commodity, feed_share),
+feed_demand_nonEU_<year>_elasticities.csv (region, commodity, price_of, elasticity) and
+feed_demand_nonEU_<year>_capri_regions.csv (region, commodity, capri_region) (capri_mod/data/nested_tables.py; a JSON
+file until 31 October 2026); source extracts capri_data/sources/raw/capri/results/{elas_2_1730defaulta,
+data_market_1730defaulta}/feed_demand_nonEU_{elas_2030,use_<year>}.parquet.
 
-    python tools/build/build_feed_demand_nonEU.py
+    python tools/build/build_feed_demand_nonEU.py [--year 2030 | 2017]
+
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, to the baseline's year folder
+(capri_data/baselines/capri_greendeal_ref/1730/market/; capri_data/2017/market/feed_demand_nonEU*.csv without the year
+until 5 December 2026); 2017, the base year, to capri_data/2017/market/: the feed shares at Data_CAL "BAS" (CAPRI's
+ex-post calibration point) and the elasticities of CAPRI's 2030 calibration (the project lead's choice (b), as the
+base year's supply elasticities, supply_elas_region_2017.csv), read from the 2030 run's extract.
 """
 from __future__ import annotations
 import argparse, re, sys
@@ -45,8 +53,8 @@ from _sources_io import read_source, source_records, write_source  # noqa: E402 
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
 KEEP_E = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "elas_2_1730defaulta" / "feed_demand_nonEU_elas_2030.parquet"
-KEEP_U = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "data_market_1730defaulta" / "feed_demand_nonEU_use_2030.parquet"
-DEST = ROOT / "capri_data" / "2017" / "market" / "feed_demand_nonEU.csv"
+KEEP_U_OF = {y: ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "data_market_1730defaulta"
+             / f"feed_demand_nonEU_use_{y}.parquet" for y in (2030, 2017)}
 USES = ("HCON", "FEED", "PROC", "BIOF")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from _model_regions import EU_MS2 as _EU_FROM_DATA  # noqa: E402  (capri_data/codes/eu_market_blocks.csv)
@@ -57,15 +65,23 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--elas", type=Path, default=EXPORTS / "elas_2_1730defaulta.csv")
     ap.add_argument("--data", type=Path, default=EXPORTS / "data_market_1730defaulta.csv")
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
     a = ap.parse_args()
     sys.path.insert(0, str(ROOT)); sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
+    from _calibration import DATA_COL, elas_file
+    from capri_mod.data.inputs import year_dir
+    year = a.year
+    KEEP_U = KEEP_U_OF[year]
+    DEST = year_dir(ROOT / "capri_data", year) / "market" / f"feed_demand_nonEU_{year}.csv"
+    # the elasticities: the year's calibration's, the 2030 one's for the base year too (choice (b)): its extract
+    assert elas_file(year) == elas_file(2030) == a.elas.stem, (elas_file(year), a.elas)
     from capri_mod.data.definitions import ALL_TRADE_REGIONS
     from _market_regions import model_region  # the market's grouping step (tools/lib/_market_regions.py)
     import build_bilateral_market as BM
     # every CAPRI market product the model trades (tools/build/build_bilateral_market.py MODEL: model -> CAPRI products)
     g2m = {g: m for m, gs in BM.MODEL.items() for g in gs}
     caps = set(g2m)
-    if a.elas.exists():
+    if a.elas.exists() and year == 2030:
         rows, cur = [], None
         pat = re.compile(r"^'([^']+)'\.'([A-Z]+)'\.'([A-Z]+)'\.'CAL'\s+([-\d.Ee+]+)")
         for line in open(a.elas, encoding="latin-1"):
@@ -83,7 +99,7 @@ def main():
         print(f"extracted {len(rows)} p_ElasFeed rows -> {KEEP_E.relative_to(ROOT)}")
     if a.data.exists():
         rows = []
-        pat = re.compile(r"^'([^']+)'\.'(" + "|".join(USES) + r")'\.'([A-Z]+)'\.'CAL'\s+([-\d.Ee+]+)")
+        pat = re.compile(r"^'([^']+)'\.'(" + "|".join(USES) + r")'\.'([A-Z]+)'\.'" + DATA_COL[year] + r"'\s+([-\d.Ee+]+)")
         for line in open(a.data, encoding="latin-1"):
             m = pat.match(line)
             if m and m.group(3) in caps:

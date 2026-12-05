@@ -53,7 +53,7 @@ added because Cyprus's milk price circled within a band under its binding N targ
 
 EU use of the nine products (`demand_response`):
 
-- feed: CAPRI's FMIL bulk per member state (`feed_bulks_eu.csv`, CES 0.5, `arm/market1.gms` p_rhoFeed), following
+- feed: CAPRI's FMIL bulk per member state (`feed_bulks_eu_<year>.csv`, CES 0.5, `arm/market1.gms` p_rhoFeed), following
   the calves' milk feed in the supply models; products without a bulk row (cream) follow the EU FMIL index
   (`_fmil_index`) with the same CES (`dairy_feed_factor`, `RHO_FMIL`);
 - food: CAPRI's GL demand on CAPRI's human-consumption share of use (`food_demand_gl`, on by default); the rest of the

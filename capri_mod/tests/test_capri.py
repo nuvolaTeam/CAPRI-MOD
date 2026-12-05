@@ -4033,7 +4033,7 @@ def test_noneu_supply_is_capris_market_supply_function(model):
     rr.loc["USA", "MAIZ"] = 1.10
     P = mm._noneu_nq_params()["USA"]
     # symmetric in prices: h_xy / PPRI_y = h_yx / PPRI_x, both stored after completion
-    nq = pd.read_csv(DATA_DIR / "2017" / "market" / "noneu_market_supply_nq.csv", keep_default_na=False)
+    nq = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "noneu_market_supply_nq_2030.csv", keep_default_na=False)
     u = nq[nq.rms == "USA"].set_index(["capri_x", "capri_y"])["h"]
     assert abs(u[("WHEA", "MAIZ")] - u[("MAIZ", "WHEA")]) < 1e-9 * abs(u[("MAIZ", "WHEA")])
     s = mm.supply_response(mm.world_prices_base, None, region_ratio=rr)
@@ -4306,7 +4306,7 @@ def test_processing_inpe_and_nonEU_feed_are_capris_2030():
     inpe_usa = float(pb[pb.rms == "USA"]["inpe"].iloc[0])
     assert abs(pq["H"]["USA"][("SOYA", "SOYA")] - float(r.h) / inpe_usa) < 1e-9 * float(r.h)
     from capri_mod.data.nested_tables import read_feed_demand
-    fd = read_feed_demand(MK / "feed_demand_nonEU.csv")
+    fd = read_feed_demand(MK30 / "feed_demand_nonEU_2030.csv")
     assert "MED|SOYC" in fd and "SKOR|SOYC" in fd and "ROW|SOYC" not in fd and "EU27|SWHE" not in fd
     us = read_source(DATA_DIR / "sources" / "raw" / "capri" / "results" / "data_market_1730defaulta" / "feed_demand_nonEU_use_2030.parquet")
     u = us[(us.rms == "USA") & (us["product"] == "MAIZ")].set_index("item")["value"]
@@ -5897,13 +5897,13 @@ def test_noneu_land_market_is_capris(data):
     p = P["USA"]
     fl = [p["lu"][i] for i in p["free"]]
     assert dr[fl.index("TCRP")] > 0
-    lm = pd.read_csv(mm._inp().need("noneu_land_market.csv")).query("rms == 'USA'").set_index("lu")
-    mnl = pd.read_csv(mm._inp().need("noneu_land_mnl.csv")).query("rms == 'USA'")
+    lm = pd.read_csv(mm._inp().need("noneu_land_market_2030.csv")).query("rms == 'USA'").set_index("lu")
+    mnl = pd.read_csv(mm._inp().need("noneu_land_mnl_2030.csv")).query("rms == 'USA'")
     rent = lm.rent.copy()
     rent[fl] += dr
     z = {u: lm.at[u, "alu"] + sum(t.b * rent[t.lu1] for t in mnl[mnl.lu == u].itertuples()) for u in lm.index}
     tot = sum(np.exp(v) for v in z.values())
-    nq = pd.read_csv(mm._inp().need("noneu_market_supply_nq.csv"), keep_default_na=False).query("rms == 'USA'")
+    nq = pd.read_csv(mm._inp().need("noneu_market_supply_nq_2030.csv"), keep_default_na=False).query("rms == 'USA'")
     for u in fl:
         dem = lm.at[u, "land_kha"]
         for t in nq[nq.x == u].itertuples():

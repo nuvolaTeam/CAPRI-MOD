@@ -41,15 +41,24 @@ without one counts no energy (p_noCal).
 Data: CAPRI's 2030 market calibration, Data_CAL of data_market_1730defaulta.csv (FEED, PROD, PPRI of each behavioural
 region, ARM1P of its market region; FSEi, the feed subsidy, is not in the file: 0).
 
-Outputs (capri_data/2017/market):
-  feed_cal_content.csv      product, kcal_per_kg
-  noneu_feed_energy.csv     rms, rm, fede_kcal (1000 t x kcal/kg), fede_price (EUR/t per kcal/kg), ave_feed_cost,
-                            feed_cost_share, solves
-  noneu_feed_conv.csv       rms, product, prod_kt, conv (the fitted c_a), feed_conv (c_a * cal_a), expected (m_a),
-                            upper (FeedCost_'s bound on c_a), binding (FeedCost_ binding)
+Outputs (the year's market folder, each name with _<year>; feed_cal_content.csv, of no year, in capri_data/2017/market,
+written by the default run):
+  feed_cal_content.csv             product, kcal_per_kg
+  noneu_feed_energy_<year>.csv     rms, rm, fede_kcal (1000 t x kcal/kg), fede_price (EUR/t per kcal/kg), ave_feed_cost,
+                                   feed_cost_share, solves
+  noneu_feed_conv_<year>.csv       rms, product, prod_kt, conv (the fitted c_a), feed_conv (c_a * cal_a), expected (m_a),
+                                   upper (FeedCost_'s bound on c_a), binding (FeedCost_ binding)
 for the behavioural regions outside the EU without supply models (FeedBal_'s domain), with feed and animal output.
 
-    python tools/build/build_feed_energy.py [--data FILE] [--cal CSV]
+    python tools/build/build_feed_energy.py [--year 2030 | 2017] [--data FILE] [--cal CSV]
+
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, written to the baseline's year folder
+(capri_data/baselines/capri_greendeal_ref/1730/market/; capri_data/2017/market/ without the year in the names until
+5 December 2026); 2017, the base year, at Data_CAL "BAS" of the same file: CAPRI's market data calibration fits the
+factors at both points (arm/calibrate_market_data.gms l. 1112 feed_conv.gms BAS, l. 1752 CUR) and CAPRI's ex-post
+market takes its calibration point at "BAS" (arm/load_cal.gms l. 170-245), FEDE included (arm/market1.gms l. 402-408
+over BASCAL). Checked against CAPRI's own fitted factors (pv_feedConv of data_market_1730defaulta.csv: "CUR" for 2030,
+"BAS" for 2017).
 """
 from __future__ import annotations
 
@@ -66,6 +75,7 @@ from _sources_io import read_source, source_records, write_source  # noqa: E402 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
 from build_noneu_market_supply_nq import EU_RM, UNITS, num, read_param  # noqa: E402
+from _calibration import DATA_COL  # noqa: E402  (a year's calibration point)
 
 UP = EXPORTS
 DATA = UP / "data_market_1730defaulta.csv"
@@ -124,7 +134,11 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", type=Path, default=DATA)
     ap.add_argument("--cal", type=Path, default=CAL)
+    ap.add_argument("--year", type=int, default=2030, choices=sorted(DATA_COL))
     a = ap.parse_args()
+    sys.path.insert(0, str(ROOT))
+    from capri_mod.data.inputs import year_dir
+    out_dir = year_dir(ROOT / "capri_data", a.year) / "market"
     cal_all = calories(a.cal)
     with open(ROOT / "capri_data" / "codes" / "capri" / "XX.csv", newline="") as f:
         xx = {r["code"] for r in csv.DictReader(f)}
@@ -136,7 +150,7 @@ def main() -> None:
     rmssup = {r for r in noneu if (r.endswith("000000") and r[:2] in ctry) or (r == "TUR" and "TR" in ctry)}
     regs = sorted(noneu - rmssup)
     keep_r = set(regs) | {rm_of[r] for r in regs}
-    pat = re.compile(r"^'([^']*)'\.'(FEED|PROD|PPRI|ARM1P|FSEI)'\.'([^']*)'\.'CAL'\s+(\S+)")
+    pat = re.compile(r"^'([^']*)'\.'(FEED|PROD|PPRI|ARM1P|FSEI)'\.'([^']*)'\.'" + DATA_COL[a.year] + r"'\s+(\S+)")
     data = defaultdict(dict)
     for r, it, p, v in read_param(a.data, "Data_CAL", pat, lambda m: m.group(1) in keep_r and m.group(3) in xx):
         data[(r, it)][p] = num(v)
@@ -171,21 +185,45 @@ def main() -> None:
         for k, c in conv.items():
             conv_rows.append((r, k, repr(prod[k]), repr(c), repr(c * cal[k]), repr(m_[k]), repr(up[k]),
                               int(abs(c - up[k]) <= 1e-12 * max(1.0, up[k]))))
-    with open(OUT / "feed_cal_content.csv", "w", newline="") as f:
-        w = csv.writer(f, lineterminator="\n")
-        w.writerow(["product", "kcal_per_kg"])
-        w.writerows((k, repr(v)) for k, v in sorted(cal.items()))
-    with open(OUT / "noneu_feed_energy.csv", "w", newline="") as f:
+    if a.year == 2030:                                  # of no year: written once, by the default run
+        with open(OUT / "feed_cal_content.csv", "w", newline="") as f:
+            w = csv.writer(f, lineterminator="\n")
+            w.writerow(["product", "kcal_per_kg"])
+            w.writerows((k, repr(v)) for k, v in sorted(cal.items()))
+    with open(out_dir / f"noneu_feed_energy_{a.year}.csv", "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["rms", "rm", "fede_kcal", "fede_price", "ave_feed_cost", "feed_cost_share", "solves"])
         w.writerows(reg_rows)
-    with open(OUT / "noneu_feed_conv.csv", "w", newline="") as f:
+    with open(out_dir / f"noneu_feed_conv_{a.year}.csv", "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["rms", "product", "prod_kt", "conv", "feed_conv", "expected", "upper", "binding"])
         w.writerows(conv_rows)
     raised = [r[0] for r in reg_rows if r[6] > 1]
-    print(f"feed_cal_content.csv: {len(cal)} products; noneu_feed_energy.csv: {len(reg_rows)} regions "
-          f"(share raised in {len(raised)}: {raised}); noneu_feed_conv.csv: {len(conv_rows)} factors")
+    print(f"feed_cal_content.csv: {len(cal)} products; noneu_feed_energy_{a.year}.csv: {len(reg_rows)} regions "
+          f"(share raised in {len(raised)}: {raised}); noneu_feed_conv_{a.year}.csv: {len(conv_rows)} factors")
+    # check: CAPRI's own fitted factors at the point (pv_feedConv.L, kcal fed per t of product)
+    capri = capri_feed_conv(a.data, "CUR" if a.year == 2030 else DATA_COL[a.year])
+    dev = [abs(float(c[4]) - capri[(c[0], c[1])]) / max(abs(capri[(c[0], c[1])]), 1.0)
+           for c in conv_rows if (c[0], c[1]) in capri]
+    print(f"  against CAPRI's pv_feedConv: {len(dev)} of {len(conv_rows)} factors, worst relative deviation "
+          f"{max(dev) if dev else float('nan'):.2e}")
+
+
+def capri_feed_conv(path: Path, point: str) -> dict:
+    """{(rms, product): pv_feedConv.L at the point} of CAPRI's market data file (the Variable's records)."""
+    pat = re.compile(r"^'([^']*)'\.'([^']*)'\.'" + point + r"'\.L\s+(\S+)")
+    out, on = {}, False
+    with open(path, encoding="latin-1") as fh:
+        for line in fh:
+            if "Variable pv_feedConv" in line:
+                on = True
+                continue
+            if on and (line.startswith("Parameter") or "Variable " in line):
+                break
+            m = pat.match(line) if on else None
+            if m:
+                out[(m.group(1), m.group(2))] = num(m.group(3))
+    return out
 
 
 if __name__ == "__main__":

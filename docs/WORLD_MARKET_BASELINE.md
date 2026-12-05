@@ -31,7 +31,7 @@ replaces the use of the traded products.
 ## Sugar beet, sugar and the dairy products
 
 - Sugar beet has no market, as in CAPRI: member states process beet into white sugar at their own yield
-  (`sugar_processing.csv`, `tools/build/build_sugar_processing.py`: CAPRI's 2030 reference beet harvest and processing,
+  (`sugar_processing_<year>.csv`, `tools/build/build_sugar_processing.py`: CAPRI's 2030 reference beet harvest and processing,
   sugar produced, PRCY 0.13-0.19, EU sugar per tonne of beet harvested 0.156). The supply bridge makes sugar = beet ×
   the member state's sugar per beet (`model._sugar_per_beet`); beet's price signal is the sugar price change
   (`model.py`, as CAPRI `arm/set_prices.gms`).

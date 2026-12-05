@@ -122,7 +122,7 @@ def v_feedQuant_fixed_start(Feed, RMSSUP=False, limit=0.5):
          v_feedQuant.Fx(RMS,XX) $ (DATA(RMS,"Feed",XX,"CUR") le 0.5) =  DATA(RMS,"Feed",XX,"CUR");
 
     In this project's notation: Feed = DATA(RMS, "Feed", XX, "CUR"), taken at the market's base (CAPRI's 2030
-    calibration point, Data_CAL FEED at CAL; noneu_feed_base.csv); RMSSUP the region's membership. A fixed cell has no
+    calibration point, Data_CAL FEED at CAL; noneu_feed_base_<year>.csv); RMSSUP the region's membership. A fixed cell has no
     FeedNQ_ (its domain needs v_feedQuant.LO ne .UP, arm/market_model.gms l. 1033-1036): the model leaves the cell's
     terms of the feed function out, so that its feed stays at its level (FeedMixin._noneu_feed_params). The other two
     statements: a non-EU cell without terms (l. 188) has none in the file, so it keeps its level in the model too; the

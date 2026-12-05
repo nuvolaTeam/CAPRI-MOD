@@ -1,5 +1,5 @@
 """CAPRI's land owners' welfare in the non-EU market regions (reports/welfare.gms l. 345-400, %supremaMrk% on; register
-DEP-43): its formula on CAPRI's own data (noneu_land_elas.csv, noneu_land_market.csv: p_elasLU, the trend point's land
+DEP-43): its formula on CAPRI's own data (noneu_land_elas.csv, noneu_land_market_2030.csv: p_elasLU, the trend point's land
 and rents, the input price index) and its Green Deal step's rents gives the step's ProfitLandUse per region and land
 type (capri_data/validation/greendeal_2030/noneu_landuse_welfare.csv, CAPRI's dataOut)."""
 from pathlib import Path
@@ -14,7 +14,7 @@ DATA = Path(__file__).resolve().parents[2] / "capri_data"
 
 def test_the_land_owners_surplus_is_capris_in_its_green_deal_step():
     el = pd.read_csv(DATA / "2017" / "market" / "noneu_land_elas.csv", keep_default_na=False)
-    lm = pd.read_csv(DATA / "2017" / "market" / "noneu_land_market.csv", keep_default_na=False)
+    lm = pd.read_csv(DATA / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "noneu_land_market_2030.csv", keep_default_na=False)
     chk = pd.read_csv(DATA / "validation" / "greendeal_2030" / "noneu_landuse_welfare.csv", keep_default_na=False)
     n = moved = 0
     worst = 0.0
@@ -139,7 +139,7 @@ def test_the_farms_profit_per_product_is_capris_in_its_reference_run():
     P = _M()._welfare_xx1_params()
     # CAPRI's regions with supply models (RMSSUP: Norway, the UK, Turkey, the Western Balkans) report their supply
     # models' profit (welfare.gms l. 360-380); the model has their market function only (a registered difference)
-    pr = pd.read_csv(DATA / "2017" / "market" / "noneu_market_prod.csv", keep_default_na=False)
+    pr = pd.read_csv(DATA / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "noneu_market_prod_2030.csv", keep_default_na=False)
     rmssup = set(pr.rms[pr.rmssup.astype(int) == 1])
     chk = pd.read_csv(DATA / "validation" / "greendeal_2030" / "noneu_profitagr.csv", keep_default_na=False)
     chk = chk[chk.run == "ref"]
@@ -176,7 +176,7 @@ def test_the_runs_report_gives_capris_profit_per_product_at_its_prices():
     from types import SimpleNamespace
     from capri_mod.market.welfare import WelfareMixin
     from capri_mod.market.inputs import MarketInputs
-    pr = pd.read_csv(DATA / "2017" / "market" / "noneu_market_prod.csv", keep_default_na=False)
+    pr = pd.read_csv(DATA / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "noneu_market_prod_2030.csv", keep_default_na=False)
     rmssup = set(pr.rms[pr.rmssup.astype(int) == 1])
     chk = pd.read_csv(DATA / "validation" / "greendeal_2030" / "noneu_profitagr.csv", keep_default_na=False)
     chk = chk[chk.run == "ref"]

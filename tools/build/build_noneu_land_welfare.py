@@ -8,7 +8,7 @@ downloaded; huggingface_hub, its own token file, never printed):
 - results/simini/sim_ini_21730/DATA.parquet: DATA(RMS, "PPri", "Inpe", "CAL") (welfare.gms divides the rents by it);
 - results/capmod/res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA/dataOut.parquet: the
   step's D_AREA and ProfitLandUse per land type (the check, not a model input).
-The land types' levels and rents at the calibration point are the land market's (noneu_land_market.csv land_kha,
+The land types' levels and rents at the calibration point are the land market's (noneu_land_market_2030.csv land_kha,
 rent: sim_ini's LEVL and D_AREA at CAL, the same numbers).
 
 - results/arm/elas_2_1730defaulta/p_hessNQSupp.parquet: the record order of CAPRI's 2030 market supply Hessian, which
@@ -42,6 +42,8 @@ sys.path.insert(0, str(ROOT))
 from capri_mod.csvio import read_csv  # noqa: E402  (exact float reads)
 
 MKT = ROOT / "capri_data" / "2017" / "market"
+#: the 2030 calibration's land market and supply functions (their year's folder since 5 December 2026, K253)
+MKT30 = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market"
 OUT = MKT / "noneu_land_elas.csv"
 OUT_CHECK = ROOT / "capri_data" / "validation" / "greendeal_2030" / "noneu_landuse_welfare.csv"
 RAW_REPO = "nuvolaTeam/capri-mod-raw"
@@ -102,7 +104,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", type=Path)
     a = ap.parse_args()
-    lm = read_csv(MKT / "noneu_land_market.csv", keep_default_na=False)
+    lm = read_csv(MKT30 / "noneu_land_market_2030.csv", keep_default_na=False)
     rms_list = sorted(set(lm.rms))
     e = pd.read_parquet(raw_file(a.raw, RAW_ELAS))
     if e["special"].fillna("").ne("").any():
@@ -131,7 +133,7 @@ def main():
     pd.DataFrame({"capri_x": order, "position": range(1, len(order) + 1)}).to_csv(OUT_ORDER, index=False,
                                                                                   lineterminator="\n")
     # CAPRI's PROFITAGR and PPRI per product of the regions with market supply functions, the reference and the step
-    nq = read_csv(MKT / "noneu_market_supply_nq.csv", keep_default_na=False)
+    nq = read_csv(MKT30 / "noneu_market_supply_nq_2030.csv", keep_default_na=False)
     rms_nq = sorted(set(nq.rms))
     rows = []
     for run, rel in (("ref", RAW_REF), ("gd", RAW_GD)):
