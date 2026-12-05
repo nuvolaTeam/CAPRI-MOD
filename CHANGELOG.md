@@ -794,6 +794,10 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
 - **K253: the N deposition of the base year (5 December 2026):** n_deposition_regional_<year>.csv, the base year's
   from CAPREG's 2017 ATMOSD (the same per ha as 2030's); the 2030 file moved (byte-identical); the loaders, the
   leaching row and the 2030 builders read the year's file. 28 base-folder files left.
+- **K257 fixed (5 December 2026):** a region whose reported solve has no cattle member herds (a projected year's first
+  solve: the split columns wait for its duals) is no longer left out of the environmental table; the manure CH4's
+  member factors apply only where the solution has the members' herds (capri_mod/environmental/member_emissions.py).
+  Found as a warning in two 2030 tests (IT200000, ES410000); runs of several loops were not affected.
 - **K253: the NH3 factors of the base year (5 December 2026):** build_nh3_factors.py takes --year: the base year's
   from CAPREG's 2017 results (the raw set's res_17<CC>/DATA2 at "Y", kept as capreg/nh3_rows_2017.parquet; the
   regional totals from CAPREG's "Impact" column, where 2030's dataOut has them in "NITF"); pigs' and poultry's

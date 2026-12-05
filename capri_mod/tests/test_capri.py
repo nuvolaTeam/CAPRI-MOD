@@ -5295,6 +5295,9 @@ def test_ammonia_options_stay_at_their_base_shares_in_the_2030_baseline():
                 ini[(a, t["tech"])] = ini.get((a, t["tech"]), 0.0) + s["w"] * t["ini"]
     assert sh and ("POUF", "CovStorHigh") in sh
     assert max(abs(v - ini.get(k, 0.0)) for k, v in sh.items()) < 1e-6
+    # the region's environmental indicators at the one loop's solve, whose split columns wait for its duals (no member
+    # herds): the animals keep their own factors (5 December 2026: KeyError 'DCOW' had left the region out of the table)
+    assert "IT200000" in b["environmental"].index
 
 
 def test_cattle_activities_and_young_animals_per_sex_as_capri():
