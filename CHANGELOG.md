@@ -794,6 +794,10 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
 - **K253: the N deposition of the base year (5 December 2026):** n_deposition_regional_<year>.csv, the base year's
   from CAPREG's 2017 ATMOSD (the same per ha as 2030's); the 2030 file moved (byte-identical); the loaders, the
   leaching row and the 2030 builders read the year's file. 28 base-folder files left.
+- **K253: the crops' input costs of the base year (5 December 2026):** build_plant_protection_cost.py takes --year:
+  the same CAPREG 2017 costs per ha, the yield-dependent parts at CAPRI's yield growth of the year (2030: 2017 -> 2030,
+  median 1.07; 2017: 1, as define_inputs.gms at the base year). The 2030 file moved to the baseline's year folder
+  (byte-identical); the supply reads the run's year. 27 base-folder files left.
 - **K257 fixed (5 December 2026):** a region whose reported solve has no cattle member herds (a projected year's first
   solve: the split columns wait for its duals) is no longer left out of the environmental table; the manure CH4's
   member factors apply only where the solution has the members' herds (capri_mod/environmental/member_emissions.py).

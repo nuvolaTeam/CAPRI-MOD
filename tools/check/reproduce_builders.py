@@ -109,6 +109,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     # the base year's own (KNOWN_ISSUES K252: CAPRI's ex-post mode, fertDistPriorYear "bas")
     ("build_overfert_factors", [str(SOURCES / "fert/multfact_1730.txt"), "--year", "BAS"], [SOURCES / "fert/multfact_1730.txt"]),
     ("build_plant_protection_cost", [], [D17]),
+    ("build_plant_protection_cost", ["--year", "2017"], [D17]),   # the base year's: yield growth 1 (K253)
     # the ammonia chain in dependency order (K88 census, 28 October 2026): CAPRI's ammonia input tables first, the cost
     # curves and technologies (whose intermediate the N loss cascade reads), the cascade (read by the fertiliser side
     # effects and the AD option), the AD option (read by the technology model), the technology model

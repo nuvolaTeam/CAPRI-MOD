@@ -91,7 +91,8 @@ SIM_YEAR_INPUTS = (
     "supply/land_market_{SIMY}_regions.csv", "supply/land_rents_{SIMY}.csv", "supply/livestock_input_cost_{SIMY}.csv",
     "supply/livestock_output_by_product_coef_{SIMY}.csv", "supply/ms_farm_balance_{SIMY}.csv",
     "supply/necr_{SIMY}.csv", "supply/pesticide_margins_{SIMY}.csv", "supply/pesticide_par_{SIMY}.csv",
-    "supply/plant_protection_capri_step_{SIMY}.csv", "supply/pmp_capri_{SIMY}.csv",
+    "supply/plant_protection_capri_step_{SIMY}.csv", "supply/plant_protection_cost_{SIMY}.csv",
+    "supply/pmp_capri_{SIMY}.csv",
     "supply/pmp_capri_{SIMY}_animals.csv", "supply/pmp_capri_{SIMY}_animals_members.csv",
     "supply/pmp_capri_{SIMY}_cattle_members.csv", "supply/pmp_capri_{SIMY}_mix.csv", "supply/pmp_recipe_{SIMY}.csv",
     "supply/pmp_recipe_{SIMY}_animals.csv", "supply/pmp_recipe_{SIMY}_animals_members.csv",
@@ -184,6 +185,8 @@ BASE_RUN_INPUTS = (
     "environment/lulucf_soil_carbon_orig_{SIMY}.csv", "environment/p_balance_crop_coefs_{SIMY}.csv",
     "policy/cap_ceilings_{SIMY}.csv", "policy/premium_scheme_shares_{SIMY}.csv",
     "policy/premium_output_shares_{SIMY}.csv",
+    # CAPRI's input costs per ha with the yield-dependent parts at the year's yield growth (1 at the base year, K253)
+    "supply/plant_protection_cost_{SIMY}.csv",
 )
 #: columns of the year in files of the base folder that a base-year run reads (the catch-crop share)
 BASE_RUN_COLUMNS = (("supply/cover_crops.csv", "catc_share_{SIMY}"),)
@@ -220,7 +223,7 @@ BASE_FOLDER_OF_THE_YEAR = (
     # market
     "market/luc_market_classes.csv", "market/luc_market_priors.csv", "market/luc_market_shares.csv",
     # supply
-    "supply/cover_crops.csv", "supply/plant_protection_cost.csv",
+    "supply/cover_crops.csv",
 )
 
 

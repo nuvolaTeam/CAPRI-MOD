@@ -5030,6 +5030,12 @@ solution), and the mitigation options' costs (CAPRI's 2030 prices and cost savin
   ATMOSD, the same per ha as 2030's, e.g. Denmark 18 kg N). The 2030 file moved, byte-identical; the 2030 builders
   that read it (the crop N coefficients, the technology mix, the pesticide calibration) and two tests read the 2030
   file. 28 files left.
+- **The crops' input costs (5 December 2026, local):** plant_protection_cost by year (build_plant_protection_cost.py
+  --year). Its costs per ha are CAPREG's 2017 in both; its yield-dependent parts (yd_rest, yd_plap, yd_inpo: f x cost x
+  G) and yield_growth carried CAPRI's yield growth 2017 -> 2030 (median 1.07), which a base-year run took where CAPRI's
+  define_inputs.gms sets G = 1 at %BAS% = %SIM% (l. 56-60). The base year's file has G = 1 (the yd parts 0.94 of 2030's at
+  the median); the 2030 file moved, byte-identical; the supply reads the run's year (input_costs_ha, the fallback of the
+  2030 coefficients and a base-year run's costs). 27 files left.
 - **Checked (5 December 2026, 03:20):** the six-unit Green Deal pair at 133d553 against 86c6d3e (the market's moves)
   identical at rtol 0 (55 differences, all metadata: the inputs' new names, the commit, the market supply Hessian's
   cache key); the two-unit base-year run at projection.sim_year 2017 (DK000000, IR010000) now reproduces the base
@@ -5037,7 +5043,7 @@ solution), and the mitigation options' costs (CAPRI's 2030 prices and cost savin
   and two loops with the 2030 market terms of 4 December (K252's check).
 - **Left:** the market's other 3 (the land use change market: CAPRI's ex-post sets the market LUC's annual factor to
   observed minus initial year, zero at the base year, arm/prep_market.gms l. 162-176: a decision as K252's for the
-  supply side is needed), the environmental 4 from CAPREG's 2017 results, the options' 22 at the base point (CAPRI's ini runs at
+  supply side is needed), the histosols (their fallowing option's terms from CAPRI's 2030 ini and max runs, as the options'), the options' 22 at the base point (CAPRI's ini runs at
   2017 being in no file in hand), and the 2040 counterparts with Y2.
 - **Status:** narrowed (4 December 2026): no silent use left (a 2040 projection stops, a base-year run says so); the
   GL food demand's base-year counterpart built; the other base-year counterparts open.

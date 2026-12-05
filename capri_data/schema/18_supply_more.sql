@@ -610,8 +610,8 @@ INSERT INTO value_units VALUES
   ('sup_plant_protection_capri_step_2030', 'plantp_cost_eur_ha', 'U_EuPerHa', 'capri', 'dataOut(R, '''', crop, ''Plantp_cost'', ''2030''), EUR per ha in CAPRI''s 2030 money, same run'),
   ('sup_plant_protection_capri_step_2030', 'levl_capri', 'U_1000ha', 'capri', 'dataOut(R, '''', crop, ''LEVL'', ''2030''), the weights, same run');
 
--- file: capri_data/2017/supply/plant_protection_cost.csv
-CREATE TABLE sup_plant_protection_cost (
+-- file: capri_data/baselines/capri_greendeal_ref/1730/supply/plant_protection_cost_2030.csv
+CREATE TABLE sup_plant_protection_cost_2030 (
     region VARCHAR NOT NULL,
     activity VARCHAR NOT NULL,
     plap_eur_ha DOUBLE,
@@ -627,18 +627,48 @@ CREATE TABLE sup_plant_protection_cost (
     capri_region VARCHAR NOT NULL,
     PRIMARY KEY (region, activity, capri_region)
 );
-COMMENT ON TABLE sup_plant_protection_cost IS 'CAPRI''s input costs that the Green Deal organic and pesticide targets shock, per model region and activity (2017). (tools/build/build_plant_protection_cost.py)';
+COMMENT ON TABLE sup_plant_protection_cost_2030 IS 'CAPRI''s input costs that the Green Deal organic and pesticide targets shock, per model region and activity (2017). (tools/build/build_plant_protection_cost.py) The 2030 run''s (capri_data/2017/supply/plant_protection_cost.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('sup_plant_protection_cost', 'plap_eur_ha', NULL, 'open', 'plant_protection_cost.plap_eur_ha: unit to be established'),
-  ('sup_plant_protection_cost', 'inpo_eur_ha', NULL, 'open', 'plant_protection_cost.inpo_eur_ha: unit to be established'),
-  ('sup_plant_protection_cost', 'fert_eur_ha', NULL, 'open', 'plant_protection_cost.fert_eur_ha: unit to be established'),
-  ('sup_plant_protection_cost', 'eful_eur_ha', NULL, 'open', 'plant_protection_cost.eful_eur_ha: unit to be established'),
-  ('sup_plant_protection_cost', 'eful_inpo_eur_ha', NULL, 'open', 'plant_protection_cost.eful_inpo_eur_ha: unit to be established'),
-  ('sup_plant_protection_cost', 'yd_rest_eur_ha', NULL, 'open', 'plant_protection_cost.yd_rest_eur_ha: unit to be established'),
-  ('sup_plant_protection_cost', 'yd_plap_eur_ha', NULL, 'open', 'plant_protection_cost.yd_plap_eur_ha: unit to be established'),
-  ('sup_plant_protection_cost', 'yd_inpo_eur_ha', NULL, 'open', 'plant_protection_cost.yd_inpo_eur_ha: unit to be established'),
-  ('sup_plant_protection_cost', 'yield_growth', NULL, 'open', 'plant_protection_cost.yield_growth: unit to be established'),
-  ('sup_plant_protection_cost', 'inpo_toin_share', NULL, 'open', 'plant_protection_cost.inpo_toin_share: unit to be established');
+  ('sup_plant_protection_cost_2030', 'plap_eur_ha', NULL, 'open', 'plant_protection_cost_2030.plap_eur_ha: unit to be established'),
+  ('sup_plant_protection_cost_2030', 'inpo_eur_ha', NULL, 'open', 'plant_protection_cost_2030.inpo_eur_ha: unit to be established'),
+  ('sup_plant_protection_cost_2030', 'fert_eur_ha', NULL, 'open', 'plant_protection_cost_2030.fert_eur_ha: unit to be established'),
+  ('sup_plant_protection_cost_2030', 'eful_eur_ha', NULL, 'open', 'plant_protection_cost_2030.eful_eur_ha: unit to be established'),
+  ('sup_plant_protection_cost_2030', 'eful_inpo_eur_ha', NULL, 'open', 'plant_protection_cost_2030.eful_inpo_eur_ha: unit to be established'),
+  ('sup_plant_protection_cost_2030', 'yd_rest_eur_ha', NULL, 'open', 'plant_protection_cost_2030.yd_rest_eur_ha: unit to be established'),
+  ('sup_plant_protection_cost_2030', 'yd_plap_eur_ha', NULL, 'open', 'plant_protection_cost_2030.yd_plap_eur_ha: unit to be established'),
+  ('sup_plant_protection_cost_2030', 'yd_inpo_eur_ha', NULL, 'open', 'plant_protection_cost_2030.yd_inpo_eur_ha: unit to be established'),
+  ('sup_plant_protection_cost_2030', 'yield_growth', NULL, 'open', 'plant_protection_cost_2030.yield_growth: unit to be established'),
+  ('sup_plant_protection_cost_2030', 'inpo_toin_share', NULL, 'open', 'plant_protection_cost_2030.inpo_toin_share: unit to be established');
+
+-- file: capri_data/2017/supply/plant_protection_cost_2017.csv
+CREATE TABLE sup_plant_protection_cost_2017 (
+    region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    plap_eur_ha DOUBLE,
+    inpo_eur_ha DOUBLE,
+    fert_eur_ha DOUBLE,
+    eful_eur_ha DOUBLE,
+    eful_inpo_eur_ha DOUBLE,
+    yd_rest_eur_ha DOUBLE,
+    yd_plap_eur_ha DOUBLE,
+    yd_inpo_eur_ha DOUBLE,
+    yield_growth DOUBLE,
+    inpo_toin_share DOUBLE,
+    capri_region VARCHAR NOT NULL,
+    PRIMARY KEY (region, activity, capri_region)
+);
+COMMENT ON TABLE sup_plant_protection_cost_2017 IS 'CAPRI''s input costs that the Green Deal organic and pesticide targets shock, per model region and activity (2017). (tools/build/build_plant_protection_cost.py) The base year''s (tools/build/build_plant_protection_cost.py --year 2017, KNOWN_ISSUES K253): the same costs, CAPRI''s yield growth G = 1 at the base year (capmod/define_inputs.gms l. 56-60), so the yd columns without the growth factor and yield_growth 1.';
+INSERT INTO value_units VALUES
+  ('sup_plant_protection_cost_2017', 'plap_eur_ha', NULL, 'open', 'plant_protection_cost_2017.plap_eur_ha: unit to be established'),
+  ('sup_plant_protection_cost_2017', 'inpo_eur_ha', NULL, 'open', 'plant_protection_cost_2017.inpo_eur_ha: unit to be established'),
+  ('sup_plant_protection_cost_2017', 'fert_eur_ha', NULL, 'open', 'plant_protection_cost_2017.fert_eur_ha: unit to be established'),
+  ('sup_plant_protection_cost_2017', 'eful_eur_ha', NULL, 'open', 'plant_protection_cost_2017.eful_eur_ha: unit to be established'),
+  ('sup_plant_protection_cost_2017', 'eful_inpo_eur_ha', NULL, 'open', 'plant_protection_cost_2017.eful_inpo_eur_ha: unit to be established'),
+  ('sup_plant_protection_cost_2017', 'yd_rest_eur_ha', NULL, 'open', 'plant_protection_cost_2017.yd_rest_eur_ha: unit to be established'),
+  ('sup_plant_protection_cost_2017', 'yd_plap_eur_ha', NULL, 'open', 'plant_protection_cost_2017.yd_plap_eur_ha: unit to be established'),
+  ('sup_plant_protection_cost_2017', 'yd_inpo_eur_ha', NULL, 'open', 'plant_protection_cost_2017.yd_inpo_eur_ha: unit to be established'),
+  ('sup_plant_protection_cost_2017', 'yield_growth', NULL, 'open', 'plant_protection_cost_2017.yield_growth: unit to be established'),
+  ('sup_plant_protection_cost_2017', 'inpo_toin_share', NULL, 'open', 'plant_protection_cost_2017.inpo_toin_share: unit to be established');
 
 -- file: capri_data/2017/supply/set_aside_split.csv
 CREATE TABLE sup_set_aside_split (

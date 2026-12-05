@@ -4564,6 +4564,7 @@
      "build_noneu_feed_nq",
      "build_noneu_market_supply_nq",
      "build_npk_balance_2030",
+     "build_plant_protection_cost",
      "build_price_trajectory_2030",
      "build_processing_nq",
      "build_processing_seeds",
@@ -4924,6 +4925,7 @@
      "build_noneu_feed_nq",
      "build_noneu_market_supply_nq",
      "build_npk_balance_2030",
+     "build_plant_protection_cost",
      "build_processing_nq",
      "build_processing_seeds",
      "build_processing_yields",
@@ -6151,6 +6153,7 @@
      "build_noneu_feed_nq",
      "build_noneu_market_supply_nq",
      "build_npk_balance_2030",
+     "build_plant_protection_cost",
      "build_price_trajectory_2030",
      "build_processing_nq",
      "build_processing_seeds",
@@ -10350,6 +10353,7 @@
      "build_noneu_feed_nq",
      "build_noneu_market_supply_nq",
      "build_npk_balance_2030",
+     "build_plant_protection_cost",
      "build_processing_nq",
      "build_processing_seeds",
      "build_processing_yields",
@@ -10445,6 +10449,7 @@
      "build_noneu_feed_nq",
      "build_noneu_market_supply_nq",
      "build_npk_balance_2030",
+     "build_plant_protection_cost",
      "build_price_trajectory_2030",
      "build_processing_nq",
      "build_processing_seeds",
@@ -11546,6 +11551,7 @@
      "build_noneu_feed_nq",
      "build_noneu_market_supply_nq",
      "build_npk_balance_2030",
+     "build_plant_protection_cost",
      "build_price_trajectory_2030",
      "build_processing_nq",
      "build_processing_seeds",
@@ -11848,6 +11854,7 @@
      "build_noneu_feed_nq",
      "build_noneu_market_supply_nq",
      "build_npk_balance_2030",
+     "build_plant_protection_cost",
      "build_price_trajectory_2030",
      "build_processing_nq",
      "build_processing_seeds",
@@ -46884,6 +46891,7 @@
      "build_noneu_feed_nq",
      "build_noneu_market_supply_nq",
      "build_npk_balance_2030",
+     "build_plant_protection_cost",
      "build_price_trajectory_2030",
      "build_processing_nq",
      "build_processing_seeds",
@@ -47077,6 +47085,7 @@
      "build_noneu_feed_nq",
      "build_noneu_market_supply_nq",
      "build_npk_balance_2030",
+     "build_plant_protection_cost",
      "build_price_trajectory_2030",
      "build_price_transmission_2030",
      "build_processing_nq",
@@ -47252,6 +47261,7 @@
      "build_noneu_feed_nq",
      "build_noneu_market_supply_nq",
      "build_npk_balance_2030",
+     "build_plant_protection_cost",
      "build_price_trajectory_2030",
      "build_processing_nq",
      "build_processing_seeds",
@@ -47477,6 +47487,7 @@
      "build_noneu_feed_nq",
      "build_noneu_market_supply_nq",
      "build_npk_balance_2030",
+     "build_plant_protection_cost",
      "build_price_trajectory_2030",
      "build_processing_nq",
      "build_processing_seeds",
@@ -47595,6 +47606,7 @@
      "build_noneu_feed_nq",
      "build_noneu_market_supply_nq",
      "build_npk_balance_2030",
+     "build_plant_protection_cost",
      "build_price_trajectory_2030",
      "build_processing_nq",
      "build_processing_seeds",
@@ -56424,6 +56436,7 @@
      "build_noneu_feed_nq",
      "build_noneu_market_supply_nq",
      "build_npk_balance_2030",
+     "build_plant_protection_cost",
      "build_price_trajectory_2030",
      "build_processing_nq",
      "build_processing_seeds",
@@ -72893,8 +72906,8 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_plant_protection_cost",
-    "sources": "$EXPORTS/res_2_1730greendeal_refdefaulta.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/gams/aggregation/defaultA.agg"
+    "builder": "build_plant_protection_cost:",
+    "sources": "$EXPORTS/res_2_1730greendeal_refdefaulta.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
    },
    "notes": [],
    "read_by": {
@@ -79754,11 +79767,11 @@
     ]
    }
   },
-  "sup_plant_protection_cost": {
-   "file": "capri_data/2017/supply/plant_protection_cost.csv",
+  "sup_plant_protection_cost_2017": {
+   "file": "capri_data/2017/supply/plant_protection_cost_2017.csv",
    "declared_in": "18_supply_more.sql",
    "layout": [],
-   "comment": "CAPRI's input costs that the Green Deal organic and pesticide targets shock, per model region and activity (2017). (tools/build/build_plant_protection_cost.py)",
+   "comment": "CAPRI's input costs that the Green Deal organic and pesticide targets shock, per model region and activity (2017). (tools/build/build_plant_protection_cost.py) The base year's (tools/build/build_plant_protection_cost.py --year 2017, KNOWN_ISSUES K253): the same costs, CAPRI's yield growth G = 1 at the base year (capmod/define_inputs.gms l. 56-60), so the yd columns without the growth factor and yield_growth 1.",
    "columns": [
     {
      "name": "region",
@@ -79839,75 +79852,228 @@
      "item": "eful_eur_ha",
      "unit": null,
      "status": "open",
-     "basis": "plant_protection_cost.eful_eur_ha: unit to be established"
+     "basis": "plant_protection_cost_2017.eful_eur_ha: unit to be established"
     },
     {
      "item": "eful_inpo_eur_ha",
      "unit": null,
      "status": "open",
-     "basis": "plant_protection_cost.eful_inpo_eur_ha: unit to be established"
+     "basis": "plant_protection_cost_2017.eful_inpo_eur_ha: unit to be established"
     },
     {
      "item": "fert_eur_ha",
      "unit": null,
      "status": "open",
-     "basis": "plant_protection_cost.fert_eur_ha: unit to be established"
+     "basis": "plant_protection_cost_2017.fert_eur_ha: unit to be established"
     },
     {
      "item": "inpo_eur_ha",
      "unit": null,
      "status": "open",
-     "basis": "plant_protection_cost.inpo_eur_ha: unit to be established"
+     "basis": "plant_protection_cost_2017.inpo_eur_ha: unit to be established"
     },
     {
      "item": "inpo_toin_share",
      "unit": null,
      "status": "open",
-     "basis": "plant_protection_cost.inpo_toin_share: unit to be established"
+     "basis": "plant_protection_cost_2017.inpo_toin_share: unit to be established"
     },
     {
      "item": "plap_eur_ha",
      "unit": null,
      "status": "open",
-     "basis": "plant_protection_cost.plap_eur_ha: unit to be established"
+     "basis": "plant_protection_cost_2017.plap_eur_ha: unit to be established"
     },
     {
      "item": "yd_inpo_eur_ha",
      "unit": null,
      "status": "open",
-     "basis": "plant_protection_cost.yd_inpo_eur_ha: unit to be established"
+     "basis": "plant_protection_cost_2017.yd_inpo_eur_ha: unit to be established"
     },
     {
      "item": "yd_plap_eur_ha",
      "unit": null,
      "status": "open",
-     "basis": "plant_protection_cost.yd_plap_eur_ha: unit to be established"
+     "basis": "plant_protection_cost_2017.yd_plap_eur_ha: unit to be established"
     },
     {
      "item": "yd_rest_eur_ha",
      "unit": null,
      "status": "open",
-     "basis": "plant_protection_cost.yd_rest_eur_ha: unit to be established"
+     "basis": "plant_protection_cost_2017.yd_rest_eur_ha: unit to be established"
     },
     {
      "item": "yield_growth",
      "unit": null,
      "status": "open",
-     "basis": "plant_protection_cost.yield_growth: unit to be established"
+     "basis": "plant_protection_cost_2017.yield_growth: unit to be established"
     }
    ],
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_plant_protection_cost",
-    "sources": "$EXPORTS/res_2_1730greendeal_refdefaulta.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/gams/aggregation/defaultA.agg"
+    "builder": "build_plant_protection_cost:year_2017",
+    "sources": "$EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
    },
    "notes": [],
    "read_by": {
-    "model": [
-     "capri_mod/data/loaders.py",
-     "capri_mod/data/sim_year_inputs.py"
-    ],
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "sup_plant_protection_cost_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/supply/plant_protection_cost_2030.csv",
+   "declared_in": "18_supply_more.sql",
+   "layout": [],
+   "comment": "CAPRI's input costs that the Green Deal organic and pesticide targets shock, per model region and activity (2017). (tools/build/build_plant_protection_cost.py) The 2030 run's (capri_data/2017/supply/plant_protection_cost.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "activity",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "plap_eur_ha",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "inpo_eur_ha",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "fert_eur_ha",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "eful_eur_ha",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "eful_inpo_eur_ha",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "yd_rest_eur_ha",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "yd_plap_eur_ha",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "yd_inpo_eur_ha",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "yield_growth",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "inpo_toin_share",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "capri_region",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "activity",
+    "capri_region"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "eful_eur_ha",
+     "unit": null,
+     "status": "open",
+     "basis": "plant_protection_cost_2030.eful_eur_ha: unit to be established"
+    },
+    {
+     "item": "eful_inpo_eur_ha",
+     "unit": null,
+     "status": "open",
+     "basis": "plant_protection_cost_2030.eful_inpo_eur_ha: unit to be established"
+    },
+    {
+     "item": "fert_eur_ha",
+     "unit": null,
+     "status": "open",
+     "basis": "plant_protection_cost_2030.fert_eur_ha: unit to be established"
+    },
+    {
+     "item": "inpo_eur_ha",
+     "unit": null,
+     "status": "open",
+     "basis": "plant_protection_cost_2030.inpo_eur_ha: unit to be established"
+    },
+    {
+     "item": "inpo_toin_share",
+     "unit": null,
+     "status": "open",
+     "basis": "plant_protection_cost_2030.inpo_toin_share: unit to be established"
+    },
+    {
+     "item": "plap_eur_ha",
+     "unit": null,
+     "status": "open",
+     "basis": "plant_protection_cost_2030.plap_eur_ha: unit to be established"
+    },
+    {
+     "item": "yd_inpo_eur_ha",
+     "unit": null,
+     "status": "open",
+     "basis": "plant_protection_cost_2030.yd_inpo_eur_ha: unit to be established"
+    },
+    {
+     "item": "yd_plap_eur_ha",
+     "unit": null,
+     "status": "open",
+     "basis": "plant_protection_cost_2030.yd_plap_eur_ha: unit to be established"
+    },
+    {
+     "item": "yd_rest_eur_ha",
+     "unit": null,
+     "status": "open",
+     "basis": "plant_protection_cost_2030.yd_rest_eur_ha: unit to be established"
+    },
+    {
+     "item": "yield_growth",
+     "unit": null,
+     "status": "open",
+     "basis": "plant_protection_cost_2030.yield_growth: unit to be established"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_plant_protection_cost:",
+    "sources": "$EXPORTS/res_2_1730greendeal_refdefaulta.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
     "builders": [],
     "checks": [],
     "tests": []

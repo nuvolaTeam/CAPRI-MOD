@@ -4503,8 +4503,8 @@
     "builder": "build_pesticides_2017 (not in the trace yet)"
    }
   },
-  "capri_data/2017/supply/plant_protection_cost.csv": {
-   "description": "CAPRI's input costs that the Green Deal organic and pesticide targets shock, per model region and activity (2017). (tools/build/build_plant_protection_cost.py)",
+  "capri_data/2017/supply/plant_protection_cost_2017.csv": {
+   "description": "CAPRI's input costs that the Green Deal organic and pesticide targets shock, per model region and activity (2017). (tools/build/build_plant_protection_cost.py) The base year's (tools/build/build_plant_protection_cost.py --year 2017, KNOWN_ISSUES K253): the same costs, CAPRI's yield growth G = 1 at the base year (capmod/define_inputs.gms l. 56-60), so the yd columns without the growth factor and yield_growth 1.",
    "kind": "coefficients",
    "vintage": "2017",
    "domain": "supply",
@@ -4512,13 +4512,9 @@
    "rows": 10237,
    "columns": 13,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py",
-    "capri_mod/data/sim_year_inputs.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_plant_protection_cost"
+    "builder": "build_plant_protection_cost:year_2017"
    }
   },
   "capri_data/2017/supply/pmp_own_price_elasticities.csv": {
@@ -6506,6 +6502,20 @@
     "builder": "build_plant_protection_capri_step_2030"
    },
    "catalogue_note": "tools/build/build_plant_protection_capri_step_2030.py: the comparison switch for DEP-51's crop-level part (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/supply/plant_protection_cost_2030.csv": {
+   "description": "CAPRI's input costs that the Green Deal organic and pesticide targets shock, per model region and activity (2017). (tools/build/build_plant_protection_cost.py) The 2030 run's (capri_data/2017/supply/plant_protection_cost.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "supply",
+   "status": "live",
+   "rows": 10237,
+   "columns": 13,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_plant_protection_cost:"
+   }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030.csv": {
    "description": "CAPRI's 2030 PMP terms of the crops (p_pmpQuadTechn, p_pmpQuadPact of the project lead's 2030 baseline calibration) as the Hessian on the model's activities per territory group, g_ij = H_ij sqrt(X_i X_j) (tools/build/build_pmp_capri_2030.py, K61)",
@@ -14748,7 +14758,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_plant_protection_cost"
+    "builder": "build_plant_protection_cost:"
    },
    "catalogue_note": "extract of CAPRI's raw file written and read back by its builder (not re-checked)"
   },
