@@ -66,9 +66,9 @@ _FILE_CATEGORY = {
     "manure_pool_costs.csv": "environment", "manure_pool_centres.csv": "environment",
     "land_market_{BY}.csv": "supply", "land_market_{SIMY}.csv": "supply",
     "land_market_{BY}_regions.csv": "supply", "land_market_{SIMY}_regions.csv": "supply",
-    "nh3_factors_capri.csv": "environment", "nh3_factors_capri_regions.csv": "environment",
+    "nh3_factors_capri_{SIMY}.csv": "environment", "nh3_factors_capri_{SIMY}_regions.csv": "environment",
     "cap_ceilings_{SIMY}.csv": "policy", "premium_scheme_shares_{SIMY}.csv": "policy", "premium_output_shares_{SIMY}.csv": "policy",
-    "n_deposition_regional.csv": "environment",
+    "n_deposition_regional_{SIMY}.csv": "environment",
     "manure_trade_{SIMY}.csv": "environment",
     "manure_housing_losses_{SIMY}.csv": "environment",
     "crop_residue_use_{SIMY}.csv": "environment",
@@ -820,8 +820,8 @@ def load_all_data(data_dir: Optional[Path] = None, validate: bool = False,
         # CAPRI's own baseline N surplus per ha (2030 reference) - the input to
         # its tiered nitrogen target (pol_input/greendeal/surptot.gms)
         "capri_baseline_surplus": _load_optional_csv(data_dir, _sim_name("capri_baseline_surplus_{SIMY}.csv")),
-        # atmospheric N deposition per region, CAPRI 2030 reference (EMEP-based)
-        "n_deposition_regional": _load_optional_csv(data_dir, "n_deposition_regional.csv"),
+        # atmospheric N deposition per region, CAPRI's (EMEP-based) of the run's year (K253)
+        "n_deposition_regional": _load_optional_csv(data_dir, _sim_name("n_deposition_regional_{SIMY}.csv")),
         # manure N trade between regions, CAPRI 2030 reference (MTRADE/EXCRET)
         "manure_trade": _load_optional_csv(data_dir, _sim_name("manure_trade_{SIMY}.csv")),
         # manure N lost in housing and storage per kg excreted, by region and animal, CAPRI 2030 reference

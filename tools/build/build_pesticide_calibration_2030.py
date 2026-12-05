@@ -33,7 +33,7 @@ Inputs, each CAPRI's own (claude/pesticide_p1_audit_2026-11-27.md):
   DATA(crop, FNUT | FOUT, "Y")             fert/fertned.gms rerun on the year's data (capri_mod/fert/npk.py
                                            fertned_at_yields; capri_crop_fertned_parts_2030.csv, with the straw's
                                            losses and production at "TRD", as the baseline has them), the fixation rate
-                                           capri_crop_n_coefs_2030.csv, the deposition n_deposition_regional.csv
+                                           capri_crop_n_coefs_2030.csv, the deposition n_deposition_regional_2030.csv
   the fertiliser calibration's levels      v_cropNutNeedMultFact per technology (sim_ini_21730; kept extract
                                            crop_nut_need_mult_fact_techn.parquet); the residues' availability net of the
                                            N2O loss and the mineral fertiliser's efficiency (npk_region_2030.csv
@@ -283,7 +283,7 @@ def main() -> None:
     NR = {(r, n): (float(me), float(ca)) for r, n, me, ca in zip(nr.capri_region, nr.nutrient, nr.mine_eff, nr.cres_avail)}
     nc = _read(BASE / "environment" / "capri_crop_n_coefs_2030.csv")
     BIOFIX = {(r, c): float(b or 0.0) for r, c, b in zip(nc.capri_region, nc.crop, nc.biofix_rate)}
-    dep = _read(ROOT / "capri_data" / "2017" / "environment" / "n_deposition_regional.csv")
+    dep = _read(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv")
     DEP = dict(zip(dep.region, dep.deposition_kg_n_per_ha.astype(float)))
     pa = _read(ROOT / "capri_data" / "2017" / "supply" / "pesticides_2017.csv")
     APP = {(r, c, i): float(g) for r, c, i, g in zip(pa.region, pa.activity, pa["item"], pa.g_ha)}

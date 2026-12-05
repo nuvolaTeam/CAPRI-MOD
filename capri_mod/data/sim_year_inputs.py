@@ -37,6 +37,8 @@ SIM_YEAR_INPUTS = (
     "environment/manure_pool_market_{SIMY}.csv", "environment/manure_trade_{SIMY}.csv",
     "environment/npk_crop_coefs_{SIMY}.csv", "environment/npk_region_{SIMY}.csv",
     "environment/p_balance_crop_coefs_{SIMY}.csv", "environment/wintercov_inishare_{SIMY}.csv",
+    "environment/nh3_factors_capri_{SIMY}.csv", "environment/nh3_factors_capri_{SIMY}_regions.csv",
+    "environment/n_deposition_regional_{SIMY}.csv",
     # feed
     "feed/feed_cereal_mix_{SIMY}.csv", "feed/fodder_onfarm_share_{SIMY}.csv", "feed/fodder_value_{SIMY}.csv",
     "feed/milk_for_feeding_{SIMY}.csv", "feed/straw_balance_{SIMY}.csv",
@@ -172,6 +174,9 @@ BASE_RUN_INPUTS = (
     "environment/crop_residue_use_{SIMY}.csv", "environment/crop_residues_{SIMY}.csv",
     "environment/carbon_dm_energy_{SIMY}.csv", "environment/manure_n_shares_{SIMY}.csv",
     "environment/carbon_animals_{SIMY}.csv", "environment/wintercov_inishare_{SIMY}.csv", "environment/luc_{SIMY}.csv",
+    # CAPRI's NH3 factors: the base year's from CAPREG's 2017 results (K253, 5 December 2026)
+    "environment/nh3_factors_capri_{SIMY}.csv", "environment/nh3_factors_capri_{SIMY}_regions.csv",
+    "environment/n_deposition_regional_{SIMY}.csv",
     "environment/luc_priors_{SIMY}.csv", "environment/lulucf_biomass_jrc_{SIMY}.csv",
     "environment/lulucf_cn_ratio_{SIMY}.csv", "environment/lulucf_crf_data_{SIMY}.csv",
     "environment/lulucf_land_climzone_jrc_{SIMY}.csv", "environment/lulucf_organic_soil_ef_{SIMY}.csv",
@@ -212,8 +217,6 @@ BASE_FOLDER_OF_THE_YEAR = (
     "abatement/mitigation/urea_subst_option.csv", "abatement/mitigation/winter_cover_option.csv",
     # environment
     "environment/histosol.csv",
-    "environment/n_deposition_regional.csv", "environment/nh3_factors_capri.csv",
-    "environment/nh3_factors_capri_regions.csv",
     # market
     "market/luc_market_classes.csv", "market/luc_market_priors.csv", "market/luc_market_shares.csv",
     # supply

@@ -1980,6 +1980,18 @@ COMMENT ON TABLE src_ms_farm_balance_items IS 'CAPRI''s member states'' farm bal
 INSERT INTO value_units VALUES
   ('src_ms_farm_balance_items', 'value', NULL, 'open', 'CAPRI DATA(MS, item, product, year): 1000 t (GROF, SEDF, LOSF) or EUR per t (UVAG, UVAP, UVAB); no single unit code');
 
+-- file: capri_data/sources/raw/capri/results/capreg/nh3_rows_2017.parquet
+CREATE TABLE src_capreg_nh3_rows_2017 (
+    region VARCHAR NOT NULL,
+    item0 VARCHAR NOT NULL,                     -- the activity, or MINFER, NH3MIN, NH3TOT
+    item1 VARCHAR NOT NULL CHECK (item1 IN ('GNH3', 'LEVL', 'MANN', 'NITF')),
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, item0, item1)
+);
+COMMENT ON TABLE src_capreg_nh3_rows_2017 IS 'CAPREG''s 2017 results (the raw set''s res_17<CC>/DATA2 at Y, CAPRI''s base data) used for the base year''s NH3 factors: the animals'' GNH3, LEVL and MANN per region, and the regional totals of MINFER, NH3MIN and NH3TOT (their Impact column, kt N) under NITF, the 2030 dataOut''s column of the totals (tools/build/build_nh3_factors.py --year 2017; KNOWN_ISSUES K253)';
+INSERT INTO value_units VALUES
+  ('src_capreg_nh3_rows_2017', 'value', NULL, 'open', 'per activity: GNH3 kg NH3-N per head, LEVL 1000 heads, MANN kg N per head; per region (NITF): kt N');
+
 -- file: capri_data/sources/raw/capri/results/sim_ini_21730/fnut_uvap_uvab_bas.parquet
 CREATE TABLE src_fnut_uvap_uvab_bas (
     ms VARCHAR NOT NULL,

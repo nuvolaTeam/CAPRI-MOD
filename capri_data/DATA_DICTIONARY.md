@@ -112,7 +112,7 @@ cake (CAPRI's codes, as the market's).
 |---|---|---|
 | `2017/feed/fodder_balance_2017.csv` | Regional fodder balances: usable fodder per ha, base fodder value, fodder per head | `tools/build/build_fodder_balance.py` (CAPRI rations, UVAG) |
 | `2017/supply/land_market_2017.csv` (and `_2030`; `_regions.csv` per-region source) | Land-type base areas (6 types) and CAPRI land-market matrices, long format region,row,col,value (row `base_kha` = levels); 221 regions. JSON until 23 October 2026 | `tools/build/build_land_market.py` (pmppar `p_pmpQuadLandTypes`) |
-| `2017/environment/nh3_factors_capri.csv` | Ammonia shares of excreted N per animal and of mineral N (221 regions) | `tools/build/build_nh3_factors.py` (CAPRI 2030 reference) |
+| `baselines/capri_greendeal_ref/1730/environment/nh3_factors_capri_2030.csv` (CAPRI's 2030 reference); `2017/environment/nh3_factors_capri_2017.csv` the base year's (CAPREG's 2017 results; K253) | Ammonia shares of excreted N per animal and of mineral N (250 regions) | `tools/build/build_nh3_factors.py [--year 2017]` (CAPRI 2030 reference) |
 | `2017/supply/young_animals_2017.csv` | CAPRI's young-animal flows per model head (calves, young cattle, replacement cows, piglets, lambs: produced and used per head, base net, base value) | `tools/build/build_young_animals.py` (res_17); CAPRI's young-animal markets (`CAPRIModel._update_young_animal_prices`) |
 | `2017/supply/livestock_product_value_coef.csv`, `livestock_product_value_by_market_coef.csv` | Value of an animal's final products (no young animals) per model head, total and by market (`ACT.MARKET`, e.g. `DCOW.MILK`, `DCOW.BEEF`): CAPRI quantity x national UVAG x LEVL / model heads. What a meat, milk or egg price change moves (quantity x price change) and the product share in livestock supply elasticities | `tools/build/build_shg_split.py` (`coefficient_tables`, through `build_livestock_output_coef.build_product_values_by_market`); the by-market file also by `tools/build/build_livestock_products.py` (res_17) |
 | `2017/supply/mineral_n_price.csv` | Mineral fertiliser N unit value per country; not used by the default model | CAPRI 2017 national UVAG NITF |
@@ -152,7 +152,7 @@ The `null` scenario has settings only (no factors: the identity of the projectio
 ### Nested inputs as long tables (converted from JSON on 31 October 2026)
 
 Read and written by capri_mod/data/nested_tables.py, which gives the readers the structure they used before. Companion
-files: `manure_pool_centres.csv`; `nh3_factors_capri_regions.csv`; `fodder_balance_2017_use.csv`;
+files: `manure_pool_centres.csv`; `nh3_factors_capri_<year>_regions.csv`; `fodder_balance_2017_use.csv`;
 `world_market_baseline_products.csv`; `feed_demand_nonEU_<year>_elasticities.csv`, `feed_demand_nonEU_<year>_capri_regions.csv` (2030's in the baseline's year folder, the base year's in 2017/market; K253);
 `young_animals_2017_coef.csv`, `young_animals_by_sex_2017_coef.csv`. `feed_ration_2017.csv` holds one value per row
 (region, animal, block, feed, nutrient, value: the feed empty in the requirements, the nutrient empty in the ration,

@@ -7,8 +7,8 @@ last digit: written with repr, read with float). A missing file raises FileNotFo
 
     manure pools      manure_pool_centres.csv (pool, region); manure_pool_costs.csv (from, to, km, eur_per_t_n)
                       -> {"centre": {pool: region}, "pairs": {"A|B": {"km", "eur_per_t_n"}}}
-    NH3 factors       nh3_factors_capri.csv (region, animal, manure_share);
-                      nh3_factors_capri_regions.csv (region, mineral_share, source, capri_nh3_total_ktN)
+    NH3 factors       nh3_factors_capri_<year>.csv (region, animal, manure_share);
+                      nh3_factors_capri_<year>_regions.csv (region, mineral_share, source, capri_nh3_total_ktN)
                       -> {region: {"manure_share": {animal: v}, "mineral_share", "source", "capri_nh3_total_ktN"}}
     feed rations      feed_ration_2017.csv (region, animal, block, feed, nutrient, value): a block keyed by feed
                       (ration, price, capri_slope, capri_slope_2030: nutrient empty), by nutrient (req: feed empty) or
@@ -106,7 +106,7 @@ NH3_REGIONS = ["region", "mineral_share", "source", "capri_nh3_total_ktN"]
 
 
 def write_nh3_factors(path: Path, regions: dict) -> None:
-    """path: .../nh3_factors_capri.csv; the regional values go to nh3_factors_capri_regions.csv."""
+    """path: .../nh3_factors_capri_<year>.csv; the regional values go to nh3_factors_capri_<year>_regions.csv."""
     _write(path, NH3_SHARES, ([r, a, _num(v)] for r, rec in regions.items() for a, v in rec["manure_share"].items()))
     _write(_sibling(path, "_regions"), NH3_REGIONS,
            ([r, _num(rec["mineral_share"]), rec["source"], _num(rec["capri_nh3_total_ktN"])]

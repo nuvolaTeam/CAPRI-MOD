@@ -14,7 +14,7 @@ class AmmoniaBlock:
         d = getattr(self.par, "nh3_fac_cache", None)
         if d is None:
             from capri_mod.data.nested_tables import read_nh3_factors
-            d = read_nh3_factors(_inputs.current().path("nh3_factors_capri.csv", "environment"))
+            d = read_nh3_factors(_inputs.current().path(_inputs.sim_name("nh3_factors_capri_{SIMY}.csv"), "environment"))
             self.par.nh3_fac_cache = d
         return d
 

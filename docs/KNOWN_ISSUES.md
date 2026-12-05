@@ -13,7 +13,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 
 | # | Issue | Status |
 |---|---|---|
-| [K253](#k253) | Files of the base year's folder built from CAPRI's 2030 run: 66 of 77 traced hold its numbers (the market's terms at CAPRI's 2030 calibration point, the mitigation options' and the N cascade's terms, NH3 factors, N deposition, histosols), not named with the year | narrowed (5 December 2026): declared (a projection to another year stops naming them, a base-year run says so in its log); the GL food demand, use components, seed crushing, the processing functions, the dairy blocks, sugar processing, the processing yields, the EU market supply functions and the non-EU feed energy balance, feed functions, market supply functions and land block, the feed bulks and the non-EU feed demand at the base year's point built (CAPRI's ex-post form; the base year's market terms from CAPRI's 2030 calibration, the project lead's choice (b)), 31 left (noneu_land_elas.csv, found later, done too) |
+| [K253](#k253) | Files of the base year's folder built from CAPRI's 2030 run: 66 of 77 traced hold its numbers (the market's terms at CAPRI's 2030 calibration point, the mitigation options' and the N cascade's terms, NH3 factors, N deposition, histosols), not named with the year | narrowed (5 December 2026): declared (a projection to another year stops naming them, a base-year run says so in its log); the GL food demand, use components, seed crushing, the processing functions, the dairy blocks, sugar processing, the processing yields, the EU market supply functions and the non-EU feed energy balance, feed functions, market supply functions and land block, the feed bulks and the non-EU feed demand at the base year's point built (CAPRI's ex-post form; the base year's market terms from CAPRI's 2030 calibration, the project lead's choice (b)), 31 left (noneu_land_elas.csv, found later, done too); the NH3 factors from CAPREG's 2017 results and the N deposition, 28 left |
 | [K13](#k13) | Farm-to-Fork milk price | narrowed (4 December 2026): on CAPRI star 3.0's own Green Deal step within 0.4 points (ckpt13); the gap to JRC121368 is another CAPRI version's |
 | [K79](#k79) | Member-state production that keeps moving between iterations | open (a comparison only): RO000000's soya in the carbon tax, a damped oscillation CAPRI's stop rule ends at iteration 12 (1.6%); its supply elasticity is CAPRI's (7.64 against CAPRI's 8.28, 3 December 2026), so CAPRI's behaviour; waiting for CAPRI's own tax run to compare |
 | [K92](#k92) | Farm-to-Fork changes furthest from JRC121368, besides the milk price | narrowed (4 December 2026): on CAPRI star 3.0's own Green Deal step the prices and herds within 0.7 points (ckpt13); the gap to JRC121368 is another CAPRI version's |
@@ -4990,6 +4990,25 @@ solution), and the mitigation options' costs (CAPRI's 2030 prices and cost savin
   as land_market_2030_regions.csv, since nested_tables.py finds a companion by suffixing the stem): the base year's feed
   shares at Data_CAL "BAS", the elasticities CAPRI's 2030 calibration's p_ElasFeed (choice (b), as the base year's
   supply elasticities) weighted with the base year's feed. The 2030 files moved, byte-identical. 31 files left.
+- **The NH3 factors (5 December 2026, local):** nh3_factors_capri and its regional companion by year
+  (build_nh3_factors.py --year; the companion named nh3_factors_capri_<year>_regions.csv). The base year's from
+  CAPREG's 2017 results (res_17<CC>/DATA2 of the raw set, "Y"), the same ratios (GNH3 / MANN weighted by excreted N,
+  NH3MIN / MINFER), the regional totals from CAPREG's "Impact" column (its "NITF" holds them per ha of UAAR, where the
+  2030 dataOut's "NITF" holds the totals: Denmark's NH3TOT 40.5 kg N per ha, 109.0 kt; 2030: 76.1 kt). Against 2030's
+  factors, the median ratio per animal: cattle, sheep and goats 1.00, pigs 1.07, laying hens 1.35, poultry for meat
+  1.59 (CAPRI's 2030 reference abates poultry and pig ammonia); the mineral shares equal. A base-year run took the 2030
+  factors until now: its ammonia (and the ammonia technologies' valuation in supply/abatement.py) were too low for pigs
+  and poultry. The 2030 files moved under the year's name, byte-identical. 29 files left.
+- **The N deposition (5 December 2026, local):** n_deposition_regional by year (build_n_deposition_substitution.py
+  --year 2017 writes it beside the base year's substitution terms, from capri_gnb_components_2017.csv: CAPREG's 2017
+  ATMOSD, the same per ha as 2030's, e.g. Denmark 18 kg N). The 2030 file moved, byte-identical; the 2030 builders
+  that read it (the crop N coefficients, the technology mix, the pesticide calibration) and two tests read the 2030
+  file. 28 files left.
+- **Checked (5 December 2026, 03:20):** the six-unit Green Deal pair at 133d553 against 86c6d3e (the market's moves)
+  identical at rtol 0 (55 differences, all metadata: the inputs' new names, the commit, the market supply Hessian's
+  cache key); the two-unit base-year run at projection.sim_year 2017 (DK000000, IR010000) now reproduces the base
+  areas within 0.003% (Denmark's pulses; median 0.0001%) and converges in one loop, against 1.62% (Denmark's pulses)
+  and two loops with the 2030 market terms of 4 December (K252's check).
 - **Left:** the market's other 3 (the land use change market: CAPRI's ex-post sets the market LUC's annual factor to
   observed minus initial year, zero at the base year, arm/prep_market.gms l. 162-176: a decision as K252's for the
   supply side is needed), the environmental 4 from CAPREG's 2017 results, the options' 22 at the base point (CAPRI's ini runs at

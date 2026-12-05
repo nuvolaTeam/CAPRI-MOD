@@ -65,7 +65,7 @@ OUT_PARTS = OUT.with_name("capri_crop_fertned_parts_2030.csv")
 #: output (the fodder's with LOSF / GROF), residFnutPact, the region's straw losses and production (LOSF, GROF of STRA);
 #: in the order of capri_mod/supply/equations/fertned.py fertned_at_yields
 PARTS_COLS = FN.FERTNED_PARTS
-DEPOSITION = ROOT / "capri_data" / "2017" / "environment" / "n_deposition_regional.csv"
+DEPOSITION = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv"
 P1 = re.compile(r"'([^']+)'\.''\.'([^']+)'\.'(LEVL|YILD|NITF|NCRD|MANN)'\.'2030'\s+([-0-9.eE+]+)")
 P2 = re.compile(r"'([^']+)'\.'nutNed_biofix'\.'([^']+)'\.'NITF'\.'2030'\s+([-0-9.eE+]+)")
 P3 = re.compile(r"'([^']+)'\.''\.'EXPPRD'\.'NITF'\.'2030'\s+([-0-9.eE+]+)")

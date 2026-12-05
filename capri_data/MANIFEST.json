@@ -1676,62 +1676,48 @@
    ],
    "catalogue_note": "The model's calibration value of manure (N, P2O5, K2O) at the base year per CAPRI region, CAPRI's p_dualValueManureCal of its ex-post mode, from the model's base-year calibration (tools/run/base_year_manure_values.py; KNOWN_ISSUES K252); read by tools/build/build_manure_pool_market.py --year 2017. (not re-checked)"
   },
-  "capri_data/2017/environment/n_deposition_regional.csv": {
-   "description": "Atmospheric N deposition and the fertiliser substitution terms per model region, from CAPRI's 2030 reference. (tools/build/build_n_deposition_substitution.py)",
+  "capri_data/2017/environment/n_deposition_regional_2017.csv": {
+   "description": "Atmospheric N deposition and the fertiliser substitution terms per model region, from CAPRI's 2030 reference. (tools/build/build_n_deposition_substitution.py) The base year's: CAPREG's 2017 ATMOSD (capri_gnb_components_2017.csv; KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "vintage": "2030",
+   "vintage": "2017 ex-post point",
    "domain": "environment",
    "status": "live",
    "rows": 250,
    "columns": 3,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py",
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/supply/nlp.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_n_deposition_substitution:"
+    "builder": "build_n_deposition_substitution:year_2017"
    },
    "catalogue_note": "Atmospheric N deposition per ha by region (CAPRI 2030 reference, EMEP-based); 157 NUTS-2, 91 national. Deposition changes slowly; 2030 used for the 2017 base. (not re-checked)"
   },
-  "capri_data/2017/environment/nh3_factors_capri.csv": {
-   "description": "CAPRI's share of each animal's excreted N lost as NH3-N (GNH3 / MANN, weighted by excreted N; res_2_1730greendeal_refdefaulta dataOut; national rows where regional are missing), per model region and animal (tools/build/build_nh3_factors.py; nh3_factors_capri.json until 31 October 2026; capri_mod/data/nested_tables.py)",
+  "capri_data/2017/environment/nh3_factors_capri_2017.csv": {
+   "description": "CAPRI's share of each animal's excreted N lost as NH3-N (GNH3 / MANN, weighted by excreted N; CAPREG's 2017 results res_17<CC> DATA2 at Y; national rows where regional are missing), per model region and animal (tools/build/build_nh3_factors.py; nh3_factors_capri.json until 31 October 2026; capri_mod/data/nested_tables.py) The base year's: from CAPREG's 2017 results (res_17<CC> DATA2 at Y; KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "vintage": "2030 reference",
+   "vintage": "2017 ex-post point",
    "domain": "environment",
    "status": "live",
-   "rows": 2746,
+   "rows": 2750,
    "columns": 3,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py",
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/environmental/ammonia.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_nh3_factors"
+    "builder": "build_nh3_factors:year_2017"
    },
    "catalogue_note": "Ammonia shares of excreted N per animal (GNH3/MANN, weighted by excreted N); the mineral N shares (NH3MIN/MINFER) in nh3_factors_capri_regions.csv; converted from JSON on 31 October 2026 (capri_mod/data/nested_tables.py), the same values. (not re-checked)"
   },
-  "capri_data/2017/environment/nh3_factors_capri_regions.csv": {
-   "description": "per model region: CAPRI's share of mineral N lost as NH3-N (NH3MIN / MINFER), whether the factors are the region's or its country's, and CAPRI's NH3 total (tools/build/build_nh3_factors.py; with nh3_factors_capri.csv, from nh3_factors_capri.json until 31 October 2026)",
+  "capri_data/2017/environment/nh3_factors_capri_2017_regions.csv": {
+   "description": "per model region: CAPRI's share of mineral N lost as NH3-N (NH3MIN / MINFER), whether the factors are the region's or its country's, and CAPRI's NH3 total (tools/build/build_nh3_factors.py; with nh3_factors_capri.csv, from nh3_factors_capri.json until 31 October 2026) The base year's: from CAPREG's 2017 results, the regional totals of its Impact column (KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "vintage": "2030 reference",
+   "vintage": "2017 ex-post point",
    "domain": "environment",
    "status": "live",
    "rows": 250,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py",
-    "capri_mod/data/sim_year_inputs.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_nh3_factors"
+    "builder": "build_nh3_factors:year_2017"
    },
    "catalogue_note": "Ammonia share of mineral N (NH3MIN/MINFER) per region, the factors' source (regional or national) and CAPRI's NH3 total; converted from JSON on 31 October 2026 (capri_mod/data/nested_tables.py), the same values. (not re-checked)"
   },
@@ -5322,6 +5308,51 @@
     "builder": "build_manure_trade_base:"
    },
    "catalogue_note": "CAPRI's manure N trade between regions at the base year (p_priorMTrade postMode at BAS, CAPREG's 2017 excretion), for a base-year run (KNOWN_ISSUES K252): export share of excretion, import per ha of cropland; counts only where the run trades manure (manureTradeNew). (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/n_deposition_regional_2030.csv": {
+   "description": "Atmospheric N deposition and the fertiliser substitution terms per model region, from CAPRI's 2030 reference. (tools/build/build_n_deposition_substitution.py) The 2030 run's (capri_data/2017/environment/n_deposition_regional.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2030",
+   "domain": "environment",
+   "status": "live",
+   "rows": 250,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_n_deposition_substitution:"
+   },
+   "catalogue_note": "Atmospheric N deposition per ha by region (CAPRI 2030 reference, EMEP-based); 157 NUTS-2, 91 national. Deposition changes slowly; 2030 used for the 2017 base. (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/nh3_factors_capri_2030.csv": {
+   "description": "CAPRI's share of each animal's excreted N lost as NH3-N (GNH3 / MANN, weighted by excreted N; res_2_1730greendeal_refdefaulta dataOut; national rows where regional are missing), per model region and animal (tools/build/build_nh3_factors.py; nh3_factors_capri.json until 31 October 2026; capri_mod/data/nested_tables.py) The 2030 run's (capri_data/2017/environment/nh3_factors_capri.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2030 reference",
+   "domain": "environment",
+   "status": "live",
+   "rows": 2746,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_nh3_factors:"
+   },
+   "catalogue_note": "Ammonia shares of excreted N per animal (GNH3/MANN, weighted by excreted N); the mineral N shares (NH3MIN/MINFER) in nh3_factors_capri_regions.csv; converted from JSON on 31 October 2026 (capri_mod/data/nested_tables.py), the same values. (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/nh3_factors_capri_2030_regions.csv": {
+   "description": "per model region: CAPRI's share of mineral N lost as NH3-N (NH3MIN / MINFER), whether the factors are the region's or its country's, and CAPRI's NH3 total (tools/build/build_nh3_factors.py; with nh3_factors_capri.csv, from nh3_factors_capri.json until 31 October 2026) The 2030 run's (capri_data/2017/environment/nh3_factors_capri_regions.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2030 reference",
+   "domain": "environment",
+   "status": "live",
+   "rows": 250,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_nh3_factors:"
+   },
+   "catalogue_note": "Ammonia share of mineral N (NH3MIN/MINFER) per region, the factors' source (regional or national) and CAPRI's NH3 total; converted from JSON on 31 October 2026 (capri_mod/data/nested_tables.py), the same values. (not re-checked)"
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/npk_crop_coefs_2030.csv": {
    "description": "CAPRI's crop nutrient balance for N, P and K (supply/supply_model.gms NUTNED_, fertDistMine_, fertDistExcr_, (tools/build/build_npk_balance_2030.py)",
@@ -14145,6 +14176,21 @@
     "nature": "source-extract"
    },
    "catalogue_note": "the base year's N balance records kept by tools/build/build_capri_gnb_components.py --year 2017 --download (KNOWN_ISSUES K252) (not re-checked)"
+  },
+  "capri_data/sources/raw/capri/results/capreg/nh3_rows_2017.parquet": {
+   "description": "CAPREG's 2017 results (the raw set's res_17<CC>/DATA2 at Y, CAPRI's base data) used for the base year's NH3 factors: the animals' GNH3, LEVL and MANN per region, and the regional totals of MINFER, NH3MIN and NH3TOT (their Impact column, kt N) under NITF, the 2030 dataOut's column of the totals (tools/build/build_nh3_factors.py --year 2017; KNOWN_ISSUES K253)",
+   "kind": "base",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "source",
+   "rows": 14889,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_nh3_factors (not in the trace yet)"
+   },
+   "catalogue_note": "extract of CAPREG's 2017 results (res_17<CC>/DATA2 of the raw set) for the base year's NH3 factors (tools/build/build_nh3_factors.py --year 2017) (not re-checked)"
   },
   "capri_data/sources/raw/capri/results/capreg/pesticide_data.parquet": {
    "description": "CAPREG's 2017 DATA(region, col, PESTOF..PESTOO, \"Y\") of capreg/res_17<CC>.gdx (DATA2), every column with a value: the crops' applications (g per ha), the unit values (UVAG, UVAB: EUR per kg) and CAPREG's aggregates and accounts; written and read back by tools/build/build_pesticides_2017.py (a build without capri_sources)",

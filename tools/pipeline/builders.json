@@ -1256,7 +1256,7 @@
     "$EXPORTS/res_2_1730greendeal_refdefaulta.zip"
    ],
    "inputs": [
-    "capri_data/2017/environment/n_deposition_regional.csv",
+    "capri_data/baselines/capri_greendeal_ref/1730/environment/n_deposition_regional_2030.csv",
     "capri_data/codes/capri_member_state_codes.csv"
    ],
    "code": [
@@ -6068,8 +6068,7 @@
     "capri_data/baselines/capri_greendeal_ref/1730/environment/capri_gnb_components_2030.csv",
     "capri_data/codes/capri_member_state_codes.csv",
     "capri_data/codes/eu_market_blocks.csv",
-    "capri_data/codes/regional_units.csv",
-    "capri_mod/settings/defaults.toml"
+    "capri_data/codes/regional_units.csv"
    ],
    "code": [
     "tools/build/build_n_deposition_substitution.py",
@@ -6078,7 +6077,7 @@
    "external": [],
    "outputs": [
     "capri_data/baselines/capri_greendeal_ref/1730/environment/fertiliser_substitution_2030.csv",
-    "capri_data/2017/environment/n_deposition_regional.csv"
+    "capri_data/baselines/capri_greendeal_ref/1730/environment/n_deposition_regional_2030.csv"
    ]
   },
   {
@@ -6100,7 +6099,8 @@
    ],
    "external": [],
    "outputs": [
-    "capri_data/2017/environment/fertiliser_substitution_2017.csv"
+    "capri_data/2017/environment/fertiliser_substitution_2017.csv",
+    "capri_data/2017/environment/n_deposition_regional_2017.csv"
    ]
   },
   {
@@ -6121,16 +6121,20 @@
    ]
   },
   {
-   "task": "build_nh3_factors",
+   "task": "build_nh3_factors:",
    "builder": "build_nh3_factors",
    "args": [],
    "inputs": [
     "capri_data/2017/supply/base_areas.csv",
     "capri_data/codes/capri/CACT_TO_NGRP.csv",
+    "capri_data/codes/capri/CFACTOR_ARAB.csv",
     "capri_data/codes/capri/FEED_TRD.csv",
+    "capri_data/codes/capri/PACT_TO_Y.csv",
     "capri_data/codes/capri/PERM_NGRP.csv",
     "capri_data/codes/capri/RM.csv",
     "capri_data/codes/capri/RMTP.csv",
+    "capri_data/codes/capri_member_state_codes.csv",
+    "capri_data/codes/eu_market_blocks.csv",
     "capri_data/codes/model_activities.csv",
     "capri_data/codes/model_activity_classes.csv",
     "capri_data/codes/model_cattle_splits.csv",
@@ -6138,8 +6142,6 @@
     "capri_data/codes/model_land_types.csv",
     "capri_data/codes/model_price_follows.csv",
     "capri_data/codes/model_trade_regions.csv",
-    "capri_data/codes/capri_member_state_codes.csv",
-    "capri_data/codes/eu_market_blocks.csv",
     "capri_data/codes/regional_units.csv",
     "capri_data/codes/rms_to_rm.csv",
     "capri_mod/settings/defaults.toml"
@@ -6148,9 +6150,11 @@
     "capri_mod/__init__.py",
     "capri_mod/data/__init__.py",
     "capri_mod/data/definitions.py",
+    "capri_mod/data/inputs.py",
     "capri_mod/data/land_market_io.py",
     "capri_mod/data/loaders.py",
     "capri_mod/data/nested_tables.py",
+    "capri_mod/settings/__init__.py",
     "capri_mod/tableio.py",
     "tools/build/build_livestock_output_coef.py",
     "tools/build/build_nh3_factors.py",
@@ -6161,8 +6165,62 @@
     "$EXPORTS/res_2_1730greendeal_refdefaulta.zip"
    ],
    "outputs": [
-    "capri_data/2017/environment/nh3_factors_capri.csv",
-    "capri_data/2017/environment/nh3_factors_capri_regions.csv"
+    "capri_data/baselines/capri_greendeal_ref/1730/environment/nh3_factors_capri_2030.csv",
+    "capri_data/baselines/capri_greendeal_ref/1730/environment/nh3_factors_capri_2030_regions.csv"
+   ]
+  },
+  {
+   "task": "build_nh3_factors:year_2017",
+   "builder": "build_nh3_factors",
+   "args": [
+    "--year",
+    "2017"
+   ],
+   "inputs": [
+    "capri_data/2017/supply/base_areas.csv",
+    "capri_data/codes/capri/CACT_TO_NGRP.csv",
+    "capri_data/codes/capri/CFACTOR_ARAB.csv",
+    "capri_data/codes/capri/FEED_TRD.csv",
+    "capri_data/codes/capri/PACT_TO_Y.csv",
+    "capri_data/codes/capri/PERM_NGRP.csv",
+    "capri_data/codes/capri/RM.csv",
+    "capri_data/codes/capri/RMTP.csv",
+    "capri_data/codes/capri_member_state_codes.csv",
+    "capri_data/codes/eu_market_blocks.csv",
+    "capri_data/codes/model_activities.csv",
+    "capri_data/codes/model_activity_classes.csv",
+    "capri_data/codes/model_cattle_splits.csv",
+    "capri_data/codes/model_commodities.csv",
+    "capri_data/codes/model_land_types.csv",
+    "capri_data/codes/model_price_follows.csv",
+    "capri_data/codes/model_trade_regions.csv",
+    "capri_data/codes/regional_units.csv",
+    "capri_data/codes/rms_to_rm.csv",
+    "capri_data/sources/raw/capri/results/capreg/nh3_rows_2017.parquet",
+    "capri_mod/settings/defaults.toml"
+   ],
+   "code": [
+    "capri_mod/__init__.py",
+    "capri_mod/csvio.py",
+    "capri_mod/data/__init__.py",
+    "capri_mod/data/definitions.py",
+    "capri_mod/data/inputs.py",
+    "capri_mod/data/land_market_io.py",
+    "capri_mod/data/loaders.py",
+    "capri_mod/data/nested_tables.py",
+    "capri_mod/run_manifest.py",
+    "capri_mod/settings/__init__.py",
+    "capri_mod/tableio.py",
+    "tools/build/build_livestock_output_coef.py",
+    "tools/build/build_nh3_factors.py",
+    "tools/lib/_model_regions.py",
+    "tools/lib/_sources_io.py",
+    "tools/lib/paths.py"
+   ],
+   "external": [],
+   "outputs": [
+    "capri_data/2017/environment/nh3_factors_capri_2017.csv",
+    "capri_data/2017/environment/nh3_factors_capri_2017_regions.csv"
    ]
   },
   {
@@ -8656,7 +8714,7 @@
    "builder": "build_techn_mix_2030",
    "args": [],
    "inputs": [
-    "capri_data/2017/environment/n_deposition_regional.csv",
+    "capri_data/baselines/capri_greendeal_ref/1730/environment/n_deposition_regional_2030.csv",
     "capri_data/baselines/capri_greendeal_ref/1730/environment/capri_crop_n_coefs_2030.csv",
     "capri_data/codes/model_activities.csv",
     "capri_data/codes/model_activity_classes.csv",

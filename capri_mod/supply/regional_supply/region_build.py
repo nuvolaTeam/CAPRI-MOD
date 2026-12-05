@@ -195,7 +195,7 @@ class RegionBuildBlock:
 
     @staticmethod
     def _deposition_kg_ha(d, region):
-        """CAPRI's deposition per ha of the region, p_nitrBalance(AtmDep) (n_deposition_regional.csv, the accounts' own
+        """CAPRI's deposition per ha of the region, p_nitrBalance(AtmDep) (n_deposition_regional_<year>.csv, the accounts' own
         source), or None without a row."""
         t = d.get("n_deposition_regional")
         if t is None or region not in getattr(t, "index", []):
