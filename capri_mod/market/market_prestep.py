@@ -33,10 +33,17 @@ Departures from CAPRI:
   point, a Gauss-Seidel by commodity of its own, is the pre-solve there).
 - CAPRI widens the bounds of an infeasible pre-solve (widen_bounds.gms PRESTEP); the Newton here has no bounds.
 - Biofuels count as endogenous (p_endoBioMarket): the model's market has BIOE and BIOD as traded commodities.
+
+Beyond CAPRI (market.prestep_retry, the project lead's "ok", 5 December 2026 23:12): where the full solve after the
+pre-steps fails, the same method again from the start without them (solve_after_prestep). CAPRI's own retries after a
+failed full solve are other CONOPT option files and widened bounds (arm/simu_market.gms); it never solves again without
+its pre-steps. The retry acts only after CAPRI's way failed, so a solution CAPRI's way finds is never replaced (the
+battery's milk -40%: unsolved after the pre-steps, solved without them; KNOWN_ISSUES K231).
 """
 from __future__ import annotations
 
 import math
+import time
 
 import numpy as np
 
@@ -371,3 +378,45 @@ def prestep(ctx, x0, state: dict, settings) -> tuple:
         if not any(abs(float(lst.get(g, 0.0))) >= 60 for g in xxgrps):
             break
     return x, report
+
+
+def solve_after_prestep(ctx, method: str, st, solve_body) -> tuple:
+    """CAPRI's pre-steps (prestep) from ctx["x0"], then solve_body(ctx, method) from their end (market_chain._solve);
+    where that fails and market.prestep_retry holds, solve_body again from the start without the pre-steps (beyond
+    CAPRI: the module's docstring), its result taken where it converges. The run's pre-step state is carried on the
+    market module (mm.sv.prestep_state); ctx["prestep_report"] holds the pre-steps' rounds and the retry's outcome
+    ("retry": None, or (converged, message)). (x, ok, message)."""
+    mm_ = ctx["mm"]
+    state = mm_.sv.prestep_state if isinstance(getattr(mm_.sv, "prestep_state", None), dict) else {}
+    x_start = np.asarray(ctx["x0"], float).copy()
+    held = {k: ctx.get(k) for k in ("bounds", "fmv")}        # a widening writes them into ctx: the retry's are the start's
+    held = {k: (None if v is None else (tuple(a.copy() for a in v) if isinstance(v, tuple) else v.copy()))
+            for k, v in held.items()}
+    t_ = time.time()
+    x_, rep = prestep(ctx, x_start, state, st)
+    mm_.sv.prestep_state = state
+    ctx["x0"], ctx["prestepped"] = x_, True
+    rep["seconds"], rep["retry"] = time.time() - t_, None
+    ctx["prestep_report"] = rep
+    n_ = sum(len(r) for r in rep["rounds"])
+    print(f"    market pre-steps (CAPRI's simu_prestep.gms): {rep['start']}, {len(rep['rounds'])} rounds, {n_} group "
+          f"solves, {rep['seconds']:.1f} s", flush=True)
+    x, ok, msg = solve_body(ctx, method)
+    if ok or not bool(st.get("market.prestep_retry")):
+        return x, ok, msg
+    x_pre = ctx["x0"]
+    ctx["x0"] = x_start
+    for k, v in held.items():
+        if v is None:
+            ctx.pop(k, None)
+        else:
+            ctx[k] = v
+    x2, ok2, msg2 = solve_body(ctx, method)
+    rep["retry"] = (bool(ok2), msg2)
+    print(f"    market solve again without the pre-steps (market.prestep_retry): {msg2}", flush=True)
+    msg = f"{msg}; again without the pre-steps (market.prestep_retry): {msg2}"
+    if ok2:
+        return x2, True, msg
+    ctx["x0"] = x_pre                                         # both failed: the pre-steps' start, CAPRI's way, kept
+    return x, False, msg
+

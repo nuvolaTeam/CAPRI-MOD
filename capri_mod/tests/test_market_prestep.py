@@ -132,3 +132,38 @@ def test_the_pre_steps_reach_the_systems_solution():
     rep = out["capri"][1]
     assert rep is not None and rep["rounds"] and out["off"][1] is None
     assert np.max(np.abs(out["capri"][0] - out["off"][0]) / np.maximum(np.abs(out["off"][0]), 1.0)) < 1e-8
+
+
+def _retry_case(monkeypatch, outcomes, retry=True):
+    """solve_after_prestep on a stub: the pre-steps add 1 to the start and widen nothing; the body records its start
+    and the bounds it sees, and answers from outcomes in turn."""
+    from types import SimpleNamespace
+    monkeypatch.setattr(P, "prestep", lambda ctx, x0, state, st: (x0 + 1.0, {"start": "single products", "rounds": []}))
+    ctx = {"x0": np.zeros(3), "mm": SimpleNamespace(sv=SimpleNamespace(prestep_state=None)),
+           "bounds": (np.full(3, -1.0), np.full(3, 1.0))}
+    seen = []
+
+    def body(c, method):
+        seen.append((c["x0"].copy(), c["bounds"][0].copy()))
+        c["bounds"] = (np.full(3, -9.0), np.full(3, 9.0))      # a widening inside the solve
+        ok = outcomes[len(seen) - 1]
+        return c["x0"] + 10.0 * len(seen), ok, f"solve {len(seen)} {'ok' if ok else 'failed'}"
+
+    st = {"market.prestep_retry": retry}
+    out = P.solve_after_prestep(ctx, "newton", st, body)
+    return out, seen, ctx
+
+
+def test_the_retry_without_the_pre_steps_acts_only_after_capris_way_failed(monkeypatch):
+    """market.prestep_retry (beyond CAPRI): the solve after the pre-steps converges -> its result, one solve; it fails
+    -> the same method again from the start without the pre-steps and the start's bounds, its result where it
+    converges; both fail -> the first's result, the pre-steps' start kept; the retry off -> one solve."""
+    (x, ok, msg), seen, ctx = _retry_case(monkeypatch, [True])
+    assert ok and len(seen) == 1 and np.all(seen[0][0] == 1.0) and np.all(x == 11.0)
+    (x, ok, msg), seen, ctx = _retry_case(monkeypatch, [False, True])
+    assert ok and len(seen) == 2 and np.all(seen[1][0] == 0.0) and np.all(seen[1][1] == -1.0) and np.all(x == 20.0)
+    assert ctx["prestep_report"]["retry"] == (True, "solve 2 ok") and "again without the pre-steps" in msg
+    (x, ok, msg), seen, ctx = _retry_case(monkeypatch, [False, False])
+    assert not ok and len(seen) == 2 and np.all(x == 11.0) and np.all(ctx["x0"] == 1.0)
+    (x, ok, msg), seen, ctx = _retry_case(monkeypatch, [False], retry=False)
+    assert not ok and len(seen) == 1 and ctx["prestep_report"]["retry"] is None

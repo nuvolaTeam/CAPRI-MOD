@@ -473,27 +473,22 @@ def solve(ctx, method: str):
     """Solve the built system by method: "newton" (at CAPRI's slope), "continuation" (Newton at the slopes of
     market.trq_slope_steps, then CAPRI's, each from the last; CAPRI's own way in trim_trqs.gms), "ipopt", or "auto"
     (newton, then continuation from the start where it stalls, then IPOPT from the start); (x, ok, message). With
-    market.bounds = "capri" IPOPT takes CAPRI's bounds and widens them as CAPRI (market_bounds.py)."""
+    market.bounds = "capri" IPOPT takes CAPRI's bounds and widens them as CAPRI (market_bounds.py). From a start, with
+    market.prestep "capri", CAPRI's pre-steps first (market_prestep.solve_after_prestep: arm/simu_market.gms l. 43-47,
+    simu_prestep.gms; not after the fixed point, whose equilibrium is the start there)."""
+    st = _settings()
+    if (str(st.get("market.prestep")) == "capri" and not ctx.get("prestepped") and not ctx.get("from_equilibrium")
+            and method in ("newton", "continuation", "ipopt", "auto", "ssn", "trf", "uno")):
+        from capri_mod.market.market_prestep import solve_after_prestep
+        return solve_after_prestep(ctx, method, st, _solve)
+    return _solve(ctx, method)
+
+
+def _solve(ctx, method: str):
+    """solve()'s methods on ctx["x0"] (solve's docstring)."""
     st = _settings()
     tol = float(st.get("market.chain_tol"))
     max_iter = int(st.get("market.chain_max_iter"))
-    if (str(st.get("market.prestep")) == "capri" and not ctx.get("prestepped") and not ctx.get("from_equilibrium")
-            and method in ("newton", "continuation", "ipopt", "auto", "ssn", "trf", "uno")):
-        # CAPRI's pre-steps before the full solve from a start (arm/simu_market.gms l. 43-47, simu_prestep.gms;
-        # market_prestep.py), the run's state carried on the module (not after the fixed point: its equilibrium is the
-        # start there, the fixed point the pre-solve)
-        from capri_mod.market.market_prestep import prestep
-        mm_ = ctx["mm"]
-        state = mm_.sv.prestep_state if isinstance(getattr(mm_.sv, "prestep_state", None), dict) else {}
-        t_ = time.time()
-        x_, rep = prestep(ctx, ctx["x0"], state, st)
-        mm_.sv.prestep_state = state
-        ctx["x0"], ctx["prestepped"] = x_, True
-        rep["seconds"] = time.time() - t_
-        ctx["prestep_report"] = rep
-        n_ = sum(len(r) for r in rep["rounds"])
-        print(f"    market pre-steps (CAPRI's simu_prestep.gms): {rep['start']}, {len(rep['rounds'])} rounds, {n_} "
-              f"group solves, {rep['seconds']:.1f} s", flush=True)
     fF, fJ, x0, keep, sc, slope = ctx["fF"], ctx["fJ"], ctx["x0"], ctx["keep"], ctx["sc"], ctx["slope"]
     lin, _ = _linear_solver(str(st.get("market.newton_linear_solver")))
     if method == "newton":

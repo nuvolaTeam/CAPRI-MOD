@@ -897,6 +897,10 @@ widen_phase1_proximity = 1e-6
 prestep = "capri"
 prestep_max = 15
 prestep_steps = 3
+# beyond CAPRI (the project lead's "ok", 5 December 2026 23:12): where the full solve after the pre-steps fails,
+# the same method again from the start without them (CAPRI never does; its retries are other CONOPT option files
+# and widened bounds). Acts only after CAPRI's way failed; false: CAPRI's order alone
+prestep_retry = true
 # the chain: evaluations of the fixed point at the solution before it starts, until its supply and use change by less than
 # chain_tol (its blocks' lagged state, KNOWN_ISSUES K147), at most this many
 chain_settle_evals = 20

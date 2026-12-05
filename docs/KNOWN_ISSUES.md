@@ -6169,6 +6169,11 @@ ended after 50 minutes (the run's limit).
   continuation from x0.85; "beyond -20% no solution" was that path's, not the system's: the system solves to -40% at
   least (x0.60). At x0.50 and below no form converges (not shown: a solution or none). The -90% shock stays out of
   the battery (the project lead's -10% and -15%).
+- **Beyond CAPRI: the retry without the pre-steps (market.prestep_retry, S613; the project lead's "ok", 5 December
+  2026 23:12):** where the solve after the pre-steps fails, the same method again from the start without them
+  (market_prestep.solve_after_prestep); only after CAPRI's way failed, so no solution it finds is replaced. Checked
+  (scratchpad prestep/cmp4.out, the continuation): milk x0.60 now solves on the retry (the same solution as without
+  the pre-steps: Norway's cheese x5.84); x0.80 solves after the pre-steps, no retry. x0.50 still fails both ways.
 
 <a id="k230"></a>
 ### K230: CAPRI's per-loop fixings of its supply regions' small production cells are not in the model (found 30 November 2026)

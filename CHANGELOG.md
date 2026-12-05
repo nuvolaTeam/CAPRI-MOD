@@ -838,6 +838,9 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   x0.80 solves only with them, milk x0.60 only without; where both solve, the same solution (within 7e-11). K231's
   perverse point at -20% is a second solution reached by the size continuation; from the base the system solves to
   -40% on a smooth branch; -50% and beyond unsolved.
+- **The retry without the pre-steps (5 December 2026, 23:30; beyond CAPRI, the project lead's "ok"):**
+  market.prestep_retry (S613, true): where the market system's solve after CAPRI's pre-steps fails, the same method
+  again from the start without them; milk -40% (x0.60) now solves on the retry. false gives CAPRI's order alone.
 - **K260 fixed (5 December 2026):** DEP-51's T1 - T2 switch (supply.greendeal_plap_mix_capri_step) now subtracts the
   T1 - T2 cost of the pesticide aggregates that CAPRI's calibration absorbed (its aggregates at 1.25 and 0.75 times the
   mean, techf.gms l. 92-93 with the module on: 0.5 x Plantp_cost; plantp_cost_t1_t2_eur_ha of
