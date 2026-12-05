@@ -33,7 +33,7 @@ INSERT INTO value_units VALUES
 -- layout: wide
 CREATE TABLE supply_elasticities_regional (
     model_region VARCHAR NOT NULL REFERENCES regional_units (region),
-    crop VARCHAR NOT NULL CHECK (crop IN ('BARL', 'CORN', 'DWHE', 'MAIF', 'OATS', 'OCER', 'OFAR', 'POTA', 'PULS', 'RAPE',
+    crop VARCHAR NOT NULL CHECK (crop IN ('BARL', 'MAIZ', 'DWHE', 'MAIF', 'OATS', 'OCER', 'OFAR', 'POTA', 'PULS', 'RAPE',
                                           'RYEM', 'SOYA', 'SUGB', 'SUNF', 'SWHE')),
                                           -- model codes (OFAR the model's own since 7 November 2026)
     value DOUBLE CHECK (value > 0 AND value <= 8),     -- empty: PELA has none; <= 8: CAPRI's bound min(8, ...)
@@ -41,7 +41,7 @@ CREATE TABLE supply_elasticities_regional (
 );
 COMMENT ON TABLE supply_elasticities_regional IS 'CAPRI''s estimated own-price supply elasticities of 15 arable crops (dat/estnlp/results.gdx PELA, 2005 slice) per model region, above 4.5 bounded by CAPRI''s rule min(8, sqrt(e) + 4.5 - sqrt(4.5)) (impose_upper_bound_on_elasticity.gms; tools/build/build_supply_elasticities_regional.py)';
 INSERT INTO value_units SELECT 'supply_elasticities_regional', c, 'U_Elasticity', 'capri', 'CAPRI''s PELA (own-price elasticity of the activity''s level)'
-FROM (VALUES ('BARL'), ('CORN'), ('DWHE'), ('MAIF'), ('OATS'), ('OCER'), ('OFAR'), ('POTA'), ('PULS'), ('RAPE'), ('RYEM'),
+FROM (VALUES ('BARL'), ('MAIZ'), ('DWHE'), ('MAIF'), ('OATS'), ('OCER'), ('OFAR'), ('POTA'), ('PULS'), ('RAPE'), ('RYEM'),
              ('SOYA'), ('SUGB'), ('SUNF'), ('SWHE')) t(c);
 
 -- file: capri_data/2017/supply/pmp_own_price_elasticities.csv
@@ -116,17 +116,29 @@ WHERE NOT EXISTS (SELECT 1 FROM regional_units r WHERE r.country = m.country);
 SELECT r.region FROM regional_units r
 WHERE r.region NOT IN (SELECT region FROM land_rents_2030) OR r.region NOT IN (SELECT region FROM land_rents_2017);
 
--- file: capri_data/2017/supply/capri_supply_elas_market_1717.csv
-CREATE TABLE sup_capri_supply_elas_market_1717 (
+-- file: capri_data/2017/supply/capri_supply_elas_market_2017.csv
+CREATE TABLE sup_capri_supply_elas_market_2017 (
     region VARCHAR NOT NULL,
     prod VARCHAR NOT NULL,
     wrt VARCHAR NOT NULL,
     "value" DOUBLE NOT NULL,
     PRIMARY KEY (region, prod, wrt)
 );
-COMMENT ON TABLE sup_capri_supply_elas_market_1717 IS 'Every record of CAPRI''s p_elasSupp(region, prod, wrt, ''CAL'') from elas1717defaulta.gdx (gdxdump p_elasSupp.txt): the supply elasticity of prod with respect to the price of wrt, per market region (countries and trade regions), 73528 rows (tools/build/build_capri_supply_elas_market.py).';
+COMMENT ON TABLE sup_capri_supply_elas_market_2017 IS 'Every record of CAPRI''s p_elasSupp(region, prod, wrt, ''CAL'') of the elasticity file the base year takes: CAPRI''s 2030 calibration elas_2_1730defaulta (the raw set''s p_elasSupp.parquet; tools/lib/_calibration.py: the project lead''s choice (b) of 4 December 2026), the same records as capri_supply_elas_market_2030.csv, 74393 rows; read in a base-year run (tools/build/build_capri_supply_elas_market.py). Until 4 December 2026 capri_supply_elas_market_1717.csv: the 1717 copy of the installation''s last calibration, 2050''s (gdxdump p_elasSupp.txt, 73528 rows), read by every run (KNOWN_ISSUES K255).';
 INSERT INTO value_units VALUES
-  ('sup_capri_supply_elas_market_1717', 'value', NULL, 'open', 'capri_supply_elas_market_1717.value: unit to be established');
+  ('sup_capri_supply_elas_market_2017', 'value', NULL, 'open', 'capri_supply_elas_market_2017.value: unit to be established');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/supply/capri_supply_elas_market_2030.csv
+CREATE TABLE sup_capri_supply_elas_market_2030 (
+    region VARCHAR NOT NULL,
+    prod VARCHAR NOT NULL,
+    wrt VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, prod, wrt)
+);
+COMMENT ON TABLE sup_capri_supply_elas_market_2030 IS 'Every record of CAPRI''s p_elasSupp(region, prod, wrt, ''CAL'') of its 2030 calibration, elas_2_1730defaulta (the raw set''s capri/results/arm/elas_2_1730defaulta/p_elasSupp.parquet): the supply elasticity of prod with respect to the price of wrt, per market region, 74393 rows; read in a 2030 run (tools/build/build_capri_supply_elas_market.py --year 2030; KNOWN_ISSUES K255).';
+INSERT INTO value_units VALUES
+  ('sup_capri_supply_elas_market_2030', 'value', NULL, 'open', 'capri_supply_elas_market_2030.value: unit to be established');
 
 -- file: capri_data/2017/supply/capri_supply_elas_young_1720.csv
 CREATE TABLE sup_capri_supply_elas_young_1720 (

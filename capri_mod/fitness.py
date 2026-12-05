@@ -11,7 +11,7 @@ reporting it rather than depending on someone having read the README.
     True
 
 Lookup is most-specific-first: ``scenario.permanent_crops`` is consulted before
-``scenario``, and ``activities.WINE`` before ``activities``. An unknown key
+``scenario``, and ``activities.TWIN`` before ``activities``. An unknown key
 returns status ``unknown`` — which means no finding is recorded, NOT that the
 output is validated. That distinction is deliberate: silence is not a clean bill
 of health.

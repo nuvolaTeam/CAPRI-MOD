@@ -13,9 +13,9 @@ def _h(entries):
 
 
 def test_dairy_rows_derived_from_milk_and_feed_rows_are_not_checked():
-    # NL's 20-unit Green Deal Hessian of 29 November 2026: WHEY's row a fixed share of MILK's, its own entry negative
-    h = _h([("MILK", "MILK", 1018.87104), ("MILK", "WHEY", -0.02837), ("WHEY", "MILK", 10.21311),
-            ("WHEY", "WHEY", -0.000284), ("FEEDBLK:FCER", "FEEDBLK:FCER", -3.0), ("SWHE", "SWHE", 40.0)])
+    # NL's 20-unit Green Deal Hessian of 29 November 2026: WHEP's row a fixed share of MILK's, its own entry negative
+    h = _h([("MILK", "MILK", 1018.87104), ("MILK", "WHEP", -0.02837), ("WHEP", "MILK", 10.21311),
+            ("WHEP", "WHEP", -0.000284), ("FEEDBLK:FCER", "FEEDBLK:FCER", -3.0), ("SWHE", "SWHE", 40.0)])
     p_hessNQSupp_NEG_abort({"NL": h}, set(DairyMixin.DAIRY_TRADED.values()))
 
 

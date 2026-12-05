@@ -29,7 +29,8 @@ Data written
       (capri_mod/tests/test_p_balance.py)
   capri_data/baselines/capri_greendeal_ref/1730/environment/p_balance_crop_coefs_2030.csv  capri_region, model_crop, levl_kha, pret_kg_ha, pcrd_kg_ha:
       CAPRI's P2O5 retention (removal, EXPPRD) and crop residue output (CRESID) per ha of the model's crops (CAPRI crops
-      pooled into model crops by area as tools/build/build_npk_balance_2030.py does: CORN = MAIZ, WINE = TWIN; GRAE and
+      pooled into model crops by area as tools/build/build_npk_balance_2030.py does: MAIZ and TWIN as CAPRI (the model's
+      CORN and WINE until 4 December 2026); GRAE and
       GRAI the model's own since 7 November 2026)
 
 The builder checks the identities above on both runs (every region with a UAAR): the sums of the crop and animal
@@ -71,11 +72,11 @@ CROPS = ("SWHE", "DWHE", "RYEM", "BARL", "OATS", "MAIZ", "OCER", "PARI", "RAPE",
          "FLOW", "OCRO", "NECR", "MAIF", "ROOF", "OFAR", "GRAE", "GRAI", "PULS", "POTA", "SUGB", "TEXT", "TOBA", "TOMA",
          "OVEG", "APPL", "OFRU", "CITR", "TAGR", "TABO", "TWIN", "OLIV", "FALL", "ISET", "GSET", "TSET", "VSET", "NONF")
 #: CAPRI's elementary animal activities (sets.gms MAACT; BULL and BULH are the low- and high-intensity bulls, DCOW,
-#: BULF, HEIF, CALV, PIGS, ... aggregates)
+#: BULF, HEIF, CALV, SOWS, ... aggregates)
 ANIMALS = ("DCOL", "DCOH", "BULL", "BULH", "HEIL", "HEIH", "HEIR", "CAFF", "CAFR", "CAMF", "CAMR", "SCOW", "SHGM", "SHGF",
            "PIGF", "SOWS", "HENS", "POUF")
 #: model crop <- CAPRI crops (tools/build/build_npk_balance_2030.py MODEL)
-MODEL = {"CORN": ("MAIZ",), "WINE": ("TWIN",)}   # (GRAS = GRAE + GRAI until 7 November 2026)
+MODEL = {"MAIZ": ("MAIZ",), "TWIN": ("TWIN",)}   # (GRAS = GRAE + GRAI until 7 November 2026)
 #  (VSET and FALL the model's own since 7 November 2026; before SETA = FALL + VSET + ISET + GSET + TSET; ISET, GSET
 #  and TSET have no area in CAPRI's 2017 and 2030 data)
 

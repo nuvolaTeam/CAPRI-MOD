@@ -13,8 +13,19 @@ Regions without regional rows use the national (CC000000) factors.
 The rows read are those of KEEP (until 31 October 2026 they came from nh3_rows.txt, extracted from the zip with grep;
 reading the zip gives the same rows: 80,303, byte-identical).
 
-Writes capri_data/2017/environment/nh3_factors_capri.csv (region, animal, manure_share) and nh3_factors_capri_regions.csv
-(region, mineral_share, source, capri_nh3_total_ktN), capri_mod/data/nested_tables.py (a JSON file until 31 October 2026).
+Writes nh3_factors_capri_<year>.csv (region, animal, manure_share) and nh3_factors_capri_<year>_regions.csv (region,
+mineral_share, source, capri_nh3_total_ktN) in the year's environment folder, capri_mod/data/nested_tables.py (a JSON
+file until 31 October 2026; capri_data/2017/environment/nh3_factors_capri.csv without the year until 5 December 2026).
+
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, to
+capri_data/baselines/capri_greendeal_ref/1730/environment/; 2017, the base year, to capri_data/2017/environment/: the
+same factors from CAPREG's 2017 results (res_17<CC>/DATA2 of the raw set, "Y"; CAPRI's base data), the regional
+totals from their "Impact" column: CAPREG's DATA2 holds the regional items per ha of UAAR in "NITF" and the totals in
+"Impact" (Denmark's NH3TOT: 40.5 kg N per ha, 109.0 kt), where the 2030 dataOut holds the totals in "NITF" (76.1 kt,
+its "Impact" the same); kept as capri_data/sources/raw/capri/results/capreg/nh3_rows_2017.parquet. The mineral share
+NH3MIN / MINFER is the same ratio in either column.
+
+    python tools/build/build_nh3_factors.py --year 2017 [--raw DIR]   (DIR: a local copy of the raw set's capri/ folder)
 """
 from __future__ import annotations
 import argparse, re, sys
@@ -60,20 +71,56 @@ def _lines(zip_path: Path, rows: Path | None):
                     yield line
 
 
+#: the base year's kept extract of CAPREG's 2017 results
+KEEP_2017 = _ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "capreg" / "nh3_rows_2017.parquet"
+
+
+def capreg_rows(raw) -> list:
+    """(region, item0, item1, value) of CAPREG's 2017 results (res_17<CC>/DATA2, "Y"): the activities' GNH3, LEVL and
+    MANN, and the regional MINFER, NH3MIN, NH3TOT totals ("Impact") under "NITF", the 2030 dataOut's column."""
+    import pandas as pd
+    if raw is None:
+        import tempfile
+        from huggingface_hub import snapshot_download
+        td = tempfile.mkdtemp()
+        raw = Path(snapshot_download("nuvolaTeam/capri-mod-raw", repo_type="dataset", local_dir=td,
+                                     allow_patterns=["capri/results/capreg/res_17*/DATA2.parquet"])) / "capri"
+    rows = []
+    for f in sorted((Path(raw) / "results" / "capreg").glob("res_17*")):
+        t = pd.read_parquet(f / "DATA2.parquet")
+        t = t[(t.d4 == "Y") & (t.special.fillna("") == "")]
+        a = t[t.d3.isin(["GNH3", "LEVL", "MANN"]) & t.d2.isin(list(CAPRI_TO_MODEL))]
+        r = t[t.d2.isin(["MINFER", "NH3MIN", "NH3TOT"]) & (t.d3 == "Impact")]
+        rows += [(x.d1, x.d2, x.d3, float(x.value)) for x in a.itertuples(index=False)]
+        rows += [(x.d1, x.d2, "NITF", float(x.value)) for x in r.itertuples(index=False)]
+    return rows
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--zip", type=Path, default=EXPORTS / "res_2_1730greendeal_refdefaulta.zip",
                     help="CAPRI's 2030 reference (dataOut as GAMS text, one CSV in the zip)")
     ap.add_argument("--rows", type=Path, default=None, help="the KEEP rows extracted beforehand (instead of --zip)")
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    ap.add_argument("--raw", type=Path, default=None, help="2017: a local copy of the raw set's capri/ folder")
     args = ap.parse_args()
     import pandas as pd
+    from capri_mod.data.inputs import year_dir
     areas = _read_csv(_ROOT / "capri_data" / "2017" / "supply" / "base_areas.csv", index_col=0)
-    pat = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.''\.'([A-Z0-9]+)'\.'([A-Za-z0-9]+)'\.'2030'\s+(-?\d[\d.Ee+\-]*)")
     v = defaultdict(dict)
-    for line in _lines(args.zip, args.rows):
-        m = pat.match(line)
-        if m:
-            v[m.group(1)][(m.group(2), m.group(3))] = float(m.group(4))
+    if args.year == 2030:
+        pat = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.''\.'([A-Z0-9]+)'\.'([A-Za-z0-9]+)'\.'2030'\s+(-?\d[\d.Ee+\-]*)")
+        for line in _lines(args.zip, args.rows):
+            m = pat.match(line)
+            if m:
+                v[m.group(1)][(m.group(2), m.group(3))] = float(m.group(4))
+    else:
+        from _sources_io import read_source, write_source
+        if args.raw is not None or not KEEP_2017.exists():
+            write_source(pd.DataFrame(capreg_rows(args.raw), columns=["region", "item0", "item1", "value"]), KEEP_2017,
+                         index=False)
+        for x in read_source(KEEP_2017).itertuples(index=False):
+            v[x.region][(x.item0, x.item1)] = float(x.value)
 
     def factors(codes):
         """factors over one CAPRI region or a group of them (splits and merges), N-weighted"""
@@ -114,7 +161,7 @@ def main() -> None:
     # source: CAPRI res_2_1730greendeal_refdefaulta dataOut: GNH3/MANN per animal (weighted by excreted N), NH3MIN/MINFER
     # per region; national rows where regional are missing. Units: kg NH3-N per kg N excreted (manure_share) or applied
     # as mineral fertiliser (mineral_share) (capri_data/schema/17_environment.sql)
-    dest = _ROOT / "capri_data" / "2017" / "environment" / "nh3_factors_capri.csv"
+    dest = year_dir(_ROOT / "capri_data", args.year) / "environment" / f"nh3_factors_capri_{args.year}.csv"
     write_nh3_factors(dest, out)
     print(f"wrote {dest}: {len(out)} regions ({dict(src)})")
 

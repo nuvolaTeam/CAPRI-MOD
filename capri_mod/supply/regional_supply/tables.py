@@ -263,7 +263,7 @@ class RegionData:
     cattle_member_pmp: Optional[dict] = None
     #: CAPRI's histosols: organic-soil shares, emission factors, fallowing cost terms
     histosol: Optional[pd.Series] = None
-    #: CAPRI's atmospheric deposition per ha, p_nitrBalance(AtmDep) (kg N/ha, n_deposition_regional.csv): the MANN of
+    #: CAPRI's atmospheric deposition per ha, p_nitrBalance(AtmDep) (kg N/ha, n_deposition_regional_<year>.csv): the MANN of
     #: the idled histosols in the residue pool and the N surplus (K184)
     n_deposition_kg_ha: Optional[float] = None
     #: CAPRI's crop technologies T1/T2: per crop with both, the T1 - T2 differences and CAPRI's 2030 technology

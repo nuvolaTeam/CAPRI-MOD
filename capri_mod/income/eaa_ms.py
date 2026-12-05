@@ -16,11 +16,11 @@ MGVA GVAP + PRME (l. 2560-2562). The farm balance's positions:
 
 The model's member state: the sum of its units' gross accounts by item (income/eaa.py eaag_items, by_act) in CAPRI's
 codes, computed only where all of the member state's units (capri_data/codes/regional_units.csv) are in the run:
-  - a crop's product item (the model activity's code) is its CAPRI members' product (PACT_TO_Y; CORN MAIZ, GRAE and
-    GRAI GRAS, WINE TWIN);
-  - an animal's market product (MILK, POUL) is the product of CAPRI's output table at the same position
+  - a crop's product item (the model activity's code) is its CAPRI members' product (PACT_TO_Y; GRAE and
+    GRAI GRAS);
+  - an animal's market product (MILK, POUM) is the product of CAPRI's output table at the same position
     (livestock_product_value_by_market_coef.csv against livestock_output_by_product_coef.csv: DCOW's MILK COMI, SHGM's
-    MILK SGMI, POUL POUM);
+    MILK SGMI);
   - an animal's other outputs (OTHER_O) by CAPRI output: its manure, its milk for feeding and its young animals
     (eaa._other_output_parts);
   - the fertiliser nutrients (NITF, PHOF, POTF) in quantity (kt), the young animals in heads (1000), the other items in
@@ -67,7 +67,7 @@ def crop_products() -> dict:
 def animal_products() -> dict:
     """{(model animal, market item): CAPRI output}: the outputs of an animal's output table (livestock_output_by_product_
     coef.csv, "ANIMAL.OUTPUT") and the market item of each (CAPRIModel.LIVESTOCK_PRODUCT_MARKET: COMI and SGMI MILK,
-    POUM POUL, the others their own code)."""
+    the others their own code)."""
     from capri_mod.model import CAPRIModel
     from capri_mod.supply import inputs as _inputs
     ocols = _inputs.current().csv("livestock_output_by_product_coef.csv", "supply", index_col=0, nrows=0).columns

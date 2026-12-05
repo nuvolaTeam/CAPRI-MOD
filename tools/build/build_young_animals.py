@@ -44,7 +44,7 @@ sys.path.insert(0, str(_ROOT))
 from capri_mod.data.nested_tables import read_young_animals, write_young_animals  # noqa: E402
 MAP = {"DCOW": "DCOW", "SCOW": "SCOW", "BULF": "BULF", "HEIF": "HFRS", "HEIR": "HFRS",
        "CAMF": "CALV", "CAFF": "CALV", "CAMR": "CALV", "CAFR": "CALV",
-       "SOWS": "PIGS", "PIGF": "PIGF", "SHGM": "SHGM", "SHGF": "SHGF"}
+       "SOWS": "SOWS", "PIGF": "PIGF", "SHGM": "SHGM", "SHGF": "SHGF"}
 #: two groupings, two files:
 #: - BAL_BY_SEX (young_animals_by_sex_2017.csv), CAPRI's balances (INPANI_ per young animal): male and female calves
 #:   (YCAM / ICAM, YCAF / ICAF), young bulls and young heifers (YBUL / IBUL, YHEI / IHEI); read with the model's cattle
@@ -99,7 +99,7 @@ def build(dest_name: str) -> None:
     import importlib.util as _iu
     _sp = _iu.spec_from_file_location("_mr", _ROOT / "tools" / "lib" / "_model_regions.py")
     _mr = _iu.module_from_spec(_sp); _sp.loader.exec_module(_mr)
-    HCOL = {"DCOW": "DCOW", "SCOW": "SCOW", "BULF": "BULF", "HFRS": "HEIF", "CALV": "CALV", "PIGS": "PIGS", "PIGF": "PIGF",
+    HCOL = {"DCOW": "DCOW", "SCOW": "SCOW", "BULF": "BULF", "HFRS": "HEIF", "CALV": "CALV", "SOWS": "PIGS", "PIGF": "PIGF",
             "SHGM": "SHGM", "SHGF": "SHGF"}
 
     # CAPRI regions per model region through the shared groups (splits, merges, renamed regions):

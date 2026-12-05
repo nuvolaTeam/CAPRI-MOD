@@ -5,7 +5,8 @@ CAPRI's animal activities carry one PMP term each at the 2030 baseline calibrati
 activities (tools/build/build_livestock_output_coef.CAPRI_TO_MODEL):
 
   DCOW = DCOL + DCOH     BULF = BULL + BULH     HFRS = HEIL + HEIH + HEIR     SCOW = SCOW
-  CALV = CAMF + CAFF + CAMR + CAFR     PIGS = SOWS     PIGF = PIGF     LAYS = HENS     BROI = POUF
+  CALV = CAMF + CAFF + CAMR + CAFR     SOWS, PIGF, HENS, POUF as CAPRI (the model's PIGS, LAYS, BROI for SOWS, HENS,
+  POUF until 4 December 2026)
   SHGM = SHGM     SHGF = SHGF
 
 Herd curvature in CAPRI's level units, per CAPRI region:
@@ -69,11 +70,11 @@ REF = BASELINE_REF
 #: model's cattle member splits (RegionalSupplyModel.use_cattle_member_splits, on by default since 17 November 2026;
 #: off from 22 October to 17 November 2026 while the young-animal markets per sex did not converge, KNOWN_ISSUES K65)
 MEMBERS = {"DCOW": [("DCOL", "DCOH")], "BULF": [("BULL", "BULH")], "HFRS": [("HEIL", "HEIH"), "HEIR"],
-           "SCOW": ["SCOW"], "CALV": ["CAMF", "CAFF", "CAMR", "CAFR"], "PIGS": ["SOWS"], "PIGF": ["PIGF"],
-           "LAYS": ["HENS"], "BROI": ["POUF"], "SHGM": ["SHGM"], "SHGF": ["SHGF"]}
+           "SCOW": ["SCOW"], "CALV": ["CAMF", "CAFF", "CAMR", "CAFR"], "SOWS": ["SOWS"], "PIGF": ["PIGF"],
+           "HENS": ["HENS"], "POUF": ["POUF"], "SHGM": ["SHGM"], "SHGF": ["SHGF"]}
 MEMBERS_SPLITS = {"DCOW": [("DCOL", "DCOH")], "BULF": [("BULL", "BULH")], "HFRS": [("HEIL", "HEIH", "HEIR")],
-           "SCOW": ["SCOW"], "CALV": [("CAMF", "CAMR"), ("CAFF", "CAFR")], "PIGS": ["SOWS"], "PIGF": ["PIGF"],
-           "LAYS": ["HENS"], "BROI": ["POUF"], "SHGM": ["SHGM"], "SHGF": ["SHGF"]}
+           "SCOW": ["SCOW"], "CALV": [("CAMF", "CAMR"), ("CAFF", "CAFR")], "SOWS": ["SOWS"], "PIGF": ["PIGF"],
+           "HENS": ["HENS"], "POUF": ["POUF"], "SHGM": ["SHGM"], "SHGF": ["SHGF"]}
 ACTS = sorted({a for M in (MEMBERS, MEMBERS_SPLITS) for ms in M.values() for m in ms
                for a in (m if isinstance(m, tuple) else (m,))})
 #: the CAPRI activities capri_level_ratio.csv is taken on, where they are not the animal's members (BULF: CAPRI's

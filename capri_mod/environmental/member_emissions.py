@@ -136,7 +136,12 @@ class MemberEmissionsBlock:
             mem = (prof.get((region, a)) or {}) if use_prof else {}
             sp = spl.get(a) or {}
             rel = {m: 1.0 for m in ms}
-            if mem and set(mem) == set(sp):
+            # the members' own factors where the solution has the members' herds (heads per CAPRI activity); an animal
+            # reported as itself (no member herds: a regional model's first solve, whose split columns wait for its
+            # duals, livestock.py _dairy_calibrate_from_duals) keeps its own factor, the members' at their base shares
+            # (5 December 2026: a one-loop 2030 run had left IT200000 and ES410000 out of the environmental table,
+            # KeyError 'DCOW')
+            if mem and set(mem) == set(sp) and set(ms) <= set(mem):
                 den = sum(float(sh) * float(mem[m].get("ghg_CH4MAN", 1.0)) for m, (sh, _E) in sp.items())
                 if den > 0:
                     rel = {m: float(mem[m].get("ghg_CH4MAN", 1.0)) / den for m in ms}

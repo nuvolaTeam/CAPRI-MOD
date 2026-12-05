@@ -5,7 +5,8 @@ regional units each region takes its own CAPRI row of capri_data/baselines/capri
 (tools/build/build_capri_gnb_components.py: res_2_1730greendeal_refdefaulta dataOut, kg N per ha), else its member
 state's row.
 
-  n_deposition_regional.csv        deposition_kg_n_per_ha = ATMOSD
+  n_deposition_regional_<year>.csv deposition_kg_n_per_ha = ATMOSD (capri_data/2017/environment/
+                                   n_deposition_regional.csv without the year until 5 December 2026, KNOWN_ISSUES K253)
   fertiliser_substitution_2030.csv mineral_efficiency  = 1 + nutNed_mine_loss_gasRunTot_perha / fertDist_mine_perha
                                    manure_availability = 1 + nutNed_excr_unavailable_perha / fertDist_excr_perha
                                    (CAPRI stores the losses as negative N; supply/supply_model.gms NUTNED_: mineral N
@@ -13,7 +14,10 @@ state's row.
 The two other columns the supplied substitution file had (mineral_share_of_need, need_at_floor_share) were read by no
 code and are not rebuilt.
 
-    python tools/build/build_n_deposition_substitution.py
+    python tools/build/build_n_deposition_substitution.py [--year 2030 | 2017]
+
+2017, the base year: both files from capri_gnb_components_2017.csv (CAPREG's 2017 results, KNOWN_ISSUES K252, K253),
+to capri_data/2017/environment/ (CAPRI's deposition per ha is the same at both points: Denmark 18 kg N per ha).
 """
 from __future__ import annotations
 
@@ -56,13 +60,15 @@ def main():
                         "manure_availability": 1.0 + float(x.get("nutNed_excr_unavailable_perha", 0.0)) / float(ex),
                         "mineral_efficiency": 1.0 + float(x.get("nutNed_mine_loss_gasRunTot_perha", 0.0)) / float(me),
                         "source": how})
-    if a.year == 2017:                 # the base year's substitution terms only (the deposition file is K253's)
+    if a.year == 2017:                 # the base year's
+        pd.DataFrame(dep).to_csv(ENV / "n_deposition_regional_2017.csv", index=False)
         pd.DataFrame(sub).to_csv(ENV / "fertiliser_substitution_2017.csv", index=False)
-        print(f"fertiliser_substitution_2017.csv: {len(sub)} regions (of {len(mr.model_regions())})")
+        print(f"n_deposition_regional_2017.csv: {len(dep)} regions; fertiliser_substitution_2017.csv: {len(sub)} regions "
+              f"(of {len(mr.model_regions())})")
         return
-    pd.DataFrame(dep).to_csv(ENV / "n_deposition_regional.csv", index=False)
+    pd.DataFrame(dep).to_csv(ENV.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv", index=False)
     pd.DataFrame(sub).to_csv(ENV.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "fertiliser_substitution_2030.csv", index=False)
-    print(f"n_deposition_regional.csv: {len(dep)} regions; fertiliser_substitution_2030.csv: {len(sub)} regions "
+    print(f"n_deposition_regional_2030.csv: {len(dep)} regions; fertiliser_substitution_2030.csv: {len(sub)} regions "
           f"(of {len(mr.model_regions())})")
 
 

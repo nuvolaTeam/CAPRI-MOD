@@ -42,9 +42,9 @@ _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-CEREALS = ("SWHE", "DWHE", "BARL", "OATS", "RYEM", "CORN", "OCER", "PARI")
+CEREALS = ("SWHE", "DWHE", "BARL", "OATS", "RYEM", "MAIZ", "OCER", "PARI")
 OILSEEDS = ("RAPE", "SUNF", "SOYA", "OOIL")
-PERMANENT = ("APPL", "OFRU", "CITR", "OLIV", "TABO", "TAGR", "WINE", "TOMA", "OVEG")
+PERMANENT = ("APPL", "OFRU", "CITR", "OLIV", "TABO", "TAGR", "TWIN", "TOMA", "OVEG")
 #: published CAPRI results for the full Farm-to-Fork package (JRC121368)
 CAPRI_F2F = {"cereals": -15.0, "oilseeds": -15.0, "permanent": -12.0}
 

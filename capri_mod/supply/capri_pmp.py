@@ -43,6 +43,7 @@ import pandas as pd
 from capri_mod.params import param, param_table
 from capri_mod.data.definitions import MS_CODE, ACTIVITY_CLASSES, CAPRI_TO_MODEL_ACTIVITY, COMMODITY_CAPRI_CODE
 from capri_mod.supply.equations.impose_upper_bound_on_elasticity import p_pmpQuadTechn_dampening
+from capri_mod.supply.inputs import sim_name
 
 # --- 1. dampening ----------------------------------------------------------
 
@@ -71,7 +72,7 @@ def share_term(activity_levels: pd.Series, arable_total: float,
 # --- 3. the share term's arable activities -----------------------------------
 
 # Activities on arable land, used for the share term denominator: CAPRI's crop groups EPRD_TO_GRP (gams/sets.gms
-# l. 2918 ff.; CERE, CER2, OILS, OARA, FARA) through the crosswalk (MAIZ = CORN), plus set-aside,
+# l. 2918 ff.; CERE, CER2, OILS, OARA, FARA) through the crosswalk, plus set-aside,
 # textiles and tobacco (the model's); capri_data/codes/model_activity_classes.csv share_term_arable.
 # Permanent crops, grassland and livestock are excluded.
 ARABLE_ACTIVITIES = tuple(a for a, r in ACTIVITY_CLASSES.items() if r["share_term_arable"] == "1")   # in CROPS order
@@ -87,13 +88,15 @@ REGIONAL_FILE = "supply_elasticities_regional.csv"
 PMP_ELAS_FILE = "pmp_own_price_elasticities.csv"
 COUNTRY_ELAS_FILE = "capri_own_price_elasticities.csv"
 #: the country file's CAPRI codes -> model activities (animal products and young animals are not activities)
-COUNTRY_ELAS_ALIASES = CAPRI_TO_MODEL_ACTIVITY        # MAIZ = CORN, TWIN = WINE (codes/model_activities.csv)
+COUNTRY_ELAS_ALIASES = CAPRI_TO_MODEL_ACTIVITY        # (codes/model_activities.csv; MAIZ, TWIN since 4 December 2026)
 
-# CAPRI names grain maize MAIZ; the model calls it CORN (until 7 November 2026, also OFAR = OFOD: without that
+# The model called grain maize CORN until 4 December 2026 (CAPRI's MAIZ since); until 7 November 2026 also OFAR = OFOD: without that
 # alias the 14 Mha of other fodder stayed on the literature default 0.12 against CAPRI's median 1.05, K32; OFAR and ROOF
 # are the model's own activities since).
-ACTIVITY_ALIASES = CAPRI_TO_MODEL_ACTIVITY            # MAIZ = CORN, TWIN = WINE (codes/model_activities.csv)
-LIVESTOCK_ELAS_FILE = "capri_supply_elas_market_1717.csv"   # in the base year's supply inputs
+ACTIVITY_ALIASES = CAPRI_TO_MODEL_ACTIVITY            # (codes/model_activities.csv)
+#: CAPRI's p_elasSupp of the run's year (sim_name): the 2017 one in a base-year run, the 2030 one (elas_2_1730) in a
+#: 2030 run (capri_supply_elas_market_1717.csv in every run until 4 December 2026, KNOWN_ISSUES K255)
+LIVESTOCK_ELAS_FILE = "capri_supply_elas_market_{SIMY}.csv"
 #: the CAPRI market product of each animal: its price source (model_activity_classes.csv) in CAPRI's code
 LIVESTOCK_PRODUCT = {a: COMMODITY_CAPRI_CODE[r["price_source"]] for a, r in ACTIVITY_CLASSES.items() if r["price_source"]}
 LIVESTOCK_MS = MS_CODE
@@ -219,15 +222,15 @@ def build_elasticity_table(
                 n_cty += 1
 
     # --- livestock: CAPRI's calibrated supply elasticities of the animal products ---
-    # (results/arm/elas_2_1717*: p_elasSupp(MS, product, product, "CAL"), the elasticities
-    # CAPRI's supply models are calibrated to reproduce; capri_data/2017/supply/
-    # capri_supply_elas_market_1717.csv). Each animal activity takes its product's
+    # (p_elasSupp(MS, product, product, "CAL") of CAPRI's elasticity file of the run's year, elas_2_%BAS%%SIM%:
+    # the elasticities CAPRI's supply models are calibrated to reproduce; supply/capri_supply_elas_market_<year>.csv,
+    # LIVESTOCK_ELAS_FILE). They act on the animals CAPRI's PMP terms do not cover. Each animal activity takes its product's
     # own-price value for its member state: dairy cows - milk; suckler cows, bulls, heifers,
     # calves - beef; pigs - pork; hens - eggs; broilers - poultry meat; sheep and goats for
     # fattening (SHGF) - sheep and goat meat; for milk (SHGM) - raw milk (CAPRI's MILK market holds cow
     # and sheep-goat milk; p_elasSupp has no separate SGMI). Replaces the literature priors (0.10-0.25; CAPRI 0.47-0.82).
     n_lsk = 0
-    lsk_path = inp.need(inp.path(LIVESTOCK_ELAS_FILE, "supply"))
+    lsk_path = inp.need(inp.path(sim_name(LIVESTOCK_ELAS_FILE), "supply"))
     ldf = inp.read(lsk_path)
     ldf = ldf[(ldf["prod"] == ldf["wrt"]) & ldf["prod"].isin(set(LIVESTOCK_PRODUCT.values()))]
     ms_val = {(r, p_): float(v) for r, p_, v in zip(ldf.region, ldf["prod"], ldf.value)}

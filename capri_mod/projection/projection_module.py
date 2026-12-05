@@ -343,7 +343,7 @@ class ProjectionModule:
         return data, report
 
     #: animals whose output per head follows their projected yield
-    LIVESTOCK_YIELD = ("DCOW", "SCOW", "BULF", "HFRS", "CALV", "SHGM", "SHGF", "PIGS", "PIGF", "LAYS", "BROI")
+    LIVESTOCK_YIELD = ("DCOW", "SCOW", "BULF", "HFRS", "CALV", "SHGM", "SHGF", "SOWS", "PIGF", "HENS", "POUF")
     #: breeding.gms requirement functions of a 600 kg dairy cow at 4% fat (as tools/build/build_genetics_effects.py)
     _NEM, _NEL_KG = param("REQ_NEM"), param("REQ_NEL_KG")
     _CRPR_KG, _CRPR_FIX = param("REQ_CRPR_KG"), param("REQ_CRPR_FIX")
@@ -850,7 +850,7 @@ class ProjectionModule:
         if areas is None or not acts:
             return
         # the crops on permanent land, as the supply model defines them (it used CAPRI's vineyard code TWIN, which
-        # the model does not use - its vineyards are WINE - so vineyards were never carried)
+        # the model does not use - its vineyards are TWIN - so vineyards were never carried)
         from capri_mod.supply.supply_module import RegionalSupplyModel
         PERENNIAL = [c for c in RegionalSupplyModel.PERMANENT_LAND_CROPS if c in areas.columns]
         for reg, series in acts.items():

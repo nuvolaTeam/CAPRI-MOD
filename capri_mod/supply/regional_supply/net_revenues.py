@@ -284,7 +284,7 @@ class NetRevenuesBlock:
 
     #: Share of total input cost that is fertiliser (CAPRI FERT, EU-wide, all 27 member states' 2017 data;
     #: tools/build/build_crop_cost_shares.py): FALLBACK for the fertiliser cost per ha of a crop CAPRI does not grow
-    #: in the region (the regional rows of plant_protection_cost.csv serve the others).
+    #: in the region (the regional rows of plant_protection_cost_<year>.csv serve the others).
     FERT_COST_SHARE = _InputColumn("crop_cost_shares.csv", "supply", "fert_cost_share")
 
 

@@ -200,8 +200,9 @@ def main() -> None:
     _mr_ = _ilu_.module_from_spec(_sp_); _sp_.loader.exec_module(_mr_)
     to_c8 = _mr_.region_to_capri()          # correspondence + NUTS splits and merges (tools/lib/_model_regions.py)
     # cap_premium columns that use the model's code: CAPRI's code from codes/model_activities.csv, crops mapped to one
-    # CAPRI activity (CORN -> MAIZ, WINE -> TWIN; K145: until 13 November 2026 only CORN, so WINE's 2030 premium was
-    # left empty and the model kept the 2017 premium)
+    # CAPRI activity (none since 4 December 2026, when the model took CAPRI's MAIZ and TWIN; CORN -> MAIZ, WINE -> TWIN
+    # before; K145: until 13 November 2026 only CORN, so WINE's 2030 premium was left empty and the model kept the 2017
+    # premium)
     _ma = _read_csv(ROOT / "capri_data" / "codes" / "model_activities.csv")
     COLMAP = {str(c): str(k) for c, k, kind in zip(_ma.code, _ma.capri_codes, _ma.kind)
               if kind == "crop" and ";" not in str(k) and str(k) != str(c)}

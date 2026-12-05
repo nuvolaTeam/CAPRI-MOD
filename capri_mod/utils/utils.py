@@ -175,7 +175,7 @@ class ResultsReporter:
         # Market prices
         market_eq = self.results.get("market")
         if market_eq:
-            key_comms = ["SWHE","CORN","RAPE","BEEF","PORK","MILK"]
+            key_comms = ["SWHE","MAIZ","RAPE","BEEF","PORK","MILK"]
             print("\n[Market Module] Equilibrium World Prices (EUR/t):")
             for c in key_comms:
                 p = market_eq.world_prices.get(c, np.nan)

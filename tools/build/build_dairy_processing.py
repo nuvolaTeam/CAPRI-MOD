@@ -17,7 +17,7 @@ member states and EU): PROD, PROC, PRCM, GROF, HCOM, FEDM, INDM, LOSM, PPRI, FAT
 Imports_noIntra / Exports_noIntra; elasticities elas_2_1730defaulta (p_hessNQDairy, p_ElasDair, p_ElasDem).
 The rows used are kept under capri_data/sources/raw/capri/results/<CAPRI file>/ so the build reruns without the dumps.
 
-Outputs (capri_data/2017/market/):
+Outputs (the year's market folder, each name with _<year>):
   dairy_processing.csv   ms, item, q_kt, proc_kt, fats_pct, prot_pct, price, csei   (item: products, MILK,
                          COMI, SGMI; ms rows also carry inpe, p_fat, p_prot as items INPE / FATS / PROT)
   dairy_hessian.csv      ms, row, col, h        (symmetric, MILK row reversed; CAL)
@@ -27,8 +27,15 @@ Outputs (capri_data/2017/market/):
   dairy_eu_demand_elas.csv   row, col, elas: EU food demand elasticities among the nine products (CAPRI
                          p_ElasDem own and cross, HCOM-weighted)
 
-    python tools/build/build_dairy_processing.py [--dump ...markmarket_greendeal_1730et_base_1717.txt]
-                                           [--elas ...elas_2_1730defaulta.csv]
+    python tools/build/build_dairy_processing.py [--year 2030 | 2017] [--dump ...] [--elas ...]
+
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, written to the baseline's year folder
+(capri_data/baselines/capri_greendeal_ref/1730/market/; capri_data/2017/market/ without the year in the names until
+5 December 2026); 2017, the base year, as CAPRI's ex-post mode (%BAS% = %SIM%) calibrates its market: the quantities,
+contents and prices of CAPRI's base-year market solution (market_base_1717, the 2017 calibration run's dataOut, at
+DATA_CAL "BAS": arm/load_cal.gms l. 170-245) and the terms of the elasticity file the base year takes
+(tools/lib/_calibration.py: CAPRI's 2030 calibration, the project lead's choice (b) of 4 December 2026), written to
+capri_data/2017/market/.
 """
 from __future__ import annotations
 import argparse, importlib.util, re
@@ -45,7 +52,11 @@ from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repositor
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-SRC_M = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "markmarket_greendeal_1730et_base_1717" / "dairy_dataout_2030.parquet"
+_RES = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results"
+#: per year: CAPRI's market solution (its dataOut) and the year's label in it, and the rows kept from it
+DUMP = {2030: EXPORTS / "markmarket_greendeal_1730et_base_1717.txt", 2017: EXPORTS / "market_base_1717.txt"}
+SRC_MY = {2030: _RES / "markmarket_greendeal_1730et_base_1717" / "dairy_dataout_2030.parquet",
+          2017: _RES / "market_base_1717" / "dairy_dataout_2017.parquet"}
 SRC_E = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "elas_2_1730defaulta" / "dairy_elasticities_2030.parquet"
 PRODUCTS = ("BUTT", "SMIP", "CHES", "FRMI", "CREM", "COCM", "WMIO", "CASE", "WHEP")
 MLK = PRODUCTS + ("MILK",)
@@ -54,8 +65,10 @@ ITEMS = ("PROD", "PROC", "PRCM", "GROF", "HCOM", "FEDM", "INDM", "LOSM", "PPRI",
 PRODS = set(MLK) | {"COMI", "SGMI", "INPE", "FATS", "PROT"}
 
 
-def extract(dump: Path, elas: Path):
-    pat = re.compile(r"^'([A-Z]{2}000000|EU)'\.''\.'(" + "|".join(ITEMS) + r")'\.'([A-Z]+)'\.'2030'\s+([-\d.Ee+]+)")
+def extract(dump: Path, elas: Path, year: int):
+    SRC_M = SRC_MY[year]
+    pat = re.compile(r"^'([A-Z]{2}000000|EU)'\.''\.'(" + "|".join(ITEMS) + r")'\.'([A-Z]+)'\.'" + str(year)
+                     + r"'\s+([-\d.Ee+]+)")
     rows = []
     for line in open(dump, errors="ignore"):
         if line.startswith("'"):
@@ -80,13 +93,19 @@ def extract(dump: Path, elas: Path):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--dump", type=Path, default=EXPORTS / "markmarket_greendeal_1730et_base_1717.txt")
-    ap.add_argument("--elas", type=Path, default=EXPORTS / "elas_2_1730defaulta.csv")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--year", type=int, default=2030, choices=sorted(DUMP))
+    ap.add_argument("--dump", type=Path, default=None)
+    ap.add_argument("--elas", type=Path, default=None)
     a = ap.parse_args()
-    if a.dump.exists() and a.elas.exists():
+    year = a.year
+    from _calibration import elas_file  # the calibration whose terms a year takes (tools/lib/_calibration.py)
+    dump = a.dump or DUMP[year]
+    elas = a.elas or EXPORTS / f"{elas_file(year)}.csv"
+    SRC_M = SRC_MY[year]
+    if dump.exists() and elas.exists():
         SRC_M.parent.mkdir(parents=True, exist_ok=True)
-        extract(a.dump, a.elas)
+        extract(dump, elas, year)
     src = read_source(SRC_M)
     v = {(r.region, r.item, r.product): r.value for r in src.itertuples()}
     el = read_source(SRC_E)
@@ -138,9 +157,11 @@ def main():
                 imp = (-1 if k == "MILK" else 1) * H[(k, k)] * p / inpe / q
                 checks.append((ms, k, imp, float(e[(k, k)])))
     out = pd.DataFrame(rows)
-    dest = ROOT / "capri_data" / "2017" / "market"
-    out.to_csv(dest / "dairy_processing.csv", index=False)
-    pd.DataFrame(hrows).to_csv(dest / "dairy_hessian.csv", index=False)
+    sys.path.insert(0, str(ROOT))
+    from capri_mod.data.inputs import year_dir
+    dest = year_dir(ROOT / "capri_data", year) / "market"
+    out.to_csv(dest / f"dairy_processing_{year}.csv", index=False)
+    pd.DataFrame(hrows).to_csv(dest / f"dairy_hessian_{year}.csv", index=False)
 
     # EU balance of the products (CAPRI's EU = the member states; trade without intra-EU flows)
     dem = el[el.param == "p_ElasDem"]
@@ -162,7 +183,7 @@ def main():
         rec["eta_hcom"] = eta
         bal.append(rec)
     bal = pd.DataFrame(bal)
-    bal.to_csv(dest / "dairy_eu_balance.csv", index=False)
+    bal.to_csv(dest / f"dairy_eu_balance_{year}.csv", index=False)
     # EU food demand elasticities among the nine products (CAPRI p_ElasDem, own and cross), each row
     # weighted by the member states' food use (HCOM) of the row product
     em = []
@@ -174,9 +195,9 @@ def main():
             w = sum(hc[m] for m in vals if hc.get(m, 0) > 0)
             if w > 0:
                 em.append({"row": k, "col": j, "elas": sum(vals[m] * hc[m] for m in vals if hc.get(m, 0) > 0) / w})
-    pd.DataFrame(em).to_csv(dest / "dairy_eu_demand_elas.csv", index=False)
+    pd.DataFrame(em).to_csv(dest / f"dairy_eu_demand_elas_{year}.csv", index=False)
 
-    print(f"dairy_processing.csv: {out.ms.nunique()} member states; dairy_hessian.csv: {len(hrows)} entries")
+    print(f"{year}: dairy_processing: {out.ms.nunique()} member states; dairy_hessian.csv: {len(hrows)} entries")
     print(bal.round(2).to_string(index=False))
     c = pd.DataFrame(checks, columns=["ms", "item", "implied", "capri"])
     print(f"own-price elasticity implied by H vs CAPRI p_ElasDair: max |diff| {float((c.implied - c.capri).abs().max()):.2e} "

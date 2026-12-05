@@ -20,7 +20,7 @@ CROPS = [
     "RYEM",  # Rye and maslin
     "BARL",  # Barley
     "OATS",  # Oats
-    "CORN",  # Grain maize
+    "MAIZ",  # Grain maize
     "OCER",  # Other cereals
     "PARI",  # Paddy rice
     "OCRO",  # Other marketable crops
@@ -41,7 +41,7 @@ CROPS = [
     "OFRU",  # Other fruits
     "CITR",  # Citrus
     "TAGR",  # Table grapes
-    "WINE",  # Wine
+    "TWIN",  # Wine
     "OLIV",  # Olives for oil (CAPRI OLIV; market product: olive oil OLIO, model code OLIV)
     "TABO",  # Table olives (CAPRI TABO, a market product of its own)
     "TOBA",  # Tobacco
@@ -64,24 +64,24 @@ ANIMALS = [
     "CALV",  # Calves (young animals)
     "SHGM",  # Sheep and goats for milk (CAPRI SHGM)
     "SHGF",  # Sheep and goats for fattening (CAPRI SHGF)
-    "PIGS",  # Pigs (breeding sows)
+    "SOWS",  # Pigs (breeding sows)
     "PIGF",  # Fattening pigs
-    "LAYS",  # Laying hens
-    "BROI",  # Broilers
+    "HENS",  # Laying hens
+    "POUF",  # Broilers
     "OANI",  # Other animals / poultry
 ]
 
 # Market module commodities (traded goods)
 MARKET_COMMODITIES = [
-    # cereals as CAPRI's market (arm/arm_sets.gms CERE_DEF): SWHE = wheat (soft + durum), BARL, CORN = maize,
+    # cereals as CAPRI's market (arm/arm_sets.gms CERE_DEF): SWHE = wheat (soft + durum), BARL, MAIZ = maize,
     # RYEM = rye and meslin, OATS, OCER = other cereals, PARI = milled rice
-    "SWHE", "BARL", "CORN", "RYEM", "OATS", "OCER", "PARI",
+    "SWHE", "BARL", "MAIZ", "RYEM", "OATS", "OCER", "PARI",
     "RAPE", "SUNF", "SOYA",                    # Oilseeds (other oilseeds, OOIL: no CAPRI market - nonXX_CROPS;
                                                  # a fixed activity, FACT; the pooled world market it had here
                                                  # rested on an invented world total, removed with the rest of the synthetic data)
     # white sugar; sugar beet is processed in the member states (CAPRI: PRCY, beet price follows the sugar
     # price), it has no world market (tools/build/build_sugar_processing.py)
-    "SUGR",
+    "SUGA",
     "POTA",                                      # Potatoes
     "PULS",                                      # Pulses
     "TOMA", "OVEG",                              # Vegetables
@@ -89,12 +89,12 @@ MARKET_COMMODITIES = [
     "TOBA",                                      # Tobacco (a CAPRI market, arm_sets CROPS_DEF)
     "TABO",                                      # Table olives (a CAPRI market, arm_sets CROPS_DEF)
     "TEXT",                                      # Textile crops (a CAPRI market, arm_sets CROPS_DEF)
-    "WINE", "OLIV",                              # Wine, olive oil (OLIV = CAPRI's olive oil OLIO)
-    "MILK", "BUTR", "SKIM", "CHES", "WHEY",    # Dairy products
+    "TWIN", "OLIV",                              # Wine, olive oil (OLIV = CAPRI's olive oil OLIO)
+    "MILK", "BUTT", "SMIP", "CHES", "WHEP",    # Dairy products
     # CAPRI's other dairy products, traded as in CAPRI (the switch-on of CAPRI's dairy block): fresh milk products, cream, concentrated
     # milk, whole milk powder, casein (CAPRI codes)
     "FRMI", "CREM", "COCM", "WMIO", "CASE",
-    "BEEF", "PORK", "POUL", "SGMT", "EGGS",    # Livestock products
+    "BEEF", "PORK", "POUM", "SGMT", "EGGS",    # Livestock products
     # (FATS and OFOD_M, "fats" and "other food", were markets with no supply, no use and invented world
     # totals; CAPRI has no such products - its FATS and PROT are the dairy block's milk fat and protein)
     # oilseed-crushing products (docs/OILSEED_CRUSHING.md): oils and cakes
@@ -125,7 +125,7 @@ NO_WORLD_PRICE = frozenset({"MILK"})
 
 # Feed commodities
 FEED_ITEMS = [
-    "SWHE", "BARL", "CORN", "OCER",        # Grain feeds
+    "SWHE", "BARL", "MAIZ", "OCER",        # Grain feeds
     "RAPC", "SOYC", "SUNC",                 # Oilseed cakes (CAPRI's codes)
     "GRAE", "GRAI", "MAIF", "OFAR", "ROOF", # Roughages
     "MILK",                                  # Milk for calves
@@ -293,7 +293,8 @@ ACTIVITY_CLASSES, LAND_MARKET_TYPES = _load_activity_classes()
 def _load_crosswalks():
     """The model's codes and CAPRI's (capri_data/codes/model_activities.csv capri_codes, model_commodities.csv
     capri_code; declared, checked against CAPRI's sets by tools/build/build_code_lists.py): CAPRI's activity code ->
-    the model's where they differ (MAIZ -> CORN, TWIN -> WINE, ...), and each market commodity's CAPRI code."""
+    the model's where they differ (none since 4 December 2026, when the model took CAPRI's MAIZ, TWIN, SOWS, HENS,
+    POUF: capri_data/codes/model_codes_renamed.csv), and each market commodity's CAPRI code."""
     import csv
     from pathlib import Path
     d = Path(__file__).resolve().parents[2] / "capri_data" / "codes"

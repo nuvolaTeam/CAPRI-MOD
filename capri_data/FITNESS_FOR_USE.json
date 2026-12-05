@@ -1,6 +1,6 @@
 {
  "_purpose": "Machine-readable fitness for use. Every other file in capri_data describes where an INPUT came from; this one describes how far an OUTPUT can be trusted. It exists so that a caller - a script, a notebook or an agent - can check a result before reporting it, instead of relying on a human having read the prose in README section 9.",
- "_how_to_use": "Look up the output you are about to report, most specific key first: 'scenario.permanent_crops' before 'scenario', 'activities.WINE' before 'activities'. Act on 'status': 'validated' needs no caveat; 'use_with_care' should be reported with its note; 'overstated' and 'understated' mean the direction is usable but the level is not; 'not_supported' means the model cannot answer that question and the number should not be used. Absence of a key means no specific finding is recorded - not that the output is validated.",
+ "_how_to_use": "Look up the output you are about to report, most specific key first: 'scenario.permanent_crops' before 'scenario', 'activities.TWIN' before 'activities'. Act on 'status': 'validated' needs no caveat; 'use_with_care' should be reported with its note; 'overstated' and 'understated' mean the direction is usable but the level is not; 'not_supported' means the model cannot answer that question and the number should not be used. Absence of a key means no specific finding is recorded - not that the output is validated.",
  "_status_values": {
   "validated": "checked against CAPRI's own data or against external statistics, and matches",
   "use_with_care": "usable, but carries a documented caveat that should travel with the number",
@@ -26,7 +26,7 @@
    "note": "Net revenue x activity levels, livestock revenue from CAPRI's output value per head (TOOU; until October 2026 MREV). Responds to policy: organic 25% costs -10.8% of income, the nutrient rule -5.3%. (the policy effects measured on 29 September 2026, not re-measured)",
    "evidence": "docs/dev/KNOWN_ISSUES_REGISTRY_LOG.md (the registry log, moved 29 October 2026): gross_margin_contaminated"
   },
-  "activities.WINE": {
+  "activities.TWIN": {
    "status": "validated",
    "note": "Every vine-growing region carries a CAPRI price: regional where CAPRI has one, otherwise its country's national price (Italy 1,362, Croatia 1,923, Slovenia 1,858 EUR/t)."
   },

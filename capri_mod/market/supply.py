@@ -17,6 +17,7 @@ from capri_mod.data.definitions import (
 from capri_mod.data.definitions import MS_CODE, EU_MS_BLOCK as _EU_MS, capri_ms
 from capri_mod.market.equilibrium import MarketEquilibrium  # noqa: F401
 from capri_mod.market.state import MarketStateMixin
+from capri_mod.data.inputs import sim_name as _sim_name
 
 
 class SupplyMixin(MarketStateMixin):
@@ -46,7 +47,7 @@ class SupplyMixin(MarketStateMixin):
 
     def _region_supply_elas(self, regions, cols, el) -> np.ndarray:
         """regions x cols own-price supply elasticities: CAPRI's per non-EU region (capri_data/2017/market/
-        supply_elas_region.csv), else 0 - where CAPRI has no p_elasSupp for a region and product its supply Hessian
+        supply_elas_region_<SIMY>.csv, the run's year: KNOWN_ISSUES K255), else 0 - where CAPRI has no p_elasSupp for a region and product its supply Hessian
         p_hessNQSupp has no term (arm/market1.gms), so the supply does not respond to the price. Until 23 October 2026
         those cells took the product's EU median or the Armington eps column (no CAPRI source; PROXY_AUDIT S176
         note). The processed products' supply is set by their blocks (crushing, dairy, biofuels) where CAPRI has
@@ -62,7 +63,7 @@ class SupplyMixin(MarketStateMixin):
                 EV[i_, :] = 0.0
         ri = {r: i for i, r in enumerate(regions)}
         ci = {c: j for j, c in enumerate(cols)}
-        for r_, c_, e_ in self._inp().csv("supply_elas_region.csv")[["region", "commodity", "elasticity"]].itertuples(index=False):
+        for r_, c_, e_ in self._inp().csv(_sim_name("supply_elas_region_{SIMY}.csv"))[["region", "commodity", "elasticity"]].itertuples(index=False):
             if r_ in ri and c_ in ci and r_ not in eu_:
                 EV[ri[r_], ci[c_]] = float(e_)
         self._reg_elas_cache = (key, EV)
@@ -130,12 +131,12 @@ class SupplyMixin(MarketStateMixin):
             supply = self.par.base_production.copy()
 
         # Own-price supply elasticities of the EU rows: CAPRI's calibrated market model (elas1717 p_elasSupp), the
-        # median over the model's 27 member states per market commodity (supply_elas_eu.csv,
+        # median over the model's 27 member states per market commodity (supply_elas_eu_<SIMY>.csv, the run's year, K255;
         # tools/build/build_capri_supply_elas_market.py; until 29 October 2026 over CAPRI's EU28 with four products
         # under CAPRI's codes, which were never found: KNOWN_ISSUES K101). A missing file stops.
         real_supply = getattr(self, "_real_supply_elas", None)
         if real_supply is None:
-            _se = self._inp().csv("supply_elas_eu.csv")
+            _se = self._inp().csv(_sim_name("supply_elas_eu_{SIMY}.csv"))
             real_supply = {str(c): float(v) for c, v in zip(_se.commodity, _se.elasticity)}
             self._real_supply_elas = real_supply
 
@@ -219,7 +220,7 @@ class SupplyMixin(MarketStateMixin):
                 _sv_eu[reg] = sv
             # the non-EU market regions with supply models (Norway): the products of their supply models are
             # anticipated against the prices those models last saw (own market's prices), with the region's own
-            # CAPRI elasticity (p_elasSupp of NO000000, supply_elas_region.csv); the products without a supply-model
+            # CAPRI elasticity (p_elasSupp of NO000000, supply_elas_region_<SIMY>.csv); the products without a supply-model
             # activity (fish, ...) keep CAPRI's market supply function at the region's price against base
             seen_sup = self.seen.sup_price_seen or {}
             _sv_sup = {}
@@ -552,7 +553,7 @@ class SupplyMixin(MarketStateMixin):
 
     def _excluded_milk_resp(self, cols, ratio_of, m0) -> dict:
         """K83: the raw milk of the EU's units outside a run on a subset, per member state, as CAPRI's ProdNQ_ of MILK
-        moves it (eu_market_supply_nq.csv): delivered = x (1 + (sum_{y != MILK} h_My (y's ratio - 1) + h_MM (L - 1)) /
+        moves it (eu_market_supply_nq_<year>.csv): delivered = x (1 + (sum_{y != MILK} h_My (y's ratio - 1) + h_MM (L - 1)) /
         CAPRI's MILK production at the calibration point), x the units' base raw milk, L the member state's raw milk
         price ratio; as the dairy block's form (constant at the price level Ls, slope per unit of L - Ls) relative to
         the member state's base delivered milk m0: {ms: (constant at L = 1, slope)}. Empty where the run has every
@@ -693,12 +694,12 @@ class SupplyMixin(MarketStateMixin):
         if c is not None:
             return c
         terms: dict = {}
-        for r in self._prodnq_rows("eu_market_supply_nq.csv"):
+        for r in self._prodnq_rows(_sim_name("eu_market_supply_nq_{SIMY}.csv")):
             if r.ms in _EU_MS and r.y:
                 d = terms.setdefault(r.ms, {})
                 d[(r.x, r.y)] = d.get((r.x, r.y), 0.0) + float(r.h_ratio)
         q0: dict = {}
-        for r in self._inp().csv("eu_market_supply_base.csv").itertuples(index=False):
+        for r in self._inp().csv(_sim_name("eu_market_supply_base_{SIMY}.csv")).itertuples(index=False):
             if r.ms in _EU_MS:
                 q0.setdefault(r.ms, {})[r.x] = q0.get(r.ms, {}).get(r.x, 0.0) + float(r.prod_cal)
         self._eu_ms_nq_cache = (terms, q0)
@@ -754,9 +755,9 @@ class SupplyMixin(MarketStateMixin):
         if c is not None:
             return c
         out: dict = {}
-        for r in self._prodnq_rows("eu_market_supply_nq.csv"):
+        for r in self._prodnq_rows(_sim_name("eu_market_supply_nq_{SIMY}.csv")):
             # the EU's member states only: until 31 October 2026 the file held Norway too, whose terms this line put
-            # into EU27 (Norway's own function is in noneu_market_supply_nq.csv); a column without a model price (y
+            # into EU27 (Norway's own function is in noneu_market_supply_nq_<year>.csv); a column without a model price (y
             # empty) is held
             rg = self.eu_region_of_ms(r.ms) if r.ms in _EU_MS else None
             # raw milk's terms are per member state (_eu_market_supply_milk_terms)
@@ -768,7 +769,7 @@ class SupplyMixin(MarketStateMixin):
         return out
 
     def _eu_market_supply_milk_terms(self) -> dict:
-        """The raw milk terms of the EU market supply functions (eu_market_supply_nq.csv, y = MILK) per member state:
+        """The raw milk terms of the EU market supply functions (eu_market_supply_nq_<year>.csv, y = MILK) per member state:
         {EU market region: {x: {member state: kt per unit of the member state's raw milk price ratio}}}. CAPRI's
         ProdNQ_ of a member state takes its own raw milk price (its dairy block's, ProcMargM_ of MILK), which differs
         between the member states of one EU market region (K165)."""
@@ -776,7 +777,7 @@ class SupplyMixin(MarketStateMixin):
         if c is not None:
             return c
         out: dict = {}
-        for r in self._prodnq_rows("eu_market_supply_nq.csv"):
+        for r in self._prodnq_rows(_sim_name("eu_market_supply_nq_{SIMY}.csv")):
             rg = self.eu_region_of_ms(r.ms) if r.ms in _EU_MS else None
             if rg is None or r.y != "MILK" or r.x not in self.EU_MARKET_SUPPLY:
                 continue
@@ -837,7 +838,7 @@ class SupplyMixin(MarketStateMixin):
         out: dict = {}
         eu_ = set(self.EU)
         land = set(self.MARKET_LAND)
-        for t in self._prodnq_rows("noneu_market_supply_nq.csv"):
+        for t in self._prodnq_rows(_sim_name("noneu_market_supply_nq_{SIMY}.csv")):
             y = t.y if isinstance(t.y, str) else ""
             if not y or t.trade_region not in self.regions or t.trade_region in eu_:
                 continue

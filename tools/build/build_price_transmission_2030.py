@@ -62,7 +62,7 @@ SPECIAL = {"COMI": "MILK", "SGMI": "MILK", "OLIV": "OLIO", "PARI": "RICE"}
 RELATIVE = {"DWHE", "SUGB"}
 #: the animals' output on each market of the model (livestock_product_value_by_market_coef.csv's parts): CAPRI's item
 ANIMAL_ITEM = {("MILK", "cattle"): "COMI", ("MILK", "small"): "SGMI", ("BEEF", None): "BEEF", ("PORK", None): "PORK",
-               ("SGMT", None): "SGMT", ("POUL", None): "POUM", ("EGGS", None): "EGGS"}
+               ("SGMT", None): "SGMT", ("POUM", None): "POUM", ("EGGS", None): "EGGS"}
 SMALL_RUMINANTS = ("SHGM", "SHGF")
 
 

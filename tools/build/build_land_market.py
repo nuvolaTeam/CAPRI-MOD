@@ -156,7 +156,7 @@ def main() -> None:
     model_area = {r: float(areas.loc[r].sum()) for r in areas.index}
     def own_lt(r):
         a = areas.loc[r]
-        perm = sum(float(a.get(c, 0.0)) for c in ("WINE", "OLIV", "TABO", "APPL", "OFRU", "CITR", "TAGR"))
+        perm = sum(float(a.get(c, 0.0)) for c in ("TWIN", "OLIV", "TABO", "APPL", "OFRU", "CITR", "TAGR"))
         gras = float(a.get("GRAS", 0.0))
         return {"ARAC": model_area[r] - perm - gras, "GRAS": gras, "FRUN": perm}
     unmapped = [r for r in areas.index if r not in out and model_area[r] > 0]

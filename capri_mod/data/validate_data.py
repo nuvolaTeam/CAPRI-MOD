@@ -252,8 +252,8 @@ def catalogue_files(con, root):
 #: below ARTIFACT_LOSS EUR/ha is a violation (a data error, as the sugar-price bug once was); specialty crops are
 #: reported below their looser threshold, not counted as violations
 NON_MARKET = {"GRAE", "GRAI", "MAIF", "OFAR", "ROOF", "VSET", "FALL"}
-STAPLES = {"SWHE", "DWHE", "BARL", "CORN", "RYEM", "OATS", "RAPE", "SUNF", "SOYA", "POTA", "SUGB", "PULS"}
-SPECIALTY = {"OVEG", "TOMA", "APPL", "OFRU", "CITR", "OLIV", "PULS", "TAGR", "TWIN", "TABO", "WINE"}
+STAPLES = {"SWHE", "DWHE", "BARL", "MAIZ", "RYEM", "OATS", "RAPE", "SUNF", "SOYA", "POTA", "SUGB", "PULS"}
+SPECIALTY = {"OVEG", "TOMA", "APPL", "OFRU", "CITR", "OLIV", "PULS", "TAGR", "TWIN", "TABO"}
 ARTIFACT_LOSS, ARTIFACT_LOSS_SPECIALTY = -1000.0, -8000.0
 
 

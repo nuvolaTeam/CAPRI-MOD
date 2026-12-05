@@ -53,7 +53,7 @@ OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "envi
 #: variants in dataOut: not read, as tools/build/build_young_animals_2030.MAP)
 MAP = {"DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "SCOW", "BULL": "BULF", "BULH": "BULF",
        "HEIL": "HFRS", "HEIH": "HFRS", "HEIR": "HFRS", "CAMF": "CALV", "CAFF": "CALV", "CAMR": "CALV", "CAFR": "CALV",
-       "SOWS": "PIGS", "PIGF": "PIGF", "HENS": "LAYS", "POUF": "BROI", "SHGM": "SHGM", "SHGF": "SHGF"}
+       "SOWS": "SOWS", "PIGF": "PIGF", "HENS": "HENS", "POUF": "POUF", "SHGM": "SHGM", "SHGF": "SHGF"}
 #: CAPRI's manure item, CAPRI's nutrient (EXCRET's column), output file
 NUTRIENTS = (("MANN", "NITF", "livestock_manure_n_coef_2030.csv"),
              ("MANP", "PHOF", "livestock_manure_p_coef_2030.csv"),

@@ -4,7 +4,7 @@ DWHE,wheat
 RYEM,cereals
 BARL,cereals
 OATS,cereals
-CORN,maize
+MAIZ,maize
 OCER,cereals
 PARI,cereals
 POTA,vegetables
@@ -17,7 +17,7 @@ APPL,fruits
 OFRU,fruits
 CITR,fruits
 TAGR,nonfruit_perm
-WINE,nonfruit_perm
+TWIN,nonfruit_perm
 OLIV,nonfruit_perm
 TABO,nonfruit_perm
 GRAE,grass

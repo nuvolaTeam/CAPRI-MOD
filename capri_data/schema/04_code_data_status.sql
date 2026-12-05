@@ -1089,6 +1089,7 @@ INSERT INTO code_data_status VALUES
   ('capri_mod/data/find_symbol.py', '<module>', 15.0, 'technical', 'keep', NULL, 'number of search hits shown by the symbol finder'),
   ('capri_mod/data/sim_year_inputs.py', 'check_base_run_inputs', 40.0, 'technical', 'keep', NULL, 'the missing base-year inputs named in the stop message (the rest counted)'),
   ('capri_mod/data/sim_year_inputs.py', 'check_sim_year_inputs', 40.0, 'technical', 'keep', NULL, 'the missing inputs named in the stop message (the rest counted)'),
+  ('capri_mod/data/sim_year_inputs.py', 'BASE_FOLDER_YEAR', 2030.0, 'capri-data', 'keep', 'CAPRI''s 2030 Green Deal reference run (res_2_1730greendeal_refdefaulta, sim_ini_21730, data_market_1730defaulta, elas_2_1730defaulta)', 'BASE_FOLDER_YEAR: the year of CAPRI''s run that the base folder''s files of BASE_FOLDER_OF_THE_YEAR hold (KNOWN_ISSUES K253; KB plans/year2040/k253/K253_CLASSIFICATION.csv)'),
   ('capri_mod/io_results.py', 'DIGEST_CHUNK_LINES', 250000.0, 'technical', 'keep', NULL, 'lines sorted in memory per chunk by the run digest before the merge'),
   ('capri_mod/io_results.py', 'verify_run', 200000.0, 'technical', 'keep', NULL, 'rows per batch read when a run id is recomputed (bounded memory)'),
   ('capri_mod/data/loaders.py', 'load_variable_costs', 50.0, 'technical', 'keep', NULL, 'row count telling a region-level cost file from an EU-level one'),

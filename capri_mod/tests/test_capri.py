@@ -145,7 +145,7 @@ def test_market_module_reproduces_its_own_prices(data):
     # out of sync when the prices were replaced with CAPRI's base world prices.
     import pandas as _pd, os as _os
     _wp = _pd.read_csv(_os.path.join(str(DATA_DIR), '2017', 'market', 'world_prices.csv')).set_index('commodity')['price']
-    ref = {c: float(_wp[c]) for c in ('SWHE', 'BARL', 'CORN', 'RAPE', 'SOYA', 'BEEF', 'PORK', 'POUL', 'MILK', 'BUTR', 'CHES', 'SKIM') if c in _wp.index}
+    ref = {c: float(_wp[c]) for c in ('SWHE', 'BARL', 'MAIZ', 'RAPE', 'SOYA', 'BEEF', 'PORK', 'POUM', 'MILK', 'BUTT', 'CHES', 'SMIP') if c in _wp.index}
     within = sum(1 for c, r in ref.items()
                  if abs((eq.world_prices.get(c, 0) - r) / r) <= 0.15)
     assert within == 12, f"only {within}/12 within 15%"
@@ -207,7 +207,7 @@ def test_supply_no_blowup(model):
     sm = model.supply_module
     for reg in _german_units(8):
         base = sm.run(price_signals=None, regions=[reg])
-        for act in ["SWHE", "CORN", "RAPE", "PULS"]:
+        for act in ["SWHE", "MAIZ", "RAPE", "PULS"]:
             q0 = base[reg].activities.get(act, 0)
             if q0 <= 0.001:
                 continue
@@ -277,7 +277,7 @@ def test_low_n_feed_follows_capri(model):
     for a, e in rows:
         assert -0.2 < float(e["d_crpr_rel"]) < 0 and float(e["d_mann_rel"]) <= float(e["d_crpr_rel"]) + 1e-12
         assert 0 < float(e["elig_share"]) <= 1.0 + 1e-6 and float(e["cost_eur_head"]) > 0
-    assert all(abs(float(e["elig_share"]) - 1.0) < 1e-3 for a, e in rows if a in ("PIGF", "PIGS", "BROI", "LAYS"))
+    assert all(abs(float(e["elig_share"]) - 1.0) < 1e-3 for a, e in rows if a in ("PIGF", "SOWS", "POUF", "HENS"))
     off = scale_genetics(model.data["genetics_effects_unit"], {**STAR3_DEFAULTS, "ghgTechLowNFeed": 0.0})
     assert not any(o == "lowNFeed" for t in off.values() for (a, o) in t)
 
@@ -380,7 +380,7 @@ def test_durum_wheat_takes_half_of_the_wheat_price_change_as_capri():
     market's relative price change (arm/set_prices.gms l. 57-61: UVAG(DWHE) x (1 + 0.5 x (v_prodPrice(WHEA) /
     PPRI(WHEA) - 1))); beet takes all of the sugar price's (l. 93-95)."""
     from capri_mod.data.definitions import PRICE_FOLLOWS_EU, PRICE_FOLLOWS_SHARE
-    assert ("DWHE", "SWHE") in PRICE_FOLLOWS_EU and ("SUGB", "SUGR") in PRICE_FOLLOWS_EU
+    assert ("DWHE", "SWHE") in PRICE_FOLLOWS_EU and ("SUGB", "SUGA") in PRICE_FOLLOWS_EU
     assert PRICE_FOLLOWS_SHARE["DWHE"] == 0.5 and PRICE_FOLLOWS_SHARE["SUGB"] == 1.0
     import inspect
     from capri_mod import model as M
@@ -827,7 +827,7 @@ def test_ddgs_and_feed_bulks_follow_capri(model):
         mm.seen.feed_bulk_index = _bix
     for c, q in fb["feed0"].items():
         assert abs(f0[c] / q - 1.0) < 1e-9, c
-    assert f1["DDGS"] < f0["DDGS"] and f1["SOYC"] > f0["SOYC"] and abs(f1["CORN"] / f0["CORN"] - 1.0) < 1e-12
+    assert f1["DDGS"] < f0["DDGS"] and f1["SOYC"] > f0["SOYC"] and abs(f1["MAIZ"] / f0["MAIZ"] - 1.0) < 1e-12
     assert mm.feed_bulk_price_ratio("DE000000", "FPRO", {"DDGS": 1.2}) > 1.0
     assert mm.feed_bulk_price_ratio("DE000000", "FCER", {"DDGS": 1.2}) == 1.0
 
@@ -863,7 +863,7 @@ def test_all_feed_bulks_and_residual_feeds_follow_capri(model):
         mm.ev.eu_food_ratio, mm.ev.eu_biof_ratio = old
     assert mm.feed_bulk_price_ratio("DE000000", "FENE", {"FENI": 1.2}) > 1.0
     assert mm.feed_bulk_price_ratio("DE000000", "FPRO", {"FPRI": 1.2}) > 1.0
-    assert mm.feed_bulk_price_ratio("DE000000", "FMIL", {"WHEY": 1.2}) > 1.0
+    assert mm.feed_bulk_price_ratio("DE000000", "FMIL", {"WHEP": 1.2}) > 1.0
     rm = RationModel(str(DATA_DIR))
     k = next(k for k, r in rm.rations.items() if "FENE" in r.feeds)
     p = rm.price_vector(k, bulk_ratio={"FENE": 1.5})
@@ -929,7 +929,7 @@ def test_biofuel_markets_follow_capri_functions(model):
     assert eu(st1, "prod") > eu(st0, "prod")
     assert st1["prod"][("USA", "BIOE")] > st0["prod"][("USA", "BIOE")]
     assert eu(st1, "use") < eu(st0, "use")
-    feed = one.copy(); feed.loc[:, ["SWHE", "CORN", "BARL", "OCER", "SUGR"]] = 1.2
+    feed = one.copy(); feed.loc[:, ["SWHE", "MAIZ", "BARL", "OCER", "SUGA"]] = 1.2
     st2 = mm.biofuel_state(one, feed)
     assert eu(st2, "prod") < eu(st0, "prod")
     # the feedstock CES at the higher output uses more of every feedstock at unchanged prices
@@ -939,12 +939,12 @@ def test_biofuel_markets_follow_capri_functions(model):
         q1 = mm.biofuel_feedstock_use({})["by_commodity"]
         mm.ev.biof_state = st0
         q0 = mm.biofuel_feedstock_use({})["by_commodity"]
-        assert q1["CORN"] > q0["CORN"] and abs(q1["RAPO"] - q0["RAPO"]) < 1e-9
+        assert q1["MAIZ"] > q0["MAIZ"] and abs(q1["RAPO"] - q0["RAPO"]) < 1e-9
         mm.biofuel_markets = False
         assert not mm.biofuel_endogenous()
         # off: output fixed whatever the biofuel price (CAPRI without BIOF_M)
         mm.ev.biof_state = mm.biofuel_state(up, up)
-        assert abs(mm.biofuel_feedstock_use({})["by_commodity"]["CORN"] / q0["CORN"] - 1.0) < 1e-6
+        assert abs(mm.biofuel_feedstock_use({})["by_commodity"]["MAIZ"] / q0["MAIZ"] - 1.0) < 1e-6
         assert abs(eu(mm.ev.biof_state, "prod") / eu(st0, "prod") - 1.0) < 1e-6
     finally:
         del mm.biofuel_markets                             # back to the setting market.biofuel_markets
@@ -991,7 +991,7 @@ def test_dairy_world_blocks(model):
             assert all(abs(v - 1.0) < 1e-9 for v in b["price_ratio"].values())
             x = mm._dairy_solve(w[r], {k: 1.1 for k in mm.DAIRY_TRADED}, None, 1.0)
             assert x["residual"] < 1e-6 and x["milk_supply_ratio"] > 1.0
-            for c in ("BUTR", "SKIM", "CHES"):
+            for c in ("BUTT", "SMIP", "CHES"):
                 assert x["market_supply"][c] > x["market_supply0"][c]
     finally:
         mm._dairy_world_cache = None
@@ -1376,7 +1376,8 @@ def test_projection_livestock_output_follows_yield(model):
     import os
     traj_path = os.path.join(str(DATA_DIR), "scenarios", "captrd_2030")
     traj = BaselineTrajectory.from_file(traj_path)
-    assert traj.factor("yields", "CORN", 2030) == traj.factor("yields", "MAIZ", 2030)
+    # (the model's heifers HFRS read CAPRI's HEIF; until 4 December 2026 also the model's CORN read CAPRI's MAIZ)
+    assert traj.factor("yields", "HFRS", 2030) == traj.factor("yields", "HEIF", 2030)
     pm = ProjectionModule(model, traj)
     data, _ = pm.project_data(2030)
     y0, y1 = model.data["yields"], data["yields"]
@@ -1708,7 +1709,7 @@ def test_elasticity_provenance_is_complete():
     assert set(prov.stack().unique()) <= {
         "NO_CAPRI_VALUE", "REGIONAL_CAPRI", "PMP_CAPRI", "CAPRI_CAL_PRODUCT", "CAPRI_COUNTRY"}
     # livestock carry CAPRI's calibrated product elasticities, not literature priors
-    for a in ("DCOW", "BULF", "PIGS", "BROI"):
+    for a in ("DCOW", "BULF", "SOWS", "POUF"):
         assert (prov[a] == "CAPRI_CAL_PRODUCT").mean() > 0.9, a
 
 
@@ -2260,13 +2261,19 @@ def test_projection_matches_capri_2030_reference(model):
     traj = BaselineTrajectory.from_file(traj_path)
     res = ProjectionModule(model, traj).run(regions=regions, max_outer_iter=1)
 
+    # the model's levels in CAPRI's units: some herds are counted in other units than CAPRI's activity levels (the
+    # poultry in heads against CAPRI's 1000 heads, the fattening pigs per place: capri_level_ratio.csv, the model's
+    # level over CAPRI's per region, KNOWN_ISSUES K63). Since the renames to CAPRI's codes (4 December 2026) the
+    # model's HENS and POUF meet CAPRI's rows of the same name, about 1000 and 240 times larger in the model's units.
+    ratio = model.data["capri_level_ratio"]
     ours = {}
     for reg, v in res.baseline[2030].get("supply", {}).items():
         acts = getattr(v, "activities", None)
         if acts is None:
             continue
         for a, val in acts.items():
-            ours[a] = ours.get(a, 0.0) + float(val)
+            q = float(ratio.at[reg, a]) if (reg in ratio.index and a in ratio.columns) else 1.0
+            ours[a] = ours.get(a, 0.0) + float(val) / (q if q > 0 else 1.0)
     ours = pd.Series(ours)
 
     common = [a for a in ours.index
@@ -2326,7 +2333,7 @@ def test_projection_starts_from_capri_reference_and_calibrates(model):
     assert res["metadata"]["outer_converged"]
     for r in ("FR520000", "IR010000", "DE210000"):
         x = res["supply"][r].activities
-        for a in ("BROI", "LAYS", "PIGF", "DCOW", "SWHE", "OFAR", "ROOF", "MAIF", "GRAE", "GRAI"):
+        for a in ("POUF", "HENS", "PIGF", "DCOW", "SWHE", "OFAR", "ROOF", "MAIF", "GRAE", "GRAI"):
             tgt = float((data["areas"] if a in data["areas"].columns else data["animal_numbers"]).at[r, a])
             # fodder crops are not calibrated (the fodder balances hold them, see the docstring): their split follows
             # the herds' fodder use and the crops' elasticities (IE04 silage maize -2.9% with CAPRI's fodder
@@ -2447,7 +2454,7 @@ def test_permanent_crop_elasticities_match_capri(data):
     eps, prov, _ = build_elasticity_table(Path(_repo_root()) / "capri_data", list(areas.index), ALL_ACTIVITIES,
                                           calibrate_supply_elasticities(areas), base_areas=areas)
     capri = {"APPL": 0.218, "OFRU": 0.189, "CITR": 0.184,
-             "TAGR": 0.216, "WINE": 0.176, "TOMA": 0.668, "OVEG": 0.663}
+             "TAGR": 0.216, "TWIN": 0.176, "TOMA": 0.668, "OVEG": 0.663}
     for crop, expected in capri.items():
         if crop not in eps.columns:
             continue
@@ -2459,7 +2466,7 @@ def test_permanent_crop_elasticities_match_capri(data):
 
     # and the structural relation must hold: permanents well below annuals
     import numpy as np
-    perm = [float(eps[c].median()) for c in ("APPL", "OFRU", "CITR", "WINE") if c in eps.columns]
+    perm = [float(eps[c].median()) for c in ("APPL", "OFRU", "CITR", "TWIN") if c in eps.columns]
     ann = [float(eps[c].median()) for c in ("SWHE", "BARL", "RAPE", "POTA") if c in eps.columns]
     assert np.median(perm) < np.median(ann), (
         "permanent crops must be LESS elastic than annuals, as in CAPRI")
@@ -2558,18 +2565,17 @@ def test_unconverged_run_warns_and_is_recorded(model):
 def test_no_bogus_activity_codes_in_crop_groups(data):
     """Crop-group lists must name activities that actually exist.
 
-    Grain maize is `CORN` in this model's activity set; CAPRI calls it `MAIZ`.
-    Places listed `MAIZ` without `CORN` — the fertiliser cereals group (of the FertilizerModule removed on
+    Grain maize was `CORN` in this model's activity set until 4 December 2026, when the model took CAPRI's `MAIZ`.
+    Places listed `MAIZ` without `CORN` then — the fertiliser cereals group (of the FertilizerModule removed on
     23 October 2026), the pesticide-affected list (and the retired abatement N2O proxy) — so grain maize
     (11,026 kha, the second-largest cereal by area) was silently excluded from all three. A non-existent key raises nothing; it simply never matches.
-
-    `capri_pmp.ACTIVITY_ALIASES` maps MAIZ->CORN deliberately and is exempt.
+    Now the one code is CAPRI's: the old code must name nothing.
     """
     from capri_mod.supply.supply_module import SupplyModule
 
     activities = set(data["areas"].columns)
-    assert "CORN" in activities and "MAIZ" not in activities, (
-        "this test assumes grain maize is CORN; the activity set has changed")
+    assert "MAIZ" in activities and "CORN" not in activities, (
+        "this test assumes grain maize is MAIZ (CAPRI's code); the activity set has changed")
 
     affected = set(SupplyModule.__dict__.get("PESTICIDE_AFFECTED", ()))
     if not affected:
@@ -2579,8 +2585,8 @@ def test_no_bogus_activity_codes_in_crop_groups(data):
                 affected = set(obj.PESTICIDE_AFFECTED)
                 break
     if affected:
-        assert "CORN" in affected, "pesticide target skips grain maize"
-        assert "MAIZ" not in affected, "pesticide list names a non-existent activity"
+        assert "MAIZ" in affected, "pesticide target skips grain maize"
+        assert "CORN" not in affected, "pesticide list names a non-existent activity"
 
 
 @pytest.mark.slow
@@ -2704,7 +2710,7 @@ def test_yield_responds_to_price(data):
     #    other crop (the removal of synthetic data; was 0.15 for every crop)
     el = SupplyModule.yield_price_elasticity() if hasattr(SupplyModule, "yield_price_elasticity") else \
         type(model).yield_price_elasticity()
-    assert el["SWHE"] == 0.3 and el["CORN"] == 0.3 and el["RAPE"] == 0.2 and el["POTA"] == 0.2
+    assert el["SWHE"] == 0.3 and el["MAIZ"] == 0.3 and el["RAPE"] == 0.2 and el["POTA"] == 0.2
     assert "OVEG" not in el and "SUGB" not in el
     y0 = float(model.data.yields.get("SWHE", 0.0))
     if y0 > 0:
@@ -2789,7 +2795,7 @@ def test_livestock_output_is_marketed_product(de4_baseline):
         assert total < 1e5, (
             f"{region} output sums to {total:,.0f} kt — implausible for "
             "one NUTS-2 region; a non-product quantity is leaking in")
-        for act in ("DCOW", "PIGS", "LAYS", "BROI"):
+        for act in ("DCOW", "SOWS", "HENS", "POUF"):
             if act in g and not math.isnan(float(g[act])):
                 assert float(g[act]) < 2e4, (
                     f"{region} {act} = {float(g[act]):,.0f} kt exceeds any "
@@ -2804,9 +2810,9 @@ def test_livestock_output_is_marketed_product(de4_baseline):
     eu = [r for r in coef.index if is_eu(r)]                      # the EU's units (not the non-EU supply countries')
     milk = float((herds.reindex(eu)["DCOW"].fillna(0)
                   * coef.loc[eu, ["DCOW.COMI", "DCOW.BEEF"]].fillna(0).sum(axis=1)).sum())
-    # pigs are CAPRI's two activities since the pig split: sows (PIGS) and fattening pigs (PIGF)
+    # pigs are CAPRI's two activities since the pig split: sows (SOWS) and fattening pigs (PIGF)
     pork = sum(float((herds.reindex(eu)[a].fillna(0) * coef.loc[eu, f"{a}.PORK"].fillna(0)).sum())
-               for a in ("PIGS", "PIGF") if f"{a}.PORK" in coef.columns and a in herds.columns)
+               for a in ("SOWS", "PIGF") if f"{a}.PORK" in coef.columns and a in herds.columns)
     assert 125_000 < milk < 160_000, f"EU dairy output {milk:,.0f} kt off CAPRI"
     assert 20_000 < pork < 25_000, f"EU pig output {pork:,.0f} kt off CAPRI"
 
@@ -3405,7 +3411,7 @@ def test_capri_reference_trajectory_reproduces_its_crop_levels(data):
     t = pd.read_csv(DATA_DIR / "scenarios" / "capri_ref_2030" / "regional.csv")
     t = t[(t.block == "herds") & (t.region.str.len() == 8)]
     F = {(r.region, r.item): float(r.factor) for r in t.itertuples()}
-    assert F[("UKJ00000", "CORN")] == 0.0 and abs(F[("FR240000", "PULS")] - 8.147 / 48.62) < 1e-3
+    assert F[("UKJ00000", "MAIZ")] == 0.0 and abs(F[("FR240000", "PULS")] - 8.147 / 48.62) < 1e-3
     n = 0
     for reg in A.index:
         for a in CROPS:
@@ -3503,7 +3509,7 @@ def test_model_regions_are_capris_regional_units(data):
     mc = data["livestock_manure_n_coef"]
     for r in ("FI180000", "FI130000", "FI1A0000", "PL310000", "PL120000"):
         assert 60.0 < float(mc.at[r, "DCOW"]) < 250.0, r
-        assert 0.2 < float(mc.at[r, "LAYS"]) < 1.5, r
+        assert 0.2 < float(mc.at[r, "HENS"]) < 1.5, r
 
 
 @pytest.mark.slow
@@ -3617,7 +3623,7 @@ def test_no_synthetic_inputs_reach_the_model(data):
     # CAPRI's premium per ha of UAA, not the random draw the file used to hold
     pr = data["cap_premium"]
     assert set(areas.index) <= set(pr.index)
-    assert abs(pr.at["DE110000", "SWHE"] - 360.8) < 0.1 and abs(pr.at["DE110000", "WINE"] - 338.5) < 0.1
+    assert abs(pr.at["DE110000", "SWHE"] - 360.8) < 0.1 and abs(pr.at["DE110000", "TWIN"] - 338.5) < 0.1
     for c in CROPS:
         if c in areas.columns:
             grown = areas.index[areas[c] > 0]
@@ -3626,7 +3632,7 @@ def test_no_synthetic_inputs_reach_the_model(data):
     assert (data["cap_payments"][["ANC", "AES", "ORGANIC"]] == 0).all().all()
     # costs and yields: CAPRI's TOIN and YILD, no cap (other fruit in AT11: 27,028 EUR/ha), wine and fibre included
     vc = data["variable_costs_regional"]
-    assert abs(vc.at["AT110000", "OFRU"] - 27028.46) < 0.1 and abs(vc.at["DE110000", "WINE"] - 4520.44) < 0.1
+    assert abs(vc.at["AT110000", "OFRU"] - 27028.46) < 0.1 and abs(vc.at["DE110000", "TWIN"] - 4520.44) < 0.1
     assert abs(data["yields"].at["AT110000", "TEXT"] - 3.80) < 0.05
     # loaders: no generator left
     import inspect
@@ -3883,7 +3889,7 @@ def test_projection_carries_permanent_crops():
     from capri_mod.projection.projection_module import ProjectionModule
     from capri_mod.supply.supply_module import RegionalSupplyModel
     perm = list(RegionalSupplyModel.PERMANENT_LAND_CROPS)
-    assert "WINE" in perm
+    assert "TWIN" in perm
     areas = pd.DataFrame({c: [10.0] for c in perm + ["SWHE"]}, index=["IT11"])
     solved = pd.Series({c: 7.0 for c in perm + ["SWHE"]})
     ProjectionModule._carry_forward({"areas": areas}, {"activities": {"IT11": solved}})
@@ -3938,7 +3944,7 @@ def test_table_grapes_and_tobacco_are_markets(model):
     assert ms.at["IT000000", "TOBA"] == 0.5 * _marketed("IT000000", "TOBA")
     arm = pd.read_csv(DATA_DIR / "2017" / "market" / "armington_rho.csv").groupby("commodity").rho1
     assert set(arm.get_group("TAGR")) == {3.7} and set(arm.get_group("TOBA")) == {1.8}  # every market region
-    h = pd.read_csv(DATA_DIR / "2017" / "market" / "processing_nq_hessian.csv")
+    h = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "processing_nq_hessian_2030.csv")
     eu = h[(h.model_region == "EU27") & (h.x == "TOBA") & (h.y == "TOBA")]
     assert len(eu) > 0 and (eu.h > 0).all() and (eu.arm1p_y > 0).all()
 
@@ -3980,7 +3986,7 @@ def test_textile_crops_are_one_activity_and_market(model, data):
     assert model._bridge_supply_to_market(agg).at["EL000000", "TEXT"] == 3.0 * _marketed("EL000000", "TEXT")
     arm = pd.read_csv(DATA_DIR / "2017" / "market" / "armington_rho.csv").groupby("commodity").rho1
     assert set(arm.get_group("TEXT")) == {8.2}                                      # p_rhoArm1 (market1_ch.gms)
-    h = pd.read_csv(DATA_DIR / "2017" / "market" / "processing_nq_hessian.csv")
+    h = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "processing_nq_hessian_2030.csv")
     assert len(h[(h.model_region == "EU27") & (h.x == "TEXT") & (h.y == "TEXT") & (h.h > 0)]) > 0
 
 
@@ -4024,17 +4030,17 @@ def test_noneu_supply_is_capris_market_supply_function(model):
     cols = list(mm.commodities)
     b = mm.par.base_production
     rr = pd.DataFrame(1.0, index=b.index, columns=cols)
-    rr.loc["USA", "CORN"] = 1.10
+    rr.loc["USA", "MAIZ"] = 1.10
     P = mm._noneu_nq_params()["USA"]
     # symmetric in prices: h_xy / PPRI_y = h_yx / PPRI_x, both stored after completion
-    nq = pd.read_csv(DATA_DIR / "2017" / "market" / "noneu_market_supply_nq.csv", keep_default_na=False)
+    nq = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "noneu_market_supply_nq_2030.csv", keep_default_na=False)
     u = nq[nq.rms == "USA"].set_index(["capri_x", "capri_y"])["h"]
     assert abs(u[("WHEA", "MAIZ")] - u[("MAIZ", "WHEA")]) < 1e-9 * abs(u[("MAIZ", "WHEA")])
     s = mm.supply_response(mm.world_prices_base, None, region_ratio=rr)
-    assert P["rows"]["SWHE"]["CORN"] < 0 and P["rows"]["SOYA"]["CORN"] < 0
-    for x in ("CORN", "SWHE", "SOYA"):
-        exp = float(b.at["USA", x]) + P["rows"][x]["CORN"] * 0.10
-        assert abs(float(s.at["USA", x]) - exp) < 1e-3 * abs(P["rows"][x]["CORN"] * 0.10) + 1.0, x
+    assert P["rows"]["SWHE"]["MAIZ"] < 0 and P["rows"]["SOYA"]["MAIZ"] < 0
+    for x in ("MAIZ", "SWHE", "SOYA"):
+        exp = float(b.at["USA", x]) + P["rows"][x]["MAIZ"] * 0.10
+        assert abs(float(s.at["USA", x]) - exp) < 1e-3 * abs(P["rows"][x]["MAIZ"] * 0.10) + 1.0, x
     assert float(s.at["USA", "SWHE"]) < float(b.at["USA", "SWHE"])
     assert mm._noneu_milk_shift("USA", cols, rr.loc["USA", cols].to_numpy())["USA"] != 0.0
 
@@ -4052,7 +4058,7 @@ def test_noneu_feed_energy_balance_is_capris(model):
     f0 = mm.noneu_fede(one, one, {})
     assert len(f0) >= 40 and max(abs(v - 1.0) for v in f0.values()) < 1e-9
     rr = one.copy()
-    rr.loc["USA", "CORN"] = 1.10
+    rr.loc["USA", "MAIZ"] = 1.10
     f1 = mm.noneu_fede(rr, rr, {})
     d = mm._noneu_feed_params()["rms"]["USA"]
     ph = f1["USA"]
@@ -4064,7 +4070,7 @@ def test_noneu_feed_energy_balance_is_capris(model):
                for a, cv in d["conv"].items())
     assert abs(feed - need) < 1e-9 * need and abs(ph - 1.0) > 1e-6
     ch = mm.noneu_feed_change(rr, f1)
-    assert ch[("USA", "CORN")] < 0
+    assert ch[("USA", "MAIZ")] < 0
     P = mm._noneu_nq_params()["USA"]
     assert P["fede"]["USA"]["BEEF"] < 0                      # dearer feed energy: less beef (CAPRI's p_elasSupp)
     mm.ev.fede_now = {"USA": 1.10}
@@ -4098,7 +4104,7 @@ def test_supply_elasticities_reach_every_region_from_capri(data):
     from capri_mod.data.definitions import is_eu
     # the EU's units (K30, K32); the non-EU supply countries' units have no regional CAPRI elasticity in these sources
     # (their supply models take CAPRI's 2030 PMP terms, pmp_capri_2030.csv)
-    grown_default = sum(A.at[r, a] for r in A.index if is_eu(r) for a in ("SWHE", "BARL", "CORN", "RAPE")
+    grown_default = sum(A.at[r, a] for r in A.index if is_eu(r) for a in ("SWHE", "BARL", "MAIZ", "RAPE")
                         if prov.at[r, a] == "NO_CAPRI_VALUE" and A.at[r, a] > 0)
     assert grown_default < 800                                                      # kha (before K32: 7,900)
 
@@ -4157,10 +4163,10 @@ def test_food_demand_is_capris_generalised_leontief(data):
     response (a pork price rise raises EU beef and poultry use)."""
     import numpy as np
     from capri_mod.market.market_module import MarketModule
-    mkt = DATA_DIR / "2017" / "market"
-    reg = pd.read_csv(mkt / "gl_demand_regions.csv")
+    mkt = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market"     # the 2030 run's (K253)
+    reg = pd.read_csv(mkt / "gl_demand_regions_2030.csv")
     assert reg.max_rel_err.max() < 1e-6
-    g = pd.read_csv(mkt / "gl_demand_goods.csv", keep_default_na=False, na_values=[""])
+    g = pd.read_csv(mkt / "gl_demand_goods_2030.csv", keep_default_na=False, na_values=[""])
     mm = MarketModule(data)
     prm = mm._gl_params()
     # the EU's 26 member states over its market regions (CAPRI's two blocks since 3 November 2026)
@@ -4183,7 +4189,7 @@ def test_food_demand_is_capris_generalised_leontief(data):
     dp = dom0.copy(); dp["PORK"] *= 1.1
     d1 = mm.demand_response(dp, mm.world_prices_base)
     eu = lambda d, c: float(sum(d.at[r, c] for r in mm.EU))
-    for c in ("BEEF", "POUL"):
+    for c in ("BEEF", "POUM"):
         assert eu(d1, c) > eu(d0, c)
     assert eu(d1, "PORK") < eu(d0, "PORK")
 
@@ -4201,7 +4207,7 @@ def test_eu_trade_blocks_data_and_split(data):
     assert mm.EU == ("EU_WEST", "EU_EAST") and "EU27" not in mm.regions
     mkt = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market"
     fb = pd.read_csv(mkt / "bilateral_flows_2030.csv")
-    we = fb[(fb.commodity == "CORN") & (fb.importer == "EU_WEST") & (fb.exporter == "EU_EAST")].q_kt.sum()
+    we = fb[(fb.commodity == "MAIZ") & (fb.importer == "EU_WEST") & (fb.exporter == "EU_EAST")].q_kt.sum()
     assert abs(we - 15041.0) < 1.0
     eu = ("EU_WEST", "EU_EAST")
     # the EU's imports from outside: CAPRI's (its extract, the two blocks' ImportQ from every non-EU market region)
@@ -4288,9 +4294,10 @@ def test_processing_inpe_and_nonEU_feed_are_capris_2030():
     import json
     from capri_mod.market.market_module import MarketModule
     MK = DATA_DIR / "2017" / "market"
-    pb = pd.read_csv(MK / "processing_nq_base.csv")
+    MK30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market"  # K253
+    pb = pd.read_csv(MK30 / "processing_nq_base_2030.csv")
     assert np.allclose(pb["inpe"], 1.019 ** 13, rtol=1e-9)
-    hh = pd.read_csv(MK / "processing_nq_hessian.csv")
+    hh = pd.read_csv(MK30 / "processing_nq_hessian_2030.csv")
     mm = MarketModule.__new__(MarketModule)          # the parameter reader only needs regions and commodities
     mm.regions, mm.commodities, mm.EU = ["USA", "EU_WEST", "EU_EAST"], list(pd.unique(hh["x"])), ("EU_WEST", "EU_EAST")
     mm.SUP_NONEU_MS = {}                             # no supply-model country outside the EU in this reader test
@@ -4299,11 +4306,11 @@ def test_processing_inpe_and_nonEU_feed_are_capris_2030():
     inpe_usa = float(pb[pb.rms == "USA"]["inpe"].iloc[0])
     assert abs(pq["H"]["USA"][("SOYA", "SOYA")] - float(r.h) / inpe_usa) < 1e-9 * float(r.h)
     from capri_mod.data.nested_tables import read_feed_demand
-    fd = read_feed_demand(MK / "feed_demand_nonEU.csv")
+    fd = read_feed_demand(MK30 / "feed_demand_nonEU_2030.csv")
     assert "MED|SOYC" in fd and "SKOR|SOYC" in fd and "ROW|SOYC" not in fd and "EU27|SWHE" not in fd
     us = read_source(DATA_DIR / "sources" / "raw" / "capri" / "results" / "data_market_1730defaulta" / "feed_demand_nonEU_use_2030.parquet")
     u = us[(us.rms == "USA") & (us["product"] == "MAIZ")].set_index("item")["value"]
-    assert abs(fd["USA|CORN"]["feed_share"] - u["FEED"] / u[["HCON", "FEED", "PROC", "BIOF"]].sum()) < 1e-4
+    assert abs(fd["USA|MAIZ"]["feed_share"] - u["FEED"] / u[["HCON", "FEED", "PROC", "BIOF"]].sum()) < 1e-4
     el = read_source(DATA_DIR / "sources" / "raw" / "capri" / "results" / "elas_2_1730defaulta" / "feed_demand_nonEU_elas_2030.parquet")
     e = el[(el.rms == "USA") & (el.feed == "SOYC") & (el.price_of == "SOYC")]["value"].iloc[0]
     assert abs(fd["USA|SOYC"]["elasticities"]["SOYC"] - e) < 1e-4
@@ -4722,12 +4729,14 @@ def test_interface_audit_fixes():
 
 def test_non_eu_supply_elasticities_are_capri_regional(data):
     """KNOWN_ISSUES K54-3: each non-EU trade region's own-price supply elasticity is CAPRI's p_elasSupp of its CAPRI
-    regions (supply_elas_region.csv); the EU rows keep the product value (their supply comes from the supply models)."""
+    regions (supply_elas_region_<SIMY>.csv, the run's year: KNOWN_ISSUES K255); the EU rows keep the product value (their
+    supply comes from the supply models)."""
     import numpy as np
     import pandas as pd
+    from capri_mod.data.inputs import sim_name
     from capri_mod.market.market_module import MarketModule
     mm = MarketModule(data)
-    tab = pd.read_csv(DATA_DIR / "2017" / "market" / "supply_elas_region.csv")
+    tab = pd.read_csv(mm._inp().path(sim_name("supply_elas_region_{SIMY}.csv")))
     cols = ["SWHE", "BEEF", "SOYA"]
     el = pd.Series({"SWHE": 0.3, "BEEF": 0.5, "SOYA": 0.4})
     regs = list(mm.regions)
@@ -5039,14 +5048,14 @@ def test_capri_2030_pmp_matrix_is_positive_definite_and_enters_q(data):
         assert np.allclose(G, G.T) and np.linalg.eigvalsh(G).min() > 0, reg
     g = pm["AT110000"]
     assert ("DCOW", "DCOW") in g and ("SWHE", "DCOW") not in g   # animals: own herd term only (K61, animal terms)
-    acts = ["SWHE", "BARL", "CORN", "RAPE", "DCOW"]
-    x0 = pd.Series({"SWHE": 40.0, "BARL": 5.0, "CORN": 20.0, "RAPE": 13.0, "DCOW": 50.0})
-    r = pd.Series({"SWHE": 900.0, "BARL": 700.0, "CORN": 1100.0, "RAPE": 950.0, "DCOW": 2500.0})
+    acts = ["SWHE", "BARL", "MAIZ", "RAPE", "DCOW"]
+    x0 = pd.Series({"SWHE": 40.0, "BARL": 5.0, "MAIZ": 20.0, "RAPE": 13.0, "DCOW": 50.0})
+    r = pd.Series({"SWHE": 900.0, "BARL": 700.0, "MAIZ": 1100.0, "RAPE": 950.0, "DCOW": 2500.0})
     cal = PMPCalibrator(acts, pd.Series(0.5, index=acts), capri_g=g)
     Q, f = cal.calibrate(base_levels=x0, net_revenues=r)
     assert cal.n_capri_acts == 5
     assert abs(Q[0, 0] - g[("SWHE", "SWHE")] / 40.0) < 1e-9
-    assert abs(Q[0, 2] - g[("SWHE", "CORN")] / np.sqrt(40.0 * 20.0)) < 1e-9
+    assert abs(Q[0, 2] - g[("SWHE", "MAIZ")] / np.sqrt(40.0 * 20.0)) < 1e-9
     assert Q[0, 4] == 0.0                                       # no crop x animal cross term
     assert abs(Q[4, 4] - g[("DCOW", "DCOW")] / 50.0) < 1e-9     # the herd's term from CAPRI's export
     assert np.linalg.eigvalsh(Q).min() > 0
@@ -5100,7 +5109,7 @@ def test_feed_ration_carries_capri_2030_feed_slopes():
     assert n > 2000
     s17 = RationModel(str(DATA_DIR)).rations
     s30 = RationModel(str(DATA_DIR), slope_key="capri_slope_2030").rations
-    key = next(k for k in s17 if k[0] == "FR520000" and k[1] == "BROI") if isinstance(next(iter(s17)), tuple) else None
+    key = next(k for k in s17 if k[0] == "FR520000" and k[1] == "POUF") if isinstance(next(iter(s17)), tuple) else None
     if key is not None:
         assert list(s17[key].slope) != list(s30[key].slope)
 
@@ -5224,7 +5233,7 @@ def test_obligatory_set_aside_as_capris_seta():
     assert (LandBlock._obligatory_set_aside(obj, Aa.copy(), labels, 3) == Aa).all() and obj.ev.seta_obl_vec is None
     sc = SD.to_policy_scenario(SD.load("set_aside_10"))
     assert len(sc.set_aside_rates) == 215
-    assert sc.set_aside_rates["AT110000"] == {a: 10.0 for a in ("BARL", "CORN", "DWHE", "MAIF", "OATS", "OCER", "PULS",
+    assert sc.set_aside_rates["AT110000"] == {a: 10.0 for a in ("BARL", "MAIZ", "DWHE", "MAIF", "OATS", "OCER", "PULS",
                                                                 "RAPE", "RYEM", "SOYA", "SUNF", "SWHE")}
 
 
@@ -5284,8 +5293,11 @@ def test_ammonia_options_stay_at_their_base_shares_in_the_2030_baseline():
         for s in subs:
             for t in s["techs"]:
                 ini[(a, t["tech"])] = ini.get((a, t["tech"]), 0.0) + s["w"] * t["ini"]
-    assert sh and ("BROI", "CovStorHigh") in sh
+    assert sh and ("POUF", "CovStorHigh") in sh
     assert max(abs(v - ini.get(k, 0.0)) for k, v in sh.items()) < 1e-6
+    # the region's environmental indicators at the one loop's solve, whose split columns wait for its duals (no member
+    # herds): the animals keep their own factors (5 December 2026: KeyError 'DCOW' had left the region out of the table)
+    assert "IT200000" in b["environmental"].index
 
 
 def test_cattle_activities_and_young_animals_per_sex_as_capri():
@@ -5741,15 +5753,15 @@ def test_activities_without_a_capri_term_are_held():
     from types import SimpleNamespace
     from capri_mod.supply.supply_module import SupplyModule
     from capri_mod.data.definitions import ALL_ACTIVITIES
-    terms = {(a, a): 1.0 for a in ALL_ACTIVITIES if a not in ("TOBA", "PULS", "BROI")}
+    terms = {(a, a): 1.0 for a in ALL_ACTIVITIES if a not in ("TOBA", "PULS", "POUF")}
     terms[("DWHE", "DWHE")] = 0.0
     prov = pd.DataFrame("REGIONAL_CAPRI", index=["XX110000"], columns=ALL_ACTIVITIES)
     stub = SimpleNamespace(pmp_capri_parts=("crops", "animals"), elasticity_provenance=prov,
                            _pmp_terms_for=lambda d, r: terms)
     held = SupplyModule._uncalibrated(stub, {}, "XX110000")
-    assert {"TOBA", "PULS", "BROI", "DWHE"} <= held and "SWHE" not in held
+    assert {"TOBA", "PULS", "POUF", "DWHE"} <= held and "SWHE" not in held
     stub2 = SimpleNamespace(pmp_capri_parts=("crops",), elasticity_provenance=prov, _pmp_terms_for=lambda d, r: terms)
-    assert "BROI" not in SupplyModule._uncalibrated(stub2, {}, "XX110000")       # animals not on CAPRI's terms
+    assert "POUF" not in SupplyModule._uncalibrated(stub2, {}, "XX110000")       # animals not on CAPRI's terms
     with pytest.raises(ValueError, match="removed"):
         SupplyModule._pmp_terms_for(SimpleNamespace(pmp_source="elasticity"), {"market_year": 2030}, "XX110000")
 
@@ -5882,19 +5894,19 @@ def test_noneu_land_market_is_capris(data):
     for rms, dr in base.items():
         assert np.max(np.abs(dr) / P[rms]["rent0"][P[rms]["free"]]) < 1e-6, rms
     up = one.copy()
-    crops = [c for c in ("SWHE", "CORN", "SOYA", "BARL", "RAPE", "SUNF") if c in up.columns]
+    crops = [c for c in ("SWHE", "MAIZ", "SOYA", "BARL", "RAPE", "SUNF") if c in up.columns]
     up.loc["USA", crops] = 1.1
     dr = mm.noneu_land_solve(up)["USA"]
     p = P["USA"]
     fl = [p["lu"][i] for i in p["free"]]
     assert dr[fl.index("TCRP")] > 0
-    lm = pd.read_csv(mm._inp().need("noneu_land_market.csv")).query("rms == 'USA'").set_index("lu")
-    mnl = pd.read_csv(mm._inp().need("noneu_land_mnl.csv")).query("rms == 'USA'")
+    lm = pd.read_csv(mm._inp().need("noneu_land_market_2030.csv")).query("rms == 'USA'").set_index("lu")
+    mnl = pd.read_csv(mm._inp().need("noneu_land_mnl_2030.csv")).query("rms == 'USA'")
     rent = lm.rent.copy()
     rent[fl] += dr
     z = {u: lm.at[u, "alu"] + sum(t.b * rent[t.lu1] for t in mnl[mnl.lu == u].itertuples()) for u in lm.index}
     tot = sum(np.exp(v) for v in z.values())
-    nq = pd.read_csv(mm._inp().need("noneu_market_supply_nq.csv"), keep_default_na=False).query("rms == 'USA'")
+    nq = pd.read_csv(mm._inp().need("noneu_market_supply_nq_2030.csv"), keep_default_na=False).query("rms == 'USA'")
     for u in fl:
         dem = lm.at[u, "land_kha"]
         for t in nq[nq.x == u].itertuples():

@@ -741,7 +741,7 @@ def pickle_blocks(base: pd.DataFrame, scen: pd.DataFrame) -> dict:
         "out": two(out_by_activity),
         "production": two(lambda d: dct(pick(d, "supply", rows="production"), "cols", EU)),
         "prod": two(lambda d: {c: v for c, v in dct(pick(d, "market", cols="production"), "rows", EU).items()
-                               if c in ("BEEF", "PORK", "POUL", "MILK", "EGGS", "SGMT")}),
+                               if c in ("BEEF", "PORK", "POUM", "MILK", "EGGS", "SGMT")}),
         "environmental": two(lambda d: table(d, "environmental")),
         "labour": two(lambda d: dct(pick(d, "labour"), "rows", EU)),
         "set_aside": two(lambda d: dct(pick(d, "set_aside"), "rows", EU)),
@@ -1027,10 +1027,11 @@ def read_partition(root, scenario: str, run_id: str) -> pd.DataFrame:
     return df.drop(columns=["scenario", "run_id"]).sort_values(_KEY).reset_index(drop=True)
 
 
-def verify_run(root, run_id: str) -> bool:
+def verify_run(root, run_id: str, long_files=None) -> bool:
     """Recompute a stored partition's run id from its rows and its record in the runs table. The rows are read in
     batches and their digest computed on disk (rows_digest_batches), so a partition of millions of rows (CAPRI's DATAOUT)
-    is checked in bounded memory."""
+    is checked in bounded memory. long_files: the long table's Parquet files that hold the run's rows, read in place of
+    the Delta table (a sparse copy of a store, tools/run/copy_store_runs.py --sparse, holds only the files it wrote)."""
     import pyarrow.dataset as ds
     from deltalake import DeltaTable
     runs = _runs(Path(root))
@@ -1038,7 +1039,8 @@ def verify_run(root, run_id: str) -> bool:
     if len(r) != 1:
         raise KeyError(f"{root}: {len(r)} records of run {run_id}")
     rec = r.iloc[0]
-    dset = DeltaTable(str(Path(root) / "long")).to_pyarrow_dataset()
+    dset = (ds.dataset([str(f) for f in long_files], format="parquet") if long_files is not None
+            else DeltaTable(str(Path(root) / "long")).to_pyarrow_dataset())
     sc = dset.scanner(columns=list(STORED_COLUMNS) + ["scenario"], filter=ds.field("run_id") == run_id,
                       batch_size=200_000, batch_readahead=1, fragment_readahead=1)
 

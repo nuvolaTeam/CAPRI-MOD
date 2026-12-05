@@ -32,7 +32,8 @@ Outputs (capri_data/baselines/capri_greendeal_ref/1730/environment/; the two liv
                             need, at most 1: add_share_parts, from the report's nutNed_retention and nutNed_biofix and
                             sim_ini_21730's two need factors; the part of NUTNED_'s need the yields do not move, register
                             DEP-10 item 1b), levl_kha; CAPRI crops pooled into
-                            the model's crops by area (CORN = MAIZ, WINE = TWIN; GRAE and GRAI the model's own
+                            the model's crops by area (MAIZ and TWIN CAPRI's codes, the model's CORN and WINE until 4
+                            December 2026; GRAE and GRAI the model's own
                             since 7 November 2026). Until 20 November 2026 also main_share and straw_share, the parts
                             of the need that follow the main output's yield and the straw yield, from the reported need
                             (net of fixation, KNOWN_ISSUES K191) and envind/gascoeff.gms's straw content: the need's
@@ -107,7 +108,7 @@ ELEM = ("SWHE", "DWHE", "RYEM", "BARL", "OATS", "MAIZ", "OCER", "PARI", "RAPE", 
         "FLOW", "OCRO", "NECR", "MAIF", "ROOF", "OFAR", "GRAE", "GRAI", "PULS", "POTA", "SUGB", "TEXT", "TOBA", "TOMA",
         "OVEG", "APPL", "OFRU", "CITR", "TAGR", "TABO", "TWIN", "OLIV", "FALL", "ISET", "GSET", "TSET", "VSET", "NONF")
 #: model crop <- CAPRI crops
-MODEL = {"CORN": ("MAIZ",), "WINE": ("TWIN",)}   # (GRAS = GRAE + GRAI until 7 November 2026)
+MODEL = {"MAIZ": ("MAIZ",), "TWIN": ("TWIN",)}   # (GRAS = GRAE + GRAI until 7 November 2026)
 #  (VSET and FALL the model's own since 7 November 2026; before SETA = FALL + VSET + ISET + GSET + TSET; ISET, GSET
 #  and TSET have no area in CAPRI's 2017 and 2030 data)
 FLOWS = ("fertDist_mine", "fertDist_excr", "fertDist_cres", "perm_cres", "nutNed_mine_loss_gasRunTot",

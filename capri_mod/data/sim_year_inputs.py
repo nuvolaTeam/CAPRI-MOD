@@ -37,6 +37,8 @@ SIM_YEAR_INPUTS = (
     "environment/manure_pool_market_{SIMY}.csv", "environment/manure_trade_{SIMY}.csv",
     "environment/npk_crop_coefs_{SIMY}.csv", "environment/npk_region_{SIMY}.csv",
     "environment/p_balance_crop_coefs_{SIMY}.csv", "environment/wintercov_inishare_{SIMY}.csv",
+    "environment/nh3_factors_capri_{SIMY}.csv", "environment/nh3_factors_capri_{SIMY}_regions.csv",
+    "environment/n_deposition_regional_{SIMY}.csv",
     # feed
     "feed/feed_cereal_mix_{SIMY}.csv", "feed/fodder_onfarm_share_{SIMY}.csv", "feed/fodder_value_{SIMY}.csv",
     "feed/milk_for_feeding_{SIMY}.csv", "feed/straw_balance_{SIMY}.csv",
@@ -45,17 +47,52 @@ SIM_YEAR_INPUTS = (
     "market/bilateral_trq_global_{SIMY}.csv", "market/biofuel_feedstock_{SIMY}.csv",
     "market/biofuel_market_{SIMY}.csv", "market/biofuel_use_share_{SIMY}.csv", "market/border_measures_{SIMY}.csv",
     "market/border_pairs_{SIMY}.csv", "market/crushing_parameters_{SIMY}.csv", "market/eu_ms_balance_{SIMY}.csv",
+    "market/gl_demand_b_{SIMY}.csv", "market/gl_demand_goods_{SIMY}.csv", "market/gl_demand_regions_{SIMY}.csv",
     "market/market_prod_grof_{SIMY}.csv", "market/raw_milk_prices_{SIMY}.csv", "market/rmssup_prod_trd_{SIMY}.csv",
-    "market/welfare_base_{SIMY}.csv",
+    "market/supply_elas_eu_{SIMY}.csv", "market/supply_elas_region_{SIMY}.csv", "market/welfare_base_{SIMY}.csv",
+    "market/noneu_land_elas_{SIMY}.csv",
+    "market/feed_demand_nonEU_{SIMY}_capri_regions.csv",
+    "market/feed_demand_nonEU_{SIMY}_elasticities.csv",
+    "market/feed_demand_nonEU_{SIMY}.csv",
+    "market/feed_byproducts_{SIMY}.csv",
+    "market/feed_bulks_grof_{SIMY}.csv",
+    "market/feed_bulks_eu_share_{SIMY}.csv",
+    "market/feed_bulks_noneu_{SIMY}.csv",
+    "market/feed_bulks_eu_{SIMY}.csv",
+    "market/noneu_land_mnl_{SIMY}.csv",
+    "market/noneu_land_market_{SIMY}.csv",
+    "market/noneu_market_prod_{SIMY}.csv",
+    "market/noneu_market_supply_nq_{SIMY}.csv",
+    "market/noneu_feed_totals_{SIMY}.csv",
+    "market/noneu_feed_base_{SIMY}.csv",
+    "market/noneu_feed_nq_{SIMY}.csv",
+    "market/noneu_feed_conv_{SIMY}.csv",
+    "market/noneu_feed_energy_{SIMY}.csv",
+    "market/eu_market_supply_base_{SIMY}.csv",
+    "market/eu_market_supply_nq_{SIMY}.csv",
+    "market/processing_yields_{SIMY}.csv",
+    "market/sugar_processing_{SIMY}.csv",
+    "market/dairy_world_demand_elas_{SIMY}.csv",
+    "market/dairy_world_hessian_{SIMY}.csv",
+    "market/dairy_world_processing_{SIMY}.csv",
+    "market/dairy_eu_demand_elas_{SIMY}.csv",
+    "market/dairy_eu_balance_{SIMY}.csv",
+    "market/dairy_hessian_{SIMY}.csv",
+    "market/dairy_processing_{SIMY}.csv",
+    "market/processing_nq_base_{SIMY}.csv",
+    "market/processing_nq_hessian_{SIMY}.csv",
+    "market/processing_seeds_{SIMY}.csv",
+    "market/use_components_{SIMY}.csv",
     # policy
     "policy/cap_ceilings_{SIMY}.csv", "policy/premium_output_shares_{SIMY}.csv",
     "policy/premium_scheme_shares_{SIMY}.csv",
     # supply
-    "supply/crop_inputs_{SIMY}.csv", "supply/input_coefs_{SIMY}.csv", "supply/land_market_{SIMY}.csv",
+    "supply/capri_supply_elas_market_{SIMY}.csv", "supply/crop_inputs_{SIMY}.csv", "supply/input_coefs_{SIMY}.csv", "supply/land_market_{SIMY}.csv",
     "supply/land_market_{SIMY}_regions.csv", "supply/land_rents_{SIMY}.csv", "supply/livestock_input_cost_{SIMY}.csv",
     "supply/livestock_output_by_product_coef_{SIMY}.csv", "supply/ms_farm_balance_{SIMY}.csv",
     "supply/necr_{SIMY}.csv", "supply/pesticide_margins_{SIMY}.csv", "supply/pesticide_par_{SIMY}.csv",
-    "supply/plant_protection_capri_step_{SIMY}.csv", "supply/pmp_capri_{SIMY}.csv",
+    "supply/plant_protection_capri_step_{SIMY}.csv", "supply/plant_protection_cost_{SIMY}.csv",
+    "supply/pmp_capri_{SIMY}.csv",
     "supply/pmp_capri_{SIMY}_animals.csv", "supply/pmp_capri_{SIMY}_animals_members.csv",
     "supply/pmp_capri_{SIMY}_cattle_members.csv", "supply/pmp_capri_{SIMY}_mix.csv", "supply/pmp_recipe_{SIMY}.csv",
     "supply/pmp_recipe_{SIMY}_animals.csv", "supply/pmp_recipe_{SIMY}_animals_members.csv",
@@ -87,6 +124,46 @@ BUILDER_ONLY = ("abatement/ammonia/capri_mann_days_{SIMY}.csv",)
 BASE_RUN_INPUTS = (
     "market/eu_ms_balance_{SIMY}.csv", "market/market_prod_grof_{SIMY}.csv", "market/rmssup_prod_trd_{SIMY}.csv",
     "market/welfare_base_{SIMY}.csv",
+    # the supply elasticities of the year's elasticity file (KNOWN_ISSUES K255; until 4 December 2026 every run read
+    # the base year's, the 1717 copy)
+    "market/supply_elas_eu_{SIMY}.csv", "market/supply_elas_region_{SIMY}.csv",
+    "supply/capri_supply_elas_market_{SIMY}.csv",
+    # the GL food demand of the year's elasticity file on the year's point (K253; the base year's: the ex-post point,
+    # Data_CAL "BAS", its commitments re-fitted at the run's start as CAPRI's ex-post simulation does)
+    "market/gl_demand_b_{SIMY}.csv", "market/gl_demand_goods_{SIMY}.csv", "market/gl_demand_regions_{SIMY}.csv",
+    "market/noneu_land_elas_{SIMY}.csv",
+    "market/feed_demand_nonEU_{SIMY}_capri_regions.csv",
+    "market/feed_demand_nonEU_{SIMY}_elasticities.csv",
+    "market/feed_demand_nonEU_{SIMY}.csv",
+    "market/feed_byproducts_{SIMY}.csv",
+    "market/feed_bulks_grof_{SIMY}.csv",
+    "market/feed_bulks_eu_share_{SIMY}.csv",
+    "market/feed_bulks_noneu_{SIMY}.csv",
+    "market/feed_bulks_eu_{SIMY}.csv",
+    "market/noneu_land_mnl_{SIMY}.csv",
+    "market/noneu_land_market_{SIMY}.csv",
+    "market/noneu_market_prod_{SIMY}.csv",
+    "market/noneu_market_supply_nq_{SIMY}.csv",
+    "market/noneu_feed_totals_{SIMY}.csv",
+    "market/noneu_feed_base_{SIMY}.csv",
+    "market/noneu_feed_nq_{SIMY}.csv",
+    "market/noneu_feed_conv_{SIMY}.csv",
+    "market/noneu_feed_energy_{SIMY}.csv",
+    "market/eu_market_supply_base_{SIMY}.csv",
+    "market/eu_market_supply_nq_{SIMY}.csv",
+    "market/processing_yields_{SIMY}.csv",
+    "market/sugar_processing_{SIMY}.csv",
+    "market/dairy_world_demand_elas_{SIMY}.csv",
+    "market/dairy_world_hessian_{SIMY}.csv",
+    "market/dairy_world_processing_{SIMY}.csv",
+    "market/dairy_eu_demand_elas_{SIMY}.csv",
+    "market/dairy_eu_balance_{SIMY}.csv",
+    "market/dairy_hessian_{SIMY}.csv",
+    "market/dairy_processing_{SIMY}.csv",
+    "market/processing_nq_base_{SIMY}.csv",
+    "market/processing_nq_hessian_{SIMY}.csv",
+    "market/processing_seeds_{SIMY}.csv",
+    "market/use_components_{SIMY}.csv",
     "environment/crop_nut_need_mult_fact_{SIMY}.csv", "environment/manure_pool_market_{SIMY}.csv",
     "environment/manure_pool_calibration_{SIMY}.csv", "environment/fertiliser_substitution_{SIMY}.csv",
     "environment/fert_dist_priors_{SIMY}.csv", "environment/fert_dist_crop_groups_{SIMY}.csv",
@@ -98,6 +175,9 @@ BASE_RUN_INPUTS = (
     "environment/crop_residue_use_{SIMY}.csv", "environment/crop_residues_{SIMY}.csv",
     "environment/carbon_dm_energy_{SIMY}.csv", "environment/manure_n_shares_{SIMY}.csv",
     "environment/carbon_animals_{SIMY}.csv", "environment/wintercov_inishare_{SIMY}.csv", "environment/luc_{SIMY}.csv",
+    # CAPRI's NH3 factors: the base year's from CAPREG's 2017 results (K253, 5 December 2026)
+    "environment/nh3_factors_capri_{SIMY}.csv", "environment/nh3_factors_capri_{SIMY}_regions.csv",
+    "environment/n_deposition_regional_{SIMY}.csv",
     "environment/luc_priors_{SIMY}.csv", "environment/lulucf_biomass_jrc_{SIMY}.csv",
     "environment/lulucf_cn_ratio_{SIMY}.csv", "environment/lulucf_crf_data_{SIMY}.csv",
     "environment/lulucf_land_climzone_jrc_{SIMY}.csv", "environment/lulucf_organic_soil_ef_{SIMY}.csv",
@@ -105,9 +185,46 @@ BASE_RUN_INPUTS = (
     "environment/lulucf_soil_carbon_orig_{SIMY}.csv", "environment/p_balance_crop_coefs_{SIMY}.csv",
     "policy/cap_ceilings_{SIMY}.csv", "policy/premium_scheme_shares_{SIMY}.csv",
     "policy/premium_output_shares_{SIMY}.csv",
+    # CAPRI's input costs per ha with the yield-dependent parts at the year's yield growth (1 at the base year, K253)
+    "supply/plant_protection_cost_{SIMY}.csv",
 )
 #: columns of the year in files of the base folder that a base-year run reads (the catch-crop share)
 BASE_RUN_COLUMNS = (("supply/cover_crops.csv", "catc_share_{SIMY}"),)
+
+
+#: the year of CAPRI's run that the base folder's files of BASE_FOLDER_OF_THE_YEAR hold (the baseline the model's 2030
+#: base is taken from, capri_greendeal_ref 1730)
+BASE_FOLDER_YEAR = 2030
+#: the base folder's files that hold CAPRI's run of BASE_FOLDER_YEAR without the year in their name or columns
+#: (KNOWN_ISSUES K253; KB plans/year2040/k253/K253_CLASSIFICATION.csv, classes Y and Y+M: the market's terms at CAPRI's
+#: 2030 calibration point, the options' and the N cascade's terms at CAPRI's 2030 levels, prices and ini runs, the
+#: environmental files of CAPRI's 2030 reference), <area>/<name> under the base year's folder. Every run reads them. A
+#: projection to another year stops naming them with its missing inputs (their counterparts of that year come with the
+#: year's other inputs, KB plans/year2040 step Y2: the file then moves to the year's folder, named with the year); a
+#: base-year run takes them and says so in its log (their base-year counterparts, K253 step 3)
+BASE_FOLDER_OF_THE_YEAR = (
+    # abatement
+    "abatement/fert_side_effects.csv",
+    # abatement/ammonia
+    "abatement/ammonia/ad_option.csv", "abatement/ammonia/ammonia_tech_model.csv",
+    "abatement/ammonia/ammonia_technologies.csv", "abatement/ammonia/farm_size_noneu.csv",
+    "abatement/ammonia/farm_size_noneu_sf.csv", "abatement/ammonia/n_cascade_effects.csv",
+    "abatement/ammonia/n_cascade_factors.csv", "abatement/ammonia/n_cascade_region.csv",
+    "abatement/ammonia/n_leaching_region.csv",
+    # abatement/mitigation
+    "abatement/mitigation/genetics_effects.csv", "abatement/mitigation/genetics_effects_members.csv",
+    "abatement/mitigation/legsh_option.csv", "abatement/mitigation/lownfeed_effects.csv",
+    "abatement/mitigation/lownfeed_effects_members.csv", "abatement/mitigation/supplement_effects.csv",
+    "abatement/mitigation/supplement_effects_members.csv", "abatement/mitigation/supplement_fat.csv",
+    "abatement/mitigation/tillage_options.csv", "abatement/mitigation/trends_milk_yield_1730.csv",
+    "abatement/mitigation/urea_subst_option.csv", "abatement/mitigation/winter_cover_option.csv",
+    # environment
+    "environment/histosol.csv",
+    # market
+    "market/luc_market_classes.csv", "market/luc_market_priors.csv", "market/luc_market_shares.csv",
+    # supply
+    "supply/cover_crops.csv",
+)
 
 
 def missing_base_run_inputs(root=None, base_year=None) -> List[str]:
@@ -147,11 +264,34 @@ def missing_sim_year_inputs(year: int, root=None, base_year=None, baseline=None,
     return miss
 
 
+def base_folder_of_another_year(year: int, root=None, base_year=None) -> List[Path]:
+    """The base folder's files that hold CAPRI's run of BASE_FOLDER_YEAR (BASE_FOLDER_OF_THE_YEAR), where `year` is
+    another year: a run of `year` would take another year's numbers from them (KNOWN_ISSUES K253); [] at
+    BASE_FOLDER_YEAR."""
+    from capri_mod.data.inputs import REPO_DATA, default_base_year, year_dir
+    if int(year) == BASE_FOLDER_YEAR:
+        return []
+    root = Path(root) if root else REPO_DATA
+    by = int(base_year or default_base_year())
+    return [year_dir(root, by, by) / f for f in BASE_FOLDER_OF_THE_YEAR]
+
+
 def check_sim_year_inputs(year: int, root=None, base_year=None, baseline=None, trajectory: bool = True) -> None:
-    """Stop where the simulation year's inputs are not all there (missing_sim_year_inputs), naming them."""
+    """Stop where the simulation year's inputs are not all there (missing_sim_year_inputs), naming them, and the base
+    folder's files that hold another year's run (base_folder_of_another_year)."""
     miss = missing_sim_year_inputs(year, root, base_year, baseline, trajectory)
-    if miss:
-        head = "\n  ".join(str(p) for p in miss[:40])
-        more = f"\n  ... and {len(miss) - 40} more" if len(miss) > 40 else ""
-        raise FileNotFoundError(f"simulation year {int(year)}: {len(miss)} of its inputs are missing (the builders write "
-                                f"them for that year: KB plans/year2040, step Y2):\n  {head}{more}")
+    other = base_folder_of_another_year(year, root, base_year)
+    if miss or other:
+        msg = f"simulation year {int(year)}:"
+        if miss:
+            head = "\n  ".join(str(p) for p in miss[:40])
+            more = f"\n  ... and {len(miss) - 40} more" if len(miss) > 40 else ""
+            msg += (f" {len(miss)} of its inputs are missing (the builders write them for that year: KB plans/year2040, "
+                    f"step Y2):\n  {head}{more}")
+        if other:
+            head = "\n  ".join(str(p) for p in other[:40])
+            more = f"\n  ... and {len(other) - 40} more" if len(other) > 40 else ""
+            msg += (f"{chr(10) if miss else ' '}{len(other)} files of the base folder hold CAPRI's {BASE_FOLDER_YEAR} run "
+                    f"(KNOWN_ISSUES K253; their counterparts of {int(year)} come with the year's other inputs):\n  "
+                    f"{head}{more}")
+        raise FileNotFoundError(msg)

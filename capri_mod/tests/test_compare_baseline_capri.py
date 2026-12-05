@@ -49,9 +49,9 @@ def test_prices_against_capris_member_state_market_prices():
     assert len(mz) >= 20 and min(float(r["pmrk_eur_t"]) for r in mz) > 200.0
     ref = sum(float(r["pmrk_eur_t"]) * float(r["grof_kt"]) for r in mz) / sum(float(r["grof_kt"]) for r in mz)
     o = {"act": ({},), "act_regional": ({"DE210000": {"BULF": 10.0}, "UKD00000": {"BULF": 99.0}},),
-         "base_market": {"price": {"CORN": ref}, "prod": {}, "cons": {}}}
+         "base_market": {"price": {"MAIZ": ref}, "prod": {}, "cons": {}}}
     out = t.rows(o)
-    mp = [r for r in out if r[0] == "market price" and r[1] == "CORN"]
+    mp = [r for r in out if r[0] == "market price" and r[1] == "MAIZ"]
     assert len(mp) == 1 and abs(mp[0][3] / mp[0][4] - 1.0) < 1e-12
     assert not any(r[0].startswith("price (relative)") or r[0].startswith("growth") for r in out)
     import pandas as pd

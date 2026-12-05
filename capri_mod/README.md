@@ -83,7 +83,7 @@ World price shocks:
 ```python
 results = model.run(
     scenario="BASELINE",
-    world_price_shock={"SWHE": 0.40, "CORN": 0.35}  # +40% wheat, +35% maize
+    world_price_shock={"SWHE": 0.40, "MAIZ": 0.35}  # +40% wheat, +35% maize
 )
 ```
 

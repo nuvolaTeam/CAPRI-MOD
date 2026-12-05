@@ -168,13 +168,13 @@ COMMENT ON TABLE model_default_products IS 'the model''s additions to CAPRI''s d
 -- file: capri_data/codes/model_codes_renamed.csv
 CREATE TABLE model_codes_renamed (
     old VARCHAR PRIMARY KEY,               -- the model's code until the rename
-    new VARCHAR NOT NULL REFERENCES model_activities (code),
+    new VARCHAR NOT NULL,                  -- the current code: of model_activities, or of model_commodities (a market product)
     renamed VARCHAR NOT NULL,              -- the date of the rename (ISO)
     unambiguous INTEGER NOT NULL CHECK (unambiguous IN (0, 1)),   -- 1: no current code shares the old one
     capri_beside VARCHAR,                  -- CAPRI's codes beside which the old code is CAPRI's own (;-separated)
     source VARCHAR NOT NULL
 );
-COMMENT ON TABLE model_codes_renamed IS 'the model''s codes renamed (the cattle aggregates under CAPRI''s codes, 27 November 2026, register DEP-9), so the check tools and the results browser read a run written before a rename with the current codes (capri_mod/data/renamed_codes.py); a declared table';
+COMMENT ON TABLE model_codes_renamed IS 'the model''s codes renamed (the cattle aggregates under CAPRI''s codes, 27 November 2026, register DEP-9; grain maize, wine, sows, laying hens and poultry fattening and the market''s sugar, butter, skimmed milk powder, whey powder and poultry meat under CAPRI''s codes, 4 December 2026), so the check tools and the results browser read a run written before a rename with the current codes (capri_mod/data/renamed_codes.py); a declared table';
 
 -- file: capri_data/codes/model_price_follows.csv
 CREATE TABLE model_price_follows (

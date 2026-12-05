@@ -24,9 +24,11 @@ Output: capri_data/baselines/capri_greendeal_ref/1730/market/welfare_base_2030.c
 
 At the base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md), CAPRI's
 ex-post mode (%SIM% == %BAS%): the calibration point is DATA_CAL at "BAS" (arm/load_cal.gms l. 170-245, COL_STORE),
-the NQ Hessians are those of CAPRI's 2017 market calibration (elas_2_1717defaulta.csv at CAL) and the processing
+the NQ Hessians are those of the elasticity file the base year takes (tools/lib/_calibration.py: CAPRI's 2030
+calibration, elas_2_1730defaulta.csv at CAL, the project lead's choice (b) of 4 December 2026; the "1717" copy, the
+installation's last calibration, until then) and the processing
 margins those of CAPRI's 2017 market solution (market_base_1717.txt: PROCMARG at 2017); CSSP's goods are the GL demand
-system's (gl_demand_goods.csv), each at HCON x CPRI of the year's column. Output:
+system's (gl_demand_goods_<year>.csv), each at HCON x CPRI of the year's column. Output:
 capri_data/2017/market/welfare_base_2017.csv.
 
     python tools/build/build_welfare_base.py [--year 2030 | 2017]
@@ -42,6 +44,7 @@ from pathlib import Path
 import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
 from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repository)
+from _calibration import elas_file  # noqa: E402  (the calibration whose terms a year takes)
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -54,7 +57,7 @@ DUMP = UP / "markmarket_greendeal_1730et_base_1717.txt"
 OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "welfare_base_2030.csv"
 #: per year: the Hessians' file, DATA_CAL's column, the market solution's dump and its year (2017: CAPRI's ex-post mode)
 SOURCES = {2030: (ELAS, "CAL", DUMP, "2030"),
-           2017: (UP / "elas_2_1717defaulta.csv", "BAS", UP / "market_base_1717.txt", "2017")}
+           2017: (UP / f"{elas_file(2017)}.csv", "BAS", UP / "market_base_1717.txt", "2017")}
 #: CAPRI's oilseeds (SED: their processing is priced at the crushing margin)
 SED = {"RAPE", "SUNF", "SOYA", "OLIV"}
 ITEMS = ("PROD", "PPRI", "PROC", "FEED", "ARM1P", "HCON", "CPRI")
@@ -114,7 +117,11 @@ def main():
                 m = pm.match(line)
                 if m:
                     marg[(m.group(1), m.group(2))] = num(m.group(3))
-    g = read_csv(ROOT / "capri_data" / "2017" / "market" / "gl_demand_goods.csv")
+    # the GL demand system of the year (tools/build/build_gl_demand.py --year; KNOWN_ISSUES K253: the 2030 one in the
+    # base folder without the year until 4 December 2026; the two years' files list the same regions and goods)
+    from capri_mod.data.inputs import year_dir
+    gl_path = year_dir(ROOT / "capri_data", a.year) / "market" / f"gl_demand_goods_{a.year}.csv"
+    g = read_csv(gl_path)
     mreg = dict(zip(g.rms, g.model_region))
     r2m = read_csv(ROOT / "capri_data" / "codes" / "rms_to_rm.csv")
     r2m = dict(zip(r2m.rms, r2m.rm))
@@ -127,9 +134,9 @@ def main():
     from _model_regions import FALLBACK_UNITS, national_code
     rmssup = {national_code(u) for u in FALLBACK_UNITS}
     xx = {x for (_, it, x) in d if it == "ARM1P"}                 # CAPRI's market products (XX)
-    gl = read_csv(ROOT / "capri_data" / "2017" / "market" / "gl_demand_goods.csv")
+    gl = read_csv(gl_path)
     val = defaultdict(float)
-    # CSSP: the goods of the GL demand system (gl_demand_goods.csv: HCON x CPRI at CAL, built from the same data; at
+    # CSSP: the goods of the GL demand system (gl_demand_goods_<year>.csv: HCON x CPRI at CAL, built from the same data; at
     # the base year the goods' HCON x CPRI at BAS)
     if a.year == 2030:
         for r, h, c in gl[["rms", "hcon", "cpri"]].itertuples(index=False):

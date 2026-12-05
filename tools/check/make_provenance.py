@@ -108,14 +108,22 @@ UNTRACED = {
     "capri_data/baselines/capri_greendeal_ref/1730/environment/luc_priors_2030.csv": ("build_luc_priors_2030", "CAPRI"),
     # CAPRI's 2030 PMP terms and levels of its cattle activities, from the raw set (DEP-9's G1, 1 December 2026)
     "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030_cattle_members.csv": ("build_cattle_member_pmp_2030", "CAPRI"),
+    # CAPREG's 2017 results for the base year's NH3 factors (KNOWN_ISSUES K253), from the raw set
+    "capri_data/sources/raw/capri/results/capreg/nh3_rows_2017.parquet": ("build_nh3_factors", "CAPRI"),
     # CAPRI's land-use elasticities and its Green Deal step's land owners' surplus, from the raw set (register DEP-43)
-    "capri_data/2017/market/noneu_land_elas.csv": ("build_noneu_land_welfare", "CAPRI"),
+    "capri_data/baselines/capri_greendeal_ref/1730/market/noneu_land_elas_2030.csv": ("build_noneu_land_welfare", "CAPRI"),
+    "capri_data/2017/market/noneu_land_elas_2017.csv": ("build_noneu_land_welfare", "CAPRI"),
     "capri_data/2017/market/noneu_supply_order.csv": ("build_noneu_land_welfare", "CAPRI"),
     "capri_data/validation/greendeal_2030/noneu_landuse_welfare.csv": ("build_noneu_land_welfare", "CAPRI"),
     "capri_data/validation/greendeal_2030/noneu_profitagr.csv": ("build_noneu_land_welfare", "CAPRI"),
     "capri_data/validation/greendeal_2030/capri_ref_req_duals_2030.csv": ("build_feed_req_duals_2030", "CAPRI"),
     "capri_data/baselines/capri_greendeal_ref/1730/environment/leaching_row_share_nman_2030.csv": ("build_leaching_row_2030", "CAPRI"),
     "capri_data/baselines/capri_greendeal_ref/1730/environment/enteric_feed_factors_2030.csv": ("build_enteric_feed_factors_2030", "CAPRI"),
+    # CAPRI's 2030 market supply elasticities (elas_2_1730defaulta's p_elasSupp on the raw set) and their kept extract
+    # (KNOWN_ISSUES K255)
+    "capri_data/baselines/capri_greendeal_ref/1730/market/supply_elas_eu_2030.csv": ("build_capri_supply_elas_market", "CAPRI"),
+    "capri_data/sources/raw/capri/results/elas_2_1730defaulta/supply_elas_2030.parquet": ("build_capri_supply_elas_market", "CAPRI"),
+    "capri_data/baselines/capri_greendeal_ref/1730/supply/capri_supply_elas_market_2030.csv": ("build_capri_supply_elas_market", "CAPRI"),
     # CAPRI's base-period land of the market regions, for the market's LULUCF coefficients (register DEP-44), and
     # CAPRI's 2030 reference of their LULUCF items (the check of the market's LULUCF block)
     "capri_data/2017/market/luc_market_land_bas.csv": ("build_luc_market", "CAPRI"),

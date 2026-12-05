@@ -3,9 +3,8 @@
 CAPRI's market model gives every non-EU region its own supply function (arm/market_model.gms, normalised quadratic
 with the Hessian p_hessNQSupp calibrated to p_elasSupp(region, product, product', "CAL")). capri-mod's market used one
 own-price elasticity per product for every non-EU region (CAPRI's EU median, else the Armington eps). This builder
-takes CAPRI's own-price p_elasSupp per CAPRI region (2017/supply/capri_supply_elas_market_1717.csv, from the 2017
-calibration run's elas_2_1717 file) and aggregates it to the model's trade regions with CAPRI's 2017 production
-(sources/raw/capri/results/market_base_1717/bilateral_dataout_2017.parquet, item PROD) as weights, through the same region and product maps as the
+takes CAPRI's own-price p_elasSupp per CAPRI region (the year's elasticity file, below) and aggregates it to the
+model's trade regions with CAPRI's production of the year (below) as weights, through the same region and product maps as the
 bilateral market (the market's grouping step, tools/lib/_market_regions.py: codes/model_market_regions.csv;
 tools/build/build_bilateral_market.py MODEL). Products CAPRI's market produces by processing (dairy products, oils and cakes,
 biofuels, DDGS) have no p_elasSupp and keep the market's previous value.
@@ -16,11 +15,21 @@ Since 29 October 2026 the market takes CAPRI's own market supply functions outsi
 supply models outside the EU (Norway), before their measured market supply Hessian (MarketModule.supply_response).
 Own-price terms only.
 
-Output: capri_data/2017/market/supply_elas_region.csv
+By year (KNOWN_ISSUES K255; the 2030 runs read the 2017 table until 4 December 2026): the p_elasSupp of the
+elasticity file the year takes (tools/lib/_calibration.py: CAPRI's 2030 calibration elas_2_1730defaulta for both, the
+base year by the project lead's choice (b) of 4 December 2026 in place of the "1717" copy of the installation's last
+calibration; the extract sources/raw/capri/results/elas_2_1730defaulta/supply_elas_2030.parquet of
+tools/build/build_capri_supply_elas_market.py), weighted with the year's CAPRI production: --year 2017 (the default)
+CAPRI's 2017 market solution's (sources/raw/capri/results/market_base_1717/bilateral_dataout_2017.parquet), --year 2030
+CAPRI's 2030 reference's (sources/raw/capri/results/markmarket_greendeal_1730et_base_1717/bilateral_dataout_2030.parquet),
+item PROD.
+
+Output: the year's market folder, supply_elas_region_<year>.csv (capri_data/2017/market/ for 2017,
+capri_data/baselines/capri_greendeal_ref/1730/market/ for 2030)
     region, commodity, elasticity, capri_regions, prod_kt
 (only region-commodity pairs with a CAPRI value and CAPRI production; the market keeps its previous value elsewhere)
 
-    python tools/build/build_supply_elas_nonEU.py
+    python tools/build/build_supply_elas_nonEU.py [--year 2017|2030]
 """
 from __future__ import annotations
 
@@ -36,21 +45,31 @@ sys.path.insert(0, str(ROOT))
 sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
-ELAS = ROOT / "capri_data" / "2017" / "supply" / "capri_supply_elas_market_1717.csv"
-PROD = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "market_base_1717" / "bilateral_dataout_2017.parquet"
-OUT = ROOT / "capri_data" / "2017" / "market" / "supply_elas_region.csv"
+RAW = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results"
+from _calibration import ELAS_CALIBRATION  # noqa: E402  (the calibration whose terms a year takes)
+#: the extract of each calibration's p_elasSupp (tools/build/build_capri_supply_elas_market.py)
+ELAS_OF = {2030: RAW / "elas_2_1730defaulta" / "supply_elas_2030.parquet"}
+ELAS = {y: ELAS_OF[ELAS_CALIBRATION[y]] for y in (2017, 2030)}
+PROD = {2017: RAW / "market_base_1717" / "bilateral_dataout_2017.parquet",
+        2030: RAW / "markmarket_greendeal_1730et_base_1717" / "bilateral_dataout_2030.parquet"}
 
 
 def main():
+    import argparse
+    from capri_mod.data.inputs import year_dir
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--year", type=int, default=2017, choices=(2017, 2030))
+    year = ap.parse_args().year
+    OUT = year_dir(ROOT / "capri_data", year) / "market" / f"supply_elas_region_{year}.csv"
     from recalibrate_trade_2017 import AGGREGATES
     from _market_regions import model_region  # the market's grouping step (tools/lib/_market_regions.py)
     from build_bilateral_market import MODEL as CAPRI_CODES          # model commodity -> CAPRI product(s)
     from build_feed_bulks import EU_MS
     from capri_mod.data.definitions import MARKET_COMMODITIES
 
-    el = _read_csv(ELAS)
+    el = read_source(ELAS[year])
     own = el[el["prod"] == el["wrt"]][["region", "prod", "value"]]
-    src = read_source(PROD, keep_default_na=False)
+    src = read_source(PROD[year], keep_default_na=False)
     prod = src[(src["item"] == "PROD") & (src["r2"] == "")][["r1", "product", "value"]]
     prod = prod.assign(value=pd.to_numeric(prod["value"], errors="coerce").fillna(0.0))
     pw = {(r, p): v for r, p, v in prod.itertuples(index=False)}

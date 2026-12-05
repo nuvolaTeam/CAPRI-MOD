@@ -80,8 +80,7 @@ def main() -> None:
     pela = parse_pela(args.dump_dir / "estnlp_PELA.txt", PELA_YEAR)
     pela["model_region"] = pela.region.map(rev)
     pela = pela.dropna(subset=["model_region"])
-    pela["crop"] = pela.crop.replace({"MAIZ": "CORN"})
-    pela["wrt"] = pela.wrt.replace({"MAIZ": "CORN"})
+    # (grain maize keeps CAPRI's MAIZ, the model's code too since 4 December 2026; replaced by CORN before)
 
     own = pela[pela.crop == pela.wrt].pivot_table(
         index="model_region", columns="crop", values="value", aggfunc="mean")

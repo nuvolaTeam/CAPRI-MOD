@@ -36,18 +36,18 @@ CROP_PRODUCT = {c: c for c in (
     "SWHE", "DWHE", "RYEM", "BARL", "OATS", "OCER", "PARI", "RAPE", "SUNF", "SOYA", "OOIL", "PULS",
     "POTA", "SUGB", "TOMA", "OVEG", "APPL", "OFRU", "CITR", "TAGR", "TWIN", "OLIV", "TABO", "TOBA", "TEXT",
     "NURS", "FLOW", "OCRO", "OIND")}
-CROP_PRODUCT.update({"CORN": "MAIZ", "MAIZ": "MAIZ", "WINE": "TWIN"})
+CROP_PRODUCT.update({"MAIZ": "MAIZ", "TWIN": "TWIN"})
 #: fodder crops of the fodder balance -> CAPRI product (unit value = fodder shadow price)
 FODDER_PRODUCT = {"GRAE": "GRAS", "GRAI": "GRAS", "MAIF": "MAIF", "OFAR": "OFAR", "ROOF": "ROOF"}   # CAPRI's products
 #: livestock markets -> CAPRI product
-MARKET_PRODUCT = {"MILK": "COMI", "BEEF": "BEEF", "PORK": "PORK", "POUL": "POUM", "EGGS": "EGGS",
+MARKET_PRODUCT = {"MILK": "COMI", "BEEF": "BEEF", "PORK": "PORK", "POUM": "POUM", "EGGS": "EGGS",
                   "SGMT": "SGMT"}
 #: young-animal goods -> CAPRI products (value = mean of their unit values, as in the builder)
 YOUNG_PRODUCTS = {"calves_m": ("YCAM",), "calves_f": ("YCAF",), "young_m": ("YBUL",), "young_f": ("YHEI",),
                   "calves": ("YCAM", "YCAF"), "young": ("YBUL", "YHEI"), "cows": ("YCOW",),
                   "piglets": ("YPIG",)}
 #: feed cereals priced in livestock costs (the supply module's FEED_CEREAL_MIX)
-FEED_CEREAL_PRODUCT = {"SWHE": "SWHE", "BARL": "BARL", "CORN": "MAIZ", "RYEM": "RYEM", "OATS": "OATS", "OCER": "OCER"}
+FEED_CEREAL_PRODUCT = {"SWHE": "SWHE", "BARL": "BARL", "MAIZ": "MAIZ", "RYEM": "RYEM", "OATS": "OATS", "OCER": "OCER"}
 _CTRY = MS_CODE
 
 

@@ -22,7 +22,7 @@ Base production and use per market region are set in `MarketModule._calibrate_ba
 
 `world_market_baseline.csv` holds CAPRI's FAO_agg base-period balances (MAPR, DOMM, IMPT, EXPT) of every CAPRI
 behavioural region, mapped to the model's trade regions (concordance of `tools/build/recalibrate_trade_2017.py`), under the
-model's codes (SWHE ← WHEA, CORN ← MAIZ, SUGR ← SUGA, POUL ← POUM, WINE ← TWIN, the rest by name; rye, oats and other
+model's codes (SWHE ← WHEA, the rest by name since 4 December 2026, when the model took CAPRI's MAIZ, SUGA, POUM, TWIN; rye, oats and other
 cereals separate as in CAPRI). Its EU row also gives the EU's self-sufficiency (use / production) applied to the
 model's EU production in `_align_eu_base_balance` (`_fao_eu_rows`; the older FAO extract `fao_market_baseline.json`
 was its fallback until 20 October 2026, K54-6, and was removed on 29 October 2026, K102) before the bilateral closure
@@ -31,7 +31,7 @@ replaces the use of the traded products.
 ## Sugar beet, sugar and the dairy products
 
 - Sugar beet has no market, as in CAPRI: member states process beet into white sugar at their own yield
-  (`sugar_processing.csv`, `tools/build/build_sugar_processing.py`: CAPRI's 2030 reference beet harvest and processing,
+  (`sugar_processing_<year>.csv`, `tools/build/build_sugar_processing.py`: CAPRI's 2030 reference beet harvest and processing,
   sugar produced, PRCY 0.13-0.19, EU sugar per tonne of beet harvested 0.156). The supply bridge makes sugar = beet ×
   the member state's sugar per beet (`model._sugar_per_beet`); beet's price signal is the sugar price change
   (`model.py`, as CAPRI `arm/set_prices.gms`).

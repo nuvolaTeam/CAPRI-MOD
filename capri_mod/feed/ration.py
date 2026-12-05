@@ -49,13 +49,13 @@ FEED_ELAS = {"FGRA": -10.0, "FMAI": -10.0, "FOFA": -10.0, "FROO": -10.0, "FCOM":
 #: Ruminants: protein <= 0.3, energy-rich <= 0.1; dairy cows, fattening bulls,
 #: calves: cereals >= 0.2, protein >= 0.1; heifers cereals and protein >= 0.05;
 #: suckler cows cereals >= 0.05; non-ruminants: cereals >= 0.6, protein <= 0.2
-#: (sows 0.3, fattening pigs 0.2: PIGS = sows and PIGF = fattening since the pig split), energy-rich
+#: (sows 0.3, fattening pigs 0.2: SOWS = sows and PIGF = fattening since the pig split), energy-rich
 #: 0.05-0.15, no fodder; other feeds >= 0.005 (0.001 sheep, suckler cows).
 #: CAPRI's data-driven rules are applied in share_rules through ctx: the maximum 'other' feed share from the
 #: member state's feed balance (foth_max) and the minimum fibre-rich shares from the region's fodder energy
 #: shares (fibre_share x _FIBRE_FACTOR).
 _RUMI = ("DCOW", "SCOW", "BULF", "HFRS", "CALV", "SHGM", "SHGF")
-_NRUMI = ("PIGS", "PIGF", "BROI", "LAYS")
+_NRUMI = ("SOWS", "PIGF", "POUF", "HENS")
 _FODDI = ("FGRA", "FMAI", "FOFA", "FROO", "FCOM", "FSGM", "FSTR")
 
 
@@ -82,8 +82,8 @@ def share_rules(act: str, ctx: dict | None = None) -> dict:
     if act in _RUMI:
         setr("FPRO", hi=0.3); setr("FENE", hi=0.1)
     if act in _NRUMI:
-        # CAPRI: 0.2 for monogastrics, 0.3 for sows (PIGS, since the pig split)
-        setr("FPRO", hi=0.3 if act == "PIGS" else 0.2); setr("FCER", lo=0.6); setr("FENE", lo=0.05, hi=0.15)
+        # CAPRI: 0.2 for monogastrics, 0.3 for sows (SOWS, since the pig split)
+        setr("FPRO", hi=0.3 if act == "SOWS" else 0.2); setr("FCER", lo=0.6); setr("FENE", lo=0.05, hi=0.15)
         for f in _FODDI:
             setr(f, hi=0.0)
     if act in ("DCOW", "BULF", "CALV"):
@@ -319,8 +319,12 @@ class RationModel:
         total feed dry matter excluding straw (CAPRI: DCOW rule applied to all).
         """
         import pandas as pd
+        # the model's herds of the base year (loaders.load_regional_animal_numbers: CAPRI's herd table under the model's
+        # animal codes, poultry in 1000 head). Until 4 December 2026 the raw herd table was read by the model's codes,
+        # so the heifers (CAPRI's HEIF), the laying hens and the poultry for fattening counted 0 (KNOWN_ISSUES K254)
+        from capri_mod.data.loaders import load_regional_animal_numbers
         try:
-            herds = read_input(Path(root) / _base_year() / "supply" / "animal_numbers.csv", index_col=0)
+            herds = load_regional_animal_numbers(Path(root))
         except Exception:
             return {}
         out, ms_dm, ms_foth = {}, {}, {}

@@ -591,7 +591,7 @@ class NitrogenBlock:
         _dep = self.data.get("n_deposition_regional") if hasattr(self, "data") else None
         _dep_ha = 0.0
         if total_uaa > 0 and (_dep is None or region not in getattr(_dep, "index", [])):
-            raise RuntimeError(f"no CAPRI deposition for {region} (n_deposition_regional.csv)")
+            raise RuntimeError(f"no CAPRI deposition for {region} (n_deposition_regional_<year>.csv)")
         if _dep is not None and region in getattr(_dep, "index", []):
             _v = float(_dep.at[region, "deposition_kg_n_per_ha"])
             if _v == _v and _v >= 0:

@@ -4,7 +4,7 @@ DWHE,crop,DWHE,DWHE,CAPRI's own activity (PACT)
 RYEM,crop,RYEM,RYEM,CAPRI's own activity (PACT)
 BARL,crop,BARL,BARL,CAPRI's own activity (PACT)
 OATS,crop,OATS,OATS,CAPRI's own activity (PACT)
-CORN,crop,MAIZ,MAIZ,CAPRI's activity MAIZ (Grain maize production activity) under the model's own code
+MAIZ,crop,MAIZ,MAIZ,CAPRI's activity MAIZ (Grain maize production activity) under CAPRI's code (the model's own code until 4 December 2026: capri_data/codes/model_codes_renamed.csv)
 OCER,crop,OCER,OCER,CAPRI's own activity (PACT)
 PARI,crop,PARI,PARI,CAPRI's own activity (PACT)
 OCRO,crop,OCRO,OCRO,CAPRI's own activity (PACT)
@@ -25,7 +25,7 @@ APPL,crop,APPL,APPL,CAPRI's own activity (PACT)
 OFRU,crop,OFRU,OFRU,CAPRI's own activity (PACT)
 CITR,crop,CITR,CITR,CAPRI's own activity (PACT)
 TAGR,crop,TAGR,TAGR,CAPRI's own activity (PACT)
-WINE,crop,TWIN,TWIN,CAPRI's activity TWIN (Wine production activity) under the model's own code
+TWIN,crop,TWIN,TWIN,CAPRI's activity TWIN (Wine production activity) under CAPRI's code (the model's own code until 4 December 2026: capri_data/codes/model_codes_renamed.csv)
 OLIV,crop,OLIV,OLIV,CAPRI's own activity (PACT)
 TABO,crop,TABO,TABO,CAPRI's own activity (PACT)
 TOBA,crop,TOBA,TOBA,CAPRI's own activity (PACT)
@@ -44,8 +44,8 @@ HFRS,animal,HEIL;HEIH;HEIR,HEIL;HEIH;HEIR,"CAPRI's PACT activities summed: HEIL 
 CALV,animal,CAMF;CAFF;CAMR;CAFR,CAMF;CAFF;CAMR;CAFR,"CAPRI's PACT activities summed: CAMF (Calves male fattening activity), CAFF (Calves female fattening activity), CAMR (Calves male raising activity), CAFR (Calves female raising activity)"
 SHGM,animal,SHGM,SHGM,CAPRI's own activity (PACT)
 SHGF,animal,SHGF,SHGF,CAPRI's own activity (PACT)
-PIGS,animal,SOWS,SOWS,CAPRI's activity SOWS (Sows for piglet production) under the model's own code
+SOWS,animal,SOWS,SOWS,CAPRI's activity SOWS (Sows for piglet production) under CAPRI's code (the model's own code until 4 December 2026: capri_data/codes/model_codes_renamed.csv)
 PIGF,animal,PIGF,PIGF,CAPRI's own activity (PACT)
-LAYS,animal,HENS,HENS,CAPRI's activity HENS (Laying hens production activity) under the model's own code
-BROI,animal,POUF,POUF,CAPRI's activity POUF (Poultry fattening activity) under the model's own code
+HENS,animal,HENS,HENS,CAPRI's activity HENS (Laying hens production activity) under CAPRI's code (the model's own code until 4 December 2026: capri_data/codes/model_codes_renamed.csv)
+POUF,animal,POUF,POUF,CAPRI's activity POUF (Poultry fattening activity) under CAPRI's code (the model's own code until 4 December 2026: capri_data/codes/model_codes_renamed.csv)
 OANI,animal,OANI,OANI,CAPRI's own activity (PACT)

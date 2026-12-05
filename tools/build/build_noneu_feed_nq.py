@@ -14,22 +14,31 @@ ratios rho of the region's market:
     feed_x = feed0_x + sum_y h_ratio_xy * (rho_y - 1),     h_ratio = h * p0_y / INPE
 
 p0_y: CAPRI's ARM1P of the market region at CAL (FSEi: 0, the file has none), for FEDE the region's FEDE price at CAL
-(noneu_feed_energy.csv); INPE 1.019^13, the market's non-agricultural price index in 2030 (as
-build_noneu_market_supply_nq.py). Check: the terms reproduce CAPRI's p_ElasFeed (h x p0_y / INPE / feed0_x) on every
+(noneu_feed_energy_<year>.csv); INPE 1.019^13, the market's non-agricultural price index in 2030 (p_infl ** (year -
+base year), arm/market1.gms l. 254; as build_noneu_market_supply_nq.py). Check: the terms reproduce CAPRI's p_ElasFeed (h x p0_y / INPE / feed0_x) on every
 stored product term; the FEDE column's p_ElasFeed equals h x FEDE / feed0 without the INPE (CAPRI's elasticity
 calibration normalises FEDE by the region's PPri INPE, 1 in its data, arm/trim_elas.gms l. 950), while FeedNQ_ divides
 by the market region's INPE: the market's response to FEDE is CAPRI's equation's, so 1 / INPE of the calibrated
 elasticity (REGISTERED as CAPRI's own).
 
-Outputs (capri_data/2017/market):
-  noneu_feed_nq.csv    trade_region, rms, x, y, capri_x, capri_y, h, p0_y, inpe, h_ratio   (x, y model codes; y FEDE,
-                       or empty for a price the model does not have: held)
-  noneu_feed_base.csv  trade_region, rms, capri_x, x, feed_kt, kcal_per_kg   (every product the region feeds at CAL)
-  noneu_feed_totals.csv trade_region, x, feed_kt   (CAPRI's feed at CAL of all the trade region's non-EU behavioural
-                       regions per model commodity, the members with supply models included: the base the regions'
-                       feed changes are relative to)
+Outputs (the year's market folder, each name with _<year>):
+  noneu_feed_nq_<year>.csv     trade_region, rms, x, y, capri_x, capri_y, h, p0_y, inpe, h_ratio   (x, y model codes;
+                               y FEDE, or empty for a price the model does not have: held)
+  noneu_feed_base_<year>.csv   trade_region, rms, capri_x, x, feed_kt, kcal_per_kg   (every product the region feeds at
+                               CAL)
+  noneu_feed_totals_<year>.csv trade_region, x, feed_kt   (CAPRI's feed at CAL of all the trade region's non-EU
+                               behavioural regions per model commodity, the members with supply models included: the
+                               base the regions' feed changes are relative to)
 
-    python tools/build/build_noneu_feed_nq.py
+    python tools/build/build_noneu_feed_nq.py [--year 2030 | 2017]
+
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, written to the baseline's year folder
+(capri_data/baselines/capri_greendeal_ref/1730/market/; capri_data/2017/market/ without the year in the names until
+5 December 2026); 2017, the base year, as CAPRI's ex-post mode calibrates its market (its calibration point at Data_CAL
+"BAS", arm/load_cal.gms l. 170-245): the Hessian of CAPRI's 2030 calibration (the project lead's choice (b);
+tools/lib/_calibration.py), the feed and Arm1 prices at Data_CAL "BAS", FEDE at "BAS" (build_feed_energy.py --year
+2017) and INPE 1 (p_infl ** 0). The check against p_ElasFeed is the 2030 calibration's, at its own point: for 2017 the
+terms' elasticities at the base point are reported, not checked.
 """
 from __future__ import annotations
 
@@ -41,24 +50,37 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
 from _capri_nq import read_feed_hessian  # noqa: E402
-from build_noneu_market_supply_nq import DATA, ELAS, num, read_param  # noqa: E402
+from build_noneu_market_supply_nq import DATA, num, read_param  # noqa: E402
+from _calibration import DATA_COL, elas_file  # noqa: E402  (a year's calibration point and terms)
+from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repository)
 
-OUT = ROOT / "capri_data" / "2017" / "market"
-INPE = 1.019 ** 13
+OUT = ROOT / "capri_data" / "2017" / "market"          # feed_cal_content.csv (of no year)
+#: CAPRI's inflation rate p_infl: INPE = p_infl ** (year - base year) (arm/market1.gms l. 254, capmod.gms l. 680)
+P_INFL, BASE_YEAR = 1.019, 2017
 
 
 def main() -> None:
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--year", type=int, default=2030, choices=sorted(DATA_COL))
+    year = ap.parse_args().year
+    sys.path.insert(0, str(ROOT))
+    from capri_mod.data.inputs import year_dir
+    out_dir = year_dir(ROOT / "capri_data", year) / "market"
+    ELAS = EXPORTS / f"{elas_file(year)}.csv"
+    INPE = P_INFL ** (year - BASE_YEAR)
+    col = DATA_COL[year]
     from _market_regions import model_region  # the market's grouping step (tools/lib/_market_regions.py)
     from build_bilateral_market import CAPRI as CAPRI_TO_MODEL
     to_model = dict(CAPRI_TO_MODEL)
-    with open(OUT / "noneu_feed_energy.csv", newline="") as f:
+    with open(out_dir / f"noneu_feed_energy_{year}.csv", newline="") as f:
         fe = {r["rms"]: r for r in csv.DictReader(f)}
     with open(OUT / "feed_cal_content.csv", newline="") as f:
         cal = {r["product"]: float(r["kcal_per_kg"]) for r in csv.DictReader(f)}
     regs = set(fe)
     rms_rm = {r: fe[r]["rm"] for r in regs}
     keep = regs | set(rms_rm.values())
-    pat = re.compile(r"^'([^']*)'\.'(FEED|ARM1P)'\.'([^']*)'\.'CAL'\s+(\S+)")
+    pat = re.compile(r"^'([^']*)'\.'(FEED|ARM1P)'\.'([^']*)'\.'" + col + r"'\s+(\S+)")
     data = {(r, it, p): num(v) for r, it, p, v in read_param(DATA, "Data_CAL", pat, lambda m: m.group(1) in keep)}
     hess = read_feed_hessian(ELAS, lambda r: r in regs)
     # every non-EU behavioural region's feed at CAL, for the trade regions' totals (the members with supply models in
@@ -67,7 +89,7 @@ def main() -> None:
         rm_all = {r["rms"]: r["rm"] for r in csv.DictReader(f)}
     from build_noneu_market_supply_nq import EU_RM
     noneu_all = {r for r, m in rm_all.items() if m not in EU_RM}
-    fpat = re.compile(r"^'([^']*)'\.'(FEED)'\.'([^']*)'\.'CAL'\s+(\S+)")
+    fpat = re.compile(r"^'([^']*)'\.'(FEED)'\.'([^']*)'\.'" + col + r"'\s+(\S+)")
     tot = {}
     for r, _, x, v in read_param(DATA, "Data_CAL", fpat, lambda m: m.group(1) in noneu_all):
         xm = to_model.get(x, "")
@@ -97,21 +119,22 @@ def main() -> None:
                     continue                                   # FeedNQ_ sums over the products with an Arm1 price
                 ym = to_model.get(y, "")
             rows.append((tr, r, to_model.get(x, ""), ym, x, y, repr(h), repr(p0), repr(INPE), repr(h * p0 / INPE)))
-    with open(OUT / "noneu_feed_nq.csv", "w", newline="") as f:
+    with open(out_dir / f"noneu_feed_nq_{year}.csv", "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["trade_region", "rms", "x", "y", "capri_x", "capri_y", "h", "p0_y", "inpe", "h_ratio"])
         w.writerows(rows)
-    with open(OUT / "noneu_feed_totals.csv", "w", newline="") as f:
+    with open(out_dir / f"noneu_feed_totals_{year}.csv", "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["trade_region", "x", "feed_kt"])
         w.writerows((tr, x, repr(q)) for (tr, x), q in sorted(tot.items()))
-    with open(OUT / "noneu_feed_base.csv", "w", newline="") as f:
+    with open(out_dir / f"noneu_feed_base_{year}.csv", "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["trade_region", "rms", "capri_x", "x", "feed_kt", "kcal_per_kg"])
         w.writerows(base)
 
-    # check: CAPRI's p_ElasFeed on the stored terms
-    worst, n, fede = 0.0, 0, []
+    # check: CAPRI's p_ElasFeed on the stored terms (the 2030 calibration's, at its own point; at the base year the
+    # terms' elasticities at the base point are reported: median ratio to the calibration's)
+    worst, n, fede, ratio = 0.0, 0, [], []
     for t in rows:
         r, x, y = t[1], t[4], t[5]
         if (r, x, y) not in stored or (r, x, y) not in elas:
@@ -123,11 +146,19 @@ def main() -> None:
             continue
         n += 1
         worst = max(worst, abs(float(t[9]) / q - e) / max(abs(e), 1e-3))
+        if q > 0 and e:
+            ratio.append(float(t[9]) / q / e)
     held = sum(1 for t in rows if t[3] == "")
-    print(f"noneu_feed_nq.csv: {len(rows)} terms, {len(regs)} regions ({held} on prices the model does not have); "
-          f"noneu_feed_base.csv: {len(base)} feed products")
-    print(f"  p_ElasFeed reproduced on {n} product terms: worst relative deviation {worst:.2e}; FEDE terms "
-          f"(elasticity x INPE): ratio {min(fede):.8f} to {max(fede):.8f} over {len(fede)}")
+    print(f"noneu_feed_nq_{year}.csv: {len(rows)} terms, {len(regs)} regions ({held} on prices the model does not "
+          f"have); noneu_feed_base_{year}.csv: {len(base)} feed products")
+    if year == 2030:
+        print(f"  p_ElasFeed reproduced on {n} product terms: worst relative deviation {worst:.2e}; FEDE terms "
+              f"(elasticity x INPE): ratio {min(fede):.8f} to {max(fede):.8f} over {len(fede)}")
+    else:
+        ratio.sort()
+        print(f"  the terms' elasticities at the base point over the 2030 calibration's p_ElasFeed, {len(ratio)} "
+              f"product terms: median {ratio[len(ratio) // 2]:.3f}, 5-95% {ratio[len(ratio) // 20]:.3f} to "
+              f"{ratio[-1 - len(ratio) // 20]:.3f}")
 
 
 if __name__ == "__main__":
