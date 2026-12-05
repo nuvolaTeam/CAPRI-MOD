@@ -180,13 +180,20 @@ def levels_ref(year: int) -> dict:
 
 
 def pela_2004() -> dict:
+    """CAPRI's estimated own-price elasticities at its estimates' year (PELA(r, a, a, 2004) of dat/estnlp/results.gdx,
+    p_pelaEst in define_pmp_terms.gms): the fallback slope's elasticity where an activity has no estimated slope.
+    Stops where the dump is missing (until 6 December 2026 it returned none, and the terms of the rebuild of 4 December
+    took CAPRI's assumed elasticities instead; KB plans/PMP_CHECK_2026-12-06.md)."""
     out = {}
     rx = re.compile(r"^'([A-Z0-9]{8})'\.'([A-Z]+)'\.'\2'\.'2004'\s+([-\d.Ee+]+)")
-    if PELA.exists():
-        for line in open(PELA, errors="ignore"):
-            m = rx.match(line)
-            if m:
-                out[(m.group(1), m.group(2))] = float(m.group(3))
+    if not PELA.exists():
+        raise SystemExit(f"CAPRI's PELA estimates missing: {PELA} (dat/estnlp/results.gdx, symbol PELA)")
+    for line in open(PELA, errors="ignore"):
+        m = rx.match(line)
+        if m:
+            out[(m.group(1), m.group(2))] = float(m.group(3))
+    if not out:
+        raise SystemExit(f"no PELA(r, a, a, 2004) record in {PELA}")
     return out
 
 

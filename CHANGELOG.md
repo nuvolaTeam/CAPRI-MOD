@@ -841,6 +841,10 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
 - **The retry without the pre-steps (5 December 2026, 23:30; beyond CAPRI, the project lead's "ok"):**
   market.prestep_retry (S613, true): where the market system's solve after CAPRI's pre-steps fails, the same method
   again from the start without them; milk -40% (x0.60) now solves on the retry. false gives CAPRI's order alone.
+- **The PMP check (6 December 2026; the independence plan's stage 2.5):** capri-mod's PMP recipe against CAPRI's terms
+  at 2017 (99.5% within 5%), 2030 (89.1%, on the 2030 reference's results), 2040 and 2050 on CAPRI's calibration runs
+  (93.8%, 94.9%); KB plans/PMP_CHECK_2026-12-06.md. K262: the recipe builder stops without CAPRI's PELA estimates (the
+  rebuild of 4 December had dropped them silently); tools/check/pmp_recipe_check.py reads the recipe's Parquet tables.
 - **K260 fixed (5 December 2026):** DEP-51's T1 - T2 switch (supply.greendeal_plap_mix_capri_step) now subtracts the
   T1 - T2 cost of the pesticide aggregates that CAPRI's calibration absorbed (its aggregates at 1.25 and 0.75 times the
   mean, techf.gms l. 92-93 with the module on: 0.5 x Plantp_cost; plantp_cost_t1_t2_eur_ha of

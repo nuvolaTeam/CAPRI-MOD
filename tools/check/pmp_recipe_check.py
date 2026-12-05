@@ -59,7 +59,7 @@ def main() -> None:
         check_2017(a)
         return
     ex = collapsed(_read_csv(SRC / "pmp_quad_techn_2030.parquet"))
-    rc = collapsed(_read_csv(SRC / f"recipe_{a.year}_quad_techn.csv"))
+    rc = collapsed(_read_csv(SRC / f"recipe_{a.year}_quad_techn.parquet"))
     j = pd.concat({"capri": ex, "recipe": rc}, axis=1).dropna()
     j["ratio"] = j.recipe / j.capri
     j.index.names = ["region", "activity"]
@@ -71,7 +71,7 @@ def main() -> None:
     print(f"all activities: {len(j)} region x activity pairs, within 5%: {((j.ratio - 1).abs() < 0.05).mean():.1%}, "
           f"within 20%: {((j.ratio - 1).abs() < 0.2).mean():.1%}")
     pe = _read_csv(SRC / "pmp_quad_pact_2030.parquet").set_index(["region", "group1", "group2"])["value"]
-    pr = _read_csv(SRC / f"recipe_{a.year}_quad_pact.csv").set_index(["region", "group1", "group2"])["value"]
+    pr = _read_csv(SRC / f"recipe_{a.year}_quad_pact.parquet").set_index(["region", "group1", "group2"])["value"]
     k = pd.concat({"capri": pe, "recipe": pr}, axis=1).dropna()
     d = k[k.index.get_level_values(1) == k.index.get_level_values(2)]
     rr = d.recipe / d.capri
