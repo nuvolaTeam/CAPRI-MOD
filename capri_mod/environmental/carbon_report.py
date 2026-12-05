@@ -46,7 +46,7 @@ import pandas as pd
 
 from capri_mod.environmental.carbon_balance import CarbonData, region_balance
 
-#: the model's market product codes in the bulks against CAPRI's FEED_TO_O rows (feed_bulks_eu.csv: WHEA, CAPRI's wheat
+#: the model's market product codes in the bulks against CAPRI's FEED_TO_O rows (feed_bulks_eu_<year>.csv: WHEA, CAPRI's wheat
 #: market, holds the soft and durum wheat of FCER; their carbon contents differ by 2e-4)
 BULK_PRODUCT_ROW = {"WHEA": "SWHE"}
 #: the fodder bulks' single products (FEED_TO_O)

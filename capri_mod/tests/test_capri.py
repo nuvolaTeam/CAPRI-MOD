@@ -2261,13 +2261,19 @@ def test_projection_matches_capri_2030_reference(model):
     traj = BaselineTrajectory.from_file(traj_path)
     res = ProjectionModule(model, traj).run(regions=regions, max_outer_iter=1)
 
+    # the model's levels in CAPRI's units: some herds are counted in other units than CAPRI's activity levels (the
+    # poultry in heads against CAPRI's 1000 heads, the fattening pigs per place: capri_level_ratio.csv, the model's
+    # level over CAPRI's per region, KNOWN_ISSUES K63). Since the renames to CAPRI's codes (4 December 2026) the
+    # model's HENS and POUF meet CAPRI's rows of the same name, about 1000 and 240 times larger in the model's units.
+    ratio = model.data["capri_level_ratio"]
     ours = {}
     for reg, v in res.baseline[2030].get("supply", {}).items():
         acts = getattr(v, "activities", None)
         if acts is None:
             continue
         for a, val in acts.items():
-            ours[a] = ours.get(a, 0.0) + float(val)
+            q = float(ratio.at[reg, a]) if (reg in ratio.index and a in ratio.columns) else 1.0
+            ours[a] = ours.get(a, 0.0) + float(val) / (q if q > 0 else 1.0)
     ours = pd.Series(ours)
 
     common = [a for a in ours.index
@@ -3938,7 +3944,7 @@ def test_table_grapes_and_tobacco_are_markets(model):
     assert ms.at["IT000000", "TOBA"] == 0.5 * _marketed("IT000000", "TOBA")
     arm = pd.read_csv(DATA_DIR / "2017" / "market" / "armington_rho.csv").groupby("commodity").rho1
     assert set(arm.get_group("TAGR")) == {3.7} and set(arm.get_group("TOBA")) == {1.8}  # every market region
-    h = pd.read_csv(DATA_DIR / "2017" / "market" / "processing_nq_hessian.csv")
+    h = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "processing_nq_hessian_2030.csv")
     eu = h[(h.model_region == "EU27") & (h.x == "TOBA") & (h.y == "TOBA")]
     assert len(eu) > 0 and (eu.h > 0).all() and (eu.arm1p_y > 0).all()
 
@@ -3980,7 +3986,7 @@ def test_textile_crops_are_one_activity_and_market(model, data):
     assert model._bridge_supply_to_market(agg).at["EL000000", "TEXT"] == 3.0 * _marketed("EL000000", "TEXT")
     arm = pd.read_csv(DATA_DIR / "2017" / "market" / "armington_rho.csv").groupby("commodity").rho1
     assert set(arm.get_group("TEXT")) == {8.2}                                      # p_rhoArm1 (market1_ch.gms)
-    h = pd.read_csv(DATA_DIR / "2017" / "market" / "processing_nq_hessian.csv")
+    h = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "processing_nq_hessian_2030.csv")
     assert len(h[(h.model_region == "EU27") & (h.x == "TEXT") & (h.y == "TEXT") & (h.h > 0)]) > 0
 
 
@@ -4027,7 +4033,7 @@ def test_noneu_supply_is_capris_market_supply_function(model):
     rr.loc["USA", "MAIZ"] = 1.10
     P = mm._noneu_nq_params()["USA"]
     # symmetric in prices: h_xy / PPRI_y = h_yx / PPRI_x, both stored after completion
-    nq = pd.read_csv(DATA_DIR / "2017" / "market" / "noneu_market_supply_nq.csv", keep_default_na=False)
+    nq = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "noneu_market_supply_nq_2030.csv", keep_default_na=False)
     u = nq[nq.rms == "USA"].set_index(["capri_x", "capri_y"])["h"]
     assert abs(u[("WHEA", "MAIZ")] - u[("MAIZ", "WHEA")]) < 1e-9 * abs(u[("MAIZ", "WHEA")])
     s = mm.supply_response(mm.world_prices_base, None, region_ratio=rr)
@@ -4288,9 +4294,10 @@ def test_processing_inpe_and_nonEU_feed_are_capris_2030():
     import json
     from capri_mod.market.market_module import MarketModule
     MK = DATA_DIR / "2017" / "market"
-    pb = pd.read_csv(MK / "processing_nq_base.csv")
+    MK30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market"  # K253
+    pb = pd.read_csv(MK30 / "processing_nq_base_2030.csv")
     assert np.allclose(pb["inpe"], 1.019 ** 13, rtol=1e-9)
-    hh = pd.read_csv(MK / "processing_nq_hessian.csv")
+    hh = pd.read_csv(MK30 / "processing_nq_hessian_2030.csv")
     mm = MarketModule.__new__(MarketModule)          # the parameter reader only needs regions and commodities
     mm.regions, mm.commodities, mm.EU = ["USA", "EU_WEST", "EU_EAST"], list(pd.unique(hh["x"])), ("EU_WEST", "EU_EAST")
     mm.SUP_NONEU_MS = {}                             # no supply-model country outside the EU in this reader test
@@ -4299,7 +4306,7 @@ def test_processing_inpe_and_nonEU_feed_are_capris_2030():
     inpe_usa = float(pb[pb.rms == "USA"]["inpe"].iloc[0])
     assert abs(pq["H"]["USA"][("SOYA", "SOYA")] - float(r.h) / inpe_usa) < 1e-9 * float(r.h)
     from capri_mod.data.nested_tables import read_feed_demand
-    fd = read_feed_demand(MK / "feed_demand_nonEU.csv")
+    fd = read_feed_demand(MK30 / "feed_demand_nonEU_2030.csv")
     assert "MED|SOYC" in fd and "SKOR|SOYC" in fd and "ROW|SOYC" not in fd and "EU27|SWHE" not in fd
     us = read_source(DATA_DIR / "sources" / "raw" / "capri" / "results" / "data_market_1730defaulta" / "feed_demand_nonEU_use_2030.parquet")
     u = us[(us.rms == "USA") & (us["product"] == "MAIZ")].set_index("item")["value"]
@@ -5288,6 +5295,9 @@ def test_ammonia_options_stay_at_their_base_shares_in_the_2030_baseline():
                 ini[(a, t["tech"])] = ini.get((a, t["tech"]), 0.0) + s["w"] * t["ini"]
     assert sh and ("POUF", "CovStorHigh") in sh
     assert max(abs(v - ini.get(k, 0.0)) for k, v in sh.items()) < 1e-6
+    # the region's environmental indicators at the one loop's solve, whose split columns wait for its duals (no member
+    # herds): the animals keep their own factors (5 December 2026: KeyError 'DCOW' had left the region out of the table)
+    assert "IT200000" in b["environmental"].index
 
 
 def test_cattle_activities_and_young_animals_per_sex_as_capri():
@@ -5890,13 +5900,13 @@ def test_noneu_land_market_is_capris(data):
     p = P["USA"]
     fl = [p["lu"][i] for i in p["free"]]
     assert dr[fl.index("TCRP")] > 0
-    lm = pd.read_csv(mm._inp().need("noneu_land_market.csv")).query("rms == 'USA'").set_index("lu")
-    mnl = pd.read_csv(mm._inp().need("noneu_land_mnl.csv")).query("rms == 'USA'")
+    lm = pd.read_csv(mm._inp().need("noneu_land_market_2030.csv")).query("rms == 'USA'").set_index("lu")
+    mnl = pd.read_csv(mm._inp().need("noneu_land_mnl_2030.csv")).query("rms == 'USA'")
     rent = lm.rent.copy()
     rent[fl] += dr
     z = {u: lm.at[u, "alu"] + sum(t.b * rent[t.lu1] for t in mnl[mnl.lu == u].itertuples()) for u in lm.index}
     tot = sum(np.exp(v) for v in z.values())
-    nq = pd.read_csv(mm._inp().need("noneu_market_supply_nq.csv"), keep_default_na=False).query("rms == 'USA'")
+    nq = pd.read_csv(mm._inp().need("noneu_market_supply_nq_2030.csv"), keep_default_na=False).query("rms == 'USA'")
     for u in fl:
         dem = lm.at[u, "land_kha"]
         for t in nq[nq.x == u].itertuples():

@@ -782,16 +782,27 @@ COMMENT ON TABLE env_manure_pool_calibration_2017 IS 'CAPRI''s calibration of it
 INSERT INTO value_units VALUES
   ('env_manure_pool_calibration_2017', 'value', NULL, 'open', 'manure_pool_calibration_2017.value: by item: price_cal_eur_t EUR per t (2017 money), price_cal EUR 1000 (2017 money) per t (/ 1000 / deflator(2017)), base_flow_kt 1000 t of nutrient, trade_cost EUR 1000 (2017 money) per t (p_mPoolTradeCost / 1000 / deflator(2017))');
 
--- file: capri_data/2017/environment/n_deposition_regional.csv
-CREATE TABLE env_n_deposition_regional (
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/n_deposition_regional_2030.csv
+CREATE TABLE env_n_deposition_regional_2030 (
     region VARCHAR NOT NULL,
     deposition_kg_n_per_ha DOUBLE NOT NULL,
     source VARCHAR NOT NULL,
     PRIMARY KEY (region, source)
 );
-COMMENT ON TABLE env_n_deposition_regional IS 'Atmospheric N deposition and the fertiliser substitution terms per model region, from CAPRI''s 2030 reference. (tools/build/build_n_deposition_substitution.py)';
+COMMENT ON TABLE env_n_deposition_regional_2030 IS 'Atmospheric N deposition and the fertiliser substitution terms per model region, from CAPRI''s 2030 reference. (tools/build/build_n_deposition_substitution.py) The 2030 run''s (capri_data/2017/environment/n_deposition_regional.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('env_n_deposition_regional', 'deposition_kg_n_per_ha', NULL, 'open', 'n_deposition_regional.deposition_kg_n_per_ha: unit to be established');
+  ('env_n_deposition_regional_2030', 'deposition_kg_n_per_ha', NULL, 'open', 'n_deposition_regional_2030.deposition_kg_n_per_ha: unit to be established');
+
+-- file: capri_data/2017/environment/n_deposition_regional_2017.csv
+CREATE TABLE env_n_deposition_regional_2017 (
+    region VARCHAR NOT NULL,
+    deposition_kg_n_per_ha DOUBLE NOT NULL,
+    source VARCHAR NOT NULL,
+    PRIMARY KEY (region, source)
+);
+COMMENT ON TABLE env_n_deposition_regional_2017 IS 'Atmospheric N deposition and the fertiliser substitution terms per model region, from CAPRI''s 2030 reference. (tools/build/build_n_deposition_substitution.py) The base year''s: CAPREG''s 2017 ATMOSD (capri_gnb_components_2017.csv; KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('env_n_deposition_regional_2017', 'deposition_kg_n_per_ha', NULL, 'open', 'n_deposition_regional_2017.deposition_kg_n_per_ha: unit to be established');
 
 -- file: capri_data/baselines/capri_greendeal_ref/1730/environment/npk_crop_coefs_2030.csv
 CREATE TABLE env_npk_crop_coefs_2030 (
@@ -1108,28 +1119,54 @@ INSERT INTO value_units VALUES
   ('env_manure_pool_costs', 'km', NULL, 'open', 'manure_pool_costs.km: km between the pools'' centres (the builder; no unit code in the catalogue)'),
   ('env_manure_pool_costs', 'eur_per_t_n', NULL, 'open', 'manure_pool_costs.eur_per_t_n: EUR per t N (the builder; no unit code in the catalogue)');
 
--- file: capri_data/2017/environment/nh3_factors_capri.csv
-CREATE TABLE env_nh3_factors_capri (
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/nh3_factors_capri_2030.csv
+CREATE TABLE env_nh3_factors_capri_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     animal VARCHAR NOT NULL REFERENCES model_activities (code),
     manure_share DOUBLE NOT NULL,
     PRIMARY KEY (region, animal)
 );
-COMMENT ON TABLE env_nh3_factors_capri IS 'CAPRI''s share of each animal''s excreted N lost as NH3-N (GNH3 / MANN, weighted by excreted N; res_2_1730greendeal_refdefaulta dataOut; national rows where regional are missing), per model region and animal (tools/build/build_nh3_factors.py; nh3_factors_capri.json until 31 October 2026; capri_mod/data/nested_tables.py)';
+COMMENT ON TABLE env_nh3_factors_capri_2030 IS 'CAPRI''s share of each animal''s excreted N lost as NH3-N (GNH3 / MANN, weighted by excreted N; res_2_1730greendeal_refdefaulta dataOut; national rows where regional are missing), per model region and animal (tools/build/build_nh3_factors.py; nh3_factors_capri.json until 31 October 2026; capri_mod/data/nested_tables.py) The 2030 run''s (capri_data/2017/environment/nh3_factors_capri.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('env_nh3_factors_capri', 'manure_share', NULL, 'open', 'nh3_factors_capri.manure_share: kg NH3-N per kg N excreted (the builder)');
+  ('env_nh3_factors_capri_2030', 'manure_share', NULL, 'open', 'nh3_factors_capri_2030.manure_share: kg NH3-N per kg N excreted (the builder)');
 
--- file: capri_data/2017/environment/nh3_factors_capri_regions.csv
-CREATE TABLE env_nh3_factors_capri_regions (
+-- file: capri_data/2017/environment/nh3_factors_capri_2017.csv
+CREATE TABLE env_nh3_factors_capri_2017 (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    animal VARCHAR NOT NULL REFERENCES model_activities (code),
+    manure_share DOUBLE NOT NULL,
+    PRIMARY KEY (region, animal)
+);
+COMMENT ON TABLE env_nh3_factors_capri_2017 IS 'CAPRI''s share of each animal''s excreted N lost as NH3-N (GNH3 / MANN, weighted by excreted N; CAPREG''s 2017 results res_17<CC> DATA2 at Y; national rows where regional are missing), per model region and animal (tools/build/build_nh3_factors.py; nh3_factors_capri.json until 31 October 2026; capri_mod/data/nested_tables.py) The base year''s: from CAPREG''s 2017 results (res_17<CC> DATA2 at Y; KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('env_nh3_factors_capri_2017', 'manure_share', NULL, 'open', 'nh3_factors_capri_2017.manure_share: kg NH3-N per kg N excreted (the builder)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/nh3_factors_capri_2030_regions.csv
+CREATE TABLE env_nh3_factors_capri_regions_2030 (
     region VARCHAR PRIMARY KEY REFERENCES regional_units (region),
     mineral_share DOUBLE,
     source VARCHAR NOT NULL CHECK (source IN ('regional', 'national')),
     "capri_nh3_total_ktN" DOUBLE
 );
-COMMENT ON TABLE env_nh3_factors_capri_regions IS 'per model region: CAPRI''s share of mineral N lost as NH3-N (NH3MIN / MINFER), whether the factors are the region''s or its country''s, and CAPRI''s NH3 total (tools/build/build_nh3_factors.py; with nh3_factors_capri.csv, from nh3_factors_capri.json until 31 October 2026)';
+COMMENT ON TABLE env_nh3_factors_capri_regions_2030 IS 'per model region: CAPRI''s share of mineral N lost as NH3-N (NH3MIN / MINFER), whether the factors are the region''s or its country''s, and CAPRI''s NH3 total (tools/build/build_nh3_factors.py; with nh3_factors_capri.csv, from nh3_factors_capri.json until 31 October 2026) The 2030 run''s (capri_data/2017/environment/nh3_factors_capri_regions.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('env_nh3_factors_capri_regions', 'mineral_share', NULL, 'open', 'nh3_factors_capri_regions.mineral_share: kg NH3-N per kg N applied as mineral fertiliser (the builder)'),
-  ('env_nh3_factors_capri_regions', 'capri_nh3_total_ktN', NULL, 'open', 'nh3_factors_capri_regions.capri_nh3_total_ktN: kt N by its name (the builder: CAPRI''s NH3TOT, NITF)');
+  ('env_nh3_factors_capri_regions_2030', 'mineral_share', NULL, 'open', 'nh3_factors_capri_2030_regions.mineral_share: kg NH3-N per kg N applied as mineral fertiliser (the builder)'),
+  ('env_nh3_factors_capri_regions_2030', 'capri_nh3_total_ktN', NULL, 'open', 'nh3_factors_capri_2030_regions.capri_nh3_total_ktN: kt N by its name (the builder: CAPRI''s NH3TOT, NITF)');
+
+-- the LULUCF parameters CAPMOD prepares for its supply and market models (capmod.gms l. 592, 797:
+-- lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx; tools/build/build_lulucf_parameters.py; the LULUCF plan's L1)
+
+-- file: capri_data/2017/environment/nh3_factors_capri_2017_regions.csv
+CREATE TABLE env_nh3_factors_capri_regions_2017 (
+    region VARCHAR PRIMARY KEY REFERENCES regional_units (region),
+    mineral_share DOUBLE,
+    source VARCHAR NOT NULL CHECK (source IN ('regional', 'national')),
+    "capri_nh3_total_ktN" DOUBLE
+);
+COMMENT ON TABLE env_nh3_factors_capri_regions_2017 IS 'per model region: CAPRI''s share of mineral N lost as NH3-N (NH3MIN / MINFER), whether the factors are the region''s or its country''s, and CAPRI''s NH3 total (tools/build/build_nh3_factors.py; with nh3_factors_capri.csv, from nh3_factors_capri.json until 31 October 2026) The base year''s: from CAPREG''s 2017 results, the regional totals of its Impact column (KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('env_nh3_factors_capri_regions_2017', 'mineral_share', NULL, 'open', 'nh3_factors_capri_2017_regions.mineral_share: kg NH3-N per kg N applied as mineral fertiliser (the builder)'),
+  ('env_nh3_factors_capri_regions_2017', 'capri_nh3_total_ktN', NULL, 'open', 'nh3_factors_capri_2017_regions.capri_nh3_total_ktN: kt N by its name (the builder: CAPRI''s NH3TOT, NITF)');
 
 -- the LULUCF parameters CAPMOD prepares for its supply and market models (capmod.gms l. 592, 797:
 -- lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx; tools/build/build_lulucf_parameters.py; the LULUCF plan's L1)

@@ -29,7 +29,7 @@ have its LEVL T1 and T2 in p_technFact):
                      in NUTNED_ (l. 1206-1220) carry as DATA(MANN) x (1 + p_technFact(MANN, A)) (K181); for N as
                      fert/fertned.gms sets it in the simulation year (l. 324-335: the deposition's part does not move,
                      p_technFact_MANN; CAPRI's simulation DATA(MANN) and DATA(NITF) from capri_crop_n_coefs_2030.csv,
-                     the deposition from n_deposition_regional.csv); until 20 November 2026 sim_ini's +-0.2, the factor
+                     the deposition from n_deposition_regional_2030.csv); until 20 November 2026 sim_ini's +-0.2, the factor
                      before fertned (KNOWN_ISSUES K189)
   capri_region
 
@@ -79,7 +79,7 @@ OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supp
 #: CAPRI's simulation DATA(crop, NITF) and DATA(crop, MANN) (tools/build/build_capri_crop_n_coefs.py) and the deposition,
 #: for the residues' factor p_technFact(MANN, A) after fertned.gms
 CROP_N = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "capri_crop_n_coefs_2030.csv"
-DEPOSITION = ROOT / "capri_data" / "2017" / "environment" / "n_deposition_regional.csv"
+DEPOSITION = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv"
 #: the inputs with a technology factor (techf.gms l. 92-96, 104-105), the Green Deal's two apart
 REST = ("SEED", "REPM", "REPB", "ELEC", "EGAS", "EFUL", "ELUB")
 INPUTS = REST + ("INPO", "PLAP")

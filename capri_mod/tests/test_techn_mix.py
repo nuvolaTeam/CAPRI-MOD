@@ -41,7 +41,7 @@ def test_mix_tables_cover_the_same_crops_and_carry_capri_factors():
         assert set(crops[c].round(12)) <= {0.0, 0.4} and (crops[c] == 0.4).mean() > 0.95, c
     cn = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
                      / "capri_crop_n_coefs_2030.csv", float_precision="round_trip").set_index(["capri_region", "crop"])
-    dep = pd.read_csv(ROOT / "capri_data" / "2017" / "environment" / "n_deposition_regional.csv",
+    dep = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv",
                       float_precision="round_trip").set_index("region").deposition_kg_n_per_ha
     de = tm[(tm.region == "DE210000") & (tm.activity == "SWHE")].iloc[0]
     M, d_ = float(cn.at[("DE210000", "SWHE"), "data_mann"]), float(dep["DE210000"])
@@ -59,7 +59,7 @@ def test_the_residues_n_factor_is_fertneds_at_the_moved_mann():
     from capri_mod.supply.fertilisation import FertilisationBlock as FB
     from capri_mod.supply.equations.fertned import fertned_at_yields
     tm = _read("techn_mix_2030.csv")
-    dep = pd.read_csv(ROOT / "capri_data" / "2017" / "environment" / "n_deposition_regional.csv",
+    dep = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv",
                       float_precision="round_trip").set_index("region").deposition_kg_n_per_ha
     D = npk.NPKData.get()
     n_ = 0

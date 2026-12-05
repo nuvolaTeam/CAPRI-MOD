@@ -785,6 +785,69 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   elasticities of 2017 rebuilt (the GL food demand's own-price elasticities at the 2017 point: median -0.65 against
   -1.03 with the 2050 terms). use_components and processing_seeds at the base year's point (Data_CAL "BAS") too. The
   2030 runs are unchanged.
+- **K253: the dairy blocks of the base year (5 December 2026):** build_dairy_processing.py and
+  build_dairy_world_blocks.py take --year: the base year's from CAPRI's ex-post market solution (market_base_1717.txt,
+  the 2017 calibration run's dataOut at Data_CAL "BAS") with the 2030 calibration's dairy Hessians, demand
+  elasticities and raw milk supply slopes; the 2030 files moved under the year's name (byte-identical); the market's
+  dairy blocks and the bridge's dairy yields read the run's year. capri_mod/market/inputs.py named the world blocks'
+  builder build_dairy_world_markets.py (another builder's): corrected. 52 base-folder files left.
+- **K253: the N deposition of the base year (5 December 2026):** n_deposition_regional_<year>.csv, the base year's
+  from CAPREG's 2017 ATMOSD (the same per ha as 2030's); the 2030 file moved (byte-identical); the loaders, the
+  leaching row and the 2030 builders read the year's file. 28 base-folder files left.
+- **K253: the crops' input costs of the base year (5 December 2026):** build_plant_protection_cost.py takes --year:
+  the same CAPREG 2017 costs per ha, the yield-dependent parts at CAPRI's yield growth of the year (2030: 2017 -> 2030,
+  median 1.07; 2017: 1, as define_inputs.gms at the base year). The 2030 file moved to the baseline's year folder
+  (byte-identical); the supply reads the run's year. 27 base-folder files left.
+- **K257 fixed (5 December 2026):** a region whose reported solve has no cattle member herds (a projected year's first
+  solve: the split columns wait for its duals) is no longer left out of the environmental table; the manure CH4's
+  member factors apply only where the solution has the members' herds (capri_mod/environmental/member_emissions.py).
+  Found as a warning in two 2030 tests (IT200000, ES410000); runs of several loops were not affected.
+- **K253: the NH3 factors of the base year (5 December 2026):** build_nh3_factors.py takes --year: the base year's
+  from CAPREG's 2017 results (the raw set's res_17<CC>/DATA2 at "Y", kept as capreg/nh3_rows_2017.parquet; the
+  regional totals from CAPREG's "Impact" column, where 2030's dataOut has them in "NITF"); pigs' and poultry's
+  shares 7-59% above 2030's at the median. The 2030 files moved to the baseline's year folder (byte-identical); the
+  ammonia accounts read the run's year. 29 base-folder files left.
+- **K253: the non-EU land owners' elasticities of the base year (5 December 2026):** build_noneu_land_welfare.py takes
+  --year (2017: the 2030 calibration's p_elasLU with PPri Inpe at "BAS"); noneu_land_elas_2030.csv moved to the
+  baseline's year folder (byte-identical); the market's welfare reads the run's year. The file was missing from the
+  K253 classification: its builder reads the raw set and is not in the pipeline's trace.
+- **K253: the non-EU feed demand of the base year (5 December 2026):** build_feed_demand_nonEU.py takes --year: the
+  base year's feed shares at Data_CAL "BAS", the 2030 calibration's p_ElasFeed (choice (b)) weighted with the base
+  year's feed; the files named feed_demand_nonEU_<year>.csv with the companions after the year. The 2030 files moved
+  (byte-identical); the market's feed reads the run's year. 31 base-folder files left.
+- **K253: the feed bulks of the base year (5 December 2026):** build_feed_bulks.py, build_feed_bulk_grof.py and
+  build_feed_byproducts.py take --year: the base year's feed and Arm1 prices from CAPRI's ex-post market solution, the
+  use items from CAPRI's base data (sim_ini_21730 at "BAS": the solution lacks INDM, which made barley's feed share
+  0.91 in a first build), the bulks' GROF at "BAS", the residual feeds from the 2017 bilateral market. The 2030 files
+  moved under the year's name (byte-identical); the market's feed reads the run's year. 34 base-folder files left.
+- **K253: the non-EU market supply functions and land block of the base year (5 December 2026):**
+  build_noneu_market_supply_nq.py takes --year: the base year's supply functions with the 2030 calibration's Hessian on
+  Data_CAL "BAS" (INPE 1), the land block at CAPRI's ex-post market solution (market_base_1717: land and rents at 2017,
+  matching Data_CAL "BAS"), the 2030 calibration's p_bLu and the MNL constants re-fitted there as arm/trim_elas.gms
+  l. 432 (the model's choice: CAPRI's ex-post constants are in no file in hand). The 2030 files moved under the year's
+  name (byte-identical); the market's supply, fixings, feed, land market and welfare read the run's year. 39
+  base-folder files left; noneu_land_elas.csv (build_noneu_land_welfare.py, outside the pipeline) found to hold the
+  2030 calibration's terms too (KNOWN_ISSUES K253).
+- **K253: the non-EU feed energy balance and feed functions of the base year (5 December 2026):**
+  build_feed_energy.py and build_noneu_feed_nq.py take --year: the base year's feed conversion factors fitted at
+  Data_CAL "BAS" (within 5.8e-7 of CAPRI's own pv_feedConv "BAS"; build_feed_energy now checks its fit against CAPRI's
+  stored factors), the feed functions with the 2030 calibration's Hessian on the "BAS" prices, INPE 1 (computed as
+  p_infl ** (year - 2017) in place of the constant 1.019^13). The 2030 files moved under the year's name (content
+  identical; noneu_feed_totals_2030.csv re-sorted by the renamed codes); the market's feed and welfare read the run's
+  year. 43 base-folder files left.
+- **K253: sugar processing, the processing yields and the EU market supply functions of the base year (5 December
+  2026):** build_sugar_processing.py, build_processing_yields.py and build_eu_market_supply_nq.py take --year: the
+  first two at sim_ini_21730's DATA "BAS" (CAPRI's ex-post market solution has no GROF of sugar beet, olives and paddy
+  rice), the EU market supply functions with the 2030 calibration's Hessian (choice (b)) on the producer prices and
+  production at Data_CAL "BAS", INPE 1. The 2030 files moved to the baseline's year folder under the year's name
+  (byte-identical; eu_market_supply_base_2030.csv re-sorted by the renamed codes, content identical); the market's
+  supply, fixings and sugar block and the bridge's processing yields read the run's year. 48 base-folder files left.
+- **K253: the processing demand functions of the base year (5 December 2026):** build_processing_nq.py --year 2017
+  writes processing_nq_hessian_2017.csv and processing_nq_base_2017.csv: the Hessian of CAPRI's 2030 calibration (the
+  project lead's choice (b)), the Armington prices, processing and use at Data_CAL "BAS" (the ex-post point), P_INPE
+  at the base year (DATA "BAS" x p_infl**0: 1). The 2030 files moved to the baseline's year folder under the year's
+  name (byte-identical); the market's processing and welfare read the run's year. 59 base-folder files left. The
+  non-EU feed demand builder's three outputs rewritten in its own row order (content unchanged).
 - **Runs added to the published results stores without downloading them (4 December 2026; the project lead: "is not
   there a way to update without downloading?"):** tools/run/copy_store_runs.py --sparse copies runs into a store of which
   only the runs table, the other tables' Delta logs and RUNS.csv are at hand (an append writes new Parquet files and a

@@ -48,13 +48,13 @@ _FILE_CATEGORY = {
     "base_areas.csv": "supply", "yields.csv": "supply", "animal_numbers.csv": "supply",
     "cap_premium_activity.csv": "supply", "producer_prices_regional.csv": "supply",
     "livestock_output_coef.csv": "supply", "nutrients_regional.csv": "supply",
-    "livestock_revenue_coef.csv": "supply", "livestock_product_value_coef.csv": "supply", "livestock_product_value_by_market_coef.csv": "supply", "livestock_output_by_product_coef.csv": "supply", "livestock_output_by_product_coef_{SIMY}.csv": "supply", "dairy_intensity.csv": "supply", "cattle_intensity.csv": "supply", "genetics_effects.csv": "abatement/mitigation", "lownfeed_effects.csv": "abatement/mitigation", "supplement_effects.csv": "abatement/mitigation", "supplement_effects_members.csv": "abatement/mitigation", "lownfeed_effects_members.csv": "abatement/mitigation", "genetics_effects_members.csv": "abatement/mitigation", "feed_byproducts.csv": "market", "sugar_processing.csv": "market", "processing_yields.csv": "market", "market_prod_grof_{SIMY}.csv": "market", "bilateral_flows_{BY}.csv": "market", "bilateral_flows_{SIMY}.csv": "market", "bilateral_regions_{BY}.csv": "market", "bilateral_regions_{SIMY}.csv": "market", "bilateral_trq_{BY}.csv": "market", "bilateral_trq_{SIMY}.csv": "market", "armington_rho.csv": "market", "world_market_baseline.csv": "market", "world_market_baseline_products.csv": "market", "histosol.csv": "environment", "plant_protection_cost.csv": "supply", "techn_mix_{SIMY}.csv": "supply", "pesticide_par_{SIMY}.csv": "supply", "pesticide_margins_{SIMY}.csv": "supply", "price_transmission_{SIMY}.csv": "supply", "plant_protection_capri_step_{SIMY}.csv": "supply", "input_coefs_{SIMY}.csv": "supply", "crop_inputs_{SIMY}.csv": "supply", "necr_{SIMY}.csv": "supply", "pmp_capri_{SIMY}_mix.csv": "supply", "cover_crops.csv": "supply", "winter_cover_share.csv": "supply", "livestock_cost_coef.csv": "supply", "livestock_input_cost.csv": "supply", "livestock_input_cost_{SIMY}.csv": "supply", "livestock_output_value_coef.csv": "supply", "livestock_premium_coef.csv": "supply", "capri_level_ratio.csv": "supply", "livestock_units.csv": "supply", "land_rents_{BY}.csv": "supply", "land_rents_{SIMY}.csv": "supply", "labour_coef.csv": "supply", "set_aside_split.csv": "supply",
+    "livestock_revenue_coef.csv": "supply", "livestock_product_value_coef.csv": "supply", "livestock_product_value_by_market_coef.csv": "supply", "livestock_output_by_product_coef.csv": "supply", "livestock_output_by_product_coef_{SIMY}.csv": "supply", "dairy_intensity.csv": "supply", "cattle_intensity.csv": "supply", "genetics_effects.csv": "abatement/mitigation", "lownfeed_effects.csv": "abatement/mitigation", "supplement_effects.csv": "abatement/mitigation", "supplement_effects_members.csv": "abatement/mitigation", "lownfeed_effects_members.csv": "abatement/mitigation", "genetics_effects_members.csv": "abatement/mitigation", "feed_byproducts.csv": "market", "sugar_processing_{SIMY}.csv": "market", "processing_yields_{SIMY}.csv": "market", "market_prod_grof_{SIMY}.csv": "market", "bilateral_flows_{BY}.csv": "market", "bilateral_flows_{SIMY}.csv": "market", "bilateral_regions_{BY}.csv": "market", "bilateral_regions_{SIMY}.csv": "market", "bilateral_trq_{BY}.csv": "market", "bilateral_trq_{SIMY}.csv": "market", "armington_rho.csv": "market", "world_market_baseline.csv": "market", "world_market_baseline_products.csv": "market", "histosol.csv": "environment", "plant_protection_cost_{SIMY}.csv": "supply", "techn_mix_{SIMY}.csv": "supply", "pesticide_par_{SIMY}.csv": "supply", "pesticide_margins_{SIMY}.csv": "supply", "price_transmission_{SIMY}.csv": "supply", "plant_protection_capri_step_{SIMY}.csv": "supply", "input_coefs_{SIMY}.csv": "supply", "crop_inputs_{SIMY}.csv": "supply", "necr_{SIMY}.csv": "supply", "pmp_capri_{SIMY}_mix.csv": "supply", "cover_crops.csv": "supply", "winter_cover_share.csv": "supply", "livestock_cost_coef.csv": "supply", "livestock_input_cost.csv": "supply", "livestock_input_cost_{SIMY}.csv": "supply", "livestock_output_value_coef.csv": "supply", "livestock_premium_coef.csv": "supply", "capri_level_ratio.csv": "supply", "livestock_units.csv": "supply", "land_rents_{BY}.csv": "supply", "land_rents_{SIMY}.csv": "supply", "labour_coef.csv": "supply", "set_aside_split.csv": "supply",
     "livestock_feed_coef.csv": "feed",
     "eu_cake_feed_bas.csv": "market",
-    "biofuel_feedstock_{BY}.csv": "market", "biofuel_use_share_{BY}.csv": "market", "biofuel_market_{BY}.csv": "market", "biofuel_feedstock_{SIMY}.csv": "market", "biofuel_use_share_{SIMY}.csv": "market", "biofuel_market_{SIMY}.csv": "market", "crushing_parameters_{BY}.csv": "market", "crushing_parameters_{SIMY}.csv": "market", "feed_bulks_eu.csv": "market", "feed_bulks_eu_share.csv": "market", "dairy_processing.csv": "market",
-    "dairy_hessian.csv": "market", "dairy_eu_balance.csv": "market", "dairy_eu_demand_elas.csv": "market", "dairy_world_processing.csv": "market", "dairy_world_hessian.csv": "market", "dairy_world_demand_elas.csv": "market", "dairy_world_baseline.csv": "market",
-    "feed_demand_nonEU.csv": "market", "feed_demand_nonEU_elasticities.csv": "market",
-    "feed_demand_nonEU_capri_regions.csv": "market",
+    "biofuel_feedstock_{BY}.csv": "market", "biofuel_use_share_{BY}.csv": "market", "biofuel_market_{BY}.csv": "market", "biofuel_feedstock_{SIMY}.csv": "market", "biofuel_use_share_{SIMY}.csv": "market", "biofuel_market_{SIMY}.csv": "market", "crushing_parameters_{BY}.csv": "market", "crushing_parameters_{SIMY}.csv": "market", "feed_bulks_eu.csv": "market", "feed_bulks_eu_share.csv": "market", "dairy_processing_{SIMY}.csv": "market",
+    "dairy_hessian_{SIMY}.csv": "market", "dairy_eu_balance_{SIMY}.csv": "market", "dairy_eu_demand_elas_{SIMY}.csv": "market", "dairy_world_processing_{SIMY}.csv": "market", "dairy_world_hessian_{SIMY}.csv": "market", "dairy_world_demand_elas_{SIMY}.csv": "market", "dairy_world_baseline.csv": "market",
+    "feed_demand_nonEU_{SIMY}.csv": "market", "feed_demand_nonEU_{SIMY}_elasticities.csv": "market",
+    "feed_demand_nonEU_{SIMY}_capri_regions.csv": "market",
     "feed_ration_{BY}.csv": "feed",
     "fodder_balance_{BY}.csv": "feed", "fodder_balance_{BY}_use.csv": "feed",
     # read by supply_module.young_animal_table (capri_mod/data/nested_tables.py)
@@ -66,9 +66,9 @@ _FILE_CATEGORY = {
     "manure_pool_costs.csv": "environment", "manure_pool_centres.csv": "environment",
     "land_market_{BY}.csv": "supply", "land_market_{SIMY}.csv": "supply",
     "land_market_{BY}_regions.csv": "supply", "land_market_{SIMY}_regions.csv": "supply",
-    "nh3_factors_capri.csv": "environment", "nh3_factors_capri_regions.csv": "environment",
+    "nh3_factors_capri_{SIMY}.csv": "environment", "nh3_factors_capri_{SIMY}_regions.csv": "environment",
     "cap_ceilings_{SIMY}.csv": "policy", "premium_scheme_shares_{SIMY}.csv": "policy", "premium_output_shares_{SIMY}.csv": "policy",
-    "n_deposition_regional.csv": "environment",
+    "n_deposition_regional_{SIMY}.csv": "environment",
     "manure_trade_{SIMY}.csv": "environment",
     "manure_housing_losses_{SIMY}.csv": "environment",
     "crop_residue_use_{SIMY}.csv": "environment",
@@ -655,7 +655,7 @@ def load_all_data(data_dir: Optional[Path] = None, validate: bool = False,
         # CAPRI's cattle genomics (envind/breeding.gms; tools/build/build_genetics_effects.py):
         # {region: {(animal, option): Series}}
         # CAPRI's sugar processing per member state (tools/build/build_sugar_processing.py): {ms: row}
-        "sugar_processing": _load_optional_csv(data_dir, "sugar_processing.csv"),
+        "sugar_processing": _load_optional_csv(data_dir, _sim_name("sugar_processing_{SIMY}.csv")),   # the run's year (K253)
         # per unit of the technology parameter (tech_param: ghgTechMYld / ghgTechFEff, scenario settings in
         # CAPRI); "genetics_effects" is filled at the run's settings (capri_mod/policy/endotech.py)
         "genetics_effects_unit": (lambda df: None if df is None else {
@@ -697,14 +697,15 @@ def load_all_data(data_dir: Optional[Path] = None, validate: bool = False,
             _load_optional_csv(data_dir, "winter_cover_share.csv")),
         # CAPRI's plant-protection, other-input, fertiliser and fuel costs per ha by region and crop, and the
         # animals' other inputs as a share of their input cost (tools/build/build_plant_protection_cost.py): what
-        # the pesticide and organic instruments shock
+        # the pesticide and organic instruments shock; the run's year (K253: the yield-dependent parts carry CAPRI's yield
+        # growth since 2017, 1 at the base year)
         "plant_protection_cost": (lambda df: {r: g.set_index("activity")[[c for c in (
                                                   "plap_eur_ha", "inpo_eur_ha", "fert_eur_ha", "eful_eur_ha",
                                                   "eful_inpo_eur_ha", "yd_rest_eur_ha", "yd_plap_eur_ha",
                                                   "yd_inpo_eur_ha", "yield_growth", "inpo_toin_share")
                                                   if c in g.columns]]
                                               for r, g in df.reset_index().groupby("region")} if df is not None else None)(
-            _load_optional_csv(data_dir, "plant_protection_cost.csv")),
+            _load_optional_csv(data_dir, _sim_name("plant_protection_cost_{SIMY}.csv"))),
         # CAPRI's crop technologies T1/T2 (docs/dev/CROP_TECHNOLOGY_MIX_COLUMNS.md): per region and crop with both, the
         # T1 - T2 differences (tools/build/build_techn_mix_2030.py) and CAPRI's 2030 technology block in the mix
         # columns' variables (build_pmp_capri_2030.py): {region: DataFrame by activity}
@@ -820,8 +821,8 @@ def load_all_data(data_dir: Optional[Path] = None, validate: bool = False,
         # CAPRI's own baseline N surplus per ha (2030 reference) - the input to
         # its tiered nitrogen target (pol_input/greendeal/surptot.gms)
         "capri_baseline_surplus": _load_optional_csv(data_dir, _sim_name("capri_baseline_surplus_{SIMY}.csv")),
-        # atmospheric N deposition per region, CAPRI 2030 reference (EMEP-based)
-        "n_deposition_regional": _load_optional_csv(data_dir, "n_deposition_regional.csv"),
+        # atmospheric N deposition per region, CAPRI's (EMEP-based) of the run's year (K253)
+        "n_deposition_regional": _load_optional_csv(data_dir, _sim_name("n_deposition_regional_{SIMY}.csv")),
         # manure N trade between regions, CAPRI 2030 reference (MTRADE/EXCRET)
         "manure_trade": _load_optional_csv(data_dir, _sim_name("manure_trade_{SIMY}.csv")),
         # manure N lost in housing and storage per kg excreted, by region and animal, CAPRI 2030 reference

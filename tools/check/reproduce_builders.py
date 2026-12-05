@@ -104,10 +104,12 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_manure_trade_base", [], [REF]),
     ("build_manure_trade_base", ["--year", "2017"], []),
     ("build_nh3_factors", [], [EXPORTS / "res_2_1730greendeal_refdefaulta.zip"]),
+    ("build_nh3_factors", ["--year", "2017"], []),   # the base year's, from its kept extract of CAPREG's 2017 results (K253)
     ("build_overfert_factors", [str(SOURCES / "fert/multfact_1730.txt")], [SOURCES / "fert/multfact_1730.txt"]),
     # the base year's own (KNOWN_ISSUES K252: CAPRI's ex-post mode, fertDistPriorYear "bas")
     ("build_overfert_factors", [str(SOURCES / "fert/multfact_1730.txt"), "--year", "BAS"], [SOURCES / "fert/multfact_1730.txt"]),
     ("build_plant_protection_cost", [], [D17]),
+    ("build_plant_protection_cost", ["--year", "2017"], [D17]),   # the base year's: yield growth 1 (K253)
     # the ammonia chain in dependency order (K88 census, 28 October 2026): CAPRI's ammonia input tables first, the cost
     # curves and technologies (whose intermediate the N loss cascade reads), the cascade (read by the fertiliser side
     # effects and the AD option), the AD option (read by the technology model), the technology model
@@ -215,18 +217,27 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
                                    "--elas", str(EXPORTS / "elas_2_1730defaulta.csv")],
      [EXPORTS / "markmarket_greendeal_1730et_base_1717.txt", EXPORTS / "elas_2_1730defaulta.csv"]),
     ("build_dairy_processing", [], []),
+    ("build_dairy_processing", ["--year", "2017"], []),   # the ex-post point (K253)
     ("build_dairy_world_blocks", [], []),
+    ("build_dairy_world_blocks", ["--year", "2017"], []),   # the ex-post point (K253)
     ("build_dairy_world_markets", [], []),
     ("build_enteric_feed_factors", [str(GAMS), str(D17)], [GAMS, D17]),
     ("build_eu_ms_balance", [], []),
     ("build_eu_ms_balance", ["--year", "2017"], []),
     ("build_feed_bulks", [], []),
+    ("build_feed_bulks", ["--year", "2017"], [EXPORTS / "market_base_1717.txt",                 # the ex-post point (K253)
+                                              REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"]),
     ("build_feed_bulk_grof", [], [REFERENCE]),
+    ("build_feed_bulk_grof", ["--year", "2017"], [REFERENCE]),                                 # the ex-post point (K253)
     ("build_feed_byproducts", [], []),
+    ("build_feed_byproducts", ["--year", "2017"], []),                                         # the ex-post point (K253)
     ("build_world_prices", [], [EXPORTS / "fao_agg_17_datamarket.txt", D17]),
     ("build_eu_cake_feed", [], [EXPORTS / "fao_agg_17_datamarket.txt"]),
     ("build_feed_energy", [], [EXPORTS / "data_market_1730defaulta.csv"]),
+    ("build_feed_energy", ["--year", "2017"], [EXPORTS / "data_market_1730defaulta.csv"]),   # the ex-post point (K253)
     ("build_noneu_feed_nq", [], [EXPORTS / "data_market_1730defaulta.csv", EXPORTS / "elas_2_1730defaulta.csv"]),
+    ("build_noneu_feed_nq", ["--year", "2017"], [EXPORTS / "data_market_1730defaulta.csv",       # the ex-post point (K253)
+                                                 EXPORTS / "elas_2_1730defaulta.csv"]),
     ("build_greendeal_targets", ["--gams", str(GAMS), "--gdxlib", str(SOURCES / "gdxlib")], [GAMS / "pol_input" / "greendeal"]),
     ("build_greendeal_batch_targets", [], [SOURCES / "gui" / "batchfiles" / "greendeal_scen2.txt",
                                            SOURCES / "gui" / "capri_gui_definition.xml",
@@ -259,6 +270,8 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_captrd_dat", [], [SOURCES / "dat/baseline/ageline/ageline.parquet"]),
     ("build_captrd_estimation_params", [], []),   # from its kept extract (--parquet DIR / --download: the raw)
     ("build_feed_demand_nonEU", [], [EXPORTS / "elas_2_1730defaulta.csv", EXPORTS / "data_market_1730defaulta.csv"]),
+    ("build_feed_demand_nonEU", ["--year", "2017"], [EXPORTS / "elas_2_1730defaulta.csv",       # the ex-post point (K253)
+                                                     EXPORTS / "data_market_1730defaulta.csv"]),
     ("build_fert_dist_priors", [], []),
     ("build_fert_dist_priors", ["--year", "2017"], []),
     ("build_fert_options_jul15", [], []),
@@ -284,17 +297,24 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_p_balance", [], []),
     ("build_p_balance", ["--year", "2017"], []),
     ("build_processing_nq", [], [EXPORTS / "elas_2_1730defaulta.csv", EXPORTS / "markmarket_greendeal_1730et_base_1717.txt"]),
+    ("build_processing_nq", ["--year", "2017"], [EXPORTS / "elas_2_1730defaulta.csv"]),   # the ex-post point (K253)
     ("build_welfare_base", [], [EXPORTS / "elas_2_1730defaulta.csv", EXPORTS / "data_market_1730defaulta.csv",
                                  EXPORTS / "markmarket_greendeal_1730et_base_1717.txt"]),
     ("build_welfare_base", ["--year", "2017"], [EXPORTS / "elas_2_1730defaulta.csv", EXPORTS / "data_market_1730defaulta.csv",
                                                  EXPORTS / "market_base_1717.txt"]),
     ("build_eu_market_supply_nq", [], [EXPORTS / "elas_2_1730defaulta.csv", EXPORTS / "data_market_1730defaulta.csv",
                                        EXPORTS / "markmarket_greendeal_1730et_base_1717.txt"]),
+    ("build_eu_market_supply_nq", ["--year", "2017"], [EXPORTS / "elas_2_1730defaulta.csv",      # the ex-post point (K253)
+                                                       EXPORTS / "data_market_1730defaulta.csv", EXPORTS / "market_base_1717.txt"]),
     ("build_noneu_market_supply_nq", [], [EXPORTS / "elas_2_1730defaulta.csv", EXPORTS / "data_market_1730defaulta.csv",
                                           EXPORTS / "markmarket_greendeal_1730et_base_1717.txt"]),
+    ("build_noneu_market_supply_nq", ["--year", "2017"], [EXPORTS / "elas_2_1730defaulta.csv",   # the ex-post point (K253)
+                                                          EXPORTS / "data_market_1730defaulta.csv",
+                                                          EXPORTS / "market_base_1717.txt"]),
     ("build_processing_seeds", [], []),
     ("build_processing_seeds", ["--year", "2017"], []),   # the ex-post point (K253)
     ("build_processing_yields", [], [EXPORTS / "markmarket_greendeal_1730et_base_1717.txt"]),
+    ("build_processing_yields", ["--year", "2017"], [REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"]),   # K253
     # CAPRI's marketed over gross production at the 2030 calibration point (CAPRI's market calibration, grofNEprod), from sim_ini_21730's DATA
     ("build_market_prod_grof_2030", [], [REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"]),
     ("build_market_prod_grof_2030", ["--year", "2017"], [REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"]),
@@ -303,6 +323,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
                               REFERENCE / "simini" / "simini_21730" / "p_shFstInSecMrk.csv.gz",
                               REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"]),
     ("build_sugar_processing", [], []),
+    ("build_sugar_processing", ["--year", "2017"], [REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"]),   # K253
     ("build_supply_elas_nonEU", [], []),
     ("build_supply_elas_nonEU", ["--year", "2030"], []),
     ("build_use_components", [], []),

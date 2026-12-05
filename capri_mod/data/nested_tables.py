@@ -7,8 +7,8 @@ last digit: written with repr, read with float). A missing file raises FileNotFo
 
     manure pools      manure_pool_centres.csv (pool, region); manure_pool_costs.csv (from, to, km, eur_per_t_n)
                       -> {"centre": {pool: region}, "pairs": {"A|B": {"km", "eur_per_t_n"}}}
-    NH3 factors       nh3_factors_capri.csv (region, animal, manure_share);
-                      nh3_factors_capri_regions.csv (region, mineral_share, source, capri_nh3_total_ktN)
+    NH3 factors       nh3_factors_capri_<year>.csv (region, animal, manure_share);
+                      nh3_factors_capri_<year>_regions.csv (region, mineral_share, source, capri_nh3_total_ktN)
                       -> {region: {"manure_share": {animal: v}, "mineral_share", "source", "capri_nh3_total_ktN"}}
     feed rations      feed_ration_2017.csv (region, animal, block, feed, nutrient, value): a block keyed by feed
                       (ration, price, capri_slope, capri_slope_2030: nutrient empty), by nutrient (req: feed empty) or
@@ -19,9 +19,9 @@ last digit: written with repr, read with float). A missing file raises FileNotFo
     market balances   dairy_world_baseline.csv, world_market_baseline.csv (region, commodity, item, value);
                       world_market_baseline_products.csv (product, capri_product)
                       -> {"REGION|COMM": {item: v}}; {product: [CAPRI products]}
-    non-EU feed       feed_demand_nonEU.csv (region, commodity, feed_share);
-                      feed_demand_nonEU_elasticities.csv (region, commodity, price_of, elasticity);
-                      feed_demand_nonEU_capri_regions.csv (region, commodity, capri_region)
+    non-EU feed       feed_demand_nonEU_<year>.csv (region, commodity, feed_share);
+                      feed_demand_nonEU_<year>_elasticities.csv (region, commodity, price_of, elasticity);
+                      feed_demand_nonEU_<year>_capri_regions.csv (region, commodity, capri_region)
                       -> {"REGION|COMM": {"feed_share", "elasticities": {price_of: v}, "capri_regions": [...]}}
     young animals     young_animals_2017.csv, young_animals_by_sex_2017.csv (region, category, base_net_export,
                       value_eur_head) with <name>_coef.csv (region, category, side, activity, coefficient), side
@@ -106,7 +106,7 @@ NH3_REGIONS = ["region", "mineral_share", "source", "capri_nh3_total_ktN"]
 
 
 def write_nh3_factors(path: Path, regions: dict) -> None:
-    """path: .../nh3_factors_capri.csv; the regional values go to nh3_factors_capri_regions.csv."""
+    """path: .../nh3_factors_capri_<year>.csv; the regional values go to nh3_factors_capri_<year>_regions.csv."""
     _write(path, NH3_SHARES, ([r, a, _num(v)] for r, rec in regions.items() for a, v in rec["manure_share"].items()))
     _write(_sibling(path, "_regions"), NH3_REGIONS,
            ([r, _num(rec["mineral_share"]), rec["source"], _num(rec["capri_nh3_total_ktN"])]
@@ -223,7 +223,8 @@ FEED_REGIONS = ["region", "commodity", "capri_region"]
 
 
 def write_feed_demand(path: Path, parameters: dict) -> None:
-    """path: .../feed_demand_nonEU.csv, with feed_demand_nonEU_elasticities.csv and feed_demand_nonEU_capri_regions.csv."""
+    """path: .../feed_demand_nonEU_<year>.csv, with feed_demand_nonEU_<year>_elasticities.csv and
+    feed_demand_nonEU_<year>_capri_regions.csv (the siblings after the year, as land_market_2030_regions.csv)."""
     _write(path, FEED_SHARE, ([*_split(k), _num(v["feed_share"])] for k, v in parameters.items()))
     _write(_sibling(path, "_elasticities"), FEED_ELAS,
            ([*_split(k), p, _num(e)] for k, v in parameters.items() for p, e in v["elasticities"].items()))

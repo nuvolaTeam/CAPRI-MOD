@@ -96,12 +96,12 @@ def test_norway_market_data_are_capris_no000000():
     assert (tq.importer == "NO000000").sum() == 5
     gl = pd.read_csv(_mkt("gl_demand_regions_2030.csv"))
     assert gl.loc[gl.rms == "NO000000", "model_region"].tolist() == ["NO000000"]
-    assert "NO000000" in set(pd.read_csv(MKT / "processing_nq_base.csv").query("rms == 'NO000000'").model_region)
-    assert "NO000000" not in set(pd.read_csv(MKT / "dairy_processing.csv").ms)
-    wp = pd.read_csv(MKT / "dairy_world_processing.csv")
+    assert "NO000000" in set(pd.read_csv(_mkt("processing_nq_base_2030.csv")).query("rms == 'NO000000'").model_region)
+    assert "NO000000" not in set(pd.read_csv(_mkt("dairy_processing_2030.csv")).ms)
+    wp = pd.read_csv(_mkt("dairy_world_processing_2030.csv"))
     assert set(wp.loc[wp.rms == "NO000000", "trade_region"]) == {"NO000000"}
     from capri_mod.data.nested_tables import read_feed_demand
-    fd = read_feed_demand(MKT / "feed_demand_nonEU.csv")
+    fd = read_feed_demand(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "feed_demand_nonEU_2030.csv")
     assert not any(k.startswith("NO000000|") for k in fd)
     for se in (pd.read_csv(MKT / "supply_elas_region_2017.csv"),    # a base-year run's, and a 2030 run's (K255)
                pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "supply_elas_region_2030.csv")):
@@ -227,7 +227,7 @@ def test_norway_raw_milk_responds_inside_the_market(data):
         mm.par.supply_hessian = None
 
 def test_norway_feed_and_dairy_follow_its_supply_models(data):
-    """Norway's feed bulks (feed_bulks_noneu.csv, CAPRI NO000000 FEED and ARM1P) give its feed use at base, and the feed
+    """Norway's feed bulks (feed_bulks_noneu_<year>.csv, CAPRI NO000000 FEED and ARM1P) give its feed use at base, and the feed
     share of its use is CAPRI's (FEED over HCON + FEED + PROC + BIOF + INDM + LOSM); its dairy block takes its raw
     milk from its supply models: less milk raises Norway's raw milk price."""
     from capri_mod.market.market_module import MarketModule

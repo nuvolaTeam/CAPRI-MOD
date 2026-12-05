@@ -25,7 +25,7 @@ def test_the_parts_rebuild_capris_simulation_data():
     """fertned's statements on the stored arguments give CAPRI's simulation DATA(crop, NITF) and DATA(crop, MANN) of
     the K191 rebuild (DE21 soft wheat and intensive grassland)."""
     n = pd.read_csv(ENV + "capri_crop_n_coefs_2030.csv", float_precision="round_trip").set_index(["capri_region", "crop"])
-    dep = pd.read_csv(npk.__file__.rsplit("/capri_mod/", 1)[0] + "/capri_data/2017/environment/n_deposition_regional.csv"
+    dep = pd.read_csv(npk.__file__.rsplit("/capri_mod/", 1)[0] + "/capri_data/baselines/capri_greendeal_ref/1730/environment/n_deposition_regional_2030.csv"
                       ).set_index("region").deposition_kg_n_per_ha
     for crop in ("SWHE", "GRAI", "RAPE"):
         a, b = FN.fertned_at_yields(*_parts("DE210000", crop, "NITF"), 1.0, 1.0, AtmDep=float(dep["DE210000"]))

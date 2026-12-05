@@ -108,8 +108,11 @@ UNTRACED = {
     "capri_data/baselines/capri_greendeal_ref/1730/environment/luc_priors_2030.csv": ("build_luc_priors_2030", "CAPRI"),
     # CAPRI's 2030 PMP terms and levels of its cattle activities, from the raw set (DEP-9's G1, 1 December 2026)
     "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030_cattle_members.csv": ("build_cattle_member_pmp_2030", "CAPRI"),
+    # CAPREG's 2017 results for the base year's NH3 factors (KNOWN_ISSUES K253), from the raw set
+    "capri_data/sources/raw/capri/results/capreg/nh3_rows_2017.parquet": ("build_nh3_factors", "CAPRI"),
     # CAPRI's land-use elasticities and its Green Deal step's land owners' surplus, from the raw set (register DEP-43)
-    "capri_data/2017/market/noneu_land_elas.csv": ("build_noneu_land_welfare", "CAPRI"),
+    "capri_data/baselines/capri_greendeal_ref/1730/market/noneu_land_elas_2030.csv": ("build_noneu_land_welfare", "CAPRI"),
+    "capri_data/2017/market/noneu_land_elas_2017.csv": ("build_noneu_land_welfare", "CAPRI"),
     "capri_data/2017/market/noneu_supply_order.csv": ("build_noneu_land_welfare", "CAPRI"),
     "capri_data/validation/greendeal_2030/noneu_landuse_welfare.csv": ("build_noneu_land_welfare", "CAPRI"),
     "capri_data/validation/greendeal_2030/noneu_profitagr.csv": ("build_noneu_land_welfare", "CAPRI"),

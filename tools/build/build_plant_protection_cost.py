@@ -42,11 +42,17 @@ activities as in tools/build/build_capri_base.py (CROP_MAP), weighted by CAPRI's
 Source: CAPRI 2017 results res_17<MS>.txt (PLAP, INPO, FERT, EFUL, TOIN, LEVL, YILD and the IY inputs per activity;
 their UVAG); CAPRI's 2030 reference yields (res_2_1730greendeal_refdefaulta, --dump-2030, extracted to
 capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/yild_2030_ref.parquet).
-Output: capri_data/2017/supply/plant_protection_cost.csv
+Output: plant_protection_cost_<year>.csv in the year's supply folder
     (region, activity, plap_eur_ha, inpo_eur_ha, fert_eur_ha, eful_eur_ha, eful_inpo_eur_ha, inpo_toin_share,
      capri_region)
 
-    python tools/build/build_plant_protection_cost.py [--dump-dir capri_sources/capreg] [--out FILE]
+    python tools/build/build_plant_protection_cost.py [--year 2030 | 2017] [--dump-dir capri_sources/capreg] [--out FILE]
+
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, G the yield growth 2017 -> 2030, to the baseline's
+year folder (capri_data/baselines/capri_greendeal_ref/1730/supply/plant_protection_cost_2030.csv;
+capri_data/2017/supply/plant_protection_cost.csv until 5 December 2026); 2017, the base year, G = 1, as CAPRI's
+define_inputs.gms sets p_yieldGrowth at %BAS% = %SIM% (l. 56-60), to capri_data/2017/supply/plant_protection_cost_2017.csv:
+the same costs, the yd columns without the growth factor and yield_growth 1.
 """
 from __future__ import annotations
 import argparse, csv, glob, importlib.util, re
@@ -111,10 +117,17 @@ def _load(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dump-dir", type=Path, default=SOURCES / "capreg")
-    ap.add_argument("--out", type=Path, default=ROOT / "capri_data" / "2017" / "supply" / "plant_protection_cost.csv")
+    ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--dump-2030", type=Path, default=EXPORTS / "res_2_1730greendeal_refdefaulta.zip")
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
     a = ap.parse_args()
-    y30 = yields_2030(a.dump_2030)
+    sys.path.insert(0, str(ROOT))
+    from capri_mod.data.inputs import year_dir
+    if a.out is None:
+        a.out = year_dir(ROOT / "capri_data", a.year) / "supply" / f"plant_protection_cost_{a.year}.csv"
+    # the yield growth G of define_inputs.gms: CAPRI's 2030 reference yield over its 2017 yield; 1 at the base year
+    # (l. 56-60: p_yieldGrowth = 1 where %BAS% = %SIM%)
+    y30 = yields_2030(a.dump_2030) if a.year == 2030 else None
     v = defaultdict(dict)            # region -> {(act, item): value}
     for f in glob.glob(str(a.dump_dir / "res_17*.txt")):
         for line in open(f, errors="ignore"):
@@ -154,7 +167,7 @@ def main():
             # x yield growth G = CAPRI's 2030 reference yield / 2017 yield: the cost's derivative in the yield ratio
             # against the 2030 reference (before TF_I)
             y = d.get((act, "YILD"))
-            g = y30.get((src, act), 0.0) / y if y else 0.0
+            g = ((y30.get((src, act), 0.0) / y if y else 0.0) if y30 is not None else (1.0 if y else 0.0))
             # define_inputs.gms bounds the yield growth to 0.5-1.5 (l. 101-102): an activity at a bound does not move
             # with the yield (its derivative is 0; REGISTERED: the asymmetric move off the bound is not held)
             g_in = 0.5 < g < 1.5

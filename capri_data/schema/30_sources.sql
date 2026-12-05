@@ -1656,6 +1656,18 @@ COMMENT ON TABLE src_dairy_dataout_2030 IS 'CAPRI''s dairy market items (PROD, P
 INSERT INTO value_units VALUES
   ('src_dairy_dataout_2030', 'value', NULL, 'open', 'dairy_dataout_2030.value: unit to be established');
 
+-- file: capri_data/sources/raw/capri/results/market_base_1717/dairy_dataout_2017.parquet
+CREATE TABLE src_dairy_dataout_2017 (
+    region VARCHAR NOT NULL,
+    "item" VARCHAR NOT NULL,
+    product VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, "item", product)
+);
+COMMENT ON TABLE src_dairy_dataout_2017 IS 'CAPRI''s dairy market items (PROD, PROC, GROF, HCOM, PPRI, FATS, PROT, ...) per member state and ''EU'' and dairy product, from market_base_1717 dataOut (CAPRI''s ex-post market solution at Data_CAL BAS), 2017 (tools/build/build_dairy_processing.py --year 2017; KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('src_dairy_dataout_2017', 'value', NULL, 'open', 'dairy_dataout_2017.value: unit to be established');
+
 -- file: capri_data/sources/raw/capri/results/elas_2_1730defaulta/supply_elas_2030.parquet
 CREATE TABLE src_supply_elas_2030 (
     region VARCHAR NOT NULL,
@@ -1693,6 +1705,18 @@ COMMENT ON TABLE src_dairy_world_dataout_2030 IS 'CAPRI''s dairy market items (P
 INSERT INTO value_units VALUES
   ('src_dairy_world_dataout_2030', 'value', NULL, 'open', 'dairy_world_dataout_2030.value: unit to be established');
 
+-- file: capri_data/sources/raw/capri/results/market_base_1717/dairy_world_dataout_2017.parquet
+CREATE TABLE src_dairy_world_dataout_2017 (
+    region VARCHAR NOT NULL,
+    "item" VARCHAR NOT NULL,
+    product VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, "item", product)
+);
+COMMENT ON TABLE src_dairy_world_dataout_2017 IS 'CAPRI''s dairy market items of the non-EU market regions, from market_base_1717 dataOut (CAPRI''s ex-post market solution at Data_CAL BAS), 2017 (tools/build/build_dairy_world_blocks.py --year 2017; KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('src_dairy_world_dataout_2017', 'value', NULL, 'open', 'dairy_world_dataout_2017.value: unit to be established');
+
 -- file: capri_data/sources/raw/capri/results/elas_2_1730defaulta/dairy_world_elasticities_2030.parquet
 CREATE TABLE src_dairy_world_elasticities_2030 (
     param VARCHAR NOT NULL,
@@ -1718,6 +1742,30 @@ COMMENT ON TABLE src_feed_bulks_dataout_2030 IS 'CAPRI''s FEED per EU member sta
 INSERT INTO value_units VALUES
   ('src_feed_bulks_dataout_2030', 'value', NULL, 'open', 'feed_bulks_dataout_2030.value: unit to be established');
 
+-- file: capri_data/sources/raw/capri/results/market_base_1717/feed_bulks_dataout_2017.parquet
+CREATE TABLE src_feed_bulks_dataout_2017 (
+    region VARCHAR NOT NULL,
+    "item" VARCHAR NOT NULL,
+    product VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, "item", product)
+);
+COMMENT ON TABLE src_feed_bulks_dataout_2017 IS 'CAPRI''s FEED per EU member state and supply-model country outside the EU and product and ARM1P of the EU trade blocks and those countries at 2017, from CAPRI''s ex-post market solution market_base_1717 (tools/build/build_feed_bulks.py --year 2017; KNOWN_ISSUES K253)';
+INSERT INTO value_units VALUES
+  ('src_feed_bulks_dataout_2017', 'value', NULL, 'open', 'feed_bulks_dataout_2017.value: unit to be established');
+
+-- file: capri_data/sources/raw/capri/results/sim_ini_21730/feed_use_bas.parquet
+CREATE TABLE src_feed_use_bas_2017 (
+    region VARCHAR NOT NULL,
+    "item" VARCHAR NOT NULL,
+    product VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, "item", product)
+);
+COMMENT ON TABLE src_feed_use_bas_2017 IS 'CAPRI''s base data''s use items (HCOM, FEDM, INDM, BIOF, LOSM, PRCM) per EU member state and supply-model country outside the EU and product, sim_ini_21730''s DATA at BAS, for the base year''s feed shares of use (tools/build/build_feed_bulks.py --year 2017; KNOWN_ISSUES K253)';
+INSERT INTO value_units VALUES
+  ('src_feed_use_bas_2017', 'value', NULL, 'open', 'feed_use_bas.value: unit to be established');
+
 -- file: capri_data/sources/raw/capri/results/elas_2_1730defaulta/feed_demand_nonEU_elas_2030.parquet
 CREATE TABLE src_feed_demand_noneu_elas_2030 (
     rms VARCHAR NOT NULL,
@@ -1742,6 +1790,18 @@ COMMENT ON TABLE src_feed_demand_noneu_use_2030 IS 'CAPRI''s uses HCON, FEED, PR
 INSERT INTO value_units VALUES
   ('src_feed_demand_noneu_use_2030', 'value', NULL, 'open', 'feed_demand_nonEU_use_2030.value: unit to be established');
 
+-- file: capri_data/sources/raw/capri/results/data_market_1730defaulta/feed_demand_nonEU_use_2017.parquet
+CREATE TABLE src_feed_demand_noneu_use_2017 (
+    rms VARCHAR NOT NULL,
+    "item" VARCHAR NOT NULL,
+    product VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (rms, "item", product)
+);
+COMMENT ON TABLE src_feed_demand_noneu_use_2017 IS 'CAPRI''s uses HCON, FEED, PROC, BIOF per market region and product at the base year''s point, Data_CAL BAS of data_market_1730defaulta (tools/build/build_feed_demand_nonEU.py --year 2017; KNOWN_ISSUES K253)';
+INSERT INTO value_units VALUES
+  ('src_feed_demand_noneu_use_2017', 'value', NULL, 'open', 'feed_demand_nonEU_use_2017.value: unit to be established');
+
 -- file: capri_data/sources/raw/capri/results/markmarket_greendeal_1730et_base_1717/processing_yields_dataout_2030.parquet
 CREATE TABLE src_processing_yields_dataout_2030 (
     ms VARCHAR NOT NULL,
@@ -1754,6 +1814,18 @@ COMMENT ON TABLE src_processing_yields_dataout_2030 IS 'CAPRI''s GROF of olives 
 INSERT INTO value_units VALUES
   ('src_processing_yields_dataout_2030', 'value', NULL, 'open', 'processing_yields_dataout_2030.value: unit to be established');
 
+-- file: capri_data/sources/raw/capri/results/sim_ini_21730/processing_yields_bas.parquet
+CREATE TABLE src_processing_yields_dataout_2017 (
+    ms VARCHAR NOT NULL,
+    "item" VARCHAR NOT NULL,
+    product VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (ms, "item", product)
+);
+COMMENT ON TABLE src_processing_yields_dataout_2017 IS 'CAPRI''s base-year olives and paddy harvested and olive oil and milled rice produced per member state (GROF, MAPR) from sim_ini_21730''s DATA at BAS (tools/build/build_processing_yields.py --year 2017; KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('src_processing_yields_dataout_2017', 'value', NULL, 'open', 'processing_yields_bas.value: unit to be established');
+
 -- file: capri_data/sources/raw/capri/results/markmarket_greendeal_1730et_base_1717/sugar_processing_dataout_2030.parquet
 CREATE TABLE src_sugar_processing_dataout_2030 (
     ms VARCHAR NOT NULL,
@@ -1765,6 +1837,18 @@ CREATE TABLE src_sugar_processing_dataout_2030 (
 COMMENT ON TABLE src_sugar_processing_dataout_2030 IS 'CAPRI''s sugar beet GROF and PRCM and white sugar MAPR and PRCY per member state, from markmarket_greendeal_1730et_base_1717 dataOut, 2030 (tools/build/build_sugar_processing.py).';
 INSERT INTO value_units VALUES
   ('src_sugar_processing_dataout_2030', 'value', NULL, 'open', 'sugar_processing_dataout_2030.value: unit to be established');
+
+-- file: capri_data/sources/raw/capri/results/sim_ini_21730/sugar_processing_bas.parquet
+CREATE TABLE src_sugar_processing_dataout_2017 (
+    ms VARCHAR NOT NULL,
+    "item" VARCHAR NOT NULL,
+    product VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (ms, "item", product)
+);
+COMMENT ON TABLE src_sugar_processing_dataout_2017 IS 'CAPRI''s base-year sugar beet harvest and processing and white sugar per member state (GROF, PRCM, MAPR, PRCY of SUGB and SUGA) from sim_ini_21730''s DATA at BAS (tools/build/build_sugar_processing.py --year 2017; KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('src_sugar_processing_dataout_2017', 'value', NULL, 'open', 'sugar_processing_bas.value: unit to be established');
 
 -- file: capri_data/sources/raw/nuts/nuts2013_2016.parquet
 CREATE TABLE src_nuts2013_2016 (
@@ -1895,6 +1979,18 @@ CREATE TABLE src_ms_farm_balance_items (
 COMMENT ON TABLE src_ms_farm_balance_items IS 'CAPRI''s member states'' farm balance of its outputs at "BAS" and "Y" and the unit values of its items at "BAS", sim_ini_21730''s DATA(MS, GROF | SEDF | LOSF, O, BAS | Y) and DATA(MS, UVAG | UVAP | UVAB, IO, BAS) (the reference export), written and read back by tools/build/build_ms_farm_balance.py (ms_farm_balance_2017.csv, ms_farm_balance_2030.csv, ms_unit_values_2017.csv; income I2c)';
 INSERT INTO value_units VALUES
   ('src_ms_farm_balance_items', 'value', NULL, 'open', 'CAPRI DATA(MS, item, product, year): 1000 t (GROF, SEDF, LOSF) or EUR per t (UVAG, UVAP, UVAB); no single unit code');
+
+-- file: capri_data/sources/raw/capri/results/capreg/nh3_rows_2017.parquet
+CREATE TABLE src_capreg_nh3_rows_2017 (
+    region VARCHAR NOT NULL,
+    item0 VARCHAR NOT NULL,                     -- the activity, or MINFER, NH3MIN, NH3TOT
+    item1 VARCHAR NOT NULL CHECK (item1 IN ('GNH3', 'LEVL', 'MANN', 'NITF')),
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, item0, item1)
+);
+COMMENT ON TABLE src_capreg_nh3_rows_2017 IS 'CAPREG''s 2017 results (the raw set''s res_17<CC>/DATA2 at Y, CAPRI''s base data) used for the base year''s NH3 factors: the animals'' GNH3, LEVL and MANN per region, and the regional totals of MINFER, NH3MIN and NH3TOT (their Impact column, kt N) under NITF, the 2030 dataOut''s column of the totals (tools/build/build_nh3_factors.py --year 2017; KNOWN_ISSUES K253)';
+INSERT INTO value_units VALUES
+  ('src_capreg_nh3_rows_2017', 'value', NULL, 'open', 'per activity: GNH3 kg NH3-N per head, LEVL 1000 heads, MANN kg N per head; per region (NITF): kt N');
 
 -- file: capri_data/sources/raw/capri/results/sim_ini_21730/fnut_uvap_uvab_bas.parquet
 CREATE TABLE src_fnut_uvap_uvab_bas (

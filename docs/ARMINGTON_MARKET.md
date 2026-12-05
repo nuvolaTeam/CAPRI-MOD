@@ -31,7 +31,7 @@ Code: `capri_mod/market/bilateral.py` (`BilateralCommodity`: one product's trade
   ([DAIRY_PROCESSING.md](DAIRY_PROCESSING.md)); there is no world raw milk price (KNOWN_ISSUES K165).
 - Products follow CAPRI's market products: wheat is soft plus durum wheat (durum's price signal follows wheat's,
   `model.py`), olives reach the market as olive oil and paddy rice as milled rice at CAPRI's member-state processing
-  yields (`processing_yields.csv`, `tools/build/build_processing_yields.py`), sugar beet as white sugar
+  yields (`processing_yields_<year>.csv`, `tools/build/build_processing_yields.py`), sugar beet as white sugar
   ([WORLD_MARKET_BASELINE.md](WORLD_MARKET_BASELINE.md)); rye and oats are markets of their own.
 
 ## Equations
@@ -81,7 +81,7 @@ Supply (`supply_response`, region_ratio given):
   = p_hessNQSupp × PPRI0_y / INPE at CAPRI's 2030 calibration point, the Hessian completed as CAPRI's market model
   completes it (symmetric; tiny terms and products without ProdNQ_ deleted; `tools/lib/_capri_nq.py`), the own and
   cross-price terms over the market products and raw milk (the region's dairy block's price); raw milk's own supply
-  function in the dairy block takes its cross-price terms as a shift (`noneu_market_supply_nq.csv`,
+  function in the dairy block takes its cross-price terms as a shift (`noneu_market_supply_nq_<year>.csv`,
   `tools/build/build_noneu_market_supply_nq.py`; KNOWN_ISSUES K54-3). The feed energy price FEDE moves with CAPRI's
   FeedBal_ ([FEED_MARKETS.md](FEED_MARKETS.md), audit M3, since 29 October 2026), and the rents of CAPRI's land inputs
   (TCRP, FRUN, FODFAL) with CAPRI's market land block (LandSupplyMNL_, since 4 November 2026; held at the calibration
@@ -111,7 +111,7 @@ Supply (`supply_response`, region_ratio given):
 
 Use (`demand_response`, at the consumer price PA_i): CAPRI's GL food demand on the human-consumption share of use;
 feed (EU and Norway: CAPRI's feed bulks following the supply models' herds, [FEED_MARKETS.md](FEED_MARKETS.md),
-Norway's from `feed_bulks_noneu.csv` on CAPRI's feed share of its use; other non-EU regions: p_ElasFeed, which CAPRI
+Norway's from `feed_bulks_noneu_<year>.csv` on CAPRI's feed share of its use; other non-EU regions: p_ElasFeed, which CAPRI
 has only outside RMSSUP); processing (ProcNQ_);
 crushing; biofuel feedstocks and biofuel use; dairy products; the remaining share of use keeps an own-price response
 QD0 (P/P0)^eta.

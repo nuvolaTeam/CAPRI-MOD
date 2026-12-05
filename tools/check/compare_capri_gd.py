@@ -80,6 +80,39 @@ def activity_table(run: dict, capri: pd.DataFrame, by_ms: bool = False) -> pd.Da
     return t
 
 
+#: the land activities of ACTIVITIES (crops, grassland, fallow and set-aside: 1000 ha in both models)
+LAND_ACTIVITIES = ("SWHE", "DWHE", "BARL", "MAIZ", "RYEM", "OATS", "OCER", "RAPE", "SUNF", "SOYA", "PULS", "POTA",
+                   "SUGB", "MAIF", "OFAR", "GRAE", "GRAI", "FALL", "VSET", "OLIV", "TWIN", "OVEG", "TOMA", "APPL")
+
+
+def area_gap_by_ms(run: dict, capri: pd.DataFrame) -> pd.Series:
+    """Per member state, where its land goes otherwise than CAPRI's (5 December 2026): the absolute differences of the
+    land activities' area changes, the model's less CAPRI's, summed over its NUTS2 regions and the activities, in % of
+    the activities' reference area (CAPRI's); first the EU27's (all its regions). Unlike the median of % changes it
+    weighs each hectare alike (a crop of 2 thousand ha does not count as much as one of 1 million)."""
+    ar = run.get("act_regional")
+    if ar is None:
+        return pd.Series(dtype=float)
+    from capri_mod.data.definitions import is_eu as _is_eu
+    b, s = ar
+    lev = capri[(capri["item"] == "LEVL") & capri["activity"].isin(LAND_ACTIVITIES)].set_index(["region", "activity"])
+    tot = {}
+    for r in b:
+        if not _is_eu(str(r)):
+            continue
+        for act in LAND_ACTIVITIES:
+            if (r, act) not in lev.index:
+                continue
+            cr, cs = float(lev.at[(r, act), "ref"]), float(lev.at[(r, act), "scen"])
+            g = abs((s[r].get(act, 0.0) - b[r].get(act, 0.0)) - (cs - cr))
+            t = tot.setdefault(str(r)[:2], [0.0, 0.0])
+            t[0] += g
+            t[1] += cr
+    out = pd.Series({m: 100 * g / a for m, (g, a) in tot.items() if a > 0}).sort_values(ascending=False)
+    ga, aa = sum(g for g, _ in tot.values()), sum(a for _, a in tot.values())
+    return pd.concat([pd.Series({"EU27": 100 * ga / aa}), out]) if aa > 0 else out
+
+
 #: CAPRI's market product of PMRK where it is not the UVAP code
 PMRK_CODE = {"SWHE": "WHEA", "OLIV": "OLIO"}
 
@@ -135,7 +168,15 @@ def main():
     pd.set_option("display.width", 160)
     eu = act[act.region == "EU27"].set_index("activity")
     print("EU27 activity levels, % change from the reference\n" + eu.round(1).to_string())
-    print(f"  mean absolute gap {eu.gap_pts.abs().mean():.1f} points; same sign {np.mean(np.sign(eu.capri_pct.round(1)) == np.sign(eu.model_pct.round(1))):.0%}")
+    # the direction on the unrounded changes, of the activities whose CAPRI change is at least 0.1% (below it CAPRI's
+    # change has no direction to compare: OVEG -0.035%, TOMA +0.032% in its Green Deal step); until 5 December 2026 the
+    # signs of the values rounded to 0.1, so that a change of -0.04% counted as no sign
+    d = eu[eu.capri_pct.abs() >= 0.1]
+    opp = d[np.sign(d.capri_pct) != np.sign(d.model_pct)]
+    print(f"  mean absolute gap {eu.gap_pts.abs().mean():.1f} points; same sign {1 - len(opp) / max(len(d), 1):.0%} of the "
+          f"{len(d)} activities whose CAPRI change is at least 0.1%"
+          + (f" (opposite: {', '.join(f'{k} {r.capri_pct:+.2f} / {r.model_pct:+.2f}' for k, r in opp.iterrows())})"
+             if len(opp) else ""))
     print("\nEU27 producer prices, % change\n" + pr.set_index("product").round(1).to_string())
     print(f"  mean absolute gap {pr.gap_pts.abs().mean():.1f} points; model / CAPRI (median ratio) "
           f"{np.nanmedian((pr.model_pct / pr.capri_pct.where(pr.capri_pct.abs() > 1)).to_numpy(float)):.2f}"
@@ -144,6 +185,10 @@ def main():
         g = act[act.region != "EU27"].groupby("region").gap_pts.apply(lambda x: x.abs().median()).sort_values()
         print("\nmember states, median absolute gap over the activities (points; a median, as small activities give "
               "large % changes): " + ", ".join(f"{k} {v:.1f}" for k, v in g.items()))
+        ag = area_gap_by_ms(run, capri)
+        if len(ag):
+            print("\nmember states, the land activities' absolute area gaps summed over their regions, % of the reference "
+                  "area (each hectare alike): " + ", ".join(f"{k} {v:.2f}" for k, v in ag.items()))
     if a.csv:
         pd.concat([act.assign(kind="activity"), pr.rename(columns={"product": "activity"}).assign(region="EU27",
                    kind="price")]).to_csv(a.csv, index=False)

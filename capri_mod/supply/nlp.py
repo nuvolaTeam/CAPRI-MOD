@@ -905,7 +905,7 @@ class NLPBlock:
         (ghgMiti.gms othImpact at the options' NMIN, as the accounts), mtrade_y = DATA(RU, MTRADE, NITF, "Y") (not in
         CAPRI's simulation start, 0), "crops": [(column, p_share_NMAN at "Y" per 1000 ha, deposition and mineralisation
         kg N/ha, MANN at "Y" kg N/ha, NITF x BioFix kg N/ha)] (leaching_row_share_nman_2030.csv, tools/build/
-        build_leaching_row_2030.py; n_deposition_regional.csv; capri_crop_n_coefs_2030.csv's data_mann, data_nitf and
+        build_leaching_row_2030.py; n_deposition_regional_<year>.csv; capri_crop_n_coefs_2030.csv's data_mann, data_nitf and
         biofix_rate: fertned.gms's DATA at "Y"), "act" and "split": the rows' part of the activities' and the split
         and genetics columns' coefficients (ghg_tax "lea"; [(column, part)])."""
         from capri_mod.data.definitions import CROPS
@@ -927,7 +927,7 @@ class NLPBlock:
         cc = inp.cached("leaching_row_crop_n", lambda i: {
             (r_.capri_region, r_.crop): (float(r_.data_mann), float(r_.data_nitf) * float(r_.biofix_rate))
             for r_ in i.csv(_sim_name("capri_crop_n_coefs_{SIMY}.csv"), "environment").fillna(0.0).itertuples(index=False)})
-        dep = inp.cached("leaching_row_dep", lambda i: i.csv("n_deposition_regional.csv", "environment").set_index(
+        dep = inp.cached("leaching_row_dep", lambda i: i.csv(_sim_name("n_deposition_regional_{SIMY}.csv"), "environment").set_index(
             "region")["deposition_kg_n_per_ha"].to_dict())
         nm_ = {str(o_[0]): float(o_[1]) for o_ in (getattr(self.seen, "fert_techs_all", None) or [])}
 

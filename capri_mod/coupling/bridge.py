@@ -88,7 +88,7 @@ class BridgeBlock:
         # wheat: CAPRI's market product is wheat (WHEA = soft + durum); durum's price follows it
         if "SWHE" in market_supply.columns:
             market_supply["SWHE"] = sum(own(a) for a in ("SWHE", "DWHE") if a in has)
-        # olives and paddy rice reach the market as CAPRI's olive oil and milled rice (processing_yields.csv)
+        # olives and paddy rice reach the market as CAPRI's olive oil and milled rice (processing_yields_<year>.csv)
         for act, mc in (("OLIV", "OLIV"), ("PARI", "PARI")):
             if act in has and mc in market_supply.columns:
                 market_supply[mc] = own(act) * pd.Series(
@@ -130,7 +130,7 @@ class BridgeBlock:
             if "MILK" in market_supply.columns:
                 market_supply["MILK"] = milk
             # dairy products at CAPRI's own member-state yields of its 2030 reference (output less
-            # processing, per tonne of raw milk produced: dairy_processing.csv), replacing FAO EU-average
+            # processing, per tonne of raw milk produced: dairy_processing_<year>.csv), replacing FAO EU-average
             # ratios (cheese 0.0456 against CAPRI's 0.068). With the dairy block on, the market replaces
             # these by the block's output.
             for ck, mc in self.market_module.DAIRY_TRADED.items():     # CAPRI's dairy product -> the model's
@@ -158,7 +158,7 @@ class BridgeBlock:
         CAPRI's marketed over gross production at the calibration point, per country (arm/simu_calibration_to_supply.gms
         l. 219-247; market_prod_grof_2030.csv, tools/build/build_market_prod_grof_2030.py): seed use and losses follow
         production and never reach the market. Olive oil and milled rice from the olive and paddy harvest at CAPRI's
-        ratio (instead of processing_yields.csv's), raw milk in proportion to cow and sheep and goat milk. A product a
+        ratio (instead of processing_yields_<year>.csv's), raw milk in proportion to cow and sheep and goat milk. A product a
         country produces where CAPRI has no marketed production at the calibration point is not marketed, as in
         CAPRI (its prod(XX, step) is defined only where prod and grof at "trd" are); the quantities so left out are
         kept in ev.unmarketed_supply."""
@@ -172,7 +172,7 @@ class BridgeBlock:
             tab = {(r["capri_ms"], r["product"]): float(r["ratio"]) for _, r in t.iterrows()}
             self.par.prod_grof_cache = tab
         out = market_supply.copy()
-        raw = {"OLIV": "OLIV", "PARI": "PARI"}           # the harvest the bridge converted with processing_yields.csv
+        raw = {"OLIV": "OLIV", "PARI": "PARI"}           # the harvest converted with processing_yields_<year>.csv
         left = {}
         for mc in out.columns:
             x = COMMODITY_CAPRI_CODE.get(mc, mc)
@@ -236,14 +236,15 @@ class BridgeBlock:
 
     def _dairy_yield(self, region: str, product: str) -> float:
         """A dairy product's output less processing per tonne of raw milk (cow + sheep and goat) in the
-        region's member state, CAPRI 2030 reference (dairy_processing.csv; Norway: dairy_world_processing.csv, per
-        tonne of raw milk delivered); EU ratio where CAPRI has no dairy data for the member state."""
+        region's member state, CAPRI's market at the run's year (dairy_processing_<year>.csv; Norway:
+        dairy_world_processing_<year>.csv, per tonne of raw milk delivered); EU ratio where CAPRI has no dairy data for
+        the member state."""
         tab = getattr(self.par, "dairy_yield_cache", None)
         if tab is None:
             from pathlib import Path
             from capri_mod.data.loaders import resolve_data_file
             base = Path(getattr(self, "data_dir", None) or Path(__file__).resolve().parents[2] / "capri_data")
-            f = resolve_data_file(base, "dairy_processing.csv")
+            f = resolve_data_file(base, _sim_name("dairy_processing_{SIMY}.csv"))   # the run's year (K253)
             dp = read_input(f)
             net = (dp["q_kt"].fillna(0.0) - dp["proc_kt"].fillna(0.0))
             dp = dp.assign(net=net)
@@ -253,9 +254,9 @@ class BridgeBlock:
                 q = dp[dp["item"] == k].set_index("ms")["net"]
                 tab.update({(ms, k): float(q.get(ms, 0.0)) / float(raw[ms]) for ms in raw.index if raw[ms] > 0})
                 tab[("_EU", k)] = float(q.sum()) / float(raw.sum())
-            # Norway's dairies (its own market region since K56: CAPRI's NO000000 block, dairy_world_processing.csv):
-            # output less processing per tonne of raw milk delivered (MILK), CAPRI 2030 reference
-            fw = resolve_data_file(base, "dairy_world_processing.csv")
+            # Norway's dairies (its own market region since K56: CAPRI's NO000000 block,
+            # dairy_world_processing_<year>.csv): output less processing per tonne of raw milk delivered (MILK)
+            fw = resolve_data_file(base, _sim_name("dairy_world_processing_{SIMY}.csv"))
             if fw.exists():
                 wp_ = read_input(fw)
                 for ms in sup_noneu():                     # the run's supply-model countries outside the EU
@@ -271,13 +272,13 @@ class BridgeBlock:
 
     def _processing_yield(self, region: str, raw: str) -> float:
         """CAPRI's olive oil per tonne of olives (member state) and milled rice per tonne of paddy (EU),
-        2030 reference (processing_yields.csv)."""
+        CAPRI's market at the run's year (processing_yields_<year>.csv)."""
         tab = getattr(self.par, "proc_yield_cache", None)
         if tab is None:
             from pathlib import Path
             from capri_mod.data.loaders import resolve_data_file
             base = Path(getattr(self, "data_dir", None) or Path(__file__).resolve().parents[2] / "capri_data")
-            f = resolve_data_file(base, "processing_yields.csv")
+            f = resolve_data_file(base, _sim_name("processing_yields_{SIMY}.csv"))   # the run's year (K253)
             py = read_input(f)
             tab = {(r["ms"], r["raw"]): float(r["yield"]) for _, r in py.iterrows()}
             self.par.proc_yield_cache = tab
@@ -303,4 +304,4 @@ class BridgeBlock:
             return tab[ms]
         if "_EU" in tab:
             return tab["_EU"]
-        raise RuntimeError("sugar_processing.csv missing: run tools/build/build_sugar_processing.py")
+        raise RuntimeError("sugar_processing_<year>.csv missing: run tools/build/build_sugar_processing.py [--year]")

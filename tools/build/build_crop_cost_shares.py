@@ -1,7 +1,7 @@
 """EU-wide share of fertiliser in a crop's input cost, from CAPRI's 2017 results (K31).
 
 The supply module's fallback (FERT_COST_SHARE) for the fertiliser cost per ha of a crop CAPRI does not grow in a
-region; plant_protection_cost.csv carries CAPRI's regional costs everywhere else. Over CAPRI's NUTS2 regions of the 27
+region; plant_protection_cost_<year>.csv carries CAPRI's regional costs everywhere else. Over CAPRI's NUTS2 regions of the 27
 member states, weighted by CAPRI's 2017 activity levels:
 
     fert_cost_share  = sum L x FERT / sum L x TOIN

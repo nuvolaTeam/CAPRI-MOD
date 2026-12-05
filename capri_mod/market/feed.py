@@ -3,6 +3,7 @@
 Part of capri_mod.market.market_module.MarketModule (a mixin); moved out of market_module.py on 24 October 2026
 without changing the code. CAPRI references are in the methods' docstrings."""
 
+from capri_mod.data.inputs import sim_name as _sim_name
 import numpy as np
 import pandas as pd
 from scipy.optimize import fsolve  # noqa: F401
@@ -144,8 +145,8 @@ class FeedMixin(MarketStateMixin):
         out = {}
         try:
             inp = self._inp()
-            f = inp.csv("feed_bulks_eu.csv", keep_default_na=False)
-            sh = inp.csv("feed_bulks_eu_share.csv")
+            f = inp.csv(_sim_name("feed_bulks_eu_{SIMY}.csv"), keep_default_na=False)
+            sh = inp.csv(_sim_name("feed_bulks_eu_share_{SIMY}.csv"))
             bulks = {}
             for (ms, b), g in f.groupby(["ms", "bulk"], sort=True):
                 q0 = g["feed_kt"].astype(float).values
@@ -177,8 +178,8 @@ class FeedMixin(MarketStateMixin):
             out = {"bulks": bulks, "feed0": feed0, "share": share, "feed0_reg": feed0_reg,
                    "share_reg": share_reg} if bulks else {}
             # CAPRI's 2030 total feed of each bulk, the denominator of the share its market ingredients cover in the
-            # supply side's bulk price (arm/set_prices.gms l. 412; feed_bulks_grof.csv, sim_ini_21730's GROF at TRD)
-            grof = {(r.ms, r.bulk): float(r.grof_kt) for r in inp.csv("feed_bulks_grof.csv").itertuples()} \
+            # supply side's bulk price (arm/set_prices.gms l. 412; feed_bulks_grof_<year>.csv, sim_ini_21730's GROF at TRD)
+            grof = {(r.ms, r.bulk): float(r.grof_kt) for r in inp.csv(_sim_name("feed_bulks_grof_{SIMY}.csv")).itertuples()} \
                 if bulks else {}
             for k_, d_ in bulks.items():
                 d_["grof"] = grof.get(k_)
@@ -186,10 +187,10 @@ class FeedMixin(MarketStateMixin):
             # its supply models' bulk price indices at its own market's prices, and its feed demand per product
             # following its herds, in its own market region NO000000 (KNOWN_ISSUES K56; not part of the EU's feed demand).
             # The feed share of Norway's use per commodity: CAPRI's 2030 feed over its use (HCOM + FEDM + INDM + BIOF
-            # + LOSM + PRCM, feed_bulks_noneu.csv use_kt), as the EU's (feed_bulks_eu_share.csv)
-            if out and inp.exists("feed_bulks_noneu.csv"):
+            # + LOSM + PRCM, feed_bulks_noneu_<year>.csv use_kt), as the EU's (feed_bulks_eu_share_<year>.csv)
+            if out and inp.exists(_sim_name("feed_bulks_noneu_{SIMY}.csv")):
                 pno, f0s, u0s, ms_reg = {}, {}, {}, {ms: k for k, v in self.SUP_NONEU_MS.items() for ms in v}
-                tno = inp.csv("feed_bulks_noneu.csv", keep_default_na=False)
+                tno = inp.csv(_sim_name("feed_bulks_noneu_{SIMY}.csv"), keep_default_na=False)
                 for (ms, b), g in tno.groupby(["ms", "bulk"], sort=True):
                     if ms not in ms_reg:
                         continue              # a country outside the EU whose supply models are not in the run
@@ -238,7 +239,7 @@ class FeedMixin(MarketStateMixin):
         if d is None:
             return 1.0
         if d.get("grof") is None:
-            raise ValueError(f"{ms} {bulk}: no GROF at TRD in feed_bulks_grof.csv (tools/build/build_feed_bulk_grof.py)")
+            raise ValueError(f"{ms} {bulk}: no GROF at TRD in feed_bulks_grof_<year>.csv (tools/build/build_feed_bulk_grof.py)")
         rr = self._blk_ratios(d, price_ratio)
         k = float((self.seen.feed_bulk_index or {}).get((ms, bulk), 1.0))
         q_y = np.asarray(self._feedblk_fn(d)(rr, k)[1]).ravel()
@@ -339,7 +340,7 @@ class FeedMixin(MarketStateMixin):
             return cached
         out = {}
         try:
-            t = self._inp().csv("feed_byproducts.csv")
+            t = self._inp().csv(_sim_name("feed_byproducts_{SIMY}.csv"))
             prods = {}
             for p, g in t.groupby("product"):
                 if p not in self.commodities:
@@ -406,10 +407,10 @@ class FeedMixin(MarketStateMixin):
             return c
         inp = self._inp()
         out: dict = {"rms": {}, "totals": {}}
-        for t in inp.csv("noneu_feed_energy.csv").itertuples(index=False):
+        for t in inp.csv(_sim_name("noneu_feed_energy_{SIMY}.csv")).itertuples(index=False):
             out["rms"][t.rms] = {"feed0": {}, "kcal": {}, "xm": {}, "terms": {}, "prod0": {}, "sterms": {}, "conv": {}}
         R = out["rms"]
-        for t in inp.csv("noneu_feed_base.csv", keep_default_na=False).itertuples(index=False):
+        for t in inp.csv(_sim_name("noneu_feed_base_{SIMY}.csv"), keep_default_na=False).itertuples(index=False):
             d = R.get(t.rms)
             if d is None:
                 continue
@@ -422,21 +423,21 @@ class FeedMixin(MarketStateMixin):
         small = bool(_settings().get("market.capri_small_cells"))
         if small:
             from capri_mod.market.equations.set_start_val import v_feedQuant_fixed_start
-        for t in inp.csv("noneu_feed_nq.csv", keep_default_na=False).itertuples(index=False):
+        for t in inp.csv(_sim_name("noneu_feed_nq_{SIMY}.csv"), keep_default_na=False).itertuples(index=False):
             d = R.get(t.rms)
             if d is None or not t.y or (small and t.capri_x in d["feed0"]
                                         and bool(v_feedQuant_fixed_start(d["feed0"][t.capri_x]))):
                 continue
             row = d["terms"].setdefault(t.capri_x, {})
             row[t.y] = row.get(t.y, 0.0) + float(t.h_ratio)
-        for t in inp.csv("noneu_feed_conv.csv").itertuples(index=False):
+        for t in inp.csv(_sim_name("noneu_feed_conv_{SIMY}.csv")).itertuples(index=False):
             d = R.get(t.rms)
             if d is not None:
                 d["conv"][t.product] = float(t.feed_conv)
                 d["prod0"][t.product] = float(t.prod_kt)
         anim = set(self.ANIM_FEED)
         land = set(getattr(self, "MARKET_LAND", ()))
-        for t in self._prodnq_rows("noneu_market_supply_nq.csv"):   # less the fixed small cells
+        for t in self._prodnq_rows(_sim_name("noneu_market_supply_nq_{SIMY}.csv")):   # less the fixed small cells
             d = R.get(t.rms)
             if d is None or t.capri_x not in anim or not t.y:
                 continue
@@ -447,7 +448,7 @@ class FeedMixin(MarketStateMixin):
                 continue
             row = d["sterms"].setdefault(t.capri_x, {})
             row[t.y] = row.get(t.y, 0.0) + float(t.h_ratio)
-        for t in inp.csv("noneu_feed_totals.csv").itertuples(index=False):
+        for t in inp.csv(_sim_name("noneu_feed_totals_{SIMY}.csv")).itertuples(index=False):
             out["totals"][(t.trade_region, t.x)] = float(t.feed_kt)
         self._nfp_cache = out
         return out
@@ -528,7 +529,7 @@ class FeedMixin(MarketStateMixin):
             return cached
         out = {}
         from capri_mod.data.nested_tables import read_feed_demand
-        params = read_feed_demand(self._inp().need("feed_demand_nonEU.csv"))   # a missing file: FileNotFoundError
+        params = read_feed_demand(self._inp().need(_sim_name("feed_demand_nonEU_{SIMY}.csv")))   # a missing file: FileNotFoundError
         try:
             for key, v in params.items():
                 r, c = key.split("|")

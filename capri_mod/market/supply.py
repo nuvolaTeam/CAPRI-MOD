@@ -553,7 +553,7 @@ class SupplyMixin(MarketStateMixin):
 
     def _excluded_milk_resp(self, cols, ratio_of, m0) -> dict:
         """K83: the raw milk of the EU's units outside a run on a subset, per member state, as CAPRI's ProdNQ_ of MILK
-        moves it (eu_market_supply_nq.csv): delivered = x (1 + (sum_{y != MILK} h_My (y's ratio - 1) + h_MM (L - 1)) /
+        moves it (eu_market_supply_nq_<year>.csv): delivered = x (1 + (sum_{y != MILK} h_My (y's ratio - 1) + h_MM (L - 1)) /
         CAPRI's MILK production at the calibration point), x the units' base raw milk, L the member state's raw milk
         price ratio; as the dairy block's form (constant at the price level Ls, slope per unit of L - Ls) relative to
         the member state's base delivered milk m0: {ms: (constant at L = 1, slope)}. Empty where the run has every
@@ -694,12 +694,12 @@ class SupplyMixin(MarketStateMixin):
         if c is not None:
             return c
         terms: dict = {}
-        for r in self._prodnq_rows("eu_market_supply_nq.csv"):
+        for r in self._prodnq_rows(_sim_name("eu_market_supply_nq_{SIMY}.csv")):
             if r.ms in _EU_MS and r.y:
                 d = terms.setdefault(r.ms, {})
                 d[(r.x, r.y)] = d.get((r.x, r.y), 0.0) + float(r.h_ratio)
         q0: dict = {}
-        for r in self._inp().csv("eu_market_supply_base.csv").itertuples(index=False):
+        for r in self._inp().csv(_sim_name("eu_market_supply_base_{SIMY}.csv")).itertuples(index=False):
             if r.ms in _EU_MS:
                 q0.setdefault(r.ms, {})[r.x] = q0.get(r.ms, {}).get(r.x, 0.0) + float(r.prod_cal)
         self._eu_ms_nq_cache = (terms, q0)
@@ -755,9 +755,9 @@ class SupplyMixin(MarketStateMixin):
         if c is not None:
             return c
         out: dict = {}
-        for r in self._prodnq_rows("eu_market_supply_nq.csv"):
+        for r in self._prodnq_rows(_sim_name("eu_market_supply_nq_{SIMY}.csv")):
             # the EU's member states only: until 31 October 2026 the file held Norway too, whose terms this line put
-            # into EU27 (Norway's own function is in noneu_market_supply_nq.csv); a column without a model price (y
+            # into EU27 (Norway's own function is in noneu_market_supply_nq_<year>.csv); a column without a model price (y
             # empty) is held
             rg = self.eu_region_of_ms(r.ms) if r.ms in _EU_MS else None
             # raw milk's terms are per member state (_eu_market_supply_milk_terms)
@@ -769,7 +769,7 @@ class SupplyMixin(MarketStateMixin):
         return out
 
     def _eu_market_supply_milk_terms(self) -> dict:
-        """The raw milk terms of the EU market supply functions (eu_market_supply_nq.csv, y = MILK) per member state:
+        """The raw milk terms of the EU market supply functions (eu_market_supply_nq_<year>.csv, y = MILK) per member state:
         {EU market region: {x: {member state: kt per unit of the member state's raw milk price ratio}}}. CAPRI's
         ProdNQ_ of a member state takes its own raw milk price (its dairy block's, ProcMargM_ of MILK), which differs
         between the member states of one EU market region (K165)."""
@@ -777,7 +777,7 @@ class SupplyMixin(MarketStateMixin):
         if c is not None:
             return c
         out: dict = {}
-        for r in self._prodnq_rows("eu_market_supply_nq.csv"):
+        for r in self._prodnq_rows(_sim_name("eu_market_supply_nq_{SIMY}.csv")):
             rg = self.eu_region_of_ms(r.ms) if r.ms in _EU_MS else None
             if rg is None or r.y != "MILK" or r.x not in self.EU_MARKET_SUPPLY:
                 continue
@@ -838,7 +838,7 @@ class SupplyMixin(MarketStateMixin):
         out: dict = {}
         eu_ = set(self.EU)
         land = set(self.MARKET_LAND)
-        for t in self._prodnq_rows("noneu_market_supply_nq.csv"):
+        for t in self._prodnq_rows(_sim_name("noneu_market_supply_nq_{SIMY}.csv")):
             y = t.y if isinstance(t.y, str) else ""
             if not y or t.trade_region not in self.regions or t.trade_region in eu_:
                 continue
