@@ -138,6 +138,7 @@ Check against CAPRI (`tools/check/pmp_recipe_check.py`):
 | 28 October 2026: 2017 | 99.9% of 10,687 | 99.9% | 100% of 2,649 |
 | 6 December 2026, on CAPRI's 2030 calibration point (K263): 2030 | 96.2% of 11,918 | 97.6% | 97.7% of the diagonals |
 | 6 December 2026: 2017 (fallow's technologies) | 99.7% of 12,200 | 100.0% | 100% of 2,791 |
+| 6 December 2026, the arable rent, energy crops, grass's greening term: 2030 | 97.8% of 11,918 | 98.5% | 99.5% of the diagonals |
 
 The 2017 rows of 28 October compare the recipe with CAPRI's CAPREG terms region by region on CAPRI's own regional units
 (the model's regions since 27 October 2026; the check had compared 4-character NUTS codes and found no pair after the

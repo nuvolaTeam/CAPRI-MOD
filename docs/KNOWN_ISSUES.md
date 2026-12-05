@@ -36,7 +36,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 
 | # | Issue | Status |
 |---|---|---|
-| [K263](#k263) | The PMP recipe's 2030 calibration point was CAPRI's 2030 reference results, not its calibration of the supply models (fodder and young animals' prices not the calibration's); fallow took one technology everywhere | fixed for the data, the young animals and fallow (6 December 2026): 96.2% of CAPRI's 2030 terms within 5% (89.1%), 2017 99.7%; grassland, energy crops and set-aside open |
+| [K263](#k263) | The PMP recipe's 2030 calibration point was CAPRI's 2030 reference results, not its calibration of the supply models (fodder and young animals' prices not the calibration's); fallow took one technology everywhere | fixed for the data, the young animals, fallow, the arable rent and the energy crops (6 December 2026): 97.8% of CAPRI's 2030 terms within 5% (89.1%), 2040 98.2%, 2050 98.6%, 2017 99.7%; grassland open |
 | [K262](#k262) | The PMP recipe (supply.pmp_source "recipe") rebuilt without CAPRI's PELA estimates on 4 December 2026: the builder read none from a missing dump without a word; 872 member-state terms took CAPRI's assumed elasticities | fixed (6 December 2026): PELA read from the raw set (the project lead's upload of dat/estnlp/results.gdx), the recipe's tables back to their values before 4 December (within 5e-15); no model input had changed (the model-form files take the regional units' terms) |
 | [K260](#k260) | DEP-51's T1 - T2 switch (supply.greendeal_plap_mix_capri_step) added CAPRI's step's 0.8 x PLAP cost to the mix columns as if CAPRI's calibration had no T1 - T2 plant-protection cost, but CAPRI's calibration (5_aggregates) applies the pesticide aggregates at 1.25 and 0.75 times the mean (techf.gms l. 92-93; its pmppar_21730 p_pestPar), a T1 - T2 cost of 0.5 x Plantp_cost its technology terms absorbed: the model's shift towards T2 25-35% above CAPRI's in the EU since ckpt10 (soft wheat dS -0.223 against -0.167), the N-surplus dual 0.92 of CAPRI's (0.996 at ckpt9) | fixed (local, 5 December 2026): the switch less that cost (plantp_cost_t1_t2_eur_ha of plant_protection_capri_step_2030.csv) |
 | [K261](#k261) | The options on applied manure (the inhibitor, fertiliser timing) weighted by CAPRI's 2030 animals where CAPRI's ghgMiti.gms l. 557-565 weights by the base year's: N2OAPP and NOXAPP up to 0.034 off CAPRI's othImpact | fixed (local, 5 December 2026): the base year's weights, CAPRI's othImpact to 1e-15 in all 234 regions |
@@ -8414,9 +8414,21 @@ Norway, Turkey and the Western Balkans in CAPRI's 2030 and 2040 terms).
   the check's script on CAPRI's 2040 and 2050 points 96.5% and 97.0%). The model-form files rebuilt
   (pmp_recipe_2017/2030.csv, the animal files, the recipe columns of the cattle and dairy intensity). The 2030 table of
   CAPRI-region rents (land_rents_capri_2030.parquet), read by nothing since, removed.
-- **Open:** grassland (GRAE, GRAI: CAPRI's linear term of grass carries the greening dual of permanent grassland,
-  prep_cal.gms l. 116-131, with the arable and grass rents of its calibration data, DATA(r, "ARAB", "d_area", "Y"),
-  which no file in hand holds), energy crops (NECR), set-aside (VSET), some crops of the Netherlands.
+- **Then (6 December 2026, 00:40-01:30):** the arable rent CAPRI's PMP terms see, DATA(r, "ARAB", "d_area", "Y"):
+  the ARAC and FRUN rents weighted by their levels (supply/cal_land_nests.gms l. 238-243, Trustee land), left at 99% by
+  the land supply calibration's 1% experiment (l. 977: data(r, "arab", "d_area", "y") = 0.99 x its "cal" value; only
+  the market land types are restored, l. 1011; cal_land_nests runs inside prep_cal.gms, l. 32, before the PMP terms,
+  l. 185). It enters the crops' fallback margin and the missing group diagonals: set-aside (VSET 92% -> 98% within 5%)
+  and the crops of the Netherlands are exact with it, the group diagonals 97.7% -> 99.5%. Energy crops (NECR) take
+  FRUN's rent (cropC_to_landAgg, sets.gms l. 2951-2958): 5% -> 100%. Grass's linear term carries the greening dual of
+  permanent grassland, |d_area(ARAB) - d_area(GRAS)| (prep_cal.gms l. 116-131): the median of GRAE's ratio 1.09 ->
+  1.00. Both rules at the simulation year only (CAPMOD's calibration; at 2017 the recipe meets CAPREG's terms without
+  them: 99.7%, 97.6% with them). Within 5%: 2030 97.8%, 2040 98.2%, 2050 98.6% (the check's script), 2017 99.7%.
+  CAPRI's own code note: the arable rent left at 99% by an experiment that is not undone looks unintended in CAPRI;
+  the recipe follows it, as the terms it checks against carry it.
+- **Open:** grassland (2030: GRAE 34%, GRAI 71% within 5%): the median right, the spread by country (the greening
+  dual fits Belgium and France, not Ireland or Slovakia). CAPRI's own linear terms and revenues at the PMP step
+  (p_linObjeCont, p_revenues, p_dualGreening of prep_cal.gms) are in no file in hand.
 
 <a id="k262"></a>
 ### K262: the PMP recipe rebuilt without CAPRI's PELA estimates (found 6 December 2026)

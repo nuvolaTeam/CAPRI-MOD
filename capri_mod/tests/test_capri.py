@@ -5135,7 +5135,7 @@ def test_recipe_pmp_terms_reproduce_capris_own():
     """K61, 22 October 2026: capri-mod's PMP terms by CAPRI's recipe (tools/build/build_pmp_recipe.py, with the land-nest
     adjustment and 14 years of inflation at 2017) against CAPRI's own terms: the 2017 group terms within 1% of CAPRI's
     CAPREG terms in (nearly) every pair, the activities' first-technology terms within 5% in 99% of the pairs at 2017
-    and, collapsed per activity, in 95% at 2030 (on CAPRI's 2030 calibration point since 6 December 2026: 96.2%; 79%
+    and, collapsed per activity, in 97% at 2030 (on CAPRI's 2030 calibration point since 6 December 2026: 97.8%; 79%
     before, on the 2030 reference's results; KB plans/PMP_CHECK_2026-12-06.md)."""
     import sys
     sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "check")]
@@ -5156,7 +5156,7 @@ def test_recipe_pmp_terms_reproduce_capris_own():
     ex = C.collapsed(read_source(src / "intermediate" / "baseline_pmp" / "pmp_quad_techn_2030.parquet"))
     rc = C.collapsed(read_source(src / "intermediate" / "baseline_pmp" / "recipe_2030_quad_techn.parquet"))
     jj = pd.concat({"c": ex, "r": rc}, axis=1).dropna()
-    assert len(jj) > 10000 and ((jj.r / jj.c - 1).abs() < 0.05).mean() > 0.95
+    assert len(jj) > 10000 and ((jj.r / jj.c - 1).abs() < 0.05).mean() > 0.97
 
 
 def test_recipe_land_nest_elasticities_from_the_bordered_hessian():

@@ -852,6 +852,9 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   models (raw set), the young animals' prices of CAPRI's calibrated market point (p_uvagStore), fallow's two
   technologies where premiums do not pay it: CAPRI's 2030 terms reproduced within 5% in 96.2% of the pairs (89.1%),
   2017 in 99.7%. Only supply.pmp_source "recipe" reads them. land_rents_capri_2030.parquet removed (no reader).
+  Then CAPRI's arable rent as its PMP terms see it (the ARAC and FRUN rents weighted, left at 99% by the land supply
+  calibration's 1% experiment, cal_land_nests.gms l. 238-243, 977), the energy crops on FRUN's rent, grass's greening
+  term: 2030 97.8%, 2040 98.2%, 2050 98.6%, 2017 99.7%; grassland's spread by country left.
 - **K260 fixed (5 December 2026):** DEP-51's T1 - T2 switch (supply.greendeal_plap_mix_capri_step) now subtracts the
   T1 - T2 cost of the pesticide aggregates that CAPRI's calibration absorbed (its aggregates at 1.25 and 0.75 times the
   mean, techf.gms l. 92-93 with the module on: 0.5 x Plantp_cost; plantp_cost_t1_t2_eur_ha of

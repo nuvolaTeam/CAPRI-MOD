@@ -113,6 +113,10 @@ ANNUAL = {"SWHE", "DWHE", "RYEM", "BARL", "OATS", "MAIZ", "OCER", "PARI", "RAPE"
 FRUN_ACTS = {"TWIN", "CITR", "OFRU", "TAGR", "TABO", "OLIV", "APPL", "NURS", "NECR"}
 LAND_MRK = ["GRAS", "ARAC", "FRUN", "FORE", "ARTIF", "OLND"]
 LAND_SCALE = 1000.0          # p_landMarketScale (supply/def_supply_model_par.gms l. 61)
+#: CAPRI's arable rent as its PMP terms see it, 99% of its calibration value (supply/cal_land_nests.gms l. 977)
+ARAB_RENT_EXPERIMENT = 0.99
+#: the greening dual of permanent grassland in grass's linear term (supply/prep_cal.gms l. 116-131)
+GREENING_PERM_GRAS = True
 #: (NURS added 28 October 2026: CAPRI's 2030 terms have it in 224 regions, one technology, CAPRI's assumed elasticity 1 as
 #: every activity pmp_elas.gms does not list; it was missing here, so the recipe held nurseries at their level)
 ACTS = sorted(set(GRP) | set(ASSUMED) | TACT | ANIMALS | {"OOIL", "OIND", "OCRO", "FLOW", "NECR", "TOMA", "NURS"})
@@ -321,10 +325,19 @@ def region_terms(c: str, Y: int, bas: dict, ydat: dict, vb: dict, vd: dict, pela
     Lb = lambda a: float(bas.get((a, "LEVL"), 0.0) or 0.0)
     infl = P_INFL ** (CAL_YEAR[Y] - EST_YEAR)
     rent = rents(Y, ydat, c)
-    # DATA(ARAB, "d_area", "Y"): CAPRI's arable rent (its results report the land balance's dual, D_AREA, with the
-    # opposite sign); else the arable land type's rent
-    _da = ydat.get(("ARAB", "D_AREA"))
-    arab_rent = abs(float(_da)) if _da is not None and abs(float(_da)) > 0 else rent.get("ARAC", 0.0)
+    # DATA(ARAB, "d_area", "Y") as CAPRI's PMP terms see it: the arable and permanent land types' rents weighted by
+    # their levels (cal_land_nests.gms l. 238-243, Trustee land), times ARAB_RENT_EXPERIMENT (the land supply
+    # calibration's 1% experiment, l. 977, is not undone for ARAB before prep_cal's PMP terms; only the market land
+    # types are restored, l. 1011); where ARAC and FRUN have no level, the reported arable D_AREA, else ARAC's rent
+    # (CAPMOD's calibration of the supply models; at the base year the recipe meets CAPREG's terms with the reported
+    # arable D_AREA and without the greening term below: 99.7% within 5%, 97.6% with them)
+    capmod_cal = Y != 2017
+    _wl = L("ARAC") + L("FRUN")
+    if capmod_cal and _wl > 0 and (rent.get("ARAC") or rent.get("FRUN")):
+        arab_rent = ARAB_RENT_EXPERIMENT * (rent.get("ARAC", 0.0) * L("ARAC") + rent.get("FRUN", 0.0) * L("FRUN")) / _wl
+    else:
+        _da = ydat.get(("ARAB", "D_AREA"))
+        arab_rent = abs(float(_da)) if _da is not None and abs(float(_da)) > 0 else rent.get("ARAC", 0.0)
     # 1. group terms
     LY = {g: sum(L(a) for a in GRP if GRP[a] == g) for g in ORD}
     LB = {g: sum(Lb(a) for a in GRP if GRP[a] == g) for g in ORD}
@@ -360,7 +373,9 @@ def region_terms(c: str, Y: int, bas: dict, ydat: dict, vb: dict, vd: dict, pela
         La = L(a)
         if La <= 0:
             continue
-        lt = "GRAS" if a in GRASS else ("FRUN" if a in PERMANENT else (None if a in ANIMALS else "ARAC"))
+        # the market land type whose rent prep_cal.gms subtracts (landTypes_to_pact; cropC_to_landAgg: the permanent
+        # crops and the new energy crops NECR on FRUN, sets.gms l. 2951-2958)
+        lt = "GRAS" if a in GRASS else ("FRUN" if a in FRUN_ACTS else (None if a in ANIMALS else "ARAC"))
         # the land rent CAPRI subtracts in the linear objective (prep_cal.gms l. 127-142: the market land type's
         # d_area); the activity's own D_AREA in CAPRI's results is minus that rent (checked on 2017's grassland), else
         # the land type's rent
@@ -378,8 +393,10 @@ def region_terms(c: str, Y: int, bas: dict, ydat: dict, vb: dict, vd: dict, pela
             rc = {A: (rv, 0.0) for A in rc}
         rev = sum(rc[A][0] * sh for A, sh in _tech(a, tact, one))          # the activity's mean revenue
         # MR = sum over technologies of the share x max(0, |p_linObjeCont|, rent, p_revenues) (l. 88-97), with
-        # p_linObjeCont = - costs - the land rent
-        p = sum(sh * max(0.0, rc[A][1] + r_, r_slope, rc[A][0]) for A, sh in _tech(a, tact, one))
+        # p_linObjeCont = - costs - the land rent, for grass + |DATA(ARAB, d_area) - DATA(GRAS, d_area)|, the greening
+        # dual of permanent grassland (prep_cal.gms l. 116-131, where permanent grassland is a greening measure)
+        green = abs(arab_rent - rent.get("GRAS", 0.0)) if (a in GRASS and GREENING_PERM_GRAS and capmod_cal) else 0.0
+        p = sum(sh * max(0.0, abs(-(rc[A][1] + r_) + green), r_slope, rc[A][0]) for A, sh in _tech(a, tact, one))
         # activities producing a quota product (QP = COMI, SUGB; sets.gms l. 5614) lose their estimates
         # (forecast_activity_slopes.gms l. 1-2: pact_to_y(qact, QP)) and take the assumed elasticity
         quota = a in QUOTA_ACTS
