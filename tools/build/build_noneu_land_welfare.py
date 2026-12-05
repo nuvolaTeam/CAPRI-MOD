@@ -28,7 +28,13 @@ step's ProfitLandUse in all 45 regions and six land types (1 December 2026: the 
 products' attribution on the model's tables and the reference run's prices gives the reference run's PROFITAGR per
 product (2 December 2026).
 
-    python tools/build/build_noneu_land_welfare.py [--raw RAW_DIR]
+    python tools/build/build_noneu_land_welfare.py [--raw RAW_DIR] [--year 2030 | 2017]
+
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, the land elasticities written to the baseline's year
+folder as noneu_land_elas_2030.csv (capri_data/2017/market/noneu_land_elas.csv until 5 December 2026); 2017, the base
+year: capri_data/2017/market/noneu_land_elas_2017.csv only, the 2030 calibration's p_elasLU (the project lead's choice
+(b)) with the index at the base year, DATA(RMS, "PPri", "Inpe", "BAS") (1, p_infl ** 0); the land market of the year
+(noneu_land_market_<year>.csv) for its regions.
 """
 from __future__ import annotations
 
@@ -44,7 +50,6 @@ from capri_mod.csvio import read_csv  # noqa: E402  (exact float reads)
 MKT = ROOT / "capri_data" / "2017" / "market"
 #: the 2030 calibration's land market and supply functions (their year's folder since 5 December 2026, K253)
 MKT30 = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market"
-OUT = MKT / "noneu_land_elas.csv"
 OUT_CHECK = ROOT / "capri_data" / "validation" / "greendeal_2030" / "noneu_landuse_welfare.csv"
 RAW_REPO = "nuvolaTeam/capri-mod-raw"
 RAW_ELAS = "results/simini/sim_ini_21730/p_elasLU.parquet"
@@ -103,22 +108,31 @@ def main():
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", type=Path)
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
     a = ap.parse_args()
-    lm = read_csv(MKT30 / "noneu_land_market_2030.csv", keep_default_na=False)
+    from capri_mod.data.inputs import year_dir
+    year = a.year
+    mkt = year_dir(ROOT / "capri_data", year) / "market"
+    OUT = mkt / f"noneu_land_elas_{year}.csv"
+    point = "CAL" if year == 2030 else "BAS"          # the index's point: the 2030 calibration's, or the base data
+    lm = read_csv(mkt / f"noneu_land_market_{year}.csv", keep_default_na=False)
     rms_list = sorted(set(lm.rms))
     e = pd.read_parquet(raw_file(a.raw, RAW_ELAS))
     if e["special"].fillna("").ne("").any():
         raise ValueError("p_elasLU: special values")
     e = e[(e.d4 == "CAL") & e.d1.isin(rms_list) & e.d2.isin(LU_ELA) & e.d3.isin(LU_ELA)]
     d = pd.read_parquet(raw_file(a.raw, RAW_DATA), columns=["d1", "d2", "d3", "d4", "value", "special"])
-    d = d[d.d1.isin(rms_list) & (d.d2 == "PPRI") & (d.d3 == "INPE") & (d.d4 == "CAL")]
+    d = d[d.d1.isin(rms_list) & (d.d2 == "PPRI") & (d.d3 == "INPE") & (d.d4 == point)]
     inpe = {r_.d1: float(r_.value) for r_ in d.itertuples(index=False)}
     missing = sorted(set(rms_list) - set(inpe))
     if missing:
-        raise ValueError(f"sim_ini DATA: no PPri Inpe CAL for {missing}")
+        raise ValueError(f"sim_ini DATA: no PPri Inpe {point} for {missing}")
     rows = [(r_.d1, r_.d2, r_.d3, repr(float(r_.value)), repr(inpe[r_.d1])) for r_ in e.itertuples(index=False)]
     out = pd.DataFrame(rows, columns=["rms", "lu", "lu1", "elas", "inpe"]).sort_values(["rms", "lu", "lu1"])
     out.to_csv(OUT, index=False, lineterminator="\n")
+    if year != 2030:                                   # the check files and the label order: 2030's only
+        print(f"{OUT.relative_to(ROOT)}: {out.rms.nunique()} regions, {len(out)} rows; INPE {sorted(set(inpe.values()))}")
+        return
     g = pd.read_parquet(raw_file(a.raw, RAW_GD))
     g = g[g.d1.isin(rms_list) & (g.d2 == "") & g.d3.isin(LU_ELA) & g.d4.isin(["D_AREA", "ProfitLandUse"])
           & (g.d5 == "2030")]

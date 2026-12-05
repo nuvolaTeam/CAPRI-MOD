@@ -2638,19 +2638,15 @@
     "builder": "build_noneu_feed_nq:year_2017"
    }
   },
-  "capri_data/2017/market/noneu_land_elas.csv": {
-   "description": "CAPRI's land-use elasticities p_elasLU at the calibration point (the land of lu to the rent of lu1) and the input price index DATA PPri Inpe CAL per non-EU market region, from sim_ini_21730 on the raw set: the land owners' welfare (reports/welfare.gms l. 345-400; tools/build/build_noneu_land_welfare.py; register DEP-43)",
+  "capri_data/2017/market/noneu_land_elas_2017.csv": {
+   "description": "CAPRI's land-use elasticities p_elasLU at the calibration point (the land of lu to the rent of lu1) and the input price index DATA PPri Inpe CAL per non-EU market region, from sim_ini_21730 on the raw set: the land owners' welfare (reports/welfare.gms l. 345-400; tools/build/build_noneu_land_welfare.py; register DEP-43) The base year's: CAPRI's 2030 calibration's p_elasLU (the project lead's choice (b)) with PPri Inpe at BAS (1) (KNOWN_ISSUES K253).",
    "kind": "calibrated",
-   "vintage": "2030 calibration point",
+   "vintage": "2017 ex-post point",
    "domain": "market",
    "status": "live",
    "rows": 1609,
    "columns": 5,
    "units": "U_Elasticity, U_ratio",
-   "read_by_model": [
-    "capri_mod/market/inputs.py",
-    "capri_mod/market/welfare.py"
-   ],
    "origin": {
     "nature": "capri",
     "builder": "build_noneu_land_welfare (not in the trace yet)"
@@ -6002,6 +5998,21 @@
     "nature": "capri",
     "builder": "build_noneu_feed_nq:"
    }
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/market/noneu_land_elas_2030.csv": {
+   "description": "CAPRI's land-use elasticities p_elasLU at the calibration point (the land of lu to the rent of lu1) and the input price index DATA PPri Inpe CAL per non-EU market region, from sim_ini_21730 on the raw set: the land owners' welfare (reports/welfare.gms l. 345-400; tools/build/build_noneu_land_welfare.py; register DEP-43) The 2030 run's (capri_data/2017/market/noneu_land_elas.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "calibrated",
+   "vintage": "2030 calibration point",
+   "domain": "market",
+   "status": "live",
+   "rows": 1609,
+   "columns": 5,
+   "units": "U_Elasticity, U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_noneu_land_welfare (not in the trace yet)"
+   },
+   "catalogue_note": "CAPRI's land-use elasticities p_elasLU and the input price index per non-EU market region, for the land owners' welfare (not re-checked)"
   },
   "capri_data/baselines/capri_greendeal_ref/1730/market/noneu_land_market_2030.csv": {
    "description": "CAPRI's market land block per non-EU market region without supply models (LandSupplyMNL_, LndSupplyEqualsDemand_, rentFromProdpriceLand_, arm/market_model.gms l. 1696-1790): land, rent, MNL constant p_aLU CUR and ARTO - INLW per land type, from sim_ini_21730 (tools/build/build_noneu_market_supply_nq.py build_land_market; MARKET_TRQ_PORT.md stage 7) The 2030 run's (capri_data/2017/market/noneu_land_market.csv until 5 December 2026, KNOWN_ISSUES K253).",

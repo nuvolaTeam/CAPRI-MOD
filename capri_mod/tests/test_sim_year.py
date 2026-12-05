@@ -56,7 +56,7 @@ def test_a_year_without_its_inputs_stops_naming_them(tmp_path):
     miss = missing_sim_year_inputs(2040, root=tmp_path)
     assert len(miss) == len(SIM_YEAR_INPUTS) + len(TRAJECTORY_INPUTS)
     assert tmp_path / "baselines" / "capri_greendeal_ref" / "1740" / "supply" / "input_coefs_2040.csv" in miss
-    with pytest.raises(FileNotFoundError, match=r"simulation year 2040: 140 of its inputs are missing"):
+    with pytest.raises(FileNotFoundError, match=r"simulation year 2040: 141 of its inputs are missing"):
         check_sim_year_inputs(2040, root=tmp_path)
     check_sim_year_inputs(2030)                                     # the repository's 2030 inputs: nothing missing
 
@@ -159,6 +159,6 @@ def test_a_base_year_run_takes_the_base_years_own_inputs(tmp_path):
         assert sim_name("eu_ms_balance_{SIMY}.csv") == "eu_ms_balance_2017.csv"
         assert year_dir(DATA, year_of_file("eu_ms_balance_2017.csv", "2017") or "2017", "2017") == DATA / "2017"
     assert set(BASE_RUN_INPUTS) <= set(SIM_YEAR_INPUTS)               # each is an input of the year
-    assert missing_base_run_inputs(DATA) == []                        # all 79 built (K252 (c), K253, K255; 5 December 2026)
+    assert missing_base_run_inputs(DATA) == []                        # all 80 built (K252 (c), K253, K255; 5 December 2026)
     miss = missing_base_run_inputs(tmp_path)                          # a folder without them names each one,
-    assert len(miss) == 79 and all("2017" in m for m in miss)         # at the base year
+    assert len(miss) == 80 and all("2017" in m for m in miss)         # at the base year

@@ -1,5 +1,5 @@
 """CAPRI's land owners' welfare in the non-EU market regions (reports/welfare.gms l. 345-400, %supremaMrk% on; register
-DEP-43): its formula on CAPRI's own data (noneu_land_elas.csv, noneu_land_market_2030.csv: p_elasLU, the trend point's land
+DEP-43): its formula on CAPRI's own data (noneu_land_elas_2030.csv, noneu_land_market_2030.csv: p_elasLU, the trend point's land
 and rents, the input price index) and its Green Deal step's rents gives the step's ProfitLandUse per region and land
 type (capri_data/validation/greendeal_2030/noneu_landuse_welfare.csv, CAPRI's dataOut)."""
 from pathlib import Path
@@ -13,7 +13,7 @@ DATA = Path(__file__).resolve().parents[2] / "capri_data"
 
 
 def test_the_land_owners_surplus_is_capris_in_its_green_deal_step():
-    el = pd.read_csv(DATA / "2017" / "market" / "noneu_land_elas.csv", keep_default_na=False)
+    el = pd.read_csv(DATA / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "noneu_land_elas_2030.csv", keep_default_na=False)
     lm = pd.read_csv(DATA / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "noneu_land_market_2030.csv", keep_default_na=False)
     chk = pd.read_csv(DATA / "validation" / "greendeal_2030" / "noneu_landuse_welfare.csv", keep_default_na=False)
     n = moved = 0

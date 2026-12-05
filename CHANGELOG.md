@@ -791,6 +791,10 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   elasticities and raw milk supply slopes; the 2030 files moved under the year's name (byte-identical); the market's
   dairy blocks and the bridge's dairy yields read the run's year. capri_mod/market/inputs.py named the world blocks'
   builder build_dairy_world_markets.py (another builder's): corrected. 52 base-folder files left.
+- **K253: the non-EU land owners' elasticities of the base year (5 December 2026):** build_noneu_land_welfare.py takes
+  --year (2017: the 2030 calibration's p_elasLU with PPri Inpe at "BAS"); noneu_land_elas_2030.csv moved to the
+  baseline's year folder (byte-identical); the market's welfare reads the run's year. The file was missing from the
+  K253 classification: its builder reads the raw set and is not in the pipeline's trace.
 - **K253: the non-EU feed demand of the base year (5 December 2026):** build_feed_demand_nonEU.py takes --year: the
   base year's feed shares at Data_CAL "BAS", the 2030 calibration's p_ElasFeed (choice (b)) weighted with the base
   year's feed; the files named feed_demand_nonEU_<year>.csv with the companions after the year. The 2030 files moved

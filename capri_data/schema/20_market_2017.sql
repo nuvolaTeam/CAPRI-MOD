@@ -269,8 +269,8 @@ COMMENT ON TABLE noneu_land_mnl_2017 IS 'CAPRI''s MNL land supply coefficients p
 INSERT INTO value_units VALUES
   ('noneu_land_mnl_2017', 'b', 'U_ratio', 'capri', 'CAPRI p_bLu CUR, per EUR/ha of rent (the exponent is dimensionless)');
 
--- file: capri_data/2017/market/noneu_land_elas.csv
-CREATE TABLE noneu_land_elas (
+-- file: capri_data/baselines/capri_greendeal_ref/1730/market/noneu_land_elas_2030.csv
+CREATE TABLE noneu_land_elas_2030 (
     rms VARCHAR NOT NULL REFERENCES rms_to_rm (rms),
     lu VARCHAR NOT NULL CHECK (lu IN ('FORE', 'ARTIF', 'OLND', 'TCRP', 'FODFAL', 'FRUN')),
     lu1 VARCHAR NOT NULL CHECK (lu1 IN ('FORE', 'ARTIF', 'OLND', 'TCRP', 'FODFAL', 'FRUN')),
@@ -278,10 +278,24 @@ CREATE TABLE noneu_land_elas (
     inpe DOUBLE NOT NULL CHECK (inpe > 0),
     PRIMARY KEY (rms, lu, lu1)
 );
-COMMENT ON TABLE noneu_land_elas IS 'CAPRI''s land-use elasticities p_elasLU at the calibration point (the land of lu to the rent of lu1) and the input price index DATA PPri Inpe CAL per non-EU market region, from sim_ini_21730 on the raw set: the land owners'' welfare (reports/welfare.gms l. 345-400; tools/build/build_noneu_land_welfare.py; register DEP-43)';
+COMMENT ON TABLE noneu_land_elas_2030 IS 'CAPRI''s land-use elasticities p_elasLU at the calibration point (the land of lu to the rent of lu1) and the input price index DATA PPri Inpe CAL per non-EU market region, from sim_ini_21730 on the raw set: the land owners'' welfare (reports/welfare.gms l. 345-400; tools/build/build_noneu_land_welfare.py; register DEP-43) The 2030 run''s (capri_data/2017/market/noneu_land_elas.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('noneu_land_elas', 'elas', 'U_Elasticity', 'capri', 'CAPRI p_elasLU(RMS, luEla, luEla1, "CAL")'),
-  ('noneu_land_elas', 'inpe', 'U_ratio', 'capri', 'CAPRI DATA(RMS, "PPri", "Inpe", "CAL"), the input price index (welfare.gms divides the rents by it)');
+  ('noneu_land_elas_2030', 'elas', 'U_Elasticity', 'capri', 'CAPRI p_elasLU(RMS, luEla, luEla1, "CAL")'),
+  ('noneu_land_elas_2030', 'inpe', 'U_ratio', 'capri', 'CAPRI DATA(RMS, "PPri", "Inpe", "CAL"), the input price index (welfare.gms divides the rents by it)');
+
+-- file: capri_data/2017/market/noneu_land_elas_2017.csv
+CREATE TABLE noneu_land_elas_2017 (
+    rms VARCHAR NOT NULL REFERENCES rms_to_rm (rms),
+    lu VARCHAR NOT NULL CHECK (lu IN ('FORE', 'ARTIF', 'OLND', 'TCRP', 'FODFAL', 'FRUN')),
+    lu1 VARCHAR NOT NULL CHECK (lu1 IN ('FORE', 'ARTIF', 'OLND', 'TCRP', 'FODFAL', 'FRUN')),
+    elas DOUBLE NOT NULL,
+    inpe DOUBLE NOT NULL CHECK (inpe > 0),
+    PRIMARY KEY (rms, lu, lu1)
+);
+COMMENT ON TABLE noneu_land_elas_2017 IS 'CAPRI''s land-use elasticities p_elasLU at the calibration point (the land of lu to the rent of lu1) and the input price index DATA PPri Inpe CAL per non-EU market region, from sim_ini_21730 on the raw set: the land owners'' welfare (reports/welfare.gms l. 345-400; tools/build/build_noneu_land_welfare.py; register DEP-43) The base year''s: CAPRI''s 2030 calibration''s p_elasLU (the project lead''s choice (b)) with PPri Inpe at BAS (1) (KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('noneu_land_elas_2017', 'elas', 'U_Elasticity', 'capri', 'CAPRI p_elasLU(RMS, luEla, luEla1, "CAL")'),
+  ('noneu_land_elas_2017', 'inpe', 'U_ratio', 'capri', 'CAPRI DATA(RMS, "PPri", "Inpe", "BAS"), the input price index (welfare.gms divides the rents by it)');
 
 -- file: capri_data/2017/market/noneu_supply_order.csv
 CREATE TABLE noneu_supply_order (

@@ -57,7 +57,7 @@ BUILDERS = {
     "noneu_market_supply_nq_{SIMY}.csv": "build_noneu_market_supply_nq.py",
     "noneu_land_market_{SIMY}.csv": "build_noneu_market_supply_nq.py",
     "noneu_land_mnl_{SIMY}.csv": "build_noneu_market_supply_nq.py",
-    "noneu_land_elas.csv": "build_noneu_land_welfare.py",
+    "noneu_land_elas_{SIMY}.csv": "build_noneu_land_welfare.py",
     "noneu_supply_order.csv": "build_noneu_land_welfare.py",
     "noneu_market_prod_{SIMY}.csv": "build_noneu_market_supply_nq.py",
     "rmssup_prod_trd_{SIMY}.csv": "build_rmssup_prod_trd_2030.py",

@@ -48,6 +48,7 @@ SIM_YEAR_INPUTS = (
     "market/gl_demand_b_{SIMY}.csv", "market/gl_demand_goods_{SIMY}.csv", "market/gl_demand_regions_{SIMY}.csv",
     "market/market_prod_grof_{SIMY}.csv", "market/raw_milk_prices_{SIMY}.csv", "market/rmssup_prod_trd_{SIMY}.csv",
     "market/supply_elas_eu_{SIMY}.csv", "market/supply_elas_region_{SIMY}.csv", "market/welfare_base_{SIMY}.csv",
+    "market/noneu_land_elas_{SIMY}.csv",
     "market/feed_demand_nonEU_{SIMY}_capri_regions.csv",
     "market/feed_demand_nonEU_{SIMY}_elasticities.csv",
     "market/feed_demand_nonEU_{SIMY}.csv",
@@ -127,6 +128,7 @@ BASE_RUN_INPUTS = (
     # the GL food demand of the year's elasticity file on the year's point (K253; the base year's: the ex-post point,
     # Data_CAL "BAS", its commitments re-fitted at the run's start as CAPRI's ex-post simulation does)
     "market/gl_demand_b_{SIMY}.csv", "market/gl_demand_goods_{SIMY}.csv", "market/gl_demand_regions_{SIMY}.csv",
+    "market/noneu_land_elas_{SIMY}.csv",
     "market/feed_demand_nonEU_{SIMY}_capri_regions.csv",
     "market/feed_demand_nonEU_{SIMY}_elasticities.csv",
     "market/feed_demand_nonEU_{SIMY}.csv",

@@ -409,12 +409,12 @@ class WelfareMixin:
         (reports/welfare.gms l. 349-360): {rms: {"tr": trade region, "lu": its luEla types with land and rent, "lev",
         "rent": the trend point's land (1000 ha) and rents (EUR per ha; noneu_land_market_<year>.csv, CAPRI's LEVL and D_AREA at
         the calibration point), "inpe": DATA(RMS, "PPri", "Inpe", "TRD"), "H": {(a, b): p_hessLU}, "c": {a: p_cnstLU}}}
-        (noneu_land_elas.csv: p_elasLU at "Cal", tools/build/build_noneu_land_welfare.py); {} without the files."""
+        (noneu_land_elas_<year>.csv: p_elasLU at "Cal", tools/build/build_noneu_land_welfare.py); {} without the files."""
         cached = getattr(self, "_land_welf_cache", None)
         if cached is not None:
             return cached
         inp = self._inp()
-        el = inp.csv("noneu_land_elas.csv", required=False, keep_default_na=False)
+        el = inp.csv(_sim_name("noneu_land_elas_{SIMY}.csv"), required=False, keep_default_na=False)
         lm = inp.csv(_sim_name("noneu_land_market_{SIMY}.csv"), required=False, keep_default_na=False)
         out: dict = {}
         if el is not None and lm is not None:
