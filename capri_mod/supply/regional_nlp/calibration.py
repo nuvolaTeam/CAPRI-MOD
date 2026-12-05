@@ -148,6 +148,22 @@ class CalibrationBlock:
             land_rows = land_rows + [gi_pg]
             keep_act = ~np.isin(act, np.array([gi_pg]))
             act, lo_l, hi_l = act[keep_act], lo_l[keep_act], hi_l[keep_act]
+        # the entitlement row's multiplier at CAPRI's calibration's (K259; policy._entitlement_columns, supply.
+        # entitlement_cal_dual "capri"): CAPRI's calibration model holds the row and its PMP constants are the
+        # activities' marginals of that solve,
+        #     MODEL m_capMod / [the linear equation list] /;                       (supply/supply_model.gms l. 5447-5450;
+        #                       sumEntl_ and overShotEntl_ in that list: supply/supply_model_e_list_linear.gms l. 80-81)
+        #     SOLVE m_capMod USING NLP MAXIMIZING v_obje;                          (supply/calibrate_supply.gms l. 135)
+        # so the multiplier its solve took at the kink (eligible area = limit) is in the eligible crops' linear terms:
+        # fixed at it here, the rest of the fit around it (the overshoot's bound takes cut - multiplier)
+        mu_e = self.spec.get("entl_cal_dual")
+        if mu_e is not None:
+            for gi, (kind, i, jr, rs) in enumerate(self.gmap):
+                if i is not None and i < len(self.labels) and self.labels[i] == "entitlements" and kind == "le":
+                    lam_fix[gi] = max(float(mu_e), 0.0) * rs
+                    land_rows = land_rows + [gi]
+                    keep_act = ~np.isin(act, np.array([gi]))
+                    act, lo_l, hi_l = act[keep_act], lo_l[keep_act], hi_l[keep_act]
         # CAPRI's limit of the ration's fat (SupplementPerc_): the fat share enters its own row only and has no cost, so
         # where it is interior at the base the row's multiplier is its first-order condition's, -grad / J (0 at a base
         # without linseed), as the fertilisation block's above; the slack at its lower bound takes the rest where that

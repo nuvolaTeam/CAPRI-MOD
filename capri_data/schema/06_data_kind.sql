@@ -278,6 +278,7 @@ INSERT INTO data_kind VALUES
   ('capri_data/2017/market/world_market_baseline.csv', 'base', 'by file: CAPRI''s base-period (BAS) market balances'),
   ('capri_data/2017/market/world_market_baseline_products.csv', 'structure', 'by rule: codes, sets, correspondences'),
   ('capri_data/2017/market/world_prices.csv', 'base', 'by file: 2017 market data'),
+  ('capri_data/baselines/capri_greendeal_ref/1730/policy/cap14_entitlement_dual_2030.csv', 'coefficients', 'by file: policy instruments (payments, tariffs, ceilings, scheme shares)'),
   ('capri_data/baselines/capri_greendeal_ref/1730/policy/cap_ceilings_2030.csv', 'coefficients', 'by file: policy instruments (payments, tariffs, ceilings, scheme shares)'),
   ('capri_data/2017/policy/cap_ceilings_2017.csv', 'coefficients', 'by file: policy instruments (payments, tariffs, ceilings, scheme shares)'),
   ('capri_data/2017/policy/cap14_national_ceilings.csv', 'coefficients', 'by file: policy instruments (payments, tariffs, ceilings, scheme shares)'),

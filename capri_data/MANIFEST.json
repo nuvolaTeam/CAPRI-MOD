@@ -6257,6 +6257,25 @@
    },
    "catalogue_note": "CAPRI's welfare report base values per behavioural region (reports/welfare.gms conventions; tools/build/build_welfare_base.py): the welfare levels are these plus the change from the calibration point (not re-checked)"
   },
+  "capri_data/baselines/capri_greendeal_ref/1730/policy/cap14_entitlement_dual_2030.csv": {
+   "description": "The entitlement row's multiplier at CAPRI's 2030 calibration point per model region: CAPRI's reference D_sumEntl over the 2030 deflator, 0 where it reports none (KNOWN_ISSUES K259; tools/build/build_entitlement_dual.py)",
+   "kind": "coefficients",
+   "vintage": "2030",
+   "domain": "policy",
+   "status": "live",
+   "vintage_exception": "the entitlement row's multiplier at CAPRI's 2030 calibration point (KNOWN_ISSUES K259)",
+   "rows": 250,
+   "columns": 2,
+   "units": "U_EuPerHa",
+   "read_by_model": [
+    "capri_mod/supply/entitlements.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_entitlement_dual:"
+   },
+   "catalogue_note": "tools/build/build_entitlement_dual.py; CAPRI's 2030 reference D_sumEntl over the 2030 deflator, 0 where it reports none (not re-checked)"
+  },
   "capri_data/baselines/capri_greendeal_ref/1730/policy/cap_ceilings_2030.csv": {
    "description": "CAPRI's 2030 CAP budgets and the per-activity premium split by scheme (Pillar I, LFA, Natura 2000, agri-environment). (tools/build/build_cap_ceilings_2030.py)",
    "kind": "coefficients",

@@ -36,7 +36,8 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 
 | # | Issue | Status |
 |---|---|---|
-| [K258](#k258) | The Green Deal's landscape floor (pol_input/greendeal/landscape.gms: lndscpTarg/10 x p_setAsideTarget x UAAR + SETF) and the fallow's bound under it were sized on the region's land data (land_availability.csv's four land types, projected to 2030) where CAPRI takes its baseline's UAAR (p_baselineDataout): 3-4% lower in BG010000 and AT120000, so the floor bound below CAPRI's in the regions where it binds (the set-aside and idled histosols 37 kha below CAPRI's floors in 57 regions, ckpt15r) | fixed (local, 5 December 2026): the floor's UAAR is the land types without slack at the land market's base (CAPRI's UAAR at the calibration point, within 1e-11 kha in all 236 regions at 2030), else the crops' base areas |
+| [K259](#k259) | The entitlement row (sumEntl_/overShotEntl_) was left out of the model's calibration, its multiplier at the base 0 in every region, where CAPRI's calibration model holds it and its PMP constants carry the multiplier its solve took at the kink (eligible area = limit): its reference reports the cut in 13 regions and part of it in 2 (LV, DK, ES42, ES43, FR21, FR22, FR72, PL11, PL31, PL41, BG01, EL12, HU32, RO05, SE02); in the Green Deal (overshoot, multiplier = cut) the model's crops there lost the cut at the margin, CAPRI's nothing | fixed (local, 5 December 2026): supply.entitlement_cal_dual "capri" keeps the row in the calibration at CAPRI's multiplier (cap14_entitlement_dual_2030.csv, its reference's D_sumEntl); "zero" the former |
+| [K258](#k258) | The Green Deal's landscape floor (pol_input/greendeal/landscape.gms: lndscpTarg/10 x p_setAsideTarget x UAAR + SETF) and the fallow's bound under it were sized on the region's land data (land_availability.csv's four land types, projected to 2030) where CAPRI takes its baseline's UAAR (p_baselineDataout): 3-4% lower in BG010000 and AT120000, so the floor bound below CAPRI's in the regions where it binds (the set-aside and idled histosols 38 kha below CAPRI's floors in 59 regions, ckpt15r) | fixed (local, 5 December 2026): the floor's UAAR is the land types without slack at the land market's base (CAPRI's UAAR at the calibration point, within 1e-11 kha in all 236 regions at 2030), else the crops' base areas |
 | [K257](#k257) | A region's environmental indicators failed where its reported solve had no cattle member herds (a projected year's first solve, whose split columns wait for its duals): the manure CH4's member factors looked up the animal itself in the members' profile (KeyError 'DCOW'), and the region was left out of the environmental table (IT200000 and ES410000 in one-loop 2030 test runs) | fixed (local, 5 December 2026): the members' factors only where the solution has the members' herds; an animal reported as itself keeps its own factor |
 | [K256](#k256) | Three builders did not reproduce their committed files (the builder audit of 4 December 2026): winter_cover_share.csv lacked the 250 NECR rows of build_cover_crops, pmp_capri_2030.csv and pmp_recipe_2030.csv the 119 NECR rows of build_pmp_capri_2030, and the recipe tables recipe_2017/2030_quad_techn differed from build_pmp_recipe's output in 872 cells | fixed (local, 4 December 2026): the five files rebuilt with their builders (the common rows of the PMP tables within 8.8e-11; pmp_recipe_2017.csv unchanged); the effect on the 20-unit Green Deal pair: the Green Deal within 8.5e-7 relative, the baseline within 8.7e-6 but two feed cells (PT180000's poultry FENE 8.8%, AT330000's FROO dual 1.2e-4) |
 | [K255](#k255) | The market supply elasticities named 1717 (CAPRI's copy of its last baseline calibration, the 2050 one on the project lead's installation) were read by the 2030 runs, where CAPRI's 2030 simulation reads elas_2_1730 | fixed (local, 4 December 2026): each run reads the elasticities of its year (sim_name): capri_supply_elas_market_<year>.csv, supply_elas_eu_<year>.csv, supply_elas_region_<year>.csv; the 2030 ones built from elas_2_1730defaulta on the raw set, the 2017 ones first byte-identical under the year's name, then (the project lead's choice (b), 22:22) from the 2030 calibration too (K253); the EU medians of 2030 differ from 2017's by 0.23% at the median, 3.3% at most (milk); the effect on the 20-unit Green Deal pair: the Green Deal within 8.5e-7 relative, the baseline within 8.7e-6 but two feed cells (PT180000's poultry FENE 8.8%, AT330000's FROO dual 1.2e-4) |
@@ -4789,12 +4790,54 @@ pesticide_items.py).
 Tests: capri_mod/tests/test_pesti_supply.py (the loader's codes; the mean technology in the spec),
 capri_mod/tests/test_pesticide_income.py (PLAP out of a crop without module terms).
 
+<a id="k259"></a>
+### K259: the entitlement row's multiplier at the calibration point (found and fixed 5 December 2026)
+
+Found in the Green Deal check of Latvia's soft wheat (KB plans/validation/GD_GAP_INVESTIGATION_2026-12-05.md section 13;
+LV000000 at CAPRI's Green Deal prices: soft wheat -12.9% against CAPRI's -4.5%). In the 2030 reference the eligible area
+of every region equals its entitlement limit (226 of 226: the limit is the crops' trend level, CAPRI's calibration
+level), a kink where the row's multiplier can be anything in [0, cut]. The model left the row out of its calibration
+(capri_mod/supply/nlp.py, "the row's multiplier zero, as in CAPRI's PMP terms, prep_sim_pmp_terms.gms l. 166"; that line
+is the objective's start value, not the calibration), so its multiplier at the base was 0 everywhere. CAPRI's
+calibration model holds the row,
+
+    MODEL m_capMod
+    /
+$   include 'supply/supply_model_e_list_linear.gms'
+                 /;
+
+(supply/supply_model.gms l. 5447-5450; sumEntl_ and overShotEntl_ in that list, supply_model_e_list_linear.gms
+l. 80-81; solved in supply/calibrate_supply.gms l. 135, def_endCut.gms included by the CAP base scenario files), and its
+PMP constants are the activities' marginals of that solve (supply/define_const_pmp_param.gms l. 61-62): the multiplier its
+solve took at the kink is in them, and its reference, which reproduces the calibration point, reports it (D_sumEntl):
+the cut in 13 regions (BG010000, DK000000, EL120000, ES420000, ES430000, FR210000, FR720000, HU320000, LV000000,
+PL110000, PL310000, PL410000, RO050000), part of it in FR220000 (149.47 of 151.48 EUR/ha in the model's money) and
+SE020000 (3.46 of 101.98), about 0 in the others.
+
+- **Effect:** in the Green Deal both models pass the limit (overshoot > 0, the multiplier the cut); in those 15 regions
+  the model's crops lost the cut at the margin (LV 54.8, DK 167.2, ES420000 92.4 EUR/ha), CAPRI's nothing. At CAPRI's
+  prices (LV000000, DK000000, ES420000) the fix gives the summed absolute activity gaps against CAPRI's changes LV
+  114.5 -> 120.7 kha (SWHE -46.1 -> -32.6, OATS 18.2 -> 26.3), DK 49.8 -> 38.4, ES420000 131.6 -> 135.7 (BARL -36.2 ->
+  -16.0, PULS 31.3 -> 46.8): the entitlement term moves as CAPRI's, the three regions' total about unchanged (295.9 ->
+  294.8); the rest of their gaps is the N block (section 13).
+- **Fix (5 December 2026, local):** tools/build/build_entitlement_dual.py writes CAPRI's multiplier at its 2030
+  calibration point (its reference's D_sumEntl over the 2030 deflator, as the land rents at the same point,
+  build_land_rents.py) to baselines/capri_greendeal_ref/1730/policy/cap14_entitlement_dual_2030.csv;
+  capri_mod/supply/entitlements.py cal_dual reads it; policy._entitlement_columns sets ev.entl_cal_dual (at most the cut);
+  nlp.py keeps the row in the calibration where it is given, and regional_nlp/calibration.py fixes its multiplier at it
+  (the eligible crops' linear terms carry it, the overshoot's bound takes cut - multiplier). Setting
+  supply.entitlement_cal_dual: "capri" (default), "zero" (until 5 December 2026). Departure kept: CAPRI's value is read
+  from its reference's results (its calibration's degenerate choice, which no rule of its code gives). Test:
+  test_the_entitlement_row_keeps_capris_calibration_multiplier (PL110000: the row's dual at the base the cut, the base
+  reproduced).
+- **Status:** fixed (local, 5 December 2026); the EU effect to be measured in the next cloud run.
+
 <a id="k258"></a>
 ### K258: the landscape floor sized on the region's land data, not on the baseline's UAAR (found and fixed 5 December 2026)
 
 Found in the Green Deal land check (KB plans/validation/GD_GAP_INVESTIGATION_2026-12-05.md section 12): in ckpt15r the
-set-aside (VSET, FALL) and the idled histosols add up to less than CAPRI's FALL.FLOOR in 57 regions, by 37 kha in all,
-all of them where the model's floor binds (BG010000 99.0 kha against CAPRI's 101.5, AT120000 98.2 against 100.1,
+set-aside (VSET, FALL) and the idled histosols add up to less than CAPRI's FALL.FLOOR in 59 of the 213 EU regions, by
+38.3 kha in all, all of them where the model's floor binds (BG010000 99.0 kha against CAPRI's 101.5, AT120000 98.2 against 100.1,
 FR530000 155.9 against 157.1). A probe of the floor's inputs (check_supply_gd.py with a hook on _build_constraints,
 BG010000 and AT120000) gave the cause: CAPRI sizes the floor on its baseline run's UAAR,
 
@@ -4809,7 +4852,7 @@ projection/projection_module.py) and no longer match CAPRI's 2030 UAAR: BG010000
 837.3 against 866.1. The member states' missing shares (p_setAsideTarget) and SETF were CAPRI's.
 
 - **Effect:** a floor lower than CAPRI's where the land data fall below the UAAR (higher where above), in the Green Deal
-  runs; with the floor binding, less fallow and idled histosol (EU in ckpt15r: VSET -88, FALL -66 kha against CAPRI;
+  runs; with the floor binding, less fallow and idled histosol (EU in ckpt15r: VSET -88, FALL -70 kha against CAPRI;
   not all of it from this). The fallow's upper bound under the floor (0.5 x UAAR per technology) was on the same land
   data (generous, not binding).
 - **Fix (5 December 2026, local):** capri_mod/supply/equations/greendeal/landscape.py p_baselineDataout_UAAR: the land
@@ -4819,6 +4862,8 @@ projection/projection_module.py) and no longer match CAPRI's 2030 UAAR: BG010000
   land-market data takes its crops' base areas. The floor and the fallow's bound use it (constraints.py). Departure kept:
   the base for the baseline's result; CAPRI's fallow bound takes the solve's current UAAR. Test:
   test_landscape_floor_is_sized_on_the_baselines_uaar.
+- **Check:** BG010000 and AT120000 at CAPRI's Green Deal prices (tools/check/check_supply_gd.py): the floors 101.538
+  and 100.103 kha, CAPRI's; FALL 93.39 -> 95.79 kha (CAPRI 95.93) and 57.12 -> 58.77 (CAPRI 58.76).
 - **Status:** fixed (local, 5 December 2026); its effect on the Green Deal pair to be measured in the next cloud run.
 
 <a id="k257"></a>

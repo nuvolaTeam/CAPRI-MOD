@@ -240,6 +240,10 @@ class RegionalSupplyModel(NetRevenuesBlock, ConstraintsBlock, SolveBlock, Region
     env_const = setting("supply.env_const")
     # CAPRI's endogenous entitlement limit (policy/def_endCut.gms, K136)
     entitlement_limit = setting("supply.entitlement_limit")
+    #: the entitlement row's multiplier at the calibration point (K259): "capri", CAPRI's calibration's (its reference's
+    #: D_sumEntl, cap14_entitlement_dual_<year>.csv), the row in the calibration at it; "zero", the row out of the
+    #: calibration, its multiplier zero (until 5 December 2026)
+    entitlement_cal_dual = setting("supply.entitlement_cal_dual")
     #: annual crops (sets.gms annualCrops) of the model and their crop-diversification groups (cropDivGrps: each
     #: annual crop alone, MAIS = grain and silage maize, OSET = set-aside and fallow)
     CROPDIV_GROUPS = {a: r["cropdiv_group"] for a, r in ACTIVITY_CLASSES.items() if r["cropdiv_group"]}

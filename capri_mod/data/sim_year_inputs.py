@@ -84,7 +84,7 @@ SIM_YEAR_INPUTS = (
     "market/processing_seeds_{SIMY}.csv",
     "market/use_components_{SIMY}.csv",
     # policy
-    "policy/cap_ceilings_{SIMY}.csv", "policy/premium_output_shares_{SIMY}.csv",
+    "policy/cap_ceilings_{SIMY}.csv", "policy/cap14_entitlement_dual_{SIMY}.csv", "policy/premium_output_shares_{SIMY}.csv",
     "policy/premium_scheme_shares_{SIMY}.csv",
     # supply
     "supply/capri_supply_elas_market_{SIMY}.csv", "supply/crop_inputs_{SIMY}.csv", "supply/input_coefs_{SIMY}.csv", "supply/land_market_{SIMY}.csv",

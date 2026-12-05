@@ -6195,8 +6195,9 @@ def test_the_straw_balance_is_capris_and_slack_at_the_2030_base(model):
 
 
 def test_the_entitlement_overshoot_keeps_its_cut_in_the_nlp_calibration(model):
-    """K177: the NLP calibration drops the entitlement row (the crops at their trend levels, as CAPRI's calibration
-    point) and takes the overshoot at zero, at its bound, so that its cost stays the cut. Mazowieckie's QP start held
+    """K177: the NLP calibration takes the overshoot at zero, at its bound, so that its cost stays the cut (the crops at
+    their trend levels, as CAPRI's calibration point; the row dropped from the calibration with supply.
+    entitlement_cal_dual "zero", kept at CAPRI's multiplier with "capri", K259). Mazowieckie's QP start held
     the base's rounding above the trend area (4.3e-5 thousand ha): the column counted as interior, the calibration put
     minus the cut into its linear term, and the overshoot ran to about 199,000 thousand ha with a zero dual."""
     from capri_mod.projection import ProjectionModule, BaselineTrajectory
@@ -6209,9 +6210,39 @@ def test_the_entitlement_overshoot_keeps_its_cut_in_the_nlp_calibration(model):
     mo = pm.supply_module._models["PL110000"]
     e = mo.res.entl
     assert e is not None and mo.res.nlp_ok, e
-    assert abs(e["overshoot"]) < 1e-3, e
+    # (with CAPRI's multiplier at the cut, K259, the overshoot's reduced cost is zero at the base: IPOPT's tolerance
+    # leaves a few hectares, 0.0025 kha of 955)
+    assert abs(e["overshoot"]) < 1e-5 * e["limit"], e
     cal = mo.par.nlp_cal
-    assert abs(float(cal["dq"].get("entl_overshoot", 0.0))) < 1e-6 * e["cut"], cal["dq"].get("entl_overshoot")
+    # (K177's fault put minus the cut there; with the row in the calibration at CAPRI's multiplier, the cut, K259, the
+    # fit leaves 0.0008 EUR/ha)
+    assert abs(float(cal["dq"].get("entl_overshoot", 0.0))) < 1e-4 * e["cut"], cal["dq"].get("entl_overshoot")
+
+
+def test_the_entitlement_row_keeps_capris_calibration_multiplier(model):
+    """K259: CAPRI's calibration model holds the entitlement rows (m_capMod, supply_model.gms l. 5447-5450) and its PMP
+    constants carry the multiplier its solve took where the eligible area is at its limit; its reference reports it
+    (D_sumEntl): in Mazowieckie (PL110000) the cut, 139.77 EUR/ha of 2030 = 109.43 in the model's money. With
+    supply.entitlement_cal_dual "capri" the calibration fixes the row's multiplier at it: the base is reproduced, the
+    overshoot zero, and the row's dual at the base the cut (with "zero", until 5 December 2026, it was 0)."""
+    from capri_mod.projection import ProjectionModule, BaselineTrajectory
+    from capri_mod.supply import entitlements as E
+
+    root = _repo_root()
+    assert E.cal_dual("PL110000", 2030) == pytest.approx(139.767416865383 / 1.2772161225411156, rel=1e-6)
+    assert E.cal_dual("PL120000", 2030) < 1e-3                       # CAPRI's solve: 0.00019, about 0
+    traj = BaselineTrajectory.from_file(str(root / "capri_data" / "scenarios" / "capri_ref_2030"))
+    pmod = ProjectionModule(model, traj, capri_prices_dir=str(trajectories_dir(root / "capri_data", 2030)))
+    res = pmod.run(years=[2030], regions=["PL110000"], max_outer_iter=1)
+    pm = getattr(pmod, "_last_projected_model", None) or model
+    mo = pm.supply_module._models["PL110000"]
+    e = mo.res.entl
+    assert e is not None and mo.res.nlp_ok, e
+    assert mo.ev.entl_cal_dual == pytest.approx(e["cut"], rel=1e-9)        # CAPRI's multiplier here is the cut
+    assert abs(e["overshoot"]) < 1e-5 * e["limit"], e
+    assert e["dual"] == pytest.approx(e["cut"], rel=1e-3), e
+    drift = res.baseline[2030]["metadata"].get("base_calibration_drift") or [0.0]
+    assert float(drift[0]) < 0.002, drift
 
 
 def test_the_grassland_need_carries_capris_split():

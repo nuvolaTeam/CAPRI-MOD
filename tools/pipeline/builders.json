@@ -688,6 +688,31 @@
    ]
   },
   {
+   "task": "build_entitlement_dual:",
+   "builder": "build_entitlement_dual",
+   "args": [],
+   "inputs": [
+    "capri_data/2017/policy/cap14_entitlement_levels.csv",
+    "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_price_ratios_2030.csv",
+    "capri_data/codes/capri_member_state_codes.csv",
+    "capri_data/codes/eu_market_blocks.csv",
+    "capri_data/codes/regional_units.csv"
+   ],
+   "code": [
+    "tools/build/build_entitlement_dual.py",
+    "tools/lib/_grep.py",
+    "tools/lib/_model_regions.py",
+    "tools/lib/_money.py",
+    "tools/lib/paths.py"
+   ],
+   "external": [
+    "$EXPORTS/res_2_1730greendeal_refdefaulta.zip"
+   ],
+   "outputs": [
+    "capri_data/baselines/capri_greendeal_ref/1730/policy/cap14_entitlement_dual_2030.csv"
+   ]
+  },
+  {
    "task": "build_cap_ceilings_2030:year_2017",
    "builder": "build_cap_ceilings_2030",
    "args": [

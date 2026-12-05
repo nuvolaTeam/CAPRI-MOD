@@ -191,3 +191,20 @@ def region_limit(region: str, acts, year: int):
             cols.append(j)
             limit += p_entlLimit_Limit(lev[c] for c in codes)
     return cut, limit, cols
+
+
+def cal_dual(region: str, year: int):
+    """The entitlement row's multiplier at the calibration point (EUR/ha, the model's money; KNOWN_ISSUES K259). CAPRI's
+    calibration model m_capMod (supply/supply_model.gms l. 5447-5450, solved in supply/calibrate_supply.gms l. 135) takes
+    the linear equation list, which holds the entitlement rows (supply/supply_model_e_list_linear.gms l. 80-81), and its
+    activities' marginals are the PMP constants (supply/define_const_pmp_param.gms l. 61-62), so the multiplier its
+    calibration took at the kink (eligible area = limit) is part of them; its reference reports it (D_sumEntl,
+    cap14_entitlement_dual_<year>.csv, tools/build/build_entitlement_dual.py). None without the year's file; 0 for a
+    region without a value."""
+    inp = _inputs.current()
+
+    def _load(i):
+        t = i.csv(f"cap14_entitlement_dual_{int(year)}.csv", "policy", required=False, keep_default_na=False)
+        return None if t is None else dict(zip(t.region, t.dual_eur_ha.astype(float)))
+    tab = inp.cached(f"cap14_entitlement_dual_{int(year)}", _load)
+    return None if tab is None else float(tab.get(region, 0.0))

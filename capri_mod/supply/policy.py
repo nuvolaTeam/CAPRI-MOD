@@ -33,8 +33,12 @@ class PolicyBlock:
         (cap14_settings.csv trend_year), where the member state has a ceiling of a cut scheme (setting
         supply.entitlement_limit). CAPRI has one overshoot per cut scheme with the same limit: their sum is this one
         column at the sum of the cuts. At the calibration point the crops are at their trend levels (CAPRI's TRD is
-        its 2030 calibration level) and the row is left out of the calibration, as the scenario's policy rows: the
-        overshoot is zero there and the row's multiplier too, as in CAPRI's PMP terms (prep_sim_pmp_terms.gms l. 166)."""
+        its 2030 calibration level), the overshoot zero, a kink where the row's multiplier can be anything between 0
+        and the cut. CAPRI's calibration holds the row (m_capMod, supply_model.gms l. 5447-5450; calibrate_supply.gms
+        l. 135), so its PMP constants carry the multiplier its solve took there, which its reference reports
+        (D_sumEntl): with supply.entitlement_cal_dual "capri" the calibration fixes the row's multiplier at it
+        (ev.entl_cal_dual; KNOWN_ISSUES K259), with "zero" (until 5 December 2026) the row is left out of the
+        calibration, its multiplier zero."""
         self.ev.entl_col = None
         self.res.entl = None
         if not getattr(type(self), "entitlement_limit", False):
@@ -67,6 +71,13 @@ class PolicyBlock:
         start = np.concatenate([start, [max(0.0, used - limit)]])
         self.ev.entl_col = Aa.shape[1] - 1
         self.res.entl = {"cut": cut, "limit": limit}
+        # the row's multiplier at the calibration point (K259): CAPRI's calibration holds the row (m_capMod) and its PMP
+        # constants carry the multiplier it took at the kink; "zero" leaves the row out of the calibration
+        self.ev.entl_cal_dual = None
+        if str(getattr(type(self), "entitlement_cal_dual", "zero")) == "capri":
+            mu = _entl.cal_dual(self.data.region_id, int(sim))
+            if mu is not None and mu > 0:
+                self.ev.entl_cal_dual = min(float(mu), float(cut))
         return Qa, ca, Aa, ba, start
 
     def _entl_record(self, y) -> None:

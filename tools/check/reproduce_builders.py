@@ -86,6 +86,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_model_premium_prices", [], []),            # after the crop premiums and the national prices
     ("build_nutrient_coefs_regional", [str(D17)], [D17]),
     ("build_cap_ceilings_2030", [], [REF]),
+    ("build_entitlement_dual", [], [REF]),                          # the entitlement row's calibration multiplier (K259)
     ("build_cap_ceilings_2030", ["--year", "2017"], []),
     ("build_capri_baseline_surplus", [], []),
     ("build_cover_crops", [], [GAMS]),

@@ -219,6 +219,11 @@ env_const = true
 # CAPRI's endogenous entitlement limit (policy/def_endCut.gms; supply_model.gms sumEntl_, overShotEntl_): a hectare of
 # crops beyond the region's trend area loses the member state's area payments per ha (K136)
 entitlement_limit = true
+# the entitlement row's multiplier at the calibration point (K259): "capri", CAPRI's calibration's (its calibration model
+# m_capMod holds the row, supply_model.gms l. 5447-5450, and its PMP constants carry the multiplier it took where the
+# eligible area is at its limit; its reference's D_sumEntl, cap14_entitlement_dual_<year>.csv), fixed in the model's
+# calibration; "zero", the row out of the calibration, its multiplier zero (until 5 December 2026)
+entitlement_cal_dual = "capri"
 # CAPRI's premium cut during a scenario's iterations (capmod/calculate_premiums.gms): prmcut.gms on the weighted levels
 # of the last steps (outer_loop.capri_step_weights) up to the step premium_response_max_step, the ported premiums'
 # change applied to the model's premiums per activity (capri_mod/policy/premium_response.py); "off" keeps them fixed
