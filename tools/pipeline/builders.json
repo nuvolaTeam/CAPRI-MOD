@@ -1060,14 +1060,17 @@
    ]
   },
   {
-   "task": "build_plant_protection_capri_step_2030",
+   "task": "build_plant_protection_capri_step_2030:",
    "builder": "build_plant_protection_capri_step_2030",
    "args": [],
    "inputs": [
+    "capri_data/baselines/capri_greendeal_ref/1730/supply/pesticide_par_2030.csv",
     "capri_data/codes/model_activities.csv",
     "capri_data/codes/regional_units.csv"
    ],
    "code": [
+    "capri_mod/__init__.py",
+    "capri_mod/csvio.py",
     "tools/build/build_plant_protection_capri_step_2030.py",
     "tools/lib/_grep.py",
     "tools/lib/_model_codes.py",

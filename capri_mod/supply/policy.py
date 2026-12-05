@@ -637,18 +637,29 @@ class PolicyBlock:
 
         enter p_linObjeCont as DATA x (p_technFact + 1) x UVAP (capmod/define_objc.gms l. 42-44), a T1 - T2 cost of
         plap_diff (0.8) x the crop's PLAP cost, where PLAP is in the objective. CAPRI's 2030 reference and its PMP
-        calibration ran with 5_aggregates: PLAP is out of PACT_TO_I (sets.gms l. 5365-5368), so techf.gms gives it no
-        factor, and the pesticides that replace it get none (techf.gms sets PLAP's only), so its calibrated T1 - T2
-        terms hold no plant-protection cost; its Green Deal step ran with "none", PLAP in the objective. With k the
-        model's calibrated term of the column and k' CAPRI's,
-        the calibration conditions at the base give k' = k + plap_diff x P_b (P_b the model's base cost of the crop,
-        which the model's calibration held); in the step
+        calibration ran with 5_aggregates: PLAP is out of PACT_TO_I (sets.gms l. 5365-5368), the pesticide aggregates
+        in (PACT_TO_I(PACT, pesModDis) = PACT_TO_I(PACT, "PLAP")), so techf.gms gives them the general inputs' factor
+        (l. 92-93),
 
-            CAPRI:  k' + plap_diff x P_s          = k + plap_diff x (P_b + P_s)
+            p_technFact(RS,TACT,I,"T1")      $ (PACT_TO_I(TACT,I) and (NOT FNUT(I))) = +0.25;
+            p_technFact(RS,TACT,I,"T2")      $ (PACT_TO_I(TACT,I) and (NOT FNUT(I))) = -0.25;
+
+        and its calibration applies them at DATA x (1 + p_technFact) per technology (supply/cal_pesti.gms l. 32-34;
+        CAPRI's pmppar_21730<MS> p_pestPar ApplPerHa, which pesticide_par_2030.csv reproduces within 1e-9): its
+        calibrated T1 - T2 terms hold the aggregates' T1 - T2 cost D_cal (0.5 x Plantp_cost; plantp_cost_t1_t2_eur_ha
+        of plant_protection_capri_step_2030.csv). Its Green Deal step ran with "none", PLAP in the objective. With k
+        the model's calibrated term of the column and k' CAPRI's, the calibration conditions at the base give
+        k' = k + plap_diff x P_b - D_cal (P_b the model's base cost of the crop, which the model's calibration held);
+        in the step
+
+            CAPRI:  k' + plap_diff x P_s          = k + plap_diff x (P_b + P_s) - D_cal
             model:  k  + plap_diff x (P_b + d_p)
 
-        so the column's cost moves by plap_diff x (P_s - d_p) (P_s _plap_capri_step_cost; d_p the model's change of the
-        crop's cost, greendeal_crop_delta). The other terms of the two calibrations are taken as equal."""
+        so the column's cost moves by plap_diff x (P_s - d_p) - D_cal (P_s _plap_capri_step_cost; d_p the model's change
+        of the crop's cost, greendeal_crop_delta). The other terms of the two calibrations are taken as equal (the
+        module's yield factor is 1 at the calibration in both technologies, yld_pest_fac_cal). Until 5 December 2026
+        without D_cal: the derivation took the aggregates to have no technology factor, as sim_ini_21730's p_technFact
+        has none (KNOWN_ISSUES K260); the model's technology shift towards T2 was 25-35% above CAPRI's in the EU."""
         if not bool(getattr(type(self), "greendeal_plap_mix_capri_step", False)):
             return 0.0
         if not bool(getattr(self.ev, "greendeal_group", False)) or not plap_diff:
@@ -658,7 +669,29 @@ class PolicyBlock:
         c = self._plap_capri_step_cost(a, float(gi.get("pc_plap", 0.0) or 0.0), tf, bool(gi.get("keep_tf", True)))
         if c is None:
             return 0.0
-        return float(plap_diff) * (c[0] - float(d_p))
+        return float(plap_diff) * (c[0] - float(d_p)) - self._plap_cal_t1_t2(a)
+
+    def _plap_cal_t1_t2(self, a: str) -> float:
+        """D_cal: the T1 - T2 cost per ha of crop a's pesticide aggregates at CAPRI's 2030 calibration (the
+        technology terms of its calibration absorbed it; _plap_mix_capri_step, K260), in the model's money; 0 without
+        the value (a crop without the module's aggregates, or the table without the column).
+
+        CAPRI's GAMS (supply/cal_pesti.gms l. 32-34), the applications its calibration values at DATA(UVAG, pestoAgg):
+
+              p_pestPar(runr,mCACT,pesModDis,A,"ApplPerHa")
+                 = Data(runr,mCACT,PESMODDIS,"y")*.001*(1+p_technFact(runr,MCACT,pesModDis,A))
+                 $ (p_technFact(runr,MCACT,"LEVL",A)*Data(runr,mCACT,"LEVL","y"))     ;
+
+        In this project's notation: D_cal = sum_i UVAG_i (ApplPerHa_i,T1 - ApplPerHa_i,T2) / deflator(2030), from
+        plant_protection_capri_step_2030.csv's plantp_cost_t1_t2_eur_ha (CAPRI's 2030 money)."""
+        t = getattr(self.data, "plap_capri_step", None)
+        sim = getattr(self.data, "sim_year", None)
+        if t is None or sim is None or a not in t.index or "plantp_cost_t1_t2_eur_ha" not in t.columns:
+            return 0.0
+        v = t.at[a, "plantp_cost_t1_t2_eur_ha"]
+        if v != v:
+            return 0.0
+        return float(v) / float(_inputs.money_deflator(int(sim)))
 
     def _apply_yield_input_costs(self) -> None:
         """The crops' input costs follow their yields, as CAPRI's define_inputs.gms sets the coefficient of a directly

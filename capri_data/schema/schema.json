@@ -79534,7 +79534,9 @@
    "notes": [],
    "read_by": {
     "model": [],
-    "builders": [],
+    "builders": [
+     "build_plant_protection_capri_step_2030"
+    ],
     "checks": [
      "tools/check/make_provenance.py"
     ],
@@ -79723,7 +79725,7 @@
    "file": "capri_data/baselines/capri_greendeal_ref/1730/supply/plant_protection_capri_step_2030.csv",
    "declared_in": "18_supply_more.sql",
    "layout": [],
-   "comment": "CAPRI's two valuations of each crop's plant protection at its 2030 reference, per regional unit and model crop: the Green Deal step's (pesticide disaggregation off: p_linObjeCont, DATA(PLAP) x the member state's UVAP(PLAP)) and the reference's and PMP calibration's (the pesticide module's aggregates, Plantp_cost). For the comparison switches supply.greendeal_plap_crop_level_capri_step and supply.greendeal_plap_mix_capri_step (DEP-51). (tools/build/build_plant_protection_capri_step_2030.py)",
+   "comment": "CAPRI's two valuations of each crop's plant protection at its 2030 reference, per regional unit and model crop: the Green Deal step's (pesticide disaggregation off: p_linObjeCont, DATA(PLAP) x the member state's UVAP(PLAP)) and the reference's and PMP calibration's (the pesticide module's aggregates, Plantp_cost), and the aggregates' T1 - T2 cost at that calibration (KNOWN_ISSUES K260). For the comparison switches supply.greendeal_plap_crop_level_capri_step and supply.greendeal_plap_mix_capri_step (DEP-51). (tools/build/build_plant_protection_capri_step_2030.py)",
    "columns": [
     {
      "name": "region",
@@ -79747,6 +79749,11 @@
     },
     {
      "name": "levl_capri",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "plantp_cost_t1_t2_eur_ha",
      "type": "DOUBLE",
      "not_null": true
     }
@@ -79779,7 +79786,8 @@
    "checks": [
     "(plap_uvap_eur_ha >= 0)",
     "(plantp_cost_eur_ha >= 0)",
-    "(levl_capri > 0)"
+    "(levl_capri > 0)",
+    "(plantp_cost_t1_t2_eur_ha >= 0)"
    ],
    "units": [
     {
@@ -79795,6 +79803,12 @@
      "basis": "dataOut(R, '', crop, 'Plantp_cost', '2030'), EUR per ha in CAPRI's 2030 money, same run"
     },
     {
+     "item": "plantp_cost_t1_t2_eur_ha",
+     "unit": "U_EuPerHa",
+     "status": "capri",
+     "basis": "sum over the pesticide aggregates of DATA(UVAG, pestoAgg, Y) x (ApplPerHa T1 - ApplPerHa T2) of CAPRI's 2030 calibration (p_pestPar of pmppar_21730<MS>, supply/cal_pesti.gms l. 32-34: DATA x (1 + p_technFact(pesModDis, A)), +-0.25 by intens/techf.gms l. 92-93 with the module on; read from pesticide_par_2030.csv, its port within 1e-9): the T1 - T2 cost the calibration's technology terms absorbed, 0.5 x Plantp_cost; EUR per ha in CAPRI's 2030 money; level-weighted where a model crop sums CAPRI activities; 0 for a crop without the aggregates (KNOWN_ISSUES K260)"
+    },
+    {
      "item": "plap_uvap_eur_ha",
      "unit": "U_EuPerHa",
      "status": "capri",
@@ -79804,7 +79818,7 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_plant_protection_capri_step_2030",
+    "builder": "build_plant_protection_capri_step_2030:",
     "sources": "$EXPORTS/res_2_1730greendeal_refdefaulta.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_infl.csv.gz; $SOURCES/gams/aggregation/defaultA.agg"
    },
    "notes": [],

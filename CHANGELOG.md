@@ -798,6 +798,11 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   the same CAPREG 2017 costs per ha, the yield-dependent parts at CAPRI's yield growth of the year (2030: 2017 -> 2030,
   median 1.07; 2017: 1, as define_inputs.gms at the base year). The 2030 file moved to the baseline's year folder
   (byte-identical); the supply reads the run's year. 27 base-folder files left.
+- **K260 fixed (5 December 2026):** DEP-51's T1 - T2 switch (supply.greendeal_plap_mix_capri_step) now subtracts the
+  T1 - T2 cost of the pesticide aggregates that CAPRI's calibration absorbed (its aggregates at 1.25 and 0.75 times the
+  mean, techf.gms l. 92-93 with the module on: 0.5 x Plantp_cost; plantp_cost_t1_t2_eur_ha of
+  plant_protection_capri_step_2030.csv). Without it the Green Deal's shift towards T2 was 25-35% above CAPRI's since
+  ckpt10 and the N-surplus dual 0.92 of CAPRI's (0.996 at ckpt9). The DEP-51 register row corrected.
 - **K259 fixed (5 December 2026):** the entitlement row's multiplier at the calibration point is CAPRI's (its calibration
   model holds the row; the reference's D_sumEntl, the cut in 13 regions and part of it in 2): supply.entitlement_cal_dual
   "capri" keeps the row in the calibration at it (cap14_entitlement_dual_2030.csv, tools/build/build_entitlement_dual.py);

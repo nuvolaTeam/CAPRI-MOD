@@ -36,6 +36,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 
 | # | Issue | Status |
 |---|---|---|
+| [K260](#k260) | DEP-51's T1 - T2 switch (supply.greendeal_plap_mix_capri_step) added CAPRI's step's 0.8 x PLAP cost to the mix columns as if CAPRI's calibration had no T1 - T2 plant-protection cost, but CAPRI's calibration (5_aggregates) applies the pesticide aggregates at 1.25 and 0.75 times the mean (techf.gms l. 92-93; its pmppar_21730 p_pestPar), a T1 - T2 cost of 0.5 x Plantp_cost its technology terms absorbed: the model's shift towards T2 25-35% above CAPRI's in the EU since ckpt10 (soft wheat dS -0.223 against -0.167), the N-surplus dual 0.92 of CAPRI's (0.996 at ckpt9) | fixed (local, 5 December 2026): the switch less that cost (plantp_cost_t1_t2_eur_ha of plant_protection_capri_step_2030.csv) |
 | [K259](#k259) | The entitlement row (sumEntl_/overShotEntl_) was left out of the model's calibration, its multiplier at the base 0 in every region, where CAPRI's calibration model holds it and its PMP constants carry the multiplier its solve took at the kink (eligible area = limit): its reference reports the cut in 13 regions and part of it in 2 (LV, DK, ES42, ES43, FR21, FR22, FR72, PL11, PL31, PL41, BG01, EL12, HU32, RO05, SE02); in the Green Deal (overshoot, multiplier = cut) the model's crops there lost the cut at the margin, CAPRI's nothing | fixed (local, 5 December 2026): supply.entitlement_cal_dual "capri" keeps the row in the calibration at CAPRI's multiplier (cap14_entitlement_dual_2030.csv, its reference's D_sumEntl); "zero" the former |
 | [K258](#k258) | The Green Deal's landscape floor (pol_input/greendeal/landscape.gms: lndscpTarg/10 x p_setAsideTarget x UAAR + SETF) and the fallow's bound under it were sized on the region's land data (land_availability.csv's four land types, projected to 2030) where CAPRI takes its baseline's UAAR (p_baselineDataout): 3-4% lower in BG010000 and AT120000, so the floor bound below CAPRI's in the regions where it binds (the set-aside and idled histosols 38 kha below CAPRI's floors in 59 regions, ckpt15r) | fixed (local, 5 December 2026): the floor's UAAR is the land types without slack at the land market's base (CAPRI's UAAR at the calibration point, within 1e-11 kha in all 236 regions at 2030), else the crops' base areas |
 | [K257](#k257) | A region's environmental indicators failed where its reported solve had no cattle member herds (a projected year's first solve, whose split columns wait for its duals): the manure CH4's member factors looked up the animal itself in the members' profile (KeyError 'DCOW'), and the region was left out of the environmental table (IT200000 and ES410000 in one-loop 2030 test runs) | fixed (local, 5 December 2026): the members' factors only where the solution has the members' herds; an animal reported as itself keeps its own factor |
@@ -57,7 +58,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K245](#k245) | The cattle's enteric CH4 took the model's own gross energy table, not CAPRI's p_emisFeed: on CAPRI's own 2030 rations the calves' CH4ENT +2 to +7% (+17 to +33% in NL220000) | fixed 2 December 2026 (options-per-member, local): CAPRI's own 2030 GE per region, activity and feed for 2030 runs (enteric_feed_factors_2030.csv), the base year's table kept; the six-region 2030 base's CH4ENT within 6e-6 of CAPRI's in all 66 cattle activity cells (0.974-1.325 before); CAPRI's FMIL value a question for its team |
 | [K244](#k244) | The 2030 per-head factors of the bulls' and heifers' rations were per animal produced while their heads are stall places (the 2030 feed totals 0.971-1.019 of CAPRI's for BULF, 0.983-1.019 for HFRS); the members' option tables converted CAPRI's per-level numbers with CAPREG's 2017 herd per level | fixed 2 December 2026 (options-per-member, local): the factors per model head (CAPRI's total growth over the model's herd growth) and the members' 2030 heads per CAPRI level; the six-region 2030 base's feed totals CAPRI's within 5e-4 for every animal (3e-6 for the cattle), the options' value per head CAPRI's costsaving0 within 1.1% (10% before) |
 | [K243](#k243) | The feed rations' energy and protein values (the shadow prices that calibrate each feed's PMP constant) were the model's non-negative least squares fit, not CAPRI's calibration duals: the dairy cows' energy 0.23-0.97 and protein 1.02-1.74 times CAPRI's (DCOL, six regions) | fixed 2 December 2026 (options-per-member, local): CAPRI's rule (supply/prep_cal.gms l. 195-243: the two free feeds FCER and FPRO priced at cost), within 4.2e-5 of CAPRI's 2030 duals in all 2,723 rations; results unchanged (the simulation absorbs the split), the animal options' values now CAPRI's within 10% |
-| [K196](#k196) | The Green Deal's N-surplus dual against CAPRI's (CAPRI's recovered from its own results): below it until 28-30 November (0.951 at ddcad70's full EU, 0.969 at CAPRI's prices); on the full-EU checkpoints 1.012 (ckpt8, f330abd) and 0.996 (ckpt9, e718437) at the median over 214 units, interquartile range 0.951-1.039 | resolved (2 December 2026, measured on ckpt8 and ckpt9; the work since 28 November, not attributed item by item) |
+| [K196](#k196) | The Green Deal's N-surplus dual against CAPRI's (CAPRI's recovered from its own results): below it until 28-30 November (0.951 at ddcad70's full EU, 0.969 at CAPRI's prices); on the full-EU checkpoints 1.012 (ckpt8, f330abd) and 0.996 (ckpt9, e718437) at the median over 214 units, interquartile range 0.951-1.039 | resolved (2 December 2026, measured on ckpt8 and ckpt9; the work since 28 November, not attributed item by item); reopened 5 December 2026: 0.917 at ckpt10 and 0.922 at ckpt15r (median), the technology shift since DEP-51's switches, K260 |
 | [K240](#k240) | An IPOPT library with OpenMP (supply.nlp_ipopt_library) left the starting process on one thread in its first regional pass and in the market's solves: the library was loaded after the thread check | fixed 1 December 2026 (options-per-member, local): the regional pass loads it first; the market's solves set the threads by the configured workers (ipopt_library.for_market) |
 | [K239](#k239) | The 2030 projection counted the year's young animals sold twice: the young-animal tables' change (c x v0 x f - c0 x v0) in the output value per head, then the yield factor on the whole of it (DK000000's calves' young bulls and heifers 11.9% above CAPRI's 2030 value, their TOOU +7.8%) | fixed 1 December 2026 (options-per-member 2a7686c, local): the yield factor scales the output value and revenue per head less the young animals sold, (v - y) F + y |
 | [K238](#k238) | Register FIX-2 was a misreading: LEACHN_'s v_ammoAppLeaAgg stands inside the manure bracket (- v_nmanInputSh x (... + agg)), so CAPRI's code raises leaching with low-emission application as its data say; the model's "capri" form was not CAPRI's and its default took the effect unweighted | fixed 30 November 2026 (options-per-member, local): CAPRI's form the default; baseline identical, the carbon tax's leaching share -1.5% in DE110000 |
@@ -4390,6 +4391,16 @@ codes them); the contributions were not measured one by one. The suckler cows' c
 in places (DE -24.5% against CAPRI's -20.4%, EL -63.9% against -50.1%, SK -33.2% against -24.5%; EU -29.1% against
 -28.8%).
 
+5 December 2026 (reopened; KB plans/validation/GD_GAP_INVESTIGATION_2026-12-05.md section 14, the stores' long results
+with the same measure, nsur_dual_ratio2.py): median 1.012 at ckpt8, 0.996 at ckpt9, 0.917 at ckpt10, 0.905 at ckpt11,
+0.902 at ckpt12, 0.922 at ckpt13, 0.918 at ckpt14, 0.922 at ckpt15r (10th / 90th percentiles 0.834 / 0.974). The fall
+at ckpt10 is largest in the cereal regions of central and eastern Europe (LV -0.175, LT -0.172, PL -0.151, CZ -0.144,
+RO -0.125) and comes with a technology shift 25-35% above CAPRI's: DEP-51's T1 - T2 switch, on since ckpt10, omitted the
+T1 - T2 pesticide cost of CAPRI's calibration (K260, fixed the same day). The N balance's quantities are CAPRI's at
+ckpt15r (EU surplus -2818.6 against -2850.3 kt N, removal -2584.9 against -2587.1). A one-region probe at CAPRI's
+prices trades no manure (its own pool), so its dual is not comparable where CAPRI's step trades (LV imports 13.35 kt N
+there; the probe's dual 1.38 against the full run's 1.60 and CAPRI's 1.97).
+
 2 December 2026: the units where CAPRI's own Green Deal solution does not hold its winter cover row (K219; 14 units)
 are not the cause: without them the median ratio at CAPRI's prices is 0.968 over 201 units (0.969 over 214 with them;
 the run of 30 November, scratchpad k196c/dual_excl.py).
@@ -8152,3 +8163,51 @@ difference fits in sign: the surplus row charged rapeseed too much residue N and
   MANN/MANP/MANK) of the non-permanent crops; the model's per-crop contribution (npk_crop_coefs_2030.csv pool_kg_ha,
   tools/build/build_npk_balance_2030.py) took NCRD/PCRD/KCRD, now MANN/MANP/MANK (18,625 rows; the pools' totals and
   scale unchanged). Test: test_capri.py::test_the_crops_residues_in_the_n_balance_are_capris_mann.
+
+### K260: DEP-51's T1 - T2 switch and the pesticide aggregates' technology factors at CAPRI's calibration (found and fixed 5 December 2026)
+
+Found in the Green Deal check of the N-surplus dual (KB plans/validation/GD_GAP_INVESTIGATION_2026-12-05.md section 14).
+K196's measure on the stores' long results (the model's N_balance shadow price against CAPRI's animals' D_PROV change
+over MANN, median over 214 units) went from 0.996 at ckpt9 (e718437) to 0.917 at ckpt10 (9a544bd) and has stayed there
+(ckpt15r 0.922), the fall largest in the cereal regions of central and eastern Europe (LV -0.175, LT -0.172, PL -0.151,
+CZ -0.144). At the same step the crops' technology shift (dS = T1's share less T2's; CAPRI's from its premium per ha,
+sol_simy.gms l. 386-390) went from slightly below CAPRI's to 25-35% above it (EU, area-weighted: soft wheat -0.133 ->
+-0.223 against CAPRI's -0.167, barley -0.197 -> -0.304 against -0.243): a larger T2 share cuts the yields and the N
+need, so the target is met at a lower dual. ckpt10 switched on DEP-51's switches (CAPRI's step's plant-protection
+valuation).
+
+The T1 - T2 switch's derivation (supply/policy.py _plap_mix_capri_step) took CAPRI's calibration to have no T1 - T2
+plant-protection cost: PLAP is out of its objective under 5_aggregates and "no pesticide item has a technology factor in
+sim_ini_21730". But sim_ini_21730 was created without the module (its p_technFact has PLAP +-0.4 and INPO +-0.25, no
+pesticide item); CAPRI's calibration with the module has the aggregates in PACT_TO_I (sets.gms l. 5365-5368,
+PACT_TO_I(PACT, pesModDis) = PACT_TO_I(PACT, "PLAP")), so intens/techf.gms gives them the general inputs' factor,
+
+    p_technFact(RS,TACT,I,"T1")      $ (PACT_TO_I(TACT,I) and (NOT FNUT(I))) = +0.25;
+    p_technFact(RS,TACT,I,"T2")      $ (PACT_TO_I(TACT,I) and (NOT FNUT(I))) = -0.25;
+
+(l. 92-93), and its calibration applies them per technology (supply/cal_pesti.gms l. 32-34):
+
+    p_pestPar(runr,mCACT,pesModDis,A,"ApplPerHa")
+       = Data(runr,mCACT,PESMODDIS,"y")*.001*(1+p_technFact(runr,MCACT,pesModDis,A))
+       $ (p_technFact(runr,MCACT,"LEVL",A)*Data(runr,mCACT,"LEVL","y"))     ;
+
+CAPRI's own calibration files show it (pmppar_21730LVdefaulta.gdx, LV000000 soft wheat PESTOF 0.3799 T1 against 0.2280
+T2, every aggregate 1.25 / 0.75 times the mean), and the model's pesticide port reproduces them within 1e-9
+(test_cal_pesti.py test_the_2030_calibration_inputs_and_terms_are_capris). So CAPRI's calibrated technology terms
+absorbed a T1 - T2 pesticide cost D_cal = sum_i UVAG_i (ApplPerHa_i,T1 - ApplPerHa_i,T2) = 0.5 x Plantp_cost (within
+1e-5 in all 4,913 region x crop cells with both technologies; LV000000 soft wheat 45.04 EUR/ha in CAPRI's 2030 money,
+35.3 in the model's), which its Green Deal step (module off) no longer charges. The switch's calibration condition is
+k' = k + plap_diff x P_b - D_cal, so its term in the step is plap_diff x (P_s - d_p) - D_cal; it was plap_diff x (P_s -
+d_p), a push towards T2 of D_cal too much per unit of the mix column.
+
+- **Effect:** the Green Deal's technology shift and, through the N need, the N-surplus dual (above); LV000000's soft
+  wheat at CAPRI's prices (one unit): see the measurement below. Runs without the Green Deal group (the switch acts only
+  in its solves) are not affected.
+- **Fix (5 December 2026, local):** tools/build/build_plant_protection_capri_step_2030.py writes D_cal per region and
+  model crop (plantp_cost_t1_t2_eur_ha, from pesticide_par_2030.csv's applications and unit values, level-weighted
+  over CAPRI's activities); capri_mod/data/loaders.py loads it; policy._plap_cal_t1_t2 reads it and
+  _plap_mix_capri_step subtracts it. A table without the column gives 0 (the former term). Test:
+  test_greendeal_plap_mix_capri_step_adds_capris_t1_t2_cost (DE21 soft wheat: D_cal = 0.5 x Plantp_cost; the term
+  with and without it). The DEP-51 row of the register corrected.
+- **Status:** fixed (local, 5 December 2026); the EU effect (technology shift, the dual ratio) in the next cloud run.
+

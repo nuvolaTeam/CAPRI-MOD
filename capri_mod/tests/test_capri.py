@@ -5589,11 +5589,14 @@ def test_greendeal_plap_crop_level_capri_step_moves_the_mean_cost_to_capris_step
 
 def test_greendeal_plap_mix_capri_step_adds_capris_t1_t2_cost(monkeypatch):
     """DEP-51's T1 - T2 part (supply.greendeal_plap_mix_capri_step, on by default since 1 December 2026): CAPRI's
-    2030 reference and calibration had no T1 - T2 plant-protection cost (5_aggregates), its Green Deal step has
-    plap_diff x DATA(PLAP) x UVAP(PLAP) x (1 + change)[TF_I]/TF_I. With the switch the Green Deal group's solves add
-    plap_diff x (CAPRI's step's cost less the model's change d_p) to each mix column's linear term; nothing with the
-    switch off, outside the Green Deal group or for a crop without CAPRI's values. The unit value is the member state's
-    UVAP of 2030 (capmod/define_objc.gms l. 40-44): DE21's soft wheat 5440.44 x 37.1262 x 1.019^13 / 1000."""
+    2030 reference and calibration (5_aggregates) had no PLAP in the objective but the pesticide aggregates at
+    DATA x (1 +- 0.25) per technology (cal_pesti.gms l. 32-34, techf.gms l. 92-93), a T1 - T2 cost D_cal of 0.5 x
+    Plantp_cost that its technology terms absorbed (K260); its Green Deal step has plap_diff x DATA(PLAP) x UVAP(PLAP)
+    x (1 + change)[TF_I]/TF_I. With the switch the Green Deal group's solves add plap_diff x (CAPRI's step's cost less
+    the model's change d_p) - D_cal to each mix column's linear term; nothing with the switch off, outside the Green
+    Deal group or for a crop without CAPRI's values; no D_cal from a table without its column. The unit value is the
+    member state's UVAP of 2030 (capmod/define_objc.gms l. 40-44): DE21's soft wheat 5440.44 x 37.1262 x 1.019^13 /
+    1000."""
     import pandas as pd
     from capri_mod.data.inputs import money_deflator
     from capri_mod.supply.supply_module import RegionalSupplyModel
@@ -5604,14 +5607,18 @@ def test_greendeal_plap_mix_capri_step_adds_capris_t1_t2_cost(monkeypatch):
     assert abs(q_de - 5440.441842 * 37.12616712337457 * 1.019 ** 13 / 1000) < 1e-3
     assert not cs.index.get_level_values(0).str.startswith("TR").any()
 
+    # CAPRI's calibration's T1 - T2 cost of the pesticide aggregates: 0.5 x Plantp_cost (the factors +-0.25)
+    d_cal = float(cs.at[("DE210000", "SWHE"), "plantp_cost_t1_t2_eur_ha"])
+    assert abs(d_cal - 0.5 * float(cs.at[("DE210000", "SWHE"), "plantp_cost_eur_ha"])) < 1e-5 * d_cal
+
     class _M:
         _plap_capri_step_cost = RegionalSupplyModel._plap_capri_step_cost
         _plap_mix_capri_step = RegionalSupplyModel._plap_mix_capri_step
+        _plap_cal_t1_t2 = RegionalSupplyModel._plap_cal_t1_t2
         _greendeal_tech_progress = RegionalSupplyModel._greendeal_tech_progress
 
-        def __init__(self):
-            self.data = type("D", (), {"plap_capri_step": cs.loc["DE210000"][["plap_uvap_eur_ha", "plantp_cost_eur_ha"]],
-                                       "sim_year": 2030})()
+        def __init__(self, cols=("plap_uvap_eur_ha", "plantp_cost_eur_ha", "plantp_cost_t1_t2_eur_ha")):
+            self.data = type("D", (), {"plap_capri_step": cs.loc["DE210000"][list(cols)], "sim_year": 2030})()
             self.ev = type("E", (), {"greendeal_group": True, "greendeal_inputs": {}})()
 
     m = _M()
@@ -5619,12 +5626,15 @@ def test_greendeal_plap_mix_capri_step_adds_capris_t1_t2_cost(monkeypatch):
     assert m._plap_mix_capri_step("SWHE", 0.8, -10.0) == 0.0                 # the switch off
     monkeypatch.setattr(_M, "greendeal_plap_mix_capri_step", True, raising=False)
     defl = money_deflator(2030)
-    assert abs(m._plap_mix_capri_step("SWHE", 0.8, 0.0) - 0.8 * q_de / defl) < 1e-9    # no input change: ratio 1
+    assert abs(m._plap_mix_capri_step("SWHE", 0.8, 0.0) - (0.8 * q_de - d_cal) / defl) < 1e-9   # ratio 1
     tf = 1.0 - 0.005 * 13
     m.ev.greendeal_inputs = {"pc_plap": -0.5, "tf": tf, "keep_tf": False}            # FIX-5 as CAPRI codes it
     d_p = -40.0
-    want = 0.8 * (q_de * 0.5 / tf / defl - d_p)
+    want = 0.8 * (q_de * 0.5 / tf / defl - d_p) - d_cal / defl
     assert abs(m._plap_mix_capri_step("SWHE", 0.8, d_p) - want) < 1e-9
+    m0 = _M(cols=("plap_uvap_eur_ha", "plantp_cost_eur_ha"))                  # a table built before K260
+    m0.ev.greendeal_inputs = dict(m.ev.greendeal_inputs)
+    assert abs(m0._plap_mix_capri_step("SWHE", 0.8, d_p) - 0.8 * (q_de * 0.5 / tf / defl - d_p)) < 1e-9
     assert m._plap_mix_capri_step("XXXX", 0.8, d_p) == 0.0                   # no CAPRI values for the crop
     assert m._plap_mix_capri_step("SWHE", 0.0, d_p) == 0.0                   # no plap_diff
     m.ev.greendeal_group = False

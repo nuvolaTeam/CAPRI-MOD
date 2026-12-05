@@ -277,7 +277,8 @@ class RegionData:
     input_costs_ha: Optional[pd.DataFrame] = None
     #: CAPRI's two valuations of each crop's plant protection at its 2030 reference (EUR/ha in CAPRI's 2030 money):
     #: plap_uvap_eur_ha (its Green Deal step's p_linObjeCont, DATA(PLAP) x the member state's UVAP(PLAP)) and
-    #: plantp_cost_eur_ha (its reference's and PMP calibration's, the pesticide module's Plantp_cost);
+    #: plantp_cost_eur_ha (its reference's and PMP calibration's, the pesticide module's Plantp_cost) and
+    #: plantp_cost_t1_t2_eur_ha (the module's T1 - T2 cost at that calibration, K260);
     #: plant_protection_capri_step_2030.csv, at the 2030 market year only (the comparison switches
     #: supply.greendeal_plap_crop_level_capri_step and supply.greendeal_plap_mix_capri_step, DEP-51)
     plap_capri_step: Optional[pd.DataFrame] = None

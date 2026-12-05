@@ -727,11 +727,12 @@ def load_all_data(data_dir: Optional[Path] = None, validate: bool = False,
                                           for ms, g in t.reset_index().groupby("ms")} if t is not None else None)(
             _load_optional_csv(data_dir, _sim_name("price_transmission_{SIMY}.csv"))),
         # CAPRI's two valuations of each crop's plant protection at its 2030 reference, its PLAP coefficient at the member
-        # state's UVAP(PLAP) (p_linObjeCont) and the pesticide module's Plantp_cost
-        # (tools/build/build_plant_protection_capri_step_2030.py; the comparison switches
-        # supply.greendeal_plap_crop_level_capri_step and supply.greendeal_plap_mix_capri_step, DEP-51):
-        # {region: DataFrame by activity}
-        "plant_protection_capri_step": (lambda t: {r: g.set_index("activity")[["plap_uvap_eur_ha", "plantp_cost_eur_ha"]]
+        # state's UVAP(PLAP) (p_linObjeCont) and the pesticide module's Plantp_cost, and the T1 - T2 cost of the
+        # module's aggregates at its calibration (K260; tools/build/build_plant_protection_capri_step_2030.py; the
+        # comparison switches supply.greendeal_plap_crop_level_capri_step and supply.greendeal_plap_mix_capri_step,
+        # DEP-51): {region: DataFrame by activity}
+        "plant_protection_capri_step": (lambda t: {r: g.set_index("activity")[
+            [c_ for c_ in ("plap_uvap_eur_ha", "plantp_cost_eur_ha", "plantp_cost_t1_t2_eur_ha") if c_ in g.columns]]
                                                    for r, g in t.reset_index().groupby("region")} if t is not None else None)(
             _load_optional_csv(data_dir, _sim_name("plant_protection_capri_step_{SIMY}.csv"))),
         # CAPRI's simulation-year input coefficients of 2030 that its Green Deal input changes and yield updates act on
