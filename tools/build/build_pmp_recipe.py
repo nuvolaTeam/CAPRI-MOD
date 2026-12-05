@@ -67,7 +67,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp"
 REF = BASELINE_REF
 DUMPS = SOURCES / "capreg"
-PELA = SOURCES / "pmp2030/estnlp_results_PELA.txt"
+#: CAPRI's PMP estimates (dat/estnlp/results.gdx: VB, VD, PELA) on the raw set
+RAW_REPO, ESTNLP = "nuvolaTeam/capri-mod-raw", "capri/dat/estnlp/results"
 P_INFL, EST_YEAR = 1.019, 2004
 #: CAPRI's technology factors of the outputs (intens/techf.gms l. 84-85): T1 yields 20% above the mean, T2 20% below
 TECH_YIELD_FACTOR = {"T1": 0.2, "T2": -0.2}
@@ -181,19 +182,17 @@ def levels_ref(year: int) -> dict:
 
 def pela_2004() -> dict:
     """CAPRI's estimated own-price elasticities at its estimates' year (PELA(r, a, a, 2004) of dat/estnlp/results.gdx,
-    p_pelaEst in define_pmp_terms.gms): the fallback slope's elasticity where an activity has no estimated slope.
-    Stops where the dump is missing (until 6 December 2026 it returned none, and the terms of the rebuild of 4 December
-    took CAPRI's assumed elasticities instead; KB plans/PMP_CHECK_2026-12-06.md)."""
-    out = {}
-    rx = re.compile(r"^'([A-Z0-9]{8})'\.'([A-Z]+)'\.'\2'\.'2004'\s+([-\d.Ee+]+)")
-    if not PELA.exists():
-        raise SystemExit(f"CAPRI's PELA estimates missing: {PELA} (dat/estnlp/results.gdx, symbol PELA)")
-    for line in open(PELA, errors="ignore"):
-        m = rx.match(line)
-        if m:
-            out[(m.group(1), m.group(2))] = float(m.group(3))
+    p_pelaEst in define_pmp_terms.gms): the fallback slope's elasticity where an activity has no estimated slope. From
+    the raw set nuvolaTeam/capri-mod-raw (capri/dat/estnlp/results/PELA.parquet: d1 region, d2 and d3 the activities,
+    d4 the year; the project lead's upload of 6 December 2026); records with a GAMS special value left out, as the
+    gdxdump's reader before. Until 6 December 2026 a gdxdump under capri_sources, which was lost; the builder then
+    read none without a word and the rebuild of 4 December took CAPRI's assumed elasticities (KNOWN_ISSUES K262)."""
+    from huggingface_hub import hf_hub_download
+    d = pd.read_parquet(hf_hub_download(RAW_REPO, f"{ESTNLP}/PELA.parquet", repo_type="dataset"))
+    d = d[(d.d2 == d.d3) & (d.d4 == str(EST_YEAR)) & (d.special.fillna("") == "")]
+    out = {(r.d1, r.d2): float(r.value) for r in d.itertuples()}
     if not out:
-        raise SystemExit(f"no PELA(r, a, a, 2004) record in {PELA}")
+        raise SystemExit(f"no PELA(r, a, a, {EST_YEAR}) record in {RAW_REPO}/{ESTNLP}/PELA.parquet")
     return out
 
 

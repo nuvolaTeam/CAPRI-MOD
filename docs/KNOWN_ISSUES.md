@@ -36,7 +36,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 
 | # | Issue | Status |
 |---|---|---|
-| [K262](#k262) | The PMP recipe (supply.pmp_source "recipe") rebuilt without CAPRI's PELA estimates on 4 December 2026: the builder read none from a missing dump without a word; 872 member-state terms took CAPRI's assumed elasticities | the builder stops without PELA (6 December 2026); the recipe's files to rebuild once CAPRI's dat/estnlp/results.gdx is on the raw set (asked); the default (CAPRI's terms) not affected |
+| [K262](#k262) | The PMP recipe (supply.pmp_source "recipe") rebuilt without CAPRI's PELA estimates on 4 December 2026: the builder read none from a missing dump without a word; 872 member-state terms took CAPRI's assumed elasticities | fixed (6 December 2026): PELA read from the raw set (the project lead's upload of dat/estnlp/results.gdx), the recipe's tables back to their values before 4 December (within 5e-15); no model input had changed (the model-form files take the regional units' terms) |
 | [K260](#k260) | DEP-51's T1 - T2 switch (supply.greendeal_plap_mix_capri_step) added CAPRI's step's 0.8 x PLAP cost to the mix columns as if CAPRI's calibration had no T1 - T2 plant-protection cost, but CAPRI's calibration (5_aggregates) applies the pesticide aggregates at 1.25 and 0.75 times the mean (techf.gms l. 92-93; its pmppar_21730 p_pestPar), a T1 - T2 cost of 0.5 x Plantp_cost its technology terms absorbed: the model's shift towards T2 25-35% above CAPRI's in the EU since ckpt10 (soft wheat dS -0.223 against -0.167), the N-surplus dual 0.92 of CAPRI's (0.996 at ckpt9) | fixed (local, 5 December 2026): the switch less that cost (plantp_cost_t1_t2_eur_ha of plant_protection_capri_step_2030.csv) |
 | [K261](#k261) | The options on applied manure (the inhibitor, fertiliser timing) weighted by CAPRI's 2030 animals where CAPRI's ghgMiti.gms l. 557-565 weights by the base year's: N2OAPP and NOXAPP up to 0.034 off CAPRI's othImpact | fixed (local, 5 December 2026): the base year's weights, CAPRI's othImpact to 1e-15 in all 234 regions |
 | [K259](#k259) | The entitlement row (sumEntl_/overShotEntl_) was left out of the model's calibration, its multiplier at the base 0 in every region, where CAPRI's calibration model holds it and its PMP constants carry the multiplier its solve took at the kink (eligible area = limit): its reference reports the cut in 13 regions and part of it in 2 (LV, DK, ES42, ES43, FR21, FR22, FR72, PL11, PL31, PL41, BG01, EL12, HU32, RO05, SE02); in the Green Deal (overshoot, multiplier = cut) the model's crops there lost the cut at the margin, CAPRI's nothing | fixed (local, 5 December 2026): supply.entitlement_cal_dual "capri" keeps the row in the calibration at CAPRI's multiplier (cap14_entitlement_dual_2030.csv, its reference's D_sumEntl); "zero" the former |
@@ -8401,15 +8401,19 @@ the file was missing, and the rebuild of K256 (4 December 2026, 97dbe31) wrote r
 assumed elasticities in place of the estimates: 872 terms of the 2030 table changed, all on member-state rows, up to
 x5.4 (IR000000 RAPE, BG000000 OFAR, DE000000 SUNF, IR000000 POTA).
 
-- **Effect:** supply.pmp_source "recipe" only (capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_recipe_2030.csv
-  through the transfer tools); the default "capri" takes CAPRI's own terms and is not affected.
-- **Status:** the builder stops where PELA is missing or holds no 2004 record (6 December 2026). The recipe's files
-  stay as built on 4 December until CAPRI's dat/estnlp/results.gdx is on the raw set (asked of the project lead; it
-  never was: KB plans/hf/BUILDER_INPUTS_HF_NOTES.md), then rebuilt and checked (tools/check/pmp_recipe_check.py).
+- **Effect:** the source tables recipe_2017/2030_quad_techn only. The model's inputs did not change: rebuilt from
+  either table, pmp_recipe_2017/2030.csv, their animal files and the intensity splits are the same (the transfer tools
+  take the regional units' terms, the changed ones were member-state rows); the default "capri" reads CAPRI's terms.
+- **Status:** fixed (6 December 2026). The project lead uploaded CAPRI's dat/estnlp/results.gdx; converted
+  (tools/build/convert_capri_gdx.py) and published on the raw set (capri/dat/estnlp/results: VA, VB, VD, PELA,
+  PELAGRP; its VD equals the repository's estnlp_vd within 4e-12, its PELA at 2005 the 2017 elasticity file within
+  1e-13). build_pmp_recipe.pela_2004 reads PELA there and stops where it finds none. Rebuilt, the recipe's tables equal
+  those of before 4 December within 5e-15 (2017 and 2030), so the change of 4 December was the lost PELA alone.
+  The pipeline's trace does not list the raw-set file (read through the Hugging Face cache, outside the repository).
 - **The check's other results (the same KB note):** the recipe reproduces CAPREG's base-year terms (99.5% of 12,200
-  pairs within 5%); on CAPRI's own 2040 and 2050 calibration points (the calibration runs on the raw set) 93.8% and
-  94.9%; at 2030 89.1% on the 2030 reference's results, the only 2030 point in hand (its fodder prices are not the
-  calibration's). Left: young-animal raising, grassland, fallow outside the EU (CAPRI's two technologies there), energy
+  pairs within 5%); on CAPRI's own calibration points (its supply calibration runs on the raw set, 2030's uploaded by
+  the project lead on 6 December) 93.2% at 2030, 93.8% at 2040, 94.9% at 2050; at 2030 89.1% on the 2030 reference's
+  results (its fodder prices are not the calibration's). Left: young-animal raising, grassland, fallow outside the EU (CAPRI's two technologies there), energy
   crops, set-aside.
 
 <a id="k261"></a>

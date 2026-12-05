@@ -844,7 +844,10 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
 - **The PMP check (6 December 2026; the independence plan's stage 2.5):** capri-mod's PMP recipe against CAPRI's terms
   at 2017 (99.5% within 5%), 2030 (89.1%, on the 2030 reference's results), 2040 and 2050 on CAPRI's calibration runs
   (93.8%, 94.9%); KB plans/PMP_CHECK_2026-12-06.md. K262: the recipe builder stops without CAPRI's PELA estimates (the
-  rebuild of 4 December had dropped them silently); tools/check/pmp_recipe_check.py reads the recipe's Parquet tables.
+  rebuild of 4 December had dropped them silently), then (with the project lead's upload) reads them from the raw set:
+  the recipe's tables are back to their values before 4 December (no model input had changed); CAPRI's 2030 supply
+  calibration runs on the raw set (2030 on CAPRI's calibration point: 93.2%); tools/check/pmp_recipe_check.py reads
+  the recipe's Parquet tables.
 - **K260 fixed (5 December 2026):** DEP-51's T1 - T2 switch (supply.greendeal_plap_mix_capri_step) now subtracts the
   T1 - T2 cost of the pesticide aggregates that CAPRI's calibration absorbed (its aggregates at 1.25 and 0.75 times the
   mean, techf.gms l. 92-93 with the module on: 0.5 x Plantp_cost; plantp_cost_t1_t2_eur_ha of
