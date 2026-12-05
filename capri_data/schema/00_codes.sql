@@ -889,6 +889,22 @@ COMMENT ON TABLE capri_permanentcrops IS 'CAPRI permanentCrops: the permanent cr
 CREATE TABLE capri_map_prd (default_row VARCHAR NOT NULL, row VARCHAR NOT NULL, PRIMARY KEY (default_row, row));
 COMMENT ON TABLE capri_map_prd IS 'CAPRI Map_prd: the products standing in for others without composition data (reports/def_cbalance.gms l. 71-96; calc_cbalance.gms l. 43-52), as CAPRI''s run built it';
 
+-- file: capri_data/codes/capri/XXGRP.csv
+CREATE TABLE capri_xxgrp (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_xxgrp IS 'CAPRI XXGRP: the market model''s pre-solve groups (arm/arm_sets.gms l. 515-530; arm/simu_prestep.gms), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/XXGRP_XX.csv
+CREATE TABLE capri_xxgrp_xx (grp VARCHAR NOT NULL, xx VARCHAR NOT NULL, PRIMARY KEY (grp, xx));
+COMMENT ON TABLE capri_xxgrp_xx IS 'CAPRI XXGRP_XX: the products of each pre-solve group, every single product its own, a seed with its oil and cake (arm/arm_sets.gms l. 533-563, 679-680), as CAPRI''s run built it';
+
+-- file: capri_data/codes/capri/OIL.csv
+CREATE TABLE capri_oil (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_oil IS 'CAPRI OIL: the oils derived from oilseeds (arm/arm_sets.gms l. 488, OIL_DEF), as CAPRI''s run built it, in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/xxOmYani.csv
+CREATE TABLE capri_xxomyani (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_xxomyani IS 'CAPRI xxOmYani: the young animals as market products (arm/arm_sets.gms l. 238-246), as CAPRI''s run built it, in CAPRI''s set order';
+
 -- file: capri_data/codes/capri/IYAniToProd.csv
 CREATE TABLE capri_iyanitoprod (ioyani VARCHAR NOT NULL, row VARCHAR NOT NULL, PRIMARY KEY (ioyani, row));
 COMMENT ON TABLE capri_iyanitoprod IS 'CAPRI IYAniToProd: each young animal and its meat (def_cbalance.gms l. 117-131; calc_cbalance.gms l. 75), as CAPRI''s run built it';

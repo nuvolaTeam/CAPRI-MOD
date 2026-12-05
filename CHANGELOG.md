@@ -828,6 +828,16 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   the dairy blocks reach a perverse branch at the floor (Norway's cheese x17.8), beyond no solution: not a solver
   failure (the shock cuts every supply-model region's raw milk). CAPRI's market pre-steps (simu_prestep.gms) found not
   ported.
+- **CAPRI's market pre-steps ported (6 December 2026, night; the project lead: "3 port"):** capri_mod/market/
+  market_prestep.py, before a market system solve from a start (market.solver "chain" / "ipopt", the solver battery;
+  the default fixed point unaffected): CAPRI's product groups and its rounds (arm/simu_prestep.gms, process_solution.gms,
+  set_prestep_bounds.gms), each group's sub-model by the chain's Newton with every other unknown held. market.prestep
+  "capri" (S610, default; "off"), market.prestep_max 15 (S611), market.prestep_steps 3 (S612, the departure for
+  CAPRI's CONOPT time). CAPRI's sets XXGRP, XXGRP_XX, OIL, xxOmYani as data (build_code_lists.py). One step from the
+  base: wheat +5% and milk x0.90 solve by Newton in 3 steps after the pre-steps (the continuation needed without), milk
+  x0.80 solves only with them, milk x0.60 only without; where both solve, the same solution (within 7e-11). K231's
+  perverse point at -20% is a second solution reached by the size continuation; from the base the system solves to
+  -40% on a smooth branch; -50% and beyond unsolved.
 - **K260 fixed (5 December 2026):** DEP-51's T1 - T2 switch (supply.greendeal_plap_mix_capri_step) now subtracts the
   T1 - T2 cost of the pesticide aggregates that CAPRI's calibration absorbed (its aggregates at 1.25 and 0.75 times the
   mean, techf.gms l. 92-93 with the module on: 0.5 x Plantp_cost; plantp_cost_t1_t2_eur_ha of

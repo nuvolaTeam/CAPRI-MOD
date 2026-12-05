@@ -103,6 +103,9 @@ class MarketSolveState:
     #: CAPRI's fixed feed cells of the market solve ({(member state, bulk): (mask, level)}; market.capri_small_cells,
     #: feed.capri_feed_fixings): set at each solve's first evaluation, None before it
     feed_fixed: Any = None
+    #: CAPRI's market pre-steps' state across the run's market system solves (market_prestep.prestep: p_lstIters by
+    #: group, the step count); None before the first
+    prestep_state: Any = None
 
 
 @dataclass

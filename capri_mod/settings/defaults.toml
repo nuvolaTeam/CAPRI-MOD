@@ -886,6 +886,17 @@ capri_small_cells = true
 # widen (IPOPT has no CONOPT's infeasibility marginals; CAPTRD-MOD's DEP-45 the same)
 widen_bounds_tries = 1
 widen_phase1_proximity = 1e-6
+# CAPRI's market pre-steps (arm/simu_prestep.gms; capri_mod/market/market_prestep.py): before the market system's
+# solve from a start (market.solver "chain" or "ipopt", the solver battery), the market solved for CAPRI's groups of
+# products (XXGRP_XX: single products, a seed with its oil and cake, the intermediate and top groups, land, feed
+# energy), each with every other product's unknowns held, in CAPRI's order and rounds: "capri" (CAPRI's, which always
+# pre-steps; the default since 5 December 2026, the project lead: "port") or "off" (the form until then). Not after the
+# fixed point (the bounded check from its equilibrium). prestep_max: CAPRI's %maxPreSteps% (the GUI's 15, as the Green
+# Deal reference's META); prestep_steps: a group needs another round where its Newton took more steps (CAPRI: its CONOPT
+# solve's time, 7.5 s or more at its reference speed; KNOWN_ISSUES K231)
+prestep = "capri"
+prestep_max = 15
+prestep_steps = 3
 # the chain: evaluations of the fixed point at the solution before it starts, until its supply and use change by less than
 # chain_tol (its blocks' lagged state, KNOWN_ISSUES K147), at most this many
 chain_settle_evals = 20

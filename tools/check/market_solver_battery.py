@@ -38,8 +38,8 @@ SHOCKS = {
     "f2f-like": {**{c: 0.90 for c in CEREALS}, **{c: 0.90 for c in ANIMALS}},
     # the raw milk of every region with a supply model (CAPRI's RMSSUP: the member states, Norway, the UK, Turkey, the
     # Western Balkans) cut by 10% and 15%: the market system solves both (KNOWN_ISSUES K231, 5 December 2026); "milk-90"
-    # until then, whose equilibrium the dairy blocks do not have (at -20% a branch with products at the floor, beyond
-    # none; the project lead, 21:16: the shock at -10% and -15%)
+    # until then, which no form solves (from the base the system solves to -40%, -50% and beyond not; the project lead,
+    # 21:16: the shock at -10% and -15%)
     "milk-10": {"MILK": 0.90},
     "milk-15": {"MILK": 0.85},
     # large cuts (G3.4 step 4's tests): pork at 10% a ProdNQ_ cell towards its floor

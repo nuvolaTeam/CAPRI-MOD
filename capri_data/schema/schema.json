@@ -11280,6 +11280,46 @@
     "tests": []
    }
   },
+  "capri_oil": {
+   "file": "capri_data/codes/capri/OIL.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI OIL: the oils derived from oilseeds (arm/arm_sets.gms l. 488, OIL_DEF), as CAPRI's run built it, in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
+   }
+  },
   "capri_oils": {
    "file": "capri_data/codes/capri/OILS.csv",
    "declared_in": "00_codes.sql",
@@ -14593,6 +14633,127 @@
    "declared_in": "00_codes.sql",
    "layout": [],
    "comment": "CAPRI XXBiof: the biofuels BIOE and BIOD of the second generation's sources (XXBIOF) (sets.gms, capmod/load_base_data_and_trends.gms l. 711-795, biofuel/resids.gms), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
+   }
+  },
+  "capri_xxgrp": {
+   "file": "capri_data/codes/capri/XXGRP.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI XXGRP: the market model's pre-solve groups (arm/arm_sets.gms l. 515-530; arm/simu_prestep.gms), as CAPRI's run built it, in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
+   }
+  },
+  "capri_xxgrp_xx": {
+   "file": "capri_data/codes/capri/XXGRP_XX.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI XXGRP_XX: the products of each pre-solve group, every single product its own, a seed with its oil and cake (arm/arm_sets.gms l. 533-563, 679-680), as CAPRI's run built it",
+   "columns": [
+    {
+     "name": "grp",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "xx",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "grp",
+    "xx"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
+   }
+  },
+  "capri_xxomyani": {
+   "file": "capri_data/codes/capri/xxOmYani.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI xxOmYani: the young animals as market products (arm/arm_sets.gms l. 238-246), as CAPRI's run built it, in CAPRI's set order",
    "columns": [
     {
      "name": "code",
@@ -94287,7 +94448,7 @@
   }
  ],
  "code_data": {
-  "capri/keep": 1178,
+  "capri/keep": 1189,
   "capri-data/keep": 1,
   "capri-mod/keep": 1,
   "literature/keep": 11,
