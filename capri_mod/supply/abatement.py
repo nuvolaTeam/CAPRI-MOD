@@ -135,7 +135,8 @@ class AbatementBlock:
             if not _all:
                 return None
         opt = _inputs.current().cached(                                   # a missing file is an error (K74)
-            "winter_cover_option", lambda inp: inp.csv("winter_cover_option.csv", "abatement/mitigation").set_index("region"))
+            "winter_cover_option", lambda inp: inp.csv(_inputs.sim_name("winter_cover_option_{SIMY}.csv"),   # the run's year (K253)
+                                                       "abatement/mitigation").set_index("region"))
         cc = getattr(self.data, "cover_crops", None)
         wcs = getattr(self.data, "winter_cover_share", None)
         reg = self.data.region_id
@@ -178,7 +179,8 @@ class AbatementBlock:
         act_ = active_technologies()
         from capri_mod.data.definitions import TILLAGE_CROPS
         opt = _inputs.current().cached(                                   # a missing file is an error (K74)
-            "tillage_options", lambda inp: inp.csv("tillage_options.csv", "abatement/mitigation"))
+            "tillage_options", lambda inp: inp.csv(_inputs.sim_name("tillage_options_{SIMY}.csv"),   # the run's year (K253)
+                                                   "abatement/mitigation"))
         rows = opt[opt["region"] == self.data.region_id]
         cols = [j for j, a in enumerate(self.acts) if a in TILLAGE_CROPS]
         if rows.empty or not cols:
@@ -190,6 +192,8 @@ class AbatementBlock:
             techs.append({"name": str(r.technology), "m0": float(r.ini_share), "ub": float(r.max_share),
                           "k1": float(r.cost_lin_eur_ha), "lin": float(r.pmp_lin), "sqr": float(r.pmp_sqr),
                           "subs0": float(r.subs0), "n2osyn": float(r.n2osyn),
+                          # CAPRI's ini-run costsaving0 (None where the table has none: the base year's, K253)
+                          "cs0": None if pd.isna(r.costsaving0_eur_ha) else float(r.costsaving0_eur_ha),
                           # LEACHN_'s second factor (GWPN2OLEA_ rows, supply.ghg_tax_form "capri_rows")
                           "no3slea": float(r.no3slea), "no3mlea": float(r.no3mlea)})
         return {"cols": cols, "techs": techs, "n2o_terms": tuple(self.ev.till_n2o_terms)} if techs else None
@@ -374,7 +378,8 @@ class AbatementBlock:
         if "OFAR" not in self.acts:
             return None
         opt = _inputs.current().cached(                                   # a missing file is an error (K74)
-            "legsh_option", lambda inp: inp.csv("legsh_option.csv", "abatement/mitigation").set_index("region"))
+            "legsh_option", lambda inp: inp.csv(_inputs.sim_name("legsh_option_{SIMY}.csv"),   # the run's year (K253)
+                                                "abatement/mitigation").set_index("region"))
         rid = self.data.region_id
         if rid not in opt.index:
             return None
@@ -413,7 +418,7 @@ class AbatementBlock:
         rats = getattr(self.seen, "feed_rations", None) or {}
         fat = _inputs.current().cached(                                   # a missing file is an error (K74)
             "supplement_fat", lambda inp: {k: dict(zip(g["feed"], g["tot_fat"].astype(float)))
-                                           for k, g in inp.csv("supplement_fat.csv", "abatement/mitigation")
+                                           for k, g in inp.csv(_inputs.sim_name("supplement_fat_{SIMY}.csv"), "abatement/mitigation")
                                            .groupby(["region", "animal"])})
         rid = self.data.region_id
         out = {}
@@ -592,13 +597,13 @@ class AbatementBlock:
         self.ev.cover = {"req": req, "delta": max(0.0, req - c0), "base": c0, "uaa": uaa, "potential": pot,
                        "req_area": max(0.0, uaa - covered_req),
                        "biofix": float(bf) if bf is not None and not pd.isna(bf) else 0.0,
-                       "cost": float(cc.get("catc_cost_eur_ha", 0.0) or 0.0)}
+                       "cost": float(cc.get(_inputs.sim_name("catc_cost_eur_ha_{SIMY}"), 0.0) or 0.0)}   # the run's year (K253)
 
     def _manure_techs(self):
         """CAPRI's ammonia technologies for this region: {animal: [sub-activity block]}
-        (capri_data/2017/abatement/ammonia/ammonia_tech_model.csv, capri_mod/supply/ammonia_techs.py)."""
+        (ammonia_tech_model_<SIMY>.csv of the run's year, capri_mod/supply/ammonia_techs.py)."""
         from capri_mod.supply import ammonia_techs as _at
-        techs = _at.load(_inputs.current().path("ammonia_tech_model.csv", "abatement/ammonia")).get(self.data.region_id, {})
+        techs = _at.load(_inputs.current().path(_inputs.sim_name("ammonia_tech_model_{SIMY}.csv"), "abatement/ammonia")).get(self.data.region_id, {})
         # Cost basis (KNOWN_ISSUES K63): CAPRI prices the options per animal place, places = v_actLevl x DAYS / 365
         # (GHG_Mit_Cost_), and stock_factor is DAYS / 365 per unit of CAPRI's activity level. The model's animal units
         # are its own heads (capri_level_ratio = model heads per CAPRI level unit: fattening pigs ~0.5, bulls ~0.4,

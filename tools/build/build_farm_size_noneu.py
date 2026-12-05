@@ -34,7 +34,13 @@ Written (capri_data/2017/abatement/ammonia/):
                           heads_per_hold (p_heads_per_hold)
   farm_size_noneu_sf.csv  region, size_class, sf (p_sf, LSU per farm)
 
-    python tools/build/build_farm_size_noneu.py [--gams-dir capri_sources/gams]
+    python tools/build/build_farm_size_noneu.py [--gams-dir capri_sources/gams] [--year 2030 | 2017]
+
+The year (--year, KNOWN_ISSUES K253): 2030 (the default), the animals of CAPRI's 2030 reference as above, written as
+farm_size_noneu_2030.csv and farm_size_noneu_2030_sf.csv in capri_data/baselines/capri_greendeal_ref/1730/abatement/
+ammonia/; 2017, the base year: the animals' LEVL and DAYS of CAPREG's 2017 results (capri_mann_days_2017.csv, CAPRI's
+base data, its ex-post run's data(region, activity, "LEVL"/"DAYS", "y")), written as farm_size_noneu_2017.csv and
+farm_size_noneu_2017_sf.csv in capri_data/2017/abatement/ammonia/.
 """
 from __future__ import annotations
 
@@ -55,6 +61,7 @@ import gams_text as G  # noqa: E402
 import _model_regions as mr  # noqa: E402
 from paths import SOURCES  # noqa: E402
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
+from _year_io import YEARS, mann_days, ypath  # noqa: E402  (the year's files, K253)
 
 SRC = ROOT / "capri_data" / "sources"
 AMM = ROOT / "capri_data" / "2017" / "abatement" / "ammonia"
@@ -280,15 +287,19 @@ def estimate_best(region, T, H, L, tg, A, F, c):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--gams-dir", type=Path, default=SOURCES / "gams")
+    ap.add_argument("--year", type=int, default=2030, choices=YEARS)
     a = ap.parse_args()
     c = capri_constants(a.gams_dir)
     tg, A, F = targets(c)
     lu = {r["act"].upper(): float(r["value"]) for r in _rd(SRC / "raw" / "capri" / "dat" / "policy" / "livestock_units_p_LUUnits.parquet")}
-    t = pd.read_csv(LEVELS, dtype=str)
-    t = t[t["item"] == "LEVL"]
-    lev = {(r.region, r.activity): float(r.value) for r in t.itertuples()}
-    days = {(r["region"], r["activity"]): float(r["value"]) for r in _rd(AMM.parents[2] / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
-            if r["item"] == "DAYS"}
+    md = _rd(mann_days(a.year))
+    if a.year == 2030:
+        t = pd.read_csv(LEVELS, dtype=str)
+        t = t[t["item"] == "LEVL"]
+        lev = {(r.region, r.activity): float(r.value) for r in t.itertuples()}
+    else:
+        lev = {(r["region"], r["activity"]): float(r["value"]) for r in md if r["item"] == "LEVL"}
+    days = {(r["region"], r["activity"]): float(r["value"]) for r in md if r["item"] == "DAYS"}
     regions = loop_regions(c)
     n_tur = sum(1 for r in regions if mr.national_code(r) == "TUR")
     rows, rows_sf, spread = [], [], {}
@@ -299,16 +310,18 @@ def main():
         spread[r] = (objs[0], objs[-1], len(objs))
         rows += [(r, ad, f, hd[(ad, f)], ho[(ad, f)], hp[(ad, f)]) for ad in A for f in F]
         rows_sf += [(r, f, sf[f]) for f in F]
-    AMM.mkdir(parents=True, exist_ok=True)
-    with open(AMM / "farm_size_noneu.csv", "w", newline="") as fh:
+    out, out_sf = (ypath("abatement/ammonia/farm_size_noneu_{SIMY}.csv", a.year),
+                   ypath("abatement/ammonia/farm_size_noneu_{SIMY}_sf.csv", a.year))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "w", newline="") as fh:
         w = csv.writer(fh, lineterminator="\n")
         w.writerow(["region", "ad_activity", "size_class", "heads", "holdings", "heads_per_hold"])
         w.writerows([r_, ad, f, repr(h), repr(o), repr(p)] for r_, ad, f, h, o, p in rows)
-    with open(AMM / "farm_size_noneu_sf.csv", "w", newline="") as fh:
+    with open(out_sf, "w", newline="") as fh:
         w = csv.writer(fh, lineterminator="\n")
         w.writerow(["region", "size_class", "sf"])
         w.writerows([r_, f, repr(v)] for r_, f, v in rows_sf)
-    print(f"farm_size_noneu.csv: {len(regions)} regions, {len(rows)} rows; objectives (best, worst, solves) where the "
+    print(f"{out.name}: {len(regions)} regions, {len(rows)} rows; objectives (best, worst, solves) where the "
           f"solves differ: " + "; ".join(f"{r} {a:.4f} {b:.4f} {n}" for r, (a, b, n) in spread.items()
                                           if b - a > 1e-6 * max(1.0, a)))
 

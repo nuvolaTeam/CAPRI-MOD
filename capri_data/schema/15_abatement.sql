@@ -51,7 +51,7 @@ CREATE TABLE fert_side_effects (
     capri_region VARCHAR NOT NULL,   -- the CAPRI region the value is from, or '<country> median' (rule below)
     PRIMARY KEY (region, technology, item)
 );
-COMMENT ON TABLE fert_side_effects IS 'CAPRI''s literature-review side effects p_litRevFertTechs of the inhibitors and of fertiliser timing on applied manure (FERTTIME_MAN: FERTTIME on N2OMAN, envind/ghgMiti.gms l. 126-141), weighted as envind/ghgMiti.gms l. 552-565 (tools/build/build_fert_side_effects.py)';
+COMMENT ON TABLE fert_side_effects IS 'CAPRI''s literature-review side effects p_litRevFertTechs of the inhibitors and of fertiliser timing on applied manure (FERTTIME_MAN: FERTTIME on N2OMAN, envind/ghgMiti.gms l. 126-141), weighted as envind/ghgMiti.gms l. 552-565 (tools/build/build_fert_side_effects.py) The manure options weighted by the base year''s animals, data(rs, maact, MANN x LEVL, bas), as CAPRI''s (KNOWN_ISSUES K261; the 2030 run''s until 5 December 2026).';
 INSERT INTO value_units VALUES ('fert_side_effects', 'value', 'U_ratio', 'builder', 'relative change of the emission factor per kg N with the option');
 
 -- rule: a side effect's source is a CAPRI region, or the median over a country's CAPRI regions (the builder's
@@ -70,18 +70,18 @@ CREATE TABLE p_nutCont (
 COMMENT ON TABLE p_nutCont IS 'CAPRI''s feed nutrient contents p_nutCont (tools/build/build_mitigation_inputs.py)';
 INSERT INTO value_units VALUES ('p_nutCont', 'value', NULL, 'open', 'per nutrient its own unit (energy, protein, dry matter, amino acids)');
 
--- file: capri_data/2017/abatement/mitigation/trends_milk_yield_1730.csv
-CREATE TABLE trends_milk_yield_1730 (
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/trends_milk_yield_2030.csv
+CREATE TABLE trends_milk_yield_2030 (
     region VARCHAR NOT NULL,
     activity VARCHAR NOT NULL REFERENCES capri_pact (code) CHECK (activity IN ('DCOL', 'DCOH')),
     milk_yield_kg DOUBLE NOT NULL CHECK (milk_yield_kg > 0),
     PRIMARY KEY (region, activity)
 );
-COMMENT ON TABLE trends_milk_yield_1730 IS 'CAPRI''s 2030 milk yields of its trend projection per CAPRI region and dairy activity (tools/build/build_mitigation_inputs.py)';
-INSERT INTO value_units VALUES ('trends_milk_yield_1730', 'milk_yield_kg', 'U_kgperhd', 'builder', 'milk per cow and year');
+COMMENT ON TABLE trends_milk_yield_2030 IS 'CAPRI''s 2030 milk yields of its trend projection per CAPRI region and dairy activity (tools/build/build_mitigation_inputs.py). The 2030 run''s (capri_data/2017/abatement/mitigation/trends_milk_yield_1730.csv until 5 December 2026, KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES ('trends_milk_yield_2030', 'milk_yield_kg', 'U_kgperhd', 'builder', 'milk per cow and year');
 
--- file: capri_data/2017/abatement/mitigation/winter_cover_option.csv
-CREATE TABLE winter_cover_option (
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/winter_cover_option_2030.csv
+CREATE TABLE winter_cover_option_2030 (
     region VARCHAR PRIMARY KEY REFERENCES regional_units (region),
     capri_region VARCHAR NOT NULL REFERENCES capri_rall (code),
     uaar_kha DOUBLE NOT NULL CHECK (uaar_kha > 0),
@@ -94,20 +94,46 @@ CREATE TABLE winter_cover_option (
     pmp_lin DOUBLE NOT NULL,
     "case" INTEGER NOT NULL CHECK ("case" IN (1, 2, 3))
 );
-COMMENT ON TABLE winter_cover_option IS 'CAPRI''s winter cover option v_Miti(CATC, WinterCov, CO2SEQ) and its calibrated cost curve (cover_crops.gms l. 550-700; tools/build/build_winter_cover_option.py)';
+COMMENT ON TABLE winter_cover_option_2030 IS 'CAPRI''s winter cover option v_Miti(CATC, WinterCov, CO2SEQ) and its calibrated cost curve (cover_crops.gms l. 550-700; tools/build/build_winter_cover_option.py) The 2030 run''s (capri_data/2017/abatement/mitigation/winter_cover_option.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('winter_cover_option', 'uaar_kha', 'U_1000ha', 'builder', 'CAPRI''s UAAR'),
-  ('winter_cover_option', 'ini_share', 'U_ratio', 'capri', 'IniShare, share of UAAR'),
-  ('winter_cover_option', 'max_share', 'U_ratio', 'capri', 'MaxShare, share of UAAR'),
-  ('winter_cover_option', 'cost_lin_eur_ha', 'U_EuPerHa', 'builder', 'costParLin per ha of UAAR'),
-  ('winter_cover_option', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 = relSubs0 x costParLin'),
-  ('winter_cover_option', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 = relSubs1 x costParLin'),
-  ('winter_cover_option', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit of the share squared, per ha of UAAR'),
-  ('winter_cover_option', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per unit of the share, per ha of UAAR'),
-  ('winter_cover_option', 'case', NULL, 'open', 'the calibration case of cover_crops.gms (a category, no unit)');
+  ('winter_cover_option_2030', 'uaar_kha', 'U_1000ha', 'builder', 'CAPRI''s UAAR'),
+  ('winter_cover_option_2030', 'ini_share', 'U_ratio', 'capri', 'IniShare, share of UAAR'),
+  ('winter_cover_option_2030', 'max_share', 'U_ratio', 'capri', 'MaxShare, share of UAAR'),
+  ('winter_cover_option_2030', 'cost_lin_eur_ha', 'U_EuPerHa', 'builder', 'costParLin per ha of UAAR'),
+  ('winter_cover_option_2030', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 = relSubs0 x costParLin'),
+  ('winter_cover_option_2030', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 = relSubs1 x costParLin'),
+  ('winter_cover_option_2030', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit of the share squared, per ha of UAAR'),
+  ('winter_cover_option_2030', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per unit of the share, per ha of UAAR'),
+  ('winter_cover_option_2030', 'case', NULL, 'open', 'the calibration case of cover_crops.gms (a category, no unit)');
 
--- file: capri_data/2017/abatement/mitigation/tillage_options.csv
-CREATE TABLE tillage_options (
+-- file: capri_data/2017/abatement/mitigation/winter_cover_option_2017.csv
+CREATE TABLE winter_cover_option_2017 (
+    region VARCHAR PRIMARY KEY REFERENCES regional_units (region),
+    capri_region VARCHAR NOT NULL REFERENCES capri_rall (code),
+    uaar_kha DOUBLE NOT NULL CHECK (uaar_kha > 0),
+    ini_share DOUBLE NOT NULL CHECK (ini_share BETWEEN 0 AND 1),
+    max_share DOUBLE NOT NULL CHECK (max_share >= ini_share AND max_share <= 1),
+    cost_lin_eur_ha DOUBLE NOT NULL CHECK (cost_lin_eur_ha >= 0),
+    subs0 DOUBLE NOT NULL,
+    subs1 DOUBLE NOT NULL,
+    pmp_sqr DOUBLE NOT NULL CHECK (pmp_sqr > 0),
+    pmp_lin DOUBLE NOT NULL,
+    "case" INTEGER NOT NULL CHECK ("case" IN (1, 2, 3))
+);
+COMMENT ON TABLE winter_cover_option_2017 IS 'CAPRI''s winter cover option v_Miti(CATC, WinterCov, CO2SEQ) and its calibrated cost curve (cover_crops.gms l. 550-700; tools/build/build_winter_cover_option.py) The base year''s (2017): initial share 0 (CAPRI''''s eps at BAS), the base year''''s cost and CAPREG''''s 2017 levels (KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('winter_cover_option_2017', 'uaar_kha', 'U_1000ha', 'builder', 'CAPRI''s UAAR'),
+  ('winter_cover_option_2017', 'ini_share', 'U_ratio', 'capri', 'IniShare, share of UAAR'),
+  ('winter_cover_option_2017', 'max_share', 'U_ratio', 'capri', 'MaxShare, share of UAAR'),
+  ('winter_cover_option_2017', 'cost_lin_eur_ha', 'U_EuPerHa', 'builder', 'costParLin per ha of UAAR'),
+  ('winter_cover_option_2017', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 = relSubs0 x costParLin'),
+  ('winter_cover_option_2017', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 = relSubs1 x costParLin'),
+  ('winter_cover_option_2017', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit of the share squared, per ha of UAAR'),
+  ('winter_cover_option_2017', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per unit of the share, per ha of UAAR'),
+  ('winter_cover_option_2017', 'case', NULL, 'open', 'the calibration case of cover_crops.gms (a category, no unit)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/tillage_options_2030.csv
+CREATE TABLE tillage_options_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     technology VARCHAR NOT NULL CHECK (technology IN ('ConsTill', 'NoTill')),
     till_region VARCHAR NOT NULL CHECK (till_region IN ('North', 'Center', 'South')),
@@ -131,26 +157,72 @@ CREATE TABLE tillage_options (
     co2ero DOUBLE NOT NULL,
     PRIMARY KEY (region, technology)
 );
-COMMENT ON TABLE tillage_options IS 'CAPRI''s conservation and no tillage options v_Miti(cropMiti, ConsTill|NoTill, N2OSYN) per model region: the tillage area, the initial share (SAPM survey), costParLin, costsaving0 from CAPRI''s ini run, the calibrated cost curve (case 1-4) and the effects on the N2O of mineral N, the leaching of soil and manure N and erosion (envind/tillage.gms l. 314-849; tools/build/build_tillage_options.py)';
+COMMENT ON TABLE tillage_options_2030 IS 'CAPRI''s conservation and no tillage options v_Miti(cropMiti, ConsTill|NoTill, N2OSYN) per model region: the tillage area, the initial share (SAPM survey), costParLin, costsaving0 from CAPRI''s ini run, the calibrated cost curve (case 1-4) and the effects on the N2O of mineral N, the leaching of soil and manure N and erosion (envind/tillage.gms l. 314-849; tools/build/build_tillage_options.py) The 2030 run''s (capri_data/2017/abatement/mitigation/tillage_options.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('tillage_options', 'tillage_kha', 'U_1000ha', 'builder', 'the levels of the tillage crops (CFACTOR_ARAB) at CAPRI''s 2030 baseline'),
-  ('tillage_options', 'tillset_share', 'U_ratio', 'builder', 'DATA(ru, UAAR, TILLSET): the tillage area over the crop area'),
-  ('tillage_options', 'ini_share', 'U_ratio', 'capri', 'IniShare, share of the tillage area'),
-  ('tillage_options', 'max_share', 'U_ratio', 'capri', 'MaxShare, share of the tillage area'),
-  ('tillage_options', 'cost_lin_eur_ha', 'U_EuPerHa', 'capri', 'costParLin per ha of tillage area, the base year''s money (CAPRI''s inflation to 2030 and the model''s deflator cancel)'),
-  ('tillage_options', 'costsaving0_eur_ha', 'U_EuPerHa', 'builder', 'costsaving0: the ini run''s v_Miti.m per ha of tillage area, over the model''s deflator(2030)'),
-  ('tillage_options', 'max_increase', 'U_ratio', 'capri', 'MaxIncrease, share of the tillage area'),
-  ('tillage_options', 'relsubs0', 'U_ratio', 'capri', 'relSubs0, relative to costParLin'),
-  ('tillage_options', 'relsubs1', 'U_ratio', 'capri', 'relSubs1, relative to costParLin'),
-  ('tillage_options', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 per ha of tillage area'),
-  ('tillage_options', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 per ha of tillage area'),
-  ('tillage_options', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit of the share squared, per ha of tillage area'),
-  ('tillage_options', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per unit of the share, per ha of tillage area'),
-  ('tillage_options', 'case', NULL, 'open', 'the calibration case of tillage.gms (a category, no unit)'),
-  ('tillage_options', 'n2osyn', 'U_ratio', 'capri', 'othImpact N2OSYN: relative change of the N2O of mineral N at share 1'),
-  ('tillage_options', 'no3slea', 'U_ratio', 'capri', 'othImpact NO3SLEA x tillset_share: relative change of the leaching of soil N at share 1'),
-  ('tillage_options', 'no3mlea', 'U_ratio', 'capri', 'othImpact NO3MLEA x tillset_share: relative change of the leaching of manure N at share 1'),
-  ('tillage_options', 'co2ero', NULL, 'open', 'othImpact CO2ERO: the erosion factor tillage.gms sets (l. 547-549; no unit stated)');
+  ('tillage_options_2030', 'tillage_kha', 'U_1000ha', 'builder', 'the levels of the tillage crops (CFACTOR_ARAB) at CAPRI''s 2030 baseline'),
+  ('tillage_options_2030', 'tillset_share', 'U_ratio', 'builder', 'DATA(ru, UAAR, TILLSET): the tillage area over the crop area'),
+  ('tillage_options_2030', 'ini_share', 'U_ratio', 'capri', 'IniShare, share of the tillage area'),
+  ('tillage_options_2030', 'max_share', 'U_ratio', 'capri', 'MaxShare, share of the tillage area'),
+  ('tillage_options_2030', 'cost_lin_eur_ha', 'U_EuPerHa', 'capri', 'costParLin per ha of tillage area, the base year''s money (CAPRI''s inflation to 2030 and the model''s deflator cancel)'),
+  ('tillage_options_2030', 'costsaving0_eur_ha', 'U_EuPerHa', 'builder', 'costsaving0: the ini run''s v_Miti.m per ha of tillage area, over the model''s deflator(2030)'),
+  ('tillage_options_2030', 'max_increase', 'U_ratio', 'capri', 'MaxIncrease, share of the tillage area'),
+  ('tillage_options_2030', 'relsubs0', 'U_ratio', 'capri', 'relSubs0, relative to costParLin'),
+  ('tillage_options_2030', 'relsubs1', 'U_ratio', 'capri', 'relSubs1, relative to costParLin'),
+  ('tillage_options_2030', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 per ha of tillage area'),
+  ('tillage_options_2030', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 per ha of tillage area'),
+  ('tillage_options_2030', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit of the share squared, per ha of tillage area'),
+  ('tillage_options_2030', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per unit of the share, per ha of tillage area'),
+  ('tillage_options_2030', 'case', NULL, 'open', 'the calibration case of tillage.gms (a category, no unit)'),
+  ('tillage_options_2030', 'n2osyn', 'U_ratio', 'capri', 'othImpact N2OSYN: relative change of the N2O of mineral N at share 1'),
+  ('tillage_options_2030', 'no3slea', 'U_ratio', 'capri', 'othImpact NO3SLEA x tillset_share: relative change of the leaching of soil N at share 1'),
+  ('tillage_options_2030', 'no3mlea', 'U_ratio', 'capri', 'othImpact NO3MLEA x tillset_share: relative change of the leaching of manure N at share 1'),
+  ('tillage_options_2030', 'co2ero', NULL, 'open', 'othImpact CO2ERO: the erosion factor tillage.gms sets (l. 547-549; no unit stated)');
+
+-- file: capri_data/2017/abatement/mitigation/tillage_options_2017.csv
+CREATE TABLE tillage_options_2017 (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    technology VARCHAR NOT NULL CHECK (technology IN ('ConsTill', 'NoTill')),
+    till_region VARCHAR NOT NULL CHECK (till_region IN ('North', 'Center', 'South')),
+    tillage_kha DOUBLE NOT NULL CHECK (tillage_kha > 0),
+    tillset_share DOUBLE NOT NULL CHECK (tillset_share > 0 AND tillset_share <= 1),
+    ini_share DOUBLE NOT NULL CHECK (ini_share BETWEEN 0 AND 1),
+    max_share DOUBLE NOT NULL CHECK (max_share >= ini_share AND max_share <= 1),
+    cost_lin_eur_ha DOUBLE NOT NULL,
+    costsaving0_eur_ha DOUBLE,   -- empty: no ini calibration run at the base year (K253)
+    max_increase DOUBLE NOT NULL CHECK (max_increase > 0 AND max_increase <= 1),
+    relsubs0 DOUBLE NOT NULL,
+    relsubs1 DOUBLE NOT NULL,
+    subs0 DOUBLE NOT NULL,
+    subs1 DOUBLE NOT NULL,
+    pmp_sqr DOUBLE NOT NULL CHECK (pmp_sqr > 0),
+    pmp_lin DOUBLE NOT NULL,
+    "case" INTEGER NOT NULL CHECK ("case" IN (1, 2, 3, 4)),
+    n2osyn DOUBLE NOT NULL CHECK (n2osyn <= 0),
+    no3slea DOUBLE NOT NULL CHECK (no3slea <= 0),
+    no3mlea DOUBLE NOT NULL CHECK (no3mlea <= 0),
+    co2ero DOUBLE NOT NULL,
+    PRIMARY KEY (region, technology)
+);
+COMMENT ON TABLE tillage_options_2017 IS 'CAPRI''s conservation and no tillage options v_Miti(cropMiti, ConsTill|NoTill, N2OSYN) per model region: the tillage area, the initial share (SAPM survey), costParLin, costsaving0 from CAPRI''s ini run, the calibrated cost curve (case 1-4) and the effects on the N2O of mineral N, the leaching of soil and manure N and erosion (envind/tillage.gms l. 314-849; tools/build/build_tillage_options.py) The base year''s (2017): CAPREG''''s 2017 levels, no ini calibration run (costsaving0 empty: the model''''s own marginal value, DEP-30''''s rule; KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('tillage_options_2017', 'tillage_kha', 'U_1000ha', 'builder', 'the levels of the tillage crops (CFACTOR_ARAB) at CAPRI''s 2030 baseline'),
+  ('tillage_options_2017', 'tillset_share', 'U_ratio', 'builder', 'DATA(ru, UAAR, TILLSET): the tillage area over the crop area'),
+  ('tillage_options_2017', 'ini_share', 'U_ratio', 'capri', 'IniShare, share of the tillage area'),
+  ('tillage_options_2017', 'max_share', 'U_ratio', 'capri', 'MaxShare, share of the tillage area'),
+  ('tillage_options_2017', 'cost_lin_eur_ha', 'U_EuPerHa', 'capri', 'costParLin per ha of tillage area, the base year''s money (CAPRI''s inflation to 2030 and the model''s deflator cancel)'),
+  ('tillage_options_2017', 'costsaving0_eur_ha', 'U_EuPerHa', 'builder', 'costsaving0: the ini run''s v_Miti.m per ha of tillage area, over the model''s deflator(2030)'),
+  ('tillage_options_2017', 'max_increase', 'U_ratio', 'capri', 'MaxIncrease, share of the tillage area'),
+  ('tillage_options_2017', 'relsubs0', 'U_ratio', 'capri', 'relSubs0, relative to costParLin'),
+  ('tillage_options_2017', 'relsubs1', 'U_ratio', 'capri', 'relSubs1, relative to costParLin'),
+  ('tillage_options_2017', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 per ha of tillage area'),
+  ('tillage_options_2017', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 per ha of tillage area'),
+  ('tillage_options_2017', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit of the share squared, per ha of tillage area'),
+  ('tillage_options_2017', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per unit of the share, per ha of tillage area'),
+  ('tillage_options_2017', 'case', NULL, 'open', 'the calibration case of tillage.gms (a category, no unit)'),
+  ('tillage_options_2017', 'n2osyn', 'U_ratio', 'capri', 'othImpact N2OSYN: relative change of the N2O of mineral N at share 1'),
+  ('tillage_options_2017', 'no3slea', 'U_ratio', 'capri', 'othImpact NO3SLEA x tillset_share: relative change of the leaching of soil N at share 1'),
+  ('tillage_options_2017', 'no3mlea', 'U_ratio', 'capri', 'othImpact NO3MLEA x tillset_share: relative change of the leaching of manure N at share 1'),
+  ('tillage_options_2017', 'co2ero', NULL, 'open', 'othImpact CO2ERO: the erosion factor tillage.gms sets (l. 547-549; no unit stated)');
 
 -- file: capri_data/2017/abatement/mitigation/buffer_strip_options.csv
 CREATE TABLE buffer_strip_options (
@@ -388,8 +460,8 @@ INSERT INTO value_units VALUES
   ('urea_subst_option', 'pmp_lin', 'U_EuPerTon', 'builder', 'pmpParLin per unit of the share, per t of N bought'),
   ('urea_subst_option', 'case', NULL, 'open', 'the calibration case of ammo_tech.gms (a category, no unit)');
 
--- file: capri_data/2017/abatement/mitigation/legsh_option.csv
-CREATE TABLE legsh_option (
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/legsh_option_2030.csv
+CREATE TABLE legsh_option_2030 (
     region VARCHAR PRIMARY KEY REFERENCES regional_units (region),
     ms VARCHAR NOT NULL REFERENCES capri_rall (code),
     fleg_share DOUBLE NOT NULL CHECK (fleg_share BETWEEN 0 AND 1),
@@ -408,27 +480,67 @@ CREATE TABLE legsh_option (
     max_share DOUBLE NOT NULL CHECK (max_share > 0 AND max_share <= 1),
     fert_cost_gains DOUBLE NOT NULL CHECK (fert_cost_gains > 0)
 );
-COMMENT ON TABLE legsh_option IS 'CAPRI''s increased legume share in temporary grassland v_Miti(OFAR, LegSh, BioFix) per model region: othImpact BioFix, the share of other arable fodder''s N need it removes, its cost per ha of OFAR and CAPRI''s p_fertCostGains (envind/leg_share.gms l. 33-73, miti_data_jul15; tools/build/build_legsh_option.py)';
+COMMENT ON TABLE legsh_option_2030 IS 'CAPRI''s increased legume share in temporary grassland v_Miti(OFAR, LegSh, BioFix) per model region: othImpact BioFix, the share of other arable fodder''s N need it removes, its cost per ha of OFAR and CAPRI''s p_fertCostGains (envind/leg_share.gms l. 33-73, miti_data_jul15; tools/build/build_legsh_option.py) The 2030 run''s (capri_data/2017/abatement/mitigation/legsh_option.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('legsh_option', 'fleg_share', 'U_ratio', 'capri', 'DATA(r, FLEG, LEVL, BAS): the fodder legumes'' share of other arable fodder'),
-  ('legsh_option', 'nfix_rate_gras', 'U_ratio', 'capri', 'p_nfixRate_gras of the member state (fertpar.gms; the GRAE rate where none)'),
-  ('legsh_option', 'biofix_ofar', 'U_ratio', 'capri', 'p_nitrFact(r, OFAR, BioFix)'),
-  ('legsh_option', 'othimpact_biofix', 'U_ratio', 'capri', 'othImpact BioFix of the member state: the relative change of OFAR''s fixation at share 1'),
-  ('legsh_option', 'data_nitf_ofar', 'U_kgperha', 'capri', 'DATA(r, OFAR, NITF, Y), fertned.gms'),
-  ('legsh_option', 'mult_fact_nitf', 'U_ratio', 'capri', 'v_cropNutNeedMultFact(r, NITF, T)'),
-  ('legsh_option', 'add_fact_nitf', 'U_kgperha', 'capri', 'v_cropNutNeedAddFact(r, NITF)'),
-  ('legsh_option', 'need_share', 'U_ratio', 'builder', 'the share of OFAR''s N need in NUTNED_ removed at share 1'),
-  ('legsh_option', 'cost_lin_eur_ha', 'U_EuPerHa', 'builder', 'costParLin per ha of OFAR x (1 - FLEG), the base year''s money'),
-  ('legsh_option', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per ha of OFAR x (1 - FLEG), without p_fertCostGains'),
-  ('legsh_option', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit of the share squared, per ha of OFAR x (1 - FLEG)'),
-  ('legsh_option', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 per ha of OFAR x (1 - FLEG)'),
-  ('legsh_option', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 per ha of OFAR x (1 - FLEG)'),
-  ('legsh_option', 'max_share', 'U_ratio', 'capri', 'MaxShare, share of OFAR'),
-  ('legsh_option', 'fert_cost_gains', 'U_EuPerHa', 'capri', 'p_fertCostGains (envind/leg_share.gms l. 53-73): the N need removed at share 1 at the member state''s unit value of NITF, per ha of OFAR, the model''s money; CAPRI adds it to pmpParLin');
+  ('legsh_option_2030', 'fleg_share', 'U_ratio', 'capri', 'DATA(r, FLEG, LEVL, BAS): the fodder legumes'' share of other arable fodder'),
+  ('legsh_option_2030', 'nfix_rate_gras', 'U_ratio', 'capri', 'p_nfixRate_gras of the member state (fertpar.gms; the GRAE rate where none)'),
+  ('legsh_option_2030', 'biofix_ofar', 'U_ratio', 'capri', 'p_nitrFact(r, OFAR, BioFix)'),
+  ('legsh_option_2030', 'othimpact_biofix', 'U_ratio', 'capri', 'othImpact BioFix of the member state: the relative change of OFAR''s fixation at share 1'),
+  ('legsh_option_2030', 'data_nitf_ofar', 'U_kgperha', 'capri', 'DATA(r, OFAR, NITF, Y), fertned.gms'),
+  ('legsh_option_2030', 'mult_fact_nitf', 'U_ratio', 'capri', 'v_cropNutNeedMultFact(r, NITF, T)'),
+  ('legsh_option_2030', 'add_fact_nitf', 'U_kgperha', 'capri', 'v_cropNutNeedAddFact(r, NITF)'),
+  ('legsh_option_2030', 'need_share', 'U_ratio', 'builder', 'the share of OFAR''s N need in NUTNED_ removed at share 1'),
+  ('legsh_option_2030', 'cost_lin_eur_ha', 'U_EuPerHa', 'builder', 'costParLin per ha of OFAR x (1 - FLEG), the base year''s money'),
+  ('legsh_option_2030', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per ha of OFAR x (1 - FLEG), without p_fertCostGains'),
+  ('legsh_option_2030', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit of the share squared, per ha of OFAR x (1 - FLEG)'),
+  ('legsh_option_2030', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 per ha of OFAR x (1 - FLEG)'),
+  ('legsh_option_2030', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 per ha of OFAR x (1 - FLEG)'),
+  ('legsh_option_2030', 'max_share', 'U_ratio', 'capri', 'MaxShare, share of OFAR'),
+  ('legsh_option_2030', 'fert_cost_gains', 'U_EuPerHa', 'capri', 'p_fertCostGains (envind/leg_share.gms l. 53-73): the N need removed at share 1 at the member state''s unit value of NITF, per ha of OFAR, the model''s money; CAPRI adds it to pmpParLin');
 
 -- the three animal option tables share their effect columns: relative changes per unit of the option's parameter
--- file: capri_data/2017/abatement/mitigation/genetics_effects.csv
-CREATE TABLE genetics_effects (
+
+-- file: capri_data/2017/abatement/mitigation/legsh_option_2017.csv
+CREATE TABLE legsh_option_2017 (
+    region VARCHAR PRIMARY KEY REFERENCES regional_units (region),
+    ms VARCHAR NOT NULL REFERENCES capri_rall (code),
+    fleg_share DOUBLE NOT NULL CHECK (fleg_share BETWEEN 0 AND 1),
+    nfix_rate_gras DOUBLE NOT NULL CHECK (nfix_rate_gras > 0 AND nfix_rate_gras < 0.15),
+    biofix_ofar DOUBLE NOT NULL CHECK (biofix_ofar > 0 AND biofix_ofar < 1),
+    othimpact_biofix DOUBLE NOT NULL CHECK (othimpact_biofix > 0),
+    data_nitf_ofar DOUBLE NOT NULL CHECK (data_nitf_ofar > 0),
+    mult_fact_nitf DOUBLE NOT NULL CHECK (mult_fact_nitf > 0),
+    add_fact_nitf DOUBLE NOT NULL,
+    need_share DOUBLE NOT NULL CHECK (need_share > 0 AND need_share < 1),
+    cost_lin_eur_ha DOUBLE NOT NULL CHECK (cost_lin_eur_ha > 0),
+    pmp_lin DOUBLE NOT NULL,
+    pmp_sqr DOUBLE NOT NULL CHECK (pmp_sqr > 0),
+    subs0 DOUBLE NOT NULL,
+    subs1 DOUBLE NOT NULL,
+    max_share DOUBLE NOT NULL CHECK (max_share > 0 AND max_share <= 1),
+    fert_cost_gains DOUBLE NOT NULL CHECK (fert_cost_gains > 0)
+);
+COMMENT ON TABLE legsh_option_2017 IS 'CAPRI''s increased legume share in temporary grassland v_Miti(OFAR, LegSh, BioFix) per model region: othImpact BioFix, the share of other arable fodder''s N need it removes, its cost per ha of OFAR and CAPRI''s p_fertCostGains (envind/leg_share.gms l. 33-73, miti_data_jul15; tools/build/build_legsh_option.py) The base year''s (2017): CAPREG''''s 2017 crop N data, the base year''''s need factors, inflation 1 (KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('legsh_option_2017', 'fleg_share', 'U_ratio', 'capri', 'DATA(r, FLEG, LEVL, BAS): the fodder legumes'' share of other arable fodder'),
+  ('legsh_option_2017', 'nfix_rate_gras', 'U_ratio', 'capri', 'p_nfixRate_gras of the member state (fertpar.gms; the GRAE rate where none)'),
+  ('legsh_option_2017', 'biofix_ofar', 'U_ratio', 'capri', 'p_nitrFact(r, OFAR, BioFix)'),
+  ('legsh_option_2017', 'othimpact_biofix', 'U_ratio', 'capri', 'othImpact BioFix of the member state: the relative change of OFAR''s fixation at share 1'),
+  ('legsh_option_2017', 'data_nitf_ofar', 'U_kgperha', 'capri', 'DATA(r, OFAR, NITF, Y), fertned.gms'),
+  ('legsh_option_2017', 'mult_fact_nitf', 'U_ratio', 'capri', 'v_cropNutNeedMultFact(r, NITF, T)'),
+  ('legsh_option_2017', 'add_fact_nitf', 'U_kgperha', 'capri', 'v_cropNutNeedAddFact(r, NITF)'),
+  ('legsh_option_2017', 'need_share', 'U_ratio', 'builder', 'the share of OFAR''s N need in NUTNED_ removed at share 1'),
+  ('legsh_option_2017', 'cost_lin_eur_ha', 'U_EuPerHa', 'builder', 'costParLin per ha of OFAR x (1 - FLEG), the base year''s money'),
+  ('legsh_option_2017', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per ha of OFAR x (1 - FLEG), without p_fertCostGains'),
+  ('legsh_option_2017', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit of the share squared, per ha of OFAR x (1 - FLEG)'),
+  ('legsh_option_2017', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 per ha of OFAR x (1 - FLEG)'),
+  ('legsh_option_2017', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 per ha of OFAR x (1 - FLEG)'),
+  ('legsh_option_2017', 'max_share', 'U_ratio', 'capri', 'MaxShare, share of OFAR'),
+  ('legsh_option_2017', 'fert_cost_gains', 'U_EuPerHa', 'capri', 'p_fertCostGains (envind/leg_share.gms l. 53-73): the N need removed at share 1 at the member state''s unit value of NITF, per ha of OFAR, the model''s money; CAPRI adds it to pmpParLin');
+
+-- the three animal option tables share their effect columns: relative changes per unit of the option's parameter
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/genetics_effects_2030.csv
+CREATE TABLE genetics_effects_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     animal VARCHAR NOT NULL REFERENCES model_activities (code),
     option VARCHAR NOT NULL CHECK (option IN ('genet_yld', 'genet_eff')),
@@ -444,10 +556,29 @@ CREATE TABLE genetics_effects (
     dsav DOUBLE,
     PRIMARY KEY (region, animal, option)
 );
-COMMENT ON TABLE genetics_effects IS 'CAPRI''s breeding options (envind/breeding.gms) on the model''s animals (tools/build/build_genetics_effects.py)';
+COMMENT ON TABLE genetics_effects_2030 IS 'CAPRI''s breeding options (envind/breeding.gms) on the model''s animals (tools/build/build_genetics_effects.py) The 2030 run''s (capri_data/2017/abatement/mitigation/genetics_effects.csv until 5 December 2026, KNOWN_ISSUES K253).';
 
--- file: capri_data/2017/abatement/mitigation/lownfeed_effects.csv
-CREATE TABLE lownfeed_effects (
+-- file: capri_data/2017/abatement/mitigation/genetics_effects_2017.csv
+CREATE TABLE genetics_effects_2017 (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    animal VARCHAR NOT NULL REFERENCES model_activities (code),
+    option VARCHAR NOT NULL CHECK (option IN ('genet_yld', 'genet_eff')),
+    tech_param VARCHAR NOT NULL CHECK (tech_param IN ('ghgTechMYld', 'ghgTechFEff')),
+    elig_share DOUBLE NOT NULL CHECK (elig_share > 0 AND elig_share <= 1),
+    d_milk_rel DOUBLE NOT NULL, d_ener_rel DOUBLE NOT NULL, d_crpr_rel DOUBLE NOT NULL, d_drmn_rel DOUBLE NOT NULL,
+    d_drmx_rel DOUBLE NOT NULL, d_mann_rel DOUBLE NOT NULL,
+    cost_floor DOUBLE NOT NULL CHECK (cost_floor >= 0),
+    cost_per_unit DOUBLE NOT NULL CHECK (cost_per_unit >= 0),
+    relsubs0 DOUBLE NOT NULL CHECK (relsubs0 >= 0),
+    relsubs1 DOUBLE NOT NULL CHECK (relsubs1 > relsubs0),
+    max_share DOUBLE NOT NULL CHECK (max_share > 0 AND max_share <= 1),
+    dsav DOUBLE,
+    PRIMARY KEY (region, animal, option)
+);
+COMMENT ON TABLE genetics_effects_2017 IS 'CAPRI''s breeding options (envind/breeding.gms) on the model''s animals (tools/build/build_genetics_effects.py) The base year''s (2017): the 2030 calibration''s terms per head without CAPRI''''s ini-run costsaving0 (DEP-30''''s rule at the base point; KNOWN_ISSUES K253).';
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/lownfeed_effects_2030.csv
+CREATE TABLE lownfeed_effects_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     animal VARCHAR NOT NULL REFERENCES model_activities (code),
     option VARCHAR NOT NULL CHECK (option = 'lowNFeed'),
@@ -463,10 +594,29 @@ CREATE TABLE lownfeed_effects (
     dsav DOUBLE NOT NULL,
     PRIMARY KEY (region, animal, option)
 );
-COMMENT ON TABLE lownfeed_effects IS 'CAPRI''s low-protein feeding option LowNFeed (envind/low_n_feed.gms) on the model''s animals (tools/build/build_lownfeed_effects.py)';
+COMMENT ON TABLE lownfeed_effects_2030 IS 'CAPRI''s low-protein feeding option LowNFeed (envind/low_n_feed.gms) on the model''s animals (tools/build/build_lownfeed_effects.py) The 2030 run''s (capri_data/2017/abatement/mitigation/lownfeed_effects.csv until 5 December 2026, KNOWN_ISSUES K253).';
 
--- file: capri_data/2017/abatement/mitigation/lownfeed_effects_members.csv
-CREATE TABLE lownfeed_effects_members (
+-- file: capri_data/2017/abatement/mitigation/lownfeed_effects_2017.csv
+CREATE TABLE lownfeed_effects_2017 (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    animal VARCHAR NOT NULL REFERENCES model_activities (code),
+    option VARCHAR NOT NULL CHECK (option = 'lowNFeed'),
+    tech_param VARCHAR NOT NULL CHECK (tech_param = 'ghgTechLowNFeed'),
+    elig_share DOUBLE NOT NULL CHECK (elig_share > 0 AND elig_share <= 1),
+    d_milk_rel DOUBLE NOT NULL, d_ener_rel DOUBLE NOT NULL, d_crpr_rel DOUBLE NOT NULL CHECK (d_crpr_rel <= 0),
+    d_drmn_rel DOUBLE NOT NULL, d_drmx_rel DOUBLE NOT NULL, d_mann_rel DOUBLE NOT NULL CHECK (d_mann_rel <= 0),
+    cost_floor DOUBLE NOT NULL CHECK (cost_floor >= 0),
+    cost_per_unit DOUBLE NOT NULL CHECK (cost_per_unit >= 0),
+    relsubs0 DOUBLE NOT NULL CHECK (relsubs0 >= 0),
+    relsubs1 DOUBLE NOT NULL CHECK (relsubs1 > relsubs0),
+    gamma_floor DOUBLE NOT NULL CHECK (gamma_floor > 0),
+    dsav DOUBLE NOT NULL,
+    PRIMARY KEY (region, animal, option)
+);
+COMMENT ON TABLE lownfeed_effects_2017 IS 'CAPRI''s low-protein feeding option LowNFeed (envind/low_n_feed.gms) on the model''s animals (tools/build/build_lownfeed_effects.py) The base year''s (2017): the 2030 calibration''s terms per head without CAPRI''''s ini-run costsaving0 (DEP-30''''s rule at the base point; KNOWN_ISSUES K253).';
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/lownfeed_effects_members_2030.csv
+CREATE TABLE lownfeed_effects_members_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     animal VARCHAR NOT NULL REFERENCES model_activities (code),
     member VARCHAR NOT NULL CHECK (member IN ('DCOL', 'DCOH', 'SCOW', 'BULL', 'BULH', 'HEIL', 'HEIH', 'HEIR', 'CAMF',
@@ -487,10 +637,34 @@ CREATE TABLE lownfeed_effects_members (
     costsaving0 DOUBLE NOT NULL,            -- CAPRI's ini-run marginal value of the share per model head (DEP-30)
     PRIMARY KEY (region, animal, member, option)
 );
-COMMENT ON TABLE lownfeed_effects_members IS 'CAPRI''s low-protein feeding per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53''s second stage): each activity''s own cut, MaxShare, protein and manure N changes and cost factor; the table lownfeed_effects.csv is their LEVL-weighted aggregate (tools/build/build_lownfeed_effects.py)';
+COMMENT ON TABLE lownfeed_effects_members_2030 IS 'CAPRI''s low-protein feeding per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53''s second stage): each activity''s own cut, MaxShare, protein and manure N changes and cost factor; the table lownfeed_effects.csv is their LEVL-weighted aggregate (tools/build/build_lownfeed_effects.py) The 2030 run''s (capri_data/2017/abatement/mitigation/lownfeed_effects_members.csv until 5 December 2026, KNOWN_ISSUES K253).';
 
--- file: capri_data/2017/abatement/mitigation/genetics_effects_members.csv
-CREATE TABLE genetics_effects_members (
+-- file: capri_data/2017/abatement/mitigation/lownfeed_effects_members_2017.csv
+CREATE TABLE lownfeed_effects_members_2017 (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    animal VARCHAR NOT NULL REFERENCES model_activities (code),
+    member VARCHAR NOT NULL CHECK (member IN ('DCOL', 'DCOH', 'SCOW', 'BULL', 'BULH', 'HEIL', 'HEIH', 'HEIR', 'CAMF',
+                                              'CAFF', 'CAMR', 'CAFR', 'PIGF', 'SOWS', 'POUF', 'HENS', 'SHGM', 'SHGF')),
+    option VARCHAR NOT NULL CHECK (option = 'lowNFeed'),
+    tech_param VARCHAR NOT NULL CHECK (tech_param = 'ghgTechLowNFeed'),
+    elig_share DOUBLE NOT NULL CHECK (elig_share > 0 AND elig_share <= 1),
+    d_milk_rel DOUBLE NOT NULL, d_ener_rel DOUBLE NOT NULL, d_crpr_rel DOUBLE NOT NULL CHECK (d_crpr_rel <= 0),
+    d_drmn_rel DOUBLE NOT NULL, d_drmx_rel DOUBLE NOT NULL, d_mann_rel DOUBLE NOT NULL CHECK (d_mann_rel <= 0),
+    cost_floor DOUBLE NOT NULL CHECK (cost_floor >= 0),
+    cost_per_unit DOUBLE NOT NULL CHECK (cost_per_unit >= 0),
+    relsubs0 DOUBLE NOT NULL CHECK (relsubs0 >= 0),
+    relsubs1 DOUBLE NOT NULL CHECK (relsubs1 > relsubs0),
+    gamma_floor DOUBLE NOT NULL CHECK (gamma_floor > 0),
+    levl_capri DOUBLE NOT NULL CHECK (levl_capri > 0),
+    herd_per_levl DOUBLE NOT NULL CHECK (herd_per_levl > 0),
+    dsav DOUBLE NOT NULL,
+    costsaving0 DOUBLE,   -- empty: no ini calibration run at the base year (K253)
+    PRIMARY KEY (region, animal, member, option)
+);
+COMMENT ON TABLE lownfeed_effects_members_2017 IS 'CAPRI''s low-protein feeding per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53''s second stage): each activity''s own cut, MaxShare, protein and manure N changes and cost factor; the table lownfeed_effects.csv is their LEVL-weighted aggregate (tools/build/build_lownfeed_effects.py) The base year''s (2017): the 2030 calibration''s terms per head without CAPRI''''s ini-run costsaving0 (DEP-30''''s rule at the base point; KNOWN_ISSUES K253).';
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/genetics_effects_members_2030.csv
+CREATE TABLE genetics_effects_members_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     animal VARCHAR NOT NULL REFERENCES model_activities (code),
     member VARCHAR NOT NULL CHECK (member IN ('SCOW', 'BULL', 'BULH', 'HEIL', 'HEIH', 'CAMF', 'CAFF', 'CAMR', 'CAFR',
@@ -513,10 +687,36 @@ CREATE TABLE genetics_effects_members (
     costsaving0 DOUBLE,            -- CAPRI's ini-run marginal value of the share per model head (DEP-30)
     PRIMARY KEY (region, animal, member, option)
 );
-COMMENT ON TABLE genetics_effects_members IS 'CAPRI''s breeding for feed efficiency genet_eff per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53''s second stage): each activity''s own MaxShare, manure N change (its simulation-year MANN and CRPR_EXPT), cost floor per model head (EUR 2 per place) and cost-saving drop; not the aggregate behind genetics_effects.csv (tools/build/build_genetics_effects.py)';
+COMMENT ON TABLE genetics_effects_members_2030 IS 'CAPRI''s breeding for feed efficiency genet_eff per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53''s second stage): each activity''s own MaxShare, manure N change (its simulation-year MANN and CRPR_EXPT), cost floor per model head (EUR 2 per place) and cost-saving drop; not the aggregate behind genetics_effects.csv (tools/build/build_genetics_effects.py) The 2030 run''s (capri_data/2017/abatement/mitigation/genetics_effects_members.csv until 5 December 2026, KNOWN_ISSUES K253).';
 
--- file: capri_data/2017/abatement/mitigation/supplement_effects.csv
-CREATE TABLE supplement_effects (
+-- file: capri_data/2017/abatement/mitigation/genetics_effects_members_2017.csv
+CREATE TABLE genetics_effects_members_2017 (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    animal VARCHAR NOT NULL REFERENCES model_activities (code),
+    member VARCHAR NOT NULL CHECK (member IN ('SCOW', 'BULL', 'BULH', 'HEIL', 'HEIH', 'CAMF', 'CAFF', 'CAMR', 'CAFR',
+                                              'SHGF')),
+    option VARCHAR NOT NULL CHECK (option = 'genet_eff'),
+    tech_param VARCHAR NOT NULL CHECK (tech_param = 'ghgTechFEff'),
+    elig_share DOUBLE NOT NULL CHECK (elig_share > 0 AND elig_share <= 1),
+    d_milk_rel DOUBLE NOT NULL, d_ener_rel DOUBLE NOT NULL CHECK (d_ener_rel <= 0),
+    d_crpr_rel DOUBLE NOT NULL CHECK (d_crpr_rel <= 0), d_drmn_rel DOUBLE NOT NULL, d_drmx_rel DOUBLE NOT NULL,
+    d_mann_rel DOUBLE NOT NULL CHECK (d_mann_rel <= 0),
+    cost_floor DOUBLE NOT NULL CHECK (cost_floor >= 0),
+    cost_per_unit DOUBLE NOT NULL CHECK (cost_per_unit >= 0),
+    relsubs0 DOUBLE NOT NULL CHECK (relsubs0 >= 0),
+    relsubs1 DOUBLE NOT NULL CHECK (relsubs1 > relsubs0),
+    gamma_floor DOUBLE NOT NULL CHECK (gamma_floor > 0),
+    max_share DOUBLE NOT NULL CHECK (max_share > 0 AND max_share <= 1),
+    levl_capri DOUBLE NOT NULL CHECK (levl_capri > 0),
+    herd_per_levl DOUBLE NOT NULL CHECK (herd_per_levl > 0),
+    dsav DOUBLE,
+    costsaving0 DOUBLE,            -- CAPRI's ini-run marginal value of the share per model head (DEP-30)
+    PRIMARY KEY (region, animal, member, option)
+);
+COMMENT ON TABLE genetics_effects_members_2017 IS 'CAPRI''s breeding for feed efficiency genet_eff per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53''s second stage): each activity''s own MaxShare, manure N change (its simulation-year MANN and CRPR_EXPT), cost floor per model head (EUR 2 per place) and cost-saving drop; not the aggregate behind genetics_effects.csv (tools/build/build_genetics_effects.py) The base year''s (2017): the 2030 calibration''s terms per head without CAPRI''''s ini-run costsaving0 (DEP-30''''s rule at the base point; KNOWN_ISSUES K253).';
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/supplement_effects_2030.csv
+CREATE TABLE supplement_effects_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     animal VARCHAR NOT NULL REFERENCES model_activities (code),
     option VARCHAR NOT NULL CHECK (option IN ('LINE_Tot', 'Nitr_Tot', '3NOP_Tot')),
@@ -536,10 +736,33 @@ CREATE TABLE supplement_effects (
     dsav DOUBLE NOT NULL,
     PRIMARY KEY (region, animal, option)
 );
-COMMENT ON TABLE supplement_effects IS 'CAPRI''s feed supplements linseed, nitrate and 3-NOP (envind/line_nitr.gms) on the model''s animals, on CAPRI''s 2030 requirements per activity (sim_ini_21730 p_animReq; tools/build/build_supplement_effects.py)';
+COMMENT ON TABLE supplement_effects_2030 IS 'CAPRI''s feed supplements linseed, nitrate and 3-NOP (envind/line_nitr.gms) on the model''s animals, on CAPRI''s 2030 requirements per activity (sim_ini_21730 p_animReq; tools/build/build_supplement_effects.py) The 2030 run''s (capri_data/2017/abatement/mitigation/supplement_effects.csv until 5 December 2026, KNOWN_ISSUES K253).';
 
--- file: capri_data/2017/abatement/mitigation/supplement_effects_members.csv
-CREATE TABLE supplement_effects_members (
+-- file: capri_data/2017/abatement/mitigation/supplement_effects_2017.csv
+CREATE TABLE supplement_effects_2017 (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    animal VARCHAR NOT NULL REFERENCES model_activities (code),
+    option VARCHAR NOT NULL CHECK (option IN ('LINE_Tot', 'Nitr_Tot', '3NOP_Tot')),
+    tech_param VARCHAR NOT NULL CHECK (tech_param = 'ghgTechLineNitr'),
+    param_switch INTEGER NOT NULL CHECK (param_switch IN (0, 1)),
+    elig_share DOUBLE NOT NULL CHECK (elig_share > 0 AND elig_share <= 1),
+    d_milk_rel DOUBLE NOT NULL, d_ener_rel DOUBLE NOT NULL, d_crpr_rel DOUBLE NOT NULL, d_drmn_rel DOUBLE NOT NULL,
+    d_drmx_rel DOUBLE NOT NULL, d_mann_rel DOUBLE NOT NULL,
+    cost_floor DOUBLE NOT NULL CHECK (cost_floor >= 0),
+    cost_per_unit DOUBLE NOT NULL CHECK (cost_per_unit > 0),
+    relsubs0 DOUBLE NOT NULL CHECK (relsubs0 >= 0),
+    relsubs1 DOUBLE NOT NULL CHECK (relsubs1 > relsubs0),
+    gamma_floor DOUBLE NOT NULL CHECK (gamma_floor > 0),
+    ch4ent_rel DOUBLE NOT NULL CHECK (ch4ent_rel > -1 AND ch4ent_rel <= 0),
+    shr_of_dm DOUBLE NOT NULL CHECK (shr_of_dm > 0 AND shr_of_dm < 1),
+    dm_intake DOUBLE NOT NULL CHECK (dm_intake > 0),
+    dsav DOUBLE NOT NULL,
+    PRIMARY KEY (region, animal, option)
+);
+COMMENT ON TABLE supplement_effects_2017 IS 'CAPRI''s feed supplements linseed, nitrate and 3-NOP (envind/line_nitr.gms) on the model''s animals, on CAPRI''s 2030 requirements per activity (sim_ini_21730 p_animReq; tools/build/build_supplement_effects.py) The base year''s (2017): the 2030 calibration''s terms per head without CAPRI''''s ini-run costsaving0 (DEP-30''''s rule at the base point; KNOWN_ISSUES K253).';
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/supplement_effects_members_2030.csv
+CREATE TABLE supplement_effects_members_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     animal VARCHAR NOT NULL REFERENCES model_activities (code),
     member VARCHAR NOT NULL CHECK (member IN ('DCOL', 'DCOH', 'SCOW', 'BULL', 'BULH', 'HEIL', 'HEIH', 'HEIR', 'CAMF',
@@ -564,44 +787,106 @@ CREATE TABLE supplement_effects_members (
     costsaving0 DOUBLE NOT NULL,            -- CAPRI's ini-run marginal value of the share per model head (DEP-30)
     PRIMARY KEY (region, animal, member, option)
 );
-COMMENT ON TABLE supplement_effects_members IS 'CAPRI''s feed supplements per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53): each activity''s own MaxShare, effects, cost and intake; the table supplement_effects.csv is their LEVL x MaxShare weighted aggregate (tools/build/build_supplement_effects.py)';
+COMMENT ON TABLE supplement_effects_members_2030 IS 'CAPRI''s feed supplements per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53): each activity''s own MaxShare, effects, cost and intake; the table supplement_effects.csv is their LEVL x MaxShare weighted aggregate (tools/build/build_supplement_effects.py) The 2030 run''s (capri_data/2017/abatement/mitigation/supplement_effects_members.csv until 5 December 2026, KNOWN_ISSUES K253).';
 
 INSERT INTO value_units SELECT t, c, 'U_ratio', 'builder', 'relative change per unit of the option''s parameter'
-FROM (VALUES ('genetics_effects'), ('genetics_effects_members'), ('lownfeed_effects'), ('lownfeed_effects_members'),
-             ('supplement_effects'), ('supplement_effects_members')) a(t),
+FROM (VALUES ('genetics_effects_2030'), ('genetics_effects_members_2030'), ('lownfeed_effects_2030'), ('lownfeed_effects_members_2030'),
+             ('supplement_effects_2030'), ('supplement_effects_members_2030')) a(t),
      (VALUES ('d_milk_rel'), ('d_ener_rel'), ('d_crpr_rel'), ('d_drmn_rel'), ('d_drmx_rel'), ('d_mann_rel'),
              ('elig_share'), ('relsubs0'), ('relsubs1')) b(c);
 INSERT INTO value_units SELECT t, c, 'U_EuPerHd', 'builder', 'EUR per head adopting (cost = max(floor, per unit x parameter)); dsav: CAPRI''s cost-saving drop between its two calibration runs'
-FROM (VALUES ('genetics_effects'), ('genetics_effects_members'), ('lownfeed_effects'), ('lownfeed_effects_members'),
-             ('supplement_effects'), ('supplement_effects_members')) a(t),
+FROM (VALUES ('genetics_effects_2030'), ('genetics_effects_members_2030'), ('lownfeed_effects_2030'), ('lownfeed_effects_members_2030'),
+             ('supplement_effects_2030'), ('supplement_effects_members_2030')) a(t),
      (VALUES ('cost_floor'), ('cost_per_unit'), ('dsav')) b(c);
 INSERT INTO value_units SELECT t, 'costsaving0', 'U_EuPerHd', 'builder', 'CAPRI''s ini-run marginal value of the share (v_Miti.m of costsavings_ini_21730) per model head of the activity, in 2017 money (tools/lib/_capri_costsavings.py costsaving0_members)'
-FROM (VALUES ('genetics_effects_members'), ('lownfeed_effects_members'), ('supplement_effects_members')) a(t);
+FROM (VALUES ('genetics_effects_members_2030'), ('lownfeed_effects_members_2030'), ('supplement_effects_members_2030')) a(t);
 INSERT INTO value_units VALUES
-  ('genetics_effects', 'max_share', 'U_ratio', 'capri', 'MaxShare of breeding.gms (0.002, its cap)'),
-  ('genetics_effects_members', 'max_share', 'U_ratio', 'capri', 'MaxShare of breeding.gms for the activity (0.002, its cap, lowered to the max calibration run''s level + 2e-6 where smaller)'),
-  ('genetics_effects_members', 'gamma_floor', 'U_ratio', 'capri', 'floor of the curvature relative to costParLin (breeding.gms l. 452)'),
-  ('genetics_effects_members', 'levl_capri', 'U_1000hd', 'capri', 'CAPRI''s 2030 LEVL of the activity (the 2030 reference''s, capri_mann_days_2030.csv), as the cost-saving drop''s'),
-  ('genetics_effects_members', 'herd_per_levl', 'U_ratio', 'builder', 'the activity''s model heads per CAPRI level unit in a 2030 run: its stall share x the 2030 herd / CAPRI''s 2030 LEVL (tools/lib/_member_heads.py; CAPREG''s 2017 HERD / LEVL until 2 December 2026, K244)'),
-  ('lownfeed_effects', 'gamma_floor', 'U_ratio', 'builder', 'floor of the curvature relative to costParLin'),
-  ('supplement_effects', 'gamma_floor', 'U_ratio', 'builder', 'floor of the curvature relative to costParLin'),
-  ('supplement_effects', 'ch4ent_rel', 'U_ratio', 'builder', 'relative change of enteric CH4 of the adopting animals'),
-  ('supplement_effects', 'shr_of_dm', 'U_ratio', 'capri', 'ShrOfDM, the supplement''s share of dry matter'),
-  ('supplement_effects', 'dm_intake', 'U_kgperhd', 'builder', 'dry-matter intake per head and year: 365 x CAPRI''s 2030 p_animReq(DRMA) of the animal''s activities, weighted by their places (LEVL x DAYS / 365)'),
-  ('supplement_effects', 'param_switch', NULL, 'open', 'a switch (1 on)'),
-  ('supplement_effects_members', 'gamma_floor', 'U_ratio', 'builder', 'floor of the curvature relative to costParLin'),
-  ('supplement_effects_members', 'ch4ent_rel', 'U_ratio', 'builder', 'relative change of enteric CH4 of the adopting heads of the activity'),
-  ('supplement_effects_members', 'shr_of_dm', 'U_ratio', 'capri', 'ShrOfDM, the supplement''s share of dry matter'),
-  ('supplement_effects_members', 'dm_intake', 'U_kgperhd', 'capri', 'dry-matter intake per head and year: 365 x CAPRI''s 2030 p_animReq(DRMA) of the activity'),
-  ('supplement_effects_members', 'levl_capri', 'U_1000hd', 'capri', 'CAPRI''s 2017 LEVL of the activity (res_17 at Y), the weight of the aggregate'),
-  ('supplement_effects_members', 'herd_per_levl', 'U_ratio', 'builder', 'the activity''s model heads per CAPRI level unit in a 2030 run: its stall share x the 2030 herd / CAPRI''s 2030 LEVL (tools/lib/_member_heads.py; CAPREG''s 2017 HERD / LEVL until 2 December 2026, K244)'),
-  ('supplement_effects_members', 'param_switch', NULL, 'open', 'a switch (1 on)'),
-  ('lownfeed_effects_members', 'gamma_floor', 'U_ratio', 'builder', 'floor of the curvature relative to costParLin'),
-  ('lownfeed_effects_members', 'levl_capri', 'U_1000hd', 'capri', 'CAPRI''s 2030 LEVL of the activity (sim_ini_21730 at Y), the weight of the aggregate'),
-  ('lownfeed_effects_members', 'herd_per_levl', 'U_ratio', 'builder', 'the activity''s model heads per CAPRI level unit in a 2030 run: its stall share x the 2030 herd / CAPRI''s 2030 LEVL (tools/lib/_member_heads.py; CAPREG''s 2017 HERD / LEVL until 2 December 2026, K244)');
+  ('genetics_effects_2030', 'max_share', 'U_ratio', 'capri', 'MaxShare of breeding.gms (0.002, its cap)'),
+  ('genetics_effects_members_2030', 'max_share', 'U_ratio', 'capri', 'MaxShare of breeding.gms for the activity (0.002, its cap, lowered to the max calibration run''s level + 2e-6 where smaller)'),
+  ('genetics_effects_members_2030', 'gamma_floor', 'U_ratio', 'capri', 'floor of the curvature relative to costParLin (breeding.gms l. 452)'),
+  ('genetics_effects_members_2030', 'levl_capri', 'U_1000hd', 'capri', 'CAPRI''s 2030 LEVL of the activity (the 2030 reference''s, capri_mann_days_2030.csv), as the cost-saving drop''s'),
+  ('genetics_effects_members_2030', 'herd_per_levl', 'U_ratio', 'builder', 'the activity''s model heads per CAPRI level unit in a 2030 run: its stall share x the 2030 herd / CAPRI''s 2030 LEVL (tools/lib/_member_heads.py; CAPREG''s 2017 HERD / LEVL until 2 December 2026, K244)'),
+  ('lownfeed_effects_2030', 'gamma_floor', 'U_ratio', 'builder', 'floor of the curvature relative to costParLin'),
+  ('supplement_effects_2030', 'gamma_floor', 'U_ratio', 'builder', 'floor of the curvature relative to costParLin'),
+  ('supplement_effects_2030', 'ch4ent_rel', 'U_ratio', 'builder', 'relative change of enteric CH4 of the adopting animals'),
+  ('supplement_effects_2030', 'shr_of_dm', 'U_ratio', 'capri', 'ShrOfDM, the supplement''s share of dry matter'),
+  ('supplement_effects_2030', 'dm_intake', 'U_kgperhd', 'builder', 'dry-matter intake per head and year: 365 x CAPRI''s 2030 p_animReq(DRMA) of the animal''s activities, weighted by their places (LEVL x DAYS / 365)'),
+  ('supplement_effects_2030', 'param_switch', NULL, 'open', 'a switch (1 on)'),
+  ('supplement_effects_members_2030', 'gamma_floor', 'U_ratio', 'builder', 'floor of the curvature relative to costParLin'),
+  ('supplement_effects_members_2030', 'ch4ent_rel', 'U_ratio', 'builder', 'relative change of enteric CH4 of the adopting heads of the activity'),
+  ('supplement_effects_members_2030', 'shr_of_dm', 'U_ratio', 'capri', 'ShrOfDM, the supplement''s share of dry matter'),
+  ('supplement_effects_members_2030', 'dm_intake', 'U_kgperhd', 'capri', 'dry-matter intake per head and year: 365 x CAPRI''s 2030 p_animReq(DRMA) of the activity'),
+  ('supplement_effects_members_2030', 'levl_capri', 'U_1000hd', 'capri', 'CAPRI''s 2017 LEVL of the activity (res_17 at Y), the weight of the aggregate'),
+  ('supplement_effects_members_2030', 'herd_per_levl', 'U_ratio', 'builder', 'the activity''s model heads per CAPRI level unit in a 2030 run: its stall share x the 2030 herd / CAPRI''s 2030 LEVL (tools/lib/_member_heads.py; CAPREG''s 2017 HERD / LEVL until 2 December 2026, K244)'),
+  ('supplement_effects_members_2030', 'param_switch', NULL, 'open', 'a switch (1 on)'),
+  ('lownfeed_effects_members_2030', 'gamma_floor', 'U_ratio', 'builder', 'floor of the curvature relative to costParLin'),
+  ('lownfeed_effects_members_2030', 'levl_capri', 'U_1000hd', 'capri', 'CAPRI''s 2030 LEVL of the activity (sim_ini_21730 at Y), the weight of the aggregate'),
+  ('lownfeed_effects_members_2030', 'herd_per_levl', 'U_ratio', 'builder', 'the activity''s model heads per CAPRI level unit in a 2030 run: its stall share x the 2030 herd / CAPRI''s 2030 LEVL (tools/lib/_member_heads.py; CAPREG''s 2017 HERD / LEVL until 2 December 2026, K244)');
+INSERT INTO value_units SELECT t, c, 'U_ratio', 'builder', 'relative change per unit of the option''s parameter'
+FROM (VALUES ('genetics_effects_2017'), ('genetics_effects_members_2017'), ('lownfeed_effects_2017'), ('lownfeed_effects_members_2017'),
+             ('supplement_effects_2017'), ('supplement_effects_members_2017')) a(t),
+     (VALUES ('d_milk_rel'), ('d_ener_rel'), ('d_crpr_rel'), ('d_drmn_rel'), ('d_drmx_rel'), ('d_mann_rel'),
+             ('elig_share'), ('relsubs0'), ('relsubs1')) b(c);
+INSERT INTO value_units SELECT t, c, 'U_EuPerHd', 'builder', 'EUR per head adopting (cost = max(floor, per unit x parameter)); dsav: CAPRI''s cost-saving drop between its two calibration runs'
+FROM (VALUES ('genetics_effects_2017'), ('genetics_effects_members_2017'), ('lownfeed_effects_2017'), ('lownfeed_effects_members_2017'),
+             ('supplement_effects_2017'), ('supplement_effects_members_2017')) a(t),
+     (VALUES ('cost_floor'), ('cost_per_unit'), ('dsav')) b(c);
+INSERT INTO value_units SELECT t, 'costsaving0', 'U_EuPerHd', 'builder', 'CAPRI''s ini-run marginal value of the share (v_Miti.m of costsavings_ini_21730) per model head of the activity, in 2017 money (tools/lib/_capri_costsavings.py costsaving0_members)'
+FROM (VALUES ('genetics_effects_members_2017'), ('lownfeed_effects_members_2017'), ('supplement_effects_members_2017')) a(t);
+INSERT INTO value_units VALUES
+  ('genetics_effects_2017', 'max_share', 'U_ratio', 'capri', 'MaxShare of breeding.gms (0.002, its cap)'),
+  ('genetics_effects_members_2017', 'max_share', 'U_ratio', 'capri', 'MaxShare of breeding.gms for the activity (0.002, its cap, lowered to the max calibration run''s level + 2e-6 where smaller)'),
+  ('genetics_effects_members_2017', 'gamma_floor', 'U_ratio', 'capri', 'floor of the curvature relative to costParLin (breeding.gms l. 452)'),
+  ('genetics_effects_members_2017', 'levl_capri', 'U_1000hd', 'capri', 'CAPRI''s 2030 LEVL of the activity (the 2030 reference''s, capri_mann_days_2030.csv), as the cost-saving drop''s'),
+  ('genetics_effects_members_2017', 'herd_per_levl', 'U_ratio', 'builder', 'the activity''s model heads per CAPRI level unit in a 2030 run: its stall share x the 2030 herd / CAPRI''s 2030 LEVL (tools/lib/_member_heads.py; CAPREG''s 2017 HERD / LEVL until 2 December 2026, K244)'),
+  ('lownfeed_effects_2017', 'gamma_floor', 'U_ratio', 'builder', 'floor of the curvature relative to costParLin'),
+  ('supplement_effects_2017', 'gamma_floor', 'U_ratio', 'builder', 'floor of the curvature relative to costParLin'),
+  ('supplement_effects_2017', 'ch4ent_rel', 'U_ratio', 'builder', 'relative change of enteric CH4 of the adopting animals'),
+  ('supplement_effects_2017', 'shr_of_dm', 'U_ratio', 'capri', 'ShrOfDM, the supplement''s share of dry matter'),
+  ('supplement_effects_2017', 'dm_intake', 'U_kgperhd', 'builder', 'dry-matter intake per head and year: 365 x CAPRI''s 2030 p_animReq(DRMA) of the animal''s activities, weighted by their places (LEVL x DAYS / 365)'),
+  ('supplement_effects_2017', 'param_switch', NULL, 'open', 'a switch (1 on)'),
+  ('supplement_effects_members_2017', 'gamma_floor', 'U_ratio', 'builder', 'floor of the curvature relative to costParLin'),
+  ('supplement_effects_members_2017', 'ch4ent_rel', 'U_ratio', 'builder', 'relative change of enteric CH4 of the adopting heads of the activity'),
+  ('supplement_effects_members_2017', 'shr_of_dm', 'U_ratio', 'capri', 'ShrOfDM, the supplement''s share of dry matter'),
+  ('supplement_effects_members_2017', 'dm_intake', 'U_kgperhd', 'capri', 'dry-matter intake per head and year: 365 x CAPRI''s 2030 p_animReq(DRMA) of the activity'),
+  ('supplement_effects_members_2017', 'levl_capri', 'U_1000hd', 'capri', 'CAPRI''s 2017 LEVL of the activity (res_17 at Y), the weight of the aggregate'),
+  ('supplement_effects_members_2017', 'herd_per_levl', 'U_ratio', 'builder', 'the activity''s model heads per CAPRI level unit in a 2030 run: its stall share x the 2030 herd / CAPRI''s 2030 LEVL (tools/lib/_member_heads.py; CAPREG''s 2017 HERD / LEVL until 2 December 2026, K244)'),
+  ('supplement_effects_members_2017', 'param_switch', NULL, 'open', 'a switch (1 on)'),
+  ('lownfeed_effects_members_2017', 'gamma_floor', 'U_ratio', 'builder', 'floor of the curvature relative to costParLin'),
+  ('lownfeed_effects_members_2017', 'levl_capri', 'U_1000hd', 'capri', 'CAPRI''s 2030 LEVL of the activity (sim_ini_21730 at Y), the weight of the aggregate'),
+  ('lownfeed_effects_members_2017', 'herd_per_levl', 'U_ratio', 'builder', 'the activity''s model heads per CAPRI level unit in a 2030 run: its stall share x the 2030 herd / CAPRI''s 2030 LEVL (tools/lib/_member_heads.py; CAPREG''s 2017 HERD / LEVL until 2 December 2026, K244)');
 
--- file: capri_data/2017/abatement/mitigation/supplement_fat.csv
-CREATE TABLE supplement_fat (
+-- file: capri_data/2017/abatement/mitigation/supplement_effects_members_2017.csv
+CREATE TABLE supplement_effects_members_2017 (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    animal VARCHAR NOT NULL REFERENCES model_activities (code),
+    member VARCHAR NOT NULL CHECK (member IN ('DCOL', 'DCOH', 'SCOW', 'BULL', 'BULH', 'HEIL', 'HEIH', 'HEIR', 'CAMF',
+                                              'CAFF', 'CAMR', 'CAFR')),
+    option VARCHAR NOT NULL CHECK (option IN ('LINE_Tot', 'Nitr_Tot', '3NOP_Tot')),
+    tech_param VARCHAR NOT NULL CHECK (tech_param = 'ghgTechLineNitr'),
+    param_switch INTEGER NOT NULL CHECK (param_switch IN (0, 1)),
+    elig_share DOUBLE NOT NULL CHECK (elig_share > 0 AND elig_share <= 1),
+    d_milk_rel DOUBLE NOT NULL, d_ener_rel DOUBLE NOT NULL, d_crpr_rel DOUBLE NOT NULL, d_drmn_rel DOUBLE NOT NULL,
+    d_drmx_rel DOUBLE NOT NULL, d_mann_rel DOUBLE NOT NULL,
+    cost_floor DOUBLE NOT NULL CHECK (cost_floor >= 0),
+    cost_per_unit DOUBLE NOT NULL CHECK (cost_per_unit > 0),
+    relsubs0 DOUBLE NOT NULL CHECK (relsubs0 >= 0),
+    relsubs1 DOUBLE NOT NULL CHECK (relsubs1 > relsubs0),
+    gamma_floor DOUBLE NOT NULL CHECK (gamma_floor > 0),
+    ch4ent_rel DOUBLE NOT NULL CHECK (ch4ent_rel > -1 AND ch4ent_rel <= 0),
+    shr_of_dm DOUBLE NOT NULL CHECK (shr_of_dm > 0 AND shr_of_dm < 1),
+    dm_intake DOUBLE NOT NULL CHECK (dm_intake > 0),
+    levl_capri DOUBLE NOT NULL CHECK (levl_capri > 0),
+    herd_per_levl DOUBLE NOT NULL CHECK (herd_per_levl > 0),
+    dsav DOUBLE NOT NULL,
+    costsaving0 DOUBLE,   -- empty: no ini calibration run at the base year (K253)
+    PRIMARY KEY (region, animal, member, option)
+);
+COMMENT ON TABLE supplement_effects_members_2017 IS 'CAPRI''s feed supplements per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53): each activity''s own MaxShare, effects, cost and intake; the table supplement_effects.csv is their LEVL x MaxShare weighted aggregate (tools/build/build_supplement_effects.py) The base year''s (2017): the 2030 calibration''s terms per head without CAPRI''''s ini-run costsaving0 (DEP-30''''s rule at the base point; KNOWN_ISSUES K253).';
+
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/supplement_fat_2030.csv
+CREATE TABLE supplement_fat_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     animal VARCHAR NOT NULL REFERENCES model_activities (code),
     feed VARCHAR NOT NULL,
@@ -610,11 +895,32 @@ CREATE TABLE supplement_fat (
     tot_fat DOUBLE NOT NULL CHECK (tot_fat >= 0 AND tot_fat < 1),
     PRIMARY KEY (region, animal, feed)
 );
-COMMENT ON TABLE supplement_fat IS 'The fat of the feed bulks per model region and cattle animal with linseed, the data of CAPRI''s ration fat limit SupplementPerc_ (supply_model.gms l. 608-633): ether extract (envind/digestibility.gms), dry-matter content and p_emisFeed TotFAT (envind/line_nitr.gms l. 175-176; tools/build/build_supplement_fat.py)';
+COMMENT ON TABLE supplement_fat_2030 IS 'The fat of the feed bulks per model region and cattle animal with linseed, the data of CAPRI''s ration fat limit SupplementPerc_ (supply_model.gms l. 608-633): ether extract (envind/digestibility.gms), dry-matter content and p_emisFeed TotFAT (envind/line_nitr.gms l. 175-176; tools/build/build_supplement_fat.py) The 2030 run''s (capri_data/2017/abatement/mitigation/supplement_fat.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('supplement_fat', 'ee', 'U_percent', 'capri', 'p_digestPar(RU, CATACT, FEED, EE): the feed bulk''s ether extract, % of dry matter'),
-  ('supplement_fat', 'dm_content', 'U_ratio', 'capri', 'p_DryMatterContent(RU, FEED): dry matter per kg as fed'),
-  ('supplement_fat', 'tot_fat', 'U_ratio', 'builder', 'p_emisFeed(RU, CATACT, T, FEED, TotFAT): kg of fat per kg as fed');
+  ('supplement_fat_2030', 'ee', 'U_percent', 'capri', 'p_digestPar(RU, CATACT, FEED, EE): the feed bulk''s ether extract, % of dry matter'),
+  ('supplement_fat_2030', 'dm_content', 'U_ratio', 'capri', 'p_DryMatterContent(RU, FEED): dry matter per kg as fed'),
+  ('supplement_fat_2030', 'tot_fat', 'U_ratio', 'builder', 'p_emisFeed(RU, CATACT, T, FEED, TotFAT): kg of fat per kg as fed');
+
+-- rule: the active technologies' options the model builds are in CAPRI's file
+SELECT option FROM (SELECT DISTINCT upper(option) AS option FROM fert_options_jul15) f
+WHERE option NOT IN (SELECT upper(technology) FROM active_technologies)
+  AND option NOT IN ('VARRTECH_X', 'VRT_H', 'VRT_KTBL', 'VRT_L', 'VRT_M');
+
+-- file: capri_data/2017/abatement/mitigation/supplement_fat_2017.csv
+CREATE TABLE supplement_fat_2017 (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    animal VARCHAR NOT NULL REFERENCES model_activities (code),
+    feed VARCHAR NOT NULL,
+    ee DOUBLE NOT NULL CHECK (ee >= 0 AND ee < 100),
+    dm_content DOUBLE NOT NULL CHECK (dm_content >= 0 AND dm_content <= 1),
+    tot_fat DOUBLE NOT NULL CHECK (tot_fat >= 0 AND tot_fat < 1),
+    PRIMARY KEY (region, animal, feed)
+);
+COMMENT ON TABLE supplement_fat_2017 IS 'The fat of the feed bulks per model region and cattle animal with linseed, the data of CAPRI''s ration fat limit SupplementPerc_ (supply_model.gms l. 608-633): ether extract (envind/digestibility.gms), dry-matter content and p_emisFeed TotFAT (envind/line_nitr.gms l. 175-176; tools/build/build_supplement_fat.py) The base year''s (2017): CAPRI''''s data at BAS (FEDM, INTF, DRMA, FLEG; KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('supplement_fat_2017', 'ee', 'U_percent', 'capri', 'p_digestPar(RU, CATACT, FEED, EE): the feed bulk''s ether extract, % of dry matter'),
+  ('supplement_fat_2017', 'dm_content', 'U_ratio', 'capri', 'p_DryMatterContent(RU, FEED): dry matter per kg as fed'),
+  ('supplement_fat_2017', 'tot_fat', 'U_ratio', 'builder', 'p_emisFeed(RU, CATACT, T, FEED, TotFAT): kg of fat per kg as fed');
 
 -- rule: the active technologies' options the model builds are in CAPRI's file
 SELECT option FROM (SELECT DISTINCT upper(option) AS option FROM fert_options_jul15) f

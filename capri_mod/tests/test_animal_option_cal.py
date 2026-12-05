@@ -13,7 +13,7 @@ import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-M = ROOT / "capri_data" / "2017" / "abatement" / "mitigation"
+M = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"   # the 2030 run's (K253)
 
 
 def test_capris_linear_term():
@@ -30,12 +30,12 @@ def test_capris_linear_term():
 def test_the_member_tables_carry_capris_costsaving0():
     """Every supplement and low-N feed member has CAPRI's costsaving0 (3-NOP's 0, CAPRI's ini-run marginal); genet_eff's
     wherever its cost-saving drop is (2,133 of 2,451 rows)."""
-    for f in ("supplement_effects_members.csv", "lownfeed_effects_members.csv"):
+    for f in ("supplement_effects_members_2030.csv", "lownfeed_effects_members_2030.csv"):
         t = pd.read_csv(M / f)
         assert t.costsaving0.notna().all(), f
-    g = pd.read_csv(M / "genetics_effects_members.csv")
+    g = pd.read_csv(M / "genetics_effects_members_2030.csv")
     assert (g.costsaving0.notna() == g.dsav.notna()).all()
-    s = pd.read_csv(M / "supplement_effects_members.csv")
+    s = pd.read_csv(M / "supplement_effects_members_2030.csv")
     assert (s[s.option == "3NOP_Tot"].costsaving0.abs() < 1e-9).all()
 
 

@@ -291,7 +291,7 @@ class RegionData:
     crop_inputs_y: Optional[pd.DataFrame] = None
     #: the simulation year (the projection's market year; None: the base year)
     sim_year: Optional[int] = None
-    #: CAPRI's catch crops (catc_share_2030, catc_cost_eur_ha, biofix_t_n_ha) and winter cover shares by crop
+    #: CAPRI's catch crops (catc_share_<year>, catc_cost_eur_ha_<year>, biofix_t_n_ha) and winter cover shares by crop
     cover_crops: Optional[pd.Series] = None
     winter_cover_share: Optional[pd.DataFrame] = None
     livestock_cost_coef: Optional[pd.Series] = None

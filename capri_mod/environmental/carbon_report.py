@@ -104,9 +104,9 @@ class CarbonRunData:
             self.ipcc[r.activity][r.par] = float(r.value)
         self.stra = {(r.region, r.activity): float(r.stra_kg_ha) for r in rows(_sim_name("crop_residues_{SIMY}.csv"))}
         self.wc_ini = {r.region: float(r.ini_share) for r in rows(_sim_name("wintercov_inishare_{SIMY}.csv"))}
-        till = inp.csv("tillage_options.csv", "abatement/mitigation")
+        till = inp.csv(_sim_name("tillage_options_{SIMY}.csv"), "abatement/mitigation")       # the run's year (K253)
         self.till_ini = {(r.region, str(r.technology).upper()): float(r.ini_share) for r in till.itertuples(index=False)}
-        leg = inp.csv("legsh_option.csv", "abatement/mitigation")
+        leg = inp.csv(_sim_name("legsh_option_{SIMY}.csv"), "abatement/mitigation")           # the run's year (K253)
         self.legsh = {r.region: (float(r.fleg_share), float(r.nfix_rate_gras)) for r in leg.itertuples(index=False)}
         self.iyani = tuple(str(y).upper() for y in capri_set("IYANI"))
         # CAPRI's soil erosion factors (reports/soil_erosion.gms; tools/build/build_soil_erosion_factors.py)

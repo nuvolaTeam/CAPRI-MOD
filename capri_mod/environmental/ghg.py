@@ -393,15 +393,15 @@ class GHGBlock:
         return tab.get((region, animal))
 
     def _manure_n2o_tech(self, region):
-        """{animal: {technology: (r_hou, r_app)}} (manure_n2o_tech.csv) and base shares {animal:
-        {technology: share}} (ammonia_tech_model.csv ini, weighted as the supply model reports)."""
+        """{animal: {technology: (r_hou, r_app)}} (manure_n2o_tech_<SIMY>.csv) and base shares {animal:
+        {technology: share}} (ammonia_tech_model_<SIMY>.csv ini, weighted as the supply model reports)."""
         cache = _est.setdefault(self.par, "mn2o_tech_cache", {})
         if region not in cache:
             inp = _inputs.current()
             if not hasattr(self.par, "mn2o_tech_tab"):
-                self.par.mn2o_tech_tab = inp.csv("manure_n2o_tech.csv", "environment")
+                self.par.mn2o_tech_tab = inp.csv(_sim_name("manure_n2o_tech_{SIMY}.csv"), "environment")
                 from capri_mod.supply import ammonia_techs as _at
-                self.par.amm_tm = _at.load(inp.path("ammonia_tech_model.csv", "abatement/ammonia"))
+                self.par.amm_tm = _at.load(inp.path(_sim_name("ammonia_tech_model_{SIMY}.csv"), "abatement/ammonia"))
             t = self.par.mn2o_tech_tab[self.par.mn2o_tech_tab["region"] == region]
             eff = {}
             for r in t.itertuples():

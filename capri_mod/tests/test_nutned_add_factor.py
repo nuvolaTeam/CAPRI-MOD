@@ -13,7 +13,8 @@ from capri_mod.supply.equations.supply_model.nutrients import NUTNED_needYieldFa
 ROOT = Path(__file__).resolve().parents[2]
 COEFS = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "npk_crop_coefs_2030.csv"
 FACTORS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "crop_nut_need_factors_2030.parquet"
-LEGSH = ROOT / "capri_data" / "2017" / "abatement" / "mitigation" / "legsh_option.csv"
+LEGSH = (ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"
+         / "legsh_option_2030.csv")
 
 
 def test_the_need_factor_holds_the_additive_part():

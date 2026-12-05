@@ -29,6 +29,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import numpy as np
+
+from capri_mod.data.inputs import sim_name as _sim_name
 import pandas as pd
 
 from capri_mod.market.equations.market_model.land import (FocLUC_, LandSupplyMNL_levels, LinkLuWithShares_,
@@ -153,7 +155,8 @@ class LucMixin:
             return c or None
         inp = self._inp()
         frames = [inp.csv(n, required=False, keep_default_na=False)
-                  for n in ("luc_market_priors.csv", "luc_market_classes.csv", "luc_market_shares.csv")]
+                  for n in (_sim_name("luc_market_priors_{SIMY}.csv"), _sim_name("luc_market_classes_{SIMY}.csv"),
+                            _sim_name("luc_market_shares_{SIMY}.csv"))]                   # the run's year (K253)
         self._luc_cache = LucParams.from_frames(*frames) if all(f is not None for f in frames) else False
         return self._luc_cache or None
 

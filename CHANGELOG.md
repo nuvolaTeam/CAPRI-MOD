@@ -798,6 +798,18 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   the same CAPREG 2017 costs per ha, the yield-dependent parts at CAPRI's yield growth of the year (2030: 2017 -> 2030,
   median 1.07; 2017: 1, as define_inputs.gms at the base year). The 2030 file moved to the baseline's year folder
   (byte-identical); the supply reads the run's year. 27 base-folder files left.
+- **K261 fixed (5 December 2026):** the options on applied manure (the inhibitor, fertiliser timing) weighted by the
+  base year's animals (MANN x LEVL at "bas"), as CAPRI's ghgMiti.gms l. 557-565, not by CAPRI's 2030 run's:
+  fert_side_effects.csv equals CAPRI's othImpact to 1e-15 in all 234 regions (N2OAPP and NOXAPP were up to 0.034 off);
+  the file of no year since.
+- **K253 (5 December 2026, evening):** the base year's counterparts of the base folder's last 27 files of CAPRI's 2030
+  run (the ammonia options and the N cascade, the leaching, the mitigation options, the histosols, the catch crops' cost,
+  the market's land use change; manure_n2o_tech found by the trace): each builder with --year 2030 | 2017, the 2030 files
+  moved under the year's name (byte for byte), the base year's from CAPREG's 2017 data where the input is data of the
+  base point (capreg_y_2017.parquet), with the 2030 calibration's terms where CAPRI's base-year calibration is in no file
+  in hand (choice (b) by analogy) and without CAPRI's ini-run costsaving0 (DEP-30's rule at the base point); the
+  market's LUC with the supply side's one-year step (K252). fert_side_effects.csv after K261 of no year; five files of
+  DEP-8 (builders outside the trace) found and declared.
 - **K260 fixed (5 December 2026):** DEP-51's T1 - T2 switch (supply.greendeal_plap_mix_capri_step) now subtracts the
   T1 - T2 cost of the pesticide aggregates that CAPRI's calibration absorbed (its aggregates at 1.25 and 0.75 times the
   mean, techf.gms l. 92-93 with the module on: 0.5 x Plantp_cost; plantp_cost_t1_t2_eur_ha of

@@ -515,12 +515,12 @@ class IncomeDistributionModule:
                                            "FERTTIME_MAN": 0.0}, n_manure, fert_rows),
             "amm": M.ammonia_items(getattr(res, "amm_subs", None) or {}, lev),
             "catc": M.winter_cover_items(getattr(res, "cover_crops", None) or {},
-                                         rows_of("winter_cover_option.csv", "abatement/mitigation",
+                                         rows_of(_inputs.sim_name("winter_cover_option_{SIMY}.csv"), "abatement/mitigation",
                                                  ("region",)).get((region,))),
             "till": M.tillage_items(getattr(res, "till_shares", None) or {},
                                     sum(lev.get(c, 0.0) for c in TILLAGE_CROPS),
                                     {str(t_): r_ for (r_reg, t_), r_ in rows_of(
-                                        "tillage_options.csv", "abatement/mitigation",
+                                        _inputs.sim_name("tillage_options_{SIMY}.csv"), "abatement/mitigation",
                                         ("region", "technology")).items() if r_reg == region}),
             "buff": M.buffer_strip_items(getattr(res, "buff_shares", None) or {},
                                          sum(x for a, x in lev.items() if a not in ANIMALS),
@@ -547,7 +547,7 @@ class IncomeDistributionModule:
                                            rows_of("biochar_option.csv", "abatement/mitigation", ("region",)).get((region,))
                                            if (getattr(res, "graz_biochar_shares", None) or {}).get("biochar") else None),
             "legsh": M.legume_share_items(getattr(res, "legsh_share", None), lev.get("OFAR", 0.0),
-                                          rows_of("legsh_option.csv", "abatement/mitigation",
+                                          rows_of(_inputs.sim_name("legsh_option_{SIMY}.csv"), "abatement/mitigation",
                                                   ("region",)).get((region,))),
             "urea": M.urea_substitution_items(getattr(res, "urea_share", None), n_bought,
                                               {a: x for a, x in lev.items() if a not in ANIMALS and x > 0},

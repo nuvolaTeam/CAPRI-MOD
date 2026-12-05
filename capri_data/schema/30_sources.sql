@@ -1992,6 +1992,18 @@ COMMENT ON TABLE src_capreg_nh3_rows_2017 IS 'CAPREG''s 2017 results (the raw se
 INSERT INTO value_units VALUES
   ('src_capreg_nh3_rows_2017', 'value', NULL, 'open', 'per activity: GNH3 kg NH3-N per head, LEVL 1000 heads, MANN kg N per head; per region (NITF): kt N');
 
+-- file: capri_data/sources/raw/capri/results/capreg/capreg_y_2017.parquet
+CREATE TABLE src_capreg_y_2017 (
+    region VARCHAR NOT NULL,                    -- CAPRI's regional units and member states
+    activity VARCHAR NOT NULL,                  -- DATA2's d2: the activity, UVAG, LEACHI or SURSOI
+    "item" VARCHAR NOT NULL,                    -- DATA2's d3: LEVL, MANN, DAYS, COMI, YILD, HERD; the item valued; NITF
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, activity, "item")
+);
+COMMENT ON TABLE src_capreg_y_2017 IS 'CAPREG''s 2017 results (the raw set''s res_17<CC>/DATA2 at Y, CAPRI''s base data) that the base year''s builders of KNOWN_ISSUES K253 read: the animals'' LEVL, MANN, DAYS, COMI, YILD and HERD, every LEVL (the crops, UAAR), the unit values UVAG and the N balance''s LEACHI and SURSOI (NITF column), on CAPRI''s regional units and member states (tools/lib/_year_io.capreg_y)';
+INSERT INTO value_units VALUES
+  ('src_capreg_y_2017', 'value', NULL, 'open', 'per item its CAPRI unit: LEVL 1000 ha or 1000 heads, MANN kg N per head, DAYS days, COMI and YILD kg per head, UVAG EUR per t, LEACHI and SURSOI kg N per ha of UAAR');
+
 -- file: capri_data/sources/raw/capri/results/sim_ini_21730/fnut_uvap_uvab_bas.parquet
 CREATE TABLE src_fnut_uvap_uvab_bas (
     ms VARCHAR NOT NULL,
@@ -2038,6 +2050,27 @@ INSERT INTO value_units VALUES
   ('src_ammonia_cost_curves', 'heads', NULL, 'open', 'ammonia_cost_curves.heads: unit to be established'),
   ('src_ammonia_cost_curves', 'n_classes', NULL, 'open', 'ammonia_cost_curves.n_classes: unit to be established');
 
+-- file: capri_data/sources/intermediate/ammonia/ammonia_cost_curves_2017.parquet
+CREATE TABLE src_ammonia_cost_curves_2017 (
+    region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    manure_system VARCHAR NOT NULL,
+    technology VARCHAR NOT NULL,
+    alpha DOUBLE NOT NULL,
+    beta DOUBLE NOT NULL,
+    lower_bound DOUBLE NOT NULL,
+    n_classes BIGINT NOT NULL,
+    heads DOUBLE NOT NULL,
+    PRIMARY KEY (region, activity, manure_system, technology)
+);
+COMMENT ON TABLE src_ammonia_cost_curves_2017 IS 'CAPRI''s ammonia abatement cost curves per region, activity, manure system and technology (ammo_tech.gms on the farm-size classes: alpha, beta, the lower bound, the number of size classes and the heads they cover), the intermediate tools/build/build_ammonia_cost_curves.py writes for build_ammonia_technologies.py (in capri_data/2017/abatement/ammonia until 8 November 2026). The base year''s (2017): on CAPREG''s 2017 MANN and DAYS and the non-EU farm structure of 2017 (build_ammonia_cost_curves.py --year 2017; KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('src_ammonia_cost_curves_2017', 'alpha', NULL, 'open', 'ammonia_cost_curves.alpha: unit to be established'),
+  ('src_ammonia_cost_curves_2017', 'beta', NULL, 'open', 'ammonia_cost_curves.beta: unit to be established'),
+  ('src_ammonia_cost_curves_2017', 'lower_bound', NULL, 'open', 'ammonia_cost_curves.lower_bound: unit to be established'),
+  ('src_ammonia_cost_curves_2017', 'heads', NULL, 'open', 'ammonia_cost_curves.heads: unit to be established'),
+  ('src_ammonia_cost_curves_2017', 'n_classes', NULL, 'open', 'ammonia_cost_curves.n_classes: unit to be established');
+
 -- file: capri_data/sources/intermediate/ammonia/ammonia_technology_effects.parquet
 CREATE TABLE src_ammonia_technology_effects (
     region VARCHAR NOT NULL,
@@ -2050,6 +2083,19 @@ CREATE TABLE src_ammonia_technology_effects (
 COMMENT ON TABLE src_ammonia_technology_effects IS 'CAPRI''s emission reduction per region, activity, ammonia technology and item (p_reducEm* and p_ghgMiti entries), the intermediate tools/build/build_ammonia_technologies.py writes for build_n_cascade.py, build_ammonia_tech_model.py and build_manure_n2o.py (in capri_data/2017/abatement/ammonia until 8 November 2026).';
 INSERT INTO value_units VALUES
   ('src_ammonia_technology_effects', 'reduction', NULL, 'open', 'ammonia_technology_effects.reduction: unit to be established');
+
+-- file: capri_data/sources/intermediate/ammonia/ammonia_technology_effects_2017.parquet
+CREATE TABLE src_ammonia_technology_effects_2017 (
+    region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    technology VARCHAR NOT NULL,
+    "item" VARCHAR NOT NULL,
+    reduction DOUBLE NOT NULL,
+    PRIMARY KEY (region, activity, technology, "item")
+);
+COMMENT ON TABLE src_ammonia_technology_effects_2017 IS 'CAPRI''s emission reduction per region, activity, ammonia technology and item (p_reducEm* and p_ghgMiti entries), the intermediate tools/build/build_ammonia_technologies.py writes for build_n_cascade.py, build_ammonia_tech_model.py and build_manure_n2o.py (in capri_data/2017/abatement/ammonia until 8 November 2026). The base year''s (2017): for CAPREG''s 2017 animals (build_ammonia_technologies.py --year 2017; KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('src_ammonia_technology_effects_2017', 'reduction', NULL, 'open', 'ammonia_technology_effects.reduction: unit to be established');
 
 -- file: capri_data/sources/raw/capri/results/market_base_1717/bilateral_dataout_2017.parquet
 CREATE TABLE src_bilateral_dataout_2017 (

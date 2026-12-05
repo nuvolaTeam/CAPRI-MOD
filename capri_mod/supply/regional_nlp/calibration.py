@@ -372,13 +372,13 @@ class CalibrationBlock:
         # share in place of CAPRI's costsaving0 (DEP-30's rule): the residual per ha of tillage area left at Subs0
         tl_ = self.abat.get("till") if getattr(self, "abat", None) else None
         # (supply.till_option_cal "capri": CAPRI's pmpParLin with its ini-run costsaving0, as the table holds it, no
-        # increment; K235)
+        # increment; K235; where the table has no ini-run record, the base year's table of K253, the rule)
         till_capri = str(_st_cal().get("supply.till_option_cal")) == "capri"
         if tl_:
             for k, t in enumerate(tl_["techs"]):
                 j = tl_["off"] + k
                 den = float(tl_["area0"])
-                if den > 0 and not till_capri:
+                if den > 0 and (not till_capri or t.get("cs0") is None):
                     dabat[("till", t["name"])] = pmpParlin_fertTech_DEP30(float(t.get("subs0", 0.0)), res[j] / den, True)
                 res[j] = 0.0
         # the buffer strips: CAPRI's first-order condition at the initial share, costParLin - costsaving0 - Subs0 +

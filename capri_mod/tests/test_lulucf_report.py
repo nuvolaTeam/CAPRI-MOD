@@ -92,7 +92,7 @@ def test_the_runs_table_from_the_supply_results():
     for k in ("CO2BIO", "CO2HIS", "CH4HIS", "N2OSOI", "CO2BUR"):
         assert tab.loc["DK000000", k] == pytest.approx(ref[k], rel=1e-12)
     assert tab.loc["DK000000", "GLUC"] + ref["CO2SEQ"] == pytest.approx(ref["GLUC"], rel=1e-12)
-    h = pd.read_csv(ROOT / "capri_data/2017/environment/histosol.csv").set_index("region").loc["DK000000"]
+    h = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "histosol_2030.csv").set_index("region").loc["DK000000"]
     F = 0.1 * h["share_crop"] * d["CROP"]
     res.histosol_fallow = {"crop": F}
     tab2 = lulucf_results({"DK000000": res})

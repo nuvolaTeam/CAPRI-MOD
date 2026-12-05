@@ -39,13 +39,15 @@ b1 = LEACHN_B1        # the accounts' and the tests' name until 19 November 2026
 
 
 def load(data_dir=None):
-    """{CAPRI region: {leach_base, leach_ini, exp_imp}} (n_leaching_region.csv)."""
+    """{CAPRI region: {leach_base, leach_ini, exp_imp}} (n_leaching_region_<SIMY>.csv)."""
     from capri_mod.supply.inputs import SupplyInputs, current
     inp = SupplyInputs(data_dir, current().base_year) if data_dir else current()
-    key = str(inp.path("", "abatement/ammonia"))
+    from capri_mod.data.inputs import sim_name as _sim_name
+    # the run's year's file (K253: the base year's from CAPREG's 2017 balance, in capri_data/2017)
+    key = str(inp.path(_sim_name("n_leaching_region_{SIMY}.csv"), "abatement/ammonia"))
     if key not in _REG:
         out = {}
-        for r in inp.rows("n_leaching_region.csv", "abatement/ammonia"):
+        for r in inp.rows(_sim_name("n_leaching_region_{SIMY}.csv"), "abatement/ammonia"):
             out[r["region"]] = {k: (float(v) if v not in ("", None) else None) for k, v in r.items() if k != "region"}
         _REG[key] = out
     return _REG[key]

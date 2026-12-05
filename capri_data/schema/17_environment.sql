@@ -347,8 +347,8 @@ INSERT INTO value_units VALUES
   ('env_fertiliser_substitution_2017', 'manure_availability', NULL, 'open', 'fertiliser_substitution_2017.manure_availability: unit to be established'),
   ('env_fertiliser_substitution_2017', 'mineral_efficiency', NULL, 'open', 'fertiliser_substitution_2017.mineral_efficiency: unit to be established');
 
--- file: capri_data/2017/environment/histosol.csv
-CREATE TABLE env_histosol (
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/histosol_2030.csv
+CREATE TABLE env_histosol_2030 (
     region VARCHAR NOT NULL,
     capri_region VARCHAR NOT NULL,
     ef_n2o_crop DOUBLE NOT NULL,
@@ -375,30 +375,83 @@ CREATE TABLE env_histosol (
     pmp_sqr_crop DOUBLE,
     PRIMARY KEY (region, capri_region)
 );
-COMMENT ON TABLE env_histosol IS 'CAPRI''s histosols (drained organic soils) per model region: emission factors and the fallowing option. (tools/build/build_histosol.py)';
+COMMENT ON TABLE env_histosol_2030 IS 'CAPRI''s histosols (drained organic soils) per model region: emission factors and the fallowing option. (tools/build/build_histosol.py) The 2030 run''s (capri_data/2017/environment/histosol.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('env_histosol', 'ef_n2o_crop', NULL, 'open', 'histosol.ef_n2o_crop: unit to be established'),
-  ('env_histosol', 'n2o_t_ha_crop', NULL, 'open', 'histosol.n2o_t_ha_crop: unit to be established'),
-  ('env_histosol', 'co2_t_ha_crop', NULL, 'open', 'histosol.co2_t_ha_crop: unit to be established'),
-  ('env_histosol', 'ch4_t_ha_crop', NULL, 'open', 'histosol.ch4_t_ha_crop: unit to be established'),
-  ('env_histosol', 'share_crop', NULL, 'open', 'histosol.share_crop: unit to be established'),
-  ('env_histosol', 'ef_n2o_grass', NULL, 'open', 'histosol.ef_n2o_grass: unit to be established'),
-  ('env_histosol', 'n2o_t_ha_grass', NULL, 'open', 'histosol.n2o_t_ha_grass: unit to be established'),
-  ('env_histosol', 'co2_t_ha_grass', NULL, 'open', 'histosol.co2_t_ha_grass: unit to be established'),
-  ('env_histosol', 'ch4_t_ha_grass', NULL, 'open', 'histosol.ch4_t_ha_grass: unit to be established'),
-  ('env_histosol', 'share_grass', NULL, 'open', 'histosol.share_grass: unit to be established'),
-  ('env_histosol', 'cs0_grass', NULL, 'open', 'histosol.cs0_grass: unit to be established'),
-  ('env_histosol', 'cs1_grass', NULL, 'open', 'histosol.cs1_grass: unit to be established'),
-  ('env_histosol', 'maxshare_grass', NULL, 'open', 'histosol.maxshare_grass: unit to be established'),
-  ('env_histosol', 'cost_lin_grass', NULL, 'open', 'histosol.cost_lin_grass: unit to be established'),
-  ('env_histosol', 'pmp_lin_grass', NULL, 'open', 'histosol.pmp_lin_grass: unit to be established'),
-  ('env_histosol', 'pmp_sqr_grass', NULL, 'open', 'histosol.pmp_sqr_grass: unit to be established'),
-  ('env_histosol', 'cs0_crop', NULL, 'open', 'histosol.cs0_crop: unit to be established'),
-  ('env_histosol', 'cs1_crop', NULL, 'open', 'histosol.cs1_crop: unit to be established'),
-  ('env_histosol', 'maxshare_crop', NULL, 'open', 'histosol.maxshare_crop: unit to be established'),
-  ('env_histosol', 'cost_lin_crop', NULL, 'open', 'histosol.cost_lin_crop: unit to be established'),
-  ('env_histosol', 'pmp_lin_crop', NULL, 'open', 'histosol.pmp_lin_crop: unit to be established'),
-  ('env_histosol', 'pmp_sqr_crop', NULL, 'open', 'histosol.pmp_sqr_crop: unit to be established');
+  ('env_histosol_2030', 'ef_n2o_crop', NULL, 'open', 'histosol_2030.ef_n2o_crop: unit to be established'),
+  ('env_histosol_2030', 'n2o_t_ha_crop', NULL, 'open', 'histosol_2030.n2o_t_ha_crop: unit to be established'),
+  ('env_histosol_2030', 'co2_t_ha_crop', NULL, 'open', 'histosol_2030.co2_t_ha_crop: unit to be established'),
+  ('env_histosol_2030', 'ch4_t_ha_crop', NULL, 'open', 'histosol_2030.ch4_t_ha_crop: unit to be established'),
+  ('env_histosol_2030', 'share_crop', NULL, 'open', 'histosol_2030.share_crop: unit to be established'),
+  ('env_histosol_2030', 'ef_n2o_grass', NULL, 'open', 'histosol_2030.ef_n2o_grass: unit to be established'),
+  ('env_histosol_2030', 'n2o_t_ha_grass', NULL, 'open', 'histosol_2030.n2o_t_ha_grass: unit to be established'),
+  ('env_histosol_2030', 'co2_t_ha_grass', NULL, 'open', 'histosol_2030.co2_t_ha_grass: unit to be established'),
+  ('env_histosol_2030', 'ch4_t_ha_grass', NULL, 'open', 'histosol_2030.ch4_t_ha_grass: unit to be established'),
+  ('env_histosol_2030', 'share_grass', NULL, 'open', 'histosol_2030.share_grass: unit to be established'),
+  ('env_histosol_2030', 'cs0_grass', NULL, 'open', 'histosol_2030.cs0_grass: unit to be established'),
+  ('env_histosol_2030', 'cs1_grass', NULL, 'open', 'histosol_2030.cs1_grass: unit to be established'),
+  ('env_histosol_2030', 'maxshare_grass', NULL, 'open', 'histosol_2030.maxshare_grass: unit to be established'),
+  ('env_histosol_2030', 'cost_lin_grass', NULL, 'open', 'histosol_2030.cost_lin_grass: unit to be established'),
+  ('env_histosol_2030', 'pmp_lin_grass', NULL, 'open', 'histosol_2030.pmp_lin_grass: unit to be established'),
+  ('env_histosol_2030', 'pmp_sqr_grass', NULL, 'open', 'histosol_2030.pmp_sqr_grass: unit to be established'),
+  ('env_histosol_2030', 'cs0_crop', NULL, 'open', 'histosol_2030.cs0_crop: unit to be established'),
+  ('env_histosol_2030', 'cs1_crop', NULL, 'open', 'histosol_2030.cs1_crop: unit to be established'),
+  ('env_histosol_2030', 'maxshare_crop', NULL, 'open', 'histosol_2030.maxshare_crop: unit to be established'),
+  ('env_histosol_2030', 'cost_lin_crop', NULL, 'open', 'histosol_2030.cost_lin_crop: unit to be established'),
+  ('env_histosol_2030', 'pmp_lin_crop', NULL, 'open', 'histosol_2030.pmp_lin_crop: unit to be established'),
+  ('env_histosol_2030', 'pmp_sqr_crop', NULL, 'open', 'histosol_2030.pmp_sqr_crop: unit to be established');
+
+-- file: capri_data/2017/environment/histosol_2017.csv
+CREATE TABLE env_histosol_2017 (
+    region VARCHAR NOT NULL,
+    capri_region VARCHAR NOT NULL,
+    ef_n2o_crop DOUBLE NOT NULL,
+    n2o_t_ha_crop DOUBLE NOT NULL,
+    co2_t_ha_crop DOUBLE NOT NULL,
+    ch4_t_ha_crop DOUBLE NOT NULL,
+    share_crop DOUBLE NOT NULL,
+    ef_n2o_grass DOUBLE NOT NULL,
+    n2o_t_ha_grass DOUBLE NOT NULL,
+    co2_t_ha_grass DOUBLE NOT NULL,
+    ch4_t_ha_grass DOUBLE NOT NULL,
+    share_grass DOUBLE NOT NULL,
+    cs0_grass DOUBLE,
+    cs1_grass DOUBLE,
+    maxshare_grass DOUBLE,
+    cost_lin_grass DOUBLE,
+    pmp_lin_grass DOUBLE,
+    pmp_sqr_grass DOUBLE,
+    cs0_crop DOUBLE,
+    cs1_crop DOUBLE,
+    maxshare_crop DOUBLE,
+    cost_lin_crop DOUBLE,
+    pmp_lin_crop DOUBLE,
+    pmp_sqr_crop DOUBLE,
+    PRIMARY KEY (region, capri_region)
+);
+COMMENT ON TABLE env_histosol_2017 IS 'CAPRI''s histosols (drained organic soils) per model region: emission factors and the fallowing option. (tools/build/build_histosol.py) The base year''s (2017): the same emission factors; the fallowing''s calibration terms of CAPRI''s 2030 ini and max runs (choice (b) by analogy; KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('env_histosol_2017', 'ef_n2o_crop', NULL, 'open', 'histosol_2017.ef_n2o_crop: unit to be established'),
+  ('env_histosol_2017', 'n2o_t_ha_crop', NULL, 'open', 'histosol_2017.n2o_t_ha_crop: unit to be established'),
+  ('env_histosol_2017', 'co2_t_ha_crop', NULL, 'open', 'histosol_2017.co2_t_ha_crop: unit to be established'),
+  ('env_histosol_2017', 'ch4_t_ha_crop', NULL, 'open', 'histosol_2017.ch4_t_ha_crop: unit to be established'),
+  ('env_histosol_2017', 'share_crop', NULL, 'open', 'histosol_2017.share_crop: unit to be established'),
+  ('env_histosol_2017', 'ef_n2o_grass', NULL, 'open', 'histosol_2017.ef_n2o_grass: unit to be established'),
+  ('env_histosol_2017', 'n2o_t_ha_grass', NULL, 'open', 'histosol_2017.n2o_t_ha_grass: unit to be established'),
+  ('env_histosol_2017', 'co2_t_ha_grass', NULL, 'open', 'histosol_2017.co2_t_ha_grass: unit to be established'),
+  ('env_histosol_2017', 'ch4_t_ha_grass', NULL, 'open', 'histosol_2017.ch4_t_ha_grass: unit to be established'),
+  ('env_histosol_2017', 'share_grass', NULL, 'open', 'histosol_2017.share_grass: unit to be established'),
+  ('env_histosol_2017', 'cs0_grass', NULL, 'open', 'histosol_2017.cs0_grass: unit to be established'),
+  ('env_histosol_2017', 'cs1_grass', NULL, 'open', 'histosol_2017.cs1_grass: unit to be established'),
+  ('env_histosol_2017', 'maxshare_grass', NULL, 'open', 'histosol_2017.maxshare_grass: unit to be established'),
+  ('env_histosol_2017', 'cost_lin_grass', NULL, 'open', 'histosol_2017.cost_lin_grass: unit to be established'),
+  ('env_histosol_2017', 'pmp_lin_grass', NULL, 'open', 'histosol_2017.pmp_lin_grass: unit to be established'),
+  ('env_histosol_2017', 'pmp_sqr_grass', NULL, 'open', 'histosol_2017.pmp_sqr_grass: unit to be established'),
+  ('env_histosol_2017', 'cs0_crop', NULL, 'open', 'histosol_2017.cs0_crop: unit to be established'),
+  ('env_histosol_2017', 'cs1_crop', NULL, 'open', 'histosol_2017.cs1_crop: unit to be established'),
+  ('env_histosol_2017', 'maxshare_crop', NULL, 'open', 'histosol_2017.maxshare_crop: unit to be established'),
+  ('env_histosol_2017', 'cost_lin_crop', NULL, 'open', 'histosol_2017.cost_lin_crop: unit to be established'),
+  ('env_histosol_2017', 'pmp_lin_crop', NULL, 'open', 'histosol_2017.pmp_lin_crop: unit to be established'),
+  ('env_histosol_2017', 'pmp_sqr_crop', NULL, 'open', 'histosol_2017.pmp_sqr_crop: unit to be established');
 
 -- file: capri_data/2017/environment/irrigation_2017.csv
 CREATE TABLE env_irrigation_2017 (
@@ -630,8 +683,8 @@ INSERT INTO value_units VALUES
   ('env_manure_n2o_factors', 'f_gra', NULL, 'open', 'manure_n2o_factors.f_gra: unit to be established'),
   ('env_manure_n2o_factors', 'f_lea', NULL, 'open', 'manure_n2o_factors.f_lea: unit to be established');
 
--- file: capri_data/2017/environment/manure_n2o_tech.csv
-CREATE TABLE env_manure_n2o_tech (
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_n2o_tech_2030.csv
+CREATE TABLE env_manure_n2o_tech_2030 (
     region VARCHAR NOT NULL,
     animal VARCHAR NOT NULL,
     technology VARCHAR NOT NULL,
@@ -639,10 +692,24 @@ CREATE TABLE env_manure_n2o_tech (
     r_app DOUBLE NOT NULL,
     PRIMARY KEY (region, animal, technology)
 );
-COMMENT ON TABLE env_manure_n2o_tech IS 'CAPRI''s manure N2O by source, per model region and animal, and the ammonia technologies'' N2O effects. (tools/build/build_manure_n2o.py)';
+COMMENT ON TABLE env_manure_n2o_tech_2030 IS 'CAPRI''s manure N2O by source, per model region and animal, and the ammonia technologies'' N2O effects. (tools/build/build_manure_n2o.py) The 2030 run''s (capri_data/2017/environment/manure_n2o_tech.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('env_manure_n2o_tech', 'r_hou', NULL, 'open', 'manure_n2o_tech.r_hou: unit to be established'),
-  ('env_manure_n2o_tech', 'r_app', NULL, 'open', 'manure_n2o_tech.r_app: unit to be established');
+  ('env_manure_n2o_tech_2030', 'r_hou', NULL, 'open', 'manure_n2o_tech_2030.r_hou: unit to be established'),
+  ('env_manure_n2o_tech_2030', 'r_app', NULL, 'open', 'manure_n2o_tech_2030.r_app: unit to be established');
+
+-- file: capri_data/2017/environment/manure_n2o_tech_2017.csv
+CREATE TABLE env_manure_n2o_tech_2017 (
+    region VARCHAR NOT NULL,
+    animal VARCHAR NOT NULL,
+    technology VARCHAR NOT NULL,
+    r_hou DOUBLE NOT NULL,
+    r_app DOUBLE NOT NULL,
+    PRIMARY KEY (region, animal, technology)
+);
+COMMENT ON TABLE env_manure_n2o_tech_2017 IS 'CAPRI''s manure N2O by source, per model region and animal, and the ammonia technologies'' N2O effects. (tools/build/build_manure_n2o.py) The base year''s (2017): the sub-activities'' weights of CAPREG''''s 2017 animals (KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('env_manure_n2o_tech_2017', 'r_hou', NULL, 'open', 'manure_n2o_tech_2017.r_hou: unit to be established'),
+  ('env_manure_n2o_tech_2017', 'r_app', NULL, 'open', 'manure_n2o_tech_2017.r_app: unit to be established');
 
 -- file: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_trade_2030.csv
 CREATE TABLE env_manure_trade_2030 (

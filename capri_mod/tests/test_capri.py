@@ -3095,7 +3095,7 @@ def test_catch_crops_cost_is_capris_rule():
     rule = bcc.catc_costs(SOURCES / "capreg", _money.deflator(2030))
     cc = pd.read_csv(ROOT / "capri_data" / "2017" / "supply" / "cover_crops.csv", float_precision="round_trip")
     assert set(cc.cost_source) == {"rule"}
-    for r_, c_, x in zip(cc.region, cc.capri_region, cc.catc_cost_eur_ha):
+    for r_, c_, x in zip(cc.region, cc.capri_region, cc.catc_cost_eur_ha_2030):
         assert abs(rule[c_] - x) <= 1e-9 * max(1.0, abs(x)), r_
     t = pd.read_csv(ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_marginal_terms_ref_2030.csv",
                     header=None, names=["region", "act", "item", "value"], dtype=str)
@@ -3301,7 +3301,8 @@ def test_histosol_outside_the_eu_as_capris_regional_results():
     market's call), so the reference run and the Green Deal step give the default (KNOWN_ISSUES K217). The table holds
     every unit (the run drops those not in it)."""
     import pandas as pd
-    h = pd.read_csv(DATA_DIR / "2017" / "environment" / "histosol.csv", index_col="region")
+    h = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "histosol_2030.csv",
+                    index_col="region")
     capri = {("AL000000", "crop"): 0.0122571428571429, ("AL000000", "grass"): 0.00443142857142857,
              ("BA000000", "crop"): 0.0122571428571429, ("BA000000", "grass"): 0.00443142857142857,
              ("CS000000", "crop"): 0.0122571428571429, ("CS000000", "grass"): 0.00443142857142857,
@@ -3319,9 +3320,9 @@ def test_farm_size_estimate_of_the_balkans_and_turkey_holds_capris_constraints()
     same holdings, their heads pooled), heads per holding within the class bounds x p_corLSUfactor, holdings at most
     3 x the farm total / 9 x their share; and the farm sizes p_sf within the class bounds (m_fsclass)."""
     import pandas as pd
-    D = DATA_DIR / "2017" / "abatement" / "ammonia"
-    d = pd.read_csv(D / "farm_size_noneu.csv")
-    sf = pd.read_csv(D / "farm_size_noneu_sf.csv")
+    D = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia"                 # the 2030 run's (K253)
+    d = pd.read_csv(D / "farm_size_noneu_2030.csv")
+    sf = pd.read_csv(D / "farm_size_noneu_2030_sf.csv")
     assert d.region.nunique() == 18 and set(d.ad_activity) == {"DAIRY", "NDAIRY", "SWIN", "HENS", "POUF", "SHEEP"}
     bounds = {"0_5": (0, 5), "5_10": (5, 10), "10_15": (10, 15), "15_20": (15, 20), "20_50": (20, 50),
               "50_100": (50, 100), "100_200": (100, 200), "200_500": (200, 500), "h500": (500, float("inf"))}
@@ -3341,7 +3342,7 @@ def test_farm_size_estimate_of_the_balkans_and_turkey_holds_capris_constraints()
         lo, hi = bounds[r.size_class]
         assert lo - tol <= r.sf <= hi + tol
     # the ammonia cost curves now cover them (CAPRI's ammo_tech.gms on the estimated p_Heads, p_holdLSU)
-    cc = read_source(D.parents[2] / "sources" / "intermediate" / "ammonia" / "ammonia_cost_curves.parquet")
+    cc = read_source(DATA_DIR / "sources" / "intermediate" / "ammonia" / "ammonia_cost_curves.parquet")
     assert set(d.region) <= set(cc.region)
 
 def test_ad_option_of_croatia_and_the_balkans_as_capri():
@@ -3349,7 +3350,7 @@ def test_ad_option_of_croatia_and_the_balkans_as_capri():
     fallback_Balkan averages (ad_data_and_cali.gms l. 353-365), so they have the AD option; its 2030 Green Deal results
     show AD_AnCh for HR000000 and the six Balkan countries at about zero (no initial share). Croatia had none before."""
     import pandas as pd
-    a = pd.read_csv(DATA_DIR / "2017" / "abatement" / "ammonia" / "ad_option.csv")
+    a = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "ad_option_2030.csv")
     for reg in ("HR000000", "AL000000", "BA000000", "CS000000", "KO000000", "MK000000", "MO000000"):
         g = a[a.region == reg]
         assert {"DCOL", "PIGF", "BULL"} <= set(g.activity), reg
@@ -3364,7 +3365,7 @@ def test_norway_miterra_mirror_and_ad_option_as_capri():
     D = DATA_DIR / "2017" / "abatement" / "ammonia"
     rc = pd.read_csv(D / "RCEmissions.csv")
     assert rc.loc[(rc.region == "NO000000") & (rc.animal_mitt == "DAICOW_L") & (rc.item == "HD"), "value"].item() == 225.0
-    a = pd.read_csv(D / "ad_option.csv").set_index(["region", "activity"])
+    a = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "ad_option_2030.csv").set_index(["region", "activity"])
     capri = {"DCOL": 0.000208615457157513, "BULL": 7.64329067243917e-05, "PIGF": 0.000332852554101406}
     for reg in ("NO020000", "NO060000", "NO070000", "NO080000", "NO090000", "NO0A0000"):
         for act, v in capri.items():
@@ -3437,12 +3438,12 @@ def test_manure_n2o_by_source_and_technology_effects():
     tot = f[["f_man", "f_app", "f_gra", "f_lea"]].sum(axis=1)
     assert tot.between(0.003, 0.04).all() and 0.01 < tot.median() < 0.025
     assert f[f.animal == "PIGF"]["f_gra"].median() == 0          # pigs hardly graze (outdoor pigs in a few regions)
-    t = pd.read_csv(DATA_DIR / "2017" / "environment" / "manure_n2o_tech.csv")
+    t = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "manure_n2o_tech_2030.csv")
     assert not (t[t.technology.isin(["CovStorHigh", "CovStorLow"])]["r_hou"].abs() > 0).any()
     assert t[t.technology == "AirPurCovHigh"]["r_hou"].median() > 0.3
     assert t[t.technology == "AmmAppLE"]["r_app"].median() < 0
     from capri_mod.supply import ammonia_techs as _at
-    tm = _at.load(DATA_DIR / "2017" / "abatement" / "ammonia" / "ammonia_tech_model.csv")
+    tm = _at.load(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "ammonia_tech_model_2030.csv")
     sub = next(sb for sb in tm["DE940000"]["PIGF"] if any(x["tech"] == "CovStorHigh" for x in sb["techs"]))
     s0 = {x["tech"]: 0.0 for x in sub["techs"]}
     h0, f0 = _at.stage_n(sub, s0)
@@ -4455,7 +4456,7 @@ def test_ad_option_reproduces_capri():
     with open(root / "validation" / "n_cascade_capri_gd2030.csv") as fh:
         for r in csv.DictReader(fh):
             R[(r["region"], r["key"])][(r["col"], r["row"])] = float(r["value"])
-    with open(root / "2017" / "abatement" / "ammonia" / "ad_option.csv") as fh:
+    with open(root / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "ad_option_2030.csv") as fh:
         ad = {(r["region"], r["activity"]): r for r in csv.DictReader(fh)}
     import importlib.util as _ilu
     _sp = _ilu.spec_from_file_location("_money", root.parent / "tools" / "lib" / "_money.py")
@@ -4486,7 +4487,8 @@ def test_ad_ch4_factor_and_dairy_switch():
     from pathlib import Path
     from capri_mod.environmental.environmental_module import EnvironmentalModule
     from capri_mod.supply import ammonia_techs as _at
-    d = Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "abatement" / "ammonia" / "ammonia_tech_model.csv"
+    d = (Path(__file__).resolve().parents[2] / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement"
+         / "ammonia" / "ammonia_tech_model_2030.csv")
     tm = _at.load(d)
     env = EnvironmentalModule.__new__(EnvironmentalModule)
     env.par.amm_tm = tm
@@ -5066,7 +5068,7 @@ def test_poultry_ammonia_costs_are_per_1000_animals():
     of housing and air purification and the extra input demands by 1000 (l. 153-157, 640-643). DE94's hens: housing
     about 275 EUR per 1000 hens and year (8.7 without the factor); storage covers, costed from manure per 1000 animals,
     are not multiplied."""
-    t = pd.read_csv(DATA_DIR / "2017" / "abatement" / "ammonia" / "ammonia_technologies.csv")
+    t = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "ammonia_technologies_2030.csv")
     v = t[(t.region == "DE940000") & (t.activity == "HENS")].set_index("technology")["CostParLin"]
     assert 150.0 < float(v["LowEmHous"]) < 500.0
     assert float(v["AirPur"]) > 500.0
@@ -5287,7 +5289,7 @@ def test_ammonia_options_stay_at_their_base_shares_in_the_2030_baseline():
     pm = pmod._model_for(d30)
     b = pm.run(scenario="BASELINE", regions=["IT200000"], max_outer_iter=1)
     sh = getattr(b["supply"]["IT200000"], "manure_tech_shares", None) or {}
-    tm = _at.load(DATA_DIR / "2017" / "abatement" / "ammonia" / "ammonia_tech_model.csv")["IT200000"]
+    tm = _at.load(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "ammonia_tech_model_2030.csv")["IT200000"]
     ini = {}
     for a, subs in tm.items():
         for s in subs:
@@ -5809,7 +5811,7 @@ def test_3nop_from_capris_digestibility_table():
     import _capri_digest as G
     # line_nitr.gms l. 125-134 at its reference ration (NDF 32.9, fat 4.2): 32.36 + 0.282 x (90 - 70.5)
     assert abs(G.nop_ch4_rel(32.9, 4.2) + (32.36 + 0.282 * 19.5) / 100) < 1e-12
-    s = pd.read_csv(DATA_DIR / "2017" / "abatement" / "mitigation" / "supplement_effects.csv")
+    s = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation" / "supplement_effects_2030.csv")
     n = s[s.option == "3NOP_Tot"]
     assert set(n.animal) == {"DCOW", "SCOW"} and len(n) > 400
     # 25% to 57% (median 35%): the concentrate-rich rations of CAPRI's data in HR, CY, MT have the lowest fibre

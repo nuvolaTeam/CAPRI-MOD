@@ -116,48 +116,37 @@
     "builder": "build_ammonia_tech_inputs"
    }
   },
-  "capri_data/2017/abatement/ammonia/ad_option.csv": {
-   "description": "CAPRI's anaerobic digestion option AD_AnCh per unit and activity (envind/ammo_tech.gms; build_ad_option.py) (tools/build/build_ad_option.py)",
+  "capri_data/2017/abatement/ammonia/ad_option_2017.csv": {
+   "description": "CAPRI's anaerobic digestion option AD_AnCh per unit and activity (envind/ammo_tech.gms; build_ad_option.py) (tools/build/build_ad_option.py) The base year's (2017): on CAPREG''s 2017 animals, CAPRI''s inflation p_infl ** 0 (KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "rows": 3224,
+   "rows": 3228,
    "columns": 14,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_ad_option"
+    "builder": "build_ad_option:year_2017"
    }
   },
-  "capri_data/2017/abatement/ammonia/ammonia_tech_model.csv": {
-   "description": "the ammonia technologies on the model's animals: CAPRI's options, weights and the N cascade terms (build_ammonia_tech_model.py) (tools/build/build_ammonia_tech_model.py)",
+  "capri_data/2017/abatement/ammonia/ammonia_tech_model_2017.csv": {
+   "description": "the ammonia technologies on the model's animals: CAPRI's options, weights and the N cascade terms (build_ammonia_tech_model.py) (tools/build/build_ammonia_tech_model.py) The base year's (2017): CAPREG''s 2017 animals and the options of 2017 (KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "rows": 35369,
+   "rows": 35426,
    "columns": 25,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/environmental/ghg.py",
-    "capri_mod/supply/abatement.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_ammonia_tech_model"
+    "builder": "build_ammonia_tech_model:year_2017"
    }
   },
-  "capri_data/2017/abatement/ammonia/ammonia_technologies.csv": {
-   "description": "CAPRI's ammonia technologies p_ghgMiti per CAPRI region and activity (envind/ammo_tech.gms; build_ammonia_technologies.py) (tools/build/build_ammonia_technologies.py)",
+  "capri_data/2017/abatement/ammonia/ammonia_technologies_2017.csv": {
+   "description": "CAPRI's ammonia technologies p_ghgMiti per CAPRI region and activity (envind/ammo_tech.gms; build_ammonia_technologies.py) (tools/build/build_ammonia_technologies.py) The base year's (2017): CAPREG''s 2017 animals (MANN, DAYS) and cost curves on its herds (KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "rows": 33093,
+   "rows": 33130,
    "columns": 12,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_ammonia_technologies"
+    "builder": "build_ammonia_technologies:year_2017"
    }
   },
   "capri_data/2017/abatement/ammonia/bNumAniRAINS.csv": {
@@ -169,6 +158,17 @@
    "origin": {
     "nature": "capri",
     "builder": "build_ammonia_tech_inputs"
+   }
+  },
+  "capri_data/2017/abatement/ammonia/capri_mann_days_2017.csv": {
+   "description": "CAPRI's 2030 levels, manure N and stable days per CAPRI region and activity (build_ammonia_herd_inputs.py) (tools/build/build_ammonia_herd_inputs.py) The base year's (2017): CAPREG's 2017 LEVL, MANN and DAYS at Y on CAPRI's regional units and member states (capreg_y_2017.parquet; KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "rows": 16920,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_ammonia_herd_inputs:year_2017"
    }
   },
   "capri_data/2017/abatement/ammonia/costs/p_addDemand.csv": {
@@ -281,92 +281,70 @@
     "builder": "build_ammonia_cost_tables"
    }
   },
-  "capri_data/2017/abatement/ammonia/farm_size_noneu.csv": {
-   "description": "CAPRI's farm structure of the Western Balkans and Turkey's units, estimated as envind/prep_farm_size_data_for_miti.gms does (m_fsclass, m_heads_per_hold; targets the fallback_Balkan averages of Romania, Bulgaria and Croatia; CAPRI's 2030 Green Deal animals): p_Heads (heads), p_holdLSU, p_heads_per_hold by animal group and LSU size class (tools/build/build_farm_size_noneu.py)",
+  "capri_data/2017/abatement/ammonia/farm_size_noneu_2017.csv": {
+   "description": "CAPRI's farm structure of the Western Balkans and Turkey's units, estimated as envind/prep_farm_size_data_for_miti.gms does (m_fsclass, m_heads_per_hold; targets the fallback_Balkan averages of Romania, Bulgaria and Croatia; CAPRI's 2030 Green Deal animals): p_Heads (heads), p_holdLSU, p_heads_per_hold by animal group and LSU size class (tools/build/build_farm_size_noneu.py) The base year's (2017): CAPREG''s 2017 animals (capri_mann_days_2017.csv LEVL, DAYS; KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "rows": 972,
    "columns": 6,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_farm_size_noneu"
+    "builder": "build_farm_size_noneu:year_2017"
    }
   },
-  "capri_data/2017/abatement/ammonia/farm_size_noneu_sf.csv": {
-   "description": "CAPRI's average farm size p_sf of the Western Balkans and Turkey's units by LSU size class, from m_fsclass (envind/prep_farm_size_data_for_miti.gms l. 481; tools/build/build_farm_size_noneu.py)",
+  "capri_data/2017/abatement/ammonia/farm_size_noneu_2017_sf.csv": {
+   "description": "CAPRI's average farm size p_sf of the Western Balkans and Turkey's units by LSU size class, from m_fsclass (envind/prep_farm_size_data_for_miti.gms l. 481; tools/build/build_farm_size_noneu.py) The base year's (2017): on CAPREG''s 2017 animals (KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "rows": 162,
    "columns": 3,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_farm_size_noneu"
+    "builder": "build_farm_size_noneu:year_2017"
    }
   },
-  "capri_data/2017/abatement/ammonia/n_cascade_effects.csv": {
-   "description": "the technologies' effects on the N cascade items per region and activity (envind/ghgMiti.gms; build_n_cascade.py) (tools/build/build_n_cascade.py)",
+  "capri_data/2017/abatement/ammonia/n_cascade_effects_2017.csv": {
+   "description": "the technologies' effects on the N cascade items per region and activity (envind/ghgMiti.gms; build_n_cascade.py) (tools/build/build_n_cascade.py) The base year's (2017): for CAPREG''s 2017 animals (KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "rows": 147175,
+   "rows": 146677,
    "columns": 5,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/supply/n_cascade.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_n_cascade"
+    "builder": "build_n_cascade:year_2017"
    }
   },
-  "capri_data/2017/abatement/ammonia/n_cascade_factors.csv": {
-   "description": "the N cascade factors per region and activity (build_n_cascade.py) (tools/build/build_n_cascade.py)",
+  "capri_data/2017/abatement/ammonia/n_cascade_factors_2017.csv": {
+   "description": "the N cascade factors per region and activity (build_n_cascade.py) (tools/build/build_n_cascade.py) The base year's (2017): for CAPREG''s 2017 animals (KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "rows": 86505,
+   "rows": 84600,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/supply/n_cascade.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_n_cascade"
+    "builder": "build_n_cascade:year_2017"
    }
   },
-  "capri_data/2017/abatement/ammonia/n_cascade_region.csv": {
-   "description": "the regional N cascade factors (build_n_cascade.py) (tools/build/build_n_cascade.py)",
+  "capri_data/2017/abatement/ammonia/n_cascade_region_2017.csv": {
+   "description": "the regional N cascade factors (build_n_cascade.py) (tools/build/build_n_cascade.py) The base year's (2017): for CAPREG''s 2017 regions with animals (KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "rows": 1813,
    "columns": 3,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/supply/n_cascade.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_n_cascade"
+    "builder": "build_n_cascade:year_2017"
    }
   },
-  "capri_data/2017/abatement/ammonia/n_leaching_region.csv": {
-   "description": "regional leaching fractions (build_n_leaching.py) (tools/build/build_n_leaching.py)",
+  "capri_data/2017/abatement/ammonia/n_leaching_region_2017.csv": {
+   "description": "regional leaching fractions (build_n_leaching.py) (tools/build/build_n_leaching.py) The base year's (2017): CAPREG''s 2017 leaching share LEACHI / SURSOI and EXPPRD / IMPORT (KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "rows": 270,
+   "rows": 271,
    "columns": 4,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/supply/n_leaching.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_n_leaching"
+    "builder": "build_n_leaching:year_2017"
    }
   },
   "capri_data/2017/abatement/ammonia/p_Heads.csv": {
@@ -377,7 +355,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_ammonia_herd_inputs"
+    "builder": "build_ammonia_herd_inputs:scen.zip_gd_full.zip"
    }
   },
   "capri_data/2017/abatement/ammonia/p_factRunStor.csv": {
@@ -496,7 +474,7 @@
    }
   },
   "capri_data/2017/abatement/fert_side_effects.csv": {
-   "description": "CAPRI's literature-review side effects p_litRevFertTechs of the inhibitors and of fertiliser timing on applied manure (FERTTIME_MAN: FERTTIME on N2OMAN, envind/ghgMiti.gms l. 126-141), weighted as envind/ghgMiti.gms l. 552-565 (tools/build/build_fert_side_effects.py)",
+   "description": "CAPRI's literature-review side effects p_litRevFertTechs of the inhibitors and of fertiliser timing on applied manure (FERTTIME_MAN: FERTTIME on N2OMAN, envind/ghgMiti.gms l. 126-141), weighted as envind/ghgMiti.gms l. 552-565 (tools/build/build_fert_side_effects.py) The manure options weighted by the base year's animals, data(rs, maact, MANN x LEVL, bas), as CAPRI's (KNOWN_ISSUES K261; the 2030 run's until 5 December 2026).",
    "kind": "coefficients",
    "vintage": "jul15 data",
    "domain": "environment",
@@ -505,14 +483,13 @@
    "columns": 5,
    "units": "U_ratio",
    "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py",
     "capri_mod/environmental/nitrogen.py",
     "capri_mod/environmental/nox.py",
     "capri_mod/supply/regional_supply/tables.py"
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_fert_side_effects"
+    "builder": "build_fert_side_effects:"
    },
    "notes": [
     "Norway's six regions have no own entry in CAPRI's literature review and take the median over Norway's CAPRI regions. The NOx effect of nitrification inhibitors (NOXSYN) is not carried. (checked 2026-10-29)"
@@ -528,6 +505,7 @@
    "columns": 21,
    "units": "U_1000ha, U_EuPerHa, U_TonCO2PerHa, U_ratio",
    "read_by_model": [
+    "capri_mod/data/sim_year_inputs.py",
     "capri_mod/environmental/carbon_report.py",
     "capri_mod/environmental/nitrogen.py",
     "capri_mod/income/income_module.py",
@@ -549,6 +527,7 @@
    "columns": 24,
    "units": "U_1000ha, U_EuPerHa, U_TonCO2PerHa, U_m, U_mPerHa, U_ratio",
    "read_by_model": [
+    "capri_mod/data/sim_year_inputs.py",
     "capri_mod/environmental/carbon_report.py",
     "capri_mod/environmental/nitrogen.py",
     "capri_mod/income/income_module.py",
@@ -560,41 +539,33 @@
    },
    "catalogue_note": "CAPRI's buffer strips per regional unit, width class and N target (envind/bufferStrips.gms): initial shares, cost curve and effects; tools/build/build_buffer_strip_options.py (not re-checked)"
   },
-  "capri_data/2017/abatement/mitigation/genetics_effects.csv": {
-   "description": "CAPRI's breeding options (envind/breeding.gms) on the model's animals (tools/build/build_genetics_effects.py)",
+  "capri_data/2017/abatement/mitigation/genetics_effects_2017.csv": {
+   "description": "CAPRI's breeding options (envind/breeding.gms) on the model's animals (tools/build/build_genetics_effects.py) The base year's (2017): the 2030 calibration's terms per head without CAPRI''s ini-run costsaving0 (DEP-30''s rule at the base point; KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "vintage": "2030 reference",
+   "vintage": "2017 ex-post point",
    "domain": "abatement",
    "status": "live",
    "rows": 1490,
    "columns": 17,
    "units": "U_EuPerHd, U_ratio",
-   "read_by_model": [
-    "capri_mod/data/loaders.py",
-    "capri_mod/data/sim_year_inputs.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_genetics_effects"
+    "builder": "build_genetics_effects:year_2017"
    },
    "catalogue_note": "Per unit of tech_param (ghgTechMYld / ghgTechFEff, CAPRI scenario settings, capri_mod/policy/endotech.py); scaled at run time. | 23 October 2026: column max_share, CAPRI's MaxShare of the breeding options with %fixGenet_eff_to_iniValues% on (0.002, breeding.gms l. 65-77, lowered to the max calibration run's level where smaller, l. 375-379), applied with the endotech setting fixGenetToIni. dsav: CAPRI's cost-saving drop between its ini and max calibration runs, EUR per model head adopting (per unit of the parameter; tools/lib/_capri_costsavings.py), netted from the PMP slope as CAPRI (K67 F2). (not re-checked)"
   },
-  "capri_data/2017/abatement/mitigation/genetics_effects_members.csv": {
-   "description": "CAPRI's breeding for feed efficiency genet_eff per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53's second stage): each activity's own MaxShare, manure N change (its simulation-year MANN and CRPR_EXPT), cost floor per model head (EUR 2 per place) and cost-saving drop; not the aggregate behind genetics_effects.csv (tools/build/build_genetics_effects.py)",
+  "capri_data/2017/abatement/mitigation/genetics_effects_members_2017.csv": {
+   "description": "CAPRI's breeding for feed efficiency genet_eff per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53's second stage): each activity's own MaxShare, manure N change (its simulation-year MANN and CRPR_EXPT), cost floor per model head (EUR 2 per place) and cost-saving drop; not the aggregate behind genetics_effects.csv (tools/build/build_genetics_effects.py) The base year's (2017): the 2030 calibration's terms per head without CAPRI''s ini-run costsaving0 (DEP-30''s rule at the base point; KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "vintage": "2017 base / 2030 calibration",
+   "vintage": "2017 ex-post point",
    "domain": "abatement",
    "status": "live",
    "rows": 2451,
    "columns": 22,
    "units": "U_1000hd, U_EuPerHd, U_ratio",
-   "read_by_model": [
-    "capri_mod/data/loaders.py",
-    "capri_mod/data/sim_year_inputs.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_genetics_effects"
+    "builder": "build_genetics_effects:year_2017"
    },
    "catalogue_note": "CAPRI's breeding for feed efficiency genet_eff per CAPRI activity of the model animal (register DEP-53's second stage); tools/build/build_genetics_effects.py (not re-checked)"
   },
@@ -608,6 +579,7 @@
    "columns": 9,
    "units": "U_ratio",
    "read_by_model": [
+    "capri_mod/data/sim_year_inputs.py",
     "capri_mod/supply/abatement.py"
    ],
    "origin": {
@@ -626,6 +598,7 @@
    "columns": 23,
    "units": "U_EuPerHa, U_TonCO2PerHa, U_percent, U_ratio",
    "read_by_model": [
+    "capri_mod/data/sim_year_inputs.py",
     "capri_mod/environmental/carbon_report.py",
     "capri_mod/environmental/nitrogen.py",
     "capri_mod/income/income_module.py",
@@ -637,63 +610,48 @@
    },
    "catalogue_note": "CAPRI's landscape features per regional unit and feature, both %ghgTechBuff% cases (envind/landscape.gms): initial shares, cost curve and effects; tools/build/build_landscape_options.py (not re-checked)"
   },
-  "capri_data/2017/abatement/mitigation/legsh_option.csv": {
-   "description": "CAPRI's increased legume share in temporary grassland v_Miti(OFAR, LegSh, BioFix) per model region: othImpact BioFix, the share of other arable fodder's N need it removes, its cost per ha of OFAR and CAPRI's p_fertCostGains (envind/leg_share.gms l. 33-73, miti_data_jul15; tools/build/build_legsh_option.py)",
+  "capri_data/2017/abatement/mitigation/legsh_option_2017.csv": {
+   "description": "CAPRI's increased legume share in temporary grassland v_Miti(OFAR, LegSh, BioFix) per model region: othImpact BioFix, the share of other arable fodder's N need it removes, its cost per ha of OFAR and CAPRI's p_fertCostGains (envind/leg_share.gms l. 33-73, miti_data_jul15; tools/build/build_legsh_option.py) The base year's (2017): CAPREG''s 2017 crop N data, the base year''s need factors, inflation 1 (KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "vintage": "2030",
+   "vintage": "2017 ex-post point",
    "domain": "abatement",
    "status": "live",
    "rows": 185,
    "columns": 17,
    "units": "U_EuPerHa, U_kgperha, U_ratio",
-   "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/environmental/carbon_report.py",
-    "capri_mod/environmental/nitrogen.py",
-    "capri_mod/income/income_module.py",
-    "capri_mod/supply/abatement.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_legsh_option"
+    "builder": "build_legsh_option:year_2017"
    },
    "catalogue_note": "CAPRI's LegSh per model region (envind/leg_share.gms): fixation effect, share of the N need removed, cost curve; tools/build/build_legsh_option.py (K93) (not re-checked)"
   },
-  "capri_data/2017/abatement/mitigation/lownfeed_effects.csv": {
-   "description": "CAPRI's low-protein feeding option LowNFeed (envind/low_n_feed.gms) on the model's animals (tools/build/build_lownfeed_effects.py)",
+  "capri_data/2017/abatement/mitigation/lownfeed_effects_2017.csv": {
+   "description": "CAPRI's low-protein feeding option LowNFeed (envind/low_n_feed.gms) on the model's animals (tools/build/build_lownfeed_effects.py) The base year's (2017): the 2030 calibration's terms per head without CAPRI''s ini-run costsaving0 (DEP-30''s rule at the base point; KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "vintage": "2017 base / 2030 calibration",
+   "vintage": "2017 ex-post point",
    "domain": "abatement",
    "status": "live",
    "rows": 1915,
    "columns": 17,
    "units": "U_EuPerHd, U_ratio",
-   "read_by_model": [
-    "capri_mod/data/loaders.py",
-    "capri_mod/data/sim_year_inputs.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_lownfeed_effects"
+    "builder": "build_lownfeed_effects:year_2017"
    },
    "catalogue_note": "CAPRI's low-nitrogen feeding per model region and animal (envind/low_n_feed.gms): protein requirement and manure N change per unit of ghgTechLowNFeed, eligible share, cost, calibration terms; tools/build/build_lownfeed_effects.py. dsav: CAPRI's cost-saving drop between its ini and max calibration runs, EUR per model head adopting (per unit of the parameter; tools/lib/_capri_costsavings.py), netted from the PMP slope as CAPRI (K67 F2). (not re-checked)"
   },
-  "capri_data/2017/abatement/mitigation/lownfeed_effects_members.csv": {
-   "description": "CAPRI's low-protein feeding per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53's second stage): each activity's own cut, MaxShare, protein and manure N changes and cost factor; the table lownfeed_effects.csv is their LEVL-weighted aggregate (tools/build/build_lownfeed_effects.py)",
+  "capri_data/2017/abatement/mitigation/lownfeed_effects_members_2017.csv": {
+   "description": "CAPRI's low-protein feeding per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53's second stage): each activity's own cut, MaxShare, protein and manure N changes and cost factor; the table lownfeed_effects.csv is their LEVL-weighted aggregate (tools/build/build_lownfeed_effects.py) The base year's (2017): the 2030 calibration's terms per head without CAPRI''s ini-run costsaving0 (DEP-30''s rule at the base point; KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "vintage": "2017 base / 2030 calibration",
+   "vintage": "2017 ex-post point",
    "domain": "abatement",
    "status": "live",
    "rows": 2603,
    "columns": 21,
    "units": "U_1000hd, U_EuPerHd, U_ratio",
-   "read_by_model": [
-    "capri_mod/data/loaders.py",
-    "capri_mod/data/sim_year_inputs.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_lownfeed_effects"
+    "builder": "build_lownfeed_effects:year_2017"
    },
    "catalogue_note": "CAPRI's low-protein feeding per CAPRI activity of the model animal (register DEP-53's second stage); tools/build/build_lownfeed_effects.py (not re-checked)"
   },
@@ -705,7 +663,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_mitigation_inputs"
+    "builder": "build_mitigation_inputs:$EXPORTS"
    }
   },
   "capri_data/2017/abatement/mitigation/rotgraz_option.csv": {
@@ -718,6 +676,7 @@
    "columns": 15,
    "units": "U_EuPerHa, U_TonCO2PerHa, U_kgperha, U_ratio",
    "read_by_model": [
+    "capri_mod/data/sim_year_inputs.py",
     "capri_mod/environmental/carbon_report.py",
     "capri_mod/income/income_module.py",
     "capri_mod/supply/abatement.py"
@@ -728,98 +687,65 @@
    },
    "catalogue_note": "CAPRI's rotational grazing per regional unit (envind/grassMiti.gms); tools/build/build_grazing_biochar_options.py (not re-checked)"
   },
-  "capri_data/2017/abatement/mitigation/supplement_effects.csv": {
-   "description": "CAPRI's feed supplements linseed, nitrate and 3-NOP (envind/line_nitr.gms) on the model's animals, on CAPRI's 2030 requirements per activity (sim_ini_21730 p_animReq; tools/build/build_supplement_effects.py)",
+  "capri_data/2017/abatement/mitigation/supplement_effects_2017.csv": {
+   "description": "CAPRI's feed supplements linseed, nitrate and 3-NOP (envind/line_nitr.gms) on the model's animals, on CAPRI's 2030 requirements per activity (sim_ini_21730 p_animReq; tools/build/build_supplement_effects.py) The base year's (2017): the 2030 calibration's terms per head without CAPRI''s ini-run costsaving0 (DEP-30''s rule at the base point; KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "vintage": "2017 base / 2030 calibration",
+   "vintage": "2017 ex-post point",
    "domain": "abatement",
    "status": "live",
    "rows": 2363,
    "columns": 21,
    "units": "U_EuPerHd, U_kgperhd, U_ratio",
-   "read_by_model": [
-    "capri_mod/data/loaders.py",
-    "capri_mod/data/sim_year_inputs.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_supplement_effects"
+    "builder": "build_supplement_effects:year_2017"
    },
    "catalogue_note": "CAPRI's feed supplements linseed (LINE_Tot) and nitrate (Nitr_Tot) per model region and cattle animal (envind/line_nitr.gms, ghgTechLineNitr a switch): requirement changes, eligible share, cost, CH4ENT change, calibration terms; tools/build/build_supplement_effects.py. dsav: CAPRI's cost-saving drop between its ini and max calibration runs, EUR per model head adopting (per unit of the parameter; tools/lib/_capri_costsavings.py), netted from the PMP slope as CAPRI (K67 F2).; 3-NOP rows (3NOP_Tot) since 29 October 2026 (K93) (not re-checked)"
   },
-  "capri_data/2017/abatement/mitigation/supplement_effects_members.csv": {
-   "description": "CAPRI's feed supplements per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53): each activity's own MaxShare, effects, cost and intake; the table supplement_effects.csv is their LEVL x MaxShare weighted aggregate (tools/build/build_supplement_effects.py)",
+  "capri_data/2017/abatement/mitigation/supplement_effects_members_2017.csv": {
+   "description": "CAPRI's feed supplements per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53): each activity's own MaxShare, effects, cost and intake; the table supplement_effects.csv is their LEVL x MaxShare weighted aggregate (tools/build/build_supplement_effects.py) The base year's (2017): the 2030 calibration's terms per head without CAPRI''s ini-run costsaving0 (DEP-30''s rule at the base point; KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "vintage": "2017 base / 2030 calibration",
+   "vintage": "2017 ex-post point",
    "domain": "abatement",
    "status": "live",
    "rows": 5130,
    "columns": 25,
    "units": "U_1000hd, U_EuPerHd, U_kgperhd, U_ratio",
-   "read_by_model": [
-    "capri_mod/data/loaders.py",
-    "capri_mod/data/sim_year_inputs.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_supplement_effects"
+    "builder": "build_supplement_effects:year_2017"
    },
    "catalogue_note": "CAPRI's feed supplements per CAPRI activity of the model animal (register DEP-53); tools/build/build_supplement_effects.py (not re-checked)"
   },
-  "capri_data/2017/abatement/mitigation/supplement_fat.csv": {
-   "description": "The fat of the feed bulks per model region and cattle animal with linseed, the data of CAPRI's ration fat limit SupplementPerc_ (supply_model.gms l. 608-633): ether extract (envind/digestibility.gms), dry-matter content and p_emisFeed TotFAT (envind/line_nitr.gms l. 175-176; tools/build/build_supplement_fat.py)",
+  "capri_data/2017/abatement/mitigation/supplement_fat_2017.csv": {
+   "description": "The fat of the feed bulks per model region and cattle animal with linseed, the data of CAPRI's ration fat limit SupplementPerc_ (supply_model.gms l. 608-633): ether extract (envind/digestibility.gms), dry-matter content and p_emisFeed TotFAT (envind/line_nitr.gms l. 175-176; tools/build/build_supplement_fat.py) The base year's (2017): CAPRI''s data at BAS (FEDM, INTF, DRMA, FLEG; KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "vintage": "2017 base",
+   "vintage": "2017 ex-post point",
    "domain": "abatement",
    "status": "live",
    "rows": 9966,
    "columns": 6,
    "units": "U_percent, U_ratio",
-   "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/supply/abatement.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_supplement_fat"
+    "builder": "build_supplement_fat:year_2017"
    },
    "catalogue_note": "The feed bulks' fat per model region and cattle animal with linseed (envind/digestibility.gms, envind/line_nitr.gms TotFAT), the data of CAPRI's ration fat limit SupplementPerc_; tools/build/build_supplement_fat.py (K93) (not re-checked)"
   },
-  "capri_data/2017/abatement/mitigation/tillage_options.csv": {
-   "description": "CAPRI's conservation and no tillage options v_Miti(cropMiti, ConsTill|NoTill, N2OSYN) per model region: the tillage area, the initial share (SAPM survey), costParLin, costsaving0 from CAPRI's ini run, the calibrated cost curve (case 1-4) and the effects on the N2O of mineral N, the leaching of soil and manure N and erosion (envind/tillage.gms l. 314-849; tools/build/build_tillage_options.py)",
+  "capri_data/2017/abatement/mitigation/tillage_options_2017.csv": {
+   "description": "CAPRI's conservation and no tillage options v_Miti(cropMiti, ConsTill|NoTill, N2OSYN) per model region: the tillage area, the initial share (SAPM survey), costParLin, costsaving0 from CAPRI's ini run, the calibrated cost curve (case 1-4) and the effects on the N2O of mineral N, the leaching of soil and manure N and erosion (envind/tillage.gms l. 314-849; tools/build/build_tillage_options.py) The base year's (2017): CAPREG''s 2017 levels, no ini calibration run (costsaving0 empty: the model''s own marginal value, DEP-30''s rule; KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "vintage": "2030",
+   "vintage": "2017 ex-post point",
    "domain": "abatement",
    "status": "live",
    "rows": 452,
    "columns": 21,
    "units": "U_1000ha, U_EuPerHa, U_ratio",
-   "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/environmental/carbon_report.py",
-    "capri_mod/environmental/nitrogen.py",
-    "capri_mod/income/income_module.py",
-    "capri_mod/supply/abatement.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_tillage_options"
+    "builder": "build_tillage_options:year_2017"
    },
    "catalogue_note": "CAPRI's ConsTill and NoTill per model region (envind/tillage.gms): initial shares, cost curve and effects; tools/build/build_tillage_options.py (K93) (not re-checked)"
-  },
-  "capri_data/2017/abatement/mitigation/trends_milk_yield_1730.csv": {
-   "description": "CAPRI's 2030 milk yields of its trend projection per CAPRI region and dairy activity (tools/build/build_mitigation_inputs.py)",
-   "kind": "reference",
-   "rows": 552,
-   "columns": 3,
-   "units": "U_kgperhd",
-   "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py"
-   ],
-   "origin": {
-    "nature": "capri",
-    "builder": "build_mitigation_inputs"
-   }
   },
   "capri_data/2017/abatement/mitigation/urea_subst_option.csv": {
    "description": "CAPRI's urea substitution v_Miti(cropMiti, UreaSubst, NH3SYN) per member state: MaxShare the urea share of mineral N, the NH3 factor difference, the cost per t of N switched and the calibrated cost curve (envind/ammo_tech.gms l. 2353-2375, 2840-2977, 3041-3047, 3100-3107; tools/build/build_urea_subst_option.py)",
@@ -831,7 +757,6 @@
    "columns": 12,
    "units": "U_EuPerTon, U_ratio",
    "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py",
     "capri_mod/environmental/nitrogen.py",
     "capri_mod/income/income_module.py",
     "capri_mod/supply/abatement.py"
@@ -842,23 +767,18 @@
    },
    "catalogue_note": "CAPRI's UreaSubst per member state (envind/ammo_tech.gms): maximum share, NH3 effect, cost curve; tools/build/build_urea_subst_option.py (K93) (not re-checked)"
   },
-  "capri_data/2017/abatement/mitigation/winter_cover_option.csv": {
-   "description": "CAPRI's winter cover option v_Miti(CATC, WinterCov, CO2SEQ) and its calibrated cost curve (cover_crops.gms l. 550-700; tools/build/build_winter_cover_option.py)",
+  "capri_data/2017/abatement/mitigation/winter_cover_option_2017.csv": {
+   "description": "CAPRI's winter cover option v_Miti(CATC, WinterCov, CO2SEQ) and its calibrated cost curve (cover_crops.gms l. 550-700; tools/build/build_winter_cover_option.py) The base year's (2017): initial share 0 (CAPRI''s eps at BAS), the base year''s cost and CAPREG''s 2017 levels (KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "vintage": "2030",
+   "vintage": "2017 ex-post point",
    "domain": "abatement",
    "status": "live",
    "rows": 250,
    "columns": 11,
    "units": "U_1000ha, U_EuPerHa, U_ratio",
-   "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/income/income_module.py",
-    "capri_mod/supply/abatement.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_winter_cover_option"
+    "builder": "build_winter_cover_option:year_2017"
    },
    "catalogue_note": "tools/build/build_winter_cover_option.py (not re-checked)"
   },
@@ -1209,23 +1129,18 @@
    },
    "catalogue_note": "tools/build/build_fnut_unit_values.py: CAPRI's base year UVAP and UVAB of the mineral fertilisers per member state (sim_ini_21730's DATA at \"BAS\"); income I2b (not re-checked)"
   },
-  "capri_data/2017/environment/histosol.csv": {
-   "description": "CAPRI's histosols (drained organic soils) per model region: emission factors and the fallowing option. (tools/build/build_histosol.py)",
+  "capri_data/2017/environment/histosol_2017.csv": {
+   "description": "CAPRI's histosols (drained organic soils) per model region: emission factors and the fallowing option. (tools/build/build_histosol.py) The base year's (2017): the same emission factors; the fallowing's calibration terms of CAPRI's 2030 ini and max runs (choice (b) by analogy; KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "vintage": "2017",
+   "vintage": "2017 ex-post point",
    "domain": "environment",
    "status": "live",
    "rows": 250,
    "columns": 24,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py",
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/environmental/lulucf.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_histosol"
+    "builder": "build_histosol:year_2017"
    }
   },
   "capri_data/2017/environment/irrigation_2017.csv": {
@@ -1528,24 +1443,21 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_manure_n2o"
+    "builder": "build_manure_n2o:"
    }
   },
-  "capri_data/2017/environment/manure_n2o_tech.csv": {
-   "description": "CAPRI's manure N2O by source, per model region and animal, and the ammonia technologies' N2O effects. (tools/build/build_manure_n2o.py)",
+  "capri_data/2017/environment/manure_n2o_tech_2017.csv": {
+   "description": "CAPRI's manure N2O by source, per model region and animal, and the ammonia technologies' N2O effects. (tools/build/build_manure_n2o.py) The base year's (2017): the sub-activities' weights of CAPREG''s 2017 animals (KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "vintage": "2017",
+   "vintage": "2017 ex-post point",
    "domain": "environment",
    "status": "live",
-   "rows": 8197,
+   "rows": 8206,
    "columns": 5,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/environmental/ghg.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_manure_n2o"
+    "builder": "build_manure_n2o:year_2017"
    }
   },
   "capri_data/2017/environment/manure_n_shares_2017.csv": {
@@ -2475,23 +2387,18 @@
    },
    "catalogue_note": "income per head, inhabitants and the reproduction check of each behavioural region (not re-checked)"
   },
-  "capri_data/2017/market/luc_market_classes.csv": {
-   "description": "CAPRI's initial land per UNFCCC land class of the market's land-use-change estimation (p_lucPriorMrk initialLandUse, the 2025 baseline file's land) and the region's inland waters (DATA INLW LEVL CUR), from sim_ini_21730 (tools/build/build_luc_market.py)",
+  "capri_data/2017/market/luc_market_classes_2017.csv": {
+   "description": "CAPRI's initial land per UNFCCC land class of the market's land-use-change estimation (p_lucPriorMrk initialLandUse, the 2025 baseline file's land) and the region's inland waters (DATA INLW LEVL CUR), from sim_ini_21730 (tools/build/build_luc_market.py) The base year''s (2017): CAPREG''s one-year step at CAPRI''s base data (DATA BAS), the 2030 calibration''s priors (KNOWN_ISSUES K253).",
    "kind": "reference",
-   "vintage": "2030 calibration point",
+   "vintage": "2017 ex-post point",
    "domain": "market",
    "status": "live",
    "rows": 270,
    "columns": 4,
    "units": "U_1000ha",
-   "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/market/inputs.py",
-    "capri_mod/market/luc.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_luc_market"
+    "builder": "build_luc_market:year_2017"
    },
    "catalogue_note": "CAPRI's initial land per UNFCCC class (the 2025 land) of the market's land-use-change estimation (not re-checked)"
   },
@@ -2510,47 +2417,37 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_luc_market (not in the trace yet)"
+    "builder": "build_luc_market:"
    },
    "catalogue_note": "CAPRI's base-period land of the market regions (DATA LEVL BAS of the classes and GRAS, GRSLND, ARAC, FRUN), read by the market's LULUCF coefficients (not re-checked)"
   },
-  "capri_data/2017/market/luc_market_priors.csv": {
-   "description": "CAPRI's land-use-change estimation of the market outside the EU (luc_market): per non-EU market region with the land block and transition (lucpos, from one UNFCCC land class to another), the annual factor (2030 minus the initial land-use year 2025 off the diagonal, 1 on it; arm/prep_market.gms l. 178), the gamma prior (p_lucPriorMrk alpha, beta, lower, upper) and CAPRI's transition at its 2030 calibration point (DATA LEVL CAL), from sim_ini_21730 (tools/build/build_luc_market.py)",
+  "capri_data/2017/market/luc_market_priors_2017.csv": {
+   "description": "CAPRI's land-use-change estimation of the market outside the EU (luc_market): per non-EU market region with the land block and transition (lucpos, from one UNFCCC land class to another), the annual factor (2030 minus the initial land-use year 2025 off the diagonal, 1 on it; arm/prep_market.gms l. 178), the gamma prior (p_lucPriorMrk alpha, beta, lower, upper) and CAPRI's transition at its 2030 calibration point (DATA LEVL CAL), from sim_ini_21730 (tools/build/build_luc_market.py) The base year''s (2017): CAPREG''s one-year step at CAPRI''s base data (DATA BAS), the 2030 calibration''s priors (KNOWN_ISSUES K253).",
    "kind": "calibrated",
-   "vintage": "2030 calibration point",
+   "vintage": "2017 ex-post point",
    "domain": "market",
    "status": "live",
    "rows": 1620,
    "columns": 10,
    "units": "U_1000ha, U_1unit, U_ratio",
-   "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/market/inputs.py",
-    "capri_mod/market/luc.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_luc_market"
+    "builder": "build_luc_market:year_2017"
    },
    "catalogue_note": "CAPRI's land-use-change estimation of the market outside the EU: priors and calibration-point transitions (luc_market) (not re-checked)"
   },
-  "capri_data/2017/market/luc_market_shares.csv": {
-   "description": "CAPRI's shares linking the market's land types to the UNFCCC land classes (p_shFstInSecMrk, LinkLuWithShares_, arm/define_land_params.gms l. 763-805; GRAS and TGRS as shares of FODFAL), from sim_ini_21730 (tools/build/build_luc_market.py)",
+  "capri_data/2017/market/luc_market_shares_2017.csv": {
+   "description": "CAPRI's shares linking the market's land types to the UNFCCC land classes (p_shFstInSecMrk, LinkLuWithShares_, arm/define_land_params.gms l. 763-805; GRAS and TGRS as shares of FODFAL), from sim_ini_21730 (tools/build/build_luc_market.py) The base year''s (2017): CAPREG''s one-year step at CAPRI''s base data (DATA BAS), the 2030 calibration''s priors (KNOWN_ISSUES K253).",
    "kind": "coefficients",
-   "vintage": "2030 calibration point",
+   "vintage": "2017 ex-post point",
    "domain": "market",
    "status": "live",
    "rows": 629,
    "columns": 4,
    "units": "U_ratio",
-   "read_by_model": [
-    "capri_mod/data/sim_year_inputs.py",
-    "capri_mod/market/inputs.py",
-    "capri_mod/market/luc.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_luc_market"
+    "builder": "build_luc_market:year_2017"
    },
    "catalogue_note": "CAPRI's shares linking the market's land types to the UNFCCC land classes (not re-checked)"
   },
@@ -4033,7 +3930,7 @@
    "status": "live",
    "vintage_exception": "CAPRI's 2030 catch-crop share of UAAR: the Farm-to-Fork requirement adds to the 2030 baseline",
    "rows": 250,
-   "columns": 7,
+   "columns": 8,
    "units": "U_EuPerHa",
    "read_by_model": [
     "capri_mod/data/loaders.py",
@@ -4041,7 +3938,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_cover_crops"
+    "builder": "build_cover_crops:"
    },
    "notes": [
     "biofix_t_n_ha is blank for 11 regions (ES70, IT12, MT, PT20, PT30 and Norway's six), and the model takes 0 N fixation from catch crops there. Only ES700000 has a non-negligible catch-crop share (9% of UAA). (checked 2026-10-29)"
@@ -4684,7 +4581,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_cover_crops"
+    "builder": "build_cover_crops:"
    },
    "notes": [
     "The as-given shares (share0) used by the Farm-to-Fork minimum catch-crop rule are non-zero in only 59 of 3,738 region-crop rows (Austria and a few German regions), so elsewhere that rule counts no existing winter cover. The column share is filled NUTS2 <- member state <- EU, as in CAPRI. (checked 2026-10-29)"
@@ -4805,6 +4702,39 @@
    "units": "n/a (not re-checked)",
    "catalogue_note": "How far each model OUTPUT can be trusted; queried by capri_mod/fitness.py. (not re-checked)"
   },
+  "capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/ad_option_2030.csv": {
+   "description": "CAPRI's anaerobic digestion option AD_AnCh per unit and activity (envind/ammo_tech.gms; build_ad_option.py) (tools/build/build_ad_option.py) The 2030 run's (capri_data/2017/abatement/ammonia/ad_option.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "rows": 3224,
+   "columns": 14,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_ad_option:"
+   }
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/ammonia_tech_model_2030.csv": {
+   "description": "the ammonia technologies on the model's animals: CAPRI's options, weights and the N cascade terms (build_ammonia_tech_model.py) (tools/build/build_ammonia_tech_model.py) The 2030 run's (capri_data/2017/abatement/ammonia/ammonia_tech_model.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "rows": 35369,
+   "columns": 25,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_ammonia_tech_model:"
+   }
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/ammonia_technologies_2030.csv": {
+   "description": "CAPRI's ammonia technologies p_ghgMiti per CAPRI region and activity (envind/ammo_tech.gms; build_ammonia_technologies.py) (tools/build/build_ammonia_technologies.py) The 2030 run's (capri_data/2017/abatement/ammonia/ammonia_technologies.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "rows": 33093,
+   "columns": 12,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_ammonia_technologies:"
+   }
+  },
   "capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/capri_mann_days_2030.csv": {
    "description": "CAPRI's 2030 levels, manure N and stable days per CAPRI region and activity (build_ammonia_herd_inputs.py) (tools/build/build_ammonia_herd_inputs.py)",
    "kind": "coefficients",
@@ -4813,8 +4743,235 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_ammonia_herd_inputs"
+    "builder": "build_ammonia_herd_inputs:scen.zip_gd_full.zip"
    }
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/farm_size_noneu_2030.csv": {
+   "description": "CAPRI's farm structure of the Western Balkans and Turkey's units, estimated as envind/prep_farm_size_data_for_miti.gms does (m_fsclass, m_heads_per_hold; targets the fallback_Balkan averages of Romania, Bulgaria and Croatia; CAPRI's 2030 Green Deal animals): p_Heads (heads), p_holdLSU, p_heads_per_hold by animal group and LSU size class (tools/build/build_farm_size_noneu.py) The 2030 run's (capri_data/2017/abatement/ammonia/farm_size_noneu.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "rows": 972,
+   "columns": 6,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_farm_size_noneu:"
+   }
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/farm_size_noneu_2030_sf.csv": {
+   "description": "CAPRI's average farm size p_sf of the Western Balkans and Turkey's units by LSU size class, from m_fsclass (envind/prep_farm_size_data_for_miti.gms l. 481; tools/build/build_farm_size_noneu.py) The 2030 run's (capri_data/2017/abatement/ammonia/farm_size_noneu_sf.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "rows": 162,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_farm_size_noneu:"
+   }
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/n_cascade_effects_2030.csv": {
+   "description": "the technologies' effects on the N cascade items per region and activity (envind/ghgMiti.gms; build_n_cascade.py) (tools/build/build_n_cascade.py) The 2030 run's (capri_data/2017/abatement/ammonia/n_cascade_effects.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "rows": 147175,
+   "columns": 5,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_n_cascade:"
+   }
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/n_cascade_factors_2030.csv": {
+   "description": "the N cascade factors per region and activity (build_n_cascade.py) (tools/build/build_n_cascade.py) The 2030 run's (capri_data/2017/abatement/ammonia/n_cascade_factors.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "rows": 86505,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_n_cascade:"
+   }
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/n_cascade_region_2030.csv": {
+   "description": "the regional N cascade factors (build_n_cascade.py) (tools/build/build_n_cascade.py) The 2030 run's (capri_data/2017/abatement/ammonia/n_cascade_region.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "rows": 1813,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_n_cascade:"
+   }
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/n_leaching_region_2030.csv": {
+   "description": "regional leaching fractions (build_n_leaching.py) (tools/build/build_n_leaching.py) The 2030 run's (capri_data/2017/abatement/ammonia/n_leaching_region.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "rows": 270,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_n_leaching:"
+   }
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/genetics_effects_2030.csv": {
+   "description": "CAPRI's breeding options (envind/breeding.gms) on the model's animals (tools/build/build_genetics_effects.py) The 2030 run's (capri_data/2017/abatement/mitigation/genetics_effects.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2030 reference",
+   "domain": "abatement",
+   "status": "live",
+   "rows": 1490,
+   "columns": 17,
+   "units": "U_EuPerHd, U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_genetics_effects:"
+   },
+   "catalogue_note": "Per unit of tech_param (ghgTechMYld / ghgTechFEff, CAPRI scenario settings, capri_mod/policy/endotech.py); scaled at run time. | 23 October 2026: column max_share, CAPRI's MaxShare of the breeding options with %fixGenet_eff_to_iniValues% on (0.002, breeding.gms l. 65-77, lowered to the max calibration run's level where smaller, l. 375-379), applied with the endotech setting fixGenetToIni. dsav: CAPRI's cost-saving drop between its ini and max calibration runs, EUR per model head adopting (per unit of the parameter; tools/lib/_capri_costsavings.py), netted from the PMP slope as CAPRI (K67 F2). (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/genetics_effects_members_2030.csv": {
+   "description": "CAPRI's breeding for feed efficiency genet_eff per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53's second stage): each activity's own MaxShare, manure N change (its simulation-year MANN and CRPR_EXPT), cost floor per model head (EUR 2 per place) and cost-saving drop; not the aggregate behind genetics_effects.csv (tools/build/build_genetics_effects.py) The 2030 run's (capri_data/2017/abatement/mitigation/genetics_effects_members.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2017 base / 2030 calibration",
+   "domain": "abatement",
+   "status": "live",
+   "rows": 2451,
+   "columns": 22,
+   "units": "U_1000hd, U_EuPerHd, U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_genetics_effects:"
+   },
+   "catalogue_note": "CAPRI's breeding for feed efficiency genet_eff per CAPRI activity of the model animal (register DEP-53's second stage); tools/build/build_genetics_effects.py (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/legsh_option_2030.csv": {
+   "description": "CAPRI's increased legume share in temporary grassland v_Miti(OFAR, LegSh, BioFix) per model region: othImpact BioFix, the share of other arable fodder's N need it removes, its cost per ha of OFAR and CAPRI's p_fertCostGains (envind/leg_share.gms l. 33-73, miti_data_jul15; tools/build/build_legsh_option.py) The 2030 run's (capri_data/2017/abatement/mitigation/legsh_option.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2030",
+   "domain": "abatement",
+   "status": "live",
+   "rows": 185,
+   "columns": 17,
+   "units": "U_EuPerHa, U_kgperha, U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_legsh_option:"
+   },
+   "catalogue_note": "CAPRI's LegSh per model region (envind/leg_share.gms): fixation effect, share of the N need removed, cost curve; tools/build/build_legsh_option.py (K93) (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/lownfeed_effects_2030.csv": {
+   "description": "CAPRI's low-protein feeding option LowNFeed (envind/low_n_feed.gms) on the model's animals (tools/build/build_lownfeed_effects.py) The 2030 run's (capri_data/2017/abatement/mitigation/lownfeed_effects.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2017 base / 2030 calibration",
+   "domain": "abatement",
+   "status": "live",
+   "rows": 1915,
+   "columns": 17,
+   "units": "U_EuPerHd, U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_lownfeed_effects:"
+   },
+   "catalogue_note": "CAPRI's low-nitrogen feeding per model region and animal (envind/low_n_feed.gms): protein requirement and manure N change per unit of ghgTechLowNFeed, eligible share, cost, calibration terms; tools/build/build_lownfeed_effects.py. dsav: CAPRI's cost-saving drop between its ini and max calibration runs, EUR per model head adopting (per unit of the parameter; tools/lib/_capri_costsavings.py), netted from the PMP slope as CAPRI (K67 F2). (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/lownfeed_effects_members_2030.csv": {
+   "description": "CAPRI's low-protein feeding per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53's second stage): each activity's own cut, MaxShare, protein and manure N changes and cost factor; the table lownfeed_effects.csv is their LEVL-weighted aggregate (tools/build/build_lownfeed_effects.py) The 2030 run's (capri_data/2017/abatement/mitigation/lownfeed_effects_members.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2017 base / 2030 calibration",
+   "domain": "abatement",
+   "status": "live",
+   "rows": 2603,
+   "columns": 21,
+   "units": "U_1000hd, U_EuPerHd, U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_lownfeed_effects:"
+   },
+   "catalogue_note": "CAPRI's low-protein feeding per CAPRI activity of the model animal (register DEP-53's second stage); tools/build/build_lownfeed_effects.py (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/supplement_effects_2030.csv": {
+   "description": "CAPRI's feed supplements linseed, nitrate and 3-NOP (envind/line_nitr.gms) on the model's animals, on CAPRI's 2030 requirements per activity (sim_ini_21730 p_animReq; tools/build/build_supplement_effects.py) The 2030 run's (capri_data/2017/abatement/mitigation/supplement_effects.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2017 base / 2030 calibration",
+   "domain": "abatement",
+   "status": "live",
+   "rows": 2363,
+   "columns": 21,
+   "units": "U_EuPerHd, U_kgperhd, U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_supplement_effects:"
+   },
+   "catalogue_note": "CAPRI's feed supplements linseed (LINE_Tot) and nitrate (Nitr_Tot) per model region and cattle animal (envind/line_nitr.gms, ghgTechLineNitr a switch): requirement changes, eligible share, cost, CH4ENT change, calibration terms; tools/build/build_supplement_effects.py. dsav: CAPRI's cost-saving drop between its ini and max calibration runs, EUR per model head adopting (per unit of the parameter; tools/lib/_capri_costsavings.py), netted from the PMP slope as CAPRI (K67 F2).; 3-NOP rows (3NOP_Tot) since 29 October 2026 (K93) (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/supplement_effects_members_2030.csv": {
+   "description": "CAPRI's feed supplements per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53): each activity's own MaxShare, effects, cost and intake; the table supplement_effects.csv is their LEVL x MaxShare weighted aggregate (tools/build/build_supplement_effects.py) The 2030 run's (capri_data/2017/abatement/mitigation/supplement_effects_members.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2017 base / 2030 calibration",
+   "domain": "abatement",
+   "status": "live",
+   "rows": 5130,
+   "columns": 25,
+   "units": "U_1000hd, U_EuPerHd, U_kgperhd, U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_supplement_effects:"
+   },
+   "catalogue_note": "CAPRI's feed supplements per CAPRI activity of the model animal (register DEP-53); tools/build/build_supplement_effects.py (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/supplement_fat_2030.csv": {
+   "description": "The fat of the feed bulks per model region and cattle animal with linseed, the data of CAPRI's ration fat limit SupplementPerc_ (supply_model.gms l. 608-633): ether extract (envind/digestibility.gms), dry-matter content and p_emisFeed TotFAT (envind/line_nitr.gms l. 175-176; tools/build/build_supplement_fat.py) The 2030 run's (capri_data/2017/abatement/mitigation/supplement_fat.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2017 base",
+   "domain": "abatement",
+   "status": "live",
+   "rows": 9966,
+   "columns": 6,
+   "units": "U_percent, U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_supplement_fat:"
+   },
+   "catalogue_note": "The feed bulks' fat per model region and cattle animal with linseed (envind/digestibility.gms, envind/line_nitr.gms TotFAT), the data of CAPRI's ration fat limit SupplementPerc_; tools/build/build_supplement_fat.py (K93) (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/tillage_options_2030.csv": {
+   "description": "CAPRI's conservation and no tillage options v_Miti(cropMiti, ConsTill|NoTill, N2OSYN) per model region: the tillage area, the initial share (SAPM survey), costParLin, costsaving0 from CAPRI's ini run, the calibrated cost curve (case 1-4) and the effects on the N2O of mineral N, the leaching of soil and manure N and erosion (envind/tillage.gms l. 314-849; tools/build/build_tillage_options.py) The 2030 run's (capri_data/2017/abatement/mitigation/tillage_options.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2030",
+   "domain": "abatement",
+   "status": "live",
+   "rows": 452,
+   "columns": 21,
+   "units": "U_1000ha, U_EuPerHa, U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_tillage_options:"
+   },
+   "catalogue_note": "CAPRI's ConsTill and NoTill per model region (envind/tillage.gms): initial shares, cost curve and effects; tools/build/build_tillage_options.py (K93) (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/trends_milk_yield_2030.csv": {
+   "description": "CAPRI's 2030 milk yields of its trend projection per CAPRI region and dairy activity (tools/build/build_mitigation_inputs.py). The 2030 run's (capri_data/2017/abatement/mitigation/trends_milk_yield_1730.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "reference",
+   "rows": 552,
+   "columns": 3,
+   "units": "U_kgperhd",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_mitigation_inputs:$EXPORTS"
+   }
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/winter_cover_option_2030.csv": {
+   "description": "CAPRI's winter cover option v_Miti(CATC, WinterCov, CO2SEQ) and its calibrated cost curve (cover_crops.gms l. 550-700; tools/build/build_winter_cover_option.py) The 2030 run's (capri_data/2017/abatement/mitigation/winter_cover_option.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2030",
+   "domain": "abatement",
+   "status": "live",
+   "rows": 250,
+   "columns": 11,
+   "units": "U_1000ha, U_EuPerHa, U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_winter_cover_option:"
+   },
+   "catalogue_note": "tools/build/build_winter_cover_option.py (not re-checked)"
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/capri_crop_fertned_parts_2030.csv": {
    "description": "fert/fertned.gms's arguments per region, crop and nutrient in CAPRI's 2030 simulation data (sim_ini_21730's DATA at \"Y\", fertpar.gms, def_gascoeff.gms), with which the model reruns fertned at its current yields (capri_mod/supply/equations/fertned.py fertned_at_yields: the need, removal and fixation, DATA(crop, FNUT), and the deliveries MANN; KNOWN_ISSUES K189). (tools/build/build_capri_crop_n_coefs.py)",
@@ -4986,6 +5143,20 @@
     "builder": "build_n_deposition_substitution:"
    },
    "catalogue_note": "Manure-N availability and mineral-N efficiency per region (CAPRI fertiliser allocation): manure displaces mineral fertiliser at availability/efficiency; need_at_floor_share: share of crop need at CAPRI's minimum-mineral floor (fert/fertpar.gms p_minShareMinFert: 0.4 arable, 0.5 vegetables/permanent, 0.3 maize, 0.2 silage maize, 0.05 grass, 0 pulses), EU median where unmatched (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/histosol_2030.csv": {
+   "description": "CAPRI's histosols (drained organic soils) per model region: emission factors and the fallowing option. (tools/build/build_histosol.py) The 2030 run's (capri_data/2017/environment/histosol.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 250,
+   "columns": 24,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_histosol:"
+   }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/leaching_row_share_nman_2030.csv": {
    "description": "CAPRI's p_share_NMAN at \"Y\" (envind/gases.gms l. 48-52): per regional unit and crop, its manure N per ha over the unit's manure N, the term of GWPN2OLEA_ (supply/supply_model.gms l. 3819-3866) in the regional NLP (tools/build/build_leaching_row_2030.py, from sim_ini_21730's DATA on the raw set)",
@@ -5232,6 +5403,20 @@
    "origin": {
     "nature": "capri",
     "builder": "build_manure_losses:"
+   }
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_n2o_tech_2030.csv": {
+   "description": "CAPRI's manure N2O by source, per model region and animal, and the ammonia technologies' N2O effects. (tools/build/build_manure_n2o.py) The 2030 run's (capri_data/2017/environment/manure_n2o_tech.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "environment",
+   "status": "live",
+   "rows": 8197,
+   "columns": 5,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_manure_n2o:"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_n_shares_2030.csv": {
@@ -5955,6 +6140,51 @@
     "builder": "build_gl_demand:"
    },
    "catalogue_note": "income per head, inhabitants and the reproduction check of each behavioural region (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/market/luc_market_classes_2030.csv": {
+   "description": "CAPRI's initial land per UNFCCC land class of the market's land-use-change estimation (p_lucPriorMrk initialLandUse, the 2025 baseline file's land) and the region's inland waters (DATA INLW LEVL CUR), from sim_ini_21730 (tools/build/build_luc_market.py) The 2030 run's (capri_data/2017/market/luc_market_classes.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "reference",
+   "vintage": "2030 calibration point",
+   "domain": "market",
+   "status": "live",
+   "rows": 270,
+   "columns": 4,
+   "units": "U_1000ha",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_luc_market:"
+   },
+   "catalogue_note": "CAPRI's initial land per UNFCCC class (the 2025 land) of the market's land-use-change estimation (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/market/luc_market_priors_2030.csv": {
+   "description": "CAPRI's land-use-change estimation of the market outside the EU (luc_market): per non-EU market region with the land block and transition (lucpos, from one UNFCCC land class to another), the annual factor (2030 minus the initial land-use year 2025 off the diagonal, 1 on it; arm/prep_market.gms l. 178), the gamma prior (p_lucPriorMrk alpha, beta, lower, upper) and CAPRI's transition at its 2030 calibration point (DATA LEVL CAL), from sim_ini_21730 (tools/build/build_luc_market.py) The 2030 run's (capri_data/2017/market/luc_market_priors.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "calibrated",
+   "vintage": "2030 calibration point",
+   "domain": "market",
+   "status": "live",
+   "rows": 1620,
+   "columns": 10,
+   "units": "U_1000ha, U_1unit, U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_luc_market:"
+   },
+   "catalogue_note": "CAPRI's land-use-change estimation of the market outside the EU: priors and calibration-point transitions (luc_market) (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/market/luc_market_shares_2030.csv": {
+   "description": "CAPRI's shares linking the market's land types to the UNFCCC land classes (p_shFstInSecMrk, LinkLuWithShares_, arm/define_land_params.gms l. 763-805; GRAS and TGRS as shares of FODFAL), from sim_ini_21730 (tools/build/build_luc_market.py) The 2030 run's (capri_data/2017/market/luc_market_shares.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2030 calibration point",
+   "domain": "market",
+   "status": "live",
+   "rows": 629,
+   "columns": 4,
+   "units": "U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_luc_market:"
+   },
+   "catalogue_note": "CAPRI's shares linking the market's land types to the UNFCCC land classes (not re-checked)"
   },
   "capri_data/baselines/capri_greendeal_ref/1730/market/market_prod_grof_2030.csv": {
    "description": "CAPRI's marketed over gross production at the 2030 calibration point per country with supply models and market product (grofNEprod; arm/simu_calibration_to_supply.gms l. 219-247; tools/build/build_market_prod_grof_2030.py)",
@@ -12841,9 +13071,24 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_ammonia_cost_curves"
+    "builder": "build_ammonia_cost_curves:"
    },
    "catalogue_note": "a builder intermediate (not re-checked)"
+  },
+  "capri_data/sources/intermediate/ammonia/ammonia_cost_curves_2017.parquet": {
+   "description": "CAPRI's ammonia abatement cost curves per region, activity, manure system and technology (ammo_tech.gms on the farm-size classes: alpha, beta, the lower bound, the number of size classes and the heads they cover), the intermediate tools/build/build_ammonia_cost_curves.py writes for build_ammonia_technologies.py (in capri_data/2017/abatement/ammonia until 8 November 2026). The base year's (2017): on CAPREG's 2017 MANN and DAYS and the non-EU farm structure of 2017 (build_ammonia_cost_curves.py --year 2017; KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "abatement",
+   "status": "source",
+   "rows": 11130,
+   "columns": 9,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_ammonia_cost_curves:year_2017"
+   },
+   "catalogue_note": "a builder intermediate (the base year's, K253) (not re-checked)"
   },
   "capri_data/sources/intermediate/ammonia/ammonia_technology_effects.parquet": {
    "description": "CAPRI's emission reduction per region, activity, ammonia technology and item (p_reducEm* and p_ghgMiti entries), the intermediate tools/build/build_ammonia_technologies.py writes for build_n_cascade.py, build_ammonia_tech_model.py and build_manure_n2o.py (in capri_data/2017/abatement/ammonia until 8 November 2026).",
@@ -12856,9 +13101,24 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_ammonia_technologies"
+    "builder": "build_ammonia_technologies:"
    },
    "catalogue_note": "a builder intermediate (not re-checked)"
+  },
+  "capri_data/sources/intermediate/ammonia/ammonia_technology_effects_2017.parquet": {
+   "description": "CAPRI's emission reduction per region, activity, ammonia technology and item (p_reducEm* and p_ghgMiti entries), the intermediate tools/build/build_ammonia_technologies.py writes for build_n_cascade.py, build_ammonia_tech_model.py and build_manure_n2o.py (in capri_data/2017/abatement/ammonia until 8 November 2026). The base year's (2017): for CAPREG's 2017 animals (build_ammonia_technologies.py --year 2017; KNOWN_ISSUES K253).",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "abatement",
+   "status": "source",
+   "rows": 91387,
+   "columns": 5,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_ammonia_technologies:year_2017"
+   },
+   "catalogue_note": "a builder intermediate (the base year's, K253) (not re-checked)"
   },
   "capri_data/sources/intermediate/baseline_pmp/estnlp_vb.parquet": {
    "description": "CAPRI's econometric estimate VB.L(region, group1, group2) from dat/estnlp/results.gdx (around 2004), the crop-group terms CAPRI derives its PMP terms from; kept for the record and for checks (tools/build/build_pmp_2030.py).",
@@ -13313,7 +13573,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_lownfeed_effects"
+    "builder": "build_lownfeed_effects:"
    }
   },
   "capri_data/sources/intermediate/estnlp/pela_own_price.parquet": {
@@ -13338,7 +13598,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_fert_side_effects"
+    "builder": "build_fert_side_effects:"
    },
    "catalogue_note": "extract of CAPRI's raw file written and read back by tools/build/build_fert_side_effects.py, kept so its input can be rebuilt without the raw file (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },
@@ -14148,6 +14408,20 @@
    },
    "catalogue_note": "extract of CAPREG's 2017 animal LEVL and MANN kept by tools/build/build_manure_losses.py --year 2017 --download (KNOWN_ISSUES K252) (not re-checked)"
   },
+  "capri_data/sources/raw/capri/results/capreg/capreg_y_2017.parquet": {
+   "description": "CAPREG's 2017 results (the raw set's res_17<CC>/DATA2 at Y, CAPRI's base data) that the base year's builders of KNOWN_ISSUES K253 read: the animals' LEVL, MANN, DAYS, COMI, YILD and HERD, every LEVL (the crops, UAAR), the unit values UVAG and the N balance's LEACHI and SURSOI (NITF column), on CAPRI's regional units and member states (tools/lib/_year_io.capreg_y)",
+   "kind": "base",
+   "vintage": "2017",
+   "domain": "abatement",
+   "status": "source",
+   "rows": 85670,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "source-extract"
+   },
+   "catalogue_note": "extract of CAPREG's 2017 results (res_17<CC>/DATA2 of the raw set) for the base year's option and N cascade builders (tools/lib/_year_io.capreg_y; K253) (not re-checked)"
+  },
   "capri_data/sources/raw/capri/results/capreg/carbon_balance_2017.parquet": {
    "description": "CAPREG's DATA2(region, item, row, \"Y\") of res_17<CC>.gdx: the residues', grazing animals' and applied manure's carbon (CARB, 1000 t C) and the UAA (LEVL, 1000 ha), the base of reports/calc_cbalance.gms l. 215-234; written and read back by tools/build/build_carbon_balance.py",
    "kind": "reference",
@@ -14807,7 +15081,7 @@
    "units": "U_kgperha, U_ratio",
    "origin": {
     "nature": "capri",
-    "builder": "build_npk_balance_2030:year_2017"
+    "builder": "build_legsh_option:, build_legsh_option:year_2017, build_npk_balance_2030:year_2017"
    },
    "catalogue_note": "extract of CAPRI's sim_ini_21730.gdx v_cropNutNeedMultFact and v_cropNutNeedAddFact (the reference export) written and read back by tools/build/build_npk_balance_2030.py, kept so its input can be rebuilt without the reference export (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },

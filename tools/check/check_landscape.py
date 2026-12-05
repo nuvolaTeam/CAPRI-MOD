@@ -101,7 +101,8 @@ def main() -> int:
             run = run.mul(1 - fr, axis=0)
             # the cumulative reductions (the strips carry no leaching effect: 0)
             a0 = np.maximum(0.1, ini.sum(axis=1) + barea / 2)
-            tl = pd.read_csv(miti / "tillage_options.csv", float_precision="round_trip")
+            tl = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"
+                             / "tillage_options_2030.csv", float_precision="round_trip")      # CAPRI's 2030 run (K253)
             tsl = (tl["max_share"] * tl["no3slea"]).groupby(tl["region"]).sum().reindex(regs).fillna(0.0)
             tml = (tl["max_share"] * tl["no3mlea"]).groupby(tl["region"]).sum().reindex(regs).fillna(0.0)
             bc = pd.read_csv(miti / "biochar_option.csv", float_precision="round_trip").set_index("region")

@@ -143,7 +143,8 @@ def main(check: bool = False):
         buff[x.region][(x.technology, x.target)] = {"ini_share": float(x.ini_share), "max_share": float(x.max_share),
                                                      "cropyld": float(x.cropyld), "no3srun": float(x.no3srun),
                                                      "no3mrun": float(x.no3mrun)}
-    tt = pd.read_csv(MITI / "tillage_options.csv", float_precision="round_trip")
+    tt = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"
+                     / "tillage_options_2030.csv", float_precision="round_trip")      # the 2030 run's (K253)
     till = defaultdict(dict)
     for x in tt.itertuples(index=False):
         till[x.region][x.technology] = {"max_share": float(x.max_share), "no3slea": float(x.no3slea),

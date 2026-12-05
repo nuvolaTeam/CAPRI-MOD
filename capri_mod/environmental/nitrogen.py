@@ -815,7 +815,8 @@ class NitrogenBlock:
         if v is None:
             return 0.0, 0.0
         t = _inputs.current().cached(
-            "legsh_option", lambda inp: inp.csv("legsh_option.csv", "abatement/mitigation").set_index("region"))
+            "legsh_option", lambda inp: inp.csv(_sim_name("legsh_option_{SIMY}.csv"),   # the run's year (K253)
+                                                "abatement/mitigation").set_index("region"))
         if region not in t.index:
             return 0.0, 0.0
         return float(v), float(t.at[region, "othimpact_biofix"])
@@ -828,7 +829,7 @@ class NitrogenBlock:
         if not sh:
             return None
         t = _inputs.current().cached(
-            "tillage_options", lambda inp: inp.csv("tillage_options.csv", "abatement/mitigation"))
+            "tillage_options", lambda inp: inp.csv(_sim_name("tillage_options_{SIMY}.csv"), "abatement/mitigation"))
         rows = t[t["region"] == region]
         out = {"n2o": [0.0, 0.0], "slea": [0.0, 0.0], "mlea": [0.0, 0.0]}
         _tn, _tb = getattr(supply_result, "till_n2o_terms", None) or (True, True)   # (current, base), DEP-52

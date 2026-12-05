@@ -19,14 +19,20 @@ so the cost per ha of UAAR, costParLin m + pmpParLin m + 1/2 pmpParSqr m^2, has 
 Subs1 at MaxShare (the subsidies that would make those shares optimal without other benefits). premCapMitTech is off in
 CAPRI's Green Deal settings (refpol_endotech_all_sup.gms l. 76), so no RDP premiums enter.
 
-Sources: capri_data/2017/supply/cover_crops.csv (catc_share_2030, catc_cost_eur_ha = CATC TOIN; tools/
+Sources: capri_data/2017/supply/cover_crops.csv (catc_share_2030, catc_cost_eur_ha_2030 = CATC TOIN; tools/
 build_cover_crops.py), capri_data/2017/supply/winter_cover_share.csv (filled shares by model crop), CAPRI's 2030 crop
 levels (capri_data/validation/greendeal_2030/capri_marginal_terms_ref_2030.csv, LEVL, as build_cover_crops.py).
 
-Output: capri_data/2017/abatement/mitigation/winter_cover_option.csv
+Output: winter_cover_option_<year>.csv in the year's folder (capri_data/2017/abatement/mitigation/winter_cover_option.csv
+until 5 December 2026)
     region, capri_region, uaar_kha, ini_share, max_share, cost_lin_eur_ha, subs0, subs1, pmp_sqr, pmp_lin, case
 
-    python tools/build/build_winter_cover_option.py
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, to capri_data/baselines/capri_greendeal_ref/1730/
+abatement/mitigation/winter_cover_option_2030.csv; 2017, the base year: the initial share catc_share_2017 (CAPRI's eps
+at "BAS", 0), the cost catc_cost_eur_ha_2017 and CAPREG's 2017 levels (UAAR, the crops; tools/lib/_year_io.
+capri_levels), to capri_data/2017/abatement/mitigation/winter_cover_option_2017.csv.
+
+    python tools/build/build_winter_cover_option.py [--year 2030 | 2017]
 """
 from __future__ import annotations
 
@@ -39,7 +45,6 @@ import pandas as pd
 import functools as _ft
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "capri_data" / "2017" / "abatement" / "mitigation" / "winter_cover_option.csv"
 
 
 def _load(path):
@@ -48,12 +53,13 @@ def _load(path):
     return mod
 
 
-def main():
+def main(year=2030):
+    import sys as _sys_y
+    _sys_y.path.insert(0, str(ROOT / "tools" / "lib"))
+    from _year_io import capri_levels, ypath
+    OUT = ypath("abatement/mitigation/winter_cover_option_{SIMY}.csv", year)
     cc = _load(ROOT / "tools" / "build" / "build_cover_crops.py")
-    terms = _read_csv(ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_marginal_terms_ref_2030.csv",
-                        header=None, names=["region", "act", "item", "value"], dtype=str)
-    terms["value"] = pd.to_numeric(terms["value"], errors="coerce")
-    lev = terms[terms["item"] == "LEVL"].pivot_table(index="region", columns="act", values="value")
+    lev = capri_levels(year)
     wcs0 = cc.read_wcs(cc.WCS)
     base = _load(ROOT / "tools" / "build" / "build_capri_base.py")
     crop_map = dict(base.CROP_MAP)
@@ -79,9 +85,10 @@ def main():
             if x in lev.columns and pd.notna(lev.at[src, x]) and float(lev.at[src, x]) > 0:
                 pot += (1.0 - share_filled(src, x)) * float(lev.at[src, x])
         mx = min(1.0, pot / uaar)
-        ini = float(r.catc_share_2030) if pd.notna(r.catc_share_2030) else 0.0
+        sh, co = getattr(r, f"catc_share_{year}"), getattr(r, f"catc_cost_eur_ha_{year}")
+        ini = float(sh) if pd.notna(sh) else 0.0
         mx = max(mx, ini)
-        k1 = float(r.catc_cost_eur_ha) if pd.notna(r.catc_cost_eur_ha) else float("nan")
+        k1 = float(co) if pd.notna(co) else float("nan")
         if not (k1 == k1) or k1 <= 0 or mx - ini <= 1e-9:
             # no cost curve (no cost data, or no room above the initial share): the option is not offered
             rows.append(dict(region=r.region, capri_region=src, uaar_kha=uaar, ini_share=ini, max_share=mx,
@@ -107,4 +114,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    main(ap.parse_args().year)

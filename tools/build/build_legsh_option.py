@@ -39,11 +39,20 @@ capri_data/baselines/capri_greendeal_ref/1730/environment/npk_region_2030.csv,
 capri_data/sources/intermediate/technology/techn_fact_2030.parquet, and DEFR's inputs (build_pesticide_calibration_2030
 defr()).
 
-Output: capri_data/2017/abatement/mitigation/legsh_option.csv
+Output: legsh_option_<year>.csv in the year's folder (capri_data/2017/abatement/mitigation/legsh_option.csv until
+5 December 2026)
     region, ms, fleg_share, nfix_rate_gras, biofix_ofar, othimpact_biofix, data_nitf_ofar, mult_fact_nitf,
     add_fact_nitf, need_share, cost_lin_eur_ha, pmp_lin, pmp_sqr, subs0, subs1, max_share, fert_cost_gains
 
-    python tools/build/build_legsh_option.py [--check]
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, to capri_data/baselines/capri_greendeal_ref/1730/
+abatement/mitigation/legsh_option_2030.csv; 2017, the base year, CAPRI's ex-post data: capri_crop_n_coefs_2017.csv,
+crop_nut_need_mult_fact_2017.csv and npk_region_2017.csv (CAPREG's 2017 data, K252), v_cropNutNeedAddFact at "BAS"
+(priFertDist's p_CropNutNeedAddFact, the kept extract capri_data/sources/raw/capri/results/fert/npk_bas.parquet), no
+technology factor (CAPRI's p_technFact at the base year: none; for OFAR at T none at 2030 either), CAPRI's inflation
+p_infl ** 0 (1); DEFR CAPRI's constant (defr(); CAPREG's fert_out DEFR the same within 1e-8), to
+capri_data/2017/abatement/mitigation/legsh_option_2017.csv.
+
+    python tools/build/build_legsh_option.py [--check] [--year 2030 | 2017]
 """
 from __future__ import annotations
 
@@ -68,13 +77,10 @@ from capri_mod.supply.equations.leg_share import (                     # noqa: E
 MITI = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "scen" / "ghgtech" / "miti_data_jul15_p_ghgMiti.parquet"
 MAP = REFERENCE / "sets" / "simini_21730" / "mitiTech_map.csv"
 SIMINI = REFERENCE / "simini" / "simini_21730"
-CROPN = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "capri_crop_n_coefs_2030.csv"
-MULT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "crop_nut_need_mult_fact_2030.csv"
-NPK = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "npk_region_2030.csv"
 TECHF = ROOT / "capri_data" / "sources" / "intermediate" / "technology" / "techn_fact_2030.parquet"
 UNITS = ROOT / "capri_data" / "codes" / "regional_units.csv"
-OUT = ROOT / "capri_data" / "2017" / "abatement" / "mitigation" / "legsh_option.csv"
 SIM, BAS = 2030, 2017
+NPK_BAS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "fert" / "npk_bas.parquet"
 
 
 def _addfact() -> dict:
@@ -83,7 +89,18 @@ def _addfact() -> dict:
         return {r["d0"].upper(): float(r["level"]) for r in csv.DictReader(fh) if r["d1"].upper() == "NITF"}
 
 
-def main(check: bool = False):
+def _addfact_bas() -> dict:
+    """v_cropNutNeedAddFact(r, NITF) at the base year: priFertDist's p_CropNutNeedAddFact at "BAS" (npk_bas.parquet)."""
+    b = pd.read_parquet(NPK_BAS)
+    b = b[(b["item"] == "add") & (b["col"] == "NITF")]
+    return {str(r).upper(): float(v) for r, v in zip(b["region"], b["value"])}
+
+
+def main(check: bool = False, year: int = SIM):
+    from _year_io import ypath
+    OUT = ypath("abatement/mitigation/legsh_option_{SIMY}.csv", year)
+    CROPN_, MULT_, NPK_ = (ypath(f"environment/{n}_{{SIMY}}.csv", year)
+                           for n in ("capri_crop_n_coefs", "crop_nut_need_mult_fact", "npk_region"))
     T = capri_tables(SOURCES / "gams")
     _, fleg = simini(SIMINI / "DATA.csv.gz")
     m = pd.read_csv(MAP)
@@ -92,17 +109,19 @@ def main(check: bool = False):
     miti = miti[miti["technology"].str.upper() == "LEGSH"]
     par = {(str(r).upper(), str(i)): float(v) for r, i, v in zip(miti["region"], miti["info"], miti["value"])}
     p_infl = float(pd.read_csv(SIMINI / "p_infl.csv.gz", float_precision="round_trip")["value"].iloc[0])
-    infl = p_infl ** (SIM - BAS) / deflator(SIM)
-    cn = pd.read_csv(CROPN, float_precision="round_trip")
+    infl = p_infl ** (int(year) - BAS) / deflator(int(year))
+    cn = pd.read_csv(CROPN_, float_precision="round_trip")
     cn = cn[cn["crop"] == "OFAR"].set_index("capri_region")
-    kap = pd.read_csv(MULT, float_precision="round_trip").set_index("capri_region")["x"]
-    add = _addfact()
+    kap = pd.read_csv(MULT_, float_precision="round_trip").set_index("capri_region")["x"]
+    add = _addfact() if int(year) == SIM else _addfact_bas()
     DEFR, spread = defr()
     assert spread < 1e-6, spread
-    npk = pd.read_csv(NPK, float_precision="round_trip")
+    npk = pd.read_csv(NPK_, float_precision="round_trip")
     npk = npk[(npk["nutrient"] == "N") & (npk["level"] == "ru")].set_index("capri_region")
     tf = pd.read_parquet(TECHF)
     tf = tf[(tf["activity"] == "OFAR") & (tf["tech"] == "T")]
+    if int(year) != SIM:
+        tf = tf.iloc[0:0]                                            # no technology factor at the base year
     TF = {(r, w): float(x) for r, w, x in zip(tf["region"], tf["row"], tf["value"])}
     units = pd.read_csv(UNITS).set_index("region")["capri_ms"]
     bf_fleg, bf_grae = T["rall"].get("FLEG", 0.0), T["rall"].get("GRAE", 0.0)
@@ -154,4 +173,6 @@ def main(check: bool = False):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
-    main(ap.parse_args().check)
+    ap.add_argument("--year", type=int, default=SIM, choices=(SIM, BAS))
+    _a = ap.parse_args()
+    main(_a.check, _a.year)

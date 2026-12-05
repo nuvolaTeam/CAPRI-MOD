@@ -5,15 +5,15 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-M = ROOT / "capri_data" / "2017" / "abatement" / "mitigation"
+M = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"   # the 2030 run's (K253)
 
 
 def test_lownfeed_members_give_the_table():
     """The members' values, weighted by CAPRI's 2030 levels (the table's aggregation over the activities with the
     option, envind/low_n_feed.gms per MAACT), are the model animal's in lownfeed_effects.csv; every row of the table
     has its members; each member is one of the model animal's CAPRI activities."""
-    t = pd.read_csv(M / "lownfeed_effects.csv", float_precision="round_trip").set_index(["region", "animal", "option"])
-    m = pd.read_csv(M / "lownfeed_effects_members.csv", float_precision="round_trip")
+    t = pd.read_csv(M / "lownfeed_effects_2030.csv", float_precision="round_trip").set_index(["region", "animal", "option"])
+    m = pd.read_csv(M / "lownfeed_effects_members_2030.csv", float_precision="round_trip")
     acts = {"DCOW": {"DCOL", "DCOH"}, "BULF": {"BULL", "BULH"}, "HFRS": {"HEIL", "HEIH", "HEIR"},
             "CALV": {"CAMF", "CAFF", "CAMR", "CAFR"}, "SCOW": {"SCOW"}, "PIGF": {"PIGF"}, "SOWS": {"SOWS"},
             "POUF": {"POUF"}, "HENS": {"HENS"}, "SHGM": {"SHGM"}, "SHGF": {"SHGF"}}

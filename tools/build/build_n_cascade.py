@@ -28,8 +28,18 @@ CAPRI's own fixes of rLFrest (ammo.gms l. 310-316): BL400000 and DEE30000 (-> DE
 the mean of ES110000 and ES130000. Regions without rLFrest (as in CAPRI: ES700000, PT200000, PT300000) get no runoff
 from the surface and no leaching. Norway: CAPRI reads mirror files absent here; not built (REGISTERED).
 
-Output: capri_data/2017/abatement/ammonia/n_cascade_factors.csv (region, activity, factor, value) and
-n_cascade_region.csv (region, factor, value).
+Output: n_cascade_factors_<year>.csv (region, activity, factor, value), n_cascade_region_<year>.csv (region, factor,
+value) and n_cascade_effects_<year>.csv (region, activity, technology, item, value) in the year's folder
+(capri_data/2017/abatement/ammonia/n_cascade_*.csv until 5 December 2026).
+
+The year (--year, KNOWN_ISSUES K253): the factors do not depend on it, the animals they are written for do: CAPRI's
+regions and activities with a level (data(rs, maact, "LEVL", "Y")), those of CAPRI's 2030 reference at 2030
+(capri_mann_days_2030.csv; capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia), CAPREG's 2017 ones at the
+base year (capri_mann_days_2017.csv; capri_data/2017/abatement/ammonia), with the options' effects of the year
+(build_ammonia_technologies.py --year). Eight pairs have a level at 2017 and none at 2030 (AT320000's hens, Finland's
+CAMF, FI200000's and NO070000's POUF).
+
+    python tools/build/build_n_cascade.py [--year 2030 | 2017]
 """
 from __future__ import annotations
 
@@ -83,7 +93,7 @@ TECH_STOR = {"ManStorCon": ("concrStor", "normal"), "LowEmHous": ("concrStor", "
 GAS_ITEMS = [f"{g}{s}" for s in ("HOU", "STO", "APP") for g in ("NH3", "NOX", "N2O", "N2")]
 
 
-def _effects(pairs, _unused, rows_a, frs):
+def _effects(pairs, _unused, rows_a, frs, year=2030):
     """The options' othImpact on the cascade (envind/ammo_tech.gms l. 2208-2345) per CAPRI region and activity:
     the gases at housing, storage and application (ammonia_technology_effects.parquet, CAPRI's p_reducEm* and
     p_reducControlStrategies weighted by liquid share and applicability), the combinations (AirPurCov* = AirPur +
@@ -100,8 +110,10 @@ def _effects(pairs, _unused, rows_a, frs):
     import sys as _sys_sio
     _sys_sio.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))
     from _sources_io import read_source, write_source
+    _eff = ("ammonia_technology_effects.parquet" if int(year) == 2030
+            else f"ammonia_technology_effects_{int(year)}.parquet")    # build_ammonia_technologies.effects_path
     for r in read_source(Path(__file__).resolve().parents[2] / "capri_data" / "sources" / "intermediate" / "ammonia"
-                         / "ammonia_technology_effects.parquet").itertuples():
+                         / _eff).itertuples():
         E[(r.region, r.activity)][(r.technology, r.item)] = float(r.reduction)
     LIT = defaultdict(dict)
     for r in _read_csv(D / "p_litRevAmmoTechsAdd.csv").itertuples():
@@ -156,7 +168,8 @@ def _effects(pairs, _unused, rows_a, frs):
     return out
 
 
-def build():
+def build(year=2030):
+    from _year_io import mann_days, ypath
     rc = _tab("RCEmissions", ("region", "animal_mitt", "item"))
     fg = _tab("FracEmGrazing", ("region", "animal_mitt", "item"), upper="item")
     fh = _tab("FracEmHouse", ("region", "animal_mitt", "gas"), upper="gas")
@@ -175,7 +188,7 @@ def build():
     for it in ("LFsurface", "LFsoil", "LFNmin"):
         if it not in rlf.get("ES120000", {}) and it in rlf.get("ES110000", {}) and it in rlf.get("ES130000", {}):
             rlf["ES120000"][it] = 0.5 * (rlf["ES110000"][it] + rlf["ES130000"][it])
-    md = _read_csv(D.parents[2] / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
+    md = _read_csv(mann_days(year))
     pairs = sorted({(r.region, r.activity) for r in md.itertuples() if r.item == "LEVL" and r.activity in MITT})
 
     rows_a, rows_r = [], []
@@ -227,7 +240,7 @@ def build():
                 out[f"netf_{g}"] = sum(share[ft] * ef.get((ms, g, ft), 0.0) for ft in share)
         for k, v in out.items():
             rows_r.append([reg, k, v])
-    rows_e = _effects(pairs, {(r[0], r[1]): None for r in rows_a}, rows_a, frs)
+    rows_e = _effects(pairs, {(r[0], r[1]): None for r in rows_a}, rows_a, frs, year)
     for reg in regions:
         ms = _national_code(reg)
         share = {ft: nn.get((ms, ft, SCEN_YEAR)) for ft in ("Ureum", "Other")}
@@ -236,15 +249,15 @@ def build():
             # the urea share
             rows_r.append([reg, "urea_eff", ef[(ms, "NH3", "Ureum")] - ef.get((ms, "NH3", "Other"), 0.0)])
             rows_r.append([reg, "urea_max", share["Ureum"] or 0.0])
-    with open(D / "n_cascade_effects.csv", "w", newline="") as fh_:
+    with open(ypath("abatement/ammonia/n_cascade_effects_{SIMY}.csv", year), "w", newline="") as fh_:
         w = csv.writer(fh_)
         w.writerow(["region", "activity", "technology", "item", "value"])
         w.writerows(rows_e)
-    with open(D / "n_cascade_factors.csv", "w", newline="") as fh_:
+    with open(ypath("abatement/ammonia/n_cascade_factors_{SIMY}.csv", year), "w", newline="") as fh_:
         w = csv.writer(fh_)
         w.writerow(["region", "activity", "factor", "value"])
         w.writerows(rows_a)
-    with open(D / "n_cascade_region.csv", "w", newline="") as fh_:
+    with open(ypath("abatement/ammonia/n_cascade_region_{SIMY}.csv", year), "w", newline="") as fh_:
         w = csv.writer(fh_)
         w.writerow(["region", "factor", "value"])
         w.writerows(rows_r)
@@ -252,7 +265,10 @@ def build():
 
 
 if __name__ == "__main__":
-    a, r = build()
+    import argparse as _ap
+    _p = _ap.ArgumentParser()
+    _p.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    a, r = build(_p.parse_args().year)
     print(len(a), "activity factors,", len(r), "regional factors,", len({x[0] for x in r}), "regions")
     miss = sorted({x[0] for x in a} - {x[0] for x in r if x[1] == "run_surf"})
     print("regions without run_surf:", miss)

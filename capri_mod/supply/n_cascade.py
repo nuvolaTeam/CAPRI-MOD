@@ -29,14 +29,16 @@ def load(data_dir=None):
     {region: {factor: v}}, effects {(region, act): {(tech, item): v}}), CAPRI regions (8 characters)."""
     from capri_mod.supply.inputs import SupplyInputs, current
     inp = SupplyInputs(data_dir, current().base_year) if data_dir else current()
-    key = str(inp.path("", "abatement/ammonia"))
+    from capri_mod.data.inputs import sim_name as _sim_name
+    # the run's year's files (K253: the factors for the year's animals; the base year's in capri_data/2017)
+    key = str(inp.path(_sim_name("n_cascade_factors_{SIMY}.csv"), "abatement/ammonia"))
     if key not in _DATA:
         F, G, E = {}, {}, {}
-        for r in inp.rows("n_cascade_factors.csv", "abatement/ammonia"):
+        for r in inp.rows(_sim_name("n_cascade_factors_{SIMY}.csv"), "abatement/ammonia"):
             F.setdefault((r["region"], r["activity"]), {})[r["factor"]] = float(r["value"])
-        for r in inp.rows("n_cascade_region.csv", "abatement/ammonia"):
+        for r in inp.rows(_sim_name("n_cascade_region_{SIMY}.csv"), "abatement/ammonia"):
             G.setdefault(r["region"], {})[r["factor"]] = float(r["value"])
-        for r in inp.rows("n_cascade_effects.csv", "abatement/ammonia"):
+        for r in inp.rows(_sim_name("n_cascade_effects_{SIMY}.csv"), "abatement/ammonia"):
             E.setdefault((r["region"], r["activity"]), {})[(r["technology"], r["item"])] = float(r["value"])
         _DATA[key] = (F, G, E)
     return _DATA[key]

@@ -7,6 +7,10 @@
   fedcof.gms (dat\\feed)                     -> p_nutCont (nutrient contents of feedstuffs;
                                                line_nitr.gms uses the OOIL row)
 
+The milk yields are CAPRI's 2030 trends (trends_1730: base 2017, simulation 2030), written as trends_milk_yield_2030.csv
+in capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation (KNOWN_ISSUES K253; trends_milk_yield_1730.csv in
+capri_data/2017/abatement/mitigation until 5 December 2026), a builder's input (build_genetics_effects.py).
+
 Usage: python tools/build/build_mitigation_inputs.py <uploads folder>
 """
 import csv, importlib.util, re, sys
@@ -23,8 +27,8 @@ def _mod(name):
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
 
 
-def write(name, header, rows):
-    with open(OUT / f"{name}.csv", "w", newline="", encoding="utf-8") as f:
+def write(name, header, rows, folder=None):
+    with open((folder or OUT) / f"{name}.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f); w.writerow(header); w.writerows(rows)
     return len(rows)
 
@@ -40,7 +44,10 @@ def main(up: Path):
             m = pat.match(line)
             if m:
                 rows.append([m.group(1), m.group(2), float(m.group(3))])
-    rep["trends_milk_yield_1730"] = write("trends_milk_yield_1730", ["region", "activity", "milk_yield_kg"], rows)
+    from _year_io import ypath
+    y30 = ypath("abatement/mitigation/trends_milk_yield_{SIMY}.csv", 2030)
+    y30.parent.mkdir(parents=True, exist_ok=True)
+    rep["trends_milk_yield_2030"] = write(y30.stem, ["region", "activity", "milk_yield_kg"], rows, y30.parent)
     # (tillageCover, ccEfa and the winter-cover shares p_winterCoverShare0 were written here until 29 October 2026: read
     # by no code, the project lead's decision that the extractors write only what is read, KNOWN_ISSUES K102)
     # 4) nutrient contents of feedstuffs (positional table)

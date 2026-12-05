@@ -137,7 +137,8 @@ CREATE TABLE sup_cover_crops (
     capri_region VARCHAR NOT NULL,
     catc_share_2030 DOUBLE NOT NULL,
     catc_share_2017 DOUBLE NOT NULL,   -- the base year's: 0 (CAPRI's eps, policy/define_greening_limits.gms l. 88; K252)
-    catc_cost_eur_ha DOUBLE NOT NULL,
+    catc_cost_eur_ha_2030 DOUBLE NOT NULL,
+    catc_cost_eur_ha_2017 DOUBLE NOT NULL,   -- the base year's (K253): TF_I 1, CAPREG's 2017 unit values
     cost_source VARCHAR NOT NULL CHECK (cost_source IN ('rule')),   -- CAPRI's rule for every region (K130)
     biofix_t_n_ha DOUBLE,
     PRIMARY KEY (region, capri_region)
@@ -146,7 +147,8 @@ COMMENT ON TABLE sup_cover_crops IS 'CAPRI''s winter cover (catch) crops, CATC, 
 INSERT INTO value_units VALUES
   ('sup_cover_crops', 'catc_share_2030', NULL, 'open', 'cover_crops.catc_share_2030: unit to be established'),
   ('sup_cover_crops', 'catc_share_2017', NULL, 'open', 'cover_crops.catc_share_2017: unit to be established'),
-  ('sup_cover_crops', 'catc_cost_eur_ha', 'U_EuPerHa', 'builder', 'EUR per ha in the model''s 2017 money: CAPRI''s CATC input coefficients (policy/define_greening_limits.gms l. 77-84, x TF_I) x the member state''s 2030 unit values / 1000 (capmod/define_objc.gms), over CAPRI''s inflation to 2030'),
+  ('sup_cover_crops', 'catc_cost_eur_ha_2030', 'U_EuPerHa', 'builder', 'EUR per ha in the model''s 2017 money: CAPRI''s CATC input coefficients (policy/define_greening_limits.gms l. 77-84, x TF_I) x the member state''s 2030 unit values / 1000 (capmod/define_objc.gms), over CAPRI''s inflation to 2030 (catc_cost_eur_ha until 5 December 2026)'),
+  ('sup_cover_crops', 'catc_cost_eur_ha_2017', 'U_EuPerHa', 'builder', 'EUR per ha, the base year''s (KNOWN_ISSUES K253): CAPRI''s CATC input coefficients without input-saving progress (TF_I 1 at %BAS% = %SIM%) x the member state''s 2017 unit values (CAPREG''s UVAG at Y) / 1000'),
   ('sup_cover_crops', 'biofix_t_n_ha', NULL, 'open', 'cover_crops.biofix_t_n_ha: unit to be established');
 
 -- file: capri_data/2017/supply/crop_cost_shares.csv

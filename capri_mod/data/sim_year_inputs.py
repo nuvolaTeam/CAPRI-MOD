@@ -17,6 +17,15 @@ from typing import List, Optional
 
 #: the baseline folder's inputs of the simulation year, <area>/<name> under year_dir(root, year)
 SIM_YEAR_INPUTS = (
+    # abatement (the options' and the N cascade's terms for the year's animals, K253)
+    "abatement/ammonia/ammonia_tech_model_{SIMY}.csv", "abatement/ammonia/n_cascade_effects_{SIMY}.csv",
+    "abatement/ammonia/n_cascade_factors_{SIMY}.csv", "abatement/ammonia/n_cascade_region_{SIMY}.csv",
+    "abatement/ammonia/n_leaching_region_{SIMY}.csv",
+    "abatement/mitigation/genetics_effects_{SIMY}.csv", "abatement/mitigation/genetics_effects_members_{SIMY}.csv",
+    "abatement/mitigation/legsh_option_{SIMY}.csv", "abatement/mitigation/lownfeed_effects_{SIMY}.csv",
+    "abatement/mitigation/lownfeed_effects_members_{SIMY}.csv", "abatement/mitigation/supplement_effects_{SIMY}.csv",
+    "abatement/mitigation/supplement_effects_members_{SIMY}.csv", "abatement/mitigation/supplement_fat_{SIMY}.csv",
+    "abatement/mitigation/tillage_options_{SIMY}.csv", "abatement/mitigation/winter_cover_option_{SIMY}.csv",
     # environment
     "environment/capri_crop_fertned_parts_{SIMY}.csv", "environment/capri_crop_n_coefs_{SIMY}.csv",
     "environment/capri_gnb_components_{SIMY}.csv", "environment/carbon_animals_{SIMY}.csv",
@@ -24,7 +33,8 @@ SIM_YEAR_INPUTS = (
     "environment/crop_residue_use_{SIMY}.csv", "environment/crop_residues_{SIMY}.csv",
     "environment/enteric_feed_factors_{SIMY}.csv", "environment/fert_dist_crop_groups_{SIMY}.csv",
     "environment/fert_dist_priors_{SIMY}.csv", "environment/fert_dist_priors_npk_{SIMY}.csv",
-    "environment/fertiliser_substitution_{SIMY}.csv", "environment/leaching_row_share_nman_{SIMY}.csv",
+    "environment/fertiliser_substitution_{SIMY}.csv", "environment/histosol_{SIMY}.csv",
+    "environment/leaching_row_share_nman_{SIMY}.csv",
     "environment/livestock_manure_k_coef_{SIMY}.csv", "environment/livestock_manure_n_coef_{SIMY}.csv",
     "environment/livestock_manure_p_coef_{SIMY}.csv", "environment/livestock_n_export_coef_{SIMY}.csv",
     "environment/luc_{SIMY}.csv", "environment/luc_priors_{SIMY}.csv", "environment/lulucf_biomass_jrc_{SIMY}.csv",
@@ -33,7 +43,7 @@ SIM_YEAR_INPUTS = (
     "environment/lulucf_organic_soil_share_{SIMY}.csv", "environment/lulucf_soc_factor_jrc_{SIMY}.csv",
     "environment/lulucf_soil_carbon_orig_{SIMY}.csv", "environment/manure_gas_shares_ref_{SIMY}.csv",
     "environment/manure_housing_losses_{SIMY}.csv", "environment/manure_n_shares_{SIMY}.csv",
-    "environment/manure_npk_applied_share_{SIMY}.csv", "environment/manure_pool_calibration_{SIMY}.csv",
+    "environment/manure_n2o_tech_{SIMY}.csv", "environment/manure_npk_applied_share_{SIMY}.csv", "environment/manure_pool_calibration_{SIMY}.csv",
     "environment/manure_pool_market_{SIMY}.csv", "environment/manure_trade_{SIMY}.csv",
     "environment/npk_crop_coefs_{SIMY}.csv", "environment/npk_region_{SIMY}.csv",
     "environment/p_balance_crop_coefs_{SIMY}.csv", "environment/wintercov_inishare_{SIMY}.csv",
@@ -50,6 +60,9 @@ SIM_YEAR_INPUTS = (
     "market/gl_demand_b_{SIMY}.csv", "market/gl_demand_goods_{SIMY}.csv", "market/gl_demand_regions_{SIMY}.csv",
     "market/market_prod_grof_{SIMY}.csv", "market/raw_milk_prices_{SIMY}.csv", "market/rmssup_prod_trd_{SIMY}.csv",
     "market/supply_elas_eu_{SIMY}.csv", "market/supply_elas_region_{SIMY}.csv", "market/welfare_base_{SIMY}.csv",
+    "market/luc_market_shares_{SIMY}.csv",
+    "market/luc_market_classes_{SIMY}.csv",
+    "market/luc_market_priors_{SIMY}.csv",
     "market/noneu_land_elas_{SIMY}.csv",
     "market/feed_demand_nonEU_{SIMY}_capri_regions.csv",
     "market/feed_demand_nonEU_{SIMY}_elasticities.csv",
@@ -112,8 +125,13 @@ TRAJECTORY_INPUTS = ("scenarios/capri_ref_{SIMY}/growth.csv", "scenarios/capri_r
                      "scenarios/capri_ref_{SIMY}/settings.toml", "scenarios/capri_ref_{SIMY}/capri_baseline_surplus_{SIMY}.csv")
 #: files of the year's folder that the builders read and the model does not (CAPRI's manure days, LEVL and MANN per
 #: animal, written by tools/build/build_ammonia_herd_inputs.py, read by build_ammonia_cost_curves.py,
-#: build_ammonia_tech_model.py, build_buffer_strip_options.py and others)
-BUILDER_ONLY = ("abatement/ammonia/capri_mann_days_{SIMY}.csv",)
+#: build_ammonia_tech_model.py, build_buffer_strip_options.py and others; the non-EU farm structure, the ammonia
+#: technologies' entries and the anaerobic digestion option, read by build_ammonia_tech_model.py, K253)
+BUILDER_ONLY = ("abatement/ammonia/capri_mann_days_{SIMY}.csv", "abatement/ammonia/farm_size_noneu_{SIMY}.csv",
+                "abatement/ammonia/farm_size_noneu_{SIMY}_sf.csv", "abatement/ammonia/ammonia_technologies_{SIMY}.csv",
+                "abatement/ammonia/ad_option_{SIMY}.csv",
+                # CAPRI's 2030 milk yield trends (trends_1730), read by build_genetics_effects.py (K253)
+                "abatement/mitigation/trends_milk_yield_{SIMY}.csv")
 
 
 #: the inputs named with the year that a run of the base year's data set reads (KNOWN_ISSUES K252: measured on
@@ -131,6 +149,9 @@ BASE_RUN_INPUTS = (
     # the GL food demand of the year's elasticity file on the year's point (K253; the base year's: the ex-post point,
     # Data_CAL "BAS", its commitments re-fitted at the run's start as CAPRI's ex-post simulation does)
     "market/gl_demand_b_{SIMY}.csv", "market/gl_demand_goods_{SIMY}.csv", "market/gl_demand_regions_{SIMY}.csv",
+    "market/luc_market_shares_{SIMY}.csv",
+    "market/luc_market_classes_{SIMY}.csv",
+    "market/luc_market_priors_{SIMY}.csv",
     "market/noneu_land_elas_{SIMY}.csv",
     "market/feed_demand_nonEU_{SIMY}_capri_regions.csv",
     "market/feed_demand_nonEU_{SIMY}_elasticities.csv",
@@ -187,9 +208,22 @@ BASE_RUN_INPUTS = (
     "policy/premium_output_shares_{SIMY}.csv",
     # CAPRI's input costs per ha with the yield-dependent parts at the year's yield growth (1 at the base year, K253)
     "supply/plant_protection_cost_{SIMY}.csv",
+    # the ammonia options and the N cascade for CAPREG's 2017 animals, the leaching share of CAPREG's 2017 balance (K253)
+    "abatement/ammonia/ammonia_tech_model_{SIMY}.csv", "abatement/ammonia/n_cascade_effects_{SIMY}.csv",
+    "abatement/ammonia/n_cascade_factors_{SIMY}.csv", "abatement/ammonia/n_cascade_region_{SIMY}.csv",
+    "abatement/ammonia/n_leaching_region_{SIMY}.csv", "environment/manure_n2o_tech_{SIMY}.csv",
+    # the options' terms at the base point (K253): the tillage, legume share and winter cover options at CAPREG's 2017
+    # data; the animal options with the 2030 calibration's terms without CAPRI's ini-run costsaving0 (DEP-30's rule);
+    # the feed bulks' fat at CAPRI's base data; the histosols' fallowing with the 2030 runs' terms (choice (b))
+    "abatement/mitigation/genetics_effects_{SIMY}.csv", "abatement/mitigation/genetics_effects_members_{SIMY}.csv",
+    "abatement/mitigation/legsh_option_{SIMY}.csv", "abatement/mitigation/lownfeed_effects_{SIMY}.csv",
+    "abatement/mitigation/lownfeed_effects_members_{SIMY}.csv", "abatement/mitigation/supplement_effects_{SIMY}.csv",
+    "abatement/mitigation/supplement_effects_members_{SIMY}.csv", "abatement/mitigation/supplement_fat_{SIMY}.csv",
+    "abatement/mitigation/tillage_options_{SIMY}.csv", "abatement/mitigation/winter_cover_option_{SIMY}.csv",
+    "environment/histosol_{SIMY}.csv",
 )
 #: columns of the year in files of the base folder that a base-year run reads (the catch-crop share)
-BASE_RUN_COLUMNS = (("supply/cover_crops.csv", "catc_share_{SIMY}"),)
+BASE_RUN_COLUMNS = (("supply/cover_crops.csv", "catc_share_{SIMY}"), ("supply/cover_crops.csv", "catc_cost_eur_ha_{SIMY}"))
 
 
 #: the year of CAPRI's run that the base folder's files of BASE_FOLDER_OF_THE_YEAR hold (the baseline the model's 2030
@@ -203,27 +237,12 @@ BASE_FOLDER_YEAR = 2030
 #: year's other inputs, KB plans/year2040 step Y2: the file then moves to the year's folder, named with the year); a
 #: base-year run takes them and says so in its log (their base-year counterparts, K253 step 3)
 BASE_FOLDER_OF_THE_YEAR = (
-    # abatement
-    "abatement/fert_side_effects.csv",
-    # abatement/ammonia
-    "abatement/ammonia/ad_option.csv", "abatement/ammonia/ammonia_tech_model.csv",
-    "abatement/ammonia/ammonia_technologies.csv", "abatement/ammonia/farm_size_noneu.csv",
-    "abatement/ammonia/farm_size_noneu_sf.csv", "abatement/ammonia/n_cascade_effects.csv",
-    "abatement/ammonia/n_cascade_factors.csv", "abatement/ammonia/n_cascade_region.csv",
-    "abatement/ammonia/n_leaching_region.csv",
-    # abatement/mitigation
-    "abatement/mitigation/genetics_effects.csv", "abatement/mitigation/genetics_effects_members.csv",
-    "abatement/mitigation/legsh_option.csv", "abatement/mitigation/lownfeed_effects.csv",
-    "abatement/mitigation/lownfeed_effects_members.csv", "abatement/mitigation/supplement_effects.csv",
-    "abatement/mitigation/supplement_effects_members.csv", "abatement/mitigation/supplement_fat.csv",
-    "abatement/mitigation/tillage_options.csv", "abatement/mitigation/trends_milk_yield_1730.csv",
-    "abatement/mitigation/urea_subst_option.csv", "abatement/mitigation/winter_cover_option.csv",
-    # environment
-    "environment/histosol.csv",
-    # market
-    "market/luc_market_classes.csv", "market/luc_market_priors.csv", "market/luc_market_shares.csv",
-    # supply
-    "supply/cover_crops.csv",
+    # abatement/mitigation: the options of DEP-8 (buffer strips, landscape features, rotational grazing, biochar) on
+    # CAPRI's 2030 levels and animals (found 5 December 2026: their builders are outside the pipeline's trace; off in
+    # CAPRI's Green Deal group, the switches ghgTechBuff, ghgTechBiod, ghgTechGraz and ghgTechBioChar 0)
+    "abatement/mitigation/biochar_option.csv", "abatement/mitigation/buffer_strip_options.csv",
+    "abatement/mitigation/landscape_buffer_maxshare.csv", "abatement/mitigation/landscape_options.csv",
+    "abatement/mitigation/rotgraz_option.csv",
 )
 
 
