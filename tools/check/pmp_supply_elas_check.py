@@ -9,7 +9,7 @@ fixed, no market feedback; the member state's production (gross output) summed o
 
 The CAPRI values are for 2020, not 2030: a guide to magnitudes, not a target to match.
 
-    python tools/check/pmp_supply_elas_check.py [--ms DE] [--shock 0.05] [--products SWHE,BARL,RYEM,CORN,RAPE,SUGB,POTA]
+    python tools/check/pmp_supply_elas_check.py [--ms DE] [--shock 0.05] [--products SWHE,BARL,RYEM,MAIZ,RAPE,SUGB,POTA]
 """
 from __future__ import annotations
 import argparse, contextlib, io, re, sys, warnings
@@ -25,7 +25,7 @@ from _model_regions import CTRY as MS_CODE  # noqa: E402  CAPRI member-state cod
 sys.path.insert(0, str(ROOT))
 import pandas as pd
 
-CAPRI_CODE = {"CORN": "MAIZ", "WINE": "TWIN"}
+CAPRI_CODE = {"MAIZ": "MAIZ", "TWIN": "TWIN"}
 
 
 def capri_elas(ms: str, products) -> pd.Series:
@@ -74,11 +74,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ms", default="DE")
     ap.add_argument("--shock", type=float, default=0.05)
-    ap.add_argument("--products", default="SWHE,BARL,RYEM,CORN,RAPE,SUGB,POTA")
+    ap.add_argument("--products", default="SWHE,BARL,RYEM,MAIZ,RAPE,SUGB,POTA")
     ap.add_argument("--out", type=Path, default=None)
     a = ap.parse_args()
     prods = a.products.split(",")
-    tab = pd.DataFrame({"capri2030": model_elas("capri2030", a.ms, prods, a.shock),
+    tab = pd.DataFrame({"capri": model_elas("capri", a.ms, prods, a.shock),
                         "CAPRI 2020": capri_elas(a.ms, prods)})
     print(f"{a.ms}: own-price supply elasticities of the crops (production), model at its 2030 baseline vs CAPRI's 2020")
     print(tab.round(2).to_string())

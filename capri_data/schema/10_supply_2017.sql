@@ -62,13 +62,13 @@ INSERT INTO value_units VALUES
   ('yields', 'NURS', 'U_ValueUnitPerHa', 'builder', 'CAPRI''s YILD / 1000: a value-measured crop, CAPRI''s MPRI an index near 1000 and MREV = YILD / 1000 x MPRI as for every crop (checked in res_17NL: NL320000)'),
   ('yields', 'FLOW', 'U_ValueUnitPerHa', 'builder', 'CAPRI''s YILD / 1000: a value-measured crop, CAPRI''s MPRI an index near 1000 and MREV = YILD / 1000 x MPRI as for every crop (checked in res_17NL: NL320000)'),
   ('yields', 'DCOW', 'U_TonPerHd', 'builder', 'build_animal_yields.py: t of milk per dairy cow'),
-  ('yields', 'LAYS', 'U_TonPerHd', 'builder', 'build_animal_yields.py: CAPRI''s output unit / 1000 per hen (eggs)'),
-  ('yields', 'PIGS', 'U_HdPerHd', 'builder', 'build_animal_yields.py: piglets per sow'),
+  ('yields', 'HENS', 'U_TonPerHd', 'builder', 'build_animal_yields.py: CAPRI''s output unit / 1000 per hen (eggs)'),
+  ('yields', 'SOWS', 'U_HdPerHd', 'builder', 'build_animal_yields.py: piglets per sow'),
   ('yields', 'SCOW', 'U_TonPerHd', 'builder', 'build_animal_yields.py: CAPRI''s YILD / 1000 per model head'),
   ('yields', 'BULF', 'U_TonPerHd', 'builder', 'build_animal_yields.py: t of meat per model head'),
   ('yields', 'CALV', 'U_TonPerHd', 'builder', 'build_animal_yields.py: CAPRI''s YILD / 1000 per model head'),
   ('yields', 'PIGF', 'U_TonPerHd', 'builder', 'build_animal_yields.py: t of meat per model head'),
-  ('yields', 'BROI', 'U_TonPerHd', 'builder', 'build_animal_yields.py: t of meat per model head'),
+  ('yields', 'POUF', 'U_TonPerHd', 'builder', 'build_animal_yields.py: t of meat per model head'),
   ('yields', 'SHGM', 'U_TonPerHd', 'builder', 'build_animal_yields.py: t of milk per model head'),
   ('yields', 'SHGF', 'U_TonPerHd', 'builder', 'build_animal_yields.py: t of meat per model head'),
   ('yields', 'HFRS', NULL, 'open', 'build_animal_yields.py: CAPRI''s YILD / 1000 per model head, level-weighted over members whose YILD measures different outputs (HEIL, HEIH kg of meat per head; HEIR one raised heifer as 1000): no single unit; the model reads animal yields only for DCOW (its ratio to base scales milk), the animals'' output is CAPRI''s output coefficients'),
@@ -79,7 +79,7 @@ INSERT INTO value_units VALUES
 CREATE TABLE variable_costs (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     activity VARCHAR NOT NULL REFERENCES model_activities (code),
-    value DOUBLE CHECK (value >= 0),      -- empty: no cost written (SCOW, HFRS, CALV, PIGS, LAYS, BROI)
+    value DOUBLE CHECK (value >= 0),      -- empty: no cost written (SCOW, HFRS, CALV, SOWS, HENS, POUF)
     PRIMARY KEY (region, activity)
 );
 COMMENT ON TABLE variable_costs IS 'input costs 2017: crops CAPRI''s TOIN level-weighted per ha (build_crop_economics_2017.py); DCOW, BULF (CAPRI''s BULL), PIGF, OANI CAPRI''s TOIN per CAPRI level unit (build_capri_base.intensive_values); SHGM, SHGF tools/lib/_sheep_goat.costs';
@@ -91,7 +91,7 @@ FROM (VALUES ('DCOW'), ('BULF'), ('PIGF'), ('SHGM'), ('SHGF')) t(a);
 INSERT INTO value_units VALUES
   ('variable_costs', 'OANI', NULL, 'open', 'CAPRI''s TOIN per unit of OANI''s level, an index (U_1unit)');
 INSERT INTO value_units SELECT 'variable_costs', a, NULL, 'open', 'the column is empty: no cost is written for it'
-FROM (VALUES ('SCOW'), ('HFRS'), ('CALV'), ('PIGS'), ('LAYS'), ('BROI')) t(a);
+FROM (VALUES ('SCOW'), ('HFRS'), ('CALV'), ('SOWS'), ('HENS'), ('POUF')) t(a);
 
 -- file: capri_data/2017/market/producer_prices.csv
 -- layout: unnamed

@@ -32,7 +32,11 @@ region of its own since 21 October 2026 (KNOWN_ISSUES K56), is in the non-EU blo
 `dairy_hessian.csv` (2,162 entries; 2,262 with Norway before K56), `dairy_eu_balance.csv` (EU use by component, extra-EU net imports),
 `dairy_eu_demand_elas.csv` (CAPRI's own and cross p_ElasDem among the nine products, member states weighted by food
 use). Builder checks: the fat and protein balances close in every member state (< 0.01%); the Hessian reproduces
-CAPRI's `p_ElasDair` own-price elasticities (largest difference 7e-5 over 79 checks).
+CAPRI's `p_ElasDair` own-price elasticities (largest difference 7e-5 over 79 checks). Since 5 December 2026 (KNOWN_ISSUES K253)
+the files carry the year in their names, `<name>_2030.csv` in the baseline's folder
+(capri_data/baselines/capri_greendeal_ref/1730/market) and `<name>_2017.csv` for the base year (`--year 2017`: CAPRI's
+ex-post market solution market_base_1717 with the 2030 calibration's Hessians and elasticities), and the market reads
+the run's year.
 
 EU block (`MarketModule.dairy_block`, `_dairy_solve_ms`), one per member state:
 
@@ -49,7 +53,7 @@ added because Cyprus's milk price circled within a band under its binding N targ
 
 EU use of the nine products (`demand_response`):
 
-- feed: CAPRI's FMIL bulk per member state (`feed_bulks_eu.csv`, CES 0.5, `arm/market1.gms` p_rhoFeed), following
+- feed: CAPRI's FMIL bulk per member state (`feed_bulks_eu_<year>.csv`, CES 0.5, `arm/market1.gms` p_rhoFeed), following
   the calves' milk feed in the supply models; products without a bulk row (cream) follow the EU FMIL index
   (`_fmil_index`) with the same CES (`dairy_feed_factor`, `RHO_FMIL`);
 - food: CAPRI's GL demand on CAPRI's human-consumption share of use (`food_demand_gl`, on by default); the rest of the

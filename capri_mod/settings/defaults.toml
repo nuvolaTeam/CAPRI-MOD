@@ -1,7 +1,7 @@
 # capri-mod run settings: the defaults (agreed 23 October 2026; capri_mod/settings/__init__.py).
 #
 # One value per setting. A run changes them with its own TOML file(s) and overrides (capri_mod.settings.load;
-# tools/run/run_f2f_2030.py --settings FILE and its flags); the effective settings are saved with each run.
+# tools/run/run_f2f.py --settings FILE and its flags); the effective settings are saved with each run.
 # Every key names what it does and CAPRI's equivalent. DEPARTURE marks a default that differs from CAPRI's,
 # with the reason; CAPRI-ERROR-FIX marks a correction of CAPRI's code (described in docs/dev/DEPARTURES_FROM_CAPRI.md).
 # Sourced economic parameters are not here: capri_data/codes/model_parameters.csv.
@@ -195,11 +195,12 @@ manure_pool_arc_ridge = 1e-3
 # exceeds this share of the row's scale (CAPRI's base meets the rule, its catch crops calibrated to it; below it the
 # gap is round-off, as CAPRI's rows binding to 1e-14). capri_mod/supply/policy.py
 ecosetaside_hold_tol = 1e-6
-# PMP terms: "capri2030" (CAPRI's exported 2030 terms at 2030; CAPRI's recipe at its 2017 point at 2017) or "recipe"
+# PMP terms: "capri" (CAPRI's exported terms of its baseline calibration at the simulation year, projection.sim_year:
+# pmppar_2<BAS><SIM>; CAPRI's recipe at its base-year point in a base-year run; "capri2030" until 4 December 2026) or "recipe"
 # (capri-mod's own with CAPRI's recipe); activities without a term are held at their level ("elasticity", the legacy
 # calibration from CAPRI's elasticities, removed 28 October 2026; the supply audit's finding S13, ARCHITECTURE_REFACTOR.md section 5.2)
-pmp_source = "capri2030"
-# with capri2030: which parts take CAPRI's terms
+pmp_source = "capri"
+# with "capri": which parts take CAPRI's terms
 pmp_capri_parts = ["crops", "animals", "feed", "land"]
 # PMP cross terms between activities: "capri" (CAPRI's structure, p_useCropSpecificQMatrix 0) or "none" (diagonal only)
 pmp_cross_terms = "capri"
@@ -242,8 +243,10 @@ cattle_member_terms = true
 # members' herds h_m tied to them (DEP-9, closed by equivalence); "members", CAPRI's form (v_actLevl per MAACT, lower
 # bound 0): the members' herds are the solver's columns, X and z eliminated by the exact map of DEP-9's E1
 # (capri_mod/supply/regional_nlp/member_columns.py). The same problem: results equal to the solver's tolerance. Needs
-# cattle_member_terms (the members' herds); a region the map does not fit keeps "splits"
-cattle_form = "splits"
+# cattle_member_terms (the members' herds); a region the map does not fit keeps "splits". "members" by default since
+# 3 December 2026 (the project lead's decision, after cloud job h's full-EU Green Deal pair: every headline within 0.1
+# point of "splits", the gaps to CAPRI's step the same, the loops 9% longer)
+cattle_form = "members"
 # The energy and protein values that calibrate the feed rations' PMP constants (capri_mod/feed/ration.py Ration;
 # KNOWN_ISSUES K243): "capri", CAPRI's calibration rule (supply/prep_cal.gms l. 195-243: every feed coefficient fixed
 # at the base ration but the first two marketable feeds, FCER and FPRO in all 2,726 rations, whose prices then set the
@@ -538,7 +541,7 @@ greendeal_plap_mix_capri_step = true
 # its PMP calibration ran; the module applies where its calibration exists (the 2030 market year, CAPRI's two
 # technologies, pesticide_par_2030.csv) and is off elsewhere, said in the run log. A scenario's pest_disagg (the
 # scenario folder, PolicyScenario.pest_disagg) holds for its run and its baseline and wins over this setting (the project
-# lead, 2 December 2026: the scenario first, as manure_trade and biofuel_markets; for one run run_f2f_2030.py
+# lead, 2 December 2026: the scenario first, as manure_trade and biofuel_markets; for one run run_f2f.py
 # --pest-disagg); the Green Deal group's is "none", as
 # CAPRI's own Green Deal step ran (PLAP, no pesticide rows: DEP-51's two switches above then move its plant protection
 # to that step's). With the applications exogenous the module leaves the baseline unchanged (checked in Denmark,
@@ -760,9 +763,8 @@ land_stall_tol = 1e-8
 exact_jacobian = false
 # the market solve (docs/dev/ARCHITECTURE_REFACTOR.md section 6): "fixed_point", the
 # successive linearisation above (each commodity's trade system exact, the links across commodities and blocks between
-# steps), or "newton_krylov", the same equations at once (capri_mod/market/market_nk.py: Newton on all prices, GMRES
-# with finite-difference directional derivatives, the fixed point's Jacobian as preconditioner); the same stopping rule.
-# The project lead's choice of 29 October 2026; the default until its full-run comparison. "chain" and "ipopt" (14 November 2026;
+# steps). "newton_krylov" (Newton-GMRES on all prices, 29 October 2026) was removed on 3 December 2026 (the project
+# lead's decision; register BEYOND-4: never validated on a full run). "chain" and "ipopt" (14 November 2026;
 # docs/dev/MARKET_SYSTEM.md, capri_mod/market/market_chain.py): the market's equations as one system in CAPRI's form from
 # the previous solve's solution, then the fixed point from that solution (it confirms it in its first evaluation); the
 # run's first solve, which calibrates the market, is the fixed point's. "chain": Newton's method with the exact
@@ -807,9 +809,19 @@ ipopt_hessian = "limited-memory"
 # BLAS threads of the market system's IPOPT solves with CasADi's MUMPS (capri_mod/utils/ipopt_library.py
 # casadi_blas_threads; the project lead, 2 December 2026, for the whole-market IPOPT as a check): CasADi's MUMPS is
 # sequential and its BLAS threads are its only ones; the regional workers keep one each, the market solves when none is
-# alive. 1 as before; the cloud benchmark of 1 December 2026 (job d, wheat +5%, 59 iterations): 394.0 s at 1 thread,
-# 267.3 at 2, 208.9 at 4. Not CAPRI's (CAPRI solves its market with CONOPT in GAMS)
-ipopt_blas_threads = 1
+# alive. 0 = every core of the process (ipopt_library.cores), a count capped at them; 0 since 4 December 2026 (the
+# project lead: threads on the market's MUMPS and PARDISO runs, "all the cores"; 1 until then); the cloud benchmark of
+# 1 December 2026 (job d, wheat +5%, 59 iterations): 394.0 s at 1 thread, 267.3 at 2, 208.9 at 4 (more not measured).
+# Not CAPRI's (CAPRI solves its market with CONOPT in GAMS)
+ipopt_blas_threads = 0
+# MKL's threads in the market's PARDISO solves (capri_mod/utils/ipopt_library.py mkl_threads): the chain's Newton
+# through pypardiso (newton_linear_solver "pardiso") and IPOPT's "pardisomkl" (ipopt_linear_solver, with the IPOPT built
+# against MKL). The run starts with MKL_NUM_THREADS=1 for the regional workers, which MKL ranks above OpenMP's count;
+# the market solves with no worker alive, so its threads are set for the solve and given back after (the project
+# lead, 4 December 2026: threads on the market's MUMPS and PARDISO runs, "all the cores"; job l's chain solved on one
+# thread). 0 = every core of the process, a count capped at them. Not CAPRI's (CAPRI solves its market with CONOPT in
+# GAMS)
+mkl_threads = 0
 # Uno's preset for the market system's method "uno" (the solver battery; filtersqp: an active-set filter SQP, BQPD for
 # its QP subproblems; ipopt: Uno's interior point)
 uno_preset = "filtersqp"
@@ -847,8 +859,11 @@ bounds_state = "carried"
 # released where at most one product of the bulk is left free; arm/set_start_val.gms: human consumption at most 0.1 kt
 # per behavioural region and processing at most 0.1 kt held at their level for the run, l. 140-141 the production of
 # the market supply functions' cells at most 0.1 kt, raw milk 0.01 kt, outside the supply-model products of CAPRI's
-# supply regions, K230; l. 193 the non-EU regions' feed at most 0.5 kt); false: every cell responds (the form until 30
-# November 2026)
+# supply regions; l. 193 the non-EU regions' feed at most 0.5 kt; and the supply regions' per-loop rules of
+# simu_calibration_to_supply.gms l. 356-357, 374-379, 403-410 on CAPRI's production at the trend, rmssup_prod_trd_2030.csv:
+# a product's Hessian row at most 0.10 kt at the trend set to 0 in the market products' prices, a supply-model product
+# at most 0.25 kt (and at most 0.25 kt at the trend) or at most 0 at the trend held at that level, KNOWN_ISSUES K230,
+# since 3 December 2026); false: every cell responds (the form until 30 November 2026)
 capri_small_cells = true
 # the widening (with bounds = "capri"): the solves after the first (CAPRI's simu_market.gms: two solves in
 # all, the bounds widened between), and the proximity term of the least-infeasibility solve that names the bounds to
@@ -858,13 +873,6 @@ widen_phase1_proximity = 1e-6
 # the chain: evaluations of the fixed point at the solution before it starts, until its supply and use change by less than
 # chain_tol (its blocks' lagged state, KNOWN_ISSUES K147), at most this many
 chain_settle_evals = 20
-# Newton-Krylov: step of the directional differences in log prices; Krylov vectors per Newton step
-nk_fd_step = 1e-6
-nk_max_krylov = 30
-# Newton-Krylov: GMRES's relative tolerance per Newton step (the forcing term) is the residual's norm, kept within
-# [nk_forcing_min, nk_forcing_max]
-nk_forcing_min = 1e-3
-nk_forcing_max = 0.1
 max_iter = 100
 tol = 1e-7
 damping_increase_threshold = 0.999
@@ -938,7 +946,11 @@ luc_tol = 1e-12
 base_cal_rounds = 4
 base_cal_tol = 0.002
 base_cal_stall_ratio = 0.95
-# the simulation year of CAPRI's 2030 reference (year-dependent exemptions of the fertiliser caps)
+# the run's simulation year, CAPRI's %SIMY% (one per run, as a CAPMOD run): the projection's year (tools/run/run_f2f.py
+# --year), the baseline's inputs of that year (capri_data/baselines/<baseline>/<BAS><SIM>, names "_<SIMY>";
+# capri_mod/data/sim_year_inputs.py lists them, a missing one stops the projection), CAPRI's calibration terms of that
+# year, the year-dependent exemptions of the fertiliser caps. Until 4 December 2026 only the last: the code read the
+# 2030 files under their fixed names whatever the year
 sim_year = 2030
 # the 2030 rations, requirements, methane per head and usable fodder per ha the projection takes with CAPRI's 2030
 # reference as the trajectory, as factors on 2017 (tools/build/build_ration_trajectory_2030.py --source): "chain" (the

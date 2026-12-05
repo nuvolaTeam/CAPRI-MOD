@@ -28,7 +28,12 @@ rows: CAPRI's 2030 p_mPoolTradeCost in the model's units, EUR 1000 of 2017 per t
 in the model's money it is 1 / deflator(2030) EUR per t of fresh manure; capri_data/2017/environment/manure_pool_costs.csv
 keeps 1 EUR, its value in 2017).
 
-    python tools/build/build_manure_pool_calibration.py
+    python tools/build/build_manure_pool_calibration.py [--year 2017]
+
+At the base year (--year 2017; KNOWN_ISSUES K252) the same calibration on the base year's records of the same files
+(p_priorMTrade postMode, p_manureExportsToThirdCountries and p_manurePoolPrice at "BAS", kept by
+tools/build/build_manure_pool_market.py --year 2017), the haul cost of 2017; output
+capri_data/2017/environment/manure_pool_calibration_2017.csv.
 """
 from __future__ import annotations
 
@@ -115,15 +120,31 @@ def calibrate(pools, es, third, price_bas, cost):
             {lk: float(x[2 * n + t]) for t, lk in enumerate(links)}, status)
 
 
+KEEP_BAS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "fert" / "manure_pool_inputs_bas.parquet"
+OUT_BAS = ROOT / "capri_data" / "2017" / "environment" / "manure_pool_calibration_2017.csv"
+
+
 def main() -> None:
-    src = read_source(KEEP)
-    infl = _money.deflator(SIMY)
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--year", type=int, default=SIMY, help="2030 (CAPRI's 2030 baseline) or 2017 (the base year)")
+    a = ap.parse_args()
+    if a.year not in (SIMY, 2017):
+        raise SystemExit(f"--year {a.year}: {SIMY} or 2017 (the base year)")
+    # at the base year (KNOWN_ISSUES K252): CAPRI's calibration on the base year's records (p_priorMTrade postMode,
+    # the third-country exports, the pool price at "BAS"; tools/build/build_manure_pool_market.py --year 2017), the
+    # haul cost not inflated (p_infl^(2017 - 2017) = 1)
+    base = a.year == 2017
+    src = read_source(KEEP_BAS if base else KEEP)
+    infl = _money.deflator(a.year)
+    out = OUT_BAS if base else OUT
+    pbas_item = "pool_price" if base else "pool_price_bas"
     km = pd.read_csv(COSTS, float_precision="round_trip")
     rows = []
     for fo in ("MANN", "MANP", "MANK"):
         s = src[src.fout == fo]
         val = lambda it: s[s["item"] == it].groupby(s.capri_region.map(pool_of)).value  # noqa: E731
-        es, third, pbas = val("base_net_export_kt").sum(), val("third_country_kt").sum(), val("pool_price_bas").first()
+        es, third, pbas = val("base_net_export_kt").sum(), val("third_country_kt").sum(), val(pbas_item).first()
         pools = sorted(es.index)
         cost = {(a, b): (FIX_LOAD_COST + VAR_HAUL_COST * infl * float(d)) / CONTENT_PERCENT * 100.0
                 for a, b, d in zip(km["from"], km["to"], km.km) if a in es.index and b in es.index and d > 0}
@@ -138,12 +159,12 @@ def main() -> None:
             rows.append([fo, "trade_cost", a, b, c / EUR_TO_KEUR / infl])
         print(fo, "wedges", {k: f"{v:.2f}" for k, v in cal.items() if abs(v) > 1e-6},
               "flows", {f"{a}->{b}": f"{v:.3f}" for (a, b), v in flow.items() if v >= AUTARKY_TOL})
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    with open(OUT, "w", newline="") as fh:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "w", newline="") as fh:
         w = csv.writer(fh, lineterminator="\n")
         w.writerow(["fout", "item", "pool", "to_pool", "value"])
         w.writerows(rows)
-    print(f"{OUT.relative_to(ROOT)}: {len(rows)} records")
+    print(f"{out.relative_to(ROOT)}: {len(rows)} records")
 
 
 if __name__ == "__main__":

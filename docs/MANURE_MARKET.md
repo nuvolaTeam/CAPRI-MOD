@@ -5,7 +5,7 @@ form, before the NLP form) were removed; current results are in README section 8
 
 Manure trade is on by default, as in CAPRI star 3.0's GUI (`New_Manure_Trade_fromGUI = true`, CAPRI's
 `manureTradeNew`): `CAPRIModel.use_manure_market = True`. It is a scenario setting (`PolicyScenario.manure_trade`,
-`run(manure_trade=...)`, `run_f2f_2030.py --manure-market / --no-manure-market`) and holds for the scenario and its
+`run(manure_trade=...)`, `run_f2f.py --manure-market / --no-manure-market`) and holds for the scenario and its
 baseline. The Green Deal settings run with it; `farm_to_fork_scenario()` turns it off, as JRC121368 (sect. 4.3.4: "the
 model assumes that all manure generated in a region has to be used within that region").
 

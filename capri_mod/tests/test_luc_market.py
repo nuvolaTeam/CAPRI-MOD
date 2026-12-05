@@ -15,7 +15,8 @@ def _params():
 
 
 def _cal_land():
-    lm = pd.read_csv(MKT / "noneu_land_market.csv", keep_default_na=False)
+    lm = pd.read_csv(MKT.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "noneu_land_market_2030.csv",
+                     keep_default_na=False)
     return {r: dict(zip(g.lu, g.land_kha.astype(float))) for r, g in lm.groupby("rms")}
 
 

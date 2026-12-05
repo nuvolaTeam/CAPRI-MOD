@@ -41,7 +41,8 @@ def test_the_factors_are_used_only_with_the_trajectory_they_were_built_on():
     them with that trajectory only (another capri_ref trajectory stops with a message; a trend projection, captrd,
     keeps its own rations), and the builders take the same name."""
     from capri_mod.projection.projection_module import RATION_FACTOR_TRAJECTORY
-    assert RATION_FACTOR_TRAJECTORY == "capri_ref_2030"
-    assert (ROOT / "capri_data" / "scenarios" / RATION_FACTOR_TRAJECTORY).is_dir()
+    from capri_mod.data.inputs import sim_name
+    assert sim_name(RATION_FACTOR_TRAJECTORY, 2030) == "capri_ref_2030" and sim_name(RATION_FACTOR_TRAJECTORY) == "capri_ref_2030"
+    assert (ROOT / "capri_data" / "scenarios" / sim_name(RATION_FACTOR_TRAJECTORY)).is_dir()
     for f in ("tools/build/build_ration_trajectory_2030.py", "tools/lib/_member_heads.py"):
         assert "RATION_FACTOR_TRAJECTORY" in (ROOT / f).read_text(), f

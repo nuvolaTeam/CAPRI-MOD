@@ -30,7 +30,8 @@ than the requirement function asks (p_animReq > p_animReqLit). CAPRI's definitio
 
 Model animals aggregate CAPRI's activities (weights: CAPRI's 2030 levels, sim_ini_21730 DATA LEVL at Y):
 DCOW = DCOL + DCOH, SCOW = SCOW, BULF = BULL + BULH, HFRS = HEIL + HEIH + HEIR, CALV = CAMF + CAFF + CAMR + CAFR,
-PIGF, PIGS = SOWS, BROI = POUF, LAYS = HENS, SHGM, SHGF as CAPRI. Feed cost per head from the model's own base
+PIGF, SOWS, POUF, HENS, SHGM, SHGF as CAPRI (SOWS, POUF, HENS the model's PIGS, BROI, LAYS until 4 December 2026).
+Feed cost per head from the model's own base
 rations (as genet_eff; not CAPRI's 2030 DATA feed x UVAG: a difference kept, K194).
 
 Until 21 November 2026 the excess was CAPREG's 2017 correction factors (reqrel, p_animReqCorrFac1) with the trend
@@ -70,7 +71,7 @@ LEV = SRC / "res17_mann_crpr_expt.parquet"            # res_17's data, for build
 SIMINI = REFERENCE / "simini" / "simini_21730"          # tools/build/build_simini_reference.py
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import _model_codes as _MC  # noqa: E402  the model's activities and their CAPRI activities (codes/model_activities.csv)
-MAP = {a: _MC.ANIMALS[a] for a in ("DCOW", "SCOW", "BULF", "HFRS", "CALV", "PIGF", "PIGS", "BROI", "LAYS", "SHGM", "SHGF")}
+MAP = {a: _MC.ANIMALS[a] for a in ("DCOW", "SCOW", "BULF", "HFRS", "CALV", "PIGF", "SOWS", "POUF", "HENS", "SHGM", "SHGF")}
 CAPRI_ACTS = sorted({x for v in MAP.values() for x in v})
 
 

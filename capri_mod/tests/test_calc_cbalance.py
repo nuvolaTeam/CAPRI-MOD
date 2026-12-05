@@ -90,7 +90,7 @@ def test_options_terms():
 
 def test_run_items_of_a_unit():
     """carbon_report.unit_items: the model's animals split into CAPRI's activities by their levels at "Y", each with
-    the model animal's ration per head and its own young animals; the crops in CAPRI's codes (CORN as MAIZ); the
+    the model animal's ration per head and its own young animals; the crops in CAPRI's codes; the
     manure trade's net exports in 1000 t N; the residues at the run's yields equal the year's data at the year's
     yields."""
     from types import SimpleNamespace
@@ -100,7 +100,7 @@ def test_run_items_of_a_unit():
     s = pd.read_parquet(DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" /
                         "carbon_balance_simini.parquet")
     y = float(s[(s.symbol == "DATA") & (s.d0 == "DK000000") & (s.d1 == "SWHE") & (s.d2 == "SWHE")].value.iloc[0])
-    res = SimpleNamespace(activities={"DCOW": 100.0, "SWHE": 500.0, "CORN": 4.0}, feed_t={"DCOW": {"FGRA": 4.0e5}},
+    res = SimpleNamespace(activities={"DCOW": 100.0, "SWHE": 500.0, "MAIZ": 4.0}, feed_t={"DCOW": {"FGRA": 4.0e5}},
                           iset=0.0, histosol_fallow={}, manure_trade=(10.0, 4.0), cover_crops={"req": 5.0},
                           yields_y={"SWHE": y / 1000.0}, luc={"transitions": {"CRPCRP": 400.0, "GRSGRS": 90.0}})
     x = unit_items(R, "DK000000", res, 0.5, {"DCOW": 130.0}, {"GRAS": 1.0}, False)

@@ -70,7 +70,7 @@ FINAL_PRODUCTS = ("COMI", "BEEF", "PORK", "POUM", "EGGS", "SGMT", "SGMI")
 REVENUE_ITEM = "MREV"
 #: CAPRI final product -> the model's market whose price moves it. Sheep and goat milk is raw milk
 #: delivered to dairies with cow milk (CAPRI sets.gms PRCD MILK.(COMI,SGMI)), so it moves with MILK.
-PRODUCT_MARKET = {"COMI": "MILK", "BEEF": "BEEF", "PORK": "PORK", "POUM": "POUL", "EGGS": "EGGS", "SGMT": "SGMT",
+PRODUCT_MARKET = {"COMI": "MILK", "BEEF": "BEEF", "PORK": "PORK", "POUM": "POUM", "EGGS": "EGGS", "SGMT": "SGMT",
                   "SGMI": "MILK"}
 
 
@@ -108,9 +108,9 @@ CAPRI_TO_MODEL = {
     "BULF": "BULF",
     "HEIF": "HFRS", "HEIR": "HFRS",
     "CAMF": "CALV", "CAFF": "CALV", "CAMR": "CALV", "CAFR": "CALV",
-    "SOWS": "PIGS", "PIGF": "PIGF",   # PIGS = sows (with piglets to 20 kg), PIGF = fattening pigs (CAPRI's split)
-    "HENS": "LAYS",
-    "POUF": "BROI",
+    "SOWS": "SOWS", "PIGF": "PIGF",   # SOWS = sows (with piglets to 20 kg), PIGF = fattening pigs (CAPRI's split)
+    "HENS": "HENS",
+    "POUF": "POUF",
     "SHGM": "SHGM", "SHGF": "SHGF",    # sheep and goats for milk / for fattening (CAPRI's split, October 2026)
 }
 

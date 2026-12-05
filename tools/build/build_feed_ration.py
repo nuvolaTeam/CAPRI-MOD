@@ -39,8 +39,8 @@ FEEDS = ["FGRA", "FMAI", "FOFA", "FROO", "FCOM", "FSGM", "FSTR", "FCER",
 CAPRI_TO_MODEL = {
     "DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "SCOW", "BULF": "BULF",
     "HEIF": "HFRS", "HEIR": "HFRS", "CAMF": "CALV", "CAFF": "CALV",
-    "CAMR": "CALV", "CAFR": "CALV", "SOWS": "PIGS", "PIGF": "PIGF",
-    "HENS": "LAYS", "POUF": "BROI", "SHGM": "SHGM", "SHGF": "SHGF",
+    "CAMR": "CALV", "CAFR": "CALV", "SOWS": "SOWS", "PIGF": "PIGF",
+    "HENS": "HENS", "POUF": "POUF", "SHGM": "SHGM", "SHGF": "SHGF",
 }
 # value: a number starting with a digit or minus, or GAMS's Eps (read as 0) -
 # a bare [-\d.Ee+]+ matched the 'E' of 'Eps' and crashed the conversion
@@ -49,7 +49,7 @@ CAPRI_TO_MODEL = {
 #: applies to HEIF's ration (REGISTERED)
 PMP_ACTS = {"DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "SCOW", "BULL": "BULF", "BULH": "BULF",
             "HEIR": "HFRS", "HEIF": "HFRS", "CAMF": "CALV", "CAFF": "CALV", "CAMR": "CALV",
-            "CAFR": "CALV", "SOWS": "PIGS", "PIGF": "PIGF", "HENS": "LAYS", "POUF": "BROI",
+            "CAFR": "CALV", "SOWS": "SOWS", "PIGF": "PIGF", "HENS": "HENS", "POUF": "POUF",
             "SHGM": "SHGM", "SHGF": "SHGF"}
 ROW = re.compile(r"^'([^']+)'\.'([^']+)'\.'([^']+)'\.'Y'\s+(-?\d[\d.Ee+\-]*|[Ee][Pp][Ss])")
 
@@ -99,7 +99,7 @@ def _attach_slopes(out, reg8, anim, var, slope_src, key):
 #: activities by intensity, BULL/BULH and HEIL/HEIH/HEIR, each with its herd; not the BULF and HEIF aggregates)
 PMP_ACTS_2030 = {"DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "SCOW", "BULL": "BULF", "BULH": "BULF",
                  "HEIR": "HFRS", "HEIL": "HFRS", "HEIH": "HFRS", "CAMF": "CALV", "CAFF": "CALV", "CAMR": "CALV",
-                 "CAFR": "CALV", "SOWS": "PIGS", "PIGF": "PIGF", "HENS": "LAYS", "POUF": "BROI",
+                 "CAFR": "CALV", "SOWS": "SOWS", "PIGF": "PIGF", "HENS": "HENS", "POUF": "POUF",
                  "SHGM": "SHGM", "SHGF": "SHGF"}
 
 

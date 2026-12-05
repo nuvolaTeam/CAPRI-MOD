@@ -55,8 +55,8 @@ def _read_csv(path, *a, **k):
         return read_source(path, *a, **k)
     k.setdefault("float_precision", "round_trip")
     return pd.read_csv(path, *a, **k)
-CODE_MAP = {"SWHE": "WHEA", "CORN": "MAIZ", "POUL": "POUM",
-            "BUTR": "BUTT", "SKIM": "SMIP"}
+CODE_MAP = {"SWHE": "WHEA", "MAIZ": "MAIZ", "POUM": "POUM",
+            "BUTT": "BUTT", "SMIP": "SMIP"}
 
 
 def main() -> None:

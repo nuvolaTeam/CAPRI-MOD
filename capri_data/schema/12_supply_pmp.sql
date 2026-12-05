@@ -91,7 +91,7 @@ CREATE TABLE pmp_capri_2030_animals (
 COMMENT ON TABLE pmp_capri_2030_animals IS 'CAPRI''s 2030 PMP terms of the animal activities (p_pmpQuadTechn(act, T, T)) as herd curvature per model animal, intensity pairs DCOL/DCOH, BULL/BULH, HEIL/HEIH by their Schur complement, g = h X / r (tools/build/build_animal_pmp_capri_2030.py, K61)';
 INSERT INTO value_units VALUES
   ('pmp_capri_2030_animals', 'g', 'U_EuPerHd', 'builder', 'h X / r: CAPRI''s herd curvature (1000 EUR per CAPRI level unit squared) times the level over level_ratio; EUR per model head for a 100% change of the herd'),
-  ('pmp_capri_2030_animals', 'x_capri', NULL, 'open', 'CAPRI''s 2030 reference LEVL of the animal''s CAPRI activities in CAPRI''s unit of each: 1000 head (U_1000hd), poultry (LAYS, BROI) million head (U_Miohd); two units in one column'),
+  ('pmp_capri_2030_animals', 'x_capri', NULL, 'open', 'CAPRI''s 2030 reference LEVL of the animal''s CAPRI activities in CAPRI''s unit of each: 1000 head (U_1000hd), poultry (HENS, POUF) million head (U_Miohd); two units in one column'),
   ('pmp_capri_2030_animals', 'level_ratio', 'U_ratio', 'builder', 'the model''s herd (1000 head) per unit of CAPRI''s LEVL (capri_level_ratio.csv, tools/build/build_capri_level_ratio.py)');
 
 -- file: capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030_animals_members.csv
@@ -107,7 +107,7 @@ CREATE TABLE pmp_capri_2030_animals_members (
 COMMENT ON TABLE pmp_capri_2030_animals_members IS 'as pmp_capri_2030_animals with the heifers'' three activities and the calves per sex as split members (--splits; read only with RegionalSupplyModel.use_cattle_member_splits, off by default, K65)';
 INSERT INTO value_units VALUES
   ('pmp_capri_2030_animals_members', 'g', 'U_EuPerHd', 'builder', 'h X / r: CAPRI''s herd curvature (1000 EUR per CAPRI level unit squared) times the level over level_ratio; EUR per model head for a 100% change of the herd'),
-  ('pmp_capri_2030_animals_members', 'x_capri', NULL, 'open', 'CAPRI''s 2030 reference LEVL of the animal''s CAPRI activities in CAPRI''s unit of each: 1000 head (U_1000hd), poultry (LAYS, BROI) million head (U_Miohd); two units in one column'),
+  ('pmp_capri_2030_animals_members', 'x_capri', NULL, 'open', 'CAPRI''s 2030 reference LEVL of the animal''s CAPRI activities in CAPRI''s unit of each: 1000 head (U_1000hd), poultry (HENS, POUF) million head (U_Miohd); two units in one column'),
   ('pmp_capri_2030_animals_members', 'level_ratio', 'U_ratio', 'builder', 'the model''s herd (1000 head) per unit of CAPRI''s LEVL (capri_level_ratio.csv, tools/build/build_capri_level_ratio.py)');
 
 -- file: capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030_cattle_members.csv
@@ -138,7 +138,7 @@ CREATE TABLE pmp_recipe_2017_animals (
 COMMENT ON TABLE pmp_recipe_2017_animals IS 'capri-mod''s own animal PMP terms with CAPRI''s recipe at the 2017 calibration point, as herd curvature per model animal (tools/build/build_pmp_recipe.py, build_animal_pmp_capri_2030.py)';
 INSERT INTO value_units VALUES
   ('pmp_recipe_2017_animals', 'g', 'U_EuPerHd', 'builder', 'h X / r: CAPRI''s herd curvature (1000 EUR per CAPRI level unit squared) times the level over level_ratio; EUR per model head for a 100% change of the herd'),
-  ('pmp_recipe_2017_animals', 'x_capri', NULL, 'open', 'CAPRI''s 2017 LEVL (res_17) of the animal''s CAPRI activities in CAPRI''s unit of each: 1000 head (U_1000hd), poultry (LAYS, BROI) million head (U_Miohd); two units in one column'),
+  ('pmp_recipe_2017_animals', 'x_capri', NULL, 'open', 'CAPRI''s 2017 LEVL (res_17) of the animal''s CAPRI activities in CAPRI''s unit of each: 1000 head (U_1000hd), poultry (HENS, POUF) million head (U_Miohd); two units in one column'),
   ('pmp_recipe_2017_animals', 'level_ratio', 'U_ratio', 'builder', 'the model''s herd (1000 head) per unit of CAPRI''s LEVL (capri_level_ratio.csv, tools/build/build_capri_level_ratio.py)');
 
 -- file: capri_data/2017/supply/pmp_recipe_2017_animals_members.csv
@@ -154,7 +154,7 @@ CREATE TABLE pmp_recipe_2017_animals_members (
 COMMENT ON TABLE pmp_recipe_2017_animals_members IS 'as pmp_recipe_2017_animals with the heifers'' and calves'' split members (--splits; read only with use_cattle_member_splits, K65)';
 INSERT INTO value_units VALUES
   ('pmp_recipe_2017_animals_members', 'g', 'U_EuPerHd', 'builder', 'h X / r: CAPRI''s herd curvature (1000 EUR per CAPRI level unit squared) times the level over level_ratio; EUR per model head for a 100% change of the herd'),
-  ('pmp_recipe_2017_animals_members', 'x_capri', NULL, 'open', 'CAPRI''s 2017 LEVL (res_17) of the animal''s CAPRI activities in CAPRI''s unit of each: 1000 head (U_1000hd), poultry (LAYS, BROI) million head (U_Miohd); two units in one column'),
+  ('pmp_recipe_2017_animals_members', 'x_capri', NULL, 'open', 'CAPRI''s 2017 LEVL (res_17) of the animal''s CAPRI activities in CAPRI''s unit of each: 1000 head (U_1000hd), poultry (HENS, POUF) million head (U_Miohd); two units in one column'),
   ('pmp_recipe_2017_animals_members', 'level_ratio', 'U_ratio', 'builder', 'the model''s herd (1000 head) per unit of CAPRI''s LEVL (capri_level_ratio.csv, tools/build/build_capri_level_ratio.py)');
 
 -- file: capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_recipe_2030_animals.csv
@@ -170,7 +170,7 @@ CREATE TABLE pmp_recipe_2030_animals (
 COMMENT ON TABLE pmp_recipe_2030_animals IS 'capri-mod''s own animal PMP terms with CAPRI''s recipe at the 2030 calibration point, as herd curvature per model animal (tools/build/build_pmp_recipe.py, build_animal_pmp_capri_2030.py)';
 INSERT INTO value_units VALUES
   ('pmp_recipe_2030_animals', 'g', 'U_EuPerHd', 'builder', 'h X / r: CAPRI''s herd curvature (1000 EUR per CAPRI level unit squared) times the level over level_ratio; EUR per model head for a 100% change of the herd'),
-  ('pmp_recipe_2030_animals', 'x_capri', NULL, 'open', 'CAPRI''s 2030 reference LEVL of the animal''s CAPRI activities in CAPRI''s unit of each: 1000 head (U_1000hd), poultry (LAYS, BROI) million head (U_Miohd); two units in one column'),
+  ('pmp_recipe_2030_animals', 'x_capri', NULL, 'open', 'CAPRI''s 2030 reference LEVL of the animal''s CAPRI activities in CAPRI''s unit of each: 1000 head (U_1000hd), poultry (HENS, POUF) million head (U_Miohd); two units in one column'),
   ('pmp_recipe_2030_animals', 'level_ratio', 'U_ratio', 'builder', 'the model''s herd (1000 head) per unit of CAPRI''s LEVL (capri_level_ratio.csv, tools/build/build_capri_level_ratio.py)');
 
 -- file: capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_recipe_2030_animals_members.csv
@@ -186,7 +186,7 @@ CREATE TABLE pmp_recipe_2030_animals_members (
 COMMENT ON TABLE pmp_recipe_2030_animals_members IS 'as pmp_recipe_2030_animals with the heifers'' and calves'' split members (--splits; read only with use_cattle_member_splits, K65)';
 INSERT INTO value_units VALUES
   ('pmp_recipe_2030_animals_members', 'g', 'U_EuPerHd', 'builder', 'h X / r: CAPRI''s herd curvature (1000 EUR per CAPRI level unit squared) times the level over level_ratio; EUR per model head for a 100% change of the herd'),
-  ('pmp_recipe_2030_animals_members', 'x_capri', NULL, 'open', 'CAPRI''s 2030 reference LEVL of the animal''s CAPRI activities in CAPRI''s unit of each: 1000 head (U_1000hd), poultry (LAYS, BROI) million head (U_Miohd); two units in one column'),
+  ('pmp_recipe_2030_animals_members', 'x_capri', NULL, 'open', 'CAPRI''s 2030 reference LEVL of the animal''s CAPRI activities in CAPRI''s unit of each: 1000 head (U_1000hd), poultry (HENS, POUF) million head (U_Miohd); two units in one column'),
   ('pmp_recipe_2030_animals_members', 'level_ratio', 'U_ratio', 'builder', 'the model''s herd (1000 head) per unit of CAPRI''s LEVL (capri_level_ratio.csv, tools/build/build_capri_level_ratio.py)');
 
 -- rule: the crop terms are symmetric (g_ij = g_ji, both stored) and their activities are crops

@@ -34,14 +34,16 @@ from capri_mod.policy.equations.prmcut import DATA_PRME
 from capri_mod.policy.premium_cut import EPS, CeilingRegions, premiums
 
 
-def year_data(units, d=None):
-    """{"yields", "hist", "slaughter"} of the units and their member states at the simulation year (DATA "Y")."""
+def year_data(units, d=None, col: str = "Y"):
+    """{"yields", "hist", "slaughter"} of the units and their member states at the simulation year (DATA "Y"; col
+    "BAS" at the base year, where CAPRI's ex-post mode sets DATA "Y" to "BAS": capmod/load_base_data_and_trends.gms
+    l. 653-656, KNOWN_ISSUES K252)."""
     d = d or _mtr.data()
     base = _mtr._base(d)
     regions = set(units) | {capri_ms(u) for u in units}
     out = {"yields": {}, "hist": {}, "slaughter": {}}
     for (r, a, i, c), v in base.items():
-        if r not in regions or c != "Y":
+        if r not in regions or c != col:
             continue
         if i == "YILD":
             out["yields"][(r, a)] = v
@@ -90,7 +92,7 @@ def year_premiums(units, levels: dict, year: int, base_year: int, schemes=None) 
     irscow) at the units, policy.gms run at the year's trend levels {(unit, activity): level}."""
     schemes = set(schemes or ("coupled", "area", "bps", "rd", "nordic", "irscow"))
     groups = _c14.data()["groups"]
-    yd = year_data(units)
+    yd = year_data(units, col="BAS" if int(year) == int(base_year) else "Y")
     lu = {str(a): float(v) for a, v in zip(_mtr.data()["lu"].activity, _mtr.data()["lu"].value)}
     by_ms = defaultdict(list)
     for u in units:

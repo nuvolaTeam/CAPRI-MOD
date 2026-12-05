@@ -432,7 +432,7 @@ class IncomeDistributionModule:
         from capri_mod.coupling.equations.calc_inc_indic import DATA_TOIN_Y
         from capri_mod.data.definitions import CROPS
         from capri_mod.fert.npk import NPKData, NUTRIENTS
-        if getattr(getattr(m, "data", None), "input_coefs_2030", None) is None or not hasattr(m, "_input_row_2030"):
+        if getattr(getattr(m, "data", None), "input_coefs_y", None) is None or not hasattr(m, "_input_row_y"):
             return {}
         D = NPKData.get()
         cr = D.capri_region(region)
@@ -448,7 +448,7 @@ class IncomeDistributionModule:
         for a in m.net_revenues.index:
             if a not in CROPS:
                 continue
-            iy = m._input_row_2030(a, "iy_uvag_eur_ha")
+            iy = m._input_row_y(a, "iy_uvag_eur_ha")
             c0 = vc.get(a) if hasattr(vc, "get") else None
             if iy is None and c0 is None and getattr(m.data, "sim_year", None) is not None:
                 # no CAPRI base-year data (NECR): no input in CAPRI's DATA at "Y" but the fertilisers' need, no base

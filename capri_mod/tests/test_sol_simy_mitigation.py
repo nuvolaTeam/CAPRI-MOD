@@ -266,10 +266,10 @@ def test_crop_toin_y_of_a_regional_model():
     from capri_mod.fert.npk import NPKData, NUTRIENTS
     from capri_mod.income.income_module import IncomeDistributionModule as I
     model = SimpleNamespace(net_revenues=pd.Series({"SWHE": 600.0, "MAIZ": 500.0, "DCOW": 1500.0}),
-                            data=SimpleNamespace(input_coefs_2030=pd.DataFrame({"iy_uvag_eur_ha": [1300.0]},
+                            data=SimpleNamespace(input_coefs_y=pd.DataFrame({"iy_uvag_eur_ha": [1300.0]},
                                                                                index=["SWHE"]),
                                                  variable_costs=pd.Series({"SWHE": 1445.6, "MAIZ": 1200.0})),
-                            _input_row_2030=lambda a, c: 1300.0 / 1.25 if a == "SWHE" else None,
+                            _input_row_y=lambda a, c: 1300.0 / 1.25 if a == "SWHE" else None,
                             _greendeal_tech_progress=lambda: 0.935)
     out = I.crop_toin_y("DK000000", model)
     D = NPKData.get()
@@ -278,5 +278,5 @@ def test_crop_toin_y_of_a_regional_model():
     assert set(out) == {"SWHE"}
     assert out["SWHE"] == pytest.approx((1445.6, 0.935 * 1300.0 / 1.25 + need))
     assert 300.0 < need < 600.0
-    model.data.input_coefs_2030 = None
+    model.data.input_coefs_y = None
     assert I.crop_toin_y("DK000000", model) == {}

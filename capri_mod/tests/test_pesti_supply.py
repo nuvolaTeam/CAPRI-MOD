@@ -15,7 +15,7 @@ PAR_2030 = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / 
 
 def test_the_region_reads_the_calibrated_pesticide_cells():
     """The loader's tables (loaders._pesticide_tables) carry each region's calibrated cells and NoDamageFac as written
-    in pesticide_par_2030.csv, under the model's activity codes (CAPRI's MAIZ as CORN, TWIN as WINE); the region takes
+    in pesticide_par_2030.csv, under the model's activity codes (CAPRI's own since 4 December 2026); the region takes
     them with supply.pest_disagg "agg5" (the default since 2 December 2026) at the 2030 market year, none with "none"
     (CAPRI's code default, pestDisaggStage none); "agg5" without the module's calibration (CAPRI's two technologies
     off, another market year, no pesticide_par_2030.csv) has the module off (RegionBuildBlock.pest_disagg_effective)."""
@@ -28,7 +28,7 @@ def test_the_region_reads_the_calibrated_pesticide_cells():
     cells = [r for r in rows if r["item"] != "YILD"]
     assert len(at["cells"]) == len(cells) > 100
     acts = set(at["cells"].index.get_level_values("activity"))
-    assert "CORN" in acts and "MAIZ" not in acts and {r["activity"] for r in cells} >= {"MAIZ"}
+    assert "MAIZ" in acts and "CORN" not in acts and {r["activity"] for r in cells} >= {"MAIZ"}
     for r in cells:
         c = at["cells"].loc[(c2m.get(r["activity"], r["activity"]), r["item"], r["technology"])]
         for k in L.PESTICIDE_CELL_COLUMNS:

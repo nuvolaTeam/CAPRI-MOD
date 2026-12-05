@@ -19,7 +19,7 @@ Code: `capri_mod/market/bilateral.py` (`BilateralCommodity`: one product's trade
   since 21 October 2026, KNOWN_ISSUES K56): CAPRI's market region NO000000, its own market region in
   `gams/aggregation/defaultA.agg` and linked to supply models (RMSSUP); before, CAPRI's bilateral data folded it into
   ROW while its supply regions NO01-NO07 fed the EU's market supply.
-- The EU is one market region by default. With `MarketModule.eu_blocks = True` (`run_f2f_2030.py --eu-blocks`) it is
+- The EU is one market region by default. With `MarketModule.eu_blocks = True` (`run_f2f.py --eu-blocks`) it is
   CAPRI's two trade blocks of `gams/aggregation/defaultA.agg`, EU_WEST (EU-14, with Belgium and Luxembourg as CAPRI's
   BL) and EU_EAST (EU-13), each with its own market prices and bilateral trade between them
   (`capri_data/codes/eu_market_blocks.csv`, data files `*_eu2.csv`). The EU's common external tariff and the EU's
@@ -31,7 +31,7 @@ Code: `capri_mod/market/bilateral.py` (`BilateralCommodity`: one product's trade
   ([DAIRY_PROCESSING.md](DAIRY_PROCESSING.md)); there is no world raw milk price (KNOWN_ISSUES K165).
 - Products follow CAPRI's market products: wheat is soft plus durum wheat (durum's price signal follows wheat's,
   `model.py`), olives reach the market as olive oil and paddy rice as milled rice at CAPRI's member-state processing
-  yields (`processing_yields.csv`, `tools/build/build_processing_yields.py`), sugar beet as white sugar
+  yields (`processing_yields_<year>.csv`, `tools/build/build_processing_yields.py`), sugar beet as white sugar
   ([WORLD_MARKET_BASELINE.md](WORLD_MARKET_BASELINE.md)); rye and oats are markets of their own.
 
 ## Equations
@@ -81,12 +81,12 @@ Supply (`supply_response`, region_ratio given):
   = p_hessNQSupp × PPRI0_y / INPE at CAPRI's 2030 calibration point, the Hessian completed as CAPRI's market model
   completes it (symmetric; tiny terms and products without ProdNQ_ deleted; `tools/lib/_capri_nq.py`), the own and
   cross-price terms over the market products and raw milk (the region's dairy block's price); raw milk's own supply
-  function in the dairy block takes its cross-price terms as a shift (`noneu_market_supply_nq.csv`,
+  function in the dairy block takes its cross-price terms as a shift (`noneu_market_supply_nq_<year>.csv`,
   `tools/build/build_noneu_market_supply_nq.py`; KNOWN_ISSUES K54-3). The feed energy price FEDE moves with CAPRI's
   FeedBal_ ([FEED_MARKETS.md](FEED_MARKETS.md), audit M3, since 29 October 2026), and the rents of CAPRI's land inputs
   (TCRP, FRUN, FODFAL) with CAPRI's market land block (LandSupplyMNL_, since 4 November 2026; held at the calibration
   point before). From 20 to 29 October 2026 the form was one own-price constant elasticity per region and product,
-  CAPRI's 2017 p_elasSupp (`supply_elas_region.csv`, still the anticipation of Norway's supply-model products). Crushing, the non-EU dairy blocks and the biofuel markets set their products' supply at
+  CAPRI's p_elasSupp of the run's year (`supply_elas_region_<SIMY>.csv`, KNOWN_ISSUES K255; still the anticipation of Norway's supply-model products). Crushing, the non-EU dairy blocks and the biofuel markets set their products' supply at
   the regional prices ([OILSEED_CRUSHING.md](OILSEED_CRUSHING.md), [DAIRY_PROCESSING.md](DAIRY_PROCESSING.md),
   [BIOFUEL_MARKET.md](BIOFUEL_MARKET.md)).
 - EU: the supply models' output, anticipated against the price the supply models last saw:
@@ -98,7 +98,7 @@ Supply (`supply_response`, region_ratio given):
 - Norway (`MarketModule.SUP_NONEU_REGIONS`, CAPRI's RMSSUP outside the EU): as the EU, its market supply is its supply
   models' output (country NO of the bridged supply, `_split_supply`), fixed within one market solve and anticipated
   against the prices its models last saw (`_sup_price_seen`) with Norway's own CAPRI elasticity (p_elasSupp of
-  NO000000, `supply_elas_region.csv`); products without a supply-model activity in Norway (fish) keep CAPRI's market
+  NO000000, `supply_elas_region_<SIMY>.csv`); products without a supply-model activity in Norway (fish) keep CAPRI's market
   supply function at Norway's price against base (pork did until Norway's regions got CAPRI's pig herds, 21 October
   2026: the switch is per product, by the supply models' output). Its raw milk goes to
   its own dairy block (CAPRI's NO000000 block in `dairy_world_processing.csv`, raw milk delivered from its supply
@@ -111,7 +111,7 @@ Supply (`supply_response`, region_ratio given):
 
 Use (`demand_response`, at the consumer price PA_i): CAPRI's GL food demand on the human-consumption share of use;
 feed (EU and Norway: CAPRI's feed bulks following the supply models' herds, [FEED_MARKETS.md](FEED_MARKETS.md),
-Norway's from `feed_bulks_noneu.csv` on CAPRI's feed share of its use; other non-EU regions: p_ElasFeed, which CAPRI
+Norway's from `feed_bulks_noneu_<year>.csv` on CAPRI's feed share of its use; other non-EU regions: p_ElasFeed, which CAPRI
 has only outside RMSSUP); processing (ProcNQ_);
 crushing; biofuel feedstocks and biofuel use; dairy products; the remaining share of use keeps an own-price response
 QD0 (P/P0)^eta.

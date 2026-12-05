@@ -858,7 +858,7 @@ class RunScenarioBlock:
                 _sr_ = supply_results or {}
                 _herd = {a_: float(sum(float(getattr(x_, "activities", pd.Series(dtype=float)).get(a_, 0.0))
                                        for r_, x_ in _sr_.items() if _is_eu(r_)))
-                         for a_ in ("DCOW", "SCOW", "BULF", "HFRS", "CALV", "PIGF", "PIGS", "BROI", "LAYS", "SHGM", "SHGF")}
+                         for a_ in ("DCOW", "SCOW", "BULF", "HFRS", "CALV", "PIGF", "SOWS", "POUF", "HENS", "SHGM", "SHGF")}
                 _dlh = self.market_module.ev.dairy_last or {}
                 _hist.append({"it": outer_iter + 1,
                               "signal": price_signal.astype(float).to_dict(),
@@ -1228,7 +1228,7 @@ class RunScenarioBlock:
                 "young_animal_prices": dict(self.supply_module.seen.yani_price_ratio or {}),
                 "young_animal_imbalance": float(getattr(self.res, "yani_imbalance", 0.0) or 0.0),
                 "young_animal_markets": dict(getattr(self.res, "yani_detail", None) or {}),
-                "pmp_source": str(getattr(self.supply_module, "pmp_source", "capri2030")),
+                "pmp_source": str(getattr(self.supply_module, "pmp_source", "capri")),
                 "pmp_capri_parts": list(getattr(self.supply_module, "pmp_capri_parts", ())),
                 # regions whose NLP solve took a fallback in this run (JRC121368's relaxed N target, IPOPT's last
                 # point kept as CAPRI keeps a non-optimal solve), each with IPOPT's status (supply_module._nlp_solve)

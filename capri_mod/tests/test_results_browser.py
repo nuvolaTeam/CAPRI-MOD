@@ -169,8 +169,8 @@ def test_codes_are_named_from_capris_texts_by_their_context():
     # CAPRI's own code: ROWS.csv's text
     assert RD.code_label("SWHE", "cols", "supply") == "SWHE · Soft wheat"
     # a model activity under its own code, named by the CAPRI activity it stands for (codes/model_activities.csv)
-    assert RD.code_name("PIGS", "cols", "supply") == "Sows for piglet production"
-    assert RD.code_name("CORN", "cols", "supply") == "Grain maize"
+    assert RD.code_name("SOWS", "cols", "supply") == "Sows for piglet production"
+    assert RD.code_name("MAIZ", "cols", "supply") == "Grain maize"
     # the same code as a market product: the CAPRI product it stands for (codes/model_commodities.csv)
     assert RD.code_name("SWHE", "rows", "market") == "Aggregate of soft wheat and durum"
     # regions from RALL.csv, the model's EU27 through its CAPRI market region

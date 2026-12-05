@@ -16,7 +16,17 @@ Replaces capri_data/baselines/capri_greendeal_ref/1730/environment/manure_trade_
 `res_2_1730greendeal_refdefaulta` by CAPRI code: its Romanian and Irish regions (CAPRI's older codes) were missing,
 so 155 kt of CAPRI's net trade (Romania 125, Ireland 30) was not in the model's balances.
 
+At the base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md): CAPRI's
+ex-post mode starts from its fertiliser calibration at "bas" (capmod/load_fert_baseline.gms l. 140-141), whose manure
+trade is p_priorMTrade(r, "postMode", "MANN", "BAS") of priFertDist_<CC>1730defaulta (at 2030 the same record equals
+the reference's MTRADE within 1e-5; the "BAS" records are the same in the 2040 baseline's files); EXCRET is CAPREG's
+2017 sum of LEVL x MANN / 1000 over the animal activities (calc_nbalance.gms l. 144-146; at 2030 the reference's
+EXCRET equals that sum within 5.1e-16), from tools/build/build_manure_losses.py's kept extract of CAPREG's DATA2. The
+trade records are kept with --download as capri_data/sources/raw/capri/results/fert/manure_trade_bas.parquet. Output:
+capri_data/2017/environment/manure_trade_2017.csv.
+
     python tools/build/build_manure_trade_base.py [--src capri_sources/exports/res_2_1730greendeal_refdefaulta.zip]
+    python tools/build/build_manure_trade_base.py --year 2017 [--download]
 """
 from __future__ import annotations
 import argparse, importlib.util, re, sys
@@ -36,11 +46,46 @@ KEEP = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "res_2_17
 DEST = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "manure_trade_2030.csv"
 
 
+KEEP_BAS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "fert" / "manure_trade_bas.parquet"
+
+
+def _trade_bas(download: bool) -> dict:
+    """{(CAPRI region, "MTRADE" | "EXCRET"): kt N} at the base year (see the docstring)."""
+    if download:
+        import tempfile
+        from huggingface_hub import snapshot_download
+        rows = []
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(snapshot_download("nuvolaTeam/capri-mod-raw", repo_type="dataset", local_dir=td,
+                                       allow_patterns=["capri/results/fert/priFertDist_*1730defaulta/p_priorMTrade.parquet"]))
+            for f in sorted((d / "capri" / "results" / "fert").glob("priFertDist_*1730defaulta")):
+                t = pd.read_parquet(f / "p_priorMTrade.parquet")
+                t = t[(t.d2 == "postMode") & (t.d3 == "MANN") & (t.d4 == "BAS")]
+                rows.append(pd.DataFrame({"capri_region": t.d1.values, "kt_n": t.value.astype(float).values}))
+        KEEP_BAS.parent.mkdir(parents=True, exist_ok=True)
+        write_source(pd.concat(rows).sort_values("capri_region"), KEEP_BAS, index=False)
+        print(f"kept {KEEP_BAS.relative_to(ROOT)}")
+    v = {(r.capri_region, "MTRADE"): float(r.kt_n) for r in read_source(KEEP_BAS).itertuples(index=False)}
+    sys.path.insert(0, str(ROOT / "tools" / "build"))
+    from build_manure_losses import capreg_animals_2017
+    for code, d in capreg_animals_2017().items():
+        acts = {a for (a, _i) in d}
+        v[(code, "EXCRET")] = sum(d.get((a, "LEVL"), 0.0) * d.get((a, "MANN"), 0.0) for a in acts) / 1000.0
+    return v
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", type=Path,
                     default=BASELINE_REF)
+    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's reference) or 2017 (the base year)")
+    ap.add_argument("--download", action="store_true", help="with --year 2017: read the raw set")
     a = ap.parse_args()
+    if a.year not in (2030, 2017):
+        raise SystemExit(f"--year {a.year}: 2030 or 2017")
+    if a.year == 2017:
+        return write(_trade_bas(a.download), ROOT / "capri_data" / "2017" / "environment" / "manure_trade_2017.csv",
+                     "CAPRI base year (ex-post) p_priorMTrade BAS / CAPREG EXCRET ")
     if a.src.exists():
         txt = grep(r"^'[A-Z0-9]{8}'\.''\.'(MTRADE|EXCRET)'\.'NITF'\.'2030'", str(a.src))
         pat = re.compile(r"^'([A-Z0-9]{8})'\.''\.'(MTRADE|EXCRET)'\.'NITF'\.'2030'\s+([-\d.Ee+]+)")
@@ -50,6 +95,11 @@ def main():
         print(f"extracted {len(rows)} rows -> {KEEP.relative_to(ROOT)}")
     src = read_source(KEEP)
     v = {(r.capri_region, r.item): float(r.kt_n) for r in src.itertuples()}
+    write(v, DEST, "CAPRI 2030 Green Deal baseline MTRADE/EXCRET ")
+
+
+def write(v: dict, dest: Path, label: str) -> None:
+    """The model regions' export share and import per ha from CAPRI's MTRADE and EXCRET per region, {(code, item)}."""
     spec = importlib.util.spec_from_file_location("_mr", ROOT / "tools" / "lib" / "_model_regions.py")
     mr = importlib.util.module_from_spec(spec); spec.loader.exec_module(mr)
     sys.path.insert(0, str(ROOT))
@@ -70,11 +120,11 @@ def main():
             out[r] = (sh, kg, "+".join(sorted(codes)))
     rows = [dict(region=r, export_share=out.get(r, (0.0, 0.0, ""))[0],
                  import_kg_n_per_ha=out.get(r, (0.0, 0.0, ""))[1],
-                 source="CAPRI 2030 Green Deal baseline MTRADE/EXCRET " + out.get(r, (0, 0, "none"))[2])
+                 source=label + out.get(r, (0, 0, "none"))[2])
             for r in regs]
     new = pd.DataFrame(rows)
-    new.to_csv(DEST, index=False)
-    print(f"wrote {DEST.relative_to(ROOT)}: {len(new)} regions")
+    new.to_csv(dest, index=False)
+    print(f"wrote {dest.relative_to(ROOT)}: {len(new)} regions")
     print(f"CAPRI EU net trade sum (regional rows): exports {sum(max(0, x) for (c, i), x in v.items() if i == 'MTRADE' and mr.regional_row(c)):.0f} kt")
 
 

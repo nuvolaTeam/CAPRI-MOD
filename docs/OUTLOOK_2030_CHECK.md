@@ -11,7 +11,7 @@ markets, income and environment 2020-2030*, doi:10.2762/252413), Annex tables 8.
 - Data: `capri_data/validation/eu_outlook_2020_2030.csv` (`tools/build/build_eu_outlook_2030.py`; 435 rows, years
   2016-2030).
 - Table: `python tools/check/compare_outlook_2030.py RUN.pkl [OUT.csv]`, with RUN.pkl a run saved by
-  `tools/run/run_f2f_2030.py`.
+  `tools/run/run_f2f.py`.
 
 ## How to read it
 

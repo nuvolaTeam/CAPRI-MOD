@@ -34,10 +34,10 @@ def test_the_animals_market_items_are_capris_outputs():
     sheep's milk COMI and SGMI, the poultry POUM, the others their own code."""
     from capri_mod.income.eaa_ms import animal_products, crop_products
     ap = animal_products()
-    assert ap[("DCOW", "MILK")] == "COMI" and ap[("SHGM", "MILK")] == "SGMI" and ap[("LAYS", "POUL")] == "POUM"
-    assert ap[("BROI", "POUL")] == "POUM" and ap[("DCOW", "BEEF")] == "BEEF" and ap[("PIGF", "PORK")] == "PORK"
+    assert ap[("DCOW", "MILK")] == "COMI" and ap[("SHGM", "MILK")] == "SGMI" and ap[("HENS", "POUM")] == "POUM"
+    assert ap[("POUF", "POUM")] == "POUM" and ap[("DCOW", "BEEF")] == "BEEF" and ap[("PIGF", "PORK")] == "PORK"
     cp = crop_products()
-    assert cp["CORN"] == "MAIZ" and cp["GRAE"] == "GRAS" and cp["GRAI"] == "GRAS" and cp["WINE"] == "TWIN"
+    assert cp["MAIZ"] == "MAIZ" and cp["GRAE"] == "GRAS" and cp["GRAI"] == "GRAS" and cp["TWIN"] == "TWIN"
     assert cp["SWHE"] == "SWHE" and "FALL" not in cp
 
 

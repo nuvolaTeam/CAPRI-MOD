@@ -66,7 +66,7 @@ ROOT = Path(__file__).resolve().parents[2]
 D = ROOT / "capri_data" / "2017" / "abatement" / "ammonia"
 MODEL_ANIMAL = {"DCOL": "DCOW", "DCOH": "DCOW", "BULL": "BULF", "BULH": "BULF", "HEIL": "HFRS", "HEIH": "HFRS",
                 "HEIR": "HFRS", "SCOW": "SCOW", "CAMR": "CALV", "CAFR": "CALV", "CAMF": "CALV", "CAFF": "CALV",
-                "PIGF": "PIGF", "SOWS": "PIGS", "HENS": "LAYS", "POUF": "BROI", "SHGF": "SHGF", "SHGM": "SHGM"}
+                "PIGF": "PIGF", "SOWS": "SOWS", "HENS": "HENS", "POUF": "POUF", "SHGF": "SHGF", "SHGM": "SHGM"}
 MITT = {"DCOL": ("DAICOW_L", "DAICOW_S"), "DCOH": ("DAICOW_L", "DAICOW_S")}
 for _a in ("SCOW", "BULL", "BULH", "HEIL", "HEIH", "HEIR", "CAMR", "CAFR", "CAFF", "CAMF"):
     MITT[_a] = ("OCOW_L", "OCOW_S")

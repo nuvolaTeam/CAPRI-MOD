@@ -5,9 +5,22 @@ docs/dev/ARCHITECTURE_REFACTOR.md); the module-level names they use are environm
 module once environmental_module is loaded (capri_mod.utils.mixins.inject_names); the annotations are not evaluated.
 """
 from __future__ import annotations
+from capri_mod.data.inputs import sim_name as _sim_name
 from capri_mod import statekit as _est   # the state objects' helpers
 from capri_mod.fert.npk import endo_slope as _endo_slope
 from capri_mod.fert.inner_fert_dist import SOURCES as _FERT_SOURCES   # CAPRI's nutrient sources, one definition
+
+
+def _year_caches(cls) -> None:
+    """The class-level caches of the simulation year's tables (CAPRI's N balance items, crop N, mineral N of the
+    year) emptied when the run's simulation year differs from theirs (projection.sim_year; one year per run, but a
+    process can hold runs of two years, e.g. the tests)."""
+    from capri_mod.data.inputs import sim_year
+    sy = sim_year()
+    if getattr(cls, "_CACHE_SIMY", None) != sy:
+        for n in ("_GNB_TOT", "_MIN30", "_CROP_N", "_P_APPL"):
+            setattr(cls, n, None)
+        cls._CACHE_SIMY = sy
 
 
 class NitrogenBlock:
@@ -77,9 +90,10 @@ class NitrogenBlock:
     def _gnb_row(self, region):
         """CAPRI's 2030 balance items for the CAPRI region of a model region (national where the
         region is not separate in CAPRI), from capri_gnb_components_2030.csv, or {}."""
+        _year_caches(type(self))
         g = getattr(type(self), "_GNB_TOT", None)
         if g is None:
-            g = _inputs.current().csv("capri_gnb_components_2030.csv", "environment").pivot_table(
+            g = _inputs.current().csv(_sim_name("capri_gnb_components_{SIMY}.csv"), "environment").pivot_table(
                 index="capri_region", columns="item", values="kg_n_per_ha")
             type(self)._GNB_TOT = g
         self._capri_crop_n(region)                         # builds the region map
@@ -139,10 +153,11 @@ class NitrogenBlock:
         return cache[ck]
 
     @classmethod
-    def _mineral_2030(cls):
+    def _mineral_y(cls):
         """{CAPRI region: {model crop: kg mineral N per ha}} of CAPRI's 2030 reference (npk_crop_coefs_2030.csv, N)."""
+        _year_caches(cls)
         if getattr(cls, "_MIN30", None) is None:
-            t = _inputs.current().csv("npk_crop_coefs_2030.csv", "environment")
+            t = _inputs.current().csv(_sim_name("npk_crop_coefs_{SIMY}.csv"), "environment")
             t = t[t["nutrient"] == "N"]
             cls._MIN30 = {}
             for r in t.itertuples(index=False):
@@ -156,13 +171,14 @@ class NitrogenBlock:
         simulation data (fertned.gms, fertpar.gms; K191), residues CAPRI's 2030 MANN less deposition (K163), removal and
         residues scaled so the region's totals equal CAPRI's EXPPRD and CRESID."""
         cls = type(self)
+        _year_caches(cls)
         if cls._CROP_N is None:
             inp = _inputs.current()
             cls._CROP_N = {}
             cls._CROP_N_RES = {}
             cls._CROP_N_FIXN2O = {}
-            t = inp.csv("capri_crop_n_coefs_2030.csv", "environment")
-            tot = inp.csv("capri_gnb_components_2030.csv", "environment").pivot_table(
+            t = inp.csv(_sim_name("capri_crop_n_coefs_{SIMY}.csv"), "environment")
+            tot = inp.csv(_sim_name("capri_gnb_components_{SIMY}.csv"), "environment").pivot_table(
                 index="capri_region", columns="item", values="kg_n_per_ha")
             # the model's regions are CAPRI's units: each its own CAPRI region (a dict that returns the key)
             cls._CROP_N_MAP = IdentityMap()
@@ -259,7 +275,7 @@ class NitrogenBlock:
             kr, dep = type(self)._CROP_N_RES[self._crop_n_region(region)]
             d = fout_yield_change(region, crop, y0, y, ys_, "N", AtmDep=dep)
             if d is None:
-                raise RuntimeError(f"no fertned arguments for {crop} in {region} (capri_crop_fertned_parts_2030.csv)")
+                raise RuntimeError(f"no fertned arguments for {crop} in {region} ({_sim_name('capri_crop_fertned_parts_{SIMY}.csv')})")
             res = res + kr * d
         from capri_mod.supply.equations.fertned import p_technFact_FNUT
         tf = p_technFact_FNUT(techn_fact)
@@ -272,7 +288,7 @@ class NitrogenBlock:
         set-aside: CAPRI's 2017 results carry no NMIN for FALL, VSET, SETA; K100). The setting that chose the 2017 NMIN
         for every region (environment.base_mineral_n "capri2017", the base until 14 November 2026) was retired on
         23 November 2026."""
-        t30 = self._mineral_2030()
+        t30 = self._mineral_y()
         if region in t30:
             return float(t30[region].get(crop, 0.0))
         _regn = self._cached_row("mineral_n_regional", region)
@@ -328,7 +344,7 @@ class NitrogenBlock:
         try:
             g = getattr(type(self), "_GNB_TOT", None)
             if g is None:
-                g = _inputs.current().csv("capri_gnb_components_2030.csv", "environment").pivot_table(
+                g = _inputs.current().csv(_sim_name("capri_gnb_components_{SIMY}.csv"), "environment").pivot_table(
                     index="capri_region", columns="item", values="kg_n_per_ha")
                 type(self)._GNB_TOT = g
             to8 = getattr(type(self), "_CROP_N_MAP", {})
@@ -564,7 +580,7 @@ class NitrogenBlock:
 
         # Biological N fixation: CAPRI's per crop and region (BIOFIX, _capri_crop_n)
         if not _cn and any(activities.get(c, 0.0) > 0 for c in CROPS):
-            raise RuntimeError(f"no CAPRI crop N coefficients for {region} (capri_crop_n_coefs_2030.csv)")
+            raise RuntimeError(f"no CAPRI crop N coefficients for {region} ({_sim_name('capri_crop_n_coefs_{SIMY}.csv')})")
         n_fixation = n_fix_c
 
         # Atmospheric deposition (~20 kg N/ha/year EU average)
@@ -575,7 +591,7 @@ class NitrogenBlock:
         _dep = self.data.get("n_deposition_regional") if hasattr(self, "data") else None
         _dep_ha = 0.0
         if total_uaa > 0 and (_dep is None or region not in getattr(_dep, "index", [])):
-            raise RuntimeError(f"no CAPRI deposition for {region} (n_deposition_regional.csv)")
+            raise RuntimeError(f"no CAPRI deposition for {region} (n_deposition_regional_<year>.csv)")
         if _dep is not None and region in getattr(_dep, "index", []):
             _v = float(_dep.at[region, "deposition_kg_n_per_ha"])
             if _v == _v and _v >= 0:
@@ -718,7 +734,13 @@ class NitrogenBlock:
             caps = {(g, "MINE"): v for g, v in gcaps.items() if v > 0}
             for g, v in (mineral_cap.get("limcres") or {}).items():
                 caps[(g, "CRES")] = v
-        out = inner.allocate(region, crops, M, E, C, av, crop_factor=fac, caps=caps, mode_crop_areas=mode_crops)
+        # each crop's own need (CAPRI's DATA(crop, NITF); none without a main-output yield, K185), so that a group's need
+        # follows its crops' (InnerFertDist.crop_need_weight, K241)
+        from capri_mod.supply.equations.fertned import DATA_FNUT
+        cneed = {c: DATA_FNUT(_D.crop_coef(_cr, "N", c, "need_kg_ha"), float(yields.get(c, _yb.get(c, 0.0)) or 0.0)
+                              if hasattr(yields, "get") else float(_yb.get(c, 0.0) or 0.0)) for c in crops} if _cr else None
+        out = inner.allocate(region, crops, M, E, C, av, crop_factor=fac, caps=caps, mode_crop_areas=mode_crops,
+                             crop_need=cneed)
         cap_scale = 1.0
         if caps and (out is None or not out["converged"]):
             # The supply model holds mineral N at most at the caps' capacity, sum_g cap_g x area_g; the beta
@@ -877,12 +899,13 @@ class NitrogenBlock:
         return out
 
     def _winter_cover_now(self, region, supply_result):
-        """(base, current) winter cover share (CAPRI's v_Miti(CATC, WinterCov)): the 2030 catch-crop share and, under
-        the catch-crop requirement, the required area over UAAR (supply result's cover_crops)."""
+        """(base, current) winter cover share (CAPRI's v_Miti(CATC, WinterCov)): the catch-crop share at the simulation
+        year (cover_crops.csv catc_share_<SIMY>) and, under the catch-crop requirement, the required area over UAAR
+        (supply result's cover_crops)."""
         cc = self.data.get("cover_crops") if hasattr(self, "data") else None
         w0 = 0.0
         if cc is not None and region in getattr(cc, "index", []):
-            v = cc.at[region, "catc_share_2030"]
+            v = cc.at[region, _sim_name("catc_share_{SIMY}")]
             w0 = float(v) if v == v else 0.0
         cv = getattr(supply_result, "cover_crops", None) or {}
         w1 = float(cv["req"]) / float(cv["uaa"]) if cv.get("req") is not None and float(cv.get("uaa", 0.0) or 0.0) > 0 else w0

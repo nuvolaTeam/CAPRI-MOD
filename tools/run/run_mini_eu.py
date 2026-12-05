@@ -1,4 +1,4 @@
-"""Mini-EU regression run: the 2030 Farm-to-Fork run (tools/run/run_f2f_2030.py) on 20 CAPRI units that cover the
+"""Mini-EU regression run: the 2030 Farm-to-Fork run (tools/run/run_f2f.py) on 20 CAPRI units that cover the
 model's structures, as a fast check between full reference runs (task 239, agreed 27 October 2026).
 
 A subset run is its own small market: the EU's supply is these units' (K83), so its prices are not the full run's.
@@ -53,8 +53,8 @@ def main():
     ap.add_argument("--scenario", default="f2f")
     ap.add_argument("--reference", default="")
     a = ap.parse_args()
-    env = None                 # run_f2f_2030.py fixes the hash seed itself: no environment to pass
-    cmd = [sys.executable, str(ROOT / "tools" / "run" / "run_f2f_2030.py"), a.out, "--scenario", a.scenario,
+    env = None                 # run_f2f.py fixes the hash seed itself: no environment to pass
+    cmd = [sys.executable, str(ROOT / "tools" / "run" / "run_f2f.py"), a.out, "--scenario", a.scenario,
            "--regions", ",".join(UNITS)]
     r = subprocess.run(cmd, cwd=ROOT, env=env)
     if r.returncode:

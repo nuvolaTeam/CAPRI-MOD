@@ -19,7 +19,13 @@ Output: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_gas_sha
     and storage, at application, at grazing), n2o_lea (N2O-N of the housing runoff), nh3_hs, nh3_appl, nh3_graz,
     nox_hs, nox_appl, nox_graz (N), gas_tot (N of every gas, GASANI / MANN), run_tot (N, RUNANI / MANN)
 
-    python tools/build/build_manure_gas_shares_ref_2030.py [--download]
+At the base year (--year 2017; KNOWN_ISSUES K252): each CAPRI animal's shares per kg excreted are the reference's (CAPRI's
+ex-post mode runs on the same ScenYear 2020 factors, capmod/create_sim_ini_gdx.gms l. 176-178; the shares of
+res_2_1730 and res_2_1740 equal within 4.4e-16 for GASANI and RUNANI, the 95th percentile of the gases' 3.2e-4), the
+model animal's weights CAPREG's 2017 LEVL x MANN (tools/build/build_manure_losses.py capreg_animals_2017, its kept
+extract). Output: capri_data/2017/environment/manure_gas_shares_ref_2017.csv.
+
+    python tools/build/build_manure_gas_shares_ref_2030.py [--download] [--year 2030 | 2017]
 """
 from __future__ import annotations
 
@@ -38,7 +44,7 @@ sys.path[:0] = [str(ROOT / "tools" / d) for d in ("lib", "build")]
 from capri_mod.csvio import read_csv, to_csv  # noqa: E402
 from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sources: Parquet)
 from _model_regions import CTRY as MS_CODE  # noqa: E402  CAPRI member-state codes
-from build_manure_losses import CAPRI_TO_MODEL  # noqa: E402  CAPRI's animal activities -> the model's animals
+from build_manure_losses import CAPRI_TO_MODEL, at_base_year, capreg_animals_2017  # noqa: E402  CAPRI's animals
 
 REPO = "nuvolaTeam/capri-mod-raw"
 RAW = "capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut.parquet"
@@ -72,7 +78,11 @@ def _extract() -> pd.DataFrame:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--download", action="store_true", help="read the raw set (else the kept extract)")
+    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's reference) or 2017 (the base year)")
     a = ap.parse_args()
+    if a.year not in (2030, 2017):
+        raise SystemExit(f"--year {a.year}: 2030 or 2017")
+    out_path = OUT if a.year == 2030 else ROOT / "capri_data" / "2017" / "environment" / "manure_gas_shares_ref_2017.csv"
     if a.download:
         write_source(_extract(), KEEP, index=False)
         print(f"kept {KEEP.relative_to(ROOT)}")
@@ -80,6 +90,8 @@ def main() -> None:
     v = defaultdict(dict)                                  # {CAPRI region: {(activity, item): value}}
     for r in ex.itertuples(index=False):
         v[r.region][(r.act, r.item)] = float(r.value)
+    if a.year == 2017:
+        v = at_base_year(v, capreg_animals_2017(), N2O + NITROGEN)
 
     def shares(codes):
         """{model animal: {column: share}} over the CAPRI regions codes, LEVL x MANN weights; animals with a loss row."""
@@ -113,15 +125,15 @@ def main() -> None:
     stages = out[[c for c in COLS if c[:3] in ("n2o", "nh3", "nox") and c != "n2o_lea"]].sum(axis=1)
     if (stages > out["gas_tot"] + 1e-9).any():
         raise SystemExit("the gases' stages exceed GASANI")
-    ml = read_csv(OUT.parent / "manure_housing_losses_2030.csv", keep_default_na=False).set_index(["region", "animal"])
+    ml = read_csv(out_path.parent / f"manure_housing_losses_{a.year}.csv", keep_default_na=False).set_index(["region", "animal"])
     j = out.set_index(["region", "animal"]).join(ml["loss_share"], how="inner")
     dev = float(((j["gas_tot"] + j["run_tot"]) - j["loss_share"]).abs().max())
     if dev > 1e-9:
-        raise SystemExit(f"gas_tot + run_tot differs from manure_housing_losses_2030.csv by up to {dev}")
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    to_csv(out, OUT, index=False)
-    print(f"wrote {OUT.relative_to(ROOT)}: {len(out)} rows, {out.region.nunique()} regions; "
-          f"(gas_tot + run_tot) = manure_housing_losses_2030.csv's loss share within {dev:.1e} ({len(j)} rows)")
+        raise SystemExit(f"gas_tot + run_tot differs from manure_housing_losses_{a.year}.csv by up to {dev}")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    to_csv(out, out_path, index=False)
+    print(f"wrote {out_path.relative_to(ROOT)}: {len(out)} rows, {out.region.nunique()} regions; "
+          f"(gas_tot + run_tot) = manure_housing_losses_{a.year}.csv's loss share within {dev:.1e} ({len(j)} rows)")
 
 
 if __name__ == "__main__":

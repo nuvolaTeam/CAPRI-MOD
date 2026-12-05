@@ -60,6 +60,40 @@ def year_dir(root, year, base_year=None, baseline=None) -> Path:
     return Path(root) / "baselines" / (baseline or default_baseline()) / f"{by[-2:]}{str(year)[-2:]}"
 
 
+def sim_year() -> int:
+    """The run's simulation year, CAPRI's %SIMY% (the setting projection.sim_year): the year of the projected inputs the
+    run reads, in <root>/baselines/<baseline>/<BAS><SIM> (year_dir) under names that carry the year ("_<SIMY>",
+    sim_name). One per run, as CAPRI's CAPMOD run has one %SIMY% (ProjectionModule.run projects to it)."""
+    from capri_mod.settings import current as _settings
+    return int(_settings().get("projection.sim_year"))
+
+
+def sim_name(template: str, year=None) -> str:
+    """A projected input's name at the run's simulation year (or `year`): "{SIMY}" replaced by the year
+    ("input_coefs_{SIMY}.csv" -> "input_coefs_2030.csv", "capri_ref_{SIMY}" -> "capri_ref_2030")."""
+    return str(template).replace("{SIMY}", str(int(year) if year is not None else sim_year()))
+
+
+def base_year_run() -> bool:
+    """True where the run's simulation year is its base year (projection.sim_year = run.base_year): a run of the base
+    year's data set on the base year's own inputs, CAPRI's ex-post mode (%SIMY% = %BASY%: the trend and the simulation
+    year's columns are the base year's, capmod/load_base_data_and_trends.gms l. 653-656; the fertiliser block at "bas",
+    capmod/load_fert_baseline.gms l. 140-141; the market's calibration point DATA_CAL at "BAS", arm/load_cal.gms
+    l. 170-245). The inputs it reads under the year's names are listed in capri_mod/data/sim_year_inputs.py
+    (BASE_RUN_INPUTS) and live in the base year's folder (year_dir). A run of the base year's data set at another
+    simulation year takes that year's inputs in these blocks and says so in its log (KNOWN_ISSUES K252; the project
+    lead's choice, 4 December 2026: design A of KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md)."""
+    return sim_year() == int(default_base_year())
+
+
+def at_sim_year(year) -> bool:
+    """True where `year` (a data set's market year, capri_mod.data.inputs.market_year) is the run's simulation year:
+    the data set is the projection's, and the inputs of the simulation year (CAPRI's calibration at %SIMY%) apply.
+    False in a base-year run (base_year_run): its data set is the base year's and the model's own calibration of it
+    applies (K252, design A)."""
+    return year is not None and int(year) == sim_year() and not base_year_run()
+
+
 def trajectories_dir(root, year, base_year=None, baseline=None) -> Path:
     """The baseline's projection tables from the base year to year (prices, premiums, rations, fodder: the projection
     layer's, capri_mod/projection), <year_dir>/trajectories."""

@@ -19,6 +19,7 @@ capri_mod/fert/npk.py, the data of the regional model's fertilisation block).
 """
 from __future__ import annotations
 
+from capri_mod.data.inputs import sim_name as _sim_name
 from typing import Dict, Optional
 
 import pandas as pd
@@ -44,7 +45,7 @@ class PCropCoefs:
     def __init__(self, data_dir: Optional[str] = None):
         from capri_mod.data.inputs import RunInputs, current
         inp = RunInputs(data_dir, current().base_year) if data_dir else current()
-        t = inp.csv("p_balance_crop_coefs_2030.csv", "environment")
+        t = inp.csv(_sim_name("p_balance_crop_coefs_{SIMY}.csv"), "environment")
         self.c = {(r.capri_region, r.model_crop): (float(r.pret_kg_ha), float(r.pcrd_kg_ha))
                   for r in t.itertuples(index=False)}
 

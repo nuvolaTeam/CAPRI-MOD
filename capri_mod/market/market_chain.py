@@ -137,7 +137,13 @@ def _linear_solver(name):
     if name == "pardiso":
         try:
             import pypardiso
-            return "pardiso", lambda A, b: pypardiso.spsolve(A.tocsr(), b)
+            from capri_mod.utils.ipopt_library import mkl_threads
+
+            def pardiso(A, b):
+                # MKL's threads for the solve (market.mkl_threads; the run's one thread before and after)
+                with mkl_threads(int(_settings().get("market.mkl_threads"))):
+                    return pypardiso.spsolve(A.tocsr(), b)
+            return "pardiso", pardiso
         except ImportError:
             print("    market.newton_linear_solver = \"pardiso\" needs the package pypardiso (Intel MKL's PARDISO, Intel's "
                   "licence): MUMPS instead", flush=True)
@@ -690,8 +696,10 @@ def _ipopt(ctx, x0, lbx, ubx, tol, max_iter) -> tuple:
         opts["hess_lag"] = _hess_objective_only(x, ca.SX(0.0), int(g.shape[0]))
     solver = ca.nlpsol("market_system_ipopt", "ipopt", {"x": x, "f": ca.SX(0.0), "g": g}, opts)
     t0_ = time.perf_counter()
-    from capri_mod.utils.ipopt_library import casadi_blas_threads
-    with casadi_blas_threads(int(_settings().get("market.ipopt_blas_threads"))):    # MUMPS's BLAS threads
+    from capri_mod.utils.ipopt_library import casadi_blas_threads, mkl_threads
+    # MUMPS's BLAS threads; MKL's, where IPOPT's linear solver is "pardisomkl" (the IPOPT built against MKL)
+    with casadi_blas_threads(int(_settings().get("market.ipopt_blas_threads"))), \
+            mkl_threads(int(_settings().get("market.mkl_threads"))):
         sol = solver(x0=x0, lbx=lbx, ubx=ubx, lbg=0.0, ubg=0.0)
     tt = time.perf_counter() - t0_
     stats = solver.stats()
@@ -791,8 +799,10 @@ def _phase1(ctx, x0, lbx, ubx, tol, max_iter, confirm=False) -> tuple:
     z0 = np.concatenate([np.asarray(x0, float), r0, r0])
     lbz = np.concatenate([lbx, np.zeros(2 * m)])
     ubz = np.concatenate([ubx, np.full(2 * m, np.inf)])
-    from capri_mod.utils.ipopt_library import casadi_blas_threads
-    with casadi_blas_threads(int(_settings().get("market.ipopt_blas_threads"))):    # MUMPS's BLAS threads
+    from capri_mod.utils.ipopt_library import casadi_blas_threads, mkl_threads
+    # MUMPS's BLAS threads; MKL's, where IPOPT's linear solver is "pardisomkl" (the IPOPT built against MKL)
+    with casadi_blas_threads(int(_settings().get("market.ipopt_blas_threads"))), \
+            mkl_threads(int(_settings().get("market.mkl_threads"))):
         sol = solver(x0=z0, lbx=lbz, ubx=ubz, lbg=0.0, ubg=0.0)
     st_ = solver.stats()
     # IPOPT's outcome, for the callers' messages (a least-infeasibility point that IPOPT did not reach names no bound)

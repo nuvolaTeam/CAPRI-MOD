@@ -36,7 +36,7 @@ from capri_mod.model import CAPRIModel
 CAPRI_SUPPLY_ELAS = {
     "SWHE": (0.3, 1.8),   # (low, high) plausible range across regions
     "BARL": (0.3, 1.6),
-    "CORN": (0.3, 1.8),
+    "MAIZ": (0.3, 1.8),
     "RAPE": (0.3, 1.7),
 }
 # Placeholder for real CAPRI scenario deltas — e.g. {"WTO_LIB": {"BEEF": -0.08}}
@@ -68,7 +68,7 @@ def test_supply_elasticities(model, regions):
     print(f"{'region':7s} {'act':5s} {'implied':>8s} {'CAPRI range':>13s} {'verdict':>8s}")
     rows = []
     for region in regions:
-        for act in ["SWHE", "BARL", "CORN", "RAPE"]:
+        for act in ["SWHE", "BARL", "MAIZ", "RAPE"]:
             e = measure_supply_elasticity(model, region, act)
             if e is None:
                 continue
@@ -94,7 +94,7 @@ def test_cross_price(model, region):
     print(f"Region {region}: +25% wheat price only")
     print(f"{'act':6s} {'base':>8s} {'shock':>8s} {'change':>8s} {'expected':>10s}")
     rows = []
-    for act in ["SWHE", "BARL", "CORN", "RAPE", "POTA"]:
+    for act in ["SWHE", "BARL", "MAIZ", "RAPE", "POTA"]:
         q0 = b.get(act, 0.0); q1 = a.get(act, 0.0)
         if q0 <= 0:
             continue

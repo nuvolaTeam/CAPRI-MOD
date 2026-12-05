@@ -14,6 +14,17 @@ Output: capri_data/baselines/capri_greendeal_ref/1730/environment/luc_2030.csv  
 transitions, the OLND shares shG/shW/shR and the step length f.
 
     python tools/build/build_luc_2030.py [--dump res_2_1730greendeal_refdefaulta.zip]
+
+At the base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md): CAPREG's
+base-year LUC estimation, its land types, classes and transitions (DATA2 "LEVL" at "Y" of res_17<CC>, the rows kept by
+tools/build/build_capri_crop_n_coefs.py --year 2017 in capri_data/sources/raw/capri/results/capreg/crop_n_data_2017.parquet),
+with CAPREG's one-year step (supply/prep_sim_luc.gms l. 177, 207-208: "ini" = BAS - 1, p_lucAnnualFac_sup = 1), so the
+initial classes are the transitions' sums over their final classes. My choice, for the project lead: CAPMOD's ex-post
+run without an initial land-use file would take INI = the BAS classes and the annual factor CUR - BAS = 0 (l. 150-154),
+which leaves the changes without weight; CAPREG's estimation is CAPRI's own LUC at the base year. Output:
+capri_data/2017/environment/luc_2017.csv.
+
+    python tools/build/build_luc_2030.py --year 2017
 """
 from __future__ import annotations
 
@@ -34,21 +45,39 @@ CLS = {"CRP": "CROP", "FOR": "FORE", "ART": "ARTIF", "GRS": "GRSLND", "WET": "WE
 LT = ("ARAC", "FRUN", "GRAS", "FORE", "OLND", "ARTIF", "INLW", "ARTO")
 
 
+CAPREG_2017 = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "capreg" / "crop_n_data_2017.parquet"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dump", type=Path, default=EXPORTS / "res_2_1730greendeal_refdefaulta.zip")
+    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's reference) or 2017 (CAPREG's base year)")
     a = ap.parse_args()
     trans = [i + j for i in CLS for j in CLS]
     ini = ["INI" + k for k in CLS]
-    rows_ = "|".join(list(LT) + list(CLS.values()) + trans + ini)
-    pat = rf"^'[A-Z0-9]+'\.''\.'({rows_})'\.'LEVL'\.'2030'"
-    out = grep(pat, str(a.dump))
-    rx = re.compile(r"^'([A-Z0-9]+)'\.''\.'([A-Za-z]+)'\.'LEVL'\.'2030'\s+([-\d.Ee+]+)")
-    v = {}
-    for line in out.splitlines():
-        m = rx.match(line)
-        if m:
-            v[(m.group(1), m.group(2))] = float(m.group(3))
+    out_path = OUT
+    if a.year == 2017:
+        sys.path.insert(0, str(ROOT / "tools" / "lib"))
+        from _sources_io import read_source
+        t = read_source(CAPREG_2017, dtype={"d1": str, "d2": str, "d3": str})
+        t = t[(t.d3 == "LEVL") & t.d2.isin(list(LT) + list(CLS.values()) + trans)]
+        v = {(r, k): float(x) for r, k, x in zip(t.d1, t.d2, t.value)}
+        for r in {r for r, _ in v}:                     # CAPREG's one-year step: INI_i = sum_j T_ij
+            for i in CLS:
+                v[(r, "INI" + i)] = sum(v.get((r, i + j), 0.0) for j in CLS)
+        out_path = ROOT / "capri_data" / "2017" / "environment" / "luc_2017.csv"
+    elif a.year != 2030:
+        raise SystemExit(f"--year {a.year}: 2030 or 2017")
+    else:
+        rows_ = "|".join(list(LT) + list(CLS.values()) + trans + ini)
+        pat = rf"^'[A-Z0-9]+'\.''\.'({rows_})'\.'LEVL'\.'2030'"
+        out = grep(pat, str(a.dump))
+        rx = re.compile(r"^'([A-Z0-9]+)'\.''\.'([A-Za-z]+)'\.'LEVL'\.'2030'\s+([-\d.Ee+]+)")
+        v = {}
+        for line in out.splitlines():
+            m = rx.match(line)
+            if m:
+                v[(m.group(1), m.group(2))] = float(m.group(3))
     regions = sorted({r for r, _ in v if len(r) == 8})
     rows = []
     worst_i = worst_f = worst_c = 0.0
@@ -80,8 +109,8 @@ def main():
             rows.append(dict(capri_region=r, item=k, value=g(k)))
         for k, x in (("shG", shG), ("shW", shW), ("shR", shR), ("step", f)):
             rows.append(dict(capri_region=r, item=k, value=x))
-    pd.DataFrame(rows).to_csv(OUT, index=False)
-    print(f"{OUT.relative_to(ROOT)}: {len(regions)} regions; step length median {np.median(fs):.3f} "
+    pd.DataFrame(rows).to_csv(out_path, index=False)
+    print(f"{out_path.relative_to(ROOT)}: {len(regions)} regions; step length median {np.median(fs):.3f} "
           f"(min {min(fs):.3f}, max {max(fs):.3f})")
     print(f"identities: initial classes worst {worst_i:.2e}, final classes worst {worst_f:.2e}, "
           f"land types -> classes worst {worst_c:.2e}")

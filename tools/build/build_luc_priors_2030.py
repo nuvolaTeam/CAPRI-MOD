@@ -23,6 +23,8 @@ transitions with a positive mode, and exists only for a year CAPRI has solved: t
 simulation year or the model's own baseline needs.
 
     python tools/build/build_luc_priors_2030.py [--raw RAW_DIR]
+    python tools/build/build_luc_priors_2030.py --year 2017     (a base-year run, KNOWN_ISSUES K252: CAPREG's 2017 data
+        as "BAS" and "Y", the step and initial classes of luc_2017.csv, tools/build/build_luc_2030.py --year 2017)
 """
 from __future__ import annotations
 
@@ -273,18 +275,32 @@ def main():
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", type=Path)
+    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's reference) or 2017 (CAPREG's base year)")
     a = ap.parse_args()
+    if a.year not in (2030, 2017):
+        raise SystemExit(f"--year {a.year}: 2030 or 2017")
     S = sets()
     LUCPOS = S[0]
-    V = {r: dict(zip(g_["item"], g_["value"])) for r, g_ in read_csv(ENV / "luc_2030.csv").groupby("capri_region")}
+    env = ENV if a.year == 2030 else ROOT / "capri_data" / "2017" / "environment"
+    out_path = OUT if a.year == 2030 else env / "luc_priors_2017.csv"
+    V = {r: dict(zip(g_["item"], g_["value"])) for r, g_ in read_csv(env / f"luc_{a.year}.csv").groupby("capri_region")}
     units = [u for u in read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv", keep_default_na=False).region
              if u in V]
     need = set(LUCPOS) | set(CLASSES) | {"ARTO"}
-    t = pd.read_parquet(raw_file(a.raw, RAW_DATA), columns=["d1", "d2", "d3", "d4", "value", "special"])
-    t = t[t.d1.isin(units) & t.d2.isin(need) & (t.d3 == "LEVL") & t.d4.isin(["BAS", "Y"])]
-    if t["special"].fillna("").ne("").any():
-        raise ValueError("sim_ini DATA: special values among the land items")
-    D = {(r_.d1, r_.d2, r_.d4): float(r_.value) for r_ in t.itertuples(index=False)}
+    if a.year == 2017:
+        # CAPREG's base year: "BAS" and "Y" are the same data in CAPRI's ex-post mode (capmod/load_base_data_and_
+        # trends.gms l. 653-656); the rows kept by build_capri_crop_n_coefs.py --year 2017
+        from _sources_io import read_source
+        t = read_source(ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "capreg" / "crop_n_data_2017.parquet",
+                        dtype={"d1": str, "d2": str, "d3": str})
+        t = t[t.d1.isin(units) & t.d2.isin(need) & (t.d3 == "LEVL")]
+        D = {(r_.d1, r_.d2, y): float(r_.value) for r_ in t.itertuples(index=False) for y in ("BAS", "Y")}
+    else:
+        t = pd.read_parquet(raw_file(a.raw, RAW_DATA), columns=["d1", "d2", "d3", "d4", "value", "special"])
+        t = t[t.d1.isin(units) & t.d2.isin(need) & (t.d3 == "LEVL") & t.d4.isin(["BAS", "Y"])]
+        if t["special"].fillna("").ne("").any():
+            raise ValueError("sim_ini DATA: special values among the land items")
+        D = {(r_.d1, r_.d2, r_.d4): float(r_.value) for r_ in t.itertuples(index=False)}
     m = pd.read_parquet(raw_file(a.raw, RAW_MATRIX))
     if m["special"].fillna("").ne("").any():
         raise ValueError("p_luc_matrix: special values")
@@ -296,9 +312,9 @@ def main():
         mode, spike = unit_priors(r, D, V, EUM, S)
         rows += [(r, lp, repr(float(mode[lp])), "spike" if spike[lp] else "gamma") for lp in LUCPOS]
     out = pd.DataFrame(rows, columns=["capri_region", "lucpos", "mode", "density"])
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    out.to_csv(OUT, index=False, lineterminator="\n")
-    print(f"{OUT.relative_to(ROOT)}: {out.capri_region.nunique()} units, {len(out)} rows, "
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out.to_csv(out_path, index=False, lineterminator="\n")
+    print(f"{out_path.relative_to(ROOT)}: {out.capri_region.nunique()} units, {len(out)} rows, "
           f"{int((out.density == 'spike').sum())} spikes")
 
 

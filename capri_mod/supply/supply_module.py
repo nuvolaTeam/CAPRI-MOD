@@ -87,14 +87,16 @@ class SupplyModule(RegionBuildBlock, NBalancesBlock, RegionLoopBlock, ModuleStat
     supply quantities.
     """
 
-    #: "recipe": capri-mod's own terms computed with CAPRI's recipe (tools/build/build_pmp_recipe.py) for the market year (2017
-    #: or 2030); at 2030 with CAPRI's 2030 feed slopes and land-type terms (their own calibrations are not ported).
-    #: the PMP terms at the 2030 market year: "capri2030" (CAPRI's own terms of its 2030 baseline calibration, K61:
-    #: crops' p_pmpQuadTechn and p_pmpQuadPact, animals' herd terms, feed-PMP slopes, land-type terms; the default since
-    #: 22 October 2026, the project lead's decision); at 2017 CAPRI's recipe at CAPRI's 2017 point. "elasticity"
+    #: "recipe": capri-mod's own terms computed with CAPRI's recipe (tools/build/build_pmp_recipe.py) for the market year (the
+    #: base year or the simulation year); at the simulation year with CAPRI's feed slopes and land-type terms of that
+    #: year (their own calibrations are not ported).
+    #: the PMP terms at the simulation year's market year: "capri" (CAPRI's own terms of its baseline calibration at the
+    #: simulation year, pmppar_2<BAS><SIM>, K61: crops' p_pmpQuadTechn and p_pmpQuadPact, animals' herd terms, feed-PMP
+    #: slopes, land-type terms; the default since 22 October 2026, the project lead's decision; "capri2030" until 4
+    #: December 2026); at the base year CAPRI's recipe at CAPRI's base-year point. "elasticity"
     #: (calibrated per activity from CAPRI's supply elasticities) was removed on 28 October 2026 (the supply audit's finding S13, ARCHITECTURE_REFACTOR.md section 5.2).
     pmp_source = setting("supply.pmp_source")
-    #: which of CAPRI's 2030 terms "capri2030" uses: the crops' matrix, the animals' herd terms, the feed-PMP slopes,
+    #: which of CAPRI's terms "capri" uses: the crops' matrix, the animals' herd terms, the feed-PMP slopes,
     #: the land market's land-type terms (all by default; subsets for diagnosis, run script --pmp-parts)
     pmp_capri_parts = setting("supply.pmp_capri_parts", tuple)
     #: CAPRI's land market, the grassland allowance, the JRC121368 capped regions override (settings supply.*)
@@ -116,7 +118,7 @@ class SupplyModule(RegionBuildBlock, NBalancesBlock, RegionLoopBlock, ModuleStat
                 got = set(col.sort_values(ascending=False).index[: int(param("JRC_CAPPED_N_REGIONS"))])
             except Exception:
                 got = set()
-            # sensitivity only (tools/run/run_f2f_2030.py --capped-regions): the report does not
+            # sensitivity only (tools/run/run_f2f.py --capped-regions): the report does not
             # name the nine regions; '+A,B' adds to them, 'A,B' replaces them
             ov = str(getattr(self, "jrc_capped_override", "") or "")
             if ov:

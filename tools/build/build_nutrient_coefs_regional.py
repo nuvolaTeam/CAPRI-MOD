@@ -5,7 +5,8 @@ The supply models' nutrient coefficients (RegionData.nutrient_coefs: the nutrien
 organic and fertiliser-technology instruments' scaling of the N column) were a national table without builder
 (nutrient_coefs.csv, one value per crop for every region) overridden by CAPRI's regional extract
 (sources/capreg/capreg_nutrient_coefs.csv, tools/build/extract_all_from_data2.py) where the extract has the model's code.
-The extract is keyed by CAPRI's activities, so the model's WINE (TWIN; and SETA = SETA + FALL until 7 November 2026)
+The extract is keyed by CAPRI's activities, so the model's WINE (CAPRI's TWIN, the model's code since 4 December 2026;
+and SETA = SETA + FALL until 7 November 2026)
 never matched and kept the national values in every region. This builder writes the coefficients on the model's
 activities, as tools/build/build_crop_economics_2017.py does for yields and costs (build_capri_base.CROP_MAP):
 

@@ -42,7 +42,7 @@ def test_the_2030_coefficients_reproduce_capris_reference():
     r = m.plap_eur_ha * (1.0 - 0.005 * 13) / m.plap_uvap_eur_ha
     assert (r - 1.0).abs().max() < 1e-5
     an = t[t.inpo_yield_factor.notna()]
-    assert set(an.activity) >= {"DCOW", "SCOW", "PIGF", "PIGS", "LAYS", "BROI"}
+    assert set(an.activity) >= {"DCOW", "SCOW", "PIGF", "SOWS", "HENS", "POUF"}
     de = an[(an.region == "DE210000")].set_index("activity").inpo_yield_factor
     assert de["DCOW"] > 1.0 and de["SCOW"] == pytest.approx(1.0, abs=0.02)   # milk yield grows, the suckler cow's hardly
 
@@ -78,7 +78,7 @@ def test_the_green_deal_input_changes_act_on_the_2030_coefficients(monkeypatch):
     mo = sm._models[region]
     mo.data.sim_year = 2030
     t = pd.read_csv(SUP30 / "input_coefs_2030.csv")
-    mo.data.input_coefs_2030 = t[t.region == region].set_index("activity").drop(columns=["region", "levl_capri"])
+    mo.data.input_coefs_y = t[t.region == region].set_index("activity").drop(columns=["region", "levl_capri"])
     defl = money_deflator(2030)
     tf = 1.0 - 0.005 * 13
     crop, ani = "SWHE", "DCOW"
@@ -89,7 +89,7 @@ def test_the_green_deal_input_changes_act_on_the_2030_coefficients(monkeypatch):
     monkeypatch.setattr(_RSM, "organic_topup_at_fuel_cost", True)
     monkeypatch.setattr(_RSM, "greendeal_plap_crop_level_capri_step", False)
     monkeypatch.setattr(_RSM, "greendeal_plap_mix_capri_step", False)
-    row = mo.data.input_coefs_2030.loc[crop]
+    row = mo.data.input_coefs_y.loc[crop]
     plap, inpo, eful = row.plap_eur_ha / defl, row.inpo_eur_ha / defl, row.eful_eur_ha / defl
     assert mo._sim_input_cost(crop, "plap_eur_ha") == pytest.approx(plap)
     assert plap != pytest.approx(mo._input_row(crop, "plap_eur_ha"), rel=1e-3)
@@ -110,7 +110,7 @@ def test_the_green_deal_input_changes_act_on_the_2030_coefficients(monkeypatch):
     assert (nr0[ani] - mo.net_revenues[ani]) == pytest.approx(inpo30 * (0.5 - o_R), abs=1e-6)
     # the former form (supply.animal_cost_form "toin"): TOIN's INPO share with its INPO's 2030 yield factor
     from capri_mod import settings as S
-    yf = float(mo.data.input_coefs_2030.at[ani, "inpo_yield_factor"])
+    yf = float(mo.data.input_coefs_y.at[ani, "inpo_yield_factor"])
     sh = mo._input_row(ani, "inpo_toin_share") * mo._animal_cost_per_head(ani) * yf
     with S.override({"supply.animal_cost_form": "toin"}):
         mo.net_revenues = nr0.copy()

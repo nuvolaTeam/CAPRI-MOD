@@ -16,7 +16,7 @@ from capri_mod.io_results import load_run  # a run pickle or a stored run, "stor
 
 ITEMS = ["n_mineral_input", "n_organic_input", "n_fixation", "n_deposition", "n_crop_uptake", "n_surplus"]
 SHORT = ["mineral", "manure", "fixation", "deposition", "uptake", "surplus"]
-ANIMALS = ["DCOW", "SCOW", "BULF", "PIGS", "PIGF", "LAYS", "BROI", "SHGM", "SHGF"]
+ANIMALS = ["DCOW", "SCOW", "BULF", "SOWS", "PIGF", "HENS", "POUF", "SHGM", "SHGF"]
 
 
 def rows(path, regions):

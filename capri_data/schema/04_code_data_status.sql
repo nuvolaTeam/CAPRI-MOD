@@ -12,6 +12,8 @@ CREATE TABLE code_data_status (
     PRIMARY KEY (file, scope, value)
 );
 INSERT INTO code_data_status VALUES
+  ('capri_mod/market/equations/simu_calibration_to_supply.py', 'V_prodQuant_fx', 0.25, 'capri', 'keep', 'arm/simu_calibration_to_supply.gms l. 374-377, 403-404', 'CAPRI''s number in its statements, as written there (the 0.25 kt below which a supply region''s production starts at 0.26 or is held at its level)'),
+  ('capri_mod/market/equations/simu_calibration_to_supply.py', 'V_prodQuant_fx', 0.26, 'capri', 'keep', 'arm/simu_calibration_to_supply.gms l. 374-377', 'CAPRI''s number in its statement, as written there (the start of a small production whose trend is above 0.25 kt)'),
   ('capri_mod/pipeline/captrd/equations/aggreg_and_report.py', 'p_result_ActAggT_DAYS', 365.0, 'capri', 'keep', 'gams/captrd/aggreg_and_report.gms l. 270-271', 'CAPRI''s number in its statement, as written there (the days of a year: DAYS = HERD / LEVL x 365)'),
   ('capri_mod/pipeline/captrd/equations/aggreg_and_report.py', 'p_result_Days_REGAGG', 365.0, 'capri', 'keep', 'gams/captrd/aggreg_and_report.gms l. 254-255', 'CAPRI''s number in its statement, as written there (the days of a year: DAYS = Herd / LEVL x 365)'),
   ('capri_mod/pipeline/captrd/equations/aggreg_and_report.py', 'p_result_Lst_Expost_meta', 2000.0, 'capri', 'keep', 'gams/captrd/aggreg_and_report.gms l. 301', 'CAPRI''s number in its statement, as written there (the year 2000 of CAPRI''s statement 2000 + (OrdT(Lst_Expost) - OrdT("2000")), OrdT the calendar year)'),
@@ -647,8 +649,6 @@ INSERT INTO code_data_status VALUES
   ('capri_mod/supply/equations/digestibility.py', 'p_digestPar_TDNDF', 0.75, 'capri', 'keep', 'gams/envind/digestibility.gms l. 119-121', 'NRC 2001''s digestible share of the lignin-free fibre'),
   ('capri_mod/supply/equations/digestibility.py', 'p_digestPar_TDNFC', 0.98, 'capri', 'keep', 'gams/envind/digestibility.gms l. 104-106', 'NRC 2001''s digestible share of the non-fibre carbohydrate'),
   ('capri_mod/supply/equations/digestibility.py', 'p_nutPerDryMt_bounds.out', 0.2, 'capri', 'keep', 'gams/envind/digestibility.gms l. 73-83', 'the band around the table''s NDF and CP within which CAPRI''s own contents are kept (20%, at least 5 points)'),
-  ('capri_mod/feed/chain.py', 'ChainInputs.BAS', 2017.0, 'capri', 'keep', NULL, 'the base year of CAPRI''s 2030 reference run (sim_ini_21730: BAS 17), the chain''s default'),
-  ('capri_mod/feed/chain.py', 'ChainInputs.SIMY', 2030.0, 'capri', 'keep', NULL, 'the simulation year of CAPRI''s 2030 reference run (sim_ini_21730: SIM 30), the chain''s default'),
   ('capri_mod/feed/chain.py', 'REQ_PARAMS', 2.0, 'technical', 'keep', NULL, 'the repository root: two folders above this module (parents[2])'),
   ('capri_mod/supply/equations/leg_share.py', 'othImpact_BioFix_LegSh_full', 0.2, 'capri', 'keep', 'gams/envind/leg_share.gms l. 32-35', 'CAPRI''s raised legume share of the temporary grassland, 20% (the file''s comment: from 6.5% to 20%)'),
   ('capri_mod/supply/equations/leg_share.py', 'othImpact_BioFix_LegSh_full', 0.75, 'capri', 'keep', 'gams/envind/leg_share.gms l. 35', 'the legumes'' fixation rate in CAPRI''s 0.2 x 0.75 (the RALL rate of FLEG, fert/fertpar.gms l. 235, written as a number in leg_share.gms)'),
@@ -668,7 +668,6 @@ INSERT INTO code_data_status VALUES
   ('capri_mod/market/market_chain.py', '_newton', 0.75, 'numerical', 'keep', NULL, 'Powell''s dogleg trust region: the region doubled where the prediction ratio is above 0.75 at its edge (Nocedal and Wright, algorithm 4.1)'),
   ('capri_mod/market/market_chain.py', '_newton', 0.99, 'numerical', 'keep', NULL, 'Powell''s dogleg trust region: a step of at least 0.99 of the radius counts as on the region''s edge (rounding)'),
   ('capri_mod/market/market_chain.py', '_uno', -1e+19, 'numerical', 'keep', NULL, 'IPOPT''s and Uno''s convention for an infinite bound (nlp_lower_bound_inf -1e19): a bound at or below it is passed to Uno as -inf, market.solver method "uno"'),
-  ('capri_mod/market/market_nk.py', 'NewtonKrylovMixin._nk_solve', 32.0, 'numerical', 'keep', NULL, 'smallest backtracking step of the Newton-Krylov line search (1/32), a non-default solver option'),
   ('capri_mod/market/bilateral_solve.py', 'BilateralSolveMixin._bilateral_eval', 50.0, 'numerical', 'keep', NULL, 'the rounds of the land markets'' and feed energy''s loop without a price on the market regions'' GLUC (market.lulucf_max_iter with one)'),
   ('capri_mod/market/equations/market_model/lulucf.py', 'C_TO_CO2', 12.0, 'capri', 'keep', 'gams/arm/market_model.gms l. 2034, 2042, 2116, 2122', 'CO2 per C, 44/12, as CAPRI''s rows write it'),
   ('capri_mod/market/equations/market_model/lulucf.py', 'C_TO_CO2', 44.0, 'capri', 'keep', 'gams/arm/market_model.gms l. 2034, 2042, 2116, 2122', 'CO2 per C, 44/12, as CAPRI''s rows write it'),
@@ -1088,9 +1087,11 @@ INSERT INTO code_data_status VALUES
   ('capri_mod/pipeline/captrd/policy.py', 'sugar_quotas', 2006.0, 'capri', 'keep', 'gams/policy/reformsugarquotas.gms l. 82-83', 'A and B quotas merged from the 2006 reform'),
   ('capri_mod/pipeline/captrd/policy.py', 'sugar_quotas', 2017.0, 'capri', 'keep', 'gams/policy/reformsugarquotas.gms l. 136-139', 'sugar quotas zero from 2017 where the Aglink version assumes none'),
   ('capri_mod/data/find_symbol.py', '<module>', 15.0, 'technical', 'keep', NULL, 'number of search hits shown by the symbol finder'),
+  ('capri_mod/data/sim_year_inputs.py', 'check_base_run_inputs', 40.0, 'technical', 'keep', NULL, 'the missing base-year inputs named in the stop message (the rest counted)'),
+  ('capri_mod/data/sim_year_inputs.py', 'check_sim_year_inputs', 40.0, 'technical', 'keep', NULL, 'the missing inputs named in the stop message (the rest counted)'),
+  ('capri_mod/data/sim_year_inputs.py', 'BASE_FOLDER_YEAR', 2030.0, 'capri-data', 'keep', 'CAPRI''s 2030 Green Deal reference run (res_2_1730greendeal_refdefaulta, sim_ini_21730, data_market_1730defaulta, elas_2_1730defaulta)', 'BASE_FOLDER_YEAR: the year of CAPRI''s run that the base folder''s files of BASE_FOLDER_OF_THE_YEAR hold (KNOWN_ISSUES K253; KB plans/year2040/k253/K253_CLASSIFICATION.csv)'),
   ('capri_mod/io_results.py', 'DIGEST_CHUNK_LINES', 250000.0, 'technical', 'keep', NULL, 'lines sorted in memory per chunk by the run digest before the merge'),
   ('capri_mod/io_results.py', 'verify_run', 200000.0, 'technical', 'keep', NULL, 'rows per batch read when a run id is recomputed (bounded memory)'),
-  ('capri_mod/data/loaders.py', 'load_all_data', 2030.0, 'technical', 'keep', NULL, 'year in the land-rent and PMP-recipe file names'),
   ('capri_mod/data/loaders.py', 'load_variable_costs', 50.0, 'technical', 'keep', NULL, 'row count telling a region-level cost file from an EU-level one'),
   ('capri_mod/data/loaders.py', 'load_variable_costs_regional', 50.0, 'technical', 'keep', NULL, 'row count telling a region-level cost file from an EU-level one'),
   ('capri_mod/data/validate_data.py', '<module>', -1000.0, 'numerical', 'keep', NULL, 'data-check threshold on a staple crop''s gross margin after CAP payments (EUR/ha): a violation below it; flags, does not change data (PROXY_AUDIT S272; ARTIFACT_LOSS since the validators merged, 31 October 2026)'),
@@ -1100,8 +1101,6 @@ INSERT INTO code_data_status VALUES
   ('capri_mod/feed/ration.py', 'FEED_ELAS', -10.0, 'capri', 'keep', 'gams/supply/pmp_elas.gms l. 28-29', 'assumed feed elasticity of fodder (FODDI) and cereals'),
   ('capri_mod/feed/ration.py', 'FEED_ELAS', -5.0, 'capri', 'keep', 'gams/supply/pmp_elas.gms l. 33', 'assumed feed elasticity of FPRO (DE/LV/LT overrides apply only for SIMY > 2030, l. 41-50)'),
   ('capri_mod/feed/ration.py', 'FEED_ELAS', -0.5, 'capri', 'keep', 'gams/supply/pmp_elas.gms l. 30, 32, 34', 'assumed feed elasticity of FMIL, FENE and FSTR'),
-  ('capri_mod/feed/ration.py', 'ration_model_for', 2030.0, 'technical', 'keep', NULL, 'market-year switch choosing the 2030 feed-PMP slope column'),
-  ('capri_mod/environmental/ghg.py', 'GHGBlock._enteric_factors', 2030.0, 'technical', 'keep', NULL, 'market-year switch choosing CAPRI''s 2030 gross energy table (enteric_feed_factors_2030.csv, KNOWN_ISSUES K245)'),
   ('capri_mod/feed/ration.py', 'share_rules', 0.005, 'capri', 'keep', 'gams/feed/req_or_man_fnc.gms l. 1601', 'minimum FOTH share (0.001 for sheep, goats, suckler cows, l. 1602-1604)'),
   ('capri_mod/feed/ration.py', 'share_rules', 0.05, 'capri', 'keep', 'gams/feed/req_or_man_fnc.gms l. 1579, 1588-1590, 1598, 1661, 1671-1672', 'FENE minimum (non-ruminants), heifer and suckler-cow cereal/protein minima, straw maximum, calves'' FMIL minimum'),
   ('capri_mod/feed/ration.py', 'share_rules', 0.15, 'capri', 'keep', 'gams/feed/req_or_man_fnc.gms l. 1580', 'maximum FENE share of non-ruminants'),
@@ -1141,8 +1140,6 @@ INSERT INTO code_data_status VALUES
   ('capri_mod/market/supply_system_ad.py', 'prod_fudge', 1.5, 'technical', 'keep', NULL, 'threshold between the integer mode codes 1 and 2 of a market supply cell (CAPRI''s ProdFudge_ or the raw row)'),
   ('capri_mod/market/equations/welfare.py', 'p_welfareRes_ProfitAgr_XX1', -0.001, 'capri', 'keep', 'gams/reports/welfare.gms l. 339', 'CAPRI''s number in its statement, as written there (the trend point''s value of a netput in EUR million, with a minus sign for the land types and FEDE: 0.001 $ XX(XX1) - 0.001 $ (not XX(XX1)))'),
   ('capri_mod/market/equations/welfare.py', 'PS_Y', 0.05, 'numerical', 'keep', NULL, 'consumer price floor at 5% of base, as in gl_food_ratio'),
-  ('capri_mod/coupling/result_tables.py', '_labour_table', 2030.0, 'technical', 'keep', NULL, 'market-year switch choosing the 2030 labour columns'),
-  ('capri_mod/coupling/result_tables.py', '_set_aside_table', 2030.0, 'technical', 'keep', NULL, 'market-year switch choosing the 2030 set-aside columns'),
   ('capri_mod/pipeline/captrd/coco.py', 'DEFAULTS_FROM', 2000.0, 'capri', 'keep', 'gams/captrd/load_coco1_data.gms l. 493-538', 'near-zero biofuel defaults from 2000 on (and BASM)'),
   ('capri_mod/pipeline/captrd/coco.py', 'EXPOST_BIO_FROM', 2002.0, 'capri', 'keep', 'gams/captrd/load_coco1_data.gms l. 326', 'biofuel ex-post years after 2002'),
   ('capri_mod/pipeline/captrd/prepare.py', '<module>', 2000000.0, 'numerical', 'keep', NULL, 'CSV read chunk size'),
@@ -1255,7 +1252,6 @@ INSERT INTO code_data_status VALUES
   ('capri_mod/policy/greendeal.py', 'greendeal_scenario', 50.0, 'literature', 'keep', 'JRC121368 tiered surplus rule (sect. 4.3.4 as cited in policy_module.py)', 'the JRC121368 tiered rule exists only for the 50% surplus target'),
   ('capri_mod/policy/policy_module.py', 'PolicyScenario.eco_scheme_budget_pct', 0.25, 'literature', 'keep', 'Reg. (EU) 2021/2115 art. 97 (CAP 2023-2027 eco-scheme ring-fencing, at least 25% of direct payments)', 'reporting split of Pillar I only; moves nothing'),
   ('capri_mod/policy/policy_module.py', 'PolicyScenario.surplus_cut', 0.5, 'literature', 'keep', 'Farm-to-Fork 50% nutrient-loss target (surpRedu 50, JRC121368)', 'field default; greendeal_scenario always sets it from surpRedu'),
-  ('capri_mod/projection/captrd_import.py', '<module>', 2030.0, 'technical', 'keep', NULL, 'default target year argument'),
   ('capri_mod/projection/equations/breeding.py', 'p_animReqCopy_NEA_share', 0.17, 'capri', 'keep', 'gams/envind/breeding.gms l. 190-191', 'activity energy NEA = 0.17 NEM coefficient x grazing days share'),
   ('capri_mod/projection/equations/breeding.py', 'p_animReqCopy_NEA_share', 365.0, 'physical', 'keep', 'gams/envind/breeding.gms l. 186-191', 'days per year'),
   ('capri_mod/projection/equations/calc_nexport.py', 'CRPR_EXPT_COMI', 0.0054, 'capri', 'keep', 'gams/fert/calc_nexport.gms l. 44-45', 'kg N per kg of cow milk exported in products'),
@@ -1280,12 +1276,6 @@ INSERT INTO code_data_status VALUES
   ('capri_mod/supply/fertilisation.py', 'FertilisationBlock.tiered_surplus_target', 150.0, 'literature', 'keep', 'JRC121368 tiered surplus rule (sect. 4.3.4 as cited in policy_module.py)', 'tier bound 150 kg N/ha'),
   ('capri_mod/supply/regional_supply/net_revenues.py', 'NetRevenuesBlock.FALL_FLOOR_UP_SHARE', 0.5, 'capri', 'keep', 'gams/supply/set_supply_bounds.gms l. 159-160', 'with a landscape floor the fallow''s upper bound is half the UAA per technology'),
   ('capri_mod/supply/regional_supply/net_revenues.py', 'NetRevenuesBlock.VSET_DATA_MIN', 1e-06, 'capri', 'keep', 'gams/supply/set_supply_bounds.gms l. 42-43', 'the voluntary set-aside has CAPRI''s bounds 1e-6 .. 1e5 (1000 ha) only where its data level exceeds 1e-6; otherwise the absent rule'),
-  ('capri_mod/supply/regional_supply/region_build.py', 'RegionBuildBlock._build_region_data', 2030.0, 'technical', 'keep', NULL, 'market-year switch choosing the 2030 data variant'),
-  ('capri_mod/supply/regional_supply/region_build.py', 'RegionBuildBlock._intensity_q_at', 2030.0, 'technical', 'keep', NULL, 'market-year switch choosing the 2030 data variant'),
-  ('capri_mod/supply/regional_supply/region_build.py', 'RegionBuildBlock._capri2030_animals', 2030.0, 'technical', 'keep', NULL, 'market-year switch: CAPRI''s 2030 animal PMP terms only at the 2030 market year'),
-  ('capri_mod/supply/regional_supply/region_build.py', 'RegionBuildBlock._pmp_terms_for', 2030.0, 'technical', 'keep', NULL, 'market-year switch choosing the 2030 data variant'),
-  ('capri_mod/supply/regional_supply/region_build.py', 'RegionBuildBlock._price_transmission_for', 2030.0, 'technical', 'keep', NULL, 'market-year switch: the price transmission factors are CAPRI''s 2030 reference''s'),
-  ('capri_mod/supply/regional_supply/region_build.py', 'RegionBuildBlock._techn_mix_for', 2030.0, 'technical', 'keep', NULL, 'market-year switch: the crop technologies'' mix terms are CAPRI''s 2030 calibration''s'),
   ('capri_mod/utils/capri_stop.py', 'CapriStopRule', 0.05, 'capri', 'keep', 'gams/capmod.gms l. 386, 388', 'p_minAbsPriceIterChg (EUR) and p_minIterChg (%)'),
   ('capri_mod/utils/capri_stop.py', 'CapriStopRule', 2.5, 'capri', 'keep', 'gams/capmod.gms l. 385', 'p_minAbsFeedIterChg (1000 t)'),
   ('capri_mod/utils/capri_stop.py', 'CapriStopRule', 15.0, 'capri', 'keep', 'gams/capmod/price_forecast.gms l. 317', 'Norway leaves the stop rule from step 15'),
@@ -1306,9 +1296,7 @@ INSERT INTO code_data_status VALUES
   ('capri_mod/supply/equations/supply_model/pesticides.py', 'V_YLDPESTFAC_BOUNDS', 0.1, 'capri', 'keep', 'gams/supply/set_supply_bounds.gms l. 201-204', 'CAPRI''s number in its statement, as written there (the yield factor''s lower bound, times its level)'),
   ('capri_mod/supply/equations/supply_model/pesticides.py', 'V_YLDPESTFAC_BOUNDS', 2.0, 'capri', 'keep', 'gams/supply/set_supply_bounds.gms l. 205-207', 'CAPRI''s number in its statement, as written there (the yield factor''s upper bound, times its level)'),
   ('capri_mod/supply/equations/supply_model/pesticides.py', 'insolve_yield_factors', -0.5, 'physical', 'keep', NULL, 'the technologies'' half difference: T1 and T2 at the mean +- half the T1 - T2 difference over the mean (techn_mix_2030.csv yield_diff, need_diff)'),
-  ('capri_mod/supply/regional_nlp/pesticides.py', 'NLPPesticideBlock._pest_terms', -0.5, 'physical', 'keep', NULL, 'the technologies'' half difference: T1 and T2 at the mean +- half the T1 - T2 difference over the mean (techn_mix_2030.csv yield_diff, need_diff)'),
-  ('capri_mod/projection/projection_module.py', 'ProjectionModule.DATA_NECR_Y', 2030.0, 'capri-mod', 'check', NULL, 'the new energy crops'' year data are built for 2030 only (necr_2030.csv): one of the 2030-only paths to make year-general (the independence plan, stage 1 step 1.3)'),
-  ('capri_mod/supply/regional_supply/region_build.py', 'RegionBuildBlock.pest_disagg_effective', 2030.0, 'capri-mod', 'check', NULL, 'the pesticide calibration is built for 2030 only (pesticide_par_2030.csv): one of the 2030-only paths to make year-general (the independence plan, stage 1 step 1.3)');
+  ('capri_mod/supply/regional_nlp/pesticides.py', 'NLPPesticideBlock._pest_terms', -0.5, 'physical', 'keep', NULL, 'the technologies'' half difference: T1 and T2 at the mean +- half the T1 - T2 difference over the mean (techn_mix_2030.csv yield_diff, need_diff)');
 
 -- rule: every number in the model's code has its classification (run tools/check/make_code_data.py, then classify)
 SELECT d.file, d.scope, d.value, d.lines FROM code_data d LEFT JOIN code_data_status s USING (file, scope, value) WHERE s.file IS NULL;

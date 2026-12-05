@@ -12,7 +12,7 @@ level unit of the activity at 2030 (sim_ini_21730 DATA LEVL at Y, CAPRI's data o
 with STALL_share 1 for a model animal of one CAPRI activity (SCOW, PIGF, SOWS, HENS, POUF, SHGM, SHGF: no member
 profile). The herds are the model's (capri_mod/data/loaders.load_regional_animal_numbers: its animal names, HEIF as
 HFRS, and its units, poultry in thousand head where CAPRI's levels are in million, as capri_level_ratio.csv's 1000 for
-LAYS).
+HENS).
 
 Until 2 December 2026 the builders took CAPREG's 2017 HERD / LEVL (tools/build/build_supplement_effects.py
 capreg_herd_per_levl), 0.915-1.097 of the 2030 stall-years per animal produced in six regions: the activities' days per
@@ -62,7 +62,8 @@ def member_heads_per_levl_2030(acts=None, raw=None) -> dict:
     herds = load_regional_animal_numbers(ROOT / "capri_data")
     shares += [(reg, an, x, 1.0) for reg in herds.index for an, x in single.items()]
     from capri_mod.projection.projection_module import RATION_FACTOR_TRAJECTORY
-    traj = BaselineTrajectory.from_file(ROOT / "capri_data" / "scenarios" / RATION_FACTOR_TRAJECTORY)
+    from capri_mod.data.inputs import sim_name
+    traj = BaselineTrajectory.from_file(ROOT / "capri_data" / "scenarios" / sim_name(RATION_FACTOR_TRAJECTORY, 2030))
     d = pd.read_parquet(_raw_file(raw, RAW_DATA), columns=["d1", "d2", "d3", "d4", "value"])
     d = d[(d.d3 == "LEVL") & (d.d4 == "Y")]
     L = {(r, a): float(v) for r, a, v in zip(d.d1, d.d2, d.value)}

@@ -1,7 +1,7 @@
 """The run's metadata as declared models (docs/dev/REFACTOR_SCENARIOS_RESULTS_PLAN.md §2.3: pydantic for the scenario
 definitions and the run metadata, decided 2 November 2026).
 
-The run script (tools/run/run_f2f_2030.py) builds the metadata as a dict, kept in the pickle's "meta"; the long table's
+The run script (tools/run/run_f2f.py) builds the metadata as a dict, kept in the pickle's "meta"; the long table's
 writer (capri_mod/io_results.py write_run) validates it against ResultsMeta before writing meta.json beside the
 table. A key the models do not declare, or a value of another type, stops the writing (the pickle is already saved),
 so the metadata cannot drift without its declaration changing here. Diagnostic records whose inner structure is the
@@ -66,7 +66,7 @@ class RunManifest(_Strict):
 
 
 class ResultsMeta(_Strict):
-    """The run's metadata (the pickle's "meta"; tools/run/run_f2f_2030.py)."""
+    """The run's metadata (the pickle's "meta"; tools/run/run_f2f.py)."""
     conv: Optional[bool]
     it: Optional[int]
     young_animals: Tuple[Any, Any]

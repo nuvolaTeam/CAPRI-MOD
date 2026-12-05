@@ -5,7 +5,7 @@ Status: revised 20 October 2026 against the code. On by default, as star 3.0's G
 CHANGELOG.md; current results: README section 8 (Validation).
 
 Switches: `CAPRIModel.biofuel_markets` (True), `PolicyScenario.biofuel_markets`, `CAPRIModel.run(biofuel_markets=)`,
-`run_f2f_2030.py --no-biofuel-markets`; the setting holds for the scenario and its baseline.
+`run_f2f.py --no-biofuel-markets`; the setting holds for the scenario and its baseline.
 `MarketModule.biofuel_endogenous()` is true when the switch is on, the market is the bilateral one, both biofuels
 are market commodities and the data are present.
 
@@ -75,7 +75,7 @@ EU 2030 reference (`biofuel_market.csv`): bio-ethanol 6,904 kt produced (first g
   soybean cake +1.19); regions without a CAPRI feed function keep the generic own-price response (armington eta,
   −2.14 for DDGS; KNOWN_ISSUES K43, K44).
 - Mandates are a scenario shock as in CAPRI's `scen/bio_fuels/change_biof_mandate.gms`: `PolicyScenario.biofuel_mandate`
-  (`run_f2f_2030.py --biofuel-mandate`) multiplies the QUTS of the EU member states and the UK.
+  (`run_f2f.py --biofuel-mandate`) multiplies the QUTS of the EU member states and the UK.
 - With the markets off, biofuel output and use stay at the reference (first generation × `biofuel_output_scale`, set
   through `run(biofuel_output_scale=...)`), only the feedstock mix and DDGS respond, and the bilateral system clears
   at the reference price.

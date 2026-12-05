@@ -43,7 +43,7 @@ class FeedBlock:
         rm = getattr(self.par, "ration_model", None)
         if rm is None:
             rm = ration_model_for(self.data, self.data_dir if hasattr(self, "data_dir") else None,
-                                  getattr(self.supply_module, "pmp_source", "capri2030"),
+                                  getattr(self.supply_module, "pmp_source", "capri"),
                                   getattr(self.supply_module, "pmp_capri_parts", ()))
             self.par.ration_model = rm
         # FEED BULK PRICES per member state: CAPRI's supply-side unit values of the five bulks (arm/set_prices.gms:

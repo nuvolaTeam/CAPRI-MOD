@@ -1,12 +1,12 @@
 """K97: which regions' solves meet the NaN in a constraint row (CasADi's "nlp_g failed: NaN detected"), diagnostics only.
 
-Runs tools/run/run_f2f_2030.py with CapriRegionalNLP.solve wrapped: each solve's C-level output (stdout and stderr,
+Runs tools/run/run_f2f.py with CapriRegionalNLP.solve wrapped: each solve's C-level output (stdout and stderr,
 where CasADi writes its warnings) goes to a temporary file, the NaN warnings in it are counted with the row, and one
 line per solve with any is appended to the report: region, start (warm or cold), rows, count, status, iterations. The
 region is the calling supply model's (self.data.region_id two frames up). The wrapper is installed before the worker
 processes fork, so it acts in them too. Results are those of the plain run (the wrapper only redirects output).
 
-    python tools/check/regional_nan_rows.py REPORT.csv -- [run_f2f_2030.py arguments, e.g. --scenario greendeal2030 OUT.pkl]
+    python tools/check/regional_nan_rows.py REPORT.csv -- [run_f2f.py arguments, e.g. --scenario greendeal2030 OUT.pkl]
 """
 from __future__ import annotations
 
@@ -65,7 +65,7 @@ def main():
         return r
 
     M.CapriRegionalNLP.solve = solve
-    sys.argv = [str(ROOT / "tools" / "run" / "run_f2f_2030.py")] + run_args
+    sys.argv = [str(ROOT / "tools" / "run" / "run_f2f.py")] + run_args
     runpy.run_path(sys.argv[0], run_name="__main__")
 
 

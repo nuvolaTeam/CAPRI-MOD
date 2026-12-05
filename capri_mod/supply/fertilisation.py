@@ -7,6 +7,7 @@ this module once supply_module is loaded (capri_mod.utils.mixins.inject_names); 
 """
 from __future__ import annotations
 
+from capri_mod.data.inputs import sim_name as _sim_name
 from capri_mod.supply.equations.greendeal.minfert_redu_by_crop import p_priFertDistRegu_limCres
 from capri_mod.supply.equations.set_fert_priors import (
     p_priFertDistRegu_beta1, p_priFertDistRegu_beta2, v_fertDistPartialSlack_bound)
@@ -773,7 +774,7 @@ class FertilisationBlock:
         # every unit of the model has CAPRI's regional value (K74, 29 October 2026: the national value and the 1.0
         # without a source, the fallbacks before, were reached by none)
         if (cr, nut) not in c:
-            raise KeyError(f"{cr}: no CAPRI 2030 manure {nut} excretion in manure_npk_applied_share_2030.csv")
+            raise KeyError(f"{cr}: no CAPRI manure {nut} excretion in {_sim_name('manure_npk_applied_share_{SIMY}.csv')}")
         return c[(cr, nut)]
 
     def _crop_mineral_rate(self, a: str) -> float:
@@ -943,7 +944,7 @@ class FertilisationBlock:
         c = _inputs.current().cache.setdefault("fert_alloc", {})
         if not c:
             inp = _inputs.current()
-            fs = inp.csv("fertiliser_substitution_2030.csv", "environment").set_index("region")
+            fs = inp.csv(_sim_name("fertiliser_substitution_{SIMY}.csv"), "environment").set_index("region")
             c["av"] = fs["manure_availability"].to_dict()
             fp = inp.csv("mineral_n_price.csv", "supply").set_index("country")
             c["pf"] = (fp["eur_per_t_n"] / 1000.0).to_dict()

@@ -16,6 +16,7 @@ from capri_mod.data.definitions import (
 )
 from capri_mod.data.definitions import MS_CODE
 from capri_mod.market.equilibrium import MarketEquilibrium  # noqa: F401
+from capri_mod.data.inputs import sim_name as _sim_name
 from capri_mod.market.state import MarketStateMixin
 from capri_mod.market.processing_ad import crush_function, crush_columns
 
@@ -36,7 +37,7 @@ class ProcessingMixin(MarketStateMixin):
     #: the other products linear in the prices (cross terms among the vegetable oils)
     #: products whose processing has its own block: dairy (fixed processing in the dairy block), biofuels (the
     #: biofuel market's non-fuel processing), raw milk
-    _PROC_NQ_SKIP = frozenset({"MILK", "BUTR", "SKIM", "CHES", "WHEY", "FRMI", "CREM", "COCM", "WMIO", "CASE",
+    _PROC_NQ_SKIP = frozenset({"MILK", "BUTT", "SMIP", "CHES", "WHEP", "FRMI", "CREM", "COCM", "WMIO", "CASE",
                                "BIOE", "BIOD"})
 
     def _proc_nq_params(self) -> dict:
@@ -48,8 +49,8 @@ class ProcessingMixin(MarketStateMixin):
         out = {}
         try:
             inp = self._inp()
-            hh = inp.csv("processing_nq_hessian.csv", keep_default_na=False, na_values=[""])
-            bb = inp.csv("processing_nq_base.csv", keep_default_na=False, na_values=[""])
+            hh = inp.csv(_sim_name("processing_nq_hessian_{SIMY}.csv"), keep_default_na=False, na_values=[""])
+            bb = inp.csv(_sim_name("processing_nq_base_{SIMY}.csv"), keep_default_na=False, na_values=[""])
 
             def mreg(rms, mr):
                 if mr == "EU27":
@@ -102,9 +103,9 @@ class ProcessingMixin(MarketStateMixin):
             # the share of use CAPRI's processing function carries (ProcNQ_ moves the processing quantity itself); at
             # most the whole use (where CAPRI's data have processing above use); before 23 October 2026 capped at 0.98
             share = {k: min(1.0, pr[k] / us[k]) for k in pr if us.get(k, 0.0) > 0 and pr[k] > 0}
-            # crushing per behavioural region (processing_seeds.csv): the seed's base crush, oil and cake yields and
+            # crushing per behavioural region (processing_seeds_<year>.csv): the seed's base crush, oil and cake yields and
             # producer prices, the seed's Armington price, p_rhoProc
-            sd = inp.csv("processing_seeds.csv")
+            sd = inp.csv(_sim_name("processing_seeds_{SIMY}.csv"))     # the run's year (KNOWN_ISSUES K253)
             seeds = {}
             for r in sd.itertuples(index=False):
                 R = mreg(r.rms, r.model_region)

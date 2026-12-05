@@ -54,7 +54,7 @@ CAPRI-MOD: `capri_mod/market/equations/set_start_val.py`, `v_feedQuant_fixed_sta
  v_feedQuant.Fx(RMS,XX) $ (DATA(RMS,"Feed",XX,"CUR") le 0.5) =  DATA(RMS,"Feed",XX,"CUR");
 ```
 
-In CAPRI-MOD's notation: Feed = DATA(RMS, "Feed", XX, "CUR"), taken at the market's base (CAPRI's 2030 calibration point, Data_CAL FEED at CAL; noneu_feed_base.csv); RMSSUP the region's membership. A fixed cell has no FeedNQ_ (its domain needs v_feedQuant.LO ne .UP, arm/market_model.gms l. 1033-1036): the model leaves the cell's terms of the feed function out, so that its feed stays at its level (FeedMixin._noneu_feed_params). The other two statements: a non-EU cell without terms (l. 188) has none in the file, so it keeps its level in the model too; the supply regions' cells outside the feed blocks (l. 192) are not checked here. Departures from CAPRI: none.
+In CAPRI-MOD's notation: Feed = DATA(RMS, "Feed", XX, "CUR"), taken at the market's base (CAPRI's 2030 calibration point, Data_CAL FEED at CAL; noneu_feed_base_<year>.csv); RMSSUP the region's membership. A fixed cell has no FeedNQ_ (its domain needs v_feedQuant.LO ne .UP, arm/market_model.gms l. 1033-1036): the model leaves the cell's terms of the feed function out, so that its feed stays at its level (FeedMixin._noneu_feed_params). The other two statements: a non-EU cell without terms (l. 188) has none in the file, so it keeps its level in the model too; the supply regions' cells outside the feed blocks (l. 192) are not checked here. Departures from CAPRI: none.
 
 Departures from CAPRI: none.
 

@@ -25,9 +25,9 @@ Per region and product: PMRK (production-weighted), PROD.
 Substitution elasticities rho1, rho2 per product: arm/market1.gms (8 / 10) overridden by special_ch/
 market1_ch.gms (CEPII, Fontagne, Guimbard & Orefice 2019), as CAPRI includes it.
 
-Model commodity <- CAPRI products: SWHE <- WHEA (durum is part of CAPRI's wheat market), CORN <- MAIZ,
-RYEM, OATS, OCER as CAPRI (arm_sets CERE_DEF), PARI <- RICE (milled), SUGR <- SUGA, WINE <- TWIN, OLIV <- OLIO (olive oil),
-BUTR <- BUTT, SKIM <- SMIP, WHEY <- WHEP, POUL <- POUM, SHGM <- SGMT, the rest by name (biofuels BIOE, BIOD
+Model commodity <- CAPRI products: SWHE <- WHEA (durum is part of CAPRI's wheat market), PARI <- RICE (milled), OLIV <-
+OLIO (olive oil), SHGM <- SGMT, RYEM, OATS, OCER as CAPRI (arm_sets CERE_DEF), the rest by name, MAIZ, SUGA, TWIN, BUTT,
+SMIP, WHEP and POUM included (the model's CORN, SUGR, WINE, BUTR, SKIM, WHEY, POUL until 4 December 2026; biofuels BIOE, BIOD
 included; DDGS, the ethanol plants' feed by-product, too; the dairy products FRMI, CREM, COCM, WMIO, CASE; the residual feeds FENI, FPRI). Raw milk and other
 oilseeds have no CAPRI bilateral trade (MILK: 31 cells of a few tonnes; OOIL: none).
 
@@ -61,12 +61,12 @@ KEEP_DIR = {2017: ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" 
             2030: ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "markmarket_greendeal_1730et_base_1717"}
 GAMS = SOURCES / "gams"
 MODEL = {
-    "SWHE": ("WHEA",), "BARL": ("BARL",), "CORN": ("MAIZ",), "OCER": ("OCER",), "RYEM": ("RYEM",), "OATS": ("OATS",), "PARI": ("RICE",),
-    "RAPE": ("RAPE",), "SUNF": ("SUNF",), "SOYA": ("SOYA",), "SUGR": ("SUGA",), "POTA": ("POTA",),
+    "SWHE": ("WHEA",), "BARL": ("BARL",), "MAIZ": ("MAIZ",), "OCER": ("OCER",), "RYEM": ("RYEM",), "OATS": ("OATS",), "PARI": ("RICE",),
+    "RAPE": ("RAPE",), "SUNF": ("SUNF",), "SOYA": ("SOYA",), "SUGA": ("SUGA",), "POTA": ("POTA",),
     "PULS": ("PULS",), "TOMA": ("TOMA",), "OVEG": ("OVEG",), "APPL": ("APPL",), "OFRU": ("OFRU",),
     "CITR": ("CITR",), "TAGR": ("TAGR",), "TOBA": ("TOBA",), "TABO": ("TABO",), "TEXT": ("TEXT",), "PLMO": ("PLMO",), "OTHO": ("OTHO",),
-    "FFIS": ("FFIS",), "SFIS": ("SFIS",), "OAQU": ("OAQU",), "COFF": ("COFF",), "TEAS": ("TEAS",), "COCO": ("COCO",), "WINE": ("TWIN",), "OLIV": ("OLIO",), "BUTR": ("BUTT",), "SKIM": ("SMIP",),
-    "CHES": ("CHES",), "WHEY": ("WHEP",), "BEEF": ("BEEF",), "PORK": ("PORK",), "POUL": ("POUM",),
+    "FFIS": ("FFIS",), "SFIS": ("SFIS",), "OAQU": ("OAQU",), "COFF": ("COFF",), "TEAS": ("TEAS",), "COCO": ("COCO",), "TWIN": ("TWIN",), "OLIV": ("OLIO",), "BUTT": ("BUTT",), "SMIP": ("SMIP",),
+    "CHES": ("CHES",), "WHEP": ("WHEP",), "BEEF": ("BEEF",), "PORK": ("PORK",), "POUM": ("POUM",),
     "SGMT": ("SGMT",), "EGGS": ("EGGS",), "RAPO": ("RAPO",), "SUNO": ("SUNO",), "SOYO": ("SOYO",),
     "RAPC": ("RAPC",), "SUNC": ("SUNC",), "SOYC": ("SOYC",),
     # biofuels: traded market products with endogenous biofuel markets (BIOF_M, docs/BIOFUEL_MARKET.md)
@@ -192,7 +192,7 @@ def build(year, AGGREGATES):
           + "; ".join(f"{c} {r} {s:.0f}/{p:.0f}" for _, c, r, s, p in worst[:5]))
     eur = ("EU_WEST", "EU_EAST")
     eu = fl[fl.importer.isin(eur) & ~fl.exporter.isin(eur)].groupby("commodity")["q_kt"].sum()
-    print(f"  EU extra-EU imports (kt): " + ", ".join(f"{c} {v:.0f}" for c, v in eu.items() if c in ("BEEF", "PORK", "POUL", "SWHE", "SOYA", "CHES")))
+    print(f"  EU extra-EU imports (kt): " + ", ".join(f"{c} {v:.0f}" for c, v in eu.items() if c in ("BEEF", "PORK", "POUM", "SWHE", "SOYA", "CHES")))
     return fl, rg
 
 

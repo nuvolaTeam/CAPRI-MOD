@@ -1,4 +1,4 @@
-"""Compare two run pickles of tools/run/run_f2f_2030.py value by value (the refactor gate: a move must reproduce
+"""Compare two run pickles of tools/run/run_f2f.py value by value (the refactor gate: a move must reproduce
 the reference run). Floats compared with a relative tolerance (default 1e-10); reports every differing path.
 
     python tools/check/compare_pickles_exact.py REF.pkl NEW.pkl [--rtol 1e-10] [--ignore meta.time_s,...]

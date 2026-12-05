@@ -18,6 +18,7 @@ Known differences from CAPRI's market are listed in docs/dev/ARCHITECTURE_REFACT
 docs/KNOWN_ISSUES.md.
 """
 
+from capri_mod.data.inputs import sim_name as _sim_name
 import numpy as np
 import pandas as pd
 from scipy.optimize import fsolve
@@ -47,7 +48,6 @@ from capri_mod.market.land_market import LandMarketMixin
 from capri_mod.market.supply_fixings import SupplyFixingsMixin
 from capri_mod.market.lulucf import LulucfMarketMixin
 from capri_mod.market.bilateral_solve import BilateralSolveMixin
-from capri_mod.market.market_nk import NewtonKrylovMixin
 from capri_mod.market.welfare import WelfareMixin
 
 
@@ -55,7 +55,7 @@ from capri_mod.market.welfare import WelfareMixin
 # MARKET MODULE
 # ---------------------------------------------------------------------------
 
-class MarketModule(NewtonKrylovMixin, CalibrationMixin, BiofuelMixin, DairyMixin, FeedMixin, DemandMixin, ProcessingMixin, SupplyMixin, SupplyFixingsMixin, LandMarketMixin, LucMixin, LulucfMarketMixin, BilateralSolveMixin,
+class MarketModule(CalibrationMixin, BiofuelMixin, DairyMixin, FeedMixin, DemandMixin, ProcessingMixin, SupplyMixin, SupplyFixingsMixin, LandMarketMixin, LucMixin, LulucfMarketMixin, BilateralSolveMixin,
                    WelfareMixin):
     """
     CAPRI's global market model for the given EU supply (arm/market_model.gms).
@@ -250,10 +250,10 @@ class MarketModule(NewtonKrylovMixin, CalibrationMixin, BiofuelMixin, DairyMixin
         the EU's member states from CAPRI's member-state production (eu_ms_balance_2030.csv) scaled to the market
         regions' base production, raw milk delivered DATA(RMSSUP, "Prod", "MILK", "CAL") (market_prod_grof_2030.csv);
         the non-EU market regions with supply models (Norway) at their base production with their raw milk delivered."""
-        b = self._inp().csv("eu_ms_balance_2030.csv", keep_default_na=False)
+        b = self._inp().csv(_sim_name("eu_ms_balance_{SIMY}.csv"), keep_default_na=False)
         b = b[b["commodity"].astype(str) != ""]
         t = b.pivot_table(index="ms", columns="commodity", values="prod_kt", aggfunc="sum")
-        g = self._inp().csv("market_prod_grof_2030.csv")
+        g = self._inp().csv(_sim_name("market_prod_grof_{SIMY}.csv"))
         milk = {str(r.capri_ms): float(r.prod_kt) for r in g[g["product"] == "MILK"].itertuples(index=False)}
         t["MILK"] = [milk.get(str(ms), 0.0) for ms in t.index]
         bp = self.par.base_production
@@ -272,7 +272,7 @@ class MarketModule(NewtonKrylovMixin, CalibrationMixin, BiofuelMixin, DairyMixin
         t = getattr(self, "_eu_msbal_cache", None)
         if t is None:
             try:
-                b = self._inp().csv("eu_ms_balance_2030.csv", keep_default_na=False)
+                b = self._inp().csv(_sim_name("eu_ms_balance_{SIMY}.csv"), keep_default_na=False)
                 b = b[b["commodity"].astype(str) != ""]
                 b["region"] = [self.eu_region_of_ms(m) for m in b["ms"]]
                 t = b.groupby(["region", "commodity"])[["prod_kt", "hcon_kt", "feed_kt", "proc_kt", "biof_kt"]].sum()

@@ -23,6 +23,28 @@ INSERT INTO value_units VALUES
   ('pol_cap_ceilings_2030', 'DPNAT', NULL, 'open', 'cap_ceilings_2030.DPNAT: unit to be established'),
   ('pol_cap_ceilings_2030', 'DPTOTAL', NULL, 'open', 'cap_ceilings_2030.DPTOTAL: unit to be established');
 
+-- file: capri_data/2017/policy/cap_ceilings_2017.csv
+CREATE TABLE pol_cap_ceilings_2017 (
+    capri_region VARCHAR NOT NULL,
+    DPPIL1 DOUBLE NOT NULL,
+    DPPIL2 DOUBLE NOT NULL,
+    DPRD_LFA DOUBLE NOT NULL,
+    DPRD_N2K DOUBLE NOT NULL,
+    DPAE DOUBLE NOT NULL,
+    DPNAT DOUBLE NOT NULL,
+    DPTOTAL DOUBLE NOT NULL,
+    PRIMARY KEY (capri_region)
+);
+COMMENT ON TABLE pol_cap_ceilings_2017 IS 'CAPRI''s premiums of the base year by scheme aggregate (KNOWN_ISSUES K252; CAPRI''s ex-post mode: CAPMOD''s premium chain of the simulation year 2017, capri_mod/policy/premiums.py, at CAPREG''s 2017 levels and BAS data, the EU''s units the UK among them, Norway''s port, outside the EU CAPREG''s PRME as DPNONCAP; the aggregates by CAPRI''s p_aggToPsdPay, policy/policy_sets.gms l. 1209-1281; tools/build/build_cap_ceilings_2030.py --year 2017): the budgets per CAPRI region and aggregate, million EUR of 2017 (a scheme''s where CAPRI declares it, else its units'' sum)';
+INSERT INTO value_units VALUES
+  ('pol_cap_ceilings_2017', 'DPPIL1', NULL, 'open', 'cap_ceilings_2017.DPPIL1: unit to be established'),
+  ('pol_cap_ceilings_2017', 'DPPIL2', NULL, 'open', 'cap_ceilings_2017.DPPIL2: unit to be established'),
+  ('pol_cap_ceilings_2017', 'DPRD_LFA', NULL, 'open', 'cap_ceilings_2017.DPRD_LFA: unit to be established'),
+  ('pol_cap_ceilings_2017', 'DPRD_N2K', NULL, 'open', 'cap_ceilings_2017.DPRD_N2K: unit to be established'),
+  ('pol_cap_ceilings_2017', 'DPAE', NULL, 'open', 'cap_ceilings_2017.DPAE: unit to be established'),
+  ('pol_cap_ceilings_2017', 'DPNAT', NULL, 'open', 'cap_ceilings_2017.DPNAT: unit to be established'),
+  ('pol_cap_ceilings_2017', 'DPTOTAL', NULL, 'open', 'cap_ceilings_2017.DPTOTAL: unit to be established');
+
 -- file: capri_data/2017/policy/cap_greening_2013_2020.csv
 CREATE TABLE pol_cap_greening_2013_2020 (
     "item" VARCHAR NOT NULL,
@@ -127,6 +149,26 @@ INSERT INTO value_units VALUES
   ('pol_premium_scheme_shares_2030', 'DPAE', NULL, 'open', 'premium_scheme_shares_2030.DPAE: unit to be established'),
   ('pol_premium_scheme_shares_2030', 'DPNAT', NULL, 'open', 'premium_scheme_shares_2030.DPNAT: unit to be established');
 
+-- file: capri_data/2017/policy/premium_scheme_shares_2017.csv
+CREATE TABLE pol_premium_scheme_shares_2017 (
+    region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    capri_region VARCHAR NOT NULL,
+    DPPIL1 DOUBLE NOT NULL,
+    DPRD_LFA DOUBLE NOT NULL,
+    DPRD_N2K DOUBLE NOT NULL,
+    DPAE DOUBLE NOT NULL,
+    DPNAT DOUBLE NOT NULL,
+    PRIMARY KEY (region, activity, capri_region)
+);
+COMMENT ON TABLE pol_premium_scheme_shares_2017 IS 'CAPRI''s premiums of the base year by scheme aggregate (KNOWN_ISSUES K252; CAPRI''s ex-post mode: CAPMOD''s premium chain of the simulation year 2017, capri_mod/policy/premiums.py, at CAPREG''s 2017 levels and BAS data, the EU''s units the UK among them, Norway''s port, outside the EU CAPREG''s PRME as DPNONCAP; the aggregates by CAPRI''s p_aggToPsdPay, policy/policy_sets.gms l. 1209-1281; tools/build/build_cap_ceilings_2030.py --year 2017): per model region and activity the share of its premium per unit paid under each aggregate, level-weighted over its CAPRI members';
+INSERT INTO value_units VALUES
+  ('pol_premium_scheme_shares_2017', 'DPPIL1', NULL, 'open', 'premium_scheme_shares_2017.DPPIL1: unit to be established'),
+  ('pol_premium_scheme_shares_2017', 'DPRD_LFA', NULL, 'open', 'premium_scheme_shares_2017.DPRD_LFA: unit to be established'),
+  ('pol_premium_scheme_shares_2017', 'DPRD_N2K', NULL, 'open', 'premium_scheme_shares_2017.DPRD_N2K: unit to be established'),
+  ('pol_premium_scheme_shares_2017', 'DPAE', NULL, 'open', 'premium_scheme_shares_2017.DPAE: unit to be established'),
+  ('pol_premium_scheme_shares_2017', 'DPNAT', NULL, 'open', 'premium_scheme_shares_2017.DPNAT: unit to be established');
+
 -- file: capri_data/baselines/capri_greendeal_ref/1730/policy/premium_output_shares_2030.csv
 CREATE TABLE pol_premium_output_shares_2030 (
     region VARCHAR NOT NULL,
@@ -147,6 +189,27 @@ INSERT INTO value_units VALUES
   ('pol_premium_output_shares_2030', 'DPRD_N2K', NULL, 'open', 'premium_output_shares_2030.DPRD_N2K: unit to be established'),
   ('pol_premium_output_shares_2030', 'DPAE', NULL, 'open', 'premium_output_shares_2030.DPAE: unit to be established'),
   ('pol_premium_output_shares_2030', 'DPNAT', NULL, 'open', 'premium_output_shares_2030.DPNAT: unit to be established');
+
+-- file: capri_data/2017/policy/premium_output_shares_2017.csv
+CREATE TABLE pol_premium_output_shares_2017 (
+    region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    capri_region VARCHAR NOT NULL,
+    output VARCHAR NOT NULL,
+    DPPIL1 DOUBLE NOT NULL,
+    DPRD_LFA DOUBLE NOT NULL,
+    DPRD_N2K DOUBLE NOT NULL,
+    DPAE DOUBLE NOT NULL,
+    DPNAT DOUBLE NOT NULL,
+    PRIMARY KEY (region, activity, capri_region, output)
+);
+COMMENT ON TABLE pol_premium_output_shares_2017 IS 'CAPRI''s premiums of the base year by scheme aggregate (KNOWN_ISSUES K252; CAPRI''s ex-post mode: CAPMOD''s premium chain of the simulation year 2017, capri_mod/policy/premiums.py, at CAPREG''s 2017 levels and BAS data, the EU''s units the UK among them, Norway''s port, outside the EU CAPREG''s PRME as DPNONCAP; the aggregates by CAPRI''s p_aggToPsdPay, policy/policy_sets.gms l. 1209-1281; tools/build/build_cap_ceilings_2030.py --year 2017): the same by the members'' main outputs (PACT_TO_Y)';
+INSERT INTO value_units VALUES
+  ('pol_premium_output_shares_2017', 'DPPIL1', NULL, 'open', 'premium_output_shares_2017.DPPIL1: unit to be established'),
+  ('pol_premium_output_shares_2017', 'DPRD_LFA', NULL, 'open', 'premium_output_shares_2017.DPRD_LFA: unit to be established'),
+  ('pol_premium_output_shares_2017', 'DPRD_N2K', NULL, 'open', 'premium_output_shares_2017.DPRD_N2K: unit to be established'),
+  ('pol_premium_output_shares_2017', 'DPAE', NULL, 'open', 'premium_output_shares_2017.DPAE: unit to be established'),
+  ('pol_premium_output_shares_2017', 'DPNAT', NULL, 'open', 'premium_output_shares_2017.DPNAT: unit to be established');
 
 INSERT INTO value_units VALUES ('pol_mineral_redu_exemptions', 'after_year', NULL, 'open', 'a calendar year (part of the key), no unit');
 

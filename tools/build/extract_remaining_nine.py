@@ -79,7 +79,7 @@ def main() -> None:
     rev = {u: u for u in UNITS}
     df["model_region"] = df.region.map(rev)
     df = df.dropna(subset=["model_region"])
-    df["activity"] = df.activity.replace({"MAIZ": "CORN"})
+    # (grain maize keeps CAPRI's MAIZ, the model's code too since 4 December 2026; replaced by CORN before)
 
     out = args.data_dir / "sources" / "intermediate" / "capreg"
     out.mkdir(parents=True, exist_ok=True)

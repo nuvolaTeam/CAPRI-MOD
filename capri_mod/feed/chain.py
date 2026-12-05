@@ -41,6 +41,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from capri_mod.data.definitions import capri_pairs, capri_set
+from capri_mod.data.inputs import sim_year as _sim_year, default_base_year as _base_year
 from capri_mod.feed.equations import adjust as adj
 from capri_mod.feed.equations import create_sim_ini_gdx as csi
 from capri_mod.feed.equations import def_requirements as dr
@@ -90,8 +91,8 @@ class ChainInputs:
     p_rcEmissions: dict
     p_animReqCorrFac: dict
     others_bas: ly.Data = field(default_factory=ly.Data)
-    SIMY: int = 2030
-    BAS: int = 2017
+    SIMY: int = field(default_factory=lambda: _sim_year())   # projection.sim_year (CAPRI's %SIMY%)
+    BAS: int = field(default_factory=lambda: int(_base_year()))   # run.base_year
 
 
 @dataclass

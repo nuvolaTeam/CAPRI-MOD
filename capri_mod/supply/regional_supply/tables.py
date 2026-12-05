@@ -2,6 +2,7 @@ r"""The supply's data structures and the tables read once per run (moved from ca
 were, 26 November 2026): CAPRI's fixed activities, the input tables' readers, RegionData, SupplyResult, the land-use and
 fertiliser side tables.
 """
+from capri_mod.data.inputs import sim_name as _sim_name
 import numpy as np
 import pandas as pd
 from dataclasses import dataclass, field
@@ -70,13 +71,13 @@ def overfert_factor(region: str):
     file or region is an error (K74, 29 October 2026; before, the limits were dropped with a warning, a fallback no
     unit of the model reached)."""
     def load(inp):
-        f = inp.path("crop_nut_need_mult_fact_2030.csv", "environment")
+        f = inp.path(_sim_name("crop_nut_need_mult_fact_{SIMY}.csv"), "environment")
         if not f.exists():
             raise FileNotFoundError(f"CAPRI's over-fertilisation factors missing: {f} (tools/build/build_overfert_factors.py)")
         return {str(r.region): float(r.x) for r in inp.csv(f.name, "environment").itertuples(index=False)}
     x = _inputs.current().cached("overfert", load).get(region)
     if x is None:
-        raise KeyError(f"{region}: no CAPRI over-fertilisation factor in crop_nut_need_mult_fact_2030.csv")
+        raise KeyError(f"{region}: no CAPRI over-fertilisation factor in {_sim_name('crop_nut_need_mult_fact_{SIMY}.csv')}")
     return x
 
 
@@ -100,7 +101,7 @@ def manure_trade_terms(region: str, fout: str) -> Optional[dict]:
     e0, i0 (t), the sell and buy cost slopes (EUR 1000 per t per t) and the opening costs of the direction the region
     does not trade (EUR 1000 per t). None for a region without CAPRI's pool terms."""
     def load(inp):
-        t = inp.csv("manure_pool_market_2030.csv", "environment", float_precision="round_trip")
+        t = inp.csv(_sim_name("manure_pool_market_{SIMY}.csv"), "environment", float_precision="round_trip")
         return {(str(r.region), str(r.fout)): {"e0": 1000.0 * float(r.base_export_kt),
                                                "i0": 1000.0 * float(r.base_import_kt),
                                                "sell_slope": float(r.sell_slope), "buy_slope": float(r.buy_slope),
@@ -185,6 +186,8 @@ def fert_efficiency_cap(region: str):
 
 def _csv_dict(name: str, where: str, col: str) -> Dict[str, float]:
     """{key: value} of one column of an input CSV of the run (first column the key), NaN rows left out."""
+    name = _inputs.sim_name(name)     # a projected input's name at the run's simulation year ("_{SIMY}")
+
     def load(inp):
         s = inp.csv(name, where, index_col=0)[col].dropna()
         return {str(k): float(v) for k, v in s.items()}
@@ -260,7 +263,7 @@ class RegionData:
     cattle_member_pmp: Optional[dict] = None
     #: CAPRI's histosols: organic-soil shares, emission factors, fallowing cost terms
     histosol: Optional[pd.Series] = None
-    #: CAPRI's atmospheric deposition per ha, p_nitrBalance(AtmDep) (kg N/ha, n_deposition_regional.csv): the MANN of
+    #: CAPRI's atmospheric deposition per ha, p_nitrBalance(AtmDep) (kg N/ha, n_deposition_regional_<year>.csv): the MANN of
     #: the idled histosols in the residue pool and the N surplus (K184)
     n_deposition_kg_ha: Optional[float] = None
     #: CAPRI's crop technologies T1/T2: per crop with both, the T1 - T2 differences and CAPRI's 2030 technology
@@ -281,10 +284,10 @@ class RegionData:
     #: CAPRI's simulation-year input coefficients of 2030 (input_coefs_2030.csv, CAPRI's 2030 money; the 2030 market
     #: year only): the crops' PLAP, INPO and top-up bases and yield-dependent parts at the member state's UVAP, the
     #: animals' INPO yield factor (register DEP-21)
-    input_coefs_2030: Optional[pd.DataFrame] = None
+    input_coefs_y: Optional[pd.DataFrame] = None
     #: the crops' yield-dependent inputs of 2030 item by item (crop_inputs_2030.csv: activity x item, EUR per ha before
     #: TF_I, CAPRI's 2030 money; the 2030 market year only; the EAA by item, income I2)
-    crop_inputs_2030: Optional[pd.DataFrame] = None
+    crop_inputs_y: Optional[pd.DataFrame] = None
     #: the simulation year (the projection's market year; None: the base year)
     sim_year: Optional[int] = None
     #: CAPRI's catch crops (catc_share_2030, catc_cost_eur_ha, biofix_t_n_ha) and winter cover shares by crop

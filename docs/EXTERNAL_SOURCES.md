@@ -294,17 +294,21 @@ CAPRI's market exports:
 - **`market_base_1717.txt`**, **`markmarket_greendeal_1730et_base_1717.txt`**: the market model's data for 2017 and 2030.
   - Read by: build_bilateral_market, build_biofuel_market, build_crushing_parameters, build_dairy_processing,
     build_feed_bulks, build_processing_nq, build_sugar_processing and others.
-- **`data_market_1730defaulta.csv`**, **`elas_2_1717defaulta.csv`**, **`elas_2_1730defaulta.csv`**: market data and
-  elasticities.
+- **`data_market_1730defaulta.csv`**, **`elas_2_1730defaulta.csv`**: market data and elasticities of CAPRI's 2030
+  calibration (the terms both the base year and 2030 take, tools/lib/_calibration.py).
   - Read by: build_gl_demand, build_feed_demand_nonEU, build_eu_ms_balance, build_welfare_base and others.
+- **`elas_2_1717defaulta.csv`**: the "1717" copy of the installation's last calibration (2050's on the project lead's).
+  - Read by: none since 4 December 2026 (the base year's terms from the 2030 calibration, the project lead's choice
+    (b); KNOWN_ISSUES K253, K255); kept as the record of the former base-year inputs.
 - **`fao_agg_17_datamarket.txt`**: CAPRI's FAO aggregation.
   - Read by: build_world_prices, build_world_market_baseline, build_dairy_world_markets, build_eu_cake_feed.
 - **`_symbols_base1717.txt`**: symbol listing of the 2017 market run.
   - Read by: ingest_capmod_market.
 
 Supply elasticities:
-- **`p_elasSupp.txt`**.
-  - Read by: build_capri_supply_elas_market.
+- **`p_elasSupp.txt`**: the gdxdump of the "1717" copy's p_elasSupp (the installation's last calibration, 2050's).
+  - Read by: none since 4 December 2026 (build_capri_supply_elas_market reads the raw set's elas_2_1730defaulta for
+    both years, tools/lib/_calibration.py; KNOWN_ISSUES K255); kept as the record of the former 2017 table.
 - **`supply_elas_2_1720{DE,ES,FR,IT,PL}defaulta.txt`** and **`supply_elas_2_1720REMAINI_NGdefaulta.zip`**.
   - Read by: build_capri_own_price_elasticities, build_young_animal_elasticities.
 

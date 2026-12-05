@@ -61,7 +61,7 @@ def v_consQuant_fixed(hcon, limit=0.1):
     r"""CAPRI's fixing of small human consumption cells in the market (arm/set_start_val.gms l. 177): the behavioural
     region's goods whose CAPRI human consumption at the calibration point (DATA(RMS, "HCon", XX, "CUR"), 1000 t) is at
     most 0.1 are held at it (v_consQuant.FX; their GL equation is not generated). hcon: the goods' HCon (CAPRI's,
-    gl_demand_goods.csv); returns the mask of the fixed goods.
+    gl_demand_goods_<year>.csv); returns the mask of the fixed goods.
 
     CAPRI's GAMS (arm/set_start_val.gms l. 172-177):
 

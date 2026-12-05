@@ -183,6 +183,62 @@ def main() -> None:
         .to_csv(OUT_BASE / "crop_residue_ipcc.csv", index=False)
     D = by["DATA"]
     Y = {(r.d0, r.d1, r.d2): float(r.value) for r in D.itertuples()}
+    write_y(Y, by, pr, OUT_Y, 2030)
+    print(f"carbon_product_shares {len(share)} rows, contents {len(cont)}, young animals {len(yani)}; "
+          f"slopes {len(sl)}, options {len(opt)}, CAPREG {len(capreg)}")
+
+
+EXTRACT_CAPREG_Y = RAW / "capreg" / "carbon_data_2017.parquet"
+
+
+def capreg_y_2017(download: bool) -> dict:
+    """CAPREG's 2017 DATA2 at "Y" (res_17<CC>, the raw set), the rows write_y reads: {(region, column, row): value}."""
+    if download:
+        import tempfile
+        from huggingface_hub import snapshot_download
+        mcact, maact = set(codes("MCACT")), set(codes("MAACT"))
+        crop_rows = {"LEVL", "STRA"} | {o.upper() for _, o in pairs("PACT_TO_Y")}
+        anim_rows = {"LEVL"} | set(codes("IYANI"))
+        frames = []
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(snapshot_download("nuvolaTeam/capri-mod-raw", repo_type="dataset", local_dir=td,
+                                       allow_patterns=["capri/results/capreg/res_17*/DATA2.parquet"]))
+            for f in sorted((d / "capri" / "results" / "capreg").glob("res_17*")):
+                t = pd.read_parquet(f / "DATA2.parquet")
+                t = t[(t.d4 == "Y") & (t.special.fillna("") == "")]
+                keep = (t.d2.isin(["DRMA", "ENNE"]) | (t.d2.isin(mcact) & t.d3.isin(crop_rows))
+                        | (t.d2.isin(maact) & t.d3.isin(anim_rows)))
+                frames.append(t[keep][["d1", "d2", "d3", "value"]])
+        write_source(pd.concat(frames).sort_values(["d1", "d2", "d3"]), EXTRACT_CAPREG_Y, index=False)
+        print(f"kept {EXTRACT_CAPREG_Y.relative_to(ROOT)}")
+    t = read_source(EXTRACT_CAPREG_Y, keep_default_na=False, dtype={"d1": str, "d2": str, "d3": str})
+    return {(a.upper(), b.upper(), c.upper()): float(v) for a, b, c, v in zip(t.d1, t.d2, t.d3, t.value)}
+
+
+def main_2017(download: bool) -> None:
+    """A base-year run's tables (CAPRI's ex-post mode: DATA at "Y" is CAPREG's base year, capmod/load_base_data_and_
+    trends.gms l. 653-656); MITERRA's shares p_NemiDAT are ScenYear 2020's at any year after 2010 (capmod/
+    create_sim_ini_gdx.gms l. 176-178), the same as the reference's."""
+    from capri_mod.environmental.equations import cropresidues as CR
+    s, _capreg = extracts()
+    by = {k: g for k, g in s.groupby("symbol")}
+    t2 = lambda n: {(r.d0, r.d1): float(r.value) for r in by[n].itertuples()}  # noqa: E731
+    mcact = codes("MCACT")
+    p2y = [(a.upper(), o.upper()) for a, o in pairs("PACT_TO_Y")]
+    P = CR.p_ipcc11_2(CR.ipcc11_2_fill(t2("ipcc11_2"), codes("OILS"), codes("permanentCrops")), p2y, mcact)
+    pr = defaultdict(dict)
+    for (a, k), v in P.items():
+        pr[a][k] = v
+    write_y(capreg_y_2017(download), by, pr, OUT_BASE, 2017)
+
+
+def write_y(Y: dict, by: dict, pr: dict, out_dir: Path, year: int) -> None:
+    """The tables of the simulation data (DATA at "Y": Y, {(region, column, row): value}) in out_dir, named _<year>:
+    crop_residues, carbon_animals, carbon_dm_energy, manure_n_shares (p_NemiDAT), wintercov_inishare."""
+    from capri_mod.environmental.equations import cropresidues as CR
+    from capri_mod.supply.equations.fertned import O_HP
+    mcact = codes("MCACT")
+    p2y = [(a.upper(), o.upper()) for a, o in pairs("PACT_TO_Y")]
     units = sorted({r for r, c, _ in Y if c in set(mcact)})
     res = []
     for u in units:
@@ -195,25 +251,25 @@ def main() -> None:
             r_ = CR.crop_residues(oh, Y.get((u, a, "STRA"), 0.0), pr.get(a, {}))
             if r_["CRag"] or r_["CRbg"] or Y.get((u, a, "STRA"), 0.0):
                 res.append((u, a, r_["CRag"], r_["CRbg"], Y.get((u, a, "STRA"), 0.0)))
-    OUT_Y.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(res, columns=["region", "activity", "crag_kg_dm_ha", "crbg_kg_dm_ha", "stra_kg_ha"]) \
-        .to_csv(OUT_Y / "crop_residues_2030.csv", index=False)
+        .to_csv(out_dir / f"crop_residues_{year}.csv", index=False)
     # the animal activities' levels and young animals bought per head at "Y" (the members' weights within the model's
     # animals and their young-animal carbon, carbon_balance.py unit_inputs)
     maact = set(codes("MAACT"))
     an = sorted((r, c, row, v) for (r, c, row), v in Y.items() if c in maact and v)
-    pd.DataFrame(an, columns=["region", "maact", "item", "value"]).to_csv(OUT_Y / "carbon_animals_2030.csv",
+    pd.DataFrame(an, columns=["region", "maact", "item", "value"]).to_csv(out_dir / f"carbon_animals_{year}.csv",
                                                                           index=False)
     de = defaultdict(dict)
     for (r, c, row), v in Y.items():
         if c in ("DRMA", "ENNE"):
             de[(r, row)][c.lower()] = v
     pd.DataFrame([(r, row, d.get("drma", 0.0), d.get("enne", 0.0)) for (r, row), d in sorted(de.items())],
-                 columns=["region", "row", "drma", "enne"]).to_csv(OUT_Y / "carbon_dm_energy_2030.csv", index=False)
+                 columns=["region", "row", "drma", "enne"]).to_csv(out_dir / f"carbon_dm_energy_{year}.csv", index=False)
     n = by["p_NemiDAT"]
     nem = pd.DataFrame({"region": n.d0, "maact": n.d1, "item": n.d2, "system": n.d3, "value": n.value.astype(float)})
     nem = nem[nem.value != 0].sort_values(["region", "maact", "item", "system"])
-    nem.to_csv(OUT_Y / "manure_n_shares_2030.csv", index=False)
+    nem.to_csv(out_dir / f"manure_n_shares_{year}.csv", index=False)
     # the winter cover option's initial share as CAPRI computes it (envind/cover_crops.gms l. 309-349): the larger of
     # SAPM 2016's cover-crop share per arable ha (dat/envind/tillageCover.gdx, its extract) on the crops other than
     # grassland at "Y" and the EFA 2015 catch-crop area (dat/envind/ccEfa.gdx, its extract) over the UAA at "Y"
@@ -237,11 +293,20 @@ def main() -> None:
         ef = CC.p_ccEfa(ccefa.get(u, 0.0), ua)
         wc.append((u, sh, ef, CC.IniShare_WinterCov(sh, ef)))
     pd.DataFrame(wc, columns=["region", "sapm_share", "ccefa_share", "ini_share"]).to_csv(
-        OUT_Y / "wintercov_inishare_2030.csv", index=False)
-    print(f"carbon_product_shares {len(share)} rows, contents {len(cont)}, young animals {len(yani)}; "
-          f"slopes {len(sl)}, options {len(opt)}, CAPREG {len(capreg)}; residues {len(res)} (units {len(units)}), "
-          f"dm/energy {len(de)}, manure shares {len(nem)}, animals {len(an)}")
+        out_dir / f"wintercov_inishare_{year}.csv", index=False)
+    print(f"{year}: residues {len(res)} (units {len(units)}), dm/energy {len(de)}, manure shares {len(nem)}, "
+          f"animals {len(an)}, winter cover {len(wc)}")
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--year", type=int, default=2030, help="2030 (sim_ini_21730's Y) or 2017 (CAPREG's base year)")
+    ap.add_argument("--download", action="store_true", help="with --year 2017: read CAPREG's 2017 DATA2 from the raw set")
+    a = ap.parse_args()
+    if a.year == 2017:
+        main_2017(a.download)
+    elif a.year == 2030:
+        main()
+    else:
+        raise SystemExit(f"--year {a.year}: 2030 or 2017")

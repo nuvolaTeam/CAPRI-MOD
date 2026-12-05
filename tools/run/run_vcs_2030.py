@@ -14,7 +14,7 @@ national row (as in the other builders).
 
     python tools/run/run_vcs_2030.py OUT.pkl [--regions R1,R2,...] [--verbose]
 
---regions solves a subset of the units on the whole data set (as tools/run/run_f2f_2030.py does: the other units stay
+--regions solves a subset of the units on the whole data set (as tools/run/run_f2f.py does: the other units stay
 in the data and supply the market through their member states' market supply functions); the refactor's gates use
 it (docs/dev/ASSIGNMENTS_REFACTOR_PLAN.md section 4).
 
@@ -50,8 +50,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 #: indicators compared: model key -> CAPRI (region EU27yr19) activity or product
 HERDS = {"DCOW": "DCOW", "SCOW": "SCOW", "BULF": "BULF", "HFRS": "HEIF", "SHGM": "SHGM", "SHGF": "SHGF",
-         "PIGF": "PIGF", "LAYS": "HENS", "BROI": "POUF"}
-CROPS_ = {"PULS": "PULS", "SOYA": "SOYA", "SUGB": "SUGB", "DWHE": "DWHE", "SWHE": "SWHE", "CORN": "MAIZ",
+         "PIGF": "PIGF", "HENS": "HENS", "POUF": "POUF"}
+CROPS_ = {"PULS": "PULS", "SOYA": "SOYA", "SUGB": "SUGB", "DWHE": "DWHE", "SWHE": "SWHE", "MAIZ": "MAIZ",
           "BARL": "BARL", "RAPE": "RAPE", "SUNF": "SUNF", "TOMA": "TOMA", "GRAE": "GRAE", "GRAI": "GRAI",
           "MAIF": "MAIF"}
 #: the model's young-animal goods (tools/build/build_young_animals.py) -> CAPRI's products: per sex with the cattle member

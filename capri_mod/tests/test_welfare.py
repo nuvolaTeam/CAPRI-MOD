@@ -6,12 +6,14 @@ import pandas as pd
 import pytest
 
 DATA = Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "market"
+#: the 2030 run's market inputs (the GL demand of CAPRI's 2030 calibration, KNOWN_ISSUES K253)
+DATA30 = Path(__file__).resolve().parents[2] / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market"
 
 
 def _gl_entry(rms="DE000000"):
-    g = pd.read_csv(DATA / "gl_demand_goods.csv", keep_default_na=False, na_values=[""])
-    bb = pd.read_csv(DATA / "gl_demand_b.csv")
-    rg = pd.read_csv(DATA / "gl_demand_regions.csv").set_index("rms")
+    g = pd.read_csv(DATA30 / "gl_demand_goods_2030.csv", keep_default_na=False, na_values=[""])
+    bb = pd.read_csv(DATA30 / "gl_demand_b_2030.csv")
+    rg = pd.read_csv(DATA30 / "gl_demand_regions_2030.csv").set_index("rms")
     gg = g[g.rms == rms]
     names = list(gg.good)
     idx = {n: k for k, n in enumerate(names)}
@@ -61,8 +63,8 @@ def test_dairy_profit_is_the_integral_of_its_nq_function():
 
     class _D(DairyMixin):
         pass
-    dp = pd.read_csv(DATA / "dairy_processing.csv")
-    hh = pd.read_csv(DATA / "dairy_hessian.csv")
+    dp = pd.read_csv(DATA.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "dairy_processing_2030.csv")
+    hh = pd.read_csv(DATA.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "dairy_hessian_2030.csv")
     ms = "FR000000"
     g = dp[dp.ms == ms].set_index("item")
     a = _D()._dairy_algebra([(g, {(e.row, e.col): e.h for e in hh[hh.ms == ms].itertuples()}, None)])
@@ -112,8 +114,10 @@ def test_market_welfare_at_base_and_after_a_supply_shock():
     # own-rent elasticity (CAPRI's reports/welfare.gms l. 397-398, $ p_hessLU(RMS, luEla, luEla)), per trade region;
     # none for the EU (its supply models' ProfitLandUse)
     D = Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "market"
-    lm = pd.read_csv(D / "noneu_land_market.csv", keep_default_na=False)
-    el = pd.read_csv(D / "noneu_land_elas.csv", keep_default_na=False)
+    lm = pd.read_csv(D.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "noneu_land_market_2030.csv",
+                     keep_default_na=False)
+    el = pd.read_csv(D.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "noneu_land_elas_2030.csv",
+                     keep_default_na=False)
     own = set(zip(el.rms[(el.lu == el.lu1) & (el.elas != 0.0)], el.lu[(el.lu == el.lu1) & (el.elas != 0.0)]))
     lm = lm[[(r, u) in own and a != 0.0 and b != 0.0 for r, u, a, b in zip(lm.rms, lm.lu, lm.land_kha, lm.rent)]]
     inc = (lm.land_kha * lm.rent * 0.001).groupby(lm.trade_region).sum()
@@ -123,7 +127,7 @@ def test_market_welfare_at_base_and_after_a_supply_shock():
     from capri_mod.tests._sources import read_source
     ref = read_source(Path(__file__).resolve().parents[2] / "capri_data" / "sources" / "raw" / "capri" / "results" / "ref2030_welfare.parquet")
     ref = ref[(ref["col"].str.upper() == "CSSP") & (ref["row"].str.upper() == "INCE")].set_index("region")["value"]
-    gl = pd.read_csv(Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "market" / "gl_demand_goods.csv")
+    gl = pd.read_csv(DATA30 / "gl_demand_goods_2030.csv")
     eu_rms = sorted(set(gl.loc[gl.model_region == "EU27", "rms"]))
     assert abs(weu(w0, "CSSP") - float(ref.reindex(eu_rms).sum())) < 1e-6 * weu(w0, "CSSP")
     exo1 = exo.copy()

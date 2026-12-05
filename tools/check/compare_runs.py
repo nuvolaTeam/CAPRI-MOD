@@ -1,4 +1,4 @@
-"""Compare 2030 Farm-to-Fork runs saved by tools/run/run_f2f_2030.py (and CAPRI's results).
+"""Compare 2030 Farm-to-Fork runs saved by tools/run/run_f2f.py (and CAPRI's results).
 
 Twenty indicators from JRC121368 (prices, herds, production, nitrogen surplus, N2O, CH4,
 GHG) plus ammonia, for one or two runs; --capri adds CAPRI's figures and the mean absolute
@@ -50,16 +50,16 @@ def indicators(o):
         w = {c: float(ob0.get(c, 0.0)) * _PP.get(c, 0.0) for c in cs if c in p}
         tw = sum(w.values())
         return sum(p[c] * w[c] for c in w) / tw * 100 if tw > 0 else g(cs)
-    out = {"cereal price": gv(["SWHE", "BARL", "CORN", "RYEM", "OATS", "OCER"]), "oilseed price": gv(["RAPE", "SUNF", "SOYA"]),
-           "veg+perm price": g(["TOMA", "OVEG", "APPL", "OFRU", "CITR", "OLIV", "TABO", "WINE", "TAGR"]),
-           "beef price": g(["BEEF"]), "pork price": g(["PORK"]), "poultry price": g(["POUL"]), "milk price": g(["MILK"])}
+    out = {"cereal price": gv(["SWHE", "BARL", "MAIZ", "RYEM", "OATS", "OCER"]), "oilseed price": gv(["RAPE", "SUNF", "SOYA"]),
+           "veg+perm price": g(["TOMA", "OVEG", "APPL", "OFRU", "CITR", "OLIV", "TABO", "TWIN", "TAGR"]),
+           "beef price": g(["BEEF"]), "pork price": g(["PORK"]), "poultry price": g(["POUM"]), "milk price": g(["MILK"])}
     ab, as_ = o["act"]
     for lab, acts in [("dairy cows", ["DCOW"]), ("beef animals", ["BULF", "SCOW", "HFRS", "CALV"]),
-                      ("pigs", ["PIGS", "PIGF"]), ("poultry", ["BROI", "LAYS"]), ("sheep+goats", ["SHGP", "SHGM", "SHGF"])]:
+                      ("pigs", ["SOWS", "PIGF"]), ("poultry", ["POUF", "HENS"]), ("sheep+goats", ["SHGP", "SHGM", "SHGF"])]:
         out[lab] = _pct(sum(as_.get(x, 0) for x in acts), sum(ab.get(x, 0) for x in acts))
     ob, os_ = o["out"]
-    for lab, cs in [("cereals", ["SWHE", "DWHE", "BARL", "CORN", "RYEM", "OATS", "OCER", "PARI"]), ("oilseeds", ["RAPE", "SUNF", "SOYA"]),
-                    ("veg+perm", ["TOMA", "OVEG", "APPL", "OFRU", "CITR", "OLIV", "TABO", "WINE", "TAGR"])]:
+    for lab, cs in [("cereals", ["SWHE", "DWHE", "BARL", "MAIZ", "RYEM", "OATS", "OCER", "PARI"]), ("oilseeds", ["RAPE", "SUNF", "SOYA"]),
+                    ("veg+perm", ["TOMA", "OVEG", "APPL", "OFRU", "CITR", "OLIV", "TABO", "TWIN", "TAGR"])]:
         out[lab + " prod"] = _pct(sum(os_.get(x, 0) for x in cs), sum(ob.get(x, 0) for x in cs))
     if o.get("prod"):
         pb, ps = o["prod"]
@@ -98,7 +98,7 @@ def main():
         if len(res) == 2:
             row += f" {vals[1] - vals[0]:+8.1f}"
         print(f"{k:16s} {row}")
-    # a run on a subset of regional units (run_f2f_2030.py --regions): its indicators cover two sets of units
+    # a run on a subset of regional units (run_f2f.py --regions): its indicators cover two sets of units
     # (KNOWN_ISSUES K83)
     for i, o in enumerate(objs):
         sub = [r for r in str(((o.get("meta") or {}).get("options") or {}).get("regions") or "").split(",") if r]

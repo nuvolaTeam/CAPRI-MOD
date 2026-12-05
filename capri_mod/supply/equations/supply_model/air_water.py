@@ -17,7 +17,7 @@ In this project's notation (kt N; NH3 x 17/14):
 
     NH3MAN_ + NH3APP_ + NH3GRA_   sum_a s_a x N_a          s_a CAPRI's 2030 share of the animal's excreted N lost as
                                                            NH3-N over housing, storage, application and grazing
-                                                           (GNH3 / MANN; nh3_factors_capri.csv), N_a its excreted N
+                                                           (GNH3 / MANN; nh3_factors_capri_<year>.csv), N_a its excreted N
     NH3TOT_                        the manure's + m x M     m CAPRI's 2030 NH3MIN / MINFER, M the mineral N
     NOXMAN_, NOXAPP_, NOXGRA_      sum_a L_a(NOX, stage) x N_a     L_a the cascade's shares (n_flow.py losses)
     NOXTOT_                        the manure's + M x L(NETF, NOX)

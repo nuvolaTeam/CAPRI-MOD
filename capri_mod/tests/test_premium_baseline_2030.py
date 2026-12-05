@@ -27,20 +27,19 @@ def port():
 
 
 def test_every_crop_takes_its_capri_codes_2030_premium(built):
-    """WINE is CAPRI's TWIN (codes/model_activities.csv): until K145 its 2030 column was empty and the model kept the
-    2017 premium."""
+    """The model's wine is CAPRI's TWIN (its code since 4 December 2026, WINE before; codes/model_activities.csv): until
+    K145 its 2030 column was empty and the model kept the 2017 premium; until the rename the file held the model's WINE
+    beside CAPRI's TWIN, equal where TWIN had a value (checked here until then). One column now."""
     cap, _, _ = built
-    both = cap["TWIN"].notna()
-    assert both.sum() > 100
-    assert cap.loc[both, "WINE"].notna().all()
-    assert (cap.loc[both, "WINE"] - cap.loc[both, "TWIN"]).abs().max() < 1e-9
+    assert "WINE" not in cap.columns and not any(str(c).startswith("TWIN.") for c in cap.columns)
+    assert cap["TWIN"].notna().sum() > 100
 
 
 def test_a_ported_units_crop_premiums_are_the_ports_in_2017_money(built, port):
     cap, _, defl = built
     for unit in ("EL110000", "FR240000", "DE110000"):
         d = defl[unit[:2]]
-        for model, capri in (("SWHE", "SWHE"), ("CORN", "MAIZ"), ("OLIV", "OLIV"), ("WINE", "TWIN")):
+        for model, capri in (("SWHE", "SWHE"), ("MAIZ", "MAIZ"), ("OLIV", "OLIV"), ("TWIN", "TWIN")):
             v = port.get((unit, capri))
             if v:
                 assert cap.at[unit, model] == pytest.approx(v / d, rel=1e-9), (unit, model)
@@ -61,7 +60,7 @@ def test_the_animals_capris_2017_data_pay_none_take_capris_2030_premium_per_head
     per head, 2017 money). There the projection takes CAPRI's 2030 premium per model head itself
     (capri_livestock_premium_2030.csv); elsewhere the coefficient x the ratio, which equals it within 0.4% (Finland's
     calves: the 2017 coefficient from the res_17 dumps)."""
-    from capri_mod.projection.prices import apply_capri_prices_2030
+    from capri_mod.projection.prices import apply_capri_prices
     lp = pd.read_csv(ROOT / "capri_data" / "2017" / "supply" / "livestock_premium_coef.csv", index_col=0)
     lsk = pd.read_csv(TRAJ / "capri_livestock_premium_ratio_2030.csv", index_col=0)
     a30 = pd.read_csv(TRAJ / "capri_livestock_premium_2030.csv", index_col=0)
@@ -71,7 +70,7 @@ def test_the_animals_capris_2017_data_pay_none_take_capris_2030_premium_per_head
     assert ((a30[m] - both[m]) / both[m]).abs().max().max() < 4e-3
     regs = ["HR000000", "SE020000", "DK000000", "EL110000"]
     d = {"livestock_premium_coef": lp.loc[regs].copy()}
-    s = apply_capri_prices_2030(d, TRAJ, {}, {})
+    s = apply_capri_prices(d, TRAJ, {}, {})
     out = d["livestock_premium_coef"]
     cattle = ["DCOW", "SCOW", "BULF", "HFRS"]
     assert lp.loc["HR000000"].isna().all() and lp.loc["SE020000", cattle].isna().all()
@@ -82,4 +81,4 @@ def test_the_animals_capris_2017_data_pay_none_take_capris_2030_premium_per_head
     assert out.at["EL110000", "DCOW"] == 0.0                     # the ratio's 0 kept (Greece's dairy cows, above)
     assert out.at["EL110000", "SHGF"] == pytest.approx(a30.at["EL110000", "SHGF"], rel=1e-12)
     l4 = lp.loc[regs]
-    assert s["livestock_premium_2030_cells"] == int(((l4.isna() | (l4 == 0)) & a30.reindex_like(l4).notna()).sum().sum())
+    assert s["livestock_premium_y_cells"] == int(((l4.isna() | (l4 == 0)) & a30.reindex_like(l4).notna()).sum().sum())

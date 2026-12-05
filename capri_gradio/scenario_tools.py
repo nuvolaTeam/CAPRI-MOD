@@ -311,8 +311,8 @@ LOG_LEVELS = ["capri", "detailed", "solver"]
 
 def run_command(scenario: str, out: Path, scenarios_dir: Optional[Path] = None, regions: str = "",
                 overrides: Optional[Dict[str, object]] = None) -> List[str]:
-    """The run script's command line for a scenario (tools/run/run_f2f_2030.py, as the project's runs)."""
-    cmd = [sys.executable, str(ROOT / "tools" / "run" / "run_f2f_2030.py"), str(out), "--scenario", scenario]
+    """The run script's command line for a scenario (tools/run/run_f2f.py, as the project's runs)."""
+    cmd = [sys.executable, str(ROOT / "tools" / "run" / "run_f2f.py"), str(out), "--scenario", scenario]
     if scenarios_dir:
         cmd += ["--scenarios-dir", str(scenarios_dir)]
     if regions:

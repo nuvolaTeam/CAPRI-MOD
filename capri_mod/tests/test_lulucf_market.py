@@ -23,7 +23,7 @@ def _block_at_capris_reference():
     from capri_mod.market.luc import LucParams
     P = LucParams.from_frames(*(pd.read_csv(MKT / n, keep_default_na=False) for n in
                                 ("luc_market_priors.csv", "luc_market_classes.csv", "luc_market_shares.csv"))).regions
-    lm = pd.read_csv(MKT / "noneu_land_market.csv")
+    lm = pd.read_csv(MKT.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "noneu_land_market_2030.csv")
     RS = sorted(P)
     data_t = {}
     for r in RS:

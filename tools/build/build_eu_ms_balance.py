@@ -8,13 +8,21 @@ food and feed use) are split between the blocks with this table: per member stat
 PROD, human consumption HCON, feed FEED, processing PROC, biofuel processing BIOF at CAPRI's 2030 calibration point.
 Data with member-state detail (feed bulks, dairy blocks, biofuel feedstocks, GL demand, supply models) need no split.
 
+At the base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md) the same
+items at "BAS": CAPRI's ex-post mode (%SIM% == %BAS%) takes the market's calibration point from DATA_CAL at "BAS"
+(arm/load_cal.gms l. 170-245: DATA(RMAll, COL_STORE, ROWS, "CAL") = DATA_CAL(RMAll, COL_STORE, ROWS, "BAS"), COL_STORE
+with Prod, Hcon, Feed, Proc, BioF: arm/define_col_store_set.gms l. 20), and its market file data_market_%BAS%%BAS% has
+the content of data_market_%BAS%%SIM% (arm/calibrate_market_data.gms l. 1864-1872), so the base year's balance is the
+"BAS" column of the same file.
+
 Output: capri_data/baselines/capri_greendeal_ref/1730/market/eu_ms_balance_2030.csv  ms, block, product, commodity, prod_kt, hcon_kt, feed_kt,
         proc_kt, biof_kt   (commodity: the model's market commodity, empty where it has none)
+        at the base year: capri_data/2017/market/eu_ms_balance_2017.csv (the base year's folder), the same columns
 
-    python tools/build/build_eu_ms_balance.py
+    python tools/build/build_eu_ms_balance.py [--year 2030 | 2017]
 """
 from __future__ import annotations
-import re, sys
+import argparse, re, sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -27,16 +35,27 @@ _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to
 ROOT = Path(__file__).resolve().parents[2]
 DATA = EXPORTS / "data_market_1730defaulta.csv"
 OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "eu_ms_balance_2030.csv"
+#: the column of DATA_CAL per year: the calibration point "CAL" at the simulation year 2030 (the file's), the base
+#: year's "BAS" (CAPRI's ex-post mode, arm/load_cal.gms l. 181)
+COLUMN = {2030: "CAL", 2017: "BAS"}
 ITEMS = ("PROD", "HCON", "FEED", "PROC", "BIOF")
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's calibration point) or 2017 (the base year)")
+    a = ap.parse_args()
+    if a.year not in COLUMN:
+        raise SystemExit(f"--year {a.year}: this builder reads data_market_1730defaulta, which holds 2030 (CAL) and the "
+                         f"base year 2017 (BAS); another simulation year needs its own market file (KB plans/year2040, Y2)")
+    col = COLUMN[a.year]
+    out = OUT if a.year == 2030 else ROOT / "capri_data" / str(a.year) / "market" / f"eu_ms_balance_{a.year}.csv"
     sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
     import build_bilateral_market as BM
     g2m = {g: m for m, gs in BM.MODEL.items() for g in gs}
     bm = _read_csv(ROOT / "capri_data" / "codes" / "eu_market_blocks.csv")
     blocks = bm.set_index("ms")["block"].to_dict()                      # CAPRI's member states of the two blocks
-    pat = re.compile(r"^'([A-Z]{2}000000)'\.'(" + "|".join(ITEMS) + r")'\.'([A-Za-z]+)'\.'CAL'\s+([-\d.Ee+]+)")
+    pat = re.compile(r"^'([A-Z]{2}000000)'\.'(" + "|".join(ITEMS) + r")'\.'([A-Za-z]+)'\.'" + col + r"'\s+([-\d.Ee+]+)")
     v = defaultdict(lambda: defaultdict(float))
     for line in open(DATA, encoding="latin-1"):
         m = pat.match(line)
@@ -45,9 +64,10 @@ def main() -> None:
     rows = [dict(ms=ms, block=blocks[ms], product=p, commodity=g2m.get(p, ""),
                  **{f"{i.lower()}_kt": d.get(i, 0.0) for i in ITEMS}) for (ms, p), d in sorted(v.items())]
     df = pd.DataFrame(rows)
-    df.to_csv(OUT, index=False)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(out, index=False)
     t = df.groupby("block")[["prod_kt", "hcon_kt", "feed_kt", "proc_kt", "biof_kt"]].sum()
-    print(f"wrote {OUT.relative_to(ROOT)}: {len(df)} rows, {df.ms.nunique()} member states")
+    print(f"wrote {out.relative_to(ROOT)} ({col}): {len(df)} rows, {df.ms.nunique()} member states")
     print(df[df["product"].isin(["WHEA", "MILK", "PORK"])].groupby(["product", "block"])[["prod_kt", "hcon_kt", "feed_kt"]].sum().round(0))
 
 

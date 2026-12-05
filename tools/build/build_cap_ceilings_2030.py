@@ -46,6 +46,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
 from paths import BASELINE_REF, SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 from _grep import lines  # noqa: E402  (a listing's lines, plain or zipped)
+from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = BASELINE_REF
@@ -103,23 +104,210 @@ def main_outputs(gams: Path) -> dict:
     return {k: next(iter(v)) for k, v in p2y.items()}
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# The base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md)
+# ---------------------------------------------------------------------------------------------------------------------
+REPO = "nuvolaTeam/capri-mod-raw"
+BASE = ROOT / "capri_data" / "2017" / "policy"
+OUT17 = (BASE / "cap_ceilings_2017.csv", BASE / "premium_scheme_shares_2017.csv", BASE / "premium_output_shares_2017.csv")
+#: CAPREG's 2017 premiums and levels of the regions outside the EU and Norway (DATA2 PRME and LEVL at "Y" of
+#: res_17<CC>), kept by --download
+KEEP_NONEU = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "capreg" / "prme_noneu_2017.parquet"
+
+
+def p_aggToPsdPay(gs) -> dict:
+    r"""CAPRI's aggregation of the single payments into the aggregates the files carry, {aggregate: set of PSDPAY}
+    (gs: CAPRI's policy/policy_sets.gms read with tools/lib/gams_sets.py).
+
+    CAPRI's GAMS (policy/policy_sets.gms l. 1209-1281, the statements of the aggregates used):
+
+        p_aggToPsdPay("DPPIL1",PSDPAY_MTR)    = 1;
+        p_aggToPsdPay("DPPIL1",PSDPAY_natCeilcap14_EL)    = 1;
+        p_aggToPsdPay("DPTotal",PSDPAY)       = 1;
+        p_aggToPsdPay("DPAE",PSDPAY_AE)       = 1;
+        p_aggToPsdPay("DPAE",PSDPAY_MITI)        = 1;
+        p_aggToPsdPay("DPPIL2",PSDPAY_RD)     = 1;
+        p_aggToPsdPay("DPNAT",PSDPAY_NO)      = 1;
+        p_aggToPsdPay("DPNAT","DPIRSCOW")     = 1;
+        p_aggToPsdPay("DPNAT","DPNONCAP")     = 1;
+        p_aggToPsdPay("DPNAT",psdpay_noa)     = 1;
+        p_aggToPsdPay("DPPIL1",psdpay_68)     = 1;
+        p_aggToPsdPay("DPNAT",psdpay_dcndp)    =1;
+        p_aggToPsdPay("DPNAT",psdpay_cndp)    =1;
+        ...
+        p_aggToPsdPay("DPPIL1",PSDPAY) $ (NOT sum(PSDPAY_AGG $ ( (NOT SAMEAS(PSDPAY_AGG,"DPTotal")) and (NOT SAMEAS(PSDPAY_AGG,"DPMTR"))),
+                                                        p_aggToPsdPay(PSDPAY_AGG,PSDPAY))) = 1;
+
+    The last statement gives Pillar I every payment no other aggregate holds; the other aggregates of l. 1209-1270
+    (DPSFP, natCeilcap14, DPMTR, dpNoa, dp68, the VCS sub-aggregates, DPCSCS, the 2023 ones) hold sets of the ones
+    above (PSDPAY_MTR, PSDPAY_natCeilcap14_EL, psdpay_noa, psdpay_68) or the 2023 payments (PSD_*, none paid at the
+    base year: checked by the caller), so the payments they hold are matched already. The single schemes DPRD_LFA and
+    DPRD_N2K are payments of their own (PSDPAY_RD). Departures from CAPRI: the 2023 aggregates' sets not read."""
+    # labels as GAMS compares them: trailing blanks ignored (policy_sets.gms l. 614 writes "vcs-203-Italy-Protein
+    # crops " with one)
+    el = lambda name: {(x[0] if isinstance(x, tuple) else x).rstrip() for x in gs.get(name)}  # noqa: E731
+    mtr, cap14, ae, miti, rd = (el(n) for n in ("PSDPAY_MTR", "PSDPAY_natCeilcap14_EL", "PSDPAY_AE", "PSDPAY_MITI",
+                                                "PSDPAY_RD"))
+    nat = el("PSDPAY_NO") | {"DPIRSCOW", "DPNONCAP"} | el("psdpay_noa") | el("PSDPAY_DCNDP") | el("PSDPAY_CNDP")
+    p68 = el("PSDPAY_68")
+    allp = el("PSDPAY")
+    matched = mtr | cap14 | ae | miti | rd | nat | p68
+    pil1 = mtr | cap14 | p68 | (allp - matched)
+    return {"DPPIL1": pil1, "DPAE": ae | miti, "DPPIL2": rd, "DPNAT": nat, "DPTOTAL": allp,
+            "DPRD_LFA": {"DPRD_LFA"}, "DPRD_N2K": {"DPRD_N2K"}}
+
+
+def extract_noneu() -> pd.DataFrame:
+    """CAPREG's 2017 PRME and LEVL per activity (DATA2 at "Y" of res_17<CC>) of the regions outside the EU (not
+    members of EU028000) and not Norway's (its premiums are ported, capri_mod/policy/norway.py), from the raw set."""
+    import tempfile
+    from huggingface_hub import snapshot_download
+    from capri_mod.policy import mtr as _mtr
+    d = _mtr.data()
+    eu = set(_mtr._ms_members(d, "EU028000"))
+    rows = []
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(snapshot_download(REPO, repo_type="dataset", local_dir=td,
+                                   allow_patterns=["capri/results/capreg/res_17*/DATA2.parquet"]))
+        for f in sorted((p / "capri" / "results" / "capreg").glob("res_17*")):
+            t = pd.read_parquet(f / "DATA2.parquet")
+            t = t[(t.d4 == "Y") & (t.special.fillna("") == "") & t.d3.isin(["PRME", "LEVL"]) & t.d2.isin(CAPRI_ACTS)]
+            t = t[[not (_ms(r, d) in eu or r.startswith("NO")) for r in t.d1]]
+            rows += [(r, a, i, float(v)) for r, a, i, v in zip(t.d1, t.d2, t.d3, t.value)]
+    return pd.DataFrame(rows, columns=["region", "activity", "item", "value"]).sort_values(
+        ["region", "activity", "item"]).reset_index(drop=True)
+
+
+def _ms(r, d):
+    from capri_mod.data.definitions import capri_ms
+    return capri_ms(r) or r
+
+
+def chain_2017(gs):
+    """CAPRI's premiums of the base year by scheme, as its ex-post mode computes them: CAPMOD's premium chain of the
+    simulation year 2017 (capri_mod/policy/premiums.py: the declared premiums of policy.gms cut by prmcut.gms, which
+    writes DATA(RUNR, PPPACT, "PRME", "Y") as their sum, policy/prmcut.gms l. 297-298) at CAPREG's 2017 levels (DATA
+    "LEVL" at "BAS", mtr_base_data.csv; DATA "Y" is "BAS" in the ex-post mode, capmod/load_base_data_and_trends.gms
+    l. 653-656) for the EU's units at 2017 (EU028000, the UK among them), Norway's (capri_mod/policy/norway.py) and,
+    outside the EU, CAPREG's 2017 PRME as the non-CAP payments (DPNONCAP, paid only outside the EU, policy/policy.gms
+    l. 355). Returns (ceil {region: {aggregate: million EUR}}, prme {region: {(activity, aggregate): EUR per unit}},
+    levl {region: {activity: level}}) in read()'s layout, the aggregates by p_aggToPsdPay."""
+    from collections import defaultdict as dd
+    from capri_mod.data.definitions import capri_ms
+    from capri_mod.policy import mtr as _mtr, norway as _nw, premiums as PM
+    from capri_mod.policy.equations.aggreg_ppepay import p_premPaym_PREMDATA_MS
+    d = _mtr.data()
+    base = _mtr._base(d)
+    lev = {(r, a): v for (r, a, i, c), v in base.items() if i == "LEVL" and c == "BAS" and v > 0}
+    from capri_mod.csvio import read_csv
+    ru = set(read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv", keep_default_na=False).region)
+    eu = set(_mtr._ms_members(d, "EU028000"))
+    units = sorted(u for u in {u for u, _ in lev} & ru if capri_ms(u) in eu)
+    levels = {k: v for k, v in lev.items() if k[0] in set(units)}
+    yp = PM.year_premiums(units, levels, 2017, 2017)
+    cut = {k: v for k, v in yp.cut(levels).items() if v and v != PM.EPS}
+    cut.update({k: v for k, v in _nw.norway_premiums(2017).items() if v})
+    agg = p_aggToPsdPay(gs)
+    unknown = {s for (_, _, s) in cut} - agg["DPTOTAL"]
+    if unknown:
+        raise SystemExit(f"payments of the base year in no PSDPAY: {sorted(unknown)[:10]}")
+    two = {s for (_, _, s) in cut if sum(s in agg[A] for A in ("DPPIL1", "DPPIL2", "DPNAT")) != 1}
+    if two:
+        raise SystemExit(f"payments in none or several of DPPIL1, DPPIL2, DPNAT: {sorted(two)[:10]}")
+    keys = list(SHARES) + ["DPTOTAL"]
+    prme = dd(dict)
+    for (u, a, s), v in cut.items():
+        for A in keys:
+            if s in agg[A]:
+                prme[u][(a, A)] = prme[u].get((a, A), 0.0) + v
+    levl = dd(dict)
+    for (u, a), v in lev.items():
+        levl[u][a] = v
+    # the member states' rows: their units' level-weighted average (policy/aggreg_ppepay.gms l. 75-77)
+    by_ms = dd(list)
+    for u in {u for (u, _, _) in cut}:
+        m = capri_ms(u)
+        if m and m != u:
+            by_ms[m].append(u)
+    for m, us in by_ms.items():
+        for a in {a for u in us for (a, _) in prme[u]}:
+            ls = [levl[u].get(a, 0.0) for u in us]
+            if sum(ls) <= 0:
+                continue
+            levl[m][a] = sum(ls)
+            for A in keys:
+                v = p_premPaym_PREMDATA_MS([prme[u].get((a, A), 0.0) for u in us], ls)
+                if v is not None:
+                    prme[m][(a, A)] = v
+    # outside the EU: CAPREG's PRME, all of it DPNONCAP (DPNAT)
+    ne = read_source(KEEP_NONEU, keep_default_na=False)
+    for r, a, i, v in zip(ne.region, ne.activity, ne["item"], ne.value):
+        if i == "LEVL" and v > 0:
+            levl[r][a] = float(v)
+        elif i == "PRME" and v > 0:
+            prme[r][(a, "DPNAT")] = prme[r][(a, "DPTOTAL")] = float(v)
+    # the ceilings: each scheme's where CAPRI declares it, else the sum of the declared ones of the region's units
+    # (the member state's and NUTS 1 region's dp_bps: its units' shares), then by aggregate
+    mp = read_csv(ROOT / "capri_data" / "codes" / "capri" / "MAP_RR.csv", keep_default_na=False)
+    members = dd(set)
+    for r, m in zip(mp.region, mp.member):
+        members[str(r)].add(str(m))
+    decl = {}
+    for (r, sch), c in yp.ceilings.items():
+        cv = c.get("CEILVAL") if isinstance(c, dict) else None
+        if isinstance(cv, (int, float)) and cv == cv:
+            decl[(r, sch)] = float(cv)
+    # the regions: the EU's member states, their NUTS 1 regions and units (MAP_RR)
+    uset = set(units)
+    regs = {m for m in eu} | uset | {n for n, ms_ in members.items() if n not in eu
+                                     and re.fullmatch(r"[A-Z]{2}[0-9A-Z]{6}", n) and not n.startswith("EU")
+                                     and capri_ms(n) in eu and any(u in uset and u != n for u in ms_)}
+    ceil = dd(dict)
+    for R in sorted(regs):
+        below = [u for u in members.get(R, {R}) if u != R and u in uset]
+        for A in ("DPPIL1", "DPPIL2", "DPRD_LFA", "DPRD_N2K", "DPAE", "DPNAT", "DPTOTAL"):
+            tot = 0.0
+            for sch in agg[A]:
+                if (R, sch) in decl:
+                    tot += decl[(R, sch)]
+                else:
+                    tot += sum(decl.get((u, sch), 0.0) for u in below)
+            ceil[R][A] = tot
+    return ceil, prme, levl
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", type=Path, default=SRC)
     ap.add_argument("--gams", type=Path, default=SOURCES / "gams")
+    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's reference) or 2017 (the base year)")
+    ap.add_argument("--download", action="store_true", help="with --year 2017: CAPREG's non-EU premiums from the raw set")
     a = ap.parse_args()
     p2y = main_outputs(a.gams)
-    ceil, prme, levl = read(a.src)
+    sys.path.insert(0, str(ROOT / "tools" / "lib"))
+    import _money
+    if a.year == 2017:
+        if a.download:
+            KEEP_NONEU.parent.mkdir(parents=True, exist_ok=True)
+            write_source(extract_noneu(), KEEP_NONEU, index=False)
+            print(f"kept {KEEP_NONEU.relative_to(ROOT)}")
+        import gams_sets as G
+        gs = G.read(a.gams / "policy" / "policy_sets.gms", a.gams, {"BaseYear": "2017", "BAS": "17"})
+        ceil, prme, levl = chain_2017(gs)
+        money, (out_ceil, out_share, out_output), label = _money.deflator(2017), OUT17, "2017"
+    elif a.year == 2030:
+        ceil, prme, levl = read(a.src)
+        money, out_ceil, out_share, out_output, label = _money.deflator(2030), OUT_CEIL, OUT_SHARE, OUT_OUTPUT, "2030"
+    else:
+        raise SystemExit(f"--year {a.year}: 2030 or 2017 (the base year)")
     # member states and their NUTS regions (not the EU aggregates EU, EU27yr19, EU_EAST, A_EU_WEST, ...)
     eu = sorted(r for r in ceil if re.fullmatch(r"[A-Z]{2}[0-9A-Z]{6}", r) and not r.startswith("EU"))
     c = pd.DataFrame({r: {s: ceil[r].get(s, 0.0) for s in SCHEMES} for r in eu}).T[list(SCHEMES)]
     # the budgets in the model's 2017 money, as its premiums: CAPRI's 2030 budgets over its inflation to 2030
     # (tools/lib/_money; KNOWN_ISSUES K108, 31 October 2026: before, CAPRI's 2030 money); the shares are ratios
-    sys.path.insert(0, str(ROOT / "tools" / "lib"))
-    import _money
-    c = c / _money.deflator(2030)
+    c = c / money
     c.index.name = "capri_region"
-    c.to_csv(OUT_CEIL)
+    c.to_csv(out_ceil)
 
     sp = importlib.util.spec_from_file_location("_mr", ROOT / "tools" / "lib" / "_model_regions.py")
     mr = importlib.util.module_from_spec(sp); sp.loader.exec_module(mr)
@@ -147,18 +335,18 @@ def main() -> None:
                         rows_o.append(ro)
                 break
     sh = pd.DataFrame(rows)
-    sh.to_csv(OUT_SHARE, index=False)
+    sh.to_csv(out_share, index=False)
     so = pd.DataFrame(rows_o)
-    so.to_csv(OUT_OUTPUT, index=False)
+    so.to_csv(out_output, index=False)
     # over the outputs, each activity with a main output gives back its scheme shares
     back = so.groupby(["region", "activity"])[list(SHARES)].sum()
     ref = sh.set_index(["region", "activity"])[list(SHARES)].reindex(back.index)
-    assert float((back - ref).abs().max().max()) < 1e-9, "premium_output_shares_2030: the outputs' shares do not add up"
+    assert float((back - ref).abs().max().max()) < 1e-9, f"premium_output_shares_{label}: the outputs' shares do not add up"
     nat = int((sh.capri_region.str[2:] == "000000").sum())
     chk = (sh[list(SHARES)].sum(axis=1) - 1.0).abs()
-    print(f"cap_ceilings_2030.csv: {len(c)} CAPRI regions; premium_scheme_shares_2030.csv: {len(sh)} region x activity "
+    print(f"cap_ceilings_{label}.csv: {len(c)} CAPRI regions; premium_scheme_shares_{label}.csv: {len(sh)} region x activity "
           f"rows ({nat} from the member-state row); max |sum of shares - 1| = {chk.max():.2e} "
-          f"(rows not summing to 1: {int((chk > 1e-6).sum())}); premium_output_shares_2030.csv: {len(so)} region x "
+          f"(rows not summing to 1: {int((chk > 1e-6).sum())}); premium_output_shares_{label}.csv: {len(so)} region x "
           f"activity x output rows, {int(so.groupby(['region', 'activity']).size().gt(1).sum())} region x activity "
           f"with more than one main output")
 

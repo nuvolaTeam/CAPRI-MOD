@@ -21,19 +21,19 @@ sys.path.insert(0, str(ROOT))
 import pandas as pd
 
 GROUPS = {
-    "cereals": ["SWHE", "DWHE", "RYEM", "BARL", "OATS", "CORN", "OCER", "PARI"],
+    "cereals": ["SWHE", "DWHE", "RYEM", "BARL", "OATS", "MAIZ", "OCER", "PARI"],
     "oilseeds": ["RAPE", "SUNF", "SOYA"],
     "other arable": ["PULS", "POTA", "SUGB", "TEXT", "TOBA", "OCRO", "OIND", "NURS", "FLOW"],
     "fodder on arable": ["MAIF", "ROOF", "OFAR"],
     "vegetables": ["TOMA", "OVEG"],
-    "permanent crops": ["APPL", "OFRU", "CITR", "TAGR", "WINE", "OLIV", "TABO"],
+    "permanent crops": ["APPL", "OFRU", "CITR", "TAGR", "TWIN", "OLIV", "TABO"],
     "grassland": ["GRAE", "GRAI"],
     "fallow / set-aside": ["VSET", "FALL"],
     "cattle": ["DCOW", "SCOW", "BULF", "HFRS", "CALV"],
-    "pigs and poultry": ["PIGF", "PIGS", "LAYS", "BROI"],
+    "pigs and poultry": ["PIGF", "SOWS", "HENS", "POUF"],
     "sheep and goats": ["SHGM", "SHGF"],
 }
-SHOCKED = ["SWHE", "DWHE", "BARL", "RYEM", "OATS", "CORN", "OCER"]
+SHOCKED = ["SWHE", "DWHE", "BARL", "RYEM", "OATS", "MAIZ", "OCER"]
 
 
 def run(mode: str, regions, shock: float) -> pd.DataFrame:

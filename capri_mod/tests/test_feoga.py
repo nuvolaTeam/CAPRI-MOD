@@ -23,12 +23,12 @@ def _case():
                                        technology_mix={"SWHE": 5.0}),
            "DE120000": SimpleNamespace(activities=pd.Series({"SWHE": 50.0, "BARL": 40.0}), technology_mix={})}
     sm = SimpleNamespace(_models={"DE110000": m1, "DE120000": m2})
-    data = {"premium_output_shares_2030": _shares([
+    data = {"premium_output_shares_y": _shares([
                 ("DE110000", "SWHE", "DE110000", "SWHE", 0.9, 0, 0, 0.1, 0),
                 ("DE110000", "HFRS", "DE110000", "BEEF", 0.6, 0, 0, 0, 0),
                 ("DE110000", "HFRS", "DE110000", "YCOW", 0.3, 0, 0, 0, 0.1),
                 ("DE120000", "SWHE", "DE120000", "SWHE", 1.0, 0, 0, 0, 0)]),
-            "premium_scheme_shares_2030": _shares([("DE110000", "FALL", "DE110000", 0.5, 0, 0, 0.5, 0)], out=False)}
+            "premium_scheme_shares_y": _shares([("DE110000", "FALL", "DE110000", 0.5, 0, 0, 0.5, 0)], out=False)}
     return res, sm, data
 
 

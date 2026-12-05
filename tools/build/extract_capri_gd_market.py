@@ -7,8 +7,8 @@ res_2_1730greendeal_refdefaulta.gdx (the reference) and
 res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA.gdx (the project lead's Green Deal run).
 
 Kept, year 2030, dataOut(region, "", item, product), under the model's commodity codes (build_bilateral_market.MODEL:
-SWHE <- WHEA, CORN <- MAIZ, POUL <- POUM, SUGR <- SUGA, BUTR <- BUTT, SKIM <- SMIP, WHEY <- WHEP, PARI <- RICE,
-OLIV <- OLIO, WINE <- TWIN, the rest by name; raw milk MILK):
+SWHE <- WHEA, PARI <- RICE, OLIV <- OLIO, the rest by name (MAIZ, POUM, SUGA, BUTT, SMIP, WHEP, TWIN the model's CORN,
+POUL, SUGR, BUTR, SKIM, WHEY, WINE until 4 December 2026); raw milk MILK):
   - the model's 45 market regions (bilateral_regions_2030.csv; CAPRI's A_EU_WEST and A_EU_EAST under the model's
     EU_WEST and EU_EAST): PROD, PMRK, HCON, FEDM, IMPT, EXPT, DOMM, PRCM, INDM, BIOF, LOSM, SEDM;
   - the member states and other countries with supply models (codes ending in 000000): PROD (raw milk delivered under

@@ -33,6 +33,7 @@ the first thing the test suite checks.
 
 from __future__ import annotations
 
+from capri_mod.data.inputs import sim_name as _sim_name, at_sim_year as _at_sim_year
 import copy
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
@@ -48,9 +49,10 @@ from capri_mod.params import param, param_table
 from capri_mod.tableio import read_input
 
 
-#: the trajectory whose herd growth the 2030 ration factors per model head rest on (tools/build/
+#: the trajectory whose herd growth the ration factors per model head of the simulation year rest on, its name with
+#: "{SIMY}" for the year (capri_ref_2030 at 2030; capri_mod.data.inputs.sim_name; tools/build/
 #: build_ration_trajectory_2030.py per_head_factor; KNOWN_ISSUES K244)
-RATION_FACTOR_TRAJECTORY = "capri_ref_2030"
+RATION_FACTOR_TRAJECTORY = "capri_ref_{SIMY}"
 
 
 @dataclass
@@ -104,7 +106,7 @@ def _split_terms_at_year(data: dict, year: int) -> None:
         for c in [c for c in di.columns if str(c).endswith(sfx) and c[: -len(sfx)] in di.columns]:
             di[c[: -len(sfx)]] = di[c].where(di[c].notna(), di[c[: -len(sfx)]])
         data["dairy_intensity"] = di.drop(columns=[c for c in di.columns if twin.match(str(c))
-                                                   and not str(c).endswith(("_capri2030", "_recipe2030"))])
+                                                   and not _re.search(r"_(?:capri|recipe)\d{4}$", str(c))])
     ci = data.get("cattle_intensity")
     if isinstance(ci, dict):
         out = {}
@@ -119,7 +121,7 @@ def _split_terms_at_year(data: dict, year: int) -> None:
                     if row[c] == row[c]:
                         row[c[: -len(sfx)]] = row[c]
                 out[r][k] = row.drop([c for c in row.index if twin.match(str(c))
-                                      and not str(c).endswith(("_capri2030", "_recipe2030"))])
+                                      and not _re.search(r"_(?:capri|recipe)\d{4}$", str(c))])
         data["cattle_intensity"] = out
 
 
@@ -260,11 +262,11 @@ class ProjectionModule:
 
         if self.capri_prices_dir:
             from pathlib import Path
-            from .prices import apply_capri_prices_2030
+            from .prices import apply_capri_prices
             from capri_mod.supply.supply_module import young_animal_table, RegionalSupplyModel
             from capri_mod.data.inputs import base_year as _base_year
             # the year's young-animal coefficients (CAPRI's 2030 ones, K178), the base year's for its output values
-            self.price_summary = apply_capri_prices_2030(
+            self.price_summary = apply_capri_prices(
                 data, Path(self.capri_prices_dir), young_animal_table(year=int(year)),
                 RegionalSupplyModel.FEED_CEREAL_MIX, cake_index=RegionalSupplyModel._cake_index(),
                 young_table_base=young_animal_table(year=getattr(self.model, "base_year", None) or _base_year()))
@@ -289,11 +291,12 @@ class ProjectionModule:
             src_ = str(_settings().get("projection.ration_source"))
             if src_ not in ("capri_ref", "chain"):
                 raise ValueError(f"projection.ration_source: {src_!r}, not capri_ref or chain")
-            f_ = _P(self.capri_prices_dir) / f"{src_}_ration_2030.csv"
-            # the factors are per model head on the herd growth of capri_ref_2030 (build_ration_trajectory_2030.py
+            f_ = _P(self.capri_prices_dir) / f"{src_}_ration_{int(year)}.csv"
+            # the factors are per model head on the herd growth of capri_ref_<year> (build_ration_trajectory_2030.py
             # per_head_factor, KNOWN_ISSUES K244): another trajectory's herds would need its own build
-            if f_.exists() and str(getattr(traj, "name", "")) != RATION_FACTOR_TRAJECTORY:
-                raise ValueError(f"{f_.name}: its factors per head rest on {RATION_FACTOR_TRAJECTORY}'s herd growth; the "
+            _rft = _sim_name(RATION_FACTOR_TRAJECTORY, year)
+            if f_.exists() and str(getattr(traj, "name", "")) != _rft:
+                raise ValueError(f"{f_.name}: its factors per head rest on {_rft}'s herd growth; the "
                                  f"trajectory {getattr(traj, 'name', '')!r} needs its own build of them")
             if f_.exists():
                 t_ = read_input(f_)
@@ -319,7 +322,7 @@ class ProjectionModule:
                                 tab_.at[reg_, an_] = float(tab_.at[reg_, an_]) * f
                         data[key_] = tab_
             # usable fodder per ha of the fodder balances (FEDM / LEVL of CAPRI's fodder crops, 2030 over 2017)
-            f2 = _P(self.capri_prices_dir) / f"{src_}_fodder_2030.csv"
+            f2 = _P(self.capri_prices_dir) / f"{src_}_fodder_{int(year)}.csv"
             fb = data.get("fodder_balance")
             if f2.exists() and isinstance(fb, dict):
                 uf = {(r_.region, r_.crop): float(r_.factor) for r_ in read_input(f2).itertuples(index=False)}
@@ -340,7 +343,7 @@ class ProjectionModule:
         return data, report
 
     #: animals whose output per head follows their projected yield
-    LIVESTOCK_YIELD = ("DCOW", "SCOW", "BULF", "HFRS", "CALV", "SHGM", "SHGF", "PIGS", "PIGF", "LAYS", "BROI")
+    LIVESTOCK_YIELD = ("DCOW", "SCOW", "BULF", "HFRS", "CALV", "SHGM", "SHGF", "SOWS", "PIGF", "HENS", "POUF")
     #: breeding.gms requirement functions of a 600 kg dairy cow at 4% fat (as tools/build/build_genetics_effects.py)
     _NEM, _NEL_KG = param("REQ_NEM"), param("REQ_NEL_KG")
     _CRPR_KG, _CRPR_FIX = param("REQ_CRPR_KG"), param("REQ_CRPR_FIX")
@@ -492,10 +495,10 @@ class ProjectionModule:
         if not bool(_settings().get("supply.cattle_member_terms")):
             return
         prof = {}
-        for r_ in read_input(traj_dir / "chain_ration_members_2030.csv").itertuples(index=False):
+        for r_ in read_input(traj_dir / _sim_name("chain_ration_members_{SIMY}.csv")).itertuples(index=False):
             prof.setdefault((r_.region, r_.animal), {}).setdefault(r_.member, {})[r_.item] = float(r_.rel)
         sl = {}
-        for r_ in read_input(traj_dir / "feed_slope_members_2030.csv").itertuples(index=False):
+        for r_ in read_input(traj_dir / _sim_name("feed_slope_members_{SIMY}.csv")).itertuples(index=False):
             sl.setdefault((r_.region, r_.member), {})[r_.feed] = float(r_.slop)
         data["ration_members"], data["feed_slope_members"] = prof, sl
 
@@ -523,8 +526,8 @@ class ProjectionModule:
         "Y" (sim_ini_21730, tools/build/build_necr_2030.py -> necr_2030.csv); 0 elsewhere and in the base year, as
         CAPREG's. NECR is a fixed activity (MFCACT), held at that level. Departures from CAPRI: none (a trend
         projection of the model's own, CAPTRD-MOD, carries NECR's trend itself once it feeds the year data)."""
-        t = data.get("necr_2030")
-        if t is None or int(year or 0) != 2030:
+        t = data.get("necr_y")
+        if t is None or not _at_sim_year(year):
             return
         for key, col in (("areas", "levl_kha"), ("yields", "yield")):
             tab = data.get(key)
@@ -559,7 +562,7 @@ class ProjectionModule:
         years have the animal; else the 2017 cost stays. Called by project_data with CAPRI's 2030 reference as the
         trajectory. Departures from CAPRI: the cost per head keeps TOIN's feed (the regional NLP takes the feed out in
         CAPRI's objective form, supply.animal_cost_form; the QP keeps it)."""
-        c17, c30 = data.get("livestock_input_cost"), data.get("livestock_input_cost_2030")
+        c17, c30 = data.get("livestock_input_cost"), data.get("livestock_input_cost_y")
         toin = data.get("livestock_cost_coef")
         if not (isinstance(c17, dict) and isinstance(c30, dict) and isinstance(toin, pd.DataFrame) and year):
             return
@@ -621,7 +624,7 @@ class ProjectionModule:
         $endif.Pes1
                      * (p_technFact(RUNR,MPACT,OMS,A)+1.) * 0.001)
         """
-        t = data.get(f"livestock_output_by_product_coef_{year}") if year is not None else None
+        t = data.get("livestock_output_by_product_coef_y") if _at_sim_year(year) else None
         if not isinstance(t, pd.DataFrame) or not isinstance(bp, pd.DataFrame):
             return
         from capri_mod.model import CAPRIModel
@@ -667,7 +670,7 @@ class ProjectionModule:
               p_MANN_A(RS,AACT,A,%yr%) $ (DATA(RS,AACT,"LEVL",%yr%)*p_technFact(RS,AACT,"LEVL",A) $ p_crprReq(RS,AACT,A,%yr%))
                 = MAX(0,p_crprReq(RS,AACT,A,%yr%) * p_animExcrProtCorrFact(RS,AACT,A,%yr%) / 6.0 - DATA(RS,AACT,"CRPR_EXPT",%yr%));
         """
-        t = data.get(f"livestock_n_export_coef_{year}") if year is not None else None
+        t = data.get("livestock_n_export_coef_y") if _at_sim_year(year) else None
         tab = data.get("livestock_n_export_coef")
         if not isinstance(t, pd.DataFrame) or not isinstance(tab, pd.DataFrame):
             return
@@ -693,6 +696,7 @@ class ProjectionModule:
             Target years; defaults to the trajectory's.
         """
         years = years or list(self.trajectory.target_years)
+        self.check_years(years)
         result = ProjectionResult(
             trajectory=self.trajectory.provenance(), years=years)
 
@@ -756,6 +760,30 @@ class ProjectionModule:
             "plausible trajectories, not by asserting the trajectory is right.")
         result.notes["trajectory_is_null"] = self.trajectory.is_null()
         return result
+
+    def check_years(self, years) -> None:
+        """Stop a projection to a year other than the run's simulation year (projection.sim_year, CAPRI's %SIMY%: the
+        inputs of the year are loaded once per run, capri_mod/data/loaders.py, as a CAPMOD run has one %SIMY%), and
+        one whose year lacks any of its inputs (capri_mod/data/sim_year_inputs.py, naming them). A projection to the
+        base year (the null trajectory's: the comparative-static check) reads no data of another year and is not
+        checked for inputs."""
+        from capri_mod.data.inputs import sim_year, default_base_year
+        from capri_mod.data.sim_year_inputs import check_sim_year_inputs
+        sy = sim_year()
+        m = getattr(self, "model", None)
+        by = int(getattr(m, "base_year", None) or default_base_year())
+        other = sorted({int(y) for y in years} - {sy, by})
+        if other:
+            raise ValueError(f"projection to {other}: the run's simulation year is {sy} (projection.sim_year); a run "
+                             f"projects to its simulation year only (set projection.sim_year, the runner's --year)")
+        if sy not in {int(y) for y in years}:
+            return
+        if sy == by:         # a base-year run (CAPRI's ex-post): the base year's own inputs (K252)
+            from capri_mod.data.sim_year_inputs import check_base_run_inputs
+            check_base_run_inputs(getattr(m, "data_dir", None), by)
+            return
+        check_sim_year_inputs(sy, getattr(m, "data_dir", None), getattr(m, "base_year", None),
+                              trajectory=str(getattr(self.trajectory, "name", "")).startswith("capri_ref"))
 
     # -------------------------------------------------------------- internals
     def _model_for(self, data: Dict):
@@ -822,7 +850,7 @@ class ProjectionModule:
         if areas is None or not acts:
             return
         # the crops on permanent land, as the supply model defines them (it used CAPRI's vineyard code TWIN, which
-        # the model does not use - its vineyards are WINE - so vineyards were never carried)
+        # the model does not use - its vineyards are TWIN - so vineyards were never carried)
         from capri_mod.supply.supply_module import RegionalSupplyModel
         PERENNIAL = [c for c in RegionalSupplyModel.PERMANENT_LAND_CROPS if c in areas.columns]
         for reg, series in acts.items():

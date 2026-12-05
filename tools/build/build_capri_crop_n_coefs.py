@@ -30,7 +30,16 @@ data_nitf, fixation data_nitf x biofix_rate, residues MANN less deposition, at t
 change by fertned's statements on the parts (the need and with it the removal and fixation, the residues by
 DATA_FOUT_resid and DATA_FOUT_straw).
 
+At the base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md): CAPRI's
+ex-post mode simulates on DATA at "Y" = "BAS", CAPREG's base year (capmod/load_base_data_and_trends.gms l. 653-656), so
+the report's columns (LEVL, YILD, NITF, NCRD, MANN) and fertned's data are CAPREG's 2017 DATA2 at "Y" (res_17<CC>; the
+same values as sim_ini_21730's DATA at "BAS", checked on Denmark's soft wheat and straw), the deposition CAPREG's
+ATMOSD, the removal check CAPREG's EXPPRD; biofix_t (the report's nutNed_biofix, read by no model code) is left empty.
+The rows read are kept with --download as capri_data/sources/raw/capri/results/capreg/crop_n_data_2017.parquet.
+Outputs: capri_data/2017/environment/capri_crop_n_coefs_2017.csv, capri_crop_fertned_parts_2017.csv.
+
 Usage: python tools/build/build_capri_crop_n_coefs.py [<zip>] [--simini-data CSV.GZ] [--gams DIR]
+       python tools/build/build_capri_crop_n_coefs.py --year 2017 [--download] [--gams DIR]
 """
 import argparse
 import csv
@@ -56,7 +65,7 @@ OUT_PARTS = OUT.with_name("capri_crop_fertned_parts_2030.csv")
 #: output (the fodder's with LOSF / GROF), residFnutPact, the region's straw losses and production (LOSF, GROF of STRA);
 #: in the order of capri_mod/supply/equations/fertned.py fertned_at_yields
 PARTS_COLS = FN.FERTNED_PARTS
-DEPOSITION = ROOT / "capri_data" / "2017" / "environment" / "n_deposition_regional.csv"
+DEPOSITION = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv"
 P1 = re.compile(r"'([^']+)'\.''\.'([^']+)'\.'(LEVL|YILD|NITF|NCRD|MANN)'\.'2030'\s+([-0-9.eE+]+)")
 P2 = re.compile(r"'([^']+)'\.'nutNed_biofix'\.'([^']+)'\.'NITF'\.'2030'\s+([-0-9.eE+]+)")
 P3 = re.compile(r"'([^']+)'\.''\.'EXPPRD'\.'NITF'\.'2030'\s+([-0-9.eE+]+)")
@@ -213,6 +222,55 @@ def capri_data_y(region: str, crop: str, D: dict, fleg: dict, T: dict, dep: floa
     return out
 
 
+KEEP17 = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "capreg" / "crop_n_data_2017.parquet"
+#: CAPREG's DATA2 rows the base year's build reads (the first index: crops, nutrients, the straw's losses and
+#: production, the fodder legumes, the balance's deposition and removal, the UAA)
+KEEP17_ROWS = {"NITF", "PHOF", "POTF", "LOSF", "GROF", "FLEG", "ATMOSD", "EXPPRD", "UAAR"}
+
+
+def capreg_2017(download: bool, products=()):
+    """CAPREG's 2017 DATA2 at "Y" (res_17<CC>, the raw set), the rows the build reads: {(region, d2, d3): value}."""
+    sys.path.insert(0, str(ROOT / "tools" / "lib"))
+    from _sources_io import read_source, write_source
+    import pandas as pd
+    if download:
+        import tempfile
+        from huggingface_hub import snapshot_download
+        frames = []
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(snapshot_download("nuvolaTeam/capri-mod-raw", repo_type="dataset", local_dir=td,
+                                       allow_patterns=["capri/results/capreg/res_17*/DATA2.parquet"]))
+            for f in sorted((d / "capri" / "results" / "capreg").glob("res_17*")):
+                t = pd.read_parquet(f / "DATA2.parquet")
+                t = t[(t.d4 == "Y") & (t.special.fillna("") == "")]
+                keep = t.d2.isin(KEEP17_ROWS) | t.d3.isin(["LEVL", "YILD", "NITF", "NCRD", "MANN", "STRA", *products])
+                frames.append(t[keep][["d1", "d2", "d3", "value"]])
+        KEEP17.parent.mkdir(parents=True, exist_ok=True)
+        write_source(pd.concat(frames).sort_values(["d1", "d2", "d3"]), KEEP17, index=False)
+        print(f"kept {KEEP17.relative_to(ROOT)}")
+    t = read_source(KEEP17, dtype={"d1": str, "d2": str, "d3": str})
+    return {(a.upper(), b.upper(), c.upper()): float(x) for a, b, c, x in zip(t.d1, t.d2, t.d3, t.value)}
+
+
+def main_2017(gams: Path, download: bool):
+    """The base year's tables (CAPRI's ex-post mode: DATA at "Y" is CAPREG's base year, capmod/load_base_data_and_
+    trends.gms l. 653-656): the report's columns from CAPREG's 2017 DATA2, fertned on the same data."""
+    T = capri_tables(gams)
+    C = capreg_2017(download, sorted({o for os_ in T["p2y"].values() for o in os_}))
+    v, exp = defaultdict(dict), {}
+    for (r, a, b), x in C.items():
+        if b in ("LEVL", "YILD", "NITF", "NCRD", "MANN") and a not in KEEP17_ROWS:
+            v[(r, a)][b] = x
+    uaar = {r: x for (r, a, b), x in C.items() if a == "UAAR" and b == "LEVL"}
+    for (r, a, b), x in C.items():
+        if a == "EXPPRD" and b == "NITF" and uaar.get(r):
+            exp[r] = x * uaar[r] / 1000.0                        # kg per ha of UAAR -> 1000 t
+    fleg = {r: x for (r, a, b), x in C.items() if a == "FLEG" and b == "LEVL"}
+    dep = {r: x for (r, a, b), x in C.items() if a == "ATMOSD" and b == "NITF"}
+    out = ROOT / "capri_data" / "2017" / "environment" / "capri_crop_n_coefs_2017.csv"
+    write(v, exp, C, fleg, dep, T, out, out.with_name("capri_crop_fertned_parts_2017.csv"))
+
+
 def main(src: Path, simini_path: Path, gams: Path):
     v, exp = defaultdict(dict), {}
     with zipfile.ZipFile(src) as z, z.open(z.namelist()[0]) as fh:
@@ -231,6 +289,12 @@ def main(src: Path, simini_path: Path, gams: Path):
     D, fleg = simini(simini_path)
     with open(DEPOSITION, newline="") as fh:
         dep = {r["region"]: float(r["deposition_kg_n_per_ha"]) for r in csv.DictReader(fh)}
+    write(v, exp, D, fleg, dep, T, OUT, OUT_PARTS)
+
+
+def write(v, exp, D, fleg, dep, T, OUT, OUT_PARTS):
+    """The two tables from the report's columns v ({(region, crop): {item: value}}), the regions' removal exp (1000 t),
+    the simulation DATA D, the fodder legume shares, the deposition (kg N per ha) and CAPRI's tables T."""
     rows, rem, mann_dev, missing, parts = [], defaultdict(float), [], 0, []
     for (r, c), d in sorted(v.items()):
         if c in AGG or not d.get("LEVL") or "NITF" not in d:
@@ -277,5 +341,12 @@ if __name__ == "__main__":
     ap.add_argument("src", nargs="?", type=Path, default=BASELINE_REF)
     ap.add_argument("--simini-data", type=Path, default=SOURCES / "reference" / "simini" / "simini_21730" / "DATA.csv.gz")
     ap.add_argument("--gams", type=Path, default=SOURCES / "gams")
+    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's reference) or 2017 (the base year)")
+    ap.add_argument("--download", action="store_true", help="with --year 2017: read CAPREG's 2017 DATA2 from the raw set")
     a = ap.parse_args()
-    main(a.src, a.simini_data, a.gams)
+    if a.year == 2017:
+        main_2017(a.gams, a.download)
+    elif a.year == 2030:
+        main(a.src, a.simini_data, a.gams)
+    else:
+        raise SystemExit(f"--year {a.year}: 2030 or 2017")

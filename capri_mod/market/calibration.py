@@ -3,6 +3,7 @@
 Part of capri_mod.market.market_module.MarketModule (a mixin); moved out of market_module.py on 24 October 2026
 without changing the code. CAPRI references are in the methods' docstrings."""
 
+from capri_mod.data.inputs import sim_name as _sim_name
 import numpy as np
 import pandas as pd
 from scipy.optimize import fsolve  # noqa: F401
@@ -82,10 +83,10 @@ class CalibrationMixin(MarketStateMixin):
                 self.par.base_production.at[r, c] = p_
                 self.par.base_consumption.at[r, c] = u_ if u_ > 0 else p_
         # RAW MILK outside the EU where a region has a dairy block: CAPRI's market data, the milk delivered to the
-        # dairies (DATA(RM, "PROD", "MILK", "CAL"), the block's own raw milk, dairy_world_processing.csv), as supply and
-        # use alike (raw milk is not traded; the dairies take the delivery). FAO_agg's production also counts the milk
-        # used on farms and drunk fresh: Turkey 20,173 kt against CAPRI's 13,145 (KNOWN_ISSUES K150). Norway's raw milk
-        # is its supply models' (sup_milk0).
+        # dairies (DATA(RM, "PROD", "MILK", "CAL"), the block's own raw milk, dairy_world_processing_<year>.csv), as
+        # supply and use alike (raw milk is not traded; the dairies take the delivery). FAO_agg's production also
+        # counts the milk used on farms and drunk fresh: Turkey 20,173 kt against CAPRI's 13,145 (KNOWN_ISSUES K150).
+        # Norway's raw milk is its supply models' (sup_milk0).
         if "MILK" in comms:
             for r, prm in (self._dairy_world_params() or {}).items():
                 if r in regions and r not in self.EU and r not in getattr(self, "SUP", ()):
@@ -144,7 +145,7 @@ class CalibrationMixin(MarketStateMixin):
         the member state's own dairies), the dairy block's base delivery per member state and block; Norway's
         (and any non-EU market region with supply models) the same. Replaces the FAO base-period raw milk of
         _calibrate_baseline for these regions."""
-        t = self._inp().csv("market_prod_grof_2030.csv")
+        t = self._inp().csv(_sim_name("market_prod_grof_{SIMY}.csv"))
         milk = {str(r["capri_ms"]): float(r["prod_kt"]) for _, r in t[t["product"] == "MILK"].iterrows()}
         eu_ms = {m: q for m, q in milk.items() if self.eu_region_of_ms(m) in self.EU}
         reg = {rg: 0.0 for rg in self.EU}

@@ -32,7 +32,8 @@ wintercovershare_p_winterCoverShare0.parquet (dat/policy/wintercovershare.gms, c
 tools/build/convert_sources.py), the GAMS source reports/def_cbalance.gms (p_cInput).
 
 Written (capri_data/2017/supply/):
-  cover_crops.csv          region, capri_region, catc_share_2030 (CATC / UAAR), catc_cost_eur_ha (CAPRI's rule above,
+  cover_crops.csv          region, capri_region, catc_share_2030 (CATC / UAAR), catc_share_2017 (the base year's:
+                           0, DATA_CATC_LEVL_BAS; KNOWN_ISSUES K252), catc_cost_eur_ha (CAPRI's rule above,
                            over CAPRI's inflation to 2030: the model's 2017 money, K108), cost_source ("rule": CAPRI's
                            rule for every region since 17 November 2026, K130; until then its reported TOIN, from its
                            calibration run where its baseline had no catch crop), biofix_t_n_ha
@@ -63,6 +64,24 @@ from _model_regions import CTRY as MS_CODE  # noqa: E402  CAPRI member-state cod
 CTRY_CAPRI = MS_CODE
 #: CAPRI's p_winterCoverShare0 (dat/policy/wintercovershare.gms as CSV)
 WCS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "policy" / "wintercovershare_p_winterCoverShare0.parquet"
+
+
+def DATA_CATC_LEVL_BAS() -> float:
+    r"""CAPRI's catch-crop level at the base year (1000 ha): none. CAPREG's data have no CATC (no row in res_17<CC>'s
+    DATA2) and CAPRI initialises the activity at eps, so that capmod/define_inputs.gms treats it as a crop:
+
+    CAPRI's GAMS (policy/define_greening_limits.gms l. 86-90):
+
+        *  --- non-zero LEVL initialisation for define_inputs to treat CATC as a crop without yield growth:
+
+           DATA(RU,"CATC","LEVL","BAS") = eps;
+           DATA(RU,"CATC","LEVL","TRD") = eps;
+           DATA(RU,"CATC","LEVL","Y")   = eps;
+
+    So in CAPRI's ex-post mode (the base year as the simulation year; KNOWN_ISSUES K252) the catch-crop share at the
+    base year, cover_crops.csv catc_share_2017, is 0 (GAMS's eps, a zero that is stored) in every region; CAPRI's
+    2030 levels are its reference run's solution. Departures from CAPRI: none."""
+    return 0.0
 
 
 def _load(path):
@@ -199,6 +218,7 @@ def main():
         cost, csrc = cost_rule[rsrc], "rule"
         bf = cin.get(c8 or "", cin.get(ms))
         rows.append({"region": reg, "capri_region": src, "catc_share_2030": catc / float(lev.at[src, "UAAR"]),
+                     "catc_share_2017": DATA_CATC_LEVL_BAS() / float(lev.at[src, "UAAR"]),
                      "catc_cost_eur_ha": cost, "cost_source": csrc,
                      "biofix_t_n_ha": (bf / 24.0 * 0.75 * 0.5) if bf is not None else float("nan")})
         wr = c8 if c8 in lev.index else ms

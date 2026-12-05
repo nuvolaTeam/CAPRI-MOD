@@ -15,11 +15,11 @@ def test_the_young_animals_sold_are_recorded_per_head():
     """apply_capri_prices_2030 records c x v0 x f (the year's, in total output) and c0 x v0 (the base year's, in the
     revenue) per region and producing animal; f the mean of the products' real price ratios (DK: YBUL, YHEI)."""
     from capri_mod.data.inputs import trajectories_dir
-    from capri_mod.projection.prices import apply_capri_prices_2030, load_price_tables, _ms
+    from capri_mod.projection.prices import apply_capri_prices, load_price_tables, _ms
     yt = {"DK000000": {"young": {"value_eur_head": 640.0, "produce": {"CALV": 0.75}, "use": {"BULF": 3.2}}}}
     y0 = {"DK000000": {"young": {"value_eur_head": 640.0, "produce": {"CALV": 0.77}, "use": {"BULF": 3.1}}}}
     d = {}
-    apply_capri_prices_2030(d, trajectories_dir(ROOT / "capri_data", 2030), yt, {}, young_table_base=y0)
+    apply_capri_prices(d, trajectories_dir(ROOT / "capri_data", 2030), yt, {}, young_table_base=y0)
     ratio, eu = load_price_tables(trajectories_dir(ROOT / "capri_data", 2030))[:2]
     f = (ratio[(_ms("DK000000"), "YBUL")] + ratio[(_ms("DK000000"), "YHEI")]) / 2.0
     yo = d["young_output_value"]

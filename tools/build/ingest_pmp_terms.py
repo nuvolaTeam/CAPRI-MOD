@@ -70,8 +70,7 @@ def main() -> None:
     dp = dp.dropna(subset=["model_region"]).drop_duplicates(
         ["model_region", "group1", "group2"], keep="last")
 
-    # CAPRI names grain maize MAIZ; the model calls it CORN.
-    dt["activity"] = dt.activity.replace({"MAIZ": "CORN"})
+    # CAPRI names grain maize MAIZ, as the model does since 4 December 2026 (its CORN before)
 
     out = args.data_dir / "sources" / "intermediate" / "capreg"
     out.mkdir(parents=True, exist_ok=True)

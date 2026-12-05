@@ -7,6 +7,7 @@ this module once supply_module is loaded (capri_mod.utils.mixins.inject_names); 
 """
 from __future__ import annotations
 
+from capri_mod.data.inputs import sim_name as _sim_name
 from capri_mod.supply.equations.define_manure_trade_costs import p_manureBuyCostSlope
 from capri_mod.supply.equations.prep_sim_luc import v_actLevl_bounds_foreOlndArtif, v_actLevl_lo_floor
 
@@ -27,7 +28,7 @@ class LandBlock:
             return None
         tt = manure_trade_terms(self.data.region_id, fout)
         if tt is None:
-            raise KeyError(f"{self.data.region_id} {fout}: no CAPRI manure trade terms (manure_pool_market_2030.csv)")
+            raise KeyError(f"{self.data.region_id} {fout}: no CAPRI manure trade terms ({_sim_name('manure_pool_market_{SIMY}.csv')})")
         return tt
 
     def _land_of(self, kind: str) -> float:

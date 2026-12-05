@@ -11,6 +11,7 @@ from typing import Dict, Optional, List, Tuple
 
 from capri_mod.params import param, param_table
 from capri_mod.settings import setting, current as _settings
+from capri_mod.data.inputs import sim_name as _sim_name
 from capri_mod.data.definitions import (
     MARKET_COMMODITIES, ALL_TRADE_REGIONS,
 )
@@ -30,7 +31,7 @@ class DairyMixin(MarketStateMixin):
     #: CAPRI dairy product -> market commodity. CAPRI trades all nine products of its dairy block bilaterally
     #: (the switch-on of CAPRI's dairy block; until then fresh milk products, cream, concentrated milk, whole milk powder and casein cleared
     #: inside each block with fixed extra-regional trade)
-    DAIRY_TRADED = {"BUTT": "BUTR", "SMIP": "SKIM", "CHES": "CHES", "WHEP": "WHEY", "FRMI": "FRMI", "CREM": "CREM",
+    DAIRY_TRADED = {"BUTT": "BUTT", "SMIP": "SMIP", "CHES": "CHES", "WHEP": "WHEP", "FRMI": "FRMI", "CREM": "CREM",
                     "COCM": "COCM", "WMIO": "WMIO", "CASE": "CASE"}
     DAIRY_PRODUCTS = ("BUTT", "SMIP", "CHES", "FRMI", "CREM", "COCM", "WMIO", "CASE", "WHEP")
     #: products cleared inside a block (none since the switch-on of CAPRI's dairy block; the block's algebra keeps the option)
@@ -116,9 +117,9 @@ class DairyMixin(MarketStateMixin):
         out = {}
         try:
             inp = self._inp()
-            dp = inp.csv("dairy_processing.csv")
-            hh = inp.csv("dairy_hessian.csv")
-            bal = inp.csv("dairy_eu_balance.csv").set_index("product")
+            dp = inp.csv(_sim_name("dairy_processing_{SIMY}.csv"))   # the run's year (K253)
+            hh = inp.csv(_sim_name("dairy_hessian_{SIMY}.csv"))
+            bal = inp.csv(_sim_name("dairy_eu_balance_{SIMY}.csv")).set_index("product")
             tables = [(g.set_index("item"), {(e.row, e.col): e.h for e in hh[hh.ms == ms].itertuples()}, None, ms)
                       for ms, g in dp.groupby("ms")]
             out = self._dairy_algebra(tables)
@@ -128,8 +129,8 @@ class DairyMixin(MarketStateMixin):
             out["ms"] = {ms: a for ms, a in out["ms"].items() if a["Q0"][a["iM"]] > 0}
             P9 = list(self.DAIRY_PRODUCTS)
             Em = np.zeros((9, 9))
-            if inp.exists("dairy_eu_demand_elas.csv"):
-                for r_ in inp.csv("dairy_eu_demand_elas.csv").itertuples():
+            if inp.exists(_sim_name("dairy_eu_demand_elas_{SIMY}.csv")):
+                for r_ in inp.csv(_sim_name("dairy_eu_demand_elas_{SIMY}.csv")).itertuples():
                     if r_.row in P9 and r_.col in P9:
                         Em[P9.index(r_.row), P9.index(r_.col)] = float(r_.elas)
             else:
@@ -172,9 +173,9 @@ class DairyMixin(MarketStateMixin):
         out = {}
         try:
             inp = self._inp()
-            wp = inp.csv("dairy_world_processing.csv")
-            hh = inp.csv("dairy_world_hessian.csv")
-            ee = inp.csv("dairy_world_demand_elas.csv")
+            wp = inp.csv(_sim_name("dairy_world_processing_{SIMY}.csv"))   # the run's year (K253)
+            hh = inp.csv(_sim_name("dairy_world_hessian_{SIMY}.csv"))
+            ee = inp.csv(_sim_name("dairy_world_demand_elas_{SIMY}.csv"))
             P9 = list(self.DAIRY_PRODUCTS)
             for tr, gt in wp.groupby("trade_region"):
                 if tr not in self.regions or tr == "EU27":

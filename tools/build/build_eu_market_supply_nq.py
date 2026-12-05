@@ -30,12 +30,19 @@ member states' producer prices and production there (data_market_1730defaulta.cs
 the 2030 price of the non-agricultural good (markmarket_greendeal_1730et_base_1717.txt: PPRI INPE 2030); the member
 states: CAPRI's EU trade blocks (codes/eu_market_blocks.csv); the codes: codes/model_commodities.csv.
 
-Output:
-  capri_data/2017/market/eu_market_supply_nq.csv    ms, x, y, capri_x, capri_y, h, ppri_y, inpe, h_ratio
-                                                     (x, y model codes; y empty: no model price, held)
-  capri_data/2017/market/eu_market_supply_base.csv  ms, x, capri_x, prod_cal (1000 t, Data_CAL PROD at CAL)
+Output (the year's market folder, each name with _<year>):
+  eu_market_supply_nq_<year>.csv    ms, x, y, capri_x, capri_y, h, ppri_y, inpe, h_ratio
+                                    (x, y model codes; y empty: no model price, held)
+  eu_market_supply_base_<year>.csv  ms, x, capri_x, prod_cal (1000 t, Data_CAL PROD at the calibration point)
 
-    python tools/build/build_eu_market_supply_nq.py
+    python tools/build/build_eu_market_supply_nq.py [--year 2030 | 2017]
+
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, written to the baseline's year folder
+(capri_data/baselines/capri_greendeal_ref/1730/market/; capri_data/2017/market/ without the year in the names until
+5 December 2026); 2017, the base year, as CAPRI's ex-post mode calibrates its market: the Hessian of the elasticity
+file the base year takes (CAPRI's 2030 calibration, the project lead's choice (b); tools/lib/_calibration.py), the
+producer prices and production at Data_CAL "BAS" and P_INPE of CAPRI's ex-post market solution (market_base_1717:
+PPRI INPE 2017 = 1, p_infl**0), written to capri_data/2017/market/.
 """
 from __future__ import annotations
 
@@ -51,23 +58,30 @@ sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build")]
 from capri_mod.csvio import read_csv, to_csv  # noqa: E402
 from _capri_nq import read_supply_hessian  # noqa: E402
 from _model_regions import EU_MS  # noqa: E402  (codes/eu_market_blocks.csv)
-from build_noneu_market_supply_nq import ELAS, DATA, DUMP, num, read_param  # noqa: E402
-
-OUT = ROOT / "capri_data" / "2017" / "market" / "eu_market_supply_nq.csv"
-OUT_BASE = ROOT / "capri_data" / "2017" / "market" / "eu_market_supply_base.csv"
+from build_noneu_market_supply_nq import DATA, num, read_param  # noqa: E402
+from _calibration import DATA_COL, MARKET_DUMP, elas_file  # noqa: E402  (a year's calibration point and terms)
+from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repository)
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--year", type=int, default=2030, choices=sorted(DATA_COL))
+    year = ap.parse_args().year
+    from capri_mod.data.inputs import year_dir
+    out_dir = year_dir(ROOT / "capri_data", year) / "market"
+    OUT, OUT_BASE = out_dir / f"eu_market_supply_nq_{year}.csv", out_dir / f"eu_market_supply_base_{year}.csv"
+    ELAS, DUMP = EXPORTS / f"{elas_file(year)}.csv", EXPORTS / f"{MARKET_DUMP[year]}.txt"
     com = read_csv(ROOT / "capri_data" / "codes" / "model_commodities.csv")
     to_model = dict(zip(com.capri_code, com.code))
     to_model["MILK"] = "MILK"                                        # raw milk: the member state's dairy block
     ms_eu = set(EU_MS)
     hess = read_supply_hessian(ELAS, lambda r: r in ms_eu, ms_eu)
     terms = sorted((ms, x, y, h) for (ms, x, y), h in hess.items() if x in to_model and y != "INPE")
-    dp = re.compile(r"^'([^']*)'\.'(PPRI|PROD)'\.'([^']*)'\.'CAL'\s+(\S+)")
+    dp = re.compile(r"^'([^']*)'\.'(PPRI|PROD)'\.'([^']*)'\.'" + DATA_COL[year] + r"'\s+(\S+)")
     data = {(r, it, p): num(v) for r, it, p, v in read_param(DATA, "Data_CAL", dp, lambda m: m.group(1) in ms_eu)}
     inpe = {}
-    p3 = re.compile(r"^'([^']+)'\.''\.'PPRI'\.'INPE'\.'2030'\s+(\S+)")
+    p3 = re.compile(r"^'([^']+)'\.''\.'PPRI'\.'INPE'\.'" + str(year) + r"'\s+(\S+)")
     with open(DUMP, encoding="latin-1") as fh:
         for line in fh:
             if "'PPRI'.'INPE'" in line:
@@ -77,7 +91,7 @@ def main():
     rows, missing = [], set()
     for ms, x, y, h in terms:
         if not inpe.get(ms):
-            missing.add((ms, "INPE 2030"))
+            missing.add((ms, f"INPE {year}"))
             continue
         p = data.get((ms, "PPRI", y), 0.0)
         ym = to_model.get(y, "")
@@ -87,7 +101,7 @@ def main():
             continue
         rows.append((ms, to_model[x], ym, x, y, h, p, inpe[ms], h * p / inpe[ms]))
     if missing:
-        raise SystemExit(f"no CAPRI 2030 INPE for {sorted(missing)[:10]}")
+        raise SystemExit(f"no CAPRI {year} INPE for {sorted(missing)[:10]}")
     out = pd.DataFrame(rows, columns=["ms", "x", "y", "capri_x", "capri_y", "h", "ppri_y", "inpe", "h_ratio"]
                        ).sort_values(["ms", "capri_x", "capri_y"])
     to_csv(out, OUT, index=False)

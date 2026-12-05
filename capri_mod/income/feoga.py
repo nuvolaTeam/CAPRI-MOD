@@ -43,7 +43,7 @@ def feop_by_product(supply_results, supply_module, data) -> pd.DataFrame:
     from capri_mod.coupling.equations.feoga import (DATA_FEOP_O, DATA_FEOP_O_idle, DATA_FEOP_UAAR, DATA_MPACT_psBudRows,
                                                     DATA_psBudCols_O, p_budToPsdPay)
     from capri_mod.data.definitions import CROPS, capri_ms
-    so, ss = data.get("premium_output_shares_2030"), data.get("premium_scheme_shares_2030")
+    so, ss = data.get("premium_output_shares_y"), data.get("premium_scheme_shares_y")
     if so is None or ss is None:
         return pd.DataFrame(columns=["FEOP", *BUDGETS])
     schemes = list(SCHEME_GROUP)

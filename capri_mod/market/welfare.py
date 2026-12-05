@@ -27,7 +27,7 @@ functions. Each component is the exact integral of the function the market solve
   - a linear (NQ) function with a symmetric Hessian: integral = sum_i (q0_i + dq_i / 2) dp_i, the value CAPRI's
     good-by-good sum gives for a quadratic profit function (independent of the order);
   - the GL money metric: CAPRI's good-by-good sequence (it depends on the order: the goods in CAPRI's order,
-    gl_demand_goods.csv);
+    gl_demand_goods_<year>.csv);
   - the constant-elasticity non-EU feed demand with cross-price terms: good by good in the model's commodity order
     (its integral depends on the order, as CAPRI's GL money metric does).
 
@@ -44,6 +44,7 @@ of the levels (CAPRIModel.compare), in which the base values cancel.
 
 from __future__ import annotations
 
+from capri_mod.data.inputs import sim_name as _sim_name
 from typing import Dict, Optional
 
 import numpy as np
@@ -114,13 +115,14 @@ class WelfareMixin:
     # ------------------------------------------------------------------
     def _welfare_proc_tables(self) -> dict:
         """Per behavioural region: the processing Hessian h / INPE (symmetric) and the Armington prices ARM1P of its
-        goods, and CAPRI's base processing (processing_nq_hessian.csv, processing_nq_base.csv)."""
+        goods, and CAPRI's base processing (processing_nq_hessian_<year>.csv, processing_nq_base_<year>.csv: the run's
+        year, KNOWN_ISSUES K253)."""
         cached = getattr(self, "_welf_proc_cache", None)
         if cached is not None:
             return cached
         inp = self._inp()
-        hh = inp.csv("processing_nq_hessian.csv", keep_default_na=False, na_values=[""])
-        bb = inp.csv("processing_nq_base.csv", keep_default_na=False, na_values=[""])
+        hh = inp.csv(_sim_name("processing_nq_hessian_{SIMY}.csv"), keep_default_na=False, na_values=[""])
+        bb = inp.csv(_sim_name("processing_nq_base_{SIMY}.csv"), keep_default_na=False, na_values=[""])
         inpe = bb.groupby("rms")["inpe"].first().to_dict()
 
         def mreg(rms, mr):
@@ -353,7 +355,7 @@ class WelfareMixin:
         g = self.noneu_feed_change(PRd, fede)
         dairy_fed = set(self.DAIRY_TRADED.values())
         en = {}
-        for t in self._inp().csv("noneu_feed_energy.csv").itertuples(index=False):
+        for t in self._inp().csv(_sim_name("noneu_feed_energy_{SIMY}.csv")).itertuples(index=False):
             en[t.rms] = (float(t.fede_kcal), float(t.fede_price))
         for reg in covered:
             if reg in skip or reg not in Rr:
@@ -405,15 +407,15 @@ class WelfareMixin:
     def _noneu_land_welfare_params(self) -> dict:
         """CAPRI's land owners' normalised quadratic revenue function per non-EU CAPRI region with a land market
         (reports/welfare.gms l. 349-360): {rms: {"tr": trade region, "lu": its luEla types with land and rent, "lev",
-        "rent": the trend point's land (1000 ha) and rents (EUR per ha; noneu_land_market.csv, CAPRI's LEVL and D_AREA at
+        "rent": the trend point's land (1000 ha) and rents (EUR per ha; noneu_land_market_<year>.csv, CAPRI's LEVL and D_AREA at
         the calibration point), "inpe": DATA(RMS, "PPri", "Inpe", "TRD"), "H": {(a, b): p_hessLU}, "c": {a: p_cnstLU}}}
-        (noneu_land_elas.csv: p_elasLU at "Cal", tools/build/build_noneu_land_welfare.py); {} without the files."""
+        (noneu_land_elas_<year>.csv: p_elasLU at "Cal", tools/build/build_noneu_land_welfare.py); {} without the files."""
         cached = getattr(self, "_land_welf_cache", None)
         if cached is not None:
             return cached
         inp = self._inp()
-        el = inp.csv("noneu_land_elas.csv", required=False, keep_default_na=False)
-        lm = inp.csv("noneu_land_market.csv", required=False, keep_default_na=False)
+        el = inp.csv(_sim_name("noneu_land_elas_{SIMY}.csv"), required=False, keep_default_na=False)
+        lm = inp.csv(_sim_name("noneu_land_market_{SIMY}.csv"), required=False, keep_default_na=False)
         out: dict = {}
         if el is not None and lm is not None:
             E = {rms: g for rms, g in el.groupby("rms", sort=True)}
@@ -500,13 +502,13 @@ class WelfareMixin:
             self._welf_xx1_cache = out
             return out
         pos = {str(x): int(p) for x, p in zip(od.capri_x, od.position)}
-        nq = inp.csv("noneu_market_supply_nq.csv", keep_default_na=False)
-        prod = inp.csv("noneu_market_prod.csv", keep_default_na=False)
+        nq = inp.csv(_sim_name("noneu_market_supply_nq_{SIMY}.csv"), keep_default_na=False)
+        prod = inp.csv(_sim_name("noneu_market_prod_{SIMY}.csv"), keep_default_na=False)
         q_prod = {(t.rms, t.capri_x): float(t.prod_kt) for t in prod.itertuples(index=False)}
-        lm = inp.csv("noneu_land_market.csv", keep_default_na=False)
+        lm = inp.csv(_sim_name("noneu_land_market_{SIMY}.csv"), keep_default_na=False)
         q_land = {(t.rms, t.lu): float(t.land_kha) for t in lm.itertuples(index=False)}
         fe = {t.rms: (float(t.fede_kcal), float(t.fede_price)) for t in
-              inp.csv("noneu_feed_energy.csv", keep_default_na=False).itertuples(index=False)}
+              inp.csv(_sim_name("noneu_feed_energy_{SIMY}.csv"), keep_default_na=False).itertuples(index=False)}
         lands = {str(u) for u in lm.lu}                         # the land types (the land market's, xx1Land among them)
         for rms, g in nq.groupby("rms", sort=True):
             inpe = float(g.inpe.iloc[0])
@@ -582,12 +584,12 @@ class WelfareMixin:
 
     def _welf_land_prices(self) -> Dict[str, Dict[str, float]]:
         """{rms: {product: CAPRI's base producer price with its support (ppri_y + support_y of
-        noneu_market_supply_nq.csv: DATA PPri, and for raw milk PSEd + PSEi + AREP (1 - DECP), at the calibration
+        noneu_market_supply_nq_<year>.csv: DATA PPri, and for raw milk PSEd + PSEi + AREP (1 - DECP), at the calibration
         point)}}, the P0 of the land rows' cross terms."""
         c = getattr(self, "_welf_land_p0", None)
         if c is None:
             c = {}
-            for t in self._inp().csv("noneu_market_supply_nq.csv", keep_default_na=False).itertuples(index=False):
+            for t in self._inp().csv(_sim_name("noneu_market_supply_nq_{SIMY}.csv"), keep_default_na=False).itertuples(index=False):
                 c.setdefault(t.rms, {})[t.y] = float(t.ppri_y) + float(t.support_y or 0.0)
             self._welf_land_p0 = c
         return c
@@ -677,7 +679,7 @@ class WelfareMixin:
         cached = getattr(self, "_welf_base_cache", None)
         if cached is not None:
             return cached
-        bb = self._inp().csv("welfare_base_2030.csv")
+        bb = self._inp().csv(_sim_name("welfare_base_{SIMY}.csv"))
         out: Dict[str, Dict[str, float]] = {}
         for rms, mr, comp, v in bb[["rms", "model_region", "component", "value"]].itertuples(index=False):
             if mr == "EU27":
