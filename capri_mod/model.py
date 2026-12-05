@@ -61,21 +61,19 @@ from capri_mod.policy.premium_response import merge as _merge_premium_factors   
 from capri_mod import runlog as _runlog
 
 
-#: Nitrates Directive ceiling on organic N application (kg N per ha of UAA)
-
-
-from capri_mod.coupling import (  # noqa: E402  (the blocks)
+# the blocks
+from capri_mod.coupling import (
     HessianBlock, FeedBlock, YoungAnimalBlock, PriceStepBlock, ManureBlock, BridgeBlock, ReportingBlock,
 )
 
 
 from capri_mod.coupling.state import ModelStateMixin  # par, sv, ev, seen, res
 from capri_mod import statekit as _cst   # the state objects' helpers
-from capri_mod import statekit as _cst   # the state objects' helpers
 
-from capri_mod.coupling.run_scenario import (  # noqa: E402,F401  the parts (moved as they were)
+# the parts (moved as they were)
+from capri_mod.coupling.run_scenario import (
     RunScenarioBlock)
-from capri_mod.coupling.result_tables import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.coupling.result_tables import (  # noqa: F401
     _luc_table, _npk_table, _set_aside_table, _labour_table, ResultTablesBlock)
 
 

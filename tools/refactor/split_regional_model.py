@@ -143,7 +143,8 @@ def main() -> None:
         if i in drop:
             continue
         if i == cls.lineno:
-            out.append("from capri_mod.supply.blocks import (  # noqa: E402  (the block-mixin refactor: the blocks)")
+            out.append("# the block-mixin refactor: the blocks")      # the comment above the statement
+            out.append("from capri_mod.supply.blocks import (")
             out.append("    " + ", ".join(c for c, _, _ in ASSIGN.values()) + ",")
             out.append(")")
             out.append("")

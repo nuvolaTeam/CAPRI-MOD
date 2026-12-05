@@ -27,34 +27,35 @@ from dataclasses import dataclass, field
 
 from capri_mod.data.definitions import capri_set
 
-from capri_mod.feed.equations.manure_output.state import (  # noqa: E402,F401  the parts (moved as they were)
+# the parts (moved as they were)
+from capri_mod.feed.equations.manure_output.state import (  # noqa: F401
     DCOW, CALF, CALR, BULF, HEIF, NRUMI,
     FOUT, curRows, ManState, p_NutContManureKgM3_per_kg_day, DATA_AGGR_YCOW, p_stockingRate,
     p_dataCopy_man)
-from capri_mod.feed.equations.manure_output.dairy_cows import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.feed.equations.manure_output.dairy_cows import (
     p_dataCopy_curRows_DCOW, p_milkFatCont, p_meanLiveWgt_DCOW, p_milkPerDay_DCOW, p_crprReq_DCOW)
-from capri_mod.feed.equations.manure_output.suckler_cows import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.feed.equations.manure_output.suckler_cows import (
     p_dataCopy_curRows_SCOW, p_meanLiveWgt_SCOW, p_milkPerDay_SCOW, p_crprReq_SCOW, p_femWgt)
-from capri_mod.feed.equations.manure_output.calves import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.feed.equations.manure_output.calves import (  # noqa: F401
     _scaled_ms_daily, p_dailyWgtIncrease_CALF, p_animProdDays_CALF, _final_wgt_CALF, p_meanLiveWgt_CALF_light, p_fatngDays_CALF_light,
     p_dataCopy_curRows_CALF_light, _crpr_growth_lt150, _crpr_growth_gt150, p_crprReq_CALF_light, p_meanLiveWgt_CALF_heavy_b1, p_fatngDays_CALF_heavy_b1,
     p_dataCopy_curRows_CALF_heavy_b1, p_crprReq_CALF_heavy_b1, p_meanLiveWgt_CALF_heavy_b2, p_fatngDays_CALF_heavy_b2, p_dataCopy_curRows_CALF_heavy_b2, p_crprReq_CALF_heavy_b2,
     CALR_weaning, p_crprReq_CALR_weaning, CALR_80_150, p_dataCopy_curRows_CALR_80_150, p_crprReq_CALR_80_150, p_fatngDays_CALR_last,
     p_dailyWgtIncrease_CALR_last, p_meanLiveWgt_CALR_last, p_dataCopy_curRows_CALR_last, p_crprReq_CALR_last)
-from capri_mod.feed.equations.manure_output.bulls_heifers import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.feed.equations.manure_output.bulls_heifers import (
     p_dailyWgtIncrease_BULF, p_fatngDays_BULF, p_meanLiveWgt_BULF, p_dataCopy_curRows_BULF, p_dataCopy_DRMN_BULF, p_crprReq_BULF,
     p_dailyWgtIncrease_HEIF, p_fatngDays_HEIF, p_meanLiveWgt_HEIF, p_dataCopy_curRows_HEIF, p_dataCopy_DRMN_HEIF, p_crprReq_HEIF,
     p_meanLiveWgt_HEIR, p_fatngDays_HEIR, p_dailyWgtIncrease_HEIR, p_dataCopy_curRows_HEIR, p_crprReq_HEIR)
-from capri_mod.feed.equations.manure_output.pigs import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.feed.equations.manure_output.pigs import (  # noqa: F401
     p_dataCopy_curRows_SOWS, p_crprReq_SOWS, p_finalLiveWgt_PIGF, SwitchLiveWgt, _pig_classes, p_fatngDays_PIGF,
     p_dataCopy_curRows_PIGF, p_crprReq_PIGF)
-from capri_mod.feed.equations.manure_output.poultry import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.feed.equations.manure_output.poultry import (
     p_meanLiveWgt_HENS, p_dataCopy_curRows_HENS, p_crprReq_HENS, p_meanLiveWgt_POUF, p_animProdDays_POUF, p_dataCopy_curRows_POUF,
     p_crprReq_POUF)
-from capri_mod.feed.equations.manure_output.sheep_goats import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.feed.equations.manure_output.sheep_goats import (
     p_sharGoatHerd, p_meanLiveWgt_SHGM, p_milkPerDay_SHGM, p_dataCopy_curRows_SHGM, p_crprReq_EWES, p_crprReq_GOAT,
     p_crprReq_SHGM, p_dailyWgtIncrease_SHGF, p_fatngDays_SHGF, p_meanLiveWgt_SHGF, p_dataCopy_curRows_SHGF, p_crprReq_SHGF)
-from capri_mod.feed.equations.manure_output.manure_rows import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.feed.equations.manure_output.manure_rows import (
     p_MANN_A, DATA_MANN, DATA_curRows)
 
 

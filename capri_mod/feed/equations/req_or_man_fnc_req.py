@@ -23,32 +23,33 @@ from capri_mod.feed.equations.req_or_man_fnc import (BULF, CALF, CALR, DCOW, HEI
                                                      p_stockingRate)
 from capri_mod.data.definitions import capri_set
 
-from capri_mod.feed.equations.requirements.state import (  # noqa: E402,F401  the parts (moved as they were)
+# the parts (moved as they were)
+from capri_mod.feed.equations.requirements.state import (  # noqa: F401
     SUBENE, REQSE, FEED, REQSR, REQSC, REQMSE,
     FODDI, fibreRichFeed, ACATTLE, FeedAggr, A_ALL, ReqState,
     _set_req, p_dataCopy_req)
-from capri_mod.feed.equations.requirements.dairy_cows import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.feed.equations.requirements.dairy_cows import (
     p_milkFatCont, p_meanLiveWgt_DCOW, p_animProdDays_DCOW, p_milkPerDay_DCOW, p_crprReq_DCOW, p_fatCorMilk_DCOW,
     p_animReq_DCOW_energy, p_animReq_DCOW_dry_matter)
-from capri_mod.feed.equations.requirements.suckler_cows import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.feed.equations.requirements.suckler_cows import (
     p_meanLiveWgt_SCOW, p_milkPerDay_SCOW, p_crprReq_SCOW, p_animReq_SCOW, p_femWgt)
-from capri_mod.feed.equations.requirements.calves import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.feed.equations.requirements.calves import (  # noqa: F401
     _scaled_ms, _final_CALF, p_dailyWgtIncrease_CALF, p_animProdDays_CALF, CALF_light, _crpr_lt150,
     _crpr_gt150, _neg, p_crprReq_CALF_light, p_animReq_CALF_light, CALF_heavy_b1, p_crprReq_CALF_heavy_b1,
     p_animReq_CALF_heavy_b1, CALF_heavy_b2, p_crprReq_CALF_heavy_b2, p_animReq_CALF_heavy_b2, CALR_weaning, CALR_80_150,
     CALR_last, CALR_last_requirements)
-from capri_mod.feed.equations.requirements.bulls_heifers import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.feed.equations.requirements.bulls_heifers import (
     BULF_growth, BULF_requirements, HEIF_growth, HEIF_requirements, HEIR_growth, HEIR_requirements)
-from capri_mod.feed.equations.requirements.pigs import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.feed.equations.requirements.pigs import (  # noqa: F401
     SOWS_requirements, SwitchLiveWgt, PIGF_requirements)
-from capri_mod.feed.equations.requirements.poultry import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.feed.equations.requirements.poultry import (
     HENS_requirements, POUF_requirements)
-from capri_mod.feed.equations.requirements.sheep_goats import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.feed.equations.requirements.sheep_goats import (
     SHGM_growth, SHGM_crude_protein, SHGM_requirements, SHGF_requirements, DATA_OANI_FOUT)
-from capri_mod.feed.equations.requirements.requirement_rows import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.feed.equations.requirements.requirement_rows import (  # noqa: F401
     _techs_all, p_animReq_CRPR, p_animReq_erase, p_animReq_signs, p_animReq_ENNE, p_animReq_per_day,
     p_animReq_DRMA, p_animReqSubEne)
-from capri_mod.feed.equations.requirements.feed_shares import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.feed.equations.requirements.feed_shares import (  # noqa: F401
     _shares, feed_shares_defaults, p_maxFeedShare_FOTH, p_totEnneFromFibreRichFeed, p_minFeedShare_fibre, feed_shares_special,
     p_NutContFeed_and_aggregate_shares)
 

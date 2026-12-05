@@ -56,25 +56,26 @@ from capri_mod.supply.equations.ghgmiti import (
 
 from capri_mod.supply.state import ModuleStateMixin, RegionalStateMixin  # noqa: E402,F401
 from capri_mod.supply import state as _st  # noqa: E402
-from capri_mod.supply.regional_supply.tables import (  # noqa: E402,F401  the parts (moved as they were)
+# the parts (moved as they were)
+from capri_mod.supply.regional_supply.tables import (  # noqa: F401
     FIXED_ACTIVITIES, _n_techn, overfert_factor, fert_option_table, manure_trade_terms, _spec_fingerprint,
     young_animal_table, active_technologies, fert_efficiency_cap, _csv_dict, _InputColumn, RegionData,
     SupplyResult, _luc_of, _mineral_n_for_accounts, _merge_relief, fert_side_table, fert_side_value)
-from capri_mod.supply.regional_supply.pmp_calibrator import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.supply.regional_supply.pmp_calibrator import (  # noqa: F401
     saving_slope, PMPCalibrator)
-from capri_mod.supply.regional_supply.regional_model import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.supply.regional_supply.regional_model import (
     RegionalSupplyModel)
-from capri_mod.supply.regional_supply.net_revenues import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.supply.regional_supply.net_revenues import (  # noqa: F401
     NetRevenuesBlock)
-from capri_mod.supply.regional_supply.constraints import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.supply.regional_supply.constraints import (  # noqa: F401
     ConstraintsBlock)
-from capri_mod.supply.regional_supply.solve import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.supply.regional_supply.solve import (  # noqa: F401
     SolveBlock)
-from capri_mod.supply.regional_supply.region_build import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.supply.regional_supply.region_build import (  # noqa: F401
     _region_nutrients, _region_prices, _region_costs, _capri_ms_targets, _landscape_pp, RegionBuildBlock)
-from capri_mod.supply.regional_supply.n_balances import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.supply.regional_supply.n_balances import (
     NBalancesBlock)
-from capri_mod.supply.regional_supply.region_loop import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.supply.regional_supply.region_loop import (  # noqa: F401
     _PAR_CTX, _kill_pool_workers, _InputsUnchanged, _par_solve_region, RegionLoopBlock)
 
 
