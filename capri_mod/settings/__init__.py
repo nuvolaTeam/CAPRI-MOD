@@ -49,6 +49,7 @@ class SettingsError(ValueError):
 CHOICES = {"market.solver": ("fixed_point", "chain", "ipopt"),
            "market.welfare_land_rows": ("capri", "consistent"),
            "supply.buff_biod_option_cal": ("capri", "model"),
+           "supply.catc_option_cal": ("model", "capri"),
            "supply.feed_ration_duals": ("capri", "nnls"),
            "environment.milk_products_ge": ("capri", "similar_products"),
            "supply.animal_option_cal": ("capri", "model"),

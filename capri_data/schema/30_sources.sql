@@ -2000,9 +2000,9 @@ CREATE TABLE src_capreg_y_2017 (
     value DOUBLE NOT NULL,
     PRIMARY KEY (region, activity, "item")
 );
-COMMENT ON TABLE src_capreg_y_2017 IS 'CAPREG''s 2017 results (the raw set''s res_17<CC>/DATA2 at Y, CAPRI''s base data) that the base year''s builders of KNOWN_ISSUES K253 read: the animals'' LEVL, MANN, DAYS, COMI, YILD and HERD, every LEVL (the crops, UAAR), the unit values UVAG and the N balance''s LEACHI and SURSOI (NITF column), on CAPRI''s regional units and member states (tools/lib/_year_io.capreg_y)';
+COMMENT ON TABLE src_capreg_y_2017 IS 'CAPREG''s 2017 results (the raw set''s res_17<CC>/DATA2 at Y, CAPRI''s base data) that the base year''s builders of KNOWN_ISSUES K253 read: the animals'' LEVL, MANN, DAYS, COMI, YILD and HERD, every LEVL (the crops, UAAR), the unit values UVAG, the N balance''s LEACHI and SURSOI (NITF column) and the grassland''s mineral and manure N (GROF''s NMIN and NMAN, the landscape features since 5 December 2026), on CAPRI''s regional units and member states (tools/lib/_year_io.capreg_y)';
 INSERT INTO value_units VALUES
-  ('src_capreg_y_2017', 'value', NULL, 'open', 'per item its CAPRI unit: LEVL 1000 ha or 1000 heads, MANN kg N per head, DAYS days, COMI and YILD kg per head, UVAG EUR per t, LEACHI and SURSOI kg N per ha of UAAR');
+  ('src_capreg_y_2017', 'value', NULL, 'open', 'per item its CAPRI unit: LEVL 1000 ha or 1000 heads, MANN kg N per head, DAYS days, COMI and YILD kg per head, UVAG EUR per t, LEACHI and SURSOI kg N per ha of UAAR, GROF''s NMIN and NMAN as in CAPRI''s DATA (equal to the 2030 sim_ini''s, grof_n_inputs_simini.parquet)');
 
 -- file: capri_data/sources/raw/capri/results/sim_ini_21730/fnut_uvap_uvab_bas.parquet
 CREATE TABLE src_fnut_uvap_uvab_bas (

@@ -140,7 +140,13 @@ class AbatementBlock:
         cc = getattr(self.data, "cover_crops", None)
         wcs = getattr(self.data, "winter_cover_share", None)
         reg = self.data.region_id
-        if reg not in opt.index or cc is None or wcs is None or str(opt.at[reg, "case"]) == "none":
+        # supply.catc_option_cal "capri" (KNOWN_ISSUES K235): CAPRI's IniShare, curve and ini-run costsaving0 where the
+        # table has CAPRI's term (2030); the model's base share stays the start (m0)
+        from capri_mod.settings import current as _cur_st
+        capri_ = (str(_cur_st().get("supply.catc_option_cal")) == "capri" and reg in opt.index
+                  and "costsaving0_eur_ha" in opt.columns and pd.notna(opt.at[reg, "costsaving0_eur_ha"]))
+        _sx = "_capri" if capri_ else ""
+        if reg not in opt.index or cc is None or wcs is None or str(opt.at[reg, "case" + _sx]) == "none":
             return None
         base = self._base_levels()
         uaa = float(sum(float(base.get(c, 0.0) or 0.0) for c in CROPS if c in base.index))
@@ -158,10 +164,13 @@ class AbatementBlock:
             rhs = max(rhs, cov0 + m0 * uaa)
         # the upper bound CAPRI's MaxShare (supply/set_miti_bounds.gms l. 30-34; K74, 29 October 2026: was
         # max(MaxShare, IniShare), the same in every unit, none has its initial share above the maximum)
-        return {"uaa": uaa, "m0": m0, "lb": 0.0, "ub": float(opt.at[reg, "max_share"]),
-                "k1": float(opt.at[reg, "cost_lin_eur_ha"]), "lin": float(opt.at[reg, "pmp_lin"]),
-                "sqr": float(opt.at[reg, "pmp_sqr"]), "biofix": bf, "row": row, "rhs": rhs,
-                "potential": max(0.0, uaa - cov0)}
+        # (with "capri" the upper bound at least the base share, so that the base stays feasible; CAPRI's MaxShare is at
+        # least its own IniShare; no unit has the model's base share above CAPRI's MaxShare at 2030)
+        return {"uaa": uaa, "m0": m0, "lb": 0.0,
+                "ub": max(float(opt.at[reg, "max_share" + _sx]), m0) if capri_ else float(opt.at[reg, "max_share"]),
+                "k1": float(opt.at[reg, "cost_lin_eur_ha"]), "lin": float(opt.at[reg, "pmp_lin" + _sx]),
+                "sqr": float(opt.at[reg, "pmp_sqr" + _sx]), "biofix": bf, "row": row, "rhs": rhs,
+                "potential": max(0.0, uaa - cov0), "capri_cal": bool(capri_)}
 
     def _till_spec(self):
         """CAPRI's conservation and no tillage options of this region for the NLP form (envind/tillage.gms; the table
@@ -212,7 +221,8 @@ class AbatementBlock:
         if not float(_eff().get("ghgTechBuff", 0.0)) > 0:
             return None
         opt = _inputs.current().cached(                                   # a missing file is an error (K74)
-            "buffer_strip_options", lambda inp: inp.csv("buffer_strip_options.csv", "abatement/mitigation"))
+            "buffer_strip_options",                                       # the run's year (K253)
+            lambda inp: inp.csv(_inputs.sim_name("buffer_strip_options_{SIMY}.csv"), "abatement/mitigation"))
         rows = opt[opt["region"] == self.data.region_id]
         base = self._base_levels()
         uaa = float(sum(float(base.get(c, 0.0) or 0.0) for c in CROPS if c in base.index))
@@ -228,7 +238,7 @@ class AbatementBlock:
         if float(e_.get("ghgTechBiod", 0.0)) > 0:
             lb_ = _inputs.current().cached(                               # a missing file is an error (K74)
                 "landscape_buffer_maxshare",
-                lambda inp: inp.csv("landscape_buffer_maxshare.csv", "abatement/mitigation"))
+                lambda inp: inp.csv(_inputs.sim_name("landscape_buffer_maxshare_{SIMY}.csv"), "abatement/mitigation"))
             bc_ = 1 if float(e_.get("ghgTechBioChar", 0.0)) > 0 else 0
             cut = {(str(r.technology), str(r.target)): float(r.max_share_landscape) for r in
                    lb_[(lb_["region"] == self.data.region_id) & (lb_["biochar"] == bc_)].itertuples(index=False)}
@@ -256,7 +266,8 @@ class AbatementBlock:
         if not float(e_.get("ghgTechBiod", 0.0)) > 0:
             return None
         opt = _inputs.current().cached(                                   # a missing file is an error (K74)
-            "landscape_options", lambda inp: inp.csv("landscape_options.csv", "abatement/mitigation"))
+            "landscape_options",                                          # the run's year (K253)
+            lambda inp: inp.csv(_inputs.sim_name("landscape_options_{SIMY}.csv"), "abatement/mitigation"))
         bf_ = 1 if float(e_.get("ghgTechBuff", 0.0)) > 0 else 0
         rows = opt[(opt["region"] == self.data.region_id) & (opt["buff"] == bf_)]
         base = self._base_levels()
@@ -285,14 +296,15 @@ class AbatementBlock:
         e = _eff()
         out = {"graz": None, "biochar": None}
         for key, sw, name, cols in (
-                ("graz", "ghgTechGraz", "rotgraz_option.csv",
+                ("graz", "ghgTechGraz", "rotgraz_option_{SIMY}.csv",
                  [j for j, a in enumerate(self.acts) if a in CROPS_ON_LAND["GRAS"]]),
-                ("biochar", "ghgTechBioChar", "biochar_option.csv",
+                ("biochar", "ghgTechBioChar", "biochar_option_{SIMY}.csv",
                  [j for j, a in enumerate(self.acts) if a in CROPS and a not in CROPS_ON_LAND["GRAS"]])):
             if not float(e.get(sw, 0.0)) > 0 or not cols:
                 continue
             opt = _inputs.current().cached(                               # a missing file is an error (K74)
-                name[:-4], lambda inp, n_=name: inp.csv(n_, "abatement/mitigation").set_index("region"))
+                name.split("_{SIMY}")[0],                                 # the run's year's file (K253)
+                lambda inp, n_=name: inp.csv(_inputs.sim_name(n_), "abatement/mitigation").set_index("region"))
             if self.data.region_id not in opt.index:
                 continue
             r = opt.loc[self.data.region_id]

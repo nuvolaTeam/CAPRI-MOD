@@ -17,14 +17,23 @@ Sources (as tools/build/build_buffer_strip_options.py's):
 Money: CAPRI inflates the cost parameters to the simulation year (grassMiti.gms l. 234-236, biochar.gms l. 236-238);
 the model's 2017 money divides them by the same deflator (tools/lib/_money.py), so the tables hold the base values.
 
-Output: capri_data/2017/abatement/mitigation/rotgraz_option.csv
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above; 2017, the base year: the levels at CAPREG's 2017
+results (tools/lib/_year_io.option_levels, capreg_y), the ruminants' LEVL x MANN of 2017
+(capri_data/2017/abatement/ammonia/capri_mann_days_2017.csv), p_Nemidat's TypeShare GRAZ of 2017
+(capri_data/2017/environment/manure_n_shares_2017.csv); the soil carbon terms over max(20, years) = 20 years at both
+years; no calibration run's term in either file.
+
+Output: rotgraz_option_<year>.csv and biochar_option_<year>.csv in the year's folder
+(capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/ at 2030, capri_data/2017/abatement/mitigation/ at
+2017; capri_data/2017/abatement/mitigation/rotgraz_option.csv and biochar_option.csv until 5 December 2026)
+        rotgraz_option_<year>.csv
     region, max_share, ini_share, cost_lin_eur_ha, max_increase, relsubs0, relsubs1, subs0, subs1, pmp_sqr, pmp_lin,
     case, co2seq_t_ha, man_rum_tot_kg_ha, man_rum_graz_kg_ha
-        capri_data/2017/abatement/mitigation/biochar_option.csv
+        biochar_option_<year>.csv
     region, max_share, ini_share, cost_lin_eur_ha, max_increase, relsubs0, relsubs1, subs0, subs1, pmp_sqr, pmp_lin,
     case, n2osyn, n2ocro, n2oapp, nh3syn, nh3app, no3lea, co2seq_t_ha, uaar_kha, arab_kha
 
-    python tools/build/build_grazing_biochar_options.py [--check]
+    python tools/build/build_grazing_biochar_options.py [--check] [--year 2030 | 2017]
 """
 from __future__ import annotations
 
@@ -43,13 +52,9 @@ from capri_mod.data.definitions import capri_pairs, capri_set  # noqa: E402
 from capri_mod.supply.equations import grass_miti_biochar as G  # noqa: E402
 from capri_mod.supply.equations.define_greening_limits import DATA_landTypesSlak_LEVL  # noqa: E402
 
+from _year_io import mann_days, option_levels, ypath  # noqa: E402
+
 RAW = ROOT / "capri_data" / "sources" / "raw" / "capri"
-SIMINI = RAW / "results" / "sim_ini_21730" / "mitigation_options_simini.parquet"
-MANN_DAYS = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv"
-NSHARES = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "manure_n_shares_2030.csv"
-OUT = ROOT / "capri_data" / "2017" / "abatement" / "mitigation"
-#: the simulation year (CALYEA("20%SIM%"))
-SIM_YEAR = 2030
 
 
 def _calibrated(k1, m0, m1):
@@ -63,10 +68,13 @@ def _calibrated(k1, m0, m1):
             "case": case}
 
 
-def main(check: bool = False):
+def main(check: bool = False, year: int = 2030):
+    MANN_DAYS = mann_days(year)
+    NSHARES = ypath("environment/manure_n_shares_{SIMY}.csv", year)
+    OUT = ypath("abatement/mitigation/rotgraz_option_{SIMY}.csv", year).parent
     soc = {(x.region, x.cols.lower()): float(x.value)
            for x in read_source(RAW / "dat" / "envind" / "soc_data.parquet", keep_default_na=False).itertuples(index=False)}
-    sim = read_source(SIMINI, keep_default_na=False)
+    sim = option_levels(year)
     lev = defaultdict(dict)
     for x in sim.itertuples(index=False):
         lev[x.region][x.cols] = float(x.value)
@@ -82,7 +90,7 @@ def main(check: bool = False):
     for x in ns.itertuples(index=False):
         graz[x.region][x.maact] = float(x.value)
     ms_of = {ru.upper(): ms.upper() for ms, ru in capri_pairs("MS_RU")}
-    years = SIM_YEAR - BASE_YEAR
+    years = int(year) - BASE_YEAR
     rg, bc = [], []
     for ru in sorted(ms_of):
         L = lev.get(ru, {})
@@ -105,16 +113,17 @@ def main(check: bool = False):
                    **{k: oi.get(k, 0.0) for k in ("n2osyn", "n2ocro", "n2oapp", "nh3syn", "nh3app", "no3lea")},
                    "co2seq_t_ha": G.othImpact_co2seq_biochar(soc.get((ru, "crop"), 0.0), years),
                    "uaar_kha": U, "arab_kha": A})
-    out = {"rotgraz_option.csv": pd.DataFrame(rg), "biochar_option.csv": pd.DataFrame(bc)}
-    r = out["rotgraz_option.csv"]
+    out = {f"rotgraz_option_{year}.csv": pd.DataFrame(rg), f"biochar_option_{year}.csv": pd.DataFrame(bc)}
+    r = out[f"rotgraz_option_{year}.csv"]
     print(f"rotational grazing: {len(r)} regions, MaxShare median {r['max_share'].median():.3f} "
-          f"(0 in {int((r['max_share'] == 0).sum())}); biochar: {len(out['biochar_option.csv'])} regions")
+          f"(0 in {int((r['max_share'] == 0).sum())}); biochar: {len(out[f'biochar_option_{year}.csv'])} regions")
     for name, t in out.items():
         if check:
             old = pd.read_csv(OUT / name, float_precision="round_trip")
             pd.testing.assert_frame_equal(old, t.astype(old.dtypes.to_dict()), check_exact=False, rtol=1e-12)
             print("unchanged:", name)
         else:
+            OUT.mkdir(parents=True, exist_ok=True)
             t.to_csv(OUT / name, index=False)
             print("wrote", (OUT / name).relative_to(ROOT), len(t))
 
@@ -122,4 +131,6 @@ def main(check: bool = False):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
-    main(ap.parse_args().check)
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    _a = ap.parse_args()
+    main(_a.check, _a.year)

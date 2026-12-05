@@ -75,9 +75,11 @@ def unit_erosion(R: "CarbonRunData", unit: str, x: Mapping, till_on: bool) -> di
 
 
 def _option_rows(name: str, region: str, **where) -> list:
-    """The rows of an option table of abatement/mitigation for region (and the columns' values in where)."""
-    from capri_mod.data.inputs import current
-    t = current().cached(name[:-4], lambda inp: inp.csv(name, "abatement/mitigation"))
+    """The rows of an option table of abatement/mitigation for region (and the columns' values in where); name the
+    table's file name with the year as "{SIMY}" ("biochar_option_{SIMY}.csv": the run's year's file, K253), cached
+    under the name without the year ("biochar_option")."""
+    from capri_mod.data.inputs import current, sim_name
+    t = current().cached(name.split("_{SIMY}")[0], lambda inp: inp.csv(sim_name(name), "abatement/mitigation"))
     m = t["region"] == region
     for k, v in where.items():
         m &= t[k] == v
@@ -210,19 +212,19 @@ def unit_items(R: CarbonRunData, unit: str, res, ch4man_kt: float, mann_head: Ma
             x["buff"] = {k_: (ef[k_[0]]["co2ero"], float(v_)) for k_, v_ in bs.items() if k_[0] in ef}
             x["buff_co2seq"] = {(r.technology, r.target): (float(r.co2seq_t_ha), float(bs[(r.technology, r.target)]),
                                                            float(r.ini_share))
-                                for r in _option_rows("buffer_strip_options.csv", unit)
+                                for r in _option_rows("buffer_strip_options_{SIMY}.csv", unit)
                                 if (r.technology, r.target) in bs}
         ds = dict(getattr(res, "biod_shares", None) or {})
         if ds:
             from capri_mod.policy.endotech import effective as _eff
-            rows_ = [r for r in _option_rows("landscape_options.csv", unit,
+            rows_ = [r for r in _option_rows("landscape_options_{SIMY}.csv", unit,
                                              buff=1 if float(_eff().get("ghgTechBuff", 0.0)) > 0 else 0)
                      if r.technology in ds]
             x["biod"] = {r.technology: (float(r.co2ero), float(ds[r.technology])) for r in rows_}
             x["biod_co2seq"] = {r.technology: (float(r.co2seq_t_ha), float(ds[r.technology]), float(r.ini_share))
                                 for r in rows_}
         gb = dict(getattr(res, "graz_biochar_shares", None) or {})
-        for k_, name in (("graz", "rotgraz_option.csv"), ("biochar", "biochar_option.csv")):
+        for k_, name in (("graz", "rotgraz_option_{SIMY}.csv"), ("biochar", "biochar_option_{SIMY}.csv")):
             if gb.get(k_) is not None:
                 r_ = _option_rows(name, unit)
                 if r_:

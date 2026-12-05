@@ -607,6 +607,16 @@ till_option_cal = "capri"
 # ghgTechBuff and ghgTechBiod 0). "capri" by the project lead's rule (1 December 2026) and as the tillage options
 # (KNOWN_ISSUES K235)
 buff_biod_option_cal = "capri"
+# the winter cover option's (envind/cover_crops.gms) cost curve and linear calibration term where a run chooses the
+# option (an emission tax without FixMiti; KNOWN_ISSUES K188, K235): "model", the curve at the model's base share (CAPRI's
+# 2030 reference CATC / UAAR) and DEP-30's term, the model's own marginal value of the share there; "capri", CAPRI's
+# form: its IniShare max(SAPM, EFA) (l. 349), the curve there and its ini run's costsaving0 = v_Miti.m / UAAR in pmpParLin
+# (l. 732-744; winter_cover_option_<year>.csv *_capri), no increment, the model's base share kept as the start. CAPRI's
+# ini run holds the share at that IniShare, which differs from the model's base share in 227 of 250 regions (5 December
+# 2026), so with "capri" the option is not at its optimum at the base: a run that frees it moves the share toward CAPRI's
+# calibrated one before any tax effect. At the base year (no ini run, costsaving0 empty) both read "model". Inert in the
+# Green Deal group and in every run without an emission tax (the option held, K170, K188)
+catc_option_cal = "model"
 # the ammonia options' linear term at their initial shares (calibration.py; KNOWN_ISSUES K235): "capri", CAPRI's Subs0 +
 # costsavings0 at every initial share (ammo_tech.gms l. 3128-3138, 3366-3373) with the model's own marginal value for
 # costsavings0; "model", the form until 30 November 2026 (an option at 0 left at max(Subs0, its marginal value)). Acts

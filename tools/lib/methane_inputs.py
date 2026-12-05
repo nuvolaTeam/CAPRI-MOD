@@ -94,7 +94,8 @@ def data_at(D, regions: set, t: str = "Y") -> dict:
     return out
 
 
-def with_report_rations(DATA: dict, v_feedInpCoeff: dict, p_maxFeedShare: dict, p_technFact: dict) -> dict:
+def with_report_rations(DATA: dict, v_feedInpCoeff: dict, p_maxFeedShare: dict, p_technFact: dict,
+                        fleg_at_simy: bool = False) -> dict:
     """DATA {(region, col, row): value} with the rations DATA(RU, MAACT, FEED) of the report at the solution
     (reports/sol_simy.gms l. 254-257: capri_mod/coupling/equations/sol_simy.DATA_FEED_SIMY), from the feed input
     coefficients v_feedInpCoeff {(RU, MAACT, A, FEED)} and the levels v_actLevl = LEVL x p_technFact(RU, MAACT, "LEVL",
@@ -102,7 +103,15 @@ def with_report_rations(DATA: dict, v_feedInpCoeff: dict, p_maxFeedShare: dict, 
     calibrated baseline these are the start's coefficients, which the solution reproduces (CAPRI's 2030 reference:
     tools/build/build_ration_trajectory_2030.py). The year's data at "Y" carry the trend rations ("TRD",
     create_sim_ini_gdx.gms l. 311), which CAPRI's supply model's methane rests on with %ghgAbatement% on (envind/
-    gases.gms l. 400-403, its NOTE1 and NOTE2); the reports' methane takes the solution's."""
+    gases.gms l. 400-403, its NOTE1 and NOTE2); the reports' methane takes the solution's.
+
+    And without FLEG (KNOWN_ISSUES K246): the report calls digestibility.gms at '%SIMY%' (reports/gases_thread.gms
+    l. 129-130), whose OFAR composition reads DATA(RU, "FLEG", "LEVL", %1) (l. 56-58), and CAPRI's data carry FLEG at
+    "Y" and "BAS" only (sim_ini_21730; no report writes it at the simulation year, reports/margcr.gms l. 397 reads it at
+    "Y"): the statement does not apply and OFAR keeps def_digestibility.gms's table row (EU.DCOL.OFAR, l. 117). The
+    ini run's p_emisFeed GE of FOFA is that row's 4.1154 in every French cell; with FLEG the port's was 0.7-1.3% above.
+    fleg_at_simy=True keeps FLEG (the mix of grass and legumes, as CAPRI's own call at "Y" in capmod.gms l. 1106 has it:
+    not CAPRI's reported methane)."""
     from capri_mod.coupling.equations.sol_simy import DATA_FEED_SIMY
     feeds = tuple(capri_set("FEED"))
     acts = {(r, a) for (r, a, _t, _f) in v_feedInpCoeff}
@@ -116,4 +125,7 @@ def with_report_rations(DATA: dict, v_feedInpCoeff: dict, p_maxFeedShare: dict, 
             act_f = {t: x for t, x in act.items() if p_maxFeedShare.get((r, a, t, f))}
             fic = {t: v_feedInpCoeff.get((r, a, t, f), 0.0) for t in act_f}
             out[(r, a, f)] = DATA_FEED_SIMY(fic, act_f, lv)
+    if not fleg_at_simy:
+        for k in [k for k in out if k[1] == "FLEG"]:
+            del out[k]
     return out

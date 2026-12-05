@@ -3219,6 +3219,19 @@ def test_the_winter_cover_row_and_the_tillage_term_take_capris_forms(data):
         f = m._catc_spec()
     cov0f = sum(float(base.get(m.acts[j], 0.0) or 0.0) * w for j, w in f["row"])
     assert f["rhs"] == pytest.approx(max(f["uaa"] + floor, cov0f + f["m0"] * f["uaa"]), rel=1e-15)
+    # supply.catc_option_cal "capri" (KNOWN_ISSUES K235): CAPRI's curve and ini-run term where the table has them (the
+    # 2030 table), the model's base share kept as the start; "model" (the default) the table's own curve
+    from capri_mod.data.inputs import current as _cur_in, sim_name as _sn
+    opt = _cur_in().csv(_sn("winter_cover_option_{SIMY}.csv"), "abatement/mitigation").set_index("region")
+    row_ = opt.loc[m.data.region_id]
+    assert not s["capri_cal"] and s["lin"] == float(row_["pmp_lin"]) and s["sqr"] == float(row_["pmp_sqr"])
+    with override({"supply.catc_option_cal": "capri"}):
+        c = m._catc_spec()
+    if pd.notna(row_["costsaving0_eur_ha"]):
+        assert c["capri_cal"] and c["lin"] == float(row_["pmp_lin_capri"]) and c["sqr"] == float(row_["pmp_sqr_capri"])
+        assert c["ub"] == max(float(row_["max_share_capri"]), s["m0"]) and c["m0"] == s["m0"]
+    else:                                                     # the base year: no ini run, the model's form
+        assert not c["capri_cal"] and c["lin"] == s["lin"]
     m.ev.ghg_abatement = False
     assert m._till_spec()["n2o_terms"] == (True, True)
     m.ev.ghg_abatement = True

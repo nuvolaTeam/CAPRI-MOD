@@ -1,7 +1,7 @@
-"""Check of the landscape features' tables (capri_data/2017/abatement/mitigation/landscape_options.csv and
-landscape_buffer_maxshare.csv, tools/build/build_landscape_options.py) by a second path: CAPRI's statements of
-envind/landscape.gms recomputed here with pandas from the raw extracts, without capri_mod/supply/equations/
-landscape.py. It recomputes:
+"""Check of the landscape features' 2030 tables (capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/
+landscape_options_2030.csv and landscape_buffer_maxshare_2030.csv, tools/build/build_landscape_options.py) by a second
+path: CAPRI's statements of envind/landscape.gms recomputed here with pandas from the raw extracts, without
+capri_mod/supply/equations/landscape.py. It recomputes:
 - the features' shares (l. 58-63) and, with the buffer strips, net of the strips' initial area (l. 118-127);
 - the initial and maximum shares (l. 130-137, 180-187) and the 13% cap (l. 236-240);
 - the effects (l. 195-205, 221-234, 251-261, 321-322);
@@ -36,9 +36,10 @@ def main() -> int:
     ap.add_argument("--tol", type=float, default=1e-12)
     a = ap.parse_args()
     raw = ROOT / "capri_data" / "sources" / "raw" / "capri"
-    miti = ROOT / "capri_data" / "2017" / "abatement" / "mitigation"
-    tab = pd.read_csv(miti / "landscape_options.csv", float_precision="round_trip")
-    cut = pd.read_csv(miti / "landscape_buffer_maxshare.csv", float_precision="round_trip")
+    # the 2030 tables (K253)
+    miti = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"
+    tab = pd.read_csv(miti / "landscape_options_2030.csv", float_precision="round_trip")
+    cut = pd.read_csv(miti / "landscape_buffer_maxshare_2030.csv", float_precision="round_trip")
     ms = pd.DataFrame([(r.upper(), m.upper()) for m, r in capri_pairs("MS_RU")], columns=["region", "ms"])
     # the features' shares: the table's row of the region, the NUTS 2 data, the total, the member state's row
     t = pd.DataFrame(table(SOURCES / "gams" / "envind" / "landscape.gms", "p_featCharShares", 1),
@@ -62,7 +63,7 @@ def main() -> int:
     for c in F.columns:
         nat = tw[c].reindex(msof.reindex(regs).values).to_numpy() if c in tw else np.full(len(regs), np.nan)
         F[c] = np.where(F[c] != 0, F[c], np.nan_to_num(nat))
-    bt = pd.read_csv(miti / "buffer_strip_options.csv", float_precision="round_trip")
+    bt = pd.read_csv(miti / "buffer_strip_options_2030.csv", float_precision="round_trip")
     barea = (bt["ini_share"] * bt["cropyld"]).groupby(bt["region"]).sum().reindex(regs).fillna(0.0)
     gn = read_source(raw / "results" / "sim_ini_21730" / "grof_n_inputs_simini.parquet").pivot(
         index="region", columns="item", values="value").reindex(regs).fillna(0.0)
@@ -105,7 +106,7 @@ def main() -> int:
                              / "tillage_options_2030.csv", float_precision="round_trip")      # CAPRI's 2030 run (K253)
             tsl = (tl["max_share"] * tl["no3slea"]).groupby(tl["region"]).sum().reindex(regs).fillna(0.0)
             tml = (tl["max_share"] * tl["no3mlea"]).groupby(tl["region"]).sum().reindex(regs).fillna(0.0)
-            bc = pd.read_csv(miti / "biochar_option.csv", float_precision="round_trip").set_index("region")
+            bc = pd.read_csv(miti / "biochar_option_2030.csv", float_precision="round_trip").set_index("region")
             mxs = (b.xs("NO3SYN", level="target")["max_share"] * b.xs("NO3SYN", level="target")["no3srun"]).groupby("region").sum()
             mxm = (b.xs("NO3MAN", level="target")["max_share"] * b.xs("NO3MAN", level="target")["no3mrun"]).groupby("region").sum()
             rr = a0 * run["hedge"] + np.maximum(mxs.reindex(regs).fillna(0.0), mxm.reindex(regs).fillna(0.0))

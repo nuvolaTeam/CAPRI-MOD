@@ -92,7 +92,15 @@ CREATE TABLE winter_cover_option_2030 (
     subs1 DOUBLE NOT NULL,
     pmp_sqr DOUBLE NOT NULL CHECK (pmp_sqr > 0),
     pmp_lin DOUBLE NOT NULL,
-    "case" INTEGER NOT NULL CHECK ("case" IN (1, 2, 3))
+    "case" INTEGER NOT NULL CHECK ("case" IN (1, 2, 3)),
+    ini_share_capri DOUBLE NOT NULL CHECK (ini_share_capri BETWEEN 0 AND 1),
+    max_share_capri DOUBLE NOT NULL CHECK (max_share_capri >= ini_share_capri AND max_share_capri <= 1),
+    subs0_capri DOUBLE NOT NULL,
+    subs1_capri DOUBLE NOT NULL,
+    pmp_sqr_capri DOUBLE NOT NULL CHECK (pmp_sqr_capri >= 0),
+    costsaving0_eur_ha DOUBLE,
+    pmp_lin_capri DOUBLE NOT NULL,
+    case_capri VARCHAR NOT NULL CHECK (case_capri IN ('1', '2', '3', 'none'))
 );
 COMMENT ON TABLE winter_cover_option_2030 IS 'CAPRI''s winter cover option v_Miti(CATC, WinterCov, CO2SEQ) and its calibrated cost curve (cover_crops.gms l. 550-700; tools/build/build_winter_cover_option.py) The 2030 run''s (capri_data/2017/abatement/mitigation/winter_cover_option.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
@@ -104,7 +112,15 @@ INSERT INTO value_units VALUES
   ('winter_cover_option_2030', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 = relSubs1 x costParLin'),
   ('winter_cover_option_2030', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit of the share squared, per ha of UAAR'),
   ('winter_cover_option_2030', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per unit of the share, per ha of UAAR'),
-  ('winter_cover_option_2030', 'case', NULL, 'open', 'the calibration case of cover_crops.gms (a category, no unit)');
+  ('winter_cover_option_2030', 'case', NULL, 'open', 'the calibration case of cover_crops.gms (a category, no unit)'),
+  ('winter_cover_option_2030', 'ini_share_capri', 'U_ratio', 'capri', 'CAPRI''s IniShare max(p_catchCropShSAPM, p_ccEfa), share of UAAR (cover_crops.gms l. 349; supply.catc_option_cal capri, K235)'),
+  ('winter_cover_option_2030', 'max_share_capri', 'U_ratio', 'capri', 'MaxShare at least CAPRI''s IniShare (l. 382-384)'),
+  ('winter_cover_option_2030', 'subs0_capri', 'U_EuPerHa', 'builder', 'Subs0 at CAPRI''s IniShare'),
+  ('winter_cover_option_2030', 'subs1_capri', 'U_EuPerHa', 'builder', 'Subs1 at CAPRI''s IniShare'),
+  ('winter_cover_option_2030', 'pmp_sqr_capri', 'U_EuPerHa', 'builder', 'pmpParSqr at CAPRI''s IniShare'),
+  ('winter_cover_option_2030', 'costsaving0_eur_ha', 'U_EuPerHa', 'capri', 'costsaving0: CAPRI''s jul15 ini run''s v_Miti.m(CATC, WinterCov, CO2SEQ) / UAAR over the deflator (l. 732-739)'),
+  ('winter_cover_option_2030', 'pmp_lin_capri', 'U_EuPerHa', 'builder', 'pmpParLin at CAPRI''s IniShare plus costsaving0 (l. 740-744)'),
+  ('winter_cover_option_2030', 'case_capri', NULL, 'open', 'the calibration case at CAPRI''s IniShare (none: no room above it)');
 
 -- file: capri_data/2017/abatement/mitigation/winter_cover_option_2017.csv
 CREATE TABLE winter_cover_option_2017 (
@@ -118,7 +134,15 @@ CREATE TABLE winter_cover_option_2017 (
     subs1 DOUBLE NOT NULL,
     pmp_sqr DOUBLE NOT NULL CHECK (pmp_sqr > 0),
     pmp_lin DOUBLE NOT NULL,
-    "case" INTEGER NOT NULL CHECK ("case" IN (1, 2, 3))
+    "case" INTEGER NOT NULL CHECK ("case" IN (1, 2, 3)),
+    ini_share_capri DOUBLE NOT NULL CHECK (ini_share_capri BETWEEN 0 AND 1),
+    max_share_capri DOUBLE NOT NULL CHECK (max_share_capri >= ini_share_capri AND max_share_capri <= 1),
+    subs0_capri DOUBLE NOT NULL,
+    subs1_capri DOUBLE NOT NULL,
+    pmp_sqr_capri DOUBLE NOT NULL CHECK (pmp_sqr_capri >= 0),
+    costsaving0_eur_ha DOUBLE,
+    pmp_lin_capri DOUBLE NOT NULL,
+    case_capri VARCHAR NOT NULL CHECK (case_capri IN ('1', '2', '3', 'none'))
 );
 COMMENT ON TABLE winter_cover_option_2017 IS 'CAPRI''s winter cover option v_Miti(CATC, WinterCov, CO2SEQ) and its calibrated cost curve (cover_crops.gms l. 550-700; tools/build/build_winter_cover_option.py) The base year''s (2017): initial share 0 (CAPRI''''s eps at BAS), the base year''''s cost and CAPREG''''s 2017 levels (KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
@@ -130,7 +154,15 @@ INSERT INTO value_units VALUES
   ('winter_cover_option_2017', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 = relSubs1 x costParLin'),
   ('winter_cover_option_2017', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit of the share squared, per ha of UAAR'),
   ('winter_cover_option_2017', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per unit of the share, per ha of UAAR'),
-  ('winter_cover_option_2017', 'case', NULL, 'open', 'the calibration case of cover_crops.gms (a category, no unit)');
+  ('winter_cover_option_2017', 'case', NULL, 'open', 'the calibration case of cover_crops.gms (a category, no unit)'),
+  ('winter_cover_option_2017', 'ini_share_capri', 'U_ratio', 'capri', 'CAPRI''s IniShare max(p_catchCropShSAPM, p_ccEfa), share of UAAR (cover_crops.gms l. 349; supply.catc_option_cal capri, K235)'),
+  ('winter_cover_option_2017', 'max_share_capri', 'U_ratio', 'capri', 'MaxShare at least CAPRI''s IniShare (l. 382-384)'),
+  ('winter_cover_option_2017', 'subs0_capri', 'U_EuPerHa', 'builder', 'Subs0 at CAPRI''s IniShare'),
+  ('winter_cover_option_2017', 'subs1_capri', 'U_EuPerHa', 'builder', 'Subs1 at CAPRI''s IniShare'),
+  ('winter_cover_option_2017', 'pmp_sqr_capri', 'U_EuPerHa', 'builder', 'pmpParSqr at CAPRI''s IniShare'),
+  ('winter_cover_option_2017', 'costsaving0_eur_ha', 'U_EuPerHa', 'capri', 'costsaving0: empty (no CAPRI ini calibration run of the base year)'),
+  ('winter_cover_option_2017', 'pmp_lin_capri', 'U_EuPerHa', 'builder', 'pmpParLin at CAPRI''s IniShare plus costsaving0 (l. 740-744)'),
+  ('winter_cover_option_2017', 'case_capri', NULL, 'open', 'the calibration case at CAPRI''s IniShare (none: no room above it)');
 
 -- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/tillage_options_2030.csv
 CREATE TABLE tillage_options_2030 (
@@ -224,8 +256,8 @@ INSERT INTO value_units VALUES
   ('tillage_options_2017', 'no3mlea', 'U_ratio', 'capri', 'othImpact NO3MLEA x tillset_share: relative change of the leaching of manure N at share 1'),
   ('tillage_options_2017', 'co2ero', NULL, 'open', 'othImpact CO2ERO: the erosion factor tillage.gms sets (l. 547-549; no unit stated)');
 
--- file: capri_data/2017/abatement/mitigation/buffer_strip_options.csv
-CREATE TABLE buffer_strip_options (
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/buffer_strip_options_2030.csv
+CREATE TABLE buffer_strip_options_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     technology VARCHAR NOT NULL CHECK (technology IN ('Bufferbel1', 'Buffer1to5', 'Buffer5to10', 'Buffer10to30')),
     target VARCHAR NOT NULL CHECK (target IN ('NO3MAN', 'NO3SYN')),
@@ -252,32 +284,84 @@ CREATE TABLE buffer_strip_options (
     arab_kha DOUBLE NOT NULL CHECK (arab_kha >= 0),
     PRIMARY KEY (region, technology, target)
 );
-COMMENT ON TABLE buffer_strip_options IS 'CAPRI''s buffer strips along water courses v_Miti(cropMiti, Buffer*, NO3MAN|NO3SYN) per regional unit (envind/bufferStrips.gms, the CAP after 2023 reference''s settings: premCapMitTech off, envConst on with NDtech off, endoLeach on): the four width classes'' initial shares from the national minimum widths (p_avMinBuffer), costParLin, costsaving0 from CAPRI''s ini run (EPS: 0), the calibrated cost curve, and the effects per unit share (runoff, erosion, the crop area taken, soil carbon); tools/build/build_buffer_strip_options.py, checked by tools/check/check_buffer_strips.py';
+COMMENT ON TABLE buffer_strip_options_2030 IS 'CAPRI''s buffer strips along water courses v_Miti(cropMiti, Buffer*, NO3MAN|NO3SYN) per regional unit (envind/bufferStrips.gms, the CAP after 2023 reference''s settings: premCapMitTech off, envConst on with NDtech off, endoLeach on): the four width classes'' initial shares from the national minimum widths (p_avMinBuffer), costParLin, costsaving0 from CAPRI''s ini run (EPS: 0), the calibrated cost curve, and the effects per unit share (runoff, erosion, the crop area taken, soil carbon); tools/build/build_buffer_strip_options.py, checked by tools/check/check_buffer_strips.py The 2030 run''s (capri_data/2017/abatement/mitigation/buffer_strip_options.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('buffer_strip_options', 'ini_share', 'U_ratio', 'capri', 'IniShare: the share of the land with a strip as wide as the class''s upper limit'),
-  ('buffer_strip_options', 'max_share', 'U_ratio', 'capri', 'MaxShare (1, bufferStrips.gms l. 1926)'),
-  ('buffer_strip_options', 'cost_lin_eur_ha', 'U_EuPerHa', 'capri', 'costParLin per ha of UAA and unit share, the base year''s money (CAPRI''s inflation to 2030 and the model''s deflator cancel)'),
-  ('buffer_strip_options', 'costsaving0_eur_ha', 'U_EuPerHa', 'builder', 'costsaving0: the ini run''s v_Miti.m per ha of UAA (EPS in every unit: 0)'),
-  ('buffer_strip_options', 'max_increase', 'U_ratio', 'capri', 'MaxIncrease'),
-  ('buffer_strip_options', 'relsubs0', 'U_ratio', 'capri', 'relSubs0, relative to costParLin'),
-  ('buffer_strip_options', 'relsubs1', 'U_ratio', 'capri', 'relSubs1, relative to costParLin'),
-  ('buffer_strip_options', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 per ha of UAA'),
-  ('buffer_strip_options', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 per ha of UAA'),
-  ('buffer_strip_options', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit share squared, per ha of UAA'),
-  ('buffer_strip_options', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per unit share, per ha of UAA'),
-  ('buffer_strip_options', 'case', NULL, 'open', 'the calibration case of bufferStrips.gms l. 2139-2218 (a category, no unit)'),
-  ('buffer_strip_options', 'cropyld', 'U_ratio', 'capri', 'othImpact cropyld: the share of the crop area the class takes per unit share'),
-  ('buffer_strip_options', 'no3mrun', 'U_ratio', 'capri', 'othImpact no3mrun: the reduction of the manure''s surface runoff factor per unit share'),
-  ('buffer_strip_options', 'no3srun', 'U_ratio', 'capri', 'othImpact no3srun: the reduction of the mineral N''s runoff factor per unit share'),
-  ('buffer_strip_options', 'co2ero', 'U_ratio', 'capri', 'othImpact CO2ERO: the reduction of the erosion per unit share'),
-  ('buffer_strip_options', 'co2seq_t_ha', 'U_TonCO2PerHa', 'capri', 'othImpact CO2SEQ: the soil carbon gained per ha of UAA, unit share and year (negative)'),
-  ('buffer_strip_options', 'avmin_m', 'U_m', 'capri', 'p_avMinBuffer: the average minimum width for the target (NMIN for NO3SYN, MANN for NO3MAN)'),
-  ('buffer_strip_options', 'meters_per_ha', 'U_mPerHa', 'capri', 'the metres of water course and stagnant water per ha of UAA (with CAPRI''s defaults)'),
-  ('buffer_strip_options', 'uaar_kha', 'U_1000ha', 'capri', 'DATA(ru, UAAR, LEVL, Y) of sim_ini_21730'),
-  ('buffer_strip_options', 'arab_kha', 'U_1000ha', 'builder', 'DATA(ru, ARAB, LEVL, Y) as policy/define_greening_limits.gms l. 105 sets it: the levels of arbAct');
+  ('buffer_strip_options_2030', 'ini_share', 'U_ratio', 'capri', 'IniShare: the share of the land with a strip as wide as the class''s upper limit'),
+  ('buffer_strip_options_2030', 'max_share', 'U_ratio', 'capri', 'MaxShare (1, bufferStrips.gms l. 1926)'),
+  ('buffer_strip_options_2030', 'cost_lin_eur_ha', 'U_EuPerHa', 'capri', 'costParLin per ha of UAA and unit share, the base year''s money (CAPRI''s inflation to 2030 and the model''s deflator cancel)'),
+  ('buffer_strip_options_2030', 'costsaving0_eur_ha', 'U_EuPerHa', 'builder', 'costsaving0: the ini run''s v_Miti.m per ha of UAA (EPS in every unit: 0)'),
+  ('buffer_strip_options_2030', 'max_increase', 'U_ratio', 'capri', 'MaxIncrease'),
+  ('buffer_strip_options_2030', 'relsubs0', 'U_ratio', 'capri', 'relSubs0, relative to costParLin'),
+  ('buffer_strip_options_2030', 'relsubs1', 'U_ratio', 'capri', 'relSubs1, relative to costParLin'),
+  ('buffer_strip_options_2030', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 per ha of UAA'),
+  ('buffer_strip_options_2030', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 per ha of UAA'),
+  ('buffer_strip_options_2030', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit share squared, per ha of UAA'),
+  ('buffer_strip_options_2030', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per unit share, per ha of UAA'),
+  ('buffer_strip_options_2030', 'case', NULL, 'open', 'the calibration case of bufferStrips.gms l. 2139-2218 (a category, no unit)'),
+  ('buffer_strip_options_2030', 'cropyld', 'U_ratio', 'capri', 'othImpact cropyld: the share of the crop area the class takes per unit share'),
+  ('buffer_strip_options_2030', 'no3mrun', 'U_ratio', 'capri', 'othImpact no3mrun: the reduction of the manure''s surface runoff factor per unit share'),
+  ('buffer_strip_options_2030', 'no3srun', 'U_ratio', 'capri', 'othImpact no3srun: the reduction of the mineral N''s runoff factor per unit share'),
+  ('buffer_strip_options_2030', 'co2ero', 'U_ratio', 'capri', 'othImpact CO2ERO: the reduction of the erosion per unit share'),
+  ('buffer_strip_options_2030', 'co2seq_t_ha', 'U_TonCO2PerHa', 'capri', 'othImpact CO2SEQ: the soil carbon gained per ha of UAA, unit share and year (negative)'),
+  ('buffer_strip_options_2030', 'avmin_m', 'U_m', 'capri', 'p_avMinBuffer: the average minimum width for the target (NMIN for NO3SYN, MANN for NO3MAN)'),
+  ('buffer_strip_options_2030', 'meters_per_ha', 'U_mPerHa', 'capri', 'the metres of water course and stagnant water per ha of UAA (with CAPRI''s defaults)'),
+  ('buffer_strip_options_2030', 'uaar_kha', 'U_1000ha', 'capri', 'DATA(ru, UAAR, LEVL, Y) of sim_ini_21730'),
+  ('buffer_strip_options_2030', 'arab_kha', 'U_1000ha', 'builder', 'DATA(ru, ARAB, LEVL, Y) as policy/define_greening_limits.gms l. 105 sets it: the levels of arbAct');
 
--- file: capri_data/2017/abatement/mitigation/rotgraz_option.csv
-CREATE TABLE rotgraz_option (
+-- file: capri_data/2017/abatement/mitigation/buffer_strip_options_2017.csv
+CREATE TABLE buffer_strip_options_2017 (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    technology VARCHAR NOT NULL CHECK (technology IN ('Bufferbel1', 'Buffer1to5', 'Buffer5to10', 'Buffer10to30')),
+    target VARCHAR NOT NULL CHECK (target IN ('NO3MAN', 'NO3SYN')),
+    ini_share DOUBLE NOT NULL CHECK (ini_share BETWEEN 0 AND 1),
+    max_share DOUBLE NOT NULL CHECK (max_share >= ini_share AND max_share <= 1),
+    cost_lin_eur_ha DOUBLE NOT NULL CHECK (cost_lin_eur_ha >= 0),
+    costsaving0_eur_ha DOUBLE NOT NULL,
+    max_increase DOUBLE NOT NULL CHECK (max_increase > 0 AND max_increase <= 1),
+    relsubs0 DOUBLE NOT NULL,
+    relsubs1 DOUBLE NOT NULL,
+    subs0 DOUBLE NOT NULL,
+    subs1 DOUBLE NOT NULL,
+    pmp_sqr DOUBLE NOT NULL CHECK (pmp_sqr >= 0),
+    pmp_lin DOUBLE NOT NULL,
+    "case" INTEGER NOT NULL CHECK ("case" IN (0, 1, 2, 3, 4)),
+    cropyld DOUBLE NOT NULL CHECK (cropyld >= 0 AND cropyld < 1),
+    no3mrun DOUBLE NOT NULL CHECK (no3mrun BETWEEN 0 AND 1),
+    no3srun DOUBLE NOT NULL CHECK (no3srun BETWEEN 0 AND 1),
+    co2ero DOUBLE NOT NULL CHECK (co2ero BETWEEN 0 AND 1),
+    co2seq_t_ha DOUBLE NOT NULL CHECK (co2seq_t_ha <= 0),
+    avmin_m DOUBLE NOT NULL CHECK (avmin_m >= 0),
+    meters_per_ha DOUBLE NOT NULL CHECK (meters_per_ha >= 0),
+    uaar_kha DOUBLE NOT NULL CHECK (uaar_kha > 0),
+    arab_kha DOUBLE NOT NULL CHECK (arab_kha >= 0),
+    PRIMARY KEY (region, technology, target)
+);
+COMMENT ON TABLE buffer_strip_options_2017 IS 'CAPRI''s buffer strips along water courses v_Miti(cropMiti, Buffer*, NO3MAN|NO3SYN) per regional unit (envind/bufferStrips.gms, the CAP after 2023 reference''s settings: premCapMitTech off, envConst on with NDtech off, endoLeach on): the four width classes'' initial shares from the national minimum widths (p_avMinBuffer), costParLin, costsaving0 from CAPRI''s ini run (EPS: 0), the calibrated cost curve, and the effects per unit share (runoff, erosion, the crop area taken, soil carbon); tools/build/build_buffer_strip_options.py, checked by tools/check/check_buffer_strips.py The base year''s (2017): CAPREG''s 2017 levels and animals, p_Nemidat''s 2017 TypeShare, costsaving0 0 as at 2030 (the options in no CAPRI calibration run''s model; KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('buffer_strip_options_2017', 'ini_share', 'U_ratio', 'capri', 'IniShare: the share of the land with a strip as wide as the class''s upper limit'),
+  ('buffer_strip_options_2017', 'max_share', 'U_ratio', 'capri', 'MaxShare (1, bufferStrips.gms l. 1926)'),
+  ('buffer_strip_options_2017', 'cost_lin_eur_ha', 'U_EuPerHa', 'capri', 'costParLin per ha of UAA and unit share, the base year''s money (CAPRI''s inflation to 2030 and the model''s deflator cancel)'),
+  ('buffer_strip_options_2017', 'costsaving0_eur_ha', 'U_EuPerHa', 'builder', 'costsaving0: the ini run''s v_Miti.m per ha of UAA (EPS in every unit: 0)'),
+  ('buffer_strip_options_2017', 'max_increase', 'U_ratio', 'capri', 'MaxIncrease'),
+  ('buffer_strip_options_2017', 'relsubs0', 'U_ratio', 'capri', 'relSubs0, relative to costParLin'),
+  ('buffer_strip_options_2017', 'relsubs1', 'U_ratio', 'capri', 'relSubs1, relative to costParLin'),
+  ('buffer_strip_options_2017', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 per ha of UAA'),
+  ('buffer_strip_options_2017', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 per ha of UAA'),
+  ('buffer_strip_options_2017', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit share squared, per ha of UAA'),
+  ('buffer_strip_options_2017', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per unit share, per ha of UAA'),
+  ('buffer_strip_options_2017', 'case', NULL, 'open', 'the calibration case of bufferStrips.gms l. 2139-2218 (a category, no unit)'),
+  ('buffer_strip_options_2017', 'cropyld', 'U_ratio', 'capri', 'othImpact cropyld: the share of the crop area the class takes per unit share'),
+  ('buffer_strip_options_2017', 'no3mrun', 'U_ratio', 'capri', 'othImpact no3mrun: the reduction of the manure''s surface runoff factor per unit share'),
+  ('buffer_strip_options_2017', 'no3srun', 'U_ratio', 'capri', 'othImpact no3srun: the reduction of the mineral N''s runoff factor per unit share'),
+  ('buffer_strip_options_2017', 'co2ero', 'U_ratio', 'capri', 'othImpact CO2ERO: the reduction of the erosion per unit share'),
+  ('buffer_strip_options_2017', 'co2seq_t_ha', 'U_TonCO2PerHa', 'capri', 'othImpact CO2SEQ: the soil carbon gained per ha of UAA, unit share and year (negative)'),
+  ('buffer_strip_options_2017', 'avmin_m', 'U_m', 'capri', 'p_avMinBuffer: the average minimum width for the target (NMIN for NO3SYN, MANN for NO3MAN)'),
+  ('buffer_strip_options_2017', 'meters_per_ha', 'U_mPerHa', 'capri', 'the metres of water course and stagnant water per ha of UAA (with CAPRI''s defaults)'),
+  ('buffer_strip_options_2017', 'uaar_kha', 'U_1000ha', 'capri', 'DATA(ru, UAAR, LEVL, Y) of sim_ini_21730'),
+  ('buffer_strip_options_2017', 'arab_kha', 'U_1000ha', 'builder', 'DATA(ru, ARAB, LEVL, Y) as policy/define_greening_limits.gms l. 105 sets it: the levels of arbAct');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/rotgraz_option_2030.csv
+CREATE TABLE rotgraz_option_2030 (
     region VARCHAR PRIMARY KEY REFERENCES regional_units (region),
     max_share DOUBLE NOT NULL CHECK (max_share >= 0 AND max_share <= 1),
     ini_share DOUBLE NOT NULL CHECK (ini_share >= 0 AND ini_share <= max_share),
@@ -294,25 +378,60 @@ CREATE TABLE rotgraz_option (
     man_rum_tot_kg_ha DOUBLE NOT NULL CHECK (man_rum_tot_kg_ha >= 0 AND man_rum_tot_kg_ha <= 170),
     man_rum_graz_kg_ha DOUBLE NOT NULL CHECK (man_rum_graz_kg_ha >= 0 AND man_rum_graz_kg_ha <= 170)
 );
-COMMENT ON TABLE rotgraz_option IS 'CAPRI''s rotational grazing v_Miti(grasMiti, rotGraz, co2seq) per regional unit (envind/grassMiti.gms, ghgTechCali off): MaxShare from the ruminants'' grazing manure, the initial share a third of it, CAPRI''s place-holder cost and the calibrated cost curve, the soil carbon effect; tools/build/build_grazing_biochar_options.py';
+COMMENT ON TABLE rotgraz_option_2030 IS 'CAPRI''s rotational grazing v_Miti(grasMiti, rotGraz, co2seq) per regional unit (envind/grassMiti.gms, ghgTechCali off): MaxShare from the ruminants'' grazing manure, the initial share a third of it, CAPRI''s place-holder cost and the calibrated cost curve, the soil carbon effect; tools/build/build_grazing_biochar_options.py The 2030 run''s (capri_data/2017/abatement/mitigation/rotgraz_option.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('rotgraz_option', 'max_share', 'U_ratio', 'capri', 'MaxShare, share of the grassland'),
-  ('rotgraz_option', 'ini_share', 'U_ratio', 'capri', 'IniShare, share of the grassland'),
-  ('rotgraz_option', 'cost_lin_eur_ha', 'U_EuPerHa', 'capri', 'costParLin per ha of the grassland (CAPRIs place holder), the base years money'),
-  ('rotgraz_option', 'max_increase', 'U_ratio', 'capri', 'MaxIncrease'),
-  ('rotgraz_option', 'relsubs0', 'U_ratio', 'capri', 'relSubs0, relative to costParLin'),
-  ('rotgraz_option', 'relsubs1', 'U_ratio', 'capri', 'relSubs1, relative to costParLin'),
-  ('rotgraz_option', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 per ha of the grassland'),
-  ('rotgraz_option', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 per ha of the grassland'),
-  ('rotgraz_option', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit share squared, per ha of the grassland'),
-  ('rotgraz_option', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per unit share, per ha of the grassland'),
-  ('rotgraz_option', 'case', NULL, 'open', 'the calibration case (a category, no unit)'),
-  ('rotgraz_option', 'co2seq_t_ha', 'U_TonCO2PerHa', 'capri', 'othImpact CO2SEQ: the soil carbon gained per ha of grassland, unit share and year (negative)'),
-  ('rotgraz_option', 'man_rum_tot_kg_ha', 'U_kgperha', 'builder', 'p_manRumTot: the ruminants'' manure N per ha of grassland and other arable fodder, at most 170'),
-  ('rotgraz_option', 'man_rum_graz_kg_ha', 'U_kgperha', 'builder', 'p_manRumGraz: the grazing ruminants'' manure N per ha, at most 170');
+  ('rotgraz_option_2030', 'max_share', 'U_ratio', 'capri', 'MaxShare, share of the grassland'),
+  ('rotgraz_option_2030', 'ini_share', 'U_ratio', 'capri', 'IniShare, share of the grassland'),
+  ('rotgraz_option_2030', 'cost_lin_eur_ha', 'U_EuPerHa', 'capri', 'costParLin per ha of the grassland (CAPRIs place holder), the base years money'),
+  ('rotgraz_option_2030', 'max_increase', 'U_ratio', 'capri', 'MaxIncrease'),
+  ('rotgraz_option_2030', 'relsubs0', 'U_ratio', 'capri', 'relSubs0, relative to costParLin'),
+  ('rotgraz_option_2030', 'relsubs1', 'U_ratio', 'capri', 'relSubs1, relative to costParLin'),
+  ('rotgraz_option_2030', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 per ha of the grassland'),
+  ('rotgraz_option_2030', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 per ha of the grassland'),
+  ('rotgraz_option_2030', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit share squared, per ha of the grassland'),
+  ('rotgraz_option_2030', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per unit share, per ha of the grassland'),
+  ('rotgraz_option_2030', 'case', NULL, 'open', 'the calibration case (a category, no unit)'),
+  ('rotgraz_option_2030', 'co2seq_t_ha', 'U_TonCO2PerHa', 'capri', 'othImpact CO2SEQ: the soil carbon gained per ha of grassland, unit share and year (negative)'),
+  ('rotgraz_option_2030', 'man_rum_tot_kg_ha', 'U_kgperha', 'builder', 'p_manRumTot: the ruminants'' manure N per ha of grassland and other arable fodder, at most 170'),
+  ('rotgraz_option_2030', 'man_rum_graz_kg_ha', 'U_kgperha', 'builder', 'p_manRumGraz: the grazing ruminants'' manure N per ha, at most 170');
 
--- file: capri_data/2017/abatement/mitigation/biochar_option.csv
-CREATE TABLE biochar_option (
+-- file: capri_data/2017/abatement/mitigation/rotgraz_option_2017.csv
+CREATE TABLE rotgraz_option_2017 (
+    region VARCHAR PRIMARY KEY REFERENCES regional_units (region),
+    max_share DOUBLE NOT NULL CHECK (max_share >= 0 AND max_share <= 1),
+    ini_share DOUBLE NOT NULL CHECK (ini_share >= 0 AND ini_share <= max_share),
+    cost_lin_eur_ha DOUBLE NOT NULL CHECK (cost_lin_eur_ha > 0),
+    max_increase DOUBLE NOT NULL CHECK (max_increase > 0 AND max_increase <= 1),
+    relsubs0 DOUBLE NOT NULL,
+    relsubs1 DOUBLE NOT NULL,
+    subs0 DOUBLE NOT NULL,
+    subs1 DOUBLE NOT NULL,
+    pmp_sqr DOUBLE NOT NULL CHECK (pmp_sqr >= 0),
+    pmp_lin DOUBLE NOT NULL,
+    "case" INTEGER NOT NULL CHECK ("case" IN (0, 1, 2, 3, 4)),
+    co2seq_t_ha DOUBLE NOT NULL CHECK (co2seq_t_ha <= 0),
+    man_rum_tot_kg_ha DOUBLE NOT NULL CHECK (man_rum_tot_kg_ha >= 0 AND man_rum_tot_kg_ha <= 170),
+    man_rum_graz_kg_ha DOUBLE NOT NULL CHECK (man_rum_graz_kg_ha >= 0 AND man_rum_graz_kg_ha <= 170)
+);
+COMMENT ON TABLE rotgraz_option_2017 IS 'CAPRI''s rotational grazing v_Miti(grasMiti, rotGraz, co2seq) per regional unit (envind/grassMiti.gms, ghgTechCali off): MaxShare from the ruminants'' grazing manure, the initial share a third of it, CAPRI''s place-holder cost and the calibrated cost curve, the soil carbon effect; tools/build/build_grazing_biochar_options.py The base year''s (2017): CAPREG''s 2017 levels and ruminants, p_Nemidat''s 2017 TypeShare GRAZ (KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('rotgraz_option_2017', 'max_share', 'U_ratio', 'capri', 'MaxShare, share of the grassland'),
+  ('rotgraz_option_2017', 'ini_share', 'U_ratio', 'capri', 'IniShare, share of the grassland'),
+  ('rotgraz_option_2017', 'cost_lin_eur_ha', 'U_EuPerHa', 'capri', 'costParLin per ha of the grassland (CAPRIs place holder), the base years money'),
+  ('rotgraz_option_2017', 'max_increase', 'U_ratio', 'capri', 'MaxIncrease'),
+  ('rotgraz_option_2017', 'relsubs0', 'U_ratio', 'capri', 'relSubs0, relative to costParLin'),
+  ('rotgraz_option_2017', 'relsubs1', 'U_ratio', 'capri', 'relSubs1, relative to costParLin'),
+  ('rotgraz_option_2017', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 per ha of the grassland'),
+  ('rotgraz_option_2017', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 per ha of the grassland'),
+  ('rotgraz_option_2017', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit share squared, per ha of the grassland'),
+  ('rotgraz_option_2017', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per unit share, per ha of the grassland'),
+  ('rotgraz_option_2017', 'case', NULL, 'open', 'the calibration case (a category, no unit)'),
+  ('rotgraz_option_2017', 'co2seq_t_ha', 'U_TonCO2PerHa', 'capri', 'othImpact CO2SEQ: the soil carbon gained per ha of grassland, unit share and year (negative)'),
+  ('rotgraz_option_2017', 'man_rum_tot_kg_ha', 'U_kgperha', 'builder', 'p_manRumTot: the ruminants'' manure N per ha of grassland and other arable fodder, at most 170'),
+  ('rotgraz_option_2017', 'man_rum_graz_kg_ha', 'U_kgperha', 'builder', 'p_manRumGraz: the grazing ruminants'' manure N per ha, at most 170');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/biochar_option_2030.csv
+CREATE TABLE biochar_option_2030 (
     region VARCHAR PRIMARY KEY REFERENCES regional_units (region),
     max_share DOUBLE NOT NULL CHECK (max_share >= 0 AND max_share <= 1),
     ini_share DOUBLE NOT NULL CHECK (ini_share >= 0 AND ini_share <= max_share),
@@ -335,31 +454,78 @@ CREATE TABLE biochar_option (
     uaar_kha DOUBLE NOT NULL CHECK (uaar_kha > 0),
     arab_kha DOUBLE NOT NULL CHECK (arab_kha >= 0)
 );
-COMMENT ON TABLE biochar_option IS 'CAPRI''s biochar v_Miti(uaarMiti, bioChar, co2seq) per regional unit (envind/biochar.gms, ghgTechCali off): MaxShare 1, initial share 0, CAPRI''s place-holder cost and the calibrated cost curve (case 3), the effects on N2O, NH3 and leaching times the arable share (of these CAPRI''s supply model reads only no3lea), the soil carbon effect; tools/build/build_grazing_biochar_options.py';
+COMMENT ON TABLE biochar_option_2030 IS 'CAPRI''s biochar v_Miti(uaarMiti, bioChar, co2seq) per regional unit (envind/biochar.gms, ghgTechCali off): MaxShare 1, initial share 0, CAPRI''s place-holder cost and the calibrated cost curve (case 3), the effects on N2O, NH3 and leaching times the arable share (of these CAPRI''s supply model reads only no3lea), the soil carbon effect; tools/build/build_grazing_biochar_options.py The 2030 run''s (capri_data/2017/abatement/mitigation/biochar_option.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('biochar_option', 'max_share', 'U_ratio', 'capri', 'MaxShare, share of the crops other than grassland'),
-  ('biochar_option', 'ini_share', 'U_ratio', 'capri', 'IniShare, share of the crops other than grassland'),
-  ('biochar_option', 'cost_lin_eur_ha', 'U_EuPerHa', 'capri', 'costParLin per ha of the crops other than grassland (CAPRIs place holder), the base years money'),
-  ('biochar_option', 'max_increase', 'U_ratio', 'capri', 'MaxIncrease'),
-  ('biochar_option', 'relsubs0', 'U_ratio', 'capri', 'relSubs0, relative to costParLin'),
-  ('biochar_option', 'relsubs1', 'U_ratio', 'capri', 'relSubs1, relative to costParLin'),
-  ('biochar_option', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 per ha of the crops other than grassland'),
-  ('biochar_option', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 per ha of the crops other than grassland'),
-  ('biochar_option', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit share squared, per ha of the crops other than grassland'),
-  ('biochar_option', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per unit share, per ha of the crops other than grassland'),
-  ('biochar_option', 'case', NULL, 'open', 'the calibration case (a category, no unit)'),
-  ('biochar_option', 'n2osyn', 'U_ratio', 'capri', 'othImpact n2osyn: the relative change per unit share (x the arable share)'),
-  ('biochar_option', 'n2ocro', 'U_ratio', 'capri', 'othImpact n2ocro: the relative change per unit share (x the arable share)'),
-  ('biochar_option', 'n2oapp', 'U_ratio', 'capri', 'othImpact n2oapp: the relative change per unit share (x the arable share)'),
-  ('biochar_option', 'nh3syn', 'U_ratio', 'capri', 'othImpact nh3syn: the relative change per unit share (x the arable share)'),
-  ('biochar_option', 'nh3app', 'U_ratio', 'capri', 'othImpact nh3app: the relative change per unit share (x the arable share)'),
-  ('biochar_option', 'no3lea', 'U_ratio', 'capri', 'othImpact no3lea: the relative change per unit share (x the arable share)'),
-  ('biochar_option', 'co2seq_t_ha', 'U_TonCO2PerHa', 'capri', 'othImpact CO2SEQ: the soil carbon gained per ha, unit share and year (negative)'),
-  ('biochar_option', 'uaar_kha', 'U_1000ha', 'capri', 'DATA(ru, UAAR, LEVL, Y) of sim_ini_21730'),
-  ('biochar_option', 'arab_kha', 'U_1000ha', 'builder', 'DATA(ru, ARAB, LEVL, Y) as policy/define_greening_limits.gms l. 105 sets it: the levels of arbAct');
+  ('biochar_option_2030', 'max_share', 'U_ratio', 'capri', 'MaxShare, share of the crops other than grassland'),
+  ('biochar_option_2030', 'ini_share', 'U_ratio', 'capri', 'IniShare, share of the crops other than grassland'),
+  ('biochar_option_2030', 'cost_lin_eur_ha', 'U_EuPerHa', 'capri', 'costParLin per ha of the crops other than grassland (CAPRIs place holder), the base years money'),
+  ('biochar_option_2030', 'max_increase', 'U_ratio', 'capri', 'MaxIncrease'),
+  ('biochar_option_2030', 'relsubs0', 'U_ratio', 'capri', 'relSubs0, relative to costParLin'),
+  ('biochar_option_2030', 'relsubs1', 'U_ratio', 'capri', 'relSubs1, relative to costParLin'),
+  ('biochar_option_2030', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 per ha of the crops other than grassland'),
+  ('biochar_option_2030', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 per ha of the crops other than grassland'),
+  ('biochar_option_2030', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit share squared, per ha of the crops other than grassland'),
+  ('biochar_option_2030', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per unit share, per ha of the crops other than grassland'),
+  ('biochar_option_2030', 'case', NULL, 'open', 'the calibration case (a category, no unit)'),
+  ('biochar_option_2030', 'n2osyn', 'U_ratio', 'capri', 'othImpact n2osyn: the relative change per unit share (x the arable share)'),
+  ('biochar_option_2030', 'n2ocro', 'U_ratio', 'capri', 'othImpact n2ocro: the relative change per unit share (x the arable share)'),
+  ('biochar_option_2030', 'n2oapp', 'U_ratio', 'capri', 'othImpact n2oapp: the relative change per unit share (x the arable share)'),
+  ('biochar_option_2030', 'nh3syn', 'U_ratio', 'capri', 'othImpact nh3syn: the relative change per unit share (x the arable share)'),
+  ('biochar_option_2030', 'nh3app', 'U_ratio', 'capri', 'othImpact nh3app: the relative change per unit share (x the arable share)'),
+  ('biochar_option_2030', 'no3lea', 'U_ratio', 'capri', 'othImpact no3lea: the relative change per unit share (x the arable share)'),
+  ('biochar_option_2030', 'co2seq_t_ha', 'U_TonCO2PerHa', 'capri', 'othImpact CO2SEQ: the soil carbon gained per ha, unit share and year (negative)'),
+  ('biochar_option_2030', 'uaar_kha', 'U_1000ha', 'capri', 'DATA(ru, UAAR, LEVL, Y) of sim_ini_21730'),
+  ('biochar_option_2030', 'arab_kha', 'U_1000ha', 'builder', 'DATA(ru, ARAB, LEVL, Y) as policy/define_greening_limits.gms l. 105 sets it: the levels of arbAct');
 
--- file: capri_data/2017/abatement/mitigation/landscape_options.csv
-CREATE TABLE landscape_options (
+-- file: capri_data/2017/abatement/mitigation/biochar_option_2017.csv
+CREATE TABLE biochar_option_2017 (
+    region VARCHAR PRIMARY KEY REFERENCES regional_units (region),
+    max_share DOUBLE NOT NULL CHECK (max_share >= 0 AND max_share <= 1),
+    ini_share DOUBLE NOT NULL CHECK (ini_share >= 0 AND ini_share <= max_share),
+    cost_lin_eur_ha DOUBLE NOT NULL CHECK (cost_lin_eur_ha > 0),
+    max_increase DOUBLE NOT NULL CHECK (max_increase > 0 AND max_increase <= 1),
+    relsubs0 DOUBLE NOT NULL,
+    relsubs1 DOUBLE NOT NULL,
+    subs0 DOUBLE NOT NULL,
+    subs1 DOUBLE NOT NULL,
+    pmp_sqr DOUBLE NOT NULL CHECK (pmp_sqr >= 0),
+    pmp_lin DOUBLE NOT NULL,
+    "case" INTEGER NOT NULL CHECK ("case" IN (0, 1, 2, 3, 4)),
+    n2osyn DOUBLE NOT NULL,
+    n2ocro DOUBLE NOT NULL,
+    n2oapp DOUBLE NOT NULL,
+    nh3syn DOUBLE NOT NULL,
+    nh3app DOUBLE NOT NULL,
+    no3lea DOUBLE NOT NULL,
+    co2seq_t_ha DOUBLE NOT NULL CHECK (co2seq_t_ha <= 0),
+    uaar_kha DOUBLE NOT NULL CHECK (uaar_kha > 0),
+    arab_kha DOUBLE NOT NULL CHECK (arab_kha >= 0)
+);
+COMMENT ON TABLE biochar_option_2017 IS 'CAPRI''s biochar v_Miti(uaarMiti, bioChar, co2seq) per regional unit (envind/biochar.gms, ghgTechCali off): MaxShare 1, initial share 0, CAPRI''s place-holder cost and the calibrated cost curve (case 3), the effects on N2O, NH3 and leaching times the arable share (of these CAPRI''s supply model reads only no3lea), the soil carbon effect; tools/build/build_grazing_biochar_options.py The base year''s (2017): CAPREG''s 2017 levels (KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('biochar_option_2017', 'max_share', 'U_ratio', 'capri', 'MaxShare, share of the crops other than grassland'),
+  ('biochar_option_2017', 'ini_share', 'U_ratio', 'capri', 'IniShare, share of the crops other than grassland'),
+  ('biochar_option_2017', 'cost_lin_eur_ha', 'U_EuPerHa', 'capri', 'costParLin per ha of the crops other than grassland (CAPRIs place holder), the base years money'),
+  ('biochar_option_2017', 'max_increase', 'U_ratio', 'capri', 'MaxIncrease'),
+  ('biochar_option_2017', 'relsubs0', 'U_ratio', 'capri', 'relSubs0, relative to costParLin'),
+  ('biochar_option_2017', 'relsubs1', 'U_ratio', 'capri', 'relSubs1, relative to costParLin'),
+  ('biochar_option_2017', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 per ha of the crops other than grassland'),
+  ('biochar_option_2017', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 per ha of the crops other than grassland'),
+  ('biochar_option_2017', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit share squared, per ha of the crops other than grassland'),
+  ('biochar_option_2017', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per unit share, per ha of the crops other than grassland'),
+  ('biochar_option_2017', 'case', NULL, 'open', 'the calibration case (a category, no unit)'),
+  ('biochar_option_2017', 'n2osyn', 'U_ratio', 'capri', 'othImpact n2osyn: the relative change per unit share (x the arable share)'),
+  ('biochar_option_2017', 'n2ocro', 'U_ratio', 'capri', 'othImpact n2ocro: the relative change per unit share (x the arable share)'),
+  ('biochar_option_2017', 'n2oapp', 'U_ratio', 'capri', 'othImpact n2oapp: the relative change per unit share (x the arable share)'),
+  ('biochar_option_2017', 'nh3syn', 'U_ratio', 'capri', 'othImpact nh3syn: the relative change per unit share (x the arable share)'),
+  ('biochar_option_2017', 'nh3app', 'U_ratio', 'capri', 'othImpact nh3app: the relative change per unit share (x the arable share)'),
+  ('biochar_option_2017', 'no3lea', 'U_ratio', 'capri', 'othImpact no3lea: the relative change per unit share (x the arable share)'),
+  ('biochar_option_2017', 'co2seq_t_ha', 'U_TonCO2PerHa', 'capri', 'othImpact CO2SEQ: the soil carbon gained per ha, unit share and year (negative)'),
+  ('biochar_option_2017', 'uaar_kha', 'U_1000ha', 'capri', 'DATA(ru, UAAR, LEVL, Y) of sim_ini_21730'),
+  ('biochar_option_2017', 'arab_kha', 'U_1000ha', 'builder', 'DATA(ru, ARAB, LEVL, Y) as policy/define_greening_limits.gms l. 105 sets it: the levels of arbAct');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/landscape_options_2030.csv
+CREATE TABLE landscape_options_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     buff INTEGER NOT NULL CHECK (buff IN (0, 1)),
     technology VARCHAR NOT NULL CHECK (technology IN ('flowStrip', 'hedge', 'fieldMarg', 'smallWet', 'othWood', 'othGras')),
@@ -385,32 +551,83 @@ CREATE TABLE landscape_options (
     wet_pct DOUBLE NOT NULL CHECK (wet_pct >= 0),
     PRIMARY KEY (region, buff, technology)
 );
-COMMENT ON TABLE landscape_options IS 'CAPRI''s landscape features for biodiversity v_Miti(cropMiti, mitiTechBiod, BioDiv) per regional unit (envind/landscape.gms; premCapMitTech off, ghgTechCali off), for both cases of %ghgTechBuff% (buff): the initial shares from the LUCAS shares of woody, grassy and wet features (CAPRI''s table, the NUTS 2 data; net of the buffer strips'' initial area with them on), capped at 13% for the features with a runoff or leaching effect, MaxShare 6% or the initial share, the effects per unit share (leaching, runoff, erosion, soil carbon; scaled by the strips'' effects with them on), CAPRI''s place-holder cost, the calibrated cost curve, costsaving0 from CAPRI''s ini run (0); tools/build/build_landscape_options.py, checked by tools/check/check_landscape.py';
+COMMENT ON TABLE landscape_options_2030 IS 'CAPRI''s landscape features for biodiversity v_Miti(cropMiti, mitiTechBiod, BioDiv) per regional unit (envind/landscape.gms; premCapMitTech off, ghgTechCali off), for both cases of %ghgTechBuff% (buff): the initial shares from the LUCAS shares of woody, grassy and wet features (CAPRI''s table, the NUTS 2 data; net of the buffer strips'' initial area with them on), capped at 13% for the features with a runoff or leaching effect, MaxShare 6% or the initial share, the effects per unit share (leaching, runoff, erosion, soil carbon; scaled by the strips'' effects with them on), CAPRI''s place-holder cost, the calibrated cost curve, costsaving0 from CAPRI''s ini run (0); tools/build/build_landscape_options.py, checked by tools/check/check_landscape.py The 2030 run''s (capri_data/2017/abatement/mitigation/landscape_options.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('landscape_options', 'buff', NULL, 'open', 'CAPRI''s %ghgTechBuff% of the row (0 or 1; a switch, no unit)'),
-  ('landscape_options', 'ini_share', 'U_ratio', 'capri', 'IniShare: the feature''s share of the UAA'),
-  ('landscape_options', 'max_share', 'U_ratio', 'capri', 'MaxShare: max(0.06, IniShare) (landscape.gms l. 180-183)'),
-  ('landscape_options', 'cost_lin_eur_ha', 'U_EuPerHa', 'capri', 'costParLin per ha of UAA and unit share (CAPRI''s place holder), the base year''s money'),
-  ('landscape_options', 'costsaving0_eur_ha', 'U_EuPerHa', 'builder', 'costsaving0: the ini run''s v_Miti.m per ha of UAA (0 in every unit)'),
-  ('landscape_options', 'max_increase', 'U_ratio', 'capri', 'MaxIncrease'),
-  ('landscape_options', 'relsubs0', 'U_ratio', 'capri', 'relSubs0, relative to costParLin'),
-  ('landscape_options', 'relsubs1', 'U_ratio', 'capri', 'relSubs1, relative to costParLin'),
-  ('landscape_options', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 per ha of UAA'),
-  ('landscape_options', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 per ha of UAA'),
-  ('landscape_options', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit share squared, per ha of UAA'),
-  ('landscape_options', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per unit share, per ha of UAA'),
-  ('landscape_options', 'case', NULL, 'open', 'the calibration case of landscape.gms l. 386-465 (a category, no unit)'),
-  ('landscape_options', 'no3lea', 'U_ratio', 'capri', 'othImpact no3lea: the reduction of LEACHN_''s second factor per unit share'),
-  ('landscape_options', 'no3run', 'U_ratio', 'capri', 'othImpact no3run: the reduction of the runoff factors (RUNSURFN_, APPLN_, RUNTOTNETF_) per unit share'),
-  ('landscape_options', 'co2ero', 'U_ratio', 'capri', 'othImpact CO2ERO: the reduction of the erosion per unit share'),
-  ('landscape_options', 'co2seq_t_ha', 'U_TonCO2PerHa', 'capri', 'othImpact CO2SEQ: the soil carbon gained per ha of UAA, unit share and year (negative)'),
-  ('landscape_options', 'noc_ini_share', 'U_ratio', 'capri', 'noc''s IniShare: 1 - the features'' initial shares before the 13% cap (landscape.gms l. 187)'),
-  ('landscape_options', 'woody_pct', 'U_percent', 'capri', 'p_featCharShares(ru, woody) as the initial shares take it'),
-  ('landscape_options', 'grassy_pct', 'U_percent', 'capri', 'p_featCharShares(ru, grassy) as the initial shares take it'),
-  ('landscape_options', 'wet_pct', 'U_percent', 'capri', 'p_featCharShares(ru, wet)');
+  ('landscape_options_2030', 'buff', NULL, 'open', 'CAPRI''s %ghgTechBuff% of the row (0 or 1; a switch, no unit)'),
+  ('landscape_options_2030', 'ini_share', 'U_ratio', 'capri', 'IniShare: the feature''s share of the UAA'),
+  ('landscape_options_2030', 'max_share', 'U_ratio', 'capri', 'MaxShare: max(0.06, IniShare) (landscape.gms l. 180-183)'),
+  ('landscape_options_2030', 'cost_lin_eur_ha', 'U_EuPerHa', 'capri', 'costParLin per ha of UAA and unit share (CAPRI''s place holder), the base year''s money'),
+  ('landscape_options_2030', 'costsaving0_eur_ha', 'U_EuPerHa', 'builder', 'costsaving0: the ini run''s v_Miti.m per ha of UAA (0 in every unit)'),
+  ('landscape_options_2030', 'max_increase', 'U_ratio', 'capri', 'MaxIncrease'),
+  ('landscape_options_2030', 'relsubs0', 'U_ratio', 'capri', 'relSubs0, relative to costParLin'),
+  ('landscape_options_2030', 'relsubs1', 'U_ratio', 'capri', 'relSubs1, relative to costParLin'),
+  ('landscape_options_2030', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 per ha of UAA'),
+  ('landscape_options_2030', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 per ha of UAA'),
+  ('landscape_options_2030', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit share squared, per ha of UAA'),
+  ('landscape_options_2030', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per unit share, per ha of UAA'),
+  ('landscape_options_2030', 'case', NULL, 'open', 'the calibration case of landscape.gms l. 386-465 (a category, no unit)'),
+  ('landscape_options_2030', 'no3lea', 'U_ratio', 'capri', 'othImpact no3lea: the reduction of LEACHN_''s second factor per unit share'),
+  ('landscape_options_2030', 'no3run', 'U_ratio', 'capri', 'othImpact no3run: the reduction of the runoff factors (RUNSURFN_, APPLN_, RUNTOTNETF_) per unit share'),
+  ('landscape_options_2030', 'co2ero', 'U_ratio', 'capri', 'othImpact CO2ERO: the reduction of the erosion per unit share'),
+  ('landscape_options_2030', 'co2seq_t_ha', 'U_TonCO2PerHa', 'capri', 'othImpact CO2SEQ: the soil carbon gained per ha of UAA, unit share and year (negative)'),
+  ('landscape_options_2030', 'noc_ini_share', 'U_ratio', 'capri', 'noc''s IniShare: 1 - the features'' initial shares before the 13% cap (landscape.gms l. 187)'),
+  ('landscape_options_2030', 'woody_pct', 'U_percent', 'capri', 'p_featCharShares(ru, woody) as the initial shares take it'),
+  ('landscape_options_2030', 'grassy_pct', 'U_percent', 'capri', 'p_featCharShares(ru, grassy) as the initial shares take it'),
+  ('landscape_options_2030', 'wet_pct', 'U_percent', 'capri', 'p_featCharShares(ru, wet)');
 
--- file: capri_data/2017/abatement/mitigation/landscape_buffer_maxshare.csv
-CREATE TABLE landscape_buffer_maxshare (
+-- file: capri_data/2017/abatement/mitigation/landscape_options_2017.csv
+CREATE TABLE landscape_options_2017 (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    buff INTEGER NOT NULL CHECK (buff IN (0, 1)),
+    technology VARCHAR NOT NULL CHECK (technology IN ('flowStrip', 'hedge', 'fieldMarg', 'smallWet', 'othWood', 'othGras')),
+    ini_share DOUBLE NOT NULL CHECK (ini_share BETWEEN 0 AND 1),
+    max_share DOUBLE NOT NULL CHECK (max_share >= ini_share AND max_share <= 1),
+    cost_lin_eur_ha DOUBLE NOT NULL CHECK (cost_lin_eur_ha > 0),
+    costsaving0_eur_ha DOUBLE NOT NULL,
+    max_increase DOUBLE NOT NULL CHECK (max_increase > 0 AND max_increase <= 1),
+    relsubs0 DOUBLE NOT NULL,
+    relsubs1 DOUBLE NOT NULL,
+    subs0 DOUBLE NOT NULL,
+    subs1 DOUBLE NOT NULL,
+    pmp_sqr DOUBLE NOT NULL CHECK (pmp_sqr >= 0),
+    pmp_lin DOUBLE NOT NULL,
+    "case" INTEGER NOT NULL CHECK ("case" IN (0, 1, 2, 3, 4)),
+    no3lea DOUBLE NOT NULL CHECK (no3lea >= 0),
+    no3run DOUBLE NOT NULL CHECK (no3run >= 0),
+    co2ero DOUBLE NOT NULL CHECK (co2ero >= 0),
+    co2seq_t_ha DOUBLE NOT NULL CHECK (co2seq_t_ha <= 0),
+    noc_ini_share DOUBLE NOT NULL CHECK (noc_ini_share > 0 AND noc_ini_share <= 1),
+    woody_pct DOUBLE NOT NULL CHECK (woody_pct >= 0),
+    grassy_pct DOUBLE NOT NULL CHECK (grassy_pct >= 0),
+    wet_pct DOUBLE NOT NULL CHECK (wet_pct >= 0),
+    PRIMARY KEY (region, buff, technology)
+);
+COMMENT ON TABLE landscape_options_2017 IS 'CAPRI''s landscape features for biodiversity v_Miti(cropMiti, mitiTechBiod, BioDiv) per regional unit (envind/landscape.gms; premCapMitTech off, ghgTechCali off), for both cases of %ghgTechBuff% (buff): the initial shares from the LUCAS shares of woody, grassy and wet features (CAPRI''s table, the NUTS 2 data; net of the buffer strips'' initial area with them on), capped at 13% for the features with a runoff or leaching effect, MaxShare 6% or the initial share, the effects per unit share (leaching, runoff, erosion, soil carbon; scaled by the strips'' effects with them on), CAPRI''s place-holder cost, the calibrated cost curve, costsaving0 from CAPRI''s ini run (0); tools/build/build_landscape_options.py, checked by tools/check/check_landscape.py The base year''s (2017): CAPREG''s 2017 levels and grassland N, the buffer strips'', tillage options'' and biochar''s 2017 tables, costsaving0 0 as at 2030 (KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('landscape_options_2017', 'buff', NULL, 'open', 'CAPRI''s %ghgTechBuff% of the row (0 or 1; a switch, no unit)'),
+  ('landscape_options_2017', 'ini_share', 'U_ratio', 'capri', 'IniShare: the feature''s share of the UAA'),
+  ('landscape_options_2017', 'max_share', 'U_ratio', 'capri', 'MaxShare: max(0.06, IniShare) (landscape.gms l. 180-183)'),
+  ('landscape_options_2017', 'cost_lin_eur_ha', 'U_EuPerHa', 'capri', 'costParLin per ha of UAA and unit share (CAPRI''s place holder), the base year''s money'),
+  ('landscape_options_2017', 'costsaving0_eur_ha', 'U_EuPerHa', 'builder', 'costsaving0: the ini run''s v_Miti.m per ha of UAA (0 in every unit)'),
+  ('landscape_options_2017', 'max_increase', 'U_ratio', 'capri', 'MaxIncrease'),
+  ('landscape_options_2017', 'relsubs0', 'U_ratio', 'capri', 'relSubs0, relative to costParLin'),
+  ('landscape_options_2017', 'relsubs1', 'U_ratio', 'capri', 'relSubs1, relative to costParLin'),
+  ('landscape_options_2017', 'subs0', 'U_EuPerHa', 'builder', 'Subs0 per ha of UAA'),
+  ('landscape_options_2017', 'subs1', 'U_EuPerHa', 'builder', 'Subs1 per ha of UAA'),
+  ('landscape_options_2017', 'pmp_sqr', 'U_EuPerHa', 'builder', 'pmpParSqr per unit share squared, per ha of UAA'),
+  ('landscape_options_2017', 'pmp_lin', 'U_EuPerHa', 'builder', 'pmpParLin per unit share, per ha of UAA'),
+  ('landscape_options_2017', 'case', NULL, 'open', 'the calibration case of landscape.gms l. 386-465 (a category, no unit)'),
+  ('landscape_options_2017', 'no3lea', 'U_ratio', 'capri', 'othImpact no3lea: the reduction of LEACHN_''s second factor per unit share'),
+  ('landscape_options_2017', 'no3run', 'U_ratio', 'capri', 'othImpact no3run: the reduction of the runoff factors (RUNSURFN_, APPLN_, RUNTOTNETF_) per unit share'),
+  ('landscape_options_2017', 'co2ero', 'U_ratio', 'capri', 'othImpact CO2ERO: the reduction of the erosion per unit share'),
+  ('landscape_options_2017', 'co2seq_t_ha', 'U_TonCO2PerHa', 'capri', 'othImpact CO2SEQ: the soil carbon gained per ha of UAA, unit share and year (negative)'),
+  ('landscape_options_2017', 'noc_ini_share', 'U_ratio', 'capri', 'noc''s IniShare: 1 - the features'' initial shares before the 13% cap (landscape.gms l. 187)'),
+  ('landscape_options_2017', 'woody_pct', 'U_percent', 'capri', 'p_featCharShares(ru, woody) as the initial shares take it'),
+  ('landscape_options_2017', 'grassy_pct', 'U_percent', 'capri', 'p_featCharShares(ru, grassy) as the initial shares take it'),
+  ('landscape_options_2017', 'wet_pct', 'U_percent', 'capri', 'p_featCharShares(ru, wet)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/landscape_buffer_maxshare_2030.csv
+CREATE TABLE landscape_buffer_maxshare_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     biochar INTEGER NOT NULL CHECK (biochar IN (0, 1)),
     technology VARCHAR NOT NULL CHECK (technology IN ('Bufferbel1', 'Buffer1to5', 'Buffer5to10', 'Buffer10to30')),
@@ -422,14 +639,36 @@ CREATE TABLE landscape_buffer_maxshare (
     run_red_max DOUBLE NOT NULL CHECK (run_red_max >= 0),
     PRIMARY KEY (region, biochar, technology, target)
 );
-COMMENT ON TABLE landscape_buffer_maxshare IS 'The buffer strips'' MaxShare with the landscape features on as well (envind/landscape.gms l. 263-301): the options'' cumulative reduction of leaching (p_leachRedMax; with biochar''s effect where %ghgTechBioChar% is 1, column biochar) and of runoff (p_runRedMax) at their maximum shares, and the wider classes'' MaxShare cut where the larger passes 1; tools/build/build_landscape_options.py, checked by tools/check/check_landscape.py';
+COMMENT ON TABLE landscape_buffer_maxshare_2030 IS 'The buffer strips'' MaxShare with the landscape features on as well (envind/landscape.gms l. 263-301): the options'' cumulative reduction of leaching (p_leachRedMax; with biochar''s effect where %ghgTechBioChar% is 1, column biochar) and of runoff (p_runRedMax) at their maximum shares, and the wider classes'' MaxShare cut where the larger passes 1; tools/build/build_landscape_options.py, checked by tools/check/check_landscape.py The 2030 run''s (capri_data/2017/abatement/mitigation/landscape_buffer_maxshare.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('landscape_buffer_maxshare', 'biochar', NULL, 'open', 'CAPRI''s %ghgTechBioChar% of the row (0 or 1; a switch, no unit)'),
-  ('landscape_buffer_maxshare', 'ini_share', 'U_ratio', 'capri', 'the class''s IniShare (buffer_strip_options.csv)'),
-  ('landscape_buffer_maxshare', 'max_share', 'U_ratio', 'capri', 'the class''s MaxShare of bufferStrips.gms'),
-  ('landscape_buffer_maxshare', 'max_share_landscape', 'U_ratio', 'capri', 'the class''s MaxShare after landscape.gms l. 281-301'),
-  ('landscape_buffer_maxshare', 'leach_red_max', 'U_ratio', 'capri', 'p_leachRedMax: the cumulative reduction of leaching at the options'' maximum shares'),
-  ('landscape_buffer_maxshare', 'run_red_max', 'U_ratio', 'capri', 'p_runRedMax: the cumulative reduction of runoff at the options'' maximum shares');
+  ('landscape_buffer_maxshare_2030', 'biochar', NULL, 'open', 'CAPRI''s %ghgTechBioChar% of the row (0 or 1; a switch, no unit)'),
+  ('landscape_buffer_maxshare_2030', 'ini_share', 'U_ratio', 'capri', 'the class''s IniShare (buffer_strip_options.csv)'),
+  ('landscape_buffer_maxshare_2030', 'max_share', 'U_ratio', 'capri', 'the class''s MaxShare of bufferStrips.gms'),
+  ('landscape_buffer_maxshare_2030', 'max_share_landscape', 'U_ratio', 'capri', 'the class''s MaxShare after landscape.gms l. 281-301'),
+  ('landscape_buffer_maxshare_2030', 'leach_red_max', 'U_ratio', 'capri', 'p_leachRedMax: the cumulative reduction of leaching at the options'' maximum shares'),
+  ('landscape_buffer_maxshare_2030', 'run_red_max', 'U_ratio', 'capri', 'p_runRedMax: the cumulative reduction of runoff at the options'' maximum shares');
+
+-- file: capri_data/2017/abatement/mitigation/landscape_buffer_maxshare_2017.csv
+CREATE TABLE landscape_buffer_maxshare_2017 (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    biochar INTEGER NOT NULL CHECK (biochar IN (0, 1)),
+    technology VARCHAR NOT NULL CHECK (technology IN ('Bufferbel1', 'Buffer1to5', 'Buffer5to10', 'Buffer10to30')),
+    target VARCHAR NOT NULL CHECK (target IN ('NO3MAN', 'NO3SYN')),
+    ini_share DOUBLE NOT NULL CHECK (ini_share BETWEEN 0 AND 1),
+    max_share DOUBLE NOT NULL CHECK (max_share >= ini_share AND max_share <= 1),
+    max_share_landscape DOUBLE NOT NULL CHECK (max_share_landscape >= ini_share AND max_share_landscape <= max_share),
+    leach_red_max DOUBLE NOT NULL,
+    run_red_max DOUBLE NOT NULL CHECK (run_red_max >= 0),
+    PRIMARY KEY (region, biochar, technology, target)
+);
+COMMENT ON TABLE landscape_buffer_maxshare_2017 IS 'The buffer strips'' MaxShare with the landscape features on as well (envind/landscape.gms l. 263-301): the options'' cumulative reduction of leaching (p_leachRedMax; with biochar''s effect where %ghgTechBioChar% is 1, column biochar) and of runoff (p_runRedMax) at their maximum shares, and the wider classes'' MaxShare cut where the larger passes 1; tools/build/build_landscape_options.py, checked by tools/check/check_landscape.py The base year''s (2017): the 2017 tables of the options (KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('landscape_buffer_maxshare_2017', 'biochar', NULL, 'open', 'CAPRI''s %ghgTechBioChar% of the row (0 or 1; a switch, no unit)'),
+  ('landscape_buffer_maxshare_2017', 'ini_share', 'U_ratio', 'capri', 'the class''s IniShare (buffer_strip_options.csv)'),
+  ('landscape_buffer_maxshare_2017', 'max_share', 'U_ratio', 'capri', 'the class''s MaxShare of bufferStrips.gms'),
+  ('landscape_buffer_maxshare_2017', 'max_share_landscape', 'U_ratio', 'capri', 'the class''s MaxShare after landscape.gms l. 281-301'),
+  ('landscape_buffer_maxshare_2017', 'leach_red_max', 'U_ratio', 'capri', 'p_leachRedMax: the cumulative reduction of leaching at the options'' maximum shares'),
+  ('landscape_buffer_maxshare_2017', 'run_red_max', 'U_ratio', 'capri', 'p_runRedMax: the cumulative reduction of runoff at the options'' maximum shares');
 
 -- file: capri_data/2017/abatement/mitigation/urea_subst_option.csv
 CREATE TABLE urea_subst_option (

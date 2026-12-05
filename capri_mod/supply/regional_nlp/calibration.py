@@ -344,7 +344,11 @@ class CalibrationBlock:
                     # the option's form has the BioFix N the reference form leaves out: its term in the residue
                     # pool's row (tot - C) / sc at that row's multiplier
                     r_opt += float(lam[_cr[0]]) * (-float(self._catc_ncoef) / float(_cr[1]))
-                if not (at0 and r_opt >= 0):
+                if cs_.get("capri_cal"):
+                    # supply.catc_option_cal "capri" (KNOWN_ISSUES K235): CAPRI's pmpParLin with its ini-run
+                    # costsaving0 as the table holds it (cover_crops.gms l. 732-744), no increment
+                    dabat[("catc",)] = 0.0
+                elif not (at0 and r_opt >= 0):
                     dabat[("catc",)] = -r_opt / cc_["uaa"]
                 if "lin_opt" in cs_ and not (at0 and r_ref >= 0):
                     # the reference form's own term: zero where the rule's multiplier takes the input cost (CAPRI's

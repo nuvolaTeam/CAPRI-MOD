@@ -26,6 +26,11 @@ SIM_YEAR_INPUTS = (
     "abatement/mitigation/lownfeed_effects_members_{SIMY}.csv", "abatement/mitigation/supplement_effects_{SIMY}.csv",
     "abatement/mitigation/supplement_effects_members_{SIMY}.csv", "abatement/mitigation/supplement_fat_{SIMY}.csv",
     "abatement/mitigation/tillage_options_{SIMY}.csv", "abatement/mitigation/winter_cover_option_{SIMY}.csv",
+    # the options of DEP-8 (buffer strips, landscape features, rotational grazing, biochar; off in CAPRI's Green Deal
+    # group) at the year's levels and animals (in the base folder without a year until 5 December 2026, K253)
+    "abatement/mitigation/biochar_option_{SIMY}.csv", "abatement/mitigation/buffer_strip_options_{SIMY}.csv",
+    "abatement/mitigation/landscape_buffer_maxshare_{SIMY}.csv", "abatement/mitigation/landscape_options_{SIMY}.csv",
+    "abatement/mitigation/rotgraz_option_{SIMY}.csv",
     # environment
     "environment/capri_crop_fertned_parts_{SIMY}.csv", "environment/capri_crop_n_coefs_{SIMY}.csv",
     "environment/capri_gnb_components_{SIMY}.csv", "environment/carbon_animals_{SIMY}.csv",
@@ -221,6 +226,11 @@ BASE_RUN_INPUTS = (
     "abatement/mitigation/supplement_effects_members_{SIMY}.csv", "abatement/mitigation/supplement_fat_{SIMY}.csv",
     "abatement/mitigation/tillage_options_{SIMY}.csv", "abatement/mitigation/winter_cover_option_{SIMY}.csv",
     "environment/histosol_{SIMY}.csv",
+    # the options of DEP-8 at CAPREG's 2017 levels and animals, the 2030 ini run's costsaving0 (0: the options are in
+    # no CAPRI calibration run's model)
+    "abatement/mitigation/biochar_option_{SIMY}.csv", "abatement/mitigation/buffer_strip_options_{SIMY}.csv",
+    "abatement/mitigation/landscape_buffer_maxshare_{SIMY}.csv", "abatement/mitigation/landscape_options_{SIMY}.csv",
+    "abatement/mitigation/rotgraz_option_{SIMY}.csv",
 )
 #: columns of the year in files of the base folder that a base-year run reads (the catch-crop share)
 BASE_RUN_COLUMNS = (("supply/cover_crops.csv", "catc_share_{SIMY}"), ("supply/cover_crops.csv", "catc_cost_eur_ha_{SIMY}"))
@@ -235,15 +245,11 @@ BASE_FOLDER_YEAR = 2030
 #: environmental files of CAPRI's 2030 reference), <area>/<name> under the base year's folder. Every run reads them. A
 #: projection to another year stops naming them with its missing inputs (their counterparts of that year come with the
 #: year's other inputs, KB plans/year2040 step Y2: the file then moves to the year's folder, named with the year); a
-#: base-year run takes them and says so in its log (their base-year counterparts, K253 step 3)
-BASE_FOLDER_OF_THE_YEAR = (
-    # abatement/mitigation: the options of DEP-8 (buffer strips, landscape features, rotational grazing, biochar) on
-    # CAPRI's 2030 levels and animals (found 5 December 2026: their builders are outside the pipeline's trace; off in
-    # CAPRI's Green Deal group, the switches ghgTechBuff, ghgTechBiod, ghgTechGraz and ghgTechBioChar 0)
-    "abatement/mitigation/biochar_option.csv", "abatement/mitigation/buffer_strip_options.csv",
-    "abatement/mitigation/landscape_buffer_maxshare.csv", "abatement/mitigation/landscape_options.csv",
-    "abatement/mitigation/rotgraz_option.csv",
-)
+#: base-year run takes them and says so in its log (their base-year counterparts, K253 step 3). None left since 5 December
+#: 2026: the last five, the options of DEP-8 (biochar_option, buffer_strip_options, landscape_buffer_maxshare,
+#: landscape_options, rotgraz_option), moved to the years' folders with their base-year counterparts; the check stays for
+#: a file that would come back
+BASE_FOLDER_OF_THE_YEAR: tuple = ()
 
 
 def missing_base_run_inputs(root=None, base_year=None) -> List[str]:

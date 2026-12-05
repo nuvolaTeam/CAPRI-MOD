@@ -1,5 +1,5 @@
-"""Check of the buffer strips' table (capri_data/2017/abatement/mitigation/buffer_strip_options.csv, tools/build/
-build_buffer_strip_options.py) by a second path: CAPRI's statements of envind/bufferStrips.gms recomputed here with
+"""Check of the buffer strips' 2030 table (capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/
+buffer_strip_options_2030.csv, tools/build/build_buffer_strip_options.py) by a second path: CAPRI's statements of envind/bufferStrips.gms recomputed here with
 pandas from the raw extracts, without capri_mod/supply/equations/buffer_strips.py. It recomputes:
 - p_avMinBuffer (l. 1571-1576, 1586-1591, 1835-1866);
 - the initial shares (l. 1931-1946);
@@ -32,7 +32,7 @@ def main() -> int:
     ap.add_argument("--tol", type=float, default=1e-12)
     a = ap.parse_args()
     raw = ROOT / "capri_data" / "sources" / "raw" / "capri"
-    tab = pd.read_csv(ROOT / "capri_data" / "2017" / "abatement" / "mitigation" / "buffer_strip_options.csv",
+    tab = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation" / "buffer_strip_options_2030.csv",
                       float_precision="round_trip")
     ms = pd.DataFrame([(r.upper(), m.upper()) for m, r in capri_pairs("MS_RU")], columns=["region", "ms"])
     # the minimum widths: own, else national, else the bel12 value

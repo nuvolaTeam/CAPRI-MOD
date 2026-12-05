@@ -157,6 +157,13 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_winter_cover_option", ["--year", "2017"], []),
     ("build_tillage_options", [], [GAMS, SETS]),
     ("build_tillage_options", ["--year", "2017"], [GAMS, SETS]),
+    # the options of DEP-8 (buffer strips, rotational grazing and biochar, landscape features), both years (K253)
+    ("build_buffer_strip_options", [], [GAMS]),
+    ("build_buffer_strip_options", ["--year", "2017"], [GAMS]),
+    ("build_grazing_biochar_options", [], []),
+    ("build_grazing_biochar_options", ["--year", "2017"], []),
+    ("build_landscape_options", [], [GAMS]),
+    ("build_landscape_options", ["--year", "2017"], [GAMS]),
     ("build_urea_subst_option", [], [REFERENCE]),
     ("build_legsh_option", [], [GAMS, SETS, REFERENCE]),
     ("build_legsh_option", ["--year", "2017"], [GAMS, SETS, REFERENCE]),

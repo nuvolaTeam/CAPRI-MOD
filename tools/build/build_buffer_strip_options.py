@@ -29,12 +29,22 @@ Money: CAPRI inflates costParLin, pmpParLin, pmpParSqr, Subs0 and Subs1 to the s
 model's 2017 money divides them by the same deflator (tools/lib/_money.py), so the table holds the statements' base
 values. The years of the soil carbon term: CALYEA(2030) - CALYEA(BAS), 2030 - 2017.
 
-Output: capri_data/2017/abatement/mitigation/buffer_strip_options.csv
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above; 2017, the base year: the levels DATA(ru, UAAR |
+arbAct, LEVL) and the animals' LEVL x MANN at CAPREG's 2017 results (tools/lib/_year_io.option_levels, capreg_y;
+capri_data/2017/abatement/ammonia/capri_mann_days_2017.csv), p_Nemidat's TypeShare of 2017
+(capri_data/2017/environment/manure_n_shares_2017.csv), the soil carbon term over max(20, 2017 - 2017) = 20 years as
+at 2030 (max(20, 13)), the money the same (the statements' base values), and costsaving0 0 as at 2030: the options
+are in no CAPRI calibration run's model (EPS in the 2030 ini run; off in every CAPRI scenario file, so in none of
+the base year either).
+
+Output: buffer_strip_options_<year>.csv in the year's folder (capri_data/baselines/capri_greendeal_ref/1730/abatement/
+mitigation/buffer_strip_options_2030.csv, capri_data/2017/abatement/mitigation/buffer_strip_options_2017.csv;
+capri_data/2017/abatement/mitigation/buffer_strip_options.csv until 5 December 2026)
     region, technology, target, ini_share, max_share, cost_lin_eur_ha, costsaving0_eur_ha, max_increase, relsubs0,
     relsubs1, subs0, subs1, pmp_sqr, pmp_lin, case, cropyld, no3mrun, no3srun, co2ero, co2seq_t_ha, avmin_m,
     meters_per_ha, uaar_kha, arab_kha
 
-    python tools/build/build_buffer_strip_options.py [--check]
+    python tools/build/build_buffer_strip_options.py [--check] [--year 2030 | 2017]
 """
 from __future__ import annotations
 
@@ -65,12 +75,7 @@ EXTRACTS = {"nvz_area": (RECEIVED / "nvz.gdx", "p_nvzArea", ["region", "nvz", "l
             "water_meters_per_ha": (RECEIVED / "waterMetersPerHa.gdx", "p_waterTMeters", ["region", "water", "value"]),
             "soc_data": (RECEIVED / "soc_data.gdx", "p_socData", ["region", "cols", "value"])}
 SAVINGS = ROOT / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_buffer_2030.parquet"
-SIMINI = RAW / "results" / "sim_ini_21730" / "mitigation_options_simini.parquet"
-MANN_DAYS = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv"
-NSHARES = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "manure_n_shares_2030.csv"
-OUT = ROOT / "capri_data" / "2017" / "abatement" / "mitigation" / "buffer_strip_options.csv"
-#: the simulation year of the 2030 options (CALYEA("20%SIM%"))
-SIM_YEAR = 2030
+from _year_io import SIMINI_OPTION_LEVELS as SIMINI, mann_days, option_levels, ypath  # noqa: E402
 
 
 def _extract_gdx():
@@ -106,8 +111,11 @@ def _read(name):
     return read_source(RAW / "dat" / "envind" / f"{name}.parquet", keep_default_na=False)
 
 
-def main(check: bool = False):
-    if not check:
+def main(check: bool = False, year: int = 2030):
+    MANN_DAYS = mann_days(year)
+    NSHARES = ypath("environment/manure_n_shares_{SIMY}.csv", year)
+    OUT = ypath("abatement/mitigation/buffer_strip_options_{SIMY}.csv", year)
+    if not check and int(year) == 2030:              # the extracts: the 2030 runs' and of no year (read at 2017)
         _extract_gdx()
     mb = defaultdict(dict)
     for r, wt, nz, ft, sl, _tech, v in parameter_list(GMS, "p_MinBuffer", 6):
@@ -122,7 +130,7 @@ def main(check: bool = False):
     for x in _read("water_meters_per_ha").itertuples(index=False):
         met[x.region][_cap(x.water, B.WATER_TYPES)] = float(x.value)
     soc = {(x.region, x.cols.lower()): float(x.value) for x in _read("soc_data").itertuples(index=False)}
-    sim = read_source(SIMINI, keep_default_na=False)
+    sim = option_levels(year)
     uaar = {x.region: float(x.value) for x in sim[sim["cols"] == "UAAR"].itertuples(index=False)}
     arb = {c.upper() for c in capri_set("arbAct")}
     lev_c = defaultdict(dict)
@@ -137,11 +145,11 @@ def main(check: bool = False):
     tsh = defaultdict(dict)
     for x in ns.itertuples(index=False):
         tsh[x.region][(x.maact, x.system.lower())] = float(x.value)
-    sav = read_source(SAVINGS)
+    sav = read_source(SAVINGS)            # the 2030 ini run's at both years (EPS: costsaving0 0; the docstring)
     m0_run = {(x.region, x.technology.upper(), x.target.upper()): float(x.marginal) for x in sav.itertuples(index=False)}
     srn2 = {c.upper() for c in capri_set("SRNUTS2")}
     ms_of = {ru.upper(): ms.upper() for ms, ru in capri_pairs("MS_RU")}
-    years = SIM_YEAR - BASE_YEAR
+    years = int(year) - BASE_YEAR
     rows = []
     for ru in sorted(ms_of):
         U = uaar.get(ru, 0.0)
@@ -201,4 +209,6 @@ def _cap(s: str, names) -> str:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
-    main(ap.parse_args().check)
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    _a = ap.parse_args()
+    main(_a.check, _a.year)

@@ -1353,8 +1353,10 @@
      "build_ammonia_cost_curves",
      "build_ammonia_tech_model",
      "build_ammonia_technologies",
+     "build_buffer_strip_options",
      "build_farm_size_noneu",
      "build_fert_side_effects",
+     "build_grazing_biochar_options",
      "build_n_cascade"
     ],
     "checks": [],
@@ -1417,8 +1419,10 @@
      "build_ammonia_cost_curves",
      "build_ammonia_tech_model",
      "build_ammonia_technologies",
+     "build_buffer_strip_options",
      "build_farm_size_noneu",
      "build_genetics_effects",
+     "build_grazing_biochar_options",
      "build_lownfeed_effects",
      "build_n_cascade",
      "build_supplement_effects"
@@ -4494,11 +4498,11 @@
     ]
    }
   },
-  "biochar_option": {
-   "file": "capri_data/2017/abatement/mitigation/biochar_option.csv",
+  "biochar_option_2017": {
+   "file": "capri_data/2017/abatement/mitigation/biochar_option_2017.csv",
    "declared_in": "15_abatement.sql",
    "layout": [],
-   "comment": "CAPRI's biochar v_Miti(uaarMiti, bioChar, co2seq) per regional unit (envind/biochar.gms, ghgTechCali off): MaxShare 1, initial share 0, CAPRI's place-holder cost and the calibrated cost curve (case 3), the effects on N2O, NH3 and leaching times the arable share (of these CAPRI's supply model reads only no3lea), the soil carbon effect; tools/build/build_grazing_biochar_options.py",
+   "comment": "CAPRI's biochar v_Miti(uaarMiti, bioChar, co2seq) per regional unit (envind/biochar.gms, ghgTechCali off): MaxShare 1, initial share 0, CAPRI's place-holder cost and the calibrated cost curve (case 3), the effects on N2O, NH3 and leaching times the arable share (of these CAPRI's supply model reads only no3lea), the soil carbon effect; tools/build/build_grazing_biochar_options.py The base year's (2017): CAPREG's 2017 levels (KNOWN_ISSUES K253).",
    "columns": [
     {
      "name": "region",
@@ -4757,34 +4761,304 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_grazing_biochar_options (not in the trace yet)",
-    "sources": null
+    "builder": "build_grazing_biochar_options:year_2017",
+    "sources": "$EXPORTS/gd_full.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $EXPORTS/scen.zip; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/bufferStrips.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt; $SOURCES/received/2026-11-28_dep8/costsavings_ini_21730_jul15.gdx; $SOURCES/received/2026-11-28_dep8/nvz.gdx; $SOURCES/received/2026-11-28_dep8/soc_data.gdx; $SOURCES/received/2026-11-28_dep8/waterMetersPerHa.gdx"
    },
    "notes": [],
    "read_by": {
-    "model": [
-     "capri_mod/data/sim_year_inputs.py",
-     "capri_mod/environmental/carbon_report.py",
-     "capri_mod/environmental/nitrogen.py",
-     "capri_mod/income/income_module.py",
-     "capri_mod/supply/abatement.py"
+    "model": [],
+    "builders": [
+     "build_landscape_options"
     ],
-    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "biochar_option_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/biochar_option_2030.csv",
+   "declared_in": "15_abatement.sql",
+   "layout": [],
+   "comment": "CAPRI's biochar v_Miti(uaarMiti, bioChar, co2seq) per regional unit (envind/biochar.gms, ghgTechCali off): MaxShare 1, initial share 0, CAPRI's place-holder cost and the calibrated cost curve (case 3), the effects on N2O, NH3 and leaching times the arable share (of these CAPRI's supply model reads only no3lea), the soil carbon effect; tools/build/build_grazing_biochar_options.py The 2030 run's (capri_data/2017/abatement/mitigation/biochar_option.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "max_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "ini_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "cost_lin_eur_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "max_increase",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "relsubs0",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "relsubs1",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "subs0",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "subs1",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "pmp_sqr",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "pmp_lin",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "case",
+     "type": "INTEGER",
+     "not_null": true
+    },
+    {
+     "name": "n2osyn",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "n2ocro",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "n2oapp",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "nh3syn",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "nh3app",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "no3lea",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "co2seq_t_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "uaar_kha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "arab_kha",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "region"
+     ],
+     "references": "regional_units",
+     "ref_columns": [
+      "region"
+     ]
+    }
+   ],
+   "checks": [
+    "((max_share >= 0) AND (max_share <= 1))",
+    "((ini_share >= 0) AND (ini_share <= max_share))",
+    "(cost_lin_eur_ha > 0)",
+    "((max_increase > 0) AND (max_increase <= 1))",
+    "(pmp_sqr >= 0)",
+    "(\"case\" IN (0, 1, 2, 3, 4))",
+    "(co2seq_t_ha <= 0)",
+    "(uaar_kha > 0)",
+    "(arab_kha >= 0)"
+   ],
+   "units": [
+    {
+     "item": "arab_kha",
+     "unit": "U_1000ha",
+     "status": "builder",
+     "basis": "DATA(ru, ARAB, LEVL, Y) as policy/define_greening_limits.gms l. 105 sets it: the levels of arbAct"
+    },
+    {
+     "item": "case",
+     "unit": null,
+     "status": "open",
+     "basis": "the calibration case (a category, no unit)"
+    },
+    {
+     "item": "co2seq_t_ha",
+     "unit": "U_TonCO2PerHa",
+     "status": "capri",
+     "basis": "othImpact CO2SEQ: the soil carbon gained per ha, unit share and year (negative)"
+    },
+    {
+     "item": "cost_lin_eur_ha",
+     "unit": "U_EuPerHa",
+     "status": "capri",
+     "basis": "costParLin per ha of the crops other than grassland (CAPRIs place holder), the base years money"
+    },
+    {
+     "item": "ini_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "IniShare, share of the crops other than grassland"
+    },
+    {
+     "item": "max_increase",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "MaxIncrease"
+    },
+    {
+     "item": "max_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "MaxShare, share of the crops other than grassland"
+    },
+    {
+     "item": "n2oapp",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact n2oapp: the relative change per unit share (x the arable share)"
+    },
+    {
+     "item": "n2ocro",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact n2ocro: the relative change per unit share (x the arable share)"
+    },
+    {
+     "item": "n2osyn",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact n2osyn: the relative change per unit share (x the arable share)"
+    },
+    {
+     "item": "nh3app",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact nh3app: the relative change per unit share (x the arable share)"
+    },
+    {
+     "item": "nh3syn",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact nh3syn: the relative change per unit share (x the arable share)"
+    },
+    {
+     "item": "no3lea",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact no3lea: the relative change per unit share (x the arable share)"
+    },
+    {
+     "item": "pmp_lin",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "pmpParLin per unit share, per ha of the crops other than grassland"
+    },
+    {
+     "item": "pmp_sqr",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "pmpParSqr per unit share squared, per ha of the crops other than grassland"
+    },
+    {
+     "item": "relsubs0",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "relSubs0, relative to costParLin"
+    },
+    {
+     "item": "relsubs1",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "relSubs1, relative to costParLin"
+    },
+    {
+     "item": "subs0",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "Subs0 per ha of the crops other than grassland"
+    },
+    {
+     "item": "subs1",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "Subs1 per ha of the crops other than grassland"
+    },
+    {
+     "item": "uaar_kha",
+     "unit": "U_1000ha",
+     "status": "capri",
+     "basis": "DATA(ru, UAAR, LEVL, Y) of sim_ini_21730"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_grazing_biochar_options:",
+    "sources": "$EXPORTS/gd_full.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $EXPORTS/scen.zip; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/bufferStrips.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt; $SOURCES/received/2026-11-28_dep8/costsavings_ini_21730_jul15.gdx; $SOURCES/received/2026-11-28_dep8/nvz.gdx; $SOURCES/received/2026-11-28_dep8/soc_data.gdx; $SOURCES/received/2026-11-28_dep8/waterMetersPerHa.gdx"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [
+     "build_landscape_options"
+    ],
     "checks": [
-     "tools/check/check_landscape.py",
-     "tools/check/make_provenance.py"
+     "tools/check/check_landscape.py"
     ],
     "tests": [
-     "capri_mod/tests/test_buffer_strips.py",
-     "capri_mod/tests/test_co2seq_option.py"
+     "capri_mod/tests/test_buffer_strips.py"
     ]
    }
   },
-  "buffer_strip_options": {
-   "file": "capri_data/2017/abatement/mitigation/buffer_strip_options.csv",
+  "buffer_strip_options_2017": {
+   "file": "capri_data/2017/abatement/mitigation/buffer_strip_options_2017.csv",
    "declared_in": "15_abatement.sql",
    "layout": [],
-   "comment": "CAPRI's buffer strips along water courses v_Miti(cropMiti, Buffer*, NO3MAN|NO3SYN) per regional unit (envind/bufferStrips.gms, the CAP after 2023 reference's settings: premCapMitTech off, envConst on with NDtech off, endoLeach on): the four width classes' initial shares from the national minimum widths (p_avMinBuffer), costParLin, costsaving0 from CAPRI's ini run (EPS: 0), the calibrated cost curve, and the effects per unit share (runoff, erosion, the crop area taken, soil carbon); tools/build/build_buffer_strip_options.py, checked by tools/check/check_buffer_strips.py",
+   "comment": "CAPRI's buffer strips along water courses v_Miti(cropMiti, Buffer*, NO3MAN|NO3SYN) per regional unit (envind/bufferStrips.gms, the CAP after 2023 reference's settings: premCapMitTech off, envConst on with NDtech off, endoLeach on): the four width classes' initial shares from the national minimum widths (p_avMinBuffer), costParLin, costsaving0 from CAPRI's ini run (EPS: 0), the calibrated cost curve, and the effects per unit share (runoff, erosion, the crop area taken, soil carbon); tools/build/build_buffer_strip_options.py, checked by tools/check/check_buffer_strips.py The base year's (2017): CAPREG's 2017 levels and animals, p_Nemidat's 2017 TypeShare, costsaving0 0 as at 2030 (the options in no CAPRI calibration run's model; KNOWN_ISSUES K253).",
    "columns": [
     {
      "name": "region",
@@ -5074,23 +5348,325 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_buffer_strip_options (not in the trace yet)",
-    "sources": null
+    "builder": "build_buffer_strip_options:year_2017",
+    "sources": "$EXPORTS/gd_full.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $EXPORTS/scen.zip; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/bufferStrips.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt; $SOURCES/received/2026-11-28_dep8/costsavings_ini_21730_jul15.gdx; $SOURCES/received/2026-11-28_dep8/nvz.gdx; $SOURCES/received/2026-11-28_dep8/soc_data.gdx; $SOURCES/received/2026-11-28_dep8/waterMetersPerHa.gdx"
    },
    "notes": [],
    "read_by": {
-    "model": [
-     "capri_mod/data/sim_year_inputs.py",
-     "capri_mod/environmental/carbon_report.py",
-     "capri_mod/environmental/nitrogen.py",
-     "capri_mod/income/income_module.py",
-     "capri_mod/supply/abatement.py"
+    "model": [],
+    "builders": [
+     "build_landscape_options"
     ],
-    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "buffer_strip_options_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/buffer_strip_options_2030.csv",
+   "declared_in": "15_abatement.sql",
+   "layout": [],
+   "comment": "CAPRI's buffer strips along water courses v_Miti(cropMiti, Buffer*, NO3MAN|NO3SYN) per regional unit (envind/bufferStrips.gms, the CAP after 2023 reference's settings: premCapMitTech off, envConst on with NDtech off, endoLeach on): the four width classes' initial shares from the national minimum widths (p_avMinBuffer), costParLin, costsaving0 from CAPRI's ini run (EPS: 0), the calibrated cost curve, and the effects per unit share (runoff, erosion, the crop area taken, soil carbon); tools/build/build_buffer_strip_options.py, checked by tools/check/check_buffer_strips.py The 2030 run's (capri_data/2017/abatement/mitigation/buffer_strip_options.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "technology",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "target",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "ini_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "max_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "cost_lin_eur_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "costsaving0_eur_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "max_increase",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "relsubs0",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "relsubs1",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "subs0",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "subs1",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "pmp_sqr",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "pmp_lin",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "case",
+     "type": "INTEGER",
+     "not_null": true
+    },
+    {
+     "name": "cropyld",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "no3mrun",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "no3srun",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "co2ero",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "co2seq_t_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "avmin_m",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "meters_per_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "uaar_kha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "arab_kha",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "technology",
+    "target"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "region"
+     ],
+     "references": "regional_units",
+     "ref_columns": [
+      "region"
+     ]
+    }
+   ],
+   "checks": [
+    "(technology IN ('Bufferbel1', 'Buffer1to5', 'Buffer5to10', 'Buffer10to30'))",
+    "(\"target\" IN ('NO3MAN', 'NO3SYN'))",
+    "(ini_share BETWEEN 0 AND 1)",
+    "((max_share >= ini_share) AND (max_share <= 1))",
+    "(cost_lin_eur_ha >= 0)",
+    "((max_increase > 0) AND (max_increase <= 1))",
+    "(pmp_sqr >= 0)",
+    "(\"case\" IN (0, 1, 2, 3, 4))",
+    "((cropyld >= 0) AND (cropyld < 1))",
+    "(no3mrun BETWEEN 0 AND 1)",
+    "(no3srun BETWEEN 0 AND 1)",
+    "(co2ero BETWEEN 0 AND 1)",
+    "(co2seq_t_ha <= 0)",
+    "(avmin_m >= 0)",
+    "(meters_per_ha >= 0)",
+    "(uaar_kha > 0)",
+    "(arab_kha >= 0)"
+   ],
+   "units": [
+    {
+     "item": "arab_kha",
+     "unit": "U_1000ha",
+     "status": "builder",
+     "basis": "DATA(ru, ARAB, LEVL, Y) as policy/define_greening_limits.gms l. 105 sets it: the levels of arbAct"
+    },
+    {
+     "item": "avmin_m",
+     "unit": "U_m",
+     "status": "capri",
+     "basis": "p_avMinBuffer: the average minimum width for the target (NMIN for NO3SYN, MANN for NO3MAN)"
+    },
+    {
+     "item": "case",
+     "unit": null,
+     "status": "open",
+     "basis": "the calibration case of bufferStrips.gms l. 2139-2218 (a category, no unit)"
+    },
+    {
+     "item": "co2ero",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact CO2ERO: the reduction of the erosion per unit share"
+    },
+    {
+     "item": "co2seq_t_ha",
+     "unit": "U_TonCO2PerHa",
+     "status": "capri",
+     "basis": "othImpact CO2SEQ: the soil carbon gained per ha of UAA, unit share and year (negative)"
+    },
+    {
+     "item": "cost_lin_eur_ha",
+     "unit": "U_EuPerHa",
+     "status": "capri",
+     "basis": "costParLin per ha of UAA and unit share, the base year's money (CAPRI's inflation to 2030 and the model's deflator cancel)"
+    },
+    {
+     "item": "costsaving0_eur_ha",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "costsaving0: the ini run's v_Miti.m per ha of UAA (EPS in every unit: 0)"
+    },
+    {
+     "item": "cropyld",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact cropyld: the share of the crop area the class takes per unit share"
+    },
+    {
+     "item": "ini_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "IniShare: the share of the land with a strip as wide as the class's upper limit"
+    },
+    {
+     "item": "max_increase",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "MaxIncrease"
+    },
+    {
+     "item": "max_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "MaxShare (1, bufferStrips.gms l. 1926)"
+    },
+    {
+     "item": "meters_per_ha",
+     "unit": "U_mPerHa",
+     "status": "capri",
+     "basis": "the metres of water course and stagnant water per ha of UAA (with CAPRI's defaults)"
+    },
+    {
+     "item": "no3mrun",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact no3mrun: the reduction of the manure's surface runoff factor per unit share"
+    },
+    {
+     "item": "no3srun",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact no3srun: the reduction of the mineral N's runoff factor per unit share"
+    },
+    {
+     "item": "pmp_lin",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "pmpParLin per unit share, per ha of UAA"
+    },
+    {
+     "item": "pmp_sqr",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "pmpParSqr per unit share squared, per ha of UAA"
+    },
+    {
+     "item": "relsubs0",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "relSubs0, relative to costParLin"
+    },
+    {
+     "item": "relsubs1",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "relSubs1, relative to costParLin"
+    },
+    {
+     "item": "subs0",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "Subs0 per ha of UAA"
+    },
+    {
+     "item": "subs1",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "Subs1 per ha of UAA"
+    },
+    {
+     "item": "uaar_kha",
+     "unit": "U_1000ha",
+     "status": "capri",
+     "basis": "DATA(ru, UAAR, LEVL, Y) of sim_ini_21730"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_buffer_strip_options:",
+    "sources": "$EXPORTS/gd_full.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $EXPORTS/scen.zip; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/bufferStrips.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt; $SOURCES/received/2026-11-28_dep8/costsavings_ini_21730_jul15.gdx; $SOURCES/received/2026-11-28_dep8/nvz.gdx; $SOURCES/received/2026-11-28_dep8/soc_data.gdx; $SOURCES/received/2026-11-28_dep8/waterMetersPerHa.gdx"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [
+     "build_landscape_options"
+    ],
     "checks": [
      "tools/check/check_buffer_strips.py",
-     "tools/check/check_landscape.py",
-     "tools/check/make_provenance.py"
+     "tools/check/check_landscape.py"
     ],
     "tests": [
      "capri_mod/tests/test_buffer_strips.py"
@@ -5330,7 +5906,11 @@
    "notes": [],
    "read_by": {
     "model": [],
-    "builders": [],
+    "builders": [
+     "build_buffer_strip_options",
+     "build_grazing_biochar_options",
+     "build_landscape_options"
+    ],
     "checks": [
      "tools/check/make_provenance.py"
     ],
@@ -5539,6 +6119,7 @@
      "build_ammonia_herd_inputs",
      "build_ammonia_tech_model",
      "build_ammonia_technologies",
+     "build_buffer_strip_options",
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
@@ -5565,8 +6146,10 @@
      "build_genetics_effects",
      "build_ghg_coefs_2017",
      "build_gl_demand",
+     "build_grazing_biochar_options",
      "build_histosol",
      "build_land_market",
+     "build_landscape_options",
      "build_legsh_option",
      "build_livestock_manure_2030",
      "build_livestock_n_export_coef",
@@ -5935,6 +6518,7 @@
      "build_ammonia_herd_inputs",
      "build_ammonia_tech_model",
      "build_ammonia_technologies",
+     "build_buffer_strip_options",
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_supply_elas_market",
@@ -5951,7 +6535,9 @@
      "build_fert_side_effects",
      "build_genetics_effects",
      "build_gl_demand",
+     "build_grazing_biochar_options",
      "build_histosol",
+     "build_landscape_options",
      "build_legsh_option",
      "build_lownfeed_effects",
      "build_luc_market",
@@ -7159,6 +7745,7 @@
      "build_ammonia_herd_inputs",
      "build_ammonia_tech_model",
      "build_ammonia_technologies",
+     "build_buffer_strip_options",
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
@@ -7185,8 +7772,10 @@
      "build_genetics_effects",
      "build_ghg_coefs_2017",
      "build_gl_demand",
+     "build_grazing_biochar_options",
      "build_histosol",
      "build_land_market",
+     "build_landscape_options",
      "build_legsh_option",
      "build_livestock_manure_2030",
      "build_livestock_n_export_coef",
@@ -8106,7 +8695,11 @@
    "notes": [],
    "read_by": {
     "model": [],
-    "builders": [],
+    "builders": [
+     "build_buffer_strip_options",
+     "build_grazing_biochar_options",
+     "build_landscape_options"
+    ],
     "checks": [
      "tools/check/make_provenance.py"
     ],
@@ -9155,7 +9748,10 @@
    "notes": [],
    "read_by": {
     "model": [],
-    "builders": [],
+    "builders": [
+     "build_buffer_strip_options",
+     "build_grazing_biochar_options"
+    ],
     "checks": [],
     "tests": []
    }
@@ -10104,6 +10700,9 @@
    "read_by": {
     "model": [],
     "builders": [
+     "build_buffer_strip_options",
+     "build_grazing_biochar_options",
+     "build_landscape_options",
      "build_supplement_effects"
     ],
     "checks": [],
@@ -11395,6 +11994,7 @@
      "build_ammonia_herd_inputs",
      "build_ammonia_tech_model",
      "build_ammonia_technologies",
+     "build_buffer_strip_options",
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_supply_elas_market",
@@ -11411,7 +12011,9 @@
      "build_fert_side_effects",
      "build_genetics_effects",
      "build_gl_demand",
+     "build_grazing_biochar_options",
      "build_histosol",
+     "build_landscape_options",
      "build_legsh_option",
      "build_lownfeed_effects",
      "build_luc_market",
@@ -11490,6 +12092,7 @@
      "build_ammonia_herd_inputs",
      "build_ammonia_tech_model",
      "build_ammonia_technologies",
+     "build_buffer_strip_options",
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
@@ -11516,8 +12119,10 @@
      "build_genetics_effects",
      "build_ghg_coefs_2017",
      "build_gl_demand",
+     "build_grazing_biochar_options",
      "build_histosol",
      "build_land_market",
+     "build_landscape_options",
      "build_legsh_option",
      "build_livestock_manure_2030",
      "build_livestock_n_export_coef",
@@ -12605,6 +13210,7 @@
      "build_ammonia_technologies",
      "build_bilateral_market",
      "build_biofuel_market",
+     "build_buffer_strip_options",
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
@@ -12632,8 +13238,10 @@
      "build_genetics_effects",
      "build_ghg_coefs_2017",
      "build_gl_demand",
+     "build_grazing_biochar_options",
      "build_histosol",
      "build_land_market",
+     "build_landscape_options",
      "build_legsh_option",
      "build_livestock_manure_2030",
      "build_livestock_n_export_coef",
@@ -12923,6 +13531,7 @@
      "build_ammonia_tech_model",
      "build_ammonia_technologies",
      "build_bilateral_market",
+     "build_buffer_strip_options",
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
@@ -12949,8 +13558,10 @@
      "build_genetics_effects",
      "build_ghg_coefs_2017",
      "build_gl_demand",
+     "build_grazing_biochar_options",
      "build_histosol",
      "build_land_market",
+     "build_landscape_options",
      "build_legsh_option",
      "build_livestock_manure_2030",
      "build_livestock_n_export_coef",
@@ -13273,7 +13884,9 @@
    "notes": [],
    "read_by": {
     "model": [],
-    "builders": [],
+    "builders": [
+     "build_grazing_biochar_options"
+    ],
     "checks": [
      "tools/check/make_provenance.py"
     ],
@@ -13724,6 +14337,7 @@
      "capri_mod/policy/bps.py"
     ],
     "builders": [
+     "build_buffer_strip_options",
      "build_cap_ceilings_2030"
     ],
     "checks": [
@@ -33273,7 +33887,10 @@
    "notes": [],
    "read_by": {
     "model": [],
-    "builders": [],
+    "builders": [
+     "build_buffer_strip_options",
+     "build_grazing_biochar_options"
+    ],
     "checks": [
      "tools/check/check_buffer_strips.py",
      "tools/check/make_provenance.py"
@@ -33339,7 +33956,10 @@
    "notes": [],
    "read_by": {
     "model": [],
-    "builders": [],
+    "builders": [
+     "build_buffer_strip_options",
+     "build_grazing_biochar_options"
+    ],
     "checks": [
      "tools/check/make_provenance.py"
     ],
@@ -35783,7 +36403,8 @@
      "tools/check/make_provenance.py"
     ],
     "tests": [
-     "capri_mod/tests/test_calc_cbalance.py"
+     "capri_mod/tests/test_calc_cbalance.py",
+     "capri_mod/tests/test_catc_option_cal.py"
     ]
    }
   },
@@ -40134,11 +40755,11 @@
     ]
    }
   },
-  "landscape_buffer_maxshare": {
-   "file": "capri_data/2017/abatement/mitigation/landscape_buffer_maxshare.csv",
+  "landscape_buffer_maxshare_2017": {
+   "file": "capri_data/2017/abatement/mitigation/landscape_buffer_maxshare_2017.csv",
    "declared_in": "15_abatement.sql",
    "layout": [],
-   "comment": "The buffer strips' MaxShare with the landscape features on as well (envind/landscape.gms l. 263-301): the options' cumulative reduction of leaching (p_leachRedMax; with biochar's effect where %ghgTechBioChar% is 1, column biochar) and of runoff (p_runRedMax) at their maximum shares, and the wider classes' MaxShare cut where the larger passes 1; tools/build/build_landscape_options.py, checked by tools/check/check_landscape.py",
+   "comment": "The buffer strips' MaxShare with the landscape features on as well (envind/landscape.gms l. 263-301): the options' cumulative reduction of leaching (p_leachRedMax; with biochar's effect where %ghgTechBioChar% is 1, column biochar) and of runoff (p_runRedMax) at their maximum shares, and the wider classes' MaxShare cut where the larger passes 1; tools/build/build_landscape_options.py, checked by tools/check/check_landscape.py The base year's (2017): the 2017 tables of the options (KNOWN_ISSUES K253).",
    "columns": [
     {
      "name": "region",
@@ -40254,30 +40875,157 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_landscape_options (not in the trace yet)",
-    "sources": null
+    "builder": "build_landscape_options:year_2017",
+    "sources": "$EXPORTS/gd_full.zip; $EXPORTS/res_2_1730greendeal_refdefaulta.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $EXPORTS/scen.zip; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/sets/simini_21730/map_TillReg.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/capri_export/DATA2_<CC>.txt; $SOURCES/costsavings/costsavings_ini_21730_jul15.csv; $SOURCES/costsavings/costsavings_max_21730_jul15.csv; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/bufferStrips.gms; $SOURCES/gams/envind/landscape.gms; $SOURCES/gams/envind/tillage.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt; $SOURCES/received/2026-11-28_dep8/costsavings_ini_21730_jul15.gdx; $SOURCES/received/2026-11-28_dep8/landscape_nuts2.gdx; $SOURCES/received/2026-11-28_dep8/nvz.gdx; $SOURCES/received/2026-11-28_dep8/soc_data.gdx; $SOURCES/received/2026-11-28_dep8/waterMetersPerHa.gdx"
    },
    "notes": [],
    "read_by": {
-    "model": [
-     "capri_mod/data/sim_year_inputs.py",
-     "capri_mod/supply/abatement.py"
-    ],
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "landscape_buffer_maxshare_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/landscape_buffer_maxshare_2030.csv",
+   "declared_in": "15_abatement.sql",
+   "layout": [],
+   "comment": "The buffer strips' MaxShare with the landscape features on as well (envind/landscape.gms l. 263-301): the options' cumulative reduction of leaching (p_leachRedMax; with biochar's effect where %ghgTechBioChar% is 1, column biochar) and of runoff (p_runRedMax) at their maximum shares, and the wider classes' MaxShare cut where the larger passes 1; tools/build/build_landscape_options.py, checked by tools/check/check_landscape.py The 2030 run's (capri_data/2017/abatement/mitigation/landscape_buffer_maxshare.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "biochar",
+     "type": "INTEGER",
+     "not_null": true
+    },
+    {
+     "name": "technology",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "target",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "ini_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "max_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "max_share_landscape",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "leach_red_max",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "run_red_max",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "biochar",
+    "technology",
+    "target"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "region"
+     ],
+     "references": "regional_units",
+     "ref_columns": [
+      "region"
+     ]
+    }
+   ],
+   "checks": [
+    "(biochar IN (0, 1))",
+    "(technology IN ('Bufferbel1', 'Buffer1to5', 'Buffer5to10', 'Buffer10to30'))",
+    "(\"target\" IN ('NO3MAN', 'NO3SYN'))",
+    "(ini_share BETWEEN 0 AND 1)",
+    "((max_share >= ini_share) AND (max_share <= 1))",
+    "((max_share_landscape >= ini_share) AND (max_share_landscape <= max_share))",
+    "(run_red_max >= 0)"
+   ],
+   "units": [
+    {
+     "item": "biochar",
+     "unit": null,
+     "status": "open",
+     "basis": "CAPRI's %ghgTechBioChar% of the row (0 or 1; a switch, no unit)"
+    },
+    {
+     "item": "ini_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "the class's IniShare (buffer_strip_options.csv)"
+    },
+    {
+     "item": "leach_red_max",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "p_leachRedMax: the cumulative reduction of leaching at the options' maximum shares"
+    },
+    {
+     "item": "max_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "the class's MaxShare of bufferStrips.gms"
+    },
+    {
+     "item": "max_share_landscape",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "the class's MaxShare after landscape.gms l. 281-301"
+    },
+    {
+     "item": "run_red_max",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "p_runRedMax: the cumulative reduction of runoff at the options' maximum shares"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_landscape_options:",
+    "sources": "$EXPORTS/gd_full.zip; $EXPORTS/res_2_1730greendeal_refdefaulta.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $EXPORTS/scen.zip; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/sets/simini_21730/map_TillReg.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/capri_export/DATA2_<CC>.txt; $SOURCES/costsavings/costsavings_ini_21730_jul15.csv; $SOURCES/costsavings/costsavings_max_21730_jul15.csv; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/bufferStrips.gms; $SOURCES/gams/envind/landscape.gms; $SOURCES/gams/envind/tillage.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt; $SOURCES/received/2026-11-28_dep8/costsavings_ini_21730_jul15.gdx; $SOURCES/received/2026-11-28_dep8/landscape_nuts2.gdx; $SOURCES/received/2026-11-28_dep8/nvz.gdx; $SOURCES/received/2026-11-28_dep8/soc_data.gdx; $SOURCES/received/2026-11-28_dep8/waterMetersPerHa.gdx"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
     "builders": [],
     "checks": [
-     "tools/check/check_landscape.py",
-     "tools/check/make_provenance.py"
+     "tools/check/check_landscape.py"
     ],
     "tests": [
      "capri_mod/tests/test_landscape.py"
     ]
    }
   },
-  "landscape_options": {
-   "file": "capri_data/2017/abatement/mitigation/landscape_options.csv",
+  "landscape_options_2017": {
+   "file": "capri_data/2017/abatement/mitigation/landscape_options_2017.csv",
    "declared_in": "15_abatement.sql",
    "layout": [],
-   "comment": "CAPRI's landscape features for biodiversity v_Miti(cropMiti, mitiTechBiod, BioDiv) per regional unit (envind/landscape.gms; premCapMitTech off, ghgTechCali off), for both cases of %ghgTechBuff% (buff): the initial shares from the LUCAS shares of woody, grassy and wet features (CAPRI's table, the NUTS 2 data; net of the buffer strips' initial area with them on), capped at 13% for the features with a runoff or leaching effect, MaxShare 6% or the initial share, the effects per unit share (leaching, runoff, erosion, soil carbon; scaled by the strips' effects with them on), CAPRI's place-holder cost, the calibrated cost curve, costsaving0 from CAPRI's ini run (0); tools/build/build_landscape_options.py, checked by tools/check/check_landscape.py",
+   "comment": "CAPRI's landscape features for biodiversity v_Miti(cropMiti, mitiTechBiod, BioDiv) per regional unit (envind/landscape.gms; premCapMitTech off, ghgTechCali off), for both cases of %ghgTechBuff% (buff): the initial shares from the LUCAS shares of woody, grassy and wet features (CAPRI's table, the NUTS 2 data; net of the buffer strips' initial area with them on), capped at 13% for the features with a runoff or leaching effect, MaxShare 6% or the initial share, the effects per unit share (leaching, runoff, erosion, soil carbon; scaled by the strips' effects with them on), CAPRI's place-holder cost, the calibrated cost curve, costsaving0 from CAPRI's ini run (0); tools/build/build_landscape_options.py, checked by tools/check/check_landscape.py The base year's (2017): CAPREG's 2017 levels and grassland N, the buffer strips', tillage options' and biochar's 2017 tables, costsaving0 0 as at 2030 (KNOWN_ISSUES K253).",
    "columns": [
     {
      "name": "region",
@@ -40561,22 +41309,314 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_landscape_options (not in the trace yet)",
-    "sources": null
+    "builder": "build_landscape_options:year_2017",
+    "sources": "$EXPORTS/gd_full.zip; $EXPORTS/res_2_1730greendeal_refdefaulta.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $EXPORTS/scen.zip; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/sets/simini_21730/map_TillReg.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/capri_export/DATA2_<CC>.txt; $SOURCES/costsavings/costsavings_ini_21730_jul15.csv; $SOURCES/costsavings/costsavings_max_21730_jul15.csv; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/bufferStrips.gms; $SOURCES/gams/envind/landscape.gms; $SOURCES/gams/envind/tillage.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt; $SOURCES/received/2026-11-28_dep8/costsavings_ini_21730_jul15.gdx; $SOURCES/received/2026-11-28_dep8/landscape_nuts2.gdx; $SOURCES/received/2026-11-28_dep8/nvz.gdx; $SOURCES/received/2026-11-28_dep8/soc_data.gdx; $SOURCES/received/2026-11-28_dep8/waterMetersPerHa.gdx"
    },
    "notes": [],
    "read_by": {
-    "model": [
-     "capri_mod/data/sim_year_inputs.py",
-     "capri_mod/environmental/carbon_report.py",
-     "capri_mod/environmental/nitrogen.py",
-     "capri_mod/income/income_module.py",
-     "capri_mod/supply/abatement.py"
-    ],
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "landscape_options_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/landscape_options_2030.csv",
+   "declared_in": "15_abatement.sql",
+   "layout": [],
+   "comment": "CAPRI's landscape features for biodiversity v_Miti(cropMiti, mitiTechBiod, BioDiv) per regional unit (envind/landscape.gms; premCapMitTech off, ghgTechCali off), for both cases of %ghgTechBuff% (buff): the initial shares from the LUCAS shares of woody, grassy and wet features (CAPRI's table, the NUTS 2 data; net of the buffer strips' initial area with them on), capped at 13% for the features with a runoff or leaching effect, MaxShare 6% or the initial share, the effects per unit share (leaching, runoff, erosion, soil carbon; scaled by the strips' effects with them on), CAPRI's place-holder cost, the calibrated cost curve, costsaving0 from CAPRI's ini run (0); tools/build/build_landscape_options.py, checked by tools/check/check_landscape.py The 2030 run's (capri_data/2017/abatement/mitigation/landscape_options.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "buff",
+     "type": "INTEGER",
+     "not_null": true
+    },
+    {
+     "name": "technology",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "ini_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "max_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "cost_lin_eur_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "costsaving0_eur_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "max_increase",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "relsubs0",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "relsubs1",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "subs0",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "subs1",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "pmp_sqr",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "pmp_lin",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "case",
+     "type": "INTEGER",
+     "not_null": true
+    },
+    {
+     "name": "no3lea",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "no3run",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "co2ero",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "co2seq_t_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "noc_ini_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "woody_pct",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "grassy_pct",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "wet_pct",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "buff",
+    "technology"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "region"
+     ],
+     "references": "regional_units",
+     "ref_columns": [
+      "region"
+     ]
+    }
+   ],
+   "checks": [
+    "(buff IN (0, 1))",
+    "(technology IN ('flowStrip', 'hedge', 'fieldMarg', 'smallWet', 'othWood', 'othGras'))",
+    "(ini_share BETWEEN 0 AND 1)",
+    "((max_share >= ini_share) AND (max_share <= 1))",
+    "(cost_lin_eur_ha > 0)",
+    "((max_increase > 0) AND (max_increase <= 1))",
+    "(pmp_sqr >= 0)",
+    "(\"case\" IN (0, 1, 2, 3, 4))",
+    "(no3lea >= 0)",
+    "(no3run >= 0)",
+    "(co2ero >= 0)",
+    "(co2seq_t_ha <= 0)",
+    "((noc_ini_share > 0) AND (noc_ini_share <= 1))",
+    "(woody_pct >= 0)",
+    "(grassy_pct >= 0)",
+    "(wet_pct >= 0)"
+   ],
+   "units": [
+    {
+     "item": "buff",
+     "unit": null,
+     "status": "open",
+     "basis": "CAPRI's %ghgTechBuff% of the row (0 or 1; a switch, no unit)"
+    },
+    {
+     "item": "case",
+     "unit": null,
+     "status": "open",
+     "basis": "the calibration case of landscape.gms l. 386-465 (a category, no unit)"
+    },
+    {
+     "item": "co2ero",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact CO2ERO: the reduction of the erosion per unit share"
+    },
+    {
+     "item": "co2seq_t_ha",
+     "unit": "U_TonCO2PerHa",
+     "status": "capri",
+     "basis": "othImpact CO2SEQ: the soil carbon gained per ha of UAA, unit share and year (negative)"
+    },
+    {
+     "item": "cost_lin_eur_ha",
+     "unit": "U_EuPerHa",
+     "status": "capri",
+     "basis": "costParLin per ha of UAA and unit share (CAPRI's place holder), the base year's money"
+    },
+    {
+     "item": "costsaving0_eur_ha",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "costsaving0: the ini run's v_Miti.m per ha of UAA (0 in every unit)"
+    },
+    {
+     "item": "grassy_pct",
+     "unit": "U_percent",
+     "status": "capri",
+     "basis": "p_featCharShares(ru, grassy) as the initial shares take it"
+    },
+    {
+     "item": "ini_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "IniShare: the feature's share of the UAA"
+    },
+    {
+     "item": "max_increase",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "MaxIncrease"
+    },
+    {
+     "item": "max_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "MaxShare: max(0.06, IniShare) (landscape.gms l. 180-183)"
+    },
+    {
+     "item": "no3lea",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact no3lea: the reduction of LEACHN_'s second factor per unit share"
+    },
+    {
+     "item": "no3run",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "othImpact no3run: the reduction of the runoff factors (RUNSURFN_, APPLN_, RUNTOTNETF_) per unit share"
+    },
+    {
+     "item": "noc_ini_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "noc's IniShare: 1 - the features' initial shares before the 13% cap (landscape.gms l. 187)"
+    },
+    {
+     "item": "pmp_lin",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "pmpParLin per unit share, per ha of UAA"
+    },
+    {
+     "item": "pmp_sqr",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "pmpParSqr per unit share squared, per ha of UAA"
+    },
+    {
+     "item": "relsubs0",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "relSubs0, relative to costParLin"
+    },
+    {
+     "item": "relsubs1",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "relSubs1, relative to costParLin"
+    },
+    {
+     "item": "subs0",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "Subs0 per ha of UAA"
+    },
+    {
+     "item": "subs1",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "Subs1 per ha of UAA"
+    },
+    {
+     "item": "wet_pct",
+     "unit": "U_percent",
+     "status": "capri",
+     "basis": "p_featCharShares(ru, wet)"
+    },
+    {
+     "item": "woody_pct",
+     "unit": "U_percent",
+     "status": "capri",
+     "basis": "p_featCharShares(ru, woody) as the initial shares take it"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_landscape_options:",
+    "sources": "$EXPORTS/gd_full.zip; $EXPORTS/res_2_1730greendeal_refdefaulta.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $EXPORTS/scen.zip; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/sets/simini_21730/map_TillReg.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/capri_export/DATA2_<CC>.txt; $SOURCES/costsavings/costsavings_ini_21730_jul15.csv; $SOURCES/costsavings/costsavings_max_21730_jul15.csv; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/bufferStrips.gms; $SOURCES/gams/envind/landscape.gms; $SOURCES/gams/envind/tillage.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt; $SOURCES/received/2026-11-28_dep8/costsavings_ini_21730_jul15.gdx; $SOURCES/received/2026-11-28_dep8/landscape_nuts2.gdx; $SOURCES/received/2026-11-28_dep8/nvz.gdx; $SOURCES/received/2026-11-28_dep8/soc_data.gdx; $SOURCES/received/2026-11-28_dep8/waterMetersPerHa.gdx"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
     "builders": [],
     "checks": [
-     "tools/check/check_landscape.py",
-     "tools/check/make_provenance.py"
+     "tools/check/check_landscape.py"
     ],
     "tests": [
      "capri_mod/tests/test_landscape.py"
@@ -49425,6 +50465,7 @@
      "build_ammonia_herd_inputs",
      "build_ammonia_tech_model",
      "build_ammonia_technologies",
+     "build_buffer_strip_options",
      "build_cap_ceilings_2030",
      "build_capreg_national_prices",
      "build_capri_base",
@@ -49455,10 +50496,12 @@
      "build_genetics_effects",
      "build_ghg_coefs_2017",
      "build_gl_demand",
+     "build_grazing_biochar_options",
      "build_histosol",
      "build_input_coefs_2030",
      "build_labour_setaside",
      "build_land_market",
+     "build_landscape_options",
      "build_legsh_option",
      "build_livestock_manure_2030",
      "build_livestock_n_export_coef",
@@ -49669,6 +50712,7 @@
      "build_ammonia_herd_inputs",
      "build_ammonia_tech_model",
      "build_ammonia_technologies",
+     "build_buffer_strip_options",
      "build_cap_ceilings_2030",
      "build_capreg_national_prices",
      "build_capri_base",
@@ -49699,8 +50743,10 @@
      "build_genetics_effects",
      "build_ghg_coefs_2017",
      "build_gl_demand",
+     "build_grazing_biochar_options",
      "build_histosol",
      "build_land_market",
+     "build_landscape_options",
      "build_legsh_option",
      "build_livestock_manure_2030",
      "build_livestock_n_export_coef",
@@ -49823,6 +50869,7 @@
      "build_ammonia_herd_inputs",
      "build_ammonia_tech_model",
      "build_ammonia_technologies",
+     "build_buffer_strip_options",
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
@@ -49850,8 +50897,10 @@
      "build_genetics_effects",
      "build_ghg_coefs_2017",
      "build_gl_demand",
+     "build_grazing_biochar_options",
      "build_histosol",
      "build_land_market",
+     "build_landscape_options",
      "build_legsh_option",
      "build_livestock_manure_2030",
      "build_livestock_n_export_coef",
@@ -50032,6 +51081,7 @@
      "build_ammonia_herd_inputs",
      "build_ammonia_tech_model",
      "build_ammonia_technologies",
+     "build_buffer_strip_options",
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
@@ -50058,8 +51108,10 @@
      "build_genetics_effects",
      "build_ghg_coefs_2017",
      "build_gl_demand",
+     "build_grazing_biochar_options",
      "build_histosol",
      "build_land_market",
+     "build_landscape_options",
      "build_legsh_option",
      "build_livestock_manure_2030",
      "build_livestock_n_export_coef",
@@ -50221,6 +51273,7 @@
      "build_ammonia_herd_inputs",
      "build_ammonia_tech_model",
      "build_ammonia_technologies",
+     "build_buffer_strip_options",
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
@@ -50248,8 +51301,10 @@
      "build_genetics_effects",
      "build_ghg_coefs_2017",
      "build_gl_demand",
+     "build_grazing_biochar_options",
      "build_histosol",
      "build_land_market",
+     "build_landscape_options",
      "build_legsh_option",
      "build_livestock_manure_2030",
      "build_livestock_n_export_coef",
@@ -50461,6 +51516,7 @@
      "build_ammonia_herd_inputs",
      "build_ammonia_tech_model",
      "build_ammonia_technologies",
+     "build_buffer_strip_options",
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
@@ -50488,8 +51544,10 @@
      "build_genetics_effects",
      "build_ghg_coefs_2017",
      "build_gl_demand",
+     "build_grazing_biochar_options",
      "build_histosol",
      "build_land_market",
+     "build_landscape_options",
      "build_legsh_option",
      "build_livestock_manure_2030",
      "build_livestock_n_export_coef",
@@ -50595,6 +51653,7 @@
      "build_ammonia_herd_inputs",
      "build_ammonia_tech_model",
      "build_ammonia_technologies",
+     "build_buffer_strip_options",
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
@@ -50621,8 +51680,10 @@
      "build_genetics_effects",
      "build_ghg_coefs_2017",
      "build_gl_demand",
+     "build_grazing_biochar_options",
      "build_histosol",
      "build_land_market",
+     "build_landscape_options",
      "build_legsh_option",
      "build_livestock_manure_2030",
      "build_livestock_n_export_coef",
@@ -59229,6 +60290,7 @@
      "build_ammonia_technologies",
      "build_animal_pmp_capri_2030",
      "build_biofuel_market",
+     "build_buffer_strip_options",
      "build_cap_ceilings_2030",
      "build_capri_base",
      "build_capri_baseline_surplus",
@@ -59266,6 +60328,7 @@
      "build_genetics_effects",
      "build_ghg_coefs_2017",
      "build_gl_demand",
+     "build_grazing_biochar_options",
      "build_histosol",
      "build_input_coefs_2030",
      "build_intensity_q_2030",
@@ -59273,6 +60336,7 @@
      "build_labour_setaside",
      "build_land_market",
      "build_land_rents",
+     "build_landscape_options",
      "build_legsh_option",
      "build_livestock_manure_2030",
      "build_livestock_n_export_coef",
@@ -59490,6 +60554,7 @@
      "build_ammonia_technologies",
      "build_bilateral_market",
      "build_biofuel_market",
+     "build_buffer_strip_options",
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_capri_level_ratio",
@@ -59517,8 +60582,10 @@
      "build_genetics_effects",
      "build_ghg_coefs_2017",
      "build_gl_demand",
+     "build_grazing_biochar_options",
      "build_histosol",
      "build_land_market",
+     "build_landscape_options",
      "build_legsh_option",
      "build_livestock_manure_2030",
      "build_livestock_n_export_coef",
@@ -59569,11 +60636,11 @@
     ]
    }
   },
-  "rotgraz_option": {
-   "file": "capri_data/2017/abatement/mitigation/rotgraz_option.csv",
+  "rotgraz_option_2017": {
+   "file": "capri_data/2017/abatement/mitigation/rotgraz_option_2017.csv",
    "declared_in": "15_abatement.sql",
    "layout": [],
-   "comment": "CAPRI's rotational grazing v_Miti(grasMiti, rotGraz, co2seq) per regional unit (envind/grassMiti.gms, ghgTechCali off): MaxShare from the ruminants' grazing manure, the initial share a third of it, CAPRI's place-holder cost and the calibrated cost curve, the soil carbon effect; tools/build/build_grazing_biochar_options.py",
+   "comment": "CAPRI's rotational grazing v_Miti(grasMiti, rotGraz, co2seq) per regional unit (envind/grassMiti.gms, ghgTechCali off): MaxShare from the ruminants' grazing manure, the initial share a third of it, CAPRI's place-holder cost and the calibrated cost curve, the soil carbon effect; tools/build/build_grazing_biochar_options.py The base year's (2017): CAPREG's 2017 levels and ruminants, p_Nemidat's 2017 TypeShare GRAZ (KNOWN_ISSUES K253).",
    "columns": [
     {
      "name": "region",
@@ -59766,21 +60833,222 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_grazing_biochar_options (not in the trace yet)",
-    "sources": null
+    "builder": "build_grazing_biochar_options:year_2017",
+    "sources": "$EXPORTS/gd_full.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $EXPORTS/scen.zip; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/bufferStrips.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt; $SOURCES/received/2026-11-28_dep8/costsavings_ini_21730_jul15.gdx; $SOURCES/received/2026-11-28_dep8/nvz.gdx; $SOURCES/received/2026-11-28_dep8/soc_data.gdx; $SOURCES/received/2026-11-28_dep8/waterMetersPerHa.gdx"
    },
    "notes": [],
    "read_by": {
-    "model": [
-     "capri_mod/data/sim_year_inputs.py",
-     "capri_mod/environmental/carbon_report.py",
-     "capri_mod/income/income_module.py",
-     "capri_mod/supply/abatement.py"
-    ],
+    "model": [],
     "builders": [],
-    "checks": [
-     "tools/check/make_provenance.py"
-    ],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "rotgraz_option_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/rotgraz_option_2030.csv",
+   "declared_in": "15_abatement.sql",
+   "layout": [],
+   "comment": "CAPRI's rotational grazing v_Miti(grasMiti, rotGraz, co2seq) per regional unit (envind/grassMiti.gms, ghgTechCali off): MaxShare from the ruminants' grazing manure, the initial share a third of it, CAPRI's place-holder cost and the calibrated cost curve, the soil carbon effect; tools/build/build_grazing_biochar_options.py The 2030 run's (capri_data/2017/abatement/mitigation/rotgraz_option.csv until 5 December 2026, KNOWN_ISSUES K253).",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "max_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "ini_share",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "cost_lin_eur_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "max_increase",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "relsubs0",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "relsubs1",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "subs0",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "subs1",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "pmp_sqr",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "pmp_lin",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "case",
+     "type": "INTEGER",
+     "not_null": true
+    },
+    {
+     "name": "co2seq_t_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "man_rum_tot_kg_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "man_rum_graz_kg_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "region"
+     ],
+     "references": "regional_units",
+     "ref_columns": [
+      "region"
+     ]
+    }
+   ],
+   "checks": [
+    "((max_share >= 0) AND (max_share <= 1))",
+    "((ini_share >= 0) AND (ini_share <= max_share))",
+    "(cost_lin_eur_ha > 0)",
+    "((max_increase > 0) AND (max_increase <= 1))",
+    "(pmp_sqr >= 0)",
+    "(\"case\" IN (0, 1, 2, 3, 4))",
+    "(co2seq_t_ha <= 0)",
+    "((man_rum_tot_kg_ha >= 0) AND (man_rum_tot_kg_ha <= 170))",
+    "((man_rum_graz_kg_ha >= 0) AND (man_rum_graz_kg_ha <= 170))"
+   ],
+   "units": [
+    {
+     "item": "case",
+     "unit": null,
+     "status": "open",
+     "basis": "the calibration case (a category, no unit)"
+    },
+    {
+     "item": "co2seq_t_ha",
+     "unit": "U_TonCO2PerHa",
+     "status": "capri",
+     "basis": "othImpact CO2SEQ: the soil carbon gained per ha of grassland, unit share and year (negative)"
+    },
+    {
+     "item": "cost_lin_eur_ha",
+     "unit": "U_EuPerHa",
+     "status": "capri",
+     "basis": "costParLin per ha of the grassland (CAPRIs place holder), the base years money"
+    },
+    {
+     "item": "ini_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "IniShare, share of the grassland"
+    },
+    {
+     "item": "man_rum_graz_kg_ha",
+     "unit": "U_kgperha",
+     "status": "builder",
+     "basis": "p_manRumGraz: the grazing ruminants' manure N per ha, at most 170"
+    },
+    {
+     "item": "man_rum_tot_kg_ha",
+     "unit": "U_kgperha",
+     "status": "builder",
+     "basis": "p_manRumTot: the ruminants' manure N per ha of grassland and other arable fodder, at most 170"
+    },
+    {
+     "item": "max_increase",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "MaxIncrease"
+    },
+    {
+     "item": "max_share",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "MaxShare, share of the grassland"
+    },
+    {
+     "item": "pmp_lin",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "pmpParLin per unit share, per ha of the grassland"
+    },
+    {
+     "item": "pmp_sqr",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "pmpParSqr per unit share squared, per ha of the grassland"
+    },
+    {
+     "item": "relsubs0",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "relSubs0, relative to costParLin"
+    },
+    {
+     "item": "relsubs1",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "relSubs1, relative to costParLin"
+    },
+    {
+     "item": "subs0",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "Subs0 per ha of the grassland"
+    },
+    {
+     "item": "subs1",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "Subs1 per ha of the grassland"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_grazing_biochar_options:",
+    "sources": "$EXPORTS/gd_full.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $EXPORTS/scen.zip; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/bufferStrips.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt; $SOURCES/received/2026-11-28_dep8/costsavings_ini_21730_jul15.gdx; $SOURCES/received/2026-11-28_dep8/nvz.gdx; $SOURCES/received/2026-11-28_dep8/soc_data.gdx; $SOURCES/received/2026-11-28_dep8/waterMetersPerHa.gdx"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
     "tests": [
      "capri_mod/tests/test_buffer_strips.py"
     ]
@@ -60197,6 +61465,7 @@
      "build_ammonia_technologies",
      "build_animal_pmp_capri_2030",
      "build_biofuel_market",
+     "build_buffer_strip_options",
      "build_cap_ceilings_2030",
      "build_capri_base",
      "build_capri_baseline_surplus",
@@ -60232,11 +61501,13 @@
      "build_genetics_effects",
      "build_ghg_coefs_2017",
      "build_gl_demand",
+     "build_grazing_biochar_options",
      "build_histosol",
      "build_intensity_q_2030",
      "build_labour_setaside",
      "build_land_market",
      "build_land_rents",
+     "build_landscape_options",
      "build_legsh_option",
      "build_livestock_manure_2030",
      "build_livestock_n_export_coef",
@@ -60432,6 +61703,7 @@
      "build_ammonia_technologies",
      "build_animal_pmp_capri_2030",
      "build_biofuel_market",
+     "build_buffer_strip_options",
      "build_cap_ceilings_2030",
      "build_capri_base",
      "build_capri_baseline_surplus",
@@ -60468,11 +61740,13 @@
      "build_genetics_effects",
      "build_ghg_coefs_2017",
      "build_gl_demand",
+     "build_grazing_biochar_options",
      "build_histosol",
      "build_intensity_q_2030",
      "build_labour_setaside",
      "build_land_market",
      "build_land_rents",
+     "build_landscape_options",
      "build_legsh_option",
      "build_livestock_manure_2030",
      "build_livestock_n_export_coef",
@@ -60605,10 +61879,13 @@
      "capri_mod/params.py"
     ],
     "builders": [
+     "build_buffer_strip_options",
      "build_cap_ceilings_2030",
      "build_capri_crop_n_coefs",
      "build_captrd_trajectory",
      "build_genetics_effects",
+     "build_grazing_biochar_options",
+     "build_landscape_options",
      "build_legsh_option",
      "build_livestock_manure_2030",
      "build_lownfeed_effects",
@@ -67498,7 +68775,7 @@
    "file": "capri_data/sources/raw/capri/results/capreg/capreg_y_2017.parquet",
    "declared_in": "30_sources.sql",
    "layout": [],
-   "comment": "CAPREG's 2017 results (the raw set's res_17<CC>/DATA2 at Y, CAPRI's base data) that the base year's builders of KNOWN_ISSUES K253 read: the animals' LEVL, MANN, DAYS, COMI, YILD and HERD, every LEVL (the crops, UAAR), the unit values UVAG and the N balance's LEACHI and SURSOI (NITF column), on CAPRI's regional units and member states (tools/lib/_year_io.capreg_y)",
+   "comment": "CAPREG's 2017 results (the raw set's res_17<CC>/DATA2 at Y, CAPRI's base data) that the base year's builders of KNOWN_ISSUES K253 read: the animals' LEVL, MANN, DAYS, COMI, YILD and HERD, every LEVL (the crops, UAAR), the unit values UVAG, the N balance's LEACHI and SURSOI (NITF column) and the grassland's mineral and manure N (GROF's NMIN and NMAN, the landscape features since 5 December 2026), on CAPRI's regional units and member states (tools/lib/_year_io.capreg_y)",
    "columns": [
     {
      "name": "region",
@@ -67534,7 +68811,7 @@
      "item": "value",
      "unit": null,
      "status": "open",
-     "basis": "per item its CAPRI unit: LEVL 1000 ha or 1000 heads, MANN kg N per head, DAYS days, COMI and YILD kg per head, UVAG EUR per t, LEACHI and SURSOI kg N per ha of UAAR"
+     "basis": "per item its CAPRI unit: LEVL 1000 ha or 1000 heads, MANN kg N per head, DAYS days, COMI and YILD kg per head, UVAG EUR per t, LEACHI and SURSOI kg N per ha of UAAR, GROF's NMIN and NMAN as in CAPRI's DATA (equal to the 2030 sim_ini's, grof_n_inputs_simini.parquet)"
     }
    ],
    "provenance": {
@@ -67548,7 +68825,10 @@
     "model": [],
     "builders": [
      "build_ammonia_herd_inputs",
+     "build_buffer_strip_options",
      "build_cover_crops",
+     "build_grazing_biochar_options",
+     "build_landscape_options",
      "build_n_leaching",
      "build_tillage_options",
      "build_winter_cover_option"
@@ -67710,15 +68990,17 @@
     }
    ],
    "provenance": {
-    "nature": "source-extract",
+    "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_buffer_strip_options (not in the trace yet)",
-    "sources": null
+    "builder": "build_buffer_strip_options:",
+    "sources": "$EXPORTS/gd_full.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $EXPORTS/scen.zip; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/bufferStrips.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt; $SOURCES/received/2026-11-28_dep8/costsavings_ini_21730_jul15.gdx; $SOURCES/received/2026-11-28_dep8/nvz.gdx; $SOURCES/received/2026-11-28_dep8/soc_data.gdx; $SOURCES/received/2026-11-28_dep8/waterMetersPerHa.gdx"
    },
    "notes": [],
    "read_by": {
     "model": [],
-    "builders": [],
+    "builders": [
+     "build_buffer_strip_options"
+    ],
     "checks": [],
     "tests": []
    }
@@ -67801,15 +69083,17 @@
     }
    ],
    "provenance": {
-    "nature": "source-extract",
+    "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_landscape_options (not in the trace yet)",
-    "sources": null
+    "builder": "build_landscape_options:",
+    "sources": "$EXPORTS/gd_full.zip; $EXPORTS/res_2_1730greendeal_refdefaulta.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $EXPORTS/scen.zip; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/sets/simini_21730/map_TillReg.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/capri_export/DATA2_<CC>.txt; $SOURCES/costsavings/costsavings_ini_21730_jul15.csv; $SOURCES/costsavings/costsavings_max_21730_jul15.csv; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/bufferStrips.gms; $SOURCES/gams/envind/landscape.gms; $SOURCES/gams/envind/tillage.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt; $SOURCES/received/2026-11-28_dep8/costsavings_ini_21730_jul15.gdx; $SOURCES/received/2026-11-28_dep8/landscape_nuts2.gdx; $SOURCES/received/2026-11-28_dep8/nvz.gdx; $SOURCES/received/2026-11-28_dep8/soc_data.gdx; $SOURCES/received/2026-11-28_dep8/waterMetersPerHa.gdx"
    },
    "notes": [],
    "read_by": {
     "model": [],
-    "builders": [],
+    "builders": [
+     "build_landscape_options"
+    ],
     "checks": [],
     "tests": []
    }
@@ -70952,10 +72236,10 @@
     }
    ],
    "provenance": {
-    "nature": "source-extract",
+    "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_landscape_options (not in the trace yet)",
-    "sources": null
+    "builder": "build_landscape_options:",
+    "sources": "$EXPORTS/gd_full.zip; $EXPORTS/res_2_1730greendeal_refdefaulta.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $EXPORTS/scen.zip; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/sets/simini_21730/map_TillReg.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/capri_export/DATA2_<CC>.txt; $SOURCES/costsavings/costsavings_ini_21730_jul15.csv; $SOURCES/costsavings/costsavings_max_21730_jul15.csv; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/bufferStrips.gms; $SOURCES/gams/envind/landscape.gms; $SOURCES/gams/envind/tillage.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt; $SOURCES/received/2026-11-28_dep8/costsavings_ini_21730_jul15.gdx; $SOURCES/received/2026-11-28_dep8/landscape_nuts2.gdx; $SOURCES/received/2026-11-28_dep8/nvz.gdx; $SOURCES/received/2026-11-28_dep8/soc_data.gdx; $SOURCES/received/2026-11-28_dep8/waterMetersPerHa.gdx"
    },
    "notes": [],
    "read_by": {
@@ -71534,15 +72818,17 @@
     }
    ],
    "provenance": {
-    "nature": "source-extract",
+    "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_landscape_options (not in the trace yet)",
-    "sources": null
+    "builder": "build_landscape_options:",
+    "sources": "$EXPORTS/gd_full.zip; $EXPORTS/res_2_1730greendeal_refdefaulta.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $EXPORTS/scen.zip; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/sets/simini_21730/map_TillReg.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/capri_export/DATA2_<CC>.txt; $SOURCES/costsavings/costsavings_ini_21730_jul15.csv; $SOURCES/costsavings/costsavings_max_21730_jul15.csv; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/bufferStrips.gms; $SOURCES/gams/envind/landscape.gms; $SOURCES/gams/envind/tillage.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt; $SOURCES/received/2026-11-28_dep8/costsavings_ini_21730_jul15.gdx; $SOURCES/received/2026-11-28_dep8/landscape_nuts2.gdx; $SOURCES/received/2026-11-28_dep8/nvz.gdx; $SOURCES/received/2026-11-28_dep8/soc_data.gdx; $SOURCES/received/2026-11-28_dep8/waterMetersPerHa.gdx"
    },
    "notes": [],
    "read_by": {
     "model": [],
-    "builders": [],
+    "builders": [
+     "build_landscape_options"
+    ],
     "checks": [],
     "tests": []
    }
@@ -72290,15 +73576,18 @@
     }
    ],
    "provenance": {
-    "nature": "source-extract",
+    "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_buffer_strip_options (not in the trace yet)",
-    "sources": null
+    "builder": "build_buffer_strip_options:",
+    "sources": "$EXPORTS/gd_full.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $EXPORTS/scen.zip; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/bufferStrips.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt; $SOURCES/received/2026-11-28_dep8/costsavings_ini_21730_jul15.gdx; $SOURCES/received/2026-11-28_dep8/nvz.gdx; $SOURCES/received/2026-11-28_dep8/soc_data.gdx; $SOURCES/received/2026-11-28_dep8/waterMetersPerHa.gdx"
    },
    "notes": [],
    "read_by": {
     "model": [],
-    "builders": [],
+    "builders": [
+     "build_grazing_biochar_options",
+     "build_landscape_options"
+    ],
     "checks": [],
     "tests": []
    }
@@ -73683,15 +74972,17 @@
     }
    ],
    "provenance": {
-    "nature": "source-extract",
+    "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_buffer_strip_options (not in the trace yet)",
-    "sources": null
+    "builder": "build_buffer_strip_options:",
+    "sources": "$EXPORTS/gd_full.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $EXPORTS/scen.zip; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/bufferStrips.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt; $SOURCES/received/2026-11-28_dep8/costsavings_ini_21730_jul15.gdx; $SOURCES/received/2026-11-28_dep8/nvz.gdx; $SOURCES/received/2026-11-28_dep8/soc_data.gdx; $SOURCES/received/2026-11-28_dep8/waterMetersPerHa.gdx"
    },
    "notes": [],
    "read_by": {
     "model": [],
-    "builders": [],
+    "builders": [
+     "build_buffer_strip_options"
+    ],
     "checks": [],
     "tests": []
    }
@@ -73746,15 +75037,17 @@
     }
    ],
    "provenance": {
-    "nature": "source-extract",
+    "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_buffer_strip_options (not in the trace yet)",
-    "sources": null
+    "builder": "build_buffer_strip_options:",
+    "sources": "$EXPORTS/gd_full.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $EXPORTS/scen.zip; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/bufferStrips.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt; $SOURCES/received/2026-11-28_dep8/costsavings_ini_21730_jul15.gdx; $SOURCES/received/2026-11-28_dep8/nvz.gdx; $SOURCES/received/2026-11-28_dep8/soc_data.gdx; $SOURCES/received/2026-11-28_dep8/waterMetersPerHa.gdx"
    },
    "notes": [],
    "read_by": {
     "model": [],
-    "builders": [],
+    "builders": [
+     "build_buffer_strip_options"
+    ],
     "checks": [],
     "tests": []
    }
@@ -75773,15 +77066,19 @@
     }
    ],
    "provenance": {
-    "nature": "source-extract",
+    "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_buffer_strip_options (not in the trace yet)",
-    "sources": null
+    "builder": "build_buffer_strip_options:",
+    "sources": "$EXPORTS/gd_full.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $EXPORTS/scen.zip; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/bufferStrips.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt; $SOURCES/received/2026-11-28_dep8/costsavings_ini_21730_jul15.gdx; $SOURCES/received/2026-11-28_dep8/nvz.gdx; $SOURCES/received/2026-11-28_dep8/soc_data.gdx; $SOURCES/received/2026-11-28_dep8/waterMetersPerHa.gdx"
    },
    "notes": [],
    "read_by": {
     "model": [],
-    "builders": [],
+    "builders": [
+     "build_buffer_strip_options",
+     "build_grazing_biochar_options",
+     "build_landscape_options"
+    ],
     "checks": [],
     "tests": []
    }
@@ -76120,15 +77417,17 @@
     }
    ],
    "provenance": {
-    "nature": "source-extract",
+    "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_buffer_strip_options (not in the trace yet)",
-    "sources": null
+    "builder": "build_buffer_strip_options:",
+    "sources": "$EXPORTS/gd_full.zip; $EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $EXPORTS/scen.zip; $REFERENCE/sets/simini_21730/<CC>.csv; $REFERENCE/sets/simini_21730/AACT_TO_XX.csv; $REFERENCE/sets/simini_21730/CACT_TO_NGRP.csv; $REFERENCE/sets/simini_21730/CFACTOR_ARAB.csv; $REFERENCE/sets/simini_21730/COLS.csv; $REFERENCE/sets/simini_21730/DACT_TO_PACT.csv; $REFERENCE/sets/simini_21730/EPRD_TO_GRP.csv; $REFERENCE/sets/simini_21730/FEDACT_TO_FODDI.csv; $REFERENCE/sets/simini_21730/FEED_TO_O.csv; $REFERENCE/sets/simini_21730/FEED_TRD.csv; $REFERENCE/sets/simini_21730/FODCRP.csv; $REFERENCE/sets/simini_21730/MAACT.csv; $REFERENCE/sets/simini_21730/MCACT.csv; $REFERENCE/sets/simini_21730/MPACT.csv; $REFERENCE/sets/simini_21730/MSAGG.csv; $REFERENCE/sets/simini_21730/Map_RR.csv; $REFERENCE/sets/simini_21730/MitiTechAmm.csv; $REFERENCE/sets/simini_21730/NUTS0.csv; $REFERENCE/sets/simini_21730/NUTS1A.csv; $REFERENCE/sets/simini_21730/OYANI.csv; $REFERENCE/sets/simini_21730/PACT.csv; $REFERENCE/sets/simini_21730/PERM_NGRP.csv; $REFERENCE/sets/simini_21730/PSDPAY_<CC>.csv; $REFERENCE/sets/simini_21730/PSDPAY_cscs.csv; $REFERENCE/sets/simini_21730/PSDPAY_vcs.csv; $REFERENCE/sets/simini_21730/PSG_TO_A.csv; $REFERENCE/sets/simini_21730/RALL.csv; $REFERENCE/sets/simini_21730/REGAGGP.csv; $REFERENCE/sets/simini_21730/REGEU1015.csv; $REFERENCE/sets/simini_21730/RMEU_to_RM.csv; $REFERENCE/sets/simini_21730/RMS.csv; $REFERENCE/sets/simini_21730/RMS_TO_RM.csv; $REFERENCE/sets/simini_21730/RMTP.csv; $REFERENCE/sets/simini_21730/RM_TO_RMTP.csv; $REFERENCE/sets/simini_21730/ROWS.csv; $REFERENCE/sets/simini_21730/R_RAGG.csv; $REFERENCE/sets/simini_21730/SRNUTS1.csv; $REFERENCE/sets/simini_21730/SRNUTS2.csv; $REFERENCE/sets/simini_21730/SRNUTS2_EXT.csv; $REFERENCE/sets/simini_21730/SplitActs.csv; $REFERENCE/sets/simini_21730/XX1.csv; $REFERENCE/sets/simini_21730/cropDivGrps_mCact.csv; $REFERENCE/sets/simini_21730/landTypesMrk.csv; $REFERENCE/sets/simini_21730/landTypes_to_pact.csv; $REFERENCE/simini/simini_21730/DATA.csv.gz; $REFERENCE/simini/simini_21730/p_pmpCnst.csv.gz; $REFERENCE/simini/simini_21730/p_technFact.csv.gz; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/bufferStrips.gms; $SOURCES/pmp2030/estnlp_results_<CC>.txt; $SOURCES/pmp2030/pmppar_21730<CC>defaulta.txt; $SOURCES/received/2026-11-28_dep8/costsavings_ini_21730_jul15.gdx; $SOURCES/received/2026-11-28_dep8/nvz.gdx; $SOURCES/received/2026-11-28_dep8/soc_data.gdx; $SOURCES/received/2026-11-28_dep8/waterMetersPerHa.gdx"
    },
    "notes": [],
    "read_by": {
     "model": [],
-    "builders": [],
+    "builders": [
+     "build_buffer_strip_options"
+    ],
     "checks": [],
     "tests": []
    }
@@ -87571,7 +88870,9 @@
    "notes": [],
    "read_by": {
     "model": [],
-    "builders": [],
+    "builders": [
+     "build_landscape_options"
+    ],
     "checks": [],
     "tests": []
    }
@@ -87837,7 +89138,9 @@
    "notes": [],
    "read_by": {
     "model": [],
-    "builders": [],
+    "builders": [
+     "build_landscape_options"
+    ],
     "checks": [
      "tools/check/check_calc_cbalance.py",
      "tools/check/check_landscape.py"
@@ -91500,6 +92803,46 @@
      "name": "case",
      "type": "INTEGER",
      "not_null": true
+    },
+    {
+     "name": "ini_share_capri",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "max_share_capri",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "subs0_capri",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "subs1_capri",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "pmp_sqr_capri",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "costsaving0_eur_ha",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "pmp_lin_capri",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "case_capri",
+     "type": "VARCHAR",
+     "not_null": true
     }
    ],
    "primary_key": [
@@ -91532,7 +92875,11 @@
     "((max_share >= ini_share) AND (max_share <= 1))",
     "(cost_lin_eur_ha >= 0)",
     "(pmp_sqr > 0)",
-    "(\"case\" IN (1, 2, 3))"
+    "(\"case\" IN (1, 2, 3))",
+    "(ini_share_capri BETWEEN 0 AND 1)",
+    "((max_share_capri >= ini_share_capri) AND (max_share_capri <= 1))",
+    "(pmp_sqr_capri >= 0)",
+    "(case_capri IN ('1', '2', '3', 'none'))"
    ],
    "units": [
     {
@@ -91542,10 +92889,22 @@
      "basis": "the calibration case of cover_crops.gms (a category, no unit)"
     },
     {
+     "item": "case_capri",
+     "unit": null,
+     "status": "open",
+     "basis": "the calibration case at CAPRI's IniShare (none: no room above it)"
+    },
+    {
      "item": "cost_lin_eur_ha",
      "unit": "U_EuPerHa",
      "status": "builder",
      "basis": "costParLin per ha of UAAR"
+    },
+    {
+     "item": "costsaving0_eur_ha",
+     "unit": "U_EuPerHa",
+     "status": "capri",
+     "basis": "costsaving0: empty (no CAPRI ini calibration run of the base year)"
     },
     {
      "item": "ini_share",
@@ -91554,10 +92913,22 @@
      "basis": "IniShare, share of UAAR"
     },
     {
+     "item": "ini_share_capri",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "CAPRI's IniShare max(p_catchCropShSAPM, p_ccEfa), share of UAAR (cover_crops.gms l. 349; supply.catc_option_cal capri, K235)"
+    },
+    {
      "item": "max_share",
      "unit": "U_ratio",
      "status": "capri",
      "basis": "MaxShare, share of UAAR"
+    },
+    {
+     "item": "max_share_capri",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "MaxShare at least CAPRI's IniShare (l. 382-384)"
     },
     {
      "item": "pmp_lin",
@@ -91566,10 +92937,22 @@
      "basis": "pmpParLin per unit of the share, per ha of UAAR"
     },
     {
+     "item": "pmp_lin_capri",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "pmpParLin at CAPRI's IniShare plus costsaving0 (l. 740-744)"
+    },
+    {
      "item": "pmp_sqr",
      "unit": "U_EuPerHa",
      "status": "builder",
      "basis": "pmpParSqr per unit of the share squared, per ha of UAAR"
+    },
+    {
+     "item": "pmp_sqr_capri",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "pmpParSqr at CAPRI's IniShare"
     },
     {
      "item": "subs0",
@@ -91578,10 +92961,22 @@
      "basis": "Subs0 = relSubs0 x costParLin"
     },
     {
+     "item": "subs0_capri",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "Subs0 at CAPRI's IniShare"
+    },
+    {
      "item": "subs1",
      "unit": "U_EuPerHa",
      "status": "builder",
      "basis": "Subs1 = relSubs1 x costParLin"
+    },
+    {
+     "item": "subs1_capri",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "Subs1 at CAPRI's IniShare"
     },
     {
      "item": "uaar_kha",
@@ -91601,7 +92996,9 @@
     "model": [],
     "builders": [],
     "checks": [],
-    "tests": []
+    "tests": [
+     "capri_mod/tests/test_catc_option_cal.py"
+    ]
    }
   },
   "winter_cover_option_2030": {
@@ -91664,6 +93061,46 @@
      "name": "case",
      "type": "INTEGER",
      "not_null": true
+    },
+    {
+     "name": "ini_share_capri",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "max_share_capri",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "subs0_capri",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "subs1_capri",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "pmp_sqr_capri",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "costsaving0_eur_ha",
+     "type": "DOUBLE",
+     "not_null": false
+    },
+    {
+     "name": "pmp_lin_capri",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "case_capri",
+     "type": "VARCHAR",
+     "not_null": true
     }
    ],
    "primary_key": [
@@ -91696,7 +93133,11 @@
     "((max_share >= ini_share) AND (max_share <= 1))",
     "(cost_lin_eur_ha >= 0)",
     "(pmp_sqr > 0)",
-    "(\"case\" IN (1, 2, 3))"
+    "(\"case\" IN (1, 2, 3))",
+    "(ini_share_capri BETWEEN 0 AND 1)",
+    "((max_share_capri >= ini_share_capri) AND (max_share_capri <= 1))",
+    "(pmp_sqr_capri >= 0)",
+    "(case_capri IN ('1', '2', '3', 'none'))"
    ],
    "units": [
     {
@@ -91706,10 +93147,22 @@
      "basis": "the calibration case of cover_crops.gms (a category, no unit)"
     },
     {
+     "item": "case_capri",
+     "unit": null,
+     "status": "open",
+     "basis": "the calibration case at CAPRI's IniShare (none: no room above it)"
+    },
+    {
      "item": "cost_lin_eur_ha",
      "unit": "U_EuPerHa",
      "status": "builder",
      "basis": "costParLin per ha of UAAR"
+    },
+    {
+     "item": "costsaving0_eur_ha",
+     "unit": "U_EuPerHa",
+     "status": "capri",
+     "basis": "costsaving0: CAPRI's jul15 ini run's v_Miti.m(CATC, WinterCov, CO2SEQ) / UAAR over the deflator (l. 732-739)"
     },
     {
      "item": "ini_share",
@@ -91718,10 +93171,22 @@
      "basis": "IniShare, share of UAAR"
     },
     {
+     "item": "ini_share_capri",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "CAPRI's IniShare max(p_catchCropShSAPM, p_ccEfa), share of UAAR (cover_crops.gms l. 349; supply.catc_option_cal capri, K235)"
+    },
+    {
      "item": "max_share",
      "unit": "U_ratio",
      "status": "capri",
      "basis": "MaxShare, share of UAAR"
+    },
+    {
+     "item": "max_share_capri",
+     "unit": "U_ratio",
+     "status": "capri",
+     "basis": "MaxShare at least CAPRI's IniShare (l. 382-384)"
     },
     {
      "item": "pmp_lin",
@@ -91730,10 +93195,22 @@
      "basis": "pmpParLin per unit of the share, per ha of UAAR"
     },
     {
+     "item": "pmp_lin_capri",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "pmpParLin at CAPRI's IniShare plus costsaving0 (l. 740-744)"
+    },
+    {
      "item": "pmp_sqr",
      "unit": "U_EuPerHa",
      "status": "builder",
      "basis": "pmpParSqr per unit of the share squared, per ha of UAAR"
+    },
+    {
+     "item": "pmp_sqr_capri",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "pmpParSqr at CAPRI's IniShare"
     },
     {
      "item": "subs0",
@@ -91742,10 +93219,22 @@
      "basis": "Subs0 = relSubs0 x costParLin"
     },
     {
+     "item": "subs0_capri",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "Subs0 at CAPRI's IniShare"
+    },
+    {
      "item": "subs1",
      "unit": "U_EuPerHa",
      "status": "builder",
      "basis": "Subs1 = relSubs1 x costParLin"
+    },
+    {
+     "item": "subs1_capri",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "Subs1 at CAPRI's IniShare"
     },
     {
      "item": "uaar_kha",
@@ -91765,7 +93254,9 @@
     "model": [],
     "builders": [],
     "checks": [],
-    "tests": []
+    "tests": [
+     "capri_mod/tests/test_catc_option_cal.py"
+    ]
    }
   },
   "world_prices": {

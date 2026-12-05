@@ -10,7 +10,9 @@ import pytest
 from capri_mod.supply.equations import buffer_strips as B
 
 ROOT = Path(__file__).resolve().parents[2]
-TABLE = ROOT / "capri_data" / "2017" / "abatement" / "mitigation" / "buffer_strip_options.csv"
+# the 2030 tables (K253)
+MITI = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"
+TABLE = MITI / "buffer_strip_options_2030.csv"
 
 
 def test_buffer_statements():
@@ -132,9 +134,9 @@ def test_grazing_and_biochar_tables():
     share 0: relSubs 0.2 and 1.2, l. 132-148), its effects x the arable share (l. 32-47); each first-order condition at
     its initial share."""
     from capri_mod.supply.equations import grass_miti_biochar as G
-    r = pd.read_csv(ROOT / "capri_data" / "2017" / "abatement" / "mitigation" / "rotgraz_option.csv",
+    r = pd.read_csv(MITI / "rotgraz_option_2030.csv",
                     float_precision="round_trip")
-    b = pd.read_csv(ROOT / "capri_data" / "2017" / "abatement" / "mitigation" / "biochar_option.csv",
+    b = pd.read_csv(MITI / "biochar_option_2030.csv",
                     float_precision="round_trip")
     assert len(r) == len(b) == 250
     assert np.allclose(r["max_share"], np.minimum(170.0, r["man_rum_graz_kg_ha"]) / r["man_rum_tot_kg_ha"].clip(lower=1e-12))
@@ -165,7 +167,7 @@ def test_grazing_and_biochar_columns():
     want = 100.0 * ((100.0 - 126.67) * 0.1 + 0.5 * 266.7 * 0.01) + 320.0 * ((100.0 - 80.0) * 0.5 + 0.5 * 100.0 * 0.25)
     assert float(ca.Function("f", [X], [obj])(xv)) == pytest.approx(want, rel=1e-12)
     nb = NitrogenBlock.__new__(NitrogenBlock)
-    t = pd.read_csv(ROOT / "capri_data" / "2017" / "abatement" / "mitigation" / "biochar_option.csv").set_index("region")
+    t = pd.read_csv(MITI / "biochar_option_2030.csv").set_index("region")
     assert nb.biochar_leaching("DK000000", SimpleNamespace(graz_biochar_shares={"biochar": 0.5})) == pytest.approx(
         0.5 * float(t.at["DK000000", "no3lea"]))
     assert nb.biochar_leaching("DK000000", SimpleNamespace(graz_biochar_shares={})) == 0.0

@@ -59,8 +59,9 @@ CAPREG_Y = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "capr
 def capreg_y(raw=None, refresh=False):
     """CAPREG's 2017 results at "Y" (DATA2 of res_17<CC>, CAPRI's base data: its ex-post run's data(r, col, row, "y"))
     as a table region, activity (DATA2's d2), item (d3), value, on CAPRI's regions (capri_regions): the animals' items
-    CAPREG_ANIMAL_ITEMS, every LEVL (the crops, UAAR, ...), the unit values UVAG of every item, and the N balance's
-    LEACHI and SURSOI ("NITF" column). Read from the kept extract CAPREG_Y; with `raw` (the raw set's capri folder) or
+    CAPREG_ANIMAL_ITEMS, every LEVL (the crops, UAAR, ...), the unit values UVAG of every item, the N balance's
+    LEACHI and SURSOI ("NITF" column), and the grassland's mineral and manure N, GROF's NMIN and NMAN (the landscape
+    features, tools/build/build_landscape_options.py). Read from the kept extract CAPREG_Y; with `raw` (the raw set's capri folder) or
     `refresh` (a download) or without the extract, re-extracted and kept."""
     import pandas as pd
     from _sources_io import read_source, write_source
@@ -72,7 +73,8 @@ def capreg_y(raw=None, refresh=False):
         t = pd.read_parquet(f / "DATA2.parquet", columns=["d1", "d2", "d3", "d4", "value", "special"])
         t = t[(t["d4"] == "Y") & (t["special"].fillna("") == "") & t["d1"].isin(keep)]
         m = ((t["d2"].isin(CAPREG_ANIMALS) & t["d3"].isin(CAPREG_ANIMAL_ITEMS)) | (t["d3"] == "LEVL")
-             | (t["d2"] == "UVAG") | (t["d2"].isin(["LEACHI", "SURSOI"]) & (t["d3"] == "NITF")))
+             | (t["d2"] == "UVAG") | (t["d2"].isin(["LEACHI", "SURSOI"]) & (t["d3"] == "NITF"))
+             | ((t["d2"] == "GROF") & t["d3"].isin(["NMIN", "NMAN"])))
         t = t[m]
         parts.append(pd.DataFrame({"region": t["d1"].values, "activity": t["d2"].values, "item": t["d3"].values,
                                    "value": t["value"].astype(float).values}))
@@ -95,3 +97,40 @@ def capri_levels(year: int):
     t = capreg_y()
     t = t[t["item"] == "LEVL"]
     return t.pivot_table(index="region", columns="activity", values="value")
+
+
+#: DATA(ru, UAAR | arbAct | GRSACT, LEVL, Y) of CAPRI's 2030 sim_ini (the DEP-8 options' levels; tools/build/
+#: build_buffer_strip_options.py extracts it)
+SIMINI_OPTION_LEVELS = (ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "sim_ini_21730"
+                        / "mitigation_options_simini.parquet")
+#: DATA(ru, GROF, NMIN | NMAN, Y) of CAPRI's 2030 sim_ini (tools/build/build_landscape_options.py extracts it)
+SIMINI_GROF_N = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "grof_n_inputs_simini.parquet"
+
+
+def option_levels(year: int):
+    """The levels the DEP-8 options' builders read (buffer strips, landscape features, rotational grazing, biochar), as
+    a table region, cols, value of DATA(ru, UAAR | arbAct | GRSACT, LEVL, Y): 2030, CAPRI's 2030 sim_ini
+    (SIMINI_OPTION_LEVELS); 2017, CAPREG's 2017 results at "Y" (capreg_y, K253 rule 1)."""
+    from _sources_io import read_source
+    if int(year) == 2030:
+        return read_source(SIMINI_OPTION_LEVELS, keep_default_na=False)
+    import pandas as pd
+    from capri_mod.data.definitions import capri_set
+    keep = {"UAAR"} | {c.upper() for c in capri_set("arbAct")} | {c.upper() for c in capri_set("GRSACT")}
+    t = capreg_y()
+    t = t[(t["item"] == "LEVL") & t["activity"].str.upper().isin(keep)]
+    return pd.DataFrame({"region": t["region"].values, "cols": t["activity"].str.upper().values,
+                         "value": t["value"].astype(float).values}).sort_values(["region", "cols"]).reset_index(drop=True)
+
+
+def grof_n(year: int):
+    """DATA(ru, GROF, NMIN | NMAN, Y) as a table region, item, value: 2030, CAPRI's 2030 sim_ini (SIMINI_GROF_N);
+    2017, CAPREG's 2017 results at "Y" (capreg_y)."""
+    from _sources_io import read_source
+    if int(year) == 2030:
+        return read_source(SIMINI_GROF_N, keep_default_na=False)
+    import pandas as pd
+    t = capreg_y()
+    t = t[(t["activity"] == "GROF") & t["item"].isin(["NMIN", "NMAN"])]
+    return pd.DataFrame({"region": t["region"].values, "item": t["item"].values,
+                         "value": t["value"].astype(float).values}).sort_values(["region", "item"]).reset_index(drop=True)

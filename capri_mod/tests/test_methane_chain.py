@@ -85,6 +85,16 @@ def test_the_reports_rations_by_hand():
     assert out[("DK000000", "DCOL", "FCER")] == 0.0
 
 
+def test_the_reports_data_have_no_fodder_legume_share():
+    """KNOWN_ISSUES K246: CAPRI's report calls digestibility.gms at '%SIMY%', where DATA(RU, FLEG, LEVL) is not set
+    (CAPRI's data carry it at "Y" and "BAS" only), so OFAR keeps the table's row; the report's data drop FLEG, and
+    fleg_at_simy=True keeps it (the mix, as CAPRI's call at "Y")."""
+    import methane_inputs as mi
+    DATA = {("DK000000", "FLEG", "LEVL"): 0.54, ("DK000000", "DCOL", "LEVL"): 10.0}
+    assert ("DK000000", "FLEG", "LEVL") not in mi.with_report_rations(DATA, {}, {}, {})
+    assert mi.with_report_rations(DATA, {}, {}, {}, fleg_at_simy=True)[("DK000000", "FLEG", "LEVL")] == 0.54
+
+
 def test_the_raw_tables_from_capris_code():
     """build_gascoeff_tables reads CAPRI's tables as GAMS does: every value under one header, the counts of the GAMS
     text (EMISCALC0 129: 15 cattle x 7, the pigs' 6 each, hens and poultry 2, sheep 3, other animals 2), the
