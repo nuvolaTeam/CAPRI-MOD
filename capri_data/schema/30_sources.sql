@@ -1253,19 +1253,6 @@ INSERT INTO value_units VALUES
   ('src_land_rents_capri_2017', 'rent_eur_ha', NULL, 'open', 'land_rents_capri_2017.rent_eur_ha: unit to be established'),
   ('src_land_rents_capri_2017', 'levl_kha', NULL, 'open', 'land_rents_capri_2017.levl_kha: unit to be established');
 
--- file: capri_data/sources/intermediate/capri_land_rents/land_rents_capri_2030.parquet
-CREATE TABLE src_land_rents_capri_2030 (
-    capri_region VARCHAR NOT NULL,
-    land_type VARCHAR NOT NULL,
-    rent_eur_ha DOUBLE NOT NULL,
-    levl_kha DOUBLE NOT NULL,
-    PRIMARY KEY (capri_region, land_type)
-);
-COMMENT ON TABLE src_land_rents_capri_2030 IS 'Land rent (EUR/ha) and level (1000 ha) per CAPRI region and land type ARAC, FRUN, GRAS from CAPRI''s 2030 reference res_2_1730greendeal_refdefaulta (CAPRI''s 2030 Green Deal baseline; its calibration run res_2_1730greendeal_refpol_endotech_all_inidefaulta until 9 November 2026) (D_AREA), non-positive rents replaced by CAPRI''s calibration rent (cal_land_nests.gms l. 204-226) (tools/build/build_land_rents.py).';
-INSERT INTO value_units VALUES
-  ('src_land_rents_capri_2030', 'rent_eur_ha', NULL, 'open', 'land_rents_capri_2030.rent_eur_ha: unit to be established'),
-  ('src_land_rents_capri_2030', 'levl_kha', NULL, 'open', 'land_rents_capri_2030.levl_kha: unit to be established');
-
 -- file: capri_data/sources/intermediate/capri_res/gd2030_endotech_ini_nbalance.parquet
 CREATE TABLE src_gd2030_endotech_ini_nbalance (
     region VARCHAR NOT NULL,

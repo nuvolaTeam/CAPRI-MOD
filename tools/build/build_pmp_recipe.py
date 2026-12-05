@@ -26,10 +26,17 @@ the calibration point's data. Steps ported here, per CAPRI region, with p_infl =
  4. upper bound on the elasticity (impose_upper_bound_on_elasticity.gms): where revenue / (L x tf x share term x
     (Q(A,A) + own)) > 4.5, Q(A,A) = revenue / (L x tf x share term x min(8, sqrt(e) + 4.5 - sqrt(4.5))).
 
-Data of the calibration point: L_BAS = CAPRI's 2017 levels (res_17 LEVL), L_Y the year's levels (2030: CAPRI's 2030
-Green Deal baseline res_2_1730greendeal_refdefaulta, tools/lib/paths.BASELINE_REF, the model's trajectory; its calibration
-run refpol_endotech_all_ini, the point of CAPRI's own 2030 terms, until 9 November 2026; 2017: L_BAS); revenue = TOOU, costs = TOIN of the same sources; rent = the land
-type's rent (capri_data/baselines/capri_greendeal_ref/1730/supply/land_rents_2030.csv at 2030; D_AREA of res_17 at 2017).
+Data of the calibration point: L_BAS = CAPRI's 2017 levels (res_17 LEVL); at 2030 CAPRI's own calibration point
+(calibration_point; since 6 December 2026): its baseline calibration of the supply models
+(res_2_1730cap_after_2014_cal<CC>defaulta, dataOut at "2030", on the raw set: levels, items, duals, the member states'
+unit values), the cells it does not report (the land types' levels) from the 2030 Green Deal reference
+(res_2_1730greendeal_refdefaulta), and the young animals' unit values CAPRI's calibration takes from the market
+model's calibrated point (p_uvagStore of baseline/data_uvag1730defaulta: capmod/inflation_and_trend_interpolation.gms
+l. 40-54 sets DATA(MS, "UVAG", IOE, "Y") from it; capreg/price_yani.gms derives them in the market's calibration,
+arm/prep_market.gms l. 1254); the rents by build_land_rents.rents on that point (its D_AREA, CAPRI's calibration rent
+where not positive). Until 6 December 2026 the 2030 point was the reference's results alone (their fodder and young
+animals' prices are not the calibration's: 89.1% of the terms within 5% against 96.2% now; KB
+plans/PMP_CHECK_2026-12-06.md). At 2017: CAPREG's results (res_17), rents from D_AREA of res_17.
 
 REGISTERED differences from CAPRI's recipe, measured against CAPRI's exported 2030 terms by
 tools/check/pmp_recipe_check.py: (a) the land-nest adjustment's land-type elasticities are recomputed from CAPRI's exported
@@ -56,8 +63,7 @@ import pandas as pd
 import functools as _ft
 import sys  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
-from _grep import grep  # noqa: E402  (grep -E in Python: any system)
-from paths import BASELINE_REF, SOURCES  # noqa: E402  (CAPRI's material outside the repository)
+from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 import sys as _sys_nc  # noqa: E402
 _sys_nc.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[2] / "tools" / "lib"))
@@ -65,7 +71,6 @@ from _model_regions import national_code as _national_code  # noqa: E402  (TUR f
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp"
-REF = BASELINE_REF
 DUMPS = SOURCES / "capreg"
 #: CAPRI's PMP estimates (dat/estnlp/results.gdx: VB, VD, PELA) on the raw set
 RAW_REPO, ESTNLP = "nuvolaTeam/capri-mod-raw", "capri/dat/estnlp/results"
@@ -89,7 +94,9 @@ ASSUMED = {"MAIF": 4.0, "GRAE": 3.0, "GRAI": 3.0, "ISET": 20.0, "PARI": 0.2, "TE
 TACT = {"APPL", "BARL", "CITR", "DWHE", "FALL", "MAIF", "MAIZ", "OATS", "OCER", "OFAR", "OFRU", "OLIV", "OVEG", "PARI",
         "POTA", "PULS", "RAPE", "ROOF", "RYEM", "SOYA", "SUGB", "SUNF", "SWHE", "TABO", "TAGR", "TEXT", "TOBA", "TOMA",
         "TWIN", "VSET"} - {"FALL"}
-#: fallow: CAPRI's premium-eligible variant T1 alone carries a term, T2 is fixed (policy/calc_mtr.gms)
+#: fallow where premiums pay it: CAPRI's premium-eligible variant T1 alone carries a term, T2 is fixed (policy/
+#: calc_mtr.gms l. 765-793); elsewhere (no premium on fallow: Norway, Turkey, the Western Balkans in CAPRI's 2030 and
+#: 2040 terms) fallow is split as the other activities of TACT (intens/techf.gms), region_terms decides by the data
 ONE_T1 = {"FALL"}
 #: activities whose product is a quota product (PACT_TO_Y with QP = COMI, SUGB)
 QUOTA_ACTS = {"SUGB", "DCOL", "DCOH"}
@@ -162,22 +169,36 @@ def levels_2017() -> dict:
     return out
 
 
-def levels_ref(year: int) -> dict:
-    """CAPRI's 2030 reference results (dataOut, '{year}'): every item of the regions' activity and land rows and the
-    member states' unit values (UVAG, UVAP), keyed (column, row)."""
-    pat = rf"^'[A-Z]{{2}}[0-9A-Z]{{6}}'\.''\.'[A-Z0-9_]+'\.'[A-Z0-9_]+'\.'{year}'"
-    txt = grep(pat, str(REF))
-    rx = re.compile(rf"^'([A-Z]{{2}}[0-9A-Z]{{6}})'\.''\.'([A-Z0-9_]+)'\.'([A-Z0-9_]+)'\.'{year}'\s+(\S+?),?\s*$")
+def calibration_point(year: int) -> tuple:
+    """({CAPRI region: {(column, row): value}}, {CAPRI region: {land type: rent}}) of CAPRI's calibration point of the
+    supply models at `year` (the module's docstring), from the raw set."""
+    import sys as _sys
+    from huggingface_hub import HfApi, hf_hub_download
+    _sys.path.insert(0, str(ROOT / "tools" / "build"))
+    import build_land_rents as LR
+    sy = f"17{str(year)[2:]}"
+    get = lambda path: pd.read_parquet(hf_hub_download(RAW_REPO, path, repo_type="dataset"))  # noqa: E731
+    runs = sorted(f.path.split("/")[-1] for f in HfApi().list_repo_tree(RAW_REPO, repo_type="dataset",
+                                                                       path_in_repo="capri/results/capmod")
+                  if re.fullmatch(rf"res_2_{sy}cap_after_2014_cal[A-Z]+defaulta", f.path.split("/")[-1]))
+    if not runs:
+        raise SystemExit(f"no calibration run of {year} on the raw set (capri/results/capmod/res_2_{sy}cap_after_2014_cal*)")
     out = defaultdict(dict)
-    for line in txt.splitlines():
-        m = rx.match(line)
-        if m:
-            try:
-                v = float(m.group(4))
-            except ValueError:                     # GAMS Eps
-                v = 0.0
-            out[m.group(1)][(m.group(2), m.group(3))] = v
-    return out
+    for run in runs:
+        d = get(f"capri/results/capmod/{run}/dataOut.parquet")
+        for r in d[(d.d2 == "") & (d.d5 == str(year))].itertuples():
+            out[r.d1][(r.d3, r.d4)] = float(r.value)
+    d = get(f"capri/results/capmod/res_2_{sy}greendeal_refdefaulta/dataOut.parquet")
+    for r in d[(d.d2 == "") & (d.d5 == str(year))].itertuples():
+        out[r.d1].setdefault((r.d3, r.d4), float(r.value))
+    young = set(pd.read_csv(ROOT / "capri_data" / "codes" / "capri" / "OYANI.csv").code)
+    st = get(f"capri/results/baseline/data_uvag{sy}defaulta/p_uvagStore.parquet")
+    for r in st[st.d2.isin(young) & (st.special.fillna("") == "")].itertuples():
+        out[r.d1][("UVAG", r.d2)] = float(r.value)
+    av = {c: {k: v for k, v in dd.items() if k[1] in ("D_AREA", "LEVL", "TOOU", "PRME")} for c, dd in out.items()}
+    rent = {c: {t: v[0] for t, v in dd.items()} for c, dd in LR.rents(av).items()}
+    print(f"calibration point {year}: {len(runs)} calibration runs, {len(out)} regions", flush=True)
+    return out, rent
 
 
 def pela_2004() -> dict:
@@ -203,7 +224,7 @@ def rents(year: int, dat: dict, region: str) -> dict:
     """Rent per land type (ARAC, FRUN, GRAS), EUR/ha, positive: CAPRI's calibration rents per CAPRI region
     (tools/build/build_land_rents.py --year: the reported D_AREA, CAPRI's rule of cal_land_nests.gms l. 204-226 where it is
     not positive; before 23 October 2026 non-positive cells were left out here, and 2017 grassland had none)."""
-    if year not in _RENTS:
+    if year not in _RENTS:                    # 2030: set by main from the calibration point
         f = ROOT / "capri_data" / "sources" / "intermediate" / "capri_land_rents" / f"land_rents_capri_{year}.parquet"
         tab = defaultdict(dict)
         for r in read_source(f).itertuples():
@@ -261,21 +282,22 @@ def land_nest_contrib(a: str, ydat: dict, ela: dict) -> float:
     return L(a) / den * sum(ela.get(t, 0.0) for t in types)
 
 
-def _tech(a: str):
-    """[(technology, area share)] of an activity (intens/techf.gms: TACT 50/50; fallow's T1 alone carries a term)."""
-    if a in TACT:
+def _tech(a: str, tact=TACT, one=ONE_T1):
+    """[(technology, area share)] of an activity (intens/techf.gms: TACT 50/50; fallow's T1 alone carries a term where
+    premiums pay it, region_terms' tact and one)."""
+    if a in tact:
         return [("T1", 0.5), ("T2", 0.5)]
-    return [("T1", 1.0)] if a in ONE_T1 else [("T", 1.0)]
+    return [("T1", 1.0)] if a in one else [("T", 1.0)]
 
 
-def revenue_cost(a: str, ydat: dict, msdat: dict) -> dict:
+def revenue_cost(a: str, ydat: dict, msdat: dict, tact=TACT, one=ONE_T1) -> dict:
     """{technology: (revenue, cost)} per unit of the activity, EUR: CAPRI's p_revenues (prep_cal.gms l. 166-170: each
     output x (1 + p_technFact(O, A)) x the member state's UVAG x 0.001) and its linear objective's costs
     (capmod/define_objc.gms l. 42-44: each yield-dependent input x (1 + p_technFact(I, A)) x the member state's UVAP x
     0.001; UVAG where the data has no UVAP). Missing outputs or inputs count zero."""
     out = {}
-    for A, _ in _tech(a):
-        fo = TECH_YIELD_FACTOR.get(A, 0.0) if a in TACT else 0.0
+    for A, _ in _tech(a, tact, one):
+        fo = TECH_YIELD_FACTOR.get(A, 0.0) if a in tact else 0.0
         rev = sum(float(ydat.get((a, o), 0.0) or 0.0) * (1.0 + fo) * float(msdat.get(("UVAG", o), 0.0) or 0.0)
                   for o in PACT_TO_O.get(a, (a,))) * 0.001
         cost = 0.0
@@ -283,7 +305,7 @@ def revenue_cost(a: str, ydat: dict, msdat: dict) -> dict:
             q_ = float(ydat.get((a, i), 0.0) or 0.0)
             if not q_:
                 continue
-            fi = (TECH_INPUT_SPECIAL.get(i, TECH_INPUT_FACTOR).get(A, 0.0)) if a in TACT else 0.0
+            fi = (TECH_INPUT_SPECIAL.get(i, TECH_INPUT_FACTOR).get(A, 0.0)) if a in tact else 0.0
             pr = msdat.get(("UVAP", i))
             pr = float(pr if pr is not None else msdat.get(("UVAG", i), 0.0) or 0.0)
             cost += q_ * (1.0 + fi) * pr * 0.001
@@ -329,6 +351,10 @@ def region_terms(c: str, Y: int, bas: dict, ydat: dict, vb: dict, vd: dict, pela
                                                                            "TOMA", "OVEG", "OOIL", "VSET", "FALL", "NECR")))
     gras_lev = L("GRAS") or (L("GRAE") + L("GRAI"))
     ela = land_elasticities(lq or {}, ydat) if land_nest else {}
+    # fallow's technologies: T1 alone where premiums pay fallow at the calibration point (its PRME; CAPRI's condition is
+    # a premium group of FALL in p_premDataE, policy/calc_mtr.gms l. 765-771), else TACT's two
+    fall_paid = float(ydat.get(("FALL", "PRME"), 0.0) or 0.0) > 0
+    tact, one = (TACT, ONE_T1) if fall_paid else (TACT | ONE_T1, set())
     rows = []
     for a in ACTS:
         La = L(a)
@@ -346,14 +372,14 @@ def region_terms(c: str, Y: int, bas: dict, ydat: dict, vb: dict, vd: dict, pela
         # the rent term of the fallback slope (forecast_activity_slopes.gms l. 88-97): DATA(ARAB, "d_area") for the
         # crops but grass, DATA(GRAS, "d_area") for grass, none for the animals
         r_slope = (rent.get("GRAS", 0.0) if a in GRASS else (0.0 if a in ANIMALS else arab_rent))
-        rc = revenue_cost(a, ydat, msdat)
+        rc = revenue_cost(a, ydat, msdat, tact, one)
         if not any(v[0] or v[1] for v in rc.values()):
             rv = float(ydat.get((a, "TOOU"), 0.0) or 0.0)       # no outputs or inputs in the data: CAPRI's TOOU
             rc = {A: (rv, 0.0) for A in rc}
-        rev = sum(rc[A][0] * sh for A, sh in _tech(a))          # the activity's mean revenue
+        rev = sum(rc[A][0] * sh for A, sh in _tech(a, tact, one))          # the activity's mean revenue
         # MR = sum over technologies of the share x max(0, |p_linObjeCont|, rent, p_revenues) (l. 88-97), with
         # p_linObjeCont = - costs - the land rent
-        p = sum(sh * max(0.0, rc[A][1] + r_, r_slope, rc[A][0]) for A, sh in _tech(a))
+        p = sum(sh * max(0.0, rc[A][1] + r_, r_slope, rc[A][0]) for A, sh in _tech(a, tact, one))
         # activities producing a quota product (QP = COMI, SUGB; sets.gms l. 5614) lose their estimates
         # (forecast_activity_slopes.gms l. 1-2: pact_to_y(qact, QP)) and take the assumed elasticity
         quota = a in QUOTA_ACTS
@@ -377,7 +403,7 @@ def region_terms(c: str, Y: int, bas: dict, ydat: dict, vb: dict, vd: dict, pela
             st = 1.0 - 0.2 * math.sqrt(min(La / arab_lev, 1.0))
         else:
             st = 1.0
-        if a in TACT:
+        if a in tact:
             b = (slope - own) / 3.0
             q = {("T1", "T1"): slope - b, ("T2", "T2"): slope - b, ("T1", "T2"): b, ("T2", "T1"): b}
             tf = 0.5
@@ -390,7 +416,7 @@ def region_terms(c: str, Y: int, bas: dict, ydat: dict, vb: dict, vd: dict, pela
                 if te > 4.5:
                     q[(A, A)] = rev_a / (La * tf * st * min(8.0, math.sqrt(te) + 4.5 - math.sqrt(4.5)))
         else:
-            tk = "T1" if a in ONE_T1 else "T"
+            tk = "T1" if a in one else "T"
             q = {(tk, tk): slope}
             rev_t = rc[tk][0] if tk in rc else rev
             denom = La * st * (slope + own)
@@ -413,12 +439,10 @@ def main() -> None:
     vd = {(r.region, r.activity): float(r.level) for r in read_source(SRC / "estnlp_vd.parquet").itertuples()}
     pela = pela_2004()
     bas = levels_2017()
-    ydat = levels_ref(Y) if Y == 2030 else bas
-    # (CAPRI's 2030 calibration point from sim_ini_21730.gdx is not used: its DATA(..., "Y") prices are not those of the
-    # 2030 calibration - barley 101 EUR/t against 166 in the results; terms built on them matched CAPRI's in 31.6% of
-    # pairs, on the results' prices in the figures of PMP_CAPRI_2030.md. Its reader and its extract
-    # simini_21730_data.csv were removed 30 October 2026, the project lead's decision, KNOWN_ISSUES K103)
-    regions = sorted(c for c in ydat if not c.endswith("0000") or c.endswith("000000") is False)
+    if Y == 2017:
+        ydat = bas
+    else:
+        ydat, _RENTS[Y] = calibration_point(Y)
     regions = sorted(c for c in set(ydat) if c[4:] == "0000" or c.endswith("000000"))
     lq = land_quad(Y)
     tech, pact = [], []

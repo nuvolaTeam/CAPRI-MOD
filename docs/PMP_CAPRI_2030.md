@@ -136,6 +136,8 @@ Check against CAPRI (`tools/check/pmp_recipe_check.py`):
 | 2017 against CAPRI's CAPREG terms | 89.6% of 5,718 (87.1%) | 97.4% | 100% of 1,447 (within 1%: 100%) |
 | 28 October 2026, on CAPRI's regional units and with NURS: 2030 | 83.3% of 11,918 (without NURS 83.0% of 11,694) | 91.4% | 88.6% of the diagonals |
 | 28 October 2026: 2017 | 99.9% of 10,687 | 99.9% | 100% of 2,649 |
+| 6 December 2026, on CAPRI's 2030 calibration point (K263): 2030 | 96.2% of 11,918 | 97.6% | 97.7% of the diagonals |
+| 6 December 2026: 2017 (fallow's technologies) | 99.7% of 12,200 | 100.0% | 100% of 2,791 |
 
 The 2017 rows of 28 October compare the recipe with CAPRI's CAPREG terms region by region on CAPRI's own regional units
 (the model's regions since 27 October 2026; the check had compared 4-character NUTS codes and found no pair after the

@@ -13360,7 +13360,7 @@
    "vintage": "2017",
    "domain": "sources",
    "status": "source",
-   "rows": 37096,
+   "rows": 37171,
    "columns": 5,
    "units": "to be established (value_units: open)",
    "origin": {
@@ -13390,7 +13390,7 @@
    "vintage": "2030",
    "domain": "sources",
    "status": "source",
-   "rows": 30379,
+   "rows": 30454,
    "columns": 5,
    "units": "to be established (value_units: open)",
    "origin": {
@@ -13503,17 +13503,6 @@
    "origin": {
     "nature": "capri",
     "builder": "build_land_rents:year_2017"
-   }
-  },
-  "capri_data/sources/intermediate/capri_land_rents/land_rents_capri_2030.parquet": {
-   "description": "Land rent (EUR/ha) and level (1000 ha) per CAPRI region and land type ARAC, FRUN, GRAS from CAPRI's 2030 reference res_2_1730greendeal_refdefaulta (CAPRI's 2030 Green Deal baseline; its calibration run res_2_1730greendeal_refpol_endotech_all_inidefaulta until 9 November 2026) (D_AREA), non-positive rents replaced by CAPRI's calibration rent (cal_land_nests.gms l. 204-226) (tools/build/build_land_rents.py).",
-   "kind": "reference",
-   "rows": 806,
-   "columns": 4,
-   "units": "to be established (value_units: open)",
-   "origin": {
-    "nature": "capri",
-    "builder": "build_land_rents:year_2030"
    }
   },
   "capri_data/sources/intermediate/capri_res/capreg2017_pbalance.parquet": {

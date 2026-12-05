@@ -936,7 +936,6 @@ INSERT INTO data_kind VALUES
   ('capri_data/sources/raw/capri/gams/inputs/yieldIY_p_inputDemandFactor.parquet', 'coefficients', 'by rule: CAPRI''s parameter tables (abatement, environment, fertiliser, policy)'),
   ('capri_data/sources/raw/capri/gams/pol_input/mquota_update_PMQuotaReg.parquet', 'coefficients', 'by file: policy instruments (premiums, quotas, shares)'),
   ('capri_data/sources/intermediate/capri_land_rents/land_rents_capri_2017.parquet', 'base', 'by rule: 2017 extract'),
-  ('capri_data/sources/intermediate/capri_land_rents/land_rents_capri_2030.parquet', 'reference', 'by rule: extract of CAPRI''s 2030 reference'),
   ('capri_data/sources/intermediate/capri_res/gd2030_endotech_ini_nbalance.parquet', 'reference', 'by rule: extract of CAPRI''s 2030 reference'),
   ('capri_data/sources/intermediate/capri_res/gd2030_endotech_ini_pbalance.parquet', 'reference', 'by rule: extract of CAPRI''s 2030 reference'),
   ('capri_data/sources/intermediate/capri_res/gd2030_ref_pbalance.parquet', 'reference', 'by rule: extract of CAPRI''s 2030 reference'),

@@ -848,6 +848,10 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   the recipe's tables are back to their values before 4 December (no model input had changed); CAPRI's 2030 supply
   calibration runs on the raw set (2030 on CAPRI's calibration point: 93.2%); tools/check/pmp_recipe_check.py reads
   the recipe's Parquet tables.
+- **K263: the PMP recipe on CAPRI's own 2030 calibration point (6 December 2026):** the calibration runs of the supply
+  models (raw set), the young animals' prices of CAPRI's calibrated market point (p_uvagStore), fallow's two
+  technologies where premiums do not pay it: CAPRI's 2030 terms reproduced within 5% in 96.2% of the pairs (89.1%),
+  2017 in 99.7%. Only supply.pmp_source "recipe" reads them. land_rents_capri_2030.parquet removed (no reader).
 - **K260 fixed (5 December 2026):** DEP-51's T1 - T2 switch (supply.greendeal_plap_mix_capri_step) now subtracts the
   T1 - T2 cost of the pesticide aggregates that CAPRI's calibration absorbed (its aggregates at 1.25 and 0.75 times the
   mean, techf.gms l. 92-93 with the module on: 0.5 x Plantp_cost; plantp_cost_t1_t2_eur_ha of
