@@ -3219,11 +3219,13 @@ def test_the_winter_cover_row_and_the_tillage_term_take_capris_forms(data):
         f = m._catc_spec()
     cov0f = sum(float(base.get(m.acts[j], 0.0) or 0.0) * w for j, w in f["row"])
     assert f["rhs"] == pytest.approx(max(f["uaa"] + floor, cov0f + f["m0"] * f["uaa"]), rel=1e-15)
-    # supply.catc_option_cal "capri" (KNOWN_ISSUES K235): CAPRI's curve and ini-run term where the table has them (the
-    # 2030 table), the model's base share kept as the start; "model" (the default) the table's own curve
+    # supply.catc_option_cal "capri" (KNOWN_ISSUES K235; the default): CAPRI's curve and ini-run term where the table
+    # has them (the 2030 table), the model's base share kept as the start; "model" the table's own curve
     from capri_mod.data.inputs import current as _cur_in, sim_name as _sn
     opt = _cur_in().csv(_sn("winter_cover_option_{SIMY}.csv"), "abatement/mitigation").set_index("region")
     row_ = opt.loc[m.data.region_id]
+    with override({"supply.catc_option_cal": "model"}):
+        s = m._catc_spec()
     assert not s["capri_cal"] and s["lin"] == float(row_["pmp_lin"]) and s["sqr"] == float(row_["pmp_sqr"])
     with override({"supply.catc_option_cal": "capri"}):
         c = m._catc_spec()

@@ -615,8 +615,9 @@ buff_biod_option_cal = "capri"
 # ini run holds the share at that IniShare, which differs from the model's base share in 227 of 250 regions (5 December
 # 2026), so with "capri" the option is not at its optimum at the base: a run that frees it moves the share toward CAPRI's
 # calibrated one before any tax effect. At the base year (no ini run, costsaving0 empty) both read "model". Inert in the
-# Green Deal group and in every run without an emission tax (the option held, K170, K188)
-catc_option_cal = "model"
+# Green Deal group and in every run without an emission tax (the option held, K170, K188). "capri" the default since 5
+# December 2026 (the project lead, 21:16: "ok")
+catc_option_cal = "capri"
 # the ammonia options' linear term at their initial shares (calibration.py; KNOWN_ISSUES K235): "capri", CAPRI's Subs0 +
 # costsavings0 at every initial share (ammo_tech.gms l. 3128-3138, 3366-3373) with the model's own marginal value for
 # costsavings0; "model", the form until 30 November 2026 (an option at 0 left at max(Subs0, its marginal value)). Acts

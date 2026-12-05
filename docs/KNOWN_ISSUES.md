@@ -23,7 +23,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K147](#k147) | The market solve's convergence test does not control a lag: the non-EU land and feed energy blocks read the previous evaluation's raw milk prices, so the balances re-evaluate above market.tol (1.3e-7 on the base market) | open: accepted; measured 5 December 2026: the lag now 1.3e-9 at the base, below market.tol; the market system (market.solver "chain") has none (its hand-off through the fixed point's evaluation 1.25e-7 at the base, not traced) |
 | [K206](#k206) | The ported baseline feed calibration ends at a slightly worse local optimum than CAPRI's in five countries (PT, TUR, BG, ES, CZ); every coefficient within 1% of CAPRI's | open (25 November 2026) |
 | [K219](#k219) | The Green Deal's regional crop mix against CAPRI's own run: 10 of 215 EU regions more than 10% of their crop area away (Finland's fallow and set-aside, the grassland splits in EL, IT, AT; AT340000's land supply), median 2.6%; on ckpt9 (e718437) 8 of 215, median 2.04% (FI180000, FI190000, FI1A0000 below 10%) | open (28 November 2026); Finland's part mostly FIX-5 and FIX-6: at CAPRI's prices with both as coded the five units' idle land within 2% of CAPRI's, both CAPRI's code by default since 1 December 2026 (options-per-member 67d6e65, local); the full-EU check, FI130000's fallow / set-aside split, the grassland splits and AT340000 left; 2 December 2026: four of the ten (AT340000, AT330000, IT310000, EL210000) are units where CAPRI's own Green Deal solution does not hold its winter cover row winterCover_ (by 35.6, 29.1, 15.8 and 14.1 thousand ha at the UAA of the data; the model's holds it, binding in AT340000), so CAPRI's solves there were presumably infeasible: a question for the CAPRI team |
-| [K231](#k231) | The market's fixed point stops at the battery's milk -90% shock: the quotas' inner Newton (_bilateral_inner_trq) raises numpy's LinAlgError (the least-squares fallback's SVD did not converge) | 5 December 2026, the market system along the shock: solved to -15% with plausible dairy prices; -20% a perverse branch of the dairy blocks at the floor (Norway's cheese x17.8); beyond no solution; not a solver failure (the shock cuts every supply-model region's raw milk); proposed: the battery's milk shock at -10%/-15%; CAPRI's market pre-steps (simu_prestep.gms) not ported |
+| [K231](#k231) | The market's fixed point stops at the battery's milk -90% shock: the quotas' inner Newton (_bilateral_inner_trq) raises numpy's LinAlgError (the least-squares fallback's SVD did not converge) | 5 December 2026, the market system along the shock: solved to -15% with plausible dairy prices; -20% a perverse branch of the dairy blocks at the floor (Norway's cheese x17.8); beyond no solution; not a solver failure (the shock cuts every supply-model region's raw milk); the battery's milk shock at -10%/-15% (the project lead, 21:16); CAPRI's market pre-steps (simu_prestep.gms) not ported |
 | [K233](#k233) | The fertiliser options' 2030 baseline shares in CAPRI's form against CAPRI's own reference: PT30's inhibitor on mineral N stays at 0 (CAPRI's at its bound, 0.588), NL41's inhibitor on manure at 0 (0.107), ES13's moves to 0.027 (0); timing on manure above CAPRI's in BG02, ES12, RO01 | open (30 November 2026) |
 | [K235](#k235) | The tillage options (and DEP-8's ini-run options) calibrated with the model's own marginal value at the initial share: CAPRI's ini-run numbers (costsaving0) to be ported | open: the tillage options in CAPRI's form by default (30 November 2026); the ammonia options in CAPRI's form with the model's own marginal; the buffer strips and landscape features in CAPRI's form (2 December 2026); the winter cover in CAPRI's form as supply.catc_option_cal "capri" (5 December 2026; CAPRI's IniShare max(SAPM, EFA) and ini-run costsaving0; "model" the default until the project lead decides); left: CAPRI's numbers for the ammonia options, RedFert |
 | [K236](#k236) | The legume share and the urea substitution at the 2030 baseline in CAPRI's form: the legume share at 0 in PT300000 (CAPRI's ini run 1); the urea substitution not comparable with CAPRI's ini run (its costs set to 1e-10 there, ammo_tech.gms l. 2825-2832) | open (30 November 2026) |
@@ -5930,12 +5930,12 @@ number swap.
   K170, K188); at 2017 no ini run (costsaving0 empty) and both read "model". CAPRI's costsaving0 ranges -43 to 57,377 EUR
   per ha (median 29; PT200000 57,377, EL220000 2,434, IT130000 1,764: CAPRI's own ini-run marginals). Tests:
   test_catc_option_cal.py (the columns are CAPRI's statements; CAPRI's first-order condition at its IniShare),
-  test_capri.py (the spec under both settings). Not measured: a tax run with "capri" (the decision on the default is the
-  project lead's: CAPRI's form starts tax runs from a share the model's base does not hold).
+  test_capri.py (the spec under both settings). Not measured: a tax run with "capri"; "capri" the default since 21:16 (the
+  project lead), so a tax run starts from a share the model's base does not hold, as CAPRI's ini-run point.
 - **Status:** the tillage options in CAPRI's form (the default) and the ammonia options' form ported (30 November 2026);
   the buffer strips and the landscape features in CAPRI's form (CAPRI's costsaving0 0, the default; 2 December 2026);
-  the winter cover's CAPRI form as supply.catc_option_cal "capri" (5 December 2026; "model" the default until the project
-  lead decides); open: CAPRI's numbers (costsavings0) in place of the model's own marginal for the ammonia options (the
+  the winter cover's CAPRI form as supply.catc_option_cal "capri" (5 December 2026), the default since 21:16 (the project
+  lead: "ok"; the emission-tax tests pass under it); open: CAPRI's numbers (costsavings0) in place of the model's own marginal for the ammonia options (the
   project lead's "port later"; the model's own value within 1.8% of CAPRI's at the median) and RedFert's limits (off in
   CAPRI's Green Deal group).
 
@@ -6128,7 +6128,8 @@ ended after 50 minutes (the run's limit).
   battery's construction).
 - **Status (5 December 2026):** not a solver failure: the market system follows the shock to -15% with plausible
   dairy prices; -20% reaches a perverse branch of the dairy blocks at the floor, -21% and beyond no solution. Proposed
-  (the project lead's call): the battery's milk shock at -10% and -15% in place of -90%; the dairy blocks' second branch
+  (the project lead's call, 21:16: "yes", done): the battery's milk shock at -10% and -15% in place of -90%
+  (tools/check/market_solver_battery.py SHOCKS "milk-10", "milk-15"); the dairy blocks' second branch
   at the floor recorded as a property of the ported blocks under exogenous raw milk; CAPRI's market pre-steps
   (arm/simu_prestep.gms: the market solved per product group with the other prices fixed before the full solve, not
   ported; found 5 December 2026) as the missing piece for hard shocks, to port if a credible shock needs it.
