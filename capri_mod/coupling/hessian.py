@@ -437,6 +437,10 @@ class HessianBlock:
         yr0 = (getattr(sm.seen, "yani_price_ratio", None), getattr(sm.seen, "yani_price_ratio_ms", None),
                getattr(sm.seen, "yani_price_ratio_m", None))
         q_ref, n_skipped, n_solved = q0, 0, 0
+
+        def _by_capri_ms(f_):
+            """a frame by the model's country summed by CAPRI's member state (capri_ms: BE and LU -> BL000000)"""
+            return f_.groupby(lambda c_: capri_ms(str(c_))).sum()
         # the base's young-animal use (CAPRI's v_youngAnimUse, the denominator of their elasticities, p_netPutElas)
         yuse_ref = self._young_animal_use_frame(supply_results, q0.index, yani_goods)
         erows = []
@@ -533,8 +537,10 @@ class HessianBlock:
                         if abs(v) > _h_floor:
                             rows.append((ms, x, y, v))
                 # the experiment's point elasticities (CAPRI's p_netPutElas; every shock is the price's relative change
-                # market.nq_price_shock, the young animals' and Norway's included)
-                el = p_netPutElas(q_s, q_ref, self.MARKET_SUPPLY_SHOCK, yuse_ref)
+                # market.nq_price_shock, the young animals' and Norway's included), per CAPRI's member state: the
+                # quantities summed first (Belgium and Luxembourg are CAPRI's BL000000)
+                el = p_netPutElas(_by_capri_ms(q_s), _by_capri_ms(q_ref), self.MARKET_SUPPLY_SHOCK,
+                                  _by_capri_ms(yuse_ref))
                 for ms in el.index:
                     for x in el.columns:
                         v = float(el.at[ms, x])
