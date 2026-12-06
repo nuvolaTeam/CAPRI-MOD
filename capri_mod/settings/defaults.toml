@@ -703,6 +703,13 @@ hessian_skip_unchanged = true
 # set: the exact derivative where CAPRI's is a 1% difference quotient; no change of the active set within the shock).
 # Needs hessian_skip_unchanged (its base re-solve records the base points)
 hessian_method = "capri"
+# The yields in the market supply Hessian's price experiments (6 December 2026, the independence plan's supply point
+# elasticities). "capri": held at their level in every experiment, as CAPRI's (its experiments change the products'
+# prices alone, calibrate_supply.gms l. 193-198), and the yield elasticity added to the diagonal as CAPRI's
+# p_hessNqSupp (l. 449-455); the point elasticities (p_netPutElas) without it, as CAPRI's p_elasSupp. "endogenous": the
+# yields respond to the shocked price inside each experiment (supply/policy.py apply_yield_price_response), the area
+# then to the higher revenue: the measurement until 6 December 2026. Needs hessian_skip_unchanged with "capri"
+hessian_yields = "capri"
 # numerical: a product is shocked only if its base supply exceeds this (kt); Hessian entries below
 # this size are dropped
 hessian_min_supply_kt = 1e-6

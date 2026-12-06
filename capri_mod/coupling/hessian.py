@@ -101,6 +101,91 @@ def p_hessNQSupp_NEG_abort(ms_h, derived_rows=()):
                            "calibrate_supply.gms l. 482-497): " + ", ".join(f"{m} {x} {v:.3g}" for m, x, v in neg))
 
 
+def p_netPutElas(q_scen, q_base, priceShock, yani_use=None):
+    r"""CAPRI's simulated point elasticities of the supply models' net put per member state for one price experiment
+    (the price of one product raised by %priceShockPercent%, every regional model re-solved; the elasticities CAPRI
+    stores as p_elasSupp next to p_hessNqSupp in supply_elas_<...>.gdx, calibrate_supply.gms l. 503-514).
+
+    CAPRI's GAMS (pricescen/reporting.gms l. 82-84, 98-104, 109-112):
+
+          p_netPutElas(MS,ROWS,OM_OBJE_SCEN) $ (v_netPutQuant.l(MS,ROWS) and p_netPutScens(OM_OBJE_SCEN,MS,ROWS))
+           = (p_netPutScens(OM_OBJE_SCEN,MS,ROWS)/v_netPutQuant.l(MS,ROWS) -1 ) * 100/%priceShockPercent%;
+          ...
+    *     --- special calulation for net export of young animals which is expressed relative to the average of supply+demand:
+    *
+          p_netPutElas(MS,OMYANI,OM_OBJE_SCEN) $ ((v_netPutQuant.l(MS,OMYANI) +2* v_youngAnimUse.l(MS,OMYANI)) GT eps)
+           = ( p_netPutScens(OM_OBJE_SCEN,MS,OMYANI)-v_netPutQuant.l(MS,OMYANI) )
+            /((v_netPutQuant.l(MS,OMYANI)+2*v_youngAnimUse.l(MS,OMYANI))*.5)     * 100/%priceShockPercent% ;
+          ...
+          p_netPutElas(MS,ROWS,OM_OBJE_SCEN)     $ ( abs(p_netPutElas(MS,ROWS,OM_OBJE_SCEN))     le 0.001) = 0;
+
+    q_scen, q_base: the experiment's and the base's quantities (frames, member state x row: the market supply
+    Hessian's rows, _market_supply_hessian's "bridged"); priceShock: the price's relative change (market.nq_price_shock,
+    CAPRI's %priceShockPercent% / 100); yani_use: the base's young-animal use (member state x "YANI:<good>"; CAPRI's
+    v_youngAnimUse), whose rows are the net balance (CAPRI's v_netPutQuant of OMYANI). Returns the frame of the
+    elasticities (0 where CAPRI's conditions leave none).
+
+    Departures from CAPRI: the rows are the Hessian's: production by market product where CAPRI's are the net put
+    (production less seed and losses at a fixed share, prep_sim.gms l. 160-166, and less p_exoDemand; the same
+    elasticity where p_exoDemand is 0), the young animals' net balance as CAPRI's, the feed bulks' use (CAPRI's net put
+    of FEED_TRD is minus the feed use: the same ratio)."""
+    import numpy as _np
+    import pandas as _pd
+    qs = q_scen.reindex(index=q_base.index, columns=q_base.columns).fillna(0.0)
+    qb = q_base.astype(float)
+    with _np.errstate(divide="ignore", invalid="ignore"):
+        el = (qs / qb - 1.0) / float(priceShock)
+        el = el.where((qb != 0.0) & (qs != 0.0), 0.0)
+        for c in [c for c in qb.columns if str(c).startswith("YANI:")]:
+            use = (yani_use[c].reindex(qb.index).fillna(0.0) if yani_use is not None and c in yani_use.columns
+                   else _pd.Series(0.0, index=qb.index))
+            den = qb[c] + 2.0 * use
+            el[c] = ((qs[c] - qb[c]) / (den * 0.5) / float(priceShock)).where(den > 0.0, 0.0)
+    el = el.replace([_np.inf, -_np.inf], 0.0).fillna(0.0)
+    return el.where(el.abs() > 0.001, 0.0)
+
+
+def p_hessNqSupp_yieldElas(own_prod, p_yieldElas, follows, price_rel):
+    r"""CAPRI's yield term on the market supply Hessian's diagonal: its price experiments hold the yields, so it adds
+    the yields' own-price response to the measured one (with market.hessian_yields "capri").
+
+    CAPRI's GAMS (supply/calibrate_supply.gms l. 444-455):
+
+          p_hessNqSupp(RMS,XXX,YYY,"CAL") $ sum(sameas(RMS,MS),1)
+               = sum( sameas(RMS,MS),
+                                               sum( (cap_to_trd(ROWS,XXX),OM_OBJE_SCEN) $ (cap_to_trd(OM_OBJE_SCEN,YYY) $ DATA(MS,"UVAG",OM_OBJE_SCEN,"Y")
+                                                         $ (v_netPutQuant.l(MS,ROWS) or xxOMYani(XXX))),
+
+                                                   [    ( p_netPutScens(OM_OBJE_SCEN,MS,ROWS) - v_netPutQuant.l(MS,ROWS) )
+                                                      / ( DATA(MS,"UVAG",OM_OBJE_SCEN,"Y")*%priceShockPercent%/100 )
+
+                                                        + sum(pact_to_y(mcact,rows), p_yieldElas(MS,mcact))  $ sameas(XXX,YYY)
+                                                         *  v_netPutQuant.l(MS,ROWS)/DATA(MS,"UVAG",OM_OBJE_SCEN,"Y") ] * p_inflationFactor(MS)));
+
+    own_prod: {crop: Series by country} of each crop's own product (kt; CAPRI's v_netPutQuant of the row, see
+    p_netPutElas's departures); p_yieldElas: {crop: elasticity} (supply/yield_elas.gms; yield_price_elasticity.csv);
+    follows: {crop: (market row, its share of the row's relative price change)}: the row's own crop with 1, durum in
+    wheat's row with 0.5 (arm/set_prices.gms l. 57-61, model_price_follows.csv); price_rel: {row: the row's price
+    relative to its reference at the measured state} (1 + the price signal; 1 at a baseline). Returns {(country, row):
+    term} in the Hessian's units (kt per unit of the price ratio): p_yieldElas x share x production / price_rel.
+
+    Departures from CAPRI: CAPRI's term is per supply row and price experiment (its WHEA sums the SWHE and DWHE rows
+    over both experiments' prices); the model shocks one wheat price that moves durum's by half, so durum's term is the
+    response of its yield to that. The units are the price ratio (CAPRI's EUR per t: / UVAG x p_inflationFactor)."""
+    out = {}
+    for c, (row, share) in follows.items():
+        e = float(p_yieldElas.get(c, 0.0))
+        q = own_prod.get(c)
+        if e <= 0.0 or q is None:
+            continue
+        pr = float(price_rel.get(row, 1.0)) or 1.0
+        for cc, v in q.items():
+            v = float(v)
+            if v and v == v:
+                out[(cc, row)] = out.get((cc, row), 0.0) + e * float(share) * v / pr
+    return out
+
+
 class HessianBlock:
     def _measure_pending_hessian(self, pend) -> None:
         """The market supply Hessian of the baseline, measured at the baseline's start on calibrated models (the
@@ -168,6 +253,13 @@ class HessianBlock:
         if kkt and not skip:
             raise ValueError('market.hessian_method = "kkt" needs market.hessian_skip_unchanged = true (its base '
                              're-solve records the base points)')
+        # the yields held in the price experiments, as CAPRI's, and its yield term on the diagonal
+        # (market.hessian_yields "capri", 6 December 2026; p_hessNqSupp_yieldElas)
+        fixed_y = str(_settings().get("market.hessian_yields")) == "capri"
+        if fixed_y and not skip:
+            raise ValueError('market.hessian_yields = "capri" needs market.hessian_skip_unchanged = true (the base is '
+                             're-solved with the yields held, as the experiments)')
+        from capri_mod.supply.supply_module import RegionalSupplyModel as _RSM_y
         from capri_mod.supply import capri_regional_nlp as _crn_h
         cols_y = [c for c in sig0.index if c in q0.columns and float(q0[c].clip(lower=0).sum()) > float(_settings().get("market.hessian_min_supply_kt"))]
         cols_y += [c for c in self.MARKET_SUPPLY_FEED_COLS if c in sig0.index and c not in cols_y]
@@ -215,6 +307,8 @@ class HessianBlock:
                            if str(_settings().get("supply.nlp_linear_solver")).lower() != "mumps" else ())
                         # 29 October 2026: the shocks' solutions from the KKT conditions (beyond CAPRI)
                         + (("kkt-step",) if kkt else ())
+                        # 6 December 2026: the yields held in the experiments, CAPRI's yield term on the diagonal
+                        + ((("hessian-yields", "capri"),) if fixed_y else ())
                         # 21 November 2026 (K196): the fertiliser options' calibration leaves CAPRI's relSubs0 x
                         # costParLin at their initial share (the only form since its setting was retired on
                         # 23 November 2026; the key part kept, so the Hessians measured since 21 November stay valid)
@@ -255,10 +349,19 @@ class HessianBlock:
             t = pd.read_parquet(cfile)
             ms_h = {ms: g.pivot(index="x", columns="y", values="dq").fillna(0.0) for ms, g in t.groupby("ms")}
             ms_h, eu, sup, blocks = self._split_hessian_ms(ms_h)
+            # the point elasticities measured with it (p_netPutElas; none beside a Hessian cached before 6 December
+            # 2026)
+            efile = cdir / f"{key}.elas.parquet"
+            if efile.exists():
+                run_manifest.note_read(efile)
+                self.res.market_supply_elas = pd.read_parquet(efile)
+            else:
+                self.res.market_supply_elas = None
             # "products" kept as before (the columns with a response here, the prices shocked when computed); both
             # counts named in either case (29 October 2026)
             self.res.market_supply_hessian_info = {"source": "cache", "file": str(cfile), "products": len(eu.columns),
-                                               "prices_shocked": len(cols_y), "columns_with_response": len(eu.columns)}
+                                               "prices_shocked": len(cols_y), "columns_with_response": len(eu.columns),
+                                               "elasticities": str(efile) if efile.exists() else None}
             _cst.setdefault(self.res, "market_supply_hessian_log", []).append(dict(self.res.market_supply_hessian_info))
             _runlog.current().sub(f"Market supply Hessian read from the cache ({cfile.name}): {len(cols_y)} prices, "
                                   f"{len(eu.columns)} columns with a response")
@@ -334,6 +437,9 @@ class HessianBlock:
         yr0 = (getattr(sm.seen, "yani_price_ratio", None), getattr(sm.seen, "yani_price_ratio_ms", None),
                getattr(sm.seen, "yani_price_ratio_m", None))
         q_ref, n_skipped, n_solved = q0, 0, 0
+        # the base's young-animal use (CAPRI's v_youngAnimUse, the denominator of their elasticities, p_netPutElas)
+        yuse_ref = self._young_animal_use_frame(supply_results, q0.index, yani_goods)
+        erows = []
         verify = skip and __import__("os").environ.get("CAPRI_HESSIAN_SKIP_VERIFY", "") == "1"
         if skip:
             # the base re-solved from the baseline's state first, each region's first solve fingerprinted: a shock
@@ -353,15 +459,19 @@ class HessianBlock:
                     _st.pop(mo_.res, "kkt_ipopt", None)
                 _crn_h.KKT_MODE = "record"
             _t_b = time.time()
+            _RSM_y.hess_fixed_yields = fixed_y
             try:
                 res_b = sm.run(price_signals=sig0, policy_scenario=pol, regions=regs, verbose=False)
             finally:
                 sm.seen.hess_probe = None
                 _crn_h.KKT_MODE = None
+                _RSM_y.hess_fixed_yields = False
             q_ref = bridged(res_b)
+            yuse_ref = self._young_animal_use_frame(res_b, q_ref.index, yani_goods)
             sm.seen.hess_base_res = res_b
             _rl.sub(f"Market supply Hessian: the base re-solved in {time.time() - _t_b:.0f} s, its largest deviation "
                     f"from the baseline {float((q_ref - q0).abs().max().max()):.3g} kt")
+        _RSM_y.hess_fixed_yields = fixed_y
         try:
             _t_h0 = time.time()
             _h_floor = float(_settings().get("market.hessian_entry_floor"))   # Hessian entries below it are dropped
@@ -415,16 +525,26 @@ class HessianBlock:
                 n_solved += len(res)
                 # the price change each country's models saw (Norway's young-animal prices are its own market's)
                 div = pd.Series([float(dr_ms.get(capri_ms(str(cc)), dr)) for cc in q0.index], index=q0.index)
-                dq = (bridged(res) - q_ref).reindex(index=q0.index, columns=q0.columns).fillna(0.0).div(div, axis=0)
+                q_s = bridged(res)
+                dq = (q_s - q_ref).reindex(index=q0.index, columns=q0.columns).fillna(0.0).div(div, axis=0)
                 for ms in dq.index:
                     for x in dq.columns:
                         v = float(dq.at[ms, x])
                         if abs(v) > _h_floor:
                             rows.append((ms, x, y, v))
+                # the experiment's point elasticities (CAPRI's p_netPutElas; every shock is the price's relative change
+                # market.nq_price_shock, the young animals' and Norway's included)
+                el = p_netPutElas(q_s, q_ref, self.MARKET_SUPPLY_SHOCK, yuse_ref)
+                for ms in el.index:
+                    for x in el.columns:
+                        v = float(el.at[ms, x])
+                        if v != 0.0:
+                            erows.append((ms, x, y, v))
         finally:
             sm.seen.hess_probe = None
             _crn_h.KKT_MODE = None
             _st.pop(sm.seen, "hess_base_res", None)
+            _RSM_y.hess_fixed_yields = False
         n_kkt_ipopt = 0
         if kkt:
             for mo_ in sm._models.values():
@@ -446,17 +566,38 @@ class HessianBlock:
         _st.pop(sm.res, "hess_fp", None)
         _st.pop(sm.res, "hess_verify", None)
         t = pd.DataFrame(rows, columns=["ms", "x", "y", "dq"])
+        if fixed_y:
+            # CAPRI's yield term on the diagonal (the experiments held the yields), from the re-solved base's production
+            agg_b = sm.aggregate_supply(res_b, by_country=True)
+            ye = _RSM_y.yield_price_elasticity()
+            own_b = {c: agg_b[f"{c}.{c}"] for c in ye if f"{c}.{c}" in agg_b.columns}
+            follows = {c: (c, 1.0) for c in own_b if c in q0.columns}
+            follows.update({a_: (c_, float(PRICE_FOLLOWS_SHARE[a_])) for a_, c_ in PRICE_FOLLOWS_EU
+                            if a_ in own_b and c_ in q0.columns and a_ not in q0.columns})
+            yt = p_hessNqSupp_yieldElas(own_b, ye, follows, {c: 1.0 + float(sig0.get(c, 0.0)) for c in q0.columns})
+            if yt:
+                t = (pd.concat([t, pd.DataFrame([(ms_, x_, x_, v_) for (ms_, x_), v_ in yt.items()],
+                                                columns=["ms", "x", "y", "dq"])], ignore_index=True)
+                     .groupby(["ms", "x", "y"], as_index=False, sort=False)["dq"].sum())
         cdir.mkdir(parents=True, exist_ok=True)
         # written whole, then renamed: another process (parallel test workers, two runs) reads a complete file or none
         import os as _os
         _tmp = cdir / f"{key}.{_os.getpid()}.tmp"
         t.to_parquet(_tmp, index=False)
+        # the point elasticities beside it (CAPRI's supply_elas_<...>.gdx holds p_elasSupp with p_hessNqSupp), written
+        # first: a reader that finds the Hessian finds them
+        te = pd.DataFrame(erows, columns=["ms", "x", "y", "p_netPutElas"])
+        _tmpe = cdir / f"{key}.elas.{_os.getpid()}.tmp"
+        te.to_parquet(_tmpe, index=False)
+        _os.replace(_tmpe, cdir / f"{key}.elas.parquet")
+        self.res.market_supply_elas = te
         _os.replace(_tmp, cfile)
         ms_h = {ms: g.pivot(index="x", columns="y", values="dq").fillna(0.0) for ms, g in t.groupby("ms")}
         ms_h, eu, sup, blocks = self._split_hessian_ms(ms_h)
         self.res.market_supply_hessian_info = {"source": "computed", "file": str(cfile), "products": len(cols_y),
                                            "prices_shocked": len(cols_y), "columns_with_response": len(eu.columns),
-                                           "seconds": round(_t.time() - t0, 1), "base_resolve_max_dev_kt": dev}
+                                           "seconds": round(_t.time() - t0, 1), "base_resolve_max_dev_kt": dev,
+                                           "elasticities": str(cdir / f"{key}.elas.parquet")}
         if kkt:
             # the regional solves of the shocks that IPOPT made (the shock changed the problem's structure)
             self.res.market_supply_hessian_info.update(method="kkt", kkt_ipopt_solves=n_kkt_ipopt)

@@ -1,0 +1,157 @@
+"""CAPRI's point price elasticities of its supply models against the model's (the independence plan's stage 2.5, PMP
+check; 6 December 2026).
+
+CAPRI measures its supply models' response after their calibration (supply/calibrate_supply.gms l. 175-222): every
+product's price of the objective raised by %priceShockPercent% (1), all regional models re-solved, the net put summed by
+member state, p_netPutElas = (scenario / base - 1) x 100 / %priceShockPercent% (pricescen/reporting.gms l. 82-113;
+young animals relative to the mean of supply and use), stored as p_elasSupp next to p_hessNqSupp
+(results/arm/supply_elas_2_<BAS><SIM><CC>defaulta.gdx, calibrate_supply.gms l. 503-514). The model measures the same
+experiment for its market supply Hessian (capri_mod/coupling/hessian.py, _market_supply_hessian, at the baseline's
+calibration point) and stores the elasticities beside it (hessian.p_netPutElas, the cache's <key>.elas.parquet).
+
+This check runs the model's baseline of the year on the member states' regions up to that measurement (or reads an
+elasticity file a run wrote, --elas) and compares with CAPRI's p_elasSupp of the same year (the raw set
+nuvolaTeam/capri-mod-raw, capri/results/arm/supply_elas_2_17<SIM><CC>defaulta/p_ElasSupp.parquet: the star-3.0
+distribution's files). CAPRI's results only check, they steer nothing.
+
+    python tools/check/supply_point_elas_check.py [--ms AT,DE] [--year 2030] [--elas FILE] [--out CSV]
+
+Printed: the own-price elasticities by product (CAPRI, model, ratio), per member state and their summary; the cross-price
+elasticities' agreement (sign, correlation). The pairs only in one of the two are counted.
+"""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import io
+import sys
+import warnings
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+warnings.filterwarnings("ignore")
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "build"), str(ROOT / "tools" / "lib")]
+# the young-animal goods' CAPRI products (the builder's balances: produced items)
+from build_young_animals_2030 import BAL_BY_SEX  # noqa: E402
+
+RAW = "nuvolaTeam/capri-mod-raw"
+#: the model's young-animal rows and columns ("YANI:<good>") -> CAPRI's product
+YANI_CODE = {"YANI:" + g: next(iter(items[0])) for g, items in BAL_BY_SEX.items()}
+
+
+def capri_elas(year: int, ccs) -> pd.DataFrame:
+    """CAPRI's p_elasSupp of the year's supply calibration for the member states ccs (the files' two letters, "TU"
+    Turkey's): ms (CAPRI's code, AT000000 or TUR), x, y, capri."""
+    from huggingface_hub import hf_hub_download
+    sim = str(year)[2:]
+    out = []
+    for cc in ccs:
+        try:
+            f = hf_hub_download(RAW, f"capri/results/arm/supply_elas_2_17{sim}{cc}defaulta/p_ElasSupp.parquet",
+                                repo_type="dataset")
+        except Exception as e:                       # a member state without CAPRI's file: said, and left out
+            print(f"{cc}: no CAPRI file ({type(e).__name__})", flush=True)
+            continue
+        d = pd.read_parquet(f)
+        d = d[(d.d4 == "CAL") & (d.special.fillna("") == "")]
+        out.append(pd.DataFrame({"ms": d.d1, "x": d.d2, "y": d.d3, "capri": d.value.astype(float)}))
+    return pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=["ms", "x", "y", "capri"])
+
+
+def model_elas(year: int, ms_list) -> pd.DataFrame:
+    """The model's p_netPutElas at its baseline of the year, measured on the regions of the member states ms_list (the
+    two letters of CAPRI's codes): ms (the model's country), x, y, model."""
+    from capri_mod.model import CAPRIModel
+    from capri_mod.projection import ProjectionModule, BaselineTrajectory
+    from capri_mod.data.inputs import trajectories_dir
+    from capri_mod.data.definitions import capri_ms
+    from capri_mod import settings as _S
+    _S.activate(_S.current().replace({"projection.sim_year": int(year)}))
+    m = CAPRIModel(data_dir=str(ROOT / "capri_data"), verbose=False)
+    traj = BaselineTrajectory.from_file(str(ROOT / "capri_data" / "scenarios" / f"capri_ref_{year}"))
+    pmod = ProjectionModule(m, traj, capri_prices_dir=str(trajectories_dir(ROOT / "capri_data", year)))
+    data, _ = pmod.project_data(year)
+    pm = pmod._model_for(data)
+    from capri_mod.data.definitions import REGION_TO_COUNTRY
+    regions = [r for r in pm.data["areas"].index if capri_ms(REGION_TO_COUNTRY.get(r, r))[:2] in set(ms_list)]
+    if not regions:
+        raise SystemExit(f"no model region in {ms_list}")
+    print(f"the model's {year} baseline on {len(regions)} regions of {','.join(ms_list)}, to the market supply "
+          f"Hessian's measurement", flush=True)
+    with contextlib.redirect_stdout(io.StringIO()):
+        pm.run(scenario="BASELINE", regions=regions, max_outer_iter=1)
+    info = dict(getattr(pm.res, "market_supply_hessian_info", None) or {})
+    el = getattr(pm.res, "market_supply_elas", None)
+    if el is None:
+        raise SystemExit(f"the market supply Hessian ({info.get('source')}: {info.get('file')}) has no elasticities "
+                         "beside it (cached before 6 December 2026): remove that cache file to measure again")
+    print(f"the measurement: {info.get('source')}, {info.get('elasticities')}", flush=True)
+    return el.rename(columns={"p_netPutElas": "model"})
+
+
+def to_capri_codes(el: pd.DataFrame) -> pd.DataFrame:
+    """The model's codes to CAPRI's: the member state (capri_ms: AT000000, TUR), the young animals' goods
+    (YANI_CODE)."""
+    from capri_mod.data.definitions import capri_ms
+    e = el.copy()
+    e["ms"] = [capri_ms(str(c)) for c in e.ms]
+    e["x"] = e.x.map(lambda c: YANI_CODE.get(c, c))
+    e["y"] = e.y.map(lambda c: YANI_CODE.get(c, c))
+    return e
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ms", default="AT", help="member states, CAPRI codes (comma-separated; ALL with --elas: every one "
+                                                "in the file)")
+    ap.add_argument("--year", type=int, default=2030)
+    ap.add_argument("--elas", type=Path, default=None,
+                    help="an elasticity file a run wrote (the Hessian cache's <key>.elas.parquet) instead of a run")
+    ap.add_argument("--out", type=Path, default=None)
+    a = ap.parse_args()
+    ms_list = [x.strip() for x in a.ms.split(",") if x.strip()]
+    if a.elas is not None:
+        mod = pd.read_parquet(a.elas).rename(columns={"p_netPutElas": "model"})
+    else:
+        mod = model_elas(a.year, ms_list)
+    mod = to_capri_codes(mod)
+    if a.ms != "ALL":
+        mod = mod[mod.ms.str[:2].isin(ms_list)]
+    ccs = sorted({c[:2] for c in mod.ms}) if a.ms == "ALL" else ms_list
+    cap = capri_elas(a.year, ccs)
+    # the pairs CAPRI reports (its p_elasSupp: rows with an own-price elasticity; supply/calibrate_supply.gms l. 503-504)
+    j = cap.merge(mod, on=["ms", "x", "y"], how="left")
+    j["model"] = j.model.fillna(0.0)
+    own = j[j.x == j.y].copy()
+    own["ratio"] = own.model / own.capri
+    print(f"\nown-price elasticities, CAPRI's {a.year} supply calibration (p_elasSupp) and the model's (p_netPutElas)")
+    for ms, g in own.groupby("ms"):
+        print(f"{ms}: " + ", ".join(f"{r.x} {r.capri:.2f}/{r.model:.2f}" for r in g.itertuples()))
+    tab = own.groupby("x").agg(n=("ratio", "size"), capri_median=("capri", "median"), model_median=("model", "median"),
+                               ratio_median=("ratio", "median"),
+                               within_25pct=("ratio", lambda s: float(((s - 1).abs() < 0.25).mean())))
+    print("\nby product (member states with CAPRI's own-price elasticity):")
+    print(tab.round(2).to_string())
+    r = own.ratio.replace([np.inf, -np.inf], np.nan).dropna()
+    print(f"\nall own-price pairs: {len(own)}, the model's 0 (no response) {int((own.model == 0).sum())}, ratio median "
+          f"{r.median():.2f}, within 25%: {((r - 1).abs() < 0.25).mean():.1%}, within 50%: "
+          f"{((r - 1).abs() < 0.5).mean():.1%}")
+    cr = j[(j.x != j.y)]
+    nz = cr[(cr.capri != 0) & (cr.model != 0)]
+    print(f"cross-price pairs: {len(cr)} (CAPRI's), the model's nonzero {int((cr.model != 0).sum())}; where both: "
+          f"{len(nz)}, same sign {(np.sign(nz.capri) == np.sign(nz.model)).mean():.1%}, correlation "
+          f"{nz[['capri', 'model']].corr().iloc[0, 1]:.2f}" if len(nz) > 1 else f"cross-price pairs: {len(cr)}")
+    only_m = mod.merge(cap, on=["ms", "x", "y"], how="left")
+    only_m = only_m[only_m.capri.isna() & (only_m.x == only_m.y) & ~only_m.x.str.startswith("FEEDBLK:")]
+    if len(only_m):
+        print(f"own-price elasticities of the model without CAPRI's: {len(only_m)} "
+              f"({only_m.x.value_counts().head(12).to_dict()})")
+    if a.out:
+        j.to_csv(a.out, index=False)
+
+
+if __name__ == "__main__":
+    main()

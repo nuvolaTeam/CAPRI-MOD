@@ -275,7 +275,9 @@ class SolveBlock:
             # CAPRI's stage-one yield response: yields move with own price
             # against the baseline, not just area. Applied after the net-revenue
             # rebuild so it is not overwritten by it.
-            if price_shock is not None:
+            # (not in the market supply Hessian's price experiments with market.hessian_yields "capri": CAPRI holds the
+            # yields there and adds their elasticity to the Hessian's diagonal, calibrate_supply.gms l. 449-455)
+            if price_shock is not None and not type(self).hess_fixed_yields:
                 self.apply_yield_price_response(self.ev.price_shock_now)
 
         # Initial guess = base levels

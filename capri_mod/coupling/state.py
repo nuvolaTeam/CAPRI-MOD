@@ -133,6 +133,7 @@ class ModelResults(_Slots):
         "pool_losf",          # the regions' trade less the pool market's plan, worst pool (CAPRI's losf; trade constants "capri")
         "market_supply_hessian_info", # the market supply Hessian's record (source, file, time)
         "market_supply_hessian_log", # its records of the run
+        "market_supply_elas", # the point elasticities measured with it (CAPRI's p_netPutElas: ms, x, y)
     )
 
 

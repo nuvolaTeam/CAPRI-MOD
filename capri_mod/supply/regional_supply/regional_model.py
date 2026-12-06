@@ -257,6 +257,12 @@ class RegionalSupplyModel(NetRevenuesBlock, ConstraintsBlock, SolveBlock, Region
     #: setting outer_loop.nlp_tol_final (its value when the module is loaded until then)
     nlp_tol = float(_settings().get("outer_loop.nlp_tol_final"))
 
+    #: run state, set by the market supply Hessian's measurement (coupling/hessian.py) while it runs with
+    #: market.hessian_yields "capri": the yields held at their level in the price experiments (CAPRI's experiments
+    #: change p_uvagScen alone, calibrate_supply.gms l. 193-198; its endogenous yields, supply/endog_yields.gms, act
+    #: between the simulation's iterations), so apply_yield_price_response is not applied
+    hess_fixed_yields = False
+
 
     def __init__(self, region_data: RegionData, supply_elasticities: pd.Series,
                  use_share_term: bool = True):

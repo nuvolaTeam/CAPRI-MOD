@@ -1369,7 +1369,8 @@ CAPRI's stop rule, recorded every iteration since r135, flags rows that move by 
   whether CAPRI's soya swings there too.
   3 December 2026 (the project lead, 18:29: "fix ... K79"): Romania's soya is as elastic in the model as in CAPRI.
   tools/check/pmp_supply_elas_check.py --ms RO at the 2030 baseline (each price +-5%, all other prices fixed, no market
-  feedback; scratchpad k79/elas_ro.out) against CAPRI's own experiment (supply_elas_2_1720ROdefaulta, its 2020
+  feedback; scratchpad k79/elas_ro.out; the check replaced on 6 December 2026 by supply_point_elas_check.py, CAPRI's
+  procedure) against CAPRI's own experiment (supply_elas_2_1720ROdefaulta, its 2020
   calibration, a guide to magnitudes): soya 7.64 (CAPRI 8.28), sunflower 6.32 (5.06), grain maize 3.26 (2.05),
   rapeseed 3.11 (2.51). So the swing of RO050000's soya with a small change of the soya signal is the supply response
   CAPRI's own PMP terms give (capri2030), under CAPRI's iteration scheme and stop rule; CAPRI's remedy for such
@@ -8406,8 +8407,9 @@ Norway, Turkey and the Western Balkans in CAPRI's 2030 and 2040 terms).
 
 - **Effect:** supply.pmp_source "recipe" only (the default reads CAPRI's terms). The recipe's 2030 terms within 5% of
   CAPRI's in 89.1% of 11,918 region x activity pairs.
-- **Status:** fixed for the calibration point, the young animals and fallow (6 December 2026, the project lead's upload
-  of CAPRI's 2030 calibration runs, now on the raw set): build_pmp_recipe.calibration_point reads the calibration runs
+- **Status:** fixed for the calibration point, the young animals and fallow (6 December 2026, CAPRI's 2030 calibration
+  runs as they come with the star-3.0 distribution, uploaded by the project lead, now on the raw set):
+  build_pmp_recipe.calibration_point reads the calibration runs
   (res_2_1730cap_after_2014_cal<CC>defaulta), the cells they do not report (the land types' levels) from the reference,
   the young animals' unit values from p_uvagStore, the rents by build_land_rents.rents on that point; fallow's
   technologies by its premiums at the point. The recipe's terms within 5% of CAPRI's: 2030 96.2%, 2017 99.7% (and with
