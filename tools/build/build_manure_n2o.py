@@ -15,13 +15,20 @@ Written (capri_data/2017/environment/):
   manure_n2o_factors.csv  region, animal, f_man, f_app, f_gra, f_lea: t N2O-N per t of manure N (CAPRI 2017
                           res_17: N2O items over MANN, CAPRI activities aggregated to the model's animals with
                           manure N x level weights; model regions take their CAPRI region, else the national row)
-  manure_n2o_tech.csv     region, animal, technology, r_hou, r_app: CAPRI's relative reduction of housing and
+Written in the year's folder:
+  manure_n2o_tech_<year>.csv  region, animal, technology, r_hou, r_app: CAPRI's relative reduction of housing and
                           storage (r_hou, applied to N2OMAN: CAPRI gives it as N2OHOU, used only for the
                           options its housing equation HOUSN_ sums) and application N2O per unit adopting
-                          the option, weighted over the animal's sub-activities as in ammonia_tech_model.csv
-                          (weight x manure N); combined options take their cover's effect
+                          the option, weighted over the animal's sub-activities as in ammonia_tech_model_<year>.csv
+                          (weight x manure N, the weights of the year's animals); combined options take their cover's
+                          effect (capri_data/2017/environment/manure_n2o_tech.csv until 5 December 2026)
 
-    python tools/build/build_manure_n2o.py [--dump-dir capri_sources/capreg]
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) writes manure_n2o_factors.csv (CAPREG's 2017 results: of no
+year) and manure_n2o_tech_2030.csv (the sub-activities' weights of CAPRI's 2030 reference) in
+capri_data/baselines/capri_greendeal_ref/1730/environment; 2017 writes manure_n2o_tech_2017.csv (CAPREG's 2017 weights,
+ammonia_tech_model_2017.csv and the effects of 2017) in capri_data/2017/environment.
+
+    python tools/build/build_manure_n2o.py [--dump-dir capri_sources/capreg] [--year 2030 | 2017]
 """
 from __future__ import annotations
 import argparse, glob, importlib.util, json, re
@@ -59,7 +66,9 @@ def _load(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dump-dir", type=Path, default=SOURCES / "capreg")
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
     a = ap.parse_args()
+    from _year_io import ypath
     c2m = _load(ROOT / "tools" / "build" / "build_livestock_output_coef.py").CAPRI_TO_MODEL
     v = defaultdict(lambda: defaultdict(dict))
     for f in glob.glob(str(a.dump_dir / "res_17*.txt")):
@@ -103,7 +112,8 @@ def main():
     _sys_sio.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))
     from _sources_io import read_source, write_source
     eff = read_source(Path(__file__).resolve().parents[2] / "capri_data" / "sources" / "intermediate" / "ammonia"
-                      / "ammonia_technology_effects.parquet")
+                      / ("ammonia_technology_effects.parquet" if a.year == 2030
+                         else f"ammonia_technology_effects_{a.year}.parquet"))   # build_ammonia_technologies.effects_path
     eff = eff[eff["item"].isin(["N2OHOU", "N2OAPP"])]
     lit = _read_csv(amm / "p_litRevAmmoTechsAdd.csv")
     lit = lit[lit["item"].isin(["N2OHOU", "N2OAPP"]) & (lit["technology"] == "ManAcid")]
@@ -111,7 +121,7 @@ def main():
     E = {(r.region, r.activity, r.technology, r.item): float(r.reduction) for r in eff.itertuples()}
     for r in lit.itertuples():
         E[(r.region, r.activity, r.technology, r.item)] = float(r.value)
-    tm = _read_csv(amm / "ammonia_tech_model.csv")
+    tm = _read_csv(ypath("abatement/ammonia/ammonia_tech_model_{SIMY}.csv", a.year))
     out = defaultdict(lambda: [0.0, 0.0, 0.0])       # (region, animal, tech) -> [w, w r_hou, w r_app]
     for r in tm.itertuples():
         creg, cact = str(r.sub).split("|")
@@ -126,8 +136,9 @@ def main():
                          for k, v_ in out.items() if v_[0] > 0])
     tech = tech[(tech["r_hou"].abs() > 1e-9) | (tech["r_app"].abs() > 1e-9)]
     dest = ROOT / "capri_data" / "2017" / "environment"
-    fac.to_csv(dest / "manure_n2o_factors.csv", index=False)
-    tech.to_csv(dest / "manure_n2o_tech.csv", index=False)
+    if a.year == 2030:                                # the factors are CAPREG's 2017 (of no year): written once
+        fac.to_csv(dest / "manure_n2o_factors.csv", index=False)
+    tech.to_csv(ypath("environment/manure_n2o_tech_{SIMY}.csv", a.year), index=False)
     tot = fac[["f_man", "f_app", "f_gra", "f_lea"]].sum(axis=1)
     print(f"manure_n2o_factors.csv: {len(fac)} rows, {fac.region.nunique()} regions; direct N2O-N / manure N median "
           f"{tot.median():.4f} (model's flat factor 0.02); manure_n2o_tech.csv: {len(tech)} rows; median effects "

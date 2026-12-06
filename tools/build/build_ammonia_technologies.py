@@ -17,7 +17,16 @@ projections end in 2020, so 2020 is used (REGISTERED). Grazing share: (1 - HD/36
 (RCEmissions, solid types). Concrete storage (ManStorCon) needs CAPRI's endoLeach switch, which
 is off in the simulation settings, so it is not built.
 
-Output: capri_data/2017/abatement/ammonia/ammonia_technologies.csv
+Output: ammonia_technologies_<year>.csv in the year's folder (capri_data/2017/abatement/ammonia/ammonia_technologies.csv
+until 5 December 2026) and the intermediate capri_data/sources/intermediate/ammonia/ammonia_technology_effects.parquet.
+
+The year (--year, KNOWN_ISSUES K253): 2030 (the default), the animals' MANN and DAYS of CAPRI's 2030 reference and the
+cost curves on its herds (build_ammonia_cost_curves.py), to capri_data/baselines/capri_greendeal_ref/1730/abatement/
+ammonia/ammonia_technologies_2030.csv; 2017, the base year: CAPREG's 2017 MANN and DAYS and the cost curves of 2017,
+to capri_data/2017/abatement/ammonia/ammonia_technologies_2017.csv and ammonia_technology_effects_2017.parquet (the
+2030 intermediate keeps its name).
+
+    python tools/build/build_ammonia_technologies.py [--year 2030 | 2017]
 """
 from __future__ import annotations
 
@@ -82,13 +91,27 @@ def graz_share(ctry, act, RCE=None):
     return max(0.0, (1 - hd / 365.0) * (1 - (et or 0.0) / 100.0))
 
 
-def build():
-    INV, ADD, FOP, PRICE, STOR, MIN, KGN, nvz, HEADS, HOLD, MD = cc.load()
+def effects_path(year=2030):
+    """The effects' intermediate of the year: ammonia_technology_effects.parquet (2030), _<year> otherwise."""
+    d = ROOT / "capri_data" / "sources" / "intermediate" / "ammonia"
+    return d / ("ammonia_technology_effects.parquet" if int(year) == 2030
+                else f"ammonia_technology_effects_{int(year)}.parquet")
+
+
+def out_path(year=2030):
+    """ammonia_technologies_<year>.csv in the year's folder (KNOWN_ISSUES K253)."""
+    import sys as _sys_y
+    _sys_y.path.insert(0, str(ROOT / "tools" / "lib"))
+    from _year_io import ypath
+    return ypath("abatement/ammonia/ammonia_technologies_{SIMY}.csv", year)
+
+
+def build(year=2030):
+    INV, ADD, FOP, PRICE, STOR, MIN, KGN, nvz, HEADS, HOLD, MD = cc.load(year)
     import sys as _sys_sio
     _sys_sio.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))
     from _sources_io import read_source, write_source
-    AMI = Path(__file__).resolve().parents[2] / "capri_data" / "sources" / "intermediate" / "ammonia"
-    curves = read_source(AMI / "ammonia_cost_curves.parquet")
+    curves = read_source(cc.curves_path(year))
     CUR = {(r.region, r.activity, r.manure_system.lower(), r.technology): (r.alpha, r.beta) for r in curves.itertuples()}
     rains = _read_csv(D / "bNumAniRAINS.csv", dtype={"year": str})
     RN = {(r.region, r.animal_mitt): r.value for r in rains[rains.year == RAINS_YEAR].itertuples()}
@@ -224,7 +247,7 @@ def build():
                             ini, mx, "" if qe is None else qe,
                             den, tl, gz])
     out = endo_leach(out, MD, KGN, STOR, MIN, nvz, AP)
-    with open(D / "ammonia_technologies.csv", "w", newline="") as f:
+    with open(out_path(year), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["region", "activity", "technology", "target", "CostParLin", "CostParSqr", "IniShare",
                     "MaxShare", "qemitt", "applicability", "liquid_share", "grazing_share"])
@@ -235,8 +258,7 @@ def build():
     _sys_sio.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))
     from _sources_io import read_source, write_source
     write_source(pd.DataFrame(effects, columns=["region", "activity", "technology", "item", "reduction"]),
-                 Path(__file__).resolve().parents[2] / "capri_data" / "sources" / "intermediate" / "ammonia"
-                 / "ammonia_technology_effects.parquet", index=False)
+                 effects_path(year), index=False)
     return out
 
 
@@ -350,4 +372,7 @@ def _env_cov(rs, act, tl, ctry, cat, nvz, AP):
 
 
 if __name__ == "__main__":
-    print(len(build()), "technology entries")
+    import argparse as _ap
+    _p = _ap.ArgumentParser()
+    _p.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    print(len(build(_p.parse_args().year)), "technology entries")

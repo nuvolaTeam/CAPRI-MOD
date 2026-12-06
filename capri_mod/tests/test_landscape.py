@@ -10,7 +10,8 @@ import pytest
 from capri_mod.supply.equations import landscape as L
 
 ROOT = Path(__file__).resolve().parents[2]
-MITI = ROOT / "capri_data" / "2017" / "abatement" / "mitigation"
+# the 2030 tables (K253)
+MITI = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"
 
 
 def test_landscape_statements():
@@ -57,7 +58,7 @@ def test_landscape_tables():
     at its initial share, MaxShare at least 6% and the initial share, costsaving0 0 (CAPRI's ini run holds the features
     at 0), the woody and grassy features net of the strips' area with the strips on; the strips' cut MaxShare between
     the initial share and the strips' own."""
-    t = pd.read_csv(MITI / "landscape_options.csv", float_precision="round_trip")
+    t = pd.read_csv(MITI / "landscape_options_2030.csv", float_precision="round_trip")
     assert len(t) == 3000 and t["region"].nunique() == 250 and set(t["buff"]) == {0, 1}
     assert (t["costsaving0_eur_ha"] == 0).all() and (t["max_share"] >= np.maximum(0.06, t["ini_share"]) - 1e-15).all()
     foc = t["cost_lin_eur_ha"] + t["pmp_lin"] + t["pmp_sqr"] * t["ini_share"] - t["subs0"]
@@ -68,7 +69,7 @@ def test_landscape_tables():
     run = t.groupby(["region", "buff"]).apply(
         lambda g: g.loc[g["technology"].isin(["hedge", "fieldMarg", "smallWet"]), "ini_share"].sum(), include_groups=False)
     assert run.max() <= 0.13 + 1e-12                                # the 13% cap of the features with an effect
-    b = pd.read_csv(MITI / "landscape_buffer_maxshare.csv", float_precision="round_trip")
+    b = pd.read_csv(MITI / "landscape_buffer_maxshare_2030.csv", float_precision="round_trip")
     assert len(b) == 4000 and (b["max_share_landscape"] <= b["max_share"]).all()
     assert (b["max_share_landscape"] >= b["ini_share"]).all()
     assert (b.loc[b["technology"] == "Bufferbel1", "max_share_landscape"] == b.loc[b["technology"] == "Bufferbel1",
@@ -91,7 +92,7 @@ def test_landscape_block_in_the_regional_nlp():
     l. 5052-5056), LscpFeatWood_, LscpFeatGrsy_, LscpFeatAll_ with both options' terms (l. 4250-4280), LscpFeatArea_
     (l. 2324-2345), and the runoff factors with the features' no3run (l. 3289-3290, 3313-3314, 3348-3350)."""
     import casadi as ca
-    t = pd.read_csv(MITI / "landscape_options.csv", float_precision="round_trip")
+    t = pd.read_csv(MITI / "landscape_options_2030.csv", float_precision="round_trip")
     r = t[(t["region"] == "DK000000") & (t["buff"] == 1)].set_index("technology")
     techs = [{"tech": f, "m0": float(r.at[f, "ini_share"]), "ub": float(r.at[f, "max_share"]),
               "k1": float(r.at[f, "cost_lin_eur_ha"]), "lin": float(r.at[f, "pmp_lin"]), "sqr": float(r.at[f, "pmp_sqr"]),
@@ -133,7 +134,7 @@ def test_landscape_in_the_accounts():
     from capri_mod.environmental.equations.soil_erosion import p_Cmfactor_arab
     from capri_mod.environmental.equations import calc_cbalance as CB
     from capri_mod.income.mitigation_items import buffer_strip_items
-    t = pd.read_csv(MITI / "landscape_options.csv", float_precision="round_trip")
+    t = pd.read_csv(MITI / "landscape_options_2030.csv", float_precision="round_trip")
     r = t[(t["region"] == "DK000000") & (t["buff"] == 0)].set_index("technology")
     nb = NitrogenBlock.__new__(NitrogenBlock)
     sh = {f: float(r.at[f, "ini_share"]) for f in L.MITI_TECH_BIOD}

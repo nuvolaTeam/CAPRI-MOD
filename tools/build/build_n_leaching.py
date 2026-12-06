@@ -21,12 +21,19 @@ Data read: capri_data/sources/intermediate/capri_res/gd2030_endotech_ini_nbalanc
 (tools/build/extract_gd2030_nbalance.py; this builder extracted it until 29 October 2026)
 
 Data written
-  capri_data/2017/abatement/ammonia/n_leaching_region.csv  region, leach_base, leach_ini, exp_imp
-      leach_base  p_Nemidat(NITF, N, Leach, Surf) (n_cascade_region.csv leach)
+  n_leaching_region_<year>.csv in the year's folder (capri_data/2017/abatement/ammonia/n_leaching_region.csv until
+  5 December 2026): region, leach_base, leach_ini, exp_imp
+      leach_base  p_Nemidat(NITF, N, Leach, Surf) (n_cascade_region_<year>.csv leach)
       leach_ini   LEACHI / SURSOI of the run (CAPRI's v_nitrBalance(Leach) there)
-      exp_imp     EXPPRD / IMPORT of CAPRI's 2030 reference (capri_gnb_components_2030.csv; the supply model's %data%)
+      exp_imp     EXPPRD / IMPORT of the year's N balance (capri_gnb_components_<year>.csv; the supply model's %data%)
 
-    python tools/build/build_n_leaching.py
+The year (--year, KNOWN_ISSUES K253): 2030 (the default), CAPRI's Green Deal reference with endogenous technologies
+('ini' run) and CAPRI's 2030 reference, as above; 2017, the base year: CAPREG's 2017 results, LEACHI / SURSOI of its
+"NITF" column (res_17<CC>/DATA2 of the raw set, "Y", kept in capreg_y_2017.parquet; per ha of UAAR both, so the ratio is the share; CAPREG has no
+options: the share at the data's own technology) and EXPPRD / IMPORT of capri_gnb_components_2017.csv (CAPREG's 2017
+balance), on CAPRI's regional units and member states (CAPREG's NUTS1 rows left out).
+
+    python tools/build/build_n_leaching.py [--year 2030 | 2017 [--raw DIR]]
 """
 from __future__ import annotations
 
@@ -38,19 +45,34 @@ import sys as _sys_sio  # noqa: E402
 _sys_sio.path.insert(0, str(ROOT / "tools" / "lib"))
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 SRC = ROOT / "capri_data" / "sources" / "intermediate" / "capri_res" / "gd2030_endotech_ini_nbalance.parquet"
-OUT = ROOT / "capri_data" / "2017" / "abatement" / "ammonia" / "n_leaching_region.csv"
 
 
-def build():
+def capreg_nbalance(raw=None):
+    """{region: {LEACHI, SURSOI}}: CAPREG's 2017 results' "NITF" column (res_17<CC>/DATA2, "Y"; the kept extract
+    capri_data/sources/raw/capri/results/capreg/capreg_y_2017.parquet, tools/lib/_year_io.capreg_y) on CAPRI's regions."""
+    from _year_io import capreg_y
+    t = capreg_y(raw)
+    t = t[t["activity"].isin(["LEACHI", "SURSOI"]) & (t["item"] == "NITF")]
     d = {}
-    for r in source_records(SRC):
-        d.setdefault(r["region"], {})[r["item"]] = float(r["value"])
+    for r in t.itertuples(index=False):
+        d.setdefault(r.region, {})[r.activity] = float(r.value)
+    return d
+
+
+def build(year=2030, raw=None):
+    from _year_io import ypath
+    d = {}
+    if int(year) == 2030:
+        for r in source_records(SRC):
+            d.setdefault(r["region"], {})[r["item"]] = float(r["value"])
+    else:
+        d = capreg_nbalance(raw)
     base = {}
-    for r in csv.DictReader(open(ROOT / "capri_data" / "2017" / "abatement" / "ammonia" / "n_cascade_region.csv")):
+    for r in csv.DictReader(open(ypath("abatement/ammonia/n_cascade_region_{SIMY}.csv", year))):
         if r["factor"] == "leach":
             base[r["region"]] = float(r["value"])
     gnb = {}
-    for r in csv.DictReader(open(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "capri_gnb_components_2030.csv")):
+    for r in csv.DictReader(open(ypath("environment/capri_gnb_components_{SIMY}.csv", year))):
         gnb.setdefault(r["capri_region"], {})[r["item"]] = float(r["kg_n_per_ha"])
     rows = []
     for reg in sorted(set(base) | set(d)):
@@ -62,7 +84,8 @@ def build():
         if reg not in base and ini is None:
             continue
         rows.append([reg, base.get(reg, ""), "" if ini is None else ini, "" if e is None else e])
-    with open(OUT, "w", newline="") as fh:
+    out = ypath("abatement/ammonia/n_leaching_region_{SIMY}.csv", year)
+    with open(out, "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["region", "leach_base", "leach_ini", "exp_imp"])
         w.writerows(rows)
@@ -70,8 +93,13 @@ def build():
 
 
 if __name__ == "__main__":
-    rows = build()
-    print(len(rows), "regions ->", OUT)
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    ap.add_argument("--raw", default=None, help="the raw set's capri folder: re-extract CAPREG's kept rows from it")
+    a = ap.parse_args()
+    rows = build(a.year, a.raw)
+    print(len(rows), "regions")
     for r in rows:
         if r[0] in ("DE110000", "NL220000", "PL220000", "DK000000", "FRH00000"):
             print(r)

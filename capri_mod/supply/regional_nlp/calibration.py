@@ -148,6 +148,22 @@ class CalibrationBlock:
             land_rows = land_rows + [gi_pg]
             keep_act = ~np.isin(act, np.array([gi_pg]))
             act, lo_l, hi_l = act[keep_act], lo_l[keep_act], hi_l[keep_act]
+        # the entitlement row's multiplier at CAPRI's calibration's (K259; policy._entitlement_columns, supply.
+        # entitlement_cal_dual "capri"): CAPRI's calibration model holds the row and its PMP constants are the
+        # activities' marginals of that solve,
+        #     MODEL m_capMod / [the linear equation list] /;                       (supply/supply_model.gms l. 5447-5450;
+        #                       sumEntl_ and overShotEntl_ in that list: supply/supply_model_e_list_linear.gms l. 80-81)
+        #     SOLVE m_capMod USING NLP MAXIMIZING v_obje;                          (supply/calibrate_supply.gms l. 135)
+        # so the multiplier its solve took at the kink (eligible area = limit) is in the eligible crops' linear terms:
+        # fixed at it here, the rest of the fit around it (the overshoot's bound takes cut - multiplier)
+        mu_e = self.spec.get("entl_cal_dual")
+        if mu_e is not None:
+            for gi, (kind, i, jr, rs) in enumerate(self.gmap):
+                if i is not None and i < len(self.labels) and self.labels[i] == "entitlements" and kind == "le":
+                    lam_fix[gi] = max(float(mu_e), 0.0) * rs
+                    land_rows = land_rows + [gi]
+                    keep_act = ~np.isin(act, np.array([gi]))
+                    act, lo_l, hi_l = act[keep_act], lo_l[keep_act], hi_l[keep_act]
         # CAPRI's limit of the ration's fat (SupplementPerc_): the fat share enters its own row only and has no cost, so
         # where it is interior at the base the row's multiplier is its first-order condition's, -grad / J (0 at a base
         # without linseed), as the fertilisation block's above; the slack at its lower bound takes the rest where that
@@ -328,7 +344,11 @@ class CalibrationBlock:
                     # the option's form has the BioFix N the reference form leaves out: its term in the residue
                     # pool's row (tot - C) / sc at that row's multiplier
                     r_opt += float(lam[_cr[0]]) * (-float(self._catc_ncoef) / float(_cr[1]))
-                if not (at0 and r_opt >= 0):
+                if cs_.get("capri_cal"):
+                    # supply.catc_option_cal "capri" (KNOWN_ISSUES K235): CAPRI's pmpParLin with its ini-run
+                    # costsaving0 as the table holds it (cover_crops.gms l. 732-744), no increment
+                    dabat[("catc",)] = 0.0
+                elif not (at0 and r_opt >= 0):
                     dabat[("catc",)] = -r_opt / cc_["uaa"]
                 if "lin_opt" in cs_ and not (at0 and r_ref >= 0):
                     # the reference form's own term: zero where the rule's multiplier takes the input cost (CAPRI's
@@ -356,13 +376,13 @@ class CalibrationBlock:
         # share in place of CAPRI's costsaving0 (DEP-30's rule): the residual per ha of tillage area left at Subs0
         tl_ = self.abat.get("till") if getattr(self, "abat", None) else None
         # (supply.till_option_cal "capri": CAPRI's pmpParLin with its ini-run costsaving0, as the table holds it, no
-        # increment; K235)
+        # increment; K235; where the table has no ini-run record, the base year's table of K253, the rule)
         till_capri = str(_st_cal().get("supply.till_option_cal")) == "capri"
         if tl_:
             for k, t in enumerate(tl_["techs"]):
                 j = tl_["off"] + k
                 den = float(tl_["area0"])
-                if den > 0 and not till_capri:
+                if den > 0 and (not till_capri or t.get("cs0") is None):
                     dabat[("till", t["name"])] = pmpParlin_fertTech_DEP30(float(t.get("subs0", 0.0)), res[j] / den, True)
                 res[j] = 0.0
         # the buffer strips: CAPRI's first-order condition at the initial share, costParLin - costsaving0 - Subs0 +

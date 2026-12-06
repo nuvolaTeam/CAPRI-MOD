@@ -1,6 +1,6 @@
 """CAPRI's ammonia technologies (v_Miti for NH3MAN and NH3APP) for one animal category of a region.
 
-Data: capri_data/2017/abatement/ammonia/ammonia_tech_model.csv (tools/build/build_ammonia_tech_model.py),
+Data: ammonia_tech_model_<SIMY>.csv of the run's year (tools/build/build_ammonia_tech_model.py --year; KNOWN_ISSUES K253),
 one block per CAPRI sub-activity (e.g. DCOL and DCOH under the model's DCOW).
 
 CAPRI's structure, reproduced here (supply/supply_model.gms, envind/ammo_tech.gms):

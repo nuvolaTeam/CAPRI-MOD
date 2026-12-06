@@ -63,7 +63,19 @@ activity's own
 The table's genet_eff d_mann_rel is the members' mean weighted by CAPRI's MANN x LEVL (above); its cost floor, eligible
 share and MaxShare stay the model animal's (its stock factor and level ratio; the share of HEIL + HEIH in HFRS).
 
-    python tools/build/build_genetics_effects.py [--dump-dir capri_sources/capreg] [--raw RAW_CAPRI_DIR]
+
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, written as genetics_effects_2030.csv and genetics_effects_members_2030.csv (capri_data/2017/abatement/
+mitigation/genetics_effects*.csv until 5 December 2026) in capri_data/baselines/
+capri_greendeal_ref/1730/abatement/mitigation; 2017, the base year, written as genetics_effects_2017.csv and genetics_effects_members_2017.csv in capri_data/2017/abatement/
+mitigation: CAPRI's terms of these options come from its simulation year's calibration (the requirements of its 2030 feed
+calibration in sim_ini_21730, its ini and max calibration runs, the 2030 member heads per CAPRI level unit), and CAPRI's
+counterparts at the base year (an ex-post sim_ini, ini and max runs at 2017) are in no file in hand: the base year takes
+the 2030 calibration's terms per head (the project lead's choice (b) for the market's terms, 4 December 2026, applied by
+analogy) without CAPRI's ini-run costsaving0 (empty), so that the regional model takes its own marginal value at the
+initial share (DEP-30's rule, capri_mod/supply/regional_nlp/supplement_members.py: the rule for a member without CAPRI's
+record) and the base year's base point is each option's optimum.
+
+    python tools/build/build_genetics_effects.py [--dump-dir capri_sources/capreg] [--raw RAW_CAPRI_DIR] [--year 2030 | 2017]
 """
 from __future__ import annotations
 import argparse, glob, importlib.util, re
@@ -106,7 +118,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dump-dir", type=Path, default=SOURCES / "capreg")
     ap.add_argument("--raw", type=Path, default=None, help="a local copy of the raw set's capri/ folder (CAPREG's DATA2)")
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
     a = ap.parse_args()
+    from _year_io import ypath
+    OUT, OUT_M = (ypath(f"abatement/mitigation/{n}_{{SIMY}}.csv", a.year) for n in ("genetics_effects", "genetics_effects_members"))
     spec = importlib.util.spec_from_file_location("_mr", ROOT / "tools" / "lib" / "_model_regions.py")
     mr = importlib.util.module_from_spec(spec); spec.loader.exec_module(mr)
     to_c8 = mr.region_to_capri()
@@ -119,7 +134,7 @@ def main():
     _cs = _cs[(_cs.technology.str.upper() == "GENET_EFF") & (_cs.run == "max")]
     EFF_MAX = {(r.region, r.activity): float(r.level) for r in _cs.itertuples() if pd.notna(r.level)}
 
-    t = _read_csv(M / "trends_milk_yield_1730.csv")
+    t = _read_csv(ypath("abatement/mitigation/trends_milk_yield_{SIMY}.csv", 2030))     # CAPRI's trends_1730 (K253)
     Y = {(r.region, r.activity): float(r.milk_yield_kg) for r in t.itertuples()}
     top = {x: sum(Y.get((c, x), 0.0) for c in ("DK000000", "PT000000", "SE000000", "FI000000")) / 4 for x in ("DCOL", "DCOH")}
     md = _read_csv(A.parents[2] / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
@@ -151,7 +166,7 @@ def main():
     # CAPRI unit), as the ammonia options' costs (K63). The proportional part is per model head already (feed cost per
     # model head; CAPRI's division by DAYS / 365 cancels against the places). Before 23 October 2026 the floors were
     # per model head (they bind for calves and fattening sheep)
-    _at = _read_csv(ROOT / "capri_data" / "2017" / "abatement" / "ammonia" / "ammonia_tech_model.csv",
+    _at = _read_csv(ypath("abatement/ammonia/ammonia_tech_model_{SIMY}.csv", 2030),       # the 2030 run's (K253)
                       usecols=["region", "animal", "sub", "weight", "stock_factor"]).drop_duplicates(["region", "animal", "sub"])
     _at["ws"] = _at.weight * _at.stock_factor
     _g = _at.groupby(["region", "animal"])[["ws", "weight"]].sum()
@@ -295,7 +310,10 @@ def main():
     from _capri_costsavings import costsaving0_members
     cs0 = costsaving0_members(EFF_MEMBERS, "GENET_EFF", HL)
     memdf["costsaving0"] = [cs0.get((r.region, r.animal, r.member), float("nan")) for r in memdf.itertuples()]
-    memdf.to_csv(M / "genetics_effects_members.csv", index=False)
+    if a.year != 2030:
+        memdf["costsaving0"] = float("nan")               # no ini calibration run of the base year (the docstring)
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    memdf.to_csv(OUT_M, index=False)
     # the model animal's manure N change: the members' weighted by CAPRI's manure N of the activities, MANN x LEVL
     _mn = [first(D30, [(to_c8.get(r.region, mr.national_code(r.region)), r.member, "MANN"),
                        (mr.national_code(r.region), r.member, "MANN")]) for r in memdf.itertuples()]
@@ -308,7 +326,7 @@ def main():
     out["d_mann_rel"] = [agg.get(k, d) if g_ else d for k, d, g_ in zip(keys, out.d_mann_rel, ge)]
     new_d = out.loc[ge].set_index(["region", "animal"]).d_mann_rel
     n_own = sum(1 for k in old_d.index if k not in agg)
-    out.to_csv(M / "genetics_effects.csv", index=False)
+    out.to_csv(OUT, index=False)
     print(f"genetics_effects_members.csv: {len(memdf)} member rows of {memdf.groupby(['region', 'animal']).ngroups} "
           f"region-animals ({memdf.dsav.isna().sum()} without CAPRI's cost-saving drop); the table's genet_eff manure N "
           f"change from CAPRI's members in {len(old_d) - n_own} of {len(old_d)} region-animals (the model's own in "

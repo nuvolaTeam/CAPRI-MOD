@@ -27,12 +27,21 @@ Sources: capri_data/sources/raw/capri/dat/envind/tillageCover.parquet (the proje
 p_tillageCover, converted one to one), capri_sources/gams/envind/tillage.gms, capri_sources/reference/sets/
 simini_21730/map_TillReg.csv, capri_data/codes/capri/CFACTOR_ARAB.csv and MCACT.csv, the two tables above.
 
-Output: capri_data/2017/abatement/mitigation/tillage_options.csv
+Output: tillage_options_<year>.csv in the year's folder (capri_data/2017/abatement/mitigation/tillage_options.csv until
+5 December 2026)
     region, technology, till_region, tillage_kha, tillset_share, ini_share, max_share, cost_lin_eur_ha,
     costsaving0_eur_ha, max_increase, relsubs0, relsubs1, subs0, subs1, pmp_sqr, pmp_lin, case, n2osyn, no3slea,
     no3mlea, co2ero
 
-    python tools/build/build_tillage_options.py [--check]
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, to capri_data/baselines/capri_greendeal_ref/1730/
+abatement/mitigation/tillage_options_2030.csv; 2017, the base year: the tillage area and the tillage share of the crop
+area at CAPREG's 2017 levels (tools/lib/_year_io.capreg_y), CAPRI's inflation p_infl ** 0 (the deflator 1), and no
+ini calibration run at the base year in any file in hand: costsaving0_eur_ha empty and the calibration terms (relSubs,
+Subs, pmpParSqr, pmpParLin) at a cost saving of 0, so that the regional model takes the model's own marginal value at
+the initial share (DEP-30's rule, capri_mod/supply/regional_nlp/calibration.py: the rule where the table has no CAPRI
+record, as for the animal options' members), to capri_data/2017/abatement/mitigation/tillage_options_2017.csv.
+
+    python tools/build/build_tillage_options.py [--check] [--year 2030 | 2017]
 """
 from __future__ import annotations
 
@@ -59,7 +68,6 @@ TILLAGE = GAMS / "envind" / "tillage.gms"
 COVER = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "envind" / "tillageCover.parquet"
 SAVINGS = ROOT / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet"
 LEVELS = ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_marginal_terms_ref_2030.csv"
-OUT = ROOT / "capri_data" / "2017" / "abatement" / "mitigation" / "tillage_options.csv"
 TECHS = ("ConsTill", "NoTill")
 #: the Green Deal settings that select tillage.gms's branches (refpol_endotech_all_sup.gms, set_global_variables.gms)
 GLOBALS = {"premcapmittech": "off", "ghgtechcali": "off", "noyieldeffect": "1", "endoleach": "on",
@@ -118,22 +126,32 @@ def read_parameters() -> dict:
     return P
 
 
-def main(check: bool = False):
+def main(check: bool = False, year: int = 2030):
+    import sys as _sys_y
+    _sys_y.path.insert(0, str(ROOT / "tools" / "lib"))
+    from _year_io import capreg_y, ypath
+    OUT = ypath("abatement/mitigation/tillage_options_{SIMY}.csv", year)
     P = read_parameters()
     mt = pd.read_csv(SETS / "map_TillReg.csv", dtype=str)
     till_reg = {r: t.capitalize() for r, t in zip(mt["d0"], mt["d1"])}        # NORTH -> North, as tillage.gms writes
     arab = sorted(pd.read_csv(CODES / "CFACTOR_ARAB.csv", dtype=str)["code"].str.upper())
     mcact = set(pd.read_csv(CODES / "MCACT.csv", dtype=str)["code"].str.upper())
-    terms = pd.read_csv(LEVELS, header=None, names=["region", "act", "item", "value"], dtype=str)
-    terms["value"] = pd.to_numeric(terms["value"], errors="coerce")
-    lev = terms[terms["item"] == "LEVL"].pivot_table(index="region", columns="act", values="value", aggfunc="sum")
+    if int(year) == 2030:
+        terms = pd.read_csv(LEVELS, header=None, names=["region", "act", "item", "value"], dtype=str)
+        terms["value"] = pd.to_numeric(terms["value"], errors="coerce")
+        lev = terms[terms["item"] == "LEVL"].pivot_table(index="region", columns="act", values="value", aggfunc="sum")
+    else:                                                # CAPREG's 2017 levels (K253)
+        t17 = capreg_y()
+        lev = t17[t17["item"] == "LEVL"].pivot_table(index="region", columns="activity", values="value", aggfunc="sum")
     area = lev[[c for c in arab if c in lev.columns]].sum(axis=1)
     crops = lev[[c for c in lev.columns if c.upper() in mcact]].sum(axis=1)
     cov = read_source(COVER)
     cov.columns = ["region", "item", "value"]
     sav = read_source(SAVINGS)
     sav = sav[(sav["run"] == "ini") & sav["technology"].isin(TECHS)].set_index(["region", "technology"])["marginal"]
-    defl = deflator(2030)
+    if int(year) != 2030:
+        sav = sav.iloc[0:0]                              # no ini calibration run of the base year (the docstring)
+    defl = deflator(year)
     rows = []
     for reg, g in cov.groupby("region"):
         if reg not in till_reg:
@@ -151,7 +169,7 @@ def main(check: bool = False):
             g2 = pmpParsqr_till(s0, s1, m1, m0)
             rows.append({"region": reg, "technology": t, "till_region": till_reg[reg], "tillage_kha": a_,
                          "tillset_share": ts, "ini_share": m0, "max_share": m1, "cost_lin_eur_ha": k1,
-                         "costsaving0_eur_ha": sav0, "max_increase": mi, "relsubs0": r0, "relsubs1": r1,
+                         "costsaving0_eur_ha": sav0 if int(year) == 2030 else float("nan"), "max_increase": mi, "relsubs0": r0, "relsubs1": r1,
                          "subs0": s0, "subs1": s1, "pmp_sqr": g2, "pmp_lin": pmpParlin_till(s0, k1, sav0, g2, m0),
                          "case": case, "n2osyn": P["N2OSYN"].get((t, till_reg[reg]), 0.0),
                          "no3slea": P["NO3SLEA"].get(t, 0.0) * ts, "no3mlea": P["NO3MLEA"].get(t, 0.0) * ts,
@@ -178,4 +196,6 @@ def main(check: bool = False):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
-    main(ap.parse_args().check)
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    _a = ap.parse_args()
+    main(_a.check, _a.year)

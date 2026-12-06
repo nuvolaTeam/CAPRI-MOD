@@ -33,8 +33,10 @@ tools/build/convert_sources.py), the GAMS source reports/def_cbalance.gms (p_cIn
 
 Written (capri_data/2017/supply/):
   cover_crops.csv          region, capri_region, catc_share_2030 (CATC / UAAR), catc_share_2017 (the base year's:
-                           0, DATA_CATC_LEVL_BAS; KNOWN_ISSUES K252), catc_cost_eur_ha (CAPRI's rule above,
-                           over CAPRI's inflation to 2030: the model's 2017 money, K108), cost_source ("rule": CAPRI's
+                           0, DATA_CATC_LEVL_BAS; KNOWN_ISSUES K252), catc_cost_eur_ha_2030 (CAPRI's rule above,
+                           over CAPRI's inflation to 2030: the model's 2017 money, K108; catc_cost_eur_ha until 5
+                           December 2026), catc_cost_eur_ha_2017 (the base year's, K253: the coefficients without
+                           input-saving progress, TF_I 1, at CAPREG's 2017 unit values), cost_source ("rule": CAPRI's
                            rule for every region since 17 November 2026, K130; until then its reported TOIN, from its
                            calibration run where its baseline had no catch crop), biofix_t_n_ha
   winter_cover_share.csv   region, crop, share (filled), share0 (as given; 0 where not given)
@@ -120,12 +122,19 @@ CATC_INPUTS = {"SEED": 0.50, "REPM": 0.25, "REPB": 0.25, "EFUL": 0.25, "ELUB": 0
 CERE = ("SWHE", "DWHE", "RYEM", "BARL", "OATS", "MAIZ", "OCER")
 #: capmod/define_inputs.gms l. 66: TF_I = 1 - 0.005 x (simulation year - base year), 2030 from 2017
 TF_I_2030 = 1.0 - 0.005 * (2030 - 2017)
+
+
+def TF_I(year: int) -> float:
+    """capmod/define_inputs.gms l. 66: the input-saving progress of a crop without yield growth, 1 - 0.005 x (year -
+    2017); 1 at the base year (l. 56-60 set none at %BAS% = %SIM%)."""
+    return 1.0 - 0.005 * (int(year) - 2017)
 ROW17 = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.'([A-Z0-9]+)'\.'([A-Z0-9]+)'\.'Y'\s+([-\d.Ee+]+)")
 
 
-def catc_coefficients(dump_dir: Path) -> dict:
-    """{capri region: {input: CAPRI's 2030 CATC coefficient}} by CAPRI's rule (define_greening_limits.gms l. 77-84,
-    define_inputs.gms): share x (the lowest non-zero cereal coefficient + OFAR's) / 2 x TF_I, from the 2017 results."""
+def catc_coefficients(dump_dir: Path, year: int = 2030) -> dict:
+    """{capri region: {input: CAPRI's CATC coefficient at the year}} by CAPRI's rule (define_greening_limits.gms l.
+    77-84, define_inputs.gms): share x (the lowest non-zero cereal coefficient + OFAR's) / 2 x TF_I(year), from the
+    2017 results."""
     import glob
     v = defaultdict(dict)
     for f in glob.glob(str(dump_dir / "res_17*.txt")):
@@ -140,18 +149,31 @@ def catc_coefficients(dump_dir: Path) -> dict:
         co = {}
         for i, f_ in CATC_INPUTS.items():
             cer = [d[(c, i)] for c in CERE if d.get((c, i))]
-            co[i] = f_ * ((min(cer) if cer else 0.0) + d.get(("OFAR", i), 0.0)) / 2.0 * TF_I_2030
+            co[i] = f_ * ((min(cer) if cer else 0.0) + d.get(("OFAR", i), 0.0)) / 2.0 * TF_I(year)
         out[r] = co
     return out
 
 
-def catc_costs(dump_dir: Path, deflator: float) -> dict:
+def unit_values(year: int = 2030) -> dict:
+    """{(member state, input): CAPRI's unit value UVAG of the year}: 2030, CAPRI's 2030 reference
+    (capri_unit_values_ref_2030.csv); 2017, CAPREG's 2017 results' UVAG at "Y" (the kept extract capreg_y_2017.parquet,
+    tools/lib/_year_io.capreg_y; CAPRI's base data, what its ex-post run values the inputs at)."""
+    if int(year) == 2030:
+        uv = _read_csv(ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_unit_values_ref_2030.csv")
+        return {(r, p): float(x) for r, p, x in zip(uv.region, uv["product"], uv.uvag)}
+    from _year_io import capreg_y
+    t = capreg_y()
+    t = t[t["activity"] == "UVAG"]
+    return {(r.region, r.item): float(r.value) for r in t.itertuples(index=False)}
+
+
+def catc_costs(dump_dir: Path, deflator: float, year: int = 2030) -> dict:
     """{capri region: CATC's input cost per ha in the model's 2017 money}: CAPRI's coefficients (catc_coefficients)
-    x the member state's 2030 unit values / 1000 (define_objc.gms), over CAPRI's inflation to 2030 (K108)."""
-    uv = _read_csv(ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_unit_values_ref_2030.csv")
-    uv = {(r, p): float(x) for r, p, x in zip(uv.region, uv["product"], uv.uvag)}
+    x the member state's unit values of the year / 1000 (define_objc.gms), over CAPRI's inflation to the year (K108;
+    1 at the base year)."""
+    uv = unit_values(year)
     out = {}
-    for r, co in catc_coefficients(dump_dir).items():
+    for r, co in catc_coefficients(dump_dir, year).items():
         # the member state's row in CAPRI's results (Turkey's regions TR..., its row TUR)
         ms = "TUR" if r[:2] == "TR" else CTRY_CAPRI.get(r[:2], r[:2]) + "000000"
         miss = [i for i, x in co.items() if x and (ms, i) not in uv]
@@ -177,6 +199,7 @@ def main():
     _sys.path.insert(0, str(ROOT / "tools" / "lib"))
     import _money
     cost_rule = catc_costs(a.dump_dir, _money.deflator(2030))
+    cost_rule_17 = catc_costs(a.dump_dir, _money.deflator(2017), 2017)     # the base year's (K253)
     wcs0 = read_wcs(WCS)
     cin = read_cinput(a.gams_dir / "reports" / "def_cbalance.gms")
 
@@ -216,10 +239,13 @@ def main():
             raise SystemExit(f"{reg}: no CAPRI 2017 coefficients or 2030 unit values for the catch crops' cost "
                              f"({c8}, {ms})")
         cost, csrc = cost_rule[rsrc], "rule"
+        rsrc17 = c8 if c8 in cost_rule_17 else ms
+        if cost_rule_17.get(rsrc17) is None:
+            raise SystemExit(f"{reg}: no CAPREG 2017 coefficients or unit values for the catch crops' cost ({c8}, {ms})")
         bf = cin.get(c8 or "", cin.get(ms))
         rows.append({"region": reg, "capri_region": src, "catc_share_2030": catc / float(lev.at[src, "UAAR"]),
                      "catc_share_2017": DATA_CATC_LEVL_BAS() / float(lev.at[src, "UAAR"]),
-                     "catc_cost_eur_ha": cost, "cost_source": csrc,
+                     "catc_cost_eur_ha_2030": cost, "catc_cost_eur_ha_2017": cost_rule_17[rsrc17], "cost_source": csrc,
                      "biofix_t_n_ha": (bf / 24.0 * 0.75 * 0.5) if bf is not None else float("nan")})
         wr = c8 if c8 in lev.index else ms
         for crop, acts in crop_map.items():
@@ -235,7 +261,7 @@ def main():
     s = pd.DataFrame(srows)
     s[(s["share"] > 0) | (s["share0"] > 0)].to_csv(dest / "winter_cover_share.csv", index=False)
     print(f"cover_crops.csv: {len(out)} regions, CATC share median {out.catc_share_2030.median():.3f}, "
-          f"cost median {out.catc_cost_eur_ha.median():.0f} EUR/ha, biofix median {1000 * out.biofix_t_n_ha.median():.0f} kg N/ha "
+          f"cost median {out.catc_cost_eur_ha_2030.median():.0f} EUR/ha (2017: {out.catc_cost_eur_ha_2017.median():.0f}), biofix median {1000 * out.biofix_t_n_ha.median():.0f} kg N/ha "
           f"({int(out.biofix_t_n_ha.isna().sum())} without); winter_cover_share.csv: {len(s)} region-crop rows, "
           f"{int((s.share0 > 0).sum())} with a share as given")
 

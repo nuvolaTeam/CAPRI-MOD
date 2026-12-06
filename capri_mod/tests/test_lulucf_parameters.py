@@ -37,11 +37,11 @@ def test_capris_values():
 
 
 def test_histosol_shares_are_capmods():
-    """The organic-soil shares of the histosol table (capri_data/2017/environment/histosol.csv, tools/build/
+    """The organic-soil shares of the histosol table (histosol_2030.csv, tools/build/
     build_histosol.py) are CAPMOD's p_shareOrganicSoil in its supply call (lulucf_organic_soil_share_2030.csv) in
     every unit: the Western Balkans' fallback is p_peatsh_def / 100, FAO's peat share being empty there (KNOWN_ISSUES
     K217: Albania and Bosnia 0.0006)."""
-    h = pd.read_csv(ROOT / "capri_data" / "2017" / "environment" / "histosol.csv").set_index("region")
+    h = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "histosol_2030.csv").set_index("region")
     s = _read("lulucf_organic_soil_share_2030.csv").set_index(["region", "cols"])["value"]
     n = 0
     for reg, r in h.iterrows():

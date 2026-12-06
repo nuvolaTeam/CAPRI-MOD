@@ -28,13 +28,22 @@ Sources:
   simini_21730, tools/build/build_simini_reference.py):
     DATA(MS, 'UVAP', 'PLAP', 'BAS')              the member state's unit value of plant protection, base year
     p_infl                                       the inflation index
+  CAPRI's pesticide calibration of the 2030 baseline (p_pestPar of pmppar_21730<MS>, its port
+  baselines/capri_greendeal_ref/1730/supply/pesticide_par_2030.csv, tools/build/build_pesticide_calibration_2030.py,
+  equal to CAPRI's within 1e-9, test_cal_pesti.py):
+    ApplPerHa(crop, aggregate, T1 | T2), UVAG    the applications per ha of the two technologies and their unit values:
+                                                 the T1 - T2 cost the calibration's technology terms absorbed
+                                                 (supply/cal_pesti.gms l. 32-34: DATA x (1 + p_technFact(pesModDis,
+                                                 A)), +-0.25 by intens/techf.gms l. 92-93 with the module on, so 0.5 x
+                                                 Plantp_cost; KNOWN_ISSUES K260)
 Values in CAPRI's 2030 money (the model deflates them at run time, capri_mod/data/inputs.money_deflator: 1.019^13 to
 rounding, CAPRI's p_inflationFactor). sim_ini_21730 has no UVAP(PLAP) for Turkey's regions: no rows there.
 
 Output
   capri_data/baselines/capri_greendeal_ref/1730/supply/plant_protection_capri_step_2030.csv
       region, activity, plap_uvap_eur_ha (DATA(PLAP) x UVAP(PLAP, 2030) / 1000), plantp_cost_eur_ha,
-      levl_capri (1000 ha)
+      levl_capri (1000 ha), plantp_cost_t1_t2_eur_ha (the calibration's T1 less T2 cost of the pesticide aggregates,
+      sum over the aggregates of UVAG x (ApplPerHa T1 - ApplPerHa T2); 0 for a crop without them)
   Rows for the supply models' regional units (capri_data/codes/regional_units.csv) where CAPRI has both values, the
   member state's UVAP and a positive level.
 
@@ -62,6 +71,7 @@ import _model_codes as _MC  # noqa: E402  (the model's activities and their CAPR
 OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "plant_protection_capri_step_2030.csv"
 UNITS = ROOT / "capri_data" / "codes" / "regional_units.csv"
 SIMINI = REFERENCE / "simini" / "simini_21730"          # tools/build/build_simini_reference.py
+PEST_PAR = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "pesticide_par_2030.csv"
 SIM_YEAR = 2030
 
 
@@ -146,6 +156,24 @@ def linObjeCont_PLAP(DATA_PLAP: float, UVAP: float) -> float:
     return 0.001 * DATA_PLAP * UVAP
 
 
+def plantp_cost_t1_t2() -> dict:
+    """{(region, CAPRI activity): the T1 less T2 cost per ha of the pesticide aggregates at CAPRI's 2030 calibration}
+    (CAPRI's 2030 money; pesticide_par_2030.csv, the port of p_pestPar): the T1 - T2 cost of the pesticides CAPRI's
+    calibrated technology terms absorbed, supply/cal_pesti.gms l. 32-34:
+
+          p_pestPar(runr,mCACT,pesModDis,A,"ApplPerHa")
+             = Data(runr,mCACT,PESMODDIS,"y")*.001*(1+p_technFact(runr,MCACT,pesModDis,A))
+             $ (p_technFact(runr,MCACT,"LEVL",A)*Data(runr,mCACT,"LEVL","y"))     ;
+
+    valued at DATA(RUNR, "UVAG", pestoAgg, "Y") as its objective values the applications (farmerObje_)."""
+    t = read_csv(PEST_PAR, usecols=["region", "activity", "item", "technology", "appl_per_ha", "uvag"])
+    t = t[t["technology"].isin(["T1", "T2"]) & (t["item"] != "YILD")]
+    out = defaultdict(float)
+    for r, a, tech, ap, uv in zip(t["region"], t["activity"], t["technology"], t["appl_per_ha"], t["uvag"]):
+        out[(r, a)] += (1.0 if tech == "T1" else -1.0) * float(ap) * float(uv)
+    return dict(out)
+
+
 def member_state(region: str) -> str:
     """The unit's member state (CAPRI's RU_MS): its first two letters (DE210000 -> DE000000; a country unit is its own)."""
     return region[:2] + "000000"
@@ -159,6 +187,7 @@ def main() -> None:
     infl = p_inflationFactor(read_p_infl())
     uvap = {ms: UVAP_Y(v, infl) for ms, v in read_uvap_bas().items()}
     units = set(read_csv(UNITS)["region"])
+    t12 = plantp_cost_t1_t2()
     regions = sorted(r for r in {r for (r, _, _) in val} & units if member_state(r) in uvap)
     rows = []
     for r in regions:
@@ -171,14 +200,17 @@ def main() -> None:
                     w["levl"] += lv
                     w["plap_uvap"] += lv * linObjeCont_PLAP(q, uv)
                     w["plantp"] += lv * pc
+                    w["t1t2"] += lv * t12.get((r, c), 0.0)
             if w["levl"] > 0:
                 rows.append(dict(region=r, activity=act, plap_uvap_eur_ha=w["plap_uvap"] / w["levl"],
-                                 plantp_cost_eur_ha=w["plantp"] / w["levl"], levl_capri=w["levl"]))
+                                 plantp_cost_eur_ha=w["plantp"] / w["levl"], levl_capri=w["levl"],
+                                 plantp_cost_t1_t2_eur_ha=w["t1t2"] / w["levl"]))
     o = pd.DataFrame(rows).sort_values(["region", "activity"])
     OUT.parent.mkdir(parents=True, exist_ok=True)
     o.to_csv(OUT, index=False)
     print(f"plant_protection_capri_step_2030.csv: {len(o)} region x crop rows ({o.region.nunique()} regions); "
-          f"ratio plap_uvap / plantp_cost median {float((o.plap_uvap_eur_ha / o.plantp_cost_eur_ha).median()):.3f}")
+          f"ratio plap_uvap / plantp_cost median {float((o.plap_uvap_eur_ha / o.plantp_cost_eur_ha).median()):.3f}; "
+          f"T1 - T2 over Plantp_cost median {float((o.plantp_cost_t1_t2_eur_ha / o.plantp_cost_eur_ha).median()):.6f}")
 
 
 if __name__ == "__main__":

@@ -35,7 +35,15 @@ The Western Balkans and Turkey's units (since 4 November 2026): heads and farm s
 averages (l. 353-365); GAINS prices of Croatia (map_gainsCount); climate CAPRI's default cell 10 (gascoeff.gms l. 543-544:
 no climate data for them).
 
-Output: capri_data/2017/abatement/ammonia/ad_option.csv
+Output: ad_option_<year>.csv in the year's folder (capri_data/2017/abatement/ammonia/ad_option.csv until 5 December 2026).
+
+The year (--year, KNOWN_ISSUES K253): 2030 (the default), the Western Balkans' and Turkey's farm structure on CAPRI's
+2030 animals (farm_size_noneu_2030*.csv), the liquid and grazing shares written for the 2030 animals
+(n_cascade_factors_2030.csv) and CAPRI's inflation to 2030 (p_infl ** 13, taken back out by the model's deflator);
+2017, the base year: the farm structure on CAPREG's 2017 animals, n_cascade_factors_2017.csv, p_infl ** 0 = 1. The
+EU's heads by farm-size class are CAPRI's AD_basedata in both.
+
+    python tools/build/build_ad_option.py [--year 2030 | 2017]
 """
 from __future__ import annotations
 
@@ -85,7 +93,15 @@ EF_HEAT, EH_SOLD, EF_ELEC, EL_USED, PR_ELEC, PR_HEAT = 0.4, 0.3, 0.36, 0.12, 0.1
 # K108, 31 October 2026: before, the terms stayed in CAPRI's 2030 money): the net factor is 1 to rounding
 _sp_my = _ilu.spec_from_file_location("_money", Path(__file__).resolve().parents[2] / "tools" / "lib" / "_money.py")
 _money = _ilu.module_from_spec(_sp_my); _sp_my.loader.exec_module(_money)
-INFL = 1.019 ** 13 / _money.deflator(2030)
+P_INFL = 1.019                                          # CAPRI's p_infl (ad_data_and_cali.gms l. 1175-1177)
+
+
+def infl(year=2030):
+    """CAPRI's inflation of the option's money terms to the year, p_infl ** (year - 2017), over the model's deflator."""
+    return P_INFL ** (int(year) - 2017) / _money.deflator(int(year))
+
+
+INFL = infl(2030)
 SENS = 1.0                                              # %sensFac% (refpol_endotech_all_sup.gms l. 243)
 
 
@@ -106,7 +122,9 @@ def _n1(r):
     return r[:3] + "00000"
 
 
-def load():
+def load(year=2030):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))
+    from _year_io import ypath
     heads = defaultdict(dict)
     for r in _rd(G / "AD_basedata_p_Heads.parquet"):
         heads[(r["dim1"], r["dim2"])][r["dim3"]] = float(r["level"])
@@ -115,9 +133,9 @@ def load():
         sf[r["dim1"]][r["dim2"]] = float(r["level"])
     # the Western Balkans and Turkey's units: CAPRI's estimated farm structure (prep_farm_size_data_for_miti.gms, run
     # before this file: p_Heads in heads from m_heads_per_hold, p_sf from m_fsclass; tools/build/build_farm_size_noneu.py)
-    for r in _rd(A / "farm_size_noneu.csv"):
+    for r in _rd(ypath("abatement/ammonia/farm_size_noneu_{SIMY}.csv", year)):
         heads[(r["region"], r["ad_activity"])][r["size_class"]] = float(r["heads"])
-    for r in _rd(A / "farm_size_noneu_sf.csv"):
+    for r in _rd(ypath("abatement/ammonia/farm_size_noneu_{SIMY}_sf.csv", year)):
         sf[r["region"]][r["size_class"]] = float(r["sf"])
     p2 = lambda f: {(r["dim1"], r["dim2"]): float(r["level"]) for r in _rd(G / f)}
     gains = {(r["dim1"], r["dim2"], r["dim3"]): float(r["level"]) for r in _rd(G / "gains_ad_p_gainsdata.parquet")}
@@ -126,7 +144,7 @@ def load():
         if r["zone"].isdigit():
             clim[r["region"]][int(r["zone"])] = float(r["pct"])
     nem = defaultdict(dict)
-    for r in _rd(A / "n_cascade_factors.csv"):
+    for r in _rd(ypath("abatement/ammonia/n_cascade_factors_{SIMY}.csv", year)):
         nem[(r["region"], r["activity"])][r["factor"]] = float(r["value"])
     tabs = {k: mirror(k, p2(f"AD_basedata_p_{k}.parquet")) for k in ("VSER", "HousShar", "SharLiq", "MitiShar0")}
     vser, housshar, sharliq = (fallback_balkan(tabs[k]) for k in ("VSER", "HousShar", "SharLiq"))
@@ -168,8 +186,9 @@ def fallback_balkan(tab: dict) -> dict:
     return out
 
 
-def build():
-    heads, sf, mitishar0, sharliq, housshar, vser, b0, gains, clim, nem = load()
+def build(year=2030):
+    INFL = infl(year)
+    heads, sf, mitishar0, sharliq, housshar, vser, b0, gains, clim, nem = load(year)
 
     def heads_reg(rs, ad):
         if rs == _nat(rs) or heads.get((rs, ad)):
@@ -299,7 +318,8 @@ def build():
                      cpl * INFL, cps * INFL, rev * INFL, pmp_sqr * INFL,
                      S0 * INFL / lg, k2 / (lg * lg), vs,
                      "table" if ad != "SWIN" else "table (CAPRI's own fallback)"])
-    with open(A / "ad_option.csv", "w", newline="") as fh:
+    from _year_io import ypath
+    with open(ypath("abatement/ammonia/ad_option_{SIMY}.csv", year), "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["region", "activity", "lg", "ini", "max", "r_ch4", "costParLin", "costParSqr", "revenue",
                     "pmpParSqr", "thresh", "slope", "vser", "vser_source"])
@@ -308,7 +328,10 @@ def build():
 
 
 if __name__ == "__main__":
-    rows = build()
+    import argparse as _ap
+    _p = _ap.ArgumentParser()
+    _p.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    rows = build(_p.parse_args().year)
     print(len(rows), "rows,", len({r[0] for r in rows}), "regions")
     for r in rows:
         if r[0] in ("DE110000", "DK000000") and r[1] in ("DCOL", "PIGF"):

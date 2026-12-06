@@ -34,7 +34,7 @@ from capri_mod.csvio import read_csv, to_csv  # noqa: E402
 RAW_REPO = "nuvolaTeam/capri-mod-raw"
 DATAOUT = "results/capmod/res_2_1730greendeal_refdefaulta/dataOut.parquet"
 OUT = ROOT / "capri_data" / "validation" / "lulucf_market_2030" / "capri_ref_lulucf_market.csv"
-PRIORS = ROOT / "capri_data" / "2017" / "market" / "luc_market_priors.csv"
+PRIORS = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "luc_market_priors_2030.csv"   # K253
 LAND = ("FORE", "ARTIF", "CROP", "WETLND", "GRSLND", "RESLND", "GRAS", "ARAC", "FRUN")
 GASES = ("CO2BIO", "CO2SOI", "N2OSOI", "CO2BUR", "CH4BUR", "N2OBUR", "CO2HIS", "CH4HIS", "GLUC")
 

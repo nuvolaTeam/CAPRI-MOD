@@ -51,7 +51,19 @@ the share per model head of the activity, in 2017 money: tools/lib/_capri_costsa
 supply.animal_option_cal "capri", register DEP-30). The members' rows give back the table's rows with its weights (LEVL x MaxShare; checked
 when written).
 
-    python tools/build/build_supplement_effects.py [--raw RAW_CAPRI_DIR]
+
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, written as supplement_effects_2030.csv and supplement_effects_members_2030.csv (capri_data/2017/
+abatement/mitigation/supplement_effects*.csv until 5 December 2026) in capri_data/baselines/
+capri_greendeal_ref/1730/abatement/mitigation; 2017, the base year, written as supplement_effects_2017.csv and supplement_effects_members_2017.csv in capri_data/2017/abatement/
+mitigation: CAPRI's terms of these options come from its simulation year's calibration (the requirements of its 2030 feed
+calibration in sim_ini_21730, its ini and max calibration runs, the 2030 member heads per CAPRI level unit), and CAPRI's
+counterparts at the base year (an ex-post sim_ini, ini and max runs at 2017) are in no file in hand: the base year takes
+the 2030 calibration's terms per head (the project lead's choice (b) for the market's terms, 4 December 2026, applied by
+analogy) without CAPRI's ini-run costsaving0 (empty), so that the regional model takes its own marginal value at the
+initial share (DEP-30's rule, capri_mod/supply/regional_nlp/supplement_members.py: the rule for a member without CAPRI's
+record) and the base year's base point is each option's optimum.
+
+    python tools/build/build_supplement_effects.py [--raw RAW_CAPRI_DIR] [--year 2030 | 2017]
 """
 from __future__ import annotations
 import importlib.util
@@ -203,7 +215,10 @@ def main():
     import argparse as _ap
     ap = _ap.ArgumentParser()
     ap.add_argument("--raw", type=Path, default=None, help="a local copy of the raw set's capri/ folder")
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
     args = ap.parse_args()
+    from _year_io import ypath
+    OUT, OUT_M = (ypath(f"abatement/mitigation/{n}_{{SIMY}}.csv", args.year) for n in ("supplement_effects", "supplement_effects_members"))
     spec = importlib.util.spec_from_file_location("_mr", ROOT / "tools" / "lib" / "_model_regions.py")
     mr = importlib.util.module_from_spec(spec); spec.loader.exec_module(mr)
     to_c8 = mr.region_to_capri()
@@ -301,7 +316,8 @@ def main():
     ds = {o_: costsaving_drop(MAP, o_) for o_ in OPT}
     ds["3NOP_Tot"] = costsaving_drop(NOP_MAP, "3NOP_tot")
     out["dsav"] = [ds[r.option].get((r.region, r.animal), float("nan")) for r in out.itertuples()]
-    out.to_csv(M / "supplement_effects.csv", index=False)
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    out.to_csv(OUT, index=False)
     # the members (register DEP-53): each activity's own values, its model heads per level unit, its cost-saving drop
     from _capri_costsavings import costsaving_drop_members
     mem = pd.DataFrame(mrows)
@@ -318,8 +334,10 @@ def main():
     cs0 = {o_: costsaving0_members(MAP, o_, hl) for o_ in OPT}
     cs0["3NOP_Tot"] = costsaving0_members(NOP_MAP, "3NOP_tot", hl)
     mem["costsaving0"] = [cs0[r.option].get((r.region, r.animal, r.member), float("nan")) for r in mem.itertuples()]
-    mem.to_csv(M / "supplement_effects_members.csv", index=False)
-    check_members(M / "supplement_effects.csv", M / "supplement_effects_members.csv", L, to_c8, mr)
+    if args.year != 2030:
+        mem["costsaving0"] = float("nan")                 # no ini calibration run of the base year (the docstring)
+    mem.to_csv(OUT_M, index=False)
+    check_members(OUT, OUT_M, L, to_c8, mr)
     g = out.groupby(["option", "animal"]).agg(n=("region", "size"), elig=("elig_share", "median"),
                                              ener=("d_ener_rel", "median"), crpr=("d_crpr_rel", "median"),
                                              cost=("cost_per_unit", "median"), ch4=("ch4ent_rel", "median"))

@@ -80,7 +80,7 @@ def main() -> int:
     ini = {r.region: float(r.ini_share) for r in current().csv("wintercov_inishare_2030.csv", "environment")
            .itertuples(index=False)}
     till0 = {(r.region, str(r.technology).upper()): float(r.ini_share)
-             for r in current().csv("tillage_options.csv", "abatement/mitigation").itertuples(index=False)}
+             for r in current().csv("tillage_options_2030.csv", "abatement/mitigation").itertuples(index=False)}
     out = dataout(Path(a.gdx))
     ms_of = {ru.upper(): ms.upper() for ms, ru in capri_pairs("MS_RU")}
     eu = {r.upper() for r in capri_set("SRNUTS2")}

@@ -815,7 +815,8 @@ class NitrogenBlock:
         if v is None:
             return 0.0, 0.0
         t = _inputs.current().cached(
-            "legsh_option", lambda inp: inp.csv("legsh_option.csv", "abatement/mitigation").set_index("region"))
+            "legsh_option", lambda inp: inp.csv(_sim_name("legsh_option_{SIMY}.csv"),   # the run's year (K253)
+                                                "abatement/mitigation").set_index("region"))
         if region not in t.index:
             return 0.0, 0.0
         return float(v), float(t.at[region, "othimpact_biofix"])
@@ -828,7 +829,7 @@ class NitrogenBlock:
         if not sh:
             return None
         t = _inputs.current().cached(
-            "tillage_options", lambda inp: inp.csv("tillage_options.csv", "abatement/mitigation"))
+            "tillage_options", lambda inp: inp.csv(_sim_name("tillage_options_{SIMY}.csv"), "abatement/mitigation"))
         rows = t[t["region"] == region]
         out = {"n2o": [0.0, 0.0], "slea": [0.0, 0.0], "mlea": [0.0, 0.0]}
         _tn, _tb = getattr(supply_result, "till_n2o_terms", None) or (True, True)   # (current, base), DEP-52
@@ -850,7 +851,7 @@ class NitrogenBlock:
             # (its own key: the carbon report caches the table as read, with the region column, carbon_report.py
             # _option_rows)
             "biochar_option:by_region",
-            lambda inp: inp.csv("biochar_option.csv", "abatement/mitigation").set_index("region"))
+            lambda inp: inp.csv(_inputs.sim_name("biochar_option_{SIMY}.csv"), "abatement/mitigation").set_index("region"))
         return float(t.at[region, "no3lea"]) * float(v) if region in t.index else 0.0
 
     def biod_terms(self, region, supply_result, col):
@@ -861,7 +862,8 @@ class NitrogenBlock:
             return [], [], []
         from capri_mod.policy.endotech import effective as _eff
         t = _inputs.current().cached(
-            "landscape_options", lambda inp: inp.csv("landscape_options.csv", "abatement/mitigation"))
+            "landscape_options",                                          # the run's year (K253)
+            lambda inp: inp.csv(_inputs.sim_name("landscape_options_{SIMY}.csv"), "abatement/mitigation"))
         bf_ = 1 if float(_eff().get("ghgTechBuff", 0.0)) > 0 else 0
         r_ = [r for r in t[(t["region"] == region) & (t["buff"] == bf_)].itertuples(index=False)
               if str(r.technology) in sh]
@@ -887,7 +889,8 @@ class NitrogenBlock:
         rows = []
         if sh:
             t = _inputs.current().cached(
-                "buffer_strip_options", lambda inp: inp.csv("buffer_strip_options.csv", "abatement/mitigation"))
+                "buffer_strip_options",                                   # the run's year (K253)
+                lambda inp: inp.csv(_inputs.sim_name("buffer_strip_options_{SIMY}.csv"), "abatement/mitigation"))
             rows = list(t[t["region"] == region].itertuples(index=False))
         out = {}
         for key, targ, col, f in (("man", "NO3MAN", "no3mrun", RUNSURFN_buffFactor),

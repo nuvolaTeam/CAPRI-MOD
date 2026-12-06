@@ -32,14 +32,24 @@ Money: CAPRI inflates the cost parameters to the simulation year (l. 550-552); t
 the same deflator (tools/lib/_money.py), so the table holds the statements' base values. The years of the soil carbon
 term: CALYEA(2030) - CALYEA(BAS), 2030 - 2017.
 
-Output: capri_data/2017/abatement/mitigation/landscape_options.csv
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above; 2017, the base year: the levels and GROF's NMIN and
+NMAN at CAPREG's 2017 results (tools/lib/_year_io.option_levels, grof_n; capreg_y), the buffer strips', the tillage
+options' and biochar's tables of 2017, the soil carbon term over max(20, years) = 20 years at both years, and
+costsaving0 0 as at 2030 (the features in no CAPRI calibration run's model: fixed at 0 in the 2030 ini run, off in
+every CAPRI scenario file).
+
+Output: landscape_options_<year>.csv and landscape_buffer_maxshare_<year>.csv in the year's folder
+(capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/ at 2030, capri_data/2017/abatement/mitigation/ at
+2017; capri_data/2017/abatement/mitigation/landscape_options.csv and landscape_buffer_maxshare.csv until 5 December
+2026)
+        landscape_options_<year>.csv
     region, buff, technology, ini_share, max_share, cost_lin_eur_ha, costsaving0_eur_ha, max_increase, relsubs0,
     relsubs1, subs0, subs1, pmp_sqr, pmp_lin, case, no3lea, no3run, co2ero, co2seq_t_ha, noc_ini_share, woody_pct,
     grassy_pct, wet_pct
-        capri_data/2017/abatement/mitigation/landscape_buffer_maxshare.csv
+        landscape_buffer_maxshare_<year>.csv
     region, biochar, technology, target, ini_share, max_share, max_share_landscape, leach_red_max, run_red_max
 
-    python tools/build/build_landscape_options.py [--check]
+    python tools/build/build_landscape_options.py [--check] [--year 2030 | 2017]
 """
 from __future__ import annotations
 
@@ -66,14 +76,8 @@ RECEIVED = SOURCES / "received" / "2026-11-28_dep8"
 RAW = ROOT / "capri_data" / "sources" / "raw" / "capri"
 NUTS2 = RAW / "dat" / "envind" / "landscape_nuts2.parquet"
 SOC = RAW / "dat" / "envind" / "soc_data.parquet"
-SIMINI = RAW / "results" / "sim_ini_21730" / "mitigation_options_simini.parquet"
-GROF_N = RAW / "results" / "sim_ini_21730" / "grof_n_inputs_simini.parquet"
+from _year_io import SIMINI_GROF_N as GROF_N, grof_n, option_levels, ypath  # noqa: E402
 SAVINGS = ROOT / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_landscape_2030.parquet"
-MITI = ROOT / "capri_data" / "2017" / "abatement" / "mitigation"
-OUT = MITI / "landscape_options.csv"
-OUT_BUFF = MITI / "landscape_buffer_maxshare.csv"
-#: the simulation year of the 2030 options (CALYEA("20%SIM%"))
-SIM_YEAR = 2030
 
 
 def _extract():
@@ -115,8 +119,10 @@ def _calibrated(k1, m0, m1, cs0):
             "pmp_lin": L.pmpParlin_biod(s0, k1, g2, m0, cs0), "case": case}
 
 
-def main(check: bool = False):
-    if not check:
+def main(check: bool = False, year: int = 2030):
+    OUT = ypath("abatement/mitigation/landscape_options_{SIMY}.csv", year)
+    OUT_BUFF = ypath("abatement/mitigation/landscape_buffer_maxshare_{SIMY}.csv", year)
+    if not check and int(year) == 2030:              # the extracts: the 2030 runs' and of no year (read at 2017)
         _extract()
     tab = defaultdict(dict)
     for r, c, v in table(GMS, "p_featCharShares", 1):
@@ -126,32 +132,33 @@ def main(check: bool = False):
         n2[x.region][x.featchar] = float(x.value)
     soc = {(x.region, x.cols.lower()): float(x.value)
            for x in read_source(SOC, keep_default_na=False).itertuples(index=False)}
-    sim = read_source(SIMINI, keep_default_na=False)
+    sim = option_levels(year)
     uaar = {x.region: float(x.value) for x in sim[sim["cols"] == "UAAR"].itertuples(index=False)}
     arb = {c.upper() for c in capri_set("arbAct")}
     arb_l = defaultdict(float)
     for x in sim[sim["cols"].isin(arb)].itertuples(index=False):
         arb_l[x.region] += float(x.value)
     gn = defaultdict(dict)
-    for x in read_source(GROF_N, keep_default_na=False).itertuples(index=False):
+    for x in grof_n(year).itertuples(index=False):
         gn[x.region][x.item] = float(x.value)
-    sav = read_source(SAVINGS)
+    sav = read_source(SAVINGS)            # the 2030 ini run's at both years (costsaving0 0; the docstring)
     m0_run = {(x.region, str(x.technology).lower()): float(x.marginal) for x in sav.itertuples(index=False)}
-    bt = pd.read_csv(MITI / "buffer_strip_options.csv", float_precision="round_trip")
+    bt = pd.read_csv(ypath("abatement/mitigation/buffer_strip_options_{SIMY}.csv", year), float_precision="round_trip")
     buff = defaultdict(dict)
     for x in bt.itertuples(index=False):
         buff[x.region][(x.technology, x.target)] = {"ini_share": float(x.ini_share), "max_share": float(x.max_share),
                                                      "cropyld": float(x.cropyld), "no3srun": float(x.no3srun),
                                                      "no3mrun": float(x.no3mrun)}
-    tt = pd.read_csv(MITI / "tillage_options.csv", float_precision="round_trip")
+    tt = pd.read_csv(ypath("abatement/mitigation/tillage_options_{SIMY}.csv", year), float_precision="round_trip")
     till = defaultdict(dict)
     for x in tt.itertuples(index=False):
         till[x.region][x.technology] = {"max_share": float(x.max_share), "no3slea": float(x.no3slea),
                                         "no3mlea": float(x.no3mlea)}
     bc = {x.region: {"max_share": float(x.max_share), "no3lea": float(x.no3lea)}
-          for x in pd.read_csv(MITI / "biochar_option.csv", float_precision="round_trip").itertuples(index=False)}
+          for x in pd.read_csv(ypath("abatement/mitigation/biochar_option_{SIMY}.csv", year),
+                               float_precision="round_trip").itertuples(index=False)}
     ms_of = {ru.upper(): ms.upper() for ms, ru in capri_pairs("MS_RU")}
-    years = SIM_YEAR - BASE_YEAR
+    years = int(year) - BASE_YEAR
     k1 = L.costParLin_biod()
     rus = [ru for ru in sorted(ms_of) if uaar.get(ru, 0.0) > 0]
     # the features' shares, initial and maximum shares, and their effects before the 13% cap, per region and case
@@ -208,6 +215,7 @@ def main(check: bool = False):
             pd.testing.assert_frame_equal(old, t.astype(old.dtypes.to_dict()), check_exact=False, rtol=1e-12)
             print("unchanged:", p.relative_to(ROOT))
         else:
+            p.parent.mkdir(parents=True, exist_ok=True)
             t.to_csv(p, index=False)
             print("wrote", p.relative_to(ROOT), len(t))
 
@@ -215,4 +223,6 @@ def main(check: bool = False):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
-    main(ap.parse_args().check)
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    _a = ap.parse_args()
+    main(_a.check, _a.year)

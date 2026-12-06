@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "capri_data"
 
 #: "{SIMY}" names in the code that are not files of the year: data keys, columns, folder and trajectory names
-NOT_FILES = {"{SIMY}", "_{SIMY}", "catc_share_{SIMY}", "capri_ref_{SIMY}", "pmp_capri_{SIMY}", "land_market_{SIMY}",
+NOT_FILES = {"{SIMY}", "_{SIMY}", "catc_share_{SIMY}", "catc_cost_eur_ha_{SIMY}", "capri_ref_{SIMY}", "pmp_capri_{SIMY}", "land_market_{SIMY}",
              "scenarios/capri_ref_{SIMY}"}
 
 
@@ -56,26 +56,27 @@ def test_a_year_without_its_inputs_stops_naming_them(tmp_path):
     miss = missing_sim_year_inputs(2040, root=tmp_path)
     assert len(miss) == len(SIM_YEAR_INPUTS) + len(TRAJECTORY_INPUTS)
     assert tmp_path / "baselines" / "capri_greendeal_ref" / "1740" / "supply" / "input_coefs_2040.csv" in miss
-    with pytest.raises(FileNotFoundError, match=r"simulation year 2040: 145 of its inputs are missing"):
+    with pytest.raises(FileNotFoundError, match=r"simulation year 2040: 171 of its inputs are missing"):
         check_sim_year_inputs(2040, root=tmp_path)
     check_sim_year_inputs(2030)                                     # the repository's 2030 inputs: nothing missing
 
 
-def test_the_base_folders_files_of_capri_s_2030_run_stop_another_year(tmp_path):
-    """KNOWN_ISSUES K253: the base folder's files that hold CAPRI's 2030 run (BASE_FOLDER_OF_THE_YEAR, KB
-    plans/year2040/k253/K253_CLASSIFICATION.csv) are there, carry no year in their name, and a projection to another
-    year stops naming them (none at 2030)."""
-    import re
-    from capri_mod.data.sim_year_inputs import BASE_FOLDER_OF_THE_YEAR, BASE_FOLDER_YEAR, base_folder_of_another_year
-    assert len(BASE_FOLDER_OF_THE_YEAR) == len(set(BASE_FOLDER_OF_THE_YEAR)) == 27
-    for f in BASE_FOLDER_OF_THE_YEAR:
-        assert (DATA / "2017" / f).exists(), f
-        assert not re.search(r"_20[0-9]{2}\.csv$", f), f                 # not a file named with its year
-    assert base_folder_of_another_year(BASE_FOLDER_YEAR) == []
-    other = base_folder_of_another_year(2040)
-    assert len(other) == 27 and str(other[0]).endswith(BASE_FOLDER_OF_THE_YEAR[0])
-    with pytest.raises(FileNotFoundError, match="hold CAPRI's 2030 run"):
-        check_sim_year_inputs(2040, root=tmp_path)
+def test_no_base_folder_file_holds_capri_s_2030_run(tmp_path, monkeypatch):
+    """KNOWN_ISSUES K253: no file of the base folder holds CAPRI's 2030 run without its year since 5 December 2026 (the
+    last five, the options of DEP-8, moved to the years' folders); the check of a projection to another year stays for
+    a file that would come back: it names it (none at 2030)."""
+    import capri_mod.data.sim_year_inputs as M
+    assert M.BASE_FOLDER_OF_THE_YEAR == ()
+    assert M.base_folder_of_another_year(2040) == []
+    for f in ("biochar_option", "buffer_strip_options", "landscape_buffer_maxshare", "landscape_options",
+              "rotgraz_option"):
+        assert not (DATA / "2017" / "abatement" / "mitigation" / f"{f}.csv").exists(), f
+        assert f"abatement/mitigation/{f}_{{SIMY}}.csv" in M.SIM_YEAR_INPUTS, f
+        assert f"abatement/mitigation/{f}_{{SIMY}}.csv" in M.BASE_RUN_INPUTS, f
+    monkeypatch.setattr(M, "BASE_FOLDER_OF_THE_YEAR", ("abatement/mitigation/an_option.csv",))
+    assert M.base_folder_of_another_year(M.BASE_FOLDER_YEAR) == []
+    other = M.base_folder_of_another_year(2040)
+    assert len(other) == 1 and str(other[0]).endswith("abatement/mitigation/an_option.csv")
 
 
 def test_the_projection_goes_to_the_runs_year_only():
@@ -159,6 +160,6 @@ def test_a_base_year_run_takes_the_base_years_own_inputs(tmp_path):
         assert sim_name("eu_ms_balance_{SIMY}.csv") == "eu_ms_balance_2017.csv"
         assert year_dir(DATA, year_of_file("eu_ms_balance_2017.csv", "2017") or "2017", "2017") == DATA / "2017"
     assert set(BASE_RUN_INPUTS) <= set(SIM_YEAR_INPUTS)               # each is an input of the year
-    assert missing_base_run_inputs(DATA) == []                        # all 84 built (K252 (c), K253, K255; 5 December 2026)
+    assert missing_base_run_inputs(DATA) == []                        # all 110 built (K252 (c), K253, K255; 5 December 2026)
     miss = missing_base_run_inputs(tmp_path)                          # a folder without them names each one,
-    assert len(miss) == 84 and all("2017" in m for m in miss)         # at the base year
+    assert len(miss) == 110 and all("2017" in m for m in miss)        # at the base year (108 files, 2 columns)

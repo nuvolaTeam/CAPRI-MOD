@@ -219,6 +219,11 @@ env_const = true
 # CAPRI's endogenous entitlement limit (policy/def_endCut.gms; supply_model.gms sumEntl_, overShotEntl_): a hectare of
 # crops beyond the region's trend area loses the member state's area payments per ha (K136)
 entitlement_limit = true
+# the entitlement row's multiplier at the calibration point (K259): "capri", CAPRI's calibration's (its calibration model
+# m_capMod holds the row, supply_model.gms l. 5447-5450, and its PMP constants carry the multiplier it took where the
+# eligible area is at its limit; its reference's D_sumEntl, cap14_entitlement_dual_<year>.csv), fixed in the model's
+# calibration; "zero", the row out of the calibration, its multiplier zero (until 5 December 2026)
+entitlement_cal_dual = "capri"
 # CAPRI's premium cut during a scenario's iterations (capmod/calculate_premiums.gms): prmcut.gms on the weighted levels
 # of the last steps (outer_loop.capri_step_weights) up to the step premium_response_max_step, the ported premiums'
 # change applied to the model's premiums per activity (capri_mod/policy/premium_response.py); "off" keeps them fixed
@@ -602,6 +607,17 @@ till_option_cal = "capri"
 # ghgTechBuff and ghgTechBiod 0). "capri" by the project lead's rule (1 December 2026) and as the tillage options
 # (KNOWN_ISSUES K235)
 buff_biod_option_cal = "capri"
+# the winter cover option's (envind/cover_crops.gms) cost curve and linear calibration term where a run chooses the
+# option (an emission tax without FixMiti; KNOWN_ISSUES K188, K235): "model", the curve at the model's base share (CAPRI's
+# 2030 reference CATC / UAAR) and DEP-30's term, the model's own marginal value of the share there; "capri", CAPRI's
+# form: its IniShare max(SAPM, EFA) (l. 349), the curve there and its ini run's costsaving0 = v_Miti.m / UAAR in pmpParLin
+# (l. 732-744; winter_cover_option_<year>.csv *_capri), no increment, the model's base share kept as the start. CAPRI's
+# ini run holds the share at that IniShare, which differs from the model's base share in 227 of 250 regions (5 December
+# 2026), so with "capri" the option is not at its optimum at the base: a run that frees it moves the share toward CAPRI's
+# calibrated one before any tax effect. At the base year (no ini run, costsaving0 empty) both read "model". Inert in the
+# Green Deal group and in every run without an emission tax (the option held, K170, K188). "capri" the default since 5
+# December 2026 (the project lead, 21:16: "ok")
+catc_option_cal = "capri"
 # the ammonia options' linear term at their initial shares (calibration.py; KNOWN_ISSUES K235): "capri", CAPRI's Subs0 +
 # costsavings0 at every initial share (ammo_tech.gms l. 3128-3138, 3366-3373) with the model's own marginal value for
 # costsavings0; "model", the form until 30 November 2026 (an option at 0 left at max(Subs0, its marginal value)). Acts

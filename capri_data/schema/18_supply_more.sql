@@ -137,7 +137,8 @@ CREATE TABLE sup_cover_crops (
     capri_region VARCHAR NOT NULL,
     catc_share_2030 DOUBLE NOT NULL,
     catc_share_2017 DOUBLE NOT NULL,   -- the base year's: 0 (CAPRI's eps, policy/define_greening_limits.gms l. 88; K252)
-    catc_cost_eur_ha DOUBLE NOT NULL,
+    catc_cost_eur_ha_2030 DOUBLE NOT NULL,
+    catc_cost_eur_ha_2017 DOUBLE NOT NULL,   -- the base year's (K253): TF_I 1, CAPREG's 2017 unit values
     cost_source VARCHAR NOT NULL CHECK (cost_source IN ('rule')),   -- CAPRI's rule for every region (K130)
     biofix_t_n_ha DOUBLE,
     PRIMARY KEY (region, capri_region)
@@ -146,7 +147,8 @@ COMMENT ON TABLE sup_cover_crops IS 'CAPRI''s winter cover (catch) crops, CATC, 
 INSERT INTO value_units VALUES
   ('sup_cover_crops', 'catc_share_2030', NULL, 'open', 'cover_crops.catc_share_2030: unit to be established'),
   ('sup_cover_crops', 'catc_share_2017', NULL, 'open', 'cover_crops.catc_share_2017: unit to be established'),
-  ('sup_cover_crops', 'catc_cost_eur_ha', 'U_EuPerHa', 'builder', 'EUR per ha in the model''s 2017 money: CAPRI''s CATC input coefficients (policy/define_greening_limits.gms l. 77-84, x TF_I) x the member state''s 2030 unit values / 1000 (capmod/define_objc.gms), over CAPRI''s inflation to 2030'),
+  ('sup_cover_crops', 'catc_cost_eur_ha_2030', 'U_EuPerHa', 'builder', 'EUR per ha in the model''s 2017 money: CAPRI''s CATC input coefficients (policy/define_greening_limits.gms l. 77-84, x TF_I) x the member state''s 2030 unit values / 1000 (capmod/define_objc.gms), over CAPRI''s inflation to 2030 (catc_cost_eur_ha until 5 December 2026)'),
+  ('sup_cover_crops', 'catc_cost_eur_ha_2017', 'U_EuPerHa', 'builder', 'EUR per ha, the base year''s (KNOWN_ISSUES K253): CAPRI''s CATC input coefficients without input-saving progress (TF_I 1 at %BAS% = %SIM%) x the member state''s 2017 unit values (CAPREG''s UVAG at Y) / 1000'),
   ('sup_cover_crops', 'biofix_t_n_ha', NULL, 'open', 'cover_crops.biofix_t_n_ha: unit to be established');
 
 -- file: capri_data/2017/supply/crop_cost_shares.csv
@@ -602,13 +604,15 @@ CREATE TABLE sup_plant_protection_capri_step_2030 (
     plap_uvap_eur_ha DOUBLE NOT NULL CHECK (plap_uvap_eur_ha >= 0),
     plantp_cost_eur_ha DOUBLE NOT NULL CHECK (plantp_cost_eur_ha >= 0),
     levl_capri DOUBLE NOT NULL CHECK (levl_capri > 0),
+    plantp_cost_t1_t2_eur_ha DOUBLE NOT NULL CHECK (plantp_cost_t1_t2_eur_ha >= 0),
     PRIMARY KEY (region, activity)
 );
-COMMENT ON TABLE sup_plant_protection_capri_step_2030 IS 'CAPRI''s two valuations of each crop''s plant protection at its 2030 reference, per regional unit and model crop: the Green Deal step''s (pesticide disaggregation off: p_linObjeCont, DATA(PLAP) x the member state''s UVAP(PLAP)) and the reference''s and PMP calibration''s (the pesticide module''s aggregates, Plantp_cost). For the comparison switches supply.greendeal_plap_crop_level_capri_step and supply.greendeal_plap_mix_capri_step (DEP-51). (tools/build/build_plant_protection_capri_step_2030.py)';
+COMMENT ON TABLE sup_plant_protection_capri_step_2030 IS 'CAPRI''s two valuations of each crop''s plant protection at its 2030 reference, per regional unit and model crop: the Green Deal step''s (pesticide disaggregation off: p_linObjeCont, DATA(PLAP) x the member state''s UVAP(PLAP)) and the reference''s and PMP calibration''s (the pesticide module''s aggregates, Plantp_cost), and the aggregates'' T1 - T2 cost at that calibration (KNOWN_ISSUES K260). For the comparison switches supply.greendeal_plap_crop_level_capri_step and supply.greendeal_plap_mix_capri_step (DEP-51). (tools/build/build_plant_protection_capri_step_2030.py)';
 INSERT INTO value_units VALUES
   ('sup_plant_protection_capri_step_2030', 'plap_uvap_eur_ha', 'U_EuPerHa', 'capri', 'dataOut(R, '''', crop, ''PLAP'', ''2030'') x UVAP(PLAP) of the member state at 2030 / 1000 (p_linObjeCont, capmod/define_objc.gms l. 40-44: sim_ini_21730 DATA(MS, ''UVAP'', ''PLAP'', ''BAS'') x p_infl^(2030 - 2017), inflation_and_trend_interpolation.gms l. 23, 69-73), EUR per ha in CAPRI''s 2030 money, CAPRI''s Green Deal baseline (res_2_1730greendeal_refdefaulta); level-weighted where a model crop sums CAPRI activities'),
   ('sup_plant_protection_capri_step_2030', 'plantp_cost_eur_ha', 'U_EuPerHa', 'capri', 'dataOut(R, '''', crop, ''Plantp_cost'', ''2030''), EUR per ha in CAPRI''s 2030 money, same run'),
-  ('sup_plant_protection_capri_step_2030', 'levl_capri', 'U_1000ha', 'capri', 'dataOut(R, '''', crop, ''LEVL'', ''2030''), the weights, same run');
+  ('sup_plant_protection_capri_step_2030', 'levl_capri', 'U_1000ha', 'capri', 'dataOut(R, '''', crop, ''LEVL'', ''2030''), the weights, same run'),
+  ('sup_plant_protection_capri_step_2030', 'plantp_cost_t1_t2_eur_ha', 'U_EuPerHa', 'capri', 'sum over the pesticide aggregates of DATA(UVAG, pestoAgg, Y) x (ApplPerHa T1 - ApplPerHa T2) of CAPRI''s 2030 calibration (p_pestPar of pmppar_21730<MS>, supply/cal_pesti.gms l. 32-34: DATA x (1 + p_technFact(pesModDis, A)), +-0.25 by intens/techf.gms l. 92-93 with the module on; read from pesticide_par_2030.csv, its port within 1e-9): the T1 - T2 cost the calibration''s technology terms absorbed, 0.5 x Plantp_cost; EUR per ha in CAPRI''s 2030 money; level-weighted where a model crop sums CAPRI activities; 0 for a crop without the aggregates (KNOWN_ISSUES K260)');
 
 -- file: capri_data/baselines/capri_greendeal_ref/1730/supply/plant_protection_cost_2030.csv
 CREATE TABLE sup_plant_protection_cost_2030 (

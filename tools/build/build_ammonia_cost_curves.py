@@ -24,6 +24,13 @@ parent; this builder falls back to the national figures. The Western Balkans and
 farm structure (farm_size_noneu.csv, tools/build/build_farm_size_noneu.py).
 
 Output: capri_data/sources/intermediate/ammonia/ammonia_cost_curves.parquet (an intermediate)
+
+The year (--year, KNOWN_ISSUES K253): 2030 (the default), the animals' MANN and DAYS of CAPRI's 2030 reference
+(capri_mann_days_2030.csv) and the Western Balkans' and Turkey's farm structure on its levels (farm_size_noneu_2030.csv),
+to the intermediate above; 2017, the base year: CAPREG's 2017 MANN and DAYS (capri_mann_days_2017.csv) and
+farm_size_noneu_2017.csv, to ammonia_cost_curves_2017.parquet beside it (the 2030 intermediate keeps its name).
+
+    python tools/build/build_ammonia_cost_curves.py [--year 2030 | 2017]
 """
 from __future__ import annotations
 
@@ -63,7 +70,17 @@ def _lc(s):
     return s.lower()
 
 
-def load():
+def curves_path(year=2030):
+    """The intermediate of the year: ammonia_cost_curves.parquet (2030), ammonia_cost_curves_<year>.parquet otherwise."""
+    d = Path(__file__).resolve().parents[2] / "capri_data" / "sources" / "intermediate" / "ammonia"
+    return d / ("ammonia_cost_curves.parquet" if int(year) == 2030 else f"ammonia_cost_curves_{int(year)}.parquet")
+
+
+def load(year=2030):
+    """The cost model's inputs; the farm structure of the non-EU units and the animals' MANN and DAYS of the year."""
+    import sys as _sys_y
+    _sys_y.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))
+    from _year_io import mann_days, ypath
     inv = _read_csv(C / "p_invCoeff.csv")
     INV = {(r.technology, _lc(r.animal_cat), _lc(r.manure_system), r.coefficient): r.value for r in inv.itertuples()}
     add = _read_csv(C / "p_addDemand.csv")
@@ -109,10 +126,10 @@ def load():
             HOLD[(r.region, g)][r.size_class] = HOLD[(r.region, g)].get(r.size_class, 0) + r.value
     # the Western Balkans and Turkey's units: CAPRI's estimated farm structure (prep_farm_size_data_for_miti.gms sets
     # p_Heads and p_holdLSU of its loop regions from m_heads_per_hold; tools/build/build_farm_size_noneu.py)
-    for r in _read_csv(D / "farm_size_noneu.csv").itertuples():
+    for r in _read_csv(ypath("abatement/ammonia/farm_size_noneu_{SIMY}.csv", year)).itertuples():
         HEADS[(r.region, r.ad_activity)][r.size_class] = r.heads
         HOLD[(r.region, r.ad_activity)][r.size_class] = r.holdings
-    md = _read_csv(D.parents[2] / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
+    md = _read_csv(mann_days(year))
     MD = {(r.region, r.activity, r.item): r.value for r in md.itertuples()}
     return INV, ADD, FOP, PRICE, STOR, MIN, KGN, nvz, HEADS, HOLD, MD
 
@@ -158,8 +175,8 @@ def regress(share, accum, cost, lb):
     return a, b
 
 
-def build():
-    INV, ADD, FOP, PRICE, STOR, MIN, KGN, nvz, HEADS, HOLD, MD = load()
+def build(year=2030):
+    INV, ADD, FOP, PRICE, STOR, MIN, KGN, nvz, HEADS, HOLD, MD = load(year)
     # every regional unit's own rows, the units of the member states without regional detail included (DK000000 ...;
     # CAPRI loops over all its regions, ammo_tech.gms); a fixed list of an older CAPRI left out DK, LT, HR (K86)
     regions = sorted({k[0] for k in MD if _mr.regional_row(k[0])})
@@ -232,13 +249,15 @@ def build():
     from _sources_io import read_source, write_source
     write_source(pd.DataFrame(out, columns=["region", "activity", "manure_system", "technology", "alpha", "beta",
                                             "lower_bound", "n_classes", "heads"]),
-                 Path(__file__).resolve().parents[2] / "capri_data" / "sources" / "intermediate" / "ammonia"
-                 / "ammonia_cost_curves.parquet", index=False)
+                 curves_path(year), index=False)
     return out
 
 
 if __name__ == "__main__":
-    rows = build()
+    import argparse as _ap
+    _p = _ap.ArgumentParser()
+    _p.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    rows = build(_p.parse_args().year)
     print(len(rows), "cost curves")
     # never silent (K86): the model's regional units without any curve get no farm-size cost terms downstream
     _with = {r[0] for r in rows}

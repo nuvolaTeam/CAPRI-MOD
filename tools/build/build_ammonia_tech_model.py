@@ -1,10 +1,16 @@
 """CAPRI's ammonia technologies for the model: calibrated cost curves and NH3 effects per
 model region, animal category and CAPRI sub-activity.
 
-Inputs (capri_data/2017/abatement/ammonia): ammonia_technologies.csv and
-ammonia_technology_effects.parquet (build_ammonia_technologies.py, CAPRI p_ghgMiti entries),
-p_litRevAmmoTechsAdd.csv (acidification effect), capri_mann_days_2030.csv (LEVL, DAYS, MANN),
+Inputs (capri_data/2017/abatement/ammonia and the year's folder): ammonia_technologies_<year>.csv and
+ammonia_technology_effects.parquet (build_ammonia_technologies.py, CAPRI p_ghgMiti entries), ad_option_<year>.csv,
+p_litRevAmmoTechsAdd.csv (acidification effect), capri_mann_days_<year>.csv (LEVL, DAYS, MANN),
 FracEmHouse/Storage/Appl/Grazing.csv (MITERRA loss fractions).
+
+The year (--year, KNOWN_ISSUES K253): 2030 (the default), CAPRI's 2030 reference's animals and the options built for
+them, to capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/ammonia_tech_model_2030.csv; 2017, the base
+year: CAPREG's 2017 animals and the options of 2017, to capri_data/2017/abatement/ammonia/ammonia_tech_model_2017.csv.
+
+    python tools/build/build_ammonia_tech_model.py [--year 2030 | 2017]
 
 What CAPRI does and this builder reproduces (envind/ammo_tech.gms, supply/supply_model.gms):
 
@@ -36,7 +42,8 @@ What CAPRI does and this builder reproduces (envind/ammo_tech.gms, supply/supply
   kappa2 + gamma, so the base share is optimal and an option with m0 = 0 needs a benefit
   above S0 before any adoption. The base savings (costsavings0) are netted out as in CAPRI.
 
-Output: capri_data/2017/abatement/ammonia/ammonia_tech_model.csv, one row per model region,
+Output: ammonia_tech_model_<year>.csv in the year's folder (capri_data/2017/abatement/ammonia/ammonia_tech_model.csv until
+5 December 2026), one row per model region,
 animal, sub-activity (CAPRI region|activity) and option:
   weight        the sub-activity's share of the model animal's units (heads, LEVL)
   stock_factor  animal places per unit = DAYS / 365 (CAPRI: costs per place)
@@ -106,27 +113,30 @@ def calibrate(tech, act, k1, k2, m0, m1):
     return (slope if slope > 0 else None), S0
 
 
-def _ad_options():
-    f = D / "ad_option.csv"
+def _ad_options(year=2030):
+    from _year_io import ypath
+    f = ypath("abatement/ammonia/ad_option_{SIMY}.csv", year)
     if not f.exists():
         return {}
     return {(r["region"], r["activity"]): r for r in csv.DictReader(open(f))}
 
 
-def main():
+def main(year=2030):
     global AD
-    AD = _ad_options()
-    t = _read_csv(D / "ammonia_technologies.csv")
+    from _year_io import mann_days, ypath
+    AD = _ad_options(year)
+    t = _read_csv(ypath("abatement/ammonia/ammonia_technologies_{SIMY}.csv", year))
     import sys as _sys_sio
     _sys_sio.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))
     from _sources_io import read_source, write_source
     eff = read_source(Path(__file__).resolve().parents[2] / "capri_data" / "sources" / "intermediate" / "ammonia"
-                      / "ammonia_technology_effects.parquet")
+                      / ("ammonia_technology_effects.parquet" if int(year) == 2030
+                         else f"ammonia_technology_effects_{int(year)}.parquet"))   # build_ammonia_technologies.effects_path
     E = {(r.region, r.activity, r.technology, r.item): r.reduction for r in eff.itertuples()}
     lit = _read_csv(D / "p_litRevAmmoTechsAdd.csv")
     LIT = {(r.region, r.activity): r.value for r in lit.itertuples()
            if r.technology == "ManAcid" and r.item == "NH3STO" and r.manure_system.upper() == "LIQUID"}
-    md = _read_csv(D.parents[2] / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
+    md = _read_csv(mann_days(year))
     M = {(r.region, r.activity, r.item): r.value for r in md.itertuples()}
     fr = {}
     for f, k, scale in (("FracEmHouse", "H", 100.0), ("FracEmStorage", "S", 1.0), ("FracEmAppl", "A", 1.0)):
@@ -243,7 +253,7 @@ def main():
                              0.0, 0.0, 0.0, g, fl["G"], fl["H"], fl["S"],
                              fl["A"], float(o["lg"]), float(o["r_ch4"]), float(o["costParSqr"] or 0.0),
                              float(o["revenue"] or 0.0)])
-    with open(D / "ammonia_tech_model.csv", "w", newline="") as f:
+    with open(ypath("abatement/ammonia/ammonia_tech_model_{SIMY}.csv", year), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["region", "animal", "sub", "weight", "stock_factor", "mann_rel", "technology", "group", "kappa1",
                     "slope", "thresh", "ini", "max", "rH", "rS", "rA", "g", "fG", "fH", "fS", "fA", "lg", "r_ch4",
@@ -253,5 +263,8 @@ def main():
 
 
 if __name__ == "__main__":
-    rows = main()
+    import argparse as _ap
+    _p = _ap.ArgumentParser()
+    _p.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    rows = main(_p.parse_args().year)
     print(len(rows), "rows,", len({r[0] for r in rows}), "model regions")
