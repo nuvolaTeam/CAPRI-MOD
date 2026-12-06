@@ -6,17 +6,18 @@ import pandas as pd
 
 from capri_mod.market.luc import LU_CLASSES, LucParams, final_classes, solve_region
 
-MKT = Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "market"
+#: CAPRI's 2030 calibration's files (the baseline's folder; until K253, 5 December 2026, in the base folder under
+#: names without the year: luc_market_<n>.csv, now luc_market_<n>_2030.csv, the base year's own beside them as _2017)
+MKT30 = Path(__file__).resolve().parents[2] / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market"
 
 
 def _params():
-    return LucParams.from_frames(*(pd.read_csv(MKT / f"luc_market_{n}.csv", keep_default_na=False)
+    return LucParams.from_frames(*(pd.read_csv(MKT30 / f"luc_market_{n}_2030.csv", keep_default_na=False)
                                    for n in ("priors", "classes", "shares")))
 
 
 def _cal_land():
-    lm = pd.read_csv(MKT.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "noneu_land_market_2030.csv",
-                     keep_default_na=False)
+    lm = pd.read_csv(MKT30 / "noneu_land_market_2030.csv", keep_default_na=False)
     return {r: dict(zip(g.lu, g.land_kha.astype(float))) for r, g in lm.groupby("rms")}
 
 
