@@ -14,10 +14,10 @@ elasticity file a run wrote, --elas) and compares with CAPRI's p_elasSupp of the
 nuvolaTeam/capri-mod-raw, capri/results/arm/supply_elas_2_17<SIM><CC>defaulta/p_ElasSupp.parquet: the star-3.0
 distribution's files). CAPRI's results only check, they steer nothing.
 
-    python tools/check/supply_point_elas_check.py [--ms AT,DE] [--year 2030] [--elas FILE] [--out CSV]
+    python tools/check/supply_point_elas_check.py [--ms AT,DE | --ms ALL] [--year 2030] [--elas FILE] [--out CSV]
 
-Printed: the own-price elasticities by product (CAPRI, model, ratio), per member state and their summary; the cross-price
-elasticities' agreement (sign, correlation). The pairs only in one of the two are counted.
+Printed: the own-price elasticities by product (CAPRI, model, ratio), per member state and their summary; the
+cross-price elasticities' agreement (sign, correlation). The pairs only in one of the two are counted.
 """
 from __future__ import annotations
 
@@ -76,7 +76,8 @@ def model_elas(year: int, ms_list) -> pd.DataFrame:
     data, _ = pmod.project_data(year)
     pm = pmod._model_for(data)
     from capri_mod.data.definitions import REGION_TO_COUNTRY
-    regions = [r for r in pm.data["areas"].index if capri_ms(REGION_TO_COUNTRY.get(r, r))[:2] in set(ms_list)]
+    regions = [r for r in pm.data["areas"].index
+               if ms_list == ["ALL"] or capri_ms(REGION_TO_COUNTRY.get(r, r))[:2] in set(ms_list)]
     if not regions:
         raise SystemExit(f"no model region in {ms_list}")
     print(f"the model's {year} baseline on {len(regions)} regions of {','.join(ms_list)}, to the market supply "
@@ -105,8 +106,9 @@ def to_capri_codes(el: pd.DataFrame) -> pd.DataFrame:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ms", default="AT", help="member states, CAPRI codes (comma-separated; ALL with --elas: every one "
-                                                "in the file)")
+    ap.add_argument("--ms", default="AT",
+                    help="member states, the two letters of CAPRI's codes (comma-separated); ALL: every region of the "
+                         "model (or every member state of the --elas file)")
     ap.add_argument("--year", type=int, default=2030)
     ap.add_argument("--elas", type=Path, default=None,
                     help="an elasticity file a run wrote (the Hessian cache's <key>.elas.parquet) instead of a run")
@@ -122,7 +124,13 @@ def main() -> None:
         mod = mod[mod.ms.str[:2].isin(ms_list)]
     ccs = sorted({c[:2] for c in mod.ms}) if a.ms == "ALL" else ms_list
     cap = capri_elas(a.year, ccs)
-    # the pairs CAPRI reports (its p_elasSupp: rows with an own-price elasticity; supply/calibrate_supply.gms l. 503-504)
+    if cap.empty:
+        # (no CAPRI file reachable, e.g. without access to the raw set: the model's elasticities are in the file the
+        # measurement line names; compare them later with --elas)
+        print("no CAPRI file reachable: nothing compared", flush=True)
+        return
+    # the pairs CAPRI reports (its p_elasSupp: rows with an own-price elasticity; supply/calibrate_supply.gms
+    # l. 508-509)
     j = cap.merge(mod, on=["ms", "x", "y"], how="left")
     j["model"] = j.model.fillna(0.0)
     own = j[j.x == j.y].copy()
@@ -135,10 +143,16 @@ def main() -> None:
                                within_25pct=("ratio", lambda s: float(((s - 1).abs() < 0.25).mean())))
     print("\nby product (member states with CAPRI's own-price elasticity):")
     print(tab.round(2).to_string())
+    if own.ms.nunique() > 1:
+        bym = own.groupby("ms")["ratio"].agg(n="size", ratio_median="median",
+                                             within_5pct=lambda s: float(((s - 1).abs() < 0.05).mean()),
+                                             within_25pct=lambda s: float(((s - 1).abs() < 0.25).mean()))
+        print("\nby member state:")
+        print(bym.round(2).to_string())
     r = own.ratio.replace([np.inf, -np.inf], np.nan).dropna()
     print(f"\nall own-price pairs: {len(own)}, the model's 0 (no response) {int((own.model == 0).sum())}, ratio median "
-          f"{r.median():.2f}, within 25%: {((r - 1).abs() < 0.25).mean():.1%}, within 50%: "
-          f"{((r - 1).abs() < 0.5).mean():.1%}")
+          f"{r.median():.2f}, within 5%: {((r - 1).abs() < 0.05).mean():.1%}, within 25%: "
+          f"{((r - 1).abs() < 0.25).mean():.1%}, within 50%: {((r - 1).abs() < 0.5).mean():.1%}")
     cr = j[(j.x != j.y)]
     nz = cr[(cr.capri != 0) & (cr.model != 0)]
     print(f"cross-price pairs: {len(cr)} (CAPRI's), the model's nonzero {int((cr.model != 0).sum())}; where both: "

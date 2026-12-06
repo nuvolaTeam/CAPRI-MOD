@@ -44,7 +44,7 @@ def test_p_netPutElas_capri_formulas():
 
 
 def test_p_hessNqSupp_yieldElas_capri_term():
-    """CAPRI's yield term on the Hessian's diagonal (calibrate_supply.gms l. 444-455): p_yieldElas x production per
+    """CAPRI's yield term on the Hessian's diagonal (calibrate_supply.gms l. 446-455): p_yieldElas x production per
     unit of the price ratio; durum in wheat's row with half the wheat price's change (arm/set_prices.gms l. 57-61); at a
     state whose price is 1.25 x the reference, the term per unit of the ratio is divided by 1.25."""
     from capri_mod.coupling.hessian import p_hessNqSupp_yieldElas

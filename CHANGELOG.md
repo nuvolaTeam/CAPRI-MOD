@@ -848,6 +848,13 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   the recipe's tables are back to their values before 4 December (no model input had changed); CAPRI's 2030 supply
   calibration runs on the raw set (2030 on CAPRI's calibration point: 93.2%); tools/check/pmp_recipe_check.py reads
   the recipe's Parquet tables.
+- **K264 and the supply point elasticities (6 December 2026, the independence plan):** the market supply Hessian's
+  measurement takes CAPRI's point elasticities of each price experiment (hessian.p_netPutElas, pricescen/reporting.gms
+  l. 82-113) and stores them beside the cached Hessian, as CAPRI's supply_elas file holds p_elasSupp with
+  p_hessNqSupp; market.hessian_yields "capri" (the default): the yields held in the experiments and CAPRI's yield term
+  on the diagonal (calibrate_supply.gms l. 193-198, 446-455). tools/check/supply_point_elas_check.py compares with
+  CAPRI's 2030 p_elasSupp of the raw set (replaces pmp_supply_elas_check.py). Austria: 24 of 28 own-price elasticities
+  within 5% of CAPRI's (17 with the yields responding inside the experiments); the crops' Hessian diagonal 6-14% lower.
 - **K263: the PMP recipe on CAPRI's own 2030 calibration point (6 December 2026):** the calibration runs of the supply
   models (raw set), the young animals' prices of CAPRI's calibrated market point (p_uvagStore), fallow's two
   technologies where premiums do not pay it: CAPRI's 2030 terms reproduced within 5% in 96.2% of the pairs (89.1%),

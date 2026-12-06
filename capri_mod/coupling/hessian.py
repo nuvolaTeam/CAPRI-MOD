@@ -149,7 +149,7 @@ def p_hessNqSupp_yieldElas(own_prod, p_yieldElas, follows, price_rel):
     r"""CAPRI's yield term on the market supply Hessian's diagonal: its price experiments hold the yields, so it adds
     the yields' own-price response to the measured one (with market.hessian_yields "capri").
 
-    CAPRI's GAMS (supply/calibrate_supply.gms l. 444-455):
+    CAPRI's GAMS (supply/calibrate_supply.gms l. 446-455):
 
           p_hessNqSupp(RMS,XXX,YYY,"CAL") $ sum(sameas(RMS,MS),1)
                = sum( sameas(RMS,MS),

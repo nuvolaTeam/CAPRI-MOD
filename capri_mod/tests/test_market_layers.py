@@ -159,6 +159,8 @@ def test_hessian_skip_of_unreached_regions_is_exact(monkeypatch):
             assert info.get("verified", 0) > 0, info
             assert info.get("verify_mismatch") == [], info
             os.remove(info["file"])
+            if info.get("elasticities") and os.path.exists(info["elasticities"]):
+                os.remove(info["elasticities"])          # the point elasticities written beside it
         else:
             assert info.get("source") == "cache", info
 
