@@ -120,11 +120,6 @@ def DATA_landUseAgg_LEVL(v: Dict[tuple, float], years: Iterable[str]) -> None:
                     v[(reg, agg, "LEVL", t)] = x
 
 
-#: the model's animals still in CAPRI's stall places (HERD) until the switch to CAPRI's activity levels' step S1b (the
-#: herd table, tools/build/build_capri_base.py STALL_MAP); the others are the sums of their CAPRI activities' levels
-STALL_ANIMALS = ("BULF", "HFRS", "CALV")
-
-
 def model_animal_members() -> Dict[str, tuple]:
     """The model's animals and their CAPRI activities (codes/model_activities.csv; OANI, an index, has no days)."""
     from capri_mod.data.inputs import REPO_DATA
@@ -277,16 +272,13 @@ def trajectory_factors(v: Dict[tuple, float], base: str, target: str,
     # DATA(Y) = DATA(TRD) of the activities, summed. Until then the bulls' and heifers' factors were CAPRI's aggregate
     # rows BULF and HEIF, herd-type rows (KNOWN_ISSUES K271: ES42 BULF 27.4 against BULL + BULH 138.3), and their yields'
     # the fattening activities' alone (HEIF, CACR); from 8 December 2026 on test/k271-herd the herd's factor (sum LEVL x
-    # DAYS) for the model's stall places. The bulls, heifers and calves (STALL_ANIMALS) are still stall places until the
-    # switch's step S1b and keep the factors above
+    # DAYS) for the model's stall places
     members = model_animal_members()
     lv_regs = defaultdict(set)                           # activity -> the regions with its level
     for k in v:
         if k[2] == "LEVL":
             lv_regs[k[1]].add(k[0])
     for name, acts in members.items():
-        if name in STALL_ANIMALS:
-            continue
         for reg in set().union(*(lv_regs[a] for a in acts)):
             if not any((reg, a, "LEVL", t) in v for a in acts):
                 continue
@@ -304,8 +296,6 @@ def trajectory_factors(v: Dict[tuple, float], base: str, target: str,
             else:
                 regional["yields"].get(key, {}).pop(name, None)
     for name, acts in members.items():
-        if name in STALL_ANIMALS:
-            continue
         for blk, it in (("herds", "LEVL"), ("yields", "YILD")):
             fs = []
             for reg in set().union(*(lv_regs[a] for a in acts)):

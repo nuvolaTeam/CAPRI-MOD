@@ -50,8 +50,8 @@ def test_the_check_counts_only_cells_with_a_level_at_the_year():
 
 def test_trajectory_factors_composites_zeros_and_land():
     """captrd_import.trajectory_factors, the one function of both trajectories: CAPRI's target over base as it is, the
-    model's heifers' level HEIF + HEIR (stall places until the switch's step S1b), a target level not listed is 0,
-    CAPRI's land aggregates from their crops."""
+    model's heifers the sum of their CAPRI activities' levels (HEIL + HEIH + HEIR; CAPRI's aggregate row HEIF is not
+    one of them, K271), a target level not listed is 0, CAPRI's land aggregates from their crops."""
     from capri_mod.projection.captrd_import import trajectory_factors, DATA_landUseAgg_LEVL
     v = {("AT120000", "HEIF", "LEVL", "2017"): 20.0, ("AT120000", "HEIF", "LEVL", "2030"): 30.0,
          ("AT120000", "HEIR", "LEVL", "2017"): 20.0, ("AT120000", "HEIR", "LEVL", "2030"): 10.0,
@@ -63,7 +63,8 @@ def test_trajectory_factors_composites_zeros_and_land():
     assert v[("AT120000", "FRUN", "LEVL", "2017")] == 6.0 and v[("AT120000", "FRUN", "LEVL", "2030")] == 1.0
     growth, reg = trajectory_factors(v, "2017", "2030")
     r = reg["herds"]["AT12"]
-    assert r["HFRS"]["2030"] == pytest.approx(1.0) and r["HEIT"]["2030"] == pytest.approx(1.0)
+    assert r["HFRS"]["2030"] == pytest.approx(0.5)              # HEIR's alone: the HEIF row is not an activity
+    assert r["HEIT"]["2030"] == pytest.approx(1.0)              # CAPRI's HEIF row + HEIR (a composite of the series)
     assert r["SWHE"]["2030"] == pytest.approx(1.5)
     # CAPRI's zero (GAMS stores none): the region and the activity reported at 2030, not the cell
     assert r["OLIV"]["2030"] == 0.0
@@ -93,17 +94,25 @@ def test_an_animals_factor_is_its_capri_activities_level_growth():
     """The switch to CAPRI's activity levels (9 December 2026, step S1a): the model's animal is the sum of its CAPRI
     activities' levels (codes/model_activities.csv), so its factor is that sum's growth and its yield's the growth of
     CAPRI's YILD weighted by the activities' levels (the model's yield, build_animal_yields.py). The dairy cows DCOL +
-    DCOH (AT12, CAPRI's 2017 results and 2030 reference rounded); the fattening pigs their own; the bulls, heifers and
-    calves (STALL_ANIMALS) keep their factors until step S1b."""
-    from capri_mod.projection.captrd_import import trajectory_factors, STALL_ANIMALS
-    assert set(STALL_ANIMALS) == {"BULF", "HFRS", "CALV"}
-    L = {"DCOL": (28.5, 26.1), "DCOH": (28.5, 30.2), "PIGF": (300.0, 290.0)}
-    Y = {"DCOL": (6100.0, 6500.0), "DCOH": (8200.0, 8900.0), "PIGF": (95.0, 97.0)}
+    DCOH (AT12, CAPRI's 2017 results and 2030 reference rounded); the fattening pigs their own; the heifers HEIL + HEIH
+    + HEIR (step S1b), a herd-type HEIF row (K271) not used."""
+    from capri_mod.projection.captrd_import import trajectory_factors
+    L = {"DCOL": (28.5, 26.1), "DCOH": (28.5, 30.2), "PIGF": (300.0, 290.0),
+         "HEIL": (11.915045, 12.588815), "HEIH": (11.915045, 12.588813), "HEIR": (33.885470, 33.429742)}
+    Y = {"DCOL": (6100.0, 6500.0), "DCOH": (8200.0, 8900.0), "PIGF": (95.0, 97.0),
+         "HEIL": (264.547596, 278.030896), "HEIH": (396.821394, 414.231801), "HEIR": (1000.0, 1000.0)}
     v = {}
     for a, (l17, l30) in L.items():
         v[("AT120000", a, "LEVL", "2017")], v[("AT120000", a, "LEVL", "2030")] = l17, l30
         v[("AT120000", a, "YILD", "2017")], v[("AT120000", a, "YILD", "2030")] = Y[a]
+    v[("AT120000", "HEIF", "LEVL", "2017")], v[("AT120000", "HEIF", "LEVL", "2030")] = 18.0, 19.5   # herd-type row
     _, reg = trajectory_factors(dict(v), "2017", "2030")
+    H = ("HEIL", "HEIH", "HEIR")
+    l17, l30 = sum(L[a][0] for a in H), sum(L[a][1] for a in H)
+    assert reg["herds"]["AT12"]["HFRS"]["2030"] == pytest.approx(l30 / l17, rel=1e-12)
+    y17 = sum(L[a][0] * Y[a][0] for a in H) / l17
+    y30 = sum(L[a][1] * Y[a][1] for a in H) / l30
+    assert reg["yields"]["AT12"]["HFRS"]["2030"] == pytest.approx(y30 / y17, rel=1e-12)
     assert reg["herds"]["AT12"]["DCOW"]["2030"] == pytest.approx((26.1 + 30.2) / 57.0, rel=1e-12)
     y17 = (28.5 * 6100 + 28.5 * 8200) / 57.0
     y30 = (26.1 * 6500 + 30.2 * 8900) / (26.1 + 30.2)

@@ -455,11 +455,12 @@ def member_rations(inp: dict, shares: dict) -> dict:
     """{member: Ration}: the rations of CAPRI's activities in a model animal (the cattle members: DCOL/DCOH, BULL/BULH,
     HEIL/HEIH/HEIR, CAMF/CAMR/CAFF/CAFR) at the regional model's base member shares s_m (x_m / X at the base, the
     splits' shares; livestock.py), each the model animal's ration and requirements times the member's profile
-    normalised to those shares, rel'_m = rel_m / sum_i s_i rel_i per item (the profile per stall-year,
+    normalised to those shares, rel'_m = rel_m / sum_i s_i rel_i per item (the profile per unit of CAPRI's level,
     chain_ration_members_2030.csv; tools/build/build_ration_trajectory_2030.py member_rows), so that the members'
-    rations on their herds sum to the animal's at the base; with the animal's feeds, contents, prices and share rules,
-    and each member's feed PMP slope (member_slopes, from CAPRI's SLOP per animal produced x its stall-years per
-    animal, STALL_years = DAYS / 365: per stall-year).
+    rations on their levels sum to the animal's at the base; with the animal's feeds, contents, prices and share
+    rules, and each member's feed PMP slope (member_slopes, CAPRI's SLOP per animal produced, the unit of its level).
+    Until the switch to CAPRI's activity levels (9 December 2026, step S1b) the profile was per stall-year and the
+    slope SLOP x DAYS / 365 (STALL_years).
 
     inp     member_inputs_by_region's record of the animal
     shares  {member: s_m}, summing to 1"""
@@ -473,10 +474,8 @@ def member_rations(inp: dict, shares: dict) -> dict:
         den = sum(float(shares[m]) * float(prof[m].get(k, 1.0)) for m in mem)
         for m in mem:
             rel[m][k] = float(prof[m].get(k, 1.0)) / den if den > 0 else 1.0
-    # CAPRI's term per animal produced, L_m (CNST f + 0.5 SLOP f^2) with f = u D_m / 365 per stall-year u and
-    # L_m = S_m 365 / D_m: 0.5 S_m (SLOP D_m / 365) u^2 per stall (STALL_years = D_m / 365)
-    cs = {m: {f: float(v) * float(prof[m].get("STALL_years", 1.0)) for f, v in (slop.get(m) or {}).items()}
-          for m in mem}
+    # CAPRI's term per animal produced, L_m (CNST f + 0.5 SLOP f^2), f the feed per unit of the level L_m (QUADRF_)
+    cs = {m: {f: float(v) for f, v in (slop.get(m) or {}).items()} for m in mem}
     sl = member_slopes(dict(rec.get("capri_slope") or {}), rel, {m: float(shares[m]) for m in mem}, cs)
     out = {}
     for m in mem:

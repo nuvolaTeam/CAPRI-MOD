@@ -24,13 +24,14 @@ refpol_endotech_all_sup.gms: ghgTechLineNitr 1 includes envind/line_nitr.gms; gh
 The requirements are CAPRI's of the simulation year, per activity: p_animReq(RU, act, "T", DRMA | ENNE | CRPR | DRMN |
 DRMX) of sim_ini_21730 (CAPRI's 2030 simulation loads them from it, capmod/load_sim_ini_gdx.gms l. 100-111, as for
 the low-N feed, KNOWN_ISSUES K194), per head and day; the dosage, the cost and the effects relative to the
-requirements are computed per activity with them (the days cancel in the ratios; the cost per head and year is
-x 365, a model head being a place on the census, K180). Until 23 November 2026 the intake was breeding.gms's estimate
+requirements are computed per activity with them (the days cancel in the ratios; the cost per unit of the level, per
+animal produced, is x DAYS, the model's animals being CAPRI's levels since 9 December 2026; until then x 365 per
+stall-year, a model head being a place on the census, K180). Until 23 November 2026 the intake was breeding.gms's estimate
 DRMN + (|DRMX| - DRMN) / 4 from the model's 2017 ration requirements (register DEP-53). Per model animal the CAPRI
 activities are aggregated with weights LEVL x MaxShare (res_17, as lownfeed_effects.csv): DCOW = DCOL + DCOH,
 SCOW = SCOW, BULF = BULL + BULH, HFRS = HEIL + HEIH + HEIR, CALV = CAMF + CAFF + CAMR + CAFR. dm_intake: the model
-animal's dry-matter intake per head and year, 365 x CAPRI's DRMA of its activities weighted by their places on the
-census at 2030 (DATA LEVL x DAYS / 365 at Y), the intake of the ration fat limit SupplementPerc_
+animal's dry-matter intake per unit of its level, CAPRI's DRMA x DAYS of its activities (2030) weighted by their
+levels, the intake of the ration fat limit SupplementPerc_
 (abatement._supp_fat_spec).
 
 3-NOP (since 29 October 2026, KNOWN_ISSUES K93; nop_rows below): dairy and suckler cows, 0.09% of dry matter, enteric
@@ -42,7 +43,7 @@ Output: capri_data/2017/abatement/mitigation/supplement_effects.csv, the schema 
 LINE_Tot, Nitr_Tot and 3NOP_Tot, tech_param ghgTechLineNitr, a switch: param_switch 1) plus ch4ent_rel, the change of enteric
 CH4 per head adopting, shr_of_dm and dm_intake; and supplement_effects_members.csv, the same per CAPRI activity of the
 model animal (member: CAPRI's v_Miti per MAACT, register DEP-53), its values CAPRI's for the activity alone (elig_share
-its MaxShare, the effects on its own requirements, dm_intake 365 x its DRMA, dsav per model head of the activity:
+its MaxShare, the effects on its own requirements, dm_intake its DRMA x DAYS, dsav per model unit of the activity:
 tools/lib/_capri_costsavings.py costsaving_drop_members), with levl_capri (the weight's LEVL, res_17 at Y) and
 herd_per_levl (the activity's model heads per CAPRI level unit in a 2030 run, tools/lib/_member_heads.py
 member_heads_per_levl_2030: its share of the animal's stalls times the animal's 2030 herd over CAPRI's 2030 level;
@@ -105,9 +106,9 @@ NOP_SHR, NOP_COST, NOP_DAYS = 0.0009, 17500.0 / 1.019 ** (2022 - 2017), 305.0 / 
 
 
 def capri_req_2030(acts):
-    """CAPRI's 2030 requirements and places per regional unit and activity: ({(unit, act): {item: value per head and
-    day}} of sim_ini_21730's p_animReq at "T" (DRMA, ENNE, CRPR, DRMN, DRMX), {(unit, act): LEVL x DAYS / 365} of its
-    DATA at Y, the places on the census)."""
+    """CAPRI's 2030 requirements and days per regional unit and activity: ({(unit, act): {item: value per head and
+    day}} of sim_ini_21730's p_animReq at "T" (DRMA, ENNE, CRPR, DRMN, DRMX), {(unit, act): DAYS} of its DATA at Y, the
+    days per animal produced; only activities with a level)."""
     import gzip as _gz
     import csv as _csv
     acts = set(acts)
@@ -121,19 +122,21 @@ def capri_req_2030(acts):
         for r in _csv.DictReader(fh):
             if r["d1"] in acts and r["d2"] in ("LEVL", "DAYS") and r["d3"] == "Y":
                 LD[(r["d0"], r["d1"])][r["d2"]] = float(r["value"])
-    places = {k: v.get("LEVL", 0.0) * v.get("DAYS", 0.0) / 365.0 for k, v in LD.items()}
-    return dict(R), places
+    days = {k: v.get("DAYS", 0.0) for k, v in LD.items() if v.get("LEVL", 0.0) > 0}
+    return dict(R), days
 
 
-def dm_intake(c8, members, R, places):
-    """The model animal's dry-matter intake per head and year: 365 x CAPRI's 2030 DRMA of its activities weighted by
-    their places on the census (a model head is a place, K180); None without CAPRI's intake."""
-    w = [(places.get((c8, x), 0.0), R.get((c8, x), {}).get("DRMA", 0.0)) for x in members]
-    sw = sum(h for h, d in w if d > 0)
-    return 365.0 * sum(h * d for h, d in w if d > 0) / sw if sw > 0 else None
+def dm_intake(c8, members, R, days, L):
+    """The model animal's dry-matter intake per unit of its level (per animal produced): CAPRI's 2030 DRMA x DAYS of its
+    activities weighted by their levels L (res_17's, as the options' weights); None without CAPRI's intake. Until the
+    switch to CAPRI's activity levels (9 December 2026) per stall-year, 365 x DRMA weighted by the activities' stall
+    places at 2030 (a model head was a place, K180)."""
+    w = [(float(L.get((c8, x)) or 0.0), R.get((c8, x), {}).get("DRMA", 0.0) * days.get((c8, x), 0.0)) for x in members]
+    sw = sum(l_ for l_, d in w if d > 0)
+    return sum(l_ * d for l_, d in w if d > 0) / sw if sw > 0 else None
 
 
-def nop_rows(mr, to_c8, L, rations, R, places):
+def nop_rows(mr, to_c8, L, rations, R, days):
     """3-NOP per model region and animal (KNOWN_ISSUES K93; envind/line_nitr.gms):
 
       MaxShare  (1 - GRAZ) x 305/365 of the member state (the stable days of the milking period; GRAZ CAPRI's grazing
@@ -189,17 +192,18 @@ def nop_rows(mr, to_c8, L, rations, R, places):
                 m_ = mx.get((ms, x), 0.0)
                 nf = comp.get(ms, {}).get(x)
                 drma = R.get((c8, x), {}).get("DRMA", 0.0)          # CAPRI's 2030 intake per head and day
-                if m_ <= 0 or nf is None or drma <= 0:
+                dd = days.get((c8, x), 0.0)                         # days per animal produced
+                if m_ <= 0 or nf is None or drma <= 0 or dd <= 0:
                     continue
-                c1, k1 = G.nop_ch4_rel(*nf, NOP_SHR), NOP_COST * drma * 365.0 / 1000.0 * NOP_SHR
+                c1, k1 = G.nop_ch4_rel(*nf, NOP_SHR), NOP_COST * drma * dd / 1000.0 * NOP_SHR   # per animal produced
                 wsum += lvl * m_
                 ch4 += lvl * m_ * G.nop_ch4_rel(*nf, NOP_SHR)
-                cost += lvl * m_ * NOP_COST * drma * 365.0 / 1000.0 * NOP_SHR
+                cost += lvl * m_ * NOP_COST * drma * dd / 1000.0 * NOP_SHR
                 mrows.append(dict(region=reg, animal=an, member=x, option="3NOP_Tot", tech_param="ghgTechLineNitr",
                                   param_switch=1, elig_share=m_, d_milk_rel=0.0, d_ener_rel=0.0, d_crpr_rel=0.0,
                                   d_drmn_rel=0.0, d_drmx_rel=0.0, d_mann_rel=0.0, cost_floor=0.0, cost_per_unit=k1,
                                   relsubs0=0.05, relsubs1=1.2, gamma_floor=0.1, ch4ent_rel=c1, shr_of_dm=NOP_SHR,
-                                  dm_intake=365.0 * drma, levl_capri=lvl))
+                                  dm_intake=drma * dd, levl_capri=lvl))
             if wsum <= 0 or wall <= 0:
                 continue
             rows.append(dict(region=reg, animal=an, option="3NOP_Tot", tech_param="ghgTechLineNitr", param_switch=1,
@@ -207,7 +211,8 @@ def nop_rows(mr, to_c8, L, rations, R, places):
                              d_drmx_rel=0.0, d_mann_rel=0.0, cost_floor=0.0,
                              cost_per_unit=cost / wsum, relsubs0=0.05, relsubs1=1.2,
                              gamma_floor=0.1, ch4ent_rel=ch4 / wsum, shr_of_dm=NOP_SHR,
-                             dm_intake=dm_intake(c8, mem, R, places)))
+                             dm_intake=dm_intake(c8, mem, R, days, {(c8, x): L.get((c8, x)) or L.get((ms, x)) or 0.0
+                                                                    for x in mem})))
     return rows, mrows
 
 
@@ -233,7 +238,7 @@ def main():
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.nested_tables import read_feed_rations
     rations = read_feed_rations(ROOT / "capri_data" / "2017" / "feed" / "feed_ration_2017.csv")
-    R, places = capri_req_2030({x for v in MAP.values() for x in v})
+    R, days = capri_req_2030({x for v in MAP.values() for x in v})
 
     rows, mrows, nskip = [], [], 0
     for reg in mr.model_regions():
@@ -244,7 +249,7 @@ def main():
             ra = rr.get(an)
             if not ra:
                 continue
-            dmi = dm_intake(c8, acts, R, places)
+            dmi = dm_intake(c8, acts, R, days, {(c8, x): L.get((c8, x)) or L.get((ms, x)) or 0.0 for x in acts})
             for opt, o in OPT.items():
                 wall = wsum = 0.0
                 acc = defaultdict(float)
@@ -255,8 +260,9 @@ def main():
                     wall += lvl
                     mx = MX.get((c8, x, opt), MX.get((ms, x, opt)))
                     q = R.get((c8, x), {})
+                    dd = days.get((c8, x), 0.0)                          # days per animal produced
                     if mx is None or mx <= 2e-6 or not (q.get("DRMA", 0) > 0 and q.get("ENNE", 0) > 0
-                                                         and q.get("CRPR", 0) > 0 and q.get("DRMN", 0) > 0):
+                                                         and q.get("CRPR", 0) > 0 and q.get("DRMN", 0) > 0 and dd > 0):
                         continue
                     mx = min(1.0, mx + 2e-6)
                     s_ = SHR_HEIR_NITR if (opt == "Nitr_Tot" and x == "HEIR") else o["shr"]
@@ -266,7 +272,7 @@ def main():
                     # GHG_Mit_Cost_; line_nitr.gms)
                     one = defaultdict(float)                             # the activity's own values
                     one["shr"] = s_
-                    one["cost"] = o["cost"] * q["DRMA"] * 365.0 / 1000.0 * s_      # per head and year
+                    one["cost"] = o["cost"] * q["DRMA"] * dd / 1000.0 * s_          # per animal produced
                     if opt == "Nitr_Tot":
                         one["crpr"] = -q["DRMA"] * 0.0154 * s_ * 100.0 / q["CRPR"]
                     else:
@@ -279,7 +285,7 @@ def main():
                     # the table's sums as they were written before the members (the same operations, so the same
                     # last digits)
                     acc["shr"] += w * s_
-                    acc["cost"] += w * o["cost"] * q["DRMA"] * 365.0 / 1000.0 * s_      # per head and year
+                    acc["cost"] += w * o["cost"] * q["DRMA"] * dd / 1000.0 * s_      # per animal produced
                     if opt == "Nitr_Tot":
                         acc["crpr"] += w * -q["DRMA"] * 0.0154 * s_ * 100.0 / q["CRPR"]
                     else:
@@ -293,7 +299,7 @@ def main():
                                       d_crpr_rel=one["crpr"], d_drmn_rel=one["drmn"], d_drmx_rel=one["drmx"],
                                       d_mann_rel=0.0, cost_floor=0.0, cost_per_unit=one["cost"], relsubs0=0.05,
                                       relsubs1=1.2, gamma_floor=0.1, ch4ent_rel=o["ch4"] * s_, shr_of_dm=s_,
-                                      dm_intake=365.0 * q["DRMA"], levl_capri=lvl))
+                                      dm_intake=q["DRMA"] * dd, levl_capri=lvl))
                 if wsum <= 0 or wall <= 0:
                     nskip += 1
                     continue
@@ -305,7 +311,7 @@ def main():
                          relsubs0=0.05, relsubs1=1.2, gamma_floor=0.1,
                          ch4ent_rel=o["ch4"] * shr, shr_of_dm=shr, dm_intake=dmi)
                 rows.append(d)
-    nr, nm = nop_rows(mr, to_c8, L, rations, R, places)
+    nr, nm = nop_rows(mr, to_c8, L, rations, R, days)
     rows += nr
     mrows += nm
     out = pd.DataFrame(rows)

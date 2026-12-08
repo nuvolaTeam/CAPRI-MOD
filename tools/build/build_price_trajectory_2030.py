@@ -78,7 +78,9 @@ def _ported_premiums_2030(p30: pd.DataFrame):
     trend levels: the EU's units and member states, level-weighted as aggreg_ppepay.gms; norway.py: Norway's units),
     in place of the reference's rows for the regions they cover; and, for the data base activities (DCOW, BULF, HEIF,
     codes/capri/DACT_TO_PACT.csv) of those regions, (T30, H30, H17): the members' total premium at the trend levels,
-    their herd at the trend levels and at the base (LEVL x DAYS / 365, sim_ini_21730's DATA "TRD"/"Y" and "BAS")."""
+    their level at the trend and at the base (sim_ini_21730's DATA LEVL "BAS"), the unit of the model's animals since
+    the switch to CAPRI's activity levels (9 December 2026, step S1b; until then their herd, LEVL x DAYS / 365, the
+    model's animals being stall places)."""
     import csv as _csv
     import gzip as _gz
     sys.path.insert(0, str(ROOT))
@@ -119,8 +121,8 @@ def _ported_premiums_2030(p30: pd.DataFrame):
             for m in members[a]:
                 L30 = trend.get((u, m), 0.0)
                 t30 += float(prme.get((u, m), 0.0) or 0.0) * L30
-                h30 += L30 * D.get((u, m, "DAYS", "Y"), 0.0) / 365.0
-                h17 += D.get((u, m, "LEVL", "BAS"), 0.0) * D.get((u, m, "DAYS", "BAS"), 0.0) / 365.0
+                h30 += L30
+                h17 += D.get((u, m, "LEVL", "BAS"), 0.0)
             if h30 or h17:
                 for k in {u, capri_ms(u)}:              # a member state of one unit counted once
                     x = acc[k]
@@ -249,9 +251,9 @@ def main() -> None:
             L = lv.get(ca, 0.0); a17 = p7.get(ca, 0.0)
             a30 = float(p30.at[src, ca]) if ca in p30.columns and pd.notna(p30.at[src, ca]) else None
             if (src, ca) in herd:
-                # a data base activity of the ports' regions (DCOW, BULF, HEIF): its members' premium per head of
-                # their herd, on CAPREG's 2017 level of the activity (CAPRI's level of BULF moves with the members'
-                # herd, LEVL x DAYS / 365; claude/p2_integration_design.md): T30 H17 / (H30 L17)
+                # a data base activity of the ports' regions (DCOW, BULF, HEIF): its members' premium per unit of
+                # their level, on CAPREG's 2017 level of the activity row (the BULF and HEIF rows are herd-type,
+                # KNOWN_ISSUES K271; claude/p2_integration_design.md): T30 H17 / (H30 L17), H the members' levels
                 t30, h30, h17 = herd[(src, ca)]
                 a30 = t30 * h17 / (h30 * L) if (h30 > 0 and L > 0) else None
             if L > 0 and a30 is not None:

@@ -84,22 +84,19 @@ import _model_codes as _MC  # noqa: E402  the model's activities and their CAPRI
 CROP_MAP = dict(_MC.CROP_MAP)
 
 #: animal_numbers column -> the model's animal (codes/model_activities.csv) whose CAPRI activities' levels (LEVL) it
-#: sums: CAPRI's supply model solves the activity levels v_actLevl of these activities and its coefficients are per
-#: level unit, DATA(activity, row); the herd in stall places is CAPRI's derived figure, HERD = LEVL x DAYS / 365
-#: (capreg.gms). Since 9 December 2026 (the switch to CAPRI's activity levels, the project lead's "ok and proceed with
-#: the switch", 8 December; knowledge base plans/projection/k271/SWITCH_TO_ACTIVITY_LEVELS_PLAN_2026-12-08.md, step S1a)
-#: for the animals of one CAPRI activity and the dairy cows (DCOL + DCOH); until then the table held stall places:
-#: CAPRI's HERD of the activities (KNOWN_ISSUES K180; the same numbers where the days are 365: dairy and suckler cows,
-#: sows, hens, dairy sheep and goats), the pigs for fattening the census pigs less the sows (PIGS HERD - SOWS HERD),
-#: the poultry for fattening the census poultry (POUL HERD, hens included). The column names HEIF, PIGS and POUL are
-#: kept (loaders.HERD_ALIASES maps them to HFRS, SOWS and POUF)
-HERD_MAP = {"DCOW": _MC.ANIMALS["DCOW"], "SCOW": _MC.ANIMALS["SCOW"], "PIGS": _MC.ANIMALS["SOWS"],
+#: sums: CAPRI's supply model solves the activity levels v_actLevl of these activities (DCOL, DCOH; BULL, BULH; HEIL,
+#: HEIH, HEIR; CAMF, CAFF, CAMR, CAFR; the others their own) and its coefficients are per level unit, DATA(activity,
+#: row); the herd in stall places is CAPRI's derived figure, HERD = LEVL x DAYS / 365 (capreg.gms). Since 9 December
+#: 2026 (the switch to CAPRI's activity levels, the project lead's "ok and proceed with the switch", 8 December;
+#: knowledge base plans/projection/k271/SWITCH_TO_ACTIVITY_LEVELS_PLAN_2026-12-08.md, steps S1a and S1b); until then
+#: the table held stall places: CAPRI's HERD of the activities (KNOWN_ISSUES K180; the same numbers where the days are
+#: 365: dairy and suckler cows, sows, hens, dairy sheep and goats), the pigs for fattening the census pigs less the sows
+#: (PIGS HERD - SOWS HERD), the poultry for fattening the census poultry (POUL HERD, hens included), the calves CAPRI's
+#: CALV herd. The column names HEIF, PIGS and POUL are kept (loaders.HERD_ALIASES maps them to HFRS, SOWS and POUF)
+HERD_MAP = {"DCOW": _MC.ANIMALS["DCOW"], "SCOW": _MC.ANIMALS["SCOW"], "BULF": _MC.ANIMALS["BULF"],
+            "HEIF": _MC.ANIMALS["HFRS"], "CALV": _MC.ANIMALS["CALV"], "PIGS": _MC.ANIMALS["SOWS"],
             "PIGF": _MC.ANIMALS["PIGF"], "HENS": _MC.ANIMALS["HENS"], "POUL": _MC.ANIMALS["POUF"],
             "SHGM": _MC.ANIMALS["SHGM"], "SHGF": _MC.ANIMALS["SHGF"]}
-#: the cattle of several CAPRI activities whose days differ (bulls, heifers, calves): still CAPRI's stall places, HERD,
-#: until the switch's step S1b (their members' tables are in stall terms: cattle_intensity, the rations' member
-#: profile, the members' heads per level)
-STALL_MAP = {"BULF": ("BULL", "BULH"), "HEIF": ("HEIL", "HEIH", "HEIR"), "CALV": ("CALV",)}
 
 #: cost columns verified equal to CAPRI TOIN on DE11, FR10 and ES61: CAPRI's activities whose TOIN and MPRI are read
 #: (intensive_values) and the model column each cost is written to (COST_COLUMN). The bulls' cost is CAPRI's BULL's, the
@@ -202,10 +199,6 @@ def main(dump_dir: Path):
         for col, acts in HERD_MAP.items():
             if col in herds.columns:
                 herds.at[reg, col] = sum(w * sum(items(c, "LEVL").get(a, 0.0) for a in acts)
-                                         for c, w in sources)
-        for col, acts in STALL_MAP.items():
-            if col in herds.columns:
-                herds.at[reg, col] = sum(w * sum(items(c, "HERD").get(a, 0.0) for a in acts)
                                          for c, w in sources)
         if "COWS" in herds.columns:
             herds.at[reg, "COWS"] = herds.at[reg, "DCOW"] + herds.at[reg, "SCOW"]

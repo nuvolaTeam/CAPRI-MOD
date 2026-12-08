@@ -25,10 +25,10 @@ model's 2017 money (over tools/lib/_money.deflator of the year, KNOWN_ISSUES K10
 31 October 2026; before, CAPRI's 2030 money); at runtime Q = g / x with the model region's base herd x, as for the crops
 (PMPCalibrator: Q_ij = g_ij / sqrt(x_i x_j)). For a region holding the share w of its territory, x = w r f X and
 Q = h / (w (r f)^2): the elasticity of CAPRI's territory, with the model's revenue per head (CAPRI's per level unit / r).
-f is 1 where the ratio's CAPRI activities are the animal's (dairy cows DCOW = DCOL + DCOH, the calves, pigs, poultry,
-sheep and goats); it is not for the bulls and the heifers: capri_level_ratio.csv takes the model's herd over CAPRI's
-database activities BULF and HEIF + HEIR (tools/build/build_capri_level_ratio.py), whose levels are not the sum of the
-model activities' that carry the PMP terms (BULL + BULH, HEIL + HEIH + HEIR; in CAPRI's 2030 reference BULF 4,630
+f is 1 where the ratio's CAPRI activities are the animal's, every animal since the switch to CAPRI's activity levels
+(9 December 2026: the ratio is taken on the members, and is 1); until then it was not for the bulls and the heifers:
+capri_level_ratio.csv took the model's herd over CAPRI's database activities BULF and HEIF + HEIR, whose levels are
+not the sum of the model activities' that carry the PMP terms (BULL + BULH, HEIL + HEIH + HEIR; in CAPRI's 2030 reference BULF 4,630
 against BULL + BULH 7,571 thousand, the same beef: 536 against 328 kg each). Until 18 November 2026 f was taken as 1,
 so the bulls' curvature was about 0.61 and the heifers' 0.87 of CAPRI's (KNOWN_ISSUES K173).
 (The first version wrote g = h X^2, which made the herds 100-25000 times too steep: corrected the same night.)
@@ -77,9 +77,10 @@ MEMBERS_SPLITS = {"DCOW": [("DCOL", "DCOH")], "BULF": [("BULL", "BULH")], "HFRS"
            "HENS": ["HENS"], "POUF": ["POUF"], "SHGM": ["SHGM"], "SHGF": ["SHGF"]}
 ACTS = sorted({a for M in (MEMBERS, MEMBERS_SPLITS) for ms in M.values() for m in ms
                for a in (m if isinstance(m, tuple) else (m,))})
-#: the CAPRI activities capri_level_ratio.csv is taken on, where they are not the animal's members (BULF: CAPRI's
-#: database activity of fattened bulls, DACT_TO_PACT BULF.(BULL, BULH); HEIF likewise of HEIL, HEIH)
-BASIS = {"BULF": ("BULF",), "HFRS": ("HEIF", "HEIR")}
+#: the CAPRI activities capri_level_ratio.csv is taken on, where they are not the animal's members: none since the
+#: switch to CAPRI's activity levels (9 December 2026: the ratio over the members, 1); until then the bulls' CAPRI
+#: database activity BULF (DACT_TO_PACT BULF.(BULL, BULH)) and the heifers' HEIF + HEIR
+BASIS = {}
 LEVEL_ACTS = sorted(set(ACTS) | {b for bs in BASIS.values() for b in bs})
 
 

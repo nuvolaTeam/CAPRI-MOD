@@ -1,15 +1,18 @@
-"""Model herd units per unit of CAPRI's activity level (LEVL), per model region and animal (K27).
+"""Model units per unit of CAPRI's activity level (LEVL), per model region and animal (K27).
 
 CAPRI's bounds on activity levels (supply/set_supply_bounds.gms) are UP = max(10 x level, level + 100), with the
-level and the 100 in CAPRI's units (LEVL: 1000 head of the activity; poultry in million). The model's animal
-activities are census herds (animal_numbers.csv), whose units differ from CAPRI's LEVL several-fold for some animals
-(fattening sheep SHGF: CAPRI's LEVL counts fattened lambs, the model's herd the census stock; poultry: thousand head
-against CAPRI's million; bulls and heifers). The additive 100 is converted with this ratio:
+level and the 100 in CAPRI's units (LEVL: 1000 head of the activity; poultry in million). The model's animals are the
+sums of their CAPRI activities' levels (animal_numbers.csv, since the switch to CAPRI's activity levels, 9 December
+2026), so the ratio
 
-    ratio(region, animal) = model base herd / CAPRI 2017 LEVL of the animal's CAPRI activities
+    ratio(region, animal) = model base level / CAPRI 2017 LEVL of the animal's CAPRI activities (codes/model_activities.csv)
 
-per group of CAPRI and model regions covering the same territory (tools/lib/_model_regions.py), the member state's ratio
-where the group has no regional CAPRI rows. Activities map as in tools/build/build_livestock_output_coef.py.
+is 1 (to the dumps' rounding) and the uses that convert with it (the bounds, the animal places of the ammonia options,
+the per-head tables) take CAPRI's numbers as they are; per group of CAPRI and model regions covering the same territory
+(tools/lib/_model_regions.py), the member state's ratio where the group has no regional CAPRI rows. Until the switch
+the model's animals were census herds and stall places, several-fold CAPRI's LEVL for some animals (fattening sheep,
+poultry in thousand head against CAPRI's million, bulls and heifers), and the activities mapped as in
+tools/build/build_livestock_output_coef.py (CAPRI's aggregate rows BULF and HEIF + HEIR).
 
 Source: CAPRI's 2017 results res_17<MS> (LEVL); the model's herds as loaded (animal_numbers.csv, poultry in thousand head).
 Output: capri_data/2017/supply/capri_level_ratio.csv (region x animal)
@@ -33,7 +36,8 @@ def main() -> None:
     ap.add_argument("--dump-dir", type=Path, default=SOURCES / "capreg")
     a = ap.parse_args()
     sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
-    from build_livestock_output_coef import CAPRI_TO_MODEL
+    import _model_codes as _MC                               # the model's animals' CAPRI activities
+    CAPRI_TO_MODEL = {x: an for an, xs in _MC.ANIMALS.items() if an != "OANI" for x in xs}
     pat = re.compile(r"^'([A-Z]{2}[A-Z0-9]{6})'\.'([A-Z0-9]{4})'\.'LEVL'\.'Y'\s+([-\d.Ee+]+)")
     lev = defaultdict(float)                                  # (CAPRI code, model animal) -> LEVL
     for p in sorted(glob.glob(str(a.dump_dir / "res_17*.txt"))):

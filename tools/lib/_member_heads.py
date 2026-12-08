@@ -1,18 +1,19 @@
-"""The cattle members' model heads per CAPRI level unit at 2030 (KNOWN_ISSUES K244): what turns CAPRI's per-level
-numbers of a CAPRI cattle activity (its options' cost-saving drop, cost floors) into per model head in a 2030 run.
+"""The cattle members' model units per CAPRI level unit at 2030 (KNOWN_ISSUES K244): what turns CAPRI's per-level
+numbers of a CAPRI cattle activity (its options' cost-saving drop, cost floors) into per model unit in a 2030 run.
 
-A 2030 run's member herd is the member's share of its model animal's stalls times the animal's 2030 herd, h_m =
-STALL_share_m X_2030 (capri_mod/feed/ration.py member_rations at the base member shares; the profile
-chain_ration_members_2030.csv, tools/build/build_ration_trajectory_2030.py member_rows; X_2030 the 2017 herd,
-animal_numbers.csv, times the trajectory capri_ref_2030's herd factor, as capri_mod/projection applies it). Per CAPRI
+A 2030 run's member level is the member's share of its model animal's level times the animal's 2030 level, x_m =
+LEVL_share_m X_2030 (capri_mod/feed/ration.py member_rations at the base member shares; the profile
+chain_ration_members_2030.csv, tools/build/build_ration_trajectory_2030.py member_rows; X_2030 the 2017 level,
+animal_numbers.csv, times the trajectory capri_ref_2030's factor, as capri_mod/projection applies it). Per CAPRI
 level unit of the activity at 2030 (sim_ini_21730 DATA LEVL at Y, CAPRI's data of its 2030 calibration point):
 
-    heads_per_levl_m = STALL_share_m x X_2030 / LEVL_m,2030
+    heads_per_levl_m = LEVL_share_m x X_2030 / LEVL_m,2030
 
-with STALL_share 1 for a model animal of one CAPRI activity (SCOW, PIGF, SOWS, HENS, POUF, SHGM, SHGF: no member
-profile). The herds are the model's (capri_mod/data/loaders.load_regional_animal_numbers: its animal names, HEIF as
-HFRS, and its units, poultry in thousand head where CAPRI's levels are in million, as capri_level_ratio.csv's 1000 for
-HENS).
+with LEVL_share 1 for a model animal of one CAPRI activity (SCOW, PIGF, SOWS, HENS, POUF, SHGM, SHGF: no member
+profile). The model's animals are the sums of their CAPRI activities' levels (animal_numbers.csv, since the switch
+to CAPRI's activity levels, 9 December 2026), so the factor is 1 where the model's 2030 level is CAPRI's (to the
+trajectory's rounding); until then it was the stall places per level (STALL_share, the poultry in thousand head
+against CAPRI's million).
 
 Until 2 December 2026 the builders took CAPREG's 2017 HERD / LEVL (tools/build/build_supplement_effects.py
 capreg_herd_per_levl), 0.915-1.097 of the 2030 stall-years per animal produced in six regions: the activities' days per
@@ -51,7 +52,7 @@ def member_heads_per_levl_2030(acts=None, raw=None) -> dict:
     from build_feed_ration import CAPRI_TO_MODEL
     from build_ration_trajectory_2030 import capri_activities
     prof = read_csv(TRAJ / "chain_ration_members_2030.csv", keep_default_na=False)
-    st = prof[prof["item"] == "STALL_share"]
+    st = prof[prof["item"] == "LEVL_share"]
     shares = [(r_.region, r_.animal, r_.member, float(r_.rel)) for r_ in st.itertuples(index=False)]
     # a model animal of one CAPRI activity and no member profile: the activity is the animal (share 1)
     with_members = set(st.animal)
