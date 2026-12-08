@@ -120,6 +120,11 @@ def DATA_landUseAgg_LEVL(v: Dict[tuple, float], years: Iterable[str]) -> None:
                     v[(reg, agg, "LEVL", t)] = x
 
 
+#: the model's animals still in CAPRI's stall places (HERD) until the switch to CAPRI's activity levels' step S1b (the
+#: herd table, tools/build/build_capri_base.py STALL_MAP); the others are the sums of their CAPRI activities' levels
+STALL_ANIMALS = ("BULF", "HFRS", "CALV")
+
+
 def model_animal_members() -> Dict[str, tuple]:
     """The model's animals and their CAPRI activities (codes/model_activities.csv; OANI, an index, has no days)."""
     from capri_mod.data.inputs import REPO_DATA
@@ -149,8 +154,7 @@ def DATA_HERD(v: Dict[tuple, float], days: Dict[tuple, float], reg: str, acts: I
 
 
 def trajectory_factors(v: Dict[tuple, float], base: str, target: str,
-                       fallback_units: Optional[Iterable[str]] = None,
-                       days: Optional[Dict[tuple, float]] = None) -> tuple:
+                       fallback_units: Optional[Iterable[str]] = None) -> tuple:
     """CAPRI's results of two years as the trajectory's factors: (growth, regional).
 
     v {(CAPRI region, activity, item LEVL | YILD, year): value} of the base and the target year; per CAPRI region and
@@ -161,11 +165,10 @@ def trajectory_factors(v: Dict[tuple, float], base: str, target: str,
     least three: the projection's fallback for a trajectory without regional detail only (a region without its own
     factor stops the projection, KNOWN_ISSUES K269). v is completed in place with the model's composites.
 
-    days {(CAPRI region, activity, year): days} (CAPRI's DAYS at the simulation start, base and target): the model's
-    animals, CAPRI's stall places (K180), get their herd's factor, DATA_HERD target over base over their CAPRI
-    activities, and their yield per head the yield factor times the activities' level factor over the herd factor (the
-    output per stall place), under the model's names (KNOWN_ISSUES K271); without days (None) their factors are the
-    levels' as before 8 December 2026. An activity with a level and no days raises."""
+    The model's animals are the sums of their CAPRI activities' levels (codes/model_activities.csv, model_animal_members;
+    tools/build/build_capri_base.py): their factor is the growth of that sum and their yields' the growth of CAPRI's
+    YILD weighted by the activities' levels (tools/build/build_animal_yields.py), under the model's names (KNOWN_ISSUES
+    K271)."""
     b, t = str(base), str(target)
     fallback_units = None if fallback_units is None else set(fallback_units)
     # CAPRI's calves are several activities; the model has one (CALV): their
@@ -267,48 +270,48 @@ def trajectory_factors(v: Dict[tuple, float], base: str, target: str,
                 acts[m_] = dict(acts[c_])
     for m_, c_ in (("CALV", "CACR"), ("HFRS", "HEIT")):
         cells["herds"][m_] = list(cells["herds"].get(c_, []))
-    # The model's animals are CAPRI's stall places, its HERD (K180: tools/build/build_capri_base.py), which moves with
-    # sum LEVL x DAYS of its CAPRI activities; where the days change (bulls, heifers, calves, fattening pigs, broilers,
-    # fattening sheep; CAPRI fixes them at the simulation start, sim_ini DATA "DAYS") the level factors were not the
-    # herd's: the heifers' (CAPRI's HEIF row, herd-type, plus HEIR's level) within 1% of the herd's in 23% of the
-    # regions, the calves' (the four activities' levels) in 50% (KNOWN_ISSUES K271, the project lead's "ok proceed", 8
-    # December 2026). The yield per head (the model's yields table: output per stall place, build_animal_yields.py)
-    # then moves with the yield times the levels over the herd. Under the model's names; the CAPRI-named entries of
-    # the same name (BULF, SCOW, SOWS, PIGF, HENS, POUF, SHGM, SHGF) are the model animals' since.
-    if days is not None:
-        missing = []
-        cells_h = defaultdict(list)
-        yalias = {"HFRS": "HEIF", "CALV": "CACR"}
-        # CAPRI's regions with days: its supply units (the simulation start holds no regional aggregate, e.g. the NUTS 1
-        # rows AT100000 of the reference, which no model region takes); an aggregate keeps no model animal's factor
-        with_days = {k[0] for k in days}
-        for key in {(r[:2] + "00" if r.endswith("000000") else r[:4]) for r in {k[0] for k in v} - with_days}:
-            for blk in ("herds", "yields"):
-                for name in model_animal_members():
-                    regional[blk].get(key, {}).pop(name, None)
-        for name, acts in model_animal_members().items():
-            for reg in {k[0] for k in v if k[2] == "LEVL" and k[1] in acts} & with_days:
-                hb, ht = DATA_HERD(v, days, reg, acts, b), DATA_HERD(v, days, reg, acts, t)
-                if hb is None or ht is None:
-                    missing.append((reg, name))
+    # The model's animals are CAPRI's activity levels, each the sum over its CAPRI activities (codes/model_activities.csv;
+    # tools/build/build_capri_base.py since 9 December 2026, the switch to CAPRI's activity levels): the factor is the
+    # sum's growth, the yield's the growth of CAPRI's YILD weighted by the activities' levels, the model's yield
+    # (build_animal_yields.py: sum LEVL x YILD / sum LEVL over all the activities), so the projection takes CAPRI's
+    # DATA(Y) = DATA(TRD) of the activities, summed. Until then the bulls' and heifers' factors were CAPRI's aggregate
+    # rows BULF and HEIF, herd-type rows (KNOWN_ISSUES K271: ES42 BULF 27.4 against BULL + BULH 138.3), and their yields'
+    # the fattening activities' alone (HEIF, CACR); from 8 December 2026 on test/k271-herd the herd's factor (sum LEVL x
+    # DAYS) for the model's stall places. The bulls, heifers and calves (STALL_ANIMALS) are still stall places until the
+    # switch's step S1b and keep the factors above
+    for name, acts in model_animal_members().items():
+        if name in STALL_ANIMALS:
+            continue
+        for reg in {k[0] for k in v if k[2] == "LEVL" and k[1] in acts}:
+            if not any((reg, a, "LEVL", t) in v for a in acts):
+                continue
+            lb = sum(v.get((reg, a, "LEVL", b)) or 0.0 for a in acts)
+            lt = sum(v.get((reg, a, "LEVL", t)) or 0.0 for a in acts)
+            if not lb > 0 or lt < 0:
+                continue
+            key = reg[:2] + "00" if reg.endswith("000000") else reg[:4]
+            regional["herds"][key][name] = {t: lt / lb}
+            yb = sum((v.get((reg, a, "LEVL", b)) or 0.0) * (v.get((reg, a, "YILD", b)) or 0.0) for a in acts) / lb
+            yt = (sum((v.get((reg, a, "LEVL", t)) or 0.0) * (v.get((reg, a, "YILD", t)) or 0.0) for a in acts) / lt
+                  if lt > 0 else None)
+            if yb > 0 and yt is not None and yt >= 0:
+                regional["yields"][key][name] = {t: yt / yb}
+            else:
+                regional["yields"].get(key, {}).pop(name, None)
+    for name in model_animal_members():
+        if name in STALL_ANIMALS:
+            continue
+        for blk, it in (("herds", "LEVL"), ("yields", "YILD")):
+            fs = []
+            for reg in {k[0] for k in v if k[2] == "LEVL" and k[1] in model_animal_members()[name]}:
+                if reg.endswith("000000") or (fallback_units is not None and reg not in fallback_units):
                     continue
-                if not hb > 0:
-                    continue
-                key = reg[:2] + "00" if reg.endswith("000000") else reg[:4]
-                fh = ht / hb
-                regional["herds"][key][name] = {t: fh}
-                lb = sum(v.get((reg, a, "LEVL", b)) or 0.0 for a in acts)
-                lt = sum(v.get((reg, a, "LEVL", t)) or 0.0 for a in acts)
-                if not reg.endswith("000000") and (fallback_units is None or reg in fallback_units) and lb >= 1.0:
-                    cells_h[name].append(fh)
-                y = regional["yields"].get(key, {})
-                fy = (y.get(name) or y.get(yalias.get(name, name)) or {}).get(t)
-                if fy is not None and fh > 0 and lb > 0:
-                    regional["yields"][key][name] = {t: fy * (lt / lb) / fh}
-        if missing:
-            raise ValueError(f"{len(missing)} model animals with a level and no CAPRI days, e.g. {sorted(missing)[:8]}")
-        for name, fs in cells_h.items():
-            cells["herds"][name] = fs
+                key = reg[:4]
+                lb = sum(v.get((reg, a, "LEVL", b)) or 0.0 for a in model_animal_members()[name])
+                f = (regional[blk].get(key, {}).get(name) or {}).get(t)
+                if f is not None and lb >= 1.0:
+                    fs.append(f)
+            cells[blk][name] = fs
     land_map = {"ARABLE": "ARAC", "PERMANENT": "FRUN", "GRASSLAND": "GRAS", "FALLOW": "FALL"}
     regional["land"] = defaultdict(dict)
     cells["land"] = defaultdict(list)
@@ -333,7 +336,6 @@ def extract_trajectory_rows(
     vintage: str = "unknown",
     region_filter: Optional[Iterable[str]] = None,
     fallback_units: Optional[Iterable[str]] = None,
-    days: Optional[Dict[tuple, float]] = None,
 ) -> Dict:
     """A trajectory dict from CAPRI's trend results: rows (region, activity, item, year, value) of p_result's
     "series" (LEVL and YILD of the base and the target year), CAPRI's regions (eight characters) whose first two letters
@@ -351,7 +353,7 @@ def extract_trajectory_rows(
         v[(region, act, item, str(year))] = float(val)
     DATA_landUseAgg_LEVL(v, (base, target))
     v = {k: x for k, x in v.items() if k[1] in keep}
-    growth, regional = trajectory_factors(v, base, target, fallback_units, days=days)
+    growth, regional = trajectory_factors(v, base, target, fallback_units)
     return {
         "name": name,
         "source": source,

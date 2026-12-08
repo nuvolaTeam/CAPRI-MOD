@@ -19,15 +19,12 @@ reference does not list is 0 (since 4 November 2026; until then the rules of cap
 regional level factors only where the 2017 level is >= 1.0; KNOWN_ISSUES K116). Model activity and region keys are
 added by tools/build/build_trajectory_model_keys.py.
 
-With --herd-days the model's animals (CAPRI's stall places, K180) take their herd's factor, sum LEVL x DAYS of their
-CAPRI activities, with CAPRI's days at its simulation start (tools/build/build_animal_days.py; KNOWN_ISSUES K271, the
-project lead's "ok proceed" of 8 December 2026), and their yield per head the yield x levels over the herd; not yet the
-default: the 2030 tables that divide by the herd's growth (the ration factors per head, K244, the young animals, the
-manure members, the options' member tables) are rebuilt with it on CAPRI's material outside the repository. Without it,
-the levels' factors (the heifers' a herd-type row plus a level). The year is a parameter (--sim, 2030 by default; the
-reference run res_2_17<yy>greendeal_refdefaulta, its kept extract and its simulation start's days).
+The model's animals are CAPRI's activity levels, each the sum over its CAPRI activities (codes/model_activities.csv,
+since 9 December 2026): their factors the growth of the sum, their yields' the growth of the level-weighted YILD
+(capri_mod/projection/captrd_import.py trajectory_factors; KNOWN_ISSUES K271). The year is a parameter (--sim, 2030 by
+default; the reference run res_2_17<yy>greendeal_refdefaulta and its kept extract).
 
-    python tools/build/build_trajectory_capri_ref.py [--sim 2030] [--ref ZIP] [--dump-dir DIR] [--herd-days]
+    python tools/build/build_trajectory_capri_ref.py [--sim 2030] [--ref ZIP] [--dump-dir DIR]
 """
 from __future__ import annotations
 import argparse, re, subprocess, sys
@@ -91,9 +88,6 @@ def main():
     ap.add_argument("--sim", type=int, default=SIM, help="the simulation year (its reference run and trajectory)")
     ap.add_argument("--ref", type=Path, default=None, help="CAPRI's reference run as exported (default: the year's)")
     ap.add_argument("--dump-dir", type=Path, default=SOURCES / "capreg")
-    ap.add_argument("--herd-days", action="store_true",
-                    help="the model's animals by their herd, CAPRI's LEVL x DAYS (KNOWN_ISSUES K271): only together with "
-                         "the rebuild of the 2030 tables that divide by the herd's growth (K271's list)")
     a = ap.parse_args()
     import pandas as pd
     sim, keep_f = a.sim, keep_path(a.sim)
@@ -110,33 +104,22 @@ def main():
         print(f"extracted {len(rows)} rows -> {keep_f.relative_to(ROOT)}")
     t = read_source(keep_f)
     v = {(r.capri_region, r.activity, r.item, str(r.year)): float(r.value) for r in t.itertuples()}
-    # CAPRI's animal days at the base year and the year (its simulation start; build_animal_days.py): the model's
-    # animals' herd factors (KNOWN_ISSUES K271)
-    from build_animal_days import keep_path as days_path
-    days = None
-    if a.herd_days:
-        dt = read_source(days_path(sim), keep_default_na=False)
-        days = {(r_, a_, "2017" if y_ == "BAS" else str(y_)): float(x_)
-                for r_, a_, y_, x_ in zip(dt.region, dt.activity, dt.year, dt.value)}
-    # the factors (the model's composites, CAPRI's zeros, the land types, the animals' herds): capri_mod/projection/
+    # the factors (the model's composites, CAPRI's zeros, the land types, the animals' levels): capri_mod/projection/
     # captrd_import.py trajectory_factors, shared with CAPRI's trend results (tools/build/build_captrd_trajectory.py)
     from capri_mod.projection.captrd_import import trajectory_factors
-    growth, regional = trajectory_factors(v, "2017", str(sim), FALLBACK_UNITS, days=days)
+    growth, regional = trajectory_factors(v, "2017", str(sim), FALLBACK_UNITS)
     yy = str(sim)[2:]
     out = {"name": f"capri_ref_{sim}", "source": f"CAPRI star 3.0 {sim} Green Deal baseline "
-           f"(res_2_17{yy}greendeal_refdefaulta, LEVL and YILD) over CAPRI's 2017 results (res_17<MS>)"
-           + (f"; the animals' days of CAPRI's simulation start (sim_ini_217{yy})" if days is not None else ""),
+           f"(res_2_17{yy}greendeal_refdefaulta, LEVL and YILD) over CAPRI's 2017 results (res_17<MS>)",
            "vintage": "from user CAPRI installation", "base_year": 2017, "target_years": [sim], "growth": growth,
            "regional": regional,
-           "_provenance": {"extracted_from": str(keep_f.relative_to(ROOT))
-                                             + (f"; {days_path(sim).relative_to(ROOT)}" if days is not None else ""),
+           "_provenance": {"extracted_from": str(keep_f.relative_to(ROOT)),
                            "datatype_read": f"CAPMOD reference results {sim} against CAPRI 2017 results",
                            "aggregation": "per-activity median of per-region ratios (EU fallback)",
                            "factor_band": "none", "min_cells_per_activity": 3,
                            "regional_detail": f"per-region factors where the 2017 value is > 0; a {sim} level the "
-                                              "reference does not list is 0 (GAMS stores no zero)"
-                                              + ("; the model's animals by their herd, sum LEVL x DAYS of their CAPRI "
-                                                 "activities" if days is not None else "")}}
+                                              "reference does not list is 0 (GAMS stores no zero); the model's "
+                                              "animals the sums of their CAPRI activities' levels"}}
     sys.path.insert(0, str(ROOT))
     from capri_mod.projection import scenario_io
     od = out_dir(sim)

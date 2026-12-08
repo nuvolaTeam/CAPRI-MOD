@@ -206,12 +206,10 @@ HERD_ALIASES = {
 
 
 def load_regional_animal_numbers(data_dir: Optional[Path] = None) -> pd.DataFrame:
-    """
-    Animal numbers by NUTS-2 region (1000 heads).
-
-    Connect to: Eurostat apro_mt_lspig, apro_mt_lscatl, ef_lsk
-    Returns: DataFrame [region × animal]
-    """
+    """The model's animals by region: CAPRI's activity levels (LEVL) of each animal's CAPRI activities, summed
+    (animal_numbers.csv, tools/build/build_capri_base.py; codes/model_activities.csv), in CAPRI's units (1000 head of
+    the activity; CAPRI's poultry unit for HENS and POUF); OANI CAPRI's index. Returns a DataFrame [region x animal]
+    under the model's names (HERD_ALIASES)."""
     if data_dir and (resolve_data_file(data_dir, "animal_numbers.csv")).exists():
         df = read_input(resolve_data_file(data_dir, "animal_numbers.csv"), index_col=0)
         # CAPRI's herd data uses its own activity codes; the model's ANIMALS set
@@ -231,7 +229,7 @@ def load_regional_animal_numbers(data_dir: Optional[Path] = None) -> pd.DataFram
                 else:
                     renamed[tgt] = renamed[tgt].where(
                         renamed[tgt].fillna(0) > 0, df[src])
-        return _reconcile_poultry_units(renamed)
+        return renamed
     raise FileNotFoundError(f"animal_numbers.csv not found under {data_dir}: the model runs on CAPRI's data only "
                             f"(the synthetic generator that stood here was removed with the rest of the synthetic data, October 2026)")
 
@@ -244,22 +242,9 @@ def load_regional_animal_numbers(data_dir: Optional[Path] = None) -> pd.DataFram
 GRAS_DRY_MATTER_SHARE = None
 
 
-#: CAPRI reports poultry in MILLION head while every other animal is in
-#: thousand head: EU laying hens come to 503 and broilers to 1,474, which are
-#: only plausible as millions (real EU laying hens are roughly 370-400 million,
-#: broiler places over a billion). Every consumer multiplies a head count by a
-#: per-head coefficient assuming thousands, so poultry manure, feed and
-#: emissions were understated a thousandfold. Converted once here, so all
-#: animal levels are in thousand head.
-POULTRY_MILLION_HEAD = ("HENS", "POUF", "POUL")   # the model's, and CAPRI's herd code POUL
-
-
-def _reconcile_poultry_units(herds: pd.DataFrame) -> pd.DataFrame:
-    out = herds.copy()
-    for col in POULTRY_MILLION_HEAD:
-        if col in out.columns:
-            out[col] = out[col] * 1000.0
-    return out
+#: The herd table holds CAPRI's activity levels in CAPRI's units (tools/build/build_capri_base.py, since 9 December
+#: 2026), the poultry's as CAPRI's (its per-level coefficients are in the same unit). Until then the poultry's census
+#: heads were taken as million and converted here to thousand (x 1000), the unit of the model's per-head tables.
 
 
 def _grass_dm_share(data_dir=None):

@@ -50,7 +50,8 @@ def test_the_check_counts_only_cells_with_a_level_at_the_year():
 
 def test_trajectory_factors_composites_zeros_and_land():
     """captrd_import.trajectory_factors, the one function of both trajectories: CAPRI's target over base as it is, the
-    model's heifers' level HEIF + HEIR, a target level not listed is 0, CAPRI's land aggregates from their crops."""
+    model's heifers' level HEIF + HEIR (stall places until the switch's step S1b), a target level not listed is 0,
+    CAPRI's land aggregates from their crops."""
     from capri_mod.projection.captrd_import import trajectory_factors, DATA_landUseAgg_LEVL
     v = {("AT120000", "HEIF", "LEVL", "2017"): 20.0, ("AT120000", "HEIF", "LEVL", "2030"): 30.0,
          ("AT120000", "HEIR", "LEVL", "2017"): 20.0, ("AT120000", "HEIR", "LEVL", "2030"): 10.0,
@@ -88,31 +89,24 @@ def test_the_trend_trajectory_carries_each_regions_factor():
     assert set(regions) <= set(land.region)
 
 
-def test_the_herd_factor_is_capris_levl_times_days():
-    """KNOWN_ISSUES K271: the model's animals are CAPRI's stall places (K180), HERD = LEVL x DAYS / 365 (capreg.gms);
-    with CAPRI's days (trajectory_factors' days) a model animal's herd factor is the sum over its CAPRI activities of
-    LEVL x DAYS, target over base, and its yield per head the yield x the levels over the herd. Austria's AT12 heifers
-    (CAPRI's 2017 results and 2030 reference, days of sim_ini_21730): HEIL 11.915 at 189.90 days -> 12.589 at 214.87,
-    HEIH 11.915 at 396.18 -> 12.589 at 426.72, HEIR 33.885 at 604.71 -> 33.430 at 558.82."""
-    from capri_mod.projection.captrd_import import DATA_HERD, trajectory_factors
-    L = {"HEIL": (11.915045, 12.588815), "HEIH": (11.915045, 12.588813), "HEIR": (33.885470, 33.429742)}
-    D = {"HEIL": (189.902956, 214.872030), "HEIH": (396.177885, 426.722457), "HEIR": (604.714326, 558.815956)}
-    v, days = {}, {}
+def test_an_animals_factor_is_its_capri_activities_level_growth():
+    """The switch to CAPRI's activity levels (9 December 2026, step S1a): the model's animal is the sum of its CAPRI
+    activities' levels (codes/model_activities.csv), so its factor is that sum's growth and its yield's the growth of
+    CAPRI's YILD weighted by the activities' levels (the model's yield, build_animal_yields.py). The dairy cows DCOL +
+    DCOH (AT12, CAPRI's 2017 results and 2030 reference rounded); the fattening pigs their own; the bulls, heifers and
+    calves (STALL_ANIMALS) keep their factors until step S1b."""
+    from capri_mod.projection.captrd_import import trajectory_factors, STALL_ANIMALS
+    assert set(STALL_ANIMALS) == {"BULF", "HFRS", "CALV"}
+    L = {"DCOL": (28.5, 26.1), "DCOH": (28.5, 30.2), "PIGF": (300.0, 290.0)}
+    Y = {"DCOL": (6100.0, 6500.0), "DCOH": (8200.0, 8900.0), "PIGF": (95.0, 97.0)}
+    v = {}
     for a, (l17, l30) in L.items():
         v[("AT120000", a, "LEVL", "2017")], v[("AT120000", a, "LEVL", "2030")] = l17, l30
-        days[("AT120000", a, "2017")], days[("AT120000", a, "2030")] = D[a]
-    v[("AT120000", "HEIL", "YILD", "2017")], v[("AT120000", "HEIL", "YILD", "2030")] = 264.547596, 278.030896
-    v[("AT120000", "HEIH", "YILD", "2017")], v[("AT120000", "HEIH", "YILD", "2030")] = 396.821394, 414.231801
-    h17 = DATA_HERD(v, days, "AT120000", ("HEIL", "HEIH", "HEIR"), "2017")
-    assert h17 == pytest.approx(6.199184 + 12.932814 + 56.139806, rel=1e-6)       # CAPREG's 2017 HERD
-    _, reg = trajectory_factors(dict(v), "2017", "2030", days=days)
-    h30 = sum(L[a][1] * D[a][1] / 365 for a in L)
-    assert reg["herds"]["AT12"]["HFRS"]["2030"] == pytest.approx(h30 / h17, rel=1e-12)
-    lvl = sum(x[1] for x in L.values()) / sum(x[0] for x in L.values())
-    fy = reg["yields"]["AT12"]["HEIF"]["2030"]                     # the fattening heifers' yield (HEIL, HEIH)
-    assert reg["yields"]["AT12"]["HFRS"]["2030"] == pytest.approx(fy * lvl / (h30 / h17), rel=1e-12)
-    # without days (the default for now): HEIT, CAPRI's HEIF row plus HEIR's level (here no HEIF row: HEIR's)
-    _, reg0 = trajectory_factors(dict(v), "2017", "2030")
-    assert reg0["herds"]["AT12"]["HFRS"]["2030"] == pytest.approx(33.429742 / 33.885470, rel=1e-12)
-    with pytest.raises(ValueError):
-        trajectory_factors(dict(v), "2017", "2030", days={k: x for k, x in days.items() if k[1] != "HEIR"})
+        v[("AT120000", a, "YILD", "2017")], v[("AT120000", a, "YILD", "2030")] = Y[a]
+    _, reg = trajectory_factors(dict(v), "2017", "2030")
+    assert reg["herds"]["AT12"]["DCOW"]["2030"] == pytest.approx((26.1 + 30.2) / 57.0, rel=1e-12)
+    y17 = (28.5 * 6100 + 28.5 * 8200) / 57.0
+    y30 = (26.1 * 6500 + 30.2 * 8900) / (26.1 + 30.2)
+    assert reg["yields"]["AT12"]["DCOW"]["2030"] == pytest.approx(y30 / y17, rel=1e-12)
+    assert reg["herds"]["AT12"]["PIGF"]["2030"] == pytest.approx(290.0 / 300.0, rel=1e-12)
+    assert reg["yields"]["AT12"]["PIGF"]["2030"] == pytest.approx(97.0 / 95.0, rel=1e-12)

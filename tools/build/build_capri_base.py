@@ -83,16 +83,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import _model_codes as _MC  # noqa: E402  the model's activities and their CAPRI activities (codes/model_activities.csv)
 CROP_MAP = dict(_MC.CROP_MAP)
 
-#: animal_numbers column -> CAPRI's activities whose census herds (HERD) it sums: every activity the model's animal
-#: holds (its coefficients carry their totals). Sheep and goats: CAPRI's two activities' herds (until 27 October 2026
-#: the census SHGT, split afterwards by build_shg_split.py at CAPRI's HERD shares of the region group). Bulls: both
-#: fattening intensities BULL and BULH (= CAPRI's BULF herd); heifers: the fattening heifers HEIL and HEIH (= HEIF) and
-#: the replacement heifers HEIR, the model's HFRS (column name HEIF kept; HERD_ALIASES maps it). Until 18 November 2026
-#: the bulls were CAPRI's low-intensity BULL herd alone (a third of BULF) and the heifers the fattening heifers' HEIF
-#: alone (15% of HEIF + HEIR), the coefficients dividing all the activities' totals by those heads; Slovakia, Albania,
-#: Bosnia and Montenegro, with replacement heifers but no fattening heifers, had no heifers (KNOWN_ISSUES K180).
-HERD_MAP = {"DCOW": ("DCOW",), "SCOW": ("SCOW",), "BULF": ("BULL", "BULH"), "HEIF": ("HEIL", "HEIH", "HEIR"),
-            "CALV": ("CALV",), "HENS": ("HENS",), "POUL": ("POUL",), "SHGM": ("SHGM",), "SHGF": ("SHGF",)}
+#: animal_numbers column -> the model's animal (codes/model_activities.csv) whose CAPRI activities' levels (LEVL) it
+#: sums: CAPRI's supply model solves the activity levels v_actLevl of these activities and its coefficients are per
+#: level unit, DATA(activity, row); the herd in stall places is CAPRI's derived figure, HERD = LEVL x DAYS / 365
+#: (capreg.gms). Since 9 December 2026 (the switch to CAPRI's activity levels, the project lead's "ok and proceed with
+#: the switch", 8 December; knowledge base plans/projection/k271/SWITCH_TO_ACTIVITY_LEVELS_PLAN_2026-12-08.md, step S1a)
+#: for the animals of one CAPRI activity and the dairy cows (DCOL + DCOH); until then the table held stall places:
+#: CAPRI's HERD of the activities (KNOWN_ISSUES K180; the same numbers where the days are 365: dairy and suckler cows,
+#: sows, hens, dairy sheep and goats), the pigs for fattening the census pigs less the sows (PIGS HERD - SOWS HERD),
+#: the poultry for fattening the census poultry (POUL HERD, hens included). The column names HEIF, PIGS and POUL are
+#: kept (loaders.HERD_ALIASES maps them to HFRS, SOWS and POUF)
+HERD_MAP = {"DCOW": _MC.ANIMALS["DCOW"], "SCOW": _MC.ANIMALS["SCOW"], "PIGS": _MC.ANIMALS["SOWS"],
+            "PIGF": _MC.ANIMALS["PIGF"], "HENS": _MC.ANIMALS["HENS"], "POUL": _MC.ANIMALS["POUF"],
+            "SHGM": _MC.ANIMALS["SHGM"], "SHGF": _MC.ANIMALS["SHGF"]}
+#: the cattle of several CAPRI activities whose days differ (bulls, heifers, calves): still CAPRI's stall places, HERD,
+#: until the switch's step S1b (their members' tables are in stall terms: cattle_intensity, the rations' member
+#: profile, the members' heads per level)
+STALL_MAP = {"BULF": ("BULL", "BULH"), "HEIF": ("HEIL", "HEIH", "HEIR"), "CALV": ("CALV",)}
 
 #: cost columns verified equal to CAPRI TOIN on DE11, FR10 and ES61: CAPRI's activities whose TOIN and MPRI are read
 #: (intensive_values) and the model column each cost is written to (COST_COLUMN). The bulls' cost is CAPRI's BULL's, the
@@ -194,24 +201,18 @@ def main(dump_dir: Path):
                     for c, w in sources)
         for col, acts in HERD_MAP.items():
             if col in herds.columns:
+                herds.at[reg, col] = sum(w * sum(items(c, "LEVL").get(a, 0.0) for a in acts)
+                                         for c, w in sources)
+        for col, acts in STALL_MAP.items():
+            if col in herds.columns:
                 herds.at[reg, col] = sum(w * sum(items(c, "HERD").get(a, 0.0) for a in acts)
                                          for c, w in sources)
         if "COWS" in herds.columns:
             herds.at[reg, "COWS"] = herds.at[reg, "DCOW"] + herds.at[reg, "SCOW"]
-        # the other animals: CAPRI's activity level (LEVL, an index: CAPRI has no census herd for them), the unit of
-        # their per-unit yields, costs and prices (intensive_values, by LEVL); CAPRI holds them at this level (FACT,
-        # supply/prep_sim.gms l. 250-251; KNOWN_ISSUES K207: until 26 November 2026 the column was absent, so the model
-        # had them at zero)
+        # the other animals: CAPRI's activity level (LEVL, an index), the unit of their per-unit yields, costs and
+        # prices (intensive_values, by LEVL); CAPRI holds them at this level (FACT, supply/prep_sim.gms l. 250-251;
+        # KNOWN_ISSUES K207: until 26 November 2026 the column was absent, so the model had them at zero)
         herds.at[reg, "OANI"] = sum(w * items(c, "LEVL").get("OANI", 0.0) for c, w in sources)
-        # pigs: PIGS = sows (CAPRI SOWS; the herd table keeps CAPRI's herd code, the model's SOWS), PIGF = the census
-        # total less the sows (CAPRI's 'PIGS' HERD - 'SOWS' HERD), as
-        # tools/build_pig_split.py did (a one-off script, no longer in the repository); where CAPRI has no census total
-        # (Norway, res_17NO.txt), CAPRI's own PIGF herd (as the removed tools/build/build_norway_pigs.py did for Norway)
-        sows = sum(w * items(c, "HERD").get("SOWS", 0.0) for c, w in sources)
-        census = sum(w * items(c, "HERD").get("PIGS", 0.0) for c, w in sources)
-        herds.at[reg, "PIGS"] = sows
-        herds.at[reg, "PIGF"] = (max(census - sows, 0.0) if census > 0
-                                 else sum(w * items(c, "HERD").get("PIGF", 0.0) for c, w in sources))
 
         # ---- intensive values: the N applied per ha (NMIN). Yields, costs and producer prices are written by
         # build_crop_economics_2017.py, their one writer since 29 October 2026 (this builder's first pass over them,
@@ -235,7 +236,7 @@ def main(dump_dir: Path):
     from _model_regions import EU_MS, national_code
     eu = [r for r in areas.index if national_code(r) in EU_MS]
     print(f"rebuilt {len(spec)} regions | EU crop area {areas.loc[eu].sum().sum():,.0f} kha "
-          f"| EU dairy cows {herds.loc[eu, 'DCOW'].sum():,.0f} thousand")
+          f"| EU dairy cows {herds.loc[eu, 'DCOW'].sum():,.0f} (CAPRI's level, 1000 head)")
 
 
 if __name__ == "__main__":
