@@ -925,6 +925,13 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   at the base year (DATA "BAS" x p_infl**0: 1). The 2030 files moved to the baseline's year folder under the year's
   name (byte-identical); the market's processing and welfare read the run's year. 59 base-folder files left. The
   non-EU feed demand builder's three outputs rewritten in its own row order (content unchanged).
+- **The GitHub workflows (8 December 2026; the project lead: "fix ... the github python application tests"):** the
+  "Python application" workflow's weekly run takes the fast suite, as every other event (the full one only by hand):
+  GitHub's hosted runner (2 cores) had run a quarter of the full suite's 1044 tests in 3 hours when it was shut down on
+  6 December, and the full suite runs on the 4-core cloud session before each merge into dev. The fast suite's one
+  failure on the pull request of dev a564136 (test_luc_market) is fixed on dev since 137aeb5 (the test reads CAPRI's
+  2030 files from the baseline's folder). The actions on Node.js 24 (checkout v5, setup-python v6, cache v5,
+  upload-artifact v6, download-artifact v7): GitHub forces Node.js 20 actions onto Node.js 24 and warned in every run.
 - **Runs added to the published results stores without downloading them (4 December 2026; the project lead: "is not
   there a way to update without downloading?"):** tools/run/copy_store_runs.py --sparse copies runs into a store of which
   only the runs table, the other tables' Delta logs and RUNS.csv are at hand (an append writes new Parquet files and a
