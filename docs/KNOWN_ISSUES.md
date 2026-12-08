@@ -8432,6 +8432,28 @@ L.BEEF) = F.LEVL / 2, L.LEVL = F.LEVL - H.LEVL; so at the split HEIL + HEIH = HE
 halves of DCOW, l. 106-107). The departure of CAPRI's 2017 rows from the sums therefore arises after the split, in a
 later CAPREG step (not found yet); CAPTRD's base mean keeps the sums.
 
+What the rows are (measured 8 December 2026 on CAPREG's 2017 results of the 35 countries, the raw set's
+capri/results/capreg/res_17<CC>/DATA2, and the 2030 reference's dataOut): a herd in stock. The rows' HERD equals the
+split activities' HERD sum (sum of LEVL x DAYS / 365) in every region in 2017; their LEVL is about 0.768 x HERD for the
+heifers (0.751-0.787 by region) and 0.906 x HERD for the bulls (0.871-0.977), in 2017 and 2030 alike, so the rows' LEVL
+grows with the herd: within 1% of the members' herd growth in all 262 heifer regions and 96.3% of 269 bull regions,
+against 12.6% and 16.4% within 1% of the members' level sums' growth (Austria's AT12 heifers: row 1.155, herd 1.157,
+levels 1.057; HEIL's days 189.9 -> 214.9, HEIH's 396.2 -> 426.7). In CAPREG's code as in this repository's source tree
+(capreg/def_eaa.gms l. 108, calc_aver.gms l. 390-391) the aggregate's LEVL would be the sum of the members' (LEVL is in
+noCoefRows); the results do not show that, and the step that makes the rows herd-type is not found. CAPTRD's rows are the
+level sums; CAPTRD holds no DAYS (so no herd growth of its own).
+
+The model: its heifers' and bulls' heads are CAPRI's HERD (AT12 heifers 75.27 = HEIF HERD 19.13 + HEIR HERD 56.14; bulls
+49.91 = BULF HERD), its level ratio (capri_level_ratio.csv) heads over the rows' LEVL (HEIF + HEIR; BULF). The 2030
+reference trajectory's factors against CAPRI's own growth of the members: the heifers (HEIF row + HEIR LEVL) within 1% of
+the herd growth in 22.6% of 270 regions (median 2.2%, at most 8.3%) and of the level sums' in 43.3% (median 1.25%, at most
+23%); the bulls (BULF row) 96.3% of the herd's and 16.4% of the levels' (median 4.0%, at most 23.5%); the calves (the four
+activities' level sum) 50% of the herd's (median 1.0%, at most 27.6%, MK). So the trajectory mixes the two quantities:
+the heifers' factor adds a herd-type row and a level. For the project lead: one definition for the model's animals,
+CAPRI's activity levels (its supply model's variable; the members summed, as model_activities.csv and CAPTRD have them;
+the level ratio over the members' levels) or its herds in stock (the members' LEVL x DAYS; DAYS of the year from CAPRI's
+reference, for a trend year from CAPMOD's days functions).
+
 <a id="k270"></a>
 ### K270: the trend trajectory's per-activity medians and base (found and fixed 8 December 2026)
 
