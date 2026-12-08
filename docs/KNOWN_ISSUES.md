@@ -8436,7 +8436,13 @@ d_p), a push towards T2 of D_cal too much per unit of the mix column.
 - **Measured (8 December 2026):** Portugal, Austria and Malta in CAPRI's form (supply_point_elas_check.py --feed-bulks
   capri): all 77 own-price pairs within 1% of CAPRI's p_elasSupp (84.4% before), the 21 young animals' to 1e-3 (Austria's
   young cows 1.007, CAPRI 1.007; Portugal's 1.212, 1.212; the lambs 0.074, 0.130, 0.035 as CAPRI's); cross-price same
-  sign 100%, correlation 1.00 (KB plans/supply_elas/k267/). The six-unit Green Deal pair: below.
+  sign 100%, correlation 1.00 (KB plans/supply_elas/k267/). The six-unit Green Deal pair (PT18, AT33, DE11, FR24, IR01,
+  DK00; 077856b9 against K265's run): both converged in 21 loops, no relaxed regional NLP; the activity levels at the
+  base identical, the base MGVA within 0.05% (the lambs in the accounts at CAPRI's 2030 UVAG); compare_runs.py's
+  indicators within 0.05 point; the cattle's scenario changes within 1.4 points (AT33 suckler cows +12.1% against
+  +13.6%, PT18 calves -13.1% against -12.1%, bulls -13.9% against -14.7%); the EU young-animal price ratios lambs 1.731
+  against 1.694, young bulls 1.132 against 1.123, young cows 1.132 against 1.127, female calves 1.830 against 1.836
+  (KB plans/supply_elas/k265/gd_pair/cmp_k267.out). The full EU in the next cloud job.
 - **Status:** fixed on fixes-dec8; the full-EU Green Deal run in the next cloud job.
 
 <a id="k266"></a>
