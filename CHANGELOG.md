@@ -946,6 +946,17 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   v_netPutQuant). The income keeps CAPRI's TOOU, the whole production (DATA_MGVA's TOOU_ONFARM; the accounts' items
   and the pesticide module's output change at their whole value). The market's quantities were the net put already
   (CAPRI's PROD / GROF, bridge._marketed_supply).
+- **The agreed tolerance and K266 (8 December 2026; the project lead: "ok" to 1% for the pairs where the model and
+  CAPRI use the same terms, each remaining gap explained in KNOWN_ISSUES):** tools/check/supply_point_elas_check.py's
+  TOL = 0.01, the pairs outside it listed (the 5% and 25% shares it prints are reporting bands). The market supply
+  Hessian's measurement in CAPRI's form for the comparison, market.hessian_feed_bulks "capri" (S615; not the default):
+  the feed bulk prices held in the product experiments, as CAPRI's experiments change the product's price alone
+  (calibrate_supply.gms l. 193-198), and one experiment per bulk (columns FEEDBLK:<bulk>, CAPRI's p_hessNqSupp(XX,
+  feed_trd), l. 474-478); --feed-bulks capri in the check. The default keeps the model's form (the bulk prices move
+  with the products, so a product's column holds the animals' feed-cost response, and the market's supply function
+  anticipates through the products' prices the bulk prices the supply models see next): registered DEP-65 (the project
+  lead: measure first, the market unchanged). Austria with the bulk prices held: maize 1.286 and barley 2.817, CAPRI's
+  (1.216 and 2.787 with them moving); 24 of 28 own-price pairs within 1%, the young cattle and lambs left (K266).
 - **Runs added to the published results stores without downloading them (4 December 2026; the project lead: "is not
   there a way to update without downloading?"):** tools/run/copy_store_runs.py --sparse copies runs into a store of which
   only the runs table, the other tables' Delta logs and RUNS.csv are at hand (an append writes new Parquet files and a
