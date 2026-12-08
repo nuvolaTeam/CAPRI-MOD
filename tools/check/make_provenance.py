@@ -87,9 +87,9 @@ UNTRACED = {
     # sim_ini_21730's unit values of the nutrients' outputs at the base year (KNOWN_ISSUES K212)
     "capri_data/sources/raw/capri/results/sim_ini_21730/fout_uvag_bas.parquet": ("build_npk_balance_2030", "CAPRI"),
     # CAPRI's on-farm share of the fodder crops' outputs, p_onFarmShare, and its kept extract (KNOWN_ISSUES K213)
-    "capri_data/2017/feed/fodder_onfarm_share_2017.csv": ("build_fodder_onfarm_share", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/feed/fodder_onfarm_share_2030.csv": ("build_fodder_onfarm_share", "CAPRI"),
-    "capri_data/sources/raw/capri/results/sim_ini_21730/fodder_onfarm_items.parquet": ("build_fodder_onfarm_share", "CAPRI"),
+    "capri_data/2017/supply/onfarm_share_2017.csv": ("build_onfarm_share", "CAPRI"),
+    "capri_data/baselines/capri_greendeal_ref/1730/supply/onfarm_share_2030.csv": ("build_onfarm_share", "CAPRI"),
+    "capri_data/sources/raw/capri/results/sim_ini_21730/onfarm_items.parquet": ("build_onfarm_share", "CAPRI"),
     "capri_data/2017/supply/ms_farm_balance_2017.csv": ("build_ms_farm_balance", "CAPRI"),
     "capri_data/2017/supply/ms_unit_values_2017.csv": ("build_ms_farm_balance", "CAPRI"),
     "capri_data/baselines/capri_greendeal_ref/1730/supply/ms_farm_balance_2030.csv": ("build_ms_farm_balance", "CAPRI"),

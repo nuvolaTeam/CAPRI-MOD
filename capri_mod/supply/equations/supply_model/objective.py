@@ -172,6 +172,10 @@ def LINEAR_netRevenue(revenue, cost, premium):
 
     In this project's notation, for an activity a: r_a = R_a - C_a + PRME_a.
 
+    The output value R_a is the net put's, the production x SUPBAL_netPutShare (1 - p_onFarmShare, markets.py) at the
+    unit value (KNOWN_ISSUES K265; until 8 December 2026 the whole production's, so the outputs' price changes moved the
+    margins by 1 / (1 - p_onFarmShare) times CAPRI's).
+
     Departures from CAPRI: the output value per head is CAPRI's MREV or TOOU (supply_module._compute_net_revenues: TOOU
     with the market part moving with its prices), the cost per head CAPRI's regional TOIN over the model's heads, the
     premium per head CAPRI's LEVL x PRME over the model's heads (livestock_*_coef.csv); where feeding is not inside the

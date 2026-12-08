@@ -249,6 +249,10 @@ class RegionData:
     #: absolute change; K169): {(activity, commodity): PPRI0 / UVAG0} of the region's member state, the factor on the
     #: market's relative change; 1 where absent (price_transmission_2030.csv; at the 2030 market year)
     price_transmission: Optional[dict] = None
+    #: CAPRI's on-farm share of each output in the region's member state at the run's year, p_onFarmShare (supply/pmp.gms
+    #: l. 41-49; onfarm_share_<year>.csv, tools/build/build_onfarm_share.py): {CAPRI output: share}; SUPBAL_ sells the
+    #: rest (RegionalSupplyModel._netput_share, KNOWN_ISSUES K265); None: none (a table built without the data)
+    onfarm_share: Optional[dict] = None
     #: young-animal value factors {good: factor} (CAPRI's 2030 prices in the projected baseline)
     young_value_factor: Optional[dict] = None
     #: CAPRI's dairy split DCOL/DCOH (share_low, d<item>_rel, q_low, q_high), the port of CAPRI's two dairy activities

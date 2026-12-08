@@ -6,7 +6,7 @@ from __future__ import annotations
 
 
 def DATA_MGVA(r, FEED_lin, FEED_sol, TOIN_lin=0.0, TOIN_Y=None, TOOU_FOUT=0.0, REV_lin_FODDO=0.0, TOOU_FODDO=None,
-              TOOU_STRA=0.0):
+              TOOU_STRA=0.0, TOOU_ONFARM=0.0):
     r"""DATA(RU, MPACT, "MGVA", SIMY) of an activity with a level, per ha or head (EUR): its outputs less its inputs at
     the solution, valued at the simulation year's unit values, plus its premiums.
 
@@ -46,7 +46,12 @@ def DATA_MGVA(r, FEED_lin, FEED_sol, TOIN_lin=0.0, TOIN_Y=None, TOOU_FOUT=0.0, R
     straw balance's dual; KNOWN_ISSUES K211):
 
         MGVA_a = r_a - (FEED_sol_a - FEED_lin_a) - (TOIN_Y_a - TOIN_lin_a) + TOOU_FOUT_a + (TOOU_FODDO_a - REV_lin_FODDO_a)
-                 + TOOU_STRA_a
+                 + TOOU_STRA_a + TOOU_ONFARM_a
+
+    with TOOU_ONFARM_a the part of the activity's market outputs its farms keep as seed or lose (CAPRI's
+    p_onFarmShare), which its margin leaves out as CAPRI's LINEAR_ values only SUPBAL_'s net put, while CAPRI's TOOU
+    holds the whole production (KNOWN_ISSUES K265; the regional model's onfarm_values and the yields' changes within the
+    solve, IncomeDistributionModule.crop_onfarm_value):
 
     The margin's changes of the inputs within the run (the Green Deal's PLAP and INPO changes, the yields' input update,
     the organic top-up) act on CAPRI's year coefficients already (register DEP-21) and stay in r_a.
@@ -56,7 +61,7 @@ def DATA_MGVA(r, FEED_lin, FEED_sol, TOIN_lin=0.0, TOIN_Y=None, TOOU_FOUT=0.0, R
     activities' TOIN and TOOU (mitiI, mitiO), are booked at the region (coupling/equations/sol_simy.py
     DATA_AGGT_MGVA), since the model has several of them per region only (the fertiliser options, urea substitution,
     the winter cover: capri_mod/income/mitigation_items.py); the region's total is the same (register DEP-54)."""
-    v = float(r) - (float(FEED_sol) - float(FEED_lin)) + float(TOOU_FOUT) + float(TOOU_STRA)
+    v = float(r) - (float(FEED_sol) - float(FEED_lin)) + float(TOOU_FOUT) + float(TOOU_STRA) + float(TOOU_ONFARM)
     if TOOU_FODDO is not None:
         v += float(TOOU_FODDO) - float(REV_lin_FODDO)
     if TOIN_Y is not None:

@@ -191,6 +191,12 @@ class RegionBuildBlock:
         prov = getattr(self, "elasticity_provenance", None)
         if prov is not None and not prov.empty and region in prov.index:
             held |= {a for a in prov.columns if prov.at[region, a] == "NO_CAPRI_VALUE" and (a, a) not in pmp}
+        # CAPRI's NEG_OUTPUT: a crop whose main output's seed and losses exceed its production in the member state's data
+        # (p_onFarmShare above 1; the base year's sunflower in Slovenia) is fixed at its level (supply/prep_sim.gms l.
+        # 338-349: v_actLevl.FX of the activities producing it, PACT_TO_Y; KNOWN_ISSUES K265)
+        from capri_mod.data.definitions import PACT_TO_Y
+        sh = (d.get("onfarm_share") or {}).get(capri_ms(region), {})
+        held |= {a for a in CROPS if float(sh.get(PACT_TO_Y.get(a, a), 0.0) or 0.0) > 1.0}
         return frozenset(held)
 
     @staticmethod
@@ -361,6 +367,8 @@ class RegionBuildBlock:
             cattle_member_pmp=((d.get("pmp_capri_cattle_members_y") or {}).get(region)
                                if self._capri_animals_y(d) else None),
             price_transmission=self._price_transmission_for(d, region),
+            onfarm_share=(d.get("onfarm_share") or {}).get(capri_ms(region), {}) if d.get("onfarm_share") is not None
+            else None,
             livestock_product_value_by_market_coef=(
                 d["livestock_product_value_by_market_coef"].loc[region]
                 if d.get("livestock_product_value_by_market_coef") is not None

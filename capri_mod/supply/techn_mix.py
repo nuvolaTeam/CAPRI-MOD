@@ -67,7 +67,9 @@ class TechnMixBlock:
         # the premium of T1 less T2 moved by the scenario's cut (prmcut.gms l. 303-316; policy/premium_response.py
         # _mix_change, KNOWN_ISSUES K140): a factor on prem_diff_share x the crop's (factored) premium
         prem *= float((getattr(self.ev, "premium_mix_factor", None) or {}).get(a, 1.0))
-        dnr = (float(r["yield_diff"]) * p * y - float(r["rest_cost_diff_eur_ha"]) - float(r["inpo_diff"]) * inpo
+        # the output's difference on the net put (SUPBAL_, K265); mix_parts below its whole value (CAPRI's TOOU)
+        dnr = (float(r["yield_diff"]) * p * y * self._netput_share(a) - float(r["rest_cost_diff_eur_ha"])
+               - float(r["inpo_diff"]) * inpo
                - float(r["plap_diff"]) * plap - float(r["need_diff"]) * fert + float(r["prem_diff_share"]) * prem)
         step = self._plap_mix_capri_step(a, float(r["plap_diff"]), d_p)
         # the terms by item, for the economic accounts by item (income I2, capri_mod/income/eaa.py): the output (kg per

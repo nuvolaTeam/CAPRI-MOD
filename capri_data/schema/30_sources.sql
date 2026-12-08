@@ -1941,19 +1941,6 @@ COMMENT ON TABLE src_fout_uvag_bas IS 'CAPRI''s base year unit values of the nut
 INSERT INTO value_units VALUES
   ('src_fout_uvag_bas', 'uvag_bas', 'U_EuPerTon', 'capri', 'CAPRI DATA(MS, "UVAG", FOUT, "BAS"): EUR per t of N, P2O5, K2O in the base year''s money');
 
--- file: capri_data/sources/raw/capri/results/sim_ini_21730/fodder_onfarm_items.parquet
-CREATE TABLE src_fodder_onfarm_items (
-    ms VARCHAR NOT NULL,
-    item VARCHAR NOT NULL CHECK (item IN ('GROF', 'LOSF', 'SEDF', 'SEDM')),
-    product VARCHAR NOT NULL CHECK (product IN ('GRAS', 'MAIF', 'OFAR', 'ROOF')),
-    year VARCHAR NOT NULL CHECK (year IN ('BAS', 'Y')),
-    value DOUBLE NOT NULL,
-    PRIMARY KEY (ms, item, product, year)
-);
-COMMENT ON TABLE src_fodder_onfarm_items IS 'CAPRI''s member states'' gross production, losses and seed of the fodder crops'' outputs, sim_ini_21730''s DATA(MS, GROF | LOSF | SEDF | SEDM, GRAS | MAIF | OFAR | ROOF, BAS | Y) (the reference export), written and read back by tools/build/build_fodder_onfarm_share.py (fodder_onfarm_share_2017.csv, fodder_onfarm_share_2030.csv; KNOWN_ISSUES K213)';
-INSERT INTO value_units VALUES
-  ('src_fodder_onfarm_items', 'value', 'U_1000t', 'capri', 'CAPRI DATA(MS, item, FODDO, year): 1000 t');
-
 -- file: capri_data/sources/raw/capri/results/sim_ini_21730/ms_farm_balance_items.parquet
 CREATE TABLE src_ms_farm_balance_items (
     ms VARCHAR NOT NULL,
@@ -2386,3 +2373,16 @@ CREATE TABLE src_klsrp_factors_nuts2_crop (
 COMMENT ON TABLE src_klsrp_factors_nuts2_crop IS 'CAPRI''s p_KLSRP(RALL, COLS, klsrpdim) of dat/envind/KLSRP_factors_NUTS2_crop.gdx (reports/def_cbalance.gms l. 1517): KLSR, KLSRP and P per NUTS 2 region and crop, every record of the project lead''s file of 28 November 2026 (23,110 records, read with the GDX library, values as stored); written and read back by tools/build/build_soil_erosion_factors.py';
 INSERT INTO value_units VALUES
   ('src_klsrp_factors_nuts2_crop', 'value', NULL, 'open', 'KLSR, KLSRP: t per ha and year (def_cbalance.gms l. 1502); P: a factor');
+
+-- file: capri_data/sources/raw/capri/results/sim_ini_21730/onfarm_items.parquet
+CREATE TABLE src_onfarm_items (
+    ms VARCHAR NOT NULL,
+    item VARCHAR NOT NULL CHECK (item IN ('GROF', 'LOSF', 'SEDF', 'SEDM')),
+    product VARCHAR NOT NULL,
+    year VARCHAR NOT NULL CHECK (year IN ('BAS', 'TRD', 'Y')),
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (ms, item, product, year)
+);
+COMMENT ON TABLE src_onfarm_items IS 'CAPRI''s member states'' gross production, losses and seed of its outputs (O but straw), sim_ini_21730''s DATA(MS, GROF | LOSF | SEDF | SEDM, O, BAS | TRD | Y) (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/DATA), written and read back by tools/build/build_onfarm_share.py (onfarm_share_2017.csv, onfarm_share_2030.csv; KNOWN_ISSUES K213, K265)';
+INSERT INTO value_units VALUES
+  ('src_onfarm_items', 'value', 'U_1000t', 'capri', 'CAPRI DATA(MS, item, O, year): 1000 t');

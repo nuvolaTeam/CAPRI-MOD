@@ -125,9 +125,10 @@ def p_netPutElas(q_scen, q_base, priceShock, yani_use=None):
     v_youngAnimUse), whose rows are the net balance (CAPRI's v_netPutQuant of OMYANI). Returns the frame of the
     elasticities (0 where CAPRI's conditions leave none).
 
-    Departures from CAPRI: the rows are the Hessian's: production by market product where CAPRI's are the net put
-    (production less seed and losses at a fixed share, prep_sim.gms l. 160-166, and less p_exoDemand; the same
-    elasticity where p_exoDemand is 0), the young animals' net balance as CAPRI's, the feed bulks' use (CAPRI's net put
+    Departures from CAPRI: the rows are the Hessian's: the market product's marketed production, the supply models'
+    production x CAPRI's PROD / GROF at the calibration point (bridge._marketed_supply, CAPRI's grofNEprod), where
+    CAPRI's are the net put (production less seed and losses at a fixed share, prep_sim.gms l. 160-166, and less
+    p_exoDemand; the same elasticity where p_exoDemand is 0), the young animals' net balance as CAPRI's, the feed bulks' use (CAPRI's net put
     of FEED_TRD is minus the feed use: the same ratio)."""
     import numpy as _np
     import pandas as _pd
@@ -576,7 +577,15 @@ class HessianBlock:
             # CAPRI's yield term on the diagonal (the experiments held the yields), from the re-solved base's production
             agg_b = sm.aggregate_supply(res_b, by_country=True)
             ye = _RSM_y.yield_price_elasticity()
-            own_b = {c: agg_b[f"{c}.{c}"] for c in ye if f"{c}.{c}" in agg_b.columns}
+            # CAPRI's v_netPutQuant of the row: the production less the seed and losses at the member state's
+            # p_onFarmShare (SUPBAL_, KNOWN_ISSUES K265; the data's onfarm_share)
+            from capri_mod.data.definitions import PACT_TO_Y as _P2Y
+            _sh = (getattr(self, "data", None) or {}).get("onfarm_share") or {}
+
+            def _net(c_, s_):
+                return s_ * pd.Series({cc_: 1.0 - float((_sh.get(capri_ms(str(cc_))) or {}).get(_P2Y.get(c_, c_), 0.0))
+                                       for cc_ in s_.index})
+            own_b = {c: _net(c, agg_b[f"{c}.{c}"]) for c in ye if f"{c}.{c}" in agg_b.columns}
             follows = {c: (c, 1.0) for c in own_b if c in q0.columns}
             follows.update({a_: (c_, float(PRICE_FOLLOWS_SHARE[a_])) for a_, c_ in PRICE_FOLLOWS_EU
                             if a_ in own_b and c_ in q0.columns and a_ not in q0.columns})

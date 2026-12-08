@@ -932,6 +932,20 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   failure on the pull request of dev a564136 (test_luc_market) is fixed on dev since 137aeb5 (the test reads CAPRI's
   2030 files from the baseline's folder). The actions on Node.js 24 (checkout v5, setup-python v6, cache v5,
   upload-artifact v6, download-artifact v7): GitHub forces Node.js 20 actions onto Node.js 24 and warned in every run.
+- **K265 fixed: CAPRI's net put in the supply models' margins (8 December 2026; the project lead: "ok go on"):** CAPRI's
+  SUPBAL_ sells an output's production less the seed and losses its farms keep in constant proportion, production x (1
+  - p_onFarmShare) (supply_model.gms l. 4606-4609), and LINEAR_ values only that net put at UVAG (l. 4642); the model
+  valued yield x price, so a price change moved a crop's margin by 1 / (1 - p_onFarmShare) times CAPRI's (Portugal's
+  barley, share 0.325: 5.60 against CAPRI's 3.80). Now: CAPRI's p_onFarmShare of every output per member state at the
+  run's year (tools/build/build_onfarm_share.py, from sim_ini_21730's DATA; supply/onfarm_share_<year>.csv replaces
+  feed/fodder_onfarm_share_<year>.csv, the fodders' shares unchanged), taken on every output value in the objective
+  (the crops' revenue, the yields' price response, the pesticide loss, the organic yield gap, the technology mix, the
+  animals' market products, the dairy and cattle splits, the genetics' milk; equations/supply_model/markets.py
+  SUPBAL_netPutShare), CAPRI's NEG_OUTPUT (a share above 1, the base year's Slovenian sunflower: the crop fixed,
+  prep_sim.gms l. 338-349) and the market supply Hessian's yield term on the net put (calibrate_supply.gms l. 446-455's
+  v_netPutQuant). The income keeps CAPRI's TOOU, the whole production (DATA_MGVA's TOOU_ONFARM; the accounts' items
+  and the pesticide module's output change at their whole value). The market's quantities were the net put already
+  (CAPRI's PROD / GROF, bridge._marketed_supply).
 - **Runs added to the published results stores without downloading them (4 December 2026; the project lead: "is not
   there a way to update without downloading?"):** tools/run/copy_store_runs.py --sparse copies runs into a store of which
   only the runs table, the other tables' Delta logs and RUNS.csv are at hand (an append writes new Parquet files and a

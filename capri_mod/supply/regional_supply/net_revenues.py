@@ -42,8 +42,9 @@ class NetRevenuesBlock:
     def _compute_net_revenues(self, price_shock: Optional[pd.Series] = None):
         """
         Compute per-unit net revenues r_i:
-          r_i = price_i × yield_i - variable_cost_i + cap_payment_i  (crops)
-          r_i = price_i × yield_i - variable_cost_i                   (animals)
+          r_i = price_i × yield_i × (1 - s_i) - variable_cost_i + cap_payment_i            (crops)
+          r_i = output value_i - sum_m s_im × value_im - variable_cost_i + premium_i      (animals)
+        s the on-farm share of the output (CAPRI's p_onFarmShare, SUPBAL_'s net put; _onfarm_value, KNOWN_ISSUES K265).
         """
         # the crops' unit values move by the market price's absolute change, as CAPRI's (K169): the scaled shock is the
         # solve's price shock for the crops' revenue, their yield response and the technology mix; the feed costs below
@@ -77,6 +78,7 @@ class NetRevenuesBlock:
         r = {}
         prem = {}
         rev = {}
+        onf = {}
         out_items = {}
         for act in self.acts:
             price   = prices.get(act, 0.0)
@@ -196,8 +198,11 @@ class NetRevenuesBlock:
                 # (no feed coefficient: CAPRI has no herd of the animal in the region at base, so no feed and no
                 # feed cost change; the national feed table that stood here as a fallback, feed_requirements.csv, had
                 # no builder and was removed on 29 October 2026, KNOWN_ISSUES K99)
-            # Crop gross margin (EUR/ha); animal gross margin (EUR/head)
-            r[act] = LINEAR_netRevenue(revenue, cost, payment)
+            # Crop gross margin (EUR/ha); animal gross margin (EUR/head), on the net put: the part of the output its farms
+            # keep as seed or lose (CAPRI's p_onFarmShare) earns nothing in SUPBAL_'s sales (KNOWN_ISSUES K265)
+            of = self._onfarm_value(act, revenue, price_shock, main=_mrev if act in ANIMALS else None)
+            r[act] = LINEAR_netRevenue(revenue - of, cost, payment)
+            onf[act] = of
             prem[act] = payment
             rev[act] = revenue
             out_items[act] = self._output_items(act, revenue, price, yld, _tou, _mrev, price_shock)
@@ -205,9 +210,12 @@ class NetRevenuesBlock:
         self.net_revenues = pd.Series(r)
         #: the premium part of each net revenue (CAPRI's PRME per ha or head), for income reports (capri_mod/income)
         self.premiums = pd.Series(prem, dtype=float)
-        #: the revenue part of each net revenue (EUR per ha or head), for income reports (the fodder crops' output,
-        #: which CAPRI's LINEAR_ does not hold: income I3)
+        #: the output value of each activity (EUR per ha or head: its whole production, CAPRI's TOOU basis), for income
+        #: reports (the fodder crops' output, which CAPRI's LINEAR_ does not hold: income I3)
         self.revenues = pd.Series(rev, dtype=float)
+        #: the part of it the farms keep as seed or lose (CAPRI's p_onFarmShare), out of the net revenues as SUPBAL_'s net
+        #: put leaves it out of LINEAR_ (_onfarm_value; KNOWN_ISSUES K265); the income adds it back (CAPRI's TOOU)
+        self.onfarm_values = pd.Series(onf, dtype=float)
         #: the revenue by output item (_output_items), for the economic accounts by item (income I2, capri_mod/income/eaa.py)
         self.output_items = out_items
 

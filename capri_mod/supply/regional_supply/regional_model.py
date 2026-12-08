@@ -21,6 +21,7 @@ from capri_mod.data.definitions import (
     CROPS, ANIMALS, ALL_ACTIVITIES, FEED_ITEMS, NUTRIENTS, ACTIVITY_CLASSES, CROPS_ON_LAND, LAND_MARKET_TYPES, CATTLE_SPLITS,
 )
 from capri_mod.data.definitions import MS_CODE, capri_ms, IdentityMap, is_eu
+from capri_mod.data.definitions import PACT_TO_Y, CAPRI_MEMBERS, capri_set, capri_pairs
 from capri_mod.tableio import read_input
 from capri_mod.supply import inputs as _inputs
 from capri_mod.market.equations.set_prices import DATA_UVAG_Y
@@ -29,6 +30,16 @@ from capri_mod.supply.equations.greendeal.surptot import data_SURTOT_MAXS
 from capri_mod.supply.equations.set_supply_bounds import v_actLevl_up_FALL
 from capri_mod.supply.equations.ghgmiti import (
     p_ghgMiti_othImpact_EmiCalmin, p_ghgMiti_pmpParsqr, p_ghgMiti_pmpParsqr_saving, p_ghgMiti_relSubs)
+
+#: CAPRI's sets for the net put's share of an output (RegionalSupplyModel._netput_share; KNOWN_ISSUES K265): the
+#: non-tradable fodders (FODDO), each model animal's outputs (PACT_TO_O over its CAPRI activities) and each market's
+#: outputs (Map_prd: MILK the cows' COMI and the sheep's and goats' SGMI; a market without a row is its own output)
+_FODDO = frozenset(capri_set("FODDO"))
+_ACT_OUTPUTS = {a: frozenset(o for p_, o in capri_pairs("PACT_TO_O") if p_ in CAPRI_MEMBERS.get(a, (a,)))
+                for a in ANIMALS}
+_MARKET_OUTPUTS = {}
+for _m, _o in capri_pairs("Map_prd"):
+    _MARKET_OUTPUTS.setdefault(_m, []).append(_o)
 
 #: the class, set by capri_mod/supply/supply_module.py where it is defined (an import here would be circular)
 SupplyModule = None
@@ -137,6 +148,63 @@ class RegionalSupplyModel(NetRevenuesBlock, ConstraintsBlock, SolveBlock, Region
         t = getattr(self.data, "price_transmission", None)
         return float(t.get((act, comm), 1.0)) if t else 1.0
 
+    def _netput_share(self, act, market=None) -> float:
+        """SUPBAL_'s net put share of an activity's output (equations/supply_model/markets.py SUPBAL_netPutShare: 1 -
+        p_onFarmShare of the region's member state, data.onfarm_share; KNOWN_ISSUES K265): a crop's of its main output
+        (CAPRI's PACT_TO_Y); an animal's of its output sold on the market `market` (CAPRI's Map_prd: raw milk MILK is the
+        cows' COMI or the milk sheep's and goats' SGMI), among the outputs of its CAPRI activities (PACT_TO_O), else of
+        its main output. 1 for the fodder crops, whose output is their fodder balance's (its coefficient holds the
+        share: markets.py SUPBAL_fodder), and where CAPRI's data give the output no share."""
+        from capri_mod.supply.equations.supply_model.markets import SUPBAL_netPutShare
+        sh = getattr(self.data, "onfarm_share", None)
+        if not sh:
+            return 1.0
+        if act in CROPS:
+            o = PACT_TO_Y.get(act, act)
+            return 1.0 if o in _FODDO else SUPBAL_netPutShare(sh.get(o, 0.0))
+        outs = _ACT_OUTPUTS.get(act, ())
+        if market is None:
+            o = next((PACT_TO_Y[m] for m in CAPRI_MEMBERS.get(act, (act,)) if m in PACT_TO_Y), None)
+            return SUPBAL_netPutShare(sh.get(o, 0.0)) if o else 1.0
+        # (the market's non-tradable fodders, milk for feeding COMF and SGMF, are no net put: FODDO)
+        cand = [o for o in _MARKET_OUTPUTS.get(market, (market,)) if o in outs and o not in _FODDO]
+        if len(cand) > 1:
+            raise ValueError(f"{act}: several outputs {cand} on the market {market}")
+        return SUPBAL_netPutShare(sh.get(cand[0], 0.0)) if cand else 1.0
+
+    def _onfarm_value(self, act, revenue, price_shock=None, main=None) -> float:
+        """The part of an activity's output value per unit (EUR per ha or head) that its farms keep as seed or lose and
+        SUPBAL_ leaves out of the net put LINEAR_ values (KNOWN_ISSUES K265): a crop's output value `revenue` x (1 -
+        _netput_share); an animal's market products (livestock_product_value_by_market_coef, the value per head of each
+        market's products, at this solve's price changes as _market_revenue_change takes them) x (1 - the share of each),
+        without them its main output's value `main` (CAPRI's MREV, else the output value `revenue`) at this solve's price
+        change x (1 - its share); 0 for an activity without CAPRI's shares."""
+        if act in CROPS:
+            return (1.0 - self._netput_share(act)) * float(revenue)
+        if act not in ANIMALS or not getattr(self.data, "onfarm_share", None):
+            return 0.0
+        pv = getattr(self.data, "livestock_product_value_by_market_coef", None)
+        own = SupplyModule.ACTIVITY_PRICE_SOURCE.get(act)
+        parts = ({k.split(".", 1)[1]: float(v) for k, v in pv.items()
+                  if k.startswith(act + ".") and pd.notna(v) and float(v) != 0.0} if pv is not None else {})
+        if not parts:
+            s = 1.0 - self._netput_share(act)
+            if not s:
+                return 0.0
+            if main is None:
+                return s * float(revenue)
+            chg = self._pt(act, own) * float(price_shock.get(act, 0.0)) if price_shock is not None else 0.0
+            return s * float(main) * (1.0 + chg)
+        out = 0.0
+        for m, v in parts.items():
+            s = 1.0 - self._netput_share(act, m)
+            if not s:
+                continue
+            chg = (self._pt(act, m) * float(price_shock.get(m, price_shock.get(act, 0.0) if m == own else 0.0))
+                   if price_shock is not None else 0.0)
+            out += s * v * (1.0 + chg)
+        return out
+
     def _transmit_crops(self, price_shock):
         """The price shock with each crop's relative change on its unit value: the market's x CAPRI's factor (K169)."""
         t = getattr(self.data, "price_transmission", None)
@@ -185,8 +253,9 @@ class RegionalSupplyModel(NetRevenuesBlock, ConstraintsBlock, SolveBlock, Region
 
     def _nr_item(self, act, side, item, per_unit, kg=None, uv=None) -> None:
         """Record a change of an activity's net revenue per unit made within the solve after _compute_net_revenues, by
-        item, for the economic accounts by item (income I2, capri_mod/income/eaa.py): side "O" an output's change (the
-        net revenue moves by per_unit, a quantity change kg per unit at the unit value uv in EUR per t where given),
+        item, for the economic accounts by item (income I2, capri_mod/income/eaa.py): side "O" an output's change (its
+        whole value per_unit, CAPRI's TOOU basis: the net revenue moves by per_unit x _netput_share, SUPBAL_'s net put,
+        K265; a quantity change kg per unit at the unit value uv in EUR per t where given),
         side "I" an input's change (the net revenue moves by -per_unit). Kept in ev.nr_items for this solve."""
         if not per_unit:
             return
@@ -320,7 +389,8 @@ class RegionalSupplyModel(NetRevenuesBlock, ConstraintsBlock, SolveBlock, Region
                     raise ValueError(f"{self.data.region_id} {a}: no CAPRI output value per head (TOOU / MREV)")
                 gross[a] = 0.0
                 continue
-            gross[a] = prices_ser.get(a, 0.0) * yields_ser.get(a, 0.0)
+            # a crop's on the net put, the value its price moves in the objective (SUPBAL_, K265)
+            gross[a] = prices_ser.get(a, 0.0) * yields_ser.get(a, 0.0) * (self._netput_share(a) if a in CROPS else 1.0)
         gross_rev = pd.Series(gross)
         self._gross_rev = gross_rev          # the curvature's revenue basis of the activities CAPRI's terms do not cover
 

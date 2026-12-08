@@ -305,7 +305,8 @@ class PolicyBlock:
             # was never the problem; the yield effect was missing from the
             # output. CAPRI reports production, so this is what is compared.
             new_ylds[a] = DATA_Yild(y, loss, conv)
-            nr[a] = float(nr.get(a, 0.0)) - p * y * loss * conv
+            # on the net put (SUPBAL_, K265); the account's item takes the output's whole value (CAPRI's TOOU)
+            nr[a] = float(nr.get(a, 0.0)) - p * y * loss * conv * self._netput_share(a)
             self._nr_item(a, "O", a, -p * y * loss * conv, kg=-y * loss * conv * 1000.0, uv=p)
         # plant protection and other inputs: CAPRI's regional input changes, set with the organic target's in
         # _apply_greendeal_input_changes (24 October 2026; before, per crop on the conventional share: KNOWN_ISSUES K74; the supply audit's findings S3 and S4, ARCHITECTURE_REFACTOR.md section 5.2)
@@ -364,8 +365,8 @@ class PolicyBlock:
             new_ylds[a] = y0 * factor
             pf[a] = factor
             p = float(prices.get(a, 0.0)) * (1.0 + dp)
-            # the extra revenue from the yield change alone
-            nr[a] = float(nr.get(a, 0.0)) + p * y0 * (factor - 1.0)
+            # the extra revenue from the yield change alone, on the net put (SUPBAL_, K265)
+            nr[a] = float(nr.get(a, 0.0)) + p * y0 * (factor - 1.0) * self._netput_share(a)
             self._nr_item(a, "O", a, p * y0 * (factor - 1.0), kg=y0 * (factor - 1.0) * 1000.0, uv=p)
         self.data.yields = new_ylds
         self.net_revenues = nr
@@ -838,7 +839,8 @@ class PolicyBlock:
             # invisible there: EU cereal production fell 6% here against
             # CAPRI's 15%, while cereal AREA fell 5.9% against CAPRI's 4%.
             new_ylds[a] = y * yield_factor
-            delta = (p * y * (yield_factor - 1.0)) - cost_change
+            # the output's change on the net put (SUPBAL_, K265)
+            delta = (p * y * (yield_factor - 1.0)) * self._netput_share(a) - cost_change
             nr[a] = float(nr.get(a, 0.0)) + delta
             self._nr_item(a, "O", a, p * y * (yield_factor - 1.0), kg=y * (yield_factor - 1.0) * 1000.0, uv=p)
             self._nr_item(a, "I", "FERT", cost_change)

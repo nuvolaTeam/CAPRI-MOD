@@ -267,14 +267,14 @@ def test_the_crops_residue_nutrients_at_the_regional_solution(solved3):
 def test_the_fodder_crops_output_at_capris_uvag_foddo(solved3):
     """K213: a fodder crop's output at the solution is CAPRI's UVAG(FODDO) = PSHW x (1 - p_onFarmShare) per t produced
     (reports/sol_simy.gms l. 753), p_onFarmShare the member state's (SEDF + SEDM + LOSF) / GROF of CAPRI's data
-    (supply/pmp.gms l. 41-49; fodder_onfarm_share_<year>.csv); the income's MGVA of the crop holds it in place of the
+    (supply/pmp.gms l. 41-49; onfarm_share_<year>.csv); the income's MGVA of the crop holds it in place of the
     margin's output at its producer price, and the account's output item is the same value."""
     from capri_mod.coupling.equations.calc_inc_indic import DATA_TOOU_FOUT
     from capri_mod.data.definitions import capri_ms
     from capri_mod.income import IncomeDistributionModule as I
     from capri_mod.projection.prices import FODDER_PRODUCT
     from capri_mod.supply import inputs as _inputs
-    t = _inputs.current().csv(f"fodder_onfarm_share_{_inputs.current().base_year}.csv", "feed")
+    t = _inputs.current().csv(f"onfarm_share_{_inputs.current().base_year}.csv", "supply")
     share = {(str(a), str(b)): float(c) for a, b, c in zip(t.ms, t["product"], t.onfarm_share)}
     g = _inputs.current().csv("grass_dm_content.csv", "supply").set_index("region")["drma"]
     sm, sr, regs = solved3
@@ -307,14 +307,14 @@ def test_the_fodder_crops_output_at_capris_uvag_foddo(solved3):
 
 def test_DATA_UVAG_FODDO_and_p_onFarmShare_at_capris_2030_reference():
     """CAPRI's 2030 reference (sim_ini_21730, dataOut: a check only): Denmark's other arable fodder, p_onFarmShare
-    (SEDF + SEDM + LOSF) / GROF = 0.62389 at 2030 (fodder_onfarm_share_2030.csv) and PSHW 49.6941 give UVAG(OFAR) =
+    (SEDF + SEDM + LOSF) / GROF = 0.62389 at 2030 (onfarm_share_2030.csv) and PSHW 49.6941 give UVAG(OFAR) =
     18.690, CAPRI's 18.69; the straw's form 0.9 LOSF / GROF of the region."""
     import pandas as pd
     from pathlib import Path
     from capri_mod.coupling.equations.sol_simy import DATA_UVAG_FODDO
     from capri_mod.supply.equations.pmp import p_onFarmShare
     root = Path(__file__).resolve().parents[2] / "capri_data"
-    t = pd.read_csv(root / "baselines" / "capri_greendeal_ref" / "1730" / "feed" / "fodder_onfarm_share_2030.csv")
+    t = pd.read_csv(root / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "onfarm_share_2030.csv")
     s = float(t[(t.ms == "DK000000") & (t["product"] == "OFAR")].onfarm_share.iloc[0])
     assert s == pytest.approx(0.62389, abs=5e-6)
     assert DATA_UVAG_FODDO(49.6941, s) == pytest.approx(18.69, abs=5e-3)

@@ -38423,126 +38423,6 @@
     "tests": []
    }
   },
-  "feed_fodder_onfarm_share_2017": {
-   "file": "capri_data/2017/feed/fodder_onfarm_share_2017.csv",
-   "declared_in": "25_feed.sql",
-   "layout": [],
-   "comment": "CAPRI's on-farm share of the fodder crops' outputs per member state, p_onFarmShare (supply/pmp.gms l. 41-49): (SEDF + SEDM + LOSF) / GROF of sim_ini_21730's DATA at \"BAS\" (the base year); it values a fodder crop's output at UVAG(FODDO) = PSHW x (1 - p_onFarmShare) (reports/sol_simy.gms l. 753; capri_mod/income/income_module.py crop_fodder_output; KNOWN_ISSUES K213). (tools/build/build_fodder_onfarm_share.py)",
-   "columns": [
-    {
-     "name": "ms",
-     "type": "VARCHAR",
-     "not_null": true
-    },
-    {
-     "name": "product",
-     "type": "VARCHAR",
-     "not_null": true
-    },
-    {
-     "name": "onfarm_share",
-     "type": "DOUBLE",
-     "not_null": true
-    }
-   ],
-   "primary_key": [
-    "ms",
-    "product"
-   ],
-   "unique": [],
-   "foreign_keys": [],
-   "checks": [
-    "(product IN ('GRAS', 'MAIF', 'OFAR', 'ROOF'))",
-    "((onfarm_share >= 0) AND (onfarm_share < 1))"
-   ],
-   "units": [
-    {
-     "item": "onfarm_share",
-     "unit": "U_ratio",
-     "status": "builder",
-     "basis": "share of the production (SEDF + SEDM + LOSF over GROF, both in 1000 t; the builder)"
-    }
-   ],
-   "provenance": {
-    "nature": "capri",
-    "origins": "CAPRI",
-    "builder": "build_fodder_onfarm_share (not in the trace yet)",
-    "sources": null
-   },
-   "notes": [],
-   "read_by": {
-    "model": [
-     "capri_mod/income/income_module.py"
-    ],
-    "builders": [],
-    "checks": [
-     "tools/check/make_provenance.py"
-    ],
-    "tests": [
-     "capri_mod/tests/test_water_income.py"
-    ]
-   }
-  },
-  "feed_fodder_onfarm_share_2030": {
-   "file": "capri_data/baselines/capri_greendeal_ref/1730/feed/fodder_onfarm_share_2030.csv",
-   "declared_in": "25_feed.sql",
-   "layout": [],
-   "comment": "CAPRI's on-farm share of the fodder crops' outputs per member state, p_onFarmShare (supply/pmp.gms l. 41-49): (SEDF + SEDM + LOSF) / GROF of sim_ini_21730's DATA at \"Y\" (CAPRI's \"CUR\" at 2030); it values a fodder crop's output at UVAG(FODDO) = PSHW x (1 - p_onFarmShare) (reports/sol_simy.gms l. 753; capri_mod/income/income_module.py crop_fodder_output; KNOWN_ISSUES K213). (tools/build/build_fodder_onfarm_share.py)",
-   "columns": [
-    {
-     "name": "ms",
-     "type": "VARCHAR",
-     "not_null": true
-    },
-    {
-     "name": "product",
-     "type": "VARCHAR",
-     "not_null": true
-    },
-    {
-     "name": "onfarm_share",
-     "type": "DOUBLE",
-     "not_null": true
-    }
-   ],
-   "primary_key": [
-    "ms",
-    "product"
-   ],
-   "unique": [],
-   "foreign_keys": [],
-   "checks": [
-    "(product IN ('GRAS', 'MAIF', 'OFAR', 'ROOF'))",
-    "((onfarm_share >= 0) AND (onfarm_share < 1))"
-   ],
-   "units": [
-    {
-     "item": "onfarm_share",
-     "unit": "U_ratio",
-     "status": "builder",
-     "basis": "share of the production (SEDF + SEDM + LOSF over GROF, both in 1000 t; the builder)"
-    }
-   ],
-   "provenance": {
-    "nature": "capri",
-    "origins": "CAPRI",
-    "builder": "build_fodder_onfarm_share (not in the trace yet)",
-    "sources": null
-   },
-   "notes": [],
-   "read_by": {
-    "model": [
-     "capri_mod/income/income_module.py"
-    ],
-    "builders": [],
-    "checks": [
-     "tools/check/make_provenance.py"
-    ],
-    "tests": [
-     "capri_mod/tests/test_water_income.py"
-    ]
-   }
-  },
   "feed_fodder_value_2030": {
    "file": "capri_data/baselines/capri_greendeal_ref/1730/feed/fodder_value_2030.csv",
    "declared_in": "25_feed.sql",
@@ -43445,6 +43325,7 @@
     "builders": [],
     "checks": [],
     "tests": [
+     "capri_mod/tests/test_luc_market.py",
      "capri_mod/tests/test_lulucf_market.py"
     ]
    }
@@ -43786,6 +43667,7 @@
     "builders": [],
     "checks": [],
     "tests": [
+     "capri_mod/tests/test_luc_market.py",
      "capri_mod/tests/test_lulucf_market.py"
     ]
    }
@@ -43926,6 +43808,7 @@
     "builders": [],
     "checks": [],
     "tests": [
+     "capri_mod/tests/test_luc_market.py",
      "capri_mod/tests/test_lulucf_market.py"
     ]
    }
@@ -71998,73 +71881,6 @@
     "tests": []
    }
   },
-  "src_fodder_onfarm_items": {
-   "file": "capri_data/sources/raw/capri/results/sim_ini_21730/fodder_onfarm_items.parquet",
-   "declared_in": "30_sources.sql",
-   "layout": [],
-   "comment": "CAPRI's member states' gross production, losses and seed of the fodder crops' outputs, sim_ini_21730's DATA(MS, GROF | LOSF | SEDF | SEDM, GRAS | MAIF | OFAR | ROOF, BAS | Y) (the reference export), written and read back by tools/build/build_fodder_onfarm_share.py (fodder_onfarm_share_2017.csv, fodder_onfarm_share_2030.csv; KNOWN_ISSUES K213)",
-   "columns": [
-    {
-     "name": "ms",
-     "type": "VARCHAR",
-     "not_null": true
-    },
-    {
-     "name": "item",
-     "type": "VARCHAR",
-     "not_null": true
-    },
-    {
-     "name": "product",
-     "type": "VARCHAR",
-     "not_null": true
-    },
-    {
-     "name": "year",
-     "type": "VARCHAR",
-     "not_null": true
-    },
-    {
-     "name": "value",
-     "type": "DOUBLE",
-     "not_null": true
-    }
-   ],
-   "primary_key": [
-    "ms",
-    "item",
-    "product",
-    "year"
-   ],
-   "unique": [],
-   "foreign_keys": [],
-   "checks": [
-    "(item IN ('GROF', 'LOSF', 'SEDF', 'SEDM'))",
-    "(product IN ('GRAS', 'MAIF', 'OFAR', 'ROOF'))",
-    "(\"year\" IN ('BAS', 'Y'))"
-   ],
-   "units": [
-    {
-     "item": "value",
-     "unit": "U_1000t",
-     "status": "capri",
-     "basis": "CAPRI DATA(MS, item, FODDO, year): 1000 t"
-    }
-   ],
-   "provenance": {
-    "nature": "source-extract",
-    "origins": "CAPRI",
-    "builder": "build_fodder_onfarm_share (not in the trace yet)",
-    "sources": null
-   },
-   "notes": [],
-   "read_by": {
-    "model": [],
-    "builders": [],
-    "checks": [],
-    "tests": []
-   }
-  },
   "src_fout_uvag_bas": {
    "file": "capri_data/sources/raw/capri/results/sim_ini_21730/fout_uvag_bas.parquet",
    "declared_in": "30_sources.sql",
@@ -75174,6 +74990,72 @@
     "nature": "source-extract",
     "origins": "CAPRI",
     "builder": "build_pesticide_calibration_2030 (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "src_onfarm_items": {
+   "file": "capri_data/sources/raw/capri/results/sim_ini_21730/onfarm_items.parquet",
+   "declared_in": "30_sources.sql",
+   "layout": [],
+   "comment": "CAPRI's member states' gross production, losses and seed of its outputs (O but straw), sim_ini_21730's DATA(MS, GROF | LOSF | SEDF | SEDM, O, BAS | TRD | Y) (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/DATA), written and read back by tools/build/build_onfarm_share.py (onfarm_share_2017.csv, onfarm_share_2030.csv; KNOWN_ISSUES K213, K265)",
+   "columns": [
+    {
+     "name": "ms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "item",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "product",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "year",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "ms",
+    "item",
+    "product",
+    "year"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "(item IN ('GROF', 'LOSF', 'SEDF', 'SEDM'))",
+    "(\"year\" IN ('BAS', 'TRD', 'Y'))"
+   ],
+   "units": [
+    {
+     "item": "value",
+     "unit": "U_1000t",
+     "status": "capri",
+     "basis": "CAPRI DATA(MS, item, O, year): 1000 t"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": "build_onfarm_share (not in the trace yet)",
     "sources": null
    },
    "notes": [],
@@ -83762,6 +83644,124 @@
     "tests": [
      "capri_mod/tests/test_capri.py",
      "capri_mod/tests/test_mineral_n_losses.py"
+    ]
+   }
+  },
+  "sup_onfarm_share_2017": {
+   "file": "capri_data/2017/supply/onfarm_share_2017.csv",
+   "declared_in": "18_supply_more.sql",
+   "layout": [],
+   "comment": "CAPRI's on-farm share of each output per member state, p_onFarmShare (supply/pmp.gms l. 41-49, supply/def_start_value_and_data.gms l. 27-35): (SEDF + SEDM + LOSF) / GROF of sim_ini_21730's DATA at \"BAS\" (the base year's PMP calibration, supply/pmp.gms l. 33), for CAPRI's outputs with a production but straw (its region's rule: straw_balance). Above 1 where seed and losses exceed the production (CAPRI's NEG_OUTPUT, whose crops its simulation fixes, supply/prep_sim.gms l. 338-349). The supply sells the rest (SUPBAL_ x (1 - p_onFarmShare), LINEAR_ at UVAG; capri_mod/supply/regional_supply/net_revenues.py, KNOWN_ISSUES K265); a fodder crop's output is valued at UVAG(FODDO) = PSHW x (1 - p_onFarmShare) (reports/sol_simy.gms l. 753; capri_mod/income/income_module.py crop_fodder_output; K213). (tools/build/build_onfarm_share.py)",
+   "columns": [
+    {
+     "name": "ms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "product",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "onfarm_share",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "ms",
+    "product"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "(onfarm_share >= 0)"
+   ],
+   "units": [
+    {
+     "item": "onfarm_share",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "share of the production (SEDF + SEDM + LOSF over GROF, both in 1000 t; the builder)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_onfarm_share (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/income/income_module.py"
+    ],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_water_income.py"
+    ]
+   }
+  },
+  "sup_onfarm_share_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/supply/onfarm_share_2030.csv",
+   "declared_in": "18_supply_more.sql",
+   "layout": [],
+   "comment": "CAPRI's on-farm share of each output per member state, p_onFarmShare (supply/pmp.gms l. 41-49, supply/def_start_value_and_data.gms l. 27-35): (SEDF + SEDM + LOSF) / GROF of sim_ini_21730's DATA at \"TRD\", else at \"Y\" (CAPRI's \"CUR\" at 2030: capmod/inflation_and_trend_interpolation.gms l. 153-154), for CAPRI's outputs with a production but straw (its region's rule: straw_balance). Above 1 where seed and losses exceed the production (CAPRI's NEG_OUTPUT, whose crops its simulation fixes, supply/prep_sim.gms l. 338-349). The supply sells the rest (SUPBAL_ x (1 - p_onFarmShare), LINEAR_ at UVAG; capri_mod/supply/regional_supply/net_revenues.py, KNOWN_ISSUES K265); a fodder crop's output is valued at UVAG(FODDO) = PSHW x (1 - p_onFarmShare) (reports/sol_simy.gms l. 753; capri_mod/income/income_module.py crop_fodder_output; K213). (tools/build/build_onfarm_share.py)",
+   "columns": [
+    {
+     "name": "ms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "product",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "onfarm_share",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "ms",
+    "product"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "(onfarm_share >= 0)"
+   ],
+   "units": [
+    {
+     "item": "onfarm_share",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "share of the production (SEDF + SEDM + LOSF over GROF, both in 1000 t; the builder)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_onfarm_share (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/income/income_module.py"
+    ],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_water_income.py"
     ]
    }
   },
