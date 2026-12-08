@@ -13,7 +13,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 
 | # | Issue | Status |
 |---|---|---|
-| [K266](#k266) | Supply point elasticities outside the agreed 1% of CAPRI's after K265 (Portugal, Austria, Malta): the crops' gaps came from the experiment's form (DEP-65: the bulk prices moving with the products); measured as CAPRI's, 65 of 77 own-price pairs within 1%, the 12 others the young animals (YCOW, YBUL, YHEI -15% to +23%; YLAM) | narrowed (8 December 2026): the crops explained; the young animals open |
+| [K266](#k266) | Supply point elasticities outside the agreed 1% of CAPRI's after K265 (Portugal, Austria, Malta): the crops' gaps came from the experiment's form (DEP-65), the young cattle's from CAPRI's experiment held at other young-animal unit values than its 2030 ones; on the same terms 74 of 77 own-price pairs within 1%, the 3 others the lambs (model 2-7% above CAPRI's PMP terms) | narrowed (8 December 2026): the crops and the young cattle explained; the lambs open |
 | [K265](#k265) | The supply models' cereals, pulses and potatoes responded more to their own price than CAPRI's do with the same PMP terms (CAPRI's 2030 p_elasSupp, 35 member states: 71% of 301 arable pairs above +5%; Austria 1.02 at the median, Portugal 1.34, Malta 1.98): the margins valued the whole production where CAPRI's LINEAR_ values SUPBAL_'s net put, production x (1 - p_onFarmShare) | fixed on fixes-dec8 (8 December 2026): Portugal, Austria, Malta 90.9% within 5% (75%), 100% within 25% (92%); the full-EU Green Deal run in the next cloud job |
 | [K253](#k253) | Files of the base year's folder built from CAPRI's 2030 run: 66 of 77 traced hold its numbers (the market's terms at CAPRI's 2030 calibration point, the mitigation options' and the N cascade's terms, NH3 factors, N deposition, histosols), not named with the year | the base year's counterparts built for every file of the classification, 5 December 2026 (fert_side_effects.csv of no year after K261; five files of DEP-8 found and declared): the options, the N cascade, the leaching, the histosols and the market's LUC by year (CAPREG's 2017 data where the input is data, the 2030 calibration's terms where CAPRI's base-year calibration is in no file in hand, choice (b) by analogy; DEP-30's rule for costsaving0; the market LUC with K252's one-year step); earlier the market's terms, the NH3 factors, the N deposition, the input costs |
 | [K13](#k13) | Farm-to-Fork milk price | narrowed (4 December 2026): on CAPRI star 3.0's own Green Deal step within 0.4 points (ckpt13); the gap to JRC121368 is another CAPRI version's |
@@ -8440,12 +8440,36 @@ pairs within 1% (79.2%); outside it:
   the default stays the model's form, registered DEP-65): every crop of PT, AT, MT within 1% of CAPRI's (maize AT 1.286
   / 1.286, PT 7.60 / 7.61; barley AT 2.817 / 2.817, MT 0.86 / 0.86); 65 of 77 own-price pairs within 1% (84.4%),
   cross-price same sign 100% (KB plans/supply_elas/k265/capri_form_PT_AT_MT_a0c7615.out).
-- **Left: the young animals** (12 pairs): YCOW AT 0.856 / 1.007, MT 0.879 / 0.922, PT 1.486 / 1.212; YBUL AT 1.427 /
-  1.485, MT 1.596 / 1.565, PT 1.963 / 1.645; YHEI AT 1.372 / 1.394, MT 1.578 / 1.478, PT 1.624 / 1.461; YLAM within
-  5% on values of 0.03-0.14. Both signs by member state; Austria's base net balance of young cows equals CAPRI's
-  (-18.92 thousand head). Next: Austria's young-animal experiments taken apart (scratchpad k266 decomp_yani.py: the
-  herds, the cattle split columns, the young animals' net and use per region).
-- **Status:** narrowed: the crops explained (DEP-65); the young animals open.
+- **The young animals** (12 pairs, model / CAPRI): YCOW AT 0.856 / 1.007, MT 0.879 / 0.922, PT 1.486 / 1.212; YBUL AT
+  1.427 / 1.485, MT 1.596 / 1.565, PT 1.963 / 1.645; YHEI AT 1.372 / 1.394, MT 1.578 / 1.478, PT 1.624 / 1.461; YLAM
+  within 5% on values of 0.03-0.14. Both signs by member state; the base balances equal CAPRI's (Austria's young cows
+  -18.92 thousand head net, 187.12 used).
+- **The young cattle (8 December 2026): CAPRI's experiment at other unit values.** Taken apart on Austria (scratchpad
+  k266 decomp_yani.py, show_yani.py: the model's herds, cattle split columns and young-animal balances per region; the
+  model's elasticities reproduced to the third digit): the model's young cattle respond as CAPRI's PMP terms imply at
+  CAPRI's 2030 unit values (yani_pmp_only.py: the members' terms of pmp_capri_2030_cattle_members.csv, no constraint, dx
+  = dm / q: AT YCOW 0.858, YHEI 1.374, YBUL 1.429; PT 1.504, 1.626, 1.966; the model 0.856, 1.372, 1.427; 1.486, 1.624,
+  1.963). CAPRI's own experiment held other unit values: its p_hessNqSupp divides the net put's change by DATA(MS,"UVAG",
+  j,"Y") (calibrate_supply.gms l. 443-452) and its p_elasSupp by the mean of supply and use (reporting.gms l. 97-100),
+  so the two parameters of the same experiment give the DATA unit value it held (p_inflationFactor 1.2772 from the
+  beef, calves' and other columns, as the model's 2030 deflator). AT YCOW 1418.0 EUR per head against the 2030 UVAG of
+  CAPRI's calibration run (dataOut) 1206.3 (x 1.1755), YHEI x 1.0159, YBUL x 1.0403; PT x 0.8157, 0.8995, 0.8380; MT
+  x 1.0480, 0.9365, 0.9808; the calves, piglets: x 1.0000. The model's elasticity at the experiment's unit value (the
+  model's x the ratio; the supply models' response is linear in the price change) equals CAPRI's in all 9 young-cattle
+  pairs to 1e-4 (and the cross-price pairs in those columns, e.g. YHEI's row at the YCOW price AT -0.449 x 1.1755 =
+  -0.528, CAPRI -0.528). The model's calibration point holds CAPRI's 2030 UVAG, the values CAPRI's Green Deal reference
+  run reports (res_2_1730greendeal_ref: AT YCOW 1206.31) and its supply models start from (arm/set_prices.gms l. 49-51:
+  UVAG moves with the market's young-animal price from there); where CAPRI's calibration took its 1418.0 from is not
+  traced. So not a difference of the supply models: the elasticity of a linear supply is measured at another price.
+  supply_point_elas_check.py prints both unit values and the model's elasticity at the experiment's one
+  (capri_yani_price_points; test_yani_price_point.py); with it 74 of 77 own-price pairs of PT, AT, MT within 1%.
+- **Left: the lambs** (YLAM, 3 pairs). At the experiment's unit value (x 0.9822 AT, 1.0135 PT, 0.9732 MT): model /
+  CAPRI 1.031, 1.064, 0.940. CAPRI's own experiment is what its PMP terms imply (the PMP-only response x the ratio: AT
+  0.0743 against 0.0735, PT 0.1296 against 0.1296); the model's is above it (AT 0.0771 against 0.0756, PT 0.1361
+  against 0.1278 at the 2030 unit value): a gap of the model's sheep and goats, Portugal's lamb experiment taken apart
+  next (scratchpad k266 pt_lambs.pkl).
+- **Status:** narrowed: the crops explained (DEP-65), the young cattle explained (CAPRI's experiment's unit values); the
+  lambs open.
 
 <a id="k265"></a>
 ### K265: the arable crops respond more to their own price than CAPRI's supply models (found 6 December 2026)

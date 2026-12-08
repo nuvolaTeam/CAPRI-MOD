@@ -24,6 +24,12 @@ The tolerance (the project lead, 8 December 2026: "ok" to 1% for the pairs where
 terms, each remaining gap explained in KNOWN_ISSUES): a pair agrees when |model / CAPRI - 1| < 1% (TOL); every own-price
 pair outside it is listed, for its KNOWN_ISSUES entry. The 5% and 25% shares are kept as a summary of the spread (bands
 chosen for reporting, 6 December 2026, not a tolerance).
+
+The young animals (KNOWN_ISSUES K266): CAPRI's supply calibration measured their price experiments at other unit values
+than its 2030 ones (the calibration run's dataOut UVAG, the model's young-animal values at its calibration point), as
+its p_hessNqSupp and p_elasSupp of the same experiment show (yani_experiment_uvag). The check prints, per member state
+and young animal, both unit values and the model's elasticity at the experiment's one (the model's x their ratio), the
+comparison on the same terms.
 """
 from __future__ import annotations
 
@@ -68,6 +74,90 @@ def capri_elas(year: int, ccs) -> pd.DataFrame:
         d = d[(d.d4 == "CAL") & (d.special.fillna("") == "")]
         out.append(pd.DataFrame({"ms": d.d1, "x": d.d2, "y": d.d3, "capri": d.value.astype(float)}))
     return pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=["ms", "x", "y", "capri"])
+
+
+#: CAPRI's young animals (OMYANI) and the input rows of their use (IYANI, O_TO_YANI; global/fromimpact/sets.gms)
+YANI_INPUT = {"YCOW": "ICOW", "YHEI": "IHEI", "YBUL": "IBUL", "YCAF": "ICAF", "YCAM": "ICAM", "YLAM": "ILAM",
+              "YPIG": "IPIG", "YCHI": "ICHI"}
+
+
+def p_netPutElas_yani_den(NETF: float, use: float) -> float:
+    """The denominator of CAPRI's young-animal elasticity, the mean of supply and use.
+
+    CAPRI's GAMS (pricescen/reporting.gms l. 97-100):
+
+          p_netPutElas(MS,OMYANI,OM_OBJE_SCEN) $ ((v_netPutQuant.l(MS,OMYANI) +2* v_youngAnimUse.l(MS,OMYANI)) GT eps)
+           = ( p_netPutScens(OM_OBJE_SCEN,MS,OMYANI)-v_netPutQuant.l(MS,OMYANI) )
+            /((v_netPutQuant.l(MS,OMYANI)+2*v_youngAnimUse.l(MS,OMYANI))*.5)     * 100/%priceShockPercent% ;
+
+    NETF: the net put (v_netPutQuant, CAPRI's dataOut NETF), use: v_youngAnimUse (dataOut GROF of the input row)."""
+    return (NETF + 2.0 * use) * 0.5
+
+
+def yani_experiment_uvag(p_elasSupp_jj: float, den_j: float, p_inflationFactor: float, p_hessNqSupp_jj: float) -> float:
+    """The unit value DATA(MS,"UVAG",j,"Y") CAPRI's supply calibration held when it measured young animal j's price
+    experiment, from the two parameters it wrote of the same experiment (KNOWN_ISSUES K266).
+
+    CAPRI's GAMS (supply/calibrate_supply.gms l. 443-452; the young animals' rows and columns, cap_to_trd(xxOmYani,
+    xxOmYani)):
+
+          p_hessNqSupp(RMS,XXX,YYY,"CAL") $ sum(sameas(RMS,MS),1)
+               = sum( sameas(RMS,MS), sum( (cap_to_trd(ROWS,XXX),OM_OBJE_SCEN) $ (...),
+                   [    ( p_netPutScens(OM_OBJE_SCEN,MS,ROWS) - v_netPutQuant.l(MS,ROWS) )
+                      / ( DATA(MS,"UVAG",OM_OBJE_SCEN,"Y")*%priceShockPercent%/100 ) ...] * p_inflationFactor(MS)));
+
+    and p_elasSupp = p_netPutElas (l. 508-509; its young-animal form, p_netPutElas_yani_den): the net put's change is
+    p_elasSupp x den x 1% and p_hessNqSupp x DATA(UVAG) x 1% / p_inflationFactor, so DATA(UVAG) = p_elasSupp x den x
+    p_inflationFactor / p_hessNqSupp."""
+    return p_elasSupp_jj * den_j * p_inflationFactor / p_hessNqSupp_jj
+
+
+def capri_yani_price_points(year: int, ccs) -> pd.DataFrame:
+    """Per member state and young animal: CAPRI's 2030 unit value (its calibration run's dataOut, the model's
+    young-animal values at the calibration point) and the one its supply calibration's price experiment held
+    (yani_experiment_uvag), their ratio. p_inflationFactor from the same file's beef column (the young animals' rows,
+    p_hessNqSupp x UVAG / (p_elasSupp x den)). Columns: ms, x, uvag, uvag_experiment, ratio, p_inflationFactor. Member
+    states without CAPRI's files are said and left out."""
+    from huggingface_hub import hf_hub_download
+    import pyarrow.dataset as pds
+    sim = str(year)[2:]
+    out = []
+    for cc in ccs:
+        try:
+            fe = hf_hub_download(RAW, f"capri/results/arm/supply_elas_2_17{sim}{cc}defaulta/p_ElasSupp.parquet",
+                                 repo_type="dataset")
+            fh = hf_hub_download(RAW, f"capri/results/arm/supply_elas_2_17{sim}{cc}defaulta/p_hessNQSupp.parquet",
+                                 repo_type="dataset")
+            fd = hf_hub_download(RAW, f"capri/results/capmod/res_2_17{sim}cap_after_2014_cal{cc}defaulta/dataOut.parquet",
+                                 repo_type="dataset")
+        except Exception as e:
+            print(f"{cc}: the young animals' price points not computed, a CAPRI file missing ({type(e).__name__})",
+                  flush=True)
+            continue
+        e = pd.read_parquet(fe)
+        h = pd.read_parquet(fh)
+        e = e[e.d4 == "CAL"].set_index(["d1", "d2", "d3"]).value
+        h = h[h.d4 == "CAL"].set_index(["d1", "d2", "d3"]).value
+        d = pds.dataset(fd).to_table(filter=(pds.field("d5") == str(year)) & (pds.field("d2") == "")
+                                     & pds.field("d3").isin(["GROF", "NETF", "UVAG"])).to_pandas()
+        for ms, dm in d.groupby("d1"):
+            if not ms.startswith(cc) or (ms, "YCOW", "YCOW") not in e.index:
+                continue
+            v = dm.set_index(["d3", "d4"]).value
+            den = {g: p_netPutElas_yani_den(float(v.get(("NETF", g), 0.0)), float(v.get(("GROF", i), 0.0)))
+                   for g, i in YANI_INPUT.items() if ("GROF", i) in v.index}
+            infl = [float(h[(ms, g, "BEEF")]) * float(v[("UVAG", "BEEF")]) / (float(e[(ms, g, "BEEF")]) * den[g])
+                    for g in den if (ms, g, "BEEF") in e.index and (ms, g, "BEEF") in h.index
+                    and abs(float(e[(ms, g, "BEEF")])) > 0.02 and ("UVAG", "BEEF") in v.index]
+            if not infl:
+                continue
+            pinf = float(np.median(infl))
+            for g in den:
+                if (ms, g, g) in e.index and (ms, g, g) in h.index and float(h[(ms, g, g)]) and ("UVAG", g) in v.index:
+                    ux = yani_experiment_uvag(float(e[(ms, g, g)]), den[g], pinf, float(h[(ms, g, g)]))
+                    out.append(dict(ms=ms, x=g, uvag=float(v[("UVAG", g)]), uvag_experiment=ux,
+                                    ratio=ux / float(v[("UVAG", g)]), p_inflationFactor=pinf))
+    return pd.DataFrame(out, columns=["ms", "x", "uvag", "uvag_experiment", "ratio", "p_inflationFactor"])
 
 
 def model_elas(year: int, ms_list, feed_bulks: str = "") -> pd.DataFrame:
@@ -173,6 +263,22 @@ def main() -> None:
         print(f"own-price pairs outside the tolerance ({len(out_)}; each to be explained in KNOWN_ISSUES):")
         for r_ in out_.itertuples():
             print(f"  {r_.ms} {r_.x}: CAPRI {r_.capri:.3f}, model {r_.model:.3f}, ratio {r_.ratio:.3f}")
+    # the young animals: CAPRI's experiment held other unit values than its 2030 ones, which the model's calibration
+    # point holds (K266); the model's elasticity at CAPRI's experiment's unit value is the model's x their ratio (the
+    # supply models' response is linear in the price change; the denominators are the base quantities)
+    yp = capri_yani_price_points(a.year, sorted({m[:2] for m in own[own.x.isin(list(YANI_INPUT))].ms}))
+    if len(yp):
+        y_ = own.merge(yp.rename(columns={"ratio": "uv_ratio"}), on=["ms", "x"], how="inner")
+        y_["ratio_at_point"] = y_.model * y_.uv_ratio / y_.capri
+        print(f"\nthe young animals at the unit value of CAPRI's price experiment (p_hessNqSupp and p_elasSupp; "
+              f"p_inflationFactor {yp.p_inflationFactor.min():.4f}-{yp.p_inflationFactor.max():.4f}):")
+        for r_ in y_.itertuples():
+            print(f"  {r_.ms} {r_.x}: CAPRI's 2030 UVAG {r_.uvag:.1f}, the experiment's {r_.uvag_experiment:.1f} "
+                  f"(x {r_.uv_ratio:.4f}); elasticity CAPRI {r_.capri:.3f}, model {r_.model:.3f}, model at the "
+                  f"experiment's unit value {r_.model * r_.uv_ratio:.3f} (ratio {r_.ratio_at_point:.4f})")
+        ok = ((y_.ratio_at_point - 1).abs() < TOL)
+        print(f"  within the tolerance at the experiment's unit value: {int(ok.sum())} of {len(y_)}; outside: "
+              + (", ".join(f"{r_.ms} {r_.x} {r_.ratio_at_point:.3f}" for r_ in y_[~ok].itertuples()) or "none"))
     cr = j[(j.x != j.y)]
     nz = cr[(cr.capri != 0) & (cr.model != 0)]
     print(f"cross-price pairs: {len(cr)} (CAPRI's), the model's nonzero {int((cr.model != 0).sum())}; where both: "

@@ -957,6 +957,15 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   anticipates through the products' prices the bulk prices the supply models see next): registered DEP-65 (the project
   lead: measure first, the market unchanged). Austria with the bulk prices held: maize 1.286 and barley 2.817, CAPRI's
   (1.216 and 2.787 with them moving); 24 of 28 own-price pairs within 1%, the young cattle and lambs left (K266).
+- **K266, the young cattle: CAPRI's experiment at other unit values (8 December 2026):** the model's young cattle
+  respond as CAPRI's PMP terms imply at CAPRI's 2030 unit values (Austria and Portugal by hand, to 0.2%); CAPRI's
+  calibration measured them at other unit values, which its p_hessNqSupp and p_elasSupp of the same experiment give
+  (calibrate_supply.gms l. 443-452, reporting.gms l. 97-100): Austria's young cows 1418.0 EUR per head against the
+  2030 UVAG of 1206.3. At the experiment's unit values the model's elasticities equal CAPRI's in all 9 young-cattle
+  pairs of PT, AT, MT to 1e-4. supply_point_elas_check.py prints both unit values and the model's elasticity at the
+  experiment's one (capri_yani_price_points, p_netPutElas_yani_den, yani_experiment_uvag;
+  capri_mod/tests/test_yani_price_point.py); on the same terms 74 of 77 own-price pairs within 1%, the lambs left
+  (the model 2-7% above CAPRI's PMP terms).
 - **Runs added to the published results stores without downloading them (4 December 2026; the project lead: "is not
   there a way to update without downloading?"):** tools/run/copy_store_runs.py --sparse copies runs into a store of which
   only the runs table, the other tables' Delta logs and RUNS.csv are at hand (an append writes new Parquet files and a
