@@ -965,7 +965,16 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   pairs of PT, AT, MT to 1e-4. supply_point_elas_check.py prints both unit values and the model's elasticity at the
   experiment's one (capri_yani_price_points, p_netPutElas_yani_den, yani_experiment_uvag;
   capri_mod/tests/test_yani_price_point.py); on the same terms 74 of 77 own-price pairs within 1%, the lambs left
-  (the model 2-7% above CAPRI's PMP terms).
+  (the model 2-7% above CAPRI's PMP terms). (The cause found the same evening: the model's young-animal value, K267.)
+- **K267: the supply models' young animals at CAPRI's producer price (8 December 2026):** CAPRI's supply models hold
+  a young animal at PPRI (equal to the supply balance's dual PSHW and the expected unit value UvagE in its 2030
+  reference; LINEAR_ at DATA(MS, "UVAG", OMYANI, "Y"), moved by PPri, arm/set_prices.gms l. 49-51), while the model
+  took the reported UVAG, the accounts' unit value (Austria's young cows 1418 against 1206 EUR per head, Portugal's
+  2204 against 2703), and gave the lambs no 2030 factor. tools/build/build_young_animal_prices_2030.py writes
+  trajectories/capri_young_animal_prices_2030.csv from the raw set's reference dataOut (the extract kept in
+  capri_data/sources); capri_mod/projection/prices.py gives the supply models the PPRI factor and the accounts the
+  UVAG one (equal to capri_price_ratios' before), the lambs included (capri_mod/tests/test_young_animal_prices.py).
+  supply_point_elas_check.py compares CAPRI's experiment's unit value with the model's.
 - **Runs added to the published results stores without downloading them (4 December 2026; the project lead: "is not
   there a way to update without downloading?"):** tools/run/copy_store_runs.py --sparse copies runs into a store of which
   only the runs table, the other tables' Delta logs and RUNS.csv are at hand (an append writes new Parquet files and a

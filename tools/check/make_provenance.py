@@ -90,6 +90,9 @@ UNTRACED = {
     "capri_data/2017/supply/onfarm_share_2017.csv": ("build_onfarm_share", "CAPRI"),
     "capri_data/baselines/capri_greendeal_ref/1730/supply/onfarm_share_2030.csv": ("build_onfarm_share", "CAPRI"),
     "capri_data/sources/raw/capri/results/sim_ini_21730/onfarm_items.parquet": ("build_onfarm_share", "CAPRI"),
+    # CAPRI's 2030 young-animal prices for the supply models (PPRI) and the accounts (UVAG), its kept extract (K267)
+    "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_young_animal_prices_2030.csv": ("build_young_animal_prices_2030", "CAPRI"),
+    "capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/young_animal_prices.parquet": ("build_young_animal_prices_2030", "CAPRI"),
     "capri_data/2017/supply/ms_farm_balance_2017.csv": ("build_ms_farm_balance", "CAPRI"),
     "capri_data/2017/supply/ms_unit_values_2017.csv": ("build_ms_farm_balance", "CAPRI"),
     "capri_data/baselines/capri_greendeal_ref/1730/supply/ms_farm_balance_2030.csv": ("build_ms_farm_balance", "CAPRI"),

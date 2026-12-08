@@ -14788,7 +14788,9 @@
     "checks": [
      "tools/check/make_provenance.py"
     ],
-    "tests": []
+    "tests": [
+     "capri_mod/tests/test_young_animal_prices.py"
+    ]
    }
   },
   "ctrd_aact": {
@@ -36860,7 +36862,9 @@
     "model": [],
     "builders": [],
     "checks": [],
-    "tests": []
+    "tests": [
+     "capri_mod/tests/test_onfarm_share.py"
+    ]
    }
   },
   "eu_market_supply_nq_2017": {
@@ -77565,6 +77569,72 @@
     "tests": []
    }
   },
+  "src_young_animal_prices": {
+   "file": "capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/young_animal_prices.parquet",
+   "declared_in": "30_sources.sql",
+   "layout": [],
+   "comment": "CAPRI's 2030 Green Deal reference's young-animal prices, national rows (region <MS>000000 and TUR) of dataOut(region, \"\", UVAG | PPRI | PSHW | UvagE, xxOmYani, BAS | 2030) (the raw set nuvolaTeam/capri-mod-raw, capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut), written and read back by tools/build/build_young_animal_prices_2030.py (capri_young_animal_prices_2030.csv; KNOWN_ISSUES K267)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "item",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "product",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "year",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "item",
+    "product",
+    "year"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "(item IN ('UVAG', 'PPRI', 'PSHW', 'UvagE'))",
+    "(\"year\" IN ('BAS', '2030'))"
+   ],
+   "units": [
+    {
+     "item": "value",
+     "unit": "U_EuPerHd",
+     "status": "capri",
+     "basis": "CAPRI dataOut(region, \"\", item, young animal, year): EUR per head"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": "build_young_animal_prices_2030 (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "sup_biofuel_resids_params": {
    "file": "capri_data/2017/supply/biofuel_resids_params.csv",
    "declared_in": "18_supply_more.sql",
@@ -83702,6 +83772,7 @@
      "tools/check/make_provenance.py"
     ],
     "tests": [
+     "capri_mod/tests/test_onfarm_share.py",
      "capri_mod/tests/test_water_income.py"
     ]
    }
@@ -83761,6 +83832,7 @@
      "tools/check/make_provenance.py"
     ],
     "tests": [
+     "capri_mod/tests/test_onfarm_share.py",
      "capri_mod/tests/test_water_income.py"
     ]
    }
@@ -90542,7 +90614,8 @@
     "tests": [
      "capri_mod/tests/test_bulk_prices.py",
      "capri_mod/tests/test_feed_ration_duals.py",
-     "capri_mod/tests/test_premium_baseline_2030.py"
+     "capri_mod/tests/test_premium_baseline_2030.py",
+     "capri_mod/tests/test_young_animal_prices.py"
     ]
    }
   },
@@ -90665,6 +90738,124 @@
     "checks": [],
     "tests": [
      "capri_mod/tests/test_ration_2030.py"
+    ]
+   }
+  },
+  "traj_capri_young_animal_prices_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_young_animal_prices_2030.csv",
+   "declared_in": "27_trajectories.sql",
+   "layout": [],
+   "comment": "CAPRI's 2030 young-animal prices per member state (KNOWN_ISSUES K267; tools/build/build_young_animal_prices_2030.py), from its 2030 Green Deal reference (res_2_1730greendeal_refdefaulta dataOut, national rows): the base year's unit value UVAG at \"BAS\" (the model's young-animal value per head), the reported 2030 UVAG (the accounts' unit value) and the 2030 producer price PPRI (the market's producer price, equal to the supply balance's dual PSHW: the value CAPRI's supply models hold, LINEAR_ at DATA(MS, \"UVAG\", OMYANI, \"Y\") moved by PPri, arm/set_prices.gms l. 49-51). ratio_ppri = PPRI 2030 / UVAG BAS / deflator, the supply models' factor to 2030; ratio_uvag = UVAG 2030 / UVAG BAS / deflator, the income accounts' (equal to capri_price_ratios_2030.csv's real_ratio); deflator the member state's of capri_price_ratios_2030.csv (capri_mod/projection/prices.py apply_capri_prices). ms: the two letters of capri_price_ratios_2030.csv (TU Turkey's).",
+   "columns": [
+    {
+     "name": "ms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "product",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "uvag_bas",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "uvag_2030",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "ppri_2030",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "deflator",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "ratio_uvag",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "ratio_ppri",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "ms",
+    "product"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "(uvag_bas > 0)",
+    "(uvag_2030 > 0)",
+    "(ppri_2030 > 0)",
+    "(deflator > 0)",
+    "(ratio_uvag > 0)",
+    "(ratio_ppri > 0)"
+   ],
+   "units": [
+    {
+     "item": "deflator",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "capri_price_ratios_2030.csv's deflator: CAPRI's input price index 2030 / 2017"
+    },
+    {
+     "item": "ppri_2030",
+     "unit": "U_EuPerHd",
+     "status": "capri",
+     "basis": "DATA(MS, \"PPRI\", young animal, 2030): EUR per head, 2030 money"
+    },
+    {
+     "item": "ratio_ppri",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "PPRI 2030 / UVAG BAS / deflator"
+    },
+    {
+     "item": "ratio_uvag",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "UVAG 2030 / UVAG BAS / deflator"
+    },
+    {
+     "item": "uvag_2030",
+     "unit": "U_EuPerHd",
+     "status": "capri",
+     "basis": "DATA(MS, \"UVAG\", young animal, 2030): EUR per head, 2030 money"
+    },
+    {
+     "item": "uvag_bas",
+     "unit": "U_EuPerHd",
+     "status": "capri",
+     "basis": "DATA(MS, \"UVAG\", young animal, \"BAS\"): EUR per head, the base year's money"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_young_animal_prices_2030 (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py",
+     "tools/check/supply_point_elas_check.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_young_animal_prices.py"
     ]
    }
   },

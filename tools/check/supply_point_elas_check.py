@@ -113,14 +113,19 @@ def yani_experiment_uvag(p_elasSupp_jj: float, den_j: float, p_inflationFactor: 
 
 
 def capri_yani_price_points(year: int, ccs) -> pd.DataFrame:
-    """Per member state and young animal: CAPRI's 2030 unit value (its calibration run's dataOut, the model's
-    young-animal values at the calibration point) and the one its supply calibration's price experiment held
-    (yani_experiment_uvag), their ratio. p_inflationFactor from the same file's beef column (the young animals' rows,
-    p_hessNqSupp x UVAG / (p_elasSupp x den)). Columns: ms, x, uvag, uvag_experiment, ratio, p_inflationFactor. Member
-    states without CAPRI's files are said and left out."""
+    """Per member state and young animal: the unit value CAPRI's supply calibration's price experiment held
+    (yani_experiment_uvag), the model's at its calibration point (CAPRI's 2030 producer price PPRI since KNOWN_ISSUES
+    K267, capri_young_animal_prices_<year>.csv ppri_<year>; CAPRI's reported UVAG before), their ratio, and CAPRI's
+    reported UVAG. p_inflationFactor from the same file's beef column (the young animals' rows, p_hessNqSupp x UVAG /
+    (p_elasSupp x den)). Columns: ms, x, uvag, model_value, uvag_experiment, ratio, p_inflationFactor. Member states
+    without CAPRI's files are said and left out."""
     from huggingface_hub import hf_hub_download
     import pyarrow.dataset as pds
     sim = str(year)[2:]
+    mvf = (ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / f"17{sim}" / "trajectories"
+           / f"capri_young_animal_prices_{year}.csv")
+    mv_ = pd.read_csv(mvf, keep_default_na=False)
+    mv = {(m, p): float(x) for m, p, x in zip(mv_.ms, mv_["product"], mv_[f"ppri_{year}"])}
     out = []
     for cc in ccs:
         try:
@@ -153,11 +158,13 @@ def capri_yani_price_points(year: int, ccs) -> pd.DataFrame:
                 continue
             pinf = float(np.median(infl))
             for g in den:
-                if (ms, g, g) in e.index and (ms, g, g) in h.index and float(h[(ms, g, g)]) and ("UVAG", g) in v.index:
+                m2 = "TU" if ms == "TUR" else ms[:2]
+                if (ms, g, g) in e.index and (ms, g, g) in h.index and float(h[(ms, g, g)]) and (m2, g) in mv:
                     ux = yani_experiment_uvag(float(e[(ms, g, g)]), den[g], pinf, float(h[(ms, g, g)]))
-                    out.append(dict(ms=ms, x=g, uvag=float(v[("UVAG", g)]), uvag_experiment=ux,
-                                    ratio=ux / float(v[("UVAG", g)]), p_inflationFactor=pinf))
-    return pd.DataFrame(out, columns=["ms", "x", "uvag", "uvag_experiment", "ratio", "p_inflationFactor"])
+                    out.append(dict(ms=ms, x=g, uvag=float(v.get(("UVAG", g), np.nan)), model_value=mv[(m2, g)],
+                                    uvag_experiment=ux, ratio=ux / mv[(m2, g)], p_inflationFactor=pinf))
+    return pd.DataFrame(out, columns=["ms", "x", "uvag", "model_value", "uvag_experiment", "ratio",
+                                      "p_inflationFactor"])
 
 
 def model_elas(year: int, ms_list, feed_bulks: str = "") -> pd.DataFrame:
@@ -263,9 +270,10 @@ def main() -> None:
         print(f"own-price pairs outside the tolerance ({len(out_)}; each to be explained in KNOWN_ISSUES):")
         for r_ in out_.itertuples():
             print(f"  {r_.ms} {r_.x}: CAPRI {r_.capri:.3f}, model {r_.model:.3f}, ratio {r_.ratio:.3f}")
-    # the young animals: CAPRI's experiment held other unit values than its 2030 ones, which the model's calibration
-    # point holds (K266); the model's elasticity at CAPRI's experiment's unit value is the model's x their ratio (the
-    # supply models' response is linear in the price change; the denominators are the base quantities)
+    # the young animals: the unit value CAPRI's experiment held against the model's at its calibration point (K266,
+    # K267: CAPRI's reported UVAG until 8 December 2026, its producer price PPRI since); the model's elasticity at the
+    # experiment's unit value is the model's x their ratio (the supply models' response is linear in the price change;
+    # the denominators are the base quantities)
     yp = capri_yani_price_points(a.year, sorted({m[:2] for m in own[own.x.isin(list(YANI_INPUT))].ms}))
     if len(yp):
         y_ = own.merge(yp.rename(columns={"ratio": "uv_ratio"}), on=["ms", "x"], how="inner")
@@ -273,7 +281,8 @@ def main() -> None:
         print(f"\nthe young animals at the unit value of CAPRI's price experiment (p_hessNqSupp and p_elasSupp; "
               f"p_inflationFactor {yp.p_inflationFactor.min():.4f}-{yp.p_inflationFactor.max():.4f}):")
         for r_ in y_.itertuples():
-            print(f"  {r_.ms} {r_.x}: CAPRI's 2030 UVAG {r_.uvag:.1f}, the experiment's {r_.uvag_experiment:.1f} "
+            print(f"  {r_.ms} {r_.x}: CAPRI's 2030 UVAG {r_.uvag:.1f}, the model's value {r_.model_value:.1f} (PPRI), "
+                  f"the experiment's {r_.uvag_experiment:.1f} "
                   f"(x {r_.uv_ratio:.4f}); elasticity CAPRI {r_.capri:.3f}, model {r_.model:.3f}, model at the "
                   f"experiment's unit value {r_.model * r_.uv_ratio:.3f} (ratio {r_.ratio_at_point:.4f})")
         ok = ((y_.ratio_at_point - 1).abs() < TOL)

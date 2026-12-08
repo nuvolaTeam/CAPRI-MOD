@@ -9,11 +9,12 @@ The data sourcing registry's log of checks, fixes and decisions (201 entries, mo
 [KNOWN_ISSUES_REGISTRY_LOG.md](dev/KNOWN_ISSUES_REGISTRY_LOG.md), verbatim, with the triage of its open entries against
 the code: they became K92-K96, joined K73, K80, K91, or were closed or historical.
 
-## Open (20)
+## Open (21)
 
 | # | Issue | Status |
 |---|---|---|
-| [K266](#k266) | Supply point elasticities outside the agreed 1% of CAPRI's after K265 (Portugal, Austria, Malta): the crops' gaps came from the experiment's form (DEP-65), the young cattle's from CAPRI's experiment held at other young-animal unit values than its 2030 ones; on the same terms 74 of 77 own-price pairs within 1%, the 3 others the lambs (model 2-7% above CAPRI's PMP terms) | narrowed (8 December 2026): the crops and the young cattle explained; the lambs open |
+| [K267](#k267) | The supply models' young animals at CAPRI's reported 2030 unit value (UVAG, its accounts' EAAG / GROF), where CAPRI's supply models value them at its producer price PPRI (the supply balance's dual; Austria's young cows 1418 against 1206 EUR per head, Portugal's 2204 against 2703): the market's young-animal price changes reached them by x % of the wrong value (Austria x 0.85, Portugal x 1.23); the lambs without a 2030 factor (their base year's value) | fixed on fixes-dec8 (8 December 2026): the supply at PPRI, the accounts at UVAG (capri_young_animal_prices_2030.csv); PT, AT, MT and the six-unit Green Deal pair measured locally, the full-EU run in the next cloud job |
+| [K266](#k266) | Supply point elasticities outside the agreed 1% of CAPRI's after K265 (Portugal, Austria, Malta): the crops' gaps came from the experiment's form (DEP-65), the young animals' from their value in the supply models (K267) | narrowed (8 December 2026): the crops explained, the young animals fixed by K267 |
 | [K265](#k265) | The supply models' cereals, pulses and potatoes responded more to their own price than CAPRI's do with the same PMP terms (CAPRI's 2030 p_elasSupp, 35 member states: 71% of 301 arable pairs above +5%; Austria 1.02 at the median, Portugal 1.34, Malta 1.98): the margins valued the whole production where CAPRI's LINEAR_ values SUPBAL_'s net put, production x (1 - p_onFarmShare) | fixed on fixes-dec8 (8 December 2026): Portugal, Austria, Malta 90.9% within 5% (75%), 100% within 25% (92%); the full-EU Green Deal run in the next cloud job |
 | [K253](#k253) | Files of the base year's folder built from CAPRI's 2030 run: 66 of 77 traced hold its numbers (the market's terms at CAPRI's 2030 calibration point, the mitigation options' and the N cascade's terms, NH3 factors, N deposition, histosols), not named with the year | the base year's counterparts built for every file of the classification, 5 December 2026 (fert_side_effects.csv of no year after K261; five files of DEP-8 found and declared): the options, the N cascade, the leaching, the histosols and the market's LUC by year (CAPREG's 2017 data where the input is data, the 2030 calibration's terms where CAPRI's base-year calibration is in no file in hand, choice (b) by analogy; DEP-30's rule for costsaving0; the market LUC with K252's one-year step); earlier the market's terms, the NH3 factors, the N deposition, the input costs |
 | [K13](#k13) | Farm-to-Fork milk price | narrowed (4 December 2026): on CAPRI star 3.0's own Green Deal step within 0.4 points (ckpt13); the gap to JRC121368 is another CAPRI version's |
@@ -8402,6 +8403,39 @@ d_p), a push towards T2 of D_cal too much per unit of the mix column.
   0.834 / 0.922 / 0.974). The Green Deal against CAPRI's step (compare_capri_gd.py): the EU activities' mean gap 0.59
   -> 0.46 points, the EU area gap 1.93% -> 1.40%; 36 outer iterations (ckpt16 32).
 
+<a id="k267"></a>
+### K267: the supply models' young animals at CAPRI's accounts' unit value, not its producer price (found 8 December 2026)
+
+- **Found** taking K266's young-animal gaps apart. CAPRI's supply models value a young animal at DATA(MS, "UVAG",
+  OMYANI, "Y") (LINEAR_, supply/supply_model.gms l. 4640-4643), which the simulation year starts from the trend's
+  expected unit value (capmod/inflation_and_trend_interpolation.gms l. 54, 65: UVAGE) and moves with the market's
+  producer price, additively (arm/set_prices.gms l. 49-51: + v_prodPrice - PPri), the producer price a relative
+  margin on the market price (arm/market_model.gms PPri_, l. 3046-3058). In CAPRI's 2030 Green Deal reference that
+  value is PPRI, equal to the supply balance's dual PSHW and to UvagE for every young animal and member state (PSHW
+  within 1.2e-5; UvagE within 0.33%, the lambs). Its reported UVAG is another item, the accounts' unit value (EAAG /
+  GROF): Austria's young cows PPRI 1418.04, UVAG 1206.31 EUR per head; Portugal's 2204.47 and 2702.69; Slovakia's
+  3147.5 and 5959.8.
+- **The model** took CAPRI's reported UVAG (capri_price_ratios_2030.csv, the factor to 2030 of the young-animal values,
+  capri_mod/projection/prices.py apply_capri_prices) for the supply models too, and the lambs had no factor (YLAM was
+  not in that file, so the base year's value at 2030). A market price change of x % moved the supply models' young
+  animals by x % of UVAG instead of PPRI: Austria's young cows x 0.85, Portugal's x 1.23, the lambs by the base year's
+  value. The response per euro was CAPRI's (the members' PMP terms, K266: the elasticities at CAPRI's unit values equal
+  to 1e-4).
+- **Fix (8 December 2026, fixes-dec8):** tools/build/build_young_animal_prices_2030.py writes
+  trajectories/capri_young_animal_prices_2030.csv from the raw set's reference dataOut (kept extract
+  sources/raw/capri/results/res_2_1730greendeal_refdefaulta/young_animal_prices.parquet): per member state and young
+  animal the base year's UVAG, the 2030 UVAG and PPRI, ratio_ppri = PPRI / UVAG BAS / deflator (the supply models'
+  factor, young_animal_value_factor) and ratio_uvag (the accounts': the young animals sold and bought in TOOU and TOIN,
+  CAPRI's accounts at UVAG; equal to capri_price_ratios' real_ratio, checked by the builder). YOUNG_PRODUCTS gains the
+  lambs. Tests: capri_mod/tests/test_young_animal_prices.py; supply_point_elas_check.py compares the experiment's unit
+  value with the model's (PPRI).
+- **Not changed:** Turkey's young-animal values per head in the model's tables differ from the reference's base year
+  UVAG (piglets 25.4 against 40.6, young cows 1314 against 1770): the factor is taken on the reference's, so Turkey's
+  supply models hold PPRI x their table's value / the reference's (open, outside the EU; the tables' source to be
+  traced).
+- **Measured:** see below (PT, AT, MT elasticities; the six-unit Green Deal pair).
+- **Status:** fixed on fixes-dec8; the full-EU Green Deal run in the next cloud job.
+
 <a id="k266"></a>
 ### K266: supply point elasticities outside the agreed tolerance after K265 (found 8 December 2026)
 
@@ -8444,7 +8478,8 @@ pairs within 1% (79.2%); outside it:
   1.427 / 1.485, MT 1.596 / 1.565, PT 1.963 / 1.645; YHEI AT 1.372 / 1.394, MT 1.578 / 1.478, PT 1.624 / 1.461; YLAM
   within 5% on values of 0.03-0.14. Both signs by member state; the base balances equal CAPRI's (Austria's young cows
   -18.92 thousand head net, 187.12 used).
-- **The young cattle (8 December 2026): CAPRI's experiment at other unit values.** Taken apart on Austria (scratchpad
+- **The young cattle (8 December 2026, 17:40): CAPRI's experiment at other unit values** (read on: the cause is the
+  model's, K267). Taken apart on Austria (scratchpad
   k266 decomp_yani.py, show_yani.py: the model's herds, cattle split columns and young-animal balances per region; the
   model's elasticities reproduced to the third digit): the model's young cattle respond as CAPRI's PMP terms imply at
   CAPRI's 2030 unit values (yani_pmp_only.py: the members' terms of pmp_capri_2030_cattle_members.csv, no constraint, dx
@@ -8460,16 +8495,21 @@ pairs within 1% (79.2%); outside it:
   -0.528, CAPRI -0.528). The model's calibration point holds CAPRI's 2030 UVAG, the values CAPRI's Green Deal reference
   run reports (res_2_1730greendeal_ref: AT YCOW 1206.31) and its supply models start from (arm/set_prices.gms l. 49-51:
   UVAG moves with the market's young-animal price from there); where CAPRI's calibration took its 1418.0 from is not
-  traced. So not a difference of the supply models: the elasticity of a linear supply is measured at another price.
-  supply_point_elas_check.py prints both unit values and the model's elasticity at the experiment's one
+  traced. supply_point_elas_check.py prints both unit values and the model's elasticity at the experiment's one
   (capri_yani_price_points; test_yani_price_point.py); with it 74 of 77 own-price pairs of PT, AT, MT within 1%.
-- **Left: the lambs** (YLAM, 3 pairs). At the experiment's unit value (x 0.9822 AT, 1.0135 PT, 0.9732 MT): model /
-  CAPRI 1.031, 1.064, 0.940. CAPRI's own experiment is what its PMP terms imply (the PMP-only response x the ratio: AT
-  0.0743 against 0.0735, PT 0.1296 against 0.1296); the model's is above it (AT 0.0771 against 0.0756, PT 0.1361
-  against 0.1278 at the 2030 unit value): a gap of the model's sheep and goats, Portugal's lamb experiment taken apart
-  next (scratchpad k266 pt_lambs.pkl).
-- **Status:** narrowed: the crops explained (DEP-65), the young cattle explained (CAPRI's experiment's unit values); the
-  lambs open.
+- **The cause (8 December 2026, 18:20): the model's young-animal value, K267.** The experiment's unit value is CAPRI's
+  expected unit value UvagE, the value its supply models hold: in the 2030 Green Deal reference PPRI = PSHW (SUPBAL_'s
+  dual) = UvagE, 1418.04 for Austria's young cows, while the reported UVAG (1206.31) is the accounts' (EAAG / GROF). So
+  the model's supply models valued the young animals at the wrong item of CAPRI's, and the market's young-animal price
+  changes reached them by x % of it (CAPRI: x % of PPRI, arm/set_prices.gms l. 49-51). Corrected by K267; the "not
+  traced" above is answered (inflation_and_trend_interpolation.gms l. 54, 65).
+- **The lambs** (YLAM, 3 pairs): the model's lambs carried no 2030 factor (YLAM was not in the price ratios), so their
+  base year's value at 2030 (Austria 9.01 EUR per head against CAPRI's 8.58 in 2017 money); at the model's own value
+  the lambs' elasticity is CAPRI's (AT 0.0771 x 8.587 / 9.010 = 0.0735, CAPRI 0.0735). (A first reading here, the
+  model's sheep above CAPRI's PMP terms, took the fattening sheep's term per CAPRI head as g / x without the level
+  ratio, build_animal_pmp_capri_2030.py g = h X / (r f): withdrawn.) Fixed by K267.
+- **Status:** narrowed: the crops explained (DEP-65, a measurement choice); the young animals fixed by K267 (PT, AT, MT
+  measured after: K267).
 
 <a id="k265"></a>
 ### K265: the arable crops respond more to their own price than CAPRI's supply models (found 6 December 2026)

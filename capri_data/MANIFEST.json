@@ -7129,6 +7129,22 @@
     "builder": "build_ration_trajectory_2030"
    }
   },
+  "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_young_animal_prices_2030.csv": {
+   "description": "CAPRI's 2030 young-animal prices per member state (KNOWN_ISSUES K267; tools/build/build_young_animal_prices_2030.py), from its 2030 Green Deal reference (res_2_1730greendeal_refdefaulta dataOut, national rows): the base year's unit value UVAG at \"BAS\" (the model's young-animal value per head), the reported 2030 UVAG (the accounts' unit value) and the 2030 producer price PPRI (the market's producer price, equal to the supply balance's dual PSHW: the value CAPRI's supply models hold, LINEAR_ at DATA(MS, \"UVAG\", OMYANI, \"Y\") moved by PPri, arm/set_prices.gms l. 49-51). ratio_ppri = PPRI 2030 / UVAG BAS / deflator, the supply models' factor to 2030; ratio_uvag = UVAG 2030 / UVAG BAS / deflator, the income accounts' (equal to capri_price_ratios_2030.csv's real_ratio); deflator the member state's of capri_price_ratios_2030.csv (capri_mod/projection/prices.py apply_capri_prices). ms: the two letters of capri_price_ratios_2030.csv (TU Turkey's).",
+   "kind": "reference",
+   "vintage": "2030 reference",
+   "domain": "trajectories",
+   "status": "live",
+   "vintage_exception": "CAPRI's 2030 Green Deal reference: the young animals' base year unit value, 2030 unit value and 2030 producer price per member state",
+   "rows": 245,
+   "columns": 8,
+   "units": "U_EuPerHd, U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_young_animal_prices_2030 (not in the trace yet)"
+   },
+   "catalogue_note": "tools/build/build_young_animal_prices_2030.py: KNOWN_ISSUES K267 (not re-checked)"
+  },
   "capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_fodder_2030.csv": {
    "description": "The fodder fed per ha of the fodder crops, 2030 over 2017, the 2030 side from the ported feed chain's start (the start's feed use of the fodder bulks, adjust.gms l. 72-73; capri_mod/feed/chain.py on CAPREG's base year and CAPRI's trends), the 2017 side CAPREG's (tools/build/build_ration_trajectory_2030.py --source chain)",
    "kind": "reference",
@@ -15127,6 +15143,22 @@
     "builder": "build_plant_protection_cost:"
    },
    "catalogue_note": "extract of CAPRI's raw file written and read back by its builder (not re-checked)"
+  },
+  "capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/young_animal_prices.parquet": {
+   "description": "CAPRI's 2030 Green Deal reference's young-animal prices, national rows (region <MS>000000 and TUR) of dataOut(region, \"\", UVAG | PPRI | PSHW | UvagE, xxOmYani, BAS | 2030) (the raw set nuvolaTeam/capri-mod-raw, capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut), written and read back by tools/build/build_young_animal_prices_2030.py (capri_young_animal_prices_2030.csv; KNOWN_ISSUES K267)",
+   "kind": "reference",
+   "vintage": "2030",
+   "domain": "trajectories",
+   "status": "source",
+   "vintage_exception": "CAPRI's 2030 Green Deal reference res_2_1730greendeal_refdefaulta: the young animals' prices at \"BAS\" and 2030",
+   "rows": 1225,
+   "columns": 5,
+   "units": "U_EuPerHd",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_young_animal_prices_2030 (not in the trace yet)"
+   },
+   "catalogue_note": "extract of CAPRI's reference dataOut(MS, UVAG | PPRI | PSHW | UvagE, xxOmYani, BAS | 2030) (the raw set) written and read back by tools/build/build_young_animal_prices_2030.py, kept so its output can be rebuilt without the raw set (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },
   "capri_data/sources/raw/capri/results/sim_ini_21730/carbon_balance_simini.parquet": {
    "description": "sim_ini_21730's symbols the carbon balance reads (the reference export, labels upper case): CAPRI's code tables after reports/def_cbalance.gms (p_shareCPFA1, p_shareAmmAcids, p_carbonContAA, p_sharFAEE, p_shareFattyAcids, p_carbonContFA, p_youngAnimWeight), the century model's p_cSeqSlope, p_dSOC, p_cInput, IPCC 2006 table 11.2 (ipcc11_2), p_NemiDAT's N TypeShare and Runoff (region, activity, item, system) and DATA at Y (region, col, row: DRMA, ENNE and the crops' LEVL, STRA and main outputs); written and read back by tools/build/build_carbon_balance.py",
