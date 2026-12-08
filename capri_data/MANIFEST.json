@@ -9312,7 +9312,8 @@
     "capri_mod/data/definitions.py",
     "capri_mod/environmental/carbon_report.py",
     "capri_mod/io_results.py",
-    "capri_mod/policy/premium_response.py"
+    "capri_mod/policy/premium_response.py",
+    "capri_mod/projection/captrd_import.py"
    ],
    "origin": {
     "nature": "declared"
@@ -15485,6 +15486,22 @@
     "builder": "build_sugar_processing:year_2017"
    },
    "catalogue_note": "extract of CAPRI's raw file written and read back by tools/build/build_sugar_processing.py, kept so its input can be rebuilt without the raw file (docs/EXTERNAL_SOURCES.md) (not re-checked)"
+  },
+  "capri_data/sources/raw/capri/results/simini/sim_ini_21730/animal_days.parquet": {
+   "description": "CAPRI's production days of its animal activities at the base year and at the 2030 simulation start, sim_ini_21730's DATA(region, MAACT, \"DAYS\", BAS | Y) (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/DATA), CAPRI's regions of the model's countries; written by tools/build/build_animal_days.py, read by the trajectory builders with --herd-days (the herd LEVL x DAYS / 365; KNOWN_ISSUES K271)",
+   "kind": "reference",
+   "vintage": "2017 and 2030",
+   "domain": "projection",
+   "status": "source",
+   "vintage_exception": "CAPRI's animal activities' days at the base year and the 2030 simulation start",
+   "rows": 9628,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_animal_days (not in the trace yet)"
+   },
+   "catalogue_note": "extract of CAPRI's sim_ini_21730 DATA (the raw set) written by tools/build/build_animal_days.py, read by the trajectory builders (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },
   "capri_data/sources/raw/capri/results/simini/sim_ini_21730/captrd_estimation_params.parquet": {
    "description": "CAPRI's p_carcassShare, p_startWgt and p_NCNC_CONT as in sim_ini_21730 (the raw dataset nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/), the records tools/build/build_captrd_estimation_params.py uses, kept so it rebuilds without the raw files; d1 only for p_NCNC_CONT.",

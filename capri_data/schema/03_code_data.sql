@@ -1143,6 +1143,7 @@ INSERT INTO code_data VALUES
   ('capri_mod/policy/rd.py', 'SE_EXPERT_RATE', 300.0, 1, '61', 'SE_EXPERT_RATE = 300.0        # EUR per ha of Sweden''s expert measures'),
   ('capri_mod/policy/rd.py', 'rd_declarations', 2007.0, 1, '546', 'if not 2007 <= y <= year:'),
   ('capri_mod/policy/rd.py', 'rd_declarations', 2014.0, 1, '541', 'if int(yy) < 2014 and float(v):'),
+  ('capri_mod/projection/captrd_import.py', 'DATA_HERD', 365.0, 1, '147', 'h += lv * d / 365.0'),
   ('capri_mod/projection/equations/breeding.py', 'p_animReqCopy_ENNE_nonlact', 1.1, 1, '47', 'return NEM * (1.1 + NEA_share)'),
   ('capri_mod/projection/equations/breeding.py', 'p_animReqCopy_NEA_share', 0.17, 1, '24', 'return 0.17 * (365.0 - HD) * (1.0 - Et / 100.0) / 365.0'),
   ('capri_mod/projection/equations/breeding.py', 'p_animReqCopy_NEA_share', 365.0, 2, '24,24', 'return 0.17 * (365.0 - HD) * (1.0 - Et / 100.0) / 365.0'),

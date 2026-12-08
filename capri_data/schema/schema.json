@@ -50511,7 +50511,8 @@
      "capri_mod/data/definitions.py",
      "capri_mod/environmental/carbon_report.py",
      "capri_mod/io_results.py",
-     "capri_mod/policy/premium_response.py"
+     "capri_mod/policy/premium_response.py",
+     "capri_mod/projection/captrd_import.py"
     ],
     "builders": [
      "build_ad_option",
@@ -62917,6 +62918,66 @@
      "build_manure_n2o",
      "build_n_cascade"
     ],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "src_animal_days": {
+   "file": "capri_data/sources/raw/capri/results/simini/sim_ini_21730/animal_days.parquet",
+   "declared_in": "30_sources.sql",
+   "layout": [],
+   "comment": "CAPRI's production days of its animal activities at the base year and at the 2030 simulation start, sim_ini_21730's DATA(region, MAACT, \"DAYS\", BAS | Y) (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/DATA), CAPRI's regions of the model's countries; written by tools/build/build_animal_days.py, read by the trajectory builders with --herd-days (the herd LEVL x DAYS / 365; KNOWN_ISSUES K271)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "activity",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "year",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "activity",
+    "year"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "(\"year\" IN ('BAS', '2030'))",
+    "(\"value\" > 0)"
+   ],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "days per year an animal of the activity stands (CAPRI's DAYS)"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": "build_animal_days (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
     "checks": [],
     "tests": []
    }
@@ -95186,7 +95247,7 @@
   }
  ],
  "code_data": {
-  "capri/keep": 1189,
+  "capri/keep": 1190,
   "capri-data/keep": 1,
   "capri-mod/keep": 1,
   "literature/keep": 11,

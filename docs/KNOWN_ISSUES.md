@@ -13,7 +13,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 
 | # | Issue | Status |
 |---|---|---|
-| [K271](#k271) | CAPRI's 2017 results and 2030 reference hold aggregate rows BULF, HEIF (and CACR's level) that are not the sums of their split activities (Spain's ES42 bulls BULF 27.4 against BULL + BULH 138.3; Austria's AT12 heifers HEIF 14.7 against HEIL + HEIH 23.8), while CAPTRD's rows are the sums; the model's heifer and bull heads are tied to CAPRI's rows (capri_level_ratio.csv over HEIF + HEIR) where codes/model_activities.csv names the split activities summed; the two trajectories' heifer, bull and calf factors differ by more than 1% in about 140-225 regions | open (8 December 2026): to trace which quantity CAPRI's rows are (CAPREG, the reports) and which the model's heads follow |
+| [K271](#k271) | CAPRI's BULF and HEIF rows are herds in stock, not the sums of their split activities' levels (Spain's ES42 bulls 27.4 against BULL + BULH 138.3; their HERD is the members' sum, their LEVL ~0.77 and ~0.91 x HERD); the model's animals are CAPRI's stall places (K180), while the trajectories' factors were levels (the heifers' a herd-type row plus a level): level and herd growth differ by more than 1% in 50-84% of the regions for every animal whose days change | the herd factor (sum LEVL x DAYS, CAPRI's days of the simulation start) built behind the trajectory builders' --herd-days (8 December 2026, the project lead's "ok proceed"); the default after the 2030 tables that divide by the herd's growth are rebuilt on CAPRI's material outside the repository (ration factors per head, young animals, manure members, options' member tables); the CAPREG step that makes the rows herd-type not found |
 | [K268](#k268) | The purchased feed bulk FENE's 2030 price in the rations of Norway, Turkey and the United Kingdom at CAPRI's reported UVAG, where CAPRI's supply models hold its expected unit value UvagE (= the supply balance's dual): the United Kingdom 364.73 against 144.39 EUR per t, Norway 191.48 against 146.71, Turkey 204.31 against 173.06 (register DEP-14's area); every other bulk and member state the same in both | fixed on fixes-dec8 (8 December 2026): the rations at UvagE (capri_feed_bulk_prices_2030.csv); the full run in the next cloud job |
 | [K267](#k267) | The supply models' young animals at CAPRI's reported 2030 unit value (UVAG, its accounts' EAAG / GROF), where CAPRI's supply models value them at its producer price PPRI (the supply balance's dual; Austria's young cows 1418 against 1206 EUR per head, Portugal's 2204 against 2703): the market's young-animal price changes reached them by x % of the wrong value (Austria x 0.85, Portugal x 1.23); the lambs without a 2030 factor (their base year's value) | fixed on fixes-dec8 (8 December 2026): the supply at PPRI, the accounts at UVAG (capri_young_animal_prices_2030.csv); PT, AT, MT: all 77 own-price pairs within 1% (in CAPRI's form); the six-unit Green Deal pair measured locally, the full-EU run in the next cloud job |
 | [K266](#k266) | Supply point elasticities outside the agreed 1% of CAPRI's after K265 (Portugal, Austria, Malta): the crops' gaps came from the experiment's form (DEP-65), the young animals' from their value in the supply models (K267) | explained (8 December 2026): with K267 and in CAPRI's form all 77 own-price pairs of PT, AT, MT within 1%; the 35 member states in the next cloud job |
@@ -8453,6 +8453,30 @@ the heifers' factor adds a herd-type row and a level. For the project lead: one 
 CAPRI's activity levels (its supply model's variable; the members summed, as model_activities.csv and CAPTRD have them;
 the level ratio over the members' levels) or its herds in stock (the members' LEVL x DAYS; DAYS of the year from CAPRI's
 reference, for a trend year from CAPMOD's days functions).
+
+Decided (8 December 2026, 22:08, the project lead: "ok proceed" on the herd): the model's animals are CAPRI's stall
+places (K180), so their factor is CAPRI's herd growth, sum over the animal's CAPRI activities of LEVL x DAYS, target over
+base (captrd_import.DATA_HERD, trajectory_factors' days), in both trajectories, and the yield per head the yield x the
+levels over the herd (the output per stall place). The days: CAPRI fixes them at the simulation start; sim_ini_21730's
+DATA(RS, MAACT, "DAYS", "BAS") equals CAPREG's 2017 results in all 4,818 cells and its "Y" the 2030 reference's days in
+all 4,810 (to 2.3e-7), so one extract serves both trajectories (tools/build/build_animal_days.py ->
+capri_data/sources/raw/capri/results/simini/sim_ini_21730/animal_days.parquet); a year without CAPRI's simulation start
+takes them from the port of create_sim_ini_gdx.gms (INDEPENDENCE_PLAN 1.4b). Where the days change (every animal but the
+dairy and suckler cows, sows, laying hens and milk sheep, 365 days) the level and herd growth differ by more than 1% in
+50-84% of the regions (bulls 84%, heifers 82%, broilers 77%, fattening pigs 69%, fattening sheep 60%, calves 50%; at
+most 35%, the heifers' yield per head).
+
+Built, not yet the default (8 December 2026): the trajectory builders' --herd-days (build_trajectory_capri_ref.py, also
+year-general since, --sim; build_captrd_trajectory.py); without it they rebuild today's files byte for byte, with it the
+2030 reference trajectory's animal factors move (median: heifers 2.2%, fattening pigs 2.2%, fattening sheep 1.7%,
+broilers 1.4%, calves 1.0%, bulls 0.1%; yields per head bulls 3.6%, heifers 2.8%) and nothing else. The default waits
+for the 2030 tables that divide by the trajectory's herd growth, which must be rebuilt in the same step or the 2030
+totals leave CAPRI's: the ration factors per head (build_ration_trajectory_2030.py, both sources, K244), the young
+animals of 2030 (build_young_animals_2030.py), the manure members (build_livestock_manure_2030.py) and the options'
+member tables (build_supplement_effects.py, build_genetics_effects.py, build_lownfeed_effects.py,
+build_supplement_fat.py); they read CAPRI's material kept outside the repository (capri_sources: the reference exports,
+sim_ini's converted reference, CAPREG's base), not in the cloud session's reach. Then the pipeline's tasks take
+--herd-days and the six-unit Green Deal pair and the 35 member states' elasticities measure it.
 
 <a id="k270"></a>
 ### K270: the trend trajectory's per-activity medians and base (found and fixed 8 December 2026)

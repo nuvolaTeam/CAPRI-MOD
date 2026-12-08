@@ -994,6 +994,16 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   rebuilt, none since). The cost tables' bought feed construct (an EU cereal mix) cancels in the default form:
   the supply, the income and the accounts take each fed herd's solved ration at CAPRI's prices. test_capri.py's
   pesticide yield test on CAPRI's net put (broken since K265).
+- **K271: CAPRI's bull and heifer rows are herds; the trajectories' herd factor built, not yet the default (8 December
+  2026; the project lead: "where does it enter the coco?", "ok proceed"):** COCO1 sets the aggregates' levels
+  (coco1_anim.gms l. 532-588), CAPREG splits them in halves (split_acts_o.gms); in CAPREG's 2017 results and CAPRI's 2030
+  reference the BULF and HEIF rows are herd-type (their HERD the members' sum, their LEVL ~0.77 and ~0.91 x HERD). The
+  model's animals are CAPRI's stall places (K180): captrd_import.DATA_HERD and trajectory_factors' days give each
+  model animal its herd's factor (sum LEVL x DAYS of its CAPRI activities) and its yield per head (yield x levels over
+  herd), with CAPRI's days at the simulation start (tools/build/build_animal_days.py, kept extract animal_days.parquet:
+  sim_ini_21730's DAYS at BAS = CAPREG's, at Y = the 2030 reference's). Behind the trajectory builders' --herd-days
+  until the 2030 tables that divide by the herd's growth are rebuilt with it (they read CAPRI's material outside the
+  repository); build_trajectory_capri_ref.py takes the year (--sim).
 - **K270: the trend trajectory captrd_2030 rebuilt from CAPTRD's results per region, on CAPRI's 2017 base (8 December
   2026; the project lead: "ok proceed", "they have to agree"):** tools/build/build_captrd_trajectory.py reads p_result
   from the raw set (kept extract captrd_series_levl_yild.parquet) and builds the factors with the function of CAPRI's

@@ -25,7 +25,10 @@ The factors are those of CAPRI's 2030 reference (tools/build/build_trajectory_ca
 where the base value is > 0, as it is; the model's composites (the dairy cows' milk, the heifers HEIF + HEIR, the
 calves, sheep and goats); a target level the series does not list is 0; the land types from CAPRI's land aggregates,
 ARAC and FRUN the sums of their crops (CAPRI's rule, envind/calc_lulucf_carbon.gms l. 65-68; captrd_import.
-DATA_landUseAgg_LEVL). The model's activity and region keys are added by build_trajectory_model_keys.add_model_keys.
+DATA_landUseAgg_LEVL); with --herd-days the model's animals (CAPRI's stall places, K180) by their herd, sum LEVL x
+DAYS of their CAPRI activities, with CAPRI's days at the base and at the year's simulation start (build_animal_days.py;
+K271; not yet the default, as build_trajectory_capri_ref.py). The model's activity and region keys are added by
+build_trajectory_model_keys.add_model_keys.
 
 Until 8 December 2026 the regional factors were kept only where the base value was at least 1 and the ratio within
 projection.captrd_factor_bounds [0.2, 5], without the composites and the land types, the per-activity median of the
@@ -33,7 +36,7 @@ EU's regions elsewhere (KNOWN_ISSUES K270: 4,003 cells with a level at 2030 on t
 source was capri_sources/reference/captrd_results/1770/series.csv.gz (tools/build/build_captrd_results_reference.py, the
 same p_result).
 
-    python tools/build/build_captrd_trajectory.py [--download] [--year 2030]
+    python tools/build/build_captrd_trajectory.py [--download] [--year 2030] [--herd-days]
 """
 from __future__ import annotations
 
@@ -89,6 +92,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--download", action="store_true", help="extract the series from the raw set (needs its token)")
     ap.add_argument("--year", type=int, default=2030)
+    ap.add_argument("--herd-days", action="store_true",
+                    help="the model's animals by their herd, CAPRI's LEVL x DAYS (KNOWN_ISSUES K271), as "
+                         "build_trajectory_capri_ref.py --herd-days")
     a = ap.parse_args()
     if a.download:
         KEEP.parent.mkdir(parents=True, exist_ok=True)
@@ -99,10 +105,22 @@ def main():
     t = read_source(KEEP, keep_default_na=False)
     from capri_mod.projection.captrd_import import extract_trajectory_rows
     import build_trajectory_model_keys as K
+    # CAPRI's animal days at the base year and at the year's simulation start (build_animal_days.py): the model's animals'
+    # herd factors (KNOWN_ISSUES K271); a year without CAPRI's simulation start has none until the port of
+    # create_sim_ini_gdx.gms gives them (INDEPENDENCE_PLAN step 1.4b)
+    from build_animal_days import keep_path as days_path
+    days = None
+    if a.herd_days:
+        if not days_path(a.year).exists():
+            raise SystemExit(f"no animal days for {a.year} ({days_path(a.year).relative_to(ROOT)}): CAPRI's simulation start "
+                             "of the year, or the port of create_sim_ini_gdx.gms")
+        dt = read_source(days_path(a.year), keep_default_na=False)
+        days = {(r_, a_, YEARS[0] if y_ == "BAS" else str(y_)): float(x_)
+                for r_, a_, y_, x_ in zip(dt.region, dt.activity, dt.year, dt.value)}
     traj = extract_trajectory_rows(
         zip(t.capri_region, t.activity, t["item"], t.year.astype(str), t.value), int(YEARS[0]), a.year,
         vintage="CAPTRD results_1770 (base 2017), the project lead's CAPRI installation",
-        region_filter=SUPPLY_PREFIXES, fallback_units=FALLBACK_UNITS)
+        region_filter=SUPPLY_PREFIXES, fallback_units=FALLBACK_UNITS, days=days)
     traj["_provenance"]["extracted_from"] = (f"{KEEP.relative_to(ROOT)} (results_1770.gdx p_result, series; the raw "
                                              f"set {RAW}; tools/build/build_captrd_trajectory.py)")
     added = K.add_model_keys(traj)

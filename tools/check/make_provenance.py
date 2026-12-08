@@ -93,6 +93,8 @@ UNTRACED = {
     # CAPRI's 2030 feed bulk prices as its supply models hold them (UvagE), its kept extract (K268)
     "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_feed_bulk_prices_2030.csv": ("build_feed_bulk_prices_2030", "CAPRI"),
     "capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/feed_bulk_prices.parquet": ("build_feed_bulk_prices_2030", "CAPRI"),
+    # CAPRI's animal days at the base and the 2030 simulation start, the trajectories' herd factors (K271)
+    "capri_data/sources/raw/capri/results/simini/sim_ini_21730/animal_days.parquet": ("build_animal_days", "CAPRI"),
     # CAPRI's CAPTRD series (results_1770 p_result, LEVL and YILD), the trend trajectory's kept extract (K270)
     "capri_data/sources/raw/capri/results/baseline/results_1770/captrd_series_levl_yild.parquet": ("build_captrd_trajectory", "CAPRI"),
     # CAPRI's 2030 young-animal prices for the supply models (PPRI) and the accounts (UVAG), its kept extract (K267)

@@ -19,14 +19,22 @@ reference does not list is 0 (since 4 November 2026; until then the rules of cap
 regional level factors only where the 2017 level is >= 1.0; KNOWN_ISSUES K116). Model activity and region keys are
 added by tools/build/build_trajectory_model_keys.py.
 
-    python tools/build/build_trajectory_capri_ref.py [--ref CSV] [--dump-dir DIR]
+With --herd-days the model's animals (CAPRI's stall places, K180) take their herd's factor, sum LEVL x DAYS of their
+CAPRI activities, with CAPRI's days at its simulation start (tools/build/build_animal_days.py; KNOWN_ISSUES K271, the
+project lead's "ok proceed" of 8 December 2026), and their yield per head the yield x levels over the herd; not yet the
+default: the 2030 tables that divide by the herd's growth (the ration factors per head, K244, the young animals, the
+manure members, the options' member tables) are rebuilt with it on CAPRI's material outside the repository. Without it,
+the levels' factors (the heifers' a herd-type row plus a level). The year is a parameter (--sim, 2030 by default; the
+reference run res_2_17<yy>greendeal_refdefaulta, its kept extract and its simulation start's days).
+
+    python tools/build/build_trajectory_capri_ref.py [--sim 2030] [--ref ZIP] [--dump-dir DIR] [--herd-days]
 """
 from __future__ import annotations
 import argparse, re, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
 from _grep import grep  # noqa: E402  (grep -E in Python: any system)
-from paths import SOURCES, BASELINE_REF  # noqa: E402  (CAPRI's material outside the repository)
+from paths import SOURCES, EXPORTS  # noqa: E402  (CAPRI's material outside the repository)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
 
@@ -37,9 +45,23 @@ def _read_csv(*a, **k):
     return pd.read_csv(*a, **k)
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "capri_data" / "scenarios" / "capri_ref_2030"
-REF = BASELINE_REF
-KEEP = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta" / "capri_ref_levl_yild_2030_2017.parquet"
+#: the simulation year (--sim): its reference run res_2_17<yy>greendeal_refdefaulta, its trajectory capri_ref_<sim>
+#: (the year a parameter since 8 December 2026, INDEPENDENCE_ROADMAP: a builder touched keeps the year as a parameter)
+SIM = 2030
+
+
+def out_dir(sim: int) -> Path:
+    return ROOT / "capri_data" / "scenarios" / f"capri_ref_{sim}"
+
+
+def keep_path(sim: int) -> Path:
+    return (ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / f"res_2_17{str(sim)[2:]}greendeal_refdefaulta"
+            / f"capri_ref_levl_yild_{sim}_2017.parquet")
+
+
+def ref_path(sim: int) -> Path:
+    """CAPRI's reference run of the year as exported (tools/lib/paths.BASELINE_REF for 2030)."""
+    return EXPORTS / f"res_2_17{str(sim)[2:]}greendeal_refdefaulta.zip"
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from _model_regions import FALLBACK_UNITS, UNITS  # noqa: E402  (capri_data/codes/regional_units.csv)
 #: the first two letters of the model's regional units (CAPRI's codes: BL, IR, EL, NO ...): the countries whose 2030
@@ -47,14 +69,14 @@ from _model_regions import FALLBACK_UNITS, UNITS  # noqa: E402  (capri_data/code
 SUPPLY_PREFIXES = frozenset(u[:2] for u in UNITS)
 
 
-def extract(ref: Path, dump_dir: Path) -> list:
+def extract(ref: Path, dump_dir: Path, sim: int = SIM) -> list:
     rows = []
-    p30 = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.''\.'([A-Z0-9]+)'\.'(LEVL|YILD)'\.'2030'\s+([-\d.Ee+]+)")
-    txt = grep(r"^'[A-Z]{2}[0-9A-Z]{6}'\.''\.'[A-Z0-9]+'\.'(LEVL|YILD)'\.'2030'", str(ref))
+    p30 = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.''\.'([A-Z0-9]+)'\.'(LEVL|YILD)'\.'" + str(sim) + r"'\s+([-\d.Ee+]+)")
+    txt = grep(r"^'[A-Z]{2}[0-9A-Z]{6}'\.''\.'[A-Z0-9]+'\.'(LEVL|YILD)'\.'" + str(sim) + "'", str(ref))
     for line in txt.splitlines():
         m = p30.match(line)
         if m and m.group(1)[:2] in SUPPLY_PREFIXES:
-            rows.append((m.group(1), m.group(2), m.group(3), "2030", float(m.group(4))))
+            rows.append((m.group(1), m.group(2), m.group(3), str(sim), float(m.group(4))))
     p17 = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.'([A-Z0-9]+)'\.'(LEVL|YILD)'\.'Y'\s+([-\d.Ee+]+)")
     for f in sorted(dump_dir.glob("res_17*.txt")):
         for line in open(f, errors="ignore"):
@@ -66,43 +88,62 @@ def extract(ref: Path, dump_dir: Path) -> list:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ref", type=Path, default=REF)
+    ap.add_argument("--sim", type=int, default=SIM, help="the simulation year (its reference run and trajectory)")
+    ap.add_argument("--ref", type=Path, default=None, help="CAPRI's reference run as exported (default: the year's)")
     ap.add_argument("--dump-dir", type=Path, default=SOURCES / "capreg")
+    ap.add_argument("--herd-days", action="store_true",
+                    help="the model's animals by their herd, CAPRI's LEVL x DAYS (KNOWN_ISSUES K271): only together with "
+                         "the rebuild of the 2030 tables that divide by the herd's growth (K271's list)")
     a = ap.parse_args()
     import pandas as pd
-    if a.ref.exists() and a.dump_dir.exists():
-        rows = extract(a.ref, a.dump_dir)
-        sys.path.insert(0, str(ROOT))
+    sim, keep_f = a.sim, keep_path(a.sim)
+    ref = a.ref or ref_path(sim)
+    sys.path.insert(0, str(ROOT))
+    if ref.exists() and a.dump_dir.exists():
+        rows = extract(ref, a.dump_dir, sim)
         # the model's activities, CAPRI's names for them and their parts, the land aggregates
         from capri_mod.projection.captrd_import import trajectory_activities
         keep = trajectory_activities()
         rows = [r_ for r_ in rows if r_[1] in keep]
-        KEEP.parent.mkdir(parents=True, exist_ok=True)
-        write_source(pd.DataFrame(rows, columns=["capri_region", "activity", "item", "year", "value"]), KEEP, index=False)
-        print(f"extracted {len(rows)} rows -> {KEEP.relative_to(ROOT)}")
-    t = read_source(KEEP)
+        keep_f.parent.mkdir(parents=True, exist_ok=True)
+        write_source(pd.DataFrame(rows, columns=["capri_region", "activity", "item", "year", "value"]), keep_f, index=False)
+        print(f"extracted {len(rows)} rows -> {keep_f.relative_to(ROOT)}")
+    t = read_source(keep_f)
     v = {(r.capri_region, r.activity, r.item, str(r.year)): float(r.value) for r in t.itertuples()}
-    # the factors (the model's composites, CAPRI's zeros, the land types): capri_mod/projection/captrd_import.py
-    # trajectory_factors, shared with CAPRI's trend results (tools/build/build_captrd_trajectory.py) since 8 December 2026
-    sys.path.insert(0, str(ROOT))
+    # CAPRI's animal days at the base year and the year (its simulation start; build_animal_days.py): the model's
+    # animals' herd factors (KNOWN_ISSUES K271)
+    from build_animal_days import keep_path as days_path
+    days = None
+    if a.herd_days:
+        dt = read_source(days_path(sim), keep_default_na=False)
+        days = {(r_, a_, "2017" if y_ == "BAS" else str(y_)): float(x_)
+                for r_, a_, y_, x_ in zip(dt.region, dt.activity, dt.year, dt.value)}
+    # the factors (the model's composites, CAPRI's zeros, the land types, the animals' herds): capri_mod/projection/
+    # captrd_import.py trajectory_factors, shared with CAPRI's trend results (tools/build/build_captrd_trajectory.py)
     from capri_mod.projection.captrd_import import trajectory_factors
-    growth, regional = trajectory_factors(v, "2017", "2030", FALLBACK_UNITS)
-    out = {"name": "capri_ref_2030", "source": "CAPRI star 3.0 2030 Green Deal baseline "
-           "(res_2_1730greendeal_refdefaulta, LEVL and YILD) over CAPRI's 2017 results (res_17<MS>)",
-           "vintage": "from user CAPRI installation", "base_year": 2017, "target_years": [2030], "growth": growth,
+    growth, regional = trajectory_factors(v, "2017", str(sim), FALLBACK_UNITS, days=days)
+    yy = str(sim)[2:]
+    out = {"name": f"capri_ref_{sim}", "source": f"CAPRI star 3.0 {sim} Green Deal baseline "
+           f"(res_2_17{yy}greendeal_refdefaulta, LEVL and YILD) over CAPRI's 2017 results (res_17<MS>)"
+           + (f"; the animals' days of CAPRI's simulation start (sim_ini_217{yy})" if days is not None else ""),
+           "vintage": "from user CAPRI installation", "base_year": 2017, "target_years": [sim], "growth": growth,
            "regional": regional,
-           "_provenance": {"extracted_from": str(KEEP.relative_to(ROOT)),
-                           "datatype_read": "CAPMOD reference results 2030 against CAPRI 2017 results",
+           "_provenance": {"extracted_from": str(keep_f.relative_to(ROOT))
+                                             + (f"; {days_path(sim).relative_to(ROOT)}" if days is not None else ""),
+                           "datatype_read": f"CAPMOD reference results {sim} against CAPRI 2017 results",
                            "aggregation": "per-activity median of per-region ratios (EU fallback)",
                            "factor_band": "none", "min_cells_per_activity": 3,
-                           "regional_detail": "per-region factors where the 2017 value is > 0; a 2030 level the "
-                                              "reference does not list is 0 (GAMS stores no zero)"}}
+                           "regional_detail": f"per-region factors where the 2017 value is > 0; a {sim} level the "
+                                              "reference does not list is 0 (GAMS stores no zero)"
+                                              + ("; the model's animals by their herd, sum LEVL x DAYS of their CAPRI "
+                                                 "activities" if days is not None else "")}}
     sys.path.insert(0, str(ROOT))
     from capri_mod.projection import scenario_io
-    scenario_io.write(OUT, out)
-    print(f"wrote {OUT.relative_to(ROOT)}: {sum(len(r) for r in regional['herds'].values())} level and "
+    od = out_dir(sim)
+    scenario_io.write(od, out)
+    print(f"wrote {od.relative_to(ROOT)}: {sum(len(r) for r in regional['herds'].values())} level and "
           f"{sum(len(r) for r in regional['yields'].values())} yield factors")
-    subprocess.run([sys.executable, str(ROOT / "tools" / "build" / "build_trajectory_model_keys.py"), str(OUT)], check=True)
+    subprocess.run([sys.executable, str(ROOT / "tools" / "build" / "build_trajectory_model_keys.py"), str(od)], check=True)
 
 
 if __name__ == "__main__":

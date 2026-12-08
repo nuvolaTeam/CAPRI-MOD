@@ -2414,6 +2414,18 @@ COMMENT ON TABLE src_young_animal_prices IS 'CAPRI''s 2030 Green Deal reference'
 INSERT INTO value_units VALUES
   ('src_young_animal_prices', 'value', 'U_EuPerHd', 'capri', 'CAPRI dataOut(region, "", item, young animal, year): EUR per head');
 
+-- file: capri_data/sources/raw/capri/results/simini/sim_ini_21730/animal_days.parquet
+CREATE TABLE src_animal_days (
+    region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    year VARCHAR NOT NULL CHECK (year IN ('BAS', '2030')),
+    value DOUBLE NOT NULL CHECK (value > 0),
+    PRIMARY KEY (region, activity, year)
+);
+COMMENT ON TABLE src_animal_days IS 'CAPRI''s production days of its animal activities at the base year and at the 2030 simulation start, sim_ini_21730''s DATA(region, MAACT, "DAYS", BAS | Y) (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/DATA), CAPRI''s regions of the model''s countries; written by tools/build/build_animal_days.py, read by the trajectory builders with --herd-days (the herd LEVL x DAYS / 365; KNOWN_ISSUES K271)';
+INSERT INTO value_units VALUES
+  ('src_animal_days', 'value', NULL, 'open', 'days per year an animal of the activity stands (CAPRI''s DAYS)');
+
 -- file: capri_data/sources/raw/capri/results/sim_ini_21730/onfarm_items.parquet
 CREATE TABLE src_onfarm_items (
     ms VARCHAR NOT NULL,
