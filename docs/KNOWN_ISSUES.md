@@ -9,10 +9,11 @@ The data sourcing registry's log of checks, fixes and decisions (201 entries, mo
 [KNOWN_ISSUES_REGISTRY_LOG.md](dev/KNOWN_ISSUES_REGISTRY_LOG.md), verbatim, with the triage of its open entries against
 the code: they became K92-K96, joined K73, K80, K91, or were closed or historical.
 
-## Open (19)
+## Open (20)
 
 | # | Issue | Status |
 |---|---|---|
+| [K266](#k266) | Supply point elasticities outside the agreed 1% of CAPRI's after K265 (Portugal, Austria, Malta: 16 of 77 own-price pairs): maize -3% to -5% (AT, PT), barley -1% to -4% (AT, MT), the young cattle -15% to +23% (YCOW, YBUL, YHEI), the lambs (YLAM) | open (8 December 2026): to be explained, pair by pair |
 | [K265](#k265) | The supply models' cereals, pulses and potatoes responded more to their own price than CAPRI's do with the same PMP terms (CAPRI's 2030 p_elasSupp, 35 member states: 71% of 301 arable pairs above +5%; Austria 1.02 at the median, Portugal 1.34, Malta 1.98): the margins valued the whole production where CAPRI's LINEAR_ values SUPBAL_'s net put, production x (1 - p_onFarmShare) | fixed on fixes-dec8 (8 December 2026): Portugal, Austria, Malta 90.9% within 5% (75%), 100% within 25% (92%); the full-EU Green Deal run in the next cloud job |
 | [K253](#k253) | Files of the base year's folder built from CAPRI's 2030 run: 66 of 77 traced hold its numbers (the market's terms at CAPRI's 2030 calibration point, the mitigation options' and the N cascade's terms, NH3 factors, N deposition, histosols), not named with the year | the base year's counterparts built for every file of the classification, 5 December 2026 (fert_side_effects.csv of no year after K261; five files of DEP-8 found and declared): the options, the N cascade, the leaching, the histosols and the market's LUC by year (CAPREG's 2017 data where the input is data, the 2030 calibration's terms where CAPRI's base-year calibration is in no file in hand, choice (b) by analogy; DEP-30's rule for costsaving0; the market LUC with K252's one-year step); earlier the market's terms, the NH3 factors, the N deposition, the input costs |
 | [K13](#k13) | Farm-to-Fork milk price | narrowed (4 December 2026): on CAPRI star 3.0's own Green Deal step within 0.4 points (ckpt13); the gap to JRC121368 is another CAPRI version's |
@@ -8401,6 +8402,40 @@ d_p), a push towards T2 of D_cal too much per unit of the mix column.
   0.834 / 0.922 / 0.974). The Green Deal against CAPRI's step (compare_capri_gd.py): the EU activities' mean gap 0.59
   -> 0.46 points, the EU area gap 1.93% -> 1.40%; 36 outer iterations (ckpt16 32).
 
+<a id="k266"></a>
+### K266: supply point elasticities outside the agreed tolerance after K265 (found 8 December 2026)
+
+The tolerance (the project lead, 8 December 2026, "ok" to: "1% for the pairs where the model and CAPRI use the same
+terms, with each remaining gap explained in KNOWN_ISSUES"): |model / CAPRI - 1| < 1% on CAPRI's 2030 p_elasSupp
+(tools/check/supply_point_elas_check.py, TOL; the 5% and 25% shares it prints are reporting bands chosen on 6
+December 2026, not a tolerance). After K265's fix (fixes-dec8 11dacc1), Portugal, Austria and Malta: 61 of 77 own-price
+pairs within 1% (79.2%); outside it:
+
+| member state | product | CAPRI | model | ratio |
+|---|---|---|---|---|
+| AT | YCOW | 1.007 | 0.856 | 0.851 |
+| AT | MAIZ | 1.286 | 1.216 | 0.945 |
+| MT | YCOW | 0.922 | 0.879 | 0.954 |
+| AT | YBUL | 1.485 | 1.427 | 0.961 |
+| MT | BARL | 0.863 | 0.830 | 0.961 |
+| MT | YLAM | 0.035 | 0.034 | 0.966 |
+| PT | MAIZ | 7.605 | 7.397 | 0.973 |
+| AT | YHEI | 1.394 | 1.372 | 0.984 |
+| AT | BARL | 2.817 | 2.787 | 0.990 |
+| MT | YBUL | 1.565 | 1.596 | 1.020 |
+| AT | YLAM | 0.074 | 0.077 | 1.049 |
+| PT | YLAM | 0.130 | 0.136 | 1.050 |
+| MT | YHEI | 1.478 | 1.578 | 1.068 |
+| PT | YHEI | 1.461 | 1.624 | 1.112 |
+| PT | YBUL | 1.645 | 1.963 | 1.193 |
+| PT | YCOW | 1.212 | 1.486 | 1.226 |
+
+- **Known before K265:** Austria's maize was 4% below CAPRI's (1.231 against 1.286) and its young cows 15% below with
+  the yields held (K264); the young animals' elasticity is CAPRI's (net supply + 2 use) / 2 form (hessian.p_netPutElas).
+- **To do:** each pair's cause, one region's experiment taken apart as for K265 (maize first: the fodder maize and
+  the grain maize share land and the feed balance), then the 35 member states measured again at 1%.
+- **Status:** open.
+
 <a id="k265"></a>
 ### K265: the arable crops respond more to their own price than CAPRI's supply models (found 6 December 2026)
 
@@ -8442,7 +8477,7 @@ oilseeds at 1.00-1.02 but SI (1.35) and LT (1.13).
 - **What it changes:** the regional supply models' response to every price change of a crop with seed and losses
   (cereals, pulses, potatoes; milk and sheep and goat milk through their losses); the market supply Hessian.
 - **Status:** fixed on fixes-dec8; the six-unit Green Deal pair and the full-EU run (next cloud job) to report its
-  effect before dev.
+  effect before dev. The pairs still outside the agreed 1% tolerance: K266.
 
 <a id="k264"></a>
 ### K264: the market supply Hessian's price experiments let the yields respond (found 6 December 2026)

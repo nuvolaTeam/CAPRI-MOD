@@ -18,6 +18,11 @@ distribution's files). CAPRI's results only check, they steer nothing.
 
 Printed: the own-price elasticities by product (CAPRI, model, ratio), per member state and their summary; the
 cross-price elasticities' agreement (sign, correlation). The pairs only in one of the two are counted.
+
+The tolerance (the project lead, 8 December 2026: "ok" to 1% for the pairs where the model and CAPRI use the same
+terms, each remaining gap explained in KNOWN_ISSUES): a pair agrees when |model / CAPRI - 1| < 1% (TOL); every own-price
+pair outside it is listed, for its KNOWN_ISSUES entry. The 5% and 25% shares are kept as a summary of the spread (bands
+chosen for reporting, 6 December 2026, not a tolerance).
 """
 from __future__ import annotations
 
@@ -38,6 +43,9 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "build"), str(ROOT / "tools" / "
 from build_young_animals_2030 import BAL_BY_SEX  # noqa: E402
 
 RAW = "nuvolaTeam/capri-mod-raw"
+#: the tolerance on |model / CAPRI - 1| for the pairs where the model and CAPRI use the same terms (the project lead,
+#: 8 December 2026)
+TOL = 0.01
 #: the model's young-animal rows and columns ("YANI:<good>") -> CAPRI's product
 YANI_CODE = {"YANI:" + g: next(iter(items[0])) for g, items in BAL_BY_SEX.items()}
 
@@ -151,8 +159,14 @@ def main() -> None:
         print(bym.round(2).to_string())
     r = own.ratio.replace([np.inf, -np.inf], np.nan).dropna()
     print(f"\nall own-price pairs: {len(own)}, the model's 0 (no response) {int((own.model == 0).sum())}, ratio median "
-          f"{r.median():.2f}, within 5%: {((r - 1).abs() < 0.05).mean():.1%}, within 25%: "
-          f"{((r - 1).abs() < 0.25).mean():.1%}, within 50%: {((r - 1).abs() < 0.5).mean():.1%}")
+          f"{r.median():.2f}, within the tolerance ({TOL:.0%}): {((r - 1).abs() < TOL).mean():.1%}; within 5%: "
+          f"{((r - 1).abs() < 0.05).mean():.1%}, within 25%: {((r - 1).abs() < 0.25).mean():.1%}, within 50%: "
+          f"{((r - 1).abs() < 0.5).mean():.1%}")
+    out_ = own[~((own.ratio - 1).abs() < TOL)].sort_values("ratio")
+    if len(out_):
+        print(f"own-price pairs outside the tolerance ({len(out_)}; each to be explained in KNOWN_ISSUES):")
+        for r_ in out_.itertuples():
+            print(f"  {r_.ms} {r_.x}: CAPRI {r_.capri:.3f}, model {r_.model:.3f}, ratio {r_.ratio:.3f}")
     cr = j[(j.x != j.y)]
     nz = cr[(cr.capri != 0) & (cr.model != 0)]
     print(f"cross-price pairs: {len(cr)} (CAPRI's), the model's nonzero {int((cr.model != 0).sum())}; where both: "
