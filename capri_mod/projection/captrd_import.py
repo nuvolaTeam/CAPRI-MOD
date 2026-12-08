@@ -314,7 +314,7 @@ def trajectory_factors(v: Dict[tuple, float], base: str, target: str,
                 key = reg[:4]
                 lb = sum(v.get((reg, a, "LEVL", b)) or 0.0 for a in acts)
                 f = (regional[blk].get(key, {}).get(name) or {}).get(t)
-                if f is not None and lb >= 1.0:
+                if f is not None and (blk == "yields" or lb >= 1.0):      # levels of at least 1.0, as above
                     fs.append(f)
             cells[blk][name] = fs
     land_map = {"ARABLE": "ARAC", "PERMANENT": "FRUN", "GRASSLAND": "GRAS", "FALLOW": "FALL"}

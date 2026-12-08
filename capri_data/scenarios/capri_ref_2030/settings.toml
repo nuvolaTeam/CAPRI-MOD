@@ -10,5 +10,5 @@ datatype_read = "CAPMOD reference results 2030 against CAPRI 2017 results"
 aggregation = "per-activity median of per-region ratios (EU fallback)"
 factor_band = "none"
 min_cells_per_activity = 3
-regional_detail = "per-region factors where the 2017 value is > 0; a 2030 level the reference does not list is 0 (GAMS stores no zero)"
+regional_detail = "per-region factors where the 2017 value is > 0; a 2030 level the reference does not list is 0 (GAMS stores no zero); the model's animals the sums of their CAPRI activities' levels"
 model_keys = "model activity aliases and model regions added by tools/build/build_trajectory_model_keys.py (CAPRI-keyed entries kept)"
