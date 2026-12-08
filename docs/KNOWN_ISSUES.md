@@ -13,7 +13,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 
 | # | Issue | Status |
 |---|---|---|
-| [K265](#k265) | The supply models' cereals, pulses and potatoes respond more to their own price than CAPRI's do with the same PMP terms (CAPRI's 2030 p_elasSupp, 35 member states: 71% of 301 arable pairs above +5%; Austria 1.02 at the median, Portugal 1.34, Malta 1.98); oilseeds, fruit, vegetables, meats at CAPRI's | open (6 December 2026): yields, the feed bulks' prices, the calibration point and the price transmission ruled out |
+| [K265](#k265) | The supply models' cereals, pulses and potatoes responded more to their own price than CAPRI's do with the same PMP terms (CAPRI's 2030 p_elasSupp, 35 member states: 71% of 301 arable pairs above +5%; Austria 1.02 at the median, Portugal 1.34, Malta 1.98): the margins valued the whole production where CAPRI's LINEAR_ values SUPBAL_'s net put, production x (1 - p_onFarmShare) | fixed on fixes-dec8 (8 December 2026): Portugal, Austria, Malta 90.9% within 5% (75%), 100% within 25% (92%); the full-EU Green Deal run in the next cloud job |
 | [K253](#k253) | Files of the base year's folder built from CAPRI's 2030 run: 66 of 77 traced hold its numbers (the market's terms at CAPRI's 2030 calibration point, the mitigation options' and the N cascade's terms, NH3 factors, N deposition, histosols), not named with the year | the base year's counterparts built for every file of the classification, 5 December 2026 (fert_side_effects.csv of no year after K261; five files of DEP-8 found and declared): the options, the N cascade, the leaching, the histosols and the market's LUC by year (CAPREG's 2017 data where the input is data, the 2030 calibration's terms where CAPRI's base-year calibration is in no file in hand, choice (b) by analogy; DEP-30's rule for costsaving0; the market LUC with K252's one-year step); earlier the market's terms, the NH3 factors, the N deposition, the input costs |
 | [K13](#k13) | Farm-to-Fork milk price | narrowed (4 December 2026): on CAPRI star 3.0's own Green Deal step within 0.4 points (ckpt13); the gap to JRC121368 is another CAPRI version's |
 | [K79](#k79) | Member-state production that keeps moving between iterations | open (a comparison only): RO000000's soya in the carbon tax, a damped oscillation CAPRI's stop rule ends at iteration 12 (1.6%); its supply elasticity is CAPRI's (7.64 against CAPRI's 8.28, 3 December 2026), so CAPRI's behaviour; waiting for CAPRI's own tax run to compare |
@@ -8412,18 +8412,37 @@ supply_elas_2_1730<CC>defaulta files): 959 own-price pairs, 69.0% within 5%, 93.
 301 pairs above +5%, 1% below -5% (median ratios: oats 1.16, other cereals 1.17, pulses 1.12, barley 1.11, potatoes
 1.11, rye 1.10, maize 1.06, soya 1.06, rapeseed and sunflower 1.01). The cereals', pulses' and potatoes' median ratio
 by member state: AT 1.02, IR 1.03, BL 1.06, DE 1.07, FR 1.07 ... IT 1.20, EL 1.23, PT 1.34, CY 1.42, MT 1.98; the
-oilseeds at 1.00-1.02 but SI (1.35) and LT (1.13). In Portugal the crop columns scale as a whole (the response larger,
-not distributed otherwise).
+oilseeds at 1.00-1.02 but SI (1.35) and LT (1.13).
 
-- **Ruled out:** the yields (held in the experiments, K264); the feed bulks' prices moving with the products' (Portugal
-  with the bulks held: every own-price elasticity unchanged to two decimals); the calibration point (Portugal's crop
-  levels and unit values in CAPRI's calibration run equal its reference results, the model's calibration target); the
-  price transmission (K169's factors: no barley row; Portugal's rows soft wheat, paddy, soya, olives).
-- **Next:** one region's experiment taken apart (activity levels by technology, the land totals, the binding rows)
-  against the response of CAPRI's terms alone.
-- **What it changes:** the market supply Hessian (the market's anticipation of the crops' response, larger than
-  CAPRI's would be from its own supply models); the regional supply models' own response in every run.
-- **Status:** open.
+- **Ruled out first:** the yields (held in the experiments, K264); the feed bulks' prices (Portugal with the bulks
+  held: unchanged); the calibration point; the price transmission (K169); the model's data for Alentejo's crops
+  (yields, levels, prices equal CAPRI's 2030 reference); the PMP terms (the model's NLP reproduces the response CAPRI's
+  own terms imply with the land fixed, barley 5.58 against 5.78 analytically, CAPRI reporting 3.80).
+- **Cause (8 December 2026):** CAPRI's SUPBAL_ sells an output's production less the seed and losses its farms keep
+  "in constant proportion", production x (1 - p_onFarmShare) (supply/supply_model.gms l. 4606-4609), p_onFarmShare =
+  (SEDF + SEDM + LOSF) / GROF of the member state at "CUR" (supply/pmp.gms l. 41-49, def_start_value_and_data.gms l.
+  27-35); LINEAR_ values that net put at UVAG (l. 4642). The model's margins valued yield x price, so a price change
+  moved a crop's margin by 1 / (1 - p_onFarmShare) times CAPRI's. On the 35 member states' pairs: log(model / CAPRI)
+  against log 1 / (1 - s), correlation 0.991; the model's elasticities x (1 - s): within 5% of CAPRI's 23.9% -> 95.8% of
+  285 crop pairs with a share, within 25% 86.3% -> 100% (Portugal's barley, s 0.325: 5.60 x 0.675 = 3.78, CAPRI 3.80;
+  Malta's, s 0.546: 1.87 x 0.454 = 0.85, CAPRI 0.86).
+- **Fix (fixes-dec8 11dacc1):** CAPRI's p_onFarmShare of every output per member state at the run's year
+  (tools/build/build_onfarm_share.py; supply/onfarm_share_<year>.csv), on every output value in the objective
+  (RegionalSupplyModel._netput_share and _onfarm_value: the crops' revenue, the yields' price response, the pesticide
+  loss, the organic yield gap, the technology mix, the animals' market products, the dairy and cattle splits, the
+  genetics' milk; equations/supply_model/markets.py SUPBAL_netPutShare); CAPRI's NEG_OUTPUT (a share above 1: the crop
+  fixed, prep_sim.gms l. 338-349; only Slovenia's sunflower at the base year); the market supply Hessian's yield term on
+  the net put (calibrate_supply.gms l. 446-455's v_netPutQuant). The income keeps CAPRI's TOOU, the whole production
+  (DATA_MGVA's TOOU_ONFARM; the accounts' items and the pesticide module's output change at their whole value). The
+  market's quantities were the net put already (CAPRI's PROD / GROF at the calibration point, bridge._marketed_supply).
+- **Measured after the fix** (tools/check/supply_point_elas_check.py --ms PT,AT,MT; KB plans/supply_elas/k265/): 77
+  own-price pairs, within 5% of CAPRI's 90.9% (75.0% before), within 25% 100% (92.1%), median ratio 1.00; barley PT
+  3.76 (3.80), AT 2.79 (2.82), MT 0.83 (0.86); cross-price same sign 99.6%. Left: maize 3-5% below CAPRI's (PT 7.40 /
+  7.61, AT 1.22 / 1.29) and the young cattle in Portugal (YCOW 1.49 / 1.21, YBUL 1.96 / 1.65): not this issue.
+- **What it changes:** the regional supply models' response to every price change of a crop with seed and losses
+  (cereals, pulses, potatoes; milk and sheep and goat milk through their losses); the market supply Hessian.
+- **Status:** fixed on fixes-dec8; the six-unit Green Deal pair and the full-EU run (next cloud job) to report its
+  effect before dev.
 
 <a id="k264"></a>
 ### K264: the market supply Hessian's price experiments let the yields respond (found 6 December 2026)
