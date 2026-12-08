@@ -13,8 +13,8 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 
 | # | Issue | Status |
 |---|---|---|
-| [K267](#k267) | The supply models' young animals at CAPRI's reported 2030 unit value (UVAG, its accounts' EAAG / GROF), where CAPRI's supply models value them at its producer price PPRI (the supply balance's dual; Austria's young cows 1418 against 1206 EUR per head, Portugal's 2204 against 2703): the market's young-animal price changes reached them by x % of the wrong value (Austria x 0.85, Portugal x 1.23); the lambs without a 2030 factor (their base year's value) | fixed on fixes-dec8 (8 December 2026): the supply at PPRI, the accounts at UVAG (capri_young_animal_prices_2030.csv); PT, AT, MT and the six-unit Green Deal pair measured locally, the full-EU run in the next cloud job |
-| [K266](#k266) | Supply point elasticities outside the agreed 1% of CAPRI's after K265 (Portugal, Austria, Malta): the crops' gaps came from the experiment's form (DEP-65), the young animals' from their value in the supply models (K267) | narrowed (8 December 2026): the crops explained, the young animals fixed by K267 |
+| [K267](#k267) | The supply models' young animals at CAPRI's reported 2030 unit value (UVAG, its accounts' EAAG / GROF), where CAPRI's supply models value them at its producer price PPRI (the supply balance's dual; Austria's young cows 1418 against 1206 EUR per head, Portugal's 2204 against 2703): the market's young-animal price changes reached them by x % of the wrong value (Austria x 0.85, Portugal x 1.23); the lambs without a 2030 factor (their base year's value) | fixed on fixes-dec8 (8 December 2026): the supply at PPRI, the accounts at UVAG (capri_young_animal_prices_2030.csv); PT, AT, MT: all 77 own-price pairs within 1% (in CAPRI's form); the six-unit Green Deal pair measured locally, the full-EU run in the next cloud job |
+| [K266](#k266) | Supply point elasticities outside the agreed 1% of CAPRI's after K265 (Portugal, Austria, Malta): the crops' gaps came from the experiment's form (DEP-65), the young animals' from their value in the supply models (K267) | explained (8 December 2026): with K267 and in CAPRI's form all 77 own-price pairs of PT, AT, MT within 1%; the 35 member states in the next cloud job |
 | [K265](#k265) | The supply models' cereals, pulses and potatoes responded more to their own price than CAPRI's do with the same PMP terms (CAPRI's 2030 p_elasSupp, 35 member states: 71% of 301 arable pairs above +5%; Austria 1.02 at the median, Portugal 1.34, Malta 1.98): the margins valued the whole production where CAPRI's LINEAR_ values SUPBAL_'s net put, production x (1 - p_onFarmShare) | fixed on fixes-dec8 (8 December 2026): Portugal, Austria, Malta 90.9% within 5% (75%), 100% within 25% (92%); the full-EU Green Deal run in the next cloud job |
 | [K253](#k253) | Files of the base year's folder built from CAPRI's 2030 run: 66 of 77 traced hold its numbers (the market's terms at CAPRI's 2030 calibration point, the mitigation options' and the N cascade's terms, NH3 factors, N deposition, histosols), not named with the year | the base year's counterparts built for every file of the classification, 5 December 2026 (fert_side_effects.csv of no year after K261; five files of DEP-8 found and declared): the options, the N cascade, the leaching, the histosols and the market's LUC by year (CAPREG's 2017 data where the input is data, the 2030 calibration's terms where CAPRI's base-year calibration is in no file in hand, choice (b) by analogy; DEP-30's rule for costsaving0; the market LUC with K252's one-year step); earlier the market's terms, the NH3 factors, the N deposition, the input costs |
 | [K13](#k13) | Farm-to-Fork milk price | narrowed (4 December 2026): on CAPRI star 3.0's own Green Deal step within 0.4 points (ckpt13); the gap to JRC121368 is another CAPRI version's |
@@ -8433,7 +8433,10 @@ d_p), a push towards T2 of D_cal too much per unit of the mix column.
   UVAG (piglets 25.4 against 40.6, young cows 1314 against 1770): the factor is taken on the reference's, so Turkey's
   supply models hold PPRI x their table's value / the reference's (open, outside the EU; the tables' source to be
   traced).
-- **Measured:** see below (PT, AT, MT elasticities; the six-unit Green Deal pair).
+- **Measured (8 December 2026):** Portugal, Austria and Malta in CAPRI's form (supply_point_elas_check.py --feed-bulks
+  capri): all 77 own-price pairs within 1% of CAPRI's p_elasSupp (84.4% before), the 21 young animals' to 1e-3 (Austria's
+  young cows 1.007, CAPRI 1.007; Portugal's 1.212, 1.212; the lambs 0.074, 0.130, 0.035 as CAPRI's); cross-price same
+  sign 100%, correlation 1.00 (KB plans/supply_elas/k267/). The six-unit Green Deal pair: below.
 - **Status:** fixed on fixes-dec8; the full-EU Green Deal run in the next cloud job.
 
 <a id="k266"></a>
@@ -8508,8 +8511,8 @@ pairs within 1% (79.2%); outside it:
   the lambs' elasticity is CAPRI's (AT 0.0771 x 8.587 / 9.010 = 0.0735, CAPRI 0.0735). (A first reading here, the
   model's sheep above CAPRI's PMP terms, took the fattening sheep's term per CAPRI head as g / x without the level
   ratio, build_animal_pmp_capri_2030.py g = h X / (r f): withdrawn.) Fixed by K267.
-- **Status:** narrowed: the crops explained (DEP-65, a measurement choice); the young animals fixed by K267 (PT, AT, MT
-  measured after: K267).
+- **Status:** explained: the crops by DEP-65 (a measurement choice), the young animals fixed by K267; in CAPRI's form all
+  77 own-price pairs of PT, AT, MT within 1% (K267); the 35 member states at 1% in the next cloud job (Part C).
 
 <a id="k265"></a>
 ### K265: the arable crops respond more to their own price than CAPRI's supply models (found 6 December 2026)

@@ -12,11 +12,17 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# CAPRI's values, Austria 2030 (AT000000): p_elasSupp and p_hessNQSupp of (YCOW, YCOW) and (YCOW, BEEF); dataOut's
-# NETF of YCOW, GROF of ICOW (v_youngAnimUse), UVAG of YCOW and BEEF
-E_OWN, H_OWN = 1.0065245616289604, 0.16106466740298403
-E_BEEF, H_BEEF = -0.15911330847734237, -0.007920734556919471
+# CAPRI's values, Austria 2030 (AT000000): p_elasSupp and p_hessNQSupp of (YCOW, YCOW) and (YCOW, BEEF) as the
+# repository keeps them (capri_data/validation/supply_calibration, tools/build/extract_capri_supply_calibration.py);
+# the calibration run's dataOut (not kept): NETF of YCOW, GROF of ICOW (v_youngAnimUse), UVAG of YCOW and BEEF
 NETF, USE, UVAG_YCOW, UVAG_BEEF = -18.917367245414567, 187.12303300504942, 1206.3110346107962, 4558.329644651158
+CAL = ROOT / "capri_data" / "validation" / "supply_calibration"
+
+
+def _capri(name):
+    import pandas as pd
+    d = pd.read_csv(CAL / f"{name}_2030.csv", float_precision="round_trip")
+    return d[d.ms == "AT000000"].set_index(["x", "y"]).value
 
 
 def _tool():
@@ -33,6 +39,9 @@ def test_the_beef_column_gives_the_deflator_and_the_young_cows_their_experiments
     head against the 2030 UVAG of 1206.3 (x 1.1755): the model's elasticity at its calibration point (0.856, CAPRI's
     2030 UVAG) x 1.1755 is CAPRI's 1.007 (the supply models' response is linear in the price change)."""
     t = _tool()
+    e, h = _capri("capri_p_elasSupp"), _capri("capri_p_hessNQSupp")
+    E_OWN, H_OWN, E_BEEF, H_BEEF = e[("YCOW", "YCOW")], h[("YCOW", "YCOW")], e[("YCOW", "BEEF")], h[("YCOW", "BEEF")]
+    assert E_OWN == pytest.approx(1.00652, abs=1e-5) and H_OWN == pytest.approx(0.161065, abs=1e-6)
     den = t.p_netPutElas_yani_den(NETF, USE)
     assert den == pytest.approx((NETF + 2 * USE) / 2, rel=1e-15)
     infl = H_BEEF * UVAG_BEEF / (E_BEEF * den)

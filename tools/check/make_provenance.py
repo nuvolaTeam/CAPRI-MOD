@@ -247,6 +247,13 @@ UNTRACED = {
     "capri_data/pipeline/captrd/dat/p_recentmlkyld.csv": ("build_captrd_dairy", "CAPRI"),
     "capri_data/validation/eu_outlook_2020_2030.csv": ("build_eu_outlook_2030", "EC"),
     "capri_data/validation/n_cascade_capri_gd2030.csv": ("build_n_cascade_validation", "CAPRI"),
+    # CAPRI's supply calibration's p_elasSupp and p_hessNqSupp, kept to check (the project lead, 8 December 2026)
+    "capri_data/validation/supply_calibration/capri_p_elasSupp_2030.csv": ("extract_capri_supply_calibration", "CAPRI"),
+    "capri_data/validation/supply_calibration/capri_p_hessNQSupp_2030.csv": ("extract_capri_supply_calibration", "CAPRI"),
+    "capri_data/validation/supply_calibration/capri_p_elasSupp_2040.csv": ("extract_capri_supply_calibration", "CAPRI"),
+    "capri_data/validation/supply_calibration/capri_p_hessNQSupp_2040.csv": ("extract_capri_supply_calibration", "CAPRI"),
+    "capri_data/validation/supply_calibration/capri_p_elasSupp_2050.csv": ("extract_capri_supply_calibration", "CAPRI"),
+    "capri_data/validation/supply_calibration/capri_p_hessNQSupp_2050.csv": ("extract_capri_supply_calibration", "CAPRI"),
     "capri_data/scenarios/greendeal_group/greendeal_geo_to_ms.csv": ("build_greendeal_targets", "CAPRI"),
     "capri_data/2017/policy/cap14_national_ceilings.csv": ("build_cap14_entitlements", "CAPRI"),
     "capri_data/2017/policy/cap14_ceiling_shares.csv": ("build_cap14_entitlements", "CAPRI"),

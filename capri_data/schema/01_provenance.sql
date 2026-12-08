@@ -1243,4 +1243,10 @@ INSERT INTO provenance (file, nature, origins, builder, sources) VALUES
   ('capri_data/validation/greendeal_2030/noneu_landuse_welfare.csv', 'capri', 'CAPRI', 'build_noneu_land_welfare (not in the trace yet)', NULL),
   ('capri_data/validation/greendeal_2030/noneu_profitagr.csv', 'capri', 'CAPRI', 'build_noneu_land_welfare (not in the trace yet)', NULL),
   ('capri_data/validation/lulucf_market_2030/capri_ref_lulucf_market.csv', 'capri', 'CAPRI', 'build_lulucf_market_validation (not in the trace yet)', NULL),
-  ('capri_data/validation/n_cascade_capri_gd2030.csv', 'capri', 'CAPRI', 'build_n_cascade_validation (not in the trace yet)', NULL);
+  ('capri_data/validation/n_cascade_capri_gd2030.csv', 'capri', 'CAPRI', 'build_n_cascade_validation (not in the trace yet)', NULL),
+  ('capri_data/validation/supply_calibration/capri_p_elasSupp_2030.csv', 'capri', 'CAPRI', 'extract_capri_supply_calibration (not in the trace yet)', NULL),
+  ('capri_data/validation/supply_calibration/capri_p_elasSupp_2040.csv', 'capri', 'CAPRI', 'extract_capri_supply_calibration (not in the trace yet)', NULL),
+  ('capri_data/validation/supply_calibration/capri_p_elasSupp_2050.csv', 'capri', 'CAPRI', 'extract_capri_supply_calibration (not in the trace yet)', NULL),
+  ('capri_data/validation/supply_calibration/capri_p_hessNQSupp_2030.csv', 'capri', 'CAPRI', 'extract_capri_supply_calibration (not in the trace yet)', NULL),
+  ('capri_data/validation/supply_calibration/capri_p_hessNQSupp_2040.csv', 'capri', 'CAPRI', 'extract_capri_supply_calibration (not in the trace yet)', NULL),
+  ('capri_data/validation/supply_calibration/capri_p_hessNQSupp_2050.csv', 'capri', 'CAPRI', 'extract_capri_supply_calibration (not in the trace yet)', NULL);

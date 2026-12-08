@@ -15731,6 +15731,102 @@
     "nature": "capri",
     "builder": "build_n_cascade_validation (not in the trace yet)"
    }
+  },
+  "capri_data/validation/supply_calibration/capri_p_elasSupp_2030.csv": {
+   "description": "CAPRI's supply calibration's point elasticities p_elasSupp per member state at 2030 (= p_netPutElas: the net put's change per 1% of a product's price of the supply models' objective, the young animals relative to the mean of supply and use; supply/calibrate_supply.gms l. 175-222, 508-509; pricescen/reporting.gms l. 82-113), x the quantity's product, y the price's; from the star-3.0 distribution's results/arm/supply_elas_2_1730<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model's (tools/check/supply_point_elas_check.py; KNOWN_ISSUES K265-K267).",
+   "kind": "validation",
+   "vintage": "2030",
+   "domain": "validation",
+   "status": "validation",
+   "vintage_exception": "CAPRI's supply calibration at 2030, 35 member states",
+   "rows": 7213,
+   "columns": 4,
+   "units": "U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "extract_capri_supply_calibration (not in the trace yet)"
+   },
+   "catalogue_note": "tools/build/extract_capri_supply_calibration.py: CAPRI's p_elasSupp kept to check the model's (not re-checked)"
+  },
+  "capri_data/validation/supply_calibration/capri_p_elasSupp_2040.csv": {
+   "description": "CAPRI's supply calibration's point elasticities p_elasSupp per member state at 2040 (= p_netPutElas: the net put's change per 1% of a product's price of the supply models' objective, the young animals relative to the mean of supply and use; supply/calibrate_supply.gms l. 175-222, 508-509; pricescen/reporting.gms l. 82-113), x the quantity's product, y the price's; from the star-3.0 distribution's results/arm/supply_elas_2_1740<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model's (tools/check/supply_point_elas_check.py; KNOWN_ISSUES K265-K267).",
+   "kind": "validation",
+   "vintage": "2040",
+   "domain": "validation",
+   "status": "validation",
+   "vintage_exception": "CAPRI's supply calibration at 2040, 35 member states",
+   "rows": 7068,
+   "columns": 4,
+   "units": "U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "extract_capri_supply_calibration (not in the trace yet)"
+   },
+   "catalogue_note": "tools/build/extract_capri_supply_calibration.py: CAPRI's p_elasSupp kept to check the model's (not re-checked)"
+  },
+  "capri_data/validation/supply_calibration/capri_p_elasSupp_2050.csv": {
+   "description": "CAPRI's supply calibration's point elasticities p_elasSupp per member state at 2050 (= p_netPutElas: the net put's change per 1% of a product's price of the supply models' objective, the young animals relative to the mean of supply and use; supply/calibrate_supply.gms l. 175-222, 508-509; pricescen/reporting.gms l. 82-113), x the quantity's product, y the price's; from the star-3.0 distribution's results/arm/supply_elas_2_1750<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model's (tools/check/supply_point_elas_check.py; KNOWN_ISSUES K265-K267).",
+   "kind": "validation",
+   "vintage": "2050",
+   "domain": "validation",
+   "status": "validation",
+   "vintage_exception": "CAPRI's supply calibration at 2050, 35 member states",
+   "rows": 6854,
+   "columns": 4,
+   "units": "U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "extract_capri_supply_calibration (not in the trace yet)"
+   },
+   "catalogue_note": "tools/build/extract_capri_supply_calibration.py: CAPRI's p_elasSupp kept to check the model's (not re-checked)"
+  },
+  "capri_data/validation/supply_calibration/capri_p_hessNQSupp_2030.csv": {
+   "description": "CAPRI's market supply Hessian p_hessNqSupp per member state at 2030 (supply/calibrate_supply.gms l. 437-479: the net put's change over DATA(MS, \"UVAG\", y, \"Y\") x the shock, x p_inflationFactor, with the yields' term on the diagonal; the feed bulks' columns from p_netPutElas; the column NEG for negative own-price entries), x the quantity's product, y the price's; from the star-3.0 distribution's results/arm/supply_elas_2_1730<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model's market supply Hessian (KNOWN_ISSUES K264-K267).",
+   "kind": "validation",
+   "vintage": "2030",
+   "domain": "validation",
+   "status": "validation",
+   "vintage_exception": "CAPRI's supply calibration at 2030, 35 member states",
+   "rows": 40516,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "extract_capri_supply_calibration (not in the trace yet)"
+   },
+   "catalogue_note": "tools/build/extract_capri_supply_calibration.py: CAPRI's p_hessNQSupp kept to check the model's (not re-checked)"
+  },
+  "capri_data/validation/supply_calibration/capri_p_hessNQSupp_2040.csv": {
+   "description": "CAPRI's market supply Hessian p_hessNqSupp per member state at 2040 (supply/calibrate_supply.gms l. 437-479: the net put's change over DATA(MS, \"UVAG\", y, \"Y\") x the shock, x p_inflationFactor, with the yields' term on the diagonal; the feed bulks' columns from p_netPutElas; the column NEG for negative own-price entries), x the quantity's product, y the price's; from the star-3.0 distribution's results/arm/supply_elas_2_1740<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model's market supply Hessian (KNOWN_ISSUES K264-K267).",
+   "kind": "validation",
+   "vintage": "2040",
+   "domain": "validation",
+   "status": "validation",
+   "vintage_exception": "CAPRI's supply calibration at 2040, 35 member states",
+   "rows": 40134,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "extract_capri_supply_calibration (not in the trace yet)"
+   },
+   "catalogue_note": "tools/build/extract_capri_supply_calibration.py: CAPRI's p_hessNQSupp kept to check the model's (not re-checked)"
+  },
+  "capri_data/validation/supply_calibration/capri_p_hessNQSupp_2050.csv": {
+   "description": "CAPRI's market supply Hessian p_hessNqSupp per member state at 2050 (supply/calibrate_supply.gms l. 437-479: the net put's change over DATA(MS, \"UVAG\", y, \"Y\") x the shock, x p_inflationFactor, with the yields' term on the diagonal; the feed bulks' columns from p_netPutElas; the column NEG for negative own-price entries), x the quantity's product, y the price's; from the star-3.0 distribution's results/arm/supply_elas_2_1750<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model's market supply Hessian (KNOWN_ISSUES K264-K267).",
+   "kind": "validation",
+   "vintage": "2050",
+   "domain": "validation",
+   "status": "validation",
+   "vintage_exception": "CAPRI's supply calibration at 2050, 35 member states",
+   "rows": 39890,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "extract_capri_supply_calibration (not in the trace yet)"
+   },
+   "catalogue_note": "tools/build/extract_capri_supply_calibration.py: CAPRI's p_hessNQSupp kept to check the model's (not re-checked)"
   }
  }
 }

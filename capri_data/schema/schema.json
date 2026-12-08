@@ -91901,6 +91901,360 @@
     ]
    }
   },
+  "val_capri_p_elassupp_2030": {
+   "file": "capri_data/validation/supply_calibration/capri_p_elasSupp_2030.csv",
+   "declared_in": "31_validation.sql",
+   "layout": [],
+   "comment": "CAPRI's supply calibration's point elasticities p_elasSupp per member state at 2030 (= p_netPutElas: the net put's change per 1% of a product's price of the supply models' objective, the young animals relative to the mean of supply and use; supply/calibrate_supply.gms l. 175-222, 508-509; pricescen/reporting.gms l. 82-113), x the quantity's product, y the price's; from the star-3.0 distribution's results/arm/supply_elas_2_1730<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model's (tools/check/supply_point_elas_check.py; KNOWN_ISSUES K265-K267).",
+   "columns": [
+    {
+     "name": "ms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "x",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "y",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "ms",
+    "x",
+    "y"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "an elasticity: % change of the net put per % change of the price"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "extract_capri_supply_calibration (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
+   }
+  },
+  "val_capri_p_elassupp_2040": {
+   "file": "capri_data/validation/supply_calibration/capri_p_elasSupp_2040.csv",
+   "declared_in": "31_validation.sql",
+   "layout": [],
+   "comment": "CAPRI's supply calibration's point elasticities p_elasSupp per member state at 2040 (= p_netPutElas: the net put's change per 1% of a product's price of the supply models' objective, the young animals relative to the mean of supply and use; supply/calibrate_supply.gms l. 175-222, 508-509; pricescen/reporting.gms l. 82-113), x the quantity's product, y the price's; from the star-3.0 distribution's results/arm/supply_elas_2_1740<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model's (tools/check/supply_point_elas_check.py; KNOWN_ISSUES K265-K267).",
+   "columns": [
+    {
+     "name": "ms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "x",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "y",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "ms",
+    "x",
+    "y"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "an elasticity: % change of the net put per % change of the price"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "extract_capri_supply_calibration (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
+   }
+  },
+  "val_capri_p_elassupp_2050": {
+   "file": "capri_data/validation/supply_calibration/capri_p_elasSupp_2050.csv",
+   "declared_in": "31_validation.sql",
+   "layout": [],
+   "comment": "CAPRI's supply calibration's point elasticities p_elasSupp per member state at 2050 (= p_netPutElas: the net put's change per 1% of a product's price of the supply models' objective, the young animals relative to the mean of supply and use; supply/calibrate_supply.gms l. 175-222, 508-509; pricescen/reporting.gms l. 82-113), x the quantity's product, y the price's; from the star-3.0 distribution's results/arm/supply_elas_2_1750<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model's (tools/check/supply_point_elas_check.py; KNOWN_ISSUES K265-K267).",
+   "columns": [
+    {
+     "name": "ms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "x",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "y",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "ms",
+    "x",
+    "y"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "an elasticity: % change of the net put per % change of the price"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "extract_capri_supply_calibration (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
+   }
+  },
+  "val_capri_p_hessnqsupp_2030": {
+   "file": "capri_data/validation/supply_calibration/capri_p_hessNQSupp_2030.csv",
+   "declared_in": "31_validation.sql",
+   "layout": [],
+   "comment": "CAPRI's market supply Hessian p_hessNqSupp per member state at 2030 (supply/calibrate_supply.gms l. 437-479: the net put's change over DATA(MS, \"UVAG\", y, \"Y\") x the shock, x p_inflationFactor, with the yields' term on the diagonal; the feed bulks' columns from p_netPutElas; the column NEG for negative own-price entries), x the quantity's product, y the price's; from the star-3.0 distribution's results/arm/supply_elas_2_1730<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model's market supply Hessian (KNOWN_ISSUES K264-K267).",
+   "columns": [
+    {
+     "name": "ms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "x",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "y",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "ms",
+    "x",
+    "y"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "1000 t (young animals 1000 head) per EUR per t (per head) of the price in the base year's money (p_inflationFactor): CAPRI's, its unit to be checked"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "extract_capri_supply_calibration (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
+   }
+  },
+  "val_capri_p_hessnqsupp_2040": {
+   "file": "capri_data/validation/supply_calibration/capri_p_hessNQSupp_2040.csv",
+   "declared_in": "31_validation.sql",
+   "layout": [],
+   "comment": "CAPRI's market supply Hessian p_hessNqSupp per member state at 2040 (supply/calibrate_supply.gms l. 437-479: the net put's change over DATA(MS, \"UVAG\", y, \"Y\") x the shock, x p_inflationFactor, with the yields' term on the diagonal; the feed bulks' columns from p_netPutElas; the column NEG for negative own-price entries), x the quantity's product, y the price's; from the star-3.0 distribution's results/arm/supply_elas_2_1740<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model's market supply Hessian (KNOWN_ISSUES K264-K267).",
+   "columns": [
+    {
+     "name": "ms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "x",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "y",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "ms",
+    "x",
+    "y"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "1000 t (young animals 1000 head) per EUR per t (per head) of the price in the base year's money (p_inflationFactor): CAPRI's, its unit to be checked"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "extract_capri_supply_calibration (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
+   }
+  },
+  "val_capri_p_hessnqsupp_2050": {
+   "file": "capri_data/validation/supply_calibration/capri_p_hessNQSupp_2050.csv",
+   "declared_in": "31_validation.sql",
+   "layout": [],
+   "comment": "CAPRI's market supply Hessian p_hessNqSupp per member state at 2050 (supply/calibrate_supply.gms l. 437-479: the net put's change over DATA(MS, \"UVAG\", y, \"Y\") x the shock, x p_inflationFactor, with the yields' term on the diagonal; the feed bulks' columns from p_netPutElas; the column NEG for negative own-price entries), x the quantity's product, y the price's; from the star-3.0 distribution's results/arm/supply_elas_2_1750<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model's market supply Hessian (KNOWN_ISSUES K264-K267).",
+   "columns": [
+    {
+     "name": "ms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "x",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "y",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "ms",
+    "x",
+    "y"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "1000 t (young animals 1000 head) per EUR per t (per head) of the price in the base year's money (p_inflationFactor): CAPRI's, its unit to be checked"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "extract_capri_supply_calibration (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
+   }
+  },
   "val_capri_ref_lulucf_market": {
    "file": "capri_data/validation/lulucf_market_2030/capri_ref_lulucf_market.csv",
    "declared_in": "31_validation.sql",

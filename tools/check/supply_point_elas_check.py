@@ -10,9 +10,10 @@ experiment for its market supply Hessian (capri_mod/coupling/hessian.py, _market
 calibration point) and stores the elasticities beside it (hessian.p_netPutElas, the cache's <key>.elas.parquet).
 
 This check runs the model's baseline of the year on the member states' regions up to that measurement (or reads an
-elasticity file a run wrote, --elas) and compares with CAPRI's p_elasSupp of the same year (the raw set
-nuvolaTeam/capri-mod-raw, capri/results/arm/supply_elas_2_17<SIM><CC>defaulta/p_ElasSupp.parquet: the star-3.0
-distribution's files). CAPRI's results only check, they steer nothing.
+elasticity file a run wrote, --elas) and compares with CAPRI's p_elasSupp of the same year
+(capri_data/validation/supply_calibration/capri_p_elasSupp_<year>.csv, with p_hessNQSupp beside it: the star-3.0
+distribution's results/arm/supply_elas_2_17<SIM><CC>defaulta files, tools/build/extract_capri_supply_calibration.py;
+until 8 December 2026 read from the raw set). CAPRI's results only check, they steer nothing.
 
     python tools/check/supply_point_elas_check.py [--ms AT,DE | --ms ALL] [--year 2030] [--elas FILE] [--out CSV]
                                                   [--feed-bulks capri]
@@ -57,23 +58,31 @@ TOL = 0.01
 YANI_CODE = {"YANI:" + g: next(iter(items[0])) for g, items in BAL_BY_SEX.items()}
 
 
+#: CAPRI's supply calibration's p_elasSupp and p_hessNqSupp per member state, kept in the repository
+#: (tools/build/extract_capri_supply_calibration.py; until 8 December 2026 read from the raw set)
+CAL_DIR = ROOT / "capri_data" / "validation" / "supply_calibration"
+
+
+def _cal_table(name: str, year: int, ccs) -> pd.DataFrame:
+    """CAPRI's parameter of the year (capri_p_elasSupp_<year>.csv or capri_p_hessNQSupp_<year>.csv: ms, x, y, value)
+    for the member states ccs (the two letters; TU Turkey's TUR)."""
+    f = CAL_DIR / f"{name}_{year}.csv"
+    if not f.exists():
+        print(f"no CAPRI file {f.relative_to(ROOT)} (tools/build/extract_capri_supply_calibration.py)", flush=True)
+        return pd.DataFrame(columns=["ms", "x", "y", "value"])
+    d = pd.read_csv(f, keep_default_na=False, float_precision="round_trip")
+    two = d.ms.map(lambda m: "TU" if m == "TUR" else m[:2])
+    miss = sorted(set(ccs) - set(two))
+    if miss:
+        print(f"{', '.join(miss)}: no CAPRI rows in {f.name}", flush=True)
+    return d[two.isin(set(ccs))]
+
+
 def capri_elas(year: int, ccs) -> pd.DataFrame:
     """CAPRI's p_elasSupp of the year's supply calibration for the member states ccs (the files' two letters, "TU"
     Turkey's): ms (CAPRI's code, AT000000 or TUR), x, y, capri."""
-    from huggingface_hub import hf_hub_download
-    sim = str(year)[2:]
-    out = []
-    for cc in ccs:
-        try:
-            f = hf_hub_download(RAW, f"capri/results/arm/supply_elas_2_17{sim}{cc}defaulta/p_ElasSupp.parquet",
-                                repo_type="dataset")
-        except Exception as e:                       # a member state without CAPRI's file: said, and left out
-            print(f"{cc}: no CAPRI file ({type(e).__name__})", flush=True)
-            continue
-        d = pd.read_parquet(f)
-        d = d[(d.d4 == "CAL") & (d.special.fillna("") == "")]
-        out.append(pd.DataFrame({"ms": d.d1, "x": d.d2, "y": d.d3, "capri": d.value.astype(float)}))
-    return pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=["ms", "x", "y", "capri"])
+    d = _cal_table("capri_p_elasSupp", year, ccs)
+    return pd.DataFrame({"ms": d.ms, "x": d.x, "y": d.y, "capri": d.value.astype(float)}).reset_index(drop=True)
 
 
 #: CAPRI's young animals (OMYANI) and the input rows of their use (IYANI, O_TO_YANI; global/fromimpact/sets.gms)
@@ -129,20 +138,14 @@ def capri_yani_price_points(year: int, ccs) -> pd.DataFrame:
     out = []
     for cc in ccs:
         try:
-            fe = hf_hub_download(RAW, f"capri/results/arm/supply_elas_2_17{sim}{cc}defaulta/p_ElasSupp.parquet",
-                                 repo_type="dataset")
-            fh = hf_hub_download(RAW, f"capri/results/arm/supply_elas_2_17{sim}{cc}defaulta/p_hessNQSupp.parquet",
-                                 repo_type="dataset")
             fd = hf_hub_download(RAW, f"capri/results/capmod/res_2_17{sim}cap_after_2014_cal{cc}defaulta/dataOut.parquet",
                                  repo_type="dataset")
-        except Exception as e:
-            print(f"{cc}: the young animals' price points not computed, a CAPRI file missing ({type(e).__name__})",
-                  flush=True)
+        except Exception as e_:
+            print(f"{cc}: the young animals' price points not computed, CAPRI's calibration run not reachable "
+                  f"({type(e_).__name__})", flush=True)
             continue
-        e = pd.read_parquet(fe)
-        h = pd.read_parquet(fh)
-        e = e[e.d4 == "CAL"].set_index(["d1", "d2", "d3"]).value
-        h = h[h.d4 == "CAL"].set_index(["d1", "d2", "d3"]).value
+        e = _cal_table("capri_p_elasSupp", year, [cc]).set_index(["ms", "x", "y"]).value.astype(float)
+        h = _cal_table("capri_p_hessNQSupp", year, [cc]).set_index(["ms", "x", "y"]).value.astype(float)
         d = pds.dataset(fd).to_table(filter=(pds.field("d5") == str(year)) & (pds.field("d2") == "")
                                      & pds.field("d3").isin(["GROF", "NETF", "UVAG"])).to_pandas()
         for ms, dm in d.groupby("d1"):

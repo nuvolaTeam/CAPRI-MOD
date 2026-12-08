@@ -974,7 +974,12 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   trajectories/capri_young_animal_prices_2030.csv from the raw set's reference dataOut (the extract kept in
   capri_data/sources); capri_mod/projection/prices.py gives the supply models the PPRI factor and the accounts the
   UVAG one (equal to capri_price_ratios' before), the lambs included (capri_mod/tests/test_young_animal_prices.py).
-  supply_point_elas_check.py compares CAPRI's experiment's unit value with the model's.
+  supply_point_elas_check.py compares CAPRI's experiment's unit value with the model's. Portugal, Austria and Malta
+  after it, in CAPRI's form: all 77 own-price pairs within 1% of CAPRI's.
+- **CAPRI's supply calibration elasticities in the repository (8 December 2026; the project lead: "put even them"):**
+  tools/build/extract_capri_supply_calibration.py keeps CAPRI's p_elasSupp and p_hessNqSupp of 2030, 2040 and 2050 for
+  the 35 member states (capri_data/validation/supply_calibration/, from the raw set's results/arm/supply_elas files);
+  supply_point_elas_check.py reads them there (before, from the raw set).
 - **Runs added to the published results stores without downloading them (4 December 2026; the project lead: "is not
   there a way to update without downloading?"):** tools/run/copy_store_runs.py --sparse copies runs into a store of which
   only the runs table, the other tables' Delta logs and RUNS.csv are at hand (an append writes new Parquet files and a
