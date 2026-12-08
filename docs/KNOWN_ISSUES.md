@@ -8422,6 +8422,16 @@ HEIR and BULF = BULL + BULH summed; so the reference's and the trend's heifer, b
 against the activities' levels?) and which the model's heads follow; then one definition in both trajectories and in
 model_activities.csv.
 
+Traced so far (8 December 2026, the project lead: "where does it enter the coco?"): COCO knows the aggregates only
+(DACT: DCOW, BULF, HEIF, GRAS; sets.gms l. 2279, DACT_TO_PACT l. 3084). Their national levels enter in COCO1,
+coco/coco1_anim.gms l. 532-552: HEIF.LEVL = GROF.IHEI (the heifers produced) where COCO has no level, between the
+heifers slaughtered SLGH.IHEI minus live imports and plus live exports; BULF the same with IBUL; HEIF.LEVL + HEIR.LEVL
+then set GROF.IHEI (l. 573-588). The split is CAPREG's, capreg/split_acts_o.gms l. 32-64 (capreg.gms l. 1146): BEEF of
+the high and low activities 1.2 and 0.8 times the aggregate's, and H.LEVL = F.LEVL x (F.BEEF - L.BEEF) / (H.BEEF -
+L.BEEF) = F.LEVL / 2, L.LEVL = F.LEVL - H.LEVL; so at the split HEIL + HEIH = HEIF and BULL + BULH = BULF (DCOL, DCOH
+halves of DCOW, l. 106-107). The departure of CAPRI's 2017 rows from the sums therefore arises after the split, in a
+later CAPREG step (not found yet); CAPTRD's base mean keeps the sums.
+
 <a id="k270"></a>
 ### K270: the trend trajectory's per-activity medians and base (found and fixed 8 December 2026)
 
