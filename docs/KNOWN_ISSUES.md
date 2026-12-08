@@ -8487,8 +8487,15 @@ oilseeds at 1.00-1.02 but SI (1.35) and LT (1.13).
   7.61, AT 1.22 / 1.29) and the young cattle in Portugal (YCOW 1.49 / 1.21, YBUL 1.96 / 1.65): not this issue.
 - **What it changes:** the regional supply models' response to every price change of a crop with seed and losses
   (cereals, pulses, potatoes; milk and sheep and goat milk through their losses); the market supply Hessian.
-- **Status:** fixed on fixes-dec8; the six-unit Green Deal pair and the full-EU run (next cloud job) to report its
-  effect before dev. The pairs still outside the agreed 1% tolerance: K266.
+- **The six-unit Green Deal pair** (PT18, AT33, DE11, FR24, IR01, DK00; the fix 11dacc1 against f4278a7, 8 December
+  2026): both converged in 21 loops without a relaxed regional NLP; the baselines' activity levels and MGVA identical
+  (the calibration; the income adds the on-farm use back as CAPRI's TOOU); compare_runs.py's indicators within 0.1 point;
+  the prices' scenario changes within 0.02 point; the crops' scenario changes within 1.8 points, the largest in
+  Portugal (other cereals +178.3% against +176.5%, potatoes -45.3% against -44.0%, barley +3.3% against +4.1%). The
+  Green Deal moves these crops mostly through its policies' shocks, the prices within +-1.3% (KB
+  plans/supply_elas/k265/gd_pair/).
+- **Status:** fixed on fixes-dec8; the full-EU run (next cloud job) to report its effect before dev. The pairs still
+  outside the agreed 1% tolerance: K266.
 
 <a id="k264"></a>
 ### K264: the market supply Hessian's price experiments let the yields respond (found 6 December 2026)
