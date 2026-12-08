@@ -976,6 +976,10 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   UVAG one (equal to capri_price_ratios' before), the lambs included (capri_mod/tests/test_young_animal_prices.py).
   supply_point_elas_check.py compares CAPRI's experiment's unit value with the model's. Portugal, Austria and Malta
   after it, in CAPRI's form: all 77 own-price pairs within 1% of CAPRI's.
+- **Turkey's young-animal values per head (8 December 2026, with K267):** the median of the other countries until now
+  (build_young_animals.py's pattern missed the national row TUR; piglets 25.4 against CAPRI's 40.6 EUR per head);
+  the builder reads TUR, its --national-values step set them from CAPRI's base year UVAG (every other country
+  unchanged), the 2030 tables rebuilt on the raw set's sim_ini (every other row identical).
 - **K268: the feed energy bulk's 2030 price as CAPRI's supply models hold it (8 December 2026; the project lead:
   "maybe ... dep-14 needs fix"):** checking every price CAPRI's supply models hold against the reported one (its 2030
   reference's supply balance dual PSHW against UVAG) left FENE in Norway, Turkey and the United Kingdom (UvagE 146.71,

@@ -8454,10 +8454,14 @@ d_p), a push towards T2 of D_cal too much per unit of the mix column.
   CAPRI's accounts at UVAG; equal to capri_price_ratios' real_ratio, checked by the builder). YOUNG_PRODUCTS gains the
   lambs. Tests: capri_mod/tests/test_young_animal_prices.py; supply_point_elas_check.py compares the experiment's unit
   value with the model's (PPRI).
-- **Not changed:** Turkey's young-animal values per head in the model's tables differ from the reference's base year
-  UVAG (piglets 25.4 against 40.6, young cows 1314 against 1770): the factor is taken on the reference's, so Turkey's
-  supply models hold PPRI x their table's value / the reference's (open, outside the EU; the tables' source to be
-  traced).
+- **Turkey's values per head (found with it, fixed 8 December 2026):** the young-animal tables' values per head are
+  the country's base year UVAG (tools/build/build_young_animals.py), read from CAPRI's 2017 dumps by a pattern of
+  8-letter regions, which missed Turkey's national row TUR: Turkey's regions held the median of the other countries
+  (piglets 25.4 against CAPRI's 40.6 EUR per head, young cows 1314 against 1770, lambs 11.2 against 13.3). The builder
+  reads TUR now; its --national-values step set the values without the dumps (not in the project's sources since the
+  container's reset) from CAPRI's 2030 reference's base year UVAG (the K267 extract), stopping unless every other
+  country keeps its value (all did); tools/build/build_young_animals_2030.py rerun on the raw set's sim_ini_21730 DATA
+  reproduced every other row of the 2030 tables. Test: test_young_animal_prices.py (every region's value its country's).
 - **Measured (8 December 2026):** Portugal, Austria and Malta in CAPRI's form (supply_point_elas_check.py --feed-bulks
   capri): all 77 own-price pairs within 1% of CAPRI's p_elasSupp (84.4% before), the 21 young animals' to 1e-3 (Austria's
   young cows 1.007, CAPRI 1.007; Portugal's 1.212, 1.212; the lambs 0.074, 0.130, 0.035 as CAPRI's); cross-price same
