@@ -133,7 +133,7 @@ def capri_yani_price_points(year: int, ccs) -> pd.DataFrame:
     sim = str(year)[2:]
     mvf = (ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / f"17{sim}" / "trajectories"
            / f"capri_young_animal_prices_{year}.csv")
-    mv_ = pd.read_csv(mvf, keep_default_na=False)
+    mv_ = pd.read_csv(mvf, keep_default_na=False, float_precision="round_trip")
     mv = {(m, p): float(x) for m, p, x in zip(mv_.ms, mv_["product"], mv_[f"ppri_{year}"])}
     out = []
     for cc in ccs:

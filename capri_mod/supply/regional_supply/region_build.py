@@ -83,19 +83,15 @@ def UVAG_PACT_TO_Y(prices: pd.Series) -> pd.Series:
 
 
 def _region_costs(data: Dict, region: str) -> pd.Series:
-    """Variable costs for one region, falling back to the EU mean.
-
-    `variable_costs.csv` is a region x activity matrix. Earlier versions collapsed
-    it to an EU mean before use, which meant every region was solved with identical
-    costs and regional cost structure could not influence cropping decisions (nor
-    scenario responses). This resolves the row for the region and fills any missing
-    activity from the EU mean so no activity is left undefined.
-    """
+    """Variable costs for one region: its row of `variable_costs.csv` (CAPRI's input cost per unit of the region's
+    activities). An activity without one has none here (NaN): the margins take the animals' from CAPRI's TOIN per model
+    head (livestock_cost_coef) and stop where an activity with a base level has no cost (net_revenues). Until
+    8 December 2026 a missing cell took the EU mean, a stand-in CAPRI does not have; no grown crop used it (the
+    animals' cells, empty, were replaced by livestock_cost_coef)."""
     regional = data.get("variable_costs_regional")
-    eu_mean = data["variable_costs"]
-    if regional is not None and region in regional.index:
-        return regional.loc[region].combine_first(eu_mean)
-    return eu_mean
+    if regional is None or region not in regional.index:
+        raise ValueError(f"{region}: no row in variable_costs.csv (CAPRI's input costs of the region)")
+    return regional.loc[region]
 
 
 def _capri_ms_targets(table, geo_map, kind: str, region: str):

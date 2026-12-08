@@ -41,7 +41,7 @@ from typing import Dict, List, Optional
 import numpy as np
 import pandas as pd
 
-from .trajectory import BaselineTrajectory
+from .trajectory import BaselineTrajectory, TrajectoryError
 from .equations.breeding import p_animReqCopy_ENNE_nonlact, p_animReqCopy_NEA_share
 from .equations.calc_nexport import CRPR_EXPT_COMI
 from .reconcile import reconcile_projected_data, ReconciliationReport
@@ -186,16 +186,36 @@ class ProjectionModule:
             for by_year in (blk or {}).values() if isinstance(by_year, dict)
             for yy, v in by_year.items() if str(yy) == str(year))
 
+        # the cells with a value and no regional factor of a trajectory with regional detail (no stand-in, KNOWN_ISSUES
+        # K269): kept as they are, checked below against the model's levels at the year
+        no_factor = []
+        # CAPRI's results of the year carry every cell CAPRI grows, its own (capri_ref_<year>: CAPMOD's reference) as its
+        # trend's (captrd_<year>: CAPTRD's series over its base mean, which is CAPRI's 2017 results; KNOWN_ISSUES K270):
+        # a cell with a level at the year and no factor of its region stops the run (no stand-in)
+        capri_levels = str(getattr(traj, "name", "")).startswith("capri_ref")
+
+        def _nf(block, reg, col, v):
+            if pd.notna(v) and float(v) > 0:
+                no_factor.append((block, reg, col))
+
+        def _rf(block, col, reg, v, table=None):
+            """The region's own factor of the cell; None where the trajectory has none (the cell recorded). `table`: the
+            data table the cell is checked on, if not the block's (the crops' areas take the herds block's level
+            factors)."""
+            f = traj.factor(block, col, year, region=reg, strict=True)
+            if f is None:
+                _nf(table or block, reg, col, v)
+            return f
+
         # --- yields: per-activity factors
         if "yields" in data and isinstance(data["yields"], pd.DataFrame):
             y = data["yields"]
             for col in y.columns:
-                # per-region factor where the trajectory has it, else the
-                # activity-level value
+                # the region's own factor where the trajectory has regional detail, else the activity-level value
                 if traj.regional.get("yields"):
                     for reg in y.index:
-                        f = traj.factor("yields", col, year, region=reg)
-                        if f != 1.0:
+                        f = _rf("yields", col, reg, y.at[reg, col])
+                        if f is not None and f != 1.0:
                             y.at[reg, col] = y.at[reg, col] * f
                 else:
                     f = traj.factor("yields", col, year)
@@ -206,15 +226,22 @@ class ProjectionModule:
         if "animal_numbers" in data and isinstance(data["animal_numbers"], pd.DataFrame):
             a = data["animal_numbers"]
             for col in a.columns:
+                if col == "COWS":
+                    continue          # the cows' total, derived below
                 if traj.regional.get("herds"):
                     for reg in a.index:
-                        f = traj.factor("herds", col, year, region=reg)
-                        if f != 1.0:
+                        f = _rf("herds", col, reg, a.at[reg, col])
+                        if f is not None and f != 1.0:
                             a.at[reg, col] = a.at[reg, col] * f
                 else:
                     f = traj.factor("herds", col, year)
                     if f != 1.0:
                         a[col] = a[col] * f
+            # COWS, the herd table's total of the dairy and suckler cows (DCOW + SCOW, tools/build/build_capri_base.py),
+            # is no activity and has no factor of its own: the sum of the projected herds (until 8 December 2026 it
+            # stood at its 2017 value, the trajectories carrying no COWS factor; no model code reads it; K269)
+            if "COWS" in a.columns and {"DCOW", "SCOW"} <= set(a.columns):
+                a["COWS"] = a["DCOW"].fillna(0.0) + a["SCOW"].fillna(0.0)
 
         # --- land: per-land-type factors (drives the reconciliation target)
         if "land" in data and isinstance(data["land"], pd.DataFrame):
@@ -223,8 +250,8 @@ class ProjectionModule:
                 if traj.regional.get("land"):
                     # per region where the trajectory has it (CAPRI's 2030 reference: capri_data/scenarios/capri_ref_2030)
                     for reg in L.index:
-                        f = traj.factor("land", col, year, region=reg)
-                        if f != 1.0:
+                        f = _rf("land", col, reg, L.at[reg, col])
+                        if f is not None and f != 1.0:
                             L.at[reg, col] = L.at[reg, col] * f
                 else:
                     f = traj.factor("land", col, year)
@@ -256,8 +283,8 @@ class ProjectionModule:
                 if col not in lv and not any(col in (traj.regional.get("herds", {}).get(r) or {}) for r in ar.index[:5]):
                     continue
                 for reg in ar.index:
-                    f = traj.factor("herds", col, year, region=reg)
-                    if f != 1.0 and pd.notna(ar.at[reg, col]):
+                    f = _rf("herds", col, reg, ar.at[reg, col], table="areas")
+                    if f is not None and f != 1.0 and pd.notna(ar.at[reg, col]):
                         ar.at[reg, col] = ar.at[reg, col] * f
 
         if self.capri_prices_dir:
@@ -337,10 +364,47 @@ class ProjectionModule:
         # results (capri_ref_*: CAPMOD's Green Deal baseline) are one consistent solution: CAPRI simulates from them as
         # they are, so they are not rescaled (9 November 2026: until then the rescaling moved them by the change of
         # the ratio, Denmark's crops +4.1% and Croatia's +2.3% above CAPRI's levels, the baseline calibration reproducing
-        # the rescaled levels; KNOWN_ISSUES K120). The plausibility checks still run.
-        capri_levels = str(getattr(traj, "name", "")).startswith("capri_ref")
-        report = reconcile_projected_data(data, base_data=None if capri_levels else self.model.data)
+        # the rescaled levels; KNOWN_ISSUES K120). The plausibility checks still run. CAPRI's trend results with their
+        # land types per region (captrd_<year> since 8 December 2026: CAPTRD's series over its base mean, the land
+        # types CAPRI's aggregates of the same crops, K270) are taken as they are too: CAPRI's simulation year takes the
+        # trend's levels (capmod/load_base_data_and_trends.gms l. 598-599, DATA(Y) = DATA(TRD) $ FROM_CAPTRD). Until
+        # then the trend trajectory had no land types (the land stayed at 2017); with them the rescaling would still
+        # have moved the crops by 0.25% on average, at most 4.4%
+        as_they_are = capri_levels or bool(traj.regional.get("land"))
+        report = reconcile_projected_data(data, base_data=None if as_they_are else self.model.data)
+        bad = self._check_no_factor(data, no_factor, capri_levels, year)
+        if bad:
+            raise TrajectoryError(
+                f"{year}: {len(bad)} cells with a level at the year and no regional factor in the trajectory "
+                f"{traj.name}, e.g. {bad[:8]}: CAPRI's results of the year carry each region's own factor (no stand-in, "
+                f"KNOWN_ISSUES K269, K270)")
         return data, report
+
+    @staticmethod
+    def _check_no_factor(data: Dict, no_factor: list, capri_levels: bool, year: int) -> list:
+        """The cells a trajectory with regional detail has no factor of (project_data's no_factor; KNOWN_ISSUES K269):
+        a stand-in only where the model keeps a level of them at the year (CAPRI projects each region on its own trend; a
+        cell its trajectory does not carry has no level there): returned as (block, region, column, level). A yield
+        counts where its crop's area or its animal's herd at the year is above 0; a level, herd or land type where it is
+        itself. NECR's yield is CAPRI's own of the year with its reference (DATA_NECR_Y)."""
+        areas, herds = data.get("areas"), data.get("animal_numbers")
+
+        def level(tab, reg, col):
+            if not isinstance(tab, pd.DataFrame) or reg not in tab.index or col not in tab.columns:
+                return 0.0
+            v = tab.at[reg, col]
+            return float(v) if pd.notna(v) else 0.0
+        bad = []
+        for block, reg, col in no_factor:
+            if block == "yields":
+                if col == "NECR" and capri_levels:
+                    continue
+                lv = max(level(areas, reg, col), level(herds, reg, col))
+            else:
+                lv = level({"herds": herds, "areas": areas, "land": data.get("land")}[block], reg, col)
+            if lv > 1e-9:
+                bad.append((block, reg, col, lv))
+        return bad
 
     #: animals whose output per head follows their projected yield
     LIVESTOCK_YIELD = ("DCOW", "SCOW", "BULF", "HFRS", "CALV", "SHGM", "SHGF", "SOWS", "PIGF", "HENS", "POUF")

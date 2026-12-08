@@ -8958,6 +8958,9 @@
    "kind": "structure",
    "rows": 75,
    "columns": 2,
+   "read_by_model": [
+    "capri_mod/projection/captrd_import.py"
+   ],
    "origin": {
     "nature": "capri",
     "builder": "build_code_lists (not in the trace yet)"
@@ -12943,7 +12946,7 @@
    "vintage": "2030 reference",
    "domain": "projection",
    "status": "live",
-   "rows": 59648,
+   "rows": 59663,
    "columns": 5,
    "units": "to be established (value_units: open)",
    "read_by_model": [
@@ -12964,12 +12967,12 @@
    "catalogue_note": "The default 2030 scenario's settings (name, source, vintage, years, provenance); its factors in growth.csv and regional.csv (capri_mod/projection/scenario_io.py; capri_data/baselines/capri_greendeal_ref/1730/capri_ref_2030.json until 31 October 2026). (not re-checked)"
   },
   "capri_data/scenarios/captrd_2030/growth.csv": {
-   "description": "CAPRI's trend projection (CAPTRD results_1770, p_result series) as growth factors per block and activity: per-activity medians of the per-region cumulative ratios 2030 / 2017 of YILD and LEVL, with the model's activity aliases (tools/build/build_captrd_trajectory.py)",
+   "description": "CAPRI's trend projection (CAPTRD results_1770, p_result series) as growth factors per block and activity: per-activity medians of the per-region cumulative ratios 2030 / 2017 of YILD and LEVL over the fallback units, levels of at least 1 in 2017 (the fallback of a trajectory without regional detail only), with the model's activity aliases (tools/build/build_captrd_trajectory.py; capri_mod/projection/captrd_import.trajectory_factors)",
    "kind": "reference",
    "vintage": "2030 (CAPTRD)",
    "domain": "projection",
    "status": "live",
-   "rows": 173,
+   "rows": 132,
    "columns": 4,
    "units": "to be established (value_units: open)",
    "read_by_model": [
@@ -12983,12 +12986,12 @@
    "catalogue_note": "CAPTRD results_1770: growth factors per block and activity (tools/build/build_captrd_trajectory.py). (not re-checked)"
   },
   "capri_data/scenarios/captrd_2030/regional.csv": {
-   "description": "CAPRI's trend projection as per-region growth factors (where the base value is >= 1.0), keyed by CAPRI's four-character codes and by the model's regions (tools/build/build_captrd_trajectory.py)",
+   "description": "CAPRI's trend projection as per-region growth factors, the 2030 series over the base mean BASM (CAPRI's 2017 results) where that is > 0, as they are (a 2030 level the series does not list is 0), the model's composites and the land types from CAPRI's land aggregates; keyed by CAPRI's four-character codes and by the model's regions (tools/build/build_captrd_trajectory.py; until 8 December 2026 where the base value was >= 1.0 and within [0.2, 5], KNOWN_ISSUES K270)",
    "kind": "reference",
    "vintage": "2030 (CAPTRD)",
    "domain": "projection",
    "status": "live",
-   "rows": 68928,
+   "rows": 60153,
    "columns": 5,
    "units": "to be established (value_units: open)",
    "read_by_model": [
@@ -14488,6 +14491,22 @@
    "origin": {
     "nature": "source-extract"
    }
+  },
+  "capri_data/sources/raw/capri/results/baseline/results_1770/captrd_series_levl_yild.parquet": {
+   "description": "CAPRI's trend projection CAPTRD, results_1770 (base 2017): p_result(region, activity, LEVL | YILD, 2030 | 2040 | 2050, \"series\"), the final reconciled trend, and its base mean p_result(..., \"BASM\") as the base year's (year 2017; the same in every simulation year; CAPRI's 2017 results); CAPRI's regions (eight characters) of the model's countries, the activities the trajectories carry and the crops of CAPRI's land aggregates (the raw set nuvolaTeam/capri-mod-raw, capri/results/baseline/results_1770/p_result), written and read back by tools/build/build_captrd_trajectory.py (capri_data/scenarios/captrd_2030; KNOWN_ISSUES K270)",
+   "kind": "reference",
+   "vintage": "2017-2050 (CAPTRD)",
+   "domain": "projection",
+   "status": "source",
+   "vintage_exception": "CAPRI's CAPTRD results_1770: the series of LEVL and YILD in 2030, 2040, 2050 and the base mean BASM (2017)",
+   "rows": 112359,
+   "columns": 6,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_captrd_trajectory (not in the trace yet)"
+   },
+   "catalogue_note": "extract of CAPRI's p_result (the raw set) written and read back by tools/build/build_captrd_trajectory.py, kept so its output can be rebuilt without the raw set (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },
   "capri_data/sources/raw/capri/results/capmod/res_2_1730greendeal_ref/manure_gases.parquet": {
    "description": "CAPRI's 2030 reference's animal rows of the manure N losses (the raw set nuvolaTeam/capri-mod-raw, capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut), kept by tools/build/build_manure_gas_shares_ref_2030.py --download: LEVL (1000 heads), MANN (kg N per head), the N2O items (kg N2O per head), NH3 and NOX items, GASANI, RUNANI (kg N per head)",

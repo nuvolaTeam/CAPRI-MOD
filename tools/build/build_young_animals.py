@@ -229,14 +229,11 @@ def build(dest_name: str) -> None:
                       "value_eur_head": float(nat_uvag.get(_mr.national_code(reg)[:2], {}).get(b, 0.0))}
         if rec:
             res[reg] = rec
-    # countries without a national UVAG in the dumps (Spain): median of the other countries (REGISTERED)
-    import statistics as _st
-    med = {b: _st.median([r[b]["value_eur_head"] for r in res.values() if b in r and r[b]["value_eur_head"] > 0])
-           for b in BAL}
-    for r in res.values():
-        for b, x in r.items():
-            if not x["value_eur_head"]:
-                x["value_eur_head"] = med[b]
+    # every country's own national UVAG (until 8 December 2026 a country without one took the median of the others, a
+    # proxy that Turkey's regions held, its national row TUR unread; none needs it since): a missing one stops the build
+    miss = sorted({(reg, b) for reg, r in res.items() for b, x in r.items() if not x["value_eur_head"]})
+    if miss:
+        raise SystemExit(f"no national UVAG of the young animal for {miss[:10]} ({len(miss)}): the dumps' national rows")
     # source: CAPRI 2017 regional results (res_17*): YCAM/YCAF/YBUL/YHEI/YCOW/YPIG outputs and ICAM/ICAF/IBUL/IHEI/ICOW/
     # IPIG inputs per 1000 head, LEVL weights; national UVAG; supply_model.gms INPANI_. Units: head per head; 1000 head
     # (base_net_export); EUR per head (value)

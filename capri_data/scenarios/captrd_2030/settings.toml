@@ -5,10 +5,10 @@ base_year = 2017
 target_years = [2030]
 
 [provenance]
-extracted_from = "capri_sources/reference/captrd_results/1770/series.csv.gz (results_1770.gdx p_result, series; tools/build/build_captrd_trajectory.py)"
 datatype_read = "series (final reconciled trend in projection years; BASM is a constant base-mean, not the projection)"
-aggregation = "per-activity median of per-region cumulative ratios"
-factor_band = [0.2, 5.0]
+aggregation = "per-activity median of per-region ratios (EU fallback of trajectories without regional detail only)"
+factor_band = "none"
 min_cells_per_activity = 3
-regional_detail = "per-region factors carried where the base value is >= 1.0; the per-activity median is the fallback elsewhere"
+regional_detail = "per-region factors where the base value is > 0; a target level the results do not list is 0 (GAMS stores no zero); the land types from CAPRI's land aggregates, ARAC and FRUN the sums of their crops (calc_lulucf_carbon.gms l. 65-68)"
+extracted_from = "capri_data/sources/raw/capri/results/baseline/results_1770/captrd_series_levl_yild.parquet (results_1770.gdx p_result, series; the raw set capri/results/baseline/results_1770/p_result.parquet; tools/build/build_captrd_trajectory.py)"
 model_keys = "model activity aliases and model regions added by tools/build/build_trajectory_model_keys.py (CAPRI-keyed entries kept)"

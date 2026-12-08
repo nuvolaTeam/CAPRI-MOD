@@ -1014,6 +1014,7 @@ INSERT INTO data_kind VALUES
   ('capri_data/sources/raw/capri/results/sim_ini_21730/fnut_uvap_uvab_bas.parquet', 'coefficients', 'by file: CAPRI''s coefficients and elasticities'),
   ('capri_data/sources/raw/capri/results/sim_ini_21730/ms_farm_balance_items.parquet', 'coefficients', 'by file: CAPRI''s coefficients and elasticities'),
   ('capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/feed_bulk_prices.parquet', 'reference', 'by file: CAPRI''s 2030 reference''s feed bulk prices'),
+  ('capri_data/sources/raw/capri/results/baseline/results_1770/captrd_series_levl_yild.parquet', 'reference', 'by file: CAPRI''s trend projection''s series'),
   ('capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/young_animal_prices.parquet', 'reference', 'by file: CAPRI''s 2030 reference''s young-animal prices'),
   ('capri_data/sources/raw/capri/results/sim_ini_21730/onfarm_items.parquet', 'coefficients', 'by file: CAPRI''s coefficients and elasticities'),
   ('capri_data/sources/raw/capri/results/markmarket_greendeal_1730et_base_1717/sugar_processing_dataout_2030.parquet', 'reference', 'by rule: extract of CAPRI''s 2030 reference'),

@@ -2386,6 +2386,21 @@ COMMENT ON TABLE src_feed_bulk_prices IS 'CAPRI''s 2030 Green Deal reference''s 
 INSERT INTO value_units VALUES
   ('src_feed_bulk_prices', 'value', 'U_EuPerTon', 'capri', 'CAPRI dataOut(region, "", item, bulk, 2030): EUR per t');
 
+-- file: capri_data/sources/raw/capri/results/baseline/results_1770/captrd_series_levl_yild.parquet
+CREATE TABLE src_captrd_series_levl_yild (
+    capri_region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    item VARCHAR NOT NULL CHECK (item IN ('LEVL', 'YILD')),
+    position VARCHAR NOT NULL CHECK (position IN ('BASM', 'series')),
+    year INTEGER NOT NULL CHECK (year IN (2017, 2030, 2040, 2050)),
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (capri_region, activity, item, year)
+);
+COMMENT ON TABLE src_captrd_series_levl_yild IS 'CAPRI''s trend projection CAPTRD, results_1770 (base 2017): p_result(region, activity, LEVL | YILD, 2030 | 2040 | 2050, "series"), the final reconciled trend, and its base mean p_result(..., "BASM") as the base year''s (year 2017; the same in every simulation year; CAPRI''s 2017 results); CAPRI''s regions (eight characters) of the model''s countries, the activities the trajectories carry and the crops of CAPRI''s land aggregates (the raw set nuvolaTeam/capri-mod-raw, capri/results/baseline/results_1770/p_result), written and read back by tools/build/build_captrd_trajectory.py (capri_data/scenarios/captrd_2030; KNOWN_ISSUES K270)';
+INSERT INTO value_units VALUES
+  ('src_captrd_series_levl_yild', 'year', NULL, 'open', 'a calendar year, not a quantity'),
+  ('src_captrd_series_levl_yild', 'value', NULL, 'open', 'CAPRI p_result series: LEVL in CAPRI''s activity units (1000 ha, 1000 heads), YILD in CAPRI''s yield units per activity');
+
 -- file: capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/young_animal_prices.parquet
 CREATE TABLE src_young_animal_prices (
     region VARCHAR NOT NULL,

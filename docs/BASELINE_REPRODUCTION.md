@@ -61,15 +61,21 @@ Each step is what CAPRI does; the code is in `capri_mod/projection/` and `capri_
    model's base is CAPRI's own; the linear terms are the model's, calibrated in step 7). The trajectory carries the reference's levels and yields
    over CAPRI's 2017 results, per region and activity (sheep and goats, calves as CAPRI's totals), and the land types
    (ARAC, FRUN, GRAS, FALL; CAPRI's 2030 UAA is 2.1% below 2017). The trend projection stays available
-   (`scenarios/captrd_2030`, `run_f2f.py --trajectory captrd`); it is keyed by CAPRI codes and regions, and
-   `tools/build/build_trajectory_model_keys.py` adds model-keyed entries.
+   (`scenarios/captrd_2030`, `run_f2f.py --trajectory captrd`; since 8 December 2026 CAPTRD's 2030 series over its base
+   mean, which is CAPRI's 2017 results, per region, built with the same factor function,
+   `captrd_import.trajectory_factors`: KNOWN_ISSUES K270); it is keyed by CAPRI codes and regions, and
+   `tools/build/build_trajectory_model_keys.py` adds model-keyed entries. A region without its own factor stops the
+   projection with either trajectory (K269, K270).
 2. **Livestock output per head follows the projected yield** (`ProjectionModule._project_livestock`), and so do the
    requirements (dairy cows: energy, protein and dry matter from `breeding.gms`'s functions, manure N per kg milk;
    `RationModel(scale=...)`).
 3. **Crop areas follow their trajectory factor.** With a trend projection (CAPTRD) the reconciliation then restores
    each region's 2017 cropped-area-to-land ratio; with CAPRI's own results (`capri_ref_*`) it does not (9 November
    2026): they are one consistent solution, and CAPRI simulates from them as they are (until then the rescaling put
-   Denmark's crops 4.1% and Croatia's 2.3% above CAPRI's levels; KNOWN_ISSUES K120).
+   Denmark's crops 4.1% and Croatia's 2.3% above CAPRI's levels; KNOWN_ISSUES K120). Since 8 December 2026 the trend
+   trajectory carries its land types too (CAPRI's land aggregates of the same crops), so its levels are taken as they
+   are, as CAPRI's simulation year takes the trend's (DATA(Y) = DATA(TRD)); the rescaling applies only to a trajectory
+   without land types per region (K270).
 4. **CAPRI's 2030 market**: bilateral market with CAPRI's 2030 flows and the non-EU world of CAPRI's 2030 reference
    (docs/ARMINGTON_MARKET.md); CAPRI's 2030 prices and premiums in 2017 money (`capri_mod/projection/prices.py`).
 5. **Purchased feed at CAPRI's 2030 bulk prices** (`projection/prices.py`): the rations' five bulks take CAPRI's 2030

@@ -9,10 +9,11 @@ The data sourcing registry's log of checks, fixes and decisions (201 entries, mo
 [KNOWN_ISSUES_REGISTRY_LOG.md](dev/KNOWN_ISSUES_REGISTRY_LOG.md), verbatim, with the triage of its open entries against
 the code: they became K92-K96, joined K73, K80, K91, or were closed or historical.
 
-## Open (22)
+## Open (23)
 
 | # | Issue | Status |
 |---|---|---|
+| [K271](#k271) | CAPRI's 2017 results and 2030 reference hold aggregate rows BULF, HEIF (and CACR's level) that are not the sums of their split activities (Spain's ES42 bulls BULF 27.4 against BULL + BULH 138.3; Austria's AT12 heifers HEIF 14.7 against HEIL + HEIH 23.8), while CAPTRD's rows are the sums; the model's heifer and bull heads are tied to CAPRI's rows (capri_level_ratio.csv over HEIF + HEIR) where codes/model_activities.csv names the split activities summed; the two trajectories' heifer, bull and calf factors differ by more than 1% in about 140-225 regions | open (8 December 2026): to trace which quantity CAPRI's rows are (CAPREG, the reports) and which the model's heads follow |
 | [K268](#k268) | The purchased feed bulk FENE's 2030 price in the rations of Norway, Turkey and the United Kingdom at CAPRI's reported UVAG, where CAPRI's supply models hold its expected unit value UvagE (= the supply balance's dual): the United Kingdom 364.73 against 144.39 EUR per t, Norway 191.48 against 146.71, Turkey 204.31 against 173.06 (register DEP-14's area); every other bulk and member state the same in both | fixed on fixes-dec8 (8 December 2026): the rations at UvagE (capri_feed_bulk_prices_2030.csv); the full run in the next cloud job |
 | [K267](#k267) | The supply models' young animals at CAPRI's reported 2030 unit value (UVAG, its accounts' EAAG / GROF), where CAPRI's supply models value them at its producer price PPRI (the supply balance's dual; Austria's young cows 1418 against 1206 EUR per head, Portugal's 2204 against 2703): the market's young-animal price changes reached them by x % of the wrong value (Austria x 0.85, Portugal x 1.23); the lambs without a 2030 factor (their base year's value) | fixed on fixes-dec8 (8 December 2026): the supply at PPRI, the accounts at UVAG (capri_young_animal_prices_2030.csv); PT, AT, MT: all 77 own-price pairs within 1% (in CAPRI's form); the six-unit Green Deal pair measured locally, the full-EU run in the next cloud job |
 | [K266](#k266) | Supply point elasticities outside the agreed 1% of CAPRI's after K265 (Portugal, Austria, Malta): the crops' gaps came from the experiment's form (DEP-65), the young animals' from their value in the supply models (K267) | explained (8 December 2026): with K267 and in CAPRI's form all 77 own-price pairs of PT, AT, MT within 1%; the 35 member states in the next cloud job |
@@ -36,10 +37,12 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K247](#k247) | CAPRI's milk feeds FMIL have a gross energy of 0.0007-4.31 Mcal per kg DM by member state: under %MLK_DISAGG% YES three of their products (WMIO, WHEP, CASE, the parts of whole milk powder) have no composition and no default product (DEF_PRD), so they count with GE 0 | fix available, CAPRI's form the default (environment.milk_products_ge, register FIX-19): the three products with a default product give FMIL 3.99-5.53 and the calves' enteric CH4 +1-2% (median, up to +27%) on CAPRI's 2030 rations; the default for the project lead to decide (2 December 2026) |
 | [K248](#k248) | The manure pool market left out CAPRI's calibration wedges v_mPoolPriceCal (e_mPoolBenefits' fixed term), so the links' cost against the pools' prices was not shifted (IT to FR 1,262 instead of 414 EUR per t of N, BL, DE, NL to FR not 0) and the calibration's flows could not shrink: in the Green Deal France's net manure imports +9.3 kt N against CAPRI's +62.7, Italy's net exports +55.6 against +73.8, France's herds 1.7-3.8 points above CAPRI's, Italy's below | fixed in the code (2 December 2026, outer_loop.manure_pool_calibration "capri"; CAPRI's calibration ported, its wedges equal CAPRI's dumps' within 7.4e-7 EUR per t); the effect needs a full-EU Green Deal run |
 
-## Resolved (239)
+## Resolved (241)
 
 | # | Issue | Status |
 |---|---|---|
+| [K270](#k270) | The trend trajectory captrd_2030 (`--trajectory captrd`, CAPRI's CAPTRD results 1770) had regional factors only where the 2017 value was at least 1 and within [0.2, 5] (projection.captrd_factor_bounds), none for the model's composites and no land types, over the series' single-year 2017 (not CAPRI's 2017 results): 4,003 cells with a level at 2030 took the per-activity median of the EU's regions, the land stayed at 2017 and the crops were rescaled to it | fixed 8 December 2026 (the project lead: "ok proceed", "they have to agree"): from CAPTRD's p_result in the raw set, the 2030 series over CAPTRD's base mean BASM, which is CAPRI's 2017 results (94.5% of the levels, 90.5% of the yields equal to 1e-6; the rest CAPMOD's aggregate rows, K271), so factor x the model's 2017 = the trend's level as CAPRI's simulation year takes it (DATA(Y) = DATA(TRD)); the factor function of CAPRI's 2030 reference (no band, CAPRI's zeros, the composites, the land types from CAPRI's land aggregates); no cell without its factor at 2030 (the projection stops on one, as with the reference); the trend's levels taken as they are (no land rescaling) |
+| [K269](#k269) | Stand-ins for missing country or regional values (the project lead, 8 December 2026: "the median fallback is a proxy ... unless capri does the same"): CAPRI has none of them (its prices and costs are its member states' and regions'; a product a member state does not produce has no price) | removed (8 December 2026): the price ratios' EU median, the variable costs' EU mean, Turkey's young-animal median, the grass dry matter median, the 2030 reference trajectory's per-activity median (7 heifer yield cells, 1.026 for CAPRI's 1.0) and the herd table's COWS total at 2017; a cell of CAPRI's reference without its factor stops the projection; the accounts' bought feed already CAPRI's (the EU cereal mix cancels); the trend trajectory's medians: K270 |
 | [K264](#k264) | The market supply Hessian's price experiments let the yields respond to the shocked price (and the area to the yield's extra revenue); CAPRI's hold the yields and add p_yieldElas x netput to the diagonal: Austria's point elasticities of the cereals, oilseeds and potatoes 8-37% above CAPRI's 2030 ones | ported 6 December 2026 (local, market.hessian_yields "capri"): Austria 24 of 28 within 5% (17 before); the six-unit Green Deal pair unchanged (within 9e-4, 21 iterations both); the full EU before dev |
 | [K263](#k263) | The PMP recipe's 2030 calibration point was CAPRI's 2030 reference results, not its calibration of the supply models (fodder and young animals' prices not the calibration's); fallow took one technology everywhere | fixed for the data, the young animals, fallow, the arable rent and the energy crops (6 December 2026): 97.8% of CAPRI's 2030 terms within 5% (89.1%), 2040 98.2%, 2050 98.6%, 2017 99.7%; grassland open |
 | [K262](#k262) | The PMP recipe (supply.pmp_source "recipe") rebuilt without CAPRI's PELA estimates on 4 December 2026: the builder read none from a missing dump without a word; 872 member-state terms took CAPRI's assumed elasticities | fixed (6 December 2026): PELA read from the raw set (the project lead's upload of dat/estnlp/results.gdx), the recipe's tables back to their values before 4 December (within 5e-15); no model input had changed (the model-form files take the regional units' terms) |
@@ -8403,6 +8406,98 @@ d_p), a push towards T2 of D_cal too much per unit of the mix column.
   -0.413 (-0.504). K196's dual ratio (nsur_dual_ratio2.py, 214 units) 10% / 50% / 90%: 0.907 / 0.962 / 0.992 (ckpt15r
   0.834 / 0.922 / 0.974). The Green Deal against CAPRI's step (compare_capri_gd.py): the EU activities' mean gap 0.59
   -> 0.46 points, the EU area gap 1.93% -> 1.40%; 36 outer iterations (ckpt16 32).
+
+<a id="k271"></a>
+### K271: CAPRI's aggregate rows BULF, HEIF, CACR against their split activities (found 8 December 2026)
+
+Found comparing CAPTRD's base mean with CAPRI's 2017 results (K270): CAPRI's res_17 and its 2030 reference
+(res_2_1730greendeal_refdefaulta) hold rows BULF, HEIF and CACR whose LEVL is not the sum of the activities CAPRI splits
+them into (SplitActs: BULL/BULH, HEIL/HEIH; the calves CAMF, CAFF, CAMR, CAFR): Spain's ES42 BULF 27.36 (2017), 28.11
+(2030) against BULL + BULH 138.3 and 142.2; Austria's AT12 HEIF 14.69 and 16.96 against HEIL + HEIH 23.83 and 25.18 (the
+factors 1.155 against 1.057). CAPTRD's rows are the sums (its BASM BULF 138.29, HEIF 23.83), DCOW is DCOL + DCOH in both.
+The model ties its heifers' and bulls' heads to CAPRI's rows (capri_level_ratio.csv: model heads over HEIF + HEIR, BULF;
+the 2030 reference trajectory's HFRS factor HEIF + HEIR, K172), while codes/model_activities.csv names HFRS = HEIL + HEIH +
+HEIR and BULF = BULL + BULH summed; so the reference's and the trend's heifer, bull and calf factors differ by more than
+1% in about 140 (heifers) to 225 (calves' yields) regions. Open: which quantity CAPRI's rows are (CAPREG's herd in stock
+against the activities' levels?) and which the model's heads follow; then one definition in both trajectories and in
+model_activities.csv.
+
+<a id="k270"></a>
+### K270: the trend trajectory's per-activity medians and base (found and fixed 8 December 2026)
+
+captrd_2030 (tools/build/build_captrd_trajectory.py, capri_mod/projection/captrd_import.extract_trajectory) is the model's
+alternative 2030 trajectory from CAPRI's trend projection (CAPTRD results_1770, p_result, "series"). Its regional factors
+are the model's rules, not CAPRI's: a region's own factor only where its 2017 value is at least 1.0 (MIN_BASE) and its
+ratio within projection.captrd_factor_bounds [0.2, 5]; a 2030 value CAPTRD does not list (GAMS stores no zero) gives no
+factor instead of 0; the model's composite activities have none (its heifers HFRS take CAPRI's HEIF alone, without HEIR;
+the dairy cows' milk yield is not CAPRI's DCOW YILD). Everywhere else the per-activity median of the EU's regions. CAPRI's
+CAPTRD projects every region (its regional trends, consistent with the member states'), so the median is a stand-in.
+
+Measured at 2030 (8 December 2026, the projection's count, scratchpad k269feed/k270_size.py): 4,003 cells with a level at
+the year: 3,028 crop areas (1,259 kha of 231,933), 491 herd cells (the heifers 2,765 of 21,174 thousand heads, 13%; the
+laying hens 39,925 of 704,844, 5.7%), 484 yield cells; by crop, the pulses' area 9.9%, other oilseeds 13%, industrial crops
+15%, nurseries 28%, flowers 32%, fodder roots 32%.
+
+- **Rebuilt (8 December 2026; the project lead: "ok proceed"):** tools/build/build_captrd_trajectory.py extracts
+  p_result from the raw set (capri/results/baseline/results_1770; kept as
+  capri_data/sources/raw/capri/results/baseline/results_1770/captrd_series_levl_yild.parquet: LEVL and YILD, the series
+  of 2030, 2040, 2050 and the base mean BASM) and builds the factors with the function of CAPRI's 2030 reference
+  (capri_mod/projection/captrd_import.trajectory_factors, moved there from build_trajectory_capri_ref.py; capri_ref_2030
+  rebuilt through it identical): every region's factor where the base is > 0, as it is; CAPRI's zeros; the model's
+  composites (the heifers HFRS = HEIF + HEIR: before HEIF alone; the calves CALV = CAMF + CAFF + CAMR + CAFR, the
+  model's members: before CAPTRD's own CACR row, another aggregate, Austria's AT12 365 against 228 thousand); the land
+  types from CAPRI's land aggregates, ARAC and FRUN the sums of their crops (envind/calc_lulucf_carbon.gms l. 65-68,
+  captrd_import.DATA_landUseAgg_LEVL; before, no land block). The band setting projection.captrd_factor_bounds removed.
+- **The base (the project lead, 21:02, on the two 2017s differing: "ok, they have to agree"):** the first rebuild took the
+  series' 2017, CAPTRD's single-year data (P_Data), of which only 57% of the levels were within 5% of CAPRI's 2017
+  results, and left 232 cells without a factor. CAPTRD's base mean BASM (the same in every simulation year) is CAPRI's
+  2017 results: equal to 1e-6 in 94.5% of 14,529 levels and 90.5% of 14,038 yields (Austria's AT12 soft wheat 179.194,
+  Spain's ES42 dairy cows 25.153; ARAC as the sum of its crops 714.910 in both); the rest are the aggregate rows of K271
+  (BULF, HEIF, CACR; DCOW's and GRAS's yields, which the model's composites do not take). And the series at 2030 is
+  CAPRI's 2030 reference's level where CAPMOD takes it from the trend (AT12 soft wheat 161.700 in both). So the factor
+  series 2030 / BASM on the model's 2017 data gives the trend's level, CAPRI's simulation-year rule
+  (capmod/load_base_data_and_trends.gms l. 598-599: DATA(Y) = DATA(TRD) $ FROM_CAPTRD): the two forms agree. With it no
+  cell is without its factor at 2030, so the projection stops on one as with the reference (the median fallback gone),
+  and the trend's levels are taken as they are (projection_module: no land rescaling where the trajectory carries the
+  land types; with them the rescaling would have moved the crops by 0.25% on average, at most 4.4%). Against CAPRI's
+  2030 reference trajectory: 95% of the herd factors, 96% of the yield factors and all but one land factor within 1%;
+  72%, 94% and 87% equal to 1e-6; the rest mostly the aggregates of K271. Guards:
+  capri_mod/tests/test_trajectory_own_factor.py.
+
+<a id="k269"></a>
+### K269: stand-ins for missing country or regional values (found 8 December 2026)
+
+The project lead (8 December 2026, 19:58-20:03): "why i read about proxy?", "what capri does?", "The median fallback is a
+proxy. keep attention high", "unless capri does the same". CAPRI's prices are its member states' (DATA(MS, "UVAG",
+product, "Y")) and its costs its regions'; a product a member state does not produce has no price and nothing needs one;
+a price its market does not set is the base year's times inflation (capmod/inflation_and_trend_interpolation.gms
+l. 69-72); its accounts cost bought feed at the feed inputs' own unit values (reports/calc_inc_indic.gms l. 33-37). It
+fills nothing with a median or a mean across countries. The model's code searched for such fallbacks (medians, EU means):
+
+- **The 2030 price ratios' EU median** (projection/prices.py: a member state's product without CAPRI's ratio took the
+  EU member states' median): 278 member state x product pairs, none grown or sold at the 2030 baseline (in CAPRI's
+  reference neither); removed: a missing ratio is none, and a caller keeping the 2017 value in the model's money follows
+  CAPRI's rule above; the EU-wide producer prices stay at 2017 (the default of fallow and set-aside only, price 0).
+  Guard: capri_mod/tests/test_price_ratios.py (every grown crop and sold animal product with its member state's ratio
+  and its own regional price, or its main output's: NECR's OCRO).
+- **The regional variable costs' EU mean** (supply/regional_supply/region_build.py _region_costs): no grown crop used
+  it (the animals' cells, empty, are replaced by CAPRI's TOIN per model head, livestock_cost_coef); removed: the
+  region's row only, a region without one stops, an activity with a base level and no cost stops (net_revenues).
+- **Turkey's young-animal values per head**: the median of the other countries (K267's note); fixed.
+- **The grass yields' dry matter share** (data/loaders.py): the regions' median for a region without its own; none
+  without; removed (a missing share stops).
+- **The trajectory's per-activity median growth factor** (trajectory.py factor: a region without its own factor took the median of the EU's regions; tools/build/build_trajectory_capri_ref.py builds each region's factor where CAPRI's 2017 value is > 0): first recorded as latent at the 2030 baseline, which was wrong for seven cells (the project lead told, 8 December 2026 20:40): the heifers' yield HFRS of Albania, Bosnia and Herzegovina, Montenegro and Slovakia's four regions took the median of CAPRI's fattening heifers' factors, 1.026. Those regions have CAPRI's replacement heifers HEIR alone (no HEIF, HEIL, HEIH in 2017 or 2030), so the model's heifers' yield there is HEIR's (tools/build/build_animal_yields.py, level-weighted over the members) and its factor HEIR's own, 1.0 (YILD 1000 in both years): the builder now writes it (15 rows of regional.csv added, nothing else changed). The herd table's COWS (dairy plus suckler cows, tools/build/build_capri_base.py) had no factor anywhere and stood at 2017 (factor 1.0; no model code reads it): it is the sum of the projected DCOW and SCOW since. With the project lead's "ok" (20:19: CAPRI's own regional factor everywhere, no threshold; stop where a grown cell lacks it) the projection with CAPRI's results of the year (capri_ref_*) stops on any cell with a level at the year and no factor of its region (projection_module.project_data, _check_no_factor, TrajectoryError; 119 NECR cells without a factor take CAPRI's 2030 yield, DATA_NECR_Y, so are not cells to grow): none at 2030. The trend trajectory keeps its median, counted: K270. Guards: capri_mod/tests/test_trajectory_own_factor.py; test_price_ratios.py's fixture (the 2030 projection) runs the check.
+- **The bought feed's price change at 2030 in the cost tables** (projection/prices.py d_feed): the model's own construct,
+  an EU cereal mix at each member state's cereal price ratios (until 8 December 2026 the EU median where the member state
+  grows the cereal not: maize in CY, EE, FI, IR, LV, MT, NO; since, no change there) and an oilcake index, added to TOIN
+  per head (livestock_cost_coef) and to the input cost table's FEED alike. In the default form (supply.animal_cost_form
+  "capri") it cancels: the regional NLP takes the herd's FEED out of its linear term (regional_nlp/problem.py, feed_lin)
+  and charges the ration (QUADRF_), and the income and the accounts put each fed herd's solved ration at the bulks' and
+  the fodders' prices in place of the feed its margin carries (income_module.feed_by_animal, eaa.py), which is CAPRI's
+  TOIN of the feed inputs at their unit values (calc_inc_indic.gms l. 33-37). Every held animal with purchased feed has
+  a ration (2,726); so the construct reaches nothing in the default; it acts in the form "toin" only. (Recorded first,
+  8 December 2026 20:10, as an open difference of the accounts: corrected the same evening after tracing it.)
+- **Status:** resolved (8 December 2026, fixes-dec8): the stand-ins removed; the trend trajectory's medians K270.
 
 <a id="k268"></a>
 ### K268: the feed energy bulk's 2030 price in Norway, Turkey and the United Kingdom (found 8 December 2026)

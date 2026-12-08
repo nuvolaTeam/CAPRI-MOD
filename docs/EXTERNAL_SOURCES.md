@@ -339,8 +339,10 @@ These are CAPRI files from the project lead's installation, converted to CSV. Th
 the tests and the parity runs, never by the model (docs/dev/CAPTRD_MOD.md section 6). Two folders are sources of
 the data pipeline: `sets/simini_21730`, read by `tools/build/build_code_lists.py` (the code lists of
 `capri_data/codes` and, since 3 November 2026, CAPRI's RMS and RMS_TO_RM in `capri_data/shared`), and
-`captrd_results/1770`, read by `tools/build/build_captrd_trajectory.py` (the CAPTRD 2030 scenario). They are
-large, so they are left out of the zip packages. Each folder is rebuilt from the uploaded originals by the tool
+`captrd_results/1770`, read by `tools/build/build_captrd_trajectory.py` (the CAPTRD 2030 scenario) until 8 December
+2026 (since, the builder reads p_result from the raw set, capri/results/baseline/results_1770/p_result.parquet, and
+keeps its series of LEVL and YILD in capri_data/sources/raw/capri/results/baseline/results_1770/
+captrd_series_levl_yild.parquet; KNOWN_ISSUES K270). They are large, so they are left out of the zip packages. Each folder is rebuilt from the uploaded originals by the tool
 named below.
 
 | Folder | Original | Content | Tool |

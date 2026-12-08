@@ -39,7 +39,7 @@ CREATE TABLE scn_captrd_2030_growth (
     factor DOUBLE NOT NULL CHECK (factor > 0),
     PRIMARY KEY (block, "item", "year")
 );
-COMMENT ON TABLE scn_captrd_2030_growth IS 'CAPRI''s trend projection (CAPTRD results_1770, p_result series) as growth factors per block and activity: per-activity medians of the per-region cumulative ratios 2030 / 2017 of YILD and LEVL, with the model''s activity aliases (tools/build/build_captrd_trajectory.py)';
+COMMENT ON TABLE scn_captrd_2030_growth IS 'CAPRI''s trend projection (CAPTRD results_1770, p_result series) as growth factors per block and activity: per-activity medians of the per-region cumulative ratios 2030 / 2017 of YILD and LEVL over the fallback units, levels of at least 1 in 2017 (the fallback of a trajectory without regional detail only), with the model''s activity aliases (tools/build/build_captrd_trajectory.py; capri_mod/projection/captrd_import.trajectory_factors)';
 INSERT INTO value_units VALUES
   ('scn_captrd_2030_growth', 'year', NULL, 'open', 'the target year (a calendar year, not a quantity)'),
   ('scn_captrd_2030_growth', 'factor', NULL, 'open', 'growth.factor: a ratio to the base year (the builder)');
@@ -50,10 +50,10 @@ CREATE TABLE scn_captrd_2030_regional (
     region VARCHAR NOT NULL,
     "item" VARCHAR NOT NULL,
     "year" INTEGER NOT NULL,
-    factor DOUBLE NOT NULL CHECK (factor > 0),
+    factor DOUBLE NOT NULL CHECK (factor >= 0),
     PRIMARY KEY (block, region, "item", "year")
 );
-COMMENT ON TABLE scn_captrd_2030_regional IS 'CAPRI''s trend projection as per-region growth factors (where the base value is >= 1.0), keyed by CAPRI''s four-character codes and by the model''s regions (tools/build/build_captrd_trajectory.py)';
+COMMENT ON TABLE scn_captrd_2030_regional IS 'CAPRI''s trend projection as per-region growth factors, the 2030 series over the base mean BASM (CAPRI''s 2017 results) where that is > 0, as they are (a 2030 level the series does not list is 0), the model''s composites and the land types from CAPRI''s land aggregates; keyed by CAPRI''s four-character codes and by the model''s regions (tools/build/build_captrd_trajectory.py; until 8 December 2026 where the base value was >= 1.0 and within [0.2, 5], KNOWN_ISSUES K270)';
 INSERT INTO value_units VALUES
   ('scn_captrd_2030_regional', 'year', NULL, 'open', 'the target year (a calendar year, not a quantity)'),
   ('scn_captrd_2030_regional', 'factor', NULL, 'open', 'regional.factor: a ratio to the base year (the builder)');

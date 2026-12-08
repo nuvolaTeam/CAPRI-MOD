@@ -1008,8 +1008,9 @@ sim_year = 2030
 # capri_mod/environmental/methane_per_head.py); "capri_ref", from CAPRI's solved 2030 reference results
 # (capri_ref_ration_2030.csv, capri_ref_fodder_2030.csv), kept for comparison
 ration_source = "chain"
-# growth factors outside these bands are rejected (CAPTRD import; trajectories)
-captrd_factor_bounds = [0.2, 5.0]
+# growth factors of a trajectory's activity-level block (growth.csv) outside this band are rejected (trajectories);
+# the CAPTRD import's band, captrd_factor_bounds = [0.2, 5.0], removed 8 December 2026: the trend's regional factors are
+# CAPRI's as they are (KNOWN_ISSUES K270)
 trajectory_factor_bounds = [0.1, 10.0]
 
 [endotech]

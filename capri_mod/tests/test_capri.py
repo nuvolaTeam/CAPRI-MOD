@@ -1942,11 +1942,16 @@ def test_captrd_trajectory_is_usable_and_plausible():
     assert not t.is_null(), "captrd trajectory should carry real drift"
     assert t.source and t.source != "unknown", "trajectory must carry provenance"
 
-    # yields grow modestly; herds contract -- the documented EU pattern
-    y = t.factor("yields", "_default", 2030)
-    h = t.factor("herds", "_default", 2030)
-    assert 1.0 < y < 1.3, f"implausible default yield growth to 2030: {y}"
-    assert 0.7 < h < 1.05, f"implausible default herd change to 2030: {h}"
+    # yields grow modestly; herds contract -- the documented EU pattern (the medians of the activities' factors; the
+    # file's "_default", their median, until 8 December 2026: no stand-in since, KNOWN_ISSUES K270)
+    import statistics
+    y = statistics.median(float(v["2030"]) for v in t.growth["yields"].values())
+    h = statistics.median(float(t.growth["herds"][a]["2030"]) for a in ("DCOW", "SCOW", "BULF", "HFRS", "CALV",
+                                                                        "SHGM", "SHGF", "SOWS", "PIGF")
+                          if a in t.growth["herds"])
+    assert 1.0 < y < 1.3, f"implausible median yield growth to 2030: {y}"
+    assert 0.7 < h < 1.05, f"implausible median herd change to 2030: {h}"
+    assert "_default" not in t.growth["yields"] and "_default" not in t.growth["herds"]
 
     # every factor in the file is within the plausible band
     for block, keys in t.growth.items():
@@ -2899,7 +2904,7 @@ def test_pesticide_target_applies_to_conventional_area_only():
 def test_the_green_deal_yield_changes_at_the_solves_price():
     """The organic yield gap and the pesticide loss change a crop's margin at the solve's price, the price its revenue
     takes (the data's price x (1 + the solve's transmitted price change), SupplyModule._solve_prices), as CAPRI values
-    the yields at the solution's prices (KNOWN_ISSUES K209; until 26 November 2026 at the data's price)."""
+    the yields at the solution's prices (KNOWN_ISSUES K209; until 26 November 2026 at the data's price), on its net put (K265)."""
     import pandas as pd
     from capri_mod.data.loaders import load_all_data
     from capri_mod.supply.supply_module import SupplyModule
@@ -2920,7 +2925,10 @@ def test_the_green_deal_yield_changes_at_the_solves_price():
     mo.apply_pesticide_reduction(0.50)
     dy = float(mo.data.yields[crop]) - y0
     assert dy < 0
-    assert float(mo.net_revenues[crop]) - nr0 == pytest.approx(1.25 * p0 * dy, rel=1e-12)
+    # on CAPRI's net put, the production less its on-farm share (SUPBAL_, p_onFarmShare; KNOWN_ISSUES K265)
+    s = mo._netput_share(crop)
+    assert 0.9 < s < 1.0
+    assert float(mo.net_revenues[crop]) - nr0 == pytest.approx(1.25 * p0 * dy * s, rel=1e-12)
     mo.data.yields[crop] = y0; mo.net_revenues[crop] = nr0; mo.ev.price_shock_now = None
 
 
@@ -6311,10 +6319,11 @@ def test_the_fodders_2030_base_value_is_capris_regional_unit_value():
     s = apply_capri_prices(d, trajectories_dir(DATA_DIR, 2030), {}, {})
     assert d["fodder_balance"]["ES410000"]["FGRA"]["value_eur_t"] == pytest.approx(float(es.value_eur_t), rel=1e-12)
     assert s["fodder_values_capri_y"] == 1
-    # DE91's fodder roots: no UVAG in CAPRI's 2030 baseline, the 2017 value times the ratio
+    # DE91's fodder roots: no UVAG of the region in CAPRI's 2030 baseline, the 2017 value times Germany's ratio (no
+    # stand-in: until 8 December 2026 a member state without a ratio took the EU member states' median)
     from capri_mod.projection.prices import load_price_tables, _ms
-    ratio, eu = load_price_tables(trajectories_dir(DATA_DIR, 2030))[:2]
-    f = ratio.get((_ms("DE910000"), "ROOF"), eu.get("ROOF"))
+    ratio = load_price_tables(trajectories_dir(DATA_DIR, 2030))[0]
+    f = ratio[(_ms("DE910000"), "ROOF")]
     assert d["fodder_balance"]["DE910000"]["FROO"]["value_eur_t"] == pytest.approx(29.354064 * f, rel=1e-12)
     # the rations price each fodder at its balance's base value of the projected year (EUR per kg)
     assert d["ration_fodder_price"][("ES410000", "FGRA")] == pytest.approx(float(es.value_eur_t) / 1000.0, rel=1e-12)

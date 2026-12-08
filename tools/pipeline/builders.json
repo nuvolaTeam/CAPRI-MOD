@@ -2263,10 +2263,7 @@
   {
    "task": "build_captrd_trajectory",
    "builder": "build_captrd_trajectory",
-   "args": [
-    "--series",
-    "$REFERENCE/captrd_results/1770/series.csv.gz"
-   ],
+   "args": [],
    "inputs": [
     "capri_data/codes/capri/CACT_TO_NGRP.csv",
     "capri_data/codes/capri/FEED_TRD.csv",
@@ -2285,7 +2282,9 @@
     "capri_data/codes/model_parameters.csv",
     "capri_data/codes/regional_units.csv",
     "capri_data/codes/rms_to_rm.csv",
-    "capri_mod/settings/defaults.toml"
+    "capri_mod/settings/defaults.toml",
+    "capri_data/codes/capri/cropC_to_landAgg.csv",
+    "capri_data/sources/raw/capri/results/baseline/results_1770/captrd_series_levl_yild.parquet"
    ],
    "code": [
     "capri_mod/__init__.py",
@@ -2309,9 +2308,7 @@
     "tools/lib/_model_regions.py",
     "tools/lib/paths.py"
    ],
-   "external": [
-    "$REFERENCE/captrd_results/1770/series.csv.gz"
-   ],
+   "external": [],
    "outputs": [
     "capri_data/scenarios/captrd_2030/growth.csv",
     "capri_data/scenarios/captrd_2030/regional.csv",

@@ -91,7 +91,7 @@ as one-key-per-line TOML (comments and [v] marks removed): it parses, 153 keys.
                  (= STAR3_DEFAULTS, refpol_endotech_all_sup.gms; the star3/jrc121368 presets go to scenario files)
 [projection]   trajectory="capri_ref"; capri_prices=true; calibrate_baseline=true; base_cal_rounds=4
                base_cal_fodder=false; base_cal_stall_ratio=0.95; sim_year=2030 (inner_fert_dist.SIM_YEAR)
-               captrd_factor_bounds=[0.2,5.0]; trajectory_factor_bounds=[0.1,10.0]
+               trajectory_factor_bounds=[0.1,10.0] (captrd_factor_bounds removed 8 December 2026, K270)
 [fertiliser]   use_fert_allocation=false; use_nutned_always=true; nlp_fertilisation=true
                npk_dual_bound_wide=1000 (CAPRI +-10); exempt_cap_factor=1.0 (CAPRI p_checkSmallMine: 1.0 x baseline for exempted groups); fd_tol=1e-9; fd_max_iter=100
 [environment]  luc_model=true; ad_dairy_ch4="fix" ("capri" = as coded); ammapp_sign="capri" (CAPRI's form since 30 November 2026, K238; "consistent" = the form of 20 October - 30 November)

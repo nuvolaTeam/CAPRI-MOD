@@ -301,8 +301,12 @@ def _reconcile_grass_yield_units(yields: pd.DataFrame, data_dir=None) -> pd.Data
         mask = out[g] > 100.0
         if mask.any():
             dm = _grass_dm_share(data_dir) if dm is None else dm
-            out.loc[mask, g] = (out.loc[mask, g] / 1000.0
-                                * dm.reindex(out.index[mask]).fillna(float(dm.median())).values)
+            share = dm.reindex(out.index[mask])
+            if share.isna().any():
+                # a region without its own dry matter share stops (until 8 December 2026 the regions' median stood in,
+                # a stand-in no region used)
+                raise ValueError(f"no grass dry matter share for {list(share[share.isna()].index)[:10]}")
+            out.loc[mask, g] = out.loc[mask, g] / 1000.0 * share.values
     return out
 
 def load_yields(data_dir: Optional[Path] = None) -> pd.DataFrame:

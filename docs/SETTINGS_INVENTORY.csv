@@ -259,7 +259,6 @@ S273,capri_reference tables (15),capri_mod/data/capri_reference.py:11,table,"com
 S274,ProjectionModule._BLOCK_TARGETS,capri_mod/projection/projection_module.py:84,table,block -> data key,keep_code,,,n/a,,
 S275,dairy maintenance factor 1.1,capri_mod/projection/projection_module.py:352,numeric_constant,1.1,param_csv,,,no,unsourced multiplier on REQ_NEM,
 S276,ProjectionModule.CARRIED_SETTINGS,capri_mod/projection/projection_module.py:448,code_list,18 model attributes + market use_dairy_block,keep_code,,,n/a,"becomes obsolete with a settings object; omits food_demand_gl, calibrate_baseline, nlp_*, milk_ms_step, ration_damping, use_yani_*",
-S277,captrd factor band,capri_mod/projection/captrd_import.py:62,numeric_constant,"[0.2, 5]",toml:projection,projection.captrd_factor_bounds,,no,unsourced,
 S278,trajectory plausibility band,capri_mod/projection/trajectory.py:135,numeric_constant,"[0.1, 10]",toml:projection,projection.trajectory_factor_bounds,,no,unsourced guard,
 S279,projection price maps,capri_mod/projection/prices.py:32,table,model -> CAPRI product,mapping_csv,,,n/a,"CROP/FODDER/MARKET/YOUNG/FEED_CEREAL_PRODUCT, _CTRY (:32-48), _BULK_PRODUCT (:226)",
 S280,io_results DEFAULT_OUTPUT_ROOT,capri_mod/io_results.py:42,switch,outputs,toml:run,run.output_root,,n/a,,
