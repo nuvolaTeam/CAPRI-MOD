@@ -15,6 +15,7 @@ nuvolaTeam/capri-mod-raw, capri/results/arm/supply_elas_2_17<SIM><CC>defaulta/p_
 distribution's files). CAPRI's results only check, they steer nothing.
 
     python tools/check/supply_point_elas_check.py [--ms AT,DE | --ms ALL] [--year 2030] [--elas FILE] [--out CSV]
+                                                  [--feed-bulks capri]
 
 Printed: the own-price elasticities by product (CAPRI, model, ratio), per member state and their summary; the
 cross-price elasticities' agreement (sign, correlation). The pairs only in one of the two are counted.
@@ -69,15 +70,17 @@ def capri_elas(year: int, ccs) -> pd.DataFrame:
     return pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=["ms", "x", "y", "capri"])
 
 
-def model_elas(year: int, ms_list) -> pd.DataFrame:
+def model_elas(year: int, ms_list, feed_bulks: str = "") -> pd.DataFrame:
     """The model's p_netPutElas at its baseline of the year, measured on the regions of the member states ms_list (the
-    two letters of CAPRI's codes): ms (the model's country), x, y, model."""
+    two letters of CAPRI's codes): ms (the model's country), x, y, model. feed_bulks: market.hessian_feed_bulks for the
+    measurement ("capri": the bulk prices held in the product experiments, as CAPRI's; "" the setting as it is)."""
     from capri_mod.model import CAPRIModel
     from capri_mod.projection import ProjectionModule, BaselineTrajectory
     from capri_mod.data.inputs import trajectories_dir
     from capri_mod.data.definitions import capri_ms
     from capri_mod import settings as _S
-    _S.activate(_S.current().replace({"projection.sim_year": int(year)}))
+    _S.activate(_S.current().replace({"projection.sim_year": int(year),
+                                      **({"market.hessian_feed_bulks": feed_bulks} if feed_bulks else {})}))
     m = CAPRIModel(data_dir=str(ROOT / "capri_data"), verbose=False)
     traj = BaselineTrajectory.from_file(str(ROOT / "capri_data" / "scenarios" / f"capri_ref_{year}"))
     pmod = ProjectionModule(m, traj, capri_prices_dir=str(trajectories_dir(ROOT / "capri_data", year)))
@@ -121,12 +124,15 @@ def main() -> None:
     ap.add_argument("--elas", type=Path, default=None,
                     help="an elasticity file a run wrote (the Hessian cache's <key>.elas.parquet) instead of a run")
     ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--feed-bulks", default="", choices=("", "capri", "with_products"),
+                    help="the measurement's feed bulk prices (market.hessian_feed_bulks): capri holds them in the "
+                         "product experiments, as CAPRI's (KNOWN_ISSUES K266)")
     a = ap.parse_args()
     ms_list = [x.strip() for x in a.ms.split(",") if x.strip()]
     if a.elas is not None:
         mod = pd.read_parquet(a.elas).rename(columns={"p_netPutElas": "model"})
     else:
-        mod = model_elas(a.year, ms_list)
+        mod = model_elas(a.year, ms_list, a.feed_bulks)
     mod = to_capri_codes(mod)
     if a.ms != "ALL":
         mod = mod[mod.ms.str[:2].isin(ms_list)]

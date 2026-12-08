@@ -265,6 +265,11 @@ class HessianBlock:
         cols_y = [c for c in sig0.index if c in q0.columns and float(q0[c].clip(lower=0).sum()) > float(_settings().get("market.hessian_min_supply_kt"))]
         cols_y += [c for c in self.MARKET_SUPPLY_FEED_COLS if c in sig0.index and c not in cols_y]
         cols_y += ["YANI:" + g for g in yani_goods]
+        # the feed bulks' prices held in the product experiments and one experiment per bulk, CAPRI's form
+        # (market.hessian_feed_bulks "capri", a measurement for the comparison; KNOWN_ISSUES K266)
+        bulk_capri = str(_settings().get("market.hessian_feed_bulks")) == "capri"
+        if bulk_capri:
+            cols_y += ["FEEDBLK:" + b_ for b_ in self.FEED_BULKS]
         key_src = (repr((sorted(regs), [round(float(v), 3) for v in q0.sum(axis=0).values], list(q0.columns),
                         [round(float(v), 6) for v in sig0.values], self.MARKET_SUPPLY_SHOCK,
                         bool(getattr(self, "use_manure_market", False)), str(getattr(self.par, "endotech_key", "")),
@@ -310,6 +315,9 @@ class HessianBlock:
                         + (("kkt-step",) if kkt else ())
                         # 6 December 2026: the yields held in the experiments, CAPRI's yield term on the diagonal
                         + ((("hessian-yields", "capri"),) if fixed_y else ())
+                        # 8 December 2026 (K266): the feed bulks' prices held in the product experiments and the bulk
+                        # columns (a measurement for the comparison)
+                        + ((("hessian-feed-bulks", "capri"),) if bulk_capri else ())
                         # 21 November 2026 (K196): the fertiliser options' calibration leaves CAPRI's relSubs0 x
                         # costParLin at their initial share (the only form since its setting was retired on
                         # 23 November 2026; the key part kept, so the Hessians measured since 21 November stay valid)
@@ -477,6 +485,8 @@ class HessianBlock:
             _rl.sub(f"Market supply Hessian: the base re-solved in {time.time() - _t_b:.0f} s, its largest deviation "
                     f"from the baseline {float((q_ref - q0).abs().max().max()):.3g} kt")
         _RSM_y.hess_fixed_yields = fixed_y
+        # the bulk prices of the measured state, held in the product experiments with market.hessian_feed_bulks "capri"
+        fb_hold = fb0 if fb0 is not None else self.feed_bulk_price_ratios(sig0)
         try:
             _t_h0 = time.time()
             _h_floor = float(_settings().get("market.hessian_entry_floor"))   # Hessian entries below it are dropped
@@ -504,6 +514,17 @@ class HessianBlock:
                     else:
                         sm.seen.yani_price_ratio_ms, dr_ms = None, {}
                     sm.seen.yani_price_ratio_m = yr0[2]
+                    fbr_ = self.feed_bulk_price_ratios(sig)
+                elif y.startswith("FEEDBLK:"):
+                    # CAPRI's experiment of a feed bulk (calibrate_supply.gms l. 193-198 over OM_OBJE, its feed_trd;
+                    # l. 474-478): the bulk's price raised by the shock in every member state, the products' prices
+                    # and the other bulks' at the base (market.hessian_feed_bulks "capri")
+                    b_ = y[8:]
+                    fbr_ = {k_: (float(v_) * (1.0 + self.MARKET_SUPPLY_SHOCK) if k_[1] == b_ else v_)
+                            for k_, v_ in fb_hold.items()}
+                    dr = self.MARKET_SUPPLY_SHOCK
+                    dr_ms = {k_[0]: self.MARKET_SUPPLY_SHOCK * float(v_) for k_, v_ in fb_hold.items() if k_[1] == b_}
+                    sm.seen.yani_price_ratio, sm.seen.yani_price_ratio_ms, sm.seen.yani_price_ratio_m = yr0
                 else:
                     dr = self.MARKET_SUPPLY_SHOCK * (1.0 + float(sig0.get(y, 0.0)))
                     sig[y] = float(sig0.get(y, 0.0)) + dr
@@ -512,7 +533,10 @@ class HessianBlock:
                             sig[_a_f] = PRICE_FOLLOWS_SHARE[_a_f] * sig[_c_f]
                     sm.seen.yani_price_ratio, sm.seen.yani_price_ratio_ms, sm.seen.yani_price_ratio_m = yr0
                     dr_ms = {}
-                sm.seen.feed_bulk_ratio = self.feed_bulk_price_ratios(sig)
+                    # the bulk prices: with the products' (the model's form), or held, as CAPRI's experiments change the
+                    # product's price alone ("capri")
+                    fbr_ = fb_hold if bulk_capri else self.feed_bulk_price_ratios(sig)
+                sm.seen.feed_bulk_ratio = fbr_
                 if rm_h is not None:
                     from capri_mod.feed.ration import feed_prices_by_region as _fpr
                     sm.seen.feed_prices = _fpr(rm_h, sm.seen.feed_bulk_ratio)

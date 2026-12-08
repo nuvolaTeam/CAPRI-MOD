@@ -710,6 +710,17 @@ hessian_method = "capri"
 # yields respond to the shocked price inside each experiment (supply/policy.py apply_yield_price_response), the area
 # then to the higher revenue: the measurement until 6 December 2026. Needs hessian_skip_unchanged with "capri"
 hessian_yields = "capri"
+# The feed bulks' prices in the market supply Hessian's product price experiments (8 December 2026, KNOWN_ISSUES K266;
+# the project lead: measure CAPRI's form first, the market unchanged). "with_products": each product's experiment moves
+# the supply models' bulk prices with it (CAPRI's set_prices.gms average of the shocked prices), so a product's column
+# holds the animals' response to the feed cost too: the market's supply function takes product prices only and
+# anticipates through them the bulk prices the supply models see next (the model's form, a registered departure).
+# "capri": the bulk prices held in the product experiments, as CAPRI's (calibrate_supply.gms l. 193-198: p_uvagScens
+# of the product alone), and one experiment per bulk (its price raised by the shock in every member state): the columns
+# "FEEDBLK:<bulk>", CAPRI's p_hessNqSupp(XX, feed_trd) (l. 474-478). A measurement for the comparison with CAPRI's
+# p_elasSupp (tools/check/supply_point_elas_check.py --feed-bulks capri): the market's supply function does not read
+# the bulk columns, so a run in this mode anticipates no feed cost through the products' prices
+hessian_feed_bulks = "with_products"
 # numerical: a product is shocked only if its base supply exceeds this (kt); Hessian entries below
 # this size are dropped
 hessian_min_supply_kt = 1e-6
