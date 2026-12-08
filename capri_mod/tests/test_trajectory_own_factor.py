@@ -92,8 +92,8 @@ def test_the_trend_trajectory_carries_each_regions_factor():
 
 def test_an_animals_factor_is_its_capri_activities_level_growth():
     """The switch to CAPRI's activity levels (9 December 2026, step S1a): the model's animal is the sum of its CAPRI
-    activities' levels (codes/model_activities.csv), so its factor is that sum's growth and its yield's the growth of
-    CAPRI's YILD weighted by the activities' levels (the model's yield, build_animal_yields.py). The dairy cows DCOL +
+    activities' levels (codes/model_activities.csv), so its factor is that sum's growth; the yields keep their factors
+    (the plan's F9). The dairy cows DCOL +
     DCOH (AT12, CAPRI's 2017 results and 2030 reference rounded); the fattening pigs their own; the heifers HEIL + HEIH
     + HEIR (step S1b), a herd-type HEIF row (K271) not used."""
     from capri_mod.projection.captrd_import import trajectory_factors
@@ -110,12 +110,5 @@ def test_an_animals_factor_is_its_capri_activities_level_growth():
     H = ("HEIL", "HEIH", "HEIR")
     l17, l30 = sum(L[a][0] for a in H), sum(L[a][1] for a in H)
     assert reg["herds"]["AT12"]["HFRS"]["2030"] == pytest.approx(l30 / l17, rel=1e-12)
-    y17 = sum(L[a][0] * Y[a][0] for a in H) / l17
-    y30 = sum(L[a][1] * Y[a][1] for a in H) / l30
-    assert reg["yields"]["AT12"]["HFRS"]["2030"] == pytest.approx(y30 / y17, rel=1e-12)
     assert reg["herds"]["AT12"]["DCOW"]["2030"] == pytest.approx((26.1 + 30.2) / 57.0, rel=1e-12)
-    y17 = (28.5 * 6100 + 28.5 * 8200) / 57.0
-    y30 = (26.1 * 6500 + 30.2 * 8900) / (26.1 + 30.2)
-    assert reg["yields"]["AT12"]["DCOW"]["2030"] == pytest.approx(y30 / y17, rel=1e-12)
     assert reg["herds"]["AT12"]["PIGF"]["2030"] == pytest.approx(290.0 / 300.0, rel=1e-12)
-    assert reg["yields"]["AT12"]["PIGF"]["2030"] == pytest.approx(97.0 / 95.0, rel=1e-12)

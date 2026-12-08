@@ -266,13 +266,12 @@ def trajectory_factors(v: Dict[tuple, float], base: str, target: str,
     for m_, c_ in (("CALV", "CACR"), ("HFRS", "HEIT")):
         cells["herds"][m_] = list(cells["herds"].get(c_, []))
     # The model's animals are CAPRI's activity levels, each the sum over its CAPRI activities (codes/model_activities.csv;
-    # tools/build/build_capri_base.py since 9 December 2026, the switch to CAPRI's activity levels): the factor is the
-    # sum's growth, the yield's the growth of CAPRI's YILD weighted by the activities' levels, the model's yield
-    # (build_animal_yields.py: sum LEVL x YILD / sum LEVL over all the activities), so the projection takes CAPRI's
-    # DATA(Y) = DATA(TRD) of the activities, summed. Until then the bulls' and heifers' factors were CAPRI's aggregate
-    # rows BULF and HEIF, herd-type rows (KNOWN_ISSUES K271: ES42 BULF 27.4 against BULL + BULH 138.3), and their yields'
-    # the fattening activities' alone (HEIF, CACR); from 8 December 2026 on test/k271-herd the herd's factor (sum LEVL x
-    # DAYS) for the model's stall places
+    # tools/build/build_capri_base.py since 9 December 2026, the switch to CAPRI's activity levels): their factor is the
+    # sum's growth, so the projection takes CAPRI's DATA(Y) = DATA(TRD) of the activities, summed. Until then the
+    # bulls' and heifers' factors were CAPRI's aggregate rows BULF and HEIF, herd-type rows (KNOWN_ISSUES K271: ES42 BULF
+    # 27.4 against BULL + BULH 138.3); from 8 December 2026 on test/k271-herd the herd's factor (sum LEVL x DAYS) for the
+    # model's stall places. The yields keep their factors above (the yields of the composites as before: a question of
+    # the yields' definition, not of the unit; the switch plan's F9)
     members = model_animal_members()
     lv_regs = defaultdict(set)                           # activity -> the regions with its level
     for k in v:
@@ -288,15 +287,8 @@ def trajectory_factors(v: Dict[tuple, float], base: str, target: str,
                 continue
             key = reg[:2] + "00" if reg.endswith("000000") else reg[:4]
             regional["herds"][key][name] = {t: lt / lb}
-            yb = sum((v.get((reg, a, "LEVL", b)) or 0.0) * (v.get((reg, a, "YILD", b)) or 0.0) for a in acts) / lb
-            yt = (sum((v.get((reg, a, "LEVL", t)) or 0.0) * (v.get((reg, a, "YILD", t)) or 0.0) for a in acts) / lt
-                  if lt > 0 else None)
-            if yb > 0 and yt is not None and yt >= 0:
-                regional["yields"][key][name] = {t: yt / yb}
-            else:
-                regional["yields"].get(key, {}).pop(name, None)
     for name, acts in members.items():
-        for blk, it in (("herds", "LEVL"), ("yields", "YILD")):
+        for blk, it in (("herds", "LEVL"),):
             fs = []
             for reg in set().union(*(lv_regs[a] for a in acts)):
                 if reg.endswith("000000") or (fallback_units is not None and reg not in fallback_units):
@@ -304,7 +296,7 @@ def trajectory_factors(v: Dict[tuple, float], base: str, target: str,
                 key = reg[:4]
                 lb = sum(v.get((reg, a, "LEVL", b)) or 0.0 for a in acts)
                 f = (regional[blk].get(key, {}).get(name) or {}).get(t)
-                if f is not None and (blk == "yields" or lb >= 1.0):      # levels of at least 1.0, as above
+                if f is not None and lb >= 1.0:                              # levels of at least 1.0, as above
                     fs.append(f)
             cells[blk][name] = fs
     land_map = {"ARABLE": "ARAC", "PERMANENT": "FRUN", "GRASSLAND": "GRAS", "FALLOW": "FALL"}
