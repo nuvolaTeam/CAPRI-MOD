@@ -7071,6 +7071,22 @@
     "builder": "build_price_trajectory_2030"
    }
   },
+  "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_feed_bulk_prices_2030.csv": {
+   "description": "CAPRI's 2030 purchased feed bulk prices as its supply models hold them, per member state (KNOWN_ISSUES K268, register DEP-14; tools/build/build_feed_bulk_prices_2030.py): the rations' 2017 price (capri_price_ratios_2030.csv uvag_2017, CAPREG's UVAG), CAPRI's reported 2030 UVAG and its 2030 expected unit value UvagE (DATA(MS, \"UVAG\", IOE, \"Y\") at the simulation year's start, capmod/inflation_and_trend_interpolation.gms l. 54, 65; equal to the supply balance's dual PSHW in its 2030 Green Deal reference, res_2_1730greendeal_refdefaulta dataOut, national rows); ratio_uvage = UvagE 2030 / UVAG 2017 / deflator, the rations' factor to 2030 (capri_mod/projection/prices.py ration_bulk_price_index). UvagE differs from the reported UVAG for FENE in NO, TU, UK. ms: the two letters of capri_price_ratios_2030.csv (TU Turkey's).",
+   "kind": "reference",
+   "vintage": "2030 reference",
+   "domain": "trajectories",
+   "status": "live",
+   "vintage_exception": "CAPRI's 2030 Green Deal reference: the purchased feed bulks' 2030 expected unit value (its supply models' price) and reported unit value per member state",
+   "rows": 173,
+   "columns": 7,
+   "units": "U_EuPerTon, U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_feed_bulk_prices_2030 (not in the trace yet)"
+   },
+   "catalogue_note": "tools/build/build_feed_bulk_prices_2030.py: KNOWN_ISSUES K268, register DEP-14 (not re-checked)"
+  },
   "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_livestock_premium_2030.csv": {
    "description": "CAPRI's 2030 premium per model head in 2017 money (sum of the members' LEVL 2017 x PRME 2030 over the model's 2017 heads; tools/build/build_price_trajectory_2030.py), taken where CAPRI's 2017 data pay the animal none (KNOWN_ISSUES K210)",
    "kind": "coefficients",
@@ -15084,6 +15100,22 @@
    },
    "catalogue_note": "extract of CAPRI's raw file written and read back by its builder (not re-checked)"
   },
+  "capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/feed_bulk_prices.parquet": {
+   "description": "CAPRI's 2030 Green Deal reference's purchased feed bulk prices at 2030, national rows (region <MS>000000 and TUR) of dataOut(region, \"\", UVAG | UvagE | PSHW, bulk, 2030) (the raw set nuvolaTeam/capri-mod-raw, capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut), written and read back by tools/build/build_feed_bulk_prices_2030.py (capri_feed_bulk_prices_2030.csv; KNOWN_ISSUES K268)",
+   "kind": "reference",
+   "vintage": "2030",
+   "domain": "trajectories",
+   "status": "source",
+   "vintage_exception": "CAPRI's 2030 Green Deal reference res_2_1730greendeal_refdefaulta: the purchased feed bulks' prices at 2030",
+   "rows": 519,
+   "columns": 4,
+   "units": "U_EuPerTon",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_feed_bulk_prices_2030 (not in the trace yet)"
+   },
+   "catalogue_note": "extract of CAPRI's reference dataOut(MS, UVAG | UvagE | PSHW, bulk, 2030) (the raw set) written and read back by tools/build/build_feed_bulk_prices_2030.py, kept so its output can be rebuilt without the raw set (docs/EXTERNAL_SOURCES.md) (not re-checked)"
+  },
   "capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/fert_dist_dataout_2030.parquet": {
    "description": "CAPRI's 2030 reference fertiliser distribution items per region, extracted from res_2_1730greendeal_refdefaulta (tools/build/build_fert_dist_priors.py).",
    "kind": "reference",
@@ -15789,7 +15821,7 @@
    "vintage_exception": "CAPRI's supply calibration at 2030, 35 member states",
    "rows": 40516,
    "columns": 4,
-   "units": "to be established (value_units: open)",
+   "units": "U_1000tPerEuPerTonOverINPE",
    "origin": {
     "nature": "capri",
     "builder": "extract_capri_supply_calibration (not in the trace yet)"
@@ -15805,7 +15837,7 @@
    "vintage_exception": "CAPRI's supply calibration at 2040, 35 member states",
    "rows": 40134,
    "columns": 4,
-   "units": "to be established (value_units: open)",
+   "units": "U_1000tPerEuPerTonOverINPE",
    "origin": {
     "nature": "capri",
     "builder": "extract_capri_supply_calibration (not in the trace yet)"
@@ -15821,7 +15853,7 @@
    "vintage_exception": "CAPRI's supply calibration at 2050, 35 member states",
    "rows": 39890,
    "columns": 4,
-   "units": "to be established (value_units: open)",
+   "units": "U_1000tPerEuPerTonOverINPE",
    "origin": {
     "nature": "capri",
     "builder": "extract_capri_supply_calibration (not in the trace yet)"

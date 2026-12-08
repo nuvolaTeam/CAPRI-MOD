@@ -122,6 +122,7 @@ SIM_YEAR_INPUTS = (
     "trajectories/capri_cap_premium_{SIMY}.csv", "trajectories/capri_livestock_premium_{SIMY}.csv",
     "trajectories/capri_livestock_premium_ratio_{SIMY}.csv", "trajectories/capri_price_ratios_{SIMY}.csv",
     "trajectories/capri_young_animal_prices_{SIMY}.csv",
+    "trajectories/capri_feed_bulk_prices_{SIMY}.csv",
     "trajectories/capri_ref_fodder_{SIMY}.csv", "trajectories/capri_ref_ration_{SIMY}.csv",
     "trajectories/chain_fodder_{SIMY}.csv", "trajectories/chain_ration_{SIMY}.csv",
     "trajectories/chain_ration_members_{SIMY}.csv", "trajectories/feed_slope_members_{SIMY}.csv",

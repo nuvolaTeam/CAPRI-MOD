@@ -71207,6 +71207,66 @@
     "tests": []
    }
   },
+  "src_feed_bulk_prices": {
+   "file": "capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/feed_bulk_prices.parquet",
+   "declared_in": "30_sources.sql",
+   "layout": [],
+   "comment": "CAPRI's 2030 Green Deal reference's purchased feed bulk prices at 2030, national rows (region <MS>000000 and TUR) of dataOut(region, \"\", UVAG | UvagE | PSHW, bulk, 2030) (the raw set nuvolaTeam/capri-mod-raw, capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut), written and read back by tools/build/build_feed_bulk_prices_2030.py (capri_feed_bulk_prices_2030.csv; KNOWN_ISSUES K268)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "item",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "product",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "item",
+    "product"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "(item IN ('UVAG', 'UvagE', 'PSHW'))",
+    "(product IN ('FCER', 'FPRO', 'FENE', 'FMIL', 'FOTH'))"
+   ],
+   "units": [
+    {
+     "item": "value",
+     "unit": "U_EuPerTon",
+     "status": "capri",
+     "basis": "CAPRI dataOut(region, \"\", item, bulk, 2030): EUR per t"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": "build_feed_bulk_prices_2030 (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "src_feed_bulks_dataout_2017": {
    "file": "capri_data/sources/raw/capri/results/market_base_1717/feed_bulks_dataout_2017.parquet",
    "declared_in": "30_sources.sql",
@@ -90228,6 +90288,112 @@
     ]
    }
   },
+  "traj_capri_feed_bulk_prices_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_feed_bulk_prices_2030.csv",
+   "declared_in": "27_trajectories.sql",
+   "layout": [],
+   "comment": "CAPRI's 2030 purchased feed bulk prices as its supply models hold them, per member state (KNOWN_ISSUES K268, register DEP-14; tools/build/build_feed_bulk_prices_2030.py): the rations' 2017 price (capri_price_ratios_2030.csv uvag_2017, CAPREG's UVAG), CAPRI's reported 2030 UVAG and its 2030 expected unit value UvagE (DATA(MS, \"UVAG\", IOE, \"Y\") at the simulation year's start, capmod/inflation_and_trend_interpolation.gms l. 54, 65; equal to the supply balance's dual PSHW in its 2030 Green Deal reference, res_2_1730greendeal_refdefaulta dataOut, national rows); ratio_uvage = UvagE 2030 / UVAG 2017 / deflator, the rations' factor to 2030 (capri_mod/projection/prices.py ration_bulk_price_index). UvagE differs from the reported UVAG for FENE in NO, TU, UK. ms: the two letters of capri_price_ratios_2030.csv (TU Turkey's).",
+   "columns": [
+    {
+     "name": "ms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "product",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "uvag_2017",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "uvag_2030",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "uvage_2030",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "deflator",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "ratio_uvage",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "ms",
+    "product"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "(product IN ('FCER', 'FPRO', 'FENE', 'FMIL', 'FOTH'))",
+    "(uvag_2017 > 0)",
+    "(uvag_2030 > 0)",
+    "(uvage_2030 > 0)",
+    "(deflator > 0)",
+    "(ratio_uvage > 0)"
+   ],
+   "units": [
+    {
+     "item": "deflator",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "capri_price_ratios_2030.csv's deflator: CAPRI's input price index 2030 / 2017"
+    },
+    {
+     "item": "ratio_uvage",
+     "unit": "U_ratio",
+     "status": "builder",
+     "basis": "UvagE 2030 / UVAG 2017 / deflator"
+    },
+    {
+     "item": "uvag_2017",
+     "unit": "U_EuPerTon",
+     "status": "capri",
+     "basis": "CAPREG's UVAG of the bulk, 2017: EUR per t"
+    },
+    {
+     "item": "uvag_2030",
+     "unit": "U_EuPerTon",
+     "status": "capri",
+     "basis": "DATA(MS, \"UVAG\", bulk, 2030): EUR per t, 2030 money"
+    },
+    {
+     "item": "uvage_2030",
+     "unit": "U_EuPerTon",
+     "status": "capri",
+     "basis": "DATA(MS, \"UvagE\", bulk, 2030): EUR per t, 2030 money"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_feed_bulk_prices_2030 (not in the trace yet)",
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": [
+     "capri_mod/tests/test_bulk_prices.py"
+    ]
+   }
+  },
   "traj_capri_livestock_premium_2030": {
    "file": "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_livestock_premium_2030.csv",
    "declared_in": "27_trajectories.sql",
@@ -90613,7 +90779,6 @@
     "checks": [],
     "tests": [
      "capri_mod/tests/test_bulk_prices.py",
-     "capri_mod/tests/test_feed_ration_duals.py",
      "capri_mod/tests/test_premium_baseline_2030.py",
      "capri_mod/tests/test_young_animal_prices.py"
     ]
@@ -92116,9 +92281,9 @@
    "units": [
     {
      "item": "value",
-     "unit": null,
-     "status": "open",
-     "basis": "1000 t (young animals 1000 head) per EUR per t (per head) of the price in the base year's money (p_inflationFactor): CAPRI's, its unit to be checked"
+     "unit": "U_1000tPerEuPerTonOverINPE",
+     "status": "builder",
+     "basis": "1000 t (young animals 1000 head) per EUR per t (per head) of the price deflated by p_inflationFactor (calibrate_supply.gms l. 443-452)"
     }
    ],
    "provenance": {
@@ -92175,9 +92340,9 @@
    "units": [
     {
      "item": "value",
-     "unit": null,
-     "status": "open",
-     "basis": "1000 t (young animals 1000 head) per EUR per t (per head) of the price in the base year's money (p_inflationFactor): CAPRI's, its unit to be checked"
+     "unit": "U_1000tPerEuPerTonOverINPE",
+     "status": "builder",
+     "basis": "1000 t (young animals 1000 head) per EUR per t (per head) of the price deflated by p_inflationFactor (calibrate_supply.gms l. 443-452)"
     }
    ],
    "provenance": {
@@ -92234,9 +92399,9 @@
    "units": [
     {
      "item": "value",
-     "unit": null,
-     "status": "open",
-     "basis": "1000 t (young animals 1000 head) per EUR per t (per head) of the price in the base year's money (p_inflationFactor): CAPRI's, its unit to be checked"
+     "unit": "U_1000tPerEuPerTonOverINPE",
+     "status": "builder",
+     "basis": "1000 t (young animals 1000 head) per EUR per t (per head) of the price deflated by p_inflationFactor (calibrate_supply.gms l. 443-452)"
     }
    ],
    "provenance": {

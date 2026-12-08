@@ -9,10 +9,11 @@ The data sourcing registry's log of checks, fixes and decisions (201 entries, mo
 [KNOWN_ISSUES_REGISTRY_LOG.md](dev/KNOWN_ISSUES_REGISTRY_LOG.md), verbatim, with the triage of its open entries against
 the code: they became K92-K96, joined K73, K80, K91, or were closed or historical.
 
-## Open (21)
+## Open (22)
 
 | # | Issue | Status |
 |---|---|---|
+| [K268](#k268) | The purchased feed bulk FENE's 2030 price in the rations of Norway, Turkey and the United Kingdom at CAPRI's reported UVAG, where CAPRI's supply models hold its expected unit value UvagE (= the supply balance's dual): the United Kingdom 364.73 against 144.39 EUR per t, Norway 191.48 against 146.71, Turkey 204.31 against 173.06 (register DEP-14's area); every other bulk and member state the same in both | fixed on fixes-dec8 (8 December 2026): the rations at UvagE (capri_feed_bulk_prices_2030.csv); the full run in the next cloud job |
 | [K267](#k267) | The supply models' young animals at CAPRI's reported 2030 unit value (UVAG, its accounts' EAAG / GROF), where CAPRI's supply models value them at its producer price PPRI (the supply balance's dual; Austria's young cows 1418 against 1206 EUR per head, Portugal's 2204 against 2703): the market's young-animal price changes reached them by x % of the wrong value (Austria x 0.85, Portugal x 1.23); the lambs without a 2030 factor (their base year's value) | fixed on fixes-dec8 (8 December 2026): the supply at PPRI, the accounts at UVAG (capri_young_animal_prices_2030.csv); PT, AT, MT: all 77 own-price pairs within 1% (in CAPRI's form); the six-unit Green Deal pair measured locally, the full-EU run in the next cloud job |
 | [K266](#k266) | Supply point elasticities outside the agreed 1% of CAPRI's after K265 (Portugal, Austria, Malta): the crops' gaps came from the experiment's form (DEP-65), the young animals' from their value in the supply models (K267) | explained (8 December 2026): with K267 and in CAPRI's form all 77 own-price pairs of PT, AT, MT within 1%; the 35 member states in the next cloud job |
 | [K265](#k265) | The supply models' cereals, pulses and potatoes responded more to their own price than CAPRI's do with the same PMP terms (CAPRI's 2030 p_elasSupp, 35 member states: 71% of 301 arable pairs above +5%; Austria 1.02 at the median, Portugal 1.34, Malta 1.98): the margins valued the whole production where CAPRI's LINEAR_ values SUPBAL_'s net put, production x (1 - p_onFarmShare) | fixed on fixes-dec8 (8 December 2026): Portugal, Austria, Malta 90.9% within 5% (75%), 100% within 25% (92%); the full-EU Green Deal run in the next cloud job |
@@ -8402,6 +8403,30 @@ d_p), a push towards T2 of D_cal too much per unit of the mix column.
   -0.413 (-0.504). K196's dual ratio (nsur_dual_ratio2.py, 214 units) 10% / 50% / 90%: 0.907 / 0.962 / 0.992 (ckpt15r
   0.834 / 0.922 / 0.974). The Green Deal against CAPRI's step (compare_capri_gd.py): the EU activities' mean gap 0.59
   -> 0.46 points, the EU area gap 1.93% -> 1.40%; 36 outer iterations (ckpt16 32).
+
+<a id="k268"></a>
+### K268: the feed energy bulk's 2030 price in Norway, Turkey and the United Kingdom (found 8 December 2026)
+
+- **Found** by checking K267's kind of error on every price CAPRI's supply models hold (8 December 2026, 19:40; the
+  project lead had asked whether register DEP-14 needs a fix): in CAPRI's 2030 Green Deal reference (dataOut, national
+  rows) the supply balance's dual PSHW, the value the supply models held, equals the reported UVAG for every marketed
+  crop and animal product within 0.5%; it differs for the young animals (K267), the fodders (by design, K213) and the
+  purchased feed bulk FENE in Norway, Turkey and the United Kingdom. CAPRI's supply models price a bulk at DATA(MS,
+  "UVAG", bulk, "Y") (LINEAR_, supply/supply_model.gms l. 4640-4643), started from the expected unit value UvagE
+  (capmod/inflation_and_trend_interpolation.gms l. 54, 65) and moved by the Laspeyres index of its ingredients in a
+  scenario (arm/set_prices.gms l. 376-412, DEP-14); UvagE = PSHW for every bulk and member state (within 1.5e-6). The
+  model's rations took the reported UVAG (capri_price_ratios_2030.csv, projection/prices.py ration_bulk_price_index):
+  FENE in the United Kingdom 364.73 against 144.39 EUR per t (x 2.53), Norway 191.48 against 146.71 (x 1.31), Turkey
+  204.31 against 173.06 (x 1.18). (The United Kingdom's reported FENE UVAG grows from 2017 as its FCER's, x 2.3955
+  both: a reporting value, not the supply models'.) The other four bulks and every EU member state: the same.
+- **Fix (8 December 2026, fixes-dec8):** tools/build/build_feed_bulk_prices_2030.py writes
+  trajectories/capri_feed_bulk_prices_2030.csv from the raw set's reference dataOut (kept extract
+  sources/raw/capri/results/res_2_1730greendeal_refdefaulta/feed_bulk_prices.parquet; it stops where UvagE is not
+  PSHW or the reported UVAG not capri_price_ratios'); ration_bulk_price_index takes ratio_uvage = UvagE 2030 / UVAG
+  2017 / deflator (load_feed_bulk_prices). Tests: test_bulk_prices.py, test_feed_ration_duals.py (the rations' duals
+  still CAPRI's within 4.2e-5: their rule takes FCER and FPRO).
+- **Status:** fixed on fixes-dec8; its effect (the British, Norwegian and Turkish animals' feed costs) in the next full
+  run.
 
 <a id="k267"></a>
 ### K267: the supply models' young animals at CAPRI's accounts' unit value, not its producer price (found 8 December 2026)

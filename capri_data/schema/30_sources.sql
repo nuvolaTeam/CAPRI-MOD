@@ -2374,6 +2374,18 @@ COMMENT ON TABLE src_klsrp_factors_nuts2_crop IS 'CAPRI''s p_KLSRP(RALL, COLS, k
 INSERT INTO value_units VALUES
   ('src_klsrp_factors_nuts2_crop', 'value', NULL, 'open', 'KLSR, KLSRP: t per ha and year (def_cbalance.gms l. 1502); P: a factor');
 
+-- file: capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/feed_bulk_prices.parquet
+CREATE TABLE src_feed_bulk_prices (
+    region VARCHAR NOT NULL,
+    item VARCHAR NOT NULL CHECK (item IN ('UVAG', 'UvagE', 'PSHW')),
+    product VARCHAR NOT NULL CHECK (product IN ('FCER', 'FPRO', 'FENE', 'FMIL', 'FOTH')),
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, item, product)
+);
+COMMENT ON TABLE src_feed_bulk_prices IS 'CAPRI''s 2030 Green Deal reference''s purchased feed bulk prices at 2030, national rows (region <MS>000000 and TUR) of dataOut(region, "", UVAG | UvagE | PSHW, bulk, 2030) (the raw set nuvolaTeam/capri-mod-raw, capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut), written and read back by tools/build/build_feed_bulk_prices_2030.py (capri_feed_bulk_prices_2030.csv; KNOWN_ISSUES K268)';
+INSERT INTO value_units VALUES
+  ('src_feed_bulk_prices', 'value', 'U_EuPerTon', 'capri', 'CAPRI dataOut(region, "", item, bulk, 2030): EUR per t');
+
 -- file: capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/young_animal_prices.parquet
 CREATE TABLE src_young_animal_prices (
     region VARCHAR NOT NULL,
