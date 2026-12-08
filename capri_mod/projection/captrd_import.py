@@ -279,10 +279,15 @@ def trajectory_factors(v: Dict[tuple, float], base: str, target: str,
     # the fattening activities' alone (HEIF, CACR); from 8 December 2026 on test/k271-herd the herd's factor (sum LEVL x
     # DAYS) for the model's stall places. The bulls, heifers and calves (STALL_ANIMALS) are still stall places until the
     # switch's step S1b and keep the factors above
-    for name, acts in model_animal_members().items():
+    members = model_animal_members()
+    lv_regs = defaultdict(set)                           # activity -> the regions with its level
+    for k in v:
+        if k[2] == "LEVL":
+            lv_regs[k[1]].add(k[0])
+    for name, acts in members.items():
         if name in STALL_ANIMALS:
             continue
-        for reg in {k[0] for k in v if k[2] == "LEVL" and k[1] in acts}:
+        for reg in set().union(*(lv_regs[a] for a in acts)):
             if not any((reg, a, "LEVL", t) in v for a in acts):
                 continue
             lb = sum(v.get((reg, a, "LEVL", b)) or 0.0 for a in acts)
@@ -298,16 +303,16 @@ def trajectory_factors(v: Dict[tuple, float], base: str, target: str,
                 regional["yields"][key][name] = {t: yt / yb}
             else:
                 regional["yields"].get(key, {}).pop(name, None)
-    for name in model_animal_members():
+    for name, acts in members.items():
         if name in STALL_ANIMALS:
             continue
         for blk, it in (("herds", "LEVL"), ("yields", "YILD")):
             fs = []
-            for reg in {k[0] for k in v if k[2] == "LEVL" and k[1] in model_animal_members()[name]}:
+            for reg in set().union(*(lv_regs[a] for a in acts)):
                 if reg.endswith("000000") or (fallback_units is not None and reg not in fallback_units):
                     continue
                 key = reg[:4]
-                lb = sum(v.get((reg, a, "LEVL", b)) or 0.0 for a in model_animal_members()[name])
+                lb = sum(v.get((reg, a, "LEVL", b)) or 0.0 for a in acts)
                 f = (regional[blk].get(key, {}).get(name) or {}).get(t)
                 if f is not None and lb >= 1.0:
                     fs.append(f)
