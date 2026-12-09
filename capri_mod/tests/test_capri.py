@@ -5143,10 +5143,10 @@ def test_recipe_pmp_terms_reproduce_capris_own():
     """K61, 22 October 2026: capri-mod's PMP terms by CAPRI's recipe (tools/build/build_pmp_recipe.py, with the land-nest
     adjustment and 14 years of inflation at 2017) against CAPRI's own terms, at the 1% tolerance agreed on 8 December
     2026 (tools/check/pmp_recipe_check.py TOL): the 2017 group terms in (nearly) every pair, the activities'
-    first-technology terms in 99.5% of the pairs at 2017 (99.6%) and, collapsed per activity, in 96.5% at 2030
-    (97.0% since 9 December 2026, CAPRI's unscaled arable rent; 96.2% before; within 5% 97.9%); the 2030 crop groups'
-    diagonal terms in 97.5% of the regions (98.0%; 93.0% before). Grassland is most of the rest (KB
-    plans/PMP_CHECK_2026-12-06.md)."""
+    first-technology terms in 99.5% of the pairs at 2017 (99.6%) and, collapsed per activity, in 99.5% at 2030
+    (99.7% since 9 December 2026: CAPRI's unscaled arable rent, 96.2% -> 97.0%, then the land rents of CAPRI's rent
+    function at its PMP step, 97.0% -> 99.7%; within 5% 100.0%); the 2030 crop groups' diagonal terms in 99% of the
+    regions (99.4%; 93.0% before; KB plans/PMP_CHECK_2026-12-06.md)."""
     import sys
     sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "check")]
     import pmp_recipe_check as C
@@ -5166,12 +5166,12 @@ def test_recipe_pmp_terms_reproduce_capris_own():
     ex = C.collapsed(read_source(src / "intermediate" / "baseline_pmp" / "pmp_quad_techn_2030.parquet"))
     rc = C.collapsed(read_source(src / "intermediate" / "baseline_pmp" / "recipe_2030_quad_techn.parquet"))
     jj = pd.concat({"c": ex, "r": rc}, axis=1).dropna()
-    assert len(jj) > 10000 and ((jj.r / jj.c - 1).abs() < 0.01).mean() > 0.965
+    assert len(jj) > 10000 and ((jj.r / jj.c - 1).abs() < 0.01).mean() > 0.995
     pe = read_source(src / "intermediate" / "baseline_pmp" / "pmp_quad_pact_2030.parquet")
     pr = read_source(src / "intermediate" / "baseline_pmp" / "recipe_2030_quad_pact.parquet")
     kk = pe.merge(pr, on=["region", "group1", "group2"], suffixes=("_c", "_r"))
     kk = kk[kk.group1 == kk.group2]
-    assert len(kk) > 1000 and ((kk.value_r / kk.value_c - 1).abs() < 0.01).mean() > 0.975
+    assert len(kk) > 1000 and ((kk.value_r / kk.value_c - 1).abs() < 0.01).mean() > 0.99
 
 
 def test_recipe_land_nest_elasticities_from_the_bordered_hessian():
