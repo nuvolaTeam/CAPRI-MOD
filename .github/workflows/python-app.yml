@@ -34,6 +34,9 @@ jobs:
       # full suite: the scheduled run of 6 December 2026 had run a quarter of its 1044 tests after 3 hours when the
       # runner was shut down. The full suite runs on the project's 4-core cloud session before each merge into dev.
       SUITE: ${{ inputs.suite || 'fast' }}
+      # a read token for the gated raw set (nuvolaTeam/capri-mod-raw), from the repository secret HF_TOKEN; without the
+      # secret it is empty and the tests that read the raw set skip (401), as before
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
 
     strategy:
       fail-fast: false
