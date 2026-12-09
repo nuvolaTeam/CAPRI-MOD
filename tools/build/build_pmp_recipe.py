@@ -195,7 +195,7 @@ def calibration_point(year: int) -> tuple:
     d = get(f"capri/results/capmod/res_2_{sy}greendeal_refdefaulta/dataOut.parquet")
     for r in d[(d.d2 == "") & (d.d5 == str(year))].itertuples():
         out[r.d1].setdefault((r.d3, r.d4), float(r.value))
-    young = set(pd.read_csv(ROOT / "capri_data" / "codes" / "capri" / "OYANI.csv").code)
+    young = set(pd.read_csv(ROOT / "capri_data" / "codes" / "capri" / "OYANI.csv", dtype=str).code)
     st = get(f"capri/results/baseline/data_uvag{sy}defaulta/p_uvagStore.parquet")
     for r in st[st.d2.isin(young) & (st.special.fillna("") == "")].itertuples():
         out[r.d1][("UVAG", r.d2)] = float(r.value)

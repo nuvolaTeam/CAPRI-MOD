@@ -2899,7 +2899,7 @@ def test_pesticide_target_applies_to_conventional_area_only():
 def test_the_green_deal_yield_changes_at_the_solves_price():
     """The organic yield gap and the pesticide loss change a crop's margin at the solve's price, the price its revenue
     takes (the data's price x (1 + the solve's transmitted price change), SupplyModule._solve_prices), as CAPRI values
-    the yields at the solution's prices (KNOWN_ISSUES K209; until 26 November 2026 at the data's price)."""
+    the yields at the solution's prices (KNOWN_ISSUES K209; until 26 November 2026 at the data's price), on its net put (K265)."""
     import pandas as pd
     from capri_mod.data.loaders import load_all_data
     from capri_mod.supply.supply_module import SupplyModule
@@ -2920,7 +2920,10 @@ def test_the_green_deal_yield_changes_at_the_solves_price():
     mo.apply_pesticide_reduction(0.50)
     dy = float(mo.data.yields[crop]) - y0
     assert dy < 0
-    assert float(mo.net_revenues[crop]) - nr0 == pytest.approx(1.25 * p0 * dy, rel=1e-12)
+    # on CAPRI's net put, the production less its on-farm share (SUPBAL_, p_onFarmShare; KNOWN_ISSUES K265)
+    s = mo._netput_share(crop)
+    assert 0.9 < s < 1.0
+    assert float(mo.net_revenues[crop]) - nr0 == pytest.approx(1.25 * p0 * dy * s, rel=1e-12)
     mo.data.yields[crop] = y0; mo.net_revenues[crop] = nr0; mo.ev.price_shock_now = None
 
 
