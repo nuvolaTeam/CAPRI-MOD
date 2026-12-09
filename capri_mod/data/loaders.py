@@ -92,6 +92,7 @@ _FILE_CATEGORY = {
     "pmp_recipe_{BY}.csv": "supply", "pmp_recipe_{BY}_animals.csv": "supply",
     "pmp_capri_{SIMY}_animals_members.csv": "supply", "pmp_recipe_{SIMY}_animals_members.csv": "supply",
     "pmp_recipe_{BY}_animals_members.csv": "supply", "pmp_capri_{SIMY}_cattle_members.csv": "supply",
+    "pmp_recipe_{SIMY}_cattle_members.csv": "supply", "pmp_recipe_{SIMY}_mix.csv": "supply",
     "pmp_own_price_elasticities.csv": "supply",
     "producer_prices.csv": "market", "world_prices.csv": "market",
     "cap_payments.csv": "policy", "crop_premium.csv": "supply",
@@ -721,6 +722,15 @@ def load_all_data(data_dir: Optional[Path] = None, validate: bool = False,
                       if tm is not None and pm is not None else None)(
             _load_optional_csv(data_dir, _sim_name("techn_mix_{SIMY}.csv")),
             _load_optional_csv(data_dir, _sim_name("pmp_capri_{SIMY}_mix.csv"))),
+        # the same with the recipe's technology block (pmp_recipe_<SIMY>_mix.csv, build_pmp_capri_2030.py --techn
+        # recipe_<SIMY>_quad_techn.parquet; supply.pmp_source "recipe", the PMP switch, 9 December 2026)
+        "techn_mix_recipe": (lambda tm, pm: {r: g.set_index("activity").drop(columns=["capri_region"])
+                                             for r, g in tm.reset_index().merge(
+                                                 pm.reset_index().drop(columns=["capri_region", "x"]),
+                                                 on=["region", "activity"], how="inner", validate="one_to_one").groupby("region")}
+                             if tm is not None and pm is not None else None)(
+            _load_optional_csv(data_dir, _sim_name("techn_mix_{SIMY}.csv")),
+            _load_optional_csv(data_dir, _sim_name("pmp_recipe_{SIMY}_mix.csv"))),
         # CAPRI's pesticide module (supply/cal_pesti.gms, its agg5 stage; tools/build/build_pesticide_calibration_2030.py):
         # per region the calibrated cells (crop, aggregate, technology: application per ha, maximum damage, the damage
         # function's terms, endogenous, the aggregate's unit value) and NoDamageFac per crop and technology (item YILD)
@@ -809,6 +819,10 @@ def load_all_data(data_dir: Optional[Path] = None, validate: bool = False,
             _year_dir(data_dir, _sy, by) / "supply" / _sim_name("pmp_capri_{SIMY}_cattle_members.csv")),
         # capri-mod's own terms with CAPRI's recipe (tools/build/build_pmp_recipe.py; SupplyModule.pmp_source "recipe")
         "pmp_recipe": {y: _load_pmp_terms(_year_dir(data_dir, y, by) / "supply", f"pmp_recipe_{y}") for y in (int(by), _sy)},
+        # the recipe's terms of the cattle activities at the simulation year, CAPRI's form as pmp_capri_cattle_members_y
+        # (build_cattle_member_pmp_2030.py --techn recipe_<SIMY>_quad_techn.parquet; the PMP switch, 9 December 2026)
+        "pmp_recipe_cattle_members_y": _load_cattle_member_pmp(
+            _year_dir(data_dir, _sy, by) / "supply" / _sim_name("pmp_recipe_{SIMY}_cattle_members.csv")),
         # Regional fodder balances (docs/FODDER_BALANCE.md)
         "fodder_balance": _nested_tables.read_fodder_balances(Path(data_dir) / by / "feed" / f"fodder_balance_{by}.csv"),
         # Feed per head (t): CAPRI 2017 regional FCER/FPRO/FENE totals / herds; required: the animals without a
