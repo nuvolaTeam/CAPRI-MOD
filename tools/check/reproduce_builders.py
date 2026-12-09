@@ -228,15 +228,10 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_active_technologies", [str(GAMS / "pol_input/greendeal/refpol_endotech_all_sup.gms")],
      [GAMS / "pol_input/greendeal/refpol_endotech_all_sup.gms"]),
     ("build_bilateral_market", [], [EXPORTS / "market_base_1717.txt"]),
-    ("build_biofuel_market", ["--year", "2017", "--dump", str(EXPORTS / "market_base_1717.txt"),
-                              "--elas", str(EXPORTS / "elas_2_1730defaulta.csv")],
-     [EXPORTS / "market_base_1717.txt", EXPORTS / "elas_2_1730defaulta.csv"]),
-    ("build_biofuel_market", ["--year", "2030", "--dump", str(EXPORTS / "markmarket_greendeal_1730et_base_1717.txt"),
-                              "--elas", str(EXPORTS / "elas_2_1730defaulta.csv")],
-     [EXPORTS / "markmarket_greendeal_1730et_base_1717.txt", EXPORTS / "elas_2_1730defaulta.csv"]),
+    ("build_biofuel_market", ["--year", "2017"], []),              # CAPRI's exports from the raw set (9 December 2026)
+    ("build_biofuel_market", ["--year", "2030"], []),
     ("build_cap_greening", [], [D17]),
-    ("build_capri_eu27_levels", [str(EXPORTS / "markmarket_greendeal_1730et_base_1717.txt"), str(SOURCES / "capreg")],
-     [EXPORTS / "markmarket_greendeal_1730et_base_1717.txt", SOURCES / "capreg"]),
+    ("build_capri_eu27_levels", [str(SOURCES / "capreg")], [SOURCES / "capreg"]),       # the 2030 dataOut from the raw set
     ("build_capri_crop_n_coefs", [str(EXPORTS / "res_2_1730greendeal_refdefaulta.zip")],
      [EXPORTS / "res_2_1730greendeal_refdefaulta.zip"]),
     ("build_capri_crop_n_coefs", ["--year", "2017"], []),
@@ -244,12 +239,8 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
      [EXPORTS / "res_2_1730greendeal_refdefaulta.zip"]),
     ("build_capri_gnb_components", ["--year", "2017"], []),
     ("build_crop_cost_shares", [], [D17]),
-    ("build_crushing_parameters", ["--year", "2017", "--market", str(EXPORTS / "market_base_1717.txt"),
-                                   "--elas", str(EXPORTS / "elas_2_1730defaulta.csv")],
-     [EXPORTS / "market_base_1717.txt", EXPORTS / "elas_2_1730defaulta.csv"]),
-    ("build_crushing_parameters", ["--year", "2030", "--market", str(EXPORTS / "markmarket_greendeal_1730et_base_1717.txt"),
-                                   "--elas", str(EXPORTS / "elas_2_1730defaulta.csv")],
-     [EXPORTS / "markmarket_greendeal_1730et_base_1717.txt", EXPORTS / "elas_2_1730defaulta.csv"]),
+    ("build_crushing_parameters", ["--year", "2017"], []),         # CAPRI's exports from the raw set (9 December 2026)
+    ("build_crushing_parameters", ["--year", "2030"], []),
     ("build_dairy_processing", [], []),
     ("build_dairy_processing", ["--year", "2017"], []),   # the ex-post point (K253)
     ("build_dairy_world_blocks", [], []),
