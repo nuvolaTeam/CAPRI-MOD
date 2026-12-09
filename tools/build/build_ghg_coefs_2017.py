@@ -60,8 +60,10 @@ def main(dump: Path):
             if m and m.group(3) in ("LEVL", "CO2LIM"):
                 cap[m.group(1)][m.group(3)][m.group(2)] = B._num(m.group(4))
     fuf = _read_csv(FRAC_USE_FERT)
-    share = {r[:2]: float(v) for r, f, v in zip(fuf["region"], fuf["fertiliser"], fuf["value"])
-             if str(f).lower() == "ureum" and str(r).endswith("000000")}
+    # the member states' rows '<MS>000000' and Turkey's 'TUR' (sets.gms RMSSUP), keyed as MS_CODE keys the regions (TR ->
+    # TU); until 9 December 2026 TUR was missed and Turkey's urea share was 0 against CAPRI's 0.05 (KNOWN_ISSUES K274)
+    share = {("TU" if str(r) == "TUR" else str(r)[:2]): float(v) for r, f, v in zip(fuf["region"], fuf["fertiliser"], fuf["value"])
+             if str(f).lower() == "ureum" and (str(r).endswith("000000") or str(r) == "TUR")}
     areas = _read_csv(B.AREAS, index_col=0)
     spec = B.build_spec(cap, list(areas.index))
     rows = []
