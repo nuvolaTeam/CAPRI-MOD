@@ -261,10 +261,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_greendeal_targets", ["--gams", str(GAMS)], [GAMS / "pol_input" / "greendeal"]),   # the GDX from the raw set
     ("build_greendeal_batch_targets", [], [GAMS / "pol_input" / "greendeal" / "greendeal_scenarios.gms"]),  # GUI: raw
     ("build_cap14_entitlements", ["--gams", str(GAMS)], [GAMS / "scen", GAMS / "policy" / "policy_sets.gms"]),   # sim_ini's listings: the raw set (ReferenceDir)
-    # the dat files from the raw set; rd_budget.gdx (results/policy) is not on it yet (asked of the project lead,
-    # 9 December 2026): the task waits for its local copy until then
-    ("build_rd_inputs", ["--gams", str(GAMS)], [SOURCES / "results" / "policy" / "rd_budget.gdx", GAMS / "policy",
-                                                 GAMS / "scen" / "Premiums" / "rd"]),
+    ("build_rd_inputs", ["--gams", str(GAMS)], [GAMS / "policy", GAMS / "scen" / "Premiums" / "rd"]),  # GDX: the raw set
     ("build_nordic_aid", ["--gams", str(GAMS)], [GAMS / "policy" / "nordicaid.gms"]),   # sim_ini's listings: the raw set (ReferenceDir)
     ("build_norway_premiums", ["--gams", str(GAMS)], [GAMS / "policy" / "norw_pol.gms"]),
     ("build_mtr_inputs", ["--gams", str(GAMS)], [GAMS / "pol_input" / "mtr_until2013.gms", GAMS / "policy" / "calc_mtr_top.gms",

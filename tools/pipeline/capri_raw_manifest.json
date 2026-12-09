@@ -1,7 +1,7 @@
 {
  "repo": "nuvolaTeam/capri-mod-raw",
  "repo_type": "dataset",
- "revision": "7e4490d8dec93a62d2197f1e9bf209a1a9ad8d74",
+ "revision": "cea41eb8a6c4ff18aa298b558ca668a67cf06be4",
  "revision_note": "the dataset commit these files are at; uploads are no longer tagged, each file is pinned by its SHA-256 (the project lead, 12 November 2026)",
  "history": [
   {
@@ -134,6 +134,11 @@
    "date": "2026-12-09",
    "note": "sim_ini_21730's acronym table (_acronyms.csv, from the same GDX; tools/build/convert_capri_gdx.py writes it since)",
    "files_added": 1
+  },
+  {
+   "date": "2026-12-09",
+   "note": "CAPRI's RD payment database results/policy/rd_budget.gdx (the project lead's upload)",
+   "files_added": 11
   }
  ],
  "layout": "capri/<CAPRI folder: dat/<subfolder>, results/<module>>/<file name>/<symbol>.parquet and _symbols.csv; no originals (11 November 2026)",
@@ -40017,6 +40022,50 @@
   "capri/results/permits/res_greendeal_refpol_endotech_all_max_21730/v_supplementSlack.parquet": {
    "sha256": "1592152b5c5e5a154bb56629336eb700d2e84f553b6f58f343b5fbf43ee1f089",
    "size": 28308
+  },
+  "capri/results/policy/rd_budget/META_s.parquet": {
+   "sha256": "1b61033e2aa340886b0c338929d850a94f7869068713a51bf1482696bac472a6",
+   "size": 3049
+  },
+  "capri/results/policy/rd_budget/RALL.parquet": {
+   "sha256": "7667172770bb21492157792e765ae030dba5161a365d9272cda270a7759d4ee0",
+   "size": 7290
+  },
+  "capri/results/policy/rd_budget/RDP.parquet": {
+   "sha256": "066e5c80c2cd8ad040f4a47afda22077fbaedc6f9ee8388452ab00e0e309373a",
+   "size": 1835
+  },
+  "capri/results/policy/rd_budget/SIMYY.parquet": {
+   "sha256": "278200fb337454b9b597564da9c0fd18cc0e1933ab82db3c537fcbf16f40fcb6",
+   "size": 1810
+  },
+  "capri/results/policy/rd_budget/_symbols.csv": {
+   "sha256": "cbfa2094c42cd3a55d8d5c1df71be15caab4813b038350e3d2e986e5680d580a",
+   "size": 551
+  },
+  "capri/results/policy/rd_budget/p_rdBudget.parquet": {
+   "sha256": "fb12f1c2dbc9fa48f37dbda30e983ea0aa73b27535919afc58b49b22b8760153",
+   "size": 997608
+  },
+  "capri/results/policy/rd_budget/r2_nutsRd.parquet": {
+   "sha256": "7eaaf9a7526cee9036f8b7252d0b64688bc3972d4b1a01d2bfe4d0f943fbd724",
+   "size": 3549
+  },
+  "capri/results/policy/rd_budget/rdMeasure.parquet": {
+   "sha256": "db7f242bae59c1e4aaa88dc511ce034fb65d38dc43abb55dd29967998a2d3823",
+   "size": 3123
+  },
+  "capri/results/policy/rd_budget/rdPlanSpend.parquet": {
+   "sha256": "4738a8270cd9772b233a336e5e9a6b068d42e8b254347363fe1c8da0d1b155cb",
+   "size": 1662
+  },
+  "capri/results/policy/rd_budget/rdSpender.parquet": {
+   "sha256": "809788d394c64a7d83e94511caa55aab494775bb09e9cb4bf0f93e05bd39dd9c",
+   "size": 1897
+  },
+  "capri/results/policy/rd_budget/rdp_simyy.parquet": {
+   "sha256": "8134e65dd67459221c16765e5fbb85477821b2db1093518840136cfc3f4e458b",
+   "size": 1927
   },
   "capri/results/simini/sim_ini_21730/A.parquet": {
    "sha256": "e7cb7a37c687368785621624174f78ff00f865fdcecf6699dfee8e3f639a119a",
@@ -80422,6 +80471,13 @@
    "sha256": "4e3217134da1b8a8d601c2604ef6da81e215f6b3d87a29b4eddec84f06650468",
    "size": 9008400,
    "location": "code: capmod.gms l. 1641-1645: results\\permits\\res_<scenario>_21730.gdx",
+   "trusted": true
+  },
+  "capri/results/policy/rd_budget": {
+   "file": "rd_budget.gdx",
+   "sha256": "2e7ccc1867f31552961aca12a5da0dc29a59fafcfd8ad7c1a9f824b3c8dafd39",
+   "size": 874502,
+   "location": "code: %results_in%\\policy\\rd_budget.gdx (policy/load_rdp_spend_and_budget.gms l. 20-29; the project lead's upload of 9 December 2026)",
    "trusted": true
   },
   "capri/results/simini/sim_ini_21730": {
