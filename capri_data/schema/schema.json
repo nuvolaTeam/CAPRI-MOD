@@ -38475,6 +38475,63 @@
     "tests": []
    }
   },
+  "feed_est_feed_prices_params": {
+   "file": "capri_data/2017/feed/est_feed_prices_params.csv",
+   "declared_in": "25_feed.sql",
+   "layout": [],
+   "comment": "CAPRI's literal data of CAPREG's bulk feed price estimation, star 3.0: feed/est_feed_prices.gms's p_ingredientPrices (l. 66-70, the known German ex-post prices of four ingredients in DM per 100 kg, converted to EUR per tonne by the module as CAPRI does, l. 82) over its sets selectedIngredients and REQP (l. 63-64), and the ingredients' contents p_nutCont(selectedIngredients, REQP) of dat/feed/fedcof.gms (capreg.gms l. 409; raw set dat/feed/fedcof); tools/build/build_est_feed_prices_params.py; read by capri_mod/pipeline/capreg/equations/est_feed_prices.py",
+   "columns": [
+    {
+     "name": "symbol",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "key1",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "key2",
+     "type": "VARCHAR",
+     "not_null": false
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "(symbol IN ('p_ingredientPrices', 'p_nutCont'))"
+   ],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "the unit of its symbol (the comment)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_est_feed_prices_params",
+    "sources": "$RAW/capri/dat/feed/fedcof; $SOURCES/gams/feed/est_feed_prices.gms"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/pipeline/capreg/equations/est_feed_prices.py"
+    ],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "feed_fedtrm_params": {
    "file": "capri_data/2017/feed/fedtrm_params.csv",
    "declared_in": "25_feed.sql",
@@ -96103,13 +96160,13 @@
   }
  ],
  "code_data": {
-  "capri/keep": 1190,
+  "capri/keep": 1194,
   "capri-data/keep": 1,
   "capri-mod/keep": 1,
   "literature/keep": 11,
-  "numerical/keep": 43,
+  "numerical/keep": 45,
   "physical/keep": 18,
-  "technical/keep": 33
+  "technical/keep": 35
  },
  "other_notes": {}
 }
