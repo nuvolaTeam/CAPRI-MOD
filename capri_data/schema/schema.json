@@ -50840,6 +50840,7 @@
      "build_livestock_n_export_coef",
      "build_livestock_output_2030",
      "build_livestock_output_coef",
+     "build_livestock_output_value_2030",
      "build_livestock_premium_coef",
      "build_livestock_products",
      "build_livestock_units",
@@ -60713,6 +60714,7 @@
      "build_livestock_n_export_coef",
      "build_livestock_output_2030",
      "build_livestock_output_coef",
+     "build_livestock_output_value_2030",
      "build_livestock_premium_coef",
      "build_livestock_products",
      "build_livestock_units",
@@ -61907,6 +61909,7 @@
      "build_livestock_n_export_coef",
      "build_livestock_output_2030",
      "build_livestock_output_coef",
+     "build_livestock_output_value_2030",
      "build_livestock_premium_coef",
      "build_livestock_products",
      "build_livestock_units",
@@ -62153,6 +62156,7 @@
      "build_livestock_n_export_coef",
      "build_livestock_output_2030",
      "build_livestock_output_coef",
+     "build_livestock_output_value_2030",
      "build_livestock_premium_coef",
      "build_livestock_products",
      "build_livestock_units",
@@ -62399,6 +62403,67 @@
      "build_crushing_parameters",
      "build_processing_seeds",
      "build_use_components"
+    ],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "src_activity_toou_2030": {
+   "file": "capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/activity_toou_2030.parquet",
+   "declared_in": "30_sources.sql",
+   "layout": [],
+   "comment": "CAPRI's 2030 Green Deal reference's levels and total output per animal activity, dataOut(region, \"\", activity, LEVL | TOOU, 2030) of the model's regional units and CAPRI's animal activities (the raw set nuvolaTeam/capri-mod-raw, capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut); written by tools/build/build_livestock_output_value_2030.py --download, read by it (KNOWN_ISSUES K273)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "activity",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "item",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "activity",
+    "item"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [
+    "(item IN ('LEVL', 'TOOU'))"
+   ],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "CAPRI dataOut(region, \"\", activity, item, 2030): LEVL in 1000 heads of the activity, TOOU in EUR per unit of level (2030 money)"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": null,
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [
+     "build_livestock_output_value_2030"
     ],
     "checks": [],
     "tests": []
@@ -82934,6 +82999,141 @@
     "checks": [],
     "tests": [
      "capri_mod/tests/test_split_income.py"
+    ]
+   }
+  },
+  "sup_livestock_output_value_coef_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/supply/livestock_output_value_coef_2030.csv",
+   "declared_in": "18_supply_more.sql",
+   "layout": [
+    "unnamed",
+    "wide"
+   ],
+   "comment": "CAPRI's 2030 output value TOOU per unit of activity level of the model's animals, the level-weighted mean of their CAPRI activities' DATA(r, act, \"TOOU\", 2030) of the 2030 reference (reports/calc_inc_indic.gms l. 30-31: the outputs at UVAG), in CAPRI's 2030 money; the projection's TOOU at the 2030 market year over the deflator (projection_module.DATA_TOOU_Y; KNOWN_ISSUES K273) (tools/build/build_livestock_output_value_2030.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "animal",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "region",
+    "animal"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "region"
+     ],
+     "references": "regional_units",
+     "ref_columns": [
+      "region"
+     ]
+    },
+    {
+     "columns": [
+      "animal"
+     ],
+     "references": "model_activities",
+     "ref_columns": [
+      "code"
+     ]
+    }
+   ],
+   "checks": [],
+   "units": [
+    {
+     "item": "BULF",
+     "unit": "U_EuPerHd",
+     "status": "capri",
+     "basis": "CAPRI's TOOU per unit of level, EUR (2030 money)"
+    },
+    {
+     "item": "CALV",
+     "unit": "U_EuPerHd",
+     "status": "capri",
+     "basis": "CAPRI's TOOU per unit of level, EUR (2030 money)"
+    },
+    {
+     "item": "DCOW",
+     "unit": "U_EuPerHd",
+     "status": "capri",
+     "basis": "CAPRI's TOOU per unit of level, EUR (2030 money)"
+    },
+    {
+     "item": "HENS",
+     "unit": "U_EuPerHd",
+     "status": "capri",
+     "basis": "CAPRI's TOOU per unit of level, EUR (2030 money)"
+    },
+    {
+     "item": "HFRS",
+     "unit": "U_EuPerHd",
+     "status": "capri",
+     "basis": "CAPRI's TOOU per unit of level, EUR (2030 money)"
+    },
+    {
+     "item": "PIGF",
+     "unit": "U_EuPerHd",
+     "status": "capri",
+     "basis": "CAPRI's TOOU per unit of level, EUR (2030 money)"
+    },
+    {
+     "item": "POUF",
+     "unit": "U_EuPerHd",
+     "status": "capri",
+     "basis": "CAPRI's TOOU per unit of level, EUR (2030 money)"
+    },
+    {
+     "item": "SCOW",
+     "unit": "U_EuPerHd",
+     "status": "capri",
+     "basis": "CAPRI's TOOU per unit of level, EUR (2030 money)"
+    },
+    {
+     "item": "SHGF",
+     "unit": "U_EuPerHd",
+     "status": "capri",
+     "basis": "CAPRI's TOOU per unit of level, EUR (2030 money)"
+    },
+    {
+     "item": "SHGM",
+     "unit": "U_EuPerHd",
+     "status": "capri",
+     "basis": "CAPRI's TOOU per unit of level, EUR (2030 money)"
+    },
+    {
+     "item": "SOWS",
+     "unit": "U_EuPerHd",
+     "status": "capri",
+     "basis": "CAPRI's TOOU per unit of level, EUR (2030 money)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_livestock_output_value_2030",
+    "sources": "$EXPORTS/res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": [
+     "capri_mod/tests/test_livestock_output_value_2030.py"
     ]
    }
   },
