@@ -37,10 +37,11 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K247](#k247) | CAPRI's milk feeds FMIL have a gross energy of 0.0007-4.31 Mcal per kg DM by member state: under %MLK_DISAGG% YES three of their products (WMIO, WHEP, CASE, the parts of whole milk powder) have no composition and no default product (DEF_PRD), so they count with GE 0 | fix available, CAPRI's form the default (environment.milk_products_ge, register FIX-19): the three products with a default product give FMIL 3.99-5.53 and the calves' enteric CH4 +1-2% (median, up to +27%) on CAPRI's 2030 rations; the default for the project lead to decide (2 December 2026) |
 | [K248](#k248) | The manure pool market left out CAPRI's calibration wedges v_mPoolPriceCal (e_mPoolBenefits' fixed term), so the links' cost against the pools' prices was not shifted (IT to FR 1,262 instead of 414 EUR per t of N, BL, DE, NL to FR not 0) and the calibration's flows could not shrink: in the Green Deal France's net manure imports +9.3 kt N against CAPRI's +62.7, Italy's net exports +55.6 against +73.8, France's herds 1.7-3.8 points above CAPRI's, Italy's below | fixed in the code (2 December 2026, outer_loop.manure_pool_calibration "capri"; CAPRI's calibration ported, its wedges equal CAPRI's dumps' within 7.4e-7 EUR per t); the effect needs a full-EU Green Deal run |
 
-## Resolved (241)
+## Resolved (242)
 
 | # | Issue | Status |
 |---|---|---|
+| [K272](#k272) | The sheep and goats for milk of the member states where CAPRI books no market revenue for them (SHGM without milk: DK, FI, IR, NL, SE, UK) did not respond to the sheep meat price: the market products' price change applied only where MREV > 0, where CAPRI values every output's net put at its price (LINEAR_); the sheep meat's own-price elasticity 0.62-0.96 of CAPRI's (NL 0.332 against 0.535) | fixed 9 December 2026: every one of the six within 0.1% of CAPRI's (NL 0.534), the lambs' cross elasticity too (NL -0.168 against -0.414 before) |
 | [K270](#k270) | The trend trajectory captrd_2030 (`--trajectory captrd`, CAPRI's CAPTRD results 1770) had regional factors only where the 2017 value was at least 1 and within [0.2, 5] (projection.captrd_factor_bounds), none for the model's composites and no land types, over the series' single-year 2017 (not CAPRI's 2017 results): 4,003 cells with a level at 2030 took the per-activity median of the EU's regions, the land stayed at 2017 and the crops were rescaled to it | fixed 8 December 2026 (the project lead: "ok proceed", "they have to agree"): from CAPTRD's p_result in the raw set, the 2030 series over CAPTRD's base mean BASM, which is CAPRI's 2017 results (94.5% of the levels, 90.5% of the yields equal to 1e-6; the rest CAPMOD's aggregate rows, K271), so factor x the model's 2017 = the trend's level as CAPRI's simulation year takes it (DATA(Y) = DATA(TRD)); the factor function of CAPRI's 2030 reference (no band, CAPRI's zeros, the composites, the land types from CAPRI's land aggregates); no cell without its factor at 2030 (the projection stops on one, as with the reference); the trend's levels taken as they are (no land rescaling) |
 | [K269](#k269) | Stand-ins for missing country or regional values (the project lead, 8 December 2026: "the median fallback is a proxy ... unless capri does the same"): CAPRI has none of them (its prices and costs are its member states' and regions'; a product a member state does not produce has no price) | removed (8 December 2026): the price ratios' EU median, the variable costs' EU mean, Turkey's young-animal median, the grass dry matter median, the 2030 reference trajectory's per-activity median (7 heifer yield cells, 1.026 for CAPRI's 1.0) and the herd table's COWS total at 2017; a cell of CAPRI's reference without its factor stops the projection; the accounts' bought feed already CAPRI's (the EU cereal mix cancels); the trend trajectory's medians: K270 |
 | [K264](#k264) | The market supply Hessian's price experiments let the yields respond to the shocked price (and the area to the yield's extra revenue); CAPRI's hold the yields and add p_yieldElas x netput to the diagonal: Austria's point elasticities of the cereals, oilseeds and potatoes 8-37% above CAPRI's 2030 ones | ported 6 December 2026 (local, market.hessian_yields "capri"): Austria 24 of 28 within 5% (17 before); the six-unit Green Deal pair unchanged (within 9e-4, 21 iterations both); the full EU before dev |
@@ -8406,6 +8407,32 @@ d_p), a push towards T2 of D_cal too much per unit of the mix column.
   -0.413 (-0.504). K196's dual ratio (nsur_dual_ratio2.py, 214 units) 10% / 50% / 90%: 0.907 / 0.962 / 0.992 (ckpt15r
   0.834 / 0.922 / 0.974). The Green Deal against CAPRI's step (compare_capri_gd.py): the EU activities' mean gap 0.59
   -> 0.46 points, the EU area gap 1.93% -> 1.40%; 36 outer iterations (ckpt16 32).
+
+<a id="k272"></a>
+### K272: the milk sheep without milk saw no sheep meat price (found and fixed 9 December 2026)
+
+Job r's Part C (the supply point elasticities of every region at 3001603b, plans/supply_elas/jobr in the knowledge base)
+left the sheep and goat meat SGMT of six member states below CAPRI's p_elasSupp: NL 0.62, DK 0.82, IR 0.91, FI 0.91, SE
+0.92, UK 0.96 of CAPRI's; in each the largest gap was the lambs' response to the SGMT price (NL -0.414 against CAPRI's
+-0.168). Taken apart on NL (the regions' activity changes in the measurement's SGMT experiment, +1%): the sheep for
+fattening SHGF +0.685%, the sheep and goats for milk SHGM 0.000% (+0.044% in the lambs' experiment).
+
+The cause: _compute_net_revenues (capri_mod/supply/regional_supply/net_revenues.py) moved an animal's market products
+by their price changes (_market_revenue_change, product by product from livestock_product_value_by_market_coef.csv) only
+where CAPRI's market revenue MREV per head is > 0. CAPRI books no MREV for SHGM where they give no milk: in exactly
+DK, FI, IR, NL, SE and UK (2017: the only activity and member states with a market product's value per head but no
+MREV); their meat (SHGM.SGMT, NL110000 36.4 EUR per head) stayed at its base value. CAPRI values every output's net put
+at its price, whatever MREV (supply/supply_model.gms l. 4635-4642, LINEAR_: v_netPutQuant(RUNR,OM_OBJE) x
+DATA(MSACT,"UVAG",OM_OBJE,"Y")).
+
+- **Fixed (9 December 2026; capri-mod test/fixes-dec8):** the market products' price change applies wherever the
+  animal has them (_compute_net_revenues; _market_revenue_change keeps its fallback, MREV x the own price, where it has
+  none, which is 0 with MREV 0); the accounts by item (_output_items) the same. Measured (the six member states,
+  supply_point_elas_check.py --feed-bulks capri, 39 regions, 784 s): SGMT's own-price elasticity NL 0.5340 against
+  CAPRI's 0.5346, DK 0.5476 / 0.5476, IR 0.6034 / 0.6034, FI 0.5324 / 0.5324, SE 0.5976 / 0.5977, UK 0.6196 / 0.6197;
+  the lambs' cross elasticity NL -0.1679 / -0.1682, UK -0.4013 / -0.4011; the cross pairs with SGMT closer (UK's oats
+  -0.0219 / -0.0217, before -0.0116). The six member states' own-price pairs 97.2% within 1% (141 of 145; before 93.1%, 135); the
+  four left are NL's crops (OCER 0.79, BARL 0.95, POTA 1.03, MAIZ 1.06), another cause.
 
 <a id="k271"></a>
 ### K271: CAPRI's aggregate rows BULF, HEIF, CACR against their split activities (found 8 December 2026)

@@ -280,7 +280,8 @@ class RegionalSupplyModel(NetRevenuesBlock, ConstraintsBlock, SolveBlock, Region
             return [(own, None, None, float(revenue))]
         items = []
         for m_, v in parts.items():
-            sh = 0.0 if price_shock is None or not mrev > 0 else float(
+            # every market product at its price change, whatever the activity's MREV (as _compute_net_revenues; K272)
+            sh = 0.0 if price_shock is None else float(
                 price_shock.get(m_, price_shock.get(act, 0.0) if m_ == own else 0.0))
             items.append((m_, None, None, v * (1.0 + self._pt(act, m_) * sh)))
         items.append(("OTHER_O", None, None, float(revenue) - sum(v_ for *_, v_ in items)))

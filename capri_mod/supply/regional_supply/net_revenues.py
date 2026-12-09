@@ -125,9 +125,16 @@ class NetRevenuesBlock:
                 # with CAPRI's margin basis (switch below): total output TOOU
                 if _tou is not None:
                     revenue = _tou
-                    # a commodity price moves the market part (MREV) only; young animals
-                    # (the rest of TOOU) move with their own prices (young-animal markets)
-                    if price_shock is not None and _mrev > 0:
+                    # a commodity price moves the market products' values (livestock_product_value_by_market_coef,
+                    # product by product: _market_revenue_change); young animals (the rest of TOOU) move with their
+                    # own prices (young-animal markets). CAPRI values every output's net put at its price, whatever
+                    # its MREV (supply/supply_model.gms l. 4635-4642):
+                    #   LINEAR_(RUNR).. v_linObjePart(RUNR) =E= SUM(RUNR_OMOBJE(RUNR,OM_OBJE), v_netPutQuant(RUNR,OM_OBJE)
+                    #                     * DATA(MSACT,"UVAG",OM_OBJE,"Y")) + ...
+                    # so the sheep and goats for milk of the member states without their milk (MREV absent: NL, DK, SE,
+                    # ...) earn the sheep meat price on their meat (KNOWN_ISSUES K272; until 9 December 2026 the change
+                    # applied only where MREV > 0, and those animals saw no SGMT price)
+                    if price_shock is not None:
                         revenue += self._market_revenue_change(act, _mrev, price_shock)
                 elif price_shock is not None:
                     revenue *= 1.0 + self._pt(act, SupplyModule.ACTIVITY_PRICE_SOURCE.get(act)) * float(price_shock.get(act, 0.0))
