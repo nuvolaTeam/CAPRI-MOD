@@ -127,7 +127,7 @@ def check(year: int, out: pd.DataFrame) -> None:
             if v.get("NMIN"):
                 imp[r] = float(v.get("CO2UREA", 0.0) or 0.0) / float(v["NMIN"]) / (44 / 28)
     share = urea_shares(year)
-    bad = {r: (round(v, 5), round(share.get(r, 0.0), 5)) for r, v in imp.items() if abs(v - share.get(r, 0.0)) > 5e-5}
+    bad = {r: f"{v:.5f} against {share.get(r, 0.0):.5f}" for r, v in imp.items() if abs(v - share.get(r, 0.0)) > 5e-5}
     print(f"{year}: CAPRI's implied urea share against the table's, {len(imp)} member states, differing: {bad}")
 
 

@@ -82,7 +82,9 @@ def final_classes(d: dict, land: dict) -> dict:
 
 def solve_region(d: dict, final: dict, max_iter: int | None = None, tol: float | None = None):
     """CAPRI's transitions at the final land per class (final_classes): (x, info) with info the iterations, the
-    largest balance residual (1000 ha) and the duals (mu per final class, lambda per initial class). Newton's
+    largest balance residual (1000 ha), why Newton stopped ("tolerance", "round-off": Phi's decrease below its
+    round-off and the full step no longer lowering the residual, or "iterations") and the duals (mu per final class,
+    lambda per initial class). Newton's
     iterations and its tolerance (relative to the largest initial class) are the settings market.luc_max_iter and
     market.luc_tol unless given."""
     st = _settings()
@@ -115,11 +117,12 @@ def solve_region(d: dict, final: dict, max_iter: int | None = None, tol: float |
     if not np.isfinite(phi(z)):
         z = np.zeros(12)
     scale = max(1.0, float(np.max(I)))
-    it = 0
+    it, stop = 0, "iterations"
     for it in range(1, max_iter + 1):
         x, _ = x_of(z)
         g = luClassFinal_Initial(A, fac, x, b)
         if np.max(np.abs(g[keep])) < tol * scale:
+            stop = "tolerance"
             break
         W = fac * x * x / (al - 1.0)
         H = (A[keep] * W) @ A[keep].T
@@ -136,13 +139,14 @@ def solve_region(d: dict, final: dict, max_iter: int | None = None, tol: float |
                 if np.max(np.abs(g1[keep])) < np.max(np.abs(g[keep])):
                     z = z1
                     continue
+            stop = "round-off"
             break
         while phi(z + t * dz) > f0 + 1e-4 * t * slope and t > 1e-12:
             t *= 0.5
         z = z + t * dz
     x, _ = x_of(z)
     res = float(np.max(np.abs(luClassFinal_Initial(A, fac, x, b))))
-    return x, {"iterations": it, "residual": res, "mu": z[:6], "lambda": z[6:]}
+    return x, {"iterations": it, "residual": res, "stop": stop, "mu": z[:6], "lambda": z[6:]}
 
 
 class LucMixin:
