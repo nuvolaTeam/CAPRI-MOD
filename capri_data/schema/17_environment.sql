@@ -149,17 +149,29 @@ COMMENT ON TABLE env_climate_zones IS 'climate_zones (no builder: a declared tab
 INSERT INTO value_units VALUES
   ('env_climate_zones', 'pct', NULL, 'open', 'climate_zones.pct: unit to be established');
 
--- file: capri_data/2017/environment/crop_co2_coef.csv
-CREATE TABLE env_crop_co2_coef (
+-- file: capri_data/baselines/capri_greendeal_ref/1730/environment/crop_co2_coef_2030.csv
+CREATE TABLE env_crop_co2_coef_2030 (
     region VARCHAR NOT NULL,
     co2lim_kg_ha DOUBLE NOT NULL,
     urea_share DOUBLE NOT NULL,
     PRIMARY KEY (region)
 );
-COMMENT ON TABLE env_crop_co2_coef IS 'CAPRI''s manure and enteric methane per head and its CO2 from liming and urea, per model region (Sprint 9s; (tools/build/build_ghg_coefs_2017.py)';
+COMMENT ON TABLE env_crop_co2_coef_2030 IS 'CAPRI''s CO2 from liming per ha of UAAR and the urea share of mineral N, per model region, 2030: CAPRI''s 2030 reference DATA(RU, UAAR, CO2LIM) and the simulation start''s FracUseFert (sim_ini_21730) (tools/build/build_crop_co2_coef.py; KNOWN_ISSUES K275)';
 INSERT INTO value_units VALUES
-  ('env_crop_co2_coef', 'co2lim_kg_ha', NULL, 'open', 'crop_co2_coef.co2lim_kg_ha: unit to be established'),
-  ('env_crop_co2_coef', 'urea_share', NULL, 'open', 'crop_co2_coef.urea_share: unit to be established');
+  ('env_crop_co2_coef_2030', 'co2lim_kg_ha', NULL, 'open', 'crop_co2_coef_2030.co2lim_kg_ha: unit to be established'),
+  ('env_crop_co2_coef_2030', 'urea_share', NULL, 'open', 'crop_co2_coef_2030.urea_share: unit to be established');
+
+-- file: capri_data/2017/environment/crop_co2_coef_2017.csv
+CREATE TABLE env_crop_co2_coef_2017 (
+    region VARCHAR NOT NULL,
+    co2lim_kg_ha DOUBLE NOT NULL,
+    urea_share DOUBLE NOT NULL,
+    PRIMARY KEY (region)
+);
+COMMENT ON TABLE env_crop_co2_coef_2017 IS 'CAPRI''s CO2 from liming per ha of UAAR and the urea share of mineral N, per model region, 2017: CAPREG''s 2017 DATA2 (UAAR''s CO2LIM) and its 2017 time series FracUseFert (Capreg_tseries) (tools/build/build_crop_co2_coef.py; KNOWN_ISSUES K275)';
+INSERT INTO value_units VALUES
+  ('env_crop_co2_coef_2017', 'co2lim_kg_ha', NULL, 'open', 'crop_co2_coef_2017.co2lim_kg_ha: unit to be established'),
+  ('env_crop_co2_coef_2017', 'urea_share', NULL, 'open', 'crop_co2_coef_2017.urea_share: unit to be established');
 
 -- file: capri_data/baselines/capri_greendeal_ref/1730/environment/crop_nut_need_mult_fact_2030.csv
 CREATE TABLE env_crop_nut_need_mult_fact_2030 (

@@ -166,6 +166,8 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_livestock_premium_coef", [str(D17)], [D17]),
     ("build_livestock_n_export_coef", [], [D17]),
     ("build_ghg_coefs_2017", [str(D17)], [D17]),
+    ("build_crop_co2_coef", ["--year", "2017"], []),
+    ("build_crop_co2_coef", ["--year", "2030"], []),
     ("build_npk_balance_2030", [], [EXPORTS / "res_2_1730greendeal_refdefaulta.zip", D17]),
     ("build_npk_balance_2030", ["--year", "2017"], []),
     ("build_young_animals", [], [D17]),

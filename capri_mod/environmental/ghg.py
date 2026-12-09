@@ -227,10 +227,13 @@ class GHGBlock:
         return float(v) if pd.notna(v) else 0.0
 
     def _co2_coefs(self, region: str):
-        """(CO2 from liming, kg/ha of crop activity; urea share of mineral N), CAPRI's (crop_co2_coef.csv)."""
+        """(CO2 from liming, kg/ha of crop activity; urea share of mineral N), CAPRI's of the run's year
+        (crop_co2_coef_<SIMY>.csv, tools/build/build_crop_co2_coef.py: DATA(RU, UAAR, CO2LIM) and FracUseFert of
+        CAPRI's run of the year; until 9 December 2026 the base year's liming and the literature's share at every year,
+        KNOWN_ISSUES K275)."""
         tab = self.data.get("crop_co2_coef") if hasattr(self, "data") else None
         if tab is None:
-            raise RuntimeError("crop_co2_coef.csv is missing (python tools/build/build_ghg_coefs_2017.py)")
+            raise RuntimeError("crop_co2_coef_<SIMY>.csv is missing (python tools/build/build_crop_co2_coef.py --year Y)")
         if region not in tab.index:
             return 0.0, 0.0
         return float(tab.at[region, "co2lim_kg_ha"]), float(tab.at[region, "urea_share"])
