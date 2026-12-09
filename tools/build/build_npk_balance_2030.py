@@ -151,34 +151,36 @@ def extract(raw=None) -> pd.DataFrame:
                          "value": t.value.astype(float).values})
 
 
-def need_factors() -> dict:
+def need_factors(keep: bool = False) -> dict:
     """{(region, FNUT): (mult, add)}: CAPRI's NUTNED_ need factors of sim_ini_21730 (levels of v_cropNutNeedMultFact at
     "T" and v_cropNutNeedAddFact), read from the raw set (tools/lib/raw_set.reference_listing, the layout of
-    tools/build/build_simini_reference.py's export, read from capri_sources/reference until 9 December 2026), kept
-    as NEED_FACTORS."""
+    tools/build/build_simini_reference.py's export, read from capri_sources/reference until 9 December 2026); with
+    keep (this builder's 2030 invocation only, the pipeline's one writer of the file) kept as NEED_FACTORS."""
     m = pd.read_csv(reference_listing("v_cropNutNeedMultFact"), keep_default_na=False, float_precision="round_trip")
     m = m[m.d2 == "T"][["d0", "d1", "level"]].rename(columns={"d0": "region", "d1": "fnut", "level": "mult"})
     a_ = pd.read_csv(reference_listing("v_cropNutNeedAddFact"), keep_default_na=False, float_precision="round_trip")
     a_ = a_[["d0", "d1", "level"]].rename(columns={"d0": "region", "d1": "fnut", "level": "add"})
     t = m.merge(a_, on=["region", "fnut"], how="outer").sort_values(["region", "fnut"])
-    NEED_FACTORS.parent.mkdir(parents=True, exist_ok=True)
-    write_source(t, NEED_FACTORS, index=False)
-    t = read_source(NEED_FACTORS)
+    if keep:
+        NEED_FACTORS.parent.mkdir(parents=True, exist_ok=True)
+        write_source(t, NEED_FACTORS, index=False)
+        t = read_source(NEED_FACTORS)
     return {(r, f): (float(m_), float(a_)) for r, f, m_, a_ in zip(t.region, t.fnut, t["mult"], t["add"])}
 
 
-def fout_uvag() -> dict:
+def fout_uvag(keep: bool = False) -> dict:
     """{(member state, FOUT): EUR per t}: CAPRI's base year unit values of the nutrients' outputs MANN, MANP, MANK,
-    sim_ini_21730's DATA(MS, "UVAG", FOUT, "BAS") (the raw set, tools/lib/raw_set.reference_listing), kept as
-    FOUT_UVAG."""
+    sim_ini_21730's DATA(MS, "UVAG", FOUT, "BAS") (the raw set, tools/lib/raw_set.reference_listing); with keep (this
+    builder's 2030 invocation only) kept as FOUT_UVAG."""
     t = pd.read_csv(reference_listing("DATA"), keep_default_na=False, float_precision="round_trip",
                     dtype={"d0": str, "d1": str, "d2": str, "d3": str})
     t = t[(t.d1 == "UVAG") & t.d2.isin(tuple(MANX.values())) & (t.d3 == "BAS")]
     t = t[["d0", "d2", "value"]].rename(columns={"d0": "ms", "d2": "fout", "value": "uvag_bas"})
     t = t.sort_values(["ms", "fout"], ignore_index=True)
-    FOUT_UVAG.parent.mkdir(parents=True, exist_ok=True)
-    write_source(t, FOUT_UVAG, index=False)
-    t = read_source(FOUT_UVAG)
+    if keep:
+        FOUT_UVAG.parent.mkdir(parents=True, exist_ok=True)
+        write_source(t, FOUT_UVAG, index=False)
+        t = read_source(FOUT_UVAG)
     return {(m_, f_): float(v_) for m_, f_, v_ in zip(t.ms, t.fout, t.uvag_bas)}
 
 
@@ -719,9 +721,9 @@ def main():
     regions = sorted({r for r in src.region if len(r) == 8})
     nuts0 = {r for r in regions if r.endswith("000000") and
              any(x.startswith(r[:2]) and not x.endswith("000000") for x in regions)}
-    nf = need_factors()
+    nf = need_factors(keep=True)
     from capri_mod.coupling.equations.inflation_and_trend_interpolation import p_inflationFactor
-    fuv = fout_uvag()
+    fuv = fout_uvag(keep=True)
     infl = p_inflationFactor(1.019, 2030, 2017)       # CAPRI's p_infl (pol_input/agenda.gms l. 46)
     assert abs(infl / money - 1.0) < 1e-9, (infl, money)
     # the crops with DATA(c, FNUT) at CAPRI's 2030 solution: fertned's crops with a main-output yield
