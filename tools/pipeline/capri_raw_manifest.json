@@ -1,7 +1,7 @@
 {
  "repo": "nuvolaTeam/capri-mod-raw",
  "repo_type": "dataset",
- "revision": "3e6660c8ab9bcbc02c9ed30fca726aa2a3a161d7",
+ "revision": "0c20b25b3d557339572c96eeb8bc71368da9f168",
  "revision_note": "the dataset commit these files are at; uploads are no longer tagged, each file is pinned by its SHA-256 (the project lead, 12 November 2026)",
  "history": [
   {
@@ -79,6 +79,11 @@
    "date": "2026-11-29",
    "note": "CAPRI's 2040 set for the independence plan: the baseline calibration results res_2_1740cap_after_2014_cal<CC> (35), the project lead's upload of 29 November 2026",
    "files_added": 175
+  },
+  {
+   "date": "2026-12-09",
+   "note": "CAPRI star 3.0's COCO: results/coco (coco1_output, coco2 outputs, the debug folder) and dat/coco, from the project lead's zips of 9 December 2026",
+   "files_added": 350
   }
  ],
  "layout": "capri/<CAPRI folder: dat/<subfolder>, results/<module>>/<file name>/<symbol>.parquet and _symbols.csv; no originals (11 November 2026)",
@@ -483,6 +488,18 @@
    "sha256": "44414c3a62b36c7cc923ff911e0426ae61376421b5f390ceaf91f93114aa811f",
    "size": 245480
   },
+  "capri/dat/coco/AgriProd2016/METAAgriProd.parquet": {
+   "sha256": "f7a74c5e54a8e691c3c05e718f7e9d076e171ad579ca5aee35be78d7fd69af92",
+   "size": 3423
+  },
+  "capri/dat/coco/AgriProd2016/_symbols.csv": {
+   "sha256": "455e73fff42e1fe645e3addef78d0a8085abf777c765b6caea60aae8b3f06778",
+   "size": 102
+  },
+  "capri/dat/coco/AgriProd2016/p_AgriProd.parquet": {
+   "sha256": "95a5920726eb39aa421056626187cf5013f36a4803762c3233a24ea530ebf501",
+   "size": 1097117
+  },
   "capri/dat/coco/Agri_Prod/METAAgriProd.parquet": {
    "sha256": "7a562b961dd452b9006565b0baaf4591212974c1d5001f2afe93276db90067f4",
    "size": 3370
@@ -494,6 +511,326 @@
   "capri/dat/coco/Agri_Prod/p_AgriProd.parquet": {
    "sha256": "0a3185a5001ebd4a44777d3e5182c4b6806747e04ac63a3de572e796c9cccfac",
    "size": 1282192
+  },
+  "capri/dat/coco/Cons_exp2016/METAConsExp.parquet": {
+   "sha256": "9fe704bdf87c7c50f5f7dce7b9e4fd6e64bc2dc8c3cc1a419678d870fcab5343",
+   "size": 2885
+  },
+  "capri/dat/coco/Cons_exp2016/_symbols.csv": {
+   "sha256": "6ecb7799e980dcd2952a3b7ebb5ae01b7ae650493a83c8572e5003bbeb69c228",
+   "size": 98
+  },
+  "capri/dat/coco/Cons_exp2016/p_ConsExp.parquet": {
+   "sha256": "9c47fea6fb7f531e68e6aaf54ad2e33942a8fb18de4d104f3c5fc67af63ff1d3",
+   "size": 19648
+  },
+  "capri/dat/coco/Fish_CPrices/Excel_Columns.parquet": {
+   "sha256": "f465d77cfc66f57866a121a0e07ca786e731f02d8fbb85786ab704bd53e9affb",
+   "size": 44741
+  },
+  "capri/dat/coco/Fish_CPrices/Excel_Rows.parquet": {
+   "sha256": "1b5224cadbc8c07bfd09e08687b7d1eb3b6e6917cf211044dc6bd180dc243e2f",
+   "size": 1008623
+  },
+  "capri/dat/coco/Fish_CPrices/_symbols.csv": {
+   "sha256": "7755fe283dc00c89a75320cf341797bfd793b45747818ef629358b182c274465",
+   "size": 143
+  },
+  "capri/dat/coco/Fish_CPrices/p_fish_cprice_temp.parquet": {
+   "sha256": "71538f9210dae434c0e117202ed517ff8b1a0012297fc2cd05d3e99ef6f6d7e9",
+   "size": 13814
+  },
+  "capri/dat/coco/GDP_index/METAGDPIndex.parquet": {
+   "sha256": "30353bdeef0c0969239a70abc10e0eec9d805fc289d751f02857ec33ac125fed",
+   "size": 2833
+  },
+  "capri/dat/coco/GDP_index/_symbols.csv": {
+   "sha256": "1bf0fadac39f7fc7510b8e030b16db562072d4b9a9bf8609e3e5a04b70c8fbd4",
+   "size": 100
+  },
+  "capri/dat/coco/GDP_index/p_GDPIndex.parquet": {
+   "sha256": "b9380d8c181c7aae453d4cac1ba194e5bbe3fbd82cddeb0ad7cb23947f7f8e40",
+   "size": 8061
+  },
+  "capri/dat/coco/aggs/AGGS.parquet": {
+   "sha256": "7cfd1d6fff438de2b3a28804cb0518fe120f44dd4c4da21d02710090b16310d2",
+   "size": 5231
+  },
+  "capri/dat/coco/aggs/_symbols.csv": {
+   "sha256": "7b69ce1e1121e882540876eb2c1cac5d2ddd89e8a8380354ee02b448a1be9d60",
+   "size": 68
+  },
+  "capri/dat/coco/agri_pri/METAAgriPri.parquet": {
+   "sha256": "766d991f9a2059271fb803b2f1cdc3d232942c99ea692475f3c90863ccfc6451",
+   "size": 2982
+  },
+  "capri/dat/coco/agri_pri/_symbols.csv": {
+   "sha256": "41971dbd765d42a10ebc82f076cc21344de1398e4cd4cf26b35d0a8f36980d65",
+   "size": 99
+  },
+  "capri/dat/coco/agri_pri/p_AgriPri.parquet": {
+   "sha256": "333d17854f48f9600ed10307c538a0398a38395a836ef4ff6c2890f02e8cc99e",
+   "size": 90823
+  },
+  "capri/dat/coco/agri_prod2020/METAAgriProd.parquet": {
+   "sha256": "a0db6bced022967ff4388c0b0097ed4c36a72f97e398a10195d14a686986ccf9",
+   "size": 3426
+  },
+  "capri/dat/coco/agri_prod2020/_symbols.csv": {
+   "sha256": "026de42b756dcc0805a65b9dc52d9ce486821974fd614f344564d2267485ad65",
+   "size": 102
+  },
+  "capri/dat/coco/agri_prod2020/p_AgriProd.parquet": {
+   "sha256": "13ddde9e8392eeb57d8ce7b45ee9c8cbadcf3be38aaf4c3eb4238231feeef370",
+   "size": 1299013
+  },
+  "capri/dat/coco/agri_prod_Nov2020/METAAgriProd.parquet": {
+   "sha256": "09a2afc37bd38d34ebf68b7a54f85afd355bfe3d962cd79106d68d976857d303",
+   "size": 3414
+  },
+  "capri/dat/coco/agri_prod_Nov2020/_symbols.csv": {
+   "sha256": "d22b3306c094290b0a33b9e42ba6b7f28ca7d72af9d93f3cc826289dedbec6a8",
+   "size": 102
+  },
+  "capri/dat/coco/agri_prod_Nov2020/p_AgriProd.parquet": {
+   "sha256": "77fbed5e908628e983e4d3f62da80b3e584dc0ff5aea3f0d26a36d313bab0783",
+   "size": 1315917
+  },
+  "capri/dat/coco/cons_exp/METAConsExp.parquet": {
+   "sha256": "892d3896d8d4806298a2647a3c342432e8576fd0bed74faf8edd2a262d687a26",
+   "size": 2796
+  },
+  "capri/dat/coco/cons_exp/_symbols.csv": {
+   "sha256": "eff9c20152dbdd7fd0d46c086771904be44c934f344d910eac972ebf735d443c",
+   "size": 98
+  },
+  "capri/dat/coco/cons_exp/p_ConsExp.parquet": {
+   "sha256": "f8b3c74df62e16f25e849b736ba8c8eee58a00d63103af46115bbc25d39a4db3",
+   "size": 22557
+  },
+  "capri/dat/coco/cons_pri_ind/METAConsPriInd.parquet": {
+   "sha256": "adc453dfdad78c356e2a1bed9c4a845c6315e0c6485ba652c4116de2e6548667",
+   "size": 3033
+  },
+  "capri/dat/coco/cons_pri_ind/_symbols.csv": {
+   "sha256": "754962d36e30b99fb177e673b955636f7b2c91029cd505d3e7f2756111a862b3",
+   "size": 105
+  },
+  "capri/dat/coco/cons_pri_ind/p_ConsPriInd.parquet": {
+   "sha256": "16960bd2590c3c48201d7daec4f5ad57a2118fcf4610ce7d6b6c3582547fdbae",
+   "size": 105966
+  },
+  "capri/dat/coco/consumer_prices_raw/META.parquet": {
+   "sha256": "f7f5a535a71fa97f1c1e82db4cbb12e3b2f609ddc4e4b29768de0dc558d8eb42",
+   "size": 2588
+  },
+  "capri/dat/coco/consumer_prices_raw/_symbols.csv": {
+   "sha256": "1f51afd126a0df70101f5b32b2a76a6e75e74c12e058ffa7f3ec9836ac734054",
+   "size": 125
+  },
+  "capri/dat/coco/consumer_prices_raw/p_ilod1.parquet": {
+   "sha256": "4dace0e853f3b8a4c93351a6408c0c72330c859d7c66994c5f896822e7b4b5d2",
+   "size": 139180
+  },
+  "capri/dat/coco/cosa_290212/COSA.parquet": {
+   "sha256": "cf7e13adb2e9df0adf98cd419bb9cda4300116931a9bd75402510d618b329152",
+   "size": 644243
+  },
+  "capri/dat/coco/cosa_290212/_symbols.csv": {
+   "sha256": "43fa209a2910868243c5c380c750a71e9fdfe1f51f5a9d2dda5e18491e633e28",
+   "size": 71
+  },
+  "capri/dat/coco/eco_act/METAEcoAct.parquet": {
+   "sha256": "ba6362c315721b310f559775c657bde5d5e176fece4b9470c8752411c6980718",
+   "size": 3019
+  },
+  "capri/dat/coco/eco_act/_symbols.csv": {
+   "sha256": "8e1a6a03db06e43bc23432a54e090caec526806d25fd3465cb82eaf2687c26a1",
+   "size": 98
+  },
+  "capri/dat/coco/eco_act/p_EcoAct.parquet": {
+   "sha256": "2094b0517f7b44073b26a7e4a6756c527ca942d694d7b7d8d47740e04f5274e3",
+   "size": 860855
+  },
+  "capri/dat/coco/eutrade/METAdata.parquet": {
+   "sha256": "c9310d40e90f7a4f3191a4c9807d958235a7c8ccca444665a3f6d41a60b31862",
+   "size": 2578
+  },
+  "capri/dat/coco/eutrade/MS.parquet": {
+   "sha256": "b416563172b958cf00f5a33322c2f1d726e7c3c97d71d098f2b28328a7df605e",
+   "size": 1891
+  },
+  "capri/dat/coco/eutrade/ROWS.parquet": {
+   "sha256": "68ff5759c9ba307a949d799018f69707c1e9b61fe95f94025ec288a907411d89",
+   "size": 13144
+  },
+  "capri/dat/coco/eutrade/_symbols.csv": {
+   "sha256": "2243d63bed6cf97245b40a661f9d6c6947ab4809661bbfe632b3fe7720dc6b49",
+   "size": 375
+  },
+  "capri/dat/coco/eutrade/faoItemIds.parquet": {
+   "sha256": "fb61cf20e9064d1ffac418757c3237421aa46e864acac5881d945797ca8b1366",
+   "size": 1535
+  },
+  "capri/dat/coco/eutrade/faoYears.parquet": {
+   "sha256": "fda9c9bcd8ff8ab6fba28cce60d59b5c5c09df93d8acefd5d1cd6145faa3b75e",
+   "size": 1655
+  },
+  "capri/dat/coco/eutrade/p_dataFAO.parquet": {
+   "sha256": "5593f95e6bf109f3c9d85672715b5733f581276dc59733c7388aaef227136744",
+   "size": 473004
+  },
+  "capri/dat/coco/exch_rate/METAExchRate.parquet": {
+   "sha256": "d5a9159a1f42803c5d4b6716ab95cdceda0d35318f52d30458608d8143af721d",
+   "size": 2817
+  },
+  "capri/dat/coco/exch_rate/_symbols.csv": {
+   "sha256": "62ecc58b3cb7f198e3ba7225eebf11657b16522493168d3c81b6f11113d1d5fe",
+   "size": 100
+  },
+  "capri/dat/coco/exch_rate/p_ExchRate.parquet": {
+   "sha256": "ca497c383fc80c46621427ae517aa5681f95d5f32097658bce94b1ffd13701dd",
+   "size": 8799
+  },
+  "capri/dat/coco/feed_agri/METAFeedAgri.parquet": {
+   "sha256": "04ec9490ebe56e2d9fef1efd17cc76cbd258935e14b11cb9f05f6e866a7a7910",
+   "size": 2918
+  },
+  "capri/dat/coco/feed_agri/_symbols.csv": {
+   "sha256": "01767f5d11bcd063ab2487f0ebfaefcf6db1afe6745f33e00295900a01a17317",
+   "size": 101
+  },
+  "capri/dat/coco/feed_agri/p_FeedAgri.parquet": {
+   "sha256": "3aa31d6f17b6743625334ece9282d89087a5f26d555b0ca346710114cb3056ee",
+   "size": 33256
+  },
+  "capri/dat/coco/food_rel_pri/_symbols.csv": {
+   "sha256": "22ba96e21bb9087a7fd967d68c7370e7e4d0ecb13c554a4f6218da3b0fd4655d",
+   "size": 77
+  },
+  "capri/dat/coco/food_rel_pri/p_FoodRelPri.parquet": {
+   "sha256": "1ce07620f3e5fa568563d7149fdbb3a2516ed2653801cea18abd94ecd80ab397",
+   "size": 13099
+  },
+  "capri/dat/coco/land_cov/META_landuse.parquet": {
+   "sha256": "87df991eccae34efac3848261e809f793c26fe6417b249009e4a502a14ba3abb",
+   "size": 2838
+  },
+  "capri/dat/coco/land_cov/_symbols.csv": {
+   "sha256": "3b8f52b5597ad34a51b6093dc4c8003815f994d03c5426a6259fa2e077c7fd46",
+   "size": 196
+  },
+  "capri/dat/coco/land_cov/p_landcov_Eurostat.parquet": {
+   "sha256": "4f09fe04b285741516d8c940bc376aba42273b853ac030f4b0a41a5a4304d82e",
+   "size": 20128
+  },
+  "capri/dat/coco/landuse_data_and_sets/CROPC_TO_LandUse.parquet": {
+   "sha256": "63c1ab9ec671d92a9d30a80bc39fab5f536e6a5ad8128760d15ec243ebf3de94",
+   "size": 2052
+  },
+  "capri/dat/coco/landuse_data_and_sets/LandUse.parquet": {
+   "sha256": "86cdf23013a1c0911ddf8e13fd5a82d655f23e723035abf55afb85b297fda45d",
+   "size": 1649
+  },
+  "capri/dat/coco/landuse_data_and_sets/LandUseAgg.parquet": {
+   "sha256": "29199c3f7bfac455163f7db08fcd1bf6cd4fcb2dcffb2f65d1063a7e8c737f46",
+   "size": 1583
+  },
+  "capri/dat/coco/landuse_data_and_sets/LandUse_TO_LandUseAgg.parquet": {
+   "sha256": "bf18e089300f0498ce04c70a0c5b09e52b246cae6b076ba42b96b578c6b15ff4",
+   "size": 2068
+  },
+  "capri/dat/coco/landuse_data_and_sets/_symbols.csv": {
+   "sha256": "51f5673871f46ffc529525f6bc2ab2716c34bdf3b4d8fde803ddd23990543ee1",
+   "size": 184
+  },
+  "capri/dat/coco/landuse_data_and_sets/p_LandUseData.parquet": {
+   "sha256": "e764e0f5072cfb6cd5f433aa80ca60d9d4bcd46ed71030dc244da6fda5d1b2e0",
+   "size": 74177
+  },
+  "capri/dat/coco/landuse_data_and_sets_hilda_terrwet_disagg/_symbols.csv": {
+   "sha256": "142528fa86116296eafd6fb3169b77d0dcf041520b1acf6c60c534acc8b3deb5",
+   "size": 78
+  },
+  "capri/dat/coco/landuse_data_and_sets_hilda_terrwet_disagg/p_LandUseData.parquet": {
+   "sha256": "5fe72ea93223576bd8a169ce5fdba16ea116152fead0757532a40e55e05eea73",
+   "size": 75816
+  },
+  "capri/dat/coco/nonempty_coco1_series/_symbols.csv": {
+   "sha256": "c77c9c0a7dc7f385c28ebfc96ed7fc0886f8d5b399b7e15b35afea0986286ad1",
+   "size": 255
+  },
+  "capri/dat/coco/nonempty_coco1_series/meta.parquet": {
+   "sha256": "1abbe63003a6b0ab105b14d888f56a8ce4c67f9ee92f67302762cc5f1bc9a104",
+   "size": 5081
+  },
+  "capri/dat/coco/nonempty_coco1_series/p_TSeriesRef.parquet": {
+   "sha256": "227aa1913ddabf2952aac487e67984451514cdc17a67ec2c12241ecb25048205",
+   "size": 24210
+  },
+  "capri/dat/coco/population/METAPopulation.parquet": {
+   "sha256": "d1df995083ae1f93270cc052ac713ddc6ef7bfa20c81ca7555f57a49043c64eb",
+   "size": 2779
+  },
+  "capri/dat/coco/population/_symbols.csv": {
+   "sha256": "4971f60d47b0a7b4ba95901212d64601e1245f0807da7037ea1d8e50e1f91933",
+   "size": 104
+  },
+  "capri/dat/coco/population/p_population.parquet": {
+   "sha256": "0e22da667b5794ed6d652e92159aa62ae149ca5858fb685e00bc843773df4ffd",
+   "size": 9533
+  },
+  "capri/dat/coco/regio_landuse/META_landuse.parquet": {
+   "sha256": "391dfdbbd20907fded3cb81684018322185513eac7a63ff114b93b281e229ff7",
+   "size": 2821
+  },
+  "capri/dat/coco/regio_landuse/_symbols.csv": {
+   "sha256": "401bc209b1d3d0119bb094286fee9cd896a5f4a951be4662c94fbadae5d59791",
+   "size": 331
+  },
+  "capri/dat/coco/regio_landuse/regioLANDUSE.parquet": {
+   "sha256": "c78030bebba28af271a53f69c367bfa7c5ff9b2ab75c985844a823ecc3c4dbb3",
+   "size": 17144
+  },
+  "capri/dat/coco/regio_landuse/regioLANDUSE_8digits.parquet": {
+   "sha256": "5685b48de7373e0f5829645a30ebcb2078d0d5c1b511be1682821f92b4591e8a",
+   "size": 75353
+  },
+  "capri/dat/coco/roads1/_symbols.csv": {
+   "sha256": "039ee7aa4e6fa68ee8de05e241a78ca5a6ff11175fa9d5b650a3c7a3867232b7",
+   "size": 195
+  },
+  "capri/dat/coco/roads1/p_roadData0.parquet": {
+   "sha256": "e6ebe4bd37e11629edd7e8a70b6938499466ecea36730ced7ec0d993b6dbdc44",
+   "size": 124121
+  },
+  "capri/dat/coco/roads1/p_roadData_coco.parquet": {
+   "sha256": "f654b82d214c53f2cb1a2b3905ad20b444c1f429e50b30eea1c92eec89ea9681",
+   "size": 6885
+  },
+  "capri/dat/coco/salpest/_symbols.csv": {
+   "sha256": "70bc49e47228a496d956ee680bcc60b1acad2cb3bbdc78e178bf50c755290427",
+   "size": 75
+  },
+  "capri/dat/coco/salpest/p_salpest.parquet": {
+   "sha256": "c1d2a464cb59c55118072b655d3bf3138de155dfd3f53a12bc9016755d2b2a6b",
+   "size": 87337
+  },
+  "capri/dat/coco/sl_monthly/ZPA1.parquet": {
+   "sha256": "f14c2afa907b5e30f13e626fdbe12917c012bf5685f68ae6fc3222a837936ffc",
+   "size": 549504
+  },
+  "capri/dat/coco/sl_monthly/_symbols.csv": {
+   "sha256": "c40bd376aedb1198ad51a84ecde0c4fbb9337ec1c62aae18affe9b0524eff1a4",
+   "size": 71
+  },
+  "capri/dat/coco/zpa1_march2010/_symbols.csv": {
+   "sha256": "7ee20e867ec0d5cd2647e5c73301109ab26c504115773c75b4542dd4038b59b4",
+   "size": 71
+  },
+  "capri/dat/coco/zpa1_march2010/zpa1.parquet": {
+   "sha256": "4db6fda04e1b919dd590c2247a4131a6973cccf2500d59c4be954dbbceec9c9d",
+   "size": 855432
   },
   "capri/dat/envind/KLSRP_factors_NUTS2_crop/META.parquet": {
    "sha256": "c98d886d231bb6f83648aba1515252516b5359cd6289dad6d689de3937720f87",
@@ -23078,6 +23415,1074 @@
   "capri/results/capreg/res_time_series_17UK/_symbols.csv": {
    "sha256": "c0059154b88a9e694746b13d7f24ff04aef21cefb95a37b4d414c4f559e89535",
    "size": 245
+  },
+  "capri/results/coco/coco1_output/COLS.parquet": {
+   "sha256": "996a37418b9a33fe7a6208b4e0265dd108349cb8ed5c49fa3002913ab843b1d8",
+   "size": 19139
+  },
+  "capri/results/coco/coco1_output/DATA2.parquet": {
+   "sha256": "f56e04dbf04cd1883ab1fc79d88922e0aa14e15591f1e91588d5e65282f08e01",
+   "size": 21161505
+  },
+  "capri/results/coco/coco1_output/ROWS.parquet": {
+   "sha256": "ebb84f1ea44692ac7b337301d193ea13e5f40ee6d3ab18aa0ee60b251b5f5f26",
+   "size": 18804
+  },
+  "capri/results/coco/coco1_output/_symbols.csv": {
+   "sha256": "4d69e350d3e1f0c70f2c5e7c9fdd5c777abc9b062fc530cebf915da2de5eb20b",
+   "size": 412
+  },
+  "capri/results/coco/coco1_output/coco1_output_AL000000/COLS.parquet": {
+   "sha256": "90b85205a1c5286c239028a08f289c0266c3882aa0653ff65c666755a9a40a66",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_AL000000/DATA2MS.parquet": {
+   "sha256": "7411f553a4394642c7ea4bc3f4de5354ac33911cf935f339a4f6c7631cad0ffc",
+   "size": 465261
+  },
+  "capri/results/coco/coco1_output/coco1_output_AL000000/META.parquet": {
+   "sha256": "caaa1570fc37d53f82b67a426a5e0d3a1a6c9caef224c7e7c5b4c981487c7622",
+   "size": 3991
+  },
+  "capri/results/coco/coco1_output/coco1_output_AL000000/ROWS.parquet": {
+   "sha256": "ca8fb9ff79e89987283c681d8112191caae9587fd70bb587238947ead4288e7d",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_AL000000/_symbols.csv": {
+   "sha256": "6a95b0ee445f7e36e37f0b51fa6d4f9cd601b3c6dfb79828f509347becaa56a6",
+   "size": 272
+  },
+  "capri/results/coco/coco1_output/coco1_output_AT000000/COLS.parquet": {
+   "sha256": "16f0d2cbade2ddfb61dba8463e6eb1dd02bcd28810d1653b4de3f7d3ac13354e",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_AT000000/DATA2MS.parquet": {
+   "sha256": "396c80d3bee6862a1eb1f1559f52f8c6d5879b15ad9bd269b950ad1dbc63f066",
+   "size": 790969
+  },
+  "capri/results/coco/coco1_output/coco1_output_AT000000/META.parquet": {
+   "sha256": "1c7b9b9ccd03ee42708e30800843e40e8945d1c5862f3a3790a9db4b23313431",
+   "size": 3996
+  },
+  "capri/results/coco/coco1_output/coco1_output_AT000000/ROWS.parquet": {
+   "sha256": "30f2d68160eecbbba845c5da0768bbcf3ed4cc7e0864dc59bd07150b66d25e90",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_AT000000/_symbols.csv": {
+   "sha256": "949b3384fbb46dcefdb2aa28a72e360b0ed0658d9c485fe70fb1690b6dffb8bb",
+   "size": 273
+  },
+  "capri/results/coco/coco1_output/coco1_output_BA000000/COLS.parquet": {
+   "sha256": "8a2df31a5caa25350bfb4acafd3aa7d0bfbc4e54397dce9b66163307acd5eb9a",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_BA000000/DATA2MS.parquet": {
+   "sha256": "9e3ce4fac47e58713520432470f67be9aa3c1885b92e4dd3b02fad7934a4f021",
+   "size": 454598
+  },
+  "capri/results/coco/coco1_output/coco1_output_BA000000/META.parquet": {
+   "sha256": "880004aa1be0e64486810296921507003d11687aaeb2824b02511fbc59fa9046",
+   "size": 4001
+  },
+  "capri/results/coco/coco1_output/coco1_output_BA000000/ROWS.parquet": {
+   "sha256": "643f213970c8c350f2d218ab6b52478409a8deb35104a15f8782764572c7b9b6",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_BA000000/_symbols.csv": {
+   "sha256": "296e232a35a4b12a052eb7595b750cef838de7600ae0f2971417dd4ecbab02a5",
+   "size": 272
+  },
+  "capri/results/coco/coco1_output/coco1_output_BG000000/COLS.parquet": {
+   "sha256": "f3d1c9a03cffc493ebb30e238f2821ad96ca5f314e4e9e7657a4dec85f29ee19",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_BG000000/DATA2MS.parquet": {
+   "sha256": "b0be3c1e35bbb662240e489c5f980c1aecd7a75da7169500c7ffb31a630e8c96",
+   "size": 652323
+  },
+  "capri/results/coco/coco1_output/coco1_output_BG000000/META.parquet": {
+   "sha256": "bab4911f3eae883eb2813bab27efff4ac269742fea4c47827e21dfed06b732f5",
+   "size": 4001
+  },
+  "capri/results/coco/coco1_output/coco1_output_BG000000/ROWS.parquet": {
+   "sha256": "2ca14620bed13fd72da2b715713f1e7ccbebe8bbfcb85f27830aca4f882514e9",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_BG000000/_symbols.csv": {
+   "sha256": "e7c5c855be32ad034a1286feac1ad8048187ff96ea4696c2ce6b0beb04356992",
+   "size": 273
+  },
+  "capri/results/coco/coco1_output/coco1_output_BL000000/COLS.parquet": {
+   "sha256": "54232f8001a0ef4cb983006934f00f68aa7cf1ae6fa0eda55a0788ad3dd4a20f",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_BL000000/DATA2MS.parquet": {
+   "sha256": "e31c21ebb70a869eda29241b50cdd69daa9b84c05c0133b3e55fda0bda6d2a83",
+   "size": 785307
+  },
+  "capri/results/coco/coco1_output/coco1_output_BL000000/META.parquet": {
+   "sha256": "481c6107c68f7afc2237cdf1eeabab24490dc3b2fbfc9ee33335545316b42df1",
+   "size": 4007
+  },
+  "capri/results/coco/coco1_output/coco1_output_BL000000/ROWS.parquet": {
+   "sha256": "f0b8a0fdbdd111c7bacc1e83bab6e754cc17977d3811af49bf7e908145cfb13f",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_BL000000/_symbols.csv": {
+   "sha256": "437926e6e9d2297571396ac5c0782777fe9f884d79a94ca2b6f2deec639580b8",
+   "size": 273
+  },
+  "capri/results/coco/coco1_output/coco1_output_CS000000/COLS.parquet": {
+   "sha256": "b78a4a645a78fe992f29cd02c70f0dc46e88d7d7f3587e943cf15f0ab8dda4de",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_CS000000/DATA2MS.parquet": {
+   "sha256": "5a82622076ff009b793572333bc45eb9c135e26f3c9a3b9148c5563c10e710d4",
+   "size": 423420
+  },
+  "capri/results/coco/coco1_output/coco1_output_CS000000/META.parquet": {
+   "sha256": "bdcc65b7b61100b10c32f6a39001cd7e9944dab6192297c792be78cf9eb25e83",
+   "size": 3990
+  },
+  "capri/results/coco/coco1_output/coco1_output_CS000000/ROWS.parquet": {
+   "sha256": "435c2a2d53592a5ce1ff76e7f6101204fcc7717c37fba9b3e56c75907ae8cd8c",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_CS000000/_symbols.csv": {
+   "sha256": "3c60aca350a8a75376093be764bd982db63c43bf70d6e892646dcc4cb602d889",
+   "size": 272
+  },
+  "capri/results/coco/coco1_output/coco1_output_CY000000/COLS.parquet": {
+   "sha256": "a27d5f75e6b2c9830fe6b1a9b82d78a52b1a70b5eec5b7d6ea23e6090d1a75cd",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_CY000000/DATA2MS.parquet": {
+   "sha256": "3c92090263289957fb06d2e177f210c709399da509b32ffb4180d0c75a008549",
+   "size": 527348
+  },
+  "capri/results/coco/coco1_output/coco1_output_CY000000/META.parquet": {
+   "sha256": "dc4c3c5e7d7aabee0a48bc903459a839e0c93cf1267a2d6042bffa86fa922013",
+   "size": 3997
+  },
+  "capri/results/coco/coco1_output/coco1_output_CY000000/ROWS.parquet": {
+   "sha256": "c578b54cb9a076fd9aa311e8f888fcff19c111fc2578b68b024fdcf48dcf421a",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_CY000000/_symbols.csv": {
+   "sha256": "b1624d32d388ed50e9d94236cd50acf225aef6f6a3d713c6b9e2acde4310e5ea",
+   "size": 272
+  },
+  "capri/results/coco/coco1_output/coco1_output_CZ000000/COLS.parquet": {
+   "sha256": "6d9dcb1933cb74db4de266cc1c872355e1f23dc58930135d956a2ca3011713f5",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_CZ000000/DATA2MS.parquet": {
+   "sha256": "4a3cc305ff641b1d6a4a5c318709e21117d9bf9eeccefca4269cc8aef0726895",
+   "size": 628691
+  },
+  "capri/results/coco/coco1_output/coco1_output_CZ000000/META.parquet": {
+   "sha256": "956b9faf6089656e7732e6ea6cb363d67caa98982ae21b66ccbcf9defe3dc5b3",
+   "size": 4005
+  },
+  "capri/results/coco/coco1_output/coco1_output_CZ000000/ROWS.parquet": {
+   "sha256": "673c6654bfb98dfdf22f5af71015dacf79acdeb20983a66fa19d85965a6b2f89",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_CZ000000/_symbols.csv": {
+   "sha256": "9bed24b1c760b3036578d2f7b7b516e48087c5e86ecbd303a57d2aa143f2d455",
+   "size": 273
+  },
+  "capri/results/coco/coco1_output/coco1_output_DE000000/COLS.parquet": {
+   "sha256": "08d1c0ba3a49e64eb54bddcceebd4321a347ac07583d097fcca9a4f2d6aa6b05",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_DE000000/DATA2MS.parquet": {
+   "sha256": "b75795ba789b1813610d181a1b8ef7e843d795bc6398d9258ea3ddbcb992c110",
+   "size": 718025
+  },
+  "capri/results/coco/coco1_output/coco1_output_DE000000/META.parquet": {
+   "sha256": "59e98b489883f2e638477b886bfc1321610716e83a677ab914e553477099b288",
+   "size": 3998
+  },
+  "capri/results/coco/coco1_output/coco1_output_DE000000/ROWS.parquet": {
+   "sha256": "3beb00a26ba52c5c8862d3f1a812b83bf24c3a4512f3f9f24b90102c9c5c18a3",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_DE000000/_symbols.csv": {
+   "sha256": "294a2c4480b2fbef12a9332870927edcec72ef949d32f0a127e03a763cc7beb6",
+   "size": 273
+  },
+  "capri/results/coco/coco1_output/coco1_output_DK000000/COLS.parquet": {
+   "sha256": "9345bf8a46001fc0f745bcddbef7d5436181dfaee90a3d36e6ea34381a36c451",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_DK000000/DATA2MS.parquet": {
+   "sha256": "8082e049e55376444dc4a69a25039227acccd6e611afa4b6bb3c161b2de268c3",
+   "size": 726454
+  },
+  "capri/results/coco/coco1_output/coco1_output_DK000000/META.parquet": {
+   "sha256": "be5746c77858f111a8721d65daee0adb3d6f4e69379a17fa25832ae4626adcdc",
+   "size": 3997
+  },
+  "capri/results/coco/coco1_output/coco1_output_DK000000/ROWS.parquet": {
+   "sha256": "d9e428ce66f03b4576854271c663ab72ca9884448217be84104af20462e08c3f",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_DK000000/_symbols.csv": {
+   "sha256": "55881351554526c35ccf79cc06d9341d4d279ec011f5925755ad4d8477555270",
+   "size": 273
+  },
+  "capri/results/coco/coco1_output/coco1_output_EE000000/COLS.parquet": {
+   "sha256": "d103d79eadac66a8649b10cb3832a2202cd302fb9c2bd23ad27c79d5d8e3f119",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_EE000000/DATA2MS.parquet": {
+   "sha256": "f703c72fe9ddf25f5fcd81721210875c96556aa905c6b5a3d61eaa39f3a60682",
+   "size": 585104
+  },
+  "capri/results/coco/coco1_output/coco1_output_EE000000/META.parquet": {
+   "sha256": "9e45d40d8c8f4e3b79414e482bce26fdba4026c8c3cc0f8a1db93df1edb67b97",
+   "size": 3998
+  },
+  "capri/results/coco/coco1_output/coco1_output_EE000000/ROWS.parquet": {
+   "sha256": "902d2ff936d8f69c467156f280f727f57d5a9ab54183c5c72c0e7c554e5068f0",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_EE000000/_symbols.csv": {
+   "sha256": "9e2ce0393c65395c2b202d4f9363bde2c594c76a00b14bcd8070cc5edad18179",
+   "size": 272
+  },
+  "capri/results/coco/coco1_output/coco1_output_EL000000/COLS.parquet": {
+   "sha256": "cbc9407a2f323895fded1c2cb1951e3b0cb162f2e80ea2e1081910081698342c",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_EL000000/DATA2MS.parquet": {
+   "sha256": "c6eb7d400b5d4e7c33b909edf0658cb29d5eded2905d6d276a5d512f059eb750",
+   "size": 782833
+  },
+  "capri/results/coco/coco1_output/coco1_output_EL000000/META.parquet": {
+   "sha256": "6ba5c1159acde5ee41d6abd1341a5efd12971dc5affb274ce5cf93fce5b116f8",
+   "size": 3995
+  },
+  "capri/results/coco/coco1_output/coco1_output_EL000000/ROWS.parquet": {
+   "sha256": "bd3653655c4c4b6664871ee68bf0357c7cf83061ccd24b2cd671fa66c8be3be4",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_EL000000/_symbols.csv": {
+   "sha256": "b26816111ff415c6e78aa6e8e42333603b5a1b51f9d8e33ef560a368a4ba1681",
+   "size": 273
+  },
+  "capri/results/coco/coco1_output/coco1_output_ES000000/COLS.parquet": {
+   "sha256": "4c06c5cff27cf51e2241cc9e7f8ca5e9535ef08143c59130e41a154b443e7f6f",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_ES000000/DATA2MS.parquet": {
+   "sha256": "1f9cac2aff77cba91bbdaa00c75f9d8d21b72ef6d260806498d4656c6224aacd",
+   "size": 851522
+  },
+  "capri/results/coco/coco1_output/coco1_output_ES000000/META.parquet": {
+   "sha256": "9d41b49d9e7a870a36ce11ab8580e76654f3377cc86e734c6bae336602608522",
+   "size": 3995
+  },
+  "capri/results/coco/coco1_output/coco1_output_ES000000/ROWS.parquet": {
+   "sha256": "3238fb319e1081f222cc4734eaa660899d837246df5343b03ec998bb83d6c58d",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_ES000000/_symbols.csv": {
+   "sha256": "90a9a84112083c299312381a33ea476e9b5d7a93c0aad95d2b099f73b7d2ede1",
+   "size": 273
+  },
+  "capri/results/coco/coco1_output/coco1_output_FI000000/COLS.parquet": {
+   "sha256": "2a45123ecb64a735d94a205156a1c5b98cd2c989985b01ea9f4f0262697cd24e",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_FI000000/DATA2MS.parquet": {
+   "sha256": "51ff72197037919894555c9b37796681a64824351deb2c74613c07db071f8f23",
+   "size": 700122
+  },
+  "capri/results/coco/coco1_output/coco1_output_FI000000/META.parquet": {
+   "sha256": "4ebc35ce78b2efb689ab0365c30f9b39394effee7c11fa36f9c4d6a489b91e5e",
+   "size": 3996
+  },
+  "capri/results/coco/coco1_output/coco1_output_FI000000/ROWS.parquet": {
+   "sha256": "7731d8a410b654ae393400507268c63f6b2fa93b957bd2ba4ffbe146e87762d0",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_FI000000/_symbols.csv": {
+   "sha256": "3162340d33e65af042bbc730b47d62469a621b7b4b5982ce37ec6b956062aa38",
+   "size": 273
+  },
+  "capri/results/coco/coco1_output/coco1_output_FR000000/COLS.parquet": {
+   "sha256": "b2c27570a14296a5ee3e01e9f754d01c5fa67522e6ded24e154ecf53cde82ddf",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_FR000000/DATA2MS.parquet": {
+   "sha256": "959c5343007edf3253caccf7cee38ce977063afdbaf031aae5d2a8dce34bbe99",
+   "size": 881828
+  },
+  "capri/results/coco/coco1_output/coco1_output_FR000000/META.parquet": {
+   "sha256": "f6730ba4acd0dac77dc9a401869937b264942501bb01a4b9a020653a879cb601",
+   "size": 3995
+  },
+  "capri/results/coco/coco1_output/coco1_output_FR000000/ROWS.parquet": {
+   "sha256": "d2e7a06238029b670ec98ab700f5a5d5b164ac458540f878348aa0696bdfe1cb",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_FR000000/_symbols.csv": {
+   "sha256": "3c6605ad94c75e26db4d7c43fb60407d96436e347d3eb0ba60099a32cbc80b1b",
+   "size": 273
+  },
+  "capri/results/coco/coco1_output/coco1_output_HR000000/COLS.parquet": {
+   "sha256": "8ad277b7efa7d7123f82fbc9cdf853b0743b9b232df32eb9bb0e1b0845938839",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_HR000000/DATA2MS.parquet": {
+   "sha256": "0aef7c9ba17caea80e3a5edb869eb9797f7b8f8da43fbb1ac7e6960a9a36299d",
+   "size": 511856
+  },
+  "capri/results/coco/coco1_output/coco1_output_HR000000/META.parquet": {
+   "sha256": "0e032f8b2baa75fa74a0d4eb51290707d45b65fc8a9294971a29cdf9df7a42f2",
+   "size": 3992
+  },
+  "capri/results/coco/coco1_output/coco1_output_HR000000/ROWS.parquet": {
+   "sha256": "efe7f0634b172b5a31171f4173ba6107fb2dc5b58d2843e205df3755c7186d04",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_HR000000/_symbols.csv": {
+   "sha256": "e370120a0b2e76de17af2bf33317295ac11bd530190509104f1a9f643b70e1ea",
+   "size": 272
+  },
+  "capri/results/coco/coco1_output/coco1_output_HU000000/COLS.parquet": {
+   "sha256": "bd2bf71444187b215fdf42f5b6e34d96c5708dde07ec93ffb52d30ffd4d71d17",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_HU000000/DATA2MS.parquet": {
+   "sha256": "cbdb434551c52fd590c927eb2eac81e2ae7c74101779571aeaa3e0ee9719ac1f",
+   "size": 691297
+  },
+  "capri/results/coco/coco1_output/coco1_output_HU000000/META.parquet": {
+   "sha256": "2fec0d66002818c63c0a7c3908bc85ee6cea1f6ea5b95da17e42d4cbb16658d5",
+   "size": 4000
+  },
+  "capri/results/coco/coco1_output/coco1_output_HU000000/ROWS.parquet": {
+   "sha256": "98da51e73738800002e8c1467971e72f30d1b55c71a006e662d856cd9aa8d2ab",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_HU000000/_symbols.csv": {
+   "sha256": "e1c200f98e0b4b602e9c471abbdfa905c86190761d05b304626af4bda7bace8d",
+   "size": 273
+  },
+  "capri/results/coco/coco1_output/coco1_output_IR000000/COLS.parquet": {
+   "sha256": "fea8e17f750d16420e91fcb60714583d5e41a4c685e2bbcfdcebf4487fdae306",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_IR000000/DATA2MS.parquet": {
+   "sha256": "51169861fa7dae3b0e1ae5e9f6ce70b3a971f3e42e40661c55c2ad05b5e82843",
+   "size": 679292
+  },
+  "capri/results/coco/coco1_output/coco1_output_IR000000/META.parquet": {
+   "sha256": "e162c633b89ed48389516568b7a6eeff2140873d9309d16abae5cf01283b3212",
+   "size": 3996
+  },
+  "capri/results/coco/coco1_output/coco1_output_IR000000/ROWS.parquet": {
+   "sha256": "dd79a376ee12f35300ae608fd66a51dc5c81930bf5726f8fbc772581de99409c",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_IR000000/_symbols.csv": {
+   "sha256": "07a35f8c54e44076b7fb3eefccea66c9197f3080cee79260277afe17ef0a0b92",
+   "size": 273
+  },
+  "capri/results/coco/coco1_output/coco1_output_IT000000/COLS.parquet": {
+   "sha256": "e5657734e2f955bf3a482356f6920bf99410ec0d5e562a0d22011575a4817584",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_IT000000/DATA2MS.parquet": {
+   "sha256": "14bb58b13d46bf7bc20348eccb41524d6a2e56563e2a2adb7172f2798ca94817",
+   "size": 841686
+  },
+  "capri/results/coco/coco1_output/coco1_output_IT000000/META.parquet": {
+   "sha256": "3df2dd914df60bb514a31c4d92e52b5f6e42bd754c510aa4cc55b7fa94cc0b43",
+   "size": 3995
+  },
+  "capri/results/coco/coco1_output/coco1_output_IT000000/ROWS.parquet": {
+   "sha256": "29bcd59ae6694b7df37342d49518c34ace74a30de9649b65d5f63b0f70423161",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_IT000000/_symbols.csv": {
+   "sha256": "638d117fbc073bc78c278b3e4a2a5bc0dd3e8c728cb4c19e9885d4ec0ef1f92f",
+   "size": 273
+  },
+  "capri/results/coco/coco1_output/coco1_output_KO000000/COLS.parquet": {
+   "sha256": "f1a43456bb8b1854da7823484c9b86a97bce9aed0e9f5f221c3fb87b22e57bcd",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_KO000000/DATA2MS.parquet": {
+   "sha256": "37e7d3c6a45da8d7536ce32fcaf27649dced0f61a80af80a161d68c2df8828cb",
+   "size": 335827
+  },
+  "capri/results/coco/coco1_output/coco1_output_KO000000/META.parquet": {
+   "sha256": "d1c8e55e672bfd551863c3668f50f0ca4ce578322451fd73e0c65e3cf905be7f",
+   "size": 3991
+  },
+  "capri/results/coco/coco1_output/coco1_output_KO000000/ROWS.parquet": {
+   "sha256": "dccdf8b172fc09469bd20d58ab5d5de6fe1dfe47ccb9297f841f3bf83400fa21",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_KO000000/_symbols.csv": {
+   "sha256": "d30818e0938213db9406fd17e77c523add6d1a3544f3b4f4e02111a3d67dddcf",
+   "size": 272
+  },
+  "capri/results/coco/coco1_output/coco1_output_LT000000/COLS.parquet": {
+   "sha256": "e9a8c942f4cdfa95b7319f406195eb1ffcc2ec8dbbfd92a6be38c755515dd6cd",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_LT000000/DATA2MS.parquet": {
+   "sha256": "497416adffcf5f87f40ab01330d529795216828d958808f446e89066900d0b67",
+   "size": 643118
+  },
+  "capri/results/coco/coco1_output/coco1_output_LT000000/META.parquet": {
+   "sha256": "0ec4d1729fa8e9f54e7c77e5286e6f2a20d4f9799e3000b2d294a460749bcc30",
+   "size": 4001
+  },
+  "capri/results/coco/coco1_output/coco1_output_LT000000/ROWS.parquet": {
+   "sha256": "69f228d43e31dd502675c43323ba79275a9fc6775dd6fbfad2116de9d7bd1943",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_LT000000/_symbols.csv": {
+   "sha256": "46dd77c388255b5738afdc3ecd6025c5b4595c691bca6cca9c89566632c020ed",
+   "size": 273
+  },
+  "capri/results/coco/coco1_output/coco1_output_LV000000/COLS.parquet": {
+   "sha256": "b9d64510b9a38ad65ab97a456b7827cfe67ed8f4c2955bfcbd4d135fca742e28",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_LV000000/DATA2MS.parquet": {
+   "sha256": "5ccb9fe6efb6fb67bb99626fefc57af91e8e5bb648ae2dd151f6fa541666ae57",
+   "size": 610603
+  },
+  "capri/results/coco/coco1_output/coco1_output_LV000000/META.parquet": {
+   "sha256": "9e2b6d1a1b39744187d5f6eeff078079dfeb5f214bc3cebede2f2f5d3fb72a4f",
+   "size": 3998
+  },
+  "capri/results/coco/coco1_output/coco1_output_LV000000/ROWS.parquet": {
+   "sha256": "5310dbfdd3e044ddad3a7fdaad687d1839b2b57ce3f9231c5acdd4b7e586fa01",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_LV000000/_symbols.csv": {
+   "sha256": "5276eea94ce622f2883e5b14361da1da55dc85d610cf01530f828aa200edef13",
+   "size": 272
+  },
+  "capri/results/coco/coco1_output/coco1_output_MK000000/COLS.parquet": {
+   "sha256": "1910de1c7a07e421e712af3fe88181eed4b66ab3d18bed6904e5ea272bf999f9",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_MK000000/DATA2MS.parquet": {
+   "sha256": "25da576f3fb0bf9211c95c5acfb900b55055e2aac8012548219cffa019180e5f",
+   "size": 466994
+  },
+  "capri/results/coco/coco1_output/coco1_output_MK000000/META.parquet": {
+   "sha256": "ce6043cac3b97da9338109cd0cc5e339758dddc4cbb50282c221d40c2c55e048",
+   "size": 3992
+  },
+  "capri/results/coco/coco1_output/coco1_output_MK000000/ROWS.parquet": {
+   "sha256": "18bc493b08e656e6f81a92dfda6d91173df48d48d380c6064eb6b9ccf77bdb1a",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_MK000000/_symbols.csv": {
+   "sha256": "95b586299ede7371dd9de6a194abea98947df255570f201cf155678a52351b24",
+   "size": 272
+  },
+  "capri/results/coco/coco1_output/coco1_output_MO000000/COLS.parquet": {
+   "sha256": "457fbcac2c5cada82d3a9a646daf44bd2a993b4d1c54a8fdbc775de76bf6d918",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_MO000000/DATA2MS.parquet": {
+   "sha256": "7258106e2801ffe7531101e6bc271bb562fb6585f8dfe72ce3f528dab52a9ae0",
+   "size": 386288
+  },
+  "capri/results/coco/coco1_output/coco1_output_MO000000/META.parquet": {
+   "sha256": "adf6bc0948bca4466d6d06bee0c1732cb2104aca075ad6ed10408a73080d4dbd",
+   "size": 3993
+  },
+  "capri/results/coco/coco1_output/coco1_output_MO000000/ROWS.parquet": {
+   "sha256": "4e1352800d6456856c44880dc2752952c91b01af84f812596903e3082f22c776",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_MO000000/_symbols.csv": {
+   "sha256": "d3024f30209d2904d0daad28b60d9607b4c200a111996beaa6f6e569112b156b",
+   "size": 272
+  },
+  "capri/results/coco/coco1_output/coco1_output_MT000000/COLS.parquet": {
+   "sha256": "787199973ce4bb48fd93845870d885dcacf4072774f5edf1947367a7c010f4bd",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_MT000000/DATA2MS.parquet": {
+   "sha256": "853ea9208b665695c88a5155759ecc2b13b11f8d1eb7b8c13433baa40468bcf4",
+   "size": 402383
+  },
+  "capri/results/coco/coco1_output/coco1_output_MT000000/META.parquet": {
+   "sha256": "93534676e72cdffef0e9e4bc5d20a86d9ba3a138e38476b154d68cf8cc5f08e3",
+   "size": 3996
+  },
+  "capri/results/coco/coco1_output/coco1_output_MT000000/ROWS.parquet": {
+   "sha256": "37ea47016a4e19b10a9be01ce2d1ee9aa522510480e1cb8fe2befd12cb48d741",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_MT000000/_symbols.csv": {
+   "sha256": "734daaa134a363876cfe0105ffb6893d708955261d107d0d829ba25bac16d6a8",
+   "size": 272
+  },
+  "capri/results/coco/coco1_output/coco1_output_NL000000/COLS.parquet": {
+   "sha256": "9c977e90bc9c76e6d7d6229454381e2ff398fe6f9d285655ede04862625b788b",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_NL000000/DATA2MS.parquet": {
+   "sha256": "ceaf09c046e5137affa9b4f27cf8de38a717d0a629c9bf4f05a12cb4a08b736e",
+   "size": 774320
+  },
+  "capri/results/coco/coco1_output/coco1_output_NL000000/META.parquet": {
+   "sha256": "cbe5612173230b1fdb223b06debdc84f3bf69fb25f04f1439e8a2e168649f4e6",
+   "size": 4001
+  },
+  "capri/results/coco/coco1_output/coco1_output_NL000000/ROWS.parquet": {
+   "sha256": "d5e7520491974d4e6579f8fab862175ae8e07bda3e8a4c16ffc23bb3292503fb",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_NL000000/_symbols.csv": {
+   "sha256": "04c347e7fdce7b65fab61a3121b8e22ae77e44ae6ee0c3b441e4c7b44d01b572",
+   "size": 273
+  },
+  "capri/results/coco/coco1_output/coco1_output_NO000000/COLS.parquet": {
+   "sha256": "1349f0404fc0b22d95e71141e0326bde3329ab415788cdd5ef4091b8127b8e8a",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_NO000000/DATA2MS.parquet": {
+   "sha256": "fe5b0e2bdcbed40a87512c31f2e2f184686445c12e9e1ae71aa0184d4cfde219",
+   "size": 555832
+  },
+  "capri/results/coco/coco1_output/coco1_output_NO000000/META.parquet": {
+   "sha256": "2597b592421afd7366386ffd3af79f90515c12bb1947b37090bf6408a0f32d57",
+   "size": 4020
+  },
+  "capri/results/coco/coco1_output/coco1_output_NO000000/ROWS.parquet": {
+   "sha256": "abd16b41a771b1bcae232cf85c8aeedaf9293a8ebc9037854b2ee7b554b74872",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_NO000000/_symbols.csv": {
+   "sha256": "4c3a77303dd29b394e96ae2f0be8c4f101b907bc44db174dbced14c67056ac23",
+   "size": 273
+  },
+  "capri/results/coco/coco1_output/coco1_output_PL000000/COLS.parquet": {
+   "sha256": "cec38126ceaf73970bc6f11502fc7b8a70fce130c6802a7a977bf4fed97173db",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_PL000000/DATA2MS.parquet": {
+   "sha256": "332da624a430e7399955555b06da18bd1628f097737ab30014fda30ac0330d6d",
+   "size": 673656
+  },
+  "capri/results/coco/coco1_output/coco1_output_PL000000/META.parquet": {
+   "sha256": "ab93a44bc74e0eccb163a7cee1c9c2001c0fbde632c2a7b488f0db08c33d1297",
+   "size": 3999
+  },
+  "capri/results/coco/coco1_output/coco1_output_PL000000/ROWS.parquet": {
+   "sha256": "b0e828b8bd7241a429c944b89a34ba623e24233202795de685a21855e85447ab",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_PL000000/_symbols.csv": {
+   "sha256": "b7d5c76a9d32991afb2840273d2054ecc4b04e20e10d23a244b3d18e506baa89",
+   "size": 273
+  },
+  "capri/results/coco/coco1_output/coco1_output_PT000000/COLS.parquet": {
+   "sha256": "a52e29e50555f9ff88c46da54d0c60796e6577c8c7759b72c76cd66c810f1091",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_PT000000/DATA2MS.parquet": {
+   "sha256": "bfc816c183262391a5a73d88430ba88929154c5e70f42f6521bab66cbe8e00d3",
+   "size": 811439
+  },
+  "capri/results/coco/coco1_output/coco1_output_PT000000/META.parquet": {
+   "sha256": "065385484285e291d29dbb44e359f711721a0936b2e25ef85f3eb02cf452587c",
+   "size": 3998
+  },
+  "capri/results/coco/coco1_output/coco1_output_PT000000/ROWS.parquet": {
+   "sha256": "6ed8d037fe6d4001d0c569a7eb645056ad021d50a4ddc3e5aabe8e5b6b39b6a6",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_PT000000/_symbols.csv": {
+   "sha256": "126d09b9be2317e729b30b6179be5befffae3f5fb6096150a9283c8ed7e0ea4a",
+   "size": 273
+  },
+  "capri/results/coco/coco1_output/coco1_output_RO000000/COLS.parquet": {
+   "sha256": "7b3a166a910692817de26b45c755b6759d2f73174884774e27a0b7ef016de5b6",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_RO000000/DATA2MS.parquet": {
+   "sha256": "35b8be7e90cfafc9b2dca9c72446278457366d5c51deb054727528623c08ec02",
+   "size": 650207
+  },
+  "capri/results/coco/coco1_output/coco1_output_RO000000/META.parquet": {
+   "sha256": "0214cb13eaae522bcb7e80ba987a367528edced21fa58a3210c3850b703842f4",
+   "size": 3998
+  },
+  "capri/results/coco/coco1_output/coco1_output_RO000000/ROWS.parquet": {
+   "sha256": "e6d38bf431aacf7097b565b105cddbdffcb97da3e7c15ca1a9126d7ed71e5287",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_RO000000/_symbols.csv": {
+   "sha256": "efb0cfb1101daaef1d0c41eb4dc728362d2297c799a14640ca445a4feff030e9",
+   "size": 273
+  },
+  "capri/results/coco/coco1_output/coco1_output_SE000000/COLS.parquet": {
+   "sha256": "5115d3d312cc71e9f2a07d4f5163f880743f80f704f23371425508be62431bda",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_SE000000/DATA2MS.parquet": {
+   "sha256": "d04f92db4d1b0f890367e049fa2b7463f3f06a6e0825c4e10dd8c9589e8292af",
+   "size": 713493
+  },
+  "capri/results/coco/coco1_output/coco1_output_SE000000/META.parquet": {
+   "sha256": "a397b5eb89d8001f015e08782a2d6d51ae720a9a9fd08d804916b2c41ba16efd",
+   "size": 3996
+  },
+  "capri/results/coco/coco1_output/coco1_output_SE000000/ROWS.parquet": {
+   "sha256": "a8bfbe1be1004e32c6c36826a166472fa7915cd6e6a37d1d9bbec38be3996e1a",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_SE000000/_symbols.csv": {
+   "sha256": "ac0fd6444fb21d0d4dfdf1b9c233f6e6b4b40cac8215807bd12d38c0e3935a5c",
+   "size": 273
+  },
+  "capri/results/coco/coco1_output/coco1_output_SI000000/COLS.parquet": {
+   "sha256": "44c831b61932495545c5273c619ff567b4a256460615054c22163cdba26bea8a",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_SI000000/DATA2MS.parquet": {
+   "sha256": "8bfb4c260311497e7f47362609cded059bc9811759b9492411802b6d47a2bb75",
+   "size": 598031
+  },
+  "capri/results/coco/coco1_output/coco1_output_SI000000/META.parquet": {
+   "sha256": "e301fa2004d8441f1f53623b70c2327f033275a82b2fb2ecdc53b48eb1eb4c33",
+   "size": 3999
+  },
+  "capri/results/coco/coco1_output/coco1_output_SI000000/ROWS.parquet": {
+   "sha256": "8232d64ddecf2d88e0b5e99c6f5f770da8206d95d820bbf475abb3b026257e03",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_SI000000/_symbols.csv": {
+   "sha256": "8b8528c5ecd0444cdfba7ff0656bbcb9ae2c4d0ff19e2d2413e5a05f26659cbc",
+   "size": 272
+  },
+  "capri/results/coco/coco1_output/coco1_output_SK000000/COLS.parquet": {
+   "sha256": "0f4f0dab4280a7aa59bdb1d17d77a6672d9f360b60dd898299ac752f83842889",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_SK000000/DATA2MS.parquet": {
+   "sha256": "c77fa0ff25799586f2d3136a5aaa3dcdc1ccfb0a03314fba9219c2b167083354",
+   "size": 613509
+  },
+  "capri/results/coco/coco1_output/coco1_output_SK000000/META.parquet": {
+   "sha256": "9418d69823d7a4570dac78a5041367f73cc420f2436fe014eda83c71358f7ed5",
+   "size": 4006
+  },
+  "capri/results/coco/coco1_output/coco1_output_SK000000/ROWS.parquet": {
+   "sha256": "93432b4ff9b7a247587cb45c385cb7be9daefe3b45259ec9cd39effaab7b2999",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_SK000000/_symbols.csv": {
+   "sha256": "8ae00f9348595fa3a85e4993c5f6c7c7346424584917982f06df30b8c2f5e99d",
+   "size": 273
+  },
+  "capri/results/coco/coco1_output/coco1_output_TUR/COLS.parquet": {
+   "sha256": "ba7fc5435e859884025bdb6b0349e9d60af4e3583f642ab5f3b34c8ccca4cf6d",
+   "size": 19141
+  },
+  "capri/results/coco/coco1_output/coco1_output_TUR/DATA2MS.parquet": {
+   "sha256": "338871feef1564adaca591b00a6d14f8dac1a40bbfde53c218c0b322c07af925",
+   "size": 511994
+  },
+  "capri/results/coco/coco1_output/coco1_output_TUR/META.parquet": {
+   "sha256": "23e2826a23f0323f4e84376efe371fd1d594026566c5845ff88167f766b0a457",
+   "size": 3946
+  },
+  "capri/results/coco/coco1_output/coco1_output_TUR/ROWS.parquet": {
+   "sha256": "931c85f86c873559c9379f45cb236cb524e036843097a6395f0a30119d09f933",
+   "size": 18808
+  },
+  "capri/results/coco/coco1_output/coco1_output_TUR/_symbols.csv": {
+   "sha256": "be0632d44f8f3c5ba9bbf0df3884355a912d9c12c8257040e92cec7822690a78",
+   "size": 272
+  },
+  "capri/results/coco/coco1_output/coco1_output_UK000000/COLS.parquet": {
+   "sha256": "9cb0743d5bd65936833267d0688197d0fba1d10f96ec305d11346317d2d4b36b",
+   "size": 19154
+  },
+  "capri/results/coco/coco1_output/coco1_output_UK000000/DATA2MS.parquet": {
+   "sha256": "3f181a2731cda66c39b84ff3769208aca2c9fc2c1ddc26834d1085c5bd20ecce",
+   "size": 795392
+  },
+  "capri/results/coco/coco1_output/coco1_output_UK000000/META.parquet": {
+   "sha256": "028d856ff9ede814bfd7c8020c987381894fed7dda87d114fcb71ec9808b3876",
+   "size": 4001
+  },
+  "capri/results/coco/coco1_output/coco1_output_UK000000/ROWS.parquet": {
+   "sha256": "d7ef09a8c46519fcab8f639eda4a53676203466c80b4f067b744a2d91316ff69",
+   "size": 18821
+  },
+  "capri/results/coco/coco1_output/coco1_output_UK000000/_symbols.csv": {
+   "sha256": "6a71718c39195e6c613032d4c62f8a99ed654fbc9ba4b379b335f96b5f2ec01e",
+   "size": 273
+  },
+  "capri/results/coco/coco1_output/meta.parquet": {
+   "sha256": "c698bf89ac3cd117e7edd93b41afec3454102e8a0f13570b726a077c99459d90",
+   "size": 6249
+  },
+  "capri/results/coco/coco2_feed_p_aData/AFEED.parquet": {
+   "sha256": "eba57beab562a370d09ad0867c7f660336f0f3321e6bad78e0f0b8bf23acf690",
+   "size": 1515
+  },
+  "capri/results/coco/coco2_feed_p_aData/AFEED_TO_X.parquet": {
+   "sha256": "6f6b527795fd1deae97e555f8e4bf5d28224ed12684a089f5d049d6bba5219e3",
+   "size": 1795
+  },
+  "capri/results/coco/coco2_feed_p_aData/AROWS.parquet": {
+   "sha256": "2240868552734dd63ef3ee9162f90b94c88a9db534831ec9e17a8fb1973ab7b0",
+   "size": 1541
+  },
+  "capri/results/coco/coco2_feed_p_aData/FEEDAddRow.parquet": {
+   "sha256": "e5454c8a3036cc7848ab2260a1d3ea29d0630f88316d19f45cf9b7a5e16ee88f",
+   "size": 4347
+  },
+  "capri/results/coco/coco2_feed_p_aData/R_T_OAGC.parquet": {
+   "sha256": "5ad983626b85d7ed45ea317c29d35924af188e1f33d17988e901daefde481876",
+   "size": 2560
+  },
+  "capri/results/coco/coco2_feed_p_aData/_symbols.csv": {
+   "sha256": "35da12fe62473d5e7585ac344388a9cd98eb7ceedde4b59439d7c16fd4cc4c35",
+   "size": 290
+  },
+  "capri/results/coco/coco2_feed_p_aData/p_aData_MS6.parquet": {
+   "sha256": "c003ce8dc168a03d98897013b2960ea40b9244c479d1f2e708630065a375c236",
+   "size": 128166
+  },
+  "capri/results/coco/coco2_output/COLS.parquet": {
+   "sha256": "3da63193d837a28053c92df5d06c0ab10819904af1bd27ade098c75dadfcdfad",
+   "size": 19139
+  },
+  "capri/results/coco/coco2_output/DATA2.parquet": {
+   "sha256": "267e2fa9af3c0d72bac14c9bfac903fa9dfa864eca1f642e2564bc8b0954dcf4",
+   "size": 43244196
+  },
+  "capri/results/coco/coco2_output/META.parquet": {
+   "sha256": "4d53c66469a455393e0022e60fb0c2504f16b7e39a6de958677c728d6b78e333",
+   "size": 5612
+  },
+  "capri/results/coco/coco2_output/ROWS.parquet": {
+   "sha256": "51f6015b474179be51af96bee6d67868b413370da309fd72ae4e97b9cc88725f",
+   "size": 18804
+  },
+  "capri/results/coco/coco2_output/_symbols.csv": {
+   "sha256": "4c042429969d205cccf489a3fdebd6f0ab3676b76ebc9521459798ac650b7a10",
+   "size": 343
+  },
+  "capri/results/coco/coco2feed_rejects_coco1/_symbols.csv": {
+   "sha256": "5394baa02cadb2fa09c3eaa01eeca0659e660f619b4bb99dc875fa12f6cf5349",
+   "size": 140
+  },
+  "capri/results/coco/coco2feed_rejects_coco1/p_coco2feed_rejects_coco1.parquet": {
+   "sha256": "97e83813aa8353d35c20aabf70dd2ab38329519b61e9773d8b261447f69392f5",
+   "size": 528350
+  },
+  "capri/results/coco/debug/debug_AL/_symbols.csv": {
+   "sha256": "c4e74595778987b43c4db2882a21e7e2f5cced2a6bb23f3f6cd9a33bfb06bb84",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_AL/debug.parquet": {
+   "sha256": "6cf56f78aeaf70905bacf7d9c15eb70e8729a97b39f9faaa3bf74f395cdb1150",
+   "size": 895988
+  },
+  "capri/results/coco/debug/debug_AT/_symbols.csv": {
+   "sha256": "b4e380ce9eff4593dded144533036f91b85091dd28a5642986c1de7426d063b7",
+   "size": 160
+  },
+  "capri/results/coco/debug/debug_AT/debug.parquet": {
+   "sha256": "3c8d281aaf5931a34ebe945b5c00d591143ed786dde88420df7f52ed5b6267e2",
+   "size": 1576349
+  },
+  "capri/results/coco/debug/debug_BA/_symbols.csv": {
+   "sha256": "a2cf65f8891fe54d6043996ff3bd4f87ff95725f95e8866eb904ee1e9cf5ab3a",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_BA/debug.parquet": {
+   "sha256": "bbb9ff9463af32fbc2f6e04d701dc882aea4ce9b05186c545aabde69b964b68c",
+   "size": 857044
+  },
+  "capri/results/coco/debug/debug_BG/_symbols.csv": {
+   "sha256": "e84c414fd510da646456083c4c04af497f7d7c8f4eeeab246f1ffc3b023cb308",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_BG/debug.parquet": {
+   "sha256": "15c312f54c52f91bd13837616719153852c0ee4eea34dc36459f09ed9ca0434e",
+   "size": 1347513
+  },
+  "capri/results/coco/debug/debug_BL/_symbols.csv": {
+   "sha256": "c9f9be023498d7f813b81e3d384e8a85504bad9055ed16b55f8c8e15b0d93011",
+   "size": 160
+  },
+  "capri/results/coco/debug/debug_BL/debug.parquet": {
+   "sha256": "2877089ec051a4bfbd92c52b5870eeeea2c5beb31912db83227b4fb44626b35d",
+   "size": 1557786
+  },
+  "capri/results/coco/debug/debug_CS/_symbols.csv": {
+   "sha256": "290f390e74da08595d236e56d4f07227cc9bc87f94850d90d735ab7c50453b88",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_CS/debug.parquet": {
+   "sha256": "c4810cde6bfaeb984576dc969d56ae51b2df764b255e42c79d6c623b45883089",
+   "size": 786388
+  },
+  "capri/results/coco/debug/debug_CY/_symbols.csv": {
+   "sha256": "c39a2825fe569232f3ed6537cdb46239ae9d70f3f396c7d57584faa8c813e865",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_CY/debug.parquet": {
+   "sha256": "97e55bdd0fe72b504a6b933773ca59c09babb276ca33988d40b3aedd1d784df2",
+   "size": 999221
+  },
+  "capri/results/coco/debug/debug_CZ/_symbols.csv": {
+   "sha256": "b1bda2d4e0b169450a817c5ab16bedd9de94721e217d7be795d77c22d69c60b6",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_CZ/debug.parquet": {
+   "sha256": "ad70a16b5e0057c2c5c83452645ebda81b56089698e97e8264c88cb2ceed2f24",
+   "size": 1274050
+  },
+  "capri/results/coco/debug/debug_DE/_symbols.csv": {
+   "sha256": "80d514b60b69fd1636cf434c34f1d1146cdc673cc72f766a88ab3fdbc824f048",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_DE/debug.parquet": {
+   "sha256": "2c8103b81e41c0829414ab79916104853494b13747abcd2703bb76122e56b79d",
+   "size": 1448407
+  },
+  "capri/results/coco/debug/debug_DK/_symbols.csv": {
+   "sha256": "d5f02c1747dfbfdc665c2504aa62e8d74a5a78ed86a22b494105fe3b24427d0f",
+   "size": 160
+  },
+  "capri/results/coco/debug/debug_DK/debug.parquet": {
+   "sha256": "2f6450f6ee6716a09ebac96659280466b74e0ab69530bf2feb77186caa20cb6e",
+   "size": 1464000
+  },
+  "capri/results/coco/debug/debug_EE/_symbols.csv": {
+   "sha256": "01a1c074777d5cf002a9c0bc3f88dfe664356d417dc22d9fba1bf67002c8dcec",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_EE/debug.parquet": {
+   "sha256": "b09d6ce971b61f99f6133dad51775ac1da01682b3c176c48a3c795549cb729a9",
+   "size": 1163421
+  },
+  "capri/results/coco/debug/debug_EL/_symbols.csv": {
+   "sha256": "169e1d26f5bf050f58d9bdf1867d736d8cf3f17be434f80d6f8e734e28636ef3",
+   "size": 160
+  },
+  "capri/results/coco/debug/debug_EL/debug.parquet": {
+   "sha256": "f8f46752b4a241fce2a2cbd06c6b4243953b11877a6891c1c9df23f9d97920d3",
+   "size": 1585321
+  },
+  "capri/results/coco/debug/debug_ES/_symbols.csv": {
+   "sha256": "d1c1d44741053a2b4f602cdfb09ce1177ff9788fd7553d7c1cdbf2177a3c74f9",
+   "size": 160
+  },
+  "capri/results/coco/debug/debug_ES/debug.parquet": {
+   "sha256": "fa43160fa2c70dcab4d289a194433584387690870a7357647b4ece11cf62f84f",
+   "size": 1734863
+  },
+  "capri/results/coco/debug/debug_FI/_symbols.csv": {
+   "sha256": "0974e9c3cd9970ebb86777e5db6d36c9fe1d4925ee16b42507dbe9534ef6dc36",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_FI/debug.parquet": {
+   "sha256": "d150d9ac7a6ce925a9f357a2b51cc5c2a3c434d6769ebffcd9de31510d4797ec",
+   "size": 1404088
+  },
+  "capri/results/coco/debug/debug_FR/_symbols.csv": {
+   "sha256": "c1aa988041367bb0d7059ae70dedd10a9ef72381d4df251386e809bbc73930ed",
+   "size": 160
+  },
+  "capri/results/coco/debug/debug_FR/debug.parquet": {
+   "sha256": "d041b119113f7cc0c1b25e5be3b6354c0e87a77098bc1b54534cb8311dd3a82d",
+   "size": 1784962
+  },
+  "capri/results/coco/debug/debug_HR/_symbols.csv": {
+   "sha256": "8b398d3e6e83989e564aed1185a97e6bd019e5c54b5cd425040aff46a5206abc",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_HR/debug.parquet": {
+   "sha256": "08f2707ee0dfacc8d300fa19b02bd0bf32931b9f82e1a70992010ea299843872",
+   "size": 998673
+  },
+  "capri/results/coco/debug/debug_HU/_symbols.csv": {
+   "sha256": "158dbe0b051d12060f8a40acb6ebf20c6604bf931b4f9563fb91697b71ea502c",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_HU/debug.parquet": {
+   "sha256": "3a5acf3a997f19e38cb2798097e7e5ed2e603f77b6156ad5ffd3a1a1adf4a09f",
+   "size": 1382644
+  },
+  "capri/results/coco/debug/debug_IR/_symbols.csv": {
+   "sha256": "eaf8c56bb423861a39a485bd1cb67d2dd573c9f5f57717379712caddb0d2c39c",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_IR/debug.parquet": {
+   "sha256": "757944f6aada0bfa8e90085501439c1a5acdf7da6c7c27644849516931611318",
+   "size": 1376042
+  },
+  "capri/results/coco/debug/debug_IT/_symbols.csv": {
+   "sha256": "95a8a9492996415de26a6f938ad61b24133118d3d35bffaefda5bede661d38ff",
+   "size": 160
+  },
+  "capri/results/coco/debug/debug_IT/debug.parquet": {
+   "sha256": "0d181df629021a7fc4efe55b19f8c2ddf70e772587865fffc7b205f8c7580659",
+   "size": 1734865
+  },
+  "capri/results/coco/debug/debug_KO/_symbols.csv": {
+   "sha256": "8e730366d7edee32ad9d94f883dbd2af35da1bc28737310c114dd1bb0d052531",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_KO/debug.parquet": {
+   "sha256": "678769a885fd46272a3a5fc1647743fa84a12c6ae3e0d549133bbd010c340472",
+   "size": 657863
+  },
+  "capri/results/coco/debug/debug_LT/_symbols.csv": {
+   "sha256": "2f10282a6efd063cd47df4b638ad61bf025f7b97879966f52d5976d49d1dcf22",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_LT/debug.parquet": {
+   "sha256": "2cdf6c91bdb0c174c13f1fc42eff25e7deadcd6d8f466d55a7bcb438da7e14ca",
+   "size": 1291657
+  },
+  "capri/results/coco/debug/debug_LV/_symbols.csv": {
+   "sha256": "118a1479821c51712c8d9274619e60a994acea6c275da0313d5359516a243eb4",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_LV/debug.parquet": {
+   "sha256": "94f16141e7ac097988404303bf6b87204ee9b463c811332fc63a45e31468fbbf",
+   "size": 1195482
+  },
+  "capri/results/coco/debug/debug_MK/_symbols.csv": {
+   "sha256": "00064bde43bbce0780a54b4a2b5950f2e1de3a8bfa981a2a5d1bb8081208a995",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_MK/debug.parquet": {
+   "sha256": "896c8bb6c9a4b77b0ee3cf769dc6229a6f9a40658ed6cca337d6fb0e2b9ac28c",
+   "size": 904692
+  },
+  "capri/results/coco/debug/debug_MO/_symbols.csv": {
+   "sha256": "175d4aaf7a8f920657bca70f488b93dcb862e0d9f267c5753ace6564c7d9cdcb",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_MO/debug.parquet": {
+   "sha256": "5746c63dba2f3d92aee65b1dc92f35e8d827ee31048d07e545fc5654688fbbac",
+   "size": 733681
+  },
+  "capri/results/coco/debug/debug_MT/_symbols.csv": {
+   "sha256": "34fd05fa74f8fa4fe557153e6f8e1cf13d3a03fe6f411d27a53e8159398ff695",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_MT/debug.parquet": {
+   "sha256": "030f8eb753f3d225027ca04cb7ab7a307f37ff48e8181fc6f141839d7e08ca38",
+   "size": 802059
+  },
+  "capri/results/coco/debug/debug_NL/_symbols.csv": {
+   "sha256": "ba743f7c169b6f8cde66b17d4bf0cc4a0226034f302f73959e2b023a8880a712",
+   "size": 160
+  },
+  "capri/results/coco/debug/debug_NL/debug.parquet": {
+   "sha256": "6fc4013181d78d0804d24778740c4fa742e22515ceda2a29030d8c57e1e1c980",
+   "size": 1565598
+  },
+  "capri/results/coco/debug/debug_NO/_symbols.csv": {
+   "sha256": "c69805bb036ffec69687bd82865150c5250cee16bb13c61bc16341f284aadaf4",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_NO/debug.parquet": {
+   "sha256": "cd34426befb4dff0604e2dff1edf8aab660f355ed143fbbb41260b76be652ff8",
+   "size": 981827
+  },
+  "capri/results/coco/debug/debug_PL/_symbols.csv": {
+   "sha256": "4b2ab88ac92897bc4fdad007d69ca875882519e4fd292b0c239d6bb3d5a305bf",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_PL/debug.parquet": {
+   "sha256": "802e98101b069ef8949788f09c6ed3dccdc71a3f2c79ef281a13c00fca0207f6",
+   "size": 1374417
+  },
+  "capri/results/coco/debug/debug_PT/_symbols.csv": {
+   "sha256": "ba0a2def3371f4dc1c17479772fb16d88240db662121fc46495af24dbfb751b0",
+   "size": 160
+  },
+  "capri/results/coco/debug/debug_PT/debug.parquet": {
+   "sha256": "c2d9b5d9ba15ea20083f9c7a47824d3205dc6b4220a4117c87ecaa002c21a013",
+   "size": 1654080
+  },
+  "capri/results/coco/debug/debug_RO/_symbols.csv": {
+   "sha256": "3a506d5a2b92eca32ec239c89fdfc452da4c4bf96d617f96bde155ee41af49ff",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_RO/debug.parquet": {
+   "sha256": "95ed030cebb0f6ebe236960e44dea0981a90dbcf7a48b640dd71de25778f6d0d",
+   "size": 1353786
+  },
+  "capri/results/coco/debug/debug_SE/_symbols.csv": {
+   "sha256": "6bc32e3851473ec53aea638703560dea9789a739ec5b06b290d27558762b5f48",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_SE/debug.parquet": {
+   "sha256": "f32e1e1448fde67e0fe48901a556f9b7ddaa367395d3648e56329d2ed30525e5",
+   "size": 1411256
+  },
+  "capri/results/coco/debug/debug_SI/_symbols.csv": {
+   "sha256": "ab19d244fc0bf7f2387b078fe943cc2280213b509a7543f4de53f806caab40ab",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_SI/debug.parquet": {
+   "sha256": "5c5589643e50e09389acce13e948062f3d0c0119fcd88fb5a8b09480c0ca253f",
+   "size": 1196185
+  },
+  "capri/results/coco/debug/debug_SK/_symbols.csv": {
+   "sha256": "9a58e828b0a0f7fd3f23416eceefd512a2ee52224947f03cb5f9bf9071b02dc3",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_SK/debug.parquet": {
+   "sha256": "ddfbaeed63806edcf4e41ab59364773efe94a00955bc476945f996ff54e8e9d4",
+   "size": 1283263
+  },
+  "capri/results/coco/debug/debug_TR/_symbols.csv": {
+   "sha256": "53c87645c29d7b9ac5fd186070c7dfd96bf0b02757b2bf26fab7f7ffbbec3dbe",
+   "size": 159
+  },
+  "capri/results/coco/debug/debug_TR/debug.parquet": {
+   "sha256": "9eaff76b890d60e4a9250b5842a1ab786a0272c73d6436836f263c17880f2605",
+   "size": 987076
+  },
+  "capri/results/coco/debug/debug_UK/_symbols.csv": {
+   "sha256": "0d8c3efd89f6601666039e28f2082c4dd1a8ac9eaed4e7db32976b51635d00dd",
+   "size": 160
+  },
+  "capri/results/coco/debug/debug_UK/debug.parquet": {
+   "sha256": "bedd66b13596dd4781d72338e23150a7056a5d62f3b77fbab30cb6ca8871ea05",
+   "size": 1604299
+  },
+  "capri/results/coco/nonempty_coco1_series/_symbols.csv": {
+   "sha256": "9903163d39ae90099b1ac3e3ba343f1662b1952ec9e293faa9b298fb9ab4ba60",
+   "size": 255
+  },
+  "capri/results/coco/nonempty_coco1_series/meta.parquet": {
+   "sha256": "4cf0dddd7c6daf2e158bfb4a190900f6fdf4ac082d13374cbb4cca3c9c4da093",
+   "size": 6270
+  },
+  "capri/results/coco/nonempty_coco1_series/p_TSeriesRef.parquet": {
+   "sha256": "f03e2d9ec91e3bce5ecf8b14bce227e3309b3655ef12f4f9feecf07fa9e7314b",
+   "size": 32791
   },
   "capri/results/envind/cost_amm_1730/_symbols.csv": {
    "sha256": "265be6a8a9e18cc70bdb158b03691596135de109efd0d454915d1b89074960f6",
@@ -64977,11 +66382,200 @@
    "location": "code: ../dat/bioFuel/<file>.gdx",
    "trusted": true
   },
+  "capri/dat/coco/AgriProd2016": {
+   "file": "AgriProd2016.gdx",
+   "sha256": "1d5b59239630e98e8d11b4819d7315c759534e1c5bbc033204edab3db0e7e32f",
+   "size": 1084959,
+   "location": "inferred: in the project lead's CAPRI star 3.0 dat/coco folder (upload of 9 December 2026); not named in COCO's code in hand",
+   "trusted": true
+  },
   "capri/dat/coco/Agri_Prod": {
    "file": "Agri_Prod.gdx",
    "sha256": "3e5ae139950dc14bdea33618c8a5c71a7cb243dea4cf288e8d6943ff2aacda0f",
    "size": 1231041,
    "location": "code: ../dat/coco/Agri_Prod.gdx",
+   "trusted": true
+  },
+  "capri/dat/coco/Cons_exp2016": {
+   "file": "Cons_exp2016.gdx",
+   "sha256": "951409afda55c5b29c4450dca6976c25ab393e374c2c96a912e24644c2d22afa",
+   "size": 13742,
+   "location": "code: %datdir%\\coco\\Cons_exp2016.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/Fish_CPrices": {
+   "file": "Fish_CPrices.gdx",
+   "sha256": "f1a0830dc2ca60dec3154bc55aeb899046ac0747248a117e4cda368aced38e3d",
+   "size": 2160109,
+   "location": "code: %datdir%\\coco\\Fish_CPrices.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/GDP_index": {
+   "file": "GDP_index.gdx",
+   "sha256": "88fd80bb599a928e2966fac9f8ad0774cc9bfcd93173ded14da9f270319a497a",
+   "size": 5910,
+   "location": "code: %datdir%\\coco\\GDP_index.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/aggs": {
+   "file": "aggs.gdx",
+   "sha256": "efeb4d56b66bf3228491e81b8599d3450922945f12193c0a2e90f61bc9c30c13",
+   "size": 90948,
+   "location": "code: %datdir%\\coco\\aggs.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/agri_pri": {
+   "file": "agri_pri.gdx",
+   "sha256": "98ef78535971dcfbba36460250ae1caab1ae90124ea0cbec5ddbbbab9538ee56",
+   "size": 81613,
+   "location": "code: %datdir%\\coco\\agri_pri.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/agri_prod2020": {
+   "file": "agri_prod2020.gdx",
+   "sha256": "fd1c13702ad1ff41d861a83f35fd3ac44b96f36ae5869fd271ba746d0d253a80",
+   "size": 1260590,
+   "location": "inferred: in the project lead's CAPRI star 3.0 dat/coco folder (upload of 9 December 2026); not named in COCO's code in hand",
+   "trusted": true
+  },
+  "capri/dat/coco/agri_prod_Nov2020": {
+   "file": "agri_prod_Nov2020.gdx",
+   "sha256": "9d5c673714052923ace9861bbd9568d0a121e1da6250cb085728ed7100dbabc9",
+   "size": 1275427,
+   "location": "code: %datdir%\\coco\\agri_prod_Nov2020.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/cons_exp": {
+   "file": "cons_exp.gdx",
+   "sha256": "4f617055e6fef6229698fd3b7f77c026e0ebf25e8f214a4441170970fcf460b1",
+   "size": 16047,
+   "location": "code: %datdir%\\coco\\cons_exp.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/cons_pri_ind": {
+   "file": "cons_pri_ind.gdx",
+   "sha256": "5727e0daf2cfb6f8ade93e31f792d9097a0d4536daa7e8a5ce6acd4304f91357",
+   "size": 118136,
+   "location": "code: %datdir%\\coco\\cons_pri_ind.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/consumer_prices_raw": {
+   "file": "consumer_prices_raw.gdx",
+   "sha256": "a0f59e916b20e332a67e17e2785aa9d0525bb862e726746310b019cb65d79105",
+   "size": 398794,
+   "location": "code: %datdir%\\coco\\consumer_prices_raw.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/cosa_290212": {
+   "file": "cosa_290212.gdx",
+   "sha256": "7ee4f3823f53597889ab4f812d075b39520670867d51a94ac57b3ea637aad404",
+   "size": 694736,
+   "location": "inferred: in the project lead's CAPRI star 3.0 dat/coco folder (upload of 9 December 2026); not named in COCO's code in hand",
+   "trusted": true
+  },
+  "capri/dat/coco/eco_act": {
+   "file": "eco_act.gdx",
+   "sha256": "4cfd5fc5945044c4581ce9077c462bbead416396302cbe1f744b57e983f5ae0a",
+   "size": 828022,
+   "location": "code: %datdir%\\coco\\eco_act.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/eutrade": {
+   "file": "eutrade.gdx",
+   "sha256": "29fa3aa213bbc6ad889f25f604e8f1d9063b2e98ffa64e30af005cf44c1b509f",
+   "size": 394436,
+   "location": "code: %datdir%\\coco\\eutrade.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/exch_rate": {
+   "file": "exch_rate.gdx",
+   "sha256": "385ce69db27b7d1056c9bceaa6fa05fe68e8873c274fbc862f06c46df5efd565",
+   "size": 6258,
+   "location": "code: %datdir%\\coco\\exch_rate.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/feed_agri": {
+   "file": "feed_agri.gdx",
+   "sha256": "654ebf6d8eedbac069c0f531fd21caa6c3e5eb7aad2ba587db5eb42299d531b0",
+   "size": 32361,
+   "location": "code: %datdir%\\coco\\feed_agri.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/food_rel_pri": {
+   "file": "food_rel_pri.gdx",
+   "sha256": "d86271c2bf911aca5703e18f2349320364d2446c28f640eb8bae847ee63aaa4d",
+   "size": 13234,
+   "location": "code: %datdir%\\coco\\food_rel_pri.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/land_cov": {
+   "file": "land_cov.gdx",
+   "sha256": "674ef460401afbcad9aded40e94e1c3d3736c553e812e06ee20a82ab3d872368",
+   "size": 18785,
+   "location": "code: %datdir%\\coco\\land_cov.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/landuse_data_and_sets": {
+   "file": "landuse_data_and_sets.gdx",
+   "sha256": "fc4f48f86d142dea61efb94a434d8274cee1fc1ff8c6e253a5c7f9cff3cf594a",
+   "size": 121193,
+   "location": "code: %datdir%\\coco\\landuse_data_and_sets.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/landuse_data_and_sets_hilda_terrwet_disagg": {
+   "file": "landuse_data_and_sets_hilda_terrwet_disagg.gdx",
+   "sha256": "7e67d7ff5156e52096b40cc6ca0b1a49b45dd9a17740a480d6e32e41db95abe4",
+   "size": 122260,
+   "location": "code: %datdir%\\coco\\landuse_data_and_sets_hilda_terrwet_disagg.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/nonempty_coco1_series": {
+   "file": "nonempty_coco1_series.gdx",
+   "sha256": "3707d3cf22aeeb131cf2163c34bc1a457c4acae2d89f7192d4240c256242a1fb",
+   "size": 22918,
+   "location": "code: %datdir%\\coco\\nonempty_coco1_series.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/population": {
+   "file": "population.gdx",
+   "sha256": "a2c1efbc40073f72fa3a6285718881ed0344853f44deba479cae0543a30df12e",
+   "size": 7017,
+   "location": "code: %datdir%\\coco\\population.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/regio_landuse": {
+   "file": "regio_landuse.gdx",
+   "sha256": "056bd0f82dbaba8f5ed90eeff5a5347e57b3a267750855e165d7e94b67d73aaa",
+   "size": 106814,
+   "location": "code: %datdir%\\coco\\regio_landuse.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/roads1": {
+   "file": "roads1.gdx",
+   "sha256": "c42fb3aba8a0ac1efa369a7cc30bdee4306df0adec32ae39c5e57f6f8783d101",
+   "size": 126149,
+   "location": "code: %datdir%\\coco\\roads1.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/salpest": {
+   "file": "salpest.gdx",
+   "sha256": "6363ddd6c232bdb6f1943cb65d8189d28dc55baafcb3bfcc6c150b6c734a753e",
+   "size": 68556,
+   "location": "code: %datdir%\\coco\\salpest.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/sl_monthly": {
+   "file": "sl_monthly.gdx",
+   "sha256": "203637669c99a9e4afdfeaf47d39a4004334121329311d27cb29479aae6d981c",
+   "size": 595793,
+   "location": "inferred: in the project lead's CAPRI star 3.0 dat/coco folder (upload of 9 December 2026); not named in COCO's code in hand",
+   "trusted": true
+  },
+  "capri/dat/coco/zpa1_march2010": {
+   "file": "zpa1_march2010.gdx",
+   "sha256": "1208dda6f59aeeb2e8f587883b2a6655a5fac6430f55fb0282d4a818b25b2941",
+   "size": 918649,
+   "location": "code: %datdir%\\coco\\zpa1_march2010.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
    "trusted": true
   },
   "capri/dat/envind/KLSRP_factors_NUTS2_crop": {
@@ -70449,6 +72043,531 @@
    "sha256": "e609685cb38afe6e112d773e5f1ebd231f73a78f674a34e95e08caa4a523539a",
    "size": 9323442,
    "location": "code: %results_in%/capreg/<file>.gdx",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output": {
+   "file": "coco1_output.gdx",
+   "sha256": "882aa94751cd15f64e114f2d1f2c52c26b4764ca616314d1789330087eac8883",
+   "size": 21793487,
+   "location": "code: %results_out%\\coco\\coco1_output.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_AL000000": {
+   "file": "coco1_output_AL000000.gdx",
+   "sha256": "8d238fc7557ea95c239bce39fd4d1ae3be5e020e06d4ce5474ecbf0eca0693f0",
+   "size": 486029,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_AL000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_AT000000": {
+   "file": "coco1_output_AT000000.gdx",
+   "sha256": "4e5d97f588d3007a698a55ac2ace417f9f672d070f5574c5208503edd395cae9",
+   "size": 781918,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_AT000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_BA000000": {
+   "file": "coco1_output_BA000000.gdx",
+   "sha256": "e435a7f02798eb9ebce4d7175407c2427a26e27e5a02f8c87924299ad96bcfcb",
+   "size": 482031,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_BA000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_BG000000": {
+   "file": "coco1_output_BG000000.gdx",
+   "sha256": "a138e5f946f49540b41fb8fc23939b4454b8955bc4deec7803f784777daf1a1b",
+   "size": 670184,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_BG000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_BL000000": {
+   "file": "coco1_output_BL000000.gdx",
+   "sha256": "804ba33eb7e326f93fc7fde67384f170e3aed35bb2d4ef38444857eee8233c98",
+   "size": 785031,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_BL000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_CS000000": {
+   "file": "coco1_output_CS000000.gdx",
+   "sha256": "31560a3f76320d76f0a5db0be129a3eb6dcd69bf2a11fcdb71c45dc0bcbb2f1c",
+   "size": 440142,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_CS000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_CY000000": {
+   "file": "coco1_output_CY000000.gdx",
+   "sha256": "e2aecb504679446a091742bf414f4e1ccc64357a83d75795cb05c1c15e9b6935",
+   "size": 553148,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_CY000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_CZ000000": {
+   "file": "coco1_output_CZ000000.gdx",
+   "sha256": "344691526220a43bc9479ca238f71dd1635c02b65353fce0f4e94b759a77ea8b",
+   "size": 651125,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_CZ000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_DE000000": {
+   "file": "coco1_output_DE000000.gdx",
+   "sha256": "b9ad9353f2e2237e5e02aae2b49c53604cd055056c7471c11f1dbd77c63117a6",
+   "size": 723023,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_DE000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_DK000000": {
+   "file": "coco1_output_DK000000.gdx",
+   "sha256": "6b4f1b612c9d7ce579a7304780820c7ee63b2616e8388aa2eef828e3b8192f2d",
+   "size": 744712,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_DK000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_EE000000": {
+   "file": "coco1_output_EE000000.gdx",
+   "sha256": "065a719d66d9c3264d6214e38b5c79083fe817fa83eff954ac618dd2f7b3dc19",
+   "size": 601459,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_EE000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_EL000000": {
+   "file": "coco1_output_EL000000.gdx",
+   "sha256": "e3db9961ddaade92d06249eb919b9e1096fab134c0d656e7cf02f03bb75d1556",
+   "size": 789631,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_EL000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_ES000000": {
+   "file": "coco1_output_ES000000.gdx",
+   "sha256": "feddcd3984b75fc42731dc3fa1290eca3e56b48c607def0dbea19b2945a140fc",
+   "size": 851222,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_ES000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_FI000000": {
+   "file": "coco1_output_FI000000.gdx",
+   "sha256": "7d64c82e081fd6fe587f42a109909c11c01761b54dbc4f246ea8a225171ba205",
+   "size": 723041,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_FI000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_FR000000": {
+   "file": "coco1_output_FR000000.gdx",
+   "sha256": "2f9100cc2766a88cf18ef64f02aa27106104a708c420810887ab0599b0ba338e",
+   "size": 863469,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_FR000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_HR000000": {
+   "file": "coco1_output_HR000000.gdx",
+   "sha256": "22225ffa7a073918fae44a1b0912d72a0ac7c691fc0d87a964c2699393c7a8e0",
+   "size": 532986,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_HR000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_HU000000": {
+   "file": "coco1_output_HU000000.gdx",
+   "sha256": "1ccc3002f391e299c4c1f01e2851310a4897e4117ff7c3e628cefe67ff39640e",
+   "size": 692443,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_HU000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_IR000000": {
+   "file": "coco1_output_IR000000.gdx",
+   "sha256": "f507ce09098055da39daaea2b46bd5c4107e22c6f31b68fd78bffdfd57a8c2e2",
+   "size": 696752,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_IR000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_IT000000": {
+   "file": "coco1_output_IT000000.gdx",
+   "sha256": "852eaec60b9933e4a22b09a67aaaea10e98a12503a2521aab4824c0ec28d1cd9",
+   "size": 850643,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_IT000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_KO000000": {
+   "file": "coco1_output_KO000000.gdx",
+   "sha256": "b4baddb2f8f9f9f535b1c3509417c2e2f822faaf37043067eb271a83d93bc5df",
+   "size": 360438,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_KO000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_LT000000": {
+   "file": "coco1_output_LT000000.gdx",
+   "sha256": "4798cc26813649e9bccc3a7a1f82b96c2c35142548c3263d53431a9cce829951",
+   "size": 652024,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_LT000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_LV000000": {
+   "file": "coco1_output_LV000000.gdx",
+   "sha256": "f399cbec3eec8836a8b61eb7400d913f48d3302c24e4141ec6975b3300bfc652",
+   "size": 622749,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_LV000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_MK000000": {
+   "file": "coco1_output_MK000000.gdx",
+   "sha256": "ab037166caf91f3503289171ab5075a5dc74fe76ab38ac6dde2d6d0487306904",
+   "size": 486078,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_MK000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_MO000000": {
+   "file": "coco1_output_MO000000.gdx",
+   "sha256": "43a5fcc3e16c492170dc36e887b414d290be33dd26ce5a31cf1ebc53c6e5fcc9",
+   "size": 410516,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_MO000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_MT000000": {
+   "file": "coco1_output_MT000000.gdx",
+   "sha256": "24f9ca410da2135e3879560003baf40e9810731d180311247fc3288f3d5b9b65",
+   "size": 441064,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_MT000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_NL000000": {
+   "file": "coco1_output_NL000000.gdx",
+   "sha256": "0c314ddfece2291ead511f4745afcd18e0d10c24593fdf925ef719175b66d532",
+   "size": 783699,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_NL000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_NO000000": {
+   "file": "coco1_output_NO000000.gdx",
+   "sha256": "7126f0728e394ebc1d47cab6b1ad74598e8d301cfcbd5227a564efce5702057d",
+   "size": 554568,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_NO000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_PL000000": {
+   "file": "coco1_output_PL000000.gdx",
+   "sha256": "dd2df1673396d627102dd2e8b69ff77f911cebdfc7af8aa7fe7cfa564a1280bc",
+   "size": 677835,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_PL000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_PT000000": {
+   "file": "coco1_output_PT000000.gdx",
+   "sha256": "a128903a861d732eb98a517bb2ea6ba922d4098750768a94aedca6121b9dd29c",
+   "size": 818801,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_PT000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_RO000000": {
+   "file": "coco1_output_RO000000.gdx",
+   "sha256": "fa3e0e024bbd4be1c8fe4780710bb561b9bc4a1cefc3466ad837763a818efbd1",
+   "size": 671644,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_RO000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_SE000000": {
+   "file": "coco1_output_SE000000.gdx",
+   "sha256": "060fd62498761c9e233073fc534344a8f61cfc1ba3ad5d07a27476920a71335d",
+   "size": 732072,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_SE000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_SI000000": {
+   "file": "coco1_output_SI000000.gdx",
+   "sha256": "4d4956d6574429177d3e88593f92c4cecbf133dbc6c950cc15800cfb1155b725",
+   "size": 616505,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_SI000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_SK000000": {
+   "file": "coco1_output_SK000000.gdx",
+   "sha256": "dc869db41653062a641b6c8d1f465b11b34955e22f0cf1635e5934acfe4ec5ce",
+   "size": 643920,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_SK000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_TUR": {
+   "file": "coco1_output_TUR.gdx",
+   "sha256": "756f663b3b58c02d6508a19a4e92196a3dcc6a25813e473e3f0f4f6fb3874348",
+   "size": 532872,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_TUR.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco1_output/coco1_output_UK000000": {
+   "file": "coco1_output_UK000000.gdx",
+   "sha256": "30ca8f82987d63eeeeb237d091c1601da548f39d125d66e98c25a74a6387baa4",
+   "size": 800916,
+   "location": "code: %results_out%\\coco\\coco1_output\\coco1_output_UK000000.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco2_feed_p_aData": {
+   "file": "coco2_feed_p_aData.gdx",
+   "sha256": "bd4d2b2a9df251c9b83e926c3c8ee21b55fef28d0d92bb830f5d6576de108119",
+   "size": 105644,
+   "location": "code: %results_out%\\coco\\coco2_feed_p_aData.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco2_output": {
+   "file": "coco2_output.gdx",
+   "sha256": "5b62fcf3340c3ad0732414ce7a0501514de344c364de564a200aefbbd654b216",
+   "size": 45751900,
+   "location": "code: %results_out%\\coco\\coco2_output.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/coco2feed_rejects_coco1": {
+   "file": "coco2feed_rejects_coco1.gdx",
+   "sha256": "33c1caf37bf91ef66bc5777e0dfca01769628302af9eebd9df938314b9152f37",
+   "size": 411529,
+   "location": "code: %results_out%\\coco\\coco2feed_rejects_coco1.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_AL": {
+   "file": "debug_AL.gdx",
+   "sha256": "b5865b8dcddd17c1803c24f750b39382908c54e8c20ab8996913221c53bbb78d",
+   "size": 878204,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_AT": {
+   "file": "debug_AT.gdx",
+   "sha256": "5032dea84987ca914c85e8e4c6cf7c7fc16f5be599e090818a63cbcb321f3f13",
+   "size": 1516349,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_BA": {
+   "file": "debug_BA.gdx",
+   "sha256": "a07e68d3cde08388160539ecc11817614a3c2f737c2b2c7ab19f12163eba6ed3",
+   "size": 864706,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_BG": {
+   "file": "debug_BG.gdx",
+   "sha256": "5774e3cf89d38f49bc205feb90e47b7a4a73049f164128bcb3344e89383a6e7a",
+   "size": 1271915,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_BL": {
+   "file": "debug_BL.gdx",
+   "sha256": "064142c5f374670bdb69bbba6ba4001f49388d65ba4fb701dbcf5d74c77d5288",
+   "size": 1505758,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_CS": {
+   "file": "debug_CS.gdx",
+   "sha256": "5eb31044a31639db2a206cd173a9d9ed7b2bd7bb544e643e80572d5436c5eba3",
+   "size": 790021,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_CY": {
+   "file": "debug_CY.gdx",
+   "sha256": "cbe06e3740de0a33f49703ee0a4f34421d6261678f4c38a90c9cfbddd7898a11",
+   "size": 1012328,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_CZ": {
+   "file": "debug_CZ.gdx",
+   "sha256": "6e16cc609ace4a0ac2ea3604927eec4e189c27ab113a9ea82f58bbbeb6f97b2c",
+   "size": 1217716,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_DE": {
+   "file": "debug_DE.gdx",
+   "sha256": "5fd38b4634dca30c77b8ca5b3754c11d0435540d91c23725b374bd0311a8b2e2",
+   "size": 1375604,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_DK": {
+   "file": "debug_DK.gdx",
+   "sha256": "6bbb3699ce87d7e8a611e0a66b9eb28655be4957040182cb9deb595d25acdc02",
+   "size": 1400443,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_EE": {
+   "file": "debug_EE.gdx",
+   "sha256": "34860e8efc7800c6fc03e0c89b5ba85a3834fa26ac8d3dc05ee3cf9bb8d36d19",
+   "size": 1133502,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_EL": {
+   "file": "debug_EL.gdx",
+   "sha256": "22a70a4ef72177fc321c82f76e439079bc212c067701cb7bba6760b9058d74a3",
+   "size": 1533917,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_ES": {
+   "file": "debug_ES.gdx",
+   "sha256": "733ebb64ec1ca904ebaae596d412a48ce5a0b57d608c17a2997099bb119141d1",
+   "size": 1651673,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_FI": {
+   "file": "debug_FI.gdx",
+   "sha256": "b1191b5b6c54aa720fe90b190087b55c74e5c3303a7858de816be98016812c11",
+   "size": 1358453,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_FR": {
+   "file": "debug_FR.gdx",
+   "sha256": "80936af4b4b387d20698365b2d8155a15b9cb0ff633674ed14f55206276c8853",
+   "size": 1692914,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_HR": {
+   "file": "debug_HR.gdx",
+   "sha256": "e54e1bdf3f3e6153a03da1ad858579f5c8c9d9c1594f6a1e1838a98da51962cf",
+   "size": 984768,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_HU": {
+   "file": "debug_HU.gdx",
+   "sha256": "cf9e40736bd0ce51efebe8151c295c9fc8b55b8a748bc4ee032f10cde59157fe",
+   "size": 1312774,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_IR": {
+   "file": "debug_IR.gdx",
+   "sha256": "1aeabfa7ccffca3083283b5797bd0ecd9cf1d705af25b68e325987b68d876000",
+   "size": 1332028,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_IT": {
+   "file": "debug_IT.gdx",
+   "sha256": "cbc3f399e9d6f483e9e3d1797fc00c79ba65c6edf77be0419c87fd984942782a",
+   "size": 1662266,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_KO": {
+   "file": "debug_KO.gdx",
+   "sha256": "819f899c24a482e7dc7c25001f8221d86ec4583ae2e65895a01975ea5c80e47d",
+   "size": 642327,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_LT": {
+   "file": "debug_LT.gdx",
+   "sha256": "3b308837afb6273dc70622e63e1998f59f7ea9776fa50a808d8b4905a4070d32",
+   "size": 1224826,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_LV": {
+   "file": "debug_LV.gdx",
+   "sha256": "c845c7ca02de58e55d8952af0cb85435f6e565178bcd175cbab94ea28f869691",
+   "size": 1156027,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_MK": {
+   "file": "debug_MK.gdx",
+   "sha256": "10e08b439591c53bef049c1859428388b1fb92cc0b517bc8709239420cb22b11",
+   "size": 891372,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_MO": {
+   "file": "debug_MO.gdx",
+   "sha256": "64cee0a20701d63f659080203b2c850fc6836b8ec9436d6f22de9cdef2a3054b",
+   "size": 734312,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_MT": {
+   "file": "debug_MT.gdx",
+   "sha256": "48bb6e22b5a6367d37579937ec8fe82b65a635607e23b4b2660f53a1f5561414",
+   "size": 792447,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_NL": {
+   "file": "debug_NL.gdx",
+   "sha256": "d120affc353a59a17af1d7f9d82aa5378b0a43bc7bafb8174cd88eed942f02ee",
+   "size": 1498078,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_NO": {
+   "file": "debug_NO.gdx",
+   "sha256": "b19199d2f648b15366ca9912ac86a08575b221373dac6ab75e6dbdf84cbd9dcd",
+   "size": 978391,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_PL": {
+   "file": "debug_PL.gdx",
+   "sha256": "ba3ee0632bd54c973a93af1ac44307b56111144cddf0aad18b30c773aaa61ae1",
+   "size": 1282782,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_PT": {
+   "file": "debug_PT.gdx",
+   "sha256": "43c57f6fa194442878555f3b7c861056b7dc7c4ae5577b7d66007b27e6122ba2",
+   "size": 1582108,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_RO": {
+   "file": "debug_RO.gdx",
+   "sha256": "876b03620add64db70a4da8c088d01aae9b3592fc566a09ee2ea7278e3b012b4",
+   "size": 1285890,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_SE": {
+   "file": "debug_SE.gdx",
+   "sha256": "a8c87edc406971708dbf9aeae84cee8469bf548a3218aabe8bdc461709df61a0",
+   "size": 1361426,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_SI": {
+   "file": "debug_SI.gdx",
+   "sha256": "faa9e1997bf555dcec6298c91574ef6cf558c4d6885766df35ad8e30cb1ff773",
+   "size": 1154306,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_SK": {
+   "file": "debug_SK.gdx",
+   "sha256": "419f982421be669783a2afbc7743fee097a124c11736c7a221fbc143cd40b03a",
+   "size": 1233146,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_TR": {
+   "file": "debug_TR.gdx",
+   "sha256": "fff63ae9ad114e2f979090fa657a4b4b9a650fb98722e9679d9d92797aeac153",
+   "size": 974067,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/debug/debug_UK": {
+   "file": "debug_UK.gdx",
+   "sha256": "2a825d3a9b5668d6252916905b9a13ff706d1f93ab36137ebe096be8e8f554fe",
+   "size": 1527916,
+   "location": "code: coco1.gms l. 321, 379, 591, 717 execute_unload \"%results_out%\\coco\\debug\\debug_%ms%\" debug (CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/results/coco/nonempty_coco1_series": {
+   "file": "nonempty_coco1_series.gdx",
+   "sha256": "a9e88c4fd6ffc48a7283dd9457aad29b4711a7d1ed4ebd56e0e749882df73e52",
+   "size": 28440,
+   "location": "code: %results_out%\\coco\\nonempty_coco1_series.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
    "trusted": true
   },
   "capri/results/envind/cost_amm_1730": {
