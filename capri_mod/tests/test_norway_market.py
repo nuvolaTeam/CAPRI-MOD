@@ -290,11 +290,12 @@ def test_flatten_outputs_reports_norway_apart():
     assert o["env_EU_ghg_total"] == 10.0 and o["env_NO_ghg_total"] == 3.0
 
 
-def test_norway_has_pig_herds_and_per_head_coefficients():
-    """Norway's supply regions have CAPRI's pig herds (K56, 21 October 2026 evening; tools/build/build_capri_base.py):
-    positive sows (SOWS) and fattening pigs (PIGF), and finite, positive per-head pork output and manure N. Where
-    CAPRI's dump is at hand, heads x coefficients give CAPRI's Norwegian totals (NO000000: HERD; LEVL x PORK,
-    LEVL x MANN of SOWS and PIGF)."""
+def test_norway_has_pig_herds_and_per_level_coefficients():
+    """Norway's supply regions have CAPRI's pig activities (K56, 21 October 2026 evening; tools/build/build_capri_base.py):
+    positive sows (SOWS) and fattening pigs (PIGF), and finite, positive pork output and manure N per activity level.
+    Where CAPRI's dump is at hand, levels x coefficients give CAPRI's Norwegian totals (NO000000: LEVL; LEVL x PORK,
+    LEVL x MANN of SOWS and PIGF). The animal numbers are CAPRI's activity levels since the switch of 9 December 2026
+    (K271; until then the herd in stall places, HERD: PIGF's 1,629 thousand pigs produced a year against 451 places)."""
     import re
     from collections import defaultdict
     sup, env = DATA_DIR / "2017" / "supply", DATA_DIR / "2017" / "environment"
@@ -316,7 +317,7 @@ def test_norway_has_pig_herds_and_per_head_coefficients():
         if m:
             c[m.group(1)][m.group(2)] = float(m.group(3))
     for col, act in (("SOWS", "SOWS"), ("PIGF", "PIGF")):
-        assert abs(float(h[col].sum()) - c[act]["HERD"]) < 1e-6 * c[act]["HERD"], col
+        assert abs(float(h[col].sum()) - c[act]["LEVL"]) < 1e-6 * c[act]["LEVL"], col
         q = float((h[col] * pork[f"{col}.PORK"]).sum())                      # kt
         assert abs(q - c[act]["LEVL"] * c[act]["PORK"] / 1000.0) < 1e-6 * q, col
         n = float((h[col] * mann[col]).sum())                                # t N
