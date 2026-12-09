@@ -3688,9 +3688,10 @@ def test_no_synthetic_inputs_reach_the_model(data):
 
 def test_ghg_accounts_take_capris_methane_and_co2(data):
     """The removal of synthetic data: manure and enteric CH4 per head are CAPRI's (CH4MAN, CH4ENT totals / census heads, regional:
-    dairy manure CH4 in Germany ~2.6 times France's), CO2 from liming CAPRI's per ha of every crop (DE11 115.6
-    kg/ha) and from urea mineral N x the member state's urea share x 44/28, the share CAPRI's simulation uses
-    (FracUseFert, envind/gases.gms l. 833; CZ 0.016, where CAPREG's 2017 accounts imply 0.116; KNOWN_ISSUES K93); the
+    dairy manure CH4 in Germany ~2.6 times France's), CO2 from liming CAPRI's per ha of every crop at the run's year
+    (DE11 116.7 kg/ha at 2030, 115.6 at 2017) and from urea mineral N x the member state's urea share of the year x 44/28
+    (FracUseFert, envind/gases.gms l. 833: the simulation start's, CZ 0.1404 at 2030, CAPREG's 0.1156 at 2017; until 9
+    December 2026 the literature's 0.016 at every year, K93's reading corrected by KNOWN_ISSUES K275); the
     GHG total is split into non-CO2
     (JRC121368's figure) and CAPRI's GGWP (the emission tax's base: non-CO2 + liming)."""
     import pandas as pd
@@ -3699,8 +3700,11 @@ def test_ghg_accounts_take_capris_methane_and_co2(data):
     fr = m4.loc[[r for r in m4.index if r.startswith("FR")], "DCOW"].median()
     assert de > 2.0 * fr
     co2 = data["crop_co2_coef"]
-    assert abs(co2.at["DE110000", "co2lim_kg_ha"] - 115.616) < 0.01 and abs(co2.at["DE110000", "urea_share"] - 0.158) < 0.001
-    assert abs(co2.at["CZ010000", "urea_share"] - 0.016) < 1e-12
+    assert abs(co2.at["DE110000", "co2lim_kg_ha"] - 116.749) < 0.01 and abs(co2.at["DE110000", "urea_share"] - 0.158) < 0.001
+    assert abs(co2.at["CZ010000", "urea_share"] - 0.1404) < 1e-4
+    import pandas as pd
+    c17 = pd.read_csv(DATA_DIR / "2017" / "environment" / "crop_co2_coef_2017.csv", index_col=0)
+    assert abs(c17.at["DE110000", "co2lim_kg_ha"] - 115.616) < 0.01 and abs(c17.at["CZ010000", "urea_share"] - 0.1156) < 1e-4
     h = data["animal_numbers"]
     from capri_mod.data.definitions import is_eu
     eu = [r for r in h.index if is_eu(r)]                          # the EU's units (not the non-EU supply countries')

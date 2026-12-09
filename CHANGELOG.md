@@ -1016,6 +1016,12 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   either trajectory, and takes the trend's levels as they are (no land rescaling where the trajectory has the land
   types). Found on the way: CAPRI's aggregate rows BULF, HEIF, CACR are not the sums of their split activities (K271,
   open).
+- **K275: the CO2 from urea and liming at the run's year (9 December 2026):** CAPRI's CO2UREA takes the year's urea
+  share FracUseFert (sim_ini_21730 at 2030, CAPREG's time series at 2017) less the share the urea substitution
+  switches; the model took the literature review's share (the option's bound) for both, so at full adoption its CO2
+  from urea was 0 where CAPRI's is not (CZ 0.1244 of mineral N). New builder build_crop_co2_coef.py, files
+  crop_co2_coef_<year>.csv (the shares equal CAPRI's CO2UREA / NMIN in all 33 member states at both years; the liming
+  per ha of the year too); K93's reading of 29 October corrected.
 - **K274: Turkey's national row TUR in two more builders (9 December 2026):** Turkey's regions had no product values
   per market (build_livestock_output_coef.py read the '<MS>000000' unit values only), so their price response stayed at
   the base year's MREV and 2017 prices (EGGS 0.63, POUM 1.24 of CAPRI's elasticities, exactly 1 / Turkey's 2030 price

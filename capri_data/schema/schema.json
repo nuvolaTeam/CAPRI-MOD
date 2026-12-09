@@ -4490,7 +4490,6 @@
      "build_crop_economics_2017",
      "build_eu_producer_prices",
      "build_fodder_balance",
-     "build_ghg_coefs_2017",
      "build_land_market",
      "build_manure_gas_shares_ref_2030",
      "build_manure_losses",
@@ -6153,6 +6152,7 @@
      "build_captrd_trajectory",
      "build_cattle_intensity",
      "build_cover_crops",
+     "build_crop_co2_coef",
      "build_crop_economics_2017",
      "build_dairy_intensity",
      "build_dairy_processing",
@@ -6567,6 +6567,7 @@
      "build_captrd_trajectory",
      "build_cattle_intensity",
      "build_cover_crops",
+     "build_crop_co2_coef",
      "build_crop_economics_2017",
      "build_dairy_intensity",
      "build_dairy_processing",
@@ -7864,6 +7865,7 @@
      "build_captrd_trajectory",
      "build_cattle_intensity",
      "build_cover_crops",
+     "build_crop_co2_coef",
      "build_crop_economics_2017",
      "build_dairy_intensity",
      "build_dairy_processing",
@@ -12326,6 +12328,7 @@
      "build_captrd_trajectory",
      "build_cattle_intensity",
      "build_cover_crops",
+     "build_crop_co2_coef",
      "build_crop_economics_2017",
      "build_dairy_intensity",
      "build_dairy_processing",
@@ -12457,6 +12460,7 @@
      "build_captrd_trajectory",
      "build_cattle_intensity",
      "build_cover_crops",
+     "build_crop_co2_coef",
      "build_crop_economics_2017",
      "build_dairy_intensity",
      "build_dairy_processing",
@@ -13613,6 +13617,7 @@
      "build_captrd_trajectory",
      "build_cattle_intensity",
      "build_cover_crops",
+     "build_crop_co2_coef",
      "build_crop_economics_2017",
      "build_crushing_parameters",
      "build_dairy_intensity",
@@ -13943,6 +13948,7 @@
      "build_captrd_trajectory",
      "build_cattle_intensity",
      "build_cover_crops",
+     "build_crop_co2_coef",
      "build_crop_economics_2017",
      "build_dairy_intensity",
      "build_dairy_processing",
@@ -28697,11 +28703,11 @@
     "tests": []
    }
   },
-  "env_crop_co2_coef": {
-   "file": "capri_data/2017/environment/crop_co2_coef.csv",
+  "env_crop_co2_coef_2017": {
+   "file": "capri_data/2017/environment/crop_co2_coef_2017.csv",
    "declared_in": "17_environment.sql",
    "layout": [],
-   "comment": "CAPRI's manure and enteric methane per head and its CO2 from liming and urea, per model region (Sprint 9s; (tools/build/build_ghg_coefs_2017.py)",
+   "comment": "CAPRI's CO2 from liming per ha of UAAR and the urea share of mineral N, per model region, 2017: CAPREG's 2017 DATA2 (UAAR's CO2LIM) and its 2017 time series FracUseFert (Capreg_tseries) (tools/build/build_crop_co2_coef.py; KNOWN_ISSUES K275)",
    "columns": [
     {
      "name": "region",
@@ -28730,26 +28736,82 @@
      "item": "co2lim_kg_ha",
      "unit": null,
      "status": "open",
-     "basis": "crop_co2_coef.co2lim_kg_ha: unit to be established"
+     "basis": "crop_co2_coef_2017.co2lim_kg_ha: unit to be established"
     },
     {
      "item": "urea_share",
      "unit": null,
      "status": "open",
-     "basis": "crop_co2_coef.urea_share: unit to be established"
+     "basis": "crop_co2_coef_2017.urea_share: unit to be established"
     }
    ],
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_ghg_coefs_2017",
-    "sources": "$RAW/capri/dat/envind/fao_peatland; $RAW/capri/dat/envind/nvzShare_LU; $RAW/capri/dat/estnlp/results; $RAW/capri/dat/miterra/LitRevAmmoTech; $RAW/capri/dat/miterra/LitRev_input_manStor; $RAW/capri/dat/miterra/LitRev_inputs; $RAW/capri/dat/miterra/LitRev_non_changeable_parameters; $RAW/capri/dat/miterra/mirror_miterra_inputs_norway; $RAW/capri/dat/miterra/mirror_non_changeable_parameters_norway; $RAW/capri/dat/scen/ghgtech/holdingsLSU; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/ammo.gms"
+    "builder": "build_crop_co2_coef:year_2017",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/capreg/Capreg_tseries/<CC>_17; $RAW/capri/results/capreg/res_17AL; $RAW/capri/results/capreg/res_17AT; $RAW/capri/results/capreg/res_17BA; $RAW/capri/results/capreg/res_17BG; $RAW/capri/results/capreg/res_17BL; $RAW/capri/results/capreg/res_17CS; $RAW/capri/results/capreg/res_17CY; $RAW/capri/results/capreg/res_17CZ; $RAW/capri/results/capreg/res_17DE; $RAW/capri/results/capreg/res_17DK; $RAW/capri/results/capreg/res_17EE; $RAW/capri/results/capreg/res_17EL; $RAW/capri/results/capreg/res_17ES; $RAW/capri/results/capreg/res_17FI; $RAW/capri/results/capreg/res_17FR; $RAW/capri/results/capreg/res_17HR; $RAW/capri/results/capreg/res_17HU; $RAW/capri/results/capreg/res_17IR; $RAW/capri/results/capreg/res_17IT; $RAW/capri/results/capreg/res_17KO; $RAW/capri/results/capreg/res_17LT; $RAW/capri/results/capreg/res_17LV; $RAW/capri/results/capreg/res_17MK; $RAW/capri/results/capreg/res_17MO; $RAW/capri/results/capreg/res_17MT; $RAW/capri/results/capreg/res_17NL; $RAW/capri/results/capreg/res_17NO; $RAW/capri/results/capreg/res_17PL; $RAW/capri/results/capreg/res_17PT; $RAW/capri/results/capreg/res_17RO; $RAW/capri/results/capreg/res_17SE; $RAW/capri/results/capreg/res_17SI; $RAW/capri/results/capreg/res_17SK; $RAW/capri/results/capreg/res_17TU; $RAW/capri/results/capreg/res_17UK; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
    },
    "notes": [],
    "read_by": {
-    "model": [
-     "capri_mod/data/loaders.py"
-    ],
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": [
+     "capri_mod/tests/test_capri.py"
+    ]
+   }
+  },
+  "env_crop_co2_coef_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_co2_coef_2030.csv",
+   "declared_in": "17_environment.sql",
+   "layout": [],
+   "comment": "CAPRI's CO2 from liming per ha of UAAR and the urea share of mineral N, per model region, 2030: CAPRI's 2030 reference DATA(RU, UAAR, CO2LIM) and the simulation start's FracUseFert (sim_ini_21730) (tools/build/build_crop_co2_coef.py; KNOWN_ISSUES K275)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "co2lim_kg_ha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "urea_share",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "co2lim_kg_ha",
+     "unit": null,
+     "status": "open",
+     "basis": "crop_co2_coef_2030.co2lim_kg_ha: unit to be established"
+    },
+    {
+     "item": "urea_share",
+     "unit": null,
+     "status": "open",
+     "basis": "crop_co2_coef_2030.urea_share: unit to be established"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_crop_co2_coef:year_2030",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
     "builders": [],
     "checks": [],
     "tests": []
@@ -31109,7 +31171,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_ghg_coefs_2017",
-    "sources": "$RAW/capri/dat/envind/fao_peatland; $RAW/capri/dat/envind/nvzShare_LU; $RAW/capri/dat/estnlp/results; $RAW/capri/dat/miterra/LitRevAmmoTech; $RAW/capri/dat/miterra/LitRev_input_manStor; $RAW/capri/dat/miterra/LitRev_inputs; $RAW/capri/dat/miterra/LitRev_non_changeable_parameters; $RAW/capri/dat/miterra/mirror_miterra_inputs_norway; $RAW/capri/dat/miterra/mirror_non_changeable_parameters_norway; $RAW/capri/dat/scen/ghgtech/holdingsLSU; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/ammo.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/gams/aggregation/defaultA.agg"
    },
    "notes": [],
    "read_by": {
@@ -31252,7 +31314,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_ghg_coefs_2017",
-    "sources": "$RAW/capri/dat/envind/fao_peatland; $RAW/capri/dat/envind/nvzShare_LU; $RAW/capri/dat/estnlp/results; $RAW/capri/dat/miterra/LitRevAmmoTech; $RAW/capri/dat/miterra/LitRev_input_manStor; $RAW/capri/dat/miterra/LitRev_inputs; $RAW/capri/dat/miterra/LitRev_non_changeable_parameters; $RAW/capri/dat/miterra/mirror_miterra_inputs_norway; $RAW/capri/dat/miterra/mirror_non_changeable_parameters_norway; $RAW/capri/dat/scen/ghgtech/holdingsLSU; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/envind/ammo.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/gams/aggregation/defaultA.agg"
    },
    "notes": [],
    "read_by": {
@@ -44548,7 +44610,6 @@
    "read_by": {
     "model": [],
     "builders": [
-     "build_ghg_coefs_2017",
      "build_urea_subst_option"
     ],
     "checks": [],
@@ -50946,6 +51007,7 @@
      "build_cattle_intensity",
      "build_code_lists",
      "build_cover_crops",
+     "build_crop_co2_coef",
      "build_crop_cost_shares",
      "build_crop_economics_2017",
      "build_dairy_intensity",
@@ -51198,6 +51260,7 @@
      "build_cattle_intensity",
      "build_code_lists",
      "build_cover_crops",
+     "build_crop_co2_coef",
      "build_crop_cost_shares",
      "build_crop_economics_2017",
      "build_dairy_intensity",
@@ -51359,6 +51422,7 @@
      "build_cattle_intensity",
      "build_code_lists",
      "build_cover_crops",
+     "build_crop_co2_coef",
      "build_crop_economics_2017",
      "build_dairy_intensity",
      "build_dairy_processing",
@@ -51577,6 +51641,7 @@
      "build_captrd_trajectory",
      "build_cattle_intensity",
      "build_cover_crops",
+     "build_crop_co2_coef",
      "build_crop_economics_2017",
      "build_dairy_intensity",
      "build_dairy_processing",
@@ -51777,6 +51842,7 @@
      "build_cattle_intensity",
      "build_code_lists",
      "build_cover_crops",
+     "build_crop_co2_coef",
      "build_crop_economics_2017",
      "build_dairy_intensity",
      "build_dairy_processing",
@@ -52027,6 +52093,7 @@
      "build_cattle_intensity",
      "build_code_lists",
      "build_cover_crops",
+     "build_crop_co2_coef",
      "build_crop_economics_2017",
      "build_dairy_intensity",
      "build_dairy_processing",
@@ -52170,6 +52237,7 @@
      "build_captrd_trajectory",
      "build_cattle_intensity",
      "build_cover_crops",
+     "build_crop_co2_coef",
      "build_crop_economics_2017",
      "build_dairy_intensity",
      "build_dairy_processing",
@@ -60861,6 +60929,7 @@
      "build_cattle_member_pmp_2030",
      "build_code_lists",
      "build_cover_crops",
+     "build_crop_co2_coef",
      "build_crop_cost_shares",
      "build_crop_economics_2017",
      "build_crop_residue_use_2030",
@@ -61129,6 +61198,7 @@
      "build_captrd_trajectory",
      "build_cattle_intensity",
      "build_cover_crops",
+     "build_crop_co2_coef",
      "build_crop_economics_2017",
      "build_crushing_parameters",
      "build_dairy_intensity",
@@ -62062,6 +62132,7 @@
      "build_cattle_intensity",
      "build_cattle_member_pmp_2030",
      "build_cover_crops",
+     "build_crop_co2_coef",
      "build_crop_cost_shares",
      "build_crop_economics_2017",
      "build_crushing_parameters",
@@ -62311,6 +62382,7 @@
      "build_cattle_intensity",
      "build_cattle_member_pmp_2030",
      "build_cover_crops",
+     "build_crop_co2_coef",
      "build_crop_cost_shares",
      "build_crop_economics_2017",
      "build_crushing_parameters",

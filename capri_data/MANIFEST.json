@@ -941,18 +941,15 @@
     "Climate-zone shares (pct) by CAPRI region code (145 codes, 521 rows; zones Cool/Temperate and climate cells 10-19). 520 of the 521 rows equal CAPRI's p_shareClimZone0 (dat/envind/climdat_gascoeff.gdx, loaded in gascoeff.gms:522) and AD_basedata p_Clima value for value. The extra row DK000000 zone 10 = 100 matches CAPRI's completion rule (gascoeff.gms:545). No builder; it arrived with the repository's first commit. Read only by tools/build/build_ad_option.py, which keeps the numeric cells; not by the model. (checked 2026-10-29)"
    ]
   },
-  "capri_data/2017/environment/crop_co2_coef.csv": {
-   "description": "CAPRI's manure and enteric methane per head and its CO2 from liming and urea, per model region (Sprint 9s; (tools/build/build_ghg_coefs_2017.py)",
+  "capri_data/2017/environment/crop_co2_coef_2017.csv": {
+   "description": "CAPRI's CO2 from liming per ha of UAAR and the urea share of mineral N, per model region, 2017: CAPREG's 2017 DATA2 (UAAR's CO2LIM) and its 2017 time series FracUseFert (Capreg_tseries) (tools/build/build_crop_co2_coef.py; KNOWN_ISSUES K275)",
    "kind": "coefficients",
    "rows": 250,
    "columns": 3,
    "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/data/loaders.py"
-   ],
    "origin": {
     "nature": "capri",
-    "builder": "build_ghg_coefs_2017"
+    "builder": "build_crop_co2_coef:year_2017"
    }
   },
   "capri_data/2017/environment/crop_nut_need_mult_fact_2017.csv": {
@@ -5079,6 +5076,17 @@
     "builder": "build_carbon_balance (not in the trace yet)"
    },
    "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_co2_coef_2030.csv": {
+   "description": "CAPRI's CO2 from liming per ha of UAAR and the urea share of mineral N, per model region, 2030: CAPRI's 2030 reference DATA(RU, UAAR, CO2LIM) and the simulation start's FracUseFert (sim_ini_21730) (tools/build/build_crop_co2_coef.py; KNOWN_ISSUES K275)",
+   "kind": "coefficients",
+   "rows": 250,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_crop_co2_coef:year_2030"
+   }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_nut_need_mult_fact_2030.csv": {
    "description": "CAPRI's over-fertilisation factor per region (v_cropNutNeedMultFact, NITF, \"T\"). (tools/build/build_overfert_factors.py)",
