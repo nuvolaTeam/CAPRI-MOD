@@ -315,8 +315,12 @@ class ReferenceDir:
 def records(source: str, name: str, field: str = "level", eps=0.0, raw: Path | str | None = None) -> list[tuple]:
     """The records of symbol `name` of a CAPRI GDX file on the raw set as tools/lib/_gdx.read_symbol reads them from
     the GDX: (keys..., value), a parameter's value or a variable's level (field "level"), with field "marginal" a
-    variable's or equation's marginal; GAMS's Eps as `eps`; UNDF and NA raise."""
+    variable's or equation's marginal; GAMS's Eps as `eps`; UNDF and NA raise. A set's records: (keys..., its element
+    text) (read_symbol gives the text's number there, which no builder reads)."""
     t = symbol(source, name, raw)
+    if "text" in t.columns and "value" not in t.columns and field not in t.columns:
+        dims = [c for c in t.columns if re.fullmatch(r"d\d+", c)]
+        return list(zip(*(t[c].astype(str).tolist() for c in dims), t["text"].fillna("").astype(str).tolist()))
     col = "value" if "value" in t.columns else field
     lab = "value" if col == "value" else field
     dims = [c for c in t.columns if re.fullmatch(r"d\d+", c)]
