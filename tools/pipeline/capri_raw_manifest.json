@@ -1,7 +1,7 @@
 {
  "repo": "nuvolaTeam/capri-mod-raw",
  "repo_type": "dataset",
- "revision": "0c20b25b3d557339572c96eeb8bc71368da9f168",
+ "revision": "94ee00ea033b93b447c2bbd5051127d3bf7ac721",
  "revision_note": "the dataset commit these files are at; uploads are no longer tagged, each file is pinned by its SHA-256 (the project lead, 12 November 2026)",
  "history": [
   {
@@ -84,10 +84,77 @@
    "date": "2026-12-09",
    "note": "CAPRI star 3.0's COCO: results/coco (coco1_output, coco2 outputs, the debug folder) and dat/coco, from the project lead's zips of 9 December 2026",
    "files_added": 350
+  },
+  {
+   "date": "2026-12-09",
+   "note": "CAPRI star 3.0's dat folder: the GDX files not yet in the set (the project lead's zip, 9 December 2026)",
+   "files_added": 463
+  },
+  {
+   "date": "2026-12-09",
+   "note": "CAPRI star 3.0's dat folder: the GDX files not yet in the set (the project lead's zip, 9 December 2026)",
+   "files_added": 367
+  },
+  {
+   "date": "2026-12-09",
+   "note": "CAPRI star 3.0's dat folder: one file uploaded before the stop and not yet recorded (capdis_CZ07_10GRID)",
+   "files_added": 11
   }
  ],
  "layout": "capri/<CAPRI folder: dat/<subfolder>, results/<module>>/<file name>/<symbol>.parquet and _symbols.csv; no originals (11 November 2026)",
  "files": {
+  "capri/dat/arm/FAO_to_loss_reg/FAO_to_lossReg.parquet": {
+   "sha256": "5555d903d17ac38bcecaa7de4a093c5c58d7dab9a67bf61efb37605c38b9333a",
+   "size": 2440
+  },
+  "capri/dat/arm/FAO_to_loss_reg/_symbols.csv": {
+   "sha256": "fc8a4599130335144a701c4e7d0a87140bdc5637d6674b7b19a4ff60e7d59ba9",
+   "size": 72
+  },
+  "capri/dat/arm/MTO_macro/MTO_GIexrate.parquet": {
+   "sha256": "8595a41e9226b5c9b3aee398cce06628124e32883fb4ed9d66a385b97779bc29",
+   "size": 5689
+  },
+  "capri/dat/arm/MTO_macro/MTO_exchangerate.parquet": {
+   "sha256": "2dcfa6828534b25952850c16ac8d870a983b7dbe20f9812de9d27ef1200a77e4",
+   "size": 4377
+  },
+  "capri/dat/arm/MTO_macro/MTO_gdpannual.parquet": {
+   "sha256": "98201a61963a48208d3b743b1d119730d89bd0bf46c9e31b6096fb19c2e1c7f7",
+   "size": 12501
+  },
+  "capri/dat/arm/MTO_macro/MTO_gdpd.parquet": {
+   "sha256": "ba6c817ccf4a2839ba9a874d8f96e26d8eb499c95236329cc0de7611d189793c",
+   "size": 15965
+  },
+  "capri/dat/arm/MTO_macro/MTO_gdpindex2005.parquet": {
+   "sha256": "bb4beb8147774b44c47573d0bee6341ed9a90e297d77996764378525073862c4",
+   "size": 7231
+  },
+  "capri/dat/arm/MTO_macro/MTO_gdptotal.parquet": {
+   "sha256": "de2ec6e3406b76e36646a6e0940f73c692f0a14daa0d56c10b608facfe7100b2",
+   "size": 12024
+  },
+  "capri/dat/arm/MTO_macro/MTO_population.parquet": {
+   "sha256": "95b29be565c4fd2e2790ab280769dc9793ec2546f1d8f2e49396462e613f1f4f",
+   "size": 16913
+  },
+  "capri/dat/arm/MTO_macro/_symbols.csv": {
+   "sha256": "524df6c5a5d1efa387fd7c036e28d08b2de68e36bf7a645da6ba242a565bfdc4",
+   "size": 1070
+  },
+  "capri/dat/arm/MTO_macro/agri_to_capri.parquet": {
+   "sha256": "1384aa3388e3c165f5f511d11efc40bd7c210ffeb7709d915533abe308832bf0",
+   "size": 2201
+  },
+  "capri/dat/arm/MTO_macro/agri_to_capri_short.parquet": {
+   "sha256": "44f544be56fbf5e50be3de4fb29616add4fa05156c08d0f2c75948496b6c05f2",
+   "size": 2106
+  },
+  "capri/dat/arm/MTO_macro/countries.parquet": {
+   "sha256": "9bb81e92d57c85b7b0333d69e0d439243d389b89db8e34ce9127647045a43fcf",
+   "size": 1843
+  },
   "capri/dat/arm/allpop/META.parquet": {
    "sha256": "7550a26d93172856cc506cee476f6359fd9e508a7e083c48a1ac006167ffa306",
    "size": 3803
@@ -100,6 +167,182 @@
    "sha256": "b457cfb3bdf8e02c73eb431d152189528799ff0ff464ce08735c178a2cac78d6",
    "size": 203266
   },
+  "capri/dat/arm/filterTradeFlowsCutoffs/_symbols.csv": {
+   "sha256": "f769796836653250d0797899195a14d8136ca17be523c597567029144c88f0d1",
+   "size": 73
+  },
+  "capri/dat/arm/filterTradeFlowsCutoffs/p_cutOffs.parquet": {
+   "sha256": "0e8699957986f67c13c64d1c9d61750064670527b7655ad5cbe59adaf2740827",
+   "size": 2801
+  },
+  "capri/dat/arm/gtp57_134/_symbols.csv": {
+   "sha256": "211fc8a688f41f1797c4d3dd04364b1349b5644156162002b46728199d7f5aec",
+   "size": 2016
+  },
+  "capri/dat/arm/gtp57_134/cgd.parquet": {
+   "sha256": "c5645cf5ab74b48ce07b5712a050fd1fafa8909fd3b13b9380aeaaf79c4c2cd7",
+   "size": 1481
+  },
+  "capri/dat/arm/gtp57_134/epsilon.parquet": {
+   "sha256": "8786b4893f064e0a68db16b425dd1fd719989d7c9475fc83a3fbf59a04ed2e74",
+   "size": 72588
+  },
+  "capri/dat/arm/gtp57_134/esubd.parquet": {
+   "sha256": "6bb6b9511e330a7692a2c0dc6e121fc9f2f280a685b739444d17bb27fb7e3376",
+   "size": 2099
+  },
+  "capri/dat/arm/gtp57_134/esubm.parquet": {
+   "sha256": "13e01fffa4451396e26f2293d5b7f767df18e58e423083c62cd6d1d7f56b7090",
+   "size": 2094
+  },
+  "capri/dat/arm/gtp57_134/esubva.parquet": {
+   "sha256": "e315a61c32c2a0ff0fa7d0f23598d6a7b909799ede6940eb3de17f88389762ac",
+   "size": 2012
+  },
+  "capri/dat/arm/gtp57_134/eta.parquet": {
+   "sha256": "a831196f995c591f55b187601938a909df47fe9af58ba63f5ca8c704ea63887f",
+   "size": 28648
+  },
+  "capri/dat/arm/gtp57_134/etrae.parquet": {
+   "sha256": "55ee082ac912050e86d81b5bb1182bce85830971479a28d15c7b12af22ea306d",
+   "size": 1725
+  },
+  "capri/dat/arm/gtp57_134/evf.parquet": {
+   "sha256": "cd8c34e65082661f6d2736fadb240cca8c13cbdb3f8a45b21867ebb5c1e3cd20",
+   "size": 1267
+  },
+  "capri/dat/arm/gtp57_134/evh.parquet": {
+   "sha256": "67f68c724e6920bb4e17914ec1f36b90cb43ac9b7dbe13ccc65234e920840002",
+   "size": 1191
+  },
+  "capri/dat/arm/gtp57_134/evt.parquet": {
+   "sha256": "b91ae9448c781369d38b09fdbd7aae3e2ba3e154b04b13ed2429df73f1aeb371",
+   "size": 1246
+  },
+  "capri/dat/arm/gtp57_134/f.parquet": {
+   "sha256": "f43d6f3dd70e38471f78a8554d0c27b92857fb3d45d8f681b5e7ac610691bcdc",
+   "size": 1519
+  },
+  "capri/dat/arm/gtp57_134/i.parquet": {
+   "sha256": "8037f51a3d22181ac40ebbf429c16c7bb218d18df2c44cadeee337964419dd60",
+   "size": 1731
+  },
+  "capri/dat/arm/gtp57_134/r.parquet": {
+   "sha256": "be1080ec191cb752c2bdb6b4262e3312f02b3133d755dcbdfcfa96296c8f0608",
+   "size": 2001
+  },
+  "capri/dat/arm/gtp57_134/rtf.parquet": {
+   "sha256": "5b1c7846bb9c0d1ea631585860b212246268456c9e82d41ddb1043e59382c5b2",
+   "size": 231750
+  },
+  "capri/dat/arm/gtp57_134/rtfd.parquet": {
+   "sha256": "a040b5967435b74db6f61ee38fde4a35281a23288badb4fb6436fa90afe02235",
+   "size": 836802
+  },
+  "capri/dat/arm/gtp57_134/rtfi.parquet": {
+   "sha256": "b5b64ef16305d8999837d68c8231b8becefc676b8649e15ccff8ed972adf7fc8",
+   "size": 732217
+  },
+  "capri/dat/arm/gtp57_134/rtgd.parquet": {
+   "sha256": "d1db2322fef25bf696aebb00959fd3a535bbbf56c4d7aa1989f89c7a56d702fa",
+   "size": 18421
+  },
+  "capri/dat/arm/gtp57_134/rtgi.parquet": {
+   "sha256": "7225372b31540cf175146110c163b3f7316ba7048755efcc16319a847a9f91e1",
+   "size": 16510
+  },
+  "capri/dat/arm/gtp57_134/rtms.parquet": {
+   "sha256": "8431cb9b0949b4854ea66f05cbefb637f5732896cfa37116fda246bd7ea73066",
+   "size": 1668521
+  },
+  "capri/dat/arm/gtp57_134/rto.parquet": {
+   "sha256": "81f5bd914811e0ec9f2396a164a74f3a52db2f59af9f46ba409a80f121b4ec0a",
+   "size": 69838
+  },
+  "capri/dat/arm/gtp57_134/rtpd.parquet": {
+   "sha256": "d8acbe4ef7468e1600dcd94363e589c27f2d9f551c81d096c835dace2a2c10f0",
+   "size": 57104
+  },
+  "capri/dat/arm/gtp57_134/rtpi.parquet": {
+   "sha256": "3b2817afe4bf46ced702caeb532427c912ffc9238fb1b1b02b17d7a4fd3fc5a4",
+   "size": 52356
+  },
+  "capri/dat/arm/gtp57_134/rtxs.parquet": {
+   "sha256": "8cb0e29600043f2f325e13943b77ccf34b3320d09b7a8f027bcca3e31b321441",
+   "size": 1813302
+  },
+  "capri/dat/arm/gtp57_134/s_META.parquet": {
+   "sha256": "efbed5733963db1a7f348dcb227d4dfcc0a31bb2b841fe8c32f5ab418de17fc2",
+   "size": 1852
+  },
+  "capri/dat/arm/gtp57_134/vdfm.parquet": {
+   "sha256": "3c0cde86002d5b17984c47d4dbfb3681bba4b27307e60e32d0398c4827cc1e0d",
+   "size": 3687949
+  },
+  "capri/dat/arm/gtp57_134/vdgm.parquet": {
+   "sha256": "10ad6842e29953129e4f73dad2a3a55b4abeb7289f2b2dfc485ed4434fae4207",
+   "size": 74048
+  },
+  "capri/dat/arm/gtp57_134/vdim.parquet": {
+   "sha256": "bdecb79bcf6fa69a4482b5c73b0a7b4c097965a04b02e17667c8c27ecf74015f",
+   "size": 3598
+  },
+  "capri/dat/arm/gtp57_134/vdpm.parquet": {
+   "sha256": "0f3bc26f9f3a253d9aa949618c7c5e036a6407292791bf8c2bd72cf47e31541a",
+   "size": 73761
+  },
+  "capri/dat/arm/gtp57_134/vfm.parquet": {
+   "sha256": "d18ddf7211c55f0c5514933c2703117ddaa495b5e509b591cc96e45901d0e346",
+   "size": 243132
+  },
+  "capri/dat/arm/gtp57_134/vifm.parquet": {
+   "sha256": "ff5c0f366ee7b239bd1ad9f4558fc068803d8f9f01796ffdb82770ab5f10a881",
+   "size": 3690987
+  },
+  "capri/dat/arm/gtp57_134/vigm.parquet": {
+   "sha256": "e9e56239ebd83bb06c275550b6d9d0b7a3c136952345655124e0d8f91c127c68",
+   "size": 73954
+  },
+  "capri/dat/arm/gtp57_134/vipm.parquet": {
+   "sha256": "49caa2a383dc7a0e09f4b75d5f746f6d26e980f3f567117b92b13541ed803ff5",
+   "size": 74078
+  },
+  "capri/dat/arm/gtp57_134/vst.parquet": {
+   "sha256": "e54b687b5063bd67d7f18bd702f81bef9619c887ff92f0d10c4a0b5101b5320b",
+   "size": 6044
+  },
+  "capri/dat/arm/gtp57_134/vtwr.parquet": {
+   "sha256": "dcac2396cdc980515a1341634ff82ffec7b1d0ea356b0b66edf59216a7c901ff",
+   "size": 6875035
+  },
+  "capri/dat/arm/gtp57_134/vxmd.parquet": {
+   "sha256": "b03662c8c1926a51a6f326ff4995528d6238ac9ac267c5387daff40608e2ddfb",
+   "size": 8210319
+  },
+  "capri/dat/arm/loss_agg/_symbols.csv": {
+   "sha256": "7c06d88830b3fae2b267ef5b331a9b8b2a475f96f7550f68d6b23614159b3de4",
+   "size": 63
+  },
+  "capri/dat/arm/loss_agg/lossAgg.parquet": {
+   "sha256": "632c693914ad2c6afcda8dbfc6c4ce3e64c836b7a6b8dcceca88466a55ffb5b9",
+   "size": 1581
+  },
+  "capri/dat/arm/loss_rates_FAO2011/_symbols.csv": {
+   "sha256": "3b84f44fd3f52707103f6b278707980f653440f8640436c22f31d08690816e34",
+   "size": 82
+  },
+  "capri/dat/arm/loss_rates_FAO2011/p_lossrates_FAO2011.parquet": {
+   "sha256": "1212d6c88e1bf8b3ae74bc37107660c6470f73d55e916f8c5c4ac7eea127e23c",
+   "size": 2723
+  },
+  "capri/dat/arm/loss_reg/_symbols.csv": {
+   "sha256": "7f46a1184264c55f440457123d94a1a6e0a249c0f0c6b8a70790af893f25427c",
+   "size": 63
+  },
+  "capri/dat/arm/loss_reg/lossReg.parquet": {
+   "sha256": "c541ea0df5f4bae7aa034c8d0395492dbfac20a59b28eec02c08815f84b34050",
+   "size": 1653
+  },
   "capri/dat/arm/nutrient_cont_usda/_symbols.csv": {
    "sha256": "c6c110bbec04350b0e3425b0ec8a901ca3006b7c64f9e16b988e90bbfbba2d06",
    "size": 79
@@ -107,6 +350,30 @@
   "capri/dat/arm/nutrient_cont_usda/p_nutrientCont.parquet": {
    "sha256": "7ad99ed6db01a7f7a26e07f2fb37dadca2b3b87b83bcda53b3df28163ec77926",
    "size": 8730
+  },
+  "capri/dat/arm/rows_to_loss_agg/_symbols.csv": {
+   "sha256": "135d6f8690f5cee6ce97b158c98b68847458a9cb1b8662e74974b53c8ed80051",
+   "size": 72
+  },
+  "capri/dat/arm/rows_to_loss_agg/rows_to_lossAgg.parquet": {
+   "sha256": "a7921d9aa30f06635817b2dc3fd15c151084bef4d4b878a6be5f51f071e0307c",
+   "size": 3262
+  },
+  "capri/dat/arm/trq_orders/_symbols.csv": {
+   "sha256": "6b1cf68b03c8792bdbb8d5cce074237e2886f56f4041b1cd5f78b8cb109a1a6e",
+   "size": 100
+  },
+  "capri/dat/arm/trq_orders/p_TRQorder.parquet": {
+   "sha256": "149a1278719e994244aca1240d2a31267b645e094b004e0cc864dd227af7adbd",
+   "size": 5950
+  },
+  "capri/dat/arm/trq_orders_2020/_symbols.csv": {
+   "sha256": "0818de7101bee1f3454d05cea420d978f783b8c84233eae48af097ad7df0724e",
+   "size": 75
+  },
+  "capri/dat/arm/trq_orders_2020/p_TRQorder.parquet": {
+   "sha256": "27851926d59d68989e9f2556f90397a8da32c0f61d9cd072b5596f9d66552f13",
+   "size": 7233
   },
   "capri/dat/baseline/AGLINK2019dgagri_oridata/_symbols.csv": {
    "sha256": "f30edb13af822449a9ce0eab55e7daec139452ef25afc7a19d4455e48a767830",
@@ -136,6 +403,98 @@
    "sha256": "6a38d9bd58477f2e77cce888cbefc740276e6c726f00e6b4fdc5e2eaa3f2a19e",
    "size": 36528278
   },
+  "capri/dat/baseline/Aglink2009oct/DATAOUT.parquet": {
+   "sha256": "02cdefcffd3fb77982bfbc5e438dc8c34791173758c9bfd97a1cb6b6477031b8",
+   "size": 4314280
+  },
+  "capri/dat/baseline/Aglink2009oct/_symbols.csv": {
+   "sha256": "55a6b120e49e25854a7589d5b781300c4f8ca8f4740c732f4aa4910744b776c3",
+   "size": 75
+  },
+  "capri/dat/baseline/BudgetCalculations/_symbols.csv": {
+   "sha256": "3652f189466b8363cce2ce8360c34d75028378e1d7c7d384fafa89e2c19bd2bb",
+   "size": 438
+  },
+  "capri/dat/baseline/BudgetCalculations/check.parquet": {
+   "sha256": "f0999967966bc18f9e83c0e42f7c67134f57f3987046a827052d06888ee76f05",
+   "size": 3852
+  },
+  "capri/dat/baseline/BudgetCalculations/compare.parquet": {
+   "sha256": "afd05aafab5a50b4a2c9556f824041a8449fd2f2ac80f0244d6f549c549a0207",
+   "size": 6093
+  },
+  "capri/dat/baseline/BudgetCalculations/country_group.parquet": {
+   "sha256": "0e9b1993c0070ba3ccff5d49d56a144069cfe694d4c8fdb84b0c439595aa4656",
+   "size": 176582
+  },
+  "capri/dat/baseline/BudgetCalculations/fadn.parquet": {
+   "sha256": "60affda1bf58b865a2a28228a01f2296aa92c97f26d3a21c0edbb21233c99693",
+   "size": 90909
+  },
+  "capri/dat/baseline/BudgetCalculations/fss.parquet": {
+   "sha256": "8e36d0b587d1b3f33526be8e778b25ca6f2ba6dfd750823e0e94c5449fe11363",
+   "size": 72856
+  },
+  "capri/dat/baseline/BudgetCalculations/guarantee_corrected.parquet": {
+   "sha256": "7acbe96030e05fb3e117388f7f199f8e7d80b409438de67b000b3c1cb35521ba",
+   "size": 2525569
+  },
+  "capri/dat/baseline/BudgetCalculations/guarantee_country.parquet": {
+   "sha256": "5b4fe5c63ccceab0bfa64a9061708209f28ba9a55058a4bf5549df88c8c742d6",
+   "size": 610177
+  },
+  "capri/dat/baseline/BudgetCalculations/guarantee_group.parquet": {
+   "sha256": "a0bf5c537c603200134d8990fadb07917a8b090cdbd4ef08ed0eebe80d48fb12",
+   "size": 602027
+  },
+  "capri/dat/baseline/BudgetCalculations/guarantee_sum.parquet": {
+   "sha256": "d4a56dc7008c2b5b53def4258fbbb3df5dfba0bbe4890a2520aa5c5ac427eb37",
+   "size": 3244
+  },
+  "capri/dat/baseline/BudgetCalculations/guarantee_total.parquet": {
+   "sha256": "ae3d382ce2f3c076d1ab6ca8df219c0231ed89208307da40500e804f4070cd67",
+   "size": 6521
+  },
+  "capri/dat/baseline/BudgetCalculations/modulation.parquet": {
+   "sha256": "5cbcfdeb3212283fc79676c599a320a2894bb2f320b792e9fd32180fc39a69f0",
+   "size": 10562
+  },
+  "capri/dat/baseline/BudgetCalculations/total_modulation.parquet": {
+   "sha256": "76f93295d66ed61231a84a70c75e8aa6db72cfa703d18d51a99c0e5bbe94cb5a",
+   "size": 3810
+  },
+  "capri/dat/baseline/DG_AGRI_STOCKS_I07/DG_NEW.parquet": {
+   "sha256": "0fdd44ce7fea832346ab9158e6caeef433ceded7a4bcdc7c32819fd6cb463a95",
+   "size": 5541
+  },
+  "capri/dat/baseline/DG_AGRI_STOCKS_I07/_symbols.csv": {
+   "sha256": "1fe9ed96c9b7e8bfac45efdbe26b23a7ceff2751bb1f38169b4a63c92c078de3",
+   "size": 70
+  },
+  "capri/dat/baseline/EDIM_for_CAPRI/_symbols.csv": {
+   "sha256": "ebb369a9cf74a2ef8f0624c60582019b388637745ded71e7b7a2318ef9cb3ec9",
+   "size": 79
+  },
+  "capri/dat/baseline/EDIM_for_CAPRI/p_EDIMforCAPRI.parquet": {
+   "sha256": "1ca08a85197e867916790d5f49af7948944fb4840e8258e9ee6a054b1465996b",
+   "size": 22653
+  },
+  "capri/dat/baseline/EUOutlookTo2025Out/_symbols.csv": {
+   "sha256": "e0c43c3134dc66c818f0dbc0bff2168c3d60230e5b1aff2bda2468353aea2192",
+   "size": 125
+  },
+  "capri/dat/baseline/EUOutlookTo2025Out/p_res.parquet": {
+   "sha256": "453c5dbc1e12346cc0b3eed8de79e7b9718db2c1f8f3e2864458bdbcfc9a5dc9",
+   "size": 14664453
+  },
+  "capri/dat/baseline/EUcoFinPerc/_symbols.csv": {
+   "sha256": "df0393c8fd7955c49914a97758c7ea16faa71c81b49f7d0d3deafe78db1ac407",
+   "size": 70
+  },
+  "capri/dat/baseline/EUcoFinPerc/inlees2.parquet": {
+   "sha256": "16a921eb4a1d316ce7d18667ad6c4ed0b849301175a7852f9773a8982b016cc4",
+   "size": 2727
+  },
   "capri/dat/baseline/ae_lfa_fes/_symbols.csv": {
    "sha256": "eeaf673006deacc6d04a056f8d35c78177f30389a8d4b3cdcf48cb6364e20123",
    "size": 69
@@ -143,6 +502,214 @@
   "capri/dat/baseline/ae_lfa_fes/p_fes.parquet": {
    "sha256": "87c5b13f58bc1834c2fa58a2f8b8982d95b47566e3d87c84ed072a7019b3f9bc",
    "size": 10050
+  },
+  "capri/dat/baseline/ageline/_symbols.csv": {
+   "sha256": "08b61f455b97368bf29916842590534307d2fd4b6bdd9de2621916a4fc1b5d1b",
+   "size": 73
+  },
+  "capri/dat/baseline/ageline/ageline.parquet": {
+   "sha256": "25220b7e2da1ad34b31cbe397e3c6a3a069cba1fbc544124b177ef56d190cfdd",
+   "size": 195736
+  },
+  "capri/dat/baseline/aglink2010_oriData/_symbols.csv": {
+   "sha256": "c1f3d75baa29b97abe862c8aff31c27f57b459f399580de00398f8c92b34faf1",
+   "size": 205
+  },
+  "capri/dat/baseline/aglink2010_oriData/aglinkCols.parquet": {
+   "sha256": "44819ffba712914023439dc515872ef79b8c2401d32f951917f459f58d04345f",
+   "size": 7982
+  },
+  "capri/dat/baseline/aglink2010_oriData/aglinkRegions.parquet": {
+   "sha256": "f9f80032f4b85d85033146452242cdaf3ca7c0cb36f7beb25463c2ecdea5cd4b",
+   "size": 3175
+  },
+  "capri/dat/baseline/aglink2010_oriData/aglinkRows.parquet": {
+   "sha256": "db1cbf4c5133376282d2ff986b65b756f7e494dea886cdbed0f1a043bcc2867a",
+   "size": 3375
+  },
+  "capri/dat/baseline/aglink2010_oriData/aglinkTuple.parquet": {
+   "sha256": "14d7e2674f76c734ce06e89670cb0ead881ce934902a4d3bd69736bbe36e6504",
+   "size": 38339
+  },
+  "capri/dat/baseline/aglink2010_oriData/aglinkYears.parquet": {
+   "sha256": "c9b0515996c653ac2ba9813f6b9ee78b20cecc4a31df3729f315e6f52c7ac0ef",
+   "size": 1639
+  },
+  "capri/dat/baseline/aglink2010_oriData/p_aglinkOri.parquet": {
+   "sha256": "91f126706953212d072f70b2096f86494a7e2d4feed183eb36e56638370ac019",
+   "size": 5665845
+  },
+  "capri/dat/baseline/aglink2011OECD_oriData/_symbols.csv": {
+   "sha256": "c8040e51ec659da8358562edfce8ab6b2e89f55b20855ac96014e30405a9e048",
+   "size": 204
+  },
+  "capri/dat/baseline/aglink2011OECD_oriData/aglinkCols.parquet": {
+   "sha256": "461c5c3b2aacc21fef79b355ddcad7a59c5f3384690b30c85fc1cb37b223d633",
+   "size": 4607
+  },
+  "capri/dat/baseline/aglink2011OECD_oriData/aglinkRegions.parquet": {
+   "sha256": "d66784f5b8990ce8cdc29e4ca508b52ffcc07d4480a9b160ff488ea45082af2a",
+   "size": 1774
+  },
+  "capri/dat/baseline/aglink2011OECD_oriData/aglinkRows.parquet": {
+   "sha256": "1dc27ddb3e35d6ca41620bd6553428e29067f8178a5aecbf1baec74df7e15d63",
+   "size": 1957
+  },
+  "capri/dat/baseline/aglink2011OECD_oriData/aglinkTuple.parquet": {
+   "sha256": "9fa2c7895fde90ce8abb8ec7916aa43185657cb9472fa95de46bc601757e9dde",
+   "size": 22320
+  },
+  "capri/dat/baseline/aglink2011OECD_oriData/aglinkYears.parquet": {
+   "sha256": "cad620a1a33da8aa9ae60e08bb9c1c37d7d24da27d554d339f4c2af340d1717c",
+   "size": 1656
+  },
+  "capri/dat/baseline/aglink2011OECD_oriData/p_aglinkOri.parquet": {
+   "sha256": "5538d236bb4197f0eab7cb3a57da4870e77872d8ed7adc185607264118ef0878",
+   "size": 5233391
+  },
+  "capri/dat/baseline/aglink2012OECD_oriData/_symbols.csv": {
+   "sha256": "2e0789f1430346ada5c858754ff62961bae6b323431ac3548060f260a2fc8066",
+   "size": 79
+  },
+  "capri/dat/baseline/aglink2012OECD_oriData/p_aglinkOri.parquet": {
+   "sha256": "17cdc8658f85351b480512fad5bd25d41a39414706b98df24afd2743fbbc87ee",
+   "size": 8041024
+  },
+  "capri/dat/baseline/aglink2012dgAgri_oriData/_symbols.csv": {
+   "sha256": "da557e04d9c51b71d35f7de143afc2ceb44bdc1fa308d9731605ede200d29dda",
+   "size": 204
+  },
+  "capri/dat/baseline/aglink2012dgAgri_oriData/aglinkCols.parquet": {
+   "sha256": "3a755b6dc70252c0b944c560fb1023c29f3843ffdb481ad9c281499cb994d809",
+   "size": 4926
+  },
+  "capri/dat/baseline/aglink2012dgAgri_oriData/aglinkRegions.parquet": {
+   "sha256": "ea8572c0bae97b7cfad79be3ddf991ae76db0432971e0de49320adfaa8c9acda",
+   "size": 1946
+  },
+  "capri/dat/baseline/aglink2012dgAgri_oriData/aglinkRows.parquet": {
+   "sha256": "cb80437182bc3bfc3dd64c4230f729aba6c4fc3e4c8c6d261a0045d857d83e9c",
+   "size": 1974
+  },
+  "capri/dat/baseline/aglink2012dgAgri_oriData/aglinkTuple.parquet": {
+   "sha256": "88ad20383b069bcc044eb4a5f4b7acd95bb85f51d74598b52d80d73c745b2e44",
+   "size": 29528
+  },
+  "capri/dat/baseline/aglink2012dgAgri_oriData/aglinkYears.parquet": {
+   "sha256": "ea226b84b05b77795e3307886b2b5c8fb4b22753110aaaac9cabccdd0423f367",
+   "size": 1594
+  },
+  "capri/dat/baseline/aglink2012dgAgri_oriData/p_aglinkOri.parquet": {
+   "sha256": "ea6dead1f11daa1ef6802b3b62a7b29a4015455de4fe44bb96f8e49849ddd2a4",
+   "size": 4626476
+  },
+  "capri/dat/baseline/aglink2013dgAgri_oriData/_symbols.csv": {
+   "sha256": "18164bd90673478260c511e4fe3ec95d2afb4908ba6647cd31cb73680cd096e2",
+   "size": 205
+  },
+  "capri/dat/baseline/aglink2013dgAgri_oriData/aglinkCols.parquet": {
+   "sha256": "d6fc28c06530011ba9853a8dc64be8a2dda3197b6bc9e153bd979af44e6d677b",
+   "size": 4810
+  },
+  "capri/dat/baseline/aglink2013dgAgri_oriData/aglinkRegions.parquet": {
+   "sha256": "e9ee56402da7e23e14e83b9ef6164c7b565ef49193896bd22f8c051d67d4192f",
+   "size": 1940
+  },
+  "capri/dat/baseline/aglink2013dgAgri_oriData/aglinkRows.parquet": {
+   "sha256": "506beeef14c17f23a39a496fc1d1405120f71f705aaea38960ee46782b5a30f7",
+   "size": 1972
+  },
+  "capri/dat/baseline/aglink2013dgAgri_oriData/aglinkTuple.parquet": {
+   "sha256": "82862edbb5b48e32e51262b83120219c29071991fde45811b6dd271562ae0284",
+   "size": 33711
+  },
+  "capri/dat/baseline/aglink2013dgAgri_oriData/aglinkYears.parquet": {
+   "sha256": "36c0f42dc4f6e06a66f453dd97ab46d54499dfa1e8f459d841f32d84985a586c",
+   "size": 1597
+  },
+  "capri/dat/baseline/aglink2013dgAgri_oriData/p_aglinkOri.parquet": {
+   "sha256": "84da8dddb0c2474deffba94d1897d2112f583ece264d41cebd776e9571a56688",
+   "size": 5164223
+  },
+  "capri/dat/baseline/aglink2014dgAgri_oriData/_symbols.csv": {
+   "sha256": "9ed7c6ea9eeb404619ba3019cee9783f6154f00ab1f4932993362a52869ac570",
+   "size": 125
+  },
+  "capri/dat/baseline/aglink2014dgAgri_oriData/p_res.parquet": {
+   "sha256": "6bbceedd0adf2722dafbfacfb5a445450424d3af193e157b2c261d8b3cfcede4",
+   "size": 12743031
+  },
+  "capri/dat/baseline/aglink2015OECD_oriData/_symbols.csv": {
+   "sha256": "ce55e5b379300334a22784a9b52f6c122207953b5b917a78119856985cba3116",
+   "size": 125
+  },
+  "capri/dat/baseline/aglink2015OECD_oriData/p_res.parquet": {
+   "sha256": "0a16badf52fcf689b9fc1d3a4deaa64e9477121f9307dfac0b1b846de18515b0",
+   "size": 15408426
+  },
+  "capri/dat/baseline/aglink2016OECD_oriData/_symbols.csv": {
+   "sha256": "f490b571c711e44d7d794e59488abe4705423a04ed9d732cf1e6bd12f4a96c6c",
+   "size": 73
+  },
+  "capri/dat/baseline/aglink2016OECD_oriData/p_res.parquet": {
+   "sha256": "d0034ec30e533b7b9ad237d3f6710d2c1be04389e2701fef68e839b30a5e25e4",
+   "size": 11917982
+  },
+  "capri/dat/baseline/aglink2016dgAgri_EUdata/_symbols.csv": {
+   "sha256": "5dfbbc6615bd56724fc0e9840e001366535363cfc69e2e4c0d48cbebae223027",
+   "size": 125
+  },
+  "capri/dat/baseline/aglink2016dgAgri_EUdata/p_res.parquet": {
+   "sha256": "029efed2120151cd9573e1ca2f95fe099e4a87577ef13f57dd3f44c31f2a91c5",
+   "size": 16058389
+  },
+  "capri/dat/baseline/aglink2017OECD_oriData/_symbols.csv": {
+   "sha256": "a96432cfd904e19da4446564f0f448aa884e36f4425b1505894f780f8ffdf1ce",
+   "size": 250
+  },
+  "capri/dat/baseline/aglink2017OECD_oriData/p_dbRes.parquet": {
+   "sha256": "225573343f5d49fcef1a0c98779aff3ca55031bf0badc707cb7cb37892f1960c",
+   "size": 3871014
+  },
+  "capri/dat/baseline/aglink2017OECD_oriData/p_dbvar.parquet": {
+   "sha256": "63708608cb05a5e1531b085ffdfeafa7240649ff737f7585fca29ba3b4c8a8c4",
+   "size": 14064280
+  },
+  "capri/dat/baseline/aglink2017OECD_oriData/p_elas.parquet": {
+   "sha256": "233a0e58f4490a945024eeb1979bfd6b54fadc734e8fdf40b80d3bd895952031",
+   "size": 191925
+  },
+  "capri/dat/baseline/aglink2017OECD_oriData/p_para.parquet": {
+   "sha256": "45b96f2b9d751281cd3d07ed6dbc1137e9ebd1c09f77e04023634397fb827cbc",
+   "size": 171286
+  },
+  "capri/dat/baseline/aglink2017dgAgri_oriData/_symbols.csv": {
+   "sha256": "02eb5c3e4acbb88de02f15c3739fbf137a839c87590456a8c7d480862f127dd2",
+   "size": 248
+  },
+  "capri/dat/baseline/aglink2017dgAgri_oriData/aglinkCols.parquet": {
+   "sha256": "09199f9f8dc65b4efd1f8ab6d415b83e8b59090b974a66e95b93206d4ae4fffb",
+   "size": 4532
+  },
+  "capri/dat/baseline/aglink2017dgAgri_oriData/aglinkRegions.parquet": {
+   "sha256": "83cc271ff9025632de23adeed4ce4f63f66c3ddf6e653497581ee40e4b9144c2",
+   "size": 1932
+  },
+  "capri/dat/baseline/aglink2017dgAgri_oriData/aglinkRows.parquet": {
+   "sha256": "7a1e72c646130ba562dcc337fd67a53b60fd96fc5c33982f38a76bc19540723c",
+   "size": 2030
+  },
+  "capri/dat/baseline/aglink2017dgAgri_oriData/aglinkTuple.parquet": {
+   "sha256": "f5e724bbba3127f7864690a2a059081ac5bc7c5719b272529548df54fea78eb4",
+   "size": 48510
+  },
+  "capri/dat/baseline/aglink2017dgAgri_oriData/aglinkYears.parquet": {
+   "sha256": "be991505e463874d23420122fe3de4acf5628df0a8e08b4a91bd14c72e20a988",
+   "size": 1755
+  },
+  "capri/dat/baseline/aglink2017dgAgri_oriData/p_aglinkOri.parquet": {
+   "sha256": "7499c2e9f527303b2b9e8704127ecb943c1711d776f4d0e8d8bf2da869af267d",
+   "size": 16724288
   },
   "capri/dat/baseline/aglink2019OECD_oriData/_symbols.csv": {
    "sha256": "a438a3f4e4f2ea6013e2b898184c3db462ccc5ed0974ef88e9ef37c280cb21e3",
@@ -159,6 +726,378 @@
   "capri/dat/baseline/aglink2019OECD_oriData/p_elas.parquet": {
    "sha256": "8ea24def29ad8e0c369865a3911f7ebe926797d9335ac339fb8cd8b346d3bcd9",
    "size": 85026
+  },
+  "capri/dat/baseline/aglink2020OECD_oriData/CCC.parquet": {
+   "sha256": "6bee19fc6b7a7f9bceacf8ee323affa1f9209fcb6f2426a21219b227fcc5613d",
+   "size": 5304
+  },
+  "capri/dat/baseline/aglink2020OECD_oriData/MMM.parquet": {
+   "sha256": "c2584c1b455f0d9c40640dd50cde620a88359a3b6d94a81d7178aac94c48ef92",
+   "size": 19261
+  },
+  "capri/dat/baseline/aglink2020OECD_oriData/PPP.parquet": {
+   "sha256": "a93e05204d32998efa7d63497c191acb325b6405b4d9b44ebbdd3b511eb6f209",
+   "size": 3933
+  },
+  "capri/dat/baseline/aglink2020OECD_oriData/_symbols.csv": {
+   "sha256": "241ae6ddf89b081c6c0d0219c72ac6b1b3b32eabc502f4661e68f120624f6329",
+   "size": 187
+  },
+  "capri/dat/baseline/aglink2020OECD_oriData/p_dbvar.parquet": {
+   "sha256": "cb1c5f9d382d4f1d4fe58f51b4af4380a1364b72c98bfc4434340d068c486750",
+   "size": 9875588
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/_symbols.csv": {
+   "sha256": "6d83edb6d00ca8bbc2cffc32c2aec06a5b6bcb1dbd5e7dce6bc2473608143d94",
+   "size": 1517
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/c.parquet": {
+   "sha256": "594df3bd249130599483f1a9d4a48b665a6f90a86913d837a83f5f56683ed40a",
+   "size": 2623
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/c_eq.parquet": {
+   "sha256": "b769e03e97273dd5d4d0357ba0b532ada205b655e58db2e4aab0ec1f0c9cbd9a",
+   "size": 1784
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/dropEquation.parquet": {
+   "sha256": "6d600efacc7d2386715ad938d9ef56d07d01953d271ea449c6b25eab8eddedd3",
+   "size": 45761
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/elasExists.parquet": {
+   "sha256": "d67b5a8c234a334437ec955a6c3de070dbb7d1df05c962bf864cbb2a2523f880",
+   "size": 30021
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/eq.parquet": {
+   "sha256": "3c7ef1fa8f3a1a0ba435fcac1f68b614e0b470894b5e0eab8e1d68b41033b66b",
+   "size": 10807
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/eqtype.parquet": {
+   "sha256": "4e8569971b42d19123742d2efa92f9771676e35a8df3486b3794e8b413582574",
+   "size": 11369
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/equationMap.parquet": {
+   "sha256": "09379e4639184e7c0167bcb96b79da1edefbbc142f48e6577936524dcb61b461",
+   "size": 54633
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/equationMap1.parquet": {
+   "sha256": "872dc7b11fa5dc563f7bfc4f0bf6d222c820cf3c21be856dc3daa16d61dfe9f1",
+   "size": 54635
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/equationMapEditor.parquet": {
+   "sha256": "ebe5504552877e133459aab26263cadfd90c30faaa3fe273b69d76fb10a852a4",
+   "size": 54632
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/equationMap_all.parquet": {
+   "sha256": "2438943292e7a54e807208f037b39ce36b4a124a61b74f71bd4483b1bd8f1af1",
+   "size": 54724
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/f_eq.parquet": {
+   "sha256": "445e19b8f6bd60aff3a9690132a8809fa9d1daf7cc8d94659971865a60aa35c3",
+   "size": 1672
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/loggedLHS.parquet": {
+   "sha256": "2194aa19eaeec8b3b56fe482d700c5d3c5860d61d8d9957a0562926d9480659a",
+   "size": 4722
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/m.parquet": {
+   "sha256": "0fb01739a522e08e690a253fcfdc935e1c45e83d1ba67e52636cc9f4d5715bb6",
+   "size": 8730
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/m_eq.parquet": {
+   "sha256": "b2200d5303d4281aec725186820403687cbc71ac9c9058ac5dae830848b684f2",
+   "size": 5030
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/modVar.parquet": {
+   "sha256": "d0db5e29daa43d4462145986c84d5319f7e2ec24d20aa5462c421ccfa1525ba9",
+   "size": 35276
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/p.parquet": {
+   "sha256": "ac491cf364bee73529054448943a2dab16ca69a2cc3840711ae696c3b191bd8a",
+   "size": 2712
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/p_dbres.parquet": {
+   "sha256": "b05502ea6c45f68d48951d9f6a6d8d972e992f8e37c990892a01d72c61cc7233",
+   "size": 2246948
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/p_dbvar.parquet": {
+   "sha256": "95784fb8defb030a5789e2b2f559d03fd37debab00a47d1691c69b82719d7632",
+   "size": 9844448
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/p_elas.parquet": {
+   "sha256": "76d3df1885fc8d8f19e8cf55f7f7bb779c2823c598718958752de4a7a06e7694",
+   "size": 141287
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/p_eq.parquet": {
+   "sha256": "a1a99f7eeac7be8a0657cf1f401c983e2d770bd1112284d259719a3099c514cf",
+   "size": 2094
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/p_para.parquet": {
+   "sha256": "6b5ef2e38b9557c018c73784fbb2e358d1a8da79b1fc1c62b599a0e4b616da70",
+   "size": 99021
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/p_scaleFactors.parquet": {
+   "sha256": "0a36a6b32b339b20668f53b1f9159b0ebbfcedcc5052f26f7ee55863a901fb0e",
+   "size": 2643631
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/paraExists.parquet": {
+   "sha256": "aeaa5f278bbf56dd105935244f182bb6f775019d8b85604feebacfe53ed3315e",
+   "size": 12431
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/rfactor.parquet": {
+   "sha256": "4709830fb1cf8d5477577045c7dccbdf3c393fab63150c59f1e504172ace1a13",
+   "size": 4993
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/s_META.parquet": {
+   "sha256": "288e7fe0cbe197500bcd49f960f746a8d21322e1018d10b694002abb0d19a89f",
+   "size": 2995
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/var_to_side.parquet": {
+   "sha256": "49c32dd9d36856d723c7cf855926a4ac2efe4a9b4ebf3edcac2844e93ff36c5a",
+   "size": 1371
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData/variableType.parquet": {
+   "sha256": "93e85bb3c351d7279c32c1daae456c88946a5a7229c77812e95c7450faeedaec",
+   "size": 140340
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/CCC.parquet": {
+   "sha256": "978923e97c1ee97780919077cebc64325bf87b2138c48c616df9ab68b5405908",
+   "size": 5496
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/EquationMapEditor.parquet": {
+   "sha256": "72d8a94c27e78d4705862398c84177f1b993574df5b5abfb150c5f6f274337d2",
+   "size": 1365
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/MMM.parquet": {
+   "sha256": "1976e3c6b81aa49a31b5dbe4708fa679b541884aabe2fd37f4e7cc0d8e0dc2f7",
+   "size": 21805
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/PPP.parquet": {
+   "sha256": "985c27f9bab0c831c98d422e2dba885f6e022c021c5168cbd0262d2a6afaae4c",
+   "size": 4203
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/_symbols.csv": {
+   "sha256": "031ffb0fe9454db0591ef572208f884b59ba4f3e6251ff46d8a0808165b5e420",
+   "size": 1560
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/c.parquet": {
+   "sha256": "ede25f3200ebe65f3a2e9dc0c1856c8e550a9bf896c96dee3ccd07605a8385cb",
+   "size": 2655
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/c_eq.parquet": {
+   "sha256": "4d3788fa46531c0023471c7cc18c7bbdc72f6c3eb9b00953958011f4643e99f3",
+   "size": 1787
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/dropEquation.parquet": {
+   "sha256": "2736ee94a6328e0f65796d70e74f03378a717e8cf5d2e3b0897c1b8931becfd1",
+   "size": 41953
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/elasExists.parquet": {
+   "sha256": "80219ec6d8b088aa59d71e29d54ec1b896b63b99556bb472e58c23ebc88d0398",
+   "size": 27183
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/eq.parquet": {
+   "sha256": "5a662435309c444e0708ff8ff0fb081dbcedbcd65fda54cef75c882471bc6095",
+   "size": 11316
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/eqtype.parquet": {
+   "sha256": "e2ce0211892cd078f74569fc6a2d5cce1b64b6f0d65d70a490c8f0bb56c90109",
+   "size": 11866
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/equationMap.parquet": {
+   "sha256": "d87d473e899c11b9e999766d8a215fd8bb01190363bed0490505b131f4c2bc2a",
+   "size": 70821
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/equationMap1.parquet": {
+   "sha256": "d2cba9fcd30440c1147872758d33f5854cfaaba16f5c9dbe0c5f56a7ca37e10c",
+   "size": 70839
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/equationMap_all.parquet": {
+   "sha256": "540a64d4569f4ce2faf4b4a922a2137c95bc5e8d7adebcb63888d8bc0bb61d82",
+   "size": 70912
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/f_eq.parquet": {
+   "sha256": "872f6eb57a9342fe1c5a355680c3a5d0486be12f7ec9975c10fd78e48fe3ee2f",
+   "size": 1701
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/loggedLHS.parquet": {
+   "sha256": "88b118008077a9c7cda379d71482c572408377d9ce9fb54919249d7e86f543dc",
+   "size": 4934
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/m.parquet": {
+   "sha256": "86d7d0066f2e172357467a41f7a1e5098b0e0ac8b932ff15d29cdf7078cb72af",
+   "size": 9270
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/m_eq.parquet": {
+   "sha256": "8848efca3ab197ebae5febc18fa5eac4e263e39385237cfbb60bf69e7a578273",
+   "size": 4607
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/modVar.parquet": {
+   "sha256": "bdb0ab7201f0887d432d10eac89e388ecc91c40e3b499b26f55b807b4175a4a1",
+   "size": 45114
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/p.parquet": {
+   "sha256": "05f83ef33e55f03ae11d042f4ef12d5b09cd8b5eec7a612733ed1c89abe04a5c",
+   "size": 2316
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/p_dbres.parquet": {
+   "sha256": "68ea58c97f4cb790958daf4f27703ea2ce3ebfd0074d38026f91fb91265e49c0",
+   "size": 1882265
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/p_dbvar.parquet": {
+   "sha256": "1d54348328c20b7c8a244859333f59e8b9c6f17b5cbc5e6761d01f41757390fd",
+   "size": 17254634
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/p_elas.parquet": {
+   "sha256": "04b28d78cf9712f253cb551423af5efadbf28d2e5c32c22f02d074ea263f7c8e",
+   "size": 138475
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/p_eq.parquet": {
+   "sha256": "cbb2639b08940ca8eda61e72e2611d35fa6076e0850f33cc4883511eb3be38e0",
+   "size": 2129
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/p_para.parquet": {
+   "sha256": "55be08508be4ba32e615adf382e24771c9e346ec3e2f81ff2fe808b05aa4d0d3",
+   "size": 99024
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/p_scaleFactors.parquet": {
+   "sha256": "ed2d9e6ad3d94d68950a6a129d0ca242320104b5e70cc0e6ff225e290268a569",
+   "size": 6431680
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/paraExists.parquet": {
+   "sha256": "8c7084f6a7b445aa6e2c449836d0481762987cc432ccec5168f6f486fd05772b",
+   "size": 13250
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/rfactor.parquet": {
+   "sha256": "75bd703b70ecc32e3cd474d2f6b68de82405f8f4256ecd861f88f99a2b259021",
+   "size": 5104
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/var_to_side.parquet": {
+   "sha256": "60e6dc9bd71536d7084c17b29dfd179c1f3e4555b586135aea1bc1e4d323b673",
+   "size": 1369
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData/variableType.parquet": {
+   "sha256": "aef95fb33af4d3834eb0f62022e3b6b306e53ff935b0b4befa12aea19a0aa096",
+   "size": 156313
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/CCC.parquet": {
+   "sha256": "f079126cf978686714421fca47a10b0a19f7e2648a33fd4b7e99d3e6590dda6e",
+   "size": 5536
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/EquationMapEditor.parquet": {
+   "sha256": "5f4c6c91c95169541a0e1106e9fcdcf40806da201af25f5aa6c2d96190fc6c58",
+   "size": 1369
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/MMM.parquet": {
+   "sha256": "0df5b4691155e9b745ab5f5d129c2503d903ef125309daf3a749aa0eb261efd7",
+   "size": 22277
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/PPP.parquet": {
+   "sha256": "6e6db86e6ad42e91e30e1534ccb43b61ec9537a87c62a8a5cd09f7e3942c2ad8",
+   "size": 4676
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/_symbols.csv": {
+   "sha256": "e0c39f04d7db8d39b5868eaba0eddefbab8d0f29d095d49c37f9da5ac39111b2",
+   "size": 1560
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/c.parquet": {
+   "sha256": "6e164d2223e6b6a506e2743e7c367b53249f574f8c32a4abe1f674e318509bf8",
+   "size": 2673
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/c_eq.parquet": {
+   "sha256": "681e4cfeb57bdefae4daac5a5bda9c4aef800aba85e350b21e94925b44dca95f",
+   "size": 1786
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/dropEquation.parquet": {
+   "sha256": "43835a4bd80ee690d216cda83f6c9ca3718d0084661f7b54604885af468c3ce4",
+   "size": 43633
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/elasExists.parquet": {
+   "sha256": "dd8c8fc1f5df3558485a90eae357baf09fbfa7aea3b06b5958f114dcc1cacdeb",
+   "size": 27237
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/eq.parquet": {
+   "sha256": "4a222f8262d266bb9ce852204f815490c1119db826883f7adbdd7aa78cbc8a7b",
+   "size": 11320
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/eqtype.parquet": {
+   "sha256": "6307194aa4a400666df686d3b0a1a707eb9410e540d133aa99b520742dbe2f39",
+   "size": 11870
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/equationMap.parquet": {
+   "sha256": "25c27b28133770b89a37572f7192c3599ace9f512a65a282f6aacbc59c002207",
+   "size": 70480
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/equationMap1.parquet": {
+   "sha256": "cdba683886413c13bd0f3eceee1b826bc8acde607f9175c2bb7a9222fb8a7e57",
+   "size": 70498
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/equationMap_all.parquet": {
+   "sha256": "fc728aff3675271418866800cef3bfa9f87387875a108891e4653300799a7239",
+   "size": 70571
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/f_eq.parquet": {
+   "sha256": "937485cd47684af5623bb5b6f5fb10842beaddad17431752b646cd3da7d1ef75",
+   "size": 1717
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/loggedLHS.parquet": {
+   "sha256": "3d0eb28f1f91d77ca1d9300c509c333b090a113d852f976b39e6eb48831af5a8",
+   "size": 4946
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/m.parquet": {
+   "sha256": "a58640d8182a36eb44e97596d86f04a0087c334cf42879d5b1fc0fe6a431ddbd",
+   "size": 9719
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/m_eq.parquet": {
+   "sha256": "5c5091bd715dd5c22d5440d1827dfdf77a8ea93efaa42875b81b6b3dd94b9924",
+   "size": 4603
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/modVar.parquet": {
+   "sha256": "b392eba25eeff18b46886405aa686d1878f5be42bc8cd8e93bedf36b19b2b1a6",
+   "size": 41142
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/p.parquet": {
+   "sha256": "4135a86db4506f39ea75ffe864dd99b485a5ee4d8e4558d1c4016e3e7080cb74",
+   "size": 2784
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/p_dbres.parquet": {
+   "sha256": "39a3e00843d6c4f49827a5818c05412e740d71801feca061acdece7998702004",
+   "size": 2749994
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/p_dbvar.parquet": {
+   "sha256": "bd63e0c5df6f1ea046f5df307175be942382d263d6d581146656706a803a0d4b",
+   "size": 17333355
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/p_elas.parquet": {
+   "sha256": "07db71287f551671da7bfd23cf76a4c026171bdfe6e808061301cbcf11db4bf9",
+   "size": 140608
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/p_eq.parquet": {
+   "sha256": "d48bdf248bcb236040359b11322386d9a91bf3771fc5b69adc3f7a7a0975c6a9",
+   "size": 2133
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/p_para.parquet": {
+   "sha256": "4698741800d1e938caa6664b4c5e7349365080eb29ea85e46e0d4ef818f582c1",
+   "size": 99236
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/p_scaleFactors.parquet": {
+   "sha256": "fb58bad7dc84b48567cc4ef6e5a9427607486bd7862cce7e9bc48a99c093a5d5",
+   "size": 6098808
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/paraExists.parquet": {
+   "sha256": "94a80a7d305d729e3950ab8439a5b984306c455032739e1c34fd62a9cc7002cf",
+   "size": 13179
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/rfactor.parquet": {
+   "sha256": "87490f6f9aa1f0ff1a0c1ac73d648aab7b26c775ed702cc49eab76077d693829",
+   "size": 5120
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/var_to_side.parquet": {
+   "sha256": "4d2ad6f0a445001cc9be37d51398cb5b785b202005e3ab8027e04df44a02b77b",
+   "size": 1385
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata/variableType.parquet": {
+   "sha256": "f0a8dcd40cb7bbb05db2fd96f242f1b09863cfb0b6a6854b3d4742e2a2f35f0c",
+   "size": 163041
   },
   "capri/dat/baseline/aglink2023dgAgri_oriEUdata/CCC.parquet": {
    "sha256": "457f4b66f2218666d3ff7cc339ca89211f73fd5d6b603a1c55f3f25f0959a273",
@@ -280,6 +1219,126 @@
    "sha256": "0e582358f264a86fff1df4ab0be3cce2fe72f46007f7daa046156e9a62b7d85a",
    "size": 196325
   },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/CCC.parquet": {
+   "sha256": "29c82f6b6dc3d8c9b673a2381db96e65e9ffdb25e81c4bf95e444511cbd7672f",
+   "size": 5538
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/EquationMapEditor.parquet": {
+   "sha256": "dc1883c697b618c5f2b33425e9a91da162fc97e29c92a09abeea380babb7108b",
+   "size": 1369
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/MMM.parquet": {
+   "sha256": "8fd8a3472b62654044535843e1a996add3ea6f833edcf1661abbbd4c1614c126",
+   "size": 24774
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/PPP.parquet": {
+   "sha256": "5b0e4f4bb22306cf3277833958fd42c9120a46107a04bfd6af2a0d678bf6a9ee",
+   "size": 4750
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/_symbols.csv": {
+   "sha256": "559eab139081f854ebcd82aae1286ca1cf15c08d1cee7ef03259d92d508e7141",
+   "size": 1561
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/c.parquet": {
+   "sha256": "302c44479bb348fd7900e759b6c8ed02770a33fee20c551ea960f149fa452ce5",
+   "size": 2678
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/c_eq.parquet": {
+   "sha256": "8def5b74c6c56df9ea6413ccade59c5c63b4b8fa3860eab11c771fad1e67e416",
+   "size": 1778
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/dropEquation.parquet": {
+   "sha256": "0e196b383b4fcf712fd1dd96a22b65f7a849ca548a3e27dbb514d2ea8d2d79ba",
+   "size": 54962
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/elasExists.parquet": {
+   "sha256": "a28118173fdfda774ae3654d078c70dc4588d1e5ead06d32f06458c48a346107",
+   "size": 33901
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/eq.parquet": {
+   "sha256": "e152bda61693ad4ec13802a6ec0c6aacff6e6c62a749b0cb862d4e92caf20324",
+   "size": 13395
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/eqtype.parquet": {
+   "sha256": "e194b8e0576e6c9340de7e4a5e3bc368002c5345dc2778b336d6a205f89a7dc4",
+   "size": 13935
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/equationMap.parquet": {
+   "sha256": "74bdccc05d0eb3a6a27e469ee8a60e6bd5ba1675ef7861561ee47d73754f8ae9",
+   "size": 87692
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/equationMap1.parquet": {
+   "sha256": "13d4e8dfcc6c89847b60f1d61c01df16aa1ad0af1f4b4427d9d38b7d326c3131",
+   "size": 87710
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/equationMap_all.parquet": {
+   "sha256": "5b3e9c3593db1c13b1bfea863ab8cb4ddc53a571964507c6f0af8e47c4468983",
+   "size": 87783
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/f_eq.parquet": {
+   "sha256": "d7473e4469ddb1712c580e4cee7896911e592e23a1a1ef9c46fde13db37922c9",
+   "size": 1728
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/loggedLHS.parquet": {
+   "sha256": "eed0a9d56777024c84f56c5c1e7489a8dc19acd41ff5c4ae61b38b1b93a98954",
+   "size": 6448
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/m.parquet": {
+   "sha256": "52452fed933f727be522cb896f96d44107397a835a4c3a31ff7e4e558071007d",
+   "size": 10832
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/m_eq.parquet": {
+   "sha256": "0a19af5a7bf5bb7fa4688b493787f5d00b190f947de7253ab5a66930f0169cc9",
+   "size": 4972
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/modVar.parquet": {
+   "sha256": "593e1a8b3e3800c7203e7593621ac3d492bd6024e8ff25dd431e484a2a187e62",
+   "size": 54063
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/p.parquet": {
+   "sha256": "822f8e57c7a28180150d6f313d148332d9fd9b8ea8233dedbb1bab72f4a9b7d7",
+   "size": 2809
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/p_dbres.parquet": {
+   "sha256": "180948d17cc1f69f846ac4cda90dcc3d2e10a6829180048abf11099e1d0ddd62",
+   "size": 3898908
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/p_dbvar.parquet": {
+   "sha256": "f0336d5d9af5c0cf1dc76c6f590ebf7c728f96687890d6a890d333e3e5be2a79",
+   "size": 26803390
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/p_elas.parquet": {
+   "sha256": "43cbf8ab9c85988ab2ffb1d31a88e372527d7992f759e888170e657de6848135",
+   "size": 164997
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/p_eq.parquet": {
+   "sha256": "ec37fc3cc4b251f1bf78a96c3c2f32de1c4d4058413636d8da1522aa12f2d24b",
+   "size": 2135
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/p_para.parquet": {
+   "sha256": "8acf8f200d26ff9689731f65c8330c99d7dbde41c8c4484f03536e1b33cf922d",
+   "size": 140289
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/p_scaleFactors.parquet": {
+   "sha256": "2285190aa9b9f9326c278440062d960561ddc12aa6b1cd98993af9b60ee7a7fe",
+   "size": 7663779
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/paraExists.parquet": {
+   "sha256": "f6a5dc4c91e5a5e9c8dcdf32572b0d68e2d3bba3150e2e43b7425879bb4d3880",
+   "size": 15932
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/rfactor.parquet": {
+   "sha256": "292b5494761d83c4a7f0618950af29ff2655ca7cca77b6ee27bb62365daaf5ef",
+   "size": 4109
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/var_to_side.parquet": {
+   "sha256": "bfeecad6396e05cf52fc3b1de45727b55ffbfa987981fb7634abfc4e493f51ac",
+   "size": 1385
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata/variableType.parquet": {
+   "sha256": "38a18e4b103ed635b8287eef0a6c4569ceffe38d71d0a7321d2ded35c854d6f5",
+   "size": 207021
+  },
   "capri/dat/baseline/clueLandPartition/_symbols.csv": {
    "sha256": "21daf27d4f40725ce7461a74c17aaabf7d5d98b53f53083bab20ec820457f691",
    "size": 79
@@ -304,6 +1363,250 @@
    "sha256": "b90aaec3ec11bb3171722b047a9c938bb725256d14ee8c21ae2430a1b2513a6f",
    "size": 568456
   },
+  "capri/dat/baseline/data_esim_II/HIST_AREA.parquet": {
+   "sha256": "e100ff007d5fce8c35815162325f4bac1ca03bd5e093ce7afa64447abeb94ad9",
+   "size": 26171
+  },
+  "capri/dat/baseline/data_esim_II/_symbols.csv": {
+   "sha256": "e7f4920df6b728a276382581ca521ce7f73f6b60a0d8bf5c8e54525fc48b543f",
+   "size": 1105
+  },
+  "capri/dat/baseline/data_esim_II/area0.parquet": {
+   "sha256": "962d3085df565d8ef3eb67b4717b17e3adfd88a9fdca8e15ffa4f743c0d32f3e",
+   "size": 4604
+  },
+  "capri/dat/baseline/data_esim_II/area_b.parquet": {
+   "sha256": "9df76e78bbce3e8f2d1d5132b832e5fbd91594a8387f6c1d8420884bf334a4d5",
+   "size": 11827
+  },
+  "capri/dat/baseline/data_esim_II/fdem0.parquet": {
+   "sha256": "087a1f6a9def3c3f03c6f5a7bbc97808cf3a069bcd09332da4839032b7192ff0",
+   "size": 6723
+  },
+  "capri/dat/baseline/data_esim_II/fdem_b.parquet": {
+   "sha256": "9860522e41fb60ce562b9945d5cc35d8e6ddf65db302f0f1af3360dcefba5bdb",
+   "size": 13713
+  },
+  "capri/dat/baseline/data_esim_II/feed_exog.parquet": {
+   "sha256": "c21a6c05bd8975222f922547fefe4aeda60e15c5ba7f7d6d6c78387df3cf3560",
+   "size": 3893
+  },
+  "capri/dat/baseline/data_esim_II/hdem0.parquet": {
+   "sha256": "c786338f5214a37f5ef1520185e6dea095f33344b1af2daef9ffb73bad732bd9",
+   "size": 8771
+  },
+  "capri/dat/baseline/data_esim_II/hdem_b.parquet": {
+   "sha256": "c1ef4b68efde59f2a28353dcd22831d459a054389648cde48d4e41eea26add56",
+   "size": 20020
+  },
+  "capri/dat/baseline/data_esim_II/netexp0.parquet": {
+   "sha256": "3d1e5eeeb07d83092cbb45bf91a09f967d9db0f16bba95a2fee3eae329603aac",
+   "size": 10155
+  },
+  "capri/dat/baseline/data_esim_II/netexp_b.parquet": {
+   "sha256": "6f5451f9b31974992411a0313f9cb5e3ed75d8f2f2cb3be2ad7933b1401f7cdb",
+   "size": 1248
+  },
+  "capri/dat/baseline/data_esim_II/pdem_en0.parquet": {
+   "sha256": "9070c81a67590da21e24eb3af1a60c30e8c0700cbfd507397d2ad38b11952d29",
+   "size": 3085
+  },
+  "capri/dat/baseline/data_esim_II/pdem_en_b.parquet": {
+   "sha256": "0bc918143dec8e589b8ac550df782f00cf86db263470b77165aaf174a03edf2f",
+   "size": 3426
+  },
+  "capri/dat/baseline/data_esim_II/procdem0.parquet": {
+   "sha256": "5c44b4032664fdad1d8b7c5e1306b8709ca51221b5f0c14087713cfcf045024c",
+   "size": 4044
+  },
+  "capri/dat/baseline/data_esim_II/procdem_b.parquet": {
+   "sha256": "60eda579ad9086f2156675c75be897e025652a8d542f49fac4dc436bdb5575e2",
+   "size": 5799
+  },
+  "capri/dat/baseline/data_esim_II/prod0.parquet": {
+   "sha256": "531f03ef76fb959c6f0367ac5a3cc1e3cbac5bc95d293af976b239ce4412336b",
+   "size": 10355
+  },
+  "capri/dat/baseline/data_esim_II/prod_b.parquet": {
+   "sha256": "d6cd4d36222fd6fb197ad3c484d6e148774ecba89ca5911aba136b448051f7de",
+   "size": 29913
+  },
+  "capri/dat/baseline/data_esim_II/sdem0.parquet": {
+   "sha256": "0e4c30cafad24d0f793d484b797dfa86d4e0544d95dc127e0010ab6805ed9178",
+   "size": 4347
+  },
+  "capri/dat/baseline/data_esim_II/sdem_b.parquet": {
+   "sha256": "bbcc10edc2487d81e63441bdf011fb14b42ad023157e90c5cc5ed3fdc8ab6c4a",
+   "size": 8487
+  },
+  "capri/dat/baseline/fapridat/FAPRIDAT.parquet": {
+   "sha256": "a6232d4bfa87b7818faf9814e9d2527172aad141cd6f71f29a3e9745c0e9ac72",
+   "size": 928838
+  },
+  "capri/dat/baseline/fapridat/_symbols.csv": {
+   "sha256": "b43c971e21b4447599561628c84558b436ca5ec498b0c019e33c3696e1923c46",
+   "size": 75
+  },
+  "capri/dat/baseline/manure_trade_1215cap_after_2014_ref_envconstr/_symbols.csv": {
+   "sha256": "38eefada6a6ebfe381fca888f4a1888993598a72dba0267e178d8160f27b5af1",
+   "size": 476
+  },
+  "capri/dat/baseline/manure_trade_1215cap_after_2014_ref_envconstr/p_mPoolSupSlope.parquet": {
+   "sha256": "fa0a9ccf89df73cb1c79aad37a5fe317e8db8c88d5a41baa7a2215d44ea9137e",
+   "size": 2140
+  },
+  "capri/dat/baseline/manure_trade_1215cap_after_2014_ref_envconstr/p_mTradeReport.parquet": {
+   "sha256": "255704793887814005ca381a0d748c1e3a9c9787ca3e977c33e8d57be03e1a7f",
+   "size": 29076
+  },
+  "capri/dat/baseline/manure_trade_1215cap_after_2014_ref_envconstr/v_mPoolExcessSupplyCal.parquet": {
+   "sha256": "9fd43157a1831ca2b1e22d1ba1fdfbc6bc01ed487f6583a804aa780b92bba3d4",
+   "size": 6401
+  },
+  "capri/dat/baseline/manure_trade_1215cap_after_2014_ref_envconstr/v_mPoolExports.parquet": {
+   "sha256": "ad49036e6801262eb4b7fa27f31d25f9d59dab0f9aaed5844e835ec5afc081a1",
+   "size": 14341
+  },
+  "capri/dat/baseline/manure_trade_1215cap_after_2014_ref_envconstr/v_mPoolPriceCal.parquet": {
+   "sha256": "8fa8f524548c35ce8ba49263a7f23281f878dfe189d30b8296bd544dac0d6db7",
+   "size": 6374
+  },
+  "capri/dat/baseline/manure_trade_1215cap_after_2014_ref_envconstr/v_netPutQuant.parquet": {
+   "sha256": "85ce51cb2e2265b25fd2519b3228e0163b115d1ee5e8b8306045f8c93e68b36d",
+   "size": 122024
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_envconstr/_symbols.csv": {
+   "sha256": "fe1f2e94f8c0fd6bc3711fc7ae1fd8a13d0326b013bf64dfd005a26b907e484c",
+   "size": 476
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_envconstr/p_mPoolSupSlope.parquet": {
+   "sha256": "fbd7e3e7a72aef9583a30921c59416835c11ea551501763623fabb8f8e7a372f",
+   "size": 2009
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_envconstr/p_mTradeReport.parquet": {
+   "sha256": "f9354490516a600e6c43552f621774b57ae1d7006ca8cb0adc6b5e94b69259ee",
+   "size": 9154
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_envconstr/v_mPoolExcessSupplyCal.parquet": {
+   "sha256": "597a05f06fdc8bf90a2113cb2d7b3bbb44fe8ce4b13a0fbc7402fb9439d1069f",
+   "size": 6157
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_envconstr/v_mPoolExports.parquet": {
+   "sha256": "5c4b1b0fbb36f77669147fb649d1b3883b4e5f7f25a93d70764b1db866a79fe2",
+   "size": 14062
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_envconstr/v_mPoolPriceCal.parquet": {
+   "sha256": "0b6eda05ebcc4bab05db16d0f6d18410137b944979b1c7b533c4b5f2160114df",
+   "size": 6143
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_envconstr/v_netPutQuant.parquet": {
+   "sha256": "6d6c8ca60db3c3ddce772eb1d85d69f58e78a3f94fc9cda898600eb79469c97e",
+   "size": 120882
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_ref_envconstr/ManureNPK_.parquet": {
+   "sha256": "4814a27547be668826634a0bec52144f765d41486f0d2781a746589c0018e32d",
+   "size": 29327
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_ref_envconstr/_symbols.csv": {
+   "sha256": "5e3cfcc2d09c14ec302f2c09b471da56dc92caa0ef283f66486ee2436925c28e",
+   "size": 1708
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_ref_envconstr/e_mPoolClear.parquet": {
+   "sha256": "4845d3f61f757b90a2778b2469d567f711f6e6c77bbc327ef88798b775d57cc1",
+   "size": 3984
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_ref_envconstr/e_mPoolExcessSupply.parquet": {
+   "sha256": "1eb868d79f82102f94c57d5eeb8bcd27d7996f5eb27ff3b09d56b7ceb6a4cd21",
+   "size": 4056
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_ref_envconstr/p_mPoolSupConst.parquet": {
+   "sha256": "05476e6b12a7a0ec9c8f554b7de111716ef90ba8428d2f214b898e1c0d75c6fd",
+   "size": 10880
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_ref_envconstr/p_mPoolSupSlope.parquet": {
+   "sha256": "7c41369f26cc44f0eb698e25cd11ddff02e67112f3dd55ae350b3960745c5c0c",
+   "size": 3615
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_ref_envconstr/p_mPoolTradeCost.parquet": {
+   "sha256": "7cb5c324c3728245354abacbc9f8a628ce622c363b0f623e7e83cdd945148df6",
+   "size": 7629
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_ref_envconstr/p_mTradeReport.parquet": {
+   "sha256": "3f2012c1d3132650e2199d0e9a7bf3c25f6335a3e9f412d61e0386ff6dace88c",
+   "size": 1305286
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_ref_envconstr/p_manureBuyCostConst.parquet": {
+   "sha256": "0085160c5c90d7f2c9d648f5930d25b292dabd9a8cc22dc08a27aac435f32295",
+   "size": 10261
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_ref_envconstr/p_manureBuyCostSlope.parquet": {
+   "sha256": "8561f2cc0035cd53587767aa0d4e0e66c4c3ab8799d96596ca8065f48bb6d044",
+   "size": 3828
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_ref_envconstr/p_manureSellCostConst.parquet": {
+   "sha256": "6b6b3af60157ad578238d6cd642da2bb7480a1abeddf5be686303ab5cc1e326f",
+   "size": 6897
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_ref_envconstr/p_manureSellCostSlope.parquet": {
+   "sha256": "6d0b584399e46bbb9e9fafa27fb2497f37af50de26cafc5fda6ab33c865eff00",
+   "size": 3829
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_ref_envconstr/v_mPoolExcessSupplyCal.parquet": {
+   "sha256": "352fd208ce88744f3b6b6fb96b7acc24d6486e2e1716036364f82d1e0ede57d0",
+   "size": 5205
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_ref_envconstr/v_mPoolExcessSupplySupMod.parquet": {
+   "sha256": "fc09611b4f83c64a8bad8aba442cb773e1fae699e97a4f45eb8db335a7483014",
+   "size": 4587
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_ref_envconstr/v_mPoolExports.parquet": {
+   "sha256": "cadf4a785fdf08f74519f945e8c36862147958108437c7632c81d6c0ff66e571",
+   "size": 29358
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_ref_envconstr/v_mPoolPriceCal.parquet": {
+   "sha256": "e217b70acdc093c413718ce62487bf987445f390bc1be883829978bbf0b22341",
+   "size": 5757
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_ref_envconstr/v_mPoolPriceSupMod.parquet": {
+   "sha256": "8ae7b1975c2acee9ba2b57e4273e63cdb22f15a73952e036192df6d7be916e9c",
+   "size": 3870
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_ref_envconstr/v_manureExports.parquet": {
+   "sha256": "7d2aa88d168d94e540529e77cd47424ef795ba8d69d714cac05a414e7f15683c",
+   "size": 13484
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_ref_envconstr/v_manureImports.parquet": {
+   "sha256": "33bd7b882e588d15c98594170cd1cd5d59fd6104b49182a864bbd2cf732fc723",
+   "size": 13890
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_ref_envconstr/v_netPutQuant.parquet": {
+   "sha256": "fe2731ed58c08fcbd5c0cde227920634676a506f02b7a436980f9a744a36cb70",
+   "size": 120356
+  },
+  "capri/dat/baseline/masterAPM2013Out/_symbols.csv": {
+   "sha256": "7a99a989200e556362acc9ffa9e6ece9273cb15f48693016e594b8593286b64e",
+   "size": 125
+  },
+  "capri/dat/baseline/masterAPM2013Out/p_res.parquet": {
+   "sha256": "8b4b42ebdb8d2d243abc7b8bfebfdb485be488eee18d72f0c71e5377938311f0",
+   "size": 11992872
+  },
+  "capri/dat/baseline/p_EAFRDbudgetPlusNatCoFin/_symbols.csv": {
+   "sha256": "e32cfc221eff3769f6a735d58b9e02c5bc6472072c205ed9523efaafcd80d10c",
+   "size": 71
+  },
+  "capri/dat/baseline/p_EAFRDbudgetPlusNatCoFin/inlees.parquet": {
+   "sha256": "34979b6db69efd86480d7a6b7143f82f51f6d462c50627b489e7e34be9ecfe00",
+   "size": 19154
+  },
+  "capri/dat/baseline/rdBudgetTotal/_symbols.csv": {
+   "sha256": "3bc046051aabe0996eb1204eaa33f7464b43684250c245d80ee050540ec912d2",
+   "size": 69
+  },
+  "capri/dat/baseline/rdBudgetTotal/p_rdp.parquet": {
+   "sha256": "a66b65bd022c9d9abdfa95d369e51540f54ce236056ba866bf99f785c4c1e5e1",
+   "size": 6927
+  },
   "capri/dat/baseline/recent_mlk_yld/_symbols.csv": {
    "sha256": "75e9fb04c18f7f7b190962d1f1e072f4bb4010712f746d5988874c2943486dd2",
    "size": 152
@@ -311,6 +1614,114 @@
   "capri/dat/baseline/recent_mlk_yld/p_recentMlkYld.parquet": {
    "sha256": "70fdb384b0af78ac617bb26d96f401d3a86f7ef3bfb395f28d638b1f9775d0cb",
    "size": 5281
+  },
+  "capri/dat/baseline/results_baseline_ESIM_Sept07/_symbols.csv": {
+   "sha256": "dfcf9a392d24651d053431392e0dd269ef8a52604b8b818dc3e8ab6be5a48ee2",
+   "size": 866
+  },
+  "capri/dat/baseline/results_baseline_ESIM_Sept07/elasthd_c.parquet": {
+   "sha256": "fd5b2576e831b64319925e0326e5673d32a27507fdcbd17822bbb801eb3d68c3",
+   "size": 104039
+  },
+  "capri/dat/baseline/results_baseline_ESIM_Sept07/exp_share.parquet": {
+   "sha256": "7ccbdc19d8860e541d12f429368cb9897fd55e8a81ce13310975a08f20229963",
+   "size": 5915
+  },
+  "capri/dat/baseline/results_baseline_ESIM_Sept07/expenditure.parquet": {
+   "sha256": "cbc7e109d26d039b2134f01d7512474291ac7f0be60594c40aa88523b3f3aa95",
+   "size": 1855
+  },
+  "capri/dat/baseline/results_baseline_ESIM_Sept07/rR_INT.parquet": {
+   "sha256": "9d349fdef8e8ab75ce6a2d043431f629936446b06079a2cd9920400ba8e18969",
+   "size": 2106
+  },
+  "capri/dat/baseline/results_baseline_ESIM_Sept07/rR_MEMBER.parquet": {
+   "sha256": "4eefe11f0ae3d2f22476540874df7d442a0e47e1b99968d35398862ad69604ad",
+   "size": 2153
+  },
+  "capri/dat/baseline/results_baseline_ESIM_Sept07/rR_TAR.parquet": {
+   "sha256": "7b054a1ab27f783c0554cb85f87c3a0806432acda878ee540c2ad5d027698ecd",
+   "size": 2311
+  },
+  "capri/dat/baseline/results_baseline_ESIM_Sept07/rR_THR.parquet": {
+   "sha256": "0027cf7cef999fe9c049fa178794f70b223598ca19475c17bebf79286a920df0",
+   "size": 2118
+  },
+  "capri/dat/baseline/results_baseline_ESIM_Sept07/r_cc.parquet": {
+   "sha256": "dc4cdad1bb3bc119d274e08a7667e3511edf7e36b8f495d787a16f7f752b6411",
+   "size": 123955
+  },
+  "capri/dat/baseline/results_baseline_ESIM_Sept07/r_comm.parquet": {
+   "sha256": "60c2f2cf2ba7d0d85d7920a2359fa1bc0b274f4c4e8fca1fda4f84e0b2edfb7f",
+   "size": 2509137
+  },
+  "capri/dat/baseline/results_baseline_ESIM_Sept07/r_er.parquet": {
+   "sha256": "7f854a544416f7e3ff47221a2d6c91ea78350fbf3151369ef4c05ef250ab9378",
+   "size": 1173
+  },
+  "capri/dat/baseline/results_baseline_ESIM_Sept07/texp_share.parquet": {
+   "sha256": "ffbabf1674173454be54dcc8ee7467c6f6b74b4341bd4acdbfb3e27e13270df0",
+   "size": 1912
+  },
+  "capri/dat/baseline/results_jul_09/_symbols.csv": {
+   "sha256": "81937f0a1211df0cf612b01627ba93810c9118b8853d8b854188c6894e50d7f2",
+   "size": 908
+  },
+  "capri/dat/baseline/results_jul_09/elasthd_c.parquet": {
+   "sha256": "5010bd00f246ee1dc3319b99e285adb632e087dd35bc2485c44376b904ece0b0",
+   "size": 129473
+  },
+  "capri/dat/baseline/results_jul_09/exp_share.parquet": {
+   "sha256": "b4346d3f6dded5920cae0b64e37066442792ed66cb95833fc440b86d678b116e",
+   "size": 6515
+  },
+  "capri/dat/baseline/results_jul_09/expenditure.parquet": {
+   "sha256": "8b3a320bfc69e36fd2dae31fb40909d4561718862b92c1f89a9670aa2aa22dfa",
+   "size": 1821
+  },
+  "capri/dat/baseline/results_jul_09/rR_INT.parquet": {
+   "sha256": "07f29aa985be0a1b51446d492062d1f69ec311d258e2c210c38a61030ef5fa76",
+   "size": 2069
+  },
+  "capri/dat/baseline/results_jul_09/rR_MEMBER.parquet": {
+   "sha256": "1c046fe84e585501355de745e3fc7d6ffb4b2f7dd10947212f4b37d9a31da1e1",
+   "size": 2119
+  },
+  "capri/dat/baseline/results_jul_09/rR_TAR.parquet": {
+   "sha256": "a4444824e06a743e7788f950b919329912ba12d48498fc0b6580cc11abbcf0af",
+   "size": 2406
+  },
+  "capri/dat/baseline/results_jul_09/rR_THR.parquet": {
+   "sha256": "ed2aadacb4bc1ad282be350194c444bc14262f493310241ec87f1067cbb3b259",
+   "size": 2084
+  },
+  "capri/dat/baseline/results_jul_09/r_cc.parquet": {
+   "sha256": "76cbd2192065c722fc7a5e23bb2c978994a6b835f533f8de0275d7bd0e5a510b",
+   "size": 127118
+  },
+  "capri/dat/baseline/results_jul_09/r_comm.parquet": {
+   "sha256": "7bde28e7acacb991355ba60259cc93da9e11d79be4aa6f5109cfa40f373b66d8",
+   "size": 3003449
+  },
+  "capri/dat/baseline/results_jul_09/r_er.parquet": {
+   "sha256": "447f1b99d4ca0f585f4c9805e4f019059c311005ef3910f479a651113fc6cc13",
+   "size": 1139
+  },
+  "capri/dat/baseline/results_jul_09/r_pw.parquet": {
+   "sha256": "3447d10bc9d4b3306ff1d45d02bff64accd98c72c8f2611a4d78b66a64738d83",
+   "size": 7244
+  },
+  "capri/dat/baseline/results_jul_09/texp_share.parquet": {
+   "sha256": "8ecfd6e6063fc030b24ee62c99a4cc7bcb21f1a610e52d9e13b1fc320d6970c7",
+   "size": 1878
+  },
+  "capri/dat/biofuel/EuStat_ShareTool/_symbols.csv": {
+   "sha256": "e172ea4921a51328f3f4354072a18cb73efb913c2d1f7236a0e64e44d6d53cf2",
+   "size": 98
+  },
+  "capri/dat/biofuel/EuStat_ShareTool/p_EuStatShrTool.parquet": {
+   "sha256": "19630f4231d972b876f675f1a673bd58696c2cae536fece6fb169bc4a0814131",
+   "size": 40829
   },
   "capri/dat/biofuel/POTENCIA_processing/POTENCIA_transport_energy_outlook/META_potencia_fuels.parquet": {
    "sha256": "6fda2eed78fe5f753cf2fc00ce422517af247c66e0a02fb48e088f1706e1eaa0",
@@ -456,6 +1867,26 @@
    "sha256": "8a05cf85154937ba9cd9c34ed1b2978d23e9190dfb7fc4563c60cd4c4c547366",
    "size": 1811
   },
+  "capri/dat/biofuel/Potencia_processing/potencia_res-t_outlook/META_potencia_RES_T.parquet": {
+   "sha256": "21e3b3d81f2afdc2e8397192bece46233317c2b8ac20cbd0762bbfaf55c3d4dc",
+   "size": 2207
+  },
+  "capri/dat/biofuel/Potencia_processing/potencia_res-t_outlook/PotenciaRow.parquet": {
+   "sha256": "aa8fd8939bbc7dc26b8c6612abea529afcdf21a00bd37c1742bf1e8b91619f5e",
+   "size": 2142
+  },
+  "capri/dat/biofuel/Potencia_processing/potencia_res-t_outlook/_symbols.csv": {
+   "sha256": "ebb6e7d12a92bbca07295d376e315fb7e6dc0853b06e997b5b4c8dc20f528e0d",
+   "size": 220
+  },
+  "capri/dat/biofuel/Potencia_processing/potencia_res-t_outlook/allReg.parquet": {
+   "sha256": "f2822486bfed426e46583885c5f74e3c17ba3f687e48004a275404e0e07eee50",
+   "size": 1750
+  },
+  "capri/dat/biofuel/Potencia_processing/potencia_res-t_outlook/p_elecRenewTr_necp_2h2f.parquet": {
+   "sha256": "32803318f91f3b4fb465ddac00417af38fe9a11ef76da074113579aa34887fad",
+   "size": 104173
+  },
   "capri/dat/biofuel/fossilFuel/_symbols.csv": {
    "sha256": "da0d1a765dc086e176db077622cbe57f1838bef022d727cb7d2aa1636ff2ed95",
    "size": 151
@@ -463,6 +1894,50 @@
   "capri/dat/biofuel/fossilFuel/p_fossilFuel.parquet": {
    "sha256": "5b5085903d4194440b7ce0791d1e75a5c042993fffb93a25a19b2a713ec97226",
    "size": 8299
+  },
+  "capri/dat/biofuel/primesGDP/_symbols.csv": {
+   "sha256": "2d54e40137b9a984b00f4e5800db86d52aea3ba86bf50247aabc5da88bca1a19",
+   "size": 72
+  },
+  "capri/dat/biofuel/primesGDP/p_GDP.parquet": {
+   "sha256": "f6de265fe01388342de1f6d5db6ee9587f9de4f9e33830a917024ee830a71f78",
+   "size": 3858
+  },
+  "capri/dat/biofuel/primes_bas_230413/AllUnit.parquet": {
+   "sha256": "0785fe5ff2215036dc046ae2563ebaa7b599324b3b9ca2ce0c7bf34b480b00bb",
+   "size": 1534
+  },
+  "capri/dat/biofuel/primes_bas_230413/_symbols.csv": {
+   "sha256": "7e3182bdbadeebf5019ffaef58b1edc17cad8c8ee3c6a1e20e7d2a51a8082e90",
+   "size": 231
+  },
+  "capri/dat/biofuel/primes_bas_230413/pCols.parquet": {
+   "sha256": "eb967a7025e27e62ab49788c62ce85ccdb9543abbcd5258e394b4ac51fb5326a",
+   "size": 2000
+  },
+  "capri/dat/biofuel/primes_bas_230413/pRows.parquet": {
+   "sha256": "9900eb64cbd35cf455239d32a096b1e845f1b47bac36d3988a47413c660c83e6",
+   "size": 2183
+  },
+  "capri/dat/biofuel/primes_bas_230413/p_PrimesWithUnits.parquet": {
+   "sha256": "41fb2f510d20c80a35257d1d305bfd40942fad31df40372d76931b25ee4c526e",
+   "size": 122440
+  },
+  "capri/dat/biofuel/primes_envref2020ff3/_symbols.csv": {
+   "sha256": "38b069569fa5617579dc1680aa8fe25f066913cf6bd2d6f0095b7d6b7be731bd",
+   "size": 158
+  },
+  "capri/dat/biofuel/primes_envref2020ff3/primesResults.parquet": {
+   "sha256": "0f8b17f2496f8d9baf3ea7472e88734bf6c360c68c7926bef2d25606a21a7ecb",
+   "size": 9549
+  },
+  "capri/dat/biofuel/primes_ref2050d/_symbols.csv": {
+   "sha256": "371ff6f450eaa4fe33dc081e3202513dd6a37f865d00e72ce251b573fa64b375",
+   "size": 149
+  },
+  "capri/dat/biofuel/primes_ref2050d/primesResults.parquet": {
+   "sha256": "3b09a892db8aba213ec49603d953a505597e4c5b48f15c7f0bd4c605a3452914",
+   "size": 16840
   },
   "capri/dat/biofuel/primes_ref_060722/AllUnit.parquet": {
    "sha256": "96602686f865fa2ffd0119f0c70d919c96c2bef0c364dc4fb9e01da3b0834a98",
@@ -487,6 +1962,1650 @@
   "capri/dat/biofuel/primes_ref_060722/p_PrimesWithUnits.parquet": {
    "sha256": "44414c3a62b36c7cc923ff911e0426ae61376421b5f390ceaf91f93114aa811f",
    "size": 245480
+  },
+  "capri/dat/biofuel/primes_ref_090113/AllUnit.parquet": {
+   "sha256": "ffd05f332c739d29863f9f2ba1e494edef10676a2cd9597d7deaabbd465c024f",
+   "size": 1534
+  },
+  "capri/dat/biofuel/primes_ref_090113/_symbols.csv": {
+   "sha256": "0629c5dc5ac1055c2019a1d077b2478fa9240d602c7c81ea8e7ec3260c9acd2d",
+   "size": 231
+  },
+  "capri/dat/biofuel/primes_ref_090113/pCols.parquet": {
+   "sha256": "2843174866186c409cab65f97a22e2db96a14a661c8380fa7b560c25bdfc4c3d",
+   "size": 2000
+  },
+  "capri/dat/biofuel/primes_ref_090113/pRows.parquet": {
+   "sha256": "d02bd811bb9a4ce9491e3396573e3249385101f0ff6bb324f567253a68850312",
+   "size": 2183
+  },
+  "capri/dat/biofuel/primes_ref_090113/p_PrimesWithUnits.parquet": {
+   "sha256": "01aa635ab037caf17912539aa871e6286a655e6615a88a150ccb372280b97a57",
+   "size": 124950
+  },
+  "capri/dat/biofuel/primes_ref_101220/AllUnit.parquet": {
+   "sha256": "1878e664276cf6d32b44dc930b49ed67d24360d20517d038385f6312402883e8",
+   "size": 1558
+  },
+  "capri/dat/biofuel/primes_ref_101220/META.parquet": {
+   "sha256": "8bb6cc8cf6b76eb4a83758069d7f1a451ac406466fb98fcb6cc384cb22b60810",
+   "size": 2277
+  },
+  "capri/dat/biofuel/primes_ref_101220/_symbols.csv": {
+   "sha256": "44bf07e40a34505c5c78165cc20f4107e8b85b11b7f5b5caad9fa24c2f8613f5",
+   "size": 249
+  },
+  "capri/dat/biofuel/primes_ref_101220/pCols.parquet": {
+   "sha256": "81010266faf132d5ce03e37c1ecf3e00c1ff55813abadafc83bad511748a1082",
+   "size": 2153
+  },
+  "capri/dat/biofuel/primes_ref_101220/pRows.parquet": {
+   "sha256": "cb70a60c2a09eea1a62570f44104875c39efba6ae5cfab5347fc52a584f28763",
+   "size": 2271
+  },
+  "capri/dat/biofuel/primes_ref_101220/p_PrimesWithUnits.parquet": {
+   "sha256": "bd67061380428ea737fd25484006ae18dfb3547ce96196ac8c82b60e49f485dd",
+   "size": 189267
+  },
+  "capri/dat/biofuel/primes_ref_170216/AllUnit.parquet": {
+   "sha256": "06dc646b220278bc87f19ec3ce2dcbfc5e2f5625eb2e7c6027b938776ab6670e",
+   "size": 1544
+  },
+  "capri/dat/biofuel/primes_ref_170216/_symbols.csv": {
+   "sha256": "adb85d65a5f5013c8226bf796d96debf1580e4c69ac8839163f26ef5b0e83e54",
+   "size": 231
+  },
+  "capri/dat/biofuel/primes_ref_170216/pCols.parquet": {
+   "sha256": "95ff89bdd018ecdfc8bfcff61a6e2b5ba6e33c3ca0fb18b6e0664b10c9cf415b",
+   "size": 2099
+  },
+  "capri/dat/biofuel/primes_ref_170216/pRows.parquet": {
+   "sha256": "9eed175680d4da2e167eb5e9d94f937a2bfb0cfa9a63628143c66c84010ec30f",
+   "size": 2200
+  },
+  "capri/dat/biofuel/primes_ref_170216/p_PrimesWithUnits.parquet": {
+   "sha256": "b13a34b87787d76e166da210f03e4d4e8c1f4d266f3d9d82aa60fb11f1a65d0a",
+   "size": 120416
+  },
+  "capri/dat/biofuel/primes_ref_210212/AllUnit.parquet": {
+   "sha256": "2c920648b291e1df0f167001739df80063c06c63a2dff8815220396dcc6e6013",
+   "size": 1534
+  },
+  "capri/dat/biofuel/primes_ref_210212/_symbols.csv": {
+   "sha256": "b026c49714211e97abc6428c8daed2459d0061118bbfd2964a0a504f056cf08d",
+   "size": 231
+  },
+  "capri/dat/biofuel/primes_ref_210212/pCols.parquet": {
+   "sha256": "ba6d68b3dc5ec2097a7e31d05722a55478f3b5da1538cf3b24e51ef600a0c14a",
+   "size": 1958
+  },
+  "capri/dat/biofuel/primes_ref_210212/pRows.parquet": {
+   "sha256": "376c3ea1fbaa9dc85598022f4139071f243b023d84e2c1aa988efaae816369f2",
+   "size": 2103
+  },
+  "capri/dat/biofuel/primes_ref_210212/p_PrimesWithUnits.parquet": {
+   "sha256": "cb1e79426073c0f54a5dafa7133ede492c4945ba10c58768955e54597e0f10bc",
+   "size": 91468
+  },
+  "capri/dat/biofuel/primes_ref_260220/AllUnit.parquet": {
+   "sha256": "56c96265d5b0fb3fb60bebcb54ceec69137d552ff3f12eb44ed46a54382f4365",
+   "size": 1558
+  },
+  "capri/dat/biofuel/primes_ref_260220/_symbols.csv": {
+   "sha256": "14a49478dfeed0a0e7e0e0ff612513bd0d0416e4c60906ce7484e1b7fa8a6006",
+   "size": 232
+  },
+  "capri/dat/biofuel/primes_ref_260220/pCols.parquet": {
+   "sha256": "2b0f5d948ec977b63eb2be37928eecc73383371b2a738c37ae97667f07da920e",
+   "size": 2099
+  },
+  "capri/dat/biofuel/primes_ref_260220/pRows.parquet": {
+   "sha256": "fd9aeb593d6e7dece6cd66c7367076632641df5ef9c2e594e8cdea8d530534e4",
+   "size": 2249
+  },
+  "capri/dat/biofuel/primes_ref_260220/p_PrimesWithUnits.parquet": {
+   "sha256": "8171a76d6aa3e50f23b73fc37db065b145ab52bf57c7cb9eba52936bbecdf08e",
+   "size": 193954
+  },
+  "capri/dat/biofuel/primes_ref_301117/AllUnit.parquet": {
+   "sha256": "4bc4e706f8ea8a4ee23f307c05db8248aca9624cfcb3180c420d1e1596bb206c",
+   "size": 1544
+  },
+  "capri/dat/biofuel/primes_ref_301117/_symbols.csv": {
+   "sha256": "de8be1b30da2a0e139f0cb3e8ba648fec0e3386e5fb0d12a8fc8debffecf7adc",
+   "size": 231
+  },
+  "capri/dat/biofuel/primes_ref_301117/pCols.parquet": {
+   "sha256": "5540561e0afd7692c895e7041ba127ebc6a53cf6a6cf38cb6b00e40ffa8781f7",
+   "size": 2099
+  },
+  "capri/dat/biofuel/primes_ref_301117/pRows.parquet": {
+   "sha256": "6155e1ef9dacc1348b6b4f097cd88de7604f9535ec4375e45911e8816db7381e",
+   "size": 2200
+  },
+  "capri/dat/biofuel/primes_ref_301117/p_PrimesWithUnits.parquet": {
+   "sha256": "b5c0f8d7ba92103d1e31c956eb5c61514ec5378438c5c458c3c9bfbd7cf1c47c",
+   "size": 179749
+  },
+  "capri/dat/biofuel/primes_results/_symbols.csv": {
+   "sha256": "5e7f29773aeb4fab47cc158daf041be2e90f92353a1280d50784b6fd8aab09c1",
+   "size": 158
+  },
+  "capri/dat/biofuel/primes_results/primesResults.parquet": {
+   "sha256": "d0d46fa9a068ec6363fbb6b1d3aa487794cca5d075ed1c93573654236fd65408",
+   "size": 12632
+  },
+  "capri/dat/biofuel/primes_scen/expert_byond/_symbols.csv": {
+   "sha256": "791c4bd43e31254b7ab39e4c8b753409a535f52c83a4599c5f30680f128eb0c8",
+   "size": 153
+  },
+  "capri/dat/biofuel/primes_scen/expert_byond/p_Result.parquet": {
+   "sha256": "8e1db34f896c5c2072395c27a86226134647c1c63ca1c8503f05d482c735a815",
+   "size": 5686
+  },
+  "capri/dat/biofuel/primes_scen/expert_gdeal/_symbols.csv": {
+   "sha256": "6411cae36ab134637ae61afe368a79ccc05bdd93d5f5b69fbf6709a1a9491af1",
+   "size": 154
+  },
+  "capri/dat/biofuel/primes_scen/expert_gdeal/p_Result.parquet": {
+   "sha256": "d674d49289e0b2e8d5660013d6f5c0e216f66cd4351fd2eca416c06742ed9fb8",
+   "size": 22712
+  },
+  "capri/dat/biofuel/primes_scen/expert_ref/_symbols.csv": {
+   "sha256": "eeca0fd197884bdf9fd299a032822938e61aff9472262ed47a40910688e476f9",
+   "size": 155
+  },
+  "capri/dat/biofuel/primes_scen/expert_ref/p_result.parquet": {
+   "sha256": "269e4cb7f93184c7f53774532357dee891f603c626ee13ddf5e6bf3a9b05fa18",
+   "size": 22943
+  },
+  "capri/dat/biofuel/total_fuel_demand/_symbols.csv": {
+   "sha256": "5ffb29809cc4ba2621621352ae0fd65b1f7bd25a6ca55ca2c8e16f33b97ce0af",
+   "size": 122
+  },
+  "capri/dat/biofuel/total_fuel_demand/p_fuelDemand.parquet": {
+   "sha256": "35c306d018dc5496b1b80caf4494bbe5b7a1487ee8dc5376d4573904a73c5845",
+   "size": 6573
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT11_10GRID/META.parquet": {
+   "sha256": "9956749670b5e9757ce794fe45d62d59bf886a9353b39bb2b22cbb53e9d70992",
+   "size": 4893
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT11_10GRID/_symbols.csv": {
+   "sha256": "32b0104c5dba158806f2e0aeed3a92450e145d8f6cd448aaf283cc9c3a79b538",
+   "size": 695
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT11_10GRID/disagg.parquet": {
+   "sha256": "87d269ede0f4ade81ef3d8b27a481e18792583182a30de855013e327159cd3a2",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT11_10GRID/disaggcontrol.parquet": {
+   "sha256": "adc09e89ea764f0ff235b886cf1420beb6ad4f1e400cfa3be44509c54ef96e86",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT11_10GRID/p_LUdensity.parquet": {
+   "sha256": "d0c9e4a665cf430141ba615419544f60c78a7fa16da9b457a7e60c19c17d7add",
+   "size": 40695
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT11_10GRID/p_capdis.parquet": {
+   "sha256": "6b8674688155d5be63a9a8c1ed27b8e9c5b20aeac88002b15b013dd55580ce77",
+   "size": 49684
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT11_10GRID/p_execTime.parquet": {
+   "sha256": "fb2baad83f1ced732761f32b16f2e7b7f8eb219c5d7bbe48e7f9bb868144263c",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT11_10GRID/p_levlMean.parquet": {
+   "sha256": "93cf414077981773804ca1efd5f9f8daed3c6f894ca90751c83538c71e6d26f5",
+   "size": 30324
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT11_10GRID/p_levlunit.parquet": {
+   "sha256": "90d94d116c9bdfd29b80bdcd1fd8c4eedeb2cf4d64d6d5b0f6b05ff6b17a7295",
+   "size": 56370
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT11_10GRID/p_livestock.parquet": {
+   "sha256": "1643868d7de66bc8c4d97a3a5798195d81a1f5633a44f682b525a680590de251",
+   "size": 120743
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT11_10GRID/p_nutsLevl.parquet": {
+   "sha256": "624fc51bc9e747106dde09f2609c83566da99d8ab189146a3818bec59909dc32",
+   "size": 21245
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT12_10GRID/META.parquet": {
+   "sha256": "f513246e6b45e2f5019af14dc139dc746201781c356ec70e2efe4da66e4ac64a",
+   "size": 4893
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT12_10GRID/_symbols.csv": {
+   "sha256": "aefb1e8f8d90f169ae06c0b4762c1422daf0a9febe7c754ce946a3d3dc32e6e9",
+   "size": 698
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT12_10GRID/disagg.parquet": {
+   "sha256": "ec4c53557a4f21b33e5800658b639915da5210255d842297d2220927a74df24e",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT12_10GRID/disaggcontrol.parquet": {
+   "sha256": "a482a2c29c131e6bd27c11690d9896598c1f48b4b58cde0480bdc2ec97d8feaa",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT12_10GRID/p_LUdensity.parquet": {
+   "sha256": "94442110fa1f1e2c2841534ba695572babc47d976e97dcfe71f06c65750f0b0b",
+   "size": 122051
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT12_10GRID/p_capdis.parquet": {
+   "sha256": "9c4de2d68017fcd6c51cb55f703cf28e5a019b1ea2fb0f9e8d919b3d239fdb12",
+   "size": 137227
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT12_10GRID/p_execTime.parquet": {
+   "sha256": "da4a7d1d64634d633874d465b63100791826c0ab001c0f0abd98a03868ba9072",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT12_10GRID/p_levlMean.parquet": {
+   "sha256": "66b5f5a1ca041b26c97e3f25fd3b4cd2e5577905d3f097c07f355f8540853168",
+   "size": 111093
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT12_10GRID/p_levlunit.parquet": {
+   "sha256": "395e6aeacc5327e98ae9989f20b9bfaa7069e032063bc23722431361bdbebd1e",
+   "size": 158427
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT12_10GRID/p_livestock.parquet": {
+   "sha256": "73cf1f87f901b141cde8438097a4f8d50669fbb3ed74efdfa68ea2a422249689",
+   "size": 408677
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT12_10GRID/p_nutsLevl.parquet": {
+   "sha256": "482a535a9d41887e4659bee34551a222958f5e72a1f77d39c241bfaccadaa050",
+   "size": 77030
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT21_10GRID/META.parquet": {
+   "sha256": "798e2bf1ca2cd6e4e5a039e27356ef60eaefe15fa30486bbaae6ec694df5a64f",
+   "size": 4893
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT21_10GRID/_symbols.csv": {
+   "sha256": "0e05a39929eaf618f268a188f90b92fbed9ce3bb58b7085e049243bf70bc0668",
+   "size": 696
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT21_10GRID/disagg.parquet": {
+   "sha256": "4f985ed69ddd1a838431e5c0ac9b4283f6de1ad8c30169c1f6e1c9743b68eb5a",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT21_10GRID/disaggcontrol.parquet": {
+   "sha256": "59c5bd4771ba6ada7ddb768b3197c0db098b9ccfcac2cb2d3b708563d1351c99",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT21_10GRID/p_LUdensity.parquet": {
+   "sha256": "de93e60894df552e67f7ca510bb21b4fe638cf5e16828861932039ca00766c71",
+   "size": 78090
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT21_10GRID/p_capdis.parquet": {
+   "sha256": "68afcea517ca2d77b6f0fa74229100d22f29a1b9a3bdaffc3cfe45a7e4492da6",
+   "size": 66446
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT21_10GRID/p_execTime.parquet": {
+   "sha256": "da02fff72025ff4a79f6995fb48db1b1b303ff6f8a1af394093bb4d6231d4b6a",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT21_10GRID/p_levlMean.parquet": {
+   "sha256": "4bfef728f2c3b60cf28a63e60690103a6e88df7bee3bc7ba761bc7d66525fb00",
+   "size": 46391
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT21_10GRID/p_levlunit.parquet": {
+   "sha256": "7c01e2638b2561d5017bba16d92aff2227726d8664091ded5468661d5b84ac5f",
+   "size": 78658
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT21_10GRID/p_livestock.parquet": {
+   "sha256": "60ba8a18fb20ff0171ea5ad0dec473b1ce33a65548cdbfc8ab36477d1aedb2d0",
+   "size": 236202
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT21_10GRID/p_nutsLevl.parquet": {
+   "sha256": "f0facd73a275a862632dc685ba8397029db2ca3dde91a7bfc11d7d68389fc47e",
+   "size": 30841
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT22_10GRID/META.parquet": {
+   "sha256": "f991262d6c8240556a89cf30244aa374b696f4757b89166bebb2278df1457ccd",
+   "size": 4893
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT22_10GRID/_symbols.csv": {
+   "sha256": "195435cac3bc3b27a0223abfed569ebc56eafed5f2a3e6920aca4b1d847b09ef",
+   "size": 697
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT22_10GRID/disagg.parquet": {
+   "sha256": "c9972aa1a83677691d73bd9ceb3194902a1c64b4a21c63cdc3780d32e4af40b3",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT22_10GRID/disaggcontrol.parquet": {
+   "sha256": "250d118c4ed769e973f7768c77af8596f0df84cd4e776a0fd98de08e24d4c4f3",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT22_10GRID/p_LUdensity.parquet": {
+   "sha256": "a36308887bb7f9ef8b38fd483db514af580f3efcb220a494ed43d3abc1a68733",
+   "size": 107954
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT22_10GRID/p_capdis.parquet": {
+   "sha256": "c04cea390b43e8211e0a0c65488fbc5c06bb9cb912d80a30885f95b2a1b50006",
+   "size": 96013
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT22_10GRID/p_execTime.parquet": {
+   "sha256": "0910dc283d2a21398f25780889de7d38c22e4a4e5104146fa9c80497756fc493",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT22_10GRID/p_levlMean.parquet": {
+   "sha256": "7634585cf8736393f868435a9cab2ff1e9c9b2a068150058fac4cdfe68c314d4",
+   "size": 77806
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT22_10GRID/p_levlunit.parquet": {
+   "sha256": "357c4fc5c5cdf4ac71611a4891457fcff9a01b4429caff5d1d4cf39e4c6a7a42",
+   "size": 114133
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT22_10GRID/p_livestock.parquet": {
+   "sha256": "028779f92326705a203fc5c4dc90fa09046f0ed878e378ec6c50cf51277851a6",
+   "size": 348102
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT22_10GRID/p_nutsLevl.parquet": {
+   "sha256": "18cc5944901c43aa48d6ffa908dcb9462424560d20924de4dc23cc75b97b5b7e",
+   "size": 52595
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT31_10GRID/META.parquet": {
+   "sha256": "fcb89c39ac2709cdcc6dde7a8931c590c16d4bfcf0bb044d1a603d3f7185b19f",
+   "size": 4914
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT31_10GRID/_symbols.csv": {
+   "sha256": "834600b9fad2eb41f89eaf20730d0714ff9fffb525d8c4e4f259705df39c2886",
+   "size": 697
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT31_10GRID/disagg.parquet": {
+   "sha256": "7f07a1f7052cb3d15ad6dd6c7eb1d4ff6b164c8e328a70274b34df73d76987d8",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT31_10GRID/disaggcontrol.parquet": {
+   "sha256": "5047237b3e3d2eee9db09ce8bd00fd8d32fbeb7caf8e963c63e6ed677ce7e0a2",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT31_10GRID/p_LUdensity.parquet": {
+   "sha256": "73634e0c6b79e5342d876596da1bbcd27e3d60e4453e89f4394cb3095bac5c2f",
+   "size": 94138
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT31_10GRID/p_capdis.parquet": {
+   "sha256": "7aef73741b099a45b19cc2b6e4295a66b8a9198f2debac1f739943a0e692d9ac",
+   "size": 96003
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT31_10GRID/p_execTime.parquet": {
+   "sha256": "fc9d5102c95b88ec3341fdbd2ef2e2fb8c72a2e5df2768ca8c1d5cbebe5e342b",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT31_10GRID/p_levlMean.parquet": {
+   "sha256": "4d6bd7dd23cd69d384a003db84ddbe1e7ad2c39ac15910949d7fa89ed759920c",
+   "size": 69486
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT31_10GRID/p_levlunit.parquet": {
+   "sha256": "ddb5d54e84a71ba10823d6e115b4178eef7f2d3e62697178247cb6e0efce8cdf",
+   "size": 110766
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT31_10GRID/p_livestock.parquet": {
+   "sha256": "647ce5fca3d7379a29a417f694aed9b42cab5111cf0f5140bfad5b9201271bcf",
+   "size": 301589
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT31_10GRID/p_nutsLevl.parquet": {
+   "sha256": "9ba9636f5eba9983948e6b52f4b14eee4c95da46cc417ec40e25ccbc9966c362",
+   "size": 47865
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT32_10GRID/META.parquet": {
+   "sha256": "e3b094bd6c6e66711db26d225490be2e9ad44f0ab0d4505c39d7c243c2df60e2",
+   "size": 4893
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT32_10GRID/_symbols.csv": {
+   "sha256": "d28fcbe72c871438d1fe1effd69a7c912d0d2113d7338ba0b8231a87d71884d7",
+   "size": 695
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT32_10GRID/disagg.parquet": {
+   "sha256": "e9f2fe4dce999780b870d70d20e1d6e29141e0975ca32910841427b28a22b8af",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT32_10GRID/disaggcontrol.parquet": {
+   "sha256": "37e3b23557814f5f7d4b6b60d65c7f91d9caf8996d6ca467d9d42009a4d607e9",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT32_10GRID/p_LUdensity.parquet": {
+   "sha256": "27822c7dc5220d3998ee827a0edcd18a02b663e9fecfdd7338d9464d0f2b45fd",
+   "size": 53020
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT32_10GRID/p_capdis.parquet": {
+   "sha256": "a7232dc1fbf6a4d7d03fd44d9fb222bbeafb4bbfd1c5a3e72ef5e4b4c524ffb4",
+   "size": 35002
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT32_10GRID/p_execTime.parquet": {
+   "sha256": "6d6226009d49ea31ecca43aa72331135f0d95a2e919b9c67376ab96ad3268b10",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT32_10GRID/p_levlMean.parquet": {
+   "sha256": "2ae98788f51be20124dd3ece0cb7dfea8ac80dc58917666ae104d6e8152593ea",
+   "size": 30116
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT32_10GRID/p_levlunit.parquet": {
+   "sha256": "621c56bf0dbc79cc7ab5026cabef9f814a86ce521c8d9542968ce13aee87805c",
+   "size": 41735
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT32_10GRID/p_livestock.parquet": {
+   "sha256": "f886a219899fee9789ec30a6768ff9806427facc4c3305264c7498be6744d418",
+   "size": 160387
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT32_10GRID/p_nutsLevl.parquet": {
+   "sha256": "54e5209c7d73635f3c71dddb3892704ca501efd92609244d252bb0a80b968466",
+   "size": 19681
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT33_10GRID/META.parquet": {
+   "sha256": "261d455539083b50ceb79c7749fca17441440856ad78e4377179a4c92fe419cf",
+   "size": 4894
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT33_10GRID/_symbols.csv": {
+   "sha256": "2a2c2540a238b21c94d7e97993e6cf7bb600c89a772fa3b10f74fb8677f13541",
+   "size": 696
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT33_10GRID/disagg.parquet": {
+   "sha256": "eda027bcae271158b04396a8f2b868572bb8b634956b5d03e533c529fd6fe896",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT33_10GRID/disaggcontrol.parquet": {
+   "sha256": "4269ccc5a5b2d811482740f7155cfcff67bb5eee44778b28dcb4c9b2c4e2b7be",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT33_10GRID/p_LUdensity.parquet": {
+   "sha256": "0d2fcc1b8b749f2afd5e37295c83359384e3cd58dd8bc844bb0b02ef2fce4339",
+   "size": 102622
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT33_10GRID/p_capdis.parquet": {
+   "sha256": "b2e379cdc0dbe5e940be4b0400d5c27926b16752269b1daeef76dbbf0805b4a3",
+   "size": 60556
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT33_10GRID/p_execTime.parquet": {
+   "sha256": "0eff19c29b685132dba70d388295c617e274f998b0274da94bbe8ed82c42f59b",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT33_10GRID/p_levlMean.parquet": {
+   "sha256": "cc452b8a88fb223ee3a21626ac343d350518f50699a0671ffb96ac06ebf85d83",
+   "size": 45711
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT33_10GRID/p_levlunit.parquet": {
+   "sha256": "428c7ace2b31966aa9dfb020e9c02e04d31e708133951419090e201fbd1974f8",
+   "size": 74558
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT33_10GRID/p_livestock.parquet": {
+   "sha256": "8d0b1e14b998cd3414c3df5c7f5f24b218b2ea6f3aff5a292a1e3e5699d6afd6",
+   "size": 300974
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT33_10GRID/p_nutsLevl.parquet": {
+   "sha256": "58f67283c574598a8559fe0eacb6a6de01b74668143b8159a7e33542d5ed5848",
+   "size": 29036
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT34_10GRID/META.parquet": {
+   "sha256": "1d17c470bf85216a5f38bb1aea5b3f38281895a1c83b29cb708e2ed3e338e345",
+   "size": 4915
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT34_10GRID/_symbols.csv": {
+   "sha256": "d49317ddb09183eb73aa34d734e18cd2c5aaed2f2691e5b5f3269f759c12559c",
+   "size": 693
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT34_10GRID/disagg.parquet": {
+   "sha256": "4eb6f70d82137b805d67b99f8910ca840f3afe6b0e3d438af56060d0f2eda1bc",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT34_10GRID/disaggcontrol.parquet": {
+   "sha256": "61621abab646f7ab4b4bb603cb7bf6dbc7e027a50f5c00bda07a132f90f611f6",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT34_10GRID/p_LUdensity.parquet": {
+   "sha256": "d41d340a39861a02f7c873633cc64844d809b10e00e482609a563cfacd022511",
+   "size": 24347
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT34_10GRID/p_capdis.parquet": {
+   "sha256": "b5b67ff2a2506aa15e8e181cf11faf518c131ba00b920ef269dc6f83caa4f631",
+   "size": 15795
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT34_10GRID/p_execTime.parquet": {
+   "sha256": "b59edb172b621a74c51b5cae99a40c8f58132e6f1366a6e11b8da01e5288e392",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT34_10GRID/p_levlMean.parquet": {
+   "sha256": "deb9b04745ec630381766185d097029350ba579b63107738c86a6a0bef0ba3eb",
+   "size": 11939
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT34_10GRID/p_levlunit.parquet": {
+   "sha256": "65425d24e77998e859e5641480520fdfdff10ddea305555557d26c4681a7e34c",
+   "size": 18376
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT34_10GRID/p_livestock.parquet": {
+   "sha256": "6693722b8850b4bcf85a7bf65c38fb1d11fef60c2f9e7c414d1da7e8fd0fbb9e",
+   "size": 69411
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT34_10GRID/p_nutsLevl.parquet": {
+   "sha256": "8a15b557814869c0cfeb147816a259d98530ccf67e01dd60dfaa0a5d65133abd",
+   "size": 8543
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG01_10GRID/META.parquet": {
+   "sha256": "954d7f17f850746891d07428384715ed3a4bef9f8ed9ea8087a6a27e2bbf0130",
+   "size": 4894
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG01_10GRID/_symbols.csv": {
+   "sha256": "9566f63afad8e4bf9f214cf44a293013a1320765f0132c7d1269394e3d6a39d2",
+   "size": 698
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG01_10GRID/disagg.parquet": {
+   "sha256": "abf03e43c26dc217e5d074f7c89d6c818d1d198fd5ba2d6fb0b5ef65cbfc235d",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG01_10GRID/disaggcontrol.parquet": {
+   "sha256": "c06f988dcd7bd57d43b84eb4b3656fa724d719797d7c3d6fc6c5330134115afd",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG01_10GRID/p_LUdensity.parquet": {
+   "sha256": "738ba39035a9d882225318ae74ea0721b523b11167aec2999228eac4cbd56192",
+   "size": 117322
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG01_10GRID/p_capdis.parquet": {
+   "sha256": "ae11f729d8aa2ab7ad09f9010cb02f705e970a7987ab8b7750ed7d0f340d822f",
+   "size": 129904
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG01_10GRID/p_execTime.parquet": {
+   "sha256": "1e6ae0083ea37b6cfe050e3fdc3ef2bec5428fc5556895fb3e6b3d643a8a7d0b",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG01_10GRID/p_levlMean.parquet": {
+   "sha256": "ecffddcbddc3782e2f102fde4f0ece285fd71abd0828ec847dc554e257767a1e",
+   "size": 99139
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG01_10GRID/p_levlunit.parquet": {
+   "sha256": "dc1434ce9b2829af8e23a224adc7f102322cd0ce0f503dc2290065370b14858a",
+   "size": 153499
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG01_10GRID/p_livestock.parquet": {
+   "sha256": "23e7fdc3399058522844e72bba0b752d19ec517465e4ad30a4d3fef9e5437806",
+   "size": 367388
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG01_10GRID/p_nutsLevl.parquet": {
+   "sha256": "9a1fecd473e488878373e753c37fb53aacefb445dc40280d37a96822d624a367",
+   "size": 67359
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG02_10GRID/META.parquet": {
+   "sha256": "b20fe61cf68cb0074cdb0e0096c9946ed26310d90d0c4e508940a227127bc8a8",
+   "size": 4894
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG02_10GRID/_symbols.csv": {
+   "sha256": "4268360733adf89ce161d991f072f5bd05141efe6e9f4cbd1c47853877ed48ee",
+   "size": 697
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG02_10GRID/disagg.parquet": {
+   "sha256": "6f348d8c9ae60400969d6910e440dfffe45b676255cc0220ec5f986ad15661d3",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG02_10GRID/disaggcontrol.parquet": {
+   "sha256": "861fea482ab0a5b6bdd136751e12357633540fd9261a50241de2bbe3bd328b67",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG02_10GRID/p_LUdensity.parquet": {
+   "sha256": "403051e6bc18f285616c8723099c9988a8c76c6f43b500a601f151a7be051401",
+   "size": 77209
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG02_10GRID/p_capdis.parquet": {
+   "sha256": "5b4397926d9a68d5bfcfd6b8ff18520789251dbf176350e5697355e611a40626",
+   "size": 91688
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG02_10GRID/p_execTime.parquet": {
+   "sha256": "2a5e2004a02a92c6927255a4e759058d946ca002f68e607699ded5c6da9628b3",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG02_10GRID/p_levlMean.parquet": {
+   "sha256": "fc5ec4b7bda6154c2a9a94836b325b32159f0921cf67ed05ffa4cce7987daada",
+   "size": 82541
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG02_10GRID/p_levlunit.parquet": {
+   "sha256": "602e949d0cdf260652f23b69077402d0c213d655b413de7422ef332abe118d91",
+   "size": 108148
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG02_10GRID/p_livestock.parquet": {
+   "sha256": "ca1f14da65e04035c7a145b7e67bdd6bb822502716e715bed009f7d6de713c94",
+   "size": 259196
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG02_10GRID/p_nutsLevl.parquet": {
+   "sha256": "5464b9c735d758fbcc7f91191117b3dfc7a9a29ae4a09459577b1683a40a58eb",
+   "size": 56596
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG03_10GRID/META.parquet": {
+   "sha256": "f09f931c982d7c583057c94140b2b6c093dfbef4a6282cea774a2036087db3aa",
+   "size": 4894
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG03_10GRID/_symbols.csv": {
+   "sha256": "2cff3d12799e7133e3b6b0fb6d13e7013d23817d63cbd9de509fdf89e49d2aee",
+   "size": 698
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG03_10GRID/disagg.parquet": {
+   "sha256": "93c7fe9ab19cb485484c849b1b97445227c2fa0ed2ef3d789063671c34f93069",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG03_10GRID/disaggcontrol.parquet": {
+   "sha256": "54423548aaed30469da08b4c1ad5e23ecd2f99c8bdb35a74cad750c1589cc92b",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG03_10GRID/p_LUdensity.parquet": {
+   "sha256": "06aaee51a4624632dbd8fc2bac284ee3cbb084676bdc6aa6c1c4de1156fba48a",
+   "size": 82549
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG03_10GRID/p_capdis.parquet": {
+   "sha256": "1de0ba04341954a3ec03626e03d039935ada96eea719881c5560ea6d1127278e",
+   "size": 96200
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG03_10GRID/p_execTime.parquet": {
+   "sha256": "333d12cbd28e950c4d7abd4d10ba9b09b2be5e47de4a8cd2bab336a277eba247",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG03_10GRID/p_levlMean.parquet": {
+   "sha256": "b7adeef59ebf03b40b8ed1314b9f47683602fd5dc7f1f7977e9ce2bf1afaf7e7",
+   "size": 83843
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG03_10GRID/p_levlunit.parquet": {
+   "sha256": "dd8e395bb12789d71140f60a7b0c155f8cb60e8a35ceccc475fe2b5539c0ced2",
+   "size": 112621
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG03_10GRID/p_livestock.parquet": {
+   "sha256": "a60031062a34db7ffdb7acd78432d193177a2c5fea3f8a3be43eaccd3c41a76a",
+   "size": 278464
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG03_10GRID/p_nutsLevl.parquet": {
+   "sha256": "6bd2ed288279388d8123cf0b3c3ce19f44120fb0fbac7995598a721232ce7881",
+   "size": 58577
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG04_10GRID/META.parquet": {
+   "sha256": "f3684b80b0765bbb2d6b65cc9bcbfa1b7660a7e3cf000c1582a0514716b19b7d",
+   "size": 4894
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG04_10GRID/_symbols.csv": {
+   "sha256": "cfca95ab3158b2fcd6ca5997c20343df7c8e7137b1e6224d5e9cd7dd9737c243",
+   "size": 698
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG04_10GRID/disagg.parquet": {
+   "sha256": "1ef4bd7189abd2a37f68e78ca454936f0ac7660f520c56a062edd9d5f2c53e62",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG04_10GRID/disaggcontrol.parquet": {
+   "sha256": "4203ebeba858002ee6af0ed92f42779a0a9b8e7429acac4df192911531a0b651",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG04_10GRID/p_LUdensity.parquet": {
+   "sha256": "d2eb0a8f93d0a42056daed7326cc3ea1d855ec9c7d25de07d4a24a59fe379a0d",
+   "size": 117965
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG04_10GRID/p_capdis.parquet": {
+   "sha256": "1d35fe8f06e205e83c066c4cba90fbeca26829cf168c6b47605c772dee329552",
+   "size": 126222
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG04_10GRID/p_execTime.parquet": {
+   "sha256": "a44186134d4fffecf6a747b61a9667c9d874560053365bdef6fb6d7d26f514c1",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG04_10GRID/p_levlMean.parquet": {
+   "sha256": "77b5dce771969190a1e41b313afc35c6edf443a7aa863f5b584112c212ca8e29",
+   "size": 94471
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG04_10GRID/p_levlunit.parquet": {
+   "sha256": "34011c53fb19441a5b2cf55a869f430a79f9ae035c7454749c91c8f266003ad6",
+   "size": 149624
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG04_10GRID/p_livestock.parquet": {
+   "sha256": "b91d00a4fffd6cbeda0c517bc3bd80f3012444d7daed71a3bab69e51ef9b64db",
+   "size": 374912
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG04_10GRID/p_nutsLevl.parquet": {
+   "sha256": "0e45b6051dace62060b8c9c406bd45161985e70e5d4496e63d068a49badbac75",
+   "size": 62802
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG05_10GRID/META.parquet": {
+   "sha256": "025f9b98c833d21985973056f2321d0e3dc6d95da97df4152dd67b23daed506b",
+   "size": 4894
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG05_10GRID/_symbols.csv": {
+   "sha256": "bf28eaa25385cf3da4d08e5fd11ca96f8e26f18086b43729a7b6af45f1fc18c1",
+   "size": 698
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG05_10GRID/disagg.parquet": {
+   "sha256": "30b8b4f4f1b223156c0fde8b1c8dde6e45d95f66c091031b28e1457f3b4e4611",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG05_10GRID/disaggcontrol.parquet": {
+   "sha256": "cb7838c4ec7556d0aa49fdf17a781055bd79915cf01491c258ef00e090264433",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG05_10GRID/p_LUdensity.parquet": {
+   "sha256": "925d7e796472c3a8de079e5781fb503e54e76c0143f2a6466c551961a9e1ba8f",
+   "size": 128206
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG05_10GRID/p_capdis.parquet": {
+   "sha256": "a762fd31c37b0611b2779f9e0081cea2cea95f2d9b3e8e54de91ae34fc41287f",
+   "size": 159252
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG05_10GRID/p_execTime.parquet": {
+   "sha256": "77fe207459b94b9e7313901634b0c7f53b73a809b0fd603c5eae7bdb4651bf57",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG05_10GRID/p_levlMean.parquet": {
+   "sha256": "ff939df81815e5ef06f8f730252d04d739f349a264297210f52b95b78e5e8a26",
+   "size": 117656
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG05_10GRID/p_levlunit.parquet": {
+   "sha256": "42fc92af8733bf8c9b2c40b546ebf6ec6041c4d327e229e083b4b11ec5c234d9",
+   "size": 186916
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG05_10GRID/p_livestock.parquet": {
+   "sha256": "7aab3da236ae53c9c687b5f1ec67b153ca16d3e60e0517930a14e51c7488604b",
+   "size": 402426
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG05_10GRID/p_nutsLevl.parquet": {
+   "sha256": "a0e0e991551f22db2e3b9c819c85792b9b391bc6c3bbd01c523b08c5e477278d",
+   "size": 81218
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG06_10GRID/META.parquet": {
+   "sha256": "45c40d3daa2f5cd3876d2a76832fce254a57d35c6bcf3f8cb07ab381ff245998",
+   "size": 4894
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG06_10GRID/_symbols.csv": {
+   "sha256": "214dc974f2ebe119106818561d33c9cda8d7dfee9ebb88dbebd994c784d12a99",
+   "size": 698
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG06_10GRID/disagg.parquet": {
+   "sha256": "e5e6a39b4e40d847d9c66dcfc76ade90c7951d1be50f7bea1a2fa75df3cdad55",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG06_10GRID/disaggcontrol.parquet": {
+   "sha256": "70fe7204a81e397b9aaeca010a880bc8324eaacffdd26740d5f5e96bb6f8b739",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG06_10GRID/p_LUdensity.parquet": {
+   "sha256": "c39ef4bee27d585775a2ceafacb428f6f2ecc3577efb6bf2fc434c7a7debc432",
+   "size": 126431
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG06_10GRID/p_capdis.parquet": {
+   "sha256": "0ae614596e04fc3801202c9747c670924e3481af15658cfc3e6b30d234081af4",
+   "size": 151091
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG06_10GRID/p_execTime.parquet": {
+   "sha256": "d5faa14199143ff06e687656d9f322d9ccaf995242a3bdbb8a4066894e041abf",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG06_10GRID/p_levlMean.parquet": {
+   "sha256": "4819fd4627074239199260f8a1cf28352ea1363f1dcda91b6a349d68a7f74f3e",
+   "size": 108544
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG06_10GRID/p_levlunit.parquet": {
+   "sha256": "fa742bf40c837edb8895840a3a09172d30c748edbc14d724ad5064d28c2d1f11",
+   "size": 177894
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG06_10GRID/p_livestock.parquet": {
+   "sha256": "0144b1f160f17fc1386a3a194e98fc322aad113591af3d6b558cbd8208814a17",
+   "size": 404324
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG06_10GRID/p_nutsLevl.parquet": {
+   "sha256": "a3c1d97671089f34011f990b264b7b4d3043e01aa5096567c7af189b04082ecc",
+   "size": 75634
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL21_10GRID/META.parquet": {
+   "sha256": "10dcf9620b37d9d78dca3dd99de2bc9d00fa21b66688f2b285aaaf1983e3681d",
+   "size": 4893
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL21_10GRID/_symbols.csv": {
+   "sha256": "da103f8d626b7b2c72eed25d424e0891fdfd06453c91a936af37c022d5e7e2ad",
+   "size": 694
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL21_10GRID/disagg.parquet": {
+   "sha256": "80d9dbd2a8d64d3c48749c5ccec9f8f2b667614736b94fbfbf5349aa6c3bbb17",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL21_10GRID/disaggcontrol.parquet": {
+   "sha256": "fc201ab281da7df4176317539b544dfb349be8e02b395b83881c2c40ad3d4e15",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL21_10GRID/p_LUdensity.parquet": {
+   "sha256": "d7ad393a7c52cc76a75571479ad09a81af449d0f060b49d5362f9c7a5a5a1d67",
+   "size": 22530
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL21_10GRID/p_capdis.parquet": {
+   "sha256": "59e9c06c13a218a5489d1a55892e4fd0ec1185fd28e5cb0704af040d2e20135a",
+   "size": 24332
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL21_10GRID/p_execTime.parquet": {
+   "sha256": "1045bd6e26b2cdac0b03793bc8f57605853944f5ac0db98b18126a69f1bbb15b",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL21_10GRID/p_levlMean.parquet": {
+   "sha256": "03bd20c5fd374aa821e2f9f43820692c880978130c831d240c4b01d47d78b832",
+   "size": 20588
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL21_10GRID/p_levlunit.parquet": {
+   "sha256": "a32798507f7cb56fc96af0c2b693798f858eea99130abf6c5a0fd82e615c5b17",
+   "size": 27884
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL21_10GRID/p_livestock.parquet": {
+   "sha256": "d138285485315c04a6736a349085afdd5dad59363fdb3df4bd1f3548331ac8e9",
+   "size": 69278
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL21_10GRID/p_nutsLevl.parquet": {
+   "sha256": "1969b889ac484bc8db0c87de5dd9f2c288f2b8b2802b26bb6e1428c311cb36bf",
+   "size": 14827
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL22_10GRID/META.parquet": {
+   "sha256": "556d004136012fe1b3948294417ec0ca181a1956f1342c6f123b0794ef6817d5",
+   "size": 4893
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL22_10GRID/_symbols.csv": {
+   "sha256": "8da39f806e1eb73e64c2219b55820848787b16cbe999cd8b21fa589ef89e3fc6",
+   "size": 694
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL22_10GRID/disagg.parquet": {
+   "sha256": "81e52101d073220c427275fe560113e3576436565ba5084801dd65f560499145",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL22_10GRID/disaggcontrol.parquet": {
+   "sha256": "7cf6af0df75f66e5b8f87f3501c43706aef36b99aa30d5a7389face6b1478535",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL22_10GRID/p_LUdensity.parquet": {
+   "sha256": "9e2d7f55b54688d71ce04776485e891a522dbf7cccfb2deb2bf0bbc9d2583e41",
+   "size": 26127
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL22_10GRID/p_capdis.parquet": {
+   "sha256": "821bf880b8cc6ae9c39b5e588cf7930b13a84443909a085ebb63d44941e11265",
+   "size": 28425
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL22_10GRID/p_execTime.parquet": {
+   "sha256": "bba99b9348fb30100827072b66b7d59292cda663d2e907746b958d781fc5b694",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL22_10GRID/p_levlMean.parquet": {
+   "sha256": "7e739df7aa3e665152ff3890a1e5efee90a9326a43ffade0cb4ba3a4262e0149",
+   "size": 20165
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL22_10GRID/p_levlunit.parquet": {
+   "sha256": "4e1a43b673c018baf2cff50ce584f700a469d8294c3bc25c359f3aca9778ed6c",
+   "size": 32751
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL22_10GRID/p_livestock.parquet": {
+   "sha256": "78b86774c3ceb791dc7383b42a9faec56b6bdcfec70d2aaba6457956bacc49e5",
+   "size": 75720
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL22_10GRID/p_nutsLevl.parquet": {
+   "sha256": "dff11aaab508209a6d1e0163ff5569c482f8bf7892a2482fc23090d71e80dd7d",
+   "size": 14429
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL23_10GRID/META.parquet": {
+   "sha256": "4201692f66107dc1f32cd72b52cb0af395d29ea7df6532370db4285e93e25f74",
+   "size": 4893
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL23_10GRID/_symbols.csv": {
+   "sha256": "414363f81402d04040652ba142bcb578019d30f6b9d06ac681b9470f66cc1ec3",
+   "size": 694
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL23_10GRID/disagg.parquet": {
+   "sha256": "e7882bd0019e7676f488e0ff31583480340736cd80e1ff533d74d6894ea9a044",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL23_10GRID/disaggcontrol.parquet": {
+   "sha256": "5ae24f4c83f079803884c7d8d44f73ac1cd9cbe31f59d03cba93e303b9b0b8e7",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL23_10GRID/p_LUdensity.parquet": {
+   "sha256": "d0907ae08fa64c649ef4288eeba0568a88b42240432bbcaef6b595f5487df483",
+   "size": 25546
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL23_10GRID/p_capdis.parquet": {
+   "sha256": "43cc948e56984b9143778b302a3213da3699a569329b8163a7905250e65179cb",
+   "size": 28312
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL23_10GRID/p_execTime.parquet": {
+   "sha256": "f302d0180ee671d48e6d5235405c51372853ddb3dc2548f1d19c94f258d8900a",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL23_10GRID/p_levlMean.parquet": {
+   "sha256": "3a46f3edfb551816a031a64bffc798e2286e57a28234e36ae8ccf652d3ef08ea",
+   "size": 21047
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL23_10GRID/p_levlunit.parquet": {
+   "sha256": "9375fbd2a82d2e454bedd4dd7fe24dad79fbab3feeb6c98c11cb8fc2447b6e38",
+   "size": 32686
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL23_10GRID/p_livestock.parquet": {
+   "sha256": "993b0e9cf5b413969b9d68f9eae5ec96a2462900032fc3e2d47b074f73d23ab3",
+   "size": 76745
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL23_10GRID/p_nutsLevl.parquet": {
+   "sha256": "cf8a6b11ffa0caed44803685666f6d6d039e06a6662735f5045d36c75a8f853c",
+   "size": 15164
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL24_10GRID/META.parquet": {
+   "sha256": "6880f5b5173863b6592cbd8eef7d141411400f7dbee3f0746a7cd68193c423e4",
+   "size": 4956
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL24_10GRID/_symbols.csv": {
+   "sha256": "d4452b9f98a87a645781d89d7621d61527834bfad49abd69d9fff70fa21b3c43",
+   "size": 696
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL24_10GRID/disagg.parquet": {
+   "sha256": "1f290ce4b44b67ce8887f0504d6ee33c924c5d8434d2e01c50b52d30bfa81931",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL24_10GRID/disaggcontrol.parquet": {
+   "sha256": "2c9e5829683d535a64d5571762bf339135853ecc0d7705b4effe1e72a5c3fdab",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL24_10GRID/p_LUdensity.parquet": {
+   "sha256": "57d19223f7bcae02961c056a7228e71014f2f8f9a08decb7d0bb86ca4831bbf5",
+   "size": 23404
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL24_10GRID/p_capdis.parquet": {
+   "sha256": "abb505284568cd747a8318dad70d111b53df522d61339e3cded5569e426860bb",
+   "size": 25626
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL24_10GRID/p_execTime.parquet": {
+   "sha256": "980a61e283568ce21fbc6162850168e9446f7511c9e142d2d9308f149c7722eb",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL24_10GRID/p_levlMean.parquet": {
+   "sha256": "82db11efe93e874fd74e4c670143f464449f1752191b2e452284fc522cc5b42a",
+   "size": 190656
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL24_10GRID/p_levlunit.parquet": {
+   "sha256": "b66acd0b11a66f2fd3d2584d9bcd865291087decf0a4338816bf0a9abdde3225",
+   "size": 29097
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL24_10GRID/p_livestock.parquet": {
+   "sha256": "3215980626ccead0ea55f963d6c497dee927e0ebf3326d8180a7d5e25953dfcc",
+   "size": 221518
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL24_10GRID/p_nutsLevl.parquet": {
+   "sha256": "2d32201d8ab508e240799e93bc1cc184d68b3cfbfe299c5b87f2c0764e8d8dfb",
+   "size": 143824
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL25_10GRID/META.parquet": {
+   "sha256": "9b088fa1c549133ed706e431809524d4bdc47c4142356ca4e29428e4b0ddf48f",
+   "size": 4894
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL25_10GRID/_symbols.csv": {
+   "sha256": "516c82cc99cc3219e6d3bfbf9e31433742e9927ad16b699eed10ccaad2b54e09",
+   "size": 694
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL25_10GRID/disagg.parquet": {
+   "sha256": "9fdc55ea0fa20093222912e281cc160e152c166978f885d53556fb2eba1428ce",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL25_10GRID/disaggcontrol.parquet": {
+   "sha256": "af34340c39baa0e519a0352db29e6353241c8caec9f896e84249429e8ee3afe7",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL25_10GRID/p_LUdensity.parquet": {
+   "sha256": "a3fb40885ddd853b64fed9eea0040265d51bdebb86de60b5b799902bdbba0bb6",
+   "size": 20521
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL25_10GRID/p_capdis.parquet": {
+   "sha256": "5af1a0f7f3aae594d148559f34ca59863d61f091aefafa7109c616f4c7a53ce1",
+   "size": 22771
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL25_10GRID/p_execTime.parquet": {
+   "sha256": "16c172addf0befcdc67290e05b72748bdea46c491f48ce9bab7735075200f4d0",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL25_10GRID/p_levlMean.parquet": {
+   "sha256": "233b4e5ed0e75f6a1d53588c3e639f22c2dd0c275d1178465a902eaafe373081",
+   "size": 22971
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL25_10GRID/p_levlunit.parquet": {
+   "sha256": "b6d41ddba839d9a3faafb6157d7e2d18a4c60875f605a222db838d82b07f2c7b",
+   "size": 25846
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL25_10GRID/p_livestock.parquet": {
+   "sha256": "d057aeb4ccebc486aa0b9eaf1e19101a2441a5f223f7da6e221a18778437b022",
+   "size": 67149
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL25_10GRID/p_nutsLevl.parquet": {
+   "sha256": "00410eadb788712c31a94125e5f2f9cef89f5169224e38809640359171c2140f",
+   "size": 16824
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL31_10GRID/META.parquet": {
+   "sha256": "74345c4b90072081336a2bb1d88c27ee52818c6e820a3d238933a1a98a4354ba",
+   "size": 4893
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL31_10GRID/_symbols.csv": {
+   "sha256": "dca57c312fedcd24beb7c74293a429cc40b3328d16997ffbfd553b59f5a6c130",
+   "size": 692
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL31_10GRID/disagg.parquet": {
+   "sha256": "196b6ed6a5f5e8b9ec96470ad611e52cf12b9f55017f643169e54ebf9d52210f",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL31_10GRID/disaggcontrol.parquet": {
+   "sha256": "693a6e4a4309140e6603d3374a6ab2eb116443b4c711c4dd4bdcc07d01be4b48",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL31_10GRID/p_LUdensity.parquet": {
+   "sha256": "88e4bd842d767f300874ff02bb95bc2c996324e4f09b9cb0e1b40cb03d57ecb8",
+   "size": 10905
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL31_10GRID/p_capdis.parquet": {
+   "sha256": "dbca5b4cf383e35567c5125939b9ea990a4e1350a66c72e2dde035d929326227",
+   "size": 12065
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL31_10GRID/p_execTime.parquet": {
+   "sha256": "8dd6ca087b78d12e22aebb7682e55cbe3be68ae8ad30d000faad8c496674d50b",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL31_10GRID/p_levlMean.parquet": {
+   "sha256": "05020e3a313b4330926c3bbf9c9763b3a1c33e659d8a2012597ce4485fa38df4",
+   "size": 11814
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL31_10GRID/p_levlunit.parquet": {
+   "sha256": "2a745e2631cdf0a15545de4ea9dcbfdf0cb83c3df8a8183d5a6e8045f60dd4ea",
+   "size": 13270
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL31_10GRID/p_livestock.parquet": {
+   "sha256": "80369360c71c35564d5bcf72bc7572b65346488425bcdf22c4910fa98f8e23b5",
+   "size": 30962
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL31_10GRID/p_nutsLevl.parquet": {
+   "sha256": "cc0a47f4505e342e71d2aeb87774923d440a49657a5891f5de0c7e85267769eb",
+   "size": 8766
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL32_10GRID/META.parquet": {
+   "sha256": "6a3601564f8bc5c5661b0cba8e0a4553e24b81e2f1e5f0a8afda5a3a7f39cac7",
+   "size": 4894
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL32_10GRID/_symbols.csv": {
+   "sha256": "66c155d56756dceab0b0139a20356f3bbffa1d68d5748c6ae3ae8b4ba1a4c1a8",
+   "size": 694
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL32_10GRID/disagg.parquet": {
+   "sha256": "2093c62e23626b010ffba8acc8a93879d4a61bd19d7c10b4d1807763af4a0fb7",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL32_10GRID/disaggcontrol.parquet": {
+   "sha256": "a72b5370ef902ae8f7e93ababc4eddf3416bbc8af0f1f7b26954a5738cac67f2",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL32_10GRID/p_LUdensity.parquet": {
+   "sha256": "3d0ca16564b6f6a5cd66558173fe451bc077d13a3dbcf32b09f51d6a165fe42b",
+   "size": 36408
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL32_10GRID/p_capdis.parquet": {
+   "sha256": "a53d33e3edcbd3691107b459d4c37ae195e8b6a45ba27a9412d1f24dc625e9a4",
+   "size": 38761
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL32_10GRID/p_execTime.parquet": {
+   "sha256": "5870d7d804739731b8cb77a3d50d31b7e023a0a9d79cded180e3b42c08a896c1",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL32_10GRID/p_levlMean.parquet": {
+   "sha256": "3ff9e4b4850d377e6f8e0423ef8653cd3f09ec2a7fbefc9787b285ae899878d4",
+   "size": 29954
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL32_10GRID/p_levlunit.parquet": {
+   "sha256": "3c56298e558372aec1ae4b04ad9d0ca23d1d1d9b04514a9cf3673603e54e35fa",
+   "size": 45658
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL32_10GRID/p_livestock.parquet": {
+   "sha256": "7609d36abe5309ff8b947785fc1719743fc9cdf1899d9ba19cc1894100d06781",
+   "size": 112914
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL32_10GRID/p_nutsLevl.parquet": {
+   "sha256": "1668230d8f2f4054ad0629a9ef507b4dcccab7c16330fa19071af134fdd51211",
+   "size": 21118
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL33_10GRID/META.parquet": {
+   "sha256": "0adadaad868e3f51a98d4a7f0364473b9105bd9eabb8a6c41301e6bb844fd9f9",
+   "size": 4894
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL33_10GRID/_symbols.csv": {
+   "sha256": "6a52ec4e98be130ea1aa1592bb9daffc26144782d016e074dc886402811bcffb",
+   "size": 694
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL33_10GRID/disagg.parquet": {
+   "sha256": "bdbcfc43ad5e0c7635dca4df984b9fde1c859191b4b1fef2f9b8e430d3969e8c",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL33_10GRID/disaggcontrol.parquet": {
+   "sha256": "a6b40afe47bfbfd8d41eaec4a02e049d5c6a1a8a96709d2ed7d081596993a817",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL33_10GRID/p_LUdensity.parquet": {
+   "sha256": "f501476fa42c53e0efe9ec86f45d5f15a8dc14f1ecc736a6a860785a97c63eb7",
+   "size": 27902
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL33_10GRID/p_capdis.parquet": {
+   "sha256": "8c22289351ccd2628d9bb984c04e107ee8d50ffb0c7a83baae425156677d39a8",
+   "size": 29231
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL33_10GRID/p_execTime.parquet": {
+   "sha256": "fe15d15f23766caa925c7779ecc0ed3ce7c949cabf105ee5c3b07943a0cf5544",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL33_10GRID/p_levlMean.parquet": {
+   "sha256": "a2fd0e14d0f65a9568150ea1ddfb72b51df4ebdc4884d5ca5d0e3543c0d77560",
+   "size": 24321
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL33_10GRID/p_levlunit.parquet": {
+   "sha256": "84670bc2d15db349b6dc94c35f4e7d0776cce3c8c11b7db6564bec97b6270a2a",
+   "size": 33751
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL33_10GRID/p_livestock.parquet": {
+   "sha256": "214c1ca5203fb0898b6ae8c39e6be2046ae50a5464157582504302c4f49bdfa5",
+   "size": 85669
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL33_10GRID/p_nutsLevl.parquet": {
+   "sha256": "6fe3f2d4959771ef25d7159f47dd49dc83d2e215f4048dddff10ae4562b59612",
+   "size": 16801
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL34_10GRID/META.parquet": {
+   "sha256": "f2c1ca5eebf026eee6d831fcda12b42fb6075130607a840cba0fe5991484e6d6",
+   "size": 4893
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL34_10GRID/_symbols.csv": {
+   "sha256": "63b60868414f0db3f20c8d2c6561b372374f2f67379d2e3f58e6f7f3d48f9689",
+   "size": 694
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL34_10GRID/disagg.parquet": {
+   "sha256": "e6890037c718b9ad32cf7cf1e7509954d01b6df97eec3ed8b5c225b092ac83a2",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL34_10GRID/disaggcontrol.parquet": {
+   "sha256": "5ead94ed0776f7fb038047516fe23e2f3f19658ecda99ab73bdb6fb92495a751",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL34_10GRID/p_LUdensity.parquet": {
+   "sha256": "478e6a06454af5b1ec4df891e7282e4e12f32ba58596baa3aae1f5c2e958a48d",
+   "size": 32518
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL34_10GRID/p_capdis.parquet": {
+   "sha256": "2aad0daa2a727bd89c751b3e8ff5f388d9d2998a8d64c7df3b77df5b284c49b4",
+   "size": 30842
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL34_10GRID/p_execTime.parquet": {
+   "sha256": "7567fc16cc5c8e46d3b98f8452cf990ebb9ea86820f924cdd5e4e6d1c7ff3dbb",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL34_10GRID/p_levlMean.parquet": {
+   "sha256": "8b76d3ef32864e5b61bfdd6d4a2f19d503b07455aea0b6c1d964db7b720fea5e",
+   "size": 27522
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL34_10GRID/p_levlunit.parquet": {
+   "sha256": "2ebc6929aa0f9a1df0ef2bcbb58824dd47f3e69e7010fd6155f0e0f34e7ea361",
+   "size": 36816
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL34_10GRID/p_livestock.parquet": {
+   "sha256": "98d1b87f45dab22b86714cab8158a5c5ba62e535798cfab7ca8d7706f02dd2d8",
+   "size": 107595
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL34_10GRID/p_nutsLevl.parquet": {
+   "sha256": "832a9e5e4a98f4d0ffb3bc94cbd7d34ffd18c8ead3317b68291e7f4092fee965",
+   "size": 19014
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL35_10GRID/META.parquet": {
+   "sha256": "2ac09e9378d6f299767ee98c7a3e23bb4aba798a16c98431c6b86482c08803bf",
+   "size": 4894
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL35_10GRID/_symbols.csv": {
+   "sha256": "c4bd4294559050a4514615c092440f709c78c7f3db2d9be67ce5236dd40392ef",
+   "size": 694
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL35_10GRID/disagg.parquet": {
+   "sha256": "cf2fe0d869d86d67792ad1249814a1f3fd09355fa1fe6a116ecfb89f5117accb",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL35_10GRID/disaggcontrol.parquet": {
+   "sha256": "4bb1398621eef2e679b57ca16afa01b6e8db1b854160c40c5141b29aba5ee55a",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL35_10GRID/p_LUdensity.parquet": {
+   "sha256": "2c661abb5afc9cd3211f1b7276a5f8e11051ad26640e738d9b2d0a681892b95a",
+   "size": 26087
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL35_10GRID/p_capdis.parquet": {
+   "sha256": "6e0bfc23cf2fa059c7f15952bd7ce017c51224b112ae3d31ef7786ff29209f35",
+   "size": 28926
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL35_10GRID/p_execTime.parquet": {
+   "sha256": "4a6059a18abd284bf635a488a3094a6a96379da2de72507b905f85da705e298f",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL35_10GRID/p_levlMean.parquet": {
+   "sha256": "6b25d640fb057a0f30d9626edbe73c5a4977f3e35fbeb048d888c0a7825e595e",
+   "size": 26962
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL35_10GRID/p_levlunit.parquet": {
+   "sha256": "1e1b9c7cac860a7f401143bf9d1097719c4abf60f95a64429d3fc5c0c6979b92",
+   "size": 33230
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL35_10GRID/p_livestock.parquet": {
+   "sha256": "5eb4d9564c82144f99a00271feb700ab8ca1a854625583d838fefef89d84e327",
+   "size": 83041
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL35_10GRID/p_nutsLevl.parquet": {
+   "sha256": "122902feb8a5eede493ae6fa2499111385fd9d97bbb901d34131c2710b3a7ba7",
+   "size": 18763
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL40_10GRID/META.parquet": {
+   "sha256": "86f27917144ddbca0747088dc3924327ed7b78dd06e7456f49d6efea919b658d",
+   "size": 4893
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL40_10GRID/_symbols.csv": {
+   "sha256": "b7afbd222cfde005f2fa7cfa056d3b3781a985c02820e0b5f960fa36e593c922",
+   "size": 693
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL40_10GRID/disagg.parquet": {
+   "sha256": "4d28649066ea5a93493a9162b74acb14700bb9aae4a96ee2607109e2c74dfc2f",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL40_10GRID/disaggcontrol.parquet": {
+   "sha256": "a8b1ca2dfcbbadda4ed3c35d31d7ad2d2cd0a6bb15e0b432968f5f38dc1d00e9",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL40_10GRID/p_LUdensity.parquet": {
+   "sha256": "c59fd8840d0df8f7c0d1b05487ff8a13bf6591c7be040b0a706a4b3c027eac88",
+   "size": 21958
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL40_10GRID/p_capdis.parquet": {
+   "sha256": "aa488481b8425c8d3c2c95c32e9b524c8b2370a5d7f4aebe91841a31741adfc2",
+   "size": 21296
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL40_10GRID/p_execTime.parquet": {
+   "sha256": "1f2b91020b3b3b568f744cae233887a5e6496ebaff5e0f83ba3325a5a24a45b1",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL40_10GRID/p_levlMean.parquet": {
+   "sha256": "cfa175d5c7e2d19e424f9135b386d375615e0c3d4b524f482033f91383c8cbf5",
+   "size": 15671
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL40_10GRID/p_levlunit.parquet": {
+   "sha256": "558c8b8c1d762015f88f8f6d925925427ac0787586ffcb03a4cb8185a62098fc",
+   "size": 25018
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL40_10GRID/p_livestock.parquet": {
+   "sha256": "03000f2f4a30ca9eb9de1cf55e2186f350c2b0e112d0638103ccfc507eaa63d5",
+   "size": 63336
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL40_10GRID/p_nutsLevl.parquet": {
+   "sha256": "1465be75ab4cb55a29d4be9e4544a8c6c4653c782be33779e687d36676a2aff9",
+   "size": 11202
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CY00_10GRID/META.parquet": {
+   "sha256": "f285b9bc8e0bfc3ab96ce58f72d8f1a71f1693051cb5a42b69e80874111f581b",
+   "size": 4894
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CY00_10GRID/_symbols.csv": {
+   "sha256": "c93668a425704e2b726315817e09b74a5ef1df7307fd5255229c79d00b2fec3a",
+   "size": 695
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CY00_10GRID/disagg.parquet": {
+   "sha256": "2e52e8e3f1b8876704822d1b2133536542e5fa85cb840d306f83b9f491383d6e",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CY00_10GRID/disaggcontrol.parquet": {
+   "sha256": "7ea906e73c18d8eccc981551c4ba5563395eeaf7f6df921e6b6768b4f021b0bd",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CY00_10GRID/p_LUdensity.parquet": {
+   "sha256": "d82f6be256af64c14ca9e0c7ff0fe2ece61cad9096d0779d47f70e13eb2ef920",
+   "size": 29542
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CY00_10GRID/p_capdis.parquet": {
+   "sha256": "8a9f86c6def24dc8f012cfaed0811f8e28548c816079a0db0fcaea758f94dcc2",
+   "size": 39737
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CY00_10GRID/p_execTime.parquet": {
+   "sha256": "4096ecb967f8b09b7543eb8c3f9a2d837769315be66896fabeb18277c1d4eaf2",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CY00_10GRID/p_levlMean.parquet": {
+   "sha256": "98003f929557b3e4be3f07b6f00a2a43875b33d7935c9a3adfa3257efab45aed",
+   "size": 36292
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CY00_10GRID/p_levlunit.parquet": {
+   "sha256": "981905ca4be382a63d6a02af899287636365fc8e37007da886351cf73523b8a0",
+   "size": 45958
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CY00_10GRID/p_livestock.parquet": {
+   "sha256": "12f08cd21e2caf8e470d6095fe40a8d41432556a4b29ed775434dd6843feba3d",
+   "size": 96073
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CY00_10GRID/p_nutsLevl.parquet": {
+   "sha256": "7b5efef4319d76d8e22e419c0d89851c01e17050f80b28f250fecb22595033cb",
+   "size": 25960
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ01_10GRID/META.parquet": {
+   "sha256": "29350e3648094c9d35e34a91b7d0cfff476863ba895576cc0f0496171ee17614",
+   "size": 4894
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ01_10GRID/_symbols.csv": {
+   "sha256": "66d2496066aa606545fca1ce129560ceae9574e43b527bd75ab3b117c23262c2",
+   "size": 689
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ01_10GRID/disagg.parquet": {
+   "sha256": "00cfd026d40a574468c55fb8f03d9f9780c6e499f859f34617467e8e7ab454ca",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ01_10GRID/disaggcontrol.parquet": {
+   "sha256": "66045e995ecb431d19fe10fff08777b3e3237b459d4aa50931ac21a160cac049",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ01_10GRID/p_LUdensity.parquet": {
+   "sha256": "ef9f38be7bcb78d69b441b69af037c79ca4c19089b88336074f1a221de9eb2d4",
+   "size": 6573
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ01_10GRID/p_capdis.parquet": {
+   "sha256": "f4ac266af952b525a3b2b517879484095095cb7a3de666af5e82cde2ac2a4df0",
+   "size": 8526
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ01_10GRID/p_execTime.parquet": {
+   "sha256": "9ead2fae2c443e450c5f2ac1ae02e2df802a7acc428fec16ee0475a9f689f283",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ01_10GRID/p_levlMean.parquet": {
+   "sha256": "6272e2fda4d4d4034f1985ba79520c6f001961a009a13657f0eb4731391a12f5",
+   "size": 5905
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ01_10GRID/p_levlunit.parquet": {
+   "sha256": "ea019828f32336143eb305ff6bde5c85c44884d0abd64300a7383aa86afb4009",
+   "size": 8895
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ01_10GRID/p_livestock.parquet": {
+   "sha256": "038129100cd50002ce558851c7c442ceb805e54810c1946382c54dd871c94f94",
+   "size": 14708
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ01_10GRID/p_nutsLevl.parquet": {
+   "sha256": "d625d86af2a623ad4d674e0286bcb3649a19d9507dd8a827571f2c1bc0b182a4",
+   "size": 4611
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ02_10GRID/META.parquet": {
+   "sha256": "e97504d4e121287566d8dc58c610b2d20166befb529fba8cb3982d402c94a285",
+   "size": 4894
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ02_10GRID/_symbols.csv": {
+   "sha256": "288f96306b39786187a41820c1eefab2817ddf00b7d822aa6af72096a9c88c80",
+   "size": 697
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ02_10GRID/disagg.parquet": {
+   "sha256": "77ff01cd5c8958f57a2bf64a8be44f4d74107d1917c6fd3fb9b623c4d34380f9",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ02_10GRID/disaggcontrol.parquet": {
+   "sha256": "66377b09a11dd9fc513ae034f8ccd828d95896cf33d33582db6fc0457c3dab57",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ02_10GRID/p_LUdensity.parquet": {
+   "sha256": "b15448a3c401e7bce80e3cb1ea008707ab80288053ab2a95947ef2f003cbcee3",
+   "size": 76752
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ02_10GRID/p_capdis.parquet": {
+   "sha256": "2a2c4882a645c543d3ab36524b24ac7e47abb3c20cde7db4e4681890873c43d8",
+   "size": 92033
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ02_10GRID/p_execTime.parquet": {
+   "sha256": "ffd8a72bde6df0dcfffd805cfbd2ec4f0aa75623b88ccdb02533a814b0d2b924",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ02_10GRID/p_levlMean.parquet": {
+   "sha256": "862fe80f831e794640168f7831d4116c5e08cbb503f75470d95cfb1fcd1c4285",
+   "size": 64717
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ02_10GRID/p_levlunit.parquet": {
+   "sha256": "fd500d03cf682387c425ff271481df87ba56703fbd35aaf5cced6e1709cef506",
+   "size": 105810
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ02_10GRID/p_livestock.parquet": {
+   "sha256": "52dbbd8ebfcd5a2981995b20f9a68cd9a86e0e2095566e6ccc8675d89f50ee9d",
+   "size": 245197
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ02_10GRID/p_nutsLevl.parquet": {
+   "sha256": "2bb5245dd6f576335498f2f2c151397b4ab6928c00369806bde8bdd4782a5fb5",
+   "size": 45524
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ03_10GRID/META.parquet": {
+   "sha256": "c89cbfe71d5faebe489ceec4fe70096fc79e120f9e338ab695c187614fc2f024",
+   "size": 4895
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ03_10GRID/_symbols.csv": {
+   "sha256": "a0e6c5dbeb52097df2f91a430390e6015b5425598c69666da6d8498c397d3068",
+   "size": 698
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ03_10GRID/disagg.parquet": {
+   "sha256": "a4338b95e09b77b3e0440f03467ebacf675562293cdbbacaaf1532cf0932e8eb",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ03_10GRID/disaggcontrol.parquet": {
+   "sha256": "a062c6673bc3f0a23e51e78c295dad7dad9a7ee184e82ee13e6971164739431a",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ03_10GRID/p_LUdensity.parquet": {
+   "sha256": "b13f686e212e64a4b6d969c8e993787ebcb3f28e5ff28e6a141904ae945aa299",
+   "size": 122909
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ03_10GRID/p_capdis.parquet": {
+   "sha256": "0482b9ec0ca6e78820fbabbe7408e6aaa7c55a7f7637729ee442b290fa157103",
+   "size": 125622
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ03_10GRID/p_execTime.parquet": {
+   "sha256": "cbdc60f53d88a842edea070517c770ed56ffeca15c13dcdb680bb869405e7d5c",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ03_10GRID/p_levlMean.parquet": {
+   "sha256": "7a4f9784066bd726a2c7a754f81d6a9dbc32248108b967ff16f90a0a7194cbda",
+   "size": 91339
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ03_10GRID/p_levlunit.parquet": {
+   "sha256": "912a10bf9c59de5d4df2221b2a7c2402930ba50a48201624e5c96fe53e1e550b",
+   "size": 147732
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ03_10GRID/p_livestock.parquet": {
+   "sha256": "043a2575bfbfc763ca26637519073b88f3f0762e2b52b4bf873697be692ec113",
+   "size": 398246
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ03_10GRID/p_nutsLevl.parquet": {
+   "sha256": "cd4b8e81911256f6b196920439632d5208e15f910c3f5b057c825190da13e2bf",
+   "size": 61845
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ04_10GRID/META.parquet": {
+   "sha256": "6f530ab47d64f856228f18ebd62c4ec6417224d00dc4013f9aa27c8fbcb87afc",
+   "size": 4894
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ04_10GRID/_symbols.csv": {
+   "sha256": "c81f814b4ded147b51a74cd5839776ce5f96419a6ad15fa1b6b433aa0bbb6d09",
+   "size": 695
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ04_10GRID/disagg.parquet": {
+   "sha256": "98e2a2e8133f76b823ba3ec70aa0c717b8bb2ecc421565b601cd5620720a6247",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ04_10GRID/disaggcontrol.parquet": {
+   "sha256": "15977db6dcbd5d9893b4aa315355db903cb3635527a4c3c38a28da9d0362121b",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ04_10GRID/p_LUdensity.parquet": {
+   "sha256": "8d3cc50229ba8438bdc02d2bad7524bfb513d445a75c18d98fa2485a7b3c391e",
+   "size": 71262
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ04_10GRID/p_capdis.parquet": {
+   "sha256": "a608dc4404026e9d9ef5ab9e9be0f1d01f0713e3add048f735ed111cf9225a92",
+   "size": 71586
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ04_10GRID/p_execTime.parquet": {
+   "sha256": "aa2231e02541b24b54f0d012345bc0a5592b9a6af603eb6c476eb8e3667c1b5b",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ04_10GRID/p_levlMean.parquet": {
+   "sha256": "e68148a7b8cd1cbd4e3ba65d77a7720339b33a873122266655b120d68b3c9d58",
+   "size": 47385
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ04_10GRID/p_levlunit.parquet": {
+   "sha256": "44b50ab7bd95464345ca559587b84645bcc12b1131f069b47b96863b610a9a6f",
+   "size": 84822
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ04_10GRID/p_livestock.parquet": {
+   "sha256": "f4353e3637c5a5796fdbb182afe7a6ca31e3ccd306b4da687d4f852c8e47fef8",
+   "size": 216866
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ04_10GRID/p_nutsLevl.parquet": {
+   "sha256": "68d405ac1ed4c830c550cfad8a491e1b11a306386aa4cdd609e6824fa88d9562",
+   "size": 31993
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ05_10GRID/META.parquet": {
+   "sha256": "407989bf9da575596d13f850da30226fed56430acf47d4aeb80e21b6cd88970b",
+   "size": 4894
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ05_10GRID/_symbols.csv": {
+   "sha256": "efcc0ceb5b1e2e6a8d53570e1ef3ba1743e9f06b487c9895a48979c9c54cc439",
+   "size": 697
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ05_10GRID/disagg.parquet": {
+   "sha256": "3e852278ac298389ee80c419b3610db610809f5f21576fe9143d451ac56348a7",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ05_10GRID/disaggcontrol.parquet": {
+   "sha256": "d9d427f3c05c1a40bbc6c8c1315d32ca37929eb5013b5a5ba7e3a3f821f0f661",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ05_10GRID/p_LUdensity.parquet": {
+   "sha256": "f952f2b9800f2df04107bdb116ac23d616a65b37fb26e7d4db6b8c078e4cc9ef",
+   "size": 118437
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ05_10GRID/p_capdis.parquet": {
+   "sha256": "b4380eda6d2b30a43bf592e217ec14b2223ee673e211014b719b37865d2c4c13",
+   "size": 116755
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ05_10GRID/p_execTime.parquet": {
+   "sha256": "59d93da8d240ee990982d1b597633758c6d34de6b41e016a4dda723129ef8f36",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ05_10GRID/p_levlMean.parquet": {
+   "sha256": "ec8a6db675e3f6cb3c28b62e8cdad0596eb5b34b6cc92a7857f46d6d9c3023f1",
+   "size": 69535
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ05_10GRID/p_levlunit.parquet": {
+   "sha256": "7c07453a6bbae2d7ee3858967fa7abecc66454984698eb539ff5895bef4ccd67",
+   "size": 136925
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ05_10GRID/p_livestock.parquet": {
+   "sha256": "15ec683f5a24fe92986c0ae619f3e2ebd4d8994459243a08012223d18a562dbf",
+   "size": 345780
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ05_10GRID/p_nutsLevl.parquet": {
+   "sha256": "f23c05f718a9c73dec765ff2b22f4f62e7734b2a0ceecbeffbdf946ed9b60af8",
+   "size": 47058
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ06_10GRID/META.parquet": {
+   "sha256": "6f01fe52f5564e2a9350bfe9899be1043a0f7cb8f8f0eace854dcf3318a4d66f",
+   "size": 4895
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ06_10GRID/_symbols.csv": {
+   "sha256": "439f05a4e2a063b9fee3067e7e539974c6a8bb4fad45bb41409f96afe3a323aa",
+   "size": 697
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ06_10GRID/disagg.parquet": {
+   "sha256": "95e898b74e93d02888517a9d745e1b89f58c58b9c0c1079319eace74edb587f3",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ06_10GRID/disaggcontrol.parquet": {
+   "sha256": "edd2909e75e7d01bae8fdd132a7872194b1f16b1336d72e2d94b7e915e24b48a",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ06_10GRID/p_LUdensity.parquet": {
+   "sha256": "307eb37ca87f5591afeac00a0ffea7bfaeff0c779e01d4c50b7b717c08c19ec5",
+   "size": 95721
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ06_10GRID/p_capdis.parquet": {
+   "sha256": "abb50b47c98b46e643bd62354eee009d72e23f6dd1553b38a95eda7cf50351fe",
+   "size": 111974
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ06_10GRID/p_execTime.parquet": {
+   "sha256": "0f2da5f2709a1fe2beec303b8eee8a2e1773d93182a5b250f39d140759b0e810",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ06_10GRID/p_levlMean.parquet": {
+   "sha256": "76c58f007ca7827716bc94ed4c36bbd2b3774d4f968f208954db5472c8d4a913",
+   "size": 74063
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ06_10GRID/p_levlunit.parquet": {
+   "sha256": "1af8706a46efa10c25dfdb0c9a3026be7e443613eb0526b8d92d7a5069f001f6",
+   "size": 130574
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ06_10GRID/p_livestock.parquet": {
+   "sha256": "9c3c899c230d44cf20dccf9b44ac0f44299e55a2e75060201bbe880aabd470a8",
+   "size": 312361
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ06_10GRID/p_nutsLevl.parquet": {
+   "sha256": "97beea80653dcc317f77ae45614c0b09f5565ef572604d260812dd0e67d3b126",
+   "size": 51633
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ07_10GRID/META.parquet": {
+   "sha256": "26600621b4d4b3520666cdfbd16d3fecac4a8e61e8a152389ad97100c50037a6",
+   "size": 4894
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ07_10GRID/_symbols.csv": {
+   "sha256": "a9bd40f3dce09e95aa99928a012e4f44d1542b7f346d6dcf49ea2e21fc3df573",
+   "size": 695
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ07_10GRID/disagg.parquet": {
+   "sha256": "9008c3b3d8715063e753a6a5fe8036b2cc19e45e01a61c158e3dd5118d78a00e",
+   "size": 1873
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ07_10GRID/disaggcontrol.parquet": {
+   "sha256": "b7005fb819477fc21046c0aace12007c33ade069a2adfcefaeec94559cbc0c0a",
+   "size": 2225
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ07_10GRID/p_LUdensity.parquet": {
+   "sha256": "97129cdb057cd60867cbfbbb13d55e574b509ba46ebcfed3efef86b828cfb3bd",
+   "size": 72411
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ07_10GRID/p_capdis.parquet": {
+   "sha256": "670ccb8b062508965977bd4e839f3da3e04585bc05c29e84b96662347d1ef320",
+   "size": 73624
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ07_10GRID/p_execTime.parquet": {
+   "sha256": "8e44845948f90089623cc53d5e4700f8a068f7a6b16986de3fcb1652a28b23cf",
+   "size": 1345
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ07_10GRID/p_levlMean.parquet": {
+   "sha256": "bbb7fc6846e9bdc93ec4671f9d156fc4e3de1c2bd66814f1958019e13c8c9880",
+   "size": 48976
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ07_10GRID/p_levlunit.parquet": {
+   "sha256": "b2833f5648237297841d05bc8d25c17bf3ff52833569d0b0c22f632ec652e9f5",
+   "size": 87285
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ07_10GRID/p_livestock.parquet": {
+   "sha256": "956ab10c6fb5a7a1e75e938f546f29e4c5bfd352913fb1132fd00041e7ad23ce",
+   "size": 220452
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ07_10GRID/p_nutsLevl.parquet": {
+   "sha256": "389b7b1b96a763d862b2a936628e5f59473c5db6506ea6d9f70a2d30a17dc208",
+   "size": 32798
+  },
+  "capri/dat/capreg/maif_german_ti_data/META1.parquet": {
+   "sha256": "4964efb99aa7c3a7b2c6836f7017c9a602de35134feb9b2273c3b89c2cc93398",
+   "size": 3336
+  },
+  "capri/dat/capreg/maif_german_ti_data/_symbols.csv": {
+   "sha256": "8a02746d06fefe8b6a7848943e2a8b0ef59764daa3e0faa476e6472360ea850e",
+   "size": 489
+  },
+  "capri/dat/capreg/maif_german_ti_data/p_maif_de_nat.parquet": {
+   "sha256": "ba244c495713c251edbc1c488c79f4918e3a363e52046ae15c7e3b45ee729ccb",
+   "size": 2473
+  },
+  "capri/dat/capreg/maif_german_ti_data/p_maif_de_nt2.parquet": {
+   "sha256": "5e93d74ee701810a68106312c88d6c09711a665eb2f0c9321f4ed4f191e2fdb7",
+   "size": 4897
+  },
+  "capri/dat/capreg/maif_german_ti_data/p_maif_de_nt3.parquet": {
+   "sha256": "8cb040aa8f4774bf76ca1f84c54c686d8a5973808df83885a67a925a60adab5c",
+   "size": 27514
+  },
+  "capri/dat/capreg/maif_german_ti_data/raumisNuts2_Nuts3.parquet": {
+   "sha256": "fd80e397994f82250e32e6581b4ce9025ae21caffd58adb3399ac18890642ca9",
+   "size": 3516
+  },
+  "capri/dat/capreg/maif_german_ti_data/raumisNuts3.parquet": {
+   "sha256": "7a92414382889e8b5ef50d08263670af5bf9b6d0924426278811bfd9e27ad63c",
+   "size": 3187
   },
   "capri/dat/coco/AgriProd2016/METAAgriProd.parquet": {
    "sha256": "f7a74c5e54a8e691c3c05e718f7e9d076e171ad579ca5aee35be78d7fd69af92",
@@ -860,6 +3979,14 @@
    "sha256": "61aac6b952067dc33fc97e79c50d25f2622c466aacdd1365cb01280a8de56c8f",
    "size": 9844
   },
+  "capri/dat/envind/malta_luc_nir/_symbols.csv": {
+   "sha256": "75e4492d6bacdec3698729f8c95fa9794058847b2bcc0dfcc3c4180e8a772ca6",
+   "size": 85
+  },
+  "capri/dat/envind/malta_luc_nir/p_malta_luc_1990_2000.parquet": {
+   "sha256": "942544e9b8e0607d71f76f5933ec9cdb9ab9ffcd248d83234cac0d10a3c5d563",
+   "size": 2146
+  },
   "capri/dat/envind/nvz/_symbols.csv": {
    "sha256": "88190e3215f7d61c76a9d7d977033e9692a602da04cabf670dd25c4326a60eed",
    "size": 138
@@ -876,6 +4003,14 @@
    "sha256": "e11ae8627911e021d51ae85910f3d1240e2382ede0dbcd651f107dba805da3d7",
    "size": 30481
   },
+  "capri/dat/envind/serbia_luc_nir/_symbols.csv": {
+   "sha256": "aa556949e47b148461da48c5d45cb20ce4f55621761ee02d13091eaa3abd1a2a",
+   "size": 70
+  },
+  "capri/dat/envind/serbia_luc_nir/p_crf.parquet": {
+   "sha256": "36e7aac17dfb57a14f22fb4d0e3cf012fa49b3ad5092582482f44e37873e7a78",
+   "size": 20360
+  },
   "capri/dat/envind/soc_data/_symbols.csv": {
    "sha256": "86860527a60a443ea5f16183905e862485d8bf2f5c1127c5793bfc7edae9ee81",
    "size": 73
@@ -891,6 +4026,206 @@
   "capri/dat/envind/transition_matrix_EU28/p_luc_matrix.parquet": {
    "sha256": "cbf903ab8454dced88b369512b8a5ed3aec83c63fee20daa7ee23ac84b8f81fb",
    "size": 2489
+  },
+  "capri/dat/envind/turkey_luc_nir/_symbols.csv": {
+   "sha256": "a1a4d9f500165fc378757cd8746f2fb26002e452f41283527793e7dedef34b62",
+   "size": 85
+  },
+  "capri/dat/envind/turkey_luc_nir/p_turkey_luc_1990_2000.parquet": {
+   "sha256": "b5effafde3dc4b9811ffbd72d9f79bc4589cbe3947d8ba1d52e98155c6e6645b",
+   "size": 2544
+  },
+  "capri/dat/envind/unfccc_crf/AllUnit.parquet": {
+   "sha256": "79539b205d7e30bd53a0a385a502acd9ea07113c588914383e7c3cfb050d6ec6",
+   "size": 1608
+  },
+  "capri/dat/envind/unfccc_crf/MainLong.parquet": {
+   "sha256": "d33e6a498998ad7556324797270c7816fd9c6c3eb9a307e82f839f2ba277220e",
+   "size": 3139
+  },
+  "capri/dat/envind/unfccc_crf/Year.parquet": {
+   "sha256": "0af45bb81adec0aa56f32ca07cdd17a6505ab19310c8d10f79c7b9ceb3cad0b2",
+   "size": 1582
+  },
+  "capri/dat/envind/unfccc_crf/_symbols.csv": {
+   "sha256": "2e56f02744c0fe695986b1e40f40786847ba7382cf9e803b82537d495650afcd",
+   "size": 2779
+  },
+  "capri/dat/envind/unfccc_crf/allReg.parquet": {
+   "sha256": "d717b027e1fb14a6f6d633bf901bfb222dc4c98dbc87004608cf76e377a489be",
+   "size": 1875
+  },
+  "capri/dat/envind/unfccc_crf/crfRegion.parquet": {
+   "sha256": "26e0ed3a067907722627efbc8bf4ca2ab86a8413d47815aa603359a13aa7aa8a",
+   "size": 2075
+  },
+  "capri/dat/envind/unfccc_crf/crfRegionChoice.parquet": {
+   "sha256": "524445adff4af96ea454c8613ec5cfbdd0aca37472855eb81e6a9a7e1030a5ad",
+   "size": 1960
+  },
+  "capri/dat/envind/unfccc_crf/crf_to_capriRegion.parquet": {
+   "sha256": "fb9d0f7480e0c8e1088194bd7f4e56e8c30ed65c76755f44eac1f8aa5efbe683",
+   "size": 2205
+  },
+  "capri/dat/envind/unfccc_crf/dim1.parquet": {
+   "sha256": "9cb18601c5f17179503db3b066a04c7acba452c10e1743e2a36af4f47ded9252",
+   "size": 1025
+  },
+  "capri/dat/envind/unfccc_crf/dim2.parquet": {
+   "sha256": "7d53655bfd92487a6f29986226a511f708dc07778a215e193f8d718873420ad9",
+   "size": 1025
+  },
+  "capri/dat/envind/unfccc_crf/excel_columns.parquet": {
+   "sha256": "26ed1bb40d7c3382de3945e057a57e58d8f2bac8da95acda093e9dadc0c86cb2",
+   "size": 1973
+  },
+  "capri/dat/envind/unfccc_crf/excel_columns_to_headItem.parquet": {
+   "sha256": "811b0f9de09c915eb96793cb90f6a0637af9bdb6a83555071da0e7223d25bb0e",
+   "size": 3150
+  },
+  "capri/dat/envind/unfccc_crf/excel_rows.parquet": {
+   "sha256": "7206a76a4b5d3f7c02433f731fa4a9cce248cfeb08441bdb5979b1ae4dab8fb1",
+   "size": 150585
+  },
+  "capri/dat/envind/unfccc_crf/filenumber.parquet": {
+   "sha256": "9d2802486592965491f6945d96185131534d0c622132ae50c1eb6aa9ff30dbdc",
+   "size": 1669
+  },
+  "capri/dat/envind/unfccc_crf/fstRow.parquet": {
+   "sha256": "e72b2a499fd1836674e1c61f16097b6a2c67d43ff6e68ed8cd3fd0fa56e7d56e",
+   "size": 1593
+  },
+  "capri/dat/envind/unfccc_crf/headItem.parquet": {
+   "sha256": "0eb25eb510eaba7b2692aaa2b8c84eab9731cbf9fc4e6a67370f6cd3bb7456ae",
+   "size": 1876
+  },
+  "capri/dat/envind/unfccc_crf/headItem_corr.parquet": {
+   "sha256": "27aa1862e8e1d57a63ef8c22ec75174096fe3310cc287e42592d81a0a7d2a41f",
+   "size": 1663
+  },
+  "capri/dat/envind/unfccc_crf/headempty.parquet": {
+   "sha256": "fed4bacc73328bf291a589961ef48f7e66da272aa29ec37805044791bbf090fe",
+   "size": 1553
+  },
+  "capri/dat/envind/unfccc_crf/lstRow.parquet": {
+   "sha256": "3278e20a1ea3bb4cf9ffe2eed593894340b9c11acfc883eeb0cb9a439c1000cd",
+   "size": 2070
+  },
+  "capri/dat/envind/unfccc_crf/mainItem.parquet": {
+   "sha256": "909cbf5fbe0e41ed1d4441dd1b1ace253b9e552b055110ad6680cee35236e3a5",
+   "size": 3316
+  },
+  "capri/dat/envind/unfccc_crf/mainItem_corr.parquet": {
+   "sha256": "88734453c3538148b47e0281a7dae2501b837f3da8ab234934e614647f30dd66",
+   "size": 1915
+  },
+  "capri/dat/envind/unfccc_crf/mainItem_to_long.parquet": {
+   "sha256": "531e7d20b9c7079363dd671a04b4287433d588cf026c243a555630b529dd29a7",
+   "size": 3971
+  },
+  "capri/dat/envind/unfccc_crf/map_RegTableInfo.parquet": {
+   "sha256": "301cec0fb014f1f7447e33c4bd6493e9b15aeaeb0e0913be482406a2eb1e8ec9",
+   "size": 3212
+  },
+  "capri/dat/envind/unfccc_crf/mapp_year_filenumber.parquet": {
+   "sha256": "b158bf275793a6777d55d70cc92bd8855570cf7e6f51f156f90581d222caf5f4",
+   "size": 2057
+  },
+  "capri/dat/envind/unfccc_crf/p_count.parquet": {
+   "sha256": "415de3c215a5e86a80c06225f6f8634b4f2aa976abdecae26d1fecac65d94ff2",
+   "size": 1314
+  },
+  "capri/dat/envind/unfccc_crf/p_crf.parquet": {
+   "sha256": "fc550bc8598239672e46c6bba24af193387e7cec7259c264ac0bee2cf3680ef1",
+   "size": 2231244
+  },
+  "capri/dat/envind/unfccc_crf/p_ordC.parquet": {
+   "sha256": "982297d32ae49481c42af9c683720943f18ad523ac1e0947e22bc482b67d3b32",
+   "size": 2700
+  },
+  "capri/dat/envind/unfccc_crf/p_ordR.parquet": {
+   "sha256": "09f53c4f99b5c9c4d6cce90e6bb8138b72a11a3c5fa51dfcd5228890bb7dca6f",
+   "size": 331732
+  },
+  "capri/dat/envind/unfccc_crf/p_ordY.parquet": {
+   "sha256": "e198467f63f46070d4862e53b29c275a777a8223fb358d9d8c34e0cf207d015d",
+   "size": 1856
+  },
+  "capri/dat/envind/unfccc_crf/p_rename.parquet": {
+   "sha256": "15c4bca5324bfe7b6df2e4fcdc6cff8565d340399257581f1b1a412886178e0c",
+   "size": 2340
+  },
+  "capri/dat/envind/unfccc_crf/tab.parquet": {
+   "sha256": "bd86cf47ca02acf91b0b17479b0adaefdda5de50650a36e3be9ac4a6d1f42432",
+   "size": 1637
+  },
+  "capri/dat/envind/unfccc_crf/tab3as1MainLong.parquet": {
+   "sha256": "bbe050a38c4e9b0db86f0872c12163f9f52f403c861dcfecc2f2778b4be8c290",
+   "size": 1869
+  },
+  "capri/dat/envind/unfccc_crf/tab3giMainLong.parquet": {
+   "sha256": "db179c96631b0de648a7c93f0c73e7a11ee18f45a42e2d09e6356580f8c07c3f",
+   "size": 1702
+  },
+  "capri/dat/envind/unfccc_crf/tab41MainLong.parquet": {
+   "sha256": "f380b6dfc9cf6b49725382804b6c6e04f4222be8e8fb95914099a0a777fb5db4",
+   "size": 1724
+  },
+  "capri/dat/envind/unfccc_crf/tab45MainLong.parquet": {
+   "sha256": "ffa3e58c964277eea6f9ed46b96a7816829da77b4f1888d71c667b6f96442402",
+   "size": 1883
+  },
+  "capri/dat/envind/unfccc_crf/tab4aMainLong.parquet": {
+   "sha256": "9326d804241adda5ff02a95b2ad04eba24392eefa01197e41c0cfd3d5a8282f5",
+   "size": 1791
+  },
+  "capri/dat/envind/unfccc_crf/tab4bMainLong.parquet": {
+   "sha256": "3622cf4d00922bfa39c65cc65673b2ec85b5f2ada1bcadace8d6f89138aac419",
+   "size": 1776
+  },
+  "capri/dat/envind/unfccc_crf/tab4cMainLong.parquet": {
+   "sha256": "051c2d27d3e6c717f0948276a6156c538905aa6c79d747ab8995d6bed03f3034",
+   "size": 1777
+  },
+  "capri/dat/envind/unfccc_crf/tab4dMainLong.parquet": {
+   "sha256": "cada738c5b4fdadc6dd9ab54322bdea188ed065218591e6da73990d277964ad7",
+   "size": 2266
+  },
+  "capri/dat/envind/unfccc_crf/tab4eMainLong.parquet": {
+   "sha256": "6950d976da0890750cc0df9b7bc8d8f6e47d5da90201521f0831ca39753a8cc4",
+   "size": 1786
+  },
+  "capri/dat/envind/unfccc_crf/tab4fMainLong.parquet": {
+   "sha256": "a1d783e0a9720273bdf0faa87f7c4b548f6380659af50b40d0e1f97aacff5c13",
+   "size": 1794
+  },
+  "capri/dat/envind/unfccc_crf/tabChoice.parquet": {
+   "sha256": "4e7d1dc7338a4145d649551995eba27a005711dd7505a888a1021c7f27f25d85",
+   "size": 1695
+  },
+  "capri/dat/envind/unfccc_crf/tab_4a_4f.parquet": {
+   "sha256": "fe03b8662acb8c2fb37a6fe15d11bce73dfcdfb5090cc692a366a84d7cbd448e",
+   "size": 1565
+  },
+  "capri/dat/envind/unfccc_crf/tablong.parquet": {
+   "sha256": "59d5d4cbbafa684df88e9c530f479fdb7fd36b9ebf9483a969c9dccd2e20a333",
+   "size": 1643
+  },
+  "capri/dat/envind/unfccc_crf/tablong_4a_4f.parquet": {
+   "sha256": "8448d0ca8cf8c62de2da4eab0f3910292fd8bdda8e77e347e444a8edc2ca190c",
+   "size": 1592
+  },
+  "capri/dat/envind/unfccc_crf/tablong_to_tab.parquet": {
+   "sha256": "b92eb771d6415938d4c4562f779f1329520763ad85b30069e13cc75f8a365ced",
+   "size": 2014
+  },
+  "capri/dat/envind/unfccc_crf/wetitem.parquet": {
+   "sha256": "c6f0be835dcb38087869ea5aee7c0ff02ff3e25f3efe1f244d07ca32ff350deb",
+   "size": 1802
+  },
+  "capri/dat/envind/unfccc_crf/wetitem1.parquet": {
+   "sha256": "7f1276d6102875033c28609e22e6e3824f9c2b4ed215c4e7a206afc36e848bfe",
+   "size": 1059
   },
   "capri/dat/envind/waterMetersPerHa/_symbols.csv": {
    "sha256": "5a740250994adfa336a07428b95e70f7b878c536cd1c0b6b74c518b76bcaa507",
@@ -1351,6 +4686,50 @@
   "capri/dat/miterra/mirror_non_changeable_parameters_norway/p_NO_ReducControlStrategies.parquet": {
    "sha256": "9eb311234956ae49760d7b291ccf93bae69118305e02c6295916265b44898f4f",
    "size": 2317
+  },
+  "capri/dat/miterra/non_changeable_parameters/ControlStrat_TS.parquet": {
+   "sha256": "123efd2e5612549d79dadba4fdc7a506179fa9324c6ac903c8ff90bde5c2c605",
+   "size": 5191
+  },
+  "capri/dat/miterra/non_changeable_parameters/ControlStrategies.parquet": {
+   "sha256": "663c95f7f59eea030304a689d706ec429254bd24398c1fbc783bd94ddff35dab",
+   "size": 5500
+  },
+  "capri/dat/miterra/non_changeable_parameters/FracEmGrazing.parquet": {
+   "sha256": "f95621b63b96822e352a3fae470c87593c37d15ed3745e37bbb930e769c343ca",
+   "size": 3172
+  },
+  "capri/dat/miterra/non_changeable_parameters/FracNVZnuts2.parquet": {
+   "sha256": "f5f1e63517ca245625fe3c91860bf6b8818d6cfdb618ce396ae093eddf58b3fa",
+   "size": 3472
+  },
+  "capri/dat/miterra/non_changeable_parameters/FracNVZnuts2_full.parquet": {
+   "sha256": "a12437d166dfd4abb4cad476e117dce543c21c17e0bc3471a45ea970ed6f2499",
+   "size": 3191
+  },
+  "capri/dat/miterra/non_changeable_parameters/PercPeat.parquet": {
+   "sha256": "c3a15d8f285f2100654155fe9ee4342b0e1d6513af59da285af3d5b1f9f26ff6",
+   "size": 3912
+  },
+  "capri/dat/miterra/non_changeable_parameters/RCEmissions.parquet": {
+   "sha256": "1dec157fc77235776693da11bc6305d1279e92070fd05499b679e72cdbe28c82",
+   "size": 5623
+  },
+  "capri/dat/miterra/non_changeable_parameters/ReducControlStrategies.parquet": {
+   "sha256": "b36a51266230cc708ee12eb1c071ff3fb5dca524fbc2af82b5938774b04baca7",
+   "size": 2998
+  },
+  "capri/dat/miterra/non_changeable_parameters/_symbols.csv": {
+   "sha256": "46d24370520ed3e9dd5f24706aa1bde3f2f99ce72cc74ebbbe81468882b6cd5d",
+   "size": 665
+  },
+  "capri/dat/pesticides/Eurostat_pest/_symbols.csv": {
+   "sha256": "7ef14397dc8d9a9702cf407f8fc970cab60f779b2424fc0be6b3251efd39b72b",
+   "size": 74
+  },
+  "capri/dat/pesticides/Eurostat_pest/p_salpest.parquet": {
+   "sha256": "b6694d0ecaa0df4be8c15e3c0c5070e7eb4b8bdd78f5357dee219ddaaebc87e6",
+   "size": 24107
   },
   "capri/dat/policy/rdNewMeasuresRegDist/_symbols.csv": {
    "sha256": "adf2b230732f285b8c9c3957dac9ca8685fbebac1bb1e5cd3d15afb0a6bf833f",
@@ -66298,11 +69677,60 @@
   }
  },
  "sources": {
+  "capri/dat/arm/FAO_to_loss_reg": {
+   "file": "FAO_to_loss_reg.gdx",
+   "sha256": "b51bcfe2c9883af05d2fc30fee8fdab4fee1e51d154238de438e1a24dbd58068",
+   "size": 1159,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/arm/FAO_to_loss_reg.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/arm/MTO_macro": {
+   "file": "MTO_macro.gdx",
+   "sha256": "1a7089197e510c59382f9550ce15bb673e79323db4844ab875969cda44342235",
+   "size": 49968,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/arm/MTO_macro.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
   "capri/dat/arm/allpop": {
    "file": "allpop.gdx",
    "sha256": "f855afc939ddfb8befa8938fa2562d6d9335218cd5abad08c3ee5767e02a5d14",
    "size": 191308,
    "location": "code: ../dat/arm/<file>.gdx",
+   "trusted": true
+  },
+  "capri/dat/arm/filterTradeFlowsCutoffs": {
+   "file": "filterTradeFlowsCutoffs.gdx",
+   "sha256": "5f2cdf38c9b3999864177c979162589035c1e9369451387870d9f0e018c41358",
+   "size": 28287,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/arm/filterTradeFlowsCutoffs.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/arm/gtp57_134": {
+   "file": "gtp57_134.gdx",
+   "sha256": "191c1fb164e37d6fa898ebc182886290b09463f550b4512bd7cb8c2e69387253",
+   "size": 25737232,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/arm/gtp57_134.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/arm/loss_agg": {
+   "file": "loss_agg.gdx",
+   "sha256": "8ea7166066b108995d3851842de87d124d51054357a48c23312202f81edade48",
+   "size": 523,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/arm/loss_agg.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/arm/loss_rates_FAO2011": {
+   "file": "loss_rates_FAO2011.gdx",
+   "sha256": "fa616b7e2e4c336198f91b2b130379c4c1139e0741c1358b6b205b545d38fb1d",
+   "size": 939,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/arm/loss_rates_FAO2011.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/arm/loss_reg": {
+   "file": "loss_reg.gdx",
+   "sha256": "e4075abb43e87f6d6cfb09c6799bee24882345b831e7c93ccc9c97ffbd6f6fb2",
+   "size": 569,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/arm/loss_reg.gdx in the project lead's zip of it (9 December 2026)",
    "trusted": true
   },
   "capri/dat/arm/nutrient_cont_usda": {
@@ -66312,11 +69740,74 @@
    "location": "code: ../dat/arm/<file>.gdx",
    "trusted": true
   },
+  "capri/dat/arm/rows_to_loss_agg": {
+   "file": "rows_to_loss_agg.gdx",
+   "sha256": "0c7c46a13d2bf7901507a3feb4a8b8df01acd38a62efce0c1f736fb2d3989a4a",
+   "size": 1692,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/arm/rows_to_loss_agg.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/arm/trq_orders": {
+   "file": "trq_orders.gdx",
+   "sha256": "454a8a974e70b66286dabda56a511042c6ca462daf26a6989f9bb43840a73d5a",
+   "size": 3052,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/arm/trq_orders.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/arm/trq_orders_2020": {
+   "file": "trq_orders_2020.gdx",
+   "sha256": "36a634360cee9fd8aaf94b8746525a5ac0e198d51e09afa50579ac83c709435f",
+   "size": 37640,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/arm/trq_orders_2020.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
   "capri/dat/baseline/AGLINK2019dgagri_oridata": {
    "file": "AGLINK2019dgagri_oridata.gdx",
    "sha256": "8b08c753cf71d4119d781ecc1f7f9c5e91f39140f3eee977ee8d123af6512b18",
    "size": 60378418,
    "location": "code: ../dat/baseline/<file>.gdx",
+   "trusted": true
+  },
+  "capri/dat/baseline/Aglink2009oct": {
+   "file": "Aglink2009oct.gdx",
+   "sha256": "7cfb8357f93f30b46087276087372158ae9e0ce5a7ec19cd84d2e8cbc2bf52c8",
+   "size": 3773144,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/Aglink2009oct.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/BudgetCalculations": {
+   "file": "BudgetCalculations.gdx",
+   "sha256": "3bb916583e9d31a9cea7cd3f06909bb2b44f57c79b330aa57f8a175707f6d60f",
+   "size": 3406248,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/BudgetCalculations.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/DG_AGRI_STOCKS_I07": {
+   "file": "DG_AGRI_STOCKS_I07.gdx",
+   "sha256": "b64e56a0be8d5177261fefca6c03eeda6cce5f9ead98ef3ecdc72a7b3940705d",
+   "size": 3181,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/DG_AGRI_STOCKS_I07.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/EDIM_for_CAPRI": {
+   "file": "EDIM_for_CAPRI.gdx",
+   "sha256": "bc8df919e1232f966e5b7ff138da26452d341186a036451ea04596070cf01e2d",
+   "size": 23782,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/EDIM_for_CAPRI.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/EUOutlookTo2025Out": {
+   "file": "EUOutlookTo2025Out.gdx",
+   "sha256": "8ef42496c9bd4f007359f202f84b01f9732ae91a4f890d991ca80a6f7c60a35f",
+   "size": 14614201,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/EUOutlookTo2025Out.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/EUcoFinPerc": {
+   "file": "EUcoFinPerc.gdx",
+   "sha256": "ef529e2af369db03aee9f04bf481aa3a704e26f8af96fe96034e66c893e3e20b",
+   "size": 1524,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/EUcoFinPerc.gdx in the project lead's zip of it (9 December 2026)",
    "trusted": true
   },
   "capri/dat/baseline/ae_lfa_fes": {
@@ -66326,6 +69817,90 @@
    "location": "code: %datDir%\\baseline\\<file>.gdx (policy/rd_static.gms l. 131)",
    "trusted": true
   },
+  "capri/dat/baseline/ageline": {
+   "file": "ageline.gdx",
+   "sha256": "53d6511f4c4e868f249f34be4fb8284c3fd0a38480a3c5eedb66e298def97db9",
+   "size": 157015,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/ageline.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/aglink2010_oriData": {
+   "file": "aglink2010_oriData.gdx",
+   "sha256": "ded9749526e6391cf9230251e23d95a0139a4a08914ad416fb623c27147f2e84",
+   "size": 5175933,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/aglink2010_oriData.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/aglink2011OECD_oriData": {
+   "file": "aglink2011OECD_oriData.gdx",
+   "sha256": "1a8fe3752dabff5d36dc50de311f06c3f92fd3ab3f6fd1b9915eb3900bb195d3",
+   "size": 4734483,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/aglink2011OECD_oriData.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/aglink2012OECD_oriData": {
+   "file": "aglink2012OECD_oriData.gdx",
+   "sha256": "4782e0de8ba4c15d13ed1239c89afdc643f79584feefda6d764cc2d4eddfa8a7",
+   "size": 7114580,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/aglink2012OECD_oriData.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/aglink2012dgAgri_oriData": {
+   "file": "aglink2012dgAgri_oriData.gdx",
+   "sha256": "3b4929d8ce51c04bf654787f3edf1ef54df94c2a9ae1dea5ccf8b1d849fe5b7e",
+   "size": 4388934,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/aglink2012dgAgri_oriData.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/aglink2013dgAgri_oriData": {
+   "file": "aglink2013dgAgri_oriData.gdx",
+   "sha256": "4f8712d69f1ec7874edccdd53585ae2c1fadc2d13628b57ed4ee285caa6a0f31",
+   "size": 4922547,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/aglink2013dgAgri_oriData.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/aglink2014dgAgri_oriData": {
+   "file": "aglink2014dgAgri_oriData.gdx",
+   "sha256": "ea92c48e3af271b562ab18390ba087605188a8decf59090fdd656fb71f2ab410",
+   "size": 12586585,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/aglink2014dgAgri_oriData.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/aglink2015OECD_oriData": {
+   "file": "aglink2015OECD_oriData.gdx",
+   "sha256": "f590f033081cf9d9bd442c8f4d7045bfae0be9a5c472736687ddf9f9b10e0195",
+   "size": 15408506,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/aglink2015OECD_oriData.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/aglink2016OECD_oriData": {
+   "file": "aglink2016OECD_oriData.gdx",
+   "sha256": "456540860ddb4e1a91e26727af8cd0934b247df62b42dff9f7486f969eccabed",
+   "size": 11186235,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/aglink2016OECD_oriData.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/aglink2016dgAgri_EUdata": {
+   "file": "aglink2016dgAgri_EUdata.gdx",
+   "sha256": "ed06fcd6c3db54780d6822d9a20b6358fcc257ccc6ad74d73978ddc88d013384",
+   "size": 15871708,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/aglink2016dgAgri_EUdata.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/aglink2017OECD_oriData": {
+   "file": "aglink2017OECD_oriData.gdx",
+   "sha256": "b4036a89c6376cd177d25a96d3a35172fc4ad4a0c713a6679787b809cad48064",
+   "size": 16640016,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/aglink2017OECD_oriData.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/aglink2017dgAgri_oriData": {
+   "file": "aglink2017dgAgri_oriData.gdx",
+   "sha256": "1497840c9fb8a7260e7dd9eaca9e474e0d2ceec9fdca2878e55746b74adc2374",
+   "size": 40103938,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/aglink2017dgAgri_oriData.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
   "capri/dat/baseline/aglink2019OECD_oriData": {
    "file": "aglink2019OECD_oriData.gdx",
    "sha256": "36278659fbd3849807e70ea6b41b7fdf2d143e29a25014ea2cbaa904c6e740be",
@@ -66333,11 +69908,46 @@
    "location": "code: ../dat/baseline/<file>.gdx",
    "trusted": true
   },
+  "capri/dat/baseline/aglink2020OECD_oriData": {
+   "file": "aglink2020OECD_oriData.gdx",
+   "sha256": "b74a0c4100ab118c029aaa83ebafc5c7d7ffdc4053680b8ac21e5fc6af856d6d",
+   "size": 23076339,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/aglink2020OECD_oriData.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/aglink2020dgagri_oriData": {
+   "file": "aglink2020dgagri_oriData.gdx",
+   "sha256": "e9de77f595db22753af4e778b37668337df9cc7a799968ba7b0f09d6698b35c1",
+   "size": 13757250,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/aglink2020dgagri_oriData.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/aglink2022OECD_oriData": {
+   "file": "aglink2022OECD_oriData.gdx",
+   "sha256": "9fd356c0d472360d89be41b78fcd28a7a239a5b843888441565d0e0691df612f",
+   "size": 23100233,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/aglink2022OECD_oriData.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/aglink2022dgAgri_oriEUdata": {
+   "file": "aglink2022dgAgri_oriEUdata.gdx",
+   "sha256": "37ca101b72ce601a619388cd6120f8537a04fd52920683db6024a8006a825b87",
+   "size": 23912655,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/aglink2022dgAgri_oriEUdata.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
   "capri/dat/baseline/aglink2023dgAgri_oriEUdata": {
    "file": "aglink2023dgAgri_oriEUdata.gdx",
    "sha256": "df6d19d34868dfa88161bb7d2c61ef733b447fa440a221bf2e446137415cd57e",
    "size": 35608786,
    "location": "code: ../dat/baseline/<file>.gdx",
+   "trusted": true
+  },
+  "capri/dat/baseline/aglink2024dgAgri_oriEUdata": {
+   "file": "aglink2024dgAgri_oriEUdata.gdx",
+   "sha256": "cbd99c1c48dfc28a82dea139e832d782f43bd0bbf038d9201048926777519630",
+   "size": 36222964,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/aglink2024dgAgri_oriEUdata.gdx in the project lead's zip of it (9 December 2026)",
    "trusted": true
   },
   "capri/dat/baseline/clueLandPartition": {
@@ -66354,11 +69964,88 @@
    "location": "code: ../dat/baseline/<file>.gdx",
    "trusted": true
   },
+  "capri/dat/baseline/data_esim_II": {
+   "file": "data_esim_II.gdx",
+   "sha256": "04c8b164333f204009117c5906055b13b5f2f6ebf20cf974c88964770b709b4d",
+   "size": 123725,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/data_esim_II.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/fapridat": {
+   "file": "fapridat.gdx",
+   "sha256": "76d79897b8c402a058659b9622408f0fb561fe820360982f12cab90cf5881adf",
+   "size": 780893,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/fapridat.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/manure_trade_1215cap_after_2014_ref_envconstr": {
+   "file": "manure_trade_1215cap_after_2014_ref_envconstr.gdx",
+   "sha256": "9a5293ba8ddffe5abbd613ae5d6e9c577d2526bc3a2a819dc0bac5a422419c82",
+   "size": 141459,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/manure_trade_1215cap_after_2014_ref_envconstr.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_envconstr": {
+   "file": "manure_trade_1230cap_after_2014_envconstr.gdx",
+   "sha256": "5bb03e0e0d0321420aa21d35094644859176a8de3e4bd01945ea95d702fa2843",
+   "size": 123737,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/manure_trade_1230cap_after_2014_envconstr.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/manure_trade_1230cap_after_2014_ref_envconstr": {
+   "file": "manure_trade_1230cap_after_2014_ref_envconstr.gdx",
+   "sha256": "0026d9bf2f778c10877ba0ff5fae10dcf792c7412bbea2e0bcd11c21adbbdc6f",
+   "size": 1159957,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/manure_trade_1230cap_after_2014_ref_envconstr.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/masterAPM2013Out": {
+   "file": "masterAPM2013Out.gdx",
+   "sha256": "0e23dad3e4e699ac682661ddbf421f716f9c98f83e3adf058ab268be2bf1b32a",
+   "size": 11819931,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/masterAPM2013Out.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/p_EAFRDbudgetPlusNatCoFin": {
+   "file": "p_EAFRDbudgetPlusNatCoFin.gdx",
+   "sha256": "fbee79b4b84e7ba96546aaf00308eece1595e75663cd131093454c2ddab80c55",
+   "size": 15893,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/p_EAFRDbudgetPlusNatCoFin.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/rdBudgetTotal": {
+   "file": "rdBudgetTotal.gdx",
+   "sha256": "b4849e239634f5d4647eb57d5f2f964b467cfa320bd88c4eb00f8b06b6720901",
+   "size": 4885,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/rdBudgetTotal.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
   "capri/dat/baseline/recent_mlk_yld": {
    "file": "recent_mlk_yld.gdx",
    "sha256": "b9f2b83b21e048b2fa67f12103ab9d404b634ac7ad8fbaeddca5c697a1a20d69",
    "size": 3424,
    "location": "code: ../dat/baseline/<file>.gdx",
+   "trusted": true
+  },
+  "capri/dat/baseline/results_baseline_ESIM_Sept07": {
+   "file": "results_baseline_ESIM_Sept07.gdx",
+   "sha256": "3c7dc963b20d4e5414da9b6779e01e3f97ea42ef897f0941246bee5f04f23cc6",
+   "size": 2954064,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/results_baseline_ESIM_Sept07.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/baseline/results_jul_09": {
+   "file": "results_jul_09.gdx",
+   "sha256": "b140ee19b9dbbfc145b631101b6b744d6dec7d1441f6b626a0af0f471762d3b9",
+   "size": 3551646,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/results_jul_09.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/EuStat_ShareTool": {
+   "file": "EuStat_ShareTool.gdx",
+   "sha256": "f9e8ba41e4b3de2dd139fa40d559ff2f6c9eade93620ae966d0d359140289cd0",
+   "size": 47701,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/biofuel/EuStat_ShareTool.gdx in the project lead's zip of it (9 December 2026)",
    "trusted": true
   },
   "capri/dat/biofuel/POTENCIA_processing/POTENCIA_transport_energy_outlook": {
@@ -66368,6 +70055,13 @@
    "location": "code: ../dat/biofuel/POTENCIA_processing/<file>.gdx",
    "trusted": true
   },
+  "capri/dat/biofuel/Potencia_processing/potencia_res-t_outlook": {
+   "file": "potencia_res-t_outlook.gdx",
+   "sha256": "7f155d0e82e3a83ff763ff8ab211e4d0589e576d4577f6e6b7a3ea51edb48d6b",
+   "size": 112857,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/biofuel/Potencia_processing/potencia_res-t_outlook.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
   "capri/dat/biofuel/fossilFuel": {
    "file": "fossilFuel.gdx",
    "sha256": "2d8f573541632edef2eb3d19a0148e970ad1f25a0fa793542fd4adc3cc019cbf",
@@ -66375,11 +70069,354 @@
    "location": "code: ../dat/bioFuel/<file>.gdx",
    "trusted": true
   },
+  "capri/dat/biofuel/primesGDP": {
+   "file": "primesGDP.gdx",
+   "sha256": "d3d6133fa43e7bc61f73635ab825431a7556c3c63536326b1eb2cffc6a768e9b",
+   "size": 2646,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/biofuel/primesGDP.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/primes_bas_230413": {
+   "file": "primes_bas_230413.gdx",
+   "sha256": "5cf37c011d8c1f3173fb82ac6322ea82d5611ce8e0f96d986a225aaa3750efee",
+   "size": 238885,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/biofuel/primes_bas_230413.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/primes_envref2020ff3": {
+   "file": "primes_envref2020ff3.gdx",
+   "sha256": "60be2be133d37fed3cdc36c56450f342c52d6632d3dbc522693fc3b8cc0c7f88",
+   "size": 6219,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/biofuel/primes_envref2020ff3.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/primes_ref2050d": {
+   "file": "primes_ref2050d.gdx",
+   "sha256": "73edd96977c69e4f8f2bbb8fbdb3a54d38dab328c706a8140cffa42910c35e67",
+   "size": 12059,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/biofuel/primes_ref2050d.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
   "capri/dat/biofuel/primes_ref_060722": {
    "file": "primes_ref_060722.gdx",
    "sha256": "8a0316241e3b9fb5e4e7b3d6833aa854317d3ef1f170b54c31a39d7f33003805",
    "size": 327164,
    "location": "code: ../dat/bioFuel/<file>.gdx",
+   "trusted": true
+  },
+  "capri/dat/biofuel/primes_ref_090113": {
+   "file": "primes_ref_090113.gdx",
+   "sha256": "775e2ba03eba4c539208ca5d7f747447fe4497e9ffdcb86a0c648c161bf5bf76",
+   "size": 241710,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/biofuel/primes_ref_090113.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/primes_ref_101220": {
+   "file": "primes_ref_101220.gdx",
+   "sha256": "50f005c3ef540b8390924bdb3febe942625a988a11ce5ceee137b56e8bc0275a",
+   "size": 238866,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/biofuel/primes_ref_101220.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/primes_ref_170216": {
+   "file": "primes_ref_170216.gdx",
+   "sha256": "688b19f8b374128291758c22b4164d8ccb580c010911e49ced8595da2a9beeb3",
+   "size": 101231,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/biofuel/primes_ref_170216.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/primes_ref_210212": {
+   "file": "primes_ref_210212.gdx",
+   "sha256": "91fe0f6d18edca9c5825b6125d0fb627621f4ed1aca7f8042f0708b1e0bf57b3",
+   "size": 214324,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/biofuel/primes_ref_210212.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/primes_ref_260220": {
+   "file": "primes_ref_260220.gdx",
+   "sha256": "cdfbbec0659ce152ab6ea43fa678b16f1727bc1328c9300ba9d8856834bab33b",
+   "size": 246561,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/biofuel/primes_ref_260220.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/primes_ref_301117": {
+   "file": "primes_ref_301117.gdx",
+   "sha256": "2df3689a50ff7f51348c08b670cd5e1e7c506512dc02c75c746555d74e0d892b",
+   "size": 231361,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/biofuel/primes_ref_301117.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/primes_results": {
+   "file": "primes_results.gdx",
+   "sha256": "8cb4f05c5cbb003c712efd0bb41df43c421f04ed36537bd3de2334456367a745",
+   "size": 8293,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/biofuel/primes_results.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/primes_scen/expert_byond": {
+   "file": "expert_byond.gdx",
+   "sha256": "a04da36dc16840d2b14a631ca772b7aa3e9a81e4cea307689865c5cf5d5ec9b0",
+   "size": 3475,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/biofuel/primes_scen/expert_byond.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/primes_scen/expert_gdeal": {
+   "file": "expert_gdeal.gdx",
+   "sha256": "db91cac04b73728271d979cc7633534db586fb6a21b559aa4fb421f27c2f0773",
+   "size": 19768,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/biofuel/primes_scen/expert_gdeal.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/primes_scen/expert_ref": {
+   "file": "expert_ref.gdx",
+   "sha256": "ab2446cbb1fa7a737fe5afd2e760c8589db41ca250a027d358a4e1d1d26d1816",
+   "size": 19961,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/biofuel/primes_scen/expert_ref.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/total_fuel_demand": {
+   "file": "total_fuel_demand.gdx",
+   "sha256": "756e1ef46f61047002a56aad7e6d023aaaca865c9e6d93e4b50919f18be807ad",
+   "size": 35915,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/biofuel/total_fuel_demand.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT11_10GRID": {
+   "file": "capdis_AT11_10GRID.gdx",
+   "sha256": "8264ef73bbac96240aceedfcf97300812ac6ea39c5a6ce6f856f53adae8ecaf4",
+   "size": 285964,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_AT11_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT12_10GRID": {
+   "file": "capdis_AT12_10GRID.gdx",
+   "sha256": "18440260a03b222d58278160be384b336a7b6d036719cffb749250468d84e11b",
+   "size": 917344,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_AT12_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT21_10GRID": {
+   "file": "capdis_AT21_10GRID.gdx",
+   "sha256": "ede3320596c1bbe1cc8ed052e37b88bd5f53d1e051b8f29e835f7f4f37091743",
+   "size": 488350,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_AT21_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT22_10GRID": {
+   "file": "capdis_AT22_10GRID.gdx",
+   "sha256": "281982f3fd8b34376235aa1c09f0593722748d889fcaa8f635a7374710775aa5",
+   "size": 721171,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_AT22_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT31_10GRID": {
+   "file": "capdis_AT31_10GRID.gdx",
+   "sha256": "878036f22e307237162341e1b3b32aa1973eb24de8a0f7f5877f5548b43f3cc0",
+   "size": 647705,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_AT31_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT32_10GRID": {
+   "file": "capdis_AT32_10GRID.gdx",
+   "sha256": "cf0bf1181584a5d95fd3eada0b06d3cca729403e09562f0ad27f0eaa37fb7499",
+   "size": 305726,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_AT32_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT33_10GRID": {
+   "file": "capdis_AT33_10GRID.gdx",
+   "sha256": "a5aaef22916a49a1fd9ced3ab5a611320392e7eb9a9e59061ac8fc20452fb66a",
+   "size": 553933,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_AT33_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_AT34_10GRID": {
+   "file": "capdis_AT34_10GRID.gdx",
+   "sha256": "cfd95d80bbbea9fe20e676d432770f8e5d2a994a2ad4ed458576649eb2e48f9e",
+   "size": 128928,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_AT34_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG01_10GRID": {
+   "file": "capdis_BG01_10GRID.gdx",
+   "sha256": "93aebd2aec7040ab0353a701c65d07a724d8cf2ccef94b318dc0f584d41b9a1e",
+   "size": 848842,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_BG01_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG02_10GRID": {
+   "file": "capdis_BG02_10GRID.gdx",
+   "sha256": "d3dd90ec44fe2091a143b623beaf3c9a368df43ff12cc8a850ee240c62bfa1b1",
+   "size": 607689,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_BG02_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG03_10GRID": {
+   "file": "capdis_BG03_10GRID.gdx",
+   "sha256": "65181bd9244257dc348ab67ede88a24baa10e113207497a76dd9772eb96ca2df",
+   "size": 643702,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_BG03_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG04_10GRID": {
+   "file": "capdis_BG04_10GRID.gdx",
+   "sha256": "7d1ba6c7d6be7edd5ef3e0138e55026bf40c5cac96739651d50c12eb2e7e1ee9",
+   "size": 833802,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_BG04_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG05_10GRID": {
+   "file": "capdis_BG05_10GRID.gdx",
+   "sha256": "9805dd0de6a31b111c0827585191363d61d71c068adcedd114fd53fc9c0a8767",
+   "size": 974043,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_BG05_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BG06_10GRID": {
+   "file": "capdis_BG06_10GRID.gdx",
+   "sha256": "1eb056892e2ab3f7987e57f7ef6c9143fb2e3b223639245755eb21394d0512fb",
+   "size": 939258,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_BG06_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL21_10GRID": {
+   "file": "capdis_BL21_10GRID.gdx",
+   "sha256": "2ee4aceb573b8f9222c309a1d745059de3f08b808f08c3d9e32ad4825e3d1e18",
+   "size": 158066,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_BL21_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL22_10GRID": {
+   "file": "capdis_BL22_10GRID.gdx",
+   "sha256": "5288068f33e868b820fec35895675eaa4a5e4cf5346e077278ab03269053495f",
+   "size": 175116,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_BL22_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL23_10GRID": {
+   "file": "capdis_BL23_10GRID.gdx",
+   "sha256": "5cbd830d962d9f80fe760abee84dc3f75c855a5cea3551c574a3986b0c760a02",
+   "size": 176700,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_BL23_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL24_10GRID": {
+   "file": "capdis_BL24_10GRID.gdx",
+   "sha256": "86e524147d022f5bef9d9b2b8c6099f38755036e7a8a533ba56fd80e80ed75e5",
+   "size": 569553,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_BL24_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL25_10GRID": {
+   "file": "capdis_BL25_10GRID.gdx",
+   "sha256": "6ad839a2232ab5fec9a5ce1ccd95f5c36554dbba7d6d49d640d7b03ff5c48e98",
+   "size": 154445,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_BL25_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL31_10GRID": {
+   "file": "capdis_BL31_10GRID.gdx",
+   "sha256": "48f10dbea253e237062deb2bd8a1d197ee98d8a7cf2418f7ed9419ef166406af",
+   "size": 73075,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_BL31_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL32_10GRID": {
+   "file": "capdis_BL32_10GRID.gdx",
+   "sha256": "65bc7d9ea76cd83bfad869fa7d567f845818fb3c4a946aab3ee3cc9841951ce1",
+   "size": 256979,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_BL32_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL33_10GRID": {
+   "file": "capdis_BL33_10GRID.gdx",
+   "sha256": "dbe23e0c7a35220dbf51d7fee603f576d7b7b8246b58e69671ef6c012ee9b123",
+   "size": 191789,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_BL33_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL34_10GRID": {
+   "file": "capdis_BL34_10GRID.gdx",
+   "sha256": "9ca0fad547c0f26ee6030aedfedc7ef395d2c02a8bc1c723027ecf01d0bc280e",
+   "size": 222183,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_BL34_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL35_10GRID": {
+   "file": "capdis_BL35_10GRID.gdx",
+   "sha256": "31f24909ae39dc442cc2f6270dfb26b0029627f501b212d27ff60880c32afee3",
+   "size": 192848,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_BL35_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_BL40_10GRID": {
+   "file": "capdis_BL40_10GRID.gdx",
+   "sha256": "fd2e6fc2d52c28b074a8ecf37b892eea42ce3be22ae8357c9581679bef055aa5",
+   "size": 139110,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_BL40_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CY00_10GRID": {
+   "file": "capdis_CY00_10GRID.gdx",
+   "sha256": "20f180b529208bf85eaa0082da817dff7c86b4ebbe7b21c6ff2123d853744ba2",
+   "size": 242897,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_CY00_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ01_10GRID": {
+   "file": "capdis_CZ01_10GRID.gdx",
+   "sha256": "b01e8fcfa35fe104ab9a302726c253ea501e10909bd9e74374f937c0249d7bbd",
+   "size": 35244,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_CZ01_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ02_10GRID": {
+   "file": "capdis_CZ02_10GRID.gdx",
+   "sha256": "ed8555c76ec79a6313a9265872f25aaad74cec825c331cd2205cc4e35cd47e93",
+   "size": 572189,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_CZ02_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ03_10GRID": {
+   "file": "capdis_CZ03_10GRID.gdx",
+   "sha256": "925bf1e23cb6599322e0f41e123bb08e7723605649407887087fb8664c456c9e",
+   "size": 854909,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_CZ03_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ04_10GRID": {
+   "file": "capdis_CZ04_10GRID.gdx",
+   "sha256": "991ed3170eb072863602d24b2bb4eeef34cbb700ee96ef551c3f8fe7c708b3b4",
+   "size": 474623,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_CZ04_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ05_10GRID": {
+   "file": "capdis_CZ05_10GRID.gdx",
+   "sha256": "5b96cb5dec054c502782c2f7a2132f069b74b0b873359679b4d734f76649143c",
+   "size": 763818,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_CZ05_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ06_10GRID": {
+   "file": "capdis_CZ06_10GRID.gdx",
+   "sha256": "c623c8262bcc8b064b7ff15ee98b2d33f6a6ea8bb253977ccebdd05f155da2a4",
+   "size": 694891,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_CZ06_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capdishsu/fss2010_fsu/capdis_CZ07_10GRID": {
+   "file": "capdis_CZ07_10GRID.gdx",
+   "sha256": "889ee130472f6a6a24b805f51434d73f45b1b1216555c1d61f393daa0572cfdd",
+   "size": 485776,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_CZ07_10GRID.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capreg/maif_german_ti_data": {
+   "file": "maif_german_ti_data.gdx",
+   "sha256": "d9c71e4ff68535e7f0a5d7c64752c996d2fc2b0d5af6c1bf4132143dbf31fd83",
+   "size": 28432,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/capreg/maif_german_ti_data.gdx in the project lead's zip of it (9 December 2026)",
    "trusted": true
   },
   "capri/dat/coco/AgriProd2016": {
@@ -66599,11 +70636,25 @@
    "location": "code: %datdir%/envind/<file>.gdx",
    "trusted": true
   },
+  "capri/dat/envind/malta_luc_nir": {
+   "file": "malta_luc_nir.gdx",
+   "sha256": "bbb19b839349b8fa8338a669bd51c55c4ee33f8e61fcbea9781eb2ad2e51435c",
+   "size": 652,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/envind/malta_luc_nir.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
   "capri/dat/envind/nvz": {
    "file": "nvz.gdx",
    "sha256": "3662474a0b2d0bf6a45ec59408b5a7b85c84ce857aa0ac2541d3d3b3ed31d40f",
    "size": 85177,
    "location": "code: %datdir%/envind/<file>.gdx",
+   "trusted": true
+  },
+  "capri/dat/envind/serbia_luc_nir": {
+   "file": "serbia_luc_nir.gdx",
+   "sha256": "dc78b19a31ae01df0807f7b133518498a65057ca6d2d6bed49e2c73ca15ffae8",
+   "size": 46973,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/envind/serbia_luc_nir.gdx in the project lead's zip of it (9 December 2026)",
    "trusted": true
   },
   "capri/dat/envind/soc_data": {
@@ -66618,6 +70669,20 @@
    "sha256": "73db95796b50395a68b2b4b31cc994fb697f129e04d7ef2474373d3b1ec6ac82",
    "size": 1051,
    "location": "code: %datdir%/envind/<file>.gdx",
+   "trusted": true
+  },
+  "capri/dat/envind/turkey_luc_nir": {
+   "file": "turkey_luc_nir.gdx",
+   "sha256": "99ae14aa8e3bf194d386f64bb21228d8c63d2c26535d6c760ef913eb74de8d38",
+   "size": 1115,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/envind/turkey_luc_nir.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/envind/unfccc_crf": {
+   "file": "unfccc_crf.gdx",
+   "sha256": "5a7267a27de734c7143245a589f12cd8604bfe97e729f28fae6ec86e5dd50348",
+   "size": 4817359,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/envind/unfccc_crf.gdx in the project lead's zip of it (9 December 2026)",
    "trusted": true
   },
   "capri/dat/envind/waterMetersPerHa": {
@@ -66674,6 +70739,20 @@
    "sha256": "bd47a80172a4ed71dea2819c7ee6940f5b158e1a85bb71283e60c6eea2946481",
    "size": 4688,
    "location": "code: %datdir%/miterra/<file>.gdx",
+   "trusted": true
+  },
+  "capri/dat/miterra/non_changeable_parameters": {
+   "file": "non_changeable_parameters.gdx",
+   "sha256": "d8000691748ec3d14dfd95def0a5b8d2c58cf742efd20666ac649c3503b8315f",
+   "size": 14870,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/miterra/non_changeable_parameters.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/pesticides/Eurostat_pest": {
+   "file": "Eurostat_pest.gdx",
+   "sha256": "a85f7f6108d3c7c8919c161f87bc354eb925e734bf91d09714e6c31bcf107c29",
+   "size": 17265,
+   "location": "inferred: CAPRI star 3.0's dat folder, dat/pesticides/Eurostat_pest.gdx in the project lead's zip of it (9 December 2026)",
    "trusted": true
   },
   "capri/dat/policy/rdNewMeasuresRegDist": {
