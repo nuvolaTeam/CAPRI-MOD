@@ -353,7 +353,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     # the zip of the other member states' dumps is extracted first (the builder reads text files): see run()
     ("build_young_animal_elasticities", [], []),                   # the raw set's supply_elas_2_1720<MS>defaulta
     ("extract_capri_costsavings", [], []),                         # the raw set's costsavings_<ini|max>_21730_jul15
-    ("ingest_capmod_market", ["--dump", str(EXPORTS / "_symbols_base1717.txt")], [EXPORTS / "_symbols_base1717.txt"]),
+    ("ingest_capmod_market", [], []),                               # res_0_1717's dataOut: the raw set
 ]
 
 #: not audited: utilities and writers of capri_sources/reference/ (not committed) or of inputs held elsewhere
