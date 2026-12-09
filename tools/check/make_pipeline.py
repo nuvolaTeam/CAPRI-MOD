@@ -16,6 +16,13 @@ through the files, on its own output). The order is not written: doit derives it
 
     python tools/check/make_pipeline.py TRACE.json           # writes tools/pipeline/builders.json
     python tools/check/make_pipeline.py TRACE.json --check   # reports, writes nothing
+    python tools/check/make_pipeline.py TRACE.json --merge   # a partial trace (reproduce_builders.py --only ...):
+                                                             # its invocations replace or join the current file's
+
+--merge (9 December 2026): the traced invocations' entries replace those of the same command in the current
+builders.json and new ones are added; every other entry is kept as it is. The checks (two writers, cycles, task names)
+run on the merged list. A task's name is the one the whole list gives it (the builder, with its arguments where the
+merged list invokes it more than once).
 """
 from __future__ import annotations
 
@@ -37,6 +44,25 @@ GIT_DIR = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-c
                          capture_output=True, text=True).stdout.strip()
 
 
+def merged_trace(partial: dict) -> dict:
+    """The current builders.json as a trace (its entries back to {command: reads, writes, code, external}), with the
+    partial trace's commands replacing or joining them (--merge)."""
+    cur = json.load(open(OUT))["tasks"]
+    out = {}
+    for t in cur:
+        cmd = " ".join([t["builder"], *t["args"]])
+        out[cmd] = {"reads": list(t["inputs"]), "writes": list(t["outputs"]), "rewrites": [], "code": list(t["code"]),
+                    "external": list(t["external"]), "_placeheld": True, "_task": t["task"]}
+    out.update(partial)
+    # a kept entry keeps its name unless the merge changes how many times its builder is invoked
+    n_cur = collections.Counter(t["builder"] for t in cur)
+    n_new = collections.Counter(k.split()[0] for k in out)
+    for d in out.values():
+        if d.get("_task") and n_new[d["_task"].split(":")[0]] != n_cur[d["_task"].split(":")[0]]:
+            d.pop("_task")
+    return out
+
+
 def build(trace: dict) -> tuple[list, list]:
     names = collections.Counter(k.split()[0] for k in trace)
     tasks, problems = [], []
@@ -45,8 +71,13 @@ def build(trace: dict) -> tuple[list, list]:
         builder, args = parts[0], parts[1:]
         # a builder invoked more than once: named by its arguments, a path by its file name (6 November 2026: the full
         # paths made names longer than the cut and two collided; file names also keep the names when a folder moves)
-        name = builder if names[builder] == 1 else builder + ":" + "_".join(
-            a.rsplit("/", 1)[-1].lstrip("-") for a in args)[:80]
+        name = d.get("_task") or (builder if names[builder] == 1 else builder + ":" + "_".join(
+            a.rsplit("/", 1)[-1].lstrip("-") for a in args)[:80])
+        if d.get("_placeheld"):
+            # an entry kept from the current file (--merge): as it stands there
+            tasks.append({"task": name, "builder": builder, "args": args, "inputs": d["reads"], "code": d["code"],
+                          "external": d["external"], "outputs": d["writes"]})
+            continue
         outs = sorted(set(d["writes"]) | set(d["rewrites"]))
         ins = sorted(set(d["reads"]) - set(outs))
         # a builder's own temporary files (tempfile) are not sources
@@ -105,8 +136,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("trace")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--merge", action="store_true", help="a partial trace into the current builders.json")
     a = ap.parse_args()
-    tasks, problems = build(json.load(open(a.trace)))
+    trace = json.load(open(a.trace))
+    tasks, problems = build(merged_trace(trace) if a.merge else trace)
+    if a.merge:
+        # the current file's own problems (entries written by hand before) are reported, not held against the merge
+        known = set(build(merged_trace({}))[1])
+        for p_ in sorted(set(problems) & known):
+            print("  (in the current file already) " + p_)
+        problems = [p_ for p_ in problems if p_ not in known]
     n_in = sum(len(t["inputs"]) for t in tasks)
     print(f"{len(tasks)} tasks, {n_in} repository inputs, {sum(len(t['outputs']) for t in tasks)} outputs; "
           f"{len(problems)} problems")
