@@ -43,11 +43,18 @@ def test_the_2030_step_is_the_tables_2030_row():
 
 
 def test_the_table_follows_from_capris_batch():
-    """The builder reproduces the table from CAPRI's batch and GUI definition (skipped without capri_sources/gui)."""
+    """The builder reproduces the table from CAPRI's batch and GUI definition (on the raw set since 9 December 2026:
+    skipped where the raw set cannot be reached) and greendeal_scenarios.gms (skipped without capri_sources/gams)."""
     sys.path.insert(0, str(ROOT / "tools" / "build"))
+    sys.path.insert(0, str(ROOT / "tools" / "lib"))
     import build_greendeal_batch_targets as B
-    if not (B.BATCH.exists() and B.GUI_DEF.exists() and B.GMS.exists()):
-        pytest.skip("CAPRI's GUI batch, GUI definition or greendeal_scenarios.gms not in capri_sources")
+    from raw_set import text_file
+    if not B.GMS.exists():
+        pytest.skip("CAPRI's greendeal_scenarios.gms not in capri_sources")
+    try:
+        text_file(B.BATCH)
+    except Exception as error:  # the gated raw set without a token, or offline
+        pytest.skip(f"CAPRI's GUI batch not reachable on the raw set: {type(error).__name__}")
     B.main(check=True)
 
 

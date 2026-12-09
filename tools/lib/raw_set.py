@@ -134,7 +134,7 @@ def dataout(source: str = REF_2030, filters=None, raw: Path | str | None = None)
 def symbols_of(source: str, raw: Path | str | None = None) -> pd.DataFrame:
     """The symbols of a CAPRI file on the raw set (its _symbols.csv: symbol, type, dim, records, text, latin1_strings),
     in the file's order."""
-    return pd.read_csv(raw_file(f"{source}/_symbols.csv", raw), keep_default_na=False)
+    return pd.read_csv(raw_file(f"{source}/_symbols.csv", raw), keep_default_na=False, float_precision="round_trip")
 
 
 def _dump_value(v: float, sp: str, field: str = "value") -> str:
