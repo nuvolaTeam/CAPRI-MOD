@@ -209,8 +209,9 @@ def main():
         SRC.parent.mkdir(parents=True, exist_ok=True)
         write_source(src, SRC, index=False)
         print(f"extracted {len(src)} rows -> {SRC.relative_to(ROOT)}")
-    if a.elas.exists():
-        # p_hessNQProc rows of the biofuels (own and cross terms, CAL)
+    if a.elas.exists() and a.year == "2030":
+        # p_hessNQProc rows of the biofuels (own and cross terms, CAL); of no year (the calibration both years take):
+        # written by the 2030 invocation only, the pipeline's one writer of the file
         txt = open(a.elas, errors="ignore").read()
         i = txt.index("Parameter p_hessNQProc")
         j = txt.index("Parameter ", i + 10)

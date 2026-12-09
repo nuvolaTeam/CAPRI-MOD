@@ -82,7 +82,10 @@ def extract(dump: Path, elas: Path, year: int):
             m = pe.match(line)
             if m and m.group(2) in MLK and m.group(3) in MLK and (cur != "p_hessNQSupp" or m.group(2) == m.group(3) == "MILK"):
                 out.append((cur,) + m.groups())
-    write_source(pd.DataFrame(out, columns=["param", "rms", "row", "col", "value"]), SRC_E, index=False)
+    # the elasticities' extract is of no year (the 2030 market calibration's, which both years take): written by the
+    # 2030 invocation only, the pipeline's one writer of the file
+    if year == 2030:
+        write_source(pd.DataFrame(out, columns=["param", "rms", "row", "col", "value"]), SRC_E, index=False)
     print(f"extracted {len(rows)} market rows, {len(out)} elasticity rows")
 
 
