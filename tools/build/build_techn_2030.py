@@ -9,8 +9,9 @@ techf.gms l. 77-108; nutrient removal fert/fertned.gms; sugar beet sugar/techf.g
 technology policy/rd_logic.gms l. 237-244 and 392-393), and each has its own linear PMP term p_pmpCnst (supply_model.gms QUADRA_
 l. 5284).
 
-Source: the sim_ini_21730 restart file's p_pmpCnst and p_technFact (capri_sources/reference/simini/simini_21730,
-tools/build/build_simini_reference.py). sim_ini loads p_pmpCnst from the 2030 baseline calibration's
+Source: the sim_ini_21730 restart file's p_pmpCnst and p_technFact on the raw set (results/simini/sim_ini_21730,
+as the listings tools/build/build_simini_reference.py wrote: tools/lib/raw_set.ReferenceDir; until 9 December 2026 read
+from capri_sources/reference/simini/simini_21730). sim_ini loads p_pmpCnst from the 2030 baseline calibration's
 pmppar_21730<CC> files (capmod/create_sim_ini_gdx.gms l. 491-492), the files pmp_quad_techn_2030.parquet was exported from
 (tools/build/build_pmp_2030.py); sim_ini's p_pmpQuadTechn equals that export (28,169 records, largest relative
 difference 2e-14; checked 7 November 2026), so both sets of terms are of the same calibration. The pmppar text dumps
@@ -31,7 +32,7 @@ p_technFact. For the single technology T the linear and quadratic terms differ a
 on LABT, EAAP and LandRent (not activities), and activities with a quadratic term but no linear one (p_pmpCnst absent,
 i.e. 0: NURS, OCRO, FLOW, OANI, OIND, OOIL, NECR).
 
-    python tools/build/build_techn_2030.py [--ref DIR with p_pmpCnst.csv.gz and p_technFact.csv.gz]
+    python tools/build/build_techn_2030.py [--ref DIR with p_pmpCnst.csv.gz and p_technFact.csv.gz] [--raw DIR]
 """
 from __future__ import annotations
 
@@ -45,7 +46,6 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "lib"))  # tools/lib/paths.py
-from paths import REFERENCE  # noqa: E402  (CAPRI's material outside the repository)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
 SRC = ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp"
@@ -57,8 +57,6 @@ TECHS = ("T1", "T2")
 
 def _ref_rows(path: Path, ndim: int):
     """(keys, value) of a sim_ini reference parameter (d0 ... dn, value, eps; Eps as value 0, eps 1)."""
-    assert path.is_file(), (f"{path} missing: python tools/build/build_simini_reference.py --src sim_ini_21730.gdx "
-                            f"--tag simini_21730")
     with gzip.open(path, "rt", newline="") as fh:
         for r in csv.DictReader(fh):
             yield tuple(r[f"d{i}"] for i in range(ndim)), float(r["value"])
@@ -66,8 +64,12 @@ def _ref_rows(path: Path, ndim: int):
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ref", type=Path, default=REFERENCE / "simini" / "simini_21730")
+    ap.add_argument("--ref", type=Path, help="a folder of the listings (default: rebuilt from the raw set)")
+    ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
     a = ap.parse_args()
+    if a.ref is None:
+        from raw_set import ReferenceDir
+        a.ref = ReferenceDir(raw=a.raw)
     cnst = sorted(_ref_rows(a.ref / "p_pmpCnst.csv.gz", 3))
     fact = sorted(_ref_rows(a.ref / "p_technFact.csv.gz", 4))
 

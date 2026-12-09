@@ -130,8 +130,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_ammonia_tech_model", [], []),
     ("build_ammonia_tech_model", ["--year", "2017"], []),
     ("build_pmp_2030", [], []),                                    # the raw set's pmppar_21730<CC>, estnlp
-    ("build_techn_2030", [], [REFERENCE / "simini" / "simini_21730" / "p_pmpCnst.csv.gz",
-                              REFERENCE / "simini" / "simini_21730" / "p_technFact.csv.gz"]),
+    ("build_techn_2030", [], []),                                  # sim_ini's p_pmpCnst, p_technFact: the raw set
     ("build_techn_mix_2030", [], [REF]),
     ("build_price_transmission_2030", [], [REF]),
     ("build_plant_protection_capri_step_2030", [], [REF]),
