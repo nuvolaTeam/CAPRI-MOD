@@ -6507,9 +6507,9 @@ NL220000 at 2.7%.
 - **Next:** per region, the binding Green Deal rows and their duals against CAPRI's (recovered from its results, as
   K196), first FI180000 and FI190000, then EL430000 and IT310000; AT340000's land supply against CAPRI's
 - **9 December 2026, ckpt18 (job r, 3001603b): AT330000's grassland and its cattle.** The model's grassland GRAE +
-  GRAI grows 261.1 -> 380.0 thousand ha (+45.5%: extensive +73.6%, intensive +17.0%; the land types: other land
-  346.1 -> 212.3, arable 13.7 -> 34.3) where CAPRI's stays at 261.1 (+0.0%; its arable land 13.7 -> 56.6, other land
-  -10.8%). With that grass the unit's cattle fall little: bulls -1.5% (CAPRI -12.9%), heifers -2.3% (-24.0% for HEIF,
+  GRAI grows 261.1 -> 380.0 thousand ha (+45.5%: extensive +73.6%, intensive +17.0%; the model's land types at the
+  solution: other land 212.3, arable 34.3, against CAPRI's reference 346.1 and 13.7) where CAPRI's stays at 261.1
+  (+0.0%; its arable land 13.7 -> 56.6, other land -10.8%). With that grass the unit's cattle fall little: bulls -1.5% (CAPRI -12.9%), heifers -2.3% (-24.0% for HEIF,
   -17.3% HEIR), calves -2.9% (-8.1% to -27.4% by member), suckler cows -1.8% (-33.4%), dairy cows +1.1% (-3.5%); of the
   six units of the switch's gate, the others' cattle are within about 1 point of CAPRI's (the mean absolute gap of the
   six units' 30 cattle cells 3.0 points, AT330000's five 17.6). Across the EU, CAPRI keeps a region's total grassland
