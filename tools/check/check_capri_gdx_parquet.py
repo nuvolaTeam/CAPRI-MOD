@@ -52,12 +52,15 @@ def check(gdx_path: Path, pdir: Path, lib: str) -> int:
         pos = {"value": g.GMS_VAL_LEVEL, "level": g.GMS_VAL_LEVEL, "marginal": g.GMS_VAL_MARGINAL,
                "lower": g.GMS_VAL_LOWER, "upper": g.GMS_VAL_UPPER, "scale": g.GMS_VAL_SCALE}
         if nrec:
-            g.gdxDataReadStrStart(h, i)
+            # the records with their labels' numbers and the labels by number, as the converter reads them (the
+            # binding's string read fails on a label that is not UTF-8)
+            g.gdxDataReadRawStart(h, i)
         r = 0
         for batch in pf.iter_batches(batch_size=200_000):
             b = batch.to_pydict()
             for j in range(batch.num_rows):
-                _, keys, vals, _ = g.gdxDataReadStr(h)
+                _, knum, vals, _ = g.gdxDataReadRaw(h)
+                keys = [g.gdxUMUelGet(h, k)[1] for k in knum]
                 cnt = [0]
                 if [_text(k, cnt) for k in keys] != [b[f"d{k + 1}"][j] for k in range(dim)]:
                     print(f"{name} record {r}: labels {keys} against {[b[f'd{k + 1}'][j] for k in range(dim)]}")

@@ -10,7 +10,10 @@ gamsapi bindings. Every record of every symbol, lossless:
     recoverable exactly;
   - labels and texts as text: bytes that are not UTF-8 (CAPRI's files are written on Windows: "ö" as the byte 0xF6)
     decoded as Latin-1, which maps every byte, so no byte is lost; their number per symbol in _symbols.csv
-    (latin1_strings);
+    (latin1_strings). The records are read with their labels' numbers (gdxDataReadRaw) and the labels by number
+    (gdxUMUelGet, which returns such bytes as surrogates): the binding's string read (gdxDataReadStr) decodes the
+    labels as UTF-8 itself and fails on such a byte before the Latin-1 step sees it (9 December 2026: dat/coco/
+    Fish_CPrices.gdx, the label "Price (<0x80>/kg)", the Windows-1252 euro sign, kept as Latin-1's U+0080);
   - the symbol's type, dimension, domain names, explanatory text and record count, and the source file's name and
     SHA-256, in the Parquet file's metadata (key "capri_gdx", JSON).
 Records are written in the GDX's order, in batches (a symbol of millions of records in bounded memory).
@@ -71,6 +74,14 @@ def convert(gdx_path: Path, out: Path, lib: str, symbols=None) -> list:
                sv[g.GMS_SVIDX_MINF]: ("-INF", float("-inf")), sv[g.GMS_SVIDX_NA]: ("NA", float("nan")),
                sv[g.GMS_SVIDX_UNDEF]: ("UNDF", float("nan"))}
     src = {"file": gdx_path.name, "sha256": sha256(gdx_path)}
+    uel: dict = {}
+
+    def label(k: int) -> str:
+        """The label of the GDX's element number k (as gdxUMUelGet returns it), read once."""
+        t = uel.get(k)
+        if t is None:
+            t = uel[k] = g.gdxUMUelGet(h, k)[1]
+        return t
     out.mkdir(parents=True, exist_ok=True)
     _, nsym, _ = g.gdxSystemInfo(h)
     listing = []
@@ -105,13 +116,13 @@ def convert(gdx_path: Path, out: Path, lib: str, symbols=None) -> list:
                 cols[c].clear()
         n = 0
         if nrec:
-            g.gdxDataReadStrStart(h, i)
+            g.gdxDataReadRawStart(h, i)
             for _ in range(nrec):
-                ok, keys, vals, afdim = g.gdxDataReadStr(h)
+                ok, keys, vals, afdim = g.gdxDataReadRaw(h)
                 if not ok:
                     break
                 for c, k in zip(dcols, keys):
-                    cols[c].append(_text(k, n_l1))
+                    cols[c].append(_text(label(k), n_l1))
                 sp = []
                 for f, pos in fields:
                     v = vals[pos]
