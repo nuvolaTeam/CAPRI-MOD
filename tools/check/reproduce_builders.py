@@ -70,14 +70,11 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("extract_capri_gd_pair", [], [EXPORTS / "res_2_1730greendeal_refdefaulta.gdx",
                                    EXPORTS / "res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA.gdx"]),
     ("build_regional_units", [], []),
-    ("build_code_lists", ["--sets", str(SETS)], [SETS]),
+    ("build_code_lists", [], []),                                  # CAPRI's sets: the raw set's sim_ini_21730
     ("build_unit_catalogue", ["--gms", str(GAMS / "CAPRIunits.gms")], [GAMS / "CAPRIunits.gms"]),
-    ("extract_all_from_data2", ["--export-dir", str(SOURCES / "capri_export")],
-     [SOURCES / "capri_export"]),
-    ("extract_remaining_nine", ["--export-dir", str(SOURCES / "capri_export")],
-     [SOURCES / "capri_export"]),
-    ("ingest_pmp_terms", ["--export-dir", str(SOURCES / "capri_export")],
-     [SOURCES / "capri_export"]),
+    ("extract_all_from_data2", [], []),                            # the raw set's res_17<CC> DATA2
+    ("extract_remaining_nine", [], []),
+    ("ingest_pmp_terms", [], []),                                  # the raw set's pmppar_17<CC> (9 December 2026)
     ("ingest_pela_gtap", ["--dump-dir", str(SOURCES / "estnlp")], [SOURCES / "estnlp"]),
     ("build_supply_elasticities_regional", [], []),
     ("build_capri_base", [str(D17)], [D17]),
@@ -90,7 +87,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_cap_ceilings_2030", ["--year", "2017"], []),
     ("build_capri_baseline_surplus", [], []),
     ("build_cover_crops", [], [GAMS]),
-    ("build_land_market", ["--year", "2017"], [D17, SOURCES / "land_export"]),
+    ("build_land_market", ["--year", "2017"], [D17]),
     ("build_land_market", ["--year", "2030"], [REF]),
     ("build_land_rents", ["--year", "2017"], [D17]),
     ("build_land_rents", ["--year", "2030"], [REF]),
@@ -136,7 +133,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_ad_option", ["--year", "2017"], []),
     ("build_ammonia_tech_model", [], []),
     ("build_ammonia_tech_model", ["--year", "2017"], []),
-    ("build_pmp_2030", [], [SOURCES / "pmp2030"]),
+    ("build_pmp_2030", [], []),                                    # the raw set's pmppar_21730<CC>, estnlp
     ("build_techn_2030", [], [REFERENCE / "simini" / "simini_21730" / "p_pmpCnst.csv.gz",
                               REFERENCE / "simini" / "simini_21730" / "p_technFact.csv.gz"]),
     ("build_techn_mix_2030", [], [REF]),
@@ -155,8 +152,8 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_trajectory_capri_ref", [], [REF, D17]),
     ("build_winter_cover_option", [], []),
     ("build_winter_cover_option", ["--year", "2017"], []),
-    ("build_tillage_options", [], [GAMS, SETS]),
-    ("build_tillage_options", ["--year", "2017"], [GAMS, SETS]),
+    ("build_tillage_options", [], [GAMS]),
+    ("build_tillage_options", ["--year", "2017"], [GAMS]),
     # the options of DEP-8 (buffer strips, rotational grazing and biochar, landscape features), both years (K253)
     ("build_buffer_strip_options", [], [GAMS]),
     ("build_buffer_strip_options", ["--year", "2017"], [GAMS]),
@@ -165,8 +162,8 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_landscape_options", [], [GAMS]),
     ("build_landscape_options", ["--year", "2017"], [GAMS]),
     ("build_urea_subst_option", [], [REFERENCE]),
-    ("build_legsh_option", [], [GAMS, SETS, REFERENCE]),
-    ("build_legsh_option", ["--year", "2017"], [GAMS, SETS, REFERENCE]),
+    ("build_legsh_option", [], [GAMS]),
+    ("build_legsh_option", ["--year", "2017"], [GAMS]),
     ("build_manure_n2o", [], [D17]),
     ("build_manure_n2o", ["--year", "2017"], [D17]),
     ("build_capri_level_ratio", [], [D17]),
@@ -357,13 +354,11 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_processing_yields", [], [EXPORTS / "markmarket_greendeal_1730et_base_1717.txt"]),
     ("build_processing_yields", ["--year", "2017"], [REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"]),   # K253
     # CAPRI's marketed over gross production at the 2030 calibration point (CAPRI's market calibration, grofNEprod), from sim_ini_21730's DATA
-    ("build_market_prod_grof_2030", [], [REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"]),
-    ("build_market_prod_grof_2030", ["--year", "2017"], [REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"]),
+    ("build_market_prod_grof_2030", [], []),                       # the raw set's sim_ini_21730
+    ("build_market_prod_grof_2030", ["--year", "2017"], []),
     # CAPRI's land-use-change estimation of the market outside the EU (luc_market), from sim_ini_21730
-    ("build_luc_market", [], [REFERENCE / "simini" / "simini_21730" / "p_lucPriorMrk.csv.gz",
-                              REFERENCE / "simini" / "simini_21730" / "p_shFstInSecMrk.csv.gz",
-                              REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"]),
-    ("build_luc_market", ["--year", "2017"], [REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"]),   # K253
+    ("build_luc_market", [], []),                                  # the raw set's sim_ini_21730
+    ("build_luc_market", ["--year", "2017"], []),                  # K253
     ("build_sugar_processing", [], []),
     ("build_sugar_processing", ["--year", "2017"], [REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"]),   # K253
     ("build_supply_elas_nonEU", [], []),

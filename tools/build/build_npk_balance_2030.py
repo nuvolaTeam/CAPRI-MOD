@@ -55,7 +55,7 @@ Outputs (capri_data/baselines/capri_greendeal_ref/1730/environment/; the two liv
                             regional total (MANP, MANK) / the model's herd, as livestock_manure_n_coef.csv
                             (tools/build/build_livestock_output_coef.py), from the CAPREG dumps (--capreg-dir)
 
-    python tools/build/build_npk_balance_2030.py [--dump res_2_1730greendeal_refdefaulta.zip] [--capreg-dir DIR]
+    python tools/build/build_npk_balance_2030.py [--raw DIR] [--capreg-dir DIR]   # DIR: a local copy of the raw set's capri/
 
 At the base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md) the four
 tables come from CAPRI's report at the base year as its ex-post mode would write it (report_bas): the supply model's
@@ -78,7 +78,6 @@ manure_npk_applied_share_2017.csv (the same columns).
 from __future__ import annotations
 
 import argparse
-import re
 import sys
 from pathlib import Path
 
@@ -87,8 +86,8 @@ import pandas as pd
 
 import functools as _ft
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
-from _grep import grep  # noqa: E402  (grep -E in Python: any system)
-from paths import EXPORTS, REFERENCE, SOURCES  # noqa: E402  (CAPRI's material outside the repository)
+from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
+from raw_set import reference_listing  # noqa: E402  (sim_ini_21730 on the raw set)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
@@ -117,7 +116,6 @@ FLOWS = ("fertDist_mine", "fertDist_excr", "fertDist_cres", "perm_cres", "nutNed
 #: CAPRI's need factors of NUTNED_, fixed in simulation (supply/prep_sim.gms l. 30-31): sim_ini_21730's
 #: v_cropNutNeedMultFact(r, FNUT, "T") (the same for T1 and T2) and v_cropNutNeedAddFact(r, FNUT); the kept extract
 #: below where the reference export is not at hand
-SIMINI_DIR = REFERENCE / "simini" / "simini_21730"
 NEED_FACTORS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "crop_nut_need_factors_2030.parquet"
 #: CAPRI's base year unit values of the nutrients' outputs (MANN, MANP, MANK) per member state, sim_ini_21730's DATA
 #: (fout_uvag); the kept extract where the reference export is not at hand
@@ -132,53 +130,54 @@ def _gms_csv(name):
     return read_source(GMS / name, dtype=str, keep_default_na=False)
 
 
-def extract(dump: Path) -> pd.DataFrame:
-    cr = "|".join(ELEM + ("AGGT",))
-    nu = "NITF|PHOF|POTF"
-    pat = (rf"^'[A-Z0-9]+'\.'({'|'.join(FLOWS)})'\.'({cr})'\.'({nu})'\.'2030'"
-           rf"|^'[A-Z0-9]+'\.''\.'({'|'.join(ELEM)})'\.'(LEVL|{nu}|NCRD|PCRD|KCRD|STRA|MANN|MANP|MANK)'\.'2030'"
-           rf"|^'[A-Z0-9]+'\.''\.'({'|'.join(BAL)})'\.'({nu})'\.'2030'"
-           rf"|^'[A-Z0-9]+'\.''\.'UAAR'\.'LEVL'\.'2030'")
-    out = grep(pat, str(dump))
-    rx = re.compile(r"^'([A-Z0-9]+)'\.'([^']*)'\.'([A-Za-z]+)'\.'([A-Z]+)'\.'2030'\s+([-\d.Ee+]+)")
-    rows = []
-    for line in out.splitlines():
-        m = rx.match(line)
-        if m:
-            r, item, row, col, v = m.groups()
-            rows.append(dict(region=r, item=item, row=row, col=col, value=float(v)))
-    return pd.DataFrame(rows)
+def extract(raw=None) -> pd.DataFrame:
+    """The records of the 2030 reference's dataOut used here (CAPRI's 2030 Green Deal reference on the raw set,
+    tools/lib/raw_set.dataout; until 9 December 2026 grepped from the dump res_2_1730greendeal_refdefaulta.zip): the
+    flows FLOWS of the crops and AGGT per nutrient, the crops' LEVL, nutrients, crop residues and manure, the balance
+    items BAL per nutrient, and UAAR's LEVL, at 2030."""
+    from raw_set import dataout
+    nu = ["NITF", "PHOF", "POTF"]
+    cols = sorted(set(nu) | {"LEVL", "NCRD", "PCRD", "KCRD", "STRA", "MANN", "MANP", "MANK"})
+    t = dataout(filters=[("d5", "=", "2030"), ("d4", "in", cols)], raw=raw)
+    d2, d3, d4 = t.d2, t.d3, t.d4
+    keep = ((d2.isin(FLOWS) & d3.isin(ELEM + ("AGGT",)) & d4.isin(nu))
+            | ((d2 == "") & d3.isin(ELEM) & d4.isin(cols))
+            | ((d2 == "") & d3.isin(BAL) & d4.isin(nu))
+            | ((d2 == "") & (d3 == "UAAR") & (d4 == "LEVL")))
+    # the listing's records: region codes of capitals and digits, rows of letters, columns of capitals
+    keep &= (t.d1.str.fullmatch(r"[A-Z0-9]+") & d3.str.fullmatch(r"[A-Za-z]+") & d4.str.fullmatch(r"[A-Z]+"))
+    t = t[keep]
+    return pd.DataFrame({"region": t.d1.values, "item": t.d2.values, "row": t.d3.values, "col": t.d4.values,
+                         "value": t.value.astype(float).values})
 
 
 def need_factors() -> dict:
     """{(region, FNUT): (mult, add)}: CAPRI's NUTNED_ need factors of sim_ini_21730 (levels of v_cropNutNeedMultFact at
-    "T" and v_cropNutNeedAddFact), from the reference export (tools/build/build_simini_reference.py), kept as
-    NEED_FACTORS for a build without it."""
-    if (SIMINI_DIR / "v_cropNutNeedMultFact.csv.gz").exists():
-        m = pd.read_csv(SIMINI_DIR / "v_cropNutNeedMultFact.csv.gz", keep_default_na=False, float_precision="round_trip")
-        m = m[m.d2 == "T"][["d0", "d1", "level"]].rename(columns={"d0": "region", "d1": "fnut", "level": "mult"})
-        a_ = pd.read_csv(SIMINI_DIR / "v_cropNutNeedAddFact.csv.gz", keep_default_na=False, float_precision="round_trip")
-        a_ = a_[["d0", "d1", "level"]].rename(columns={"d0": "region", "d1": "fnut", "level": "add"})
-        t = m.merge(a_, on=["region", "fnut"], how="outer").sort_values(["region", "fnut"])
-        NEED_FACTORS.parent.mkdir(parents=True, exist_ok=True)
-        write_source(t, NEED_FACTORS, index=False)
+    "T" and v_cropNutNeedAddFact), read from the raw set (tools/lib/raw_set.reference_listing, the layout of
+    tools/build/build_simini_reference.py's export, read from capri_sources/reference until 9 December 2026), kept
+    as NEED_FACTORS."""
+    m = pd.read_csv(reference_listing("v_cropNutNeedMultFact"), keep_default_na=False, float_precision="round_trip")
+    m = m[m.d2 == "T"][["d0", "d1", "level"]].rename(columns={"d0": "region", "d1": "fnut", "level": "mult"})
+    a_ = pd.read_csv(reference_listing("v_cropNutNeedAddFact"), keep_default_na=False, float_precision="round_trip")
+    a_ = a_[["d0", "d1", "level"]].rename(columns={"d0": "region", "d1": "fnut", "level": "add"})
+    t = m.merge(a_, on=["region", "fnut"], how="outer").sort_values(["region", "fnut"])
+    NEED_FACTORS.parent.mkdir(parents=True, exist_ok=True)
+    write_source(t, NEED_FACTORS, index=False)
     t = read_source(NEED_FACTORS)
     return {(r, f): (float(m_), float(a_)) for r, f, m_, a_ in zip(t.region, t.fnut, t["mult"], t["add"])}
 
 
 def fout_uvag() -> dict:
     """{(member state, FOUT): EUR per t}: CAPRI's base year unit values of the nutrients' outputs MANN, MANP, MANK,
-    sim_ini_21730's DATA(MS, "UVAG", FOUT, "BAS") (the reference export, tools/build/build_simini_reference.py), kept as
-    FOUT_UVAG for a build without it."""
-    f = SIMINI_DIR / "DATA.csv.gz"
-    if f.exists():
-        t = pd.read_csv(f, keep_default_na=False, float_precision="round_trip", dtype={"d0": str, "d1": str, "d2": str,
-                                                                                       "d3": str})
-        t = t[(t.d1 == "UVAG") & t.d2.isin(tuple(MANX.values())) & (t.d3 == "BAS")]
-        t = t[["d0", "d2", "value"]].rename(columns={"d0": "ms", "d2": "fout", "value": "uvag_bas"})
-        t = t.sort_values(["ms", "fout"], ignore_index=True)
-        FOUT_UVAG.parent.mkdir(parents=True, exist_ok=True)
-        write_source(t, FOUT_UVAG, index=False)
+    sim_ini_21730's DATA(MS, "UVAG", FOUT, "BAS") (the raw set, tools/lib/raw_set.reference_listing), kept as
+    FOUT_UVAG."""
+    t = pd.read_csv(reference_listing("DATA"), keep_default_na=False, float_precision="round_trip",
+                    dtype={"d0": str, "d1": str, "d2": str, "d3": str})
+    t = t[(t.d1 == "UVAG") & t.d2.isin(tuple(MANX.values())) & (t.d3 == "BAS")]
+    t = t[["d0", "d2", "value"]].rename(columns={"d0": "ms", "d2": "fout", "value": "uvag_bas"})
+    t = t.sort_values(["ms", "fout"], ignore_index=True)
+    FOUT_UVAG.parent.mkdir(parents=True, exist_ok=True)
+    write_source(t, FOUT_UVAG, index=False)
     t = read_source(FOUT_UVAG)
     return {(m_, f_): float(v_) for m_, f_, v_ in zip(t.ms, t.fout, t.uvag_bas)}
 
@@ -698,7 +697,7 @@ def main():
     import _money
     money = _money.deflator(2030)
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dump", type=Path, default=EXPORTS / "res_2_1730greendeal_refdefaulta.zip")
+    ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
     ap.add_argument("--capreg-dir", type=Path, default=SOURCES / "capreg")
     ap.add_argument("--out-dir", type=Path, default=ENV, help="where to write the outputs (default: the data folder)")
     ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's reference) or 2017 (the base year)")
@@ -710,11 +709,10 @@ def main():
         raise SystemExit(f"--year {a.year}: 2030 or 2017 (the base year)")
     out = a.out_dir
     out.mkdir(parents=True, exist_ok=True)
-    if a.dump.exists():
-        src = extract(a.dump)
-        SRC.parent.mkdir(parents=True, exist_ok=True)
-        write_source(src, SRC, index=False)
-        print(f"extracted {len(src)} rows -> {SRC.relative_to(ROOT)}")
+    src = extract(a.raw)
+    SRC.parent.mkdir(parents=True, exist_ok=True)
+    write_source(src, SRC, index=False)
+    print(f"extracted {len(src)} rows -> {SRC.relative_to(ROOT)}")
     src = read_source(SRC, keep_default_na=False)
     applied_share(src).to_csv(out / "manure_npk_applied_share_2030.csv", index=False)
     v = {(r.region, r.item, r.row, r.col): r.value for r in src.itertuples(index=False)}

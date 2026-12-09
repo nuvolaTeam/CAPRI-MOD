@@ -25,16 +25,20 @@ The linear terms p_pmpCnst and p_pmpCnstLandTypes were written to pmp_cnst_2030.
 until 30 October 2026; nothing read them (the model derives its linear terms from its own calibration, docs/
 PMP_CAPRI_2030.md) and they were removed, the project lead's decision (KNOWN_ISSUES K103).
 
-    python tools/build/build_pmp_2030.py [--dir DIR with pmppar_21730*.txt and estnlp_results_*.txt]
+    python tools/build/build_pmp_2030.py [--raw DIR]      # DIR: a local copy of the raw set's capri/ folder
+
+Read from the raw set (tools/lib/raw_set.py): results/baseline/pmppar_21730<CC>defaulta of every country and
+dat/estnlp/results (VB, VD: their levels; a record whose level is GAMS's default 0 left out, as gdxdump leaves it
+out). Until 9 December 2026 from the gdxdump listings of the same files (pmp2030/pmppar_21730<CC>defaulta.txt,
+estnlp_results_VB.txt, estnlp_results_VD.txt), which round to the dump's 15 significant digits.
 """
 from __future__ import annotations
-import argparse, csv, re
+import argparse
 from pathlib import Path
 
 import pandas as pd
 import sys  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
-from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -43,72 +47,29 @@ SYMBOLS = {"p_pmpQuadTechn": ("pmp_quad_techn_2030.parquet", ["region", "activit
            "p_pmpQuadPact": ("pmp_quad_pact_2030.parquet", ["region", "group1", "group2", "value"]),
            "p_pmpQuadLandTypes": ("pmp_quad_landtypes_2030.parquet", ["region", "landtype1", "landtype2", "value"]),
            "p_pmpFeedInpCoeff": ("pmp_feed_inp_coeff_2030.parquet", ["region", "activity", "tech", "feed", "coef", "value"])}
-_REC = re.compile(r"^((?:'[^']*'\.)*'[^']*')(?:\.(L|M|LO|UP|SCALE))?\s+(\S+?),?\s*$")
-
-
-def _value(tok: str):
-    t = tok.strip().rstrip(",")
-    u = t.upper()
-    if u == "EPS":
-        return 0.0
-    try:
-        return float(t)
-    except ValueError:
-        return t                                  # an acronym (exogenousLandSupply)
-
-
-def records(path: Path, symbol: str, field: str = None):
-    """Yield (keys, value) of one symbol of a gdxdump text file; for variables, of one field (L, ...)."""
-    inside = False
-    for line in open(path, errors="ignore"):
-        if not inside:
-            s = line.lstrip()
-            if re.match(r"^(free\s+|positive\s+|negative\s+)?(Parameter|Variable|Set)\s+" + re.escape(symbol) + r"\b", s):
-                inside = not s.rstrip().endswith("/ /;")
-            continue
-        txt = line.strip()
-        last = txt.endswith("/;")                 # gdxdump closes a symbol on its last record's line
-        if last:
-            txt = txt[:-2].strip()
-        m = _REC.match(txt) if txt else None
-        if not m:
-            if last:
-                break
-            continue
-        if (field is not None and m.group(2) != field) or (field is None and m.group(2) is not None):
-            if last:
-                break
-            continue
-        keys = re.findall(r"'([^']*)'", m.group(1))
-        yield keys, _value(m.group(3))
-        if last:
-            break
-
-
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dir", type=Path, default=SOURCES / "pmp2030")
+    ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
     a = ap.parse_args()
+    from raw_set import country_sources, symbol
     OUT.mkdir(parents=True, exist_ok=True)
-    files = sorted(a.dir.glob("pmppar_21730*.txt"))
-    assert files, f"no pmppar_21730*.txt in {a.dir}"
+    files = country_sources("results/baseline/pmppar_21730<CC>defaulta")
+    assert files, "no results/baseline/pmppar_21730<CC>defaulta in the raw set's manifest"
     for sym, (name, header) in SYMBOLS.items():
-        rows = [keys + [repr(v) if isinstance(v, float) else v] for f in files for keys, v in records(f, sym)
-                if len(keys) == len(header) - 1]
-        write_source(pd.DataFrame(rows, columns=header), OUT / name, index=False)
-        n = len(rows)
-        print(f"{name}: {n} records from {len(files)} files")
+        parts = [symbol(f, sym, a.raw) for f in files]
+        t = pd.concat(parts, ignore_index=True)
+        t = t[[f"d{i}" for i in range(1, len(header))] + ["value"]]
+        t.columns = header
+        write_source(t, OUT / name, index=False)
+        print(f"{name}: {len(t)} records from {len(files)} files")
     for sym, name, header in (("VB", "estnlp_vb.parquet", ["region", "group1", "group2", "level"]),
                               ("VD", "estnlp_vd.parquet", ["region", "activity", "level"])):
-        src = a.dir / f"estnlp_results_{sym}.txt"
-        if not src.exists():
-            print(f"{src.name}: not found")
-            continue
-        rows = [keys + [repr(v) if isinstance(v, float) else v] for keys, v in records(src, sym, field="L")
-                if len(keys) == len(header) - 1]
-        write_source(pd.DataFrame(rows, columns=header), OUT / name, index=False)
-        n = len(rows)
-        print(f"{name}: {n} records")
+        t = symbol("dat/estnlp/results", sym, a.raw)
+        t = t[(t.level != 0) | t.special.fillna("").str.contains("level:EPS")]
+        t = t[[f"d{i}" for i in range(1, len(header))] + ["level"]]
+        t.columns = header
+        write_source(t, OUT / name, index=False)
+        print(f"{name}: {len(t)} records")
 
 
 if __name__ == "__main__":

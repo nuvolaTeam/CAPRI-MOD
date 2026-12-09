@@ -32,9 +32,10 @@ Rows only where the option acts: othImpact > 0 (it is 0 where the member state's
 EL, HU, IT among those with the option; EL, HU and IT have no cost data either) and OFAR has data in the region.
 
 Sources: capri_data/sources/raw/capri/dat/scen/ghgtech/miti_data_jul15_p_ghgMiti.parquet (CAPRI's miti_data_jul15.gdx),
-capri_sources/reference/sets/simini_21730/mitiTech_map.csv, capri_sources/gams/fert/fertpar.gms (p_nitrFact's RALL rates,
-p_nfixRate_gras; read as build_capri_crop_n_coefs.py reads them), capri_sources/reference/simini/simini_21730 (DATA's
-FLEG share at BAS, v_cropNutNeedAddFact, p_infl), the two tables above,
+sim_ini_21730's mitiTech_map, capri_sources/gams/fert/fertpar.gms (p_nitrFact's RALL rates, p_nfixRate_gras; read as
+build_capri_crop_n_coefs.py reads them), sim_ini_21730's DATA (the FLEG share at BAS), v_cropNutNeedAddFact and p_infl
+(the raw set's results/simini/sim_ini_21730, tools/lib/raw_set.reference_listing; capri_sources/reference until 9
+December 2026), the two tables above,
 capri_data/baselines/capri_greendeal_ref/1730/environment/npk_region_2030.csv,
 capri_data/sources/intermediate/technology/techn_fact_2030.parquet, and DEFR's inputs (build_pesticide_calibration_2030
 defr()).
@@ -58,7 +59,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import gzip
 import sys
 from pathlib import Path
 
@@ -66,8 +66,9 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "tools" / "lib")); sys.path.insert(0, str(ROOT / "tools" / "build"))
-from paths import SOURCES, REFERENCE  # noqa: E402  (CAPRI's material outside the repository)
+from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 from _money import deflator                                             # noqa: E402
+from raw_set import reference_listing                                  # noqa: E402  (sim_ini_21730 on the raw set)
 from build_capri_crop_n_coefs import capri_tables, simini               # noqa: E402  (fertpar.gms's tables, DATA)
 from capri_mod.supply.equations.fertpar import p_nitrFact_BioFix        # noqa: E402
 from build_pesticide_calibration_2030 import defr                       # noqa: E402  (p_nitrFact(r, ALL, DEFR))
@@ -75,8 +76,6 @@ from capri_mod.supply.equations.leg_share import (                     # noqa: E
     othImpact_BioFix_LegSh_full, LegSh_costPar, othImpact_BioFix_LegSh, NUTNED_LegSh_needShare, p_fertCostGains)
 
 MITI = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "scen" / "ghgtech" / "miti_data_jul15_p_ghgMiti.parquet"
-MAP = REFERENCE / "sets" / "simini_21730" / "mitiTech_map.csv"
-SIMINI = REFERENCE / "simini" / "simini_21730"
 TECHF = ROOT / "capri_data" / "sources" / "intermediate" / "technology" / "techn_fact_2030.parquet"
 UNITS = ROOT / "capri_data" / "codes" / "regional_units.csv"
 SIM, BAS = 2030, 2017
@@ -85,8 +84,8 @@ NPK_BAS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "fert"
 
 def _addfact() -> dict:
     """v_cropNutNeedAddFact(r, NITF) of sim_ini_21730 (its level)."""
-    with gzip.open(SIMINI / "v_cropNutNeedAddFact.csv.gz", "rt", newline="") as fh:
-        return {r["d0"].upper(): float(r["level"]) for r in csv.DictReader(fh) if r["d1"].upper() == "NITF"}
+    fh = reference_listing("v_cropNutNeedAddFact")
+    return {r["d0"].upper(): float(r["level"]) for r in csv.DictReader(fh) if r["d1"].upper() == "NITF"}
 
 
 def _addfact_bas() -> dict:
@@ -102,13 +101,13 @@ def main(check: bool = False, year: int = SIM):
     CROPN_, MULT_, NPK_ = (ypath(f"environment/{n}_{{SIMY}}.csv", year)
                            for n in ("capri_crop_n_coefs", "crop_nut_need_mult_fact", "npk_region"))
     T = capri_tables(SOURCES / "gams")
-    _, fleg = simini(SIMINI / "DATA.csv.gz")
-    m = pd.read_csv(MAP)
+    _, fleg = simini(reference_listing("DATA"))
+    m = pd.read_csv(reference_listing("mitiTech_map"))
     ms_on = {str(r).upper() for r, t in zip(m.iloc[:, 0], m.iloc[:, 2]) if str(t).upper() == "LEGSH"}
     miti = pd.read_parquet(MITI)
     miti = miti[miti["technology"].str.upper() == "LEGSH"]
     par = {(str(r).upper(), str(i)): float(v) for r, i, v in zip(miti["region"], miti["info"], miti["value"])}
-    p_infl = float(pd.read_csv(SIMINI / "p_infl.csv.gz", float_precision="round_trip")["value"].iloc[0])
+    p_infl = float(pd.read_csv(reference_listing("p_infl"), float_precision="round_trip")["value"].iloc[0])
     infl = p_infl ** (int(year) - BAS) / deflator(int(year))
     cn = pd.read_csv(CROPN_, float_precision="round_trip")
     cn = cn[cn["crop"] == "OFAR"].set_index("capri_region")

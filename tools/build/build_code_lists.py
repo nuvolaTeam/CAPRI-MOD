@@ -42,10 +42,12 @@ model's is CAPRI's own). The builder stops if a model code has no mapping, a CAP
 copy of a mapping in the code disagrees (build_dairy_world_markets.COMM and market/dairy.DAIRY_TRADED; build_dairy_trade_params.CODE
 until that builder was removed with armington_params.csv, 29 October 2026), and checks that every regional unit is one of CAPRI's (RALL).
 
-Source of CAPRI's sets: tools/build/build_capri_sets_reference.py's extract of sim_ini_21730.gdx (a CAPMOD restart file
-of the project lead's installation; docs/EXTERNAL_SOURCES.md), given with --sets.
+Source of CAPRI's sets: sim_ini_21730.gdx (a CAPMOD restart file of the project lead's installation; docs/
+EXTERNAL_SOURCES.md) on the raw set (results/simini/sim_ini_21730, tools/lib/raw_set.reference_listing: the sets in the
+layout of tools/build/build_capri_sets_reference.py's extract, which was read from capri_sources/reference/sets/
+simini_21730 until 9 December 2026).
 
-    python tools/build/build_code_lists.py --sets /path/to/capri_sources/reference/sets/simini_21730
+    python tools/build/build_code_lists.py [--raw DIR]      # DIR: a local copy of the raw set's capri/ folder
 """
 from __future__ import annotations
 
@@ -76,9 +78,10 @@ def literal(path, name):
     raise KeyError(f"{path}: no {name}")
 
 
-def read_set(sets_dir, name):
-    with open(Path(sets_dir) / f"{name}.csv", newline="", encoding="utf-8") as fh:
-        return {r["d0"]: (r.get("text") or "") for r in csv.DictReader(fh)}
+def read_set(raw, name):
+    """{element: text} of CAPRI's set `name` (sim_ini_21730 on the raw set; `raw`: a local copy of its capri/ folder)."""
+    from raw_set import reference_listing
+    return {r["d0"]: (r.get("text") or "") for r in csv.DictReader(reference_listing(name, raw))}
 
 
 def write(path, header, rows):
@@ -91,7 +94,7 @@ def write(path, header, rows):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--sets", required=True, help="folder of CAPRI's sets (build_capri_sets_reference.py output)")
+    ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
     a = ap.parse_args()
     # the model's activity and commodity lists read from definitions.py's source, not by importing it: importing
     # capri_mod.data reads the code lists this builder writes (codes/model_commodities.csv, codes/capri/CACT_TO_NGRP.csv,
@@ -101,7 +104,7 @@ def main():
         CROPS, ANIMALS, MARKET_COMMODITIES = (literal("capri_mod/data/definitions.py", n)
                                               for n in ("CROPS", "ANIMALS", "MARKET_COMMODITIES"))
 
-    capri = {s: read_set(a.sets, s) for s in CAPRI_SETS}
+    capri = {s: read_set(a.raw, s) for s in CAPRI_SETS}
     # CAPRI's COLS holds a blank element (' '), DATAOUT's empty dim5 (capmod/set_and_store_dataout.gms l. 53:
     # DATAOUT(RSS,"",ColsOut,RowsOut)): not an item, and the long table's empty dim5 stands for it
     for s in ("COLS", "ROWS"):
@@ -109,8 +112,8 @@ def main():
     problems = []
 
     def pairs(name):
-        with open(Path(a.sets) / f"{name}.csv", newline="", encoding="utf-8") as fh:
-            return [(r["d0"], r["d1"]) for r in csv.DictReader(fh)]
+        from raw_set import reference_listing
+        return [(r["d0"], r["d1"]) for r in csv.DictReader(reference_listing(name, a.raw))]
 
     # activities: the declared code list (codes/model_activities.csv, since 30 October 2026 the master, read by the
     # builders through tools/lib/_model_codes.py) checked against the model's activities and CAPRI's PACT
@@ -180,7 +183,7 @@ def main():
     grp_of = {}
     for g, ca in pairs("cropDivGrps_mCact"):
         grp_of.setdefault(ca, set()).add(g)
-    fodcrp = set(read_set(a.sets, "FODCRP"))
+    fodcrp = set(read_set(a.raw, "FODCRP"))
     # an activity is a fodder crop where CAPRI's FEDACT_TO_FODDI gives it a fodder item (MAIF, ROOF, OFAR, GRAE, GRAI);
     # FODCRP names the grass product GRAS, not GRAE and GRAI (the model's own activities since 7 November 2026)
     fedact = {pa for pa, _f in pairs("FEDACT_TO_FODDI")}
@@ -203,7 +206,7 @@ def main():
             problems.append(f"model_activity_classes.csv {r['code']}: fodder {r['fodder']}, CAPRI FODCRP {sorted(fc)}")
     # the further classes: a value that differs from CAPRI's set must say "<column>...: the model's"
     # in its source (or name its departure)
-    mcact, oyani = set(read_set(a.sets, "MCACT")), set(read_set(a.sets, "OYANI"))
+    mcact, oyani = set(read_set(a.raw, "MCACT")), set(read_set(a.raw, "OYANI"))
     eprd = {c for c, _ in pairs("EPRD_TO_GRP")}
     xx_of = {}
     for c, x in pairs("AACT_TO_XX"):
@@ -252,7 +255,7 @@ def main():
                 problems.append(f"model_activity_classes.csv {r['code']}: CAPRI's {c} technologies without equal shares")
     # the ammonia technologies the N cascade's equations name (HOUSN_, STORN_, RUNHOUSN_, APPLN_: CAPRI writes the
     # lists in the equations, supply_model.gms l. 3200 ff., and so does the model): each one of CAPRI's MitiTechAmm
-    amm = set(read_set(a.sets, "MitiTechAmm"))
+    amm = set(read_set(a.raw, "MitiTechAmm"))
     n_flow = "capri_mod/supply/equations/supply_model/n_flow.py"
     for path, name in ((n_flow, "HOUS_TECHS"), (n_flow, "STOR_TECHS"), (n_flow, "RUNH_TECHS"), (n_flow, "APPL_TECHS"),
                        ("capri_mod/supply/n_leaching.py", "APPL")):
@@ -264,7 +267,7 @@ def main():
                 problems.append(f"model_price_follows.csv: {r['activity']} is not a model activity")
             if r["commodity"] not in comm_capri:
                 problems.append(f"model_price_follows.csv: {r['commodity']} is not a model commodity")
-    split_acts = set(read_set(a.sets, "SplitActs"))
+    split_acts = set(read_set(a.raw, "SplitActs"))
     with open(OUT / "model_cattle_splits.csv", newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             for col in ("gains", "gives"):
@@ -272,7 +275,7 @@ def main():
                     problems.append(f"model_cattle_splits.csv {r['split']}: {r[col]} is not in CAPRI's MAACT")
             if not {r["gains"], r["gives"]} <= split_acts and "the model's" not in r["source"]:
                 problems.append(f"model_cattle_splits.csv {r['split']}: not in CAPRI's SplitActs and not declared the model's")
-    lt_mrk = set(read_set(a.sets, "landTypesMrk"))
+    lt_mrk = set(read_set(a.raw, "landTypesMrk"))
     with open(OUT / "model_land_types.csv", newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             if r["code"] not in lt_mrk:
@@ -281,7 +284,7 @@ def main():
     # CAPRI's market regions (the market's move onto CAPRI's regions: MARKET_REGIONS_INVENTORY.md section 5):
     # RM (45 market regions), RMTP (42 trade-policy blocks), RM_TO_RMTP, RMEU_to_RM (the EU's two market blocks), in
     # CAPRI's set order; checked against RALL and against the behavioural regions' map codes/rms_to_rm.csv
-    rm, rmtp = read_set(a.sets, "RM"), read_set(a.sets, "RMTP")
+    rm, rmtp = read_set(a.raw, "RM"), read_set(a.raw, "RMTP")
     rm_to_rmtp, rmeu_to_rm = pairs("RM_TO_RMTP"), pairs("RMEU_to_RM")
     for name, codes in (("RM", rm), ("RMTP", rmtp)):
         problems += [f"CAPRI's {name}: {c} is not in RALL" for c in codes if c not in capri["RALL"]]
@@ -296,7 +299,7 @@ def main():
     # CAPRI's behavioural regions RMS and their market region RMS_TO_RM, every RMS in one RM: written below to
     # codes/rms.csv and codes/rms_to_rm.csv (until 3 November 2026 written by build_gl_demand.py, which reads them,
     # and checked here; the market's grouping step, tools/lib/_market_regions.py, reads them)
-    rms, rms_to_rm = read_set(a.sets, "RMS"), pairs("RMS_TO_RM")
+    rms, rms_to_rm = read_set(a.raw, "RMS"), pairs("RMS_TO_RM")
     rm_of_rms = {}
     for r, m in rms_to_rm:
         rm_of_rms.setdefault(r, []).append(m)
@@ -310,20 +313,20 @@ def main():
         write(OUT / "capri" / f"{s}.csv", ("code", "text"), sorted(d.items()))
     # two-dimensional sets: FEED_TO_O (feed bulks and their products) and MAP_RR restricted to each member state's
     # regional units (MS x RU), as envind/digestibility.gms and line_nitr.gms use them (3-NOP, K93)
-    ms_, ru_ = set(read_set(a.sets, "MS")), set(read_set(a.sets, "RU"))
+    ms_, ru_ = set(read_set(a.raw, "MS")), set(read_set(a.raw, "RU"))
     write(OUT / "capri" / "FEED_TO_O.csv", ("feed", "row"), sorted(pairs("FEED_TO_O")))
     # the sets the model's activity classes are checked against: land types of the land market
     # and of each activity, crop-diversification groups, fodder crops
-    write(OUT / "capri" / "landTypesMrk.csv", ("code", "text"), sorted(read_set(a.sets, "landTypesMrk").items()))
-    write(OUT / "capri" / "FODCRP.csv", ("code", "text"), sorted(read_set(a.sets, "FODCRP").items()))
+    write(OUT / "capri" / "landTypesMrk.csv", ("code", "text"), sorted(read_set(a.raw, "landTypesMrk").items()))
+    write(OUT / "capri" / "FODCRP.csv", ("code", "text"), sorted(read_set(a.raw, "FODCRP").items()))
     # CAPRI's tillage crops, the arable crops of the C factor (capdis/spat_soillos_sets.gms CFACTOR_ARAB): the tillage
     # options' area, DATA(ru, crop, TILLSET, Y) = 1 (envind/tillage.gms l. 324)
-    write(OUT / "capri" / "CFACTOR_ARAB.csv", ("code", "text"), sorted(read_set(a.sets, "CFACTOR_ARAB").items()))
+    write(OUT / "capri" / "CFACTOR_ARAB.csv", ("code", "text"), sorted(read_set(a.raw, "CFACTOR_ARAB").items()))
     # CAPRI's permanent crop groups and the crop -> nutrient group map (fertiliser distribution)
-    write(OUT / "capri" / "PERM_NGRP.csv", ("code", "text"), list(read_set(a.sets, "PERM_NGRP").items()))
+    write(OUT / "capri" / "PERM_NGRP.csv", ("code", "text"), list(read_set(a.raw, "PERM_NGRP").items()))
     write(OUT / "capri" / "CACT_TO_NGRP.csv", ("cact", "ngrp"), pairs("CACT_TO_NGRP"))
     # CAPRI's traded feed bulks (global/fromimpact/sets.gms FEED_TRD), in CAPRI's set order
-    write(OUT / "capri" / "FEED_TRD.csv", ("code", "text"), list(read_set(a.sets, "FEED_TRD").items()))
+    write(OUT / "capri" / "FEED_TRD.csv", ("code", "text"), list(read_set(a.raw, "FEED_TRD").items()))
     write(OUT / "capri" / "landTypes_to_pact.csv", ("land_type", "pact"), sorted(pairs("landTypes_to_pact")))
     write(OUT / "capri" / "cropDivGrps_mCact.csv", ("group", "mcact"), sorted(pairs("cropDivGrps_mCact")))
     # CAPRI's premium groups and their activities (policy/policy.gms psg_to_a: a scheme's rate per group reaches the
@@ -343,7 +346,7 @@ def main():
     # regions with RD money, SRNUTS2_EXT, the RD and agri-environment schemes)
     for s in ("REGAGGP", "REGEU1015", "MSAGG", "NUTS1A", "SRNUTS1", "NUTS0", "SRNUTS2", "SRNUTS2_EXT", "PSDPAY_RD",
               "PSDPAY_AE", "PSDPAY_vcs", "PSDPAY_cscs"):
-        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.sets, s).items()))
+        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.raw, s).items()))
     # the feed sets of the requirement functions and the baseline feed calibration (sets.gms; feed/req_or_man_fnc.gms,
     # baseline/fedtrm_prep.gms, feed/fedtrm_*_pw.gms, supply/aggreg.gms), in CAPRI's order; since 24 November 2026
     # (until then tuples in capri_mod/feed/equations); with the calibration's driver's (feed/fedtrm_cal_pw.gms: the
@@ -351,13 +354,13 @@ def main():
     for s in ("FEED", "FODDI", "FODDIS", "FeedAggr", "MNRUMI", "REQC", "REQSC", "REQMSE", "REQMSN", "REQSR", "REQSR_M",
               "REQ_FEED", "S_TACT", "A", "ACATTLE", "BULF", "CALF", "CALR", "DCOW", "HEIF", "NRUMI", "SUBENE", "REQSE",
               "fibreRichFeed", "FOUT", "IO", "FODDO", "CACT", "AACT", "RSEU", "R_LEVL"):
-        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.sets, s).items()))
+        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.raw, s).items()))
     # the sets of the year's data (capmod/load_base_data_and_trends.gms; capri_mod/projection/equations/
     # load_base_data_and_trends.py), in CAPRI's order; since 24 November 2026
     for s in ("RS", "RU", "MS", "MSALL", "DACT", "SplitActs", "FODDIO", "RESIMP", "FIX_YAI", "FIX_YAO", "IYANI", "OYANI",
               "OIYANI", "IOP", "O", "ColsRead", "RowsRead", "losfItem", "OSECO", "RSET", "GASAGG", "GAS_EMIS",
               "GHGSDEL_ROWS", "MAPP", "SCEN", "ILAB", "setfPact", "arbAct", "FNUT"):
-        items = read_set(a.sets, s)
+        items = read_set(a.raw, s)
         # ColsRead = DB_COLS less some (load_base_data_and_trends.gms l. 65-80) keeps COLS's blank element: dropped
         # as from COLS above (not an item)
         items.pop("", None)
@@ -365,39 +368,39 @@ def main():
     write(OUT / "capri" / "PACT_TO_I.csv", ("pact", "i"), pairs("PACT_TO_I"))
     # the year's biofuel, cake and milk statements and biofuel/resids.gms (load_base_data_and_trends.gms l. 713-795)
     for s in ("RMS", "SECO_BIOF", "XXBiof", "CAK", "SED", "MLK", "FATSPROT"):
-        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.sets, s).items()))
+        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.raw, s).items()))
     # the deletions before CAPRI writes sim_ini (create_sim_ini_gdx.gms l. 311-369)
     for s in ("OAGGR", "MRKBAL", "NONEND", "FERT_DIST", "FNUT_COLS", "I"):
-        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.sets, s).items()))
+        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.raw, s).items()))
     # a member state's farm balance and unit values in the accounts at producer and basic prices (income I2c;
     # reports/sol_simy.gms l. 791-799, 1891-1898, 1966-1970; capmod/inflation_and_trend_interpolation.gms l. 67-72;
     # reports/sol_market.gms l. 1325-1337): the final products, the market part's items, the market's rows
     for s in ("END", "IOE", "MARR"):
-        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.sets, s).items()))
+        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.raw, s).items()))
     write(OUT / "capri" / "O_TO_YANI.csv", ("oyani", "iyani"), pairs("O_TO_YANI"))
     # the reports' aggregates (reports/aggreg_res_data.gms l. 49-91, sol_simy.gms l. 2321-2403, welfare.gms l. 864-903;
     # capri_mod/income/eaa_aggregates.py): the product aggregates and their rows, the economic accounts' aggregates, the
     # regional aggregates, the market's member states to its regions and those to the world's regions
     for s in ("OAGG", "EAAGA", "REGAGG"):
-        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.sets, s).items()))
+        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.raw, s).items()))
     for s, cols in (("R_T_OAGG", ("oagg", "rows")), ("RMS_TO_RM", ("rms", "rm")), ("RW_TO_RM", ("rw", "rm"))):
         write(OUT / "capri" / f"{s}.csv", cols, pairs(s))
     # the requirement call's grassland and ruminant activities (feed/req_or_man_fnc.gms; capri_mod/feed/chain.py)
     for s in ("GRSACT", "RUMI"):
-        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.sets, s).items()))
+        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.raw, s).items()))
     # the methane per head's sets (envind/def_gascoeff.gms l. 115-203, sets.gms l. 3103; capri_mod/environmental/
     # equations/gascoeff.py, gases.py, capri_mod/supply/equations/digestibility.py): the climate zones and temperature
     # cells, the EU groups of the tier 1 factors, the manure management systems, the cattle activities
     for s in ("CLIMALL", "CLIM", "CLIMCELS", "CLIMCOOL", "CLIMTEMP", "CLIMWARM", "EUGR", "ManSys", "CATACT"):
-        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.sets, s).items()))
+        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.raw, s).items()))
     write(OUT / "capri" / "EUGR_TO_MS.csv", ("eugr", "region"), pairs("EUGR_TO_MS"))
     # MITERRA's types of CAPRI's animal activities and their manure systems, for its shares and CH4 losses
     # (envind/ammo.gms with %storgrazInv% off; capri_mod/environmental/equations/ammo_ch4.py)
     for s in ("MDACT", "MACT", "ManuType", "POULTRY", "ani_Liq", "atGrazingExtra"):
-        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.sets, s).items()))
+        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.raw, s).items()))
     # the pesticide module's aggregates (sets.gms l. 4646-4655: under the 5_aggregates stage the damage function's
     # aggregates pestoAgg and the items bought pesModDis are both pesTSAgg; capri_mod/supply/equations/cal_pesti.py)
-    write(OUT / "capri" / "pesTSAgg.csv", ("code", "text"), list(read_set(a.sets, "pesTSAgg").items()))
+    write(OUT / "capri" / "pesTSAgg.csv", ("code", "text"), list(read_set(a.raw, "pesTSAgg").items()))
     for s, cols in (("pact_to_atModel", ("pact", "atmodel")), ("atModel_to_PACT", ("atmodel", "pact")),
                     ("manuType_to_atModel", ("manutype", "atmodel")), ("ms_to_country", ("ms", "country"))):
         write(OUT / "capri" / f"{s}.csv", cols, pairs(s))
@@ -406,16 +409,17 @@ def main():
     # and their classes, the burning gases and their CRF coefficients, the soil items, the crops of the land aggregates
     for s in ("luClass", "luJRC", "climzone", "LUCpos", "LUC", "noLUC", "noLUCagr", "mainluc", "luClassMain", "luClassAgr",
               "ghgburn", "crfCarbonBurn", "soil_item", "ghgBioHisBur", "ghgsLulucf", "ghgsLulucfext"):
-        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.sets, s).items()))
-    write(OUT / "capri" / "crfLst.csv", ("code", "text"), list(read_set(a.sets, "crflst").items()))
+        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.raw, s).items()))
+    write(OUT / "capri" / "crfLst.csv", ("code", "text"), list(read_set(a.raw, "crflst").items()))
     for s, cols in (("map_ghgburn_crfCarbonBurn", ("ghgburn", "crfcarbonburn")), ("luc_to_luClass", ("lucpos", "luclass")),
                     ("luc_from_luClass", ("lucpos", "luclass")), ("cropC_to_landAgg", ("cols", "landuseagg")),
                     ("GASrep_TO_GHGS", ("gasrep", "ghgs")), ("carbAgg_TO_GHGS", ("carbagg", "ghgs"))):
         write(OUT / "capri" / f"{s}.csv", cols, pairs(s))
     for s, cols in (("map_luClass_luJrc", ("luclass", "lujrc", "level")),
                     ("LUC_fromLU_toLU1", ("lucpos", "luclass", "luclass1"))):
-        with open(Path(a.sets) / f"{s}.csv", newline="", encoding="utf-8") as fh:
-            write(OUT / "capri" / f"{s}.csv", cols, [(r["d0"], r["d1"], r["d2"]) for r in csv.DictReader(fh)])
+        from raw_set import reference_listing
+        write(OUT / "capri" / f"{s}.csv", cols,
+              [(r["d0"], r["d1"], r["d2"]) for r in csv.DictReader(reference_listing(s, a.raw))])
     for s, cols in (("STOCK_TO_FUEL", ("xx", "seco_biof")), ("STOCK_TO_BY", ("xx", "byprod")),
                     ("SED_TO_CAK", ("sed", "cak")), ("PACT_TO_Y", ("pact", "o")),
                     # the welfare by product: CAPRI's activities to the market's products (reports/rep_sets.gms l.
@@ -428,13 +432,13 @@ def main():
     # animals and their meat, the products standing in for others, the balance's positions, the tillage options
     for s in ("CPFA1", "CPFA2", "CPFAdigset", "AmmAcids", "FatAcids", "MEATPR", "OANIPR", "IOYANI", "cbil",
               "MitiTechTill", "OILS", "permanentCrops"):
-        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.sets, s).items()))
+        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.raw, s).items()))
     write(OUT / "capri" / "Map_prd.csv", ("default_row", "row"), pairs("Map_prd"))
     # the market's pre-solve groups (arm/arm_sets.gms l. 515-563, 679-680: every single product, a seed with its oil and
     # cake, the intermediate and top groups, land and feed energy) and the oils (OIL = OIL_DEF, l. 488), for CAPRI's
     # pre-steps (arm/simu_prestep.gms; capri_mod/market/market_prestep.py; since 5 December 2026)
     for s in ("XXGRP", "OIL", "xxOmYani"):
-        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.sets, s).items()))
+        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.raw, s).items()))
     write(OUT / "capri" / "XXGRP_XX.csv", ("grp", "xx"), pairs("XXGRP_XX"))
     write(OUT / "capri" / "IYAniToProd.csv", ("ioyani", "row"), pairs("IYAniToProd"))
     write(OUT / "capri" / "Feed_FeedAggr.csv", ("feed", "feedaggr"), pairs("Feed_FeedAggr"))
