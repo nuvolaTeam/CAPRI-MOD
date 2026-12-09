@@ -23,9 +23,16 @@ boolean; text for a text, a date (ISO) or an error; formula, the cell's formula 
 (python_calamine); the sheet's name in the metadata (key "capri_xlsx") and _symbols.csv (symbol: the sheet's file
 name, type "sheet", dim 2, records: its cells, text: the sheet's name).
 
-The batch is a CSV with the columns src, folder (its folder in CAPRI's installation: dat/<subfolder>), location
-("code: <statement>" or "inferred: <reason>") and trusted (yes/no); the Parquet goes to capri/<folder>/<file name
-without extension>/. A file whose SHA-256 the manifest's sources already list is skipped; a folder listed with another
+Text files that are neither GAMS nor Excel (CAPRI's GUI batch files and its GUI definition, .xml; kind "text"): the
+file's lines as one Parquet file _lines.parquet (line, 1-based; text, the line as in the file, a Windows line end's
+carriage return kept), the encoding (UTF-8 where the file is valid UTF-8, else Latin-1, both read back byte for byte),
+whether the file ends with a line end, its name and SHA-256 in the metadata (key "capri_text"); checked by rebuilding
+the file's bytes from the Parquet (tools/lib/raw_set.text_file reads it back).
+
+The batch is a CSV with the columns src, folder (its folder in CAPRI's installation: dat/<subfolder>, gui/...),
+location ("code: <statement>" or "inferred: <reason>"), trusted (yes/no) and, optionally, kind (gams, xlsx or text;
+by default from the extension: .gms .prn .inc .set .txt gams, .xlsx .xlsm .xls xlsx, .xml text); the Parquet goes to
+capri/<folder>/<file name without extension>/. A file whose SHA-256 the manifest's sources already list is skipped; a folder listed with another
 source is an error.
 
     python tools/build/publish_capri_data_files.py BATCH.csv STAGE_DIR --date YYYY-MM-DD [--note TEXT]
@@ -214,12 +221,41 @@ def convert_xlsx(src: Path, out: Path) -> list:
     return listing, 0, 0
 
 
-def convert(src: Path, out: Path, variables: dict):
+def convert_text(src: Path, out: Path) -> list:
+    """The file's lines (module docstring, kind "text"), checked by rebuilding its bytes."""
+    import hashlib
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    raw = src.read_bytes()
+    try:
+        text, enc = raw.decode("utf-8"), "utf-8"
+    except UnicodeDecodeError:
+        text, enc = raw.decode("latin-1"), "latin-1"
+    final = text.endswith("\n")
+    lines = (text[:-1] if final else text).split("\n")
+    meta = {"file": src.name, "sha256": hashlib.sha256(raw).hexdigest(), "encoding": enc, "final_newline": final,
+            "lines": len(lines)}
+    out.mkdir(parents=True, exist_ok=True)
+    schema = pa.schema([("line", pa.int32()), ("text", pa.string())],
+                       metadata={"capri_text": json.dumps(meta)})
+    pq.write_table(pa.table({"line": list(range(1, len(lines) + 1)), "text": lines}, schema=schema),
+                   str(out / "_lines.parquet"), compression="zstd")
+    back = pq.read_table(str(out / "_lines.parquet")).to_pydict()["text"]
+    if ("\n".join(back) + ("\n" if final else "")).encode(enc) != raw:
+        raise SystemExit(f"{src}: the Parquet's lines do not rebuild the file")
+    return [("_lines", "text", 1, len(lines), f"the lines of {src.name} ({enc})", _nonascii(lines))], 0, 0
+
+
+def convert(src: Path, out: Path, variables: dict, kind: str = ""):
     ext = src.suffix.lower()
-    if ext in (".gms", ".prn", ".inc", ".set", ".txt"):
+    kind = kind or ("gams" if ext in (".gms", ".prn", ".inc", ".set", ".txt") else
+                    "xlsx" if ext in (".xlsx", ".xlsm", ".xls") else "text" if ext == ".xml" else "")
+    if kind == "gams":
         listing, n_stmt, n_no = convert_gams(src, out, variables)
-    elif ext in (".xlsx", ".xlsm", ".xls"):
+    elif kind == "xlsx":
         listing, n_stmt, n_no = convert_xlsx(src, out)
+    elif kind == "text":
+        listing, n_stmt, n_no = convert_text(src, out)
     else:
         raise SystemExit(f"{src}: no reader for {ext}")
     with open(out / "_symbols.csv", "w", newline="", encoding="utf-8") as fh:
@@ -261,7 +297,7 @@ def main() -> None:
         if a.stage.exists():
             shutil.rmtree(a.stage)
         up = a.stage / "upload"
-        listing, n_stmt, n_no = convert(src, up / dest, variables)
+        listing, n_stmt, n_no = convert(src, up / dest, variables, (r.get("kind") or "").strip())
         files = sorted(x for x in up.rglob("*") if x.is_file())
         entries = {x.relative_to(up).as_posix(): {"sha256": sha256(x), "size": x.stat().st_size} for x in files}
         desc = (f"{len(listing)} symbols, {sum(x[3] for x in listing)} records"
