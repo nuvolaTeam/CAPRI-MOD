@@ -55,6 +55,9 @@ class FedtrmState:
     p_feedQuant: dict = field(default_factory=dict)
     p_aprDistAnimReq: dict = field(default_factory=dict)
     NUTS1_RAGG: tuple = ()
+    #: CAPRI's scalar CAPREG: 1 in CAPREG's base-year feed distribution (feed/fedtrm.gms), 0 in CAPRI's baseline
+    #: (capri_mod/pipeline/capreg runs the calibration with it set)
+    CAPREG: bool = False
     #: the member state's NUTS 2 units (CAPRI's SRNUTS2 it maps to), the priors' (feed/fedtrm_prior_pw.gms)
     SRNUTS2: tuple = ()
     #: the feeds' nutrient densities {(region, activity, A, requirement, aggregate, MIN | MEAN | MAX)}

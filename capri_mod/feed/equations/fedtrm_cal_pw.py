@@ -577,8 +577,10 @@ def v_lossQuant_bounds(st, RAGG, RUNR) -> None:
                  v_lossQuant.FX(RUNR,"STRA") $ (not sum( (CACT,A), DATA(RUNR,CACT,"LEVL","Y") * p_technFact(RUNR,CACT,"LEVL",A)
                                                                                           * DATA(RUNR,CACT,"STRA","Y"))) = 0;
 
-    Departures from CAPRI: none (no farm types: the statements of l. 342-351 do not apply; CAPRI's baseline is not
-    capreg)."""
+    st.CAPREG is CAPRI's scalar CAPREG (0 in CAPRI's baseline, 1 in CAPREG's base-year task: the member state's straw
+    losses are then free within the bounds above).
+
+    Departures from CAPRI: none (no farm types: the statements of l. 342-351 do not apply)."""
     lq, cact = st.v_lossQuant, set(st.CACT)
     for r in RUNR:
         lq.fx((r, "STRA"), 0.0)
@@ -587,7 +589,8 @@ def v_lossQuant_bounds(st, RAGG, RUNR) -> None:
         lq.LO[(r, "STRA")] = g * (0.90 if RAGG == "TOP" else 0.80)
         lq.UP[(r, "STRA")] = g
     ms = st.MS
-    lq.fx((ms, "STRA"), st.DATA.get((ms, "GROF", "STRA"), 0.0) - st.DATA.get((ms, "FEDM", "STRA"), 0.0))
+    if not st.CAPREG:
+        lq.fx((ms, "STRA"), st.DATA.get((ms, "GROF", "STRA"), 0.0) - st.DATA.get((ms, "FEDM", "STRA"), 0.0))
     for r in RUNR:
         if not sum(st.DATA.get((r, c, "LEVL"), 0.0) * st.p_technFact.get((r, c, "LEVL", t), 0.0)
                    * st.DATA.get((r, c, "STRA"), 0.0) for c in cact for t in st.A):
