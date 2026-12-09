@@ -1,7 +1,7 @@
 {
  "repo": "nuvolaTeam/capri-mod-raw",
  "repo_type": "dataset",
- "revision": "203cd31153663736642939d998995b73d81db578",
+ "revision": "af45a2b3f196189feabfaa3cdb11a9ad2ce42768",
  "revision_note": "the dataset commit these files are at; uploads are no longer tagged, each file is pinned by its SHA-256 (the project lead, 12 November 2026)",
  "history": [
   {
@@ -108,7 +108,7 @@
   {
    "date": "2026-12-09",
    "note": "CAPRI star 3.0's dat folder: the 76 files that are not GDX which COCO reads (GAMS data files, a .prn, 4 workbooks; porkreq.gms in the set already with the same data), as Parquet, each checked (tools/build/publish_capri_data_files.py)",
-   "files_added": 43
+   "files_added": 208
   }
  ],
  "layout": "capri/<CAPRI folder: dat/<subfolder>, results/<module>>/<file name>/<symbol>.parquet and _symbols.csv; no originals (11 November 2026)",
@@ -3805,6 +3805,34 @@
    "sha256": "9c47fea6fb7f531e68e6aaf54ad2e33942a8fb18de4d104f3c5fc67af63ff1d3",
    "size": 19648
   },
+  "capri/dat/coco/Croatia_data/P_Croatia_Prics.parquet": {
+   "sha256": "1a8b7fc6aaeddbb63a738d1fa5e7580a80c0c583f803a888bf3d6d156e7bdcfe",
+   "size": 4243
+  },
+  "capri/dat/coco/Croatia_data/P_Croatia_StatYear.parquet": {
+   "sha256": "9829ecf629435cefce20f64ef75df9c03d4358bcf219691aa588d062b8b571e8",
+   "size": 5577
+  },
+  "capri/dat/coco/Croatia_data/P_Croatia_addFAO.parquet": {
+   "sha256": "6306ee371cebfd0dc97b7c924c4ab2b9b298f0ca479920632d4819bea883d53a",
+   "size": 3486
+  },
+  "capri/dat/coco/Croatia_data/P_Croatia_expert.parquet": {
+   "sha256": "4840006d5e2a3e8868f812e8c8254cec726397aebdaf71b456122d3591bce33b",
+   "size": 6810
+  },
+  "capri/dat/coco/Croatia_data/_symbols.csv": {
+   "sha256": "2b8fd2cfea966e9910de2cfd417c90ff56932df6fa96efb16069e8e9aced52f9",
+   "size": 189
+  },
+  "capri/dat/coco/DG_agri_dairy/_symbols.csv": {
+   "sha256": "cb128275ceaf2436f3d118483715f7a9e9a683c855c4fda1bfbb796adf15503c",
+   "size": 150
+  },
+  "capri/dat/coco/DG_agri_dairy/p_dg_agri_dairy.parquet": {
+   "sha256": "1ce1fe95d7adb93c7c61a95890e490b18ca08b4b0dfdcd44021202b9b2b99e67",
+   "size": 15468
+  },
   "capri/dat/coco/Fish_CPrices/Excel_Columns.parquet": {
    "sha256": "f465d77cfc66f57866a121a0e07ca786e731f02d8fbb85786ab704bd53e9affb",
    "size": 44741
@@ -3833,6 +3861,14 @@
    "sha256": "b9380d8c181c7aae453d4cac1ba194e5bbe3fbd82cddeb0ad7cb23947f7f8e40",
    "size": 8061
   },
+  "capri/dat/coco/Germany_text/_symbols.csv": {
+   "sha256": "284ca187097bdecbff67bf8b2fa7bc6112660f428f00a8927445cc5cf3fa9e6d",
+   "size": 106
+  },
+  "capri/dat/coco/Germany_text/p_BMELF.parquet": {
+   "sha256": "8405a6a0467786a7170ae5d3bdb58d235b5b2362ac6208417c8211d8d2d550ea",
+   "size": 2640
+  },
   "capri/dat/coco/Hungary_SUGB_MAIZ/_symbols.csv": {
    "sha256": "f7b07ed989e7a22b7bdab36436c26de389b160eac6d85f9d00a2c201360566fb",
    "size": 100
@@ -3845,6 +3881,14 @@
    "sha256": "c863e73fa132d16a33a7a0b469c9361dc7fe8a4e2f3e4b45006bc33e578ae47f",
    "size": 2432
   },
+  "capri/dat/coco/Ireland_MICE/_symbols.csv": {
+   "sha256": "80ee9e77ec2888cb7f0a1daea5de6c599841cde9bfe28f4c0fbaa623edebcd48",
+   "size": 72
+  },
+  "capri/dat/coco/Ireland_MICE/p_IR_MICE.parquet": {
+   "sha256": "d195e671b3e5c3ccb932c4a82cd3d60ecbb5be34ea875821ddfcab659810ecef",
+   "size": 3188
+  },
   "capri/dat/coco/Italy_OLIV/_symbols.csv": {
    "sha256": "13fd516a40ee6ce443174ed8585604e75bee6dafb2e9ee5f7720169c587aea83",
    "size": 72
@@ -3852,6 +3896,26 @@
   "capri/dat/coco/Italy_OLIV/p_IT_OLIV.parquet": {
    "sha256": "0fdbcb54bc58a37a6a475e28466697885e49eae4cd9c1e007fed0bf1c872901e",
    "size": 2475
+  },
+  "capri/dat/coco/OLIV_comext/_symbols.csv": {
+   "sha256": "d6649e2c91bdce05dd46a5b6c07b85761fec3026bcc9ea7f91b07f4122982f81",
+   "size": 76
+  },
+  "capri/dat/coco/OLIV_comext/p_OLIVtrade.parquet": {
+   "sha256": "8c02f360db5eda2823edd2a5b3d52380fe0030ed438711fa0ef9113f3e5286fd",
+   "size": 9585
+  },
+  "capri/dat/coco/adata/AUXROW.parquet": {
+   "sha256": "b6f7036e511a55aa82c0eba92ef97ead61681718d63e9148265277ccd47a1abf",
+   "size": 1719
+  },
+  "capri/dat/coco/adata/_symbols.csv": {
+   "sha256": "9393578dd849398c523ab4cecbf3345da0374691fb188349e158da052b417777",
+   "size": 149
+  },
+  "capri/dat/coco/adata/p_ADATA.parquet": {
+   "sha256": "a214df7128e67b882643966ff59ad5032ec4e21eda3721f2e3f9f3b2d52debb9",
+   "size": 44917
   },
   "capri/dat/coco/aggs/AGGS.parquet": {
    "sha256": "7cfd1d6fff438de2b3a28804cb0518fe120f44dd4c4da21d02710090b16310d2",
@@ -3897,6 +3961,86 @@
    "sha256": "77fbed5e908628e983e4d3f62da80b3e584dc0ff5aea3f0d26a36d313bab0783",
    "size": 1315917
   },
+  "capri/dat/coco/albania_coco/P_Cand.parquet": {
+   "sha256": "fc74ab4c3cbf72c5ff081f7ba75b0882802a13224b69756f866e96ff55f16891",
+   "size": 42169
+  },
+  "capri/dat/coco/albania_coco/_statements.csv": {
+   "sha256": "157a74caf64757073f3480bf6f31460b8a5f8008e45804b1e2bf9e01cb77dc74",
+   "size": 87
+  },
+  "capri/dat/coco/albania_coco/_symbols.csv": {
+   "sha256": "47631262028d040c55b15dd2723f21653fc93d93801d4fc9fab5d424e56b7ff6",
+   "size": 71
+  },
+  "capri/dat/coco/albania_price/_symbols.csv": {
+   "sha256": "e83d1fc120b3d8c2f220f003cde1dfa8d36b68ac151a604583b524735ca3f6c4",
+   "size": 74
+  },
+  "capri/dat/coco/albania_price/p_AL_PRICE.parquet": {
+   "sha256": "dc62ec751f21212e270ce8b7955caa25e0d81a0c7b88921d247a1fa6a09e2199",
+   "size": 5475
+  },
+  "capri/dat/coco/austria_fruit_pota/_symbols.csv": {
+   "sha256": "788f837cb365e8217fe0314924d5854b48ae7acb15da56af7ea585d84b48b989",
+   "size": 104
+  },
+  "capri/dat/coco/austria_fruit_pota/p_AT_fruit.parquet": {
+   "sha256": "3fcada3ef3b5c9edfa926e6e0f213da76cd96251dc470d23898d4db4c2c8cb14",
+   "size": 11368
+  },
+  "capri/dat/coco/austria_fruit_pota/p_AT_pota.parquet": {
+   "sha256": "a91ddd2a4a2d1587262411119d12ee08815fce58a779304db00bcc5db16365f9",
+   "size": 4191
+  },
+  "capri/dat/coco/austria_milk/_symbols.csv": {
+   "sha256": "fdff7d569ed8011d1fd973d4c4c5445abe4d921de602066c3d4af134acf0ea73",
+   "size": 72
+  },
+  "capri/dat/coco/austria_milk/p_AT_milk.parquet": {
+   "sha256": "4e542f05fabe53fdff664494aa0b0a7c0f2ca85da9279a9b1c73cc9cad8d0c01",
+   "size": 2813
+  },
+  "capri/dat/coco/belgium_luxembourg_pota/_symbols.csv": {
+   "sha256": "5e1a59df13dc8feea2978235c576ffbb03d66881136b1655a5c5a5c3c7a228e6",
+   "size": 72
+  },
+  "capri/dat/coco/belgium_luxembourg_pota/p_BL_pota.parquet": {
+   "sha256": "b829f2dcae0779c046604ceacfc9b6f54834a397524aa7316e6fdb8fcd86669e",
+   "size": 2920
+  },
+  "capri/dat/coco/bosnia_coco/P_Cand.parquet": {
+   "sha256": "178e89c9c6404e3fa844a7dc469ecac1905c86d8ed7798c4bacf33606beb5b4b",
+   "size": 43834
+  },
+  "capri/dat/coco/bosnia_coco/_symbols.csv": {
+   "sha256": "110b5e9b73c3f7a262cece7a4bf7da1498e297875e1c63e21bd2f1215863a656",
+   "size": 71
+  },
+  "capri/dat/coco/bosnia_ilod3/_symbols.csv": {
+   "sha256": "d5e792b65acbc00fda586d3acbdf52f2d65fae5593fd4ef98c576533fe18921e",
+   "size": 68
+  },
+  "capri/dat/coco/bosnia_ilod3/ilod3.parquet": {
+   "sha256": "8b4df0fe6377be5ab497918f38ee3327bb2f2b02b72959ec45d8cfc4c8a8985b",
+   "size": 2444
+  },
+  "capri/dat/coco/bosnia_price/_symbols.csv": {
+   "sha256": "363c3ef6a2925792614bbbb74965c9de02e76fc5c10926bd4f87ed2cce660f0c",
+   "size": 73
+  },
+  "capri/dat/coco/bosnia_price/p_BA_PRICE.parquet": {
+   "sha256": "d1ac29249f573da8a2e371c1f1fee8e27ca299dbaa141ad2c50318376b727942",
+   "size": 2596
+  },
+  "capri/dat/coco/complement_eco_act_united_kingdom/_symbols.csv": {
+   "sha256": "ab770f4bc59fc76d4fe76c8348a7b5d0665afc6dffe24b797ec42738a862509a",
+   "size": 80
+  },
+  "capri/dat/coco/complement_eco_act_united_kingdom/p_complEcoAct_UK.parquet": {
+   "sha256": "ea3c7a78738bf8596d5ae9f3a7e1c794631d30eeeb7b9e7886ab05a7285f31a0",
+   "size": 3640
+  },
   "capri/dat/coco/cons_exp/METAConsExp.parquet": {
    "sha256": "892d3896d8d4806298a2647a3c342432e8576fd0bed74faf8edd2a262d687a26",
    "size": 2796
@@ -3941,6 +4085,30 @@
    "sha256": "43fa209a2910868243c5c380c750a71e9fdfe1f51f5a9d2dda5e18491e633e28",
    "size": 71
   },
+  "capri/dat/coco/croatia_price/_symbols.csv": {
+   "sha256": "2eeb41b642ae670d29ef56678be1b5846646a1a989809842c11d259dce4cb26e",
+   "size": 73
+  },
+  "capri/dat/coco/croatia_price/p_HR_PRICE.parquet": {
+   "sha256": "122cd72133209ddadc1880a3c93f194021fb1026bcf153b415995b2aecfe6bae",
+   "size": 3025
+  },
+  "capri/dat/coco/czechia_cattle_trade/_symbols.csv": {
+   "sha256": "d12b57f86c8a956180f90c128e171610cbaff6fd63af42caa30753ab82163b45",
+   "size": 81
+  },
+  "capri/dat/coco/czechia_cattle_trade/p_cattle_trade_CZ.parquet": {
+   "sha256": "0ed558000f2a6266568ae31593aedf237fedfc1f145fe559f2b9a29ba1d7f5b9",
+   "size": 3684
+  },
+  "capri/dat/coco/denmark_cereals_add/_symbols.csv": {
+   "sha256": "00fdfa9f2fd9233579108f260cff9ac35a06d21caff508c35148b1427f598209",
+   "size": 80
+  },
+  "capri/dat/coco/denmark_cereals_add/p_DK_cereals_add.parquet": {
+   "sha256": "d967fa41cbec4a6f30c3fcfae78d8169a60a02d814f7116b051f32284267a6f8",
+   "size": 4088
+  },
   "capri/dat/coco/eco_act/METAEcoAct.parquet": {
    "sha256": "ba6362c315721b310f559775c657bde5d5e176fece4b9470c8752411c6980718",
    "size": 3019
@@ -3952,6 +4120,14 @@
   "capri/dat/coco/eco_act/p_EcoAct.parquet": {
    "sha256": "2094b0517f7b44073b26a7e4a6756c527ca942d694d7b7d8d47740e04f5274e3",
    "size": 860855
+  },
+  "capri/dat/coco/eupric/_symbols.csv": {
+   "sha256": "ddc8157bf1fe2e9c236d0af52f095d526623a9c771b875e8f29ee3be03646242",
+   "size": 72
+  },
+  "capri/dat/coco/eupric/p_eupric.parquet": {
+   "sha256": "ea2d55ba4dbcdf3b5f290fc7c1c3463b7827535890f18dff832f3cc546ae0890",
+   "size": 4299
   },
   "capri/dat/coco/eutrade/METAdata.parquet": {
    "sha256": "c9310d40e90f7a4f3191a4c9807d958235a7c8ccca444665a3f6d41a60b31862",
@@ -3993,6 +4169,50 @@
    "sha256": "ca497c383fc80c46621427ae517aa5681f95d5f32097658bce94b1ffd13701dd",
    "size": 8799
   },
+  "capri/dat/coco/expert_data/_statements.csv": {
+   "sha256": "ab03cc2af556dad41daab499dc8948042ebecf58f00f934de216201a4aa8da2e",
+   "size": 2456
+  },
+  "capri/dat/coco/expert_data/_symbols.csv": {
+   "sha256": "f38ab6e6db0dc66ebbec274e0e548a670e01088e40d32e8e09566e3a03561616",
+   "size": 717
+  },
+  "capri/dat/coco/expert_data/agg_to_crop.parquet": {
+   "sha256": "0c7a92694213b6a3f1c593f581d1533b2fe79c7fea0669ce9e455f2e49d19d07",
+   "size": 1766
+  },
+  "capri/dat/coco/expert_data/conv_rows_expert.parquet": {
+   "sha256": "9ce0f3df28fe495e0b6d46caca23b56f153be61c613b3fcf0853122ec9133a68",
+   "size": 1423
+  },
+  "capri/dat/coco/expert_data/dk_cols_rows_expert.parquet": {
+   "sha256": "3fc5ea1f998aab604cf27ef99ba45bad84a9f9bf7b1d504eb955a2c7bf9e84db",
+   "size": 2282
+  },
+  "capri/dat/coco/expert_data/dk_expert.parquet": {
+   "sha256": "7ecabc47a3406a101c81b01829933c9c2fe24e9a509acd4d9fcd25f32d112b83",
+   "size": 2068
+  },
+  "capri/dat/coco/expert_data/p_ExpertData.parquet": {
+   "sha256": "648da49fe9941584c61ca64d82f599f40c3f4c18153b5b953966f493d68ca766",
+   "size": 3428
+  },
+  "capri/dat/coco/expert_data/p_expertDenmark.parquet": {
+   "sha256": "27b150410f9dcf14f7dc620dc961a2e5def899f7055ff290f93c3cbb31d03dd3",
+   "size": 3154
+  },
+  "capri/dat/coco/expert_data/p_expertDenmarkHarvest.parquet": {
+   "sha256": "7c84125da15743e9c4a1aeb0716611af6d8bd12ce961c9b2b37eb9f7329aa737",
+   "size": 3385
+  },
+  "capri/dat/coco/fao_add/_symbols.csv": {
+   "sha256": "ce18338c94378421ef21c42e1ac9f181d3d2c7a801b1cb7fd85990a65e02f9b5",
+   "size": 74
+  },
+  "capri/dat/coco/fao_add/p_fao_add.parquet": {
+   "sha256": "6db0fe3f707c7b59445a0af0ba8d2329a0c89d2936ec258937c65436e8e96c3d",
+   "size": 15475
+  },
   "capri/dat/coco/feed_agri/METAFeedAgri.parquet": {
    "sha256": "04ec9490ebe56e2d9fef1efd17cc76cbd258935e14b11cb9f05f6e866a7a7910",
    "size": 2918
@@ -4005,6 +4225,38 @@
    "sha256": "3aa31d6f17b6743625334ece9282d89087a5f26d555b0ca346710114cb3056ee",
    "size": 33256
   },
+  "capri/dat/coco/feed_comext/COMEXT.parquet": {
+   "sha256": "a338674a524355325a7f6429da504917f46af7aa84c141781ba8cee851bf1ac9",
+   "size": 57579
+  },
+  "capri/dat/coco/feed_comext/_symbols.csv": {
+   "sha256": "ce6afa9fba5c107496d1ca30c169182a21d68a567712febef3c71e5e76f270e1",
+   "size": 72
+  },
+  "capri/dat/coco/feed_comext_historical/COMEXT25.parquet": {
+   "sha256": "ebaa05de0c82826d143f837fe4f5ee0a63159599c86a88dc0c9f6cf4166c0ca9",
+   "size": 29260
+  },
+  "capri/dat/coco/feed_comext_historical/_symbols.csv": {
+   "sha256": "16d1d0cc0473cbaaa3d3b52d209c300e63aa053ea62cabb6a3c42a5953b38941",
+   "size": 73
+  },
+  "capri/dat/coco/finland_barl_oats_balance/_symbols.csv": {
+   "sha256": "49d90223cef6e6047f935f778c8a6e1af508320cb748838a5788be28d2f3e842",
+   "size": 79
+  },
+  "capri/dat/coco/finland_barl_oats_balance/p_finnland_barl.parquet": {
+   "sha256": "a9c7efb779d8a5a080db3a500745fa0dc1b78ce44da8a18b77a96e479e218fcb",
+   "size": 3342
+  },
+  "capri/dat/coco/fishmeal/_symbols.csv": {
+   "sha256": "81bf47f768dd785953bdfa6dcfe55c0b8d613c4c2e5a20639a8425b892982960",
+   "size": 75
+  },
+  "capri/dat/coco/fishmeal/p_fishmeal.parquet": {
+   "sha256": "ef98c1c6a59ea49e6f1bd43f5d12fb2f5ecaeb6dd59d9a71c2f1070d0a97587f",
+   "size": 18408
+  },
   "capri/dat/coco/food_rel_pri/_symbols.csv": {
    "sha256": "22ba96e21bb9087a7fd967d68c7370e7e4d0ecb13c554a4f6218da3b0fd4655d",
    "size": 77
@@ -4012,6 +4264,110 @@
   "capri/dat/coco/food_rel_pri/p_FoodRelPri.parquet": {
    "sha256": "1ce07620f3e5fa568563d7149fdbb3a2516ed2653801cea18abd94ecd80ab397",
    "size": 13099
+  },
+  "capri/dat/coco/france_trade_cereals/_symbols.csv": {
+   "sha256": "bbfa5d1e2cefda071521cad5025b818745831e7ab6f588bc0d08832547f0f6dd",
+   "size": 80
+  },
+  "capri/dat/coco/france_trade_cereals/p_france_cereals.parquet": {
+   "sha256": "3d0058db98dab2a121df2f71b7d5bb0f09c2f70232714b5bf8ffca5dfe07ab8c",
+   "size": 3885
+  },
+  "capri/dat/coco/germany_expd/_symbols.csv": {
+   "sha256": "dbc4b5b6ef5b3111151cd262e56cb25590f94b63a108c8507c7816d7e8e03662",
+   "size": 274
+  },
+  "capri/dat/coco/germany_expd/p_RWI.parquet": {
+   "sha256": "33d322e84a65e443d61bb78777c017e2ba3be496bc9348f2fc241c53b7b8a962",
+   "size": 2910
+  },
+  "capri/dat/coco/germany_expd/p_SBA.parquet": {
+   "sha256": "90966821a9ebd2fe99960f034bdae89d580bff8c259d427a3798e8a99bef2db0",
+   "size": 4220
+  },
+  "capri/dat/coco/germany_feed/_symbols.csv": {
+   "sha256": "fc0ab636f8d9b112159fad17f424eb618eda0c0b915fecaf41f7805cc26d71d8",
+   "size": 73
+  },
+  "capri/dat/coco/germany_feed/p_Feed_de.parquet": {
+   "sha256": "25af10e56631362ea45bc31d4625ef074168a10f157604dc458b01f856725cfb",
+   "size": 2893
+  },
+  "capri/dat/coco/grass_yields/_symbols.csv": {
+   "sha256": "114cb9cb569e29674c3930f4976f9072390d1ef7db6b58fc01c3c0fe9ac47eb1",
+   "size": 75
+  },
+  "capri/dat/coco/grass_yields/p_gras_yield.parquet": {
+   "sha256": "7a9f56789afe93aecbf5d038b95905f8ab653887958e4c551e8cf5943b2ada58",
+   "size": 2864
+  },
+  "capri/dat/coco/hilda_land/hilda_breaks/_symbols.csv": {
+   "sha256": "f0c408edf2b468fe59aa03ef81ac15adba846ec9318097d228967fc303d65da5",
+   "size": 71
+  },
+  "capri/dat/coco/hilda_land/hilda_breaks/breaks.parquet": {
+   "sha256": "3c9f0913bd37e482d4ec54cba7a46d0cf7149a12211428357404b76b53a95b85",
+   "size": 3142
+  },
+  "capri/dat/coco/hist/HIST.parquet": {
+   "sha256": "df689f82bc6ac2463f998a0c906a47a45c7b2b30e4ac66c608c730ac92afafbe",
+   "size": 45938
+  },
+  "capri/dat/coco/hist/_symbols.csv": {
+   "sha256": "60bc87abcb84ee09b1cb3b2679426fdb6b231d3e3dfd7bbaa93b289b5146fb33",
+   "size": 69
+  },
+  "capri/dat/coco/ilo_foodindex/_statements.csv": {
+   "sha256": "dc9ca46cef841eb1ecb3df669161bb3820e0fa4d7cc88cf5dbea387dde5039ef",
+   "size": 6164
+  },
+  "capri/dat/coco/ilo_foodindex/_symbols.csv": {
+   "sha256": "5d619e57b3712d4891cf4a1fe10dda9d187524e2dd8372b1a0b460f5bcfabdf6",
+   "size": 74
+  },
+  "capri/dat/coco/ilo_foodindex/p_ILOFOOD.parquet": {
+   "sha256": "09f57f13017c17a8ef18f23cd0a67aa89b2426bdef6a40956600846eb2ef3422",
+   "size": 32363
+  },
+  "capri/dat/coco/ireland_CITR/_symbols.csv": {
+   "sha256": "53f3f4190e7e998d89761b4250aff1a5c8b3ee85236d2dcf988cc07d54452eeb",
+   "size": 73
+  },
+  "capri/dat/coco/ireland_CITR/p_IR_CITR.parquet": {
+   "sha256": "3779fe4062f4b7f1d8e75e1052cbccc7ded42759dfbcb0bd33ba958fe32de67e",
+   "size": 3266
+  },
+  "capri/dat/coco/ireland_cso_meat/_symbols.csv": {
+   "sha256": "6abd44549783959e8cedf23d9db103a5cf0f6d74cc84fd021996aed34be43820",
+   "size": 122
+  },
+  "capri/dat/coco/ireland_cso_meat/p_ir_cso_meat.parquet": {
+   "sha256": "02c8c84aa5fe7a2d5cef688d948877db4ce9ea0296a032574fa66570813918b6",
+   "size": 3244
+  },
+  "capri/dat/coco/ireland_gras/_symbols.csv": {
+   "sha256": "2062a381502b03e2f87366737f0e532ec4f2bdf943201358c769e6b69d7e9853",
+   "size": 72
+  },
+  "capri/dat/coco/ireland_gras/p_IR_gras.parquet": {
+   "sha256": "2c0e797ddc8f668dd84ad3486930c7c5e61203c36425b3327bc4f4a5235107d3",
+   "size": 2687
+  },
+  "capri/dat/coco/italy_fodder/_symbols.csv": {
+   "sha256": "077a749fc7c83fe80ed5e8759251e124686f3cea7259a961765051a251f69541",
+   "size": 75
+  },
+  "capri/dat/coco/italy_fodder/p_IT_fodder.parquet": {
+   "sha256": "7829936a6637c33ba8249497a63c3423a8133181c8bbe47addbce98db3be445f",
+   "size": 3805
+  },
+  "capri/dat/coco/kosovo_coco/P_Cand.parquet": {
+   "sha256": "e4883e5718b0471b8f7f5c31ac9bd541fe6c25c9bda134cdcd77fe54cfb53b79",
+   "size": 30900
+  },
+  "capri/dat/coco/kosovo_coco/_symbols.csv": {
+   "sha256": "e17668927c988d108b05441d20ef211a4d29f1442e2b9fd58402548cfeccc716",
+   "size": 71
   },
   "capri/dat/coco/land_cov/META_landuse.parquet": {
    "sha256": "87df991eccae34efac3848261e809f793c26fe6417b249009e4a502a14ba3abb",
@@ -4057,6 +4413,38 @@
    "sha256": "5fe72ea93223576bd8a169ce5fdba16ea116152fead0757532a40e55e05eea73",
    "size": 75816
   },
+  "capri/dat/coco/lithuania_HCOM_cereals_add/_symbols.csv": {
+   "sha256": "dc49aa4fa9797c3757d28b8a2c765eed285cef89d8572eb76c20acd89c7ea15a",
+   "size": 84
+  },
+  "capri/dat/coco/lithuania_HCOM_cereals_add/p_LT_HCOM_cereals_add.parquet": {
+   "sha256": "991b0a230f7e5a35c1c6adb47bdca5d7fa73e0c62c8f37ef88e98ddb81d7623b",
+   "size": 2323
+  },
+  "capri/dat/coco/makedonia_coco/P_Cand.parquet": {
+   "sha256": "eaaf28421dd420d915b8891cba6d7258e5f71afead09be7009c342b90a4fd112",
+   "size": 48098
+  },
+  "capri/dat/coco/makedonia_coco/_symbols.csv": {
+   "sha256": "cf3ca8f0e261cc1aa6b3daa519c554c19c5583a2e359c0ec3444d7d7ddccf492",
+   "size": 72
+  },
+  "capri/dat/coco/milk_quota_dat/_symbols.csv": {
+   "sha256": "f2de6912246cc5c14add79d8cbd720ec3a27da8cc13e2f792c3641e28292eaaf",
+   "size": 139
+  },
+  "capri/dat/coco/milk_quota_dat/p_MQuotaDat.parquet": {
+   "sha256": "0a3fea60052be90aa8fe530ceff0bc38b13fc46aec2ab0e04e0a442df8532d75",
+   "size": 10723
+  },
+  "capri/dat/coco/montenegro_coco/P_Cand.parquet": {
+   "sha256": "6bc2b7406ac0c2432bf9edd5547569d647a2da9fa177dc7835f6634b575f97ee",
+   "size": 32777
+  },
+  "capri/dat/coco/montenegro_coco/_symbols.csv": {
+   "sha256": "a6517bcc0ca476381410c4971b27e54e4523d4d24f19d2f40170fed7b959fb68",
+   "size": 71
+  },
   "capri/dat/coco/nonempty_coco1_series/_symbols.csv": {
    "sha256": "c77c9c0a7dc7f385c28ebfc96ed7fc0886f8d5b399b7e15b35afea0986286ad1",
    "size": 255
@@ -4068,6 +4456,30 @@
   "capri/dat/coco/nonempty_coco1_series/p_TSeriesRef.parquet": {
    "sha256": "227aa1913ddabf2952aac487e67984451514cdc17a67ec2c12241ecb25048205",
    "size": 24210
+  },
+  "capri/dat/coco/norway_animal_survey/METANO_animal.parquet": {
+   "sha256": "9de85dc2d14db94fbc1eb1d3d834a312dd70455115719e4428ef14f893109fae",
+   "size": 2592
+  },
+  "capri/dat/coco/norway_animal_survey/_symbols.csv": {
+   "sha256": "0b758faa1d119b52f0b1f4be66240e904fe9c38384f95c96e19d494e1666b664",
+   "size": 107
+  },
+  "capri/dat/coco/norway_animal_survey/p_NO_animalsurvey.parquet": {
+   "sha256": "ee69e477d73f7484443eb0e59eb02be8af7f61d0fe7c84660be7464c386d317d",
+   "size": 6834
+  },
+  "capri/dat/coco/norway_expert/NORWAY.parquet": {
+   "sha256": "6543622369fa41f98040fe07c6a083df7274770b90510b01c403bea2d1a96270",
+   "size": 170104
+  },
+  "capri/dat/coco/norway_expert/_statements.csv": {
+   "sha256": "49a30b0a4340371e0c8ddddbfb76ac4dbd644d0ca09d65ec29828e6309860f04",
+   "size": 185
+  },
+  "capri/dat/coco/norway_expert/_symbols.csv": {
+   "sha256": "743cd0d13501f8b2a2dbb90626e46bd2f8134ad9b13923cfbe71f57d32bfc739",
+   "size": 72
   },
   "capri/dat/coco/population/METAPopulation.parquet": {
    "sha256": "d1df995083ae1f93270cc052ac713ddc6ef7bfa20c81ca7555f57a49043c64eb",
@@ -4109,6 +4521,14 @@
    "sha256": "f654b82d214c53f2cb1a2b3905ad20b444c1f429e50b30eea1c92eec89ea9681",
    "size": 6885
   },
+  "capri/dat/coco/romania_coco/_symbols.csv": {
+   "sha256": "4bc1365408b0858feb496d8dee6e21dd8929b20c0543b2f74697dd2914a0efed",
+   "size": 74
+  },
+  "capri/dat/coco/romania_coco/p_DATA_sup.parquet": {
+   "sha256": "c0cdfd8625f7bc2c1056e722c0fcf4d473357a8faddf9d3552e4d25698ed9fd5",
+   "size": 4247
+  },
   "capri/dat/coco/salpest/_symbols.csv": {
    "sha256": "70bc49e47228a496d956ee680bcc60b1acad2cb3bbdc78e178bf50c755290427",
    "size": 75
@@ -4117,6 +4537,14 @@
    "sha256": "c1d2a464cb59c55118072b655d3bf3138de155dfd3f53a12bc9016755d2b2a6b",
    "size": 87337
   },
+  "capri/dat/coco/serbia_coco/P_Cand.parquet": {
+   "sha256": "c613ccbce5b5dd080dcc0219efcb7d89380daac9a01efc87e517d257f1e306bc",
+   "size": 57569
+  },
+  "capri/dat/coco/serbia_coco/_symbols.csv": {
+   "sha256": "ad99068241fac54887a858d8c9457325573e0949a3ef379979272997d67703da",
+   "size": 71
+  },
   "capri/dat/coco/sl_monthly/ZPA1.parquet": {
    "sha256": "f14c2afa907b5e30f13e626fdbe12917c012bf5685f68ae6fc3222a837936ffc",
    "size": 549504
@@ -4124,6 +4552,62 @@
   "capri/dat/coco/sl_monthly/_symbols.csv": {
    "sha256": "c40bd376aedb1198ad51a84ecde0c4fbb9337ec1c62aae18affe9b0524eff1a4",
    "size": 71
+  },
+  "capri/dat/coco/slovenia_slaughter/_symbols.csv": {
+   "sha256": "6d08dc3d845875458d2ccb253a85fb86bc60a9cf6c6105e1f072c6d83d21a7db",
+   "size": 78
+  },
+  "capri/dat/coco/slovenia_slaughter/p_SI_slaughter.parquet": {
+   "sha256": "5d495296a506bfbebe22ec2677d005f3211c65f0cfa82dc042daf7782972512a",
+   "size": 3451
+  },
+  "capri/dat/coco/spain_expd/_symbols.csv": {
+   "sha256": "f61831f1734cd6cde2f4963c893683f723d9b6e173070b6aa177ff46d001c563",
+   "size": 73
+  },
+  "capri/dat/coco/spain_expd/p_EXPE_ES.parquet": {
+   "sha256": "dd5aca4b8e4ad84c6cdd1008ff4706ee9c6d0617e8bb046dd78a60be29e6e011",
+   "size": 2708
+  },
+  "capri/dat/coco/suga_comext/_symbols.csv": {
+   "sha256": "95d49cb638b3ace49b6a0aab523a767bc249531cc64ce77c27738512290d462a",
+   "size": 76
+  },
+  "capri/dat/coco/suga_comext/p_SUGAtrade.parquet": {
+   "sha256": "aa886023d2ec3a94709c0798bf50363a992f5fdf50ca15e01157c4113bc40855",
+   "size": 9048
+  },
+  "capri/dat/coco/turkey_coco/P_Cand.parquet": {
+   "sha256": "7ddf1725b6640d49773372dbf64a9d1df2469d8d958237baf7a672647f429076",
+   "size": 66645
+  },
+  "capri/dat/coco/turkey_coco/_symbols.csv": {
+   "sha256": "b22a1fcddb8908d584c10abb89861821d8b36e15c7f962b8c74da4a9a5509eb0",
+   "size": 72
+  },
+  "capri/dat/coco/uvad_aux/_symbols.csv": {
+   "sha256": "7e9d5c8677a032c2e3ef1c4c18fdc926bb5297bd25ef748ee2f13503b371d92f",
+   "size": 344
+  },
+  "capri/dat/coco/uvad_aux/p_A_CONS.parquet": {
+   "sha256": "e7e7e3ea9057ace87e932bba74f52fff1e1e341c4cd5d4df4222e3cc92ce72cb",
+   "size": 7650
+  },
+  "capri/dat/coco/uvad_aux/p_foodindex85.parquet": {
+   "sha256": "ac97e81bf83c0b992876405b0ef7c06d7dab2f568673aae2b5f9e07c5ea42acb",
+   "size": 3013
+  },
+  "capri/dat/coco/uvad_aux/p_xrates.parquet": {
+   "sha256": "ea4f615c1dcfe32ba8e25fd26725fdb8f772a88efcd56a030f43a779a1e797c2",
+   "size": 8155
+  },
+  "capri/dat/coco/zmp_whep_case/_symbols.csv": {
+   "sha256": "e9939a767034a2d1fdfb78b360466bd5a735768854d5daea2a7bc63f5def65b6",
+   "size": 72
+  },
+  "capri/dat/coco/zmp_whep_case/p_ZMP_EU.parquet": {
+   "sha256": "41f407e40d493eb6646f37782a266ca1058cacfd5742ea3fb1acb82180b84834",
+   "size": 3704
   },
   "capri/dat/coco/zpa1_march2010/_symbols.csv": {
    "sha256": "7ee20e867ec0d5cd2647e5c73301109ab26c504115773c75b4542dd4038b59b4",
@@ -4193,6 +4677,14 @@
    "sha256": "acb75b9f75e325261e8d405b9cd32476a6d5b25564cba99017c4f66c109450d1",
    "size": 122
   },
+  "capri/dat/envind/global_warming_potentials/_symbols.csv": {
+   "sha256": "d88a558702e9291ee742d3dfd86a64fe839ad2c4c23712c328d1f9e51eaf72aa",
+   "size": 119
+  },
+  "capri/dat/envind/global_warming_potentials/p_globWarmPot.parquet": {
+   "sha256": "5c3f4ee7468fd19ca54524ba968b8388a85dda991b6ce63470dbc55fd0ee72e4",
+   "size": 1927
+  },
   "capri/dat/envind/landscape_nuts2/_symbols.csv": {
    "sha256": "059fae52675fd672e2f9365b097818f8d3f446322415dc2099a6393c8b0462d1",
    "size": 81
@@ -4200,6 +4692,58 @@
   "capri/dat/envind/landscape_nuts2/p_featCharShares0.parquet": {
    "sha256": "61aac6b952067dc33fc97e79c50d25f2622c466aacdd1365cb01280a8de56c8f",
    "size": 9844
+  },
+  "capri/dat/envind/lulucf_emissions_original_source/_symbols.csv": {
+   "sha256": "3b8eb8b6c5fe36db5a734581969ec3b362b470cecab7acd2bd2cf1c24abeb724",
+   "size": 1964
+  },
+  "capri/dat/envind/lulucf_emissions_original_source/p_BiomassOrig.parquet": {
+   "sha256": "2984abf22bf95ac5f38a70595053104a5e27ab65b33b26f6b118e03c07d23a83",
+   "size": 3697
+  },
+  "capri/dat/envind/lulucf_emissions_original_source/p_CN_default.parquet": {
+   "sha256": "fbdf3275d06684d2add9a6e94d4a03885eaeb1c8a4b0e27e8804715ff923ca5f",
+   "size": 2952
+  },
+  "capri/dat/envind/lulucf_emissions_original_source/p_FacLanduseOrig.parquet": {
+   "sha256": "0f5644c729a545e3c2126de7986083d1cfd90402e1b71501c410edf4dbc7c726",
+   "size": 2696
+  },
+  "capri/dat/envind/lulucf_emissions_original_source/p_PEATSH_def.parquet": {
+   "sha256": "728cf92b5e2ff8c77500b02e6e89e4fa8175e4c40e3a6641af292ae049cf3263",
+   "size": 2491
+  },
+  "capri/dat/envind/lulucf_emissions_original_source/p_biomassGrowPeriod.parquet": {
+   "sha256": "212681ac9180c80e6e7386d2b8ec3c368b9ac45a4bf7879979f410f6bd5fff38",
+   "size": 2542
+  },
+  "capri/dat/envind/lulucf_emissions_original_source/p_emiBurnOrig.parquet": {
+   "sha256": "9cfe458fd67016a96a32e307abb43039c58d542014bf92b2ff27d9ab1b7dcc69",
+   "size": 3000
+  },
+  "capri/dat/envind/lulucf_emissions_original_source/p_facCatchCropOrig.parquet": {
+   "sha256": "3700694d45581ff17aba36fa3bfbe47fb1ec4aa3efa1e5505cafd3d4187a092a",
+   "size": 3126
+  },
+  "capri/dat/envind/lulucf_emissions_original_source/p_facInputOrig.parquet": {
+   "sha256": "a85de3713d88df56ad3beb6bbec7868a2dd87f01497d578c942f374a6de15fb4",
+   "size": 3167
+  },
+  "capri/dat/envind/lulucf_emissions_original_source/p_facManagOrig.parquet": {
+   "sha256": "5cde4596d6b70e081c13795101b2d71545fa3e9e2dfc8ead79017b22dccf02e6",
+   "size": 3190
+  },
+  "capri/dat/envind/lulucf_emissions_original_source/p_shareCatchCropOrig.parquet": {
+   "sha256": "f8d9b7666db6cad1be2e66605340d2c8873c663e63dfd395b59651ed0bd252d3",
+   "size": 2796
+  },
+  "capri/dat/envind/lulucf_emissions_original_source/p_shareInputOrig.parquet": {
+   "sha256": "ed018dd5ead080ce46501694b41cc44c3400d4ed5763ef326a7ee2355de2d13c",
+   "size": 2675
+  },
+  "capri/dat/envind/lulucf_emissions_original_source/p_shareManagOrig.parquet": {
+   "sha256": "e44238d09eff13a958ba58a8f223a62401e275f4e43b5281654397f401db955d",
+   "size": 2868
   },
   "capri/dat/envind/malta_luc_nir/_symbols.csv": {
    "sha256": "75e4492d6bacdec3698729f8c95fa9794058847b2bcc0dfcc3c4180e8a772ca6",
@@ -4457,6 +5001,38 @@
    "sha256": "f9fac3df1e7d50bae84b105a9c98e79f04a4d54b9cd677f12f8df7ec3fd38cb0",
    "size": 3720
   },
+  "capri/dat/fao/hilda_land/hilda_data_LUC_CountryLevl/Hilda.parquet": {
+   "sha256": "ef8a16555571fe16bcd15b55af52aa66b398a18406f5424f03388e565dcfab3e",
+   "size": 8826035
+  },
+  "capri/dat/fao/hilda_land/hilda_data_LUC_CountryLevl/_symbols.csv": {
+   "sha256": "fef5f1628726615b83c73c3657918b96739df5d4e3146870c156ecbff687b58b",
+   "size": 128
+  },
+  "capri/dat/fao/hilda_land/hilda_data_LUC_CountryLevl/map_LUCHilda_Capri.parquet": {
+   "sha256": "6b12b7a3480cdf643acd2edf4c28116154c9e9bb36bdadbe8c99569e8e07b92e",
+   "size": 3797
+  },
+  "capri/dat/fao/hilda_land/hilda_data_LU_CountryLevl/Hilda.parquet": {
+   "sha256": "8a0886363b5b7517e289b324449345818cb08299aee9cbe6dcc8455696a2b014",
+   "size": 1877525
+  },
+  "capri/dat/fao/hilda_land/hilda_data_LU_CountryLevl/_symbols.csv": {
+   "sha256": "cc7ee27f961a6d7a91a3bd0c2a901be7893558aee1c84e5984ae0971b81c140a",
+   "size": 222
+  },
+  "capri/dat/fao/hilda_land/hilda_data_LU_CountryLevl/map_Hilda_COCO.parquet": {
+   "sha256": "4fbf820f80ef7be2576abc420be149223547f8fa766a22c7e1b01b660ab9f238",
+   "size": 3472
+  },
+  "capri/dat/fao/hilda_land/hilda_data_LU_CountryLevl/map_Hilda_Countries.parquet": {
+   "sha256": "1f0fa573ef550d7fff28af1c501dcbfbd84dd0b4de2fa342640c83fb0ed31b1e",
+   "size": 12909
+  },
+  "capri/dat/fao/hilda_land/hilda_data_LU_CountryLevl/map_luHilda_capri.parquet": {
+   "sha256": "7a7645b4de1a7ee16958957ea8a0896149c342a35ab22c7d27b5868990d510af",
+   "size": 2844
+  },
   "capri/dat/farmtype/FSS_2000_2007/ALPHA.parquet": {
    "sha256": "0ac4a811867cae562377d8848f4fa7a39ccc700f31ce7fc95928dc12f346d168",
    "size": 69730
@@ -4665,6 +5241,14 @@
    "sha256": "f870210ccdad2f4421dee6c879b8bce915e0268c226f2b7f3a31175327d47acf",
    "size": 2314
   },
+  "capri/dat/feed/fedcof/_symbols.csv": {
+   "sha256": "d5ad5eef8ce5ab6b5ba5481b2f11c7cfb555460919b51f06779762e8eaf7f2de",
+   "size": 119
+  },
+  "capri/dat/feed/fedcof/p_nutCont.parquet": {
+   "sha256": "513e8276ef0ca0ba662280c5e67a75303cfe94fa02f177857f9633db9c267404",
+   "size": 5105
+  },
   "capri/dat/feed/porkreq/_symbols.csv": {
    "sha256": "ff2add08f356ff9eb1dac7610c8c09adecb7ea3511b12b6564c28d9dbd46b9a9",
    "size": 117
@@ -4700,6 +5284,22 @@
   "capri/dat/fert/IFAdat/_symbols.csv": {
    "sha256": "2cca3c1df25e5af75653c8fc4b0cb4827383fa043cd6d072de79863ac63b4428",
    "size": 312
+  },
+  "capri/dat/fert/ifa_dat/_statements.csv": {
+   "sha256": "cad021a40155eb109c7945c503e94c68a390ec7efcadc5c9eb8604c60aff12dd",
+   "size": 1516
+  },
+  "capri/dat/fert/ifa_dat/_symbols.csv": {
+   "sha256": "2f7898ffb3f85fb42adc9e9ef81617217f39c2a5b25c822bab4ffe0c31369351",
+   "size": 111
+  },
+  "capri/dat/fert/ifa_dat/p_IFAfertDat.parquet": {
+   "sha256": "de5f7c776515f3b1345ce27aa6c6f4abbd648558fbc0465a638fc6e8309bc27b",
+   "size": 1792
+  },
+  "capri/dat/fert/ifa_dat/p_SEPAFertDat_prep.parquet": {
+   "sha256": "8ca233c24e960e4463937e7c507c814d8aa15bf235a872b48e6bb66439d4dae7",
+   "size": 2038
   },
   "capri/dat/global/GLOBIOM-EU_EUCLIMIT6_S2_50CV/ACR_COMPARE.parquet": {
    "sha256": "8a91cb5c3a8cc8201bdeff60b4719cf2e4c4bf93f7f2458ef5d1ec6c2508c592",
@@ -4997,6 +5597,26 @@
    "sha256": "40e7b4d80abe2059410e09009ff2402a47a5b27c4722aacfd45eaca0f685c3fc",
    "size": 1622
   },
+  "capri/dat/global/unstats/META1.parquet": {
+   "sha256": "5f3a6c4faeb5219eb5a75d00c6b7577f3d58edeb8ddf2a36b9133910f1f193de",
+   "size": 2787
+  },
+  "capri/dat/global/unstats/UNStatsItems.parquet": {
+   "sha256": "134c3582cf13bd387d97cf08dfed3366dc52d479eae2d5b63a5ede2d51a0c143",
+   "size": 1830
+  },
+  "capri/dat/global/unstats/_statements.csv": {
+   "sha256": "348c2c938f60d02c839263dcb0a094a30c7399875780a6516a92226782aaad0a",
+   "size": 233
+  },
+  "capri/dat/global/unstats/_symbols.csv": {
+   "sha256": "44c65f2683118cf99ab2a9f1ba5cce8e770e831e2150e8ada26328f76e10f1e0",
+   "size": 154
+  },
+  "capri/dat/global/unstats/p_UNSTATS.parquet": {
+   "sha256": "d7e63b1d6e393496a628769694216f758265529b6b8d967ac644ad68da2a98f0",
+   "size": 158590
+  },
   "capri/dat/ifm_cap/PACT_201020_IFS/_symbols.csv": {
    "sha256": "1d2d4c6fcd6cf9c6ae402d1508bbf672193cbe4aee6a2f668114545ed8189660",
    "size": 86
@@ -5185,6 +5805,14 @@
    "sha256": "b6694d0ecaa0df4be8c15e3c0c5070e7eb4b8bdd78f5357dee219ddaaebc87e6",
    "size": 24107
   },
+  "capri/dat/policy/livestock_units/_symbols.csv": {
+   "sha256": "df1579c3337162062805d754f4724c8ec88d7368b70028131d8e09fcbe488058",
+   "size": 87
+  },
+  "capri/dat/policy/livestock_units/p_LUUnits.parquet": {
+   "sha256": "a31c559b2bc24f2c3820ff74226c1b56b4eda34100cd2dbcf3cb3f79967f660b",
+   "size": 1877
+  },
   "capri/dat/policy/rdNewMeasuresRegDist/_symbols.csv": {
    "sha256": "adf2b230732f285b8c9c3957dac9ca8685fbebac1bb1e5cd3d15afb0a6bf833f",
    "size": 132
@@ -5324,6 +5952,38 @@
   "capri/dat/scen/ghgtech/holdingsLSU/p_holdLSU.parquet": {
    "sha256": "ea36475bca54a03d38c8c630f670d2f4616ef3f5db0e184df213d616a4ff5078",
    "size": 15202
+  },
+  "capri/dat/sugar/sqcbuyback/_symbols.csv": {
+   "sha256": "d444985ec126323e0049fc123fb01aea48f715ca66409b97a44028437e7549c1",
+   "size": 166
+  },
+  "capri/dat/sugar/sqcbuyback/p_PPSQCBuyBack.parquet": {
+   "sha256": "cab011cfdd8cd22e8d715b5f1685fad49a0677e7eaadaa40cdce9319459c5088",
+   "size": 2370
+  },
+  "capri/dat/sugar/sqrenounce/_symbols.csv": {
+   "sha256": "86760936265e85bd5f94280f8ba5cbccf4c5430a415656393700182803e95bdc",
+   "size": 145
+  },
+  "capri/dat/sugar/sqrenounce/p_PPSQRenounce.parquet": {
+   "sha256": "d1d00ebf9997a656e8dd83c4982418315c12e57649f57343169ec9776de9ae46",
+   "size": 2633
+  },
+  "capri/dat/sugar/squotas/_symbols.csv": {
+   "sha256": "7860c7809b7b115392e633fc19eab6ec03b0ecb6ee6f5c26b436e4d58416a729",
+   "size": 196
+  },
+  "capri/dat/sugar/squotas/p_SQuotas.parquet": {
+   "sha256": "f9ed67533572d359dcd203325ff44ff3d78d57fc836722c44dccef4a8f03976e",
+   "size": 4154
+  },
+  "capri/dat/sugar/sqwithdraw/_symbols.csv": {
+   "sha256": "8acb30d52da6e9fff328b9377fc068c0714cbff4534f8a255bd9e2feff95a1ae",
+   "size": 170
+  },
+  "capri/dat/sugar/sqwithdraw/p_PPSQWithdraw.parquet": {
+   "sha256": "7b621b3a525c34fd75c5487aa412de6f7d1a9b0bc8bddace53c75aa0437c72cb",
+   "size": 1714
   },
   "capri/dat/water/dataFSS_1990_2013/_symbols.csv": {
    "sha256": "ce81f8036fc7aa9c96226c64ee31104b84e53fd7702b9bd40badd662f37b8cf7",
@@ -70971,6 +71631,20 @@
    "location": "code: %datdir%\\coco\\Cons_exp2016.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
    "trusted": true
   },
+  "capri/dat/coco/Croatia_data": {
+   "file": "Croatia_data.gms",
+   "sha256": "2139f1108dfcbbbeecec848dd094396c8fe71b1d359ddfa485ba1a125ff5d80f",
+   "size": 30425,
+   "location": "code: read by coco/coco1_calc_survey_share_for_Candi.gms; coco/coco1_croatia_data.gms; coco/coco2_collect.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/DG_agri_dairy": {
+   "file": "DG_agri_dairy.gms",
+   "sha256": "0b9abc3202a417fc46ad39f67c323708d7bc009d542134942127d081f41d5586",
+   "size": 57683,
+   "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
   "capri/dat/coco/Fish_CPrices": {
    "file": "Fish_CPrices.gdx",
    "sha256": "f1a0830dc2ca60dec3154bc55aeb899046ac0747248a117e4cda368aced38e3d",
@@ -70985,10 +71659,24 @@
    "location": "code: %datdir%\\coco\\GDP_index.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
    "trusted": true
   },
+  "capri/dat/coco/Germany_text": {
+   "file": "Germany_text.gms",
+   "sha256": "24a975bd079a152eb0bf2d2bb9181356d28a7e35c5d83ad65cda1c3325e2d89c",
+   "size": 1578,
+   "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
   "capri/dat/coco/Hungary_SUGB_MAIZ": {
    "file": "Hungary_SUGB_MAIZ.gms",
    "sha256": "0c5cc8308e457023f04dc4a07cf605503c8dc42df1be36e639fc7e1307a2b18c",
    "size": 1505,
+   "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/Ireland_MICE": {
+   "file": "Ireland_MICE.gms",
+   "sha256": "b0da4c361795f993002c4ba1762f03b3919d174564f886c79f0ad9bc522236eb",
+   "size": 1486,
    "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
    "trusted": true
   },
@@ -70997,6 +71685,20 @@
    "sha256": "f2da06652cc57915c0d96e8430db8159fbb2c52f3a069165569e6af6fb52d338",
    "size": 1079,
    "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/OLIV_comext": {
+   "file": "OLIV_comext.gms",
+   "sha256": "5f3b808792fd9bc2696e5568e736be20db51866cfe383fcc4d4c1626c48f58eb",
+   "size": 25172,
+   "location": "code: read by coco/coco1_fao.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/adata": {
+   "file": "adata.gms",
+   "sha256": "a26d0aba09df351fbe48d304e7df61d3877eb49b70430f0ac84c8f21711896d1",
+   "size": 152825,
+   "location": "code: read by coco/coco2_collect.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
    "trusted": true
   },
   "capri/dat/coco/aggs": {
@@ -71027,6 +71729,69 @@
    "location": "code: %datdir%\\coco\\agri_prod_Nov2020.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
    "trusted": true
   },
+  "capri/dat/coco/albania_coco": {
+   "file": "albania_coco.gms",
+   "sha256": "9afe150237395fde6e347badb072f1b06f0368788fac34d68d074d2efb8672ba",
+   "size": 154583,
+   "location": "code: read by coco/coco1_candi_agri_prod_agri_pri.gms; coco/coco2_collect.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/albania_price": {
+   "file": "albania_price.gms",
+   "sha256": "58417d7c52f04f16192d1d3d122dc6f8befe0d7006bfa9dd874c21736433ffb8",
+   "size": 19626,
+   "location": "code: read by coco/coco2_collect.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/austria_fruit_pota": {
+   "file": "austria_fruit_pota.gms",
+   "sha256": "d4ba0acedc8c0347c66b589739d87d7d6f192ee6fabb48f29521818b40bcc579",
+   "size": 33072,
+   "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/austria_milk": {
+   "file": "austria_milk.gms",
+   "sha256": "fbab511a248f796aeca4202c4d0f843ce068ae8ba82ac28d31c4e2780f4a32c4",
+   "size": 1357,
+   "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/belgium_luxembourg_pota": {
+   "file": "belgium_luxembourg_pota.gms",
+   "sha256": "aa07155f52e73c0dd82606d7f70f62c86e3f737d3d181ca7e22c206a35fef304",
+   "size": 1208,
+   "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/bosnia_coco": {
+   "file": "bosnia_coco.gms",
+   "sha256": "1ffbba55097e6441b781490966bf020ddfc4646d01f3fa01661912f1556817f0",
+   "size": 314904,
+   "location": "code: read by coco/coco1_candi_agri_prod_agri_pri.gms; coco/coco2_collect.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/bosnia_ilod3": {
+   "file": "bosnia_ilod3.gms",
+   "sha256": "44adbafdcc5c43436c1de230c7fe71b8deece2df5115371f6b0eb595c9253c1d",
+   "size": 9904,
+   "location": "code: read by coco/coco2_ilo_addup.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/bosnia_price": {
+   "file": "bosnia_price.gms",
+   "sha256": "be7df1d58d6ea177d97ff42d4d76a03cb2a47533995b10b9a92dbb10ef6e74ef",
+   "size": 4232,
+   "location": "code: read by coco/coco2_collect.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/complement_eco_act_united_kingdom": {
+   "file": "complement_eco_act_united_kingdom.gms",
+   "sha256": "22a21c2421505555b78276fb41512b1d546e1edf107120276a2865641aefb0c2",
+   "size": 4202,
+   "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
   "capri/dat/coco/cons_exp": {
    "file": "cons_exp.gdx",
    "sha256": "4f617055e6fef6229698fd3b7f77c026e0ebf25e8f214a4441170970fcf460b1",
@@ -71055,11 +71820,39 @@
    "location": "inferred: in the project lead's CAPRI star 3.0 dat/coco folder (upload of 9 December 2026); not named in COCO's code in hand",
    "trusted": true
   },
+  "capri/dat/coco/croatia_price": {
+   "file": "croatia_price.gms",
+   "sha256": "5606e0a4fed3212f1e07478f4d2561d0f276c977d676280e22cac9f06ccd9ca9",
+   "size": 1496,
+   "location": "code: read by coco/coco2_collect.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/czechia_cattle_trade": {
+   "file": "czechia_cattle_trade.gms",
+   "sha256": "a9031f62c3bd801a14eb8d491db3f36d014dcedce91fed9a54693e754cf663be",
+   "size": 3646,
+   "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/denmark_cereals_add": {
+   "file": "denmark_cereals_add.gms",
+   "sha256": "bf6d0ce4bc8cc0184c25971c8e6a9f2cda645e0ef921e1082d926512239f24d5",
+   "size": 6643,
+   "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
   "capri/dat/coco/eco_act": {
    "file": "eco_act.gdx",
    "sha256": "4cfd5fc5945044c4581ce9077c462bbead416396302cbe1f744b57e983f5ae0a",
    "size": 828022,
    "location": "code: %datdir%\\coco\\eco_act.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/eupric": {
+   "file": "eupric.gms",
+   "sha256": "efbe0481d2348af6a5098a1871eee82f130a7a4eac072ef29143efc4b3712f05",
+   "size": 6213,
+   "location": "code: read by coco/coco1_eaa.gms; coco/coco2_feed.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
    "trusted": true
   },
   "capri/dat/coco/eutrade": {
@@ -71076,6 +71869,20 @@
    "location": "code: %datdir%\\coco\\exch_rate.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
    "trusted": true
   },
+  "capri/dat/coco/expert_data": {
+   "file": "expert_data.gms",
+   "sha256": "89a628806e66cea285d20434a1aecbf8727e934b19a7ea3918a1715c1392f858",
+   "size": 19743,
+   "location": "code: read by coco/coco1_expert.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/fao_add": {
+   "file": "fao_add.gms",
+   "sha256": "4da4b52b37762290b0c9f72e5916c4db7afb967a3b452c995c1be3a2b2a82798",
+   "size": 61117,
+   "location": "code: read by coco/coco1_finish_agri_prod.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
   "capri/dat/coco/feed_agri": {
    "file": "feed_agri.gdx",
    "sha256": "654ebf6d8eedbac069c0f531fd21caa6c3e5eb7aad2ba587db5eb42299d531b0",
@@ -71083,11 +71890,123 @@
    "location": "code: %datdir%\\coco\\feed_agri.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
    "trusted": true
   },
+  "capri/dat/coco/feed_comext": {
+   "file": "feed_comext.gms",
+   "sha256": "9aa83f6fb8d5c96b2422f4baa8ec65418e70fd2a1928f56c9f54ec9f6f119575",
+   "size": 288129,
+   "location": "code: read by coco/coco2_feed.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/feed_comext_historical": {
+   "file": "feed_comext_historical.gms",
+   "sha256": "82ca682bbcd0a730373752377b7e53f3d4ebbdbeda7df05d0ef1999c59c337a7",
+   "size": 233739,
+   "location": "code: read by coco/coco2_feed.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/finland_barl_oats_balance": {
+   "file": "finland_barl_oats_balance.gms",
+   "sha256": "9721bd9a251cd99e2c41d1d5d754613446ef74ccb8393c676c136ae333b55461",
+   "size": 3209,
+   "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/fishmeal": {
+   "file": "fishmeal.gms",
+   "sha256": "0c450c117395963ee9c86e460486299563b22a199147c8b981442d41b27972f7",
+   "size": 75827,
+   "location": "code: read by coco/coco2_collect.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
   "capri/dat/coco/food_rel_pri": {
    "file": "food_rel_pri.gdx",
    "sha256": "d86271c2bf911aca5703e18f2349320364d2446c28f640eb8bae847ee63aaa4d",
    "size": 13234,
    "location": "code: %datdir%\\coco\\food_rel_pri.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/france_trade_cereals": {
+   "file": "france_trade_cereals.gms",
+   "sha256": "182c4f4b9859fb56d5e372582f41ea52da02d936218f63edb94647cb142a36b3",
+   "size": 4763,
+   "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/germany_expd": {
+   "file": "germany_expd.gms",
+   "sha256": "d2748a33f305ba43335aeff1f0dc178b7903a3c658f3c065695c4ae5b6048c66",
+   "size": 6572,
+   "location": "code: read by coco/coco2_collect.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/germany_feed": {
+   "file": "germany_feed.gms",
+   "sha256": "e646fc52d3332e2357c742ee09906d6c28302a1f657ffe4db9b5de339e04ebb3",
+   "size": 7666,
+   "location": "code: read by coco/coco2_feed.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/grass_yields": {
+   "file": "grass_yields.prn",
+   "sha256": "f16de5b78e1a811b72aec5b548751351a297c1c639ebfe5066b3582066af14bf",
+   "size": 2599,
+   "location": "code: read by coco/coco1_candi_agri_prod_agri_pri.gms; coco/coco1_gras.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/hilda_land/hilda_breaks": {
+   "file": "hilda_breaks.xlsx",
+   "sha256": "ffff83d3cf81e64796c43e620ffccb715ff37cc64bdbf40c5d355bd7c6c38169",
+   "size": 9554,
+   "location": "code: read by coco/correct_data_jumps.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/hist": {
+   "file": "hist.gms",
+   "sha256": "5c7e545ad7724b583fbb21dc87eb409abe7af22fb0d7d8dfab4961d6f3bfed48",
+   "size": 107553,
+   "location": "code: read by coco/coco2_collect.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/ilo_foodindex": {
+   "file": "ilo_foodindex.gms",
+   "sha256": "27d96168c69e6881d2b3786a167334db88044c51502279634c3d20fb83b7a3bc",
+   "size": 115022,
+   "location": "code: read by coco/coco2_collect.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/ireland_CITR": {
+   "file": "ireland_CITR.gms",
+   "sha256": "03c9dfbf2a936cbc70d12da54020567e5034d288a10db7c25ee76420a8ee307d",
+   "size": 2021,
+   "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/ireland_cso_meat": {
+   "file": "ireland_cso_meat.gms",
+   "sha256": "6758373a3befd064fdb0ca62b9f677b8b1ba875b981fdeb46c0ad13f90b0c00e",
+   "size": 5116,
+   "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/ireland_gras": {
+   "file": "ireland_gras.gms",
+   "sha256": "e5b4bd9e248f258563cc093208e96455f96c96fec3c5e95fa9a7f8bca8e2f277",
+   "size": 1158,
+   "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/italy_fodder": {
+   "file": "italy_fodder.gms",
+   "sha256": "902017e66e35be39e1a2183c246abac6eee2dabc56ca68f29e9c3735c18d7610",
+   "size": 6905,
+   "location": "code: read by coco/coco1_eurostat_fodd.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/kosovo_coco": {
+   "file": "kosovo_coco.gms",
+   "sha256": "a6e8e5688b44ea54f4674350cf879fe11bb7c11f6be7c4a311e171a2e0e2174c",
+   "size": 106465,
+   "location": "code: read by coco/coco1_candi_agri_prod_agri_pri.gms; coco/coco2_collect.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
    "trusted": true
   },
   "capri/dat/coco/land_cov": {
@@ -71111,11 +72030,53 @@
    "location": "code: %datdir%\\coco\\landuse_data_and_sets_hilda_terrwet_disagg.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
    "trusted": true
   },
+  "capri/dat/coco/lithuania_HCOM_cereals_add": {
+   "file": "lithuania_HCOM_cereals_add.gms",
+   "sha256": "243c2fa40f8c4d8182f3bd48d6e4ca8c1d681402d67da0fc87aac49d1e279159",
+   "size": 1096,
+   "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/makedonia_coco": {
+   "file": "makedonia_coco.gms",
+   "sha256": "96a0f41903d35bfd0c80a6cd8f597a133a4297d4eaef6e35954c12adb312996f",
+   "size": 171875,
+   "location": "code: read by coco/coco1_candi_agri_prod_agri_pri.gms; coco/coco2_collect.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/milk_quota_dat": {
+   "file": "milk_quota_dat.gms",
+   "sha256": "e066f2cfcc4917e97d4af0095f61f138d4e5f10b83d13fb6cc02e0ecf001e95c",
+   "size": 28406,
+   "location": "code: read by coco/coco1_rebook.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/montenegro_coco": {
+   "file": "montenegro_coco.gms",
+   "sha256": "88339cf85281818946857b6417030739452a0990d851bb5e6a03459b7e088411",
+   "size": 241728,
+   "location": "code: read by coco/coco1_candi_agri_prod_agri_pri.gms; coco/coco2_collect.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
   "capri/dat/coco/nonempty_coco1_series": {
    "file": "nonempty_coco1_series.gdx",
    "sha256": "3707d3cf22aeeb131cf2163c34bc1a457c4acae2d89f7192d4240c256242a1fb",
    "size": 22918,
    "location": "code: %datdir%\\coco\\nonempty_coco1_series.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/norway_animal_survey": {
+   "file": "norway_animal_survey.gms",
+   "sha256": "d089792825aa73c5f2375949be61432bd95116993552d0a80cfa343efc0bb63b",
+   "size": 10131,
+   "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/norway_expert": {
+   "file": "norway_expert.gms",
+   "sha256": "bcb217cfd29d531bafab85fe0abcde10934ecdb2765d8f4d781f38d0c0afce7f",
+   "size": 528644,
+   "location": "code: read by coco/coco1_expert.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
    "trusted": true
   },
   "capri/dat/coco/population": {
@@ -71139,6 +72100,13 @@
    "location": "code: %datdir%\\coco\\roads1.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
    "trusted": true
   },
+  "capri/dat/coco/romania_coco": {
+   "file": "romania_coco.gms",
+   "sha256": "d0c7d67b44a2b5fe554b0d97d8275e4cb2a07641f625e1f12059fc516d8d1bdf",
+   "size": 34441,
+   "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
   "capri/dat/coco/salpest": {
    "file": "salpest.gdx",
    "sha256": "6363ddd6c232bdb6f1943cb65d8189d28dc55baafcb3bfcc6c150b6c734a753e",
@@ -71146,11 +72114,60 @@
    "location": "code: %datdir%\\coco\\salpest.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
    "trusted": true
   },
+  "capri/dat/coco/serbia_coco": {
+   "file": "serbia_coco.gms",
+   "sha256": "3184e27f8307c7ef632611122a5ae5d1a301dbc15ad29432fb11a15cb43851ae",
+   "size": 339426,
+   "location": "code: read by coco/coco1_candi_agri_prod_agri_pri.gms; coco/coco2_collect.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
   "capri/dat/coco/sl_monthly": {
    "file": "sl_monthly.gdx",
    "sha256": "203637669c99a9e4afdfeaf47d39a4004334121329311d27cb29479aae6d981c",
    "size": 595793,
    "location": "inferred: in the project lead's CAPRI star 3.0 dat/coco folder (upload of 9 December 2026); not named in COCO's code in hand",
+   "trusted": true
+  },
+  "capri/dat/coco/slovenia_slaughter": {
+   "file": "slovenia_slaughter.gms",
+   "sha256": "6d230ed05074ff8f5aa4d480b770b077333849a68ea2bd3bc68f672e949f0496",
+   "size": 3598,
+   "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/spain_expd": {
+   "file": "spain_expd.gms",
+   "sha256": "a78a58d5d6e9d966187e1634b7702f17b414162b7fddf6cd8396ebeacd6ba88e",
+   "size": 2584,
+   "location": "code: read by coco/coco2_collect.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/suga_comext": {
+   "file": "suga_comext.gms",
+   "sha256": "f7e31e8851302cf70f6d3e113c11e474e23a3272e3b2f3584939752d43778a43",
+   "size": 15542,
+   "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/turkey_coco": {
+   "file": "turkey_coco.gms",
+   "sha256": "444b64bea0591819032c20ee3ec194551d965f1609a3c1af301c455734b36fac",
+   "size": 211952,
+   "location": "code: read by coco/coco1_candi_agri_prod_agri_pri.gms; coco/coco2_collect.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/uvad_aux": {
+   "file": "uvad_aux.gms",
+   "sha256": "5209f2818df21667bdedf4ee9de261fc7dbe937f20a03678a7357477a7872351",
+   "size": 33118,
+   "location": "code: read by coco/coco2_collect.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/zmp_whep_case": {
+   "file": "zmp_whep_case.gms",
+   "sha256": "615efb086b86a5a2996a31d0ff5c0c67d1fca839e44886c46cbf7eae4443bfa8",
+   "size": 6464,
+   "location": "code: read by coco/coco1_finish_agri_prod.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
    "trusted": true
   },
   "capri/dat/coco/zpa1_march2010": {
@@ -71209,11 +72226,25 @@
    "location": "code: read by envind/prep_lulucf_carbon.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
    "trusted": true
   },
+  "capri/dat/envind/global_warming_potentials": {
+   "file": "global_warming_potentials.gms",
+   "sha256": "06c68a5e9f50a3027a5991280eab80b124a2b4666e4f547ceb0f04d864497334",
+   "size": 2044,
+   "location": "code: read by coco1.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
   "capri/dat/envind/landscape_nuts2": {
    "file": "landscape_nuts2.gdx",
    "sha256": "bd302587b2a435157f23c56bfaa01305680cc7b34afc794ed69026a17b4bdcf4",
    "size": 11479,
    "location": "code: %datdir%/envind/<file>.gdx",
+   "trusted": true
+  },
+  "capri/dat/envind/lulucf_emissions_original_source": {
+   "file": "lulucf_emissions_original_source.gms",
+   "sha256": "82df07da141eba4e27f409078cdbe5802c69bfc9aef0e7096295dd6684c21b2e",
+   "size": 52352,
+   "location": "code: read by envind/lulucf_carbon_decl.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
    "trusted": true
   },
   "capri/dat/envind/malta_luc_nir": {
@@ -71272,11 +72303,32 @@
    "location": "code: %datdir%/envind/<file>.gdx",
    "trusted": true
   },
+  "capri/dat/fao/hilda_land/hilda_data_LUC_CountryLevl": {
+   "file": "hilda_data_LUC_CountryLevl.xlsx",
+   "sha256": "6ad99f9ba0e1dde5c70ae371cbb75f10d5d4f073d45926195853dd368269efc4",
+   "size": 11049390,
+   "location": "code: read by coco/coco1_land_hilda.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/fao/hilda_land/hilda_data_LU_CountryLevl": {
+   "file": "hilda_data_LU_CountryLevl.xlsx",
+   "sha256": "dee7f382f9741e0c95ef2cc59dfb0aac6f8e998c94f9d248ab99450559693cca",
+   "size": 2553321,
+   "location": "code: read by coco/coco1_land_hilda.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
   "capri/dat/farmtype/FSS_2000_2007": {
    "file": "FSS_2000_2007.gdx",
    "sha256": "d68b66308151278469d85a702a714a7a4d0ff4f570294687b997a89bb2ba90d9",
    "size": 9989158,
    "location": "code: read by farmtype/frm_sets_java.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/feed/fedcof": {
+   "file": "fedcof.gms",
+   "sha256": "ebf330556b34093f075408384335da3dcde8578205e657551a6acb051957baf5",
+   "size": 15216,
+   "location": "code: read by coco/coco1_estimb.gms; coco/coco1_eurostat_fodd.gms; coco/coco2_feed.gms; fert/calc_npimport.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
    "trusted": true
   },
   "capri/dat/feed/porkreq": {
@@ -71293,6 +72345,13 @@
    "location": "code: read by dat/fert/ifa_dat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
    "trusted": true
   },
+  "capri/dat/fert/ifa_dat": {
+   "file": "ifa_dat.gms",
+   "sha256": "9843046ae5f9ec952e8dd55b0dd1e3c480edfa0cb90b5ecbb89d6475465c932f",
+   "size": 24670,
+   "location": "code: read by coco/coco1_eaa.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
   "capri/dat/global/GLOBIOM-EU_EUCLIMIT6_S2_50CV": {
    "file": "GLOBIOM-EU_EUCLIMIT6_S2_50CV.gdx",
    "sha256": "ea2fe95a1aefe9cf6568add9d4cc1fb6d5c72c021fd338565316311283ebe622",
@@ -71305,6 +72364,13 @@
    "sha256": "43243ab81d7d0b33a50082bc6ef8c63c51c760704c27f4fddc94e0d6631ae794",
    "size": 16862762,
    "location": "code: ..\\dat\\global\\%GLOfilename% (global/convert_globiom.gms)",
+   "trusted": true
+  },
+  "capri/dat/global/unstats": {
+   "file": "unstats.gms",
+   "sha256": "ec9ce817a4a0514a1773557124a9785601e86d331c1d37d7ba91aad7750329de",
+   "size": 495372,
+   "location": "code: read by biofuel/palm_oil.gms; coco/coco2_collect.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
    "trusted": true
   },
   "capri/dat/ifm_cap/PACT_201020_IFS": {
@@ -71349,6 +72415,13 @@
    "location": "inferred: CAPRI star 3.0's dat folder, dat/pesticides/Eurostat_pest.gdx in the project lead's zip of it (9 December 2026)",
    "trusted": true
   },
+  "capri/dat/policy/livestock_units": {
+   "file": "livestock_units.gms",
+   "sha256": "74b2bde4724ab6352fb7908537b100e4ff9e76eb291f4fb36044a3754579d134",
+   "size": 1936,
+   "location": "code: read by coco/coco2_feed.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
   "capri/dat/policy/rdNewMeasuresRegDist": {
    "file": "rdNewMeasuresRegDist.gdx",
    "sha256": "dc790517716e89aa43f8d882134d3b1564e6bbbffd2db9e745259bc526f89212",
@@ -71389,6 +72462,34 @@
    "sha256": "b82b7b583ce9f2a717f8e7c1f3295a8a9157ec5128804b2ae54b49f0e6194c3e",
    "size": 110195,
    "location": "code: %datdir%/scen/ghgtech/<file>.gdx (supply/ghg technology code)",
+   "trusted": true
+  },
+  "capri/dat/sugar/sqcbuyback": {
+   "file": "sqcbuyback.gms",
+   "sha256": "e13b87443d2c1c8eb0d5649e83ce04ca61e5e3806a0990940c2d9ed5a6091a85",
+   "size": 1241,
+   "location": "code: read by sugar/load_quotas.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/sugar/sqrenounce": {
+   "file": "sqrenounce.gms",
+   "sha256": "267ad864fe8b7c25c455d3bcb30b3b6b4cbce57c266f476623bf46cdb5bf4e24",
+   "size": 1961,
+   "location": "code: read by sugar/load_quotas.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/sugar/squotas": {
+   "file": "squotas.gms",
+   "sha256": "f61344e9f61833b2da740968ba08351e1a5e9827bfcd2fe9a588deeaf92bcaa5",
+   "size": 8256,
+   "location": "code: read by sugar/load_quotas.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/sugar/sqwithdraw": {
+   "file": "sqwithdraw.gms",
+   "sha256": "296b8fcbcecb457d4b5a71ed48d856125a9e71ac2c899c3c90743c43b88d6bf8",
+   "size": 684,
+   "location": "code: read by sugar/load_quotas.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
    "trusted": true
   },
   "capri/dat/water/dataFSS_1990_2013": {
