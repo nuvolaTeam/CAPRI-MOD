@@ -583,7 +583,7 @@ def main():
                                         if getattr(v, "supp_member_shares", None) else None),
                               "genet_z": {f"{a_}|{o_}": float(z_) for (a_, o_), z_ in
                                           (getattr(v, "genetics_shift", None) or {}).items()},
-                              # CAPRI's cattle activities' herds x_m (1000 stalls), baseline and scenario
+                              # CAPRI's cattle activities' levels x_m (CAPRI's LEVL), baseline and scenario
                               # (supply.cattle_member_terms; DEP-9)
                               "members": {f"{a_}|{m_}": float(x_) for (a_, m_), x_ in
                                           (getattr(v, "member_levels", None) or {}).items()},

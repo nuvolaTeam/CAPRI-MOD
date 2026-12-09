@@ -482,6 +482,13 @@ class RegionLoopBlock:
                                         if getattr(model.ev, "last_duals", None) is not None else None)
                 result.member_feed_t = (dict(getattr(model.res, "last_feed_t_members", None) or {}) or None
                                         if getattr(model.ev, "last_duals", None) is not None else None)
+                # CAPRI's herd in stall places beside the levels, HERD = LEVL x DAYS / 365 with CAPRI's days of the data
+                # set's year (a report; capri_mod/supply/herd.py): per model animal and per cattle member
+                from capri_mod.supply.herd import animal_days, herd_report
+                from capri_mod.data.inputs import market_year as _mkt_year
+                result.herd, result.member_herd = herd_report(
+                    region, result.activities, result.member_levels,
+                    animal_days(_mkt_year(self.data), getattr(self, "inputs", None)).get(region, {}))
                 result.feed_lin = (dict(getattr(model.res, "last_feed_lin", None) or {})
                                    if getattr(model.ev, "last_duals", None) is not None else None)
                 # fertiliser technologies inside: each crop's reported intensity includes its

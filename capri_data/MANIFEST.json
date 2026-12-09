@@ -3712,6 +3712,21 @@
    },
    "catalogue_note": "Sweden's RD expert data, the measures' money by NUTS 2 region and year (rd_spend_2007_2013_se.gdx). (not re-checked)"
   },
+  "capri_data/2017/supply/animal_days_2017.csv": {
+   "description": "CAPRI's days of its animal activities (MAACT) per regional unit at the base year, DATA(region, MAACT, \"DAYS\", BAS) of sim_ini_21730 (capri_data/sources/raw/capri/results/simini/sim_ini_21730/animal_days.parquet; CAPREG's 2017 days), for the results' herd in stall places HERD = LEVL x DAYS / 365 (capreg.gms l. 1925; capri_mod/supply/herd.py, a report) (tools/build/build_animal_days.py --year 2017)",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "supply",
+   "status": "live",
+   "rows": 4460,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_animal_days:year_2017"
+   },
+   "catalogue_note": "tools/build/build_animal_days.py --year 2017: CAPRI's days of its animal activities at the base year (sim_ini_21730's DATA at \"BAS\", CAPREG's), for the results' herd LEVL x DAYS / 365; KNOWN_ISSUES K271 (not re-checked)"
+  },
   "capri_data/2017/supply/animal_numbers.csv": {
    "description": "herd sizes 2017: CAPRI's HERD item summed over the CAPRI activities each model animal holds (build_capri_base.py HERD_MAP; BULF = CAPRI's BULL + BULH, its aggregate BULF, HEIF = HEIL + HEIH + HEIR, the model's HFRS, since 18 November 2026, KNOWN_ISSUES K180; COWS = DCOW + SCOW; PIGS = CAPRI's SOWS herd, PIGF = the PIGS census less the sows; OANI = CAPRI's LEVL of the other animals, an index, the unit of their per-unit data, since 26 November 2026, KNOWN_ISSUES K207); the loader renames HEIF, HENS, POUL (loaders.HERD_ALIASES)",
    "kind": "base",
@@ -6575,6 +6590,22 @@
     "builder": "build_cap_ceilings_2030:"
    },
    "catalogue_note": "tools/build/build_cap_ceilings_2030.py; Pillar II budget changes (PolicyScenario.lfa_/ae_/n2k_budget_change) and the payments report's split by scheme (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/supply/animal_days_2030.csv": {
+   "description": "CAPRI's days of its animal activities (MAACT) per regional unit at the 2030 simulation start, DATA(region, MAACT, \"DAYS\", Y) of sim_ini_21730 (capri_data/sources/raw/capri/results/simini/sim_ini_21730/animal_days.parquet; the days of CAPRI's 2030 reference solution, which CAPMOD holds fixed in a simulation, reports/sol_simy.gms l. 162-163), for the results' herd in stall places HERD = LEVL x DAYS / 365 (capreg.gms l. 1925; capri_mod/supply/herd.py, a report) (tools/build/build_animal_days.py --year 2030)",
+   "kind": "coefficients",
+   "vintage": "2030 reference",
+   "domain": "supply",
+   "status": "live",
+   "vintage_exception": "CAPRI's simulation start sim_ini_21730: the days of its animal activities at 2030 (DATA at \"Y\"), which CAPMOD holds in a simulation",
+   "rows": 4453,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_animal_days:year_2030"
+   },
+   "catalogue_note": "tools/build/build_animal_days.py --year 2030: CAPRI's days of its animal activities at the 2030 simulation start (sim_ini_21730's DATA at \"Y\"), for the results' herd LEVL x DAYS / 365; KNOWN_ISSUES K271 (not re-checked)"
   },
   "capri_data/baselines/capri_greendeal_ref/1730/supply/capri_supply_elas_market_2030.csv": {
    "description": "Every record of CAPRI's p_elasSupp(region, prod, wrt, 'CAL') of its 2030 calibration, elas_2_1730defaulta (the raw set's capri/results/arm/elas_2_1730defaulta/p_elasSupp.parquet): the supply elasticity of prod with respect to the price of wrt, per market region, 74393 rows; read in a 2030 run (tools/build/build_capri_supply_elas_market.py --year 2030; KNOWN_ISSUES K255).",
@@ -9484,7 +9515,7 @@
   "capri_data/codes/results_items.csv": {
    "description": "The items of the long results table (capri_mod/io_results.py) and their CAPRI codes in DATAOUT's cols and rows (\"*\": the model's own coordinate translated, \"act\": the activity's code in rows, \"=\": the row is CAPRI's code itself; applies_to: the activities or products the mapping holds for, empty for all; empty codes: no CAPRI item or not determined)",
    "kind": "structure",
-   "rows": 321,
+   "rows": 323,
    "columns": 8,
    "read_by_model": [
     "capri_mod/io_results.py"
@@ -15488,7 +15519,7 @@
    "catalogue_note": "extract of CAPRI's raw file written and read back by tools/build/build_sugar_processing.py, kept so its input can be rebuilt without the raw file (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },
   "capri_data/sources/raw/capri/results/simini/sim_ini_21730/animal_days.parquet": {
-   "description": "CAPRI's production days of its animal activities at the base year and at the 2030 simulation start, sim_ini_21730's DATA(region, MAACT, \"DAYS\", BAS | Y) (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/DATA), CAPRI's regions of the model's countries; written by tools/build/build_animal_days.py, read by the trajectory builders with --herd-days (the herd LEVL x DAYS / 365; KNOWN_ISSUES K271)",
+   "description": "CAPRI's production days of its animal activities at the base year and at the 2030 simulation start, sim_ini_21730's DATA(region, MAACT, \"DAYS\", BAS | Y) (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/DATA), CAPRI's regions of the model's countries; written by tools/build/build_animal_days.py (--download), which writes from it the model's inputs of the years, supply/animal_days_2017.csv (BAS) and animal_days_2030.csv (Y), for the results' herd LEVL x DAYS / 365 (capri_mod/supply/herd.py; KNOWN_ISSUES K271)",
    "kind": "reference",
    "vintage": "2017 and 2030",
    "domain": "projection",

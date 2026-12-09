@@ -172,7 +172,7 @@ def test_every_capri_code_of_the_items_is_capris():
     assert ((it.item_dim == "cols") == it.block.isin(IO.ITEM_IN_COLS)).all()
     for r in it[it.capri_cols != ""].itertuples():
         assert r.capri_rows != "" and r.capri_source, (r.block, r.item)
-        assert r.capri_cols == "*" or r.capri_cols in sets["cols"], (r.block, r.item, r.capri_cols)
+        assert r.capri_cols in ("*", "=") or r.capri_cols in sets["cols"], (r.block, r.item, r.capri_cols)
         assert r.capri_rows in ("*", "act", "=") or r.capri_rows in sets["rows"], (r.block, r.item, r.capri_rows)
 
 

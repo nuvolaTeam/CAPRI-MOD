@@ -9,11 +9,12 @@ The data sourcing registry's log of checks, fixes and decisions (201 entries, mo
 [KNOWN_ISSUES_REGISTRY_LOG.md](dev/KNOWN_ISSUES_REGISTRY_LOG.md), verbatim, with the triage of its open entries against
 the code: they became K92-K96, joined K73, K80, K91, or were closed or historical.
 
-## Open (23)
+## Open (24)
 
 | # | Issue | Status |
 |---|---|---|
-| [K271](#k271) | CAPRI's BULF and HEIF rows are herds in stock, not the sums of their split activities' levels (Spain's ES42 bulls 27.4 against BULL + BULH 138.3; their HERD is the members' sum, their LEVL ~0.77 and ~0.91 x HERD); the model's animals are CAPRI's stall places (K180), while the trajectories' factors were levels (the heifers' a herd-type row plus a level): level and herd growth differ by more than 1% in 50-84% of the regions for every animal whose days change | the herd factor (sum LEVL x DAYS, CAPRI's days of the simulation start) built behind the trajectory builders' --herd-days (8 December 2026, the project lead's "ok proceed"); the default after the 2030 tables that divide by the herd's growth are rebuilt on CAPRI's material outside the repository (ration factors per head, young animals, manure members, options' member tables); the CAPREG step that makes the rows herd-type not found |
+| [K273](#k273) | The cattle members' money values at the 2030 baseline against CAPRI's 2030 data per activity, in 2017 money: the output value TOOU +0.0% to +2.6% and the input value TOIN +0.0% to +5.3% (the same for every member of an animal; the dairy cows' TOIN highest), the premiums PRME exact but three cells (DE110000's heifers -0.47%, FR240000's calves +0.69%, IR010000's heifers -0.05%); the quantities (LEVL, MANN, MANP, MANK, COMI, BEEF) and the young animals' value YANI equal CAPRI's | measured on the switch's six-unit S1b run (9 December 2026); not traced yet: a price level per animal in the outputs' and the feed's valuation, not the members' split |
+| [K271](#k271) | CAPRI's BULF and HEIF rows are herds in stock, not the sums of their split activities' levels (Spain's ES42 bulls 27.4 against BULL + BULH 138.3; their HERD is the members' sum, their LEVL ~0.77 and ~0.91 x HERD); the model's animals are CAPRI's stall places (K180), while the trajectories' factors were levels (the heifers' a herd-type row plus a level): level and herd growth differ by more than 1% in 50-84% of the regions for every animal whose days change | superseded by the switch to CAPRI's activity levels (9 December 2026, test/levels-s1b to test/levels-s3): the model's animals are CAPRI's activity levels, the members summed; the trajectories' factors CAPRI's level growth per activity; the herd LEVL x DAYS / 365 a report (results items herd, member_herd; capri_mod/supply/herd.py), CAPREG's 2017 HERD to 1e-8; the rows BULF and HEIF enter nowhere. Resolved with the switch's merge after its cloud check; the CAPREG step that makes the rows herd-type not found (no effect on the model) |
 | [K268](#k268) | The purchased feed bulk FENE's 2030 price in the rations of Norway, Turkey and the United Kingdom at CAPRI's reported UVAG, where CAPRI's supply models hold its expected unit value UvagE (= the supply balance's dual): the United Kingdom 364.73 against 144.39 EUR per t, Norway 191.48 against 146.71, Turkey 204.31 against 173.06 (register DEP-14's area); every other bulk and member state the same in both | fixed on fixes-dec8 (8 December 2026): the rations at UvagE (capri_feed_bulk_prices_2030.csv); the full run in the next cloud job |
 | [K267](#k267) | The supply models' young animals at CAPRI's reported 2030 unit value (UVAG, its accounts' EAAG / GROF), where CAPRI's supply models value them at its producer price PPRI (the supply balance's dual; Austria's young cows 1418 against 1206 EUR per head, Portugal's 2204 against 2703): the market's young-animal price changes reached them by x % of the wrong value (Austria x 0.85, Portugal x 1.23); the lambs without a 2030 factor (their base year's value) | fixed on fixes-dec8 (8 December 2026): the supply at PPRI, the accounts at UVAG (capri_young_animal_prices_2030.csv); PT, AT, MT: all 77 own-price pairs within 1% (in CAPRI's form); the six-unit Green Deal pair measured locally, the full-EU run in the next cloud job |
 | [K266](#k266) | Supply point elasticities outside the agreed 1% of CAPRI's after K265 (Portugal, Austria, Malta): the crops' gaps came from the experiment's form (DEP-65), the young animals' from their value in the supply models (K267) | explained (8 December 2026): with K267 and in CAPRI's form all 77 own-price pairs of PT, AT, MT within 1%; the 35 member states in the next cloud job |
@@ -8444,6 +8445,21 @@ DATA(MSACT,"UVAG",OM_OBJE,"Y")).
   -0.0219 / -0.0217, before -0.0116). The six member states' own-price pairs 97.2% within 1% (141 of 145; before 93.1%, 135); the
   four left are NL's crops (OCER 0.79, BARL 0.95, POTA 1.03, MAIZ 1.06), another cause.
 
+<a id="k273"></a>
+### K273: the cattle members' money values against CAPRI's at the 2030 baseline (found 9 December 2026)
+
+Measured on the switch's six-unit S1b run (PT180000, AT330000, DE110000, FR240000, IR010000, DK000000; the members'
+report, capri_mod/income/members_report.py, against CAPRI's 2030 reference res_2_1730greendeal_refdefaulta dataOut,
+dimension "", 2030; KB plans/projection/k271/SWITCH_TO_ACTIVITY_LEVELS_PLAN_2026-12-08.md section 8): every cattle
+member's level and its manure N, P and K equal CAPRI's (ratio 1.000000, 66 cells each), its milk and beef too (kg
+against t, 0.001 exactly); in 2017 money (CAPRI's 2030 values over p_inflationFactor 1.2772) the young animals' value
+YANI equal, the premiums PRME equal but in DE110000's heifers (-0.47%), FR240000's calves (+0.69%) and IR010000's
+heifers (-0.05%); the output value TOOU +0.0% to +2.6% and the input value TOIN +0.0% to +5.3%, the same for every
+member of an animal (AT330000's heifers +2.55% for HEIL, HEIH and HEIR alike; the dairy cows' TOIN the highest). So the
+members' split reproduces CAPRI's per-member quantities, and the gaps are the accounts' valuation, a price level per
+animal (the outputs' unit values, the feed's), not the switch. To trace: the unit values the members' report uses for
+the outputs and the feed against CAPRI's UVAG of the region at 2030.
+
 <a id="k271"></a>
 ### K271: CAPRI's aggregate rows BULF, HEIF, CACR against their split activities (found 8 December 2026)
 
@@ -8514,6 +8530,20 @@ member tables (build_supplement_effects.py, build_genetics_effects.py, build_low
 build_supplement_fat.py); they read CAPRI's material kept outside the repository (capri_sources: the reference exports,
 sim_ini's converted reference, CAPREG's base), not in the cloud session's reach. Then the pipeline's tasks take
 --herd-days and the six-unit Green Deal pair and the 35 member states' elasticities measure it.
+
+Superseded (9 December 2026, the switch to CAPRI's activity levels, KB plans/projection/k271/
+SWITCH_TO_ACTIVITY_LEVELS_PLAN_2026-12-08.md, approved 8 December 2026, 23:42: "ok and proceed with the switch"): the
+model's animals move from the stall places decided above at 22:08 to CAPRI's activity levels. Since S1b the animals are CAPRI's LEVL summed over their CAPRI activities (codes/model_activities.csv, as CAPTRD
+has them), the trajectories' factors CAPRI's level growth per activity, the cattle members CAPRI's own activities in the
+members form; the herd-type rows BULF and HEIF, the level ratio and the herd factor (--herd-days, captrd_import.DATA_HERD,
+removed as an orphan) enter nowhere. The herd in stall places is a report beside the levels (S3): CAPRI's
+HERD = LEVL x DAYS / 365 (capreg.gms l. 1925) with CAPRI's days of the data set's year (supply/animal_days_<year>.csv,
+tools/build/build_animal_days.py --year; CAPMOD holds the days fixed in a simulation, reports/sol_simy.gms l. 162-163),
+per model animal (item herd) and per cattle member (member_herd), capri_mod/supply/herd.py; at CAPREG's 2017 levels it
+gives CAPREG's HERD for every regional unit's activity and model animal to 1e-8 (capri_mod/tests/test_herd_report.py).
+The issue moves to the resolved list with the switch's merge, after its cloud check (the full suite and the Green Deal
+checkpoint). Still not found: the CAPREG step that makes the 2017 rows herd-type (no effect on the model since the
+switch).
 
 <a id="k270"></a>
 ### K270: the trend trajectory's per-activity medians and base (found and fixed 8 December 2026)

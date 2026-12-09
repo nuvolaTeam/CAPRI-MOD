@@ -456,6 +456,24 @@ def _eu_sum(sup: dict, field: str) -> dict:
     return o
 
 
+def _eu_herd(sup: dict) -> dict:
+    """The EU's herd per model animal (SupplyResult.herd, capri_mod/supply/herd.py) summed over its regions, as
+    CAPRI's aggregates of herds (reports/aggreg_res_data.gms l. 135-136); an animal left out where an EU region with a
+    level of it has no herd reported (no partial sum)."""
+    import numpy as _np
+    from capri_mod.data.definitions import is_eu as _is_eu
+    eu = [v for reg, v in sup.items() if _is_eu(str(reg))]
+    o: dict = {}
+    for v in eu:
+        for a, x in (getattr(v, "herd", None) or {}).items():
+            if x is not None and _np.isfinite(x):
+                o[a] = o.get(a, 0.0) + float(x)
+    short = {a for v in eu for a in o
+             if a not in (getattr(v, "herd", None) or {}) and getattr(v, "activities", None) is not None
+             and float(v.activities.get(a, 0.0) or 0.0) != 0.0}
+    return {a: x for a, x in o.items() if a not in short}
+
+
 def to_long(results: dict, point: str) -> pd.DataFrame:
     """One run point's results (ProjectionResult.baseline[year] or .scenario[year]) as long rows in the model's codes
     (LONG_COLUMNS; CAPRI's codes are added by with_capri_codes). ``point`` is "base" or "scen"."""
@@ -488,6 +506,8 @@ def to_long(results: dict, point: str) -> pd.DataFrame:
             add((point, "supply", EU, "", str(k), f, val))
     for k, val in _eu_grof(sup).items():
         add((point, "supply", EU, "", str(k), "grof", val))
+    for k, val in _eu_herd(sup).items():
+        add((point, "supply", EU, "", str(k), "herd", val))
     mkt = results.get("market")
     known.add("market")
     if mkt is not None:
@@ -644,8 +664,8 @@ def _item_of(df: pd.DataFrame) -> pd.Series:
 def with_capri_codes(long: pd.DataFrame) -> pd.DataFrame:
     """The long rows with CAPRI's codes and the unit (results_items.csv): an item's CAPRI cols and rows codes as given
     there, "*" taking the model's own coordinate in CAPRI's code (an activity: model_activities.csv capri_codes, when
-    one code; a product: model_commodities.csv), "act" the activity's code in rows (a crop's product), "=" the row's own
-    code (the rows are CAPRI's codes already: the premium outlays' products), applies_to
+    one code; a product: model_commodities.csv), "act" the activity's code in rows (a crop's product), "=" the row's or
+    the column's own code (CAPRI's codes already: the premium outlays' products, the cattle members' herds), applies_to
     restricting the mapping to the listed activities or products; the market region and the exporter from model_trade_regions.csv;
     regional units keep their code (they are CAPRI's). CAPRI's columns stay empty where a coordinate has no CAPRI code
     (an item CAPRI does not have or not determined, the model's ROW, an aggregated activity). An item not declared in
@@ -668,6 +688,7 @@ def with_capri_codes(long: pd.DataFrame) -> pd.DataFrame:
     out["unit"] = [decl[k][2] for k in key]
     act_c = long["cols"].map(lambda a: act.get(a, ""))
     cols = dc.where(dc != "*", act_c)
+    cols = cols.where(dc != "=", long["cols"])           # "=": the column is CAPRI's code (a cattle member's herd)
     rows = dr.where(dr != "*", long["rows"].map(lambda c: D.COMMODITY_CAPRI_CODE.get(c, "")))
     rows = rows.where(dr != "act", act_c)                # "act": the activity's own CAPRI code (its product)
     rows = rows.where(dr != "=", long["rows"])            # "=": the row is CAPRI's code

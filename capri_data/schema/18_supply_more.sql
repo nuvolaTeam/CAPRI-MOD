@@ -1462,3 +1462,25 @@ CREATE TABLE sup_onfarm_share_2017 (
 COMMENT ON TABLE sup_onfarm_share_2017 IS 'CAPRI''s on-farm share of each output per member state, p_onFarmShare (supply/pmp.gms l. 41-49, supply/def_start_value_and_data.gms l. 27-35): (SEDF + SEDM + LOSF) / GROF of sim_ini_21730''s DATA at "BAS" (the base year''s PMP calibration, supply/pmp.gms l. 33), for CAPRI''s outputs with a production but straw (its region''s rule: straw_balance). Above 1 where seed and losses exceed the production (CAPRI''s NEG_OUTPUT, whose crops its simulation fixes, supply/prep_sim.gms l. 338-349). The supply sells the rest (SUPBAL_ x (1 - p_onFarmShare), LINEAR_ at UVAG; capri_mod/supply/regional_supply/net_revenues.py, KNOWN_ISSUES K265); a fodder crop''s output is valued at UVAG(FODDO) = PSHW x (1 - p_onFarmShare) (reports/sol_simy.gms l. 753; capri_mod/income/income_module.py crop_fodder_output; K213). (tools/build/build_onfarm_share.py)';
 INSERT INTO value_units VALUES
   ('sup_onfarm_share_2017', 'onfarm_share', 'U_ratio', 'builder', 'share of the production (SEDF + SEDM + LOSF over GROF, both in 1000 t; the builder)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/supply/animal_days_2030.csv
+CREATE TABLE sup_animal_days_2030 (
+    region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    days DOUBLE NOT NULL CHECK (days > 0),
+    PRIMARY KEY (region, activity)
+);
+COMMENT ON TABLE sup_animal_days_2030 IS 'CAPRI''s days of its animal activities (MAACT) per regional unit at the 2030 simulation start, DATA(region, MAACT, "DAYS", Y) of sim_ini_21730 (capri_data/sources/raw/capri/results/simini/sim_ini_21730/animal_days.parquet; the days of CAPRI''s 2030 reference solution, which CAPMOD holds fixed in a simulation, reports/sol_simy.gms l. 162-163), for the results'' herd in stall places HERD = LEVL x DAYS / 365 (capreg.gms l. 1925; capri_mod/supply/herd.py, a report) (tools/build/build_animal_days.py --year 2030)';
+INSERT INTO value_units VALUES
+  ('sup_animal_days_2030', 'days', NULL, 'open', 'days per year an animal of the activity stands (CAPRI''s DAYS)');
+
+-- file: capri_data/2017/supply/animal_days_2017.csv
+CREATE TABLE sup_animal_days_2017 (
+    region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    days DOUBLE NOT NULL CHECK (days > 0),
+    PRIMARY KEY (region, activity)
+);
+COMMENT ON TABLE sup_animal_days_2017 IS 'CAPRI''s days of its animal activities (MAACT) per regional unit at the base year, DATA(region, MAACT, "DAYS", BAS) of sim_ini_21730 (capri_data/sources/raw/capri/results/simini/sim_ini_21730/animal_days.parquet; CAPREG''s 2017 days), for the results'' herd in stall places HERD = LEVL x DAYS / 365 (capreg.gms l. 1925; capri_mod/supply/herd.py, a report) (tools/build/build_animal_days.py --year 2017)';
+INSERT INTO value_units VALUES
+  ('sup_animal_days_2017', 'days', NULL, 'open', 'days per year an animal of the activity stands (CAPRI''s DAYS)');

@@ -38,7 +38,7 @@ class MemberEmissionsBlock:
     """EnvironmentalModule's emissions per CAPRI activity."""
 
     def _activity_heads(self, region, supply_result, acts) -> dict:
-        """{animal: {CAPRI activity: 1000 heads}}: the cattle members' herds at the solution (SupplyResult.member_levels),
+        """{animal: {CAPRI activity: level}}: the cattle members' activity levels at the solution (SupplyResult.member_levels),
         else the animal's one CAPRI activity (its ammonia sub-activity, ammonia_tech_model.csv) or the animal itself."""
         tm = (getattr(self.par, "amm_tm", None) or {}).get(region, {})
         mem = getattr(supply_result, "member_levels", None) or {}

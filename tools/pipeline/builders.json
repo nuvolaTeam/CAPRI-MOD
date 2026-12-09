@@ -14883,6 +14883,106 @@
     "capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_ration_2030.csv",
     "capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_ration_members_2030.csv"
    ]
+  },
+  {
+   "task": "build_animal_days:year_2017",
+   "builder": "build_animal_days",
+   "args": [
+    "--year",
+    "2017"
+   ],
+   "inputs": [
+    "capri_data/codes/capri/CACT_TO_NGRP.csv",
+    "capri_data/codes/capri/CFACTOR_ARAB.csv",
+    "capri_data/codes/capri/FEED_TRD.csv",
+    "capri_data/codes/capri/PACT_TO_Y.csv",
+    "capri_data/codes/capri/PERM_NGRP.csv",
+    "capri_data/codes/capri/RM.csv",
+    "capri_data/codes/capri/RMTP.csv",
+    "capri_data/codes/capri_member_state_codes.csv",
+    "capri_data/codes/eu_market_blocks.csv",
+    "capri_data/codes/model_activities.csv",
+    "capri_data/codes/model_activity_classes.csv",
+    "capri_data/codes/model_cattle_splits.csv",
+    "capri_data/codes/model_commodities.csv",
+    "capri_data/codes/model_land_types.csv",
+    "capri_data/codes/model_price_follows.csv",
+    "capri_data/codes/model_trade_regions.csv",
+    "capri_data/codes/regional_units.csv",
+    "capri_data/codes/rms_to_rm.csv",
+    "capri_data/sources/raw/capri/results/simini/sim_ini_21730/animal_days.parquet",
+    "capri_mod/settings/defaults.toml"
+   ],
+   "code": [
+    "capri_mod/__init__.py",
+    "capri_mod/csvio.py",
+    "capri_mod/data/__init__.py",
+    "capri_mod/data/definitions.py",
+    "capri_mod/data/inputs.py",
+    "capri_mod/data/land_market_io.py",
+    "capri_mod/data/loaders.py",
+    "capri_mod/data/nested_tables.py",
+    "capri_mod/settings/__init__.py",
+    "capri_mod/tableio.py",
+    "tools/build/build_animal_days.py",
+    "tools/lib/_model_regions.py",
+    "tools/lib/_sources_io.py",
+    "tools/lib/_year_io.py"
+   ],
+   "external": [],
+   "outputs": [
+    "capri_data/2017/supply/animal_days_2017.csv"
+   ]
+  },
+  {
+   "task": "build_animal_days:year_2030",
+   "builder": "build_animal_days",
+   "args": [
+    "--year",
+    "2030"
+   ],
+   "inputs": [
+    "capri_data/codes/capri/CACT_TO_NGRP.csv",
+    "capri_data/codes/capri/CFACTOR_ARAB.csv",
+    "capri_data/codes/capri/FEED_TRD.csv",
+    "capri_data/codes/capri/PACT_TO_Y.csv",
+    "capri_data/codes/capri/PERM_NGRP.csv",
+    "capri_data/codes/capri/RM.csv",
+    "capri_data/codes/capri/RMTP.csv",
+    "capri_data/codes/capri_member_state_codes.csv",
+    "capri_data/codes/eu_market_blocks.csv",
+    "capri_data/codes/model_activities.csv",
+    "capri_data/codes/model_activity_classes.csv",
+    "capri_data/codes/model_cattle_splits.csv",
+    "capri_data/codes/model_commodities.csv",
+    "capri_data/codes/model_land_types.csv",
+    "capri_data/codes/model_price_follows.csv",
+    "capri_data/codes/model_trade_regions.csv",
+    "capri_data/codes/regional_units.csv",
+    "capri_data/codes/rms_to_rm.csv",
+    "capri_data/sources/raw/capri/results/simini/sim_ini_21730/animal_days.parquet",
+    "capri_mod/settings/defaults.toml"
+   ],
+   "code": [
+    "capri_mod/__init__.py",
+    "capri_mod/csvio.py",
+    "capri_mod/data/__init__.py",
+    "capri_mod/data/definitions.py",
+    "capri_mod/data/inputs.py",
+    "capri_mod/data/land_market_io.py",
+    "capri_mod/data/loaders.py",
+    "capri_mod/data/nested_tables.py",
+    "capri_mod/settings/__init__.py",
+    "capri_mod/tableio.py",
+    "tools/build/build_animal_days.py",
+    "tools/lib/_model_regions.py",
+    "tools/lib/_sources_io.py",
+    "tools/lib/_year_io.py"
+   ],
+   "external": [],
+   "outputs": [
+    "capri_data/baselines/capri_greendeal_ref/1730/supply/animal_days_2030.csv"
+   ]
   }
  ]
 }

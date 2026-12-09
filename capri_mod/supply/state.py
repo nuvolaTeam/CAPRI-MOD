@@ -217,7 +217,7 @@ class RegionalResults(_Slots):
         "gwp_rows",           # CAPRI's GWP rows at the solution, kt CO2-eq (supply.ghg_tax_form "capri_rows")
         "last_feed_t",        # the feed used, tonnes
         "last_feed_t_members",  # the cattle members' feed {(animal, member, feed): t} (supply.cattle_member_terms)
-        "last_member_levels", # the cattle members' herds x_m {(animal, member): 1000 stalls} (idem)
+        "last_member_levels", # the cattle members' activity levels x_m {(animal, member): CAPRI's LEVL} (idem)
         "nr_solve",           # the net revenues per unit as the solve's objective took them (before the solve's restore
                               # of net_revenues; the income reports read them: capri_mod/income)
         "last_feed_lin",      # the feed value per head the herd's linear term left out (EUR/head; DEP-13 step 3)

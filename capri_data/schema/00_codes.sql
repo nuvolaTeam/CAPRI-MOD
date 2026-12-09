@@ -963,5 +963,5 @@ COMMENT ON TABLE results_items IS 'The items of the long results table (capri_mo
 SELECT block, item, capri_cols, capri_rows FROM results_items
 WHERE (capri_cols = '') <> (capri_rows = '')
    OR (capri_cols <> '' AND (capri_source IS NULL OR capri_source = ''))
-   OR (capri_cols NOT IN ('', '*') AND capri_cols NOT IN (SELECT code FROM capri_cols))
+   OR (capri_cols NOT IN ('', '*', '=') AND capri_cols NOT IN (SELECT code FROM capri_cols))
    OR (capri_rows NOT IN ('', '*', 'act', '=') AND capri_rows NOT IN (SELECT code FROM capri_rows));

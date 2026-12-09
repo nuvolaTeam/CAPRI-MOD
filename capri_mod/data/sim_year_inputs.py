@@ -105,7 +105,7 @@ SIM_YEAR_INPUTS = (
     "policy/cap_ceilings_{SIMY}.csv", "policy/cap14_entitlement_dual_{SIMY}.csv", "policy/premium_output_shares_{SIMY}.csv",
     "policy/premium_scheme_shares_{SIMY}.csv",
     # supply
-    "supply/capri_supply_elas_market_{SIMY}.csv", "supply/crop_inputs_{SIMY}.csv", "supply/input_coefs_{SIMY}.csv", "supply/land_market_{SIMY}.csv",
+    "supply/animal_days_{SIMY}.csv", "supply/capri_supply_elas_market_{SIMY}.csv", "supply/crop_inputs_{SIMY}.csv", "supply/input_coefs_{SIMY}.csv", "supply/land_market_{SIMY}.csv",
     "supply/land_market_{SIMY}_regions.csv", "supply/land_rents_{SIMY}.csv", "supply/livestock_input_cost_{SIMY}.csv",
     "supply/livestock_output_by_product_coef_{SIMY}.csv", "supply/ms_farm_balance_{SIMY}.csv",
     "supply/necr_{SIMY}.csv", "supply/onfarm_share_{SIMY}.csv", "supply/pesticide_margins_{SIMY}.csv",
@@ -154,6 +154,8 @@ BASE_RUN_INPUTS = (
     # the base year's, the 1717 copy)
     "market/supply_elas_eu_{SIMY}.csv", "market/supply_elas_region_{SIMY}.csv",
     "supply/capri_supply_elas_market_{SIMY}.csv",
+    # CAPRI's days of the year's animal activities, for the results' herd (capri_mod/supply/herd.py)
+    "supply/animal_days_{SIMY}.csv",
     # the GL food demand of the year's elasticity file on the year's point (K253; the base year's: the ex-post point,
     # Data_CAL "BAS", its commitments re-fitted at the run's start as CAPRI's ex-post simulation does)
     "market/gl_demand_b_{SIMY}.csv", "market/gl_demand_goods_{SIMY}.csv", "market/gl_demand_regions_{SIMY}.csv",

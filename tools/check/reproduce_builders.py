@@ -199,6 +199,10 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_feed_slope_members_2030", [], []),
     ("build_cattle_member_pmp_2030", [], []),
     ("build_feed_req_duals_2030", [], []),
+    # CAPRI's days of the animal activities per year from the kept extract (the raw set's sim_ini_21730; its --download
+    # step needs the raw set's token), the model's input for the results' herd (the switch's S3, 9 December 2026)
+    ("build_animal_days", ["--year", "2030"], []),
+    ("build_animal_days", ["--year", "2017"], []),
     ("build_price_trajectory_2030", [], [D17]),
     ("build_dairy_intensity", [], [D17]),
     ("build_cattle_intensity", [], [D17]),

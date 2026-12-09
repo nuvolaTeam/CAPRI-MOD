@@ -128,26 +128,6 @@ def model_animal_members() -> Dict[str, tuple]:
     return {c: tuple(str(x).split(";")) for c, k, x in zip(m.code, m.kind, m.capri_codes) if k == "animal" and c != "OANI"}
 
 
-def DATA_HERD(v: Dict[tuple, float], days: Dict[tuple, float], reg: str, acts: Iterable[str], yr: str):
-    r"""A model animal's herd in CAPRI's stall places (the sum over its CAPRI activities), None where an activity with a
-    level has no days. v {(region, activity, "LEVL", year): level}, days {(region, activity, year): days}.
-
-    CAPRI's GAMS (capreg.gms, after the requirements; CAPREG's 2017 results hold it to 1e-8):
-
-        DATA(RS,MAACT,"HERD","Y") = DATA(RS,MAACT,"LEVL","Y") * DATA(RS,MAACT,"DAYS","Y") / 365;
-    """
-    h = 0.0
-    for a in acts:
-        lv = v.get((reg, a, "LEVL", yr))
-        if not lv:
-            continue
-        d = days.get((reg, a, yr))
-        if d is None:
-            return None
-        h += lv * d / 365.0
-    return h
-
-
 def trajectory_factors(v: Dict[tuple, float], base: str, target: str,
                        fallback_units: Optional[Iterable[str]] = None) -> tuple:
     """CAPRI's results of two years as the trajectory's factors: (growth, regional).

@@ -2422,7 +2422,7 @@ CREATE TABLE src_animal_days (
     value DOUBLE NOT NULL CHECK (value > 0),
     PRIMARY KEY (region, activity, year)
 );
-COMMENT ON TABLE src_animal_days IS 'CAPRI''s production days of its animal activities at the base year and at the 2030 simulation start, sim_ini_21730''s DATA(region, MAACT, "DAYS", BAS | Y) (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/DATA), CAPRI''s regions of the model''s countries; written by tools/build/build_animal_days.py, read by the trajectory builders with --herd-days (the herd LEVL x DAYS / 365; KNOWN_ISSUES K271)';
+COMMENT ON TABLE src_animal_days IS 'CAPRI''s production days of its animal activities at the base year and at the 2030 simulation start, sim_ini_21730''s DATA(region, MAACT, "DAYS", BAS | Y) (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/DATA), CAPRI''s regions of the model''s countries; written by tools/build/build_animal_days.py (--download), which writes from it the model''s inputs of the years, supply/animal_days_2017.csv (BAS) and animal_days_2030.csv (Y), for the results'' herd LEVL x DAYS / 365 (capri_mod/supply/herd.py; KNOWN_ISSUES K271)';
 INSERT INTO value_units VALUES
   ('src_animal_days', 'value', NULL, 'open', 'days per year an animal of the activity stands (CAPRI''s DAYS)');
 

@@ -1004,6 +1004,18 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   sim_ini_21730's DAYS at BAS = CAPREG's, at Y = the 2030 reference's). Behind the trajectory builders' --herd-days
   until the 2030 tables that divide by the herd's growth are rebuilt with it (they read CAPRI's material outside the
   repository); build_trajectory_capri_ref.py takes the year (--sim).
+- **The switch to CAPRI's activity levels, S3: the results' herd in stall places beside the levels; K271 closed by
+  the switch (9 December 2026; the project lead: "ok and proceed with the switch", "Close the open issues"):** the
+  model's animals are CAPRI's activity
+  levels since S1b (the members summed, as codes/model_activities.csv and CAPTRD have them; the trajectories' factors
+  CAPRI's level growth per activity), so CAPRI's herd-type rows BULF and HEIF and the herd factor of K271 no longer enter.
+  The herd is a report, CAPRI's HERD = LEVL x DAYS / 365 (capreg.gms l. 1925) with CAPRI's days of the data set's year
+  (supply/animal_days_2017.csv, CAPREG's; animal_days_2030.csv, the simulation start's, which CAPMOD holds fixed:
+  reports/sol_simy.gms l. 162-163; tools/build/build_animal_days.py --year, in the pipeline): per model animal (results
+  item herd, CAPRI's code where the animal is one activity; the EU's sum only where every region reports it) and per
+  cattle member (member_herd, CAPRI's activity codes), capri_mod/supply/herd.py. At CAPREG's 2017 levels it gives
+  CAPREG's own HERD for every regional unit's activity and model animal to 1e-8 (capri_mod/tests/test_herd_report.py).
+  The orphan captrd_import.DATA_HERD (the herd factor's) removed; results_items.csv's level units reworded.
 - **K270: the trend trajectory captrd_2030 rebuilt from CAPTRD's results per region, on CAPRI's 2017 base (8 December
   2026; the project lead: "ok proceed", "they have to agree"):** tools/build/build_captrd_trajectory.py reads p_result
   from the raw set (kept extract captrd_series_levl_yild.parquet) and builds the factors with the function of CAPRI's
