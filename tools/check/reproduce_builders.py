@@ -100,7 +100,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_manure_pool_calibration", ["--year", "2017"], []),
     ("build_manure_trade_base", [], [REF]),
     ("build_manure_trade_base", ["--year", "2017"], []),
-    ("build_nh3_factors", [], [EXPORTS / "res_2_1730greendeal_refdefaulta.zip"]),
+    ("build_nh3_factors", [], []),                                 # the 2030 reference's dataOut: the raw set
     ("build_nh3_factors", ["--year", "2017"], []),   # the base year's, from its kept extract of CAPREG's 2017 results (K253)
     ("build_overfert_factors", [], []),                            # the raw set's priFertDist_<CC>1730defaulta
     # the base year's own (KNOWN_ISSUES K252: CAPRI's ex-post mode, fertDistPriorYear "bas")
