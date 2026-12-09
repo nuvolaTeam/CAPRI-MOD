@@ -267,6 +267,10 @@ class ExportListing(os.PathLike):
     def stem(self) -> str:
         return Path(self.name).stem
 
+    @property
+    def suffix(self) -> str:
+        return Path(self.name).suffix
+
     def __repr__(self) -> str:
         return f"ExportListing({self.name!r})"
 
