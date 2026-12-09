@@ -5141,10 +5141,12 @@ def test_feed_ration_carries_capri_2030_feed_slopes():
 
 def test_recipe_pmp_terms_reproduce_capris_own():
     """K61, 22 October 2026: capri-mod's PMP terms by CAPRI's recipe (tools/build/build_pmp_recipe.py, with the land-nest
-    adjustment and 14 years of inflation at 2017) against CAPRI's own terms: the 2017 group terms within 1% of CAPRI's
-    CAPREG terms in (nearly) every pair, the activities' first-technology terms within 5% in 99% of the pairs at 2017
-    and, collapsed per activity, in 97% at 2030 (on CAPRI's 2030 calibration point since 6 December 2026: 97.8%; 79%
-    before, on the 2030 reference's results; KB plans/PMP_CHECK_2026-12-06.md)."""
+    adjustment and 14 years of inflation at 2017) against CAPRI's own terms, at the 1% tolerance agreed on 8 December
+    2026 (tools/check/pmp_recipe_check.py TOL): the 2017 group terms in (nearly) every pair, the activities'
+    first-technology terms in 99.5% of the pairs at 2017 (99.6%) and, collapsed per activity, in 96.5% at 2030
+    (97.0% since 9 December 2026, CAPRI's unscaled arable rent; 96.2% before; within 5% 97.9%); the 2030 crop groups'
+    diagonal terms in 97.5% of the regions (98.0%; 93.0% before). Grassland is most of the rest (KB
+    plans/PMP_CHECK_2026-12-06.md)."""
     import sys
     sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "check")]
     import pmp_recipe_check as C
@@ -5160,11 +5162,16 @@ def test_recipe_pmp_terms_reproduce_capris_own():
     rec = rec[(rec.tech1 == rec.tech2) & rec.tech1.isin(["T1", "T"])].drop_duplicates(["region", "activity"]).copy()
     rec["model_region"] = rec.region
     j = cap.merge(rec, on=["model_region", "activity"], suffixes=("_c", "_r"))
-    assert ((j.value_r / j.value_c - 1).abs() < 0.05).mean() > 0.99
+    assert ((j.value_r / j.value_c - 1).abs() < 0.01).mean() > 0.995
     ex = C.collapsed(read_source(src / "intermediate" / "baseline_pmp" / "pmp_quad_techn_2030.parquet"))
     rc = C.collapsed(read_source(src / "intermediate" / "baseline_pmp" / "recipe_2030_quad_techn.parquet"))
     jj = pd.concat({"c": ex, "r": rc}, axis=1).dropna()
-    assert len(jj) > 10000 and ((jj.r / jj.c - 1).abs() < 0.05).mean() > 0.97
+    assert len(jj) > 10000 and ((jj.r / jj.c - 1).abs() < 0.01).mean() > 0.965
+    pe = read_source(src / "intermediate" / "baseline_pmp" / "pmp_quad_pact_2030.parquet")
+    pr = read_source(src / "intermediate" / "baseline_pmp" / "recipe_2030_quad_pact.parquet")
+    kk = pe.merge(pr, on=["region", "group1", "group2"], suffixes=("_c", "_r"))
+    kk = kk[kk.group1 == kk.group2]
+    assert len(kk) > 1000 and ((kk.value_r / kk.value_c - 1).abs() < 0.01).mean() > 0.975
 
 
 def test_recipe_land_nest_elasticities_from_the_bordered_hessian():
