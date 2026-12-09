@@ -8418,6 +8418,38 @@ d_p), a push towards T2 of D_cal too much per unit of the mix column.
   0.834 / 0.922 / 0.974). The Green Deal against CAPRI's step (compare_capri_gd.py): the EU activities' mean gap 0.59
   -> 0.46 points, the EU area gap 1.93% -> 1.40%; 36 outer iterations (ckpt16 32).
 
+<a id="k274"></a>
+### K274: Turkey's national row TUR missed by two builders (found and fixed 9 December 2026)
+
+Job r's Part C and the evening's measurement left Turkey's animal products off CAPRI's p_elasSupp: EGGS 0.63, POUM
+1.24, SGMT 1.44, PORK 1.16, BEEF 0.97 of CAPRI's. EGGS and POUM are exactly 1 / CAPRI's real 2030/2017 unit value
+ratio of Turkey (1.598 and 0.805, capri_price_ratios_2030.csv). The cause: livestock_product_value_by_market_coef.csv
+had no value for any Turkish region (the only regions without), because tools/build/build_livestock_output_coef.py took
+the member states' unit values from the '<MS>000000' rows of the CAPREG dumps and Turkey's is 'TUR' (sets.gms RMSSUP).
+Without it _market_revenue_change (capri_mod/supply/regional_supply/regional_model.py) falls back to the base year's
+MREV x the activity's own price change, so a Turkish animal's price response stayed at 2017 prices (and the projection
+did not move Turkey's product values to 2030, capri_mod/projection/prices.py). The poultry unit ratios (model head per
+CAPRI level: HENS 1000, POUF about 219) are every region's and not the cause.
+
+The same row was missing in the PMP recipe's 2017 data (tools/build/build_pmp_recipe.py levels_2017, the region
+pattern of eight letters): Turkey's crops had no member state unit values, took TOOU as revenue without costs and
+without the technologies' yield factors, and 37 of the 52 terms outside 1% of CAPREG's were Turkey's (MAIF 0.88, OFAR
+0.85, TR90's cereals).
+
+- **Fixed (9 December 2026; capri-mod test/fixes-dec8):** both builders read TUR. livestock_product_value_by_market_coef.csv
+  rebuilt: Turkey's rows filled (TR20 HENS.EGGS 13.59 EUR per head), every other region within 1e-12 of the committed
+  file (the columns now in the builder's order; livestock_output_by_product_coef.csv and price_transmission_2030.csv
+  rebuild within 1e-12 and were kept). Turkey's own-price elasticities (supply_point_elas_check.py --ms TU
+  --feed-bulks capri, 12 regions, 601 s): all 32 within 1% of CAPRI's (EGGS 0.7856 / 0.7856, POUM 0.9401 / 0.9401,
+  SGMT 0.4804 / 0.4804, PORK 0.9085 / 0.9086, BEEF 0.6585 / 0.6585; largest gap 0.08%, PULS), the 208 cross pairs
+  correlated 1.00. The recipe's 2017 terms: only Turkey's changed, all 528 within 1% (largest 0.18%); 2017 99.9% of the
+  12,200 pairs within 1% (before 99.6%), 2030 unchanged. capri_mod/tests/test_price_ratios.py
+  test_every_sold_animal_product_has_its_value_per_market.
+- **Left at 2017 (not Turkey):** nine paid-fallow terms 1/1.2 of CAPREG's (NL11, FI1A, IT33 exactly; capped terms of
+  tiny levels). Giving paid fallow's single T1 CAPRI's +20% output factor (intens/techf.gms l. 84; capmod.gms l. 264
+  puts fallow in TACT) closes them but moves seven 2030 fallow terms that match CAPMOD's exactly (ratios 1.04-1.20),
+  so CAPREG and CAPMOD treat it differently; the code reason is not found yet and the factor is not applied.
+
 <a id="k272"></a>
 ### K272: the milk sheep without milk saw no sheep meat price (found and fixed 9 December 2026)
 

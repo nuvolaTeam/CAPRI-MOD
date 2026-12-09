@@ -121,6 +121,11 @@ CAPRI_TO_MODEL = {
 # silently dropped every letter-coded region -- a third of Germany's milk and
 # nearly all of France's.
 _ROW = re.compile(r"'([A-Z]{2}[A-Z0-9]{6})'\.'([^']+)'\.'([^']+)'\.'Y'\s+([^,\s]+)")
+#: Turkey's national row 'TUR' (sets.gms; its dump res_17TU.txt; tools/lib/_model_regions.national_code: 'TR100000' ->
+#: 'TUR'), which _ROW's eight letters leave out. Until 9 December 2026 _final_product_value_totals took the unit values
+#: from the '<MS>000000' rows only, so Turkey's animals had no value per market (livestock_product_value_by_market_coef)
+#: and their price response fell back to the base year's MREV x the own price change (KNOWN_ISSUES K274).
+_ROW_TUR_UVAG = re.compile(r"'TUR'\.'UVAG'\.'([^']+)'\.'Y'\s+([^,\s]+)")
 
 
 def _num(tok: str) -> float:
@@ -177,6 +182,10 @@ def _final_product_value_totals(dump_dir: Path, products=FINAL_PRODUCTS):
     for path in sorted(glob.glob(str(dump_dir / "res_17*.txt"))):
         levl, qty, uvag = {}, defaultdict(dict), {}
         for line in open(path, errors="ignore"):
+            mt = _ROW_TUR_UVAG.match(line)
+            if mt and mt.group(1) in products:
+                uvag[("TR", mt.group(1))] = _num(mt.group(2))      # Turkey's units TR... (the lookup's reg[:2])
+                continue
             m = _ROW.match(line)
             if not m:
                 continue

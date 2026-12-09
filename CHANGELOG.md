@@ -1016,6 +1016,11 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   either trajectory, and takes the trend's levels as they are (no land rescaling where the trajectory has the land
   types). Found on the way: CAPRI's aggregate rows BULF, HEIF, CACR are not the sums of their split activities (K271,
   open).
+- **K274: Turkey's national row TUR in two more builders (9 December 2026):** Turkey's regions had no product values
+  per market (build_livestock_output_coef.py read the '<MS>000000' unit values only), so their price response stayed at
+  the base year's MREV and 2017 prices (EGGS 0.63, POUM 1.24 of CAPRI's elasticities, exactly 1 / Turkey's 2030 price
+  ratio); the PMP recipe's 2017 data had no Turkish unit values either (37 of the 52 terms outside 1%). Both read TUR
+  now: Turkey's 32 own-price elasticities within 1% of CAPRI's, its 2017 recipe terms all within 1% (99.9% of all).
 - **K268: the feed energy bulk's 2030 price as CAPRI's supply models hold it (8 December 2026; the project lead:
   "maybe ... dep-14 needs fix"):** checking every price CAPRI's supply models hold against the reported one (its 2030
   reference's supply balance dual PSHW against UVAG) left FENE in Norway, Turkey and the United Kingdom (UvagE 146.71,

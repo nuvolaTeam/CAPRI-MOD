@@ -157,10 +157,14 @@ def levels_2017() -> dict:
     activities and land rows, and the member states' unit values of outputs (UVAG) and inputs (UVAP), keyed (column,
     row); GAMS's Eps as 0, NA left out; the labels the dumps' reader took (upper-case codes). Until 9 December 2026 read
     from the gdxdump listings res_17*.txt under capri_sources/capreg: where they were missing the builder got nothing
-    and fell back on its assumed elasticities without a word (the same records and values from the raw set, checked)."""
+    and fell back on its assumed elasticities without a word (the same records and values from the raw set, checked).
+    The regions are CAPRI's eight-letter codes and Turkey's national row 'TUR' (sets.gms RMSSUP; its member state's
+    unit values, region_terms' msdat through _model_regions.national_code): until 9 December 2026 the eight letters
+    alone, so Turkey's crops had no unit values, took TOOU as revenue without costs and without the technologies'
+    yield factors, and its capped terms came out about 12% below CAPREG's (MAIF 0.88, OFAR 0.85; KNOWN_ISSUES K274)."""
     from raw_set import country_sources, symbol
     out = defaultdict(dict)
-    code, reg = re.compile(r"[A-Z0-9_]+"), re.compile(r"[A-Z]{2}[0-9A-Z]{6}")
+    code, reg = re.compile(r"[A-Z0-9_]+"), re.compile(r"[A-Z]{2}[0-9A-Z]{6}|TUR")
     for src in country_sources("results/capreg/res_17<CC>"):
         t = symbol(src, "DATA2", columns=["d1", "d2", "d3", "d4", "value"])
         t = t[(t.d4 == "Y") & t.value.notna()]

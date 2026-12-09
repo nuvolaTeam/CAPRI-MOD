@@ -82616,7 +82616,8 @@
     "tests": [
      "capri_mod/tests/test_capri.py",
      "capri_mod/tests/test_livestock_output_2030.py",
-     "capri_mod/tests/test_norway_market.py"
+     "capri_mod/tests/test_norway_market.py",
+     "capri_mod/tests/test_price_ratios.py"
     ]
    }
   },
@@ -83324,7 +83325,9 @@
      "build_price_transmission_2030"
     ],
     "checks": [],
-    "tests": []
+    "tests": [
+     "capri_mod/tests/test_price_ratios.py"
+    ]
    }
   },
   "sup_livestock_product_value_coef": {

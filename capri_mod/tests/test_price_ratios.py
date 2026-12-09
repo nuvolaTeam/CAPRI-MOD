@@ -63,3 +63,31 @@ def test_only_fallow_and_set_aside_take_the_eu_wide_default_price(data):
             and not (PACT_TO_Y.get(c) not in (None, c) and own(r, PACT_TO_Y[c]))}
     assert left <= {"FALL", "VSET"}, left
     assert all(float(data["producer_prices"].get(c, 0.0) or 0.0) == 0.0 for c in left)
+
+
+def test_every_sold_animal_product_has_its_value_per_market():
+    """Every final product an animal sells (livestock_output_by_product_coef.csv, kt per head > 0, where the region has
+    the animal's herd) has its value per head on its market (livestock_product_value_by_market_coef.csv), which moves
+    the animal's revenue with that market's price (regional_model._market_revenue_change). Until 9 December 2026 Turkey's
+    regions had none (the builder read the national unit values of the '<MS>000000' rows, Turkey's is 'TUR'), so their
+    price response fell back to the base year's MREV x the own price change (KNOWN_ISSUES K274)."""
+    import sys
+    sys.path.insert(0, str(ROOT / "tools" / "build"))
+    from build_livestock_output_coef import PRODUCT_MARKET
+    from capri_mod.data.loaders import load_regional_animal_numbers
+    D = ROOT / "capri_data" / "2017" / "supply"
+    q = pd.read_csv(D / "livestock_output_by_product_coef.csv", index_col=0)
+    v = pd.read_csv(D / "livestock_product_value_by_market_coef.csv", index_col=0)
+    herds = load_regional_animal_numbers(str(ROOT / "capri_data"))
+    miss = []
+    for col in q.columns:
+        act, prod = col.split(".", 1)
+        mkt = PRODUCT_MARKET.get(prod)
+        if not mkt or act not in herds.columns:
+            continue
+        vc = f"{act}.{mkt}"
+        for r, x in q[col].items():
+            if pd.notna(x) and x > 0 and r in herds.index and herds.at[r, act] > 0:
+                if not (vc in v.columns and pd.notna(v.at[r, vc]) and v.at[r, vc] > 0):
+                    miss.append((r, vc))
+    assert not miss, (len(miss), miss[:10])
