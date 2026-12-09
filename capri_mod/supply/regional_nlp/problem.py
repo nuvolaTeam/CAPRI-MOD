@@ -11,9 +11,16 @@ import numpy as np
 
 from capri_mod.settings import current as _settings   # the numerical settings
 from capri_mod.supply.regional_nlp.feed_terms import _AtP, _feed_scale, calibrate_feed_terms  # noqa: E402
+from capri_mod.supply.equations.set_supply_bounds import v_actLevl_bounds_cattle  # noqa: E402
 
 
 class ProblemBlock:
+    def _member_bounds_capri(self) -> bool:
+        """CAPRI's activity bounds on each cattle activity (supply.cattle_member_bounds "capri"; set_supply_bounds.gms
+        l. 27-38) where the regional NLP has the members' herd variables; "sum": on the model animal's sum of its
+        members (the form until 9 December 2026, a departure)."""
+        return bool(getattr(self, "mem_h", None)) and str(_settings().get("supply.cattle_member_bounds")) == "capri"
+
     def _lea_row(self, spec, gw, X, y, obj, act_idx):
         """CAPRI's GWPN2OLEA_ row in the NLP (supply.ghg_tax_form "capri_rows"; gwp_rows.GWPN2OLEA_rows), its inputs from
         the blocks built before it: the N bought P and the manure applied E (the fertilisation block, v_netPutQuant and
@@ -22,6 +29,7 @@ class ProblemBlock:
         crops; the pesticide module's yield factor, the legume share on OFAR's fixation), the winter cover crops' BioFix
         N (catc_n), the winter cover, the inhibitors' and the tillage options' shares. The objective takes tax x (row -
         the coefficients' part of it); self._gwp["N2OLEA"] the row (t CO2-eq), self._lea_parts its terms (t N) and L."""
+
         from capri_mod.supply.equations.supply_model import n_flow as _nf
         from capri_mod.supply.regional_nlp.gwp_rows import GWPN2OLEA_rows
         pv = self._pv
@@ -362,6 +370,15 @@ class ProblemBlock:
         for jx in range(n0):
             if lbx[jx] > ubx[jx]:
                 mid = 0.5 * (lbx[jx] + ubx[jx]); lbx[jx] = ubx[jx] = mid
+        # CAPRI's activity bounds are per cattle activity (supply.cattle_member_bounds "capri", the members' herds below):
+        # the model animal's own bounds on the sum of its members (constraints.py, CAPRI's rule on the animal) dropped,
+        # a column CAPRI does not have; a fixed animal stays fixed
+        if self._member_bounds_capri():
+            _fixed = {int(j_) for j_ in (spec.get("fix_cols") or {})}
+            for a_ in sorted({units[k_u][0] for k_u in self.mem_h}):
+                j_ = act_idx.get(a_)
+                if j_ is not None and int(j_) not in _fixed:
+                    lbx[int(j_)], ubx[int(j_)] = 0.0, np.inf
         # the supplement columns tied to the members' shares are bounded by the tie (z = sum s_m h_m >= 0, the shares
         # and herds at their bounds): their own lower bound (genet_z_*_lo) would carry, with the shares', the same
         # margin at zero, and the split between the two multipliers would be undetermined
@@ -535,11 +552,16 @@ class ProblemBlock:
         if self.mem_h:
             self.mem_off = int(X.shape[0])
             X = ca.vertcat(X, self._hm)
+            _cb = self._member_bounds_capri()
             for k_u, (i_, s_h) in sorted(self.mem_h.items(), key=lambda kv: kv[1][0]):
                 self.mem_rows.append(len(g_rows))
                 g_rows.append(self._hm[i_] - self._lin(y, units[k_u][2], scale=s_h))
                 lbg.append(0.0); ubg.append(0.0)
-                lbx.append(0.0); ubx.append(np.inf)
+                if _cb:
+                    lo_, up_ = v_actLevl_bounds_cattle(sum(float(v_) * float(xb[int(c_)]) for c_, v_ in units[k_u][2]))
+                    lbx.append(lo_ / s_h); ubx.append(up_ / s_h)
+                else:
+                    lbx.append(0.0); ubx.append(np.inf)
         # ---------------- the feed supplements per member: shares, costs, ties (supplement_members.py) ----------------
         X, obj = self._suppm_block(spec, X, y, obj, g_rows, lbg, ubg, lbx, ubx)
         # ---------------- abatement options (ghgAbatement: v_Miti) ----------------
