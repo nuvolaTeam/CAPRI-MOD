@@ -16,6 +16,7 @@ of the raw set's capri/ folder (the builders' --raw option).
 """
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 
@@ -132,3 +133,169 @@ def symbols_of(source: str, raw: Path | str | None = None) -> pd.DataFrame:
     """The symbols of a CAPRI file on the raw set (its _symbols.csv: symbol, type, dim, records, text, latin1_strings),
     in the file's order."""
     return pd.read_csv(raw_file(f"{source}/_symbols.csv", raw), keep_default_na=False)
+
+
+def _dump_value(v: float, sp: str, field: str = "value") -> str:
+    """A value as the gdxdump listings write it, the number with Python's repr (all its digits; gdxdump writes 15):
+    GAMS's special values by name (Eps, NA, +Inf, -Inf, Undf), a whole number without decimals."""
+    for lab, txt in (("EPS", "Eps"), ("NA", "NA"), ("+INF", "+Inf"), ("-INF", "-Inf"), ("UNDF", "Undf")):
+        if f"{field}:{lab}" in sp:
+            return txt
+    v = float(v)
+    return str(int(v)) if v.is_integer() and abs(v) < 1e15 else repr(v)
+
+
+def _dump_text(t: str, element: bool = False) -> str:
+    """A text as gdxdump writes it (as its listings of CAPRI's files show): a symbol's explanatory text quoted where it
+    holds a comma, a semicolon or a slash; an element's text where it holds anything but letters, digits and _ % . - +
+    \\ (a blank too)."""
+    t = t or ""
+    plain = (re.fullmatch(r"[A-Za-z0-9_%.\-+\\]*", t) if element else not re.search(r"[,;/]", t))
+    return t if plain else "'" + t.replace("'", "") + "'"
+
+
+def gdxdump_file(source: str, symbols=None, raw: Path | str | None = None) -> Path:
+    """A CAPRI GDX file of the raw set as the text gdxdump writes of it (the exports CAPRI's users made with gdxdump
+    and the builders' readers parse: "$onEmpty", then per symbol "Parameter name(*,...) text /", one record a line,
+    'k1'.'k2' value, the last closed by " /;"; sets with their elements' texts), for `symbols` (default: every one), in
+    the file's order. The numbers carry all their digits (gdxdump's listings 15; the builders read both); an acronym's
+    value is its number (the raw set does not keep the acronyms' names); a subnormal value is left out, as gdxdump
+    leaves it out; Latin-1 text, as gdxdump's. The cache file's name carries a version of this writer (v3). Written once into a cache folder
+    ($CAPRI_RAW_CACHE, default ~/.cache/capri-mod/gdxdump), named by the source's SHA-256 in the manifest, and reused."""
+    import json
+    import os
+    man = json.loads((Path(__file__).resolve().parents[2] / "tools" / "pipeline" / "capri_raw_manifest.json").read_text())
+    sha = man["sources"][f"capri/{source}"]["sha256"]
+    syms = symbols_of(source, raw)
+    names = [n for n in syms.symbol if symbols is None or n in symbols]
+    cache = Path(os.environ.get("CAPRI_RAW_CACHE", Path.home() / ".cache" / "capri-mod" / "gdxdump"))
+    out = cache / f"{source.replace('/', '__')}__{sha[:16]}__v3__{'+'.join(names) if symbols else 'all'}.txt"
+    if out.exists():
+        return out
+    cache.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_suffix(".part")
+    # Latin-1, as gdxdump writes CAPRI's texts (a character outside it, none in CAPRI's files, replaced)
+    with open(tmp, "w", encoding="latin-1", errors="replace", newline="\n") as fh:
+        fh.write("$onEmpty\n")
+        for name in names:
+            row = syms[syms.symbol == name].iloc[0]
+            t = symbol(source, name, raw)
+            dims = [c for c in t.columns if re.fullmatch(r"d\d+", c)]
+            kind = {"parameter": "Parameter", "set": "Set", "alias": "Set", "variable": "Variable",
+                    "equation": "Equation"}.get(row["type"], "Parameter")
+            head = f"{kind} {name}" + (f"({','.join('*' * len(dims))})" if dims else "")
+            txt = _dump_text(str(row.get("text") or ""))
+            fh.write("\n" + head + (" " + txt if txt else "") + " /")
+            if not len(t):
+                fh.write(" /;\n")
+                continue
+            fh.write("\n")
+            if kind == "Parameter":
+                # gdxdump leaves out a record whose value is subnormal (below 2.2e-308: CAPRI's 4.4e-323 in p_Lus), as
+                # it leaves out zeros; GAMS's Eps is kept
+                spc = t["special"].fillna("").astype(str)
+                t = t[(t["value"].abs() >= 2.2250738585072014e-308) | spc.str.contains("value:")
+                      | t["value"].isna()].reset_index(drop=True)
+            if not len(t):
+                fh.write(" /;\n")
+                continue
+            keys = [t[c].astype(str).tolist() for c in dims]
+            sp = t["special"].fillna("").astype(str).tolist() if "special" in t else [""] * len(t)
+            n = len(t)
+            for j in range(n):
+                k = ".".join("'" + kc[j] + "'" for kc in keys)
+                if kind == "Set":
+                    tx = str(t["text"].iloc[j] or "") if "text" in t else ""
+                    line = k + (" " + _dump_text(tx, element=True) if tx else "")
+                elif kind == "Parameter":
+                    line = k + " " + _dump_value(t["value"].iloc[j], sp[j])
+                else:                                         # a variable's level (gdxdump writes each field)
+                    line = k + ".L " + _dump_value(t["level"].iloc[j], sp[j], "level")
+                fh.write(line + (" /;\n" if j == n - 1 else ", \n"))
+    tmp.rename(out)
+    return out
+
+
+#: CAPRI's exports the builders read until 9 December 2026 (capri_sources/exports: gdxdump listings of CAPRI's GDX
+#: files, docs/EXTERNAL_SOURCES.md), and the raw set's file and symbols each lists
+EXPORTS_ON_RAW = {
+    # the 2017 calibration run's dataOut, CAPRI's ex-post market solution (_calibration.MARKET_DUMP[2017])
+    "market_base_1717.txt": ("results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta", ("dataOut",)),
+    # the 2030 Green Deal reference's dataOut (also gd_full.txt and the zip res_2_1730greendeal_refdefaulta.zip)
+    "markmarket_greendeal_1730et_base_1717.txt": (REF_2030, ("dataOut",)),
+    "data_market_1730defaulta.csv": ("results/baseline/data_market_1730defaulta", None),
+    "elas_2_1730defaulta.csv": ("results/arm/elas_2_1730defaulta", None),
+    "fao_agg_17_datamarket.txt": ("results/global/FAO_agg_17_defaulta", ("p_dataMarket",)),
+    "res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv":
+        ("results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta", ("dataOut",)),
+}
+
+
+def export_listing(name: str, raw: Path | str | None = None) -> Path:
+    """The listing a builder read as CAPRI's export `name` until 9 December 2026, now written from the raw set
+    (gdxdump_file; EXPORTS_ON_RAW; supply_elas_2_1720<CC>defaulta.txt: that country's p_ElasSupp). Same records, all
+    their digits (checked against the exports, 9 December 2026: keys equal, values within 5e-15)."""
+    m = re.fullmatch(r"supply_elas_2_1720([A-Z]{2})defaulta\.txt", name)
+    if m:
+        return gdxdump_file(f"results/arm/supply_elas_2_1720{m[1]}defaulta", ["p_ElasSupp"], raw)
+    src, syms = EXPORTS_ON_RAW[name]
+    return gdxdump_file(src, list(syms) if syms else None, raw)
+
+
+class ExportListing(os.PathLike):
+    """A path to export_listing(name), written when the path is first used (open(), str(), os.fspath()), so a builder
+    can name it at module level without writing the listing on import. .name is the export's name, .exists() True."""
+
+    def __init__(self, name: str, raw: Path | str | None = None):
+        self.name, self._raw, self._path = name, raw, None
+
+    def __fspath__(self) -> str:
+        if self._path is None:
+            self._path = export_listing(self.name, self._raw)
+        return str(self._path)
+
+    __str__ = __fspath__
+
+    def exists(self) -> bool:
+        return True
+
+    @property
+    def stem(self) -> str:
+        return Path(self.name).stem
+
+    def __repr__(self) -> str:
+        return f"ExportListing({self.name!r})"
+
+
+class ReferenceDir:
+    """The folders capri_sources/reference/simini/simini_21730 and sets/simini_21730 (the listings of sim_ini_21730
+    a builder read until 9 December 2026), rebuilt from the raw set on demand: `ReferenceDir() / "DATA.csv.gz"` is the
+    path of that listing (reference_listing's text; gzip-compressed for a name ending .gz), written once into the cache
+    folder ($CAPRI_RAW_CACHE, default ~/.cache/capri-mod/gdxdump) and named by the source's SHA-256 in the manifest."""
+
+    def __init__(self, source: str = SIMINI, raw: Path | str | None = None):
+        self.source, self._raw = source, raw
+
+    def __truediv__(self, name: str) -> Path:
+        import gzip
+        import json
+        man = json.loads((Path(__file__).resolve().parents[2] / "tools" / "pipeline" / "capri_raw_manifest.json")
+                         .read_text())
+        sha = man["sources"][f"capri/{self.source}"]["sha256"]
+        stem, gz = name.split(".")[0], name.endswith(".gz")
+        cache = Path(os.environ.get("CAPRI_RAW_CACHE", Path.home() / ".cache" / "capri-mod" / "gdxdump"))
+        out = cache / f"{self.source.replace('/', '__')}__{sha[:16]}__ref1__{stem}.csv{'.gz' if gz else ''}"
+        if not out.exists():
+            cache.mkdir(parents=True, exist_ok=True)
+            text = reference_listing(stem, self._raw, self.source).read()
+            tmp = out.with_name(out.name + ".part")
+            if gz:
+                with gzip.open(tmp, "wt", encoding="utf-8", newline="") as fh:
+                    fh.write(text)
+            else:
+                tmp.write_text(text, encoding="utf-8")
+            tmp.rename(out)
+        return out
+
+    def exists(self) -> bool:
+        return True
