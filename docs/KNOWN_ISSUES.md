@@ -6506,6 +6506,16 @@ NL220000 at 2.7%.
   AT340000, the land supply's response
 - **Next:** per region, the binding Green Deal rows and their duals against CAPRI's (recovered from its results, as
   K196), first FI180000 and FI190000, then EL430000 and IT310000; AT340000's land supply against CAPRI's
+- **9 December 2026, ckpt18 (job r, 3001603b): AT330000's grassland and its cattle.** The model's grassland GRAE +
+  GRAI grows 261.1 -> 380.0 thousand ha (+45.5%: extensive +73.6%, intensive +17.0%; the model's land types at the
+  solution: other land 212.3, arable 34.3, against CAPRI's reference 346.1 and 13.7) where CAPRI's stays at 261.1
+  (+0.0%; its arable land 13.7 -> 56.6, other land -10.8%). With that grass the unit's cattle fall little: bulls -1.5% (CAPRI -12.9%), heifers -2.3% (-24.0% for HEIF,
+  -17.3% HEIR), calves -2.9% (-8.1% to -27.4% by member), suckler cows -1.8% (-33.4%), dairy cows +1.1% (-3.5%); of the
+  six units of the switch's gate, the others' cattle are within about 1 point of CAPRI's (the mean absolute gap of the
+  six units' 30 cattle cells 3.0 points, AT330000's five 17.6). Across the EU, CAPRI keeps a region's total grassland
+  GRAS unchanged in 202 of 225 regions (the largest increases AT340000 +46.8%, IR020000 +24.8%, IR000000 +13.2%), the
+  model in 98 of 241 (AT330000 +45.3%, AT340000 +32.6%, IR020000 +17.0%, PT160000 +7.6%). What holds CAPRI's grassland
+  in AT330000 is the open point of 2 December (its arable land's value twice the model's, the residue pool).
 - **Measured again, 1 December 2026** (the full-EU Green Deal runs ckpt7 at a584eef and ckpt8 at f330abd, two probes
   on Finland's five units; the knowledge base's plans/k219/K219_2026-12-01.md): unchanged by the cattle members' work
   (median 2.45%, 26 regions above 5%, 10 above 10%, the same ten within 0.4 points). In Finland the gap is the regional
