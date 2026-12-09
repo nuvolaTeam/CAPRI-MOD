@@ -13,21 +13,22 @@ from __future__ import annotations
 
 import math
 
-from capri_mod.pipeline.captrd.equations.aglink2023.cube import (  # noqa: E402,F401  the parts (moved as they were)
+# the parts (moved as they were)
+from capri_mod.pipeline.captrd.equations.aglink2023.cube import (  # noqa: F401
     p_aglinkOri, p_aglinkOri_rebooked, p_aglink, p_aglink_WLD_XP, p_aglink_sum, p_aglinkTrd_sum,
     p_aglink_FOA, p_aglink_QC_WYP, p_aglink_copy, p_aglink_difference, p_aglink_FU_MK, p_aglink_removed,
     p_aglink_OU_MOL, p_aglink_FO_OL, p_aglink_QC, p_aglink_VST, p_aglink_VST_parts, p_aglink_NT_parts,
     p_aglink_1000t)
-from capri_mod.pipeline.captrd.equations.aglink2023.biofuel_yields import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.pipeline.captrd.equations.aglink2023.biofuel_yields import (  # noqa: F401
     p_BFyld, p_BFyld_copy, p_aglink_QP_CG, p_aglink_QP_feedstock)
-from capri_mod.pipeline.captrd.equations.aglink2023.shares import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.pipeline.captrd.equations.aglink2023.shares import (  # noqa: F401
     P_Data_BAST, p_share_E14, p_share_NMS, p_secgShare_E14, p_aglink_parts_share, p_aglink_QP_SEC,
     p_aglink_QC_EUN, p_aglink_OU_parts, p_aglink_XR, p_aglink_per_toe, p_aglink_XP_OIL)
-from capri_mod.pipeline.captrd.equations.aglink2023.mapping import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.pipeline.captrd.equations.aglink2023.mapping import (  # noqa: F401
     p_aglinkTrd_sum, p_aglink_XR_parts, p_aglinkTrd_YILD, p_aglinkTrd_BIOF_SUGA, p_domShare, p_aglinkTrd_colsGrof,
     p_aglinkTrd_colsInd, p_aglinkTrd_removed, p_result_DGAgri_EXPT_IMPT, p_aglinkTrd_colsHcom, p_aglinkTrd_DOMM_negative, p_aglinkTrd_plus,
     p_aglinkTrd_copy, p_result_DGAgri, p_aglinkTrd_HCOM_COMI, p_aglinkTrd_Exog, p_aglinkTrd_S1COM, p_aglinkTrd_pric_XR,
     p_aglinkTrd_UVAG_biofuels, p_aglinkTrd_UVAP_fosfuels, p_aglinkTrd_TARV, p_aglinkTrd_DDGS, p_result_DGAgri_max0)
-from capri_mod.pipeline.captrd.equations.aglink2023.macro import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.pipeline.captrd.equations.aglink2023.macro import (  # noqa: F401
     p_SSPAglink_INHA_2000, p_SSPAglink_INHA_agYears, p_SSPAglink_INHA_after_lst_dgagri, p_SSPAglink_interpolated, p_aglinkMacro, p_aglinkMacro_BAS,
     _nz, _max0)

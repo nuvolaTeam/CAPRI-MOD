@@ -61,21 +61,19 @@ from capri_mod.policy.premium_response import merge as _merge_premium_factors   
 from capri_mod import runlog as _runlog
 
 
-#: Nitrates Directive ceiling on organic N application (kg N per ha of UAA)
-
-
-from capri_mod.coupling import (  # noqa: E402  (the blocks)
+# the blocks
+from capri_mod.coupling import (
     HessianBlock, FeedBlock, YoungAnimalBlock, PriceStepBlock, ManureBlock, BridgeBlock, ReportingBlock,
 )
 
 
 from capri_mod.coupling.state import ModelStateMixin  # par, sv, ev, seen, res
 from capri_mod import statekit as _cst   # the state objects' helpers
-from capri_mod import statekit as _cst   # the state objects' helpers
 
-from capri_mod.coupling.run_scenario import (  # noqa: E402,F401  the parts (moved as they were)
+# the parts (moved as they were)
+from capri_mod.coupling.run_scenario import (
     RunScenarioBlock)
-from capri_mod.coupling.result_tables import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.coupling.result_tables import (  # noqa: F401
     _luc_table, _npk_table, _set_aside_table, _labour_table, ResultTablesBlock)
 
 
@@ -385,12 +383,12 @@ class CAPRIModel(RunScenarioBlock, ResultTablesBlock, ModelStateMixin, HessianBl
                 from capri_mod.data.sim_year_inputs import BASE_FOLDER_OF_THE_YEAR as _bfy, BASE_FOLDER_YEAR as _bfyr
                 _runlog.current().log(f"base-year run ({self.base_year}) on the base year's own inputs (CAPRI's "
                                       f"ex-post mode, projection.sim_year {_sim_year()}; KNOWN_ISSUES K252)")
-                # the base folder's files of CAPRI's 2030 run have no base-year counterpart yet (KNOWN_ISSUES K253)
-                _runlog.current().log(f"base-year run ({self.base_year}): {len(_bfy)} files of the base folder hold "
-                                      f"CAPRI's {_bfyr} run and are taken as they are: the market's terms at CAPRI's "
-                                      f"{_bfyr} calibration point, the mitigation options' and the N cascade's terms, "
-                                      f"the NH3 factors, N deposition, histosols and plant protection's yield growth "
-                                      f"(KNOWN_ISSUES K253; capri_mod.data.sim_year_inputs.BASE_FOLDER_OF_THE_YEAR)")
+                # the base folder's files of CAPRI's 2030 run without a base-year counterpart (KNOWN_ISSUES K253;
+                # none since 5 December 2026)
+                if _bfy:
+                    _runlog.current().log(f"base-year run ({self.base_year}): {len(_bfy)} files of the base folder "
+                                          f"hold CAPRI's {_bfyr} run and are taken as they are: {', '.join(_bfy)} "
+                                          f"(KNOWN_ISSUES K253; capri_mod.data.sim_year_inputs.BASE_FOLDER_OF_THE_YEAR)")
             else:
                 _runlog.current().log(
                     f"base-year run ({self.base_year}): the simulation year's inputs ({_sim_year()}) are taken for the "

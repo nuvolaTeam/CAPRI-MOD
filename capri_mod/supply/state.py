@@ -24,7 +24,8 @@ solves is the variables' levels CONOPT starts from.
 from __future__ import annotations
 
 
-from capri_mod.statekit import (  # noqa: F401  (re-exported: the kit moved to capri_mod/statekit.py)
+# re-exported: the kit moved to capri_mod/statekit.py
+from capri_mod.statekit import (  # noqa: F401
     _Slots, _StateMixin, setdefault, discard, pop, _split, get_path_or, setdefault_path, has_path, get_path, set_path,
     del_path,
 )
@@ -134,6 +135,7 @@ class RegionalEvalState(_Slots):
         "ghg_nr_obj",         # the net revenues object the tax was added to (an identity check, never a copy)
         "hist_cols",          # the histosol fallowing's columns
         "entl_col",           # the entitlement overshoot's column (K136)
+        "entl_cal_dual",      # the entitlement row's multiplier at the calibration point, EUR/ha, or None (K259)
         "mix_cols",           # {crop: column} of the technology mix columns
         "mix_dnr",            # {crop: net revenue T1 - T2 per ha} of this solve
         "mix_parts",          # {crop: mix_dnr's terms by item} (techn_mix._mix_linear; income I2's accounts by item)

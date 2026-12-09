@@ -231,6 +231,8 @@ class NLPBlock:
                         mann_rel=_mrel),
                     npk=npk, drop_labels=drop, cap_rules=self._cap_rules_spec(), ghg_min=ghg_min,
                     land_rent_rows=dict(getattr(self.ev, "land_rent_rows", None) or {}),
+                    # the entitlement row's multiplier at the calibration point (K259; policy._entitlement_columns)
+                    entl_cal_dual=getattr(self.ev, "entl_cal_dual", None),
                     mix_cols=sorted(int(k_) for k_ in (getattr(self.ev, "mix_cols", None) or {}).values()),
                     # the dairy and cattle intensity splits' columns: like the mix columns, bounded by their rows alone
                     split_cols=sorted([int(k_) for k_ in (getattr(self.ev, "cattle_cols", None) or {}).values()]
@@ -269,11 +271,12 @@ class NLPBlock:
         try:
             # the scenario's policy rows are not part of the base the model is calibrated at (CAPRI calibrates in its
             # baseline)
-            # (and the entitlement limit: at the base the crops are at their trend levels, the overshoot zero and the
-            # row's multiplier zero, as in CAPRI's PMP terms, prep_sim_pmp_terms.gms l. 166)
+            # (and the entitlement limit, with supply.entitlement_cal_dual "zero": at the base the crops are at their
+            # trend levels, the overshoot zero and the row's multiplier zero; "capri" keeps the row, its multiplier fixed
+            # at CAPRI's calibration's in the fit, as CAPRI's calibration model m_capMod holds it, K259)
             pol_rows = [l_ for l_ in ("N_balance", "mineral_N", "landscape_floor", "forest_floor", "artificial_land_floor",
                                     "winter_cover", "entitlements")
-                        if l_ in labels]
+                        if l_ in labels and not (l_ == "entitlements" and spec.get("entl_cal_dual") is not None)]
             spec_sim = spec
             # (and the GLUC price's land-use change block: CAPRI calibrates in its baseline, without the price)
             spec = dict(spec_sim, drop_labels=list(drop) + pol_rows, luc=None)

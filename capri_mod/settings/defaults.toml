@@ -219,6 +219,11 @@ env_const = true
 # CAPRI's endogenous entitlement limit (policy/def_endCut.gms; supply_model.gms sumEntl_, overShotEntl_): a hectare of
 # crops beyond the region's trend area loses the member state's area payments per ha (K136)
 entitlement_limit = true
+# the entitlement row's multiplier at the calibration point (K259): "capri", CAPRI's calibration's (its calibration model
+# m_capMod holds the row, supply_model.gms l. 5447-5450, and its PMP constants carry the multiplier it took where the
+# eligible area is at its limit; its reference's D_sumEntl, cap14_entitlement_dual_<year>.csv), fixed in the model's
+# calibration; "zero", the row out of the calibration, its multiplier zero (until 5 December 2026)
+entitlement_cal_dual = "capri"
 # CAPRI's premium cut during a scenario's iterations (capmod/calculate_premiums.gms): prmcut.gms on the weighted levels
 # of the last steps (outer_loop.capri_step_weights) up to the step premium_response_max_step, the ported premiums'
 # change applied to the model's premiums per activity (capri_mod/policy/premium_response.py); "off" keeps them fixed
@@ -602,6 +607,17 @@ till_option_cal = "capri"
 # ghgTechBuff and ghgTechBiod 0). "capri" by the project lead's rule (1 December 2026) and as the tillage options
 # (KNOWN_ISSUES K235)
 buff_biod_option_cal = "capri"
+# the winter cover option's (envind/cover_crops.gms) cost curve and linear calibration term where a run chooses the
+# option (an emission tax without FixMiti; KNOWN_ISSUES K188, K235): "model", the curve at the model's base share (CAPRI's
+# 2030 reference CATC / UAAR) and DEP-30's term, the model's own marginal value of the share there; "capri", CAPRI's
+# form: its IniShare max(SAPM, EFA) (l. 349), the curve there and its ini run's costsaving0 = v_Miti.m / UAAR in pmpParLin
+# (l. 732-744; winter_cover_option_<year>.csv *_capri), no increment, the model's base share kept as the start. CAPRI's
+# ini run holds the share at that IniShare, which differs from the model's base share in 227 of 250 regions (5 December
+# 2026), so with "capri" the option is not at its optimum at the base: a run that frees it moves the share toward CAPRI's
+# calibrated one before any tax effect. At the base year (no ini run, costsaving0 empty) both read "model". Inert in the
+# Green Deal group and in every run without an emission tax (the option held, K170, K188). "capri" the default since 5
+# December 2026 (the project lead, 21:16: "ok")
+catc_option_cal = "capri"
 # the ammonia options' linear term at their initial shares (calibration.py; KNOWN_ISSUES K235): "capri", CAPRI's Subs0 +
 # costsavings0 at every initial share (ammo_tech.gms l. 3128-3138, 3366-3373) with the model's own marginal value for
 # costsavings0; "model", the form until 30 November 2026 (an option at 0 left at max(Subs0, its marginal value)). Acts
@@ -687,6 +703,24 @@ hessian_skip_unchanged = true
 # set: the exact derivative where CAPRI's is a 1% difference quotient; no change of the active set within the shock).
 # Needs hessian_skip_unchanged (its base re-solve records the base points)
 hessian_method = "capri"
+# The yields in the market supply Hessian's price experiments (6 December 2026, the independence plan's supply point
+# elasticities). "capri": held at their level in every experiment, as CAPRI's (its experiments change the products'
+# prices alone, calibrate_supply.gms l. 193-198), and the yield elasticity added to the diagonal as CAPRI's
+# p_hessNqSupp (l. 446-455); the point elasticities (p_netPutElas) without it, as CAPRI's p_elasSupp. "endogenous": the
+# yields respond to the shocked price inside each experiment (supply/policy.py apply_yield_price_response), the area
+# then to the higher revenue: the measurement until 6 December 2026. Needs hessian_skip_unchanged with "capri"
+hessian_yields = "capri"
+# The feed bulks' prices in the market supply Hessian's product price experiments (8 December 2026, KNOWN_ISSUES K266;
+# the project lead: measure CAPRI's form first, the market unchanged). "with_products": each product's experiment moves
+# the supply models' bulk prices with it (CAPRI's set_prices.gms average of the shocked prices), so a product's column
+# holds the animals' response to the feed cost too: the market's supply function takes product prices only and
+# anticipates through them the bulk prices the supply models see next (the model's form, a registered departure).
+# "capri": the bulk prices held in the product experiments, as CAPRI's (calibrate_supply.gms l. 193-198: p_uvagScens
+# of the product alone), and one experiment per bulk (its price raised by the shock in every member state): the columns
+# "FEEDBLK:<bulk>", CAPRI's p_hessNqSupp(XX, feed_trd) (l. 474-478). A measurement for the comparison with CAPRI's
+# p_elasSupp (tools/check/supply_point_elas_check.py --feed-bulks capri): the market's supply function does not read
+# the bulk columns, so a run in this mode anticipates no feed cost through the products' prices
+hessian_feed_bulks = "with_products"
 # numerical: a product is shocked only if its base supply exceeds this (kt); Hessian entries below
 # this size are dropped
 hessian_min_supply_kt = 1e-6
@@ -870,6 +904,21 @@ capri_small_cells = true
 # widen (IPOPT has no CONOPT's infeasibility marginals; CAPTRD-MOD's DEP-45 the same)
 widen_bounds_tries = 1
 widen_phase1_proximity = 1e-6
+# CAPRI's market pre-steps (arm/simu_prestep.gms; capri_mod/market/market_prestep.py): before the market system's
+# solve from a start (market.solver "chain" or "ipopt", the solver battery), the market solved for CAPRI's groups of
+# products (XXGRP_XX: single products, a seed with its oil and cake, the intermediate and top groups, land, feed
+# energy), each with every other product's unknowns held, in CAPRI's order and rounds: "capri" (CAPRI's, which always
+# pre-steps; the default since 5 December 2026, the project lead: "port") or "off" (the form until then). Not after the
+# fixed point (the bounded check from its equilibrium). prestep_max: CAPRI's %maxPreSteps% (the GUI's 15, as the Green
+# Deal reference's META); prestep_steps: a group needs another round where its Newton took more steps (CAPRI: its CONOPT
+# solve's time, 7.5 s or more at its reference speed; KNOWN_ISSUES K231)
+prestep = "capri"
+prestep_max = 15
+prestep_steps = 3
+# beyond CAPRI (the project lead's "ok", 5 December 2026 23:12): where the full solve after the pre-steps fails,
+# the same method again from the start without them (CAPRI never does; its retries are other CONOPT option files
+# and widened bounds). Acts only after CAPRI's way failed; false: CAPRI's order alone
+prestep_retry = true
 # the chain: evaluations of the fixed point at the solution before it starts, until its supply and use change by less than
 # chain_tol (its blocks' lagged state, KNOWN_ISSUES K147), at most this many
 chain_settle_evals = 20

@@ -31,6 +31,12 @@ elasticities (supply_elas_2_1720ATdefaulta, 2020: a guide to magnitudes, not a 2
 | rapeseed | 2.61 | 9.65 | 12.45 |
 | potatoes | 0.90 | 2.01 | 2.07 |
 
+(The check of that table, tools/check/pmp_supply_elas_check.py, took +-5% central differences on production; replaced on
+6 December 2026 by tools/check/supply_point_elas_check.py, CAPRI's own experiment, against CAPRI's 2030 file of the same
+calibration year. Austria, CAPRI's 2030 terms, market.hessian_yields "capri" (KNOWN_ISSUES K264): barley 2.87 against
+CAPRI's 2.82, rye 4.36 against 4.29, grain maize 1.23 against 1.29, rapeseed 10.72 against 10.69, potatoes 2.14
+against 1.95; 24 of Austria's 28 own-price elasticities within 5% of CAPRI's.)
+
 ## Data
 
 - Export: `tools/gams/export_pmp_2030.gms` (GAMS, plain gdxdump) dumps every `output\results\baseline\pmppar_21730*.gdx` of
@@ -136,6 +142,9 @@ Check against CAPRI (`tools/check/pmp_recipe_check.py`):
 | 2017 against CAPRI's CAPREG terms | 89.6% of 5,718 (87.1%) | 97.4% | 100% of 1,447 (within 1%: 100%) |
 | 28 October 2026, on CAPRI's regional units and with NURS: 2030 | 83.3% of 11,918 (without NURS 83.0% of 11,694) | 91.4% | 88.6% of the diagonals |
 | 28 October 2026: 2017 | 99.9% of 10,687 | 99.9% | 100% of 2,649 |
+| 6 December 2026, on CAPRI's 2030 calibration point (K263): 2030 | 96.2% of 11,918 | 97.6% | 97.7% of the diagonals |
+| 6 December 2026: 2017 (fallow's technologies) | 99.7% of 12,200 | 100.0% | 100% of 2,791 |
+| 6 December 2026, the arable rent, energy crops, grass's greening term: 2030 | 97.8% of 11,918 | 98.5% | 99.5% of the diagonals |
 
 The 2017 rows of 28 October compare the recipe with CAPRI's CAPREG terms region by region on CAPRI's own regional units
 (the model's regions since 27 October 2026; the check had compared 4-character NUTS codes and found no pair after the

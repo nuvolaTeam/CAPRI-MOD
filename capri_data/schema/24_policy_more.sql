@@ -1,6 +1,16 @@
 -- Inputs under capri_data/2017/policy. Generated structure (types, NOT NULL, keys) from the files on 29 October 2026; units open where no
 -- builder or CAPRI file states them (value_units).
 
+-- file: capri_data/baselines/capri_greendeal_ref/1730/policy/cap14_entitlement_dual_2030.csv
+CREATE TABLE pol_cap14_entitlement_dual_2030 (
+    region VARCHAR NOT NULL,
+    dual_eur_ha DOUBLE NOT NULL,
+    PRIMARY KEY (region)
+);
+COMMENT ON TABLE pol_cap14_entitlement_dual_2030 IS 'The entitlement row''s multiplier at CAPRI''s 2030 calibration point per model region: CAPRI''s reference D_sumEntl over the 2030 deflator, 0 where it reports none (KNOWN_ISSUES K259; tools/build/build_entitlement_dual.py)';
+INSERT INTO value_units VALUES
+  ('pol_cap14_entitlement_dual_2030', 'dual_eur_ha', 'U_EuPerHa', 'builder', 'CAPRI''s D_sumEntl of the eligible activities, minus, over the 2030 deflator (EUR/ha, the model''s 2017 money)');
+
 -- file: capri_data/baselines/capri_greendeal_ref/1730/policy/cap_ceilings_2030.csv
 CREATE TABLE pol_cap_ceilings_2030 (
     capri_region VARCHAR NOT NULL,

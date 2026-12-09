@@ -32,7 +32,8 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 
 from capri_mod.policy.equations._gams import EPS, above_eps, gams_sum, nonzero  # noqa: F401 (re-exported)
-from capri_mod.policy.equations.policy import (  # noqa: F401 (APPTYPES re-exported)
+# APPTYPES re-exported
+from capri_mod.policy.equations.policy import (  # noqa: F401
     APPTYPES, p_dataCopy_LEVL, p_entlWght, p_entlWght1, p_premPaym_APPTYPE, p_premPaym_APPTYPE_inherit,
     p_premPaym_ApFact, p_premPaym_PRMD, p_premPaym_PRMD_reaggregate, p_premPaym_PRMR)
 

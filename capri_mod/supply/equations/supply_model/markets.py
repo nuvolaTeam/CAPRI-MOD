@@ -195,3 +195,33 @@ $endif.Pes1
     production over the model's heads) and rel_o CAPRI's per head of its activities; the sum is CAPRI's where o_a is
     the activities' average at the base shares."""
     return {o: float(z) * float(per_head[o]) * float(rel[o]) for o in per_head}
+
+
+def SUPBAL_netPutShare(p_onFarmShare):
+    r"""SUPBAL_(r, OMS)'s share of an output's production that reaches the net put v_netPutQuant, the sales LINEAR_
+    values at UVAG (l. 4642): the production less the seed and losses CAPRI keeps "in constant proportion"
+    (KNOWN_ISSUES K265). The regional model takes it on every term of an output's value in the objective (the crops'
+    and animals' net revenues, the yields' changes within a solve, the technology mix and split columns), as CAPRI's
+    net put carries it on every term of the production.
+
+    CAPRI's GAMS, SUPBAL_ (l. 4551-4611; the output term, l. 4582-4609):
+
+        SUPBAL_(RUNR_OMS_IN_SUPBAL(RUNR,OMS) %addtimedim%)  ..
+             v_netPutQuant(RUNR,OMS) $ ...
+             + ...
+                                =E=
+            SUM( (MPACT,A) $ (PACT_TO_O(MPACT,OMS) $ p_technFact(RUNR,MPACT,"LEVL",A)),
+                v_actLevl(RUNR,MPACT,A) * (%data%(RUNR,MPACT,OMS,"Y") ... * (p_technFact(RUNR,MPACT,OMS,A)+1.) * 0.001)
+    *                                      --- keep seed and v_lossQuant in
+    *                                      --- constant proportion
+                                                   * (1. - p_onFarmShare(RUNR,OMS))
+
+    with p_onFarmShare the member state's (SEDF + SEDM + LOSF) / GROF at "CUR" (supply/pmp.gms l. 41-49;
+    capri_mod/supply/equations/pmp.py p_onFarmShare; onfarm_share_<year>.csv).
+
+    In this project's notation: the net put's share of the production, 1 - s.
+
+    Departures from CAPRI: none. (A share above 1, seed and losses above the production, is CAPRI's NEG_OUTPUT: its
+    simulation fixes the producing activities, supply/prep_sim.gms l. 338-349, as the model does,
+    region_build._uncalibrated.)"""
+    return 1.0 - float(p_onFarmShare)

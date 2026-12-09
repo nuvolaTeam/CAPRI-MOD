@@ -8,11 +8,11 @@ on:
     branches: [ "main" ]
 
   schedule:
-    - cron: "17 2 * * 0"          # Sundays 02:17 UTC: the whole suite
+    - cron: "17 2 * * 0"          # Sundays 02:17 UTC: the fast suite (see SUITE below)
   workflow_dispatch:
     inputs:
       suite:
-        description: "fast (the tests not marked slow) or full (all)"
+        description: "fast (the tests not marked slow) or full (all; more than GitHub's hosted runner can finish)"
         type: choice
         options: [ "fast", "full" ]
         default: "fast"
@@ -30,7 +30,10 @@ jobs:
     timeout-minutes: 240
 
     env:
-      SUITE: ${{ github.event_name == 'schedule' && 'full' || inputs.suite || 'fast' }}
+      # the fast suite on every event; the full one only by hand. GitHub's hosted runner (2 cores) does not finish the
+      # full suite: the scheduled run of 6 December 2026 had run a quarter of its 1044 tests after 3 hours when the
+      # runner was shut down. The full suite runs on the project's 4-core cloud session before each merge into dev.
+      SUITE: ${{ inputs.suite || 'fast' }}
 
     strategy:
       fail-fast: false
@@ -40,10 +43,10 @@ jobs:
         python-version: [ "3.13" ]
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v5
 
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v6
       with:
         python-version: ${{ matrix.python-version }}
         cache: pip
@@ -65,7 +68,7 @@ jobs:
     # the market supply Hessians the tests measure are cached by content (.cache/market_supply_hessian): kept between
     # runs so later runs reuse those whose inputs did not change
     - name: Cache the market supply Hessians
-      uses: actions/cache@v4
+      uses: actions/cache@v5
       with:
         path: .cache
         key: hessians-${{ runner.os }}-py${{ matrix.python-version }}-${{ hashFiles('capri_data/**', 'capri_mod/**/*.py', 'capri_mod/settings/*.toml') }}
@@ -82,7 +85,7 @@ jobs:
 
     - name: Upload the test report
       if: always()
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v6
       with:
 
         name: pytest-report-${{ matrix.python-version }}-${{ env.SUITE }}

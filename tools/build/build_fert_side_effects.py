@@ -14,9 +14,11 @@ CAPRI's mineral N losses (GASTOTNETF_, supply_model.gms l. 3368-3394) include th
 changes how much of the N bought reaches the crops (NUTNED_, l. 1143; capri_mod/supply/capri_regional_nlp.py). Nitrate leaching and runoff effects: capmod has
 endoLeach on (capmod/set_global_variables.gms l. 55), so CAPRI keeps them (ghgMiti.gms l. 568-573 zeroes them only
 with endoLeach off): NITR_INH on mineral N NO3SLEA and NO3SRUN (system Mineral), NITR_INH_MAN NO3MLEA and NO3MRUN,
-weighted as ghgMiti.gms l. 557-565 does: liquid and solid entries by CAPRI's liquid share (n_cascade_factors.csv tsl,
-national as p_Nemidat TypeShare), animals by manure N x level of CAPRI's 2030 run (capri_mann_days_2030.csv), over the
-animals of the CAPRI region (srnuts2), else of the member state. The leaching share (LEACHN_) and the runoff of
+weighted as ghgMiti.gms l. 557-565 does: liquid and solid entries by CAPRI's liquid share (n_cascade_factors tsl,
+national as p_Nemidat TypeShare), animals by manure N x level of the base year, data(rs, maact, "mann" | "levl", "bas")
+(CAPREG's 2017 results, capri_mann_days_2017.csv; CAPRI's 2030 run's until 5 December 2026, KNOWN_ISSUES K261), over the
+animals of the CAPRI region (srnuts2), else of the member state. The file is of no year: CAPRI weights by the base
+year's animals whatever the simulation year. The leaching share (LEACHN_) and the runoff of
 mineral N (RUNTOTNETF_) and of manure (RUNSURFN_) use the option's change of the factor 1 - (1 - lit) x (1 + NMIN)
 (1 + NMAN for manure), computed where NMIN is known (capri_mod/supply/n_leaching.py). 
 The options on applied manure (target N2OMAN): the nitrification inhibitor (technology NITR_INH_MAN here) and,
@@ -88,9 +90,9 @@ def no3_weighted():
 def man_weighted():
     r"""(region, model technology, item) -> the weighted literature effect of the options on applied manure
     (NITR_INH_MAN, FERTTIME_MAN) on N2OAPP, NOXAPP, NH3APP, NO3MRUN and NO3MLEA, as CAPRI weights it: the liquid and
-    solid entries by the liquid share (n_cascade_factors.csv tsl, national as p_Nemidat TypeShare) and the animals by
-    manure N x level of CAPRI's 2030 run (capri_mann_days_2030.csv), over the animals of the CAPRI region (srnuts2),
-    else of the member state.
+    solid entries by the liquid share (n_cascade_factors tsl, national as p_Nemidat TypeShare) and the animals by
+    manure N x level of the base year (capri_mann_days_2017.csv, CAPREG's 2017 LEVL and MANN: CAPRI's "bas"), over the
+    animals of the CAPRI region (srnuts2), else of the member state.
 
     CAPRI's GAMS (envind/ghgMiti.gms l. 557-565):
 
@@ -106,19 +108,20 @@ def man_weighted():
 
     In this project's notation: X = sum_a (lit_liq,a TS_liq,a + lit_sol,a TS_sol,a) w_a / sum_a w_a; CAPRI's othImpact
     = [(1 - X)(1 + NMAN) - 1](-1), here written as X (the model applies the NMAN term, n_leaching.fert_effect;
-    FERTTIME_MAN's NMAN is 0, so its othImpact is X). Departures from CAPRI: the weights w_a are MANN x LEVL of
-    CAPRI's 2030 run ("Y"), CAPRI's of the base year ("bas"; against CAPRI's reference gdx, 234 regions: NH3APP and
-    NO3MRUN equal, N2OAPP and NOXAPP a median 0.0009 apart, at most 0.034, NO3MLEA at most 0.011; the inhibitor's NO3
-    items took these weights before)."""
+    FERTTIME_MAN's NMAN is 0, so its othImpact is X). Departures from CAPRI: none since 5 December 2026 (KNOWN_ISSUES
+    K261: until then the weights w_a were MANN x LEVL of CAPRI's 2030 run, "Y", where CAPRI's are of the base year,
+    "bas"; against CAPRI's reference gdx, 234 regions, NH3APP and NO3MRUN were equal, N2OAPP and NOXAPP a median 0.0009
+    apart, at most 0.034, NO3MLEA at most 0.011)."""
     full = read_source(RAW / "LitRevFertTech_p_litRevFertTechs_all.parquet", dtype=str, keep_default_na=False)
     items = MAN_ITEMS + MAN_NOX + NO3_MAN
     mm = full[full["technology"].isin(sorted(MAN_TECHS)) & full["system"].isin(["LIQUID", "SOLID"])
               & full["item"].isin(items)].astype({"value": float})
+    from _year_io import ypath
     A = ROOT / "capri_data" / "2017" / "abatement" / "ammonia"
-    fac = _read_csv(A / "n_cascade_factors.csv")
+    fac = _read_csv(ypath("abatement/ammonia/n_cascade_factors_{SIMY}.csv", 2017))      # tsl: of no year (K253, K261)
     tsl = {(r.region[:2], r.activity): float(r.value) for r in fac[fac.factor == "tsl"].itertuples()
            if r.region.endswith("000000")}
-    md = _read_csv(A.parents[2] / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
+    md = _read_csv(ypath("abatement/ammonia/capri_mann_days_{SIMY}.csv", 2017))         # CAPRI's "bas" (K261)
     md = md[md["item"].isin(["LEVL", "MANN"])].pivot_table(index=["region", "activity"], columns="item",
                                                            values="value", aggfunc="first").fillna(0.0)
     w = (md["LEVL"] * md["MANN"]).to_dict()

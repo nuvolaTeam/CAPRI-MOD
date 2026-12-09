@@ -35,21 +35,22 @@ from dataclasses import dataclass
 
 from capri_mod.data.definitions import capri_pairs, capri_set
 
-from capri_mod.projection.equations.year_data.data_sets import (  # noqa: E402,F401  the parts (moved as they were)
+# the parts (moved as they were)
+from capri_mod.projection.equations.year_data.data_sets import (  # noqa: F401
     Data, OSet, YearSets)
-from capri_mod.projection.equations.year_data.base_year import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.projection.equations.year_data.base_year import (
     DATA2_base_deletions, DATA2_base_labour_and_nutrients, DATA_BAS_from_capreg, check_uaar_base, DATA_CERE_HSTY)
-from capri_mod.projection.equations.year_data.trends import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.projection.equations.year_data.trends import (
     DATA2_GROF_FODDI, DATA2_feeds_not_in_base, DATA_TRD_from_trends, DATA_TRD_small_areas, DATA_TRD_GROF_OCRO, DATA_TRD_FALL_invented,
     DATA_TRD_small_quantities, delete_tiny_activity_level, check_uaar_trend, DATA_TRD_young_animals_fixed, FROM_CAPTRD_, DATA_TRD_LOSF_STRA,
     DATA_TRD_LOSF_ratio, DATA_TRD_GROF_FODDI)
-from capri_mod.projection.equations.year_data.simulation_year import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.projection.equations.year_data.simulation_year import (
     DATA_Y_, DATA_Y_UAAR, DATA_young_animal_coefficients, DATA_delete_positions, DATA_MS_feed_balances, DATA_split_activities,
     DATA_delete_after_year, DATA_NO_QUTS_SGMI, DATA_BIOF_PRCB_WHEA, DATA_EXOG_tiny_feedstocks, DATA_FSTG_PROD_biofuels, DATA_DDGS,
     DATA_PRCY_CAK, DATA_MAPR_MLK_small, DATA_FATSPROT_MILK)
-from capri_mod.projection.equations.year_data.residues import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.projection.equations.year_data.residues import (  # noqa: F401
     ResidsParams, DATA_ARES, _necr_yield, DATA_NECR_LEVL_1_2, DATA_SECG_ARES_bio)
-from capri_mod.projection.equations.year_data.checks import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.projection.equations.year_data.checks import (
     DATA_delete_contents, assert_year_data)
 
 

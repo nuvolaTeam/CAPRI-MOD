@@ -147,10 +147,14 @@ class ConstraintsBlock:
         _seta_acts = [a for a in ("VSET", "FALL") if a in acts_idx]
         _fall_up = None                   # FALL's upper bound under the floor (CAPRI's 0.5 x UAAR per technology)
         if set_aside_requirement and set_aside_requirement > 0 and _seta_acts:
-            uaa_total = (self._land_of("ARABLE")
-                         + self._land_of("PERMANENT")
-                         + self._land_of("GRASSLAND")
-                         + self._land_of("FALLOW"))
+            # CAPRI's p_baselineDataout(UAAR): the land types without slack at the run's base (the land market's base
+            # areas, CAPRI's UAAR), else the crops' base areas; until 5 December 2026 the region's land data, 3-4% below
+            # CAPRI's UAAR in BG010000 and AT120000 (KNOWN_ISSUES K258)
+            from capri_mod.supply.equations.greendeal.landscape import p_baselineDataout_UAAR
+            _lm = getattr(self.data, "land_market", None) or {}
+            _lb = (_lm.get("base_kha") if hasattr(_lm, "get") else None) or {}
+            uaa_total = p_baselineDataout_UAAR({t: _lb.get(t) for t in ("ARAC", "GRAS", "FRUN") if t in _lb},
+                                               [float(self._base_levels().get(a, 0.0)) for a in CROPS])
             _pp = getattr(self.data, "landscape_target_pp", None)
             if _pp is not None:
                 # CAPRI's own rule (pol_input/greendeal/landscape.gms):

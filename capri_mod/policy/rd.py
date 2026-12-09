@@ -45,7 +45,8 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from capri_mod.policy.equations.extend_rd_baseline import (  # noqa: F401 (_nz, _num, _div, _gsum: GAMS's EPS arithmetic)
+# _nz, _num, _div, _gsum: GAMS's EPS arithmetic
+from capri_mod.policy.equations.extend_rd_baseline import (  # noqa: F401
     _div, _gsum, _num, _nz, p_rdBudget_plan, p_rdBudget_spend, p_rdBudget_spend_from_above, p_rdSpendingPeriod_abs,
     p_rdSpendingPeriod_ave, p_rdSpendingPeriod_nobs, p_rdSpendingPeriod_rest, p_rdSpendingPeriod_weight,
     p_rdSpendingPeriod_weight_scaled, p_rdSpendingPeriod_weight_shock, p_rdSpendingPeriod_weight_sum)

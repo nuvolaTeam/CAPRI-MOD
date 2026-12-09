@@ -99,8 +99,8 @@ COMMENT ON TABLE amm_rcemissions IS 'MITERRA emission and excretion coefficients
 INSERT INTO value_units VALUES
   ('amm_rcemissions', 'value', NULL, 'open', 'RCEmissions value');
 
--- file: capri_data/2017/abatement/ammonia/ad_option.csv
-CREATE TABLE amm_ad_option (
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/ad_option_2030.csv
+CREATE TABLE amm_ad_option_2030 (
     region VARCHAR NOT NULL,
     activity VARCHAR NOT NULL,
     lg DOUBLE NOT NULL,
@@ -117,22 +117,54 @@ CREATE TABLE amm_ad_option (
     vser_source VARCHAR NOT NULL,
     PRIMARY KEY (region, activity, vser_source)
 );
-COMMENT ON TABLE amm_ad_option IS 'CAPRI''s anaerobic digestion option AD_AnCh per unit and activity (envind/ammo_tech.gms; build_ad_option.py) (tools/build/build_ad_option.py)';
+COMMENT ON TABLE amm_ad_option_2030 IS 'CAPRI''s anaerobic digestion option AD_AnCh per unit and activity (envind/ammo_tech.gms; build_ad_option.py) (tools/build/build_ad_option.py) The 2030 run''s (capri_data/2017/abatement/ammonia/ad_option.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('amm_ad_option', 'lg', NULL, 'open', 'ad_option lg'),
-  ('amm_ad_option', 'ini', NULL, 'open', 'ad_option ini'),
-  ('amm_ad_option', 'max', NULL, 'open', 'ad_option max'),
-  ('amm_ad_option', 'r_ch4', NULL, 'open', 'ad_option r_ch4'),
-  ('amm_ad_option', 'costParLin', NULL, 'open', 'ad_option costParLin'),
-  ('amm_ad_option', 'costParSqr', NULL, 'open', 'ad_option costParSqr'),
-  ('amm_ad_option', 'revenue', NULL, 'open', 'ad_option revenue'),
-  ('amm_ad_option', 'pmpParSqr', NULL, 'open', 'ad_option pmpParSqr'),
-  ('amm_ad_option', 'thresh', NULL, 'open', 'ad_option thresh'),
-  ('amm_ad_option', 'slope', NULL, 'open', 'ad_option slope'),
-  ('amm_ad_option', 'vser', NULL, 'open', 'ad_option vser');
+  ('amm_ad_option_2030', 'lg', NULL, 'open', 'ad_option lg'),
+  ('amm_ad_option_2030', 'ini', NULL, 'open', 'ad_option ini'),
+  ('amm_ad_option_2030', 'max', NULL, 'open', 'ad_option max'),
+  ('amm_ad_option_2030', 'r_ch4', NULL, 'open', 'ad_option r_ch4'),
+  ('amm_ad_option_2030', 'costParLin', NULL, 'open', 'ad_option costParLin'),
+  ('amm_ad_option_2030', 'costParSqr', NULL, 'open', 'ad_option costParSqr'),
+  ('amm_ad_option_2030', 'revenue', NULL, 'open', 'ad_option revenue'),
+  ('amm_ad_option_2030', 'pmpParSqr', NULL, 'open', 'ad_option pmpParSqr'),
+  ('amm_ad_option_2030', 'thresh', NULL, 'open', 'ad_option thresh'),
+  ('amm_ad_option_2030', 'slope', NULL, 'open', 'ad_option slope'),
+  ('amm_ad_option_2030', 'vser', NULL, 'open', 'ad_option vser');
 
--- file: capri_data/2017/abatement/ammonia/ammonia_tech_model.csv
-CREATE TABLE amm_ammonia_tech_model (
+-- file: capri_data/2017/abatement/ammonia/ad_option_2017.csv
+CREATE TABLE amm_ad_option_2017 (
+    region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    lg DOUBLE NOT NULL,
+    ini DOUBLE NOT NULL,
+    "max" DOUBLE NOT NULL,
+    r_ch4 DOUBLE NOT NULL,
+    costParLin DOUBLE NOT NULL,
+    costParSqr DOUBLE NOT NULL,
+    revenue DOUBLE NOT NULL,
+    pmpParSqr DOUBLE NOT NULL,
+    thresh DOUBLE NOT NULL,
+    slope DOUBLE NOT NULL,
+    vser DOUBLE NOT NULL,
+    vser_source VARCHAR NOT NULL,
+    PRIMARY KEY (region, activity, vser_source)
+);
+COMMENT ON TABLE amm_ad_option_2017 IS 'CAPRI''s anaerobic digestion option AD_AnCh per unit and activity (envind/ammo_tech.gms; build_ad_option.py) (tools/build/build_ad_option.py) The base year''s (2017): on CAPREG''''s 2017 animals, CAPRI''''s inflation p_infl ** 0 (KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('amm_ad_option_2017', 'lg', NULL, 'open', 'ad_option lg'),
+  ('amm_ad_option_2017', 'ini', NULL, 'open', 'ad_option ini'),
+  ('amm_ad_option_2017', 'max', NULL, 'open', 'ad_option max'),
+  ('amm_ad_option_2017', 'r_ch4', NULL, 'open', 'ad_option r_ch4'),
+  ('amm_ad_option_2017', 'costParLin', NULL, 'open', 'ad_option costParLin'),
+  ('amm_ad_option_2017', 'costParSqr', NULL, 'open', 'ad_option costParSqr'),
+  ('amm_ad_option_2017', 'revenue', NULL, 'open', 'ad_option revenue'),
+  ('amm_ad_option_2017', 'pmpParSqr', NULL, 'open', 'ad_option pmpParSqr'),
+  ('amm_ad_option_2017', 'thresh', NULL, 'open', 'ad_option thresh'),
+  ('amm_ad_option_2017', 'slope', NULL, 'open', 'ad_option slope'),
+  ('amm_ad_option_2017', 'vser', NULL, 'open', 'ad_option vser');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/ammonia_tech_model_2030.csv
+CREATE TABLE amm_ammonia_tech_model_2030 (
     region VARCHAR NOT NULL,
     animal VARCHAR NOT NULL,
     "sub" VARCHAR NOT NULL,
@@ -160,31 +192,83 @@ CREATE TABLE amm_ammonia_tech_model (
     revenue DOUBLE NOT NULL,
     PRIMARY KEY (region, animal, "sub", technology, "group")
 );
-COMMENT ON TABLE amm_ammonia_tech_model IS 'the ammonia technologies on the model''s animals: CAPRI''s options, weights and the N cascade terms (build_ammonia_tech_model.py) (tools/build/build_ammonia_tech_model.py)';
+COMMENT ON TABLE amm_ammonia_tech_model_2030 IS 'the ammonia technologies on the model''s animals: CAPRI''s options, weights and the N cascade terms (build_ammonia_tech_model.py) (tools/build/build_ammonia_tech_model.py) The 2030 run''s (capri_data/2017/abatement/ammonia/ammonia_tech_model.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('amm_ammonia_tech_model', 'weight', NULL, 'open', 'ammonia_tech_model weight'),
-  ('amm_ammonia_tech_model', 'stock_factor', NULL, 'open', 'ammonia_tech_model stock_factor'),
-  ('amm_ammonia_tech_model', 'mann_rel', NULL, 'open', 'ammonia_tech_model mann_rel'),
-  ('amm_ammonia_tech_model', 'kappa1', NULL, 'open', 'ammonia_tech_model kappa1'),
-  ('amm_ammonia_tech_model', 'slope', NULL, 'open', 'ammonia_tech_model slope'),
-  ('amm_ammonia_tech_model', 'thresh', NULL, 'open', 'ammonia_tech_model thresh'),
-  ('amm_ammonia_tech_model', 'ini', NULL, 'open', 'ammonia_tech_model ini'),
-  ('amm_ammonia_tech_model', 'max', NULL, 'open', 'ammonia_tech_model max'),
-  ('amm_ammonia_tech_model', 'rH', NULL, 'open', 'ammonia_tech_model rH'),
-  ('amm_ammonia_tech_model', 'rS', NULL, 'open', 'ammonia_tech_model rS'),
-  ('amm_ammonia_tech_model', 'rA', NULL, 'open', 'ammonia_tech_model rA'),
-  ('amm_ammonia_tech_model', 'g', NULL, 'open', 'ammonia_tech_model g'),
-  ('amm_ammonia_tech_model', 'fG', NULL, 'open', 'ammonia_tech_model fG'),
-  ('amm_ammonia_tech_model', 'fH', NULL, 'open', 'ammonia_tech_model fH'),
-  ('amm_ammonia_tech_model', 'fS', NULL, 'open', 'ammonia_tech_model fS'),
-  ('amm_ammonia_tech_model', 'fA', NULL, 'open', 'ammonia_tech_model fA'),
-  ('amm_ammonia_tech_model', 'lg', NULL, 'open', 'ammonia_tech_model lg'),
-  ('amm_ammonia_tech_model', 'r_ch4', NULL, 'open', 'ammonia_tech_model r_ch4'),
-  ('amm_ammonia_tech_model', 'kappa2', NULL, 'open', 'ammonia_tech_model kappa2'),
-  ('amm_ammonia_tech_model', 'revenue', NULL, 'open', 'ammonia_tech_model revenue');
+  ('amm_ammonia_tech_model_2030', 'weight', NULL, 'open', 'ammonia_tech_model weight'),
+  ('amm_ammonia_tech_model_2030', 'stock_factor', NULL, 'open', 'ammonia_tech_model stock_factor'),
+  ('amm_ammonia_tech_model_2030', 'mann_rel', NULL, 'open', 'ammonia_tech_model mann_rel'),
+  ('amm_ammonia_tech_model_2030', 'kappa1', NULL, 'open', 'ammonia_tech_model kappa1'),
+  ('amm_ammonia_tech_model_2030', 'slope', NULL, 'open', 'ammonia_tech_model slope'),
+  ('amm_ammonia_tech_model_2030', 'thresh', NULL, 'open', 'ammonia_tech_model thresh'),
+  ('amm_ammonia_tech_model_2030', 'ini', NULL, 'open', 'ammonia_tech_model ini'),
+  ('amm_ammonia_tech_model_2030', 'max', NULL, 'open', 'ammonia_tech_model max'),
+  ('amm_ammonia_tech_model_2030', 'rH', NULL, 'open', 'ammonia_tech_model rH'),
+  ('amm_ammonia_tech_model_2030', 'rS', NULL, 'open', 'ammonia_tech_model rS'),
+  ('amm_ammonia_tech_model_2030', 'rA', NULL, 'open', 'ammonia_tech_model rA'),
+  ('amm_ammonia_tech_model_2030', 'g', NULL, 'open', 'ammonia_tech_model g'),
+  ('amm_ammonia_tech_model_2030', 'fG', NULL, 'open', 'ammonia_tech_model fG'),
+  ('amm_ammonia_tech_model_2030', 'fH', NULL, 'open', 'ammonia_tech_model fH'),
+  ('amm_ammonia_tech_model_2030', 'fS', NULL, 'open', 'ammonia_tech_model fS'),
+  ('amm_ammonia_tech_model_2030', 'fA', NULL, 'open', 'ammonia_tech_model fA'),
+  ('amm_ammonia_tech_model_2030', 'lg', NULL, 'open', 'ammonia_tech_model lg'),
+  ('amm_ammonia_tech_model_2030', 'r_ch4', NULL, 'open', 'ammonia_tech_model r_ch4'),
+  ('amm_ammonia_tech_model_2030', 'kappa2', NULL, 'open', 'ammonia_tech_model kappa2'),
+  ('amm_ammonia_tech_model_2030', 'revenue', NULL, 'open', 'ammonia_tech_model revenue');
 
--- file: capri_data/2017/abatement/ammonia/ammonia_technologies.csv
-CREATE TABLE amm_ammonia_technologies (
+-- file: capri_data/2017/abatement/ammonia/ammonia_tech_model_2017.csv
+CREATE TABLE amm_ammonia_tech_model_2017 (
+    region VARCHAR NOT NULL,
+    animal VARCHAR NOT NULL,
+    "sub" VARCHAR NOT NULL,
+    weight DOUBLE NOT NULL,
+    stock_factor DOUBLE NOT NULL,
+    mann_rel DOUBLE NOT NULL,
+    technology VARCHAR NOT NULL,
+    "group" VARCHAR NOT NULL,
+    kappa1 DOUBLE NOT NULL,
+    slope DOUBLE,
+    thresh DOUBLE NOT NULL,
+    ini DOUBLE NOT NULL,
+    "max" DOUBLE NOT NULL,
+    rH DOUBLE NOT NULL,
+    rS DOUBLE NOT NULL,
+    rA DOUBLE NOT NULL,
+    g DOUBLE NOT NULL,
+    fG DOUBLE NOT NULL,
+    fH DOUBLE NOT NULL,
+    fS DOUBLE NOT NULL,
+    fA DOUBLE NOT NULL,
+    lg DOUBLE,
+    r_ch4 DOUBLE,
+    kappa2 DOUBLE NOT NULL,
+    revenue DOUBLE NOT NULL,
+    PRIMARY KEY (region, animal, "sub", technology, "group")
+);
+COMMENT ON TABLE amm_ammonia_tech_model_2017 IS 'the ammonia technologies on the model''s animals: CAPRI''s options, weights and the N cascade terms (build_ammonia_tech_model.py) (tools/build/build_ammonia_tech_model.py) The base year''s (2017): CAPREG''''s 2017 animals and the options of 2017 (KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('amm_ammonia_tech_model_2017', 'weight', NULL, 'open', 'ammonia_tech_model weight'),
+  ('amm_ammonia_tech_model_2017', 'stock_factor', NULL, 'open', 'ammonia_tech_model stock_factor'),
+  ('amm_ammonia_tech_model_2017', 'mann_rel', NULL, 'open', 'ammonia_tech_model mann_rel'),
+  ('amm_ammonia_tech_model_2017', 'kappa1', NULL, 'open', 'ammonia_tech_model kappa1'),
+  ('amm_ammonia_tech_model_2017', 'slope', NULL, 'open', 'ammonia_tech_model slope'),
+  ('amm_ammonia_tech_model_2017', 'thresh', NULL, 'open', 'ammonia_tech_model thresh'),
+  ('amm_ammonia_tech_model_2017', 'ini', NULL, 'open', 'ammonia_tech_model ini'),
+  ('amm_ammonia_tech_model_2017', 'max', NULL, 'open', 'ammonia_tech_model max'),
+  ('amm_ammonia_tech_model_2017', 'rH', NULL, 'open', 'ammonia_tech_model rH'),
+  ('amm_ammonia_tech_model_2017', 'rS', NULL, 'open', 'ammonia_tech_model rS'),
+  ('amm_ammonia_tech_model_2017', 'rA', NULL, 'open', 'ammonia_tech_model rA'),
+  ('amm_ammonia_tech_model_2017', 'g', NULL, 'open', 'ammonia_tech_model g'),
+  ('amm_ammonia_tech_model_2017', 'fG', NULL, 'open', 'ammonia_tech_model fG'),
+  ('amm_ammonia_tech_model_2017', 'fH', NULL, 'open', 'ammonia_tech_model fH'),
+  ('amm_ammonia_tech_model_2017', 'fS', NULL, 'open', 'ammonia_tech_model fS'),
+  ('amm_ammonia_tech_model_2017', 'fA', NULL, 'open', 'ammonia_tech_model fA'),
+  ('amm_ammonia_tech_model_2017', 'lg', NULL, 'open', 'ammonia_tech_model lg'),
+  ('amm_ammonia_tech_model_2017', 'r_ch4', NULL, 'open', 'ammonia_tech_model r_ch4'),
+  ('amm_ammonia_tech_model_2017', 'kappa2', NULL, 'open', 'ammonia_tech_model kappa2'),
+  ('amm_ammonia_tech_model_2017', 'revenue', NULL, 'open', 'ammonia_tech_model revenue');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/ammonia_technologies_2030.csv
+CREATE TABLE amm_ammonia_technologies_2030 (
     region VARCHAR NOT NULL,
     activity VARCHAR NOT NULL,
     technology VARCHAR NOT NULL,
@@ -199,16 +283,43 @@ CREATE TABLE amm_ammonia_technologies (
     grazing_share DOUBLE NOT NULL,
     PRIMARY KEY (region, activity, technology, target)
 );
-COMMENT ON TABLE amm_ammonia_technologies IS 'CAPRI''s ammonia technologies p_ghgMiti per CAPRI region and activity (envind/ammo_tech.gms; build_ammonia_technologies.py) (tools/build/build_ammonia_technologies.py)';
+COMMENT ON TABLE amm_ammonia_technologies_2030 IS 'CAPRI''s ammonia technologies p_ghgMiti per CAPRI region and activity (envind/ammo_tech.gms; build_ammonia_technologies.py) (tools/build/build_ammonia_technologies.py) The 2030 run''s (capri_data/2017/abatement/ammonia/ammonia_technologies.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('amm_ammonia_technologies', 'CostParLin', NULL, 'open', 'ammonia_technologies CostParLin'),
-  ('amm_ammonia_technologies', 'CostParSqr', NULL, 'open', 'ammonia_technologies CostParSqr'),
-  ('amm_ammonia_technologies', 'IniShare', NULL, 'open', 'ammonia_technologies IniShare'),
-  ('amm_ammonia_technologies', 'MaxShare', NULL, 'open', 'ammonia_technologies MaxShare'),
-  ('amm_ammonia_technologies', 'qemitt', NULL, 'open', 'ammonia_technologies qemitt'),
-  ('amm_ammonia_technologies', 'applicability', NULL, 'open', 'ammonia_technologies applicability'),
-  ('amm_ammonia_technologies', 'liquid_share', NULL, 'open', 'ammonia_technologies liquid_share'),
-  ('amm_ammonia_technologies', 'grazing_share', NULL, 'open', 'ammonia_technologies grazing_share');
+  ('amm_ammonia_technologies_2030', 'CostParLin', NULL, 'open', 'ammonia_technologies CostParLin'),
+  ('amm_ammonia_technologies_2030', 'CostParSqr', NULL, 'open', 'ammonia_technologies CostParSqr'),
+  ('amm_ammonia_technologies_2030', 'IniShare', NULL, 'open', 'ammonia_technologies IniShare'),
+  ('amm_ammonia_technologies_2030', 'MaxShare', NULL, 'open', 'ammonia_technologies MaxShare'),
+  ('amm_ammonia_technologies_2030', 'qemitt', NULL, 'open', 'ammonia_technologies qemitt'),
+  ('amm_ammonia_technologies_2030', 'applicability', NULL, 'open', 'ammonia_technologies applicability'),
+  ('amm_ammonia_technologies_2030', 'liquid_share', NULL, 'open', 'ammonia_technologies liquid_share'),
+  ('amm_ammonia_technologies_2030', 'grazing_share', NULL, 'open', 'ammonia_technologies grazing_share');
+
+-- file: capri_data/2017/abatement/ammonia/ammonia_technologies_2017.csv
+CREATE TABLE amm_ammonia_technologies_2017 (
+    region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    technology VARCHAR NOT NULL,
+    target VARCHAR NOT NULL,
+    CostParLin DOUBLE,
+    CostParSqr DOUBLE,
+    IniShare DOUBLE NOT NULL,
+    MaxShare DOUBLE NOT NULL,
+    qemitt DOUBLE,
+    applicability DOUBLE NOT NULL,
+    liquid_share DOUBLE NOT NULL,
+    grazing_share DOUBLE NOT NULL,
+    PRIMARY KEY (region, activity, technology, target)
+);
+COMMENT ON TABLE amm_ammonia_technologies_2017 IS 'CAPRI''s ammonia technologies p_ghgMiti per CAPRI region and activity (envind/ammo_tech.gms; build_ammonia_technologies.py) (tools/build/build_ammonia_technologies.py) The base year''s (2017): CAPREG''''s 2017 animals (MANN, DAYS) and cost curves on its herds (KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('amm_ammonia_technologies_2017', 'CostParLin', NULL, 'open', 'ammonia_technologies CostParLin'),
+  ('amm_ammonia_technologies_2017', 'CostParSqr', NULL, 'open', 'ammonia_technologies CostParSqr'),
+  ('amm_ammonia_technologies_2017', 'IniShare', NULL, 'open', 'ammonia_technologies IniShare'),
+  ('amm_ammonia_technologies_2017', 'MaxShare', NULL, 'open', 'ammonia_technologies MaxShare'),
+  ('amm_ammonia_technologies_2017', 'qemitt', NULL, 'open', 'ammonia_technologies qemitt'),
+  ('amm_ammonia_technologies_2017', 'applicability', NULL, 'open', 'ammonia_technologies applicability'),
+  ('amm_ammonia_technologies_2017', 'liquid_share', NULL, 'open', 'ammonia_technologies liquid_share'),
+  ('amm_ammonia_technologies_2017', 'grazing_share', NULL, 'open', 'ammonia_technologies grazing_share');
 
 -- file: capri_data/2017/abatement/ammonia/bNumAniRAINS.csv
 CREATE TABLE amm_bnumanirains (
@@ -233,6 +344,18 @@ CREATE TABLE amm_capri_mann_days_2030 (
 COMMENT ON TABLE amm_capri_mann_days_2030 IS 'CAPRI''s 2030 levels, manure N and stable days per CAPRI region and activity (build_ammonia_herd_inputs.py) (tools/build/build_ammonia_herd_inputs.py)';
 INSERT INTO value_units VALUES
   ('amm_capri_mann_days_2030', 'value', NULL, 'open', 'capri_mann_days_2030 value');
+
+-- file: capri_data/2017/abatement/ammonia/capri_mann_days_2017.csv
+CREATE TABLE amm_capri_mann_days_2017 (
+    region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    "item" VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, activity, "item")
+);
+COMMENT ON TABLE amm_capri_mann_days_2017 IS 'CAPRI''s 2030 levels, manure N and stable days per CAPRI region and activity (build_ammonia_herd_inputs.py) (tools/build/build_ammonia_herd_inputs.py) The base year''s (2017): CAPREG''s 2017 LEVL, MANN and DAYS at Y on CAPRI''s regional units and member states (capreg_y_2017.parquet; KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('amm_capri_mann_days_2017', 'value', NULL, 'open', 'capri_mann_days_2030 value');
 
 -- file: capri_data/2017/abatement/ammonia/costs/p_addDemand.csv
 CREATE TABLE amm_p_adddemand (
@@ -357,8 +480,8 @@ COMMENT ON TABLE amm_p_stortime IS 'storage time by country, months (ammo_cost.g
 INSERT INTO value_units VALUES
   ('amm_p_stortime', 'value', NULL, 'open', 'p_storTime value');
 
--- file: capri_data/2017/abatement/ammonia/n_cascade_effects.csv
-CREATE TABLE amm_n_cascade_effects (
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/n_cascade_effects_2030.csv
+CREATE TABLE amm_n_cascade_effects_2030 (
     region VARCHAR NOT NULL,
     activity VARCHAR NOT NULL,
     technology VARCHAR NOT NULL,
@@ -366,46 +489,96 @@ CREATE TABLE amm_n_cascade_effects (
     "value" DOUBLE NOT NULL,
     PRIMARY KEY (region, activity, technology, "item")
 );
-COMMENT ON TABLE amm_n_cascade_effects IS 'the technologies'' effects on the N cascade items per region and activity (envind/ghgMiti.gms; build_n_cascade.py) (tools/build/build_n_cascade.py)';
+COMMENT ON TABLE amm_n_cascade_effects_2030 IS 'the technologies'' effects on the N cascade items per region and activity (envind/ghgMiti.gms; build_n_cascade.py) (tools/build/build_n_cascade.py) The 2030 run''s (capri_data/2017/abatement/ammonia/n_cascade_effects.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('amm_n_cascade_effects', 'value', NULL, 'open', 'n_cascade_effects value');
+  ('amm_n_cascade_effects_2030', 'value', NULL, 'open', 'n_cascade_effects value');
 
--- file: capri_data/2017/abatement/ammonia/n_cascade_factors.csv
-CREATE TABLE amm_n_cascade_factors (
+-- file: capri_data/2017/abatement/ammonia/n_cascade_effects_2017.csv
+CREATE TABLE amm_n_cascade_effects_2017 (
+    region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    technology VARCHAR NOT NULL,
+    "item" VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, activity, technology, "item")
+);
+COMMENT ON TABLE amm_n_cascade_effects_2017 IS 'the technologies'' effects on the N cascade items per region and activity (envind/ghgMiti.gms; build_n_cascade.py) (tools/build/build_n_cascade.py) The base year''s (2017): for CAPREG''''s 2017 animals (KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('amm_n_cascade_effects_2017', 'value', NULL, 'open', 'n_cascade_effects value');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/n_cascade_factors_2030.csv
+CREATE TABLE amm_n_cascade_factors_2030 (
     region VARCHAR NOT NULL,
     activity VARCHAR NOT NULL,
     factor VARCHAR NOT NULL,
     "value" DOUBLE NOT NULL,
     PRIMARY KEY (region, activity, factor)
 );
-COMMENT ON TABLE amm_n_cascade_factors IS 'the N cascade factors per region and activity (build_n_cascade.py) (tools/build/build_n_cascade.py)';
+COMMENT ON TABLE amm_n_cascade_factors_2030 IS 'the N cascade factors per region and activity (build_n_cascade.py) (tools/build/build_n_cascade.py) The 2030 run''s (capri_data/2017/abatement/ammonia/n_cascade_factors.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('amm_n_cascade_factors', 'value', NULL, 'open', 'n_cascade_factors value');
+  ('amm_n_cascade_factors_2030', 'value', NULL, 'open', 'n_cascade_factors value');
 
--- file: capri_data/2017/abatement/ammonia/n_cascade_region.csv
-CREATE TABLE amm_n_cascade_region (
+-- file: capri_data/2017/abatement/ammonia/n_cascade_factors_2017.csv
+CREATE TABLE amm_n_cascade_factors_2017 (
+    region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    factor VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, activity, factor)
+);
+COMMENT ON TABLE amm_n_cascade_factors_2017 IS 'the N cascade factors per region and activity (build_n_cascade.py) (tools/build/build_n_cascade.py) The base year''s (2017): for CAPREG''''s 2017 animals (KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('amm_n_cascade_factors_2017', 'value', NULL, 'open', 'n_cascade_factors value');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/n_cascade_region_2030.csv
+CREATE TABLE amm_n_cascade_region_2030 (
     region VARCHAR NOT NULL,
     factor VARCHAR NOT NULL,
     "value" DOUBLE NOT NULL,
     PRIMARY KEY (region, factor)
 );
-COMMENT ON TABLE amm_n_cascade_region IS 'the regional N cascade factors (build_n_cascade.py) (tools/build/build_n_cascade.py)';
+COMMENT ON TABLE amm_n_cascade_region_2030 IS 'the regional N cascade factors (build_n_cascade.py) (tools/build/build_n_cascade.py) The 2030 run''s (capri_data/2017/abatement/ammonia/n_cascade_region.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('amm_n_cascade_region', 'value', NULL, 'open', 'n_cascade_region value');
+  ('amm_n_cascade_region_2030', 'value', NULL, 'open', 'n_cascade_region value');
 
--- file: capri_data/2017/abatement/ammonia/n_leaching_region.csv
-CREATE TABLE amm_n_leaching_region (
+-- file: capri_data/2017/abatement/ammonia/n_cascade_region_2017.csv
+CREATE TABLE amm_n_cascade_region_2017 (
+    region VARCHAR NOT NULL,
+    factor VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, factor)
+);
+COMMENT ON TABLE amm_n_cascade_region_2017 IS 'the regional N cascade factors (build_n_cascade.py) (tools/build/build_n_cascade.py) The base year''s (2017): for CAPREG''''s 2017 regions with animals (KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('amm_n_cascade_region_2017', 'value', NULL, 'open', 'n_cascade_region value');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/n_leaching_region_2030.csv
+CREATE TABLE amm_n_leaching_region_2030 (
     region VARCHAR NOT NULL,
     leach_base DOUBLE,
     leach_ini DOUBLE NOT NULL,
     exp_imp DOUBLE NOT NULL,
     PRIMARY KEY (region)
 );
-COMMENT ON TABLE amm_n_leaching_region IS 'regional leaching fractions (build_n_leaching.py) (tools/build/build_n_leaching.py)';
+COMMENT ON TABLE amm_n_leaching_region_2030 IS 'regional leaching fractions (build_n_leaching.py) (tools/build/build_n_leaching.py) The 2030 run''s (capri_data/2017/abatement/ammonia/n_leaching_region.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('amm_n_leaching_region', 'leach_base', NULL, 'open', 'n_leaching_region leach_base'),
-  ('amm_n_leaching_region', 'leach_ini', NULL, 'open', 'n_leaching_region leach_ini'),
-  ('amm_n_leaching_region', 'exp_imp', NULL, 'open', 'n_leaching_region exp_imp');
+  ('amm_n_leaching_region_2030', 'leach_base', NULL, 'open', 'n_leaching_region leach_base'),
+  ('amm_n_leaching_region_2030', 'leach_ini', NULL, 'open', 'n_leaching_region leach_ini'),
+  ('amm_n_leaching_region_2030', 'exp_imp', NULL, 'open', 'n_leaching_region exp_imp');
+
+-- file: capri_data/2017/abatement/ammonia/n_leaching_region_2017.csv
+CREATE TABLE amm_n_leaching_region_2017 (
+    region VARCHAR NOT NULL,
+    leach_base DOUBLE,
+    leach_ini DOUBLE,   -- empty where CAPREG has no SURSOI (K253)
+    exp_imp DOUBLE NOT NULL,
+    PRIMARY KEY (region)
+);
+COMMENT ON TABLE amm_n_leaching_region_2017 IS 'regional leaching fractions (build_n_leaching.py) (tools/build/build_n_leaching.py) The base year''s (2017): CAPREG''''s 2017 leaching share LEACHI / SURSOI and EXPPRD / IMPORT (KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('amm_n_leaching_region_2017', 'leach_base', NULL, 'open', 'n_leaching_region leach_base'),
+  ('amm_n_leaching_region_2017', 'leach_ini', NULL, 'open', 'n_leaching_region leach_ini'),
+  ('amm_n_leaching_region_2017', 'exp_imp', NULL, 'open', 'n_leaching_region exp_imp');
 
 -- file: capri_data/2017/abatement/ammonia/p_Heads.csv
 CREATE TABLE amm_p_heads (
@@ -532,8 +705,8 @@ INSERT INTO value_units VALUES
 -- No rule on the region codes: CAPRI's MITERRA files carry codes outside RALL (other NUTS versions: Turkish and
 -- Norwegian NUTS-2 regions, FR9x, HR03/HR04, SI01/SI02, LU000000), which the model's units do not read.
 
--- file: capri_data/2017/abatement/ammonia/farm_size_noneu.csv
-CREATE TABLE amm_farm_size_noneu (
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/farm_size_noneu_2030.csv
+CREATE TABLE amm_farm_size_noneu_2030 (
     region VARCHAR NOT NULL,
     ad_activity VARCHAR NOT NULL,
     size_class VARCHAR NOT NULL,
@@ -542,19 +715,46 @@ CREATE TABLE amm_farm_size_noneu (
     heads_per_hold DOUBLE NOT NULL,
     PRIMARY KEY (region, ad_activity, size_class)
 );
-COMMENT ON TABLE amm_farm_size_noneu IS 'CAPRI''s farm structure of the Western Balkans and Turkey''s units, estimated as envind/prep_farm_size_data_for_miti.gms does (m_fsclass, m_heads_per_hold; targets the fallback_Balkan averages of Romania, Bulgaria and Croatia; CAPRI''s 2030 Green Deal animals): p_Heads (heads), p_holdLSU, p_heads_per_hold by animal group and LSU size class (tools/build/build_farm_size_noneu.py)';
+COMMENT ON TABLE amm_farm_size_noneu_2030 IS 'CAPRI''s farm structure of the Western Balkans and Turkey''s units, estimated as envind/prep_farm_size_data_for_miti.gms does (m_fsclass, m_heads_per_hold; targets the fallback_Balkan averages of Romania, Bulgaria and Croatia; CAPRI''s 2030 Green Deal animals): p_Heads (heads), p_holdLSU, p_heads_per_hold by animal group and LSU size class (tools/build/build_farm_size_noneu.py) The 2030 run''s (capri_data/2017/abatement/ammonia/farm_size_noneu.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('amm_farm_size_noneu', 'heads', NULL, 'open', 'animals (heads; hens and broilers in CAPRI''s activity units)'),
-  ('amm_farm_size_noneu', 'holdings', NULL, 'open', 'number of holdings'),
-  ('amm_farm_size_noneu', 'heads_per_hold', NULL, 'open', 'heads per holding');
+  ('amm_farm_size_noneu_2030', 'heads', NULL, 'open', 'animals (heads; hens and broilers in CAPRI''s activity units)'),
+  ('amm_farm_size_noneu_2030', 'holdings', NULL, 'open', 'number of holdings'),
+  ('amm_farm_size_noneu_2030', 'heads_per_hold', NULL, 'open', 'heads per holding');
 
--- file: capri_data/2017/abatement/ammonia/farm_size_noneu_sf.csv
-CREATE TABLE amm_farm_size_noneu_sf (
+-- file: capri_data/2017/abatement/ammonia/farm_size_noneu_2017.csv
+CREATE TABLE amm_farm_size_noneu_2017 (
+    region VARCHAR NOT NULL,
+    ad_activity VARCHAR NOT NULL,
+    size_class VARCHAR NOT NULL,
+    heads DOUBLE NOT NULL,
+    holdings DOUBLE NOT NULL,
+    heads_per_hold DOUBLE NOT NULL,
+    PRIMARY KEY (region, ad_activity, size_class)
+);
+COMMENT ON TABLE amm_farm_size_noneu_2017 IS 'CAPRI''s farm structure of the Western Balkans and Turkey''s units, estimated as envind/prep_farm_size_data_for_miti.gms does (m_fsclass, m_heads_per_hold; targets the fallback_Balkan averages of Romania, Bulgaria and Croatia; CAPRI''s 2030 Green Deal animals): p_Heads (heads), p_holdLSU, p_heads_per_hold by animal group and LSU size class (tools/build/build_farm_size_noneu.py) The base year''s (2017): CAPREG''''s 2017 animals (capri_mann_days_2017.csv LEVL, DAYS; KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('amm_farm_size_noneu_2017', 'heads', NULL, 'open', 'animals (heads; hens and broilers in CAPRI''s activity units)'),
+  ('amm_farm_size_noneu_2017', 'holdings', NULL, 'open', 'number of holdings'),
+  ('amm_farm_size_noneu_2017', 'heads_per_hold', NULL, 'open', 'heads per holding');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/farm_size_noneu_2030_sf.csv
+CREATE TABLE amm_farm_size_noneu_sf_2030 (
     region VARCHAR NOT NULL,
     size_class VARCHAR NOT NULL,
     sf DOUBLE NOT NULL,
     PRIMARY KEY (region, size_class)
 );
-COMMENT ON TABLE amm_farm_size_noneu_sf IS 'CAPRI''s average farm size p_sf of the Western Balkans and Turkey''s units by LSU size class, from m_fsclass (envind/prep_farm_size_data_for_miti.gms l. 481; tools/build/build_farm_size_noneu.py)';
+COMMENT ON TABLE amm_farm_size_noneu_sf_2030 IS 'CAPRI''s average farm size p_sf of the Western Balkans and Turkey''s units by LSU size class, from m_fsclass (envind/prep_farm_size_data_for_miti.gms l. 481; tools/build/build_farm_size_noneu.py) The 2030 run''s (capri_data/2017/abatement/ammonia/farm_size_noneu_sf.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
-  ('amm_farm_size_noneu_sf', 'sf', NULL, 'open', 'livestock units per farm');
+  ('amm_farm_size_noneu_sf_2030', 'sf', NULL, 'open', 'livestock units per farm');
+
+-- file: capri_data/2017/abatement/ammonia/farm_size_noneu_2017_sf.csv
+CREATE TABLE amm_farm_size_noneu_sf_2017 (
+    region VARCHAR NOT NULL,
+    size_class VARCHAR NOT NULL,
+    sf DOUBLE NOT NULL,
+    PRIMARY KEY (region, size_class)
+);
+COMMENT ON TABLE amm_farm_size_noneu_sf_2017 IS 'CAPRI''s average farm size p_sf of the Western Balkans and Turkey''s units by LSU size class, from m_fsclass (envind/prep_farm_size_data_for_miti.gms l. 481; tools/build/build_farm_size_noneu.py) The base year''s (2017): on CAPREG''''s 2017 animals (KNOWN_ISSUES K253).';
+INSERT INTO value_units VALUES
+  ('amm_farm_size_noneu_sf_2017', 'sf', NULL, 'open', 'livestock units per farm');

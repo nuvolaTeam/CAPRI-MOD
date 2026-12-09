@@ -36,9 +36,13 @@ SHOCKS = {
     "cereals-10": {c: 0.90 for c in CEREALS},
     "pork-15": {"PORK": 0.85},
     "f2f-like": {**{c: 0.90 for c in CEREALS}, **{c: 0.90 for c in ANIMALS}},
-    # large cuts (G3.4 step 4's tests): the EU's raw milk at 10% drives the dairy blocks' net supply towards and below
-    # their processing (the dairy fudge cells), pork at 10% a ProdNQ_ cell towards its floor
-    "milk-90": {"MILK": 0.10},
+    # the raw milk of every region with a supply model (CAPRI's RMSSUP: the member states, Norway, the UK, Turkey, the
+    # Western Balkans) cut by 10% and 15%: the market system solves both (KNOWN_ISSUES K231, 5 December 2026); "milk-90"
+    # until then, which no form solves (from the base the system solves to -40%, -50% and beyond not; the project lead,
+    # 21:16: the shock at -10% and -15%)
+    "milk-10": {"MILK": 0.90},
+    "milk-15": {"MILK": 0.85},
+    # large cuts (G3.4 step 4's tests): pork at 10% a ProdNQ_ cell towards its floor
     "pork-90": {"PORK": 0.10},
     "pork-50": {"PORK": 0.50},
 }

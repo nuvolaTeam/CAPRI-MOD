@@ -42,10 +42,11 @@ FODDER_PRODUCT = {"GRAE": "GRAS", "GRAI": "GRAS", "MAIF": "MAIF", "OFAR": "OFAR"
 #: livestock markets -> CAPRI product
 MARKET_PRODUCT = {"MILK": "COMI", "BEEF": "BEEF", "PORK": "PORK", "POUM": "POUM", "EGGS": "EGGS",
                   "SGMT": "SGMT"}
-#: young-animal goods -> CAPRI products (value = mean of their unit values, as in the builder)
+#: young-animal goods -> CAPRI products (value = mean of their unit values, as in the builder); the lambs since
+#: 8 December 2026 (KNOWN_ISSUES K267: before, they kept their base year's value at 2030)
 YOUNG_PRODUCTS = {"calves_m": ("YCAM",), "calves_f": ("YCAF",), "young_m": ("YBUL",), "young_f": ("YHEI",),
                   "calves": ("YCAM", "YCAF"), "young": ("YBUL", "YHEI"), "cows": ("YCOW",),
-                  "piglets": ("YPIG",)}
+                  "piglets": ("YPIG",), "lambs": ("YLAM",)}
 #: feed cereals priced in livestock costs (the supply module's FEED_CEREAL_MIX)
 FEED_CEREAL_PRODUCT = {"SWHE": "SWHE", "BARL": "BARL", "MAIZ": "MAIZ", "RYEM": "RYEM", "OATS": "OATS", "OCER": "OCER"}
 _CTRY = MS_CODE
@@ -63,6 +64,16 @@ def load_price_tables(traj_dir: Path):
     lsk = read_input(traj_dir / _sim_name("capri_livestock_premium_ratio_{SIMY}.csv"), index_col=0)
     lsk30 = read_input(traj_dir / _sim_name("capri_livestock_premium_{SIMY}.csv"), index_col=0)
     return ratio, eu, cap, lsk, lsk30
+
+
+def load_young_animal_prices(traj_dir: Path) -> Dict:
+    """{(ms, CAPRI young animal): (ratio_ppri, ratio_uvag)} of capri_young_animal_prices_<SIMY>.csv
+    (tools/build/build_young_animal_prices_2030.py; KNOWN_ISSUES K267): the supply models' factor to the year, CAPRI's
+    producer price PPRI over the base year's unit value in 2017 money (LINEAR_ values the young animals at DATA(MS,
+    "UVAG", OMYANI, "Y"), which moves with PPri, arm/set_prices.gms l. 49-51), and the income accounts', CAPRI's
+    reported UVAG (its accounts' unit value)."""
+    t = read_input(traj_dir / _sim_name("capri_young_animal_prices_{SIMY}.csv"))
+    return {(m, p): (float(a), float(b)) for m, p, a, b in zip(t.ms, t["product"], t.ratio_ppri, t.ratio_uvag)}
 
 
 def apply_capri_prices(data: Dict, traj_dir: Path, young_table: Dict, feed_cereal_mix: Dict,
@@ -200,19 +211,26 @@ def apply_capri_prices(data: Dict, traj_dir: Path, young_table: Dict, feed_cerea
                     tot[act] = tot[act] + dlt.reindex(tot.index).fillna(0.0)
     summary["product_value_change_median"] = {a: float(v.median()) for a, v in d_out.items()}
 
-    # --- young animals: value factors, and their change in total output / inputs per head
+    # --- young animals: value factors, and their change in total output / inputs per head. Two factors (K267): the
+    # supply models' young animals at CAPRI's producer price (yfac: their price changes, _apply_young_animal_prices,
+    # move them by x % of PPRI as CAPRI's arm/set_prices.gms l. 49-51), the accounts' at CAPRI's reported UVAG (f)
+    yp = load_young_animal_prices(traj_dir)
     yfac, d_yo, d_yi = {}, {}, {}
     yo_y, yo_0 = {}, {}
+    missing = set()
     for reg, rec in (young_table or {}).items():
         for good, g in rec.items():
             prods = YOUNG_PRODUCTS.get(good)
             if not prods:
                 continue
-            vals = [r(reg, p) for p in prods if r(reg, p)]
+            vals = [yp[(_ms(reg), p)] for p in prods if (_ms(reg), p) in yp]
+            if len(vals) < len(prods):
+                missing.add((_ms(reg), good))
             if not vals:
                 continue
-            f = sum(vals) / len(vals)
-            yfac.setdefault(reg, {})[good] = f
+            fs = sum(v[0] for v in vals) / len(vals)
+            f = sum(v[1] for v in vals) / len(vals)
+            yfac.setdefault(reg, {})[good] = fs
             v0 = float(g.get("value_eur_head", 0.0))
             # the year's young animals at the year's value less the base year's at the base value (the base year's
             # TOOU / TOIN hold those): c x v0 x f - c0 x v0, c0 = c without the base year's table
@@ -226,6 +244,9 @@ def apply_capri_prices(data: Dict, traj_dir: Path, young_table: Dict, feed_cerea
                         yo_y[(reg, act)] = yo_y.get((reg, act), 0.0) + float(c1.get(act, 0.0)) * v0 * f
                         yo_0[(reg, act)] = yo_0.get((reg, act), 0.0) + float(c0.get(act, 0.0)) * v0
     data["young_animal_value_factor"] = yfac
+    if missing:
+        raise ValueError(f"capri_young_animal_prices: no price of {sorted(missing)[:10]} (of {len(missing)}) "
+                         "(tools/build/build_young_animal_prices_2030.py)")
     # the young animals sold per head: at the year (c x v0 x f, in total output with d_yo) and at the base year (c0 x
     # v0, in the market revenue per head, which takes no d_yo): the part of each that the yield factor does not scale
     # (ProjectionModule._project_livestock; the young-animal tables carry the year's young animals, KNOWN_ISSUES K239)

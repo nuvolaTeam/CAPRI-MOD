@@ -29,5 +29,7 @@ def v_actLevl_up_FALL(share, n_technologies, UAAR):
 
                 v_actLevl.up(%REGIONS%,"FALL",A) $ (DATA(%REGIONS%,"FALL","FLOOR","Y") $ v_actLevl.L(%REGIONS%,"uaar","T")) = .5*v_actLevl.L(%REGIONS%,"uaar","T");
 
-    Departures from CAPRI: UAAR the region's land of the four land types (the caller's)."""
+    Departures from CAPRI: UAAR the baseline's, as the floor's (greendeal/landscape.py p_baselineDataout_UAAR; the
+    caller's), where CAPRI takes the current level of the solve, v_actLevl.L(uaar); the region's land data (the four
+    land types of land_availability.csv) until 5 December 2026 (KNOWN_ISSUES K258)."""
     return share * n_technologies * UAAR

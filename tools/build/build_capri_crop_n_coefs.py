@@ -173,12 +173,13 @@ def capri_tables(gams: Path) -> dict:
     return dict(rall=rall, nfix=nfix, maxf=maxf, double=dmx, resid=resid, p2y=p2y, fodf=fodf, grsact=grsact)
 
 
-def simini(path: Path) -> dict:
-    """sim_ini_21730's DATA: {(region, row, col): value} at "Y", and the fodder legume share at "BAS"."""
+def simini(path: Path, year_col: str = "Y") -> dict:
+    """sim_ini_21730's DATA: {(region, row, col): value} at "Y" (year_col: "BAS", the base year's data, CAPRI's ex-post
+    point; KNOWN_ISSUES K253), and the fodder legume share at "BAS"."""
     out, fleg = {}, {}
     with gzip.open(path, "rt", newline="") as fh:
         for r in csv.DictReader(fh):
-            if r["d3"] == "Y":
+            if r["d3"] == year_col:
                 out[(r["d0"].upper(), r["d1"].upper(), r["d2"].upper())] = float(r["value"])
             elif r["d3"] == "BAS" and r["d1"].upper() == "FLEG" and r["d2"].upper() == "LEVL":
                 fleg[r["d0"].upper()] = float(r["value"])

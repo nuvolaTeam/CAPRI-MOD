@@ -14,11 +14,11 @@ K1, SQR, M0, SAV0 = -44.0, 8.8, 0.05, -0.3
 LIN = SAV0 - K1 - SQR * M0
 
 
-def _share(form):
+def _share(form, cs0=SAV0):
     from capri_mod.supply import capri_regional_nlp as C
     spec = _toy_region(False)
     spec["till"] = {"cols": [0], "techs": [{"name": "NoTill", "k1": K1, "lin": LIN, "sqr": SQR, "m0": M0, "ub": 1.0,
-                                            "n2osyn": 0.0, "subs0": 0.0}]}
+                                            "n2osyn": 0.0, "subs0": 0.0, "cs0": cs0}]}
     with override({"supply.till_option_cal": form}):
         cal = C.CapriRegionalNLP(spec).calibrate(np.asarray(spec["x_base"], float))
         assert cal["ok"], cal
@@ -39,3 +39,12 @@ def test_the_tillage_options_calibration_forms():
     s_c, da_c = _share("capri")
     assert ("till", "NoTill") not in da_c
     assert s_c == pytest.approx(M0 - SAV0 / SQR, abs=1e-6)
+
+
+def test_without_capris_ini_run_record_the_capri_form_takes_the_rule():
+    """The base year's table (KNOWN_ISSUES K253) has no ini calibration run of 2017, so no costsaving0 (cs0 None): "capri"
+    then takes DEP-30's increment as "model" does, and the base solves at the initial share."""
+    s_c, da_c = _share("capri", cs0=None)
+    s_m, da_m = _share("model", cs0=None)
+    assert da_c[("till", "NoTill")] == pytest.approx(da_m[("till", "NoTill")], abs=1e-9)
+    assert s_c == pytest.approx(M0, abs=1e-6)

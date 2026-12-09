@@ -249,6 +249,10 @@ class RegionData:
     #: absolute change; K169): {(activity, commodity): PPRI0 / UVAG0} of the region's member state, the factor on the
     #: market's relative change; 1 where absent (price_transmission_2030.csv; at the 2030 market year)
     price_transmission: Optional[dict] = None
+    #: CAPRI's on-farm share of each output in the region's member state at the run's year, p_onFarmShare (supply/pmp.gms
+    #: l. 41-49; onfarm_share_<year>.csv, tools/build/build_onfarm_share.py): {CAPRI output: share}; SUPBAL_ sells the
+    #: rest (RegionalSupplyModel._netput_share, KNOWN_ISSUES K265); None: none (a table built without the data)
+    onfarm_share: Optional[dict] = None
     #: young-animal value factors {good: factor} (CAPRI's 2030 prices in the projected baseline)
     young_value_factor: Optional[dict] = None
     #: CAPRI's dairy split DCOL/DCOH (share_low, d<item>_rel, q_low, q_high), the port of CAPRI's two dairy activities
@@ -277,7 +281,8 @@ class RegionData:
     input_costs_ha: Optional[pd.DataFrame] = None
     #: CAPRI's two valuations of each crop's plant protection at its 2030 reference (EUR/ha in CAPRI's 2030 money):
     #: plap_uvap_eur_ha (its Green Deal step's p_linObjeCont, DATA(PLAP) x the member state's UVAP(PLAP)) and
-    #: plantp_cost_eur_ha (its reference's and PMP calibration's, the pesticide module's Plantp_cost);
+    #: plantp_cost_eur_ha (its reference's and PMP calibration's, the pesticide module's Plantp_cost) and
+    #: plantp_cost_t1_t2_eur_ha (the module's T1 - T2 cost at that calibration, K260);
     #: plant_protection_capri_step_2030.csv, at the 2030 market year only (the comparison switches
     #: supply.greendeal_plap_crop_level_capri_step and supply.greendeal_plap_mix_capri_step, DEP-51)
     plap_capri_step: Optional[pd.DataFrame] = None
@@ -290,7 +295,7 @@ class RegionData:
     crop_inputs_y: Optional[pd.DataFrame] = None
     #: the simulation year (the projection's market year; None: the base year)
     sim_year: Optional[int] = None
-    #: CAPRI's catch crops (catc_share_2030, catc_cost_eur_ha, biofix_t_n_ha) and winter cover shares by crop
+    #: CAPRI's catch crops (catc_share_<year>, catc_cost_eur_ha_<year>, biofix_t_n_ha) and winter cover shares by crop
     cover_crops: Optional[pd.Series] = None
     winter_cover_share: Optional[pd.DataFrame] = None
     livestock_cost_coef: Optional[pd.Series] = None

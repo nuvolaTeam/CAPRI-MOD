@@ -61,6 +61,78 @@ COMMENT ON TABLE val_eu_outlook_2020_2030 IS 'DG AGRI''s EU agricultural outlook
 INSERT INTO value_units VALUES
   ('val_eu_outlook_2020_2030', 'table', NULL, 'open', 'eu_outlook_2020_2030.table: unit to be established');
 
+-- file: capri_data/validation/supply_calibration/capri_p_elasSupp_2030.csv
+CREATE TABLE val_capri_p_elassupp_2030 (
+    ms VARCHAR NOT NULL,
+    x VARCHAR NOT NULL,
+    y VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (ms, x, y)
+);
+COMMENT ON TABLE val_capri_p_elassupp_2030 IS 'CAPRI''s supply calibration''s point elasticities p_elasSupp per member state at 2030 (= p_netPutElas: the net put''s change per 1% of a product''s price of the supply models'' objective, the young animals relative to the mean of supply and use; supply/calibrate_supply.gms l. 175-222, 508-509; pricescen/reporting.gms l. 82-113), x the quantity''s product, y the price''s; from the star-3.0 distribution''s results/arm/supply_elas_2_1730<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model''s (tools/check/supply_point_elas_check.py; KNOWN_ISSUES K265-K267).';
+INSERT INTO value_units VALUES
+  ('val_capri_p_elassupp_2030', 'value', 'U_ratio', 'builder', 'an elasticity: % change of the net put per % change of the price');
+
+-- file: capri_data/validation/supply_calibration/capri_p_hessNQSupp_2030.csv
+CREATE TABLE val_capri_p_hessnqsupp_2030 (
+    ms VARCHAR NOT NULL,
+    x VARCHAR NOT NULL,
+    y VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (ms, x, y)
+);
+COMMENT ON TABLE val_capri_p_hessnqsupp_2030 IS 'CAPRI''s market supply Hessian p_hessNqSupp per member state at 2030 (supply/calibrate_supply.gms l. 437-479: the net put''s change over DATA(MS, "UVAG", y, "Y") x the shock, x p_inflationFactor, with the yields'' term on the diagonal; the feed bulks'' columns from p_netPutElas; the column NEG for negative own-price entries), x the quantity''s product, y the price''s; from the star-3.0 distribution''s results/arm/supply_elas_2_1730<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model''s market supply Hessian (KNOWN_ISSUES K264-K267).';
+INSERT INTO value_units VALUES
+  ('val_capri_p_hessnqsupp_2030', 'value', NULL, 'open', '1000 t (young animals 1000 head) per EUR per t (per head) of the price in the base year''s money (p_inflationFactor): CAPRI''s, its unit to be checked');
+
+-- file: capri_data/validation/supply_calibration/capri_p_elasSupp_2040.csv
+CREATE TABLE val_capri_p_elassupp_2040 (
+    ms VARCHAR NOT NULL,
+    x VARCHAR NOT NULL,
+    y VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (ms, x, y)
+);
+COMMENT ON TABLE val_capri_p_elassupp_2040 IS 'CAPRI''s supply calibration''s point elasticities p_elasSupp per member state at 2040 (= p_netPutElas: the net put''s change per 1% of a product''s price of the supply models'' objective, the young animals relative to the mean of supply and use; supply/calibrate_supply.gms l. 175-222, 508-509; pricescen/reporting.gms l. 82-113), x the quantity''s product, y the price''s; from the star-3.0 distribution''s results/arm/supply_elas_2_1740<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model''s (tools/check/supply_point_elas_check.py; KNOWN_ISSUES K265-K267).';
+INSERT INTO value_units VALUES
+  ('val_capri_p_elassupp_2040', 'value', 'U_ratio', 'builder', 'an elasticity: % change of the net put per % change of the price');
+
+-- file: capri_data/validation/supply_calibration/capri_p_hessNQSupp_2040.csv
+CREATE TABLE val_capri_p_hessnqsupp_2040 (
+    ms VARCHAR NOT NULL,
+    x VARCHAR NOT NULL,
+    y VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (ms, x, y)
+);
+COMMENT ON TABLE val_capri_p_hessnqsupp_2040 IS 'CAPRI''s market supply Hessian p_hessNqSupp per member state at 2040 (supply/calibrate_supply.gms l. 437-479: the net put''s change over DATA(MS, "UVAG", y, "Y") x the shock, x p_inflationFactor, with the yields'' term on the diagonal; the feed bulks'' columns from p_netPutElas; the column NEG for negative own-price entries), x the quantity''s product, y the price''s; from the star-3.0 distribution''s results/arm/supply_elas_2_1740<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model''s market supply Hessian (KNOWN_ISSUES K264-K267).';
+INSERT INTO value_units VALUES
+  ('val_capri_p_hessnqsupp_2040', 'value', NULL, 'open', '1000 t (young animals 1000 head) per EUR per t (per head) of the price in the base year''s money (p_inflationFactor): CAPRI''s, its unit to be checked');
+
+-- file: capri_data/validation/supply_calibration/capri_p_elasSupp_2050.csv
+CREATE TABLE val_capri_p_elassupp_2050 (
+    ms VARCHAR NOT NULL,
+    x VARCHAR NOT NULL,
+    y VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (ms, x, y)
+);
+COMMENT ON TABLE val_capri_p_elassupp_2050 IS 'CAPRI''s supply calibration''s point elasticities p_elasSupp per member state at 2050 (= p_netPutElas: the net put''s change per 1% of a product''s price of the supply models'' objective, the young animals relative to the mean of supply and use; supply/calibrate_supply.gms l. 175-222, 508-509; pricescen/reporting.gms l. 82-113), x the quantity''s product, y the price''s; from the star-3.0 distribution''s results/arm/supply_elas_2_1750<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model''s (tools/check/supply_point_elas_check.py; KNOWN_ISSUES K265-K267).';
+INSERT INTO value_units VALUES
+  ('val_capri_p_elassupp_2050', 'value', 'U_ratio', 'builder', 'an elasticity: % change of the net put per % change of the price');
+
+-- file: capri_data/validation/supply_calibration/capri_p_hessNQSupp_2050.csv
+CREATE TABLE val_capri_p_hessnqsupp_2050 (
+    ms VARCHAR NOT NULL,
+    x VARCHAR NOT NULL,
+    y VARCHAR NOT NULL,
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (ms, x, y)
+);
+COMMENT ON TABLE val_capri_p_hessnqsupp_2050 IS 'CAPRI''s market supply Hessian p_hessNqSupp per member state at 2050 (supply/calibrate_supply.gms l. 437-479: the net put''s change over DATA(MS, "UVAG", y, "Y") x the shock, x p_inflationFactor, with the yields'' term on the diagonal; the feed bulks'' columns from p_netPutElas; the column NEG for negative own-price entries), x the quantity''s product, y the price''s; from the star-3.0 distribution''s results/arm/supply_elas_2_1750<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model''s market supply Hessian (KNOWN_ISSUES K264-K267).';
+INSERT INTO value_units VALUES
+  ('val_capri_p_hessnqsupp_2050', 'value', NULL, 'open', '1000 t (young animals 1000 head) per EUR per t (per head) of the price in the base year''s money (p_inflationFactor): CAPRI''s, its unit to be checked');
+
 -- file: capri_data/validation/greendeal_2030/capri_unit_values_ref_2030.csv
 CREATE TABLE val_capri_unit_values_ref_2030 (
     region VARCHAR NOT NULL,

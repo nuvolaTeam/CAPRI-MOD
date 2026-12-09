@@ -15,7 +15,7 @@ from capri_mod.supply.equations.supply_model.feeding import SupplementPerc_
 from capri_mod.supply.equations.supply_model.mitigation import GHG_Mit_Cost_supplementSlack
 
 ROOT = Path(__file__).resolve().parents[2]
-M = ROOT / "capri_data" / "2017" / "abatement" / "mitigation"
+M = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"   # the 2030 run's (K253)
 
 
 def test_digestibility_and_fat_statements_are_capris():
@@ -41,8 +41,8 @@ def test_supplement_fat_table():
     TotFAT = EE x DM / 100; the bulks differ between the dairy cows and the other cattle only in grass and other
     fodder (the grazing share)."""
     from capri_mod.data.nested_tables import read_feed_rations
-    t = pd.read_csv(M / "supplement_fat.csv", float_precision="round_trip")
-    s = pd.read_csv(M / "supplement_effects.csv")
+    t = pd.read_csv(M / "supplement_fat_2030.csv", float_precision="round_trip")
+    s = pd.read_csv(M / "supplement_effects_2030.csv")
     lin = set(map(tuple, s.loc[s.option == "LINE_Tot", ["region", "animal"]].values))
     assert set(map(tuple, t[["region", "animal"]].drop_duplicates().values)) == lin
     R = read_feed_rations(ROOT / "capri_data" / "2017" / "feed" / "feed_ration_2017.csv")

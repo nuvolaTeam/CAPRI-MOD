@@ -21,7 +21,8 @@ CAPRI (envind/prep_lulucf_carbon.gms, calc_lulucf_carbon.gms, gases.gms, no_hist
     PMP terms from CAPRI's calibration runs (costsaving0/1 = v_Miti marginal / (class area x share) in the ini
     and max runs) with no_histosols.gms's relSubs rules; MaxShare = max-run level + 2e-6.
 
-Written: capri_data/2017/environment/histosol.csv, per model region and class (crop, grass):
+Written: histosol_<year>.csv in the year's folder (capri_data/2017/environment/histosol.csv until 5 December 2026), per
+model region and class (crop, grass):
   share_<c>         organic-soil share of the class
   ef_n2o_<c>        kg N2O-N per ha of histosol (climate-weighted IPCC factor)
   n2o_t_ha_<c>      t N2O per ha of the class (share x factor), as CAPRI's p_BioHisBur; grassland without a
@@ -38,7 +39,16 @@ country codes from the GAMS source (global/fao_codes_new.gms FAORegions_map); so
 from validation/greendeal_2030/capri_marginal_terms_ref_2030.csv; deflator from
 baselines/capri_greendeal_ref/1730/trajectories/capri_price_ratios_2030.csv.
 
-    python tools/build/build_histosol.py [--gams-dir capri_sources/gams]
+The year (--year, KNOWN_ISSUES K253): 2030 (the default), histosol_2030.csv in capri_data/baselines/capri_greendeal_ref/
+1730/environment; 2017, the base year, histosol_2017.csv in capri_data/2017/environment: the emission factors and shares
+are of no year, the same in both; the fallowing's calibration terms come from CAPRI's ini and max calibration runs, which
+exist for 2030 only (costsavings_*_21730): the base year takes the 2030 runs' terms per ha of histosol (in the model's
+2017 money), as its market terms take CAPRI's 2030 calibration (the project lead's choice (b), 4 December 2026, applied
+here by analogy: CAPRI's ex-post run on an installation whose last calibration was 2030). The regional model's linear
+term is its own base dual in both (capri_mod/supply/abatement.py _histosol_columns), so the base year's fallowing is 0
+at the base point whatever the terms.
+
+    python tools/build/build_histosol.py [--gams-dir capri_sources/gams] [--year 2030 | 2017]
 """
 from __future__ import annotations
 import argparse, csv, importlib.util, json, re
@@ -129,6 +139,7 @@ def relsubs_pmp(cs0, cs1, cpl, ini, mx):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--gams-dir", type=Path, default=SOURCES / "gams")
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
     a = ap.parse_args()
     org = defaultdict(dict)
     for r in _records("orgsoil_share_p_orgsoilori.parquet"):
@@ -245,7 +256,9 @@ def main():
                                                                                 "ch4_t_ha", "share")]
     cols += [f"{k}_{t}" for t in ("grass", "crop") for k in ("cs0", "cs1", "maxshare", "cost_lin", "pmp_lin", "pmp_sqr")]
     out = out[cols]
-    dest = ROOT / "capri_data" / "2017" / "environment" / "histosol.csv"
+    from _year_io import ypath
+    dest = ypath("environment/histosol_{SIMY}.csv", a.year)
+    dest.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(dest)
     print(f"wrote {dest.name}: {len(out)} regions; cropland share median {out.share_crop.median():.4f}, "
           f"grassland {out.share_grass.median():.4f}; N2O factor crop {out.ef_n2o_crop.median():.1f}, grass "

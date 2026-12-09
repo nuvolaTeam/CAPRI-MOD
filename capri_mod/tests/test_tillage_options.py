@@ -42,12 +42,13 @@ def test_tillage_initial_shares_are_the_normalised_survey():
 
 
 def test_tillage_options_table_is_capris():
-    """The built table (capri_data/2017/abatement/mitigation/tillage_options.csv): the initial shares are the levels of
+    """The built table (the 2030 run's tillage_options_2030.csv): the initial shares are the levels of
     CAPRI's ini calibration run (capri_costsavings_2030.parquet, v_Miti.l, 452 cells within 2e-6), DE210000's NoTill
     parameters by CAPRI's formulas (case 2)."""
     from pathlib import Path
     root = Path(__file__).resolve().parents[2]
-    t = pd.read_csv(root / "capri_data" / "2017" / "abatement" / "mitigation" / "tillage_options.csv",
+    t = pd.read_csv(root / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"
+                    / "tillage_options_2030.csv",
                     float_precision="round_trip")
     sav = pd.read_parquet(root / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
     lv = sav[(sav["run"] == "ini") & sav["technology"].isin(["ConsTill", "NoTill"])].set_index(
@@ -103,8 +104,9 @@ def test_tillage_effects_in_the_accounts():
     from capri_mod.environmental.nitrogen import NitrogenBlock
     from capri_mod.supply.equations.supply_model.n_flow import LEACHN_B2
     nb = NitrogenBlock.__new__(NitrogenBlock)
-    t = pd.read_csv(__import__("pathlib").Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "abatement"
-                    / "mitigation" / "tillage_options.csv", float_precision="round_trip")
+    t = pd.read_csv(__import__("pathlib").Path(__file__).resolve().parents[2] / "capri_data" / "baselines"
+                    / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation" / "tillage_options_2030.csv",
+                    float_precision="round_trip")
     r = t[(t["region"] == "DE210000")].set_index("technology")
     e = nb.till_effects("DE210000", SimpleNamespace(till_shares={"NoTill": 0.1, "ConsTill": float(r.at["ConsTill", "ini_share"])}))
     m0 = float(r.at["NoTill", "ini_share"])
@@ -147,8 +149,9 @@ def test_capris_step_for_the_tillage_n2o_term():
     assert block((False, False))[0]._till_n2o is None
     assert block((True, True))[0]._till_n2o[1] == pytest.approx(-0.12 * 0.009)
     nb = NitrogenBlock.__new__(NitrogenBlock)
-    t = pd.read_csv(__import__("pathlib").Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "abatement"
-                    / "mitigation" / "tillage_options.csv", float_precision="round_trip")
+    t = pd.read_csv(__import__("pathlib").Path(__file__).resolve().parents[2] / "capri_data" / "baselines"
+                    / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation" / "tillage_options_2030.csv",
+                    float_precision="round_trip")
     r = t[(t["region"] == "DE210000")].set_index("technology")
     sh = {"NoTill": 0.1, "ConsTill": float(r.at["ConsTill", "ini_share"])}
     e1 = nb.till_effects("DE210000", SimpleNamespace(till_shares=sh, till_n2o_terms=(True, False)))

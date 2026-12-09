@@ -70,6 +70,6 @@ def test_the_biochar_table_is_cached_once_per_shape():
     from capri_mod.environmental.nitrogen import NitrogenBlock
     r = "DK000000"
     NitrogenBlock.biochar_leaching(None, r, SimpleNamespace(graz_biochar_shares={"biochar": 0.1}))
-    rows = _option_rows("biochar_option.csv", r)
+    rows = _option_rows("biochar_option_{SIMY}.csv", r)
     assert rows and rows[0].region == r
     assert "region" in current().cached("biochar_option", lambda inp: None).columns

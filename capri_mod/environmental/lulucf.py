@@ -257,7 +257,8 @@ def lulucf_results(supply_results: Mapping, inputs: Optional[Dict[str, dict]] = 
     if not units:
         return None
     from capri_mod.data.inputs import current
-    hist = current().csv("histosol.csv", "environment", required=False)
+    from capri_mod.data.inputs import sim_name as _sim_name
+    hist = current().csv(_sim_name("histosol_{SIMY}.csv"), "environment", required=False)   # the run's year (K253)
     hist = hist.set_index("region") if hist is not None else None
     rr = r_ragg_member_states(units)
     data_t, data_luc, ms, idle = {}, {}, defaultdict(float), {}

@@ -11,7 +11,10 @@ technology x_T (-R_T (y_T - 1) + sum_i p_i a_Ti)). For the income in CAPRI's for
 of its level X_c (EUR, the model's money), at the solve's applications a_Ti (kg per ha), unit values p_i (EUR per kg)
 and yield factors y_T (SupplyResult / RegionalResults last_pest):
 
-    dR_c        = sum_T x_T R_T (y_T - 1) / X_c                         the output's change (SUPBAL_'s factor)
+    dR_c        = sum_T x_T R_T (y_T - 1) / X_c                         the output's change (SUPBAL_'s factor) on the net
+                                                                        put, as the margin (R_T CAPRI's NoDamageYld); at
+                                                                        the output's whole value, CAPRI's TOOU, dR_c / (1 -
+                                                                        p_onFarmShare) (dR_out; KNOWN_ISSUES K265)
     PESTO_c,i   = sum_T x_T a_Ti / X_c  kg per ha at p_i                 the aggregates' use and cost (inputs)
     PLAP out    the PLAP the margin carries: its year coefficient in TOIN_Y (crop_inputs_2030.csv PLAP x TF_I), the
                 run's changes booked on PLAP (ev.nr_items) and the technology mix's T1 - T2 on PLAP (ev.mix_parts)
@@ -26,7 +29,7 @@ from __future__ import annotations
 
 
 def pesticide_terms(m) -> dict:
-    """{crop: {"dR": EUR per ha, "pesto": {aggregate: (kg per ha, EUR per kg)}, "pesto_cost": EUR per ha, "plap_y":
+    """{crop: {"dR": EUR per ha, "dR_out": EUR per ha, "pesto": {aggregate: (kg per ha, EUR per kg)}, "pesto_cost": EUR per ha, "plap_y":
     EUR per ha, "plap_nr": EUR per ha, "plap_mix": EUR per ha moved}} of a regional model's last solve; {} without the
     module's terms (supply.pest_disagg "none", no solve)."""
     from capri_mod.data.inputs import money_deflator
@@ -63,11 +66,15 @@ def pesticide_terms(m) -> dict:
             for i, a in t["appl"].items():
                 q, p = pesto.get(i, (0.0, float(t["price"].get(i, 0.0))))
                 pesto[i] = (q + float(t["x"]) * float(a) / X, p)
-        out[c] = {"dR": dR, "pesto": pesto, "pesto_cost": sum(q * p for q, p in pesto.values()), **plap(c)}
+        # R_T is CAPRI's NoDamageYld, on the net put (x (1 - p_onFarmShare), cal_pesti.gms l. 168-175): dR is the
+        # margin's change, dR_out the output's whole value, CAPRI's TOOU (KNOWN_ISSUES K265)
+        sh = float(m._netput_share(c)) if hasattr(m, "_netput_share") else 1.0
+        out[c] = {"dR": dR, "dR_out": dR / sh if sh > 0 else dR, "pesto": pesto,
+                  "pesto_cost": sum(q * p for q, p in pesto.values()), **plap(c)}
     # the crops with PLAP and no module terms: PLAP out, nothing in its place
     rest = set(ci.index[ci["PLAP"].fillna(0.0) != 0.0]) if ci is not None and "PLAP" in ci.columns else set()
     rest |= {c for c, its in nri.items() if any(side == "I" and it == "PLAP" for side, it, *_ in its)}
     rest |= {c for c, d_ in mp.items() if ((d_ or {}).get("I") or {}).get("PLAP")}
     for c in sorted(rest - set(out) - {c for c, _T in lp}):
-        out[c] = {"dR": 0.0, "pesto": {}, "pesto_cost": 0.0, **plap(c)}
+        out[c] = {"dR": 0.0, "dR_out": 0.0, "pesto": {}, "pesto_cost": 0.0, **plap(c)}
     return out

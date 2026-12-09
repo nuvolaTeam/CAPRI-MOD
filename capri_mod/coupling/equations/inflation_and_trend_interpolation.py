@@ -67,3 +67,23 @@ def DATA_UVAB_IO_SIMY(UVAB_BAS, p_inflationFactor):
     In this project's notation: UVAB(SIMY) = UVAB(BAS) x p_inflationFactor, in CAPRI's money of the simulation year
     (divided by the money deflator for the model's 2017 money). Departures from CAPRI: none."""
     return float(UVAB_BAS) * float(p_inflationFactor)
+
+
+def DATA_NET_OMS_CUR(TRD, Y):
+    r"""DATA(MS, NET, OMS, "CUR") at the simulation year: a member state's production, seed and losses of an output as
+    the simulation's first step sees them (NET: GROF, SEDF, SEDM, LOSF), from which CAPRI's supply model takes
+    p_onFarmShare (supply/def_start_value_and_data.gms l. 27-35, capri_mod/supply/equations/pmp.py p_onFarmShare).
+
+    CAPRI's GAMS (capmod/inflation_and_trend_interpolation.gms l. 153-154):
+
+           DATA(RS,NET,OMS,"Y") $ DATA(RS,NET,OMS,"TRD") = DATA(RS,NET,OMS,"TRD");
+           DATA(MS,NET,OMS,"CUR")                        = DATA(MS,NET,OMS,"Y");
+
+    In this project's notation: CUR = TRD where the trend holds a value (GAMS stores no zero), else Y; None or NaN
+    stands for no value (0).
+
+    Departures from CAPRI: none."""
+    t = 0.0 if TRD is None or TRD != TRD else float(TRD)
+    if t:
+        return t
+    return 0.0 if Y is None or Y != Y else float(Y)

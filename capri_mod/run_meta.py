@@ -34,6 +34,9 @@ class HessianRecord(_Strict):
     verified: Optional[int] = None
     verify_mismatch: Optional[List[Any]] = None
     at_iteration: Optional[int] = None
+    #: the point elasticities measured with it (CAPRI's p_netPutElas; 6 December 2026): their file, None for a Hessian
+    #: cached without them
+    elasticities: Optional[str] = None
     scenario_error: Optional[str] = None
     error: Optional[str] = None
 

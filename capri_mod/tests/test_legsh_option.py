@@ -11,7 +11,8 @@ from capri_mod.supply.equations.leg_share import (
 from capri_mod.supply.equations.fertpar import p_nitrFact_BioFix
 
 ROOT = Path(__file__).resolve().parents[2]
-TABLE = ROOT / "capri_data" / "2017" / "abatement" / "mitigation" / "legsh_option.csv"
+TABLE = (ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"
+         / "legsh_option_2030.csv")
 
 
 def test_legsh_statements_are_capris():

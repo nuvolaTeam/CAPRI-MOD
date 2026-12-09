@@ -134,6 +134,10 @@ class IncomeDistributionModule:
             if a in dnr:
                 dnr[a] = float(dnr[a]) + p_["plap_mix"]
 
+        # the part of the market outputs the farms keep as seed or lose, which the margins leave out (SUPBAL_'s net put)
+        # and CAPRI's TOOU holds (KNOWN_ISSUES K265)
+        onf, onf_z = self.onfarm_value(m, pt)
+
         def _fodd(a):
             return {"REV_lin_FODDO": fod[a][1], "TOOU_FODDO": fod[a][0]} if a in fod else {}
         # and the technology mix's T1 - T2 output of a fodder crop the same way (its margin's term, ev.mix_parts)
@@ -146,16 +150,17 @@ class IncomeDistributionModule:
             return {"REV_lin_FODDO": v_, "TOOU_FODDO": v_ * self.fodder_output_ratio(fod[a])}
         def _mff(a):
             return {"REV_lin_FODDO": mff[a][1], "TOOU_FODDO": mff[a][0]} if a in mff else {}
-        mgva = {a: DATA_MGVA(float(nr[a]), fd[a][1] / lev[a], fd[a][0] / lev[a], **_mff(a)) if a in fd else
+        mgva = {a: DATA_MGVA(float(nr[a]), fd[a][1] / lev[a], fd[a][0] / lev[a], TOOU_ONFARM=onf.get(a, 0.0), **_mff(a))
+                if a in fd else
                 DATA_MGVA(float(nr[a]), 0.0, 0.0, *toin[a], TOOU_FOUT=tfo.get(a, 0.0), TOOU_STRA=sto.get(a, 0.0),
-                          **_fodd(a)) if a in toin else
+                          TOOU_ONFARM=onf.get(a, 0.0), **_fodd(a)) if a in toin else
                 DATA_MGVA(float(nr[a]), 0.0, 0.0, TOOU_FOUT=tfo.get(a, 0.0), TOOU_STRA=sto.get(a, 0.0),
-                          **(_fodd(a) or _mff(a)))
+                          TOOU_ONFARM=onf.get(a, 0.0), **(_fodd(a) or _mff(a)))
                 for a in nr.index if lev[a] > 0}
         mi = self.mitigation_items(region, res, supply_module)
         # the technology mix's MGVA per unit of the area moved to T1, by crop
         # (the straw of T1 - T2: the technology mix's yield difference, CAPRI's p_technFact(STRA) = the main output's)
-        mgva_z = {a: DATA_MGVA(float(dnr.get(a, 0.0)), 0.0, 0.0, TOOU_FOUT=tfz.get(a, 0.0),
+        mgva_z = {a: DATA_MGVA(float(dnr.get(a, 0.0)), 0.0, 0.0, TOOU_FOUT=tfz.get(a, 0.0), TOOU_ONFARM=onf_z.get(a, 0.0),
                                TOOU_STRA=float(tm.at[a, "yield_diff"]) * sto[a] if a in sto and tm is not None
                                and a in tm.index else 0.0, **_fodd_z(a)) for a in mz}
         # CAPRI's cattle activities on the split columns: the members' margin per head moved without their feed (the
@@ -177,6 +182,38 @@ class IncomeDistributionModule:
         if ps is not None:
             out.update(ps)
         return out
+
+    @staticmethod
+    def onfarm_value(m, pt=None) -> tuple:
+        """({activity: EUR per ha or head}, {crop: EUR per ha moved to T1}): the part of the activities' market outputs
+        at the solution that their farms keep as seed or lose (CAPRI's p_onFarmShare), which the margins leave out as
+        CAPRI's LINEAR_ values SUPBAL_'s net put, and CAPRI's TOOU holds (reports/calc_inc_indic.gms l. 30-31; KNOWN_ISSUES
+        K265): the regional model's onfarm_values (_compute_net_revenues, at the solve's prices and the yields its
+        margins carry), the share of the yields' changes within the solve (ev.nr_items' output items of a crop's
+        product, recorded at their whole value) and of the pesticide module's yield factor (pesticide_terms: dR_out - dR,
+        `pt`), and per ha moved the share of the technology mix's output difference (ev.mix_parts, at its whole value).
+        A fodder crop has none (its output is its fodder balance's: crop_fodder_output)."""
+        from capri_mod.data.definitions import CROPS
+        ov = getattr(m, "onfarm_values", None)
+        out = {str(a): float(v) for a, v in ov.items() if float(v)} if ov is not None else {}
+        share = getattr(m, "_netput_share", None)
+        ev = getattr(m, "ev", None)
+        if share is None:
+            return out, {}
+        for a, its in (getattr(ev, "nr_items", None) or {}).items():
+            s = 1.0 - share(a) if a in CROPS else 0.0
+            if s:
+                out[a] = out.get(a, 0.0) + s * sum(float(v) for side, it, v, *_r in its if side == "O" and it == a)
+        for a, p_ in (pt or {}).items():
+            d_ = float(p_.get("dR_out", p_.get("dR", 0.0))) - float(p_.get("dR", 0.0))
+            if d_:
+                out[a] = out.get(a, 0.0) + d_
+        out_z = {}
+        for a, d in (getattr(ev, "mix_parts", None) or {}).items():
+            s = 1.0 - share(a) if a in CROPS else 0.0
+            if s and d and d.get("O"):
+                out_z[a] = s * float(d["O"][3])
+        return out, out_z
 
     @staticmethod
     def fodder_output_ratio(rec) -> float:
@@ -201,8 +238,8 @@ class IncomeDistributionModule:
                 "fodder_<feed>", EUR per t), as CAPRI's (the dual of its own solution, sol_simy.gms l. 737-753); without
                 the solution's duals (res None) the balance's value (data.fodder_balance value_eur_t: at the 2030 market
                 year CAPRI's 2030 reference value, fodder_value_2030.csv);
-          p_onFarmShare  fodder_onfarm_share_<year>.csv (tools/build/build_fodder_onfarm_share.py; 0 where CAPRI's data
-                have no production, as CAPRI's statement).
+          p_onFarmShare  onfarm_share_<year>.csv (tools/build/build_onfarm_share.py; 0 where CAPRI's data have no
+                production, as CAPRI's statement).
         The margin carries the output at the crop's producer price (producer_prices_regional.csv, per t produced; the
         projection does not move the fodder crops' prices): at the base year CAPRI's form gives the margin's output in
         the median region and fodder crop (between 0.89 and 1.09 of it; 1,196 pairs), at 2030 the price stays the base
@@ -222,10 +259,10 @@ class IncomeDistributionModule:
             return {}
         inp = _inputs.current()
         year = getattr(m.data, "sim_year", None) or inp.base_year
-        name = f"fodder_onfarm_share_{int(year)}.csv"
+        name = f"onfarm_share_{int(year)}.csv"
 
         def load(i):
-            t = i.csv(name, "feed")
+            t = i.csv(name, "supply")
             return {(str(r.ms), str(r.product)): float(r.onfarm_share) for r in t.itertuples(index=False)}
 
         def load_dm(i):
@@ -515,17 +552,17 @@ class IncomeDistributionModule:
                                            "FERTTIME_MAN": 0.0}, n_manure, fert_rows),
             "amm": M.ammonia_items(getattr(res, "amm_subs", None) or {}, lev),
             "catc": M.winter_cover_items(getattr(res, "cover_crops", None) or {},
-                                         rows_of("winter_cover_option.csv", "abatement/mitigation",
+                                         rows_of(_inputs.sim_name("winter_cover_option_{SIMY}.csv"), "abatement/mitigation",
                                                  ("region",)).get((region,))),
             "till": M.tillage_items(getattr(res, "till_shares", None) or {},
                                     sum(lev.get(c, 0.0) for c in TILLAGE_CROPS),
                                     {str(t_): r_ for (r_reg, t_), r_ in rows_of(
-                                        "tillage_options.csv", "abatement/mitigation",
+                                        _inputs.sim_name("tillage_options_{SIMY}.csv"), "abatement/mitigation",
                                         ("region", "technology")).items() if r_reg == region}),
             "buff": M.buffer_strip_items(getattr(res, "buff_shares", None) or {},
                                          sum(x for a, x in lev.items() if a not in ANIMALS),
                                          {(str(t_), str(g_)): r_ for (r_reg, t_, g_), r_ in rows_of(
-                                             "buffer_strip_options.csv", "abatement/mitigation",
+                                             _inputs.sim_name("buffer_strip_options_{SIMY}.csv"), "abatement/mitigation",
                                              ("region", "technology", "target")).items() if r_reg == region}
                                          if getattr(res, "buff_shares", None) else {}),
             # the landscape features (%ghgTechBiod%): the same statement per feature on the UAA (supply_model.gms
@@ -533,21 +570,23 @@ class IncomeDistributionModule:
             "biod": M.buffer_strip_items(getattr(res, "biod_shares", None) or {},
                                          sum(x for a, x in lev.items() if a not in ANIMALS),
                                          {str(t_): r_ for (r_reg, b_, t_), r_ in rows_of(
-                                             "landscape_options.csv", "abatement/mitigation",
+                                             _inputs.sim_name("landscape_options_{SIMY}.csv"), "abatement/mitigation",
                                              ("region", "buff", "technology")).items()
                                           if r_reg == region and int(b_) == _buff_variant()}
                                          if getattr(res, "biod_shares", None) else {}),
             "graz": M.area_option_items((getattr(res, "graz_biochar_shares", None) or {}).get("graz"),
                                         sum(lev.get(c, 0.0) for c in CROPS_ON_LAND["GRAS"]),
-                                        rows_of("rotgraz_option.csv", "abatement/mitigation", ("region",)).get((region,))
+                                        rows_of(_inputs.sim_name("rotgraz_option_{SIMY}.csv"), "abatement/mitigation",
+                                                ("region",)).get((region,))
                                         if (getattr(res, "graz_biochar_shares", None) or {}).get("graz") else None),
             "biochar": M.area_option_items((getattr(res, "graz_biochar_shares", None) or {}).get("biochar"),
                                            sum(x for a, x in lev.items() if a not in ANIMALS
                                                and a not in CROPS_ON_LAND["GRAS"]),
-                                           rows_of("biochar_option.csv", "abatement/mitigation", ("region",)).get((region,))
+                                           rows_of(_inputs.sim_name("biochar_option_{SIMY}.csv"), "abatement/mitigation",
+                                                   ("region",)).get((region,))
                                            if (getattr(res, "graz_biochar_shares", None) or {}).get("biochar") else None),
             "legsh": M.legume_share_items(getattr(res, "legsh_share", None), lev.get("OFAR", 0.0),
-                                          rows_of("legsh_option.csv", "abatement/mitigation",
+                                          rows_of(_inputs.sim_name("legsh_option_{SIMY}.csv"), "abatement/mitigation",
                                                   ("region",)).get((region,))),
             "urea": M.urea_substitution_items(getattr(res, "urea_share", None), n_bought,
                                               {a: x for a, x in lev.items() if a not in ANIMALS and x > 0},

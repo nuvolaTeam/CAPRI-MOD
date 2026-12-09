@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def test_the_lownfeed_members_heads_are_the_2030_runs_member_herds():
     from capri_mod.projection.trajectory import BaselineTrajectory
-    m = pd.read_csv(ROOT / "capri_data" / "2017" / "abatement" / "mitigation" / "lownfeed_effects_members.csv",
+    m = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation" / "lownfeed_effects_members_2030.csv",
                     keep_default_na=False)
     prof = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories" /
                        "chain_ration_members_2030.csv", keep_default_na=False)
@@ -39,7 +39,7 @@ def test_a_single_activity_animals_heads_are_its_level_ratio():
     grows as CAPRI's level from 2017 to 2030 (the trajectory's factor), so its heads per level unit are
     capri_level_ratio.csv's (2 December 2026: within 0.08% in every region; the poultry's 1000 and 186 the model's
     thousand head per CAPRI's million)."""
-    m = pd.read_csv(ROOT / "capri_data" / "2017" / "abatement" / "mitigation" / "lownfeed_effects_members.csv",
+    m = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation" / "lownfeed_effects_members_2030.csv",
                     keep_default_na=False)
     r = pd.read_csv(ROOT / "capri_data" / "2017" / "supply" / "capri_level_ratio.csv", index_col=0)
     one = {"SCOW": "SCOW", "PIGF": "PIGF", "SOWS": "SOWS", "HENS": "HENS", "POUF": "POUF", "SHGM": "SHGM",

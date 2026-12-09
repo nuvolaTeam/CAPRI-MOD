@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-M = ROOT / "capri_data" / "2017" / "abatement" / "mitigation"
+M = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"   # the 2030 run's (K253)
 
 
 def test_supplement_members_give_the_table():
@@ -13,8 +13,8 @@ def test_supplement_members_give_the_table():
     aggregation), are the model animal's in supplement_effects.csv; every row of the table has its members; the
     activities are the model animal's (DCOW: DCOL, DCOH; BULF: BULL, BULH; HFRS: HEIL, HEIH, HEIR; CALV: CAMF, CAFF,
     CAMR, CAFR; SCOW)."""
-    t = pd.read_csv(M / "supplement_effects.csv", float_precision="round_trip").set_index(["region", "animal", "option"])
-    m = pd.read_csv(M / "supplement_effects_members.csv", float_precision="round_trip")
+    t = pd.read_csv(M / "supplement_effects_2030.csv", float_precision="round_trip").set_index(["region", "animal", "option"])
+    m = pd.read_csv(M / "supplement_effects_members_2030.csv", float_precision="round_trip")
     acts = {"DCOW": {"DCOL", "DCOH"}, "BULF": {"BULL", "BULH"}, "HFRS": {"HEIL", "HEIH", "HEIR"},
             "CALV": {"CAMF", "CAFF", "CAMR", "CAFR"}, "SCOW": {"SCOW"}}
     assert all(r.member in acts[r.animal] for r in m.itertuples())

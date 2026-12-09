@@ -66,7 +66,9 @@ copies of the area table are identical in levels: one kept).
 
 **`supelas/`**: CAPRI's supply elasticities, `supply_elas_2_1720<CC>defaulta.txt`.
 - From: `supply_elas_2_1720REMAINI_NGdefaulta.zip`, unpacked.
-- Read by: the check tools/check/pmp_supply_elas_check.py. The builders read the zip itself, from `exports/`.
+- Read by: the builders read the zip itself, from `exports/`. (The check tools/check/pmp_supply_elas_check.py read
+  these files until 6 December 2026; its successor tools/check/supply_point_elas_check.py reads CAPRI's 2030 files of
+  the raw set nuvolaTeam/capri-mod-raw, capri/results/arm/supply_elas_2_1730<CC>defaulta.)
 
 **`fert/`**: `multfact_1730.txt`, the gdxdump of `p_CropNutNeedMultFact` from `priFertDist_*1730*.gdx`.
 - From: the command in tools/build/build_overfert_factors.py's docstring.

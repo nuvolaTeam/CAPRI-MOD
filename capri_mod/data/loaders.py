@@ -48,7 +48,7 @@ _FILE_CATEGORY = {
     "base_areas.csv": "supply", "yields.csv": "supply", "animal_numbers.csv": "supply",
     "cap_premium_activity.csv": "supply", "producer_prices_regional.csv": "supply",
     "livestock_output_coef.csv": "supply", "nutrients_regional.csv": "supply",
-    "livestock_revenue_coef.csv": "supply", "livestock_product_value_coef.csv": "supply", "livestock_product_value_by_market_coef.csv": "supply", "livestock_output_by_product_coef.csv": "supply", "livestock_output_by_product_coef_{SIMY}.csv": "supply", "dairy_intensity.csv": "supply", "cattle_intensity.csv": "supply", "genetics_effects.csv": "abatement/mitigation", "lownfeed_effects.csv": "abatement/mitigation", "supplement_effects.csv": "abatement/mitigation", "supplement_effects_members.csv": "abatement/mitigation", "lownfeed_effects_members.csv": "abatement/mitigation", "genetics_effects_members.csv": "abatement/mitigation", "feed_byproducts.csv": "market", "sugar_processing_{SIMY}.csv": "market", "processing_yields_{SIMY}.csv": "market", "market_prod_grof_{SIMY}.csv": "market", "bilateral_flows_{BY}.csv": "market", "bilateral_flows_{SIMY}.csv": "market", "bilateral_regions_{BY}.csv": "market", "bilateral_regions_{SIMY}.csv": "market", "bilateral_trq_{BY}.csv": "market", "bilateral_trq_{SIMY}.csv": "market", "armington_rho.csv": "market", "world_market_baseline.csv": "market", "world_market_baseline_products.csv": "market", "histosol.csv": "environment", "plant_protection_cost_{SIMY}.csv": "supply", "techn_mix_{SIMY}.csv": "supply", "pesticide_par_{SIMY}.csv": "supply", "pesticide_margins_{SIMY}.csv": "supply", "price_transmission_{SIMY}.csv": "supply", "plant_protection_capri_step_{SIMY}.csv": "supply", "input_coefs_{SIMY}.csv": "supply", "crop_inputs_{SIMY}.csv": "supply", "necr_{SIMY}.csv": "supply", "pmp_capri_{SIMY}_mix.csv": "supply", "cover_crops.csv": "supply", "winter_cover_share.csv": "supply", "livestock_cost_coef.csv": "supply", "livestock_input_cost.csv": "supply", "livestock_input_cost_{SIMY}.csv": "supply", "livestock_output_value_coef.csv": "supply", "livestock_premium_coef.csv": "supply", "capri_level_ratio.csv": "supply", "livestock_units.csv": "supply", "land_rents_{BY}.csv": "supply", "land_rents_{SIMY}.csv": "supply", "labour_coef.csv": "supply", "set_aside_split.csv": "supply",
+    "livestock_revenue_coef.csv": "supply", "livestock_product_value_coef.csv": "supply", "livestock_product_value_by_market_coef.csv": "supply", "livestock_output_by_product_coef.csv": "supply", "livestock_output_by_product_coef_{SIMY}.csv": "supply", "dairy_intensity.csv": "supply", "cattle_intensity.csv": "supply", "genetics_effects_{SIMY}.csv": "abatement/mitigation", "lownfeed_effects_{SIMY}.csv": "abatement/mitigation", "supplement_effects_{SIMY}.csv": "abatement/mitigation", "supplement_effects_members_{SIMY}.csv": "abatement/mitigation", "lownfeed_effects_members_{SIMY}.csv": "abatement/mitigation", "genetics_effects_members_{SIMY}.csv": "abatement/mitigation", "feed_byproducts.csv": "market", "sugar_processing_{SIMY}.csv": "market", "processing_yields_{SIMY}.csv": "market", "market_prod_grof_{SIMY}.csv": "market", "bilateral_flows_{BY}.csv": "market", "bilateral_flows_{SIMY}.csv": "market", "bilateral_regions_{BY}.csv": "market", "bilateral_regions_{SIMY}.csv": "market", "bilateral_trq_{BY}.csv": "market", "bilateral_trq_{SIMY}.csv": "market", "armington_rho.csv": "market", "world_market_baseline.csv": "market", "world_market_baseline_products.csv": "market", "histosol_{SIMY}.csv": "environment", "plant_protection_cost_{SIMY}.csv": "supply", "techn_mix_{SIMY}.csv": "supply", "pesticide_par_{SIMY}.csv": "supply", "pesticide_margins_{SIMY}.csv": "supply", "price_transmission_{SIMY}.csv": "supply", "onfarm_share_{SIMY}.csv": "supply", "plant_protection_capri_step_{SIMY}.csv": "supply", "input_coefs_{SIMY}.csv": "supply", "crop_inputs_{SIMY}.csv": "supply", "necr_{SIMY}.csv": "supply", "pmp_capri_{SIMY}_mix.csv": "supply", "cover_crops.csv": "supply", "winter_cover_share.csv": "supply", "livestock_cost_coef.csv": "supply", "livestock_input_cost.csv": "supply", "livestock_input_cost_{SIMY}.csv": "supply", "livestock_output_value_coef.csv": "supply", "livestock_premium_coef.csv": "supply", "capri_level_ratio.csv": "supply", "livestock_units.csv": "supply", "land_rents_{BY}.csv": "supply", "land_rents_{SIMY}.csv": "supply", "labour_coef.csv": "supply", "set_aside_split.csv": "supply",
     "livestock_feed_coef.csv": "feed",
     "eu_cake_feed_bas.csv": "market",
     "biofuel_feedstock_{BY}.csv": "market", "biofuel_use_share_{BY}.csv": "market", "biofuel_market_{BY}.csv": "market", "biofuel_feedstock_{SIMY}.csv": "market", "biofuel_use_share_{SIMY}.csv": "market", "biofuel_market_{SIMY}.csv": "market", "crushing_parameters_{BY}.csv": "market", "crushing_parameters_{SIMY}.csv": "market", "feed_bulks_eu.csv": "market", "feed_bulks_eu_share.csv": "market", "dairy_processing_{SIMY}.csv": "market",
@@ -642,7 +642,7 @@ def load_all_data(data_dir: Optional[Path] = None, validate: bool = False,
         "livestock_product_value_coef": _load_optional_csv(data_dir, "livestock_product_value_coef.csv"),
         # CAPRI's histosols: organic-soil shares, emission factors, fallowing (tools/build/build_histosol.py)
         "histosol": (lambda df: df.drop(columns=[c for c in ("capri_region",) if c in df.columns])
-                     if df is not None else None)(_load_optional_csv(data_dir, "histosol.csv")),
+                     if df is not None else None)(_load_optional_csv(data_dir, _sim_name("histosol_{SIMY}.csv"))),   # the run's year (K253)
         # CAPRI's cattle activities inside the model's animals (tools/build/build_cattle_intensity.py): the low/high-intensity
         # fattening bulls and heifers (the port of CAPRI's bull and heifer splits, key = the animal), the replacement heifers ("HFRS:rep") and the
         # fattening / raising calves per sex ("CALV:male", "CALV:female"; 22 October 2026): {region: {key: Series}}
@@ -669,8 +669,9 @@ def load_all_data(data_dir: Optional[Path] = None, validate: bool = False,
             # tools/build/build_lownfeed_effects.py) share one table: per-head effects on requirements and manure N
             # and the feed supplements linseed and nitrate (envind/line_nitr.gms; tools/build/build_supplement_effects.py)
             (lambda *ts: (lambda xs: pd.concat(xs) if xs else None)([t for t in ts if t is not None]))(
-                _load_optional_csv(data_dir, "genetics_effects.csv"), _load_optional_csv(data_dir, "lownfeed_effects.csv"),
-                _load_optional_csv(data_dir, "supplement_effects.csv"))),
+                _load_optional_csv(data_dir, _sim_name("genetics_effects_{SIMY}.csv")),     # the run's year (K253)
+                _load_optional_csv(data_dir, _sim_name("lownfeed_effects_{SIMY}.csv")),
+                _load_optional_csv(data_dir, _sim_name("supplement_effects_{SIMY}.csv")))),
         # the feed supplements, the low-N feed and genet_eff per CAPRI activity of the model animal (register DEP-53;
         # tools/build/build_supplement_effects.py, build_lownfeed_effects.py, build_genetics_effects.py): {region:
         # {(animal, option): {member: Series per unit of tech_param}}}; the low-N feed's and genet_eff's rows without
@@ -683,9 +684,9 @@ def load_all_data(data_dir: Optional[Path] = None, validate: bool = False,
                 for k, g2 in grp.groupby(["animal", "option"])}
             for r, grp in df.groupby(level=0)})(
             (lambda *ts: (lambda xs: pd.concat(xs) if xs else None)([t for t in ts if t is not None]))(
-                _load_optional_csv(data_dir, "supplement_effects_members.csv"),
-                _load_optional_csv(data_dir, "lownfeed_effects_members.csv"),
-                _load_optional_csv(data_dir, "genetics_effects_members.csv"))),
+                _load_optional_csv(data_dir, _sim_name("supplement_effects_members_{SIMY}.csv")),   # the run's year (K253)
+                _load_optional_csv(data_dir, _sim_name("lownfeed_effects_members_{SIMY}.csv")),
+                _load_optional_csv(data_dir, _sim_name("genetics_effects_members_{SIMY}.csv")))),
         # CAPRI's two dairy activities, DCOL and DCOH (tools/build/build_dairy_intensity.py)
         "dairy_intensity": (lambda df: df.drop(columns=[c for c in df.columns if c == "capri_region" or c.startswith("q_source")])
                             if df is not None else None)(_load_optional_csv(data_dir, "dairy_intensity.csv")),
@@ -726,12 +727,19 @@ def load_all_data(data_dir: Optional[Path] = None, validate: bool = False,
         "price_transmission": (lambda t: {ms: {(r.activity, r.commodity): float(r.factor) for r in g.itertuples()}
                                           for ms, g in t.reset_index().groupby("ms")} if t is not None else None)(
             _load_optional_csv(data_dir, _sim_name("price_transmission_{SIMY}.csv"))),
+        # CAPRI's on-farm share of each output per member state at the run's year, p_onFarmShare (supply/pmp.gms l. 41-49;
+        # tools/build/build_onfarm_share.py; KNOWN_ISSUES K265): {member state: {CAPRI output: share}}; required, as the
+        # supply's net put takes it on every output (SUPBAL_)
+        "onfarm_share": (lambda t: {ms: dict(zip(g["product"].astype(str), g.onfarm_share.astype(float)))
+                                    for ms, g in t.reset_index().groupby("ms")})(
+            _load_required_csv(data_dir, _sim_name("onfarm_share_{SIMY}.csv"))) if data_dir else None,
         # CAPRI's two valuations of each crop's plant protection at its 2030 reference, its PLAP coefficient at the member
-        # state's UVAP(PLAP) (p_linObjeCont) and the pesticide module's Plantp_cost
-        # (tools/build/build_plant_protection_capri_step_2030.py; the comparison switches
-        # supply.greendeal_plap_crop_level_capri_step and supply.greendeal_plap_mix_capri_step, DEP-51):
-        # {region: DataFrame by activity}
-        "plant_protection_capri_step": (lambda t: {r: g.set_index("activity")[["plap_uvap_eur_ha", "plantp_cost_eur_ha"]]
+        # state's UVAP(PLAP) (p_linObjeCont) and the pesticide module's Plantp_cost, and the T1 - T2 cost of the
+        # module's aggregates at its calibration (K260; tools/build/build_plant_protection_capri_step_2030.py; the
+        # comparison switches supply.greendeal_plap_crop_level_capri_step and supply.greendeal_plap_mix_capri_step,
+        # DEP-51): {region: DataFrame by activity}
+        "plant_protection_capri_step": (lambda t: {r: g.set_index("activity")[
+            [c_ for c_ in ("plap_uvap_eur_ha", "plantp_cost_eur_ha", "plantp_cost_t1_t2_eur_ha") if c_ in g.columns]]
                                                    for r, g in t.reset_index().groupby("region")} if t is not None else None)(
             _load_optional_csv(data_dir, _sim_name("plant_protection_capri_step_{SIMY}.csv"))),
         # CAPRI's simulation-year input coefficients of 2030 that its Green Deal input changes and yield updates act on
