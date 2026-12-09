@@ -74,7 +74,7 @@ def _regions(ms: str, mr) -> set:
 def _data(units: set) -> dict:
     """sim_ini_21730's DATA rows of the regions, {(region, column, row, year): value} at "Y", "TRD" and "BAS"."""
     out = {}
-    for ch in pd.read_csv(req.SIMINI / "DATA.csv.gz", chunksize=400_000, float_precision="round_trip",
+    for ch in pd.read_csv(req.man.simini_source("DATA"), chunksize=400_000, float_precision="round_trip",
                           dtype={"d0": str, "d1": str, "d2": str, "d3": str}):
         ch = ch[ch.d0.isin(units) & ch.d3.isin(("Y", "TRD", "BAS"))]
         out.update({(r, c, i, y): float(v) for r, c, i, y, v in zip(ch.d0, ch.d1, ch.d2, ch.d3, ch.value)})
@@ -83,7 +83,7 @@ def _data(units: set) -> dict:
 
 def _technFact_crops(units: set, maact: set) -> dict:
     """sim_ini_21730's p_technFact(region, activity, "LEVL", A) of the activities other than the animals."""
-    t = pd.read_csv(req.SIMINI / "p_technFact.csv.gz", dtype={"d0": str, "d1": str, "d2": str, "d3": str})
+    t = pd.read_csv(req.man.simini_source("p_technFact"), dtype={"d0": str, "d1": str, "d2": str, "d3": str})
     t = t[t.d0.isin(units) & (t.d2 == "LEVL") & ~t.d1.isin(maact)]
     return {(r, a, "LEVL", x): float(v) for r, a, x, v in zip(t.d0, t.d1, t.d3, t.value)}
 
@@ -198,7 +198,7 @@ def main() -> int:
     mss = o.ms or sorted({st.R_RAGG_MS.get(r, r) for r in fed_where})
     regs = {ms: _regions(ms, mr) for ms in mss}
     D = _data(set().union(*regs.values()))
-    ref = pd.read_csv(req.SIMINI / "v_feedInpCoeff.csv.gz", dtype={"d0": str, "d1": str, "d2": str, "d3": str})
+    ref = pd.read_csv(req.man.simini_source("v_feedInpCoeff"), dtype={"d0": str, "d1": str, "d2": str, "d3": str})
     pd.set_option("display.width", 200)
     bad = []
     for ms in mss:

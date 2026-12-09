@@ -21,7 +21,11 @@ Departures from CAPRI:
   local optimum there (KNOWN_ISSUES K206). IPOPT's options: IPOPT_OPTIONS; "acceptable_iter" 0 switches off IPOPT's stop at an
   "acceptable level", which had ended a solve early. A solve counts as infeasible as CONOPT's numinfes > 0 does: when
   a row is violated at the solution beyond FEAS_TOL, after dividing it by max(1, its largest Jacobian entry) (the scale
-  CONOPT's tolerance applies to).
+  CONOPT's tolerance applies to). Where IPOPT stops short of feasibility with a status of WARM_RESTART_STATUSES (an
+  "acceptable" point, a failed restoration, the iteration limit), the solve goes on from its own point, at most
+  WARM_RESTARTS times, within the same CAPRI SOLVE: CONOPT would have gone on by itself, and without it the
+  calibration relaxed the bounds of an aggregate CAPRI solved at once (CAPREG's Greek NUTS 1 region EL400000 at the
+  base year, 10 December 2026: 5e-7 short after its second solve, then relaxed, its sheep fed straw CAPRI's are not).
 - CST_ (l. 104-108), the feed cost, is left out with its variable v_feedCost: it enters no other row nor the objective,
   its only effect would be the bounds of v_feedCost (0.001 to 1000 times its expected value, fedtrm_cal_pw.gms
   l. 378-381) on the ration's cost, and its unit values and expected costs (UVAG, TOOU, PRME, FEED of baseline/
@@ -43,6 +47,10 @@ IPOPT_OPTIONS = {"ipopt.print_level": 0, "print_time": False, "ipopt.max_iter": 
                  "ipopt.acceptable_iter": 0}
 #: a row's violation at the solution, over max(1, its largest Jacobian entry), above which the solve is infeasible
 FEAS_TOL = 1e-7
+#: IPOPT's stops short of an optimum after which a solve is continued from its own point (the module docstring)
+WARM_RESTART_STATUSES = ("Solved_To_Acceptable_Level", "Restoration_Failed", "Maximum_Iterations_Exceeded")
+#: at most this many continuations within one SOLVE
+WARM_RESTARTS = 2
 
 
 @dataclass
@@ -556,19 +564,38 @@ def solve_m_hpdFeed(m: HpdFeedModel) -> dict:
     g = ca.vertcat(*m.G) if m.G else ca.SX(0, 1)
     f = -m.num / m.den if m.den else -m.num
     solver = ca.nlpsol("m_hpdFeed", "ipopt", {"x": x, "f": f, "g": g}, IPOPT_OPTIONS)
+    violation_of = _violation_function(m, ca, x, g)
     res = solver(x0=m.x0, lbx=m.lbx, ubx=m.ubx, lbg=0.0, ubg=0.0)
+    stats = solver.stats()
+    viol = violation_of([float(v) for v in res["x"].full().ravel()])
+    warm_restarts = 0
+    while viol > FEAS_TOL and stats.get("return_status") in WARM_RESTART_STATUSES and warm_restarts < WARM_RESTARTS:
+        # IPOPT stopped short of feasibility (CONOPT would go on within the same SOLVE): once more from its own point
+        res = solver(x0=res["x"], lam_x0=res["lam_x"], lam_g0=res["lam_g"], lbx=m.lbx, ubx=m.ubx, lbg=0.0, ubg=0.0)
+        stats = solver.stats()
+        viol = violation_of([float(v) for v in res["x"].full().ravel()])
+        warm_restarts += 1
     xs = [float(v) for v in res["x"].full().ravel()]
     for (fam, key), v in zip(m.names, xs):
         getattr(m.st, fam).L[key] = v
-    stats = solver.stats()
-    viol = 0.0
-    if m.G:
-        gv, J = ca.Function("g", [x], [g, ca.jacobian(g, x)])(xs)
-        Jc = J.sparse().tocsr()
-        Jc.data = abs(Jc.data)
-        scale = [max(1.0, float(v)) for v in Jc.max(axis=1).toarray().ravel()]
-        viol = max(abs(v) / s for v, s in zip(gv.full().ravel(), scale))
     for _, c in m.const_rows:
         viol = max(viol, abs(c))
     return {"feasible": viol <= FEAS_TOL and math.isfinite(float(res["f"])), "status": stats.get("return_status"),
-            "objective": -float(res["f"]), "iterations": stats.get("iter_count"), "max_violation": viol}
+            "objective": -float(res["f"]), "iterations": stats.get("iter_count"), "max_violation": viol,
+            "warm_restarts": warm_restarts}
+
+
+def _violation_function(m: HpdFeedModel, ca, x, g):
+    """The largest row violation at a point, each row over max(1, its largest Jacobian entry) (the module
+    docstring)."""
+    if not m.G:
+        return lambda xs: 0.0
+    rows_and_jacobian = ca.Function("g", [x], [g, ca.jacobian(g, x)])
+
+    def violation(xs) -> float:
+        gv, J = rows_and_jacobian(xs)
+        Jc = J.sparse().tocsr()
+        Jc.data = abs(Jc.data)
+        scale = [max(1.0, float(v)) for v in Jc.max(axis=1).toarray().ravel()]
+        return max(abs(v) / s for v, s in zip(gv.full().ravel(), scale))
+    return violation

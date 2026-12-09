@@ -7812,9 +7812,7 @@
      "build_supplement_effects",
      "build_supplement_fat"
     ],
-    "checks": [
-     "tools/check/check_requirements_2030.py"
-    ],
+    "checks": [],
     "tests": []
    }
   },
@@ -12228,7 +12226,6 @@
      "build_urea_subst_option"
     ],
     "checks": [
-     "tools/check/check_requirements_2030.py",
      "tools/check/make_provenance.py"
     ],
     "tests": [
@@ -12404,7 +12401,6 @@
     ],
     "checks": [
      "tools/check/captrd_parity_dump.py",
-     "tools/check/check_sim_ini_requirements_2030.py",
      "tools/check/make_provenance.py"
     ],
     "tests": [
@@ -12963,8 +12959,6 @@
      "build_ration_trajectory_2030"
     ],
     "checks": [
-     "tools/check/check_manure_output_2030.py",
-     "tools/check/check_requirements_2030.py",
      "tools/check/make_provenance.py"
     ],
     "tests": []
@@ -96164,7 +96158,7 @@
   "capri-data/keep": 1,
   "capri-mod/keep": 1,
   "literature/keep": 11,
-  "numerical/keep": 45,
+  "numerical/keep": 46,
   "physical/keep": 18,
   "technical/keep": 35
  },

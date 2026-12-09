@@ -79,7 +79,7 @@ def def_requirements_inputs(raw: Path | None = None):
     rawp = _raw(raw)
     capreg, _ = _corr(rawp, REQREL)
     fedtrm, fed_where = _corr(rawp, FEDTRM)
-    pt = pd.read_csv(man.SETS / "PACT_TO_Y.csv", dtype=str, keep_default_na=False)
+    pt = man.set_table("PACT_TO_Y")
     trd = extra.get("TRD", {})
     d = dr.DefReqInputs(RU=ru, MPACT=tuple(man._set("MPACT")), PACT_TO_Y=frozenset(zip(pt.d0, pt.d1)),
                         DATA_BAS=st.DATA_BAS, p_animReqCorrFac=capreg, SIMY=2030, BAS=2017,
@@ -102,7 +102,7 @@ def run(raw: Path | None = None):
     fic = _sym("v_feedInpCoeff", req.SIMINI, 4, "level")
     a = adj.AdjustInputs(RU=ru, p_animReqCorrFac1=fedtrm, p_animExcrProtCorrFact_Y={}, p_feedInpCoeffLoad=fic,
                          DATA_TRD=trd)
-    mr = pd.read_csv(man.SETS / "Map_RR.csv", dtype=str, keep_default_na=False)
+    mr = man.set_table("Map_RR")
     ms = tuple(man._set("MS"))
     bas_grof = {(r, f): v for (r, c, f), v in st.DATA_BAS.items() if c == "GROF" and r in ms}
     s = csi.SimIniInputs(MS=ms, MAP_RR=frozenset(zip(mr.d0, mr.d1)), DATA_BAS_GROF=bas_grof)

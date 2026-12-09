@@ -3,7 +3,8 @@ CAPREG's own 2017 results.
 
 For each member state with a res_17<CC> file on the raw set, the distribution runs on CAPREG's base-year state
 (BaseYearFeedInputs: res_17's DATA2 at "Y"; the technology factors and housing days of the time series task,
-results/capreg/Capreg_tseries/<CC>_17, and the straw's feed use of its years around the base year) and its feed input
+results/capreg/Capreg_tseries/<CC>_17, and its means over the years around the base year of the straw's feed use
+and fodder maize's industrial use) and its feed input
 coefficients per head are compared with res_17's:
 - the regional units' (the distribution's lowest level) directly;
 - the NUTS 1 regions' and the member state's as the level-weighted mean of their regional units' results, since CAPREG
@@ -64,14 +65,16 @@ def capreg_inputs(country_code: str, year_sets: ly.YearSets, raw: Path | None) -
                       if region == member_state or (member_state, region) in year_sets.MAP_RR)
     regions = {member_state} | nuts1 | nuts2
     series = symbol(time_series_folder(country_code), "DATA", raw)
-    straw = series[(series.d2 == "FEDM") & (series.d3 == "STRA") & series.d4.isin(BASE_YEARS)]
-    straw_feed_use = {region: float(values.sum()) / len(BASE_YEARS) for region, values in straw.groupby("d1").value}
+    wanted = series.d4.isin(BASE_YEARS) & (((series.d2 == "FEDM") & (series.d3 == "STRA"))
+                                           | ((series.d2 == "INDM") & (series.d3 == "MAIF")))
+    time_series_mean = {key: float(values.sum()) / len(BASE_YEARS)
+                        for key, values in series[wanted].groupby(["d1", "d2", "d3"]).value}
     inputs = BaseYearFeedInputs(
         MS=member_state, NUTS1=nuts1, NUTS2=nuts2, MAP_RR=frozenset(year_sets.MAP_RR),
         DATA={key: value for key, value in capreg.items() if key[0] in regions},
         p_technFact=keyed(symbol(time_series_folder(country_code), "p_technFact", raw)),
         p_rcEmissions=keyed(symbol(time_series_folder(country_code), "p_rcEmissions", raw)),
-        straw_feed_use=straw_feed_use)
+        time_series_mean=time_series_mean)
     return inputs, capreg
 
 

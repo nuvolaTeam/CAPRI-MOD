@@ -36,8 +36,8 @@ class BaseYearFeedInputs:
 
     DATA {(region, column, row): value} at "Y" of the member state and its regions; p_technFact {(region, activity,
     item, A): value} and p_rcEmissions {(region, MITERRA animal, HD | Et): value}, the time series task's;
-    straw_feed_use {region: tonnes}, the years' mean of the straw product's feed use around the base year (the time
-    series' FEDM of STRA over AYEARS), for before_feed_distribution. The regions: NUTS1 and NUTS2 (the member state's
+    time_series_mean {(region, column, row): value}, the time series' mean over the years around the base year
+    (AYEARS) of FEDM of STRA and INDM of MAIF, for before_feed_distribution. The regions: NUTS1 and NUTS2 (the member state's
     NUTS 1 regions and regional units, the member state itself where it is its own), MAP_RR the pairs (aggregate,
     member) of CAPRI's region map."""
     MS: str
@@ -47,33 +47,66 @@ class BaseYearFeedInputs:
     DATA: dict
     p_technFact: dict
     p_rcEmissions: dict
-    straw_feed_use: dict = field(default_factory=dict)
+    time_series_mean: dict = field(default_factory=dict)
 
     @property
     def regions(self) -> frozenset:
         return frozenset({self.MS} | self.NUTS1 | self.NUTS2)
 
 
-def before_feed_distribution(DATA: dict, regions: frozenset, straw_feed_use: dict) -> None:
-    r"""The two items the feed distribution reads before it writes them, at their values before the step, by CAPREG's
-    averaging rules (capreg/calc_aver.gms, run at capreg.gms l. 1711):
+def before_feed_distribution(DATA: dict, inputs: "BaseYearFeedInputs") -> None:
+    r"""The items the feed distribution reads that CAPREG writes again during or after it, at their values before the
+    step, by CAPREG's averaging rules (capreg/calc_aver.gms, run at capreg.gms l. 1711):
 
         DATA(RS,COLS,ROWS,"%1") $ sum(AYEARS $ (abs(DATA(RS,COLS,ROWS,AYEARS)) gt eps),1)
-          = SUM(AYEARS, DATA(RS,COLS,ROWS,AYEARS))/CARD(AYEARS);                               (l. 88-89)
-        DATA(RS,"FEDM",FEED,"%1")    = SUM( FEED_TO_O(FEED,ROWS),      DATA(RS,"FEDM",ROWS,"%1"));   (l. 381)
-        DATA(RS,"GROF",FEED,"%1")    = DATA(RS,"INTF",FEED,"%1") + DATA(RS,"FEDM",FEED,"%1");      (l. 384)
+          = SUM(AYEARS, DATA(RS,COLS,ROWS,AYEARS))/CARD(AYEARS);                                      (l. 88-89)
+        DATA(RS,"FEDM",FODDOEAAP,"%1") = DATA(RS,"NETF",FODDOEAAP,"%1") - DATA(RS,"INDM",FODDOEAAP,"%1") $ SAMEAS(FODDOEAAP,"MAIF");
+                                                                                                   (l. 238)
+        DATA(RS,"FEDM",FEED,"%1")    = SUM( FEED_TO_O(FEED,ROWS),      DATA(RS,"FEDM",ROWS,"%1"));       (l. 381)
+        DATA(RS,"GROF",FEED,"%1")    = DATA(RS,"INTF",FEED,"%1") + DATA(RS,"FEDM",FEED,"%1");          (l. 384)
 
-    The straw's feed use FEDM of FSTR is the straw product's, the years' mean (0 in the regions, which the time series
-    does not hold); fodder maize's production GROF of FMAI is its internal use plus its products' feed use, which the
-    feed step does not write. DATA changed in place.
+    Which items (traced, and CAPREG's statements that write them again):
+    - the straw's feed use, FEDM of STRA and FSTR: the straw product's, the years' mean (0 in the regions, which the
+      time series does not hold); the distribution writes it (fedtrm_cal_pw.gms l. 767-785);
+    - fodder maize's industrial and feed use, INDM and FEDM of MAIF, in the NUTS 1 regions and member states that
+      CAPREG aggregates again after the step (capreg/aggreg_data.gms l. 63-65, the aggregates with more than one
+      member): the industrial use the years' mean (0 where the time series has none, as in Germany's NUTS 1 regions,
+      whose fodder maize is then all feed, as in CAPRI), the feed use the net production less it (l. 238);
+    - the feed rows' production, GROF of FEED: their internal use plus the products' feed use (l. 381, 384); the
+      distribution writes it (fedtrm_cal_pw.gms l. 839) and CAPREG aggregates it again.
+    The other inputs are res_17's: no CAPREG statement writes them after the averaging. DATA changed in place.
 
     Departures from CAPRI: none in the values; the averaging is applied to these items only, until calc_aver.gms is
     ported (the independence plan's stage 4)."""
-    for region in regions:
-        DATA[(region, "FEDM", "FSTR")] = straw_feed_use.get(region, 0.0)
-        products_feed_use = sum(DATA.get((region, "FEDM", product), 0.0)
-                                for feed, product in capri_pairs("FEED_TO_O") if feed == "FMAI")
-        DATA[(region, "GROF", "FMAI")] = DATA.get((region, "INTF", "FMAI"), 0.0) + products_feed_use
+    feed_products = capri_pairs("FEED_TO_O")
+    for region in inputs.regions:
+        mean = inputs.time_series_mean
+        DATA[(region, "FEDM", "STRA")] = mean.get((region, "FEDM", "STRA"), 0.0)
+        if region in aggregated_again(inputs):
+            DATA[(region, "INDM", "MAIF")] = mean.get((region, "INDM", "MAIF"), 0.0)
+            DATA[(region, "FEDM", "MAIF")] = DATA.get((region, "NETF", "MAIF"), 0.0) - DATA[(region, "INDM", "MAIF")]
+        for feed in capri_set("FEED"):
+            products_feed_use = sum(DATA.get((region, "FEDM", product), 0.0)
+                                    for bulk, product in feed_products if bulk == feed)
+            DATA[(region, "FEDM", feed)] = products_feed_use
+            DATA[(region, "GROF", feed)] = DATA.get((region, "INTF", feed), 0.0) + products_feed_use
+
+
+def aggregated_again(inputs: "BaseYearFeedInputs") -> frozenset:
+    """The regions CAPREG aggregates again after the feed step (capreg/aggreg_data.gms l. 39-60: the NUTS 1 regions
+    from their regional units, then the member state from its NUTS 1 regions, each where it is not a regional unit
+    itself and has more than one member)."""
+    units = inputs.NUTS2 - {inputs.MS}
+    aggregates = set()
+    for region in inputs.NUTS1:
+        members = {member for parent, member in inputs.MAP_RR if parent == region and member in units and member != region}
+        if region not in units and len(members) > 1:
+            aggregates.add(region)
+    members = {member for parent, member in inputs.MAP_RR
+               if parent == inputs.MS and member in inputs.NUTS1 and member != inputs.MS}
+    if inputs.MS not in units and len(members) > 1:
+        aggregates.add(inputs.MS)
+    return frozenset(aggregates)
 
 
 def base_year_feed(inputs: BaseYearFeedInputs, log: list | None = None) -> fedtrm_prep.FedtrmState:
@@ -85,7 +118,7 @@ def base_year_feed(inputs: BaseYearFeedInputs, log: list | None = None) -> fedtr
     member_state, regions = inputs.MS, inputs.regions
     DATA = copy.deepcopy(inputs.DATA)
     technology = copy.deepcopy(inputs.p_technFact)
-    before_feed_distribution(DATA, regions, inputs.straw_feed_use)
+    before_feed_distribution(DATA, inputs)
     # capreg.gms l. 1857: the feed contents to the regions, the national feed quantities
     p_feedQuant = fed_cont_reg.fed_cont_reg(
         DATA, member_state, frozenset(regions - {member_state}), frozenset(capri_set("REQSC")), tuple(capri_set("FEED")),
