@@ -5,13 +5,14 @@ capri_pmp.dampen_elasticity), not the default PMP (CAPRI's 2030 terms).
     capri_data/2017/supply/pmp_own_price_elasticities.csv   region, crop, own_price_elas
 
 PELA(region, crop, crop, year) of dat/estnlp/results.gdx (the gdxdump estnlp_PELA.txt that
-tools/build/ingest_pela_gtap.py reads) at the latest year with a value, 2005 (PELA's last) where it has one (2,259
+tools/build/ingest_pela_gtap.py reads; since 9 December 2026 written from the raw set's dat/estnlp/results,
+tools/lib/raw_set.ExportListing, all digits) at the latest year with a value, 2005 (PELA's last) where it has one (2,259
 pairs) and an earlier year otherwise (116 pairs, as the file held them: BL310000 OFAR from 2001), every CAPRI region,
 CAPRI's codes, in the dump's order of the pairs. Until 29 October 2026 the file had no builder (the same values at 16
 significant digits). REGISTERED: CAPRI's own slope forecast reads PELA at 2004 (forecast_activity_slopes.gms, see
 tools/build/build_pmp_recipe.py); this file's year rule is the committed file's, kept.
 
-    python tools/build/build_pmp_own_price_elasticities.py [--dump-dir DIR]
+    python tools/build/build_pmp_own_price_elasticities.py [--dump-dir DIR with estnlp_PELA.txt]   # default: the raw set
 """
 from __future__ import annotations
 
@@ -21,10 +22,9 @@ import re
 from pathlib import Path
 import sys  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
-from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
+from raw_set import ExportListing  # noqa: E402  (CAPRI's PELA listing, written from the raw set)
 
 ROOT = Path(__file__).resolve().parents[2]
-DUMPS = SOURCES / "estnlp"
 OUT = ROOT / "capri_data" / "2017" / "supply" / "pmp_own_price_elasticities.csv"
 YEAR = "2005"
 REC = re.compile(r"^'([^']+)'\.'([^']+)'\.'([^']+)'\.'(\d{4})'\s+([-\d.Ee+]+)")
@@ -32,10 +32,11 @@ REC = re.compile(r"^'([^']+)'\.'([^']+)'\.'([^']+)'\.'(\d{4})'\s+([-\d.Ee+]+)")
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--dump-dir", type=Path, default=DUMPS)
+    ap.add_argument("--dump-dir", type=Path, help="a folder with the dump estnlp_PELA.txt (default: the raw set)")
     a = ap.parse_args()
+    dump = a.dump_dir / "estnlp_PELA.txt" if a.dump_dir else ExportListing("estnlp_PELA.txt")
     best: dict = {}                     # (region, crop) -> (year, value), the latest year up to YEAR
-    for line in open(a.dump_dir / "estnlp_PELA.txt", errors="replace"):
+    for line in open(dump, errors="replace"):
         m = REC.match(line)
         if m and m.group(2) == m.group(3) and m.group(4) <= YEAR:
             k, y, v = (m.group(1), m.group(2)), m.group(4), float(m.group(5))

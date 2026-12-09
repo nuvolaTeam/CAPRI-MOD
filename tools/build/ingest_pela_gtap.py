@@ -33,7 +33,10 @@ that part of this tool, the project lead's decision (KNOWN_ISSUES K103).
 
 Usage
 -----
-    python tools/build/ingest_pela_gtap.py --dump-dir /path/to/dumps
+    python tools/build/ingest_pela_gtap.py [--dump-dir DIR with estnlp_PELA.txt]
+
+Without --dump-dir the dump is written from the raw set's dat/estnlp/results (tools/lib/raw_set.ExportListing, all
+digits; until 9 December 2026 capri_sources/estnlp's gdxdump at 15 significant digits).
 """
 from __future__ import annotations
 
@@ -62,7 +65,8 @@ def parse_pela(path: Path, year: str) -> pd.DataFrame:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dump-dir", required=True, type=Path)
+    ap.add_argument("--dump-dir", type=Path,
+                    help="a folder with the dump estnlp_PELA.txt (default: written from the raw set's dat/estnlp/results)")
     ap.add_argument("--data-dir", type=Path, default=Path("capri_data"))
     args = ap.parse_args()
 
@@ -77,7 +81,12 @@ def main() -> None:
     rev = {u: u for u in UNITS}
 
     # ---- PELA ---------------------------------------------------------
-    pela = parse_pela(args.dump_dir / "estnlp_PELA.txt", PELA_YEAR)
+    if args.dump_dir:
+        dump = args.dump_dir / "estnlp_PELA.txt"
+    else:
+        from raw_set import ExportListing      # (tools/lib is on the path above)
+        dump = ExportListing("estnlp_PELA.txt")
+    pela = parse_pela(dump, PELA_YEAR)
     pela["model_region"] = pela.region.map(rev)
     pela = pela.dropna(subset=["model_region"])
     # (grain maize keeps CAPRI's MAIZ, the model's code too since 4 December 2026; replaced by CORN before)

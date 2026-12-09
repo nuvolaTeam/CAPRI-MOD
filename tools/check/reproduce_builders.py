@@ -74,7 +74,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("extract_all_from_data2", [], []),                            # the raw set's res_17<CC> DATA2
     ("extract_remaining_nine", [], []),
     ("ingest_pmp_terms", [], []),                                  # the raw set's pmppar_17<CC> (9 December 2026)
-    ("ingest_pela_gtap", ["--dump-dir", str(SOURCES / "estnlp")], [SOURCES / "estnlp"]),
+    ("ingest_pela_gtap", [], []),                                   # PELA: the raw set's dat/estnlp/results
     ("build_supply_elasticities_regional", [], []),
     ("build_capri_base", [str(D17)], [D17]),
     ("build_crop_economics_2017", [str(D17)], [D17]),
@@ -282,7 +282,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_organic_yield_gap", [], [GAMS]),                       # the raw set's dat/pesticides/p_organic_yld_gap
     ("build_yield_price_elasticity", ["--gams", str(GAMS)], [GAMS / "supply" / "yield_elas.gms", GAMS / "global" / "fromimpact" / "sets.gms"]),
     ("build_mineral_n_price", [str(D17)], [D17]),
-    ("build_pmp_own_price_elasticities", ["--dump-dir", str(SOURCES / "estnlp")], [SOURCES / "estnlp"]),
+    ("build_pmp_own_price_elasticities", [], []),                   # PELA: the raw set's dat/estnlp/results
     ("build_capri_supply_elas_market", [], []),   # the raw set's elas_2_1730defaulta (tools/lib/_calibration.py)
     ("build_capri_supply_elas_market", ["--year", "2030"], []),   # the raw set's elas_2_1730defaulta (K255)
     ("build_capri_own_price_elasticities", [], []),                # the raw set's supply_elas_2_1720<MS>defaulta

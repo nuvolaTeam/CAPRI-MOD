@@ -230,6 +230,8 @@ EXPORTS_ON_RAW = {
     "fao_agg_17_datamarket.txt": ("results/global/FAO_agg_17_defaulta", ("p_dataMarket",)),
     "res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv":
         ("results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta", ("dataOut",)),
+    # CAPRI's estimated crop elasticities PELA (dat/estnlp/results.gdx; the dump capri_sources/estnlp held)
+    "estnlp_PELA.txt": ("dat/estnlp/results", ("PELA",)),
 }
 
 
