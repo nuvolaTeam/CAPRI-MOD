@@ -115,6 +115,7 @@ SIM_YEAR_INPUTS = (
     "supply/pmp_capri_{SIMY}.csv",
     "supply/pmp_capri_{SIMY}_animals.csv", "supply/pmp_capri_{SIMY}_animals_members.csv",
     "supply/pmp_capri_{SIMY}_cattle_members.csv", "supply/pmp_capri_{SIMY}_mix.csv", "supply/pmp_recipe_{SIMY}.csv",
+    "supply/pmp_recipe_{SIMY}_cattle_members.csv", "supply/pmp_recipe_{SIMY}_mix.csv",
     "supply/pmp_recipe_{SIMY}_animals.csv", "supply/pmp_recipe_{SIMY}_animals_members.csv",
     "supply/price_transmission_{SIMY}.csv", "supply/techn_mix_{SIMY}.csv", "supply/young_animals_{SIMY}.csv",
     "supply/young_animals_{SIMY}_coef.csv", "supply/young_animals_by_sex_{SIMY}.csv",
