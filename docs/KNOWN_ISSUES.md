@@ -8033,7 +8033,7 @@ CAPRI's 7,774, the heifers 3,007 against 20,279.
   heifers); the PMP terms scale as the head unit requires (g x h0/h1 as Q = g / x; the cattle splits' q x (h0/h1)^2).
   Solved at the 2017 base with the old and the new tables, DE21 and ES41 agree within 5e-7 (relative), FR52 within
   2e-6 but for its fallow (4e-6 kha, 5e-5 relative); SK02 moves by up to 0.07% (its heifers). With it the 2030 base excretion (K179) is CAPRI's EXCRET in every member
-  state, Slovakia's too (N, P2O5, K2O to rounding). Test: test_capri.py::test_cattle_heads_are_capris_herds_of_every_activity_they_hold
+  state, Slovakia's too (N, P2O5, K2O to rounding). Test: test_capri.py::test_cattle_numbers_are_capris_levels_of_every_activity_they_hold (named ..._heads_are_capris_herds_... until the switch to activity levels, 9 December 2026)
 
 <a id="k179"></a>
 ### K179: The 2030 runs took the 2017 manure per head (found 18 November 2026)

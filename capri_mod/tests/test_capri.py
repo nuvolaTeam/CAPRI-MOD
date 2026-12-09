@@ -3531,9 +3531,11 @@ def test_model_regions_are_capris_regional_units(data):
     assert {"DK000000", "EE000000", "LT000000", "LV000000", "SI000000", "CY000000", "MT000000", "HR000000"} <= set(units.region)
     assert units.set_index("region").at["BL400000", "country"] == "LU"
     mc = data["livestock_manure_n_coef"]
+    # per unit of CAPRI's activity level (the switch to activity levels, 8-9 December 2026, KB plans/projection/k271):
+    # a dairy cow's level is a cow, laying hens' level 1000 hens (CAPRI's units; per hen 0.2-1.5 kg N before)
     for r in ("FI180000", "FI130000", "FI1A0000", "PL310000", "PL120000"):
         assert 60.0 < float(mc.at[r, "DCOW"]) < 250.0, r
-        assert 0.2 < float(mc.at[r, "HENS"]) < 1.5, r
+        assert 200.0 < float(mc.at[r, "HENS"]) < 1500.0, r
 
 
 @pytest.mark.slow
@@ -3541,12 +3543,14 @@ def test_model_regions_are_capris_regional_units(data):
 def test_bull_heifer_split_calibrated_at_base():
     """CAPRI's low/high-intensity bulls and heifers (the port of CAPRI's bull and heifer splits): one column per animal, calibrated on
     the first baseline solve like the dairy split, so a second baseline solve keeps the base split; a
-    low-intensity stall turns over more animals (more young animals bought) and less manure N."""
+    low-intensity activity level is one animal fattened in fewer days: the same young animal bought per level (CAPRI's
+    INPANI_ per activity level; per head in place, before the switch to activity levels of 8-9 December 2026, it turned
+    over more animals) and less manure N."""
     from capri_mod.model import CAPRIModel
     m = _fr52_baseline()
     mo = m.supply_module._models["FR520000"]
     ct = m.data["cattle_intensity"]["FR520000"]
-    assert ct["BULF"]["dyoung_rel"] > 0 and ct["BULF"]["dmann_rel"] < 0
+    assert abs(ct["BULF"]["dyoung_rel"]) < 1e-12 and ct["BULF"]["dmann_rel"] < 0
     assert set(getattr(mo.par, "cattle_cz", {}) or {}) >= {"BULF"} and "BULF" in (mo.ev.cattle_cols or {})
     # by default (the cattle member splits on, K65, CAPRI's setting) every split gets its column - the intensity pairs,
     # the replacement heifers HFRS:rep, the calves CALV:male / female / sex - and stays at the base split
@@ -5331,8 +5335,9 @@ def test_cattle_activities_and_young_animals_per_sex_as_capri():
     HEIR in HFRS; the calves CAMF, CAFF, CAMR, CAFR in CALV), and the young-animal balances are CAPRI's per sex
     (male / female calves, young bulls / heifers; INPANI_): the per-sex balances add up to the pooled ones (DCOW's
     calves split evenly by sex in CAPRI's data), bulls buy young bulls only, heifers young heifers only. The split
-    rows: HEIR produces the replacement cows (a stall of HEIR more, beef less), a fattening calf stall buys more calves
-    and sells no young cattle. On by default since 17 November 2026 (RegionalSupplyModel.use_cattle_member_splits,
+    rows: HEIR produces the replacement cows (a level of HEIR more, beef less); a level of a calf activity buys one calf,
+    the fattening calf's as the raised calf's (per activity level since 8-9 December 2026: per head in place a fattening
+    calf stall bought more calves), and sells no young cattle. On by default since 17 November 2026 (RegionalSupplyModel.use_cattle_member_splits,
     K65): the model reads the per-sex file; the pooled file (the setting off) sits beside it and the per-sex
     balances add up to it."""
     import json
@@ -5350,8 +5355,8 @@ def test_cattle_activities_and_young_animals_per_sex_as_capri():
     assert set(ct.split) == {"int", "rep", "male", "female", "sex"}
     d = ct[ct.region == "DE110000"].set_index("split")
     assert d.at["rep", "dprod_cows_rel"] > 0 and d.at["rep", "dbeef_rel"] < 0
-    assert d.at["male", "duse_calves_m_rel"] > 0 and d.at["male", "dprod_young_m_rel"] < 0
-    assert d.at["female", "duse_calves_f_rel"] > 0 and d.at["female", "dprod_young_f_rel"] < 0
+    assert abs(d.at["male", "duse_calves_m_rel"]) < 1e-12 and d.at["male", "dprod_young_m_rel"] < 0
+    assert abs(d.at["female", "duse_calves_f_rel"]) < 1e-12 and d.at["female", "dprod_young_f_rel"] < 0
     assert d.at["sex", "dprod_young_m_rel"] > 0 > d.at["sex", "dprod_young_f_rel"]
     # the curvature of the splits: q_z = q of both activities, q_b of the one giving up stalls
     assert (ct.q_z > ct.q_b).all() and (ct.q_b > 0).all()
@@ -5441,18 +5446,20 @@ def test_manure_per_head_takes_capris_2030_coefficients_at_the_2030_market_year(
         D.manure_per_head("FR520000", "N", "DCOW")
 
 
-def test_cattle_heads_are_capris_herds_of_every_activity_they_hold(data):
-    """K180 (18 November 2026): the model's bulls and heifers count CAPRI's census herd (HERD) of every activity their
-    coefficients carry: bulls CAPRI's BULL + BULH (its BULF herd), heifers HEIL + HEIH + HEIR (fattening and
-    replacement heifers). Until then the bulls were the low-intensity BULL herd alone and the heifers the fattening
-    heifers' HEIF alone, the coefficients dividing all the activities' totals by those heads; where CAPRI has
-    replacement heifers but no fattening heifers (Slovakia, Albania, Bosnia, Montenegro) the model had none. FR52 (res_17FR
-    HERD): bulls 20.14 + 46.86, heifers 16.10 + 30.34 + 414.72 (thousand head); SK02's 18.65 replacement heifers. The
+def test_cattle_numbers_are_capris_levels_of_every_activity_they_hold(data):
+    """K180 (18 November 2026) and the switch to activity levels (8-9 December 2026, KB plans/projection/k271): the
+    model's bulls and heifers are CAPRI's activity levels (LEVL) of every activity their coefficients carry: bulls
+    CAPRI's BULL + BULH, heifers HEIL + HEIH + HEIR (fattening and replacement heifers); CAPRI's census herds (HERD = LEVL
+    x DAYS / 365) are reported apart (capri_mod/supply/herd.py, test_herd_report.py). Until 18 November the bulls were
+    the low-intensity BULL alone and the heifers the fattening heifers' HEIF alone; where CAPRI has replacement heifers
+    but no fattening heifers (Slovakia, Albania, Bosnia, Montenegro) the model had none; until the switch the numbers
+    were the herds (FR52's bulls 20.14 + 46.86 thousand head). FR52 (res_17FR LEVL): bulls 64.45 + 64.45, heifers 29.82
+    + 29.82 + 219.88; SK02's 13.48 replacement heifers (CAPRI's own BULF row, LEVL 60.96, is not the members' sum). The
     totals stay CAPRI's: FR52's heifers excrete CAPRI's 2017 HEIF and HEIR LEVL x MANN, 21,776 t N."""
     h = data["animal_numbers"]
-    assert abs(h.at["FR520000", "BULF"] - (20.1380072854242 + 46.8626792692183)) < 1e-9
-    assert abs(h.at["FR520000", "HFRS"] - (16.096323226091 + 30.3380367570865 + 414.721754360918)) < 1e-9
-    assert abs(h.at["SK020000", "HFRS"] - 18.6524037673613) < 1e-9
+    assert abs(h.at["FR520000", "BULF"] - (64.44806487305493 + 64.44806487305695)) < 1e-9
+    assert abs(h.at["FR520000", "HFRS"] - (29.816554523957027 + 29.81655452397122 + 219.88059009056275)) < 1e-9
+    assert abs(h.at["SK020000", "HFRS"] - 13.475929754547463) < 1e-9
     for reg in ("SK010000", "SK020000", "SK030000", "SK040000"):
         assert h.at[reg, "HFRS"] > 0 and data["livestock_manure_n_coef"].at[reg, "HFRS"] > 0, reg
     raw = pd.read_csv(DATA_DIR / "2017" / "supply" / "animal_numbers.csv", index_col=0)   # the Western Balkans too
