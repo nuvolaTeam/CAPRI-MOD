@@ -34,7 +34,8 @@ SIM_YEAR_INPUTS = (
     # environment
     "environment/capri_crop_fertned_parts_{SIMY}.csv", "environment/capri_crop_n_coefs_{SIMY}.csv",
     "environment/capri_gnb_components_{SIMY}.csv", "environment/carbon_animals_{SIMY}.csv",
-    "environment/carbon_dm_energy_{SIMY}.csv", "environment/crop_nut_need_mult_fact_{SIMY}.csv",
+    "environment/carbon_dm_energy_{SIMY}.csv", "environment/crop_co2_coef_{SIMY}.csv",
+    "environment/crop_nut_need_mult_fact_{SIMY}.csv",
     "environment/crop_residue_use_{SIMY}.csv", "environment/crop_residues_{SIMY}.csv",
     "environment/enteric_feed_factors_{SIMY}.csv", "environment/fert_dist_crop_groups_{SIMY}.csv",
     "environment/fert_dist_priors_{SIMY}.csv", "environment/fert_dist_priors_npk_{SIMY}.csv",
@@ -206,6 +207,8 @@ BASE_RUN_INPUTS = (
     "environment/crop_residue_use_{SIMY}.csv", "environment/crop_residues_{SIMY}.csv",
     "environment/carbon_dm_energy_{SIMY}.csv", "environment/manure_n_shares_{SIMY}.csv",
     "environment/carbon_animals_{SIMY}.csv", "environment/wintercov_inishare_{SIMY}.csv", "environment/luc_{SIMY}.csv",
+    # CAPRI's liming CO2 per ha and the urea share of the year (CAPREG's 2017 at the base year; K275)
+    "environment/crop_co2_coef_{SIMY}.csv",
     # CAPRI's NH3 factors: the base year's from CAPREG's 2017 results (K253, 5 December 2026)
     "environment/nh3_factors_capri_{SIMY}.csv", "environment/nh3_factors_capri_{SIMY}_regions.csv",
     "environment/n_deposition_regional_{SIMY}.csv",

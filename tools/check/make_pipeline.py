@@ -8,7 +8,8 @@ each opens. This script turns that record into one entry per builder invocation:
   args      its arguments, CAPRI's locations as $EXPORTS, $SOURCES and $REFERENCE (tools/lib/paths.py)
   inputs    the repository files it reads (data under capri_data, settings), its own outputs left out
   code      the Python files of the repository it runs
-  external  CAPRI's files it reads (exports, dumps, source tree; docs/EXTERNAL_SOURCES.md), as such paths
+  external  CAPRI's files it reads (exports, dumps, source tree; docs/EXTERNAL_SOURCES.md), as such paths, and the
+            raw set's sources it reads as $RAW/capri/<folder>/<file> (tools/check/reproduce_builders.raw_source)
   outputs   the repository files it writes
 
 and stops where the declaration could not be a pipeline: a file with two writers, or a cycle (a builder depending,

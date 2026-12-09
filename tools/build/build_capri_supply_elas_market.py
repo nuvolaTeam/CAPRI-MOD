@@ -64,7 +64,8 @@ def eu_member_states() -> set:
 
 def raw_records(year: int, raw) -> list:
     """The CAL records (region, prod, wrt, value as text) of the elasticity file the year takes (_calibration.elas_file)
-    on the raw set, in its order; the extract written to KEEP."""
+    on the raw set, in its order; the extract written to KEEP by the calibration's own year only (the pipeline's one
+    writer of the file: both years take the 2030 calibration, tools/lib/_calibration.py)."""
     import pandas as pd
     cal = int(_calibration.ELAS_CALIBRATION[year])
     rel = f"results/arm/{elas_file(year)}/p_elasSupp.parquet"
@@ -76,7 +77,8 @@ def raw_records(year: int, raw) -> list:
     d = pd.read_parquet(path, columns=["d1", "d2", "d3", "d4", "value"])
     d = d[d.d4 == "CAL"]
     ext = pd.DataFrame({"region": d.d1.values, "prod": d.d2.values, "wrt": d.d3.values, "value": d.value.values})
-    write_source(ext, KEEP[cal], index=False)
+    if year == cal:
+        write_source(ext, KEEP[cal], index=False)
     return [(r, p, q, repr(float(v))) for r, p, q, v in ext.itertuples(index=False)]
 
 

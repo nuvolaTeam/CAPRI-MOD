@@ -29,6 +29,7 @@ import csv
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -99,7 +100,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_manure_pool_calibration", ["--year", "2017"], []),
     ("build_manure_trade_base", [], [REF]),
     ("build_manure_trade_base", ["--year", "2017"], []),
-    ("build_nh3_factors", [], [EXPORTS / "res_2_1730greendeal_refdefaulta.zip"]),
+    ("build_nh3_factors", [], []),                                 # the 2030 reference's dataOut: the raw set
     ("build_nh3_factors", ["--year", "2017"], []),   # the base year's, from its kept extract of CAPREG's 2017 results (K253)
     ("build_overfert_factors", [], []),                            # the raw set's priFertDist_<CC>1730defaulta
     # the base year's own (KNOWN_ISSUES K252: CAPRI's ex-post mode, fertDistPriorYear "bas")
@@ -165,6 +166,8 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_livestock_premium_coef", [str(D17)], [D17]),
     ("build_livestock_n_export_coef", [], [D17]),
     ("build_ghg_coefs_2017", [str(D17)], [D17]),
+    ("build_crop_co2_coef", ["--year", "2017"], []),
+    ("build_crop_co2_coef", ["--year", "2030"], []),
     ("build_npk_balance_2030", [], [EXPORTS / "res_2_1730greendeal_refdefaulta.zip", D17]),
     ("build_npk_balance_2030", ["--year", "2017"], []),
     ("build_young_animals", [], [D17]),
@@ -192,6 +195,8 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     # requirement duals' check table (not a model input), the activities' days (added 9 December 2026, plan F12)
     ("build_feed_slope_members_2030", [], []),
     ("build_cattle_member_pmp_2030", [], []),
+    ("build_cattle_member_pmp_2030", ["--techn", f"{BP}/recipe_2030_quad_techn.parquet",
+                                      "--out", f"{S30}/pmp_recipe_2030_cattle_members.csv"], []),
     ("build_feed_req_duals_2030", [], []),
     # CAPRI's days of the animal activities per year from the kept extract (the raw set's sim_ini_21730; its --download
     # step needs the raw set's token), the model's input for the results' herd (the switch's S3, 9 December 2026)
@@ -279,6 +284,11 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_yield_price_elasticity", ["--gams", str(GAMS)], [GAMS / "supply" / "yield_elas.gms", GAMS / "global" / "fromimpact" / "sets.gms"]),
     ("build_mineral_n_price", [str(D17)], [D17]),
     ("build_pmp_own_price_elasticities", [], []),                   # PELA: the raw set's dat/estnlp/results
+    # in the pipeline since an earlier partial trace, without an invocation until 9 December 2026 (a full retrace left
+    # them out of tools/pipeline/builders.json)
+    ("build_fodder_value_2030", [], [REF]),
+    ("build_milk_for_feeding_2030", [], [REF]),
+    ("extract_capri_gd_market", [], []),                           # the raw set's 2030 reference and Green Deal run
     ("build_capri_supply_elas_market", [], []),   # the raw set's elas_2_1730defaulta (tools/lib/_calibration.py)
     ("build_capri_supply_elas_market", ["--year", "2030"], []),   # the raw set's elas_2_1730defaulta (K255)
     ("build_capri_own_price_elasticities", [], []),                # the raw set's supply_elas_2_1720<MS>defaulta
@@ -475,6 +485,27 @@ _REN = __import__("re").compile(r'^\d+\s+rename(?:at2?)?\((?:AT_FDCWD, )?"([^"]+
 _SKIP = ("/usr/", "/proc/", "/sys/", "/dev/", "/etc/", "/lib", "/opt/", "/root/", "/var/", "/run/")
 
 
+#: the raw set's files as a builder opens them (tools/lib/raw_set.py): the Hugging Face cache's snapshot of
+#: nuvolaTeam/capri-mod-raw, and the listings raw_set writes from it (gdxdump_file, ReferenceDir) into its cache folder
+_RAW_HF = re.compile(r"/datasets--nuvolaTeam--capri-mod-raw/snapshots/[0-9a-f]+/(capri/.+)$")
+_RAW_LISTING = re.compile(r"^(.+?)__[0-9a-f]{16}__(?:v|ref)\d+__")
+
+
+def raw_source(path: str) -> str | None:
+    """A file of the raw set a builder read, as its source on the raw set ("$RAW/capri/<folder>/<file>", the GDX file
+    or CAPRI file the folder holds), or None: the cached download of one of its files (capri/<folder>/<file>/
+    <symbol>.parquet) or a listing raw_set.py wrote from it (<folder with __>__<sha>__v3__..., __ref1__...)."""
+    m = _RAW_HF.search(path)
+    if m:
+        return "$RAW/" + m.group(1).rsplit("/", 1)[0]
+    cache = os.environ.get("CAPRI_RAW_CACHE", str(Path.home() / ".cache" / "capri-mod" / "gdxdump"))
+    if path.startswith(cache.rstrip("/") + "/"):
+        m = _RAW_LISTING.match(path[len(cache.rstrip("/")) + 1:])
+        if m:
+            return "$RAW/capri/" + m.group(1).replace("__", "/")
+    return None
+
+
 def placeholder(p: str) -> str:
     """A path with CAPRI's locations as $EXPORTS, $REFERENCE and $SOURCES (tools/lib/paths.py), so the pipeline's
     declaration holds no machine's paths."""
@@ -523,6 +554,11 @@ def parse_strace(log: Path, tmp: str) -> dict:
             ap_ = Path(path) if path.startswith("/") else ROOT / path
             ap_ = Path(os.path.normpath(ap_))
             sp_ = str(ap_)
+            rs_ = raw_source(path)            # a file of the raw set (as its source there: $RAW/capri/<folder>/<file>)
+            if rs_:
+                if not w:
+                    ext.add(rs_)
+                continue
             if sp_.startswith(tmp) or sp_.startswith(_SKIP) or "__pycache__" in sp_ or "site-packages" in sp_ \
                     or "dist-packages" in sp_:
                 continue

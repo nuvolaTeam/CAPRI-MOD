@@ -26,8 +26,10 @@ from __future__ import annotations
 def EMISCALC_CO2UREA(CO2UREA, FracUseFert, UreaSubst):
     r"""EMISCALC(RU, MCACT, A, "CO2UREA"): the CO2 from urea with the urea substitution, the base value CO2UREA (NMIN x
     the urea share x 44/28, supply/equations/supply_model/gwp.py GWPCO2UREA_) times max(FracUseFert - v, 0) /
-    FracUseFert, FracUseFert the member state's urea share of mineral N (LitRev's p_fracUseFert, K93), v the share the
-    option UreaSubst switches (v_Miti.l(RU, cropMiti, UreaSubst, NH3SYN)).
+    FracUseFert, FracUseFert the member state's urea share of mineral N of the run's year (envind/ammo.gms l. 535; the
+    simulation start's FracUseFert, crop_co2_coef_<SIMY>.csv; KNOWN_ISSUES K275: until 9 December 2026 the literature
+    review's p_fracUseFert, which is the option's bound, not this share), v the share the option UreaSubst switches
+    (v_Miti.l(RU, cropMiti, UreaSubst, NH3SYN); at most p_fracUseFert).
 
     CAPRI's GAMS (envind/gases.gms l. 833-835):
 

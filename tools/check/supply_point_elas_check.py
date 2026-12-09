@@ -16,7 +16,7 @@ distribution's results/arm/supply_elas_2_17<SIM><CC>defaulta files, tools/build/
 until 8 December 2026 read from the raw set). CAPRI's results only check, they steer nothing.
 
     python tools/check/supply_point_elas_check.py [--ms AT,DE | --ms ALL] [--year 2030] [--elas FILE] [--out CSV]
-                                                  [--feed-bulks capri]
+                                                  [--feed-bulks capri] [--set KEY=VALUE ...]
 
 Printed: the own-price elasticities by product (CAPRI, model, ratio), per member state and their summary; the
 cross-price elasticities' agreement (sign, correlation). The pairs only in one of the two are counted.
@@ -170,7 +170,7 @@ def capri_yani_price_points(year: int, ccs) -> pd.DataFrame:
                                       "p_inflationFactor"])
 
 
-def model_elas(year: int, ms_list, feed_bulks: str = "") -> pd.DataFrame:
+def model_elas(year: int, ms_list, feed_bulks: str = "", extra_settings=None) -> pd.DataFrame:
     """The model's p_netPutElas at its baseline of the year, measured on the regions of the member states ms_list (the
     two letters of CAPRI's codes): ms (the model's country), x, y, model. feed_bulks: market.hessian_feed_bulks for the
     measurement ("capri": the bulk prices held in the product experiments, as CAPRI's; "" the setting as it is)."""
@@ -180,7 +180,8 @@ def model_elas(year: int, ms_list, feed_bulks: str = "") -> pd.DataFrame:
     from capri_mod.data.definitions import capri_ms
     from capri_mod import settings as _S
     _S.activate(_S.current().replace({"projection.sim_year": int(year),
-                                      **({"market.hessian_feed_bulks": feed_bulks} if feed_bulks else {})}))
+                                      **({"market.hessian_feed_bulks": feed_bulks} if feed_bulks else {}),
+                                      **(extra_settings or {})}))
     m = CAPRIModel(data_dir=str(ROOT / "capri_data"), verbose=False)
     traj = BaselineTrajectory.from_file(str(ROOT / "capri_data" / "scenarios" / f"capri_ref_{year}"))
     pmod = ProjectionModule(m, traj, capri_prices_dir=str(trajectories_dir(ROOT / "capri_data", year)))
@@ -227,12 +228,23 @@ def main() -> None:
     ap.add_argument("--feed-bulks", default="", choices=("", "capri", "with_products"),
                     help="the measurement's feed bulk prices (market.hessian_feed_bulks): capri holds them in the "
                          "product experiments, as CAPRI's (KNOWN_ISSUES K266)")
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
+                    help="a setting for the measurement's run, as run_f2f.py's --set (e.g. supply.pmp_source=recipe: "
+                         "the recipe's PMP terms, the PMP switch, 9 December 2026); repeatable")
     a = ap.parse_args()
+    import json as _json
+    extra = {}
+    for kv in a.set:
+        k, v = kv.split("=", 1)
+        try:
+            extra[k] = _json.loads(v)
+        except ValueError:
+            extra[k] = v
     ms_list = [x.strip() for x in a.ms.split(",") if x.strip()]
     if a.elas is not None:
         mod = pd.read_parquet(a.elas).rename(columns={"p_netPutElas": "model"})
     else:
-        mod = model_elas(a.year, ms_list, a.feed_bulks)
+        mod = model_elas(a.year, ms_list, a.feed_bulks, extra)
     mod = to_capri_codes(mod)
     if a.ms != "ALL":
         mod = mod[mod.ms.str[:2].isin(ms_list)]

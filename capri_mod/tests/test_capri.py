@@ -3692,9 +3692,10 @@ def test_no_synthetic_inputs_reach_the_model(data):
 
 def test_ghg_accounts_take_capris_methane_and_co2(data):
     """The removal of synthetic data: manure and enteric CH4 per head are CAPRI's (CH4MAN, CH4ENT totals / census heads, regional:
-    dairy manure CH4 in Germany ~2.6 times France's), CO2 from liming CAPRI's per ha of every crop (DE11 115.6
-    kg/ha) and from urea mineral N x the member state's urea share x 44/28, the share CAPRI's simulation uses
-    (FracUseFert, envind/gases.gms l. 833; CZ 0.016, where CAPREG's 2017 accounts imply 0.116; KNOWN_ISSUES K93); the
+    dairy manure CH4 in Germany ~2.6 times France's), CO2 from liming CAPRI's per ha of every crop at the run's year
+    (DE11 116.7 kg/ha at 2030, 115.6 at 2017) and from urea mineral N x the member state's urea share of the year x 44/28
+    (FracUseFert, envind/gases.gms l. 833: the simulation start's, CZ 0.1404 at 2030, CAPREG's 0.1156 at 2017; until 9
+    December 2026 the literature's 0.016 at every year, K93's reading corrected by KNOWN_ISSUES K275); the
     GHG total is split into non-CO2
     (JRC121368's figure) and CAPRI's GGWP (the emission tax's base: non-CO2 + liming)."""
     import pandas as pd
@@ -3703,8 +3704,11 @@ def test_ghg_accounts_take_capris_methane_and_co2(data):
     fr = m4.loc[[r for r in m4.index if r.startswith("FR")], "DCOW"].median()
     assert de > 2.0 * fr
     co2 = data["crop_co2_coef"]
-    assert abs(co2.at["DE110000", "co2lim_kg_ha"] - 115.616) < 0.01 and abs(co2.at["DE110000", "urea_share"] - 0.158) < 0.001
-    assert abs(co2.at["CZ010000", "urea_share"] - 0.016) < 1e-12
+    assert abs(co2.at["DE110000", "co2lim_kg_ha"] - 116.749) < 0.01 and abs(co2.at["DE110000", "urea_share"] - 0.158) < 0.001
+    assert abs(co2.at["CZ010000", "urea_share"] - 0.1404) < 1e-4
+    import pandas as pd
+    c17 = pd.read_csv(DATA_DIR / "2017" / "environment" / "crop_co2_coef_2017.csv", index_col=0)
+    assert abs(c17.at["DE110000", "co2lim_kg_ha"] - 115.616) < 0.01 and abs(c17.at["CZ010000", "urea_share"] - 0.1156) < 1e-4
     h = data["animal_numbers"]
     from capri_mod.data.definitions import is_eu
     eu = [r for r in h.index if is_eu(r)]                          # the EU's units (not the non-EU supply countries')
@@ -5145,10 +5149,12 @@ def test_feed_ration_carries_capri_2030_feed_slopes():
 
 def test_recipe_pmp_terms_reproduce_capris_own():
     """K61, 22 October 2026: capri-mod's PMP terms by CAPRI's recipe (tools/build/build_pmp_recipe.py, with the land-nest
-    adjustment and 14 years of inflation at 2017) against CAPRI's own terms: the 2017 group terms within 1% of CAPRI's
-    CAPREG terms in (nearly) every pair, the activities' first-technology terms within 5% in 99% of the pairs at 2017
-    and, collapsed per activity, in 97% at 2030 (on CAPRI's 2030 calibration point since 6 December 2026: 97.8%; 79%
-    before, on the 2030 reference's results; KB plans/PMP_CHECK_2026-12-06.md)."""
+    adjustment and 14 years of inflation at 2017) against CAPRI's own terms, at the 1% tolerance agreed on 8 December
+    2026 (tools/check/pmp_recipe_check.py TOL): the 2017 group terms in (nearly) every pair, the activities'
+    first-technology terms in 99.5% of the pairs at 2017 (99.6%) and, collapsed per activity, in 99.5% at 2030
+    (99.7% since 9 December 2026: CAPRI's unscaled arable rent, 96.2% -> 97.0%, then the land rents of CAPRI's rent
+    function at its PMP step, 97.0% -> 99.7%; within 5% 100.0%); the 2030 crop groups' diagonal terms in 99% of the
+    regions (99.4%; 93.0% before; KB plans/PMP_CHECK_2026-12-06.md)."""
     import sys
     sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "check")]
     import pmp_recipe_check as C
@@ -5164,11 +5170,16 @@ def test_recipe_pmp_terms_reproduce_capris_own():
     rec = rec[(rec.tech1 == rec.tech2) & rec.tech1.isin(["T1", "T"])].drop_duplicates(["region", "activity"]).copy()
     rec["model_region"] = rec.region
     j = cap.merge(rec, on=["model_region", "activity"], suffixes=("_c", "_r"))
-    assert ((j.value_r / j.value_c - 1).abs() < 0.05).mean() > 0.99
+    assert ((j.value_r / j.value_c - 1).abs() < 0.01).mean() > 0.995
     ex = C.collapsed(read_source(src / "intermediate" / "baseline_pmp" / "pmp_quad_techn_2030.parquet"))
     rc = C.collapsed(read_source(src / "intermediate" / "baseline_pmp" / "recipe_2030_quad_techn.parquet"))
     jj = pd.concat({"c": ex, "r": rc}, axis=1).dropna()
-    assert len(jj) > 10000 and ((jj.r / jj.c - 1).abs() < 0.05).mean() > 0.97
+    assert len(jj) > 10000 and ((jj.r / jj.c - 1).abs() < 0.01).mean() > 0.995
+    pe = read_source(src / "intermediate" / "baseline_pmp" / "pmp_quad_pact_2030.parquet")
+    pr = read_source(src / "intermediate" / "baseline_pmp" / "recipe_2030_quad_pact.parquet")
+    kk = pe.merge(pr, on=["region", "group1", "group2"], suffixes=("_c", "_r"))
+    kk = kk[kk.group1 == kk.group2]
+    assert len(kk) > 1000 and ((kk.value_r / kk.value_c - 1).abs() < 0.01).mean() > 0.99
 
 
 def test_recipe_land_nest_elasticities_from_the_bordered_hessian():

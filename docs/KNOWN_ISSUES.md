@@ -1741,7 +1741,8 @@ recorded only inside the status texts of K50 and K51 (resolved table) and README
   UreaSubst equals the mineral N bought (MINFER.NITF) x LitRev's p_fracUseFert(Ureum) (FracUseFert.csv) x 44/28 to
   six digits (CZ 7.306 kt = 290.57 x 0.016 x 44/28). CAPRI's simulation therefore uses LitRev's share, as
   envind/ammo.gms l. 285-290 loads it; the accounts' share (crop_co2_coef.csv, from CAPRI's 2017 CO2UREA / NMIN) is
-  CAPREG's. The GROF.CO2UREA and CARB entries of the same result are another quantity (GROF = CARB x 44/12 in every
+  CAPREG's [corrected 9 December 2026, K275: that entry is the part the option avoids at full adoption; the
+  emission takes the year's FracUseFert of sim_ini less the share switched]. The GROF.CO2UREA and CARB entries of the same result are another quantity (GROF = CARB x 44/12 in every
   country: carbon and its CO2), not the urea term. Consequence: the model's reported CO2_UREA (environmental_module,
   crop_co2_coef's urea_share) is CAPREG's base-year share, not CAPRI's 2030 simulation's (CZ 0.116 against 0.016);
   switched to FracUseFert the same day (tools/build/build_ghg_coefs_2017.py; reporting only: CO2 from urea is
@@ -8418,6 +8419,84 @@ d_p), a push towards T2 of D_cal too much per unit of the mix column.
   -0.413 (-0.504). K196's dual ratio (nsur_dual_ratio2.py, 214 units) 10% / 50% / 90%: 0.907 / 0.962 / 0.992 (ckpt15r
   0.834 / 0.922 / 0.974). The Green Deal against CAPRI's step (compare_capri_gd.py): the EU activities' mean gap 0.59
   -> 0.46 points, the EU area gap 1.93% -> 1.40%; 36 outer iterations (ckpt16 32).
+
+<a id="k275"></a>
+### K275: the urea share and the liming CO2 per hectare at the base year's literature values, not the run's year (found and fixed 9 December 2026)
+
+Found checking K274's urea share against CAPRI. CAPRI's CO2 from urea is EMISCALC(RU, MCACT, A, "CO2UREA") =
+NMIN x max(FracUseFert(MS, "ureum") - v_Miti(UreaSubst), 0) x 44/28 (envind/gases.gms l. 833), with FracUseFert the
+run's year's share (envind/ammo.gms l. 535: TransCorrFertFactDeviation of the scenario year). The model's
+crop_co2_coef.csv held the literature review's static share (dat/miterra/LitRev_inputs FracUseFert, which CAPRI's
+urea substitution takes as its MaxShare, p_fracUseFert, envind/ammo_tech.gms l. 1874, l. 2354: right there) at every
+year, and so did the urea substitution's correction of the CO2 (environmental_module: max(f - v, 0) / f with f the
+literature's), so at full adoption the model's CO2 from urea fell to 0 where CAPRI's keeps the year's share less the
+literature's (CAPRI's Green Deal run with endogenous technologies, res_2_1730greendeal_refpol_endotech_all_ini, soft
+wheat's CO2UREA / NMIN / (44/28): CZ 0.1244 = 0.1404 - 0.016, AT 0.0619 = 0.0759 - 0.014, TUR 0.1833 = 0.2333 - 0.05,
+DE 0 = 0.158 - 0.158). K93's reading of 29 October 2026 (the same run's CO2UREA booked under UreaSubst equals MINFER x
+the literature's share x 44/28) took the part the option avoids at full adoption for the emission.
+
+CAPRI's shares, from its own inputs: 2017 CAPREG's time series (results/capreg/Capreg_tseries/<CC>_17/FracUseFert,
+equal to CAPREG's CO2UREA / NMIN / (44/28) in all 33 member states with a share: TUR 0.2632, FR 0.1005, CZ 0.1156), 2030
+the simulation start sim_ini_21730's FracUseFert (equal to the 2030 reference's CO2UREA / NMIN / (44/28) in all 33:
+TUR and the Western Balkans 0.2333, AT 0.0759, CZ 0.1404, NL 0.0258, RO 0.25, FR 0.0974). Against the literature table:
+AT 5.4, CZ 8.8, NL 8.6, RO 5.0, the non-EU 4.7 times; DE, DK, ES, SI equal; SE, LT, MT and Norway 0 in CAPRI's data
+(the literature table 0.001 for SE and Norway). The liming CO2 per ha of UAAR (DATA(RU, "UAAR", "CO2LIM"), gases.gms
+l. 816) was also the base year's at 2030: CAPRI's 2030 reference has PL11 36.1 against 39.1 kg per ha, TR20 1.63
+against 2.10, DE11 116.7 against 115.6.
+
+- **Effect:** the reported CO2 from urea and liming (capri_mod/environmental: ghg._co2_coefs, GWPCO2UREA_,
+  GWPCO2LIM_, EMISCALC_CO2UREA) at every year; not the urea substitution's bounds (right: CAPRI's p_fracUseFert); no
+  effect on the solution without a tax on emissions.
+- **Fixed (9 December 2026; capri-mod test/fixes-dec8):** tools/build/build_crop_co2_coef.py --year 2017 | 2030
+  writes environment/crop_co2_coef_<year>.csv (SIM_YEAR_INPUTS and BASE_RUN_INPUTS): the urea share and the liming
+  CO2 per ha from CAPRI's run of the year (above; --check compares the shares with CAPRI's CO2UREA / NMIN: none
+  differs); the urea substitution's correction on the year's share (environmental_module, gases.py). The 2017 liming
+  equals the old table within 3e-16. build_ghg_coefs_2017.py writes the methane tables only. A year without the file
+  (2040, 2050) stops naming it, as its other inputs (the builder has no 2040 or 2050 sources yet).
+
+<a id="k274"></a>
+### K274: Turkey's national row TUR missed by two builders (found and fixed 9 December 2026)
+
+Job r's Part C and the evening's measurement left Turkey's animal products off CAPRI's p_elasSupp: EGGS 0.63, POUM
+1.24, SGMT 1.44, PORK 1.16, BEEF 0.97 of CAPRI's. EGGS and POUM are exactly 1 / CAPRI's real 2030/2017 unit value
+ratio of Turkey (1.598 and 0.805, capri_price_ratios_2030.csv). The cause: livestock_product_value_by_market_coef.csv
+had no value for any Turkish region (the only regions without), because tools/build/build_livestock_output_coef.py took
+the member states' unit values from the '<MS>000000' rows of the CAPREG dumps and Turkey's is 'TUR' (sets.gms RMSSUP).
+Without it _market_revenue_change (capri_mod/supply/regional_supply/regional_model.py) falls back to the base year's
+MREV x the activity's own price change, so a Turkish animal's price response stayed at 2017 prices (and the projection
+did not move Turkey's product values to 2030, capri_mod/projection/prices.py). The poultry unit ratios (model head per
+CAPRI level: HENS 1000, POUF about 219) are every region's and not the cause.
+
+The same row was missing in the PMP recipe's 2017 data (tools/build/build_pmp_recipe.py levels_2017, the region
+pattern of eight letters): Turkey's crops had no member state unit values, took TOOU as revenue without costs and
+without the technologies' yield factors, and 37 of the 52 terms outside 1% of CAPREG's were Turkey's (MAIF 0.88, OFAR
+0.85, TR90's cereals).
+
+- **Fixed (9 December 2026; capri-mod test/fixes-dec8):** both builders read TUR. livestock_product_value_by_market_coef.csv
+  rebuilt: Turkey's rows filled (TR20 HENS.EGGS 13.59 EUR per head), every other region within 1e-12 of the committed
+  file (the columns now in the builder's order; livestock_output_by_product_coef.csv and price_transmission_2030.csv
+  rebuild within 1e-12 and were kept). Turkey's own-price elasticities (supply_point_elas_check.py --ms TU
+  --feed-bulks capri, 12 regions, 601 s): all 32 within 1% of CAPRI's (EGGS 0.7856 / 0.7856, POUM 0.9401 / 0.9401,
+  SGMT 0.4804 / 0.4804, PORK 0.9085 / 0.9086, BEEF 0.6585 / 0.6585; largest gap 0.08%, PULS), the 208 cross pairs
+  correlated 1.00. The recipe's 2017 terms: only Turkey's changed, all 528 within 1% (largest 0.18%); 2017 99.9% of the
+  12,200 pairs within 1% (before 99.6%), 2030 unchanged. capri_mod/tests/test_price_ratios.py
+  test_every_sold_animal_product_has_its_value_per_market.
+- **The urea share (9 December 2026, same cause):** tools/build/build_ghg_coefs_2017.py read the urea share of the
+  member states' '<MS>000000' rows of FracUseFert.csv only, so Turkey's was 0 (its row TUR 0.05); it reads TUR now
+  (crop_co2_coef.csv: only Turkey's urea share changed; the methane tables rebuild within 1e-12 and were kept). That
+  table is itself not the share CAPRI's runs use for CO2UREA: K275.
+- **The total product value per head (same cause):** livestock_product_value_coef.csv (the same function) had no
+  Turkish value either; rebuilt alone (only Turkey's rows beyond 1e-12; read by the projection's price update and by
+  capri_pmp's elasticity weights, not by the regional models' objective).
+- **Searched for more (9 December 2026):** every region-indexed table of capri_data with a column empty in all twelve
+  Turkish regions while more than 80% of the other regions have it (93 columns): besides the above, the crops Turkey
+  does not grow in CAPREG's data (OCRO, OIND, NURS, FLOW, ROOF), the premiums of crops without PRME in Turkey, and
+  options and terms CAPRI's own data hold no Turkish rows for (the soil carbon p_socData of rotational grazing and
+  biochar; LEACHI of the 2030 reference, as for Norway; the winter cover's initial shares, EU only).
+- **Left at 2017 (not Turkey):** nine paid-fallow terms 1/1.2 of CAPREG's (NL11, FI1A, IT33 exactly; capped terms of
+  tiny levels). Giving paid fallow's single T1 CAPRI's +20% output factor (intens/techf.gms l. 84; capmod.gms l. 264
+  puts fallow in TACT) closes them but moves seven 2030 fallow terms that match CAPMOD's exactly (ratios 1.04-1.20),
+  so CAPREG and CAPMOD treat it differently; the code reason is not found yet and the factor is not applied.
 
 <a id="k272"></a>
 ### K272: the milk sheep without milk saw no sheep meat price (found and fixed 9 December 2026)

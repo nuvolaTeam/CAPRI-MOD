@@ -32,7 +32,7 @@ import argparse, re, sys
 from collections import defaultdict
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
-from paths import EXPORTS, need  # noqa: E402  (CAPRI's material outside the repository)
+from paths import need  # noqa: E402  (CAPRI's material outside the repository)
 
 _ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(_ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
@@ -56,15 +56,23 @@ def _read_csv(*a, **k):
 KEEP = re.compile(r"^'[A-Z]{2}[0-9A-Z]{6}'\.''\.'(?:[A-Z0-9]+'\.'(?:GNH3|LEVL|MANN)|(?:MINFER|NH3MIN|NH3TOT)'\.'NITF)'\.'2030' ")
 
 
-def _lines(zip_path: Path, rows: Path | None):
-    """The KEEP rows: of the zip's CSV, or of an extracted rows file."""
+def _lines(zip_path: Path | None, rows: Path | None):
+    """The KEEP rows: of the 2030 reference's dataOut on the raw set (tools/lib/raw_set.ExportListing, as GAMS text), of
+    a zip of that text (its .csv or .txt member; until 9 December 2026 the default, capri_sources/exports, whose zip
+    holds a .txt since 8 December and stopped this builder), or of an extracted rows file."""
     if rows is not None:
         yield from open(need(rows, "--rows"), errors="ignore")
+        return
+    if zip_path is None:
+        from raw_set import ExportListing
+        for line in open(ExportListing("markmarket_greendeal_1730et_base_1717.txt"), encoding="latin-1", errors="ignore"):
+            if KEEP.match(line):
+                yield line
         return
     import io
     import zipfile
     with zipfile.ZipFile(need(zip_path, "CAPRI's 2030 reference")) as z:
-        name = next(n for n in z.namelist() if n.lower().endswith(".csv"))
+        name = next(n for n in z.namelist() if n.lower().endswith((".csv", ".txt")))
         with z.open(name) as fh:
             for line in io.TextIOWrapper(fh, encoding="latin-1", errors="ignore"):
                 if KEEP.match(line):
@@ -98,8 +106,8 @@ def capreg_rows(raw) -> list:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--zip", type=Path, default=EXPORTS / "res_2_1730greendeal_refdefaulta.zip",
-                    help="CAPRI's 2030 reference (dataOut as GAMS text, one CSV in the zip)")
+    ap.add_argument("--zip", type=Path, default=None,
+                    help="CAPRI's 2030 reference (dataOut as GAMS text, one file in the zip); default: the raw set")
     ap.add_argument("--rows", type=Path, default=None, help="the KEEP rows extracted beforehand (instead of --zip)")
     ap.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
     ap.add_argument("--raw", type=Path, default=None, help="2017: a local copy of the raw set's capri/ folder")

@@ -592,11 +592,13 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
         ghg["CO2_UREA"] = GWPCO2UREA_(max(0.0, float(nb.get("n_mineral_input", 0.0))) / 1000.0,
                                       self._co2_coefs(region)[1])
         # with the urea substitution, CAPRI's NMIN x max(urea share - v, 0) x 44/28 (gases.gms l. 833-835:
-        # environmental/equations/gases.py EMISCALC_CO2UREA): the urea share less the share switched, over the urea
-        # share (both LitRev's p_fracUseFert since 29 October 2026, K93)
+        # environmental/equations/gases.py EMISCALC_CO2UREA): the year's urea share FracUseFert (crop_co2_coef_<SIMY>.csv,
+        # the same as GWPCO2UREA_'s above) less the share v switched (bounded by the literature's p_fracUseFert,
+        # urea_subst_option.csv). Until 9 December 2026 both shares were the literature's (K93's reading of 29 October
+        # 2026), so full adoption left no CO2 from urea where CAPRI keeps the year's share less it (KNOWN_ISSUES K275)
         _uv = self.urea_effect(region, supply_result)[0] if region else 0.0
         if _uv > 0 and ghg.get("CO2_UREA"):
-            _fu = self.urea_effect(region, supply_result, frac=True)
+            _fu = self._co2_coefs(region)[1]
             if _fu and _fu > 0:
                 ghg["CO2_UREA"] = EMISCALC_CO2UREA(ghg["CO2_UREA"], _fu, _uv)
 

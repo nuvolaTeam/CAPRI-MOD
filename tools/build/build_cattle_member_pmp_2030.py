@@ -26,9 +26,10 @@ Inputs, from the raw set nuvolaTeam/capri-mod-raw (a local copy of its capri/ fo
   results/baseline/pmppar_21730<CC>defaulta/p_pmpQuadTechn.parquet (each country of the set)
   results/capmod/res_2_1730greendeal_refdefaulta/dataOut.parquet
 Output: capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030_cattle_members.csv
-(region, animal, member, q, level)
+(region, animal, member, q, level); with --techn the terms of that file (the recipe's: pmp_recipe_2030_cattle_members.csv
+with --out, 9 December 2026), the levels CAPRI's 2030 reference's as above
 
-    python tools/build/build_cattle_member_pmp_2030.py [--raw RAW_DIR]
+    python tools/build/build_cattle_member_pmp_2030.py [--raw RAW_DIR] [--techn TECHN.parquet --out OUT.csv]
 """
 from __future__ import annotations
 
@@ -88,11 +89,20 @@ def levels(raw) -> dict:
     return {(str(r), str(a)): float(v) for r, a, v in zip(t[d[0]], t[d[2]], t["value"])}
 
 
-def build(raw=None) -> pd.DataFrame:
+def terms_from(techn: Path) -> dict:
+    """{(CAPRI region, activity): the "T", "T" term} of a CAPRI-format technology terms file (region, activity, tech1,
+    tech2, value: tools/build/build_pmp_recipe.py's recipe_2030_quad_techn.parquet), its money (CAPRI's of 2030)."""
+    from _sources_io import read_source
+    t = read_source(techn)
+    t = t[t.activity.isin(ACTS) & (t.tech1 == "T") & (t.tech2 == "T")]
+    return {(str(r), str(a)): float(v) for r, a, v in zip(t.region, t.activity, t.value)}
+
+
+def build(raw=None, techn: Path | None = None) -> pd.DataFrame:
     import _money
     from _model_regions import model_regions
     money = _money.deflator(2030)
-    q, lev = terms(raw), levels(raw)
+    q, lev = (terms_from(techn) if techn is not None else terms(raw)), levels(raw)
     rows = []
     for r in model_regions():
         for animal, members in MEMBERS.items():
@@ -108,8 +118,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", type=Path, default=None, help="a local copy of the raw set's capri/ folder")
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--techn", type=Path, default=None,
+                    help="the terms of a CAPRI-format technology file in place of CAPRI's pmppar (the recipe's "
+                         "recipe_2030_quad_techn.parquet: pmp_recipe_2030_cattle_members.csv, the PMP switch)")
     a = ap.parse_args()
-    out = build(a.raw)
+    out = build(a.raw, a.techn)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(a.out, index=False)
     print(f"{a.out}: {len(out)} rows, {out.region.nunique()} regions")
