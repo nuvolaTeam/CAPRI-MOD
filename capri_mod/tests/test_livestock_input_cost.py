@@ -95,11 +95,13 @@ def test_the_young_animals_at_capris_2030_value():
 
 
 def test_the_2030_young_animals_are_capris():
-    """livestock_input_cost_2030's YOUNG is CAPRI's 2030 reference YANI x LEVL per model head: DK000000's bulls
-    3,020.4 EUR per head, CAPRI's BULL and BULH YANI 919.37 EUR per animal (res_2_1730greendeal_refdefaulta, 2030),
-    55.927 thousand animals each, over the model's 2030 BULF heads; and the 2030 table holds no FEED."""
+    """livestock_input_cost_2030's YOUNG is CAPRI's 2030 reference YANI x LEVL per model unit: DK000000's bulls
+    919.37 EUR per unit of level, CAPRI's BULL and BULH YANI 919.37 EUR per animal (res_2_1730greendeal_refdefaulta,
+    2030), 55.927 thousand animals each, over the model's 2030 BULF, the members' levels (the switch to CAPRI's
+    activity levels, step S1b; before, over the model's heads: 3,020.4 EUR per head); and the 2030 table holds no
+    FEED."""
     from capri_mod.tableio import read_input
     c30 = read_input(SUP30 / "livestock_input_cost_2030.csv")
     y = c30[(c30.region == "DK000000") & (c30.animal == "BULF") & (c30["item"] == "YOUNG")].eur_head
-    assert len(y) == 1 and float(y.iloc[0]) == pytest.approx(3020.4, abs=0.05)
+    assert len(y) == 1 and float(y.iloc[0]) == pytest.approx(919.37, abs=0.005)
     assert "FEED" not in set(c30["item"]) and (c30["item"] == "YOUNG").sum() > 2000
