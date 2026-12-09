@@ -557,7 +557,7 @@ INSERT INTO code_data VALUES
   ('capri_mod/fert/inner_fert_dist.py', '<module>', 0.75, 1, '58', 'def beta_regulation(accuracy: float = 0.25, mode_share: float = 0.75) -> Tuple[float, float]:'),
   ('capri_mod/fert/inner_fert_dist.py', 'InnerFertDist.solve', 0.25, 1, '430', 'mx, racc, msh = (float(cv), 0.25, 0.75) if not isinstance(cv, tuple) else map(float, cv)'),
   ('capri_mod/fert/inner_fert_dist.py', 'InnerFertDist.solve', 0.75, 1, '430', 'mx, racc, msh = (float(cv), 0.25, 0.75) if not isinstance(cv, tuple) else map(float, cv)'),
-  ('capri_mod/income/members_report.py', 'CAPRI_PER_HEAD', 1000.0, 2, '248,248', 'CAPRI_PER_HEAD = (("COMI", "COMI", 1000.0), ("BEEF", "BEEF", 1000.0), ("MANN", "MANN", 1.0), ("MANP", "MANP", 1.0),'),
+  ('capri_mod/income/members_report.py', 'CAPRI_PER_HEAD', 1000.0, 2, '249,249', 'CAPRI_PER_HEAD = (("COMI", "COMI", 1000.0), ("BEEF", "BEEF", 1000.0), ("MANN", "MANN", 1.0), ("MANP", "MANP", 1.0),'),
   ('capri_mod/io_results.py', 'DIGEST_CHUNK_LINES', 250000.0, 1, '1212', 'DIGEST_CHUNK_LINES = 250_000'),
   ('capri_mod/io_results.py', 'verify_run', 200000.0, 1, '1066', 'batch_size=200_000, batch_readahead=1, fragment_readahead=1)'),
   ('capri_mod/market/bilateral.py', 'BilateralCommodity.TRQ_ARG_CLIP', 60.0, 1, '182', 'TRQ_ARG_CLIP = 60.0'),

@@ -10,7 +10,7 @@ inject_names). The equations are the accounts' (CAPRI's GAMS in their functions'
            x GE x Ym, the animal's nitrate factor, the member's supplements' factor (ev.supp_ch4_members, DEP-53) or
            the animal's; an animal fed outside the regional model: its heads x the per head factor, by the members'
            heads
-  CH4MAN   GWPCH4MAN_ (l. 3111-3117, 3134-3148): x_m x EMISCALC x rel'_m (the members' own per stall-year,
+  CH4MAN   GWPCH4MAN_ (l. 3111-3117, 3134-3148): x_m x EMISCALC x rel'_m (the members' own per level, per stall-year until 9 December 2026,
            _member_ch4man_delta's profile; 1 without it), and the anaerobic digestion's change of the accounts split
            by sub-activity: x EMISCALC GWP (F1 / F0 - 1) = x EMISCALC GWP sum_m w_m (b0_m - s1_m) k_m / F0
            (ghg.py _ad_ch4_factor's terms)
@@ -121,7 +121,7 @@ class MemberEmissionsBlock:
                     v = _ch4m.GWPCH4ENT_(x_m * 1000.0, _ch4m.GWPCH4ENTaact_(self._ch4_per_head("ent", region, a), _nf,
                                                                             _sf))
                 out[(a, m)]["CH4ENT"] = v * GWP_CH4
-        # manure CH4: the members' own per stall-year (the profile, as _member_ch4man_delta) and the AD's change
+        # manure CH4: the members' own per level (the profile, as _member_ch4man_delta) and the AD's change
         from capri_mod.settings import current as _settings
         prof = self.data.get("ration_members") if hasattr(self, "data") else None
         use_prof = bool(prof) and bool(_settings().get("supply.cattle_member_terms"))

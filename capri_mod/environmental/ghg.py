@@ -135,9 +135,9 @@ class GHGBlock:
         return c[region]
 
     def _split_manure_heads(self, region, supply_result, rel="dmann_rel") -> dict:
-        """{animal: manure-equivalent heads} of the dairy and cattle split columns of the region's solution: z heads
-        (stalls) moved to the low-intensity activity carry `rel` (dmann_rel, dmanp_rel or dmank_rel: CAPRI's MANN,
-        MANP or MANK per head, low - high, over the animal's average; dairy_intensity, cattle_intensity) of a head's
+        """{animal: manure-equivalent heads} of the dairy and cattle split columns of the region's solution: z levels
+        (CAPRI's LEVL; stall places until 9 December 2026) moved to the low-intensity activity carry `rel` (dmann_rel, dmanp_rel or dmank_rel: CAPRI's MANN,
+        MANP or MANK per level, low - high, over the animal's average; dairy_intensity, cattle_intensity) of a head's
         manure each, as the regional model's manure rows (RegionalSupplyModel._split_manure_factors). Moved from
         environmental_module.py on 3 December 2026, unchanged."""
         out = {}

@@ -206,7 +206,7 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
     def _member_ch4man_delta(self, region, supply_result) -> float:
         r"""The CAPRI cattle activities' own manure CH4 against the model animal's per head (kt CO2-eq; with
         supply.cattle_member_terms): each member's herd x_m = s_m X + sum_k E_mk z_k (premium_response.model_splits,
-        the solution's shifts) at the animal's CH4MAN per head times the member's own per stall-year
+        the solution's shifts) at the animal's CH4MAN per level times the member's own per level (per stall-year until 9 December 2026)
         (chain_ration_members_2030.csv's ghg_CH4MAN, normalised to the base member shares as the rations,
         feed/ration.py member_rations), less the animal's per head on X: sum_k z_k sum_m E_mk CH4MAN rel'_m.
 
@@ -221,7 +221,7 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
                         * EMISCALC(RUNR,MAACT,A,"CH4MAN","Y")
 
         each CAPRI activity at its own level and emission per head (then x 0.001 and the mitigation options' factors,
-        l. 3118-3126, as the model animal's). Departures from CAPRI: the members' emission per stall-year from the ported feed chain's
+        l. 3118-3126, as the model animal's). Departures from CAPRI: the members' emission per level from the ported feed chain's
         2030 start relative to the animal's (the model's per head coefficient is the animal's); 0 without the profile
         (an animal with fewer than two members in the profile, or the setting off)."""
         from capri_mod.settings import current as _settings
@@ -243,7 +243,7 @@ class EnvironmentalModule(EnvStateMixin, GHGBlock, NitrogenBlock, AmmoniaBlock, 
             if not ef or den <= 0:
                 continue
             for m, (sh, E) in split.items():
-                dz = sum(e * float(z.get(k, 0.0) or 0.0) for k, e in E.items())      # x_m - s_m X, 1000 stalls
+                dz = sum(e * float(z.get(k, 0.0) or 0.0) for k, e in E.items())      # x_m - s_m X, 1000 levels
                 out += _ch4m.GWPCH4MAN_(dz * 1000.0, ef * float(mem[m].get("ghg_CH4MAN", 1.0)) / den) * GWP_CH4
         return out
 
