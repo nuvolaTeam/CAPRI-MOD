@@ -1,7 +1,7 @@
 {
  "repo": "nuvolaTeam/capri-mod-raw",
  "repo_type": "dataset",
- "revision": "af45a2b3f196189feabfaa3cdb11a9ad2ce42768",
+ "revision": "bdf88819a7e53bb13d7eccae0807fe543b5047ec",
  "revision_note": "the dataset commit these files are at; uploads are no longer tagged, each file is pinned by its SHA-256 (the project lead, 12 November 2026)",
  "history": [
   {
@@ -109,6 +109,11 @@
    "date": "2026-12-09",
    "note": "CAPRI star 3.0's dat folder: the 76 files that are not GDX which COCO reads (GAMS data files, a .prn, 4 workbooks; porkreq.gms in the set already with the same data), as Parquet, each checked (tools/build/publish_capri_data_files.py)",
    "files_added": 208
+  },
+  {
+   "date": "2026-12-09",
+   "note": "CAPRI star 3.0's dat folder: the 8 files the pipeline reads that the raw set lacked (F14)",
+   "files_added": 45
   }
  ],
  "layout": "capri/<CAPRI folder: dat/<subfolder>, results/<module>>/<file name>/<symbol>.parquet and _symbols.csv; no originals (11 November 2026)",
@@ -4769,6 +4774,14 @@
    "sha256": "e11ae8627911e021d51ae85910f3d1240e2382ede0dbcd651f107dba805da3d7",
    "size": 30481
   },
+  "capri/dat/envind/nvzShare_LU/_symbols.csv": {
+   "sha256": "ba44613cfe1f377152fb3ec7209aa0b5c59e79c2158e94a72a0047d3b1c703bc",
+   "size": 77
+  },
+  "capri/dat/envind/nvzShare_LU/p_nvzShare_lu.parquet": {
+   "sha256": "c301cfa4da219f0c0b2278c1c782c7b8a890363f46dea7f62a247b94007a630c",
+   "size": 3458
+  },
   "capri/dat/envind/serbia_luc_nir/_symbols.csv": {
    "sha256": "aa556949e47b148461da48c5d45cb20ce4f55621761ee02d13091eaa3abd1a2a",
    "size": 70
@@ -5000,6 +5013,30 @@
   "capri/dat/envind/waterMetersPerHa/p_waterTMeters.parquet": {
    "sha256": "f9fac3df1e7d50bae84b105a9c98e79f04a4d54b9cd677f12f8df7ec3fd38cb0",
    "size": 3720
+  },
+  "capri/dat/estnlp/results/PELA.parquet": {
+   "sha256": "96c2a9705d8d7642cb4fe45571657ef4027207ac15059f2f11208e94cb2f16d4",
+   "size": 4397238
+  },
+  "capri/dat/estnlp/results/PELAGRP.parquet": {
+   "sha256": "e0f14f103da7fb129794cad8d0dde071e2b7c4a98415e817b3d849abda4b9d93",
+   "size": 1039275
+  },
+  "capri/dat/estnlp/results/VA.parquet": {
+   "sha256": "aa692700be6075ca343d359295ca3038823648d55a7fefdeabb9aab53f40e0f9",
+   "size": 7171459
+  },
+  "capri/dat/estnlp/results/VB.parquet": {
+   "sha256": "2d0194a87e4670962dcc6178e5f67d54b26d322bf67f190003f1b1118110bfcb",
+   "size": 72419
+  },
+  "capri/dat/estnlp/results/VD.parquet": {
+   "sha256": "7253bd0b28d830ca36ab7f68589e31457a9f4f46ef40c7f33bd5c1909f2dba8f",
+   "size": 78434
+  },
+  "capri/dat/estnlp/results/_symbols.csv": {
+   "sha256": "4cd34ab9654fc5b1ca52ae597d57b0bc0fd5e9267dd466919a77945a584742ae",
+   "size": 327
   },
   "capri/dat/fao/hilda_land/hilda_data_LUC_CountryLevl/Hilda.parquet": {
    "sha256": "ef8a16555571fe16bcd15b55af52aa66b398a18406f5424f03388e565dcfab3e",
@@ -5300,6 +5337,14 @@
   "capri/dat/fert/ifa_dat/p_SEPAFertDat_prep.parquet": {
    "sha256": "8ca233c24e960e4463937e7c507c814d8aa15bf235a872b48e6bb66439d4dae7",
    "size": 2038
+  },
+  "capri/dat/fert/nuts2_center_distance/_symbols.csv": {
+   "sha256": "fcc6c1ab0afd78f688d028eb9bbc06c223d2553db2e90c832679023bfdcf5939",
+   "size": 87
+  },
+  "capri/dat/fert/nuts2_center_distance/nuts2_center_distance.parquet": {
+   "sha256": "0931f5cfc1e0d72e5757cc8c134c10f7bbe4a79125ef59f08e1be781f23a6d09",
+   "size": 434054
   },
   "capri/dat/global/GLOBIOM-EU_EUCLIMIT6_S2_50CV/ACR_COMPARE.parquet": {
    "sha256": "8a91cb5c3a8cc8201bdeff60b4719cf2e4c4bf93f7f2458ef5d1ec6c2508c592",
@@ -5641,6 +5686,138 @@
    "sha256": "9ff6567e08be8d18250e1c5b8c302ea64179ceb1ecbef82c8007f721685c0af5",
    "size": 4422
   },
+  "capri/dat/miterra/LitRevAmmoTech/_symbols.csv": {
+   "sha256": "bc312732a69cc3531fb3b3e9a3cd0c95c3a256c3b0f7ba03f6931949abbe5c53",
+   "size": 143
+  },
+  "capri/dat/miterra/LitRevAmmoTech/p_litRevAmmoTechsAdd.parquet": {
+   "sha256": "28c54c6dc80ac4d40a20f991822f03eec1b0958ea9c2ea37152fb10aa4121e7c",
+   "size": 25378
+  },
+  "capri/dat/miterra/LitRev_input_manStor/_symbols.csv": {
+   "sha256": "e72c33eb5258d4119b3572dda2567a748e201b5c95bba6cc014fbf4dfb4a842d",
+   "size": 204
+  },
+  "capri/dat/miterra/LitRev_input_manStor/p_factRunStor.parquet": {
+   "sha256": "897d7157c2f573b0955fdb7956935b34bdd7d00f98477cb618dda3eb0aafc084",
+   "size": 2330
+  },
+  "capri/dat/miterra/LitRev_input_manStor/p_fracStorType.parquet": {
+   "sha256": "74f1f162f70a5aa8b56a3a6b5f25f11e2f08fa93d23b19c94d1fa80326bf910a",
+   "size": 2596
+  },
+  "capri/dat/miterra/LitRev_inputs/CorrND.parquet": {
+   "sha256": "77aff2504fa7ff987df2ada7cc84d5a9cc81f4cb08703330054e9d2d960a9a5b",
+   "size": 2318
+  },
+  "capri/dat/miterra/LitRev_inputs/EmFracFert.parquet": {
+   "sha256": "cdbea701e656dbe4c6516581ce8c359c5e3e6816895a82bb14076e868cea43df",
+   "size": 2812
+  },
+  "capri/dat/miterra/LitRev_inputs/FracEmAppl.parquet": {
+   "sha256": "d93883af876b1eb208e875b88bd12927a3d4adb67268c311320542fcb0b1b7fb",
+   "size": 3280
+  },
+  "capri/dat/miterra/LitRev_inputs/FracEmHouse.parquet": {
+   "sha256": "a42d48dc8880087d280548302737987baa333a034ec70dd38f80290bc5d3a36e",
+   "size": 3797
+  },
+  "capri/dat/miterra/LitRev_inputs/FracEmStorage.parquet": {
+   "sha256": "236de13decf5a6efdead0eafa02116414a3275191704e83b9306e804d4bf79e7",
+   "size": 4322
+  },
+  "capri/dat/miterra/LitRev_inputs/FracToepHouse.parquet": {
+   "sha256": "9ae3e674c770aa9c6977bc241b96ff47783ece53dcbe88e79a29f30e401cd49a",
+   "size": 2790
+  },
+  "capri/dat/miterra/LitRev_inputs/FracToepStorage.parquet": {
+   "sha256": "31f1872bf1694a9e5a5b70077581981ff961abb98da668f39fab162dbef62362",
+   "size": 3083
+  },
+  "capri/dat/miterra/LitRev_inputs/FracUseFert.parquet": {
+   "sha256": "4c687da06330b3daa03499e2c7890f2feb77782a4670cc35f21c9d6817321136",
+   "size": 2526
+  },
+  "capri/dat/miterra/LitRev_inputs/NN_CorrFertFactDeviation.parquet": {
+   "sha256": "344ae2c5152f0e7f250852edabd1e09a93c80f0a3ad1587d7c6a0051a278c299",
+   "size": 3911
+  },
+  "capri/dat/miterra/LitRev_inputs/ScalarArray.parquet": {
+   "sha256": "755b4fbeca1b2fc0279d99c2779bd72179585404ef2e2870786d6d31deb55691",
+   "size": 2046
+  },
+  "capri/dat/miterra/LitRev_inputs/_symbols.csv": {
+   "sha256": "7c932e651f84a29514faaf3164ee632699f649188e02f4fbb95d052360b91c5b",
+   "size": 908
+  },
+  "capri/dat/miterra/LitRev_inputs/bNumAniRAINS.parquet": {
+   "sha256": "c30cda69458d122ff4f279238ecce40bbae76448c448d25409c9d2114ddc4a7d",
+   "size": 6835
+  },
+  "capri/dat/miterra/LitRev_inputs/rCorrND.parquet": {
+   "sha256": "ae3212cc64d31ee60460cf68a1ee1dee9e460399fb92f4a2cc04afbfc27791be",
+   "size": 3779
+  },
+  "capri/dat/miterra/LitRev_inputs/rLFManureBasis.parquet": {
+   "sha256": "ee52629a0a2ad2ffaaa8525e4a4449f97ea8721a0a4c13c35f52e4ee6df686b9",
+   "size": 3177
+  },
+  "capri/dat/miterra/LitRev_inputs/rLFManureND.parquet": {
+   "sha256": "ab9c2f25021b8f2c0a0e646d943df4b189165bfd2fbd74806ec386332d41e07a",
+   "size": 3903
+  },
+  "capri/dat/miterra/LitRev_inputs/rLFRest.parquet": {
+   "sha256": "a678ae3bb112fec5330d69a6e8fe45baaebbd85ff79f06d1dd20c16b577b60ec",
+   "size": 9134
+  },
+  "capri/dat/miterra/LitRev_inputs/reducBio.parquet": {
+   "sha256": "9e039fda424ba81426ba3d28fd12ecef9b75a80fca2d1423c962ae18c8beeb32",
+   "size": 2538
+  },
+  "capri/dat/miterra/LitRev_inputs/reducEmHouse.parquet": {
+   "sha256": "def4f283f256681f7328c46926da9c7666d13a5d36b31002ef82548183f5ce64",
+   "size": 2869
+  },
+  "capri/dat/miterra/LitRev_inputs/reducEmStorage.parquet": {
+   "sha256": "9d463fd97cad19c5c37539e66c50c1c193a823a99a7b12bde52b5e221b1b8513",
+   "size": 4806
+  },
+  "capri/dat/miterra/LitRev_non_changeable_parameters/ControlStrat_TS.parquet": {
+   "sha256": "d27bdf25ded2f506002ef8a5d2976e8b998c5bfecda4ca752c410575df4fe56b",
+   "size": 5066
+  },
+  "capri/dat/miterra/LitRev_non_changeable_parameters/ControlStrategies.parquet": {
+   "sha256": "8d6fa74857f6a86eee6b260b6a219f72e682217af40ede14025b14c51f1afe72",
+   "size": 5424
+  },
+  "capri/dat/miterra/LitRev_non_changeable_parameters/FracEmGrazing.parquet": {
+   "sha256": "11880d0be1f4c769fd39a3248c8c9d55235211ce44b83fb2656bcd054590823c",
+   "size": 3077
+  },
+  "capri/dat/miterra/LitRev_non_changeable_parameters/FracNVZNuts2.parquet": {
+   "sha256": "37a77b4169f3b73dc2e4a122bbbe5b8c9cabb44b70fc0d0d0d069ab04482d5e3",
+   "size": 3368
+  },
+  "capri/dat/miterra/LitRev_non_changeable_parameters/FracNVZNuts2_full.parquet": {
+   "sha256": "9a9fa535cfc4f210ee8c620a1a51106b41d461d41866f87d785b6186f3d58d6b",
+   "size": 3028
+  },
+  "capri/dat/miterra/LitRev_non_changeable_parameters/PercPeat.parquet": {
+   "sha256": "4d57e06cec0af368519d7eef70afd09801725b9256bae1a3181c6092d6a7634e",
+   "size": 3818
+  },
+  "capri/dat/miterra/LitRev_non_changeable_parameters/RCEmissions.parquet": {
+   "sha256": "266bf8750e57edfdea5aaf8451a86de3a40e013bcca4448b775ec77fff28517b",
+   "size": 5498
+  },
+  "capri/dat/miterra/LitRev_non_changeable_parameters/_symbols.csv": {
+   "sha256": "56859a390a685f3f6b467381cb31b8d4479474ac390564714c889e8c9c092c2d",
+   "size": 366
+  },
+  "capri/dat/miterra/LitRev_non_changeable_parameters/reducControlStrategies.parquet": {
+   "sha256": "fd933a148d75682bb90b3e254206a9960e62559962e459a4a0e86107ab26adc2",
+   "size": 5020
+  },
   "capri/dat/miterra/mirror_miterra_inputs_norway/_symbols.csv": {
    "sha256": "d50cbfe4d08c32da0beefa9d7fd7067bbe6b36e21513c7daba6951a17b1e97c0",
    "size": 1497
@@ -5804,6 +5981,14 @@
   "capri/dat/pesticides/Eurostat_pest/p_salpest.parquet": {
    "sha256": "b6694d0ecaa0df4be8c15e3c0c5070e7eb4b8bdd78f5357dee219ddaaebc87e6",
    "size": 24107
+  },
+  "capri/dat/pesticides/p_organic_yld_gap/_symbols.csv": {
+   "sha256": "e1bc91ed30984161b9ecf10100ddbb7b73bafa24ffcbbc9cf003886dbf2f1831",
+   "size": 80
+  },
+  "capri/dat/pesticides/p_organic_yld_gap/p_organicYieldGap.parquet": {
+   "sha256": "d6496a50643aec6008e70084549b7b8b8b9754d57d73f00c1c83266a85ae92ba",
+   "size": 2342
   },
   "capri/dat/policy/livestock_units/_symbols.csv": {
    "sha256": "df1579c3337162062805d754f4724c8ec88d7368b70028131d8e09fcbe488058",
@@ -72261,6 +72446,13 @@
    "location": "code: %datdir%/envind/<file>.gdx",
    "trusted": true
   },
+  "capri/dat/envind/nvzShare_LU": {
+   "file": "nvzShare_LU.gdx",
+   "sha256": "f123dd6d983487d8d2b8e52100a173f7000a27a7c35fbe60a528ecce53603710",
+   "size": 3739,
+   "location": "code: envind/ammo_tech.gms l. 545 execute_load %datdir%\\envind\\nvzShare_LU.gdx p_nvzShare_lu",
+   "trusted": true
+  },
   "capri/dat/envind/serbia_luc_nir": {
    "file": "serbia_luc_nir.gdx",
    "sha256": "dc78b19a31ae01df0807f7b133518498a65057ca6d2d6bed49e2c73ca15ffae8",
@@ -72301,6 +72493,13 @@
    "sha256": "4b16994a7e5542a3d78103dbeb59b715b2ec8ffbef5448346006ee7ad6c4b837",
    "size": 2428,
    "location": "code: %datdir%/envind/<file>.gdx",
+   "trusted": true
+  },
+  "capri/dat/estnlp/results": {
+   "file": "results.gdx",
+   "sha256": "5d02cd166b8a5d1206ac1b98894c679039032c02e7c1e1f1069b2b697396c678",
+   "size": 11829445,
+   "location": "code: supply/define_pmp_terms.gms l. 22 %datdir%\\estnlp\\results.gdx (VB, VD; PELA)",
    "trusted": true
   },
   "capri/dat/fao/hilda_land/hilda_data_LUC_CountryLevl": {
@@ -72352,6 +72551,13 @@
    "location": "code: read by coco/coco1_eaa.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
    "trusted": true
   },
+  "capri/dat/fert/nuts2_center_distance": {
+   "file": "nuts2_center_distance.gdx",
+   "sha256": "77ea133a42c2259dbaf1afd1659e15fa0371da35b9c1cb9af284e656dd89a9d6",
+   "size": 741112,
+   "location": "code: manuremarket/define_manure_market_structure.gms l. 146 execute_load %datdir%\\fert\\nuts2_center_distance.gdx",
+   "trusted": true
+  },
   "capri/dat/global/GLOBIOM-EU_EUCLIMIT6_S2_50CV": {
    "file": "GLOBIOM-EU_EUCLIMIT6_S2_50CV.gdx",
    "sha256": "ea2fe95a1aefe9cf6568add9d4cc1fb6d5c72c021fd338565316311283ebe622",
@@ -72387,6 +72593,34 @@
    "location": "code: %datdir%/miterra/<file>.gdx",
    "trusted": true
   },
+  "capri/dat/miterra/LitRevAmmoTech": {
+   "file": "LitRevAmmoTech.gdx",
+   "sha256": "e1624daff6d77d3d5120989988343047b30997968c2f75a1ccb49ef90da4be2f",
+   "size": 664443,
+   "location": "code: envind/ammo_tech.gms l. 1886 execute_load %datdir%\\miterra\\LitRevAmmoTech.gdx p_litRevAmmoTechsAdd (written by prep_data_LitRev.gms l. 957)",
+   "trusted": true
+  },
+  "capri/dat/miterra/LitRev_input_manStor": {
+   "file": "LitRev_input_manStor.gdx",
+   "sha256": "83d3d414a5df7686b9f113874fd6b1a449e8fbf96036e81d23ee5785edb9e33e",
+   "size": 2268,
+   "location": "code: envind/ammo_tech.gms l. 1877 execute_load %datdir%\\miterra\\LitRev_input_manStor.gdx p_factRunStor, p_fracStorType",
+   "trusted": true
+  },
+  "capri/dat/miterra/LitRev_inputs": {
+   "file": "LitRev_inputs.gdx",
+   "sha256": "42f1092ab03634e0faff2bf887d5c9f60184cd9b7e64c5219cdcc21957c18388",
+   "size": 210850,
+   "location": "code: envind/ammo.gms l. 286 %datDir%\\miterra\\LitRev_inputs.gdx (written by prep_data_LitRev.gms l. 804)",
+   "trusted": true
+  },
+  "capri/dat/miterra/LitRev_non_changeable_parameters": {
+   "file": "LitRev_non_changeable_parameters.gdx",
+   "sha256": "208a6ca67674844f9ae660feab110aabd030279e778ece0ea535d844d156073c",
+   "size": 141542,
+   "location": "code: envind/ammo.gms l. 242 %datDir%\\miterra\\LitRev_non_changeable_parameters.gdx (written by prep_data_LitRev.gms l. 808)",
+   "trusted": true
+  },
   "capri/dat/miterra/mirror_miterra_inputs_norway": {
    "file": "mirror_miterra_inputs_norway.gdx",
    "sha256": "c1d4a7d6bf99344bcf2c67db36c6d1563a36e064877ef01edf36c498d07e6c65",
@@ -72413,6 +72647,13 @@
    "sha256": "a85f7f6108d3c7c8919c161f87bc354eb925e734bf91d09714e6c31bcf107c29",
    "size": 17265,
    "location": "inferred: CAPRI star 3.0's dat folder, dat/pesticides/Eurostat_pest.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/pesticides/p_organic_yld_gap": {
+   "file": "p_organic_yld_gap.gdx",
+   "sha256": "df4ca5ca7156a6c93f414077caa45c5c14c37b7c71b36a32bfb54a341d66c1f5",
+   "size": 928,
+   "location": "code: pol_input/greendeal/organic_area.gms l. 163 and inputs/pest_cor.gms l. 228 $GDXIN %datdir%\\pesticides\\p_organic_yld_gap.gdx",
    "trusted": true
   },
   "capri/dat/policy/livestock_units": {
