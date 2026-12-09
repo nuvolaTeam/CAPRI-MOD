@@ -60,8 +60,8 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("convert_sources", [], []),
     # CAPRI's dat GDX symbols (as Parquet in capri_sources/dat) and the dat files of the project lead's installation
     # (capri_sources/dat_local), to CSV (added to this list 6 November 2026; written by hand into builders.json before)
-    ("extract_capri_dat", [], [SOURCES / "dat", SOURCES / "dat_parquet" / "miterra"]),
-    ("extract_capri_dat_local", [], [SOURCES / "dat_local"]),
+    ("extract_capri_dat", [], []),                                 # the raw set's dat folder (9 December 2026)
+    ("extract_capri_dat_local", [], []),                           # the raw set's dat/envind/lulucf_emissions_original_source
     ("extract_gd2030_nbalance", [], [INI]),
     # before its readers (build_cover_crops, build_histosol, build_price_trajectory_2030, ...): a chain rebuild runs
     # the list in order
@@ -291,7 +291,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_capri_own_price_elasticities", [], []),                # the raw set's supply_elas_2_1720<MS>defaulta
     ("build_captrd_trajectory", ["--series", str(REFERENCE / "captrd_results/1770/series.csv.gz")],
      [REFERENCE / "captrd_results/1770/series.csv.gz"]),
-    ("build_captrd_dat", [], [SOURCES / "dat/baseline/ageline/ageline.parquet"]),
+    ("build_captrd_dat", [], []),                                  # the raw set's dat/baseline/ageline
     ("build_captrd_estimation_params", [], []),   # from its kept extract (--parquet DIR / --download: the raw)
     ("build_feed_demand_nonEU", [], [EXPORTS / "elas_2_1730defaulta.csv", EXPORTS / "data_market_1730defaulta.csv"]),
     ("build_feed_demand_nonEU", ["--year", "2017"], [EXPORTS / "elas_2_1730defaulta.csv",       # the ex-post point (K253)
@@ -355,8 +355,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_world_market_baseline", [], []),
     # the zip of the other member states' dumps is extracted first (the builder reads text files): see run()
     ("build_young_animal_elasticities", [], []),                   # the raw set's supply_elas_2_1720<MS>defaulta
-    ("extract_capri_costsavings", [str(SOURCES / "costsavings/costsavings_ini_21730_jul15.csv"),
-                                   str(SOURCES / "costsavings/costsavings_max_21730_jul15.csv")], [SOURCES / "costsavings"]),
+    ("extract_capri_costsavings", [], []),                         # the raw set's costsavings_<ini|max>_21730_jul15
     ("ingest_capmod_market", ["--dump", str(EXPORTS / "_symbols_base1717.txt")], [EXPORTS / "_symbols_base1717.txt"]),
 ]
 

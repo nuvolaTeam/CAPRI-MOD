@@ -12,7 +12,7 @@ every record (4 November 2026).
       the dat mirror, whose p_NO_ControlStrategies differed in four records: the hens' and other poultry's
       low-emission housing shares (SA) of 2000 swapped (54 and 85 against 85 and 54) and none for 2020 (54 and 85).
 
-    python tools/build/extract_capri_dat.py [capri_sources/dat] [--only=PREFIX]
+    python tools/build/extract_capri_dat.py [RAW_DIR] [--only=PREFIX]     # RAW_DIR: a local copy of the raw set's capri/
 """
 from __future__ import annotations
 
@@ -25,7 +25,6 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
-from paths import SOURCES  # noqa: E402
 from _sources_io import write_source_text  # noqa: E402  (capri_data/sources: Parquet)
 
 OUT = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat"
@@ -51,29 +50,25 @@ SYMBOLS = (("envind/fao_peatland/P.parquet", "envind/fao_peatland_P.parquet", ["
                (_MI, "bNumAniRains", ["animal_mitt", "year"]))))
 
 
-#: the symbols read from the project lead's installation (capri_sources/dat_parquet: convert_capri_gdx.py's layout,
-#: d1..dN, value, special) instead of the dat mirror
-FROM_INSTALLATION = ("miterra/",)
-
-
-def _read(src: Path, rel: str) -> pd.DataFrame:
-    """The symbol's records, its index columns then "value"; from dat_parquet for FROM_INSTALLATION (its special values
-    refused: none in these files)."""
-    if not rel.startswith(FROM_INSTALLATION):
-        return pd.read_parquet(src / rel)
-    df = pd.read_parquet(src.parent / "dat_parquet" / rel)
+def _read(raw, rel: str) -> pd.DataFrame:
+    """The symbol's records from the raw set (tools/lib/raw_set.py: dat/<folder>/<file>/<symbol>.parquet, the project
+    lead's installation's dat folder; until 9 December 2026 from capri_sources/dat and dat_parquet), its index columns
+    then "value"; its special values refused (none in these files)."""
+    from raw_set import symbol
+    folder, name = str(Path(rel).parent), Path(rel).stem
+    df = symbol(f"dat/{folder}", name, raw)
     if "special" in df.columns:
-        if (df["special"].astype(str) != "").any():
+        if (df["special"].fillna("").astype(str) != "").any():
             raise ValueError(f"{rel}: special values {sorted(set(df['special']))}")
         df = df.drop(columns="special")
     return df
 
 
-def main(src: Path, only: str | None = None) -> None:
+def main(raw=None, only: str | None = None) -> None:
     for rel, out, cols in SYMBOLS:
         if only and not rel.startswith(only):
             continue
-        df = _read(src, rel)
+        df = _read(raw, rel)
         dims, val = list(df.columns[:-1]), df.columns[-1]
         if len(dims) != len(cols) - 1 or val != "value":  # noqa: SIM102
             raise ValueError(f"{rel}: columns {list(df.columns)}, expected {len(cols) - 1} dimensions and 'value'")
@@ -90,4 +85,4 @@ def main(src: Path, only: str | None = None) -> None:
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--only")]
     only = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--only=")), None)
-    main(Path(args[0]) if args else SOURCES / "dat", only)
+    main(Path(args[0]) if args else None, only)              # args[0]: a local copy of the raw set's capri/ folder
