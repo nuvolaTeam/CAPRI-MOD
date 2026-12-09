@@ -1,7 +1,7 @@
 {
  "repo": "nuvolaTeam/capri-mod-raw",
  "repo_type": "dataset",
- "revision": "94ee00ea033b93b447c2bbd5051127d3bf7ac721",
+ "revision": "203cd31153663736642939d998995b73d81db578",
  "revision_note": "the dataset commit these files are at; uploads are no longer tagged, each file is pinned by its SHA-256 (the project lead, 12 November 2026)",
  "history": [
   {
@@ -99,6 +99,16 @@
    "date": "2026-12-09",
    "note": "CAPRI star 3.0's dat folder: one file uploaded before the stop and not yet recorded (capdis_CZ07_10GRID)",
    "files_added": 11
+  },
+  {
+   "date": "2026-12-09",
+   "note": "CAPRI star 3.0's dat folder: the 7 GDX files COCO reads that were not yet in the set (the project lead's zip, 9 December 2026; COCO's include tree traced)",
+   "files_added": 68
+  },
+  {
+   "date": "2026-12-09",
+   "note": "CAPRI star 3.0's dat folder: the 76 files that are not GDX which COCO reads (GAMS data files, a .prn, 4 workbooks; porkreq.gms in the set already with the same data), as Parquet, each checked (tools/build/publish_capri_data_files.py)",
+   "files_added": 43
   }
  ],
  "layout": "capri/<CAPRI folder: dat/<subfolder>, results/<module>>/<file name>/<symbol>.parquet and _symbols.csv; no originals (11 November 2026)",
@@ -1715,6 +1725,42 @@
    "sha256": "8ecfd6e6063fc030b24ee62c99a4cc7bcb21f1a610e52d9e13b1fc320d6970c7",
    "size": 1878
   },
+  "capri/dat/biofuel/Biofuel_data/_statements.csv": {
+   "sha256": "b2376584918e6698c6a5d72f408f9965a3f45c92d8b5f7a66ce74794bb6d0d99",
+   "size": 632
+  },
+  "capri/dat/biofuel/Biofuel_data/_symbols.csv": {
+   "sha256": "992ce69445c11ff12d70cd820f5dd7e4522ccba303bb7ad51dbb3b017f002c59",
+   "size": 256
+  },
+  "capri/dat/biofuel/Biofuel_data/p_EuStatShrTool.parquet": {
+   "sha256": "879e2ec127415dec801173558649eaf3b8ada34707a6b65b66ab3c2ff27cde2e",
+   "size": 1644
+  },
+  "capri/dat/biofuel/Biofuel_data/p_VATpercent.parquet": {
+   "sha256": "80c29c6da33b4da7ffb9ba7bfa4cfb8f5154d42335d1eadc344464b0c80c5600",
+   "size": 2411
+  },
+  "capri/dat/biofuel/Biofuel_data/p_elobio.parquet": {
+   "sha256": "59eca5c60e88372435369052354399776b0861f2b687b16865ba9c1d0713f25e",
+   "size": 3283
+  },
+  "capri/dat/biofuel/Biofuel_data/p_pricData.parquet": {
+   "sha256": "248483ba0b1ee2063fc78a85e6a4399bed99d10a624ba06e3c960b572ccb0fd7",
+   "size": 22595
+  },
+  "capri/dat/biofuel/Biofuel_data/p_primesData.parquet": {
+   "sha256": "f3970f96145c5cce9349cafe44f3c68f8afabaf845e1674a75235815cfbe29cb",
+   "size": 3212
+  },
+  "capri/dat/biofuel/Biofuel_data/p_taxDat.parquet": {
+   "sha256": "f665b096f8d56c31eb9d41ae35a7cd9059d89668f8e175fadc7cab89783832c9",
+   "size": 2687
+  },
+  "capri/dat/biofuel/Biofuel_data/p_taxData.parquet": {
+   "sha256": "6e962bf8e1bbd21a0c9acb584efe1ac61bcf021458468d90135113c852fe763a",
+   "size": 4438
+  },
   "capri/dat/biofuel/EuStat_ShareTool/_symbols.csv": {
    "sha256": "e172ea4921a51328f3f4354072a18cb73efb913c2d1f7236a0e64e44d6d53cf2",
    "size": 98
@@ -1886,6 +1932,90 @@
   "capri/dat/biofuel/Potencia_processing/potencia_res-t_outlook/p_elecRenewTr_necp_2h2f.parquet": {
    "sha256": "32803318f91f3b4fb465ddac00417af38fe9a11ef76da074113579aa34887fad",
    "size": 104173
+  },
+  "capri/dat/biofuel/biofuel_technology_params/_symbols.csv": {
+   "sha256": "647312a8947255535ffff4927f3c35f8780611f186ebe0679a3e68fd2d2e28ad",
+   "size": 396
+  },
+  "capri/dat/biofuel/biofuel_technology_params/p_ByProduct.parquet": {
+   "sha256": "0661813e7169b94f17746375c0f987b581232c7fb9332614b736ead9fd39552b",
+   "size": 2214
+  },
+  "capri/dat/biofuel/biofuel_technology_params/p_ExtrRates.parquet": {
+   "sha256": "02cdc2b72c71070a50c01a90724172023ab6c0f05cf3142e4f1920de63aa29d7",
+   "size": 2212
+  },
+  "capri/dat/biofuel/biofuel_technology_params/p_density.parquet": {
+   "sha256": "16ac2041d7f66a118c363934b0ab7808328217ab02182a710ae085cb5ffd3c12",
+   "size": 1816
+  },
+  "capri/dat/biofuel/biofuel_technology_params/p_oilEqu.parquet": {
+   "sha256": "095656c5149ab300e4767f9d0605e4f0dd08082652bf6f5571b9a51867b29448",
+   "size": 1847
+  },
+  "capri/dat/biofuel/biofuel_technology_params/p_secgConv.parquet": {
+   "sha256": "2f09c932c5f542cac55689f6bce0162c8eefd12a41cf0807c34bd1f35bfd1bd6",
+   "size": 1841
+  },
+  "capri/dat/biofuel/comext_biof/_symbols.csv": {
+   "sha256": "6abce5ad4ba6848b61a7daf34dd313cea1afb01c53ad58f420e9d7210ddd282a",
+   "size": 142
+  },
+  "capri/dat/biofuel/comext_biof/comextBiofuels.parquet": {
+   "sha256": "28cd35275c2ba6fc6eb8ce3fea968373a5c58afb64a67ba0e18a62e030ce1c19",
+   "size": 2345
+  },
+  "capri/dat/biofuel/comext_biof/p_comext_biof.parquet": {
+   "sha256": "6222273090f4aa091f6ebba182fd51f0f47c87588db0d8958af046543ce13d87",
+   "size": 9303
+  },
+  "capri/dat/biofuel/comext_palm/_symbols.csv": {
+   "sha256": "ea4ad2d43f817d8466ea619a9964febe2f84bdf9bd8079162df2092f357e28f0",
+   "size": 78
+  },
+  "capri/dat/biofuel/comext_palm/p_comext_palm.parquet": {
+   "sha256": "65bae0110c147b00054d4631b672da8e58ad609e16a1e06b8fca54c6bb4d8d64",
+   "size": 19271
+  },
+  "capri/dat/biofuel/dgagri_bioethan/_symbols.csv": {
+   "sha256": "39cf24e26686bd49571c505d4864b5c5c13a0615ce404366fc8740c76ec934f6",
+   "size": 82
+  },
+  "capri/dat/biofuel/dgagri_bioethan/p_DG_Agri_ethanol.parquet": {
+   "sha256": "b72332ffa66a7d9b58572802982bf977b6731c7968be2bf7750b6b33c9d934d4",
+   "size": 11443
+  },
+  "capri/dat/biofuel/eia_production_biofuels/_symbols.csv": {
+   "sha256": "ec60e65f81b1800c8d7bd61bf992371c04c15919b495c748890b40623ffe8197",
+   "size": 74
+  },
+  "capri/dat/biofuel/eia_production_biofuels/p_EIAData.parquet": {
+   "sha256": "d8372018ac84aaac5d880a79a035e85b2195d7651a69bf806b65a54ae5ad8afe",
+   "size": 6528
+  },
+  "capri/dat/biofuel/eurostat_energy/_symbols.csv": {
+   "sha256": "1a06b0c558c0efebebb9edb6e5ab007ca731845f8640931a54b9b04d5035c397",
+   "size": 75
+  },
+  "capri/dat/biofuel/eurostat_energy/p_EnerData.parquet": {
+   "sha256": "a2875859c6358aea8b74e4479f2d27287334cab083b884e783e27b60f0072df9",
+   "size": 15517
+  },
+  "capri/dat/biofuel/eurostat_prodcom/_symbols.csv": {
+   "sha256": "eeca18f5841f858f6fcd7d842c3435ed50b1ad9309a1daad92a555687daa3713",
+   "size": 74
+  },
+  "capri/dat/biofuel/eurostat_prodcom/p_ProdCom.parquet": {
+   "sha256": "8f56fd60ef8ba5fe6f9e7723a79487b97ecc551a5d8ea596bdf0b3c342f4cadb",
+   "size": 14191
+  },
+  "capri/dat/biofuel/eustat_domm_fuels/_symbols.csv": {
+   "sha256": "38d69946569a8fee9e43ef07af09a721271aff43571f049a63bb1df61d9926de",
+   "size": 77
+  },
+  "capri/dat/biofuel/eustat_domm_fuels/p_eustatData.parquet": {
+   "sha256": "171ff9c53990cf27d62934f6c8a60dfc82224cc41a059b3c23db5420006d5435",
+   "size": 14105
   },
   "capri/dat/biofuel/fossilFuel/_symbols.csv": {
    "sha256": "da0d1a765dc086e176db077622cbe57f1838bef022d727cb7d2aa1636ff2ed95",
@@ -2126,6 +2256,14 @@
   "capri/dat/biofuel/total_fuel_demand/p_fuelDemand.parquet": {
    "sha256": "35c306d018dc5496b1b80caf4494bbe5b7a1487ee8dc5376d4573904a73c5845",
    "size": 6573
+  },
+  "capri/dat/biofuel/usda_gain_biof/_symbols.csv": {
+   "sha256": "1878f120af7d8395531f4e7303d5a1fc4f16697244f36707d65e3f3d554d3365",
+   "size": 70
+  },
+  "capri/dat/biofuel/usda_gain_biof/p_USDA.parquet": {
+   "sha256": "4546915b19b51f166c3bfbbdd937890b03b065b8ff1504724a61b6b6bf929b05",
+   "size": 3182
   },
   "capri/dat/capdishsu/fss2010_fsu/capdis_AT11_10GRID/META.parquet": {
    "sha256": "9956749670b5e9757ce794fe45d62d59bf886a9353b39bb2b22cbb53e9d70992",
@@ -3579,6 +3717,30 @@
    "sha256": "389b7b1b96a763d862b2a936628e5f59473c5db6506ea6d9f70a2d30a17dc208",
    "size": 32798
   },
+  "capri/dat/capreg/energy_maize_TI_2007_2010/MAIF_Total_feed_energy.parquet": {
+   "sha256": "d55b74defbea740d80d28ff9cc1c80e3de15b308f0184f7ec88bf790d4f65a18",
+   "size": 43996
+  },
+  "capri/dat/capreg/energy_maize_TI_2007_2010/Zeitreihe.parquet": {
+   "sha256": "dc9dc642031ab7cc6802edbe56399beb93aab2d7f8f4d9acf74a710c704f4e99",
+   "size": 3709
+  },
+  "capri/dat/capreg/energy_maize_TI_2007_2010/_symbols.csv": {
+   "sha256": "64b7d22e2083dbfc0c883f23e24f2528fd6c4349f7c0d765fd06548d8951afdd",
+   "size": 227
+  },
+  "capri/dat/capreg/energy_maize_TI_2007_2010/nuts2.parquet": {
+   "sha256": "1f5795d3f5ffb8e09b5a31ba8b83c91e3521d180889e4cba98a082510702ee4d",
+   "size": 16601
+  },
+  "capri/dat/capreg/energy_maize_TI_2007_2010/regio.parquet": {
+   "sha256": "a714b4de91638823e20c57e61f51f1c13f1296de182ebac6de5cac1a6f040c3b",
+   "size": 6894
+  },
+  "capri/dat/capreg/energy_maize_TI_2007_2010/region_map.parquet": {
+   "sha256": "f6c00f4c0e9305baf26f1e846acafd8ba452b6592dc9f1115dde257781e9c7ac",
+   "size": 9770
+  },
   "capri/dat/capreg/maif_german_ti_data/META1.parquet": {
    "sha256": "4964efb99aa7c3a7b2c6836f7017c9a602de35134feb9b2273c3b89c2cc93398",
    "size": 3336
@@ -3670,6 +3832,26 @@
   "capri/dat/coco/GDP_index/p_GDPIndex.parquet": {
    "sha256": "b9380d8c181c7aae453d4cac1ba194e5bbe3fbd82cddeb0ad7cb23947f7f8e40",
    "size": 8061
+  },
+  "capri/dat/coco/Hungary_SUGB_MAIZ/_symbols.csv": {
+   "sha256": "f7b07ed989e7a22b7bdab36436c26de389b160eac6d85f9d00a2c201360566fb",
+   "size": 100
+  },
+  "capri/dat/coco/Hungary_SUGB_MAIZ/p_HU_MAIZ.parquet": {
+   "sha256": "e51e4934238cf620fdb9092f67832d2dc90ca6bd6e451b6ad2d01aa630b49552",
+   "size": 2559
+  },
+  "capri/dat/coco/Hungary_SUGB_MAIZ/p_HU_SUGB.parquet": {
+   "sha256": "c863e73fa132d16a33a7a0b469c9361dc7fe8a4e2f3e4b45006bc33e578ae47f",
+   "size": 2432
+  },
+  "capri/dat/coco/Italy_OLIV/_symbols.csv": {
+   "sha256": "13fd516a40ee6ce443174ed8585604e75bee6dafb2e9ee5f7720169c587aea83",
+   "size": 72
+  },
+  "capri/dat/coco/Italy_OLIV/p_IT_OLIV.parquet": {
+   "sha256": "0fdbcb54bc58a37a6a475e28466697885e49eae4cd9c1e007fed0bf1c872901e",
+   "size": 2475
   },
   "capri/dat/coco/aggs/AGGS.parquet": {
    "sha256": "7cfd1d6fff438de2b3a28804cb0518fe120f44dd4c4da21d02710090b16310d2",
@@ -3951,6 +4133,14 @@
    "sha256": "4db6fda04e1b919dd590c2247a4131a6973cccf2500d59c4be954dbbceec9c9d",
    "size": 855432
   },
+  "capri/dat/envind/IPCC_wetlands_supplement_2013/_symbols.csv": {
+   "sha256": "7e3c5cc594670625a7fde00b0fae9ec4cc521887ffaa0f2af39560efe99d05d7",
+   "size": 86
+  },
+  "capri/dat/envind/IPCC_wetlands_supplement_2013/p_emifacOrganicSoil_ori.parquet": {
+   "sha256": "f8807ea6c82e9fe2b7ce359b9f6e151c2f27418c03be49e520fe432e51195459",
+   "size": 2368
+  },
   "capri/dat/envind/KLSRP_factors_NUTS2_crop/META.parquet": {
    "sha256": "c98d886d231bb6f83648aba1515252516b5359cd6289dad6d689de3937720f87",
    "size": 2611
@@ -3970,6 +4160,38 @@
   "capri/dat/envind/ccEfa/p_ccEfa.parquet": {
    "sha256": "e81105adb3e3d192471a65552697ef8a47806d8bdb6609b37d921b79a44bc88d",
    "size": 3209
+  },
+  "capri/dat/envind/cn_relation/P.parquet": {
+   "sha256": "e563a7e81a71035065072d1449d184259e7bf2c738e9e811d1cbd08b43c89f2a",
+   "size": 3381
+  },
+  "capri/dat/envind/cn_relation/_symbols.csv": {
+   "sha256": "a115145e9ac8c356d6fded41b4a25e2a4473a8829938d4a7f2c266b5c14b1003",
+   "size": 77
+  },
+  "capri/dat/envind/fao_landuse_2000/P.parquet": {
+   "sha256": "7ae8a948b02a0bf962d81aeaf5e6fbe2e92061b8c53cef75a42e9becb32baad5",
+   "size": 35215
+  },
+  "capri/dat/envind/fao_landuse_2000/_symbols.csv": {
+   "sha256": "77a6d9c3f5ddf0c055cb79b9dc2ea56dea95d720bf9c6591accaf4a906bc7d61",
+   "size": 78
+  },
+  "capri/dat/envind/fao_peatland/P.parquet": {
+   "sha256": "51d3968ced2a397d8199705b7af75fa5fc75c274f8ad686db96fa904d30f1230",
+   "size": 2864
+  },
+  "capri/dat/envind/fao_peatland/_symbols.csv": {
+   "sha256": "34001fde7c072c09cdc50d90f81be037bfa89746b96020b7c953a5068d35bbd9",
+   "size": 77
+  },
+  "capri/dat/envind/fao_soc/SOCDAT.parquet": {
+   "sha256": "ba7f4d6f81297ff32e22cd2da23456486d734671b647a60376bd2fabe4752e22",
+   "size": 54644
+  },
+  "capri/dat/envind/fao_soc/_symbols.csv": {
+   "sha256": "acb75b9f75e325261e8d405b9cd32476a6d5b25564cba99017c4f66c109450d1",
+   "size": 122
   },
   "capri/dat/envind/landscape_nuts2/_symbols.csv": {
    "sha256": "059fae52675fd672e2f9365b097818f8d3f446322415dc2099a6393c8b0462d1",
@@ -4235,6 +4457,214 @@
    "sha256": "f9fac3df1e7d50bae84b105a9c98e79f04a4d54b9cd677f12f8df7ec3fd38cb0",
    "size": 3720
   },
+  "capri/dat/farmtype/FSS_2000_2007/ALPHA.parquet": {
+   "sha256": "0ac4a811867cae562377d8848f4fa7a39ccc700f31ce7fc95928dc12f346d168",
+   "size": 69730
+  },
+  "capri/dat/farmtype/FSS_2000_2007/BATA.parquet": {
+   "sha256": "bbd3ce75e0e923da501e1d0402b6196d93648f0f9dd2edfea7a30f7bd76641f0",
+   "size": 86940
+  },
+  "capri/dat/farmtype/FSS_2000_2007/CETA.parquet": {
+   "sha256": "d81869c55f0bf70de2b2d90f6f27f8e4903afab6d21cf7a1470ad50ca0228f4a",
+   "size": 103388
+  },
+  "capri/dat/farmtype/FSS_2000_2007/F.parquet": {
+   "sha256": "9e4d2fff1e8af58a7df61f94e907f5d3d16c33454bd17b445fc20c482224e877",
+   "size": 40814
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FA.parquet": {
+   "sha256": "93be96625d3c22078fcedd08c467e18ce93f8af3d659db01828bdda1bb3ffd72",
+   "size": 53046
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_AT.parquet": {
+   "sha256": "8a610b7689f0e9edad1cba297f53a6ca6adcefce8b462eac92646b511c5ac247",
+   "size": 4022
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_BE.parquet": {
+   "sha256": "04867323e247d86350556e9b3ee7e874325895bac7fc9ece46d1bc0efff31066",
+   "size": 2026
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_BG.parquet": {
+   "sha256": "c1bacc390f01485e0e0ee737092f3eecde657c4f531fea9f913eadf292c72cc7",
+   "size": 3325
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_BL.parquet": {
+   "sha256": "285548b68a8a31affeda0cb6bccda114862d4727341e9d700a126bd5b4a1daee",
+   "size": 4417
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_CY.parquet": {
+   "sha256": "9e436efef18561ff12ff0ddeb78a26bd772870323e88ed54397ee0f02c9d525b",
+   "size": 2649
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_CZ.parquet": {
+   "sha256": "c1e5289863a55c4d4654897862d857a47b18fcb7204cb7bcf7a68987eec4a716",
+   "size": 3739
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_DE.parquet": {
+   "sha256": "fc06f5659e1ff0a43c6bffbc7b15e64b6689569b9c4d3d1d959072fb953ce117",
+   "size": 8008
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_DK.parquet": {
+   "sha256": "96ca283dd4a1b5a36944aaaae807dd6413476b12c2a7af3c42da4880d61cf0dd",
+   "size": 2477
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_EE.parquet": {
+   "sha256": "4cc9bd6ea3f8a92934844a5fa7d33a950f967f75743ea000b14b67bcbc316752",
+   "size": 2502
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_EL.parquet": {
+   "sha256": "9cbcdcd398206766e868b258d529604caf59b4c9e9bb98915f81688135daf3fd",
+   "size": 5030
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_ES.parquet": {
+   "sha256": "800a15a90f778510474f2928ad3441409617a7ea8b7bb1a55be2853580ae15d3",
+   "size": 5866
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_FI.parquet": {
+   "sha256": "3c7b0cd29deca11472ead28fa15267b517f0b9212e1eb0067eb34baf25764b17",
+   "size": 3099
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_FR.parquet": {
+   "sha256": "9caf717780ec79a86c7ba4556fc6539250a1eb6aba786004afe01890870628d7",
+   "size": 6367
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_HU.parquet": {
+   "sha256": "38ebf1dcf31bae4b433af83f512b87b1fb2ecda92ac1a9a7ea6c0e1598573c03",
+   "size": 3578
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_IR.parquet": {
+   "sha256": "8e5407e456dbd8120ed4f62ea3f7e33a368a8cb69405db25ffd6453d8888fa3f",
+   "size": 2672
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_IT.parquet": {
+   "sha256": "2a33c988ebee4538d308a6ada6ec09b9d6c79af074dc717ec9fdf30e6b00799e",
+   "size": 6301
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_LT.parquet": {
+   "sha256": "08fd6ddc009603949e73aee083a98b9680bd730590992facfe831640fd194c58",
+   "size": 2512
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_LU.parquet": {
+   "sha256": "0d451c9f8a76f1699e08312511465862f3c507ff0ba4daa4ace19d4a1a4fd822",
+   "size": 1042
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_LV.parquet": {
+   "sha256": "1be0cde8fb7a722b59af25185ca61f691c3e492e4f8a59f0b89751bcdc058e35",
+   "size": 2506
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_MT.parquet": {
+   "sha256": "206e93869fc25381667d9af8a2996330ce23dec5885972e1b9af37da9e7c6a1d",
+   "size": 2515
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_NL.parquet": {
+   "sha256": "c79917a575c5ae283874a6285225424f293ae2682d1f90d6ca816ad2aa923857",
+   "size": 3683
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_NO.parquet": {
+   "sha256": "40c8252b162873767c4c9a907b8718cc6df45db92681f2c42ab001dbe8bcfb37",
+   "size": 3228
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_PL.parquet": {
+   "sha256": "66d0edc32b3015767abc0e51cb697fbf2aec7738945106ecd34bc72881cd1a48",
+   "size": 4863
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_PT.parquet": {
+   "sha256": "0f2b2ed7397ca71eb870140af6f2fcb802e84b2e7c327a293c020af99a57c13e",
+   "size": 3780
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_RO.parquet": {
+   "sha256": "29bd2707a41210c02c84ecd8ee1ab845f2b240b512586a67e1127eb82edf452d",
+   "size": 3592
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_SE.parquet": {
+   "sha256": "ae5dfc1218fe24f4dd1cf2af197a01e7084475a777d2dd13f9dc2c2131fae278",
+   "size": 3448
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_SI.parquet": {
+   "sha256": "199feae05afca17e919dadbfe37ac8c4353fc9d35cb50396c8162db4995c32fe",
+   "size": 2653
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_SK.parquet": {
+   "sha256": "6efb9ee96b6c01a92af172b55a334016d7d36a2e8fb2ced8d79b689bf19c4083",
+   "size": 3072
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FARM_UK.parquet": {
+   "sha256": "ac4798db35b1114150e0b146944199889bbb03fcd17b918a102ab11c1a5b0f2a",
+   "size": 4508
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FA_ESU.parquet": {
+   "sha256": "e0c2b0c143be451977db160adc9251122502910881181049587e3b1bebcdfb0f",
+   "size": 55059
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FA_MS.parquet": {
+   "sha256": "1346a7bf6e30bcd93d33f7d17b7338c0f19af762570d83f0c2fe2360e648cf73",
+   "size": 55117
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FA_NUTS1.parquet": {
+   "sha256": "668e3d29fb037e12a74a7b8aa21b2f71e2d0f87d7b3f18b29c423bdb636fe67f",
+   "size": 51449
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FA_NUTS2.parquet": {
+   "sha256": "f3bd9665cb6ef0ac86377c982d476d3b3ea13fbd50b58a653c2ccaf6be13beff",
+   "size": 51843
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FA_TYP.parquet": {
+   "sha256": "604608be93a4768abb95f1fa4f662497f78b81c9b1618a6495cccfc2e97b090e",
+   "size": 54929
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FSSESU.parquet": {
+   "sha256": "d7f03ad762fdaf7cdbe6fbd7732090c312d50e6d5985f70a2d3b34694375aab8",
+   "size": 1720
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FSSMS.parquet": {
+   "sha256": "d4e9923445661fe7a7b9972063be7298f2c6ed6ce17a412fff799ca88caaee0c",
+   "size": 1985
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FSSREG.parquet": {
+   "sha256": "be6b1f972359cec6e79023226a70e107292a436443cf1b6112b53361bac2803a",
+   "size": 5548
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FSST.parquet": {
+   "sha256": "b78a075d4f171583952d6cfdb714703a98d32d0b3c11a40add0ba694073b7ead",
+   "size": 1944
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FSSTYP.parquet": {
+   "sha256": "3ebf9cc8eb80067093e8fe71a33c0cbc47b7cfeb254210eaccaa19f0a43f6d11",
+   "size": 2170
+  },
+  "capri/dat/farmtype/FSS_2000_2007/FSSV.parquet": {
+   "sha256": "645b1d33f6440c97eb7cea4cdf4c04b2632fbbbecfcb8d3d22e80325172a4b93",
+   "size": 3650
+  },
+  "capri/dat/farmtype/FSS_2000_2007/F_MS.parquet": {
+   "sha256": "ed29e5ef29f574e16965d24d316d9261ebe9031c9da74bf68d269e0512c10d81",
+   "size": 38254
+  },
+  "capri/dat/farmtype/FSS_2000_2007/F_NUTS1.parquet": {
+   "sha256": "7de0ecb82bfa5d3aaf9083fcbf52405a7aa497c857e50c86da10a249619204ab",
+   "size": 38770
+  },
+  "capri/dat/farmtype/FSS_2000_2007/F_NUTS2.parquet": {
+   "sha256": "71244e8db7b1d6910bcf2dde59c61ccacd51e6568c48805e8d1e94e1360db326",
+   "size": 39803
+  },
+  "capri/dat/farmtype/FSS_2000_2007/F_REG.parquet": {
+   "sha256": "7562c9be30a1e621e47697d68fc63c065bc7c8c456ff654f9b5823b3a36b0348",
+   "size": 57741
+  },
+  "capri/dat/farmtype/FSS_2000_2007/P_DATA_FSS.parquet": {
+   "sha256": "5f2acc3df03c91e4a97ceb3024f2ba915c8accceef0fc5f85e7633c60dde5a87",
+   "size": 2986449
+  },
+  "capri/dat/farmtype/FSS_2000_2007/P_FDATA.parquet": {
+   "sha256": "c2f7a06e39278d9d5c763b6a050b78d704ce15461757855c6e56350aaa93a501",
+   "size": 211354
+  },
+  "capri/dat/farmtype/FSS_2000_2007/_symbols.csv": {
+   "sha256": "f870210ccdad2f4421dee6c879b8bce915e0268c226f2b7f3a31175327d47acf",
+   "size": 2314
+  },
   "capri/dat/feed/porkreq/_symbols.csv": {
    "sha256": "ff2add08f356ff9eb1dac7610c8c09adecb7ea3511b12b6564c28d9dbd46b9a9",
    "size": 117
@@ -4246,6 +4676,30 @@
   "capri/dat/feed/porkreq/p_pigsReqLowWgt.parquet": {
    "sha256": "bcd38e38614c71de4ec19901ac2c0b61a651db9b5af3f5b2db4f6e775aee5431",
    "size": 4246
+  },
+  "capri/dat/fert/IFAdat/IFAPOS.parquet": {
+   "sha256": "9d100b3e72d5c70fad7a2aeff75be8f9d43659a9915a7f2c7b2046b8da0667b6",
+   "size": 2488
+  },
+  "capri/dat/fert/IFAdat/IFAdat.parquet": {
+   "sha256": "080d8eea0aeaa1ab370e712e0c7b11800afc634086a23ee52bfa10c94a82468a",
+   "size": 622180
+  },
+  "capri/dat/fert/IFAdat/IFArows.parquet": {
+   "sha256": "bbe337ad530b9f6ff6bfb25ebefe5cc83fccfff4911bdfe0b1252210af0c6430",
+   "size": 1578
+  },
+  "capri/dat/fert/IFAdat/META.parquet": {
+   "sha256": "8741ab52fa0a2f4285046964c685ee4babe767a6ba0b2c50cd66c95f8fa343a8",
+   "size": 3279
+  },
+  "capri/dat/fert/IFAdat/Meta_IFA90s_MS.parquet": {
+   "sha256": "4da7e9eddd56437e171ed0a4afabd83883dcb9ec69ab4037e2ac463ea93fc030",
+   "size": 2464
+  },
+  "capri/dat/fert/IFAdat/_symbols.csv": {
+   "sha256": "2cca3c1df25e5af75653c8fc4b0cb4827383fa043cd6d072de79863ac63b4428",
+   "size": 312
   },
   "capri/dat/global/GLOBIOM-EU_EUCLIMIT6_S2_50CV/ACR_COMPARE.parquet": {
    "sha256": "8a91cb5c3a8cc8201bdeff60b4719cf2e4c4bf93f7f2458ef5d1ec6c2508c592",
@@ -70041,6 +70495,13 @@
    "location": "inferred: CAPRI star 3.0's dat folder, dat/baseline/results_jul_09.gdx in the project lead's zip of it (9 December 2026)",
    "trusted": true
   },
+  "capri/dat/biofuel/Biofuel_data": {
+   "file": "Biofuel_data.gms",
+   "sha256": "dc14d6706a2d466885c19907b845739ff3285eaaf6c7d3c922e03dbc7758efb0",
+   "size": 70622,
+   "location": "code: read by coco/coco1_finish_agri_prod.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
   "capri/dat/biofuel/EuStat_ShareTool": {
    "file": "EuStat_ShareTool.gdx",
    "sha256": "f9e8ba41e4b3de2dd139fa40d559ff2f6c9eade93620ae966d0d359140289cd0",
@@ -70060,6 +70521,62 @@
    "sha256": "7f155d0e82e3a83ff763ff8ab211e4d0589e576d4577f6e6b7a3ea51edb48d6b",
    "size": 112857,
    "location": "inferred: CAPRI star 3.0's dat folder, dat/biofuel/Potencia_processing/potencia_res-t_outlook.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/biofuel_technology_params": {
+   "file": "biofuel_technology_params.gms",
+   "sha256": "2abbcb99a10170a4372c0b7622c80bee3d2b4bb7c67e8b42cd21428a0746f3c7",
+   "size": 3100,
+   "location": "code: read by coco/coco1_finish_agri_prod.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/comext_biof": {
+   "file": "comext_biof.gms",
+   "sha256": "489fbc1b413d8850552c31e6a25e50067bdc23294370ee71ca3905945a4aac9c",
+   "size": 58590,
+   "location": "code: read by dat/biofuel/Biofuel_data.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/comext_palm": {
+   "file": "comext_palm.gms",
+   "sha256": "96f2a37e0a5e5a0069d311221081aa472157e18cff11e30e124ec2ee73c6a11c",
+   "size": 71960,
+   "location": "code: read by biofuel/palm_oil.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/dgagri_bioethan": {
+   "file": "dgagri_bioethan.gms",
+   "sha256": "6bca85e5fda6c80c78eebbaad4847324ea3dbb2c487ebb73af6af10543a7ca73",
+   "size": 31021,
+   "location": "code: read by dat/biofuel/Biofuel_data.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/eia_production_biofuels": {
+   "file": "eia_production_biofuels.gms",
+   "sha256": "832b42d9bc84aebf09765234e13b97c5c8234764714ba2d23d53fd0a0024216a",
+   "size": 22885,
+   "location": "code: read by dat/biofuel/Biofuel_data.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/eurostat_energy": {
+   "file": "eurostat_energy.gms",
+   "sha256": "1de60af387fc90551dbcab4ee14e9d9811b73b4612512c2c347cafb76f8dcedd",
+   "size": 72053,
+   "location": "code: read by dat/biofuel/Biofuel_data.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/eurostat_prodcom": {
+   "file": "eurostat_prodcom.gms",
+   "sha256": "c2b28815e397087519c2f339f89252047f86a117137f5928c932599ef464059e",
+   "size": 53948,
+   "location": "code: read by dat/biofuel/Biofuel_data.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/eustat_domm_fuels": {
+   "file": "eustat_domm_fuels.gms",
+   "sha256": "0eb6e76523fdc9cac90919cbec3256a60dbc90caf1899f4d253fa4675dd8488f",
+   "size": 57273,
+   "location": "code: read by dat/biofuel/Biofuel_data.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
    "trusted": true
   },
   "capri/dat/biofuel/fossilFuel": {
@@ -70179,6 +70696,13 @@
    "sha256": "756e1ef46f61047002a56aad7e6d023aaaca865c9e6d93e4b50919f18be807ad",
    "size": 35915,
    "location": "inferred: CAPRI star 3.0's dat folder, dat/biofuel/total_fuel_demand.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/biofuel/usda_gain_biof": {
+   "file": "usda_gain_biof.gms",
+   "sha256": "e2e8e9b3f6c0e1a81fe9ea64c5afcd7c9823be5ed6f685f5f4f46b35cc3195ae",
+   "size": 3960,
+   "location": "code: read by dat/biofuel/Biofuel_data.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
    "trusted": true
   },
   "capri/dat/capdishsu/fss2010_fsu/capdis_AT11_10GRID": {
@@ -70412,6 +70936,13 @@
    "location": "inferred: CAPRI star 3.0's dat folder, dat/capdishsu/fss2010_fsu/capdis_CZ07_10GRID.gdx in the project lead's zip of it (9 December 2026)",
    "trusted": true
   },
+  "capri/dat/capreg/energy_maize_TI_2007_2010": {
+   "file": "energy_maize_TI_2007_2010.xlsx",
+   "sha256": "2b121bb15812597469445367fbfd8a6b4616b01c50dd8e9c50e03ecd5a304e18",
+   "size": 108490,
+   "location": "code: read by capreg/update_energy_maize_de.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
   "capri/dat/capreg/maif_german_ti_data": {
    "file": "maif_german_ti_data.gdx",
    "sha256": "d9c71e4ff68535e7f0a5d7c64752c996d2fc2b0d5af6c1bf4132143dbf31fd83",
@@ -70452,6 +70983,20 @@
    "sha256": "88fd80bb599a928e2966fac9f8ad0774cc9bfcd93173ded14da9f270319a497a",
    "size": 5910,
    "location": "code: %datdir%\\coco\\GDP_index.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
+   "trusted": true
+  },
+  "capri/dat/coco/Hungary_SUGB_MAIZ": {
+   "file": "Hungary_SUGB_MAIZ.gms",
+   "sha256": "0c5cc8308e457023f04dc4a07cf605503c8dc42df1be36e639fc7e1307a2b18c",
+   "size": 1505,
+   "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/coco/Italy_OLIV": {
+   "file": "Italy_OLIV.gms",
+   "sha256": "f2da06652cc57915c0d96e8430db8159fbb2c52f3a069165569e6af6fb52d338",
+   "size": 1079,
+   "location": "code: read by coco/coco1_eurostat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
    "trusted": true
   },
   "capri/dat/coco/aggs": {
@@ -70615,6 +71160,13 @@
    "location": "code: %datdir%\\coco\\zpa1_march2010.gdx (coco1.gms, coco2.gms, gams/coco; CAPRI star 3.0)",
    "trusted": true
   },
+  "capri/dat/envind/IPCC_wetlands_supplement_2013": {
+   "file": "IPCC_wetlands_supplement_2013.gdx",
+   "sha256": "e5e231a3f5ae191b1b37430779a85f78b09fe7bf01b39a40784ff9960789c7e2",
+   "size": 659,
+   "location": "code: read by envind/lulucf_carbon_decl.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
   "capri/dat/envind/KLSRP_factors_NUTS2_crop": {
    "file": "KLSRP_factors_NUTS2_crop.gdx",
    "sha256": "e53062e64daa76a1420ad9af992227df9278a9e0fbbdad0d20ee51ffaca7b53a",
@@ -70627,6 +71179,34 @@
    "sha256": "a4a66e8065614597cbfe105b9a98049e8139f66a62db1e709ed53589d5ed4d32",
    "size": 2997,
    "location": "code: envind/cover_crops.gms l. 327 execute_load \"%datdir%\\envind\\ccEfa.gdx\" p_ccEfa",
+   "trusted": true
+  },
+  "capri/dat/envind/cn_relation": {
+   "file": "cn_relation.gdx",
+   "sha256": "c92b8869bfa6f68694059d37f4e80b504833033fb357dfd6ccdadb62edabe0af",
+   "size": 1970,
+   "location": "code: read by envind/prep_lulucf_carbon.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/envind/fao_landuse_2000": {
+   "file": "fao_landuse_2000.gdx",
+   "sha256": "fffeea76da685a1d1f322a7cf634dfeda9e5e08bcc13007b71af69b7d0fc3420",
+   "size": 24840,
+   "location": "code: read by envind/prep_lulucf_carbon.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/envind/fao_peatland": {
+   "file": "fao_peatland.gdx",
+   "sha256": "0960747fb203c0392f735c98b939b356b97f4dea982ded2013112152933d8ce2",
+   "size": 1539,
+   "location": "code: read by envind/lulucf_carbon_decl.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
+  "capri/dat/envind/fao_soc": {
+   "file": "fao_soc.gdx",
+   "sha256": "ab05d206e210cf5d6dec3e180355027906ff32d33de9512f96dd3f83777cd4ca",
+   "size": 49731,
+   "location": "code: read by envind/prep_lulucf_carbon.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
    "trusted": true
   },
   "capri/dat/envind/landscape_nuts2": {
@@ -70692,11 +71272,25 @@
    "location": "code: %datdir%/envind/<file>.gdx",
    "trusted": true
   },
+  "capri/dat/farmtype/FSS_2000_2007": {
+   "file": "FSS_2000_2007.gdx",
+   "sha256": "d68b66308151278469d85a702a714a7a4d0ff4f570294687b997a89bb2ba90d9",
+   "size": 9989158,
+   "location": "code: read by farmtype/frm_sets_java.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
+   "trusted": true
+  },
   "capri/dat/feed/porkreq": {
    "file": "porkreq.gms",
    "sha256": "4f6bd37979bbed4b4b03e74fb1ad47895ea7bb5633256615325ab3b0e23d065d",
    "size": 29033,
    "location": "code: $INCLUDE '%datdir%\\feed\\porkreq.gms' (feed/feed_decl.gms l. 191)",
+   "trusted": true
+  },
+  "capri/dat/fert/IFAdat": {
+   "file": "IFAdat.gdx",
+   "sha256": "2a99d42f0662d9bf2696a2f436da74ca8e75a7a5ce857d230bc0f3d556eaa4bc",
+   "size": 573258,
+   "location": "code: read by dat/fert/ifa_dat.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
    "trusted": true
   },
   "capri/dat/global/GLOBIOM-EU_EUCLIMIT6_S2_50CV": {
