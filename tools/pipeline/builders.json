@@ -2864,7 +2864,7 @@
    ]
   },
   {
-   "task": "build_cattle_member_pmp_2030",
+   "task": "build_cattle_member_pmp_2030:",
    "builder": "build_cattle_member_pmp_2030",
    "args": [],
    "inputs": [
@@ -11735,7 +11735,8 @@
     "$EXPORTS/res_2_1730greendeal_refdefaulta.zip"
    ],
    "outputs": [
-    "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_recipe_2030.csv"
+    "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_recipe_2030.csv",
+    "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_recipe_2030_mix.csv"
    ]
   },
   {
@@ -16895,6 +16896,39 @@
    ],
    "outputs": [
     "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_co2_coef_2030.csv"
+   ]
+  },
+  {
+   "task": "build_cattle_member_pmp_2030:techn_recipe_2030_quad_techn.parquet_out_pmp_recipe_2030_cattle_members.csv",
+   "builder": "build_cattle_member_pmp_2030",
+   "args": [
+    "--techn",
+    "capri_data/sources/intermediate/baseline_pmp/recipe_2030_quad_techn.parquet",
+    "--out",
+    "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_recipe_2030_cattle_members.csv"
+   ],
+   "inputs": [
+    "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_price_ratios_2030.csv",
+    "capri_data/codes/capri_member_state_codes.csv",
+    "capri_data/codes/eu_market_blocks.csv",
+    "capri_data/codes/regional_units.csv",
+    "capri_data/sources/intermediate/baseline_pmp/recipe_2030_quad_techn.parquet"
+   ],
+   "code": [
+    "capri_mod/__init__.py",
+    "capri_mod/csvio.py",
+    "capri_mod/run_manifest.py",
+    "capri_mod/tableio.py",
+    "tools/build/build_cattle_member_pmp_2030.py",
+    "tools/lib/_model_regions.py",
+    "tools/lib/_money.py",
+    "tools/lib/_sources_io.py"
+   ],
+   "external": [
+    "$RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta"
+   ],
+   "outputs": [
+    "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_recipe_2030_cattle_members.csv"
    ]
   }
  ]

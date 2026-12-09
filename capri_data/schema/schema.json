@@ -55558,7 +55558,7 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_cattle_member_pmp_2030",
+    "builder": "build_cattle_member_pmp_2030:",
     "sources": "$EXPORTS/res_2_1730greendeal_refdefaulta.zip; $RAW/capri/dat/baseline/ae_lfa_fes; $RAW/capri/dat/baseline/ageline; $RAW/capri/dat/baseline/clueLandPartition; $RAW/capri/dat/estnlp/results; $RAW/capri/dat/policy/rdNewMeasuresRegDist; $RAW/capri/dat/policy/rd_spend_2007_2013_se; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/capreg/res_17AL; $RAW/capri/results/capreg/res_17AT; $RAW/capri/results/capreg/res_17BA; $RAW/capri/results/capreg/res_17BG; $RAW/capri/results/capreg/res_17BL; $RAW/capri/results/capreg/res_17CS; $RAW/capri/results/capreg/res_17CY; $RAW/capri/results/capreg/res_17CZ; $RAW/capri/results/capreg/res_17DE; $RAW/capri/results/capreg/res_17DK; $RAW/capri/results/capreg/res_17EE; $RAW/capri/results/capreg/res_17EL; $RAW/capri/results/capreg/res_17ES; $RAW/capri/results/capreg/res_17FI; $RAW/capri/results/capreg/res_17FR; $RAW/capri/results/capreg/res_17HR; $RAW/capri/results/capreg/res_17HU; $RAW/capri/results/capreg/res_17IR; $RAW/capri/results/capreg/res_17IT; $RAW/capri/results/capreg/res_17KO; $RAW/capri/results/capreg/res_17LT; $RAW/capri/results/capreg/res_17LV; $RAW/capri/results/capreg/res_17MK; $RAW/capri/results/capreg/res_17MO; $RAW/capri/results/capreg/res_17MT; $RAW/capri/results/capreg/res_17NL; $RAW/capri/results/capreg/res_17NO; $RAW/capri/results/capreg/res_17PL; $RAW/capri/results/capreg/res_17PT; $RAW/capri/results/capreg/res_17RO; $RAW/capri/results/capreg/res_17SE; $RAW/capri/results/capreg/res_17SI; $RAW/capri/results/capreg/res_17SK; $RAW/capri/results/capreg/res_17TU; $RAW/capri/results/capreg/res_17UK; $RAW/capri/results/policy/rd_budget; $RAW/capri/results/simini/sim_ini_21730; $REFERENCE/simini/simini_21730/DATA.csv.gz; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/pol_input/mtr_until2013.gms; $SOURCES/gams/policy/calc_mtr_top.gms; $SOURCES/gams/policy/load_rdp_spend_and_budget.gms; $SOURCES/gams/policy/nordicaid.gms; $SOURCES/gams/policy/norw_pol.gms; $SOURCES/gams/policy/policy_sets.gms; $SOURCES/gams/policy/rd_static.gms; $SOURCES/gams/scen/Premiums/Coupling/CAP_2013_2020_CNDP.gms; $SOURCES/gams/scen/Premiums/Coupling/CAP_2013_2020_cscs.gms; $SOURCES/gams/scen/Premiums/Coupling/CAP_2013_2020_vcs.gms; $SOURCES/gams/scen/Premiums/Coupling/CNDP_2015_2020.gms; $SOURCES/gams/scen/Premiums/Coupling/CropSpecificPremium_2015_2020.gms; $SOURCES/gams/scen/Premiums/Coupling/vcs_2015_2020.gms; $SOURCES/gams/scen/Premiums/cap_2013_2020_transfers.gms; $SOURCES/gams/scen/Premiums/rd/define_second_pillar_baseline.gms; $SOURCES/gams/scen/base_scenarios/CAP_2014_2020.gms"
    },
    "notes": [],
@@ -56435,6 +56435,203 @@
     "checks": [
      "tools/check/reproduce_builders.py"
     ],
+    "tests": []
+   }
+  },
+  "pmp_recipe_2030_cattle_members": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_recipe_2030_cattle_members.csv",
+   "declared_in": "12_supply_pmp.sql",
+   "layout": [],
+   "comment": "As pmp_capri_2030_cattle_members.csv with the recipe's terms (recipe_2030_quad_techn.parquet) in place of CAPRI's pmppar_21730 (build_cattle_member_pmp_2030.py --techn ... --out; supply.pmp_source recipe, the PMP switch, 9 December 2026); the levels CAPRI's 2030 reference's: CAPRI's 2030 PMP terms of its cattle activities and their 2030 levels per model region (tools/build/build_cattle_member_pmp_2030.py, from the raw set: pmppar_21730<CC>defaulta p_pmpQuadTechn(r, act, T, T), res_2_1730greendeal_refdefaulta dataOut LEVL 2030): the cattle members' QUADRA_ in CAPRI's form (supply.cattle_member_pmp \"capri\"; supply/livestock.py _member_pmp_block)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "animal",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "member",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "q",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "level",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "animal",
+    "member"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "region"
+     ],
+     "references": "regional_units",
+     "ref_columns": [
+      "region"
+     ]
+    }
+   ],
+   "checks": [
+    "(animal IN ('DCOW', 'BULF', 'HFRS', 'CALV'))",
+    "(member IN ('DCOL', 'DCOH', 'BULL', 'BULH', 'HEIL', 'HEIH', 'HEIR', 'CAMF', 'CAMR', 'CAFF', 'CAFR'))",
+    "(q > 0)",
+    "(\"level\" > 0)"
+   ],
+   "units": [
+    {
+     "item": "level",
+     "unit": "U_1000hd",
+     "status": "capri",
+     "basis": "CAPRI's LEVL of the activity at 2030 in its 2030 Green Deal reference (animals produced per year for the fattening activities)"
+    },
+    {
+     "item": "q",
+     "unit": null,
+     "status": "open",
+     "basis": "CAPRI's p_pmpQuadTechn(r, act, \"T\", \"T\") of its 2030 calibration over deflator(2030): 1000 EUR (2017) per (1000 head of CAPRI's level) squared, the coefficient of 0.5 x level^2 in QUADRA_"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_cattle_member_pmp_2030:techn_recipe_2030_quad_techn.parquet_out_pmp_recipe_2030_cattle_members.csv",
+    "sources": "$EXPORTS/res_2_1730greendeal_refdefaulta.zip; $RAW/capri/dat/baseline/ae_lfa_fes; $RAW/capri/dat/baseline/ageline; $RAW/capri/dat/baseline/clueLandPartition; $RAW/capri/dat/estnlp/results; $RAW/capri/dat/policy/rdNewMeasuresRegDist; $RAW/capri/dat/policy/rd_spend_2007_2013_se; $RAW/capri/results/baseline/data_uvag1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calALdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calATdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calBAdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calBGdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calBLdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calCSdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calCYdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calCZdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calDEdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calDKdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calEEdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calELdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calESdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calFIdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calFRdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calHRdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calHUdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calIRdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calITdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calKOdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calLTdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calLVdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calMKdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calMOdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calMTdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calNLdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calNOdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calPLdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calPTdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calROdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calSEdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calSIdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calSKdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calTUdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calUKdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/capreg/res_17AL; $RAW/capri/results/capreg/res_17AT; $RAW/capri/results/capreg/res_17BA; $RAW/capri/results/capreg/res_17BG; $RAW/capri/results/capreg/res_17BL; $RAW/capri/results/capreg/res_17CS; $RAW/capri/results/capreg/res_17CY; $RAW/capri/results/capreg/res_17CZ; $RAW/capri/results/capreg/res_17DE; $RAW/capri/results/capreg/res_17DK; $RAW/capri/results/capreg/res_17EE; $RAW/capri/results/capreg/res_17EL; $RAW/capri/results/capreg/res_17ES; $RAW/capri/results/capreg/res_17FI; $RAW/capri/results/capreg/res_17FR; $RAW/capri/results/capreg/res_17HR; $RAW/capri/results/capreg/res_17HU; $RAW/capri/results/capreg/res_17IR; $RAW/capri/results/capreg/res_17IT; $RAW/capri/results/capreg/res_17KO; $RAW/capri/results/capreg/res_17LT; $RAW/capri/results/capreg/res_17LV; $RAW/capri/results/capreg/res_17MK; $RAW/capri/results/capreg/res_17MO; $RAW/capri/results/capreg/res_17MT; $RAW/capri/results/capreg/res_17NL; $RAW/capri/results/capreg/res_17NO; $RAW/capri/results/capreg/res_17PL; $RAW/capri/results/capreg/res_17PT; $RAW/capri/results/capreg/res_17RO; $RAW/capri/results/capreg/res_17SE; $RAW/capri/results/capreg/res_17SI; $RAW/capri/results/capreg/res_17SK; $RAW/capri/results/capreg/res_17TU; $RAW/capri/results/capreg/res_17UK; $RAW/capri/results/policy/rd_budget; $RAW/capri/results/simini/sim_ini_21730; $REFERENCE/simini/simini_21730/DATA.csv.gz; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/pol_input/mtr_until2013.gms; $SOURCES/gams/policy/calc_mtr_top.gms; $SOURCES/gams/policy/load_rdp_spend_and_budget.gms; $SOURCES/gams/policy/nordicaid.gms; $SOURCES/gams/policy/norw_pol.gms; $SOURCES/gams/policy/policy_sets.gms; $SOURCES/gams/policy/rd_static.gms; $SOURCES/gams/scen/Premiums/Coupling/CAP_2013_2020_CNDP.gms; $SOURCES/gams/scen/Premiums/Coupling/CAP_2013_2020_cscs.gms; $SOURCES/gams/scen/Premiums/Coupling/CAP_2013_2020_vcs.gms; $SOURCES/gams/scen/Premiums/Coupling/CNDP_2015_2020.gms; $SOURCES/gams/scen/Premiums/Coupling/CropSpecificPremium_2015_2020.gms; $SOURCES/gams/scen/Premiums/Coupling/vcs_2015_2020.gms; $SOURCES/gams/scen/Premiums/cap_2013_2020_transfers.gms; $SOURCES/gams/scen/Premiums/rd/define_second_pillar_baseline.gms; $SOURCES/gams/scen/base_scenarios/CAP_2014_2020.gms"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [
+     "tools/check/reproduce_builders.py"
+    ],
+    "tests": []
+   }
+  },
+  "pmp_recipe_2030_mix": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_recipe_2030_mix.csv",
+   "declared_in": "12_supply_pmp.sql",
+   "layout": [],
+   "comment": "As pmp_capri_2030_mix.csv with the recipe's terms (recipe_2030_quad_techn.parquet, tools/build/build_pmp_recipe.py) in place of CAPRI's (build_pmp_capri_2030.py --techn ... --out pmp_recipe_2030.csv; supply.pmp_source recipe, the PMP switch, 9 December 2026): CAPRI's 2x2 technology block p_pmpQuadTechn(act, T1/T2) of each crop with both technologies in the mix columns' variables (X, z), x_T1 = X/2 + z, x_T2 = X/2 - z (S1, docs/dev/CROP_TECHNOLOGY_MIX_COLUMNS.md): g_xx_extra = (Q_XX - c) X^2 added to the crop's diagonal of pmp_capri_2030 (c its collapsed curvature), g_xz = Q_Xz X^2, g_zz = Q_zz X^2 (tools/build/build_pmp_capri_2030.py, mix_terms)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "activity",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "g_xx_extra",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "g_xz",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "g_zz",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "x",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "capri_region",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "activity"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "region"
+     ],
+     "references": "regional_units",
+     "ref_columns": [
+      "region"
+     ]
+    },
+    {
+     "columns": [
+      "activity"
+     ],
+     "references": "model_activities",
+     "ref_columns": [
+      "code"
+     ]
+    }
+   ],
+   "checks": [
+    "(g_xx_extra >= 0)",
+    "(g_zz >= 0)",
+    "(x > 0)"
+   ],
+   "units": [
+    {
+     "item": "g_xx_extra",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "(Q_XX - c) X^2: CAPRI's technology block (1000 EUR per (1000 ha)^2) in (X, z) times the crop's level squared, the convention of pmp_capri_2030.g"
+    },
+    {
+     "item": "g_xz",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "Q_Xz X^2, as g_xx_extra"
+    },
+    {
+     "item": "g_zz",
+     "unit": "U_EuPerHa",
+     "status": "builder",
+     "basis": "Q_zz X^2, as g_xx_extra"
+    },
+    {
+     "item": "x",
+     "unit": "U_1000ha",
+     "status": "capri",
+     "basis": "CAPRI's 2030 reference LEVL of the crop in its CAPRI region"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_pmp_capri_2030:techn_recipe_2030_quad_techn.parquet_year_2030_out_pmp_recipe_2030.csv",
+    "sources": "$EXPORTS/res_2_1730greendeal_refdefaulta.zip; $RAW/capri/dat/baseline/ae_lfa_fes; $RAW/capri/dat/baseline/ageline; $RAW/capri/dat/baseline/clueLandPartition; $RAW/capri/dat/estnlp/results; $RAW/capri/dat/policy/rdNewMeasuresRegDist; $RAW/capri/dat/policy/rd_spend_2007_2013_se; $RAW/capri/results/baseline/data_uvag1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calALdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calATdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calBAdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calBGdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calBLdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calCSdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calCYdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calCZdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calDEdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calDKdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calEEdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calELdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calESdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calFIdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calFRdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calHRdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calHUdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calIRdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calITdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calKOdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calLTdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calLVdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calMKdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calMOdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calMTdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calNLdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calNOdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calPLdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calPTdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calROdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calSEdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calSIdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calSKdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calTUdefaulta; $RAW/capri/results/capmod/res_2_1730cap_after_2014_calUKdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/capreg/res_17AL; $RAW/capri/results/capreg/res_17AT; $RAW/capri/results/capreg/res_17BA; $RAW/capri/results/capreg/res_17BG; $RAW/capri/results/capreg/res_17BL; $RAW/capri/results/capreg/res_17CS; $RAW/capri/results/capreg/res_17CY; $RAW/capri/results/capreg/res_17CZ; $RAW/capri/results/capreg/res_17DE; $RAW/capri/results/capreg/res_17DK; $RAW/capri/results/capreg/res_17EE; $RAW/capri/results/capreg/res_17EL; $RAW/capri/results/capreg/res_17ES; $RAW/capri/results/capreg/res_17FI; $RAW/capri/results/capreg/res_17FR; $RAW/capri/results/capreg/res_17HR; $RAW/capri/results/capreg/res_17HU; $RAW/capri/results/capreg/res_17IR; $RAW/capri/results/capreg/res_17IT; $RAW/capri/results/capreg/res_17KO; $RAW/capri/results/capreg/res_17LT; $RAW/capri/results/capreg/res_17LV; $RAW/capri/results/capreg/res_17MK; $RAW/capri/results/capreg/res_17MO; $RAW/capri/results/capreg/res_17MT; $RAW/capri/results/capreg/res_17NL; $RAW/capri/results/capreg/res_17NO; $RAW/capri/results/capreg/res_17PL; $RAW/capri/results/capreg/res_17PT; $RAW/capri/results/capreg/res_17RO; $RAW/capri/results/capreg/res_17SE; $RAW/capri/results/capreg/res_17SI; $RAW/capri/results/capreg/res_17SK; $RAW/capri/results/capreg/res_17TU; $RAW/capri/results/capreg/res_17UK; $RAW/capri/results/policy/rd_budget; $RAW/capri/results/simini/sim_ini_21730; $REFERENCE/simini/simini_21730/DATA.csv.gz; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/pol_input/mtr_until2013.gms; $SOURCES/gams/policy/calc_mtr_top.gms; $SOURCES/gams/policy/load_rdp_spend_and_budget.gms; $SOURCES/gams/policy/nordicaid.gms; $SOURCES/gams/policy/norw_pol.gms; $SOURCES/gams/policy/policy_sets.gms; $SOURCES/gams/policy/rd_static.gms; $SOURCES/gams/scen/Premiums/Coupling/CAP_2013_2020_CNDP.gms; $SOURCES/gams/scen/Premiums/Coupling/CAP_2013_2020_cscs.gms; $SOURCES/gams/scen/Premiums/Coupling/CAP_2013_2020_vcs.gms; $SOURCES/gams/scen/Premiums/Coupling/CNDP_2015_2020.gms; $SOURCES/gams/scen/Premiums/Coupling/CropSpecificPremium_2015_2020.gms; $SOURCES/gams/scen/Premiums/Coupling/vcs_2015_2020.gms; $SOURCES/gams/scen/Premiums/cap_2013_2020_transfers.gms; $SOURCES/gams/scen/Premiums/rd/define_second_pillar_baseline.gms; $SOURCES/gams/scen/base_scenarios/CAP_2014_2020.gms"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
     "tests": []
    }
   },
@@ -77470,6 +77667,7 @@
     "model": [],
     "builders": [
      "build_animal_pmp_capri_2030",
+     "build_cattle_member_pmp_2030",
      "build_intensity_q_2030",
      "build_pmp_capri_2030"
     ],
