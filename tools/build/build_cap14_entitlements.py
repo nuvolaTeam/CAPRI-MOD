@@ -60,7 +60,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "lib")]
-from paths import REFERENCE, SOURCES  # noqa: E402  (CAPRI's material outside the repository)
+from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 from capri_mod.csvio import read_csv, to_csv  # noqa: E402
 
 OUT = ROOT / "capri_data" / "2017" / "policy"
@@ -166,9 +166,12 @@ def coupled_items(text: str, divisor: float) -> tuple:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--gams", type=Path, default=SOURCES / "gams", help="CAPRI's gams folder (star 3.0)")
-    ap.add_argument("--sets", type=Path, default=REFERENCE / "sets" / "simini_21730")
-    ap.add_argument("--simini", type=Path, default=REFERENCE / "simini" / "simini_21730")
+    ap.add_argument("--sets", type=Path, help="a folder of the set listings (default: from the raw set)")
+    ap.add_argument("--simini", type=Path, help="a folder of the sim_ini listings (default: from the raw set)")
     a = ap.parse_args()
+    from raw_set import ReferenceDir      # sim_ini_21730's listings from the raw set (until 9 Dec 2026 capri_sources)
+    a.sets = a.sets or ReferenceDir()
+    a.simini = a.simini or ReferenceDir()
 
     cap = (a.gams / CAP14).read_text(errors="ignore")
     ann = gams_table(cap, "p_2013_1307_AnnexII")

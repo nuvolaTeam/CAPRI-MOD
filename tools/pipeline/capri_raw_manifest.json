@@ -1,7 +1,7 @@
 {
  "repo": "nuvolaTeam/capri-mod-raw",
  "repo_type": "dataset",
- "revision": "c85f246c86efb4b16510285e976bfa3be03f816c",
+ "revision": "7e4490d8dec93a62d2197f1e9bf209a1a9ad8d74",
  "revision_note": "the dataset commit these files are at; uploads are no longer tagged, each file is pinned by its SHA-256 (the project lead, 12 November 2026)",
  "history": [
   {
@@ -129,6 +129,11 @@
    "date": "2026-12-09",
    "note": "CAPRI's GAMS tree: the Green Deal targets' three GDX files (pol_input/greendeal)",
    "files_added": 6
+  },
+  {
+   "date": "2026-12-09",
+   "note": "sim_ini_21730's acronym table (_acronyms.csv, from the same GDX; tools/build/convert_capri_gdx.py writes it since)",
+   "files_added": 1
   }
  ],
  "layout": "capri/<CAPRI folder: dat/<subfolder>, results/<module>>/<file name>/<symbol>.parquet and _symbols.csv; no originals (11 November 2026)",
@@ -46500,6 +46505,10 @@
   "capri/results/simini/sim_ini_21730/ZZ1.parquet": {
    "sha256": "cf5da6405f6b94e3dc4e402345322061bc8584b23b13311e06d92ca449b10abe",
    "size": 1041
+  },
+  "capri/results/simini/sim_ini_21730/_acronyms.csv": {
+   "sha256": "c04d00392b470bf26a22f1581f4bdf77b1a5c142647b5a540070df3efcce9d1f",
+   "size": 280
   },
   "capri/results/simini/sim_ini_21730/_symbols.csv": {
    "sha256": "6ae82a268beda4d2b22e0772fff7e8bf33650b0e00938e2d901380de19eaed6d",

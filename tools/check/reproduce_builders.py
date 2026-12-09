@@ -48,7 +48,6 @@ from paths import BASELINE_REF, EXPORTS, REFERENCE, SOURCES  # noqa: E402  (CAPR
 D17 = SOURCES / "capreg"                    # res_17<CC>.txt dumps of CAPREG's 2017 base (DATA2)
 GAMS = SOURCES / "gams"                     # CAPRI's GAMS code
 REF = BASELINE_REF                          # CAPRI's 2030 Green Deal baseline (the model's 2030 base)
-INI = EXPORTS / "res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv"   # its calibration run (the N cascade checks)
 SETS = REFERENCE / "sets" / "simini_21730"  # CAPRI's sets (docs/EXTERNAL_SOURCES.md), not in git
 BP = "capri_data/sources/intermediate/baseline_pmp"
 S = "capri_data/2017/supply"
@@ -62,7 +61,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     # (capri_sources/dat_local), to CSV (added to this list 6 November 2026; written by hand into builders.json before)
     ("extract_capri_dat", [], []),                                 # the raw set's dat folder (9 December 2026)
     ("extract_capri_dat_local", [], []),                           # the raw set's dat/envind/lulucf_emissions_original_source
-    ("extract_gd2030_nbalance", [], [INI]),
+    ("extract_gd2030_nbalance", [], []),   # CAPRI's exports: the raw set (ExportListing)
     # before its readers (build_cover_crops, build_histosol, build_price_trajectory_2030, ...): a chain rebuild runs
     # the list in order
     ("extract_capri_marginal_terms", [str(REF), "ref"], [REF]),
@@ -209,8 +208,8 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_fodder_balance", [], []),
     ("build_histosol", [], [GAMS]),
     ("build_histosol", ["--year", "2017"], [GAMS]),
-    ("build_lownfeed_effects", [], [EXPORTS / "animReq_SK.zip", D17]),
-    ("build_lownfeed_effects", ["--year", "2017"], [EXPORTS / "animReq_SK.zip", D17]),
+    ("build_lownfeed_effects", [], [D17]),
+    ("build_lownfeed_effects", ["--year", "2017"], [D17]),
     ("build_livestock_products", [], [D17]),
     ("build_eu_producer_prices", [], []),
     ("build_digestibility_table", [str(GAMS)], [GAMS / "envind" / "def_digestibility.gms"]),
@@ -225,7 +224,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     # not region-keyed, or member-state / market / CAPRI-coded
     ("build_active_technologies", [str(GAMS / "pol_input/greendeal/refpol_endotech_all_sup.gms")],
      [GAMS / "pol_input/greendeal/refpol_endotech_all_sup.gms"]),
-    ("build_bilateral_market", [], [EXPORTS / "market_base_1717.txt"]),
+    ("build_bilateral_market", [], []),   # CAPRI's exports: the raw set (ExportListing)
     ("build_biofuel_market", ["--year", "2017"], []),              # CAPRI's exports from the raw set (9 December 2026)
     ("build_biofuel_market", ["--year", "2030"], []),
     ("build_cap_greening", [], [D17]),
@@ -248,36 +247,29 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_eu_ms_balance", [], []),
     ("build_eu_ms_balance", ["--year", "2017"], []),
     ("build_feed_bulks", [], []),
-    ("build_feed_bulks", ["--year", "2017"], [EXPORTS / "market_base_1717.txt",                 # the ex-post point (K253)
-                                              REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"]),
+    ("build_feed_bulks", ["--year", "2017"], []),                  # the ex-post point (K253); the raw set
     ("build_feed_bulk_grof", [], [REFERENCE]),
     ("build_feed_bulk_grof", ["--year", "2017"], [REFERENCE]),                                 # the ex-post point (K253)
     ("build_feed_byproducts", [], []),
     ("build_feed_byproducts", ["--year", "2017"], []),                                         # the ex-post point (K253)
-    ("build_world_prices", [], [EXPORTS / "fao_agg_17_datamarket.txt", D17]),
-    ("build_eu_cake_feed", [], [EXPORTS / "fao_agg_17_datamarket.txt"]),
-    ("build_feed_energy", [], [EXPORTS / "data_market_1730defaulta.csv"]),
-    ("build_feed_energy", ["--year", "2017"], [EXPORTS / "data_market_1730defaulta.csv"]),   # the ex-post point (K253)
-    ("build_noneu_feed_nq", [], [EXPORTS / "data_market_1730defaulta.csv", EXPORTS / "elas_2_1730defaulta.csv"]),
-    ("build_noneu_feed_nq", ["--year", "2017"], [EXPORTS / "data_market_1730defaulta.csv",       # the ex-post point (K253)
-                                                 EXPORTS / "elas_2_1730defaulta.csv"]),
+    ("build_world_prices", [], [D17]),
+    ("build_eu_cake_feed", [], []),   # CAPRI's exports: the raw set (ExportListing)
+    ("build_feed_energy", [], []),   # CAPRI's exports: the raw set (ExportListing)
+    ("build_feed_energy", ["--year", "2017"], []),   # the ex-post point (K253)
+    ("build_noneu_feed_nq", [], []),   # CAPRI's exports: the raw set (ExportListing)
+    ("build_noneu_feed_nq", ["--year", "2017"], []),   # the ex-post point (K253)
     ("build_greendeal_targets", ["--gams", str(GAMS)], [GAMS / "pol_input" / "greendeal"]),   # the GDX from the raw set
     ("build_greendeal_batch_targets", [], [GAMS / "pol_input" / "greendeal" / "greendeal_scenarios.gms"]),  # GUI: raw
-    ("build_cap14_entitlements", ["--gams", str(GAMS)], [GAMS / "scen", GAMS / "policy" / "policy_sets.gms", SETS,
-                                                          REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"]),
-    ("build_rd_inputs", ["--gams", str(GAMS)], [SOURCES / "results" / "policy" / "rd_budget.gdx",
-                                                 SOURCES / "dat_local" / "policy", SOURCES / "dat_local" / "baseline", GAMS / "policy",
+    ("build_cap14_entitlements", ["--gams", str(GAMS)], [GAMS / "scen", GAMS / "policy" / "policy_sets.gms"]),   # sim_ini's listings: the raw set (ReferenceDir)
+    # the dat files from the raw set; rd_budget.gdx (results/policy) is not on it yet (asked of the project lead,
+    # 9 December 2026): the task waits for its local copy until then
+    ("build_rd_inputs", ["--gams", str(GAMS)], [SOURCES / "results" / "policy" / "rd_budget.gdx", GAMS / "policy",
                                                  GAMS / "scen" / "Premiums" / "rd"]),
-    ("build_nordic_aid", ["--gams", str(GAMS)], [GAMS / "policy" / "nordicaid.gms", SETS]),
+    ("build_nordic_aid", ["--gams", str(GAMS)], [GAMS / "policy" / "nordicaid.gms"]),   # sim_ini's listings: the raw set (ReferenceDir)
     ("build_norway_premiums", ["--gams", str(GAMS)], [GAMS / "policy" / "norw_pol.gms"]),
     ("build_mtr_inputs", ["--gams", str(GAMS)], [GAMS / "pol_input" / "mtr_until2013.gms", GAMS / "policy" / "calc_mtr_top.gms",
-                                                GAMS / "scen" / "base_scenarios" / "CAP_2014_2020.gms",
-                                                SETS, REFERENCE / "simini" / "simini_21730" / "p_premDataE.csv.gz", REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz",
-                                                REFERENCE / "simini" / "simini_21730" / "p_premModifFact.csv.gz", REFERENCE / "simini" / "simini_21730" / "p_LUUnits.csv.gz",
-                                                REFERENCE / "simini" / "simini_21730" / "_acronyms.csv"]),
-    ("build_premium_policy_inputs", [], [REFERENCE / "simini" / "simini_21730" / "p_EntlWght1.csv.gz",
-                                         REFERENCE / "simini" / "simini_21730" / "ntslvl.csv.gz",
-                                         REFERENCE / "simini" / "simini_21730" / "p_AggregNUTS2.csv.gz"]),
+                                                GAMS / "scen" / "base_scenarios" / "CAP_2014_2020.gms"]),   # sim_ini's listings: the raw set (ReferenceDir)
+    ("build_premium_policy_inputs", [], []),   # sim_ini's listings: the raw set (ReferenceDir)
     ("build_eu_market_blocks", ["--agg", str(GAMS / "aggregation" / "defaultA.agg")], [GAMS / "aggregation" / "defaultA.agg"]),
     ("build_organic_yield_gap", [], [GAMS]),                       # the raw set's dat/pesticides/p_organic_yld_gap
     ("build_yield_price_elasticity", ["--gams", str(GAMS)], [GAMS / "supply" / "yield_elas.gms", GAMS / "global" / "fromimpact" / "sets.gms"]),
@@ -286,18 +278,16 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_capri_supply_elas_market", [], []),   # the raw set's elas_2_1730defaulta (tools/lib/_calibration.py)
     ("build_capri_supply_elas_market", ["--year", "2030"], []),   # the raw set's elas_2_1730defaulta (K255)
     ("build_capri_own_price_elasticities", [], []),                # the raw set's supply_elas_2_1720<MS>defaulta
-    ("build_captrd_trajectory", ["--series", str(REFERENCE / "captrd_results/1770/series.csv.gz")],
-     [REFERENCE / "captrd_results/1770/series.csv.gz"]),
+    ("build_captrd_trajectory", [], []),                           # its kept extract of the raw set's results_1770
     ("build_captrd_dat", [], []),                                  # the raw set's dat/baseline/ageline
     ("build_captrd_estimation_params", [], []),   # from its kept extract (--parquet DIR / --download: the raw)
-    ("build_feed_demand_nonEU", [], [EXPORTS / "elas_2_1730defaulta.csv", EXPORTS / "data_market_1730defaulta.csv"]),
-    ("build_feed_demand_nonEU", ["--year", "2017"], [EXPORTS / "elas_2_1730defaulta.csv",       # the ex-post point (K253)
-                                                     EXPORTS / "data_market_1730defaulta.csv"]),
+    ("build_feed_demand_nonEU", [], []),   # CAPRI's exports: the raw set (ExportListing)
+    ("build_feed_demand_nonEU", ["--year", "2017"], []),   # the ex-post point (K253)
     ("build_fert_dist_priors", [], []),
     ("build_fert_dist_priors", ["--year", "2017"], []),
     ("build_fert_options_jul15", [], []),
-    ("build_gl_demand", [], [EXPORTS / "elas_2_1730defaulta.csv"]),
-    ("build_gl_demand", ["--year", "2017"], [EXPORTS / "elas_2_1730defaulta.csv"]),   # the ex-post point (K253)
+    ("build_gl_demand", [], []),   # CAPRI's exports: the raw set (ExportListing)
+    ("build_gl_demand", ["--year", "2017"], []),   # the ex-post point (K253)
     ("build_irrigation_2017", [], []),
     ("build_straw_balance_2030", [], []),
     ("build_crop_residue_use_2030", [], []),
@@ -318,24 +308,17 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_nuts2024_reporting", [], []),
     ("build_p_balance", [], []),
     ("build_p_balance", ["--year", "2017"], []),
-    ("build_processing_nq", [], [EXPORTS / "elas_2_1730defaulta.csv", EXPORTS / "markmarket_greendeal_1730et_base_1717.txt"]),
-    ("build_processing_nq", ["--year", "2017"], [EXPORTS / "elas_2_1730defaulta.csv"]),   # the ex-post point (K253)
-    ("build_welfare_base", [], [EXPORTS / "elas_2_1730defaulta.csv", EXPORTS / "data_market_1730defaulta.csv",
-                                 EXPORTS / "markmarket_greendeal_1730et_base_1717.txt"]),
-    ("build_welfare_base", ["--year", "2017"], [EXPORTS / "elas_2_1730defaulta.csv", EXPORTS / "data_market_1730defaulta.csv",
-                                                 EXPORTS / "market_base_1717.txt"]),
-    ("build_eu_market_supply_nq", [], [EXPORTS / "elas_2_1730defaulta.csv", EXPORTS / "data_market_1730defaulta.csv",
-                                       EXPORTS / "markmarket_greendeal_1730et_base_1717.txt"]),
-    ("build_eu_market_supply_nq", ["--year", "2017"], [EXPORTS / "elas_2_1730defaulta.csv",      # the ex-post point (K253)
-                                                       EXPORTS / "data_market_1730defaulta.csv", EXPORTS / "market_base_1717.txt"]),
-    ("build_noneu_market_supply_nq", [], [EXPORTS / "elas_2_1730defaulta.csv", EXPORTS / "data_market_1730defaulta.csv",
-                                          EXPORTS / "markmarket_greendeal_1730et_base_1717.txt"]),
-    ("build_noneu_market_supply_nq", ["--year", "2017"], [EXPORTS / "elas_2_1730defaulta.csv",   # the ex-post point (K253)
-                                                          EXPORTS / "data_market_1730defaulta.csv",
-                                                          EXPORTS / "market_base_1717.txt"]),
+    ("build_processing_nq", [], []),   # CAPRI's exports: the raw set (ExportListing)
+    ("build_processing_nq", ["--year", "2017"], []),   # the ex-post point (K253)
+    ("build_welfare_base", [], []),   # CAPRI's exports: the raw set (ExportListing)
+    ("build_welfare_base", ["--year", "2017"], []),
+    ("build_eu_market_supply_nq", [], []),   # CAPRI's exports: the raw set (ExportListing)
+    ("build_eu_market_supply_nq", ["--year", "2017"], []),   # the ex-post point (K253)
+    ("build_noneu_market_supply_nq", [], []),   # CAPRI's exports: the raw set (ExportListing)
+    ("build_noneu_market_supply_nq", ["--year", "2017"], []),   # the ex-post point (K253)
     ("build_processing_seeds", [], []),
     ("build_processing_seeds", ["--year", "2017"], []),   # the ex-post point (K253)
-    ("build_processing_yields", [], [EXPORTS / "markmarket_greendeal_1730et_base_1717.txt"]),
+    ("build_processing_yields", [], []),   # CAPRI's exports: the raw set (ExportListing)
     ("build_processing_yields", ["--year", "2017"], [REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"]),   # K253
     # CAPRI's marketed over gross production at the 2030 calibration point (CAPRI's market calibration, grofNEprod), from sim_ini_21730's DATA
     ("build_market_prod_grof_2030", [], []),                       # the raw set's sim_ini_21730

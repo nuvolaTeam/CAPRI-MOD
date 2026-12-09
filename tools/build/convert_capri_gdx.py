@@ -20,7 +20,9 @@ Records are written in the GDX's order, in batches (a symbol of millions of reco
 
     python tools/build/convert_capri_gdx.py FILE.gdx OUT_DIR [--symbols S1,S2] [--lib-dir DIR]
 Writes OUT_DIR/<symbol>.parquet for each symbol and OUT_DIR/_symbols.csv (symbol, type, dim, records, text,
-latin1_strings).
+latin1_strings); where the file declares acronyms, OUT_DIR/_acronyms.csv (number, name, description: a value written
+as an acronym is stored as number x 1e301 in the symbol's Parquet; since 9 December 2026, the files converted before
+have none: the raw set's results/simini/sim_ini_21730/_acronyms.csv was added from the same GDX that day).
 """
 from __future__ import annotations
 
@@ -143,12 +145,21 @@ def convert(gdx_path: Path, out: Path, lib: str, symbols=None) -> list:
         if n != nrec:
             raise SystemExit(f"{gdx_path.name} {name}: {n} records read of {nrec}")
         listing.append((name, kind, dim, nrec, text, n_l1[0]))
+    acronyms = []
+    for i in range(1, g.gdxAcronymCount(h) + 1):
+        _, a_name, a_text, a_number = g.gdxAcronymGetInfo(h, i)
+        acronyms.append((a_number, a_name, a_text))
     g.gdxClose(h)
     g.gdxFree(h)
     with open(out / "_symbols.csv", "w", newline="") as fh:
         wr = csv.writer(fh, lineterminator="\n")
         wr.writerow(["symbol", "type", "dim", "records", "text", "latin1_strings"])
         wr.writerows(listing)
+    if acronyms:
+        with open(out / "_acronyms.csv", "w", newline="", encoding="utf-8") as fh:
+            wr = csv.writer(fh, lineterminator="\n")
+            wr.writerow(["number", "name", "description"])
+            wr.writerows(sorted(acronyms))
     return listing
 
 

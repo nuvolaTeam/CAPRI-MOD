@@ -277,7 +277,8 @@ class ExportListing(os.PathLike):
 
 class ReferenceDir:
     """The folders capri_sources/reference/simini/simini_21730 and sets/simini_21730 (the listings of sim_ini_21730
-    a builder read until 9 December 2026), rebuilt from the raw set on demand: `ReferenceDir() / "DATA.csv.gz"` is the
+    a builder read until 9 December 2026), rebuilt from the raw set on demand (`/ "_acronyms.csv"`: the raw set's copy of
+    the listing's acronym table): `ReferenceDir() / "DATA.csv.gz"` is the
     path of that listing (reference_listing's text; gzip-compressed for a name ending .gz), written once into the cache
     folder ($CAPRI_RAW_CACHE, default ~/.cache/capri-mod/gdxdump) and named by the source's SHA-256 in the manifest."""
 
@@ -287,6 +288,8 @@ class ReferenceDir:
     def __truediv__(self, name: str) -> Path:
         import gzip
         import json
+        if name == "_acronyms.csv":                 # the file's acronym table (number, name, description), as kept
+            return raw_file(f"{self.source}/_acronyms.csv", self._raw)
         man = json.loads((Path(__file__).resolve().parents[2] / "tools" / "pipeline" / "capri_raw_manifest.json")
                          .read_text())
         sha = man["sources"][f"capri/{self.source}"]["sha256"]

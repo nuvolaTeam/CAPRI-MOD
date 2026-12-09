@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 sys.path.insert(0, str(ROOT / "tools" / "build"))
 sys.path.insert(0, str(ROOT))
-from paths import REFERENCE, SOURCES  # noqa: E402
+from paths import SOURCES  # noqa: E402
 from build_cap14_entitlements import gams_table  # noqa: E402
 from capri_mod.csvio import read_csv, to_csv  # noqa: E402
 
@@ -39,9 +39,11 @@ NORDIC = Path("policy") / "nordicaid.gms"
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--gams", type=Path, default=SOURCES / "gams")
-    ap.add_argument("--sets", type=Path, default=REFERENCE / "sets" / "simini_21730")
+    ap.add_argument("--sets", type=Path, help="a folder of the set listings (default: from the raw set)")
     ap.add_argument("--base-year", default="2017")
     a = ap.parse_args()
+    from raw_set import ReferenceDir      # sim_ini_21730's listings from the raw set (until 9 Dec 2026 capri_sources)
+    a.sets = a.sets or ReferenceDir()
     out = ROOT / "capri_data" / a.base_year / "policy"
     text = (a.gams / NORDIC).read_text(encoding="latin-1")
     src = f"star 3.0 {NORDIC.as_posix()}"
