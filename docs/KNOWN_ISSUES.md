@@ -13,7 +13,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 
 | # | Issue | Status |
 |---|---|---|
-| [K273](#k273) | The cattle members' money values at the 2030 baseline against CAPRI's 2030 data per activity, in 2017 money: the output value TOOU +0.0% to +2.6% and the input value TOIN +0.0% to +5.3% (the same for every member of an animal; the dairy cows' TOIN highest), the premiums PRME exact but three cells (DE110000's heifers -0.47%, FR240000's calves +0.69%, IR010000's heifers -0.05%); the quantities (LEVL, MANN, MANP, MANK, COMI, BEEF) and the young animals' value YANI equal CAPRI's | measured on the switch's six-unit S1b run (9 December 2026); not traced yet: a price level per animal in the outputs' and the feed's valuation, not the members' split |
+| [K273](#k273) | The cattle members' money values at the 2030 baseline against CAPRI's 2030 data per activity, in 2017 money: the output value TOOU +0.0% to +2.6% and the input value TOIN +0.0% to +5.3% (the same for every member of an animal; the dairy cows' TOIN highest), the premiums PRME exact but three cells (DE110000's heifers -0.47%, FR240000's calves +0.69%, IR010000's heifers -0.05%); the quantities (LEVL, MANN, MANP, MANK, COMI, BEEF) and the young animals' value YANI equal CAPRI's | measured on the switch's six-unit S1b run (9 December 2026); traced: the young animals' unit values in the accounts (dairy calves +27% to +73%, young cows -0.03% to +5.7%) and an extra other output of the bulls; the quantities equal CAPRI's; the fix (young animals at CAPRI's UVAG in the accounts) to propose |
 | [K271](#k271) | CAPRI's BULF and HEIF rows are herds in stock, not the sums of their split activities' levels (Spain's ES42 bulls 27.4 against BULL + BULH 138.3; their HERD is the members' sum, their LEVL ~0.77 and ~0.91 x HERD); the model's animals are CAPRI's stall places (K180), while the trajectories' factors were levels (the heifers' a herd-type row plus a level): level and herd growth differ by more than 1% in 50-84% of the regions for every animal whose days change | superseded by the switch to CAPRI's activity levels (9 December 2026, test/levels-s1b to test/levels-s3): the model's animals are CAPRI's activity levels, the members summed; the trajectories' factors CAPRI's level growth per activity; the herd LEVL x DAYS / 365 a report (results items herd, member_herd; capri_mod/supply/herd.py), CAPREG's 2017 HERD to 1e-8; the rows BULF and HEIF enter nowhere. Resolved with the switch's merge after its cloud check; the CAPREG step that makes the rows herd-type not found (no effect on the model) |
 | [K268](#k268) | The purchased feed bulk FENE's 2030 price in the rations of Norway, Turkey and the United Kingdom at CAPRI's reported UVAG, where CAPRI's supply models hold its expected unit value UvagE (= the supply balance's dual): the United Kingdom 364.73 against 144.39 EUR per t, Norway 191.48 against 146.71, Turkey 204.31 against 173.06 (register DEP-14's area); every other bulk and member state the same in both | fixed on fixes-dec8 (8 December 2026): the rations at UvagE (capri_feed_bulk_prices_2030.csv); the full run in the next cloud job |
 | [K267](#k267) | The supply models' young animals at CAPRI's reported 2030 unit value (UVAG, its accounts' EAAG / GROF), where CAPRI's supply models value them at its producer price PPRI (the supply balance's dual; Austria's young cows 1418 against 1206 EUR per head, Portugal's 2204 against 2703): the market's young-animal price changes reached them by x % of the wrong value (Austria x 0.85, Portugal x 1.23); the lambs without a 2030 factor (their base year's value) | fixed on fixes-dec8 (8 December 2026): the supply at PPRI, the accounts at UVAG (capri_young_animal_prices_2030.csv); PT, AT, MT: all 77 own-price pairs within 1% (in CAPRI's form); the six-unit Green Deal pair measured locally, the full-EU run in the next cloud job |
@@ -8457,8 +8457,21 @@ YANI equal, the premiums PRME equal but in DE110000's heifers (-0.47%), FR240000
 heifers (-0.05%); the output value TOOU +0.0% to +2.6% and the input value TOIN +0.0% to +5.3%, the same for every
 member of an animal (AT330000's heifers +2.55% for HEIL, HEIH and HEIR alike; the dairy cows' TOIN the highest). So the
 members' split reproduces CAPRI's per-member quantities, and the gaps are the accounts' valuation, a price level per
-animal (the outputs' unit values, the feed's), not the switch. To trace: the unit values the members' report uses for
-the outputs and the feed against CAPRI's UVAG of the region at 2030.
+animal (the outputs' unit values, the feed's), not the switch.
+
+Traced (9 December 2026, 15:00, the six-unit S3 run's accounts by activity and item, eaa_regional, against CAPRI's
+2030 reference: sum over the members of LEVL x DATA(member, O) x UVAG(O), over 1.2772; scratchpad s3): CAPRI's TOOU
+per activity is its outputs at UVAG (reports/calc_inc_indic.gms l. 30-31): the market products, the manure nutrients
+MANN, MANP, MANK and the young animals produced. The model's BEEF, MILK, COMF and manure items equal CAPRI's to 1e-4
+(AT330000, DE110000, DK000000), and the young animals' quantities (GROF of YCAM, YCAF, YCOW, YBUL, YHEI) too; their
+values do not: the dairy cows' calves YCAM and YCAF +34% (AT330000), +73% (DE110000), +27% (DK000000); the heifers'
+young cows YCOW +5.7%, +3.0%, -0.03%; the calves' YBUL and YHEI from -5.6% to +5.7%; and the bulls carry an output
+OTHER_O (0.15-0.23 M EUR per unit) that CAPRI's bull activities do not have. So the gap is the young animals' unit
+value in the accounts (the young-animal tables' value_eur_head with the regional factor and the price ratio; Austria's
+young cows about 998 EUR per head in 2017 money against CAPRI's UVAG 944.5 and its producer price PPRI 1110, both
+over 1.2772) and the bulls' other output; the inputs' gap (TOIN, YANI being equal: the feed and the rest) is to take
+apart the same way. Next: the accounts' young animals at CAPRI's UVAG, as CAPRI's reports value them, the supply models
+keeping PPRI (K267); to propose before it changes the income results.
 
 <a id="k271"></a>
 ### K271: CAPRI's aggregate rows BULF, HEIF, CACR against their split activities (found 8 December 2026)
