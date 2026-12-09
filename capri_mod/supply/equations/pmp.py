@@ -1,7 +1,8 @@
 r"""CAPRI's supply model's calibration parameters set in supply/pmp.gms (star 3.0): the on-farm share of an output, the
 part of its production the farm does not market or feed (seed, losses), which values a fodder at the solution
-(reports/sol_simy.gms l. 753, coupling/equations/sol_simy.py DATA_UVAG_FODDO). tools/build/build_fodder_onfarm_share.py
-applies it to CAPRI's data of the year (KNOWN_ISSUES K213).
+(reports/sol_simy.gms l. 753, coupling/equations/sol_simy.py DATA_UVAG_FODDO) and leaves the market the rest of an
+output (SUPBAL_, capri_mod/supply/regional_supply/net_revenues.py). tools/build/build_onfarm_share.py applies it to
+CAPRI's data of the year (KNOWN_ISSUES K213, K265).
 """
 from __future__ import annotations
 

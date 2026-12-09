@@ -473,7 +473,19 @@ def solve(ctx, method: str):
     """Solve the built system by method: "newton" (at CAPRI's slope), "continuation" (Newton at the slopes of
     market.trq_slope_steps, then CAPRI's, each from the last; CAPRI's own way in trim_trqs.gms), "ipopt", or "auto"
     (newton, then continuation from the start where it stalls, then IPOPT from the start); (x, ok, message). With
-    market.bounds = "capri" IPOPT takes CAPRI's bounds and widens them as CAPRI (market_bounds.py)."""
+    market.bounds = "capri" IPOPT takes CAPRI's bounds and widens them as CAPRI (market_bounds.py). From a start, with
+    market.prestep "capri", CAPRI's pre-steps first (market_prestep.solve_after_prestep: arm/simu_market.gms l. 43-47,
+    simu_prestep.gms; not after the fixed point, whose equilibrium is the start there)."""
+    st = _settings()
+    if (str(st.get("market.prestep")) == "capri" and not ctx.get("prestepped") and not ctx.get("from_equilibrium")
+            and method in ("newton", "continuation", "ipopt", "auto", "ssn", "trf", "uno")):
+        from capri_mod.market.market_prestep import solve_after_prestep
+        return solve_after_prestep(ctx, method, st, _solve)
+    return _solve(ctx, method)
+
+
+def _solve(ctx, method: str):
+    """solve()'s methods on ctx["x0"] (solve's docstring)."""
     st = _settings()
     tol = float(st.get("market.chain_tol"))
     max_iter = int(st.get("market.chain_max_iter"))

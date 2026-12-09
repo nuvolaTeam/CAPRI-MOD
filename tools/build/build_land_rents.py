@@ -25,7 +25,8 @@ member state's (national) rent (REGISTERED, as elsewhere in the model).
 Writes capri_data/baselines/capri_greendeal_ref/1730/supply/land_rents_2030.csv (or land_rents_2017.csv from CAPRI's 2017 results, res_17<MS> dumps:
 D_AREA 'Y'; 23 October 2026) with region, capri_source, rent_arac, rent_frun, rent_gras (EUR/ha, in the model's 2017
 money: the 2030 rents over CAPRI's inflation to 2030, KNOWN_ISSUES K108), and per CAPRI region
-sources/intermediate/capri_land_rents/land_rents_capri_<year>.csv in CAPRI's money of the year (the recipe's input).
+sources/intermediate/capri_land_rents/land_rents_capri_2017.parquet in CAPRI's money of the year (the recipe's 2017 input;
+the 2030 one until 6 December 2026, when the recipe took CAPRI's 2030 calibration point).
 """
 from __future__ import annotations
 import argparse, csv, importlib.util, re, sys
@@ -41,7 +42,7 @@ from _sources_io import read_source, source_records, write_source  # noqa: E402 
 ROOT = Path(__file__).resolve().parents[2]
 REF = BASELINE_REF
 OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "land_rents_2030.csv"
-SRC_OUT = ROOT / "capri_data" / "sources" / "intermediate" / "capri_land_rents" / "land_rents_capri_2030.parquet"
+SRC_OUT = ROOT / "capri_data" / "sources" / "intermediate" / "capri_land_rents" / "land_rents_capri_2017.parquet"
 TYPES = ("ARAC", "FRUN", "GRAS")
 #: CAPRI's FADN land-rent regression (pol_input/ghg/carbcali_fin_endotech_noc.gms l. 259-261)
 RENT_INTERCEPT, RENT_COEF_TOOU, RENT_COEF_PRME = 0.0, 0.084295555, 0.700023526
@@ -133,12 +134,15 @@ def main() -> None:
     a = ap.parse_args()
     data = rents(read_items(a.year, a.ref))
     out = OUT if a.year == 2030 else ROOT / "capri_data" / "2017" / "supply" / "land_rents_2017.csv"
-    # per CAPRI region as well (read by tools/build/build_pmp_recipe.py, which works on CAPRI's regions)
-    SRC_OUT.parent.mkdir(parents=True, exist_ok=True)
-    src_out = SRC_OUT.with_name(f"land_rents_capri_{a.year}.parquet")
-    write_source(pd.DataFrame([[c, t, float(r_), float(l_)] for c in sorted(data) for t, (r_, l_) in sorted(data[c].items())],
-                              columns=["capri_region", "land_type", "rent_eur_ha", "levl_kha"]), src_out, index=False)
-    print(f"wrote {src_out}")
+    # per CAPRI region as well at 2017 (read by tools/build/build_pmp_recipe.py, which works on CAPRI's regions; at
+    # 2030 the recipe takes the rents of CAPRI's calibration point itself, by rents() above, since 6 December 2026)
+    if a.year == 2017:
+        SRC_OUT.parent.mkdir(parents=True, exist_ok=True)
+        src_out = SRC_OUT.with_name(f"land_rents_capri_{a.year}.parquet")
+        write_source(pd.DataFrame([[c, t, float(r_), float(l_)] for c in sorted(data)
+                                   for t, (r_, l_) in sorted(data[c].items())],
+                                  columns=["capri_region", "land_type", "rent_eur_ha", "levl_kha"]), src_out, index=False)
+        print(f"wrote {src_out}")
     sp = importlib.util.spec_from_file_location("_mr", ROOT / "tools" / "lib" / "_model_regions.py")
     mr = importlib.util.module_from_spec(sp); sp.loader.exec_module(mr)
     regions = mr.model_regions()

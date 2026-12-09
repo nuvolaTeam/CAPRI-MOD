@@ -2899,7 +2899,7 @@ def test_pesticide_target_applies_to_conventional_area_only():
 def test_the_green_deal_yield_changes_at_the_solves_price():
     """The organic yield gap and the pesticide loss change a crop's margin at the solve's price, the price its revenue
     takes (the data's price x (1 + the solve's transmitted price change), SupplyModule._solve_prices), as CAPRI values
-    the yields at the solution's prices (KNOWN_ISSUES K209; until 26 November 2026 at the data's price)."""
+    the yields at the solution's prices (KNOWN_ISSUES K209; until 26 November 2026 at the data's price), on its net put (K265)."""
     import pandas as pd
     from capri_mod.data.loaders import load_all_data
     from capri_mod.supply.supply_module import SupplyModule
@@ -2920,7 +2920,10 @@ def test_the_green_deal_yield_changes_at_the_solves_price():
     mo.apply_pesticide_reduction(0.50)
     dy = float(mo.data.yields[crop]) - y0
     assert dy < 0
-    assert float(mo.net_revenues[crop]) - nr0 == pytest.approx(1.25 * p0 * dy, rel=1e-12)
+    # on CAPRI's net put, the production less its on-farm share (SUPBAL_, p_onFarmShare; KNOWN_ISSUES K265)
+    s = mo._netput_share(crop)
+    assert 0.9 < s < 1.0
+    assert float(mo.net_revenues[crop]) - nr0 == pytest.approx(1.25 * p0 * dy * s, rel=1e-12)
     mo.data.yields[crop] = y0; mo.net_revenues[crop] = nr0; mo.ev.price_shock_now = None
 
 
@@ -5134,8 +5137,9 @@ def test_feed_ration_carries_capri_2030_feed_slopes():
 def test_recipe_pmp_terms_reproduce_capris_own():
     """K61, 22 October 2026: capri-mod's PMP terms by CAPRI's recipe (tools/build/build_pmp_recipe.py, with the land-nest
     adjustment and 14 years of inflation at 2017) against CAPRI's own terms: the 2017 group terms within 1% of CAPRI's
-    CAPREG terms in (nearly) every pair, the activities' first-technology terms within 5% in most pairs at 2017 and,
-    collapsed per activity, at 2030."""
+    CAPREG terms in (nearly) every pair, the activities' first-technology terms within 5% in 99% of the pairs at 2017
+    and, collapsed per activity, in 97% at 2030 (on CAPRI's 2030 calibration point since 6 December 2026: 97.8%; 79%
+    before, on the 2030 reference's results; KB plans/PMP_CHECK_2026-12-06.md)."""
     import sys
     sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "check")]
     import pmp_recipe_check as C
@@ -5151,11 +5155,11 @@ def test_recipe_pmp_terms_reproduce_capris_own():
     rec = rec[(rec.tech1 == rec.tech2) & rec.tech1.isin(["T1", "T"])].drop_duplicates(["region", "activity"]).copy()
     rec["model_region"] = rec.region
     j = cap.merge(rec, on=["model_region", "activity"], suffixes=("_c", "_r"))
-    assert ((j.value_r / j.value_c - 1).abs() < 0.05).mean() > 0.88
+    assert ((j.value_r / j.value_c - 1).abs() < 0.05).mean() > 0.99
     ex = C.collapsed(read_source(src / "intermediate" / "baseline_pmp" / "pmp_quad_techn_2030.parquet"))
     rc = C.collapsed(read_source(src / "intermediate" / "baseline_pmp" / "recipe_2030_quad_techn.parquet"))
     jj = pd.concat({"c": ex, "r": rc}, axis=1).dropna()
-    assert len(jj) > 10000 and ((jj.r / jj.c - 1).abs() < 0.05).mean() > 0.79
+    assert len(jj) > 10000 and ((jj.r / jj.c - 1).abs() < 0.05).mean() > 0.97
 
 
 def test_recipe_land_nest_elasticities_from_the_bordered_hessian():

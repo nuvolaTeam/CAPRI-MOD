@@ -1440,3 +1440,25 @@ COMMENT ON TABLE sup_necr_2030 IS 'CAPRI''s new energy crops (NECR, a fixed crop
 INSERT INTO value_units VALUES
   ('sup_necr_2030', 'levl_kha', 'U_1000ha', 'capri', 'DATA(RU, "NECR", "LEVL", "Y")'),
   ('sup_necr_2030', 'yield', 'U_ValueUnitPerHa', 'builder', 'DATA(RU, "NECR", "OCRO", "Y") / 1000, the unit of the model''s yields of the value-measured crops (yields.csv OCRO)');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/supply/onfarm_share_2030.csv
+CREATE TABLE sup_onfarm_share_2030 (
+    ms VARCHAR NOT NULL,
+    product VARCHAR NOT NULL,
+    onfarm_share DOUBLE NOT NULL CHECK (onfarm_share >= 0),
+    PRIMARY KEY (ms, product)
+);
+COMMENT ON TABLE sup_onfarm_share_2030 IS 'CAPRI''s on-farm share of each output per member state, p_onFarmShare (supply/pmp.gms l. 41-49, supply/def_start_value_and_data.gms l. 27-35): (SEDF + SEDM + LOSF) / GROF of sim_ini_21730''s DATA at "TRD", else at "Y" (CAPRI''s "CUR" at 2030: capmod/inflation_and_trend_interpolation.gms l. 153-154), for CAPRI''s outputs with a production but straw (its region''s rule: straw_balance). Above 1 where seed and losses exceed the production (CAPRI''s NEG_OUTPUT, whose crops its simulation fixes, supply/prep_sim.gms l. 338-349). The supply sells the rest (SUPBAL_ x (1 - p_onFarmShare), LINEAR_ at UVAG; capri_mod/supply/regional_supply/net_revenues.py, KNOWN_ISSUES K265); a fodder crop''s output is valued at UVAG(FODDO) = PSHW x (1 - p_onFarmShare) (reports/sol_simy.gms l. 753; capri_mod/income/income_module.py crop_fodder_output; K213). (tools/build/build_onfarm_share.py)';
+INSERT INTO value_units VALUES
+  ('sup_onfarm_share_2030', 'onfarm_share', 'U_ratio', 'builder', 'share of the production (SEDF + SEDM + LOSF over GROF, both in 1000 t; the builder)');
+
+-- file: capri_data/2017/supply/onfarm_share_2017.csv
+CREATE TABLE sup_onfarm_share_2017 (
+    ms VARCHAR NOT NULL,
+    product VARCHAR NOT NULL,
+    onfarm_share DOUBLE NOT NULL CHECK (onfarm_share >= 0),
+    PRIMARY KEY (ms, product)
+);
+COMMENT ON TABLE sup_onfarm_share_2017 IS 'CAPRI''s on-farm share of each output per member state, p_onFarmShare (supply/pmp.gms l. 41-49, supply/def_start_value_and_data.gms l. 27-35): (SEDF + SEDM + LOSF) / GROF of sim_ini_21730''s DATA at "BAS" (the base year''s PMP calibration, supply/pmp.gms l. 33), for CAPRI''s outputs with a production but straw (its region''s rule: straw_balance). Above 1 where seed and losses exceed the production (CAPRI''s NEG_OUTPUT, whose crops its simulation fixes, supply/prep_sim.gms l. 338-349). The supply sells the rest (SUPBAL_ x (1 - p_onFarmShare), LINEAR_ at UVAG; capri_mod/supply/regional_supply/net_revenues.py, KNOWN_ISSUES K265); a fodder crop''s output is valued at UVAG(FODDO) = PSHW x (1 - p_onFarmShare) (reports/sol_simy.gms l. 753; capri_mod/income/income_module.py crop_fodder_output; K213). (tools/build/build_onfarm_share.py)';
+INSERT INTO value_units VALUES
+  ('sup_onfarm_share_2017', 'onfarm_share', 'U_ratio', 'builder', 'share of the production (SEDF + SEDM + LOSF over GROF, both in 1000 t; the builder)');

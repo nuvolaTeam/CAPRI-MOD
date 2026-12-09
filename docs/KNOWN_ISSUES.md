@@ -9,10 +9,13 @@ The data sourcing registry's log of checks, fixes and decisions (201 entries, mo
 [KNOWN_ISSUES_REGISTRY_LOG.md](dev/KNOWN_ISSUES_REGISTRY_LOG.md), verbatim, with the triage of its open entries against
 the code: they became K92-K96, joined K73, K80, K91, or were closed or historical.
 
-## Open (18)
+## Open (21)
 
 | # | Issue | Status |
 |---|---|---|
+| [K267](#k267) | The supply models' young animals at CAPRI's reported 2030 unit value (UVAG, its accounts' EAAG / GROF), where CAPRI's supply models value them at its producer price PPRI (the supply balance's dual; Austria's young cows 1418 against 1206 EUR per head, Portugal's 2204 against 2703): the market's young-animal price changes reached them by x % of the wrong value (Austria x 0.85, Portugal x 1.23); the lambs without a 2030 factor (their base year's value) | fixed on fixes-dec8 (8 December 2026): the supply at PPRI, the accounts at UVAG (capri_young_animal_prices_2030.csv); PT, AT, MT: all 77 own-price pairs within 1% (in CAPRI's form); the six-unit Green Deal pair measured locally, the full-EU run in the next cloud job |
+| [K266](#k266) | Supply point elasticities outside the agreed 1% of CAPRI's after K265 (Portugal, Austria, Malta): the crops' gaps came from the experiment's form (DEP-65), the young animals' from their value in the supply models (K267) | explained (8 December 2026): with K267 and in CAPRI's form all 77 own-price pairs of PT, AT, MT within 1%; the 35 member states in the next cloud job |
+| [K265](#k265) | The supply models' cereals, pulses and potatoes responded more to their own price than CAPRI's do with the same PMP terms (CAPRI's 2030 p_elasSupp, 35 member states: 71% of 301 arable pairs above +5%; Austria 1.02 at the median, Portugal 1.34, Malta 1.98): the margins valued the whole production where CAPRI's LINEAR_ values SUPBAL_'s net put, production x (1 - p_onFarmShare) | fixed on fixes-dec8 (8 December 2026): Portugal, Austria, Malta 90.9% within 5% (75%), 100% within 25% (92%); the full-EU Green Deal run in the next cloud job |
 | [K253](#k253) | Files of the base year's folder built from CAPRI's 2030 run: 66 of 77 traced hold its numbers (the market's terms at CAPRI's 2030 calibration point, the mitigation options' and the N cascade's terms, NH3 factors, N deposition, histosols), not named with the year | the base year's counterparts built for every file of the classification, 5 December 2026 (fert_side_effects.csv of no year after K261; five files of DEP-8 found and declared): the options, the N cascade, the leaching, the histosols and the market's LUC by year (CAPREG's 2017 data where the input is data, the 2030 calibration's terms where CAPRI's base-year calibration is in no file in hand, choice (b) by analogy; DEP-30's rule for costsaving0; the market LUC with K252's one-year step); earlier the market's terms, the NH3 factors, the N deposition, the input costs |
 | [K13](#k13) | Farm-to-Fork milk price | narrowed (4 December 2026): on CAPRI star 3.0's own Green Deal step within 0.4 points (ckpt13); the gap to JRC121368 is another CAPRI version's |
 | [K79](#k79) | Member-state production that keeps moving between iterations | open (a comparison only): RO000000's soya in the carbon tax, a damped oscillation CAPRI's stop rule ends at iteration 12 (1.6%); its supply elasticity is CAPRI's (7.64 against CAPRI's 8.28, 3 December 2026), so CAPRI's behaviour; waiting for CAPRI's own tax run to compare |
@@ -23,7 +26,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K147](#k147) | The market solve's convergence test does not control a lag: the non-EU land and feed energy blocks read the previous evaluation's raw milk prices, so the balances re-evaluate above market.tol (1.3e-7 on the base market) | open: accepted; measured 5 December 2026: the lag now 1.3e-9 at the base, below market.tol; the market system (market.solver "chain") has none (its hand-off through the fixed point's evaluation 1.25e-7 at the base, not traced) |
 | [K206](#k206) | The ported baseline feed calibration ends at a slightly worse local optimum than CAPRI's in five countries (PT, TUR, BG, ES, CZ); every coefficient within 1% of CAPRI's | open (25 November 2026) |
 | [K219](#k219) | The Green Deal's regional crop mix against CAPRI's own run: 10 of 215 EU regions more than 10% of their crop area away (Finland's fallow and set-aside, the grassland splits in EL, IT, AT; AT340000's land supply), median 2.6%; on ckpt9 (e718437) 8 of 215, median 2.04% (FI180000, FI190000, FI1A0000 below 10%) | open (28 November 2026); Finland's part mostly FIX-5 and FIX-6: at CAPRI's prices with both as coded the five units' idle land within 2% of CAPRI's, both CAPRI's code by default since 1 December 2026 (options-per-member 67d6e65, local); the full-EU check, FI130000's fallow / set-aside split, the grassland splits and AT340000 left; 2 December 2026: four of the ten (AT340000, AT330000, IT310000, EL210000) are units where CAPRI's own Green Deal solution does not hold its winter cover row winterCover_ (by 35.6, 29.1, 15.8 and 14.1 thousand ha at the UAA of the data; the model's holds it, binding in AT340000), so CAPRI's solves there were presumably infeasible: a question for the CAPRI team |
-| [K231](#k231) | The market's fixed point stops at the battery's milk -90% shock: the quotas' inner Newton (_bilateral_inner_trq) raises numpy's LinAlgError (the least-squares fallback's SVD did not converge) | 5 December 2026, the market system along the shock: solved to -15% with plausible dairy prices; -20% a perverse branch of the dairy blocks at the floor (Norway's cheese x17.8); beyond no solution; not a solver failure (the shock cuts every supply-model region's raw milk); the battery's milk shock at -10%/-15% (the project lead, 21:16); CAPRI's market pre-steps (simu_prestep.gms) not ported |
+| [K231](#k231) | The market's fixed point stops at the battery's milk -90% shock: the quotas' inner Newton (_bilateral_inner_trq) raises numpy's LinAlgError (the least-squares fallback's SVD did not converge) | 5 December 2026, the market system along the shock: solved to -15% with plausible dairy prices; -20% a perverse branch of the dairy blocks at the floor (Norway's cheese x17.8) on the size continuation's path; not a solver failure (the shock cuts every supply-model region's raw milk); the battery's milk shock at -10%/-15% (the project lead, 21:16); CAPRI's market pre-steps ported (market.prestep, 6 December): from the base the system solves to -40% on one smooth branch (the -20% perverse point a second solution, the size continuation's); -50% and beyond unsolved |
 | [K233](#k233) | The fertiliser options' 2030 baseline shares in CAPRI's form against CAPRI's own reference: PT30's inhibitor on mineral N stays at 0 (CAPRI's at its bound, 0.588), NL41's inhibitor on manure at 0 (0.107), ES13's moves to 0.027 (0); timing on manure above CAPRI's in BG02, ES12, RO01 | open (30 November 2026) |
 | [K235](#k235) | The tillage options (and DEP-8's ini-run options) calibrated with the model's own marginal value at the initial share: CAPRI's ini-run numbers (costsaving0) to be ported | open: the tillage options in CAPRI's form by default (30 November 2026); the ammonia options in CAPRI's form with the model's own marginal; the buffer strips and landscape features in CAPRI's form (2 December 2026); the winter cover in CAPRI's form as supply.catc_option_cal "capri" (5 December 2026; CAPRI's IniShare max(SAPM, EFA) and ini-run costsaving0; "model" the default until the project lead decides); left: CAPRI's numbers for the ammonia options, RedFert |
 | [K236](#k236) | The legume share and the urea substitution at the 2030 baseline in CAPRI's form: the legume share at 0 in PT300000 (CAPRI's ini run 1); the urea substitution not comparable with CAPRI's ini run (its costs set to 1e-10 there, ammo_tech.gms l. 2825-2832) | open (30 November 2026) |
@@ -32,10 +35,13 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K247](#k247) | CAPRI's milk feeds FMIL have a gross energy of 0.0007-4.31 Mcal per kg DM by member state: under %MLK_DISAGG% YES three of their products (WMIO, WHEP, CASE, the parts of whole milk powder) have no composition and no default product (DEF_PRD), so they count with GE 0 | fix available, CAPRI's form the default (environment.milk_products_ge, register FIX-19): the three products with a default product give FMIL 3.99-5.53 and the calves' enteric CH4 +1-2% (median, up to +27%) on CAPRI's 2030 rations; the default for the project lead to decide (2 December 2026) |
 | [K248](#k248) | The manure pool market left out CAPRI's calibration wedges v_mPoolPriceCal (e_mPoolBenefits' fixed term), so the links' cost against the pools' prices was not shifted (IT to FR 1,262 instead of 414 EUR per t of N, BL, DE, NL to FR not 0) and the calibration's flows could not shrink: in the Green Deal France's net manure imports +9.3 kt N against CAPRI's +62.7, Italy's net exports +55.6 against +73.8, France's herds 1.7-3.8 points above CAPRI's, Italy's below | fixed in the code (2 December 2026, outer_loop.manure_pool_calibration "capri"; CAPRI's calibration ported, its wedges equal CAPRI's dumps' within 7.4e-7 EUR per t); the effect needs a full-EU Green Deal run |
 
-## Resolved (238)
+## Resolved (239)
 
 | # | Issue | Status |
 |---|---|---|
+| [K264](#k264) | The market supply Hessian's price experiments let the yields respond to the shocked price (and the area to the yield's extra revenue); CAPRI's hold the yields and add p_yieldElas x netput to the diagonal: Austria's point elasticities of the cereals, oilseeds and potatoes 8-37% above CAPRI's 2030 ones | ported 6 December 2026 (local, market.hessian_yields "capri"): Austria 24 of 28 within 5% (17 before); the six-unit Green Deal pair unchanged (within 9e-4, 21 iterations both); the full EU before dev |
+| [K263](#k263) | The PMP recipe's 2030 calibration point was CAPRI's 2030 reference results, not its calibration of the supply models (fodder and young animals' prices not the calibration's); fallow took one technology everywhere | fixed for the data, the young animals, fallow, the arable rent and the energy crops (6 December 2026): 97.8% of CAPRI's 2030 terms within 5% (89.1%), 2040 98.2%, 2050 98.6%, 2017 99.7%; grassland open |
+| [K262](#k262) | The PMP recipe (supply.pmp_source "recipe") rebuilt without CAPRI's PELA estimates on 4 December 2026: the builder read none from a missing dump without a word; 872 member-state terms took CAPRI's assumed elasticities | fixed (6 December 2026): PELA read from the raw set (the project lead's upload of dat/estnlp/results.gdx), the recipe's tables back to their values before 4 December (within 5e-15); no model input had changed (the model-form files take the regional units' terms) |
 | [K260](#k260) | DEP-51's T1 - T2 switch (supply.greendeal_plap_mix_capri_step) added CAPRI's step's 0.8 x PLAP cost to the mix columns as if CAPRI's calibration had no T1 - T2 plant-protection cost, but CAPRI's calibration (5_aggregates) applies the pesticide aggregates at 1.25 and 0.75 times the mean (techf.gms l. 92-93; its pmppar_21730 p_pestPar), a T1 - T2 cost of 0.5 x Plantp_cost its technology terms absorbed: the model's shift towards T2 25-35% above CAPRI's in the EU since ckpt10 (soft wheat dS -0.223 against -0.167), the N-surplus dual 0.92 of CAPRI's (0.996 at ckpt9) | fixed (local, 5 December 2026): the switch less that cost (plantp_cost_t1_t2_eur_ha of plant_protection_capri_step_2030.csv) |
 | [K261](#k261) | The options on applied manure (the inhibitor, fertiliser timing) weighted by CAPRI's 2030 animals where CAPRI's ghgMiti.gms l. 557-565 weights by the base year's: N2OAPP and NOXAPP up to 0.034 off CAPRI's othImpact | fixed (local, 5 December 2026): the base year's weights, CAPRI's othImpact to 1e-15 in all 234 regions |
 | [K259](#k259) | The entitlement row (sumEntl_/overShotEntl_) was left out of the model's calibration, its multiplier at the base 0 in every region, where CAPRI's calibration model holds it and its PMP constants carry the multiplier its solve took at the kink (eligible area = limit): its reference reports the cut in 13 regions and part of it in 2 (LV, DK, ES42, ES43, FR21, FR22, FR72, PL11, PL31, PL41, BG01, EL12, HU32, RO05, SE02); in the Green Deal (overshoot, multiplier = cut) the model's crops there lost the cut at the margin, CAPRI's nothing | fixed (local, 5 December 2026): supply.entitlement_cal_dual "capri" keeps the row in the calibration at CAPRI's multiplier (cap14_entitlement_dual_2030.csv, its reference's D_sumEntl); "zero" the former |
@@ -1367,7 +1373,8 @@ CAPRI's stop rule, recorded every iteration since r135, flags rows that move by 
   whether CAPRI's soya swings there too.
   3 December 2026 (the project lead, 18:29: "fix ... K79"): Romania's soya is as elastic in the model as in CAPRI.
   tools/check/pmp_supply_elas_check.py --ms RO at the 2030 baseline (each price +-5%, all other prices fixed, no market
-  feedback; scratchpad k79/elas_ro.out) against CAPRI's own experiment (supply_elas_2_1720ROdefaulta, its 2020
+  feedback; scratchpad k79/elas_ro.out; the check replaced on 6 December 2026 by supply_point_elas_check.py, CAPRI's
+  procedure) against CAPRI's own experiment (supply_elas_2_1720ROdefaulta, its 2020
   calibration, a guide to magnitudes): soya 7.64 (CAPRI 8.28), sunflower 6.32 (5.06), grain maize 3.26 (2.05),
   rapeseed 3.11 (2.51). So the swing of RO050000's soya with a small change of the soya signal is the supply response
   CAPRI's own PMP terms give (capri2030), under CAPRI's iteration scheme and stop rule; CAPRI's remedy for such
@@ -6133,6 +6140,47 @@ ended after 50 minutes (the run's limit).
   at the floor recorded as a property of the ported blocks under exogenous raw milk; CAPRI's market pre-steps
   (arm/simu_prestep.gms: the market solved per product group with the other prices fixed before the full solve, not
   ported; found 5 December 2026) as the missing piece for hard shocks, to port if a credible shock needs it.
+- **CAPRI's market pre-steps ported (the project lead, 21:16: "3 port"; 5-6 December 2026, night):**
+  capri_mod/market/market_prestep.py, before every market system solve from a start (market.solver "chain" / "ipopt",
+  the solver battery; not after the fixed point, whose equilibrium is the start there): CAPRI's groups (XXGRP_XX,
+  capri_data/codes/capri/), its order of single products, intermediate and top groups, XLAND and XFEDE
+  (simu_prestep.gms l. 73-125, 455-554, statement by statement), each group's sub-model solved by the chain's Newton
+  with every other unknown held (CAPRI's .FX with HOLDFIXED), the fat and protein prices held as
+  set_prestep_bounds.gms l. 26-29. market.prestep "capri" (default; "off" the form before), market.prestep_max 15
+  (%maxPreSteps%). Departure: CAPRI's "needs another round" is a CONOPT time (7.5 s at its reference speed); here more
+  than market.prestep_steps (3) Newton steps, or no convergence for CAPRI's infeasible case (70). The default market
+  solver (the fixed point) is not affected.
+- **What the pre-steps change (scratchpad prestep/cmp.py; each shock in one step from the base's solution, Newton,
+  then the continuation in the quotas' slope where Newton stalls; times with the system's build, 30 s):**
+
+  | shock | off | with the pre-steps | the two solutions |
+  |---|---|---|---|
+  | wheat +5% | ok, 84 s (Newton stalls, continuation) | ok, 59 s (Newton 3 steps) | within 5.8e-11 |
+  | milk x0.90 | ok, 113 s (Newton stalls, continuation) | ok, 79 s (Newton 3) | within 2.7e-11 |
+  | milk x0.85 | ok, 58 s (Newton 14) | ok, 87 s (Newton 3) | within 6.9e-11 |
+  | milk x0.80 | fails (residual 0.36) | ok, 73 s (Newton 3) | - |
+  | milk x0.75 | ok, 63 s (Newton 16) | ok, 80 s (Newton 3) | within 6.2e-12 |
+  | milk x0.70 | ok, 48 s (Newton 15) | ok, 75 s (Newton 5) | within 1.0e-11 |
+  | milk x0.60 | ok, 90 s (Newton stalls, continuation) | fails (residual 0.38) | - |
+  | milk x0.50 to x0.10 | fail (residuals 4.4 to 17) | fail (0.5 to 16) | - |
+
+  Where both solve, the same solution. The pre-steps solve x0.80, which no form solved from the base before, and fail
+  x0.60, which the continuation solves without them: they change the start, and a start can be better or worse for
+  the full Newton (CAPRI's own pre-steps are a heuristic, "a kind of mimicking the search behaviour of an NLP solver").
+  Groups left unconverged in the pre-steps (kept at their last iterate, flagged 70 and solved again, as CAPRI keeps an
+  infeasible pre-solve's levels): WHEA and XCERE at wheat +5% (the quotas' slope, where the full Newton stalls too),
+  BUTT and FRMI at the larger milk cuts.
+- **K231's branch corrected:** the solutions from the base form one smooth branch, Norway's dairy prices (x base) for
+  cheese 1.53 (x0.90), 1.93 (x0.85), 2.42 (x0.80), 3.04 (x0.75), 3.79 (x0.70), 5.84 (x0.60), butter 1.41 to 3.97.
+  The perverse point at x0.80 (cheese x17.8, butter x0.156) is a second solution of the system, reached by the size
+  continuation from x0.85; "beyond -20% no solution" was that path's, not the system's: the system solves to -40% at
+  least (x0.60). At x0.50 and below no form converges (not shown: a solution or none). The -90% shock stays out of
+  the battery (the project lead's -10% and -15%).
+- **Beyond CAPRI: the retry without the pre-steps (market.prestep_retry, S613; the project lead's "ok", 5 December
+  2026 23:12):** where the solve after the pre-steps fails, the same method again from the start without them
+  (market_prestep.solve_after_prestep); only after CAPRI's way failed, so no solution it finds is replaced. Checked
+  (scratchpad prestep/cmp4.out, the continuation): milk x0.60 now solves on the retry (the same solution as without
+  the pre-steps: Norway's cheese x5.84); x0.80 solves after the pre-steps, no retry. x0.50 still fails both ways.
 
 <a id="k230"></a>
 ### K230: CAPRI's per-loop fixings of its supply regions' small production cells are not in the model (found 30 November 2026)
@@ -8347,6 +8395,289 @@ d_p), a push towards T2 of D_cal too much per unit of the mix column.
   test_greendeal_plap_mix_capri_step_adds_capris_t1_t2_cost (DE21 soft wheat: D_cal = 0.5 x Plantp_cost; the term
   with and without it). The DEP-51 row of the register corrected.
 - **Status:** fixed (local, 5 December 2026); the EU effect (technology shift, the dual ratio) in the next cloud run.
+- **Measured on the full EU (ckpt17, job q at 60e9b656, reported 6 December 2026):** the technology shift dS (T1's share
+  less T2's, the model's 2 z / X against CAPRI's from its premium per ha; KB plans/validation/mix_ds_cmp.py, 2102
+  region-crop cells) at CAPRI's: median -0.130 against -0.130, mean gap -0.017 (ckpt15r -0.062); soft wheat -0.168
+  against -0.167 (ckpt15r -0.223), barley -0.245 against -0.242 (-0.304), grain maize -0.195 / -0.199, durum -0.452 /
+  -0.413 (-0.504). K196's dual ratio (nsur_dual_ratio2.py, 214 units) 10% / 50% / 90%: 0.907 / 0.962 / 0.992 (ckpt15r
+  0.834 / 0.922 / 0.974). The Green Deal against CAPRI's step (compare_capri_gd.py): the EU activities' mean gap 0.59
+  -> 0.46 points, the EU area gap 1.93% -> 1.40%; 36 outer iterations (ckpt16 32).
+
+<a id="k267"></a>
+### K267: the supply models' young animals at CAPRI's accounts' unit value, not its producer price (found 8 December 2026)
+
+- **Found** taking K266's young-animal gaps apart. CAPRI's supply models value a young animal at DATA(MS, "UVAG",
+  OMYANI, "Y") (LINEAR_, supply/supply_model.gms l. 4640-4643), which the simulation year starts from the trend's
+  expected unit value (capmod/inflation_and_trend_interpolation.gms l. 54, 65: UVAGE) and moves with the market's
+  producer price, additively (arm/set_prices.gms l. 49-51: + v_prodPrice - PPri), the producer price a relative
+  margin on the market price (arm/market_model.gms PPri_, l. 3046-3058). In CAPRI's 2030 Green Deal reference that
+  value is PPRI, equal to the supply balance's dual PSHW and to UvagE for every young animal and member state (PSHW
+  within 1.2e-5; UvagE within 0.33%, the lambs). Its reported UVAG is another item, the accounts' unit value (EAAG /
+  GROF): Austria's young cows PPRI 1418.04, UVAG 1206.31 EUR per head; Portugal's 2204.47 and 2702.69; Slovakia's
+  3147.5 and 5959.8.
+- **The model** took CAPRI's reported UVAG (capri_price_ratios_2030.csv, the factor to 2030 of the young-animal values,
+  capri_mod/projection/prices.py apply_capri_prices) for the supply models too, and the lambs had no factor (YLAM was
+  not in that file, so the base year's value at 2030). A market price change of x % moved the supply models' young
+  animals by x % of UVAG instead of PPRI: Austria's young cows x 0.85, Portugal's x 1.23, the lambs by the base year's
+  value. The response per euro was CAPRI's (the members' PMP terms, K266: the elasticities at CAPRI's unit values equal
+  to 1e-4).
+- **Fix (8 December 2026, fixes-dec8):** tools/build/build_young_animal_prices_2030.py writes
+  trajectories/capri_young_animal_prices_2030.csv from the raw set's reference dataOut (kept extract
+  sources/raw/capri/results/res_2_1730greendeal_refdefaulta/young_animal_prices.parquet): per member state and young
+  animal the base year's UVAG, the 2030 UVAG and PPRI, ratio_ppri = PPRI / UVAG BAS / deflator (the supply models'
+  factor, young_animal_value_factor) and ratio_uvag (the accounts': the young animals sold and bought in TOOU and TOIN,
+  CAPRI's accounts at UVAG; equal to capri_price_ratios' real_ratio, checked by the builder). YOUNG_PRODUCTS gains the
+  lambs. Tests: capri_mod/tests/test_young_animal_prices.py; supply_point_elas_check.py compares the experiment's unit
+  value with the model's (PPRI).
+- **Not changed:** Turkey's young-animal values per head in the model's tables differ from the reference's base year
+  UVAG (piglets 25.4 against 40.6, young cows 1314 against 1770): the factor is taken on the reference's, so Turkey's
+  supply models hold PPRI x their table's value / the reference's (open, outside the EU; the tables' source to be
+  traced).
+- **Measured (8 December 2026):** Portugal, Austria and Malta in CAPRI's form (supply_point_elas_check.py --feed-bulks
+  capri): all 77 own-price pairs within 1% of CAPRI's p_elasSupp (84.4% before), the 21 young animals' to 1e-3 (Austria's
+  young cows 1.007, CAPRI 1.007; Portugal's 1.212, 1.212; the lambs 0.074, 0.130, 0.035 as CAPRI's); cross-price same
+  sign 100%, correlation 1.00 (KB plans/supply_elas/k267/). The six-unit Green Deal pair (PT18, AT33, DE11, FR24, IR01,
+  DK00; 077856b9 against K265's run): both converged in 21 loops, no relaxed regional NLP; the activity levels at the
+  base identical, the base MGVA within 0.05% (the lambs in the accounts at CAPRI's 2030 UVAG); compare_runs.py's
+  indicators within 0.05 point; the cattle's scenario changes within 1.4 points (AT33 suckler cows +12.1% against
+  +13.6%, PT18 calves -13.1% against -12.1%, bulls -13.9% against -14.7%); the EU young-animal price ratios lambs 1.731
+  against 1.694, young bulls 1.132 against 1.123, young cows 1.132 against 1.127, female calves 1.830 against 1.836
+  (KB plans/supply_elas/k265/gd_pair/cmp_k267.out). The full EU in the next cloud job.
+- **Status:** fixed on fixes-dec8; the full-EU Green Deal run in the next cloud job.
+
+<a id="k266"></a>
+### K266: supply point elasticities outside the agreed tolerance after K265 (found 8 December 2026)
+
+The tolerance (the project lead, 8 December 2026, "ok" to: "1% for the pairs where the model and CAPRI use the same
+terms, with each remaining gap explained in KNOWN_ISSUES"): |model / CAPRI - 1| < 1% on CAPRI's 2030 p_elasSupp
+(tools/check/supply_point_elas_check.py, TOL; the 5% and 25% shares it prints are reporting bands chosen on 6
+December 2026, not a tolerance). After K265's fix (fixes-dec8 11dacc1), Portugal, Austria and Malta: 61 of 77 own-price
+pairs within 1% (79.2%); outside it:
+
+| member state | product | CAPRI | model | ratio |
+|---|---|---|---|---|
+| AT | YCOW | 1.007 | 0.856 | 0.851 |
+| AT | MAIZ | 1.286 | 1.216 | 0.945 |
+| MT | YCOW | 0.922 | 0.879 | 0.954 |
+| AT | YBUL | 1.485 | 1.427 | 0.961 |
+| MT | BARL | 0.863 | 0.830 | 0.961 |
+| MT | YLAM | 0.035 | 0.034 | 0.966 |
+| PT | MAIZ | 7.605 | 7.397 | 0.973 |
+| AT | YHEI | 1.394 | 1.372 | 0.984 |
+| AT | BARL | 2.817 | 2.787 | 0.990 |
+| MT | YBUL | 1.565 | 1.596 | 1.020 |
+| AT | YLAM | 0.074 | 0.077 | 1.049 |
+| PT | YLAM | 0.130 | 0.136 | 1.050 |
+| MT | YHEI | 1.478 | 1.578 | 1.068 |
+| PT | YHEI | 1.461 | 1.624 | 1.112 |
+| PT | YBUL | 1.645 | 1.963 | 1.193 |
+| PT | YCOW | 1.212 | 1.486 | 1.226 |
+
+- **Known before K265:** Austria's maize was 4% below CAPRI's (1.231 against 1.286) and its young cows 15% below with
+  the yields held (K264); the young animals' elasticity is CAPRI's (net supply + 2 use) / 2 form (hessian.p_netPutElas).
+- **The crops (8 December 2026): the experiment's form.** Lower Austria's maize experiment taken apart (scratchpad
+  k265 decomp.py): the animals fell with the maize price (poultry, hens, pigs), as the measurement moved the supply
+  models' feed bulk prices with the product (CAPRI's set_prices.gms average), where CAPRI's experiment changes the
+  product's price alone (calibrate_supply.gms l. 193-198) and measures each bulk in an experiment of its own (l.
+  474-478). Measured in CAPRI's form (market.hessian_feed_bulks "capri", supply_point_elas_check.py --feed-bulks capri;
+  the default stays the model's form, registered DEP-65): every crop of PT, AT, MT within 1% of CAPRI's (maize AT 1.286
+  / 1.286, PT 7.60 / 7.61; barley AT 2.817 / 2.817, MT 0.86 / 0.86); 65 of 77 own-price pairs within 1% (84.4%),
+  cross-price same sign 100% (KB plans/supply_elas/k265/capri_form_PT_AT_MT_a0c7615.out).
+- **The young animals** (12 pairs, model / CAPRI): YCOW AT 0.856 / 1.007, MT 0.879 / 0.922, PT 1.486 / 1.212; YBUL AT
+  1.427 / 1.485, MT 1.596 / 1.565, PT 1.963 / 1.645; YHEI AT 1.372 / 1.394, MT 1.578 / 1.478, PT 1.624 / 1.461; YLAM
+  within 5% on values of 0.03-0.14. Both signs by member state; the base balances equal CAPRI's (Austria's young cows
+  -18.92 thousand head net, 187.12 used).
+- **The young cattle (8 December 2026, 17:40): CAPRI's experiment at other unit values** (read on: the cause is the
+  model's, K267). Taken apart on Austria (scratchpad
+  k266 decomp_yani.py, show_yani.py: the model's herds, cattle split columns and young-animal balances per region; the
+  model's elasticities reproduced to the third digit): the model's young cattle respond as CAPRI's PMP terms imply at
+  CAPRI's 2030 unit values (yani_pmp_only.py: the members' terms of pmp_capri_2030_cattle_members.csv, no constraint, dx
+  = dm / q: AT YCOW 0.858, YHEI 1.374, YBUL 1.429; PT 1.504, 1.626, 1.966; the model 0.856, 1.372, 1.427; 1.486, 1.624,
+  1.963). CAPRI's own experiment held other unit values: its p_hessNqSupp divides the net put's change by DATA(MS,"UVAG",
+  j,"Y") (calibrate_supply.gms l. 443-452) and its p_elasSupp by the mean of supply and use (reporting.gms l. 97-100),
+  so the two parameters of the same experiment give the DATA unit value it held (p_inflationFactor 1.2772 from the
+  beef, calves' and other columns, as the model's 2030 deflator). AT YCOW 1418.0 EUR per head against the 2030 UVAG of
+  CAPRI's calibration run (dataOut) 1206.3 (x 1.1755), YHEI x 1.0159, YBUL x 1.0403; PT x 0.8157, 0.8995, 0.8380; MT
+  x 1.0480, 0.9365, 0.9808; the calves, piglets: x 1.0000. The model's elasticity at the experiment's unit value (the
+  model's x the ratio; the supply models' response is linear in the price change) equals CAPRI's in all 9 young-cattle
+  pairs to 1e-4 (and the cross-price pairs in those columns, e.g. YHEI's row at the YCOW price AT -0.449 x 1.1755 =
+  -0.528, CAPRI -0.528). The model's calibration point holds CAPRI's 2030 UVAG, the values CAPRI's Green Deal reference
+  run reports (res_2_1730greendeal_ref: AT YCOW 1206.31) and its supply models start from (arm/set_prices.gms l. 49-51:
+  UVAG moves with the market's young-animal price from there); where CAPRI's calibration took its 1418.0 from is not
+  traced. supply_point_elas_check.py prints both unit values and the model's elasticity at the experiment's one
+  (capri_yani_price_points; test_yani_price_point.py); with it 74 of 77 own-price pairs of PT, AT, MT within 1%.
+- **The cause (8 December 2026, 18:20): the model's young-animal value, K267.** The experiment's unit value is CAPRI's
+  expected unit value UvagE, the value its supply models hold: in the 2030 Green Deal reference PPRI = PSHW (SUPBAL_'s
+  dual) = UvagE, 1418.04 for Austria's young cows, while the reported UVAG (1206.31) is the accounts' (EAAG / GROF). So
+  the model's supply models valued the young animals at the wrong item of CAPRI's, and the market's young-animal price
+  changes reached them by x % of it (CAPRI: x % of PPRI, arm/set_prices.gms l. 49-51). Corrected by K267; the "not
+  traced" above is answered (inflation_and_trend_interpolation.gms l. 54, 65).
+- **The lambs** (YLAM, 3 pairs): the model's lambs carried no 2030 factor (YLAM was not in the price ratios), so their
+  base year's value at 2030 (Austria 9.01 EUR per head against CAPRI's 8.58 in 2017 money); at the model's own value
+  the lambs' elasticity is CAPRI's (AT 0.0771 x 8.587 / 9.010 = 0.0735, CAPRI 0.0735). (A first reading here, the
+  model's sheep above CAPRI's PMP terms, took the fattening sheep's term per CAPRI head as g / x without the level
+  ratio, build_animal_pmp_capri_2030.py g = h X / (r f): withdrawn.) Fixed by K267.
+- **Status:** explained: the crops by DEP-65 (a measurement choice), the young animals fixed by K267; in CAPRI's form all
+  77 own-price pairs of PT, AT, MT within 1% (K267); the 35 member states at 1% in the next cloud job (Part C).
+
+<a id="k265"></a>
+### K265: the arable crops respond more to their own price than CAPRI's supply models (found 6 December 2026)
+
+Found by the independence plan's supply point elasticities (K264's measurement in CAPRI's form; KB
+plans/SUPPLY_POINT_ELASTICITIES_PLAN_2026-12-06.md, plans/supply_elas/). The model's point elasticities of its 2030
+baseline (CAPRI's own PMP terms, supply.pmp_source "capri") against CAPRI's 2030 p_elasSupp (the raw set's 35
+supply_elas_2_1730<CC>defaulta files): 959 own-price pairs, 69.0% within 5%, 93.8% within 25%; cross-price same sign
+98.4%. The fruit, vegetables, wine, meats, eggs and most young animals at CAPRI's; the arable crops above it: 71% of
+301 pairs above +5%, 1% below -5% (median ratios: oats 1.16, other cereals 1.17, pulses 1.12, barley 1.11, potatoes
+1.11, rye 1.10, maize 1.06, soya 1.06, rapeseed and sunflower 1.01). The cereals', pulses' and potatoes' median ratio
+by member state: AT 1.02, IR 1.03, BL 1.06, DE 1.07, FR 1.07 ... IT 1.20, EL 1.23, PT 1.34, CY 1.42, MT 1.98; the
+oilseeds at 1.00-1.02 but SI (1.35) and LT (1.13).
+
+- **Ruled out first:** the yields (held in the experiments, K264); the feed bulks' prices (Portugal with the bulks
+  held: unchanged); the calibration point; the price transmission (K169); the model's data for Alentejo's crops
+  (yields, levels, prices equal CAPRI's 2030 reference); the PMP terms (the model's NLP reproduces the response CAPRI's
+  own terms imply with the land fixed, barley 5.58 against 5.78 analytically, CAPRI reporting 3.80).
+- **Cause (8 December 2026):** CAPRI's SUPBAL_ sells an output's production less the seed and losses its farms keep
+  "in constant proportion", production x (1 - p_onFarmShare) (supply/supply_model.gms l. 4606-4609), p_onFarmShare =
+  (SEDF + SEDM + LOSF) / GROF of the member state at "CUR" (supply/pmp.gms l. 41-49, def_start_value_and_data.gms l.
+  27-35); LINEAR_ values that net put at UVAG (l. 4642). The model's margins valued yield x price, so a price change
+  moved a crop's margin by 1 / (1 - p_onFarmShare) times CAPRI's. On the 35 member states' pairs: log(model / CAPRI)
+  against log 1 / (1 - s), correlation 0.991; the model's elasticities x (1 - s): within 5% of CAPRI's 23.9% -> 95.8% of
+  285 crop pairs with a share, within 25% 86.3% -> 100% (Portugal's barley, s 0.325: 5.60 x 0.675 = 3.78, CAPRI 3.80;
+  Malta's, s 0.546: 1.87 x 0.454 = 0.85, CAPRI 0.86).
+- **Fix (fixes-dec8 11dacc1):** CAPRI's p_onFarmShare of every output per member state at the run's year
+  (tools/build/build_onfarm_share.py; supply/onfarm_share_<year>.csv), on every output value in the objective
+  (RegionalSupplyModel._netput_share and _onfarm_value: the crops' revenue, the yields' price response, the pesticide
+  loss, the organic yield gap, the technology mix, the animals' market products, the dairy and cattle splits, the
+  genetics' milk; equations/supply_model/markets.py SUPBAL_netPutShare); CAPRI's NEG_OUTPUT (a share above 1: the crop
+  fixed, prep_sim.gms l. 338-349; only Slovenia's sunflower at the base year); the market supply Hessian's yield term on
+  the net put (calibrate_supply.gms l. 446-455's v_netPutQuant). The income keeps CAPRI's TOOU, the whole production
+  (DATA_MGVA's TOOU_ONFARM; the accounts' items and the pesticide module's output change at their whole value). The
+  market's quantities were the net put already (CAPRI's PROD / GROF at the calibration point, bridge._marketed_supply).
+- **Measured after the fix** (tools/check/supply_point_elas_check.py --ms PT,AT,MT; KB plans/supply_elas/k265/): 77
+  own-price pairs, within 5% of CAPRI's 90.9% (75.0% before), within 25% 100% (92.1%), median ratio 1.00; barley PT
+  3.76 (3.80), AT 2.79 (2.82), MT 0.83 (0.86); cross-price same sign 99.6%. Left: maize 3-5% below CAPRI's (PT 7.40 /
+  7.61, AT 1.22 / 1.29) and the young cattle in Portugal (YCOW 1.49 / 1.21, YBUL 1.96 / 1.65): not this issue.
+- **What it changes:** the regional supply models' response to every price change of a crop with seed and losses
+  (cereals, pulses, potatoes; milk and sheep and goat milk through their losses); the market supply Hessian.
+- **The six-unit Green Deal pair** (PT18, AT33, DE11, FR24, IR01, DK00; the fix 11dacc1 against f4278a7, 8 December
+  2026): both converged in 21 loops without a relaxed regional NLP; the baselines' activity levels and MGVA identical
+  (the calibration; the income adds the on-farm use back as CAPRI's TOOU); compare_runs.py's indicators within 0.1 point;
+  the prices' scenario changes within 0.02 point; the crops' scenario changes within 1.8 points, the largest in
+  Portugal (other cereals +178.3% against +176.5%, potatoes -45.3% against -44.0%, barley +3.3% against +4.1%). The
+  Green Deal moves these crops mostly through its policies' shocks, the prices within +-1.3% (KB
+  plans/supply_elas/k265/gd_pair/).
+- **Status:** fixed on fixes-dec8; the full-EU run (next cloud job) to report its effect before dev. The pairs still
+  outside the agreed 1% tolerance: K266.
+
+<a id="k264"></a>
+### K264: the market supply Hessian's price experiments let the yields respond (found 6 December 2026)
+
+Found by the independence plan's supply point elasticities (KB plans/SUPPLY_POINT_ELASTICITIES_PLAN_2026-12-06.md).
+CAPRI's price experiments on its calibrated supply models change the products' prices alone (supply/calibrate_supply.gms
+l. 193-198, p_uvagScens); its endogenous yields (supply/endog_yields.gms) act between a simulation's iterations, not in
+the experiments; it adds the yields' response to the Hessian's diagonal as p_yieldElas x v_netPutQuant / UVAG (l.
+446-455), and its point elasticities p_elasSupp are without it. The model's measurement (coupling/hessian.py,
+_market_supply_hessian) re-solves the regional models at the shocked price, and each regional solve applies the yield
+response to its price (supply/policy.py apply_yield_price_response, regional_supply/solve.py): the experiments took the
+yields' response and the area's response to the yields' extra revenue.
+
+- **Effect (Austria, the 2030 baseline, CAPRI's own PMP terms; tools/check/supply_point_elas_check.py against CAPRI's
+  2030 p_elasSupp, the raw set's supply_elas_2_1730ATdefaulta):** own-price point elasticities within 5% of CAPRI's in
+  17 of 28 products; the cereals, oilseeds and potatoes 8-37% above CAPRI's (barley 3.65 against 2.82, maize 1.73
+  against 1.29, potatoes 2.67 against 1.95); the cross-price elasticities within 10% in 93 of 204 pairs (46%). The
+  Hessian's diagonal for these crops 7-17% above CAPRI's form (soft wheat 2,007 against 1,776 kt per unit of the price
+  ratio; other cereals 7%, oats 17%; rye 1% below), the largest cross terms among them 14-16% larger in size; the
+  other rows unchanged.
+- **Fix (6 December 2026, local):** market.hessian_yields "capri" (settings S614, the default): the yields held in the
+  measurement's base re-solve and experiments (RegionalSupplyModel.hess_fixed_yields), CAPRI's yield term added to the
+  diagonal (hessian.p_hessNqSupp_yieldElas: p_yieldElas x the share of the row's price change x the crop's own
+  production; durum in wheat's row with half), the point elasticities stored beside the cached Hessian without it
+  (hessian.p_netPutElas, <key>.elas.parquet, res.market_supply_elas). "endogenous" keeps the measurement of before. Austria:
+  24 of 28 within 5%, all within 25%; the cross-price elasticities within 10% in 149 of 204 pairs (73%). The
+  experiment with the yields patched away (scratchpad elas/fixed_yields.py) and the setting give the same
+  elasticities.
+- **Left (Austria):** pulses +12% (no yield elasticity in CAPRI's either), potatoes +10%, soya +6%; the young cows'
+  net balance -15% (0.86 against 1.01), young bulls -4%; the maize price's cross effects on the meats (beef x maize
+  -0.063 against -0.004): the model's experiments move the feed bulks' prices with the products' (the bulk price as
+  CAPRI's Laspeyres index of the market prices, DEP-14), CAPRI's hold them (its bulks have their own columns, l.
+  474-478). The 35 member states on the cloud.
+- **What it changes in a run:** the market's anticipation of the crops' supply response (6-14% lower on the
+  diagonal for Austria's crops, 11% at the median). CAPRI's market supply functions are recalibrated to the supply models in each iteration
+  (simu_calibration_to_supply.gms), so the Hessian acts on the path; whether the converged point moves beyond the stop
+  rule's tolerance is for the Green Deal run to show, before dev.
+- **The six-unit Green Deal pair (6 December 2026, 817ae12, scratchpad k264gate: CY, MT, EE, SI, DK, SK01; the
+  same commit with market.hessian_yields "endogenous" and "capri"):** 21 iterations both (811 s, 819 s); every result
+  within 9e-4 relative among values above 1e-2 (the largest Cyprus's manure trade 141.34 against 141.22 and its
+  MTRADE; production, activities and prices within 3e-5). Six small units weigh little in the EU market, so the
+  full EU's path is still to see (the next cloud job before a dev merge).
+- **Status:** ported (local, 6 December 2026); no change on six units; the full EU in the next cloud job.
+
+<a id="k263"></a>
+### K263: the PMP recipe on CAPRI's 2030 reference results, not on its calibration point (found 6 December 2026)
+
+Found in the PMP check (KB plans/PMP_CHECK_2026-12-06.md). tools/build/build_pmp_recipe.py computed the 2030 terms
+on CAPRI's 2030 Green Deal reference results (the only 2030 point in hand until then). CAPRI computes them on its
+baseline calibration of the supply models (supply/calibrate_supply.gms, prep_cal.gms: DATA(..., "Y")), whose unit
+values differ from the reference's simulated ones: the fodder (Italy: grass 14.8 against 5.8 EUR/t) and the young
+animals, which CAPRI's calibration takes from the market model's calibrated point (p_uvagStore of
+baseline/data_uvag17<SIM>defaulta, set by capreg/price_yani.gms in the market's calibration; capmod/
+inflation_and_trend_interpolation.gms l. 40-54). Fallow took the premium-eligible technology T1 alone everywhere, where
+CAPRI splits it as the other activities outside the regions where premiums pay it (policy/calc_mtr.gms l. 765-793:
+Norway, Turkey and the Western Balkans in CAPRI's 2030 and 2040 terms).
+
+- **Effect:** supply.pmp_source "recipe" only (the default reads CAPRI's terms). The recipe's 2030 terms within 5% of
+  CAPRI's in 89.1% of 11,918 region x activity pairs.
+- **Status:** fixed for the calibration point, the young animals and fallow (6 December 2026, CAPRI's 2030 calibration
+  runs as they come with the star-3.0 distribution, uploaded by the project lead, now on the raw set):
+  build_pmp_recipe.calibration_point reads the calibration runs
+  (res_2_1730cap_after_2014_cal<CC>defaulta), the cells they do not report (the land types' levels) from the reference,
+  the young animals' unit values from p_uvagStore, the rents by build_land_rents.rents on that point; fallow's
+  technologies by its premiums at the point. The recipe's terms within 5% of CAPRI's: 2030 96.2%, 2017 99.7% (and with
+  the check's script on CAPRI's 2040 and 2050 points 96.5% and 97.0%). The model-form files rebuilt
+  (pmp_recipe_2017/2030.csv, the animal files, the recipe columns of the cattle and dairy intensity). The 2030 table of
+  CAPRI-region rents (land_rents_capri_2030.parquet), read by nothing since, removed.
+- **Then (6 December 2026, 00:40-01:30):** the arable rent CAPRI's PMP terms see, DATA(r, "ARAB", "d_area", "Y"):
+  the ARAC and FRUN rents weighted by their levels (supply/cal_land_nests.gms l. 238-243, Trustee land), left at 99% by
+  the land supply calibration's 1% experiment (l. 977: data(r, "arab", "d_area", "y") = 0.99 x its "cal" value; only
+  the market land types are restored, l. 1011; cal_land_nests runs inside prep_cal.gms, l. 32, before the PMP terms,
+  l. 185). It enters the crops' fallback margin and the missing group diagonals: set-aside (VSET 92% -> 98% within 5%)
+  and the crops of the Netherlands are exact with it, the group diagonals 97.7% -> 99.5%. Energy crops (NECR) take
+  FRUN's rent (cropC_to_landAgg, sets.gms l. 2951-2958): 5% -> 100%. Grass's linear term carries the greening dual of
+  permanent grassland, |d_area(ARAB) - d_area(GRAS)| (prep_cal.gms l. 116-131): the median of GRAE's ratio 1.09 ->
+  1.00. Both rules at the simulation year only (CAPMOD's calibration; at 2017 the recipe meets CAPREG's terms without
+  them: 99.7%, 97.6% with them). Within 5%: 2030 97.8%, 2040 98.2%, 2050 98.6% (the check's script), 2017 99.7%.
+  CAPRI's own code note: the arable rent left at 99% by an experiment that is not undone looks unintended in CAPRI;
+  the recipe follows it, as the terms it checks against carry it.
+- **Open:** grassland (2030: GRAE 34%, GRAI 71% within 5%): the median right, the spread by country (the greening
+  dual fits Belgium and France, not Ireland or Slovakia). CAPRI's own linear terms and revenues at the PMP step
+  (p_linObjeCont, p_revenues, p_dualGreening of prep_cal.gms) are in no file in hand.
+
+<a id="k262"></a>
+### K262: the PMP recipe rebuilt without CAPRI's PELA estimates (found 6 December 2026)
+
+Found in the PMP check of the independence plan (KB plans/PMP_CHECK_2026-12-06.md). tools/build/build_pmp_recipe.py
+takes the fallback slope's elasticity from CAPRI's estimates PELA(r, a, a, 2004) (dat/estnlp/results.gdx; p_pelaEst of
+define_pmp_terms.gms) where an activity has no estimated slope, read from a gdxdump under capri_sources (pmp2030/
+estnlp_results_PELA.txt). The dump was a link into a scratch folder since cleaned; pela_2004() returned nothing where
+the file was missing, and the rebuild of K256 (4 December 2026, 97dbe31) wrote recipe_2017/2030_quad_techn with CAPRI's
+assumed elasticities in place of the estimates: 872 terms of the 2030 table changed, all on member-state rows, up to
+x5.4 (IR000000 RAPE, BG000000 OFAR, DE000000 SUNF, IR000000 POTA).
+
+- **Effect:** the source tables recipe_2017/2030_quad_techn only. The model's inputs did not change: rebuilt from
+  either table, pmp_recipe_2017/2030.csv, their animal files and the intensity splits are the same (the transfer tools
+  take the regional units' terms, the changed ones were member-state rows); the default "capri" reads CAPRI's terms.
+- **Status:** fixed (6 December 2026). The project lead uploaded CAPRI's dat/estnlp/results.gdx; converted
+  (tools/build/convert_capri_gdx.py) and published on the raw set (capri/dat/estnlp/results: VA, VB, VD, PELA,
+  PELAGRP; its VD equals the repository's estnlp_vd within 4e-12, its PELA at 2005 the 2017 elasticity file within
+  1e-13). build_pmp_recipe.pela_2004 reads PELA there and stops where it finds none. Rebuilt, the recipe's tables equal
+  those of before 4 December within 5e-15 (2017 and 2030), so the change of 4 December was the lost PELA alone.
+  The pipeline's trace does not list the raw-set file (read through the Hugging Face cache, outside the repository).
+- **The check's other results (the same KB note):** the recipe reproduces CAPREG's base-year terms (99.5% of 12,200
+  pairs within 5%); on CAPRI's own calibration points (its supply calibration runs on the raw set, 2030's uploaded by
+  the project lead on 6 December) 93.2% at 2030, 93.8% at 2040, 94.9% at 2050; at 2030 89.1% on the 2030 reference's
+  results (its fodder prices are not the calibration's). Left: young-animal raising, grassland, fallow outside the EU (CAPRI's two technologies there), energy
+  crops, set-aside.
 
 <a id="k261"></a>
 ### K261: the options on applied manure weighted by CAPRI's 2030 animals where CAPRI weights by the base year's (found and fixed 5 December 2026)

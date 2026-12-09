@@ -46,38 +46,48 @@ import numpy as np
 
 from capri_mod.settings import current as _settings   # the numerical settings
 
-from capri_mod.supply.regional_nlp.solver_options import (  # noqa: E402,F401  the parts (moved as they were)
+# the parts (moved as they were)
+from capri_mod.supply.regional_nlp.solver_options import (  # noqa: F401
     _SOLVERS, _SENS, _BLOCKS, CACHE_STATS, _KKT, _feed_hash, _DERIVS,
     problem_fingerprint, linear_solver_options, _cache_max)
-from capri_mod.supply.regional_nlp.feed_terms import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.supply.regional_nlp.feed_terms import (  # noqa: F401
     _cascade_loss, _AtP, ca_eval, _feed_scale, foc_fb_mode, calibrate_feed_terms)
-from capri_mod.supply.regional_nlp.problem import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.supply.regional_nlp.problem import (
     ProblemBlock)
-from capri_mod.supply.regional_nlp.fertilisation import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.supply.regional_nlp.fertilisation import (
     NLPFertilisationBlock)
-from capri_mod.supply.regional_nlp.abatement import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.supply.regional_nlp.abatement import (
     NLPAbatementBlock)
-from capri_mod.supply.regional_nlp.calibration import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.supply.regional_nlp.calibration import (
     CalibrationBlock)
-from capri_mod.supply.regional_nlp.response import (  # noqa: E402,F401  the parts (moved as they were)
+from capri_mod.supply.regional_nlp.response import (
     ResponseBlock)
-from capri_mod.supply.regional_nlp.pesticides import (  # noqa: E402,F401  CAPRI's pesticide module
+# CAPRI's pesticide module
+from capri_mod.supply.regional_nlp.pesticides import (
     NLPPesticideBlock)
-from capri_mod.supply.regional_nlp.buffer_strips import (  # noqa: E402,F401  CAPRI's buffer strips (DEP-8)
+# CAPRI's buffer strips (DEP-8)
+from capri_mod.supply.regional_nlp.buffer_strips import (
     NLPBufferStripsBlock)
-from capri_mod.supply.regional_nlp.landscape import (  # noqa: E402,F401  CAPRI's landscape features (DEP-8)
+# CAPRI's landscape features (DEP-8)
+from capri_mod.supply.regional_nlp.landscape import (
     NLPLandscapeBlock)
-from capri_mod.supply.regional_nlp.co2seq import (  # noqa: E402,F401  CAPRI's GWPCO2SEQ_ under a GLUC price
+# CAPRI's GWPCO2SEQ_ under a GLUC price
+from capri_mod.supply.regional_nlp.co2seq import (
     NLPCo2seqBlock)
-from capri_mod.supply.regional_nlp.luc import (  # noqa: E402,F401  CAPRI's land-use change under a GLUC price
+# CAPRI's land-use change under a GLUC price
+from capri_mod.supply.regional_nlp.luc import (
     NLPLucBlock)
-from capri_mod.supply.regional_nlp.supplement_members import (  # noqa: E402,F401  the supplements per member (DEP-53)
+# the supplements per member (DEP-53)
+from capri_mod.supply.regional_nlp.supplement_members import (
     NLPSupplementMembersBlock)
-from capri_mod.supply.regional_nlp.amm_members import (  # noqa: E402,F401  the ammonia options per member (DEP-9)
+# the ammonia options per member (DEP-9)
+from capri_mod.supply.regional_nlp.amm_members import (
     NLPAmmMembersBlock)
-from capri_mod.supply.regional_nlp.aux_vars import (  # noqa: E402,F401  the auxiliary variables (sparse Hessian)
+# the auxiliary variables (sparse Hessian)
+from capri_mod.supply.regional_nlp.aux_vars import (
     NLPAuxBlock)
-from capri_mod.supply.regional_nlp.member_columns import (  # noqa: E402,F401  CAPRI's cattle activities as columns
+# CAPRI's cattle activities as columns
+from capri_mod.supply.regional_nlp.member_columns import (
     NLPMemberColumnsBlock)
 
 

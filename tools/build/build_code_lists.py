@@ -430,6 +430,12 @@ def main():
               "MitiTechTill", "OILS", "permanentCrops"):
         write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.sets, s).items()))
     write(OUT / "capri" / "Map_prd.csv", ("default_row", "row"), pairs("Map_prd"))
+    # the market's pre-solve groups (arm/arm_sets.gms l. 515-563, 679-680: every single product, a seed with its oil and
+    # cake, the intermediate and top groups, land and feed energy) and the oils (OIL = OIL_DEF, l. 488), for CAPRI's
+    # pre-steps (arm/simu_prestep.gms; capri_mod/market/market_prestep.py; since 5 December 2026)
+    for s in ("XXGRP", "OIL", "xxOmYani"):
+        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.sets, s).items()))
+    write(OUT / "capri" / "XXGRP_XX.csv", ("grp", "xx"), pairs("XXGRP_XX"))
     write(OUT / "capri" / "IYAniToProd.csv", ("ioyani", "row"), pairs("IYAniToProd"))
     write(OUT / "capri" / "Feed_FeedAggr.csv", ("feed", "feedaggr"), pairs("Feed_FeedAggr"))
     write(OUT / "capri" / "MAACT_TO_REQM.csv", ("maact", "reqm"), pairs("MAACT_TO_REQM"))

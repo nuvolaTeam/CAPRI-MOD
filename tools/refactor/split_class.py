@@ -167,7 +167,8 @@ def main() -> None:
         if i in drop:
             continue
         if i == cls.lineno:
-            out += [f"from {pkg} import (  # noqa: E402  (the blocks)", f"    {names},", ")", "", "",
+            # the comment above the statement, a flake8 switch (noqa) on its line only where flake8 reports
+            out += ["# the blocks", f"from {pkg} import (", f"    {names},", ")", "", "",
                     f"class {cname_main}({names}):"]
             continue
         out.append(ln)

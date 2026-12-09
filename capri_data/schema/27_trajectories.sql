@@ -186,6 +186,27 @@ INSERT INTO value_units VALUES
   ('traj_capri_price_ratios_2030', 'deflator', NULL, 'open', 'capri_price_ratios_2030.deflator: unit to be established'),
   ('traj_capri_price_ratios_2030', 'real_ratio', NULL, 'open', 'capri_price_ratios_2030.real_ratio: unit to be established');
 
+-- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_young_animal_prices_2030.csv
+CREATE TABLE traj_capri_young_animal_prices_2030 (
+    ms VARCHAR NOT NULL,
+    product VARCHAR NOT NULL,
+    uvag_bas DOUBLE NOT NULL CHECK (uvag_bas > 0),
+    uvag_2030 DOUBLE NOT NULL CHECK (uvag_2030 > 0),
+    ppri_2030 DOUBLE NOT NULL CHECK (ppri_2030 > 0),
+    deflator DOUBLE NOT NULL CHECK (deflator > 0),
+    ratio_uvag DOUBLE NOT NULL CHECK (ratio_uvag > 0),
+    ratio_ppri DOUBLE NOT NULL CHECK (ratio_ppri > 0),
+    PRIMARY KEY (ms, product)
+);
+COMMENT ON TABLE traj_capri_young_animal_prices_2030 IS 'CAPRI''s 2030 young-animal prices per member state (KNOWN_ISSUES K267; tools/build/build_young_animal_prices_2030.py), from its 2030 Green Deal reference (res_2_1730greendeal_refdefaulta dataOut, national rows): the base year''s unit value UVAG at "BAS" (the model''s young-animal value per head), the reported 2030 UVAG (the accounts'' unit value) and the 2030 producer price PPRI (the market''s producer price, equal to the supply balance''s dual PSHW: the value CAPRI''s supply models hold, LINEAR_ at DATA(MS, "UVAG", OMYANI, "Y") moved by PPri, arm/set_prices.gms l. 49-51). ratio_ppri = PPRI 2030 / UVAG BAS / deflator, the supply models'' factor to 2030; ratio_uvag = UVAG 2030 / UVAG BAS / deflator, the income accounts'' (equal to capri_price_ratios_2030.csv''s real_ratio); deflator the member state''s of capri_price_ratios_2030.csv (capri_mod/projection/prices.py apply_capri_prices). ms: the two letters of capri_price_ratios_2030.csv (TU Turkey''s).';
+INSERT INTO value_units VALUES
+  ('traj_capri_young_animal_prices_2030', 'uvag_bas', 'U_EuPerHd', 'capri', 'DATA(MS, "UVAG", young animal, "BAS"): EUR per head, the base year''s money'),
+  ('traj_capri_young_animal_prices_2030', 'uvag_2030', 'U_EuPerHd', 'capri', 'DATA(MS, "UVAG", young animal, 2030): EUR per head, 2030 money'),
+  ('traj_capri_young_animal_prices_2030', 'ppri_2030', 'U_EuPerHd', 'capri', 'DATA(MS, "PPRI", young animal, 2030): EUR per head, 2030 money'),
+  ('traj_capri_young_animal_prices_2030', 'deflator', 'U_ratio', 'builder', 'capri_price_ratios_2030.csv''s deflator: CAPRI''s input price index 2030 / 2017'),
+  ('traj_capri_young_animal_prices_2030', 'ratio_uvag', 'U_ratio', 'builder', 'UVAG 2030 / UVAG BAS / deflator'),
+  ('traj_capri_young_animal_prices_2030', 'ratio_ppri', 'U_ratio', 'builder', 'PPRI 2030 / UVAG BAS / deflator');
+
 -- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_ref_fodder_2030.csv
 CREATE TABLE traj_capri_ref_fodder_2030 (
     region VARCHAR NOT NULL,

@@ -1780,24 +1780,6 @@
    },
    "catalogue_note": "Fodder per head per animal of each fodder balance; converted from JSON on 31 October 2026 (capri_mod/data/nested_tables.py), the same values. (not re-checked)"
   },
-  "capri_data/2017/feed/fodder_onfarm_share_2017.csv": {
-   "description": "CAPRI's on-farm share of the fodder crops' outputs per member state, p_onFarmShare (supply/pmp.gms l. 41-49): (SEDF + SEDM + LOSF) / GROF of sim_ini_21730's DATA at \"BAS\" (the base year); it values a fodder crop's output at UVAG(FODDO) = PSHW x (1 - p_onFarmShare) (reports/sol_simy.gms l. 753; capri_mod/income/income_module.py crop_fodder_output; KNOWN_ISSUES K213). (tools/build/build_fodder_onfarm_share.py)",
-   "kind": "coefficients",
-   "vintage": "2017",
-   "domain": "feed",
-   "status": "live",
-   "rows": 132,
-   "columns": 3,
-   "units": "U_ratio",
-   "read_by_model": [
-    "capri_mod/income/income_module.py"
-   ],
-   "origin": {
-    "nature": "capri",
-    "builder": "build_fodder_onfarm_share (not in the trace yet)"
-   },
-   "catalogue_note": "tools/build/build_fodder_onfarm_share.py: CAPRI's p_onFarmShare at its base year (sim_ini_21730's DATA at \"BAS\"); KNOWN_ISSUES K213 (not re-checked)"
-  },
   "capri_data/2017/feed/livestock_feed_coef.csv": {
    "description": "CAPRI's purchased feed per model head by bulk: FCER (cereals), FPRO (protein), FENE (energy), LEVL x item over the model's heads / 1000 (tools/build/build_livestock_output_coef.py)",
    "kind": "coefficients",
@@ -4327,6 +4309,24 @@
    ],
    "catalogue_note": "Mineral nitrogen applied per hectare by region and crop. NITF is not an application rate; it equals NRET, a requirement. (not re-checked)"
   },
+  "capri_data/2017/supply/onfarm_share_2017.csv": {
+   "description": "CAPRI's on-farm share of each output per member state, p_onFarmShare (supply/pmp.gms l. 41-49, supply/def_start_value_and_data.gms l. 27-35): (SEDF + SEDM + LOSF) / GROF of sim_ini_21730's DATA at \"BAS\" (the base year's PMP calibration, supply/pmp.gms l. 33), for CAPRI's outputs with a production but straw (its region's rule: straw_balance). Above 1 where seed and losses exceed the production (CAPRI's NEG_OUTPUT, whose crops its simulation fixes, supply/prep_sim.gms l. 338-349). The supply sells the rest (SUPBAL_ x (1 - p_onFarmShare), LINEAR_ at UVAG; capri_mod/supply/regional_supply/net_revenues.py, KNOWN_ISSUES K265); a fodder crop's output is valued at UVAG(FODDO) = PSHW x (1 - p_onFarmShare) (reports/sol_simy.gms l. 753; capri_mod/income/income_module.py crop_fodder_output; K213). (tools/build/build_onfarm_share.py)",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "supply",
+   "status": "live",
+   "rows": 1671,
+   "columns": 3,
+   "units": "U_ratio",
+   "read_by_model": [
+    "capri_mod/income/income_module.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_onfarm_share (not in the trace yet)"
+   },
+   "catalogue_note": "tools/build/build_onfarm_share.py: CAPRI's p_onFarmShare of every output at its base year (sim_ini_21730's DATA at \"BAS\"); KNOWN_ISSUES K213, K265 (not re-checked)"
+  },
   "capri_data/2017/supply/pesticide_max_damage_2017.csv": {
    "description": "CAPREG's maximum yield damage without the pesticide aggregate, p_pestPar(region, crop, aggregate, technology, \"maxDamage\") of capreg/pmppar_17<CC>.gdx (loaded by capmod/create_sim_ini_gdx.gms l. 400-410; CAPREG builds it from JKI's priors, inputs/pest_cor.gms, not ported), the nonzero cells",
    "kind": "coefficients",
@@ -5645,25 +5645,6 @@
     "builder": "build_feed_bulks:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/feed/fodder_onfarm_share_2030.csv": {
-   "description": "CAPRI's on-farm share of the fodder crops' outputs per member state, p_onFarmShare (supply/pmp.gms l. 41-49): (SEDF + SEDM + LOSF) / GROF of sim_ini_21730's DATA at \"Y\" (CAPRI's \"CUR\" at 2030); it values a fodder crop's output at UVAG(FODDO) = PSHW x (1 - p_onFarmShare) (reports/sol_simy.gms l. 753; capri_mod/income/income_module.py crop_fodder_output; KNOWN_ISSUES K213). (tools/build/build_fodder_onfarm_share.py)",
-   "kind": "coefficients",
-   "vintage": "2030 reference",
-   "domain": "feed",
-   "status": "live",
-   "vintage_exception": "CAPRI's simulation start sim_ini_21730: the member states' seed and losses of the fodder crops' outputs over their production at 2030 (p_onFarmShare at \"CUR\")",
-   "rows": 119,
-   "columns": 3,
-   "units": "U_ratio",
-   "read_by_model": [
-    "capri_mod/income/income_module.py"
-   ],
-   "origin": {
-    "nature": "capri",
-    "builder": "build_fodder_onfarm_share (not in the trace yet)"
-   },
-   "catalogue_note": "tools/build/build_fodder_onfarm_share.py: KNOWN_ISSUES K213 (not re-checked)"
-  },
   "capri_data/baselines/capri_greendeal_ref/1730/feed/fodder_value_2030.csv": {
    "description": "CAPRI's 2030 unit value of the fed non-tradable fodders (UVAG, the dual of SUPBAL_ per t fed) as the fodder balance's base dual, in 2017 money (KNOWN_ISSUES K161; tools/build/build_fodder_value_2030.py)",
    "kind": "reference",
@@ -6750,6 +6731,25 @@
     "builder": "build_necr_2030 (not in the trace yet)"
    }
   },
+  "capri_data/baselines/capri_greendeal_ref/1730/supply/onfarm_share_2030.csv": {
+   "description": "CAPRI's on-farm share of each output per member state, p_onFarmShare (supply/pmp.gms l. 41-49, supply/def_start_value_and_data.gms l. 27-35): (SEDF + SEDM + LOSF) / GROF of sim_ini_21730's DATA at \"TRD\", else at \"Y\" (CAPRI's \"CUR\" at 2030: capmod/inflation_and_trend_interpolation.gms l. 153-154), for CAPRI's outputs with a production but straw (its region's rule: straw_balance). Above 1 where seed and losses exceed the production (CAPRI's NEG_OUTPUT, whose crops its simulation fixes, supply/prep_sim.gms l. 338-349). The supply sells the rest (SUPBAL_ x (1 - p_onFarmShare), LINEAR_ at UVAG; capri_mod/supply/regional_supply/net_revenues.py, KNOWN_ISSUES K265); a fodder crop's output is valued at UVAG(FODDO) = PSHW x (1 - p_onFarmShare) (reports/sol_simy.gms l. 753; capri_mod/income/income_module.py crop_fodder_output; K213). (tools/build/build_onfarm_share.py)",
+   "kind": "coefficients",
+   "vintage": "2030 reference",
+   "domain": "supply",
+   "status": "live",
+   "vintage_exception": "CAPRI's simulation start sim_ini_21730: the member states' seed and losses of each output over its production at 2030 (p_onFarmShare at \"CUR\", from the trend)",
+   "rows": 1622,
+   "columns": 3,
+   "units": "U_ratio",
+   "read_by_model": [
+    "capri_mod/income/income_module.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_onfarm_share (not in the trace yet)"
+   },
+   "catalogue_note": "tools/build/build_onfarm_share.py: KNOWN_ISSUES K213, K265 (not re-checked)"
+  },
   "capri_data/baselines/capri_greendeal_ref/1730/supply/pesticide_margins_2030.csv": {
    "description": "CAPRI's pesticide calibration at 2030 (supply/cal_pesti.gms, ported in capri_mod/supply/equations/cal_pesti.py), per regional unit, crop and technology: the yield's value without damage, p_pestPar(..., \"yild\", A, \"NoDamageYld\"), and the marginal fertiliser cost of the avoided yield loss per nutrient and in total, p_pestPar(..., NITF | PHOF | POTF | FERC, A, \"margCostYld\"); negative_margin 1 where CAPRI's p_negMargWoPesti is set (the price-damage ratio is not defined there)",
    "kind": "calibrated",
@@ -7128,6 +7128,22 @@
     "nature": "capri",
     "builder": "build_ration_trajectory_2030"
    }
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_young_animal_prices_2030.csv": {
+   "description": "CAPRI's 2030 young-animal prices per member state (KNOWN_ISSUES K267; tools/build/build_young_animal_prices_2030.py), from its 2030 Green Deal reference (res_2_1730greendeal_refdefaulta dataOut, national rows): the base year's unit value UVAG at \"BAS\" (the model's young-animal value per head), the reported 2030 UVAG (the accounts' unit value) and the 2030 producer price PPRI (the market's producer price, equal to the supply balance's dual PSHW: the value CAPRI's supply models hold, LINEAR_ at DATA(MS, \"UVAG\", OMYANI, \"Y\") moved by PPri, arm/set_prices.gms l. 49-51). ratio_ppri = PPRI 2030 / UVAG BAS / deflator, the supply models' factor to 2030; ratio_uvag = UVAG 2030 / UVAG BAS / deflator, the income accounts' (equal to capri_price_ratios_2030.csv's real_ratio); deflator the member state's of capri_price_ratios_2030.csv (capri_mod/projection/prices.py apply_capri_prices). ms: the two letters of capri_price_ratios_2030.csv (TU Turkey's).",
+   "kind": "reference",
+   "vintage": "2030 reference",
+   "domain": "trajectories",
+   "status": "live",
+   "vintage_exception": "CAPRI's 2030 Green Deal reference: the young animals' base year unit value, 2030 unit value and 2030 producer price per member state",
+   "rows": 245,
+   "columns": 8,
+   "units": "U_EuPerHd, U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_young_animal_prices_2030 (not in the trace yet)"
+   },
+   "catalogue_note": "tools/build/build_young_animal_prices_2030.py: KNOWN_ISSUES K267 (not re-checked)"
   },
   "capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_fodder_2030.csv": {
    "description": "The fodder fed per ha of the fodder crops, 2030 over 2017, the 2030 side from the ported feed chain's start (the start's feed use of the fodder bulks, adjust.gms l. 72-73; capri_mod/feed/chain.py on CAPREG's base year and CAPRI's trends), the 2017 side CAPREG's (tools/build/build_ration_trajectory_2030.py --source chain)",
@@ -8146,6 +8162,16 @@
     "builder": "build_code_lists (not in the trace yet)"
    }
   },
+  "capri_data/codes/capri/OIL.csv": {
+   "description": "CAPRI OIL: the oils derived from oilseeds (arm/arm_sets.gms l. 488, OIL_DEF), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 3,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
   "capri_data/codes/capri/OILS.csv": {
    "description": "CAPRI OILS: the oilseed activities (sets.gms; envind/cropresidues.gms l. 73), as CAPRI's run built it, in CAPRI's set order",
    "kind": "structure",
@@ -8801,6 +8827,26 @@
     "builder": "build_code_lists (not in the trace yet)"
    }
   },
+  "capri_data/codes/capri/XXGRP.csv": {
+   "description": "CAPRI XXGRP: the market model's pre-solve groups (arm/arm_sets.gms l. 515-530; arm/simu_prestep.gms), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 11,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/XXGRP_XX.csv": {
+   "description": "CAPRI XXGRP_XX: the products of each pre-solve group, every single product its own, a seed with its oil and cake (arm/arm_sets.gms l. 533-563, 679-680), as CAPRI's run built it",
+   "kind": "structure",
+   "rows": 205,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
   "capri_data/codes/capri/ani_Liq.csv": {
    "description": "CAPRI ani_Liq: MITERRA's animal types with liquid manure (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
    "kind": "structure",
@@ -9168,6 +9214,16 @@
    "description": "CAPRI soil_item: the soil carbon items area, climSh, SOC (envind/lulucf_carbon_decl.gms), as CAPRI's run built it, in CAPRI's set order",
    "kind": "structure",
    "rows": 3,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists (not in the trace yet)"
+   }
+  },
+  "capri_data/codes/capri/xxOmYani.csv": {
+   "description": "CAPRI xxOmYani: the young animals as market products (arm/arm_sets.gms l. 238-246), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 7,
    "columns": 2,
    "origin": {
     "nature": "capri",
@@ -13320,7 +13376,7 @@
    "vintage": "2017",
    "domain": "sources",
    "status": "source",
-   "rows": 37096,
+   "rows": 37171,
    "columns": 5,
    "units": "to be established (value_units: open)",
    "origin": {
@@ -13350,7 +13406,7 @@
    "vintage": "2030",
    "domain": "sources",
    "status": "source",
-   "rows": 30379,
+   "rows": 30454,
    "columns": 5,
    "units": "to be established (value_units: open)",
    "origin": {
@@ -13463,17 +13519,6 @@
    "origin": {
     "nature": "capri",
     "builder": "build_land_rents:year_2017"
-   }
-  },
-  "capri_data/sources/intermediate/capri_land_rents/land_rents_capri_2030.parquet": {
-   "description": "Land rent (EUR/ha) and level (1000 ha) per CAPRI region and land type ARAC, FRUN, GRAS from CAPRI's 2030 reference res_2_1730greendeal_refdefaulta (CAPRI's 2030 Green Deal baseline; its calibration run res_2_1730greendeal_refpol_endotech_all_inidefaulta until 9 November 2026) (D_AREA), non-positive rents replaced by CAPRI's calibration rent (cal_land_nests.gms l. 204-226) (tools/build/build_land_rents.py).",
-   "kind": "reference",
-   "rows": 806,
-   "columns": 4,
-   "units": "to be established (value_units: open)",
-   "origin": {
-    "nature": "capri",
-    "builder": "build_land_rents:year_2030"
    }
   },
   "capri_data/sources/intermediate/capri_res/capreg2017_pbalance.parquet": {
@@ -15099,6 +15144,22 @@
    },
    "catalogue_note": "extract of CAPRI's raw file written and read back by its builder (not re-checked)"
   },
+  "capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/young_animal_prices.parquet": {
+   "description": "CAPRI's 2030 Green Deal reference's young-animal prices, national rows (region <MS>000000 and TUR) of dataOut(region, \"\", UVAG | PPRI | PSHW | UvagE, xxOmYani, BAS | 2030) (the raw set nuvolaTeam/capri-mod-raw, capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut), written and read back by tools/build/build_young_animal_prices_2030.py (capri_young_animal_prices_2030.csv; KNOWN_ISSUES K267)",
+   "kind": "reference",
+   "vintage": "2030",
+   "domain": "trajectories",
+   "status": "source",
+   "vintage_exception": "CAPRI's 2030 Green Deal reference res_2_1730greendeal_refdefaulta: the young animals' prices at \"BAS\" and 2030",
+   "rows": 1225,
+   "columns": 5,
+   "units": "U_EuPerHd",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_young_animal_prices_2030 (not in the trace yet)"
+   },
+   "catalogue_note": "extract of CAPRI's reference dataOut(MS, UVAG | PPRI | PSHW | UvagE, xxOmYani, BAS | 2030) (the raw set) written and read back by tools/build/build_young_animal_prices_2030.py, kept so its output can be rebuilt without the raw set (docs/EXTERNAL_SOURCES.md) (not re-checked)"
+  },
   "capri_data/sources/raw/capri/results/sim_ini_21730/carbon_balance_simini.parquet": {
    "description": "sim_ini_21730's symbols the carbon balance reads (the reference export, labels upper case): CAPRI's code tables after reports/def_cbalance.gms (p_shareCPFA1, p_shareAmmAcids, p_carbonContAA, p_sharFAEE, p_shareFattyAcids, p_carbonContFA, p_youngAnimWeight), the century model's p_cSeqSlope, p_dSOC, p_cInput, IPCC 2006 table 11.2 (ipcc11_2), p_NemiDAT's N TypeShare and Runoff (region, activity, item, system) and DATA at Y (region, col, row: DRMA, ENNE and the crops' LEVL, STRA and main outputs); written and read back by tools/build/build_carbon_balance.py",
    "kind": "reference",
@@ -15188,21 +15249,6 @@
     "builder": "build_fnut_unit_values (not in the trace yet)"
    },
    "catalogue_note": "extract of CAPRI's sim_ini_21730.gdx DATA(MS, 'UVAP' | 'UVAB', NITF | PHOF | POTF, 'BAS') (the reference export) written and read back by tools/build/build_fnut_unit_values.py, kept so its input can be rebuilt without the reference export (docs/EXTERNAL_SOURCES.md) (not re-checked)"
-  },
-  "capri_data/sources/raw/capri/results/sim_ini_21730/fodder_onfarm_items.parquet": {
-   "description": "CAPRI's member states' gross production, losses and seed of the fodder crops' outputs, sim_ini_21730's DATA(MS, GROF | LOSF | SEDF | SEDM, GRAS | MAIF | OFAR | ROOF, BAS | Y) (the reference export), written and read back by tools/build/build_fodder_onfarm_share.py (fodder_onfarm_share_2017.csv, fodder_onfarm_share_2030.csv; KNOWN_ISSUES K213)",
-   "kind": "coefficients",
-   "vintage": "2030",
-   "domain": "feed",
-   "status": "source",
-   "rows": 489,
-   "columns": 5,
-   "units": "U_1000t",
-   "origin": {
-    "nature": "source-extract",
-    "builder": "build_fodder_onfarm_share (not in the trace yet)"
-   },
-   "catalogue_note": "extract of CAPRI's sim_ini_21730.gdx DATA(MS, GROF | LOSF | SEDF | SEDM, GRAS | MAIF | OFAR | ROOF, BAS | Y) (the reference export) written and read back by tools/build/build_fodder_onfarm_share.py, kept so its input can be rebuilt without the reference export (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },
   "capri_data/sources/raw/capri/results/sim_ini_21730/fout_uvag_bas.parquet": {
    "description": "CAPRI's base year unit values of the nutrients' outputs MANN, MANP, MANK per member state, sim_ini_21730's DATA(MS, \"UVAG\", FOUT, \"BAS\") (the reference export), written and read back by tools/build/build_npk_balance_2030.py (npk_region_2030.csv fout_uvag_eur_t; KNOWN_ISSUES K212)",
@@ -15303,6 +15349,22 @@
     "builder": "build_pesticide_calibration_2030 (not in the trace yet)"
    },
    "catalogue_note": "extract of CAPRI's sim_ini_21730.gdx (the reference export) written and read back by its builder (not re-checked)"
+  },
+  "capri_data/sources/raw/capri/results/sim_ini_21730/onfarm_items.parquet": {
+   "description": "CAPRI's member states' gross production, losses and seed of its outputs (O but straw), sim_ini_21730's DATA(MS, GROF | LOSF | SEDF | SEDM, O, BAS | TRD | Y) (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/DATA), written and read back by tools/build/build_onfarm_share.py (onfarm_share_2017.csv, onfarm_share_2030.csv; KNOWN_ISSUES K213, K265)",
+   "kind": "coefficients",
+   "vintage": "2030",
+   "domain": "supply",
+   "status": "source",
+   "vintage_exception": "CAPRI's simulation start sim_ini_21730: its data at \"BAS\", at the trend (\"TRD\") and at 2030 (\"Y\")",
+   "rows": 7291,
+   "columns": 5,
+   "units": "U_1000t",
+   "origin": {
+    "nature": "source-extract",
+    "builder": "build_onfarm_share (not in the trace yet)"
+   },
+   "catalogue_note": "extract of CAPRI's sim_ini_21730 DATA(MS, GROF | LOSF | SEDF | SEDM, O, BAS | TRD | Y) (the raw set) written and read back by tools/build/build_onfarm_share.py, kept so its outputs can be rebuilt without the raw set (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },
   "capri_data/sources/raw/capri/results/sim_ini_21730/pesticide_cal_items.parquet": {
    "description": "sim_ini_21730's DATA items the 2030 pesticide calibration reads (the reference export): the crops' rows (yields, nutrients) and the unit values UVAG at \"BAS\" and \"Y\", the producer prices PPRI at \"BAS\" and \"CAL\", the balance items GROF, LOSF, SEDF, SEDM at \"TRD\" (and GROF, LOSF, SEDF at \"Y\"); written and read back by tools/build/build_pesticide_calibration_2030.py",
@@ -15669,6 +15731,102 @@
     "nature": "capri",
     "builder": "build_n_cascade_validation (not in the trace yet)"
    }
+  },
+  "capri_data/validation/supply_calibration/capri_p_elasSupp_2030.csv": {
+   "description": "CAPRI's supply calibration's point elasticities p_elasSupp per member state at 2030 (= p_netPutElas: the net put's change per 1% of a product's price of the supply models' objective, the young animals relative to the mean of supply and use; supply/calibrate_supply.gms l. 175-222, 508-509; pricescen/reporting.gms l. 82-113), x the quantity's product, y the price's; from the star-3.0 distribution's results/arm/supply_elas_2_1730<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model's (tools/check/supply_point_elas_check.py; KNOWN_ISSUES K265-K267).",
+   "kind": "validation",
+   "vintage": "2030",
+   "domain": "validation",
+   "status": "validation",
+   "vintage_exception": "CAPRI's supply calibration at 2030, 35 member states",
+   "rows": 7213,
+   "columns": 4,
+   "units": "U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "extract_capri_supply_calibration (not in the trace yet)"
+   },
+   "catalogue_note": "tools/build/extract_capri_supply_calibration.py: CAPRI's p_elasSupp kept to check the model's (not re-checked)"
+  },
+  "capri_data/validation/supply_calibration/capri_p_elasSupp_2040.csv": {
+   "description": "CAPRI's supply calibration's point elasticities p_elasSupp per member state at 2040 (= p_netPutElas: the net put's change per 1% of a product's price of the supply models' objective, the young animals relative to the mean of supply and use; supply/calibrate_supply.gms l. 175-222, 508-509; pricescen/reporting.gms l. 82-113), x the quantity's product, y the price's; from the star-3.0 distribution's results/arm/supply_elas_2_1740<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model's (tools/check/supply_point_elas_check.py; KNOWN_ISSUES K265-K267).",
+   "kind": "validation",
+   "vintage": "2040",
+   "domain": "validation",
+   "status": "validation",
+   "vintage_exception": "CAPRI's supply calibration at 2040, 35 member states",
+   "rows": 7068,
+   "columns": 4,
+   "units": "U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "extract_capri_supply_calibration (not in the trace yet)"
+   },
+   "catalogue_note": "tools/build/extract_capri_supply_calibration.py: CAPRI's p_elasSupp kept to check the model's (not re-checked)"
+  },
+  "capri_data/validation/supply_calibration/capri_p_elasSupp_2050.csv": {
+   "description": "CAPRI's supply calibration's point elasticities p_elasSupp per member state at 2050 (= p_netPutElas: the net put's change per 1% of a product's price of the supply models' objective, the young animals relative to the mean of supply and use; supply/calibrate_supply.gms l. 175-222, 508-509; pricescen/reporting.gms l. 82-113), x the quantity's product, y the price's; from the star-3.0 distribution's results/arm/supply_elas_2_1750<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model's (tools/check/supply_point_elas_check.py; KNOWN_ISSUES K265-K267).",
+   "kind": "validation",
+   "vintage": "2050",
+   "domain": "validation",
+   "status": "validation",
+   "vintage_exception": "CAPRI's supply calibration at 2050, 35 member states",
+   "rows": 6854,
+   "columns": 4,
+   "units": "U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "extract_capri_supply_calibration (not in the trace yet)"
+   },
+   "catalogue_note": "tools/build/extract_capri_supply_calibration.py: CAPRI's p_elasSupp kept to check the model's (not re-checked)"
+  },
+  "capri_data/validation/supply_calibration/capri_p_hessNQSupp_2030.csv": {
+   "description": "CAPRI's market supply Hessian p_hessNqSupp per member state at 2030 (supply/calibrate_supply.gms l. 437-479: the net put's change over DATA(MS, \"UVAG\", y, \"Y\") x the shock, x p_inflationFactor, with the yields' term on the diagonal; the feed bulks' columns from p_netPutElas; the column NEG for negative own-price entries), x the quantity's product, y the price's; from the star-3.0 distribution's results/arm/supply_elas_2_1730<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model's market supply Hessian (KNOWN_ISSUES K264-K267).",
+   "kind": "validation",
+   "vintage": "2030",
+   "domain": "validation",
+   "status": "validation",
+   "vintage_exception": "CAPRI's supply calibration at 2030, 35 member states",
+   "rows": 40516,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "extract_capri_supply_calibration (not in the trace yet)"
+   },
+   "catalogue_note": "tools/build/extract_capri_supply_calibration.py: CAPRI's p_hessNQSupp kept to check the model's (not re-checked)"
+  },
+  "capri_data/validation/supply_calibration/capri_p_hessNQSupp_2040.csv": {
+   "description": "CAPRI's market supply Hessian p_hessNqSupp per member state at 2040 (supply/calibrate_supply.gms l. 437-479: the net put's change over DATA(MS, \"UVAG\", y, \"Y\") x the shock, x p_inflationFactor, with the yields' term on the diagonal; the feed bulks' columns from p_netPutElas; the column NEG for negative own-price entries), x the quantity's product, y the price's; from the star-3.0 distribution's results/arm/supply_elas_2_1740<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model's market supply Hessian (KNOWN_ISSUES K264-K267).",
+   "kind": "validation",
+   "vintage": "2040",
+   "domain": "validation",
+   "status": "validation",
+   "vintage_exception": "CAPRI's supply calibration at 2040, 35 member states",
+   "rows": 40134,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "extract_capri_supply_calibration (not in the trace yet)"
+   },
+   "catalogue_note": "tools/build/extract_capri_supply_calibration.py: CAPRI's p_hessNQSupp kept to check the model's (not re-checked)"
+  },
+  "capri_data/validation/supply_calibration/capri_p_hessNQSupp_2050.csv": {
+   "description": "CAPRI's market supply Hessian p_hessNqSupp per member state at 2050 (supply/calibrate_supply.gms l. 437-479: the net put's change over DATA(MS, \"UVAG\", y, \"Y\") x the shock, x p_inflationFactor, with the yields' term on the diagonal; the feed bulks' columns from p_netPutElas; the column NEG for negative own-price entries), x the quantity's product, y the price's; from the star-3.0 distribution's results/arm/supply_elas_2_1750<CC>defaulta (the raw set nuvolaTeam/capri-mod-raw; tools/build/extract_capri_supply_calibration.py). Kept to check the model's market supply Hessian (KNOWN_ISSUES K264-K267).",
+   "kind": "validation",
+   "vintage": "2050",
+   "domain": "validation",
+   "status": "validation",
+   "vintage_exception": "CAPRI's supply calibration at 2050, 35 member states",
+   "rows": 39890,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "extract_capri_supply_calibration (not in the trace yet)"
+   },
+   "catalogue_note": "tools/build/extract_capri_supply_calibration.py: CAPRI's p_hessNQSupp kept to check the model's (not re-checked)"
   }
  }
 }

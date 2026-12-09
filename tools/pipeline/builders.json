@@ -5437,14 +5437,17 @@
    "inputs": [
     "capri_data/codes/capri_member_state_codes.csv",
     "capri_data/codes/eu_market_blocks.csv",
-    "capri_data/codes/regional_units.csv",
-    "capri_mod/settings/defaults.toml"
+    "capri_data/codes/regional_units.csv"
    ],
    "code": [
+    "capri_mod/__init__.py",
+    "capri_mod/csvio.py",
+    "capri_mod/tableio.py",
     "tools/build/build_land_rents.py",
     "tools/lib/_grep.py",
     "tools/lib/_model_regions.py",
     "tools/lib/_money.py",
+    "tools/lib/_sources_io.py",
     "tools/lib/paths.py"
    ],
    "external": [
@@ -5497,25 +5500,27 @@
     "2030"
    ],
    "inputs": [
+    "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_price_ratios_2030.csv",
     "capri_data/codes/capri_member_state_codes.csv",
     "capri_data/codes/eu_market_blocks.csv",
-    "capri_data/codes/regional_units.csv",
-    "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_price_ratios_2030.csv",
-    "capri_mod/settings/defaults.toml"
+    "capri_data/codes/regional_units.csv"
    ],
    "code": [
+    "capri_mod/__init__.py",
+    "capri_mod/csvio.py",
+    "capri_mod/tableio.py",
     "tools/build/build_land_rents.py",
     "tools/lib/_grep.py",
     "tools/lib/_model_regions.py",
     "tools/lib/_money.py",
+    "tools/lib/_sources_io.py",
     "tools/lib/paths.py"
    ],
    "external": [
     "$EXPORTS/res_2_1730greendeal_refdefaulta.zip"
    ],
    "outputs": [
-    "capri_data/baselines/capri_greendeal_ref/1730/supply/land_rents_2030.csv",
-    "capri_data/sources/intermediate/capri_land_rents/land_rents_capri_2030.parquet"
+    "capri_data/baselines/capri_greendeal_ref/1730/supply/land_rents_2030.csv"
    ]
   },
   {
@@ -8804,13 +8809,16 @@
     "capri_data/sources/intermediate/baseline_pmp/estnlp_vb.parquet",
     "capri_data/sources/intermediate/baseline_pmp/estnlp_vd.parquet",
     "capri_data/sources/intermediate/capri_land_rents/land_rents_capri_2017.parquet",
-    "capri_data/sources/raw/capri/capreg/pmp_quad_landtypes_2017.parquet",
-    "capri_mod/settings/defaults.toml"
+    "capri_data/sources/raw/capri/capreg/pmp_quad_landtypes_2017.parquet"
    ],
    "code": [
+    "capri_mod/__init__.py",
+    "capri_mod/csvio.py",
+    "capri_mod/run_manifest.py",
+    "capri_mod/tableio.py",
     "tools/build/build_pmp_recipe.py",
-    "tools/lib/_grep.py",
     "tools/lib/_model_regions.py",
+    "tools/lib/_sources_io.py",
     "tools/lib/paths.py"
    ],
    "external": [
@@ -8848,8 +8856,7 @@
     "$SOURCES/capreg/res_17SI.txt",
     "$SOURCES/capreg/res_17SK.txt",
     "$SOURCES/capreg/res_17TU.txt",
-    "$SOURCES/capreg/res_17UK.txt",
-    "$SOURCES/pmp2030/estnlp_results_PELA.txt"
+    "$SOURCES/capreg/res_17UK.txt"
    ],
    "outputs": [
     "capri_data/sources/intermediate/baseline_pmp/recipe_2017_quad_pact.parquet",
@@ -8864,23 +8871,27 @@
     "2030"
    ],
    "inputs": [
+    "capri_data/codes/capri/OYANI.csv",
     "capri_data/codes/capri_member_state_codes.csv",
     "capri_data/codes/eu_market_blocks.csv",
     "capri_data/codes/regional_units.csv",
     "capri_data/sources/intermediate/baseline_pmp/estnlp_vb.parquet",
     "capri_data/sources/intermediate/baseline_pmp/estnlp_vd.parquet",
-    "capri_data/sources/intermediate/baseline_pmp/pmp_quad_landtypes_2030.parquet",
-    "capri_data/sources/intermediate/capri_land_rents/land_rents_capri_2030.parquet",
-    "capri_mod/settings/defaults.toml"
+    "capri_data/sources/intermediate/baseline_pmp/pmp_quad_landtypes_2030.parquet"
    ],
    "code": [
+    "capri_mod/__init__.py",
+    "capri_mod/csvio.py",
+    "capri_mod/run_manifest.py",
+    "capri_mod/tableio.py",
+    "tools/build/build_land_rents.py",
     "tools/build/build_pmp_recipe.py",
     "tools/lib/_grep.py",
     "tools/lib/_model_regions.py",
+    "tools/lib/_sources_io.py",
     "tools/lib/paths.py"
    ],
    "external": [
-    "$EXPORTS/res_2_1730greendeal_refdefaulta.zip",
     "$SOURCES/capreg/res_17AL.txt",
     "$SOURCES/capreg/res_17AT.txt",
     "$SOURCES/capreg/res_17BA.txt",
@@ -8915,8 +8926,7 @@
     "$SOURCES/capreg/res_17SI.txt",
     "$SOURCES/capreg/res_17SK.txt",
     "$SOURCES/capreg/res_17TU.txt",
-    "$SOURCES/capreg/res_17UK.txt",
-    "$SOURCES/pmp2030/estnlp_results_PELA.txt"
+    "$SOURCES/capreg/res_17UK.txt"
    ],
    "outputs": [
     "capri_data/sources/intermediate/baseline_pmp/recipe_2030_quad_pact.parquet",

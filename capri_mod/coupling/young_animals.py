@@ -8,7 +8,6 @@ from __future__ import annotations
 
 
 from capri_mod import statekit as _cst   # the state objects' helpers
-from capri_mod import statekit as _cst   # the state objects' helpers
 from capri_mod.coupling.equations.simu_calibration_to_supply import DATA_Prod_OMYANI
 
 
@@ -51,6 +50,20 @@ class YoungAnimalBlock:
             for (_mr, g), v in net.items():
                 d[g] = d.get(g, 0.0) + float(v)
         return out
+
+    def _young_animal_use_frame(self, supply_results, countries, goods):
+        """The young animals' use per country (CAPRI's v_youngAnimUse(MS,OMYANI), 1000 head: each region's production
+        less its net balance, _young_animal_balance), a frame of the given countries x "YANI:<good>" (0 where none):
+        the denominator of CAPRI's young-animal elasticities (hessian.p_netPutElas)."""
+        import pandas as _pd
+        use = {}
+        for reg, res in (supply_results or {}).items():
+            net, prod = self._young_animal_balance({reg: res})
+            cc = REGION_TO_COUNTRY.get(reg, reg)
+            for (_mr, g), p_ in prod.items():
+                use[(cc, g)] = use.get((cc, g), 0.0) + float(p_) - float(net.get((_mr, g), 0.0))
+        return _pd.DataFrame({"YANI:" + g: [use.get((cc, g), 0.0) for cc in countries] for g in goods},
+                             index=list(countries))
 
     def _young_animal_balance(self, supply_results):
         """Net balance (production - use, 1000 head) and production of each young-animal good per young-animal market

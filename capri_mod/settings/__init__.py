@@ -47,9 +47,11 @@ class SettingsError(ValueError):
 #: (a misspelt market.solver, e.g. "newton-krylov", ran the fixed point without a word until 1 December 2026):
 #: {"section.key": the values}
 CHOICES = {"market.solver": ("fixed_point", "chain", "ipopt"),
+           "market.hessian_feed_bulks": ("with_products", "capri"),
            "market.welfare_land_rows": ("capri", "consistent"),
            "supply.buff_biod_option_cal": ("capri", "model"),
            "supply.catc_option_cal": ("capri", "model"),
+           "market.prestep": ("capri", "off"),
            "supply.feed_ration_duals": ("capri", "nnls"),
            "environment.milk_products_ge": ("capri", "similar_products"),
            "supply.animal_option_cal": ("capri", "model"),

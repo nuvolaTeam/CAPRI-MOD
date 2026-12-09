@@ -55,7 +55,7 @@ SIM_YEAR_INPUTS = (
     "environment/nh3_factors_capri_{SIMY}.csv", "environment/nh3_factors_capri_{SIMY}_regions.csv",
     "environment/n_deposition_regional_{SIMY}.csv",
     # feed
-    "feed/feed_cereal_mix_{SIMY}.csv", "feed/fodder_onfarm_share_{SIMY}.csv", "feed/fodder_value_{SIMY}.csv",
+    "feed/feed_cereal_mix_{SIMY}.csv", "feed/fodder_value_{SIMY}.csv",
     "feed/milk_for_feeding_{SIMY}.csv", "feed/straw_balance_{SIMY}.csv",
     # market
     "market/bilateral_flows_{SIMY}.csv", "market/bilateral_regions_{SIMY}.csv", "market/bilateral_trq_{SIMY}.csv",
@@ -108,7 +108,8 @@ SIM_YEAR_INPUTS = (
     "supply/capri_supply_elas_market_{SIMY}.csv", "supply/crop_inputs_{SIMY}.csv", "supply/input_coefs_{SIMY}.csv", "supply/land_market_{SIMY}.csv",
     "supply/land_market_{SIMY}_regions.csv", "supply/land_rents_{SIMY}.csv", "supply/livestock_input_cost_{SIMY}.csv",
     "supply/livestock_output_by_product_coef_{SIMY}.csv", "supply/ms_farm_balance_{SIMY}.csv",
-    "supply/necr_{SIMY}.csv", "supply/pesticide_margins_{SIMY}.csv", "supply/pesticide_par_{SIMY}.csv",
+    "supply/necr_{SIMY}.csv", "supply/onfarm_share_{SIMY}.csv", "supply/pesticide_margins_{SIMY}.csv",
+    "supply/pesticide_par_{SIMY}.csv",
     "supply/plant_protection_capri_step_{SIMY}.csv", "supply/plant_protection_cost_{SIMY}.csv",
     "supply/pmp_capri_{SIMY}.csv",
     "supply/pmp_capri_{SIMY}_animals.csv", "supply/pmp_capri_{SIMY}_animals_members.csv",
@@ -120,6 +121,7 @@ SIM_YEAR_INPUTS = (
     # trajectories
     "trajectories/capri_cap_premium_{SIMY}.csv", "trajectories/capri_livestock_premium_{SIMY}.csv",
     "trajectories/capri_livestock_premium_ratio_{SIMY}.csv", "trajectories/capri_price_ratios_{SIMY}.csv",
+    "trajectories/capri_young_animal_prices_{SIMY}.csv",
     "trajectories/capri_ref_fodder_{SIMY}.csv", "trajectories/capri_ref_ration_{SIMY}.csv",
     "trajectories/chain_fodder_{SIMY}.csv", "trajectories/chain_ration_{SIMY}.csv",
     "trajectories/chain_ration_members_{SIMY}.csv", "trajectories/feed_slope_members_{SIMY}.csv",
@@ -213,6 +215,9 @@ BASE_RUN_INPUTS = (
     "policy/premium_output_shares_{SIMY}.csv",
     # CAPRI's input costs per ha with the yield-dependent parts at the year's yield growth (1 at the base year, K253)
     "supply/plant_protection_cost_{SIMY}.csv",
+    # CAPRI's on-farm share of the outputs at the year's "CUR" (the base year's PMP calibration: "BAS", supply/pmp.gms
+    # l. 33; KNOWN_ISSUES K265)
+    "supply/onfarm_share_{SIMY}.csv",
     # the ammonia options and the N cascade for CAPREG's 2017 animals, the leaching share of CAPREG's 2017 balance (K253)
     "abatement/ammonia/ammonia_tech_model_{SIMY}.csv", "abatement/ammonia/n_cascade_effects_{SIMY}.csv",
     "abatement/ammonia/n_cascade_factors_{SIMY}.csv", "abatement/ammonia/n_cascade_region_{SIMY}.csv",

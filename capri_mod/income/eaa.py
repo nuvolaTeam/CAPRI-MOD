@@ -130,12 +130,13 @@ def eaag_items(region, res, supply_module, ip=None) -> dict:
                 continue
             add(a, side, it, v, L, kg if kg else None, uv)
         if a in pt:
-            # the output's change by the yield factor, on the crop's product at its unit value; the aggregates
+            # the output's change by the yield factor, on the crop's product at its unit value, at its whole value
+            # (CAPRI's TOOU; the margin's is on the net put, K265); the aggregates
             prod = next(((it_, uv_) for it_, kg_, uv_, _v in oi.get(a, ()) if kg_ and uv_), None)
             if prod is not None:
-                add(a, "O", prod[0], pt[a]["dR"], L, kg=pt[a]["dR"] / float(prod[1]) * 1000.0, uv=prod[1])
+                add(a, "O", prod[0], pt[a]["dR_out"], L, kg=pt[a]["dR_out"] / float(prod[1]) * 1000.0, uv=prod[1])
             else:
-                add(a, "O", "PEST_YLD", pt[a]["dR"], L)
+                add(a, "O", "PEST_YLD", pt[a]["dR_out"], L)
             for i, (q, p_) in pt[a]["pesto"].items():
                 add(a, "I", i, q * p_, L, kg=q, uv=1000.0 * p_)
         if a in CROPS:
