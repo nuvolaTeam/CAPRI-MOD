@@ -181,8 +181,24 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_young_animals_2030", [], [REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"]),
     # CAPRI's 2030 manure per model 2030 head (the 2030 heads of build_young_animals_2030.herds_2030)
     ("build_livestock_manure_2030", [], [EXPORTS / "res_2_1730greendeal_refdefaulta.zip"]),
+    # the per-head tables of CAPRI's 2030 outputs, N exports and input costs (from the herd table; added 9 December
+    # 2026: outside the pipeline until then, plan F5)
+    ("build_livestock_output_2030", [], [EXPORTS / "res_2_1730greendeal_refdefaulta.zip"]),
+    ("build_livestock_n_export_2030", [], [EXPORTS / "res_2_1730greendeal_refdefaulta.zip"]),
+    ("build_livestock_input_cost", [], [D17, REFERENCE / "simini" / "simini_21730", GAMS]),
     ("build_feed_ration", [], [D17, SOURCES / "feed_export"]),
     ("build_ration_trajectory_2030", [], [REF, D17]),
+    # the run's rations (projection.ration_source "chain", the default): the ported chain's start of 2030, its
+    # members' profile and fodder (the raw set's reqrel_17<CC>, downloaded without --raw; CAPREG's tseries and
+    # CAPTRD's trends). Added 9 December 2026: outside the pipeline until then, so a rebuild left them stale (the
+    # switch to CAPRI's activity levels, plan F12)
+    ("build_ration_trajectory_2030", ["--source", "chain"],
+     [D17, SOURCES / "exports" / "trends_1730.csv", SOURCES / "dat_parquet" / "capreg_tseries"]),
+    # the cattle members' feed PMP slopes and CAPRI's 2030 PMP terms of its cattle activities (the raw set), the
+    # requirement duals' check table (not a model input), the activities' days (added 9 December 2026, plan F12)
+    ("build_feed_slope_members_2030", [], []),
+    ("build_cattle_member_pmp_2030", [], []),
+    ("build_feed_req_duals_2030", [], []),
     ("build_price_trajectory_2030", [], [D17]),
     ("build_dairy_intensity", [], [D17]),
     ("build_cattle_intensity", [], [D17]),
