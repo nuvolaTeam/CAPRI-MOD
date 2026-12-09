@@ -44,12 +44,11 @@ records used are kept as
 capri_data/sources/raw/capri/results/fert/fert_dist_priors_bas.parquet; --download reads the raw set.
 Outputs: capri_data/2017/environment/fert_dist_priors_2017.csv, fert_dist_crop_groups_2017.csv (the same columns).
 
-    python tools/build/build_fert_dist_priors.py [--dump capri_sources/exports/res_2_1730greendeal_refdefaulta.zip]
-                                           [--prifertdist capri_sources/exports/priFertDist_1730defaulta.zip]
+    python tools/build/build_fert_dist_priors.py [--raw DIR]      # DIR: a local copy of the raw set's capri/ folder
     python tools/build/build_fert_dist_priors.py --year 2017 [--download]
 """
 from __future__ import annotations
-import argparse, io, re, zipfile
+import argparse
 from pathlib import Path
 
 import pandas as pd
@@ -57,8 +56,6 @@ import pandas as pd
 import functools as _ft
 import sys  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
-from _grep import grep  # noqa: E402  (grep -E in Python: any system)
-from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repository)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
@@ -81,22 +78,20 @@ def ngrp(c: str) -> str:
     return GROUP.get(c, "OAFC")
 
 
-def check_dumps(zpath: Path, pri: pd.DataFrame):
-    """Compare with CAPRI's priFertDist results (postModePerHa and accuracy, NITF, 2030)."""
-    if not zpath.exists():
-        print("priFertDist results not at hand: no check")
-        return
-    pat = re.compile(r"^'([A-Z0-9]+)'\.'(postModePerHa|accuracy)'\.'(MINE|EXCR|CRES)'\.'NITF'\.'([A-Z]+)'\.'2030'\s+([-\d.Ee+]+)")
+def check_dumps(raw, pri: pd.DataFrame):
+    """Compare with CAPRI's priFertDist results (postModePerHa and accuracy, NITF, 2030) of every country on the raw
+    set (results/fert/priFertDist_<CC>1730defaulta; until 9 December 2026 the six countries of the export
+    priFertDist_1730defaulta.zip)."""
+    from raw_set import country_sources
+    import pyarrow.parquet as pq
+    from raw_set import raw_file
     got = {}
-    with zipfile.ZipFile(zpath) as z:
-        for name in z.namelist():
-            with z.open(name) as fh:
-                for raw in io.TextIOWrapper(fh, errors="ignore"):
-                    if raw.startswith("Parameter p_priNutAvailFact"):
-                        break
-                    m = pat.match(raw)
-                    if m:
-                        got[(m.group(1), m.group(2), m.group(3), m.group(4))] = float(m.group(5))
+    for src in country_sources("results/fert/priFertDist_<CC>1730defaulta"):
+        t = pq.read_table(raw_file(f"{src}/p_priFertDist.parquet", raw), filters=[
+            ("d2", "in", ["postModePerHa", "accuracy"]), ("d3", "in", ["MINE", "EXCR", "CRES"]), ("d4", "=", "NITF"),
+            ("d6", "=", "2030")]).to_pandas()
+        t = t[t.value.notna() & t.d5.str.fullmatch(r"[A-Z]+")]
+        got.update({(r, st, d, g): float(v) for r, st, d, g, v in zip(t.d1, t.d2, t.d3, t.d5, t.value)})
     acc = [v for (r, s, d, g), v in got.items() if s == "accuracy"]
     print(f"priFertDist results: {len(got)} values; accuracy 2030 min {min(acc):.3g} max {max(acc):.3g}")
     col = {"MINE": "mine_kg_ha", "EXCR": "excr_kg_ha", "CRES": "cres_kg_ha"}
@@ -121,20 +116,20 @@ CROPS = tuple(sorted(set(GROUP) | {"OIND", "NURS", "TEXT", "TOBA", "FALL", "NECR
                                    "PARI", "OFRU", "TOMA", "OVEG", "FLOW", "OCRO", "NONF", "ROOF", "OFAR", "MAIF"}))
 
 
-def extract(dump: Path) -> pd.DataFrame:
-    pat = (r"^'[A-Z0-9]+'\.'(fertDist_mine|fertDist_excr|fertDist_cres)'\.'(" + "|".join(CROPS) + r")'\.'NITF'\.'2030'"
-           r"|^'[A-Z0-9]+'\.''\.'(" + "|".join(CROPS) + r")'\.'LEVL'\.'2030'"
-           r"|^'[A-Z0-9]+'\.'(nutNed_mine_loss_gasRunTot_perha|fertDist_mine_perha|nutNed_excr_unavailable_perha|"
-           r"fertDist_excr_perha)'\.'AGGT'\.'NITF'\.'2030'")
-    out = grep(pat, str(dump))
-    rx = re.compile(r"^'([A-Z0-9]+)'\.'([^']*)'\.'([A-Z]+)'\.'([A-Z]+)'\.'2030'\s+([-\d.Ee+]+)")
-    rows = []
-    for line in out.splitlines():
-        m = rx.match(line)
-        if m:
-            r, item, prod, col, v = m.groups()
-            rows.append(dict(region=r, item=item if item else "LEVL", product=prod, value=float(v)))
-    return pd.DataFrame(rows)
+def extract(raw=None) -> pd.DataFrame:
+    """The 2030 reference's records used (tools/lib/raw_set.dataout; until 9 December 2026 grepped from the dump
+    res_2_1730greendeal_refdefaulta.zip): the crops' fertDist flows of NITF and LEVL, AGGT's per-ha items of NITF."""
+    from raw_set import dataout
+    PERHA = ("nutNed_mine_loss_gasRunTot_perha", "fertDist_mine_perha", "nutNed_excr_unavailable_perha",
+             "fertDist_excr_perha")
+    t = dataout(filters=[("d5", "=", "2030"), ("d4", "in", ["NITF", "LEVL"])], raw=raw)
+    d2, d3, d4 = t.d2, t.d3, t.d4
+    keep = ((d2.isin(["fertDist_mine", "fertDist_excr", "fertDist_cres"]) & d3.isin(CROPS) & (d4 == "NITF"))
+            | ((d2 == "") & d3.isin(CROPS) & (d4 == "LEVL"))
+            | (d2.isin(PERHA) & (d3 == "AGGT") & (d4 == "NITF")))
+    t = t[keep & t.d1.str.fullmatch(r"[A-Z0-9]+")]
+    return pd.DataFrame({"region": t.d1.values, "item": t.d2.where(t.d2 != "", "LEVL").values, "product": t.d3.values,
+                         "value": t.value.astype(float).values})
 
 
 KEEP_BAS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "fert" / "fert_dist_priors_bas.parquet"
@@ -275,8 +270,7 @@ def per_ha_regions(per_ha: dict) -> set:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dump", type=Path, default=EXPORTS / "res_2_1730greendeal_refdefaulta.zip")
-    ap.add_argument("--prifertdist", type=Path, default=EXPORTS / "priFertDist_1730defaulta.zip")
+    ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
     ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's reference) or 2017 (the base year)")
     ap.add_argument("--download", action="store_true", help="with --year 2017: read the raw set (else the kept extract)")
     a = ap.parse_args()
@@ -284,11 +278,10 @@ def main():
         return main_bas(a.download)
     if a.year != 2030:
         raise SystemExit(f"--year {a.year}: 2030 or 2017 (the base year)")
-    if a.dump.exists():
-        src = extract(a.dump)
-        SRC.parent.mkdir(parents=True, exist_ok=True)
-        write_source(src, SRC, index=False)
-        print(f"extracted {len(src)} rows -> {SRC.relative_to(ROOT)}")
+    src = extract(a.raw)
+    SRC.parent.mkdir(parents=True, exist_ok=True)
+    write_source(src, SRC, index=False)
+    print(f"extracted {len(src)} rows -> {SRC.relative_to(ROOT)}")
     src = read_source(SRC)
     v = {(r.region, r.item, r.product): r.value for r in src.itertuples(index=False)}
     # CAPRI's regions (RU: NUTS2, or the country where it has one region) and, for the model regions without a
@@ -339,7 +332,7 @@ def main():
     print(f"fert_dist_priors_2030.csv: {len(pri)} rows, {pri[pri.level == 'ru'].capri_region.nunique()} CAPRI regions in "
           f"{pri.capri_region.str[:2].nunique()} countries")
     print(f"mineral efficiency: median {pri.mine_eff.median():.3f}; manure availability median {pri.excr_avail.median():.3f}")
-    check_dumps(a.prifertdist, pri)
+    check_dumps(a.raw, pri)
 
 
 if __name__ == "__main__":

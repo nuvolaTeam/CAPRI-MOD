@@ -103,16 +103,16 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_manure_trade_base", ["--year", "2017"], []),
     ("build_nh3_factors", [], [EXPORTS / "res_2_1730greendeal_refdefaulta.zip"]),
     ("build_nh3_factors", ["--year", "2017"], []),   # the base year's, from its kept extract of CAPREG's 2017 results (K253)
-    ("build_overfert_factors", [str(SOURCES / "fert/multfact_1730.txt")], [SOURCES / "fert/multfact_1730.txt"]),
+    ("build_overfert_factors", [], []),                            # the raw set's priFertDist_<CC>1730defaulta
     # the base year's own (KNOWN_ISSUES K252: CAPRI's ex-post mode, fertDistPriorYear "bas")
-    ("build_overfert_factors", [str(SOURCES / "fert/multfact_1730.txt"), "--year", "BAS"], [SOURCES / "fert/multfact_1730.txt"]),
+    ("build_overfert_factors", ["--year", "BAS"], []),
     ("build_plant_protection_cost", [], [D17]),
     ("build_plant_protection_cost", ["--year", "2017"], [D17]),   # the base year's: yield growth 1 (K253)
     # the ammonia chain in dependency order (K88 census, 28 October 2026): CAPRI's ammonia input tables first, the cost
     # curves and technologies (whose intermediate the N loss cascade reads), the cascade (read by the fertiliser side
     # effects and the AD option), the AD option (read by the technology model), the technology model
     ("build_ammonia_cost_tables", [str(GAMS / "envind/ammo_tech.gms")], [GAMS / "envind/ammo_tech.gms"]),
-    ("build_ammonia_herd_inputs", [str(EXPORTS / "scen.zip"), str(EXPORTS / "gd_full.zip")], [EXPORTS / "scen.zip", EXPORTS / "gd_full.zip"]),
+    ("build_ammonia_herd_inputs", [], []),                         # the raw set's AD_basedata and 2030 reference
     ("build_ammonia_herd_inputs", ["--year", "2017"], []),   # the base year's MANN and DAYS from the kept CAPREG extract (K253)
     ("build_ammonia_tech_inputs", [], [GAMS]),                     # the raw set's LitRev*, holdingsLSU, nvzShare_LU
     # the non-EU farm structure (envind/prep_farm_size_data_for_miti.gms), from the herd and holding inputs above; read
