@@ -7192,7 +7192,7 @@
   "capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_ration_members_2030.csv": {
    "description": "The profile of CAPRI's activities within a model animal at 2030 (the cattle: DCOW, BULF, HFRS, CALV), from the ported feed chain's start: per member its feeds, requirements (req_ENNE, req_CRPR, req_DMIN, req_DMAX) and methane per stall-year over the model animal's (rel; the model's animals are in stalls, CAPRI's items per animal produced, an animal of fattening length D occupying D / 365 stall-years), its share of the animal's stalls (STALL_share; sum of STALL_share x rel = 1 per item), of its level (LEVL_share) and its stall-years per animal produced (STALL_years = DAYS / 365), per group of regions as the factors of chain_ration_2030 (tools/build/build_ration_trajectory_2030.py --source chain member_rows); the members' rations at the model's base member shares, capri_mod/feed/ration.py member_rations",
    "kind": "reference",
-   "rows": 49601,
+   "rows": 44139,
    "columns": 6,
    "units": "U_ratio",
    "origin": {
