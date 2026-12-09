@@ -1,7 +1,7 @@
 {
  "repo": "nuvolaTeam/capri-mod-raw",
  "repo_type": "dataset",
- "revision": "193c6d735738c8e6de480b281fadc8c5935f47f9",
+ "revision": "c85f246c86efb4b16510285e976bfa3be03f816c",
  "revision_note": "the dataset commit these files are at; uploads are no longer tagged, each file is pinned by its SHA-256 (the project lead, 12 November 2026)",
  "history": [
   {
@@ -124,6 +124,11 @@
    "date": "2026-12-09",
    "note": "Received 9 December 2026: FAO_agg_17_defaulta, the 2030 endogenous-technology reference's ini run, the 2017 calibration run, supply_elas_2_1720 of every country",
    "files_added": 162
+  },
+  {
+   "date": "2026-12-09",
+   "note": "CAPRI's GAMS tree: the Green Deal targets' three GDX files (pol_input/greendeal)",
+   "files_added": 6
   }
  ],
  "layout": "capri/<CAPRI folder: dat/<subfolder>, results/<module>>/<file name>/<symbol>.parquet and _symbols.csv; no originals (11 November 2026)",
@@ -6195,6 +6200,30 @@
   "capri/dat/water/dataFSS_1990_2013/var_FSS.parquet": {
    "sha256": "601fbf95ca7a17519c890054804ac86c055e42395150e82f938cf7a77135e097",
    "size": 2106
+  },
+  "capri/gams/pol_input/greendeal/landscape_targets/_symbols.csv": {
+   "sha256": "122495567bdf6087ed9864591b9f7170144502b9e1c6247c2855fe5390430ca8",
+   "size": 166
+  },
+  "capri/gams/pol_input/greendeal/landscape_targets/p_landscapeTargets.parquet": {
+   "sha256": "ccc706c39745f04ec2d982d6c266975a314c38e579c74601df6b961272f78dcb",
+   "size": 2107
+  },
+  "capri/gams/pol_input/greendeal/organic_targets/_symbols.csv": {
+   "sha256": "b277a9d331fc3cb828c50a51d38088a9509a95c2e50b97d5d316d62e01541292",
+   "size": 114
+  },
+  "capri/gams/pol_input/greendeal/organic_targets/p_organicTargetMS.parquet": {
+   "sha256": "87c6364d16a783e1749c93787d915b97d7dc179c162ff94cd05ea9eccd196f07",
+   "size": 2769
+  },
+  "capri/gams/pol_input/greendeal/organic_targets_uaa/_symbols.csv": {
+   "sha256": "fc29539186998ec8ee42355ee092352a96ed1d8b9c04a65165adc9493cd93d74",
+   "size": 110
+  },
+  "capri/gams/pol_input/greendeal/organic_targets_uaa/p_organicTargetUAA.parquet": {
+   "sha256": "5e22e2e044d66b4be872bc9d06dff524e950477f649a6ecee60214544ecbfa62",
+   "size": 2012
   },
   "capri/gui/batchfiles/greendeal_scen2/_lines.parquet": {
    "sha256": "068325638684d5b46fca8162d93d52650a6ee274cc42285f21c7d8e4ccd93d9e",
@@ -73412,6 +73441,27 @@
    "sha256": "1711bab1563c48dec197dabf2a4c21282b8aa0c7d5f9920ce40597924812e357",
    "size": 2173498,
    "location": "code: ../dat/water/dataFSS_1990_2013.gdx",
+   "trusted": true
+  },
+  "capri/gams/pol_input/greendeal/landscape_targets": {
+   "file": "landscape_targets.gdx",
+   "sha256": "82a7791c588844c00487f80e84dcf6866de648f3b9673866a310d5c983962dd0",
+   "size": 785,
+   "location": "code: pol_input/greendeal (CAPRI's GAMS tree, the file beside load_organic_targets.gms and the landscape targets' statements; p_landscapeTargets)",
+   "trusted": true
+  },
+  "capri/gams/pol_input/greendeal/organic_targets": {
+   "file": "organic_targets.gdx",
+   "sha256": "5eb5dd26cbffde5d29d74068b0d941eb27ed5dfe151ef5e71fef0d021ea62753",
+   "size": 1324,
+   "location": "code: pol_input/greendeal (CAPRI's GAMS tree, the file beside load_organic_targets.gms and the landscape targets' statements; p_organicTargetMS)",
+   "trusted": true
+  },
+  "capri/gams/pol_input/greendeal/organic_targets_uaa": {
+   "file": "organic_targets_uaa.gdx",
+   "sha256": "accfc56279ba7400249aeb7046984189c4a4c80cb847d1a36cd376ef8695a6ae",
+   "size": 759,
+   "location": "code: pol_input/greendeal (CAPRI's GAMS tree, the file beside load_organic_targets.gms and the landscape targets' statements; p_organicTargetUAA)",
    "trusted": true
   },
   "capri/gui/batchfiles/greendeal_scen2": {

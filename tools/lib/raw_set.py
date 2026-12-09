@@ -64,14 +64,16 @@ def capreg_data2(items, raw: Path | str | None = None) -> pd.DataFrame:
     return pd.concat(parts, ignore_index=True)
 
 
-def text_file(source: str, raw: Path | str | None = None) -> str:
+def text_file(source: str, raw: Path | str | None = None, as_bytes: bool = False):
     """The text of a CAPRI text file of the raw set (a GUI batch file, the GUI definition: tools/build/
-    publish_capri_data_files.py, kind "text"), as in the file (its _lines.parquet joined, the final line end restored)."""
+    publish_capri_data_files.py, kind "text"), as in the file (its _lines.parquet joined, the final line end restored);
+    with as_bytes the file's bytes (the text in its encoding: for an XML parser, which reads the declaration)."""
     import json
     import pyarrow.parquet as pq
     f = pq.ParquetFile(raw_file(f"{source}/_lines.parquet", raw))
     meta = json.loads(f.schema_arrow.metadata[b"capri_text"])
-    return "\n".join(f.read(columns=["text"]).column("text").to_pylist()) + ("\n" if meta["final_newline"] else "")
+    text = "\n".join(f.read(columns=["text"]).column("text").to_pylist()) + ("\n" if meta["final_newline"] else "")
+    return text.encode(meta["encoding"]) if as_bytes else text
 
 
 #: CAPMOD's restart file of the 2030 Green Deal reference (sim_ini_21730.gdx: its sets and the calibrated state)

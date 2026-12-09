@@ -262,10 +262,8 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_noneu_feed_nq", [], [EXPORTS / "data_market_1730defaulta.csv", EXPORTS / "elas_2_1730defaulta.csv"]),
     ("build_noneu_feed_nq", ["--year", "2017"], [EXPORTS / "data_market_1730defaulta.csv",       # the ex-post point (K253)
                                                  EXPORTS / "elas_2_1730defaulta.csv"]),
-    ("build_greendeal_targets", ["--gams", str(GAMS), "--gdxlib", str(SOURCES / "gdxlib")], [GAMS / "pol_input" / "greendeal"]),
-    ("build_greendeal_batch_targets", [], [SOURCES / "gui" / "batchfiles" / "greendeal_scen2.txt",
-                                           SOURCES / "gui" / "capri_gui_definition.xml",
-                                           GAMS / "pol_input" / "greendeal" / "greendeal_scenarios.gms"]),
+    ("build_greendeal_targets", ["--gams", str(GAMS)], [GAMS / "pol_input" / "greendeal"]),   # the GDX from the raw set
+    ("build_greendeal_batch_targets", [], [GAMS / "pol_input" / "greendeal" / "greendeal_scenarios.gms"]),  # GUI: raw
     ("build_cap14_entitlements", ["--gams", str(GAMS)], [GAMS / "scen", GAMS / "policy" / "policy_sets.gms", SETS,
                                                           REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"]),
     ("build_rd_inputs", ["--gams", str(GAMS)], [SOURCES / "results" / "policy" / "rd_budget.gdx",
