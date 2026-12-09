@@ -10,12 +10,15 @@ Sources:
 - the minimum widths p_MinBuffer: CAPRI's statements, bufferStrips.gms l. 55-1576 (capri_sources/gams);
 - the nitrate vulnerable zones and the slopes (dat/envind/nvz.gdx: p_nvzArea, p_slopeTypes), the metres of water
   course and stagnant water per ha (dat/envind/waterMetersPerHa.gdx: p_waterTMeters) and the soil carbon
-  (dat/envind/soc_data.gdx: p_socData), the project lead's files of 28 November 2026
-  (capri_sources/received/2026-11-28_dep8), extracted to capri_data/sources/raw/capri/dat/envind/*.parquet;
-- CAPRI's ini calibration run's v_Miti marginals of the classes (costsavings_ini_21730_jul15.gdx, the same folder),
+  (dat/envind/soc_data.gdx: p_socData), the project lead's files of 28 November 2026, on the raw set since
+  (dat/envind/<file>; until 9 December 2026 read from capri_sources/received/2026-11-28_dep8), extracted to
+  capri_data/sources/raw/capri/dat/envind/*.parquet;
+- CAPRI's ini calibration run's v_Miti marginals of the classes (costsavings_ini_21730_jul15.gdx, the raw set's
+  results/envind),
   extracted to capri_data/sources/intermediate/ghgtech/capri_costsavings_buffer_2030.parquet: EPS in every unit (the
   options were not in that run's model), so costsaving0 is 0;
-- DATA(ru, UAAR | arbAct, LEVL, Y) of sim_ini_21730 (capri_sources/reference/simini/simini_21730/DATA.csv.gz),
+- DATA(ru, UAAR | arbAct, LEVL, Y) of sim_ini_21730 (the raw set's results/simini/sim_ini_21730, as the listing
+  DATA.csv.gz of capri_sources/reference/simini/simini_21730: tools/lib/raw_set.ReferenceDir),
   extracted (with GRSACT's levels) to capri_data/sources/raw/capri/results/sim_ini_21730/mitigation_options_simini.parquet;
   ARAB as
   policy/define_greening_limits.gms l. 105 sets it with the ecological set-aside (active in the CAP after 2023
@@ -59,7 +62,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "lib")]
-from paths import SOURCES, REFERENCE  # noqa: E402  (CAPRI's material outside the repository)
+from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 from gams_text import parameter_list  # noqa: E402
 from _sources_io import read_source, write_source  # noqa: E402
 from _money import BASE_YEAR  # noqa: E402
@@ -68,33 +71,30 @@ from capri_mod.supply.equations import buffer_strips as B  # noqa: E402
 from capri_mod.supply.equations.define_greening_limits import DATA_landTypesSlak_LEVL  # noqa: E402
 
 GMS = SOURCES / "gams" / "envind" / "bufferStrips.gms"
-RECEIVED = SOURCES / "received" / "2026-11-28_dep8"
 RAW = ROOT / "capri_data" / "sources" / "raw" / "capri"
-EXTRACTS = {"nvz_area": (RECEIVED / "nvz.gdx", "p_nvzArea", ["region", "nvz", "landuse", "value"]),
-            "nvz_slope_types": (RECEIVED / "nvz.gdx", "p_slopeTypes", ["region", "nvz", "landuse", "slope", "value"]),
-            "water_meters_per_ha": (RECEIVED / "waterMetersPerHa.gdx", "p_waterTMeters", ["region", "water", "value"]),
-            "soc_data": (RECEIVED / "soc_data.gdx", "p_socData", ["region", "cols", "value"])}
+#: the raw set's sources (tools/lib/raw_set.records, as tools/lib/_gdx.read_symbol reads the GDX)
+EXTRACTS = {"nvz_area": ("dat/envind/nvz", "p_nvzArea", ["region", "nvz", "landuse", "value"]),
+            "nvz_slope_types": ("dat/envind/nvz", "p_slopeTypes", ["region", "nvz", "landuse", "slope", "value"]),
+            "water_meters_per_ha": ("dat/envind/waterMetersPerHa", "p_waterTMeters", ["region", "water", "value"]),
+            "soc_data": ("dat/envind/soc_data", "p_socData", ["region", "cols", "value"])}
+INI = "results/envind/costsavings_ini_21730_jul15"
 SAVINGS = ROOT / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_buffer_2030.parquet"
 from _year_io import SIMINI_OPTION_LEVELS as SIMINI, mann_days, option_levels, ypath  # noqa: E402
 
 
 def _extract_gdx():
-    """The GDX inputs to Parquet, where the files are present (else the extracts are read as they are)."""
-    from _gdx import read_symbol
-    for name, (gdx, sym, cols) in EXTRACTS.items():
-        if gdx.exists():
-            rec = sorted(tuple(str(x) for x in r[:-1]) + (float(r[-1]),) for r in read_symbol(gdx, sym))
-            write_source(pd.DataFrame(rec, columns=cols), RAW / "dat" / "envind" / f"{name}.parquet", index=False)
-    ini = RECEIVED / "costsavings_ini_21730_jul15.gdx"
-    if ini.exists():
-        techs = {t.upper() for t in B.MITI_TECH_BUFF}
-        lv = {tuple(r[:-1]): float(r[-1]) for r in read_symbol(ini, "v_Miti") if str(r[2]).upper() in techs}
-        mg = {tuple(r[:-1]): float(r[-1]) for r in read_symbol(ini, "v_Miti", field="marginal")
-              if str(r[2]).upper() in techs}
-        rec = sorted((k[0], k[1], k[2], k[3], "ini", lv.get(k, 0.0), mg.get(k, 0.0)) for k in set(lv) | set(mg))
-        write_source(pd.DataFrame(rec, columns=["region", "activity", "technology", "target", "run", "level",
-                                                "marginal"]), SAVINGS, index=False)
-    data = REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"
+    """The GDX and sim_ini inputs, from the raw set, to the kept Parquet extracts."""
+    from raw_set import ReferenceDir, records
+    for name, (src, sym, cols) in EXTRACTS.items():
+        rec = sorted(tuple(str(x) for x in r[:-1]) + (float(r[-1]),) for r in records(src, sym))
+        write_source(pd.DataFrame(rec, columns=cols), RAW / "dat" / "envind" / f"{name}.parquet", index=False)
+    techs = {t.upper() for t in B.MITI_TECH_BUFF}
+    lv = {tuple(r[:-1]): float(r[-1]) for r in records(INI, "v_Miti") if str(r[2]).upper() in techs}
+    mg = {tuple(r[:-1]): float(r[-1]) for r in records(INI, "v_Miti", field="marginal") if str(r[2]).upper() in techs}
+    rec = sorted((k[0], k[1], k[2], k[3], "ini", lv.get(k, 0.0), mg.get(k, 0.0)) for k in set(lv) | set(mg))
+    write_source(pd.DataFrame(rec, columns=["region", "activity", "technology", "target", "run", "level",
+                                            "marginal"]), SAVINGS, index=False)
+    data = ReferenceDir() / "DATA.csv.gz"
     if data.exists():
         # the UAA, the arable activities (ARAB) and the grassland activities (GRSACT; the rotational grazing's area,
         # tools/build/build_grazing_biochar_options.py)

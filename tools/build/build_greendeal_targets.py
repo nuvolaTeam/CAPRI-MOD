@@ -23,7 +23,7 @@ a symbol does not carry has an empty cell (CAPRI sets no target there: landscape
 Until 29 October 2026 both files had no builder (written from a dump at 15 significant digits); the values are now the
 GDX's doubles.
 
-    python tools/build/build_greendeal_targets.py [--gams DIR] [--gdxlib DIR]
+    python tools/build/build_greendeal_targets.py [--gams DIR] [--raw DIR]   # --raw: a local copy of the raw set's capri/
 """
 from __future__ import annotations
 
@@ -38,7 +38,6 @@ from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repositor
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
-from _gdx import read_symbol  # noqa: E402
 
 GAMS = SOURCES / "gams"
 OUT = ROOT / "capri_data" / "scenarios" / "greendeal_group"   # the Green Deal group's data
@@ -68,12 +67,16 @@ def _geo_to_ms(source, name: str) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--gams", type=Path, default=GAMS)
-    ap.add_argument("--gdxlib", default=None)
+    ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
     a = ap.parse_args()
     gd = a.gams / "pol_input" / "greendeal"
-    land = {ms: v for ms, v in read_symbol(gd / "landscape_targets.gdx", "p_landscapeTargets", a.gdxlib)}
-    org = read_symbol(gd / "organic_targets.gdx", "p_organicTargetMS", a.gdxlib)
-    uaa = {ms: v for ms, v in read_symbol(gd / "organic_targets_uaa.gdx", "p_organicTargetUAA", a.gdxlib)}
+    # the three GDX files of pol_input/greendeal on the raw set (tools/lib/raw_set.records, as _gdx.read_symbol reads
+    # them; until 9 December 2026 read from the GAMS tree with GAMS's GDX library)
+    from raw_set import records
+    src = "gams/pol_input/greendeal"
+    land = {ms: v for ms, v in records(f"{src}/landscape_targets", "p_landscapeTargets", raw=a.raw)}
+    org = records(f"{src}/organic_targets", "p_organicTargetMS", raw=a.raw)
+    uaa = {ms: v for ms, v in records(f"{src}/organic_targets_uaa", "p_organicTargetUAA", raw=a.raw)}
     unknown = sorted({lt for _, lt, _ in org} - set(ORGANIC_COLS))
     if unknown:
         raise SystemExit(f"p_organicTargetMS has land types {unknown} the file has no column for")

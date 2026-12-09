@@ -185,9 +185,14 @@ def calibrate_demand(ms, fuel, cal_share, quts, price_rel):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--year", required=True, choices=["2017", "2030"])
-    ap.add_argument("--dump", type=Path, required=True)
-    ap.add_argument("--elas", type=Path, required=True)
+    ap.add_argument("--dump", type=Path, help="default: the year's market solution (tools/lib/_calibration.MARKET_DUMP) "
+                                               "as a listing of the raw set's file (tools/lib/raw_set.py)")
+    ap.add_argument("--elas", type=Path, help="default: the year's elasticity file, likewise")
     a = ap.parse_args()
+    from _calibration import MARKET_DUMP as _MD, elas_file as _ef
+    from raw_set import ExportListing
+    a.dump = a.dump or ExportListing(f"{_MD[int(a.year)]}.txt")
+    a.elas = a.elas or ExportListing(f"{_ef(int(a.year))}.csv")
     SRC = DUMP_DIR[str(a.year)] / f"biofuel_dataout_{a.year}.parquet"
     # the calibration whose Hessian the year takes (tools/lib/_calibration.py)
     from _calibration import ELAS_CALIBRATION, elas_file

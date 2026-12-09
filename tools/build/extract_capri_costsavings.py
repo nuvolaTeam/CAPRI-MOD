@@ -7,14 +7,15 @@ CAPRI calibrates the cost functions of its breeding, low-N feed, feed supplement
 envind/breeding.gms, low_n_feed.gms, no_histosols.gms, cover_crops.gms, tillage.gms:
     costsaving0 (ini) / costsaving1 (max) = v_Miti.m / (LEVL x DAYS/365)   (per activity unit)
 
-Input: gdxdump of the project lead's costsavings_ini_21730_jul15.gdx and costsavings_max_21730_jul15.gdx
-(2030, jul15 mitigation data). Kept: v_Miti records of the options other than NOC with a level or a
-marginal, EU regions (CAPRI 8-character codes).
+Input: the project lead's costsavings_ini_21730_jul15.gdx and costsavings_max_21730_jul15.gdx (2030, jul15 mitigation
+data) on the raw set (results/envind/costsavings_<ini|max>_21730_jul15, tools/lib/raw_set.py; until 9 December 2026 their
+gdxdumps, whose numbers have 15 significant digits). Kept: v_Miti records of the options TECHS with a level or a
+marginal other than GAMS's default 0 (the records a gdxdump lists), EU regions (CAPRI 8-character codes); Eps as 0.
 
 Output: capri_data/sources/intermediate/ghgtech/capri_costsavings_2030.parquet
         (region, activity, technology, target, run, level, marginal)
 
-    python tools/build/extract_capri_costsavings.py INI.csv MAX.csv
+    python tools/build/extract_capri_costsavings.py [--raw DIR]   # DIR: a local copy of the raw set's capri/ folder
 """
 from __future__ import annotations
 import argparse, re
@@ -68,14 +69,42 @@ def read(path, run):
     return rec
 
 
+def read_raw(run, raw=None):
+    """read's records from the raw set: v_Miti of costsavings_<run>_21730_jul15 for the options TECHS, where the level
+    or the marginal is not GAMS's default 0 (or is Eps), in the file's order; a +Inf, -Inf or NA level or marginal is not
+    a value (kept at 0, as read leaves it)."""
+    import math
+    import sys as _s
+    _s.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+    import pyarrow.parquet as pq
+    from raw_set import raw_file
+    f = raw_file(f"results/envind/costsavings_{run}_21730_jul15/v_Miti.parquet", raw)
+    # CAPRI's labels as written (LegSh, lowNFeed, 3NOP_tot, ...): the options matched without case, as GAMS does
+    techs = [x for x in pq.read_table(f, columns=["d3"]).column("d3").unique().to_pylist() if x.upper() in TECHS]
+    t = pq.read_table(f, columns=["d1", "d2", "d3", "d4", "level", "marginal", "special"],
+                      filters=[("d3", "in", techs)]).to_pandas()
+    t = t[t.d3.str.upper().isin(TECHS)]
+    sp = t.special.fillna("").astype(str)
+    rec = {}
+    for reg, act, tech, tgt, lv, mg, s_ in zip(t.d1, t.d2, t.d3, t.d4, t.level, t.marginal, sp):
+        has_l, has_m = (lv != 0 or "level:EPS" in s_), (mg != 0 or "marginal:EPS" in s_)
+        if not (has_l or has_m):
+            continue
+        d = rec.setdefault((reg, act, tech, tgt, run), {"level": 0.0, "marginal": 0.0})
+        if has_l and math.isfinite(lv):
+            d["level"] = float(lv)
+        if has_m and math.isfinite(mg):
+            d["marginal"] = float(mg)
+    return rec
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("ini", type=Path)
-    ap.add_argument("max", type=Path)
+    ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
     a = ap.parse_args()
     rows = []
-    for path, run in ((a.ini, "ini"), (a.max, "max")):
-        for (reg, act, tech, tgt, r), d in read(path, run).items():
+    for run in ("ini", "max"):
+        for (reg, act, tech, tgt, r), d in read_raw(run, a.raw).items():
             rows.append((reg, act, tech, tgt, r, d["level"], d["marginal"]))
     out = pd.DataFrame(rows, columns=["region", "activity", "technology", "target", "run", "level", "marginal"])
     dest = ROOT / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet"

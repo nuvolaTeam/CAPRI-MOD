@@ -60,7 +60,7 @@ from _capri_nq import read_supply_hessian  # noqa: E402
 from _model_regions import EU_MS  # noqa: E402  (codes/eu_market_blocks.csv)
 from build_noneu_market_supply_nq import DATA, num, read_param  # noqa: E402
 from _calibration import DATA_COL, MARKET_DUMP, elas_file  # noqa: E402  (a year's calibration point and terms)
-from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repository)
+from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of the raw set's files)
 
 
 def main():
@@ -71,7 +71,7 @@ def main():
     from capri_mod.data.inputs import year_dir
     out_dir = year_dir(ROOT / "capri_data", year) / "market"
     OUT, OUT_BASE = out_dir / f"eu_market_supply_nq_{year}.csv", out_dir / f"eu_market_supply_base_{year}.csv"
-    ELAS, DUMP = EXPORTS / f"{elas_file(year)}.csv", EXPORTS / f"{MARKET_DUMP[year]}.txt"
+    ELAS, DUMP = ExportListing(f"{elas_file(year)}.csv"), ExportListing(f"{MARKET_DUMP[year]}.txt")
     com = read_csv(ROOT / "capri_data" / "codes" / "model_commodities.csv")
     to_model = dict(zip(com.capri_code, com.code))
     to_model["MILK"] = "MILK"                                        # raw milk: the member state's dairy block

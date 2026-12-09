@@ -23,19 +23,18 @@ region -- which is exactly what the PMP calibration is trying to capture.
 
 Usage
 -----
-    python tools/build/extract_remaining_nine.py --export-dir /path/to/capri_export
+    python tools/build/extract_remaining_nine.py [--raw DIR]      # DIR: a local copy of the raw set's capri/ folder
+
+CAPREG's DATA2 at "Y" is read from the raw set (tools/lib/raw_set.capreg_data2: res_17<CC>/DATA2 of every
+country); until 9 December 2026 from its gdxdump listings capri_export/DATA2_<CC>.txt, which round to the dump's 15
+significant digits.
 """
 from __future__ import annotations
 
 import argparse
 import json
-import re
 from pathlib import Path
 
-import pandas as pd
-
-RECORD = re.compile(
-    r"^'([A-Z]{2}[A-Z0-9]{6})'\.'([A-Z0-9_]+)'\.'([A-Za-z0-9_]+)'\.'Y'\s+([-\d.Ee+]+)")
 
 LEVEL = "LEVL"
 PREMIUM = "PRME"
@@ -50,25 +49,22 @@ LAND_CATEGORIES = ["UAAR", "ARAB", "GRAE", "GRAI", "SETA", "FALL", "OLND"]
 WANTED = ({LEVEL, PREMIUM, HERD} | set(NUTRIENTS) | set(FEED_ITEMS))
 
 
-def parse(path: Path) -> pd.DataFrame:
-    rows = []
-    with open(path, encoding="utf-8", errors="replace") as fh:
-        for line in fh:
-            m = RECORD.match(line)
-            if m and m.group(3) in WANTED:
-                rows.append((m.group(1), m.group(2), m.group(3), float(m.group(4))))
-    return pd.DataFrame(rows, columns=["region", "activity", "item", "value"])
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--export-dir", required=True, type=Path)
+    ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
     ap.add_argument("--data-dir", type=Path, default=Path("capri_data"))
     args = ap.parse_args()
 
-    files = sorted(args.export_dir.glob("DATA2_*.txt"))
-    print(f"parsing {len(files)} files for {len(WANTED)} items...")
-    df = pd.concat([parse(f) for f in files], ignore_index=True)
+    import sys as _sys0
+    _sys0.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+    from raw_set import capreg_data2
+    print(f"reading CAPREG's DATA2 of the raw set for {len(WANTED)} items...")
+    df = capreg_data2(WANTED, args.raw)
+    # the listings' records: CAPRI's region codes of 8 characters, its column and row codes
+    df = df[df.region.str.fullmatch(r"[A-Z]{2}[A-Z0-9]{6}") & df.activity.str.fullmatch(r"[A-Z0-9_]+")
+            & df.item.str.fullmatch(r"[A-Za-z0-9_]+")]
     df = df.drop_duplicates(["region", "activity", "item"], keep="last")
 
     # the model's regions are CAPRI's regional units (codes/regional_units.csv): each CAPRI code is its own region

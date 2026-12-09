@@ -42,11 +42,11 @@ import pandas as pd
 
 import functools as _ft
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
-from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repository)
+from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of the raw set's files)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-DATA = EXPORTS / "data_market_1730defaulta.csv"
-DUMP = EXPORTS / "markmarket_greendeal_1730et_base_1717.txt"
+DATA = ExportListing("data_market_1730defaulta.csv")
+DUMP = ExportListing("markmarket_greendeal_1730et_base_1717.txt")
 #: per year: the column of the calibration point (the ex-post mode's is the base year's, Data_CAL "BAS")
 DATA_COL = {2030: "CAL", 2017: "BAS"}
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
@@ -69,7 +69,7 @@ def main() -> None:
     from capri_mod.data.inputs import year_dir
     OUT = year_dir(ROOT / "capri_data", year) / "market"
     from _calibration import elas_file  # the calibration whose terms a year takes (tools/lib/_calibration.py)
-    ELAS = EXPORTS / f"{elas_file(year)}.csv"
+    ELAS = ExportListing(f"{elas_file(year)}.csv")
     sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
     import build_bilateral_market as BM
     from _market_regions import model_region  # the market's grouping step (tools/lib/_market_regions.py)

@@ -6,8 +6,13 @@
   animal activity, from CAPRI's 2030 reference results (gd_full) - ammo_tech.gms uses them
   (data(rs,maact,"mann"/"days","y")) to turn manure into storage volume.
 
-Usage: python tools/build/build_ammonia_herd_inputs.py <scen.zip> <gd_full.zip>
+Usage: python tools/build/build_ammonia_herd_inputs.py [--raw DIR]
        python tools/build/build_ammonia_herd_inputs.py --year 2017 [--raw DIR]
+(DIR: a local copy of the raw set's capri/ folder; default: downloaded)
+
+2030 from the raw set (tools/lib/raw_set.py): dat/scen/ghgtech/AD_basedata's p_Heads and the 2030 reference's dataOut
+(results/capmod/res_2_1730greendeal_refdefaulta); until 9 December 2026 from the exports scen.zip (its
+AD_basedata/p_Heads.csv.gz) and gd_full.zip (gd_full.txt, the dataOut's gdxdump, 15 significant digits).
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, capri_mann_days_2030.csv in
 capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/; 2017, the base year: the same items (LEVL, MANN, DAYS
@@ -16,7 +21,7 @@ data(rs, maact, "mann"/"days", "y")), capri_mann_days_2017.csv in capri_data/201
 rewritten: it has no year), read from the kept extract capri_data/sources/raw/capri/results/capreg/capreg_y_2017.parquet
 (tools/lib/_year_io.capreg_y); DIR: a local copy of the raw set's capri/ folder, to re-extract it.
 """
-import csv, gzip, io, sys, zipfile
+import csv, sys
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "abatement" / "ammonia"
@@ -24,30 +29,33 @@ ANIMALS = {b"DCOL", b"DCOH", b"DCOW", b"BULL", b"BULH", b"BULF", b"HEIL", b"HEIH
            b"CAMF", b"CAFF", b"CAMR", b"CAFR", b"PIGF", b"SOWS", b"HENS", b"POUF", b"SHGM", b"SHGF"}
 
 
-def heads(scen_zip):
-    z = zipfile.ZipFile(scen_zip)
-    raw = z.read("scen/ghgtech/AD_basedata/p_Heads.csv.gz")
-    rows = list(csv.reader(io.StringIO(gzip.decompress(raw).decode("utf-8"))))
+def heads(raw=None):
+    """p_Heads.csv: CAPRI's heads by farm-size class (dat/scen/ghgtech/AD_basedata, p_Heads), in the file's order."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))
+    from raw_set import symbol
+    t = symbol("dat/scen/ghgtech/AD_basedata", "p_Heads", raw)
     with open(OUT / "p_Heads.csv", "w", newline="") as f:
         w = csv.writer(f); w.writerow(["region", "ad_activity", "size_class", "value"])
-        for r in rows[1:]:
+        for r in zip(t.d1, t.d2, t.d3, t.value.astype(float)):
             w.writerow(r)
-    return len(rows) - 1
+    return len(t)
 
 
-def mann_days(gd_zip, year=b"2030"):
-    z = zipfile.ZipFile(gd_zip); n = 0
-    with z.open("gd_full.txt") as f, open(OUT.parents[2] / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv", "w", newline="") as g:
+def mann_days(raw=None, year="2030"):
+    """capri_mann_days_2030.csv: the 2030 reference's dataOut records of the animal activities ANIMALS (third
+    dimension) where one of the second to fourth dimensions is MANN, DAYS or LEVL, at the year; region, activity,
+    item (the fourth dimension), value, in the file's order (as the dump's lines were read until 9 December 2026)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))
+    from raw_set import dataout
+    acts = sorted(a.decode() for a in ANIMALS)
+    t = dataout(filters=[("d5", "=", year), ("d3", "in", acts)], raw=raw)
+    it = ("MANN", "DAYS", "LEVL")
+    t = t[t.d2.isin(it) | t.d3.isin(it) | t.d4.isin(it)]
+    with open(OUT.parents[2] / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv", "w", newline="") as g:
         w = csv.writer(g); w.writerow(["region", "activity", "item", "value"])
-        for raw in f:
-            if b"'MANN'" not in raw and b"'DAYS'" not in raw and b"'LEVL'" not in raw:
-                continue
-            p = raw.split(b"'.'")
-            if len(p) < 5 or p[2] not in ANIMALS or not p[4].startswith(year):
-                continue
-            reg = p[0].lstrip(b"'").decode(); val = raw.rsplit(None, 1)[-1].rstrip(b",")
-            w.writerow([reg, p[2].decode(), p[3].decode(), float(val)]); n += 1
-    return n
+        for r in zip(t.d1, t.d3, t.d4, t.value.astype(float)):
+            w.writerow(r)
+    return len(t)
 
 
 def mann_days_2017(raw=None):
@@ -81,5 +89,6 @@ if __name__ == "__main__":
             sys.exit(0)
         sys.argv = sys.argv[:1] + sys.argv[3:]
     (OUT.parents[2] / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia").mkdir(parents=True, exist_ok=True)
-    print("p_Heads rows:", heads(sys.argv[1]))
-    print("MANN/DAYS rows:", mann_days(sys.argv[2]))
+    raw = Path(sys.argv[2]) if sys.argv[1:2] == ["--raw"] else None
+    print("p_Heads rows:", heads(raw))
+    print("MANN/DAYS rows:", mann_days(raw))

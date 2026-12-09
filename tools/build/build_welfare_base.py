@@ -43,21 +43,20 @@ from pathlib import Path
 
 import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
-from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repository)
+from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of the raw set's files)
 from _calibration import elas_file  # noqa: E402  (the calibration whose terms a year takes)
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from capri_mod.csvio import read_csv, to_csv  # noqa: E402
 
-UP = EXPORTS
-ELAS = UP / "elas_2_1730defaulta.csv"
-DATA = UP / "data_market_1730defaulta.csv"
-DUMP = UP / "markmarket_greendeal_1730et_base_1717.txt"
+ELAS = ExportListing("elas_2_1730defaulta.csv")         # CAPRI's exports as listings of the raw set's files
+DATA = ExportListing("data_market_1730defaulta.csv")
+DUMP = ExportListing("markmarket_greendeal_1730et_base_1717.txt")
 OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "welfare_base_2030.csv"
 #: per year: the Hessians' file, DATA_CAL's column, the market solution's dump and its year (2017: CAPRI's ex-post mode)
 SOURCES = {2030: (ELAS, "CAL", DUMP, "2030"),
-           2017: (UP / f"{elas_file(2017)}.csv", "BAS", UP / "market_base_1717.txt", "2017")}
+           2017: (ExportListing(f"{elas_file(2017)}.csv"), "BAS", ExportListing("market_base_1717.txt"), "2017")}
 #: CAPRI's oilseeds (SED: their processing is priced at the crushing margin)
 SED = {"RAPE", "SUNF", "SOYA", "OLIV"}
 ITEMS = ("PROD", "PPRI", "PROC", "FEED", "ARM1P", "HCON", "CPRI")

@@ -17,9 +17,16 @@ The group mapping is EPRD_TO_GRP from gams/sets.gms:2918, already ported into
 capri_pmp.py. Note that the variant in gams/capdis/sets.gms uses a different
 group set and must not be used.
 
+Read from the raw set (tools/lib/raw_set.py): results/capreg/pmppar_17<CC>, the symbols p_pmpQuadTechn (the records
+whose two last indices are T1 or T, the activity's own term) and p_pmpQuadPact, for every country file the raw set
+holds (tools/pipeline/capri_raw_manifest.json), in the countries' order; a (region, activity) or (region, group,
+group) met twice keeps the last. Until 9 December 2026 read from gdxdump listings of the same GDX files
+(capri_export/quadTechn_<CC>.txt, quadPact_<CC>.txt), which round to the dump's 15 significant digits; the raw set's
+values are the GDX's doubles.
+
 Usage
 -----
-    python tools/build/ingest_pmp_terms.py --export-dir /path/to/capri_export
+    python tools/build/ingest_pmp_terms.py [--raw DIR]      # DIR: a local copy of the raw set's capri/ folder
 """
 from __future__ import annotations
 
@@ -30,37 +37,31 @@ from pathlib import Path
 
 import pandas as pd
 
-TECHN = re.compile(
-    r"^'([A-Z]{2}[A-Z0-9]{6})'\.'([A-Z0-9]+)'\.'(?:T1|T)'\.'(?:T1|T)'\s+([-\d.Ee+]+)")
-PACT = re.compile(
-    r"^'([A-Z]{2}[A-Z0-9]{6})'\.'([A-Z0-9]+)'\.'([A-Z0-9]+)'\s+([-\d.Ee+]+)")
+ROOT = Path(__file__).resolve().parents[2]
+MANIFEST = ROOT / "tools" / "pipeline" / "capri_raw_manifest.json"
+PMPPAR = re.compile(r"capri/(results/capreg/pmppar_17[A-Z]{2})")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--export-dir", required=True, type=Path)
+    ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
     ap.add_argument("--data-dir", type=Path, default=Path("capri_data"))
     args = ap.parse_args()
-
     # the model's regions are CAPRI's regional units (codes/regional_units.csv): each CAPRI code is its own region
     # (until 27 October 2026 mapped through shared/nuts_crosswalk.json, which left 21 regions unmatched)
     import sys as _sys
     _sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'lib'))
     from _model_regions import UNITS
+    from raw_set import symbol
     rev = {u: u for u in UNITS}
-
+    sources = sorted(m[1] for k in json.loads(MANIFEST.read_text())["sources"] if (m := PMPPAR.fullmatch(k)))
     techn, pact = [], []
-    for f in sorted(args.export_dir.glob("quadTechn_*.txt")):
-        for line in open(f, encoding="utf-8", errors="replace"):
-            m = TECHN.match(line)
-            if m:
-                techn.append((m.group(1), m.group(2), float(m.group(3))))
-    for f in sorted(args.export_dir.glob("quadPact_*.txt")):
-        for line in open(f, encoding="utf-8", errors="replace"):
-            m = PACT.match(line)
-            if m:
-                pact.append((m.group(1), m.group(2), m.group(3), float(m.group(4))))
-
+    for src in sources:
+        q = symbol(src, "p_pmpQuadTechn", args.raw)
+        q = q[q.d3.isin(["T1", "T"]) & q.d4.isin(["T1", "T"])]
+        techn += list(zip(q.d1, q.d2, q.value.astype(float)))
+        q = symbol(src, "p_pmpQuadPact", args.raw)
+        pact += list(zip(q.d1, q.d2, q.d3, q.value.astype(float)))
     dt = pd.DataFrame(techn, columns=["region", "activity", "value"])
     dp = pd.DataFrame(pact, columns=["region", "group1", "group2", "value"])
     dt["model_region"] = dt.region.map(rev)

@@ -26,6 +26,10 @@ extend_rd_baseline.gms and policy/rd_logic.gms, called from scen/Premiums/rd/def
         define_second_pillar_baseline.gms)
 
     python tools/build/build_rd_inputs.py [--gams DIR] [--dat DIR] [--budget FILE]
+
+The GDX files are read from the raw set (dat/policy, dat/baseline, results/policy/rd_budget; tools/lib/raw_set.records,
+as tools/lib/_gdx.read_symbol reads them) unless --dat or --budget names a local copy (until 9 December 2026
+capri_sources/dat_local and capri_sources/results/policy).
 """
 from __future__ import annotations
 
@@ -48,10 +52,19 @@ LOAD_RDP = Path("policy") / "load_rdp_spend_and_budget.gms"
 SECOND_PILLAR = Path("scen") / "Premiums" / "rd" / "define_second_pillar_baseline.gms"
 
 
-def read_gdx(path: Path, symbol: str, eps=0.0) -> list:
-    """The records of a GDX symbol (tools/lib/_gdx.py), EPS as eps."""
+def read_gdx(path, symbol: str, eps=0.0) -> list:
+    """The records of a GDX symbol, EPS as eps: path a local GDX file (tools/lib/_gdx.py) or a source of the raw set,
+    "dat/policy/rdNewMeasuresRegDist" (tools/lib/raw_set.records)."""
+    if isinstance(path, str):
+        from raw_set import records
+        return records(path, symbol, eps=eps)
     from _gdx import read_symbol
     return read_symbol(path, symbol, eps=eps)
+
+
+def _dat(a, folder: str, stem: str):
+    """A dat GDX file: the local copy under --dat, else the raw set's dat/<folder>/<stem>."""
+    return a.dat / folder / f"{stem}.gdx" if a.dat else f"dat/{folder}/{stem}"
 
 
 def _text(p: Path) -> str:
@@ -86,10 +99,11 @@ def set_literal(text: str, name: str) -> list:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--gams", type=Path, default=SOURCES / "gams")
-    ap.add_argument("--dat", type=Path, default=SOURCES / "dat_local")
-    ap.add_argument("--budget", type=Path, default=SOURCES / "results" / "policy" / "rd_budget.gdx")
+    ap.add_argument("--dat", type=Path, help="a local dat folder (default: the raw set's dat)")
+    ap.add_argument("--budget", type=Path, help="a local rd_budget.gdx (default: the raw set's results/policy)")
     ap.add_argument("--base-year", default="2017")
     a = ap.parse_args()
+    a.budget = a.budget or "results/policy/rd_budget"
     out = ROOT / "capri_data" / a.base_year / "policy"
     out.mkdir(parents=True, exist_ok=True)
 
@@ -106,14 +120,14 @@ def main() -> None:
     budget = pd.DataFrame(budget, columns=["region", "year", "measure", "plan_spend", "meur", "eps"])
     years = pd.DataFrame([(row[0], int(row[1])) for row in read_gdx(a.budget, "rdp_simyy")], columns=["rdp", "year"])
 
-    keys = pd.DataFrame([(r, s, v) for r, s, v in read_gdx(a.dat / "policy" / "rdNewMeasuresRegDist.gdx",
+    keys = pd.DataFrame([(r, s, v) for r, s, v in read_gdx(_dat(a, "policy", "rdNewMeasuresRegDist"),
                                                           "p_rdNewMeasuresRegDist") if s in shocks],
                         columns=["region", "shock", "share"])
-    land = pd.DataFrame(read_gdx(a.dat / "baseline" / "clueLandPartition.gdx", "p_clueLandPart"),
+    land = pd.DataFrame(read_gdx(_dat(a, "baseline", "clueLandPartition"), "p_clueLandPart"),
                         columns=["region", "land_cover", "area_type", "kha"])
-    fadn = pd.DataFrame(read_gdx(a.dat / "baseline" / "ae_lfa_fes.gdx", "p_fes"),
+    fadn = pd.DataFrame(read_gdx(_dat(a, "baseline", "ae_lfa_fes"), "p_fes"),
                         columns=["ms", "farm_type", "lfa", "ae", "unit", "value"])
-    se = pd.DataFrame([(r, int(y), s, v) for r, y, s, i, v in read_gdx(a.dat / "policy" / "rd_spend_2007_2013_se.gdx",
+    se = pd.DataFrame([(r, int(y), s, v) for r, y, s, i, v in read_gdx(_dat(a, "policy", "rd_spend_2007_2013_se"),
                                                                       "p_seLbuData") if i.lower() == "ceilval"],
                       columns=["region", "year", "scheme", "ceiling_meur"])
 

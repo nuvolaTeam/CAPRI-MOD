@@ -69,7 +69,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
-from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repository)
+from raw_set import ExportListing  # noqa: E402  (CAPRI's exports, written from the raw set)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -77,8 +77,9 @@ sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "chec
 from build_noneu_market_supply_nq import EU_RM, UNITS, num, read_param  # noqa: E402
 from _calibration import DATA_COL  # noqa: E402  (a year's calibration point)
 
-UP = EXPORTS
-DATA = UP / "data_market_1730defaulta.csv"
+#: the market calibration's data (the raw set's results/baseline/data_market_1730defaulta as the export's listing; until
+#: 9 December 2026 capri_sources/exports/data_market_1730defaulta.csv)
+DATA = ExportListing("data_market_1730defaulta.csv")
 CAL = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "arm" / "nutrient_cont_usda_p_nutrientCont.parquet"
 OUT = ROOT / "capri_data" / "2017" / "market"
 #: arm/arm_sets.gms XX_ANIM_FEED (MEAT_DEF + EGGS + MILK)

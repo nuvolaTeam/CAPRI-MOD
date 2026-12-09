@@ -14,7 +14,7 @@ set_global_variables.gms l. 55) select in tillage.gms:
     l. 547-549).
 The statements are read from CAPRI's tillage.gms itself (its active branch for these settings, tools/lib/
 gams_preproc.py); the tillage regions (map_TillReg) and the tillage crops (CFACTOR_ARAB, the set tillage.gms l. 324
-uses) as CAPRI's run instantiated them (sim_ini_21730's sets, capri_sources/reference/sets/simini_21730; the crops and
+uses) as CAPRI's run instantiated them (sim_ini_21730's sets on the raw set, tools/lib/raw_set.reference_listing; the crops and
 MCACT through capri_data/codes/capri, tools/build/build_code_lists.py).
 
 The tillage area (sum of the levels of the tillage crops) and the tillage share of the crop area (DATA(ru, UAAR,
@@ -24,8 +24,8 @@ run's marginal values are in 2030 money; both are divided by the model's deflato
 table is in the model's (2017) money.
 
 Sources: capri_data/sources/raw/capri/dat/envind/tillageCover.parquet (the project lead's gdxdump of tillageCover.gdx,
-p_tillageCover, converted one to one), capri_sources/gams/envind/tillage.gms, capri_sources/reference/sets/
-simini_21730/map_TillReg.csv, capri_data/codes/capri/CFACTOR_ARAB.csv and MCACT.csv, the two tables above.
+p_tillageCover, converted one to one), capri_sources/gams/envind/tillage.gms, sim_ini_21730's map_TillReg (the raw set;
+capri_sources/reference/sets until 9 December 2026), capri_data/codes/capri/CFACTOR_ARAB.csv and MCACT.csv, the two tables above.
 
 Output: tillage_options_<year>.csv in the year's folder (capri_data/2017/abatement/mitigation/tillage_options.csv until
 5 December 2026)
@@ -57,12 +57,12 @@ sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from gams_preproc import preprocess                                     # noqa: E402
 from _money import deflator                                             # noqa: E402
 from _sources_io import read_source                                     # noqa: E402
-from paths import SOURCES, REFERENCE  # noqa: E402  (CAPRI's material outside the repository)
+from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
+from raw_set import reference_listing  # noqa: E402  (sim_ini_21730 on the raw set)
 from capri_mod.supply.equations.tillage import (                       # noqa: E402
     p_tillageCover_shares, IniShare_till, MaxIncrease_till, relSubs_till, Subs_till, pmpParsqr_till, pmpParlin_till)
 
 GAMS = SOURCES / "gams"
-SETS = REFERENCE / "sets" / "simini_21730"
 CODES = ROOT / "capri_data" / "codes" / "capri"
 TILLAGE = GAMS / "envind" / "tillage.gms"
 COVER = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "envind" / "tillageCover.parquet"
@@ -132,7 +132,7 @@ def main(check: bool = False, year: int = 2030):
     from _year_io import capreg_y, ypath
     OUT = ypath("abatement/mitigation/tillage_options_{SIMY}.csv", year)
     P = read_parameters()
-    mt = pd.read_csv(SETS / "map_TillReg.csv", dtype=str)
+    mt = pd.read_csv(reference_listing("map_TillReg"), dtype=str)
     till_reg = {r: t.capitalize() for r, t in zip(mt["d0"], mt["d1"])}        # NORTH -> North, as tillage.gms writes
     arab = sorted(pd.read_csv(CODES / "CFACTOR_ARAB.csv", dtype=str)["code"].str.upper())
     mcact = set(pd.read_csv(CODES / "MCACT.csv", dtype=str)["code"].str.upper())

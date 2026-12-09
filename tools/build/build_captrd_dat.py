@@ -15,8 +15,8 @@ and from CAPRI's code (capri_data/sources/raw/capri/gams, the same converter):
   baseline/labour_ageline_p_minLabourPerAct.parquet  p_minLabourPerAct(act)  minimum labour per activity unit (h, 2008)
 and CAPRI's sugar quota GDX input_load_sugar_quotas.gdx (capri_data/sources/raw/capri/dat/sugar, README there):
   p_SQuotas, p_PPSQRenounce, p_PPSQCBuyBack (p_PPSQWithdraw: no records)
-and CAPRI's farm holders' age lines dat/baseline/ageline.gdx AGELINE(region, age, year) from the parquet mirror of
-CAPRI's dat folder (ageline.parquet: uni_0 region, uni_1 age, uni_2 year; the year label "ageline" kept as it is,
+and CAPRI's farm holders' age lines dat/baseline/ageline.gdx AGELINE(region, age, year) from the raw set (d1 region, d2
+age, d3 year; until 9 December 2026 the parquet mirror of CAPRI's dat folder; the year label "ageline" kept as it is,
 CAPTRD reads only the years of its YEARS set), read by baseline/labour_ageline.gms (captrd.gms l. 902)
 CAPTRD includes livestock_units from policy/rd_static.gms or the policy sets, the biofuel parameters at captrd.gms
 l. 340-341 (%NewBiofuelModule% = ON), the quota and set-aside data in captrd/captrd_policy.gms.
@@ -26,7 +26,7 @@ GAMS labels are case-insensitive: they are written in upper case ("BioE" is BIOE
 Output: capri_data/pipeline/captrd/dat/{p_luunits, p_extrrates, p_byproduct, p_mquotadat, p_mquotareg,
 p_smallprodshare, p_squotas, p_ppsqrenounce, p_ppsqcbuyback, p_minlabourperact, ageline}.csv
 
-    python tools/build/build_captrd_dat.py [--ageline AGELINE.parquet]
+    python tools/build/build_captrd_dat.py [--raw DIR]     # DIR: a local copy of the raw set's capri/ folder
 """
 from __future__ import annotations
 
@@ -39,9 +39,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat"
 OUT = ROOT / "capri_data" / "pipeline" / "captrd" / "dat"
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
-from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
-AGELINE = SOURCES / "dat" / "baseline" / "ageline" / "ageline.parquet"
+#: the raw set's folder of CAPRI's dat/baseline/ageline.gdx (tools/lib/raw_set.py; until 9 December 2026 its parquet
+#: mirror capri_sources/dat/baseline/ageline/ageline.parquet, columns uni_0, uni_1, uni_2, value)
+AGELINE = "dat/baseline/ageline"
 
 
 def _records(rel: str, cols, upper: int):
@@ -66,7 +67,7 @@ def _write(name, header, rows):
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--ageline", type=Path, default=AGELINE)
+    ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
     a = ap.parse_args()
     _write("p_luunits", ["act", "value"],
            _records("raw/capri/dat/policy/livestock_units_p_LUUnits.parquet", ["act", "value"], 1))
@@ -89,10 +90,12 @@ def main() -> None:
         _write(f.lower(), hdr, [(*r[:-1], float(r[-1])) for r in rd[1:]])
     _write("p_minlabourperact", ["act", "value"],
            _records("raw/capri/gams/baseline/labour_ageline_p_minLabourPerAct.parquet", ["act", "value"], 1))
-    import pandas as pd
-    ag = pd.read_parquet(a.ageline)
+    from raw_set import symbol
+    ag = symbol(AGELINE, "ageline", a.raw)
+    if (ag["special"].fillna("").astype(str) != "").any():
+        raise ValueError(f"ageline: special values {sorted(set(ag['special']))}")
     _write("ageline", ["region", "age", "year", "value"],
-           [(str(r.uni_0).upper(), str(r.uni_1).upper(), str(r.uni_2).upper(), float(r.value))
+           [(str(r.d1).upper(), str(r.d2).upper(), str(r.d3).upper(), float(r.value))
             for r in ag.itertuples(index=False)])
 
 

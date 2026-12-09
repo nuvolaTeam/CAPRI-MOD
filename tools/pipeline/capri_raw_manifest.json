@@ -1,7 +1,7 @@
 {
  "repo": "nuvolaTeam/capri-mod-raw",
  "repo_type": "dataset",
- "revision": "af45a2b3f196189feabfaa3cdb11a9ad2ce42768",
+ "revision": "7e4490d8dec93a62d2197f1e9bf209a1a9ad8d74",
  "revision_note": "the dataset commit these files are at; uploads are no longer tagged, each file is pinned by its SHA-256 (the project lead, 12 November 2026)",
  "history": [
   {
@@ -109,6 +109,31 @@
    "date": "2026-12-09",
    "note": "CAPRI star 3.0's dat folder: the 76 files that are not GDX which COCO reads (GAMS data files, a .prn, 4 workbooks; porkreq.gms in the set already with the same data), as Parquet, each checked (tools/build/publish_capri_data_files.py)",
    "files_added": 208
+  },
+  {
+   "date": "2026-12-09",
+   "note": "CAPRI star 3.0's dat folder: the 8 files the pipeline reads that the raw set lacked (F14)",
+   "files_added": 45
+  },
+  {
+   "date": "2026-12-09",
+   "note": "CAPRI's GUI folder: the Green Deal batch and the GUI definition, as text lines (received 9 December 2026)",
+   "files_added": 4
+  },
+  {
+   "date": "2026-12-09",
+   "note": "Received 9 December 2026: FAO_agg_17_defaulta, the 2030 endogenous-technology reference's ini run, the 2017 calibration run, supply_elas_2_1720 of every country",
+   "files_added": 162
+  },
+  {
+   "date": "2026-12-09",
+   "note": "CAPRI's GAMS tree: the Green Deal targets' three GDX files (pol_input/greendeal)",
+   "files_added": 6
+  },
+  {
+   "date": "2026-12-09",
+   "note": "sim_ini_21730's acronym table (_acronyms.csv, from the same GDX; tools/build/convert_capri_gdx.py writes it since)",
+   "files_added": 1
   }
  ],
  "layout": "capri/<CAPRI folder: dat/<subfolder>, results/<module>>/<file name>/<symbol>.parquet and _symbols.csv; no originals (11 November 2026)",
@@ -4769,6 +4794,14 @@
    "sha256": "e11ae8627911e021d51ae85910f3d1240e2382ede0dbcd651f107dba805da3d7",
    "size": 30481
   },
+  "capri/dat/envind/nvzShare_LU/_symbols.csv": {
+   "sha256": "ba44613cfe1f377152fb3ec7209aa0b5c59e79c2158e94a72a0047d3b1c703bc",
+   "size": 77
+  },
+  "capri/dat/envind/nvzShare_LU/p_nvzShare_lu.parquet": {
+   "sha256": "c301cfa4da219f0c0b2278c1c782c7b8a890363f46dea7f62a247b94007a630c",
+   "size": 3458
+  },
   "capri/dat/envind/serbia_luc_nir/_symbols.csv": {
    "sha256": "aa556949e47b148461da48c5d45cb20ce4f55621761ee02d13091eaa3abd1a2a",
    "size": 70
@@ -5000,6 +5033,30 @@
   "capri/dat/envind/waterMetersPerHa/p_waterTMeters.parquet": {
    "sha256": "f9fac3df1e7d50bae84b105a9c98e79f04a4d54b9cd677f12f8df7ec3fd38cb0",
    "size": 3720
+  },
+  "capri/dat/estnlp/results/PELA.parquet": {
+   "sha256": "96c2a9705d8d7642cb4fe45571657ef4027207ac15059f2f11208e94cb2f16d4",
+   "size": 4397238
+  },
+  "capri/dat/estnlp/results/PELAGRP.parquet": {
+   "sha256": "e0f14f103da7fb129794cad8d0dde071e2b7c4a98415e817b3d849abda4b9d93",
+   "size": 1039275
+  },
+  "capri/dat/estnlp/results/VA.parquet": {
+   "sha256": "aa692700be6075ca343d359295ca3038823648d55a7fefdeabb9aab53f40e0f9",
+   "size": 7171459
+  },
+  "capri/dat/estnlp/results/VB.parquet": {
+   "sha256": "2d0194a87e4670962dcc6178e5f67d54b26d322bf67f190003f1b1118110bfcb",
+   "size": 72419
+  },
+  "capri/dat/estnlp/results/VD.parquet": {
+   "sha256": "7253bd0b28d830ca36ab7f68589e31457a9f4f46ef40c7f33bd5c1909f2dba8f",
+   "size": 78434
+  },
+  "capri/dat/estnlp/results/_symbols.csv": {
+   "sha256": "4cd34ab9654fc5b1ca52ae597d57b0bc0fd5e9267dd466919a77945a584742ae",
+   "size": 327
   },
   "capri/dat/fao/hilda_land/hilda_data_LUC_CountryLevl/Hilda.parquet": {
    "sha256": "ef8a16555571fe16bcd15b55af52aa66b398a18406f5424f03388e565dcfab3e",
@@ -5300,6 +5357,14 @@
   "capri/dat/fert/ifa_dat/p_SEPAFertDat_prep.parquet": {
    "sha256": "8ca233c24e960e4463937e7c507c814d8aa15bf235a872b48e6bb66439d4dae7",
    "size": 2038
+  },
+  "capri/dat/fert/nuts2_center_distance/_symbols.csv": {
+   "sha256": "fcc6c1ab0afd78f688d028eb9bbc06c223d2553db2e90c832679023bfdcf5939",
+   "size": 87
+  },
+  "capri/dat/fert/nuts2_center_distance/nuts2_center_distance.parquet": {
+   "sha256": "0931f5cfc1e0d72e5757cc8c134c10f7bbe4a79125ef59f08e1be781f23a6d09",
+   "size": 434054
   },
   "capri/dat/global/GLOBIOM-EU_EUCLIMIT6_S2_50CV/ACR_COMPARE.parquet": {
    "sha256": "8a91cb5c3a8cc8201bdeff60b4719cf2e4c4bf93f7f2458ef5d1ec6c2508c592",
@@ -5641,6 +5706,138 @@
    "sha256": "9ff6567e08be8d18250e1c5b8c302ea64179ceb1ecbef82c8007f721685c0af5",
    "size": 4422
   },
+  "capri/dat/miterra/LitRevAmmoTech/_symbols.csv": {
+   "sha256": "bc312732a69cc3531fb3b3e9a3cd0c95c3a256c3b0f7ba03f6931949abbe5c53",
+   "size": 143
+  },
+  "capri/dat/miterra/LitRevAmmoTech/p_litRevAmmoTechsAdd.parquet": {
+   "sha256": "28c54c6dc80ac4d40a20f991822f03eec1b0958ea9c2ea37152fb10aa4121e7c",
+   "size": 25378
+  },
+  "capri/dat/miterra/LitRev_input_manStor/_symbols.csv": {
+   "sha256": "e72c33eb5258d4119b3572dda2567a748e201b5c95bba6cc014fbf4dfb4a842d",
+   "size": 204
+  },
+  "capri/dat/miterra/LitRev_input_manStor/p_factRunStor.parquet": {
+   "sha256": "897d7157c2f573b0955fdb7956935b34bdd7d00f98477cb618dda3eb0aafc084",
+   "size": 2330
+  },
+  "capri/dat/miterra/LitRev_input_manStor/p_fracStorType.parquet": {
+   "sha256": "74f1f162f70a5aa8b56a3a6b5f25f11e2f08fa93d23b19c94d1fa80326bf910a",
+   "size": 2596
+  },
+  "capri/dat/miterra/LitRev_inputs/CorrND.parquet": {
+   "sha256": "77aff2504fa7ff987df2ada7cc84d5a9cc81f4cb08703330054e9d2d960a9a5b",
+   "size": 2318
+  },
+  "capri/dat/miterra/LitRev_inputs/EmFracFert.parquet": {
+   "sha256": "cdbea701e656dbe4c6516581ce8c359c5e3e6816895a82bb14076e868cea43df",
+   "size": 2812
+  },
+  "capri/dat/miterra/LitRev_inputs/FracEmAppl.parquet": {
+   "sha256": "d93883af876b1eb208e875b88bd12927a3d4adb67268c311320542fcb0b1b7fb",
+   "size": 3280
+  },
+  "capri/dat/miterra/LitRev_inputs/FracEmHouse.parquet": {
+   "sha256": "a42d48dc8880087d280548302737987baa333a034ec70dd38f80290bc5d3a36e",
+   "size": 3797
+  },
+  "capri/dat/miterra/LitRev_inputs/FracEmStorage.parquet": {
+   "sha256": "236de13decf5a6efdead0eafa02116414a3275191704e83b9306e804d4bf79e7",
+   "size": 4322
+  },
+  "capri/dat/miterra/LitRev_inputs/FracToepHouse.parquet": {
+   "sha256": "9ae3e674c770aa9c6977bc241b96ff47783ece53dcbe88e79a29f30e401cd49a",
+   "size": 2790
+  },
+  "capri/dat/miterra/LitRev_inputs/FracToepStorage.parquet": {
+   "sha256": "31f1872bf1694a9e5a5b70077581981ff961abb98da668f39fab162dbef62362",
+   "size": 3083
+  },
+  "capri/dat/miterra/LitRev_inputs/FracUseFert.parquet": {
+   "sha256": "4c687da06330b3daa03499e2c7890f2feb77782a4670cc35f21c9d6817321136",
+   "size": 2526
+  },
+  "capri/dat/miterra/LitRev_inputs/NN_CorrFertFactDeviation.parquet": {
+   "sha256": "344ae2c5152f0e7f250852edabd1e09a93c80f0a3ad1587d7c6a0051a278c299",
+   "size": 3911
+  },
+  "capri/dat/miterra/LitRev_inputs/ScalarArray.parquet": {
+   "sha256": "755b4fbeca1b2fc0279d99c2779bd72179585404ef2e2870786d6d31deb55691",
+   "size": 2046
+  },
+  "capri/dat/miterra/LitRev_inputs/_symbols.csv": {
+   "sha256": "7c932e651f84a29514faaf3164ee632699f649188e02f4fbb95d052360b91c5b",
+   "size": 908
+  },
+  "capri/dat/miterra/LitRev_inputs/bNumAniRAINS.parquet": {
+   "sha256": "c30cda69458d122ff4f279238ecce40bbae76448c448d25409c9d2114ddc4a7d",
+   "size": 6835
+  },
+  "capri/dat/miterra/LitRev_inputs/rCorrND.parquet": {
+   "sha256": "ae3212cc64d31ee60460cf68a1ee1dee9e460399fb92f4a2cc04afbfc27791be",
+   "size": 3779
+  },
+  "capri/dat/miterra/LitRev_inputs/rLFManureBasis.parquet": {
+   "sha256": "ee52629a0a2ad2ffaaa8525e4a4449f97ea8721a0a4c13c35f52e4ee6df686b9",
+   "size": 3177
+  },
+  "capri/dat/miterra/LitRev_inputs/rLFManureND.parquet": {
+   "sha256": "ab9c2f25021b8f2c0a0e646d943df4b189165bfd2fbd74806ec386332d41e07a",
+   "size": 3903
+  },
+  "capri/dat/miterra/LitRev_inputs/rLFRest.parquet": {
+   "sha256": "a678ae3bb112fec5330d69a6e8fe45baaebbd85ff79f06d1dd20c16b577b60ec",
+   "size": 9134
+  },
+  "capri/dat/miterra/LitRev_inputs/reducBio.parquet": {
+   "sha256": "9e039fda424ba81426ba3d28fd12ecef9b75a80fca2d1423c962ae18c8beeb32",
+   "size": 2538
+  },
+  "capri/dat/miterra/LitRev_inputs/reducEmHouse.parquet": {
+   "sha256": "def4f283f256681f7328c46926da9c7666d13a5d36b31002ef82548183f5ce64",
+   "size": 2869
+  },
+  "capri/dat/miterra/LitRev_inputs/reducEmStorage.parquet": {
+   "sha256": "9d463fd97cad19c5c37539e66c50c1c193a823a99a7b12bde52b5e221b1b8513",
+   "size": 4806
+  },
+  "capri/dat/miterra/LitRev_non_changeable_parameters/ControlStrat_TS.parquet": {
+   "sha256": "d27bdf25ded2f506002ef8a5d2976e8b998c5bfecda4ca752c410575df4fe56b",
+   "size": 5066
+  },
+  "capri/dat/miterra/LitRev_non_changeable_parameters/ControlStrategies.parquet": {
+   "sha256": "8d6fa74857f6a86eee6b260b6a219f72e682217af40ede14025b14c51f1afe72",
+   "size": 5424
+  },
+  "capri/dat/miterra/LitRev_non_changeable_parameters/FracEmGrazing.parquet": {
+   "sha256": "11880d0be1f4c769fd39a3248c8c9d55235211ce44b83fb2656bcd054590823c",
+   "size": 3077
+  },
+  "capri/dat/miterra/LitRev_non_changeable_parameters/FracNVZNuts2.parquet": {
+   "sha256": "37a77b4169f3b73dc2e4a122bbbe5b8c9cabb44b70fc0d0d0d069ab04482d5e3",
+   "size": 3368
+  },
+  "capri/dat/miterra/LitRev_non_changeable_parameters/FracNVZNuts2_full.parquet": {
+   "sha256": "9a9fa535cfc4f210ee8c620a1a51106b41d461d41866f87d785b6186f3d58d6b",
+   "size": 3028
+  },
+  "capri/dat/miterra/LitRev_non_changeable_parameters/PercPeat.parquet": {
+   "sha256": "4d57e06cec0af368519d7eef70afd09801725b9256bae1a3181c6092d6a7634e",
+   "size": 3818
+  },
+  "capri/dat/miterra/LitRev_non_changeable_parameters/RCEmissions.parquet": {
+   "sha256": "266bf8750e57edfdea5aaf8451a86de3a40e013bcca4448b775ec77fff28517b",
+   "size": 5498
+  },
+  "capri/dat/miterra/LitRev_non_changeable_parameters/_symbols.csv": {
+   "sha256": "56859a390a685f3f6b467381cb31b8d4479474ac390564714c889e8c9c092c2d",
+   "size": 366
+  },
+  "capri/dat/miterra/LitRev_non_changeable_parameters/reducControlStrategies.parquet": {
+   "sha256": "fd933a148d75682bb90b3e254206a9960e62559962e459a4a0e86107ab26adc2",
+   "size": 5020
+  },
   "capri/dat/miterra/mirror_miterra_inputs_norway/_symbols.csv": {
    "sha256": "d50cbfe4d08c32da0beefa9d7fd7067bbe6b36e21513c7daba6951a17b1e97c0",
    "size": 1497
@@ -5804,6 +6001,14 @@
   "capri/dat/pesticides/Eurostat_pest/p_salpest.parquet": {
    "sha256": "b6694d0ecaa0df4be8c15e3c0c5070e7eb4b8bdd78f5357dee219ddaaebc87e6",
    "size": 24107
+  },
+  "capri/dat/pesticides/p_organic_yld_gap/_symbols.csv": {
+   "sha256": "e1bc91ed30984161b9ecf10100ddbb7b73bafa24ffcbbc9cf003886dbf2f1831",
+   "size": 80
+  },
+  "capri/dat/pesticides/p_organic_yld_gap/p_organicYieldGap.parquet": {
+   "sha256": "d6496a50643aec6008e70084549b7b8b8b9754d57d73f00c1c83266a85ae92ba",
+   "size": 2342
   },
   "capri/dat/policy/livestock_units/_symbols.csv": {
    "sha256": "df1579c3337162062805d754f4724c8ec88d7368b70028131d8e09fcbe488058",
@@ -6000,6 +6205,46 @@
   "capri/dat/water/dataFSS_1990_2013/var_FSS.parquet": {
    "sha256": "601fbf95ca7a17519c890054804ac86c055e42395150e82f938cf7a77135e097",
    "size": 2106
+  },
+  "capri/gams/pol_input/greendeal/landscape_targets/_symbols.csv": {
+   "sha256": "122495567bdf6087ed9864591b9f7170144502b9e1c6247c2855fe5390430ca8",
+   "size": 166
+  },
+  "capri/gams/pol_input/greendeal/landscape_targets/p_landscapeTargets.parquet": {
+   "sha256": "ccc706c39745f04ec2d982d6c266975a314c38e579c74601df6b961272f78dcb",
+   "size": 2107
+  },
+  "capri/gams/pol_input/greendeal/organic_targets/_symbols.csv": {
+   "sha256": "b277a9d331fc3cb828c50a51d38088a9509a95c2e50b97d5d316d62e01541292",
+   "size": 114
+  },
+  "capri/gams/pol_input/greendeal/organic_targets/p_organicTargetMS.parquet": {
+   "sha256": "87c6364d16a783e1749c93787d915b97d7dc179c162ff94cd05ea9eccd196f07",
+   "size": 2769
+  },
+  "capri/gams/pol_input/greendeal/organic_targets_uaa/_symbols.csv": {
+   "sha256": "fc29539186998ec8ee42355ee092352a96ed1d8b9c04a65165adc9493cd93d74",
+   "size": 110
+  },
+  "capri/gams/pol_input/greendeal/organic_targets_uaa/p_organicTargetUAA.parquet": {
+   "sha256": "5e22e2e044d66b4be872bc9d06dff524e950477f649a6ecee60214544ecbfa62",
+   "size": 2012
+  },
+  "capri/gui/batchfiles/greendeal_scen2/_lines.parquet": {
+   "sha256": "068325638684d5b46fca8162d93d52650a6ee274cc42285f21c7d8e4ccd93d9e",
+   "size": 9120
+  },
+  "capri/gui/batchfiles/greendeal_scen2/_symbols.csv": {
+   "sha256": "69db92aa1a3427b67fd6a12f08ba66785d26cc1efbcbe86723993bc7ca4c1457",
+   "size": 105
+  },
+  "capri/gui/capri_gui_definition/_lines.parquet": {
+   "sha256": "6c954a598f29525049e7a9c028f358976ef718764a876c1d10f29ebc1682408e",
+   "size": 53142
+  },
+  "capri/gui/capri_gui_definition/_symbols.csv": {
+   "sha256": "f31201aaeb8b494f48ed4d6e30b3125e1459fbe7f9e0420666045322709ec539",
+   "size": 111
   },
   "capri/results/arm/chk_market_data_greendeal_greendeal_scenarios/ArmBal1_.parquet": {
    "sha256": "6f9220d25cd1d85bc5ae99feed813ef02a9bd3f5dca4aac882583e5a81b460fa",
@@ -7160,6 +7405,566 @@
   "capri/results/arm/elas_2_1750defaulta/p_pdGL.parquet": {
    "sha256": "4aeba22985f1229762a5dced97e48a46374438d7fc050ba1779d4898312a876f",
    "size": 37508
+  },
+  "capri/results/arm/supply_elas_2_1720ALdefaulta/META.parquet": {
+   "sha256": "b3ece8c5d2e4fd93e1bbc6c5cfd4843b763bf0b4f5884b961ab3300a2a714dab",
+   "size": 5868
+  },
+  "capri/results/arm/supply_elas_2_1720ALdefaulta/_symbols.csv": {
+   "sha256": "89e6502bee32d9131aa42317e9880813ca5549a80069ee7f5364889b5f4608bb",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720ALdefaulta/p_ElasSupp.parquet": {
+   "sha256": "7c01424bd00314f77e132e824f0969c33fc119948b32f7f09e27dac4fa7aff5d",
+   "size": 4583
+  },
+  "capri/results/arm/supply_elas_2_1720ALdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "fa3270860c247be29f5dd10cef7cbc6668e668757b88df59518b6d628e4f0a20",
+   "size": 15133
+  },
+  "capri/results/arm/supply_elas_2_1720ATdefaulta/META.parquet": {
+   "sha256": "cbe2203efd7b91b85b45c7607bd19e307cb67b0990a892e6edbaecc609fab00f",
+   "size": 6242
+  },
+  "capri/results/arm/supply_elas_2_1720ATdefaulta/_symbols.csv": {
+   "sha256": "2d98d013fd2baac664f0ad6fa35fdf8cc8328821767c1cad8d43fa9a671c051b",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720ATdefaulta/p_ElasSupp.parquet": {
+   "sha256": "9b1a667eadaba386568f3639abeaadd9e3d57f1fcc5336cab0b04a588d06a209",
+   "size": 5124
+  },
+  "capri/results/arm/supply_elas_2_1720ATdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "364be763db640db168fa2946b5e84670fb199634a48947b4cc559f6f24422b40",
+   "size": 13848
+  },
+  "capri/results/arm/supply_elas_2_1720BAdefaulta/META.parquet": {
+   "sha256": "b26fe953d4c929641242a3ed07842c4bd538ffe14c12ac45411cba8dc1e06c30",
+   "size": 5880
+  },
+  "capri/results/arm/supply_elas_2_1720BAdefaulta/_symbols.csv": {
+   "sha256": "77b931dd36bee58b167ba9c4ed885b76128b7117695d7b4e56dd4cf0d4d13d6e",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720BAdefaulta/p_ElasSupp.parquet": {
+   "sha256": "f8dfa3ba5888534f503a5cefe673b4337f041c4f7ac23d27bb8c4489ed47f98f",
+   "size": 4197
+  },
+  "capri/results/arm/supply_elas_2_1720BAdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "70c9183b4a2317f2c8d10c37902ff19780852a9ef60ea491f438fda87411d918",
+   "size": 14408
+  },
+  "capri/results/arm/supply_elas_2_1720BGdefaulta/META.parquet": {
+   "sha256": "d3a64f86e5dcfae60fd85c96c953a03c202763f394b80903af11b732c1756d56",
+   "size": 6103
+  },
+  "capri/results/arm/supply_elas_2_1720BGdefaulta/_symbols.csv": {
+   "sha256": "988a0c39f5c1eb8ef4c0e3e49d67b6ede80e95890267ed1e6a713381eb67e7ea",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720BGdefaulta/p_ElasSupp.parquet": {
+   "sha256": "27ee6eb9898fea8d3cfa97c356245f33362cf8b8902f8e5993d9347420914c39",
+   "size": 4897
+  },
+  "capri/results/arm/supply_elas_2_1720BGdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "4ff6fe3262c0d6854e6db2ecdceee61c5038f4c93d42aa572f2a6585db5ccd27",
+   "size": 14413
+  },
+  "capri/results/arm/supply_elas_2_1720BLdefaulta/META.parquet": {
+   "sha256": "aa5c2ad33b5b4fbd367f4a5be484ddf90f661539c852203399bbc821426fae57",
+   "size": 6245
+  },
+  "capri/results/arm/supply_elas_2_1720BLdefaulta/_symbols.csv": {
+   "sha256": "6fa9282fbdda1c1b75a01a24c8dee0d18276112ec5abfd25638ec3102a33b83e",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720BLdefaulta/p_ElasSupp.parquet": {
+   "sha256": "82b805f88eb44caea3995babd61e71647c016842cfb252c04fb4dc27cf51b0c4",
+   "size": 4733
+  },
+  "capri/results/arm/supply_elas_2_1720BLdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "5ad7794a18f2c67655a1c3319934ff7cf5cb80234035b7a8f5a7834572f754c7",
+   "size": 13493
+  },
+  "capri/results/arm/supply_elas_2_1720CSdefaulta/META.parquet": {
+   "sha256": "909987504a147d41d64ec42b8bf6b1ce92780a9e7b4dd6d3a11ab93baa156675",
+   "size": 5863
+  },
+  "capri/results/arm/supply_elas_2_1720CSdefaulta/_symbols.csv": {
+   "sha256": "de05b591b7a725391354497b1e02cbf95d1d62b7163fc25a99457fb726129582",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720CSdefaulta/p_ElasSupp.parquet": {
+   "sha256": "ea9671c8ab53b4aa9f67fa9010b63c80b0090aa4dc5849168c2661ddb134970b",
+   "size": 4841
+  },
+  "capri/results/arm/supply_elas_2_1720CSdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "f63ad083b2d8ee38edfe2042f07fe122206fabecd14d6feee4e73b60565f7d92",
+   "size": 14117
+  },
+  "capri/results/arm/supply_elas_2_1720CYdefaulta/META.parquet": {
+   "sha256": "0629025cb73fbb94458e02ffc9d5f4d3b78c390bcaf88c1048f78624dc947914",
+   "size": 6102
+  },
+  "capri/results/arm/supply_elas_2_1720CYdefaulta/_symbols.csv": {
+   "sha256": "4e89c3c5eb75d8bd9492cfa74447b772e852f977821733803baf6631e0c49944",
+   "size": 191
+  },
+  "capri/results/arm/supply_elas_2_1720CYdefaulta/p_ElasSupp.parquet": {
+   "sha256": "d48302fe234fbf482ab78935c1c87910b2b4045c879e252a9fc2d6a86fff4761",
+   "size": 4182
+  },
+  "capri/results/arm/supply_elas_2_1720CYdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "aa71b5813fc088091ad5f4d6602376170676f97daaf92e1ab26590aa65b61ffa",
+   "size": 10724
+  },
+  "capri/results/arm/supply_elas_2_1720CZdefaulta/META.parquet": {
+   "sha256": "59798a396dc1d6a772cfdcfa6fdd4bd79e093d42eabce12040727a455fd2e325",
+   "size": 6110
+  },
+  "capri/results/arm/supply_elas_2_1720CZdefaulta/_symbols.csv": {
+   "sha256": "8ed2805fd973949340d9e49964335cad116ef575d2f15c6c8360c73f5d9d8c8f",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720CZdefaulta/p_ElasSupp.parquet": {
+   "sha256": "906beec3760a2122312af5b7755a037b5955959e1392bd94ab6cac6b3fd107bf",
+   "size": 5003
+  },
+  "capri/results/arm/supply_elas_2_1720CZdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "2a4e5535ffec351f5f9a298f2dcc8347ecb88978ffb2e31fd146f58599b08ea3",
+   "size": 13207
+  },
+  "capri/results/arm/supply_elas_2_1720DEdefaulta/META.parquet": {
+   "sha256": "b67f9a0a46b176b6f06571d649a3dd36593e25e20ba85624566a52d87240981d",
+   "size": 6243
+  },
+  "capri/results/arm/supply_elas_2_1720DEdefaulta/_symbols.csv": {
+   "sha256": "b18830c55036501c4d2bf5ce4477cd650ca32bcb75487aa2da99553ffaa48d28",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720DEdefaulta/p_ElasSupp.parquet": {
+   "sha256": "b06401f5b56d397080d0ff9a63428b36fe06614a591fb643cff42dfb0f69e4c0",
+   "size": 5164
+  },
+  "capri/results/arm/supply_elas_2_1720DEdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "db85d5e0717c7f446b2734ed8cefb3f792d9a951d7ce16489509033301e58aab",
+   "size": 14022
+  },
+  "capri/results/arm/supply_elas_2_1720DKdefaulta/META.parquet": {
+   "sha256": "3980cee296fe566e73d122696f5e4f442bbf3eb480dccd17f640f4dfe1e506cd",
+   "size": 6236
+  },
+  "capri/results/arm/supply_elas_2_1720DKdefaulta/_symbols.csv": {
+   "sha256": "73e42257782b449580ada582ed53389d5f982e150a9912674e70d2cc7b30425e",
+   "size": 191
+  },
+  "capri/results/arm/supply_elas_2_1720DKdefaulta/p_ElasSupp.parquet": {
+   "sha256": "6a48ce12a2e0e53061a5af13bbc27b43f8eee703485a832f640937b91230bc10",
+   "size": 4319
+  },
+  "capri/results/arm/supply_elas_2_1720DKdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "6c245b5cf689f306457f3dd6efd0f2dbe1f03f4902757bf693cc585763ecef13",
+   "size": 11569
+  },
+  "capri/results/arm/supply_elas_2_1720EEdefaulta/META.parquet": {
+   "sha256": "08c0dfdae768d603f14567cfa155091d1638381ecde6ed6747c21b0e13b75446",
+   "size": 6108
+  },
+  "capri/results/arm/supply_elas_2_1720EEdefaulta/_symbols.csv": {
+   "sha256": "f475dca5dc152f15a7d84be119843ca92dff4dc24caaabde3cfb9e1edf15ca13",
+   "size": 191
+  },
+  "capri/results/arm/supply_elas_2_1720EEdefaulta/p_ElasSupp.parquet": {
+   "sha256": "86104af2fa9bde789de886b8f7ab7fe00ea6f701574fa8708d87dda2beee0ad0",
+   "size": 4407
+  },
+  "capri/results/arm/supply_elas_2_1720EEdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "31163715a14613db64cef85276187a6770146e8ace3c3139a5a12d81f334144e",
+   "size": 11610
+  },
+  "capri/results/arm/supply_elas_2_1720ELdefaulta/META.parquet": {
+   "sha256": "488a840d8bf008bb2d2839288f04343f059d632e7388496b0167d54eec988d16",
+   "size": 6238
+  },
+  "capri/results/arm/supply_elas_2_1720ELdefaulta/_symbols.csv": {
+   "sha256": "c157471bcd268b363c542405db13388d5d488db59392011420c6e3bb583e890b",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720ELdefaulta/p_ElasSupp.parquet": {
+   "sha256": "bf7f5a839d2273911d99da3ab530c03e86b70f38ab703d59afdada3c1e3145a2",
+   "size": 4840
+  },
+  "capri/results/arm/supply_elas_2_1720ELdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "67f89a0a6d5c5b683bcd9faa7450799b26c8eae3522848ab598fc77e7d8ab194",
+   "size": 16260
+  },
+  "capri/results/arm/supply_elas_2_1720ESdefaulta/META.parquet": {
+   "sha256": "b78cd33402c9e3d8f2d80663b4c55b67ef33a4fcbfd06e570c81d5ac7874ae98",
+   "size": 6237
+  },
+  "capri/results/arm/supply_elas_2_1720ESdefaulta/_symbols.csv": {
+   "sha256": "a36a73374bae6e4c1f3f98c8e04f4da3c2d3cb5938463ed56b8507d938c218c6",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720ESdefaulta/p_ElasSupp.parquet": {
+   "sha256": "c1eeef184f761630a54bc1816640178b9577b126ab452ef61214de729e5566b8",
+   "size": 5966
+  },
+  "capri/results/arm/supply_elas_2_1720ESdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "913d72dfd5e15f4638924269db91ffd7bc82e62d1e06a950eece92da04196e47",
+   "size": 16203
+  },
+  "capri/results/arm/supply_elas_2_1720FIdefaulta/META.parquet": {
+   "sha256": "a365e033b69db1d8e09a3cca114554006b7306a71f4e2c4b0d405362f1f4a7fb",
+   "size": 6242
+  },
+  "capri/results/arm/supply_elas_2_1720FIdefaulta/_symbols.csv": {
+   "sha256": "0cb62bbd0406435623c151abc080b6e9440e5297464cd4c0b231f02b371b1b6a",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720FIdefaulta/p_ElasSupp.parquet": {
+   "sha256": "d8c568458909c8537b3d3e3f9868b62cd1fb069c7717eca8a74b9f36caa2597d",
+   "size": 4372
+  },
+  "capri/results/arm/supply_elas_2_1720FIdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "2ffe44e2251746b739d4617651cc61d2df2476cc6d2f3a32ebd9bb3e3023920a",
+   "size": 12190
+  },
+  "capri/results/arm/supply_elas_2_1720FRdefaulta/META.parquet": {
+   "sha256": "ce45373c8a5db63a1e1bbddefd78c93de2225a71def780a3225aae5509bf7019",
+   "size": 6235
+  },
+  "capri/results/arm/supply_elas_2_1720FRdefaulta/_symbols.csv": {
+   "sha256": "35423fbc2b49cb3b8e9e75f07ca1d45d26037d0028bd983ea522423aa811272a",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720FRdefaulta/p_ElasSupp.parquet": {
+   "sha256": "dde1dd0be7a4585ed70e2a19c1b77bbae83bc880a50cf61c93fef332923d43c4",
+   "size": 5520
+  },
+  "capri/results/arm/supply_elas_2_1720FRdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "efed8c0bf49dc7fbf00b7abb01b471be34d1887667c7803a79fb6ed51f88d1bd",
+   "size": 15947
+  },
+  "capri/results/arm/supply_elas_2_1720HRdefaulta/META.parquet": {
+   "sha256": "9f224878cab19ff41bbcade2b8c5254fec2ba8f3c5fd9f754ab2dbf85ec37ca2",
+   "size": 6101
+  },
+  "capri/results/arm/supply_elas_2_1720HRdefaulta/_symbols.csv": {
+   "sha256": "94cf8fa7508630fe53d35f440924f530988957d8afdd9db082764b3805333f1d",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720HRdefaulta/p_ElasSupp.parquet": {
+   "sha256": "4d8583e05a4bbe2e19125fb2fa6f751e6b284953fb4b80dc6ed642699ba99530",
+   "size": 5727
+  },
+  "capri/results/arm/supply_elas_2_1720HRdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "341f84e512d4407b7dcb42aef68bdaa209def3ba66cba7d5ae1a7daa4725f204",
+   "size": 14850
+  },
+  "capri/results/arm/supply_elas_2_1720HUdefaulta/META.parquet": {
+   "sha256": "5d1cf41eb2a58fcb2d07c3f332476f6332b29066546e58d11be6b6ac441d02af",
+   "size": 5621
+  },
+  "capri/results/arm/supply_elas_2_1720HUdefaulta/_symbols.csv": {
+   "sha256": "2234c28564d339ef02b6e8cdcc137f5c4cc9323616cb105178f3e97c592b4e6a",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720HUdefaulta/p_ElasSupp.parquet": {
+   "sha256": "31b89231efd3b5c59a1cc16349ce1eb29427c8eae4590deed5cd335889499783",
+   "size": 5290
+  },
+  "capri/results/arm/supply_elas_2_1720HUdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "b1150e7279b8ae70684f99cfdb2ff93e78e56239e664b22e604014579a7dce39",
+   "size": 14420
+  },
+  "capri/results/arm/supply_elas_2_1720IRdefaulta/META.parquet": {
+   "sha256": "4fbab3aeeb8d553773f8e839a4fbdb779f8bb1db222660517414702f67a71904",
+   "size": 6237
+  },
+  "capri/results/arm/supply_elas_2_1720IRdefaulta/_symbols.csv": {
+   "sha256": "0ac95908a6396fcbb2ccb0a68ce2582c04ef765f51c1ab4bef823e5aad10bb42",
+   "size": 191
+  },
+  "capri/results/arm/supply_elas_2_1720IRdefaulta/p_ElasSupp.parquet": {
+   "sha256": "91e84da8d02268b048c8e2ce6815860fc57393c193b339a1583d735cd44d7165",
+   "size": 4436
+  },
+  "capri/results/arm/supply_elas_2_1720IRdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "2e8df4aeee66a86306b106d70508095ed0ec71bc1cd3bc1fbf2472f5d1a8f446",
+   "size": 11730
+  },
+  "capri/results/arm/supply_elas_2_1720ITdefaulta/META.parquet": {
+   "sha256": "dc5140ea955dab60f3acdb614232f037cae161395985f0c3e5687f6462befb38",
+   "size": 6243
+  },
+  "capri/results/arm/supply_elas_2_1720ITdefaulta/_symbols.csv": {
+   "sha256": "1f17f64ae7b0160844ba893d07fada3f32468e4d9a5dd4d7e2703e35fb9f05ae",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720ITdefaulta/p_ElasSupp.parquet": {
+   "sha256": "e1172f021b4a2caa0603008ac2be43602df5fa33b8c862d4ab8ee6a9b28b9c95",
+   "size": 5280
+  },
+  "capri/results/arm/supply_elas_2_1720ITdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "1aabb73d8243e003b1abc93fdaffa695c30b715793ace94544ea98fc597216a9",
+   "size": 16169
+  },
+  "capri/results/arm/supply_elas_2_1720KOdefaulta/META.parquet": {
+   "sha256": "e0f2d46591742ad825c5b2915adeb20d21722f59d1dbc12d63deb138a00acefc",
+   "size": 5867
+  },
+  "capri/results/arm/supply_elas_2_1720KOdefaulta/_symbols.csv": {
+   "sha256": "7adf653a1e9118da5248a43aad54b48199851d997d5c4e9ea57b698c2915d6c9",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720KOdefaulta/p_ElasSupp.parquet": {
+   "sha256": "2b5ce18abd6930650de7c383df6f6b399b37f3f9d0e39fbe8b0fe8b7d3587e44",
+   "size": 4129
+  },
+  "capri/results/arm/supply_elas_2_1720KOdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "21e2ce4295efb7365ed471da33aabcd2bf8292479d1283bb95d0e0a84307544f",
+   "size": 13433
+  },
+  "capri/results/arm/supply_elas_2_1720LTdefaulta/META.parquet": {
+   "sha256": "6a2b35571f406fbfe4e35950ab74162ee8c83fbcb151993b01e2b0bfc29df240",
+   "size": 6107
+  },
+  "capri/results/arm/supply_elas_2_1720LTdefaulta/_symbols.csv": {
+   "sha256": "307730b45b1623fcaeef95cd419bcc2f1bfc76776497cb3b391f97dd2b88cd69",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720LTdefaulta/p_ElasSupp.parquet": {
+   "sha256": "3ebdee23496d897af4046d7fd080932fcd0b29ae0a9ae2f9002bad92a960098a",
+   "size": 4955
+  },
+  "capri/results/arm/supply_elas_2_1720LTdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "8dcae79ee84f9d04e33a714fdd7b658b25e692aa280326c0a7357949eeb79c62",
+   "size": 12795
+  },
+  "capri/results/arm/supply_elas_2_1720LVdefaulta/META.parquet": {
+   "sha256": "7d587d2871f513f7ce9a5197bb364fe8534f4b0fbbb5639446136d88fb904bd2",
+   "size": 6105
+  },
+  "capri/results/arm/supply_elas_2_1720LVdefaulta/_symbols.csv": {
+   "sha256": "c50cc628a0ffc9a54bdd9ffbdf0c7e0e1bc16734cececb422e03c7fadcf7a664",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720LVdefaulta/p_ElasSupp.parquet": {
+   "sha256": "4cca00c20d165e12d48762d60d5520aa43b332c68a1527c35b6870e3dbf0fcbd",
+   "size": 4671
+  },
+  "capri/results/arm/supply_elas_2_1720LVdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "7dc9b26461f18a63b02a0fef6a10b9ce39ef4660e764423a573c25bdbdd99969",
+   "size": 12123
+  },
+  "capri/results/arm/supply_elas_2_1720MKdefaulta/META.parquet": {
+   "sha256": "3d83d30fadf5017004c23a4dbc67d55256614ef905787e6a6adcfe52babdb89d",
+   "size": 5866
+  },
+  "capri/results/arm/supply_elas_2_1720MKdefaulta/_symbols.csv": {
+   "sha256": "6581acb1ab7fa14901de028112b0da8dc76f48fefddaee0c0bbc040a588d10c5",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720MKdefaulta/p_ElasSupp.parquet": {
+   "sha256": "f96f8e6c66cf21aeae718d3428d4593ea78f9fc574c2a0e498ec074e7ed06b0a",
+   "size": 4762
+  },
+  "capri/results/arm/supply_elas_2_1720MKdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "8bde57feb5aa3bc20a9c0f90f0b2b191126aee18d7e27806790d8753da2279cb",
+   "size": 15151
+  },
+  "capri/results/arm/supply_elas_2_1720MOdefaulta/META.parquet": {
+   "sha256": "86946a4baeeade7e0d720227644f0fb2ab1c9c7e57305eb2290a63c6fa846bf4",
+   "size": 5866
+  },
+  "capri/results/arm/supply_elas_2_1720MOdefaulta/_symbols.csv": {
+   "sha256": "20b7201f7e4404edb973ad01339d13d1a5a5142764ea1b2c40cccd5b2d2d2343",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720MOdefaulta/p_ElasSupp.parquet": {
+   "sha256": "a6a5ae94e670fc9cc06580d4bf7a3c3d88a2cd51c84ef796af970fda3a34f20d",
+   "size": 3930
+  },
+  "capri/results/arm/supply_elas_2_1720MOdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "9c1977eb87f14c527ea09604336538bbc98a8f0cba615f39d394abb33b8bfdb8",
+   "size": 13264
+  },
+  "capri/results/arm/supply_elas_2_1720MTdefaulta/META.parquet": {
+   "sha256": "ec93f9458b3aa2479b93d93ec520113939429659c7fffeb0f43d621269b21392",
+   "size": 6103
+  },
+  "capri/results/arm/supply_elas_2_1720MTdefaulta/_symbols.csv": {
+   "sha256": "dc637fbe513459fe738183841fe55b01851d216a50f6062dcf0bb0fe3e7fb223",
+   "size": 191
+  },
+  "capri/results/arm/supply_elas_2_1720MTdefaulta/p_ElasSupp.parquet": {
+   "sha256": "a5fde6f53625de335832f6b219116d5395125d493ccb5e08f390292bce7196bb",
+   "size": 3806
+  },
+  "capri/results/arm/supply_elas_2_1720MTdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "3e90fef647e04aed39f8025b0662bb9561e73e4496866ee7ace547b602a7b70c",
+   "size": 8455
+  },
+  "capri/results/arm/supply_elas_2_1720NLdefaulta/META.parquet": {
+   "sha256": "0956bbacb6390ec8ca93d6b37ab835229786310bb2174b2854b971a79013cfb2",
+   "size": 6250
+  },
+  "capri/results/arm/supply_elas_2_1720NLdefaulta/_symbols.csv": {
+   "sha256": "bc168b6061c5bbcc7da6c9a1141da0a273753a713f43de81ff66f7854d2e995a",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720NLdefaulta/p_ElasSupp.parquet": {
+   "sha256": "50b42018dcffa335e47e49bd433a52e5bd42a4048f4e3cb53fb364d2cf92bdd9",
+   "size": 4836
+  },
+  "capri/results/arm/supply_elas_2_1720NLdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "5842a78095f75b5b3f1124efb4f8e7d0e2bfaa3edf109ff7722fe053e1bea496",
+   "size": 12946
+  },
+  "capri/results/arm/supply_elas_2_1720NOdefaulta/META.parquet": {
+   "sha256": "5ccd968d3796518a8fbb3dd04cf3fd70ec930cde026fa9d2fef2345d66d71b51",
+   "size": 5886
+  },
+  "capri/results/arm/supply_elas_2_1720NOdefaulta/_symbols.csv": {
+   "sha256": "66433882d739be0d68b1ddc31cc360a8e9e22ffdd19e48158e74952fa1d217ce",
+   "size": 191
+  },
+  "capri/results/arm/supply_elas_2_1720NOdefaulta/p_ElasSupp.parquet": {
+   "sha256": "513ff94221aa509f80188d6e968084903d5a0a3c9235693858f593540049648a",
+   "size": 4280
+  },
+  "capri/results/arm/supply_elas_2_1720NOdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "e32a5da01cef1a7cf697fe6d5a9caa4d29ec613cac01fcabfd64f2b3f562fcdb",
+   "size": 11800
+  },
+  "capri/results/arm/supply_elas_2_1720PLdefaulta/META.parquet": {
+   "sha256": "1aaab17ae98c51a04bddeb913c103f9087f6c1d9d2b656beb3744f4c0c711705",
+   "size": 6105
+  },
+  "capri/results/arm/supply_elas_2_1720PLdefaulta/_symbols.csv": {
+   "sha256": "966aed8d38f27646d4b32d4dd1a4eaebee463e89d28794233880355f6a1c34c9",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720PLdefaulta/p_ElasSupp.parquet": {
+   "sha256": "a9d4792792aab3262d91701394c6a5aa4810f3720e594a5b5d83910e79b48f3b",
+   "size": 5262
+  },
+  "capri/results/arm/supply_elas_2_1720PLdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "0a58ee502d0828097542fa365071d92e9baebf204379dc7cc9965d425f122f2a",
+   "size": 13910
+  },
+  "capri/results/arm/supply_elas_2_1720PTdefaulta/META.parquet": {
+   "sha256": "be4a3dd5fd1995eec15320f5be37e8bf968caf748795f63164398e23f7030fab",
+   "size": 6243
+  },
+  "capri/results/arm/supply_elas_2_1720PTdefaulta/_symbols.csv": {
+   "sha256": "b6208d20fd6392693722c12b4c0c4aee58201c09574fae415c8d1dcb02c68318",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720PTdefaulta/p_ElasSupp.parquet": {
+   "sha256": "8ebe9de6de8a7a3f02ad320617bbc6ae2c36e4b3e2743b49613624670716af48",
+   "size": 5131
+  },
+  "capri/results/arm/supply_elas_2_1720PTdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "177c8ec08e50825024e6c4e8fff1fc7fac71739bb99125b48085f0969bf5ab55",
+   "size": 14842
+  },
+  "capri/results/arm/supply_elas_2_1720ROdefaulta/META.parquet": {
+   "sha256": "826ca89e7bc42f627199557fbdf35a8635a369cd21162586856b538d4f2ce0f9",
+   "size": 6104
+  },
+  "capri/results/arm/supply_elas_2_1720ROdefaulta/_symbols.csv": {
+   "sha256": "b93c1b34156c76e8a5072d54451dd871c7f1396c6d4269ac671f971822c47bb2",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720ROdefaulta/p_ElasSupp.parquet": {
+   "sha256": "66d6bf3bfafa7e3ec65118b57c32e9022401bdf8b802cad272f757c5d38fb41f",
+   "size": 4824
+  },
+  "capri/results/arm/supply_elas_2_1720ROdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "5d38dcc1166daf0ecd17195c6ce5592854c98c45367fe0585be2b51951a7833c",
+   "size": 14429
+  },
+  "capri/results/arm/supply_elas_2_1720SEdefaulta/META.parquet": {
+   "sha256": "57415a2cf0b51d4507f6183fd534337c3cdf860ad156feccae3325445d31cc34",
+   "size": 6238
+  },
+  "capri/results/arm/supply_elas_2_1720SEdefaulta/_symbols.csv": {
+   "sha256": "1b4bdaeca9302a4f69a30bb83d45287e879fd893b3bbe17e6f4888d58c7edcec",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720SEdefaulta/p_ElasSupp.parquet": {
+   "sha256": "b22a7ef98ad9e693ac06bdddfd90823af9b07d3dd7cf0fdd5bca8a41d1e4b5ee",
+   "size": 4462
+  },
+  "capri/results/arm/supply_elas_2_1720SEdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "8fcbfacb6c3c6ae3e278a7aa747d51a8842e6a4f0258d19dcb87b5901718d303",
+   "size": 12103
+  },
+  "capri/results/arm/supply_elas_2_1720SIdefaulta/META.parquet": {
+   "sha256": "1e163011ee1af39977c16fa8db8f1e76ada5cbc3f66282e8dd6cc2d06c1acb07",
+   "size": 6105
+  },
+  "capri/results/arm/supply_elas_2_1720SIdefaulta/_symbols.csv": {
+   "sha256": "fdb02ccf661dd2293a324d7cf12b628f90e35d88bd2a29c08e6bff908c6add3b",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720SIdefaulta/p_ElasSupp.parquet": {
+   "sha256": "4a0f986edc414ee1560f0aaccf7ee3c84fad878f46a55972bf469793ad2e5ce6",
+   "size": 5221
+  },
+  "capri/results/arm/supply_elas_2_1720SIdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "c1fff98a4def766899f5328af138455eac7dee657cd390083805af3f89506c69",
+   "size": 13327
+  },
+  "capri/results/arm/supply_elas_2_1720SKdefaulta/META.parquet": {
+   "sha256": "a915051482180b2aab57888af19a052b5c43198fbc6f83fe36b8298024a2a989",
+   "size": 6110
+  },
+  "capri/results/arm/supply_elas_2_1720SKdefaulta/_symbols.csv": {
+   "sha256": "b68349c11116de0f518fb1b217d0895c577af397f90e01e8913d75b0965e6465",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720SKdefaulta/p_ElasSupp.parquet": {
+   "sha256": "e42b8b669e6cac2d2adb8820f8b4ad9ab1d4d346b0fe6ae38671fe781647df01",
+   "size": 5461
+  },
+  "capri/results/arm/supply_elas_2_1720SKdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "6e1711dab3bd9fe7559d53a37ff3601ee6e7f340f90e168db5c878e87e85f433",
+   "size": 13896
+  },
+  "capri/results/arm/supply_elas_2_1720TUdefaulta/META.parquet": {
+   "sha256": "53ffc9a0948bf1512eaa6400f0bad42355ae3c190f100b824d665c0e65959ef3",
+   "size": 5598
+  },
+  "capri/results/arm/supply_elas_2_1720TUdefaulta/_symbols.csv": {
+   "sha256": "06687b30f74170c5c71332549107c34475f64e42706998e7d7e55629a6fc90cd",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720TUdefaulta/p_ElasSupp.parquet": {
+   "sha256": "ff88af19af8767d2fb5d7c5b709d08f58bb2aaf27a3d9db82fbcbb160d37e927",
+   "size": 5101
+  },
+  "capri/results/arm/supply_elas_2_1720TUdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "3561490f20b2c56c9f3c9921696ed2d77f42e6ba881a9029ee4adb16e125f04c",
+   "size": 16179
+  },
+  "capri/results/arm/supply_elas_2_1720UKdefaulta/META.parquet": {
+   "sha256": "857a904a13432451e094c5b7382deeaf0a00ff73cea60f97fc75d259b4c48110",
+   "size": 6248
+  },
+  "capri/results/arm/supply_elas_2_1720UKdefaulta/_symbols.csv": {
+   "sha256": "56c6021f04790da1d5c898f5801af271ead0326120386b9267fba2a29f8d6b40",
+   "size": 192
+  },
+  "capri/results/arm/supply_elas_2_1720UKdefaulta/p_ElasSupp.parquet": {
+   "sha256": "3b83403d75a669ef01807fe9b678b37fe9a82f3660d6e08e1f82a09098146a5f",
+   "size": 4863
+  },
+  "capri/results/arm/supply_elas_2_1720UKdefaulta/p_hessNQSupp.parquet": {
+   "sha256": "8631f0910164f0e889c3e7a45d8997d17b17bdd82fe2e7ce095790bd6d62e3a2",
+   "size": 13270
   },
   "capri/results/arm/supply_elas_2_1740ALdefaulta/META.parquet": {
    "sha256": "f40c81943219986ac8c0637caf82f572fd73e06bea61fe7c5ff8a9282b4a184e",
@@ -17061,6 +17866,26 @@
    "sha256": "295e6da5796a5615d6c96286e3cd606ebbab83582afd95a131fcd9ef0458aa12",
    "size": 393
   },
+  "capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta/META.parquet": {
+   "sha256": "b072572676aa2c6fbd0f8c8951d9bf47361fc57e66f43e3e454cd6571676136a",
+   "size": 17277
+  },
+  "capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta/RALL.parquet": {
+   "sha256": "a25d6b4cc3efe4f6296979d956b9085238979dce444579e055d867f27db03eca",
+   "size": 7558
+  },
+  "capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta/_symbols.csv": {
+   "sha256": "07e98391a2afa42185ba38f50d903d8a62120ffd2e1a4bc2b5695104df387136",
+   "size": 274
+  },
+  "capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta/dataOut.parquet": {
+   "sha256": "0eb2e789a27832bb0a2ceb1e748554dad32e3ff985e5524a2322e39530f8ca05",
+   "size": 6018205
+  },
+  "capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta/p_INFES.parquet": {
+   "sha256": "786d9fe0762802b8eb84b9735862ef171e889c45a3b43e43585234dd624cdfe5",
+   "size": 1411
+  },
   "capri/results/capmod/res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA/META.parquet": {
    "sha256": "a634922e31bdfa3957773d4b76b9e975a88dd2504f970ca2f8f0e75369035ad5",
    "size": 19813
@@ -17100,6 +17925,26 @@
   "capri/results/capmod/res_2_1730greendeal_refdefaulta/p_INFES.parquet": {
    "sha256": "97355273235eb42cf4a0a5981dd16c9ee51733fc7b9fddf9dc0d9e989d140981",
    "size": 3312
+  },
+  "capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta/META.parquet": {
+   "sha256": "1b54996ba130357ed02f19752d78134186c0f5b52f11d4b0147885bf07798ed8",
+   "size": 14789
+  },
+  "capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta/RALL.parquet": {
+   "sha256": "afd631ac34069920cdb5c2229294203214403c516d4a8ecf3ebb9052b0310d5d",
+   "size": 7559
+  },
+  "capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta/_symbols.csv": {
+   "sha256": "c3f7cf22c8522478847bceca1a532bd4ead27dc231d4c87f67b453676e339c4f",
+   "size": 277
+  },
+  "capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta/dataOut.parquet": {
+   "sha256": "5de3bdca22b41e8d4aa6604ad938e3c3e0ad37f74fe1c5b27fdbbdcb4979490e",
+   "size": 33758201
+  },
+  "capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta/p_INFES.parquet": {
+   "sha256": "e5d9aed7e16f228124024b3089f95f4ad361c3a740115fad815ef9c756d9c241",
+   "size": 5629
   },
   "capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_maxdefaulta/META.parquet": {
    "sha256": "0b15205dc7524b6ec73d026d35b73858a9eba7c59985c8b3e6412323090ebb1d",
@@ -38801,6 +39646,54 @@
    "sha256": "2102a46568dde67b4ad990bea112b8bb6d987a0d6e9ea0001f118fbee784eaf3",
    "size": 1895
   },
+  "capri/results/global/FAO_agg_17_defaulta/META.parquet": {
+   "sha256": "7ce9710289d826a5b277ff8446fabd2772152607e5e0e07ce8b0ed964dc45d56",
+   "size": 13209
+  },
+  "capri/results/global/FAO_agg_17_defaulta/_symbols.csv": {
+   "sha256": "0bee61aa923e880177ab1678764c65fa4fe5ef1a93945b55135018bccb8ab936",
+   "size": 955
+  },
+  "capri/results/global/FAO_agg_17_defaulta/p_CHF_EURO.parquet": {
+   "sha256": "fa8c8c6baa8c5f5b392bfb9309e78dc8346f7ea6ced91813cbb52f1895c3c773",
+   "size": 1945
+  },
+  "capri/results/global/FAO_agg_17_defaulta/p_aglinkGrowthFactor.parquet": {
+   "sha256": "c6a32cc93b1b053e24479b1e6b881a3696015dc950c11dd246723ab7857a6c50",
+   "size": 6608846
+  },
+  "capri/results/global/FAO_agg_17_defaulta/p_biofuelData.parquet": {
+   "sha256": "93aa0242f7896142251cb4b59a085c2a8d2ca3dac7962b0891a5efa20400b8e0",
+   "size": 574883
+  },
+  "capri/results/global/FAO_agg_17_defaulta/p_dataMarket.parquet": {
+   "sha256": "a2aeef9871295af84d324d072de1092b04b55ad8dc4307051b91bfa878819f2d",
+   "size": 12601330
+  },
+  "capri/results/global/FAO_agg_17_defaulta/p_demElaLit.parquet": {
+   "sha256": "8df7075aff6c0d8c1c79df159328a6d98ca746469a51a1c7a5fbf122c8051511",
+   "size": 10364
+  },
+  "capri/results/global/FAO_agg_17_defaulta/p_demandElas.parquet": {
+   "sha256": "32c7962f7ed8175a5041f4742934adb072fa7f0f5b9744892350788af96df183",
+   "size": 42910
+  },
+  "capri/results/global/FAO_agg_17_defaulta/p_feedElas.parquet": {
+   "sha256": "c205dd6355ad341fa6939391dc4e19012def3fa542695207593464a678bb200c",
+   "size": 7260
+  },
+  "capri/results/global/FAO_agg_17_defaulta/p_mediumTermData.parquet": {
+   "sha256": "9d1ab53f2320abbd97e2c01392e48ee3b4d2a3f529cdab6ac4c7617a48d01650",
+   "size": 11615743
+  },
+  "capri/results/global/FAO_agg_17_defaulta/p_supplyElas.parquet": {
+   "sha256": "f20eb3709300e5e52d901405bf34859d7f6eaf406712999d16c56610afb898b6",
+   "size": 63834
+  },
+  "capri/results/global/FAO_agg_17_defaulta/p_tradeflows.parquet": {
+   "sha256": "84911cf815a45569652f357008e937598bfe1c8d6f5fad091796d364228fbdd0",
+   "size": 22136092
+  },
   "capri/results/global/GLOBIOM_EU_longrun_defaulta/SelecScen.parquet": {
    "sha256": "8ca50c9f25da4f71938698abcc624c3e53137907120bb2d4842cc1fabd03d244",
    "size": 1731
@@ -45612,6 +46505,10 @@
   "capri/results/simini/sim_ini_21730/ZZ1.parquet": {
    "sha256": "cf5da6405f6b94e3dc4e402345322061bc8584b23b13311e06d92ca449b10abe",
    "size": 1041
+  },
+  "capri/results/simini/sim_ini_21730/_acronyms.csv": {
+   "sha256": "c04d00392b470bf26a22f1581f4bdf77b1a5c142647b5a540070df3efcce9d1f",
+   "size": 280
   },
   "capri/results/simini/sim_ini_21730/_symbols.csv": {
    "sha256": "6ae82a268beda4d2b22e0772fff7e8bf33650b0e00938e2d901380de19eaed6d",
@@ -72261,6 +73158,13 @@
    "location": "code: %datdir%/envind/<file>.gdx",
    "trusted": true
   },
+  "capri/dat/envind/nvzShare_LU": {
+   "file": "nvzShare_LU.gdx",
+   "sha256": "f123dd6d983487d8d2b8e52100a173f7000a27a7c35fbe60a528ecce53603710",
+   "size": 3739,
+   "location": "code: envind/ammo_tech.gms l. 545 execute_load %datdir%\\envind\\nvzShare_LU.gdx p_nvzShare_lu",
+   "trusted": true
+  },
   "capri/dat/envind/serbia_luc_nir": {
    "file": "serbia_luc_nir.gdx",
    "sha256": "dc78b19a31ae01df0807f7b133518498a65057ca6d2d6bed49e2c73ca15ffae8",
@@ -72301,6 +73205,13 @@
    "sha256": "4b16994a7e5542a3d78103dbeb59b715b2ec8ffbef5448346006ee7ad6c4b837",
    "size": 2428,
    "location": "code: %datdir%/envind/<file>.gdx",
+   "trusted": true
+  },
+  "capri/dat/estnlp/results": {
+   "file": "results.gdx",
+   "sha256": "5d02cd166b8a5d1206ac1b98894c679039032c02e7c1e1f1069b2b697396c678",
+   "size": 11829445,
+   "location": "code: supply/define_pmp_terms.gms l. 22 %datdir%\\estnlp\\results.gdx (VB, VD; PELA)",
    "trusted": true
   },
   "capri/dat/fao/hilda_land/hilda_data_LUC_CountryLevl": {
@@ -72352,6 +73263,13 @@
    "location": "code: read by coco/coco1_eaa.gms (COCO's include tree from coco1.gms and coco2.gms, CAPRI star 3.0, every branch taken)",
    "trusted": true
   },
+  "capri/dat/fert/nuts2_center_distance": {
+   "file": "nuts2_center_distance.gdx",
+   "sha256": "77ea133a42c2259dbaf1afd1659e15fa0371da35b9c1cb9af284e656dd89a9d6",
+   "size": 741112,
+   "location": "code: manuremarket/define_manure_market_structure.gms l. 146 execute_load %datdir%\\fert\\nuts2_center_distance.gdx",
+   "trusted": true
+  },
   "capri/dat/global/GLOBIOM-EU_EUCLIMIT6_S2_50CV": {
    "file": "GLOBIOM-EU_EUCLIMIT6_S2_50CV.gdx",
    "sha256": "ea2fe95a1aefe9cf6568add9d4cc1fb6d5c72c021fd338565316311283ebe622",
@@ -72387,6 +73305,34 @@
    "location": "code: %datdir%/miterra/<file>.gdx",
    "trusted": true
   },
+  "capri/dat/miterra/LitRevAmmoTech": {
+   "file": "LitRevAmmoTech.gdx",
+   "sha256": "e1624daff6d77d3d5120989988343047b30997968c2f75a1ccb49ef90da4be2f",
+   "size": 664443,
+   "location": "code: envind/ammo_tech.gms l. 1886 execute_load %datdir%\\miterra\\LitRevAmmoTech.gdx p_litRevAmmoTechsAdd (written by prep_data_LitRev.gms l. 957)",
+   "trusted": true
+  },
+  "capri/dat/miterra/LitRev_input_manStor": {
+   "file": "LitRev_input_manStor.gdx",
+   "sha256": "83d3d414a5df7686b9f113874fd6b1a449e8fbf96036e81d23ee5785edb9e33e",
+   "size": 2268,
+   "location": "code: envind/ammo_tech.gms l. 1877 execute_load %datdir%\\miterra\\LitRev_input_manStor.gdx p_factRunStor, p_fracStorType",
+   "trusted": true
+  },
+  "capri/dat/miterra/LitRev_inputs": {
+   "file": "LitRev_inputs.gdx",
+   "sha256": "42f1092ab03634e0faff2bf887d5c9f60184cd9b7e64c5219cdcc21957c18388",
+   "size": 210850,
+   "location": "code: envind/ammo.gms l. 286 %datDir%\\miterra\\LitRev_inputs.gdx (written by prep_data_LitRev.gms l. 804)",
+   "trusted": true
+  },
+  "capri/dat/miterra/LitRev_non_changeable_parameters": {
+   "file": "LitRev_non_changeable_parameters.gdx",
+   "sha256": "208a6ca67674844f9ae660feab110aabd030279e778ece0ea535d844d156073c",
+   "size": 141542,
+   "location": "code: envind/ammo.gms l. 242 %datDir%\\miterra\\LitRev_non_changeable_parameters.gdx (written by prep_data_LitRev.gms l. 808)",
+   "trusted": true
+  },
   "capri/dat/miterra/mirror_miterra_inputs_norway": {
    "file": "mirror_miterra_inputs_norway.gdx",
    "sha256": "c1d4a7d6bf99344bcf2c67db36c6d1563a36e064877ef01edf36c498d07e6c65",
@@ -72413,6 +73359,13 @@
    "sha256": "a85f7f6108d3c7c8919c161f87bc354eb925e734bf91d09714e6c31bcf107c29",
    "size": 17265,
    "location": "inferred: CAPRI star 3.0's dat folder, dat/pesticides/Eurostat_pest.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/pesticides/p_organic_yld_gap": {
+   "file": "p_organic_yld_gap.gdx",
+   "sha256": "df4ca5ca7156a6c93f414077caa45c5c14c37b7c71b36a32bfb54a341d66c1f5",
+   "size": 928,
+   "location": "code: pol_input/greendeal/organic_area.gms l. 163 and inputs/pest_cor.gms l. 228 $GDXIN %datdir%\\pesticides\\p_organic_yld_gap.gdx",
    "trusted": true
   },
   "capri/dat/policy/livestock_units": {
@@ -72499,6 +73452,41 @@
    "location": "code: ../dat/water/dataFSS_1990_2013.gdx",
    "trusted": true
   },
+  "capri/gams/pol_input/greendeal/landscape_targets": {
+   "file": "landscape_targets.gdx",
+   "sha256": "82a7791c588844c00487f80e84dcf6866de648f3b9673866a310d5c983962dd0",
+   "size": 785,
+   "location": "code: pol_input/greendeal (CAPRI's GAMS tree, the file beside load_organic_targets.gms and the landscape targets' statements; p_landscapeTargets)",
+   "trusted": true
+  },
+  "capri/gams/pol_input/greendeal/organic_targets": {
+   "file": "organic_targets.gdx",
+   "sha256": "5eb5dd26cbffde5d29d74068b0d941eb27ed5dfe151ef5e71fef0d021ea62753",
+   "size": 1324,
+   "location": "code: pol_input/greendeal (CAPRI's GAMS tree, the file beside load_organic_targets.gms and the landscape targets' statements; p_organicTargetMS)",
+   "trusted": true
+  },
+  "capri/gams/pol_input/greendeal/organic_targets_uaa": {
+   "file": "organic_targets_uaa.gdx",
+   "sha256": "accfc56279ba7400249aeb7046984189c4a4c80cb847d1a36cd376ef8695a6ae",
+   "size": 759,
+   "location": "code: pol_input/greendeal (CAPRI's GAMS tree, the file beside load_organic_targets.gms and the landscape targets' statements; p_organicTargetUAA)",
+   "trusted": true
+  },
+  "capri/gui/batchfiles/greendeal_scen2": {
+   "file": "greendeal_scen2.txt",
+   "sha256": "2d20643c2645c98158896736cb87967e3c9d2087ff88b8530bf0e31dd2123999",
+   "size": 25831,
+   "location": "inferred: CAPRI's GUI folder (GUI/batchfiles), the batch of its Green Deal production runs; received 9 December 2026 (GUI_1.zip)",
+   "trusted": true
+  },
+  "capri/gui/capri_gui_definition": {
+   "file": "capri_gui_definition.xml",
+   "sha256": "a940d613fdaab24997dee8cf9eca1515e9dfda366eb02f305406c32d66518586",
+   "size": 201301,
+   "location": "inferred: CAPRI's GUI folder (GUI/capri_gui_definition.xml), the GUI's controls; received 9 December 2026 (GUI_1.zip)",
+   "trusted": true
+  },
   "capri/results/arm/chk_market_data_greendeal_greendeal_scenarios": {
    "file": "chk_market_data_greendeal_greendeal_scenarios.gdx",
    "sha256": "592bb4c91080854a4bfa3cd549fb82e035d6aca73929f5b58e95dac60b5fd1b0",
@@ -72525,6 +73513,251 @@
    "sha256": "888b0c65cd227558978000c2b934efda96200b8b10c5011d4c48253ab8007dc4",
    "size": 4388702,
    "location": "code: %results_out%/arm/elas_2_%BAS%%SIM%...gdx (arm/trim_elas.gms l. 2184)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720ALdefaulta": {
+   "file": "supply_elas_2_1720ALdefaulta.gdx",
+   "sha256": "de7a8290b28ba50a76cefde6854bf0a9dab1650b18adae7b6d96c330915293cc",
+   "size": 17974,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720ATdefaulta": {
+   "file": "supply_elas_2_1720ATdefaulta.gdx",
+   "sha256": "eb28e7273c807df175c95543f74da182f9884bf79971a33f1aca15d5c6f21e61",
+   "size": 17545,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720BAdefaulta": {
+   "file": "supply_elas_2_1720BAdefaulta.gdx",
+   "sha256": "bb421b4b46199f2533407e4218010580e687d5828d8eda1608648434affd50e0",
+   "size": 16742,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720BGdefaulta": {
+   "file": "supply_elas_2_1720BGdefaulta.gdx",
+   "sha256": "dbc4278d3f6235f29f0d03412a60b4172db77580b97c7596b17d820841bc385f",
+   "size": 17767,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720BLdefaulta": {
+   "file": "supply_elas_2_1720BLdefaulta.gdx",
+   "sha256": "982fddc57b996557193b9592f94f9826b153972f0273ead92ec441bf52f99280",
+   "size": 16712,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720CSdefaulta": {
+   "file": "supply_elas_2_1720CSdefaulta.gdx",
+   "sha256": "55740187a3cb320f0d8dccab834f14fe28707561c81682fca0754e1e30b916cf",
+   "size": 17122,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720CYdefaulta": {
+   "file": "supply_elas_2_1720CYdefaulta.gdx",
+   "sha256": "873ffb19e8f20570de89a4e25497be35bfc28df7aad93269c75b7810a97017ba",
+   "size": 13408,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720CZdefaulta": {
+   "file": "supply_elas_2_1720CZdefaulta.gdx",
+   "sha256": "932213297790f2f4c0f3328c95c616dbdb51ded653830f2b116b02d47eba72e2",
+   "size": 16617,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720DEdefaulta": {
+   "file": "supply_elas_2_1720DEdefaulta.gdx",
+   "sha256": "18a8d9e9a15d6111833373aedcf9507e48b00836ce8713b274d58eb298a47077",
+   "size": 17715,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720DKdefaulta": {
+   "file": "supply_elas_2_1720DKdefaulta.gdx",
+   "sha256": "1200cc42cfdc05bf72c6ccefbe76e2b71c4749e38e82a77210c34cea17fdb144",
+   "size": 14630,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720EEdefaulta": {
+   "file": "supply_elas_2_1720EEdefaulta.gdx",
+   "sha256": "1ecd2f419d6482996681653e5cc8966232a5dd55eb98c7fb8e019e757ffca770",
+   "size": 14522,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720ELdefaulta": {
+   "file": "supply_elas_2_1720ELdefaulta.gdx",
+   "sha256": "169606ef79d5eb42f291e2f931563d22efbebeb0806b23850dddf90e246d8a23",
+   "size": 19755,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720ESdefaulta": {
+   "file": "supply_elas_2_1720ESdefaulta.gdx",
+   "sha256": "26c8f68f4722c8d6ca404b80b046d5feee178ca28a94094f22daa509929e6998",
+   "size": 20693,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720FIdefaulta": {
+   "file": "supply_elas_2_1720FIdefaulta.gdx",
+   "sha256": "b34ad1c64f318801d4bbd1166f225aca76002d1fa2a8492d3a5350ecb2cb37ff",
+   "size": 14997,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720FRdefaulta": {
+   "file": "supply_elas_2_1720FRdefaulta.gdx",
+   "sha256": "097df4102f1e3e6808dace354b7e24b821f262bf912e8d9469a80a07551de650",
+   "size": 19964,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720HRdefaulta": {
+   "file": "supply_elas_2_1720HRdefaulta.gdx",
+   "sha256": "ac0fffd2cd9bcdc0fdeff1c1de311bfa0b30be056066217ab7b3b6a961401de7",
+   "size": 18651,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720HUdefaulta": {
+   "file": "supply_elas_2_1720HUdefaulta.gdx",
+   "sha256": "372719f3c5d258e75c076bcd779bd2580e8e016704315f5c2e05e6a4261bf36a",
+   "size": 17617,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720IRdefaulta": {
+   "file": "supply_elas_2_1720IRdefaulta.gdx",
+   "sha256": "284049e4d3188fe27248417bca4cc323c8784bd9c062bd2e7114fa57a1733ee3",
+   "size": 14570,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720ITdefaulta": {
+   "file": "supply_elas_2_1720ITdefaulta.gdx",
+   "sha256": "c4be197b6b8a4ac22fe54176a2a773b0b6a51162f0aa3d4161e14f9ce353d3d6",
+   "size": 20020,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720KOdefaulta": {
+   "file": "supply_elas_2_1720KOdefaulta.gdx",
+   "sha256": "43e922029e2edb5da8a80dee25fa9d278a32125649f93174e54c444baf0e5cb9",
+   "size": 15732,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720LTdefaulta": {
+   "file": "supply_elas_2_1720LTdefaulta.gdx",
+   "sha256": "cc6f738bf6c50403a12f7e892d034c2308082abb6ca27a732e637b7b61a65369",
+   "size": 16161,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720LVdefaulta": {
+   "file": "supply_elas_2_1720LVdefaulta.gdx",
+   "sha256": "83a03cdeb70bc4e2ba522f8a91fbd4e157cf5828705432614ce3246d70895d87",
+   "size": 15420,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720MKdefaulta": {
+   "file": "supply_elas_2_1720MKdefaulta.gdx",
+   "sha256": "6d1e1fb4087c2a89a26992eca2bf829dbe7db2492e21f0e2e8b104dabaebb032",
+   "size": 18050,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720MOdefaulta": {
+   "file": "supply_elas_2_1720MOdefaulta.gdx",
+   "sha256": "0a00c5a2ff8040103ac12753bd58abfdf3f0da96d2a89edfd801eb5dfd9b0f5d",
+   "size": 15344,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720MTdefaulta": {
+   "file": "supply_elas_2_1720MTdefaulta.gdx",
+   "sha256": "0cda7c7a7c4f4b665fa795fef8282557c3de8344996c409bf7c2364485c86c41",
+   "size": 10705,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720NLdefaulta": {
+   "file": "supply_elas_2_1720NLdefaulta.gdx",
+   "sha256": "16d0c8921eea9029884a73e310b8a574bf53485a691fed78a23893006c89a5bd",
+   "size": 16341,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720NOdefaulta": {
+   "file": "supply_elas_2_1720NOdefaulta.gdx",
+   "sha256": "324f8740b5bd9ac1875a991237e18158f034b2e270d2a6670bc47571bb1c619e",
+   "size": 14427,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720PLdefaulta": {
+   "file": "supply_elas_2_1720PLdefaulta.gdx",
+   "sha256": "6da2d3f0cd61758725e32a273358ed18c4a020ce7995bcfa318474b54ef7c760",
+   "size": 17510,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720PTdefaulta": {
+   "file": "supply_elas_2_1720PTdefaulta.gdx",
+   "sha256": "dc2293ca865faa92b4fa29ba5b50e67fb2f24a6158131afd874e8ebd71ee3503",
+   "size": 18518,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720ROdefaulta": {
+   "file": "supply_elas_2_1720ROdefaulta.gdx",
+   "sha256": "4f9eed641c8a0e2c48140b05bc6991fa1541b5e7976cef4aa7eda1fd45c0d81d",
+   "size": 17736,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720SEdefaulta": {
+   "file": "supply_elas_2_1720SEdefaulta.gdx",
+   "sha256": "ca76fae82f7e1e30d5e3ca920fb56ade0b886c714c009cfb64197c0801c9b813",
+   "size": 15232,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720SIdefaulta": {
+   "file": "supply_elas_2_1720SIdefaulta.gdx",
+   "sha256": "d1d746f1b259bd6133b498daa1c005cc5709bab4876bb6ea67b86d0c60cfab8b",
+   "size": 16700,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720SKdefaulta": {
+   "file": "supply_elas_2_1720SKdefaulta.gdx",
+   "sha256": "f92b7ef469c21c2cfd648ec2d807b67579c7a0e7a92865024b6732f28489d3bc",
+   "size": 17732,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720TUdefaulta": {
+   "file": "supply_elas_2_1720TUdefaulta.gdx",
+   "sha256": "d88fdeff72be998ddf9b38ea0417b63ffed3bcd89582b215a25447af9ee6601a",
+   "size": 19266,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
+   "trusted": true
+  },
+  "capri/results/arm/supply_elas_2_1720UKdefaulta": {
+   "file": "supply_elas_2_1720UKdefaulta.gdx",
+   "sha256": "66b200a0640d8880329ae46bf7c83e57dc6f0cc5c4874f148dbe9f273a54b84f",
+   "size": 16732,
+   "location": "code: %results_out%/arm/supply_elas_2_%BAS%%SIM%<country>...gdx (arm/trim_elas.gms l. 2228); received 9 December 2026 (supply_elas_2_1720NOdefaulta.zip)",
    "trusted": true
   },
   "capri/results/arm/supply_elas_2_1740ALdefaulta": {
@@ -75789,6 +77022,13 @@
    "location": "code: %results_in%/baseline/<file>.gdx",
    "trusted": true
   },
+  "capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta": {
+   "file": "res_0_1717cap_after_2014_cal_from_data_caldefaulta.gdx",
+   "sha256": "fc56c1a69627b6ca480a0c2285b55c4848f264f3ac6b7b84d887b56a94665b4b",
+   "size": 7504258,
+   "location": "code: %CAPRIScenResults%/res_0_<...>.gdx (capmod/set_and_store_dataout.gms l. 477; the 2017 calibration run); received 9 December 2026",
+   "trusted": true
+  },
   "capri/results/capmod/res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA": {
    "file": "res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA.gdx",
    "sha256": "b9d0a24df5af1e036d68ab993cbb11781f6b69db3eb47a584481dc17a18d0522",
@@ -75801,6 +77041,13 @@
    "sha256": "4820aba1145e3ec853fe4937d43a33880006018f745ef4b47850ee8ed88b4043",
    "size": 44689701,
    "location": "code: %CAPRIScenResults%/res_2_<...>.gdx",
+   "trusted": true
+  },
+  "capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta": {
+   "file": "res_2_1730greendeal_refpol_endotech_all_inidefaulta.gdx",
+   "sha256": "f5f076e0760e54ff464d6fd5c10c06f5bcb760046f051752fa18fe846758179d",
+   "size": 36802440,
+   "location": "code: %CAPRIScenResults%/res_2_<...>.gdx (capmod/set_and_store_dataout.gms l. 477); received 9 December 2026",
    "trusted": true
   },
   "capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_maxdefaulta": {
@@ -79126,6 +80373,13 @@
    "sha256": "1c08983790e0a4ddc1354df3191ad303466f8ad0975862e37fcd69f0d8968e3b",
    "size": 3945728,
    "location": "code: %RESULTS_OUT%/fert/priFertDist_<MS>%BAS%%SIM%...gdx (capmod/def_fert_and_requirements.gms l. 913)",
+   "trusted": true
+  },
+  "capri/results/global/FAO_agg_17_defaulta": {
+   "file": "FAO_agg_17_defaulta.gdx",
+   "sha256": "9dd26b11db81a0425fba704b3b6166e59619f97e9d0253f2baf3ab5a57779972",
+   "size": 59778043,
+   "location": "code: global_database.gms l. 451 execute_unload %results_out%\\global\\FAO_agg_%BAS%_%ResId%%reg_agg%.gdx (read by cgemrk/map_data.gms l. 287, p_dataMarket); received 9 December 2026",
    "trusted": true
   },
   "capri/results/global/GLOBIOM_EU_longrun_defaulta": {

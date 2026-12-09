@@ -18,13 +18,14 @@ The years after 2050 (2060, 2070) have blocks without targets: in the batch's lo
 2050's (the 2070 block's reference, the 2060 result, is named lnds10_org25_pest32_mine20crp_surp50); they are not rows
 of the table.
 
-Sources: capri_sources/gui/batchfiles/greendeal_scen2.txt and capri_sources/gui/capri_gui_definition.xml (CAPRI's GUI
-folder, GUI.zip), capri_sources/gams/pol_input/greendeal/greendeal_scenarios.gms.
+Sources: the raw set's gui/batchfiles/greendeal_scen2 and gui/capri_gui_definition (CAPRI's GUI folder, GUI.zip:
+batchfiles/greendeal_scen2.txt and capri_gui_definition.xml as text, tools/lib/raw_set.text_file; until 9 December 2026
+read from capri_sources/gui), capri_sources/gams/pol_input/greendeal/greendeal_scenarios.gms.
 
 Output: capri_data/scenarios/greendeal_group/greendeal_targets_by_year.csv
     year, lndscpTarg, orgTarg, pestRedu, mineRedu, surpRedu, dietShift, othPol (the values as the batch writes them)
 
-    python tools/build/build_greendeal_batch_targets.py [--check]
+    python tools/build/build_greendeal_batch_targets.py [--check] [--raw DIR]   # --raw: a local copy of the raw set's capri/
 """
 from __future__ import annotations
 
@@ -40,19 +41,20 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from paths import SOURCES, need  # noqa: E402  (CAPRI's material outside the repository)
 
-BATCH = SOURCES / "gui" / "batchfiles" / "greendeal_scen2.txt"
-GUI_DEF = SOURCES / "gui" / "capri_gui_definition.xml"
+#: the raw set's text files (tools/build/publish_capri_data_files.py, kind "text")
+BATCH = "gui/batchfiles/greendeal_scen2"
+GUI_DEF = "gui/capri_gui_definition"
 GMS = SOURCES / "gams" / "pol_input" / "greendeal" / "greendeal_scenarios.gms"
 OUT = ROOT / "capri_data" / "scenarios" / "greendeal_group" / "greendeal_targets_by_year.csv"
 #: the batch's section of the series
 SECTION = "f2f"
 
 
-def gui_gams_names(xml_path) -> dict:
-    """{GUI title: GAMS name} of CAPRI's GUI controls (capri_gui_definition.xml: <control> with <title> and <gamsName>;
-    the titles are unique)."""
+def gui_gams_names(xml: bytes) -> dict:
+    """{GUI title: GAMS name} of CAPRI's GUI controls (capri_gui_definition.xml's bytes: <control> with <title> and
+    <gamsName>; the titles are unique)."""
     out = {}
-    for c in ET.parse(xml_path).getroot().iter("control"):
+    for c in ET.fromstring(xml).iter("control"):
         t, g = (c.findtext("title") or "").strip(), (c.findtext("gamsName") or "").strip()
         if t and g:
             if t in out and out[t] != g:
@@ -137,10 +139,11 @@ def section_settings(sec, titles: dict, keys):
     return base, years, refs
 
 
-def main(check: bool = False):
-    titles = gui_gams_names(need(GUI_DEF, "CAPRI's GUI definition"))
+def main(check: bool = False, raw=None):
+    from raw_set import text_file
+    titles = gui_gams_names(text_file(GUI_DEF, raw, as_bytes=True))
     name, keys = scenNameFromGroup(need(GMS, "CAPRI's greendeal_scenarios.gms").read_text(errors="replace"))
-    lines = need(BATCH, "CAPRI's Green Deal production batch").read_text(errors="replace").splitlines()
+    lines = text_file(BATCH, raw).splitlines()
     m = next((re.match(r"\s*MACRO\s*=\s*bas\s+(\d+)\s*$", l, re.I) for l in lines
               if re.match(r"\s*MACRO\s*=\s*bas\s", l, re.I)), None)
     bas = m.group(1) if m else None
@@ -184,4 +187,6 @@ def main(check: bool = False):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
-    main(ap.parse_args().check)
+    ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
+    a = ap.parse_args()
+    main(a.check, a.raw)

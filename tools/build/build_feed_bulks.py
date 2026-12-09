@@ -60,7 +60,8 @@ import pandas as pd
 import functools as _ft
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
 from _grep import grep  # noqa: E402  (grep -E in Python: any system)
-from paths import EXPORTS, SOURCES  # noqa: E402  (CAPRI's material outside the repository)
+from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
+from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of the raw set's files)
 from _calibration import MARKET_DUMP  # noqa: E402  (a year's CAPRI market solution)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
@@ -176,9 +177,9 @@ def base_use_rows(regions: set, prods: list) -> list:
     """(region, item, product, value) of USE_ITEMS at "BAS" in sim_ini_21730's DATA for the regions and products."""
     import csv
     import gzip
-    from paths import REFERENCE, need
+    from raw_set import ReferenceDir
     out = []
-    with gzip.open(need(REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz", "CAPRI's simulation data"), "rt",
+    with gzip.open(ReferenceDir() / "DATA.csv.gz", "rt",
                    newline="") as fh:
         for r in csv.DictReader(fh):
             if r["d3"] == "BAS" and r["d1"] in USE_ITEMS and r["d0"] in regions and r["d2"] in prods:
@@ -201,7 +202,7 @@ def main():
     ap.add_argument("--dump", type=Path, default=None, help="CAPRI's market solution of the year (default: the year's)")
     a = ap.parse_args()
     year = a.year
-    dump = a.dump or EXPORTS / f"{MARKET_DUMP[year]}.txt"
+    dump = a.dump or ExportListing(f"{MARKET_DUMP[year]}.txt")
     src_file = SRC_OF[year]
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.inputs import year_dir

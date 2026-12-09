@@ -39,7 +39,11 @@ model's world prices are CAPRI's FAO_agg PMRK) and it was removed (KNOWN_ISSUES 
 
 Usage
 -----
-    python tools/build/ingest_capmod_market.py --dump /path/to/_symbols_base1717.txt
+    python tools/build/ingest_capmod_market.py [--dump /path/to/_symbols_base1717.txt]
+
+Without --dump the result's dataOut is read from the raw set (results/capmod/res_0_1717cap_after_2014_cal_from_data_
+caldefaulta, as the listing market_base_1717.txt: tools/lib/raw_set.ExportListing; until 9 December 2026 the full dump
+_symbols_base1717.txt of CAPRI's exports, whose other symbols this tool does not read).
 """
 from __future__ import annotations
 
@@ -74,9 +78,14 @@ def parse(path: Path) -> pd.DataFrame:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dump", required=True, type=Path)
+    ap.add_argument("--dump", type=Path, help="a gdxdump of the result (default: its dataOut from the raw set)")
     ap.add_argument("--data-dir", type=Path, default=Path("capri_data"))
     args = ap.parse_args()
+    if args.dump is None:
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+        from raw_set import ExportListing
+        args.dump = ExportListing("market_base_1717.txt")
 
     print(f"parsing {args.dump.name}...")
     df = parse(args.dump)
