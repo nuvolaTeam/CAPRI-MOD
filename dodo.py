@@ -11,7 +11,9 @@ the data against their declarations (capri_data/schema, tools/check/validate_dat
     doit build:build_world_prices   # one builder (and what it needs)
     doit forget; doit         # rerun everything (with the outputs emptied first: the rebuild from blank)
 
-CAPRI's own material (exports, dumps, source tree) is not in git: tools/pipeline/builders.json names it as $EXPORTS,
+CAPRI's own material (exports, dumps, source tree) is not in git: tools/pipeline/builders.json names it as $RAW (the
+raw set nuvolaTeam/capri-mod-raw, read through tools/lib/raw_set.py; a task reading it depends on
+tools/pipeline/capri_raw_manifest.json), $EXPORTS,
 $SOURCES and $REFERENCE, which are capri_sources/exports, capri_sources and capri_sources/reference at the repository root
 (capri_sources may be elsewhere: the environment variable CAPRI_SOURCES; tools/lib/paths.py, docs/EXTERNAL_SOURCES.md).
 A builder whose external source is missing is reported and not run.
@@ -30,6 +32,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from paths import EXPORTS, REFERENCE, SOURCES  # noqa: E402
 PIPELINE = ROOT / "tools" / "pipeline" / "builders.json"
+RAW_MANIFEST = ROOT / "tools" / "pipeline" / "capri_raw_manifest.json"   # the raw set's files, pinned by SHA-256
 
 DOIT_CONFIG = {"check_file_uptodate": "md5", "default_tasks": ["build", "validate"], "verbosity": 1}
 
@@ -75,9 +78,13 @@ def task_build():
     for t in _tasks():
         args = [_expand(a) for a in t["args"]]
         zips = [a[6:] for a in args if a.startswith("unzip:")]
-        ext = [_expand(x) for x in t["external"]] + zips
+        # the raw set's sources ($RAW/capri/...: tools/lib/raw_set.py) are pinned by the raw set's manifest, so a task
+        # reading them depends on the manifest (a new or changed file there reruns it); they are not local files
+        raw = [x for x in t["external"] if x.startswith("$RAW/")]
+        ext = [_expand(x) for x in t["external"] if not x.startswith("$RAW/")] + zips
         missing = [x for x in ext if not Path(x).exists()]
-        deps = [str(ROOT / f) for f in t["inputs"] + t["code"]] + [x for x in ext if Path(x).is_file()]
+        deps = [str(ROOT / f) for f in t["inputs"] + t["code"]] + [x for x in ext if Path(x).is_file()] \
+            + ([str(RAW_MANIFEST)] if raw else [])
         cmd = [sys.executable, str(ROOT / "tools" / "build" / f"{t['builder']}.py")] + args
         if missing:
             yield {"name": t["task"], "actions": [(_skipped, [t["task"], missing[0]])],

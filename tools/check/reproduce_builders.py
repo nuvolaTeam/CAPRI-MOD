@@ -29,6 +29,7 @@ import csv
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -468,6 +469,27 @@ _REN = __import__("re").compile(r'^\d+\s+rename(?:at2?)?\((?:AT_FDCWD, )?"([^"]+
 _SKIP = ("/usr/", "/proc/", "/sys/", "/dev/", "/etc/", "/lib", "/opt/", "/root/", "/var/", "/run/")
 
 
+#: the raw set's files as a builder opens them (tools/lib/raw_set.py): the Hugging Face cache's snapshot of
+#: nuvolaTeam/capri-mod-raw, and the listings raw_set writes from it (gdxdump_file, ReferenceDir) into its cache folder
+_RAW_HF = re.compile(r"/datasets--nuvolaTeam--capri-mod-raw/snapshots/[0-9a-f]+/(capri/.+)$")
+_RAW_LISTING = re.compile(r"^(.+?)__[0-9a-f]{16}__(?:v|ref)\d+__")
+
+
+def raw_source(path: str) -> str | None:
+    """A file of the raw set a builder read, as its source on the raw set ("$RAW/capri/<folder>/<file>", the GDX file
+    or CAPRI file the folder holds), or None: the cached download of one of its files (capri/<folder>/<file>/
+    <symbol>.parquet) or a listing raw_set.py wrote from it (<folder with __>__<sha>__v3__..., __ref1__...)."""
+    m = _RAW_HF.search(path)
+    if m:
+        return "$RAW/" + m.group(1).rsplit("/", 1)[0]
+    cache = os.environ.get("CAPRI_RAW_CACHE", str(Path.home() / ".cache" / "capri-mod" / "gdxdump"))
+    if path.startswith(cache.rstrip("/") + "/"):
+        m = _RAW_LISTING.match(path[len(cache.rstrip("/")) + 1:])
+        if m:
+            return "$RAW/capri/" + m.group(1).replace("__", "/")
+    return None
+
+
 def placeholder(p: str) -> str:
     """A path with CAPRI's locations as $EXPORTS, $REFERENCE and $SOURCES (tools/lib/paths.py), so the pipeline's
     declaration holds no machine's paths."""
@@ -516,6 +538,11 @@ def parse_strace(log: Path, tmp: str) -> dict:
             ap_ = Path(path) if path.startswith("/") else ROOT / path
             ap_ = Path(os.path.normpath(ap_))
             sp_ = str(ap_)
+            rs_ = raw_source(path)            # a file of the raw set (as its source there: $RAW/capri/<folder>/<file>)
+            if rs_:
+                if not w:
+                    ext.add(rs_)
+                continue
             if sp_.startswith(tmp) or sp_.startswith(_SKIP) or "__pycache__" in sp_ or "site-packages" in sp_ \
                     or "dist-packages" in sp_:
                 continue
