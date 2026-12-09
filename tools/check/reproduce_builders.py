@@ -273,6 +273,11 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_yield_price_elasticity", ["--gams", str(GAMS)], [GAMS / "supply" / "yield_elas.gms", GAMS / "global" / "fromimpact" / "sets.gms"]),
     ("build_mineral_n_price", [str(D17)], [D17]),
     ("build_pmp_own_price_elasticities", [], []),                   # PELA: the raw set's dat/estnlp/results
+    # in the pipeline since an earlier partial trace, without an invocation until 9 December 2026 (a full retrace left
+    # them out of tools/pipeline/builders.json)
+    ("build_fodder_value_2030", [], [REF]),
+    ("build_milk_for_feeding_2030", [], [REF]),
+    ("extract_capri_gd_market", [], []),                           # the raw set's 2030 reference and Green Deal run
     ("build_capri_supply_elas_market", [], []),   # the raw set's elas_2_1730defaulta (tools/lib/_calibration.py)
     ("build_capri_supply_elas_market", ["--year", "2030"], []),   # the raw set's elas_2_1730defaulta (K255)
     ("build_capri_own_price_elasticities", [], []),                # the raw set's supply_elas_2_1720<MS>defaulta
