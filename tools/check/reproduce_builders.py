@@ -310,7 +310,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_luc_2030", ["--year", "2017"], []),
     ("build_manure_pool_costs", [], [GAMS]),                       # the raw set's dat/fert/nuts2_center_distance
     ("build_mineral_redu_rules", [], []),
-    ("build_mitigation_inputs", [str(EXPORTS)], [EXPORTS / "trends_1730.csv"]),
+    ("build_mitigation_inputs", [], []),                            # trends_1730 DATA2, fedcof p_nutCont: the raw set
     ("build_n_deposition_substitution", [], []),
     ("build_n_deposition_substitution", ["--year", "2017"], []),
     ("build_n_leaching", [], []),
