@@ -2401,6 +2401,18 @@ INSERT INTO value_units VALUES
   ('src_captrd_series_levl_yild', 'year', NULL, 'open', 'a calendar year, not a quantity'),
   ('src_captrd_series_levl_yild', 'value', NULL, 'open', 'CAPRI p_result series: LEVL in CAPRI''s activity units (1000 ha, 1000 heads), YILD in CAPRI''s yield units per activity');
 
+-- file: capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/activity_toou_2030.parquet
+CREATE TABLE src_activity_toou_2030 (
+    region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    item VARCHAR NOT NULL CHECK (item IN ('LEVL', 'TOOU')),
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, activity, item)
+);
+COMMENT ON TABLE src_activity_toou_2030 IS 'CAPRI''s 2030 Green Deal reference''s levels and total output per animal activity, dataOut(region, "", activity, LEVL | TOOU, 2030) of the model''s regional units and CAPRI''s animal activities (the raw set nuvolaTeam/capri-mod-raw, capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut); written by tools/build/build_livestock_output_value_2030.py --download, read by it (KNOWN_ISSUES K273)';
+INSERT INTO value_units VALUES
+  ('src_activity_toou_2030', 'value', NULL, 'open', 'CAPRI dataOut(region, "", activity, item, 2030): LEVL in 1000 heads of the activity, TOOU in EUR per unit of level (2030 money)');
+
 -- file: capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/young_animal_prices.parquet
 CREATE TABLE src_young_animal_prices (
     region VARCHAR NOT NULL,

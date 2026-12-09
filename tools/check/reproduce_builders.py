@@ -185,6 +185,9 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     # 2026: outside the pipeline until then, plan F5)
     ("build_livestock_output_2030", [], [EXPORTS / "res_2_1730greendeal_refdefaulta.zip"]),
     ("build_livestock_n_export_2030", [], [EXPORTS / "res_2_1730greendeal_refdefaulta.zip"]),
+    # CAPRI's 2030 output value TOOU per unit of level (the kept extract of the raw set's 2030 reference; KNOWN_ISSUES
+    # K273, 9 December 2026)
+    ("build_livestock_output_value_2030", [], []),
     ("build_livestock_input_cost", [], [D17, REFERENCE / "simini" / "simini_21730", GAMS]),
     ("build_feed_ration", [], [D17, SOURCES / "feed_export"]),
     ("build_ration_trajectory_2030", [], [REF, D17]),

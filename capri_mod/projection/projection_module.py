@@ -308,6 +308,7 @@ class ProjectionModule:
                                          data.get("livestock_product_value_by_market_coef"))
             self.req_or_man_fnc_CRPR_EXPT_Y(data, year)
             self.p_linObjeCont_animals_Y(data, year)
+            self.DATA_TOOU_Y(data, year)
         # CAPRI's own 2030 rations and requirements with its 2030 reference (the port of CAPRI's 2030 rations and fodder): factors per region, animal and
         # feed on the 2017 rations (tools/build/build_ration_trajectory_2030.py); where present they replace the uniform
         # requirement scaling of _project_livestock for that ration. projection.ration_source picks the files: CAPRI's
@@ -658,6 +659,37 @@ class ProjectionModule:
                     y17 = float(f17.at[a, "YOUNG"]) if "YOUNG" in f17.columns and pd.notna(f17.at[a, "YOUNG"]) else 0.0
                     toin.at[reg, a] = float(toin.at[reg, a]) + y30 - y17
                     f17.loc[a, "YOUNG"] = y30
+
+    @staticmethod
+    def DATA_TOOU_Y(data: Dict, year: Optional[int]) -> None:
+        r"""The animals' total output per unit of level of the simulation year as CAPRI reports it (KNOWN_ISSUES K273):
+        at the 2030 market year CAPRI's 2030 TOOU per level, the level-weighted mean of the animal's CAPRI activities
+        (livestock_output_value_coef_2030.csv, tools/build/build_livestock_output_value_2030.py), over the deflator to
+        the model's money, in place of the projected one (livestock_output_value_coef: its market products CAPRI's 2030
+        quantities at the year's prices, SUPBAL_outputsPerHead_Y, and its young animals at the year's UVAG,
+        projection/prices.py, as CAPRI's; the rest, the manure's nutrients and the milk for feeding, the 2017 value x
+        the yield factor, which put the 2030 base TOOU of the cattle 0-2.6% above CAPRI's). The animal's revenue in the
+        margin is this TOOU with its market products' price changes (net_revenues.py), so the other outputs part
+        (TOOU less the market products, OTHER_O of the accounts) is CAPRI's young animals, manure and milk for feeding.
+        A cell without CAPRI's 2030 value keeps the projected one. Called by project_data with CAPRI's 2030 reference as
+        the trajectory.
+
+        CAPRI's GAMS (reports/calc_inc_indic.gms l. 30-31):
+
+            DATA(%regions%,MPACT,"TOOU","%SIMY%")  $ p_dataCopy(%regions%,MPACT,"LEVL","%SIMY%")
+              = SUM( PACT_TO_O(MPACT,O), p_dataCopy(%regions%,MPACT,O,"%SIMY%") * p_dataCopy(%regions%,"UVAG",O,"%SIMY%"))   * 0.001;
+        """
+        t = data.get("livestock_output_value_coef_y") if _at_sim_year(year) else None
+        toou = data.get("livestock_output_value_coef")
+        if not (isinstance(t, pd.DataFrame) and isinstance(toou, pd.DataFrame) and year):
+            return
+        from capri_mod.supply import inputs as _inputs
+        defl = _inputs.money_deflator(int(year))
+        for a in t.columns.intersection(toou.columns):
+            for r in t.index.intersection(toou.index):
+                v = t.at[r, a]
+                if pd.notna(v) and pd.notna(toou.at[r, a]):
+                    toou.at[r, a] = float(v) / defl
 
     @staticmethod
     def SUPBAL_outputsPerHead_Y(data: Dict, year: Optional[int], bp, pv) -> None:

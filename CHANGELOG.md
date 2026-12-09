@@ -1004,6 +1004,13 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   sim_ini_21730's DAYS at BAS = CAPREG's, at Y = the 2030 reference's). Behind the trajectory builders' --herd-days
   until the 2030 tables that divide by the herd's growth are rebuilt with it (they read CAPRI's material outside the
   repository); build_trajectory_capri_ref.py takes the year (--sim).
+- **K273: the animals' 2030 output value per level as CAPRI reports it (9 December 2026; the project lead: "do as
+  capri"):** CAPRI's TOOU is an activity's outputs at UVAG (reports/calc_inc_indic.gms l. 30-31); the model's 2030 TOOU
+  per level kept the 2017 manure and milk-for-feeding value x the yield factor, and the accounts gave the excess to the
+  young animals (the cattle members' TOOU 0-2.6% above CAPRI's at the 2030 base). At the 2030 market year the TOOU per
+  level is now CAPRI's, the level-weighted mean of the animal's CAPRI activities (tools/build/
+  build_livestock_output_value_2030.py from the raw set's 2030 reference -> supply/livestock_output_value_coef_2030.csv;
+  projection_module.DATA_TOOU_Y), over the deflator. Test: capri_mod/tests/test_livestock_output_value_2030.py.
 - **The switch to CAPRI's activity levels, S3: the results' herd in stall places beside the levels; K271 closed by
   the switch (9 December 2026; the project lead: "ok and proceed with the switch", "Close the open issues"):** the
   model's animals are CAPRI's activity

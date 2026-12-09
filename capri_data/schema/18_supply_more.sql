@@ -725,6 +725,17 @@ CREATE TABLE sup_livestock_output_by_product_coef (
 COMMENT ON TABLE sup_livestock_output_by_product_coef IS 'CAPRI''s output per model head by CAPRI product (columns ACT.PRODUCT) (tools/build/build_livestock_products.py)';
 INSERT INTO value_units SELECT 'sup_livestock_output_by_product_coef', c, NULL, 'open', 'livestock_output_by_product_coef: output per model head by CAPRI product (columns ACT.PRODUCT)' FROM (VALUES ('SCOW.BEEF'), ('POUF.POUM'), ('BULF.BEEF'), ('CALV.BEEF'), ('DCOW.BEEF'), ('DCOW.COMI'), ('HFRS.BEEF'), ('HENS.EGGS'), ('HENS.POUM'), ('PIGF.PORK'), ('SOWS.PORK'), ('SHGF.SGMT'), ('SHGM.SGMI'), ('SHGM.SGMT')) x(c);
 
+-- file: capri_data/baselines/capri_greendeal_ref/1730/supply/livestock_output_value_coef_2030.csv
+-- layout: wide, unnamed
+CREATE TABLE sup_livestock_output_value_coef_2030 (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    animal VARCHAR NOT NULL REFERENCES model_activities (code),
+    value DOUBLE,
+    PRIMARY KEY (region, animal)
+);
+COMMENT ON TABLE sup_livestock_output_value_coef_2030 IS 'CAPRI''s 2030 output value TOOU per unit of activity level of the model''s animals, the level-weighted mean of their CAPRI activities'' DATA(r, act, "TOOU", 2030) of the 2030 reference (reports/calc_inc_indic.gms l. 30-31: the outputs at UVAG), in CAPRI''s 2030 money; the projection''s TOOU at the 2030 market year over the deflator (projection_module.DATA_TOOU_Y; KNOWN_ISSUES K273) (tools/build/build_livestock_output_value_2030.py)';
+INSERT INTO value_units SELECT 'sup_livestock_output_value_coef_2030', c, 'U_EuPerHd', 'capri', 'CAPRI''s TOOU per unit of level, EUR (2030 money)' FROM (VALUES ('BULF'), ('CALV'), ('DCOW'), ('HENS'), ('HFRS'), ('PIGF'), ('POUF'), ('SCOW'), ('SHGF'), ('SHGM'), ('SOWS')) x(c);
+
 -- file: capri_data/baselines/capri_greendeal_ref/1730/supply/livestock_output_by_product_coef_2030.csv
 -- layout: wide, unnamed
 CREATE TABLE sup_livestock_output_by_product_coef_2030 (
