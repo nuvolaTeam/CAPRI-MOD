@@ -355,7 +355,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_ammonia_herd_inputs:scen.zip_gd_full.zip"
+    "builder": "build_ammonia_herd_inputs:"
    }
   },
   "capri_data/2017/abatement/ammonia/p_factRunStor.csv": {
@@ -489,7 +489,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_fert_side_effects:"
+    "builder": "build_fert_side_effects"
    },
    "notes": [
     "Norway's six regions have no own entry in CAPRI's literature review and take the median over Norway's CAPRI regions. The NOx effect of nitrification inhibitors (NOXSYN) is not carried. (checked 2026-10-29)"
@@ -638,7 +638,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_mitigation_inputs:$EXPORTS"
+    "builder": "build_mitigation_inputs"
    }
   },
   "capri_data/2017/abatement/mitigation/rotgraz_option_2017.csv": {
@@ -963,7 +963,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_overfert_factors:multfact_1730.txt_year_BAS"
+    "builder": "build_overfert_factors:year_BAS"
    }
   },
   "capri_data/2017/environment/crop_residue_ipcc.csv": {
@@ -1924,7 +1924,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_biofuel_market:year_2017_dump_market_base_1717.txt_elas_elas_2_1730defaulta.csv"
+    "builder": "build_biofuel_market:year_2017"
    },
    "catalogue_note": "First-generation biofuel feedstocks per CAPRI market region and biofuel (all regions; column region = model trade region): 2030-reference quantity, biofuel and by-product yields, feedstock and by-product prices, numeraire, CES elasticity (tools/build/build_biofuel_market.py). Reproduces CAPRI's BiofFeedCost exactly in every region. (not re-checked)"
   },
@@ -1942,7 +1942,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_biofuel_market:year_2017_dump_market_base_1717.txt_elas_elas_2_1730defaulta.csv"
+    "builder": "build_biofuel_market:year_2017"
    },
    "catalogue_note": "CAPRI's biofuel supply (SupplyBiof_), demand (biofDemShare_, biofDem_) and non-fuel processing (ProcNQ_: proc_kt, proc_hess from p_hessNQProc, INPE price) functions per CAPRI market region, calibrated as biofuel/def_biofuel_params.gms to the 2030 reference; tools/build/build_biofuel_market.py, docs/BIOFUEL_MARKET.md. (not re-checked)"
   },
@@ -1960,7 +1960,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_biofuel_market:year_2017_dump_market_base_1717.txt_elas_elas_2_1730defaulta.csv"
+    "builder": "build_biofuel_market:year_2017"
    },
    "catalogue_note": "Share of the EU use of each model market commodity that goes to biofuels (tools/build/build_biofuel_market.py). (not re-checked)"
   },
@@ -1975,7 +1975,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_crushing_parameters:year_2017_market_market_base_1717.txt_elas_elas_2_1730defaulta.csv"
+    "builder": "build_crushing_parameters:year_2017"
    }
   },
   "capri_data/2017/market/dairy_eu_balance_2017.csv": {
@@ -2871,7 +2871,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_cap14_entitlements (not in the trace yet)"
+    "builder": "build_cap14_entitlements"
    },
    "catalogue_note": "Young-farmer, redistributive and natural-constraint shares of the national ceiling (CAP_2014_2020.gms). (not re-checked)"
   },
@@ -2890,7 +2890,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_cap14_entitlements (not in the trace yet)"
+    "builder": "build_cap14_entitlements"
    },
    "catalogue_note": "Ceilings of the voluntary coupled support and the cotton payment (vcs_2015_2020.gms, CropSpecificPremium_2015_2020.gms). (not re-checked)"
   },
@@ -2908,7 +2908,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_cap14_entitlements (not in the trace yet)"
+    "builder": "build_cap14_entitlements"
    },
    "catalogue_note": "The rates of the voluntary coupled support and the cotton payment per premium group (vcs_2015_2020.gms, CropSpecificPremium_2015_2020.gms). (not re-checked)"
   },
@@ -2927,7 +2927,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_cap14_entitlements (not in the trace yet)"
+    "builder": "build_cap14_entitlements"
    },
    "catalogue_note": "CAPRI's 2030 trend levels of its crop activities (sim_ini_21730 DATA TRD): the entitlement limit of each region. (not re-checked)"
   },
@@ -2945,7 +2945,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_cap14_entitlements (not in the trace yet)"
+    "builder": "build_cap14_entitlements"
    },
    "catalogue_note": "CAPRI's CAP 2014-2020 national ceilings (Annex II of Regulation 1307/2013), the inputs of the entitlement limit (K136). (not re-checked)"
   },
@@ -2963,7 +2963,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_cap14_entitlements (not in the trace yet)"
+    "builder": "build_cap14_entitlements"
    },
    "catalogue_note": "Transfers from pillar 1 to pillar 2 (cap_2013_2020_transfers.gms). (not re-checked)"
   },
@@ -2981,7 +2981,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_cap14_entitlements (not in the trace yet)"
+    "builder": "build_cap14_entitlements"
    },
    "catalogue_note": "Settings of CAPRI's CAP 2014-2020 chain (greening share, BPS years, SAPS member states, cut schemes, trend year). (not re-checked)"
   },
@@ -3063,7 +3063,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_cap14_entitlements (not in the trace yet)"
+    "builder": "build_cap14_entitlements"
    },
    "catalogue_note": "The decoupled complementary national payments' premium groups (CAP_2013_2020_CNDP.gms). (not re-checked)"
   },
@@ -3081,7 +3081,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs (not in the trace yet)"
+    "builder": "build_mtr_inputs"
    },
    "catalogue_note": "sim_ini_21730's DATA for the MTR port: base-year levels, yields, young animals, historical yields, milk quota. (not re-checked)"
   },
@@ -3099,7 +3099,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs (not in the trace yet)"
+    "builder": "build_mtr_inputs"
    },
    "catalogue_note": "The MTR national ceilings (Reg. 1782/2003 Annex VIII, VIIIa; Reg. 73/2009 Annex IV) and SAPS areas of mtr_until2013.gms. (not re-checked)"
   },
@@ -3117,7 +3117,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs (not in the trace yet)"
+    "builder": "build_mtr_inputs"
    },
    "catalogue_note": "The MTR coupling degrees (TABLE p_couplPercent_E of mtr_until2013.gms). (not re-checked)"
   },
@@ -3135,7 +3135,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs (not in the trace yet)"
+    "builder": "build_mtr_inputs"
    },
    "catalogue_note": "The regional flat rates' NUTS level (p_premToDDTargetNuts of mtr_until2013.gms). (not re-checked)"
   },
@@ -3153,7 +3153,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs (not in the trace yet)"
+    "builder": "build_mtr_inputs"
    },
    "catalogue_note": "The MTR decoupling target assignments of mtr_until2013.gms l. 1566-1581. (not re-checked)"
   },
@@ -3171,7 +3171,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs (not in the trace yet)"
+    "builder": "build_mtr_inputs"
    },
    "catalogue_note": "The MTR decoupling targets of the hybrid models (TABLE p_premToDDTarget_E of mtr_until2013.gms). (not re-checked)"
   },
@@ -3189,7 +3189,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs (not in the trace yet)"
+    "builder": "build_mtr_inputs"
    },
    "catalogue_note": "The BPS key's premium declarations: sim_ini_21730's time series and mtr_until2013.gms's literal assignments (by line). (not re-checked)"
   },
@@ -3207,7 +3207,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs (not in the trace yet)"
+    "builder": "build_mtr_inputs"
    },
    "catalogue_note": "Livestock units per head (p_LUUnits of sim_ini_21730). (not re-checked)"
   },
@@ -3225,7 +3225,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs (not in the trace yet)"
+    "builder": "build_mtr_inputs"
    },
    "catalogue_note": "The Agenda 2000 premium modification factors of 2030 (p_premModifFact of sim_ini_21730). (not re-checked)"
   },
@@ -3243,7 +3243,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs (not in the trace yet)"
+    "builder": "build_mtr_inputs"
    },
    "catalogue_note": "The farms by producer group and modulation size class (p_percAffByModulation of mtr_until2013.gms). (not re-checked)"
   },
@@ -3261,7 +3261,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs (not in the trace yet)"
+    "builder": "build_mtr_inputs"
    },
    "catalogue_note": "The modulation of each size class (Prem_Mod of mtr_until2013.gms). (not re-checked)"
   },
@@ -3279,7 +3279,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs (not in the trace yet)"
+    "builder": "build_mtr_inputs"
    },
    "catalogue_note": "The rule statements of mtr_until2013.gms the MTR port executes, with their labels and numbers. (not re-checked)"
   },
@@ -3296,7 +3296,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs (not in the trace yet)"
+    "builder": "build_mtr_inputs"
    },
    "catalogue_note": "The sets of the MTR port (sim_ini_21730, mtr_until2013.gms, calc_mtr_top.gms). (not re-checked)"
   },
@@ -3314,7 +3314,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs (not in the trace yet)"
+    "builder": "build_mtr_inputs"
    },
    "catalogue_note": "The MTR port's years (SIMYY, %endofMTR%, the coupling's and targets' first years). (not re-checked)"
   },
@@ -3332,7 +3332,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_nordic_aid (not in the trace yet)"
+    "builder": "build_nordic_aid"
    },
    "catalogue_note": "CAPRI's Nordic aid ceilings per scheme, Finland and Sweden, million EUR a year (nordicaid.gms). (not re-checked)"
   },
@@ -3350,7 +3350,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_nordic_aid (not in the trace yet)"
+    "builder": "build_nordic_aid"
    },
    "catalogue_note": "CAPRI's Nordic aid amounts per livestock unit, ton of milk or ha by premium group and Nordic aid region (nordicaid.gms). (not re-checked)"
   },
@@ -3368,7 +3368,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_nordic_aid (not in the trace yet)"
+    "builder": "build_nordic_aid"
    },
    "catalogue_note": "The shares of CAPRI's regions in the Nordic aid regions (p_nordicAidRegionShare, nordicaid.gms). (not re-checked)"
   },
@@ -3386,7 +3386,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_nordic_aid (not in the trace yet)"
+    "builder": "build_nordic_aid"
    },
    "catalogue_note": "The Nordic aid schemes' application types and declared year (nordicaid.gms). (not re-checked)"
   },
@@ -3404,7 +3404,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_norway_premiums (not in the trace yet)"
+    "builder": "build_norway_premiums"
    },
    "catalogue_note": "CAPRI's Norwegian payment rates and regional factors by payment group and year (norw_pol.gms). (not re-checked)"
   },
@@ -3469,7 +3469,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_premium_policy_inputs (not in the trace yet)"
+    "builder": "build_premium_policy_inputs"
    },
    "catalogue_note": "CAPRI's entitlement weights per region, activity and payment scheme (p_EntlWght1, sim_ini_21730): the share of the level holding entitlements. (not re-checked)"
   },
@@ -3486,7 +3486,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_cap14_entitlements (not in the trace yet)"
+    "builder": "build_cap14_entitlements"
    },
    "catalogue_note": "The premium groups CAPRI's chain redefines at run time (pol_input/mtr_until2013.gms: PGFRM, PGREF). (not re-checked)"
   },
@@ -3531,7 +3531,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_premium_policy_inputs (not in the trace yet)"
+    "builder": "build_premium_policy_inputs"
    },
    "catalogue_note": "The flags of CAPRI's policy.gms (ntslvl, p_AggregNUTS2 of sim_ini_21730). (not re-checked)"
   },
@@ -3549,7 +3549,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_rd_inputs (not in the trace yet)"
+    "builder": "build_rd_inputs"
    },
    "catalogue_note": "CAPRI's rural development public money per region, year and RDP measure, planned and spent (rd_budget.gdx). (not re-checked)"
   },
@@ -3567,7 +3567,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_rd_inputs (not in the trace yet)"
+    "builder": "build_rd_inputs"
    },
    "catalogue_note": "FADN 2005 hectares and agri-environment payments by farm type, in and out of LFA (ae_lfa_fes.gdx). (not re-checked)"
   },
@@ -3585,7 +3585,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_rd_inputs (not in the trace yet)"
+    "builder": "build_rd_inputs"
    },
    "catalogue_note": "The agricultural land covers' areas, total and in LFA, Natura 2000, HNV and NVZ (CLUE, clueLandPartition.gdx). (not re-checked)"
   },
@@ -3603,7 +3603,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_rd_inputs (not in the trace yet)"
+    "builder": "build_rd_inputs"
    },
    "catalogue_note": "CAPRI's regional key for RD money on measures not funded before (rdNewMeasuresRegDist.gdx). (not re-checked)"
   },
@@ -3621,7 +3621,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_rd_inputs (not in the trace yet)"
+    "builder": "build_rd_inputs"
    },
    "catalogue_note": "The years of each rural development programme (rdp_simyy of rd_budget.gdx). (not re-checked)"
   },
@@ -3638,7 +3638,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_rd_inputs (not in the trace yet)"
+    "builder": "build_rd_inputs"
    },
    "catalogue_note": "The RDP measures of CAPRI's RD payment schemes by programme (define_second_pillar_baseline.gms). (not re-checked)"
   },
@@ -3655,7 +3655,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_rd_inputs (not in the trace yet)"
+    "builder": "build_rd_inputs"
    },
    "catalogue_note": "The RD chain's mappings: premium group and AE scheme to FADN farm type, farm type to land cover (rd_static.gms). (not re-checked)"
   },
@@ -3673,7 +3673,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_rd_inputs (not in the trace yet)"
+    "builder": "build_rd_inputs"
    },
    "catalogue_note": "The RD chain's maximum LFA and Natura 2000 amounts per ha (p_rdMax, define_second_pillar_baseline.gms). (not re-checked)"
   },
@@ -3690,7 +3690,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_rd_inputs (not in the trace yet)"
+    "builder": "build_rd_inputs"
    },
    "catalogue_note": "The RDP measures of the policy shocks the RD money is distributed by (load_rdp_spend_and_budget.gms). (not re-checked)"
   },
@@ -3708,7 +3708,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_rd_inputs (not in the trace yet)"
+    "builder": "build_rd_inputs"
    },
    "catalogue_note": "Sweden's RD expert data, the measures' money by NUTS 2 region and year (rd_spend_2007_2013_se.gdx). (not re-checked)"
   },
@@ -3889,7 +3889,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_cover_crops:"
+    "builder": "build_cover_crops"
    },
    "notes": [
     "biofix_t_n_ha is blank for 11 regions (ES70, IT12, MT, PT20, PT30 and Norway's six), and the model takes 0 N fixation from catch crops there. Only ES700000 has a non-negligible catch-crop share (9% of UAA). (checked 2026-10-29)"
@@ -4415,7 +4415,7 @@
    "units": "U_1000ha, U_EuPerHa",
    "origin": {
     "nature": "capri",
-    "builder": "build_pmp_capri_2030:techn_recipe_2017_quad_techn.csv_year_2017_out_pmp_recipe_2017.csv"
+    "builder": "build_pmp_capri_2030:techn_recipe_2017_quad_techn.parquet_year_2017_out_pmp_recipe_2017.csv"
    },
    "notes": [
     "Not only an optional alternative. With the default pmp_source 'capri2030', any run at the 2017 market year uses these terms, because CAPRI's exported terms exist only for 2030. (checked 2026-10-29)"
@@ -4433,7 +4433,7 @@
    "units": "U_EuPerHd, U_ratio",
    "origin": {
     "nature": "capri",
-    "builder": "build_animal_pmp_capri_2030:techn_recipe_2017_quad_techn.csv_year_2017_out_pmp_recipe_2017_animals.csv"
+    "builder": "build_animal_pmp_capri_2030:techn_recipe_2017_quad_techn.parquet_year_2017_out_pmp_recipe_2017_animals.csv"
    },
    "catalogue_note": "SupplyModule.pmp_source = 'recipe' (KNOWN_ISSUES K61, docs/PMP_CAPRI_2030.md) (not re-checked)"
   },
@@ -4448,7 +4448,7 @@
    "units": "U_EuPerHd, U_ratio",
    "origin": {
     "nature": "capri",
-    "builder": "build_animal_pmp_capri_2030:techn_recipe_2017_quad_techn.csv_year_2017_splits_out_pmp_recipe_2017_animals_me"
+    "builder": "build_animal_pmp_capri_2030:techn_recipe_2017_quad_techn.parquet_year_2017_splits_out_pmp_recipe_2017_animal"
    },
    "catalogue_note": "The animals' herd terms grouped for the cattle member splits (HEIL/HEIH/HEIR, the calves per sex: harmonic of the members' terms); tools/build/build_animal_pmp_capri_2030.py --splits. Read instead of pmp_recipe_2017_animals.csv only with the member splits on. KNOWN_ISSUES K65: off by default (RegionalSupplyModel.use_cattle_member_splits), the per-sex young-animal markets did not converge yet (not re-checked)"
   },
@@ -4550,7 +4550,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_cover_crops:"
+    "builder": "build_cover_crops"
    },
    "notes": [
     "The as-given shares (share0) used by the Farm-to-Fork minimum catch-crop rule are non-zero in only 59 of 3,738 region-crop rows (Austria and a few German regions), so elsewhere that rule counts no existing winter cover. The column share is filled NUTS2 <- member state <- EU, as in CAPRI. (checked 2026-10-29)"
@@ -4712,7 +4712,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_ammonia_herd_inputs:scen.zip_gd_full.zip"
+    "builder": "build_ammonia_herd_inputs:"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/farm_size_noneu_2030.csv": {
@@ -4999,7 +4999,7 @@
    "units": "U_kgperhd",
    "origin": {
     "nature": "capri",
-    "builder": "build_mitigation_inputs:$EXPORTS"
+    "builder": "build_mitigation_inputs"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/winter_cover_option_2030.csv": {
@@ -5088,7 +5088,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_overfert_factors:multfact_1730.txt"
+    "builder": "build_overfert_factors:"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residue_use_2030.csv": {
@@ -5766,7 +5766,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_biofuel_market:year_2030_dump_markmarket_greendeal_1730et_base_1717.txt_elas_elas_2_1730default"
+    "builder": "build_biofuel_market:year_2030"
    },
    "catalogue_note": "First-generation biofuel feedstocks per CAPRI market region and biofuel (all regions; column region = model trade region): 2030-reference quantity, biofuel and by-product yields, feedstock and by-product prices, numeraire, CES elasticity (tools/build/build_biofuel_market.py). Reproduces CAPRI's BiofFeedCost exactly in every region. (not re-checked)"
   },
@@ -5784,7 +5784,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_biofuel_market:year_2030_dump_markmarket_greendeal_1730et_base_1717.txt_elas_elas_2_1730default"
+    "builder": "build_biofuel_market:year_2030"
    },
    "catalogue_note": "CAPRI's biofuel supply (SupplyBiof_), demand (biofDemShare_, biofDem_) and non-fuel processing (ProcNQ_: proc_kt, proc_hess from p_hessNQProc, INPE price) functions per CAPRI market region, calibrated as biofuel/def_biofuel_params.gms to the 2030 reference; tools/build/build_biofuel_market.py, docs/BIOFUEL_MARKET.md. (not re-checked)"
   },
@@ -5802,7 +5802,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_biofuel_market:year_2030_dump_markmarket_greendeal_1730et_base_1717.txt_elas_elas_2_1730default"
+    "builder": "build_biofuel_market:year_2030"
    },
    "catalogue_note": "Share of the EU use of each model market commodity that goes to biofuels (tools/build/build_biofuel_market.py). (not re-checked)"
   },
@@ -5853,7 +5853,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_crushing_parameters:year_2030_market_markmarket_greendeal_1730et_base_1717.txt_elas_elas_2_1730defau"
+    "builder": "build_crushing_parameters:year_2030"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/market/dairy_eu_balance_2030.csv": {
@@ -6527,7 +6527,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_entitlement_dual:"
+    "builder": "build_entitlement_dual"
    },
    "catalogue_note": "tools/build/build_entitlement_dual.py; CAPRI's 2030 reference D_sumEntl over the 2030 deflator, 0 where it reports none (not re-checked)"
   },
@@ -6557,7 +6557,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_cap_ceilings_2030 (not in the trace yet)"
+    "builder": "build_cap_ceilings_2030:"
    },
    "catalogue_note": "tools/build/build_cap_ceilings_2030.py; the premium outlays per product and their budgets (capri_mod/income/feoga.py: income I4) (not re-checked)"
   },
@@ -6599,7 +6599,7 @@
    "units": "U_EuPerHa",
    "origin": {
     "nature": "capri",
-    "builder": "build_input_coefs_2030 (not in the trace yet)"
+    "builder": "build_input_coefs_2030"
    },
    "catalogue_note": "tools/build/build_input_coefs_2030.py: income I2 (not re-checked)"
   },
@@ -6792,7 +6792,7 @@
    "units": "U_1000ha, U_EuPerHa",
    "origin": {
     "nature": "capri",
-    "builder": "build_plant_protection_capri_step_2030:"
+    "builder": "build_plant_protection_capri_step_2030"
    },
    "catalogue_note": "tools/build/build_plant_protection_capri_step_2030.py: the comparison switch for DEP-51's crop-level part (not re-checked)"
   },
@@ -6916,7 +6916,7 @@
    "units": "U_1000ha, U_EuPerHa",
    "origin": {
     "nature": "capri",
-    "builder": "build_pmp_capri_2030:techn_recipe_2030_quad_techn.csv_year_2030_out_pmp_recipe_2030.csv"
+    "builder": "build_pmp_capri_2030:techn_recipe_2030_quad_techn.parquet_year_2030_out_pmp_recipe_2030.csv"
    },
    "notes": [
     "The recipe's own diagonal terms differ most from CAPRI's exported 2030 terms for grassland (10th-90th percentile ratio 0.61-1.28) and set-aside (SETA, 0.69 to 20.6). Most other crops are within a few percent at the median. These terms are used only with pmp_source = 'recipe'. (checked 2026-10-29)"
@@ -6935,7 +6935,7 @@
    "units": "U_EuPerHd, U_ratio",
    "origin": {
     "nature": "capri",
-    "builder": "build_animal_pmp_capri_2030:techn_recipe_2030_quad_techn.csv_year_2030_out_pmp_recipe_2030_animals.csv"
+    "builder": "build_animal_pmp_capri_2030:techn_recipe_2030_quad_techn.parquet_year_2030_out_pmp_recipe_2030_animals.csv"
    },
    "catalogue_note": "SupplyModule.pmp_source = 'recipe' (KNOWN_ISSUES K61, docs/PMP_CAPRI_2030.md) (not re-checked)"
   },
@@ -6951,7 +6951,7 @@
    "units": "U_EuPerHd, U_ratio",
    "origin": {
     "nature": "capri",
-    "builder": "build_animal_pmp_capri_2030:techn_recipe_2030_quad_techn.csv_year_2030_splits_out_pmp_recipe_2030_animals_me"
+    "builder": "build_animal_pmp_capri_2030:techn_recipe_2030_quad_techn.parquet_year_2030_splits_out_pmp_recipe_2030_animal"
    },
    "catalogue_note": "The animals' herd terms grouped for the cattle member splits (HEIL/HEIH/HEIR, the calves per sex: harmonic of the members' terms); tools/build/build_animal_pmp_capri_2030.py --splits. Read instead of pmp_recipe_2030_animals.csv only with the member splits on. KNOWN_ISSUES K65: off by default (RegionalSupplyModel.use_cattle_member_splits), the per-sex young-animal markets did not converge yet (not re-checked)"
   },
@@ -7095,7 +7095,7 @@
    "units": "U_EuPerHd",
    "origin": {
     "nature": "capri",
-    "builder": "build_price_trajectory_2030 (not in the trace yet)"
+    "builder": "build_price_trajectory_2030"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_livestock_premium_ratio_2030.csv": {
@@ -7218,7 +7218,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/AACT.csv": {
@@ -7228,7 +7228,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/ACATTLE.csv": {
@@ -7238,7 +7238,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/AmmAcids.csv": {
@@ -7248,7 +7248,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/BULF.csv": {
@@ -7258,7 +7258,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/CACT.csv": {
@@ -7268,7 +7268,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/CACT_TO_NGRP.csv": {
@@ -7291,7 +7291,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/CALF.csv": {
@@ -7301,7 +7301,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/CALR.csv": {
@@ -7311,7 +7311,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/CAP_TO_TRD.csv": {
@@ -7321,7 +7321,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/CATACT.csv": {
@@ -7331,7 +7331,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/CFACTOR_ARAB.csv": {
@@ -7351,7 +7351,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/CLIMALL.csv": {
@@ -7361,7 +7361,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/CLIMCELS.csv": {
@@ -7371,7 +7371,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/CLIMCOOL.csv": {
@@ -7381,7 +7381,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/CLIMTEMP.csv": {
@@ -7391,7 +7391,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/CLIMWARM.csv": {
@@ -7401,7 +7401,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/COLS.csv": {
@@ -7421,7 +7421,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/CPFA2.csv": {
@@ -7431,7 +7431,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/CPFAdigset.csv": {
@@ -7441,7 +7441,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/ColsRead.csv": {
@@ -7451,7 +7451,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/DACT.csv": {
@@ -7461,7 +7461,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/DACT_TO_PACT.csv": {
@@ -7484,7 +7484,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/EAAGA.csv": {
@@ -7494,7 +7494,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/END.csv": {
@@ -7504,7 +7504,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/EUGR.csv": {
@@ -7514,7 +7514,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/EUGR_TO_MS.csv": {
@@ -7524,7 +7524,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/FATSPROT.csv": {
@@ -7534,7 +7534,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/FEED.csv": {
@@ -7544,7 +7544,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/FEED_TO_O.csv": {
@@ -7574,7 +7574,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/FIX_YAI.csv": {
@@ -7584,7 +7584,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/FIX_YAO.csv": {
@@ -7594,7 +7594,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/FNUT.csv": {
@@ -7604,7 +7604,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/FNUT_COLS.csv": {
@@ -7614,7 +7614,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/FODCRP.csv": {
@@ -7634,7 +7634,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/FODDIO.csv": {
@@ -7644,7 +7644,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/FODDIS.csv": {
@@ -7654,7 +7654,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/FODDO.csv": {
@@ -7664,7 +7664,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/FOUT.csv": {
@@ -7674,7 +7674,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/FatAcids.csv": {
@@ -7684,7 +7684,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/FeedAggr.csv": {
@@ -7694,7 +7694,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/Feed_FeedAggr.csv": {
@@ -7704,7 +7704,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/GASAGG.csv": {
@@ -7714,7 +7714,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/GAS_EMIS.csv": {
@@ -7724,7 +7724,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/GASrep_TO_GHGS.csv": {
@@ -7734,7 +7734,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/GHGSDEL_ROWS.csv": {
@@ -7744,7 +7744,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/GRSACT.csv": {
@@ -7754,7 +7754,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/HEIF.csv": {
@@ -7764,7 +7764,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/I.csv": {
@@ -7774,7 +7774,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/ILAB.csv": {
@@ -7784,7 +7784,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/IO.csv": {
@@ -7794,7 +7794,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/IOE.csv": {
@@ -7804,7 +7804,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/IOP.csv": {
@@ -7814,7 +7814,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/IOYANI.csv": {
@@ -7824,7 +7824,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/IYANI.csv": {
@@ -7834,7 +7834,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/IYAniToProd.csv": {
@@ -7844,7 +7844,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/LUC.csv": {
@@ -7854,7 +7854,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/LUC_fromLU_toLU1.csv": {
@@ -7864,7 +7864,7 @@
    "columns": 3,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/LUCpos.csv": {
@@ -7874,7 +7874,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/MAACT.csv": {
@@ -7894,7 +7894,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/MACT.csv": {
@@ -7904,7 +7904,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/MAPP.csv": {
@@ -7914,7 +7914,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/MAP_RR.csv": {
@@ -7941,7 +7941,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/MCACT.csv": {
@@ -7965,7 +7965,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/MEATPR.csv": {
@@ -7975,7 +7975,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/MLK.csv": {
@@ -7985,7 +7985,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/MNRUMI.csv": {
@@ -7995,7 +7995,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/MPACT.csv": {
@@ -8015,7 +8015,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/MS.csv": {
@@ -8025,7 +8025,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/MSAGG.csv": {
@@ -8045,7 +8045,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/MS_RU.csv": {
@@ -8065,7 +8065,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/ManuType.csv": {
@@ -8075,7 +8075,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/Map_prd.csv": {
@@ -8085,7 +8085,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/MitiTechTill.csv": {
@@ -8095,7 +8095,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/NONEND.csv": {
@@ -8105,7 +8105,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/NRUMI.csv": {
@@ -8115,7 +8115,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/NUTS0.csv": {
@@ -8145,7 +8145,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/OAGG.csv": {
@@ -8155,7 +8155,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/OAGGR.csv": {
@@ -8165,7 +8165,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/OANIPR.csv": {
@@ -8175,7 +8175,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/OIL.csv": {
@@ -8185,7 +8185,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/OILS.csv": {
@@ -8195,7 +8195,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/OIYANI.csv": {
@@ -8205,7 +8205,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/OSECO.csv": {
@@ -8215,7 +8215,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/OYANI.csv": {
@@ -8225,7 +8225,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/O_TO_YANI.csv": {
@@ -8235,7 +8235,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/PACT.csv": {
@@ -8255,7 +8255,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/PACT_TO_IO.csv": {
@@ -8265,7 +8265,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/PACT_TO_O.csv": {
@@ -8275,7 +8275,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/PACT_TO_XX.csv": {
@@ -8285,7 +8285,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/PACT_TO_Y.csv": {
@@ -8298,7 +8298,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/PERM_NGRP.csv": {
@@ -8318,7 +8318,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/PSDPAY_AE.csv": {
@@ -8392,7 +8392,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/REGAGGP.csv": {
@@ -8422,7 +8422,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/REQMSE.csv": {
@@ -8432,7 +8432,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/REQMSN.csv": {
@@ -8442,7 +8442,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/REQSC.csv": {
@@ -8452,7 +8452,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/REQSE.csv": {
@@ -8462,7 +8462,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/REQSR.csv": {
@@ -8472,7 +8472,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/REQSR_M.csv": {
@@ -8482,7 +8482,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/REQ_FEED.csv": {
@@ -8492,7 +8492,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/RESIMP.csv": {
@@ -8502,7 +8502,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/RM.csv": {
@@ -8535,7 +8535,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/RMS_TO_RM.csv": {
@@ -8545,7 +8545,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/RMTP.csv": {
@@ -8588,7 +8588,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/RSET.csv": {
@@ -8598,7 +8598,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/RSEU.csv": {
@@ -8608,7 +8608,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/RU.csv": {
@@ -8618,7 +8618,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/RUMI.csv": {
@@ -8628,7 +8628,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/RW_TO_RM.csv": {
@@ -8638,7 +8638,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/R_LEVL.csv": {
@@ -8648,7 +8648,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/R_RAGG.csv": {
@@ -8671,7 +8671,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/RowsRead.csv": {
@@ -8681,7 +8681,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/SCEN.csv": {
@@ -8691,7 +8691,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/SECO_BIOF.csv": {
@@ -8701,7 +8701,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/SED.csv": {
@@ -8711,7 +8711,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/SED_TO_CAK.csv": {
@@ -8724,7 +8724,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/SRNUTS1.csv": {
@@ -8770,7 +8770,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/STOCK_TO_FUEL.csv": {
@@ -8780,7 +8780,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/SUBENE.csv": {
@@ -8790,7 +8790,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/S_TACT.csv": {
@@ -8800,7 +8800,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/SplitActs.csv": {
@@ -8810,7 +8810,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/XX.csv": {
@@ -8840,7 +8840,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/XXGRP.csv": {
@@ -8850,7 +8850,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/XXGRP_XX.csv": {
@@ -8860,7 +8860,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/ani_Liq.csv": {
@@ -8870,7 +8870,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/arbAct.csv": {
@@ -8880,7 +8880,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/atGrazingExtra.csv": {
@@ -8890,7 +8890,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/atModel_to_PACT.csv": {
@@ -8900,7 +8900,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/carbAgg_TO_GHGS.csv": {
@@ -8910,7 +8910,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/cbil.csv": {
@@ -8920,7 +8920,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/climzone.csv": {
@@ -8930,7 +8930,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/crfCarbonBurn.csv": {
@@ -8940,7 +8940,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/crfLst.csv": {
@@ -8950,7 +8950,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/cropC_to_landAgg.csv": {
@@ -8963,7 +8963,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/cropDivGrps_mCact.csv": {
@@ -8983,7 +8983,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/ghgBioHisBur.csv": {
@@ -8993,7 +8993,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/ghgburn.csv": {
@@ -9003,7 +9003,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/ghgsLulucf.csv": {
@@ -9013,7 +9013,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/ghgsLulucfext.csv": {
@@ -9023,7 +9023,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/landTypesMrk.csv": {
@@ -9053,7 +9053,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/luClass.csv": {
@@ -9063,7 +9063,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/luClassAgr.csv": {
@@ -9073,7 +9073,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/luClassMain.csv": {
@@ -9083,7 +9083,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/luJRC.csv": {
@@ -9093,7 +9093,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/luc_from_luClass.csv": {
@@ -9103,7 +9103,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/luc_to_luClass.csv": {
@@ -9113,7 +9113,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/mainluc.csv": {
@@ -9123,7 +9123,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/manuType_to_atModel.csv": {
@@ -9133,7 +9133,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/map_ghgburn_crfCarbonBurn.csv": {
@@ -9143,7 +9143,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/map_luClass_luJrc.csv": {
@@ -9153,7 +9153,7 @@
    "columns": 3,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/ms_to_country.csv": {
@@ -9163,7 +9163,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/noLUC.csv": {
@@ -9173,7 +9173,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/noLUCagr.csv": {
@@ -9183,7 +9183,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/pact_to_atModel.csv": {
@@ -9193,7 +9193,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/permanentCrops.csv": {
@@ -9203,7 +9203,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/pesTSAgg.csv": {
@@ -9216,7 +9216,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/setfPact.csv": {
@@ -9226,7 +9226,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/soil_item.csv": {
@@ -9236,7 +9236,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri/xxOmYani.csv": {
@@ -9246,7 +9246,7 @@
    "columns": 2,
    "origin": {
     "nature": "capri",
-    "builder": "build_code_lists (not in the trace yet)"
+    "builder": "build_code_lists"
    }
   },
   "capri_data/codes/capri_member_state_codes.csv": {
@@ -13042,7 +13042,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_greendeal_targets (not in the trace yet)"
+    "builder": "build_greendeal_targets"
    },
    "catalogue_note": "CAPRI's maps from the Green Deal targets' Eurostat codes to its member states (geo_to_ms_landscape, geo_to_ms). (not re-checked)"
   },
@@ -13707,7 +13707,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_fert_side_effects:"
+    "builder": "build_fert_side_effects"
    },
    "catalogue_note": "extract of CAPRI's raw file written and read back by tools/build/build_fert_side_effects.py, kept so its input can be rebuilt without the raw file (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },
@@ -13821,8 +13821,7 @@
    "columns": 3,
    "units": "to be established (value_units: open)",
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/dat/biofuel/biofuel_technology_params_p_ByProduct.parquet": {
@@ -13832,8 +13831,7 @@
    "columns": 3,
    "units": "U_ratio",
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/dat/biofuel/biofuel_technology_params_p_ExtrRates.parquet": {
@@ -13843,8 +13841,7 @@
    "columns": 3,
    "units": "U_ratio",
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/dat/biofuel/biofuel_technology_params_p_density.parquet": {
@@ -13874,8 +13871,7 @@
    "columns": 4,
    "units": "to be established (value_units: open)",
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/dat/envind/ccEfa.parquet": {
@@ -13900,8 +13896,7 @@
    "columns": 4,
    "units": "to be established (value_units: open)",
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/dat/envind/fao_peatland/fao_peatland_P.parquet": {
@@ -13922,8 +13917,7 @@
    "columns": 4,
    "units": "to be established (value_units: open)",
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/dat/envind/klsrp_factors_nuts2_crop.parquet": {
@@ -13993,8 +13987,7 @@
    "columns": 3,
    "units": "to be established (value_units: open)",
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/dat/envind/soc_data.parquet": {
@@ -14187,8 +14180,7 @@
    "columns": 2,
    "units": "to be established (value_units: open)",
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/dat/policy/minfert_redu_by_crop_limCres.parquet": {
@@ -14198,8 +14190,7 @@
    "columns": 5,
    "units": "U_ratio",
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/dat/policy/minfert_redu_by_crop_p_checkSmallMine.parquet": {
@@ -14209,8 +14200,7 @@
    "columns": 5,
    "units": "U_ratio",
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/dat/policy/smal_pshar_p_smallProdShare.parquet": {
@@ -14220,8 +14210,7 @@
    "columns": 3,
    "units": "U_ratio",
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/dat/policy/wintercovershare_p_winterCoverShare0.parquet": {
@@ -14230,8 +14219,7 @@
    "rows": 160,
    "columns": 3,
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/dat/scen/ghgtech/AD_basedata_p_B0.parquet": {
@@ -14321,8 +14309,7 @@
    "columns": 6,
    "units": "to be established (value_units: open)",
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/dat/scen/ghgtech/gains_ad_p_gainsdata.parquet": {
@@ -14342,8 +14329,7 @@
    "columns": 6,
    "units": "to be established (value_units: open)",
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/dat/sugar/p_PPSQCBuyBack.parquet": {
@@ -14392,8 +14378,7 @@
    "columns": 4,
    "units": "to be established (value_units: open)",
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/dat/water/irrigation_inputs_2017.parquet": {
@@ -14413,8 +14398,7 @@
    "columns": 5,
    "units": "to be established (value_units: open)",
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/dat_local/envind/lulucf_emissions_original_source_p_PEATSH_def.parquet": {
@@ -14435,8 +14419,7 @@
    "columns": 2,
    "units": "to be established (value_units: open)",
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/gams/fert/fertpar_p_nfixRate_gras.parquet": {
@@ -14446,8 +14429,7 @@
    "columns": 2,
    "units": "to be established (value_units: open)",
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/gams/fert/fertpar_p_nitrFact_RALL_GRAE_BioFix.parquet": {
@@ -14457,8 +14439,7 @@
    "columns": 4,
    "units": "to be established (value_units: open)",
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/gams/inputs/yieldIY_p_inputDemandFactor.parquet": {
@@ -14468,8 +14449,7 @@
    "columns": 3,
    "units": "U_ratio",
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/gams/pol_input/mquota_update_PMQuotaReg.parquet": {
@@ -14479,8 +14459,7 @@
    "columns": 4,
    "units": "to be established (value_units: open)",
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/capri/results/arm/chk_market_data_greendeal/rmssup_prod_trd.parquet": {
@@ -14698,7 +14677,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_biofuel_market:year_2017_dump_market_base_1717.txt_elas_elas_2_1730defaulta.csv, build_biofuel_market:year_2030_dump_markmarket_greendeal_1730et_base_1717.txt_elas_elas_2_1730default"
+    "builder": "build_biofuel_market:year_2030"
    },
    "catalogue_note": "extract of CAPRI's raw file written and read back by tools/build/build_biofuel_market.py, kept so its input can be rebuilt without the raw file (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },
@@ -14713,7 +14692,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_dairy_processing:, build_dairy_processing:year_2017"
+    "builder": "build_dairy_processing:"
    },
    "catalogue_note": "extract of CAPRI's raw file written and read back by tools/build/build_dairy_processing.py, kept so its input can be rebuilt without the raw file (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },
@@ -14728,7 +14707,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_dairy_world_blocks:, build_dairy_world_blocks:year_2017"
+    "builder": "build_dairy_world_blocks:"
    },
    "catalogue_note": "extract of CAPRI's raw file written and read back by tools/build/build_dairy_world_blocks.py, kept so its input can be rebuilt without the raw file (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },
@@ -14751,7 +14730,7 @@
    "units": "U_Elasticity",
    "origin": {
     "nature": "capri",
-    "builder": "build_capri_supply_elas_market:, build_capri_supply_elas_market:year_2030"
+    "builder": "build_capri_supply_elas_market:year_2030"
    }
   },
   "capri_data/sources/raw/capri/results/fao_agg_17_datamarket/fao_agg_dairy_products_bas.parquet": {
@@ -14893,7 +14872,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_biofuel_market:year_2017_dump_market_base_1717.txt_elas_elas_2_1730defaulta.csv"
+    "builder": "build_biofuel_market:year_2017"
    },
    "catalogue_note": "extract of CAPRI's raw file written and read back by its builder (not re-checked)"
   },
@@ -14990,7 +14969,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_biofuel_market:year_2030_dump_markmarket_greendeal_1730et_base_1717.txt_elas_elas_2_1730default"
+    "builder": "build_biofuel_market:year_2030"
    },
    "catalogue_note": "extract of CAPRI's raw file written and read back by its builder (not re-checked)"
   },
@@ -15238,7 +15217,7 @@
    "units": "U_kgperha, U_ratio",
    "origin": {
     "nature": "capri",
-    "builder": "build_legsh_option:, build_legsh_option:year_2017, build_npk_balance_2030:year_2017"
+    "builder": "build_npk_balance_2030:"
    },
    "catalogue_note": "extract of CAPRI's sim_ini_21730.gdx v_cropNutNeedMultFact and v_cropNutNeedAddFact (the reference export) written and read back by tools/build/build_npk_balance_2030.py, kept so its input can be rebuilt without the reference export (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },
@@ -15313,7 +15292,7 @@
    "units": "U_EuPerTon",
    "origin": {
     "nature": "capri",
-    "builder": "build_npk_balance_2030:year_2017"
+    "builder": "build_npk_balance_2030:"
    },
    "catalogue_note": "extract of CAPRI's sim_ini_21730.gdx DATA(MS, 'UVAG', MANN | MANP | MANK, 'BAS') (the reference export) written and read back by tools/build/build_npk_balance_2030.py, kept so its input can be rebuilt without the reference export (docs/EXTERNAL_SOURCES.md) (not re-checked)"
   },
@@ -15539,8 +15518,7 @@
    "rows": 1866,
    "columns": 7,
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/nuts/nuts2016_2021.parquet": {
@@ -15550,8 +15528,7 @@
    "columns": 8,
    "units": "to be established (value_units: open)",
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/nuts/nuts2021_2024.parquet": {
@@ -15560,8 +15537,7 @@
    "rows": 1647,
    "columns": 7,
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/nuts/nuts2024.parquet": {
@@ -15571,8 +15547,7 @@
    "columns": 4,
    "units": "to be established (value_units: open)",
    "origin": {
-    "nature": "source-extract",
-    "builder": "convert_sources"
+    "nature": "source-extract"
    }
   },
   "capri_data/sources/raw/unsourced/producer_prices_no_builder.parquet": {
