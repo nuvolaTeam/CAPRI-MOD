@@ -8472,6 +8472,14 @@ without the technologies' yield factors, and 37 of the 52 terms outside 1% of CA
   member states' '<MS>000000' rows of FracUseFert.csv only, so Turkey's was 0 (its row TUR 0.05); it reads TUR now
   (crop_co2_coef.csv: only Turkey's urea share changed; the methane tables rebuild within 1e-12 and were kept). That
   table is itself not the share CAPRI's runs use for CO2UREA: K275.
+- **The total product value per head (same cause):** livestock_product_value_coef.csv (the same function) had no
+  Turkish value either; rebuilt alone (only Turkey's rows beyond 1e-12; read by the projection's price update and by
+  capri_pmp's elasticity weights, not by the regional models' objective).
+- **Searched for more (9 December 2026):** every region-indexed table of capri_data with a column empty in all twelve
+  Turkish regions while more than 80% of the other regions have it (93 columns): besides the above, the crops Turkey
+  does not grow in CAPREG's data (OCRO, OIND, NURS, FLOW, ROOF), the premiums of crops without PRME in Turkey, and
+  options and terms CAPRI's own data hold no Turkish rows for (the soil carbon p_socData of rotational grazing and
+  biochar; LEACHI of the 2030 reference, as for Norway; the winter cover's initial shares, EU only).
 - **Left at 2017 (not Turkey):** nine paid-fallow terms 1/1.2 of CAPREG's (NL11, FI1A, IT33 exactly; capped terms of
   tiny levels). Giving paid fallow's single T1 CAPRI's +20% output factor (intens/techf.gms l. 84; capmod.gms l. 264
   puts fallow in TACT) closes them but moves seven 2030 fallow terms that match CAPMOD's exactly (ratios 1.04-1.20),
