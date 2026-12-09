@@ -299,3 +299,25 @@ class ReferenceDir:
 
     def exists(self) -> bool:
         return True
+
+
+def records(source: str, name: str, field: str = "level", eps=0.0, raw: Path | str | None = None) -> list[tuple]:
+    """The records of symbol `name` of a CAPRI GDX file on the raw set as tools/lib/_gdx.read_symbol reads them from
+    the GDX: (keys..., value), a parameter's value or a variable's level (field "level"), with field "marginal" a
+    variable's or equation's marginal; GAMS's Eps as `eps`; UNDF and NA raise."""
+    t = symbol(source, name, raw)
+    col = "value" if "value" in t.columns else field
+    lab = "value" if col == "value" else field
+    dims = [c for c in t.columns if re.fullmatch(r"d\d+", c)]
+    sp = t["special"].fillna("").astype(str).tolist() if "special" in t else [""] * len(t)
+    vals = t[col].astype(float).tolist()
+    keys = list(zip(*(t[c].astype(str).tolist() for c in dims))) if dims else [()] * len(t)
+    out = []
+    for k, v, s in zip(keys, vals, sp):
+        if f"{lab}:EPS" in s:
+            out.append((*k, eps))
+        elif f"{lab}:NA" in s or f"{lab}:UNDF" in s:
+            raise ValueError(f"{source}: special value at {k} of {name}")
+        else:
+            out.append((*k, v))
+    return out

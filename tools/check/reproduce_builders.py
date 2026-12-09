@@ -67,8 +67,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     # the list in order
     ("extract_capri_marginal_terms", [str(REF), "ref"], [REF]),
     # CAPRI's Green Deal 2030 step and its reference, as GDX from the project lead's installation (10 November 2026)
-    ("extract_capri_gd_pair", [], [EXPORTS / "res_2_1730greendeal_refdefaulta.gdx",
-                                   EXPORTS / "res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA.gdx"]),
+    ("extract_capri_gd_pair", [], []),                             # the raw set's two result files (9 December 2026)
     ("build_regional_units", [], []),
     ("build_code_lists", [], []),                                  # CAPRI's sets: the raw set's sim_ini_21730
     ("build_unit_catalogue", ["--gms", str(GAMS / "CAPRIunits.gms")], [GAMS / "CAPRIunits.gms"]),
@@ -289,7 +288,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_pmp_own_price_elasticities", ["--dump-dir", str(SOURCES / "estnlp")], [SOURCES / "estnlp"]),
     ("build_capri_supply_elas_market", [], []),   # the raw set's elas_2_1730defaulta (tools/lib/_calibration.py)
     ("build_capri_supply_elas_market", ["--year", "2030"], []),   # the raw set's elas_2_1730defaulta (K255)
-    ("build_capri_own_price_elasticities", ["--src", str(EXPORTS)], [EXPORTS]),
+    ("build_capri_own_price_elasticities", [], []),                # the raw set's supply_elas_2_1720<MS>defaulta
     ("build_captrd_trajectory", ["--series", str(REFERENCE / "captrd_results/1770/series.csv.gz")],
      [REFERENCE / "captrd_results/1770/series.csv.gz"]),
     ("build_captrd_dat", [], [SOURCES / "dat/baseline/ageline/ageline.parquet"]),
@@ -355,8 +354,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_use_components", ["--year", "2017"], []),   # the ex-post point (K253)
     ("build_world_market_baseline", [], []),
     # the zip of the other member states' dumps is extracted first (the builder reads text files): see run()
-    ("build_young_animal_elasticities", [str(EXPORTS / f"supply_elas_2_1720{c}defaulta.txt") for c in ("DE", "ES", "FR", "IT", "PL")]
-     + ["unzip:" + str(EXPORTS / "supply_elas_2_1720REMAINI_NGdefaulta.zip")], [EXPORTS / "supply_elas_2_1720DEdefaulta.txt"]),
+    ("build_young_animal_elasticities", [], []),                   # the raw set's supply_elas_2_1720<MS>defaulta
     ("extract_capri_costsavings", [str(SOURCES / "costsavings/costsavings_ini_21730_jul15.csv"),
                                    str(SOURCES / "costsavings/costsavings_max_21730_jul15.csv")], [SOURCES / "costsavings"]),
     ("ingest_capmod_market", ["--dump", str(EXPORTS / "_symbols_base1717.txt")], [EXPORTS / "_symbols_base1717.txt"]),

@@ -18,12 +18,11 @@ POUL, SUGR, BUTR, SKIM, WHEY, WINE until 4 December 2026); raw milk MILK):
 
 Output: capri_data/validation/greendeal_2030/capri_gd_market_2030.csv (region, item, commodity, ref, scen)
 
-    python tools/build/extract_capri_gd_market.py [REF.gdx SCEN.gdx] [--lib-dir DIR]
+    python tools/build/extract_capri_gd_market.py [--raw DIR]   # DIR: a local copy of the raw set's capri/ folder (default: downloaded)
 """
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 from pathlib import Path
 
@@ -32,11 +31,10 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 sys.path.insert(0, str(ROOT / "tools" / "build"))
-from paths import EXPORTS, SOURCES  # noqa: E402
 from build_bilateral_market import MODEL  # noqa: E402
 
-REF = EXPORTS / "res_2_1730greendeal_refdefaulta.gdx"
-SCEN = EXPORTS / "res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA.gdx"
+REF = "results/capmod/res_2_1730greendeal_refdefaulta"           # the raw set's folders (tools/lib/raw_set.py)
+SCEN = "results/capmod/res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA"
 OUT = ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_gd_market_2030.csv"
 REGIONS = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "bilateral_regions_2030.csv"
 EU_BLOCKS = {"A_EU_WEST": "EU_WEST", "A_EU_EAST": "EU_EAST"}
@@ -44,49 +42,36 @@ MARKET_ITEMS = ("PROD", "PMRK", "HCON", "FEDM", "IMPT", "EXPT", "DOMM", "PRCM", 
 BULKS = ("FCER", "FPRO", "FENE", "FOTH", "FMIL")
 
 
-def read_gdx(path, lib, regions, to_model):
-    from gams.core import gdx
-    h = gdx.new_gdxHandle_tp()
-    ok, msg = gdx.gdxCreateD(h, lib, gdx.GMS_SSSIZE)
-    if not ok:
-        raise SystemExit(msg)
-    gdx.gdxOpenRead(h, str(path))
-    _, idx = gdx.gdxFindSymbol(h, "dataOut")
-    _, nrec = gdx.gdxDataReadStrStart(h, idx)
+def read_raw(source, regions, to_model, raw=None):
+    """dataOut's 2030 records of the CAPRI result file `source` on the raw set (tools/lib/raw_set.dataout; until 9
+    December 2026 read from its GDX in capri_sources/exports) that the comparison uses."""
+    from raw_set import dataout
+    t = dataout(source, filters=[("d5", "=", "2030"), ("d2", "=", "")], raw=raw)
     out = {}
-    for _ in range(nrec):
-        ok, k, v, _ = gdx.gdxDataReadStr(h)
-        if not ok:
-            break
-        if k[4] != "2030" or k[1] != "":
-            continue
-        val = float(v[gdx.GMS_VAL_LEVEL])
-        ms = k[0].endswith("000000") and len(k[0]) == 8
-        if ms and k[2] == "FEDM" and k[3] in BULKS:
-            out[(k[0], "FEDM", k[3])] = val
-        if ms and k[2] == "PROD" and k[3] in to_model:
-            out[(k[0], "PROD", to_model[k[3]])] = val
-        r = EU_BLOCKS.get(k[0], k[0])
-        if k[3] == "MILK" and k[2] == "PPRI" and (k[0] in EU_BLOCKS or r in regions or ms):
+    for k0, k2, k3, val in zip(t.d1, t.d3, t.d4, t.value.astype(float)):
+        ms = k0.endswith("000000") and len(k0) == 8
+        if ms and k2 == "FEDM" and k3 in BULKS:
+            out[(k0, "FEDM", k3)] = val
+        if ms and k2 == "PROD" and k3 in to_model:
+            out[(k0, "PROD", to_model[k3])] = val
+        r = EU_BLOCKS.get(k0, k0)
+        if k3 == "MILK" and k2 == "PPRI" and (k0 in EU_BLOCKS or r in regions or ms):
             out[(r, "PPRI", "MILK")] = val
-        if (k[0] in EU_BLOCKS or (r in regions and r not in EU_BLOCKS.values())) and k[2] in MARKET_ITEMS \
-                and k[3] in to_model:
-            out[(r, k[2], to_model[k[3]])] = val
-    gdx.gdxDataReadDone(h); gdx.gdxClose(h)
+        if (k0 in EU_BLOCKS or (r in regions and r not in EU_BLOCKS.values())) and k2 in MARKET_ITEMS \
+                and k3 in to_model:
+            out[(r, k2, to_model[k3])] = val
     return out
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("ref_gdx", type=Path, nargs="?", default=REF)
-    ap.add_argument("scen_gdx", type=Path, nargs="?", default=SCEN)
-    ap.add_argument("--lib-dir", default=os.environ.get("CAPRI_GDXLIB", str(SOURCES / "gdxlib")))
+    ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
     a = ap.parse_args()
     regions = set(pd.read_csv(REGIONS, float_precision="round_trip")["region"])
     to_model = {capri[0]: m for m, capri in MODEL.items() if len(capri) == 1}
     to_model["MILK"] = "MILK"
-    ref = read_gdx(a.ref_gdx, a.lib_dir, regions, to_model)
-    scen = read_gdx(a.scen_gdx, a.lib_dir, regions, to_model)
+    ref = read_raw(REF, regions, to_model, a.raw)
+    scen = read_raw(SCEN, regions, to_model, a.raw)
     keys = sorted(set(ref) | set(scen))
     df = pd.DataFrame([(r, it, c, ref.get((r, it, c)), scen.get((r, it, c))) for (r, it, c) in keys],
                       columns=["region", "item", "commodity", "ref", "scen"])
