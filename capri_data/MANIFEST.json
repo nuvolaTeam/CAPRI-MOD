@@ -4068,7 +4068,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_livestock_input_cost (not in the trace yet)"
+    "builder": "build_livestock_input_cost"
    },
    "catalogue_note": "The animals' input costs per model head in CAPRI's objective form: each input of IobjCont at the member state's UVAP (-p_linObjeCont, capmod/define_objc.gms), the young animals bought and the feeds at the region's UVAG (TOIN's other parts) (tools/build/build_livestock_input_cost.py, register DEP-13 step 3) (not re-checked)"
   },
@@ -5277,7 +5277,7 @@
    "units": "U_kgperhd",
    "origin": {
     "nature": "capri",
-    "builder": "build_livestock_n_export_2030 (not in the trace yet)"
+    "builder": "build_livestock_n_export_2030"
    },
    "catalogue_note": "CAPRI's 2030 N in products per model 2030 head: calc_nexport.gms on the 2030 items, as its simulation recomputes it; read at the 2030 market year (KNOWN_ISSUES K202), tools/build/build_livestock_n_export_2030.py (not re-checked)"
   },
@@ -6677,7 +6677,7 @@
    "units": "U_EuPerHd",
    "origin": {
     "nature": "capri",
-    "builder": "build_livestock_input_cost (not in the trace yet)"
+    "builder": "build_livestock_input_cost"
    },
    "catalogue_note": "tools/build/build_livestock_input_cost.py: register DEP-13 step 3 (not re-checked)"
   },
@@ -6693,7 +6693,7 @@
    "units": "U_TonPerHd",
    "origin": {
     "nature": "capri",
-    "builder": "build_livestock_output_2030 (not in the trace yet)"
+    "builder": "build_livestock_output_2030"
    },
    "catalogue_note": "tools/build/build_livestock_output_2030.py: register DEP-13 step 2 (not re-checked)"
   },
@@ -6881,7 +6881,7 @@
    "units": "U_1000hd",
    "origin": {
     "nature": "capri",
-    "builder": "build_cattle_member_pmp_2030 (not in the trace yet)"
+    "builder": "build_cattle_member_pmp_2030"
    },
    "catalogue_note": "CAPRI's p_pmpQuadTechn of its cattle activities and their 2030 levels (tools/build/build_cattle_member_pmp_2030.py, from the raw set); the cattle members' QUADRA_ in CAPRI's form, supply.cattle_member_pmp (not re-checked)"
   },
@@ -7131,7 +7131,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_ration_trajectory_2030"
+    "builder": "build_ration_trajectory_2030:"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_ref_ration_2030.csv": {
@@ -7142,7 +7142,7 @@
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
-    "builder": "build_ration_trajectory_2030"
+    "builder": "build_ration_trajectory_2030:"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_young_animal_prices_2030.csv": {
@@ -7172,7 +7172,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_ration_trajectory_2030 (not in the trace yet)"
+    "builder": "build_ration_trajectory_2030:source_chain"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_ration_2030.csv": {
@@ -7186,7 +7186,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_ration_trajectory_2030 (not in the trace yet)"
+    "builder": "build_ration_trajectory_2030:source_chain"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_ration_members_2030.csv": {
@@ -7197,7 +7197,7 @@
    "units": "U_ratio",
    "origin": {
     "nature": "capri",
-    "builder": "build_ration_trajectory_2030 (not in the trace yet)"
+    "builder": "build_ration_trajectory_2030:source_chain"
    }
   },
   "capri_data/baselines/capri_greendeal_ref/1730/trajectories/feed_slope_members_2030.csv": {
@@ -7208,7 +7208,7 @@
    "units": "U_EuPerKg2PerHd",
    "origin": {
     "nature": "capri",
-    "builder": "build_feed_slope_members_2030 (not in the trace yet)"
+    "builder": "build_feed_slope_members_2030"
    }
   },
   "capri_data/codes/capri/A.csv": {
@@ -15728,7 +15728,7 @@
    "units": "U_1000hd, U_EnnePerHd, U_EuPerEnne, U_EuPerHd, U_EuPerKg, U_kgperhd",
    "origin": {
     "nature": "capri",
-    "builder": "build_feed_req_duals_2030 (not in the trace yet)"
+    "builder": "build_feed_req_duals_2030"
    },
    "catalogue_note": "CAPRI's 2030 reference: the requirement duals per unit of energy and crude protein per region, model animal and cattle activity (dataOut D_ENNE, D_CRPR over the requirement), the check of the feed rations' calibration rule (K243) (not re-checked)"
   },
