@@ -126,3 +126,9 @@ def dataout(source: str = REF_2030, filters=None, raw: Path | str | None = None)
     import pyarrow.parquet as pq
     t = pq.read_table(raw_file(f"{source}/dataOut.parquet", raw), filters=filters).to_pandas()
     return t[t["value"].notna()].reset_index(drop=True)
+
+
+def symbols_of(source: str, raw: Path | str | None = None) -> pd.DataFrame:
+    """The symbols of a CAPRI file on the raw set (its _symbols.csv: symbol, type, dim, records, text, latin1_strings),
+    in the file's order."""
+    return pd.read_csv(raw_file(f"{source}/_symbols.csv", raw), keep_default_na=False)

@@ -114,10 +114,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_ammonia_cost_tables", [str(GAMS / "envind/ammo_tech.gms")], [GAMS / "envind/ammo_tech.gms"]),
     ("build_ammonia_herd_inputs", [str(EXPORTS / "scen.zip"), str(EXPORTS / "gd_full.zip")], [EXPORTS / "scen.zip", EXPORTS / "gd_full.zip"]),
     ("build_ammonia_herd_inputs", ["--year", "2017"], []),   # the base year's MANN and DAYS from the kept CAPREG extract (K253)
-    ("build_ammonia_tech_inputs", [str(EXPORTS / n) for n in ("LitRev_non_changeable_parameters.csv", "LitRev_inputs.csv",
-                                                         "LitRev_input_manStor.csv", "LitRevAmmoTech.csv",
-                                                         "holdingsLSU.csv", "nvzShare_LU.csv")],
-     [EXPORTS / "LitRev_inputs.csv"]),
+    ("build_ammonia_tech_inputs", [], [GAMS]),                     # the raw set's LitRev*, holdingsLSU, nvzShare_LU
     # the non-EU farm structure (envind/prep_farm_size_data_for_miti.gms), from the herd and holding inputs above; read
     # by the cost curves, the technologies and the AD option (added to this list 6 November 2026)
     ("build_farm_size_noneu", [], [GAMS / "envind/prep_farm_size_data_for_miti.gms"]),
@@ -295,7 +292,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
                                          REFERENCE / "simini" / "simini_21730" / "ntslvl.csv.gz",
                                          REFERENCE / "simini" / "simini_21730" / "p_AggregNUTS2.csv.gz"]),
     ("build_eu_market_blocks", ["--agg", str(GAMS / "aggregation" / "defaultA.agg")], [GAMS / "aggregation" / "defaultA.agg"]),
-    ("build_organic_yield_gap", ["--xlsx", str(EXPORTS / "yield_effects_ppp.xlsx")], [EXPORTS / "yield_effects_ppp.xlsx"]),
+    ("build_organic_yield_gap", [], [GAMS]),                       # the raw set's dat/pesticides/p_organic_yld_gap
     ("build_yield_price_elasticity", ["--gams", str(GAMS)], [GAMS / "supply" / "yield_elas.gms", GAMS / "global" / "fromimpact" / "sets.gms"]),
     ("build_mineral_n_price", [str(D17)], [D17]),
     ("build_pmp_own_price_elasticities", ["--dump-dir", str(SOURCES / "estnlp")], [SOURCES / "estnlp"]),
@@ -324,7 +321,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_rmssup_prod_trd_2030", ["--year", "2017"], []),
     ("build_luc_2030", [], [EXPORTS / "res_2_1730greendeal_refdefaulta.zip"]),
     ("build_luc_2030", ["--year", "2017"], []),
-    ("build_manure_pool_costs", ["--dist", str(EXPORTS / "nuts2_center_distance.csv")], [EXPORTS / "nuts2_center_distance.csv"]),
+    ("build_manure_pool_costs", [], [GAMS]),                       # the raw set's dat/fert/nuts2_center_distance
     ("build_mineral_redu_rules", [], []),
     ("build_mitigation_inputs", [str(EXPORTS)], [EXPORTS / "trends_1730.csv"]),
     ("build_n_deposition_substitution", [], []),
