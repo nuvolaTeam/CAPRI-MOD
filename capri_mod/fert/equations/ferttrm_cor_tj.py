@@ -1228,17 +1228,21 @@ def solve_loop_m_fertDist(st, options: dict | None = None, max_seconds: float = 
     The solver: IPOPT (no CONOPT). Its time limits per try (reslim 4 + card(ru), doubled up to 120 s) are the
     solver's pacing and not ported: IPOPT runs each try to its own end; CAPRI's switch to CONOPT 4 (a solver failure,
     or the ninth try of a feasible, not optimal model) has no counterpart. A try after the first starts at the
-    previous try's levels with RESOLVE_OPTIONS. The guard on the total time (3600 s) is CAPRI's (max_seconds)."""
+    previous try's levels, with RESOLVE_OPTIONS after a feasible try; after an infeasible one IPOPT's own start
+    settings (its end point is a restoration point, not CONOPT's phase-1 point). The guard on the total time (3600 s)
+    is CAPRI's (max_seconds)."""
     import time
 
     from capri_mod.fert.equations import fert_mod as FM
     stats = {"Try": 0, "resUsd": 0.0, "SV-reset": 0, "WidenBounds": 0}
     p_fertDistTry = 0
+    infeasible = False
     while True:
         p_fertDistTry += 1
         m, obj = FM.m_fertDist(st, cs_hard)
         t0 = time.time()
-        out = FM.solve_m_fertDist(m, obj, {**(options or {}), **(RESOLVE_OPTIONS if p_fertDistTry > 1 else {})})
+        warm = p_fertDistTry > 1 and not infeasible
+        out = FM.solve_m_fertDist(m, obj, {**(options or {}), **(RESOLVE_OPTIONS if warm else {})})
         stats["Try"] += 1
         stats["resUsd"] += time.time() - t0
         if log:
