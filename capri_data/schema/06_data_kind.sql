@@ -192,6 +192,7 @@ INSERT INTO data_kind VALUES
   ('capri_data/2017/supply/animal_days_2017.csv', 'coefficients', 'by file: CAPRI''s base year days of its animal activities (DAYS)'),
   ('capri_data/2017/supply/onfarm_share_2017.csv', 'coefficients', 'by file: CAPRI''s base year on-farm share of its outputs (p_onFarmShare)'),
   ('capri_data/2017/feed/livestock_feed_coef.csv', 'coefficients', 'by file: feed per head'),
+  ('capri_data/2017/feed/est_feed_prices_params.csv', 'parameters', 'by file: CAPRI''s literal data of CAPREG''s bulk feed price estimation'),
   ('capri_data/2017/feed/req_or_man_params.csv', 'parameters', 'by file: CAPRI''s literal parameters of its manure output functions'),
   ('capri_data/2017/feed/fedtrm_params.csv', 'coefficients', 'by file: CAPRI''s literal priors of its baseline feed calibration (the feed aggregates'' expected shares and the bounds of their corrections)'),
   ('capri_data/2017/market/armington_rho.csv', 'coefficients', 'by file: CAPRI''s market parameters'),

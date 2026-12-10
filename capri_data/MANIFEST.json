@@ -1705,6 +1705,24 @@
    },
    "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
   },
+  "capri_data/2017/feed/est_feed_prices_params.csv": {
+   "description": "CAPRI's literal data of CAPREG's bulk feed price estimation, star 3.0: feed/est_feed_prices.gms's p_ingredientPrices (l. 66-70, the known German ex-post prices of four ingredients in DM per 100 kg, converted to EUR per tonne by the module as CAPRI does, l. 82) over its sets selectedIngredients and REQP (l. 63-64), and the ingredients' contents p_nutCont(selectedIngredients, REQP) of dat/feed/fedcof.gms (capreg.gms l. 409; raw set dat/feed/fedcof); tools/build/build_est_feed_prices_params.py; read by capri_mod/pipeline/capreg/equations/est_feed_prices.py",
+   "kind": "parameters",
+   "vintage": "CAPRI star 3.0",
+   "domain": "feed",
+   "status": "live",
+   "rows": 12,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/pipeline/capreg/equations/est_feed_prices.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_est_feed_prices_params"
+   },
+   "catalogue_note": "CAPRI's literal data of CAPREG's bulk feed price estimation (feed/est_feed_prices.gms: p_ingredientPrices over selectedIngredients; dat/feed/fedcof.gms p_nutCont of those ingredients over REQP), one row per symbol and key; read by capri_mod/pipeline/capreg/equations/est_feed_prices.py (tools/build/build_est_feed_prices_params.py). (not re-checked)"
+  },
   "capri_data/2017/feed/fedtrm_params.csv": {
    "description": "CAPRI's literal table of the baseline feed calibration's priors, star 3.0: feed/fedtrm_prior_pw.gms's p_FeedAggrPrior (l. 39-59: the expected shares of FeedCons and FeedOth in an animal's dry matter intake, shInAact, and the bounds of the corrections in the priors' rounds, maxCorrUp and maxCorrDown); tools/build/build_fedtrm_params.py; read by capri_mod/feed/equations/fedtrm_prior_pw.py",
    "kind": "coefficients",

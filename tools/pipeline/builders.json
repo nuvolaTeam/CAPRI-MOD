@@ -17053,6 +17053,25 @@
    "outputs": [
     "capri_data/baselines/capri_greendeal_ref/1730/supply/livestock_output_value_coef_2030.csv"
    ]
+  },
+  {
+   "task": "build_est_feed_prices_params",
+   "builder": "build_est_feed_prices_params",
+   "args": [],
+   "inputs": [],
+   "code": [
+    "tools/build/build_est_feed_prices_params.py",
+    "tools/lib/gams_text.py",
+    "tools/lib/paths.py",
+    "tools/lib/raw_set.py"
+   ],
+   "external": [
+    "$RAW/capri/dat/feed/fedcof",
+    "$SOURCES/gams/feed/est_feed_prices.gms"
+   ],
+   "outputs": [
+    "capri_data/2017/feed/est_feed_prices_params.csv"
+   ]
   }
  ]
 }

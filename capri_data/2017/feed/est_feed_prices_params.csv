@@ -1,0 +1,13 @@
+symbol,key1,key2,value
+p_ingredientPrices,SOYC,,44.8
+p_ingredientPrices,AMAN,,23.9
+p_ingredientPrices,AFIS,,84.88
+p_ingredientPrices,BARL,,23.41
+p_nutCont,SOYC,ENNE,7.02
+p_nutCont,SOYC,CRPR,0.45
+p_nutCont,AMAN,ENNE,7.66
+p_nutCont,AMAN,CRPR,0.02
+p_nutCont,AFIS,ENNE,6.5
+p_nutCont,AFIS,CRPR,0.63
+p_nutCont,BARL,ENNE,7.23
+p_nutCont,BARL,CRPR,0.1
