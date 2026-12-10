@@ -1049,6 +1049,17 @@ def solve_m_fertDist(m: FertDistModel, obj, options: dict | None = None) -> dict
         m.st.var(name).L[key] = val
     gv = [float(v) for v in res["g"].full().ravel()] if m.G else []
     viol = max([max(lo - v, v - up, 0.0) for v, lo, up in zip(gv, m.lbg, m.ubg)] + [0.0])
-    return {"status": solver.stats()["return_status"], "objective": -float(res["f"]), "max_violation": viol,
+    # GAMS's .M of a variable at a bound, as CAPRI's solve loop reads it for a maximisation (ferttrm_cor_tj.gms
+    # l. 1618-1620: "For Upper bound hit, the .M is negative. For Lower bound hit, the .M is positive"). IPOPT minimises
+    # -obj, its bound multiplier is positive at an upper bound and negative at a lower one, hence .M = -lam_x. CONOPT
+    # reports 0 off the bounds; an interior point method leaves small values there, so only a variable at its bound
+    # (within 1e-7 relative) carries a marginal.
+    M = {}
+    for (name, key), val, lam, lo, up in zip(m.names, xs, res["lam_x"].full().ravel(), m.lbx, m.ubx):
+        at_up = up < INF and abs(val - up) <= 1e-7 * (1.0 + abs(up))
+        at_lo = lo > -INF and abs(val - lo) <= 1e-7 * (1.0 + abs(lo))
+        if (at_up and lam > 0) or (at_lo and lam < 0):
+            M[(name, key)] = -float(lam)
+    return {"status": solver.stats()["return_status"], "objective": -float(res["f"]), "max_violation": viol, "M": M,
             "constant_rows": [r for r in m.const_rows if abs(r[2]) > 1e-6 and not (
                 (r[1] == "L" and r[2] <= 0) or (r[1] == "G" and r[2] >= 0))]}

@@ -1021,3 +1021,247 @@ def derived_start_values(v: dict, DATA: dict, p_technFact: dict, p_emiLoss: dict
                 v[name][(r, f)] = val
             v["v_nutSurSoiKt"][(r, f)] = soi * land * 0.001
     return v
+
+
+# ======================================================================================================================
+# The solve loop (R2d; fert/ferttrm_cor_tj.gms l. 1482-1662)
+# ======================================================================================================================
+#: IPOPT's status taken as CONOPT's modelstat 2 ("locally optimal"); any other status is "not optimal" for the loop
+OPTIMAL_STATUS = ("Solve_Succeeded",)
+#: a row off by more than this is CONOPT's numinfes > 0 (an infeasible solve)
+NUMINFES_TOL = 1e-6
+#: IPOPT's settings for a try after the first: it starts where the previous try stopped, as CONOPT starts from the
+#: levels; a small barrier and bound push keep IPOPT there (the feed calibration's WARM_RESOLVE_OPTIONS)
+RESOLVE_OPTIONS = {"ipopt.mu_init": 1e-6, "ipopt.bound_push": 1e-9, "ipopt.bound_frac": 1e-9}
+
+
+def reset_start_values(st) -> None:
+    r"""The start reset at the fifth try of an infeasible model.
+
+    CAPRI's GAMS (fert/ferttrm_cor_tj.gms l. 1573-1588):
+
+       if((p_fertDistTry eq 5),
+          v_fertDist.L(RUNR,NGRP,FNUT,distpos)   = p_priFertDist(runr,"priMode",distpos,fnut,ngrp,"y");
+          v_nutAvailFactExcr.L(RUNR,FOUT)        = p_priNutAvailFact(RUNR,"priMode","excr",FOUT,"Y");
+          v_nutAvailFactCres.L(RUNR,FOUT)        = p_priNutAvailFact(RUNR,"priMode","cres",FOUT,"Y");
+          v_cropNutNeedMultFact.L(RUNR,FNUT,A)   = p_cropNutNeedMultFactMean(RUNR,FNUT);
+          v_cropNutNeedAddFact.L(RUNR,FNUT)      = p_cropNutNeedAddFactMean(RUNR,FNUT);
+          v_manureShare.L(RUNR,NGRP,"T")         = p_expMeanMannShare(RUNR,NGRP);
+          v_potphoShDev.l(RUNR,NGRP,potPho)      = 0;
+          v_ifaFertDataCorrFact.L("%MSLONG%",IFAPOS,FNUT) =  1;
+          v_ifaFertDataCorrFactReg.l(RUNR,NGRP,FNUT) $ [DATA(runr,ngrp,"levl","y") and p_priMinRate(runr,"priMode",ngrp,fnut,"y")]
+             = (v_fertDist.l(RUNR,NGRP,FNUT,"Mine") / %data%(RUNR,NGRP,"LEVL","Y"))
+                / p_priMinRate(runr,"priMode",NGRP,FNUT,"Y");
+          p_fertDistSolutionStats(RAGG,%YEAR%,"SV-reset") = 1;
+       );
+
+    v_ifaFertDataCorrFact enters no row at the base year (p_ifaON 0): its existing levels are set."""
+    for r in st.RUNR:
+        for g in st.NGRP:
+            for f in st.FNUT:
+                for d in st.DISTPOS:
+                    st.var("v_fertDist").L[(r, g, f, d)] = st.p_priFertDist.get((r, "priMode", d, f, g, "Y"), 0.0)
+        for o in st.FOUT:
+            for d, name in (("excr", "v_nutAvailFactExcr"), ("cres", "v_nutAvailFactCres")):
+                st.var(name).L[(r, o)] = st.p_priNutAvailFact.get((r, "priMode", d, o, "Y"), 0.0)
+        for f in st.FNUT:
+            for t in st.A:
+                st.var("v_cropNutNeedMultFact").L[(r, f, t)] = st.p_cropNutNeedMultFactMean.get((r, f), 0.0)
+            st.var("v_cropNutNeedAddFact").L[(r, f)] = st.p_cropNutNeedAddFactMean.get((r, f), 0.0)
+        for g in st.NGRP:
+            st.var("v_manureShare").L[(r, g, "T")] = st.p_expMeanMannShare.get((r, g), 0.0)
+            for p in st.POTPHO:
+                st.var("v_potphoShDev").L[(r, g, p)] = 0.0
+    corr = st.var("v_ifaFertDataCorrFact")
+    for k in list(corr.L):
+        if k[0] == st.MS:
+            corr.L[k] = 1.0
+    for r in st.RUNR:
+        for g in st.NGRP:
+            area = st.DATA.get((r, g, "LEVL"), 0.0)
+            for f in st.FNUT:
+                rate = st.p_priMinRate.get((r, "priMode", g, f, "Y"), 0.0)
+                if area and rate:
+                    st.var("v_ifaFertDataCorrFactReg").L[(r, g, f)] = \
+                        st.var("v_fertDist").l((r, g, f, "MINE")) / area / rate
+
+
+def widen_bounds(st, M: dict, n_widen: int) -> None:
+    r"""The bounds' widening from the seventh try of an infeasible model; n_widen is the count of widenings so far,
+    this one included (p_fertDistSolutionStats(RAGG,%YEAR%,"WidenBounds")), M the solve's marginals {(name, key): .M}.
+
+    CAPRI's GAMS (fert/ferttrm_cor_tj.gms l. 1592-1634):
+
+       if((p_fertDistTry gt 6),
+          p_fertDistSolutionStats(RAGG,%YEAR%,"WidenBounds") = p_fertDistSolutionStats(RAGG,%YEAR%,"WidenBounds") + 1;
+          v_fertDist.up(RUNR,NGRP,FNUT,distpos) $ ( ABS(v_fertDist.up(RUNR,NGRP,FNUT,distpos)) GT eps)
+             = MAX(v_fertDist.up(RUNR,NGRP,FNUT,distpos) * 1.5,v_fertDist.up(RUNR,NGRP,FNUT,distpos)+0.1);
+          v_fertDist.lo(RUNR,NGRP,FNUT,distpos) $ ( ABS(v_fertDist.up(RUNR,NGRP,FNUT,distpos)) GT eps)
+             = MAX(0,MIN(v_fertDist.lo(RUNR,NGRP,FNUT,distpos) * .5,v_fertDist.lo(RUNR,NGRP,FNUT,distpos)-0.1));
+          v_manureShare.LO(RUNR,NGRP,"T")   $ ( ABS(v_manureShare.m(RUNR,NGRP,"T"))   GT eps)
+             = MAX(0.,MIN(v_manureShare.LO(RUNR,NGRP,"T") * 0.5,v_manureShare.LO(RUNR,NGRP,"T")-0.1));
+          v_manureShare.UP(RUNR,NGRP,"T") $ ( SUM(NGRP1, ABS(v_manureShare.m(RUNR,NGRP1,"T")) GT eps))
+             = MAX(v_manureShare.UP(RUNR,NGRP,"T") * 1.5,v_manureShare.UP(RUNR,NGRP,"T")+0.2);
+          v_minShareMinFertCorr.UP(RUNR,NGRP,FNUT)   $ (ABS(v_minShareMinFertCorr.M(RUNR,NGRP,FNUT)) gt eps)
+             = MIN(1.,v_minShareMinFertCorr.UP(RUNR,NGRP,FNUT)+0.1);
+          v_nutAvailFactExcr.LO(RUNR,FOUT) $ ( v_nutAvailFactExcr.M(RUNR,FOUT) gt eps)
+             = max(1.E-3, v_nutAvailFactExcr.LO(RUNR,FOUT) * 0.98**p_fertDistSolutionStats(RAGG,%YEAR%,"WidenBounds"));
+          v_nutAvailFactExcr.UP(RUNR,FOUT) $ ( v_nutAvailFactExcr.M(RUNR,FOUT) lt 0)
+             = min(0.99, v_nutAvailFactExcr.UP(RUNR,FOUT) * 1.02**p_fertDistSolutionStats(RAGG,%YEAR%,"WidenBounds"));
+          v_nutAvailFactCres.LO(RUNR,FOUT) $ ( v_nutAvailFactCres.m(RUNR,FOUT) gt eps)
+             = min(1.E-3, v_nutAvailFactCres.LO(RUNR,FOUT) * 0.98**p_fertDistSolutionStats(RAGG,%YEAR%,"WidenBounds"));
+          v_nutAvailFactCres.UP(RUNR,FOUT) $ ( v_nutAvailFactCres.M(RUNR,FOUT) lt 0)
+             = min(0.99, v_nutAvailFactCres.UP(RUNR,FOUT) * 1.02**p_fertDistSolutionStats(RAGG,%YEAR%,"WidenBounds"));
+          v_cropNutNeedMultFact.LO(RUNR,FNUT,A)  $ ( ABS(v_cropNutNeedMultFact.M(RUNR,FNUT,A))  GT eps)
+             = MAX(0.50, v_cropNutNeedMultFact.LO(RUNR,FNUT,A)*0.98**p_fertDistSolutionStats(RAGG,%YEAR%,"WidenBounds"));
+          v_p_aggFertUseDev.UP("%MSLONG%",FNUT) $ ( (v_p_aggFertUseDev.m("%MSLONG%",FNUT) LT -eps)
+                                                  $ v_p_aggFertUseDev.range("%MSLONG%",FNUT))
+             = v_p_aggFertUseDev.UP("%MSLONG%",FNUT)   * 1.02**p_fertDistSolutionStats(RAGG,%YEAR%,"WidenBounds") ;
+          v_p_aggFertUseDev.LO("%MSLONG%",FNUT) $ ( (v_p_aggFertUseDev.m("%MSLONG%",FNUT) GT eps)
+                                                  $ v_p_aggFertUseDev.range("%MSLONG%",FNUT))
+             = MAX(-.99,MIN(v_p_aggFertUseDev.LO("%MSLONG%",FNUT) - 0.01*p_fertDistSolutionStats(RAGG,%YEAR%,"WidenBounds"),
+                            v_p_aggFertUseDev.LO("%MSLONG%",FNUT) * 1.02**p_fertDistSolutionStats(RAGG,%YEAR%,"WidenBounds"))) ;
+       );
+
+    GAMS's eps is the smallest number above 0, so "GT eps" is "> 0". The crop residues' lower availability bound takes
+    MIN(1.E-3, ...) where the manure's takes MAX: CAPRI's code, kept."""
+    W = n_widen
+    Mv = lambda name, key: M.get((name, key), 0.0)  # noqa: E731
+    fd = st.var("v_fertDist")
+    for r in st.RUNR:
+        for g in st.NGRP:
+            for f in st.FNUT:
+                for d in st.DISTPOS:
+                    k = (r, g, f, d)
+                    if abs(fd.up(k)) > 0:
+                        fd.UP[k] = max(fd.up(k) * 1.5, fd.up(k) + 0.1)
+                    if abs(fd.up(k)) > 0:
+                        fd.LO[k] = max(0.0, min(fd.lo(k) * 0.5, fd.lo(k) - 0.1))
+    ms = st.var("v_manureShare")
+    for r in st.RUNR:
+        any_m = any(abs(Mv("v_manureShare", (r, g1, "T"))) > 0 for g1 in st.NGRP)
+        for g in st.NGRP:
+            k = (r, g, "T")
+            if abs(Mv("v_manureShare", k)) > 0:
+                ms.LO[k] = max(0.0, min(ms.lo(k) * 0.5, ms.lo(k) - 0.1))
+            if any_m:
+                ms.UP[k] = max(ms.up(k) * 1.5, ms.up(k) + 0.2)
+            for f in st.FNUT:
+                kk = (r, g, f)
+                if abs(Mv("v_minShareMinFertCorr", kk)) > 0:
+                    v = st.var("v_minShareMinFertCorr")
+                    v.UP[kk] = min(1.0, v.up(kk) + 0.1)
+        for o in st.FOUT:
+            k = (r, o)
+            ex, cr = st.var("v_nutAvailFactExcr"), st.var("v_nutAvailFactCres")
+            if Mv("v_nutAvailFactExcr", k) > 0:
+                ex.LO[k] = max(1e-3, ex.lo(k) * 0.98 ** W)
+            if Mv("v_nutAvailFactExcr", k) < 0:
+                ex.UP[k] = min(0.99, ex.up(k) * 1.02 ** W)
+            if Mv("v_nutAvailFactCres", k) > 0:
+                cr.LO[k] = min(1e-3, cr.lo(k) * 0.98 ** W)
+            if Mv("v_nutAvailFactCres", k) < 0:
+                cr.UP[k] = min(0.99, cr.up(k) * 1.02 ** W)
+        for f in st.FNUT:
+            for t in st.A:
+                k = (r, f, t)
+                if abs(Mv("v_cropNutNeedMultFact", k)) > 0:
+                    v = st.var("v_cropNutNeedMultFact")
+                    v.LO[k] = max(0.5, v.lo(k) * 0.98 ** W)
+    dev = st.var("v_p_aggFertUseDev")
+    for f in st.FNUT:
+        k = (st.MS, f)
+        if dev.up(k) - dev.lo(k) > 0:
+            if Mv("v_p_aggFertUseDev", k) < 0:
+                dev.UP[k] = dev.up(k) * 1.02 ** W
+            if Mv("v_p_aggFertUseDev", k) > 0:
+                dev.LO[k] = max(-0.99, min(dev.lo(k) - 0.01 * W, dev.lo(k) * 1.02 ** W))
+
+
+def solve_loop_m_fertDist(st, options: dict | None = None, max_seconds: float = 3600.0, cs_hard: bool = True,
+                          log=None) -> dict:
+    r"""Solve m_fertDist until it is locally optimal, as CAPRI's loop does; the levels are left in st's variables.
+    Returns the last solve's report with the loop's statistics (p_fertDistSolutionStats: Try, resUsd, SV-reset,
+    WidenBounds).
+
+    CAPRI's GAMS (fert/ferttrm_cor_tj.gms l. 1506-1664, the display statements left out):
+
+       p_fertDistContinue = 1;
+       m_fertDist.reslim  = 4 + card(ru);
+       p_fertDistTry = 0;
+       while(p_fertDistContinue,
+          p_fertDistTry = p_fertDistTry + 1;
+          SOLVE m_FertDist MAXIMISING v_hpdFert USING DNLP;
+          option dnlp = conopt%conoptNr%;
+          p_fertDistSolutionStats(RAGG,%YEAR%,"Try") = p_fertDistSolutionStats(RAGG,%YEAR%,"Try") + 1;
+          p_fertDistSolutionStats(RAGG,%YEAR%,"resUsd") = p_fertDistSolutionStats(RAGG,%YEAR%,"resUsd") + m_fertDist.resUsd;
+          m_fertDist.reslim = min(m_fertDist.reslim * 2, 120);
+          if(m_fertDist.modelstat eq 2,
+             p_fertDistContinue = 0;
+             DATA(RUNR,"NETF",FNUT,"Y") $ (NOT SAMEAS(RUNR,"%MSLONG%")) = - v_netPutQuant.L(RUNR,FNUT) ;
+             if(m_fertDist.solveStat eq 10, option dnlp = conopt4; ... );
+          else
+             if(p_fertDistSolutionStats(RAGG,%YEAR%,"resUsd") gt 3600,
+                p_fertDistContinue = 0;
+                abort "ERROR: Fertilizer calibration for %MSLONG% converges too slowly.", p_fertDistSolutionStats;
+             );
+             if(m_fertDist.numinfes gt 0,
+                if((p_fertDistTry eq 5), [the start reset: reset_start_values]);
+                if((p_fertDistTry gt 6), [the bounds' widening: widen_bounds]);
+                if((p_fertDistTry gt 15),
+                   p_fertDistContinue = 0;
+                   SOLVE m_FertDist MAXIMISING v_hpdFert USING DNLP;
+                   abort "ERROR: Fertilizer calibration for %MSLONG% infeasible.", p_fertDistSolutionStats;
+                );
+             else
+                if((p_fertDistTry gt 15),
+                   p_fertDistContinue = 0;
+                   display "Feasible but not optimal. This solution is probably good enough.";
+                else
+                   if((p_fertDistTry gt 8), option dnlp = conopt4);
+                   p_fertDistContinue = 1;
+                );
+             );
+          );
+       );
+
+    The solver: IPOPT (no CONOPT). Its time limits per try (reslim 4 + card(ru), doubled up to 120 s) are the
+    solver's pacing and not ported: IPOPT runs each try to its own end; CAPRI's switch to CONOPT 4 (a solver failure,
+    or the ninth try of a feasible, not optimal model) has no counterpart. A try after the first starts at the
+    previous try's levels with RESOLVE_OPTIONS. The guard on the total time (3600 s) is CAPRI's (max_seconds)."""
+    import time
+
+    from capri_mod.fert.equations import fert_mod as FM
+    stats = {"Try": 0, "resUsd": 0.0, "SV-reset": 0, "WidenBounds": 0}
+    p_fertDistTry = 0
+    while True:
+        p_fertDistTry += 1
+        m, obj = FM.m_fertDist(st, cs_hard)
+        t0 = time.time()
+        out = FM.solve_m_fertDist(m, obj, {**(options or {}), **(RESOLVE_OPTIONS if p_fertDistTry > 1 else {})})
+        stats["Try"] += 1
+        stats["resUsd"] += time.time() - t0
+        if log:
+            log(f"try {p_fertDistTry}: {out['status']} objective {out['objective']:.4f} "
+                f"violation {out['max_violation']:.1e}")
+        infeasible = out["max_violation"] > NUMINFES_TOL
+        if out["status"] in OPTIMAL_STATUS and not infeasible:
+            for r in st.RUNR:
+                if r != st.MS:
+                    for f in st.FNUT:
+                        st.DATA[(r, "NETF", f)] = -st.var("v_netPutQuant").l((r, f))
+            break
+        if stats["resUsd"] > max_seconds:
+            raise RuntimeError(f"Fertilizer calibration for {st.MS} converges too slowly: {stats}")
+        if infeasible:
+            if p_fertDistTry == 5:
+                reset_start_values(st)
+                stats["SV-reset"] = 1
+            if p_fertDistTry > 6:
+                stats["WidenBounds"] += 1
+                widen_bounds(st, out["M"], stats["WidenBounds"])
+            if p_fertDistTry > 15:
+                raise RuntimeError(f"Fertilizer calibration for {st.MS} infeasible: {stats}")
+        elif p_fertDistTry > 15:
+            break          # "Feasible but not optimal. This solution is probably good enough."
+    return {**out, **stats}
