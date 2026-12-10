@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-# CAPRI-mod [![Docker](https://github.com/nuvolaTeam/CAPRI-MOD/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/nuvolaTeam/CAPRI-MOD/actions/workflows/docker-publish.yml) [![Python application](https://github.com/nuvolaTeam/CAPRI-MOD/actions/workflows/python-app.yml/badge.svg)](https://github.com/nuvolaTeam/CAPRI-MOD/actions/workflows/python-app.yml)
+# CAPRI-mod   [![Docker](https://github.com/nuvolaTeam/CAPRI-MOD/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/nuvolaTeam/CAPRI-MOD/actions/workflows/docker-publish.yml) [![Python application](https://github.com/nuvolaTeam/CAPRI-MOD/actions/workflows/python-app.yml/badge.svg)](https://github.com/nuvolaTeam/CAPRI-MOD/actions/workflows/python-app.yml)
 
 **An AI-assisted Python reimplementation of the economic logic of the CAPRI model** (Common Agricultural Policy
 Regionalised Impact).
