@@ -23,8 +23,8 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K140](#k140) | The rural development port: 286 of 20,098 effective RD premiums differed from CAPRI's 2030 reference (Praha's rates, Ile-de-France's inherited LFA cut, Sweden's technology-differentiated extensification measure) | open (13 November 2026); in the model's 2030 premiums since 13 November 2026; Ile-de-France's cut fixed 28 November 2026 (prmcut.gms's cut of a region without a ceiling above EPS); Sweden's technology shares in the scenario's cut ported 3 December 2026 (its base gap stays); Praha open |
 | [K142](#k142) | The BPS key (the MTR port): Croatia's key not found in CAPRI's chain (a uniform IUV used); sim_ini's NA sheep rates of 2002 taken as absent; France's Corsica 5% below CAPRI's 2030 BPS rate | open (13 November 2026) |
 | [K147](#k147) | The market solve's convergence test does not control a lag: the non-EU land and feed energy blocks read the previous evaluation's raw milk prices, so the balances re-evaluate above market.tol (1.3e-7 on the base market) | open: accepted; measured 5 December 2026: the lag now 1.3e-9 at the base, below market.tol; the market system (market.solver "chain") has none (its hand-off through the fixed point's evaluation 1.25e-7 at the base, not traced) |
-| [K206](#k206) | The ported baseline feed calibration ends at a slightly worse local optimum than CAPRI's in five countries (PT, TUR, BG, ES, CZ); every coefficient within 1% of CAPRI's | open (25 November 2026) |
-| [K219](#k219) | The Green Deal's regional crop mix against CAPRI's own run: 10 of 215 EU regions more than 10% of their crop area away (Finland's fallow and set-aside, the grassland splits in EL, IT, AT; AT340000's land supply), median 2.6%; on ckpt9 (e718437) 8 of 215, median 2.04% (FI180000, FI190000, FI1A0000 below 10%) | open (28 November 2026); Finland's part mostly FIX-5 and FIX-6: at CAPRI's prices with both as coded the five units' idle land within 2% of CAPRI's, both CAPRI's code by default since 1 December 2026 (options-per-member 67d6e65, local); the full-EU check, FI130000's fallow / set-aside split, the grassland splits and AT340000 left; 2 December 2026: four of the ten (AT340000, AT330000, IT310000, EL210000) are units where CAPRI's own Green Deal solution does not hold its winter cover row winterCover_ (by 35.6, 29.1, 15.8 and 14.1 thousand ha at the UAA of the data; the model's holds it, binding in AT340000), so CAPRI's solves there were presumably infeasible: a question for the CAPRI team |
+| [K206](#k206) | The ported baseline feed calibration ends at a slightly worse local optimum than CAPRI's in five countries (PT, TUR, BG, ES, CZ); every coefficient within 1% of CAPRI's | narrowed (10 December 2026): with the warm re-solves BG 99.5% of cells within 1e-4 of CAPRI's (82.7%), PT 80.7% (68.5%), ES 93.9% (90.5%); CZ 95.0%, TUR 75.8% unchanged; all within 1% |
+| [K219](#k219) | The Green Deal's regional crop mix against CAPRI's own run: 10 of 215 EU regions more than 10% of their crop area away (Finland's fallow and set-aside, the grassland splits in EL, IT, AT; AT340000's land supply), median 2.6%; on ckpt9 (e718437) 8 of 215, median 2.04% (FI180000, FI190000, FI1A0000 below 10%) | narrowed (10 December 2026, ckpt20): median 0.67% (ckpt9 2.04%), 5 regions above 10% (8): the grassland splits of AT330000, AT340000, EL430000, EL410000 and EL210000's arable land; Finland below 5% |
 | [K231](#k231) | The market's fixed point stops at the battery's milk -90% shock: the quotas' inner Newton (_bilateral_inner_trq) raises numpy's LinAlgError (the least-squares fallback's SVD did not converge) | 5 December 2026, the market system along the shock: solved to -15% with plausible dairy prices; -20% a perverse branch of the dairy blocks at the floor (Norway's cheese x17.8) on the size continuation's path; not a solver failure (the shock cuts every supply-model region's raw milk); the battery's milk shock at -10%/-15% (the project lead, 21:16); CAPRI's market pre-steps ported (market.prestep, 6 December): from the base the system solves to -40% on one smooth branch (the -20% perverse point a second solution, the size continuation's); -50% and beyond unsolved |
 | [K233](#k233) | The fertiliser options' 2030 baseline shares in CAPRI's form against CAPRI's own reference: PT30's inhibitor on mineral N stays at 0 (CAPRI's at its bound, 0.588), NL41's inhibitor on manure at 0 (0.107), ES13's moves to 0.027 (0); timing on manure above CAPRI's in BG02, ES12, RO01 | open (30 November 2026) |
 | [K235](#k235) | The tillage options (and DEP-8's ini-run options) calibrated with the model's own marginal value at the initial share: CAPRI's ini-run numbers (costsaving0) to be ported | open: the tillage options in CAPRI's form by default (30 November 2026); the ammonia options in CAPRI's form with the model's own marginal; the buffer strips and landscape features in CAPRI's form (2 December 2026); the winter cover in CAPRI's form as supply.catc_option_cal "capri" (5 December 2026; CAPRI's IniShare max(SAPM, EFA) and ini-run costsaving0; "model" the default until the project lead decides); left: CAPRI's numbers for the ammonia options, RedFert |
@@ -4737,8 +4737,14 @@ earlier baseline, p_fedtrmHasIniPoint) is not known; the material has none.
 - **Effect:** the 2030 rations once the projection builds them from the port (not yet), by at most about 1% per
   coefficient
 - **In 9t:** -
-- **Status:** **open**. Not a porting error found; IPOPT's local optimum against CONOPT's on a non-convex estimation
-  (the module's departure). A multi-start, as the regional models' warm and jump checks (DEP-18), would be beyond CAPRI.
+- **Status:** **narrowed** (10 December 2026). Since test/fixes-dec8 33b33645 an aggregate's repeat solves start from
+  the previous solve's point (fedtrm_mod_pw.WARM_RESOLVE_OPTIONS; the project lead's OK, 10 December) and a solve IPOPT
+  ends short of feasibility continues from its point (WARM_RESTART, as CONOPT does): the share of cells within 1e-4 of
+  CAPRI's BG 82.7% to 99.5%, PT 68.5% to 80.7%, ES 90.5% to 93.9%, IT 98.1% to 97.9%; CZ (95.0%), TUR (75.8%) and the
+  others unchanged; every cell still within 1% (tools/check/check_fedtrm_cal_2030.py on every member state). Left: PT,
+  ES, CZ and TUR. Not a porting error found; IPOPT's local optimum against CONOPT's on a non-convex estimation (the
+  module's departure). A second start keeping the better objective was tried on CAPREG's base-year feed (10 December):
+  it moved the results further from CAPRI's (better optima than CAPRI's start reaches), so it is not used.
 
 <a id="k207"></a>
 ### K207: CAPRI's other animals (OANI) are not in the model's income (found and fixed 26 November 2026)
@@ -6565,7 +6571,16 @@ NL220000 at 2.7%.
   (80.6 thousand ha). Next for EL430000: its export column's terms against CAPRI's (the pool price 4.44 EUR per t, CAPRI's
   Green Deal step's manure market files asked of Bonn, DEP-17); AT330000 needs CAPRI's supply-model dump
   (plans/k219/capri_dump_at330000.gms).
-- **Status:** **open** (28 November 2026); 2 December 2026, on ckpt9 (e718437, FIX-5 and FIX-6 as CAPRI codes them): median 2.04% (ckpt8
+- **Measured again, 10 December 2026, on ckpt20** (job t, 99de0014; the 24 land activities of
+  tools/check/compare_capri_gd.LAND_ACTIVITIES, the measure above otherwise; 215 EU regions): median 0.67% (ckpt9
+  2.04%), 7 regions above 5% (18), 5 above 10% (8): AT330000 58.2% (grassland: extensive +96.0 thousand ha against
+  CAPRI's +32.8, intensive +22.3 against -33.2; other arable fodder -2.6 against +15.1), AT340000 20.3% (intensive
+  grassland -0.4 against +11.3), EL430000 16.9% (extensive +34.8 against +3.7, intensive the mirror), EL210000 12.0%
+  (fodder maize +14.2 against +26.8, set-aside +12.2 against +20.9, fallow +16.9 against +9.7), EL410000 11.9%
+  (the grassland split, 10.4 against 6.3). Finland's units all below 5% (FI130000 4.3%). Left: the grassland splits of
+  AT330000, AT340000, EL430000, EL410000 and EL210000's arable land use.
+- **Status:** **narrowed** (10 December 2026, ckpt20: median 0.67%, 5 regions above 10%, the list above); before:
+  **open** (28 November 2026); 2 December 2026, on ckpt9 (e718437, FIX-5 and FIX-6 as CAPRI codes them): median 2.04% (ckpt8
   2.45%), 18 regions above 5% (26), 8 above 10% (10): AT340000 42.9%, EL430000 28.0%, FI130000 21.9%, IT310000 19.8%,
   EL410000 17.2%, AT330000 15.2%, EL210000 14.5%, AT320000 10.3%; FI180000, FI190000 and FI1A0000 below 10% now; the winter cover shares as CAPRI's runs have them (2 December 2026, below): measured at CAPRI's prices
   on the ten units (scratchpad wcs)
