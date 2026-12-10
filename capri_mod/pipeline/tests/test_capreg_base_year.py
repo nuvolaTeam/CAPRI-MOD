@@ -85,3 +85,36 @@ def test_denmarks_base_year_after_the_feed_distribution_is_capregs():
     assert (compared.result != "outside 1%").all(), compared[compared.result == "outside 1%"].to_string()
     manure = compared[compared.what == "manure"]
     assert manure.rel_gap.abs().max() < 1e-4
+
+
+def test_the_base_year_fertiliser_priors_are_means_over_the_years_with_an_estimate():
+    """fert/ferttrm_bas.gms l. 180-197 and 208-235 (R1): the sum over AYEARS over the number of years with an entry,
+    a mean of 0 no record (GAMS), only the run's regions, the distribution's accuracy 1, the mineral rates' standard
+    deviation mode over accuracy and their copy to "Y"."""
+    from capri_mod.pipeline.capreg.equations import ferttrm_bas as F
+    ay = F.AYEARS(2017)
+    assert ay == ("2016", "2017", "2018")
+    pfd = {("R", "postMode", "MINE", "NITF", "BARL", "2016"): 10.0, ("R", "postMode", "MINE", "NITF", "BARL", "2018"): 14.0,
+           ("R", "postMode", "MINE", "NITF", "BARL", "2015"): 99.0, ("EU", "postMode", "MINE", "NITF", "BARL", "2017"): 5.0,
+           ("R", "postMode", "EXCR", "NITF", "BARL", "2016"): -1e-15, ("R", "postMode", "EXCR", "NITF", "BARL", "2017"): 1e-15}
+    assert F.p_priFertDist_bas(pfd, ay, {"R"}) == {("R", "priMode", "MINE", "NITF", "BARL", "BAS"): 12.0,
+                                                   ("R", "accuracy", "MINE", "NITF", "BARL", "BAS"): 1.0}
+    pmr = {("R", "postMode", "BARL", "NITF", "2017"): 60.0, ("R", "accuracy", "BARL", "NITF", "2016"): 2.0,
+           ("R", "accuracy", "BARL", "NITF", "2017"): 4.0, ("R", "weight", "BARL", "NITF", "2017"): 0.5}
+    bas = F.p_priMinRate_bas(pmr, ay, {"R"})
+    assert bas[("R", "sdev", "BARL", "NITF", "BAS")] == pytest.approx(20.0) and len(bas) == 4
+    assert F.p_priMinRate_y(bas)[("R", "accuracy", "BARL", "NITF", "Y")] == pytest.approx(3.0)
+    with pytest.raises(ZeroDivisionError):
+        F.p_priMinRate_bas({("R", "postMode", "BARL", "NITF", "2017"): 60.0}, ay, {"R"})
+
+
+def test_denmarks_base_year_fertiliser_priors_are_capregs():
+    """R1 on Denmark: every prior the port sets at "BAS" equals the one CAPRI stored in priFertDist_DK1730defaulta
+    (tools/check/check_capreg_fert_priors_2017.py runs every member state)."""
+    sys.path[:0] = [str(ROOT / "tools" / "check"), str(ROOT / "tools" / "lib")]
+    try:
+        import check_capreg_fert_priors_2017 as chk
+        d = chk.check_country("DK")
+    except Exception as e:                       # no access to the raw set (CI without the token)
+        pytest.skip(f"the raw dataset is not available: {e}")
+    assert len(d) > 400 and (d.result == "match").all(), d[d.result != "match"].head()      # 467 records
