@@ -29,10 +29,12 @@ Departures from CAPRI:
   An aggregate's re-solves (after its bounds are relaxed or its tiny coefficients fixed at 0) start from its previous
   solution, as CAPRI's do; CONOPT, an active-set method, stays near that point, while IPOPT's interior-point path
   starts again from a pushed-in point and a large barrier and can end at another of the distribution's local optima.
-  Where FedtrmState.warm_resolves is on (CAPREG's base-year feed, capri_mod/pipeline/capreg/base_year_feed.py), the
-  re-solves use WARM_RESOLVE_OPTIONS so IPOPT stays near it: at the base year the gaps to CAPREG's feed fall from 10
-  to 3 of 45,400 coefficients (10 December 2026); a second start keeping the better objective raised them to 138,
-  CAPRI's solutions being the optima its single start reaches. Off in the baseline (CAPRI's 2030 parity as it is).
+  With FedtrmState.warm_resolves (on by default) the re-solves use WARM_RESOLVE_OPTIONS so IPOPT stays near it: at
+  the base year the gaps to CAPREG's feed fall from 10 to 3 of 45,400 coefficients (10 December 2026); a second start
+  keeping the better objective raised them to 138, CAPRI's solutions being the optima its single start reaches. In
+  the 2030 baseline every coefficient was within 1% of CAPRI's v_feedInpCoeff before and after; the share within 1e-4
+  rose (BG 82.7% to 99.5%, PT 68.5% to 80.7%, ES 90.5% to 93.9%, FR, NL, NO), IT 98.1% to 97.9%; on by default since
+  10 December 2026 (the project lead).
 - CST_ (l. 104-108), the feed cost, is left out with its variable v_feedCost: it enters no other row nor the objective,
   its only effect would be the bounds of v_feedCost (0.001 to 1000 times its expected value, fedtrm_cal_pw.gms
   l. 378-381) on the ration's cost, and its unit values and expected costs (UVAG, TOOU, PRME, FEED of baseline/
@@ -58,8 +60,8 @@ FEAS_TOL = 1e-7
 WARM_RESTART_STATUSES = ("Solved_To_Acceptable_Level", "Restoration_Failed", "Maximum_Iterations_Exceeded")
 #: at most this many continuations within one SOLVE
 WARM_RESTARTS = 2
-#: IPOPT's options for an aggregate's re-solve from its previous solution where FedtrmState.warm_resolves is on (the
-#: module docstring): a small barrier and no push of the start into the interior, so the re-solve stays near it
+#: IPOPT's options for an aggregate's re-solve from its previous solution (FedtrmState.warm_resolves; the module
+#: docstring): a small barrier and no push of the start into the interior, so the re-solve stays near it
 WARM_RESOLVE_OPTIONS = {"ipopt.mu_init": 1e-6, "ipopt.bound_push": 1e-9, "ipopt.bound_frac": 1e-9}
 
 

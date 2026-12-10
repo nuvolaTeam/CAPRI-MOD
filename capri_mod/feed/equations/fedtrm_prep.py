@@ -58,9 +58,9 @@ class FedtrmState:
     #: CAPRI's scalar CAPREG: 1 in CAPREG's base-year feed distribution (feed/fedtrm.gms), 0 in CAPRI's baseline
     #: (capri_mod/pipeline/capreg runs the calibration with it set)
     CAPREG: bool = False
-    #: an aggregate's re-solves warm-started (capri_mod/feed/equations/fedtrm_mod_pw.py WARM_RESOLVE_OPTIONS): on in
-    #: CAPREG's base-year feed (capri_mod/pipeline/capreg), off in the baseline
-    warm_resolves: bool = False
+    #: an aggregate's re-solves warm-started (capri_mod/feed/equations/fedtrm_mod_pw.py WARM_RESOLVE_OPTIONS), in the
+    #: baseline as in CAPREG's base-year feed (the project lead, 10 December 2026)
+    warm_resolves: bool = True
     #: the member state's NUTS 2 units (CAPRI's SRNUTS2 it maps to), the priors' (feed/fedtrm_prior_pw.gms)
     SRNUTS2: tuple = ()
     #: the feeds' nutrient densities {(region, activity, A, requirement, aggregate, MIN | MEAN | MAX)}
