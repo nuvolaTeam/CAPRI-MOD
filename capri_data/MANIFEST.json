@@ -7735,6 +7735,16 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/FOUT_T_N.csv": {
+   "description": "CAPRI FOUT_T_N: the manure output of each nutrient, MANN NITF, MANP PHOF, MANK POTF (sets.gms; supply/supply_model.gms ManureNPK_)",
+   "kind": "structure",
+   "rows": 3,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/FRMBAL.csv": {
    "description": "CAPRI FRMBAL: the farm balance's positions GROF, SEDF, LOSF, INTF, NETF (sets.gms; capreg/aggreg_data.gms), in CAPRI's set order",
    "kind": "structure",
@@ -8180,6 +8190,16 @@
    "description": "CAPRI MitiTechTill: the tillage options, conservation and no tillage (envind/tillage.gms), as CAPRI's run built it, in CAPRI's set order",
    "kind": "structure",
    "rows": 2,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/NGRP.csv": {
+   "description": "CAPRI NGRP: the crop groups of the fertiliser distribution (supply/define_ngrp_sets.gms; fert/fert_mod.gms, fert/ferttrm_cor_tj.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 18,
    "columns": 2,
    "origin": {
     "nature": "capri",
@@ -9294,6 +9314,16 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/noPermCact.csv": {
+   "description": "CAPRI noPermCact: the crops whose residues go to the arable pool (sets.gms; supply/supply_model.gms fertDistCres_), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 36,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/pact_to_atModel.csv": {
    "description": "CAPRI pact_to_atModel: each animal activity and its MITERRA animal types (envind/ammo.gms l. 197-198)",
    "kind": "structure",
@@ -9321,6 +9351,16 @@
    "domain": "codes",
    "status": "live",
    "rows": 5,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/potPho.csv": {
+   "description": "CAPRI potPho: phosphate and potash, PHOF and POTF (fert/fert_mod.gms potphoShDev_), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 2,
    "columns": 2,
    "origin": {
     "nature": "capri",

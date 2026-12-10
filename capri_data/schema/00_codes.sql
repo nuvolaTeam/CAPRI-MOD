@@ -613,6 +613,22 @@ COMMENT ON TABLE capri_frmbal IS 'CAPRI FRMBAL: the farm balance''s positions GR
 CREATE TABLE capri_mrumi (code VARCHAR PRIMARY KEY, text VARCHAR);
 COMMENT ON TABLE capri_mrumi IS 'CAPRI MRUMI: the ruminant activities of the model (sets.gms l. 3100-3101; fert/calc_nexport.gms), in CAPRI''s set order';
 
+-- file: capri_data/codes/capri/NGRP.csv
+CREATE TABLE capri_ngrp (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_ngrp IS 'CAPRI NGRP: the crop groups of the fertiliser distribution (supply/define_ngrp_sets.gms; fert/fert_mod.gms, fert/ferttrm_cor_tj.gms), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/noPermCact.csv
+CREATE TABLE capri_nopermcact (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_nopermcact IS 'CAPRI noPermCact: the crops whose residues go to the arable pool (sets.gms; supply/supply_model.gms fertDistCres_), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/potPho.csv
+CREATE TABLE capri_potpho (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_potpho IS 'CAPRI potPho: phosphate and potash, PHOF and POTF (fert/fert_mod.gms potphoShDev_), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/FOUT_T_N.csv
+CREATE TABLE capri_fout_t_n (fout VARCHAR, fnut VARCHAR, PRIMARY KEY (fout, fnut));
+COMMENT ON TABLE capri_fout_t_n IS 'CAPRI FOUT_T_N: the manure output of each nutrient, MANN NITF, MANP PHOF, MANK POTF (sets.gms; supply/supply_model.gms ManureNPK_)';
+
 -- file: capri_data/codes/capri/CLIMALL.csv
 CREATE TABLE capri_climall (code VARCHAR PRIMARY KEY, text VARCHAR);
 COMMENT ON TABLE capri_climall IS 'CAPRI CLIMALL: the climate zones and temperature cells of the manure methane (envind/def_gascoeff.gms l. 115), in CAPRI''s set order';
