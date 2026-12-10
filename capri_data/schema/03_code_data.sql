@@ -583,7 +583,7 @@ INSERT INTO code_data VALUES
   ('capri_mod/fert/equations/ferttrm_cor_tj.py', 'p_priFertDist_bounds', 1.5, 1, '523', 'sum(DATA.get((r, c, "LEVL"), 0.0) * max(DATA.get((r, c, "MANN"), 0.0) * 1.5, DATA.get((r, c, "NITF"), 0.0) * 0.33)'),
   ('capri_mod/fert/equations/ferttrm_cor_tj.py', 'scalar_bounds', -0.1, 1, '670', '"v_ifaFertDataCorrFact": {(MS, i, f): (-0.1, 1000.0) for i in IFAPOS for f in FNUT},'),
   ('capri_mod/fert/equations/ferttrm_cor_tj.py', 'scalar_bounds', 0.2, 1, '664', '"v_minShareMinFertCorr": {(r, g, f): (0.0, 0.2) for r in rs for g in NGRP for f in FNUT},'),
-  ('capri_mod/fert/equations/ferttrm_cor_tj.py', 'solve_loop_m_fertDist', 15.0, 2, '1267,1269', 'if p_fertDistTry > 15:'),
+  ('capri_mod/fert/equations/ferttrm_cor_tj.py', 'solve_loop_m_fertDist', 15.0, 2, '1276,1278', 'if p_fertDistTry > 15:'),
   ('capri_mod/fert/equations/ferttrm_cor_tj.py', 'v_cropNutNeed_bounds', 50.0, 1, '745', '"v_cropNutNeedAddFact": {(r, f): ((-10.0, 50.0) if f in pk else (0.0, 100.0)) for r in regions for f in FNUT}}'),
   ('capri_mod/fert/equations/ferttrm_cor_tj.py', 'v_manureShare_bounds', -100.0, 1, '768', 'dev[(r, g, p)] = (-100.0, 100.0)'),
   ('capri_mod/fert/equations/ferttrm_cor_tj.py', 'v_netPutQuant_bounds', -1.025, 1, '619', 'out[("BL400000", f)] = (-1.025 * netf, -0.975 * netf)'),
