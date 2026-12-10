@@ -1,0 +1,267 @@
+"""R2c of the base-year port (plans/BASE_YEAR_CALIBRATIONS_PORT_2026-12-09.md, section 2): CAPREG's base-year
+fertiliser distribution, m_fertDist (capri_mod/fert/equations/fert_mod.py), solved for a member state, its
+posteriors against those CAPRI stored at "BAS" (results/fert/priFertDist_<CC>1730defaulta on the raw set:
+p_priFertDist postMode, p_CropNutNeedMultFact and AddFact, p_priNutAvailFact postMode, ...).
+
+The state: CAPREG's base-year data at "Y" (res_17<CC>'s DATA2) with the crops' retention recomputed
+(capri_mod/pipeline/capreg/base_year_fert.DATA_FNUT_retention), the animals' N losses at the base year
+(base_year_fert.p_emiLoss_GasRunTot_animals) and the estimation's aggregation to the member state and
+NUTS 1 (ferttrm_cor_tj.aggregate_to_ms_and_nuts1); the time series file's p_technFact, p_nitrFact, p_nitrBalance,
+p_emiLoss and the "RALL" manure shares (Capreg_tseries/<CC>_17); the base year's priors from the time series task's
+estimates (R1, capri_mod/pipeline/capreg/equations/ferttrm_bas.py), copied to "y" (R2b); the estimation's parameters
+(R2a), bounds and starts (R2b; fert/ferttrm_cor_tj.gms).
+
+--start priors: CAPRI's start without restart files (l. 1166-1300). --start capri: CAPRI's stored posteriors as the
+start (the project lead's diagnostic, 10 December 2026: if IPOPT stays there, the port holds CAPRI's optimum).
+
+    python tools/check/check_capreg_fert_dist_2017.py --countries DK [--start priors|capri] [--out FILE.csv]
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "tools" / "lib"), str(ROOT)]
+from raw_set import symbol  # noqa: E402
+from capri_mod.data.definitions import capri_pairs, capri_set  # noqa: E402
+from capri_mod.fert.equations import fert_mod as FM  # noqa: E402
+from capri_mod.fert.equations import ferttrm_cor_tj as T  # noqa: E402
+from capri_mod.fert.equations.set_manure_trade_priors import p_priorMTrade_y  # noqa: E402
+from capri_mod.fert.equations.set_nutavailfact_priors import p_priNutAvailFact_y  # noqa: E402
+from capri_mod.pipeline.capreg import base_year_fert as BF  # noqa: E402
+from capri_mod.pipeline.capreg.equations import ferttrm_bas as FB  # noqa: E402
+from capri_mod.projection.equations import load_base_data_and_trends as ly  # noqa: E402
+from capri_mod.supply.equations.fertpar import p_minShareMinFert  # noqa: E402
+from capri_mod.supply.equations.set_fert_priors import p_priFertDist_y  # noqa: E402
+
+BAS = 2017
+
+
+def _records(folder: str, name: str, upper=()) -> dict:
+    try:
+        t = symbol(folder, name)
+    except (KeyError, FileNotFoundError):
+        return {}
+    dims = [c for c in t.columns if c.startswith("d")]
+    return {tuple(str(x).upper() if i in upper else str(x) for i, x in enumerate(k)): float(v)
+            for k, v in zip(t[dims].itertuples(index=False, name=None), t["value"])}
+
+
+def fert_state(cc: str, year_sets: ly.YearSets, start: str = "priors") -> tuple[FM.FertDistState, dict]:
+    """The estimation's state for the member state cc and CAPRI's stored records at "BAS" (for the check)."""
+    ms = next(m for m in year_sets.MS if m[:2] == cc[:2])
+    nuts1 = sorted(r for r in capri_set("SRNUTS1") if r != ms and (ms, r) in year_sets.MAP_RR)
+    ru = sorted(r for r in year_sets.RU if r == ms or (ms, r) in year_sets.MAP_RR)
+    members = {n1: [u for u in ru if (n1, u) in year_sets.MAP_RR] for n1 in nuts1}
+    runr_all = sorted({ms} | set(nuts1) | set(ru))
+    res = symbol(f"results/capreg/res_17{cc}", "DATA2")
+    res = res[(res.d4 == "Y") & res.d1.isin(runr_all) & res.value.notna()]
+    DATA = {(r, c, w): float(v) for r, c, w, v in zip(res.d1, res.d2, res.d3, res.value)}
+    ms_data = {k: v for k, v in DATA.items() if k[0] == ms}
+    sets = {s: tuple(capri_set(s)) for s in ("MCACT", "MPACT", "MAACT", "FNUT", "FOUT", "NGRP", "A", "potPho",
+                                             "noPermCact", "landTypesNoSlak", "DISTPOS", "PERM_NGRP", "VEGPERM",
+                                             "GRSACT")}
+    pact_to_y, cact_to_ngrp = {}, {}
+    for crop, output in capri_pairs("PACT_TO_Y"):
+        pact_to_y.setdefault(crop, []).append(output)
+    for crop, group in capri_pairs("CACT_TO_NGRP"):
+        cact_to_ngrp.setdefault(group, []).append(crop)
+    fout_t_n = tuple(capri_pairs("FOUT_T_N"))
+    BF.DATA_FNUT_retention(DATA, ru, ms, sets["MCACT"], sets["FNUT"], pact_to_y, BF.fertned_parts(), ms_data)
+    ts = f"results/capreg/Capreg_tseries/{'TUR' if cc == 'TU' else cc}_17"
+    p_technFact = _records(ts, "p_technFact")
+    p_nitrFact = _records(ts, "p_nitrFact", upper=(2,))
+    p_nitrBalance = _records(ts, "p_nitrBalance", upper=(1,))
+    p_emiLoss = _records(ts, "p_emiLoss", upper=(2, 3))
+    p_emiLoss.update(BF.p_emiLoss_GasRunTot_animals(DATA, ru, sets["MAACT"]))     # the base year's (capreg.gms l. 2076)
+    rall = {k[1]: v for k, v in _records(ts, "p_expMeanMannShare").items() if k[0] == "RALL"}
+    T.aggregate_to_ms_and_nuts1(DATA, p_nitrFact, p_emiLoss, ms, ru, members, sets["MPACT"], sets["MCACT"],
+                                sets["MAACT"], sets["FNUT"], sets["FOUT"])
+    # the base year's priors (R1) and their copy to "y" (R2b)
+    folder = f"results/fert/priFertDist_{cc}1730defaulta"
+    ay = FB.AYEARS(BAS)
+    pri = FB.p_priFertDist_bas(_records(folder, "p_priFertDist"), ay, runr_all)
+    nut = FB.p_priNutAvailFact_bas(_records(folder, "p_priNutAvailFact"), ay, runr_all)
+    rate = FB.p_priMinRate_y(FB.p_priMinRate_bas(_records(folder, "p_priMinRate"), ay, runr_all))
+    trade_bas = FB.p_priorMTrade_bas(_records(folder, "p_priorMTrade"), ay, runr_all)
+    third = FB.p_manureExportsToThirdCountries_bas(_records(folder, "p_manureExportsToThirdCountries"), ay, runr_all)
+    pri_y = p_priFertDist_y(pri, DATA, runr_all, "priMode", "BAS", cact_to_ngrp, sets["PERM_NGRP"])
+    pri_y.update(T.p_priFertDist_bounds(pri_y, DATA, p_nitrBalance, p_nitrFact, runr_all, ms, ru, sets["MCACT"],
+                                        cact_to_ngrp, fout_t_n))
+    nut_y = {(k[0], k[1], k[2].lower(), k[3], k[4]): v
+             for k, v in p_priNutAvailFact_y(nut, runr_all, "priMode", "BAS").items()}
+    trade_y, _third_y = p_priorMTrade_y(trade_bas, third, runr_all, [ms], "priMode", "BAS")
+    # R2a's parameters
+    perha = T.PERHA(DATA, p_emiLoss, runr_all, sets["MCACT"], fout_t_n)
+    npk = T.p_NPKmanurePerHa(DATA, p_emiLoss, runr_all, sets["MCACT"], sets["MAACT"], fout_t_n)
+    sur_mean = T.p_nutSurSoiKtMean(DATA, p_emiLoss, p_nitrFact, ms, runr_all, ru, sets["MCACT"], sets["MAACT"],
+                                   sets["FNUT"], fout_t_n, perha, npk)
+    need_priors = T.crop_nut_need_factor_priors(runr_all, sets["FNUT"])
+    exp_share = T.p_expMeanMannShare_regions(DATA, ms, runr_all, sets["NGRP"], rall, npk)
+    st = FM.FertDistState(
+        MS=ms, RUNR=tuple(ru), NGRP=sets["NGRP"], MCACT=sets["MCACT"], MAACT=sets["MAACT"], A=sets["A"],
+        FNUT=sets["FNUT"], FOUT=sets["FOUT"], FOUT_T_N=fout_t_n, DISTPOS=sets["DISTPOS"], POTPHO=sets["potPho"],
+        NOPERMCACT=sets["noPermCact"], PERM_NGRP=frozenset(sets["PERM_NGRP"]),
+        LANDTYPES_NO_SLAK=sets["landTypesNoSlak"], LANDTYPES_TO_PACT=tuple(capri_pairs("landTypes_to_pact")),
+        CACT_TO_NGRP=cact_to_ngrp, DATA=DATA, p_technFact=p_technFact, p_nitrFact=p_nitrFact,
+        p_nitrBalance=p_nitrBalance, p_priFertDist=pri_y, p_priNutAvailFact=nut_y, p_priMinRate=rate,
+        p_priorMTrade=trade_y,
+        p_minShareMinFert=p_minShareMinFert([ms], sets["MCACT"], sets["A"], sets["FNUT"], sets["VEGPERM"],
+                                            sets["GRSACT"]),
+        p_expMeanMannShare=exp_share, p_expMeanMannShare_RALL=rall,
+        p_expStdeMannShare=T.p_expStdeMannShare(sets["NGRP"], rall),
+        p_nutRetShare=T.p_nutRetShare(DATA, ms, runr_all, sets["MCACT"], sets["NGRP"], cact_to_ngrp, sets["FNUT"]),
+        p_cropNutNeedMultFactMean=need_priors["multMean"], p_cropNutNeedMultFactSTDE=need_priors["multSTDE"],
+        p_cropNutNeedAddFactMean=need_priors["addMean"], p_cropNutNeedAddFactSTDE=need_priors["addSTDE"],
+        p_nutSurSoiKtMean=sur_mean, p_nutSurSoiKtSTDE=T.p_nutSurSoiKtSTDE(DATA, sur_mean, runr_all, sets["FNUT"]),
+        p_aggFertUseDevSTDE=T.p_aggFertUseDevSTDE(ms, sets["FNUT"], BAS))
+    _bounds(st, DATA, p_technFact, p_emiLoss, p_nitrBalance, runr_all, sets)
+    _starts(st, DATA, p_technFact, p_emiLoss, p_nitrBalance, p_nitrFact, rate, runr_all, ru, sets, fout_t_n,
+            pri_y, nut_y, need_priors, exp_share, trade_y)
+    capri = {name: _records(folder, name) for name in ("p_priFertDist", "p_CropNutNeedMultFact",
+                                                       "p_CropNutNeedAddFact", "p_priNutAvailFact", "p_priManNShare")}
+    if start == "capri":
+        _capri_start(st, capri, res, sets, fout_t_n)
+    return st, capri
+
+
+def _set_bounds(st: FM.FertDistState, name: str, bounds: dict) -> None:
+    gv = st.var(name)
+    for k, (lo, up) in bounds.items():
+        gv.LO[k], gv.UP[k] = lo, up
+        if lo == up:
+            gv.L[k] = lo
+
+
+def _bounds(st, DATA, p_technFact, p_emiLoss, p_nitrBalance, runr_all, sets) -> None:
+    _set_bounds(st, "v_emiLoss", T.v_emiLoss_fx(p_emiLoss, runr_all))
+    _set_bounds(st, "v_nitrBalance", T.v_nitrBalance_fx(p_nitrBalance, runr_all))
+    _set_bounds(st, "v_netPutQuant", T.v_netPutQuant_bounds(DATA, st.MS, runr_all, sets["FNUT"]))
+    _set_bounds(st, "v_actLevl", T.v_actLevl_fx(DATA, p_technFact, runr_all, sets["MPACT"], sets["A"]))
+    for name, b in T.scalar_bounds(runr_all, st.MS, sets["NGRP"], sets["FNUT"], sets["FOUT"], ()).items():
+        if name != "p_csViolManTradeWgt":
+            _set_bounds(st, name, b)
+    _set_bounds(st, "v_fertDist", T.v_fertDist_bounds(st.p_priFertDist, runr_all, sets["NGRP"], sets["FNUT"],
+                                                      sets["DISTPOS"]))
+    for name, b in T.v_nutAvailFact_bounds(st.p_priNutAvailFact, runr_all, sets["FOUT"]).items():
+        _set_bounds(st, name, b)
+    for name, b in T.v_cropNutNeed_bounds(runr_all, sets["FNUT"]).items():
+        _set_bounds(st, name, b)
+    for name, b in T.v_manureShare_bounds(st.p_expMeanMannShare, runr_all, sets["NGRP"], sets["A"],
+                                          sets["potPho"]).items():
+        _set_bounds(st, name, b)
+    # v_normalizedFertDist's range and start (supply/set_fert_priors.gms l. 502-512)
+    gv = st.var("v_normalizedFertDist")
+    for (r, s, d, f, g, _y), v in st.p_priFertDist.items():
+        if s == "priMode" and v:
+            gv.LO[(r, g, f, d)], gv.UP[(r, g, f, d)], gv.L[(r, g, f, d)] = 0.001, 1000.0, 1.0
+
+
+def _starts(st, DATA, p_technFact, p_emiLoss, p_nitrBalance, p_nitrFact, rate, runr_all, ru, sets, fout_t_n, pri_y,
+            nut_y, need_priors, exp_share, trade_y) -> None:
+    v = T.start_values_from_priors(DATA, p_technFact, p_emiLoss, pri_y, nut_y, need_priors["multMean"],
+                                   need_priors["addMean"], exp_share, trade_y, st.MS, runr_all, sets["MPACT"],
+                                   sets["MAACT"], tuple(capri_pairs("landTypes_to_pact")), sets["landTypesNoSlak"],
+                                   sets["NGRP"], sets["FNUT"], sets["FOUT"], fout_t_n, sets["DISTPOS"], sets["A"],
+                                   sets["potPho"], ())
+    T.derived_start_values(v, DATA, p_technFact, p_emiLoss, p_nitrBalance, p_nitrFact, rate, st.MS, ru, runr_all,
+                           sets["MCACT"], sets["MAACT"], sets["NGRP"], sets["FNUT"], sets["FOUT"], fout_t_n,
+                           sets["A"], sets["landTypesNoSlak"])
+    for name, levels in v.items():
+        gv = st.var(name)
+        for k, x in levels.items():
+            if not gv.fixed(k):
+                gv.L[k] = x
+
+
+def _capri_start(st, capri, res, sets, fout_t_n) -> None:
+    """CAPRI's stored posteriors at "BAS" as the start: the flows, the need and availability factors, the units'
+    purchases (res_17's NETF of the units, written from the solution, ferttrm_cor_tj.gms l. 1525-1526)."""
+    fd = st.var("v_fertDist")
+    for (r, s, d, f, g, y), x in capri["p_priFertDist"].items():
+        if y == "BAS" and s == "postMode" and r in st.RUNR + st.RUNAGG and not fd.fixed((r, g, f, d)):
+            fd.L[(r, g, f, d)] = x
+    for (r, f, t, y), x in capri["p_CropNutNeedMultFact"].items():
+        if y == "BAS":
+            st.var("v_cropNutNeedMultFact").L[(r, f, t)] = x
+    for (r, f, y), x in capri["p_CropNutNeedAddFact"].items():
+        if y == "BAS":
+            st.var("v_cropNutNeedAddFact").L[(r, f)] = x
+    for (r, s, d, o, y), x in capri["p_priNutAvailFact"].items():
+        if y == "BAS" and s == "postMode":
+            st.var("v_nutAvailFactExcr" if d.upper() == "EXCR" else "v_nutAvailFactCres").L[(r, o)] = x
+    for (r, s, g, y), x in capri["p_priManNShare"].items():
+        if y == "BAS" and s == "postMode":
+            st.var("v_manureShare").L[(r, g, "T")] = x
+    for r, c, w, x in zip(res.d1, res.d2, res.d3, res.value):
+        if c == "NETF" and w in st.FNUT and r in st.RUNR:
+            st.var("v_netPutQuant").L[(r, w)] = -float(x)
+
+
+def compare(st: FM.FertDistState, capri: dict) -> pd.DataFrame:
+    rows = []
+    fd = st.var("v_fertDist")
+    for (r, s, d, f, g, y), c in capri["p_priFertDist"].items():
+        if y == "BAS" and s == "postMode" and r in st.RUNR:
+            rows.append(("v_fertDist", f"{r}|{g}|{f}|{d}", fd.l((r, g, f, d)), c))
+    for (r, f, t, y), c in capri["p_CropNutNeedMultFact"].items():
+        if y == "BAS" and t == "T" and r in st.RUNR:
+            rows.append(("v_cropNutNeedMultFact", f"{r}|{f}", st.var("v_cropNutNeedMultFact").l((r, f, "T")), c))
+    for (r, f, y), c in capri["p_CropNutNeedAddFact"].items():
+        if y == "BAS" and r in st.RUNR:
+            rows.append(("v_cropNutNeedAddFact", f"{r}|{f}", st.var("v_cropNutNeedAddFact").l((r, f)), c))
+    for (r, s, d, o, y), c in capri["p_priNutAvailFact"].items():
+        if y == "BAS" and s == "postMode" and r in st.RUNR:
+            name = "v_nutAvailFactExcr" if d.upper() == "EXCR" else "v_nutAvailFactCres"
+            rows.append((name, f"{r}|{o}", st.var(name).l((r, o)), c))
+    for (r, s, g, y), c in capri["p_priManNShare"].items():
+        if y == "BAS" and s == "postMode" and r in st.RUNR:
+            rows.append(("v_manureShare", f"{r}|{g}", st.var("v_manureShare").l((r, g, "T")), c))
+    d = pd.DataFrame(rows, columns=["variable", "key", "port", "capri"])
+    d["rel"] = (d.port - d.capri).abs() / d.capri.abs().clip(lower=1e-9)
+    d["result"] = ["within 1%" if (rel <= 0.01 or abs(p - c) < 1e-6) else "outside 1%"
+                   for rel, p, c in zip(d.rel, d.port, d.capri)]
+    return d
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--countries", default="DK")
+    ap.add_argument("--start", default="priors", choices=("priors", "capri"))
+    ap.add_argument("--cs", default="hard", choices=("hard", "net"))
+    ap.add_argument("--normalized", type=float, default=0.0, help="p_useNormalizedFertDistInFOC (CAPRI's code: 0)")
+    ap.add_argument("--out", type=Path)
+    a = ap.parse_args()
+    year_sets = ly.YearSets.from_codes()
+    frames = []
+    for cc in [c for c in a.countries.split(",") if c]:
+        st, capri = fert_state(cc, year_sets, a.start)
+        st.p_useNormalizedFertDistInFOC = a.normalized
+        if a.normalized and a.start == "capri":       # the normalised flows' start at CAPRI's flows
+            for (r, g, f, d), x in list(st.var("v_fertDist").L.items()):
+                mode = st.p_priFertDist.get((r, "priMode", d, f, g, "Y"), 0.0)
+                if mode and r in st.RUNR:
+                    st.var("v_normalizedFertDist").L[(r, g, f, d)] = x / mode
+        m, obj = FM.m_fertDist(st, cs_hard=(a.cs == "hard"))
+        print(f"{cc}: {len(m.X)} variables, {len(m.G)} rows, constant rows violated: "
+              f"{[r for r in m.const_rows if abs(r[2]) > 1e-6][:5]}")
+        out = FM.solve_m_fertDist(m, obj)
+        print(f"{cc}: {out['status']}, objective {out['objective']:.6f}, largest violation {out['max_violation']:.2e}")
+        d = compare(st, capri)
+        d.insert(0, "ms", cc)
+        frames.append(d)
+    d = pd.concat(frames, ignore_index=True)
+    if a.out:
+        d.to_csv(a.out, index=False)
+    print(d.groupby(["ms", "variable", "result"]).size().unstack(fill_value=0).to_string())
+    bad = d[d.result != "within 1%"].sort_values("rel", ascending=False)
+    if len(bad):
+        print("\nlargest gaps:\n" + bad.head(25).to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()

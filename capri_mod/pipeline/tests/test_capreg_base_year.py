@@ -213,3 +213,24 @@ def test_the_start_values_from_the_priors_and_the_soil_balance_terms():
     assert v["v_nutSurTot"][("R", "NITF")] == pytest.approx(tot)
     assert v["v_nutSurSoi"][("R", "NITF")] == pytest.approx(tot - 10.0 - 20.0 * 0.1)
     assert v["v_nutSurSoiKt"][("R", "NITF")] == pytest.approx((tot - 12.0) * 100 * 0.001)
+
+
+def test_denmarks_fertiliser_estimation_recovers_capregs_factors():
+    """m_fertDist for Denmark (one regional unit), solved from CAPRI's start without restart files: the need factors,
+    the availability factors of manure and residues within 1% of CAPREG's posteriors at "BAS"
+    (tools/check/check_capreg_fert_dist_2017.py; the flows of the groups no term anchors stay apart, see the plan)."""
+    sys.path[:0] = [str(ROOT / "tools" / "lib"), str(ROOT / "tools" / "check")]
+    import check_capreg_fert_dist_2017 as C
+    from capri_mod.fert.equations import fert_mod as FM
+    from capri_mod.projection.equations import load_base_data_and_trends as ly
+    try:
+        st, capri = C.fert_state("DK", ly.YearSets.from_codes(), "priors")
+    except Exception as e:                      # the raw set unreachable
+        pytest.skip(f"CAPRI's files not reachable: {e}")
+    m, obj = FM.m_fertDist(st)
+    out = FM.solve_m_fertDist(m, obj)
+    assert out["status"] in ("Solve_Succeeded", "Solved_To_Acceptable_Level") and out["max_violation"] < 1e-6
+    d = C.compare(st, capri)
+    factors = d[d.variable.isin(["v_cropNutNeedMultFact", "v_cropNutNeedAddFact", "v_nutAvailFactExcr",
+                                 "v_nutAvailFactCres"])]
+    assert len(factors) == 12 and (factors.result == "within 1%").all(), factors.to_string()

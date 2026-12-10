@@ -8954,6 +8954,16 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/VEGPERM.csv": {
+   "description": "CAPRI VEGPERM: vegetables and permanent crops (sets.gms; fert/fertpar.gms p_minShareMinFert), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 12,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/XX.csv": {
    "description": "CAPRI XX, the market model's products (arm/arm_sets.gms)",
    "kind": "structure",

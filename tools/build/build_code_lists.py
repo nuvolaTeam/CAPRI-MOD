@@ -403,7 +403,7 @@ def main():
     # NUTNED_ ... fertDistCres_; capri_mod/fert/equations/ferttrm_cor_tj.py): the crop groups, the crops whose residues
     # go to the arable pool, the nutrients P and K, and the manure output of each nutrient
     # with the land types without a slack and the positions of the flows (the estimation's start values, l. 1166-1300)
-    for s in ("NGRP", "noPermCact", "potPho", "landTypesNoSlak", "DISTPOS"):
+    for s in ("NGRP", "noPermCact", "potPho", "landTypesNoSlak", "DISTPOS", "VEGPERM"):
         write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.raw, s).items()))
     write(OUT / "capri" / "FOUT_T_N.csv", ("fout", "fnut"), pairs("FOUT_T_N"))
     # MITERRA's types of CAPRI's animal activities and their manure systems, for its shares and CH4 losses

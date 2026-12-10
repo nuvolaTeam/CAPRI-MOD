@@ -49,3 +49,44 @@ def p_nitrFact_BioFix(crop: str, BioFix_RALL: float, nfixRate_gras_MS: float = N
         s = float(FLEG_LEVL or 0.0)
         return g * (1.0 - s) + float(BioFix_FLEG or 0.0) * s
     return float(BioFix_RALL or 0.0)
+
+
+def p_minShareMinFert(MS, MCACT, A, FNUT, VEGPERM, GRSACT) -> dict:
+    r"""The minimum share of a crop's need that mineral fertiliser must cover, {(member state, crop, technology,
+    nutrient): share}.
+
+    CAPRI's GAMS (fert/fertpar.gms l. 355-363, without the ecological technology "ECO", not in CAPRI's A here):
+
+       p_minShareMinFert(MS,MCACT,A,FNUT)       = 0.4;
+       p_minShareMinFert(MS,MCACT,A,"PHOF")     = 0.2;
+       p_minShareMinFert(MS,MCACT,VEGPERM,FNUT) = 0.5;
+    *
+       p_minShareMinFert(MS,GRSACT,A,FNUT)      = 0.05;
+       p_minShareMinFert(MS,"OFAR",A,FNUT)      = 0.05;
+       p_minShareMinFert(MS,"MAIF",A,FNUT)      = 0.20;
+       p_minShareMinFert(MS,"MAIZ",A,FNUT)      = 0.30;
+       p_minShareMinFert(MS,"PULS",A,"NITF")    = 0.0;
+
+    The third statement puts VEGPERM's crops in the technology's position (the symbol's third index is not checked
+    against A), as written: those records match no technology, so the vegetables and permanent crops keep 0.4 (0.2 for
+    P). A share of 0 is no record."""
+    out = {}
+    for ms in MS:
+        for c in MCACT:
+            for a in A:
+                for f in FNUT:
+                    out[(ms, c, a, f)] = 0.2 if f == "PHOF" else 0.4
+            for v in VEGPERM:
+                for f in FNUT:
+                    out[(ms, c, v, f)] = 0.5
+        for c in GRSACT:
+            for a in A:
+                for f in FNUT:
+                    out[(ms, c, a, f)] = 0.05
+        for c, share in (("OFAR", 0.05), ("MAIF", 0.20), ("MAIZ", 0.30)):
+            for a in A:
+                for f in FNUT:
+                    out[(ms, c, a, f)] = share
+        for a in A:
+            out.pop((ms, "PULS", a, "NITF"), None)
+    return out

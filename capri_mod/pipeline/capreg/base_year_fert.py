@@ -85,3 +85,23 @@ def DATA_FNUT_retention(DATA: dict, units, MS: str, MCACT, FNUT, PACT_TO_Y: dict
                     continue
                 DATA[key] = FN.DATA_FNUT_yield(o_hp, p["stra"], [p["need_main"]], p["need_stra"], p["maxf"],
                                                bool(p["double_maxf"]))
+
+
+def p_emiLoss_GasRunTot_animals(DATA: dict, units, MAACT) -> dict:
+    r"""The animals' N losses at the tail (gaseous and runoff) as a share of their N excretion at the base year,
+    {(unit, animal, "N", "GASRUNTOT"): share}, from CAPREG's base year: (GASANI + RUNANI) / MANN of res_17's DATA.
+
+    CAPREG recomputes p_emiLoss after the feed distribution (capreg.gms l. 2076: envind/ammo.gms with the base year's
+    excretion), so the time series file's p_emiLoss (its task's) is not the estimation's: Denmark's sows 0.3467 there,
+    0.3514 at the base year. envind/ammo.gms at the base year is not ported yet; its result is read back from the items
+    CAPREG reports with the same p_emiLoss (reports/calc_nbalance.gms: GASANI = MANN x GasTot, RUNANI = MANN x
+    RunTot per head). Checked on Denmark: the manure N at the farm, 292.932 kt, then equals the sum of CAPRI's
+    estimated manure flows to the crop groups (the time series file's shares give 293.618). A unit or animal without
+    MANN keeps the time series file's share."""
+    out = {}
+    for r in units:
+        for a in MAACT:
+            mann = DATA.get((r, a, "MANN"), 0.0)
+            if mann:
+                out[(r, a, "N", "GASRUNTOT")] = (DATA.get((r, a, "GASANI"), 0.0) + DATA.get((r, a, "RUNANI"), 0.0)) / mann
+    return out

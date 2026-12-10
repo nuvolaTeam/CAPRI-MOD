@@ -13,7 +13,7 @@ For each member state, on CAPREG's base-year data:
 - p_nitrFact, p_nitrBalance and p_emiLoss: the time series task's file of the country (Capreg_tseries/<CC>_17);
 - the priors at "BAS": CAPRI's stored priMode and accuracy (R1's port reproduces them,
   tools/check/check_capreg_fert_priors_2017.py), copied to "y" by supply/set_fert_priors.gms
-  (capri_mod/fert/equations/set_fert_priors.p_priFertDist_y).
+  (capri_mod/supply/equations/set_fert_priors.p_priFertDist_y).
 RUNR is the member state, its NUTS 1 regions and its regional units (l. 195-198). Within 1e-9 relative is a match;
 within 1% (the project lead's tolerance) is reported apart.
 
@@ -33,7 +33,7 @@ from raw_set import country_sources, symbol  # noqa: E402
 from capri_mod.data.definitions import capri_pairs, capri_set  # noqa: E402
 from capri_mod.fert.equations import ferttrm_cor_tj as T  # noqa: E402
 from capri_mod.pipeline.capreg import base_year_fert as BF  # noqa: E402
-from capri_mod.fert.equations.set_fert_priors import p_priFertDist_y  # noqa: E402
+from capri_mod.supply.equations.set_fert_priors import p_priFertDist_y  # noqa: E402
 from capri_mod.projection.equations import load_base_data_and_trends as ly  # noqa: E402
 
 TOL = 1e-9
