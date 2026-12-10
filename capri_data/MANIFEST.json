@@ -7735,6 +7735,16 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/FRMBAL.csv": {
+   "description": "CAPRI FRMBAL: the farm balance's positions GROF, SEDF, LOSF, INTF, NETF (sets.gms; capreg/aggreg_data.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 5,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/FatAcids.csv": {
    "description": "CAPRI FatAcids: the fatty acids of fat (def_cbalance.gms l. 60-66), as CAPRI's run built it, in CAPRI's set order",
    "kind": "structure",
@@ -7869,6 +7879,16 @@
    "description": "CAPRI IOP: the inputs and outputs of the production activities (sets.gms, capmod/load_base_data_and_trends.gms), in CAPRI's set order",
    "kind": "structure",
    "rows": 104,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/IOT.csv": {
+   "description": "CAPRI IOT: the input and output rows with technology factors (sets.gms; supply/aggreg.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 50,
    "columns": 2,
    "origin": {
     "nature": "capri",
@@ -8070,6 +8090,16 @@
    "description": "CAPRI MRKBAL: the market balance positions deleted from the member states at Y (but FEDM) (sets.gms, capmod/create_sim_ini_gdx.gms l. 311-369), in CAPRI's set order",
    "kind": "structure",
    "rows": 9,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/MRUMI.csv": {
+   "description": "CAPRI MRUMI: the ruminant activities of the model (sets.gms l. 3100-3101; fert/calc_nexport.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 14,
    "columns": 2,
    "origin": {
     "nature": "capri",
@@ -8865,6 +8895,26 @@
    "description": "CAPRI SplitActs: the variant activities of DACT (DCOL, DCOH, BULL, BULH, HEIL, HEIH, GRAE, GRAI) (sets.gms, capmod/load_base_data_and_trends.gms), in CAPRI's set order",
    "kind": "structure",
    "rows": 8,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/TACT.csv": {
+   "description": "CAPRI TACT: the activities with several technologies (sets.gms; capreg/aggreg_data.gms through supply/aggreg.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 33,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/T_TACT.csv": {
+   "description": "CAPRI T_TACT: the technologies of the activities with several technologies, T1 and T2 (sets.gms; supply/aggreg.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 2,
    "columns": 2,
    "origin": {
     "nature": "capri",

@@ -394,6 +394,11 @@ def main():
     for s in ("CLIMALL", "CLIM", "CLIMCELS", "CLIMCOOL", "CLIMTEMP", "CLIMWARM", "EUGR", "ManSys", "CATACT"):
         write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.raw, s).items()))
     write(OUT / "capri" / "EUGR_TO_MS.csv", ("eugr", "region"), pairs("EUGR_TO_MS"))
+    # CAPREG's aggregation after its feed and fertiliser steps (capreg/aggreg_data.gms, supply/aggreg.gms; capri_mod/
+    # pipeline/capreg/equations/aggreg_data.py): the activities with several technologies, those technologies and
+    # their rows, the farm balance's positions; the ruminants of fert/calc_nexport.gms
+    for s in ("TACT", "T_TACT", "IOT", "FRMBAL", "MRUMI"):
+        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.raw, s).items()))
     # MITERRA's types of CAPRI's animal activities and their manure systems, for its shares and CH4 losses
     # (envind/ammo.gms with %storgrazInv% off; capri_mod/environmental/equations/ammo_ch4.py)
     for s in ("MDACT", "MACT", "ManuType", "POULTRY", "ani_Liq", "atGrazingExtra"):

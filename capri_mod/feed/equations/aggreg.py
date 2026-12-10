@@ -11,9 +11,12 @@ feed)}, and the sets MPACT, MAACT, A, S_TACT, FEED, REQSR_M, REQ_FEED, MAACT_TO_
 its lower units kids (CAPRI's %3: the members of p in %2). CAPRI's aggregates of one call are disjoint, so a call per
 aggregate is CAPRI's call over the set.
 
-Not ported (not read by the feed calibration): the set-aside obligations (l. 36-45), the premiums (l. 52-55), the
-technology factors of the activities with several technologies and the sugar beet's (l. 62-78), the fertiliser
-distribution and the manure (l. 90-96), the flag 1 branch (simulation mode, l. 160-185) and CAPREG's part (l. 186-238).
+The baseline's feed calibration runs BLOCKS. CAPREG's base-year aggregation (capreg/aggreg_data.gms; capri_mod/
+pipeline/capreg) runs CAPREG_BLOCKS: BLOCKS with, in CAPRI's order, the set-aside obligations (l. 36-45), the premiums
+(l. 52-55) and the technology factors of the activities with several technologies (l. 62-65), which the feed
+calibration does not read. Not ported: the sugar beet's (l. 67-78, not in CAPREG), the fertiliser distribution and the
+manure (l. 90-96) and CAPREG's part (l. 186-238), which come with the fertiliser distribution, and the flag 1 branch
+(simulation mode, l. 160-185).
 
 One function per CAPRI statement block. Departures from CAPRI: none in the functions.
 """
@@ -71,6 +74,40 @@ def v_feedQuantReg_aggregate(st, p, kids) -> None:
     st.v_lossQuant_L[(p, "STRA")] = sum(st.v_lossQuant_L.get((k, "STRA"), 0.0) for k in kids)
 
 
+def DATA_SETR_aggregate(st, p, kids) -> None:
+    r"""The aggregate's set-aside obligations of the crops, the lower units' weighted by their levels grossed up by the
+    obligation, then netted again.
+
+    CAPRI's GAMS (supply/aggreg.gms l. 38-43):
+
+          DATA(%1,MCACT,"SETR","Y") $ DATA(%1,MCACT,"LEVL","Y")
+           = SUM( %3 $ DATA(%2,MCACT,"SETR","Y"), DATA(%2,MCACT,"LEVL","Y")*DATA(%2,MCACT,"SETR","Y")/(1.-0.01*DATA(%2,MCACT,"SETR","Y")))
+                 /DATA(%1,MCACT,"LEVL","Y");
+        *
+          DATA(%1,MCACT,"SETR","Y") $ (DATA(%1,MCACT,"SETR","Y") gt eps)
+             = DATA(%1,MCACT,"SETR","Y")/(1.+0.01*DATA(%1,MCACT,"SETR","Y"));
+
+    st.MCACT the crop activities. Departures from CAPRI: none."""
+    for a in st.MCACT:
+        lev = st.DATA.get((p, a, "LEVL"), 0.0)
+        if not lev:
+            continue
+        value = sum(st.DATA.get((k, a, "LEVL"), 0.0) * st.DATA[(k, a, "SETR")] / (1.0 - 0.01 * st.DATA[(k, a, "SETR")])
+                    for k in kids if st.DATA.get((k, a, "SETR"), 0.0)) / lev
+        st.DATA[(p, a, "SETR")] = value / (1.0 + 0.01 * value) if value > EPS else value
+
+
+def DATA_OSET_aggregate(st, p, kids) -> None:
+    r"""The aggregate's floor of the obligatory set-aside, the sum of the lower units'.
+
+    CAPRI's GAMS (supply/aggreg.gms l. 45):
+
+          DATA(%1,"OSET","Floor","Y") = SUM(%3, DATA(%2,"OSET","Floor","Y"));
+
+    Departures from CAPRI: none."""
+    st.DATA[(p, "OSET", "Floor")] = sum(st.DATA.get((k, "OSET", "Floor"), 0.0) for k in kids)
+
+
 def DATA_io_aggregate(st, p, kids) -> None:
     r"""The aggregate's input and output coefficients, the lower units' weighted by their levels.
 
@@ -85,6 +122,22 @@ def DATA_io_aggregate(st, p, kids) -> None:
         if a in st.MPACT and lev > EPS:
             st.DATA[(p, a, io)] = sum(st.DATA.get((k, a, io), 0.0) * st.DATA.get((k, a, "LEVL"), 0.0) for k in kids
                                       if st.DATA.get((k, a, "LEVL"), 0.0)) / lev
+
+
+def DATA_PRME_aggregate(st, p, kids) -> None:
+    r"""The aggregate's premiums per unit of activity, the lower units' weighted by their levels.
+
+    CAPRI's GAMS (supply/aggreg.gms l. 52-55):
+
+          DATA(%1,MPACT,"PRME","Y") $ (DATA(%1,MPACT,"LEVL","Y") gt eps)
+            =  SUM( %3 $ DATA(%2,MPACT,"LEVL","Y"), DATA(%2,MPACT,"PRME","Y")*DATA(%2,MPACT,"LEVL","Y"))/DATA(%1,MPACT,"LEVL","Y");
+
+    Departures from CAPRI: none."""
+    for a in st.MPACT:
+        lev = st.DATA.get((p, a, "LEVL"), 0.0)
+        if lev > EPS:
+            st.DATA[(p, a, "PRME")] = sum(st.DATA.get((k, a, "PRME"), 0.0) * st.DATA.get((k, a, "LEVL"), 0.0) for k in kids
+                                          if st.DATA.get((k, a, "LEVL"), 0.0)) / lev
 
 
 def p_technFact_LEVL_aggregate(st, p, kids) -> None:
@@ -104,6 +157,30 @@ def p_technFact_LEVL_aggregate(st, p, kids) -> None:
                 st.p_technFact[(p, a, "LEVL", t)] = v
             else:
                 st.p_technFact.pop((p, a, "LEVL", t), None)
+
+
+def p_technFact_TACT_aggregate(st, p, kids) -> None:
+    r"""The aggregate's technology factors of the activities with several technologies (TACT, technologies T_TACT): the
+    lower units' (1 + factor) x coefficient weighted by the technology's level, over the aggregate's, less one.
+
+    CAPRI's GAMS (supply/aggreg.gms l. 62-65):
+
+          p_technFact(%1,TACT,IOT,T_TACT) $ (PACT_TO_IO(TACT,IOT) and (v_actLevl.L(%1,TACT,T_TACT)*DATA(%1,TACT,IOT,"Y") GT EPS))
+            =  SUM(%3 $ v_actLevl.L(%2,TACT,T_TACT), v_actLevl.L(%2,TACT,T_TACT)*(p_technFact(%2,TACT,IOT,T_TACT)+1.)*DATA(%2,TACT,IOT,"Y"))
+                  /( v_actLevl.L(%1,TACT,T_TACT)*DATA(%1,TACT,IOT,"Y")) - 1.;
+
+    The factors are on st.capreg_p_technFact, the technology factors of every row (st.p_technFact holds the levels'
+    shares only); st.TACT, st.T_TACT, st.IOT CAPRI's sets. Departures from CAPRI: none."""
+    technology = st.capreg_p_technFact
+    for a, io in st.PACT_TO_IO:
+        if a not in st.TACT or io not in st.IOT:
+            continue
+        for t in st.T_TACT:
+            denominator = st.v_actLevl_L.get((p, a, t), 0.0) * st.DATA.get((p, a, io), 0.0)
+            if denominator > EPS:
+                technology[(p, a, io, t)] = sum(
+                    st.v_actLevl_L.get((k, a, t), 0.0) * (technology.get((k, a, io, t), 0.0) + 1.0)
+                    * st.DATA.get((k, a, io), 0.0) for k in kids if st.v_actLevl_L.get((k, a, t), 0.0)) / denominator - 1.0
 
 
 def v_feedInpCoeff_aggregate(st, p, kids) -> None:
@@ -262,6 +339,12 @@ def feed_shares_aggregate(st, p, kids) -> None:
 BLOCKS = (v_actLevl_aggregate, v_feedQuantReg_aggregate, DATA_io_aggregate, p_technFact_LEVL_aggregate,
           v_feedInpCoeff_aggregate, DATA_feed_aggregate, p_animProdDays_aggregate, p_animReq_aggregate,
           DATA_DRMA_aggregate, feed_shares_aggregate)
+#: CAPREG's (capreg/aggreg_data.gms): BLOCKS with the set-aside, the premiums and the several technologies' factors, in
+#: CAPRI's order of supply/aggreg.gms
+CAPREG_BLOCKS = (v_actLevl_aggregate, v_feedQuantReg_aggregate, DATA_SETR_aggregate, DATA_OSET_aggregate,
+                 DATA_io_aggregate, DATA_PRME_aggregate, p_technFact_LEVL_aggregate, p_technFact_TACT_aggregate,
+                 v_feedInpCoeff_aggregate, DATA_feed_aggregate, p_animProdDays_aggregate, p_animReq_aggregate,
+                 DATA_DRMA_aggregate, feed_shares_aggregate)
 
 
 def aggreg(st, p, kids) -> None:
