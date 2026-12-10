@@ -166,6 +166,9 @@ def base_year_feed(inputs: BaseYearFeedInputs, log: list | None = None) -> fedtr
     state = distribution_state(inputs, DATA, technology, requirements, data_bas, p_feedQuant, exogenous_demand)
     fedtrm.p_aprDistAnimReq_ALL(state)
     fedtrm.CAPREG_flag(state)
+    # the aggregates' re-solves warm-started so IPOPT stays near the previous solution as CAPRI's CONOPT does (not a
+    # CAPRI statement: capri_mod/feed/equations/fedtrm_mod_pw.py, its docstring)
+    state.warm_resolves = True
     fedtrm_prior_pw.fedtrm_prior_pw(state)
     fedtrm_cal_pw.fedtrm_cal_pw(state, log)
     return state

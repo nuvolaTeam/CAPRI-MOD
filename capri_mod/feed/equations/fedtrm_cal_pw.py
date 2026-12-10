@@ -1118,7 +1118,7 @@ def solve_RAGG(st, RAGG, RUNAGG, RUNR, log=None) -> dict:
     """SOLVE m_hpdFeed for the aggregate's units (capri_mod/feed/equations/fedtrm_mod_pw.py), counted in
     p_nSolved."""
     m = mp.m_hpdFeed(st, RUNR, RUNAGG)
-    res = mp.solve_m_hpdFeed(m)
+    res = mp.solve_m_hpdFeed(m, warm=st.warm_resolves and st.p_nSolved.get(RAGG, 0) > 0)
     st.p_nSolved[RAGG] = st.p_nSolved.get(RAGG, 0) + 1
     res.update(variables=len(m.X), rows=len(m.G), solves=st.p_nSolved[RAGG])
     if log is not None:

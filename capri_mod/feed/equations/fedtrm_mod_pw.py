@@ -26,6 +26,13 @@ Departures from CAPRI:
   WARM_RESTARTS times, within the same CAPRI SOLVE: CONOPT would have gone on by itself, and without it the
   calibration relaxed the bounds of an aggregate CAPRI solved at once (CAPREG's Greek NUTS 1 region EL400000 at the
   base year, 10 December 2026: 5e-7 short after its second solve, then relaxed, its sheep fed straw CAPRI's are not).
+  An aggregate's re-solves (after its bounds are relaxed or its tiny coefficients fixed at 0) start from its previous
+  solution, as CAPRI's do; CONOPT, an active-set method, stays near that point, while IPOPT's interior-point path
+  starts again from a pushed-in point and a large barrier and can end at another of the distribution's local optima.
+  Where FedtrmState.warm_resolves is on (CAPREG's base-year feed, capri_mod/pipeline/capreg/base_year_feed.py), the
+  re-solves use WARM_RESOLVE_OPTIONS so IPOPT stays near it: at the base year the gaps to CAPREG's feed fall from 10
+  to 3 of 45,400 coefficients (10 December 2026); a second start keeping the better objective raised them to 138,
+  CAPRI's solutions being the optima its single start reaches. Off in the baseline (CAPRI's 2030 parity as it is).
 - CST_ (l. 104-108), the feed cost, is left out with its variable v_feedCost: it enters no other row nor the objective,
   its only effect would be the bounds of v_feedCost (0.001 to 1000 times its expected value, fedtrm_cal_pw.gms
   l. 378-381) on the ration's cost, and its unit values and expected costs (UVAG, TOOU, PRME, FEED of baseline/
@@ -51,6 +58,9 @@ FEAS_TOL = 1e-7
 WARM_RESTART_STATUSES = ("Solved_To_Acceptable_Level", "Restoration_Failed", "Maximum_Iterations_Exceeded")
 #: at most this many continuations within one SOLVE
 WARM_RESTARTS = 2
+#: IPOPT's options for an aggregate's re-solve from its previous solution where FedtrmState.warm_resolves is on (the
+#: module docstring): a small barrier and no push of the start into the interior, so the re-solve stays near it
+WARM_RESOLVE_OPTIONS = {"ipopt.mu_init": 1e-6, "ipopt.bound_push": 1e-9, "ipopt.bound_frac": 1e-9}
 
 
 @dataclass
@@ -555,15 +565,16 @@ def m_hpdFeed(st, RUNR, RUNAGG) -> HpdFeedModel:
     return m
 
 
-def solve_m_hpdFeed(m: HpdFeedModel) -> dict:
+def solve_m_hpdFeed(m: HpdFeedModel, warm: bool = False) -> dict:
     """SOLVE m_hpdFeed MAXIMISING v_hpdFeed USING NLP, with IPOPT: the solution's levels written to the GamsVar
     variables; returns {"feasible", "status", "objective", "iterations", "max_violation"} (the module docstring for
-    the feasibility)."""
+    the feasibility). warm: a re-solve from the previous solution, with WARM_RESOLVE_OPTIONS."""
     ca = m.ca
     x = ca.vertcat(*m.X)
     g = ca.vertcat(*m.G) if m.G else ca.SX(0, 1)
     f = -m.num / m.den if m.den else -m.num
-    solver = ca.nlpsol("m_hpdFeed", "ipopt", {"x": x, "f": f, "g": g}, IPOPT_OPTIONS)
+    options = {**IPOPT_OPTIONS, **WARM_RESOLVE_OPTIONS} if warm else IPOPT_OPTIONS
+    solver = ca.nlpsol("m_hpdFeed", "ipopt", {"x": x, "f": f, "g": g}, options)
     violation_of = _violation_function(m, ca, x, g)
     res = solver(x0=m.x0, lbx=m.lbx, ubx=m.ubx, lbg=0.0, ubg=0.0)
     stats = solver.stats()
