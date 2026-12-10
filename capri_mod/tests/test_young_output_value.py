@@ -20,7 +20,7 @@ def test_the_young_animals_sold_are_recorded_per_head():
     y0 = {"DK000000": {"young": {"value_eur_head": 640.0, "produce": {"CALV": 0.77}, "use": {"BULF": 3.1}}}}
     d = {}
     apply_capri_prices(d, trajectories_dir(ROOT / "capri_data", 2030), yt, {}, young_table_base=y0)
-    ratio, eu = load_price_tables(trajectories_dir(ROOT / "capri_data", 2030))[:2]
+    ratio = load_price_tables(trajectories_dir(ROOT / "capri_data", 2030))[0]
     f = (ratio[(_ms("DK000000"), "YBUL")] + ratio[(_ms("DK000000"), "YHEI")]) / 2.0
     yo = d["young_output_value"]
     assert yo["livestock_output_value_coef"][("DK000000", "CALV")] == pytest.approx(0.75 * 640.0 * f, rel=1e-14)

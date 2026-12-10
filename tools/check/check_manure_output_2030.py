@@ -44,8 +44,28 @@ def _nexport():
     return m
 
 
+def set_table(name: str) -> pd.DataFrame:
+    """sim_ini_21730's set `name` as the extract capri_sources/reference/sets/simini_21730/<name>.csv held it (d0, ...,
+    text): the extract where it is at hand, else rebuilt from the raw set (raw_set.reference_listing)."""
+    path = SETS / f"{name}.csv"
+    if path.exists():
+        return pd.read_csv(path, dtype=str, keep_default_na=False)
+    from raw_set import reference_listing
+    return pd.read_csv(reference_listing(name), dtype=str, keep_default_na=False)
+
+
+def simini_source(name: str):
+    """sim_ini_21730's symbol `name` as the extract capri_sources/reference/simini/simini_21730/<name>.csv.gz held it:
+    the extract's path where it is at hand, else the listing rebuilt from the raw set (an open text stream)."""
+    path = SIMINI / f"{name}.csv.gz"
+    if path.exists():
+        return path
+    from raw_set import reference_listing
+    return reference_listing(name)
+
+
 def _set(name: str) -> list[str]:
-    return pd.read_csv(SETS / f"{name}.csv", dtype=str, keep_default_na=False).iloc[:, 0].tolist()
+    return set_table(name).iloc[:, 0].tolist()
 
 
 def params(path: Path = PARAMS) -> dict:
@@ -63,7 +83,7 @@ def state_2030() -> rm.ManState:
     """CAPRI's inputs of the reference run's 'man' call at "Y" (sim_ini_21730), CRPR_EXPT recomputed at the year."""
     cols = set(ANIMALS) | set(OTHER_COLS)
     data = {}
-    for ch in pd.read_csv(SIMINI / "DATA.csv.gz", chunksize=400_000, float_precision="round_trip",
+    for ch in pd.read_csv(simini_source("DATA"), chunksize=400_000, float_precision="round_trip",
                           dtype={"d0": str, "d1": str, "d2": str, "d3": str}):
         ch = ch[(ch.d3 == "Y") & ch.d1.isin(cols)]
         data.update({(r, c, i): float(v) for r, c, i, v in zip(ch.d0, ch.d1, ch.d2, ch.value)})
@@ -71,14 +91,14 @@ def state_2030() -> rm.ManState:
     for (r, c, i) in [k for k in data if k[1] in ANIMALS and k[2] == "LEVL"]:
         items = {it: data.get((r, c, it), 0.0) for it in bne.ITEMS}
         data[(r, c, "CRPR_EXPT")] = bne.calc_nexport_CRPR_EXPT(c, items) if data[(r, c, "LEVL")] else 0.0
-    tf = pd.read_csv(SIMINI / "p_technFact.csv.gz", dtype=str, keep_default_na=False)
+    tf = pd.read_csv(simini_source("p_technFact"), dtype=str, keep_default_na=False)
     tf = tf[tf.d1.isin(ANIMALS) & tf.d2.isin(["LEVL", "YPIG"])]
     p_technFact = {(r, c, i, a): float(v) for r, c, i, a, v in zip(tf.d0, tf.d1, tf.d2, tf.d3, tf.value)}
-    cf = pd.read_csv(SIMINI / "p_animExcrProtCorrFact.csv.gz", dtype=str, keep_default_na=False)
+    cf = pd.read_csv(simini_source("p_animExcrProtCorrFact"), dtype=str, keep_default_na=False)
     cf = cf[cf.d3 == "Y"]
     corr = {(r, c, a): float(v) for r, c, a, v in zip(cf.d0, cf.d1, cf.d2, cf.value)}
     MS = frozenset(_set("MS"))
-    rr = pd.read_csv(SETS / "R_RAGG.csv", dtype=str, keep_default_na=False)
+    rr = set_table("R_RAGG")
     r_ms = {a: b for a, b in zip(rr.d0, rr.d1) if b in MS}
     P = params()
     return rm.ManState(DATA=data, RS=tuple(_set("RS")), MS=MS, R_RAGG_MS=r_ms, GRSACT=tuple(_set("GRSACT")),

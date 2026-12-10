@@ -15,7 +15,7 @@ with n members and n - 1 splits forming a tree over them (CALV: male CAMF-CAMR, 
 system T' (I_m) = (I_a, D_k) is square (member_values), and sum_m I_m x_m = I_a X + sum_k z_k D_k: the members' totals
 add up to what the model holds of the animal and its split columns.
 
-Items, per head in place (the model's heads: stalls):
+Items, per unit of the member's level (CAPRI's LEVL since 9 December 2026; per head in place, a stall, before):
   LEVL, share     x_m (1000 heads) and s_m
   COMI, BEEF      t: the animal's product per head (livestock_output_by_product), D_k = drel_k x it (dcomi_rel,
                   dbeef_rel)
@@ -33,7 +33,7 @@ Items, per head in place (the model's heads: stalls):
   YANI, RESTI     EUR at the solution, CAPRI's inputs but the feed: the young animals bought (the animal's input cost
                   table's YOUNG with the solve's change on it, ev.nr_items) and the rest, with the split records' YANI
                   and RESTI, RESTI with the member's mitiI; YANI_m + RESTI_m = TOIN_m - FEED_m
-  mitiI, mitiO    EUR per head in place: the animal options' accounting cost and revenue on the member (CAPRI's
+  mitiI, mitiO    EUR per level: the animal options' accounting cost and revenue on the member (CAPRI's
                   DATA(RU, MAACT, "mitiI"), "mitiO", reports/sol_simy.gms l. 1459-1465, in its RESTI and TOOU,
                   rep_sets.gms CROWS): the ammonia options and anaerobic digestion of its sub-activity, the herd
                   options of its own shares (supply.supplements_per_member, lownfeed_per_member, genetics_per_member), the herd options
@@ -41,17 +41,18 @@ Items, per head in place (the model's heads: stalls):
                   and MGVA_m, so sum_m MGVA_m x_m = MGVA_a X + sum_k z_k M_k - sum_m (mitiI - mitiO)_m x_m (the
                   region's income books the options apart, DATA_AGGT_MGVA)
   LEVL_CAPRI, HEADS_PER_LEVL   CAPRI's level of the member (1000 head of its activity: for the fattening activities
-                  the animals fattened over the year) and the model's heads in place per unit of it, by the conversion
+                  the animals fattened over the year) and the model's level per unit of it (1 at the base since the switch to
+                  CAPRI's activity levels of 9 December 2026; stall places per level before), by the conversion
                   of the members' QUADRA_ (supply/livestock.py _member_pmp_block): HEADS_PER_LEVL = s_m X0 / L_m, L_m
                   CAPRI's 2030 level (pmp_capri_2030_cattle_members.csv), X0 the animal's 2030 base herd, so LEVL_CAPRI
                   = x_m / HEADS_PER_LEVL is CAPRI's own level at the base; an item per CAPRI animal is the item per
-                  head x HEADS_PER_LEVL. Only where the regional model holds CAPRI's 2030 terms of the members (the
+                  level x HEADS_PER_LEVL. Only where the regional model holds CAPRI's 2030 terms of the members (the
                   2030 market year with CAPRI's 2030 PMP terms of the animals)
 
 Departures from CAPRI: CAPRI holds each activity's own coefficients; the members' values here are the model animal's per
 head values with the split tables' relative differences (DEP-9's split form), CAPRI's own where the model animal's are
-(at the base year). Per head is per head in place, not per CAPRI animal produced (LEVL x 365 / DAYS for the fattening
-activities)."""
+(at the base year). Per head is per unit of the model's level: CAPRI's per animal of the activity since the switch (per head in place,
+not per CAPRI animal produced, before: LEVL x 365 / DAYS for the fattening activities)."""
 from __future__ import annotations
 
 import numpy as np
@@ -243,7 +244,7 @@ def members_report(region, res, m) -> dict:
     return out
 
 
-#: the member report's items per head in place as CAPRI's per animal items (E4d): (CAPRI's item, the report's item,
+#: the member report's items per level as CAPRI's per animal items (E4d): (CAPRI's item, the report's item,
 #: the factor from its unit to CAPRI's: t to kg 1000)
 CAPRI_PER_HEAD = (("COMI", "COMI", 1000.0), ("BEEF", "BEEF", 1000.0), ("MANN", "MANN", 1.0), ("MANP", "MANP", 1.0),
                   ("MANK", "MANK", 1.0), ("TOOU", "TOOU", 1.0), ("TOIN", "TOIN", 1.0), ("FEEDS", "FEED", 1.0),
@@ -267,7 +268,7 @@ def capri_activity_items(member_report, activity_emissions) -> dict:
                                application and grazing), CAPRI's three items together
       GNH3                     kg N per animal (NH3-N: CAPRI's NH3MAN + NH3APP + NH3GRA)
       NOXMAN, NOXAPP, NOXGRA   kg N per animal
-    from the report's values per head in place x HEADS_PER_LEVL and the emissions per activity (activity_emissions:
+    from the report's values per level x HEADS_PER_LEVL and the emissions per activity (activity_emissions:
     kt CO2-eq, kt NH3, kt N) over CAPRI's level. {} without them."""
     from capri_mod.params import param
     from capri_mod.units import M_NH3, M_NH3_N

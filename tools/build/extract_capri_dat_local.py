@@ -16,7 +16,7 @@ records are identical (checked 4 November 2026).
 (dat/policy/livestock_units.gms, p_LUUnits, also from the installation, was converted before by
 convert_sources.py: capri_dat/policy/livestock_units_p_LUUnits.parquet, the same 18 records.)
 
-    python tools/build/extract_capri_dat_local.py [capri_sources/dat_local]
+    python tools/build/extract_capri_dat_local.py [RAW_DIR]     # RAW_DIR: a local copy of the raw set's capri/ folder
 """
 from __future__ import annotations
 
@@ -27,16 +27,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
-import gams_text as G  # noqa: E402
-from paths import SOURCES  # noqa: E402
 from _sources_io import write_source_text  # noqa: E402  (capri_data/sources: Parquet)
 
 OUT = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat_local"
 
 
-def main(src: Path) -> None:
-    txt = (src / "envind" / "lulucf_emissions_original_source.gms").read_text(encoding="latin-1")
-    peat = G.parameter_records(txt, "p_PEATSH_def", 1)
+def main(raw=None) -> None:
+    from raw_set import symbol
+    # the file's data statements on the raw set (tools/build/publish_capri_data_files.py, read with tools/lib/
+    # gams_data.py); until 9 December 2026 parsed here from capri_sources/dat_local (gams_text.parameter_records)
+    t = symbol("dat/envind/lulucf_emissions_original_source", "p_PEATSH_def", raw)
+    if (t["special"].fillna("").astype(str) != "").any():
+        raise ValueError(f"p_PEATSH_def: special values {sorted(set(t['special']))}")
+    peat = [(r, repr(float(v))) for r, v in zip(t.d1, t.value)]
     p1 = OUT / "envind" / "lulucf_emissions_original_source_p_PEATSH_def.parquet"
     p1.parent.mkdir(parents=True, exist_ok=True)
     buf = io.StringIO()
@@ -48,4 +51,4 @@ def main(src: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]) if len(sys.argv) > 1 else SOURCES / "dat_local")
+    main(Path(sys.argv[1]) if len(sys.argv) > 1 else None)   # argv[1]: a local copy of the raw set's capri/ folder

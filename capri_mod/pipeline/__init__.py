@@ -5,4 +5,5 @@ imports this package. With the pipeline absent or switched off the model runs ex
 
 Subpackages:
     captrd   CAPRI's baseline trend projection (CAPTRD), ported step by step from the GAMS code
+    capreg   CAPRI's regional database at the base year (CAPREG's base-year task), ported step by step from the GAMS code
 """

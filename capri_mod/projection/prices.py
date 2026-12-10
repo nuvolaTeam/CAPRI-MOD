@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Dict, Optional
 
 import pandas as pd
-from capri_mod.data.definitions import MS_CODE, is_eu
+from capri_mod.data.definitions import MS_CODE
 from capri_mod.tableio import read_input
 
 #: crop products whose CAPRI price is applied (model price-table code -> CAPRI product)
@@ -57,13 +57,15 @@ def _ms(region: str) -> str:
 
 
 def load_price_tables(traj_dir: Path):
+    """(ratio, cap, lsk, lsk30): {(ms, product): CAPRI's real 2030 / 2017 unit value ratio} and the premium tables.
+    A member state's product without a ratio has none (until 8 December 2026 the EU member states' median stood in for
+    it, a proxy; CAPRI's prices are per member state, and a product a member state does not produce has none)."""
     pr = read_input(traj_dir / _sim_name("capri_price_ratios_{SIMY}.csv"))
     ratio = {(r.ms, r.product): float(r.real_ratio) for r in pr.itertuples()}
-    eu = pr[pr["ms"].map(is_eu)].groupby("product")["real_ratio"].median().to_dict()
     cap = read_input(traj_dir / _sim_name("capri_cap_premium_{SIMY}.csv"), index_col=0)
     lsk = read_input(traj_dir / _sim_name("capri_livestock_premium_ratio_{SIMY}.csv"), index_col=0)
     lsk30 = read_input(traj_dir / _sim_name("capri_livestock_premium_{SIMY}.csv"), index_col=0)
-    return ratio, eu, cap, lsk, lsk30
+    return ratio, cap, lsk, lsk30
 
 
 def load_young_animal_prices(traj_dir: Path) -> Dict:
@@ -82,8 +84,13 @@ def apply_capri_prices(data: Dict, traj_dir: Path, young_table: Dict, feed_cerea
     young-animal coefficients of the year (2030: CAPRI's, KNOWN_ISSUES K178); young_table_base: the base year's, whose
     young animals the base year's total output and inputs per head hold (None: the year's table, the change of the
     value alone)."""
-    ratio, eu, cap30, lsk, lsk30 = load_price_tables(traj_dir)
-    r = lambda reg, prod: ratio.get((_ms(reg), prod), eu.get(prod))
+    ratio, cap30, lsk, lsk30 = load_price_tables(traj_dir)
+    # the member state's own ratio, None without one. Where a caller then keeps the 2017 value in the model's money
+    # (factor 1), that is CAPRI's rule for a price its market does not set, the base year's times inflation
+    # (capmod/inflation_and_trend_interpolation.gms l. 69-72):
+    #     DATA(MS,"UVAG",IO,"20%SIM%") $ (NOT IOE(IO)) = DATA(MS,"UVAG",IO,"BAS") * p_inflationFactor(MS);
+    # the model's regions produce none of those products (tests/test_price_ratios.py)
+    r = lambda reg, prod: ratio.get((_ms(reg), prod))
     summary = {}
 
     # --- crop prices, regional and EU
@@ -98,13 +105,12 @@ def apply_capri_prices(data: Dict, traj_dir: Path, young_table: Dict, feed_cerea
             pr[col] = pr[col] * pd.Series(f, index=pr.index)
             n += 1
         summary["regional_crop_prices"] = n
+    # the EU-wide producer prices (producer_prices.csv) stay at 2017: CAPRI has no EU price of its supply models, its
+    # prices are the member states'; they are the regions' default for an activity without a regional price, which
+    # only fallow and set-aside are (price 0; tests/test_price_ratios.py). Until 8 December 2026 scaled by the EU
+    # member states' median ratio.
     pe = data.get("producer_prices")
     p0 = pe.copy() if isinstance(pe, pd.Series) else None
-    if isinstance(pe, pd.Series):
-        for act in pe.index:
-            prod = CROP_PRODUCT.get(act)
-            if prod and prod in eu:
-                pe[act] = pe[act] * eu[prod]
 
     # --- fodder: base value of the fodder balance (CAPRI's fodder unit value)
     fb = data.get("fodder_balance")
@@ -308,9 +314,10 @@ def apply_capri_prices(data: Dict, traj_dir: Path, young_table: Dict, feed_cerea
                     f.at[act, item] = float(f.at[act, item]) + v
 
     # --- purchased feed bulks in the rations (the projection layer at CAPRI's reference): the rations hold the bulks'
-    # 2017 prices (the member state's UVAG, feed_ration_2017.csv); the 2030 baseline takes CAPRI's 2030 UVAG of each
-    # bulk over the deflator (ration_bulk_price_index; register DEP-14)
-    data["ration_bulk_price"] = ration_bulk_price_index(ratio)
+    # 2017 prices (the member state's UVAG, feed_ration_2017.csv); the 2030 baseline takes the value CAPRI's supply
+    # models hold, its expected unit value UvagE (= PSHW), of each bulk over the deflator (ration_bulk_price_index;
+    # register DEP-14; KNOWN_ISSUES K268: until 8 December 2026 the reported UVAG, which differs for FENE in NO, TU, UK)
+    data["ration_bulk_price"] = ration_bulk_price_index(load_feed_bulk_prices(traj_dir))
     summary["ration_bulk_price"] = {k: round(v, 3) for k, v in sorted(data["ration_bulk_price"].items())
                                     if k[0] in ("DE000000", "FR000000")}
 
@@ -350,6 +357,14 @@ def apply_capri_prices(data: Dict, traj_dir: Path, young_table: Dict, feed_cerea
 FEED_BULKS = ("FCER", "FPRO", "FENE", "FMIL", "FOTH")
 
 
+def load_feed_bulk_prices(traj_dir: Path) -> Dict:
+    """{(ms, bulk): ratio_uvage} of capri_feed_bulk_prices_<SIMY>.csv (tools/build/build_feed_bulk_prices_2030.py;
+    KNOWN_ISSUES K268): CAPRI's expected unit value of the bulk at the year, the value its supply models hold, over the
+    rations' 2017 price, in 2017 money."""
+    t = read_input(traj_dir / _sim_name("capri_feed_bulk_prices_{SIMY}.csv"))
+    return {(m, p): float(r) for m, p, r in zip(t.ms, t["product"], t.ratio_uvage)}
+
+
 def ration_bulk_price_index(ratio: Dict) -> Dict:
     r"""{(member state, bulk): the purchased feed bulk's 2030 price over its 2017 price, in the model's money}.
 
@@ -363,8 +378,11 @@ def ration_bulk_price_index(ratio: Dict) -> Dict:
 
           DATA(RS,"UVAG",FEED,"TRD")   $ (NOT DATA(RS,"UVAG",FEED,"TRD")) = DATA(RS,"UVAG",FEED,"Y");
 
-    The index is CAPRI's 2030 UVAG of the bulk (its 2030 reference) over its 2017 UVAG (CAPREG's, the rations' 2017
-    price) over CAPRI's inflation: the price-ratio table's rows of the bulks (tools/build/build_price_trajectory_2030.py).
+    The index is CAPRI's 2030 expected unit value of the bulk (UvagE, the simulation year's start of DATA(MS, "UVAG",
+    IOE, "Y"), capmod/inflation_and_trend_interpolation.gms l. 54 and 65; equal to the supply balance's dual PSHW in
+    its 2030 reference) over its 2017 UVAG (CAPREG's, the rations' 2017 price) over CAPRI's inflation: ratio,
+    load_feed_bulk_prices (tools/build/build_feed_bulk_prices_2030.py; until 8 December 2026 the reported UVAG of the
+    price-ratio table, which differs for FENE in Norway, Turkey and the United Kingdom: KNOWN_ISSUES K268).
     In every EU member state CAPRI's 2030 UVAG is its 2017 one (no bulk price in the trend), so the index is
     1 / 1.2772 = 0.783; Norway's trend has the bulks' prices. A bulk without a row keeps its 2017 price (the rations'
     default factor 1). The scenarios move it from there: coupling/feed.py, CAPRI's arm/set_prices.gms. In our view

@@ -75,6 +75,21 @@ def read_gdx(path, lib, keep=None):
     return out
 
 
+def read_raw(source, keep=None, raw=None):
+    """read_gdx's records from the raw set: dataOut's 2030 rows of the CAPRI result file `source` (its folder in the
+    raw set, e.g. "results/capmod/res_2_1730greendeal_refdefaulta"; tools/lib/raw_set.dataout) that keep selects;
+    GAMS's Eps as 0."""
+    keep = keep or _keep
+    from raw_set import dataout
+    t = dataout(source, filters=[("d5", "=", "2030")], raw=raw)
+    out = {}
+    for r, q, a, i, v in zip(t.d1, t.d2, t.d3, t.d4, t.value):
+        key = keep(r, q, a, i)
+        if key:
+            out[key] = float(v)
+    return out
+
+
 def read_dump(path):
     pat = re.compile(r"^'([^']*)'\.'([^']*)'\.'([^']*)'\.'([^']*)'\.'2030'\s+([-0-9.Ee+]+)")
     out = {}

@@ -8,16 +8,20 @@ regional row, else national). CAPRI's land-type constants (p_pmpCnstLandTypes,
 trustee-land variant) are not needed: the model recalibrates constants so the
 base land use is optimal, as for every PMP term.
 
-    python tools/build/build_land_market.py [--dump-dir DIR] [--pmp-dir DIR]
+    python tools/build/build_land_market.py [--year 2017|2030] [--raw DIR]   # DIR: a local copy of the raw set's capri/
+
+The base year's land-type levels and matrix are read from the raw set (tools/lib/raw_set.py): CAPREG's DATA2 at "Y"
+(res_17<CC>) and pmppar_17<CC>'s p_pmpQuadLandTypes; until 9 December 2026 from local listings of the same files
+(capreg/res_17<CC>.txt, land_export/pmppar_17<CC>_p_pmpQuadLandTypes.csv).
 """
 from __future__ import annotations
-import argparse, csv, glob, json, re, sys
+import argparse, json, re, sys
 from collections import defaultdict
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
 from _grep import grep  # noqa: E402  (grep -E in Python: any system)
-from paths import SOURCES, BASELINE_REF, data_year  # noqa: E402  (CAPRI's material outside the repository)
+from paths import BASELINE_REF, data_year  # noqa: E402  (CAPRI's material outside the repository)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 import sys as _sys_nc  # noqa: E402
 _sys_nc.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[2] / "tools" / "lib"))
@@ -38,8 +42,7 @@ LT = ["ARAC", "GRAS", "FRUN", "FORE", "OLND", "ARTIF"]
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dump-dir", type=Path, default=SOURCES / "capreg")
-    ap.add_argument("--pmp-dir", type=Path, default=SOURCES / "land_export")
+    ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
     ap.add_argument("--year", type=int, choices=(2017, 2030), default=2017,
                     help="2017: CAPRI's base-year calibration (res_17 LEVL, pmppar_17 exports); 2030: its 2030 baseline "
                          "calibration (LEVL of the 2030 reference, pmppar_21730 p_pmpQuadLandTypes, "
@@ -68,10 +71,10 @@ def main() -> None:
         _rx = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.''\.'(ARAC|GRAS|FRUN|FORE|OLND|ARTIF)'\.'LEVL'\.'2030'\s+(-?\d[\d.Ee+\-]*)")
         LEVROWS = [(m.group(1), m.group(2), float(m.group(3))) for m in map(_rx.match, _txt.splitlines()) if m]
     else:
-        _rx = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.'(ARAC|GRAS|FRUN|FORE|OLND|ARTIF)'\.'LEVL'\.'Y'\s+(-?\d[\d.Ee+\-]*)")
-        LEVROWS = [(m.group(1), m.group(2), float(m.group(3)))
-                   for f in glob.glob(str(args.dump_dir / "res_17*.txt"))
-                   for m in map(_rx.match, open(f, errors="ignore")) if m]
+        from raw_set import capreg_data2
+        _d = capreg_data2(["LEVL"], args.raw)
+        _d = _d[_d.activity.isin(LT) & _d.region.str.fullmatch(r"[A-Z]{2}[0-9A-Z]{6}")]
+        LEVROWS = list(zip(_d.region, _d.activity, _d.value))
     lev, r8of = defaultdict(dict), {}
     for c8, t, v in LEVROWS:
         if _mr.regional_row(c8):
@@ -85,10 +88,12 @@ def main() -> None:
             if r["landtype1"] in LT and r["landtype2"] in LT:
                 Q[r["region"]][(r["landtype1"], r["landtype2"])] = float(r["value"])
     else:
-        for f in glob.glob(str(args.pmp_dir / "pmppar_17*_p_pmpQuadLandTypes.csv")):
-            for r in csv.reader(open(f, encoding="utf-8-sig")):
-                if len(r) == 4 and r[0] != "RALL" and r[1] in LT and r[2] in LT:
-                    Q[r[0]][(r[1], r[2])] = float(r[3])
+        from raw_set import country_sources, symbol
+        for src in country_sources("results/capreg/pmppar_17<CC>"):
+            q = symbol(src, "p_pmpQuadLandTypes", args.raw)
+            q = q[q.d2.isin(LT) & q.d3.isin(LT)]
+            for r0, r1, r2, v in zip(q.d1, q.d2, q.d3, q.value):
+                Q[r0][(r1, r2)] = float(v)
     # CAPRI DEFAULT PLACEHOLDERS are not data: some codes (e.g. PL300000, not used in
     # CAPRI simulations) carry 100 on the diagonal and -5 off it. Taken as a split
     # parent, PL300000 gave PL81/PL84 curvature 1e5 times their neighbours' (Clarabel

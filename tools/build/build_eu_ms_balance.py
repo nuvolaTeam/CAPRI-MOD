@@ -30,10 +30,10 @@ import pandas as pd
 
 import functools as _ft
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
-from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repository)
+from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of the raw set's files)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-DATA = EXPORTS / "data_market_1730defaulta.csv"
+DATA = ExportListing("data_market_1730defaulta.csv")
 OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "eu_ms_balance_2030.csv"
 #: the column of DATA_CAL per year: the calibration point "CAL" at the simulation year 2030 (the file's), the base
 #: year's "BAS" (CAPRI's ex-post mode, arm/load_cal.gms l. 181)

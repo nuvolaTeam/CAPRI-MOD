@@ -5,15 +5,15 @@ dairy and cattle split columns' margin per head moved, by CAPRI's income items, 
 The equation is coupling/equations/calc_inc_indic.py DATA_MGVA_split: CAPRI's MGVA per activity (reports/
 calc_inc_indic.gms l. 41-49) summed over the members a split column moves heads between, without their feed.
 
-Notation (supply/livestock.py, the columns): the split column k of model animal a moves z_k heads (stalls) of the model
-animal from one of CAPRI's activities to another (dairy_z: DCOH to DCOL; cattle_z_<key>: CATTLE_SPLIT_MEMBERS); per head
+Notation (supply/livestock.py, the columns): the split column k of model animal a moves z_k levels (CAPRI's LEVL; stall places until 9 December
+2026) of the model animal from one of CAPRI's activities to another (dairy_z: DCOH to DCOL; cattle_z_<key>: CATTLE_SPLIT_MEMBERS); per head
 moved, CAPRI's income item I (TOOU; YANI and RESTI, an animal's TOIN being FEEDS + YANI + RESTI, reports/rep_sets.gms
 CROWS; PRME) is
 
     I_k = drel_k(I) x I_a + dI_k
 
-  drel_k(I)  (I of the activity gaining heads - I of the one giving them) per head (per stall: the flow items x 365 /
-             DAYS) over the model animal's average per head, the split tables' d<item>_rel at the market year
+  drel_k(I)  (I of the activity gaining levels - I of the one giving them) per level (CAPRI's item per animal of the
+             activity; per stall until 9 December 2026, the flow items x 365 / DAYS) over the model animal's average, the split tables' d<item>_rel at the market year
              (dairy_intensity, cattle_intensity; CAPRI's 2017 results, its 2030 reference at 2030; tools/build/
              build_dairy_intensity.py, build_cattle_intensity.py)
   I_a        the model animal's item per model head as its margin carries it: TOOU livestock_output_value_coef, YANI

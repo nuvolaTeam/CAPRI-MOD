@@ -72,9 +72,12 @@ def _write(path: Path, rows):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("markmarket", type=Path)
+    ap.add_argument("markmarket", type=Path, nargs="?", help="default: the 2030 reference's dataOut as a listing of the "
+                                                              "raw set's file (tools/lib/raw_set.py)")
     ap.add_argument("capreg_dir", type=Path)
     a = ap.parse_args()
+    from raw_set import ExportListing
+    a.markmarket = a.markmarket or ExportListing("markmarket_greendeal_1730et_base_1717.txt")
     r30 = levels_2030(a.markmarket)
     r17 = levels_2017(a.capreg_dir)
     _write(OUT / "capri_eu27_levels_2030_ref.csv", r30)

@@ -15,10 +15,11 @@ CAPRI's P balance, per region, in 1000 t P2O5 (dataOut '' . item . PHOF; 'perha'
   SURSOI  = SURTOT - RUNANI                                                                             (l. 247-262)
 (the supply model's own e_SURSOIHa for PHOF has no runoff term: v_gasrunani is MANN-only; supply_model.gms l. 1322)
 
-Sources
-  --ref  res_2_1730greendeal_refdefaulta (zip; CAPRI's Green Deal 2030 reference, the run every other 2030 coefficient
+Sources (each run's dataOut; by default from the raw set as tools/lib/raw_set.ExportListing writes it, until 9 December
+2026 the dumps in capri_sources/exports)
+  --ref  res_2_1730greendeal_refdefaulta (CAPRI's Green Deal 2030 reference, the run every other 2030 coefficient
          of capri-mod comes from: tools/build/build_npk_balance_2030.py, build_capri_crop_n_coefs.py)
-  --ini  res_2_1730greendeal_refpol_endotech_all_inidefaulta (csv; the same reference with endogenous technologies at
+  --ini  res_2_1730greendeal_refpol_endotech_all_inidefaulta (the same reference with endogenous technologies at
          their initial shares, the run the N cascade and leaching checks use: tools/build/build_n_leaching.py)
 
 Data written
@@ -56,7 +57,6 @@ from pathlib import Path
 import pandas as pd
 import sys  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
-from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repository)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -64,7 +64,6 @@ SRC_DIR = ROOT / "capri_data" / "sources" / "intermediate" / "capri_res"
 SRC_REF = SRC_DIR / "gd2030_ref_pbalance.parquet"
 SRC_INI = SRC_DIR / "gd2030_endotech_ini_pbalance.parquet"
 OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "p_balance_crop_coefs_2030.csv"
-UP = EXPORTS
 
 ITEMS = ("EXCRET", "MTRADE", "MINFER", "NETF", "CRESID", "EXPPRD", "RUNANI", "IMPORT", "SURTOT", "SURSOI")
 #: CAPRI's elementary crop activities (sets.gms MCACT), as tools/build/build_npk_balance_2030.py
@@ -217,11 +216,14 @@ def extract_2017() -> int:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ref", type=Path, default=UP / "res_2_1730greendeal_refdefaulta.zip")
-    ap.add_argument("--ini", type=Path, default=UP / "res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv")
+    ap.add_argument("--ref", type=Path, help="a dump of the reference's dataOut, zip or text (default: the raw set)")
+    ap.add_argument("--ini", type=Path, help="a dump of the ini run's dataOut (default: the raw set)")
     ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's reference) or 2017 (CAPREG's base year)")
     ap.add_argument("--download", action="store_true", help="with --year 2017: read CAPREG's DATA2 from the raw set")
     a = ap.parse_args()
+    from raw_set import ExportListing
+    a.ref = a.ref or ExportListing("markmarket_greendeal_1730et_base_1717.txt")      # REF_2030's dataOut
+    a.ini = a.ini or ExportListing("res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv")
     if a.year == 2017:
         if a.download:
             print(extract_2017(), "records ->", SRC_17.relative_to(ROOT))

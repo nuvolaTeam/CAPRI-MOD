@@ -32,10 +32,16 @@ Datatypes, and which one to read
 
 Items mapped to trajectory blocks
 ---------------------------------
-``YILD`` -> yields, ``LEVL`` -> herds/areas, ``PRIC`` -> prices. Growth factors
-are cumulative ratios ``value(target) / value(base)``, matching the trajectory
-schema. Ratios outside a plausible band are dropped rather than passed through,
-so a divide-by-near-zero cannot inject a nonsense factor into a projection.
+``YILD`` -> yields, ``LEVL`` -> herds/areas and, through CAPRI's land aggregates,
+the land types. Growth factors are cumulative ratios ``value(target) / value(base)``,
+matching the trajectory schema, per region where the base value is > 0, as they
+are (trajectory_factors, shared with CAPRI's own reference results,
+tools/build/build_trajectory_capri_ref.py). Until 8 December 2026 the trend's
+regional factors were kept only where the base value was at least 1 and the
+ratio within projection.captrd_factor_bounds [0.2, 5], the per-activity median
+of the EU's regions elsewhere (KNOWN_ISSUES K270: 4,003 cells with a level at
+2030; CAPRI's CAPTRD projects each region). The base is CAPTRD's base mean BASM,
+CAPRI's 2017 results (tools/build/build_captrd_trajectory.py).
 """
 
 from __future__ import annotations
@@ -46,7 +52,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Dict, Iterable, Optional
 
-import numpy as np
+import statistics
 
 _LINE = re.compile(
     r"\s*'([^']+)'\.'([^']+)'\.'([^']+)'\.'(\d+)'\.'([^']+)'\s+([-\d.eE]+)")
@@ -57,14 +63,6 @@ ITEM_TO_BLOCK = {
     "LEVL": "herds",       # activity level: herd size for animals, area for crops
     "PRIC": "world_prices",
 }
-
-#: factors outside this band are treated as artefacts, not signal
-def _band():
-    """The setting projection.captrd_factor_bounds."""
-    from capri_mod.settings import current as _settings
-    lo, hi = _settings().get("projection.captrd_factor_bounds")
-    return float(lo), float(hi)
-
 
 def _iter_rows(path: Path, years: Iterable[str], datatype: str = "series"):
     years = set(str(y) for y in years)
@@ -82,6 +80,269 @@ def _iter_rows(path: Path, years: Iterable[str], datatype: str = "series"):
                 continue
 
 
+#: CAPRI's activities and aggregates the trajectories carry: the model's activities (definitions.ALL_ACTIVITIES), CAPRI's
+#: names for them and their parts (the composites below), the land aggregates (tools/build/build_trajectory_capri_ref.py
+#: keep set until 8 December 2026). CACR: CAPRI's own calves aggregate, whose YILD the calves' factor takes where it
+#: exists (K28); BULL: CAPRI's BULF's low final weight activity (the model's bulls are CAPRI's BULF since 27 November
+#: 2026)
+def trajectory_activities() -> frozenset:
+    from capri_mod.data.definitions import ALL_ACTIVITIES
+    return frozenset(ALL_ACTIVITIES) | {
+        "MAIZ", "TWIN", "SCOW", "HEIF", "HEIR", "SOWS", "HENS", "POUF", "OFAR", "BULF", "TEXT", "SHGM", "SHGF", "CAMF",
+        "CAFF", "CAMR", "CAFR", "CACR", "ARAC", "FRUN", "GRAS", "FALL", "VSET", "DCOL", "DCOH", "BULL", "BULH", "HEIL",
+        "HEIH", "PIGF", "ROOF"}
+
+
+def DATA_landUseAgg_LEVL(v: Dict[tuple, float], years: Iterable[str]) -> None:
+    r"""The land aggregates ARAC, FRUN and GRAS where the results hold none: the sum of their crops (CAPRI's
+    cropC_to_landAgg, codes/capri/cropC_to_landAgg.csv; sets.gms l. 2945-2959). CAPTRD's series holds GRAS but neither
+    ARAC nor FRUN (its ARAB is their sum: Austria's AT12 2030 699.197 + 38.174 = 737.372, CAPRI's 2030 reference's
+    ARAC and FRUN to the third decimal). v {(region, activity, item, year): value}, in place.
+
+    CAPRI's GAMS (envind/calc_lulucf_carbon.gms l. 65-68):
+
+        data(rs,LandUseAgg,"Levl",t) $ ((not data(rs,LandUseAgg,"Levl",t)) $ (   sameas(landUseAgg,"ARAC")
+                                                                              or sameas(landUseAgg,"FRUN")
+                                                                              or sameas(landUseAgg,"GRAS")))
+          = sum(CropC_to_landAgg(COLS,landUseAgg),data(rs,cols,"Levl",t))  ;
+    """
+    from capri_mod.data.inputs import REPO_DATA
+    from capri_mod.csvio import read_csv
+    m = read_csv(REPO_DATA / "codes" / "capri" / "cropC_to_landAgg.csv", keep_default_na=False)
+    members = {a: list(m.loc[m.landuseagg == a, "cols"]) for a in ("ARAC", "FRUN", "GRAS")}
+    for reg in {k[0] for k in v}:
+        for t in years:
+            for agg, cols in members.items():
+                if v.get((reg, agg, "LEVL", t)):
+                    continue
+                x = sum(v.get((reg, c, "LEVL", t), 0.0) for c in cols)
+                if x:
+                    v[(reg, agg, "LEVL", t)] = x
+
+
+def model_animal_members() -> Dict[str, tuple]:
+    """The model's animals and their CAPRI activities (codes/model_activities.csv; OANI, an index, has no days)."""
+    from capri_mod.data.inputs import REPO_DATA
+    from capri_mod.csvio import read_csv
+    m = read_csv(REPO_DATA / "codes" / "model_activities.csv", keep_default_na=False)
+    return {c: tuple(str(x).split(";")) for c, k, x in zip(m.code, m.kind, m.capri_codes) if k == "animal" and c != "OANI"}
+
+
+def trajectory_factors(v: Dict[tuple, float], base: str, target: str,
+                       fallback_units: Optional[Iterable[str]] = None) -> tuple:
+    """CAPRI's results of two years as the trajectory's factors: (growth, regional).
+
+    v {(CAPRI region, activity, item LEVL | YILD, year): value} of the base and the target year; per CAPRI region and
+    activity the factor value(target) / value(base) where the base value is > 0, as it is, for the `herds` block (LEVL,
+    crops included) and the `yields` block (YILD), and the land types from CAPRI's land aggregates; regions keyed by the
+    first four characters of CAPRI's code (national entries XX00). growth: per activity the median of the regional
+    factors over `fallback_units` (all subnational regions if None), levels of at least 1.0 in the base year, where at
+    least three: the projection's fallback for a trajectory without regional detail only (a region without its own
+    factor stops the projection, KNOWN_ISSUES K269). v is completed in place with the model's composites.
+
+    The model's animals are the sums of their CAPRI activities' levels (codes/model_activities.csv, model_animal_members;
+    tools/build/build_capri_base.py): their factor is the growth of that sum and their yields' the growth of CAPRI's
+    YILD weighted by the activities' levels (tools/build/build_animal_yields.py), under the model's names (KNOWN_ISSUES
+    K271)."""
+    b, t = str(base), str(target)
+    fallback_units = None if fallback_units is None else set(fallback_units)
+    # CAPRI's calves are several activities; the model has one (CALV): their
+    # levels as sums (CAPTRD carries the same totals as SHGT and CACR). The model's set-aside SETA is CAPRI's fallow FALL
+    # plus its voluntary set-aside VSET (CAPRI_TO_MODEL_ACTIVITY; the set-aside split, KNOWN_ISSUES K111), while CAPRI's
+    # own SETA row is VSET alone (res_17IT: IT400000 SETA = VSET = 10.70, FALL 7.22): until 4 November 2026 the model's
+    # SETA took that row's growth, or the EU median where a region has no VSET (KNOWN_ISSUES K115)
+    # (The model's other fodder OFOD was CAPRI's OFAR plus its fodder roots ROOF until 7 November 2026; OFAR and
+    # ROOF are the model's own activities since, with CAPRI's own trajectories.)
+    # (and SETA = FALL + VSET until 7 November 2026: VSET and FALL the model's own since)
+    # HEIT: the model's heifers HFRS are CAPRI's fattening heifers HEIF (HEIL + HEIH) and its replacement heifers HEIR
+    # (codes/model_activities.csv; capri_level_ratio.csv over HEIF + HEIR); until 18 November 2026 HFRS took HEIF's growth
+    # alone (KNOWN_ISSUES K172: the 2030 base heifers 4.8% above CAPRI's HEIF + HEIR in CAPRI's units)
+    for comp, parts in (("SHGT", ("SHGM", "SHGF")), ("CACR", ("CAMF", "CAFF", "CAMR", "CAFR")), ("HEIT", ("HEIF", "HEIR"))):
+        for reg in {k[0] for k in v}:
+            for yr in (b, t):
+                xs = [v.get((reg, p_, "LEVL", yr)) for p_ in parts]
+                if any(x is not None for x in xs):
+                    v[(reg, comp, "LEVL", yr)] = sum(x for x in xs if x is not None)
+    # Yields of the model's livestock activities that CAPRI's 2030 reference splits (the projection layer at CAPRI's
+    # reference regression, found against the EU outlook 2020-2030): the reference reports DCOL/DCOH, HEIL/HEIH,
+    # BULL/BULH, CAMF/CAFF and SHGM/SHGF per region but not the model's aggregates, so DCOW, HFRS, BULL, CALV and SHGP
+    # had no regional yield factor and no EU one - 2030 output per head stayed at 2017 (EU cow milk 139.6 Mt against
+    # CAPRI's 154.3). Their factor is the ratio of the components' level-weighted yields, target over base, the same
+    # components in both years. DCOW always so: CAPRI's own DCOW YILD in its 2030 reference is not the milk yield (beef
+    # per cow) while the model's DCOW yield is milk per cow. The others take CAPRI's aggregate where it exists in both
+    # years (national entries of the reference; every region of CAPTRD's series), else the components.
+    for comp, parts, always in (("DCOW", ("DCOL", "DCOH"), True), ("HEIF", ("HEIL", "HEIH"), False),
+                                ("BULF", ("BULL", "BULH"), False), ("CACR", ("CAMF", "CAFF"), False)):
+        for reg in {k[0] for k in v}:
+            if not always and all((reg, comp, "YILD", yr) in v for yr in (b, t)):
+                continue
+            comp_y = {}
+            for yr in (b, t):
+                num = den = 0.0
+                for p_ in parts:
+                    L_, Y_ = v.get((reg, p_, "LEVL", yr)), v.get((reg, p_, "YILD", yr))
+                    if L_ is not None and Y_ is not None and L_ > 0 and Y_ > 0:
+                        num += L_ * Y_; den += L_
+                comp_y[yr] = num / den if den > 0 else None
+            if comp_y[b] and comp_y[t]:
+                v[(reg, comp, "YILD", b)] = comp_y[b]
+                v[(reg, comp, "YILD", t)] = comp_y[t]
+    # sheep and goats: the model's activities are CAPRI's SHGM (milk; YILD = milk per head) and SHGF (fattening; YILD =
+    # meat per head) since October 2026 (tools/build/build_shg_split.py); their factors are CAPRI's own, no alias needed
+    # CAPRI's zeros: GAMS stores no zero, so an activity level the target year's results do not list is 0 where they
+    # report the region and the activity elsewhere (UK grain maize MAIZ 5.6 kha in 2017, none in CAPRI's 2030 reference;
+    # ES other oilseeds OOIL, PT durum wheat DWHE, DK pulses PULS: 20 cells of 2017 level >= 1). Until 4 November 2026
+    # they had no regional factor and took the national or EU one (about 1)
+    reg_t = {k[0] for k in v if k[2] == "LEVL" and k[3] == t}
+    act_t = {k[1] for k in v if k[2] == "LEVL" and k[3] == t}
+    for (reg, act, item, yr), x0 in list(v.items()):
+        if item == "LEVL" and yr == b and x0 > 0 and reg in reg_t and act in act_t \
+                and (reg, act, "LEVL", t) not in v:
+            v[(reg, act, "LEVL", t)] = 0.0
+    blocks = {"herds": "LEVL", "yields": "YILD"}
+    regional = {k: defaultdict(dict) for k in blocks}
+    cells = {k: defaultdict(list) for k in blocks}
+    for (reg, act, item, yr), xt in v.items():
+        if yr != t:
+            continue
+        blk = next((k for k, i in blocks.items() if i == item), None)
+        x0 = v.get((reg, act, item, b))
+        if blk is None or x0 is None or not x0 > 0 or xt < 0:
+            continue
+        # CAPRI's own target over base, as it is (the model's 2017 levels and yields are CAPRI's 2017 results), so the
+        # projection reproduces CAPRI's. Until 4 November 2026 the reference's factors were kept in [0.2, 5] and level
+        # factors taken only where the 2017 level is >= 1.0, rules of the trend projection captrd_2030 until 8 December
+        # 2026 (France's pulses: 328 kha in 2017, 36.9 in 2030, factor 0.112, held at 0.2; Poland's other crops OCRO
+        # yield 11.6 in 2017, 206.5 in 2030, held at 5; KNOWN_ISSUES K116, K270)
+        f = xt / x0
+        key = reg[:2] + "00" if reg.endswith("000000") else reg[:4]
+        regional[blk][key][act] = {t: f}
+        # the EU fallback's medians over the units they were taken over before CAPRI's other 29 were listed
+        # (FALLBACK_UNITS, 4 November 2026), levels of at least 1.0 in 2017 (a proxy for regions without CAPRI rows:
+        # the small cells left out, as before)
+        if not reg.endswith("000000") and (fallback_units is None or reg in fallback_units) \
+                and (item != "LEVL" or x0 >= 1.0):
+            cells[blk][act].append(f)
+    # The model's heifers' yield (HFRS) is CAPRI's YILD level-weighted over its members HEIL, HEIH, HEIR
+    # (tools/build/build_animal_yields.py); its factor is CAPRI's fattening heifers' HEIF (the alias,
+    # build_trajectory_model_keys.py). Where a region's heifers are CAPRI's replacement heifers HEIR alone in both years
+    # (no HEIF, HEIL, HEIH: Albania, Bosnia and Herzegovina, Montenegro, Slovakia's four regions), the model's HFRS
+    # yield is HEIR's, so its factor is HEIR's own (1.0: YILD 1000 in both years). Until 8 December 2026 these took
+    # the EU median of the HEIF factors, 1.026, a stand-in (KNOWN_ISSUES K269)
+    for reg in {k[0] for k in v}:
+        if any((reg, h, i, yr) in v for h in ("HEIF", "HEIL", "HEIH") for i in ("LEVL", "YILD") for yr in (b, t)):
+            continue
+        y0, yt = v.get((reg, "HEIR", "YILD", b)), v.get((reg, "HEIR", "YILD", t))
+        if y0 and y0 > 0 and yt is not None and yt >= 0:
+            key = reg[:2] + "00" if reg.endswith("000000") else reg[:4]
+            regional["yields"][key]["HFRS"] = {t: yt / y0}
+    # land types (the model's land table) from CAPRI's land aggregates: arable crops ARAC, fruit and nurseries FRUN,
+    # grassland GRAS, fallow FALL (CAPRI's 2030 reference has 2.1% less UAA than 2017; without it the projection kept
+    # 2017 land and the reconciliation put every crop ~2% above CAPRI's 2030 level)
+    for key, acts in regional["herds"].items():          # the model's names for the totals
+        for m_, c_ in (("CALV", "CACR"), ("HFRS", "HEIT")):
+            if c_ in acts:
+                acts[m_] = dict(acts[c_])
+    for m_, c_ in (("CALV", "CACR"), ("HFRS", "HEIT")):
+        cells["herds"][m_] = list(cells["herds"].get(c_, []))
+    # The model's animals are CAPRI's activity levels, each the sum over its CAPRI activities (codes/model_activities.csv;
+    # tools/build/build_capri_base.py since 9 December 2026, the switch to CAPRI's activity levels): their factor is the
+    # sum's growth, so the projection takes CAPRI's DATA(Y) = DATA(TRD) of the activities, summed. Until then the
+    # bulls' and heifers' factors were CAPRI's aggregate rows BULF and HEIF, herd-type rows (KNOWN_ISSUES K271: ES42 BULF
+    # 27.4 against BULL + BULH 138.3); from 8 December 2026 on test/k271-herd the herd's factor (sum LEVL x DAYS) for the
+    # model's stall places. The yields keep their factors above (the yields of the composites as before: a question of
+    # the yields' definition, not of the unit; the switch plan's F9)
+    members = model_animal_members()
+    lv_regs = defaultdict(set)                           # activity -> the regions with its level
+    for k in v:
+        if k[2] == "LEVL":
+            lv_regs[k[1]].add(k[0])
+    for name, acts in members.items():
+        for reg in set().union(*(lv_regs[a] for a in acts)):
+            if not any((reg, a, "LEVL", t) in v for a in acts):
+                continue
+            lb = sum(v.get((reg, a, "LEVL", b)) or 0.0 for a in acts)
+            lt = sum(v.get((reg, a, "LEVL", t)) or 0.0 for a in acts)
+            if not lb > 0 or lt < 0:
+                continue
+            key = reg[:2] + "00" if reg.endswith("000000") else reg[:4]
+            regional["herds"][key][name] = {t: lt / lb}
+    for name, acts in members.items():
+        for blk, it in (("herds", "LEVL"),):
+            fs = []
+            for reg in set().union(*(lv_regs[a] for a in acts)):
+                if reg.endswith("000000") or (fallback_units is not None and reg not in fallback_units):
+                    continue
+                key = reg[:4]
+                lb = sum(v.get((reg, a, "LEVL", b)) or 0.0 for a in acts)
+                f = (regional[blk].get(key, {}).get(name) or {}).get(t)
+                if f is not None and lb >= 1.0:                              # levels of at least 1.0, as above
+                    fs.append(f)
+            cells[blk][name] = fs
+    land_map = {"ARABLE": "ARAC", "PERMANENT": "FRUN", "GRASSLAND": "GRAS", "FALLOW": "FALL"}
+    regional["land"] = defaultdict(dict)
+    cells["land"] = defaultdict(list)
+    for key, acts in list(regional["herds"].items()):
+        for col, ca in land_map.items():
+            if ca in acts:
+                regional["land"][key][col] = dict(acts[ca])
+    for col, ca in land_map.items():
+        cells["land"][col] = list(cells["herds"].get(ca, []))
+    growth = {k: {act: {t: statistics.median(fs)} for act, fs in c.items() if len(fs) >= 3}
+              for k, c in cells.items()}
+    return growth, {k: dict(r) for k, r in regional.items()}
+
+
+def extract_trajectory_rows(
+    rows: Iterable[tuple],
+    base_year: int,
+    target_year: int,
+    name: str = "captrd_baseline",
+    source: str = "CAPRI captrd trend results (p_result, series), "
+                  "reconciled against AGLINK/EU Outlook supports",
+    vintage: str = "unknown",
+    region_filter: Optional[Iterable[str]] = None,
+    fallback_units: Optional[Iterable[str]] = None,
+) -> Dict:
+    """A trajectory dict from CAPRI's trend results: rows (region, activity, item, year, value) of p_result's
+    "series" (LEVL and YILD of the base and the target year), CAPRI's regions (eight characters) whose first two letters
+    are in region_filter; the land aggregates CAPTRD does not hold as CAPRI sums them (DATA_landUseAgg_LEVL), the
+    factors as CAPRI's 2030 reference's (trajectory_factors)."""
+    base, target = str(base_year), str(target_year)
+    keep = trajectory_activities()
+    pre = set(region_filter) if region_filter else None
+    v: Dict[tuple, float] = {}
+    for region, act, item, year, val in rows:
+        if item not in ("LEVL", "YILD") or str(year) not in (base, target) or len(region) != 8:
+            continue
+        if pre is not None and region[:2] not in pre:
+            continue
+        v[(region, act, item, str(year))] = float(val)
+    DATA_landUseAgg_LEVL(v, (base, target))
+    v = {k: x for k, x in v.items() if k[1] in keep}
+    growth, regional = trajectory_factors(v, base, target, fallback_units)
+    return {
+        "name": name,
+        "source": source,
+        "vintage": vintage,
+        "base_year": int(base_year),
+        "target_years": [int(target_year)],
+        "growth": growth,
+        "regional": regional,
+        "_provenance": {
+            "datatype_read": "series (final reconciled trend in projection years; "
+                             "BASM is a constant base-mean, not the projection)",
+            "aggregation": "per-activity median of per-region ratios (EU fallback of trajectories without regional "
+                           "detail only)",
+            "factor_band": "none",
+            "min_cells_per_activity": 3,
+            "regional_detail": ("per-region factors where the base value is > 0; a target level the results do not "
+                                "list is 0 (GAMS stores no zero); the land types from CAPRI's land aggregates, ARAC "
+                                "and FRUN the sums of their crops (calc_lulucf_carbon.gms l. 65-68)"),
+        },
+    }
+
+
 def extract_trajectory(
     captrd_csv: Path,
     base_year: Optional[int] = None,
@@ -91,97 +352,19 @@ def extract_trajectory(
                   "reconciled against AGLINK/EU Outlook supports",
     vintage: str = "unknown",
     region_filter: Optional[Iterable[str]] = None,
+    fallback_units: Optional[Iterable[str]] = None,
 ) -> Dict:
-    """Extract cumulative growth factors and return a trajectory dict.
-
-    Factors are aggregated across regions to a per-activity median, which is
-    robust to the outliers a per-cell ratio inevitably produces at small bases;
-    per-region factors are carried as well where the base value is at least 1
-    (the "regional" block, keyed by the first four characters of CAPRI's region
-    code), the median being the fallback elsewhere.
-    """
+    """extract_trajectory_rows on a gdxdump of p_result (the module's input format)."""
     if base_year is None:                           # the run's base year (K52f)
         from capri_mod.data.inputs import default_base_year
         base_year = int(default_base_year())
     if target_year is None:                         # the run's simulation year (projection.sim_year)
         from capri_mod.data.inputs import sim_year
         target_year = sim_year()
-    base, target = str(base_year), str(target_year)
-    values: Dict[tuple, Dict[str, float]] = defaultdict(dict)
-
-    for region, act, item, year, val in _iter_rows(captrd_csv, (base, target)):
-        if item not in ITEM_TO_BLOCK:
-            continue
-        if region_filter and region[:2] not in set(region_filter):
-            continue
-        values[(region, act, item)][year] = val
-
-    ratios: Dict[str, Dict[str, list]] = defaultdict(lambda: defaultdict(list))
-    for (region, act, item), by_year in values.items():
-        b, t = by_year.get(base), by_year.get(target)
-        if not b or not t or b == 0:
-            continue
-        f = t / b
-        if not np.isfinite(f) or not (_band()[0] < f < _band()[1]):
-            continue
-        ratios[ITEM_TO_BLOCK[item]][act].append(f)
-
-    # Per-region detail. A ratio taken at a tiny base is not information — a
-    # cell going 0.01 -> 0.5 is a 50x "growth rate" that would wreck a
-    # projection — so a region only gets its own factor where the base value is
-    # substantial. Everything else falls back to the per-activity median, which
-    # is what the whole trajectory used before regional detail was carried.
-    MIN_BASE = 1.0
-    regional: Dict[str, Dict[str, Dict[str, Dict[str, float]]]] = defaultdict(
-        lambda: defaultdict(dict))
-    for (region, act, item), by_year in values.items():
-        if item not in ITEM_TO_BLOCK:
-            continue
-        b, t = by_year.get(base), by_year.get(target)
-        if not b or not t or b < MIN_BASE:
-            continue
-        f = t / b
-        if not np.isfinite(f) or not (_band()[0] < f < _band()[1]):
-            continue
-        model_region = region[:4]
-        regional[ITEM_TO_BLOCK[item]][model_region][act] = {
-            str(target_year): round(float(f), 4)}
-
-    growth: Dict[str, Dict[str, Dict[str, float]]] = {}
-    for block, by_act in ratios.items():
-        block_entries: Dict[str, Dict[str, float]] = {}
-        all_f: list = []
-        for act, fs in by_act.items():
-            if len(fs) < 3:          # too thin to be a defensible assumption
-                continue
-            block_entries[act] = {str(target_year): round(float(np.median(fs)), 4)}
-            all_f.extend(fs)
-        if all_f:
-            block_entries["_default"] = {
-                str(target_year): round(float(np.median(all_f)), 4)}
-        if block_entries:
-            growth[block] = block_entries
-
-    return {
-        "name": name,
-        "source": source,
-        "vintage": vintage,
-        "base_year": base_year,
-        "target_years": [target_year],
-        "growth": growth,
-        "regional": {b: dict(v) for b, v in regional.items()},
-        "_provenance": {
-            "extracted_from": str(captrd_csv),
-            "datatype_read": "series (final reconciled trend in projection years; "
-                             "BASM is a constant base-mean, not the projection)",
-            "aggregation": "per-activity median of per-region cumulative ratios",
-            "factor_band": list(_band()),
-            "min_cells_per_activity": 3,
-            "regional_detail": ("per-region factors carried where the base value "
-                                f"is >= {MIN_BASE}; the per-activity median is "
-                                "the fallback elsewhere"),
-        },
-    }
+    out = extract_trajectory_rows(_iter_rows(captrd_csv, (str(base_year), str(target_year))), base_year, target_year,
+                                  name, source, vintage, region_filter, fallback_units)
+    out["_provenance"]["extracted_from"] = str(captrd_csv)
+    return out
 
 
 def write_trajectory(traj: Dict, path: Path) -> Path:

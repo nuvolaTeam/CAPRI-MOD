@@ -211,8 +211,11 @@ def main():
     _tf = {"capri_ref": f"capri_ref_{_sy}", "captrd": f"captrd_{_sy}"}.get(a.trajectory, a.trajectory)
     traj = BaselineTrajectory.from_file(str(ROOT / "capri_data" / "scenarios" / _tf))
     kw = {k: (v if k == "mineRedu" else int(v)) for k, v in (x.split("=") for x in a.targets.split(",") if x)}
-    from capri_mod.data.inputs import trajectories_dir
-    _pdir = None if a.base_prices else str(trajectories_dir(ROOT / "capri_data", _sy))
+    from capri_mod.data.inputs import trajectories_dir, base_year_run
+    # the base year's prices: asked for (--base-prices), or a run of the base year (CAPRI's ex-post mode, %SIMY% =
+    # %BASY%, has no trend prices; the base year has no trajectories folder). Until 9 December 2026 a base-year run
+    # needed --base-prices, else it stopped on the simulation year's missing price files (feed_cereal_mix_2017.csv)
+    _pdir = None if (a.base_prices or base_year_run()) else str(trajectories_dir(ROOT / "capri_data", _sy))
     pmod = ProjectionModule(m, traj, capri_prices_dir=_pdir)
     from capri_mod.policy.endotech import JRC121368_ENDOTECH, effective
     _et = (dict(JRC121368_ENDOTECH) if a.endotech.lower() == "jrc121368"
@@ -580,7 +583,7 @@ def main():
                                         if getattr(v, "supp_member_shares", None) else None),
                               "genet_z": {f"{a_}|{o_}": float(z_) for (a_, o_), z_ in
                                           (getattr(v, "genetics_shift", None) or {}).items()},
-                              # CAPRI's cattle activities' herds x_m (1000 stalls), baseline and scenario
+                              # CAPRI's cattle activities' levels x_m (CAPRI's LEVL), baseline and scenario
                               # (supply.cattle_member_terms; DEP-9)
                               "members": {f"{a_}|{m_}": float(x_) for (a_, m_), x_ in
                                           (getattr(v, "member_levels", None) or {}).items()},

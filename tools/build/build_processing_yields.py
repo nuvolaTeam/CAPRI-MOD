@@ -32,7 +32,8 @@ import pandas as pd
 
 import functools as _ft
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
-from paths import EXPORTS, REFERENCE  # noqa: E402  (CAPRI's material outside the repository)
+from raw_set import ReferenceDir  # noqa: E402  (sim_ini_21730's listings from the raw set)
+from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of the raw set's files)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
@@ -47,7 +48,7 @@ EU27 = set(_EU_FROM_DATA)                                  # CAPRI's EU member s
 def _simini_bas(keep, items: str, products: str) -> None:
     """The member states' rows of sim_ini_21730's DATA at "BAS" (ms, item, product, value) of the items and products
     (regular expressions), written to the kept extract where the reference export is at hand."""
-    sim = REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"
+    sim = ReferenceDir() / "DATA.csv.gz"           # sim_ini_21730's DATA from the raw set (9 December 2026)
     if not sim.exists():
         return
     t = pd.read_csv(sim, keep_default_na=False, float_precision="round_trip",
@@ -63,7 +64,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--year", type=int, default=2030, choices=sorted(MARKET_DUMP))
     year = ap.parse_args().year
-    DUMP = EXPORTS / f"{MARKET_DUMP[year]}.txt"
+    DUMP = ExportListing(f"{MARKET_DUMP[year]}.txt")
     KEEP = _RES / MARKET_DUMP[year] / f"processing_yields_dataout_{year}.parquet"
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.inputs import year_dir

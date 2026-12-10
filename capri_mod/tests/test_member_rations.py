@@ -23,9 +23,10 @@ def test_member_slopes_keep_the_animals_aggregate():
 
 
 def test_member_rations_sum_to_the_animals_at_the_models_shares():
-    """The profile (per stall-year, the chain's own member shares) normalised to the model's base shares: sum_m s_m
-    x_m = the animal's ration and requirement, item by item, the members' ratios the profile's; CAPRI's slopes per
-    animal produced turned to the stall basis (x STALL_years = DAYS / 365) before member_slopes."""
+    """The profile (per unit of CAPRI's level, the chain's own member shares) normalised to the model's base shares:
+    sum_m s_m x_m = the animal's ration and requirement, item by item, the members' ratios the profile's; CAPRI's
+    slopes per animal produced, the unit of the level, into member_slopes as they are (since the switch to CAPRI's
+    activity levels, 9 December 2026; until then x STALL_years = DAYS / 365, per stall-year)."""
     from capri_mod.feed.ration import member_rations
     inp = _toy_inputs()
     shares = {"BULL": 0.3, "BULH": 0.7}                               # the model's, not the profile's 0.4 / 0.6
@@ -39,12 +40,12 @@ def test_member_rations_sum_to_the_animals_at_the_models_shares():
     e = {m: float(out[m].e @ out[m].x0) for m in shares}
     assert sum(shares[m] * e[m] for m in shares) == pytest.approx(sum(
         float(rec["content"][f]["ENNE"]) * x for f, x in rec["ration"].items()), rel=1e-13)
-    # the slopes on the stall basis: SLOP x STALL_years, then scaled to keep the animal's aggregate
+    # the slopes per animal produced, scaled to keep the animal's aggregate
     sl = {m: out[m].slope for m in shares}
     j = out["BULL"].feeds.index("FCER")
     r_ = {m: float(out[m].x0[j]) / rec["ration"]["FCER"] for m in shares}
     assert sum(shares[m] * sl[m][j] * r_[m] ** 2 for m in shares) == pytest.approx(rec["capri_slope"]["FCER"], rel=1e-12)
-    assert sl["BULL"][j] / sl["BULH"][j] == pytest.approx((2e-5 * 170) / (1e-5 * 270), rel=1e-12)
+    assert sl["BULL"][j] / sl["BULH"][j] == pytest.approx(2e-5 / 1e-5, rel=1e-12)
 
 
 def _toy_inputs():
@@ -56,9 +57,9 @@ def _toy_inputs():
     rec = {"ration": x0, "content": cont, "price": {"FGRA": 0.03, "FCER": 0.2, "FPRO": 0.35},
            "req": {"ENNE": E, "CRPR": P, "DMIN": 0.98 * D, "DMAX": 1.05 * D},
            "capri_slope": {"FGRA": 1e-6, "FCER": 5e-5, "FPRO": 1e-4}}
-    prof = {"BULL": {"STALL_share": 0.4, "STALL_years": 170.0 / 365, "FGRA": 1.3, "FCER": 0.8, "FPRO": 0.9, "req_ENNE": 0.9,
+    prof = {"BULL": {"LEVL_share": 0.4, "FGRA": 1.3, "FCER": 0.8, "FPRO": 0.9, "req_ENNE": 0.9,
                      "req_CRPR": 0.9, "req_DMIN": 1.0, "req_DMAX": 1.0},
-            "BULH": {"STALL_share": 0.6, "STALL_years": 270.0 / 365, "FGRA": 0.8, "FCER": 4.4 / 3, "FPRO": 1.4 / 1.2,
+            "BULH": {"LEVL_share": 0.6, "FGRA": 0.8, "FCER": 4.4 / 3, "FPRO": 1.4 / 1.2,
                      "req_ENNE": 1.4 / 1.2, "req_CRPR": 1.4 / 1.2, "req_DMIN": 1.0, "req_DMAX": 1.0}}
     return {"rec": rec, "profile": prof, "slop": {"BULL": {"FCER": 2e-5}, "BULH": {"FCER": 1e-5}}, "pc": 0.2}
 

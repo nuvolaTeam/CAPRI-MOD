@@ -135,9 +135,9 @@ class GHGBlock:
         return c[region]
 
     def _split_manure_heads(self, region, supply_result, rel="dmann_rel") -> dict:
-        """{animal: manure-equivalent heads} of the dairy and cattle split columns of the region's solution: z heads
-        (stalls) moved to the low-intensity activity carry `rel` (dmann_rel, dmanp_rel or dmank_rel: CAPRI's MANN,
-        MANP or MANK per head, low - high, over the animal's average; dairy_intensity, cattle_intensity) of a head's
+        """{animal: manure-equivalent heads} of the dairy and cattle split columns of the region's solution: z levels
+        (CAPRI's LEVL; stall places until 9 December 2026) moved to the low-intensity activity carry `rel` (dmann_rel, dmanp_rel or dmank_rel: CAPRI's MANN,
+        MANP or MANK per level, low - high, over the animal's average; dairy_intensity, cattle_intensity) of a head's
         manure each, as the regional model's manure rows (RegionalSupplyModel._split_manure_factors). Moved from
         environmental_module.py on 3 December 2026, unchanged."""
         out = {}
@@ -227,10 +227,13 @@ class GHGBlock:
         return float(v) if pd.notna(v) else 0.0
 
     def _co2_coefs(self, region: str):
-        """(CO2 from liming, kg/ha of crop activity; urea share of mineral N), CAPRI's (crop_co2_coef.csv)."""
+        """(CO2 from liming, kg/ha of crop activity; urea share of mineral N), CAPRI's of the run's year
+        (crop_co2_coef_<SIMY>.csv, tools/build/build_crop_co2_coef.py: DATA(RU, UAAR, CO2LIM) and FracUseFert of
+        CAPRI's run of the year; until 9 December 2026 the base year's liming and the literature's share at every year,
+        KNOWN_ISSUES K275)."""
         tab = self.data.get("crop_co2_coef") if hasattr(self, "data") else None
         if tab is None:
-            raise RuntimeError("crop_co2_coef.csv is missing (python tools/build/build_ghg_coefs_2017.py)")
+            raise RuntimeError("crop_co2_coef_<SIMY>.csv is missing (python tools/build/build_crop_co2_coef.py --year Y)")
         if region not in tab.index:
             return 0.0, 0.0
         return float(tab.at[region, "co2lim_kg_ha"]), float(tab.at[region, "urea_share"])

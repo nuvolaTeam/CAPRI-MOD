@@ -1,8 +1,9 @@
-"""The cattle members' option tables convert CAPRI's per-level numbers with the 2030 run's own member heads
+"""The cattle members' option tables convert CAPRI's per-level numbers with the 2030 run's own member units
 (KNOWN_ISSUES K244; tools/lib/_member_heads.py member_heads_per_levl_2030): herd_per_levl x CAPRI's 2030 level is the
-member's share of its animal's stalls times the animal's 2030 herd (its 2017 herd times the trajectory's herd factor),
-the member herd of a 2030 run (capri_mod/feed/ration.py member_rations at the base shares). Until 2 December 2026
-CAPREG's 2017 HERD / LEVL, 0.915-1.097 of the 2030 stall-years per animal produced."""
+member's share of its animal's level times the animal's 2030 level (its 2017 level times the trajectory's factor),
+the member level of a 2030 run (capri_mod/feed/ration.py member_rations at the base shares), so herd_per_levl is 1
+where the model's 2030 level is CAPRI's (the switch to CAPRI's activity levels, 9 December 2026; until then the
+member's stall share and the animal's herd). Until 2 December 2026 CAPREG's 2017 HERD / LEVL."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -19,7 +20,7 @@ def test_the_lownfeed_members_heads_are_the_2030_runs_member_herds():
                     keep_default_na=False)
     prof = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories" /
                        "chain_ration_members_2030.csv", keep_default_na=False)
-    st = {(r.region, r.animal, r.member): float(r.rel) for r in prof[prof["item"] == "STALL_share"].itertuples()}
+    st = {(r.region, r.animal, r.member): float(r.rel) for r in prof[prof["item"] == "LEVL_share"].itertuples()}
     from capri_mod.data.loaders import load_regional_animal_numbers
     herds = load_regional_animal_numbers(ROOT / "capri_data")          # the model's names (HFRS) and units
     traj = BaselineTrajectory.from_file(ROOT / "capri_data" / "scenarios" / "capri_ref_2030")
@@ -35,10 +36,10 @@ def test_the_lownfeed_members_heads_are_the_2030_runs_member_herds():
 
 
 def test_a_single_activity_animals_heads_are_its_level_ratio():
-    """A model animal of one CAPRI activity (SCOW, PIGF, SOWS, HENS, POUF, SHGM, SHGF) has STALL_share 1; its herd
-    grows as CAPRI's level from 2017 to 2030 (the trajectory's factor), so its heads per level unit are
-    capri_level_ratio.csv's (2 December 2026: within 0.08% in every region; the poultry's 1000 and 186 the model's
-    thousand head per CAPRI's million)."""
+    """A model animal of one CAPRI activity (SCOW, PIGF, SOWS, HENS, POUF, SHGM, SHGF) has a level share of 1; its
+    level grows as CAPRI's from 2017 to 2030 (the trajectory's factor), so its units per level unit are
+    capri_level_ratio.csv's, 1 since the switch to CAPRI's activity levels (9 December 2026; until then the model's
+    heads per CAPRI level, the poultry's 1000 and 186 the model's thousand head per CAPRI's million)."""
     m = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation" / "lownfeed_effects_members_2030.csv",
                     keep_default_na=False)
     r = pd.read_csv(ROOT / "capri_data" / "2017" / "supply" / "capri_level_ratio.csv", index_col=0)

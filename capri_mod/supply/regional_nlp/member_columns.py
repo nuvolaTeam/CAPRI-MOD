@@ -23,9 +23,13 @@ feasible set is the same. The solve returns the full layout: X and z from the he
 rows', the members' rows' multipliers from the eliminated columns' first-order conditions, so every reader of the
 solution sees the full form's primal-dual point.
 
-Departures from CAPRI: none from the split form (an exact change of variables). Kept from it: CAPRI's activity bounds
-(supply/set_supply_bounds.gms, per MAACT) stay on the model animal's sum of its members, and the coefficients still come from the model
-animals' data and the split tables (form A; form B, each member's own DATA rows, is the next step of the sets plan).
+Departures from CAPRI: none from the split form (an exact change of variables). CAPRI's activity bounds
+(supply/set_supply_bounds.gms, per MAACT) are on each member's herd variable (supply.cattle_member_bounds "capri",
+problem.py, since 9 December 2026; "sum" keeps them on the model animal's sum of its members, the form before). The
+coefficients come from the model animals' data and the split tables (form A); at the 2030 baseline every member's
+quantities per unit of level equal CAPRI's DATA per activity (LEVL, MANN, MANP, MANK, COMI, BEEF; the switch to CAPRI's
+activity levels, section 8 of its plan in the knowledge base), so form B (each member's own DATA rows) would change no
+number there. A base-year run has no members' terms (they come with the 2030 ration trajectory).
 """
 from __future__ import annotations
 

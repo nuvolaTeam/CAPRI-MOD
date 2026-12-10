@@ -26,7 +26,6 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
-from paths import REFERENCE  # noqa: E402
 
 sys.path.insert(0, str(ROOT))
 from capri_mod.csvio import read_csv, to_csv  # noqa: E402
@@ -34,9 +33,11 @@ from capri_mod.csvio import read_csv, to_csv  # noqa: E402
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--simini", type=Path, default=REFERENCE / "simini" / "simini_21730")
+    ap.add_argument("--simini", type=Path, help="a folder of the sim_ini listings (default: from the raw set)")
     ap.add_argument("--base-year", default="2017")
     a = ap.parse_args()
+    from raw_set import ReferenceDir      # sim_ini_21730's listings from the raw set (until 9 Dec 2026 capri_sources)
+    a.simini = a.simini or ReferenceDir()
 
     out = ROOT / "capri_data" / a.base_year / "policy"
     out.mkdir(parents=True, exist_ok=True)

@@ -17,9 +17,18 @@ per-CAPRI-head coefficients gave base balances far from CAPRI's (EU: young cattl
 produced 17.4 m against 5.5 m used); per model head, each region's base flows are CAPRI's
 own. Spain has no res_17 dump in the project: its per-CAPRI-head coefficients (earlier
 build) are scaled with CAPRI's 2030 activity levels (capri_mann_days_2030.csv)
-(REGISTERED). Base value per head = CAPRI unit value (UVAG) of the young animal, national.
+(REGISTERED). Base value per head = CAPRI unit value (UVAG) of the young animal, national; Turkey's from its national
+row TUR (until 8 December 2026 the dumps' pattern took 8-letter regions only, so Turkey's regions held the median of
+the other countries, 26% to 37% below CAPRI's: KNOWN_ISSUES K267).
 
     python tools/build/build_young_animals.py [--dump-dir DIR]
+    python tools/build/build_young_animals.py --national-values
+
+--national-values sets the values per head alone, without the dumps: each country's base year UVAG of its young
+animals as CAPRI's 2030 reference holds it ("BAS" of res_2_1730greendeal_refdefaulta's dataOut, the raw set's extract
+capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/young_animal_prices.parquet,
+tools/build/build_young_animal_prices_2030.py), the mean of the good's products as above; it stops unless every
+country but Turkey keeps its value (the dumps' national UVAG, within 1e-9).
 
 Writes capri_data/2017/supply/young_animals_2017.csv and young_animals_by_sex_2017.csv (region, category,
 base_net_export, value_eur_head), each with <name>_coef.csv (region, category, side, activity, coefficient),
@@ -72,9 +81,44 @@ VARIANTS = (("young_animals_2017.csv", BAL_POOLED), ("young_animals_by_sex_2017.
 
 def main() -> None:
     global BAL
+    if "--national-values" in sys.argv:
+        for name, bal in VARIANTS:
+            national_values(_ROOT / "capri_data" / "2017" / "supply" / name, bal)
+        return
     for name, bal in VARIANTS:
         BAL = bal
         build(name)
+
+
+def national_values(dest: Path, bal: dict) -> None:
+    """The values per head of dest's young animals from the national base year UVAG of CAPRI's 2030 reference (module
+    docstring, --national-values); every country but Turkey must keep its value."""
+    sys.path.insert(0, str(_ROOT / "tools" / "lib"))
+    from _sources_io import read_source
+    import importlib.util as _iu
+    _sp = _iu.spec_from_file_location("_mr", _ROOT / "tools" / "lib" / "_model_regions.py")
+    _mr = _iu.module_from_spec(_sp); _sp.loader.exec_module(_mr)
+    t = read_source(_ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta"
+                    / "young_animal_prices.parquet", keep_default_na=False)
+    t = t[(t["item"] == "UVAG") & (t.year == "BAS")]
+    uv = {(r_[:2], p_): float(x_) for r_, p_, x_ in zip(t.region, t["product"], t.value)}
+    res = read_young_animals(dest)
+    changed = {}
+    for reg, rec in res.items():
+        cc = _mr.national_code(reg)[:2]
+        for b, x in rec.items():
+            vals = [uv.get((cc, i)) for i in bal[b][2]]
+            if any(v_ is None for v_ in vals):
+                raise SystemExit(f"{reg} {b}: no base year UVAG of {bal[b][2]} for {cc}")
+            new = sum(vals) / len(vals)
+            old = float(x["value_eur_head"])
+            if abs(new / old - 1.0) > 1e-9:
+                if cc != "TU":
+                    raise SystemExit(f"{reg} {b}: {old} in the table against CAPRI's {new} (only Turkey may change)")
+                changed[(cc, b)] = (old, new)
+                x["value_eur_head"] = new
+    write_young_animals(dest, res)
+    print(f"wrote {dest}: values per head changed {[(k, round(o, 3), round(n, 3)) for k, (o, n) in sorted(changed.items())]}")
 
 
 def build(dest_name: str) -> None:
@@ -85,7 +129,8 @@ def build(dest_name: str) -> None:
     import pandas as pd
     herds = _read_csv(_ROOT / "capri_data" / "2017" / "supply" / "animal_numbers.csv", index_col=0)
     items = {i for b in BAL.values() for i in b[0] | b[1]}
-    row = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.'([A-Z0-9]{4})'\.'([A-Z0-9]{4})'\.'Y'\s+(-?\d[\d.Ee+\-]*)")
+    # the regions' and the countries' rows, Turkey's national row TUR included (8 December 2026, K267)
+    row = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6}|TUR)'\.'([A-Z0-9]{4})'\.'([A-Z0-9]{4})'\.'Y'\s+(-?\d[\d.Ee+\-]*)")
     v = defaultdict(dict)
     for f in glob.glob(str(args.dump_dir / "res_17*.txt")):
         for line in open(f, errors="ignore"):
@@ -93,7 +138,7 @@ def build(dest_name: str) -> None:
             if not m:
                 continue
             r8, a, it, val = m.group(1), m.group(2), m.group(3), float(m.group(4))
-            if (a in MAP and (it in items or it == "LEVL")) or (a == "UVAG" and r8.endswith("000000")):
+            if (a in MAP and (it in items or it == "LEVL")) or (a == "UVAG" and (r8.endswith("000000") or r8 == "TUR")):
                 v[r8][(a, it)] = val
 
     import importlib.util as _iu
@@ -155,7 +200,7 @@ def build(dest_name: str) -> None:
 
     nat_uvag = {}
     for r8, d in v.items():
-        if r8.endswith("000000"):
+        if r8.endswith("000000") or r8 == "TUR":                      # Turkey's: key TU (national_code TUR)
             nat_uvag[r8[:2]] = {b: (sum(d.get(("UVAG", i), 0.0) for i in BAL[b][2]) / len(BAL[b][2])) for b in BAL}
     res, nat_used = {}, 0
     for reg in herds.index:
@@ -184,14 +229,11 @@ def build(dest_name: str) -> None:
                       "value_eur_head": float(nat_uvag.get(_mr.national_code(reg)[:2], {}).get(b, 0.0))}
         if rec:
             res[reg] = rec
-    # countries without a national UVAG in the dumps (Spain): median of the other countries (REGISTERED)
-    import statistics as _st
-    med = {b: _st.median([r[b]["value_eur_head"] for r in res.values() if b in r and r[b]["value_eur_head"] > 0])
-           for b in BAL}
-    for r in res.values():
-        for b, x in r.items():
-            if not x["value_eur_head"]:
-                x["value_eur_head"] = med[b]
+    # every country's own national UVAG (until 8 December 2026 a country without one took the median of the others, a
+    # proxy that Turkey's regions held, its national row TUR unread; none needs it since): a missing one stops the build
+    miss = sorted({(reg, b) for reg, r in res.items() for b, x in r.items() if not x["value_eur_head"]})
+    if miss:
+        raise SystemExit(f"no national UVAG of the young animal for {miss[:10]} ({len(miss)}): the dumps' national rows")
     # source: CAPRI 2017 regional results (res_17*): YCAM/YCAF/YBUL/YHEI/YCOW/YPIG outputs and ICAM/ICAF/IBUL/IHEI/ICOW/
     # IPIG inputs per 1000 head, LEVL weights; national UVAG; supply_model.gms INPANI_. Units: head per head; 1000 head
     # (base_net_export); EUR per head (value)

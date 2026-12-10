@@ -2374,6 +2374,45 @@ COMMENT ON TABLE src_klsrp_factors_nuts2_crop IS 'CAPRI''s p_KLSRP(RALL, COLS, k
 INSERT INTO value_units VALUES
   ('src_klsrp_factors_nuts2_crop', 'value', NULL, 'open', 'KLSR, KLSRP: t per ha and year (def_cbalance.gms l. 1502); P: a factor');
 
+-- file: capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/feed_bulk_prices.parquet
+CREATE TABLE src_feed_bulk_prices (
+    region VARCHAR NOT NULL,
+    item VARCHAR NOT NULL CHECK (item IN ('UVAG', 'UvagE', 'PSHW')),
+    product VARCHAR NOT NULL CHECK (product IN ('FCER', 'FPRO', 'FENE', 'FMIL', 'FOTH')),
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, item, product)
+);
+COMMENT ON TABLE src_feed_bulk_prices IS 'CAPRI''s 2030 Green Deal reference''s purchased feed bulk prices at 2030, national rows (region <MS>000000 and TUR) of dataOut(region, "", UVAG | UvagE | PSHW, bulk, 2030) (the raw set nuvolaTeam/capri-mod-raw, capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut), written and read back by tools/build/build_feed_bulk_prices_2030.py (capri_feed_bulk_prices_2030.csv; KNOWN_ISSUES K268)';
+INSERT INTO value_units VALUES
+  ('src_feed_bulk_prices', 'value', 'U_EuPerTon', 'capri', 'CAPRI dataOut(region, "", item, bulk, 2030): EUR per t');
+
+-- file: capri_data/sources/raw/capri/results/baseline/results_1770/captrd_series_levl_yild.parquet
+CREATE TABLE src_captrd_series_levl_yild (
+    capri_region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    item VARCHAR NOT NULL CHECK (item IN ('LEVL', 'YILD')),
+    position VARCHAR NOT NULL CHECK (position IN ('BASM', 'series')),
+    year INTEGER NOT NULL CHECK (year IN (2017, 2030, 2040, 2050)),
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (capri_region, activity, item, year)
+);
+COMMENT ON TABLE src_captrd_series_levl_yild IS 'CAPRI''s trend projection CAPTRD, results_1770 (base 2017): p_result(region, activity, LEVL | YILD, 2030 | 2040 | 2050, "series"), the final reconciled trend, and its base mean p_result(..., "BASM") as the base year''s (year 2017; the same in every simulation year; CAPRI''s 2017 results); CAPRI''s regions (eight characters) of the model''s countries, the activities the trajectories carry and the crops of CAPRI''s land aggregates (the raw set nuvolaTeam/capri-mod-raw, capri/results/baseline/results_1770/p_result), written and read back by tools/build/build_captrd_trajectory.py (capri_data/scenarios/captrd_2030; KNOWN_ISSUES K270)';
+INSERT INTO value_units VALUES
+  ('src_captrd_series_levl_yild', 'year', NULL, 'open', 'a calendar year, not a quantity'),
+  ('src_captrd_series_levl_yild', 'value', NULL, 'open', 'CAPRI p_result series: LEVL in CAPRI''s activity units (1000 ha, 1000 heads), YILD in CAPRI''s yield units per activity');
+
+-- file: capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/activity_toou_2030.parquet
+CREATE TABLE src_activity_toou_2030 (
+    region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    item VARCHAR NOT NULL CHECK (item IN ('LEVL', 'TOOU')),
+    value DOUBLE NOT NULL,
+    PRIMARY KEY (region, activity, item)
+);
+COMMENT ON TABLE src_activity_toou_2030 IS 'CAPRI''s 2030 Green Deal reference''s levels and total output per animal activity, dataOut(region, "", activity, LEVL | TOOU, 2030) of the model''s regional units and CAPRI''s animal activities (the raw set nuvolaTeam/capri-mod-raw, capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut); written by tools/build/build_livestock_output_value_2030.py --download, read by it (KNOWN_ISSUES K273)';
+INSERT INTO value_units VALUES
+  ('src_activity_toou_2030', 'value', NULL, 'open', 'CAPRI dataOut(region, "", activity, item, 2030): LEVL in 1000 heads of the activity, TOOU in EUR per unit of level (2030 money)');
+
 -- file: capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/young_animal_prices.parquet
 CREATE TABLE src_young_animal_prices (
     region VARCHAR NOT NULL,
@@ -2386,6 +2425,18 @@ CREATE TABLE src_young_animal_prices (
 COMMENT ON TABLE src_young_animal_prices IS 'CAPRI''s 2030 Green Deal reference''s young-animal prices, national rows (region <MS>000000 and TUR) of dataOut(region, "", UVAG | PPRI | PSHW | UvagE, xxOmYani, BAS | 2030) (the raw set nuvolaTeam/capri-mod-raw, capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut), written and read back by tools/build/build_young_animal_prices_2030.py (capri_young_animal_prices_2030.csv; KNOWN_ISSUES K267)';
 INSERT INTO value_units VALUES
   ('src_young_animal_prices', 'value', 'U_EuPerHd', 'capri', 'CAPRI dataOut(region, "", item, young animal, year): EUR per head');
+
+-- file: capri_data/sources/raw/capri/results/simini/sim_ini_21730/animal_days.parquet
+CREATE TABLE src_animal_days (
+    region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    year VARCHAR NOT NULL CHECK (year IN ('BAS', '2030')),
+    value DOUBLE NOT NULL CHECK (value > 0),
+    PRIMARY KEY (region, activity, year)
+);
+COMMENT ON TABLE src_animal_days IS 'CAPRI''s production days of its animal activities at the base year and at the 2030 simulation start, sim_ini_21730''s DATA(region, MAACT, "DAYS", BAS | Y) (the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730/DATA), CAPRI''s regions of the model''s countries; written by tools/build/build_animal_days.py (--download), which writes from it the model''s inputs of the years, supply/animal_days_2017.csv (BAS) and animal_days_2030.csv (Y), for the results'' herd LEVL x DAYS / 365 (capri_mod/supply/herd.py; KNOWN_ISSUES K271)';
+INSERT INTO value_units VALUES
+  ('src_animal_days', 'value', NULL, 'open', 'days per year an animal of the activity stands (CAPRI''s DAYS)');
 
 -- file: capri_data/sources/raw/capri/results/sim_ini_21730/onfarm_items.parquet
 CREATE TABLE src_onfarm_items (

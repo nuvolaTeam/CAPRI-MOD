@@ -186,6 +186,25 @@ INSERT INTO value_units VALUES
   ('traj_capri_price_ratios_2030', 'deflator', NULL, 'open', 'capri_price_ratios_2030.deflator: unit to be established'),
   ('traj_capri_price_ratios_2030', 'real_ratio', NULL, 'open', 'capri_price_ratios_2030.real_ratio: unit to be established');
 
+-- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_feed_bulk_prices_2030.csv
+CREATE TABLE traj_capri_feed_bulk_prices_2030 (
+    ms VARCHAR NOT NULL,
+    product VARCHAR NOT NULL CHECK (product IN ('FCER', 'FPRO', 'FENE', 'FMIL', 'FOTH')),
+    uvag_2017 DOUBLE NOT NULL CHECK (uvag_2017 > 0),
+    uvag_2030 DOUBLE NOT NULL CHECK (uvag_2030 > 0),
+    uvage_2030 DOUBLE NOT NULL CHECK (uvage_2030 > 0),
+    deflator DOUBLE NOT NULL CHECK (deflator > 0),
+    ratio_uvage DOUBLE NOT NULL CHECK (ratio_uvage > 0),
+    PRIMARY KEY (ms, product)
+);
+COMMENT ON TABLE traj_capri_feed_bulk_prices_2030 IS 'CAPRI''s 2030 purchased feed bulk prices as its supply models hold them, per member state (KNOWN_ISSUES K268, register DEP-14; tools/build/build_feed_bulk_prices_2030.py): the rations'' 2017 price (capri_price_ratios_2030.csv uvag_2017, CAPREG''s UVAG), CAPRI''s reported 2030 UVAG and its 2030 expected unit value UvagE (DATA(MS, "UVAG", IOE, "Y") at the simulation year''s start, capmod/inflation_and_trend_interpolation.gms l. 54, 65; equal to the supply balance''s dual PSHW in its 2030 Green Deal reference, res_2_1730greendeal_refdefaulta dataOut, national rows); ratio_uvage = UvagE 2030 / UVAG 2017 / deflator, the rations'' factor to 2030 (capri_mod/projection/prices.py ration_bulk_price_index). UvagE differs from the reported UVAG for FENE in NO, TU, UK. ms: the two letters of capri_price_ratios_2030.csv (TU Turkey''s).';
+INSERT INTO value_units VALUES
+  ('traj_capri_feed_bulk_prices_2030', 'uvag_2017', 'U_EuPerTon', 'capri', 'CAPREG''s UVAG of the bulk, 2017: EUR per t'),
+  ('traj_capri_feed_bulk_prices_2030', 'uvag_2030', 'U_EuPerTon', 'capri', 'DATA(MS, "UVAG", bulk, 2030): EUR per t, 2030 money'),
+  ('traj_capri_feed_bulk_prices_2030', 'uvage_2030', 'U_EuPerTon', 'capri', 'DATA(MS, "UvagE", bulk, 2030): EUR per t, 2030 money'),
+  ('traj_capri_feed_bulk_prices_2030', 'deflator', 'U_ratio', 'builder', 'capri_price_ratios_2030.csv''s deflator: CAPRI''s input price index 2030 / 2017'),
+  ('traj_capri_feed_bulk_prices_2030', 'ratio_uvage', 'U_ratio', 'builder', 'UvagE 2030 / UVAG 2017 / deflator');
+
 -- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_young_animal_prices_2030.csv
 CREATE TABLE traj_capri_young_animal_prices_2030 (
     ms VARCHAR NOT NULL,

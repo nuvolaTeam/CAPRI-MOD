@@ -199,8 +199,8 @@ class LivestockBlock:
         return float(d) * float(rel) if rel is not None and rel == rel else 0.0
 
     def _split_premium_change(self, a: str, gains: str, gives: str, s_gains: float, s_gives: float) -> float:
-        r"""The premium cut's change on a split column (EUR per stall moved, 1000 EUR per 1000 stalls) with
-        supply.cattle_member_terms: the stalls moved from CAPRI's activity `gives` to `gains` take their own premiums'
+        r"""The premium cut's change on a split column (EUR per unit of level moved, 1000 EUR per 1000 levels: CAPRI's LEVL,
+        a stall place until 9 December 2026) with supply.cattle_member_terms: the levels moved from CAPRI's activity `gives` to `gains` take their own premiums'
         changes, the activity's change per head of its own herd.
 
         CAPRI's GAMS (capmod/calculate_premiums.gms l. 91-107):
@@ -213,7 +213,7 @@ class LivestockBlock:
 
         prmcut.gms per CAPRI activity at the steps' levels (premium_response.PremiumResponse.factors: d_m, the
         activity's change as a share of the model animal's base premium). In this project's notation, the member's
-        premium per stall of its herd x_m = s_m X0 at the base is P0 X0 (s_m PRME(m) / sum_i s_i PRME_0(i)) / x_m0,
+        premium per unit of its level x_m = s_m X0 at the base is P0 X0 (s_m PRME(m) / sum_i s_i PRME_0(i)) / x_m0,
         so its change P0 d_m / s_m (P0 d_m: ev.premium_member_change), and the split column's
         P0 d_gains / s_gains - P0 d_gives / s_gives. Departures from CAPRI: CAPRI's activities are its own columns;
         here the change per head of the member at its base share (the split's shift moves s_m within the step)."""
@@ -228,10 +228,10 @@ class LivestockBlock:
         return out
 
     def _cattle_columns(self, Qa, ca, Aa, ba, start, labels, n):
-        """One column z per split of a cattle animal into CAPRI's activities (1000 stalls moved from one CAPRI
-        activity to another, CATTLE_SPLIT_MEMBERS): the intensity pairs (BULF: BULL/BULH; HFRS: HEIL/HEIH, the port of CAPRI's bull and heifer splits),
+        """One column z per split of a cattle animal into CAPRI's activities (1000 levels, CAPRI's LEVL, moved from one
+        CAPRI activity to another, CATTLE_SPLIT_MEMBERS): the intensity pairs (BULF: BULL/BULH; HFRS: HEIL/HEIH, the port of CAPRI's bull and heifer splits),
         the replacement heifers (HFRS:rep, HEIR against HEIH) and the calves (CALV:male CAMF against CAMR, CALV:female
-        CAFF against CAFR). As the dairy split: manure-driven rows x (MANN per stall, a - b) / average; the feed
+        CAFF against CAFR). As the dairy split: manure-driven rows x (MANN per level, a - b) / average; the feed
         block's requirement rows (feeding inside); bounds a = s_a X + z >= 0 and b = s_b X - (sum of the z taking from
         b) >= 0; PMP from CAPRI's own terms (q_z; splits taking from the same activity share its term q_b as their
         cross term); linear term from the base duals, plus the CHANGES under the scenario: beef revenue (beef per
@@ -294,7 +294,7 @@ class LivestockBlock:
                     # the margin on the net put (SUPBAL_, K265), the income's output its whole value (CAPRI's TOOU)
                     dv += g_ * self._netput_share(a, "BEEF")
                     d_out = g_
-            for g, rec in ycoef.items():                          # young animals bought and sold per stall
+            for g, rec in ycoef.items():                          # young animals bought and sold per level
                 chg = float(rec.get("value_eur_head", 0.0) or 0.0) * (float(yr.get(g, 1.0)) - 1.0)
                 if not chg:
                     continue

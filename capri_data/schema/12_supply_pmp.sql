@@ -24,6 +24,39 @@ INSERT INTO value_units VALUES
   ('pmp_capri_2030', 'x_i', 'U_1000ha', 'capri', 'CAPRI''s 2030 reference LEVL of the territory group, summed over the model activity''s CAPRI activities'),
   ('pmp_capri_2030', 'x_j', 'U_1000ha', 'capri', 'CAPRI''s 2030 reference LEVL of the territory group, summed over the model activity''s CAPRI activities');
 
+-- file: capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_recipe_2030_mix.csv
+CREATE TABLE pmp_recipe_2030_mix (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    activity VARCHAR NOT NULL REFERENCES model_activities (code),
+    g_xx_extra DOUBLE NOT NULL CHECK (g_xx_extra >= 0),
+    g_xz DOUBLE NOT NULL,
+    g_zz DOUBLE NOT NULL CHECK (g_zz >= 0),
+    x DOUBLE NOT NULL CHECK (x > 0),
+    capri_region VARCHAR NOT NULL,
+    PRIMARY KEY (region, activity)
+);
+COMMENT ON TABLE pmp_recipe_2030_mix IS 'As pmp_capri_2030_mix.csv with the recipe''s terms (recipe_2030_quad_techn.parquet, tools/build/build_pmp_recipe.py) in place of CAPRI''s (build_pmp_capri_2030.py --techn ... --out pmp_recipe_2030.csv; supply.pmp_source recipe, the PMP switch, 9 December 2026): CAPRI''s 2x2 technology block p_pmpQuadTechn(act, T1/T2) of each crop with both technologies in the mix columns'' variables (X, z), x_T1 = X/2 + z, x_T2 = X/2 - z (S1, docs/dev/CROP_TECHNOLOGY_MIX_COLUMNS.md): g_xx_extra = (Q_XX - c) X^2 added to the crop''s diagonal of pmp_capri_2030 (c its collapsed curvature), g_xz = Q_Xz X^2, g_zz = Q_zz X^2 (tools/build/build_pmp_capri_2030.py, mix_terms)';
+INSERT INTO value_units VALUES
+  ('pmp_recipe_2030_mix', 'g_xx_extra', 'U_EuPerHa', 'builder', '(Q_XX - c) X^2: CAPRI''s technology block (1000 EUR per (1000 ha)^2) in (X, z) times the crop''s level squared, the convention of pmp_capri_2030.g'),
+  ('pmp_recipe_2030_mix', 'g_xz', 'U_EuPerHa', 'builder', 'Q_Xz X^2, as g_xx_extra'),
+  ('pmp_recipe_2030_mix', 'g_zz', 'U_EuPerHa', 'builder', 'Q_zz X^2, as g_xx_extra'),
+  ('pmp_recipe_2030_mix', 'x', 'U_1000ha', 'capri', 'CAPRI''s 2030 reference LEVL of the crop in its CAPRI region');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_recipe_2030_cattle_members.csv
+CREATE TABLE pmp_recipe_2030_cattle_members (
+    region VARCHAR NOT NULL REFERENCES regional_units (region),
+    animal VARCHAR NOT NULL CHECK (animal IN ('DCOW', 'BULF', 'HFRS', 'CALV')),
+    member VARCHAR NOT NULL CHECK (member IN ('DCOL', 'DCOH', 'BULL', 'BULH', 'HEIL', 'HEIH', 'HEIR', 'CAMF', 'CAMR',
+                                              'CAFF', 'CAFR')),
+    q DOUBLE NOT NULL CHECK (q > 0),
+    level DOUBLE NOT NULL CHECK (level > 0),
+    PRIMARY KEY (region, animal, member)
+);
+COMMENT ON TABLE pmp_recipe_2030_cattle_members IS 'As pmp_capri_2030_cattle_members.csv with the recipe''s terms (recipe_2030_quad_techn.parquet) in place of CAPRI''s pmppar_21730 (build_cattle_member_pmp_2030.py --techn ... --out; supply.pmp_source recipe, the PMP switch, 9 December 2026); the levels CAPRI''s 2030 reference''s: CAPRI''s 2030 PMP terms of its cattle activities and their 2030 levels per model region (tools/build/build_cattle_member_pmp_2030.py, from the raw set: pmppar_21730<CC>defaulta p_pmpQuadTechn(r, act, T, T), res_2_1730greendeal_refdefaulta dataOut LEVL 2030): the cattle members'' QUADRA_ in CAPRI''s form (supply.cattle_member_pmp "capri"; supply/livestock.py _member_pmp_block)';
+INSERT INTO value_units VALUES
+  ('pmp_recipe_2030_cattle_members', 'q', NULL, 'open', 'CAPRI''s p_pmpQuadTechn(r, act, "T", "T") of its 2030 calibration over deflator(2030): 1000 EUR (2017) per (1000 head of CAPRI''s level) squared, the coefficient of 0.5 x level^2 in QUADRA_'),
+  ('pmp_recipe_2030_cattle_members', 'level', 'U_1000hd', 'capri', 'CAPRI''s LEVL of the activity at 2030 in its 2030 Green Deal reference (animals produced per year for the fattening activities)');
+
 -- file: capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030_mix.csv
 CREATE TABLE pmp_capri_2030_mix (
     region VARCHAR NOT NULL REFERENCES regional_units (region),

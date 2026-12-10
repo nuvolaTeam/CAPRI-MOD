@@ -14,12 +14,13 @@ at run time from cost tables in the code plus three data files:
     dat\\scen\\ghgtech\\holdingsLSU.gdx                   holdings by size class
     dat\\envind\\nvzShare_LU.gdx                          Nitrates-Directive zone shares
 
-The exports supplied are GAMS text dumps (Parameter name(*,*) / 'a'.'b' value, ... /),
-whatever their file extension. This script parses them and writes one long-format CSV
-per symbol to capri_data/2017/abatement/ammonia/, with named columns, so the model
-reads CSV only.
+The six files are read from the raw set (tools/lib/raw_set.py: dat/miterra/LitRev_non_changeable_parameters,
+LitRev_inputs, LitRev_input_manStor, LitRevAmmoTech, dat/scen/ghgtech/holdingsLSU, dat/envind/nvzShare_LU), every
+parameter in the file's order (GAMS's Eps as 0, NA as an empty value); until 9 December 2026 from GAMS text dumps of
+the same files (parse_dump). One long-format CSV per symbol read (READ) goes to capri_data/2017/abatement/ammonia/,
+with named columns, so the model reads CSV only.
 
-Usage:  python tools/build/build_ammonia_tech_inputs.py <dump> [<dump> ...]
+Usage:  python tools/build/build_ammonia_tech_inputs.py [--raw DIR]   # DIR: a local copy of the raw set's capri/
 """
 from __future__ import annotations
 
@@ -171,12 +172,33 @@ def write(symbols: dict) -> list:
     return written
 
 
+#: the raw set's folders of the six files, in the order the dumps were read until 9 December 2026
+SOURCES_RAW = ("dat/miterra/LitRev_non_changeable_parameters", "dat/miterra/LitRev_inputs",
+               "dat/miterra/LitRev_input_manStor", "dat/miterra/LitRevAmmoTech", "dat/scen/ghgtech/holdingsLSU",
+               "dat/envind/nvzShare_LU")
+
+
+def read_raw(raw=None) -> dict:
+    """{symbol: [(keys tuple, value), ...]} of every parameter of the six files on the raw set (Eps 0, NA nan)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))
+    from raw_set import symbol, symbols_of
+    out = {}
+    for src in SOURCES_RAW:
+        for name in symbols_of(src, raw).query("type == 'parameter'").symbol:
+            t = symbol(src, name, raw)
+            dims = [c for c in t.columns if re.fullmatch(r"d\d+", c)]
+            out[name] = list(zip(zip(*(t[c].astype(str) for c in dims)), t.value.astype(float)))
+    return out
+
+
 if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
+    args = ap.parse_args()
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))
     from paths import SOURCES  # noqa: E402
-    allsym = {}
-    for a in sys.argv[1:]:
-        allsym.update(parse_dump(Path(a)))
+    allsym = read_raw(args.raw)
     allsym = norway_mirror(allsym, SOURCES / "gams" / "envind" / "ammo.gms")
     for name, n, cols in write(allsym):
         print(f"{name:34s} {n:7d} rows  columns: {', '.join(cols)}")

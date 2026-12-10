@@ -75,7 +75,7 @@ from pathlib import Path
 
 import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
-from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repository)
+from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of the raw set's files)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 from _calibration import DATA_COL, MARKET_DUMP, elas_file  # noqa: E402  (a year's calibration point and terms)
 
@@ -86,10 +86,9 @@ from capri_mod.csvio import read_csv, to_csv  # noqa: E402
 
 from _capri_nq import read_supply_hessian  # noqa: E402
 
-UP = EXPORTS
-ELAS = UP / "elas_2_1730defaulta.csv"
-DATA = UP / "data_market_1730defaulta.csv"
-DUMP = UP / "markmarket_greendeal_1730et_base_1717.txt"
+ELAS = ExportListing("elas_2_1730defaulta.csv")
+DATA = ExportListing("data_market_1730defaulta.csv")
+DUMP = ExportListing("markmarket_greendeal_1730et_base_1717.txt")
 RMS_TO_RM = ROOT / "capri_data" / "codes" / "rms_to_rm.csv"
 UNITS = ROOT / "capri_data" / "sources" / "intermediate" / "capri_res" / "gd2030_endotech_ini_nbalance.parquet"
 
@@ -134,7 +133,7 @@ def main():
     year = ap.parse_args().year
     F = outputs(year)
     OUT, PROD_OUT, FEED_ENERGY = F["noneu_market_supply_nq"], F["noneu_market_prod"], F["noneu_feed_energy"]
-    ELAS, DUMP, col = EXPORTS / f"{elas_file(year)}.csv", EXPORTS / f"{MARKET_DUMP[year]}.txt", DATA_COL[year]
+    ELAS, DUMP, col = ExportListing(f"{elas_file(year)}.csv"), ExportListing(f"{MARKET_DUMP[year]}.txt"), DATA_COL[year]
     from _market_regions import model_region  # the market's grouping step (tools/lib/_market_regions.py)
     from build_bilateral_market import CAPRI as CAPRI_TO_MODEL       # CAPRI product -> model commodity
     to_model = dict(CAPRI_TO_MODEL)
@@ -270,8 +269,8 @@ def build_land_market(data: dict, rm_of: dict, regions: set, model_region, year:
     file in hand, and the 2030 constants would not reproduce the 2017 land at the 2017 rents. The model's choice
     (KNOWN_ISSUES K253)."""
     import numpy as np
-    from paths import REFERENCE
-    sim = REFERENCE / "simini" / "simini_21730"
+    from raw_set import ReferenceDir
+    sim = ReferenceDir()                          # sim_ini_21730's listings from the raw set (9 December 2026)
     alu = read_csv(sim / "p_aLU.csv.gz", keep_default_na=False)
     blu = read_csv(sim / "p_bLu.csv.gz", keep_default_na=False)
     vl = read_csv(sim / "v_land.csv.gz", keep_default_na=False)

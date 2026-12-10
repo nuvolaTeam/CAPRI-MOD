@@ -3,7 +3,8 @@
 
 Compared per CAPRI region: each activity's curvature on its level (technologies collapsed, c = 1 / (1' Qt^-1 1)) and
 each crop group's terms. Reported: the ratio recipe / CAPRI by activity (median and 10th / 90th percentile over the
-regions, share of regions within 5%) and for the group terms.
+regions, share of regions within 1%, the tolerance agreed with the project lead on 8 December 2026 for pairs where the
+model and CAPRI use the same terms, and within 5%) and for the group terms.
 
 With --year 2017 the recipe's 2017 terms are compared with CAPRI's base-year (CAPREG) terms of the model's regions
 (capri_data/sources/intermediate/capreg/pmp_quad_techn.parquet: the first technology's diagonal term, Q(T1, T1) or Q(T, T); the group
@@ -30,6 +31,9 @@ def _read_csv(path, *a, **k):
     k.setdefault("float_precision", "round_trip")
     return pd.read_csv(path, *a, **k)
 ROOT = Path(__file__).resolve().parents[2]
+#: the tolerance (8 December 2026, the project lead's "ok": 1% where the model and CAPRI use the same terms, each pair
+#: outside it explained; tools/check/supply_point_elas_check.py's TOL)
+TOL = 0.01
 SRC = ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp"
 
 
@@ -65,17 +69,20 @@ def main() -> None:
     j.index.names = ["region", "activity"]
     g = j.groupby(level="activity")["ratio"]
     tab = pd.DataFrame({"regions": g.size(), "median": g.median(), "p10": g.quantile(0.1), "p90": g.quantile(0.9),
+                        "within 1%": g.apply(lambda s: float(((s - 1).abs() < TOL).mean())),
                         "within 5%": g.apply(lambda s: float(((s - 1).abs() < 0.05).mean()))})
     print("activity curvature, recipe / CAPRI's 2030 term")
     print(tab.round(3).to_string())
-    print(f"all activities: {len(j)} region x activity pairs, within 5%: {((j.ratio - 1).abs() < 0.05).mean():.1%}, "
+    print(f"all activities: {len(j)} region x activity pairs, within 1%: {((j.ratio - 1).abs() < TOL).mean():.1%}, "
+          f"within 5%: {((j.ratio - 1).abs() < 0.05).mean():.1%}, "
           f"within 20%: {((j.ratio - 1).abs() < 0.2).mean():.1%}")
     pe = _read_csv(SRC / "pmp_quad_pact_2030.parquet").set_index(["region", "group1", "group2"])["value"]
     pr = _read_csv(SRC / f"recipe_{a.year}_quad_pact.parquet").set_index(["region", "group1", "group2"])["value"]
     k = pd.concat({"capri": pe, "recipe": pr}, axis=1).dropna()
     d = k[k.index.get_level_values(1) == k.index.get_level_values(2)]
     rr = d.recipe / d.capri
-    print(f"group diagonal terms: {len(d)}, ratio median {rr.median():.3f}, within 5%: {((rr - 1).abs() < 0.05).mean():.1%}; "
+    print(f"group diagonal terms: {len(d)}, ratio median {rr.median():.3f}, within 1%: {((rr - 1).abs() < TOL).mean():.1%}, "
+          f"within 5%: {((rr - 1).abs() < 0.05).mean():.1%}; "
           f"all group terms: max abs difference / diagonal scale "
           f"{((k.recipe - k.capri).abs() / d.capri.abs().median()).max():.3f}")
     if a.out:
@@ -91,17 +98,19 @@ def check_2017(a) -> None:
     j["ratio"] = j.value_recipe / j.value_capri
     g = j.groupby("activity")["ratio"]
     tab = pd.DataFrame({"regions": g.size(), "median": g.median(), "p10": g.quantile(0.1), "p90": g.quantile(0.9),
+                        "within 1%": g.apply(lambda s: float(((s - 1).abs() < TOL).mean())),
                         "within 5%": g.apply(lambda s: float(((s - 1).abs() < 0.05).mean()))})
     print("2017: first technology's term, recipe / CAPRI's CAPREG term (model regions named as CAPRI's)")
     print(tab.round(3).to_string())
-    print(f"all: {len(j)} pairs, within 5%: {((j.ratio - 1).abs() < 0.05).mean():.1%}, "
+    print(f"all: {len(j)} pairs, within 1%: {((j.ratio - 1).abs() < TOL).mean():.1%}, "
+          f"within 5%: {((j.ratio - 1).abs() < 0.05).mean():.1%}, "
           f"within 20%: {((j.ratio - 1).abs() < 0.2).mean():.1%}")
     cp = _read_csv(ROOT / "capri_data" / "sources" / "intermediate" / "capreg" / "pmp_quad_pact.parquet")
     rp = _read_csv(SRC / "recipe_2017_quad_pact.parquet")
     rp["model_region"] = rp.region
     k = cp.merge(rp, on=["model_region", "group1", "group2"])
     rr = k.value_y / k.value_x
-    print(f"group terms: {len(k)}, within 5%: {((rr - 1).abs() < 0.05).mean():.1%}")
+    print(f"group terms: {len(k)}, within 1%: {((rr - 1).abs() < TOL).mean():.1%}, within 5%: {((rr - 1).abs() < 0.05).mean():.1%}")
     if a.out:
         j.to_csv(a.out, index=False)
 

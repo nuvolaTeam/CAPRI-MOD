@@ -52,7 +52,7 @@ sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "chec
 from _capri_nq import read_feed_hessian  # noqa: E402
 from build_noneu_market_supply_nq import DATA, num, read_param  # noqa: E402
 from _calibration import DATA_COL, elas_file  # noqa: E402  (a year's calibration point and terms)
-from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repository)
+from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of the raw set's files)
 
 OUT = ROOT / "capri_data" / "2017" / "market"          # feed_cal_content.csv (of no year)
 #: CAPRI's inflation rate p_infl: INPE = p_infl ** (year - base year) (arm/market1.gms l. 254, capmod.gms l. 680)
@@ -67,7 +67,7 @@ def main() -> None:
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.inputs import year_dir
     out_dir = year_dir(ROOT / "capri_data", year) / "market"
-    ELAS = EXPORTS / f"{elas_file(year)}.csv"
+    ELAS = ExportListing(f"{elas_file(year)}.csv")
     INPE = P_INFL ** (year - BASE_YEAR)
     col = DATA_COL[year]
     from _market_regions import model_region  # the market's grouping step (tools/lib/_market_regions.py)

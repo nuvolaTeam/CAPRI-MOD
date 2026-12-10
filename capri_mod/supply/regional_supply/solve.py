@@ -565,7 +565,7 @@ class SolveBlock:
             for p_, v_ in SUPBAL_split_outputs(_dz, _dph, _rel).items():
                 _add("DCOW", p_, v_)
         # the cattle splits (bulls and heifers, the port of CAPRI's bull and heifer splits; replacement heifers and
-        # calves): beef per stall, a - b, over the animal's average, for every split of the animal (beef, their one
+        # calves): beef per level, a - b, over the animal's average, for every split of the animal (beef, their one
         # final product)
         for _k, _cz_ in (getattr(self.res, "last_cattle_z", None) or {}).items():
             _a = _k.split(":")[0]

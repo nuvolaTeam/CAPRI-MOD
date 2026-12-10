@@ -11,14 +11,17 @@ the simulation year; kept at 0.18 here (REGISTERED).
 Writes capri_data/2017/environment/manure_pool_costs.csv (from, to, km, eur_per_t_n) and manure_pool_centres.csv
 (pool, region), capri_mod/data/nested_tables.py (a JSON file until 31 October 2026).
 
-    python tools/build/build_manure_pool_costs.py --dist nuts2_center_distance.csv
+    python tools/build/build_manure_pool_costs.py [--raw DIR]   # DIR: a local copy of the raw set's capri/ folder
+
+The distances: CAPRI's dat/fert/nuts2_center_distance.gdx (nuts2_center_distance, metres; define_manure_market_
+structure.gms l. 146) on the raw set; until 9 December 2026 from a CSV export of it (nuts2_center_distance.csv).
 """
 from __future__ import annotations
-import argparse, csv, re
+import argparse, re
 from pathlib import Path
 import sys  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
-from paths import EXPORTS, SOURCES  # noqa: E402  (CAPRI's material outside the repository)
+from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 
 _ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_ROOT))
@@ -28,19 +31,16 @@ GMS = SOURCES / "gams/manuremarket/define_manure_market_structure.gms"
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dist", type=Path, default=EXPORTS / "nuts2_center_distance.csv")
+    ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
     args = ap.parse_args()
     txt = GMS.read_text(errors="ignore").replace("\r", "")
     blk = txt[txt.index("set rManPool_centre(rall,rall)"):]
     blk = blk[blk.index("/") + 1: blk.index("/", blk.index("/") + 1)]
     centre = {m.group(1)[:2]: m.group(2) for m in re.finditer(r"([A-Z]{2}000000)\.([A-Z0-9]{8})", blk)}
-    dist = {}
-    for r in csv.reader(open(args.dist, encoding="utf-8-sig")):
-        if len(r) >= 3 and r[0] != "Dim1":
-            try:
-                dist[(r[0], r[1])] = float(r[2]) / 1000.0
-            except ValueError:
-                pass
+    from raw_set import symbol
+    t = symbol("dat/fert/nuts2_center_distance", "nuts2_center_distance", args.raw)
+    t = t[t.value.notna()]
+    dist = {(r0, r1): float(v) / 1000.0 for r0, r1, v in zip(t.d1, t.d2, t.value)}
     content = (4.95 + 6.91 + 15.89 + 4.14) / 4.0
     pools = sorted(centre)
     out = {}

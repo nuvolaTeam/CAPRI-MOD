@@ -86,6 +86,16 @@ CREATE TABLE feed_fedtrm_params (
 COMMENT ON TABLE feed_fedtrm_params IS 'CAPRI''s literal table of the baseline feed calibration''s priors, star 3.0: feed/fedtrm_prior_pw.gms''s p_FeedAggrPrior (l. 39-59: the expected shares of FeedCons and FeedOth in an animal''s dry matter intake, shInAact, and the bounds of the corrections in the priors'' rounds, maxCorrUp and maxCorrDown); tools/build/build_fedtrm_params.py; read by capri_mod/feed/equations/fedtrm_prior_pw.py';
 INSERT INTO value_units VALUES ('feed_fedtrm_params', 'value', 'U_ratio', 'capri', 'shares of the dry matter intake and correction factors, CAPRI''s table as written (feed/fedtrm_prior_pw.gms l. 39-59)');
 
+-- file: capri_data/2017/feed/est_feed_prices_params.csv
+CREATE TABLE feed_est_feed_prices_params (
+    symbol VARCHAR NOT NULL CHECK (symbol IN ('p_ingredientPrices', 'p_nutCont')),
+    key1 VARCHAR NOT NULL,                   -- CAPRI's selectedIngredients (SOYC, AMAN, AFIS, BARL)
+    key2 VARCHAR,                            -- p_nutCont's requirement REQP (ENNE, CRPR); empty for p_ingredientPrices
+    value DOUBLE NOT NULL                    -- p_ingredientPrices: DM per 100 kg; p_nutCont: the content per kg fresh weight as fedcof.gms gives it
+);
+COMMENT ON TABLE feed_est_feed_prices_params IS 'CAPRI''s literal data of CAPREG''s bulk feed price estimation, star 3.0: feed/est_feed_prices.gms''s p_ingredientPrices (l. 66-70, the known German ex-post prices of four ingredients in DM per 100 kg, converted to EUR per tonne by the module as CAPRI does, l. 82) over its sets selectedIngredients and REQP (l. 63-64), and the ingredients'' contents p_nutCont(selectedIngredients, REQP) of dat/feed/fedcof.gms (capreg.gms l. 409; raw set dat/feed/fedcof); tools/build/build_est_feed_prices_params.py; read by capri_mod/pipeline/capreg/equations/est_feed_prices.py';
+INSERT INTO value_units VALUES ('feed_est_feed_prices_params', 'value', NULL, 'open', 'the unit of its symbol (the comment)');
+
 -- file: capri_data/2017/feed/req_or_man_params.csv
 CREATE TABLE feed_req_or_man_params (
     symbol VARCHAR NOT NULL CHECK (symbol IN ('p_NutContManureKgM3', 'p_addExcrPerkgMilk', 'p_carcassShare', 'p_startWgt', 'p_reqfcnlim', 'p_LUUnits', 'p_pigsReqHighWgt', 'p_pigsReqLowWgt', 'p_NutContFeedRef', 'p_convFactEnergyUnitsToEnne', 'p_coeffEnergyForGrowth')),

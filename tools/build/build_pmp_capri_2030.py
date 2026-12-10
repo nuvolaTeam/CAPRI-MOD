@@ -29,7 +29,7 @@ exported from the project lead's CAPRI 2030 baseline calibration); CAPRI 2030 le
 baseline the model's trajectory is built from (res_2_1730greendeal_refdefaulta, tools/lib/paths.BASELINE_REF): with
 the model's base at those levels, Q = H there, CAPRI's own curvature (its calibration run refpol_endotech_all_ini until
 9 November 2026, when the base moved to the Green Deal baseline).
-Outputs: capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030_mix.csv (CAPRI's crop technologies' mix columns, mix_terms; the default run only) and
+Outputs: capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030_mix.csv (CAPRI's crop technologies' mix columns, mix_terms; at 2030, <out stem>_mix.csv beside --out, e.g. pmp_recipe_2030_mix.csv) and
 capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030.csv (region, act_i, act_j, g, x_i, x_j, capri_regions); g in the
 model's 2017 money: CAPRI's 2030 terms over CAPRI's inflation to 2030 (tools/lib/_money.deflator, the deflator the
 2030 prices take; KNOWN_ISSUES K108, 31 October 2026: before, in CAPRI's 2030 money)
@@ -232,10 +232,14 @@ def main() -> None:
     df = pd.DataFrame(rows, columns=["region", "act_i", "act_j", "g", "x_i", "x_j", "capri_regions"])
     OUT.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUT, index=False)
-    if a.out is None and a.techn is None and a.year == 2030:
+    # the mix columns' block at the simulation year: CAPRI's (pmp_capri_2030_mix.csv) and, with --techn and --out, the
+    # same terms' (pmp_recipe_2030_mix.csv beside pmp_recipe_2030.csv; until 9 December 2026 CAPRI's only, so a run
+    # with supply.pmp_source "recipe" had no crop technologies: KB plans/PMP_CHECK_2026-12-06.md, the PMP switch)
+    if a.year == 2030 and (a.out is not None or a.techn is None):
+        out_mix = OUT_MIX if a.out is None else a.out.with_name(a.out.stem + "_mix.csv")
         mx = pd.DataFrame(mix_rows, columns=["region", "activity", "g_xx_extra", "g_xz", "g_zz", "x", "capri_region"])
-        mx.to_csv(OUT_MIX, index=False)
-        print(f"{OUT_MIX.name}: {len(mx)} region x crop with both technologies, {mx.region.nunique()} model regions")
+        mx.to_csv(out_mix, index=False)
+        print(f"{out_mix.name}: {len(mx)} region x crop with both technologies, {mx.region.nunique()} model regions")
     print(f"{OUT.name}: {df.region.nunique()} model regions from {n_groups} territory groups, {len(df)} entries; "
           f"CAPRI regions with a non-positive-definite matrix skipped: {n_pd_fail}; without terms: {missing}")
 

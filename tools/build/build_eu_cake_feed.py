@@ -23,10 +23,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from _model_regions import EU_MS  # noqa: E402  CAPRI's EU member states (codes/eu_market_blocks.csv)
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
-from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repository)
+from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of the raw set's files)
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = EXPORTS / "fao_agg_17_datamarket.txt"
+SRC = ExportListing("fao_agg_17_datamarket.txt")
 OUT = ROOT / "capri_data" / "2017" / "market" / "eu_cake_feed_bas.csv"
 CAKES = ("RAPC", "SUNC", "SOYC")
 

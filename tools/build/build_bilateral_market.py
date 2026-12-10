@@ -49,13 +49,14 @@ import pandas as pd
 import functools as _ft
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
 from _grep import grep  # noqa: E402  (grep -E in Python: any system)
-from paths import EXPORTS, SOURCES, data_year  # noqa: E402  (CAPRI's material outside the repository)
+from paths import SOURCES, data_year  # noqa: E402  (CAPRI's material outside the repository)
+from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of the raw set's files)
 from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sources as Parquet)
 from _market_regions import model_region, market_regions  # noqa: E402  (the market's grouping step: CAPRI region -> model region)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-SRC = {2017: EXPORTS / "market_base_1717.txt",
-       2030: EXPORTS / "markmarket_greendeal_1730et_base_1717.txt"}
+SRC = {2017: ExportListing("market_base_1717.txt"),
+       2030: ExportListing("markmarket_greendeal_1730et_base_1717.txt")}
 # the kept extracts, in the folder of the CAPRI dump they come from (sources/raw, DATA_LAYOUT.md)
 KEEP_DIR = {2017: ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "market_base_1717",
             2030: ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "markmarket_greendeal_1730et_base_1717"}
@@ -277,8 +278,8 @@ def build_trq_global(year):
     d = defaultdict(dict)
     for r in df.itertuples(index=False):
         d[(r.importer, r.product)][r.item] = float(r.value)
-    from paths import REFERENCE
-    dz = _read_csv(REFERENCE / "simini" / "simini_21730" / "p_doubleZero.csv.gz", keep_default_na=False)
+    from raw_set import ReferenceDir
+    dz = _read_csv(ReferenceDir() / "p_doubleZero.csv.gz", keep_default_na=False)
     dz = dz[(dz.d3 == "CUR") & (dz.value.astype(float) != 0)]
     free = defaultdict(set)
     for r in dz.itertuples(index=False):
@@ -345,8 +346,8 @@ def build_border_measures(year=2030):
                                   pref_trig (PrefTrigPrice of a quota under the entry price system, EUR/t),
                                   exporter_regions
       policy_blocks.csv           region, block: each model market region's policy block (RM_TO_RMTP)"""
-    from paths import REFERENCE
-    sim = REFERENCE / "simini" / "simini_21730"
+    from raw_set import ReferenceDir
+    sim = ReferenceDir()                          # sim_ini_21730's listings from the raw set (9 December 2026)
     with open(ROOT / "capri_data" / "codes" / "capri" / "RMTP.csv", newline="") as fh:
         rmtp = {r["code"] for r in csv.DictReader(fh)}
     members = defaultdict(list)
@@ -414,9 +415,9 @@ def write_rho():
 
         python -c "import sys; sys.path.insert(0, 'tools/build'); import build_bilateral_market as b; b.write_rho()"
     """
-    from paths import REFERENCE
+    from raw_set import ReferenceDir
     rt = rho_table()
-    rm = [EU_BLOCKS.get(r, r) for r in _read_csv(REFERENCE / "sets" / "simini_21730" / "RM.csv",
+    rm = [EU_BLOCKS.get(r, r) for r in _read_csv(ReferenceDir() / "RM.csv",
                                                  keep_default_na=False).d0]
     rows = [dict(commodity=m, capri=cs[0], region=r, rho1=rt[cs[0]][1], rho2=rt[cs[0]][2])
             for m, cs in MODEL.items() for r in rm]
