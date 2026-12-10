@@ -629,6 +629,14 @@ COMMENT ON TABLE capri_potpho IS 'CAPRI potPho: phosphate and potash, PHOF and P
 CREATE TABLE capri_landtypesnoslak (code VARCHAR PRIMARY KEY, text VARCHAR);
 COMMENT ON TABLE capri_landtypesnoslak IS 'CAPRI landTypesNoSlak: the agricultural land types without a slack, ARAC, FRUN, GRAS (sets.gms; fert/ferttrm_cor_tj.gms start values), in CAPRI''s set order';
 
+-- file: capri_data/codes/capri/FNUT_TO_R.csv
+CREATE TABLE capri_fnut_to_r (fnut VARCHAR NOT NULL, row VARCHAR PRIMARY KEY);
+COMMENT ON TABLE capri_fnut_to_r IS 'CAPRI FNUT_TO_R(FNUT,ROWS): the report rows of each nutrient in the fertiliser rates per crop (sets.gms l. 5467-5470; fert/calc_dist_per_crop.gms)';
+
+-- file: capri_data/codes/capri/DIST_TO_P.csv
+CREATE TABLE capri_dist_to_p (fert_dist VARCHAR PRIMARY KEY, distpos VARCHAR NOT NULL);
+COMMENT ON TABLE capri_dist_to_p IS 'CAPRI DIST_TO_P(FERT_DIST,*): the fertiliser distribution''s position behind each rate row (sets.gms l. 5490-5494; fert/calc_dist_per_crop.gms)';
+
 -- file: capri_data/codes/capri/DISTPOS.csv
 CREATE TABLE capri_distpos (code VARCHAR PRIMARY KEY, text VARCHAR);
 COMMENT ON TABLE capri_distpos IS 'CAPRI DISTPOS: the positions of the fertiliser distribution''s flows, excretions, mineral fertiliser, crop residues, retention (sets.gms; fert/fert_mod.gms v_fertDist), in CAPRI''s set order';

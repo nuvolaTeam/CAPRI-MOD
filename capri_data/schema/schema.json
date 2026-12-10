@@ -7438,6 +7438,44 @@
     "tests": []
    }
   },
+  "capri_dist_to_p": {
+   "file": "capri_data/codes/capri/DIST_TO_P.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI DIST_TO_P(FERT_DIST,*): the fertiliser distribution's position behind each rate row (sets.gms l. 5490-5494; fert/calc_dist_per_crop.gms)",
+   "columns": [
+    {
+     "name": "fert_dist",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "distpos",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "fert_dist"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "capri_distpos": {
    "file": "capri_data/codes/capri/DISTPOS.csv",
    "declared_in": "00_codes.sql",
@@ -8270,6 +8308,44 @@
     "checks": [
      "tools/check/make_provenance.py"
     ],
+    "tests": []
+   }
+  },
+  "capri_fnut_to_r": {
+   "file": "capri_data/codes/capri/FNUT_TO_R.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI FNUT_TO_R(FNUT,ROWS): the report rows of each nutrient in the fertiliser rates per crop (sets.gms l. 5467-5470; fert/calc_dist_per_crop.gms)",
+   "columns": [
+    {
+     "name": "fnut",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "row",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "row"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
     "tests": []
    }
   },
