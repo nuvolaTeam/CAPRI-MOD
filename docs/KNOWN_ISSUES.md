@@ -9,7 +9,7 @@ The data sourcing registry's log of checks, fixes and decisions (201 entries, mo
 [KNOWN_ISSUES_REGISTRY_LOG.md](dev/KNOWN_ISSUES_REGISTRY_LOG.md), verbatim, with the triage of its open entries against
 the code: they became K92-K96, joined K73, K80, K91, or were closed or historical.
 
-## Open (19)
+## Open (18)
 
 | # | Issue | Status |
 |---|---|---|
@@ -31,9 +31,8 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K236](#k236) | The legume share and the urea substitution at the 2030 baseline in CAPRI's form: the legume share at 0 in PT300000 (CAPRI's ini run 1); the urea substitution not comparable with CAPRI's ini run (its costs set to 1e-10 there, ammo_tech.gms l. 2825-2832) | open (30 November 2026) |
 | [K242](#k242) | The farms' profit per product of the non-EU market regions (ProfitAgr per netput, DEP-43's attribution): CAPRI's 2030 reference run reproduced in all 45 regions (1,582 cells within 4.6e-6), its Green Deal step not (median 0.27%, up to 8.7%; the land rows exact); Switzerland's raw milk 2.1% | open: needs the step's own report data (toWelfare.gdx, CAPRI's scratch folder); the model's total ProfitAgr unchanged |
 | [K247](#k247) | CAPRI's milk feeds FMIL have a gross energy of 0.0007-4.31 Mcal per kg DM by member state: under %MLK_DISAGG% YES three of their products (WMIO, WHEP, CASE, the parts of whole milk powder) have no composition and no default product (DEF_PRD), so they count with GE 0 | fix available, CAPRI's form the default (environment.milk_products_ge, register FIX-19): the three products with a default product give FMIL 3.99-5.53 and the calves' enteric CH4 +1-2% (median, up to +27%) on CAPRI's 2030 rations; the default for the project lead to decide (2 December 2026) |
-| [K248](#k248) | The manure pool market left out CAPRI's calibration wedges v_mPoolPriceCal (e_mPoolBenefits' fixed term), so the links' cost against the pools' prices was not shifted (IT to FR 1,262 instead of 414 EUR per t of N, BL, DE, NL to FR not 0) and the calibration's flows could not shrink: in the Green Deal France's net manure imports +9.3 kt N against CAPRI's +62.7, Italy's net exports +55.6 against +73.8, France's herds 1.7-3.8 points above CAPRI's, Italy's below | fixed in the code (2 December 2026, outer_loop.manure_pool_calibration "capri"; CAPRI's calibration ported, its wedges equal CAPRI's dumps' within 7.4e-7 EUR per t); the effect needs a full-EU Green Deal run |
 
-## Resolved (252)
+## Resolved (253)
 
 | # | Issue | Status |
 |---|---|---|
@@ -66,6 +65,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K251](#k251) | The manure trade column of a direction a region does not trade at CAPRI's calibration point carried CAPRI's reduced cost MAX(10, P - v) - (P - v) as its cost, and the regional NLP's rows add the manure value v again: the first t of exports cost the dual twice (DE210000 933 against CAPRI's 470 EUR per t in the model's money; ES410000 opened at a fall of its value of 604 against CAPRI's 307) | fixed 3 December 2026: the column carries CAPRI's constant less the pool price at calibration (MAX(10, P - v) - P), its reduced cost at calibration CAPRI's; Green Deal runs pending (cloud) |
 | [K250](#k250) | The regions' manure value (CAPRI's PSHW, ManureNPK_.M), the pool market's calibration point, was the dual of the fertilisation block's EXCR pool row alone: it missed the N-surplus rows (the trade columns enter them directly) and NUTNED_'s rows through the endogenous availability factor (DE210000 at the 2030 base 577 against CAPRI's 463; in the Green Deal +174 in DK000000 where CAPRI's is negative), so the pool market with CAPRI's trade constants stalled (ckpt11_gd_mconst: 99 loops, 7.3 points from CAPRI) | fixed 3 December 2026: the export column's first-order value but its own cost (CAPRI's identity P - cs0 - cs1 e + rc); with CAPRI's constants the pool test is CAPRI's stop rule; runs pending (cloud) |
 | [K249](#k249) | The Space's Green Deal N balance summed every unit but Norway's into its EU27 row (the UK, Turkey and the Western Balkans against CAPRI's EU27yr19: MINFER -26.4% against -33.9%) and compared the manure kept on the region's land (n_organic_input) with CAPRI's EXCRET | fixed 2 December 2026: the EU's units only; the accounts report EXCRET and MTRADE (n_manure_excretion, n_manure_net_export); on ckpt10 EU27 MINFER -34.4 / -33.9%, EXCRET -11.9 / -12.2%, SURTOT -28.8 / -28.6% |
+| [K248](#k248) | The manure pool market left out CAPRI's calibration wedges v_mPoolPriceCal (e_mPoolBenefits' fixed term), so the links' cost against the pools' prices was not shifted (IT to FR 1,262 instead of 414 EUR per t of N, BL, DE, NL to FR not 0) and the calibration's flows could not shrink: in the Green Deal France's net manure imports +9.3 kt N against CAPRI's +62.7, Italy's net exports +55.6 against +73.8, France's herds 1.7-3.8 points above CAPRI's, Italy's below | closed (10 December 2026): on ckpt20 the regions' manure trade changes correlate with CAPRI's at 0.995 (211 regions); France's net imports +62.97 kt N against CAPRI's +62.68, Italy's net exports +77.0 against +73.9 |
 | [K246](#k246) | The cattle's 2030 manure CH4 per head from the ported feed chain's start (the default ration source) 0.960-1.001 of CAPRI's solved reference at the 2030 base, one value per region for all its cattle (FR520000 0.960, IR010000 0.975); the reference's factors give CAPRI's totals exactly | closed (10 December 2026): in every full-EU run since; IR010000 1.009 of CAPRI's at the median (within 1%) not traced |
 | [K245](#k245) | The cattle's enteric CH4 took the model's own gross energy table, not CAPRI's p_emisFeed: on CAPRI's own 2030 rations the calves' CH4ENT +2 to +7% (+17 to +33% in NL220000) | fixed 2 December 2026 (options-per-member, local): CAPRI's own 2030 GE per region, activity and feed for 2030 runs (enteric_feed_factors_2030.csv), the base year's table kept; the six-region 2030 base's CH4ENT within 6e-6 of CAPRI's in all 66 cattle activity cells (0.974-1.325 before); CAPRI's FMIL value a question for its team |
 | [K244](#k244) | The 2030 per-head factors of the bulls' and heifers' rations were per animal produced while their heads are stall places (the 2030 feed totals 0.971-1.019 of CAPRI's for BULF, 0.983-1.019 for HFRS); the members' option tables converted CAPRI's per-level numbers with CAPREG's 2017 herd per level | fixed 2 December 2026 (options-per-member, local): the factors per model head (CAPRI's total growth over the model's herd growth) and the members' 2030 heads per CAPRI level; the six-region 2030 base's feed totals CAPRI's within 5e-4 for every animal (3e-6 for the cattle), the options' value per head CAPRI's costsaving0 within 1.1% (10% before) |
@@ -5415,8 +5415,12 @@ Farm-to-Fork attempt of 12 November, the step dump in hand: DE and NL to France 
   which a buffer of 50,000 would block: in the runs the buffers did not act. The model keeps them as coded (their
   effect on the full-EU Green Deal was within 0.4 points, 12 November 2026); a question for the CAPRI team
   (claude/to_be_sent_soon_to_bonn.md A15).
-- **Status:** fixed in the code (options-per-member, local, 2 December 2026); the pools are EU-wide, so the effect needs
-  a full-EU Green Deal run (the next cloud job).
+- **Status:** closed (10 December 2026): measured on job t's full-EU Green Deal run (ckpt20 at 99de0014; the regions'
+  pool trade (exports, imports) at the base and the step against CAPRI's dataOut MTRADE NITF, net exports): the
+  regions' changes correlate at 0.995 over 211 regions, the sum of their absolute changes 1,020.1 kt N against CAPRI's
+  1,022.6; by member state France's net imports rise 62.97 kt N against CAPRI's 62.68 (9.3 before the fix), Italy's net
+  exports 77.0 against 73.9 (55.6), Germany's net imports 22.5 against 26.2, Greece's exports 26.1 against 30.6,
+  Romania's imports 27.4 against 34.1; Spain's net exports +8.3 where CAPRI's are 0.
 
 <a id="k247"></a>
 ### K247: CAPRI's milk feeds have a gross energy of 0.0007-4.31 Mcal per kg DM: three dairy products without a composition (found 2 December 2026)
