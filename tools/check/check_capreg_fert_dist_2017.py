@@ -5,7 +5,9 @@ p_priFertDist postMode, p_CropNutNeedMultFact and AddFact, p_priNutAvailFact pos
 
 The state: CAPREG's base-year data at "Y" (res_17<CC>'s DATA2) with the crops' retention recomputed
 (capri_mod/pipeline/capreg/base_year_fert.DATA_FNUT_retention), the animals' N losses at the base year
-(base_year_fert.p_emiLoss_GasRunTot_animals) and the estimation's aggregation to the member state and
+(base_year_fert.p_emiLoss_GasRunTot_animals), the crop groups' levels that are no activities as CAPREG's
+averaging leaves them (base_year_fert.DATA_LEVL_calc_aver), the data aggregates' levels as envind/ammo.gms leaves them
+(base_year_fert.DATA_DACT_LEVL: grassland's 0) and the estimation's aggregation to the member state and
 NUTS 1 (ferttrm_cor_tj.aggregate_to_ms_and_nuts1); the time series file's p_technFact, p_nitrFact, p_nitrBalance,
 p_emiLoss and the "RALL" manure shares (Capreg_tseries/<CC>_17); the base year's priors from the time series task's
 estimates (R1, capri_mod/pipeline/capreg/equations/ferttrm_bas.py), copied to "y" (R2b); the estimation's parameters
@@ -79,6 +81,14 @@ def fert_state(cc: str, year_sets: ly.YearSets, start: str = "priors") -> tuple[
     p_emiLoss = _records(ts, "p_emiLoss", upper=(2, 3))
     p_emiLoss.update(BF.p_emiLoss_GasRunTot_animals(DATA, ru, sets["MAACT"]))     # the base year's (capreg.gms l. 2076)
     rall = {k[1]: v for k, v in _records(ts, "p_expMeanMannShare").items() if k[0] == "RALL"}
+    # the crop groups' levels that are no activities, as CAPREG's averaging leaves them (capreg/calc_aver.gms l. 81-83)
+    groups = [g for g in sets["NGRP"] if g not in set(sets["MPACT"])]
+    tsd = symbol(ts, "DATA")
+    tsd = tsd[(tsd.d3 == "LEVL") & tsd.d2.isin(groups) & tsd.d4.isin(FB.AYEARS(BAS)) & tsd.value.notna()]
+    BF.DATA_LEVL_calc_aver(DATA, {(r, c, w, y): float(v) for r, c, w, y, v in zip(tsd.d1, tsd.d2, tsd.d3, tsd.d4, tsd.value)},
+                           runr_all, groups, FB.AYEARS(BAS))
+    # envind/ammo.gms l. 645 (capreg.gms l. 2076): the data aggregates' levels before the estimation
+    BF.DATA_DACT_LEVL(DATA, runr_all, capri_set("DACT"), capri_pairs("DACT_TO_PACT"), capri_set("MACT"))
     T.aggregate_to_ms_and_nuts1(DATA, p_nitrFact, p_emiLoss, ms, ru, members, sets["MPACT"], sets["MCACT"],
                                 sets["MAACT"], sets["FNUT"], sets["FOUT"])
     # the base year's priors (R1) and their copy to "y" (R2b)

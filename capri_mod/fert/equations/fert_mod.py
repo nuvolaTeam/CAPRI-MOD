@@ -33,9 +33,12 @@ from dataclasses import dataclass, field
 
 from capri_mod.feed.equations.fedtrm_mod_pw import INF, GamsVar, ncpcm
 
-#: IPOPT's options of the estimation (as the feed calibration's, fedtrm_mod_pw.IPOPT_OPTIONS)
+#: IPOPT's options of the estimation. The gradient-based scaling caps each row's and the objective's largest gradient
+#: at 1 (IPOPT's default 100): from CAPRI's start without restart files (the priors), Austria's solve then reaches the
+#: optimum CAPRI's CONOPT reaches (objective -44403.64; with the default IPOPT stops at -44418.58, a worse local
+#: optimum of this non-convex model); Germany's improves from -197410.6 to -197239.8.
 IPOPT_OPTIONS = {"ipopt.print_level": 0, "print_time": False, "ipopt.max_iter": 10000, "ipopt.tol": 1e-8,
-                 "ipopt.constr_viol_tol": 1e-7, "ipopt.mu_strategy": "adaptive"}
+                 "ipopt.constr_viol_tol": 1e-7, "ipopt.mu_strategy": "adaptive", "ipopt.nlp_scaling_max_gradient": 1.0}
 
 #: the variables declared POSITIVE (supply/def_supply_model_par.gms l. 591-596, %ManureTradeNEW% on); the others free
 POSITIVE = ("v_actLevl", "v_lossQuant", "v_fertDist", "v_minShareMinFertCorr", "v_manureExports", "v_manureImports")

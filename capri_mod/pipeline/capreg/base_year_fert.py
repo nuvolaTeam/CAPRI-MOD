@@ -105,3 +105,48 @@ def p_emiLoss_GasRunTot_animals(DATA: dict, units, MAACT) -> dict:
             if mann:
                 out[(r, a, "N", "GASRUNTOT")] = (DATA.get((r, a, "GASANI"), 0.0) + DATA.get((r, a, "RUNANI"), 0.0)) / mann
     return out
+
+
+def DATA_DACT_LEVL(DATA: dict, regions, DACT, DACT_TO_PACT, MACT) -> None:
+    r"""The data aggregates' levels as envind/ammo.gms leaves them before the estimation (DATA changed in place): the
+    sum of their animal members of MACT, so 0 for the aggregates without one (GRAS, NONF, OSET, SETA).
+
+    CAPRI's GAMS (envind/ammo.gms l. 645; capreg.gms l. 2076 runs it at "Y" after the feed distribution):
+
+        %DATA%(RS,DACT,"LEVL",%lY%) = sum(DACT_TO_PACT(DACT,MACT), %DATA%(RS,MACT,"LEVL",%lY%));
+
+    MACT holds DCOL, DCOH, BULL, BULH, HEIL, HEIH (sets.gms l. 2308). CAPREG sets grassland's level again only after
+    the estimation (capreg.gms l. 2134), so at the estimation DATA(region, "GRAS", "LEVL") is 0 and the regional rate
+    prior IFAReg_ is not generated for grassland (fert/fert_mod.gms l. 289); res_17 holds the level written after.
+    DACT_TO_PACT: (aggregate, activity) pairs."""
+    mact = set(MACT)
+    for r in regions:
+        for d in DACT:
+            v = sum(DATA.get((r, a, "LEVL"), 0.0) for agg, a in DACT_TO_PACT if agg == d and a in mact)
+            if v or (r, d, "LEVL") in DATA:
+                DATA[(r, d, "LEVL")] = v
+
+
+def DATA_LEVL_calc_aver(DATA: dict, DATA_years: dict, regions, cols, AYEARS) -> None:
+    r"""The levels of columns that no step between CAPREG's averaging and the estimation writes again, as the averaging
+    leaves them (DATA changed in place): the mean over the base period's years of the time series task's levels, over
+    all the years, where one year has one; no level otherwise.
+
+    CAPRI's GAMS (capreg/calc_aver.gms l. 81-83; capreg.gms l. 1711 calls it at "Y"):
+
+        DATA(RS,COLS,ROWS,"%1") = 0;
+        DATA(RS,COLS,ROWS,"%1") $ sum(AYEARS $ (abs(DATA(RS,COLS,ROWS,AYEARS)) gt eps),1)
+        = SUM(AYEARS, DATA(RS,COLS,ROWS,AYEARS))/CARD(AYEARS);
+
+    Used for the crop groups the estimation's regional rate prior reads (IFAReg_, fert/fert_mod.gms l. 289,
+    DATA(region, group, "LEVL")) that are no production activities (CERE, PERM, VEGE ...): res_17 holds the levels the
+    aggregation writes after the estimation (capreg.gms l. 2126). The time series file has VEGE's level only at the
+    member state, for instance, and CAPRI's estimation used the vegetables' rate prior exactly there.
+    DATA_years {(region, column, "LEVL", year): value}; AYEARS the base period's years (fert/ferttrm_bas.py AYEARS)."""
+    for r in regions:
+        for c in cols:
+            vals = [DATA_years.get((r, c, "LEVL", y), 0.0) for y in AYEARS]
+            if any(abs(v) > 0.0 for v in vals):
+                DATA[(r, c, "LEVL")] = sum(vals) / len(AYEARS)
+            else:
+                DATA.pop((r, c, "LEVL"), None)
