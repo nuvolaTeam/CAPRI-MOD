@@ -1,0 +1,255 @@
+"""CAPREG's base-year task ported (capri_mod/pipeline/capreg): the statements after the feed distribution on small
+cases, and Denmark's base year (one regional unit) against CAPREG's own 2017 results on the raw set (res_17DK,
+reqrel_17DK): the feed distribution, the manure call, the aggregation and the requirement corrections, each within the
+project lead's 1% (tools/check/check_capreg_manure_2017.py runs every member state)."""
+import sys
+from pathlib import Path
+
+import pytest
+
+from capri_mod.data.definitions import capri_pairs, capri_set
+from capri_mod.pipeline.capreg.equations import capreg
+from capri_mod.projection.equations import calc_nexport
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def test_the_excretion_correction_is_the_calibrated_over_the_functions_crude_protein():
+    """capreg.gms l. 2092-2093: per technology with a level share, CRPR calibrated / CRPR of the function; 0 where the
+    function gives none."""
+    shares = {("R", "DCOL", "LEVL", "T"): 1.0, ("R", "SOWS", "LEVL", "T"): 1.0, ("R", "SOWS", "YPIG", "T"): 0.2}
+    calibrated = {("R", "DCOL", "T", "CRPR"): 1.2, ("R", "SOWS", "T", "CRPR"): 0.5}
+    function = {("R", "DCOL", "T", "CRPR"): 1.0}
+    assert capreg.p_animExcrProtCorrFact_Y(shares, calibrated, function) == {("R", "DCOL", "T"): 1.2,
+                                                                            ("R", "SOWS", "T"): 0.0}
+
+
+def test_the_requirement_corrections_and_the_energy_parts():
+    """capreg.gms l. 2147-2181: the correction is calibrated / function - 1 where the function is not 0; the energy's
+    parts take the energy's correction; the single feeds' positions go."""
+    p_animReq = {("R", "DCOL", "T", "ENNE"): 110.0, ("R", "DCOL", "T", "NEM"): 50.0, ("R", "DCOL", "T", "FGRA"): 0.3}
+    v_animReq_L = {("R", "DCOL", "T", "ENNE"): 100.0, ("R", "DCOL", "T", "CRPR"): 0.0}
+    corrections = capreg.p_animReqCorrFac(p_animReq, v_animReq_L, frozenset({"DCOL"}), frozenset({"ENNE", "CRPR"}))
+    assert corrections == {("R", "DCOL", "T", "ENNE"): pytest.approx(0.1)}
+    capreg.p_animReq_SUBENE(p_animReq, corrections, frozenset({"DCOL"}), ("NEM",))
+    capreg.p_animReq_REQ_FEED_off(p_animReq, frozenset({"DCOL"}), frozenset({"FGRA"}))
+    assert p_animReq == {("R", "DCOL", "T", "ENNE"): 110.0, ("R", "DCOL", "T", "NEM"): pytest.approx(55.0)}
+
+
+def test_the_regions_manure_total_sums_every_production_activity():
+    """capreg.gms l. 2097-2098: the sum runs over MPACT, the crops' manure applied included, as CAPRI writes it."""
+    DATA = {("R", "DCOL", "MANN"): 100.0, ("R", "DCOL", "LEVL"): 2.0, ("R", "SWHE", "MANN"): 40.0,
+            ("R", "SWHE", "LEVL"): 5.0}
+    capreg.DATA_GROF_MANN(DATA, ("R",), ("DCOL", "SWHE", "BARL"))
+    assert DATA[("R", "GROF", "MANN")] == pytest.approx((200.0 + 200.0) * 0.001)
+
+
+def test_the_n_in_products_of_a_dairy_cow_and_of_the_sows():
+    """fert/calc_nexport.gms on a dairy cow (beef, milk, calves out, a cow bought) and on the sows (piglets, pork)."""
+    DATA = {("R", "DCOL", "LEVL"): 1.0, ("R", "DCOL", "BEEF"): 100.0, ("R", "DCOL", "COMI"): 6000.0,
+            ("R", "DCOL", "YCAF"): 400.0, ("R", "DCOL", "YCAM"): 400.0, ("R", "DCOL", "ICOW"): 300.0,
+            ("R", "SOWS", "LEVL"): 1.0, ("R", "SOWS", "YPIG"): 25000.0, ("R", "SOWS", "PORK"): 30.0}
+    calc_nexport.DATA_CRPR_EXPT(DATA, ("R",), ("DCOL", "SOWS"), frozenset(capri_set("MNRUMI")),
+                                frozenset(capri_set("CALF")), frozenset(capri_set("BULF")), frozenset(capri_set("DCOW")),
+                                frozenset(capri_pairs("PACT_TO_O")), frozenset(capri_pairs("PACT_TO_I")))
+    cow = 100.0 * 0.022 / 0.54 + 6000.0 * 0.0054 + 800.0 / 1000 * 50 * 0.030 - 300.0 / 1000 * 575 * 0.0220
+    sows = 25000.0 / 1000 * 20 * 0.0251 + 30.0 * 0.0251 / 0.78
+    assert DATA[("R", "DCOL", "CRPR_EXPT")] == pytest.approx(cow, rel=1e-14)
+    assert DATA[("R", "SOWS", "CRPR_EXPT")] == pytest.approx(sows, rel=1e-14)
+
+
+def test_denmarks_base_year_after_the_feed_distribution_is_capregs():
+    """Denmark (one regional unit, DK000000): every compared item within 1% of CAPREG's res_17DK and reqrel_17DK, the
+    manure items within 1e-4 (measured 10 December 2026 on DK and AT: CRPR_EXPT, MANP, MANK within 1e-11, MANN within
+    3e-5, the corrections within 1e-4)."""
+    sys.path[:0] = [str(ROOT / "tools" / "check"), str(ROOT / "tools" / "lib")]
+    try:
+        import check_capreg_feed_distribution_2017 as feed_check
+        import check_capreg_manure_2017 as manure_check
+        from raw_set import symbol
+        from capri_mod.projection.equations import load_base_data_and_trends as ly
+        inputs, capreg_data = feed_check.capreg_inputs("DK", ly.YearSets.from_codes(), None)
+        table = symbol("results/capreg/reqrel_17DK", "p_animReqCorrFac1", None)
+    except Exception as e:                                      # no access to the raw dataset
+        pytest.skip(f"the raw dataset is not available: {e}")
+    reqrel = {(r, a, t, i): float(v) for r, a, t, i, v in zip(table.d1, table.d2, table.d3, table.d4, table.value)}
+    from capri_mod.pipeline.capreg.base_year_aggregation import base_year_aggregation
+    from capri_mod.pipeline.capreg.base_year_feed import base_year_feed
+    from capri_mod.pipeline.capreg.base_year_manure import base_year_manure
+    state = base_year_feed(inputs, [])
+    base_year_manure(inputs, state)
+    corrections = base_year_aggregation(inputs, state)
+    result = manure_check.compare(inputs, state, corrections, capreg_data, reqrel)
+    compared = result[~result.what.str.startswith("GROF")]
+    assert len(compared) > 500
+    assert (compared.result != "outside 1%").all(), compared[compared.result == "outside 1%"].to_string()
+    manure = compared[compared.what == "manure"]
+    assert manure.rel_gap.abs().max() < 1e-4
+
+
+def test_the_base_year_fertiliser_priors_are_means_over_the_years_with_an_estimate():
+    """fert/ferttrm_bas.gms l. 180-197 and 208-235 (R1): the sum over AYEARS over the number of years with an entry,
+    a mean of 0 no record (GAMS), only the run's regions, the distribution's accuracy 1, the mineral rates' standard
+    deviation mode over accuracy and their copy to "Y"."""
+    from capri_mod.pipeline.capreg.equations import ferttrm_bas as F
+    ay = F.AYEARS(2017)
+    assert ay == ("2016", "2017", "2018")
+    pfd = {("R", "postMode", "MINE", "NITF", "BARL", "2016"): 10.0, ("R", "postMode", "MINE", "NITF", "BARL", "2018"): 14.0,
+           ("R", "postMode", "MINE", "NITF", "BARL", "2015"): 99.0, ("EU", "postMode", "MINE", "NITF", "BARL", "2017"): 5.0,
+           ("R", "postMode", "EXCR", "NITF", "BARL", "2016"): -1e-15, ("R", "postMode", "EXCR", "NITF", "BARL", "2017"): 1e-15}
+    assert F.p_priFertDist_bas(pfd, ay, {"R"}) == {("R", "priMode", "MINE", "NITF", "BARL", "BAS"): 12.0,
+                                                   ("R", "accuracy", "MINE", "NITF", "BARL", "BAS"): 1.0}
+    pmr = {("R", "postMode", "BARL", "NITF", "2017"): 60.0, ("R", "accuracy", "BARL", "NITF", "2016"): 2.0,
+           ("R", "accuracy", "BARL", "NITF", "2017"): 4.0, ("R", "weight", "BARL", "NITF", "2017"): 0.5}
+    bas = F.p_priMinRate_bas(pmr, ay, {"R"})
+    assert bas[("R", "sdev", "BARL", "NITF", "BAS")] == pytest.approx(20.0) and len(bas) == 4
+    assert F.p_priMinRate_y(bas)[("R", "accuracy", "BARL", "NITF", "Y")] == pytest.approx(3.0)
+    with pytest.raises(ZeroDivisionError):
+        F.p_priMinRate_bas({("R", "postMode", "BARL", "NITF", "2017"): 60.0}, ay, {"R"})
+
+
+def test_denmarks_base_year_fertiliser_priors_are_capregs():
+    """R1 on Denmark: every prior the port sets at "BAS" equals the one CAPRI stored in priFertDist_DK1730defaulta
+    (tools/check/check_capreg_fert_priors_2017.py runs every member state)."""
+    sys.path[:0] = [str(ROOT / "tools" / "check"), str(ROOT / "tools" / "lib")]
+    try:
+        import check_capreg_fert_priors_2017 as chk
+        d = chk.check_country("DK")
+    except Exception as e:                       # no access to the raw set (CI without the token)
+        pytest.skip(f"the raw dataset is not available: {e}")
+    assert len(d) > 400 and (d.result == "match").all(), d[d.result != "match"].head()      # 467 records
+
+
+def test_the_residue_flows_bounds_and_the_member_states_widening():
+    """fert/ferttrm_cor_tj.gms l. 803-885: a factor 100 either side of the mode; the residues' maximum the smaller of
+    the residues' share and the need's share (times 1.3 for N); their minimum the smaller of half the net need and the
+    larger of half the deposition and a quarter of the residues, a tenth of the maximum where it reaches it; the member
+    state's residue bounds widened to its units' sums."""
+    from capri_mod.fert.equations import ferttrm_cor_tj as T
+    y = {("U1", "priMode", "MINE", "NITF", "G", "Y"): 10.0, ("U1", "priMode", "CRES", "NITF", "G", "Y"): 4.0,
+         ("U2", "priMode", "CRES", "NITF", "G", "Y"): 6.0, ("MS", "priMode", "CRES", "NITF", "G", "Y"): 8.0}
+    DATA = {("U1", "C", "LEVL"): 2.0, ("U1", "C", "MANN"): 30.0, ("U1", "C", "NITF"): 100.0,
+            ("U1", "D", "MANN"): 50.0,
+            ("U2", "C", "LEVL"): 1.0, ("U2", "C", "MANN"): 10.0, ("U2", "C", "NITF"): 100.0,
+            ("MS", "C", "LEVL"): 3.0, ("MS", "C", "MANN"): 70.0 / 3, ("MS", "C", "NITF"): 100.0}
+    out = T.p_priFertDist_bounds(y, DATA, {("U1", "ATMDEP"): 20.0}, {("U1", "C", "BIOFIX"): 0.5},
+                                 ("U1", "U2", "MS"), "MS", ("U1", "U2"), ("C", "D"), {"G": ("C",)},
+                                 (("MANN", "NITF"),))
+    assert out[("U1", "priMin", "MINE", "NITF", "G", "Y")] == pytest.approx(0.1)
+    assert out[("U1", "priMax", "MINE", "NITF", "G", "Y")] == pytest.approx(1000.0)
+    # U1: min(50 x 2 x .5 + 2 x 30 x .5, 2 x max(45, 33)) x 1.3 = min(80, 90) x 1.3
+    assert out[("U1", "priMax", "CRES", "NITF", "G", "Y")] == pytest.approx(104.0)
+    # U1: 2 x min(100 x .5 x .5, max(20 x .5, 30 x .25))
+    assert out[("U1", "priMin", "CRES", "NITF", "G", "Y")] == pytest.approx(20.0)
+    # U2 (no deposition): max = min(10 x .5 + 10 x .5, 1 x max(15, 33)) x 1.3 = 13; min = min(50, max(0, 2.5)) = 2.5
+    assert out[("U2", "priMax", "CRES", "NITF", "G", "Y")] == pytest.approx(13.0)
+    assert out[("U2", "priMin", "CRES", "NITF", "G", "Y")] == pytest.approx(2.5)
+    # the member state: its own bounds widened to the units' sums
+    assert out[("MS", "priMin", "CRES", "NITF", "G", "Y")] == pytest.approx(min(22.5, 3 * min(25.0, 70.0 / 3 * .25)))
+    assert out[("MS", "priMax", "CRES", "NITF", "G", "Y")] == pytest.approx(117.0)
+
+
+def test_a_crop_without_a_main_output_yield_or_fallow_land_has_no_retention():
+    """fert/fertned.gms l. 98-99, 233: the need is 0 without a smoothed yield and on fallow land; with one it is
+    fertned's (capri_mod/supply/equations/fertned.DATA_FNUT_yield)."""
+    from capri_mod.pipeline.capreg import base_year_fert as BF
+    from capri_mod.supply.equations import fertned as FN
+    DATA = {("U", "SWHE", "LEVL"): 1.0, ("U", "SWHE", "SWHE"): 7000.0, ("U", "SWHE", "O_HP"): 7000.0,
+            ("U", "SWHE", "NITF"): 999.0, ("U", "FALL", "LEVL"): 1.0, ("U", "FALL", "NITF"): 5.0,
+            ("U", "VSET", "LEVL"): 1.0, ("U", "VSET", "NITF"): 4.0}
+    parts = {("U", "SWHE", "NITF"): dict(o_hp=7000.0, stra=5000.0, need_main=25.0, need_stra=5.0, maxf=400.0,
+                                         double_maxf=0)}
+    BF.DATA_FNUT_retention(DATA, ("U",), "MS", ("SWHE", "FALL", "VSET"), ("NITF",), {"SWHE": ("SWHE",)}, parts)
+    assert DATA[("U", "SWHE", "NITF")] == pytest.approx(FN.DATA_FNUT_yield(7000.0, 5000.0, [25.0], 5.0, 400.0, False))
+    assert DATA[("U", "FALL", "NITF")] == 0.0 and DATA[("U", "VSET", "NITF")] == 0.0
+
+
+def test_denmarks_base_year_flow_bounds_are_capregs():
+    """Denmark's bounds of the distribution's flows (one regional unit) from CAPREG's base-year data and the stored
+    priors' modes equal the bounds CAPRI stored at "BAS" (tools/check/check_capreg_fert_bounds_2017.py runs every
+    member state)."""
+    sys.path[:0] = [str(ROOT / "tools" / "lib"), str(ROOT / "tools" / "check")]
+    import check_capreg_fert_bounds_2017 as C
+    from capri_mod.projection.equations import load_base_data_and_trends as ly
+    try:
+        d = C.check_country("DK", ly.YearSets.from_codes())
+    except Exception as e:                      # the raw set unreachable
+        pytest.skip(f"CAPRI's files not reachable: {e}")
+    assert len(d) > 200                         # Denmark: 258 bounds
+    assert (d.result == "match").all(), d[d.result != "match"].head().to_string()
+
+
+def test_the_start_values_from_the_priors_and_the_soil_balance_terms():
+    """fert/ferttrm_cor_tj.gms l. 1166-1300 on one region, one crop and one animal: the manure at the tail, the
+    purchase at the member state's dose, the trade from the applied-or-exported manure, and the soil surplus's terms
+    per ha adding up."""
+    from capri_mod.fert.equations import ferttrm_cor_tj as T
+    DATA = {("R", "SWHE", "LEVL"): 100.0, ("R", "SWHE", "NITF"): 150.0, ("R", "SWHE", "MANN"): 30.0,
+            ("R", "DCOW", "LEVL"): 50.0, ("R", "DCOW", "MANN"): 100.0, ("R", "UAAR", "LEVL"): 100.0,
+            ("MS", "NETF", "NITF"): 20000.0, ("MS", "UAAR", "LEVL"): 1000.0}
+    tf = {("R", "SWHE", "LEVL", "T"): 1.0, ("R", "DCOW", "LEVL", "T"): 1.0}
+    emi = {("R", "DCOW", "N", "GASRUNTOT"): 0.2, ("R", "NETF", "N", "GASRUNTOT"): 0.1}
+    v = T.start_values_from_priors(
+        DATA, tf, emi, {("R", "priMode", "MINE", "NITF", "WHEA", "Y"): 10.0}, {}, {("R", "NITF"): 1.25},
+        {("R", "NITF"): 5.0}, {("R", "WHEA"): 0.3}, {("R", "priMode", "MANN", "y"): 1.0}, "MS", ("R",),
+        ("SWHE", "DCOW"), ("DCOW",), (("ARAC", "SWHE"),), ("ARAC", "FRUN", "GRAS"), ("WHEA",), ("NITF",), ("MANN",),
+        (("MANN", "NITF"),), ("MINE",), ("T",), (), ())
+    assert v["v_manExportOrAppl"][("R", "MANN")] == pytest.approx(50 * 100 * 0.8 * 0.001)
+    assert v["v_netPutQuant"][("R", "NITF")] == pytest.approx(-20000 / 1000 * 0.001 * 100)   # a purchase
+    assert v["v_actLevl"][("R", "ARAC", "T")] == pytest.approx(100.0)
+    assert v["v_ManureNPK"][("R", "NITF")] == pytest.approx(4.0)
+    assert v["v_netPutQuant"][("R", "MANN")] == 1.0 and v["v_manureExports"][("R", "MANN")] == 1.0
+    T.derived_start_values(v, DATA, tf, emi, {("R", "ATMDEP"): 10.0}, {}, {}, "MS", ("R",), ("R",), ("SWHE",),
+                           ("DCOW",), ("WHEA",), ("NITF",), ("MANN",), (("MANN", "NITF"),), ("T",),
+                           ("ARAC", "FRUN", "GRAS"))
+    # applied-or-exported manure equals the manure at the tail: no trade
+    assert v["v_manureExports"][("R", "MANN")] == 0.0 and v["v_manureNetExportHa"][("R", "NITF")] == 0.0
+    assert v["v_gasrunani"][("R", "NITF")] == pytest.approx(50 * 100 * 0.2 / 100)
+    assert v["v_excret"][("R", "NITF")] == pytest.approx(40.0 + 10.0)
+    assert v["v_minfert"][("R", "NITF")] == pytest.approx(20.0)
+    assert v["v_atmosd"][("R", "NITF")] == pytest.approx(10.0) and v["v_Cresid"][("R", "NITF")] == pytest.approx(20.0)
+    assert v["v_expprd"][("R", "NITF")] == pytest.approx(150.0)
+    tot = 20.0 + 50.0 + 10.0 + 20.0 - 150.0
+    assert v["v_nutSurTot"][("R", "NITF")] == pytest.approx(tot)
+    assert v["v_nutSurSoi"][("R", "NITF")] == pytest.approx(tot - 10.0 - 20.0 * 0.1)
+    assert v["v_nutSurSoiKt"][("R", "NITF")] == pytest.approx((tot - 12.0) * 100 * 0.001)
+
+
+def test_denmarks_fertiliser_estimation_recovers_capregs_factors():
+    """m_fertDist for Denmark (one regional unit), solved from CAPRI's start without restart files: the need factors,
+    the availability factors of manure and residues within 1% of CAPREG's posteriors at "BAS"
+    (tools/check/check_capreg_fert_dist_2017.py; the flows of the groups no term anchors stay apart, see the plan)."""
+    sys.path[:0] = [str(ROOT / "tools" / "lib"), str(ROOT / "tools" / "check")]
+    import check_capreg_fert_dist_2017 as C
+    from capri_mod.fert.equations import fert_mod as FM
+    from capri_mod.projection.equations import load_base_data_and_trends as ly
+    try:
+        st, capri = C.fert_state("DK", ly.YearSets.from_codes(), "priors")
+    except Exception as e:                      # the raw set unreachable
+        pytest.skip(f"CAPRI's files not reachable: {e}")
+    m, obj = FM.m_fertDist(st)
+    out = FM.solve_m_fertDist(m, obj)
+    assert out["status"] in ("Solve_Succeeded", "Solved_To_Acceptable_Level") and out["max_violation"] < 1e-6
+    d = C.compare(st, capri)
+    factors = d[d.variable.isin(["v_cropNutNeedMultFact", "v_cropNutNeedAddFact", "v_nutAvailFactExcr",
+                                 "v_nutAvailFactCres"])]
+    assert len(factors) == 12 and (factors.result == "within 1%").all(), factors.to_string()
+
+
+def test_austrias_fertiliser_estimation_is_capregs():
+    """m_fertDist for Austria (nine regional units, the manure trade among them), solved from CAPRI's start without
+    restart files: every posterior CAPREG stored at "BAS" (the flows, the need and availability factors, the manure
+    shares) within 1% (with grassland's level 0 at the estimation, envind/ammo.gms l. 645)."""
+    sys.path[:0] = [str(ROOT / "tools" / "lib"), str(ROOT / "tools" / "check")]
+    import check_capreg_fert_dist_2017 as C
+    from capri_mod.fert.equations import fert_mod as FM
+    from capri_mod.projection.equations import load_base_data_and_trends as ly
+    try:
+        st, capri = C.fert_state("AT", ly.YearSets.from_codes(), "priors")
+    except Exception as e:                      # the raw set unreachable
+        pytest.skip(f"CAPRI's files not reachable: {e}")
+    m, obj = FM.m_fertDist(st)
+    out = FM.solve_m_fertDist(m, obj)
+    assert out["status"] in ("Solve_Succeeded", "Solved_To_Acceptable_Level") and out["max_violation"] < 1e-6
+    d = C.compare(st, capri)
+    assert len(d) > 1300 and (d.result == "within 1%").all(), d[d.result != "within 1%"].head().to_string()

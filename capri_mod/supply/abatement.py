@@ -99,6 +99,36 @@ class AbatementBlock:
         return ("N_balance" in labels or "mineral_N" in labels
                 or float(getattr(self.seen, "ghg_tax", 0.0) or 0.0) > 0)
 
+    #: the regional NLP's options held at their initial share outside CAPRI's %ghgAbatement% (_options_at_ini): the
+    #: fertiliser options (spec "fert_tech": the inhibitor on mineral N, precision farming, variable-rate application,
+    #: timing on mineral N), the inhibitor on manure ("mni"), timing on applied manure ("mto") and the legume share
+    #: in temporary grassland ("legsh"); the project lead's decision of 10 December 2026 (KNOWN_ISSUES K276)
+    OPTIONS_AT_INI = ("fert", "mni", "mto", "legsh")
+
+    def _options_at_ini(self) -> tuple:
+        """The options this solve holds at their initial share, 0 for each of OPTIONS_AT_INI (CAPRI's IniShare of
+        these options; regional_nlp/abatement.py), or () where they are choices.
+
+        CAPRI's 2030 reference has no mitigation technologies: pol_input/greendeal/ref.gms includes
+        pol_input/cap_after_2014/ref.gms and leaves %ghgAbatement% off, so its supply models have no v_Miti (the
+        reference's dataOut has no mitiI, FERTTIME or mitiCost rows); the Green Deal scenarios load
+        pol_input/greendeal/refpol_endotech_all_sup.gms (greendeal_scenarios.gms l. 58), whose l. 36
+
+            $SETGLOBAL ghgAbatement ON
+
+        makes them choices. CAPRI's Green Deal effect is that scenario against that reference
+        (capri_data/validation/greendeal_2030/capri_gd_effect.csv), so the options' adoption is part of it. With
+        supply.fert_options_without_ghg_abatement "initial" (the default since 10 December 2026) a solve whose
+        scenario has no %ghgAbatement% (ev.ghg_abatement; the baseline's solves) holds these options at 0; "free" keeps
+        them choices in every solve (the form of 30 November to 10 December 2026, under which NL410000's baseline took
+        timing on applied manure to its bound, 0.899, and left CAPRI's 2030 point, K276). Called after the
+        calibration, on the simulation's problem alone, so the calibration and its terms are the same either way."""
+        if str(_settings().get("supply.fert_options_without_ghg_abatement")) != "initial":
+            return ()
+        if bool(getattr(self.ev, "ghg_abatement", False)):
+            return ()
+        return self.OPTIONS_AT_INI
+
     @staticmethod
     def _wcs_col() -> str:
         """The column of winter_cover_share.csv that CAPRI's winterCover_ row takes (supply.winter_cover_share):

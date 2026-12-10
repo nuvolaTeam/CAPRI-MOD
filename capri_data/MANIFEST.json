@@ -757,6 +757,9 @@
    "rows": 27195,
    "columns": 13,
    "units": "U_1000t, U_kgperha, U_ratio",
+   "read_by_model": [
+    "capri_mod/pipeline/capreg/base_year_fert.py"
+   ],
    "origin": {
     "nature": "capri",
     "builder": "build_capri_crop_n_coefs:year_2017"
@@ -7592,6 +7595,16 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/DISTPOS.csv": {
+   "description": "CAPRI DISTPOS: the positions of the fertiliser distribution's flows, excretions, mineral fertiliser, crop residues, retention (sets.gms; fert/fert_mod.gms v_fertDist), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 4,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/EAAGA.csv": {
    "description": "CAPRI EAAGA: the aggregates of the economic accounts (reports/aggreg_sets.gms l. 207), as CAPRI's run built them, in CAPRI's set order",
    "kind": "structure",
@@ -7782,6 +7795,26 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/FOUT_T_N.csv": {
+   "description": "CAPRI FOUT_T_N: the manure output of each nutrient, MANN NITF, MANP PHOF, MANK POTF (sets.gms; supply/supply_model.gms ManureNPK_)",
+   "kind": "structure",
+   "rows": 3,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/FRMBAL.csv": {
+   "description": "CAPRI FRMBAL: the farm balance's positions GROF, SEDF, LOSF, INTF, NETF (sets.gms; capreg/aggreg_data.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 5,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/FatAcids.csv": {
    "description": "CAPRI FatAcids: the fatty acids of fat (def_cbalance.gms l. 60-66), as CAPRI's run built it, in CAPRI's set order",
    "kind": "structure",
@@ -7916,6 +7949,16 @@
    "description": "CAPRI IOP: the inputs and outputs of the production activities (sets.gms, capmod/load_base_data_and_trends.gms), in CAPRI's set order",
    "kind": "structure",
    "rows": 104,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/IOT.csv": {
+   "description": "CAPRI IOT: the input and output rows with technology factors (sets.gms; supply/aggreg.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 50,
    "columns": 2,
    "origin": {
     "nature": "capri",
@@ -8123,6 +8166,16 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/MRUMI.csv": {
+   "description": "CAPRI MRUMI: the ruminant activities of the model (sets.gms l. 3100-3101; fert/calc_nexport.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 14,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/MS.csv": {
    "description": "CAPRI MS: the member states and the other national units (sets.gms, capmod/load_base_data_and_trends.gms), in CAPRI's set order",
    "kind": "structure",
@@ -8197,6 +8250,16 @@
    "description": "CAPRI MitiTechTill: the tillage options, conservation and no tillage (envind/tillage.gms), as CAPRI's run built it, in CAPRI's set order",
    "kind": "structure",
    "rows": 2,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/NGRP.csv": {
+   "description": "CAPRI NGRP: the crop groups of the fertiliser distribution (supply/define_ngrp_sets.gms; fert/fert_mod.gms, fert/ferttrm_cor_tj.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 18,
    "columns": 2,
    "origin": {
     "nature": "capri",
@@ -8918,6 +8981,36 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/TACT.csv": {
+   "description": "CAPRI TACT: the activities with several technologies (sets.gms; capreg/aggreg_data.gms through supply/aggreg.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 33,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/T_TACT.csv": {
+   "description": "CAPRI T_TACT: the technologies of the activities with several technologies, T1 and T2 (sets.gms; supply/aggreg.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 2,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/VEGPERM.csv": {
+   "description": "CAPRI VEGPERM: vegetables and permanent crops (sets.gms; fert/fertpar.gms p_minShareMinFert), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 12,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/XX.csv": {
    "description": "CAPRI XX, the market model's products (arm/arm_sets.gms)",
    "kind": "structure",
@@ -9141,6 +9234,16 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/landTypesNoSlak.csv": {
+   "description": "CAPRI landTypesNoSlak: the agricultural land types without a slack, ARAC, FRUN, GRAS (sets.gms; fert/ferttrm_cor_tj.gms start values), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 3,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/landTypes_to_pact.csv": {
    "description": "CAPRI landTypes_to_pact: the land type of each production activity (sets.gms)",
    "kind": "structure",
@@ -9291,6 +9394,16 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/noPermCact.csv": {
+   "description": "CAPRI noPermCact: the crops whose residues go to the arable pool (sets.gms; supply/supply_model.gms fertDistCres_), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 36,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/pact_to_atModel.csv": {
    "description": "CAPRI pact_to_atModel: each animal activity and its MITERRA animal types (envind/ammo.gms l. 197-198)",
    "kind": "structure",
@@ -9318,6 +9431,16 @@
    "domain": "codes",
    "status": "live",
    "rows": 5,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/potPho.csv": {
+   "description": "CAPRI potPho: phosphate and potash, PHOF and POTF (fert/fert_mod.gms potphoShDev_), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 2,
    "columns": 2,
    "origin": {
     "nature": "capri",

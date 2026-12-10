@@ -593,6 +593,54 @@ COMMENT ON TABLE capri_grsact IS 'CAPRI GRSACT: the grassland activities of the 
 CREATE TABLE capri_rumi (code VARCHAR PRIMARY KEY, text VARCHAR);
 COMMENT ON TABLE capri_rumi IS 'CAPRI RUMI: the ruminants (sets.gms, feed/req_or_man_fnc.gms), in CAPRI''s set order';
 
+-- file: capri_data/codes/capri/TACT.csv
+CREATE TABLE capri_tact (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_tact IS 'CAPRI TACT: the activities with several technologies (sets.gms; capreg/aggreg_data.gms through supply/aggreg.gms), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/T_TACT.csv
+CREATE TABLE capri_t_tact (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_t_tact IS 'CAPRI T_TACT: the technologies of the activities with several technologies, T1 and T2 (sets.gms; supply/aggreg.gms), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/IOT.csv
+CREATE TABLE capri_iot (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_iot IS 'CAPRI IOT: the input and output rows with technology factors (sets.gms; supply/aggreg.gms), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/FRMBAL.csv
+CREATE TABLE capri_frmbal (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_frmbal IS 'CAPRI FRMBAL: the farm balance''s positions GROF, SEDF, LOSF, INTF, NETF (sets.gms; capreg/aggreg_data.gms), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/MRUMI.csv
+CREATE TABLE capri_mrumi (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_mrumi IS 'CAPRI MRUMI: the ruminant activities of the model (sets.gms l. 3100-3101; fert/calc_nexport.gms), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/NGRP.csv
+CREATE TABLE capri_ngrp (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_ngrp IS 'CAPRI NGRP: the crop groups of the fertiliser distribution (supply/define_ngrp_sets.gms; fert/fert_mod.gms, fert/ferttrm_cor_tj.gms), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/noPermCact.csv
+CREATE TABLE capri_nopermcact (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_nopermcact IS 'CAPRI noPermCact: the crops whose residues go to the arable pool (sets.gms; supply/supply_model.gms fertDistCres_), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/potPho.csv
+CREATE TABLE capri_potpho (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_potpho IS 'CAPRI potPho: phosphate and potash, PHOF and POTF (fert/fert_mod.gms potphoShDev_), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/landTypesNoSlak.csv
+CREATE TABLE capri_landtypesnoslak (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_landtypesnoslak IS 'CAPRI landTypesNoSlak: the agricultural land types without a slack, ARAC, FRUN, GRAS (sets.gms; fert/ferttrm_cor_tj.gms start values), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/DISTPOS.csv
+CREATE TABLE capri_distpos (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_distpos IS 'CAPRI DISTPOS: the positions of the fertiliser distribution''s flows, excretions, mineral fertiliser, crop residues, retention (sets.gms; fert/fert_mod.gms v_fertDist), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/VEGPERM.csv
+CREATE TABLE capri_vegperm (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_vegperm IS 'CAPRI VEGPERM: vegetables and permanent crops (sets.gms; fert/fertpar.gms p_minShareMinFert), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/FOUT_T_N.csv
+CREATE TABLE capri_fout_t_n (fout VARCHAR, fnut VARCHAR, PRIMARY KEY (fout, fnut));
+COMMENT ON TABLE capri_fout_t_n IS 'CAPRI FOUT_T_N: the manure output of each nutrient, MANN NITF, MANP PHOF, MANK POTF (sets.gms; supply/supply_model.gms ManureNPK_)';
+
 -- file: capri_data/codes/capri/CLIMALL.csv
 CREATE TABLE capri_climall (code VARCHAR PRIMARY KEY, text VARCHAR);
 COMMENT ON TABLE capri_climall IS 'CAPRI CLIMALL: the climate zones and temperature cells of the manure methane (envind/def_gascoeff.gms l. 115), in CAPRI''s set order';

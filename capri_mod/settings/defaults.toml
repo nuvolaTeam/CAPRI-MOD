@@ -642,6 +642,14 @@ urea_cost_as_coded = false
 # regional model, with the inhibitor on manure (TotMit_ over the two, their effects in the loss cascade, manure_timing.py);
 # false: not, the model until 30 November 2026
 fert_timing_manure = true
+# the fertiliser options (the inhibitor on mineral N, precision farming, variable-rate application, timing on mineral N),
+# the inhibitor on manure, timing on applied manure and the legume share in temporary grassland in a solve whose scenario
+# does not set CAPRI's %ghgAbatement% (the baseline's solves): "initial", held at their initial share, 0, as CAPRI's 2030
+# reference has no mitigation technologies (pol_input/greendeal/ref.gms; its Green Deal scenarios turn them on,
+# refpol_endotech_all_sup.gms l. 36), the default since 10 December 2026 (the project lead's decision, KNOWN_ISSUES K276);
+# "free", choices in every solve (the form of 30 November to 10 December 2026: NL410000's baseline then took timing on
+# applied manure to 0.899 and left CAPRI's 2030 point)
+fert_options_without_ghg_abatement = "initial"
 # (supply.fert_option_cal_relsubs0 retired 23 November 2026: DEP-30's calibration of the fertiliser options and the
 # inhibitor on manure leaves CAPRI's relSubs0 x costParLin at their initial share, with the saving at the model's own
 # value of N, equations/ghgmiti.py pmpParlin_fertTech_DEP30; the form of before 21 November 2026 is gone, KNOWN_ISSUES K196)
