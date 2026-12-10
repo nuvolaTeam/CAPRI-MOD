@@ -757,6 +757,9 @@
    "rows": 27195,
    "columns": 13,
    "units": "U_1000t, U_kgperha, U_ratio",
+   "read_by_model": [
+    "capri_mod/pipeline/capreg/base_year_fert.py"
+   ],
    "origin": {
     "nature": "capri",
     "builder": "build_capri_crop_n_coefs:year_2017"
@@ -7545,6 +7548,16 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/DISTPOS.csv": {
+   "description": "CAPRI DISTPOS: the positions of the fertiliser distribution's flows, excretions, mineral fertiliser, crop residues, retention (sets.gms; fert/fert_mod.gms v_fertDist), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 4,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/EAAGA.csv": {
    "description": "CAPRI EAAGA: the aggregates of the economic accounts (reports/aggreg_sets.gms l. 207), as CAPRI's run built them, in CAPRI's set order",
    "kind": "structure",
@@ -9158,6 +9171,16 @@
    "description": "CAPRI landTypesMrk: the land types of the land market (sets.gms)",
    "kind": "structure",
    "rows": 6,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/landTypesNoSlak.csv": {
+   "description": "CAPRI landTypesNoSlak: the agricultural land types without a slack, ARAC, FRUN, GRAS (sets.gms; fert/ferttrm_cor_tj.gms start values), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 3,
    "columns": 2,
    "origin": {
     "nature": "capri",

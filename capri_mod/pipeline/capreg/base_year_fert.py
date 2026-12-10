@@ -1,0 +1,87 @@
+"""CAPREG's base-year fertiliser distribution (capreg.gms l. 2086-2110, fert/ferttrm_bas.gms): the steps before the
+estimation model that the port runs on CAPREG's base-year state (plans/BASE_YEAR_CALIBRATIONS_PORT_2026-12-09.md,
+section 2, R2).
+
+The crops' nutrient needs the estimation reads are fert/fertned.gms's retention, written at capreg.gms l. 2090 ("to
+correct N,P,K from straw remaining on field"). CAPREG's stored base year (res_17<CC>'s DATA2 at "Y") holds instead the
+managed need that fert/calc_managed_need.gms writes after the estimation (capreg.gms l. 2431: the retention times the
+estimated need factors, the technologies' yield and need shifts), so the port recomputes the retention with the model's
+port of fertned.gms (capri_mod/supply/equations/fertned.py; CAPREG's global CropResi_IDEAG_NG is off,
+capreg/set_global_variables.gms l. 92, so fertned's "old code" holds, as in the simulation). The crops' deliveries
+(MANN, MANP, MANK) are not changed after l. 2090 and are read as stored.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+import pandas as pd
+
+from capri_mod.supply.equations import fertned as FN
+
+ROOT = Path(__file__).resolve().parents[3]
+#: fertned.gms's arguments per CAPREG region, crop and nutrient at 2017, from res_17's DATA2 and CAPRI's constants
+#: (tools/build/build_capri_crop_n_coefs.py --year 2017)
+FERTNED_PARTS_2017 = ROOT / "capri_data" / "2017" / "environment" / "capri_crop_fertned_parts_2017.csv"
+
+
+def fertned_parts(path: Path = FERTNED_PARTS_2017) -> dict:
+    """{(region, crop, nutrient): {FERTNED_PARTS column: value}} of the builder's table."""
+    t = pd.read_csv(path)
+    cols = list(FN.FERTNED_PARTS)
+    return {(r, c, n): dict(zip(cols, vals)) for r, c, n, *vals
+            in t[["capri_region", "crop", "nutrient", *cols]].itertuples(index=False, name=None)}
+
+
+def DATA_FNUT_retention(DATA: dict, units, MS: str, MCACT, FNUT, PACT_TO_Y: dict, parts: dict,
+                        DATA_MS: dict | None = None) -> None:
+    r"""The crops' nutrient retention per ha, DATA(RS, crop, FNUT, "Y"), of the member state's regional units, as
+    fert/fertned.gms sets it (DATA is changed in place).
+
+    CAPRI's GAMS (fert/fertned.gms l. 82-99, 169-178 (CropResi_IDEAG_NG off), 233):
+
+       p_dataCopy(RS,%pacts%,"O_HP",%Y%) $ (not p_dataCopy(RS,%pacts%,"LEVL",%Y%)) = 0;
+       p_dataCopy(RS,%pacts%,"O_HP",%Y%)
+          $ ( (NOT SUM( PACT_TO_Y(%pacts%,curRows), p_dataCopy(RS,%pacts%,curRows,%Y%))) $ p_dataCopy(RS,%pacts%,"LEVL",%Y%)) = 0;
+       p_dataCopy(MS,%pacts%,"O_HP",%Y%) $ (NOT p_dataCopy(MS,%pacts%,"O_HP",%Y%))
+            = SUM( PACT_TO_Y(%pacts%,curRows), p_dataCopy(MS,%pacts%,curRows,%Y%));
+       p_dataCopy(RS,%pacts%,"O_HP",%Y%) $ ( (NOT p_dataCopy(RS,%pacts%,"O_HP",%Y%)) $ p_dataCopy(RS,%pacts%,"LEVL",%Y%))
+              = SUM(PACT_TO_Y(%pacts%,curRows), p_dataCopy(RS,%pacts%,curRows,%Y%)
+                      * SUM(Map_RR(MS,RS), p_dataCopy(MS,%pacts%,"O_HP",%Y%)/p_dataCopy(MS,%pacts%,curRows,%Y%)))
+                                  $ SUM(Map_RR(MS,RS), p_dataCopy(MS,%pacts%,"O_HP",%Y%));
+       DATA(RS,%pacts%,FNUT,%Y%) $  p_dataCopy(RS,%pacts%,"LEVL",%Y%) = 0;
+       DATA(RS,%pacts%,FNUT,%Y%) $  (not p_dataCopy(RS,%pacts%,"O_HP",%Y%)) = 0;
+       ...
+       DATA(RS,%pacts%,FNUT,%Y%) $ (p_dataCopy(RS,%pacts%,"LEVL",%Y%) $ p_dataCopy(RS,%pacts%,"O_HP",%Y%))
+            = MIN(MAXF(FNUT)*(1 + 1 $ doubleMaxf(%pacts%))
+                ,SUM( PACT_TO_Y(%pacts%,curRows),
+                    MAX(15.0,  p_dataCopy(RS,%pacts%,"O_HP",%Y%)*0.001 * p_cropNeed(RS,curRows,FNUT,%Y%)
+                             + p_dataCopy(RS,%pacts%,"STRA",%Y%)*0.001 * p_cropNeed(RS,"STRA",FNUT,%Y%))));
+       ...
+       DATA(RS,"FALL",FNUT,%Y%) = 0.0;
+
+    At CAPREG's base year DATA holds the smoothed yields O_HP (the regional ones from the member state's ratio where
+    missing, FN.O_HP). The need per t of the main output and of the straw (p_cropNeed), the caps and the straw yield
+    come from fertned's arguments per region and crop (parts, fertned_parts). A crop with a level but no main-output
+    yield gets no need; so does fallow land. PACT_TO_Y {crop: its main outputs}. DATA_MS: where the member state's
+    records are read (default DATA)."""
+    units = tuple(units)
+    D_MS = DATA if DATA_MS is None else DATA_MS
+    for crop in MCACT:
+        outputs = PACT_TO_Y.get(crop, ())
+        y_ms = sum(D_MS.get((MS, crop, o), 0.0) for o in outputs)
+        o_hp_ms = D_MS.get((MS, crop, "O_HP"), 0.0) or y_ms
+        for r in units:
+            lev = DATA.get((r, crop, "LEVL"), 0.0)
+            y = sum(DATA.get((r, crop, o), 0.0) for o in outputs)
+            o_hp = DATA.get((r, crop, "O_HP"), 0.0) if (lev and y) else 0.0
+            if lev and y and not o_hp and o_hp_ms:
+                o_hp = FN.O_HP(y, lev, o_hp_ms, y_ms)
+            for f in FNUT:
+                key = (r, crop, f)
+                p = parts.get(key)
+                if crop == "FALL" or not (lev and o_hp) or p is None:
+                    if lev or key in DATA:
+                        DATA[key] = 0.0
+                    continue
+                DATA[key] = FN.DATA_FNUT_yield(o_hp, p["stra"], [p["need_main"]], p["need_stra"], p["maxf"],
+                                               bool(p["double_maxf"]))

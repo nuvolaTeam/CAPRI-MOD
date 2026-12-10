@@ -625,6 +625,14 @@ COMMENT ON TABLE capri_nopermcact IS 'CAPRI noPermCact: the crops whose residues
 CREATE TABLE capri_potpho (code VARCHAR PRIMARY KEY, text VARCHAR);
 COMMENT ON TABLE capri_potpho IS 'CAPRI potPho: phosphate and potash, PHOF and POTF (fert/fert_mod.gms potphoShDev_), in CAPRI''s set order';
 
+-- file: capri_data/codes/capri/landTypesNoSlak.csv
+CREATE TABLE capri_landtypesnoslak (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_landtypesnoslak IS 'CAPRI landTypesNoSlak: the agricultural land types without a slack, ARAC, FRUN, GRAS (sets.gms; fert/ferttrm_cor_tj.gms start values), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/DISTPOS.csv
+CREATE TABLE capri_distpos (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_distpos IS 'CAPRI DISTPOS: the positions of the fertiliser distribution''s flows, excretions, mineral fertiliser, crop residues, retention (sets.gms; fert/fert_mod.gms v_fertDist), in CAPRI''s set order';
+
 -- file: capri_data/codes/capri/FOUT_T_N.csv
 CREATE TABLE capri_fout_t_n (fout VARCHAR, fnut VARCHAR, PRIMARY KEY (fout, fnut));
 COMMENT ON TABLE capri_fout_t_n IS 'CAPRI FOUT_T_N: the manure output of each nutrient, MANN NITF, MANP PHOF, MANK POTF (sets.gms; supply/supply_model.gms ManureNPK_)';

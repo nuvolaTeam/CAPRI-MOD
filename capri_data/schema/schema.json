@@ -7438,6 +7438,44 @@
     "tests": []
    }
   },
+  "capri_distpos": {
+   "file": "capri_data/codes/capri/DISTPOS.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI DISTPOS: the positions of the fertiliser distribution's flows, excretions, mineral fertiliser, crop residues, retention (sets.gms; fert/fert_mod.gms v_fertDist), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "capri_eaaga": {
    "file": "capri_data/codes/capri/EAAGA.csv",
    "declared_in": "00_codes.sql",
@@ -9408,6 +9446,44 @@
    "declared_in": "00_codes.sql",
    "layout": [],
    "comment": "CAPRI landTypesMrk: the land types of the land market (sets.gms)",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "capri_landtypesnoslak": {
+   "file": "capri_data/codes/capri/landTypesNoSlak.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI landTypesNoSlak: the agricultural land types without a slack, ARAC, FRUN, GRAS (sets.gms; fert/ferttrm_cor_tj.gms start values), in CAPRI's set order",
    "columns": [
     {
      "name": "code",
@@ -27828,7 +27904,9 @@
    },
    "notes": [],
    "read_by": {
-    "model": [],
+    "model": [
+     "capri_mod/pipeline/capreg/base_year_fert.py"
+    ],
     "builders": [
      "build_npk_balance_2030"
     ],
@@ -96497,13 +96575,13 @@
   }
  ],
  "code_data": {
-  "capri/keep": 1225,
+  "capri/keep": 1236,
   "capri-data/keep": 1,
   "capri-mod/keep": 1,
   "literature/keep": 11,
   "numerical/keep": 48,
   "physical/keep": 18,
-  "technical/keep": 36
+  "technical/keep": 37
  },
  "other_notes": {}
 }

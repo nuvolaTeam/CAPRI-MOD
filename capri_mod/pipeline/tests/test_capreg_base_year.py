@@ -118,3 +118,98 @@ def test_denmarks_base_year_fertiliser_priors_are_capregs():
     except Exception as e:                       # no access to the raw set (CI without the token)
         pytest.skip(f"the raw dataset is not available: {e}")
     assert len(d) > 400 and (d.result == "match").all(), d[d.result != "match"].head()      # 467 records
+
+
+def test_the_residue_flows_bounds_and_the_member_states_widening():
+    """fert/ferttrm_cor_tj.gms l. 803-885: a factor 100 either side of the mode; the residues' maximum the smaller of
+    the residues' share and the need's share (times 1.3 for N); their minimum the smaller of half the net need and the
+    larger of half the deposition and a quarter of the residues, a tenth of the maximum where it reaches it; the member
+    state's residue bounds widened to its units' sums."""
+    from capri_mod.fert.equations import ferttrm_cor_tj as T
+    y = {("U1", "priMode", "MINE", "NITF", "G", "Y"): 10.0, ("U1", "priMode", "CRES", "NITF", "G", "Y"): 4.0,
+         ("U2", "priMode", "CRES", "NITF", "G", "Y"): 6.0, ("MS", "priMode", "CRES", "NITF", "G", "Y"): 8.0}
+    DATA = {("U1", "C", "LEVL"): 2.0, ("U1", "C", "MANN"): 30.0, ("U1", "C", "NITF"): 100.0,
+            ("U1", "D", "MANN"): 50.0,
+            ("U2", "C", "LEVL"): 1.0, ("U2", "C", "MANN"): 10.0, ("U2", "C", "NITF"): 100.0,
+            ("MS", "C", "LEVL"): 3.0, ("MS", "C", "MANN"): 70.0 / 3, ("MS", "C", "NITF"): 100.0}
+    out = T.p_priFertDist_bounds(y, DATA, {("U1", "ATMDEP"): 20.0}, {("U1", "C", "BIOFIX"): 0.5},
+                                 ("U1", "U2", "MS"), "MS", ("U1", "U2"), ("C", "D"), {"G": ("C",)},
+                                 (("MANN", "NITF"),))
+    assert out[("U1", "priMin", "MINE", "NITF", "G", "Y")] == pytest.approx(0.1)
+    assert out[("U1", "priMax", "MINE", "NITF", "G", "Y")] == pytest.approx(1000.0)
+    # U1: min(50 x 2 x .5 + 2 x 30 x .5, 2 x max(45, 33)) x 1.3 = min(80, 90) x 1.3
+    assert out[("U1", "priMax", "CRES", "NITF", "G", "Y")] == pytest.approx(104.0)
+    # U1: 2 x min(100 x .5 x .5, max(20 x .5, 30 x .25))
+    assert out[("U1", "priMin", "CRES", "NITF", "G", "Y")] == pytest.approx(20.0)
+    # U2 (no deposition): max = min(10 x .5 + 10 x .5, 1 x max(15, 33)) x 1.3 = 13; min = min(50, max(0, 2.5)) = 2.5
+    assert out[("U2", "priMax", "CRES", "NITF", "G", "Y")] == pytest.approx(13.0)
+    assert out[("U2", "priMin", "CRES", "NITF", "G", "Y")] == pytest.approx(2.5)
+    # the member state: its own bounds widened to the units' sums
+    assert out[("MS", "priMin", "CRES", "NITF", "G", "Y")] == pytest.approx(min(22.5, 3 * min(25.0, 70.0 / 3 * .25)))
+    assert out[("MS", "priMax", "CRES", "NITF", "G", "Y")] == pytest.approx(117.0)
+
+
+def test_a_crop_without_a_main_output_yield_or_fallow_land_has_no_retention():
+    """fert/fertned.gms l. 98-99, 233: the need is 0 without a smoothed yield and on fallow land; with one it is
+    fertned's (capri_mod/supply/equations/fertned.DATA_FNUT_yield)."""
+    from capri_mod.pipeline.capreg import base_year_fert as BF
+    from capri_mod.supply.equations import fertned as FN
+    DATA = {("U", "SWHE", "LEVL"): 1.0, ("U", "SWHE", "SWHE"): 7000.0, ("U", "SWHE", "O_HP"): 7000.0,
+            ("U", "SWHE", "NITF"): 999.0, ("U", "FALL", "LEVL"): 1.0, ("U", "FALL", "NITF"): 5.0,
+            ("U", "VSET", "LEVL"): 1.0, ("U", "VSET", "NITF"): 4.0}
+    parts = {("U", "SWHE", "NITF"): dict(o_hp=7000.0, stra=5000.0, need_main=25.0, need_stra=5.0, maxf=400.0,
+                                         double_maxf=0)}
+    BF.DATA_FNUT_retention(DATA, ("U",), "MS", ("SWHE", "FALL", "VSET"), ("NITF",), {"SWHE": ("SWHE",)}, parts)
+    assert DATA[("U", "SWHE", "NITF")] == pytest.approx(FN.DATA_FNUT_yield(7000.0, 5000.0, [25.0], 5.0, 400.0, False))
+    assert DATA[("U", "FALL", "NITF")] == 0.0 and DATA[("U", "VSET", "NITF")] == 0.0
+
+
+def test_denmarks_base_year_flow_bounds_are_capregs():
+    """Denmark's bounds of the distribution's flows (one regional unit) from CAPREG's base-year data and the stored
+    priors' modes equal the bounds CAPRI stored at "BAS" (tools/check/check_capreg_fert_bounds_2017.py runs every
+    member state)."""
+    sys.path[:0] = [str(ROOT / "tools" / "lib"), str(ROOT / "tools" / "check")]
+    import check_capreg_fert_bounds_2017 as C
+    from capri_mod.projection.equations import load_base_data_and_trends as ly
+    try:
+        d = C.check_country("DK", ly.YearSets.from_codes())
+    except Exception as e:                      # the raw set unreachable
+        pytest.skip(f"CAPRI's files not reachable: {e}")
+    assert len(d) > 200                         # Denmark: 258 bounds
+    assert (d.result == "match").all(), d[d.result != "match"].head().to_string()
+
+
+def test_the_start_values_from_the_priors_and_the_soil_balance_terms():
+    """fert/ferttrm_cor_tj.gms l. 1166-1300 on one region, one crop and one animal: the manure at the tail, the
+    purchase at the member state's dose, the trade from the applied-or-exported manure, and the soil surplus's terms
+    per ha adding up."""
+    from capri_mod.fert.equations import ferttrm_cor_tj as T
+    DATA = {("R", "SWHE", "LEVL"): 100.0, ("R", "SWHE", "NITF"): 150.0, ("R", "SWHE", "MANN"): 30.0,
+            ("R", "DCOW", "LEVL"): 50.0, ("R", "DCOW", "MANN"): 100.0, ("R", "UAAR", "LEVL"): 100.0,
+            ("MS", "NETF", "NITF"): 20000.0, ("MS", "UAAR", "LEVL"): 1000.0}
+    tf = {("R", "SWHE", "LEVL", "T"): 1.0, ("R", "DCOW", "LEVL", "T"): 1.0}
+    emi = {("R", "DCOW", "N", "GASRUNTOT"): 0.2, ("R", "NETF", "N", "GASRUNTOT"): 0.1}
+    v = T.start_values_from_priors(
+        DATA, tf, emi, {("R", "priMode", "MINE", "NITF", "WHEA", "Y"): 10.0}, {}, {("R", "NITF"): 1.25},
+        {("R", "NITF"): 5.0}, {("R", "WHEA"): 0.3}, {("R", "priMode", "MANN", "y"): 1.0}, "MS", ("R",),
+        ("SWHE", "DCOW"), ("DCOW",), (("ARAC", "SWHE"),), ("ARAC", "FRUN", "GRAS"), ("WHEA",), ("NITF",), ("MANN",),
+        (("MANN", "NITF"),), ("MINE",), ("T",), (), ())
+    assert v["v_manExportOrAppl"][("R", "MANN")] == pytest.approx(50 * 100 * 0.8 * 0.001)
+    assert v["v_netPutQuant"][("R", "NITF")] == pytest.approx(-20000 / 1000 * 0.001 * 100)   # a purchase
+    assert v["v_actLevl"][("R", "ARAC", "T")] == pytest.approx(100.0)
+    assert v["v_ManureNPK"][("R", "NITF")] == pytest.approx(4.0)
+    assert v["v_netPutQuant"][("R", "MANN")] == 1.0 and v["v_manureExports"][("R", "MANN")] == 1.0
+    T.derived_start_values(v, DATA, tf, emi, {("R", "ATMDEP"): 10.0}, {}, {}, "MS", ("R",), ("R",), ("SWHE",),
+                           ("DCOW",), ("WHEA",), ("NITF",), ("MANN",), (("MANN", "NITF"),), ("T",),
+                           ("ARAC", "FRUN", "GRAS"))
+    # applied-or-exported manure equals the manure at the tail: no trade
+    assert v["v_manureExports"][("R", "MANN")] == 0.0 and v["v_manureNetExportHa"][("R", "NITF")] == 0.0
+    assert v["v_gasrunani"][("R", "NITF")] == pytest.approx(50 * 100 * 0.2 / 100)
+    assert v["v_excret"][("R", "NITF")] == pytest.approx(40.0 + 10.0)
+    assert v["v_minfert"][("R", "NITF")] == pytest.approx(20.0)
+    assert v["v_atmosd"][("R", "NITF")] == pytest.approx(10.0) and v["v_Cresid"][("R", "NITF")] == pytest.approx(20.0)
+    assert v["v_expprd"][("R", "NITF")] == pytest.approx(150.0)
+    tot = 20.0 + 50.0 + 10.0 + 20.0 - 150.0
+    assert v["v_nutSurTot"][("R", "NITF")] == pytest.approx(tot)
+    assert v["v_nutSurSoi"][("R", "NITF")] == pytest.approx(tot - 10.0 - 20.0 * 0.1)
+    assert v["v_nutSurSoiKt"][("R", "NITF")] == pytest.approx((tot - 12.0) * 100 * 0.001)

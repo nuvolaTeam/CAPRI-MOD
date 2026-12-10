@@ -3159,6 +3159,8 @@
     "capri_data/codes/capri/permanentCrops.csv",
     "capri_data/codes/capri/pesTSAgg.csv",
     "capri_data/codes/capri/potPho.csv",
+    "capri_data/codes/capri/landTypesNoSlak.csv",
+    "capri_data/codes/capri/DISTPOS.csv",
     "capri_data/codes/capri/setfPact.csv",
     "capri_data/codes/capri/soil_item.csv",
     "capri_data/codes/capri/xxOmYani.csv",
