@@ -78,8 +78,9 @@ class YoungAnimalBlock:
             if x is None:
                 continue
             mr = self._yani_market_region(reg)
-            # bulls and heifers at the low-intensity activity turn over more animals per stall, each
-            # bought as a young animal (the port of CAPRI's bull and heifer splits): z stalls x use per head x (low - high) / average
+            # the young animals the low- and high-intensity bulls and heifers buy per unit of level differ (the port of
+            # CAPRI's bull and heifer splits; cattle_intensity per level since 9 December 2026, per stall before):
+            # z levels x use per level x (low - high) / average
             cz = getattr(res, "cattle_shift", None) or {}
             ct = (self.data.get("cattle_intensity") or {}).get(reg) or {}
             # the dairy split (DEP-9's gap G5b): z cows at DCOL instead of DCOH, the calves produced and the

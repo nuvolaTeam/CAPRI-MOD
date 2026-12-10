@@ -44,14 +44,14 @@ import pandas as pd
 
 import functools as _ft
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
-from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repository)
+from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of the raw set's files)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
 #: per year: CAPRI's GL parameters (their calibration at "CAL"), the market data file and the column of the calibration
 #: point (the ex-post mode's is the base year's, Data_CAL "BAS")
 from _calibration import elas_file  # noqa: E402  (the calibration whose terms a year takes)
-ELAS = {y: EXPORTS / f"{elas_file(y)}.csv" for y in (2030, 2017)}
-DATA = EXPORTS / "data_market_1730defaulta.csv"
+ELAS = {y: ExportListing(f"{elas_file(y)}.csv") for y in (2030, 2017)}
+DATA = ExportListing("data_market_1730defaulta.csv")
 DATA_COL = {2030: "CAL", 2017: "BAS"}
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from _model_regions import EU_MS2 as _EU_FROM_DATA  # noqa: E402  (capri_data/codes/eu_market_blocks.csv)

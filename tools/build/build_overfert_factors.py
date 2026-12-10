@@ -1,9 +1,8 @@
 """CAPRI's over-fertilisation factor per region (v_cropNutNeedMultFact, NITF, "T").
 
-Source: CAPRI's fertiliser-distribution results, results\\fert\\priFertDist_<MS>1730*.gdx,
-symbol p_CropNutNeedMultFact(ru, FNUT, A, year), dumped with gdxdump to text, e.g.
-
-    for %f in (priFertDist_*1730*.gdx) do gdxdump "%f" symb=p_CropNutNeedMultFact >> multfact_1730.txt
+Source: CAPRI's fertiliser-distribution results, results\\fert\\priFertDist_<MS>1730defaulta.gdx of every country,
+symbol p_CropNutNeedMultFact(ru, FNUT, A, year), read from the raw set (tools/lib/raw_set.py); until 9 December 2026
+from a gdxdump of the same symbol of the files (multfact_1730.txt, 15 significant digits).
 
 In simulation CAPRI fixes v_cropNutNeedMultFact at p_cropNutNeedMultFact(ru, FNUT, A,
 fertDistPriorYear = simulation year) (capmod/load_fert_baseline.gms, supply/prep_sim.gms).
@@ -19,13 +18,12 @@ At the base year (--year BAS, KNOWN_ISSUES K252): the records at "BAS" (the dump
 fertiliser results, 1984-2018, 2030 and BAS; CAPRI's ex-post mode reads "bas", capmod/load_fert_baseline.gms
 l. 140-141), written to capri_data/2017/environment/crop_nut_need_mult_fact_2017.csv.
 
-Usage:  python tools/build/build_overfert_factors.py <dump file> [<dump file> ...] [--year 2030 | BAS]
+Usage:  python tools/build/build_overfert_factors.py [--year 2030 | BAS] [--raw DIR]   # DIR: a local copy of capri/
 """
 import argparse
 import csv
 import importlib.util
 import json
-import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,23 +31,23 @@ OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "envi
 #: the output per record year: the simulation year 2030; "BAS", the base year's for a base-year run (CAPRI's ex-post
 #: mode takes fertDistPriorYear "bas", capmod/load_fert_baseline.gms l. 140-141; KNOWN_ISSUES K252)
 OUTS = {"2030": OUT, "BAS": ROOT / "capri_data" / "2017" / "environment" / "crop_nut_need_mult_fact_2017.csv"}
-LINE = re.compile(r"^\s*'([^']+)'\.'([^']+)'\.'([^']+)'\.'([^']+)'\s+([-+0-9.eE]+)")
-
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("dumps", nargs="+")
     ap.add_argument("--year", default="2030")
+    ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
     a = ap.parse_args()
     if a.year not in OUTS:
         raise SystemExit(f"--year {a.year}: 2030 or BAS (the base year's, for a base-year run)")
     out = OUTS[a.year]
+    import sys
+    sys.path.insert(0, str(ROOT / "tools" / "lib"))
+    from raw_set import country_sources, symbol
     x = {}
-    for f in a.dumps:
-        for line in open(f, encoding="latin-1"):
-            m = LINE.match(line)
-            if m and m.group(2).upper() == "NITF" and m.group(3).upper() == "T" and m.group(4) == a.year:
-                x[m.group(1)] = float(m.group(5))
+    for src in country_sources("results/fert/priFertDist_<CC>1730defaulta"):
+        t = symbol(src, "p_CropNutNeedMultFact", a.raw)
+        t = t[(t.d2.str.upper() == "NITF") & (t.d3.str.upper() == "T") & (t.d4 == a.year) & t.value.notna()]
+        x.update({r: float(v) for r, v in zip(t.d1, t.value)})
     if not x:
         raise SystemExit("no p_CropNutNeedMultFact(ru,'NITF','T','%s') records found" % a.year)
     spec = importlib.util.spec_from_file_location("_mr", ROOT / "tools" / "lib" / "_model_regions.py")

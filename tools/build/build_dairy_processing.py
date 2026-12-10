@@ -48,13 +48,13 @@ import pandas as pd
 import functools as _ft
 import sys  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
-from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repository)
+from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of the raw set's files)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
 _RES = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results"
 #: per year: CAPRI's market solution (its dataOut) and the year's label in it, and the rows kept from it
-DUMP = {2030: EXPORTS / "markmarket_greendeal_1730et_base_1717.txt", 2017: EXPORTS / "market_base_1717.txt"}
+DUMP = {2030: ExportListing("markmarket_greendeal_1730et_base_1717.txt"), 2017: ExportListing("market_base_1717.txt")}
 SRC_MY = {2030: _RES / "markmarket_greendeal_1730et_base_1717" / "dairy_dataout_2030.parquet",
           2017: _RES / "market_base_1717" / "dairy_dataout_2017.parquet"}
 SRC_E = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "elas_2_1730defaulta" / "dairy_elasticities_2030.parquet"
@@ -88,7 +88,10 @@ def extract(dump: Path, elas: Path, year: int):
             m = pe.match(line)
             if m and m.group(2) in MLK and m.group(3) in MLK:
                 out.append((cur, m.group(1), m.group(2), m.group(3), float(m.group(4))))
-    write_source(pd.DataFrame(out, columns=["param", "ms", "row", "col", "value"]), SRC_E, index=False)
+    # the elasticities' extract is of no year (the 2030 market calibration's, which both years take): written by the
+    # 2030 invocation only, the pipeline's one writer of the file
+    if year == 2030:
+        write_source(pd.DataFrame(out, columns=["param", "ms", "row", "col", "value"]), SRC_E, index=False)
     print(f"extracted {len(rows)} market rows, {len(out)} elasticity rows")
 
 
@@ -101,7 +104,7 @@ def main():
     year = a.year
     from _calibration import elas_file  # the calibration whose terms a year takes (tools/lib/_calibration.py)
     dump = a.dump or DUMP[year]
-    elas = a.elas or EXPORTS / f"{elas_file(year)}.csv"
+    elas = a.elas or ExportListing(f"{elas_file(year)}.csv")
     SRC_M = SRC_MY[year]
     if dump.exists() and elas.exists():
         SRC_M.parent.mkdir(parents=True, exist_ok=True)

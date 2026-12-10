@@ -41,8 +41,10 @@ def _op(cols, y, split_lin, feed_lin):
 def test_the_members_margin_difference_is_capris():
     """At the base year the split column's margin per head moved without the feed is CAPRI's difference of its
     members' MGVA + FEEDS (res_17DK.txt; TOOU - YANI - RESTI + PRME): DCOL against DCOH 1,079.409 + 1,524.053 -
-    (2,089.982 + 2,058.116) EUR per head; BULL against BULH per stall, (-157.769 + 70.345) x 365 / 50.114 - (2.819 +
-    297.593) x 365 / 178.242 EUR, x CAPRI's stalls per model head (1 in DK000000); the model animal's RESTI per head is
+    (2,089.982 + 2,058.116) EUR per head; BULL against BULH per unit of CAPRI's level (the model's bulls in CAPRI's
+    levels since the switch, plans/projection/k271 in the knowledge base, step S1b; before, per stall: x 365 / DAYS),
+    (-157.769 + 70.345) - (2.819 + 297.593) EUR, x CAPRI's levels per model unit (1: the model's unit is the members'
+    level); the model animal's RESTI per head is
     its TOIN less the input cost table's FEED and YOUNG, CAPRI's to the table's 1e-4. At CAPRI's 2030 point with CAPRI's
     2030 DCOW per head (TOOU 6,698.332, YANI 367.775, RESTI 570.892, PRME 68.759; res_2_1730greendeal_refdefaulta):
     DCOL 3,243.685 + 1,206.675 against DCOH 5,445.039 + 1,761.449."""
@@ -63,10 +65,10 @@ def test_the_members_margin_difference_is_capris():
         (1079.40898973315 + 1524.05327469952) - (2089.98237177451 + 2058.11641715971), rel=1e-12)
     assert d["TOOU"] == pytest.approx(3247.68210113868 - 4945.11336298836, rel=1e-12)
     assert d["PRME"] == pytest.approx(51.0377017607944 - 25.5188508803972, rel=1e-12)
-    S = 60.4869124370022 * (50.1141343880942 + 178.241931890646) / 365.0
-    assert b["MGVA"] == pytest.approx(((-157.769433080604 + 70.3449420184819) * 365.0 / 50.1141343880942
-                                       - (2.81874287432847 + 297.592853799734) * 365.0 / 178.241931890646)
-                                      * S / float(c["heads"]), rel=1e-11)
+    L = 60.4869124370022 * 2           # BULL's and BULH's levels (each 60.487 in DK000000)
+    assert float(c["heads"]) == pytest.approx(L, rel=1e-12)
+    assert b["MGVA"] == pytest.approx(((-157.769433080604 + 70.3449420184819)
+                                       - (2.81874287432847 + 297.592853799734)) * L / float(c["heads"]), rel=1e-11)
     # CAPRI's 2030 point: the 2030 columns, CAPRI's 2030 DCOW per head
     d30 = {"dairy_intensity": di}
     _split_terms_at_year(d30, 2030)

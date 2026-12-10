@@ -20,14 +20,14 @@ from pathlib import Path
 
 import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
-from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repository)
+from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of the raw set's files)
 from _sources_io import write_source  # noqa: E402  (capri_data/sources: Parquet)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "capri_data" / "sources" / "intermediate" / "capri_res" / "gd2030_endotech_ini_nbalance.parquet"
 ITEMS = ("MINFER", "GASMIN", "RUNMIN", "NH3MIN", "EXPPRD", "IMPORT", "ATMOSD", "CRESID", "BIOFIX", "EXCRET", "GASANI",
          "RUNANI", "MTRADE", "SURSOI", "LEACHI")
-DUMP = str(EXPORTS / "res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv")
+DUMP = str(ExportListing("res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv"))
 
 
 def extract(dump):

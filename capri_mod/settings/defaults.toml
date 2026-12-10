@@ -311,6 +311,14 @@ amm_member_herds = true
 # cross terms, the members' terms per head at the 2017 stall conversion (the form until 1 December 2026; the same
 # quadratic only where the base shares are proportional to 1 / q_m)
 cattle_member_pmp = "capri"
+# CAPRI's activity bounds of the cattle (supply/set_supply_bounds.gms l. 27-38: LO = max(0.1 x LEVL, 1e-8), UP = max(10 x
+# LEVL, LEVL + 100), per activity): "capri", on each CAPRI cattle activity's herd variable of the regional NLP (the
+# members DCOL, DCOH, BULL, BULH, HEIL, HEIH, HEIR, CAMF, CAFF, CAMR, CAFR, in CAPRI's levels since the switch to its
+# activity levels; equations/set_supply_bounds.py v_actLevl_bounds_cattle), the model animal's own bounds dropped;
+# "sum": CAPRI's rule on the model animal's sum of its members (the form until 9 December 2026, a departure: a member
+# could fall below 0.1 x its level, and the sum's bound counted the members by the animal's unit). Needs
+# cattle_member_terms (the members' herd variables)
+cattle_member_bounds = "capri"
 # Beyond CAPRI (the project lead, 28 November 2026): the soil carbon of the buffer strips, rotational grazing and
 # biochar (CAPRI's GWPCO2SEQ_ terms 5-7, supply_model.gms l. 4063-4081) on the solve's own shares, so a carbon price on
 # GLUC (the scenario's lur_tax) reaches them; false: CAPRI's last-step shares (v_miti.l). Acts only with lur_tax > 0
@@ -1008,8 +1016,9 @@ sim_year = 2030
 # capri_mod/environmental/methane_per_head.py); "capri_ref", from CAPRI's solved 2030 reference results
 # (capri_ref_ration_2030.csv, capri_ref_fodder_2030.csv), kept for comparison
 ration_source = "chain"
-# growth factors outside these bands are rejected (CAPTRD import; trajectories)
-captrd_factor_bounds = [0.2, 5.0]
+# growth factors of a trajectory's activity-level block (growth.csv) outside this band are rejected (trajectories);
+# the CAPTRD import's band, captrd_factor_bounds = [0.2, 5.0], removed 8 December 2026: the trend's regional factors are
+# CAPRI's as they are (KNOWN_ISSUES K270)
 trajectory_factor_bounds = [0.1, 10.0]
 
 [endotech]

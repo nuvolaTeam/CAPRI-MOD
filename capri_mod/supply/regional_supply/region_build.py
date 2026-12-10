@@ -83,19 +83,15 @@ def UVAG_PACT_TO_Y(prices: pd.Series) -> pd.Series:
 
 
 def _region_costs(data: Dict, region: str) -> pd.Series:
-    """Variable costs for one region, falling back to the EU mean.
-
-    `variable_costs.csv` is a region x activity matrix. Earlier versions collapsed
-    it to an EU mean before use, which meant every region was solved with identical
-    costs and regional cost structure could not influence cropping decisions (nor
-    scenario responses). This resolves the row for the region and fills any missing
-    activity from the EU mean so no activity is left undefined.
-    """
+    """Variable costs for one region: its row of `variable_costs.csv` (CAPRI's input cost per unit of the region's
+    activities). An activity without one has none here (NaN): the margins take the animals' from CAPRI's TOIN per model
+    head (livestock_cost_coef) and stop where an activity with a base level has no cost (net_revenues). Until
+    8 December 2026 a missing cell took the EU mean, a stand-in CAPRI does not have; no grown crop used it (the
+    animals' cells, empty, were replaced by livestock_cost_coef)."""
     regional = data.get("variable_costs_regional")
-    eu_mean = data["variable_costs"]
-    if regional is not None and region in regional.index:
-        return regional.loc[region].combine_first(eu_mean)
-    return eu_mean
+    if regional is None or region not in regional.index:
+        raise ValueError(f"{region}: no row in variable_costs.csv (CAPRI's input costs of the region)")
+    return regional.loc[region]
 
 
 def _capri_ms_targets(table, geo_map, kind: str, region: str):
@@ -151,6 +147,18 @@ class RegionBuildBlock:
         _capri<SIMY> terms)."""
         return (_inputs.at_sim_year(_inputs.market_year(d)) and str(getattr(self, "pmp_source", "capri")) == "capri"
                 and "animals" in tuple(getattr(self, "pmp_capri_parts", ())))
+
+    def _cattle_member_pmp_for(self, d, region):
+        """The cattle activities' terms and levels in CAPRI's form at the simulation year (livestock.py, QUADRA_ of the
+        cattle members): CAPRI's own with pmp_source "capri" (_capri_animals_y), the recipe's with "recipe" at the
+        same point and parts (pmp_recipe_<SIMY>_cattle_members.csv; until 9 December 2026 none, so a recipe run held its
+        cattle in the model's earlier form: the PMP switch, KB plans/PMP_CHECK_2026-12-06.md); None otherwise."""
+        if self._capri_animals_y(d):
+            return (d.get("pmp_capri_cattle_members_y") or {}).get(region)
+        if (_inputs.at_sim_year(_inputs.market_year(d)) and str(getattr(self, "pmp_source", "capri")) == "recipe"
+                and "animals" in tuple(getattr(self, "pmp_capri_parts", ()))):
+            return (d.get("pmp_recipe_cattle_members_y") or {}).get(region)
+        return None
 
     def _intensity_q_at(self, d, row, cols, part):
         """An intensity split's row with its curvature at the PMP terms' calibration point: at the simulation year's
@@ -218,14 +226,16 @@ class RegionBuildBlock:
         return (d.get("price_transmission") or {}).get(capri_ms(region))
 
     def _techn_mix_for(self, d, region):
-        """The region's crop technologies where its crops take CAPRI's PMP terms at the simulation year (pmp_source
-        "capri" at the simulation year's market year, "crops" among pmp_capri_parts): the mix terms are that
-        calibration's; None otherwise."""
-        if str(getattr(self, "pmp_source", "capri")) != "capri" or not _inputs.at_sim_year(_inputs.market_year(d)):
+        """The region's crop technologies at the simulation year where its crops take CAPRI's or the recipe's PMP terms
+        (pmp_source "capri" or "recipe" at the simulation year's market year, "crops" among pmp_capri_parts): the mix
+        terms are that calibration's (techn_mix: CAPRI's technology block, techn_mix_recipe: the recipe's; until 9
+        December 2026 CAPRI's only, so a recipe run had no crop technologies: the PMP switch); None otherwise."""
+        src = str(getattr(self, "pmp_source", "capri"))
+        if src not in ("capri", "recipe") or not _inputs.at_sim_year(_inputs.market_year(d)):
             return None
         if "crops" not in tuple(getattr(self, "pmp_capri_parts", ())):
             return None
-        return (d.get("techn_mix") or {}).get(region)
+        return (d.get("techn_mix" if src == "capri" else "techn_mix_recipe") or {}).get(region)
 
     @staticmethod
     def pest_disagg_effective(d, mode=None) -> str:
@@ -364,8 +374,7 @@ class RegionBuildBlock:
             supplement_members=(d.get("supplement_members") or {}).get(region),
             # CAPRI's PMP terms and levels of its cattle activities at the simulation year, where the region's PMP terms
             # are CAPRI's ones for the animals (livestock.py, the cattle members' QUADRA_ in CAPRI's form)
-            cattle_member_pmp=((d.get("pmp_capri_cattle_members_y") or {}).get(region)
-                               if self._capri_animals_y(d) else None),
+            cattle_member_pmp=self._cattle_member_pmp_for(d, region),
             price_transmission=self._price_transmission_for(d, region),
             onfarm_share=(d.get("onfarm_share") or {}).get(capri_ms(region), {}) if d.get("onfarm_share") is not None
             else None,

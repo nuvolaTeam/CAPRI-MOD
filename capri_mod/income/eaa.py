@@ -33,8 +33,8 @@ heads):
                     difference (a fodder crop's at UVAG(FODDO), as the crop's), INPO, PLAP, the fertiliser (FERT, the margin's fertiliser cost basis, as I1 books it)
                     and the other inputs (OTHER_I), the residues' nutrients' difference; its premium difference in
                     PRME.
-  the split columns  CAPRI's cattle activities on the heads (stalls) the dairy and cattle split columns move (z), per
-                    head moved (income/split_income.py, DEP-9's E3): the market products' difference (MILK, BEEF, in
+  the split columns  CAPRI's cattle activities on the levels the dairy and cattle split columns move (z), per
+                    level moved (income/split_income.py, DEP-9's E3): the market products' difference (MILK, BEEF, in
                     value; their quantities in the member state's products, _animal_products_t), the rest of the output
                     value's (OTHER_O; the manure's part by the manure's terms, _other_output_parts) and the inputs'
                     without the feed in one item (TOIN_lin; the members' feed is the herd's ration above); their

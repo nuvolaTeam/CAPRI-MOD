@@ -10,14 +10,19 @@ gamsapi bindings. Every record of every symbol, lossless:
     recoverable exactly;
   - labels and texts as text: bytes that are not UTF-8 (CAPRI's files are written on Windows: "ö" as the byte 0xF6)
     decoded as Latin-1, which maps every byte, so no byte is lost; their number per symbol in _symbols.csv
-    (latin1_strings);
+    (latin1_strings). The records are read with their labels' numbers (gdxDataReadRaw) and the labels by number
+    (gdxUMUelGet, which returns such bytes as surrogates): the binding's string read (gdxDataReadStr) decodes the
+    labels as UTF-8 itself and fails on such a byte before the Latin-1 step sees it (9 December 2026: dat/coco/
+    Fish_CPrices.gdx, the label "Price (<0x80>/kg)", the Windows-1252 euro sign, kept as Latin-1's U+0080);
   - the symbol's type, dimension, domain names, explanatory text and record count, and the source file's name and
     SHA-256, in the Parquet file's metadata (key "capri_gdx", JSON).
 Records are written in the GDX's order, in batches (a symbol of millions of records in bounded memory).
 
     python tools/build/convert_capri_gdx.py FILE.gdx OUT_DIR [--symbols S1,S2] [--lib-dir DIR]
 Writes OUT_DIR/<symbol>.parquet for each symbol and OUT_DIR/_symbols.csv (symbol, type, dim, records, text,
-latin1_strings).
+latin1_strings); where the file declares acronyms, OUT_DIR/_acronyms.csv (number, name, description: a value written
+as an acronym is stored as number x 1e301 in the symbol's Parquet; since 9 December 2026, the files converted before
+have none: the raw set's results/simini/sim_ini_21730/_acronyms.csv was added from the same GDX that day).
 """
 from __future__ import annotations
 
@@ -71,6 +76,14 @@ def convert(gdx_path: Path, out: Path, lib: str, symbols=None) -> list:
                sv[g.GMS_SVIDX_MINF]: ("-INF", float("-inf")), sv[g.GMS_SVIDX_NA]: ("NA", float("nan")),
                sv[g.GMS_SVIDX_UNDEF]: ("UNDF", float("nan"))}
     src = {"file": gdx_path.name, "sha256": sha256(gdx_path)}
+    uel: dict = {}
+
+    def label(k: int) -> str:
+        """The label of the GDX's element number k (as gdxUMUelGet returns it), read once."""
+        t = uel.get(k)
+        if t is None:
+            t = uel[k] = g.gdxUMUelGet(h, k)[1]
+        return t
     out.mkdir(parents=True, exist_ok=True)
     _, nsym, _ = g.gdxSystemInfo(h)
     listing = []
@@ -105,13 +118,13 @@ def convert(gdx_path: Path, out: Path, lib: str, symbols=None) -> list:
                 cols[c].clear()
         n = 0
         if nrec:
-            g.gdxDataReadStrStart(h, i)
+            g.gdxDataReadRawStart(h, i)
             for _ in range(nrec):
-                ok, keys, vals, afdim = g.gdxDataReadStr(h)
+                ok, keys, vals, afdim = g.gdxDataReadRaw(h)
                 if not ok:
                     break
                 for c, k in zip(dcols, keys):
-                    cols[c].append(_text(k, n_l1))
+                    cols[c].append(_text(label(k), n_l1))
                 sp = []
                 for f, pos in fields:
                     v = vals[pos]
@@ -132,12 +145,21 @@ def convert(gdx_path: Path, out: Path, lib: str, symbols=None) -> list:
         if n != nrec:
             raise SystemExit(f"{gdx_path.name} {name}: {n} records read of {nrec}")
         listing.append((name, kind, dim, nrec, text, n_l1[0]))
+    acronyms = []
+    for i in range(1, g.gdxAcronymCount(h) + 1):
+        _, a_name, a_text, a_number = g.gdxAcronymGetInfo(h, i)
+        acronyms.append((a_number, a_name, a_text))
     g.gdxClose(h)
     g.gdxFree(h)
     with open(out / "_symbols.csv", "w", newline="") as fh:
         wr = csv.writer(fh, lineterminator="\n")
         wr.writerow(["symbol", "type", "dim", "records", "text", "latin1_strings"])
         wr.writerows(listing)
+    if acronyms:
+        with open(out / "_acronyms.csv", "w", newline="", encoding="utf-8") as fh:
+            wr = csv.writer(fh, lineterminator="\n")
+            wr.writerow(["number", "name", "description"])
+            wr.writerows(sorted(acronyms))
     return listing
 
 

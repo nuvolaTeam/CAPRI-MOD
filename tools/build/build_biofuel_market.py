@@ -185,9 +185,14 @@ def calibrate_demand(ms, fuel, cal_share, quts, price_rel):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--year", required=True, choices=["2017", "2030"])
-    ap.add_argument("--dump", type=Path, required=True)
-    ap.add_argument("--elas", type=Path, required=True)
+    ap.add_argument("--dump", type=Path, help="default: the year's market solution (tools/lib/_calibration.MARKET_DUMP) "
+                                               "as a listing of the raw set's file (tools/lib/raw_set.py)")
+    ap.add_argument("--elas", type=Path, help="default: the year's elasticity file, likewise")
     a = ap.parse_args()
+    from _calibration import MARKET_DUMP as _MD, elas_file as _ef
+    from raw_set import ExportListing
+    a.dump = a.dump or ExportListing(f"{_MD[int(a.year)]}.txt")
+    a.elas = a.elas or ExportListing(f"{_ef(int(a.year))}.csv")
     SRC = DUMP_DIR[str(a.year)] / f"biofuel_dataout_{a.year}.parquet"
     # the calibration whose Hessian the year takes (tools/lib/_calibration.py)
     from _calibration import ELAS_CALIBRATION, elas_file
@@ -204,8 +209,9 @@ def main():
         SRC.parent.mkdir(parents=True, exist_ok=True)
         write_source(src, SRC, index=False)
         print(f"extracted {len(src)} rows -> {SRC.relative_to(ROOT)}")
-    if a.elas.exists():
-        # p_hessNQProc rows of the biofuels (own and cross terms, CAL)
+    if a.elas.exists() and a.year == "2030":
+        # p_hessNQProc rows of the biofuels (own and cross terms, CAL); of no year (the calibration both years take):
+        # written by the 2030 invocation only, the pipeline's one writer of the file
         txt = open(a.elas, errors="ignore").read()
         i = txt.index("Parameter p_hessNQProc")
         j = txt.index("Parameter ", i + 10)

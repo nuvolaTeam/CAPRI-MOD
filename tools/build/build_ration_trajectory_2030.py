@@ -286,16 +286,15 @@ def ration_rows(data: dict, groups: dict, herds, C2M: dict, FEEDS, national, tra
 def member_rows(data: dict, groups: dict, herds, C2M: dict, FEEDS, national) -> list:
     """The members' profile within their model animal at 2030, per group of regions (the factors' groups, then the
     member state where a model region has no regional rows): for each model animal with more than one CAPRI activity
-    (the cattle: DCOW, BULF, HFRS, CALV) and each member, its item per stall-year over the model animal's (rel), for
-    the feeds, the requirements and the methane, its share of the animal's stalls (STALL_share), of its level
-    (LEVL_share) and its stall-years per animal produced (STALL_years = DAYS / 365, LEVL-weighted).
+    (the cattle: DCOW, BULF, HFRS, CALV) and each member, its item per unit of level over the model animal's (rel),
+    for the feeds, the requirements and the methane, and its share of the animal's level (LEVL_share).
 
-    The model's animals are in stalls (census heads; tools/build/build_cattle_intensity.py: an activity of fattening
-    length D turns over 365 / D animals per stall-year), CAPRI's per-head items per animal produced (totals). Per
-    stall: T_m / S_m with T_m = L_m x the member's per-head item and S_m = L_m D_m / 365 its stalls, so
-    rel_m = (T_m / S_m) / (T / S) over the animal's T and S; sum_m STALL_share_m rel_m = 1 by construction. The model
-    takes each member's ration as the animal's x rel normalised to its own base member shares
-    (capri_mod/feed/ration.py member_rations; supply.cattle_member_terms)."""
+    The model's animals are the sums of their CAPRI activities' levels (animal_numbers.csv, since the switch to CAPRI's
+    activity levels, 9 December 2026, step S1b), CAPRI's items per unit of level (per animal produced): rel_m = (T_m /
+    L_m) / (T / L) over the animal's totals T and level L; sum_m LEVL_share_m rel_m = 1 by construction. The model
+    takes each member's ration as the animal's x rel normalised to its own base member shares (capri_mod/feed/ration.py
+    member_rations; supply.cattle_member_terms). Until then per stall-year (STALL_share, STALL_years = DAYS / 365, rel
+    of T_m / S_m with S_m = L_m D_m / 365), the model's animals being stall places."""
     animals = sorted({ma for ma in C2M.values() if sum(1 for v in C2M.values() if v == ma) > 1})
     rows, covered = [], set()
 
@@ -303,7 +302,7 @@ def member_rows(data: dict, groups: dict, herds, C2M: dict, FEEDS, national) -> 
         t = totals(data, "2030", codes, an, C2M, FEEDS)
         if not t:
             return []
-        lv, st = {}, {}
+        lv = {}
         for ca, ma in C2M.items():
             if ma != an:
                 continue
@@ -312,18 +311,17 @@ def member_rows(data: dict, groups: dict, herds, C2M: dict, FEEDS, national) -> 
                 l_, days = d.get("LEVL", 0.0), d.get("DAYS", 0.0)
                 if days > 0 and l_ > 0:
                     lv[ca] = lv.get(ca, 0.0) + l_
-                    st[ca] = st.get(ca, 0.0) + l_ * days / 365.0
-        L, S = sum(lv.values()), sum(st.values())
+        L = sum(lv.values())
         out = []
         for ca, l_ in sorted(lv.items()):
-            if l_ <= 0 or L <= 0 or S <= 0:
+            if l_ <= 0 or L <= 0:
                 continue
             tm = totals(data, "2030", codes, an, {ca: an}, FEEDS) or {}
-            out += [(ca, "LEVL_share", l_ / L), (ca, "STALL_share", st[ca] / S), (ca, "STALL_years", st[ca] / l_)]
+            out.append((ca, "LEVL_share", l_ / L))
             for k, v in t.items():
                 if v > 0 and k in tm:
-                    # (T_m / S_m) / (T / S) = (tm x L_m / S_m) / (t x L / S)
-                    out.append((ca, k, (tm[k] * l_ / st[ca]) / (v * L / S)))
+                    # (T_m / L_m) / (T / L): totals() gives the items per unit of level
+                    out.append((ca, k, tm[k] / v))
         return out
 
     for g, (codes, regs) in groups.items():

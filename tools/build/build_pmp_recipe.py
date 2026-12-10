@@ -63,7 +63,6 @@ import pandas as pd
 import functools as _ft
 import sys  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
-from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 import sys as _sys_nc  # noqa: E402
 _sys_nc.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[2] / "tools" / "lib"))
@@ -71,7 +70,6 @@ from _model_regions import national_code as _national_code  # noqa: E402  (TUR f
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp"
-DUMPS = SOURCES / "capreg"
 #: CAPRI's PMP estimates (dat/estnlp/results.gdx: VB, VD, PELA) on the raw set
 RAW_REPO, ESTNLP = "nuvolaTeam/capri-mod-raw", "capri/dat/estnlp/results"
 P_INFL, EST_YEAR = 1.019, 2004
@@ -113,8 +111,6 @@ ANNUAL = {"SWHE", "DWHE", "RYEM", "BARL", "OATS", "MAIZ", "OCER", "PARI", "RAPE"
 FRUN_ACTS = {"TWIN", "CITR", "OFRU", "TAGR", "TABO", "OLIV", "APPL", "NURS", "NECR"}
 LAND_MRK = ["GRAS", "ARAC", "FRUN", "FORE", "ARTIF", "OLND"]
 LAND_SCALE = 1000.0          # p_landMarketScale (supply/def_supply_model_par.gms l. 61)
-#: CAPRI's arable rent as its PMP terms see it, 99% of its calibration value (supply/cal_land_nests.gms l. 977)
-ARAB_RENT_EXPERIMENT = 0.99
 #: the greening dual of permanent grassland in grass's linear term (supply/prep_cal.gms l. 116-131)
 GREENING_PERM_GRAS = True
 #: (NURS added 28 October 2026: CAPRI's 2030 terms have it in 224 regions, one technology, CAPRI's assumed elasticity 1 as
@@ -157,19 +153,26 @@ TECH_INPUT_SPECIAL = {"PLAP": {"T1": 0.40, "T2": -0.40}, "WATR": {"T1": 0.0, "T2
 
 
 def levels_2017() -> dict:
-    """CAPRI's 2017 results per region (res_17 dumps, 'Y'): every item of the activities and land rows, and the member
-    states' unit values of outputs (UVAG) and inputs (UVAP), keyed (column, row)."""
+    """CAPRI's 2017 results per region (CAPREG's DATA2 of res_17<CC> at 'Y', from the raw set): every item of the
+    activities and land rows, and the member states' unit values of outputs (UVAG) and inputs (UVAP), keyed (column,
+    row); GAMS's Eps as 0, NA left out; the labels the dumps' reader took (upper-case codes). Until 9 December 2026 read
+    from the gdxdump listings res_17*.txt under capri_sources/capreg: where they were missing the builder got nothing
+    and fell back on its assumed elasticities without a word (the same records and values from the raw set, checked).
+    The regions are CAPRI's eight-letter codes and Turkey's national row 'TUR' (sets.gms RMSSUP; its member state's
+    unit values, region_terms' msdat through _model_regions.national_code): until 9 December 2026 the eight letters
+    alone, so Turkey's crops had no unit values, took TOOU as revenue without costs and without the technologies'
+    yield factors, and its capped terms came out about 12% below CAPREG's (MAIF 0.88, OFAR 0.85; KNOWN_ISSUES K274)."""
+    from raw_set import country_sources, symbol
     out = defaultdict(dict)
-    rx = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.'([A-Z0-9_]+)'\.'([A-Z0-9_]+)'\.'Y'\s+([-\d.Ee+]+)")
-    for f in glob.glob(str(DUMPS / "res_17*.txt")):
-        for line in open(f, errors="ignore"):
-            m = rx.match(line)
-            if m:
-                try:
-                    v = float(m.group(4))
-                except ValueError:                 # GAMS Eps
-                    v = 0.0
-                out[m.group(1)].setdefault((m.group(2), m.group(3)), v)
+    code, reg = re.compile(r"[A-Z0-9_]+"), re.compile(r"[A-Z]{2}[0-9A-Z]{6}|TUR")
+    for src in country_sources("results/capreg/res_17<CC>"):
+        t = symbol(src, "DATA2", columns=["d1", "d2", "d3", "d4", "value"])
+        t = t[(t.d4 == "Y") & t.value.notna()]
+        for r, c, i, v in zip(t.d1, t.d2, t.d3, t.value):
+            if reg.fullmatch(r) and code.fullmatch(c) and code.fullmatch(i):
+                out[r].setdefault((c, i), float(v))
+    if not out:
+        raise SystemExit("no CAPREG DATA2 record at 'Y' on the raw set (results/capreg/res_17<CC>)")
     return out
 
 
@@ -317,6 +320,61 @@ def revenue_cost(a: str, ydat: dict, msdat: dict, tact=TACT, one=ONE_T1) -> dict
     return out
 
 
+_RENT_COEF = {}
+
+
+def rent_coefficients() -> tuple:
+    """CAPRI's land rent function's coefficients (p_landRentIntercept, p_landRentCoefToou, p_landRentCoefPrme: the
+    regression of FADN land rents on revenue and premiums, supply/cal_land_nests.gms l. 166-175), from sim_ini_21730 on
+    the raw set (the same values pol_input/ghg/carbcali_*.gms states: 0, 0.084295555, 0.700023526)."""
+    if not _RENT_COEF:
+        from raw_set import records
+        for k in ("p_landRentIntercept", "p_landRentCoefToou", "p_landRentCoefPrme"):
+            _RENT_COEF[k] = float(records("results/simini/sim_ini_21730", k)[0][-1])
+    return _RENT_COEF["p_landRentIntercept"], _RENT_COEF["p_landRentCoefToou"], _RENT_COEF["p_landRentCoefPrme"]
+
+
+def pmp_step_rents(ydat: dict) -> dict:
+    """The land rents CAPRI's PMP step sees in CAPMOD's calibration of the supply models (supply/cal_land_nests.gms l.
+    176-232, before prep_cal.gms's PMP terms), per land type, EUR/ha:
+
+        data(r, lt, "toou", "y") = SUM(landTypes_to_pact(lt, mcact), SUM(o, data(r, mcact, o, "y") x UVAG(o) x
+                                   data(r, mcact, "levl", "y") x 0.001)) / data(r, lt, "levl", "y")       (l. 184-187)
+        data(r, lt, "prme", "y") = SUM(landTypes_to_pact(lt, mcact), PRME x LEVL) / data(r, lt, "levl", "y")  (l. 189-191)
+        data(r, landTypesTot, "d_area", "y") $ (NOT d_area AND levl)
+          = MAX(p_landRentIntercept + p_landRentCoefToou x toou + p_landRentCoefPrme x prme, prme x 1.25)   (l. 205-209)
+        GRAS = [UAAR's rent x L(UAAR) - SUM(the other agricultural market types' rent x level)] / L(GRAS)    (l. 215-221)
+        GRAS $ (GRAS le 0) = MIN(1, toou(GRAS) x 0.2)                                                        (l. 224-228)
+
+    with each activity's TOOU of the calibration point as its revenue (the same sum of its outputs at the unit values),
+    ARAC the arable activities but the permanent crops (cropC_to_landAgg, sets.gms l. 2951-2958), FRUN the permanent
+    crops, GRAS the grassland, UAAR all. CAPRI computes them only where no rent is set yet: the calibration point's data
+    carry none (the trend projection's DATA has no land rents), so in every region. Until 9 December 2026 the recipe
+    took the rents CAPRI's calibration run reports (its D_AREA, the duals at its solution): they differ from these where
+    the land supply's calibration is not exact (NL41's arable rent 32% below what CAPRI's PMP terms carry); CAPRI's
+    filled group diagonals give the rent of this function back in 63 of 64 regions within 1% (38 within 0.1%)."""
+    i0, ct, cp = rent_coefficients()
+    L = lambda a: float(ydat.get((a, "LEVL"), 0.0) or 0.0)
+    crops = [a for a in ACTS if a not in ANIMALS and L(a) > 0]
+    groups = {"ARAC": [a for a in crops if a not in GRASS and a not in FRUN_ACTS],
+              "FRUN": [a for a in crops if a in FRUN_ACTS], "GRAS": [a for a in crops if a in GRASS], "UAAR": crops}
+
+    def mean(acts, item):
+        lv = sum(L(a) for a in acts)
+        return (sum(float(ydat.get((a, item), 0.0) or 0.0) * L(a) for a in acts) / lv) if lv > 0 else 0.0
+
+    out, lev = {}, {}
+    for lt, acts in groups.items():
+        lev[lt] = sum(L(a) for a in acts)
+        if lev[lt] > 0:
+            t_, p_ = mean(acts, "TOOU"), mean(acts, "PRME")
+            out[lt] = max(i0 + ct * t_ + cp * p_, 1.25 * p_)
+    if lev["GRAS"] > 0 and out.get("UAAR"):
+        g = (out["UAAR"] * lev["UAAR"] - sum(out.get(t, 0.0) * lev[t] for t in ("ARAC", "FRUN"))) / lev["GRAS"]
+        out["GRAS"] = g if g > 0 else min(1.0, 0.2 * mean(groups["GRAS"], "TOOU"))
+    return out
+
+
 def region_terms(c: str, Y: int, bas: dict, ydat: dict, vb: dict, vd: dict, pela: dict, lq: dict | None = None,
                  land_nest: bool = True, msdat: dict | None = None):
     """(techn rows, pact rows) of one CAPRI region."""
@@ -326,15 +384,20 @@ def region_terms(c: str, Y: int, bas: dict, ydat: dict, vb: dict, vd: dict, pela
     infl = P_INFL ** (CAL_YEAR[Y] - EST_YEAR)
     rent = rents(Y, ydat, c)
     # DATA(ARAB, "d_area", "Y") as CAPRI's PMP terms see it: the arable and permanent land types' rents weighted by
-    # their levels (cal_land_nests.gms l. 238-243, Trustee land), times ARAB_RENT_EXPERIMENT (the land supply
-    # calibration's 1% experiment, l. 977, is not undone for ARAB before prep_cal's PMP terms; only the market land
-    # types are restored, l. 1011); where ARAC and FRUN have no level, the reported arable D_AREA, else ARAC's rent
+    # their levels (cal_land_nests.gms l. 238-243, Trustee land on, as in CAPRI's calibration runs: their META). The
+    # land supply calibration's 1% experiment on it (l. 977) is in the $else branch of %Trustee_land% (l. 757-1028), so
+    # it does not run there: until 9 December 2026 the recipe multiplied by 0.99 (read on 6 December without that
+    # $else); CAPRI's own filled group diagonals (0.1 x the rent / L(group)) give the unscaled rent in 64 regions
+    # (median ratio 1.0000), and the group diagonals within 1% rose from 93.0% to 98.0%. Where ARAC and FRUN have no
+    # level, the reported arable D_AREA, else ARAC's rent
     # (CAPMOD's calibration of the supply models; at the base year the recipe meets CAPREG's terms with the reported
     # arable D_AREA and without the greening term below: 99.7% within 5%, 97.6% with them)
     capmod_cal = Y != 2017
+    if capmod_cal:                      # the rents of CAPRI's PMP step (pmp_step_rents), not its reported duals
+        rent = {**rent, **{k: v for k, v in pmp_step_rents(ydat).items() if k in ("ARAC", "FRUN", "GRAS")}}
     _wl = L("ARAC") + L("FRUN")
     if capmod_cal and _wl > 0 and (rent.get("ARAC") or rent.get("FRUN")):
-        arab_rent = ARAB_RENT_EXPERIMENT * (rent.get("ARAC", 0.0) * L("ARAC") + rent.get("FRUN", 0.0) * L("FRUN")) / _wl
+        arab_rent = (rent.get("ARAC", 0.0) * L("ARAC") + rent.get("FRUN", 0.0) * L("FRUN")) / _wl
     else:
         _da = ydat.get(("ARAB", "D_AREA"))
         arab_rent = abs(float(_da)) if _da is not None and abs(float(_da)) > 0 else rent.get("ARAC", 0.0)
@@ -377,10 +440,11 @@ def region_terms(c: str, Y: int, bas: dict, ydat: dict, vb: dict, vd: dict, pela
         # crops and the new energy crops NECR on FRUN, sets.gms l. 2951-2958)
         lt = "GRAS" if a in GRASS else ("FRUN" if a in FRUN_ACTS else (None if a in ANIMALS else "ARAC"))
         # the land rent CAPRI subtracts in the linear objective (prep_cal.gms l. 127-142: the market land type's
-        # d_area); the activity's own D_AREA in CAPRI's results is minus that rent (checked on 2017's grassland), else
-        # the land type's rent
+        # d_area at that step); at the base year the activity's own D_AREA in CAPREG's results is minus that rent
+        # (checked on 2017's grassland); in CAPMOD's calibration the land type's rent of CAPRI's rent function
+        # (pmp_step_rents; until 9 December 2026 the activity's reported dual there too: GRAE within 1% 92.2% -> 96.7%)
         _dact = ydat.get((a, "D_AREA"))
-        if lt and _dact is not None and float(_dact) < 0:
+        if lt and _dact is not None and float(_dact) < 0 and not capmod_cal:
             r_ = -float(_dact)
         else:
             r_ = rent.get(lt, 0.0) if lt else 0.0

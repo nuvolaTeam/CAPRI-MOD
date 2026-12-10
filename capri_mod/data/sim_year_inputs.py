@@ -34,7 +34,8 @@ SIM_YEAR_INPUTS = (
     # environment
     "environment/capri_crop_fertned_parts_{SIMY}.csv", "environment/capri_crop_n_coefs_{SIMY}.csv",
     "environment/capri_gnb_components_{SIMY}.csv", "environment/carbon_animals_{SIMY}.csv",
-    "environment/carbon_dm_energy_{SIMY}.csv", "environment/crop_nut_need_mult_fact_{SIMY}.csv",
+    "environment/carbon_dm_energy_{SIMY}.csv", "environment/crop_co2_coef_{SIMY}.csv",
+    "environment/crop_nut_need_mult_fact_{SIMY}.csv",
     "environment/crop_residue_use_{SIMY}.csv", "environment/crop_residues_{SIMY}.csv",
     "environment/enteric_feed_factors_{SIMY}.csv", "environment/fert_dist_crop_groups_{SIMY}.csv",
     "environment/fert_dist_priors_{SIMY}.csv", "environment/fert_dist_priors_npk_{SIMY}.csv",
@@ -105,15 +106,16 @@ SIM_YEAR_INPUTS = (
     "policy/cap_ceilings_{SIMY}.csv", "policy/cap14_entitlement_dual_{SIMY}.csv", "policy/premium_output_shares_{SIMY}.csv",
     "policy/premium_scheme_shares_{SIMY}.csv",
     # supply
-    "supply/capri_supply_elas_market_{SIMY}.csv", "supply/crop_inputs_{SIMY}.csv", "supply/input_coefs_{SIMY}.csv", "supply/land_market_{SIMY}.csv",
+    "supply/animal_days_{SIMY}.csv", "supply/capri_supply_elas_market_{SIMY}.csv", "supply/crop_inputs_{SIMY}.csv", "supply/input_coefs_{SIMY}.csv", "supply/land_market_{SIMY}.csv",
     "supply/land_market_{SIMY}_regions.csv", "supply/land_rents_{SIMY}.csv", "supply/livestock_input_cost_{SIMY}.csv",
-    "supply/livestock_output_by_product_coef_{SIMY}.csv", "supply/ms_farm_balance_{SIMY}.csv",
+    "supply/livestock_output_by_product_coef_{SIMY}.csv", "supply/livestock_output_value_coef_{SIMY}.csv", "supply/ms_farm_balance_{SIMY}.csv",
     "supply/necr_{SIMY}.csv", "supply/onfarm_share_{SIMY}.csv", "supply/pesticide_margins_{SIMY}.csv",
     "supply/pesticide_par_{SIMY}.csv",
     "supply/plant_protection_capri_step_{SIMY}.csv", "supply/plant_protection_cost_{SIMY}.csv",
     "supply/pmp_capri_{SIMY}.csv",
     "supply/pmp_capri_{SIMY}_animals.csv", "supply/pmp_capri_{SIMY}_animals_members.csv",
     "supply/pmp_capri_{SIMY}_cattle_members.csv", "supply/pmp_capri_{SIMY}_mix.csv", "supply/pmp_recipe_{SIMY}.csv",
+    "supply/pmp_recipe_{SIMY}_cattle_members.csv", "supply/pmp_recipe_{SIMY}_mix.csv",
     "supply/pmp_recipe_{SIMY}_animals.csv", "supply/pmp_recipe_{SIMY}_animals_members.csv",
     "supply/price_transmission_{SIMY}.csv", "supply/techn_mix_{SIMY}.csv", "supply/young_animals_{SIMY}.csv",
     "supply/young_animals_{SIMY}_coef.csv", "supply/young_animals_by_sex_{SIMY}.csv",
@@ -122,6 +124,7 @@ SIM_YEAR_INPUTS = (
     "trajectories/capri_cap_premium_{SIMY}.csv", "trajectories/capri_livestock_premium_{SIMY}.csv",
     "trajectories/capri_livestock_premium_ratio_{SIMY}.csv", "trajectories/capri_price_ratios_{SIMY}.csv",
     "trajectories/capri_young_animal_prices_{SIMY}.csv",
+    "trajectories/capri_feed_bulk_prices_{SIMY}.csv",
     "trajectories/capri_ref_fodder_{SIMY}.csv", "trajectories/capri_ref_ration_{SIMY}.csv",
     "trajectories/chain_fodder_{SIMY}.csv", "trajectories/chain_ration_{SIMY}.csv",
     "trajectories/chain_ration_members_{SIMY}.csv", "trajectories/feed_slope_members_{SIMY}.csv",
@@ -153,6 +156,8 @@ BASE_RUN_INPUTS = (
     # the base year's, the 1717 copy)
     "market/supply_elas_eu_{SIMY}.csv", "market/supply_elas_region_{SIMY}.csv",
     "supply/capri_supply_elas_market_{SIMY}.csv",
+    # CAPRI's days of the year's animal activities, for the results' herd (capri_mod/supply/herd.py)
+    "supply/animal_days_{SIMY}.csv",
     # the GL food demand of the year's elasticity file on the year's point (K253; the base year's: the ex-post point,
     # Data_CAL "BAS", its commitments re-fitted at the run's start as CAPRI's ex-post simulation does)
     "market/gl_demand_b_{SIMY}.csv", "market/gl_demand_goods_{SIMY}.csv", "market/gl_demand_regions_{SIMY}.csv",
@@ -203,6 +208,8 @@ BASE_RUN_INPUTS = (
     "environment/crop_residue_use_{SIMY}.csv", "environment/crop_residues_{SIMY}.csv",
     "environment/carbon_dm_energy_{SIMY}.csv", "environment/manure_n_shares_{SIMY}.csv",
     "environment/carbon_animals_{SIMY}.csv", "environment/wintercov_inishare_{SIMY}.csv", "environment/luc_{SIMY}.csv",
+    # CAPRI's liming CO2 per ha and the urea share of the year (CAPREG's 2017 at the base year; K275)
+    "environment/crop_co2_coef_{SIMY}.csv",
     # CAPRI's NH3 factors: the base year's from CAPREG's 2017 results (K253, 5 December 2026)
     "environment/nh3_factors_capri_{SIMY}.csv", "environment/nh3_factors_capri_{SIMY}_regions.csv",
     "environment/n_deposition_regional_{SIMY}.csv",

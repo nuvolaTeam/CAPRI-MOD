@@ -10,8 +10,9 @@ calibration point (arm/simu_calibration_to_supply.gms l. 219-247):
 with prod(XX, "trd") = DATA(RMSSUP, "Prod", XX, "CAL") and grof(XX, "trd") = sum over CAP_TO_TRD of
 DATA(RMSSUP, "GROF", row, "TRD") (arm/prep_market.gms l. 1290-1300); rice from paddy (PARI), olive oil from olives
 (OLIV) and raw milk (MILK) from cow and sheep and goat milk (COMI + SGMI) the same way (l. 230-243). Both items are in
-CAPRI's market restart file of the 2030 Green Deal reference, sim_ini_21730.gdx (DATA), converted under
-$REFERENCE/simini/simini_21730 (docs/EXTERNAL_SOURCES.md).
+CAPRI's market restart file of the 2030 Green Deal reference, sim_ini_21730.gdx (DATA), read from the raw set
+(results/simini/sim_ini_21730, tools/lib/raw_set.reference_listing; from $REFERENCE/simini/simini_21730 until 9
+December 2026).
 
 The records used are kept in capri_data/sources/raw/capri/results/sim_ini_21730/ (rows filtered, values unchanged), so
 the table rebuilds without CAPRI's file.
@@ -43,11 +44,9 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
-from paths import REFERENCE  # noqa: E402  (CAPRI's files converted to CSV, outside the repository)
+from raw_set import reference_listing  # noqa: E402  (sim_ini_21730 on the raw set)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
-SIMINI = REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"
-SETS = REFERENCE / "sets" / "simini_21730"
 KEEP_DIR = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "sim_ini_21730"
 KEEP = KEEP_DIR / "data_prod_grof_rmssup.parquet"
 OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "market_prod_grof_2030.csv"
@@ -59,11 +58,11 @@ SPECIAL = {"RICE": ("PARI",), "OLIO": ("OLIV",), "MILK": ("COMI", "SGMI")}
 
 
 def _set(name: str) -> list:
-    return pd.read_csv(SETS / f"{name}.csv", dtype=str)["d0"].tolist()
+    return pd.read_csv(reference_listing(name), dtype=str)["d0"].tolist()
 
 
 def _pairs(name: str) -> list:
-    t = pd.read_csv(SETS / f"{name}.csv", dtype=str)
+    t = pd.read_csv(reference_listing(name), dtype=str)
     return list(zip(t["d0"], t["d1"]))
 
 
@@ -71,7 +70,7 @@ def extract() -> pd.DataFrame:
     """The records of DATA used: PROD at CAL and GROF at TRD of the countries with supply models, and both at BAS."""
     rmssup = set(_set("RMSSUP"))
     keep = []
-    for ch in pd.read_csv(SIMINI, dtype=str, chunksize=500_000):
+    for ch in pd.read_csv(reference_listing("DATA"), dtype=str, chunksize=500_000):
         c = ch[ch["d0"].isin(rmssup)
                & (((ch["d1"] == "PROD") & ch["d3"].isin(["CAL", "BAS"])) | ((ch["d1"] == "GROF") & ch["d3"].isin(["TRD", "BAS"])))]
         keep.append(c[["d0", "d1", "d2", "d3", "value"]])
@@ -105,7 +104,7 @@ def main() -> None:
                          f"simulation year needs its own simulation start (KB plans/year2040, Y3)")
     pcol, gcol = COLUMNS[a.year]
     out_ = OUT if a.year == 2030 else ROOT / "capri_data" / str(a.year) / "market" / f"market_prod_grof_{a.year}.csv"
-    if SIMINI.exists() and a.year == 2030:          # the 2030 invocation keeps the extract (both years' records)
+    if a.year == 2030:          # the 2030 invocation keeps the extract (both years' records)
         KEEP_DIR.mkdir(parents=True, exist_ok=True)
         write_source(extract(), KEEP, index=False)
     src = read_source(KEEP, dtype={"capri_ms": str, "item": str, "row": str, "col": str})

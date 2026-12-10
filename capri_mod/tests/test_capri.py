@@ -1942,11 +1942,16 @@ def test_captrd_trajectory_is_usable_and_plausible():
     assert not t.is_null(), "captrd trajectory should carry real drift"
     assert t.source and t.source != "unknown", "trajectory must carry provenance"
 
-    # yields grow modestly; herds contract -- the documented EU pattern
-    y = t.factor("yields", "_default", 2030)
-    h = t.factor("herds", "_default", 2030)
-    assert 1.0 < y < 1.3, f"implausible default yield growth to 2030: {y}"
-    assert 0.7 < h < 1.05, f"implausible default herd change to 2030: {h}"
+    # yields grow modestly; herds contract -- the documented EU pattern (the medians of the activities' factors; the
+    # file's "_default", their median, until 8 December 2026: no stand-in since, KNOWN_ISSUES K270)
+    import statistics
+    y = statistics.median(float(v["2030"]) for v in t.growth["yields"].values())
+    h = statistics.median(float(t.growth["herds"][a]["2030"]) for a in ("DCOW", "SCOW", "BULF", "HFRS", "CALV",
+                                                                        "SHGM", "SHGF", "SOWS", "PIGF")
+                          if a in t.growth["herds"])
+    assert 1.0 < y < 1.3, f"implausible median yield growth to 2030: {y}"
+    assert 0.7 < h < 1.05, f"implausible median herd change to 2030: {h}"
+    assert "_default" not in t.growth["yields"] and "_default" not in t.growth["herds"]
 
     # every factor in the file is within the plausible band
     for block, keys in t.growth.items():
@@ -3526,9 +3531,11 @@ def test_model_regions_are_capris_regional_units(data):
     assert {"DK000000", "EE000000", "LT000000", "LV000000", "SI000000", "CY000000", "MT000000", "HR000000"} <= set(units.region)
     assert units.set_index("region").at["BL400000", "country"] == "LU"
     mc = data["livestock_manure_n_coef"]
+    # per unit of CAPRI's activity level (the switch to activity levels, 8-9 December 2026, KB plans/projection/k271):
+    # a dairy cow's level is a cow, laying hens' level 1000 hens (CAPRI's units; per hen 0.2-1.5 kg N before)
     for r in ("FI180000", "FI130000", "FI1A0000", "PL310000", "PL120000"):
         assert 60.0 < float(mc.at[r, "DCOW"]) < 250.0, r
-        assert 0.2 < float(mc.at[r, "HENS"]) < 1.5, r
+        assert 200.0 < float(mc.at[r, "HENS"]) < 1500.0, r
 
 
 @pytest.mark.slow
@@ -3536,12 +3543,14 @@ def test_model_regions_are_capris_regional_units(data):
 def test_bull_heifer_split_calibrated_at_base():
     """CAPRI's low/high-intensity bulls and heifers (the port of CAPRI's bull and heifer splits): one column per animal, calibrated on
     the first baseline solve like the dairy split, so a second baseline solve keeps the base split; a
-    low-intensity stall turns over more animals (more young animals bought) and less manure N."""
+    low-intensity activity level is one animal fattened in fewer days: the same young animal bought per level (CAPRI's
+    INPANI_ per activity level; per head in place, before the switch to activity levels of 8-9 December 2026, it turned
+    over more animals) and less manure N."""
     from capri_mod.model import CAPRIModel
     m = _fr52_baseline()
     mo = m.supply_module._models["FR520000"]
     ct = m.data["cattle_intensity"]["FR520000"]
-    assert ct["BULF"]["dyoung_rel"] > 0 and ct["BULF"]["dmann_rel"] < 0
+    assert abs(ct["BULF"]["dyoung_rel"]) < 1e-12 and ct["BULF"]["dmann_rel"] < 0
     assert set(getattr(mo.par, "cattle_cz", {}) or {}) >= {"BULF"} and "BULF" in (mo.ev.cattle_cols or {})
     # by default (the cattle member splits on, K65, CAPRI's setting) every split gets its column - the intensity pairs,
     # the replacement heifers HFRS:rep, the calves CALV:male / female / sex - and stays at the base split
@@ -3683,9 +3692,10 @@ def test_no_synthetic_inputs_reach_the_model(data):
 
 def test_ghg_accounts_take_capris_methane_and_co2(data):
     """The removal of synthetic data: manure and enteric CH4 per head are CAPRI's (CH4MAN, CH4ENT totals / census heads, regional:
-    dairy manure CH4 in Germany ~2.6 times France's), CO2 from liming CAPRI's per ha of every crop (DE11 115.6
-    kg/ha) and from urea mineral N x the member state's urea share x 44/28, the share CAPRI's simulation uses
-    (FracUseFert, envind/gases.gms l. 833; CZ 0.016, where CAPREG's 2017 accounts imply 0.116; KNOWN_ISSUES K93); the
+    dairy manure CH4 in Germany ~2.6 times France's), CO2 from liming CAPRI's per ha of every crop at the run's year
+    (DE11 116.7 kg/ha at 2030, 115.6 at 2017) and from urea mineral N x the member state's urea share of the year x 44/28
+    (FracUseFert, envind/gases.gms l. 833: the simulation start's, CZ 0.1404 at 2030, CAPREG's 0.1156 at 2017; until 9
+    December 2026 the literature's 0.016 at every year, K93's reading corrected by KNOWN_ISSUES K275); the
     GHG total is split into non-CO2
     (JRC121368's figure) and CAPRI's GGWP (the emission tax's base: non-CO2 + liming)."""
     import pandas as pd
@@ -3694,8 +3704,11 @@ def test_ghg_accounts_take_capris_methane_and_co2(data):
     fr = m4.loc[[r for r in m4.index if r.startswith("FR")], "DCOW"].median()
     assert de > 2.0 * fr
     co2 = data["crop_co2_coef"]
-    assert abs(co2.at["DE110000", "co2lim_kg_ha"] - 115.616) < 0.01 and abs(co2.at["DE110000", "urea_share"] - 0.158) < 0.001
-    assert abs(co2.at["CZ010000", "urea_share"] - 0.016) < 1e-12
+    assert abs(co2.at["DE110000", "co2lim_kg_ha"] - 116.749) < 0.01 and abs(co2.at["DE110000", "urea_share"] - 0.158) < 0.001
+    assert abs(co2.at["CZ010000", "urea_share"] - 0.1404) < 1e-4
+    import pandas as pd
+    c17 = pd.read_csv(DATA_DIR / "2017" / "environment" / "crop_co2_coef_2017.csv", index_col=0)
+    assert abs(c17.at["DE110000", "co2lim_kg_ha"] - 115.616) < 0.01 and abs(c17.at["CZ010000", "urea_share"] - 0.1156) < 1e-4
     h = data["animal_numbers"]
     from capri_mod.data.definitions import is_eu
     eu = [r for r in h.index if is_eu(r)]                          # the EU's units (not the non-EU supply countries')
@@ -5136,10 +5149,12 @@ def test_feed_ration_carries_capri_2030_feed_slopes():
 
 def test_recipe_pmp_terms_reproduce_capris_own():
     """K61, 22 October 2026: capri-mod's PMP terms by CAPRI's recipe (tools/build/build_pmp_recipe.py, with the land-nest
-    adjustment and 14 years of inflation at 2017) against CAPRI's own terms: the 2017 group terms within 1% of CAPRI's
-    CAPREG terms in (nearly) every pair, the activities' first-technology terms within 5% in 99% of the pairs at 2017
-    and, collapsed per activity, in 97% at 2030 (on CAPRI's 2030 calibration point since 6 December 2026: 97.8%; 79%
-    before, on the 2030 reference's results; KB plans/PMP_CHECK_2026-12-06.md)."""
+    adjustment and 14 years of inflation at 2017) against CAPRI's own terms, at the 1% tolerance agreed on 8 December
+    2026 (tools/check/pmp_recipe_check.py TOL): the 2017 group terms in (nearly) every pair, the activities'
+    first-technology terms in 99.5% of the pairs at 2017 (99.6%) and, collapsed per activity, in 99.5% at 2030
+    (99.7% since 9 December 2026: CAPRI's unscaled arable rent, 96.2% -> 97.0%, then the land rents of CAPRI's rent
+    function at its PMP step, 97.0% -> 99.7%; within 5% 100.0%); the 2030 crop groups' diagonal terms in 99% of the
+    regions (99.4%; 93.0% before; KB plans/PMP_CHECK_2026-12-06.md)."""
     import sys
     sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "check")]
     import pmp_recipe_check as C
@@ -5155,11 +5170,16 @@ def test_recipe_pmp_terms_reproduce_capris_own():
     rec = rec[(rec.tech1 == rec.tech2) & rec.tech1.isin(["T1", "T"])].drop_duplicates(["region", "activity"]).copy()
     rec["model_region"] = rec.region
     j = cap.merge(rec, on=["model_region", "activity"], suffixes=("_c", "_r"))
-    assert ((j.value_r / j.value_c - 1).abs() < 0.05).mean() > 0.99
+    assert ((j.value_r / j.value_c - 1).abs() < 0.01).mean() > 0.995
     ex = C.collapsed(read_source(src / "intermediate" / "baseline_pmp" / "pmp_quad_techn_2030.parquet"))
     rc = C.collapsed(read_source(src / "intermediate" / "baseline_pmp" / "recipe_2030_quad_techn.parquet"))
     jj = pd.concat({"c": ex, "r": rc}, axis=1).dropna()
-    assert len(jj) > 10000 and ((jj.r / jj.c - 1).abs() < 0.05).mean() > 0.97
+    assert len(jj) > 10000 and ((jj.r / jj.c - 1).abs() < 0.01).mean() > 0.995
+    pe = read_source(src / "intermediate" / "baseline_pmp" / "pmp_quad_pact_2030.parquet")
+    pr = read_source(src / "intermediate" / "baseline_pmp" / "recipe_2030_quad_pact.parquet")
+    kk = pe.merge(pr, on=["region", "group1", "group2"], suffixes=("_c", "_r"))
+    kk = kk[kk.group1 == kk.group2]
+    assert len(kk) > 1000 and ((kk.value_r / kk.value_c - 1).abs() < 0.01).mean() > 0.99
 
 
 def test_recipe_land_nest_elasticities_from_the_bordered_hessian():
@@ -5326,8 +5346,9 @@ def test_cattle_activities_and_young_animals_per_sex_as_capri():
     HEIR in HFRS; the calves CAMF, CAFF, CAMR, CAFR in CALV), and the young-animal balances are CAPRI's per sex
     (male / female calves, young bulls / heifers; INPANI_): the per-sex balances add up to the pooled ones (DCOW's
     calves split evenly by sex in CAPRI's data), bulls buy young bulls only, heifers young heifers only. The split
-    rows: HEIR produces the replacement cows (a stall of HEIR more, beef less), a fattening calf stall buys more calves
-    and sells no young cattle. On by default since 17 November 2026 (RegionalSupplyModel.use_cattle_member_splits,
+    rows: HEIR produces the replacement cows (a level of HEIR more, beef less); a level of a calf activity buys one calf,
+    the fattening calf's as the raised calf's (per activity level since 8-9 December 2026: per head in place a fattening
+    calf stall bought more calves), and sells no young cattle. On by default since 17 November 2026 (RegionalSupplyModel.use_cattle_member_splits,
     K65): the model reads the per-sex file; the pooled file (the setting off) sits beside it and the per-sex
     balances add up to it."""
     import json
@@ -5345,8 +5366,8 @@ def test_cattle_activities_and_young_animals_per_sex_as_capri():
     assert set(ct.split) == {"int", "rep", "male", "female", "sex"}
     d = ct[ct.region == "DE110000"].set_index("split")
     assert d.at["rep", "dprod_cows_rel"] > 0 and d.at["rep", "dbeef_rel"] < 0
-    assert d.at["male", "duse_calves_m_rel"] > 0 and d.at["male", "dprod_young_m_rel"] < 0
-    assert d.at["female", "duse_calves_f_rel"] > 0 and d.at["female", "dprod_young_f_rel"] < 0
+    assert abs(d.at["male", "duse_calves_m_rel"]) < 1e-12 and d.at["male", "dprod_young_m_rel"] < 0
+    assert abs(d.at["female", "duse_calves_f_rel"]) < 1e-12 and d.at["female", "dprod_young_f_rel"] < 0
     assert d.at["sex", "dprod_young_m_rel"] > 0 > d.at["sex", "dprod_young_f_rel"]
     # the curvature of the splits: q_z = q of both activities, q_b of the one giving up stalls
     assert (ct.q_z > ct.q_b).all() and (ct.q_b > 0).all()
@@ -5436,18 +5457,20 @@ def test_manure_per_head_takes_capris_2030_coefficients_at_the_2030_market_year(
         D.manure_per_head("FR520000", "N", "DCOW")
 
 
-def test_cattle_heads_are_capris_herds_of_every_activity_they_hold(data):
-    """K180 (18 November 2026): the model's bulls and heifers count CAPRI's census herd (HERD) of every activity their
-    coefficients carry: bulls CAPRI's BULL + BULH (its BULF herd), heifers HEIL + HEIH + HEIR (fattening and
-    replacement heifers). Until then the bulls were the low-intensity BULL herd alone and the heifers the fattening
-    heifers' HEIF alone, the coefficients dividing all the activities' totals by those heads; where CAPRI has
-    replacement heifers but no fattening heifers (Slovakia, Albania, Bosnia, Montenegro) the model had none. FR52 (res_17FR
-    HERD): bulls 20.14 + 46.86, heifers 16.10 + 30.34 + 414.72 (thousand head); SK02's 18.65 replacement heifers. The
+def test_cattle_numbers_are_capris_levels_of_every_activity_they_hold(data):
+    """K180 (18 November 2026) and the switch to activity levels (8-9 December 2026, KB plans/projection/k271): the
+    model's bulls and heifers are CAPRI's activity levels (LEVL) of every activity their coefficients carry: bulls
+    CAPRI's BULL + BULH, heifers HEIL + HEIH + HEIR (fattening and replacement heifers); CAPRI's census herds (HERD = LEVL
+    x DAYS / 365) are reported apart (capri_mod/supply/herd.py, test_herd_report.py). Until 18 November the bulls were
+    the low-intensity BULL alone and the heifers the fattening heifers' HEIF alone; where CAPRI has replacement heifers
+    but no fattening heifers (Slovakia, Albania, Bosnia, Montenegro) the model had none; until the switch the numbers
+    were the herds (FR52's bulls 20.14 + 46.86 thousand head). FR52 (res_17FR LEVL): bulls 64.45 + 64.45, heifers 29.82
+    + 29.82 + 219.88; SK02's 13.48 replacement heifers (CAPRI's own BULF row, LEVL 60.96, is not the members' sum). The
     totals stay CAPRI's: FR52's heifers excrete CAPRI's 2017 HEIF and HEIR LEVL x MANN, 21,776 t N."""
     h = data["animal_numbers"]
-    assert abs(h.at["FR520000", "BULF"] - (20.1380072854242 + 46.8626792692183)) < 1e-9
-    assert abs(h.at["FR520000", "HFRS"] - (16.096323226091 + 30.3380367570865 + 414.721754360918)) < 1e-9
-    assert abs(h.at["SK020000", "HFRS"] - 18.6524037673613) < 1e-9
+    assert abs(h.at["FR520000", "BULF"] - (64.44806487305493 + 64.44806487305695)) < 1e-9
+    assert abs(h.at["FR520000", "HFRS"] - (29.816554523957027 + 29.81655452397122 + 219.88059009056275)) < 1e-9
+    assert abs(h.at["SK020000", "HFRS"] - 13.475929754547463) < 1e-9
     for reg in ("SK010000", "SK020000", "SK030000", "SK040000"):
         assert h.at[reg, "HFRS"] > 0 and data["livestock_manure_n_coef"].at[reg, "HFRS"] > 0, reg
     raw = pd.read_csv(DATA_DIR / "2017" / "supply" / "animal_numbers.csv", index_col=0)   # the Western Balkans too
@@ -6314,10 +6337,11 @@ def test_the_fodders_2030_base_value_is_capris_regional_unit_value():
     s = apply_capri_prices(d, trajectories_dir(DATA_DIR, 2030), {}, {})
     assert d["fodder_balance"]["ES410000"]["FGRA"]["value_eur_t"] == pytest.approx(float(es.value_eur_t), rel=1e-12)
     assert s["fodder_values_capri_y"] == 1
-    # DE91's fodder roots: no UVAG in CAPRI's 2030 baseline, the 2017 value times the ratio
+    # DE91's fodder roots: no UVAG of the region in CAPRI's 2030 baseline, the 2017 value times Germany's ratio (no
+    # stand-in: until 8 December 2026 a member state without a ratio took the EU member states' median)
     from capri_mod.projection.prices import load_price_tables, _ms
-    ratio, eu = load_price_tables(trajectories_dir(DATA_DIR, 2030))[:2]
-    f = ratio.get((_ms("DE910000"), "ROOF"), eu.get("ROOF"))
+    ratio = load_price_tables(trajectories_dir(DATA_DIR, 2030))[0]
+    f = ratio[(_ms("DE910000"), "ROOF")]
     assert d["fodder_balance"]["DE910000"]["FROO"]["value_eur_t"] == pytest.approx(29.354064 * f, rel=1e-12)
     # the rations price each fodder at its balance's base value of the projected year (EUR per kg)
     assert d["ration_fodder_price"][("ES410000", "FGRA")] == pytest.approx(float(es.value_eur_t) / 1000.0, rel=1e-12)

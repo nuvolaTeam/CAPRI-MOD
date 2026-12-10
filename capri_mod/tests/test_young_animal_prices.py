@@ -48,3 +48,27 @@ def test_the_supply_takes_ppri_the_accounts_uvag_and_the_lambs_their_2030_value(
     yo = d["young_output_value"]["livestock_output_value_coef"]
     assert yo[("AT120000", "HFRS")] == pytest.approx(0.57 * 1180.85 * yp[("AT", "YCOW")][1], rel=1e-14)
     assert yo[("AT120000", "SHGM")] == pytest.approx(1.14 * 9.01 * yp[("AT", "YLAM")][1], rel=1e-14)
+
+
+def test_every_regions_young_animal_value_is_its_countrys_base_year_uvag():
+    """The young-animal tables' value per head is the country's base year UVAG of CAPRI's (the mean of the good's
+    products), in every model region, Turkey's included (until 8 December 2026 Turkey's regions held the median of the
+    other countries: tools/build/build_young_animals.py read 8-letter rows only)."""
+    import importlib.util as iu
+    from capri_mod.data.nested_tables import read_young_animals
+    from capri_mod.projection.prices import YOUNG_PRODUCTS
+    sp = iu.spec_from_file_location("_mr", ROOT / "tools" / "lib" / "_model_regions.py")
+    mr = iu.module_from_spec(sp)
+    sp.loader.exec_module(mr)
+    t = pd.read_csv(TRAJ / "capri_young_animal_prices_2030.csv").set_index(["ms", "product"]).uvag_bas
+    for f in (ROOT / "capri_data" / "2017" / "supply" / "young_animals_by_sex_2017.csv",
+              ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "young_animals_by_sex_2030.csv"):
+        n = 0
+        for reg, rec in read_young_animals(f).items():
+            cc = mr.national_code(reg)[:2]
+            for g, x in rec.items():
+                want = sum(t[(cc, p)] for p in YOUNG_PRODUCTS[g]) / len(YOUNG_PRODUCTS[g])
+                assert float(x["value_eur_head"]) == pytest.approx(want, rel=1e-9), (f.name, reg, g)
+                n += 1
+        assert n > 1700
+    assert t[("TU", "YCOW")] == pytest.approx(1769.757, abs=1e-3)

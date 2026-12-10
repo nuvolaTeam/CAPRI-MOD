@@ -11,8 +11,9 @@ Not written: GWPCO2_ (l. 3951-3953), GCO2 = CO2LIM: the liming item enters GWPTO
 
 In this project's notation (kt CO2-eq):
 
-    GWPCO2LIM_   (sum_c x_c) x l / 1000        l CAPRI's CO2LIM per ha of the region's UAAR (crop_co2_coef.csv)
-    GWPCO2UREA_  M x u x 44/28                 M the mineral N (kt), u the member state's urea share
+    GWPCO2LIM_   (sum_c x_c) x l / 1000        l CAPRI's CO2LIM per ha of the region's UAAR (crop_co2_coef_<SIMY>.csv)
+    GWPCO2UREA_  M x u x 44/28                 M the mineral N (kt), u the member state's urea share of the year
+                                               (FracUseFert, crop_co2_coef_<SIMY>.csv; KNOWN_ISSUES K275)
     GWPTOT_      the accounts' items' sum less CO2UREA (CAPRI: GCH4 x GWP + GN2O x GWP + GCO2 + NETTRD)
 
 Departures from CAPRI: one liming coefficient per ha for every crop (CAPRI: EMISCALC(CO2LIM) per activity, which is the

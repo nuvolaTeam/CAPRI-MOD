@@ -50,7 +50,7 @@ def state_2030(extra: dict | None = None) -> rq.ReqState:
     data, bas = {}, {}
     MS = frozenset(man._set("MS"))
     trd_days = {}
-    for ch in pd.read_csv(SIMINI / "DATA.csv.gz", chunksize=400_000, float_precision="round_trip",
+    for ch in pd.read_csv(man.simini_source("DATA"), chunksize=400_000, float_precision="round_trip",
                           dtype={"d0": str, "d1": str, "d2": str, "d3": str}):
         ch = ch[ch.d1.isin(cols) & ch.d3.isin(["Y", "BAS", "TRD"])]
         for r, c, i, y, v in zip(ch.d0, ch.d1, ch.d2, ch.d3, ch.value):
@@ -66,16 +66,16 @@ def state_2030(extra: dict | None = None) -> rq.ReqState:
     if extra is not None:
         extra["Y_DAYS_MS"] = {k: data[k] for k in trd_days if k in data}
     data.update(trd_days)
-    tf = _csv(SIMINI / "p_technFact.csv.gz")
+    tf = _csv(man.simini_source("p_technFact"))
     tf = tf[tf.d1.isin(aact)]
     p_technFact = {(r, c, i, a): float(v) for r, c, i, a, v in zip(tf.d0, tf.d1, tf.d2, tf.d3, tf.value)}
-    rc = _csv(SIMINI / "p_rcEmissions.csv.gz")
+    rc = _csv(man.simini_source("p_rcEmissions"))
     p_rc = {(r, a, p): float(v) for r, a, p, v in zip(rc.d0, rc.d1, rc.d2, rc.value)}
-    rr = pd.read_csv(man.SETS / "R_RAGG.csv", dtype=str, keep_default_na=False)
+    rr = man.set_table("R_RAGG")
     r_ms = {a: b for a, b in zip(rr.d0, rr.d1) if b in MS}
     feed_q = {(m, f): v for (m, c, f), v in bas.items() if c == "GROF" and m in MS and f in rq.FEED}
-    fo = pd.read_csv(man.SETS / "FEED_TO_O.csv", dtype=str, keep_default_na=False)
-    po = pd.read_csv(man.SETS / "PACT_TO_O.csv", dtype=str, keep_default_na=False)
+    fo = man.set_table("FEED_TO_O")
+    po = man.set_table("PACT_TO_O")
     P = man.params()
     return rq.ReqState(DATA=data, RS=tuple(man._set("RS")), MS=MS, R_RAGG_MS=r_ms, GRSACT=tuple(man._set("GRSACT")),
                        RUMI=tuple(man._set("RUMI")), AACT=aact, p_LUUnits=P["p_LUUnits"], p_technFact=p_technFact,
@@ -111,17 +111,17 @@ def main() -> int:
     ap.add_argument("--show", type=int, default=0)
     o = ap.parse_args()
     st = rq.req_or_man_fnc_req(state_2030())
-    rr = pd.read_csv(man.SETS / "R_RAGG.csv", dtype=str, keep_default_na=False)
+    rr = man.set_table("R_RAGG")
     SKIP.update({b for a, b in zip(rr.d0, rr.d1) if a != b})
     animals = set(man.ANIMALS)
     stats = defaultdict(list)
-    lit = _csv(SIMINI / "p_animReqLit.csv.gz")
+    lit = _csv(man.simini_source("p_animReqLit"))
     ref = {(r, a, t, i): float(v) for r, a, t, i, v in zip(lit.d0, lit.d1, lit.d2, lit.d3, lit.value) if a in animals}
     mine = {k: v for k, v in st.p_animReq.items() if k[1] in animals and k[3] in rq.REQSC}
     _compare("p_animReqLit", mine, ref, stats)
     for sym, attr, item in (("p_animProdDays", "p_animProdDays", None), ("p_animReqSubEne", "p_animReqSubEne", -1),
                             ("p_NutContFeed", "p_NutContFeed", 3)):
-        t = _csv(SIMINI / f"{sym}.csv.gz")
+        t = _csv(man.simini_source(sym))
         dims = [c for c in t.columns if c.startswith("d")]
         ref = {}
         for row in t.itertuples(index=False):
@@ -131,7 +131,7 @@ def main() -> int:
                 ref[key] = float(row.value)
         mine = {k: v for k, v in getattr(st, attr).items() if k[1] in animals}
         _compare(sym, mine, ref, stats, item)
-    t = _csv(SIMINI / "p_crprReq.csv.gz")
+    t = _csv(man.simini_source("p_crprReq"))
     ref = {(r, a, tt): float(v) for r, a, tt, y, v in zip(t.d0, t.d1, t.d2, t.d3, t.value) if a in animals and y == "Y"}
     _compare("p_crprReq", {k: v for k, v in st.p_crprReq.items() if k[1] in animals}, ref, stats, None)
     bad = 0

@@ -164,15 +164,21 @@ class BaselineTrajectory:
 
     # ---------------------------------------------------------------- lookup
     def factor(self, block: str, key: str, year: int,
-               region: Optional[str] = None) -> float:
+               region: Optional[str] = None, strict: bool = False) -> Optional[float]:
         """Cumulative growth factor for a block/key/year; 1.0 if unspecified.
 
         If ``region`` is given and the trajectory carries per-region detail for
         that block, the region's own factor is used. Regional detail is the
         better quantity where the source supports it — collapsing CAPRI's
         region x activity trends to a per-activity median gives Andalusia and
-        Denmark the same wheat-yield growth. The per-activity value remains the
-        fallback wherever a region has no defensible estimate of its own.
+        Denmark the same wheat-yield growth.
+
+        strict (the projection's form since 8 December 2026, KNOWN_ISSUES K269; the project lead's "ok"): with per-region
+        detail for the block, a region without its own factor gets None, not the per-activity median (a stand-in: CAPRI
+        projects each region on its own trend, never on others' growth); the caller stops where the model has a level of
+        the cell at the year (ProjectionModule.project_data; KNOWN_ISSUES K270 for the trend trajectory). Without strict
+        the median stays the fallback (the activity-level trajectories, which carry no regional detail, are not affected
+        either way).
         """
         if block not in self.growth:
             return 1.0
@@ -187,6 +193,8 @@ class BaselineTrajectory:
                     val_r = by_year_r.get(str(year), by_year_r.get(int(year)))
                     if val_r is not None:
                         return float(val_r)
+            if strict and self.regional.get(block):
+                return None
 
         by_year = entries.get(key) or entries.get("_default")
         if not by_year:

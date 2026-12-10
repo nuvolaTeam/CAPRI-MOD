@@ -4,31 +4,31 @@ heifers HEIL/HEIH (the port of CAPRI's bull and heifer splits; dairy cows DCOL/D
 CAPRI fattens young bulls and heifers in a low- and a high-intensity activity (res_17: equal numbers at
 base). They differ in fattening length (DAYS: DE94 bulls 173 vs 270 days, heifers 78 vs 223), slaughter
 weight (BEEF per animal 281 vs 422 kg), daily feed needs and manure; each animal takes one young animal
-(IBUL, IHEI). The model has one BULF (CAPRI's aggregate of BULL and BULH) and one HFRS (HEIF + replacement heifers
-HEIR) in census heads, i.e. stalls occupied over the year. The split is represented by the stalls moved
-from the high to the low activity, z (1000 model heads), as for the dairy split:
+(IBUL, IHEI). The model has one BULF (BULL + BULH) and one HFRS (HEIL + HEIH and the replacement heifers HEIR),
+each the sum of its CAPRI activities' levels (animal_numbers.csv, CAPRI's LEVL, since the switch to CAPRI's activity
+levels, 9 December 2026, step S1b; until then census heads, i.e. stalls occupied over the year, and every item below
+per stall-year: the flow items x 365 / D, the daily items per day, q_z with (365 / (rho D))^2). The split is
+represented by the level moved from the high to the low activity, z (1000 head of CAPRI's activity), as for the
+dairy split, per unit of CAPRI's level (per animal produced, CAPRI's DATA(activity, row)):
 
-  per stall-year, an activity with fattening length D turns over 365 / D animals, so
-    flow items (MANN, MANP, MANK manure N, P2O5, K2O, BEEF, the young animal IBUL/IHEI) per stall
-                                                                                        = per animal x 365 / D
-    daily items (ENNE energy, CRPR protein, DRMN / DRMX dry-matter limits) per stall = per day
-    the other inputs INPO per stall = per animal x 365 / D (dinpo_rel: the Green Deal's input change on the split,
-    K189; 0 without data)
-    CAPRI's income items TOOU, YANI, RESTI, PRME per stall = per animal x 365 / D (TOIN = FEEDS + YANI + RESTI,
-    rep_sets.gms CROWS: the inputs but the feed; dtoou_rel, dyani_rel, dresti_rel, dprme_rel, signed, 0 where the
-    model animal has none: the members' margin difference per stall moved, without the feed; DEP-9's E3,
+    flow items (MANN, MANP, MANK manure N, P2O5, K2O, BEEF, the young animal IBUL/IHEI) per animal produced
+    daily items (ENNE energy, CRPR protein, DRMN / DRMX dry-matter limits) per day x DAYS
+    the other inputs INPO per animal produced (dinpo_rel: the Green Deal's input change on the split, K189; 0
+    without data)
+    CAPRI's income items TOOU, YANI, RESTI, PRME per animal produced (TOIN = FEEDS + YANI + RESTI, rep_sets.gms
+    CROWS: the inputs but the feed; dtoou_rel, dyani_rel, dresti_rel, dprme_rel, signed, 0 where the model animal has
+    none: the members' margin difference per level moved, without the feed; DEP-9's E3,
     capri_mod/income/split_income.py; 1 December 2026)
-  d<item>_rel = (low - high) per stall / the model animal's average per stall (all its CAPRI
-               activities: for HFRS including the replacement heifers HEIR)
-  share_low, share_high   stall shares of the two activities in the model animal (HFRS: < 1 together)
-  q_z        curvature in z from CAPRI's own PMP terms (p_pmpQuadTechn, per CAPRI animal):
-             (q_low (365 / (rho D_low))^2 + q_high (365 / (rho D_high))^2), rho = model heads per
-             CAPRI stall (the model's census heads over CAPRI's stalls, LEVL x DAYS / 365)
+  d<item>_rel = (low - high) per level / the model animal's average per level (all its CAPRI activities: for HFRS
+               including the replacement heifers HEIR)
+  share_low, share_high   level shares of the two activities in the model animal (HFRS: < 1 together)
+  q_z        curvature in z from CAPRI's own PMP terms (p_pmpQuadTechn, per CAPRI level): q_low + q_high (over
+             rho^2, rho the model's level per CAPRI level, 1)
 
   <column>_2030  the shares, fattening lengths and d<item>_rel at CAPRI's 2030 calibration point, from CAPRI's 2030
              Green Deal baseline the model's 2030 base is taken from (res_2_1730greendeal_refdefaulta, dataOut at
              2030; tools/lib/paths.BASELINE_REF); the model uses them at the 2030 market year (9 November 2026: before, the 2017
-             differences were used at the 2030 point). q_z and q_b keep the 2017 stall conversion.
+             differences were used at the 2030 point).
 
 Sources: CAPRI 2017 results res_17<MS>.txt; CAPRI's 2030 Green Deal baseline res_2_1730greendeal_refdefaulta
 (the _2030 columns); capri_data/sources/intermediate/capreg/pmp_quad_techn.parquet. Regions take their CAPRI region
@@ -110,20 +110,23 @@ def main():
          for sfx, f in Q_SOURCES if f.exists()}
 
     def stall(d, act, young):
+        """The CAPRI activity's items per unit of its level (per animal produced: CAPRI's DATA(activity, row); the
+        daily items x DAYS), its level "stalls" (the name kept: the weights of the averages and shares) and days.
+        Until the switch to CAPRI's activity levels (9 December 2026, step S1b) per stall-year: the flow items x
+        365 / DAYS, the daily items per day, the weights LEVL x DAYS / 365."""
         L, D = d.get((act, "LEVL"), 0.0), d.get((act, "DAYS"), 0.0)
         if L <= 0 or D <= 0:
             return None
-        t = 365.0 / D
-        rec = {"stalls": L * D / 365.0, "days": D}
+        rec = {"stalls": L, "days": D}
         for it in ("MANN", "MANP", "MANK", "BEEF", "INPO") + INCOME:
-            rec[it] = d.get((act, it), 0.0) * t
-        rec["YOUNG"] = sum(d.get((act, y), 0.0) for y in young) / 1000.0 * t    # young animals per stall-year
+            rec[it] = d.get((act, it), 0.0)
+        rec["YOUNG"] = sum(d.get((act, y), 0.0) for y in young) / 1000.0     # young animals per animal produced
         for g, its in GOODS_PROD.items():
-            rec["P_" + g] = sum(d.get((act, y), 0.0) for y in its) / 1000.0 * t
+            rec["P_" + g] = sum(d.get((act, y), 0.0) for y in its) / 1000.0
         for g, its in GOODS_USE.items():
-            rec["U_" + g] = sum(d.get((act, y), 0.0) for y in its) / 1000.0 * t
+            rec["U_" + g] = sum(d.get((act, y), 0.0) for y in its) / 1000.0
         for it in DAILY:
-            rec[it] = abs(d.get((act, it), 0.0))
+            rec[it] = abs(d.get((act, it), 0.0)) * D                          # per animal produced: per day x days
         return rec
 
     rows = []
@@ -163,17 +166,17 @@ def main():
             # CAPRI's income items per stall (DEP-9's E3), signed: 0 where the model animal has none
             for it in INCOME:
                 rec[f"d{it.lower()}_rel"] = (recs[lo][it] - recs[hi][it]) / avg[it] if avg[it] > 0 else 0.0
-            rho = H / S                                             # model heads per CAPRI stall
+            rho = H / S                                             # the model's level per CAPRI level (1)
             for sfx, q in Q.items():
                 ql = q.at[reg, lo] if reg in q.index and lo in q.columns else float("nan")
                 qh = q.at[reg, hi] if reg in q.index and hi in q.columns else float("nan")
-                rec["q_z" + sfx] = (ql * (365.0 / (rho * recs[lo]["days"])) ** 2
-                                    + qh * (365.0 / (rho * recs[hi]["days"])) ** 2)
+                # CAPRI's terms on its levels; z moves levels (one unit of z one unit of each activity's level)
+                rec["q_z" + sfx] = ql / rho ** 2 + qh / rho ** 2
                 rec["q_source" + sfx] = ("CAPRI p_pmpQuadTechn" if sfx != "_recipe2030"
                                          else "capri-mod recipe p_pmpQuadTechn")
                 # the shared member's own curvature: the cross term between two splits of the animal that move
                 # stalls out of the same member (HFRS int and rep both out of HEIH)
-                rec["q_b" + sfx] = qh * (365.0 / (rho * recs[hi]["days"])) ** 2
+                rec["q_b" + sfx] = qh / rho ** 2
                 if sfx == "":
                     rec["heads"] = H
             rec.update({"split": split, "member_low": lo, "member_high": hi})

@@ -177,7 +177,7 @@ def simini(path: Path, year_col: str = "Y") -> dict:
     """sim_ini_21730's DATA: {(region, row, col): value} at "Y" (year_col: "BAS", the base year's data, CAPRI's ex-post
     point; KNOWN_ISSUES K253), and the fodder legume share at "BAS"."""
     out, fleg = {}, {}
-    with gzip.open(path, "rt", newline="") as fh:
+    with (path if hasattr(path, "read") else gzip.open(path, "rt", newline="")) as fh:   # a path, or an open listing
         for r in csv.DictReader(fh):
             if r["d3"] == year_col:
                 out[(r["d0"].upper(), r["d1"].upper(), r["d2"].upper())] = float(r["value"])

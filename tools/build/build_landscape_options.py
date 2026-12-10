@@ -15,16 +15,20 @@ landscape.gms, capmod.gms l. 1118).
 Sources:
 - the features' shares p_featCharShares: CAPRI's statements, landscape.gms l. 22-53 (LUCAS, national values;
   capri_sources/gams), and the NUTS 2 data p_featCharShares0 (dat/envind/landscape_nuts2.gdx, the project lead's file of
-  28 November 2026, capri_sources/received/2026-11-28_dep8), extracted to
+  28 November 2026, on the raw set since; until 9 December 2026 read from capri_sources/received/2026-11-28_dep8),
+  extracted to
   capri_data/sources/raw/capri/dat/envind/landscape_nuts2.parquet;
 - the soil carbon p_socData, crop land's (capri_data/sources/raw/capri/dat/envind/soc_data.parquet,
   tools/build/build_buffer_strip_options.py's extract);
 - DATA(ru, UAAR | arbAct, LEVL, Y) of sim_ini_21730 (capri_data/sources/raw/capri/results/sim_ini_21730/
-  mitigation_options_simini.parquet) and DATA(ru, GROF, NMIN | NMAN, Y) (capri_sources/reference/simini/simini_21730/
-  DATA.csv.gz, extracted to capri_data/sources/raw/capri/results/sim_ini_21730/grof_n_inputs_simini.parquet);
-- CAPRI's ini calibration run's v_Miti of the features (costsavings_ini_21730_jul15.gdx, the same folder), extracted to
-  capri_data/sources/intermediate/ghgtech/capri_costsavings_landscape_2030.parquet: level 0, marginal 0 and upper bound
-  0 in every unit (the features fixed at 0 in that run), so costsaving0 is 0;
+  mitigation_options_simini.parquet) and DATA(ru, GROF, NMIN | NMAN, Y) (the raw set's results/simini/sim_ini_21730
+  as the listing DATA.csv.gz, tools/lib/raw_set.ReferenceDir; extracted to capri_data/sources/raw/capri/results/
+  sim_ini_21730/grof_n_inputs_simini.parquet);
+- CAPRI's ini calibration run's v_Miti of the features (costsavings_ini_21730_jul15.gdx, the raw set's results/envind),
+  extracted to
+  capri_data/sources/intermediate/ghgtech/capri_costsavings_landscape_2030.parquet: level 0, marginal Eps (0) and upper
+  bound +INF in every unit (the features not active in that run), so costsaving0 is 0 (until 9 December 2026 the
+  upper column held the level: tools/lib/_gdx.read_symbol reads no bounds; no reader used it);
 - the buffer strips' table (buffer_strip_options.csv: ini_share, max_share, cropyld, no3srun, no3mrun), the tillage
   options' (tillage_options.csv: max_share, no3slea, no3mlea) and biochar's (biochar_option.csv: max_share, no3lea).
 
@@ -64,7 +68,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "lib")]
-from paths import SOURCES, REFERENCE  # noqa: E402  (CAPRI's material outside the repository)
+from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 from gams_text import table  # noqa: E402
 from _sources_io import read_source, write_source  # noqa: E402
 from _money import BASE_YEAR  # noqa: E402
@@ -72,7 +76,6 @@ from capri_mod.data.definitions import capri_pairs, capri_set  # noqa: E402
 from capri_mod.supply.equations import landscape as L  # noqa: E402
 
 GMS = SOURCES / "gams" / "envind" / "landscape.gms"
-RECEIVED = SOURCES / "received" / "2026-11-28_dep8"
 RAW = ROOT / "capri_data" / "sources" / "raw" / "capri"
 NUTS2 = RAW / "dat" / "envind" / "landscape_nuts2.parquet"
 SOC = RAW / "dat" / "envind" / "soc_data.parquet"
@@ -81,24 +84,22 @@ SAVINGS = ROOT / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_
 
 
 def _extract():
-    """The GDX and sim_ini inputs to Parquet, where the files are present (else the extracts are read as they are)."""
-    from _gdx import read_symbol
-    gdx = RECEIVED / "landscape_nuts2.gdx"
-    if gdx.exists():
-        rec = sorted((str(r[0]), str(r[1]).lower(), float(r[2])) for r in read_symbol(gdx, "p_featCharShares0"))
-        write_source(pd.DataFrame(rec, columns=["region", "featchar", "value"]), NUTS2, index=False)
-    ini = RECEIVED / "costsavings_ini_21730_jul15.gdx"
-    if ini.exists():
-        techs = {t.upper() for t in L.MITI_TECH_BIOD}
-        fld = {f: {tuple(r[:-1]): float(r[-1]) for r in read_symbol(ini, "v_Miti", field=f)
-                   if str(r[2]).upper() in techs and str(r[3]).upper() == "BIODIV"}
-               for f in ("level", "marginal", "upper")}
-        keys = sorted(set().union(*fld.values()))
-        rec = [(k[0], k[1], k[2], k[3], "ini", fld["level"].get(k, 0.0), fld["marginal"].get(k, 0.0),
-                fld["upper"].get(k, 0.0)) for k in keys]
-        write_source(pd.DataFrame(rec, columns=["region", "activity", "technology", "target", "run", "level",
-                                                "marginal", "upper"]), SAVINGS, index=False)
-    data = REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"
+    """The GDX and sim_ini inputs, from the raw set, to the kept Parquet extracts."""
+    from raw_set import ReferenceDir, records
+    rec = sorted((str(r[0]), str(r[1]).lower(), float(r[2]))
+                 for r in records("dat/envind/landscape_nuts2", "p_featCharShares0"))
+    write_source(pd.DataFrame(rec, columns=["region", "featchar", "value"]), NUTS2, index=False)
+    ini = "results/envind/costsavings_ini_21730_jul15"
+    techs = {t.upper() for t in L.MITI_TECH_BIOD}
+    fld = {f: {tuple(r[:-1]): float(r[-1]) for r in records(ini, "v_Miti", field=f)
+               if str(r[2]).upper() in techs and str(r[3]).upper() == "BIODIV"}
+           for f in ("level", "marginal", "upper")}
+    keys = sorted(set().union(*fld.values()))
+    rec = [(k[0], k[1], k[2], k[3], "ini", fld["level"].get(k, 0.0), fld["marginal"].get(k, 0.0),
+            fld["upper"].get(k, 0.0)) for k in keys]
+    write_source(pd.DataFrame(rec, columns=["region", "activity", "technology", "target", "run", "level",
+                                            "marginal", "upper"]), SAVINGS, index=False)
+    data = ReferenceDir() / "DATA.csv.gz"
     if data.exists():
         rec = []
         with gzip.open(data, "rt", newline="") as fh:

@@ -27,12 +27,16 @@ def test_the_laspeyres_statement_is_capris():
     assert DATA_UVAG_FEED_TRD_Y(250.0, [0.0, 0.0], r, 1.0, 1.0, 1.0) == 250.0
 
 
-def test_the_2030_bulk_prices_are_capris_2030_unit_values():
+def test_the_2030_bulk_prices_are_the_values_capris_supply_models_hold():
     """CAPRI's 2030 reference holds every EU member state's bulk prices at their 2017 values (no bulk price in the
-    trend, load_base_data_and_trends.gms l. 693): the index is 1 / deflator there; Norway's moves (its trend has them)."""
+    trend, load_base_data_and_trends.gms l. 693): the index is 1 / deflator there; Norway's moves (its trend has them).
+    The index takes CAPRI's expected unit value UvagE, its supply models' value (KNOWN_ISSUES K268): FENE in the United
+    Kingdom 144.39 EUR per t against the reported UVAG of 364.73, in Norway 146.71 against 191.48, in Turkey 173.06
+    against 204.31 (CAPRI's 2030 reference, res_2_1730greendeal_refdefaulta dataOut)."""
+    from capri_mod.data.inputs import trajectories_dir
+    from capri_mod.projection.prices import load_feed_bulk_prices
+    rb = ration_bulk_price_index(load_feed_bulk_prices(trajectories_dir(ROOT / "capri_data", 2030)))
     pr = pd.read_csv(TRAJ / "capri_price_ratios_2030.csv", keep_default_na=False)
-    ratio = {(r.ms, r.product): float(r.real_ratio) for r in pr.itertuples()}
-    rb = ration_bulk_price_index(ratio)
     d = float(pr["deflator"].iloc[0])
     for b in FEED_BULKS:
         for ms in ("DE000000", "FR000000", "PL000000", "BL000000"):
@@ -40,6 +44,17 @@ def test_the_2030_bulk_prices_are_capris_2030_unit_values():
     assert rb[("NO000000", "FCER")] > 1.0
     b = pr[pr["product"].isin(FEED_BULKS)]
     assert len(b) == 173 and (b["uvag_2017"] > 0).all()
+    f = pd.read_csv(TRAJ / "capri_feed_bulk_prices_2030.csv").set_index(["ms", "product"])
+    assert len(f) == 173
+    for ms, ue, u30 in (("UK", 144.394, 364.733), ("NO", 146.706, 191.476), ("TU", 173.059, 204.308)):
+        assert f.at[(ms, "FENE"), "uvage_2030"] == pytest.approx(ue, abs=1e-3)
+        assert f.at[(ms, "FENE"), "uvag_2030"] == pytest.approx(u30, abs=1e-3)
+        reg = "TUR" if ms == "TU" else f"{ms}000000"
+        assert rb[(reg, "FENE")] == pytest.approx(
+            f.at[(ms, "FENE"), "uvage_2030"] / f.at[(ms, "FENE"), "uvag_2017"] / f.at[(ms, "FENE"), "deflator"], rel=1e-9)
+    # elsewhere the expected unit value is the reported one (within 1e-6)
+    other = f.drop(index=[("UK", "FENE"), ("NO", "FENE"), ("TU", "FENE")])
+    assert ((other.uvage_2030 / other.uvag_2030 - 1).abs() < 1e-5).all()
 
 
 def test_the_supply_sides_bulk_price_follows_its_ingredients():

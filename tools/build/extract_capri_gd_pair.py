@@ -28,12 +28,11 @@ Output: capri_data/validation/greendeal_2030/capri_gd_effect.csv (region, activi
 capri_gd_effect_outside_eu.csv, the same columns, the levels (LEVL) of the regional units outside the EU and Norway
 (the UK, the Western Balkans, Turkey) apart
 
-    python tools/build/extract_capri_gd_pair.py [REF.gdx SCEN.gdx] [--lib-dir DIR]
+    python tools/build/extract_capri_gd_pair.py [--raw DIR]      # DIR: a local copy of the raw set's capri/ folder
 """
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 from pathlib import Path
 
@@ -42,11 +41,12 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 sys.path.insert(0, str(ROOT / "tools" / "build"))
-from paths import EXPORTS, SOURCES  # noqa: E402
-from extract_capri_vcs_pair import read_gdx, _keep, REG, EU_MS  # noqa: E402  (the coupled-support pair's selection)
+from extract_capri_vcs_pair import read_raw, _keep, REG, EU_MS  # noqa: E402  (the coupled-support pair's selection)
 
-REF = EXPORTS / "res_2_1730greendeal_refdefaulta.gdx"
-SCEN = EXPORTS / "res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA.gdx"
+#: CAPRI's two result files on the raw set (their folders; tools/lib/raw_set.py), until 9 December 2026 read from the
+#: GDX files in capri_sources/exports
+REF = "results/capmod/res_2_1730greendeal_refdefaulta"
+SCEN = "results/capmod/res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA"
 OUT = ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_gd_effect.csv"
 #: the levels (LEVL) of CAPRI's regional units outside the EU and Norway (the UK, the Western Balkans, Turkey), apart:
 #: the file above holds the member states' (27 November 2026: for the GUI's regional maps of the comparison,
@@ -93,16 +93,14 @@ def _pair(ref, scen):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("ref_gdx", type=Path, nargs="?", default=REF)
-    ap.add_argument("scen_gdx", type=Path, nargs="?", default=SCEN)
-    ap.add_argument("--lib-dir", default=os.environ.get("CAPRI_GDXLIB", str(SOURCES / "gdxlib")))
+    ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
     a = ap.parse_args()
-    ref = read_gdx(a.ref_gdx, a.lib_dir, keep=_keep_gd)
-    scen = read_gdx(a.scen_gdx, a.lib_dir, keep=_keep_gd)
+    ref = read_raw(REF, keep=_keep_gd, raw=a.raw)
+    scen = read_raw(SCEN, keep=_keep_gd, raw=a.raw)
     df = _pair(ref, scen)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUT, index=False)
-    out = _pair(read_gdx(a.ref_gdx, a.lib_dir, keep=_keep_outside), read_gdx(a.scen_gdx, a.lib_dir, keep=_keep_outside))
+    out = _pair(read_raw(REF, keep=_keep_outside, raw=a.raw), read_raw(SCEN, keep=_keep_outside, raw=a.raw))
     out.to_csv(OUT_OUT, index=False)
     print(f"wrote {OUT_OUT.relative_to(ROOT)}: {len(out)} rows, {out.region.nunique()} of the {len(OUTSIDE_UNITS)} units "
           f"outside the EU and Norway")

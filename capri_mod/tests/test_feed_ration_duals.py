@@ -78,11 +78,9 @@ def test_the_rule_gives_capris_2030_duals_at_the_models_2030_prices():
     every region and model animal CAPRI has (2,723 of the 2,726 rations; 2 December 2026: within 4.2e-5, Norway's and the
     United Kingdom's negative ones included)."""
     from capri_mod.feed.ration import RationModel
-    from capri_mod.projection.prices import ration_bulk_price_index
+    from capri_mod.projection.prices import ration_bulk_price_index, load_feed_bulk_prices
     traj = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
-    pr = pd.read_csv(traj / "capri_price_ratios_2030.csv", keep_default_na=False)
-    rm = RationModel(str(ROOT / "capri_data"),
-                     price_scale=ration_bulk_price_index({(r.ms, r.product): float(r.real_ratio) for r in pr.itertuples()}))
+    rm = RationModel(str(ROOT / "capri_data"), price_scale=ration_bulk_price_index(load_feed_bulk_prices(traj)))
     v = pd.read_csv(ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_ref_req_duals_2030.csv",
                     keep_default_na=False)
     v = v[v.member == ""]
