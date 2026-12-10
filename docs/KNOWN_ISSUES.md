@@ -8836,7 +8836,11 @@ pairs within 1% (79.2%); outside it:
   ratio, build_animal_pmp_capri_2030.py g = h X / (r f): withdrawn.) Fixed by K267.
 - **Status:** narrowed (10 December 2026): job t's measurement of the 35 member states (99de0014, Part C): 98.2% of
   the own-price pairs within 1% of CAPRI's, 17 outside: Turkey 5 (fixed since by K274, its 32 pairs within 1% locally),
-  the Netherlands 4, Montenegro 5, Germany 3, not yet traced. Before: the crops by DEP-65 (a measurement choice), the
+  the Netherlands 4, Montenegro 5, Germany 3, not yet traced; measured again locally on test/fixes-dec8 (10 December,
+  supply_point_elas_check --ms NL,MO,DE --feed-bulks capri): the same 12 values (NL OCER 0.786, BARL 0.950, POTA
+  1.034, MAIZ 1.060; MO's five cereals 0.954-0.983; DE MAIZ 1.017, OCER 1.049, RAPE 1.057), the young animals all
+  within 1%. Next: per pair, the response (the Hessian's row) against CAPRI's p_hessNqSupp at the same prices, to tell a
+  different response from a different base quantity. Before: the crops by DEP-65 (a measurement choice), the
   young animals fixed by K267; in CAPRI's form all 77 own-price pairs of PT, AT, MT within 1% (K267).
 
 <a id="k265"></a>
