@@ -336,6 +336,9 @@ def main():
     # the data base activities and their high / low variants (sets.gms DACT_TO_PACT: DCOW = DCOL + DCOH, BULF, HEIF,
     # GRAS, the set-aside codes): Norway's rates per data activity reach the variants (policy/def_no_policy.gms l. 56-60)
     write(OUT / "capri" / "DACT_TO_PACT.csv", ("dact", "pact"), sorted(pairs("DACT_TO_PACT")))
+    # the fertiliser rates per crop (fert/calc_dist_per_crop.gms): the nutrients' report rows and the rows' positions
+    write(OUT / "capri" / "FNUT_TO_R.csv", ("fnut", "row"), pairs("FNUT_TO_R"))
+    write(OUT / "capri" / "DIST_TO_P.csv", ("fert_dist", "distpos"), pairs("DIST_TO_P"))
     # the region hierarchy policy/policy.gms breaks the premium declarations down and re-aggregates the declared
     # premiums along (the premium module): MAP_RR (a region and its members), R_RAGG (a region and the regions it
     # belongs to, itself included), the EU aggregates with premium declarations (REGAGGP, REGEU1015), the member states

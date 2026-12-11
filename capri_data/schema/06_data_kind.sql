@@ -578,6 +578,8 @@ INSERT INTO data_kind VALUES
   ('capri_data/codes/capri/potPho.csv', 'structure', 'by rule: codes, sets, correspondences'),
   ('capri_data/codes/capri/landTypesNoSlak.csv', 'structure', 'by rule: codes, sets, correspondences'),
   ('capri_data/codes/capri/DISTPOS.csv', 'structure', 'by rule: codes, sets, correspondences'),
+  ('capri_data/codes/capri/FNUT_TO_R.csv', 'structure', 'by rule: codes, sets, correspondences'),
+  ('capri_data/codes/capri/DIST_TO_P.csv', 'structure', 'by rule: codes, sets, correspondences'),
   ('capri_data/codes/capri/VEGPERM.csv', 'structure', 'by rule: codes, sets, correspondences'),
   ('capri_data/codes/capri/FOUT_T_N.csv', 'structure', 'by rule: codes, sets, correspondences'),
   ('capri_data/codes/capri/RMS.csv', 'structure', 'by rule: codes, sets, correspondences'),

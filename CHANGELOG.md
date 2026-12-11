@@ -1035,6 +1035,13 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   either trajectory, and takes the trend's levels as they are (no land rescaling where the trajectory has the land
   types). Found on the way: CAPRI's aggregate rows BULF, HEIF, CACR are not the sums of their split activities (K271,
   open).
+- **K277: the land balances' base use at the base levels (11 December 2026):** the equality rows of CAPRI's
+  LandBalNoSlak_ took their base use at the solve's start, which floors every activity at 0.001 thousand ha, so
+  each column without a base level added 1 ha of phantom land use and the crops grew by that much at every solve
+  (Montenegro's arable crops +0.06% at the base). Where CAPRI's crop diversification rule then held the base at its
+  limit, the measured elasticities carried the rule's release (Montenegro's cereals 2-5% below CAPRI's). With the
+  base use at the base levels, Montenegro's base is its calibration point and its 26 own-price elasticities are
+  within 1% of CAPRI's (K266).
 - **K275: the CO2 from urea and liming at the run's year (9 December 2026):** CAPRI's CO2UREA takes the year's urea
   share FracUseFert (sim_ini_21730 at 2030, CAPREG's time series at 2017) less the share the urea substitution
   switches; the model took the literature review's share (the option's bound) for both, so at full adoption its CO2

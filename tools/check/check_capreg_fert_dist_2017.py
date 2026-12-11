@@ -32,6 +32,7 @@ from raw_set import symbol  # noqa: E402
 from capri_mod.data.definitions import capri_pairs, capri_set  # noqa: E402
 from capri_mod.fert.equations import fert_mod as FM  # noqa: E402
 from capri_mod.fert.equations import ferttrm_cor_tj as T  # noqa: E402
+from capri_mod.fert.equations import calc_dist_per_crop as CD  # noqa: E402
 from capri_mod.fert.equations.set_manure_trade_priors import p_priorMTrade_y  # noqa: E402
 from capri_mod.fert.equations.set_nutavailfact_priors import p_priNutAvailFact_y  # noqa: E402
 from capri_mod.pipeline.capreg import base_year_fert as BF  # noqa: E402
@@ -238,6 +239,33 @@ def compare(st: FM.FertDistState, capri: dict) -> pd.DataFrame:
     return d
 
 
+def compare_per_crop(st: FM.FertDistState) -> pd.DataFrame:
+    """The rates per crop (fert/calc_dist_per_crop.gms) from the port's levels against CAPREG's stored base year
+    (res_17's DATA, already in st.DATA when the state is built)."""
+    fert_dist = tuple(capri_set("FERT_DIST"))
+    fnut_to_r = tuple(capri_pairs("FNUT_TO_R"))
+    computed = {r for _f, r in fnut_to_r} | {"NMIR"}          # the rows calc_dist_per_crop.gms assigns (not MINR)
+    mcact = set(st.MCACT)              # calc_dist_per_crop.gms's columns; the aggregates' rows come from the aggregation
+    capri_rows = {k: v for k, v in st.DATA.items() if k[0] in st.RUNR and k[1] in mcact and k[2] in computed}
+    DATA = {k: v for k, v in st.DATA.items() if k[2] not in computed}    # the port's rows from blank
+    flows = dict(st.var("v_fertDist").L)
+    lev = {k: (st.var("v_actLevl").L.get(k, st.var("v_actLevl").lo(k))) for k in st.var("v_actLevl").LO}
+    lev.update(st.var("v_actLevl").L)
+    CD.v_fertDist_perm_cres(flows, lev, DATA, st.p_technFact, st.RUNR, st.PERM_NGRP, st.CACT_TO_NGRP, st.FNUT,
+                            st.FOUT_T_N, st.A)
+    CD.DATA_fert_dist_rows(DATA, flows, st.p_nitrFact, st.RUNR, st.MCACT, st.CACT_TO_NGRP, fert_dist,
+                           fnut_to_r, tuple(capri_pairs("DIST_TO_P")))
+    rows = []
+    for k, c in capri_rows.items():
+        rows.append(("DATA", "|".join(k), DATA.get(k, 0.0), c))
+    d = pd.DataFrame(rows, columns=["variable", "key", "port", "capri"])
+    d["variable"] = "DATA " + d.key.str.split("|").str[2]
+    d["rel"] = (d.port - d.capri).abs() / d.capri.abs().clip(lower=1e-9)
+    d["result"] = ["within 1%" if (rel <= 0.01 or abs(p - c) < 1e-6) else "outside 1%"
+                   for rel, p, c in zip(d.rel, d.port, d.capri)]
+    return d
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--countries", default="DK")
@@ -245,6 +273,8 @@ def main() -> None:
     ap.add_argument("--cs", default="hard", choices=("hard", "net"))
     ap.add_argument("--normalized", type=float, default=0.0, help="p_useNormalizedFertDistInFOC (CAPRI's code: 0)")
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--loop", action="store_true", help="CAPRI's solve loop (retries, start reset, widening)")
+    ap.add_argument("--per-crop", action="store_true", help="also the rates per crop (calc_dist_per_crop.gms)")
     a = ap.parse_args()
     year_sets = ly.YearSets.from_codes()
     frames = []
@@ -259,9 +289,12 @@ def main() -> None:
         m, obj = FM.m_fertDist(st, cs_hard=(a.cs == "hard"))
         print(f"{cc}: {len(m.X)} variables, {len(m.G)} rows, constant rows violated: "
               f"{[r for r in m.const_rows if abs(r[2]) > 1e-6][:5]}")
-        out = FM.solve_m_fertDist(m, obj)
-        print(f"{cc}: {out['status']}, objective {out['objective']:.6f}, largest violation {out['max_violation']:.2e}")
+        out = T.solve_loop_m_fertDist(st, cs_hard=(a.cs == "hard")) if a.loop else FM.solve_m_fertDist(m, obj)
+        print(f"{cc}: {out['status']}, objective {out['objective']:.6f}, largest violation {out['max_violation']:.2e}"
+              + (f", tries {out['Try']}, widenings {out['WidenBounds']}" if a.loop else ""))
         d = compare(st, capri)
+        if a.per_crop:
+            d = pd.concat([d, compare_per_crop(st)], ignore_index=True)
         d.insert(0, "ms", cc)
         frames.append(d)
     d = pd.concat(frames, ignore_index=True)

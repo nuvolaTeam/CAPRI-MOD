@@ -7605,6 +7605,16 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/DIST_TO_P.csv": {
+   "description": "CAPRI DIST_TO_P(FERT_DIST,*): the fertiliser distribution's position behind each rate row (sets.gms l. 5490-5494; fert/calc_dist_per_crop.gms)",
+   "kind": "structure",
+   "rows": 12,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/EAAGA.csv": {
    "description": "CAPRI EAAGA: the aggregates of the economic accounts (reports/aggreg_sets.gms l. 207), as CAPRI's run built them, in CAPRI's set order",
    "kind": "structure",
@@ -7729,6 +7739,16 @@
    "description": "CAPRI FNUT_COLS: the mineral fertilisers' columns NITF, PHOF, POTF (sets.gms, capmod/create_sim_ini_gdx.gms l. 311-369), in CAPRI's set order",
    "kind": "structure",
    "rows": 3,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/FNUT_TO_R.csv": {
+   "description": "CAPRI FNUT_TO_R(FNUT,ROWS): the report rows of each nutrient in the fertiliser rates per crop (sets.gms l. 5467-5470; fert/calc_dist_per_crop.gms)",
+   "kind": "structure",
+   "rows": 12,
    "columns": 2,
    "origin": {
     "nature": "capri",

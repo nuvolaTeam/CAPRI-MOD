@@ -484,7 +484,13 @@ class LandBlock:
         # base itself to fill or release idle land: the 2030 baseline never settled (land
         # updates of 0.004-0.006 for 25 iterations).
         extra_r, extra_b = [], []
-        xb_ = np.concatenate([np.maximum(np.asarray(x0, dtype=float), 0.0), L0])
+        # the base use at the base levels themselves (the calibration point), not at the solve's start x0: the start
+        # floors every activity at 0.001 kha (solve.py), so each column without a base level put 1 ha of phantom use
+        # into the balance, and the equality then made the crops grow by that much at every solve (KNOWN_ISSUES K277:
+        # MO000000, 15 such columns in its arable row, arable crops +0.06% at the base; with the crop diversity rule
+        # binding there, Montenegro's cereal elasticities 2-5% off CAPRI's)
+        xb_ = np.concatenate([np.maximum(self._base_levels().reindex(self.acts).fillna(0.0).values.astype(float),
+                                         0.0), L0])
         for i, coeffs, const in rows:
             # (the base use never above the row's own limit: base crops exceed some regions' land data by
             # rounding, 0.002 kha in Brittany, and the pair of rows was then infeasible)

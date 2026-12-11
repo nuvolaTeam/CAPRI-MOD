@@ -3160,6 +3160,8 @@
     "capri_data/codes/capri/potPho.csv",
     "capri_data/codes/capri/landTypesNoSlak.csv",
     "capri_data/codes/capri/DISTPOS.csv",
+    "capri_data/codes/capri/FNUT_TO_R.csv",
+    "capri_data/codes/capri/DIST_TO_P.csv",
     "capri_data/codes/capri/VEGPERM.csv",
     "capri_data/codes/capri/setfPact.csv",
     "capri_data/codes/capri/soil_item.csv",
