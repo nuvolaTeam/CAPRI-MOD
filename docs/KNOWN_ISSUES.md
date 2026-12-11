@@ -33,10 +33,11 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K242](#k242) | The farms' profit per product of the non-EU market regions (ProfitAgr per netput, DEP-43's attribution): CAPRI's 2030 reference run reproduced in all 45 regions (1,582 cells within 4.6e-6), its Green Deal step not (median 0.27%, up to 8.7%; the land rows exact); Switzerland's raw milk 2.1% | open: needs the step's own report data (toWelfare.gdx, CAPRI's scratch folder); the model's total ProfitAgr unchanged |
 | [K247](#k247) | CAPRI's milk feeds FMIL have a gross energy of 0.0007-4.31 Mcal per kg DM by member state: under %MLK_DISAGG% YES three of their products (WMIO, WHEP, CASE, the parts of whole milk powder) have no composition and no default product (DEF_PRD), so they count with GE 0 | fix available, CAPRI's form the default (environment.milk_products_ge, register FIX-19): the three products with a default product give FMIL 3.99-5.53 and the calves' enteric CH4 +1-2% (median, up to +27%) on CAPRI's 2030 rations; the default for the project lead to decide (2 December 2026) |
 
-## Resolved (255)
+## Resolved (256)
 
 | # | Issue | Status |
 |---|---|---|
+| [K279](#k279) | The PMP recipe's terms of the permanent crops in MT, EL23, EL24 and IT92 were 2-8% below CAPRI's (MT TWIN 0.917, OFRU 0.947, CITR 0.967; with the recipe's terms, MT's elasticities of those crops 1.016-1.086 of CAPRI's): the land-nest adjustment took the land types' posterior elasticities from CAPRI's stored land terms, and in regions where a market land type has no land those terms miss what CAPRI's estimation used | fixed (11 December 2026): capri-mod's port of CAPRI's land supply estimation (tools/build/build_land_supply_recipe.py); the recipe's 2030 terms 99.84% within 1% of CAPRI's (99.71% before), the four regions' permanent crops all within 1% |
 | [K277](#k277) | The land balances (CAPRI's LandBalNoSlak_, equalities at the base use) took the base use at the solve's start, which floors every activity at 0.001 thousand ha: each column without a base level put 1 ha of phantom use into the row, and the crops grew by that much at every solve (MO000000: 15 such columns in its arable row, its arable crops +0.06% at the base). Where CAPRI's crop diversification rule (cropDivGreening_) holds the base at its limit, the measured elasticities took the rule's release in every experiment: Montenegro's cereals 2-5% below CAPRI's | fixed 11 December 2026: the base use at the base levels (supply/land.py); Montenegro's 26 own-price elasticities within 1% of CAPRI's with the rule in; to be confirmed by the next full cloud run |
 | [K276](#k276) | NL410000's 2030 baseline was not at CAPRI's calibration point (crops -5 to -15%, animals about +1%; the only region of the 4,355 crop cells): the baseline adopted fertiliser timing on applied manure (0 to 0.899), an option CAPRI's 2030 reference does not have | fixed 10 December 2026 (the project lead's decision, "as CAPRI"): supply.fert_options_without_ghg_abatement "initial", the fertiliser options at their initial share outside %ghgAbatement%; NL410000's crops at CAPRI's 2030 levels, NL's 25 own-price elasticities within 1% |
 | [K272](#k272) | The sheep and goats for milk of the member states where CAPRI books no market revenue for them (SHGM without milk: DK, FI, IR, NL, SE, UK) did not respond to the sheep meat price: the market products' price change applied only where MREV > 0, where CAPRI values every output's net put at its price (LINEAR_); the sheep meat's own-price elasticity 0.62-0.96 of CAPRI's (NL 0.332 against 0.535) | fixed 9 December 2026: every one of the six within 0.1% of CAPRI's (NL 0.534), the lambs' cross elasticity too (NL -0.168 against -0.414 before) |
@@ -8444,6 +8445,35 @@ d_p), a push towards T2 of D_cal too much per unit of the mix column.
   -0.413 (-0.504). K196's dual ratio (nsur_dual_ratio2.py, 214 units) 10% / 50% / 90%: 0.907 / 0.962 / 0.992 (ckpt15r
   0.834 / 0.922 / 0.974). The Green Deal against CAPRI's step (compare_capri_gd.py): the EU activities' mean gap 0.59
   -> 0.46 points, the EU area gap 1.93% -> 1.40%; 36 outer iterations (ckpt16 32).
+
+<a id="k279"></a>
+### K279: the recipe's permanent crops where a market land type has no land (found and fixed 11 December 2026)
+
+Job v's Part D (the recipe's terms) had MT's TAGR, CITR, OFRU and TWIN 1.016-1.086 of CAPRI's own-price elasticities
+and EL's TABO 1.021: the recipe's 2030 terms of the permanent crops in MT, EL23, EL24 and IT92 were 2-8% below CAPRI's,
+one factor per region over all its permanent crops (KB plans/PMP_CHECK_2026-12-06.md, 9 December: "the FRUN land
+type's posterior elasticity ... of CAPRI's land supply calibration differs there", MT 0.700 implied against 0.313).
+
+- **The cause:** p_landNestElasContrib (supply/cal_land_nests.gms l. 729) takes the land types' posterior elasticities
+  of CAPRI's own land supply estimation (v_posterior_elasticity). That estimation's Hessian of the land owner's
+  Lagrangian holds all six market land types (jac_row, declare_calibration_models_for_land_supply.gms l. 102), also
+  one without land in the region (grassland in all four), and estimates its terms freely: they enter the inverse
+  Hessian and so the other land types' posteriors. CAPRI deletes them before storing p_pmpQuadLandTypes (l. 676-680).
+  The recipe had inverted the stored terms, so it could not give those posteriors back.
+- **The fix:** the port of CAPRI's estimation with the Trustee land market (tools/build/build_land_supply_recipe.py:
+  the rents, the priors from JS Ay's estimates (dat/capreg/prior_ela_lnd.gdx, now on the raw set) gap-filled from the
+  member state's mean, similar regions (CAPREG's time series around 2017), Allen elasticities of transformation and
+  rules of thumb, the highest posterior density estimate with the reinforced Cholesky factor, CAPRI's retries). MT's
+  FRUN posterior comes out 0.702 (0.700 implied by CAPRI's terms), EL24's 0.664 (0.656).
+- **Against CAPRI:** Denmark's 36 land terms within 1% of CAPRI's; over all regions 53.6% of the terms within 1%
+  (80.7% within 5%); in the regional units with all six land types the posterior own elasticities of ARAC and FRUN
+  both within 1% in 191 of 245. There the estimate's log posterior is above the one of CAPRI's stored terms in 228,
+  equal in 17, below in none: the differences are where CAPRI's solver stopped short of the optimum, not a different
+  problem. FR300000's solve ends infeasible after the retries (its terms are used as they are).
+- **The recipe:** at 2030 with the port's posteriors, 99.84% of the activity terms within 1% of CAPRI's (99.71%), 19
+  outside, none newly; MT's, EL23's, EL24's, IT92's permanent crops and NL41's crops within 1%. At 2017 the recipe keeps
+  CAPREG's stored terms. Test: test_land_supply_estimation_port_gives_capris_permanent_crop_terms. The model's land
+  market still takes CAPRI's land terms (the port's quadratic terms are not read by the model yet).
 
 <a id="k278"></a>
 ### K278: the base-year fertiliser estimation's IPOPT end point depends on its inputs' last bits (found 11 December 2026)
