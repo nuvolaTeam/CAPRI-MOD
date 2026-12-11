@@ -6270,7 +6270,8 @@
    "columns": 4,
    "units": "to be established (value_units: open)",
    "origin": {
-    "nature": "no-builder"
+    "nature": "capri",
+    "builder": "build_gl_demand:terms_recipe"
    },
    "catalogue_note": "capri-mod's own GL food demand b parameters (upper triangle) per behavioural region, used with market.gl_terms = 'recipe' (not re-checked)"
   },
@@ -6299,7 +6300,8 @@
    "columns": 9,
    "units": "to be established (value_units: open)",
    "origin": {
-    "nature": "no-builder"
+    "nature": "capri",
+    "builder": "build_gl_demand:terms_recipe"
    },
    "catalogue_note": "capri-mod's own GL commitments with CAPRI's calibration point per behavioural region, used with market.gl_terms = 'recipe' (not re-checked)"
   },
@@ -6328,7 +6330,8 @@
    "columns": 5,
    "units": "to be established (value_units: open)",
    "origin": {
-    "nature": "no-builder"
+    "nature": "capri",
+    "builder": "build_gl_demand:terms_recipe"
    },
    "catalogue_note": "income per head, inhabitants and the reproduction check with capri-mod's own GL terms, used with market.gl_terms = 'recipe' (not re-checked)"
   },
@@ -14375,7 +14378,8 @@
    "columns": 5,
    "units": "to be established (value_units: open)",
    "origin": {
-    "nature": "source-extract"
+    "nature": "capri",
+    "builder": "build_trim_demand"
    },
    "catalogue_note": "capri-mod's own calibration of the GL demand system at the 2030 point (tools/build/build_trim_demand.py, block M1); checked against CAPRI's elas_2_1730 by tools/check/check_trim_demand.py (not re-checked)"
   },
@@ -14389,7 +14393,8 @@
    "columns": 7,
    "units": "U_1unit",
    "origin": {
-    "nature": "source-extract"
+    "nature": "capri",
+    "builder": "build_trim_demand"
    },
    "catalogue_note": "the statuses and objectives of the GL demand calibration's solves per region (tools/build/build_trim_demand.py) (not re-checked)"
   },

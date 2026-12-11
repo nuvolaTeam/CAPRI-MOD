@@ -6645,6 +6645,7 @@
      "build_techn_mix_2030",
      "build_tillage_options",
      "build_trajectory_capri_ref",
+     "build_trim_demand",
      "build_urea_subst_option",
      "build_use_components",
      "build_welfare_base",
@@ -7060,6 +7061,7 @@
      "build_techn_mix_2030",
      "build_tillage_options",
      "build_trajectory_capri_ref",
+     "build_trim_demand",
      "build_urea_subst_option",
      "build_use_components",
      "build_welfare_base",
@@ -8736,6 +8738,7 @@
      "build_techn_mix_2030",
      "build_tillage_options",
      "build_trajectory_capri_ref",
+     "build_trim_demand",
      "build_urea_subst_option",
      "build_use_components",
      "build_welfare_base",
@@ -9297,6 +9300,7 @@
      "build_supply_elasticities_regional",
      "build_techn_mix_2030",
      "build_tillage_options",
+     "build_trim_demand",
      "build_urea_subst_option"
     ],
     "checks": [
@@ -11483,6 +11487,7 @@
      "build_supply_elasticities_regional",
      "build_techn_mix_2030",
      "build_tillage_options",
+     "build_trim_demand",
      "build_urea_subst_option"
     ],
     "checks": [
@@ -11534,7 +11539,8 @@
     "builders": [
      "build_cap_ceilings_2030",
      "build_price_trajectory_2030",
-     "build_ration_trajectory_2030"
+     "build_ration_trajectory_2030",
+     "build_trim_demand"
     ],
     "checks": [
      "tools/check/make_provenance.py"
@@ -13527,6 +13533,7 @@
      "build_supply_elasticities_regional",
      "build_techn_mix_2030",
      "build_tillage_options",
+     "build_trim_demand",
      "build_urea_subst_option"
     ],
     "checks": [
@@ -13694,6 +13701,7 @@
      "build_techn_mix_2030",
      "build_tillage_options",
      "build_trajectory_capri_ref",
+     "build_trim_demand",
      "build_urea_subst_option",
      "build_use_components",
      "build_welfare_base",
@@ -13825,6 +13833,7 @@
      "build_techn_mix_2030",
      "build_tillage_options",
      "build_trajectory_capri_ref",
+     "build_trim_demand",
      "build_urea_subst_option",
      "build_use_components",
      "build_welfare_base",
@@ -15057,6 +15066,7 @@
      "build_techn_mix_2030",
      "build_tillage_options",
      "build_trajectory_capri_ref",
+     "build_trim_demand",
      "build_urea_subst_option",
      "build_use_components",
      "build_welfare_base",
@@ -15387,6 +15397,7 @@
      "build_techn_mix_2030",
      "build_tillage_options",
      "build_trajectory_capri_ref",
+     "build_trim_demand",
      "build_urea_subst_option",
      "build_use_components",
      "build_welfare_base",
@@ -16680,7 +16691,8 @@
     "model": [],
     "builders": [
      "build_feed_energy",
-     "build_ration_trajectory_2030"
+     "build_ration_trajectory_2030",
+     "build_trim_demand"
     ],
     "checks": [],
     "tests": []
@@ -16758,7 +16770,8 @@
    "read_by": {
     "model": [],
     "builders": [
-     "build_ration_trajectory_2030"
+     "build_ration_trajectory_2030",
+     "build_trim_demand"
     ],
     "checks": [
      "tools/check/make_provenance.py"
@@ -16840,7 +16853,9 @@
    "notes": [],
    "read_by": {
     "model": [],
-    "builders": [],
+    "builders": [
+     "build_trim_demand"
+    ],
     "checks": [
      "tools/check/make_provenance.py"
     ],
@@ -40151,7 +40166,8 @@
    "read_by": {
     "model": [],
     "builders": [
-     "build_noneu_feed_nq"
+     "build_noneu_feed_nq",
+     "build_trim_demand"
     ],
     "checks": [],
     "tests": []
@@ -50911,10 +50927,10 @@
     }
    ],
    "provenance": {
-    "nature": "no-builder",
-    "origins": "",
-    "builder": null,
-    "sources": null
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_gl_demand:terms_recipe",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/global/FAO_agg_17_defaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
    },
    "notes": [],
    "read_by": {
@@ -51225,10 +51241,10 @@
     }
    ],
    "provenance": {
-    "nature": "no-builder",
-    "origins": "",
-    "builder": null,
-    "sources": null
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_gl_demand:terms_recipe",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/global/FAO_agg_17_defaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
    },
    "notes": [],
    "read_by": {
@@ -51448,10 +51464,10 @@
     }
    ],
    "provenance": {
-    "nature": "no-builder",
-    "origins": "",
-    "builder": null,
-    "sources": null
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_gl_demand:terms_recipe",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/global/FAO_agg_17_defaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
    },
    "notes": [],
    "read_by": {
@@ -53115,6 +53131,7 @@
      "build_techn_mix_2030",
      "build_tillage_options",
      "build_trajectory_capri_ref",
+     "build_trim_demand",
      "build_urea_subst_option",
      "build_use_components",
      "build_welfare_base",
@@ -53363,6 +53380,7 @@
      "build_techn_mix_2030",
      "build_tillage_options",
      "build_trajectory_capri_ref",
+     "build_trim_demand",
      "build_urea_subst_option",
      "build_use_components",
      "build_welfare_base",
@@ -53522,6 +53540,7 @@
      "build_techn_mix_2030",
      "build_tillage_options",
      "build_trajectory_capri_ref",
+     "build_trim_demand",
      "build_urea_subst_option",
      "build_use_components",
      "build_welfare_base",
@@ -53743,6 +53762,7 @@
      "build_techn_mix_2030",
      "build_tillage_options",
      "build_trajectory_capri_ref",
+     "build_trim_demand",
      "build_urea_subst_option",
      "build_use_components",
      "build_welfare_base",
@@ -53942,6 +53962,7 @@
      "build_techn_mix_2030",
      "build_tillage_options",
      "build_trajectory_capri_ref",
+     "build_trim_demand",
      "build_urea_subst_option",
      "build_use_components",
      "build_welfare_base",
@@ -54193,6 +54214,7 @@
      "build_techn_mix_2030",
      "build_tillage_options",
      "build_trajectory_capri_ref",
+     "build_trim_demand",
      "build_urea_subst_option",
      "build_use_components",
      "build_welfare_base",
@@ -54337,6 +54359,7 @@
      "build_techn_mix_2030",
      "build_tillage_options",
      "build_trajectory_capri_ref",
+     "build_trim_demand",
      "build_urea_subst_option",
      "build_use_components",
      "build_welfare_base",
@@ -63251,6 +63274,7 @@
      "build_techn_mix_2030",
      "build_tillage_options",
      "build_trajectory_capri_ref",
+     "build_trim_demand",
      "build_urea_subst_option",
      "build_use_components",
      "build_welfare_base",
@@ -63497,6 +63521,7 @@
      "build_techn_mix_2030",
      "build_tillage_options",
      "build_trajectory_capri_ref",
+     "build_trim_demand",
      "build_urea_subst_option",
      "build_use_components",
      "build_welfare_base",
@@ -64454,6 +64479,7 @@
      "build_techn_mix_2030",
      "build_tillage_options",
      "build_trajectory_capri_ref",
+     "build_trim_demand",
      "build_urea_subst_option",
      "build_use_components",
      "build_welfare_base",
@@ -64705,6 +64731,7 @@
      "build_techn_mix_2030",
      "build_tillage_options",
      "build_trajectory_capri_ref",
+     "build_trim_demand",
      "build_urea_subst_option",
      "build_use_components",
      "build_welfare_base",
@@ -64818,6 +64845,7 @@
      "build_techn_mix_2030",
      "build_tillage_options",
      "build_trajectory_capri_ref",
+     "build_trim_demand",
      "build_urea_subst_option",
      "build_young_animals_2030"
     ],
@@ -80633,15 +80661,17 @@
     }
    ],
    "provenance": {
-    "nature": "source-extract",
+    "nature": "capri",
     "origins": "CAPRI",
-    "builder": null,
-    "sources": null
+    "builder": "build_trim_demand",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/global/FAO_agg_17_defaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
    },
    "notes": [],
    "read_by": {
     "model": [],
-    "builders": [],
+    "builders": [
+     "build_gl_demand"
+    ],
     "checks": [],
     "tests": []
    }
@@ -80727,10 +80757,10 @@
     }
    ],
    "provenance": {
-    "nature": "source-extract",
+    "nature": "capri",
     "origins": "CAPRI",
-    "builder": null,
-    "sources": null
+    "builder": "build_trim_demand",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/global/FAO_agg_17_defaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
    },
    "notes": [],
    "read_by": {
