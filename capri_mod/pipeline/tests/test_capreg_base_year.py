@@ -275,3 +275,23 @@ def test_denmarks_rates_per_crop_follow_the_flows_as_capregs():
     crops = {c for g in ("PULS", "OAFC", "RAPN", "WHEA") for c in st.CACT_TO_NGRP.get(g, ())}
     outside = {k.split("|")[1] for k in d[d.result != "within 1%"].key}
     assert outside <= crops, sorted(outside - crops)
+
+
+def test_austrias_aggregates_and_balance_rows_after_the_estimation_are_capregs():
+    """fert/ferttrm_cor_tj.gms l. 1771-2152 on CAPRI's stored posteriors of Austria's regions (no solve, so the check is
+    of these statements alone): the member state's and NUTS 1 regions' factors and flows within 1% of CAPRI's stored
+    aggregates, and the rows CAPREG stores after the estimation (GROF, CORF, NETF, INTF, LOSF, UVAG of manure, the
+    member state's MINS) within 1% of res_17. GNH3 waits for the base year's emission losses (envind/ammo.gms)."""
+    sys.path[:0] = [str(ROOT / "tools" / "lib"), str(ROOT / "tools" / "check")]
+    import check_capreg_fert_dist_2017 as C
+    from capri_mod.projection.equations import load_base_data_and_trends as ly
+    year_sets = ly.YearSets.from_codes()
+    try:
+        st, capri = C.fert_state("AT", year_sets, "capri")
+    except Exception as e:                      # the raw set unreachable
+        pytest.skip(f"CAPRI's files not reachable: {e}")
+    a = C.compare_aggregates(st, capri, year_sets)
+    assert len(a) > 600 and (a.result == "within 1%").all(), a[a.result != "within 1%"].head().to_string()
+    b = C.compare_balance(st, capri, year_sets)
+    b = b[~b.key.str.endswith("GNH3")]
+    assert len(b) > 300 and (b.result == "within 1%").all(), b[b.result != "within 1%"].head().to_string()

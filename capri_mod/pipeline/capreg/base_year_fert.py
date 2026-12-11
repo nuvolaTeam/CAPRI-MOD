@@ -152,3 +152,21 @@ def DATA_LEVL_calc_aver(DATA: dict, DATA_years: dict, regions, cols, AYEARS) -> 
                 DATA[(r, c, "LEVL")] = sum(vals) / len(AYEARS)
             else:
                 DATA.pop((r, c, "LEVL"), None)
+
+
+def RUNR_at_calc_managed_need(RU_of_ms, DATA: dict) -> list:
+    r"""The regions fert/calc_managed_need.gms runs on in CAPREG's base-year task (capreg.gms l. 2431): RUNR as the
+    supply models' calibration loop leaves it (supply/pmp.gms l. 231-236, included at capreg.gms l. 2383), the last
+    regional unit of the member state, in CAPRI's order, with utilised agricultural area:
+
+      LOOP(RU_MS(RU,MS) $ DATA(RU,"UAAR","LEVL","Y"),
+          option kill=RUNR;
+          RUNR(RU) = YES;
+          ...
+      );
+
+    Nothing between l. 2383 and l. 2431 assigns RUNR, so only that unit's crops get the managed need (and its GROF the
+    managed total); the other units keep the retention and the estimation's GROF x CORF (ferttrm_cor_tj.gms l. 2113),
+    as CAPREG's stored base year (res_17) shows. RU_of_ms: the member state's regional units in CAPRI's RU order."""
+    last = [u for u in RU_of_ms if DATA.get((u, "UAAR", "LEVL"), 0.0)]
+    return last[-1:]
