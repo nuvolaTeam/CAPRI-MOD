@@ -4821,6 +4821,29 @@ def test_land_rows_are_equalities_and_histosol_fallow_keeps_its_land(model):
         assert A[lab.index(row), col] == 1.0 and A[lab.index(row + "_lo"), col] == -1.0
 
 
+def test_land_rows_hold_at_the_base_levels_not_at_the_floored_start(model):
+    """KNOWN_ISSUES K277: the land balances (CAPRI's LandBalNoSlak_, equalities at the base use) take the base use at the
+    base levels themselves. Taken at the solve's start, which floors every activity at 0.001 kha, each column without a
+    base level added 1 ha of phantom use, and the crops grew by that much at every solve (MO000000: 15 such columns in
+    the arable row, its arable crops +0.06% at the base)."""
+    model.run(scenario="BASELINE", regions=["MO000000"], max_outer_iter=1)
+    mo = model.supply_module._models["MO000000"]
+    lab = list(mo.ev.aug_labels)
+    _Q, _c, A, b, _y = mo.res.last_aug
+    n = len(mo.acts)
+    xb = np.maximum(mo._base_levels().reindex(mo.acts).fillna(0.0).values.astype(float), 0.0)
+    L0 = np.array([float(mo.data.land_market["base_kha"].get(t, 0.0)) for t in mo.ev.land_types_used])
+    k = len(L0)
+    zero_cols = 0
+    for row in ("arable_land", "permanent_land", "grassland"):
+        if row in lab and row + "_lo" in lab:
+            i = lab.index(row)
+            used = float(A[i, :n] @ xb + A[i, n:n + k] @ L0)
+            assert abs(float(b[i]) - used) <= 2e-7 * max(1.0, abs(used)) + 1e-8, (row, float(b[i]), used)
+            zero_cols += int(sum(1 for j in range(n) if A[i, j] != 0 and xb[j] == 0.0))
+    assert zero_cols > 0, "MO000000 has land-row columns without a base level (the case the test is about)"
+
+
 @pytest.mark.slow
 @pytest.mark.no_market_hessian
 def test_fertiliser_first_order_condition_with_the_bound_multiplier_is_capris_inside_the_bounds(_fresh_model, monkeypatch):

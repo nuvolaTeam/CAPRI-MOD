@@ -14,7 +14,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | # | Issue | Status |
 |---|---|---|
 | [K271](#k271) | CAPRI's BULF and HEIF rows are herds in stock, not the sums of their split activities' levels (Spain's ES42 bulls 27.4 against BULL + BULH 138.3; their HERD is the members' sum, their LEVL ~0.77 and ~0.91 x HERD); the model's animals are CAPRI's stall places (K180), while the trajectories' factors were levels (the heifers' a herd-type row plus a level): level and herd growth differ by more than 1% in 50-84% of the regions for every animal whose days change | the herd factor (sum LEVL x DAYS, CAPRI's days of the simulation start) built behind the trajectory builders' --herd-days (8 December 2026, the project lead's "ok proceed"); the default after the 2030 tables that divide by the herd's growth are rebuilt on CAPRI's material outside the repository (ration factors per head, young animals, manure members, options' member tables); the CAPREG step that makes the rows herd-type not found |
-| [K266](#k266) | Supply point elasticities outside the agreed 1% of CAPRI's after K265 (Portugal, Austria, Malta): the crops' gaps came from the experiment's form (DEP-65), the young animals' from their value in the supply models (K267) | narrowed (10 December 2026): job t's 35 member states (99de0014) 98.2% of own-price pairs within 1%; 17 outside: Turkey 5 (fixed since by K274), the Netherlands 4 (closed by K276's fix: NL 25 of 25 within 1%), Montenegro 5, Germany 3, not yet traced |
+| [K266](#k266) | Supply point elasticities outside the agreed 1% of CAPRI's after K265 (Portugal, Austria, Malta): the crops' gaps came from the experiment's form (DEP-65), the young animals' from their value in the supply models (K267) | narrowed (10 December 2026): job t's 35 member states (99de0014) 98.2% of own-price pairs within 1%; 17 outside: Turkey 5 (fixed since by K274), the Netherlands 4 (closed by K276's fix: NL 25 of 25 within 1%), Montenegro 5 (closed by K277's fix, 11 December 2026: MO 26 of 26 within 1%), Germany 3, not yet traced |
 | [K253](#k253) | Files of the base year's folder built from CAPRI's 2030 run: 66 of 77 traced hold its numbers (the market's terms at CAPRI's 2030 calibration point, the mitigation options' and the N cascade's terms, NH3 factors, N deposition, histosols), not named with the year | the base year's counterparts built for every file of the classification, 5 December 2026 (fert_side_effects.csv of no year after K261; five files of DEP-8 found and declared): the options, the N cascade, the leaching, the histosols and the market's LUC by year (CAPREG's 2017 data where the input is data, the 2030 calibration's terms where CAPRI's base-year calibration is in no file in hand, choice (b) by analogy; DEP-30's rule for costsaving0; the market LUC with K252's one-year step); earlier the market's terms, the NH3 factors, the N deposition, the input costs |
 | [K13](#k13) | Farm-to-Fork milk price | narrowed (4 December 2026): on CAPRI star 3.0's own Green Deal step within 0.4 points (ckpt13); the gap to JRC121368 is another CAPRI version's |
 | [K79](#k79) | Member-state production that keeps moving between iterations | open (a comparison only): RO000000's soya in the carbon tax, a damped oscillation CAPRI's stop rule ends at iteration 12 (1.6%); its supply elasticity is CAPRI's (7.64 against CAPRI's 8.28, 3 December 2026), so CAPRI's behaviour; waiting for CAPRI's own tax run to compare |
@@ -32,10 +32,11 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K242](#k242) | The farms' profit per product of the non-EU market regions (ProfitAgr per netput, DEP-43's attribution): CAPRI's 2030 reference run reproduced in all 45 regions (1,582 cells within 4.6e-6), its Green Deal step not (median 0.27%, up to 8.7%; the land rows exact); Switzerland's raw milk 2.1% | open: needs the step's own report data (toWelfare.gdx, CAPRI's scratch folder); the model's total ProfitAgr unchanged |
 | [K247](#k247) | CAPRI's milk feeds FMIL have a gross energy of 0.0007-4.31 Mcal per kg DM by member state: under %MLK_DISAGG% YES three of their products (WMIO, WHEP, CASE, the parts of whole milk powder) have no composition and no default product (DEF_PRD), so they count with GE 0 | fix available, CAPRI's form the default (environment.milk_products_ge, register FIX-19): the three products with a default product give FMIL 3.99-5.53 and the calves' enteric CH4 +1-2% (median, up to +27%) on CAPRI's 2030 rations; the default for the project lead to decide (2 December 2026) |
 
-## Resolved (254)
+## Resolved (255)
 
 | # | Issue | Status |
 |---|---|---|
+| [K277](#k277) | The land balances (CAPRI's LandBalNoSlak_, equalities at the base use) took the base use at the solve's start, which floors every activity at 0.001 thousand ha: each column without a base level put 1 ha of phantom use into the row, and the crops grew by that much at every solve (MO000000: 15 such columns in its arable row, its arable crops +0.06% at the base). Where CAPRI's crop diversification rule (cropDivGreening_) holds the base at its limit, the measured elasticities took the rule's release in every experiment: Montenegro's cereals 2-5% below CAPRI's | fixed 11 December 2026: the base use at the base levels (supply/land.py); Montenegro's 26 own-price elasticities within 1% of CAPRI's with the rule in; to be confirmed by the next full cloud run |
 | [K276](#k276) | NL410000's 2030 baseline was not at CAPRI's calibration point (crops -5 to -15%, animals about +1%; the only region of the 4,355 crop cells): the baseline adopted fertiliser timing on applied manure (0 to 0.899), an option CAPRI's 2030 reference does not have | fixed 10 December 2026 (the project lead's decision, "as CAPRI"): supply.fert_options_without_ghg_abatement "initial", the fertiliser options at their initial share outside %ghgAbatement%; NL410000's crops at CAPRI's 2030 levels, NL's 25 own-price elasticities within 1% |
 | [K272](#k272) | The sheep and goats for milk of the member states where CAPRI books no market revenue for them (SHGM without milk: DK, FI, IR, NL, SE, UK) did not respond to the sheep meat price: the market products' price change applied only where MREV > 0, where CAPRI values every output's net put at its price (LINEAR_); the sheep meat's own-price elasticity 0.62-0.96 of CAPRI's (NL 0.332 against 0.535) | fixed 9 December 2026: every one of the six within 0.1% of CAPRI's (NL 0.534), the lambs' cross elasticity too (NL -0.168 against -0.414 before) |
 | [K270](#k270) | The trend trajectory captrd_2030 (`--trajectory captrd`, CAPRI's CAPTRD results 1770) had regional factors only where the 2017 value was at least 1 and within [0.2, 5] (projection.captrd_factor_bounds), none for the model's composites and no land types, over the series' single-year 2017 (not CAPRI's 2017 results): 4,003 cells with a level at 2030 took the per-activity median of the EU's regions, the land stayed at 2017 and the crops were rescaled to it | fixed 8 December 2026 (the project lead: "ok proceed", "they have to agree"): from CAPTRD's p_result in the raw set, the 2030 series over CAPTRD's base mean BASM, which is CAPRI's 2017 results (94.5% of the levels, 90.5% of the yields equal to 1e-6; the rest CAPMOD's aggregate rows, K271), so factor x the model's 2017 = the trend's level as CAPRI's simulation year takes it (DATA(Y) = DATA(TRD)); the factor function of CAPRI's 2030 reference (no band, CAPRI's zeros, the composites, the land types from CAPRI's land aggregates); no cell without its factor at 2030 (the projection stops on one, as with the reference); the trend's levels taken as they are (no land rescaling) |
@@ -8443,6 +8444,34 @@ d_p), a push towards T2 of D_cal too much per unit of the mix column.
   0.834 / 0.922 / 0.974). The Green Deal against CAPRI's step (compare_capri_gd.py): the EU activities' mean gap 0.59
   -> 0.46 points, the EU area gap 1.93% -> 1.40%; 36 outer iterations (ckpt16 32).
 
+<a id="k277"></a>
+### K277: the land balances' base use at the solve's floored start (found 11 December 2026)
+
+Found tracing K266's Montenegro gaps (other cereals 0.954 of CAPRI's own-price elasticity, oats 0.968, rye 0.971,
+barley 0.982, grain maize 0.983).
+
+- **What the measurements showed:** with CAPRI's crop diversification rule (cropDivGreening_, supply_model.gms l.
+  1908-1922; the model's `_cap_rules_spec` "cropDiv") dropped, Montenegro's 26 own-price pairs were within 1% of
+  CAPRI's; dropping the ecological set-aside or the permanent grassland rule changed nothing (80.8% within 1%). The
+  Hessian cache's key holds the settings and the code's fingerprint, not a patched rule: the first drop runs read one
+  another's cached Hessians, so they were repeated with the dropped rule in the key. In the experiments the rule was
+  slack with or without it (the same solutions); at the base it bound: without it the base's Shannon index was 1.4e-4
+  below the limit. So every experiment took the rule's release on top of its own response: a common offset in each
+  row of the cross elasticities, and own-price elasticities 2-5% low.
+- **The cause:** the base itself was not the calibration point. Montenegro's annual crops came out +0.06% (12 ha)
+  at the first solve after the calibration, with or without the greening rules. The dumped problem (CAPRI_NLP_DUMP)
+  showed the calibration point a first-order point of the simulation problem (the extra linear terms a second
+  calibration needed there below 0.1 EUR) but infeasible in one row: the arable balance asked crops - land =
+  0.015 thousand ha. Its right-hand side, the base use (LandBalNoSlak_baseUse), was taken at the solve's start x0,
+  which floors every activity at 0.001 (solve.py); the arable row has 15 columns without a base level in Montenegro.
+  CAPRI's LandBalNoSlak_ has no such use: crops equal the land type.
+- **The fix:** the base use at the base levels themselves (`_base_levels()`, the calibration point). Montenegro's
+  first solve then reproduces the base (annual crops -0.0000%, soft wheat +0.0001%), and its 26 own-price elasticities
+  are within 1% of CAPRI's with the rule in. Test: test_land_rows_hold_at_the_base_levels_not_at_the_floored_start.
+- **Where else:** every region with columns without a base level in a land row had 1 ha of phantom land per such
+  column (arable, permanent crops, grassland). Small against most regions' land; the next full cloud run measures the
+  change of the EU baseline and of the Green Deal run.
+
 <a id="k276"></a>
 ### K276: NL410000's 2030 baseline off CAPRI's calibration point (found 10 December 2026)
 
@@ -8923,7 +8952,7 @@ pairs within 1% (79.2%); outside it:
   manure in NL410000. Measured again with supply.fert_timing_manure false (supply_point_elas_check --ms NL --feed-bulks
   capri): BARL 0.9992, MAIZ 1.0000, OCER 0.9987, POTA 1.0001; 24 of NL's 25 own-price pairs within 1%, rape 0.9885 (1.0825
   against 1.0952; 0.9995 with the option). With K276's fix (the options held outside %ghgAbatement%, the default since
-  10 December): all 25 within 1% (the largest gap 0.08%). Montenegro's five and Germany's three not yet traced. Before:
+  10 December): all 25 within 1% (the largest gap 0.08%). Montenegro's five traced (11 December 2026): K277, the land balances' base use at the floored start, with CAPRI's crop diversification rule binding at the base; with K277's fix all 26 of MO's own-price pairs within 1%. With the rule dropped, Germany's gaps grow (MAIZ 1.20, BARL 1.03, OCER 1.05), so the rule is not their cause; Germany's three not yet traced. Before:
   the crops by DEP-65 (a measurement choice), the
   young animals fixed by K267; in CAPRI's form all 77 own-price pairs of PT, AT, MT within 1% (K267).
 
