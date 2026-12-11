@@ -38,6 +38,14 @@ and `docs/KNOWN_ISSUES.md`.
   per ha equal to res_17's from its own rows per crop (DK, AT, DE, FR, PL, IT: GRAS aside, a later aggregation's).
   Tests: the Austria balance test now covers the N balance rows; test_the_crops_n_surplus_is_capregs_from_its_own_rows
   (DK, AT).
+- **The store of the base-year estimation** (fert/store_ferttrm_results.gms "BAS": capri_mod/fert/equations/
+  store_ferttrm_results.py) and the manure shares fixed before it (ferttrm_bas.gms l. 245, capri_mod/pipeline/capreg/
+  equations/ferttrm_bas.v_manureShare_fx). Check (check_capreg_fert_dist_2017.py --start capri --store-only, CAPRI's
+  posteriors of the units as levels, no solve), all 35 member states: 348,180 of 350,580 records of CAPRI's
+  priFertDist files at "BAS" within 1%; the other 2,400 are Albania's and Romania's, whose stored bounds and manure
+  shares are those after CAPRI's solve loop widened the bounds and reset the start (the check runs no loop). Found on
+  the way: the NUTS 1 regions' rate corrections and manure shares are stored at their start values (no statement after
+  the solve writes them). Test: test_austrias_stored_base_year_posteriors_are_capregs.
 
 ## 2026-12-11 (night): the base year's N losses (envind/ammo.gms, R4 of the base-year port)
 

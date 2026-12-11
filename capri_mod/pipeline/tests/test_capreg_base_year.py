@@ -381,3 +381,21 @@ def test_the_crops_n_surplus_is_capregs_from_its_own_rows(cc):
     assert len(capri) > 20
     for k, c in capri.items():
         assert D.get(k, 0.0) == pytest.approx(c, rel=1e-6, abs=1e-6), k
+
+
+def test_austrias_stored_base_year_posteriors_are_capregs():
+    """fert/store_ferttrm_results.gms "BAS" (capri_mod/fert/equations/store_ferttrm_results.py) after ferttrm_bas.gms
+    l. 245 fixes the manure shares, on CAPRI's stored posteriors of Austria's units (no solve) aggregated to the member
+    state and NUTS 1: every record CAPRI stored at "BAS" that the store writes (the flows' and factors' posteriors and
+    bounds, the need factors' and manure shares' priors and accuracies, the rate posteriors, the manure trade) within
+    1% of CAPRI's priFertDist file."""
+    sys.path[:0] = [str(ROOT / "tools" / "lib"), str(ROOT / "tools" / "check")]
+    import check_capreg_fert_dist_2017 as C
+    from capri_mod.projection.equations import load_base_data_and_trends as ly
+    year_sets = ly.YearSets.from_codes()
+    try:
+        st, capri = C.fert_state("AT", year_sets, "capri")
+    except Exception as e:                      # the raw set unreachable
+        pytest.skip(f"CAPRI's files not reachable: {e}")
+    d = C.compare_store(st, capri, year_sets)
+    assert len(d) > 10000 and (d.result == "within 1%").all(), d[d.result != "within 1%"].head().to_string()

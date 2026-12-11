@@ -303,6 +303,89 @@ def compare_aggregates(st: FM.FertDistState, capri: dict, year_sets: ly.YearSets
     return d
 
 
+#: the parameters fert/store_ferttrm_results.gms writes, as in CAPRI's file
+STORED = ("p_priFertDist", "p_priNutAvailFact", "p_priCropNutNeedMultFact", "p_priCropNutNeedAddFact", "p_priManNShare",
+          "p_priMinRate", "p_CropNutNeedMultFact", "p_CropNutNeedAddFact", "p_ManureNPKintraTrade", "p_priorMTrade",
+          "p_manureExports", "p_manureImports")
+
+
+#: the statistics the store writes of each parameter with one (store_ferttrm_results.gms l. 30-139)
+_POST = {"POSTMODE", "POSTMIN", "POSTMAX"}
+STORED_STATS = {"p_priFertDist": _POST | {"PRIMIN", "PRIMAX", "POSTMODEPERHA"}, "p_priNutAvailFact": _POST,
+                "p_priCropNutNeedMultFact": _POST | {"SDEV", "PRIMODE", "ACCURACY"},
+                "p_priCropNutNeedAddFact": _POST | {"SDEV", "PRIMODE", "ACCURACY"},
+                "p_priManNShare": _POST | {"SDEV", "PRIMODE", "ACCURACY"}, "p_priMinRate": _POST,
+                "p_priorMTrade": {"POSTMODE"}}
+
+
+def compare_store(st: FM.FertDistState, capri: dict, year_sets: ly.YearSets) -> pd.DataFrame:
+    """fert/store_ferttrm_results.gms "BAS" (capri_mod/fert/equations/store_ferttrm_results.py) on the units' levels
+    in st (with --start capri: CAPRI's posteriors) aggregated to the member state and NUTS 1 as compare_aggregates
+    does, the port's bounds and priors, against every "BAS" record of CAPRI's priFertDist file. The target year's
+    prior modes of the flows are CAPRI's stored ones (R1's port reproduces them to 1e-9). The stored bounds are those
+    after the solve loop's widenings, which a check without the loop does not make (AL, RO)."""
+    from capri_mod.fert.equations import store_ferttrm_results as SR
+    folder = f"results/fert/priFertDist_{st.MS[:2]}1730defaulta"
+    names = ("v_actLevl", "v_cropNutNeedMultFact", "v_cropNutNeedAddFact", "v_nutAvailFactExcr",
+             "v_nutAvailFactCres", "v_netPutQuant", "v_fertDist", "v_emiLoss", "v_manureShare",
+             "v_ifaFertDataCorrFactReg", "v_ManureNPKintraTrade", "v_manureExports", "v_manureImports")
+    L = {n: _levels(st.var(n)) for n in names}
+    keep = set(st.RUNR)
+    for n in names[1:7] + names[9:]:      # v_manureShare: the NUTS 1 regions keep their start (no statement after
+        L[n] = {k: v for k, v in L[n].items() if k[0] in keep}      # the solve writes them; l. 1966-2001 the state's)
+    L["v_fertDist"] = {}
+    for (r, s_, d, f, g, y), c in capri["p_priFertDist"].items():
+        if y == "BAS" and s_ == "postMode" and r in keep:
+            L["v_fertDist"][(r, g, f, d.upper())] = c
+    # the units' rate corrections as IFAReg_ ties them to the flows at a solution (fert/fert_mod.gms l. 269-279); the
+    # aggregates' keep their start (ferttrm_cor_tj.gms l. 1222): no statement after the solve writes them. The manure
+    # trade CAPRI's (its net exports, p_priorMTrade postMode: the store's own record)
+    L["v_ifaFertDataCorrFactReg"] = {k: v for k, v in _levels(st.var("v_ifaFertDataCorrFactReg")).items()
+                                     if k[0] not in keep}
+    L["v_manureExports"], L["v_manureImports"] = {}, {}
+    for (r, s_, o, y), c in capri["p_priorMTrade"].items():     # the units' and the member state's (its trade with
+        if y == "BAS" and s_ == "postMode" and (r in keep or r == st.MS):     # other states, solved by the model)
+            L["v_manureExports" if c > 0 else "v_manureImports"][(r, o)] = abs(c)
+    for (r, g, f, d), x in L["v_fertDist"].items():
+        area, rate = st.DATA.get((r, g, "LEVL"), 0.0), st.p_priMinRate.get((r, "priMode", g, f, "Y"), 0.0)
+        if d == "MINE" and area and rate:
+            L["v_ifaFertDataCorrFactReg"][(r, g, f)] = x / area / rate
+    nuts1 = sorted(r for r in capri_set("SRNUTS1") if r != st.MS and (st.MS, r) in year_sets.MAP_RR)
+    T.aggregate_solution_to_RAGG(L, st.DATA, st.p_technFact, st.p_nitrFact, st.MS, st.RUNR, nuts1, year_sets.MAP_RR,
+                                 st.MCACT, st.NGRP, st.CACT_TO_NGRP, st.FNUT, st.FOUT, st.FOUT_T_N, st.PERM_NGRP, st.A,
+                                 st.DISTPOS)
+    # the member state's manure shares and rows after the estimation (ferttrm_cor_tj.gms l. 1966-2001)
+    T.DATA_aggregate_MS_after_estimation(dict(st.DATA), L, st.p_technFact, st.p_nitrFact, st.MS, st.RUNR,
+                                         year_sets.MAP_RR, st.MCACT, tuple(capri_set("FERT_DIST")), st.FNUT, st.FOUT,
+                                         st.NGRP, st.CACT_TO_NGRP, st.A)
+    runr = list(dict.fromkeys([st.MS] + nuts1 + list(st.RUNR)))
+    from capri_mod.pipeline.capreg.equations import ferttrm_bas as FBAS
+    FBAS.v_manureShare_fx(st.var("v_manureShare"), runr, st.NGRP, st.A, L.get("v_manureShare"))   # ferttrm_bas.gms l. 245
+    primode = {(r, d.upper(), f, g): c for (r, s_, d, f, g, y), c in capri["p_priFertDist"].items()
+               if y == "BAS" and s_ == "priMode"}
+    stored = {n: _records(folder, n) for n in STORED}
+    settings = _records(folder, "p_storedFertModuleSettings")
+    inner = settings.get(("innerFertDistModel",), 0.0)
+    port = SR.store_ferttrm_results(st, L, runr, "BAS", primode, inner)
+    rows = []
+    for n in STORED:
+        mine = {tuple(str(x).upper() for x in k): v for k, v in port.get(n, {}).items()}
+        for k, c in stored[n].items():
+            if k[-1] != "BAS" or k[0] not in set(runr):
+                continue
+            kk = tuple(str(x).upper() for x in k)
+            written = STORED_STATS.get(n)
+            if written is not None and kk[1] not in written:
+                continue            # the priors the store does not write (ferttrm_bas.gms's, checked by R1)
+            stat = kk[1] if n.startswith("p_pri") and len(kk) > 2 else ""
+            rows.append((f"{n} {stat}".strip(), "|".join(k), mine.get(kk, 0.0), c))
+    d = pd.DataFrame(rows, columns=["variable", "key", "port", "capri"])
+    d["rel"] = (d.port - d.capri).abs() / d.capri.abs().clip(lower=1e-9)
+    d["result"] = ["within 1%" if (p == c or rel <= 0.01 or abs(p - c) < 1e-6) else "outside 1%"
+                   for rel, p, c in zip(d.rel, d.port, d.capri)]
+    return d
+
+
 def compare_balance(st: FM.FertDistState, capri: dict, year_sets: ly.YearSets) -> pd.DataFrame:
     """The rows after the estimation (ferttrm_cor_tj.gms l. 1966-2152: the member state's means per crop, MINS, GROF,
     CORF, NETF, INTF, LOSF, UVAG of manure, GNH3) and the managed need on the unit CAPREG runs it on (capreg.gms
@@ -449,6 +532,9 @@ def main() -> None:
     ap.add_argument("--balance-only", action="store_true",
                     help="no solve: the rows after the estimation (l. 1966-2152) from CAPRI's posteriors of the units "
                          "against res_17 (needs --start capri)")
+    ap.add_argument("--store-only", action="store_true",
+                    help="no solve: fert/store_ferttrm_results.gms on the units' levels (with --start capri: CAPRI's "
+                         "posteriors) against CAPRI's stored BAS records")
     ap.add_argument("--aggregates-only", action="store_true",
                     help="no solve: the aggregation to the member state and NUTS 1 (l. 1771-1926) of the units' "
                          "levels (with --start capri: CAPRI's posteriors) against CAPRI's stored aggregates")
@@ -463,8 +549,9 @@ def main() -> None:
                 mode = st.p_priFertDist.get((r, "priMode", d, f, g, "Y"), 0.0)
                 if mode and r in st.RUNR:
                     st.var("v_normalizedFertDist").L[(r, g, f, d)] = x / mode
-        if a.aggregates_only or a.balance_only:
-            d = compare_aggregates(st, capri, year_sets) if a.aggregates_only else compare_balance(st, capri, year_sets)
+        if a.aggregates_only or a.balance_only or a.store_only:
+            d = (compare_aggregates(st, capri, year_sets) if a.aggregates_only else
+                 compare_store(st, capri, year_sets) if a.store_only else compare_balance(st, capri, year_sets))
             d.insert(0, "ms", cc)
             frames.append(d)
             continue
