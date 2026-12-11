@@ -61,6 +61,7 @@ CHOICES = {"market.solver": ("fixed_point", "chain", "ipopt"),
     "supply.cattle_form": ("splits", "members"),
            "young_animals.price_bounds": ("capri", "ratio_bounds"),
            "supply.winter_cover_share": ("capri", "filled"),
+           "supply.land_terms": ("capri", "recipe"),
            "water.fao_irrigated_area": ("capri", "uaa_total"),
            "environment.manure_loss_base": ("capri", "reference")}
 

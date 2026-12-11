@@ -279,6 +279,9 @@ class HessianBlock:
                         (lambda s_: f"capri{_inputs_h.sim_year()}" if s_ == "capri" else s_)(
                             str(getattr(self.supply_module, "pmp_source", "capri"))),
                         tuple(getattr(self.supply_module, "pmp_capri_parts", ())),
+                        # capri-mod's own land-type terms (supply.land_terms "recipe"); CAPRI's keep the earlier keys
+                        *((("land_terms", "recipe"),)
+                          if str(getattr(self.supply_module, "land_terms", "capri")) == "recipe" else ()),
                         float(_settings().get("supply.nlp_cal_ridge")),
                         tuple(yani_goods),
                         # 28 October 2026 (the supply audit's finding S13, ARCHITECTURE_REFACTOR.md section 5.2): activities of a calibrated part without a positive own PMP term

@@ -17074,6 +17074,64 @@
     "capri_data/sources/intermediate/baseline_pmp/recipe_2030_land_posterior_ela.parquet",
     "capri_data/sources/intermediate/baseline_pmp/recipe_2030_quad_landtypes.parquet"
    ]
+  },
+  {
+   "task": "build_land_market:year_2030_terms_recipe",
+   "builder": "build_land_market",
+   "args": [
+    "--year",
+    "2030",
+    "--terms",
+    "recipe"
+   ],
+   "inputs": [
+    "capri_data/2017/supply/base_areas.csv",
+    "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_price_ratios_2030.csv",
+    "capri_data/codes/capri/CACT_TO_NGRP.csv",
+    "capri_data/codes/capri/CFACTOR_ARAB.csv",
+    "capri_data/codes/capri/FEED_TRD.csv",
+    "capri_data/codes/capri/PACT_TO_Y.csv",
+    "capri_data/codes/capri/PERM_NGRP.csv",
+    "capri_data/codes/capri/RM.csv",
+    "capri_data/codes/capri/RMTP.csv",
+    "capri_data/codes/capri_member_state_codes.csv",
+    "capri_data/codes/eu_market_blocks.csv",
+    "capri_data/codes/model_activities.csv",
+    "capri_data/codes/model_activity_classes.csv",
+    "capri_data/codes/model_cattle_splits.csv",
+    "capri_data/codes/model_commodities.csv",
+    "capri_data/codes/model_land_types.csv",
+    "capri_data/codes/model_price_follows.csv",
+    "capri_data/codes/model_trade_regions.csv",
+    "capri_data/codes/regional_units.csv",
+    "capri_data/codes/rms_to_rm.csv",
+    "capri_data/sources/intermediate/baseline_pmp/recipe_2030_quad_landtypes.parquet"
+   ],
+   "code": [
+    "capri_mod/__init__.py",
+    "capri_mod/csvio.py",
+    "capri_mod/data/__init__.py",
+    "capri_mod/data/definitions.py",
+    "capri_mod/data/inputs.py",
+    "capri_mod/data/land_market_io.py",
+    "capri_mod/data/loaders.py",
+    "capri_mod/data/nested_tables.py",
+    "capri_mod/run_manifest.py",
+    "capri_mod/tableio.py",
+    "tools/build/build_land_market.py",
+    "tools/lib/_grep.py",
+    "tools/lib/_model_regions.py",
+    "tools/lib/_money.py",
+    "tools/lib/_sources_io.py",
+    "tools/lib/paths.py"
+   ],
+   "external": [
+    "$EXPORTS/res_2_1730greendeal_refdefaulta.zip"
+   ],
+   "outputs": [
+    "capri_data/baselines/capri_greendeal_ref/1730/supply/land_market_2030_recipe.csv",
+    "capri_data/baselines/capri_greendeal_ref/1730/supply/land_market_2030_recipe_regions.csv"
+   ]
   }
  ]
 }

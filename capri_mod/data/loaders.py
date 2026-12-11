@@ -93,6 +93,7 @@ _FILE_CATEGORY = {
     "pmp_capri_{SIMY}_animals_members.csv": "supply", "pmp_recipe_{SIMY}_animals_members.csv": "supply",
     "pmp_recipe_{BY}_animals_members.csv": "supply", "pmp_capri_{SIMY}_cattle_members.csv": "supply",
     "pmp_recipe_{SIMY}_cattle_members.csv": "supply", "pmp_recipe_{SIMY}_mix.csv": "supply",
+    "land_market_{SIMY}_recipe.csv": "supply", "land_market_{SIMY}_recipe_regions.csv": "supply",
     "pmp_own_price_elasticities.csv": "supply",
     "producer_prices.csv": "market", "world_prices.csv": "market",
     "cap_payments.csv": "policy", "crop_premium.csv": "supply",
@@ -802,6 +803,10 @@ def load_all_data(data_dir: Optional[Path] = None, validate: bool = False,
         # CAPRI's land market at its 2030 baseline calibration (tools/build/build_land_market.py --year 2030: 2030 land-type levels
         # and p_pmpQuadLandTypes of pmppar_21730); used with SupplyModule.pmp_source "capri" at the simulation year's market year
         "land_market_y": _land_market_io.read(_year_dir(data_dir, _sy, by) / "supply" / _sim_name("land_market_{SIMY}")),
+        # the same with capri-mod's own land-type terms (tools/build/build_land_market.py --year 2030 --terms recipe: the
+        # port of CAPRI's land supply estimation solved to its optimum); used with supply.land_terms "recipe"
+        "land_market_y_recipe": _land_market_io.read(_year_dir(data_dir, _sy, by) / "supply"
+                                                     / _sim_name("land_market_{SIMY}_recipe")),
         # CAPRI's land rents at its calibration points, 2030 and 2017 (tools/build/build_land_rents.py --year;
         # docs/dev/LAND_RENT_CALIBRATION_PLAN.md): {year: {region: {land type: EUR/ha}}}
         "land_rents": {y: (lambda p: {r: {t: float(v) for t, v in (("ARAC", row["rent_arac"]), ("FRUN", row["rent_frun"]),

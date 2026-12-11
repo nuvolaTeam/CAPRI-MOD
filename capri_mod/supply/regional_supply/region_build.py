@@ -123,6 +123,11 @@ class RegionBuildBlock:
     """SupplyModule's region data and models (_build_region_data, _get_or_build_model, the PMP terms, the fertiliser
     options, calibrate_to_base)."""
 
+    def _land_market_key(self) -> str:
+        """The land market of the simulation year's calibration point: CAPRI's land-type terms ("land_market_y") or,
+        with supply.land_terms "recipe", capri-mod's own estimate ("land_market_y_recipe")."""
+        return "land_market_y_recipe" if str(getattr(self, "land_terms", "capri")) == "recipe" else "land_market_y"
+
     def _pmp_terms_for(self, d, region):
         """The region's PMP terms in the model's form for pmp_source and the market year: "capri" CAPRI's exported
         terms of its baseline calibration at the simulation year (pmppar_2<BAS><SIM>; at the base year CAPRI's recipe at
@@ -402,11 +407,12 @@ class RegionBuildBlock:
             fodder_balance=(d.get("fodder_balance") or {}).get(region),
             # CAPRI's land market of its baseline calibration at the simulation year with CAPRI's PMP terms (K61), else
             # the base year's
-            land_market=((d.get("land_market_y") or {}).get(region)
+            # (supply.land_terms "recipe": capri-mod's own land-type terms of that calibration point instead of CAPRI's)
+            land_market=((d.get(self._land_market_key()) or {}).get(region)
                          if _inputs.at_sim_year(_inputs.market_year(d))
                          and str(getattr(self, "pmp_source", "capri")) in ("capri", "recipe")
                          and "land" in tuple(getattr(self, "pmp_capri_parts", ()))
-                         and (d.get("land_market_y") or {}).get(region)
+                         and (d.get(self._land_market_key()) or {}).get(region)
                          else (d.get("land_market") or {}).get(region)),
             # CAPRI's land rents at the market year's calibration point (tools/build/build_land_rents.py: 2030 reference,
             # 2017 results)

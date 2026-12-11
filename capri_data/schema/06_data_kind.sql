@@ -395,6 +395,8 @@ INSERT INTO data_kind VALUES
   ('capri_data/2017/supply/land_availability.csv', 'base', 'by file: 2017 CAPREG data'),
   ('capri_data/2017/supply/land_market_2017.csv', 'calibrated', 'by rule: CAPRI''s PMP, land-market or curvature terms'),
   ('capri_data/2017/supply/land_market_2017_regions.csv', 'calibrated', 'by rule: CAPRI''s PMP, land-market or curvature terms'),
+  ('capri_data/baselines/capri_greendeal_ref/1730/supply/land_market_2030_recipe.csv', 'calibrated', 'by rule: CAPRI''s PMP, land-market or curvature terms'),
+  ('capri_data/baselines/capri_greendeal_ref/1730/supply/land_market_2030_recipe_regions.csv', 'calibrated', 'by rule: CAPRI''s PMP, land-market or curvature terms'),
   ('capri_data/baselines/capri_greendeal_ref/1730/supply/land_market_2030.csv', 'calibrated', 'by rule: CAPRI''s PMP, land-market or curvature terms'),
   ('capri_data/baselines/capri_greendeal_ref/1730/supply/land_market_2030_regions.csv', 'calibrated', 'by rule: CAPRI''s PMP, land-market or curvature terms'),
   ('capri_data/2017/supply/land_rents_2017.csv', 'base', 'by file: 2017 CAPREG data'),

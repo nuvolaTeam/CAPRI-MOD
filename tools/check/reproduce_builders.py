@@ -137,6 +137,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_input_coefs_2030", [], [REF]),
     ("build_capri_ms_market_prices_2030", [], [REF]),
     ("build_land_supply_recipe", ["--year", "2030"], []),             # the raw set: calibration point, priors, tseries
+    ("build_land_market", ["--year", "2030", "--terms", "recipe"], [REF]),
     ("build_pmp_recipe", ["--year", "2017"], [D17, REF]),
     ("build_pmp_recipe", ["--year", "2030"], [D17, REF]),
     ("build_pmp_capri_2030", [], [REF]),

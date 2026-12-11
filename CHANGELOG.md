@@ -25,6 +25,17 @@ and `docs/KNOWN_ISSUES.md`.
 
 ---
 
+## 2026-12-11 (evening): the fertiliser estimation's solver; the land terms switch
+
+- **K278 narrowed.** CAPREG's base-year fertiliser estimation solved by Uno's filter SQP (unopy) where the model has at
+  most 13,000 variables, IPOPT for the larger and as fallback (capri_mod/fert/equations/fert_mod.py
+  solve_m_fertDist_uno, ferttrm_cor_tj.solve_loop_m_fertDist solver "uno+ipopt"); 90% of the posteriors within 1% of
+  CAPRI's against 75% with IPOPT alone. unopy joins the pipeline's dependencies.
+- **supply.land_terms** ("capri" by default, "recipe"): the land market at the simulation year with capri-mod's own
+  land-type terms (tools/build/build_land_market.py --terms recipe -> land_market_2030_recipe.csv, from the port of
+  CAPRI's land supply estimation solved to its optimum, which CAPRI's CONOPT stops short of). For the comparison run
+  the project lead asked for, after the remaining bugs.
+
 ## Validation status
 
 | Component | Reference | Result |

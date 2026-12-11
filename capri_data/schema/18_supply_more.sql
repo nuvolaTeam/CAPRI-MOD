@@ -434,6 +434,31 @@ INSERT INTO value_units VALUES
   ('sup_land_market_2030_regions', 'share_of_source', NULL, 'open', 'land_market_2030_regions.share_of_source: unit to be established'),
   ('sup_land_market_2030_regions', 'min_eigenvalue', NULL, 'open', 'land_market_2030_regions.min_eigenvalue: unit to be established');
 
+-- file: capri_data/baselines/capri_greendeal_ref/1730/supply/land_market_2030_recipe.csv
+CREATE TABLE sup_land_market_2030_recipe (
+    region VARCHAR NOT NULL,
+    row VARCHAR NOT NULL,
+    col VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, row, col)
+);
+COMMENT ON TABLE sup_land_market_2030_recipe IS 'capri-mod''s own land-type terms at 2030 (the port of CAPRI''s land supply estimation solved to its optimum) in the land market''s layout; supply.land_terms recipe. (tools/build/build_land_market.py --terms recipe)';
+INSERT INTO value_units VALUES
+  ('sup_land_market_2030_recipe', 'value', NULL, 'open', 'land_market_2030_recipe.value: unit to be established');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/supply/land_market_2030_recipe_regions.csv
+CREATE TABLE sup_land_market_2030_recipe_regions (
+    region VARCHAR NOT NULL,
+    quad_source VARCHAR NOT NULL,
+    share_of_source DOUBLE,
+    min_eigenvalue DOUBLE NOT NULL,
+    PRIMARY KEY (region, quad_source)
+);
+COMMENT ON TABLE sup_land_market_2030_recipe_regions IS 'The source per region of capri-mod''s own 2030 land-type terms; supply.land_terms recipe. (tools/build/build_land_market.py --terms recipe)';
+INSERT INTO value_units VALUES
+  ('sup_land_market_2030_recipe_regions', 'share_of_source', NULL, 'open', 'land_market_2030_recipe_regions.share_of_source: unit to be established'),
+  ('sup_land_market_2030_recipe_regions', 'min_eigenvalue', NULL, 'open', 'land_market_2030_recipe_regions.min_eigenvalue: unit to be established');
+
 -- file: capri_data/2017/supply/nutrients_regional.csv
 -- OCER, PULS: empty where CAPRI's data have no record, as this file's other columns (the units of the UK,
 -- Turkey and the Western Balkans, 4 November 2026)

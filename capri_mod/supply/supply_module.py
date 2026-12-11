@@ -100,6 +100,10 @@ class SupplyModule(RegionBuildBlock, NBalancesBlock, RegionLoopBlock, ModuleStat
     #: which of CAPRI's terms "capri" uses: the crops' matrix, the animals' herd terms, the feed-PMP slopes,
     #: the land market's land-type terms (all by default; subsets for diagnosis, run script --pmp-parts)
     pmp_capri_parts = setting("supply.pmp_capri_parts", tuple)
+    #: the land market's land-type terms at the simulation year: "capri" (CAPRI's stored p_pmpQuadLandTypes, the
+    #: default) or "recipe" (capri-mod's own estimate: the port of CAPRI's land supply estimation solved to its optimum,
+    #: which CAPRI's CONOPT stops short of; plans PMP_CHECK, 11 December 2026). With pmp_capri_parts holding "land"
+    land_terms = setting("supply.land_terms")
     #: CAPRI's land market, the grassland allowance, the JRC121368 capped regions override (settings supply.*)
     use_land_market = setting("supply.use_land_market")
     grassland_allowance = setting("supply.grassland_allowance")
