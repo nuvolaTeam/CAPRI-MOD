@@ -202,6 +202,10 @@ ecosetaside_hold_tol = 1e-6
 pmp_source = "capri"
 # with "capri": which parts take CAPRI's terms
 pmp_capri_parts = ["crops", "animals", "feed", "land"]
+# the land market's land-type terms at the simulation year: "capri" (CAPRI's stored p_pmpQuadLandTypes) or "recipe"
+# (capri-mod's own: the port of CAPRI's land supply estimation solved to its optimum, which CAPRI's CONOPT stops short
+# of; land_market_<SIMY>_recipe.csv, tools/build/build_land_market.py --terms recipe)
+land_terms = "capri"
 # PMP cross terms between activities: "capri" (CAPRI's structure, p_useCropSpecificQMatrix 0) or "none" (diagonal only)
 pmp_cross_terms = "capri"
 # CAPRI's land market (p_landIsFixedinScenario 0, Trustee_land variant): land types as variables

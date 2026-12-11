@@ -1179,7 +1179,7 @@ def widen_bounds(st, M: dict, n_widen: int) -> None:
 
 
 def solve_loop_m_fertDist(st, options: dict | None = None, max_seconds: float = 3600.0, cs_hard: bool = True,
-                          log=None) -> dict:
+                          log=None, solver: str = "uno+ipopt") -> dict:
     r"""Solve m_fertDist until it is locally optimal, as CAPRI's loop does; the levels are left in st's variables.
     Returns the last solve's report with the loop's statistics (p_fertDistSolutionStats: Try, resUsd, SV-reset,
     WidenBounds).
@@ -1225,7 +1225,11 @@ def solve_loop_m_fertDist(st, options: dict | None = None, max_seconds: float = 
           );
        );
 
-    The solver: IPOPT (no CONOPT). Its time limits per try (reslim 4 + card(ru), doubled up to 120 s) are the
+    The solver (solver "uno+ipopt", fert_mod.UNO_OPTIONS): Uno's filter SQP where the model has at most
+    fert_mod.UNO_MAX_VARIABLES variables, from the try's start; where Uno ends infeasible (or fails), IPOPT solves the
+    same try from the same start, and the member state's later tries are IPOPT's (Romania: Uno's restoration phase
+    ended infeasible in every try, and CAPRI's guard on the total time stopped the loop). A feasible Uno end point
+    counts as an optimal try. solver "ipopt": IPOPT alone. IPOPT's time limits per try (reslim 4 + card(ru), doubled up to 120 s) are the
     solver's pacing and not ported: IPOPT runs each try to its own end; CAPRI's switch to CONOPT 4 (a solver failure,
     or the ninth try of a feasible, not optimal model) has no counterpart. A try after the first starts at the
     previous try's levels, with RESOLVE_OPTIONS after a feasible try. An infeasible try leaves the levels where the
@@ -1239,13 +1243,28 @@ def solve_loop_m_fertDist(st, options: dict | None = None, max_seconds: float = 
     stats = {"Try": 0, "resUsd": 0.0, "SV-reset": 0, "WidenBounds": 0}
     p_fertDistTry = 0
     infeasible = False
+    use_uno = solver == "uno+ipopt"
     while True:
         p_fertDistTry += 1
         m, obj = FM.m_fertDist(st, cs_hard)
         t0 = time.time()
         warm = p_fertDistTry > 1 and not infeasible
         start = {name: dict(v.L) for name, v in st.v.items()}
-        out = FM.solve_m_fertDist(m, obj, {**(options or {}), **(RESOLVE_OPTIONS if warm else {})})
+        out = None
+        if use_uno and len(m.X) <= FM.UNO_MAX_VARIABLES:
+            try:
+                out = FM.solve_m_fertDist_uno(m, obj)
+            except Exception as error:          # Uno stops with an error: IPOPT takes the try
+                out = {"status": f"uno:error {error}", "max_violation": float("inf")}
+            if out["max_violation"] <= NUMINFES_TOL:
+                out["status"] = OPTIMAL_STATUS[0]
+            else:                               # IPOPT from the try's start, and for the later tries
+                use_uno = False
+                for name, levels in start.items():
+                    st.v[name].L = levels
+                out = None
+        if out is None:
+            out = FM.solve_m_fertDist(m, obj, {**(options or {}), **(RESOLVE_OPTIONS if warm else {})})
         stats["Try"] += 1
         stats["resUsd"] += time.time() - t0
         if log:
@@ -1278,3 +1297,341 @@ def solve_loop_m_fertDist(st, options: dict | None = None, max_seconds: float = 
         elif p_fertDistTry > 15:
             break          # "Feasible but not optimal. This solution is probably good enough."
     return {**out, **stats}
+
+
+def _ragg_members(RAGG, RU, MAP_RR) -> dict:
+    """{aggregate: [its regional units]}: SUM(ru $ map_rr(ragg,ru), ...)."""
+    return {g: [u for u in RU if (g, u) in MAP_RR] for g in RAGG}
+
+
+def _weighted_mean_to_RAGG(v: dict, w_ru: dict, members: dict, keys_of_ru) -> None:
+    """v(RAGG, k) $ p_weights(RAGG, k) = sum(ru $ map_rr(ragg,ru), p_weights(ru, k) * v(ru, k)) / p_weights(RAGG, k),
+    p_weights(RAGG, k) = sum(ru $ map_rr(ragg,ru), p_weights(ru, k)). An aggregate whose weight is 0 keeps its level.
+    keys_of_ru(ru) yields the (rest-of-key, weight-key) pairs of one unit."""
+    for g, units in members.items():
+        num, den = defaultdict(float), defaultdict(float)
+        for u in units:
+            for k, wk in keys_of_ru(u):
+                w = w_ru.get((u,) + wk, 0.0)
+                num[k] += w * v.get((u,) + k, 0.0)
+                den[k] += w
+        for k, d in den.items():
+            if d:
+                v[(g,) + k] = num[k] / d
+
+
+def aggregate_solution_to_RAGG(L: dict, DATA: dict, p_technFact: dict, p_nitrFact: dict, MS: str, RU, NUTS1,
+                               MAP_RR, MCACT, NGRP, CACT_TO_NGRP: dict, FNUT, FOUT, FOUT_T_N, PERM_NGRP, A,
+                               DISTPOS) -> list:
+    r"""The estimation's levels of the regional units aggregated to the member state and its NUTS 1 regions, for the
+    reports and computations after the loop. L holds the levels {variable name: {key: level}} (v_actLevl,
+    v_cropNutNeedMultFact, v_cropNutNeedAddFact, v_nutAvailFactExcr, v_nutAvailFactCres, v_netPutQuant, v_fertDist,
+    v_emiLoss); the aggregates' levels are written into it. Returns RAGG.
+
+    CAPRI's GAMS (fert/ferttrm_cor_tj.gms l. 1771-1926; %ghgAbatement% and %PEST_DISAGG% off at the base year, so
+    v_yldMit, p_ghgMiti and v_yldPestFac's terms are not there):
+
+      ragg("%MSLONG%") = yes;
+      ragg(nuts1) $ map_rr("%MSLONG%",nuts1) = yes;
+      ragg(nuts2) $ map_rr("%MSLONG%",nuts2) = yes;
+      ragg(ru) = no;
+*     --- v_cropNutNeedMultfact is weighted average of multfact for RU, with weights being the LHS of NUTNED_
+      p_weights(ru,"grof",fnut)
+      =
+          SUM( (CACT_TO_NGRP(MCACT,NGRP),A) $ [p_technFact(RU,MCACT,"LEVL",A) and DATA(RU,MCACT,"levl","Y")],
+               v_actLevl.L(RU,MCACT,A)
+                  * (DATA(RU,MCACT,FNUT,"Y")
+                     * (1-p_nitrFact(RU,MCACT,"BioFix") $ SAMEAS(FNUT,"NITF"))
+                     * (p_nitrFact(RU,"ALL","DEFR") $ SAMEAS(FNUT,"NITF") + 1 $ (NOT SAMEAS(FNUT,"NITF")))
+                     * SQRT([1.+p_technFact(RU,MCACT,"Yield",A)
+                                 + 0.2 $ SAMEAS(MCACT,"GRAI") - 0.2 $ SAMEAS(MCACT,"GRAE")] $ DATA(RU,MCACT,FNUT,"Y"))
+                      *(p_technFact(RU,MCACT,FNUT,A)+1.)));
+      p_weights(RAGG,"grof",fnut) = sum(ru $ map_rr(ragg,ru), p_weights(ru,"grof",fnut));
+      v_cropNutNeedMultFact.L(RAGG,FNUT,A) $ p_weights(RAGG,"grof",fnut)
+         = sum(ru $ map_rr(ragg,ru), p_weights(ru,"grof",fnut) * v_cropNutNeedMultFact.L(RU,FNUT,A))
+         / p_weights(RAGG,"grof",fnut);
+*     --- v_cropNutNeedAddfact is weighted average of v_cropNutNeedAddfact for RU, with weights being the levels
+*         modified with factors on LHS of NUTNED_
+      p_weights(ru,"grof",fnut)
+      =
+          SUM( (CACT_TO_NGRP(MCACT,NGRP),A) $ [p_technFact(RU,MCACT,"LEVL",A) and DATA(RU,MCACT,"levl","Y")],
+               v_actLevl.L(RU,MCACT,A)
+                     * (p_nitrFact(RU,"ALL","DEFR") $ SAMEAS(FNUT,"NITF") + 1 $ (NOT SAMEAS(FNUT,"NITF")))
+                     * SQRT([1.+p_technFact(RU,MCACT,"Yield",A)
+                                 + 0.2 $ SAMEAS(MCACT,"GRAI") - 0.2 $ SAMEAS(MCACT,"GRAE")] $ DATA(RU,MCACT,FNUT,"Y"))
+                      *(p_technFact(RU,MCACT,FNUT,A)+1.));
+      p_weights(RAGG,"grof",fnut) = sum(ru $ map_rr(ragg,ru), p_weights(ru,"grof",fnut));
+      v_cropNutNeedAddFact.L(RAGG,FNUT) $ p_weights(RAGG,"grof",fnut)
+         = sum(ru $ map_rr(ragg,ru), p_weights(ru,"grof",fnut) * v_cropNutNeedAddFact.L(RU,FNUT))
+         / p_weights(RAGG,"grof",fnut);
+*     For v_nutAvailFactExcr, the weights are the manure fertilizer flows to NUTNED_
+      p_weights(RU,"grof",fout) = sum((ngrp,fnut) $ FOUT_T_N(FOUT,FNUT),  v_fertDist.L(RU,NGRP,FNUT,"Excr"));
+      p_weights(RAGG,"grof",fout) = sum(ru $ map_rr(ragg,ru), p_weights(ru,"grof",fout));
+      v_nutAvailFactExcr.L(RAGG,FOUT) $ p_weights(RAGG,"grof",FOUT)
+         = sum(ru $ map_rr(ragg,ru), p_weights(ru,"grof",FOUT) * v_nutAvailFactExcr.L(RU,FOUT))
+         / p_weights(RAGG,"grof",FOUT);
+*     For v_nutAvailFactCres, the weights are total deliveries of CRES (rhs of nutned_)
+      p_weights(RU,"grof",fout)
+         = sum((ngrp,fnut) $ FOUT_T_N(FOUT,FNUT),
+            (v_fertDist.L(RU,NGRP,FNUT,"Cres") * (1.-v_emiLoss.l(RU,"NETF","N2O","GasTot") $ SAMEAS(FNUT,"NITF") ))
+                $ (NOT PERM_NGRP(NGRP))
+          + SUM( (CACT_TO_NGRP(MCACT,NGRP),A) $ (p_technFact(RU,MCACT,"LEVL",A) and PERM_NGRP(NGRP)),
+                       v_actLevl.L(RU,MCACT,A) * DATA(RU,MCACT,FOUT,"Y") * (p_technFact(RU,MCACT,FOUT,A)+1.)
+                     * (1.-v_emiLoss.L(RU,"NETF","N2O","GasTot") $ SAMEAS(FNUT,"NITF") )));
+      p_weights(RAGG,"grof",fout) = sum(ru $ map_rr(ragg,ru), p_weights(ru,"grof",fout));
+      v_nutAvailFactCres.L(RAGG,FOUT) $ p_weights(RAGG,"grof",FOUT)
+         = sum(ru $ map_rr(ragg,ru), p_weights(ru,"grof",FOUT) * v_nutAvailFactCres.L(RU,FOUT))
+         / p_weights(RAGG,"grof",FOUT);
+*     --- NetPutQuant is simple to aggregate - just adding up.
+      v_netPutQuant.L(RAGG,FNUT) = SUM(RU $ MAP_RR(RAGG,RU), v_netPutQuant.L(RU,FNUT));
+*     --- v_fertDist is also aggregated by simple addition
+      v_fertDist.l(RAGG,NGRP,FNUT,DISTPOS) = SUM(RU $ MAP_RR(RAGG,RU), v_fertDist.l(RU,NGRP,FNUT,DISTPOS));
+
+    The labels of DISTPOS and of v_emiLoss are upper case in the port's keys ("EXCR", "CRES", "GASTOT")."""
+    RU = list(RU)
+    ragg = [g for g in [MS] + [n for n in NUTS1 if (MS, n) in MAP_RR] if g not in RU]
+    ragg += [u for u in sorted({u for (g, u) in MAP_RR if g == MS}) if u not in RU and u not in ragg
+             and u not in NUTS1 and u != MS]
+    members = _ragg_members(ragg, RU, MAP_RR)
+    lev, D, tf = L["v_actLevl"], DATA, p_technFact
+    emi = L.get("v_emiLoss", {})
+    pairs = [(c, g) for g, crops in CACT_TO_NGRP.items() for c in crops if c in set(MCACT)]
+
+    def shift(u, c, f, t):
+        s = 1.0 + tf.get((u, c, "Yield", t), 0.0) + (0.2 if c == "GRAI" else 0.0) - (0.2 if c == "GRAE" else 0.0)
+        return s ** 0.5 if D.get((u, c, f), 0.0) else 0.0
+
+    def defr(u, f):
+        return p_nitrFact.get((u, "ALL", "DEFR"), 0.0) if f == "NITF" else 1.0
+
+    def active(u, c, t):
+        return tf.get((u, c, "LEVL", t)) and D.get((u, c, "LEVL"), 0.0)
+
+    w_mult, w_add = defaultdict(float), defaultdict(float)
+    for u in RU:
+        for f in FNUT:
+            for c, _g in pairs:
+                biofix = p_nitrFact.get((u, c, "BIOFIX"), 0.0) if f == "NITF" else 0.0
+                for t in A:
+                    if not active(u, c, t):
+                        continue
+                    common = lev.get((u, c, t), 0.0) * defr(u, f) * shift(u, c, f, t) * (tf.get((u, c, f, t), 0.0) + 1.0)
+                    w_mult[(u, f)] += common * D.get((u, c, f), 0.0) * (1.0 - biofix)
+                    w_add[(u, f)] += common
+    _weighted_mean_to_RAGG(L["v_cropNutNeedMultFact"], w_mult, members,
+                           lambda u: [((f, t), (f,)) for f in FNUT for t in A])
+    _weighted_mean_to_RAGG(L["v_cropNutNeedAddFact"], w_add, members, lambda u: [((f,), (f,)) for f in FNUT])
+
+    fd = L["v_fertDist"]
+    w_excr, w_cres = defaultdict(float), defaultdict(float)
+    for u in RU:
+        n2o = emi.get((u, "NETF", "N2O", "GASTOT"), 0.0)
+        for o, f in FOUT_T_N:
+            loss = (1.0 - n2o) if f == "NITF" else 1.0
+            for g in NGRP:
+                w_excr[(u, o)] += fd.get((u, g, f, "EXCR"), 0.0)
+                if g not in PERM_NGRP:
+                    w_cres[(u, o)] += fd.get((u, g, f, "CRES"), 0.0) * loss
+                else:
+                    w_cres[(u, o)] += sum(lev.get((u, c, t), 0.0) * D.get((u, c, o), 0.0) * (tf.get((u, c, o, t), 0.0) + 1.0)
+                                          * loss for c in CACT_TO_NGRP.get(g, ()) for t in A
+                                          if tf.get((u, c, "LEVL", t)))
+    _weighted_mean_to_RAGG(L["v_nutAvailFactExcr"], w_excr, members, lambda u: [((o,), (o,)) for o in FOUT])
+    _weighted_mean_to_RAGG(L["v_nutAvailFactCres"], w_cres, members, lambda u: [((o,), (o,)) for o in FOUT])
+
+    for g, units in members.items():
+        for f in FNUT:
+            L["v_netPutQuant"][(g, f)] = sum(L["v_netPutQuant"].get((u, f), 0.0) for u in units)
+        for n in NGRP:
+            for f in FNUT:
+                for d in DISTPOS:
+                    fd[(g, n, f, d)] = sum(fd.get((u, n, f, d), 0.0) for u in units)
+    return ragg
+
+
+def DATA_aggregate_MS_after_estimation(DATA: dict, L: dict, p_technFact: dict, p_nitrFact: dict, MS: str, RU,
+                                       MAP_RR, MCACT, FERT_DIST, FNUT, FOUT, NGRP, CACT_TO_NGRP: dict, A) -> None:
+    r"""The member state's rows per crop as the regional units' level-weighted means, its activity levels and its
+    manure shares, after the estimation (the NUTS 1 regions keep theirs: the estimator ran over them). L holds the
+    levels {variable name: {key: level}} (v_actLevl, v_manureShare); the member state's are written into it.
+
+    CAPRI's GAMS (fert/ferttrm_cor_tj.gms l. 1966-2001, %YEAR% = "Y"):
+
+       option kill=RAGG;
+       RAGG(MS)           = YES;
+       DATA(RAGG,MCACT,FERT_DIST,%YEAR%) $ DATA(RAGG,MCACT,"LEVL",%YEAR%)
+         = SUM(MAP_RR(RAGG,RU),DATA(RU,MCACT,FERT_DIST,%YEAR%) * DATA(RU,MCACT,"LEVL",%YEAR%))/DATA(RAGG,MCACT,"LEVL",%YEAR%);
+       DATA(RAGG,MCACT,FNUT,%YEAR%) $ DATA(RAGG,MCACT,"LEVL",%YEAR%)
+         = SUM(MAP_RR(RAGG,RU),DATA(RU,MCACT,FNUT,%YEAR%) * DATA(RU,MCACT,"LEVL",%YEAR%))/DATA(RAGG,MCACT,"LEVL",%YEAR%);
+       DATA(RAGG,MCACT,FOUT,%YEAR%) $ DATA(RAGG,MCACT,"LEVL",%YEAR%)
+         = SUM(MAP_RR(RAGG,RU),DATA(RU,MCACT,FOUT,%YEAR%) * DATA(RU,MCACT,"LEVL",%YEAR%))/DATA(RAGG,MCACT,"LEVL",%YEAR%);
+       v_actLevl.L(RAGG,MCACT,A) = SUM(MAP_RR(RAGG,RU),v_actLevl.L(RU,MCACT,A));
+*      --- aggregate NITM is a regional average weighted with regional retention
+       v_manureShare.scale(RAGG,NGRP,"T")
+        = SUM( (RU,MCACT,A) $ (MAP_RR(RAGG,RU) AND CACT_TO_NGRP(MCACT,NGRP)),
+            v_actLevl.L(RU,MCACT,A) * DATA(RU,MCACT,"NITF",%YEAR%) * (p_technFact(RU,MCACT,"NITF",A)+1.)
+              * (1-p_nitrFact(RU,MCACT,"BioFix")));
+       v_manureShare.FX(RAGG,NGRP,"T") $ v_manureShare.scale(RAGG,NGRP,"T")
+         = SUM( (RU,MCACT,A) $ (MAP_RR(RAGG,RU) AND CACT_TO_NGRP(MCACT,NGRP)),
+            v_actLevl.L(RU,MCACT,A) * DATA(RU,MCACT,"NITF",%YEAR%) * (p_technFact(RU,MCACT,"NITF",A)+1.)
+              * (1-p_nitrFact(RU,MCACT,"BioFix")) * v_manureShare.l(RU,NGRP,"T"))/v_manureShare.scale(RAGG,NGRP,"T");
+       v_manureShare.FX(RAGG,NGRP,A) = v_manureShare.L(RAGG,NGRP,"T");
+*      --- Aggregate NITM to "calibrate" NITMTOT_ (ferttrm_mod.gms)
+       DATA(RAGG,MCACT,"MINS",%YEAR%) $ (DATA(RAGG,MCACT,"NITF",%YEAR%)*DATA(RAGG,MCACT,"LEVL",%YEAR%))
+           = SUM( RU $ MAP_RR(RAGG,RU), DATA(RU,MCACT,"NITF",%YEAR%)*SUM( CACT_TO_NGRP(MCACT,NGRP),
+                   v_manureShare.L(RU,NGRP,"T"))*DATA(RU,MCACT,"LEVL",%YEAR%))
+               / (DATA(RAGG,MCACT,"LEVL",%YEAR%)*DATA(RAGG,MCACT,"NITF",%YEAR%));
+
+    RAGG(MS) is the run's member state (the other member states have no levels). MAP_RR holds (MS, MS): a member
+    state without regions (RU the member state alone) gets its own values back. v_manureShare.scale is CAPRI's
+    temporary weight (a GAMS attribute used as a parameter)."""
+    units = [u for u in RU if (MS, u) in MAP_RR]
+    if not units:
+        return
+    D, tf, lev, share = DATA, p_technFact, L["v_actLevl"], L["v_manureShare"]
+    groups_of = defaultdict(list)
+    for g, crops in CACT_TO_NGRP.items():
+        for c in crops:
+            groups_of[c].append(g)
+    for rows in (FERT_DIST, FNUT, FOUT):
+        for c in MCACT:
+            lv = D.get((MS, c, "LEVL"), 0.0)
+            if not lv:
+                continue
+            for w in rows:
+                D[(MS, c, w)] = sum(D.get((u, c, w), 0.0) * D.get((u, c, "LEVL"), 0.0) for u in units) / lv
+    for c in MCACT:
+        for t in A:
+            lev[(MS, c, t)] = sum(lev.get((u, c, t), 0.0) for u in units)
+    for g in NGRP:
+        num = den = 0.0
+        for u in units:
+            for c in CACT_TO_NGRP.get(g, ()):
+                bio = 1.0 - p_nitrFact.get((u, c, "BIOFIX"), 0.0)
+                for t in A:
+                    w = lev.get((u, c, t), 0.0) * D.get((u, c, "NITF"), 0.0) * (tf.get((u, c, "NITF", t), 0.0) + 1.0) * bio
+                    den += w
+                    num += w * share.get((u, g, "T"), 0.0)
+        if den:
+            share[(MS, g, "T")] = num / den
+        for t in A:
+            if (MS, g, "T") in share:
+                share[(MS, g, t)] = share[(MS, g, "T")]
+    for c in MCACT:
+        denom = D.get((MS, c, "LEVL"), 0.0) * D.get((MS, c, "NITF"), 0.0)
+        if denom:
+            D[(MS, c, "MINS")] = sum(D.get((u, c, "NITF"), 0.0) * sum(share.get((u, g, "T"), 0.0) for g in groups_of.get(c, ()))
+                                     * D.get((u, c, "LEVL"), 0.0) for u in units) / denom
+
+
+def DATA_fertiliser_balance_after_estimation(DATA: dict, L: dict, p_technFact: dict, p_nitrFact: dict,
+                                             p_emiLoss: dict, MS: str, RUNR, RU, MAP_RR, MCACT, MPACT, MAACT, FNUT,
+                                             FOUT, FOUT_T_N, CACT_TO_NGRP: dict, PACT_TO_Y: dict, A,
+                                             base_year_or_baseline: bool = True, calc_nBalance=None) -> None:
+    r"""The regions' fertiliser balance rows from the estimation's levels: the total retention (GROF of the
+    nutrients) and its correction to the managed need (CORF), the purchases of mineral fertiliser (NETF), the
+    internal use (INTF), the manure's output, use and losses (GROF, INTF, LOSF of MANN, MANP, MANK), its unit value
+    and the animals' ammonia output (GNH3). L holds the levels {variable name: {key: level}} (v_actLevl,
+    v_cropNutNeedMultFact, v_cropNutNeedAddFact, v_netPutQuant). calc_nBalance(DATA), when given, runs
+    reports/calc_nbalance.gms at its place in CAPRI's order.
+
+    CAPRI's GAMS (fert/ferttrm_cor_tj.gms l. 2063-2152, %YEAR% = "Y", %FARM_B% off):
+
+       RUNR(Rall)                       = NO;
+       RUNR("%MSLONG%")                       = YES;
+       RUNR(NUTS1) $ MAP_RR("%MSLONG%",NUTS1) = YES;
+       RUNR(RU) $ MAP_RR("%MSLONG%",RU)  = YES;
+*      --- total nutrient retention
+       DATA(RUNR,"GROF",FNUT,%YEAR%)
+          = SUM( MCACT, DATA(RUNR,MCACT,"LEVL",%YEAR%)*DATA(RUNR,MCACT,FNUT,%YEAR%)) * 0.001;
+*      --- correction factor: total uptake (= retention plus management factors) by total retention
+       DATA(RUNR,"CORF",FNUT,%YEAR%) $ DATA(RUNR,"GROF",FNUT,%YEAR%)
+         = SUM( (MCACT,A,NGRP) $ (CACT_TO_NGRP(MCACT,NGRP) and p_technFact(RUNR,MCACT,"LEVL",A)),
+              v_actLevl.L(RUNR,MCACT,A) *
+                 (DATA(RUNR,MCACT,FNUT,"Y") * (1-p_nitrFact(RUNR,MCACT,"BioFix") $ SAMEAS(FNUT,"NITF"))
+                    * v_cropNutNeedMultFact.L(RUNR,FNUT,A)
+                   + v_cropNutNeedAddFact.L(RUNR,FNUT))
+                    * (p_nitrFact(RUNR,"ALL","DEFR") $ SAMEAS(FNUT,"NITF") + 1 $ (NOT SAMEAS(FNUT,"NITF")))
+                    * SQRT( SUM(PACT_TO_Y(MCACT,O), (1.+p_technFact(RUNR,MCACT,O,A)))
+                            + 0.2 $ SAMEAS(MCACT,"GRAI") - 0.2 $ SAMEAS(MCACT,"GRAE"))
+                    * (1.+p_technFact(RUNR,MCACT,FNUT,A))
+            ) * 0.001 /DATA(RUNR,"GROF",FNUT,%YEAR%);
+*      --- calculate N-balance position from results
+$batinclude 'reports\calc_nBalance.gms' %YEAR%
+       if ( %workingForBaseYearOrBaselineNotCapregTS% ne 1,
+$batinclude 'fert\calc_managed_need.gms' %YEAR%
+       else
+            DATA(RUNR,"GROF",FNUT,%YEAR%) = DATA(RUNR,"GROF",FNUT,%YEAR%) * DATA(RUNR,"CORF",FNUT,%YEAR%);
+       );
+*      --- purchases of mineral fertiliser per region
+       DATA(RUNR,"NETF",FNUT,%YEAR%)  = -v_netPutQuant.L(RUNR,FNUT);
+       DATA("%MSLONG%","NETF",FNUT,%YEAR%) = SUM(MAP_RR("%MSLONG%",RU), DATA(RU,"NETF",FNUT,%YEAR%));
+*      --- internal use of organic fertiliser per region
+       DATA(RUNR,"INTF",FNUT,%YEAR%) = DATA(RUNR,"GROF",FNUT,%YEAR%) - DATA(RUNR,"NETF",FNUT,%YEAR%);
+*      --- gross output of organic fertiliser per region
+       DATA(RUNR,"GROF",FOUT,%YEAR%)
+         =    SUM( (MPACT,A), v_actLevl.L(RUNR,MPACT,A)*DATA(RUNR,MPACT,FOUT,%YEAR%)*(p_technFact(RUNR,MPACT,FOUT,A)+1.)) * 0.001;
+*      --- internal use of organic fertiliser per region
+       DATA(RUNR,"INTF",FOUT,%YEAR%) = SUM( FOUT_T_N(FOUT,FNUT), DATA(RUNR,"INTF",FNUT,%YEAR%));
+*      --- losses of organic fertiliser per region
+       DATA(RUNR,"LOSF",FOUT,%YEAR%) = DATA(RUNR,"GROF",FOUT,%YEAR%) - DATA(RUNR,"INTF",FOUT,%YEAR%);
+*      --- gross unit value for organic fertiliser (= value of internal used
+*          at purchasing prices of mineral in relation to total output)
+       DATA(RUNR,"UVAG",FOUT,%YEAR%)
+           = (SUM( FOUT_T_N(FOUT,FNUT), DATA(RUNR,"UVAG",FNUT,%YEAR%)*DATA(RUNR,"INTF",FNUT,%YEAR%))
+                                         / DATA(RUNR,"GROF",FOUT,%YEAR%)) $ DATA(RUNR,"GROF",FOUT,%YEAR%);
+*      --- output of ammonia per animal
+       DATA(RUNR,MAACT,"GNH3",%YEAR%) = DATA(RUNR,MAACT,"MANN",%YEAR%) * p_emiLoss(RUNR,MAACT,"NH3","GasTot");
+
+    RUNR is passed in CAPRI's order (the member state, its NUTS 1 regions, its regional units). The single-year
+    branch (calc_managed_need.gms, CAPREG's time series) is not ported: base_year_or_baseline must be True."""
+    if not base_year_or_baseline:
+        raise NotImplementedError("calc_managed_need.gms (CAPREG's time series) is not ported")
+    D, tf, lev = DATA, p_technFact, L["v_actLevl"]
+    mult, add, net = L["v_cropNutNeedMultFact"], L["v_cropNutNeedAddFact"], L["v_netPutQuant"]
+    pairs = [(c, g) for g, crops in CACT_TO_NGRP.items() for c in crops]
+    for r in RUNR:
+        for f in FNUT:
+            D[(r, "GROF", f)] = sum(D.get((r, c, "LEVL"), 0.0) * D.get((r, c, f), 0.0) for c in MCACT) * 0.001
+    for r in RUNR:
+        defr = p_nitrFact.get((r, "ALL", "DEFR"), 0.0)
+        for f in FNUT:
+            grof = D.get((r, "GROF", f), 0.0)
+            if not grof:
+                continue
+            tot = 0.0
+            for c, _g in pairs:
+                bio = (1.0 - p_nitrFact.get((r, c, "BIOFIX"), 0.0)) if f == "NITF" else 1.0
+                for t in A:
+                    if not tf.get((r, c, "LEVL", t)):
+                        continue
+                    yld = sum(1.0 + tf.get((r, c, o, t), 0.0) for o in PACT_TO_Y.get(c, ()))
+                    yld += (0.2 if c == "GRAI" else 0.0) - (0.2 if c == "GRAE" else 0.0)
+                    tot += (lev.get((r, c, t), 0.0)
+                            * (D.get((r, c, f), 0.0) * bio * mult.get((r, f, t), 0.0) + add.get((r, f), 0.0))
+                            * (defr if f == "NITF" else 1.0) * yld ** 0.5 * (1.0 + tf.get((r, c, f, t), 0.0)))
+            D[(r, "CORF", f)] = tot * 0.001 / grof
+    if calc_nBalance is not None:
+        calc_nBalance(D)
+    for r in RUNR:
+        for f in FNUT:
+            D[(r, "GROF", f)] = D.get((r, "GROF", f), 0.0) * D.get((r, "CORF", f), 0.0)
+    for r in RUNR:
+        for f in FNUT:
+            D[(r, "NETF", f)] = -net.get((r, f), 0.0)
+    units = [u for u in RU if (MS, u) in MAP_RR]
+    for f in FNUT:
+        D[(MS, "NETF", f)] = sum(D.get((u, "NETF", f), 0.0) for u in units)
+    for r in RUNR:
+        for f in FNUT:
+            D[(r, "INTF", f)] = D.get((r, "GROF", f), 0.0) - D.get((r, "NETF", f), 0.0)
+        for o in FOUT:
+            D[(r, "GROF", o)] = sum(lev.get((r, a, t), 0.0) * D.get((r, a, o), 0.0) * (tf.get((r, a, o, t), 0.0) + 1.0)
+                                    for a in MPACT for t in A) * 0.001
+            D[(r, "INTF", o)] = sum(D.get((r, "INTF", f), 0.0) for oo, f in FOUT_T_N if oo == o)
+            D[(r, "LOSF", o)] = D[(r, "GROF", o)] - D[(r, "INTF", o)]
+            g = D[(r, "GROF", o)]
+            D[(r, "UVAG", o)] = (sum(D.get((r, "UVAG", f), 0.0) * D.get((r, "INTF", f), 0.0)
+                                     for oo, f in FOUT_T_N if oo == o) / g) if g else 0.0
+        for a in MAACT:
+            D[(r, a, "GNH3")] = D.get((r, a, "MANN"), 0.0) * p_emiLoss.get((r, a, "NH3", "GASTOT"), 0.0)

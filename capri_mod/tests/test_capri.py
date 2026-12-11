@@ -5154,6 +5154,29 @@ def test_capri_2030_animal_terms_and_land_market(data):
     #                                                            NO08 + NO09 + NO0A until 27 October 2026)
 
 
+def test_own_land_terms_are_a_full_alternative_to_capris(data):
+    """supply.land_terms "recipe" (11 December 2026): capri-mod's own land-type terms at 2030
+    (tools/build/build_land_market.py --terms recipe: the port of CAPRI's land supply estimation solved to its optimum)
+    cover every region of CAPRI's land market, keep CAPRI's structure (a term only where both land types have land, so
+    the same zero pattern), are positive semidefinite up to rounding, and are selected by the setting."""
+    import numpy as np
+    from capri_mod.supply.regional_supply.region_build import RegionBuildBlock
+    capri, own = data["land_market_y"], data["land_market_y_recipe"]
+    assert own is not None and set(own) == set(capri)
+    for r in capri:
+        a, b = np.array(capri[r]["quad"]), np.array(own[r]["quad"])
+        assert ((a == 0) == (b == 0)).all(), r
+        assert np.linalg.eigvalsh(b).min() >= -1e-9 * max(1.0, abs(b).max()), r
+    within = np.mean([abs(own[r]["quad"][i][j] / capri[r]["quad"][i][j] - 1) <= 0.01 for r in capri
+                      for i in range(6) for j in range(6) if capri[r]["quad"][i][j]])
+    assert 0.5 < within < 0.7, within          # where CAPRI's CONOPT stopped short (plans PMP_CHECK, 11 December 2026)
+    blk = RegionBuildBlock.__new__(RegionBuildBlock)
+    blk.land_terms = "capri"
+    assert blk._land_market_key() == "land_market_y"
+    blk.land_terms = "recipe"
+    assert blk._land_market_key() == "land_market_y_recipe"
+
+
 def test_feed_ration_carries_capri_2030_feed_slopes():
     """K61, item 1: the ration file carries CAPRI's 2030 feed-PMP slopes beside the 2017 ones (same aggregation), and the
     ration model takes them when asked (slope_key)."""
