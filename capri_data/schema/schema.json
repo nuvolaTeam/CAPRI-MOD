@@ -6158,6 +6158,44 @@
     "tests": []
    }
   },
+  "capri_allmat": {
+   "file": "capri_data/codes/capri/allmat.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI allmat: the forms of N and CH4 of the loss factors (envind/sets_ammo.gms), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "capri_ammacids": {
    "file": "capri_data/codes/capri/AmmAcids.csv",
    "declared_in": "00_codes.sql",
@@ -6367,6 +6405,45 @@
     "checks": [
      "tools/check/make_provenance.py"
     ],
+    "tests": []
+   }
+  },
+  "capri_atmodelmantype": {
+   "file": "capri_data/codes/capri/atModelMantype.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI atModelMantype: each MITERRA animal type and its manure type (envind/Miterra/sets_miterra.gms l. 594-606)",
+   "columns": [
+    {
+     "name": "atmodel",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "mantype",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "atmodel",
+    "mantype"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
     "tests": []
    }
   },
@@ -7905,6 +7982,310 @@
     "tests": []
    }
   },
+  "capri_emiman": {
+   "file": "capri_data/codes/capri/EMIMAN.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI EMIMAN: the manure stages summed in the gaseous total: housing, grazing, storage, application (envind/ammo.gms l. 1273), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "capri_emmat": {
+   "file": "capri_data/codes/capri/emmat.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI emmat: the forms emitted from manure (envind/Miterra/sets_miterra.gms l. 433-439), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "capri_emmat_n": {
+   "file": "capri_data/codes/capri/emmat_N.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI emmat_N: the gaseous N forms NH3, NOX and N2O (envind/sets_ammo.gms), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "capri_emmatn2": {
+   "file": "capri_data/codes/capri/emmatN2.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI emmatN2: N2 (envind/Miterra/sets_miterra.gms l. 447-449), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "capri_emmatn2o": {
+   "file": "capri_data/codes/capri/emmatN2O.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI emmatN2O: N2O (envind/Miterra/sets_miterra.gms l. 456-458), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "capri_emmatnall": {
+   "file": "capri_data/codes/capri/emmatNall.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI emmatNall: the gaseous N forms with N2 (envind/Miterra/sets_miterra.gms l. 441-446), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "capri_emmatnh3nox": {
+   "file": "capri_data/codes/capri/emmatNH3NOx.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI emmatNH3NOx: NH3 and NOX (envind/Miterra/sets_miterra.gms l. 451-454), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "capri_emtype": {
+   "file": "capri_data/codes/capri/EMTYPE.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI EMTYPE: the origins of the N losses: grazing, housing, storage, application, runoff and their totals (envind/sets_ammo.gms), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "capri_end": {
    "file": "capri_data/codes/capri/END.csv",
    "declared_in": "00_codes.sql",
@@ -9043,6 +9424,44 @@
     "tests": []
    }
   },
+  "capri_ft": {
+   "file": "capri_data/codes/capri/ft.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI ft: MITERRA's mineral N fertiliser types, urea and other (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "capri_gas_emis": {
    "file": "capri_data/codes/capri/GAS_EMIS.csv",
    "declared_in": "00_codes.sql",
@@ -9456,6 +9875,44 @@
     "checks": [
      "tools/check/make_provenance.py"
     ],
+    "tests": []
+   }
+  },
+  "capri_ht": {
+   "file": "capri_data/codes/capri/ht.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI ht: MITERRA's housing types (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
     "tests": []
    }
   },
@@ -10094,6 +10551,44 @@
     ]
    }
   },
+  "capri_lfset": {
+   "file": "capri_data/codes/capri/LFset.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI LFset: MITERRA's leaching and runoff items (envind/Miterra/sets_miterra.gms l. 549-555), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "capri_losfitem": {
    "file": "capri_data/codes/capri/losfItem.csv",
    "declared_in": "00_codes.sql",
@@ -10721,6 +11216,44 @@
     "checks": [
      "tools/check/make_provenance.py"
     ],
+    "tests": []
+   }
+  },
+  "capri_mantype": {
+   "file": "capri_data/codes/capri/ManType.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI ManType: MITERRA's manure types, liquid and solid (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
     "tests": []
    }
   },
@@ -11722,6 +12255,44 @@
     "checks": [
      "tools/check/make_provenance.py"
     ],
+    "tests": []
+   }
+  },
+  "capri_nemifact": {
+   "file": "capri_data/codes/capri/NemiFact.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI NemiFact: the factors of p_Nemidat and p_nitrBalance (envind/sets_ammo.gms), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
     "tests": []
    }
   },
@@ -13817,6 +14388,44 @@
     "tests": []
    }
   },
+  "capri_reg": {
+   "file": "capri_data/codes/capri/reg.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI reg: MITERRA's regions, NUTS 2 codes and the country codes it adds (envind/Miterra/sets_miterra.gms l. 86-350), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "capri_regagg": {
    "file": "capri_data/codes/capri/REGAGG.csv",
    "declared_in": "00_codes.sql",
@@ -14919,6 +15528,45 @@
     "tests": []
    }
   },
+  "capri_rs_to_reg": {
+   "file": "capri_data/codes/capri/rs_to_reg.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI rs_to_reg: each CAPRI NUTS 2 unit and its MITERRA region(s) (envind/Miterra/sets_miterra.gms l. 387-395, envind/ammo.gms l. 1269)",
+   "columns": [
+    {
+     "name": "rs",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "reg",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "rs",
+    "reg"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "capri_rset": {
    "file": "capri_data/codes/capri/RSET.csv",
    "declared_in": "00_codes.sql",
@@ -15042,6 +15690,45 @@
     "checks": [
      "tools/check/make_provenance.py"
     ],
+    "tests": []
+   }
+  },
+  "capri_ru_ms": {
+   "file": "capri_data/codes/capri/RU_MS.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI RU_MS: each regional unit and its member state (sets.gms)",
+   "columns": [
+    {
+     "name": "ru",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "ms",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "ru",
+    "ms"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
     "tests": []
    }
   },
@@ -15210,6 +15897,44 @@
     "checks": [
      "tools/check/make_provenance.py"
     ],
+    "tests": []
+   }
+  },
+  "capri_scenappl": {
+   "file": "capri_data/codes/capri/ScenAppl.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI ScenAppl: the low emission application measures LNA_high and LNA_low (envind/Miterra/sets_miterra.gms l. 544-547), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
     "tests": []
    }
   },
@@ -15688,6 +16413,44 @@
     "tests": []
    }
   },
+  "capri_stt": {
+   "file": "capri_data/codes/capri/stt.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI stt: MITERRA's storage cover types (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "capri_subene": {
    "file": "capri_data/codes/capri/SUBENE.csv",
    "declared_in": "00_codes.sql",
@@ -15735,6 +16498,44 @@
    "declared_in": "00_codes.sql",
    "layout": [],
    "comment": "CAPRI T_TACT: the technologies of the activities with several technologies, T1 and T2 (sets.gms; supply/aggreg.gms), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "capri_ta": {
+   "file": "capri_data/codes/capri/ta.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI ta: MITERRA's manure application techniques (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
    "columns": [
     {
      "name": "code",
@@ -97287,13 +98088,13 @@
   }
  ],
  "code_data": {
-  "capri/keep": 1255,
+  "capri/keep": 1268,
   "capri-data/keep": 1,
   "capri-mod/keep": 1,
   "literature/keep": 11,
   "numerical/keep": 58,
   "physical/keep": 18,
-  "technical/keep": 37
+  "technical/keep": 38
  },
  "other_notes": {}
 }

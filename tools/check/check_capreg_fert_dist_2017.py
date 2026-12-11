@@ -5,11 +5,11 @@ p_priFertDist postMode, p_CropNutNeedMultFact and AddFact, p_priNutAvailFact pos
 
 The state: CAPREG's base-year data at "Y" (res_17<CC>'s DATA2) with the crops' retention recomputed
 (capri_mod/pipeline/capreg/base_year_fert.DATA_FNUT_retention), the animals' N losses at the base year
-(base_year_fert.p_emiLoss_GasRunTot_animals), the crop groups' levels that are no activities as CAPREG's
+(capri_mod/pipeline/capreg/base_year_ammo.py: envind/ammo.gms's two calls of the base-year task), the crop groups' levels that are no activities as CAPREG's
 averaging leaves them (base_year_fert.DATA_LEVL_calc_aver), the data aggregates' levels as envind/ammo.gms leaves them
 (base_year_fert.DATA_DACT_LEVL: grassland's 0) and the estimation's aggregation to the member state and
-NUTS 1 (ferttrm_cor_tj.aggregate_to_ms_and_nuts1); the time series file's p_technFact, p_nitrFact, p_nitrBalance,
-p_emiLoss and the "RALL" manure shares (Capreg_tseries/<CC>_17); the base year's priors from the time series task's
+NUTS 1 (ferttrm_cor_tj.aggregate_to_ms_and_nuts1); the time series file's p_technFact, p_nitrFact, p_nitrBalance
+(ammo.gms's factors equal the port's; its ATMDEP comes from another step) and the "RALL" manure shares (Capreg_tseries/<CC>_17); the base year's priors from the time series task's
 estimates (R1, capri_mod/pipeline/capreg/equations/ferttrm_bas.py), copied to "y" (R2b); the estimation's parameters
 (R2a), bounds and starts (R2b; fert/ferttrm_cor_tj.gms).
 
@@ -55,6 +55,19 @@ def _records(folder: str, name: str, upper=()) -> dict:
             for k, v in zip(t[dims].itertuples(index=False, name=None), t["value"])}
 
 
+def base_year_p_emiLoss(ts: str, ms: str, ru, rs, DATA: dict) -> dict:
+    """The base year's p_emiLoss of a member state (capri_mod/pipeline/capreg/base_year_ammo.py): envind/ammo.gms on
+    the time series file's levels at "Y" (capreg/load_restart_point.gms l. 93), then on DATA's (capreg.gms l. 2076)."""
+    from capri_mod.pipeline.capreg import base_year_ammo as BA
+    tsd = symbol(ts, "DATA")
+    tsd = tsd[(tsd.d4 == "Y") & (tsd.d3 == "LEVL") & tsd.d1.isin(rs) & tsd.value.notna()]
+    restart = {(r, c, "LEVL"): float(v) for r, c, v in zip(tsd.d1, tsd.d2, tsd.value)}
+    dact, dact_to_pact, mact = capri_set("DACT"), capri_pairs("DACT_TO_PACT"), capri_set("MACT")
+    _p, p_emiLoss, _nb = BA.base_year_ammo(ms, ru, rs, BA.levels(restart, rs, dact, dact_to_pact, mact),
+                                           BA.levels(DATA, rs, dact, dact_to_pact, mact))
+    return p_emiLoss
+
+
 def fert_state(cc: str, year_sets: ly.YearSets, start: str = "priors") -> tuple[FM.FertDistState, dict]:
     """The estimation's state for the member state cc and CAPRI's stored records at "BAS" (for the check)."""
     ms = next(m for m in year_sets.MS if m[:2] == cc[:2])
@@ -80,8 +93,7 @@ def fert_state(cc: str, year_sets: ly.YearSets, start: str = "priors") -> tuple[
     p_technFact = _records(ts, "p_technFact")
     p_nitrFact = _records(ts, "p_nitrFact", upper=(2,))
     p_nitrBalance = _records(ts, "p_nitrBalance", upper=(1,))
-    p_emiLoss = _records(ts, "p_emiLoss", upper=(2, 3))
-    p_emiLoss.update(BF.p_emiLoss_GasRunTot_animals(DATA, ru, sets["MAACT"]))     # the base year's (capreg.gms l. 2076)
+    p_emiLoss = base_year_p_emiLoss(ts, ms, ru, runr_all, DATA)     # envind/ammo.gms at capreg.gms l. 2076
     rall = {k[1]: v for k, v in _records(ts, "p_expMeanMannShare").items() if k[0] == "RALL"}
     # the crop groups' levels that are no activities, as CAPREG's averaging leaves them (capreg/calc_aver.gms l. 81-83)
     groups = [g for g in sets["NGRP"] if g not in set(sets["MPACT"])]

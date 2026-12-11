@@ -7687,6 +7687,26 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/EMIMAN.csv": {
+   "description": "CAPRI EMIMAN: the manure stages summed in the gaseous total: housing, grazing, storage, application (envind/ammo.gms l. 1273), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 4,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/EMTYPE.csv": {
+   "description": "CAPRI EMTYPE: the origins of the N losses: grazing, housing, storage, application, runoff and their totals (envind/sets_ammo.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 9,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/END.csv": {
    "description": "CAPRI END: the final products, whose seed and losses on farm the simulation report sets in proportion to production (reports/sol_simy.gms l. 1889-1898), as CAPRI's run built it, in CAPRI's set order",
    "kind": "structure",
@@ -8077,6 +8097,16 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/LFset.csv": {
+   "description": "CAPRI LFset: MITERRA's leaching and runoff items (envind/Miterra/sets_miterra.gms l. 549-555), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 5,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/LUC.csv": {
    "description": "CAPRI LUC: the land transitions between two different classes (sets.gms), as CAPRI's run built it, in CAPRI's set order",
    "kind": "structure",
@@ -8308,6 +8338,16 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/ManType.csv": {
+   "description": "CAPRI ManType: MITERRA's manure types, liquid and solid (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 2,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/ManuType.csv": {
    "description": "CAPRI ManuType: MITERRA's manure types liquid and solid (envind/sets_ammo.gms), in CAPRI's set order",
    "kind": "structure",
@@ -8382,6 +8422,16 @@
    "description": "CAPRI NUTS1A: the NUTS 1 regions, a member state or unit without one standing for it (policy.gms)",
    "kind": "structure",
    "rows": 101,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/NemiFact.csv": {
+   "description": "CAPRI NemiFact: the factors of p_Nemidat and p_nitrBalance (envind/sets_ammo.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 11,
    "columns": 2,
    "origin": {
     "nature": "capri",
@@ -8881,6 +8931,16 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/RU_MS.csv": {
+   "description": "CAPRI RU_MS: each regional unit and its member state (sets.gms)",
+   "kind": "structure",
+   "rows": 250,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/RW_TO_RM.csv": {
    "description": "CAPRI RW_TO_RM: each world region and its market regions (arm/arm_sets.gms; reports/welfare.gms l. 899-909), as CAPRI's run built it",
    "kind": "structure",
@@ -9053,6 +9113,16 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/ScenAppl.csv": {
+   "description": "CAPRI ScenAppl: the low emission application measures LNA_high and LNA_low (envind/Miterra/sets_miterra.gms l. 544-547), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 2,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/SplitActs.csv": {
    "description": "CAPRI SplitActs: the variant activities of DACT (DCOL, DCOH, BULL, BULH, HEIL, HEIH, GRAE, GRAI) (sets.gms, capmod/load_base_data_and_trends.gms), in CAPRI's set order",
    "kind": "structure",
@@ -9143,6 +9213,16 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/allmat.csv": {
+   "description": "CAPRI allmat: the forms of N and CH4 of the loss factors (envind/sets_ammo.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 7,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/ani_Liq.csv": {
    "description": "CAPRI ani_Liq: MITERRA's animal types with liquid manure (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
    "kind": "structure",
@@ -9167,6 +9247,16 @@
    "description": "CAPRI atGrazingExtra: MITERRA's animal types that graze (envind/Miterra/sets_miterra.gms l. 475-485), in CAPRI's set order",
    "kind": "structure",
    "rows": 8,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/atModelMantype.csv": {
+   "description": "CAPRI atModelMantype: each MITERRA animal type and its manure type (envind/Miterra/sets_miterra.gms l. 594-606)",
+   "kind": "structure",
+   "rows": 11,
    "columns": 2,
    "origin": {
     "nature": "capri",
@@ -9256,10 +9346,80 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/emmat.csv": {
+   "description": "CAPRI emmat: the forms emitted from manure (envind/Miterra/sets_miterra.gms l. 433-439), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 6,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/emmatN2.csv": {
+   "description": "CAPRI emmatN2: N2 (envind/Miterra/sets_miterra.gms l. 447-449), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 1,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/emmatN2O.csv": {
+   "description": "CAPRI emmatN2O: N2O (envind/Miterra/sets_miterra.gms l. 456-458), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 1,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/emmatNH3NOx.csv": {
+   "description": "CAPRI emmatNH3NOx: NH3 and NOX (envind/Miterra/sets_miterra.gms l. 451-454), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 2,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/emmatNall.csv": {
+   "description": "CAPRI emmatNall: the gaseous N forms with N2 (envind/Miterra/sets_miterra.gms l. 441-446), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 4,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/emmat_N.csv": {
+   "description": "CAPRI emmat_N: the gaseous N forms NH3, NOX and N2O (envind/sets_ammo.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 3,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/fibreRichFeed.csv": {
    "description": "CAPRI fibreRichFeed: the fibre-rich feeds (sets.gms), in CAPRI's set order",
    "kind": "structure",
    "rows": 3,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/ft.csv": {
+   "description": "CAPRI ft: MITERRA's mineral N fertiliser types, urea and other (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 2,
    "columns": 2,
    "origin": {
     "nature": "capri",
@@ -9300,6 +9460,16 @@
    "description": "CAPRI ghgsLulucfext: ghgsLulucf and GCO2, the items of the LULUCF report's GROF totals (envind/calc_lulucf_carbon.gms l. 776-777), as CAPRI's run built it, in CAPRI's set order",
    "kind": "structure",
    "rows": 12,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/ht.csv": {
+   "description": "CAPRI ht: MITERRA's housing types (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 3,
    "columns": 2,
    "origin": {
     "nature": "capri",
@@ -9529,6 +9699,26 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/reg.csv": {
+   "description": "CAPRI reg: MITERRA's regions, NUTS 2 codes and the country codes it adds (envind/Miterra/sets_miterra.gms l. 86-350), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 273,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/rs_to_reg.csv": {
+   "description": "CAPRI rs_to_reg: each CAPRI NUTS 2 unit and its MITERRA region(s) (envind/Miterra/sets_miterra.gms l. 387-395, envind/ammo.gms l. 1269)",
+   "kind": "structure",
+   "rows": 262,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/setfPact.csv": {
    "description": "CAPRI setfPact: the set-aside and fallow activities (sets.gms, capmod/load_base_data_and_trends.gms), in CAPRI's set order",
    "kind": "structure",
@@ -9541,6 +9731,26 @@
   },
   "capri_data/codes/capri/soil_item.csv": {
    "description": "CAPRI soil_item: the soil carbon items area, climSh, SOC (envind/lulucf_carbon_decl.gms), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 3,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/stt.csv": {
+   "description": "CAPRI stt: MITERRA's storage cover types (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 3,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/ta.csv": {
+   "description": "CAPRI ta: MITERRA's manure application techniques (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
    "kind": "structure",
    "rows": 3,
    "columns": 2,

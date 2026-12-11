@@ -282,7 +282,8 @@ def test_austrias_aggregates_and_balance_rows_after_the_estimation_are_capregs()
     """fert/ferttrm_cor_tj.gms l. 1771-2152 on CAPRI's stored posteriors of Austria's regions (no solve, so the check is
     of these statements alone): the member state's and NUTS 1 regions' factors and flows within 1% of CAPRI's stored
     aggregates, and the rows CAPREG stores after the estimation (GROF, CORF, NETF, INTF, LOSF, UVAG of manure, the
-    member state's MINS) within 1% of res_17. GNH3 waits for the base year's emission losses (envind/ammo.gms)."""
+    member state's MINS) and the animals' ammonia (GNH3, from the base year's emission losses of envind/ammo.gms,
+    capri_mod/pipeline/capreg/base_year_ammo.py) within 1% of res_17."""
     sys.path[:0] = [str(ROOT / "tools" / "lib"), str(ROOT / "tools" / "check")]
     import check_capreg_fert_dist_2017 as C
     from capri_mod.projection.equations import load_base_data_and_trends as ly
@@ -294,5 +295,67 @@ def test_austrias_aggregates_and_balance_rows_after_the_estimation_are_capregs()
     a = C.compare_aggregates(st, capri, year_sets)
     assert len(a) > 600 and (a.result == "within 1%").all(), a[a.result != "within 1%"].head().to_string()
     b = C.compare_balance(st, capri, year_sets)
-    b = b[~b.key.str.endswith("GNH3")]
-    assert len(b) > 300 and (b.result == "within 1%").all(), b[b.result != "within 1%"].head().to_string()
+    assert b.key.str.endswith("GNH3").sum() > 200, "no GNH3 rows compared"
+    assert len(b) > 500 and (b.result == "within 1%").all(), b[b.result != "within 1%"].head().to_string()
+
+
+def _base_year_ammo(cc: str):
+    """The port's base-year (p_Nemidat, p_emiLoss, p_nitrBalance) of a member state and res_17's DATA at "Y"."""
+    sys.path[:0] = [str(ROOT / "tools" / "lib")]
+    from raw_set import symbol
+    from capri_mod.pipeline.capreg import base_year_ammo as BA
+    ms = next(m for m in capri_set("MS") if m[:2] == cc)
+    mr = set(capri_pairs("MAP_RR"))
+    ru = sorted(r for r in capri_set("RU") if r == ms or (ms, r) in mr)
+    rs = sorted({ms} | set(ru) | {r for r in capri_set("SRNUTS1") if (ms, r) in mr})
+    try:
+        res = symbol(f"results/capreg/res_17{cc}", "DATA2")
+        tsd = symbol(f"results/capreg/Capreg_tseries/{cc}_17", "DATA")
+    except Exception as e:                      # the raw set unreachable
+        pytest.skip(f"CAPRI's files not reachable: {e}")
+    res = res[(res.d4 == "Y") & res.d1.isin(rs) & res.value.notna()]
+    DATA = {(r, c, w): float(v) for r, c, w, v in zip(res.d1, res.d2, res.d3, res.value)}
+    tsd = tsd[(tsd.d4 == "Y") & (tsd.d3 == "LEVL") & tsd.d1.isin(rs) & tsd.value.notna()]
+    restart = {(r, c, "LEVL"): float(v) for r, c, v in zip(tsd.d1, tsd.d2, tsd.value)}
+    sets = (capri_set("DACT"), capri_pairs("DACT_TO_PACT"), capri_set("MACT"))
+    out = BA.base_year_ammo(ms, ru, rs, BA.levels(restart, rs, *sets), BA.levels(DATA, rs, *sets))
+    return out, DATA, ru
+
+
+@pytest.mark.parametrize("cc", ["DK", "AT"])
+def test_the_base_year_emission_losses_are_capregs(cc):
+    """envind/ammo.gms's two calls of CAPREG's base-year task (capri_mod/pipeline/capreg/base_year_ammo.py): every
+    animal's gaseous and runoff losses per unit of N excreted equal res_17's GASANI / MANN and RUNANI / MANN (calc_
+    nbalance.gms), and the mineral N's GASMIN, RUNMIN and NH3MIN over MINFER. Denmark is one regional unit: its split
+    activities' runoff holds what the first call left (the second call alone gives 10% less)."""
+    (_p, e, _nb), DATA, ru = _base_year_ammo(cc)
+    maact = set(capri_set("MAACT"))
+    n = 0
+    for (r, a, w), mann in DATA.items():
+        if w != "MANN" or not mann or r not in ru or a not in maact:
+            continue
+        for item, typ in (("GASANI", "GASTOT"), ("RUNANI", "RUNTOT")):
+            assert e.get((r, a, "N", typ), 0.0) == pytest.approx(DATA.get((r, a, item), 0.0) / mann, rel=1e-9, abs=1e-12), (r, a, item)
+            n += 1
+    for r in ru:
+        minfer = DATA.get((r, "MINFER", "NITF"), 0.0)
+        for item, (m, t) in (("GASMIN", ("N", "GASTOT")), ("RUNMIN", ("N", "RUNTOT")), ("NH3MIN", ("NH3", "GASTOT"))):
+            assert minfer * e.get((r, "NETF", m, t), 0.0) == pytest.approx(DATA.get((r, item, "NITF"), 0.0), rel=1e-9), (r, item)
+            n += 1
+    assert n > 30
+
+
+def test_the_second_call_keeps_the_split_activities_factors_of_the_first():
+    """CAPRI does not reset p_Nemidat between the calls of envind/ammo.gms: in Denmark (one regional unit) the dairy
+    cows' runoff of the base year holds the factors the first call copied to DCOL (l. 1145). Run alone, the second
+    call gives about 10% less, as the first call's absence would (res_17: 0.0404 of the N excreted)."""
+    from capri_mod.environmental.equations import ammo as AM
+    from capri_mod.environmental.miterra_inputs import read_miterra_inputs
+    from capri_mod.pipeline.capreg import base_year_ammo as BA
+    (_p, e, _nb), DATA, ru = _base_year_ammo("DK")
+    capri = DATA[("DK000000", "DCOL", "RUNANI")] / DATA[("DK000000", "DCOL", "MANN")]
+    assert e[("DK000000", "DCOL", "N", "RUNTOT")] == pytest.approx(capri, rel=1e-9)
+    sets = (capri_set("DACT"), capri_pairs("DACT_TO_PACT"), capri_set("MACT"))
+    alone = AM.ammo_call(read_miterra_inputs(), BA.ammo_sets("DK000000", ru, ["DK000000"]),
+                         BA.levels(DATA, ["DK000000"], *sets), BA.CAPREG_SCEN_YEAR)[1]
+    assert alone[("DK000000", "DCOL", "N", "RUNTOT")] < 0.95 * capri

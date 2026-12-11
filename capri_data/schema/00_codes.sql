@@ -729,6 +729,90 @@ COMMENT ON TABLE capri_manutype_to_atmodel IS 'CAPRI manuType_to_atModel: each M
 CREATE TABLE capri_ms_to_country (ms VARCHAR NOT NULL, country VARCHAR NOT NULL, PRIMARY KEY (ms, country));
 COMMENT ON TABLE capri_ms_to_country IS 'CAPRI ms_to_country: each member state and its MITERRA country (envind/sets_ammo.gms)';
 
+-- file: capri_data/codes/capri/reg.csv
+CREATE TABLE capri_reg (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_reg IS 'CAPRI reg: MITERRA''s regions, NUTS 2 codes and the country codes it adds (envind/Miterra/sets_miterra.gms l. 86-350), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/allmat.csv
+CREATE TABLE capri_allmat (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_allmat IS 'CAPRI allmat: the forms of N and CH4 of the loss factors (envind/sets_ammo.gms), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/emmat.csv
+CREATE TABLE capri_emmat (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_emmat IS 'CAPRI emmat: the forms emitted from manure (envind/Miterra/sets_miterra.gms l. 433-439), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/emmat_N.csv
+CREATE TABLE capri_emmat_n (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_emmat_n IS 'CAPRI emmat_N: the gaseous N forms NH3, NOX and N2O (envind/sets_ammo.gms), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/emmatNall.csv
+CREATE TABLE capri_emmatnall (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_emmatnall IS 'CAPRI emmatNall: the gaseous N forms with N2 (envind/Miterra/sets_miterra.gms l. 441-446), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/emmatNH3NOx.csv
+CREATE TABLE capri_emmatnh3nox (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_emmatnh3nox IS 'CAPRI emmatNH3NOx: NH3 and NOX (envind/Miterra/sets_miterra.gms l. 451-454), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/emmatN2O.csv
+CREATE TABLE capri_emmatn2o (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_emmatn2o IS 'CAPRI emmatN2O: N2O (envind/Miterra/sets_miterra.gms l. 456-458), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/emmatN2.csv
+CREATE TABLE capri_emmatn2 (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_emmatn2 IS 'CAPRI emmatN2: N2 (envind/Miterra/sets_miterra.gms l. 447-449), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/EMTYPE.csv
+CREATE TABLE capri_emtype (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_emtype IS 'CAPRI EMTYPE: the origins of the N losses: grazing, housing, storage, application, runoff and their totals (envind/sets_ammo.gms), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/EMIMAN.csv
+CREATE TABLE capri_emiman (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_emiman IS 'CAPRI EMIMAN: the manure stages summed in the gaseous total: housing, grazing, storage, application (envind/ammo.gms l. 1273), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/NemiFact.csv
+CREATE TABLE capri_nemifact (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_nemifact IS 'CAPRI NemiFact: the factors of p_Nemidat and p_nitrBalance (envind/sets_ammo.gms), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/LFset.csv
+CREATE TABLE capri_lfset (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_lfset IS 'CAPRI LFset: MITERRA''s leaching and runoff items (envind/Miterra/sets_miterra.gms l. 549-555), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/ft.csv
+CREATE TABLE capri_ft (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_ft IS 'CAPRI ft: MITERRA''s mineral N fertiliser types, urea and other (envind/Miterra/sets_miterra.gms), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/ScenAppl.csv
+CREATE TABLE capri_scenappl (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_scenappl IS 'CAPRI ScenAppl: the low emission application measures LNA_high and LNA_low (envind/Miterra/sets_miterra.gms l. 544-547), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/ht.csv
+CREATE TABLE capri_ht (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_ht IS 'CAPRI ht: MITERRA''s housing types (envind/Miterra/sets_miterra.gms), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/stt.csv
+CREATE TABLE capri_stt (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_stt IS 'CAPRI stt: MITERRA''s storage cover types (envind/Miterra/sets_miterra.gms), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/ta.csv
+CREATE TABLE capri_ta (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_ta IS 'CAPRI ta: MITERRA''s manure application techniques (envind/Miterra/sets_miterra.gms), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/ManType.csv
+CREATE TABLE capri_mantype (code VARCHAR PRIMARY KEY, text VARCHAR);
+COMMENT ON TABLE capri_mantype IS 'CAPRI ManType: MITERRA''s manure types, liquid and solid (envind/Miterra/sets_miterra.gms), in CAPRI''s set order';
+
+-- file: capri_data/codes/capri/rs_to_reg.csv
+CREATE TABLE capri_rs_to_reg (rs VARCHAR NOT NULL, reg VARCHAR NOT NULL, PRIMARY KEY (rs, reg));
+COMMENT ON TABLE capri_rs_to_reg IS 'CAPRI rs_to_reg: each CAPRI NUTS 2 unit and its MITERRA region(s) (envind/Miterra/sets_miterra.gms l. 387-395, envind/ammo.gms l. 1269)';
+
+-- file: capri_data/codes/capri/RU_MS.csv
+CREATE TABLE capri_ru_ms (ru VARCHAR NOT NULL, ms VARCHAR NOT NULL, PRIMARY KEY (ru, ms));
+COMMENT ON TABLE capri_ru_ms IS 'CAPRI RU_MS: each regional unit and its member state (sets.gms)';
+
+-- file: capri_data/codes/capri/atModelMantype.csv
+CREATE TABLE capri_atmodelmantype (atmodel VARCHAR NOT NULL, mantype VARCHAR NOT NULL, PRIMARY KEY (atmodel, mantype));
+COMMENT ON TABLE capri_atmodelmantype IS 'CAPRI atModelMantype: each MITERRA animal type and its manure type (envind/Miterra/sets_miterra.gms l. 594-606)';
+
 -- file: capri_data/codes/capri/STOCK_TO_FUEL.csv
 CREATE TABLE capri_stock_to_fuel (xx VARCHAR NOT NULL, seco_biof VARCHAR NOT NULL, PRIMARY KEY (xx, seco_biof));
 COMMENT ON TABLE capri_stock_to_fuel IS 'CAPRI STOCK_TO_FUEL: each biofuel feedstock and its biofuel (sets.gms, capmod/load_base_data_and_trends.gms l. 711-795, biofuel/resids.gms)';

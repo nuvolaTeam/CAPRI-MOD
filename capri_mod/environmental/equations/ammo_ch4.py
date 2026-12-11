@@ -9,7 +9,8 @@ management shares, gases' ammonia techniques' factor).
 The inputs are MITERRA's (capri_data/2017/abatement/ammonia: RCEmissions, bNumAniRAINS, ControlStrategies,
 reducEmHouse, reducEmStorage; tools/build/build_ammonia_tech_inputs.py) and CAPRI's sets (capri_data/codes/capri:
 pact_to_atModel, manuType_to_atModel, ms_to_country, ani_Liq, atGrazingExtra, POULTRY, MDACT, DACT_TO_PACT). Labels
-are compared without case, as GAMS compares them (the inputs write NOx, LowEm; CAPRI's code NOX, lowEm). The keys of
+are compared without case, as GAMS compares them (the inputs write NOx, LowEm; CAPRI's code NOX, lowEm), in the
+inputs' keys too (capri_mod/environmental/miterra_inputs.py upper-cases them). The keys of
 p_Nemidat returned: (MS, AACT, GAS, ITEM, SYSTEM) upper-case, as methane_per_head.normalise_nemidat writes them.
 Not ported (not used by the methane): the N, NH3, NOx, N2O and N2 losses, the biofiltration, the runoff.
 """
@@ -33,9 +34,10 @@ def FracToepHouse(ControlStrategies, ScenYear):
 
     ControlStrategies: {(country, atModel, strategy, year): %}. Departures from CAPRI: none."""
     out = {}
+    cs = {(c, a, _u(s), y): v for (c, a, s, y), v in ControlStrategies.items()}
     pairs = {(c, a) for (c, a, _s, _y) in ControlStrategies}
     for c, a in pairs:
-        sa = float(ControlStrategies.get((c, a, "SA", str(ScenYear)), 0.0) or 0.0)
+        sa = float(cs.get((c, a, "SA", str(ScenYear)), 0.0) or 0.0)
         out[(c, a, "NORMAL")] = 100 - sa
         out[(c, a, "LOWEM")] = sa
     return out
@@ -58,10 +60,11 @@ def FracToepStorage(ControlStrategies, ScenYear):
 
     Departures from CAPRI: none."""
     out = {}
+    cs = {(c, a, _u(s), y): v for (c, a, s, y), v in ControlStrategies.items()}
     pairs = {(c, a) for (c, a, _s, _y) in ControlStrategies}
     for c, a in pairs:
-        hi = float(ControlStrategies.get((c, a, "CS_high", str(ScenYear)), 0.0) or 0.0)
-        lo = float(ControlStrategies.get((c, a, "CS_low", str(ScenYear)), 0.0) or 0.0)
+        hi = float(cs.get((c, a, "CS_HIGH", str(ScenYear)), 0.0) or 0.0)
+        lo = float(cs.get((c, a, "CS_LOW", str(ScenYear)), 0.0) or 0.0)
         out[(c, a, "HIGHEM")] = hi
         out[(c, a, "LOWEM")] = lo
         out[(c, a, "NORMAL")] = 100 - hi - lo
@@ -92,6 +95,7 @@ def p_Nemidat_GRAZ(MS, AACT, ms_to_country, pact_to_atModel, atGrazingExtra, ani
     RCEmissions: {(country, atModel, item): value} (HD days, Et percent). Returns {(MS, AACT, "N", "TYPESHARE",
     "GRAZ"): share} where not 0. Departures from CAPRI: none."""
     liq, graz, poul = {_u(x) for x in ani_Liq}, {_u(x) for x in atGrazingExtra}, set(POULTRY)
+    rc = {(c, _u(t), _u(i)): v for (c, t, i), v in RCEmissions.items()}
     countries = {}
     for m, c in ms_to_country:
         countries.setdefault(m, []).append(c)
@@ -103,8 +107,8 @@ def p_Nemidat_GRAZ(MS, AACT, ms_to_country, pact_to_atModel, atGrazingExtra, ani
         for act in AACT:
             if act in poul:
                 continue
-            v = sum((1 - float(RCEmissions.get((c, t, "HD"), 0.0) or 0.0) / 365.)
-                    * (1 - float(RCEmissions.get((c, t, "Et"), 0.0) or 0.0) / 100.)
+            v = sum((1 - float(rc.get((c, _u(t), "HD"), 0.0) or 0.0) / 365.)
+                    * (1 - float(rc.get((c, _u(t), "ET"), 0.0) or 0.0) / 100.)
                     for c in countries.get(ms, ()) for t in types.get(act, ())
                     if _u(t) in graz and _u(t) not in liq)
             if v:
@@ -162,6 +166,7 @@ def p_Nemidat_Liquid_Solid(MS, AACT, MDACT, ms_to_country, atModel_to_PACT, bNum
     for t, p in atModel_to_PACT:
         of.setdefault(_u(t), set()).add(p)
     y = str(ScenYear)
+    heads = {(c, _u(t), yy): v for (c, t, yy), v in bNumAniRAINS.items()}
     out = {}
     for ms in MS:
         cs = countries.get(ms, ())
@@ -169,8 +174,8 @@ def p_Nemidat_Liquid_Solid(MS, AACT, MDACT, ms_to_country, atModel_to_PACT, bNum
         for L, S in (("DAICOW_L", "DAICOW_S"), ("OCOW_L", "OCOW_S"), ("PIGS_L", "PIGS_S")):
             v = 0.0
             for c in cs:
-                nl = float(bNumAniRAINS.get((c, L, y), 0.0) or 0.0)
-                ns = float(bNumAniRAINS.get((c, S, y), 0.0) or 0.0)
+                nl = float(heads.get((c, L, y), 0.0) or 0.0)
+                ns = float(heads.get((c, S, y), 0.0) or 0.0)
                 if nl + ns:
                     v += nl / (nl + ns)
             for act in of.get(L, ()):

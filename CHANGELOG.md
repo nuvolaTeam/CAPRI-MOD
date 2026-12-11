@@ -25,6 +25,28 @@ and `docs/KNOWN_ISSUES.md`.
 
 ---
 
+## 2026-12-11 (night): the base year's N losses (envind/ammo.gms, R4 of the base-year port)
+
+- **envind/ammo.gms's N part ported** (capri_mod/environmental/equations/ammo.py): MITERRA's loss factors of CAPRI's
+  activities (p_Nemidat: grazing, housing, storage, application, runoff, leaching, biofiltration, the mineral N), the
+  losses relative to the N excreted or applied (p_emiLoss), the fate of the soil surplus (p_nitrBalance), the
+  aggregates and the deletions, with CAPRI's GAMS above each function. The blocks follow GAMS's assignment rules
+  (a $ on the left writes only where it holds), because CAPRI does not reset p_Nemidat and p_emiLoss between the calls
+  of the file. MITERRA's tables are read by capri_mod/environmental/miterra_inputs.py; 21 more of CAPRI's sets
+  (reg, rs_to_reg, RU_MS, the matter and loss sets) in capri_data/codes/capri. ammo_ch4.py's lookups are now
+  case-insensitive, as GAMS compares labels (results unchanged).
+- **CAPREG's base-year task runs the file twice** (capri_mod/pipeline/capreg/base_year_ammo.py): on the time series
+  task's levels (capreg/load_restart_point.gms l. 93), then on the base year's (capreg.gms l. 2076), the second
+  starting from the first's factors. In a member state that is one regional unit, the split activities keep the
+  first call's runoff factors (Denmark's dairy cows: 0.0404 of the N excreted; 0.0363 with the second call alone).
+- **Checked on all 35 member states:** p_Nemidat equal to the time series file's in its 26,011 records outside the
+  manure systems' shares (that task takes them from the GHG inventories); every animal's GASANI / MANN and RUNANI /
+  MANN in res_17 (8,920) to 4e-16; GASMIN, RUNMIN and NH3MIN over MINFER (945) within 1%; the soil surplus' factors
+  equal to the time series file's. With these losses CAPREG's rows after the fertiliser estimation are all within 1%
+  of res_17 (35,586 rows), GNH3 included (5,628, was 1,467): the stand-in read from res_17
+  (base_year_fert.p_emiLoss_GasRunTot_animals) is removed. Tests: test_the_base_year_emission_losses_are_capregs (DK,
+  AT), test_the_second_call_keeps_the_split_activities_factors_of_the_first.
+
 ## 2026-12-11 (evening): the fertiliser estimation's solver; the land terms switch
 
 - **K278 narrowed.** CAPREG's base-year fertiliser estimation solved by Uno's filter SQP (unopy) where the model has at
