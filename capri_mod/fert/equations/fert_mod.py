@@ -1130,3 +1130,51 @@ def solve_m_fertDist(m: FertDistModel, obj, options: dict | None = None) -> dict
     return {"status": solver.stats()["return_status"], "objective": -float(res["f"]), "max_violation": viol, "M": M,
             "constant_rows": [r for r in m.const_rows if abs(r[2]) > 1e-6 and not (
                 (r[1] == "L" and r[2] <= 0) or (r[1] == "G" and r[2] >= 0))]}
+
+
+def _bound_marginals(m: FertDistModel, xs, lam_x) -> dict:
+    """GAMS's .M of the variables at a bound from IPOPT's bound multipliers of a minimisation: .M = -lam_x, positive
+    at a lower bound and negative at an upper one (CAPRI's reading, ferttrm_cor_tj.gms l. 1618-1620); only a variable
+    at its bound (within 1e-7 relative) carries one, as CONOPT reports 0 off the bounds."""
+    M = {}
+    for (name, key), val, lam, lo, up in zip(m.names, xs, lam_x, m.lbx, m.ubx):
+        at_up = up < INF and abs(val - up) <= 1e-7 * (1.0 + abs(up))
+        at_lo = lo > -INF and abs(val - lo) <= 1e-7 * (1.0 + abs(lo))
+        if (at_up and lam > 0) or (at_lo and lam < 0):
+            M[(name, key)] = -float(lam)
+    return M
+
+
+def solve_m_fertDist_phase1(m: FertDistModel, options: dict | None = None) -> dict:
+    """CONOPT's phase 1 of an infeasible m_fertDist, written out: from m.x0, minimise the rows' total violation within
+    the variables' bounds (each row g(x) gets an excess p >= 0 and a shortfall n >= 0, lbg <= g(x) - p + n <= ubg,
+    minimising the sum of p + n). CAPRI's solve loop widens the bounds of the variables whose marginals are non-zero
+    after an infeasible try (ferttrm_cor_tj.gms l. 1592-1634); CONOPT reports, for an infeasible model, the marginals of
+    this problem at its end point (the point of least infeasibility it reached from the start). IPOPT's own end point
+    of an infeasible solve is its restoration phase's, whose marginals change with the last digits of the inputs
+    (Romania, plans/BASE_YEAR_CALIBRATIONS_PORT_2026-12-09.md). Returns the least total violation, the largest row
+    violation, the marginals of the variables at a bound {(name, key): .M} and the point {(name, key): level}; the
+    state's levels are not changed."""
+    import numpy as np
+    ca = m.ca
+    x = ca.vertcat(*m.X)
+    g = ca.vertcat(*m.G) if m.G else ca.SX(0, 1)
+    n_rows = g.numel()
+    excess, shortfall = ca.SX.sym("excess", n_rows), ca.SX.sym("shortfall", n_rows)
+    z = ca.vertcat(x, excess, shortfall)
+    g0 = np.array(ca.Function("g0", [x], [g])(m.x0)).ravel() if n_rows else np.zeros(0)
+    lbg, ubg = np.array(m.lbg), np.array(m.ubg)
+    z0 = list(m.x0) + list(np.maximum(g0 - ubg, 0.0)) + list(np.maximum(lbg - g0, 0.0))
+    solver = ca.nlpsol("m_fertDist_phase1", "ipopt", {"x": z, "f": ca.sum1(excess) + ca.sum1(shortfall),
+                                                      "g": g - excess + shortfall},
+                       {**IPOPT_OPTIONS, **(options or {})})
+    n_x = len(m.X)
+    res = solver(x0=z0, lbx=list(m.lbx) + [0.0] * (2 * n_rows), ubx=list(m.ubx) + [INF] * (2 * n_rows),
+                 lbg=m.lbg, ubg=m.ubg)
+    zs = res["x"].full().ravel()
+    xs = [float(v) for v in zs[:n_x]]
+    gv = np.array(ca.Function("g", [x], [g])(xs)).ravel() if n_rows else np.zeros(0)
+    viol = float(max(np.max(np.maximum(lbg - gv, gv - ubg), initial=0.0), 0.0))
+    return {"status": solver.stats()["return_status"], "infeasibility": float(res["f"]), "max_violation": viol,
+            "M": _bound_marginals(m, xs, res["lam_x"].full().ravel()[:n_x]),
+            "point": {nk: v for nk, v in zip(m.names, xs)}}

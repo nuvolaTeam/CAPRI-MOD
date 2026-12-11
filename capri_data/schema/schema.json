@@ -4526,7 +4526,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_bilateral_market",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -6158,6 +6158,44 @@
     "tests": []
    }
   },
+  "capri_allmat": {
+   "file": "capri_data/codes/capri/allmat.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI allmat: the forms of N and CH4 of the loss factors (envind/sets_ammo.gms), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "capri_ammacids": {
    "file": "capri_data/codes/capri/AmmAcids.csv",
    "declared_in": "00_codes.sql",
@@ -6367,6 +6405,45 @@
     "checks": [
      "tools/check/make_provenance.py"
     ],
+    "tests": []
+   }
+  },
+  "capri_atmodelmantype": {
+   "file": "capri_data/codes/capri/atModelMantype.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI atModelMantype: each MITERRA animal type and its manure type (envind/Miterra/sets_miterra.gms l. 594-606)",
+   "columns": [
+    {
+     "name": "atmodel",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "mantype",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "atmodel",
+    "mantype"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
     "tests": []
    }
   },
@@ -7907,6 +7984,310 @@
     "tests": []
    }
   },
+  "capri_emiman": {
+   "file": "capri_data/codes/capri/EMIMAN.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI EMIMAN: the manure stages summed in the gaseous total: housing, grazing, storage, application (envind/ammo.gms l. 1273), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "capri_emmat": {
+   "file": "capri_data/codes/capri/emmat.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI emmat: the forms emitted from manure (envind/Miterra/sets_miterra.gms l. 433-439), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "capri_emmat_n": {
+   "file": "capri_data/codes/capri/emmat_N.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI emmat_N: the gaseous N forms NH3, NOX and N2O (envind/sets_ammo.gms), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "capri_emmatn2": {
+   "file": "capri_data/codes/capri/emmatN2.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI emmatN2: N2 (envind/Miterra/sets_miterra.gms l. 447-449), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "capri_emmatn2o": {
+   "file": "capri_data/codes/capri/emmatN2O.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI emmatN2O: N2O (envind/Miterra/sets_miterra.gms l. 456-458), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "capri_emmatnall": {
+   "file": "capri_data/codes/capri/emmatNall.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI emmatNall: the gaseous N forms with N2 (envind/Miterra/sets_miterra.gms l. 441-446), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "capri_emmatnh3nox": {
+   "file": "capri_data/codes/capri/emmatNH3NOx.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI emmatNH3NOx: NH3 and NOX (envind/Miterra/sets_miterra.gms l. 451-454), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "capri_emtype": {
+   "file": "capri_data/codes/capri/EMTYPE.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI EMTYPE: the origins of the N losses: grazing, housing, storage, application, runoff and their totals (envind/sets_ammo.gms), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "capri_end": {
    "file": "capri_data/codes/capri/END.csv",
    "declared_in": "00_codes.sql",
@@ -9046,6 +9427,44 @@
     "tests": []
    }
   },
+  "capri_ft": {
+   "file": "capri_data/codes/capri/ft.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI ft: MITERRA's mineral N fertiliser types, urea and other (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "capri_gas_emis": {
    "file": "capri_data/codes/capri/GAS_EMIS.csv",
    "declared_in": "00_codes.sql",
@@ -9459,6 +9878,44 @@
     "checks": [
      "tools/check/make_provenance.py"
     ],
+    "tests": []
+   }
+  },
+  "capri_ht": {
+   "file": "capri_data/codes/capri/ht.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI ht: MITERRA's housing types (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
     "tests": []
    }
   },
@@ -10097,6 +10554,44 @@
     ]
    }
   },
+  "capri_lfset": {
+   "file": "capri_data/codes/capri/LFset.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI LFset: MITERRA's leaching and runoff items (envind/Miterra/sets_miterra.gms l. 549-555), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "capri_losfitem": {
    "file": "capri_data/codes/capri/losfItem.csv",
    "declared_in": "00_codes.sql",
@@ -10724,6 +11219,44 @@
     "checks": [
      "tools/check/make_provenance.py"
     ],
+    "tests": []
+   }
+  },
+  "capri_mantype": {
+   "file": "capri_data/codes/capri/ManType.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI ManType: MITERRA's manure types, liquid and solid (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
     "tests": []
    }
   },
@@ -11725,6 +12258,44 @@
     "checks": [
      "tools/check/make_provenance.py"
     ],
+    "tests": []
+   }
+  },
+  "capri_nemifact": {
+   "file": "capri_data/codes/capri/NemiFact.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI NemiFact: the factors of p_Nemidat and p_nitrBalance (envind/sets_ammo.gms), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
     "tests": []
    }
   },
@@ -13822,6 +14393,44 @@
     "tests": []
    }
   },
+  "capri_reg": {
+   "file": "capri_data/codes/capri/reg.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI reg: MITERRA's regions, NUTS 2 codes and the country codes it adds (envind/Miterra/sets_miterra.gms l. 86-350), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "capri_regagg": {
    "file": "capri_data/codes/capri/REGAGG.csv",
    "declared_in": "00_codes.sql",
@@ -14926,6 +15535,45 @@
     "tests": []
    }
   },
+  "capri_rs_to_reg": {
+   "file": "capri_data/codes/capri/rs_to_reg.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI rs_to_reg: each CAPRI NUTS 2 unit and its MITERRA region(s) (envind/Miterra/sets_miterra.gms l. 387-395, envind/ammo.gms l. 1269)",
+   "columns": [
+    {
+     "name": "rs",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "reg",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "rs",
+    "reg"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "capri_rset": {
    "file": "capri_data/codes/capri/RSET.csv",
    "declared_in": "00_codes.sql",
@@ -15049,6 +15697,45 @@
     "checks": [
      "tools/check/make_provenance.py"
     ],
+    "tests": []
+   }
+  },
+  "capri_ru_ms": {
+   "file": "capri_data/codes/capri/RU_MS.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI RU_MS: each regional unit and its member state (sets.gms)",
+   "columns": [
+    {
+     "name": "ru",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "ms",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "ru",
+    "ms"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
     "tests": []
    }
   },
@@ -15217,6 +15904,44 @@
     "checks": [
      "tools/check/make_provenance.py"
     ],
+    "tests": []
+   }
+  },
+  "capri_scenappl": {
+   "file": "capri_data/codes/capri/ScenAppl.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI ScenAppl: the low emission application measures LNA_high and LNA_low (envind/Miterra/sets_miterra.gms l. 544-547), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
     "tests": []
    }
   },
@@ -15695,6 +16420,44 @@
     "tests": []
    }
   },
+  "capri_stt": {
+   "file": "capri_data/codes/capri/stt.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI stt: MITERRA's storage cover types (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "capri_subene": {
    "file": "capri_data/codes/capri/SUBENE.csv",
    "declared_in": "00_codes.sql",
@@ -15742,6 +16505,44 @@
    "declared_in": "00_codes.sql",
    "layout": [],
    "comment": "CAPRI T_TACT: the technologies of the activities with several technologies, T1 and T2 (sets.gms; supply/aggreg.gms), in CAPRI's set order",
+   "columns": [
+    {
+     "name": "code",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "text",
+     "type": "VARCHAR",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "code"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_code_lists",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "capri_ta": {
+   "file": "capri_data/codes/capri/ta.csv",
+   "declared_in": "00_codes.sql",
+   "layout": [],
+   "comment": "CAPRI ta: MITERRA's manure application techniques (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
    "columns": [
     {
      "name": "code",
@@ -45714,7 +46515,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_bilateral_market",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -45836,7 +46637,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_bilateral_market",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -45906,7 +46707,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_bilateral_market",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -45976,7 +46777,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_bilateral_market",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -46104,7 +46905,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_bilateral_market",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -46224,7 +47025,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_bilateral_market",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -46333,7 +47134,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_bilateral_market",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -46440,7 +47241,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_bilateral_market",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -47576,6 +48377,70 @@
     "tests": []
    }
   },
+  "mkt_border_levy_pairs_2030": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/market/border_levy_pairs_2030.csv",
+   "declared_in": "23_market_more.sql",
+   "layout": [],
+   "comment": "The pairs of policy blocks whose own specific tariff (CAPRI's v_tarSpec, fixed outside the quotas) cuts the flexible levy at another value than the measure's bound rate DATA TARS: the EU's preferences of 0 (sugar from AFR_LDC, ASOCE_LDC, BGD, ETH, NGA), from data_market_1730defaulta (tools/build/build_bilateral_market.py build_border_levy_pairs; KNOWN_ISSUES K282).",
+   "columns": [
+    {
+     "name": "importer",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "exporter",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "commodity",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "tars",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "exporter_regions",
+     "type": "VARCHAR",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "importer",
+    "exporter",
+    "commodity"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "tars",
+     "unit": "U_EuPerTon",
+     "status": "builder",
+     "basis": "CAPRI v_tarSpec of the pair (its bounds equal)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_bilateral_market",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/market/bilateral_solve.py"
+    ],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "mkt_border_measures_2030": {
    "file": "capri_data/baselines/capri_greendeal_ref/1730/market/border_measures_2030.csv",
    "declared_in": "23_market_more.sql",
@@ -47645,7 +48510,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_bilateral_market",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -47720,7 +48585,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_bilateral_market",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -49491,7 +50356,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_feed_byproducts:year_2017",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/arm/market1.gms; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/arm/market1.gms; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -49570,7 +50435,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_feed_byproducts:",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -50009,6 +50874,63 @@
     ]
    }
   },
+  "mkt_gl_demand_b_2030_recipe": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_b_2030_recipe.csv",
+   "declared_in": "23_market_more.sql",
+   "layout": [],
+   "comment": "capri-mod's own calibration of CAPRI's food demand system (Generalised Leontief) per behavioural region at the 2030 calibration point (block M1, tools/build/build_trim_demand.py; market.gl_terms = 'recipe'): the b terms p_pbGL (upper triangle, CAPRI's order of XX1)",
+   "columns": [
+    {
+     "name": "rms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "i",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "j",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "b",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "rms",
+    "i",
+    "j"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "b",
+     "unit": null,
+     "status": "open",
+     "basis": "gl_demand_b_2030_recipe.b: unit to be established"
+    }
+   ],
+   "provenance": {
+    "nature": "no-builder",
+    "origins": "",
+    "builder": null,
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "mkt_gl_demand_goods_2017": {
    "file": "capri_data/2017/market/gl_demand_goods_2017.csv",
    "declared_in": "23_market_more.sql",
@@ -50221,6 +51143,108 @@
     ]
    }
   },
+  "mkt_gl_demand_goods_2030_recipe": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_goods_2030_recipe.csv",
+   "declared_in": "23_market_more.sql",
+   "layout": [],
+   "comment": "capri-mod's own calibration of CAPRI's food demand system (Generalised Leontief) per behavioural region at the 2030 calibration point (block M1; market.gl_terms = 'recipe'): the commitments p_pdGL of capri-mod's calibration, with CAPRI's calibration point (CPRI, HCON, the uses, ARM1P of data_market_1730defaulta at CAL)",
+   "columns": [
+    {
+     "name": "rms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "model_region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "good",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "model_commodity",
+     "type": "VARCHAR",
+     "not_null": false
+    },
+    {
+     "name": "d",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "cpri",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "hcon",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "use",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "arm1p",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "arm1p",
+     "unit": null,
+     "status": "open",
+     "basis": "gl_demand_goods_2030_recipe.arm1p: unit to be established"
+    },
+    {
+     "item": "cpri",
+     "unit": null,
+     "status": "open",
+     "basis": "gl_demand_goods_2030_recipe.cpri: unit to be established"
+    },
+    {
+     "item": "d",
+     "unit": null,
+     "status": "open",
+     "basis": "gl_demand_goods_2030_recipe.d: unit to be established"
+    },
+    {
+     "item": "hcon",
+     "unit": null,
+     "status": "open",
+     "basis": "gl_demand_goods_2030_recipe.hcon: unit to be established"
+    },
+    {
+     "item": "use",
+     "unit": null,
+     "status": "open",
+     "basis": "gl_demand_goods_2030_recipe.use: unit to be established"
+    }
+   ],
+   "provenance": {
+    "nature": "no-builder",
+    "origins": "",
+    "builder": null,
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "mkt_gl_demand_regions_2017": {
    "file": "capri_data/2017/market/gl_demand_regions_2017.csv",
    "declared_in": "23_market_more.sql",
@@ -50371,6 +51395,79 @@
     ]
    }
   },
+  "mkt_gl_demand_regions_2030_recipe": {
+   "file": "capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_regions_2030_recipe.csv",
+   "declared_in": "23_market_more.sql",
+   "layout": [],
+   "comment": "capri-mod's own calibration of CAPRI's food demand system (Generalised Leontief) per behavioural region at the 2030 calibration point (block M1; market.gl_terms = 'recipe'): income per head, inhabitants and the reproduction of CAPRI's human consumption with capri-mod's terms",
+   "columns": [
+    {
+     "name": "rms",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "model_region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "Y",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "inha",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "max_rel_err",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "rms",
+    "model_region"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "Y",
+     "unit": null,
+     "status": "open",
+     "basis": "gl_demand_regions_2030_recipe.Y: unit to be established"
+    },
+    {
+     "item": "inha",
+     "unit": null,
+     "status": "open",
+     "basis": "gl_demand_regions_2030_recipe.inha: unit to be established"
+    },
+    {
+     "item": "max_rel_err",
+     "unit": null,
+     "status": "open",
+     "basis": "gl_demand_regions_2030_recipe.max_rel_err: unit to be established"
+    }
+   ],
+   "provenance": {
+    "nature": "no-builder",
+    "origins": "",
+    "builder": null,
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "mkt_policy_blocks": {
    "file": "capri_data/2017/market/policy_blocks.csv",
    "declared_in": "23_market_more.sql",
@@ -50399,7 +51496,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_bilateral_market",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -51095,7 +52192,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_bilateral_market",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -51142,7 +52239,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_bilateral_market",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -64887,7 +65984,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_bilateral_market",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -64954,7 +66051,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_bilateral_market",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -65014,7 +66111,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_bilateral_market",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -65072,7 +66169,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_bilateral_market",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -78396,7 +79493,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_bilateral_market",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -78439,7 +79536,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_bilateral_market",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -79563,6 +80660,167 @@
     "builders": [
      "build_tillage_options"
     ],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "src_trim_demand_2030": {
+   "file": "capri_data/sources/intermediate/market_calibration/trim_demand_2030.parquet",
+   "declared_in": "30_sources.sql",
+   "layout": [],
+   "comment": "capri-mod's own calibration of CAPRI's GL demand system of human consumption at the 2030 calibration point (the port of arm/trim_elas.gms l. 540-843 with trimdem_decl.gms and trimdem_ini.gms, block M1): per region the commitments p_pdGL (i), the b terms p_pbGL (i, j, CAPRI's order of XX1) and the elasticities p_elasDem (j a product, INPE or INCE)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "parameter",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "i",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "j",
+     "type": "VARCHAR",
+     "not_null": false
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [],
+   "unique": [
+    [
+     "region",
+     "parameter",
+     "i",
+     "j"
+    ]
+   ],
+   "foreign_keys": [],
+   "checks": [
+    "(parameter IN ('p_pdGL', 'p_pbGL', 'p_elasDem'))"
+   ],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "trim_demand_2030.value: p_pdGL kg per head, p_pbGL and p_elasDem without unit; unit to be established per parameter"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": null,
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "src_trim_demand_2030_solves": {
+   "file": "capri_data/sources/intermediate/market_calibration/trim_demand_2030_solves.parquet",
+   "declared_in": "30_sources.sql",
+   "layout": [],
+   "comment": "the GL demand calibration's solves per region: IPOPT's status, the objective (FitElas_), the largest row violation, CAPRI's p_nTries and p_nInfesTrimPar, and the commitments' total F where the step after the solve moved it to its lower bound (empty elsewhere; KNOWN_ISSUES K280)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "status",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "objective",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "max_violation",
+     "type": "DOUBLE",
+     "not_null": true
+    },
+    {
+     "name": "p_nTries",
+     "type": "BIGINT",
+     "not_null": true
+    },
+    {
+     "name": "p_nInfesTrimPar",
+     "type": "BIGINT",
+     "not_null": true
+    },
+    {
+     "name": "F_moved",
+     "type": "DOUBLE",
+     "not_null": false
+    }
+   ],
+   "primary_key": [
+    "region"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "F_moved",
+     "unit": null,
+     "status": "open",
+     "basis": "trim_demand_2030_solves.F_moved: the commitments' total, in the unit of the region's value sum (CAPRI's INCE / INHA), unit to be established"
+    },
+    {
+     "item": "max_violation",
+     "unit": null,
+     "status": "open",
+     "basis": "trim_demand_2030_solves.max_violation: unit to be established"
+    },
+    {
+     "item": "objective",
+     "unit": null,
+     "status": "open",
+     "basis": "trim_demand_2030_solves.objective: FitElas_, unit to be established"
+    },
+    {
+     "item": "p_nInfesTrimPar",
+     "unit": "U_1unit",
+     "status": "builder",
+     "basis": "CAPRI p_nInfesTrimPar: the infeasible tries"
+    },
+    {
+     "item": "p_nTries",
+     "unit": "U_1unit",
+     "status": "builder",
+     "basis": "CAPRI p_nTries: the solve's tries"
+    }
+   ],
+   "provenance": {
+    "nature": "source-extract",
+    "origins": "CAPRI",
+    "builder": null,
+    "sources": null
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
     "checks": [],
     "tests": []
    }
@@ -91089,7 +92347,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_supply_elas_nonEU:",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/arm/elas_2_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/arm/elas_2_1730defaulta; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -91180,7 +92438,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_supply_elas_nonEU:year_2030",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/arm/elas_2_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/arm/elas_2_1730defaulta; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -94412,7 +95670,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "extract_capri_gd_market",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [],
    "read_by": {
@@ -96621,7 +97879,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_world_prices",
-    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/global/FAO_agg_17_defaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_0_1717cap_after_2014_cal_from_data_caldefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refdefaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/global/FAO_agg_17_defaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/capreg/res_17<CC>.txt; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/special_ch/market1_ch.gms"
    },
    "notes": [
     {
@@ -97613,13 +98871,13 @@
   }
  ],
  "code_data": {
-  "capri/keep": 1256,
+  "capri/keep": 1315,
   "capri-data/keep": 1,
   "capri-mod/keep": 1,
   "literature/keep": 11,
-  "numerical/keep": 58,
+  "numerical/keep": 65,
   "physical/keep": 18,
-  "technical/keep": 37
+  "technical/keep": 38
  },
  "other_notes": {}
 }

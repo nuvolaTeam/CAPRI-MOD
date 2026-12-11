@@ -1186,6 +1186,30 @@ def test_entry_price_and_flexible_levy_are_capris():
     assert abs(S[0, 1] - g((E * 0.95 - 1100.0) / 1300.0 * 100.0) * 300.0) < 1e-9
 
 
+def test_the_flexible_levy_is_cut_at_the_pairs_own_specific_tariff(data):
+    """KNOWN_ISSUES K282: CAPRI cuts the flexible levy at the pair's specific tariff, FlexLevy_ =
+    ncpcm(v_flexLevyNotCut, v_tarSpec(RMTP, RMTP1), Z) (arm/market_model.gms l. 3258-3268). The EU's sugar from the
+    LDCs enters at a preference of 0 (v_tarSpec fixed at 0; p_doubleZero has no entry for sugar), so it pays no levy and
+    its import price follows its CIF; the levy cut at the bound rate DATA TARS (661 EUR/t) held its import price at the
+    minimum border price, and the LDCs' sugar price rose 22.6% in the market-only Green Deal test against CAPRI's 9.4%."""
+    import numpy as np
+    from capri_mod.market.market_module import MarketModule
+    mm = MarketModule(dict(data, market_year=2030))                     # the measures of CAPRI's 2030 restart file
+    sc = mm._bilateral_raw()["SUGA"]
+    ix = {r: i for i, r in enumerate(sc.regions)}
+    b = sc.border
+    w, ldc, arg = ix["EU_WEST"], ix["AFR_LDC"], ix["ARG"]
+    assert b["kind"][w, ldc] == 2 and b["kind"][w, arg] == 2          # both under the EU's levy on sugar
+    # cut at the pair's own tariff: the LDCs' preference; Argentina's the bound rate (its quota's rate in the solve)
+    assert b["tars"][w, ldc] == 0.0 and b["tars"][w, arg] == 661.0
+    # at the base the levy of the LDCs' sugar is 0 (CAPRI's p_flexLevy has none), and its import price moves with CIF
+    assert abs(b["S0"][w, ldc]) < 1.0
+    r = np.ones(len(sc.regions))
+    r2 = r.copy(); r2[ldc] = 1.2
+    dp = sc.import_prices(r2)[w, ldc] - sc.import_prices(r)[w, ldc]
+    assert abs(dp - 0.2 * sc.a[w, ldc]) < 0.01 * sc.a[w, ldc], dp
+
+
 def test_trq_tariff_follows_quota_fill():
     """CAPRI's TRQ regime (trqSigmoidFunc_, slope 200 around 97% of the quota): an under-filled quota keeps the
     in-quota tariff; pushing imports past the quota moves the import price toward the out-of-quota tariff."""
@@ -4185,6 +4209,36 @@ def test_lamb_balance_links_sheep_activities():
             P += sum(c * herds.at[r, a] for a, c in lb["produce"].items())
             U += sum(c * herds.at[r, a] for a, c in lb["use"].items())
     assert P > 0 and abs(P / U - 1.0) < 0.02, (P, U)
+
+
+def test_the_gl_terms_of_capri_mod_s_own_calibration(data):
+    """market.gl_terms "recipe" (block M1 of the market calibration, capri_mod/pipeline/market_calibration; KNOWN_ISSUES
+    K280): the GL food demand reads capri-mod's own calibration (gl_demand_*_2030_recipe.csv). At the calibration point
+    it gives the same demand as CAPRI's terms, and its price elasticities are CAPRI's within 1% (DE000000's pork); its
+    commitments differ where CAPRI's solver stopped inside their bounds."""
+    import numpy as np
+    from capri_mod.market.market_module import MarketModule
+    from capri_mod.settings import override
+    out = {}
+    for terms in ("capri", "recipe"):
+        with override({"market.gl_terms": terms}):
+            mm = MarketModule(data)
+            prm = mm._gl_params()
+        e = next(x for r in mm.EU for x in prm["groups"][r] if x.get("rms") == "DE000000")
+        out[terms] = (mm, e)
+    (mc, ec), (mr, er) = out["capri"], out["recipe"]
+    kc, kr = {g: i for i, g in enumerate(ec["good"])}, {g: i for i, g in enumerate(er["good"])}
+    assert set(kc) == set(kr)                                               # the same goods (in another order)
+    o = [kr[g] for g in ec["good"]]
+    assert np.allclose(ec["p0"], er["p0"][o])
+    xc, xr = mc._gl_eval(ec, ec["p0"], 1.0), mr._gl_eval(er, er["p0"], 1.0)
+    assert np.allclose(xc, xr[o], rtol=1e-5)                                # the same demand at the point
+    g = ec["good"][int(np.argmax(xc))]                                      # DE's largest good
+
+    def own(m, e, x0, k):
+        p = e["p0"].copy(); p[k] *= 1 + 1e-7
+        return (m._gl_eval(e, p, 1.0)[k] / x0[k] - 1) / 1e-7
+    assert abs(own(mr, er, xr, kr[g]) / own(mc, ec, xc, kc[g]) - 1) < 0.01, g
 
 
 def test_food_demand_is_capris_generalised_leontief(data):

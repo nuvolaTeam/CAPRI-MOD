@@ -11,9 +11,9 @@ The symbols are dicts, CAPRI's dimensions as tuple keys:
     p_nitrFact {(region, activity or "ALL", item): value} ("BIOFIX", "NSTOCK", "DEFR")
 
 regions: CAPRI's RUNR in RALL's order (the member state, its NUTS 1 regions, its regional units: fert/ferttrm_cor_tj.gms
-l. 190-193; the farm types are not run). GAMS assigns a symbol element by element in the set's order, and a statement
-whose right-hand side reads the same symbol at the member state sees the member state's new value once it is assigned
-(p_nutSurSoiKtMean below): the functions follow that order.
+l. 190-193; the farm types are not run). GAMS's indexed assignments are parallel: the right-hand side reads a copy of
+its symbols taken before the statement (GAMS's documentation, "Indexed Assignments"), so a statement whose right-hand
+side reads the same symbol at the member state reads the member state's value from before it (p_nutSurSoiKtMean).
 
 CAPRI's numbers in the statements (the weights 0.16 and 0.34, the floors, the expected manure shares' deviations, the
 over-fertilisation factors' means and deviations) are CAPRI's, as its code writes them; the expected manure shares per
@@ -141,8 +141,11 @@ def p_nutSurSoiKtMean(DATA: dict, p_emiLoss: dict, p_nitrFact: dict, MS: str, re
     *      --- total expected surplus follows by multiplication with area
            p_nutSurSoiKtMean(RUNR,FNUT) = p_nutSurSoiKtMean(RUNR,FNUT)*DATA(RUNR,"UAAR","LEVL","Y");
 
-    The second statement runs over RUNR in RALL's order, the member state first, so the regions after it read the
-    member state's value that statement has just assigned (GAMS assigns element by element), as CAPRI computes it."""
+    The second statement is a parallel assignment (GAMS's documentation, "Indexed Assignments": a copy of the right-hand
+    side's symbols is taken before the statement): every region, the member state included, reads the member state's
+    value from before it. Until 11 December 2026 the regions read the member state's new value (an element-by-element
+    reading); with the parallel reading Austria's estimation lands on CAPREG's stored solution with a median relative
+    gap of 8.7e-8, against 2.4e-5 before."""
     fout_of = {fnut: fout for fout, fnut in FOUT_T_N}
     mpact = tuple(MCACT) + tuple(a for a in MAACT if a not in set(MCACT))
     mcact, maact = set(MCACT), set(MAACT)
@@ -166,7 +169,8 @@ def p_nutSurSoiKtMean(DATA: dict, p_emiLoss: dict, p_nitrFact: dict, MS: str, re
                        * (1.0 - (p_nitrFact.get((ru, c, "BIOFIX"), 0.0) if f == "NITF" else 0.0)) for ru in RU for c in MCACT)
         need = sum(_sum_levl_need(DATA, ru, MCACT, f) for ru in RU) * 0.001
         mean[(MS, f)] = (mineral + organic * 0.001 - need_net * 0.001) / need
-    for r in regions:                                   # RALL's order: the member state first
+    ms_mean = {f: mean[(MS, f)] for f in FNUT}          # the copy the parallel assignment reads
+    for r in regions:
         uaar = DATA.get((r, "UAAR", "LEVL"), 0.0)
         if not uaar:
             continue
@@ -174,7 +178,7 @@ def p_nutSurSoiKtMean(DATA: dict, p_emiLoss: dict, p_nitrFact: dict, MS: str, re
             fout = fout_of[f]
             factor = max(0.25, 0.50 + 0.16 * (perha.get((r, fout), 0.0) + 0.1) / (perha.get((MS, fout), 0.0) + 0.1)
                          + 0.34 * (npk_manure_per_ha.get((r, fout), 0.0) + 0.1) / (npk_manure_per_ha.get((MS, fout), 0.0) + 0.1))
-            mean[(r, f)] = mean[(MS, f)] * _sum_levl_need(DATA, r, MCACT, f) * 0.001 / uaar * factor
+            mean[(r, f)] = ms_mean[f] * _sum_levl_need(DATA, r, MCACT, f) * 0.001 / uaar * factor
     return {(r, f): v * DATA.get((r, "UAAR", "LEVL"), 0.0) for (r, f), v in mean.items() if r in set(regions)}
 
 
@@ -1179,7 +1183,7 @@ def widen_bounds(st, M: dict, n_widen: int) -> None:
 
 
 def solve_loop_m_fertDist(st, options: dict | None = None, max_seconds: float = 3600.0, cs_hard: bool = True,
-                          log=None, solver: str = "uno+ipopt") -> dict:
+                          log=None, solver: str = "uno+ipopt", phase1_marginals: bool = False) -> dict:
     r"""Solve m_fertDist until it is locally optimal, as CAPRI's loop does; the levels are left in st's variables.
     Returns the last solve's report with the loop's statistics (p_fertDistSolutionStats: Try, resUsd, SV-reset,
     WidenBounds).
@@ -1277,6 +1281,15 @@ def solve_loop_m_fertDist(st, options: dict | None = None, max_seconds: float = 
             # its phase-1 point near the start. The marginals of the failed try still steer the widening.
             for name, levels in start.items():
                 st.v[name].L = levels
+            if phase1_marginals:
+                # Beyond the port (K278): CONOPT's phase 1 written out (fert_mod.solve_m_fertDist_phase1). The
+                # widening is steered by the marginals at the point of least infeasibility, which CAPRI takes from
+                # CONOPT, instead of by those where IPOPT's restoration phase stopped. Off by default.
+                ph = FM.solve_m_fertDist_phase1(m)
+                out["M"] = ph["M"]
+                if log:
+                    log(f"   phase 1: {ph['status']} least total violation {ph['infeasibility']:.4g}, largest "
+                        f"{ph['max_violation']:.1e}, {len(ph['M'])} marginals")
         if out["status"] in OPTIMAL_STATUS and not infeasible:
             for r in st.RUNR:
                 if r != st.MS:

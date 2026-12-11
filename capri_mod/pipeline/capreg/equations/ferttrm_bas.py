@@ -268,3 +268,26 @@ def p_priMinRate_y(p_priMinRate: dict) -> dict:
       p_priMinRate(runr,fertDistStats,ngrp,fnut,"Y") = p_priMinRate(runr,fertDistStats,ngrp,fnut,"BAS");
     """
     return {k[:4] + ("Y",): v for k, v in p_priMinRate.items() if k[4] == "BAS"}
+
+
+def v_manureShare_fx(v_manureShare, RUNR, NGRP, A, L: dict | None = None) -> None:
+    r"""The manure shares fixed at the estimation's levels after the base-year estimation, before the store: the
+    stored posterior's bounds of a share are its level (fert/store_ferttrm_results.gms l. 86-88 read .lo and .up).
+
+    CAPRI's GAMS (fert/ferttrm_bas.gms l. 241-245):
+
+          LOOP(Y,
+        $batinclude 'fert\ferttrm_cor_tj.gms' 1 Y
+          );
+        *
+          v_manureShare.FX(RUNR,NGRP,A) = v_manureShare.L(RUNR,NGRP,A);
+
+    v_manureShare: the state's GamsVar (fert_mod.FertDistState.var("v_manureShare")), changed in place over RUNR x NGRP x
+    A (the regions of the estimation: the member state, its NUTS 1 regions, its units); L, when given, the levels
+    {(region, ngrp, a): level} to fix at (the estimation's after its aggregation), else the variable's. A share without
+    a level is fixed at 0, as GAMS's .L of it is 0. Departures from CAPRI: none."""
+    levels = dict(v_manureShare.L) if L is None else dict(L)
+    for r in RUNR:
+        for g in NGRP:
+            for a in A:
+                v_manureShare.fx((r, g, a), levels.get((r, g, a), 0.0))

@@ -5,11 +5,11 @@ p_priFertDist postMode, p_CropNutNeedMultFact and AddFact, p_priNutAvailFact pos
 
 The state: CAPREG's base-year data at "Y" (res_17<CC>'s DATA2) with the crops' retention recomputed
 (capri_mod/pipeline/capreg/base_year_fert.DATA_FNUT_retention), the animals' N losses at the base year
-(base_year_fert.p_emiLoss_GasRunTot_animals), the crop groups' levels that are no activities as CAPREG's
+(capri_mod/pipeline/capreg/base_year_ammo.py: envind/ammo.gms's two calls of the base-year task), the crop groups' levels that are no activities as CAPREG's
 averaging leaves them (base_year_fert.DATA_LEVL_calc_aver), the data aggregates' levels as envind/ammo.gms leaves them
 (base_year_fert.DATA_DACT_LEVL: grassland's 0) and the estimation's aggregation to the member state and
-NUTS 1 (ferttrm_cor_tj.aggregate_to_ms_and_nuts1); the time series file's p_technFact, p_nitrFact, p_nitrBalance,
-p_emiLoss and the "RALL" manure shares (Capreg_tseries/<CC>_17); the base year's priors from the time series task's
+NUTS 1 (ferttrm_cor_tj.aggregate_to_ms_and_nuts1); the time series file's p_technFact, p_nitrFact, p_nitrBalance
+(ammo.gms's factors equal the port's; its ATMDEP comes from another step) and the "RALL" manure shares (Capreg_tseries/<CC>_17); the base year's priors from the time series task's
 estimates (R1, capri_mod/pipeline/capreg/equations/ferttrm_bas.py), copied to "y" (R2b); the estimation's parameters
 (R2a), bounds and starts (R2b; fert/ferttrm_cor_tj.gms).
 
@@ -55,6 +55,19 @@ def _records(folder: str, name: str, upper=()) -> dict:
             for k, v in zip(t[dims].itertuples(index=False, name=None), t["value"])}
 
 
+def base_year_p_emiLoss(ts: str, ms: str, ru, rs, DATA: dict) -> dict:
+    """The base year's p_emiLoss of a member state (capri_mod/pipeline/capreg/base_year_ammo.py): envind/ammo.gms on
+    the time series file's levels at "Y" (capreg/load_restart_point.gms l. 93), then on DATA's (capreg.gms l. 2076)."""
+    from capri_mod.pipeline.capreg import base_year_ammo as BA
+    tsd = symbol(ts, "DATA")
+    tsd = tsd[(tsd.d4 == "Y") & (tsd.d3 == "LEVL") & tsd.d1.isin(rs) & tsd.value.notna()]
+    restart = {(r, c, "LEVL"): float(v) for r, c, v in zip(tsd.d1, tsd.d2, tsd.value)}
+    dact, dact_to_pact, mact = capri_set("DACT"), capri_pairs("DACT_TO_PACT"), capri_set("MACT")
+    _p, p_emiLoss, _nb = BA.base_year_ammo(ms, ru, rs, BA.levels(restart, rs, dact, dact_to_pact, mact),
+                                           BA.levels(DATA, rs, dact, dact_to_pact, mact))
+    return p_emiLoss
+
+
 def fert_state(cc: str, year_sets: ly.YearSets, start: str = "priors") -> tuple[FM.FertDistState, dict]:
     """The estimation's state for the member state cc and CAPRI's stored records at "BAS" (for the check)."""
     ms = next(m for m in year_sets.MS if m[:2] == cc[:2])
@@ -80,8 +93,7 @@ def fert_state(cc: str, year_sets: ly.YearSets, start: str = "priors") -> tuple[
     p_technFact = _records(ts, "p_technFact")
     p_nitrFact = _records(ts, "p_nitrFact", upper=(2,))
     p_nitrBalance = _records(ts, "p_nitrBalance", upper=(1,))
-    p_emiLoss = _records(ts, "p_emiLoss", upper=(2, 3))
-    p_emiLoss.update(BF.p_emiLoss_GasRunTot_animals(DATA, ru, sets["MAACT"]))     # the base year's (capreg.gms l. 2076)
+    p_emiLoss = base_year_p_emiLoss(ts, ms, ru, runr_all, DATA)     # envind/ammo.gms at capreg.gms l. 2076
     rall = {k[1]: v for k, v in _records(ts, "p_expMeanMannShare").items() if k[0] == "RALL"}
     # the crop groups' levels that are no activities, as CAPREG's averaging leaves them (capreg/calc_aver.gms l. 81-83)
     groups = [g for g in sets["NGRP"] if g not in set(sets["MPACT"])]
@@ -135,7 +147,8 @@ def fert_state(cc: str, year_sets: ly.YearSets, start: str = "priors") -> tuple[
     _starts(st, DATA, p_technFact, p_emiLoss, p_nitrBalance, p_nitrFact, rate, runr_all, ru, sets, fout_t_n,
             pri_y, nut_y, need_priors, exp_share, trade_y)
     capri = {name: _records(folder, name) for name in ("p_priFertDist", "p_CropNutNeedMultFact",
-                                                       "p_CropNutNeedAddFact", "p_priNutAvailFact", "p_priManNShare")}
+                                                       "p_CropNutNeedAddFact", "p_priNutAvailFact", "p_priManNShare",
+                                                       "p_priorMTrade")}
     if start == "capri":
         _capri_start(st, capri, res, sets, fout_t_n)
     return st, capri
@@ -290,6 +303,89 @@ def compare_aggregates(st: FM.FertDistState, capri: dict, year_sets: ly.YearSets
     return d
 
 
+#: the parameters fert/store_ferttrm_results.gms writes, as in CAPRI's file
+STORED = ("p_priFertDist", "p_priNutAvailFact", "p_priCropNutNeedMultFact", "p_priCropNutNeedAddFact", "p_priManNShare",
+          "p_priMinRate", "p_CropNutNeedMultFact", "p_CropNutNeedAddFact", "p_ManureNPKintraTrade", "p_priorMTrade",
+          "p_manureExports", "p_manureImports")
+
+
+#: the statistics the store writes of each parameter with one (store_ferttrm_results.gms l. 30-139)
+_POST = {"POSTMODE", "POSTMIN", "POSTMAX"}
+STORED_STATS = {"p_priFertDist": _POST | {"PRIMIN", "PRIMAX", "POSTMODEPERHA"}, "p_priNutAvailFact": _POST,
+                "p_priCropNutNeedMultFact": _POST | {"SDEV", "PRIMODE", "ACCURACY"},
+                "p_priCropNutNeedAddFact": _POST | {"SDEV", "PRIMODE", "ACCURACY"},
+                "p_priManNShare": _POST | {"SDEV", "PRIMODE", "ACCURACY"}, "p_priMinRate": _POST,
+                "p_priorMTrade": {"POSTMODE"}}
+
+
+def compare_store(st: FM.FertDistState, capri: dict, year_sets: ly.YearSets) -> pd.DataFrame:
+    """fert/store_ferttrm_results.gms "BAS" (capri_mod/fert/equations/store_ferttrm_results.py) on the units' levels
+    in st (with --start capri: CAPRI's posteriors) aggregated to the member state and NUTS 1 as compare_aggregates
+    does, the port's bounds and priors, against every "BAS" record of CAPRI's priFertDist file. The target year's
+    prior modes of the flows are CAPRI's stored ones (R1's port reproduces them to 1e-9). The stored bounds are those
+    after the solve loop's widenings, which a check without the loop does not make (AL, RO)."""
+    from capri_mod.fert.equations import store_ferttrm_results as SR
+    folder = f"results/fert/priFertDist_{st.MS[:2]}1730defaulta"
+    names = ("v_actLevl", "v_cropNutNeedMultFact", "v_cropNutNeedAddFact", "v_nutAvailFactExcr",
+             "v_nutAvailFactCres", "v_netPutQuant", "v_fertDist", "v_emiLoss", "v_manureShare",
+             "v_ifaFertDataCorrFactReg", "v_ManureNPKintraTrade", "v_manureExports", "v_manureImports")
+    L = {n: _levels(st.var(n)) for n in names}
+    keep = set(st.RUNR)
+    for n in names[1:7] + names[9:]:      # v_manureShare: the NUTS 1 regions keep their start (no statement after
+        L[n] = {k: v for k, v in L[n].items() if k[0] in keep}      # the solve writes them; l. 1966-2001 the state's)
+    L["v_fertDist"] = {}
+    for (r, s_, d, f, g, y), c in capri["p_priFertDist"].items():
+        if y == "BAS" and s_ == "postMode" and r in keep:
+            L["v_fertDist"][(r, g, f, d.upper())] = c
+    # the units' rate corrections as IFAReg_ ties them to the flows at a solution (fert/fert_mod.gms l. 269-279); the
+    # aggregates' keep their start (ferttrm_cor_tj.gms l. 1222): no statement after the solve writes them. The manure
+    # trade CAPRI's (its net exports, p_priorMTrade postMode: the store's own record)
+    L["v_ifaFertDataCorrFactReg"] = {k: v for k, v in _levels(st.var("v_ifaFertDataCorrFactReg")).items()
+                                     if k[0] not in keep}
+    L["v_manureExports"], L["v_manureImports"] = {}, {}
+    for (r, s_, o, y), c in capri["p_priorMTrade"].items():     # the units' and the member state's (its trade with
+        if y == "BAS" and s_ == "postMode" and (r in keep or r == st.MS):     # other states, solved by the model)
+            L["v_manureExports" if c > 0 else "v_manureImports"][(r, o)] = abs(c)
+    for (r, g, f, d), x in L["v_fertDist"].items():
+        area, rate = st.DATA.get((r, g, "LEVL"), 0.0), st.p_priMinRate.get((r, "priMode", g, f, "Y"), 0.0)
+        if d == "MINE" and area and rate:
+            L["v_ifaFertDataCorrFactReg"][(r, g, f)] = x / area / rate
+    nuts1 = sorted(r for r in capri_set("SRNUTS1") if r != st.MS and (st.MS, r) in year_sets.MAP_RR)
+    T.aggregate_solution_to_RAGG(L, st.DATA, st.p_technFact, st.p_nitrFact, st.MS, st.RUNR, nuts1, year_sets.MAP_RR,
+                                 st.MCACT, st.NGRP, st.CACT_TO_NGRP, st.FNUT, st.FOUT, st.FOUT_T_N, st.PERM_NGRP, st.A,
+                                 st.DISTPOS)
+    # the member state's manure shares and rows after the estimation (ferttrm_cor_tj.gms l. 1966-2001)
+    T.DATA_aggregate_MS_after_estimation(dict(st.DATA), L, st.p_technFact, st.p_nitrFact, st.MS, st.RUNR,
+                                         year_sets.MAP_RR, st.MCACT, tuple(capri_set("FERT_DIST")), st.FNUT, st.FOUT,
+                                         st.NGRP, st.CACT_TO_NGRP, st.A)
+    runr = list(dict.fromkeys([st.MS] + nuts1 + list(st.RUNR)))
+    from capri_mod.pipeline.capreg.equations import ferttrm_bas as FBAS
+    FBAS.v_manureShare_fx(st.var("v_manureShare"), runr, st.NGRP, st.A, L.get("v_manureShare"))   # ferttrm_bas.gms l. 245
+    primode = {(r, d.upper(), f, g): c for (r, s_, d, f, g, y), c in capri["p_priFertDist"].items()
+               if y == "BAS" and s_ == "priMode"}
+    stored = {n: _records(folder, n) for n in STORED}
+    settings = _records(folder, "p_storedFertModuleSettings")
+    inner = settings.get(("innerFertDistModel",), 0.0)
+    port = SR.store_ferttrm_results(st, L, runr, "BAS", primode, inner)
+    rows = []
+    for n in STORED:
+        mine = {tuple(str(x).upper() for x in k): v for k, v in port.get(n, {}).items()}
+        for k, c in stored[n].items():
+            if k[-1] != "BAS" or k[0] not in set(runr):
+                continue
+            kk = tuple(str(x).upper() for x in k)
+            written = STORED_STATS.get(n)
+            if written is not None and kk[1] not in written:
+                continue            # the priors the store does not write (ferttrm_bas.gms's, checked by R1)
+            stat = kk[1] if n.startswith("p_pri") and len(kk) > 2 else ""
+            rows.append((f"{n} {stat}".strip(), "|".join(k), mine.get(kk, 0.0), c))
+    d = pd.DataFrame(rows, columns=["variable", "key", "port", "capri"])
+    d["rel"] = (d.port - d.capri).abs() / d.capri.abs().clip(lower=1e-9)
+    d["result"] = ["within 1%" if (p == c or rel <= 0.01 or abs(p - c) < 1e-6) else "outside 1%"
+                   for rel, p, c in zip(d.rel, d.port, d.capri)]
+    return d
+
+
 def compare_balance(st: FM.FertDistState, capri: dict, year_sets: ly.YearSets) -> pd.DataFrame:
     """The rows after the estimation (ferttrm_cor_tj.gms l. 1966-2152: the member state's means per crop, MINS, GROF,
     CORF, NETF, INTF, LOSF, UVAG of manure, GNH3) and the managed need on the unit CAPREG runs it on (capreg.gms
@@ -349,11 +445,44 @@ def compare_balance(st: FM.FertDistState, capri: dict, year_sets: ly.YearSets) -
             rows.append((f"DATA {c}", f"{r}|{c}|{w}", DATA.get((r, c, w), 0.0), x))
         elif r == st.MS and c in set(st.MCACT) and w == "MINS":
             rows.append(("DATA MINS (member state)", f"{r}|{c}|{w}", DATA.get((r, c, w), 0.0), x))
+    rows += compare_nbalance(st, capri, DATA, capreg)
     d = pd.DataFrame(rows, columns=["variable", "key", "port", "capri"])
     d["rel"] = (d.port - d.capri).abs() / d.capri.abs().clip(lower=1e-9)
     d["result"] = ["within 1%" if (rel <= 0.01 or abs(p - c) < 1e-6) else "outside 1%"
                    for rel, p, c in zip(d.rel, d.port, d.capri)]
     return d
+
+
+#: the balance rows of reports/calc_nbalance.gms CAPREG stores (res_17's DATA2 holds them per ha of UAAR at "Y")
+NBALANCE_ROWS = ("EXPPRD", "EXCRET", "MTRADE", "MINFER", "BIOFIX", "ATMOSD", "CRESID", "GASRES", "IMPORT", "SURSOI",
+                 "SURTOT", "GASANI", "GASMIN", "RUNANI", "RUNMIN", "GASTOT", "RUNTOT", "LEACHI", "DENITR", "ACCUMU",
+                 "NH3ANI", "NH3MIN", "NH3TOT")
+
+
+def compare_nbalance(st: FM.FertDistState, capri: dict, DATA: dict, capreg: dict) -> list:
+    """reports/calc_nbalance.gms at capreg.gms l. 2313 (RUNR the regional units) on DATA after the estimation's rows,
+    with the base year's losses (base_year_ammo), the time series file's p_nitrBalance and p_nitrFact, CAPRI's stored
+    manure trade posterior (p_priorMTrade postMode = v_manureExports.L - v_manureImports.L, fert/store_ferttrm_results.gms
+    l. 137, as the exports: only MTRADE is compared), against res_17's rows, which CAPREG stores per ha of UAAR (kt /
+    UAAR x 1000). The crops' surplus (l. 357-364) is not compared here (it needs fert/calc_dist_per_crop.gms's rows)."""
+    from capri_mod.environmental.equations import calc_nbalance as NB
+    units = [u for u in st.RUNR if u != st.MS or len(st.RUNR) == 1]
+    D = dict(DATA)
+    trade = {(r, o): v for (r, s_, o, y), v in capri["p_priorMTrade"].items() if y == "BAS" and s_ == "postMode"}
+    p_emiLoss = _levels(st.var("v_emiLoss"))         # fixed at the base year's p_emiLoss (no abatement)
+    NB.calc_nbalance_report(D, units, st.MS, capri_pairs("MAP_RR"), st.MCACT, st.MAACT, st.FNUT, st.FOUT_T_N,
+                            p_emiLoss, st.p_nitrBalance, st.p_nitrFact, trade, {}, crops_surplus=False)
+    rows = []
+    for r in units:
+        uaar = D.get((r, "UAAR", "LEVL"), 0.0)
+        if not uaar:
+            continue
+        for c in NBALANCE_ROWS:
+            for w in st.FNUT:
+                if (r, c, w) in capreg:
+                    rows.append((f"DATA N balance {c} (units)", f"{r}|{c}|{w}", D.get((r, c, w), 0.0) / uaar * 1000,
+                                 capreg[(r, c, w)]))
+    return rows
 
 
 def compare_per_crop(st: FM.FertDistState) -> pd.DataFrame:
@@ -375,6 +504,14 @@ def compare_per_crop(st: FM.FertDistState) -> pd.DataFrame:
     rows = []
     for k, c in capri_rows.items():
         rows.append(("DATA", "|".join(k), DATA.get(k, 0.0), c))
+    # the crops' N surplus to the soil and its mean over the farmland (reports/calc_nbalance.gms l. 357-364, run at
+    # capreg.gms l. 2313 on the units), from these rows and the base year's losses
+    from capri_mod.environmental.equations import calc_nbalance as NB
+    sursoi_keys = [k for k in st.DATA if k[0] in st.RUNR and k[2] == "SURSOI" and (k[1] in mcact or k[1] == "UAAR")]
+    capri_sursoi = {k: st.DATA[k] for k in sursoi_keys}
+    NB.DATA_SURSOI_crops(DATA, st.RUNR, st.MCACT, _levels(st.var("v_emiLoss")), st.p_nitrFact)
+    for k, c in capri_sursoi.items():
+        rows.append(("DATA", "|".join(k), DATA.get(k, 0.0), c))
     d = pd.DataFrame(rows, columns=["variable", "key", "port", "capri"])
     d["variable"] = "DATA " + d.key.str.split("|").str[2]
     d["rel"] = (d.port - d.capri).abs() / d.capri.abs().clip(lower=1e-9)
@@ -395,6 +532,9 @@ def main() -> None:
     ap.add_argument("--balance-only", action="store_true",
                     help="no solve: the rows after the estimation (l. 1966-2152) from CAPRI's posteriors of the units "
                          "against res_17 (needs --start capri)")
+    ap.add_argument("--store-only", action="store_true",
+                    help="no solve: fert/store_ferttrm_results.gms on the units' levels (with --start capri: CAPRI's "
+                         "posteriors) against CAPRI's stored BAS records")
     ap.add_argument("--aggregates-only", action="store_true",
                     help="no solve: the aggregation to the member state and NUTS 1 (l. 1771-1926) of the units' "
                          "levels (with --start capri: CAPRI's posteriors) against CAPRI's stored aggregates")
@@ -409,8 +549,9 @@ def main() -> None:
                 mode = st.p_priFertDist.get((r, "priMode", d, f, g, "Y"), 0.0)
                 if mode and r in st.RUNR:
                     st.var("v_normalizedFertDist").L[(r, g, f, d)] = x / mode
-        if a.aggregates_only or a.balance_only:
-            d = compare_aggregates(st, capri, year_sets) if a.aggregates_only else compare_balance(st, capri, year_sets)
+        if a.aggregates_only or a.balance_only or a.store_only:
+            d = (compare_aggregates(st, capri, year_sets) if a.aggregates_only else
+                 compare_store(st, capri, year_sets) if a.store_only else compare_balance(st, capri, year_sets))
             d.insert(0, "ms", cc)
             frames.append(d)
             continue

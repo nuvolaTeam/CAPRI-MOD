@@ -419,6 +419,15 @@ def main():
     for s, cols in (("pact_to_atModel", ("pact", "atmodel")), ("atModel_to_PACT", ("atmodel", "pact")),
                     ("manuType_to_atModel", ("manutype", "atmodel")), ("ms_to_country", ("ms", "country"))):
         write(OUT / "capri" / f"{s}.csv", cols, pairs(s))
+    # the N losses of envind/ammo.gms (envind/sets_ammo.gms, envind/Miterra/sets_miterra.gms; capri_mod/environmental/
+    # equations/ammo.py): MITERRA's regions and their map to CAPRI's (rs_to_reg, ammo.gms l. 1269), the regional units'
+    # member states, the matter and loss sets, the leaching items, the fertiliser types, the application measures, the
+    # housing, storage and application types, MITERRA's manure types of its animal types
+    for s in ("reg", "allmat", "emmat", "emmat_N", "emmatNall", "emmatNH3NOx", "emmatN2O", "emmatN2", "EMTYPE", "EMIMAN",
+              "NemiFact", "LFset", "ft", "ScenAppl", "ht", "stt", "ta", "ManType"):
+        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.raw, s).items()))
+    for s, cols in (("rs_to_reg", ("rs", "reg")), ("RU_MS", ("ru", "ms")), ("atModelMantype", ("atmodel", "mantype"))):
+        write(OUT / "capri" / f"{s}.csv", cols, pairs(s))
     # the LULUCF block's sets (envind/lulucf_carbon_decl.gms, sets.gms; capri_mod/environmental/equations/
     # calc_lulucf_carbon.py): the IPCC land use classes, JRC's land use classes and climate zones, the land transitions
     # and their classes, the burning gases and their CRF coefficients, the soil items, the crops of the land aggregates

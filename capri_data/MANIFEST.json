@@ -5927,6 +5927,24 @@
    },
    "catalogue_note": "Share of the EU use of each model market commodity that goes to biofuels (tools/build/build_biofuel_market.py). (not re-checked)"
   },
+  "capri_data/baselines/capri_greendeal_ref/1730/market/border_levy_pairs_2030.csv": {
+   "description": "The pairs of policy blocks whose own specific tariff (CAPRI's v_tarSpec, fixed outside the quotas) cuts the flexible levy at another value than the measure's bound rate DATA TARS: the EU's preferences of 0 (sugar from AFR_LDC, ASOCE_LDC, BGD, ETH, NGA), from data_market_1730defaulta (tools/build/build_bilateral_market.py build_border_levy_pairs; KNOWN_ISSUES K282).",
+   "kind": "coefficients",
+   "vintage": "2030 reference",
+   "domain": "market",
+   "status": "live",
+   "rows": 33,
+   "columns": 5,
+   "units": "U_EuPerTon",
+   "read_by_model": [
+    "capri_mod/market/bilateral_solve.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_bilateral_market"
+   },
+   "catalogue_note": "The flexible levy pairs' own specific tariffs (not re-checked)"
+  },
   "capri_data/baselines/capri_greendeal_ref/1730/market/border_measures_2030.csv": {
    "description": "CAPRI's entry prices (DATA TriggerP) and flexible levies (DATA MinBordP) per importer policy block and model commodity, with the bound specific rate DATA TARS and the free-trade exporters (p_doubleZero), from sim_ini_21730 CUR (tools/build/build_bilateral_market.py build_border_measures; docs/dev/MARKET_TRQ_PORT.md, stage 6).",
    "kind": "coefficients",
@@ -6257,6 +6275,20 @@
    },
    "catalogue_note": "GL food demand b parameters (upper triangle) per behavioural region (not re-checked)"
   },
+  "capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_b_2030_recipe.csv": {
+   "description": "capri-mod's own calibration of CAPRI's food demand system (Generalised Leontief) per behavioural region at the 2030 calibration point (block M1, tools/build/build_trim_demand.py; market.gl_terms = 'recipe'): the b terms p_pbGL (upper triangle, CAPRI's order of XX1)",
+   "kind": "calibrated",
+   "vintage": "2030 calibration point",
+   "domain": "market",
+   "status": "live",
+   "rows": 86583,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "no-builder"
+   },
+   "catalogue_note": "capri-mod's own GL food demand b parameters (upper triangle) per behavioural region, used with market.gl_terms = 'recipe' (not re-checked)"
+  },
   "capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_goods_2030.csv": {
    "description": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model: the commitments p_pdGL and the calibration point (CPRI, HCON, the uses, ARM1P) of CAPRI's 2030 calibration (elas_2_1730defaulta and data_market_1730defaulta at CAL; in capri_data/2017/market without the year until 4 December 2026) (tools/build/build_gl_demand.py --year 2030; KNOWN_ISSUES K253)",
    "kind": "coefficients",
@@ -6272,6 +6304,20 @@
    },
    "catalogue_note": "GL food demand commitments and calibration point per behavioural region (tools/build/build_gl_demand.py) (not re-checked)"
   },
+  "capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_goods_2030_recipe.csv": {
+   "description": "capri-mod's own calibration of CAPRI's food demand system (Generalised Leontief) per behavioural region at the 2030 calibration point (block M1; market.gl_terms = 'recipe'): the commitments p_pdGL of capri-mod's calibration, with CAPRI's calibration point (CPRI, HCON, the uses, ARM1P of data_market_1730defaulta at CAL)",
+   "kind": "coefficients",
+   "vintage": "2030 calibration point",
+   "domain": "market",
+   "status": "live",
+   "rows": 3685,
+   "columns": 9,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "no-builder"
+   },
+   "catalogue_note": "capri-mod's own GL commitments with CAPRI's calibration point per behavioural region, used with market.gl_terms = 'recipe' (not re-checked)"
+  },
   "capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_regions_2030.csv": {
    "description": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model: income per head, inhabitants and the reproduction of CAPRI's human consumption with the file's commitments at the point of CAPRI's 2030 calibration (elas_2_1730defaulta and data_market_1730defaulta at CAL; in capri_data/2017/market without the year until 4 December 2026) (tools/build/build_gl_demand.py --year 2030; KNOWN_ISSUES K253)",
    "kind": "coefficients",
@@ -6286,6 +6332,20 @@
     "builder": "build_gl_demand:"
    },
    "catalogue_note": "income per head, inhabitants and the reproduction check of each behavioural region (not re-checked)"
+  },
+  "capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_regions_2030_recipe.csv": {
+   "description": "capri-mod's own calibration of CAPRI's food demand system (Generalised Leontief) per behavioural region at the 2030 calibration point (block M1; market.gl_terms = 'recipe'): income per head, inhabitants and the reproduction of CAPRI's human consumption with capri-mod's terms",
+   "kind": "coefficients",
+   "vintage": "2030 calibration point",
+   "domain": "market",
+   "status": "live",
+   "rows": 80,
+   "columns": 5,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "no-builder"
+   },
+   "catalogue_note": "income per head, inhabitants and the reproduction check with capri-mod's own GL terms, used with market.gl_terms = 'recipe' (not re-checked)"
   },
   "capri_data/baselines/capri_greendeal_ref/1730/market/luc_market_classes_2030.csv": {
    "description": "CAPRI's initial land per UNFCCC land class of the market's land-use-change estimation (p_lucPriorMrk initialLandUse, the 2025 baseline file's land) and the region's inland waters (DATA INLW LEVL CUR), from sim_ini_21730 (tools/build/build_luc_market.py) The 2030 run's (capri_data/2017/market/luc_market_classes.csv until 5 December 2026, KNOWN_ISSUES K253).",
@@ -7734,6 +7794,26 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/EMIMAN.csv": {
+   "description": "CAPRI EMIMAN: the manure stages summed in the gaseous total: housing, grazing, storage, application (envind/ammo.gms l. 1273), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 4,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/EMTYPE.csv": {
+   "description": "CAPRI EMTYPE: the origins of the N losses: grazing, housing, storage, application, runoff and their totals (envind/sets_ammo.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 9,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/END.csv": {
    "description": "CAPRI END: the final products, whose seed and losses on farm the simulation report sets in proportion to production (reports/sol_simy.gms l. 1889-1898), as CAPRI's run built it, in CAPRI's set order",
    "kind": "structure",
@@ -8124,6 +8204,16 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/LFset.csv": {
+   "description": "CAPRI LFset: MITERRA's leaching and runoff items (envind/Miterra/sets_miterra.gms l. 549-555), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 5,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/LUC.csv": {
    "description": "CAPRI LUC: the land transitions between two different classes (sets.gms), as CAPRI's run built it, in CAPRI's set order",
    "kind": "structure",
@@ -8355,6 +8445,16 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/ManType.csv": {
+   "description": "CAPRI ManType: MITERRA's manure types, liquid and solid (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 2,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/ManuType.csv": {
    "description": "CAPRI ManuType: MITERRA's manure types liquid and solid (envind/sets_ammo.gms), in CAPRI's set order",
    "kind": "structure",
@@ -8429,6 +8529,16 @@
    "description": "CAPRI NUTS1A: the NUTS 1 regions, a member state or unit without one standing for it (policy.gms)",
    "kind": "structure",
    "rows": 101,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/NemiFact.csv": {
+   "description": "CAPRI NemiFact: the factors of p_Nemidat and p_nitrBalance (envind/sets_ammo.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 11,
    "columns": 2,
    "origin": {
     "nature": "capri",
@@ -8928,6 +9038,16 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/RU_MS.csv": {
+   "description": "CAPRI RU_MS: each regional unit and its member state (sets.gms)",
+   "kind": "structure",
+   "rows": 250,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/RW_TO_RM.csv": {
    "description": "CAPRI RW_TO_RM: each world region and its market regions (arm/arm_sets.gms; reports/welfare.gms l. 899-909), as CAPRI's run built it",
    "kind": "structure",
@@ -9100,6 +9220,16 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/ScenAppl.csv": {
+   "description": "CAPRI ScenAppl: the low emission application measures LNA_high and LNA_low (envind/Miterra/sets_miterra.gms l. 544-547), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 2,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/SplitActs.csv": {
    "description": "CAPRI SplitActs: the variant activities of DACT (DCOL, DCOH, BULL, BULH, HEIL, HEIH, GRAE, GRAI) (sets.gms, capmod/load_base_data_and_trends.gms), in CAPRI's set order",
    "kind": "structure",
@@ -9190,6 +9320,16 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/allmat.csv": {
+   "description": "CAPRI allmat: the forms of N and CH4 of the loss factors (envind/sets_ammo.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 7,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/ani_Liq.csv": {
    "description": "CAPRI ani_Liq: MITERRA's animal types with liquid manure (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
    "kind": "structure",
@@ -9214,6 +9354,16 @@
    "description": "CAPRI atGrazingExtra: MITERRA's animal types that graze (envind/Miterra/sets_miterra.gms l. 475-485), in CAPRI's set order",
    "kind": "structure",
    "rows": 8,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/atModelMantype.csv": {
+   "description": "CAPRI atModelMantype: each MITERRA animal type and its manure type (envind/Miterra/sets_miterra.gms l. 594-606)",
+   "kind": "structure",
+   "rows": 11,
    "columns": 2,
    "origin": {
     "nature": "capri",
@@ -9303,10 +9453,80 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/emmat.csv": {
+   "description": "CAPRI emmat: the forms emitted from manure (envind/Miterra/sets_miterra.gms l. 433-439), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 6,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/emmatN2.csv": {
+   "description": "CAPRI emmatN2: N2 (envind/Miterra/sets_miterra.gms l. 447-449), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 1,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/emmatN2O.csv": {
+   "description": "CAPRI emmatN2O: N2O (envind/Miterra/sets_miterra.gms l. 456-458), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 1,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/emmatNH3NOx.csv": {
+   "description": "CAPRI emmatNH3NOx: NH3 and NOX (envind/Miterra/sets_miterra.gms l. 451-454), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 2,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/emmatNall.csv": {
+   "description": "CAPRI emmatNall: the gaseous N forms with N2 (envind/Miterra/sets_miterra.gms l. 441-446), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 4,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/emmat_N.csv": {
+   "description": "CAPRI emmat_N: the gaseous N forms NH3, NOX and N2O (envind/sets_ammo.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 3,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/fibreRichFeed.csv": {
    "description": "CAPRI fibreRichFeed: the fibre-rich feeds (sets.gms), in CAPRI's set order",
    "kind": "structure",
    "rows": 3,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/ft.csv": {
+   "description": "CAPRI ft: MITERRA's mineral N fertiliser types, urea and other (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 2,
    "columns": 2,
    "origin": {
     "nature": "capri",
@@ -9347,6 +9567,16 @@
    "description": "CAPRI ghgsLulucfext: ghgsLulucf and GCO2, the items of the LULUCF report's GROF totals (envind/calc_lulucf_carbon.gms l. 776-777), as CAPRI's run built it, in CAPRI's set order",
    "kind": "structure",
    "rows": 12,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/ht.csv": {
+   "description": "CAPRI ht: MITERRA's housing types (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 3,
    "columns": 2,
    "origin": {
     "nature": "capri",
@@ -9576,6 +9806,26 @@
     "builder": "build_code_lists"
    }
   },
+  "capri_data/codes/capri/reg.csv": {
+   "description": "CAPRI reg: MITERRA's regions, NUTS 2 codes and the country codes it adds (envind/Miterra/sets_miterra.gms l. 86-350), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 273,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/rs_to_reg.csv": {
+   "description": "CAPRI rs_to_reg: each CAPRI NUTS 2 unit and its MITERRA region(s) (envind/Miterra/sets_miterra.gms l. 387-395, envind/ammo.gms l. 1269)",
+   "kind": "structure",
+   "rows": 262,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
   "capri_data/codes/capri/setfPact.csv": {
    "description": "CAPRI setfPact: the set-aside and fallow activities (sets.gms, capmod/load_base_data_and_trends.gms), in CAPRI's set order",
    "kind": "structure",
@@ -9588,6 +9838,26 @@
   },
   "capri_data/codes/capri/soil_item.csv": {
    "description": "CAPRI soil_item: the soil carbon items area, climSh, SOC (envind/lulucf_carbon_decl.gms), as CAPRI's run built it, in CAPRI's set order",
+   "kind": "structure",
+   "rows": 3,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/stt.csv": {
+   "description": "CAPRI stt: MITERRA's storage cover types (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
+   "kind": "structure",
+   "rows": 3,
+   "columns": 2,
+   "origin": {
+    "nature": "capri",
+    "builder": "build_code_lists"
+   }
+  },
+  "capri_data/codes/capri/ta.csv": {
+   "description": "CAPRI ta: MITERRA's manure application techniques (envind/Miterra/sets_miterra.gms), in CAPRI's set order",
    "kind": "structure",
    "rows": 3,
    "columns": 2,
@@ -14141,6 +14411,34 @@
     "builder": "build_landscape_options:"
    },
    "catalogue_note": "the landscape features' v_Miti in CAPRI's ini calibration run (costsavings_ini_21730_jul15.gdx): 0 everywhere (not re-checked)"
+  },
+  "capri_data/sources/intermediate/market_calibration/trim_demand_2030.parquet": {
+   "description": "capri-mod's own calibration of CAPRI's GL demand system of human consumption at the 2030 calibration point (the port of arm/trim_elas.gms l. 540-843 with trimdem_decl.gms and trimdem_ini.gms, block M1): per region the commitments p_pdGL (i), the b terms p_pbGL (i, j, CAPRI's order of XX1) and the elasticities p_elasDem (j a product, INPE or INCE)",
+   "kind": "calibrated",
+   "vintage": "2030",
+   "domain": "sources",
+   "status": "source",
+   "rows": 264468,
+   "columns": 5,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "source-extract"
+   },
+   "catalogue_note": "capri-mod's own calibration of the GL demand system at the 2030 point (tools/build/build_trim_demand.py, block M1); checked against CAPRI's elas_2_1730 by tools/check/check_trim_demand.py (not re-checked)"
+  },
+  "capri_data/sources/intermediate/market_calibration/trim_demand_2030_solves.parquet": {
+   "description": "the GL demand calibration's solves per region: IPOPT's status, the objective (FitElas_), the largest row violation, CAPRI's p_nTries and p_nInfesTrimPar, and the commitments' total F where the step after the solve moved it to its lower bound (empty elsewhere; KNOWN_ISSUES K280)",
+   "kind": "calibrated",
+   "vintage": "2030",
+   "domain": "sources",
+   "status": "source",
+   "rows": 80,
+   "columns": 7,
+   "units": "U_1unit",
+   "origin": {
+    "nature": "source-extract"
+   },
+   "catalogue_note": "the statuses and objectives of the GL demand calibration's solves per region (tools/build/build_trim_demand.py) (not re-checked)"
   },
   "capri_data/sources/intermediate/technology/techn_fact_2030.parquet": {
    "description": "CAPRI's technology factors p_technFact(region, activity, row, tech) at its 2030 simulation start (intens/techf.gms, fert/fertned.gms, sugar/techf.gms, policy/rd_logic.gms): row LEVL the technology's share of the activity at the calibration point, the other rows the relative change of the coefficient against the mean; from the sim_ini_21730 restart file (tools/build/build_techn_2030.py).",

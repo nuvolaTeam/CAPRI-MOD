@@ -25,6 +25,99 @@ and `docs/KNOWN_ISSUES.md`.
 
 ---
 
+## 2026-12-12: the EU's sugar levy cut at the pair's own tariff (K282); capri-mod's own GL demand terms built (M1, K280)
+
+- **K282, the flexible levy** (capri_mod/market/bilateral_solve.py; tools/build/build_bilateral_market.py
+  build_border_levy_pairs; capri_data/baselines/capri_greendeal_ref/1730/market/border_levy_pairs_2030.csv): CAPRI
+  cuts the flexible levy at the pair's own specific tariff (FlexLevy_, arm/market_model.gms l. 3258-3268); the model
+  cut it at the bound rate DATA TARS for every pair outside a quota. The EU's sugar from the LDCs (AFR_LDC, ASOCE_LDC,
+  BGD, ETH, NGA) enters at 0 (v_tarSpec fixed at 0, data_market_1730defaulta; p_doubleZero has no entry for sugar), so
+  it pays no levy in CAPRI; in the model the levy (up to 661 EUR/t) absorbed the LDCs' price changes and held their
+  import price at the minimum border price. Market alone on CAPRI's Green Deal supply change (test B,
+  tools/check/check_capri_gd_market.py): EU-West's sugar price +13.30% (CAPRI +13.51%, before +12.46%), the LDCs'
+  +9.22% (CAPRI +9.39%, before +22.61%); bilateral imports' median gap to CAPRI 0.02 points (before 0.22), exports'
+  0.04 (0.16). Only sugar and the products linked to it (bioethanol, DDGS, feed energy) moved by more than 0.05 points.
+  The check's import and export sums also counted the reporting row EU27 (an exporter's flows to the EU twice): left
+  out. Test test_the_flexible_levy_is_cut_at_the_pairs_own_specific_tariff.
+- **M1 built** (tools/build/build_trim_demand.py; capri_data/sources/intermediate/market_calibration/
+  trim_demand_2030.parquet and its solves; build_gl_demand.py --terms recipe: gl_demand_*_2030_recipe.csv): all 80
+  regions solved (78 at IPOPT's acceptable level, 2 optimal; largest row violation 5.2e-7); against CAPRI's
+  elas_2_1730defaulta the elasticities 173,929 of 174,200 within 1% (own-price and income all), the commitments 3,042
+  of 3,685 (every one in 66 of 80 regions), the B terms 59,784 of 86,583. The commitments' total moved to its lower
+  bound after the solve in 16 regions (K280, kept by the lead's decision; DEP-67). The model reads CAPRI's terms by
+  default (market.gl_terms "capri"); test test_the_gl_terms_of_capri_mod_s_own_calibration.
+- **The year's input list**: K279's land market recipe files, the GL recipe files and the levy pairs (182 inputs).
+
+---
+
+## 2026-12-11 (night): GAMS's parallel assignments in two ports (K281)
+
+- **The fertiliser estimation's expected soil surplus** (capri_mod/fert/equations/ferttrm_cor_tj.py,
+  p_nutSurSoiKtMean): every region now reads the member state's value from before the statement, as GAMS's parallel
+  assignment does (it had read the member state's new value). Austria's estimation: CAPREG's stored solution with a
+  median relative gap of 8.7e-8 (2.4e-5 before), all 1,345 within 1% as before.
+- **The land supply recipe's similar-region priors** (tools/build/build_land_supply_recipe.py): a region imputed in the
+  statement no longer counts as similar for the later ones. Rebuilt the recipe's 2030 land terms and posteriors, its
+  activity terms and the files built from them (pmp_recipe_2030, its mix, land_market_2030_recipe and its regions).
+  Land terms within 1% of CAPRI's 53.7% (53.6%); the recipe's activity terms: the same 19 outside 1%.
+
+## 2026-12-11 (night): the fertiliser estimation's phase-1 marginals (an option, off by default)
+
+- **What it is** (capri_mod/fert/equations/fert_mod.py, solve_m_fertDist_phase1 and _bound_marginals; the option
+  phase1_marginals of ferttrm_cor_tj.solve_loop_m_fertDist): after an infeasible try, CAPRI's loop widens the bounds of
+  the variables whose marginals are non-zero (ferttrm_cor_tj.gms l. 1592-1634). CAPRI takes those marginals from
+  CONOPT's phase 1. The option writes that phase out (minimise the rows' total violation within the bounds) and takes
+  the marginals at its end point, instead of those where IPOPT's restoration phase stopped. Beyond the port (K278).
+- **Measured** (base year, CAPRI's start, the Uno-then-IPOPT rule): Romania 579 of 1,376 values within 1% of CAPREG's,
+  against 527 without the option (10 tries, 3 widenings in both); Albania unchanged (137 of 164, the same optimum
+  after 9 tries). A variant that also restarted from the phase-1 point was worse in Romania (57 of 1,376) and was
+  dropped.
+- **Test:** test_the_phase1_marginals_steer_albanias_widening_as_without_them.
+
+## 2026-12-11 (night): the base year's N balance (reports/calc_nbalance.gms, the rest of R3)
+
+- **The report ported** (capri_mod/environmental/equations/calc_nbalance.py, calc_nbalance_report and its blocks,
+  CAPRI's GAMS above each): the export with the crops (EXPPRD), the animals' losses per head and in total (GASANI,
+  RUNANI, the ammonia stages), the mineral fertiliser and its losses (MINFER, GASMIN, RUNMIN, NH3MIN, NH3TOT), the
+  excretion (EXCRET), the manure trade (MTRADE, %ManureTradeNEW% on), deposition, mineralisation, residues and their
+  N2O, biological fixation, the sums (IMPORT, SURSOI, SURTOT, GASTOT, RUNTOT), the surplus's fate (LEACHI, DENITR,
+  ACCUMU) and each crop's surplus per ha. The accounts' phosphate forms in the same module are unchanged.
+- **Checked on all 35 member states** at capreg.gms l. 2313 (the units, CAPRI's stored posteriors as the levels, the
+  base year's losses): 10,058 of 10,058 balance rows within 1% of res_17 (stored per ha of UAAR); every crop's surplus
+  per ha equal to res_17's from its own rows per crop (DK, AT, DE, FR, PL, IT: GRAS aside, a later aggregation's).
+  Tests: the Austria balance test now covers the N balance rows; test_the_crops_n_surplus_is_capregs_from_its_own_rows
+  (DK, AT).
+- **The store of the base-year estimation** (fert/store_ferttrm_results.gms "BAS": capri_mod/fert/equations/
+  store_ferttrm_results.py) and the manure shares fixed before it (ferttrm_bas.gms l. 245, capri_mod/pipeline/capreg/
+  equations/ferttrm_bas.v_manureShare_fx). Check (check_capreg_fert_dist_2017.py --start capri --store-only, CAPRI's
+  posteriors of the units as levels, no solve), all 35 member states: 348,180 of 350,580 records of CAPRI's
+  priFertDist files at "BAS" within 1%; the other 2,400 are Albania's and Romania's, whose stored bounds and manure
+  shares are those after CAPRI's solve loop widened the bounds and reset the start (the check runs no loop). Found on
+  the way: the NUTS 1 regions' rate corrections and manure shares are stored at their start values (no statement after
+  the solve writes them). Test: test_austrias_stored_base_year_posteriors_are_capregs.
+
+## 2026-12-11 (night): the base year's N losses (envind/ammo.gms, R4 of the base-year port)
+
+- **envind/ammo.gms's N part ported** (capri_mod/environmental/equations/ammo.py): MITERRA's loss factors of CAPRI's
+  activities (p_Nemidat: grazing, housing, storage, application, runoff, leaching, biofiltration, the mineral N), the
+  losses relative to the N excreted or applied (p_emiLoss), the fate of the soil surplus (p_nitrBalance), the
+  aggregates and the deletions, with CAPRI's GAMS above each function. The blocks follow GAMS's assignment rules
+  (a $ on the left writes only where it holds), because CAPRI does not reset p_Nemidat and p_emiLoss between the calls
+  of the file. MITERRA's tables are read by capri_mod/environmental/miterra_inputs.py; 21 more of CAPRI's sets
+  (reg, rs_to_reg, RU_MS, the matter and loss sets) in capri_data/codes/capri. ammo_ch4.py's lookups are now
+  case-insensitive, as GAMS compares labels (results unchanged).
+- **CAPREG's base-year task runs the file twice** (capri_mod/pipeline/capreg/base_year_ammo.py): on the time series
+  task's levels (capreg/load_restart_point.gms l. 93), then on the base year's (capreg.gms l. 2076), the second
+  starting from the first's factors. In a member state that is one regional unit, the split activities keep the
+  first call's runoff factors (Denmark's dairy cows: 0.0404 of the N excreted; 0.0363 with the second call alone).
+- **Checked on all 35 member states:** p_Nemidat equal to the time series file's in its 26,011 records outside the
+  manure systems' shares (that task takes them from the GHG inventories); every animal's GASANI / MANN and RUNANI /
+  MANN in res_17 (8,920) to 4e-16; GASMIN, RUNMIN and NH3MIN over MINFER (945) within 1%; the soil surplus' factors
+  equal to the time series file's. With these losses CAPREG's rows after the fertiliser estimation are all within 1%
+  of res_17 (35,586 rows), GNH3 included (5,628, was 1,467): the stand-in read from res_17
+  (base_year_fert.p_emiLoss_GasRunTot_animals) is removed. Tests: test_the_base_year_emission_losses_are_capregs (DK,
+  AT), test_the_second_call_keeps_the_split_activities_factors_of_the_first.
+
 ## 2026-12-11 (evening): the fertiliser estimation's solver; the land terms switch
 
 - **K278 narrowed.** CAPREG's base-year fertiliser estimation solved by Uno's filter SQP (unopy) where the model has at

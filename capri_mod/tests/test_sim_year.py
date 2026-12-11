@@ -18,6 +18,7 @@ DATA = ROOT / "capri_data"
 
 #: "{SIMY}" names in the code that are not files of the year: data keys, columns, folder and trajectory names
 NOT_FILES = {"{SIMY}", "_{SIMY}", "catc_share_{SIMY}", "catc_cost_eur_ha_{SIMY}", "capri_ref_{SIMY}", "pmp_capri_{SIMY}", "land_market_{SIMY}",
+             "land_market_{SIMY}_recipe",
              "scenarios/capri_ref_{SIMY}"}
 
 
@@ -56,7 +57,7 @@ def test_a_year_without_its_inputs_stops_naming_them(tmp_path):
     miss = missing_sim_year_inputs(2040, root=tmp_path)
     assert len(miss) == len(SIM_YEAR_INPUTS) + len(TRAJECTORY_INPUTS)
     assert tmp_path / "baselines" / "capri_greendeal_ref" / "1740" / "supply" / "input_coefs_2040.csv" in miss
-    with pytest.raises(FileNotFoundError, match=r"simulation year 2040: 178 of its inputs are missing"):
+    with pytest.raises(FileNotFoundError, match=r"simulation year 2040: 184 of its inputs are missing"):
         check_sim_year_inputs(2040, root=tmp_path)
     check_sim_year_inputs(2030)                                     # the repository's 2030 inputs: nothing missing
 

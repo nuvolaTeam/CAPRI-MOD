@@ -1,0 +1,10 @@
+code,text
+APPL,application of (an)organic fertilizer
+GASTOT,total gaseous emissions from manure
+RUNTOT,total runoff from surface & housing & storage
+HOUS,stable
+STOR,storage
+GRAZ,meadowing
+RunSURF,runoff from surface
+RunHous,runoff from housing or storage
+GasRunTot,total runoff and gaseous emissions

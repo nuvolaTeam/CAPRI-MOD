@@ -256,6 +256,30 @@ def test_austrias_fertiliser_estimation_is_capregs():
     assert len(d) > 1300 and (d.result == "within 1%").all(), d[d.result != "within 1%"].head().to_string()
 
 
+def test_the_phase1_marginals_steer_albanias_widening_as_without_them():
+    """Albania's m_fertDist is infeasible from CAPRI's start, so CAPRI's loop widens bounds from the marginals of the
+    failed tries (ferttrm_cor_tj.gms l. 1592-1634). With the option phase1_marginals (beyond the port, K278) those
+    marginals come from the written-out phase 1 at the point of least infeasibility: 7 variables at a bound. Albania
+    then widens as with the marginals of IPOPT's end point and reaches the same optimum after 9 tries."""
+    sys.path[:0] = [str(ROOT / "tools" / "lib"), str(ROOT / "tools" / "check")]
+    import check_capreg_fert_dist_2017 as C
+    from capri_mod.fert.equations import ferttrm_cor_tj as T
+    from capri_mod.projection.equations import load_base_data_and_trends as ly
+    pytest.importorskip("unopy")
+    ys = ly.YearSets.from_codes()
+    try:
+        st, _ = C.fert_state("AL", ys, "priors")
+        st2, _ = C.fert_state("AL", ys, "priors")
+    except Exception as e:                      # the raw set unreachable
+        pytest.skip(f"CAPRI's files not reachable: {e}")
+    lines = []
+    out = T.solve_loop_m_fertDist(st, phase1_marginals=True, log=lines.append)
+    off = T.solve_loop_m_fertDist(st2)
+    assert any("phase 1:" in s and "7 marginals" in s for s in lines), lines
+    assert out["status"] == "Solve_Succeeded" and out["WidenBounds"] == off["WidenBounds"] == 2
+    assert out["Try"] == off["Try"] == 9 and abs(out["objective"] - off["objective"]) < 1e-6 * abs(off["objective"])
+
+
 def test_denmarks_rates_per_crop_follow_the_flows_as_capregs():
     """fert/calc_dist_per_crop.gms on Denmark's estimation, solved with CAPRI's loop: the rates per crop (NMIN, NMAN,
     NCRD, the retention rows, NMIR, P and K alike) within 1% of CAPREG's stored base year wherever their group's flows
@@ -282,7 +306,9 @@ def test_austrias_aggregates_and_balance_rows_after_the_estimation_are_capregs()
     """fert/ferttrm_cor_tj.gms l. 1771-2152 on CAPRI's stored posteriors of Austria's regions (no solve, so the check is
     of these statements alone): the member state's and NUTS 1 regions' factors and flows within 1% of CAPRI's stored
     aggregates, and the rows CAPREG stores after the estimation (GROF, CORF, NETF, INTF, LOSF, UVAG of manure, the
-    member state's MINS) within 1% of res_17. GNH3 waits for the base year's emission losses (envind/ammo.gms)."""
+    member state's MINS), the animals' ammonia (GNH3, from the base year's emission losses of envind/ammo.gms,
+    capri_mod/pipeline/capreg/base_year_ammo.py) and the units' N balance rows (reports/calc_nbalance.gms at
+    capreg.gms l. 2313: EXPPRD ... SURSOI, LEACHI, per ha of UAAR as res_17 stores them) within 1% of res_17."""
     sys.path[:0] = [str(ROOT / "tools" / "lib"), str(ROOT / "tools" / "check")]
     import check_capreg_fert_dist_2017 as C
     from capri_mod.projection.equations import load_base_data_and_trends as ly
@@ -294,5 +320,106 @@ def test_austrias_aggregates_and_balance_rows_after_the_estimation_are_capregs()
     a = C.compare_aggregates(st, capri, year_sets)
     assert len(a) > 600 and (a.result == "within 1%").all(), a[a.result != "within 1%"].head().to_string()
     b = C.compare_balance(st, capri, year_sets)
-    b = b[~b.key.str.endswith("GNH3")]
-    assert len(b) > 300 and (b.result == "within 1%").all(), b[b.result != "within 1%"].head().to_string()
+    assert b.key.str.endswith("GNH3").sum() > 200, "no GNH3 rows compared"
+    assert b.variable.str.startswith("DATA N balance").sum() > 250, "no N balance rows compared"
+    assert len(b) > 500 and (b.result == "within 1%").all(), b[b.result != "within 1%"].head().to_string()
+
+
+def _base_year_ammo(cc: str):
+    """The port's base-year (p_Nemidat, p_emiLoss, p_nitrBalance) of a member state and res_17's DATA at "Y"."""
+    sys.path[:0] = [str(ROOT / "tools" / "lib")]
+    from raw_set import symbol
+    from capri_mod.pipeline.capreg import base_year_ammo as BA
+    ms = next(m for m in capri_set("MS") if m[:2] == cc)
+    mr = set(capri_pairs("MAP_RR"))
+    ru = sorted(r for r in capri_set("RU") if r == ms or (ms, r) in mr)
+    rs = sorted({ms} | set(ru) | {r for r in capri_set("SRNUTS1") if (ms, r) in mr})
+    try:
+        res = symbol(f"results/capreg/res_17{cc}", "DATA2")
+        tsd = symbol(f"results/capreg/Capreg_tseries/{cc}_17", "DATA")
+    except Exception as e:                      # the raw set unreachable
+        pytest.skip(f"CAPRI's files not reachable: {e}")
+    res = res[(res.d4 == "Y") & res.d1.isin(rs) & res.value.notna()]
+    DATA = {(r, c, w): float(v) for r, c, w, v in zip(res.d1, res.d2, res.d3, res.value)}
+    tsd = tsd[(tsd.d4 == "Y") & (tsd.d3 == "LEVL") & tsd.d1.isin(rs) & tsd.value.notna()]
+    restart = {(r, c, "LEVL"): float(v) for r, c, v in zip(tsd.d1, tsd.d2, tsd.value)}
+    sets = (capri_set("DACT"), capri_pairs("DACT_TO_PACT"), capri_set("MACT"))
+    out = BA.base_year_ammo(ms, ru, rs, BA.levels(restart, rs, *sets), BA.levels(DATA, rs, *sets))
+    return out, DATA, ru
+
+
+@pytest.mark.parametrize("cc", ["DK", "AT"])
+def test_the_base_year_emission_losses_are_capregs(cc):
+    """envind/ammo.gms's two calls of CAPREG's base-year task (capri_mod/pipeline/capreg/base_year_ammo.py): every
+    animal's gaseous and runoff losses per unit of N excreted equal res_17's GASANI / MANN and RUNANI / MANN (calc_
+    nbalance.gms), and the mineral N's GASMIN, RUNMIN and NH3MIN over MINFER. Denmark is one regional unit: its split
+    activities' runoff holds what the first call left (the second call alone gives 10% less)."""
+    (_p, e, _nb), DATA, ru = _base_year_ammo(cc)
+    maact = set(capri_set("MAACT"))
+    n = 0
+    for (r, a, w), mann in DATA.items():
+        if w != "MANN" or not mann or r not in ru or a not in maact:
+            continue
+        for item, typ in (("GASANI", "GASTOT"), ("RUNANI", "RUNTOT")):
+            assert e.get((r, a, "N", typ), 0.0) == pytest.approx(DATA.get((r, a, item), 0.0) / mann, rel=1e-9, abs=1e-12), (r, a, item)
+            n += 1
+    for r in ru:
+        minfer = DATA.get((r, "MINFER", "NITF"), 0.0)
+        for item, (m, t) in (("GASMIN", ("N", "GASTOT")), ("RUNMIN", ("N", "RUNTOT")), ("NH3MIN", ("NH3", "GASTOT"))):
+            assert minfer * e.get((r, "NETF", m, t), 0.0) == pytest.approx(DATA.get((r, item, "NITF"), 0.0), rel=1e-9), (r, item)
+            n += 1
+    assert n > 30
+
+
+def test_the_second_call_keeps_the_split_activities_factors_of_the_first():
+    """CAPRI does not reset p_Nemidat between the calls of envind/ammo.gms: in Denmark (one regional unit) the dairy
+    cows' runoff of the base year holds the factors the first call copied to DCOL (l. 1145). Run alone, the second
+    call gives about 10% less, as the first call's absence would (res_17: 0.0404 of the N excreted)."""
+    from capri_mod.environmental.equations import ammo as AM
+    from capri_mod.environmental.miterra_inputs import read_miterra_inputs
+    from capri_mod.pipeline.capreg import base_year_ammo as BA
+    (_p, e, _nb), DATA, ru = _base_year_ammo("DK")
+    capri = DATA[("DK000000", "DCOL", "RUNANI")] / DATA[("DK000000", "DCOL", "MANN")]
+    assert e[("DK000000", "DCOL", "N", "RUNTOT")] == pytest.approx(capri, rel=1e-9)
+    sets = (capri_set("DACT"), capri_pairs("DACT_TO_PACT"), capri_set("MACT"))
+    alone = AM.ammo_call(read_miterra_inputs(), BA.ammo_sets("DK000000", ru, ["DK000000"]),
+                         BA.levels(DATA, ["DK000000"], *sets), BA.CAPREG_SCEN_YEAR)[1]
+    assert alone[("DK000000", "DCOL", "N", "RUNTOT")] < 0.95 * capri
+
+
+@pytest.mark.parametrize("cc", ["DK", "AT"])
+def test_the_crops_n_surplus_is_capregs_from_its_own_rows(cc):
+    """reports/calc_nbalance.gms l. 357-364 (calc_nbalance.DATA_SURSOI_crops) on CAPREG's stored rows per crop (NMIN,
+    NMAN, NCRD, NRET), the base year's losses and the time series file's p_nitrFact: every crop's N surplus to the soil
+    per ha and its mean over the farmland as res_17 holds them. GRAS is no column of the report (MCACT holds GRAE and
+    GRAI); res_17's GRAS row comes from a later aggregation."""
+    from raw_set import symbol
+    from capri_mod.environmental.equations import calc_nbalance as NB
+    (_p, e, _nb), DATA, ru = _base_year_ammo(cc)
+    nf = symbol(f"results/capreg/Capreg_tseries/{cc}_17", "p_nitrFact")
+    p_nitrFact = {(r, c, str(i).upper()): float(v) for r, c, i, v in zip(nf.d1, nf.d2, nf.d3, nf.value)}
+    mcact = set(capri_set("MCACT"))
+    capri = {k: v for k, v in DATA.items() if k[0] in ru and k[2] == "SURSOI" and (k[1] in mcact or k[1] == "UAAR")}
+    D = {k: v for k, v in DATA.items() if k[2] != "SURSOI"}
+    NB.DATA_SURSOI_crops(D, ru, capri_set("MCACT"), e, p_nitrFact)
+    assert len(capri) > 20
+    for k, c in capri.items():
+        assert D.get(k, 0.0) == pytest.approx(c, rel=1e-6, abs=1e-6), k
+
+
+def test_austrias_stored_base_year_posteriors_are_capregs():
+    """fert/store_ferttrm_results.gms "BAS" (capri_mod/fert/equations/store_ferttrm_results.py) after ferttrm_bas.gms
+    l. 245 fixes the manure shares, on CAPRI's stored posteriors of Austria's units (no solve) aggregated to the member
+    state and NUTS 1: every record CAPRI stored at "BAS" that the store writes (the flows' and factors' posteriors and
+    bounds, the need factors' and manure shares' priors and accuracies, the rate posteriors, the manure trade) within
+    1% of CAPRI's priFertDist file."""
+    sys.path[:0] = [str(ROOT / "tools" / "lib"), str(ROOT / "tools" / "check")]
+    import check_capreg_fert_dist_2017 as C
+    from capri_mod.projection.equations import load_base_data_and_trends as ly
+    year_sets = ly.YearSets.from_codes()
+    try:
+        st, capri = C.fert_state("AT", year_sets, "capri")
+    except Exception as e:                      # the raw set unreachable
+        pytest.skip(f"CAPRI's files not reachable: {e}")
+    d = C.compare_store(st, capri, year_sets)
+    assert len(d) > 10000 and (d.result == "within 1%").all(), d[d.result != "within 1%"].head().to_string()

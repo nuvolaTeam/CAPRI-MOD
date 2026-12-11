@@ -23,6 +23,11 @@ At that point the file's commitments do not reproduce CAPRI's human consumption 
 simulation re-fits them there at its start (arm/prep_market.gms l. 749, recalibrate_commitments.gms, m_trimGLCommits),
 as the model does (capri_mod/market/demand.py _gl_refit); the b terms are held.
 
+The terms (--terms): "capri" (the default) CAPRI's calibration as above; "recipe" (2030 only) capri-mod's own
+calibration of the same system at the same point, the port of CAPRI's (block M1 of the market calibration:
+tools/build/build_trim_demand.py, capri_data/sources/intermediate/market_calibration/trim_demand_2030.parquet), written
+with the suffix _recipe (gl_demand_goods_2030_recipe.csv, ...), read by the model with market.gl_terms = "recipe".
+
 Outputs (the year's folder, each name with _<year>):
   gl_demand_goods.csv    rms, model_region, good, model_commodity, d, cpri, hcon, use, arm1p   (use: HCON + FEED +
                          PROC + BIOF + INDM + LOSM of the good, CAL; arm1p: the Armington price ARM1P of the good in
@@ -32,7 +37,7 @@ Outputs (the year's folder, each name with _<year>):
   gl_demand_regions.csv  rms, model_region, Y, inha, max_rel_err                         (check at CAL; the
                          file's commitments at the point)
 
-    python tools/build/build_gl_demand.py [--year 2030 | 2017]
+    python tools/build/build_gl_demand.py [--year 2030 | 2017] [--terms capri | recipe]
 """
 from __future__ import annotations
 import re, sys
@@ -84,6 +89,23 @@ def read_elas(year):
     return d, b
 
 
+#: capri-mod's own GL terms (tools/build/build_trim_demand.py)
+TRIM_DEMAND = ROOT / "capri_data" / "sources" / "intermediate" / "market_calibration" / "trim_demand_2030.parquet"
+
+
+def read_trim_demand():
+    """The GL terms of capri-mod's calibration (--terms recipe), as read_elas returns CAPRI's: (d, b)."""
+    from _sources_io import read_source
+    t = read_source(TRIM_DEMAND)
+    d, b = defaultdict(dict), defaultdict(dict)
+    for r, par, i, j, v in t[["region", "parameter", "i", "j", "value"]].itertuples(index=False):
+        if par == "p_pdGL":
+            d[r][i] = float(v)
+        elif par == "p_pbGL":
+            b[r][(i, j)] = float(v)
+    return d, b
+
+
 def read_data(regions, year):
     v = {}
     pat = re.compile(r"^'([^']*)'\.'([^']*)'\.'([^']*)'\.'" + DATA_COL[year] + r"'\s+(\S+)")
@@ -121,12 +143,17 @@ def main() -> None:
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--year", type=int, default=2030, choices=sorted(ELAS))
-    year = ap.parse_args().year
+    ap.add_argument("--terms", default="capri", choices=("capri", "recipe"))
+    args = ap.parse_args()
+    year, terms = args.year, args.terms
+    if terms == "recipe" and year != 2030:
+        ap.error("--terms recipe: the calibration is at the 2030 point")
+    sfx = "_recipe" if terms == "recipe" else ""
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.inputs import year_dir
     out = year_dir(ROOT / "capri_data", year) / "market"
     out.mkdir(parents=True, exist_ok=True)
-    d, b = read_elas(year)
+    d, b = read_trim_demand() if terms == "recipe" else read_elas(year)
     r2m = rms_to_rm()
     regions = sorted(d)
     v = read_data(set(regions), year)
@@ -167,10 +194,10 @@ def main() -> None:
             rows_g.append((r, mr, g, g2m.get(g, ""), dv[i], p[i] * 1000.0, q[i], use, v.get((rm, "ARM1P", g), float("nan"))))
         rows_r.append((r, mr, Y, inha, err))
     pd.DataFrame(rows_g, columns=["rms", "model_region", "good", "model_commodity", "d", "cpri", "hcon", "use", "arm1p"]) \
-        .to_csv(out / f"gl_demand_goods_{year}.csv", index=False)
-    pd.DataFrame(rows_b, columns=["rms", "i", "j", "b"]).to_csv(out / f"gl_demand_b_{year}.csv", index=False)
+        .to_csv(out / f"gl_demand_goods_{year}{sfx}.csv", index=False)
+    pd.DataFrame(rows_b, columns=["rms", "i", "j", "b"]).to_csv(out / f"gl_demand_b_{year}{sfx}.csv", index=False)
     reg = pd.DataFrame(rows_r, columns=["rms", "model_region", "Y", "inha", "max_rel_err"])
-    reg.to_csv(out / f"gl_demand_regions_{year}.csv", index=False)
+    reg.to_csv(out / f"gl_demand_regions_{year}{sfx}.csv", index=False)
     print(f"{year}: {len(reg)} regions, {len(rows_g)} region-goods, {len(rows_b)} b terms; worst reproduction of "
           f"CAPRI's food demand at the point with the file's commitments: {reg.max_rel_err.max():.2e}")
     print(reg.groupby("model_region").rms.count().to_dict())

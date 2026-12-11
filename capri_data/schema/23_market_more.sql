@@ -725,6 +725,53 @@ INSERT INTO value_units VALUES
   ('mkt_feed_byproducts_2017', 'weight', NULL, 'open', 'feed_byproducts_2017.weight: unit to be established'),
   ('mkt_feed_byproducts_2017', 'prod0_kt', NULL, 'open', 'feed_byproducts_2017.prod0_kt: unit to be established');
 
+-- file: capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_b_2030_recipe.csv
+CREATE TABLE mkt_gl_demand_b_2030_recipe (
+    rms VARCHAR NOT NULL,
+    i VARCHAR NOT NULL,
+    j VARCHAR NOT NULL,
+    b DOUBLE NOT NULL,
+    PRIMARY KEY (rms, i, j)
+);
+COMMENT ON TABLE mkt_gl_demand_b_2030_recipe IS 'capri-mod''s own calibration of CAPRI''s food demand system (Generalised Leontief) per behavioural region at the 2030 calibration point (block M1, tools/build/build_trim_demand.py; market.gl_terms = ''recipe''): the b terms p_pbGL (upper triangle, CAPRI''s order of XX1)';
+INSERT INTO value_units VALUES
+  ('mkt_gl_demand_b_2030_recipe', 'b', NULL, 'open', 'gl_demand_b_2030_recipe.b: unit to be established');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_goods_2030_recipe.csv
+CREATE TABLE mkt_gl_demand_goods_2030_recipe (
+    rms VARCHAR NOT NULL,
+    model_region VARCHAR NOT NULL,
+    good VARCHAR NOT NULL,
+    model_commodity VARCHAR,
+    d DOUBLE NOT NULL,
+    cpri DOUBLE NOT NULL,
+    hcon DOUBLE NOT NULL,
+    use DOUBLE NOT NULL,
+    arm1p DOUBLE NOT NULL
+);
+COMMENT ON TABLE mkt_gl_demand_goods_2030_recipe IS 'capri-mod''s own calibration of CAPRI''s food demand system (Generalised Leontief) per behavioural region at the 2030 calibration point (block M1; market.gl_terms = ''recipe''): the commitments p_pdGL of capri-mod''s calibration, with CAPRI''s calibration point (CPRI, HCON, the uses, ARM1P of data_market_1730defaulta at CAL)';
+INSERT INTO value_units VALUES
+  ('mkt_gl_demand_goods_2030_recipe', 'd', NULL, 'open', 'gl_demand_goods_2030_recipe.d: unit to be established'),
+  ('mkt_gl_demand_goods_2030_recipe', 'cpri', NULL, 'open', 'gl_demand_goods_2030_recipe.cpri: unit to be established'),
+  ('mkt_gl_demand_goods_2030_recipe', 'hcon', NULL, 'open', 'gl_demand_goods_2030_recipe.hcon: unit to be established'),
+  ('mkt_gl_demand_goods_2030_recipe', 'use', NULL, 'open', 'gl_demand_goods_2030_recipe.use: unit to be established'),
+  ('mkt_gl_demand_goods_2030_recipe', 'arm1p', NULL, 'open', 'gl_demand_goods_2030_recipe.arm1p: unit to be established');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_regions_2030_recipe.csv
+CREATE TABLE mkt_gl_demand_regions_2030_recipe (
+    rms VARCHAR NOT NULL,
+    model_region VARCHAR NOT NULL,
+    Y DOUBLE NOT NULL,
+    inha DOUBLE NOT NULL,
+    max_rel_err DOUBLE NOT NULL,
+    PRIMARY KEY (rms, model_region)
+);
+COMMENT ON TABLE mkt_gl_demand_regions_2030_recipe IS 'capri-mod''s own calibration of CAPRI''s food demand system (Generalised Leontief) per behavioural region at the 2030 calibration point (block M1; market.gl_terms = ''recipe''): income per head, inhabitants and the reproduction of CAPRI''s human consumption with capri-mod''s terms';
+INSERT INTO value_units VALUES
+  ('mkt_gl_demand_regions_2030_recipe', 'Y', NULL, 'open', 'gl_demand_regions_2030_recipe.Y: unit to be established'),
+  ('mkt_gl_demand_regions_2030_recipe', 'inha', NULL, 'open', 'gl_demand_regions_2030_recipe.inha: unit to be established'),
+  ('mkt_gl_demand_regions_2030_recipe', 'max_rel_err', NULL, 'open', 'gl_demand_regions_2030_recipe.max_rel_err: unit to be established');
+
 -- file: capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_b_2030.csv
 CREATE TABLE mkt_gl_demand_b_2030 (
     rms VARCHAR NOT NULL,
@@ -1171,6 +1218,19 @@ COMMENT ON TABLE mkt_border_pairs_2030 IS 'CAPRI''s entry price pairs: p_entryPr
 INSERT INTO value_units VALUES
   ('mkt_border_pairs_2030', 'entry_fac', 'U_ratio', 'builder', 'CAPRI p_entryPriceFac, a calibration factor of the entry price driver (dimensionless)'),
   ('mkt_border_pairs_2030', 'pref_trig', 'U_EuPerTon', 'builder', 'CAPRI p_trqBilat PrefTrigPrice');
+
+-- file: capri_data/baselines/capri_greendeal_ref/1730/market/border_levy_pairs_2030.csv
+CREATE TABLE mkt_border_levy_pairs_2030 (
+    importer VARCHAR NOT NULL,
+    exporter VARCHAR NOT NULL,
+    commodity VARCHAR NOT NULL,
+    tars DOUBLE NOT NULL,
+    exporter_regions VARCHAR NOT NULL,
+    PRIMARY KEY (importer, exporter, commodity)
+);
+COMMENT ON TABLE mkt_border_levy_pairs_2030 IS 'The pairs of policy blocks whose own specific tariff (CAPRI''s v_tarSpec, fixed outside the quotas) cuts the flexible levy at another value than the measure''s bound rate DATA TARS: the EU''s preferences of 0 (sugar from AFR_LDC, ASOCE_LDC, BGD, ETH, NGA), from data_market_1730defaulta (tools/build/build_bilateral_market.py build_border_levy_pairs; KNOWN_ISSUES K282).';
+INSERT INTO value_units VALUES
+  ('mkt_border_levy_pairs_2030', 'tars', 'U_EuPerTon', 'builder', 'CAPRI v_tarSpec of the pair (its bounds equal)');
 
 -- file: capri_data/2017/market/policy_blocks.csv
 CREATE TABLE mkt_policy_blocks (

@@ -46,9 +46,17 @@ class DemandMixin(MarketStateMixin):
             inp = self._inp()
             # the run's year (KNOWN_ISSUES K253): CAPRI's 2030 calibration in a 2030 run; in a base-year run the
             # elasticity file of the base year on the ex-post point, Data_CAL "BAS" (tools/build/build_gl_demand.py)
-            goods = inp.csv(_sim_name("gl_demand_goods_{SIMY}.csv"), keep_default_na=False, na_values=[""])
-            bb = inp.csv(_sim_name("gl_demand_b_{SIMY}.csv"))
-            regs = inp.csv(_sim_name("gl_demand_regions_{SIMY}.csv")).set_index("rms")
+            # market.gl_terms: "capri" CAPRI's calibration of the year; "recipe" capri-mod's own at the 2030 point (the
+            # port of CAPRI's, tools/build/build_trim_demand.py; files with the suffix _recipe)
+            if str(_settings().get("market.gl_terms")) == "recipe":
+                f_goods, f_b, f_regs = ("gl_demand_goods_{SIMY}_recipe.csv", "gl_demand_b_{SIMY}_recipe.csv",
+                                        "gl_demand_regions_{SIMY}_recipe.csv")
+            else:
+                f_goods, f_b, f_regs = ("gl_demand_goods_{SIMY}.csv", "gl_demand_b_{SIMY}.csv",
+                                        "gl_demand_regions_{SIMY}.csv")
+            goods = inp.csv(_sim_name(f_goods), keep_default_na=False, na_values=[""])
+            bb = inp.csv(_sim_name(f_b))
+            regs = inp.csv(_sim_name(f_regs)).set_index("rms")
             Cc = {c: j for j, c in enumerate(self.commodities)}
             Rr = {r: i for i, r in enumerate(self.regions)}
             groups, hcon, use, x0 = {}, {}, {}, {}
