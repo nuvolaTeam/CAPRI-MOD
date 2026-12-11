@@ -1179,7 +1179,7 @@ def widen_bounds(st, M: dict, n_widen: int) -> None:
 
 
 def solve_loop_m_fertDist(st, options: dict | None = None, max_seconds: float = 3600.0, cs_hard: bool = True,
-                          log=None) -> dict:
+                          log=None, solver: str = "uno+ipopt") -> dict:
     r"""Solve m_fertDist until it is locally optimal, as CAPRI's loop does; the levels are left in st's variables.
     Returns the last solve's report with the loop's statistics (p_fertDistSolutionStats: Try, resUsd, SV-reset,
     WidenBounds).
@@ -1225,7 +1225,11 @@ def solve_loop_m_fertDist(st, options: dict | None = None, max_seconds: float = 
           );
        );
 
-    The solver: IPOPT (no CONOPT). Its time limits per try (reslim 4 + card(ru), doubled up to 120 s) are the
+    The solver (solver "uno+ipopt", fert_mod.UNO_OPTIONS): Uno's filter SQP where the model has at most
+    fert_mod.UNO_MAX_VARIABLES variables, from the try's start; where Uno ends infeasible (or fails), IPOPT solves the
+    same try from the same start, and the member state's later tries are IPOPT's (Romania: Uno's restoration phase
+    ended infeasible in every try, and CAPRI's guard on the total time stopped the loop). A feasible Uno end point
+    counts as an optimal try. solver "ipopt": IPOPT alone. IPOPT's time limits per try (reslim 4 + card(ru), doubled up to 120 s) are the
     solver's pacing and not ported: IPOPT runs each try to its own end; CAPRI's switch to CONOPT 4 (a solver failure,
     or the ninth try of a feasible, not optimal model) has no counterpart. A try after the first starts at the
     previous try's levels, with RESOLVE_OPTIONS after a feasible try. An infeasible try leaves the levels where the
@@ -1239,13 +1243,28 @@ def solve_loop_m_fertDist(st, options: dict | None = None, max_seconds: float = 
     stats = {"Try": 0, "resUsd": 0.0, "SV-reset": 0, "WidenBounds": 0}
     p_fertDistTry = 0
     infeasible = False
+    use_uno = solver == "uno+ipopt"
     while True:
         p_fertDistTry += 1
         m, obj = FM.m_fertDist(st, cs_hard)
         t0 = time.time()
         warm = p_fertDistTry > 1 and not infeasible
         start = {name: dict(v.L) for name, v in st.v.items()}
-        out = FM.solve_m_fertDist(m, obj, {**(options or {}), **(RESOLVE_OPTIONS if warm else {})})
+        out = None
+        if use_uno and len(m.X) <= FM.UNO_MAX_VARIABLES:
+            try:
+                out = FM.solve_m_fertDist_uno(m, obj)
+            except Exception as error:          # Uno stops with an error: IPOPT takes the try
+                out = {"status": f"uno:error {error}", "max_violation": float("inf")}
+            if out["max_violation"] <= NUMINFES_TOL:
+                out["status"] = OPTIMAL_STATUS[0]
+            else:                               # IPOPT from the try's start, and for the later tries
+                use_uno = False
+                for name, levels in start.items():
+                    st.v[name].L = levels
+                out = None
+        if out is None:
+            out = FM.solve_m_fertDist(m, obj, {**(options or {}), **(RESOLVE_OPTIONS if warm else {})})
         stats["Try"] += 1
         stats["resUsd"] += time.time() - t0
         if log:

@@ -1036,6 +1036,73 @@ def m_fertDist(st: FertDistState, cs_hard: bool = True) -> tuple:
     return m, hdpFert_(m)
 
 
+#: The solver of m_fertDist (K278; the project lead's choice, 11 December 2026): Uno's filter SQP, an active-set method
+#: as CAPRI's CONOPT, where the model has at most UNO_MAX_VARIABLES variables; IPOPT for the larger models and where
+#: Uno ends infeasible. Measured on CAPREG's base year, 34 member states: 35,695 of 39,661 posteriors within 1% of
+#: CAPRI's against 29,616 with IPOPT alone (plans/BASE_YEAR_CALIBRATIONS_PORT_2026-12-09.md). Uno's iterations are
+#: capped by a budget per variable, not by time, so that every machine takes the same path; its trust region starts at
+#: 1e5 (its default of 10 is tiny against flows of thousands of tonnes: 7 to 40 times fewer iterations, the same end).
+UNO_OPTIONS = {"preset": "filtersqp", "TR_radius": 1.0e5}
+UNO_MAX_VARIABLES = 13000
+UNO_ITERATION_BUDGET = 4.0e6
+UNO_MAX_ITERATIONS = 600
+
+
+def uno_max_iterations(n_variables: int) -> int:
+    """Uno's iteration cap for a model of n_variables: min(UNO_MAX_ITERATIONS, UNO_ITERATION_BUDGET / n_variables)."""
+    return int(min(UNO_MAX_ITERATIONS, UNO_ITERATION_BUDGET / max(n_variables, 1)))
+
+
+def solve_m_fertDist_uno(m: FertDistModel, obj, options: dict | None = None) -> dict:
+    """Maximise obj subject to m's rows with Uno (unopy) from m.x0; the levels written to the state's variables.
+    Returns Uno's status, the objective, the largest row violation, and no marginals (the solve loop reads them only
+    after an infeasible try, which then falls back to IPOPT). Uno's own status is reported as it is: a feasible end
+    point counts as the solve's result whatever the status (Austria ends with "Algorithmic error" at CAPRI's optimum,
+    objective -44403.64, every posterior within 1%)."""
+    import numpy as np
+    import unopy
+    ca = m.ca
+    x = ca.vertcat(*m.X)
+    g = ca.vertcat(*m.G) if m.G else ca.SX(0, 1)
+    n, n_rows = x.numel(), g.numel()
+    lam, sigma = ca.SX.sym("lam", n_rows), ca.SX.sym("sigma")
+    f_fun = ca.Function("f", [x], [obj])
+    grad_fun = ca.Function("grad_f", [x], [ca.gradient(obj, x)])
+    g_fun = ca.Function("g", [x], [g])
+    jac = ca.jacobian(g, x)
+    jac_rows, jac_cols = jac.sparsity().get_triplet()
+    jac_fun = ca.Function("jac_g", [x], [jac])
+    hess = ca.tril(ca.hessian(sigma * obj + ca.dot(lam, g), x)[0])
+    hess_rows, hess_cols = hess.sparsity().get_triplet()
+    hess_fun = ca.Function("hess_l", [x, sigma, lam], [hess])
+    model = unopy.Model(unopy.PROBLEM_NONLINEAR, n, list(m.lbx), list(m.ubx), unopy.ZERO_BASED_INDEXING)
+    model.set_objective(unopy.MAXIMIZE, lambda z: float(f_fun(z)),
+                        lambda z, out: out.__setitem__(slice(None), np.array(grad_fun(z)).ravel()))
+    model.set_constraints(n_rows, lambda z, out: out.__setitem__(slice(None), np.array(g_fun(z)).ravel()),
+                          list(m.lbg), list(m.ubg), len(jac_rows), list(jac_rows), list(jac_cols),
+                          lambda z, out: out.__setitem__(slice(None), np.array(jac_fun(z).nonzeros())))
+    model.set_lagrangian_hessian(len(hess_rows), unopy.LOWER_TRIANGLE, list(hess_rows), list(hess_cols),
+                                 lambda z, s_, l_, out: out.__setitem__(slice(None),
+                                                                        np.array(hess_fun(z, s_, l_).nonzeros())))
+    model.set_lagrangian_sign_convention(unopy.MULTIPLIER_POSITIVE)
+    model.set_initial_primal_iterate(list(m.x0))
+    settings = {**UNO_OPTIONS, "max_iterations": uno_max_iterations(n), **(options or {})}
+    solver = unopy.UnoSolver()
+    solver.set_preset(settings.pop("preset"))
+    for key, value in settings.items():
+        solver.set_option(key, value)
+    res = solver.optimize(model)
+    xs = [float(v) for v in res.primal_solution]
+    for (name, key), val in zip(m.names, xs):
+        m.st.var(name).L[key] = val
+    gv = np.array(g_fun(xs)).ravel() if n_rows else np.zeros(0)
+    viol = float(max(0.0, np.max(np.maximum(np.array(m.lbg) - gv, gv - np.array(m.ubg))))) if n_rows else 0.0
+    return {"status": f"uno:{res.optimization_status}", "objective": float(f_fun(xs)), "max_violation": viol,
+            "M": {}, "iterations": res.number_iterations,
+            "constant_rows": [r for r in m.const_rows if abs(r[2]) > 1e-6 and not (
+                (r[1] == "L" and r[2] <= 0) or (r[1] == "G" and r[2] >= 0))]}
+
+
 def solve_m_fertDist(m: FertDistModel, obj, options: dict | None = None) -> dict:
     """Maximise obj subject to m's rows with IPOPT; the levels written to the state's variables. Returns IPOPT's
     status, the objective and the largest row violation."""
