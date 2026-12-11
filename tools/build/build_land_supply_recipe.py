@@ -229,9 +229,11 @@ def priors(regions: list[str], ms: str, raw: dict, lev: dict, d_area: dict, tota
                 return 0.0
             sa, sb = top[a][t], top[b][t]
             return 1.0 - math.sqrt(abs(sa - sb) / math.sqrt(sa + sb))
-        # GAMS assigns element by element in the order of the index tuple (a, i, j, stat): a region filled earlier in
-        # the same statement counts as a similar region of the later ones
+        # GAMS's indexed assignment is parallel (GAMS's documentation, "Indexed Assignments": the right-hand side reads
+        # a copy of its symbols taken before the statement): a region filled by this statement is no similar region of
+        # another one (until 11 December 2026 the regions filled earlier counted, an element-by-element reading)
         pool = sorted({r for (r, i, j, s) in ela} | set(regions))
+        ela_before = dict(ela)
         for a in regions:
             for i in landTypesMrk:
                 for j in landTypesMrk:
@@ -242,7 +244,7 @@ def priors(regions: list[str], ms: str, raw: dict, lev: dict, d_area: dict, tota
                         for b in pool:
                             if b == a:
                                 continue
-                            v = ela.get((b, i, j, s))
+                            v = ela_before.get((b, i, j, s))
                             if not v:
                                 continue
                             w = sim(a, b, i) * sim(a, b, j)

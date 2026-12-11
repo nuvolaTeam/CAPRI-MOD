@@ -690,6 +690,11 @@ fd_tol = 1e-9
 fd_max_iter = 100
 
 [market]
+# The GL food demand system's terms (p_pdGL, p_pbGL): "capri" CAPRI's calibration of the run's year (elas_2_<BAS><SIM>,
+# tools/build/build_gl_demand.py); "recipe" capri-mod's own calibration at the 2030 point, the port of CAPRI's (block M1
+# of the market calibration, capri_mod/pipeline/market_calibration; gl_demand_*_2030_recipe.csv): the same elasticities
+# within 1% (own-price and income all), the commitments' total at CAPRI's bound where CAPRI's is (KNOWN_ISSUES K280)
+gl_terms = "capri"
 # The land rows of the non-EU regions' farm profit (ProfitAgr, reports/welfare.gms l. 296-328 with %supremaMrk%;
 # capri_mod/market/welfare.py _welfare_agr_land; register DEP-43): "capri" as CAPRI's code has them, the sign the
 # market's calibration gave them (arm/market1.gms l. 593) left as it is, so a higher rent raises the farms' profit

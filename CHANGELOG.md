@@ -25,6 +25,17 @@ and `docs/KNOWN_ISSUES.md`.
 
 ---
 
+## 2026-12-11 (night): GAMS's parallel assignments in two ports (K281)
+
+- **The fertiliser estimation's expected soil surplus** (capri_mod/fert/equations/ferttrm_cor_tj.py,
+  p_nutSurSoiKtMean): every region now reads the member state's value from before the statement, as GAMS's parallel
+  assignment does (it had read the member state's new value). Austria's estimation: CAPREG's stored solution with a
+  median relative gap of 8.7e-8 (2.4e-5 before), all 1,345 within 1% as before.
+- **The land supply recipe's similar-region priors** (tools/build/build_land_supply_recipe.py): a region imputed in the
+  statement no longer counts as similar for the later ones. Rebuilt the recipe's 2030 land terms and posteriors, its
+  activity terms and the files built from them (pmp_recipe_2030, its mix, land_market_2030_recipe and its regions).
+  Land terms within 1% of CAPRI's 53.7% (53.6%); the recipe's activity terms: the same 19 outside 1%.
+
 ## 2026-12-11 (night): the fertiliser estimation's phase-1 marginals (an option, off by default)
 
 - **What it is** (capri_mod/fert/equations/fert_mod.py, solve_m_fertDist_phase1 and _bound_marginals; the option

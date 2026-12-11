@@ -107,7 +107,8 @@ SIM_YEAR_INPUTS = (
     "policy/premium_scheme_shares_{SIMY}.csv",
     # supply
     "supply/capri_supply_elas_market_{SIMY}.csv", "supply/crop_inputs_{SIMY}.csv", "supply/input_coefs_{SIMY}.csv", "supply/land_market_{SIMY}.csv",
-    "supply/land_market_{SIMY}_regions.csv", "supply/land_rents_{SIMY}.csv", "supply/livestock_input_cost_{SIMY}.csv",
+    "supply/land_market_{SIMY}_regions.csv", "supply/land_market_{SIMY}_recipe.csv",
+    "supply/land_market_{SIMY}_recipe_regions.csv", "supply/land_rents_{SIMY}.csv", "supply/livestock_input_cost_{SIMY}.csv",
     "supply/livestock_output_by_product_coef_{SIMY}.csv", "supply/ms_farm_balance_{SIMY}.csv",
     "supply/necr_{SIMY}.csv", "supply/onfarm_share_{SIMY}.csv", "supply/pesticide_margins_{SIMY}.csv",
     "supply/pesticide_par_{SIMY}.csv",

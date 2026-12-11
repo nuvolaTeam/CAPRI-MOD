@@ -298,6 +298,8 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_fert_options_jul15", [], []),
     ("build_gl_demand", [], []),   # CAPRI's exports: the raw set (ExportListing)
     ("build_gl_demand", ["--year", "2017"], []),   # the ex-post point (K253)
+    ("build_trim_demand", [], []),   # the raw set: Data_CAL, p_demElaLit, sim_ini's sets (block M1, about 40 minutes)
+    ("build_gl_demand", ["--terms", "recipe"], []),   # capri-mod's own GL terms (trim_demand_2030.parquet)
     ("build_irrigation_2017", [], []),
     ("build_straw_balance_2030", [], []),
     ("build_crop_residue_use_2030", [], []),
