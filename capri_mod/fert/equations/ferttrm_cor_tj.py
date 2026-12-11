@@ -1179,7 +1179,7 @@ def widen_bounds(st, M: dict, n_widen: int) -> None:
 
 
 def solve_loop_m_fertDist(st, options: dict | None = None, max_seconds: float = 3600.0, cs_hard: bool = True,
-                          log=None, solver: str = "uno+ipopt") -> dict:
+                          log=None, solver: str = "uno+ipopt", phase1_marginals: bool = False) -> dict:
     r"""Solve m_fertDist until it is locally optimal, as CAPRI's loop does; the levels are left in st's variables.
     Returns the last solve's report with the loop's statistics (p_fertDistSolutionStats: Try, resUsd, SV-reset,
     WidenBounds).
@@ -1277,6 +1277,15 @@ def solve_loop_m_fertDist(st, options: dict | None = None, max_seconds: float = 
             # its phase-1 point near the start. The marginals of the failed try still steer the widening.
             for name, levels in start.items():
                 st.v[name].L = levels
+            if phase1_marginals:
+                # Beyond the port (K278): CONOPT's phase 1 written out (fert_mod.solve_m_fertDist_phase1). The
+                # widening is steered by the marginals at the point of least infeasibility, which CAPRI takes from
+                # CONOPT, instead of by those where IPOPT's restoration phase stopped. Off by default.
+                ph = FM.solve_m_fertDist_phase1(m)
+                out["M"] = ph["M"]
+                if log:
+                    log(f"   phase 1: {ph['status']} least total violation {ph['infeasibility']:.4g}, largest "
+                        f"{ph['max_violation']:.1e}, {len(ph['M'])} marginals")
         if out["status"] in OPTIMAL_STATUS and not infeasible:
             for r in st.RUNR:
                 if r != st.MS:

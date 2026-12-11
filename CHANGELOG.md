@@ -25,6 +25,19 @@ and `docs/KNOWN_ISSUES.md`.
 
 ---
 
+## 2026-12-11 (night): the fertiliser estimation's phase-1 marginals (an option, off by default)
+
+- **What it is** (capri_mod/fert/equations/fert_mod.py, solve_m_fertDist_phase1 and _bound_marginals; the option
+  phase1_marginals of ferttrm_cor_tj.solve_loop_m_fertDist): after an infeasible try, CAPRI's loop widens the bounds of
+  the variables whose marginals are non-zero (ferttrm_cor_tj.gms l. 1592-1634). CAPRI takes those marginals from
+  CONOPT's phase 1. The option writes that phase out (minimise the rows' total violation within the bounds) and takes
+  the marginals at its end point, instead of those where IPOPT's restoration phase stopped. Beyond the port (K278).
+- **Measured** (base year, CAPRI's start, the Uno-then-IPOPT rule): Romania 579 of 1,376 values within 1% of CAPREG's,
+  against 527 without the option (10 tries, 3 widenings in both); Albania unchanged (137 of 164, the same optimum
+  after 9 tries). A variant that also restarted from the phase-1 point was worse in Romania (57 of 1,376) and was
+  dropped.
+- **Test:** test_the_phase1_marginals_steer_albanias_widening_as_without_them.
+
 ## 2026-12-11 (night): the base year's N balance (reports/calc_nbalance.gms, the rest of R3)
 
 - **The report ported** (capri_mod/environmental/equations/calc_nbalance.py, calc_nbalance_report and its blocks,

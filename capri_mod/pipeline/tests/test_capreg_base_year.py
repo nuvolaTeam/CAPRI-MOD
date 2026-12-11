@@ -256,6 +256,30 @@ def test_austrias_fertiliser_estimation_is_capregs():
     assert len(d) > 1300 and (d.result == "within 1%").all(), d[d.result != "within 1%"].head().to_string()
 
 
+def test_the_phase1_marginals_steer_albanias_widening_as_without_them():
+    """Albania's m_fertDist is infeasible from CAPRI's start, so CAPRI's loop widens bounds from the marginals of the
+    failed tries (ferttrm_cor_tj.gms l. 1592-1634). With the option phase1_marginals (beyond the port, K278) those
+    marginals come from the written-out phase 1 at the point of least infeasibility: 7 variables at a bound. Albania
+    then widens as with the marginals of IPOPT's end point and reaches the same optimum after 9 tries."""
+    sys.path[:0] = [str(ROOT / "tools" / "lib"), str(ROOT / "tools" / "check")]
+    import check_capreg_fert_dist_2017 as C
+    from capri_mod.fert.equations import ferttrm_cor_tj as T
+    from capri_mod.projection.equations import load_base_data_and_trends as ly
+    pytest.importorskip("unopy")
+    ys = ly.YearSets.from_codes()
+    try:
+        st, _ = C.fert_state("AL", ys, "priors")
+        st2, _ = C.fert_state("AL", ys, "priors")
+    except Exception as e:                      # the raw set unreachable
+        pytest.skip(f"CAPRI's files not reachable: {e}")
+    lines = []
+    out = T.solve_loop_m_fertDist(st, phase1_marginals=True, log=lines.append)
+    off = T.solve_loop_m_fertDist(st2)
+    assert any("phase 1:" in s and "7 marginals" in s for s in lines), lines
+    assert out["status"] == "Solve_Succeeded" and out["WidenBounds"] == off["WidenBounds"] == 2
+    assert out["Try"] == off["Try"] == 9 and abs(out["objective"] - off["objective"]) < 1e-6 * abs(off["objective"])
+
+
 def test_denmarks_rates_per_crop_follow_the_flows_as_capregs():
     """fert/calc_dist_per_crop.gms on Denmark's estimation, solved with CAPRI's loop: the rates per crop (NMIN, NMAN,
     NCRD, the retention rows, NMIR, P and K alike) within 1% of CAPREG's stored base year wherever their group's flows
