@@ -8473,7 +8473,9 @@ type's posterior elasticity ... of CAPRI's land supply calibration differs there
 - **The recipe:** at 2030 with the port's posteriors, 99.84% of the activity terms within 1% of CAPRI's (99.71%), 19
   outside, none newly; MT's, EL23's, EL24's, IT92's permanent crops and NL41's crops within 1%. At 2017 the recipe keeps
   CAPREG's stored terms. Test: test_land_supply_estimation_port_gives_capris_permanent_crop_terms. The model's land
-  market still takes CAPRI's land terms (the port's quadratic terms are not read by the model yet).
+  market still takes CAPRI's land terms (the port's quadratic terms are not read by the model yet). Elasticities with
+  the recipe's terms (supply.pmp_source = recipe), measured locally: Malta 21 of 21 own-price pairs within 1% of
+  CAPRI's, Greece 32 of 32 (job v's Part D: MT TAGR 1.016, CITR 1.034, OFRU 1.056, TWIN 1.086, EL TABO 1.021).
 
 <a id="k278"></a>
 ### K278: the base-year fertiliser estimation's IPOPT end point depends on its inputs' last bits (found 11 December 2026)
