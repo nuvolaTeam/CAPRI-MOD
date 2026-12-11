@@ -25,6 +25,17 @@
     "builder": "build_ammonia_tech_inputs"
    }
   },
+  "capri_data/2017/abatement/ammonia/CorrND.csv": {
+   "description": "the Nitrates Directive's correction factors per country (CorrND, MITERRA) (tools/build/build_ammonia_tech_inputs.py)",
+   "kind": "coefficients",
+   "rows": 124,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_ammonia_tech_inputs"
+   }
+  },
   "capri_data/2017/abatement/ammonia/EmFracFert.csv": {
    "description": "emission fractions of mineral fertiliser by type (p_emFracFert: urea, other) (tools/build/build_ammonia_tech_inputs.py)",
    "kind": "coefficients",
@@ -80,6 +91,17 @@
     "builder": "build_ammonia_tech_inputs"
    }
   },
+  "capri_data/2017/abatement/ammonia/FracNVZNuts2.csv": {
+   "description": "the share of nitrate vulnerable zones per region (FracNVZNuts2, MITERRA) (tools/build/build_ammonia_tech_inputs.py)",
+   "kind": "coefficients",
+   "rows": 221,
+   "columns": 2,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_ammonia_tech_inputs"
+   }
+  },
   "capri_data/2017/abatement/ammonia/FracUseFert.csv": {
    "description": "CAPRI's FracUseFert(region, fertiliser): shares of urea (Ureum) and other mineral N fertiliser per country, which envind/ammo.gms l. 287-292 loads from dat/miterra/LitRev_inputs.gdx (ammoLitRev on) (tools/build/build_ammonia_tech_inputs.py, not in the pipeline trace).",
    "kind": "coefficients",
@@ -111,6 +133,17 @@
    "read_by_model": [
     "capri_mod/data/loaders.py"
    ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_ammonia_tech_inputs"
+   }
+  },
+  "capri_data/2017/abatement/ammonia/ScalarArray.csv": {
+   "description": "MITERRA's scalars (ScalarArray: AFMATLFrest_ and others) (tools/build/build_ammonia_tech_inputs.py)",
+   "kind": "coefficients",
+   "rows": 33,
+   "columns": 2,
+   "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",
     "builder": "build_ammonia_tech_inputs"
@@ -413,11 +446,55 @@
     "builder": "build_ammonia_tech_inputs"
    }
   },
+  "capri_data/2017/abatement/ammonia/rCorrND.csv": {
+   "description": "the Nitrates Directive's correction factors per region (rCorrND, MITERRA) (tools/build/build_ammonia_tech_inputs.py)",
+   "kind": "coefficients",
+   "rows": 996,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_ammonia_tech_inputs"
+   }
+  },
+  "capri_data/2017/abatement/ammonia/rLFManureBasis.csv": {
+   "description": "the runoff fractions of manure from housing and storage, basis (rLFManureBasis, MITERRA) (tools/build/build_ammonia_tech_inputs.py)",
+   "kind": "coefficients",
+   "rows": 2926,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_ammonia_tech_inputs"
+   }
+  },
+  "capri_data/2017/abatement/ammonia/rLFManureND.csv": {
+   "description": "the runoff fractions of manure from housing and storage under the Nitrates Directive (rLFManureND, MITERRA) (tools/build/build_ammonia_tech_inputs.py)",
+   "kind": "coefficients",
+   "rows": 1862,
+   "columns": 3,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_ammonia_tech_inputs"
+   }
+  },
   "capri_data/2017/abatement/ammonia/rLFRest.csv": {
    "description": "MITERRA loss fractions of the rest (rLFRest) (tools/build/build_ammonia_tech_inputs.py)",
    "kind": "coefficients",
    "rows": 747,
    "columns": 3,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_ammonia_tech_inputs"
+   }
+  },
+  "capri_data/2017/abatement/ammonia/reducBio.csv": {
+   "description": "the abatement by biofiltration in percent (ReducBio, MITERRA) (tools/build/build_ammonia_tech_inputs.py)",
+   "kind": "coefficients",
+   "rows": 240,
+   "columns": 4,
    "units": "to be established (value_units: open)",
    "origin": {
     "nature": "capri",

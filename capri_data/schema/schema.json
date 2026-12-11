@@ -1502,6 +1502,57 @@
     "tests": []
    }
   },
+  "amm_corrnd": {
+   "file": "capri_data/2017/abatement/ammonia/CorrND.csv",
+   "declared_in": "16_ammonia.sql",
+   "layout": [],
+   "comment": "the Nitrates Directive's correction factors per country (CorrND, MITERRA) (tools/build/build_ammonia_tech_inputs.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "item",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "item"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "CorrND value"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_ammonia_tech_inputs",
+    "sources": "$RAW/capri/dat/envind/fao_peatland; $RAW/capri/dat/envind/nvzShare_LU; $RAW/capri/dat/miterra/LitRevAmmoTech; $RAW/capri/dat/miterra/LitRev_input_manStor; $RAW/capri/dat/miterra/LitRev_inputs; $RAW/capri/dat/miterra/LitRev_non_changeable_parameters; $RAW/capri/dat/miterra/mirror_miterra_inputs_norway; $RAW/capri/dat/miterra/mirror_non_changeable_parameters_norway; $RAW/capri/dat/scen/ghgtech/holdingsLSU; $SOURCES/gams/envind/ammo.gms"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "amm_emfracfert": {
    "file": "capri_data/2017/abatement/ammonia/EmFracFert.csv",
    "declared_in": "16_ammonia.sql",
@@ -2074,6 +2125,51 @@
      "build_ammonia_tech_model",
      "build_n_cascade"
     ],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "amm_fracnvznuts2": {
+   "file": "capri_data/2017/abatement/ammonia/FracNVZNuts2.csv",
+   "declared_in": "16_ammonia.sql",
+   "layout": [],
+   "comment": "the share of nitrate vulnerable zones per region (FracNVZNuts2, MITERRA) (tools/build/build_ammonia_tech_inputs.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "FracNVZNuts2 value"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_ammonia_tech_inputs",
+    "sources": "$RAW/capri/dat/envind/fao_peatland; $RAW/capri/dat/envind/nvzShare_LU; $RAW/capri/dat/miterra/LitRevAmmoTech; $RAW/capri/dat/miterra/LitRev_input_manStor; $RAW/capri/dat/miterra/LitRev_inputs; $RAW/capri/dat/miterra/LitRev_non_changeable_parameters; $RAW/capri/dat/miterra/mirror_miterra_inputs_norway; $RAW/capri/dat/miterra/mirror_non_changeable_parameters_norway; $RAW/capri/dat/scen/ghgtech/holdingsLSU; $SOURCES/gams/envind/ammo.gms"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
     "checks": [],
     "tests": []
    }
@@ -3667,6 +3763,114 @@
     ]
    }
   },
+  "amm_rcorrnd": {
+   "file": "capri_data/2017/abatement/ammonia/rCorrND.csv",
+   "declared_in": "16_ammonia.sql",
+   "layout": [],
+   "comment": "the Nitrates Directive's correction factors per region (rCorrND, MITERRA) (tools/build/build_ammonia_tech_inputs.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "item",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "item"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "rCorrND value"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_ammonia_tech_inputs",
+    "sources": "$RAW/capri/dat/envind/fao_peatland; $RAW/capri/dat/envind/nvzShare_LU; $RAW/capri/dat/miterra/LitRevAmmoTech; $RAW/capri/dat/miterra/LitRev_input_manStor; $RAW/capri/dat/miterra/LitRev_inputs; $RAW/capri/dat/miterra/LitRev_non_changeable_parameters; $RAW/capri/dat/miterra/mirror_miterra_inputs_norway; $RAW/capri/dat/miterra/mirror_non_changeable_parameters_norway; $RAW/capri/dat/scen/ghgtech/holdingsLSU; $SOURCES/gams/envind/ammo.gms"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "amm_reducbio": {
+   "file": "capri_data/2017/abatement/ammonia/reducBio.csv",
+   "declared_in": "16_ammonia.sql",
+   "layout": [],
+   "comment": "the abatement by biofiltration in percent (ReducBio, MITERRA) (tools/build/build_ammonia_tech_inputs.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "animal_mitt",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "gas",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "animal_mitt",
+    "gas"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "reducBio value"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_ammonia_tech_inputs",
+    "sources": "$RAW/capri/dat/envind/fao_peatland; $RAW/capri/dat/envind/nvzShare_LU; $RAW/capri/dat/miterra/LitRevAmmoTech; $RAW/capri/dat/miterra/LitRev_input_manStor; $RAW/capri/dat/miterra/LitRev_inputs; $RAW/capri/dat/miterra/LitRev_non_changeable_parameters; $RAW/capri/dat/miterra/mirror_miterra_inputs_norway; $RAW/capri/dat/miterra/mirror_non_changeable_parameters_norway; $RAW/capri/dat/scen/ghgtech/holdingsLSU; $SOURCES/gams/envind/ammo.gms"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "amm_reduccontrolstrategies": {
    "file": "capri_data/2017/abatement/ammonia/reducControlStrategies.csv",
    "declared_in": "16_ammonia.sql",
@@ -3864,6 +4068,108 @@
     "tests": []
    }
   },
+  "amm_rlfmanurebasis": {
+   "file": "capri_data/2017/abatement/ammonia/rLFManureBasis.csv",
+   "declared_in": "16_ammonia.sql",
+   "layout": [],
+   "comment": "the runoff fractions of manure from housing and storage, basis (rLFManureBasis, MITERRA) (tools/build/build_ammonia_tech_inputs.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "animal_mitt",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "animal_mitt"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "rLFManureBasis value"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_ammonia_tech_inputs",
+    "sources": "$RAW/capri/dat/envind/fao_peatland; $RAW/capri/dat/envind/nvzShare_LU; $RAW/capri/dat/miterra/LitRevAmmoTech; $RAW/capri/dat/miterra/LitRev_input_manStor; $RAW/capri/dat/miterra/LitRev_inputs; $RAW/capri/dat/miterra/LitRev_non_changeable_parameters; $RAW/capri/dat/miterra/mirror_miterra_inputs_norway; $RAW/capri/dat/miterra/mirror_non_changeable_parameters_norway; $RAW/capri/dat/scen/ghgtech/holdingsLSU; $SOURCES/gams/envind/ammo.gms"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "amm_rlfmanurend": {
+   "file": "capri_data/2017/abatement/ammonia/rLFManureND.csv",
+   "declared_in": "16_ammonia.sql",
+   "layout": [],
+   "comment": "the runoff fractions of manure from housing and storage under the Nitrates Directive (rLFManureND, MITERRA) (tools/build/build_ammonia_tech_inputs.py)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "animal_mitt",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "animal_mitt"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "rLFManureND value"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_ammonia_tech_inputs",
+    "sources": "$RAW/capri/dat/envind/fao_peatland; $RAW/capri/dat/envind/nvzShare_LU; $RAW/capri/dat/miterra/LitRevAmmoTech; $RAW/capri/dat/miterra/LitRev_input_manStor; $RAW/capri/dat/miterra/LitRev_inputs; $RAW/capri/dat/miterra/LitRev_non_changeable_parameters; $RAW/capri/dat/miterra/mirror_miterra_inputs_norway; $RAW/capri/dat/miterra/mirror_non_changeable_parameters_norway; $RAW/capri/dat/scen/ghgtech/holdingsLSU; $SOURCES/gams/envind/ammo.gms"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
+    "checks": [],
+    "tests": []
+   }
+  },
   "amm_rlfrest": {
    "file": "capri_data/2017/abatement/ammonia/rLFRest.csv",
    "declared_in": "16_ammonia.sql",
@@ -3913,6 +4219,51 @@
     "builders": [
      "build_n_cascade"
     ],
+    "checks": [],
+    "tests": []
+   }
+  },
+  "amm_scalararray": {
+   "file": "capri_data/2017/abatement/ammonia/ScalarArray.csv",
+   "declared_in": "16_ammonia.sql",
+   "layout": [],
+   "comment": "MITERRA's scalars (ScalarArray: AFMATLFrest_ and others) (tools/build/build_ammonia_tech_inputs.py)",
+   "columns": [
+    {
+     "name": "item",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "item"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "ScalarArray value"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_ammonia_tech_inputs",
+    "sources": "$RAW/capri/dat/envind/fao_peatland; $RAW/capri/dat/envind/nvzShare_LU; $RAW/capri/dat/miterra/LitRevAmmoTech; $RAW/capri/dat/miterra/LitRev_input_manStor; $RAW/capri/dat/miterra/LitRev_inputs; $RAW/capri/dat/miterra/LitRev_non_changeable_parameters; $RAW/capri/dat/miterra/mirror_miterra_inputs_norway; $RAW/capri/dat/miterra/mirror_non_changeable_parameters_norway; $RAW/capri/dat/scen/ghgtech/holdingsLSU; $SOURCES/gams/envind/ammo.gms"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [],
+    "builders": [],
     "checks": [],
     "tests": []
    }
