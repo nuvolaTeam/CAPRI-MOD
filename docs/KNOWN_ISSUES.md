@@ -9,10 +9,11 @@ The data sourcing registry's log of checks, fixes and decisions (201 entries, mo
 [KNOWN_ISSUES_REGISTRY_LOG.md](dev/KNOWN_ISSUES_REGISTRY_LOG.md), verbatim, with the triage of its open entries against
 the code: they became K92-K96, joined K73, K80, K91, or were closed or historical.
 
-## Open (18)
+## Open (19)
 
 | # | Issue | Status |
 |---|---|---|
+| [K278](#k278) | CAPREG's base-year fertiliser estimation (m_fertDist, fert/fert_mod.gms) has several local optima, and IPOPT's end point depends on differences of 1e-15 in its inputs: read exactly (csvio.read_csv, the numbers of CAPRI's GDX bit for bit), Austria ends at objective -44731.30 with 587 of 1,345 posteriors within 1% of CAPREG's (pandas' default parser: -44403.64, CAPRI's optimum, 1,345 of 1,345); Germany 4,452 of 5,592 (4,612); Denmark unchanged (151 of 158). Uno's filter SQP (an active-set method like CAPRI's CONOPT) reaches CAPRI's optimum in Austria from the exact input (1,345 of 1,345, 28 s) and Denmark 153 of 158; Romania (infeasible at its first bounds, CAPRI's loop widens them) and Germany (21,012 variables, no return within an hour) not | open (11 December 2026): the solver for this estimation is the lead's decision; measured next: Uno inside CAPRI's solve loop with IPOPT where Uno fails, on every member state. Not read by any model run |
 | [K271](#k271) | CAPRI's BULF and HEIF rows are herds in stock, not the sums of their split activities' levels (Spain's ES42 bulls 27.4 against BULL + BULH 138.3; their HERD is the members' sum, their LEVL ~0.77 and ~0.91 x HERD); the model's animals are CAPRI's stall places (K180), while the trajectories' factors were levels (the heifers' a herd-type row plus a level): level and herd growth differ by more than 1% in 50-84% of the regions for every animal whose days change | the herd factor (sum LEVL x DAYS, CAPRI's days of the simulation start) built behind the trajectory builders' --herd-days (8 December 2026, the project lead's "ok proceed"); the default after the 2030 tables that divide by the herd's growth are rebuilt on CAPRI's material outside the repository (ration factors per head, young animals, manure members, options' member tables); the CAPREG step that makes the rows herd-type not found |
 | [K266](#k266) | Supply point elasticities outside the agreed 1% of CAPRI's after K265 (Portugal, Austria, Malta): the crops' gaps came from the experiment's form (DEP-65), the young animals' from their value in the supply models (K267) | narrowed (10 December 2026): job t's 35 member states (99de0014) 98.2% of own-price pairs within 1%; 17 outside: Turkey 5 (fixed since by K274), the Netherlands 4 (closed by K276's fix: NL 25 of 25 within 1%), Montenegro 5 (closed by K277's fix, 11 December 2026: MO 26 of 26 within 1%), Germany 3 (the regions answer as CAPRI's PMP terms imply; CAPRI's regional responses not stored) |
 | [K253](#k253) | Files of the base year's folder built from CAPRI's 2030 run: 66 of 77 traced hold its numbers (the market's terms at CAPRI's 2030 calibration point, the mitigation options' and the N cascade's terms, NH3 factors, N deposition, histosols), not named with the year | the base year's counterparts built for every file of the classification, 5 December 2026 (fert_side_effects.csv of no year after K261; five files of DEP-8 found and declared): the options, the N cascade, the leaching, the histosols and the market's LUC by year (CAPREG's 2017 data where the input is data, the 2030 calibration's terms where CAPRI's base-year calibration is in no file in hand, choice (b) by analogy; DEP-30's rule for costsaving0; the market LUC with K252's one-year step); earlier the market's terms, the NH3 factors, the N deposition, the input costs |
@@ -8443,6 +8444,28 @@ d_p), a push towards T2 of D_cal too much per unit of the mix column.
   -0.413 (-0.504). K196's dual ratio (nsur_dual_ratio2.py, 214 units) 10% / 50% / 90%: 0.907 / 0.962 / 0.992 (ckpt15r
   0.834 / 0.922 / 0.974). The Green Deal against CAPRI's step (compare_capri_gd.py): the EU activities' mean gap 0.59
   -> 0.46 points, the EU area gap 1.93% -> 1.40%; 36 outer iterations (ckpt16 32).
+
+<a id="k278"></a>
+### K278: the base-year fertiliser estimation's IPOPT end point depends on its inputs' last bits (found 11 December 2026)
+
+Found fixing job v's one failure (test_exact_io: capri_mod/pipeline/capreg/base_year_fert.py read the fertned table
+with pandas' default parser). Read exactly (csvio.read_csv), the table differs from the default read in 31,291 of
+271,950 cells, by at most 9.6e-16 relative; CAPRI's own run reads the same numbers from GDX bit for bit.
+
+| | default read | exact read |
+|---|---|---|
+| Austria, IPOPT | -44403.64, 1,345 of 1,345 within 1% | -44731.30, 587 of 1,345 |
+| Germany, IPOPT | 4,612 of 5,592 | -197241.85, 4,452 of 5,592 |
+| Denmark, IPOPT | -4528.2617, 151 of 158 | the same |
+| Austria, Uno filtersqp (TR_radius 1e5) | -44403.64, 1,345 of 1,345 | the same, 28 s (status ALGORITHMIC_ERROR at the optimum) |
+| Denmark, Uno filtersqp (TR_radius 1e5) | 154 of 158 | 153 of 158 |
+| Romania, Uno | | "SUCCESS" at a point violating rows by 0.61 (Romania needs CAPRI's loop to widen its bounds) |
+
+IPOPT option variants on Austria's exact input end at -44731.30, -44697.75 (mu_init 1e-6, bound pushes 1e-9) or
+-44454.12 (no scaling): none at CAPRI's -44403.64. So Austria's earlier 1,345 of 1,345 with IPOPT was the solver's
+path, not a property of the port. Uno's filter SQP, an active-set method like CAPRI's CONOPT, stays in the optimum
+CAPRI found. The default read is kept nowhere: base_year_fert.py reads exactly, and
+test_austrias_fertiliser_estimation_is_capregs fails with IPOPT until the solver is chosen.
 
 <a id="k277"></a>
 ### K277: the land balances' base use at the solve's floored start (found 11 December 2026)
