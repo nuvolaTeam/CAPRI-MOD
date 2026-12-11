@@ -25,6 +25,20 @@ and `docs/KNOWN_ISSUES.md`.
 
 ---
 
+## 2026-12-11 (night): the base year's N balance (reports/calc_nbalance.gms, the rest of R3)
+
+- **The report ported** (capri_mod/environmental/equations/calc_nbalance.py, calc_nbalance_report and its blocks,
+  CAPRI's GAMS above each): the export with the crops (EXPPRD), the animals' losses per head and in total (GASANI,
+  RUNANI, the ammonia stages), the mineral fertiliser and its losses (MINFER, GASMIN, RUNMIN, NH3MIN, NH3TOT), the
+  excretion (EXCRET), the manure trade (MTRADE, %ManureTradeNEW% on), deposition, mineralisation, residues and their
+  N2O, biological fixation, the sums (IMPORT, SURSOI, SURTOT, GASTOT, RUNTOT), the surplus's fate (LEACHI, DENITR,
+  ACCUMU) and each crop's surplus per ha. The accounts' phosphate forms in the same module are unchanged.
+- **Checked on all 35 member states** at capreg.gms l. 2313 (the units, CAPRI's stored posteriors as the levels, the
+  base year's losses): 10,058 of 10,058 balance rows within 1% of res_17 (stored per ha of UAAR); every crop's surplus
+  per ha equal to res_17's from its own rows per crop (DK, AT, DE, FR, PL, IT: GRAS aside, a later aggregation's).
+  Tests: the Austria balance test now covers the N balance rows; test_the_crops_n_surplus_is_capregs_from_its_own_rows
+  (DK, AT).
+
 ## 2026-12-11 (night): the base year's N losses (envind/ammo.gms, R4 of the base-year port)
 
 - **envind/ammo.gms's N part ported** (capri_mod/environmental/equations/ammo.py): MITERRA's loss factors of CAPRI's

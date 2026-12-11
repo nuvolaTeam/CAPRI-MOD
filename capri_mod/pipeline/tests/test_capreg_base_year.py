@@ -282,8 +282,9 @@ def test_austrias_aggregates_and_balance_rows_after_the_estimation_are_capregs()
     """fert/ferttrm_cor_tj.gms l. 1771-2152 on CAPRI's stored posteriors of Austria's regions (no solve, so the check is
     of these statements alone): the member state's and NUTS 1 regions' factors and flows within 1% of CAPRI's stored
     aggregates, and the rows CAPREG stores after the estimation (GROF, CORF, NETF, INTF, LOSF, UVAG of manure, the
-    member state's MINS) and the animals' ammonia (GNH3, from the base year's emission losses of envind/ammo.gms,
-    capri_mod/pipeline/capreg/base_year_ammo.py) within 1% of res_17."""
+    member state's MINS), the animals' ammonia (GNH3, from the base year's emission losses of envind/ammo.gms,
+    capri_mod/pipeline/capreg/base_year_ammo.py) and the units' N balance rows (reports/calc_nbalance.gms at
+    capreg.gms l. 2313: EXPPRD ... SURSOI, LEACHI, per ha of UAAR as res_17 stores them) within 1% of res_17."""
     sys.path[:0] = [str(ROOT / "tools" / "lib"), str(ROOT / "tools" / "check")]
     import check_capreg_fert_dist_2017 as C
     from capri_mod.projection.equations import load_base_data_and_trends as ly
@@ -296,6 +297,7 @@ def test_austrias_aggregates_and_balance_rows_after_the_estimation_are_capregs()
     assert len(a) > 600 and (a.result == "within 1%").all(), a[a.result != "within 1%"].head().to_string()
     b = C.compare_balance(st, capri, year_sets)
     assert b.key.str.endswith("GNH3").sum() > 200, "no GNH3 rows compared"
+    assert b.variable.str.startswith("DATA N balance").sum() > 250, "no N balance rows compared"
     assert len(b) > 500 and (b.result == "within 1%").all(), b[b.result != "within 1%"].head().to_string()
 
 
@@ -359,3 +361,23 @@ def test_the_second_call_keeps_the_split_activities_factors_of_the_first():
     alone = AM.ammo_call(read_miterra_inputs(), BA.ammo_sets("DK000000", ru, ["DK000000"]),
                          BA.levels(DATA, ["DK000000"], *sets), BA.CAPREG_SCEN_YEAR)[1]
     assert alone[("DK000000", "DCOL", "N", "RUNTOT")] < 0.95 * capri
+
+
+@pytest.mark.parametrize("cc", ["DK", "AT"])
+def test_the_crops_n_surplus_is_capregs_from_its_own_rows(cc):
+    """reports/calc_nbalance.gms l. 357-364 (calc_nbalance.DATA_SURSOI_crops) on CAPREG's stored rows per crop (NMIN,
+    NMAN, NCRD, NRET), the base year's losses and the time series file's p_nitrFact: every crop's N surplus to the soil
+    per ha and its mean over the farmland as res_17 holds them. GRAS is no column of the report (MCACT holds GRAE and
+    GRAI); res_17's GRAS row comes from a later aggregation."""
+    from raw_set import symbol
+    from capri_mod.environmental.equations import calc_nbalance as NB
+    (_p, e, _nb), DATA, ru = _base_year_ammo(cc)
+    nf = symbol(f"results/capreg/Capreg_tseries/{cc}_17", "p_nitrFact")
+    p_nitrFact = {(r, c, str(i).upper()): float(v) for r, c, i, v in zip(nf.d1, nf.d2, nf.d3, nf.value)}
+    mcact = set(capri_set("MCACT"))
+    capri = {k: v for k, v in DATA.items() if k[0] in ru and k[2] == "SURSOI" and (k[1] in mcact or k[1] == "UAAR")}
+    D = {k: v for k, v in DATA.items() if k[2] != "SURSOI"}
+    NB.DATA_SURSOI_crops(D, ru, capri_set("MCACT"), e, p_nitrFact)
+    assert len(capri) > 20
+    for k, c in capri.items():
+        assert D.get(k, 0.0) == pytest.approx(c, rel=1e-6, abs=1e-6), k

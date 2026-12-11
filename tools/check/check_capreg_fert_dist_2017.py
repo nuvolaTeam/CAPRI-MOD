@@ -147,7 +147,8 @@ def fert_state(cc: str, year_sets: ly.YearSets, start: str = "priors") -> tuple[
     _starts(st, DATA, p_technFact, p_emiLoss, p_nitrBalance, p_nitrFact, rate, runr_all, ru, sets, fout_t_n,
             pri_y, nut_y, need_priors, exp_share, trade_y)
     capri = {name: _records(folder, name) for name in ("p_priFertDist", "p_CropNutNeedMultFact",
-                                                       "p_CropNutNeedAddFact", "p_priNutAvailFact", "p_priManNShare")}
+                                                       "p_CropNutNeedAddFact", "p_priNutAvailFact", "p_priManNShare",
+                                                       "p_priorMTrade")}
     if start == "capri":
         _capri_start(st, capri, res, sets, fout_t_n)
     return st, capri
@@ -361,11 +362,44 @@ def compare_balance(st: FM.FertDistState, capri: dict, year_sets: ly.YearSets) -
             rows.append((f"DATA {c}", f"{r}|{c}|{w}", DATA.get((r, c, w), 0.0), x))
         elif r == st.MS and c in set(st.MCACT) and w == "MINS":
             rows.append(("DATA MINS (member state)", f"{r}|{c}|{w}", DATA.get((r, c, w), 0.0), x))
+    rows += compare_nbalance(st, capri, DATA, capreg)
     d = pd.DataFrame(rows, columns=["variable", "key", "port", "capri"])
     d["rel"] = (d.port - d.capri).abs() / d.capri.abs().clip(lower=1e-9)
     d["result"] = ["within 1%" if (rel <= 0.01 or abs(p - c) < 1e-6) else "outside 1%"
                    for rel, p, c in zip(d.rel, d.port, d.capri)]
     return d
+
+
+#: the balance rows of reports/calc_nbalance.gms CAPREG stores (res_17's DATA2 holds them per ha of UAAR at "Y")
+NBALANCE_ROWS = ("EXPPRD", "EXCRET", "MTRADE", "MINFER", "BIOFIX", "ATMOSD", "CRESID", "GASRES", "IMPORT", "SURSOI",
+                 "SURTOT", "GASANI", "GASMIN", "RUNANI", "RUNMIN", "GASTOT", "RUNTOT", "LEACHI", "DENITR", "ACCUMU",
+                 "NH3ANI", "NH3MIN", "NH3TOT")
+
+
+def compare_nbalance(st: FM.FertDistState, capri: dict, DATA: dict, capreg: dict) -> list:
+    """reports/calc_nbalance.gms at capreg.gms l. 2313 (RUNR the regional units) on DATA after the estimation's rows,
+    with the base year's losses (base_year_ammo), the time series file's p_nitrBalance and p_nitrFact, CAPRI's stored
+    manure trade posterior (p_priorMTrade postMode = v_manureExports.L - v_manureImports.L, fert/store_ferttrm_results.gms
+    l. 137, as the exports: only MTRADE is compared), against res_17's rows, which CAPREG stores per ha of UAAR (kt /
+    UAAR x 1000). The crops' surplus (l. 357-364) is not compared here (it needs fert/calc_dist_per_crop.gms's rows)."""
+    from capri_mod.environmental.equations import calc_nbalance as NB
+    units = [u for u in st.RUNR if u != st.MS or len(st.RUNR) == 1]
+    D = dict(DATA)
+    trade = {(r, o): v for (r, s_, o, y), v in capri["p_priorMTrade"].items() if y == "BAS" and s_ == "postMode"}
+    p_emiLoss = _levels(st.var("v_emiLoss"))         # fixed at the base year's p_emiLoss (no abatement)
+    NB.calc_nbalance_report(D, units, st.MS, capri_pairs("MAP_RR"), st.MCACT, st.MAACT, st.FNUT, st.FOUT_T_N,
+                            p_emiLoss, st.p_nitrBalance, st.p_nitrFact, trade, {}, crops_surplus=False)
+    rows = []
+    for r in units:
+        uaar = D.get((r, "UAAR", "LEVL"), 0.0)
+        if not uaar:
+            continue
+        for c in NBALANCE_ROWS:
+            for w in st.FNUT:
+                if (r, c, w) in capreg:
+                    rows.append((f"DATA N balance {c} (units)", f"{r}|{c}|{w}", D.get((r, c, w), 0.0) / uaar * 1000,
+                                 capreg[(r, c, w)]))
+    return rows
 
 
 def compare_per_crop(st: FM.FertDistState) -> pd.DataFrame:
@@ -386,6 +420,14 @@ def compare_per_crop(st: FM.FertDistState) -> pd.DataFrame:
                            fnut_to_r, tuple(capri_pairs("DIST_TO_P")))
     rows = []
     for k, c in capri_rows.items():
+        rows.append(("DATA", "|".join(k), DATA.get(k, 0.0), c))
+    # the crops' N surplus to the soil and its mean over the farmland (reports/calc_nbalance.gms l. 357-364, run at
+    # capreg.gms l. 2313 on the units), from these rows and the base year's losses
+    from capri_mod.environmental.equations import calc_nbalance as NB
+    sursoi_keys = [k for k in st.DATA if k[0] in st.RUNR and k[2] == "SURSOI" and (k[1] in mcact or k[1] == "UAAR")]
+    capri_sursoi = {k: st.DATA[k] for k in sursoi_keys}
+    NB.DATA_SURSOI_crops(DATA, st.RUNR, st.MCACT, _levels(st.var("v_emiLoss")), st.p_nitrFact)
+    for k, c in capri_sursoi.items():
         rows.append(("DATA", "|".join(k), DATA.get(k, 0.0), c))
     d = pd.DataFrame(rows, columns=["variable", "key", "port", "capri"])
     d["variable"] = "DATA " + d.key.str.split("|").str[2]
