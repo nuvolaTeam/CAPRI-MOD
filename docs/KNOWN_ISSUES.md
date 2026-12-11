@@ -13,7 +13,7 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 
 | # | Issue | Status |
 |---|---|---|
-| [K280](#k280) | capri-mod's own GL demand calibration (M1, the port of arm/trim_elas.gms) against CAPRI's elas_2_1730: the elasticities within 1% (46,608 of 46,682 in the 21 regions checked; 99.84% in all 80), the commitments d and the B terms not where CAPRI's commitments' total F is inside its bounds: F is a flat direction of CAPRI's model (the elasticities and quantities hold along it), CAPRI's solver stops where it started (its previous file's F, %fileNameToRead%) in 15 of 80 regions and at F's lower bound, 0.1 of income, in 65 | open (11 December 2026): the port moves F to its lower bound after the solve (CAPRI's objective's minimum, beyond the port; the lead's decision); d within 1% in 66 of 80 regions; the model reads CAPRI's terms by default (market.gl_terms) |
+| [K280](#k280) | capri-mod's own GL demand calibration (M1, the port of arm/trim_elas.gms) against CAPRI's elas_2_1730: the elasticities within 1% (46,608 of 46,682 in the 21 regions checked; 99.84% in all 80), the commitments d and the B terms not where CAPRI's commitments' total F is inside its bounds: F is a flat direction of CAPRI's model (the elasticities and quantities hold along it), CAPRI's solver stops where it started (its previous file's F, %fileNameToRead%) in 15 of 80 regions and at F's lower bound, 0.1 of income, in 65 | open (11 December 2026): the port moves F to its lower bound after the solve (CAPRI's objective's minimum, beyond the port; kept by the lead's decision of 11 December, DEP-67, a question for the CAPRI team); d within 1% in 66 of 80 regions; the model reads CAPRI's terms by default (market.gl_terms) |
 | [K278](#k278) | CAPREG's base-year fertiliser estimation (m_fertDist, fert/fert_mod.gms) has several local optima, and IPOPT's end point depends on differences of 1e-15 in its inputs: read exactly (csvio.read_csv, the numbers of CAPRI's GDX bit for bit), Austria ends at objective -44731.30 with 587 of 1,345 posteriors within 1% of CAPREG's (pandas' default parser: -44403.64, CAPRI's optimum, 1,345 of 1,345); Germany 4,452 of 5,592 (4,612); Denmark unchanged (151 of 158). Uno's filter SQP (an active-set method like CAPRI's CONOPT) reaches CAPRI's optimum in Austria from the exact input (1,345 of 1,345, 28 s) and Denmark 153 of 158; Romania (infeasible at its first bounds, CAPRI's loop widens them) and Germany (21,012 variables, no return within an hour) not | narrowed (11 December 2026): the lead chose Uno where the model has at most 13,000 variables, IPOPT for the larger and as fallback (solve_loop_m_fertDist solver "uno+ipopt"): 35,695 of 39,661 posteriors within 1% in 34 member states against 29,616 with IPOPT alone; left: the member states on IPOPT (DE, FR, PL, UK, RO) |
 | [K271](#k271) | CAPRI's BULF and HEIF rows are herds in stock, not the sums of their split activities' levels (Spain's ES42 bulls 27.4 against BULL + BULH 138.3; their HERD is the members' sum, their LEVL ~0.77 and ~0.91 x HERD); the model's animals are CAPRI's stall places (K180), while the trajectories' factors were levels (the heifers' a herd-type row plus a level): level and herd growth differ by more than 1% in 50-84% of the regions for every animal whose days change | the herd factor (sum LEVL x DAYS, CAPRI's days of the simulation start) built behind the trajectory builders' --herd-days (8 December 2026, the project lead's "ok proceed"); the default after the 2030 tables that divide by the herd's growth are rebuilt on CAPRI's material outside the repository (ration factors per head, young animals, manure members, options' member tables); the CAPREG step that makes the rows herd-type not found |
 | [K266](#k266) | Supply point elasticities outside the agreed 1% of CAPRI's after K265 (Portugal, Austria, Malta): the crops' gaps came from the experiment's form (DEP-65), the young animals' from their value in the supply models (K267) | narrowed (11 December 2026): cloud job w (28a2b99b) with CAPRI's terms 99.7% of own-price pairs within 1%, only Germany's 3 outside (MAIZ 1.016, OCER 1.049, RAPE 1.057); with the PMP recipe's terms 99.1% (the same 3 plus FR OATS, EL TABO and Malta's TAGR, CITR, OFRU, TWIN, see K279); earlier (10 December): job t's 35 member states (99de0014) 98.2% of own-price pairs within 1%; 17 outside: Turkey 5 (fixed since by K274), the Netherlands 4 (closed by K276's fix: NL 25 of 25 within 1%), Montenegro 5 (closed by K277's fix, 11 December 2026: MO 26 of 26 within 1%), Germany 3 (the regions answer as CAPRI's PMP terms imply; CAPRI's regional responses not stored) |
@@ -34,10 +34,11 @@ the code: they became K92-K96, joined K73, K80, K91, or were closed or historica
 | [K242](#k242) | The farms' profit per product of the non-EU market regions (ProfitAgr per netput, DEP-43's attribution): CAPRI's 2030 reference run reproduced in all 45 regions (1,582 cells within 4.6e-6), its Green Deal step not (median 0.27%, up to 8.7%; the land rows exact); Switzerland's raw milk 2.1% | open: needs the step's own report data (toWelfare.gdx, CAPRI's scratch folder); the model's total ProfitAgr unchanged |
 | [K247](#k247) | CAPRI's milk feeds FMIL have a gross energy of 0.0007-4.31 Mcal per kg DM by member state: under %MLK_DISAGG% YES three of their products (WMIO, WHEP, CASE, the parts of whole milk powder) have no composition and no default product (DEF_PRD), so they count with GE 0 | fix available, CAPRI's form the default (environment.milk_products_ge, register FIX-19): the three products with a default product give FMIL 3.99-5.53 and the calves' enteric CH4 +1-2% (median, up to +27%) on CAPRI's 2030 rations; the default for the project lead to decide (2 December 2026) |
 
-## Resolved (257)
+## Resolved (258)
 
 | # | Issue | Status |
 |---|---|---|
+| [K282](#k282) | The EU's flexible levy on sugar cut at the bound rate DATA TARS for every pair outside a quota, where CAPRI cuts it at the pair's own specific tariff: the LDCs' sugar (0 under Everything But Arms) paid a levy that absorbed their price changes, EU-West's sugar price rose 1 point less than CAPRI's and the LDCs' 2.4 times more | fixed (12 December 2026): the levy pairs' own tariffs from CAPRI's market data; EU-West +13.30% against CAPRI's +13.51% |
 | [K281](#k281) | Two ports read GAMS's indexed assignments element by element where GAMS assigns in parallel (the right-hand side reads a copy taken before the statement): the fertiliser estimation's expected soil surplus (p_nutSurSoiKtMean: the regions read the member state's new value) and the land recipe's similar-region priors (a region filled in the statement counted as similar for the later ones) | fixed (11 December 2026): Austria's estimation on CAPREG's stored solution with a median gap of 8.7e-8 (2.4e-5 before); the land terms 53.7% within 1% of CAPRI's (53.6%), the recipe's 19 activity terms outside 1% the same |
 | [K279](#k279) | The PMP recipe's terms of the permanent crops in MT, EL23, EL24 and IT92 were 2-8% below CAPRI's (MT TWIN 0.917, OFRU 0.947, CITR 0.967; with the recipe's terms, MT's elasticities of those crops 1.016-1.086 of CAPRI's): the land-nest adjustment took the land types' posterior elasticities from CAPRI's stored land terms, and in regions where a market land type has no land those terms miss what CAPRI's estimation used | fixed (11 December 2026): capri-mod's port of CAPRI's land supply estimation (tools/build/build_land_supply_recipe.py); the recipe's 2030 terms 99.84% within 1% of CAPRI's (99.71% before), the four regions' permanent crops all within 1% |
 | [K277](#k277) | The land balances (CAPRI's LandBalNoSlak_, equalities at the base use) took the base use at the solve's start, which floors every activity at 0.001 thousand ha: each column without a base level put 1 ha of phantom use into the row, and the crops grew by that much at every solve (MO000000: 15 such columns in its arable row, its arable crops +0.06% at the base). Where CAPRI's crop diversification rule (cropDivGreening_) holds the base at its limit, the measured elasticities took the rule's release in every experiment: Montenegro's cereals 2-5% below CAPRI's | closed (11 December 2026, cloud job w at 28a2b99b): the base use at the base levels (supply/land.py); Montenegro's 26 own-price elasticities within 1% of CAPRI's in both of job w's measurements; the baseline cells it moved (IT130000 VSET, PT300000 OCER, EL210000 FALL) now equal CAPRI's 2030 levels (0.0315, 0.0407, 0.0673 against 0.0322, 0.0416, 0.0683 before) |
@@ -8468,7 +8469,7 @@ THAI, TUR, URU, ZAF: 0.15 to 0.49 of income).
 
 The port moves F, after the solve, to the lowest value its bounds allow, the elasticities held
 (commitments_to_bound in trim_elas_decl.py): the minimum of CAPRI's objective, which CAPRI's solver reaches in 65
-regions. That goes beyond the port and is the lead's decision. Its effect on the 21 regions whose d differed (11
+regions. That goes beyond the port; the lead decided to keep it (11 December 2026; DEP-67; the question is in the knowledge base's list for the CAPRI team, F1). Its effect on the 21 regions whose d differed (11
 December 2026): d within 1% now in BA, IND, MAL, MIDEAST, MOR and RSA as well (288 commitments), lost in KAZ (46),
 where the port's solve had stopped at CAPRI's interior F (0.448); in all 80 regions d within 1% in 66 (61 without the
 move). Where CAPRI's F is interior neither form can reproduce it without CAPRI's previous file. The elasticities at
@@ -8476,6 +8477,30 @@ the calibration point are the same either way; F changes the demand system's cur
 
 The model reads CAPRI's terms by default (market.gl_terms = "capri"); "recipe" reads the port's
 (tools/build/build_gl_demand.py --terms recipe).
+
+<a id="k282"></a>
+### K282: the flexible levy cut at the bound rate instead of the pair's own tariff (found and fixed 12 December 2026)
+
+Traced from the Green Deal's sugar beet gap (EU27 -0.58% against CAPRI's +0.14%, every member state 0.3 to 1.3 points
+below CAPRI, with a sugar price rise of 11.7% against 12.2%). The market alone on CAPRI's own supply change (test B,
+tools/check/check_capri_gd_market.py) put the gap in the market: EU-West's sugar price +12.46% against CAPRI's
++13.51%, EU-East's matching, and the African LDCs' sugar price +22.61% against +9.39% (their production +22.2%
+against +9.2%), with their baseline flows equal to CAPRI's.
+
+CAPRI's flexible levy (arm/market_model.gms l. 3236-3268) is MAX(0, MinBordP - CIF), cut at the pair's specific
+tariff v_tarSpec(RMTP, RMTP1, XXX). Outside a quota v_tarSpec is fixed at the pair's applied rate: the bound rate
+(661 EUR/t for the EU's sugar) or a preference. The EU's sugar from AFR_LDC, ASOCE_LDC, BGD, ETH and NGA has 0
+(data_market_1730defaulta: v_tarSpec fixed at 0; p_doubleZero has no entry for sugar), so CAPRI's levy on it is 0
+(p_flexLevy has none, though v_flexLevyNotCut is 58.6 for AFR_LDC). The model cut every pair's levy at DATA TARS,
+so the LDCs' sugar paid MinBordP - CIF: as their price rose the levy fell by as much, their import price stayed near
+the minimum border price, and the EU's demand for it grew as if their price had not risen.
+
+Fixed: tools/build/build_bilateral_market.py build_border_levy_pairs writes the pairs whose fixed v_tarSpec differs
+from the measure's DATA TARS (border_levy_pairs_2030.csv: the five LDC pairs for sugar; for the cereals the same four
+LDCs, which p_doubleZero already exempts), and the market solve cuts their levy there. Test B after the fix: EU-West's
+sugar price +13.30%, EU-East's +7.65% (CAPRI +7.56%), the LDCs' +9.22%, ZAF's +4.52% (+4.64%); the median gap of the
+bilateral imports 0.02 points (0.22 before) and of the exports 0.04 (0.16). The check also summed the reporting row
+EU27 into the exporters' flows (the LDCs' exports counted their flows to the EU twice): left out.
 
 <a id="k281"></a>
 ### K281: GAMS's parallel assignment read element by element in two ports (found and fixed 11 December 2026)

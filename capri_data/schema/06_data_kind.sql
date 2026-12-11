@@ -22,6 +22,11 @@ CREATE TABLE data_kind (
 COMMENT ON TABLE data_kind IS 'the kind of data of every declared file (base, reference, coefficients, calibrated, parameters, structure, validation) and the basis of the classification';
 
 INSERT INTO data_kind VALUES
+  ('capri_data/sources/intermediate/market_calibration/trim_demand_2030.parquet', 'calibrated', 'by file: capri-mod''s own calibration of CAPRI''s GL demand system'),
+  ('capri_data/sources/intermediate/market_calibration/trim_demand_2030_solves.parquet', 'calibrated', 'by file: the statistics of capri-mod''s GL demand calibration'),
+  ('capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_b_2030_recipe.csv', 'calibrated', 'by file: capri-mod''s own calibration of CAPRI''s GL demand system'),
+  ('capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_goods_2030_recipe.csv', 'coefficients', 'by file: CAPRI''s market parameters with capri-mod''s own GL commitments'),
+  ('capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_regions_2030_recipe.csv', 'coefficients', 'by file: CAPRI''s market parameters with capri-mod''s own GL commitments'),
   ('capri_data/2017/abatement/active_technologies.csv', 'coefficients', 'by rule: CAPRI''s parameter tables (abatement, environment, fertiliser, policy)'),
   ('capri_data/2017/abatement/ammonia/ControlStrategies.csv', 'coefficients', 'by rule: CAPRI''s parameter tables (abatement, environment, fertiliser, policy)'),
   ('capri_data/2017/abatement/ammonia/EmFracFert.csv', 'coefficients', 'by rule: CAPRI''s parameter tables (abatement, environment, fertiliser, policy)'),
@@ -211,6 +216,7 @@ INSERT INTO data_kind VALUES
   ('capri_data/baselines/capri_greendeal_ref/1730/market/bilateral_trq_global_2030.csv', 'coefficients', 'by file: shares and per-unit coefficients'),
   ('capri_data/baselines/capri_greendeal_ref/1730/market/border_measures_2030.csv', 'coefficients', 'by file: shares and per-unit coefficients'),
   ('capri_data/baselines/capri_greendeal_ref/1730/market/border_pairs_2030.csv', 'coefficients', 'by file: shares and per-unit coefficients'),
+  ('capri_data/baselines/capri_greendeal_ref/1730/market/border_levy_pairs_2030.csv', 'coefficients', 'by file: shares and per-unit coefficients'),
   ('capri_data/2017/market/policy_blocks.csv', 'structure', 'by file: a code list'),
   ('capri_data/2017/market/raw_milk_prices_2017.csv', 'base', 'by file: 2017 market data'),
   ('capri_data/baselines/capri_greendeal_ref/1730/market/raw_milk_prices_2030.csv', 'reference', 'by file: CAPRI''s 2030 market'),

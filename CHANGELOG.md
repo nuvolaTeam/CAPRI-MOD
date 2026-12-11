@@ -25,6 +25,31 @@ and `docs/KNOWN_ISSUES.md`.
 
 ---
 
+## 2026-12-12: the EU's sugar levy cut at the pair's own tariff (K282); capri-mod's own GL demand terms built (M1, K280)
+
+- **K282, the flexible levy** (capri_mod/market/bilateral_solve.py; tools/build/build_bilateral_market.py
+  build_border_levy_pairs; capri_data/baselines/capri_greendeal_ref/1730/market/border_levy_pairs_2030.csv): CAPRI
+  cuts the flexible levy at the pair's own specific tariff (FlexLevy_, arm/market_model.gms l. 3258-3268); the model
+  cut it at the bound rate DATA TARS for every pair outside a quota. The EU's sugar from the LDCs (AFR_LDC, ASOCE_LDC,
+  BGD, ETH, NGA) enters at 0 (v_tarSpec fixed at 0, data_market_1730defaulta; p_doubleZero has no entry for sugar), so
+  it pays no levy in CAPRI; in the model the levy (up to 661 EUR/t) absorbed the LDCs' price changes and held their
+  import price at the minimum border price. Market alone on CAPRI's Green Deal supply change (test B,
+  tools/check/check_capri_gd_market.py): EU-West's sugar price +13.30% (CAPRI +13.51%, before +12.46%), the LDCs'
+  +9.22% (CAPRI +9.39%, before +22.61%); bilateral imports' median gap to CAPRI 0.02 points (before 0.22), exports'
+  0.04 (0.16). Only sugar and the products linked to it (bioethanol, DDGS, feed energy) moved by more than 0.05 points.
+  The check's import and export sums also counted the reporting row EU27 (an exporter's flows to the EU twice): left
+  out. Test test_the_flexible_levy_is_cut_at_the_pairs_own_specific_tariff.
+- **M1 built** (tools/build/build_trim_demand.py; capri_data/sources/intermediate/market_calibration/
+  trim_demand_2030.parquet and its solves; build_gl_demand.py --terms recipe: gl_demand_*_2030_recipe.csv): all 80
+  regions solved (78 at IPOPT's acceptable level, 2 optimal; largest row violation 5.2e-7); against CAPRI's
+  elas_2_1730defaulta the elasticities 173,929 of 174,200 within 1% (own-price and income all), the commitments 3,042
+  of 3,685 (every one in 66 of 80 regions), the B terms 59,784 of 86,583. The commitments' total moved to its lower
+  bound after the solve in 16 regions (K280, kept by the lead's decision; DEP-67). The model reads CAPRI's terms by
+  default (market.gl_terms "capri"); test test_the_gl_terms_of_capri_mod_s_own_calibration.
+- **The year's input list**: K279's land market recipe files, the GL recipe files and the levy pairs (182 inputs).
+
+---
+
 ## 2026-12-11 (night): GAMS's parallel assignments in two ports (K281)
 
 - **The fertiliser estimation's expected soil surplus** (capri_mod/fert/equations/ferttrm_cor_tj.py,

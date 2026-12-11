@@ -393,6 +393,49 @@ def build_border_measures(year=2030):
     return bm, bp
 
 
+def build_border_levy_pairs(year=2030):
+    """The pairs of policy blocks whose own specific tariff cuts the flexible levy at another value than the
+    measure's bound rate DATA TARS (KNOWN_ISSUES K282). CAPRI cuts the levy at the pair's specific tariff
+    (arm/market_model.gms l. 3258-3268):
+
+        FlexLevy_(RMTP,RMTP1,XXX) ..
+           v_flexLevy(RMTP,RMTP1,XXX)/DATA(RMTP,"MinBordP",XXX,"CUR")
+              =E= ncpcm(v_flexLevyNotCut(RMTP,RMTP1,XXX),v_tarSpec(RMTP,RMTP1,XXX),1.E-3*DATA(RMTP,"MinBordP",XXX,"CUR"))
+                                 /DATA(RMTP,"MinBordP",XXX,"CUR");
+
+    v_tarSpec is fixed outside the quotas (its bounds equal) at the pair's applied rate: the bound rate, or a
+    preference (the EU's sugar from AFR_LDC, ASOCE_LDC, BGD, ETH and NGA at 0, Everything But Arms, where p_doubleZero
+    has no entry for sugar). Under a quota it is the quota's rate (bilateral_trq_<year>.csv). From CAPRI's market data
+    of the calibration (results/baseline/data_market_1730defaulta, v_tarSpec: the levels whose bounds are equal);
+    the pairs of the importer with itself left out.
+    Output (capri_data/baselines/<BAS><SIM>/market/): border_levy_pairs_<year>.csv importer, exporter (policy blocks),
+    commodity, tars (EUR/t), exporter_regions."""
+    from raw_set import symbol
+    bm = pd.read_csv(data_year(year) / "market" / f"border_measures_{year}.csv", keep_default_na=False)
+    members = defaultdict(list)
+    with open(ROOT / "capri_data" / "codes" / "capri" / "RM_TO_RMTP.csv", newline="") as fh:
+        for r in csv.DictReader(fh):
+            members[r["rmtp"]].append(model_region(r["rm"], eu_as_blocks=True))
+    t = symbol("results/baseline/data_market_1730defaulta", "v_tarSpec")
+    t = t[(t["lower"] == t["upper"]) & (t.d1 != t.d2)]
+    inv = defaultdict(list)
+    for k, v in CAPRI.items():
+        inv[v].append(k)
+    rows = []
+    for m in bm[bm.kind == "flex_levy"].itertuples(index=False):
+        x = t[(t.d1 == m.importer) & t.d3.isin(inv.get(m.commodity, []))]
+        for r in x.itertuples(index=False):
+            if abs(float(r.level) - float(m.tars)) > 1e-9 and members.get(r.d2):
+                rows.append(dict(importer=m.importer, exporter=r.d2, commodity=m.commodity, tars=float(r.level),
+                                 exporter_regions="|".join(sorted(members[r.d2]))))
+    out = pd.DataFrame(rows, columns=["importer", "exporter", "commodity", "tars", "exporter_regions"])
+    out = out.sort_values(["importer", "commodity", "exporter"])
+    out.to_csv(data_year(year) / "market" / f"border_levy_pairs_{year}.csv", index=False)
+    print(f"{year} levy pairs with their own specific tariff: {len(out)} ("
+          + ", ".join(f"{c} {n}" for c, n in out.groupby("commodity").size().items()) + ")")
+    return out
+
+
 def main():
     sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
     from recalibrate_trade_2017 import AGGREGATES
@@ -404,6 +447,7 @@ def main():
         build_trq_global(y)             # its global quotas
         build_raw_milk_prices(y)        # raw milk's market price (the reference price levels)
     build_border_measures(2030)         # entry prices and flexible levies (CAPRI's 2030 restart file only)
+    build_border_levy_pairs(2030)       # the pairs' own specific tariffs that cut the flexible levies (K282)
     write_rho()
 
 

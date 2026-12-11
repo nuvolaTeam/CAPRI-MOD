@@ -169,7 +169,10 @@ def main() -> None:
             return float(e.consumption.loc[rg, cs].sum())
         if it in ("IMP", "EXP"):
             tf = e.trade_flows                   # index (exporter, importer)
-            m = [k for k in tf.index if (k[1] == rg if it == "IMP" else k[0] == rg) and k[0] != k[1]]
+            # the market regions only: the flows also carry the reporting row EU27 (the sum of the EU's two blocks),
+            # which counted an exporter's flows to the EU twice (until 12 December 2026)
+            m = [k for k in tf.index if (k[1] == rg if it == "IMP" else k[0] == rg) and k[0] != k[1]
+                 and k[0] in regions and k[1] in regions]
             return float(tf.loc[m, [x for x in cs if x in tf.columns]].to_numpy(dtype=float).sum()) if m else None
         return None
     rows = []

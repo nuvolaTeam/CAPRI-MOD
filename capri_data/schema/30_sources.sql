@@ -183,6 +183,37 @@ COMMENT ON TABLE src_recipe_2030_land_posterior_ela IS 'capri-mod''s own posteri
 INSERT INTO value_units VALUES
   ('src_recipe_2030_land_posterior_ela', 'value', 'U_ratio', 'builder', 'percent change of landtype1''s level per percent change of landtype2''s rent');
 
+-- file: capri_data/sources/intermediate/market_calibration/trim_demand_2030.parquet
+CREATE TABLE src_trim_demand_2030 (
+    region VARCHAR NOT NULL,
+    parameter VARCHAR NOT NULL CHECK (parameter IN ('p_pdGL', 'p_pbGL', 'p_elasDem')),
+    i VARCHAR NOT NULL,
+    j VARCHAR,
+    "value" DOUBLE NOT NULL,
+    UNIQUE (region, parameter, i, j)
+);
+COMMENT ON TABLE src_trim_demand_2030 IS 'capri-mod''s own calibration of CAPRI''s GL demand system of human consumption at the 2030 calibration point (the port of arm/trim_elas.gms l. 540-843 with trimdem_decl.gms and trimdem_ini.gms, block M1): per region the commitments p_pdGL (i), the b terms p_pbGL (i, j, CAPRI''s order of XX1) and the elasticities p_elasDem (j a product, INPE or INCE)';
+INSERT INTO value_units VALUES
+  ('src_trim_demand_2030', 'value', NULL, 'open', 'trim_demand_2030.value: p_pdGL kg per head, p_pbGL and p_elasDem without unit; unit to be established per parameter');
+
+-- file: capri_data/sources/intermediate/market_calibration/trim_demand_2030_solves.parquet
+CREATE TABLE src_trim_demand_2030_solves (
+    region VARCHAR PRIMARY KEY,
+    status VARCHAR NOT NULL,
+    objective DOUBLE NOT NULL,
+    max_violation DOUBLE NOT NULL,
+    p_nTries BIGINT NOT NULL,
+    p_nInfesTrimPar BIGINT NOT NULL,
+    F_moved DOUBLE
+);
+COMMENT ON TABLE src_trim_demand_2030_solves IS 'the GL demand calibration''s solves per region: IPOPT''s status, the objective (FitElas_), the largest row violation, CAPRI''s p_nTries and p_nInfesTrimPar, and the commitments'' total F where the step after the solve moved it to its lower bound (empty elsewhere; KNOWN_ISSUES K280)';
+INSERT INTO value_units VALUES
+  ('src_trim_demand_2030_solves', 'objective', NULL, 'open', 'trim_demand_2030_solves.objective: FitElas_, unit to be established'),
+  ('src_trim_demand_2030_solves', 'max_violation', NULL, 'open', 'trim_demand_2030_solves.max_violation: unit to be established'),
+  ('src_trim_demand_2030_solves', 'p_nTries', 'U_1unit', 'builder', 'CAPRI p_nTries: the solve''s tries'),
+  ('src_trim_demand_2030_solves', 'p_nInfesTrimPar', 'U_1unit', 'builder', 'CAPRI p_nInfesTrimPar: the infeasible tries'),
+  ('src_trim_demand_2030_solves', 'F_moved', NULL, 'open', 'trim_demand_2030_solves.F_moved: the commitments'' total, in the unit of the region''s value sum (CAPRI''s INCE / INHA), unit to be established');
+
 -- file: capri_data/sources/intermediate/baseline_pmp/recipe_2030_quad_landtypes.parquet
 CREATE TABLE src_recipe_2030_quad_landtypes (
     region VARCHAR NOT NULL,
