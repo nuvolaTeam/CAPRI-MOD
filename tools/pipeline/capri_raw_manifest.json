@@ -1,7 +1,7 @@
 {
  "repo": "nuvolaTeam/capri-mod-raw",
  "repo_type": "dataset",
- "revision": "cea41eb8a6c4ff18aa298b558ca668a67cf06be4",
+ "revision": "a2782de537f4b86a55865c7f0d6cbdcdbdc39390",
  "revision_note": "the dataset commit these files are at; uploads are no longer tagged, each file is pinned by its SHA-256 (the project lead, 12 November 2026)",
  "history": [
   {
@@ -139,6 +139,11 @@
    "date": "2026-12-09",
    "note": "CAPRI's RD payment database results/policy/rd_budget.gdx (the project lead's upload)",
    "files_added": 11
+  },
+  {
+   "date": "2026-12-11",
+   "note": "CAPRI star 3.0's dat/capreg/prior_ela_lnd.gdx: the land supply elasticities' priors (Trustee land), for the recipe's port of the land supply estimation",
+   "files_added": 5
   }
  ],
  "layout": "capri/<CAPRI folder: dat/<subfolder>, results/<module>>/<file name>/<symbol>.parquet and _symbols.csv; no originals (11 November 2026)",
@@ -3798,6 +3803,26 @@
   "capri/dat/capreg/maif_german_ti_data/raumisNuts3.parquet": {
    "sha256": "7a92414382889e8b5ef50d08263670af5bf9b6d0924426278811bfd9e27ad63c",
    "size": 3187
+  },
+  "capri/dat/capreg/prior_ela_lnd/SRNUTS2_EXT.parquet": {
+   "sha256": "5f6f40298cc2c61f5595909b532a551691d61f39702a9fde3af85f36d18346cd",
+   "size": 5340
+  },
+  "capri/dat/capreg/prior_ela_lnd/_symbols.csv": {
+   "sha256": "f766747a1cffb24f90d281f75085318b2c2940f10a461502e6e1a460f344fa82",
+   "size": 290
+  },
+  "capri/dat/capreg/prior_ela_lnd/landUseAggOut.parquet": {
+   "sha256": "e091aabfda28dd1b1f1b7217f8ca0a0fbdece1a3cab2e7a57ece2f897a8d1b26",
+   "size": 1536
+  },
+  "capri/dat/capreg/prior_ela_lnd/p_ela_lnd_capri.parquet": {
+   "sha256": "bfd80ec054d92038e9ba489c7efe4bc7aef4666454df8226b22ff69b9cb384dc",
+   "size": 95704
+  },
+  "capri/dat/capreg/prior_ela_lnd/stat.parquet": {
+   "sha256": "ded40db45839912e5241fc38e0ceb33f41b13e2f37c003e2ca2c2808fdddba75",
+   "size": 1508
   },
   "capri/dat/coco/AgriProd2016/METAAgriProd.parquet": {
    "sha256": "f7a74c5e54a8e691c3c05e718f7e9d076e171ad579ca5aee35be78d7fd69af92",
@@ -72554,6 +72579,13 @@
    "sha256": "d9c71e4ff68535e7f0a5d7c64752c996d2fc2b0d5af6c1bf4132143dbf31fd83",
    "size": 28432,
    "location": "inferred: CAPRI star 3.0's dat folder, dat/capreg/maif_german_ti_data.gdx in the project lead's zip of it (9 December 2026)",
+   "trusted": true
+  },
+  "capri/dat/capreg/prior_ela_lnd": {
+   "file": "prior_ela_lnd.gdx",
+   "sha256": "ba22356ba57713fd752c0f1f1098de040fe8fbc6c152b80c9d83a42d9cb182ac",
+   "size": 90347,
+   "location": "code: execute_load \"%datdir%\\capreg\\prior_ela_lnd.gdx\" p_ela_lnd_capri (supply/cal_land_nests.gms l. 295, Trustee land branch of CAPMOD's and CAPREG's land supply calibration)",
    "trusted": true
   },
   "capri/dat/coco/AgriProd2016": {

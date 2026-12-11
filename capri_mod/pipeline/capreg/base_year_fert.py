@@ -16,6 +16,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from capri_mod.csvio import read_csv
+
 from capri_mod.supply.equations import fertned as FN
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -26,7 +28,7 @@ FERTNED_PARTS_2017 = ROOT / "capri_data" / "2017" / "environment" / "capri_crop_
 
 def fertned_parts(path: Path = FERTNED_PARTS_2017) -> dict:
     """{(region, crop, nutrient): {FERTNED_PARTS column: value}} of the builder's table."""
-    t = pd.read_csv(path)
+    t = read_csv(path)
     cols = list(FN.FERTNED_PARTS)
     return {(r, c, n): dict(zip(cols, vals)) for r, c, n, *vals
             in t[["capri_region", "crop", "nutrient", *cols]].itertuples(index=False, name=None)}

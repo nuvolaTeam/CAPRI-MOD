@@ -5176,7 +5176,8 @@ def test_recipe_pmp_terms_reproduce_capris_own():
     2026 (tools/check/pmp_recipe_check.py TOL): the 2017 group terms in (nearly) every pair, the activities'
     first-technology terms in 99.5% of the pairs at 2017 (99.6%) and, collapsed per activity, in 99.5% at 2030
     (99.7% since 9 December 2026: CAPRI's unscaled arable rent, 96.2% -> 97.0%, then the land rents of CAPRI's rent
-    function at its PMP step, 97.0% -> 99.7%; within 5% 100.0%); the 2030 crop groups' diagonal terms in 99% of the
+    function at its PMP step, 97.0% -> 99.7%; within 5% 100.0%; 99.84% since 11 December 2026 with the land supply
+    estimation's port, K279); the 2030 crop groups' diagonal terms in 99% of the
     regions (99.4%; 93.0% before; KB plans/PMP_CHECK_2026-12-06.md)."""
     import sys
     sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "check")]
@@ -5226,6 +5227,30 @@ def test_recipe_land_nest_elasticities_from_the_bordered_hessian():
     yd.update({("SWHE", "LEVL"): 30.0, ("ARAB", "LEVL"): 110.0, ("ANNC", "LEVL"): 95.0})
     c = R.land_nest_contrib("SWHE", yd, {"ARAC": 0.5})
     assert abs(c - 30.0 / (110.0 + 95.0 + 100.0) * 0.5) < 1e-12
+
+
+def test_land_supply_estimation_port_gives_capris_permanent_crop_terms():
+    """11 December 2026: capri-mod's port of CAPRI's land supply estimation (tools/build/build_land_supply_recipe.py, the
+    Trustee land market, cal_land_nests.gms l. 286-757). Its quadratic terms of Denmark's land types are CAPRI's
+    stored ones within 1% (all 36), and with its posterior elasticities in the recipe's land-nest adjustment the
+    permanent crops of the regions where a market land type has no land (MT, EL23, EL24, IT92: CAPRI's Hessian keeps
+    that land type's estimated terms, deleted before storing) are CAPRI's terms within 1% (MT's TWIN was 0.917 of
+    CAPRI's with the posteriors of CAPRI's stored terms)."""
+    import sys
+    sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "check")]
+    import pmp_recipe_check as C
+    bp = DATA_DIR / "sources" / "intermediate" / "baseline_pmp"
+    cap = read_source(bp / "pmp_quad_landtypes_2030.parquet")
+    mine = read_source(bp / "recipe_2030_quad_landtypes.parquet")
+    k = mine[mine.region == "DK000000"].merge(cap, on=["region", "landtype1", "landtype2"], suffixes=("_r", "_c"))
+    assert len(k) == 36 and ((k.value_r / k.value_c - 1).abs() < 0.01).all()
+    ex = C.collapsed(read_source(bp / "pmp_quad_techn_2030.parquet"))
+    rc = C.collapsed(read_source(bp / "recipe_2030_quad_techn.parquet"))
+    jj = pd.concat({"c": ex, "r": rc}, axis=1).dropna().reset_index()
+    jj.columns = ["region", "activity", "c", "r"]
+    perm = jj[jj.region.isin(["MT000000", "EL230000", "EL240000", "IT920000"])
+              & jj.activity.isin(["TWIN", "OFRU", "CITR", "TAGR", "TABO", "OLIV", "APPL", "NURS"])]
+    assert len(perm) >= 15 and ((perm.r / perm.c - 1).abs() < 0.01).all(), perm.to_string()
 
 
 def test_intensity_splits_take_the_2030_curvature_with_capris_2030_terms(data):

@@ -13653,6 +13653,36 @@
    },
    "catalogue_note": "checked against CAPRI's terms by tools/check/pmp_recipe_check.py (not re-checked)"
   },
+  "capri_data/sources/intermediate/baseline_pmp/recipe_2030_land_posterior_ela.parquet": {
+   "description": "capri-mod's own posterior elasticities of the market land types' levels (landtype1, the land types with land) with respect to their rents (landtype2) at 2030 per CAPRI region, the format of CAPRI's v_posterior_elasticity: the port of CAPRI's land supply estimation with the Trustee land market (supply/cal_land_nests.gms l. 286-757, declare_calibration_models_for_land_supply.gms; tools/build/build_land_supply_recipe.py). The own elasticities enter the crops' PMP terms through p_landNestElasContrib (build_pmp_recipe.py).",
+   "kind": "calibrated",
+   "vintage": "2030",
+   "domain": "sources",
+   "status": "source",
+   "rows": 9726,
+   "columns": 4,
+   "units": "U_ratio",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_land_supply_recipe"
+   },
+   "catalogue_note": "checked against CAPRI's terms by the land supply estimation's comparison (build_land_supply_recipe.py) and tools/check/pmp_recipe_check.py (not re-checked)"
+  },
+  "capri_data/sources/intermediate/baseline_pmp/recipe_2030_quad_landtypes.parquet": {
+   "description": "capri-mod's own quadratic terms of the land owner's cost function at 2030 per CAPRI region (the format of p_pmpQuadLandTypes: the land types with land, as CAPRI stores them), estimated with CAPRI's land supply estimation (tools/build/build_land_supply_recipe.py); checked against CAPRI's terms (pmp_quad_landtypes_2030.parquet). Not read by the model yet.",
+   "kind": "calibrated",
+   "vintage": "2030",
+   "domain": "sources",
+   "status": "source",
+   "rows": 9701,
+   "columns": 4,
+   "units": "to be established (value_units: open)",
+   "origin": {
+    "nature": "capri",
+    "builder": "build_land_supply_recipe"
+   },
+   "catalogue_note": "checked against CAPRI's terms by the land supply estimation's comparison (build_land_supply_recipe.py) and tools/check/pmp_recipe_check.py (not re-checked)"
+  },
   "capri_data/sources/intermediate/baseline_pmp/recipe_2030_quad_pact.parquet": {
    "description": "capri-mod's own crop-group PMP terms for 2030 (region, group1, group2, value; the format of p_pmpQuadPact), computed with CAPRI's recipe (supply/define_pmp_terms.gms, supply/pmp_terms/*) per CAPRI region (tools/build/build_pmp_recipe.py --year 2030).",
    "kind": "calibrated",

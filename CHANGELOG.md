@@ -1035,6 +1035,12 @@ subsidised exports, LULUCF in the market, the market regions' crop areas and yie
   either trajectory, and takes the trend's levels as they are (no land rescaling where the trajectory has the land
   types). Found on the way: CAPRI's aggregate rows BULF, HEIF, CACR are not the sums of their split activities (K271,
   open).
+- **K279: the land supply estimation ported for the PMP recipe (11 December 2026):** tools/build/
+  build_land_supply_recipe.py ports CAPRI's estimation of the land owner's cost function (Trustee land market):
+  priors from JS Ay's estimates with CAPRI's gap filling, the highest posterior density estimate. Its posterior
+  elasticities replace those of CAPRI's stored land terms in the recipe's land-nest adjustment at 2030: the
+  permanent crops of MT, EL23, EL24 and IT92 now within 1% of CAPRI's terms (2-8% below before); all terms 99.84%
+  within 1%. dat/capreg/prior_ela_lnd.gdx added to the raw set.
 - **K277: the land balances' base use at the base levels (11 December 2026):** the equality rows of CAPRI's
   LandBalNoSlak_ took their base use at the solve's start, which floors every activity at 0.001 thousand ha, so
   each column without a base level added 1 ha of phantom land use and the crops grew by that much at every solve

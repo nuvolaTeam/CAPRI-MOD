@@ -18,8 +18,10 @@ the calibration point's data. Steps ported here, per CAPRI region, with p_infl =
     landTypesAgr: ARAB, ANNC, ARAC for annual crops; ARAB, ARAC for OCRO; ARAB, FRUN for permanent crops) x the sum
     of those land types' posterior own-rent elasticities, which exist for the market land types only (ARAC, FRUN).
     The posterior elasticity is the land supply calibration's (declare_calibration_models_for_land_supply.gms):
-    dlevl/drent = -[inverse of the bordered Hessian ((-Q x p_landMarketScale, -1), (-1, 0))] on the land types with
-    land, Q = CAPRI's p_pmpQuadLandTypes, p_landMarketScale = 1000; elasticity = dlevl_i/drent_i x d_area_i / levl_i;
+    dlevl/drent = -[inverse of the bordered Hessian ((-Q x p_landMarketScale, -1), (-1, 0))], p_landMarketScale =
+    1000; elasticity = dlevl_i/drent_i x d_area_i / levl_i. At 2030 from capri-mod's port of that estimation
+    (tools/build/build_land_supply_recipe.py: its Hessian over all six market land types, as CAPRI's); at 2017 from
+    CAPREG's stored p_pmpQuadLandTypes on the land types with land;
  3. technology matrix (compute_technology_pmp_matrix.gms) for the crops CAPRI splits into T1 / T2 (equal shares):
     the fit's solution, Q(T1,T1) = Q(T2,T2) = a, Q(T1,T2) = b, a + b = slope, a + own = 2 (b + own) (own = the crop
     group's diagonal term), i.e. b = (slope - own) / 3; one technology T: Q(T,T) = slope;
@@ -375,6 +377,10 @@ def pmp_step_rents(ydat: dict) -> dict:
     return out
 
 
+#: {CAPRI region: {land type: posterior own elasticity}} of the land supply estimation's port (main, at 2030)
+POSTERIOR_ELA: dict = {}
+
+
 def region_terms(c: str, Y: int, bas: dict, ydat: dict, vb: dict, vd: dict, pela: dict, lq: dict | None = None,
                  land_nest: bool = True, msdat: dict | None = None):
     """(techn rows, pact rows) of one CAPRI region."""
@@ -426,7 +432,9 @@ def region_terms(c: str, Y: int, bas: dict, ydat: dict, vb: dict, vd: dict, pela
     arab_lev = L("ARAB") or (sum(L(a) for a in GRP) + sum(L(a) for a in ("TEXT", "TOBA", "OIND", "OCRO", "FLOW", "NURS",
                                                                            "TOMA", "OVEG", "OOIL", "VSET", "FALL", "NECR")))
     gras_lev = L("GRAS") or (L("GRAE") + L("GRAI"))
-    ela = land_elasticities(lq or {}, ydat) if land_nest else {}
+    # the land types' posterior own elasticities: at 2030 those of the port of CAPRI's land supply estimation
+    # (build_land_supply_recipe.py; 11 December 2026), at 2017 the ones CAPREG's stored terms give
+    ela = (POSTERIOR_ELA.get(c) or land_elasticities(lq or {}, ydat)) if land_nest else {}
     # fallow's technologies: T1 alone where premiums pay fallow at the calibration point (its PRME; CAPRI's condition is
     # a premium group of FALL in p_premDataE, policy/calc_mtr.gms l. 765-771), else TACT's two
     fall_paid = float(ydat.get(("FALL", "PRME"), 0.0) or 0.0) > 0
@@ -526,6 +534,15 @@ def main() -> None:
         ydat, _RENTS[Y] = calibration_point(Y)
     regions = sorted(c for c in set(ydat) if c[4:] == "0000" or c.endswith("000000"))
     lq = land_quad(Y)
+    if Y != 2017:
+        # the posterior own elasticities of capri-mod's land supply estimation (tools/build/build_land_supply_recipe.py,
+        # the port of CAPRI's, cal_land_nests.gms l. 286-757); CAPRI's p_landNestElasContrib takes its own estimation's
+        # v_posterior_elasticity (l. 729), which its stored terms do not give back where a market land type has no
+        # land (MT, EL23, EL24, IT92: their Hessian keeps that land type's estimated terms, deleted before storing).
+        # At 2017 CAPREG's stored terms (land_quad) as before
+        for r in read_source(SRC / f"recipe_{Y}_land_posterior_ela.parquet").itertuples():
+            if r.landtype1 == r.landtype2:
+                POSTERIOR_ELA.setdefault(r.region, {})[r.landtype1] = float(r.value)
     tech, pact = [], []
     for c in regions:
         t_, p_ = region_terms(c, Y, bas.get(c, {}), ydat.get(c, {}), vb, vd, pela, lq.get(c, {}), not a.no_land_nest,

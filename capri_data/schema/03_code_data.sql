@@ -657,7 +657,7 @@ INSERT INTO code_data VALUES
   ('capri_mod/market/supply_system_ad.py', 'prod_fudge', 1.5, 1, '60', 'return ca.if_else(m < 0.5, ca.fmax(qr, 0.0), ca.if_else(m < 1.5, fudge, qr))'),
   ('capri_mod/market/supply_system_ad.py', 'supply_system', 0.2, 2, '152,163', 'sv = (np.maximum(np.nan_to_num(seen.reindex(cols).to_numpy(dtype=float), nan=1.0), 0.2)'),
   ('capri_mod/market/use_ad.py', 'use_function', 0.05, 3, '226,227,242', 'rho = [ca.fmax(PR[ie, Cc[mm.DAIRY_TRADED[k]]], 0.05) if mm.DAIRY_TRADED[k] in Cc'),
-  ('capri_mod/pipeline/capreg/base_year_fert.py', 'ROOT', 3.0, 1, '21', 'ROOT = Path(__file__).resolve().parents[3]'),
+  ('capri_mod/pipeline/capreg/base_year_fert.py', 'ROOT', 3.0, 1, '23', 'ROOT = Path(__file__).resolve().parents[3]'),
   ('capri_mod/pipeline/capreg/equations/aggreg_data.py', 'EPS', 1e-300, 1, '20', 'EPS = 1e-300'),
   ('capri_mod/pipeline/capreg/equations/est_feed_prices.py', 'BISECTION_STEPS', 200.0, 1, '43', 'BISECTION_STEPS = 200'),
   ('capri_mod/pipeline/capreg/equations/est_feed_prices.py', 'EPS', 1e-300, 1, '41', 'EPS = 1e-300'),

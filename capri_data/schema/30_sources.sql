@@ -171,6 +171,30 @@ COMMENT ON TABLE src_recipe_2030_quad_techn IS 'capri-mod''s own activity PMP te
 INSERT INTO value_units VALUES
   ('src_recipe_2030_quad_techn', 'value', NULL, 'open', 'recipe_2030_quad_techn.value: unit to be established');
 
+-- file: capri_data/sources/intermediate/baseline_pmp/recipe_2030_land_posterior_ela.parquet
+CREATE TABLE src_recipe_2030_land_posterior_ela (
+    region VARCHAR NOT NULL,
+    landtype1 VARCHAR NOT NULL CHECK (landtype1 IN ('GRAS', 'ARAC', 'FRUN', 'FORE', 'ARTIF', 'OLND')),
+    landtype2 VARCHAR NOT NULL CHECK (landtype2 IN ('GRAS', 'ARAC', 'FRUN', 'FORE', 'ARTIF', 'OLND')),
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, landtype1, landtype2)
+);
+COMMENT ON TABLE src_recipe_2030_land_posterior_ela IS 'capri-mod''s own posterior elasticities of the market land types'' levels (landtype1, the land types with land) with respect to their rents (landtype2) at 2030 per CAPRI region, the format of CAPRI''s v_posterior_elasticity: the port of CAPRI''s land supply estimation with the Trustee land market (supply/cal_land_nests.gms l. 286-757, declare_calibration_models_for_land_supply.gms; tools/build/build_land_supply_recipe.py). The own elasticities enter the crops'' PMP terms through p_landNestElasContrib (build_pmp_recipe.py).';
+INSERT INTO value_units VALUES
+  ('src_recipe_2030_land_posterior_ela', 'value', 'U_ratio', 'builder', 'percent change of landtype1''s level per percent change of landtype2''s rent');
+
+-- file: capri_data/sources/intermediate/baseline_pmp/recipe_2030_quad_landtypes.parquet
+CREATE TABLE src_recipe_2030_quad_landtypes (
+    region VARCHAR NOT NULL,
+    landtype1 VARCHAR NOT NULL CHECK (landtype1 IN ('GRAS', 'ARAC', 'FRUN', 'FORE', 'ARTIF', 'OLND')),
+    landtype2 VARCHAR NOT NULL CHECK (landtype2 IN ('GRAS', 'ARAC', 'FRUN', 'FORE', 'ARTIF', 'OLND')),
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, landtype1, landtype2)
+);
+COMMENT ON TABLE src_recipe_2030_quad_landtypes IS 'capri-mod''s own quadratic terms of the land owner''s cost function at 2030 per CAPRI region (the format of p_pmpQuadLandTypes: the land types with land, as CAPRI stores them), estimated with CAPRI''s land supply estimation (tools/build/build_land_supply_recipe.py); checked against CAPRI''s terms (pmp_quad_landtypes_2030.parquet). Not read by the model yet.';
+INSERT INTO value_units VALUES
+  ('src_recipe_2030_quad_landtypes', 'value', NULL, 'open', 'recipe_2030_quad_landtypes.value: CAPRI''s p_pmpQuadLandTypes, unit to be established');
+
 -- file: capri_data/sources/raw/capri/capmod/capmod_world_reference_2017.parquet
 CREATE TABLE src_capmod_world_reference_2017 (
     commodity VARCHAR NOT NULL,
