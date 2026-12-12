@@ -12123,7 +12123,6 @@
     "capri_mod/data/land_market_io.py",
     "capri_mod/data/loaders.py",
     "capri_mod/data/nested_tables.py",
-    "capri_mod/external_paths.py",
     "capri_mod/market/__init__.py",
     "capri_mod/market/bilateral_solve.py",
     "capri_mod/market/biofuel.py",
@@ -12254,6 +12253,7 @@
     "tools/build/build_livestock_output_coef.py",
     "tools/build/build_price_trajectory_2030.py",
     "tools/lib/_model_regions.py",
+    "tools/lib/paths.py",
     "tools/lib/raw_set.py"
    ],
    "external": [
@@ -12292,7 +12292,7 @@
     "$RAW/capri/results/capreg/res_17SK",
     "$RAW/capri/results/capreg/res_17TU",
     "$RAW/capri/results/capreg/res_17UK",
-    "$REFERENCE/simini/simini_21730/DATA.csv.gz"
+    "$RAW/capri/results/simini/sim_ini_21730"
    ],
    "outputs": [
     "capri_data/baselines/capri_ref/1730/trajectories/capri_cap_premium_2030.csv",
