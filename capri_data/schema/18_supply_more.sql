@@ -409,7 +409,7 @@ INSERT INTO value_units VALUES
   ('sup_land_market_2017_regions', 'share_of_source', NULL, 'open', 'land_market_2017_regions.share_of_source: unit to be established'),
   ('sup_land_market_2017_regions', 'min_eigenvalue', NULL, 'open', 'land_market_2017_regions.min_eigenvalue: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/land_market_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/land_market_2030.csv
 CREATE TABLE sup_land_market_2030 (
     region VARCHAR NOT NULL,
     row VARCHAR NOT NULL,
@@ -421,7 +421,7 @@ COMMENT ON TABLE sup_land_market_2030 IS 'Build CAPRI''s land-market data per mo
 INSERT INTO value_units VALUES
   ('sup_land_market_2030', 'value', NULL, 'open', 'land_market_2030.value: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/land_market_2030_regions.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/land_market_2030_regions.csv
 CREATE TABLE sup_land_market_2030_regions (
     region VARCHAR NOT NULL,
     quad_source VARCHAR NOT NULL,
@@ -434,7 +434,7 @@ INSERT INTO value_units VALUES
   ('sup_land_market_2030_regions', 'share_of_source', NULL, 'open', 'land_market_2030_regions.share_of_source: unit to be established'),
   ('sup_land_market_2030_regions', 'min_eigenvalue', NULL, 'open', 'land_market_2030_regions.min_eigenvalue: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/land_market_2030_recipe.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/land_market_2030_recipe.csv
 CREATE TABLE sup_land_market_2030_recipe (
     region VARCHAR NOT NULL,
     row VARCHAR NOT NULL,
@@ -446,7 +446,7 @@ COMMENT ON TABLE sup_land_market_2030_recipe IS 'capri-mod''s own land-type term
 INSERT INTO value_units VALUES
   ('sup_land_market_2030_recipe', 'value', NULL, 'open', 'land_market_2030_recipe.value: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/land_market_2030_recipe_regions.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/land_market_2030_recipe_regions.csv
 CREATE TABLE sup_land_market_2030_recipe_regions (
     region VARCHAR NOT NULL,
     quad_source VARCHAR NOT NULL,
@@ -543,7 +543,7 @@ INSERT INTO value_units VALUES
   ('sup_nutrients_regional', 'VSET', NULL, 'open', 'nutrients_regional.VSET: unit to be established'),
   ('sup_nutrients_regional', 'FALL', NULL, 'open', 'nutrients_regional.FALL: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/techn_mix_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/techn_mix_2030.csv
 CREATE TABLE sup_techn_mix_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     activity VARCHAR NOT NULL REFERENCES model_activities (code),
@@ -571,7 +571,7 @@ INSERT INTO value_units VALUES
   ('sup_techn_mix_2030', 'manp_diff', 'U_ratio', 'capri', 'p_technFact MANP T1 - T2: the crop residues'' P2O5 per unit z over the crop''s per ha (K181)'),
   ('sup_techn_mix_2030', 'mank_diff', 'U_ratio', 'capri', 'p_technFact MANK T1 - T2: the crop residues'' K2O per unit z over the crop''s per ha (K181)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/price_transmission_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/price_transmission_2030.csv
 CREATE TABLE sup_price_transmission_2030 (
     ms VARCHAR NOT NULL REFERENCES capri_rall (code),
     activity VARCHAR NOT NULL REFERENCES model_activities (code),
@@ -591,7 +591,7 @@ INSERT INTO value_units VALUES
   ('sup_price_transmission_2030', 'factor', 'U_ratio', 'builder', 'PPRI / UVAG (paddy rice: PPRI(RICE) x MAPR(RICE) / GROF(PARI) / UVAG(PARI)): the relative change of the unit value per relative change of the market price'),
   ('model_price_follows', 'share', 'U_ratio', 'capri', 'the share of the followed commodity''s relative price change: durum 0.5 (arm/set_prices.gms l. 57-61), beet 1 (l. 91-95), Norway''s raw milk 1');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/input_coefs_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/input_coefs_2030.csv
 CREATE TABLE sup_input_coefs_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     activity VARCHAR NOT NULL REFERENCES model_activities (code),
@@ -622,7 +622,7 @@ INSERT INTO value_units VALUES
   ('sup_input_coefs_2030', 'levl_capri', 'U_1000ha', 'capri', 'sim_ini_21730 DATA(R, act, ''LEVL'', ''Y''): CAPRI''s 2030 level, the weights (1000 ha or 1000 head)'),
   ('sup_input_coefs_2030', 'iy_uvag_eur_ha', 'U_EuPerHa', 'capri', 'sum over the crop''s directly yield-dependent inputs (IY within PACT_TO_I) of DATA(BAS) x (1 - f + f G) x UVAG(MS, I, 2030) / 1000, UVAG(2030) = UVAG(BAS) x p_infl^(2030 - 2017) (inflation_and_trend_interpolation.gms l. 71): their part of CAPRI''s TOIN at the simulation year (reports/calc_inc_indic.gms l. 34-39) before TF_I, EUR per ha in CAPRI''s 2030 money; empty for animals');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/plant_protection_capri_step_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/plant_protection_capri_step_2030.csv
 CREATE TABLE sup_plant_protection_capri_step_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     activity VARCHAR NOT NULL REFERENCES model_activities (code),
@@ -639,7 +639,7 @@ INSERT INTO value_units VALUES
   ('sup_plant_protection_capri_step_2030', 'levl_capri', 'U_1000ha', 'capri', 'dataOut(R, '''', crop, ''LEVL'', ''2030''), the weights, same run'),
   ('sup_plant_protection_capri_step_2030', 'plantp_cost_t1_t2_eur_ha', 'U_EuPerHa', 'capri', 'sum over the pesticide aggregates of DATA(UVAG, pestoAgg, Y) x (ApplPerHa T1 - ApplPerHa T2) of CAPRI''s 2030 calibration (p_pestPar of pmppar_21730<MS>, supply/cal_pesti.gms l. 32-34: DATA x (1 + p_technFact(pesModDis, A)), +-0.25 by intens/techf.gms l. 92-93 with the module on; read from pesticide_par_2030.csv, its port within 1e-9): the T1 - T2 cost the calibration''s technology terms absorbed, 0.5 x Plantp_cost; EUR per ha in CAPRI''s 2030 money; level-weighted where a model crop sums CAPRI activities; 0 for a crop without the aggregates (KNOWN_ISSUES K260)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/plant_protection_cost_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/plant_protection_cost_2030.csv
 CREATE TABLE sup_plant_protection_cost_2030 (
     region VARCHAR NOT NULL,
     activity VARCHAR NOT NULL,
@@ -750,7 +750,7 @@ CREATE TABLE sup_livestock_output_by_product_coef (
 COMMENT ON TABLE sup_livestock_output_by_product_coef IS 'CAPRI''s output per model head by CAPRI product (columns ACT.PRODUCT) (tools/build/build_livestock_products.py)';
 INSERT INTO value_units SELECT 'sup_livestock_output_by_product_coef', c, NULL, 'open', 'livestock_output_by_product_coef: output per model head by CAPRI product (columns ACT.PRODUCT)' FROM (VALUES ('SCOW.BEEF'), ('POUF.POUM'), ('BULF.BEEF'), ('CALV.BEEF'), ('DCOW.BEEF'), ('DCOW.COMI'), ('HFRS.BEEF'), ('HENS.EGGS'), ('HENS.POUM'), ('PIGF.PORK'), ('SOWS.PORK'), ('SHGF.SGMT'), ('SHGM.SGMI'), ('SHGM.SGMT')) x(c);
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/livestock_output_by_product_coef_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/livestock_output_by_product_coef_2030.csv
 -- layout: wide, unnamed
 CREATE TABLE sup_livestock_output_by_product_coef_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
@@ -1167,7 +1167,7 @@ INSERT INTO value_units VALUES
   ('sup_ms_farm_balance_2017', 'sedf', 'U_1000t', 'capri', 'CAPRI DATA(MS, "SEDF", O, "BAS"): as grof; 0 where CAPRI''s data have none'),
   ('sup_ms_farm_balance_2017', 'losf', 'U_1000t', 'capri', 'CAPRI DATA(MS, "LOSF", O, "BAS"): as grof; 0 where CAPRI''s data have none');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/ms_farm_balance_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/ms_farm_balance_2030.csv
 CREATE TABLE sup_ms_farm_balance_2030 (
     ms VARCHAR NOT NULL,
     product VARCHAR NOT NULL,
@@ -1249,7 +1249,7 @@ COMMENT ON TABLE sup_young_animals_by_sex_2017_coef IS 'young animals produced o
 INSERT INTO value_units VALUES
   ('sup_young_animals_by_sex_2017_coef', 'coefficient', 'U_HdPerHd', 'builder', 'young_animals_by_sex_2017_coef.coefficient: head per head (the builder)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/young_animals_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/young_animals_2030.csv
 CREATE TABLE sup_young_animals_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     category VARCHAR NOT NULL CHECK (category IN ('calves', 'young', 'cows', 'piglets', 'lambs')),
@@ -1262,7 +1262,7 @@ INSERT INTO value_units VALUES
   ('sup_young_animals_2030', 'base_net_export', NULL, 'open', 'young_animals_2030.base_net_export: 1000 head (the builder; no unit code in the catalogue)'),
   ('sup_young_animals_2030', 'value_eur_head', NULL, 'open', 'young_animals_2030.value_eur_head: EUR per head, 2017 (the builder; no unit code in the catalogue)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/young_animals_2030_coef.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/young_animals_2030_coef.csv
 CREATE TABLE sup_young_animals_2030_coef (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     category VARCHAR NOT NULL CHECK (category IN ('calves', 'young', 'cows', 'piglets', 'lambs')),
@@ -1275,7 +1275,7 @@ COMMENT ON TABLE sup_young_animals_2030_coef IS 'young animals produced or used 
 INSERT INTO value_units VALUES
   ('sup_young_animals_2030_coef', 'coefficient', 'U_HdPerHd', 'builder', 'young_animals_2030_coef.coefficient: head per head (the builder)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/young_animals_by_sex_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/young_animals_by_sex_2030.csv
 CREATE TABLE sup_young_animals_by_sex_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     category VARCHAR NOT NULL CHECK (category IN ('calves_m', 'calves_f', 'young_m', 'young_f', 'cows', 'piglets', 'lambs')),
@@ -1288,7 +1288,7 @@ INSERT INTO value_units VALUES
   ('sup_young_animals_by_sex_2030', 'base_net_export', NULL, 'open', 'young_animals_by_sex_2030.base_net_export: 1000 head (the builder; no unit code in the catalogue)'),
   ('sup_young_animals_by_sex_2030', 'value_eur_head', NULL, 'open', 'young_animals_by_sex_2030.value_eur_head: EUR per head, 2017 (the builder; no unit code in the catalogue)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/young_animals_by_sex_2030_coef.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/young_animals_by_sex_2030_coef.csv
 CREATE TABLE sup_young_animals_by_sex_2030_coef (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     category VARCHAR NOT NULL CHECK (category IN ('calves_m', 'calves_f', 'young_m', 'young_f', 'cows', 'piglets', 'lambs')),
@@ -1323,7 +1323,7 @@ COMMENT ON TABLE sup_livestock_input_cost IS 'The animals'' input costs per mode
 INSERT INTO value_units VALUES
   ('sup_livestock_input_cost', 'eur_head', 'U_EuPerHd', 'capri', 'CAPREG 2017 DATA2 at "Y" x UVAP (inputs) or UVAG (YOUNG, FEED) / 1000, LEVL-weighted, over the model''s 2017 heads');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/crop_inputs_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/crop_inputs_2030.csv
 CREATE TABLE sup_crop_inputs_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     activity VARCHAR NOT NULL REFERENCES model_activities (code),
@@ -1335,7 +1335,7 @@ COMMENT ON TABLE sup_crop_inputs_2030 IS 'The crops'' directly yield-dependent i
 INSERT INTO value_units VALUES
   ('sup_crop_inputs_2030', 'eur_ha', 'U_EuPerHa', 'capri', 'sim_ini_21730 DATA at BAS, the crop''s yield growth G, p_inputDemandFactor f (inputs/yieldIY.gms), UVAG(MS, I, BAS) x p_infl^13 / 1000, LEVL(2030)-weighted');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/livestock_input_cost_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/livestock_input_cost_2030.csv
 CREATE TABLE sup_livestock_input_cost_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     animal VARCHAR NOT NULL REFERENCES model_activities (code),
@@ -1387,7 +1387,7 @@ COMMENT ON TABLE sup_pesticide_max_damage_2017 IS 'CAPREG''s maximum yield damag
 INSERT INTO value_units VALUES
   ('sup_pesticide_max_damage_2017', 'max_damage', 'U_ratio', 'capri', 'p_pestPar(..., "maxDamage"): the share of the yield lost without the aggregate');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/pesticide_margins_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/pesticide_margins_2030.csv
 CREATE TABLE sup_pesticide_margins_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     activity VARCHAR NOT NULL REFERENCES capri_pact (code),
@@ -1409,7 +1409,7 @@ INSERT INTO value_units VALUES
   ('sup_pesticide_margins_2030', 'marg_cost_ferc', 'U_EuPerHa', 'capri', 'p_pestPar(..., "FERC", A, "margCostYld"), the nutrients'' sum, EUR per ha'),
   ('sup_pesticide_margins_2030', 'negative_margin', 'U_1unit', 'builder', 'a flag: 1 where p_negMargWoPesti is set');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/pesticide_par_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/pesticide_par_2030.csv
 CREATE TABLE sup_pesticide_par_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     activity VARCHAR NOT NULL REFERENCES capri_pact (code),
@@ -1454,7 +1454,7 @@ INSERT INTO value_units VALUES
   ('sup_pesticide_par_2030', 'appl_choke', 'U_kgperha', 'builder', 'CAPRI''s test of the calibration: the application at the price that would end the use at the prior elasticity (ApplPerHa2), kg per ha'),
   ('sup_pesticide_par_2030', 'yld_pest_fac_cal', 'U_ratio', 'builder', 'the yield factor at appl_cal (CAPRI flags it where it is off 1 by more than 1e-4)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/necr_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/necr_2030.csv
 CREATE TABLE sup_necr_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     levl_kha DOUBLE NOT NULL CHECK (levl_kha > 0),
@@ -1466,7 +1466,7 @@ INSERT INTO value_units VALUES
   ('sup_necr_2030', 'levl_kha', 'U_1000ha', 'capri', 'DATA(RU, "NECR", "LEVL", "Y")'),
   ('sup_necr_2030', 'yield', 'U_ValueUnitPerHa', 'builder', 'DATA(RU, "NECR", "OCRO", "Y") / 1000, the unit of the model''s yields of the value-measured crops (yields.csv OCRO)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/onfarm_share_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/onfarm_share_2030.csv
 CREATE TABLE sup_onfarm_share_2030 (
     ms VARCHAR NOT NULL,
     product VARCHAR NOT NULL,

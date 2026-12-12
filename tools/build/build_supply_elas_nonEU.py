@@ -25,7 +25,7 @@ CAPRI's 2030 reference's (sources/raw/capri/results/markmarket_greendeal_1730et_
 item PROD.
 
 Output: the year's market folder, supply_elas_region_<year>.csv (capri_data/2017/market/ for 2017,
-capri_data/baselines/capri_greendeal_ref/1730/market/ for 2030)
+capri_data/baselines/capri_ref/1730/market/ for 2030)
     region, commodity, elasticity, capri_regions, prod_kt
 (only region-commodity pairs with a CAPRI value and CAPRI production; the market keeps its previous value elsewhere)
 

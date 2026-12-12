@@ -12,7 +12,7 @@ from capri_mod.projection.prices import FEED_BULKS, ration_bulk_price_index
 from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-TRAJ = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
+TRAJ = DATA_DIR / "baselines" / "capri_ref" / "1730" / "trajectories"
 
 
 def test_the_laspeyres_statement_is_capris():

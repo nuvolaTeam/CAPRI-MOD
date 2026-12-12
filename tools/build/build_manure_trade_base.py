@@ -12,7 +12,7 @@ splits, merges, Ireland's several-to-several):
 so a split region gets its parent's share and rate, and trade between CAPRI regions of one group (Ireland: IR01 to
 IR02) stays in the group as gross flows.
 
-Replaces capri_data/baselines/capri_greendeal_ref/1730/environment/manure_trade_2030.csv, which had been written without a builder from
+Replaces capri_data/baselines/capri_ref/1730/environment/manure_trade_2030.csv, which had been written without a builder from
 `res_2_1730greendeal_refdefaulta` by CAPRI code: its Romanian and Irish regions (CAPRI's older codes) were missing,
 so 155 kt of CAPRI's net trade (Romania 125, Ireland 30) was not in the model's balances.
 

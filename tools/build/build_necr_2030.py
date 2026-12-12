@@ -17,7 +17,7 @@ split by use (LEVL_1, the area for fuel bioenergy, LEVL_2 the rest: biofuel/resi
 capmod/load_base_data_and_trends.gms; capri_mod/projection/equations/year_data/residues.py DATA_NECR_LEVL_1_2).
 
 Output
-  capri_data/baselines/capri_greendeal_ref/1730/supply/necr_2030.csv    region, levl_kha, yield
+  capri_data/baselines/capri_ref/1730/supply/necr_2030.csv    region, levl_kha, yield
       levl_kha: DATA(RU, "NECR", "LEVL", "Y"), 1000 ha; yield: DATA(RU, "NECR", "OCRO", "Y") / 1000, the unit of
       the model's yields of the value-measured crops (capri_data/2017/supply/yields.csv OCRO: CAPRI's YILD / 1000)
 
@@ -75,7 +75,7 @@ def main() -> None:
     if w["OCRO"].isna().any() or (w["OCRO"] <= 0).any():
         raise ValueError("a regional unit with NECR's level and no output")
     out = pd.DataFrame({"region": w.index, "levl_kha": w["LEVL"].values, "yield": w["OCRO"].values / 1000.0})
-    dst = DATA_DIR / "baselines" / "capri_greendeal_ref" / f"1{year % 100 + 700}" / "supply" / \
+    dst = DATA_DIR / "baselines" / "capri_ref" / f"1{year % 100 + 700}" / "supply" / \
         f"necr_{year}.csv"
     dst.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(dst, index=False)

@@ -22,7 +22,7 @@ Source: CAPRI's 2030 Green Deal baseline, dataOut of res_2_1730greendeal_refdefa
 run the model's 2030 base reproduces): UVAG, PPRI, MAPR, GROF of the EU member states, 2030.
 
 Output
-  capri_data/baselines/capri_greendeal_ref/1730/supply/price_transmission_2030.csv
+  capri_data/baselines/capri_ref/1730/supply/price_transmission_2030.csv
       ms, activity, commodity (the model's market commodity whose price change the activity's output takes), capri_item
       (CAPRI's output), capri_market (CAPRI's market product), uvag_2030, ppri_2030, factor, rule
   Only rows whose factor differs from 1 by more than 1e-9 are written (the model's factor is 1 where none is listed).

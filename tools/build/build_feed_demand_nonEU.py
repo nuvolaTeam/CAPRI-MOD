@@ -34,7 +34,7 @@ data_market_1730defaulta}/feed_demand_nonEU_{elas_2030,use_<year>}.parquet.
     python tools/build/build_feed_demand_nonEU.py [--year 2030 | 2017]
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, to the baseline's year folder
-(capri_data/baselines/capri_greendeal_ref/1730/market/; capri_data/2017/market/feed_demand_nonEU*.csv without the year
+(capri_data/baselines/capri_ref/1730/market/; capri_data/2017/market/feed_demand_nonEU*.csv without the year
 until 5 December 2026); 2017, the base year, to capri_data/2017/market/: the feed shares at Data_CAL "BAS" (CAPRI's
 ex-post calibration point) and the elasticities of CAPRI's 2030 calibration (the project lead's choice (b), as the
 base year's supply elasticities, supply_elas_region_2017.csv), read from the 2030 run's extract.

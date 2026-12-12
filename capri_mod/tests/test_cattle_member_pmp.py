@@ -13,7 +13,7 @@ from capri_mod.supply.equations.supply_model.objective import QUADRA_cattle_memb
 from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-SUP30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply"
+SUP30 = DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply"
 
 
 def _calves():

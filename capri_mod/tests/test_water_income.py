@@ -321,7 +321,7 @@ def test_DATA_UVAG_FODDO_and_p_onFarmShare_at_capris_2030_reference():
     from capri_mod.coupling.equations.sol_simy import DATA_UVAG_FODDO
     from capri_mod.supply.equations.pmp import p_onFarmShare
     root = DATA_DIR
-    t = pd.read_csv(root / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "onfarm_share_2030.csv")
+    t = pd.read_csv(root / "baselines" / "capri_ref" / "1730" / "supply" / "onfarm_share_2030.csv")
     s = float(t[(t.ms == "DK000000") & (t["product"] == "OFAR")].onfarm_share.iloc[0])
     assert s == pytest.approx(0.62389, abs=5e-6)
     assert DATA_UVAG_FODDO(49.6941, s) == pytest.approx(18.69, abs=5e-3)

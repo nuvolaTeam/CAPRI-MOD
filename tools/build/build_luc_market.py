@@ -31,7 +31,7 @@ initial and final balances hold, and the final land per class from the shares eq
 The shares as CAPRI's define_land_params.gms computes them (l. 767-806, p_shFstInSecMrk_at) reproduce sim_ini's at CAL.
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, the three files named _2030 in
-capri_data/baselines/capri_greendeal_ref/1730/market (luc_market_land_bas.csv, of no year, stays in capri_data/2017/
+capri_data/baselines/capri_ref/1730/market (luc_market_land_bas.csv, of no year, stays in capri_data/2017/
 market). 2017, the base year, the three named _2017 in capri_data/2017/market. CAPRI's ex-post market (%BAS% = %SIM%,
 arm/prep_market.gms l. 162-176) takes the initial land use DATA(RMS, luClass, "LEVL", "BAS") and the annual factor
 observed - initial = 0, which leaves the changes without weight; as the supply side's LUC at the base year (KNOWN_ISSUES

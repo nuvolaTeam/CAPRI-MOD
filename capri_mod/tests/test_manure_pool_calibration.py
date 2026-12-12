@@ -12,7 +12,7 @@ import pytest
 from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-CAL = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "manure_pool_calibration_2030.csv"
+CAL = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "manure_pool_calibration_2030.csv"
 #: CAPRI's v_mPoolPriceCal (EUR per t, its 2030 money), MANN and MANP; MANK none
 CAPRI_WEDGES = {"BL": 509.29, "DE": -734.91, "FR": 847.79, "NL": -622.18}
 

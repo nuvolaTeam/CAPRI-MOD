@@ -39,7 +39,7 @@ if str(ROOT) not in sys.path:
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 OUT = DATA_DIR / "2017" / "environment" / "manure_value_cal_2017.csv"
-START = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "manure_pool_market_2030.csv"
+START = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "manure_pool_market_2030.csv"
 FOUT = {"N": "MANN", "P": "MANP", "K": "MANK"}
 
 

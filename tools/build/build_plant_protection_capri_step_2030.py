@@ -29,7 +29,7 @@ Sources:
     DATA(MS, 'UVAP', 'PLAP', 'BAS')              the member state's unit value of plant protection, base year
     p_infl                                       the inflation index
   CAPRI's pesticide calibration of the 2030 baseline (p_pestPar of pmppar_21730<MS>, its port
-  baselines/capri_greendeal_ref/1730/supply/pesticide_par_2030.csv, tools/build/build_pesticide_calibration_2030.py,
+  baselines/capri_ref/1730/supply/pesticide_par_2030.csv, tools/build/build_pesticide_calibration_2030.py,
   equal to CAPRI's within 1e-9, test_cal_pesti.py):
     ApplPerHa(crop, aggregate, T1 | T2), UVAG    the applications per ha of the two technologies and their unit values:
                                                  the T1 - T2 cost the calibration's technology terms absorbed
@@ -40,7 +40,7 @@ Values in CAPRI's 2030 money (the model deflates them at run time, capri_mod/dat
 rounding, CAPRI's p_inflationFactor). sim_ini_21730 has no UVAP(PLAP) for Turkey's regions: no rows there.
 
 Output
-  capri_data/baselines/capri_greendeal_ref/1730/supply/plant_protection_capri_step_2030.csv
+  capri_data/baselines/capri_ref/1730/supply/plant_protection_capri_step_2030.csv
       region, activity, plap_uvap_eur_ha (DATA(PLAP) x UVAP(PLAP, 2030) / 1000), plantp_cost_eur_ha,
       levl_capri (1000 ha), plantp_cost_t1_t2_eur_ha (the calibration's T1 less T2 cost of the pesticide aggregates,
       sum over the aggregates of UVAG x (ApplPerHa T1 - ApplPerHa T2); 0 for a crop without them)
@@ -71,10 +71,10 @@ from capri_mod.csvio import read_csv  # noqa: E402  (exact float reads, test_exa
 from _grep import lines  # noqa: E402  (a listing's lines, plain or zipped)
 import _model_codes as _MC  # noqa: E402  (the model's activities and their CAPRI activities)
 
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "plant_protection_capri_step_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "plant_protection_capri_step_2030.csv"
 UNITS = DATA_DIR / "codes" / "regional_units.csv"
 SIMINI = REFERENCE / "simini" / "simini_21730"          # tools/build/build_simini_reference.py
-PEST_PAR = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "pesticide_par_2030.csv"
+PEST_PAR = DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "pesticide_par_2030.csv"
 SIM_YEAR = 2030
 
 

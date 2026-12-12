@@ -19,7 +19,7 @@ Output (the year's market folder):
   feed_byproducts_<year>.csv   product, commodity, use (food|biofuel), base_kt, weight, prod0_kt
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, to
-capri_data/baselines/capri_greendeal_ref/1730/market/feed_byproducts_2030.csv (capri_data/2017/market/feed_byproducts.csv
+capri_data/baselines/capri_ref/1730/market/feed_byproducts_2030.csv (capri_data/2017/market/feed_byproducts.csv
 until 5 December 2026); 2017, the base year: the EU's production of CAPRI's 2017 bilateral market
 (bilateral_regions_2017.csv) over the parents' use in CAPRI's base data (sim_ini_21730's DATA at "BAS", the member
 states' sum: build_feed_bulks.py --year 2017 keeps it, feed_use_bas.parquet), to capri_data/2017/market/.

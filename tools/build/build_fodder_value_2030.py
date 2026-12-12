@@ -19,7 +19,7 @@ on the fed tonnes (77,560 EUR/t). Before, the base value was the highest 2017 ra
 other fodder about 1.8 times CAPRI's 2030 UVAG (median), for fodder maize and fodder roots 1.15 to 1.2 times.
 
 Output
-  capri_data/baselines/capri_greendeal_ref/1730/feed/fodder_value_2030.csv
+  capri_data/baselines/capri_ref/1730/feed/fodder_value_2030.csv
       region, fodder, value_eur_t (EUR of 2017 per t fed), uvag_capri_2030 (CAPRI's UVAG, EUR of 2030 per t fed)
   Region and fodder pairs of the fodder balance without CAPRI's UVAG are left out (the model keeps its projected 2017
   value).

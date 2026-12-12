@@ -70,7 +70,7 @@ CREATE TABLE p_nutCont (
 COMMENT ON TABLE p_nutCont IS 'CAPRI''s feed nutrient contents p_nutCont (tools/build/build_mitigation_inputs.py)';
 INSERT INTO value_units VALUES ('p_nutCont', 'value', NULL, 'open', 'per nutrient its own unit (energy, protein, dry matter, amino acids)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/trends_milk_yield_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/mitigation/trends_milk_yield_2030.csv
 CREATE TABLE trends_milk_yield_2030 (
     region VARCHAR NOT NULL,
     activity VARCHAR NOT NULL REFERENCES capri_pact (code) CHECK (activity IN ('DCOL', 'DCOH')),
@@ -80,7 +80,7 @@ CREATE TABLE trends_milk_yield_2030 (
 COMMENT ON TABLE trends_milk_yield_2030 IS 'CAPRI''s 2030 milk yields of its trend projection per CAPRI region and dairy activity (tools/build/build_mitigation_inputs.py). The 2030 run''s (capri_data/2017/abatement/mitigation/trends_milk_yield_1730.csv until 5 December 2026, KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES ('trends_milk_yield_2030', 'milk_yield_kg', 'U_kgperhd', 'builder', 'milk per cow and year');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/winter_cover_option_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/mitigation/winter_cover_option_2030.csv
 CREATE TABLE winter_cover_option_2030 (
     region VARCHAR PRIMARY KEY REFERENCES regional_units (region),
     capri_region VARCHAR NOT NULL REFERENCES capri_rall (code),
@@ -164,7 +164,7 @@ INSERT INTO value_units VALUES
   ('winter_cover_option_2017', 'pmp_lin_capri', 'U_EuPerHa', 'builder', 'pmpParLin at CAPRI''s IniShare plus costsaving0 (l. 740-744)'),
   ('winter_cover_option_2017', 'case_capri', NULL, 'open', 'the calibration case at CAPRI''s IniShare (none: no room above it)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/tillage_options_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/mitigation/tillage_options_2030.csv
 CREATE TABLE tillage_options_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     technology VARCHAR NOT NULL CHECK (technology IN ('ConsTill', 'NoTill')),
@@ -256,7 +256,7 @@ INSERT INTO value_units VALUES
   ('tillage_options_2017', 'no3mlea', 'U_ratio', 'capri', 'othImpact NO3MLEA x tillset_share: relative change of the leaching of manure N at share 1'),
   ('tillage_options_2017', 'co2ero', NULL, 'open', 'othImpact CO2ERO: the erosion factor tillage.gms sets (l. 547-549; no unit stated)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/buffer_strip_options_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/mitigation/buffer_strip_options_2030.csv
 CREATE TABLE buffer_strip_options_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     technology VARCHAR NOT NULL CHECK (technology IN ('Bufferbel1', 'Buffer1to5', 'Buffer5to10', 'Buffer10to30')),
@@ -360,7 +360,7 @@ INSERT INTO value_units VALUES
   ('buffer_strip_options_2017', 'uaar_kha', 'U_1000ha', 'capri', 'DATA(ru, UAAR, LEVL, Y) of sim_ini_21730'),
   ('buffer_strip_options_2017', 'arab_kha', 'U_1000ha', 'builder', 'DATA(ru, ARAB, LEVL, Y) as policy/define_greening_limits.gms l. 105 sets it: the levels of arbAct');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/rotgraz_option_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/mitigation/rotgraz_option_2030.csv
 CREATE TABLE rotgraz_option_2030 (
     region VARCHAR PRIMARY KEY REFERENCES regional_units (region),
     max_share DOUBLE NOT NULL CHECK (max_share >= 0 AND max_share <= 1),
@@ -430,7 +430,7 @@ INSERT INTO value_units VALUES
   ('rotgraz_option_2017', 'man_rum_tot_kg_ha', 'U_kgperha', 'builder', 'p_manRumTot: the ruminants'' manure N per ha of grassland and other arable fodder, at most 170'),
   ('rotgraz_option_2017', 'man_rum_graz_kg_ha', 'U_kgperha', 'builder', 'p_manRumGraz: the grazing ruminants'' manure N per ha, at most 170');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/biochar_option_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/mitigation/biochar_option_2030.csv
 CREATE TABLE biochar_option_2030 (
     region VARCHAR PRIMARY KEY REFERENCES regional_units (region),
     max_share DOUBLE NOT NULL CHECK (max_share >= 0 AND max_share <= 1),
@@ -524,7 +524,7 @@ INSERT INTO value_units VALUES
   ('biochar_option_2017', 'uaar_kha', 'U_1000ha', 'capri', 'DATA(ru, UAAR, LEVL, Y) of sim_ini_21730'),
   ('biochar_option_2017', 'arab_kha', 'U_1000ha', 'builder', 'DATA(ru, ARAB, LEVL, Y) as policy/define_greening_limits.gms l. 105 sets it: the levels of arbAct');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/landscape_options_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/mitigation/landscape_options_2030.csv
 CREATE TABLE landscape_options_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     buff INTEGER NOT NULL CHECK (buff IN (0, 1)),
@@ -626,7 +626,7 @@ INSERT INTO value_units VALUES
   ('landscape_options_2017', 'grassy_pct', 'U_percent', 'capri', 'p_featCharShares(ru, grassy) as the initial shares take it'),
   ('landscape_options_2017', 'wet_pct', 'U_percent', 'capri', 'p_featCharShares(ru, wet)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/landscape_buffer_maxshare_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/mitigation/landscape_buffer_maxshare_2030.csv
 CREATE TABLE landscape_buffer_maxshare_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     biochar INTEGER NOT NULL CHECK (biochar IN (0, 1)),
@@ -699,7 +699,7 @@ INSERT INTO value_units VALUES
   ('urea_subst_option', 'pmp_lin', 'U_EuPerTon', 'builder', 'pmpParLin per unit of the share, per t of N bought'),
   ('urea_subst_option', 'case', NULL, 'open', 'the calibration case of ammo_tech.gms (a category, no unit)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/legsh_option_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/mitigation/legsh_option_2030.csv
 CREATE TABLE legsh_option_2030 (
     region VARCHAR PRIMARY KEY REFERENCES regional_units (region),
     ms VARCHAR NOT NULL REFERENCES capri_rall (code),
@@ -778,7 +778,7 @@ INSERT INTO value_units VALUES
   ('legsh_option_2017', 'fert_cost_gains', 'U_EuPerHa', 'capri', 'p_fertCostGains (envind/leg_share.gms l. 53-73): the N need removed at share 1 at the member state''s unit value of NITF, per ha of OFAR, the model''s money; CAPRI adds it to pmpParLin');
 
 -- the three animal option tables share their effect columns: relative changes per unit of the option's parameter
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/genetics_effects_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/mitigation/genetics_effects_2030.csv
 CREATE TABLE genetics_effects_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     animal VARCHAR NOT NULL REFERENCES model_activities (code),
@@ -816,7 +816,7 @@ CREATE TABLE genetics_effects_2017 (
 );
 COMMENT ON TABLE genetics_effects_2017 IS 'CAPRI''s breeding options (envind/breeding.gms) on the model''s animals (tools/build/build_genetics_effects.py) The base year''s (2017): the 2030 calibration''s terms per head without CAPRI''''s ini-run costsaving0 (DEP-30''''s rule at the base point; KNOWN_ISSUES K253).';
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/lownfeed_effects_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/mitigation/lownfeed_effects_2030.csv
 CREATE TABLE lownfeed_effects_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     animal VARCHAR NOT NULL REFERENCES model_activities (code),
@@ -854,7 +854,7 @@ CREATE TABLE lownfeed_effects_2017 (
 );
 COMMENT ON TABLE lownfeed_effects_2017 IS 'CAPRI''s low-protein feeding option LowNFeed (envind/low_n_feed.gms) on the model''s animals (tools/build/build_lownfeed_effects.py) The base year''s (2017): the 2030 calibration''s terms per head without CAPRI''''s ini-run costsaving0 (DEP-30''''s rule at the base point; KNOWN_ISSUES K253).';
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/lownfeed_effects_members_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/mitigation/lownfeed_effects_members_2030.csv
 CREATE TABLE lownfeed_effects_members_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     animal VARCHAR NOT NULL REFERENCES model_activities (code),
@@ -902,7 +902,7 @@ CREATE TABLE lownfeed_effects_members_2017 (
 );
 COMMENT ON TABLE lownfeed_effects_members_2017 IS 'CAPRI''s low-protein feeding per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53''s second stage): each activity''s own cut, MaxShare, protein and manure N changes and cost factor; the table lownfeed_effects.csv is their LEVL-weighted aggregate (tools/build/build_lownfeed_effects.py) The base year''s (2017): the 2030 calibration''s terms per head without CAPRI''''s ini-run costsaving0 (DEP-30''''s rule at the base point; KNOWN_ISSUES K253).';
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/genetics_effects_members_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/mitigation/genetics_effects_members_2030.csv
 CREATE TABLE genetics_effects_members_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     animal VARCHAR NOT NULL REFERENCES model_activities (code),
@@ -954,7 +954,7 @@ CREATE TABLE genetics_effects_members_2017 (
 );
 COMMENT ON TABLE genetics_effects_members_2017 IS 'CAPRI''s breeding for feed efficiency genet_eff per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53''s second stage): each activity''s own MaxShare, manure N change (its simulation-year MANN and CRPR_EXPT), cost floor per model head (EUR 2 per place) and cost-saving drop; not the aggregate behind genetics_effects.csv (tools/build/build_genetics_effects.py) The base year''s (2017): the 2030 calibration''s terms per head without CAPRI''''s ini-run costsaving0 (DEP-30''''s rule at the base point; KNOWN_ISSUES K253).';
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/supplement_effects_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/mitigation/supplement_effects_2030.csv
 CREATE TABLE supplement_effects_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     animal VARCHAR NOT NULL REFERENCES model_activities (code),
@@ -1000,7 +1000,7 @@ CREATE TABLE supplement_effects_2017 (
 );
 COMMENT ON TABLE supplement_effects_2017 IS 'CAPRI''s feed supplements linseed, nitrate and 3-NOP (envind/line_nitr.gms) on the model''s animals, on CAPRI''s 2030 requirements per activity (sim_ini_21730 p_animReq; tools/build/build_supplement_effects.py) The base year''s (2017): the 2030 calibration''s terms per head without CAPRI''''s ini-run costsaving0 (DEP-30''''s rule at the base point; KNOWN_ISSUES K253).';
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/supplement_effects_members_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/mitigation/supplement_effects_members_2030.csv
 CREATE TABLE supplement_effects_members_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     animal VARCHAR NOT NULL REFERENCES model_activities (code),
@@ -1124,7 +1124,7 @@ CREATE TABLE supplement_effects_members_2017 (
 COMMENT ON TABLE supplement_effects_members_2017 IS 'CAPRI''s feed supplements per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53): each activity''s own MaxShare, effects, cost and intake; the table supplement_effects.csv is their LEVL x MaxShare weighted aggregate (tools/build/build_supplement_effects.py) The base year''s (2017): the 2030 calibration''s terms per head without CAPRI''''s ini-run costsaving0 (DEP-30''''s rule at the base point; KNOWN_ISSUES K253).';
 
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/supplement_fat_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/mitigation/supplement_fat_2030.csv
 CREATE TABLE supplement_fat_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     animal VARCHAR NOT NULL REFERENCES model_activities (code),

@@ -25,6 +25,19 @@ and `docs/KNOWN_ISSUES.md`.
 
 ---
 
+## 2026-12-12: the baseline folder renamed capri_ref (was capri_greendeal_ref)
+
+`capri_data/baselines/capri_greendeal_ref` is now `capri_data/baselines/capri_ref`, and the run setting
+`baseline = "capri_ref"` (the project lead, 12 December 2026). The folder holds CAPRI's reference baseline, which every
+scenario of a year starts from and is compared with (the carbon tax as much as the Green Deal): CAPRI's calibration of
+the year and its reference run `res_2_17<YY>greendeal_refdefaulta`, the reference of CAPRI's Green Deal scenario set
+(the post-2014 CAP with endogenous mitigation technologies, none of the Green Deal targets). The old name suggested a
+Green Deal scenario. The 184 files moved unchanged (git: all renames at 100% similarity); the paths in the code, the
+tests, the pipeline's declarations, the schema and the documentation changed with them; the entries of this changelog
+before this one keep the name they were written with. Runs saved earlier name the old folder in their settings and
+manifests: `capri_mod.data.inputs.FORMER_BASELINE_NAMES` maps it, for the run settings and for
+`capri_mod.run_manifest.compare` (so a new run compares with an old one by its inputs' hashes).
+
 ## 2026-12-12: the builders by simulation year, first part (2040 and 2050)
 
 - tools/lib/paths.py: SIMULATION_YEARS (2030, 2040, 2050), capri_year_code (CAPRI's %BAS%%SIMY%: 1740 for 2040),

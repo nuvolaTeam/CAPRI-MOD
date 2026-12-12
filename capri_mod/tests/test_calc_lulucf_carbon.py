@@ -1,6 +1,6 @@
 """CAPRI's LULUCF coefficients (capri_mod/environmental/equations/calc_lulucf_carbon.py, envind/calc_lulucf_carbon.gms):
 the United States' derived parameters of CAPRI's run, from the inputs CAPMOD wrote (lulucf_parameter_mrk.gdx, capri_data/
-baselines/capri_greendeal_ref/1730/environment/lulucf_*_2030.csv) and the region's land levels.
+baselines/capri_ref/1730/environment/lulucf_*_2030.csv) and the region's land levels.
 
 The land levels DATA(USA, cols, "LEVL", "Y" | "BAS") and CAPRI's results below are records of sim_ini_21730.gdx (the
 market regions' call, capmod.gms l. 588), read with GAMS's GDX library on 28 November 2026; the full gate over the 45
@@ -15,7 +15,7 @@ from capri_mod.environmental.equations.calc_lulucf_carbon import LulucfSets, cal
 from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-ENV = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+ENV = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment"
 FILES = {"p_levlClimLuJRC": "lulucf_land_climzone_jrc_2030.csv", "p_biomassJrc": "lulucf_biomass_jrc_2030.csv",
          "p_SOCfactorJRC": "lulucf_soc_factor_jrc_2030.csv", "p_soilCarbonOrig": "lulucf_soil_carbon_orig_2030.csv",
          "p_shareOrganicSoil": "lulucf_organic_soil_share_2030.csv", "p_emifacOrganicSoil": "lulucf_organic_soil_ef_2030.csv",

@@ -25,7 +25,7 @@ animal any of whose members lacks one (livestock.py).
 Inputs, from the raw set nuvolaTeam/capri-mod-raw (a local copy of its capri/ folder with --raw, else downloaded):
   results/baseline/pmppar_21730<CC>defaulta/p_pmpQuadTechn.parquet (each country of the set)
   results/capmod/res_2_1730greendeal_refdefaulta/dataOut.parquet
-Output: capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030_cattle_members.csv
+Output: capri_data/baselines/capri_ref/1730/supply/pmp_capri_2030_cattle_members.csv
 (region, animal, member, q, level); with --techn the terms of that file (the recipe's: pmp_recipe_2030_cattle_members.csv
 with --out, 9 December 2026), the levels CAPRI's 2030 reference's as above
 
@@ -46,7 +46,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
-OUT = (DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply"
+OUT = (DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply"
        / "pmp_capri_2030_cattle_members.csv")
 RAW_REPO = "nuvolaTeam/capri-mod-raw"
 RAW_REF = "results/capmod/res_2_1730greendeal_refdefaulta/dataOut.parquet"

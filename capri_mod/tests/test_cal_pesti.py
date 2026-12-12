@@ -85,7 +85,7 @@ def test_the_linear_fall_back_and_the_yield_factor_without_damage_are_capregs():
 
 
 BASELINE = SOURCES / "results" / "baseline"
-PAR_2030 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "pesticide_par_2030.csv"
+PAR_2030 = DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "pesticide_par_2030.csv"
 needs_2030 = pytest.mark.skipif(not (BASELINE / "pmppar_21730AT.gdx").exists() and
                                 not (BASELINE / "pmppar_21730ATdefaulta.gdx").exists(),
                                 reason="CAPRI's pmppar_21730<CC>.gdx not in capri_sources/results/baseline")

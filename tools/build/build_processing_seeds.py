@@ -19,7 +19,7 @@ seed (PROC > 0) and produces its oil or cake.
     python tools/build/build_processing_seeds.py [--year 2030 | 2017]
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) CAPRI's 2030 calibration point, Data_CAL 'CAL', written to
-capri_data/baselines/capri_greendeal_ref/1730/market/processing_seeds_2030.csv (capri_data/2017/market/processing_seeds.csv until
+capri_data/baselines/capri_ref/1730/market/processing_seeds_2030.csv (capri_data/2017/market/processing_seeds.csv until
 4 December 2026); 2017, the base year, CAPRI's ex-post point, Data_CAL 'BAS' (arm/load_cal.gms l. 170-245: the
 ex-post mode's CAL is DATA_CAL 'BAS'; data_market_1730defaulta's 'BAS' records equal the 1717 copy's), written to
 capri_data/2017/market/processing_seeds_2017.csv.

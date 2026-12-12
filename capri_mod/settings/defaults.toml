@@ -29,11 +29,15 @@ manure_trade = true
 # base year of the data (only capri_data/2017 exists; 2030 runs go through the projection layer)
 base_year = "2017"
 # the baseline whose projection from the base year the run uses: its folder capri_data/baselines/<baseline>/
-# <BAS><SIM>, CAPRI's %BAS%%SIM% (1730; capri_mod.data.inputs.year_dir; docs/dev/DATA_LAYOUT.md step (d)). capri_greendeal_ref:
-# CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta), the only one for now. CAPRI's equivalent: the
-# baseline a CAPMOD scenario starts from (CAPTRD's %results_in%/baseline/trends_<BAS><SIM>.gdx, e.g.
-# envind/bfp_sets_parameters.gms l. 54-59, and the baseline run calibrated to it)
-baseline = "capri_greendeal_ref"
+# <BAS><SIM>, CAPRI's %BAS%%SIM% (1730; capri_mod.data.inputs.year_dir; docs/dev/DATA_LAYOUT.md step (d)). capri_ref:
+# CAPRI's reference baseline, the one every scenario of a year starts from and is compared with: CAPRI's calibration of
+# the year and its reference run res_2_17<YY>greendeal_refdefaulta (the reference of CAPRI's Green Deal scenario set:
+# the post-2014 CAP with endogenous mitigation technologies, pol_input/greendeal/refpol_endotech_all_sup.gms, none of
+# the Green Deal targets); the folder was named capri_greendeal_ref until 12 December 2026 (project lead: renamed, the
+# baseline is not a Green Deal scenario). CAPRI's equivalent: the baseline a CAPMOD scenario starts from (CAPTRD's
+# %results_in%/baseline/trends_<BAS><SIM>.gdx, e.g. envind/bfp_sets_parameters.gms l. 54-59, and the baseline run
+# calibrated to it)
+baseline = "capri_ref"
 # worker processes for the regional solves: 0 = the machine's cores, 1 = in the main process, n = n workers (e.g.
 # --set run.n_workers=2). Results do not depend on it.
 n_workers = 0
@@ -162,13 +166,13 @@ manure_pool_price_update = "capri"
 # pools' trade costs; the default since 12 November 2026) or "schedules" (capri-mod's own: the regions' exact trade
 # schedules from their reduced costs, a Broyden-type response factor; the default before; DEP-17)
 manure_pool_form = "capri"
-# the "capri" form's slope of the regional excess supply (capri_data/baselines/capri_greendeal_ref/1730/environment/
+# the "capri" form's slope of the regional excess supply (capri_data/baselines/capri_ref/1730/environment/
 # manure_pool_market_2030.csv): "capri_code" (CAPRI's number as its code uses it: supply in t over the dual, with the
 # trade in kt, i.e. 1000 times the elasticity 0.01 written) or "capri_doc" (the elasticity 0.01 as written, supply and
 # trade in one unit)
 manure_pool_es_slope = "capri_code"
 # the "capri" form's calibration of the pool market (CAPRI's m_mPoolMarketCal, declare_manure_market.gms l. 168-211,
-# 300-395; capri_data/baselines/capri_greendeal_ref/1730/environment/manure_pool_calibration_2030.csv, tools/build/
+# 300-395; capri_data/baselines/capri_ref/1730/environment/manure_pool_calibration_2030.csv, tools/build/
 # build_manure_pool_calibration.py): "capri" (CAPRI's price wedges v_mPoolPriceCal in v_mPoolBenefits, l. 153-158, and
 # the links' trade at its calibration point as the lower bound of their change; the default since 2 December 2026,
 # KNOWN_ISSUES K248) or "none" (neither: the model's form until then, the links' costs not shifted by the wedges, the

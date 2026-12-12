@@ -11,7 +11,7 @@ aggregated to the model animals weighted by excreted N (LEVL x MANN), as tools/b
 regions without regional rows take the national (CC000000) shares.
 
 Source: CAPRI's 2030 Green Deal reference results, res_2_1730greendeal_refdefaulta (dataOut).
-Output: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_housing_losses_2030.csv
+Output: capri_data/baselines/capri_ref/1730/environment/manure_housing_losses_2030.csv
         region, animal, loss_share (kg N lost per kg N excreted), source (regional / national)
 
 At the base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md): CAPRI's

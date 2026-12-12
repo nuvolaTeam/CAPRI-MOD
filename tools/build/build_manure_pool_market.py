@@ -53,7 +53,7 @@ it rebuilds without the raw files.
     python tools/build/build_manure_pool_market.py [--parquet DIR | --download]
         DIR: a copy of the raw dataset's capri/ folder; --download: from the raw dataset (Hugging Face);
         neither: from the kept extract
-Output: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_pool_market_2030.csv
+Output: capri_data/baselines/capri_ref/1730/environment/manure_pool_market_2030.csv
 """
 from __future__ import annotations
 

@@ -12,9 +12,9 @@ from capri_mod.supply.equations.supply_model.nutrients import NUTNED_needYieldFa
 from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-COEFS = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "npk_crop_coefs_2030.csv"
+COEFS = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "npk_crop_coefs_2030.csv"
 FACTORS = DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "crop_nut_need_factors_2030.parquet"
-LEGSH = (DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"
+LEGSH = (DATA_DIR / "baselines" / "capri_ref" / "1730" / "abatement" / "mitigation"
          / "legsh_option_2030.csv")
 
 

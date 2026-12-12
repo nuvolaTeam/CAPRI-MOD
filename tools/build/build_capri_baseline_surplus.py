@@ -11,7 +11,7 @@ cut where CAPRI uses old codes (Italy, Belgium-Luxembourg, Sweden, Finland): Val
 kg N/ha (CAPRI 48.5) and a 70% cut instead of 26%, Luxembourg 235 (CAPRI 157), Swedish regions ~100
 (CAPRI 70-79), and the nine capped regions were chosen from the proxied ranking.
 
-Sources: capri_data/baselines/capri_greendeal_ref/1730/environment/capri_gnb_components_2030.csv (SURTOT, from CAPRI's
+Sources: capri_data/baselines/capri_ref/1730/environment/capri_gnb_components_2030.csv (SURTOT, from CAPRI's
 res_2_1730greendeal_refdefaulta), capri_data/validation/greendeal_2030/capri_marginal_terms_ref_2030.csv
 (UAAR LEVL, weights).
 Output: capri_data/scenarios/capri_ref_2030/capri_baseline_surplus_2030.csv (a result of CAPRI's 2030 reference run, beside its trajectory) (region, surplus_kg_n_per_ha, source)
@@ -19,7 +19,7 @@ Output: capri_data/scenarios/capri_ref_2030/capri_baseline_surplus_2030.csv (a r
     python tools/build/build_capri_baseline_surplus.py [--year 2030 | 2040 | 2050]
 
 The year (--year): the simulation year whose reference run the surplus is taken from, its files under the year's
-names (baselines/capri_greendeal_ref/17<YY>/environment/capri_gnb_components_<year>.csv, validation/greendeal_<year>/
+names (baselines/capri_ref/17<YY>/environment/capri_gnb_components_<year>.csv, validation/greendeal_<year>/
 capri_marginal_terms_ref_<year>.csv, scenarios/capri_ref_<year>/capri_baseline_surplus_<year>.csv).
 """
 from __future__ import annotations

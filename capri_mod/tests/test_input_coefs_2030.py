@@ -9,7 +9,7 @@ from capri_mod.supply.equations.define_inputs import DATA_IY_Y, TF_I, p_yieldGro
 from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-SUP30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply"
+SUP30 = DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply"
 
 
 def test_define_inputs_statements():

@@ -16,7 +16,7 @@ from capri_mod.supply.equations.supply_model.mitigation import GHG_Mit_Cost_supp
 from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-M = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"   # the 2030 run's (K253)
+M = DATA_DIR / "baselines" / "capri_ref" / "1730" / "abatement" / "mitigation"   # the 2030 run's (K253)
 
 
 def test_digestibility_and_fat_statements_are_capris():

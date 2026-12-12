@@ -42,7 +42,7 @@ capri_data/sources/intermediate/baseline_pmp/pmp_quad_techn_2030.parquet, CAPREG
 coefficients, LEVL, UVAG), CAPRI's 2030 Green Deal baseline res_2_1730greendeal_refdefaulta (PRME by
 scheme; tools/lib/paths.BASELINE_REF, its calibration run refpol_endotech_all_ini until 9 November 2026; extracted to
 capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/prme_schemes_2030.parquet).
-Output: capri_data/baselines/capri_greendeal_ref/1730/supply/techn_mix_2030.csv
+Output: capri_data/baselines/capri_ref/1730/supply/techn_mix_2030.csv
 
     python tools/build/build_techn_mix_2030.py [--dump-dir DIR] [--ref FILE]
 """
@@ -78,11 +78,11 @@ QUAD = DATA_DIR / "sources" / "intermediate" / "baseline_pmp" / "pmp_quad_techn_
 REF = BASELINE_REF
 PRME = (DATA_DIR / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta"
         / "prme_schemes_2030.parquet")
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "techn_mix_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "techn_mix_2030.csv"
 #: CAPRI's simulation DATA(crop, NITF) and DATA(crop, MANN) (tools/build/build_capri_crop_n_coefs.py) and the deposition,
 #: for the residues' factor p_technFact(MANN, A) after fertned.gms
-CROP_N = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "capri_crop_n_coefs_2030.csv"
-DEPOSITION = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv"
+CROP_N = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "capri_crop_n_coefs_2030.csv"
+DEPOSITION = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv"
 #: the inputs with a technology factor (techf.gms l. 92-96, 104-105), the Green Deal's two apart
 REST = ("SEED", "REPM", "REPB", "ELEC", "EGAS", "EFUL", "ELUB")
 INPUTS = REST + ("INPO", "PLAP")

@@ -1,6 +1,6 @@
 """The year of a builder's run (its --year; KNOWN_ISSUES K253): where the year's files of capri_data live and how they
 are named. The base year's (2017) in capri_data/2017, a projected year's in the baseline's folder
-(capri_data/baselines/capri_greendeal_ref/1730 for 2030), each named with its year ("_2030", "_2017"), as the model reads
+(capri_data/baselines/capri_ref/1730 for 2030), each named with its year ("_2030", "_2017"), as the model reads
 them (capri_mod.data.inputs.year_dir, sim_name)."""
 from __future__ import annotations
 

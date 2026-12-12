@@ -14,7 +14,7 @@ Source: the raw set nuvolaTeam/capri-mod-raw, capri/results/capmod/res_2_1730gre
 2030 Green Deal reference); with --download the animal rows are kept in
 capri_data/sources/raw/capri/results/capmod/res_2_1730greendeal_ref/manure_gases.parquet, so the builder reruns without it.
 
-Output: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_gas_shares_ref_2030.csv
+Output: capri_data/baselines/capri_ref/1730/environment/manure_gas_shares_ref_2030.csv
     region, animal, source (regional / national), and per kg of N excreted: n2o_hs, n2o_appl, n2o_graz (N2O-N in housing
     and storage, at application, at grazing), n2o_lea (N2O-N of the housing runoff), nh3_hs, nh3_appl, nh3_graz,
     nox_hs, nox_appl, nox_graz (N), gas_tot (N of every gas, GASANI / MANN), run_tot (N, RUNANI / MANN)
@@ -29,7 +29,7 @@ extract). Output: capri_data/2017/environment/manure_gas_shares_ref_2017.csv.
 
 2040 and 2050 as 2030, from CAPRI's reference run of the year (res_2_1740greendeal_refdefaulta's dataOut at 2040, its
 extract kept as sources/raw/capri/results/capmod/res_2_1740greendeal_ref/manure_gases.parquet; likewise 1750), into
-baselines/capri_greendeal_ref/1740 and 1750.
+baselines/capri_ref/1740 and 1750.
 """
 from __future__ import annotations
 

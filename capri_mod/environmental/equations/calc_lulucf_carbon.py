@@ -7,7 +7,7 @@ the histosols' gases), the soil organic carbon p_soilCarbon and its stock change
 
 The inputs are the 8 symbols CAPMOD writes after the call (capmod.gms l. 592, 797: p_dataCrf, p_biomassJRC,
 p_SOCfactorJRC, p_soilCarbonOrig, p_CN, p_shareOrganicSoil, p_emifacOrganicSoil, p_levlClimLuJRC; capri_data/
-baselines/capri_greendeal_ref/1730/environment/lulucf_*_2030.csv, tools/build/build_lulucf_parameters.py), the land levels
+baselines/capri_ref/1730/environment/lulucf_*_2030.csv, tools/build/build_lulucf_parameters.py), the land levels
 DATA(rs, cols, "LEVL", t) and "BAS", the forest correction factors DATA(MSact, "CORF", CO2BIOfrom | CO2BIOto, t) and
 CAPRI's sets (capri_data/codes/capri: luClass, luJRC, climzone, LUCpos, map_luClass_luJrc, map_ghgburn_crfCarbonBurn,
 luClassMain, cropC_to_landAgg; tools/build/build_code_lists.py).

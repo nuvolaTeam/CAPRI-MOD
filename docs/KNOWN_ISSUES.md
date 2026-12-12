@@ -3595,7 +3595,7 @@ MILK: Turkey 20,173 kt against 13,145, Ukraine 9,289 against 6,583, South Korea 
 outside the EU comes from CAPRI's FAO_agg balances (market/calibration.py: world_market_baseline.csv,
 dairy_world_baseline.csv); CAPRI's market takes DATA(RM, "PROD", "MILK", "CAL") of its 2030 market data, the milk
 delivered to the dairies (Turkey 13,145.48 = PRCM; cow and sheep and goat milk produced 26,859.78), which the model
-already holds (capri_data/baselines/capri_greendeal_ref/1730/market/market_prod_grof_2030.csv).
+already holds (capri_data/baselines/capri_ref/1730/market/market_prod_grof_2030.csv).
 
 - **Effect:** the non-EU regions' raw milk base and the pooled raw milk balance; prices, flows and Armington prices at
   the calibration point are within 1e-3 of CAPRI's (Test A), so the dairy blocks' own terms are not affected there
@@ -3901,7 +3901,7 @@ produced and 0.03 kt fed: 77,560 EUR/t). With the projected fodder per ha it giv
   value shifts the animals' and the crops' calibrated terms by the same amount, a constant on the equality balance)
 - **In 9t:** -
 - **Status:** fixed 16 November 2026 (the project lead's decision: CAPRI's 2030 value): tools/build/build_fodder_value_2030.py
-  -> capri_data/baselines/capri_greendeal_ref/1730/feed/fodder_value_2030.csv, read by projection/prices.py.
+  -> capri_data/baselines/capri_ref/1730/feed/fodder_value_2030.csv, read by projection/prices.py.
   Validation with the batch's full Green Deal pair.
 
 <a id="k162"></a>
@@ -4148,7 +4148,7 @@ of the crop (unit values far above the market price).
   sheep and goat milk well below it; the areas and herds follow. Not yet measured on a run
 - **In 9t:** -
 - **Status:** fixed 17 November 2026 (`supply.price_transmission = "capri"`, "relative" the former form): the factor per
-  member state and output (capri_data/baselines/capri_greendeal_ref/1730/supply/price_transmission_2030.csv,
+  member state and output (capri_data/baselines/capri_ref/1730/supply/price_transmission_2030.csv,
   tools/build/build_price_transmission_2030.py) multiplies the market's relative change in the crops' revenues and
   yield response and in the animals' output value (supply_module.py _pt, _transmit_crops; livestock.py), at the 2030
   market year (the factors are CAPRI's 2030 reference's). The feed costs are not part of this rule (CAPRI moves the
@@ -4873,7 +4873,7 @@ SE020000 (3.46 of 101.98), about 0 in the others.
   294.8); the rest of their gaps is the N block (section 13).
 - **Fix (5 December 2026, local):** tools/build/build_entitlement_dual.py writes CAPRI's multiplier at its 2030
   calibration point (its reference's D_sumEntl over the 2030 deflator, as the land rents at the same point,
-  build_land_rents.py) to baselines/capri_greendeal_ref/1730/policy/cap14_entitlement_dual_2030.csv;
+  build_land_rents.py) to baselines/capri_ref/1730/policy/cap14_entitlement_dual_2030.csv;
   capri_mod/supply/entitlements.py cal_dual reads it; policy._entitlement_columns sets ev.entl_cal_dual (at most the cut);
   nlp.py keeps the row in the calibration where it is given, and regional_nlp/calibration.py fixes its multiplier at it
   (the eligible crops' linear terms carry it, the overshoot's bound takes cut - multiplier). Setting
@@ -4948,7 +4948,7 @@ builders), so not caused by them:
 
 - 2017/supply/winter_cover_share.csv: build_cover_crops writes 250 more rows, NECR in every region (share 1.0, share0
   0.0); the committed file has none (NECR a model crop since 27 November 2026).
-- baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030.csv and pmp_recipe_2030.csv: build_pmp_capri_2030 writes
+- baselines/capri_ref/1730/supply/pmp_capri_2030.csv and pmp_recipe_2030.csv: build_pmp_capri_2030 writes
   119 more rows, NECR's diagonal term in 119 regions; the common rows equal within 3.5e-12.
 - sources/intermediate/baseline_pmp/recipe_2017_quad_techn and recipe_2030_quad_techn: build_pmp_recipe's output
   differs in 872 of 30,379 cells (up to 97%; national rows such as AT000000's cereals): an input or the builder
@@ -5069,7 +5069,7 @@ solution), and the mitigation options' costs (CAPRI's 2030 prices and cost savin
   commitments at its point, DATA_CAL "BAS" (arm/load_cal.gms l. 170-245; arm/prep_market.gms l. 749,
   recalibrate_commitments.gms, m_trimGLCommits), which the model's DemandMixin._gl_refit ports. So
   tools/build/build_gl_demand.py --year 2017 writes gl_demand_{goods,b,regions}_2017.csv in capri_data/2017/market,
-  and the 2030 files moved to baselines/capri_greendeal_ref/1730/market as gl_demand_*_2030.csv (byte-identical);
+  and the 2030 files moved to baselines/capri_ref/1730/market as gl_demand_*_2030.csv (byte-identical);
   the market reads the run's year (sim_name), listed with the year's inputs. Which elasticity file: CAPRI's ex-post
   reads the "1717" copy of the installation's last calibration, 2050's on the project lead's (K255); its b terms at
   the 2017 point gave own-price elasticities of median -1.03 after the re-fit (5-95%: -3.29 to -0.24), the 2030
@@ -5172,7 +5172,7 @@ solution), and the mitigation options' costs (CAPRI's 2030 prices and cost savin
   and two loops with the 2030 market terms of 4 December (K252's check).
 - **The options, the N cascade, the histosols and the market's land use change (5 December 2026, local; KB
   plans/year2040/k253/K253_PLAN_2026-12-04.md section 14):** the base folder's last 27 files by year, each builder with
-  --year 2030 | 2017, the 2030 files moved under the year's name to capri_data/baselines/capri_greendeal_ref/1730 and
+  --year 2030 | 2017, the 2030 files moved under the year's name to capri_data/baselines/capri_ref/1730 and
   rebuilt byte for byte (supplement_fat_2030.csv's row order re-sorted by the renamed codes, content identical;
   winter_cover_option_2030.csv kept as committed, its rebuild differing in the last digits, below). The base year's
   inputs follow two rules (my choice of design, to tell the project lead): (1) what is data of the base point and in
@@ -5552,7 +5552,7 @@ GE with its own feed use).
   others within 1%); the methane per head of the 2030 ration factors (methane_per_head.py) is a separate path.
 - **Status:** fixed 2 December 2026 (options-per-member, local; the project lead's go-ahead). CAPRI's own 2030 GE per
   region, model animal and CAPRI activity (tools/build/build_enteric_feed_factors_2030.py ->
-  capri_data/baselines/capri_greendeal_ref/1730/environment/enteric_feed_factors_2030.csv, from p_emisFeed of the ini
+  capri_data/baselines/capri_ref/1730/environment/enteric_feed_factors_2030.csv, from p_emisFeed of the ini
   run; Ym CAPRI's EMISCALC0 0.065, checked against p_emisFeed within 1e-6) for 2030 runs: the accounts
   (environmental/ghg.py _enteric_factors by the run's market year, enteric_ge, enteric_ge_member), the members'
   emissions and the GWP rows (supply/ghg_tax.py, regional_nlp/gwp_rows.py: a member's feeding unit at its activity's
@@ -6810,7 +6810,7 @@ balance's value per t fed, at 2030 CAPRI's 2030 reference value, fodder_value_20
 crop_fodder_output) in place of the output the margin carries (calc_inc_indic.py DATA_MGVA TOOU_FODDO, REV_lin_FODDO),
 the technology mix's output difference the same way, and the account by item's fodder output items at that value
 (income/eaa.py). p_onFarmShare from sim_ini_21730's DATA at "Y" for 2030 and "BAS" for the base year
-(capri_mod/supply/equations/pmp.py; tools/build/build_fodder_onfarm_share.py -> capri_data/baselines/capri_greendeal_ref/
+(capri_mod/supply/equations/pmp.py; tools/build/build_fodder_onfarm_share.py -> capri_data/baselines/capri_ref/
 1730/feed/fodder_onfarm_share_2030.csv, capri_data/2017/feed/fodder_onfarm_share_2017.csv; the kept extract
 capri_data/sources/raw/capri/results/sim_ini_21730/fodder_onfarm_items.parquet). Not in the solution: the supply model
 values the fodder through its balance's dual, as CAPRI's. PSHW is the fodder balance's dual at the solution, in the
@@ -8103,7 +8103,7 @@ manure N per head the duals implied by CAPRI's animals were consistent across an
 - **In 9t:** -
 - **Status:** fixed 18 November 2026 (as CAPRI): tools/build/build_livestock_manure_2030.py writes CAPRI's 2030
   coefficients (livestock_manure_n_coef_2030.csv, _p_, _k_) into the baseline's folder (capri_data/baselines/
-  capri_greendeal_ref/1730/environment): the 2030 baseline's LEVL x MANN/MANP/MANK over its activities (MAACT) per
+  capri_ref/1730/environment): the 2030 baseline's LEVL x MANN/MANP/MANK over its activities (MAACT) per
   territory group over the model's 2030 base heads, as the 2017 coefficients are built (build_livestock_output_coef.
   per_head) and with the 2030 heads of K178 (build_young_animals_2030.herds_2030); at the model's 2030 base the
   excretion is CAPRI's EXCRET in every member state (to rounding; until K180, the same day, all but four: EU within 0.04%). The projection puts the
@@ -8172,7 +8172,7 @@ yields (ProjectionModule._project_livestock).
 - **In 9t:** -
 - **Status:** fixed 18 November 2026 (as CAPRI): tools/build/build_young_animals_2030.py writes the 2030 tables
   (young_animals_2030.csv, young_animals_by_sex_2030.csv and their _coef files) into the baseline's folder
-  (capri_data/baselines/capri_greendeal_ref/1730/supply): CAPRI's 2030 levels and coefficients (sim_ini_21730's DATA at
+  (capri_data/baselines/capri_ref/1730/supply): CAPRI's 2030 levels and coefficients (sim_ini_21730's DATA at
   "Y", INPANI_'s activities) over the model's 2030 base heads (the 2017 heads x the 2030 reference trajectory's herd
   factor, as the projection), so the model's 2030 base flows are CAPRI's; the values per head stay the 2017 ones (the
   projection applies CAPRI's 2030 / 2017 ratio). young_animal_table reads the data set's calibration year

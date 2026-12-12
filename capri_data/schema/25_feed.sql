@@ -1,7 +1,7 @@
 -- Inputs under capri_data/2017/feed. Generated structure (types, NOT NULL, keys) from the files on 29 October 2026; units open where no
 -- builder or CAPRI file states them (value_units).
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/feed/feed_cereal_mix_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/feed/feed_cereal_mix_2030.csv
 CREATE TABLE feed_feed_cereal_mix_2030 (
     cereal VARCHAR NOT NULL,
     fedm_kt DOUBLE NOT NULL,
@@ -11,7 +11,7 @@ COMMENT ON TABLE feed_feed_cereal_mix_2030 IS 'CAPRI''s feed bulks in the market
 INSERT INTO value_units VALUES
   ('feed_feed_cereal_mix_2030', 'fedm_kt', NULL, 'open', 'feed_cereal_mix_2030.fedm_kt: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/feed/fodder_value_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/feed/fodder_value_2030.csv
 CREATE TABLE feed_fodder_value_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     fodder VARCHAR NOT NULL CHECK (fodder IN ('FGRA', 'FMAI', 'FOFA', 'FROO')),
@@ -24,7 +24,7 @@ INSERT INTO value_units VALUES
   ('feed_fodder_value_2030', 'value_eur_t', NULL, 'open', 'EUR of 2017 per t fed (CAPRI''s UVAG over its 2030 deflator; the builder; no unit code in the catalogue)'),
   ('feed_fodder_value_2030', 'uvag_capri_2030', NULL, 'open', 'CAPRI''s UVAG, EUR of 2030 per t fed (the builder; no unit code in the catalogue)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/feed/straw_balance_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/feed/straw_balance_2030.csv
 CREATE TABLE feed_straw_balance_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     crop VARCHAR NOT NULL CHECK (crop IN ('SWHE', 'DWHE', 'RYEM', 'BARL', 'OATS', 'OCER')),
@@ -41,7 +41,7 @@ INSERT INTO value_units VALUES
   ('feed_straw_balance_2030', 'grof_stra', NULL, 'open', '1000 t of straw, the region''s GROF at Y'),
   ('feed_straw_balance_2030', 'losf_stra', NULL, 'open', '1000 t of straw, the region''s LOSF at Y');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/feed/milk_for_feeding_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/feed/milk_for_feeding_2030.csv
 CREATE TABLE feed_milk_for_feeding_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     product VARCHAR NOT NULL CHECK (product IN ('COMF', 'SGMF')),

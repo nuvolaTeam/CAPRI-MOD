@@ -16,7 +16,7 @@ SCOW and SHGM (DCOL and DCOH give DCOW's per head, the model has DCOW), and data
 2030, tools/lib/_money).
 
 Output
-  capri_data/baselines/capri_greendeal_ref/1730/feed/milk_for_feeding_2030.csv
+  capri_data/baselines/capri_ref/1730/feed/milk_for_feeding_2030.csv
       region, product (COMF, SGMF), feed (FCOM, FSGM), animal (the model's producer: DCOW, SCOW for CAPRI's SCOW,
       SHGM), output_t_head (CAPRI's output per head, t), value_eur_t (EUR of 2017 per t), uvag_capri_2030 (CAPRI's
       UVAG, EUR of 2030 per t)

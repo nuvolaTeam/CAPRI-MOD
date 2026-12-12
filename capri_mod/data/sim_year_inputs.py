@@ -250,7 +250,7 @@ BASE_RUN_COLUMNS = (("supply/cover_crops.csv", "catc_share_{SIMY}"), ("supply/co
 
 
 #: the year of CAPRI's run that the base folder's files of BASE_FOLDER_OF_THE_YEAR hold (the baseline the model's 2030
-#: base is taken from, capri_greendeal_ref 1730)
+#: base is taken from, capri_ref 1730)
 BASE_FOLDER_YEAR = 2030
 #: the base folder's files that hold CAPRI's run of BASE_FOLDER_YEAR without the year in their name or columns
 #: (KNOWN_ISSUES K253; KB plans/year2040/k253/K253_CLASSIFICATION.csv, classes Y and Y+M: the market's terms at CAPRI's

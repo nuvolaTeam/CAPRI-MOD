@@ -53,7 +53,7 @@ for the behavioural regions outside the EU without supply models (FeedBal_'s dom
     python tools/build/build_feed_energy.py [--year 2030 | 2017] [--data FILE] [--cal CSV]
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, written to the baseline's year folder
-(capri_data/baselines/capri_greendeal_ref/1730/market/; capri_data/2017/market/ without the year in the names until
+(capri_data/baselines/capri_ref/1730/market/; capri_data/2017/market/ without the year in the names until
 5 December 2026); 2017, the base year, at Data_CAL "BAS" of the same file: CAPRI's market data calibration fits the
 factors at both points (arm/calibrate_market_data.gms l. 1112 feed_conv.gms BAS, l. 1752 CUR) and CAPRI's ex-post
 market takes its calibration point at "BAS" (arm/load_cal.gms l. 170-245), FEDE included (arm/market1.gms l. 402-408

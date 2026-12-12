@@ -1,5 +1,5 @@
 """The feed-PMP slopes of CAPRI's cattle activities in its 2030 baseline calibration, per model region and member:
-capri_data/baselines/capri_greendeal_ref/1730/trajectories/feed_slope_members_2030.csv (region, member, feed, slop).
+capri_data/baselines/capri_ref/1730/trajectories/feed_slope_members_2030.csv (region, member, feed, slop).
 
 CAPRI's p_pmpFeedInpCoeff(R, MAACT, "T", FEED, "SLOP") of pmppar_21730 (tools/build/build_pmp_2030.py's extract
 capri_data/sources/intermediate/baseline_pmp/pmp_feed_inp_coeff_2030.parquet), as build_feed_ration.py converts it
@@ -29,7 +29,7 @@ from _sources_io import source_records  # noqa: E402
 from capri_mod.csvio import read_csv  # noqa: E402
 
 SRC = DATA_DIR / "sources" / "intermediate" / "baseline_pmp" / "pmp_feed_inp_coeff_2030.parquet"
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories" / "feed_slope_members_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "trajectories" / "feed_slope_members_2030.csv"
 #: CAPRI's activities of the model animals with more than one (build_feed_ration.py PMP_ACTS_2030)
 MEMBERS = {"DCOL": "DCOW", "DCOH": "DCOW", "BULL": "BULF", "BULH": "BULF", "HEIR": "HFRS", "HEIL": "HFRS",
            "HEIH": "HFRS", "CAMF": "CALV", "CAFF": "CALV", "CAMR": "CALV", "CAFR": "CALV"}

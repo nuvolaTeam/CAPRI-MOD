@@ -55,7 +55,7 @@ import _money  # noqa: E402
 from _model_regions import region_to_capri  # noqa: E402
 from build_feed_ration import CAPRI_TO_MODEL  # noqa: E402
 
-TRAJ = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
+TRAJ = DATA_DIR / "baselines" / "capri_ref" / "1730" / "trajectories"
 OUT = DATA_DIR / "validation" / "greendeal_2030" / "capri_ref_req_duals_2030.csv"
 RAW_REPO = "nuvolaTeam/capri-mod-raw"
 RAW_REF = "results/capmod/res_2_1730greendeal_refdefaulta/dataOut.parquet"

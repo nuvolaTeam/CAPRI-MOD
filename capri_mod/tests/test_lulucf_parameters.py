@@ -7,7 +7,7 @@ import pytest
 from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-D = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+D = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment"
 FILES = {"lulucf_crf_data_2030.csv": 4, "lulucf_biomass_jrc_2030.csv": 3, "lulucf_soc_factor_jrc_2030.csv": 3,
          "lulucf_soil_carbon_orig_2030.csv": 4, "lulucf_cn_ratio_2030.csv": 1, "lulucf_organic_soil_share_2030.csv": 2,
          "lulucf_organic_soil_ef_2030.csv": 3, "lulucf_land_climzone_jrc_2030.csv": 3}
@@ -42,7 +42,7 @@ def test_histosol_shares_are_capmods():
     build_histosol.py) are CAPMOD's p_shareOrganicSoil in its supply call (lulucf_organic_soil_share_2030.csv) in
     every unit: the Western Balkans' fallback is p_peatsh_def / 100, FAO's peat share being empty there (KNOWN_ISSUES
     K217: Albania and Bosnia 0.0006)."""
-    h = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "histosol_2030.csv").set_index("region")
+    h = pd.read_csv(DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "histosol_2030.csv").set_index("region")
     s = _read("lulucf_organic_soil_share_2030.csv").set_index(["region", "cols"])["value"]
     n = 0
     for reg, r in h.iterrows():

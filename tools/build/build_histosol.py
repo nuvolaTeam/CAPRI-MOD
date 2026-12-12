@@ -37,9 +37,9 @@ from sets.gms),
 fao_landuse_2000_P.parquet (the project lead's gdxdumps, converted by tools/build/convert_sources.py); FAO
 country codes from the GAMS source (global/fao_codes_new.gms FAORegions_map); sources/intermediate/ghgtech/capri_costsavings_2030.parquet; CROP and GRAS 2030 levels
 from validation/greendeal_2030/capri_marginal_terms_ref_2030.csv; deflator from
-baselines/capri_greendeal_ref/1730/trajectories/capri_price_ratios_2030.csv.
+baselines/capri_ref/1730/trajectories/capri_price_ratios_2030.csv.
 
-The year (--year, KNOWN_ISSUES K253): 2030 (the default), histosol_2030.csv in capri_data/baselines/capri_greendeal_ref/
+The year (--year, KNOWN_ISSUES K253): 2030 (the default), histosol_2030.csv in capri_data/baselines/capri_ref/
 1730/environment; 2017, the base year, histosol_2017.csv in capri_data/2017/environment: the emission factors and shares
 are of no year, the same in both; the fallowing's calibration terms come from CAPRI's ini and max calibration runs, which
 exist for 2030 only (costsavings_*_21730): the base year takes the 2030 runs' terms per ha of histosol (in the model's
@@ -193,7 +193,7 @@ def main():
                         header=None, names=["region", "act", "item", "value"], dtype=str)
     terms = terms[(terms["item"] == "LEVL") & terms["act"].isin(["CROP", "GRAS"])]
     lev = {(r.region, r.act): float(r.value) for r in terms.itertuples()}
-    pr = _read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories" / "capri_price_ratios_2030.csv")
+    pr = _read_csv(DATA_DIR / "baselines" / "capri_ref" / "1730" / "trajectories" / "capri_price_ratios_2030.csv")
     defl = float(pr["deflator"].median())
 
     mr = _load(ROOT / "tools" / "lib" / "_model_regions.py")

@@ -155,7 +155,7 @@ def test_the_residues_unit_value_and_value():
     from capri_mod.data.inputs import money_deflator
     f = p_inflationFactor(1.019, 2030, 2017)
     assert f == pytest.approx(money_deflator(2030), rel=1e-9)
-    q = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" /
+    q = pd.read_csv(DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" /
                     "npk_region_2030.csv").set_index(["capri_region", "nutrient"])
     assert q["fout_uvag_eur_t"].notna().all()
     uv = {n: float(q.at[("FR240000", n), "fout_uvag_eur_t"]) for n in ("N", "P", "K")}
@@ -163,7 +163,7 @@ def test_the_residues_unit_value_and_value():
     capri_2030 = {"N": 631.553275403158, "P": 1353.57092743057, "K": 570.246417311741}
     for n, v in capri_2030.items():
         assert DATA_UVAG_IO_SIMY(uv[n], f) == pytest.approx(v, rel=1e-9), n
-    c = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" /
+    c = pd.read_csv(DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" /
                     "npk_crop_coefs_2030.csv").set_index(["capri_region", "model_crop", "nutrient"])
     kg = [float(c.at[("FR240000", "SWHE", n), "pool_kg_ha"]) for n in ("N", "P", "K")]
     assert DATA_TOOU_FOUT(kg, [capri_2030[n] for n in ("N", "P", "K")]) == pytest.approx(105.047816567923, rel=1e-6)

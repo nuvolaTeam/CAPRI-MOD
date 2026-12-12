@@ -33,7 +33,7 @@ def test_the_names_take_the_runs_year():
         # the resolver puts a file of the year in the baseline's folder of that year (<BAS><SIM>)
         from capri_mod.data.loaders import resolve_data_file
         p = resolve_data_file(DATA, "input_coefs_2040.csv")
-        assert p == DATA / "baselines" / "capri_greendeal_ref" / "1740" / "supply" / "input_coefs_2040.csv"
+        assert p == DATA / "baselines" / "capri_ref" / "1740" / "supply" / "input_coefs_2040.csv"
         assert resolve_data_file(DATA, "capri_baseline_surplus_2040.csv") == \
             DATA / "scenarios" / "capri_ref_2040" / "capri_baseline_surplus_2040.csv"
 
@@ -57,7 +57,7 @@ def test_every_input_of_the_year_is_there_at_2030_and_listed():
 def test_a_year_without_its_inputs_stops_naming_them(tmp_path):
     miss = missing_sim_year_inputs(2040, root=tmp_path)
     assert len(miss) == len(SIM_YEAR_INPUTS) + len(TRAJECTORY_INPUTS)
-    assert tmp_path / "baselines" / "capri_greendeal_ref" / "1740" / "supply" / "input_coefs_2040.csv" in miss
+    assert tmp_path / "baselines" / "capri_ref" / "1740" / "supply" / "input_coefs_2040.csv" in miss
     with pytest.raises(FileNotFoundError, match=r"simulation year 2040: 182 of its inputs are missing"):
         check_sim_year_inputs(2040, root=tmp_path)
     check_sim_year_inputs(2030)                                     # the repository's 2030 inputs: nothing missing

@@ -18,7 +18,7 @@ mineral_share, source, capri_nh3_total_ktN) in the year's environment folder, ca
 file until 31 October 2026; capri_data/2017/environment/nh3_factors_capri.csv without the year until 5 December 2026).
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, to
-capri_data/baselines/capri_greendeal_ref/1730/environment/; 2017, the base year, to capri_data/2017/environment/: the
+capri_data/baselines/capri_ref/1730/environment/; 2017, the base year, to capri_data/2017/environment/: the
 same factors from CAPREG's 2017 results (res_17<CC>/DATA2 of the raw set, "Y"; CAPRI's base data), the regional
 totals from their "Impact" column: CAPREG's DATA2 holds the regional items per ha of UAAR in "NITF" and the totals in
 "Impact" (Denmark's NH3TOT: 40.5 kg N per ha, 109.0 kt), where the 2030 dataOut holds the totals in "NITF" (76.1 kt,

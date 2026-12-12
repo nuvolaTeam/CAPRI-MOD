@@ -19,7 +19,7 @@ Output: feed_bulks_grof_<year>.csv in the year's market folder
     python tools/build/build_feed_bulk_grof.py [--year 2030 | 2017] [--check]
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, to the baseline's year folder
-(capri_data/baselines/capri_greendeal_ref/1730/market/feed_bulks_grof_2030.csv; capri_data/2017/market/feed_bulks_grof.csv
+(capri_data/baselines/capri_ref/1730/market/feed_bulks_grof_2030.csv; capri_data/2017/market/feed_bulks_grof.csv
 until 5 December 2026); 2017, the base year: CAPRI's ex-post mode takes the trend point at the base data
 (capmod/load_base_data_and_trends.gms: DATA "TRD" = DATA "BAS" when %SIM% = %BAS%; KB
 plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md section 1), so sim_ini_21730's DATA at "BAS", for the member

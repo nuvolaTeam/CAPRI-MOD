@@ -18,9 +18,9 @@ value per head stays the 2017 one (the projection layer applies CAPRI's 2030 / 2
 capri_mod/projection/prices.py).
 
 Outputs (capri_mod/data/nested_tables.py format, as the 2017 files)
-  capri_data/baselines/capri_greendeal_ref/1730/supply/young_animals_2030.csv (+ _coef.csv): calves and young cattle
+  capri_data/baselines/capri_ref/1730/supply/young_animals_2030.csv (+ _coef.csv): calves and young cattle
       pooled across the sexes (the cattle member splits off)
-  capri_data/baselines/capri_greendeal_ref/1730/supply/young_animals_by_sex_2030.csv (+ _coef.csv): per sex (the
+  capri_data/baselines/capri_ref/1730/supply/young_animals_by_sex_2030.csv (+ _coef.csv): per sex (the
       default)
 
     python tools/build/build_young_animals_2030.py [--simini-data DATA.csv.gz]
@@ -45,7 +45,7 @@ from paths import REFERENCE  # noqa: E402  (CAPRI's material outside the reposit
 from capri_mod.data.nested_tables import read_young_animals, write_young_animals  # noqa: E402
 
 SUPPLY17 = DATA_DIR / "2017" / "supply"
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply"
+OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply"
 TRAJ = DATA_DIR / "scenarios" / "capri_ref_2030"
 #: CAPRI's 2030 animal activities (MAACT) -> the model's animals
 MAP = {"DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "SCOW", "BULL": "BULF", "BULH": "BULF",

@@ -15,7 +15,7 @@ with Prod, Hcon, Feed, Proc, BioF: arm/define_col_store_set.gms l. 20), and its 
 the content of data_market_%BAS%%SIM% (arm/calibrate_market_data.gms l. 1864-1872), so the base year's balance is the
 "BAS" column of the same file.
 
-Output: capri_data/baselines/capri_greendeal_ref/1730/market/eu_ms_balance_2030.csv  ms, block, product, commodity, prod_kt, hcon_kt, feed_kt,
+Output: capri_data/baselines/capri_ref/1730/market/eu_ms_balance_2030.csv  ms, block, product, commodity, prod_kt, hcon_kt, feed_kt,
         proc_kt, biof_kt   (commodity: the model's market commodity, empty where it has none)
         at the base year: capri_data/2017/market/eu_ms_balance_2017.csv (the base year's folder), the same columns
 

@@ -15,7 +15,7 @@ CAPRI's dataOut holds no zero, so a model region without a record has the multip
 the model's entitlement data, cap14_entitlement_levels.csv, with their value, 0 included).
 
     python tools/build/build_entitlement_dual.py [--ref FILE]
-Writes capri_data/baselines/capri_greendeal_ref/1730/policy/cap14_entitlement_dual_2030.csv: region, dual_eur_ha (EUR
+Writes capri_data/baselines/capri_ref/1730/policy/cap14_entitlement_dual_2030.csv: region, dual_eur_ha (EUR
 per ha, the model's 2017 money).
 """
 from __future__ import annotations

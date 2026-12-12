@@ -16,7 +16,7 @@ Output: the year's market folder, processing_yields_<year>.csv  ms, raw, product
     python tools/build/build_processing_yields.py [--year 2030 | 2017]
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, written to the baseline's year folder
-(capri_data/baselines/capri_greendeal_ref/1730/market/; capri_data/2017/market/ without the year in the name until
+(capri_data/baselines/capri_ref/1730/market/; capri_data/2017/market/ without the year in the name until
 5 December 2026); 2017, the base year, from CAPRI's base-year data, sim_ini_21730's DATA at "BAS" (CAPRI's ex-post
 mode sets "Y" and "TRD" to "BAS": capmod/load_base_data_and_trends.gms l. 653-656; CAPRI's ex-post market solution
 market_base_1717 has the processing and the processed products, MAPR and PRCM, but not the raw crops' GROF), the rows

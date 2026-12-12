@@ -19,7 +19,7 @@ DATA(region, crop, "STRA", "Y") (kg per ha) and DATA(region, "GROF" | "LOSF", "S
 the rows are kept in capri_data/sources/raw/capri/results/sim_ini_21730/straw_items.parquet, so the builder reruns
 without it.
 
-Output: capri_data/baselines/capri_greendeal_ref/1730/feed/straw_balance_2030.csv
+Output: capri_data/baselines/capri_ref/1730/feed/straw_balance_2030.csv
     region, crop (the model's code), stra_t_ha (t per ha), onfarm_share (p_onFarmShare(STRA)), grof_stra, losf_stra
     (1000 t, the region's)
 The usable straw per ha of the balance is stra_t_ha x (1 - onfarm_share) (capri_mod/projection/prices.py).
@@ -48,7 +48,7 @@ from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sou
 REPO = "nuvolaTeam/capri-mod-raw"
 RAW = "capri/results/simini/sim_ini_21730/DATA.parquet"
 KEEP = DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "straw_items.parquet"
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "feed" / "straw_balance_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "feed" / "straw_balance_2030.csv"
 
 
 def _extract(units, mcact) -> pd.DataFrame:

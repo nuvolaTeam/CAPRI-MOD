@@ -10,7 +10,7 @@ year for changes, xxxxxx remaining) of CAPRI's solution. This builder checks CAP
   e_luClassFinal          sum_from T x f = class
 and records the step length f each region's solution implies (p_lucAnnualFac_sup).
 
-Output: capri_data/baselines/capri_greendeal_ref/1730/environment/luc_2030.csv  (capri_region, item, value): land types, classes, initial classes,
+Output: capri_data/baselines/capri_ref/1730/environment/luc_2030.csv  (capri_region, item, value): land types, classes, initial classes,
 transitions, the OLND shares shG/shW/shR and the step length f.
 
     python tools/build/build_luc_2030.py [--dump res_2_1730greendeal_refdefaulta.zip]
@@ -43,7 +43,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "luc_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "luc_2030.csv"
 CLS = {"CRP": "CROP", "FOR": "FORE", "ART": "ARTIF", "GRS": "GRSLND", "WET": "WETLND", "RES": "RESLND"}
 LT = ("ARAC", "FRUN", "GRAS", "FORE", "OLND", "ARTIF", "INLW", "ARTO")
 

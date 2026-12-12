@@ -27,7 +27,7 @@ their member state's factor (national rows). The 2017 side is CAPRI's 2017 resul
 
 - capri_ref (the default): CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta, tools/lib/paths.
   BASELINE_REF; its calibration run refpol_endotech_all_ini until 9 November 2026), the solved reference. Output:
-  capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_ref_ration_2030.csv and capri_ref_fodder_2030.csv;
+  capri_data/baselines/capri_ref/1730/trajectories/capri_ref_ration_2030.csv and capri_ref_fodder_2030.csv;
 - chain: CAPRI's feed chain of 2030 as ported (capri_mod/feed/chain.py, on CAPREG's base year and CAPRI's trends:
   tools/lib/feed_chain_inputs.py), the simulation's start that CAPRI writes to sim_ini, per regional unit and CAPRI
   activity (read_2030_chain), with the methane per head (capri_mod/environmental/methane_per_head.py: DATA's CH4MAN
@@ -61,7 +61,7 @@ from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/pa
 import sys as _sys
 _sys.path[:0] = [str(ROOT)] + [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
 from _model_regions import CTRY as MS_CODE  # noqa: E402  CAPRI member-state codes (capri_member_state_codes.csv)
-TRAJ = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
+TRAJ = DATA_DIR / "baselines" / "capri_ref" / "1730" / "trajectories"
 OUT = TRAJ / "capri_ref_ration_2030.csv"
 OUT_FODDER = TRAJ / "capri_ref_fodder_2030.csv"
 OUT_CHAIN = TRAJ / "chain_ration_2030.csv"

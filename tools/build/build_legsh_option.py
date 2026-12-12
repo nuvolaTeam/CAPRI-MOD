@@ -36,7 +36,7 @@ sim_ini_21730's mitiTech_map, capri_sources/gams/fert/fertpar.gms (p_nitrFact's 
 build_capri_crop_n_coefs.py reads them), sim_ini_21730's DATA (the FLEG share at BAS), v_cropNutNeedAddFact and p_infl
 (the raw set's results/simini/sim_ini_21730, tools/lib/raw_set.reference_listing; capri_sources/reference until 9
 December 2026), the two tables above,
-capri_data/baselines/capri_greendeal_ref/1730/environment/npk_region_2030.csv,
+capri_data/baselines/capri_ref/1730/environment/npk_region_2030.csv,
 capri_data/sources/intermediate/technology/techn_fact_2030.parquet, and DEFR's inputs (build_pesticide_calibration_2030
 defr()).
 
@@ -45,7 +45,7 @@ Output: legsh_option_<year>.csv in the year's folder (capri_data/2017/abatement/
     region, ms, fleg_share, nfix_rate_gras, biofix_ofar, othimpact_biofix, data_nitf_ofar, mult_fact_nitf,
     add_fact_nitf, need_share, cost_lin_eur_ha, pmp_lin, pmp_sqr, subs0, subs1, max_share, fert_cost_gains
 
-The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, to capri_data/baselines/capri_greendeal_ref/1730/
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, to capri_data/baselines/capri_ref/1730/
 abatement/mitigation/legsh_option_2030.csv; 2017, the base year, CAPRI's ex-post data: capri_crop_n_coefs_2017.csv,
 crop_nut_need_mult_fact_2017.csv and npk_region_2017.csv (CAPREG's 2017 data, K252), v_cropNutNeedAddFact at "BAS"
 (priFertDist's p_CropNutNeedAddFact, the kept extract capri_data/sources/raw/capri/results/fert/npk_bas.parquet), no

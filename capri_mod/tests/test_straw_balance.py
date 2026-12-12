@@ -10,7 +10,7 @@ from capri_mod.csvio import read_csv
 from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-STRAW = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "feed" / "straw_balance_2030.csv"
+STRAW = DATA_DIR / "baselines" / "capri_ref" / "1730" / "feed" / "straw_balance_2030.csv"
 
 
 def test_the_straw_data_are_capris_2030_simulation_start():
@@ -22,7 +22,7 @@ def test_the_straw_data_are_capris_2030_simulation_start():
     assert t.onfarm_share.to_numpy() == pytest.approx((0.9 * t.losf_stra / t.grof_stra).to_numpy(), rel=1e-12)
     fr = t[t.region == "FR630000"]
     assert float(fr.onfarm_share.iloc[0]) == pytest.approx(0.9 * 110.93944 / 138.6743, rel=1e-6)
-    r = read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "crop_residues_2030.csv")
+    r = read_csv(DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "crop_residues_2030.csv")
     m = t.merge(r, left_on=["region", "crop"], right_on=["region", "activity"])
     assert len(m) == len(t)
     assert (m.stra_t_ha * 1000.0).to_numpy() == pytest.approx(m.stra_kg_ha.to_numpy(), rel=1e-12)

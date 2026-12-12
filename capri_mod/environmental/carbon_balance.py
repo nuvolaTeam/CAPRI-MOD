@@ -9,7 +9,7 @@ Data (tools/build/build_carbon_balance.py): the products' composition and carbon
 carbon (capri_data/2017/environment/carbon_product_shares.csv, carbon_product_contents.csv, carbon_young_animals.csv),
 the century model's slopes and options (carbon_century_slopes.csv, carbon_century_options.csv), CAPREG's 2017
 balance (carbon_balance_capreg_2017.csv); at the simulation year the crops' residues (capri_data/baselines/
-capri_greendeal_ref/1730/environment/crop_residues_2030.csv), the dry matter and energy contents
+capri_ref/1730/environment/crop_residues_2030.csv), the dry matter and energy contents
 (carbon_dm_energy_2030.csv) and MITERRA's manure shares and runoff factors (manure_n_shares_2030.csv).
 """
 from __future__ import annotations

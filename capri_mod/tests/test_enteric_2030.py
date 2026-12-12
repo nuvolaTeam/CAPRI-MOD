@@ -1,5 +1,5 @@
 """The cattle's enteric CH4 in a 2030 run takes CAPRI's own 2030 gross energy per region, model animal and CAPRI
-activity (KNOWN_ISSUES K245; capri_data/baselines/capri_greendeal_ref/1730/environment/enteric_feed_factors_2030.csv,
+activity (KNOWN_ISSUES K245; capri_data/baselines/capri_ref/1730/environment/enteric_feed_factors_2030.csv,
 tools/build/build_enteric_feed_factors_2030.py, from CAPRI's p_emisFeed of its 2030 calibration run); a base-year run
 keeps the base year's table per member state (enteric_feed_factors.csv)."""
 from __future__ import annotations
@@ -11,7 +11,7 @@ import pytest
 from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-T30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "enteric_feed_factors_2030.csv"
+T30 = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "enteric_feed_factors_2030.csv"
 
 
 def test_the_2030_table_is_capris_p_emisfeed_ge():

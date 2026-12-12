@@ -29,7 +29,7 @@ INSERT INTO value_units VALUES
   ('supply_elas_region_2017', 'elasticity', 'U_Elasticity', 'capri', 'CAPRI''s p_elasSupp (own-price), weighted by production'),
   ('supply_elas_region_2017', 'prod_kt', 'U_1000t', 'capri', 'the weights: CAPRI''s production of the trade region''s CAPRI regions');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/supply_elas_region_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/supply_elas_region_2030.csv
 CREATE TABLE supply_elas_region_2030 (
     region VARCHAR NOT NULL REFERENCES model_trade_regions (code),
     commodity VARCHAR NOT NULL REFERENCES model_commodities (code),
@@ -43,7 +43,7 @@ INSERT INTO value_units VALUES
   ('supply_elas_region_2030', 'elasticity', 'U_Elasticity', 'capri', 'CAPRI''s p_elasSupp (own-price), weighted by production'),
   ('supply_elas_region_2030', 'prod_kt', 'U_1000t', 'capri', 'the weights: CAPRI''s production of the trade region''s CAPRI regions');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/feed_bulks_eu_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/feed_bulks_eu_2030.csv
 CREATE TABLE feed_bulks_eu_2030 (
     ms VARCHAR NOT NULL REFERENCES capri_rall (code),
     bulk VARCHAR NOT NULL CHECK (bulk IN ('FCER', 'FPRO', 'FENE', 'FOTH', 'FMIL')),
@@ -77,7 +77,7 @@ INSERT INTO value_units VALUES
   ('feed_bulks_eu_2017', 'arm1p', 'U_EuPerTon', 'capri', 'CAPRI''s ARM1P (EUR/t)'),
   ('feed_bulks_eu_2017', 'rho', 'U_Elasticity', 'capri', 'CAPRI''s p_rhoFeed, the substitution elasticity of the products in the bulk');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/feed_bulks_noneu_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/feed_bulks_noneu_2030.csv
 CREATE TABLE feed_bulks_noneu_2030 (
     ms VARCHAR NOT NULL REFERENCES capri_rall (code),
     bulk VARCHAR NOT NULL CHECK (bulk IN ('FCER', 'FPRO', 'FENE', 'FOTH', 'FMIL')),
@@ -115,7 +115,7 @@ INSERT INTO value_units VALUES
   ('feed_bulks_noneu_2017', 'rho', 'U_Elasticity', 'capri', 'CAPRI''s p_rhoFeed'),
   ('feed_bulks_noneu_2017', 'use_kt', 'U_1000t', 'capri', 'CAPRI''s HCOM + FEDM + INDM + BIOF + LOSM + PRCM (1000 t)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/feed_bulks_grof_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/feed_bulks_grof_2030.csv
 CREATE TABLE feed_bulks_grof_2030 (
     ms VARCHAR NOT NULL REFERENCES capri_rall (code),
     bulk VARCHAR NOT NULL CHECK (bulk IN ('FCER', 'FPRO', 'FENE', 'FOTH', 'FMIL')),
@@ -137,7 +137,7 @@ COMMENT ON TABLE feed_bulks_grof_2017 IS 'CAPRI''s base-year total feed use of e
 INSERT INTO value_units VALUES
   ('feed_bulks_grof_2017', 'grof_kt', 'U_1000t', 'capri', 'CAPRI''s GROF of the bulk at BAS (1000 t)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/feed_bulks_eu_share_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/feed_bulks_eu_share_2030.csv
 CREATE TABLE feed_bulks_eu_share_2030 (
     commodity VARCHAR PRIMARY KEY REFERENCES model_commodities (code),
     feed_kt DOUBLE NOT NULL CHECK (feed_kt >= 0),
@@ -179,7 +179,7 @@ INSERT INTO value_units VALUES
   ('armington_rho', 'rho1', 'U_Elasticity', 'capri', 'CAPRI''s first-stage Armington substitution elasticity'),
   ('armington_rho', 'rho2', 'U_Elasticity', 'capri', 'CAPRI''s second-stage Armington substitution elasticity');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/processing_yields_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/processing_yields_2030.csv
 CREATE TABLE processing_yields_2030 (
     ms VARCHAR NOT NULL,                               -- a CAPRI member state, or _EU (the EU total)
     raw VARCHAR NOT NULL REFERENCES capri_pact (code),   -- CAPRI's crop output row, named as its activity (OLIV, PARI)
@@ -213,7 +213,7 @@ INSERT INTO value_units VALUES
   ('processing_yields_2017', 'product_kt', 'U_1000t', 'capri', 'CAPRI''s quantity of the processed product (1000 t)'),
   ('processing_yields_2017', 'yield', 'U_ratio', 'builder', 't of product per t of raw product');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/market_prod_grof_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/market_prod_grof_2030.csv
 CREATE TABLE market_prod_grof_2030 (
     capri_ms VARCHAR NOT NULL REFERENCES capri_rall (code),  -- CAPRI's country with supply models (RMSSUP)
     product VARCHAR NOT NULL REFERENCES capri_xx (code),      -- CAPRI's market product (XX)

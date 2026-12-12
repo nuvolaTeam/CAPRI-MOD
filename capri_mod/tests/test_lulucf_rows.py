@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def by_ms():
     from capri_mod.data.definitions import capri_set
     from capri_mod.environmental.lulucf import r_ragg_member_states, read_inputs, supply_call, unit_accounts
-    t = pd.read_csv(data_dir_of(ROOT) / "baselines/capri_greendeal_ref/1730/environment/luc_2030.csv")
+    t = pd.read_csv(data_dir_of(ROOT) / "baselines/capri_ref/1730/environment/luc_2030.csv")
     with open(data_dir_of(ROOT) / "codes/regional_units.csv", newline="") as fh:
         units = [r["region"] for r in csv.DictReader(fh)]
     D = {u: dict(zip(g.item, g.value)) for u, g in t.groupby("capri_region")}

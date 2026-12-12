@@ -20,7 +20,7 @@ Checked 2 December 2026 against the dumps of three CAPRI runs on this baseline (
 v_mPoolPriceCal, identical in the three): MANN and MANP BL 509.29, DE -734.91, FR 847.79, NL -622.18 EUR per t, MANK
 none; here the same to 0.01 EUR per t (knowledge base plans/k248/).
 
-Output: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_pool_calibration_2030.csv, long: fout, item,
+Output: capri_data/baselines/capri_ref/1730/environment/manure_pool_calibration_2030.csv, long: fout, item,
 pool, to_pool, value: item price_cal_eur_t (pool rows: Cal_k, EUR per t, CAPRI's 2030 money), price_cal (the same in
 the model's units, EUR 1000 of 2017 per t: / 1000 / deflator(2030)), base_flow_kt (link rows pool -> to_pool: T_kl at
 the calibration point, 1000 t; the links whose trade is at least CAPRI's p_mTradeAutarkyTol, 0.001), trade_cost (link

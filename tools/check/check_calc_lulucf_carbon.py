@@ -1,7 +1,7 @@
 """Gate of capri_mod/environmental/equations/calc_lulucf_carbon.py: the market regions' derived LULUCF parameters
 of CAPRI's run in sim_ini_21730.gdx (p_sharClimLuJRC, p_soilCarbon, p_SOCfactor, p_BioHisBur: written after capmod.gms
 l. 588's call for the market model's regions) against the port's, from the inputs of lulucf_parameter_mrk.gdx
-(capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_*_2030.csv, equal to the mrk file's records for these
+(capri_data/baselines/capri_ref/1730/environment/lulucf_*_2030.csv, equal to the mrk file's records for these
 regions: tools/build/build_lulucf_parameters.py) and the regions' land levels DATA(rs, cols, "LEVL", "Y" | "BAS") of
 sim_ini (Y the calibration's levels, capmod.gms l. 573-582). A check of the port against CAPRI's result, not an input.
 
@@ -21,7 +21,7 @@ if str(ROOT) not in sys.path:
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
-ENV = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+ENV = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment"
 
 # CAPRI's symbols in sim_ini: their key columns (the year t dropped where the port drops it)
 SYMBOLS = {"p_sharClimLuJRC": 3, "p_soilCarbon": 4, "p_SOCfactor": 3, "p_BioHisBur": 3}

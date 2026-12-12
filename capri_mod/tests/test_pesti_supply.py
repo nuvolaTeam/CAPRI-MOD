@@ -11,7 +11,7 @@ from capri_mod.supply.regional_supply.region_build import RegionBuildBlock
 from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-PAR_2030 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "pesticide_par_2030.csv"
+PAR_2030 = DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "pesticide_par_2030.csv"
 
 
 def test_the_region_reads_the_calibrated_pesticide_cells():

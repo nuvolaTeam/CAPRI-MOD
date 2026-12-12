@@ -34,7 +34,7 @@ value) and n_cascade_effects_<year>.csv (region, activity, technology, item, val
 
 The year (--year, KNOWN_ISSUES K253): the factors do not depend on it, the animals they are written for do: CAPRI's
 regions and activities with a level (data(rs, maact, "LEVL", "Y")), those of CAPRI's 2030 reference at 2030
-(capri_mann_days_2030.csv; capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia), CAPREG's 2017 ones at the
+(capri_mann_days_2030.csv; capri_data/baselines/capri_ref/1730/abatement/ammonia), CAPREG's 2017 ones at the
 base year (capri_mann_days_2017.csv; capri_data/2017/abatement/ammonia), with the options' effects of the year
 (build_ammonia_technologies.py --year). Eight pairs have a level at 2017 and none at 2030 (AT320000's hens, Finland's
 CAMF, FI200000's and NO070000's POUF).

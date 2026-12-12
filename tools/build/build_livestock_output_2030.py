@@ -23,13 +23,13 @@ SHGF; DCOW, BULF and HEIF are the sums of their intensity variants in dataOut an
 
 Output (as the 2017 file livestock_output_by_product_coef.csv: model region x "ANIMAL.PRODUCT", kt per 1000 head;
 empty where the model has no such animal or CAPRI no such output)
-  capri_data/baselines/capri_greendeal_ref/1730/supply/livestock_output_by_product_coef_2030.csv
+  capri_data/baselines/capri_ref/1730/supply/livestock_output_by_product_coef_2030.csv
 
     python tools/build/build_livestock_output_2030.py [--year 2030 | 2040 | 2050] [--ref LISTING] [--out CSV]
 
 The year (--year): 2030 (the default) as above; 2040 and 2050 alike from CAPRI's reference run of the year
 (paths.reference_dataout) over the model's base heads of the year (build_young_animals_2030.herds), into
-baselines/capri_greendeal_ref/1740 and 1750 under the year's names.
+baselines/capri_ref/1740 and 1750 under the year's names.
 """
 from __future__ import annotations
 

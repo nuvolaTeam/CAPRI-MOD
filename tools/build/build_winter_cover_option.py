@@ -40,7 +40,7 @@ until 5 December 2026)
     ini_share_capri, max_share_capri, subs0_capri, subs1_capri, pmp_sqr_capri, costsaving0_eur_ha, pmp_lin_capri,
     case_capri
 
-The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, to capri_data/baselines/capri_greendeal_ref/1730/
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, to capri_data/baselines/capri_ref/1730/
 abatement/mitigation/winter_cover_option_2030.csv; 2017, the base year: the initial share catc_share_2017 (CAPRI's eps
 at "BAS", 0), the cost catc_cost_eur_ha_2017 and CAPREG's 2017 levels (UAAR, the crops; tools/lib/_year_io.
 capri_levels), to capri_data/2017/abatement/mitigation/winter_cover_option_2017.csv.

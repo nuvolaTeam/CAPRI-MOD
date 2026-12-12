@@ -30,7 +30,7 @@ Outputs (the year's market folder, each name with _<year>):
     python tools/build/build_dairy_processing.py [--year 2030 | 2017] [--dump ...] [--elas ...]
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, written to the baseline's year folder
-(capri_data/baselines/capri_greendeal_ref/1730/market/; capri_data/2017/market/ without the year in the names until
+(capri_data/baselines/capri_ref/1730/market/; capri_data/2017/market/ without the year in the names until
 5 December 2026); 2017, the base year, as CAPRI's ex-post mode (%BAS% = %SIM%) calibrates its market: the quantities,
 contents and prices of CAPRI's base-year market solution (market_base_1717, the 2017 calibration run's dataOut, at
 DATA_CAL "BAS": arm/load_cal.gms l. 170-245) and the terms of the elasticity file the base year takes

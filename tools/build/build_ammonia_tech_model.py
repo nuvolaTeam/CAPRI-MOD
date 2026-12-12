@@ -7,7 +7,7 @@ p_litRevAmmoTechsAdd.csv (acidification effect), capri_mann_days_<year>.csv (LEV
 FracEmHouse/Storage/Appl/Grazing.csv (MITERRA loss fractions).
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default), CAPRI's 2030 reference's animals and the options built for
-them, to capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/ammonia_tech_model_2030.csv; 2017, the base
+them, to capri_data/baselines/capri_ref/1730/abatement/ammonia/ammonia_tech_model_2030.csv; 2017, the base
 year: CAPREG's 2017 animals and the options of 2017, to capri_data/2017/abatement/ammonia/ammonia_tech_model_2017.csv.
 
     python tools/build/build_ammonia_tech_model.py [--year 2030 | 2017 | 2040 | 2050]

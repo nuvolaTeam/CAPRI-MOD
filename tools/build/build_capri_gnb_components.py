@@ -11,7 +11,7 @@ NUTNED_: manure availability, mineral efficiency and manure applied per ha for C
 availability factor, fert/endoManAvail.gms)
 (= MINFER + EXCRET + BIOFIX + ATMOSD + CRESID - EXPPRD - MTRADE; supply_model.gms e_SURTOTHa).
 
-Output: capri_data/baselines/capri_greendeal_ref/1730/environment/capri_gnb_components_2030.csv (capri_region, item, kg_n_per_ha)
+Output: capri_data/baselines/capri_ref/1730/environment/capri_gnb_components_2030.csv (capri_region, item, kg_n_per_ha)
 Usage: python tools/build/build_capri_gnb_components.py <zip of res_2_1730greendeal_refdefaulta>
 
 At the base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md), the same
@@ -48,7 +48,7 @@ if str(ROOT) not in sys.path:
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from paths import data_year  # noqa: E402  (the year folders of capri_data)
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "capri_gnb_components_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "capri_gnb_components_2030.csv"
 ITEMS = {"MINFER", "EXCRET", "BIOFIX", "ATMOSD", "CRESID", "EXPPRD", "MTRADE", "IMPORT", "GASTOT", "SURTOT"}
 def balance_patterns(year: int = 2030):
     """The balance items per ha at the simulation year, and the residue (and deposition) N not available to crops,

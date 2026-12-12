@@ -49,7 +49,7 @@ Output: plant_protection_cost_<year>.csv in the year's supply folder
     python tools/build/build_plant_protection_cost.py [--year 2030 | 2017] [--dump-dir capri_sources/capreg] [--out FILE]
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, G the yield growth 2017 -> 2030, to the baseline's
-year folder (capri_data/baselines/capri_greendeal_ref/1730/supply/plant_protection_cost_2030.csv;
+year folder (capri_data/baselines/capri_ref/1730/supply/plant_protection_cost_2030.csv;
 capri_data/2017/supply/plant_protection_cost.csv until 5 December 2026); 2017, the base year, G = 1, as CAPRI's
 define_inputs.gms sets p_yieldGrowth at %BAS% = %SIM% (l. 56-60), to capri_data/2017/supply/plant_protection_cost_2017.csv:
 the same costs, the yd columns without the growth factor and yield_growth 1.

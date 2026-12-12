@@ -19,7 +19,7 @@ with need = mineral - loss + manure - unavailable + residues (pooled or own) - u
 (nutNed_rest ~ 1e-15). This builder checks that identity, and the pools: sum of manure flows = EXCRET - GASANI -
 RUNANI - MTRADE (ManureNPK_, manExportOrAppl_), sum of mineral flows = NETF (fertDistMine_).
 
-Outputs (capri_data/baselines/capri_greendeal_ref/1730/environment/; the two livestock_manure_*_coef.csv, 2017 values, in capri_data/2017/environment/):
+Outputs (capri_data/baselines/capri_ref/1730/environment/; the two livestock_manure_*_coef.csv, 2017 values, in capri_data/2017/environment/):
   npk_crop_coefs_2030.csv   capri_region, model_crop, nutrient (N, P, K), need_kg_ha (the crop's own NITF/PHOF/POTF),
                             pool_kg_ha (contribution to the
                             arable residue pool, fertDistCres_: levl x DATA(crop, MANN/MANP/MANK), scaled to CAPRI's pool;
@@ -94,7 +94,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
-ENV = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+ENV = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment"
 ENV_BASE = DATA_DIR / "2017" / "environment"   # the files without a year in their name (DATA_LAYOUT (b))
 SRC = DATA_DIR / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta" / "npk_dataout_2030.parquet"
 sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]

@@ -168,7 +168,7 @@ def test_the_reference_gas_shares_are_capris_report():
     """manure_gas_shares_ref_2030.csv against CAPRI's 2030 reference: the stages within GASANI, gas_tot + run_tot the
     manure losses table's (GASANI + RUNANI) / MANN (the builder's check), every model region."""
     from capri_mod.csvio import read_csv
-    d = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+    d = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment"
     t = read_csv(d / "manure_gas_shares_ref_2030.csv", keep_default_na=False)
     ml = read_csv(d / "manure_housing_losses_2030.csv", keep_default_na=False)
     j = t.merge(ml, on=["region", "animal"])

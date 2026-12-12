@@ -52,7 +52,7 @@ from capri_mod.csvio import read_csv  # noqa: E402  (exact float reads)
 
 MKT = DATA_DIR / "2017" / "market"
 #: the 2030 calibration's land market and supply functions (their year's folder since 5 December 2026, K253)
-MKT30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market"
+MKT30 = DATA_DIR / "baselines" / "capri_ref" / "1730" / "market"
 OUT_CHECK = DATA_DIR / "validation" / "greendeal_2030" / "noneu_landuse_welfare.csv"
 RAW_REPO = "nuvolaTeam/capri-mod-raw"
 RAW_ELAS = "results/simini/sim_ini_21730/p_elasLU.parquet"

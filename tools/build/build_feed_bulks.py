@@ -31,13 +31,13 @@ Outputs (capri_data/2017/market/)
   feed_bulks_eu_share.csv   commodity, feed_kt, use_kt, share  (EU27 2030 reference: FEDM / (HCOM + FEDM + INDM
                             + BIOF + LOSM + PRCM) of the product group, the part of EU use that is feed;
                             the dairy products' feed is the dairy block's FMIL, not listed)
-  capri_data/baselines/capri_greendeal_ref/1730/feed/feed_cereal_mix_2030.csv  cereal, fedm_kt  (EU27 FCER feed per cereal with a model producer
+  capri_data/baselines/capri_ref/1730/feed/feed_cereal_mix_2030.csv  cereal, fedm_kt  (EU27 FCER feed per cereal with a model producer
                             price; replaces a hand-entered table that had rye and oats inside OCER)
 
     python tools/build/build_feed_bulks.py [--year 2030 | 2017] [--dump FILE]
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, the three market files written to the baseline's
-year folder under the year's name (capri_data/baselines/capri_greendeal_ref/1730/market/feed_bulks_eu_2030.csv,
+year folder under the year's name (capri_data/baselines/capri_ref/1730/market/feed_bulks_eu_2030.csv,
 feed_bulks_noneu_2030.csv, feed_bulks_eu_share_2030.csv; capri_data/2017/market/ without the year until 5 December
 2026); 2017, the base year, from CAPRI's ex-post market solution (market_base_1717: FEED, ARM1P and the use items at
 2017, the 2017 calibration run's dataOut at Data_CAL "BAS"; kept as

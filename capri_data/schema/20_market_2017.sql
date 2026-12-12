@@ -27,7 +27,7 @@ CREATE TABLE rms_to_rm (
 );
 COMMENT ON TABLE rms_to_rm IS 'CAPRI''s behavioural regions (RMS) and the market region (RM) of each (gams/aggregation/defaultA.agg, rms_to_rm; tools/build/build_gl_demand.py)';
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/eu_market_supply_nq_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/eu_market_supply_nq_2030.csv
 CREATE TABLE eu_market_supply_nq_2030 (
     ms VARCHAR NOT NULL REFERENCES capri_rall (code),
     x VARCHAR NOT NULL REFERENCES model_commodities (code),   -- the product, the model's code
@@ -69,7 +69,7 @@ INSERT INTO value_units VALUES
   ('eu_market_supply_nq_2017', 'inpe', 'U_1unit', 'builder', 'the price index of the non-agricultural good, 1 in the base year 2017 (p_infl**0)'),
   ('eu_market_supply_nq_2017', 'h_ratio', 'U_1000tPerPriceRatio', 'builder', 'h x ppri_y / inpe');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/eu_market_supply_base_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/eu_market_supply_base_2030.csv
 CREATE TABLE eu_market_supply_base_2030 (
     ms VARCHAR NOT NULL REFERENCES capri_rall (code),
     x VARCHAR NOT NULL REFERENCES model_commodities (code),
@@ -93,7 +93,7 @@ COMMENT ON TABLE eu_market_supply_base_2017 IS 'the EU member states'' productio
 INSERT INTO value_units VALUES
   ('eu_market_supply_base_2017', 'prod_cal', 'U_1000t', 'capri', 'CAPRI''s PROD (1000 t)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/noneu_market_supply_nq_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/noneu_market_supply_nq_2030.csv
 CREATE TABLE noneu_market_supply_nq_2030 (
     trade_region VARCHAR NOT NULL REFERENCES model_trade_regions (code),
     rms VARCHAR NOT NULL REFERENCES rms_to_rm (rms),
@@ -167,7 +167,7 @@ SELECT DISTINCT 'noneu x/capri_x', x || '/' || capri_x FROM noneu_market_supply_
 WHERE NOT EXISTS (SELECT 1 FROM model_commodities m WHERE m.code = n.x AND m.capri_code = n.capri_x)
   AND NOT (n.x IN ('TCRP', 'FODFAL', 'FRUN') AND n.x = n.capri_x);
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/noneu_market_prod_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/noneu_market_prod_2030.csv
 CREATE TABLE noneu_market_prod_2030 (
     trade_region VARCHAR NOT NULL REFERENCES model_trade_regions (code),
     rms VARCHAR NOT NULL REFERENCES rms_to_rm (rms),
@@ -205,7 +205,7 @@ INSERT INTO value_units VALUES
 SELECT 'noneu prod without a supply row' AS what, p.rms || '/' || p.capri_x AS code FROM noneu_market_prod_2017 p
 WHERE NOT EXISTS (SELECT 1 FROM noneu_market_supply_nq_2017 n WHERE n.rms = p.rms AND n.capri_x = p.capri_x);
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/noneu_land_market_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/noneu_land_market_2030.csv
 CREATE TABLE noneu_land_market_2030 (
     trade_region VARCHAR NOT NULL REFERENCES model_trade_regions (code),
     rms VARCHAR NOT NULL REFERENCES rms_to_rm (rms),
@@ -245,7 +245,7 @@ INSERT INTO value_units VALUES
   ('noneu_land_market_2017', 'endogenous', 'U_1unit', 'builder', 'a flag: 1 where the rent is free (v_rentPerHa bounds), 0 fixed'),
   ('noneu_land_market_2017', 'avail_kha', 'U_1000ha', 'capri', 'CAPRI''s ARTO - INLW LEVL at 2017 of market_base_1717 (1000 ha)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/noneu_land_mnl_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/noneu_land_mnl_2030.csv
 CREATE TABLE noneu_land_mnl_2030 (
     rms VARCHAR NOT NULL REFERENCES rms_to_rm (rms),
     lu VARCHAR NOT NULL,
@@ -269,7 +269,7 @@ COMMENT ON TABLE noneu_land_mnl_2017 IS 'CAPRI''s MNL land supply coefficients p
 INSERT INTO value_units VALUES
   ('noneu_land_mnl_2017', 'b', 'U_ratio', 'capri', 'CAPRI p_bLu CUR, per EUR/ha of rent (the exponent is dimensionless)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/noneu_land_elas_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/noneu_land_elas_2030.csv
 CREATE TABLE noneu_land_elas_2030 (
     rms VARCHAR NOT NULL REFERENCES rms_to_rm (rms),
     lu VARCHAR NOT NULL CHECK (lu IN ('FORE', 'ARTIF', 'OLND', 'TCRP', 'FODFAL', 'FRUN')),
@@ -306,7 +306,7 @@ COMMENT ON TABLE noneu_supply_order IS 'CAPRI''s label order of its market suppl
 INSERT INTO value_units VALUES
   ('noneu_supply_order', 'position', 'U_1unit', 'capri', 'the label''s position in CAPRI''s universe order (1 the first)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/luc_market_priors_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/luc_market_priors_2030.csv
 CREATE TABLE luc_market_priors_2030 (
     rms VARCHAR NOT NULL REFERENCES rms_to_rm (rms),
     lucpos VARCHAR NOT NULL,
@@ -352,7 +352,7 @@ INSERT INTO value_units VALUES
   ('luc_market_priors_2017', 'upper', 'U_1000ha', 'capri', 'CAPRI p_lucPriorMrk upper (inf)'),
   ('luc_market_priors_2017', 'level_cal', 'U_1000ha', 'capri', 'CAPRI DATA LEVL CAL of the transition: annual off the diagonal, total on it');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/luc_market_classes_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/luc_market_classes_2030.csv
 CREATE TABLE luc_market_classes_2030 (
     rms VARCHAR NOT NULL REFERENCES rms_to_rm (rms),
     luclass VARCHAR NOT NULL CHECK (luclass IN ('FORE', 'ARTIF', 'CROP', 'WETLND', 'GRSLND', 'RESLND')),
@@ -378,7 +378,7 @@ INSERT INTO value_units VALUES
   ('luc_market_classes_2017', 'initial_kha', 'U_1000ha', 'capri', 'CAPRI p_lucPriorMrk initialLandUse'),
   ('luc_market_classes_2017', 'inlw_kha', 'U_1000ha', 'capri', 'CAPRI DATA INLW LEVL CUR (repeated on each class row)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/luc_market_shares_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/luc_market_shares_2030.csv
 CREATE TABLE luc_market_shares_2030 (
     rms VARCHAR NOT NULL REFERENCES rms_to_rm (rms),
     target VARCHAR NOT NULL,

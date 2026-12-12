@@ -14,7 +14,7 @@ from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 D17 = DATA_DIR / "2017" / "supply"
-D30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply"
+D30 = DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply"
 TRAJ = DATA_DIR / "scenarios" / "capri_ref_2030" / "regional.csv"
 REF = (DATA_DIR / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta"
        / "capri_ref_levl_yild_2030_2017.parquet")

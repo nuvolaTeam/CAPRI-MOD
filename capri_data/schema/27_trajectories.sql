@@ -1,7 +1,7 @@
 -- Inputs under capri_data/trajectories. Generated structure (types, NOT NULL, keys) from the files on 29 October 2026; units open where no
 -- builder or CAPRI file states them (value_units).
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_cap_premium_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/trajectories/capri_cap_premium_2030.csv
 -- AGGT, BEFM, CACR, CATA, EAAG, HEIR, RUMI, SCOW: empty where CAPRI's data have no record, as this file's other columns (the units of the UK,
 -- Turkey and the Western Balkans, 4 November 2026)
 CREATE TABLE traj_capri_cap_premium_2030 (
@@ -169,7 +169,7 @@ INSERT INTO value_units VALUES
   ('traj_capri_cap_premium_2030', 'NECR', 'U_EuPerHa', 'builder', 'CAPRI''s 2030 PRME of NECR per ha (the ported premium module, as the other crops), 2017 money'),
   ('traj_capri_cap_premium_2030', 'VSET', NULL, 'open', 'capri_cap_premium_2030.VSET: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_price_ratios_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/trajectories/capri_price_ratios_2030.csv
 CREATE TABLE traj_capri_price_ratios_2030 (
     ms VARCHAR NOT NULL,
     product VARCHAR NOT NULL,
@@ -186,7 +186,7 @@ INSERT INTO value_units VALUES
   ('traj_capri_price_ratios_2030', 'deflator', NULL, 'open', 'capri_price_ratios_2030.deflator: unit to be established'),
   ('traj_capri_price_ratios_2030', 'real_ratio', NULL, 'open', 'capri_price_ratios_2030.real_ratio: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_feed_bulk_prices_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/trajectories/capri_feed_bulk_prices_2030.csv
 CREATE TABLE traj_capri_feed_bulk_prices_2030 (
     ms VARCHAR NOT NULL,
     product VARCHAR NOT NULL CHECK (product IN ('FCER', 'FPRO', 'FENE', 'FMIL', 'FOTH')),
@@ -205,7 +205,7 @@ INSERT INTO value_units VALUES
   ('traj_capri_feed_bulk_prices_2030', 'deflator', 'U_ratio', 'builder', 'capri_price_ratios_2030.csv''s deflator: CAPRI''s input price index 2030 / 2017'),
   ('traj_capri_feed_bulk_prices_2030', 'ratio_uvage', 'U_ratio', 'builder', 'UvagE 2030 / UVAG 2017 / deflator');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_young_animal_prices_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/trajectories/capri_young_animal_prices_2030.csv
 CREATE TABLE traj_capri_young_animal_prices_2030 (
     ms VARCHAR NOT NULL,
     product VARCHAR NOT NULL,
@@ -226,7 +226,7 @@ INSERT INTO value_units VALUES
   ('traj_capri_young_animal_prices_2030', 'ratio_uvag', 'U_ratio', 'builder', 'UVAG 2030 / UVAG BAS / deflator'),
   ('traj_capri_young_animal_prices_2030', 'ratio_ppri', 'U_ratio', 'builder', 'PPRI 2030 / UVAG BAS / deflator');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_ref_fodder_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/trajectories/capri_ref_fodder_2030.csv
 CREATE TABLE traj_capri_ref_fodder_2030 (
     region VARCHAR NOT NULL,
     crop VARCHAR NOT NULL,
@@ -238,7 +238,7 @@ COMMENT ON TABLE traj_capri_ref_fodder_2030 IS 'CAPRI''s 2030 rations and requir
 INSERT INTO value_units VALUES
   ('traj_capri_ref_fodder_2030', 'factor', NULL, 'open', 'capri_ref_fodder_2030.factor: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_ref_ration_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/trajectories/capri_ref_ration_2030.csv
 CREATE TABLE traj_capri_ref_ration_2030 (
     region VARCHAR NOT NULL,
     animal VARCHAR NOT NULL,
@@ -251,7 +251,7 @@ COMMENT ON TABLE traj_capri_ref_ration_2030 IS 'CAPRI''s 2030 rations and requir
 INSERT INTO value_units VALUES
   ('traj_capri_ref_ration_2030', 'factor', NULL, 'open', 'capri_ref_ration_2030.factor: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_fodder_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/trajectories/chain_fodder_2030.csv
 CREATE TABLE traj_chain_fodder_2030 (
     region VARCHAR NOT NULL,
     crop VARCHAR NOT NULL,
@@ -263,7 +263,7 @@ COMMENT ON TABLE traj_chain_fodder_2030 IS 'The fodder fed per ha of the fodder 
 INSERT INTO value_units VALUES
   ('traj_chain_fodder_2030', 'factor', 'U_ratio', 'builder', 'chain_fodder_2030.factor: (FEDM / LEVL) 2030 over 2017');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_ration_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/trajectories/chain_ration_2030.csv
 CREATE TABLE traj_chain_ration_2030 (
     region VARCHAR NOT NULL,
     animal VARCHAR NOT NULL,
@@ -276,7 +276,7 @@ COMMENT ON TABLE traj_chain_ration_2030 IS 'The 2030 rations, requirements and m
 INSERT INTO value_units VALUES
   ('traj_chain_ration_2030', 'factor', 'U_ratio', 'builder', 'chain_ration_2030.factor: the item per head (or per head and day x DAYS) 2030 over 2017');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_ration_members_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/trajectories/chain_ration_members_2030.csv
 CREATE TABLE traj_chain_ration_members_2030 (
     region VARCHAR NOT NULL,
     animal VARCHAR NOT NULL,
@@ -290,7 +290,7 @@ COMMENT ON TABLE traj_chain_ration_members_2030 IS 'The profile of CAPRI''s acti
 INSERT INTO value_units VALUES
   ('traj_chain_ration_members_2030', 'rel', 'U_ratio', 'builder', 'chain_ration_members_2030.rel: the member''s item per stall-year over the model animal''s (LEVL_share, STALL_share: its shares of the level and of the stalls; STALL_years: its stall-years per animal produced)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/feed_slope_members_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/trajectories/feed_slope_members_2030.csv
 CREATE TABLE traj_feed_slope_members_2030 (
     region VARCHAR NOT NULL,
     member VARCHAR NOT NULL,
@@ -302,7 +302,7 @@ COMMENT ON TABLE traj_feed_slope_members_2030 IS 'CAPRI''s feed-PMP slopes of it
 INSERT INTO value_units VALUES
   ('traj_feed_slope_members_2030', 'slop', 'U_EuPerKg2PerHd', 'builder', 'feed_slope_members_2030.slop: EUR (2017) per head produced per (kg of feed per head)^2');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_livestock_premium_ratio_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/trajectories/capri_livestock_premium_ratio_2030.csv
 -- layout: wide, unnamed
 CREATE TABLE traj_capri_livestock_premium_ratio_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
@@ -313,7 +313,7 @@ CREATE TABLE traj_capri_livestock_premium_ratio_2030 (
 COMMENT ON TABLE traj_capri_livestock_premium_ratio_2030 IS 'CAPRI''s 2030 / 2017 premium ratio per model animal, real, 2017 activity levels as weights (tools/build/build_price_trajectory_2030.py)';
 INSERT INTO value_units SELECT 'traj_capri_livestock_premium_ratio_2030', c, 'U_ratio', 'builder', 'premium 2030 over 2017, real' FROM (VALUES ('SCOW'), ('POUF'), ('BULF'), ('CALV'), ('DCOW'), ('HFRS'), ('HENS'), ('PIGF'), ('SOWS'), ('SHGF'), ('SHGM')) x(c);
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_livestock_premium_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/trajectories/capri_livestock_premium_2030.csv
 -- layout: wide, unnamed
 CREATE TABLE traj_capri_livestock_premium_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),

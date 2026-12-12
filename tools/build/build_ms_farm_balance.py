@@ -13,7 +13,7 @@ ms_farm_balance_items.parquet) for a build without the reference export.
 
 Outputs
   capri_data/2017/supply/ms_farm_balance_2017.csv                                   ms, product, grof, sedf, losf (BAS)
-  capri_data/baselines/capri_greendeal_ref/1730/supply/ms_farm_balance_2030.csv     ms, product, grof, sedf, losf (Y)
+  capri_data/baselines/capri_ref/1730/supply/ms_farm_balance_2030.csv     ms, product, grof, sedf, losf (Y)
   capri_data/2017/supply/ms_unit_values_2017.csv                                    ms, item, uvag, uvap, uvab (BAS)
 
     python tools/build/build_ms_farm_balance.py
@@ -39,7 +39,7 @@ EXTRACT = DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" /
 BAL = ("GROF", "SEDF", "LOSF")
 UV = ("UVAG", "UVAP", "UVAB")
 BALANCE = {"BAS": DATA_DIR / "2017" / "supply" / "ms_farm_balance_2017.csv",
-           "Y": DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "ms_farm_balance_2030.csv"}
+           "Y": DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "ms_farm_balance_2030.csv"}
 VALUES = DATA_DIR / "2017" / "supply" / "ms_unit_values_2017.csv"
 
 

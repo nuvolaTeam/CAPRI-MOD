@@ -25,7 +25,7 @@ Written in the year's folder:
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) writes manure_n2o_factors.csv (CAPREG's 2017 results: of no
 year) and manure_n2o_tech_2030.csv (the sub-activities' weights of CAPRI's 2030 reference) in
-capri_data/baselines/capri_greendeal_ref/1730/environment; 2017 writes manure_n2o_tech_2017.csv (CAPREG's 2017 weights,
+capri_data/baselines/capri_ref/1730/environment; 2017 writes manure_n2o_tech_2017.csv (CAPREG's 2017 weights,
 ammonia_tech_model_2017.csv and the effects of 2017) in capri_data/2017/environment.
 
     python tools/build/build_manure_n2o.py [--dump-dir capri_sources/capreg] [--year 2030 | 2017 | 2040 | 2050]

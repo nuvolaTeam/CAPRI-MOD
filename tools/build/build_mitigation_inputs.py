@@ -12,7 +12,7 @@ tools/build/publish_capri_gms_tables.py reads it); until 9 December 2026 from th
 in an uploads folder (the argument, still accepted: the same records).
 
 The milk yields are CAPRI's 2030 trends (trends_1730: base 2017, simulation 2030), written as trends_milk_yield_2030.csv
-in capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation (KNOWN_ISSUES K253; trends_milk_yield_1730.csv in
+in capri_data/baselines/capri_ref/1730/abatement/mitigation (KNOWN_ISSUES K253; trends_milk_yield_1730.csv in
 capri_data/2017/abatement/mitigation until 5 December 2026), a builder's input (build_genetics_effects.py).
 
 Usage: python tools/build/build_mitigation_inputs.py [<uploads folder with trends_1730.csv and fedcof.gms>]

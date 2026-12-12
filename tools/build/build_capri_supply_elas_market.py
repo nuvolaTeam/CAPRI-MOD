@@ -15,7 +15,7 @@ capri_data/sources/raw/capri/results/elas_2_1730defaulta/supply_elas_2030.parque
 tools/build/build_supply_elas_nonEU.py):
     <the year's folder>/supply/capri_supply_elas_market_<year>.csv   region, prod, wrt, value
         (capri_data/2017/supply/ for 2017, capri_supply_elas_market_1717.csv until 4 December 2026;
-        capri_data/baselines/capri_greendeal_ref/1730/supply/ for 2030)
+        capri_data/baselines/capri_ref/1730/supply/ for 2030)
     <the year's folder>/market/supply_elas_eu_<year>.csv             commodity, capri_code, elasticity, member_states
 
 capri_supply_elas_market_<year>.csv: read by capri_mod/supply/capri_pmp.py under the run's year (sim_name): the

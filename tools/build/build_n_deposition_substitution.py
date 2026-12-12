@@ -1,7 +1,7 @@
 """Atmospheric N deposition and the fertiliser substitution terms per model region, from CAPRI's 2030 reference.
 
 Both files were supplied without a builder until 27 October 2026 (docs/dev/REGIONAL_UNITS_INVENTORY.md); on CAPRI's
-regional units each region takes its own CAPRI row of capri_data/baselines/capri_greendeal_ref/1730/environment/capri_gnb_components_2030.csv
+regional units each region takes its own CAPRI row of capri_data/baselines/capri_ref/1730/environment/capri_gnb_components_2030.csv
 (tools/build/build_capri_gnb_components.py: res_2_1730greendeal_refdefaulta dataOut, kg N per ha), else its member
 state's row.
 
@@ -19,7 +19,7 @@ code and are not rebuilt.
 2017, the base year: both files from capri_gnb_components_2017.csv (CAPREG's 2017 results, KNOWN_ISSUES K252, K253),
 to capri_data/2017/environment/ (CAPRI's deposition per ha is the same at both points: Denmark 18 kg N per ha). 2040
 and 2050 as 2030, from the year's capri_gnb_components_<year>.csv (CAPRI's reference run of the year), into
-baselines/capri_greendeal_ref/1740 and 1750.
+baselines/capri_ref/1740 and 1750.
 """
 from __future__ import annotations
 

@@ -8,7 +8,7 @@ import pytest
 from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-T30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "livestock_output_by_product_coef_2030.csv"
+T30 = DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "livestock_output_by_product_coef_2030.csv"
 T17 = DATA_DIR / "2017" / "supply" / "livestock_output_by_product_coef.csv"
 
 

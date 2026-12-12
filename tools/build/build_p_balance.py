@@ -28,7 +28,7 @@ Data written
   capri_data/sources/intermediate/capri_res/gd2030_endotech_ini_pbalance.parquet  the same for --ini, plus per elementary animal activity
       LEVL, MANP, MANN, RUNANI (kg per head, RUNANI/MANN = CAPRI's v_emiLoss(N, RunTot)); validation only
       (capri_mod/tests/test_p_balance.py)
-  capri_data/baselines/capri_greendeal_ref/1730/environment/p_balance_crop_coefs_2030.csv  capri_region, model_crop, levl_kha, pret_kg_ha, pcrd_kg_ha:
+  capri_data/baselines/capri_ref/1730/environment/p_balance_crop_coefs_2030.csv  capri_region, model_crop, levl_kha, pret_kg_ha, pcrd_kg_ha:
       CAPRI's P2O5 retention (removal, EXPPRD) and crop residue output (CRESID) per ha of the model's crops (CAPRI crops
       pooled into model crops by area as tools/build/build_npk_balance_2030.py does: MAIZ and TWIN as CAPRI (the model's
       CORN and WINE until 4 December 2026); GRAE and
@@ -66,14 +66,14 @@ from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/pa
 SRC_DIR = DATA_DIR / "sources" / "intermediate" / "capri_res"
 SRC_REF = SRC_DIR / "gd2030_ref_pbalance.parquet"
 SRC_INI = SRC_DIR / "gd2030_endotech_ini_pbalance.parquet"
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "p_balance_crop_coefs_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "p_balance_crop_coefs_2030.csv"
 
 
 def year_files(year: int):
     """The reference's and the ini run's kept extracts and the output of a simulation year (2030's as above)."""
     code = f"17{str(year)[-2:]}"
     return (SRC_DIR / f"gd{year}_ref_pbalance.parquet", SRC_DIR / f"gd{year}_endotech_ini_pbalance.parquet",
-            DATA_DIR / "baselines" / "capri_greendeal_ref" / code / "environment" / f"p_balance_crop_coefs_{year}.csv")
+            DATA_DIR / "baselines" / "capri_ref" / code / "environment" / f"p_balance_crop_coefs_{year}.csv")
 
 ITEMS = ("EXCRET", "MTRADE", "MINFER", "NETF", "CRESID", "EXPPRD", "RUNANI", "IMPORT", "SURTOT", "SURSOI")
 #: CAPRI's elementary crop activities (sets.gms MCACT), as tools/build/build_npk_balance_2030.py

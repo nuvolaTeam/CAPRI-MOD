@@ -9,7 +9,7 @@ CREATE TABLE feed_cal_content (
 COMMENT ON TABLE feed_cal_content IS 'CAPRI''s calorie content per market product, p_calContent = p_nutrientCont(x, Energ_cal) of dat/arm/nutrient_cont_usda.gdx (arm/market_model.gms l. 300-313; tools/build/build_feed_energy.py)';
 INSERT INTO value_units VALUES ('feed_cal_content', 'kcal_per_kg', 'U_kcalPerKg', 'capri', 'USDA Energ_cal per kg, CAPRI''s p_calContent');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/noneu_feed_energy_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/noneu_feed_energy_2030.csv
 CREATE TABLE noneu_feed_energy_2030 (
     rms VARCHAR PRIMARY KEY REFERENCES rms_to_rm (rms),
     rm VARCHAR NOT NULL REFERENCES capri_rall (code),
@@ -45,7 +45,7 @@ INSERT INTO value_units VALUES
   ('noneu_feed_energy_2017', 'feed_cost_share', 'U_ratio', 'capri', 'p_feedCostShare, 0.7 raised by 0.1 per infeasible solve'),
   ('noneu_feed_energy_2017', 'solves', 'U_1unit', 'builder', 'the number of solves of the fit (a count)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/noneu_feed_conv_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/noneu_feed_conv_2030.csv
 CREATE TABLE noneu_feed_conv_2030 (
     rms VARCHAR NOT NULL REFERENCES noneu_feed_energy_2030 (rms),
     product VARCHAR NOT NULL CHECK (product IN ('BEEF', 'PORK', 'SGMT', 'POUM', 'EGGS', 'MILK')),
@@ -89,7 +89,7 @@ INSERT INTO value_units VALUES
   ('noneu_feed_conv_2017', 'upper', 'U_ratio', 'builder', 'the smaller of 20 x expected and FeedCost_''s bound'),
   ('noneu_feed_conv_2017', 'binding', 'U_1unit', 'builder', '1 where FeedCost_ binds (a flag)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/noneu_feed_base_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/noneu_feed_base_2030.csv
 CREATE TABLE noneu_feed_base_2030 (
     trade_region VARCHAR NOT NULL REFERENCES model_trade_regions (code),
     rms VARCHAR NOT NULL REFERENCES noneu_feed_energy_2030 (rms),
@@ -119,7 +119,7 @@ INSERT INTO value_units VALUES
   ('noneu_feed_base_2017', 'feed_kt', 'U_1000t', 'capri', 'CAPRI''s FEED at BAS'),
   ('noneu_feed_base_2017', 'kcal_per_kg', 'U_kcalPerKg', 'capri', 'p_calContent');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/noneu_feed_totals_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/noneu_feed_totals_2030.csv
 CREATE TABLE noneu_feed_totals_2030 (
     trade_region VARCHAR NOT NULL REFERENCES model_trade_regions (code),
     x VARCHAR NOT NULL REFERENCES model_commodities (code),
@@ -139,7 +139,7 @@ CREATE TABLE noneu_feed_totals_2017 (
 COMMENT ON TABLE noneu_feed_totals_2017 IS 'CAPRI''s feed at BAS of every non-EU behavioural region of a trade region per model commodity, the regions with supply models included (tools/build/build_noneu_feed_nq.py) The base year''s: CAPRI''s feed at Data_CAL BAS (KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES ('noneu_feed_totals_2017', 'feed_kt', 'U_1000t', 'capri', 'sum of CAPRI''s FEED at BAS');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/noneu_feed_nq_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/noneu_feed_nq_2030.csv
 CREATE TABLE noneu_feed_nq_2030 (
     trade_region VARCHAR NOT NULL REFERENCES model_trade_regions (code),
     rms VARCHAR NOT NULL REFERENCES noneu_feed_energy_2030 (rms),
@@ -203,7 +203,7 @@ INSERT INTO value_units VALUES
   ('supply_elas_eu_2017', 'elasticity', 'U_Elasticity', 'capri', 'CAPRI''s p_elasSupp, own-price, median'),
   ('supply_elas_eu_2017', 'member_states', 'U_1unit', 'builder', 'how many member states have it (a count)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/supply_elas_eu_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/supply_elas_eu_2030.csv
 CREATE TABLE supply_elas_eu_2030 (
     commodity VARCHAR PRIMARY KEY REFERENCES model_commodities (code),
     capri_code VARCHAR NOT NULL REFERENCES capri_xx (code),

@@ -26,7 +26,7 @@ model assumes that all manure generated in a region has to be used within that r
 
 The 2030 baseline's flows between regions are CAPRI's (2030 Green Deal reference with endogenous technologies,
 `res_2_1730greendeal_refpol_endotech_all_ini`: MTRADE.NITF and EXCRET.NITF per CAPRI region;
-`tools/build/build_manure_trade_base.py` -> `capri_data/baselines/capri_greendeal_ref/1730/environment/manure_trade_2030.csv`): an export share
+`tools/build/build_manure_trade_base.py` -> `capri_data/baselines/capri_ref/1730/environment/manure_trade_2030.csv`): an export share
 of the excreted manure N per exporting region and manure N per ha of cropland per importing region; 1.2 Mt N moves
 between EU regions (113 exporters, 111 importers when built). The base trade counts only where the run trades manure:
 without trade (Farm-to-Fork as JRC121368) the scenario and its baseline keep all manure in its region.
@@ -78,7 +78,7 @@ nutrient. Each outer iteration the pools clear in the form `outer_loop.manure_po
   (manuremarket/declare_manure_market.gms l. 99-204). Each region's linear excess supply ES = a + b p is refitted at
   its manure value (the fertilisation block's manure balance multiplier, CAPRI's PSHW = ManureNPK_.M) and its net trade
   of the last solve, with CAPRI's slope b = 0.01 supply / calibration dual
-  (`baselines/capri_greendeal_ref/1730/environment/manure_pool_market_2030.csv`, `tools/build/build_manure_pool_market.py`);
+  (`baselines/capri_ref/1730/environment/manure_pool_market_2030.csv`, `tools/build/build_manure_pool_market.py`);
   its trade costs are the regional NLP's (the constants from its trade columns' reduced costs); the pools' surplus less
   the trade costs between them is maximised as CAPRI writes and solves it, "using nlp maximizing v_mPoolBenefits"
   (simu_manure_market.gms l. 160): its variables and four rows (e_mPoolExcessSupply, e_mPoolSurplus, e_mPoolClear,

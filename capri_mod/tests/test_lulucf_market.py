@@ -22,11 +22,11 @@ GASES = ("CO2BIO", "CO2SOI", "N2OSOI", "CO2BUR", "CH4BUR", "N2OBUR", "CO2HIS", "
 
 def _block_at_capris_reference():
     from capri_mod.market.luc import LucParams
-    B30 = MKT.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "market"     # the 2030 run's (K253)
+    B30 = MKT.parents[1] / "baselines" / "capri_ref" / "1730" / "market"     # the 2030 run's (K253)
     P = LucParams.from_frames(*(pd.read_csv(B30 / n, keep_default_na=False) for n in
                                 ("luc_market_priors_2030.csv", "luc_market_classes_2030.csv",
                                  "luc_market_shares_2030.csv"))).regions
-    lm = pd.read_csv(MKT.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "noneu_land_market_2030.csv")
+    lm = pd.read_csv(MKT.parents[1] / "baselines" / "capri_ref" / "1730" / "market" / "noneu_land_market_2030.csv")
     RS = sorted(P)
     data_t = {}
     for r in RS:

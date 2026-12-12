@@ -2,7 +2,7 @@
 -- the regional environmental data. Generated structure (types, NOT NULL, keys) from the files on 29 October 2026;
 -- units open where no builder or CAPRI file states them (value_units).
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/capri_crop_n_coefs_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/capri_crop_n_coefs_2030.csv
 CREATE TABLE env_capri_crop_n_coefs_2030 (
     capri_region VARCHAR NOT NULL,
     crop VARCHAR NOT NULL,
@@ -56,7 +56,7 @@ INSERT INTO value_units VALUES
   ('env_capri_crop_n_coefs_2017', 'biofix_rate', 'U_ratio', 'capri', 'CAPRI p_nitrFact(crop, BioFix), fert/fertpar.gms l. 259, 295-308: fixed N per unit of DATA(crop, NITF) (share)'),
   ('env_capri_crop_n_coefs_2017', 'data_mann', 'U_kgperha', 'capri', 'CAPRI DATA(crop, MANN, "Y") of the simulation year, fert/fertned.gms l. 242-286 (a check on mann)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/capri_crop_fertned_parts_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/capri_crop_fertned_parts_2030.csv
 CREATE TABLE env_capri_crop_fertned_parts_2030 (
     capri_region VARCHAR NOT NULL,
     crop VARCHAR NOT NULL,
@@ -116,7 +116,7 @@ INSERT INTO value_units VALUES
   ('env_capri_crop_fertned_parts_2017', 'losf_stra', 'U_1000t', 'capri', 'CAPRI DATA(region, "LOSF", "STRA", "Y"), the region''s straw losses'),
   ('env_capri_crop_fertned_parts_2017', 'grof_stra', 'U_1000t', 'capri', 'CAPRI DATA(region, "GROF", "STRA", "Y"), the region''s straw production');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/capri_gnb_components_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/capri_gnb_components_2030.csv
 CREATE TABLE env_capri_gnb_components_2030 (
     capri_region VARCHAR NOT NULL,
     "item" VARCHAR NOT NULL,
@@ -149,7 +149,7 @@ COMMENT ON TABLE env_climate_zones IS 'climate_zones (no builder: a declared tab
 INSERT INTO value_units VALUES
   ('env_climate_zones', 'pct', NULL, 'open', 'climate_zones.pct: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/crop_co2_coef_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/crop_co2_coef_2030.csv
 CREATE TABLE env_crop_co2_coef_2030 (
     region VARCHAR NOT NULL,
     co2lim_kg_ha DOUBLE NOT NULL,
@@ -173,7 +173,7 @@ INSERT INTO value_units VALUES
   ('env_crop_co2_coef_2017', 'co2lim_kg_ha', NULL, 'open', 'crop_co2_coef_2017.co2lim_kg_ha: unit to be established'),
   ('env_crop_co2_coef_2017', 'urea_share', NULL, 'open', 'crop_co2_coef_2017.urea_share: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/crop_nut_need_mult_fact_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/crop_nut_need_mult_fact_2030.csv
 CREATE TABLE env_crop_nut_need_mult_fact_2030 (
     region VARCHAR NOT NULL,
     capri_region VARCHAR NOT NULL,
@@ -211,7 +211,7 @@ INSERT INTO value_units VALUES
   ('env_enteric_feed_factors', 'ym', NULL, 'open', 'enteric_feed_factors.ym: unit to be established'),
   ('env_enteric_feed_factors', 'grazing_share', NULL, 'open', 'enteric_feed_factors.grazing_share: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/fert_dist_crop_groups_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/fert_dist_crop_groups_2030.csv
 CREATE TABLE env_fert_dist_crop_groups_2030 (
     capri_region VARCHAR NOT NULL,
     model_crop VARCHAR NOT NULL,
@@ -235,7 +235,7 @@ COMMENT ON TABLE env_fert_dist_crop_groups_2017 IS 'model crop to CAPRI fertilis
 INSERT INTO value_units VALUES
   ('env_fert_dist_crop_groups_2017', 'share', NULL, 'open', 'fert_dist_crop_groups_2017.share: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/fert_dist_priors_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/fert_dist_priors_2030.csv
 CREATE TABLE env_fert_dist_priors_2030 (
     capri_region VARCHAR NOT NULL,
     "level" VARCHAR NOT NULL,
@@ -287,7 +287,7 @@ INSERT INTO value_units VALUES
   ('env_fert_dist_priors_2017', 'mine_eff', NULL, 'open', 'fert_dist_priors_2017.mine_eff: unit to be established'),
   ('env_fert_dist_priors_2017', 'excr_avail', NULL, 'open', 'fert_dist_priors_2017.excr_avail: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/fert_dist_priors_npk_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/fert_dist_priors_npk_2030.csv
 CREATE TABLE env_fert_dist_priors_npk_2030 (
     capri_region VARCHAR NOT NULL,
     "level" VARCHAR NOT NULL,
@@ -333,7 +333,7 @@ INSERT INTO value_units VALUES
   ('env_fert_dist_priors_npk_2017', 'cres_kg_ha', NULL, 'open', 'fert_dist_priors_npk_2017.cres_kg_ha: unit to be established'),
   ('env_fert_dist_priors_npk_2017', 'accuracy', NULL, 'open', 'fert_dist_priors_npk_2017.accuracy: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/fertiliser_substitution_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/fertiliser_substitution_2030.csv
 CREATE TABLE env_fertiliser_substitution_2030 (
     region VARCHAR NOT NULL,
     manure_availability DOUBLE NOT NULL,
@@ -359,7 +359,7 @@ INSERT INTO value_units VALUES
   ('env_fertiliser_substitution_2017', 'manure_availability', NULL, 'open', 'fertiliser_substitution_2017.manure_availability: unit to be established'),
   ('env_fertiliser_substitution_2017', 'mineral_efficiency', NULL, 'open', 'fertiliser_substitution_2017.mineral_efficiency: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/histosol_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/histosol_2030.csv
 CREATE TABLE env_histosol_2030 (
     region VARCHAR NOT NULL,
     capri_region VARCHAR NOT NULL,
@@ -487,7 +487,7 @@ INSERT INTO value_units VALUES
   ('env_irrigation_2017', 'irrigated_share_uaa_total', NULL, 'open', 'a share of the crop''s area (0-1), as irrigated_share'),
   ('env_irrigation_2017', 'irr2_share_uaa_total', NULL, 'open', 'a share of the UAA (0-1), as irr2_share');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/luc_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/luc_2030.csv
 CREATE TABLE env_luc_2030 (
     capri_region VARCHAR NOT NULL,
     "item" VARCHAR NOT NULL,
@@ -507,7 +507,7 @@ COMMENT ON TABLE env_luc_2017 IS 'CAPREG''s base-year LUC: land types, classes a
 INSERT INTO value_units VALUES
   ('env_luc_2017', 'value', NULL, 'open', 'luc_2017.value: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/enteric_feed_factors_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/enteric_feed_factors_2030.csv
 CREATE TABLE env_enteric_feed_factors_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     animal VARCHAR NOT NULL REFERENCES model_activities (code),
@@ -524,7 +524,7 @@ INSERT INTO value_units VALUES
   ('env_enteric_feed_factors_2030', 'ym', 'U_ratio', 'capri', 'CAPRI EMISCALC YM: the share of gross energy lost as methane'),
   ('env_enteric_feed_factors_2030', 'ge_similar_products_mcal_per_kg_dm', 'U_McalPerKgDM', 'builder', 'CAPRI p_emisFeed GE, FMIL recomputed with CAPRI''s statements and the model''s default products for WMIO, WHEP, CASE (KNOWN_ISSUES K247)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/leaching_row_share_nman_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/leaching_row_share_nman_2030.csv
 CREATE TABLE env_leaching_row_share_nman_2030 (
     capri_region VARCHAR NOT NULL REFERENCES regional_units (region),
     crop VARCHAR NOT NULL,
@@ -535,7 +535,7 @@ COMMENT ON TABLE env_leaching_row_share_nman_2030 IS 'CAPRI''s p_share_NMAN at "
 INSERT INTO value_units VALUES
   ('env_leaching_row_share_nman_2030', 'share_nman', 'U_Per1000ha', 'builder', 'NMAN (kg N/ha) over the sum of NMAN x LEVL (kg N/ha x 1000 ha): per 1000 ha, so sum LEVL x share = 1');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/luc_priors_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/luc_priors_2030.csv
 CREATE TABLE env_luc_priors_2030 (
     capri_region VARCHAR NOT NULL REFERENCES regional_units (region),
     lucpos VARCHAR NOT NULL,
@@ -559,7 +559,7 @@ COMMENT ON TABLE env_luc_priors_2017 IS 'CAPRI''s LUC simulation priors (prep_si
 INSERT INTO value_units VALUES
   ('env_luc_priors_2017', 'mode', 'U_1000ha', 'capri', 'CAPRI p_lucPrior mode: 1000 ha, per year for a change');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residue_use_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/crop_residue_use_2030.csv
 CREATE TABLE env_crop_residue_use_2030 (
     ms VARCHAR NOT NULL PRIMARY KEY,
     crbu DOUBLE NOT NULL CHECK (crbu >= 0 AND crbu <= 1),
@@ -585,7 +585,7 @@ INSERT INTO value_units VALUES
   ('env_crop_residue_use_2017', 'crfu', NULL, 'open', 'a share (0-1) of the crop residues'),
   ('env_crop_residue_use_2017', 'crfe', NULL, 'open', 'a share (0-1) of the crop residues');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_gas_shares_ref_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/manure_gas_shares_ref_2030.csv
 CREATE TABLE env_manure_gas_shares_ref_2030 (
     region VARCHAR NOT NULL,
     animal VARCHAR NOT NULL,
@@ -653,7 +653,7 @@ INSERT INTO value_units VALUES
   ('env_manure_gas_shares_ref_2017', 'gas_tot', NULL, 'open', 'a share (0-1) of the manure N excreted: N of every gas, N2 included, at every stage (GASANI / MANN)'),
   ('env_manure_gas_shares_ref_2017', 'run_tot', NULL, 'open', 'a share (0-1) of the manure N excreted: N run off (RUNANI / MANN)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_housing_losses_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/manure_housing_losses_2030.csv
 CREATE TABLE env_manure_housing_losses_2030 (
     region VARCHAR NOT NULL,
     animal VARCHAR NOT NULL,
@@ -695,7 +695,7 @@ INSERT INTO value_units VALUES
   ('env_manure_n2o_factors', 'f_gra', NULL, 'open', 'manure_n2o_factors.f_gra: unit to be established'),
   ('env_manure_n2o_factors', 'f_lea', NULL, 'open', 'manure_n2o_factors.f_lea: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_n2o_tech_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/manure_n2o_tech_2030.csv
 CREATE TABLE env_manure_n2o_tech_2030 (
     region VARCHAR NOT NULL,
     animal VARCHAR NOT NULL,
@@ -723,7 +723,7 @@ INSERT INTO value_units VALUES
   ('env_manure_n2o_tech_2017', 'r_hou', NULL, 'open', 'manure_n2o_tech_2017.r_hou: unit to be established'),
   ('env_manure_n2o_tech_2017', 'r_app', NULL, 'open', 'manure_n2o_tech_2017.r_app: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_trade_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/manure_trade_2030.csv
 CREATE TABLE env_manure_trade_2030 (
     region VARCHAR NOT NULL,
     export_share DOUBLE NOT NULL,
@@ -749,7 +749,7 @@ INSERT INTO value_units VALUES
   ('env_manure_trade_2017', 'export_share', NULL, 'open', 'manure_trade_2017.export_share: unit to be established'),
   ('env_manure_trade_2017', 'import_kg_n_per_ha', NULL, 'open', 'manure_trade_2017.import_kg_n_per_ha: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_pool_market_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/manure_pool_market_2030.csv
 CREATE TABLE env_manure_pool_market_2030 (
     region VARCHAR NOT NULL,
     fout VARCHAR NOT NULL,
@@ -835,7 +835,7 @@ INSERT INTO value_units VALUES
   ('env_manure_pool_market_2017', 'open_export', 'U_1000EuPerTon', 'builder', 'zero where the region exports at calibration, else p_manureSellCostConst - (p_manurePoolPrice - p_dualValueManureCal), / 1000 / deflator(2017)'),
   ('env_manure_pool_market_2017', 'open_import', 'U_1000EuPerTon', 'builder', 'zero where the region imports at calibration, else p_manureBuyCostConst + (p_manurePoolPrice - p_dualValueManureCal), / 1000 / deflator(2017)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_pool_calibration_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/manure_pool_calibration_2030.csv
 CREATE TABLE env_manure_pool_calibration_2030 (
     fout VARCHAR NOT NULL,
     "item" VARCHAR NOT NULL CHECK ("item" IN ('price_cal_eur_t', 'price_cal', 'base_flow_kt', 'trade_cost')),
@@ -861,7 +861,7 @@ COMMENT ON TABLE env_manure_pool_calibration_2017 IS 'CAPRI''s calibration of it
 INSERT INTO value_units VALUES
   ('env_manure_pool_calibration_2017', 'value', NULL, 'open', 'manure_pool_calibration_2017.value: by item: price_cal_eur_t EUR per t (2017 money), price_cal EUR 1000 (2017 money) per t (/ 1000 / deflator(2017)), base_flow_kt 1000 t of nutrient, trade_cost EUR 1000 (2017 money) per t (p_mPoolTradeCost / 1000 / deflator(2017))');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/n_deposition_regional_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/n_deposition_regional_2030.csv
 CREATE TABLE env_n_deposition_regional_2030 (
     region VARCHAR NOT NULL,
     deposition_kg_n_per_ha DOUBLE NOT NULL,
@@ -883,7 +883,7 @@ COMMENT ON TABLE env_n_deposition_regional_2017 IS 'Atmospheric N deposition and
 INSERT INTO value_units VALUES
   ('env_n_deposition_regional_2017', 'deposition_kg_n_per_ha', NULL, 'open', 'n_deposition_regional_2017.deposition_kg_n_per_ha: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/npk_crop_coefs_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/npk_crop_coefs_2030.csv
 CREATE TABLE env_npk_crop_coefs_2030 (
     capri_region VARCHAR NOT NULL,
     model_crop VARCHAR NOT NULL,
@@ -927,7 +927,7 @@ INSERT INTO value_units VALUES
   ('env_npk_crop_coefs_2017', 'mine_kg_ha', NULL, 'open', 'npk_crop_coefs_2017.mine_kg_ha: unit to be established'),
   ('env_npk_crop_coefs_2017', 'add_share', 'U_ratio', 'capri', 'the additive need factor''s share of the crop''s NUTNED_ need at CAPRI''s 2030 solution: v_cropNutNeedAddFact x DEFR x SQRT(...) x (1 + p_technFact) / need_kg_ha (supply/supply_model.gms l. 1095-1125; sim_ini_21730, supply/prep_sim.gms l. 30-31), at most 1');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/npk_region_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/npk_region_2030.csv
 CREATE TABLE env_npk_region_2030 (
     capri_region VARCHAR NOT NULL,
     "level" VARCHAR NOT NULL,
@@ -995,7 +995,7 @@ INSERT INTO value_units VALUES
   ('env_npk_region_2017', 'pool_scale', NULL, 'open', 'npk_region_2017.pool_scale: unit to be established'),
   ('env_npk_region_2017', 'fout_uvag_eur_t', 'U_EuPerTon', 'capri', 'CAPRI''s UVAG of MANN, MANP, MANK at 2030 in 2017 money: the member state''s DATA(MS, "UVAG", FOUT, "BAS") of sim_ini_21730 x p_inflationFactor / the deflator (capmod/inflation_and_trend_interpolation.gms l. 67-72)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_npk_applied_share_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/manure_npk_applied_share_2030.csv
 CREATE TABLE env_manure_npk_applied_share_2030 (
     capri_region VARCHAR NOT NULL,
     nutrient VARCHAR NOT NULL CHECK (nutrient IN ('N', 'P', 'K')),
@@ -1025,7 +1025,7 @@ INSERT INTO value_units VALUES
   ('env_manure_npk_applied_share_2017', 'mtrade_kt', 'U_1000t', 'capri', 'CAPRI DATA(R, "MTRADE", NITF/PHOF/POTF), 2030 reference: 1000 t of N, P2O5 or K2O'),
   ('env_manure_npk_applied_share_2017', 'applied_share', 'U_ratio', 'builder', '1 - mtrade_kt / excret_kt, at least 0 (t applied per t excreted)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/p_balance_crop_coefs_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/p_balance_crop_coefs_2030.csv
 CREATE TABLE env_p_balance_crop_coefs_2030 (
     capri_region VARCHAR NOT NULL,
     model_crop VARCHAR NOT NULL,
@@ -1123,7 +1123,7 @@ CREATE TABLE env_livestock_manure_k_coef (
 COMMENT ON TABLE env_livestock_manure_k_coef IS 'CAPRI''s manure K (MANK) per model head (tools/build/build_npk_balance_2030.py)';
 INSERT INTO value_units SELECT 'env_livestock_manure_k_coef', code, 'U_kgperhd', 'builder', 'kg K2O per head (CAPRI''s K item in K2O)' FROM model_activities WHERE kind = 'animal';
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/livestock_manure_n_coef_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/livestock_manure_n_coef_2030.csv
 -- layout: wide, unnamed
 CREATE TABLE env_livestock_manure_n_coef_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
@@ -1134,7 +1134,7 @@ CREATE TABLE env_livestock_manure_n_coef_2030 (
 COMMENT ON TABLE env_livestock_manure_n_coef_2030 IS 'CAPRI''s 2030 manure MANN per model head: its 2030 baseline''s LEVL x MANN (dataOut; CAPRI computes MANN from the 2030 rations before it solves, capmod.gms l. 1090) over the model''s 2030 base heads, read at the 2030 market year (KNOWN_ISSUES K179; tools/build/build_livestock_manure_2030.py)';
 INSERT INTO value_units SELECT 'env_livestock_manure_n_coef_2030', code, 'U_kgperhd', 'builder', 'kg N per head' FROM model_activities WHERE kind = 'animal';
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/livestock_manure_p_coef_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/livestock_manure_p_coef_2030.csv
 -- layout: wide, unnamed
 CREATE TABLE env_livestock_manure_p_coef_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
@@ -1145,7 +1145,7 @@ CREATE TABLE env_livestock_manure_p_coef_2030 (
 COMMENT ON TABLE env_livestock_manure_p_coef_2030 IS 'CAPRI''s 2030 manure MANP per model head: its 2030 baseline''s LEVL x MANP (dataOut; CAPRI computes MANP from the 2030 rations before it solves, capmod.gms l. 1090) over the model''s 2030 base heads, read at the 2030 market year (KNOWN_ISSUES K179; tools/build/build_livestock_manure_2030.py)';
 INSERT INTO value_units SELECT 'env_livestock_manure_p_coef_2030', code, 'U_kgperhd', 'builder', 'kg P2O5 per head (CAPRI''s P item in P2O5)' FROM model_activities WHERE kind = 'animal';
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/livestock_manure_k_coef_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/livestock_manure_k_coef_2030.csv
 -- layout: wide, unnamed
 CREATE TABLE env_livestock_manure_k_coef_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
@@ -1167,7 +1167,7 @@ CREATE TABLE env_livestock_n_export_coef (
 COMMENT ON TABLE env_livestock_n_export_coef IS 'CAPRI''s N exported in animal products CRPR_EXPT per model head (fert/calc_nexport.gms; tools/build/build_livestock_n_export_coef.py)';
 INSERT INTO value_units SELECT 'env_livestock_n_export_coef', code, 'U_kgperhd', 'builder', 'kg N per head' FROM model_activities WHERE kind = 'animal';
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/livestock_n_export_coef_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/livestock_n_export_coef_2030.csv
 -- layout: wide, unnamed
 CREATE TABLE env_livestock_n_export_coef_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
@@ -1198,7 +1198,7 @@ INSERT INTO value_units VALUES
   ('env_manure_pool_costs', 'km', NULL, 'open', 'manure_pool_costs.km: km between the pools'' centres (the builder; no unit code in the catalogue)'),
   ('env_manure_pool_costs', 'eur_per_t_n', NULL, 'open', 'manure_pool_costs.eur_per_t_n: EUR per t N (the builder; no unit code in the catalogue)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/nh3_factors_capri_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/nh3_factors_capri_2030.csv
 CREATE TABLE env_nh3_factors_capri_2030 (
     region VARCHAR NOT NULL REFERENCES regional_units (region),
     animal VARCHAR NOT NULL REFERENCES model_activities (code),
@@ -1220,7 +1220,7 @@ COMMENT ON TABLE env_nh3_factors_capri_2017 IS 'CAPRI''s share of each animal''s
 INSERT INTO value_units VALUES
   ('env_nh3_factors_capri_2017', 'manure_share', NULL, 'open', 'nh3_factors_capri_2017.manure_share: kg NH3-N per kg N excreted (the builder)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/nh3_factors_capri_2030_regions.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/nh3_factors_capri_2030_regions.csv
 CREATE TABLE env_nh3_factors_capri_regions_2030 (
     region VARCHAR PRIMARY KEY REFERENCES regional_units (region),
     mineral_share DOUBLE,
@@ -1249,7 +1249,7 @@ INSERT INTO value_units VALUES
 
 -- the LULUCF parameters CAPMOD prepares for its supply and market models (capmod.gms l. 592, 797:
 -- lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx; tools/build/build_lulucf_parameters.py; the LULUCF plan's L1)
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_crf_data_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/lulucf_crf_data_2030.csv
 CREATE TABLE env_lulucf_crf_data (
     region VARCHAR NOT NULL,
     cols VARCHAR NOT NULL,
@@ -1275,7 +1275,7 @@ COMMENT ON TABLE env_lulucf_crf_data_2017 IS 'CAPMOD''s LULUCF parameter for a b
 INSERT INTO value_units VALUES
   ('env_lulucf_crf_data_2017', 'value', NULL, 'open', 'lulucf_crf_data.value: CAPRI''s units per item (areas in 1000 ha, emissions in Gg, factors per ha) (CAPRI''s declaration)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_biomass_jrc_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/lulucf_biomass_jrc_2030.csv
 CREATE TABLE env_lulucf_biomass_jrc (
     region VARCHAR NOT NULL,
     lu_jrc VARCHAR NOT NULL,
@@ -1299,7 +1299,7 @@ COMMENT ON TABLE env_lulucf_biomass_jrc_2017 IS 'CAPMOD''s LULUCF parameter for 
 INSERT INTO value_units VALUES
   ('env_lulucf_biomass_jrc_2017', 'value', NULL, 'open', 'lulucf_biomass_jrc.value: Mg C per ha (CAPRI''s declaration)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_soc_factor_jrc_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/lulucf_soc_factor_jrc_2030.csv
 CREATE TABLE env_lulucf_soc_factor_jrc (
     region VARCHAR NOT NULL,
     climzone VARCHAR NOT NULL,
@@ -1323,7 +1323,7 @@ COMMENT ON TABLE env_lulucf_soc_factor_jrc_2017 IS 'CAPMOD''s LULUCF parameter f
 INSERT INTO value_units VALUES
   ('env_lulucf_soc_factor_jrc_2017', 'value', NULL, 'open', 'lulucf_soc_factor_jrc.value: factor (dimensionless) (CAPRI''s declaration)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_soil_carbon_orig_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/lulucf_soil_carbon_orig_2030.csv
 CREATE TABLE env_lulucf_soil_carbon_orig (
     region VARCHAR NOT NULL,
     climzone VARCHAR NOT NULL,
@@ -1349,7 +1349,7 @@ COMMENT ON TABLE env_lulucf_soil_carbon_orig_2017 IS 'CAPMOD''s LULUCF parameter
 INSERT INTO value_units VALUES
   ('env_lulucf_soil_carbon_orig_2017', 'value', NULL, 'open', 'lulucf_soil_carbon_orig.value: SOC: Mg C per ha; area: as CAPRI''s (ha) (CAPRI''s declaration)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_cn_ratio_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/lulucf_cn_ratio_2030.csv
 CREATE TABLE env_lulucf_cn_ratio (
     region VARCHAR NOT NULL,
     value DOUBLE NOT NULL,
@@ -1369,7 +1369,7 @@ COMMENT ON TABLE env_lulucf_cn_ratio_2017 IS 'CAPMOD''s LULUCF parameter for a b
 INSERT INTO value_units VALUES
   ('env_lulucf_cn_ratio_2017', 'value', NULL, 'open', 'lulucf_cn_ratio.value: ratio (CAPRI''s declaration)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_share_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/lulucf_organic_soil_share_2030.csv
 CREATE TABLE env_lulucf_organic_soil_share (
     region VARCHAR NOT NULL,
     cols VARCHAR NOT NULL,
@@ -1391,7 +1391,7 @@ COMMENT ON TABLE env_lulucf_organic_soil_share_2017 IS 'CAPMOD''s LULUCF paramet
 INSERT INTO value_units VALUES
   ('env_lulucf_organic_soil_share_2017', 'value', NULL, 'open', 'lulucf_organic_soil_share.value: share (CAPRI''s declaration)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_ef_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/lulucf_organic_soil_ef_2030.csv
 CREATE TABLE env_lulucf_organic_soil_ef (
     lu_class VARCHAR NOT NULL,
     climzone VARCHAR NOT NULL,
@@ -1415,7 +1415,7 @@ COMMENT ON TABLE env_lulucf_organic_soil_ef_2017 IS 'CAPMOD''s LULUCF parameter 
 INSERT INTO value_units VALUES
   ('env_lulucf_organic_soil_ef_2017', 'value', NULL, 'open', 'lulucf_organic_soil_ef.value: kg per ha (CAPRI''s IPCC coefficients) (CAPRI''s declaration)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_land_climzone_jrc_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/lulucf_land_climzone_jrc_2030.csv
 CREATE TABLE env_lulucf_land_climzone_jrc (
     region VARCHAR NOT NULL,
     climzone VARCHAR NOT NULL,
@@ -1517,7 +1517,7 @@ COMMENT ON TABLE env_carbon_balance_capreg IS 'CAPREG''s 2017 carbon balance, DA
 INSERT INTO value_units VALUES
   ('env_carbon_balance_capreg', 'value', NULL, 'open', 'carbon_balance_capreg_2017.value: 1000 t C (CRESID, INPGRA, INPAPP); 1000 ha (UAAR)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residues_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/crop_residues_2030.csv
 CREATE TABLE env_crop_residues (
     region VARCHAR NOT NULL,
     activity VARCHAR NOT NULL,
@@ -1547,7 +1547,7 @@ INSERT INTO value_units VALUES
   ('env_crop_residues_2017', 'crbg_kg_dm_ha', NULL, 'open', 'crop_residues_2017.crbg_kg_dm_ha: kg dry matter per ha (CAPRI''s)'),
   ('env_crop_residues_2017', 'stra_kg_ha', NULL, 'open', 'crop_residues_2017.stra_kg_ha: kg straw per ha, DATA(region, activity, STRA, Y)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_dm_energy_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/carbon_dm_energy_2030.csv
 CREATE TABLE env_carbon_dm_energy (
     region VARCHAR NOT NULL,
     row VARCHAR NOT NULL,
@@ -1573,7 +1573,7 @@ INSERT INTO value_units VALUES
   ('env_carbon_dm_energy_2017', 'drma', NULL, 'open', 'carbon_dm_energy_2017.drma: fraction (CAPRI''s DRMA)'),
   ('env_carbon_dm_energy_2017', 'enne', NULL, 'open', 'carbon_dm_energy_2017.enne: MJ net energy per kg (CAPRI''s ENNE)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_n_shares_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/manure_n_shares_2030.csv
 CREATE TABLE env_manure_n_shares (
     region VARCHAR NOT NULL,
     maact VARCHAR NOT NULL,
@@ -1611,7 +1611,7 @@ COMMENT ON TABLE env_crop_residue_ipcc IS 'CAPRI''s p_ipcc11_2: IPCC 2006 table 
 INSERT INTO value_units VALUES
   ('env_crop_residue_ipcc', 'value', NULL, 'open', 'crop_residue_ipcc.value: as IPCC''s table: fractions, slopes; CRAG_IC in t DM per ha (CAPRI adds it to kg, cropresidues.py)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_animals_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/carbon_animals_2030.csv
 CREATE TABLE env_carbon_animals (
     region VARCHAR NOT NULL,
     maact VARCHAR NOT NULL,
@@ -1635,7 +1635,7 @@ COMMENT ON TABLE env_carbon_animals_2017 IS 'the carbon balance''s carbon_animal
 INSERT INTO value_units VALUES
   ('env_carbon_animals_2017', 'value', NULL, 'open', 'carbon_animals_2017.value: 1000 head (LEVL); head per 1000 head (the young animals, CAPRI''s)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/environment/wintercov_inishare_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/environment/wintercov_inishare_2030.csv
 CREATE TABLE env_wintercov_inishare (
     region VARCHAR NOT NULL,
     sapm_share DOUBLE NOT NULL,

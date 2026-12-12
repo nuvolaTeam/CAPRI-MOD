@@ -63,7 +63,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 ENV = DATA_DIR / "2017" / "environment"
-ENV30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"   # the 2030 outputs (DATA_LAYOUT step (b))
+ENV30 = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment"   # the 2030 outputs (DATA_LAYOUT step (b))
 GROUP = {"SWHE": "WHEA", "DWHE": "WHEA", "BARL": "BARL", "MAIZ": "MAIZ", "RYEM": "CERE", "OATS": "CERE",
          "OCER": "CERE", "RAPE": "RAPN", "NONF": "RAPN", "SUNF": "SUNF", "SOYA": "SOYA", "PULS": "PULS",
          "POTA": "POTA", "SUGB": "SUGB", "MAIF": "MAIF", "ROOF": "ROOF", "OFAR": "OFAR", "GRAE": "GRAS",

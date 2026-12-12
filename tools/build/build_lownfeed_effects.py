@@ -51,7 +51,7 @@ build_supplement_effects.py (with --year 2030 only: of no year).
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, written as lownfeed_effects_2030.csv and lownfeed_effects_members_2030.csv (capri_data/2017/abatement/
 mitigation/lownfeed_effects*.csv until 5 December 2026) in capri_data/baselines/
-capri_greendeal_ref/1730/abatement/mitigation; 2017, the base year, written as lownfeed_effects_2017.csv and lownfeed_effects_members_2017.csv in capri_data/2017/abatement/
+capri_ref/1730/abatement/mitigation; 2017, the base year, written as lownfeed_effects_2017.csv and lownfeed_effects_members_2017.csv in capri_data/2017/abatement/
 mitigation: CAPRI's terms of these options come from its simulation year's calibration (the requirements of its 2030 feed
 calibration in sim_ini_21730, its ini and max calibration runs, the 2030 member heads per CAPRI level unit), and CAPRI's
 counterparts at the base year (an ex-post sim_ini, ini and max runs at 2017) are in no file in hand: the base year takes

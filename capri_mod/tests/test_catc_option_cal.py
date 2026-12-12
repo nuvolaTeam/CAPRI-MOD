@@ -9,7 +9,7 @@ import pytest
 from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-B30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730"
+B30 = DATA_DIR / "baselines" / "capri_ref" / "1730"
 
 
 def _read(p):

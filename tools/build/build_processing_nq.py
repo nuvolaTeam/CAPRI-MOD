@@ -25,7 +25,7 @@ Outputs (the year's market folder, each name with _<year>):
     python tools/build/build_processing_nq.py [--year 2030 | 2017]
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, written to the baseline's year folder
-(capri_data/baselines/capri_greendeal_ref/1730/market/; capri_data/2017/market/ without the year in the names until
+(capri_data/baselines/capri_ref/1730/market/; capri_data/2017/market/ without the year in the names until
 5 December 2026); 2017, the base year, as CAPRI's ex-post mode (%BAS% = %SIM%) calibrates its market: the Hessian of
 the elasticity file the base year takes (tools/lib/_calibration.py: CAPRI's 2030 calibration, the project lead's
 choice (b) of 4 December 2026) on the ex-post calibration point, Data_CAL at "BAS" (arm/load_cal.gms l. 170-245), and

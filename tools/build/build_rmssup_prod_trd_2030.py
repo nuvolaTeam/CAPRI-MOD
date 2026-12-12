@@ -13,7 +13,7 @@ without it. A record GAMS wrote as EPS is 0 here (GAMS compares EPS as 0: every 
 The check printed (not a condition): the step's DATA(RMSSUP, "Prod", XX, "TRD") against sim_ini_21730's PROD at CAL
 (capri_data/sources/raw/capri/results/sim_ini_21730/data_prod_grof_rmssup.parquet) in their common cells.
 
-Output: capri_data/baselines/capri_greendeal_ref/1730/market/rmssup_prod_trd_2030.csv
+Output: capri_data/baselines/capri_ref/1730/market/rmssup_prod_trd_2030.csv
     rms (CAPRI's region), capri_x (CAPRI's product), x (the model's market product, codes/model_commodities.csv;
     empty for CAPRI's products the model's market has not: the young animals, raw milk's parts COMI and SGMI, FEDE, the
     crops PARI, SUGB and OLIV whose market products are RICE, SUGA and OLIO), prod_trd (1000 t)
@@ -54,7 +54,7 @@ SIMINI = DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / 
 #: the base year's (CAPRI's ex-post trend): DATA(RMSSUP, "PROD", XX, "BAS") of CAPRI's 2030 simulation start
 RAW_BAS = "capri/results/simini/sim_ini_21730"
 KEEP_BAS = DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "rmssup_prod_bas.parquet"
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "rmssup_prod_trd_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "market" / "rmssup_prod_trd_2030.csv"
 
 
 def _extract() -> pd.DataFrame:

@@ -57,7 +57,7 @@ and the land market (build_land_market): capri_data/2017/market/noneu_land_marke
     python tools/build/build_noneu_market_supply_nq.py [--year 2030 | 2017 | 2040 | 2050]
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, the four files written to the baseline's year
-folder under the year's name (capri_data/baselines/capri_greendeal_ref/1730/market/noneu_market_supply_nq_2030.csv,
+folder under the year's name (capri_data/baselines/capri_ref/1730/market/noneu_market_supply_nq_2030.csv,
 noneu_market_prod_2030.csv, noneu_land_market_2030.csv, noneu_land_mnl_2030.csv; capri_data/2017/market/ without the
 year until 5 December 2026); 2017, the base year, as CAPRI's ex-post mode calibrates its market (its calibration point
 at Data_CAL "BAS", arm/load_cal.gms l. 170-245), to capri_data/2017/market/*_2017.csv: the Hessian of CAPRI's 2030
@@ -66,7 +66,7 @@ Data_CAL "BAS", FEDE at "BAS" (build_feed_energy.py --year 2017), INPE of CAPRI'
 (market_base_1717: 1); the check against p_elasSupp is the 2030 calibration's at its own point, so for 2017 the
 terms' elasticities at the base point are reported, not checked. The land market at 2017: build_land_market's docstring.
 2040 and 2050 as 2030, each from its own calibration (elas_2_1740defaulta and data_market_1740defaulta at "CAL", INPE of
-its market solution markmarket_greendeal_1740et_base_1717 at 2040; likewise 1750) into baselines/capri_greendeal_ref/
+its market solution markmarket_greendeal_1740et_base_1717 at 2040; likewise 1750) into baselines/capri_ref/
 1740 and 1750; their land market's point: build_land_market's docstring.
 """
 from __future__ import annotations

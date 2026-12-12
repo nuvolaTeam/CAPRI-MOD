@@ -44,11 +44,13 @@ def capri_year_code(year) -> str:
 
 
 def baseline_data(year) -> Path:
-    """The folder of a simulation year's baseline data: baselines/capri_greendeal_ref/<BAS><SIMY> (1730 for 2030)."""
-    return DATA / "baselines" / "capri_greendeal_ref" / capri_year_code(year)
+    """The folder of a simulation year's baseline data: baselines/capri_ref/<BAS><SIMY> (1730 for 2030)."""
+    return DATA / "baselines" / "capri_ref" / capri_year_code(year)
 
 
-#: the builders' baseline: CAPRI's 2030 Green Deal baseline projected from 2017 (run.baseline = "capri_greendeal_ref")
+#: the builders' baseline: CAPRI's 2030 reference baseline projected from 2017 (run.baseline = "capri_ref"; the reference
+#: run of CAPRI's Green Deal scenario set, res_2_1730greendeal_refdefaulta; the folder capri_greendeal_ref until
+#: 12 December 2026)
 BASELINE_DATA = baseline_data("2030")
 
 

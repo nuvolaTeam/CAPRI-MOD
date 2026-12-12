@@ -21,7 +21,7 @@ Output: ammonia_technologies_<year>.csv in the year's folder (capri_data/2017/ab
 until 5 December 2026) and the intermediate capri_data/sources/intermediate/ammonia/ammonia_technology_effects.parquet.
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default), the animals' MANN and DAYS of CAPRI's 2030 reference and the
-cost curves on its herds (build_ammonia_cost_curves.py), to capri_data/baselines/capri_greendeal_ref/1730/abatement/
+cost curves on its herds (build_ammonia_cost_curves.py), to capri_data/baselines/capri_ref/1730/abatement/
 ammonia/ammonia_technologies_2030.csv; 2017, the base year: CAPREG's 2017 MANN and DAYS and the cost curves of 2017,
 to capri_data/2017/abatement/ammonia/ammonia_technologies_2017.csv and ammonia_technology_effects_2017.parquet (the
 2030 intermediate keeps its name). 2040 and 2050 as 2030, from the year's files (capri_mann_days_<year>.csv,

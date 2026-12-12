@@ -33,7 +33,7 @@ Output: tillage_options_<year>.csv in the year's folder (capri_data/2017/abateme
     costsaving0_eur_ha, max_increase, relsubs0, relsubs1, subs0, subs1, pmp_sqr, pmp_lin, case, n2osyn, no3slea,
     no3mlea, co2ero
 
-The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, to capri_data/baselines/capri_greendeal_ref/1730/
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, to capri_data/baselines/capri_ref/1730/
 abatement/mitigation/tillage_options_2030.csv; 2017, the base year: the tillage area and the tillage share of the crop
 area at CAPREG's 2017 levels (tools/lib/_year_io.capreg_y), CAPRI's inflation p_infl ** 0 (the deflator 1), and no
 ini calibration run at the base year in any file in hand: costsaving0_eur_ha empty and the calibration terms (relSubs,

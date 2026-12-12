@@ -10,8 +10,8 @@ Sources (as tools/build/build_buffer_strip_options.py's):
   sim_ini_21730/mitigation_options_simini.parquet); ARAB as policy/define_greening_limits.gms l. 105 sets it with the
   ecological set-aside;
 - the ruminants' levels and manure N, LEVL x MANN of CAPRI's MRUMI (MAACT's ruminants, sets.gms l. 3100-3101;
-  capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/capri_mann_days_2030.csv), and p_Nemidat's
-  TypeShare GRAZ of the member state (capri_data/baselines/capri_greendeal_ref/1730/environment/
+  capri_data/baselines/capri_ref/1730/abatement/ammonia/capri_mann_days_2030.csv), and p_Nemidat's
+  TypeShare GRAZ of the member state (capri_data/baselines/capri_ref/1730/environment/
   manure_n_shares_2030.csv).
 
 Money: CAPRI inflates the cost parameters to the simulation year (grassMiti.gms l. 234-236, biochar.gms l. 236-238);
@@ -24,7 +24,7 @@ results (tools/lib/_year_io.option_levels, capreg_y), the ruminants' LEVL x MANN
 years; no calibration run's term in either file.
 
 Output: rotgraz_option_<year>.csv and biochar_option_<year>.csv in the year's folder
-(capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/ at 2030, capri_data/2017/abatement/mitigation/ at
+(capri_data/baselines/capri_ref/1730/abatement/mitigation/ at 2030, capri_data/2017/abatement/mitigation/ at
 2017; capri_data/2017/abatement/mitigation/rotgraz_option.csv and biochar_option.csv until 5 December 2026)
         rotgraz_option_<year>.csv
     region, max_share, ini_share, cost_lin_eur_ha, max_increase, relsubs0, relsubs1, subs0, subs1, pmp_sqr, pmp_lin,

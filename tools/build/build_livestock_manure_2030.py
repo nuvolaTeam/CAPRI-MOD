@@ -27,15 +27,15 @@ report the options' adoption, so a reference adoption of low-nitrogen feeding or
 apart here. The model's options start from no adoption at its 2030 base (capri_mod/supply/livestock.py).
 
 Outputs (as the 2017 files: model region x model animal, kg per head; empty where the model has no such animal)
-  capri_data/baselines/capri_greendeal_ref/1730/environment/livestock_manure_n_coef_2030.csv   N
-  capri_data/baselines/capri_greendeal_ref/1730/environment/livestock_manure_p_coef_2030.csv   P2O5
-  capri_data/baselines/capri_greendeal_ref/1730/environment/livestock_manure_k_coef_2030.csv   K2O
+  capri_data/baselines/capri_ref/1730/environment/livestock_manure_n_coef_2030.csv   N
+  capri_data/baselines/capri_ref/1730/environment/livestock_manure_p_coef_2030.csv   P2O5
+  capri_data/baselines/capri_ref/1730/environment/livestock_manure_k_coef_2030.csv   K2O
 
     python tools/build/build_livestock_manure_2030.py [--year 2030 | 2040 | 2050] [--ref LISTING]
 
 The year (--year): 2030 (the default) as above; 2040 and 2050 alike from CAPRI's reference run of the year
 (paths.reference_dataout) over the model's base heads of the year (build_young_animals_2030.herds), into
-baselines/capri_greendeal_ref/1740 and 1750 under the year's names.
+baselines/capri_ref/1740 and 1750 under the year's names.
 """
 from __future__ import annotations
 
