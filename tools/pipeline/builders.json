@@ -17076,7 +17076,7 @@
    ],
    "external": [],
    "outputs": [
-    "capri_data/baselines/capri_greendeal_ref/1730/supply/animal_days_2030.csv"
+    "capri_data/baselines/capri_ref/1730/supply/animal_days_2030.csv"
    ]
   },
   {
@@ -17101,7 +17101,7 @@
    ],
    "external": [],
    "outputs": [
-    "capri_data/baselines/capri_greendeal_ref/1730/supply/livestock_output_value_coef_2030.csv"
+    "capri_data/baselines/capri_ref/1730/supply/livestock_output_value_coef_2030.csv"
    ]
   },
   {

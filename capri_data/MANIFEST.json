@@ -4781,7 +4781,7 @@
    "units": "n/a (not re-checked)",
    "catalogue_note": "How far each model OUTPUT can be trusted; queried by capri_mod/fitness.py. (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/ad_option_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/ammonia/ad_option_2030.csv": {
    "description": "CAPRI's anaerobic digestion option AD_AnCh per unit and activity (envind/ammo_tech.gms; build_ad_option.py) (tools/build/build_ad_option.py) The 2030 run's (capri_data/2017/abatement/ammonia/ad_option.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "rows": 3224,
@@ -4792,7 +4792,7 @@
     "builder": "build_ad_option:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/ammonia_tech_model_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/ammonia/ammonia_tech_model_2030.csv": {
    "description": "the ammonia technologies on the model's animals: CAPRI's options, weights and the N cascade terms (build_ammonia_tech_model.py) (tools/build/build_ammonia_tech_model.py) The 2030 run's (capri_data/2017/abatement/ammonia/ammonia_tech_model.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "rows": 35369,
@@ -4803,7 +4803,7 @@
     "builder": "build_ammonia_tech_model:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/ammonia_technologies_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/ammonia/ammonia_technologies_2030.csv": {
    "description": "CAPRI's ammonia technologies p_ghgMiti per CAPRI region and activity (envind/ammo_tech.gms; build_ammonia_technologies.py) (tools/build/build_ammonia_technologies.py) The 2030 run's (capri_data/2017/abatement/ammonia/ammonia_technologies.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "rows": 33093,
@@ -4814,7 +4814,7 @@
     "builder": "build_ammonia_technologies:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/capri_mann_days_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/ammonia/capri_mann_days_2030.csv": {
    "description": "CAPRI's 2030 levels, manure N and stable days per CAPRI region and activity (build_ammonia_herd_inputs.py) (tools/build/build_ammonia_herd_inputs.py)",
    "kind": "coefficients",
    "rows": 16365,
@@ -4825,7 +4825,7 @@
     "builder": "build_ammonia_herd_inputs:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/farm_size_noneu_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/ammonia/farm_size_noneu_2030.csv": {
    "description": "CAPRI's farm structure of the Western Balkans and Turkey's units, estimated as envind/prep_farm_size_data_for_miti.gms does (m_fsclass, m_heads_per_hold; targets the fallback_Balkan averages of Romania, Bulgaria and Croatia; CAPRI's 2030 Green Deal animals): p_Heads (heads), p_holdLSU, p_heads_per_hold by animal group and LSU size class (tools/build/build_farm_size_noneu.py) The 2030 run's (capri_data/2017/abatement/ammonia/farm_size_noneu.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "rows": 972,
@@ -4836,7 +4836,7 @@
     "builder": "build_farm_size_noneu:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/farm_size_noneu_2030_sf.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/ammonia/farm_size_noneu_2030_sf.csv": {
    "description": "CAPRI's average farm size p_sf of the Western Balkans and Turkey's units by LSU size class, from m_fsclass (envind/prep_farm_size_data_for_miti.gms l. 481; tools/build/build_farm_size_noneu.py) The 2030 run's (capri_data/2017/abatement/ammonia/farm_size_noneu_sf.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "rows": 162,
@@ -4847,7 +4847,7 @@
     "builder": "build_farm_size_noneu:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/n_cascade_effects_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/ammonia/n_cascade_effects_2030.csv": {
    "description": "the technologies' effects on the N cascade items per region and activity (envind/ghgMiti.gms; build_n_cascade.py) (tools/build/build_n_cascade.py) The 2030 run's (capri_data/2017/abatement/ammonia/n_cascade_effects.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "rows": 147175,
@@ -4858,7 +4858,7 @@
     "builder": "build_n_cascade:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/n_cascade_factors_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/ammonia/n_cascade_factors_2030.csv": {
    "description": "the N cascade factors per region and activity (build_n_cascade.py) (tools/build/build_n_cascade.py) The 2030 run's (capri_data/2017/abatement/ammonia/n_cascade_factors.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "rows": 86505,
@@ -4869,7 +4869,7 @@
     "builder": "build_n_cascade:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/n_cascade_region_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/ammonia/n_cascade_region_2030.csv": {
    "description": "the regional N cascade factors (build_n_cascade.py) (tools/build/build_n_cascade.py) The 2030 run's (capri_data/2017/abatement/ammonia/n_cascade_region.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "rows": 1813,
@@ -4880,7 +4880,7 @@
     "builder": "build_n_cascade:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/n_leaching_region_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/ammonia/n_leaching_region_2030.csv": {
    "description": "regional leaching fractions (build_n_leaching.py) (tools/build/build_n_leaching.py) The 2030 run's (capri_data/2017/abatement/ammonia/n_leaching_region.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "rows": 270,
@@ -4891,7 +4891,7 @@
     "builder": "build_n_leaching:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/biochar_option_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/mitigation/biochar_option_2030.csv": {
    "description": "CAPRI's biochar v_Miti(uaarMiti, bioChar, co2seq) per regional unit (envind/biochar.gms, ghgTechCali off): MaxShare 1, initial share 0, CAPRI's place-holder cost and the calibrated cost curve (case 3), the effects on N2O, NH3 and leaching times the arable share (of these CAPRI's supply model reads only no3lea), the soil carbon effect; tools/build/build_grazing_biochar_options.py The 2030 run's (capri_data/2017/abatement/mitigation/biochar_option.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030",
@@ -4906,7 +4906,7 @@
    },
    "catalogue_note": "CAPRI's biochar per regional unit (envind/biochar.gms); tools/build/build_grazing_biochar_options.py (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/buffer_strip_options_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/mitigation/buffer_strip_options_2030.csv": {
    "description": "CAPRI's buffer strips along water courses v_Miti(cropMiti, Buffer*, NO3MAN|NO3SYN) per regional unit (envind/bufferStrips.gms, the CAP after 2023 reference's settings: premCapMitTech off, envConst on with NDtech off, endoLeach on): the four width classes' initial shares from the national minimum widths (p_avMinBuffer), costParLin, costsaving0 from CAPRI's ini run (EPS: 0), the calibrated cost curve, and the effects per unit share (runoff, erosion, the crop area taken, soil carbon); tools/build/build_buffer_strip_options.py, checked by tools/check/check_buffer_strips.py The 2030 run's (capri_data/2017/abatement/mitigation/buffer_strip_options.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030",
@@ -4921,7 +4921,7 @@
    },
    "catalogue_note": "CAPRI's buffer strips per regional unit, width class and N target (envind/bufferStrips.gms): initial shares, cost curve and effects; tools/build/build_buffer_strip_options.py (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/genetics_effects_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/mitigation/genetics_effects_2030.csv": {
    "description": "CAPRI's breeding options (envind/breeding.gms) on the model's animals (tools/build/build_genetics_effects.py) The 2030 run's (capri_data/2017/abatement/mitigation/genetics_effects.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -4936,7 +4936,7 @@
    },
    "catalogue_note": "Per unit of tech_param (ghgTechMYld / ghgTechFEff, CAPRI scenario settings, capri_mod/policy/endotech.py); scaled at run time. | 23 October 2026: column max_share, CAPRI's MaxShare of the breeding options with %fixGenet_eff_to_iniValues% on (0.002, breeding.gms l. 65-77, lowered to the max calibration run's level where smaller, l. 375-379), applied with the endotech setting fixGenetToIni. dsav: CAPRI's cost-saving drop between its ini and max calibration runs, EUR per model head adopting (per unit of the parameter; tools/lib/_capri_costsavings.py), netted from the PMP slope as CAPRI (K67 F2). (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/genetics_effects_members_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/mitigation/genetics_effects_members_2030.csv": {
    "description": "CAPRI's breeding for feed efficiency genet_eff per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53's second stage): each activity's own MaxShare, manure N change (its simulation-year MANN and CRPR_EXPT), cost floor per model head (EUR 2 per place) and cost-saving drop; not the aggregate behind genetics_effects.csv (tools/build/build_genetics_effects.py) The 2030 run's (capri_data/2017/abatement/mitigation/genetics_effects_members.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2017 base / 2030 calibration",
@@ -4951,7 +4951,7 @@
    },
    "catalogue_note": "CAPRI's breeding for feed efficiency genet_eff per CAPRI activity of the model animal (register DEP-53's second stage); tools/build/build_genetics_effects.py (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/landscape_buffer_maxshare_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/mitigation/landscape_buffer_maxshare_2030.csv": {
    "description": "The buffer strips' MaxShare with the landscape features on as well (envind/landscape.gms l. 263-301): the options' cumulative reduction of leaching (p_leachRedMax; with biochar's effect where %ghgTechBioChar% is 1, column biochar) and of runoff (p_runRedMax) at their maximum shares, and the wider classes' MaxShare cut where the larger passes 1; tools/build/build_landscape_options.py, checked by tools/check/check_landscape.py The 2030 run's (capri_data/2017/abatement/mitigation/landscape_buffer_maxshare.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030",
@@ -4966,7 +4966,7 @@
    },
    "catalogue_note": "the buffer strips' MaxShare with the landscape features (envind/landscape.gms l. 263-301); tools/build/build_landscape_options.py (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/landscape_options_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/mitigation/landscape_options_2030.csv": {
    "description": "CAPRI's landscape features for biodiversity v_Miti(cropMiti, mitiTechBiod, BioDiv) per regional unit (envind/landscape.gms; premCapMitTech off, ghgTechCali off), for both cases of %ghgTechBuff% (buff): the initial shares from the LUCAS shares of woody, grassy and wet features (CAPRI's table, the NUTS 2 data; net of the buffer strips' initial area with them on), capped at 13% for the features with a runoff or leaching effect, MaxShare 6% or the initial share, the effects per unit share (leaching, runoff, erosion, soil carbon; scaled by the strips' effects with them on), CAPRI's place-holder cost, the calibrated cost curve, costsaving0 from CAPRI's ini run (0); tools/build/build_landscape_options.py, checked by tools/check/check_landscape.py The 2030 run's (capri_data/2017/abatement/mitigation/landscape_options.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030",
@@ -4981,7 +4981,7 @@
    },
    "catalogue_note": "CAPRI's landscape features per regional unit and feature, both %ghgTechBuff% cases (envind/landscape.gms): initial shares, cost curve and effects; tools/build/build_landscape_options.py (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/legsh_option_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/mitigation/legsh_option_2030.csv": {
    "description": "CAPRI's increased legume share in temporary grassland v_Miti(OFAR, LegSh, BioFix) per model region: othImpact BioFix, the share of other arable fodder's N need it removes, its cost per ha of OFAR and CAPRI's p_fertCostGains (envind/leg_share.gms l. 33-73, miti_data_jul15; tools/build/build_legsh_option.py) The 2030 run's (capri_data/2017/abatement/mitigation/legsh_option.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030",
@@ -4996,7 +4996,7 @@
    },
    "catalogue_note": "CAPRI's LegSh per model region (envind/leg_share.gms): fixation effect, share of the N need removed, cost curve; tools/build/build_legsh_option.py (K93) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/lownfeed_effects_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/mitigation/lownfeed_effects_2030.csv": {
    "description": "CAPRI's low-protein feeding option LowNFeed (envind/low_n_feed.gms) on the model's animals (tools/build/build_lownfeed_effects.py) The 2030 run's (capri_data/2017/abatement/mitigation/lownfeed_effects.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2017 base / 2030 calibration",
@@ -5011,7 +5011,7 @@
    },
    "catalogue_note": "CAPRI's low-nitrogen feeding per model region and animal (envind/low_n_feed.gms): protein requirement and manure N change per unit of ghgTechLowNFeed, eligible share, cost, calibration terms; tools/build/build_lownfeed_effects.py. dsav: CAPRI's cost-saving drop between its ini and max calibration runs, EUR per model head adopting (per unit of the parameter; tools/lib/_capri_costsavings.py), netted from the PMP slope as CAPRI (K67 F2). (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/lownfeed_effects_members_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/mitigation/lownfeed_effects_members_2030.csv": {
    "description": "CAPRI's low-protein feeding per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53's second stage): each activity's own cut, MaxShare, protein and manure N changes and cost factor; the table lownfeed_effects.csv is their LEVL-weighted aggregate (tools/build/build_lownfeed_effects.py) The 2030 run's (capri_data/2017/abatement/mitigation/lownfeed_effects_members.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2017 base / 2030 calibration",
@@ -5026,7 +5026,7 @@
    },
    "catalogue_note": "CAPRI's low-protein feeding per CAPRI activity of the model animal (register DEP-53's second stage); tools/build/build_lownfeed_effects.py (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/rotgraz_option_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/mitigation/rotgraz_option_2030.csv": {
    "description": "CAPRI's rotational grazing v_Miti(grasMiti, rotGraz, co2seq) per regional unit (envind/grassMiti.gms, ghgTechCali off): MaxShare from the ruminants' grazing manure, the initial share a third of it, CAPRI's place-holder cost and the calibrated cost curve, the soil carbon effect; tools/build/build_grazing_biochar_options.py The 2030 run's (capri_data/2017/abatement/mitigation/rotgraz_option.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030",
@@ -5041,7 +5041,7 @@
    },
    "catalogue_note": "CAPRI's rotational grazing per regional unit (envind/grassMiti.gms); tools/build/build_grazing_biochar_options.py (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/supplement_effects_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/mitigation/supplement_effects_2030.csv": {
    "description": "CAPRI's feed supplements linseed, nitrate and 3-NOP (envind/line_nitr.gms) on the model's animals, on CAPRI's 2030 requirements per activity (sim_ini_21730 p_animReq; tools/build/build_supplement_effects.py) The 2030 run's (capri_data/2017/abatement/mitigation/supplement_effects.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2017 base / 2030 calibration",
@@ -5056,7 +5056,7 @@
    },
    "catalogue_note": "CAPRI's feed supplements linseed (LINE_Tot) and nitrate (Nitr_Tot) per model region and cattle animal (envind/line_nitr.gms, ghgTechLineNitr a switch): requirement changes, eligible share, cost, CH4ENT change, calibration terms; tools/build/build_supplement_effects.py. dsav: CAPRI's cost-saving drop between its ini and max calibration runs, EUR per model head adopting (per unit of the parameter; tools/lib/_capri_costsavings.py), netted from the PMP slope as CAPRI (K67 F2).; 3-NOP rows (3NOP_Tot) since 29 October 2026 (K93) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/supplement_effects_members_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/mitigation/supplement_effects_members_2030.csv": {
    "description": "CAPRI's feed supplements per CAPRI activity of the model animal (v_Miti per MAACT, register DEP-53): each activity's own MaxShare, effects, cost and intake; the table supplement_effects.csv is their LEVL x MaxShare weighted aggregate (tools/build/build_supplement_effects.py) The 2030 run's (capri_data/2017/abatement/mitigation/supplement_effects_members.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2017 base / 2030 calibration",
@@ -5071,7 +5071,7 @@
    },
    "catalogue_note": "CAPRI's feed supplements per CAPRI activity of the model animal (register DEP-53); tools/build/build_supplement_effects.py (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/supplement_fat_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/mitigation/supplement_fat_2030.csv": {
    "description": "The fat of the feed bulks per model region and cattle animal with linseed, the data of CAPRI's ration fat limit SupplementPerc_ (supply_model.gms l. 608-633): ether extract (envind/digestibility.gms), dry-matter content and p_emisFeed TotFAT (envind/line_nitr.gms l. 175-176; tools/build/build_supplement_fat.py) The 2030 run's (capri_data/2017/abatement/mitigation/supplement_fat.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2017 base",
@@ -5086,7 +5086,7 @@
    },
    "catalogue_note": "The feed bulks' fat per model region and cattle animal with linseed (envind/digestibility.gms, envind/line_nitr.gms TotFAT), the data of CAPRI's ration fat limit SupplementPerc_; tools/build/build_supplement_fat.py (K93) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/tillage_options_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/mitigation/tillage_options_2030.csv": {
    "description": "CAPRI's conservation and no tillage options v_Miti(cropMiti, ConsTill|NoTill, N2OSYN) per model region: the tillage area, the initial share (SAPM survey), costParLin, costsaving0 from CAPRI's ini run, the calibrated cost curve (case 1-4) and the effects on the N2O of mineral N, the leaching of soil and manure N and erosion (envind/tillage.gms l. 314-849; tools/build/build_tillage_options.py) The 2030 run's (capri_data/2017/abatement/mitigation/tillage_options.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030",
@@ -5101,7 +5101,7 @@
    },
    "catalogue_note": "CAPRI's ConsTill and NoTill per model region (envind/tillage.gms): initial shares, cost curve and effects; tools/build/build_tillage_options.py (K93) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/trends_milk_yield_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/mitigation/trends_milk_yield_2030.csv": {
    "description": "CAPRI's 2030 milk yields of its trend projection per CAPRI region and dairy activity (tools/build/build_mitigation_inputs.py). The 2030 run's (capri_data/2017/abatement/mitigation/trends_milk_yield_1730.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "reference",
    "rows": 552,
@@ -5112,7 +5112,7 @@
     "builder": "build_mitigation_inputs"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/winter_cover_option_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/abatement/mitigation/winter_cover_option_2030.csv": {
    "description": "CAPRI's winter cover option v_Miti(CATC, WinterCov, CO2SEQ) and its calibrated cost curve (cover_crops.gms l. 550-700; tools/build/build_winter_cover_option.py) The 2030 run's (capri_data/2017/abatement/mitigation/winter_cover_option.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030",
@@ -5127,7 +5127,7 @@
    },
    "catalogue_note": "tools/build/build_winter_cover_option.py (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/capri_crop_fertned_parts_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/capri_crop_fertned_parts_2030.csv": {
    "description": "fert/fertned.gms's arguments per region, crop and nutrient in CAPRI's 2030 simulation data (sim_ini_21730's DATA at \"Y\", fertpar.gms, def_gascoeff.gms), with which the model reruns fertned at its current yields (capri_mod/supply/equations/fertned.py fertned_at_yields: the need, removal and fixation, DATA(crop, FNUT), and the deliveries MANN; KNOWN_ISSUES K189). (tools/build/build_capri_crop_n_coefs.py)",
    "kind": "coefficients",
    "rows": 22320,
@@ -5138,7 +5138,7 @@
     "builder": "build_capri_crop_n_coefs:res_2_1730greendeal_refdefaulta.zip"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/capri_crop_n_coefs_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/capri_crop_n_coefs_2030.csv": {
    "description": "CAPRI's per-crop nitrogen coefficients per region, 2030: the reported values of its 2030 reference and its simulation data (fert/fertned.gms, fert/fertpar.gms), the removal and fixation of the gross N balance (KNOWN_ISSUES K191). (tools/build/build_capri_crop_n_coefs.py)",
    "kind": "coefficients",
    "rows": 8388,
@@ -5149,7 +5149,7 @@
     "builder": "build_capri_crop_n_coefs:res_2_1730greendeal_refdefaulta.zip"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/capri_gnb_components_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/capri_gnb_components_2030.csv": {
    "description": "CAPRI's regional gross nitrogen balance components, 2030 reference (kg N per ha). (tools/build/build_capri_gnb_components.py)",
    "kind": "coefficients",
    "rows": 4336,
@@ -5160,7 +5160,7 @@
     "builder": "build_capri_gnb_components:res_2_1730greendeal_refdefaulta.zip"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_animals_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/carbon_animals_2030.csv": {
    "description": "CAPRI's DATA(region, MAACT, LEVL | IYANI, Y) of sim_ini_21730: the animal activities' levels and the young animals bought per 1000 head at the simulation year, the members' weights within the model's animals and their young animals' carbon (capri_mod/environmental/carbon_report.py; tools/build/build_carbon_balance.py)",
    "kind": "reference",
    "vintage": "2030",
@@ -5175,7 +5175,7 @@
    },
    "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_dm_energy_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/carbon_dm_energy_2030.csv": {
    "description": "CAPRI's DATA(region, DRMA | ENNE, row, Y) of sim_ini_21730: the dry matter and net energy contents the carbon balance reads (reports/calc_cbalance.gms l. 123-130; tools/build/build_carbon_balance.py)",
    "kind": "reference",
    "vintage": "2030",
@@ -5190,7 +5190,7 @@
    },
    "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_co2_coef_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/crop_co2_coef_2030.csv": {
    "description": "CAPRI's CO2 from liming per ha of UAAR and the urea share of mineral N, per model region, 2030: CAPRI's 2030 reference DATA(RU, UAAR, CO2LIM) and the simulation start's FracUseFert (sim_ini_21730) (tools/build/build_crop_co2_coef.py; KNOWN_ISSUES K275)",
    "kind": "coefficients",
    "rows": 250,
@@ -5201,7 +5201,7 @@
     "builder": "build_crop_co2_coef:year_2030"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_nut_need_mult_fact_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/crop_nut_need_mult_fact_2030.csv": {
    "description": "CAPRI's over-fertilisation factor per region (v_cropNutNeedMultFact, NITF, \"T\"). (tools/build/build_overfert_factors.py)",
    "kind": "calibrated",
    "rows": 250,
@@ -5212,7 +5212,7 @@
     "builder": "build_overfert_factors:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residue_use_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/crop_residue_use_2030.csv": {
    "description": "CAPRI's shares of the crop residues burned (CRBU), used for fuel (CRFU) and fed (CRFE) per member state or region, N2OREGIO of sim_ini_21730 (envind/gascoeff.gms l. 321-343), 0 where N2OREGIO holds none; the residues' N2O x (1 - CRBU - CRFU - CRFE) (GWPN2OCRO_; KNOWN_ISSUES K189; tools/build/build_crop_residue_use_2030.py)",
    "kind": "coefficients",
    "rows": 40,
@@ -5223,7 +5223,7 @@
     "builder": "build_crop_residue_use_2030:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residues_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/crop_residues_2030.csv": {
    "description": "CAPRI's EMISCALC(RS, MCACT, T, CRag | CRbg, Y): the above-ground residues net of straw and the below-ground residues per ha at the simulation year's yields, IPCC 2006 table 11.2 (envind/cropresidues.gms l. 72-202, fert/fertned.gms l. 104; capri_mod/environmental/equations/cropresidues.py; tools/build/build_carbon_balance.py)",
    "kind": "calibrated",
    "vintage": "2030",
@@ -5238,7 +5238,7 @@
    },
    "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/enteric_feed_factors_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/enteric_feed_factors_2030.csv": {
    "description": "CAPRI's own 2030 gross energy of the feeds of its cattle activities (p_emisFeed(r, act, \"T\", FEED, \"GE\") of its 2030 calibration run, the raw set's results/permits/res_greendeal_refpol_endotech_all_ini_21730; envind/gases.gms l. 367-376, digestibility.gms l. 217-218) per model region, model animal and CAPRI activity, and Ym (0.065), for the cattle's enteric CH4 in 2030 runs (capri_mod/environmental/ghg.py _enteric_factors; KNOWN_ISSUES K245; tools/build/build_enteric_feed_factors_2030.py)",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -5253,7 +5253,7 @@
    },
    "catalogue_note": "CAPRI's own 2030 gross energy of the cattle's feeds (p_emisFeed GE) per region, animal and CAPRI activity, for the enteric CH4 of 2030 runs (K245) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/fert_dist_crop_groups_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/fert_dist_crop_groups_2030.csv": {
    "description": "CAPRI's priors for the inner fertiliser distribution model (supply/set_fert_priors.gms, simulation mode). (tools/build/build_fert_dist_priors.py)",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -5268,7 +5268,7 @@
    },
    "catalogue_note": "Model crop -> CAPRI crop group (NGRP) with area shares per CAPRI region (OFOD = OFAR + ROOF, OLIV = OLIV + TABO, GRAS = GRAE + GRAI); tools/build/build_fert_dist_priors.py. (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/fert_dist_priors_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/fert_dist_priors_2030.csv": {
    "description": "CAPRI's priors for the inner fertiliser distribution model (supply/set_fert_priors.gms, simulation mode). (tools/build/build_fert_dist_priors.py)",
    "kind": "calibrated",
    "vintage": "2030 reference",
@@ -5283,7 +5283,7 @@
    },
    "catalogue_note": "Priors of CAPRI's inner fertiliser distribution model (supply/set_fert_priors.gms, simulation: baseline posterior mode per ha, accuracy 1): per CAPRI region and crop group the mineral, manure and residue N per ha, area, mineral efficiency and manure availability; tools/build/build_fert_dist_priors.py, docs/FERTILISER_ALLOCATION.md. (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/fert_dist_priors_npk_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/fert_dist_priors_npk_2030.csv": {
    "description": "CAPRI's crop nutrient balance for N, P and K (supply/supply_model.gms NUTNED_, fertDistMine_, fertDistExcr_, (tools/build/build_npk_balance_2030.py)",
    "kind": "calibrated",
    "rows": 12282,
@@ -5294,7 +5294,7 @@
     "builder": "build_npk_balance_2030:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/fertiliser_substitution_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/fertiliser_substitution_2030.csv": {
    "description": "Atmospheric N deposition and the fertiliser substitution terms per model region, from CAPRI's 2030 reference. (tools/build/build_n_deposition_substitution.py)",
    "kind": "coefficients",
    "vintage": "2030",
@@ -5309,7 +5309,7 @@
    },
    "catalogue_note": "Manure-N availability and mineral-N efficiency per region (CAPRI fertiliser allocation): manure displaces mineral fertiliser at availability/efficiency; need_at_floor_share: share of crop need at CAPRI's minimum-mineral floor (fert/fertpar.gms p_minShareMinFert: 0.4 arable, 0.5 vegetables/permanent, 0.3 maize, 0.2 silage maize, 0.05 grass, 0 pulses), EU median where unmatched (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/histosol_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/histosol_2030.csv": {
    "description": "CAPRI's histosols (drained organic soils) per model region: emission factors and the fallowing option. (tools/build/build_histosol.py) The 2030 run's (capri_data/2017/environment/histosol.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2017",
@@ -5323,7 +5323,7 @@
     "builder": "build_histosol:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/leaching_row_share_nman_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/leaching_row_share_nman_2030.csv": {
    "description": "CAPRI's p_share_NMAN at \"Y\" (envind/gases.gms l. 48-52): per regional unit and crop, its manure N per ha over the unit's manure N, the term of GWPN2OLEA_ (supply/supply_model.gms l. 3819-3866) in the regional NLP (tools/build/build_leaching_row_2030.py, from sim_ini_21730's DATA on the raw set)",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -5338,7 +5338,7 @@
    },
    "catalogue_note": "CAPRI's p_share_NMAN at \"Y\" (envind/gases.gms l. 48-52), the crops' manure share in GWPN2OLEA_ (tools/build/build_leaching_row_2030.py) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/livestock_manure_k_coef_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/livestock_manure_k_coef_2030.csv": {
    "description": "CAPRI's 2030 manure MANK per model head: its 2030 baseline's LEVL x MANK (dataOut; CAPRI computes MANK from the 2030 rations before it solves, capmod.gms l. 1090) over the model's 2030 base heads, read at the 2030 market year (KNOWN_ISSUES K179; tools/build/build_livestock_manure_2030.py)",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -5354,7 +5354,7 @@
    },
    "catalogue_note": "CAPRI's 2030 manure MANK per model 2030 head, read at the 2030 market year (KNOWN_ISSUES K179), tools/build/build_livestock_manure_2030.py (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/livestock_manure_n_coef_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/livestock_manure_n_coef_2030.csv": {
    "description": "CAPRI's 2030 manure MANN per model head: its 2030 baseline's LEVL x MANN (dataOut; CAPRI computes MANN from the 2030 rations before it solves, capmod.gms l. 1090) over the model's 2030 base heads, read at the 2030 market year (KNOWN_ISSUES K179; tools/build/build_livestock_manure_2030.py)",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -5370,7 +5370,7 @@
    },
    "catalogue_note": "CAPRI's 2030 manure MANN per model 2030 head, read at the 2030 market year (KNOWN_ISSUES K179), tools/build/build_livestock_manure_2030.py (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/livestock_manure_p_coef_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/livestock_manure_p_coef_2030.csv": {
    "description": "CAPRI's 2030 manure MANP per model head: its 2030 baseline's LEVL x MANP (dataOut; CAPRI computes MANP from the 2030 rations before it solves, capmod.gms l. 1090) over the model's 2030 base heads, read at the 2030 market year (KNOWN_ISSUES K179; tools/build/build_livestock_manure_2030.py)",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -5386,7 +5386,7 @@
    },
    "catalogue_note": "CAPRI's 2030 manure MANP per model 2030 head, read at the 2030 market year (KNOWN_ISSUES K179), tools/build/build_livestock_manure_2030.py (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/livestock_n_export_coef_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/livestock_n_export_coef_2030.csv": {
    "description": "CAPRI's 2030 N exported in animal products per model head: fert/calc_nexport.gms on the 2030 reference's items of each activity (CAPRI's simulation recomputes CRPR_EXPT at \"Y\" before it solves, feed/req_or_man_fnc.gms l. 1814-1817), LEVL x CRPR_EXPT over the model's 2030 base heads, read at the 2030 market year (KNOWN_ISSUES K202; tools/build/build_livestock_n_export_2030.py)",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -5402,7 +5402,7 @@
    },
    "catalogue_note": "CAPRI's 2030 N in products per model 2030 head: calc_nexport.gms on the 2030 items, as its simulation recomputes it; read at the 2030 market year (KNOWN_ISSUES K202), tools/build/build_livestock_n_export_2030.py (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/luc_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/luc_2030.csv": {
    "description": "CAPRI's land-use change (LUC) transition model data (supply/supply_model.gms e_landTypes_to_LUclass, (tools/build/build_luc_2030.py)",
    "kind": "coefficients",
    "rows": 16200,
@@ -5413,7 +5413,7 @@
     "builder": "build_luc_2030:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/luc_priors_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/luc_priors_2030.csv": {
    "description": "CAPRI's simulation priors of the EU units' land-use change (supply/prep_sim_luc.gms l. 226-412): CAPREG's base-year matrix over the annual factor weighted 0.9 with the EU default matrix, times the initial land, scaled to ARTO; the density gamma (relative standard error 1) or a spike fixing the transition at its mode (tools/build/build_luc_priors_2030.py)",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -5428,7 +5428,7 @@
    },
    "catalogue_note": "CAPRI's simulation priors of the EU units' land-use change (supply/prep_sim_luc.gms l. 226-412): the prior mode of each transition (per year for a change) and its density, gamma or a spike fixing it at the mode; tools/build/build_luc_priors_2030.py (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_biomass_jrc_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/lulucf_biomass_jrc_2030.csv": {
    "description": "CAPRI's p_bioMassJRC: biomass and litter stock total by JRC land use class and climate zone; from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
    "kind": "reference",
    "vintage": "2030",
@@ -5443,7 +5443,7 @@
    },
    "catalogue_note": "CAPMOD's LULUCF input p_bioMassJRC as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_cn_ratio_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/lulucf_cn_ratio_2030.csv": {
    "description": "CAPRI's p_CN: C:N ratio of the soil, to derive the N2O of the soil carbon lost (GWPN2OSOI_); from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
    "kind": "reference",
    "vintage": "2030",
@@ -5458,7 +5458,7 @@
    },
    "catalogue_note": "CAPMOD's LULUCF input p_CN as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_crf_data_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/lulucf_crf_data_2030.csv": {
    "description": "CAPRI's p_dataCrf: UNFCCC CRF data as CAPRI adjusts them (crf data adjusted: regions RALL, LUC on an annual basis), per region, CRF column and item; from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
    "kind": "reference",
    "vintage": "2030",
@@ -5473,7 +5473,7 @@
    },
    "catalogue_note": "CAPMOD's LULUCF input p_dataCrf as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_land_climzone_jrc_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/lulucf_land_climzone_jrc_2030.csv": {
    "description": "CAPRI's p_levlClimLuJRC: land by country (FAO codes) or CAPRI region, climate zone and JRC land use class, year 2000; from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
    "kind": "reference",
    "vintage": "2030",
@@ -5488,7 +5488,7 @@
    },
    "catalogue_note": "CAPMOD's LULUCF input p_levlClimLuJRC as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_ef_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/lulucf_organic_soil_ef_2030.csv": {
    "description": "CAPRI's p_emifacOrganicSoil: emission factors of drained organic soils by land use class, climate zone and gas; from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
    "kind": "reference",
    "vintage": "2030",
@@ -5503,7 +5503,7 @@
    },
    "catalogue_note": "CAPMOD's LULUCF input p_emifacOrganicSoil as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_share_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/lulucf_organic_soil_share_2030.csv": {
    "description": "CAPRI's p_shareOrganicSoil: share of organic soil in the land use class (CROP, GRSLND); from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
    "kind": "reference",
    "vintage": "2030",
@@ -5518,7 +5518,7 @@
    },
    "catalogue_note": "CAPMOD's LULUCF input p_shareOrganicSoil as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_soc_factor_jrc_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/lulucf_soc_factor_jrc_2030.csv": {
    "description": "CAPRI's p_SOCfactorJRC: relative stock change factors of soil organic carbon by climate zone and JRC land use class; from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
    "kind": "reference",
    "vintage": "2030",
@@ -5533,7 +5533,7 @@
    },
    "catalogue_note": "CAPMOD's LULUCF input p_SOCfactorJRC as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_soil_carbon_orig_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/lulucf_soil_carbon_orig_2030.csv": {
    "description": "CAPRI's p_soilCarbonOrig: soil organic carbon stock, 0-30 cm, mineral soils (soil_item SOC), and the area (soil_item area; minimum vegetation cover 70%); from CAPMOD's scratch files lulucf_parameter_sup.gdx and lulucf_parameter_mrk.gdx (the union, the same value where both hold a record), the inputs of envind/calc_lulucf_carbon.gms (tools/build/build_lulucf_parameters.py)",
    "kind": "reference",
    "vintage": "2030",
@@ -5548,7 +5548,7 @@
    },
    "catalogue_note": "CAPMOD's LULUCF input p_soilCarbonOrig as prepared for the 2030 run of 12 November 2026 (the Farm-to-Fork attempt), from its scratch files (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_gas_shares_ref_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/manure_gas_shares_ref_2030.csv": {
    "description": "CAPRI's 2030 reference's manure N lost by gas and stage per kg of N excreted, per model region and animal (dataOut of res_2_1730greendeal_refdefaulta, ghgAbatement off: p_emiLoss; reports/calc_nbalance.gms l. 69-90, envind/gases.gms l. 640-643, 751-752), the CAPRI activities aggregated with LEVL x MANN; the accounts' baseline manure gases (environment.manure_loss_base \"capri\"; KNOWN_ISSUES K189; tools/build/build_manure_gas_shares_ref_2030.py)",
    "kind": "coefficients",
    "rows": 2746,
@@ -5559,7 +5559,7 @@
     "builder": "build_manure_gas_shares_ref_2030:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_housing_losses_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/manure_housing_losses_2030.csv": {
    "description": "CAPRI's manure N lost in housing and storage, per model region and animal (fertDistExcr_ input). (tools/build/build_manure_losses.py)",
    "kind": "coefficients",
    "rows": 2746,
@@ -5570,7 +5570,7 @@
     "builder": "build_manure_losses:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_n2o_tech_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/manure_n2o_tech_2030.csv": {
    "description": "CAPRI's manure N2O by source, per model region and animal, and the ammonia technologies' N2O effects. (tools/build/build_manure_n2o.py) The 2030 run's (capri_data/2017/environment/manure_n2o_tech.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2017",
@@ -5584,7 +5584,7 @@
     "builder": "build_manure_n2o:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_n_shares_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/manure_n_shares_2030.csv": {
    "description": "MITERRA's manure shares and N runoff factors of CAPRI's simulation year, p_NemiDAT(region, MAACT, N, TypeShare | Runoff, system) of sim_ini_21730 (envind/ammo.gms; the carbon balance's INPGRA and RUNANI, reports/calc_cbalance.gms l. 337-357; tools/build/build_carbon_balance.py)",
    "kind": "reference",
    "vintage": "2030",
@@ -5599,7 +5599,7 @@
    },
    "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_npk_applied_share_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/manure_npk_applied_share_2030.csv": {
    "description": "CAPRI's 2030 manure applied in the region per unit excreted, 1 - MTRADE / EXCRET (supply_model.gms ManureNPK_, manExportOrAppl_), N P K, from its 2030 reference results (tools/build/build_npk_balance_2030.py); read by the fertilisation block and the P balance (capri_mod/fert/npk.manure_applied_share)",
    "kind": "coefficients",
    "rows": 819,
@@ -5610,7 +5610,7 @@
     "builder": "build_npk_balance_2030:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_pool_calibration_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/manure_pool_calibration_2030.csv": {
    "description": "CAPRI's calibration of its manure pool market (m_mPoolMarketCal, manuremarket/declare_manure_market.gms l. 168-211, 300-395) solved on CAPRI's data per manure nutrient: the pools' price wedges v_mPoolPriceCal (item price_cal_eur_t, CAPRI's 2030 money; price_cal, the model's units) the links' trade at the calibration point (base_flow_kt, pool -> to_pool) and CAPRI's 2030 trade costs of the links (trade_cost); read by the pool market with outer_loop.manure_pool_calibration \"capri\" (KNOWN_ISSUES K248). (tools/build/build_manure_pool_calibration.py)",
    "kind": "coefficients",
    "vintage": "2030",
@@ -5625,7 +5625,7 @@
    },
    "catalogue_note": "CAPRI's calibration of its manure pool market (m_mPoolMarketCal) on CAPRI's data: the price wedges per pool and nutrient, the links' trade at the calibration point; read by the pools' \"capri\" form with outer_loop.manure_pool_calibration \"capri\" (KNOWN_ISSUES K248). (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_pool_market_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/manure_pool_market_2030.csv": {
    "description": "CAPRI's manure pool market terms per CAPRI region and manure nutrient (MANN, MANP, MANK): the manure distributed to crops, the calibration dual, CAPRI's excess-supply slope p_mPoolSupSlope and its value in the model's units (manuremarket/declare_manure_market.gms l. 466-505; outer_loop.manure_pool_form \"capri\"); the region's gross trade at the calibration point, its trade cost slopes and the opening costs of the direction it does not trade (supply/define_manure_trade_costs.gms; supply.manure_trade_form \"capri\"). (tools/build/build_manure_pool_market.py)",
    "kind": "coefficients",
    "vintage": "2030",
@@ -5640,7 +5640,7 @@
    },
    "catalogue_note": "CAPRI's manure pool market terms per CAPRI region and nutrient (m_mPoolMarket): manure supply, calibration dual, the excess-supply slope; read by the pools' \"capri\" form (outer_loop.manure_pool_form). (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_trade_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/manure_trade_2030.csv": {
    "description": "CAPRI's 2030 manure trade per model region (manureTradeNew; Sprint 9j). (tools/build/build_manure_trade_base.py)",
    "kind": "coefficients",
    "vintage": "2030",
@@ -5655,7 +5655,7 @@
    },
    "catalogue_note": "CAPRI's manure N trade between regions at the base year (p_priorMTrade postMode at BAS, CAPREG's 2017 excretion), for a base-year run (KNOWN_ISSUES K252): export share of excretion, import per ha of cropland; counts only where the run trades manure (manureTradeNew). (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/n_deposition_regional_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/n_deposition_regional_2030.csv": {
    "description": "Atmospheric N deposition and the fertiliser substitution terms per model region, from CAPRI's 2030 reference. (tools/build/build_n_deposition_substitution.py) The 2030 run's (capri_data/2017/environment/n_deposition_regional.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030",
@@ -5670,7 +5670,7 @@
    },
    "catalogue_note": "Atmospheric N deposition per ha by region (CAPRI 2030 reference, EMEP-based); 157 NUTS-2, 91 national. Deposition changes slowly; 2030 used for the 2017 base. (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/nh3_factors_capri_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/nh3_factors_capri_2030.csv": {
    "description": "CAPRI's share of each animal's excreted N lost as NH3-N (GNH3 / MANN, weighted by excreted N; res_2_1730greendeal_refdefaulta dataOut; national rows where regional are missing), per model region and animal (tools/build/build_nh3_factors.py; nh3_factors_capri.json until 31 October 2026; capri_mod/data/nested_tables.py) The 2030 run's (capri_data/2017/environment/nh3_factors_capri.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -5685,7 +5685,7 @@
    },
    "catalogue_note": "Ammonia shares of excreted N per animal (GNH3/MANN, weighted by excreted N); the mineral N shares (NH3MIN/MINFER) in nh3_factors_capri_regions.csv; converted from JSON on 31 October 2026 (capri_mod/data/nested_tables.py), the same values. (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/nh3_factors_capri_2030_regions.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/nh3_factors_capri_2030_regions.csv": {
    "description": "per model region: CAPRI's share of mineral N lost as NH3-N (NH3MIN / MINFER), whether the factors are the region's or its country's, and CAPRI's NH3 total (tools/build/build_nh3_factors.py; with nh3_factors_capri.csv, from nh3_factors_capri.json until 31 October 2026) The 2030 run's (capri_data/2017/environment/nh3_factors_capri_regions.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -5700,7 +5700,7 @@
    },
    "catalogue_note": "Ammonia share of mineral N (NH3MIN/MINFER) per region, the factors' source (regional or national) and CAPRI's NH3 total; converted from JSON on 31 October 2026 (capri_mod/data/nested_tables.py), the same values. (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/npk_crop_coefs_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/npk_crop_coefs_2030.csv": {
    "description": "CAPRI's crop nutrient balance for N, P and K (supply/supply_model.gms NUTNED_, fertDistMine_, fertDistExcr_, (tools/build/build_npk_balance_2030.py)",
    "kind": "coefficients",
    "rows": 23511,
@@ -5711,7 +5711,7 @@
     "builder": "build_npk_balance_2030:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/npk_region_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/npk_region_2030.csv": {
    "description": "CAPRI's crop nutrient balance for N, P and K (supply/supply_model.gms NUTNED_, fertDistMine_, fertDistExcr_, (tools/build/build_npk_balance_2030.py)",
    "kind": "coefficients",
    "rows": 810,
@@ -5722,7 +5722,7 @@
     "builder": "build_npk_balance_2030:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/p_balance_crop_coefs_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/p_balance_crop_coefs_2030.csv": {
    "description": "CAPRI's gross phosphate (P2O5) balance (reports/calc_nbalance.gms, FNUT = PHOF), the coefficients the environmental (tools/build/build_p_balance.py)",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -5740,7 +5740,7 @@
    ],
    "catalogue_note": "CAPRI's P2O5 removal (retention) and crop residue output per ha of the model's crops, per CAPRI region (GRAE and GRAI also on their own), for the gross phosphate balance of the environmental accounts (EnvironmentalModule.compute_phosphorus_balance); tools/build/build_p_balance.py, docs/P_BALANCE.md. At CAPRI's own areas the coefficients give its EXPPRD and CRESID (PHOF) exactly. (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/environment/wintercov_inishare_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/environment/wintercov_inishare_2030.csv": {
    "description": "CAPRI's winter cover option's initial share p_ghgMiti(rs, catc, winterCov, CO2SEQ, IniShare) (envind/cover_crops.gms l. 309-349): the larger of SAPM 2016's cover-crop share per UAA at Y and the EFA 2015 catch-crop area (dat/envind/ccEfa.gdx) over the UAA at Y (capri_mod/supply/equations/cover_crops.py; tools/build/build_carbon_balance.py)",
    "kind": "calibrated",
    "vintage": "2030",
@@ -5755,7 +5755,7 @@
    },
    "catalogue_note": "CAPRI's carbon balance input (reports/calc_cbalance.gms) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/feed/feed_cereal_mix_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/feed/feed_cereal_mix_2030.csv": {
    "description": "CAPRI's feed bulks in the market for the member states (arm/market_model.gms feedBlkPrice_, feedShareEqu_). (tools/build/build_feed_bulks.py)",
    "kind": "coefficients",
    "rows": 6,
@@ -5766,7 +5766,7 @@
     "builder": "build_feed_bulks:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/feed/fodder_value_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/feed/fodder_value_2030.csv": {
    "description": "CAPRI's 2030 unit value of the fed non-tradable fodders (UVAG, the dual of SUPBAL_ per t fed) as the fodder balance's base dual, in 2017 money (KNOWN_ISSUES K161; tools/build/build_fodder_value_2030.py)",
    "kind": "reference",
    "rows": 861,
@@ -5777,7 +5777,7 @@
     "builder": "build_fodder_value_2030"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/feed/milk_for_feeding_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/feed/milk_for_feeding_2030.csv": {
    "description": "CAPRI's milk for feeding at its 2030 calibration point (COMF, SGMF: non-tradable outputs fed as FCOM, FSGM; SUPBAL_ with losses): the producing animals' output per head and the milk's value (UVAG, the balance's dual) in 2017 money (KNOWN_ISSUES K189; tools/build/build_milk_for_feeding_2030.py)",
    "kind": "reference",
    "rows": 707,
@@ -5788,7 +5788,7 @@
     "builder": "build_milk_for_feeding_2030"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/feed/straw_balance_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/feed/straw_balance_2030.csv": {
    "description": "CAPRI's straw balance at 2030 (KNOWN_ISSUES K211; tools/build/build_straw_balance_2030.py): the crops' straw per ha DATA(region, crop, STRA, Y) and the region's p_onFarmShare(STRA) = 0.9 LOSF / GROF (supply/pmp.gms l. 41-49) of sim_ini_21730; the balance's usable straw per ha stra_t_ha x (1 - onfarm_share) (capri_mod/projection/prices.py)",
    "kind": "coefficients",
    "rows": 1382,
@@ -5799,7 +5799,7 @@
     "builder": "build_straw_balance_2030"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/bilateral_flows_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/bilateral_flows_2030.csv": {
    "description": "CAPRI's bilateral trade data for the model's trade regions (Sprint 8m: CAPRI's full market). (tools/build/build_bilateral_market.py)",
    "kind": "reference",
    "vintage": "2030 reference",
@@ -5818,7 +5818,7 @@
    },
    "catalogue_note": "as bilateral_flows_2017.csv for the 2030 market year Sprint 9f: + FRMI, CREM, COCM, WMIO, CASE (CAPRI's dairy products, traded). (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/bilateral_regions_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/bilateral_regions_2030.csv": {
    "description": "CAPRI's bilateral trade data for the model's trade regions (Sprint 8m: CAPRI's full market). (tools/build/build_bilateral_market.py)",
    "kind": "reference",
    "vintage": "2030 reference",
@@ -5837,7 +5837,7 @@
    },
    "catalogue_note": "market price and production per model trade region, 2030 Sprint 9f: + FRMI, CREM, COCM, WMIO, CASE (CAPRI's dairy products, traded). (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/bilateral_trq_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/bilateral_trq_2030.csv": {
    "description": "CAPRI's bilateral tariff-rate quotas of every importer (p_trqBilat TrqNT with TaMFN, TaPref, TsMFN, TsPref) per pair of policy blocks (RMTP) and model commodity, with the blocks' market regions and the regime of the pair (bilateral sigmoid; with the importer's global quota: the smaller rate; entry price system), 2030 (tools/build/build_bilateral_market.py build_trq; docs/dev/MARKET_TRQ_PORT.md).",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -5855,7 +5855,7 @@
    },
    "catalogue_note": "CAPRI's bilateral tariff-rate quotas of every importer per pair of policy blocks, with their regime (docs/dev/MARKET_TRQ_PORT.md) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/bilateral_trq_global_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/bilateral_trq_global_2030.csv": {
    "description": "CAPRI's global (erga omnes) tariff-rate quotas (p_trqGlobl, the importer's rows with exporter World) per policy block and model commodity, with the market regions of the exporter blocks under free trade (p_doubleZero, from sim_ini_21730: the 2030 agreements), 2030 (tools/build/build_bilateral_market.py build_trq_global; docs/dev/MARKET_TRQ_PORT.md).",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -5873,7 +5873,7 @@
    },
    "catalogue_note": "CAPRI's global tariff-rate quotas per importer block, with the free-trade exporters (docs/dev/MARKET_TRQ_PORT.md) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/biofuel_feedstock_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/biofuel_feedstock_2030.csv": {
    "description": "Market year 2030: CAPRI's biofuel markets: feedstock demand, biofuel supply and biofuel demand, per CAPRI market region. (tools/build/build_biofuel_market.py)",
    "kind": "reference",
    "vintage": "2030 market year",
@@ -5891,7 +5891,7 @@
    },
    "catalogue_note": "First-generation biofuel feedstocks per CAPRI market region and biofuel (all regions; column region = model trade region): 2030-reference quantity, biofuel and by-product yields, feedstock and by-product prices, numeraire, CES elasticity (tools/build/build_biofuel_market.py). Reproduces CAPRI's BiofFeedCost exactly in every region. (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/biofuel_market_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/biofuel_market_2030.csv": {
    "description": "Market year 2030: CAPRI's biofuel markets: feedstock demand, biofuel supply and biofuel demand, per CAPRI market region. (tools/build/build_biofuel_market.py)",
    "kind": "reference",
    "vintage": "2030 market year",
@@ -5909,7 +5909,7 @@
    },
    "catalogue_note": "CAPRI's biofuel supply (SupplyBiof_), demand (biofDemShare_, biofDem_) and non-fuel processing (ProcNQ_: proc_kt, proc_hess from p_hessNQProc, INPE price) functions per CAPRI market region, calibrated as biofuel/def_biofuel_params.gms to the 2030 reference; tools/build/build_biofuel_market.py, docs/BIOFUEL_MARKET.md. (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/biofuel_use_share_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/biofuel_use_share_2030.csv": {
    "description": "Market year 2030: CAPRI's biofuel markets: feedstock demand, biofuel supply and biofuel demand, per CAPRI market region. (tools/build/build_biofuel_market.py)",
    "kind": "coefficients",
    "vintage": "2030 market year",
@@ -5927,7 +5927,7 @@
    },
    "catalogue_note": "Share of the EU use of each model market commodity that goes to biofuels (tools/build/build_biofuel_market.py). (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/border_levy_pairs_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/border_levy_pairs_2030.csv": {
    "description": "The pairs of policy blocks whose own specific tariff (CAPRI's v_tarSpec, fixed outside the quotas) cuts the flexible levy at another value than the measure's bound rate DATA TARS: the EU's preferences of 0 (sugar from AFR_LDC, ASOCE_LDC, BGD, ETH, NGA), from data_market_1730defaulta (tools/build/build_bilateral_market.py build_border_levy_pairs; KNOWN_ISSUES K282).",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -5945,7 +5945,7 @@
    },
    "catalogue_note": "The flexible levy pairs' own specific tariffs (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/border_measures_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/border_measures_2030.csv": {
    "description": "CAPRI's entry prices (DATA TriggerP) and flexible levies (DATA MinBordP) per importer policy block and model commodity, with the bound specific rate DATA TARS and the free-trade exporters (p_doubleZero), from sim_ini_21730 CUR (tools/build/build_bilateral_market.py build_border_measures; docs/dev/MARKET_TRQ_PORT.md, stage 6).",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -5963,7 +5963,7 @@
    },
    "catalogue_note": "CAPRI's entry prices and flexible levies (docs/dev/MARKET_TRQ_PORT.md, stage 6) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/border_pairs_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/border_pairs_2030.csv": {
    "description": "CAPRI's entry price pairs: p_entryPriceFac and the preferential trigger price PrefTrigPrice per pair of policy blocks and model commodity (sim_ini_21730 CUR; the market listing) (tools/build/build_bilateral_market.py build_border_measures).",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -5981,7 +5981,7 @@
    },
    "catalogue_note": "CAPRI's entry price pairs (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/crushing_parameters_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/crushing_parameters_2030.csv": {
    "description": "CAPRI's oilseed crushing per model trade region at the 2030 market year: crush = PROC of the seed, oil and cake yields = CAPRI's PRCY, from CAPRI's market data of 2030 (tools/build/build_crushing_parameters.py)",
    "kind": "coefficients",
    "rows": 107,
@@ -5995,7 +5995,7 @@
     "builder": "build_crushing_parameters:year_2030"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/dairy_eu_balance_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/dairy_eu_balance_2030.csv": {
    "description": "CAPRI's dairy processing, per member state: fat and protein balance and the dairies' normalised (tools/build/build_dairy_processing.py) The 2030 run's (capri_data/2017/market/dairy_eu_balance.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "base",
    "vintage": "2030 reference",
@@ -6010,7 +6010,7 @@
    },
    "catalogue_note": "EU27 balance of the nine dairy products (production, food, feed, industry, losses, processing, extra-EU net imports) and HCOM-weighted own-price demand elasticity. Sums of the EU27 member states (Norway left out since 21 October 2026, K56). (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/dairy_eu_demand_elas_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/dairy_eu_demand_elas_2030.csv": {
    "description": "CAPRI's dairy processing, per member state: fat and protein balance and the dairies' normalised (tools/build/build_dairy_processing.py) The 2030 run's (capri_data/2017/market/dairy_eu_demand_elas.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -6025,7 +6025,7 @@
    },
    "catalogue_note": "EU food demand elasticities among the nine dairy products, own and cross. (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/dairy_hessian_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/dairy_hessian_2030.csv": {
    "description": "CAPRI's dairy processing, per member state: fat and protein balance and the dairies' normalised (tools/build/build_dairy_processing.py) The 2030 run's (capri_data/2017/market/dairy_hessian.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "calibrated",
    "vintage": "2030 reference",
@@ -6040,7 +6040,7 @@
    },
    "catalogue_note": "Hessian of CAPRI's dairy normalised quadratic production function per member state; reproduces CAPRI's p_ElasDair own-price elasticities (max difference 7e-5). EU member states only since 21 October 2026 (Norway, NO000000, is in dairy_world_processing.csv as trade region NOR: KNOWN_ISSUES K56). (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/dairy_processing_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/dairy_processing_2030.csv": {
    "description": "CAPRI's dairy processing, per member state: fat and protein balance and the dairies' normalised (tools/build/build_dairy_processing.py) The 2030 run's (capri_data/2017/market/dairy_processing.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -6055,7 +6055,7 @@
    },
    "catalogue_note": "CAPRI's dairy block per member state: quantities, processing, fat and protein contents, prices, raw milk, fat and protein prices (tools/build/build_dairy_processing.py). EU member states only since 21 October 2026 (Norway, NO000000, is in dairy_world_processing.csv as trade region NOR: KNOWN_ISSUES K56). (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/dairy_world_demand_elas_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/dairy_world_demand_elas_2030.csv": {
    "description": "CAPRI's dairy block for the non-EU market regions. (tools/build/build_dairy_world_blocks.py) The 2030 run's (capri_data/2017/market/dairy_world_demand_elas.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -6070,7 +6070,7 @@
    },
    "catalogue_note": "Food demand elasticities among the nine dairy products, non-EU market regions. (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/dairy_world_hessian_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/dairy_world_hessian_2030.csv": {
    "description": "CAPRI's dairy block for the non-EU market regions. (tools/build/build_dairy_world_blocks.py) The 2030 run's (capri_data/2017/market/dairy_world_hessian.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "calibrated",
    "vintage": "2030 reference",
@@ -6085,7 +6085,7 @@
    },
    "catalogue_note": "Dairy NQ Hessians of the non-EU market regions. (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/dairy_world_processing_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/dairy_world_processing_2030.csv": {
    "description": "CAPRI's dairy block for the non-EU market regions. (tools/build/build_dairy_world_blocks.py) The 2030 run's (capri_data/2017/market/dairy_world_processing.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -6100,7 +6100,7 @@
    },
    "catalogue_note": "CAPRI's dairy block data for the 54 non-EU market regions (53 before Norway was its own, K56) with a dairy Hessian, mapped to the model's trade regions; row MILKSUP = raw milk supply slope (dairy Stage 4, tools/build/build_dairy_world_blocks.py). Norway (NO000000) included as trade region NOR since 21 October 2026 (K56): its raw milk from its supply models in the market. (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/eu_market_supply_base_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/eu_market_supply_base_2030.csv": {
    "description": "the EU member states' production at CAPRI's calibration point, the quantity of their ProdNQ_ (Data_CAL PROD at CAL, data_market_1730defaulta.csv; tools/build/build_eu_market_supply_nq.py) The 2030 run's (capri_data/2017/market/eu_market_supply_base.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "base",
    "rows": 1202,
@@ -6111,7 +6111,7 @@
     "builder": "build_eu_market_supply_nq:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/eu_market_supply_nq_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/eu_market_supply_nq_2030.csv": {
    "description": "CAPRI's market supply functions of the EU member states, every product (ProdNQ_): p_hessNQSupp at CAL completed as arm/market1.gms (elas_2_1730defaulta.csv), Data_CAL PPRI, INPE 2030 (tools/build/build_eu_market_supply_nq.py) The 2030 run's (capri_data/2017/market/eu_market_supply_nq.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "calibrated",
    "vintage": "2030 calibration point",
@@ -6126,7 +6126,7 @@
    },
    "catalogue_note": "CAPRI's market supply functions (ProdNQ_) of the EU products no supply model produces (tools/build/build_eu_market_supply_nq.py); they reproduce CAPRI's p_elasSupp at the calibration point; the Hessian completed as CAPRI's market model completes it on loading (tools/lib/_capri_nq.py: symmetric; 29 October 2026, K98) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/eu_ms_balance_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/eu_ms_balance_2030.csv": {
    "description": "CAPRI's 2030 market balance per EU member state (Data_CAL of data_market_1730defaulta), for the market with the EU (tools/build/build_eu_ms_balance.py)",
    "kind": "reference",
    "vintage": "2030 calibration point",
@@ -6141,7 +6141,7 @@
    },
    "catalogue_note": "splits EU-level market data without member-state detail between the EU trade blocks (tools/build/build_eu_ms_balance.py); EU totals stay those of their own sources (2030 Green Deal reference) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/feed_bulks_eu_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/feed_bulks_eu_2030.csv": {
    "description": "CAPRI's feed bulks per member state: 2030 feed use (FEED) of each product of the bulk (FEED_TO_O), the EU27yr19 Arm1 prices of markmarket_greendeal_1730et_base_1717, p_rhoFeed of arm/market1.gms l. 78-95 (tools/build/build_feed_bulks.py; docs/FEED_MARKETS.md) The 2030 run's (capri_data/2017/market/feed_bulks_eu.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "base",
    "vintage": "2030 reference",
@@ -6156,7 +6156,7 @@
    },
    "catalogue_note": "CAPRI's feed bulks of the member states (FCER cereals, FPRO protein-rich feed): per member state and bulk the market products' 2030 feed use, EU Arm1 prices and the CES elasticity (feedBlkPrice_, feedShareEqu_; tools/build/build_feed_bulks.py). Products sum to CAPRI's bulk totals. (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/feed_bulks_eu_share_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/feed_bulks_eu_share_2030.csv": {
    "description": "the feed share of the EU's use per model commodity in the bulks, CAPRI's 2030 reference, processing included in the use (tools/build/build_feed_bulks.py) The 2030 run's (capri_data/2017/market/feed_bulks_eu_share.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -6171,7 +6171,7 @@
    },
    "catalogue_note": "Feed share of EU use per model commodity in the bulks (CAPRI 2030 reference FEED / (HCOM+FEDM+INDM+BIOF+LOSM)); tools/build/build_feed_bulks.py. (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/feed_bulks_grof_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/feed_bulks_grof_2030.csv": {
    "description": "CAPRI's 2030 total feed use of each purchased feed bulk per member state, DATA(MS, \"GROF\", bulk, \"TRD\") of sim_ini_21730 (every row of the bulk, the market's products and the others), the denominator of the covered share in CAPRI's supply-side bulk price (arm/set_prices.gms l. 412; tools/build/build_feed_bulk_grof.py) The 2030 run's (capri_data/2017/market/feed_bulks_grof.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "base",
    "vintage": "2030",
@@ -6186,7 +6186,7 @@
    },
    "catalogue_note": "tools/build/build_feed_bulk_grof.py. CAPRI's 2030 total feed of each bulk per member state (sim_ini_21730 GROF at TRD), the denominator of the covered share in its supply-side bulk price (arm/set_prices.gms). (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/feed_bulks_noneu_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/feed_bulks_noneu_2030.csv": {
    "description": "Norway's feed bulks (KNOWN_ISSUES K56): CAPRI's 2030 FEED and ARM1P of NO000000 and its use HCOM + FEDM + INDM + BIOF + LOSM + PRCM per product (tools/build/build_feed_bulks.py) The 2030 run's (capri_data/2017/market/feed_bulks_noneu.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "base",
    "vintage": "2030",
@@ -6201,7 +6201,7 @@
    },
    "catalogue_note": "tools/build/build_feed_bulks.py. Norway's feed bulks (its supply models' bulk price indices at Norway's prices, and its feed demand following its herds in its own market region NOR, KNOWN_ISSUES K56); use_kt = Norway's use of the product (HCOM + FEDM + INDM + BIOF + LOSM + PRCM) for the feed share of its use (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/feed_byproducts_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/feed_byproducts_2030.csv": {
    "description": "CAPRI's residual feed products FENI and FPRI as markets (arm/market_model.gms MaprFeed_; Sprint 9h). (tools/build/build_feed_byproducts.py) The 2030 run's (capri_data/2017/market/feed_byproducts.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -6216,7 +6216,7 @@
    },
    "catalogue_note": "CAPRI's residual feeds FENI and FPRI (MaprFeed_): EU 2030 output and the parent commodities' weights (cereals' food and processing use for FPRI, sugar's food and biofuel use for FENI); tools/build/build_feed_byproducts.py (Sprint 9h). (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/feed_demand_nonEU_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/feed_demand_nonEU_2030.csv": {
    "description": "non-EU feed demand per model trade region and product at CAPRI's 2030 calibration point: feed share = sum FEED / sum (HCON + FEED + PROC + BIOF) over the trade region's CAPRI regions (data_market_1730defaulta CAL); tools/build/build_feed_demand_nonEU.py; feed_demand_nonEU.json until 31 October 2026 (capri_mod/data/nested_tables.py) The 2030 run's (capri_data/2017/market/feed_demand_nonEU.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030 calibration point",
@@ -6231,7 +6231,7 @@
    },
    "catalogue_note": "Non-EU feed demand per trade region (ROW and the grouped regions included) for every product with a CAPRI feed function that the model trades: feed share of CAPRI's use (HCON+FEED+PROC+BIOF); elasticities in feed_demand_nonEU_elasticities.csv, CAPRI regions in feed_demand_nonEU_capri_regions.csv (tools/build/build_feed_demand_nonEU.py); converted from JSON on 31 October 2026 (capri_mod/data/nested_tables.py), the same values. (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/feed_demand_nonEU_2030_capri_regions.csv": {
+  "capri_data/baselines/capri_ref/1730/market/feed_demand_nonEU_2030_capri_regions.csv": {
    "description": "the CAPRI regions whose feed functions make a trade region's feed demand of a product (tools/build/build_feed_demand_nonEU.py) The 2030 run's (capri_data/2017/market/feed_demand_nonEU_capri_regions.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "structure",
    "vintage": "2030 calibration point",
@@ -6245,7 +6245,7 @@
    },
    "catalogue_note": "The CAPRI regions of each trade region's feed function; converted from JSON on 31 October 2026 (capri_mod/data/nested_tables.py), the same values. (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/feed_demand_nonEU_2030_elasticities.csv": {
+  "capri_data/baselines/capri_ref/1730/market/feed_demand_nonEU_2030_elasticities.csv": {
    "description": "CAPRI's feed demand elasticities p_ElasFeed(RMS, feed, price-of, 'CAL') (elas_2_1730defaulta), feed-weighted over the CAPRI regions of a trade region (tools/build/build_feed_demand_nonEU.py) The 2030 run's (capri_data/2017/market/feed_demand_nonEU_elasticities.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030 calibration point",
@@ -6260,7 +6260,7 @@
    },
    "catalogue_note": "Feed-weighted p_ElasFeed per trade region, product and price; converted from JSON on 31 October 2026 (capri_mod/data/nested_tables.py), the same values. (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_b_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/gl_demand_b_2030.csv": {
    "description": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model: the b terms p_pbGL (upper triangle) of CAPRI's 2030 calibration (elas_2_1730defaulta and data_market_1730defaulta at CAL; in capri_data/2017/market without the year until 4 December 2026) (tools/build/build_gl_demand.py --year 2030; KNOWN_ISSUES K253)",
    "kind": "calibrated",
    "vintage": "2030 calibration point",
@@ -6275,7 +6275,7 @@
    },
    "catalogue_note": "GL food demand b parameters (upper triangle) per behavioural region (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_b_2030_recipe.csv": {
+  "capri_data/baselines/capri_ref/1730/market/gl_demand_b_2030_recipe.csv": {
    "description": "capri-mod's own calibration of CAPRI's food demand system (Generalised Leontief) per behavioural region at the 2030 calibration point (block M1, tools/build/build_trim_demand.py; market.gl_terms = 'recipe'): the b terms p_pbGL (upper triangle, CAPRI's order of XX1)",
    "kind": "calibrated",
    "vintage": "2030 calibration point",
@@ -6290,7 +6290,7 @@
    },
    "catalogue_note": "capri-mod's own GL food demand b parameters (upper triangle) per behavioural region, used with market.gl_terms = 'recipe' (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_goods_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/gl_demand_goods_2030.csv": {
    "description": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model: the commitments p_pdGL and the calibration point (CPRI, HCON, the uses, ARM1P) of CAPRI's 2030 calibration (elas_2_1730defaulta and data_market_1730defaulta at CAL; in capri_data/2017/market without the year until 4 December 2026) (tools/build/build_gl_demand.py --year 2030; KNOWN_ISSUES K253)",
    "kind": "coefficients",
    "vintage": "2030 calibration point",
@@ -6305,7 +6305,7 @@
    },
    "catalogue_note": "GL food demand commitments and calibration point per behavioural region (tools/build/build_gl_demand.py) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_goods_2030_recipe.csv": {
+  "capri_data/baselines/capri_ref/1730/market/gl_demand_goods_2030_recipe.csv": {
    "description": "capri-mod's own calibration of CAPRI's food demand system (Generalised Leontief) per behavioural region at the 2030 calibration point (block M1; market.gl_terms = 'recipe'): the commitments p_pdGL of capri-mod's calibration, with CAPRI's calibration point (CPRI, HCON, the uses, ARM1P of data_market_1730defaulta at CAL)",
    "kind": "coefficients",
    "vintage": "2030 calibration point",
@@ -6320,7 +6320,7 @@
    },
    "catalogue_note": "capri-mod's own GL commitments with CAPRI's calibration point per behavioural region, used with market.gl_terms = 'recipe' (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_regions_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/gl_demand_regions_2030.csv": {
    "description": "CAPRI's food demand system (Generalised Leontief) per behavioural region, for the market model: income per head, inhabitants and the reproduction of CAPRI's human consumption with the file's commitments at the point of CAPRI's 2030 calibration (elas_2_1730defaulta and data_market_1730defaulta at CAL; in capri_data/2017/market without the year until 4 December 2026) (tools/build/build_gl_demand.py --year 2030; KNOWN_ISSUES K253)",
    "kind": "coefficients",
    "vintage": "2030 calibration point",
@@ -6335,7 +6335,7 @@
    },
    "catalogue_note": "income per head, inhabitants and the reproduction check of each behavioural region (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_regions_2030_recipe.csv": {
+  "capri_data/baselines/capri_ref/1730/market/gl_demand_regions_2030_recipe.csv": {
    "description": "capri-mod's own calibration of CAPRI's food demand system (Generalised Leontief) per behavioural region at the 2030 calibration point (block M1; market.gl_terms = 'recipe'): income per head, inhabitants and the reproduction of CAPRI's human consumption with capri-mod's terms",
    "kind": "coefficients",
    "vintage": "2030 calibration point",
@@ -6350,7 +6350,7 @@
    },
    "catalogue_note": "income per head, inhabitants and the reproduction check with capri-mod's own GL terms, used with market.gl_terms = 'recipe' (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/luc_market_classes_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/luc_market_classes_2030.csv": {
    "description": "CAPRI's initial land per UNFCCC land class of the market's land-use-change estimation (p_lucPriorMrk initialLandUse, the 2025 baseline file's land) and the region's inland waters (DATA INLW LEVL CUR), from sim_ini_21730 (tools/build/build_luc_market.py) The 2030 run's (capri_data/2017/market/luc_market_classes.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "reference",
    "vintage": "2030 calibration point",
@@ -6365,7 +6365,7 @@
    },
    "catalogue_note": "CAPRI's initial land per UNFCCC class (the 2025 land) of the market's land-use-change estimation (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/luc_market_priors_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/luc_market_priors_2030.csv": {
    "description": "CAPRI's land-use-change estimation of the market outside the EU (luc_market): per non-EU market region with the land block and transition (lucpos, from one UNFCCC land class to another), the annual factor (2030 minus the initial land-use year 2025 off the diagonal, 1 on it; arm/prep_market.gms l. 178), the gamma prior (p_lucPriorMrk alpha, beta, lower, upper) and CAPRI's transition at its 2030 calibration point (DATA LEVL CAL), from sim_ini_21730 (tools/build/build_luc_market.py) The 2030 run's (capri_data/2017/market/luc_market_priors.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "calibrated",
    "vintage": "2030 calibration point",
@@ -6380,7 +6380,7 @@
    },
    "catalogue_note": "CAPRI's land-use-change estimation of the market outside the EU: priors and calibration-point transitions (luc_market) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/luc_market_shares_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/luc_market_shares_2030.csv": {
    "description": "CAPRI's shares linking the market's land types to the UNFCCC land classes (p_shFstInSecMrk, LinkLuWithShares_, arm/define_land_params.gms l. 763-805; GRAS and TGRS as shares of FODFAL), from sim_ini_21730 (tools/build/build_luc_market.py) The 2030 run's (capri_data/2017/market/luc_market_shares.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030 calibration point",
@@ -6395,7 +6395,7 @@
    },
    "catalogue_note": "CAPRI's shares linking the market's land types to the UNFCCC land classes (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/market_prod_grof_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/market_prod_grof_2030.csv": {
    "description": "CAPRI's marketed over gross production at the 2030 calibration point per country with supply models and market product (grofNEprod; arm/simu_calibration_to_supply.gms l. 219-247; tools/build/build_market_prod_grof_2030.py)",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -6410,7 +6410,7 @@
    },
    "catalogue_note": "CAPRI's marketed over gross production per country with supply models and market product, grofNEprod (tools/build/build_market_prod_grof_2030.py) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/noneu_feed_base_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/noneu_feed_base_2030.csv": {
    "description": "the same regions' feed per CAPRI product at CAL (Data_CAL FEED of data_market_1730defaulta) with its calories (tools/build/build_noneu_feed_nq.py) The 2030 run's (capri_data/2017/market/noneu_feed_base.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "base",
    "rows": 922,
@@ -6421,7 +6421,7 @@
     "builder": "build_noneu_feed_nq:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/noneu_feed_conv_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/noneu_feed_conv_2030.csv": {
    "description": "CAPRI's feed conversion factors pv_feedConv per region and animal product (XX_ANIM_FEED), fitted as arm/feed_conv.gms m_fitFeedConv at the 2030 calibration data (tools/build/build_feed_energy.py) The 2030 run's (capri_data/2017/market/noneu_feed_conv.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "rows": 265,
@@ -6432,7 +6432,7 @@
     "builder": "build_feed_energy:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/noneu_feed_energy_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/noneu_feed_energy_2030.csv": {
    "description": "the feed energy balance of CAPRI's non-EU behavioural regions without supply models at the 2030 calibration: FEDE quantity and price (arm/market1.gms l. 402-408), average feed cost and the feed-cost share of the fit (arm/feed_conv.gms; tools/build/build_feed_energy.py) The 2030 run's (capri_data/2017/market/noneu_feed_energy.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "rows": 45,
@@ -6443,7 +6443,7 @@
     "builder": "build_feed_energy:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/noneu_feed_nq_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/noneu_feed_nq_2030.csv": {
    "description": "CAPRI's feed functions FeedNQ_ (p_hessNQFeed at CAL completed as arm/market1.gms l. 553-575) of the non-EU regions of FeedBal_, in the ratio form h x p0_y / INPE (tools/build/build_noneu_feed_nq.py, audit M3) The 2030 run's (capri_data/2017/market/noneu_feed_nq.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "calibrated",
    "rows": 20886,
@@ -6454,7 +6454,7 @@
     "builder": "build_noneu_feed_nq:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/noneu_feed_totals_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/noneu_feed_totals_2030.csv": {
    "description": "CAPRI's feed at CAL of every non-EU behavioural region of a trade region per model commodity, the regions with supply models included (tools/build/build_noneu_feed_nq.py) The 2030 run's (capri_data/2017/market/noneu_feed_totals.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "base",
    "rows": 952,
@@ -6465,7 +6465,7 @@
     "builder": "build_noneu_feed_nq:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/noneu_land_elas_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/noneu_land_elas_2030.csv": {
    "description": "CAPRI's land-use elasticities p_elasLU at the calibration point (the land of lu to the rent of lu1) and the input price index DATA PPri Inpe CAL per non-EU market region, from sim_ini_21730 on the raw set: the land owners' welfare (reports/welfare.gms l. 345-400; tools/build/build_noneu_land_welfare.py; register DEP-43) The 2030 run's (capri_data/2017/market/noneu_land_elas.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "calibrated",
    "vintage": "2030 calibration point",
@@ -6480,7 +6480,7 @@
    },
    "catalogue_note": "CAPRI's land-use elasticities p_elasLU and the input price index per non-EU market region, for the land owners' welfare (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/noneu_land_market_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/noneu_land_market_2030.csv": {
    "description": "CAPRI's market land block per non-EU market region without supply models (LandSupplyMNL_, LndSupplyEqualsDemand_, rentFromProdpriceLand_, arm/market_model.gms l. 1696-1790): land, rent, MNL constant p_aLU CUR and ARTO - INLW per land type, from sim_ini_21730 (tools/build/build_noneu_market_supply_nq.py build_land_market; MARKET_TRQ_PORT.md stage 7) The 2030 run's (capri_data/2017/market/noneu_land_market.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "calibrated",
    "vintage": "2030 calibration point",
@@ -6495,7 +6495,7 @@
    },
    "catalogue_note": "CAPRI's market land block per non-EU market region: land, rents, MNL constants and available land per land type (MARKET_TRQ_PORT.md stage 7) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/noneu_land_mnl_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/noneu_land_mnl_2030.csv": {
    "description": "CAPRI's MNL land supply coefficients p_bLu CUR per non-EU market region (the exponent of land type lu in the rent of lu1), from sim_ini_21730 (tools/build/build_noneu_market_supply_nq.py build_land_market) The 2030 run's (capri_data/2017/market/noneu_land_mnl.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "calibrated",
    "vintage": "2030 calibration point",
@@ -6510,7 +6510,7 @@
    },
    "catalogue_note": "CAPRI's MNL land supply coefficients p_bLu per non-EU market region (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/noneu_market_prod_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/noneu_market_prod_2030.csv": {
    "description": "The production of each product with a row in noneu_market_supply_nq_2030 at CAPRI's 2030 calibration point (Data_CAL PROD at CAL), for CAPRI's fixings of the small production cells (arm/set_start_val.gms l. 140-141; capri_mod/market/equations/set_start_val.py V_prodQuant_fixed); the land types left out (tools/build/build_noneu_market_supply_nq.py) The 2030 run's (capri_data/2017/market/noneu_market_prod.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "reference",
    "vintage": "2030 calibration point",
@@ -6525,7 +6525,7 @@
    },
    "catalogue_note": "CAPRI's production at CAL of the non-EU supply functions' products, for its fixings of the small production cells (arm/set_start_val.gms l. 140-141; tools/build/build_noneu_market_supply_nq.py) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/noneu_market_supply_nq_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/noneu_market_supply_nq_2030.csv": {
    "description": "CAPRI's market supply functions of the non-EU market regions (ProdNQ_): p_hessNQSupp at CAL completed as arm/market1.gms, the land demand rows (x TCRP, FODFAL, FRUN) with their sign turned as arm/market1.gms l. 593, Data_CAL PPRI, INPE 2030 (tools/build/build_noneu_market_supply_nq.py; K54-3; the land market, MARKET_TRQ_PORT.md stage 7) The 2030 run's (capri_data/2017/market/noneu_market_supply_nq.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "calibrated",
    "vintage": "2030 calibration point",
@@ -6540,7 +6540,7 @@
    },
    "catalogue_note": "CAPRI's market supply functions (ProdNQ_) of the non-EU market regions with their cross-price terms (tools/build/build_noneu_market_supply_nq.py; K54-3, market step D); the land demand rows and rent columns TCRP, FODFAL, FRUN are the land market's (noneu_land_market.csv) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/processing_nq_base_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/processing_nq_base_2030.csv": {
    "description": "CAPRI's processing demand functions (arm/market_model.gms ProcNQ_) per behavioural region, for the market. (tools/build/build_processing_nq.py) The 2030 run's (capri_data/2017/market/processing_nq_base.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "base",
    "vintage": "2030 calibration point",
@@ -6555,7 +6555,7 @@
    },
    "catalogue_note": "processing and total use per behavioural region and product, for the processing share of use (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/processing_nq_hessian_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/processing_nq_hessian_2030.csv": {
    "description": "CAPRI's processing demand functions (arm/market_model.gms ProcNQ_) per behavioural region, for the market. (tools/build/build_processing_nq.py) The 2030 run's (capri_data/2017/market/processing_nq_hessian.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "calibrated",
    "vintage": "2030 calibration point",
@@ -6570,7 +6570,7 @@
    },
    "catalogue_note": "CAPRI's processing Hessian per behavioural region (ProcNQ_; tools/build/build_processing_nq.py) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/processing_seeds_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/processing_seeds_2030.csv": {
    "description": "CAPRI's oilseed crushing per behavioural region, for the market's processing block (arm/market_model.gms ProcMargO_, (tools/build/build_processing_seeds.py) The 2030 run's (capri_data/2017/market/processing_seeds.csv until 4 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "rows": 195,
@@ -6581,7 +6581,7 @@
     "builder": "build_processing_seeds:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/processing_yields_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/processing_yields_2030.csv": {
    "description": "processing yields: olive oil per t of olives per member state, milled rice per t of paddy for the EU (tools/build/build_processing_yields.py) The 2030 run's (capri_data/2017/market/processing_yields.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -6596,7 +6596,7 @@
    },
    "catalogue_note": "olive oil per tonne of olives (member state) and milled rice per tonne of paddy (EU) (tools/build/build_processing_yields.py) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/raw_milk_prices_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/raw_milk_prices_2030.csv": {
    "description": "CAPRI's raw milk market price (DATA PMRK MILK) per market region, 2030: with the bilateral regions' PMRK the market's reference price levels (tools/build/build_bilateral_market.py build_raw_milk_prices).",
    "kind": "reference",
    "vintage": "2030 reference",
@@ -6614,7 +6614,7 @@
    },
    "catalogue_note": "CAPRI's raw milk market price per market region (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/rmssup_prod_trd_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/rmssup_prod_trd_2030.csv": {
    "description": "CAPRI's production at the trend of its supply regions, DATA(RMSSUP, \"Prod\", XX, \"TRD\"), of its 2030 Green Deal step's market data (p_dataCopy of chk_market_data_greendeal_greendeal_scenarios, the raw set): the input of its per-loop rules for small supply cells (arm/simu_calibration_to_supply.gms l. 356-357, 374-379, 403-410; KNOWN_ISSUES K230); x the model's market product, empty where the model's market has none (tools/build/build_rmssup_prod_trd_2030.py)",
    "kind": "reference",
    "rows": 1999,
@@ -6625,7 +6625,7 @@
     "builder": "build_rmssup_prod_trd_2030:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/sugar_processing_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/sugar_processing_2030.csv": {
    "description": "CAPRI's sugar processing per member state: white sugar from sugar beet (arm/data_cal.gms, set_prices.gms). (tools/build/build_sugar_processing.py) The 2030 run's (capri_data/2017/market/sugar_processing.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -6640,7 +6640,7 @@
    },
    "catalogue_note": "White sugar per tonne of beet harvested (tools/build/build_sugar_processing.py); beet price follows the sugar price (arm/set_prices.gms). (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/supply_elas_eu_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/supply_elas_eu_2030.csv": {
    "description": "the EU rows' own-price supply elasticity for a 2030 run: median of CAPRI's p_elasSupp (CAL) of elas_2_1730defaulta (raw set; KNOWN_ISSUES K255) over the model's EU member states per market commodity (tools/build/build_capri_supply_elas_market.py --year 2030)",
    "kind": "coefficients",
    "vintage": "2030 calibration point",
@@ -6655,7 +6655,7 @@
    },
    "catalogue_note": "the EU rows' own-price supply elasticity in a 2030 run: median over the model's 27 member states per market commodity of elas_2_1730defaulta's p_elasSupp (K255) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/supply_elas_region_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/supply_elas_region_2030.csv": {
    "description": "CAPRI's own-price market supply elasticities p_elasSupp of the non-EU market regions per model trade region for a 2030 run (elas_2_1730defaulta, KNOWN_ISSUES K255), weighted with CAPRI's 2030 reference's production over its CAPRI regions (tools/build/build_supply_elas_nonEU.py --year 2030); the non-EU supply is CAPRI's ProdNQ_: this file serves the anticipation of Norway's supply-model products",
    "kind": "coefficients",
    "vintage": "2030 calibration point",
@@ -6670,7 +6670,7 @@
    },
    "catalogue_note": "tools/build/build_supply_elas_nonEU.py --year 2030 (K255) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/use_components_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/use_components_2030.csv": {
    "description": "CAPRI's Armington use split into its four components per behavioural region (arm/market_model.gms ArmBal1_): (tools/build/build_use_components.py) The 2030 run's (capri_data/2017/market/use_components.csv until 4 December 2026, KNOWN_ISSUES K253).",
    "kind": "base",
    "rows": 4318,
@@ -6681,7 +6681,7 @@
     "builder": "build_use_components:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/market/welfare_base_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/market/welfare_base_2030.csv": {
    "description": "CAPRI's welfare report levels at the calibration point (reports/welfare.gms): the base terms CAPRI adds to each (tools/build/build_welfare_base.py)",
    "kind": "reference",
    "vintage": "2030 calibration point",
@@ -6696,7 +6696,7 @@
    },
    "catalogue_note": "CAPRI's welfare report base values per behavioural region (reports/welfare.gms conventions; tools/build/build_welfare_base.py): the welfare levels are these plus the change from the calibration point (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/policy/cap14_entitlement_dual_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/policy/cap14_entitlement_dual_2030.csv": {
    "description": "The entitlement row's multiplier at CAPRI's 2030 calibration point per model region: CAPRI's reference D_sumEntl over the 2030 deflator, 0 where it reports none (KNOWN_ISSUES K259; tools/build/build_entitlement_dual.py)",
    "kind": "coefficients",
    "vintage": "2030",
@@ -6715,7 +6715,7 @@
    },
    "catalogue_note": "tools/build/build_entitlement_dual.py; CAPRI's 2030 reference D_sumEntl over the 2030 deflator, 0 where it reports none (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/policy/cap_ceilings_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/policy/cap_ceilings_2030.csv": {
    "description": "CAPRI's 2030 CAP budgets and the per-activity premium split by scheme (Pillar I, LFA, Natura 2000, agri-environment). (tools/build/build_cap_ceilings_2030.py)",
    "kind": "coefficients",
    "vintage": "2030",
@@ -6730,7 +6730,7 @@
    },
    "catalogue_note": "tools/build/build_cap_ceilings_2030.py; national envelopes of the payments report (CAPRI member states; Norway has none) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/policy/premium_output_shares_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/policy/premium_output_shares_2030.csv": {
    "description": "The share of a model activity's premium per unit paid under each scheme aggregate for each main output of its CAPRI members (CAPRI's PACT_TO_Y, sets.gms l. 5377-5445), CAPRI's 2030 reference, level-weighted over the members; over the outputs the shares are premium_scheme_shares_2030.csv's; for the premium outlays per product (reports/feoga.gms l. 85-109; income I4). (tools/build/build_cap_ceilings_2030.py)",
    "kind": "coefficients",
    "vintage": "2030",
@@ -6745,7 +6745,7 @@
    },
    "catalogue_note": "tools/build/build_cap_ceilings_2030.py; the premium outlays per product and their budgets (capri_mod/income/feoga.py: income I4) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/policy/premium_scheme_shares_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/policy/premium_scheme_shares_2030.csv": {
    "description": "CAPRI's 2030 CAP budgets and the per-activity premium split by scheme (Pillar I, LFA, Natura 2000, agri-environment). (tools/build/build_cap_ceilings_2030.py)",
    "kind": "coefficients",
    "vintage": "2030",
@@ -6760,7 +6760,7 @@
    },
    "catalogue_note": "tools/build/build_cap_ceilings_2030.py; Pillar II budget changes (PolicyScenario.lfa_/ae_/n2k_budget_change) and the payments report's split by scheme (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/animal_days_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/animal_days_2030.csv": {
    "description": "CAPRI's days of its animal activities (MAACT) per regional unit at the 2030 simulation start, DATA(region, MAACT, \"DAYS\", Y) of sim_ini_21730 (capri_data/sources/raw/capri/results/simini/sim_ini_21730/animal_days.parquet; the days of CAPRI's 2030 reference solution, which CAPMOD holds fixed in a simulation, reports/sol_simy.gms l. 162-163), for the results' herd in stall places HERD = LEVL x DAYS / 365 (capreg.gms l. 1925; capri_mod/supply/herd.py, a report) (tools/build/build_animal_days.py --year 2030)",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -6776,7 +6776,7 @@
    },
    "catalogue_note": "tools/build/build_animal_days.py --year 2030: CAPRI's days of its animal activities at the 2030 simulation start (sim_ini_21730's DATA at \"Y\"), for the results' herd LEVL x DAYS / 365; KNOWN_ISSUES K271 (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/capri_supply_elas_market_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/capri_supply_elas_market_2030.csv": {
    "description": "Every record of CAPRI's p_elasSupp(region, prod, wrt, 'CAL') of its 2030 calibration, elas_2_1730defaulta (the raw set's capri/results/arm/elas_2_1730defaulta/p_elasSupp.parquet): the supply elasticity of prod with respect to the price of wrt, per market region, 74393 rows; read in a 2030 run (tools/build/build_capri_supply_elas_market.py --year 2030; KNOWN_ISSUES K255).",
    "kind": "coefficients",
    "rows": 74393,
@@ -6787,7 +6787,7 @@
     "builder": "build_capri_supply_elas_market:year_2030"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/crop_inputs_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/crop_inputs_2030.csv": {
    "description": "The crops' directly yield-dependent inputs at CAPRI's 2030 simulation year, item by item (income I2): sim_ini_21730 DATA(BAS, I) x (1 - f + f G) (capmod/define_inputs.gms l. 108-112, before TF_I) x UVAG(MS, I, 2030) = UVAG(BAS) x p_infl^(2030 - BAS) / 1000 over the crop's inputs (PACT_TO_I), CAPRI's 2030 money (the model deflates), CAPRI's 2030 level-weighted where a model crop sums CAPRI activities; the items sum to input_coefs_2030.csv's iy_uvag_eur_ha (tools/build/build_input_coefs_2030.py)",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -6803,7 +6803,7 @@
    },
    "catalogue_note": "tools/build/build_input_coefs_2030.py: income I2 (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/input_coefs_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/input_coefs_2030.csv": {
    "description": "CAPRI's simulation-year input coefficients of 2030 that its Green Deal input changes and its yield updates act on, per regional unit and model activity: capmod/define_inputs.gms's DATA(BAS) x (1 - f + f G) before TF_I (DATA_IY_Y), the crops' at the member state's UVAP(2030) (capmod/define_objc.gms l. 40-44), the animals' INPO as its yield factor on the model's cost per head. Crops' columns empty for animals and the animals' for crops (register DEP-21; tools/build/build_input_coefs_2030.py)",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -6819,7 +6819,7 @@
    },
    "catalogue_note": "tools/build/build_input_coefs_2030.py: register DEP-21 (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/land_market_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/land_market_2030.csv": {
    "description": "Build CAPRI's land-market data per model region (docs/LAND_USE_FLEXIBILITY.md). (tools/build/build_land_market.py)",
    "kind": "calibrated",
    "vintage": "2030",
@@ -6835,7 +6835,7 @@
    },
    "catalogue_note": "235 regions, the 2017 file's territory rules (merges as the inverse of summed inverses, splits by area share, Ireland's NUTS shares); Norway's NO01/03/04/05 from NO08 + NO09 + NO0A (NO000000's 2030 matrix has no diagonal). Used at the 2030 market year with SupplyModule.pmp_source = 'capri2030' (KNOWN_ISSUES K61); CSV since 23 October 2026 (long format region,row,col,value; per-region source in land_market_<year>_regions.csv; capri_mod/data/land_market_io.py) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/land_market_2030_recipe.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/land_market_2030_recipe.csv": {
    "description": "capri-mod's own land-type terms at 2030 (the port of CAPRI's land supply estimation solved to its optimum) in the land market's layout; supply.land_terms recipe. (tools/build/build_land_market.py --terms recipe)",
    "kind": "calibrated",
    "vintage": "2030",
@@ -6851,7 +6851,7 @@
    },
    "catalogue_note": "tools/build/build_land_market.py --year 2030 --terms recipe from recipe_2030_quad_landtypes.parquet (tools/build/build_land_supply_recipe.py: the port of CAPRI's land supply estimation, solved to its optimum); terms kept only where both land types have land, as CAPRI stores them; the same regions and territory rules as land_market_2030.csv (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/land_market_2030_recipe_regions.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/land_market_2030_recipe_regions.csv": {
    "description": "The source per region of capri-mod's own 2030 land-type terms; supply.land_terms recipe. (tools/build/build_land_market.py --terms recipe)",
    "kind": "calibrated",
    "vintage": "2030",
@@ -6867,7 +6867,7 @@
    },
    "catalogue_note": "tools/build/build_land_market.py --year 2030 --terms recipe (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/land_market_2030_regions.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/land_market_2030_regions.csv": {
    "description": "Build CAPRI's land-market data per model region (docs/LAND_USE_FLEXIBILITY.md). (tools/build/build_land_market.py)",
    "kind": "calibrated",
    "rows": 250,
@@ -6878,7 +6878,7 @@
     "builder": "build_land_market:year_2030"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/land_rents_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/land_rents_2030.csv": {
    "description": "CAPRI's land rents at the 2030 reference: D_AREA of ARAC and FRUN, -D_AREA of GRAS; CAPRI's calibration rule (supply/cal_land_nests.gms l. 204-226) where D_AREA is not positive; territory groups area-weighted, else the member state's (tools/build/build_land_rents.py)",
    "kind": "reference",
    "vintage": "2030",
@@ -6897,7 +6897,7 @@
    },
    "catalogue_note": "tools/build/build_land_rents.py; used at the 2030 market year only (docs/dev/LAND_RENT_CALIBRATION_PLAN.md) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/livestock_input_cost_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/livestock_input_cost_2030.csv": {
    "description": "The animals' inputs of IobjCont per model head at CAPRI's 2030 simulation start (sim_ini_21730): DATA(BAS) x (1 - f + f G) (capmod/define_inputs.gms l. 107-112, before TF_I) x the member state's UVAP(2030) = UVAP(BAS) x p_infl^(2030 - BAS), CAPRI's 2030 money (the model deflates), over the model's 2030 base heads (register DEP-13 step 3)",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -6913,7 +6913,7 @@
    },
    "catalogue_note": "tools/build/build_livestock_input_cost.py: register DEP-13 step 3 (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/livestock_output_by_product_coef_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/livestock_output_by_product_coef_2030.csv": {
    "description": "CAPRI's 2030 final-product output per model head (columns ACT.PRODUCT): CAPRI's 2030 production, LEVL x DATA at 2030 of the 2030 reference over the animal's CAPRI activities, over the model's 2030 base heads; the 2030 market year's outputs per head (register DEP-13 step 2; tools/build/build_livestock_output_2030.py)",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -6929,7 +6929,7 @@
    },
    "catalogue_note": "tools/build/build_livestock_output_2030.py: register DEP-13 step 2 (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/livestock_output_value_coef_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/livestock_output_value_coef_2030.csv": {
    "description": "CAPRI's 2030 output value TOOU per unit of activity level of the model's animals, the level-weighted mean of their CAPRI activities' DATA(r, act, \"TOOU\", 2030) of the 2030 reference (reports/calc_inc_indic.gms l. 30-31: the outputs at UVAG), in CAPRI's 2030 money; the projection's TOOU at the 2030 market year over the deflator (projection_module.DATA_TOOU_Y; KNOWN_ISSUES K273) (tools/build/build_livestock_output_value_2030.py)",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -6945,7 +6945,7 @@
    },
    "catalogue_note": "tools/build/build_livestock_output_value_2030.py: KNOWN_ISSUES K273 (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/ms_farm_balance_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/ms_farm_balance_2030.csv": {
    "description": "CAPRI's member states' farm balance of its outputs (O) at \"CUR\" (2030): gross production, seed and losses on farm, sim_ini_21730's DATA(MS, GROF | SEDF | LOSF, O, \"Y\"); a final product's seed and losses at the solution are in proportion to its production at \"CUR\" (reports/sol_simy.gms l. 1889-1898), a member state's accounts at producer prices (income I2c, capri_mod/income/eaa_ms.py). (tools/build/build_ms_farm_balance.py)",
    "kind": "base",
    "vintage": "2030 reference",
@@ -6964,7 +6964,7 @@
    },
    "catalogue_note": "tools/build/build_ms_farm_balance.py: GROF, SEDF and LOSF at \"Y\"; income I2c (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/necr_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/necr_2030.csv": {
    "description": "CAPRI's new energy crops (NECR, a fixed crop activity of MFCACT, sets.gms l. 131-143) at its 2030 simulation start per regional unit: the level and the output OCRO per ha, sim_ini_21730's DATA(RU, \"NECR\", \"LEVL\" | \"OCRO\", \"Y\"), the trend projection's (no base-year level in CAPREG); the units with a level (tools/build/build_necr_2030.py; capri_mod/projection/projection_module.py DATA_NECR_Y)",
    "kind": "reference",
    "vintage": "2030 reference",
@@ -6979,7 +6979,7 @@
     "builder": "build_necr_2030 (not in the trace yet)"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/onfarm_share_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/onfarm_share_2030.csv": {
    "description": "CAPRI's on-farm share of each output per member state, p_onFarmShare (supply/pmp.gms l. 41-49, supply/def_start_value_and_data.gms l. 27-35): (SEDF + SEDM + LOSF) / GROF of sim_ini_21730's DATA at \"TRD\", else at \"Y\" (CAPRI's \"CUR\" at 2030: capmod/inflation_and_trend_interpolation.gms l. 153-154), for CAPRI's outputs with a production but straw (its region's rule: straw_balance). Above 1 where seed and losses exceed the production (CAPRI's NEG_OUTPUT, whose crops its simulation fixes, supply/prep_sim.gms l. 338-349). The supply sells the rest (SUPBAL_ x (1 - p_onFarmShare), LINEAR_ at UVAG; capri_mod/supply/regional_supply/net_revenues.py, KNOWN_ISSUES K265); a fodder crop's output is valued at UVAG(FODDO) = PSHW x (1 - p_onFarmShare) (reports/sol_simy.gms l. 753; capri_mod/income/income_module.py crop_fodder_output; K213). (tools/build/build_onfarm_share.py)",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -6998,7 +6998,7 @@
    },
    "catalogue_note": "tools/build/build_onfarm_share.py: KNOWN_ISSUES K213, K265 (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/pesticide_margins_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/pesticide_margins_2030.csv": {
    "description": "CAPRI's pesticide calibration at 2030 (supply/cal_pesti.gms, ported in capri_mod/supply/equations/cal_pesti.py), per regional unit, crop and technology: the yield's value without damage, p_pestPar(..., \"yild\", A, \"NoDamageYld\"), and the marginal fertiliser cost of the avoided yield loss per nutrient and in total, p_pestPar(..., NITF | PHOF | POTF | FERC, A, \"margCostYld\"); negative_margin 1 where CAPRI's p_negMargWoPesti is set (the price-damage ratio is not defined there)",
    "kind": "calibrated",
    "vintage": "2030 reference",
@@ -7013,7 +7013,7 @@
     "builder": "build_pesticide_calibration_2030 (not in the trace yet)"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/pesticide_par_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/pesticide_par_2030.csv": {
    "description": "CAPRI's pesticide calibration at 2030, p_pestPar(region, crop, item, technology, ...) (supply/cal_pesti.gms, 5_aggregates stage, ported in capri_mod/supply/equations/cal_pesti.py and pesti_test.py), per regional unit, crop, aggregate and technology: the application per ha, maxDamage, the unit value, the price-damage ratio, the damage function's terms (slopFudg, SlopLin, SlopExpo, Expon), whether the cell is endogenous, CAPRI's powerInfes and curDamage, and CAPRI's test of the calibration (m_pestiTest: the application at the calibration and the choke point); on the item YILD the yield factor without damage NoDamageFac and the yield factor at the calibration (the other columns empty there)",
    "kind": "calibrated",
    "vintage": "2030 reference",
@@ -7028,7 +7028,7 @@
     "builder": "build_pesticide_calibration_2030 (not in the trace yet)"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/plant_protection_capri_step_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/plant_protection_capri_step_2030.csv": {
    "description": "CAPRI's two valuations of each crop's plant protection at its 2030 reference, per regional unit and model crop: the Green Deal step's (pesticide disaggregation off: p_linObjeCont, DATA(PLAP) x the member state's UVAP(PLAP)) and the reference's and PMP calibration's (the pesticide module's aggregates, Plantp_cost), and the aggregates' T1 - T2 cost at that calibration (KNOWN_ISSUES K260). For the comparison switches supply.greendeal_plap_crop_level_capri_step and supply.greendeal_plap_mix_capri_step (DEP-51). (tools/build/build_plant_protection_capri_step_2030.py)",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -7044,7 +7044,7 @@
    },
    "catalogue_note": "tools/build/build_plant_protection_capri_step_2030.py: the comparison switch for DEP-51's crop-level part (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/plant_protection_cost_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/plant_protection_cost_2030.csv": {
    "description": "CAPRI's input costs that the Green Deal organic and pesticide targets shock, per model region and activity (2017). (tools/build/build_plant_protection_cost.py) The 2030 run's (capri_data/2017/supply/plant_protection_cost.csv until 5 December 2026, KNOWN_ISSUES K253).",
    "kind": "coefficients",
    "vintage": "2017",
@@ -7058,7 +7058,7 @@
     "builder": "build_plant_protection_cost:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/pmp_capri_2030.csv": {
    "description": "CAPRI's 2030 PMP terms of the crops (p_pmpQuadTechn, p_pmpQuadPact of the project lead's 2030 baseline calibration) as the Hessian on the model's activities per territory group, g_ij = H_ij sqrt(X_i X_j) (tools/build/build_pmp_capri_2030.py, K61)",
    "kind": "calibrated",
    "vintage": "2030",
@@ -7079,7 +7079,7 @@
    ],
    "catalogue_note": "tools/build/build_pmp_capri_2030.py: technology terms collapsed per crop, group terms on the groups' levels (QUADRA_, GRPLEVL_), aggregated to model activities and territories; used at the 2030 market year with SupplyModule.pmp_source = 'capri2030' (KNOWN_ISSUES K61) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030_animals.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/pmp_capri_2030_animals.csv": {
    "description": "CAPRI's 2030 PMP terms of the animal activities (p_pmpQuadTechn(act, T, T)) as herd curvature per model animal, intensity pairs DCOL/DCOH, BULL/BULH, HEIL/HEIH by their Schur complement, g = h X / r (tools/build/build_animal_pmp_capri_2030.py, K61)",
    "kind": "calibrated",
    "vintage": "2030",
@@ -7098,7 +7098,7 @@
    ],
    "catalogue_note": "tools/build/build_pmp_capri_2030.py: technology terms collapsed per crop, group terms on the groups' levels (QUADRA_, GRPLEVL_), aggregated to model activities and territories; used at the 2030 market year with SupplyModule.pmp_source = 'capri2030' (KNOWN_ISSUES K61) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030_animals_members.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/pmp_capri_2030_animals_members.csv": {
    "description": "as pmp_capri_2030_animals with the heifers' three activities and the calves per sex as split members (--splits; read only with RegionalSupplyModel.use_cattle_member_splits, off by default, K65)",
    "kind": "calibrated",
    "vintage": "2030",
@@ -7117,7 +7117,7 @@
    ],
    "catalogue_note": "The animals' herd terms grouped for the cattle member splits (HEIL/HEIH/HEIR, the calves per sex: harmonic of the members' terms); tools/build/build_animal_pmp_capri_2030.py --splits. Read instead of pmp_capri_2030_animals.csv only with the member splits on. KNOWN_ISSUES K65: off by default (RegionalSupplyModel.use_cattle_member_splits), the per-sex young-animal markets did not converge yet (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030_cattle_members.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/pmp_capri_2030_cattle_members.csv": {
    "description": "CAPRI's 2030 PMP terms of its cattle activities and their 2030 levels per model region (tools/build/build_cattle_member_pmp_2030.py, from the raw set: pmppar_21730<CC>defaulta p_pmpQuadTechn(r, act, T, T), res_2_1730greendeal_refdefaulta dataOut LEVL 2030): the cattle members' QUADRA_ in CAPRI's form (supply.cattle_member_pmp \"capri\"; supply/livestock.py _member_pmp_block)",
    "kind": "calibrated",
    "vintage": "2030",
@@ -7133,7 +7133,7 @@
    },
    "catalogue_note": "CAPRI's p_pmpQuadTechn of its cattle activities and their 2030 levels (tools/build/build_cattle_member_pmp_2030.py, from the raw set); the cattle members' QUADRA_ in CAPRI's form, supply.cattle_member_pmp (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030_mix.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/pmp_capri_2030_mix.csv": {
    "description": "CAPRI's 2x2 technology block p_pmpQuadTechn(act, T1/T2) of each crop with both technologies in the mix columns' variables (X, z), x_T1 = X/2 + z, x_T2 = X/2 - z (S1, docs/dev/CROP_TECHNOLOGY_MIX_COLUMNS.md): g_xx_extra = (Q_XX - c) X^2 added to the crop's diagonal of pmp_capri_2030 (c its collapsed curvature), g_xz = Q_Xz X^2, g_zz = Q_zz X^2 (tools/build/build_pmp_capri_2030.py, mix_terms)",
    "kind": "calibrated",
    "vintage": "2030",
@@ -7152,7 +7152,7 @@
    ],
    "catalogue_note": "tools/build/build_pmp_capri_2030.py: the technology block of each crop with T1 and T2 in the mix columns' variables (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_recipe_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/pmp_recipe_2030.csv": {
    "description": "capri-mod's own crop PMP terms with CAPRI's recipe (supply/define_pmp_terms.gms) at the 2030 calibration point, as the Hessian on the model's activities per territory group (tools/build/build_pmp_recipe.py, K61)",
    "kind": "calibrated",
    "vintage": "2030",
@@ -7171,7 +7171,7 @@
    ],
    "catalogue_note": "SupplyModule.pmp_source = 'recipe' (KNOWN_ISSUES K61, docs/PMP_CAPRI_2030.md) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_recipe_2030_animals.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/pmp_recipe_2030_animals.csv": {
    "description": "capri-mod's own animal PMP terms with CAPRI's recipe at the 2030 calibration point, as herd curvature per model animal (tools/build/build_pmp_recipe.py, build_animal_pmp_capri_2030.py)",
    "kind": "calibrated",
    "vintage": "2030",
@@ -7187,7 +7187,7 @@
    },
    "catalogue_note": "SupplyModule.pmp_source = 'recipe' (KNOWN_ISSUES K61, docs/PMP_CAPRI_2030.md) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_recipe_2030_animals_members.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/pmp_recipe_2030_animals_members.csv": {
    "description": "as pmp_recipe_2030_animals with the heifers' and calves' split members (--splits; read only with use_cattle_member_splits, K65)",
    "kind": "calibrated",
    "vintage": "2030",
@@ -7203,7 +7203,7 @@
    },
    "catalogue_note": "The animals' herd terms grouped for the cattle member splits (HEIL/HEIH/HEIR, the calves per sex: harmonic of the members' terms); tools/build/build_animal_pmp_capri_2030.py --splits. Read instead of pmp_recipe_2030_animals.csv only with the member splits on. KNOWN_ISSUES K65: off by default (RegionalSupplyModel.use_cattle_member_splits), the per-sex young-animal markets did not converge yet (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_recipe_2030_cattle_members.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/pmp_recipe_2030_cattle_members.csv": {
    "description": "As pmp_capri_2030_cattle_members.csv with the recipe's terms (recipe_2030_quad_techn.parquet) in place of CAPRI's pmppar_21730 (build_cattle_member_pmp_2030.py --techn ... --out; supply.pmp_source recipe, the PMP switch, 9 December 2026); the levels CAPRI's 2030 reference's: CAPRI's 2030 PMP terms of its cattle activities and their 2030 levels per model region (tools/build/build_cattle_member_pmp_2030.py, from the raw set: pmppar_21730<CC>defaulta p_pmpQuadTechn(r, act, T, T), res_2_1730greendeal_refdefaulta dataOut LEVL 2030): the cattle members' QUADRA_ in CAPRI's form (supply.cattle_member_pmp \"capri\"; supply/livestock.py _member_pmp_block)",
    "kind": "calibrated",
    "vintage": "2030",
@@ -7219,7 +7219,7 @@
    },
    "catalogue_note": "CAPRI's p_pmpQuadTechn of its cattle activities and their 2030 levels (tools/build/build_cattle_member_pmp_2030.py, from the raw set); the cattle members' QUADRA_ in CAPRI's form, supply.cattle_member_pmp (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_recipe_2030_mix.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/pmp_recipe_2030_mix.csv": {
    "description": "As pmp_capri_2030_mix.csv with the recipe's terms (recipe_2030_quad_techn.parquet, tools/build/build_pmp_recipe.py) in place of CAPRI's (build_pmp_capri_2030.py --techn ... --out pmp_recipe_2030.csv; supply.pmp_source recipe, the PMP switch, 9 December 2026): CAPRI's 2x2 technology block p_pmpQuadTechn(act, T1/T2) of each crop with both technologies in the mix columns' variables (X, z), x_T1 = X/2 + z, x_T2 = X/2 - z (S1, docs/dev/CROP_TECHNOLOGY_MIX_COLUMNS.md): g_xx_extra = (Q_XX - c) X^2 added to the crop's diagonal of pmp_capri_2030 (c its collapsed curvature), g_xz = Q_Xz X^2, g_zz = Q_zz X^2 (tools/build/build_pmp_capri_2030.py, mix_terms)",
    "kind": "calibrated",
    "vintage": "2030",
@@ -7235,7 +7235,7 @@
    },
    "catalogue_note": "tools/build/build_pmp_capri_2030.py: the technology block of each crop with T1 and T2 in the mix columns' variables (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/price_transmission_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/price_transmission_2030.csv": {
    "description": "CAPRI's transmission of the market's producer price to the unit value its supply models are paid (arm/set_prices.gms: UVAG moves by the ABSOLUTE change of PPRI), per member state, as the factor on the market price's relative change (PPRI0 / UVAG0; paddy rice x MAPR / GROF). Only factors other than 1; durum and sugar beet keep CAPRI's relative rules (model_price_follows.csv). KNOWN_ISSUES K169 (tools/build/build_price_transmission_2030.py)",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -7251,7 +7251,7 @@
    },
    "catalogue_note": "tools/build/build_price_transmission_2030.py: CAPRI's absolute price transmission (set_prices.gms) as factors on the relative change (K169) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/techn_mix_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/techn_mix_2030.csv": {
    "description": "The T1 - T2 differences per ha of the items CAPRI's technology factors move (intens/techf.gms, fert/fertned.gms, policy/rd_logic.gms, NUTNED_), per model region and crop with both technologies: the coefficients of the mix columns (S1, docs/dev/CROP_TECHNOLOGY_MIX_COLUMNS.md; tools/build/build_techn_mix_2030.py)",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -7270,7 +7270,7 @@
    ],
    "catalogue_note": "tools/build/build_techn_mix_2030.py: T1 - T2 per ha of each item the technology factors move (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/young_animals_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/young_animals_2030.csv": {
    "description": "CAPRI's young-animal balances per model region at its 2030 calibration point, calves and young cattle pooled across the sexes (the cattle member splits off): the base net export at the model's 2030 base heads (CAPRI's 2030 flows) and the 2017 unit value (the projection layer applies the 2030 / 2017 ratio); the coefficients in young_animals_2030_coef.csv. Read at the 2030 market year (supply_module.young_animal_table; CAPRI's INPANI_ takes DATA(.., \"Y\"), KNOWN_ISSUES K178; tools/build/build_young_animals_2030.py)",
    "kind": "base",
    "vintage": "2030 reference",
@@ -7289,7 +7289,7 @@
    },
    "catalogue_note": "CAPRI's young-animal balances (pooled) at the 2030 market year (KNOWN_ISSUES K178), tools/build/build_young_animals_2030.py (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/young_animals_2030_coef.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/young_animals_2030_coef.csv": {
    "description": "young animals produced or used per model head of an activity at CAPRI's 2030 calibration point (sim_ini_21730's DATA at \"Y\", LEVL x coefficient / 1000 over the model's 2030 base heads), the balances of young_animals_2030.csv (tools/build/build_young_animals_2030.py, KNOWN_ISSUES K178)",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -7305,7 +7305,7 @@
    },
    "catalogue_note": "Young animals produced and used per model 2030 head (pooled balances), CAPRI's DATA at \"Y\" (KNOWN_ISSUES K178) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/young_animals_by_sex_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/young_animals_by_sex_2030.csv": {
    "description": "CAPRI's young-animal balances per model region at its 2030 calibration point, per sex (the default, the cattle member splits on): the base net export at the model's 2030 base heads (CAPRI's 2030 flows) and the 2017 unit value (the projection layer applies the 2030 / 2017 ratio); the coefficients in young_animals_by_sex_2030_coef.csv. Read at the 2030 market year (supply_module.young_animal_table; CAPRI's INPANI_ takes DATA(.., \"Y\"), KNOWN_ISSUES K178; tools/build/build_young_animals_2030.py)",
    "kind": "base",
    "vintage": "2030 reference",
@@ -7324,7 +7324,7 @@
    },
    "catalogue_note": "CAPRI's young-animal balances (per sex) at the 2030 market year (KNOWN_ISSUES K178), tools/build/build_young_animals_2030.py (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/supply/young_animals_by_sex_2030_coef.csv": {
+  "capri_data/baselines/capri_ref/1730/supply/young_animals_by_sex_2030_coef.csv": {
    "description": "young animals produced or used per model head of an activity at CAPRI's 2030 calibration point (sim_ini_21730's DATA at \"Y\", LEVL x coefficient / 1000 over the model's 2030 base heads), the balances of young_animals_by_sex_2030.csv (tools/build/build_young_animals_2030.py, KNOWN_ISSUES K178)",
    "kind": "coefficients",
    "vintage": "2030 reference",
@@ -7340,7 +7340,7 @@
    },
    "catalogue_note": "Young animals produced and used per model 2030 head (per sex balances), CAPRI's DATA at \"Y\" (KNOWN_ISSUES K178) (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_cap_premium_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/trajectories/capri_cap_premium_2030.csv": {
    "description": "CAPRI's 2030 prices and premiums for the model's 2030 baseline, in 2017 money. (tools/build/build_price_trajectory_2030.py)",
    "kind": "coefficients",
    "rows": 250,
@@ -7351,7 +7351,7 @@
     "builder": "build_price_trajectory_2030"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_feed_bulk_prices_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/trajectories/capri_feed_bulk_prices_2030.csv": {
    "description": "CAPRI's 2030 purchased feed bulk prices as its supply models hold them, per member state (KNOWN_ISSUES K268, register DEP-14; tools/build/build_feed_bulk_prices_2030.py): the rations' 2017 price (capri_price_ratios_2030.csv uvag_2017, CAPREG's UVAG), CAPRI's reported 2030 UVAG and its 2030 expected unit value UvagE (DATA(MS, \"UVAG\", IOE, \"Y\") at the simulation year's start, capmod/inflation_and_trend_interpolation.gms l. 54, 65; equal to the supply balance's dual PSHW in its 2030 Green Deal reference, res_2_1730greendeal_refdefaulta dataOut, national rows); ratio_uvage = UvagE 2030 / UVAG 2017 / deflator, the rations' factor to 2030 (capri_mod/projection/prices.py ration_bulk_price_index). UvagE differs from the reported UVAG for FENE in NO, TU, UK. ms: the two letters of capri_price_ratios_2030.csv (TU Turkey's).",
    "kind": "reference",
    "vintage": "2030 reference",
@@ -7367,7 +7367,7 @@
    },
    "catalogue_note": "tools/build/build_feed_bulk_prices_2030.py: KNOWN_ISSUES K268, register DEP-14 (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_livestock_premium_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/trajectories/capri_livestock_premium_2030.csv": {
    "description": "CAPRI's 2030 premium per model head in 2017 money (sum of the members' LEVL 2017 x PRME 2030 over the model's 2017 heads; tools/build/build_price_trajectory_2030.py), taken where CAPRI's 2017 data pay the animal none (KNOWN_ISSUES K210)",
    "kind": "coefficients",
    "rows": 250,
@@ -7378,7 +7378,7 @@
     "builder": "build_price_trajectory_2030"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_livestock_premium_ratio_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/trajectories/capri_livestock_premium_ratio_2030.csv": {
    "description": "CAPRI's 2030 / 2017 premium ratio per model animal, real, 2017 activity levels as weights (tools/build/build_price_trajectory_2030.py)",
    "kind": "coefficients",
    "rows": 250,
@@ -7389,7 +7389,7 @@
     "builder": "build_price_trajectory_2030"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_price_ratios_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/trajectories/capri_price_ratios_2030.csv": {
    "description": "CAPRI's 2030 prices and premiums for the model's 2030 baseline, in 2017 money. (tools/build/build_price_trajectory_2030.py)",
    "kind": "reference",
    "rows": 2156,
@@ -7403,7 +7403,7 @@
     "builder": "build_price_trajectory_2030"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_ref_fodder_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/trajectories/capri_ref_fodder_2030.csv": {
    "description": "CAPRI's 2030 rations and requirements as factors on the model's 2017 rations (Sprint 9q). (tools/build/build_ration_trajectory_2030.py)",
    "kind": "reference",
    "rows": 1120,
@@ -7414,7 +7414,7 @@
     "builder": "build_ration_trajectory_2030:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_ref_ration_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/trajectories/capri_ref_ration_2030.csv": {
    "description": "CAPRI's 2030 rations and requirements as factors on the model's 2017 rations (Sprint 9q). (tools/build/build_ration_trajectory_2030.py)",
    "kind": "reference",
    "rows": 35173,
@@ -7425,7 +7425,7 @@
     "builder": "build_ration_trajectory_2030:"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_young_animal_prices_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/trajectories/capri_young_animal_prices_2030.csv": {
    "description": "CAPRI's 2030 young-animal prices per member state (KNOWN_ISSUES K267; tools/build/build_young_animal_prices_2030.py), from its 2030 Green Deal reference (res_2_1730greendeal_refdefaulta dataOut, national rows): the base year's unit value UVAG at \"BAS\" (the model's young-animal value per head), the reported 2030 UVAG (the accounts' unit value) and the 2030 producer price PPRI (the market's producer price, equal to the supply balance's dual PSHW: the value CAPRI's supply models hold, LINEAR_ at DATA(MS, \"UVAG\", OMYANI, \"Y\") moved by PPri, arm/set_prices.gms l. 49-51). ratio_ppri = PPRI 2030 / UVAG BAS / deflator, the supply models' factor to 2030; ratio_uvag = UVAG 2030 / UVAG BAS / deflator, the income accounts' (equal to capri_price_ratios_2030.csv's real_ratio); deflator the member state's of capri_price_ratios_2030.csv (capri_mod/projection/prices.py apply_capri_prices). ms: the two letters of capri_price_ratios_2030.csv (TU Turkey's).",
    "kind": "reference",
    "vintage": "2030 reference",
@@ -7441,7 +7441,7 @@
    },
    "catalogue_note": "tools/build/build_young_animal_prices_2030.py: KNOWN_ISSUES K267 (not re-checked)"
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_fodder_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/trajectories/chain_fodder_2030.csv": {
    "description": "The fodder fed per ha of the fodder crops, 2030 over 2017, the 2030 side from the ported feed chain's start (the start's feed use of the fodder bulks, adjust.gms l. 72-73; capri_mod/feed/chain.py on CAPREG's base year and CAPRI's trends), the 2017 side CAPREG's (tools/build/build_ration_trajectory_2030.py --source chain)",
    "kind": "reference",
    "rows": 1106,
@@ -7455,7 +7455,7 @@
     "builder": "build_ration_trajectory_2030:source_chain"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_ration_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/trajectories/chain_ration_2030.csv": {
    "description": "The 2030 rations, requirements and methane per head as factors on the model's 2017 ones, the 2030 side from the ported feed chain's start (capri_mod/feed/chain.py on CAPREG's base year and CAPRI's trends; the methane per head of capri_mod/environmental/methane_per_head.py), the 2017 side CAPREG's (tools/build/build_ration_trajectory_2030.py --source chain)",
    "kind": "reference",
    "rows": 35173,
@@ -7469,7 +7469,7 @@
     "builder": "build_ration_trajectory_2030:source_chain"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_ration_members_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/trajectories/chain_ration_members_2030.csv": {
    "description": "The profile of CAPRI's activities within a model animal at 2030 (the cattle: DCOW, BULF, HFRS, CALV), from the ported feed chain's start: per member its feeds, requirements (req_ENNE, req_CRPR, req_DMIN, req_DMAX) and methane per stall-year over the model animal's (rel; the model's animals are in stalls, CAPRI's items per animal produced, an animal of fattening length D occupying D / 365 stall-years), its share of the animal's stalls (STALL_share; sum of STALL_share x rel = 1 per item), of its level (LEVL_share) and its stall-years per animal produced (STALL_years = DAYS / 365), per group of regions as the factors of chain_ration_2030 (tools/build/build_ration_trajectory_2030.py --source chain member_rows); the members' rations at the model's base member shares, capri_mod/feed/ration.py member_rations",
    "kind": "reference",
    "rows": 44139,
@@ -7480,7 +7480,7 @@
     "builder": "build_ration_trajectory_2030:source_chain"
    }
   },
-  "capri_data/baselines/capri_greendeal_ref/1730/trajectories/feed_slope_members_2030.csv": {
+  "capri_data/baselines/capri_ref/1730/trajectories/feed_slope_members_2030.csv": {
    "description": "CAPRI's feed-PMP slopes of its cattle activities in its 2030 baseline calibration (pmppar_21730 p_pmpFeedInpCoeff(R, MAACT, \"T\", FEED, \"SLOP\"), tools/build/build_pmp_2030.py's extract), as the cost slope -SLOP over CAPRI's inflation to 2030 (the model's 2017 money), for the CAPRI region tools/build/build_feed_ration.py takes for the model region (tools/build/build_feed_slope_members_2030.py); per animal produced: the model turns them to its stall basis (x STALL_years) and to the model animal's scale, capri_mod/feed/ration.py member_rations, member_slopes",
    "kind": "reference",
    "rows": 25026,
@@ -13595,7 +13595,7 @@
    "domain": "projection",
    "status": "live",
    "units": "- (not re-checked)",
-   "catalogue_note": "The default 2030 scenario's settings (name, source, vintage, years, provenance); its factors in growth.csv and regional.csv (capri_mod/projection/scenario_io.py; capri_data/baselines/capri_greendeal_ref/1730/capri_ref_2030.json until 31 October 2026). (not re-checked)"
+   "catalogue_note": "The default 2030 scenario's settings (name, source, vintage, years, provenance); its factors in growth.csv and regional.csv (capri_mod/projection/scenario_io.py; capri_data/baselines/capri_ref/1730/capri_ref_2030.json until 31 October 2026). (not re-checked)"
   },
   "capri_data/scenarios/captrd_2030/growth.csv": {
    "description": "CAPRI's trend projection (CAPTRD results_1770, p_result series) as growth factors per block and activity: per-activity medians of the per-region cumulative ratios 2030 / 2017 of YILD and LEVL over the fallback units, levels of at least 1 in 2017 (the fallback of a trajectory without regional detail only), with the model's activity aliases (tools/build/build_captrd_trajectory.py; capri_mod/projection/captrd_import.trajectory_factors)",
@@ -13640,7 +13640,7 @@
    "domain": "projection",
    "status": "live",
    "units": "- (not re-checked)",
-   "catalogue_note": "CAPRI's trend projection as an alternative 2030 scenario (--trajectory captrd): settings; factors in growth.csv and regional.csv (capri_data/baselines/capri_greendeal_ref/1730/captrd_2030.json until 31 October 2026). (not re-checked)"
+   "catalogue_note": "CAPRI's trend projection as an alternative 2030 scenario (--trajectory captrd): settings; factors in growth.csv and regional.csv (capri_data/baselines/capri_ref/1730/captrd_2030.json until 31 October 2026). (not re-checked)"
   },
   "capri_data/scenarios/greendeal_group/fert_partial_slack.csv": {
    "description": "CAPRI's Green Deal group: the NUTS 2 regions (curNuts2) whose fertiliser priors' partial derivative has a slack (v_fertDistPartialSlack: flows with a prior mode below 5e-3 t within +-mode) and the listed (region, group) pairs (extraSlackRegion_to_ngrp: every flow of the group within +-(mode + 0.1 t)); priMode and v_fertDist in t; ngrp empty: the region's tiny-prior rule only (supply/set_fert_priors.gms l. 664-785, %scenarioGroup%==greendeal); tools/build/build_fert_partial_slack.py",
@@ -13790,7 +13790,7 @@
    "domain": "projection",
    "status": "live",
    "units": "- (not re-checked)",
-   "catalogue_note": "The identity scenario (no factors): projecting with it must reproduce the comparative-static result exactly (capri_data/baselines/capri_greendeal_ref/1730/null.json until 31 October 2026). (not re-checked)"
+   "catalogue_note": "The identity scenario (no factors): projecting with it must reproduce the comparative-static result exactly (capri_data/baselines/capri_ref/1730/null.json until 31 October 2026). (not re-checked)"
   },
   "capri_data/scenarios/set_aside_10/set_aside_rates.csv": {
    "description": "CAPRI's obligatory set-aside scenario (scen/set_aside/set_aside_10.gms): the set-aside rate in percent (DATA(ru, act, \"SETR\")) of each EU regional unit's Grandes Cultures (sets.gms GRCU less RSET and VSET, set to eps there; CAPRI's codes mapped to the model's), the obligation CAPRI's SETA_ (supply/land.py); tools/build/build_set_aside_scenario.py",

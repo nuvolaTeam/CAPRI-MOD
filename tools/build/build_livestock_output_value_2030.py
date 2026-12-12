@@ -24,7 +24,7 @@ DATA(region, activity, LEVL | TOOU, 2030) of the model's regional units and CAPR
 capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/activity_toou_2030.parquet, so the builder reruns
 without it. An activity with a level and no TOOU row has TOOU 0 (GAMS stores no zero; counted in the output).
 
-Output: capri_data/baselines/capri_greendeal_ref/1730/supply/livestock_output_value_coef_2030.csv (model region x
+Output: capri_data/baselines/capri_ref/1730/supply/livestock_output_value_coef_2030.csv (model region x
 animal, EUR per unit of level in CAPRI's 2030 money; empty where CAPRI has no level of the animal in the region)
 
     python tools/build/build_livestock_output_value_2030.py [--download]
@@ -48,7 +48,7 @@ REPO = "nuvolaTeam/capri-mod-raw"
 RAW = "capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut.parquet"
 KEEP = (DATA_DIR / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta"
         / "activity_toou_2030.parquet")
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "livestock_output_value_coef_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "livestock_output_value_coef_2030.csv"
 
 
 def model_animal_members() -> dict:

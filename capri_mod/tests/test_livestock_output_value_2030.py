@@ -10,7 +10,7 @@ import pytest
 from capri_mod.csvio import read_csv
 
 from capri_mod.paths import DATA_DIR
-TAB = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "livestock_output_value_coef_2030.csv"
+TAB = DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "livestock_output_value_coef_2030.csv"
 KEEP = (DATA_DIR / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta"
         / "activity_toou_2030.parquet")
 MEMBERS = {"DCOW": ("DCOL", "DCOH"), "BULF": ("BULL", "BULH"), "HFRS": ("HEIL", "HEIH", "HEIR"),

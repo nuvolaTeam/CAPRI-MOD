@@ -81183,7 +81183,7 @@
    }
   },
   "sup_animal_days_2030": {
-   "file": "capri_data/baselines/capri_greendeal_ref/1730/supply/animal_days_2030.csv",
+   "file": "capri_data/baselines/capri_ref/1730/supply/animal_days_2030.csv",
    "declared_in": "18_supply_more.sql",
    "layout": [],
    "comment": "CAPRI's days of its animal activities (MAACT) per regional unit at the 2030 simulation start, DATA(region, MAACT, \"DAYS\", Y) of sim_ini_21730 (capri_data/sources/raw/capri/results/simini/sim_ini_21730/animal_days.parquet; the days of CAPRI's 2030 reference solution, which CAPMOD holds fixed in a simulation, reports/sol_simy.gms l. 162-163), for the results' herd in stall places HERD = LEVL x DAYS / 365 (capreg.gms l. 1925; capri_mod/supply/herd.py, a report) (tools/build/build_animal_days.py --year 2030)",
@@ -85980,7 +85980,7 @@
    }
   },
   "sup_livestock_output_value_coef_2030": {
-   "file": "capri_data/baselines/capri_greendeal_ref/1730/supply/livestock_output_value_coef_2030.csv",
+   "file": "capri_data/baselines/capri_ref/1730/supply/livestock_output_value_coef_2030.csv",
    "declared_in": "18_supply_more.sql",
    "layout": [
     "unnamed",
