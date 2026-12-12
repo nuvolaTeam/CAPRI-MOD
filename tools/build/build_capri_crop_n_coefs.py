@@ -11,10 +11,14 @@ Two sources:
   DATA(crop, MANN, "Y"), from the year's yields, the outputs' nutrient contents, the residues' contents
   (envind/def_gascoeff.gms Resid) and the fodder's losses; fert/fertpar.gms sets the fixation rates p_nitrFact(crop,
   BioFix) (the member states' grassland rates, other arable fodder's legume share). Ported as named functions
-  (capri_mod/supply/equations/fertned.py, fertpar.py, def_gascoeff.py) and computed here on sim_ini_21730's DATA at "Y"
-  (capri_sources/reference/simini/simini_21730/DATA.csv.gz, tools/build/build_simini_reference.py; the fodder legume
-  share at "BAS"), with CAPRI's tables read from its GAMS files (fertpar.gms: the RALL rates, p_nfixRate_gras, MAXF,
+  (capri_mod/supply/equations/fertned.py, fertpar.py, def_gascoeff.py) and computed here on the year's sim_ini DATA at
+  "Y" (the raw set's sim_ini_21730 for 2030, tools/lib/raw_set.reference_listing; until 12 December 2026 its local
+  listing capri_sources/reference/simini/simini_21730/DATA.csv.gz, the same records; capri-mod's own sim_ini for 2040
+  and 2050, tools/build/build_sim_ini_data.py; the fodder legume share at "BAS"), with CAPRI's tables read from its GAMS files (fertpar.gms: the RALL rates, p_nfixRate_gras, MAXF,
   doubleMaxf; def_gascoeff.gms: p_nutContCropOutput, Nindex; sets.gms: PACT_TO_Y, FODF, CERE).
+
+2040 and 2050 (--year): the same on CAPRI's Green Deal reference of the year (paths.reference_dataout) and the year's
+sim_ini, in the year's folder.
 
 Output: capri_data/baselines/capri_ref/1730/environment/capri_crop_n_coefs_2030.csv
   capri_region, crop, levl, yild, nitf, ncrd, mann, biofix_t (dataOut, as before) and data_nitf (CAPRI's simulation
@@ -38,7 +42,7 @@ ATMOSD, the removal check CAPREG's EXPPRD; biofix_t (the report's nutNed_biofix,
 The rows read are kept with --download as capri_data/sources/raw/capri/results/capreg/crop_n_data_2017.parquet.
 Outputs: capri_data/2017/environment/capri_crop_n_coefs_2017.csv, capri_crop_fertned_parts_2017.csv.
 
-Usage: python tools/build/build_capri_crop_n_coefs.py [<zip>] [--simini-data CSV.GZ] [--gams DIR]
+Usage: python tools/build/build_capri_crop_n_coefs.py [<listing>] [--year 2030 | 2040 | 2050] [--simini-data CSV.GZ] [--gams DIR]
        python tools/build/build_capri_crop_n_coefs.py --year 2017 [--download] [--gams DIR]
 """
 import argparse
@@ -46,7 +50,6 @@ import csv
 import gzip
 import re
 import sys
-import zipfile
 from collections import defaultdict
 from pathlib import Path
 
@@ -56,22 +59,40 @@ if str(ROOT) not in sys.path:
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
-from paths import BASELINE_REF, SOURCES  # noqa: E402  (CAPRI's material outside the repository)
+from paths import SOURCES, baseline_data, reference_dataout  # noqa: E402  (CAPRI's material, a year's folder and reference)
+from _grep import lines  # noqa: E402  (a listing's lines, plain or zipped)
 from _model_regions import MS_OF_PREFIX  # noqa: E402  (CAPRI's member state of a region)
 import gams_sets as G  # noqa: E402
 from capri_mod.supply.equations import fertned as FN, fertpar as FP, def_gascoeff as DG  # noqa: E402
 
-OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "capri_crop_n_coefs_2030.csv"
-OUT_PARTS = OUT.with_name("capri_crop_fertned_parts_2030.csv")
+#: the simulation years of CAPRI's Green Deal references on the raw set
+SIMULATION_YEARS = (2030, 2040, 2050)
+
+
+def out_paths(year: int) -> tuple:
+    """The year's two outputs: capri_crop_n_coefs_<year>.csv and capri_crop_fertned_parts_<year>.csv in the year's
+    environment folder."""
+    environment = baseline_data(year) / "environment"
+    return environment / f"capri_crop_n_coefs_{year}.csv", environment / f"capri_crop_fertned_parts_{year}.csv"
+
+
 #: fertned.gms's arguments per region, crop and nutrient (NITF, PHOF, POTF): O_HP (the year's yield, kg/ha), STRA (kg/ha),
 #: p_cropNeed of the main output and of straw (kg per t), MAXF and doubleMaxf (fertpar.gms), p_residRel of the main
 #: output (the fodder's with LOSF / GROF), residFnutPact, the region's straw losses and production (LOSF, GROF of STRA);
 #: in the order of capri_mod/supply/equations/fertned.py fertned_at_yields
 PARTS_COLS = FN.FERTNED_PARTS
-DEPOSITION = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv"
-P1 = re.compile(r"'([^']+)'\.''\.'([^']+)'\.'(LEVL|YILD|NITF|NCRD|MANN)'\.'2030'\s+([-0-9.eE+]+)")
-P2 = re.compile(r"'([^']+)'\.'nutNed_biofix'\.'([^']+)'\.'NITF'\.'2030'\s+([-0-9.eE+]+)")
-P3 = re.compile(r"'([^']+)'\.''\.'EXPPRD'\.'NITF'\.'2030'\s+([-0-9.eE+]+)")
+def deposition_path(year: int) -> Path:
+    """The regions' N deposition of the year (n_deposition_regional_<year>.csv)."""
+    return baseline_data(year) / "environment" / f"n_deposition_regional_{year}.csv"
+
+
+def report_patterns(year: int) -> tuple:
+    """The dataOut records read at the year: a crop's LEVL, YILD, NITF, NCRD, MANN; its fixation (nutNed_biofix); the
+    region's removal EXPPRD of NITF."""
+    y = str(year)
+    return (re.compile(r"'([^']+)'\.''\.'([^']+)'\.'(LEVL|YILD|NITF|NCRD|MANN)'\.'" + y + r"'\s+([-0-9.eE+]+)"),
+            re.compile(r"'([^']+)'\.'nutNed_biofix'\.'([^']+)'\.'NITF'\.'" + y + r"'\s+([-0-9.eE+]+)"),
+            re.compile(r"'([^']+)'\.''\.'EXPPRD'\.'NITF'\.'" + y + r"'\s+([-0-9.eE+]+)"))
 #: CAPRI's aggregates among the reported columns (SETA: "Set aside total" of ISET, GSET, TSET, NONF and VSET, sets.gms
 #: l. 246, 3088; until 20 November 2026 kept, so the regions' crop land counted the set-aside twice and the removal and
 #: residues of capri_mod/environmental/nitrogen.py were scaled up by its share, ES41 6.6%; K191)
@@ -275,25 +296,29 @@ def main_2017(gams: Path, download: bool):
     write(v, exp, C, fleg, dep, T, out, out.with_name("capri_crop_fertned_parts_2017.csv"))
 
 
-def main(src: Path, simini_path: Path, gams: Path):
+def main(src, simini_path, gams: Path, year: int = 2030):
+    """The year's two tables from CAPRI's Green Deal reference of the year (src, its dataOut listing) and the year's
+    sim_ini DATA (simini_path: a listing; default the year's sim_ini on the raw set, CAPRI's for 2030, capri-mod's own
+    for 2040 and 2050: tools/lib/raw_set.sim_ini_source)."""
+    from raw_set import reference_listing, sim_ini_source
+    P1, P2, P3 = report_patterns(year)
     v, exp = defaultdict(dict), {}
-    with zipfile.ZipFile(src) as z, z.open(z.namelist()[0]) as fh:
-        for raw in fh:
-            line = raw.decode("latin-1")
-            m = P3.match(line)
-            if m:
-                exp[m.group(1)] = float(m.group(2)); continue
-            m = P1.match(line)
-            if m:
-                v[(m.group(1), m.group(2))][m.group(3)] = float(m.group(4)); continue
-            m = P2.match(line)
-            if m:
-                v[(m.group(1), m.group(2))]["BIOFIX"] = float(m.group(3))
+    for line in lines(src):
+        m = P3.match(line)
+        if m:
+            exp[m.group(1)] = float(m.group(2)); continue
+        m = P1.match(line)
+        if m:
+            v[(m.group(1), m.group(2))][m.group(3)] = float(m.group(4)); continue
+        m = P2.match(line)
+        if m:
+            v[(m.group(1), m.group(2))]["BIOFIX"] = float(m.group(3))
     T = capri_tables(gams)
-    D, fleg = simini(simini_path)
-    with open(DEPOSITION, newline="") as fh:
+    D, fleg = simini(simini_path if simini_path is not None
+                     else reference_listing("DATA", source=sim_ini_source(year)))
+    with open(deposition_path(year), newline="") as fh:
         dep = {r["region"]: float(r["deposition_kg_n_per_ha"]) for r in csv.DictReader(fh)}
-    write(v, exp, D, fleg, dep, T, OUT, OUT_PARTS)
+    write(v, exp, D, fleg, dep, T, *out_paths(year))
 
 
 def write(v, exp, D, fleg, dep, T, OUT, OUT_PARTS):
@@ -342,15 +367,16 @@ def write(v, exp, D, fleg, dep, T, OUT, OUT_PARTS):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("src", nargs="?", type=Path, default=BASELINE_REF)
-    ap.add_argument("--simini-data", type=Path, default=SOURCES / "reference" / "simini" / "simini_21730" / "DATA.csv.gz")
+    ap.add_argument("src", nargs="?", type=Path, default=None, help="the year's reference listing (default: "
+                    "paths.reference_dataout)")
+    ap.add_argument("--simini-data", type=Path, default=None, help="a sim_ini DATA listing (CSV.GZ; default: the "
+                    "year's sim_ini on the raw set)")
     ap.add_argument("--gams", type=Path, default=SOURCES / "gams")
-    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's reference) or 2017 (the base year)")
+    ap.add_argument("--year", type=int, default=2030, choices=(2017,) + SIMULATION_YEARS,
+                    help="a simulation year (CAPRI's reference of the year) or 2017 (the base year)")
     ap.add_argument("--download", action="store_true", help="with --year 2017: read CAPREG's 2017 DATA2 from the raw set")
     a = ap.parse_args()
     if a.year == 2017:
         main_2017(a.gams, a.download)
-    elif a.year == 2030:
-        main(a.src, a.simini_data, a.gams)
     else:
-        raise SystemExit(f"--year {a.year}: 2030 or 2017")
+        main(a.src or reference_dataout(a.year), a.simini_data, a.gams, a.year)
