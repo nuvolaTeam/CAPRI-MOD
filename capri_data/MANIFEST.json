@@ -3007,25 +3007,6 @@
    },
    "catalogue_note": "The rates of the voluntary coupled support and the cotton payment per premium group (vcs_2015_2020.gms, CropSpecificPremium_2015_2020.gms). (not re-checked)"
   },
-  "capri_data/2017/policy/cap14_entitlement_levels.csv": {
-   "description": "CAPRI's trend levels of its production activities (DATA(ru, mpact, LEVL, TRD) of sim_ini_21730): the crops' sum is a region's entitlement limit (policy/def_endCut.gms), all of them scale the rural development rates (policy/rd_logic.gms) (tools/build/build_cap14_entitlements.py)",
-   "kind": "coefficients",
-   "vintage": "2030",
-   "domain": "policy",
-   "status": "live",
-   "rows": 11918,
-   "columns": 3,
-   "units": "to be established (value_units: open)",
-   "read_by_model": [
-    "capri_mod/policy/premiums.py",
-    "capri_mod/supply/entitlements.py"
-   ],
-   "origin": {
-    "nature": "capri",
-    "builder": "build_cap14_entitlements"
-   },
-   "catalogue_note": "CAPRI's 2030 trend levels of its crop activities (sim_ini_21730 DATA TRD): the entitlement limit of each region. (not re-checked)"
-  },
   "capri_data/2017/policy/cap14_national_ceilings.csv": {
    "description": "CAPRI's CAP 2014-2020 national ceilings (Regulation 1307/2013 Annex II, p_2013_1307_AnnexII of scen/base_scenarios/CAP_2014_2020.gms) (tools/build/build_cap14_entitlements.py)",
    "kind": "coefficients",
@@ -3063,12 +3044,12 @@
    "catalogue_note": "Transfers from pillar 1 to pillar 2 (cap_2013_2020_transfers.gms). (not re-checked)"
   },
   "capri_data/2017/policy/cap14_settings.csv": {
-   "description": "The CAP 2014-2020 chain's settings: greening share, BPS years, SAPS member states, the endogenously cut schemes (dpEndCut) and the year of the trend levels (tools/build/build_cap14_entitlements.py)",
+   "description": "The CAP 2014-2020 chain's settings: greening share, BPS years, SAPS member states, the endogenously cut schemes (dpEndCut) (tools/build/build_cap14_entitlements.py)",
    "kind": "coefficients",
    "vintage": "2014-2020",
    "domain": "policy",
    "status": "live",
-   "rows": 24,
+   "rows": 23,
    "columns": 4,
    "units": "to be established (value_units: open)",
    "read_by_model": [
@@ -3163,12 +3144,12 @@
    "catalogue_note": "The decoupled complementary national payments' premium groups (CAP_2013_2020_CNDP.gms). (not re-checked)"
   },
   "capri_data/2017/policy/mtr_base_data.csv": {
-   "description": "sim_ini_21730's DATA the MTR port evaluates the premiums at: levels (BAS, TRD), the main yields (YILD) and young animals' inputs (SLGT) at BAS and Y (the simulation year's trend), the historical yields (HSTY) and the milk quota (QUTS COMI) by column (tools/build/build_mtr_inputs.py)",
+   "description": "sim_ini_21730's DATA the MTR port evaluates the premiums at, in the base year's columns: levels (BAS), the main yields (YILD) and young animals' inputs (SLGT) at BAS, the historical yields (HSTY) and the milk quota (QUTS COMI) at BAS and the historical years (tools/build/build_mtr_inputs.py)",
    "kind": "coefficients",
    "vintage": "2017",
    "domain": "policy",
    "status": "live",
-   "rows": 67933,
+   "rows": 34055,
    "columns": 5,
    "units": "to be established (value_units: open)",
    "read_by_model": [
@@ -3176,7 +3157,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs"
+    "builder": "build_mtr_inputs:gams_gams"
    },
    "catalogue_note": "sim_ini_21730's DATA for the MTR port: base-year levels, yields, young animals, historical yields, milk quota. (not re-checked)"
   },
@@ -3194,7 +3175,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs"
+    "builder": "build_mtr_inputs:gams_gams"
    },
    "catalogue_note": "The MTR national ceilings (Reg. 1782/2003 Annex VIII, VIIIa; Reg. 73/2009 Annex IV) and SAPS areas of mtr_until2013.gms. (not re-checked)"
   },
@@ -3212,7 +3193,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs"
+    "builder": "build_mtr_inputs:gams_gams"
    },
    "catalogue_note": "The MTR coupling degrees (TABLE p_couplPercent_E of mtr_until2013.gms). (not re-checked)"
   },
@@ -3230,7 +3211,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs"
+    "builder": "build_mtr_inputs:gams_gams"
    },
    "catalogue_note": "The regional flat rates' NUTS level (p_premToDDTargetNuts of mtr_until2013.gms). (not re-checked)"
   },
@@ -3248,7 +3229,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs"
+    "builder": "build_mtr_inputs:gams_gams"
    },
    "catalogue_note": "The MTR decoupling target assignments of mtr_until2013.gms l. 1566-1581. (not re-checked)"
   },
@@ -3266,7 +3247,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs"
+    "builder": "build_mtr_inputs:gams_gams"
    },
    "catalogue_note": "The MTR decoupling targets of the hybrid models (TABLE p_premToDDTarget_E of mtr_until2013.gms). (not re-checked)"
   },
@@ -3284,7 +3265,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs"
+    "builder": "build_mtr_inputs:gams_gams"
    },
    "catalogue_note": "The BPS key's premium declarations: sim_ini_21730's time series and mtr_until2013.gms's literal assignments (by line). (not re-checked)"
   },
@@ -3302,7 +3283,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs"
+    "builder": "build_mtr_inputs:gams_gams"
    },
    "catalogue_note": "Livestock units per head (p_LUUnits of sim_ini_21730). (not re-checked)"
   },
@@ -3320,7 +3301,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs"
+    "builder": "build_mtr_inputs:gams_gams"
    },
    "catalogue_note": "The Agenda 2000 premium modification factors of 2030 (p_premModifFact of sim_ini_21730). (not re-checked)"
   },
@@ -3338,7 +3319,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs"
+    "builder": "build_mtr_inputs:gams_gams"
    },
    "catalogue_note": "The farms by producer group and modulation size class (p_percAffByModulation of mtr_until2013.gms). (not re-checked)"
   },
@@ -3356,7 +3337,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs"
+    "builder": "build_mtr_inputs:gams_gams"
    },
    "catalogue_note": "The modulation of each size class (Prem_Mod of mtr_until2013.gms). (not re-checked)"
   },
@@ -3374,7 +3355,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs"
+    "builder": "build_mtr_inputs:gams_gams"
    },
    "catalogue_note": "The rule statements of mtr_until2013.gms the MTR port executes, with their labels and numbers. (not re-checked)"
   },
@@ -3391,7 +3372,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs"
+    "builder": "build_mtr_inputs:gams_gams"
    },
    "catalogue_note": "The sets of the MTR port (sim_ini_21730, mtr_until2013.gms, calc_mtr_top.gms). (not re-checked)"
   },
@@ -3409,9 +3390,27 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_mtr_inputs"
+    "builder": "build_mtr_inputs:gams_gams"
    },
    "catalogue_note": "The MTR port's years (SIMYY, %endofMTR%, the coupling's and targets' first years). (not re-checked)"
+  },
+  "capri_data/2017/policy/mtr_year_data_2017.csv": {
+   "description": "DATA of the premium chain in the simulation year's columns for a run of the base year itself (CAPRI's ex-post mode: TRD and Y are BAS, capmod/load_base_data_and_trends.gms l. 653-657, then pol_input/agenda.gms's historical yields at Y): the trend levels (LEVL TRD), the main yields (YILD) and young animals' inputs (SLGT) at Y, the historical yields (HSTY) and the milk quota (QUTS COMI) at TRD and Y (tools/build/build_mtr_inputs.py --year 2017)",
+   "kind": "coefficients",
+   "vintage": "2017",
+   "domain": "policy",
+   "status": "live",
+   "rows": 36682,
+   "columns": 5,
+   "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/policy/mtr.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_mtr_inputs:year_2017"
+   },
+   "catalogue_note": "DATA of the premium chain at the simulation year's columns (TRD, Y) for a run of the base year itself (CAPRI's ex-post mode: the base year's). (not re-checked)"
   },
   "capri_data/2017/policy/nordic_aid_ceilings.csv": {
    "description": "CAPRI's Nordic aid ceilings per scheme and member state (tables 2.6 and 2.10 of nordicaid.gms) (tools/build/build_nordic_aid.py)",
@@ -6714,6 +6713,24 @@
     "builder": "build_cap_ceilings_2030:"
    },
    "catalogue_note": "tools/build/build_cap_ceilings_2030.py; national envelopes of the payments report (CAPRI member states; Norway has none) (not re-checked)"
+  },
+  "capri_data/baselines/capri_ref/1730/policy/mtr_year_data_2030.csv": {
+   "description": "sim_ini_21730's DATA of the premium chain in the simulation year's columns: the 2030 trend levels (LEVL TRD; the crops' sum each regional unit's entitlement limit, policy/def_endCut.gms), the main yields (YILD) and young animals' inputs (SLGT) at Y, the historical yields (HSTY) and the milk quota (QUTS COMI) at TRD and Y (tools/build/build_mtr_inputs.py --year 2030)",
+   "kind": "coefficients",
+   "vintage": "2030",
+   "domain": "policy",
+   "status": "live",
+   "rows": 33878,
+   "columns": 5,
+   "units": "to be established (value_units: open)",
+   "read_by_model": [
+    "capri_mod/policy/mtr.py"
+   ],
+   "origin": {
+    "nature": "capri",
+    "builder": "build_mtr_inputs:year_2030"
+   },
+   "catalogue_note": "sim_ini_21730's DATA of the premium chain at the simulation year's columns (TRD, Y): the 2030 trend levels (the entitlement limit of each region), yields, young animals, historical yields, milk quota. (not re-checked)"
   },
   "capri_data/baselines/capri_ref/1730/policy/premium_output_shares_2030.csv": {
    "description": "The share of a model activity's premium per unit paid under each scheme aggregate for each main output of its CAPRI members (CAPRI's PACT_TO_Y, sets.gms l. 5377-5445), CAPRI's 2030 reference, level-weighted over the members; over the outputs the shares are premium_scheme_shares_2030.csv's; for the premium outlays per product (reports/feoga.gms l. 85-109; income I4). (tools/build/build_cap_ceilings_2030.py)",

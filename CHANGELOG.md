@@ -43,7 +43,10 @@ columns of the simulation year, CAPRI's DATA at "TRD" and "Y", from 2030 files w
   (`capri_mod/supply/entitlements.py crop_trend_levels`) take the year. `cap14_entitlement_levels.csv` and the
   `trend_year` setting are removed; the limit applies at every simulation year other than the base year (as before:
   only 2030 had one).
-- `tools/build/build_cap_ceilings_2030.py --year 2040|2050` reads CAPRI's reference of that year.
+- `tools/build/build_cap_ceilings_2030.py --year 2040|2050` reads CAPRI's reference of that year;
+  `tools/build/build_price_trajectory_2030.py --year 2040|2050` writes that year's premiums (the ported premiums at the
+  year's trend levels, the year's reference for the regions the ports do not cover, the year's sim_ini for the herds:
+  for 2030 now the raw set's sim_ini_21730 instead of its local listing, the same records).
 - `tools/build/build_entitlement_dual.py` lists the regions of the year's trend levels.
 
 Checked: `mtr_base_data.csv` and `mtr_year_data_2030.csv` together hold exactly the old file's 67,933 rows; the 2030

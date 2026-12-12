@@ -1,4 +1,5 @@
-"""CAPRI's 2030 premiums for the model's 2030 baseline, in 2017 money.
+"""CAPRI's premiums of a simulation year for the model's baseline of that year, in 2017 money (2030 by default;
+--year 2040 or 2050 since 13 December 2026: the year's reference, ported premiums, sim_ini and deflator).
 
 CAPRI's 2030 reference is in current prices. The price ratios of the year and the deflator, the median ratio of the
 non-agricultural inputs' unit values (2030/2017 = 1.28 in CAPRI's 2030 reference), are written by
@@ -18,7 +19,7 @@ Since 13 November 2026: the 2030 PRME of the regions the premium ports cover (ca
 the EU's units and member states at CAPRI's trend levels; norway.py) replace the reference's rows; an activity the
 ports give no premium has none (CAPRI's reference has none either: Greece's dairy cows, LEVL > 0 and no PRME). The
 data base activities DCOW, BULF and HEIF take their members' total premium on CAPREG's 2017 level (T30 H17 /
-(H30 L17), _ported_premiums_2030). The reference's rows remain for the regions the ports do not cover. The ports'
+(H30 L17), _ported_premiums). The reference's rows remain for the regions the ports do not cover. The ports'
 open points against the reference: docs/KNOWN_ISSUES.md K140, K142.
 
 Sources: capri_data/validation/greendeal_2030/capri_marginal_terms_ref_2030.csv
@@ -27,15 +28,15 @@ Sources: capri_data/validation/greendeal_2030/capri_marginal_terms_ref_2030.csv
 results/capreg/res_17<CC> (DATA2 at "Y"; raw_set.capreg_data2; until 12 December 2026 from local gdxdump listings
 res_17<MS>.txt, the same records to the last digit).
 
-Written (capri_data/baselines/capri_ref/1730/trajectories/):
-  capri_cap_premium_2030.csv           model region x CAPRI activity: PRME 2030 in 2017 money (per unit)
-  capri_livestock_premium_ratio_2030.csv  model region x model animal: 2030/2017 premium ratio (real,
+Written (capri_data/baselines/capri_ref/17YY/trajectories/, the year's folder; 1730 for 2030):
+  capri_cap_premium_<year>.csv           model region x CAPRI activity: PRME of the year in 2017 money (per unit)
+  capri_livestock_premium_ratio_<year>.csv  model region x model animal: the year's/2017 premium ratio (real,
                                        2017 CAPRI activity levels as weights)
-  capri_livestock_premium_2030.csv     model region x model animal: CAPRI's 2030 premium per model head (2017
-                                       money; sum of LEVL 2017 x PRME 2030 over the model's 2017 heads), for the
-                                       animals CAPRI's 2017 data pay none (Croatia: KNOWN_ISSUES K210)
+  capri_livestock_premium_<year>.csv     model region x model animal: CAPRI's premium of the year per model head (2017
+                                       money; sum of LEVL 2017 x PRME of the year over the model's 2017 heads), for
+                                       the animals CAPRI's 2017 data pay none (Croatia: KNOWN_ISSUES K210)
 
-    python tools/build/build_price_trajectory_2030.py
+    python tools/build/build_price_trajectory_2030.py [--year YEAR]
 """
 from __future__ import annotations
 import argparse, importlib.util, statistics
@@ -64,25 +65,28 @@ def _load(path):
     return mod
 
 
-def _ported_premiums_2030(p30: pd.DataFrame):
-    """CAPRI's 2030 premiums per activity unit from the ported premium module (capri_mod/policy/premiums.py at CAPRI's
-    trend levels: the EU's units and member states, level-weighted as aggreg_ppepay.gms; norway.py: Norway's units),
-    in place of the reference's rows for the regions they cover; and, for the data base activities (DCOW, BULF, HEIF,
-    codes/capri/DACT_TO_PACT.csv) of those regions, (T30, H30, H17): the members' total premium at the trend levels,
-    their herd at the trend levels and at the base (LEVL x DAYS / 365, sim_ini_21730's DATA "TRD"/"Y" and "BAS")."""
+def _ported_premiums(prme_year: pd.DataFrame, year: int):
+    """CAPRI's premiums per activity unit of the simulation year from the ported premium module
+    (capri_mod/policy/premiums.py at CAPRI's trend levels of the year: the EU's units and member states, level-weighted
+    as aggreg_ppepay.gms; norway.py: Norway's units), in place of the reference's rows for the regions they cover; and,
+    for the data base activities (DCOW, BULF, HEIF, codes/capri/DACT_TO_PACT.csv) of those regions, (total premium,
+    herd of the year, herd of 2017): the members' total premium at the trend levels, their herd at the trend levels and
+    at the base (LEVL x DAYS / 365, the year's sim_ini DATA "TRD"/"Y" and "BAS": the raw set's sim_ini_21730 for 2030,
+    capri-mod's own for 2040 and 2050, tools/lib/raw_set.sim_ini_source; until 13 December 2026 the local listing of
+    sim_ini_21730, the same records)."""
     import csv as _csv
     import gzip as _gz
     sys.path.insert(0, str(ROOT))
-    from capri_mod.external_paths import REFERENCE
+    from raw_set import ReferenceDir, sim_ini_source
     from capri_mod.policy import norway as _nw
     from capri_mod.policy import premiums as _pm
-    trend = _pm.trend_levels(2030)
-    prme = _pm.prme_table(2030, 2017)
-    for (u, a, _s), v in _nw.norway_premiums(2030).items():
+    trend = _pm.trend_levels(year)
+    prme = _pm.prme_table(year, 2017)
+    for (u, a, _s), v in _nw.norway_premiums(year).items():
         prme[(u, a)] = prme.get((u, a), 0.0) + v
-    ported = sorted({r for r, _ in prme} & set(p30.index))
+    ported = sorted({r for r, _ in prme} & set(prme_year.index))
     mpact = set(_read_csv(DATA_DIR / "codes" / "capri" / "MPACT.csv").code)
-    out = p30.copy()
+    out = prme_year.copy()
     for r in ported:
         for a in out.columns:
             if a in mpact:
@@ -97,7 +101,7 @@ def _ported_premiums_2030(p30: pd.DataFrame):
     want = {m for a in aggs for m in members[a]}
     units = {u for u, _ in trend}
     D = {}
-    with _gz.open(REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz", "rt") as f:
+    with _gz.open(ReferenceDir(sim_ini_source(year)) / "DATA.csv.gz", "rt") as f:
         for r in _csv.DictReader(f):
             if r["d0"] in units and r["d1"] in want and r["d2"] in ("LEVL", "DAYS", "PRME") and r["d3"] in ("BAS", "Y"):
                 D[(r["d0"], r["d1"], r["d2"], r["d3"])] = float(r["value"])
@@ -106,27 +110,30 @@ def _ported_premiums_2030(p30: pd.DataFrame):
     for a in aggs:
         acc = defaultdict(lambda: [0.0, 0.0, 0.0])
         for u in sorted(units):
-            t30 = h30 = h17 = 0.0
+            total_year = herd_year = herd_2017 = 0.0
             for m in members[a]:
-                L30 = trend.get((u, m), 0.0)
-                t30 += float(prme.get((u, m), 0.0) or 0.0) * L30
-                h30 += L30 * D.get((u, m, "DAYS", "Y"), 0.0) / 365.0
-                h17 += D.get((u, m, "LEVL", "BAS"), 0.0) * D.get((u, m, "DAYS", "BAS"), 0.0) / 365.0
-            if h30 or h17:
+                level_year = trend.get((u, m), 0.0)
+                total_year += float(prme.get((u, m), 0.0) or 0.0) * level_year
+                herd_year += level_year * D.get((u, m, "DAYS", "Y"), 0.0) / 365.0
+                herd_2017 += D.get((u, m, "LEVL", "BAS"), 0.0) * D.get((u, m, "DAYS", "BAS"), 0.0) / 365.0
+            if herd_year or herd_2017:
                 for k in {u, capri_ms(u)}:              # a member state of one unit counted once
                     x = acc[k]
-                    x[0] += t30; x[1] += h30; x[2] += h17
-        for k, (t30, h30, h17) in acc.items():
+                    x[0] += total_year; x[1] += herd_year; x[2] += herd_2017
+        for k, (total_year, herd_year, herd_2017) in acc.items():
             if k in ported:
-                herd[(k, a)] = (t30, h30, h17)
+                herd[(k, a)] = (total_year, herd_year, herd_2017)
     return out, herd
 
 
 def main() -> None:
-    argparse.ArgumentParser().parse_args()
-    val = DATA_DIR / "validation" / "greendeal_2030"
-    out = DATA_DIR / "baselines" / "capri_ref" / "1730" / "trajectories"
-    terms = _read_csv(val / "capri_marginal_terms_ref_2030.csv")
+    from paths import SIMULATION_YEARS, data_year
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--year", type=int, default=2030, choices=[int(y) for y in SIMULATION_YEARS])
+    year = ap.parse_args().year
+    val = DATA_DIR / "validation" / f"greendeal_{year}"
+    out = data_year(year) / "trajectories"
+    terms = _read_csv(val / f"capri_marginal_terms_ref_{year}.csv")
 
     # --- CAPREG's 2017 results: regional PRME and LEVL
     prme17, levl17 = defaultdict(dict), defaultdict(dict)
@@ -135,18 +142,18 @@ def main() -> None:
 
     # --- the deflator per member state, from the year's price ratios (tools/build/build_price_ratios.py), by the two
     # letters of its national row as there (TU for Turkey's "TUR")
-    ratios = _read_csv(out / "capri_price_ratios_2030.csv")
+    ratios = _read_csv(out / f"capri_price_ratios_{year}.csv")
     deflator_of_ms = ratios.groupby("ms")["deflator"].first().to_dict()
 
     def deflator(region):
         """The deflator of a model region's or CAPRI region's member state, None without one."""
         return deflator_of_ms.get(_national_code(region)[:2])
 
-    # --- premiums: 2030 PRME per unit (CAPRI regions and national rows) in 2017 money
-    p30 = terms[terms["item"] == "PRME"].pivot_table(index="region", columns="activity", values="value")
+    # --- premiums: the year's PRME per unit (CAPRI regions and national rows) in 2017 money
+    prme_year = terms[terms["item"] == "PRME"].pivot_table(index="region", columns="activity", values="value")
     # the EU's and Norway's from the ported premium module at CAPRI's trend levels; the regions the ports
     # do not cover (the UK, the Western Balkans, Turkey) keep CAPRI's reference
-    p30, herd = _ported_premiums_2030(p30)
+    prme_year, herd = _ported_premiums(prme_year, year)
     sys_path = str(ROOT)
     import sys; sys.path.insert(0, sys_path)
     from capri_mod.data.loaders import load_cap_premium, load_regional_animal_numbers  # the tables needed (load_all_data read every model input, a dependency cycle in the data pipeline; 29 Oct 2026)
@@ -167,17 +174,17 @@ def main() -> None:
               if kind == "crop" and ";" not in str(k) and str(k) != str(c)}
 
     def source(reg):
-        """CAPRI region with 2030 premiums for a model region, else its national row."""
+        """CAPRI region with premiums of the year for a model region, else its national row."""
         c8 = to_c8.get(reg)
-        if c8 in p30.index:
+        if c8 in prme_year.index:
             return c8
         n = mr.national_code(reg)
-        return n if n in p30.index else None
+        return n if n in prme_year.index else None
 
     # the model's crops without a base-year premium column (NECR, which CAPREG does not have in 2017: no level, no
     # premium; KNOWN_ISSUES K216, until 28 November 2026 left out, so its 2030 premium too) take a column of their own
     from capri_mod.data.definitions import CROPS as _CROPS
-    cols = list(cap.columns) + [c for c in _CROPS if c not in cap.columns and COLMAP.get(c, c) in p30.columns]
+    cols = list(cap.columns) + [c for c in _CROPS if c not in cap.columns and COLMAP.get(c, c) in prme_year.columns]
     capn = pd.DataFrame(index=cap.index, columns=cols, dtype=float)
     for reg in cap.index:
         src = source(reg)
@@ -186,17 +193,17 @@ def main() -> None:
         df_ = deflator(reg) if deflator(reg) is not None else deflator(src)
         for col in cols:
             a = COLMAP.get(col, col)
-            v = p30.at[src, a] if a in p30.columns else float("nan")
+            v = prme_year.at[src, a] if a in prme_year.columns else float("nan")
             if pd.notna(v):
                 capn.at[reg, col] = float(v) / df_
-    capn.to_csv(out / "capri_cap_premium_2030.csv")
+    capn.to_csv(out / f"capri_cap_premium_{year}.csv")
 
     lsk = pd.DataFrame(index=herds.index, columns=sorted(set(c2m.values())), dtype=float)
     # CAPRI's 2030 premium per model head itself (2017 money): sum over the members of L17 x PRME30 over the model's 2017
     # head count, what the 2017 coefficient (LEVL17 x PRME17 / heads, build_livestock_premium_coef.py) x the ratio
     # gives wherever the 2017 premium is not zero; used where it is (Croatia, whose animals CAPRI's 2017 data pay none:
     # KNOWN_ISSUES K210)
-    lsk30 = pd.DataFrame(index=herds.index, columns=sorted(set(c2m.values())), dtype=float)
+    premium_per_head = pd.DataFrame(index=herds.index, columns=sorted(set(c2m.values())), dtype=float)
     for reg in herds.index:
         src = source(reg)
         df_ = deflator(reg)
@@ -206,23 +213,24 @@ def main() -> None:
         num, den = defaultdict(float), defaultdict(float)
         for ca, ma in c2m.items():
             L = lv.get(ca, 0.0); a17 = p7.get(ca, 0.0)
-            a30 = float(p30.at[src, ca]) if ca in p30.columns and pd.notna(p30.at[src, ca]) else None
+            premium_year = (float(prme_year.at[src, ca]) if ca in prme_year.columns and pd.notna(prme_year.at[src, ca])
+                            else None)
             if (src, ca) in herd:
                 # a data base activity of the ports' regions (DCOW, BULF, HEIF): its members' premium per head of
                 # their herd, on CAPREG's 2017 level of the activity (CAPRI's level of BULF moves with the members'
                 # herd, LEVL x DAYS / 365; claude/p2_integration_design.md): T30 H17 / (H30 L17)
-                t30, h30, h17 = herd[(src, ca)]
-                a30 = t30 * h17 / (h30 * L) if (h30 > 0 and L > 0) else None
-            if L > 0 and a30 is not None:
-                num[ma] += L * a30 / df_; den[ma] += L * a17
+                total_year, herd_year, herd_2017 = herd[(src, ca)]
+                premium_year = total_year * herd_2017 / (herd_year * L) if (herd_year > 0 and L > 0) else None
+            if L > 0 and premium_year is not None:
+                num[ma] += L * premium_year / df_; den[ma] += L * a17
         for ma in num:
             if den[ma] > 1e-9:
                 lsk.at[reg, ma] = num[ma] / den[ma]
             h17 = float(herds.at[reg, ma]) if ma in herds.columns and pd.notna(herds.at[reg, ma]) else 0.0
             if h17 > 0 and num[ma] > 0:
-                lsk30.at[reg, ma] = num[ma] / h17
-    lsk.to_csv(out / "capri_livestock_premium_ratio_2030.csv")
-    lsk30.to_csv(out / "capri_livestock_premium_2030.csv")
+                premium_per_head.at[reg, ma] = num[ma] / h17
+    lsk.to_csv(out / f"capri_livestock_premium_ratio_{year}.csv")
+    premium_per_head.to_csv(out / f"capri_livestock_premium_{year}.csv")
     print(f"deflator median {statistics.median(deflator_of_ms.values()):.4f} (range "
           f"{min(deflator_of_ms.values()):.4f}-{max(deflator_of_ms.values()):.4f}); cap premiums "
           f"{int(capn.notna().sum().sum())} cells; livestock premium ratios {int(lsk.notna().sum().sum())} cells")

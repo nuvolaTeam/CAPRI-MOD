@@ -1483,6 +1483,7 @@
    "code": [
     "capri_mod/__init__.py",
     "capri_mod/csvio.py",
+    "capri_mod/paths.py",
     "tools/build/build_cap14_entitlements.py",
     "tools/lib/paths.py",
     "tools/lib/raw_set.py"
@@ -1504,7 +1505,6 @@
     "capri_data/2017/policy/cap14_ceiling_shares.csv",
     "capri_data/2017/policy/cap14_coupled_ceilings.csv",
     "capri_data/2017/policy/cap14_coupled_rates.csv",
-    "capri_data/2017/policy/cap14_entitlement_levels.csv",
     "capri_data/2017/policy/cap14_national_ceilings.csv",
     "capri_data/2017/policy/cap14_pillar_transfers.csv",
     "capri_data/2017/policy/cap14_settings.csv",
@@ -1526,6 +1526,7 @@
    "code": [
     "capri_mod/__init__.py",
     "capri_mod/csvio.py",
+    "capri_mod/paths.py",
     "capri_mod/tableio.py",
     "tools/build/build_cap_ceilings_2030.py",
     "tools/lib/_grep.py",
@@ -1559,7 +1560,6 @@
     "capri_data/2017/policy/cap14_ceiling_shares.csv",
     "capri_data/2017/policy/cap14_coupled_ceilings.csv",
     "capri_data/2017/policy/cap14_coupled_rates.csv",
-    "capri_data/2017/policy/cap14_entitlement_levels.csv",
     "capri_data/2017/policy/cap14_national_ceilings.csv",
     "capri_data/2017/policy/cap14_pillar_transfers.csv",
     "capri_data/2017/policy/cap14_settings.csv",
@@ -1578,6 +1578,7 @@
     "capri_data/2017/policy/mtr_rules.csv",
     "capri_data/2017/policy/mtr_sets.csv",
     "capri_data/2017/policy/mtr_settings.csv",
+    "capri_data/2017/policy/mtr_year_data_2017.csv",
     "capri_data/2017/policy/nordic_aid_ceilings.csv",
     "capri_data/2017/policy/nordic_aid_rates.csv",
     "capri_data/2017/policy/nordic_aid_region_shares.csv",
@@ -1602,6 +1603,7 @@
     "capri_data/codes/capri/FODDO.csv",
     "capri_data/codes/capri/MAP_RR.csv",
     "capri_data/codes/capri/MCACT.csv",
+    "capri_data/codes/capri/MPACT.csv",
     "capri_data/codes/capri/MSAGG.csv",
     "capri_data/codes/capri/Map_prd.csv",
     "capri_data/codes/capri/NUTS0.csv",
@@ -1618,6 +1620,7 @@
     "capri_data/codes/capri/REGEU1015.csv",
     "capri_data/codes/capri/RM.csv",
     "capri_data/codes/capri/RMTP.csv",
+    "capri_data/codes/capri/RU.csv",
     "capri_data/codes/capri/R_RAGG.csv",
     "capri_data/codes/capri/SRNUTS1.csv",
     "capri_data/codes/capri/SRNUTS2.csv",
@@ -1680,6 +1683,7 @@
     "capri_mod/market/supply_fixings.py",
     "capri_mod/market/welfare.py",
     "capri_mod/params.py",
+    "capri_mod/paths.py",
     "capri_mod/policy/__init__.py",
     "capri_mod/policy/bps.py",
     "capri_mod/policy/cap14_premiums.py",
@@ -4027,13 +4031,16 @@
    "builder": "build_entitlement_dual",
    "args": [],
    "inputs": [
-    "capri_data/2017/policy/cap14_entitlement_levels.csv",
+    "capri_data/baselines/capri_ref/1730/policy/mtr_year_data_2030.csv",
     "capri_data/baselines/capri_ref/1730/trajectories/capri_price_ratios_2030.csv",
+    "capri_data/codes/capri/RU.csv",
     "capri_data/codes/capri_member_state_codes.csv",
     "capri_data/codes/eu_market_blocks.csv",
     "capri_data/codes/regional_units.csv"
    ],
    "code": [
+    "capri_mod/__init__.py",
+    "capri_mod/paths.py",
     "tools/build/build_entitlement_dual.py",
     "tools/lib/_grep.py",
     "tools/lib/_model_regions.py",
@@ -9868,7 +9875,7 @@
    ]
   },
   {
-   "task": "build_mtr_inputs",
+   "task": "build_mtr_inputs:gams_gams",
    "builder": "build_mtr_inputs",
    "args": [
     "--gams",
@@ -9880,6 +9887,7 @@
    "code": [
     "capri_mod/__init__.py",
     "capri_mod/csvio.py",
+    "capri_mod/paths.py",
     "tools/build/build_cap14_entitlements.py",
     "tools/build/build_mtr_inputs.py",
     "tools/lib/paths.py",
@@ -12021,7 +12029,6 @@
     "capri_data/2017/policy/cap14_ceiling_shares.csv",
     "capri_data/2017/policy/cap14_coupled_ceilings.csv",
     "capri_data/2017/policy/cap14_coupled_rates.csv",
-    "capri_data/2017/policy/cap14_entitlement_levels.csv",
     "capri_data/2017/policy/cap14_national_ceilings.csv",
     "capri_data/2017/policy/cap14_pillar_transfers.csv",
     "capri_data/2017/policy/cap14_settings.csv",
@@ -12059,6 +12066,7 @@
     "capri_data/2017/policy/rd_sweden_expert.csv",
     "capri_data/2017/supply/animal_numbers.csv",
     "capri_data/2017/supply/cap_premium_activity.csv",
+    "capri_data/baselines/capri_ref/1730/policy/mtr_year_data_2030.csv",
     "capri_data/baselines/capri_ref/1730/trajectories/capri_price_ratios_2030.csv",
     "capri_data/codes/capri/CACT_TO_NGRP.csv",
     "capri_data/codes/capri/CFACTOR_ARAB.csv",
@@ -12084,6 +12092,7 @@
     "capri_data/codes/capri/REGEU1015.csv",
     "capri_data/codes/capri/RM.csv",
     "capri_data/codes/capri/RMTP.csv",
+    "capri_data/codes/capri/RU.csv",
     "capri_data/codes/capri/R_RAGG.csv",
     "capri_data/codes/capri/SRNUTS1.csv",
     "capri_data/codes/capri/SRNUTS2.csv",
@@ -17460,6 +17469,89 @@
    ],
    "outputs": [
     "capri_data/baselines/capri_ref/1730/trajectories/capri_price_ratios_2030.csv"
+   ]
+  },
+  {
+   "task": "build_mtr_inputs:year_2017",
+   "builder": "build_mtr_inputs",
+   "args": [
+    "--year",
+    "2017"
+   ],
+   "inputs": [
+    "capri_data/codes/capri/CACT_TO_NGRP.csv",
+    "capri_data/codes/capri/CFACTOR_ARAB.csv",
+    "capri_data/codes/capri/FEED_TRD.csv",
+    "capri_data/codes/capri/MAP_RR.csv",
+    "capri_data/codes/capri/NUTS0.csv",
+    "capri_data/codes/capri/OILS.csv",
+    "capri_data/codes/capri/PACT_TO_Y.csv",
+    "capri_data/codes/capri/PERM_NGRP.csv",
+    "capri_data/codes/capri/PSG_TO_A.csv",
+    "capri_data/codes/capri/RM.csv",
+    "capri_data/codes/capri/RMTP.csv",
+    "capri_data/codes/capri_member_state_codes.csv",
+    "capri_data/codes/eu_market_blocks.csv",
+    "capri_data/codes/model_activities.csv",
+    "capri_data/codes/model_activity_classes.csv",
+    "capri_data/codes/model_cattle_splits.csv",
+    "capri_data/codes/model_commodities.csv",
+    "capri_data/codes/model_land_types.csv",
+    "capri_data/codes/model_price_follows.csv",
+    "capri_data/codes/model_trade_regions.csv",
+    "capri_data/codes/regional_units.csv",
+    "capri_data/codes/rms_to_rm.csv",
+    "tools/pipeline/capri_raw_manifest.json"
+   ],
+   "code": [
+    "capri_mod/__init__.py",
+    "capri_mod/csvio.py",
+    "capri_mod/data/__init__.py",
+    "capri_mod/data/definitions.py",
+    "capri_mod/data/inputs.py",
+    "capri_mod/data/land_market_io.py",
+    "capri_mod/data/loaders.py",
+    "capri_mod/data/nested_tables.py",
+    "capri_mod/paths.py",
+    "capri_mod/tableio.py",
+    "tools/build/build_cap14_entitlements.py",
+    "tools/build/build_mtr_inputs.py",
+    "tools/build/build_sim_ini_data.py",
+    "tools/lib/_sources_io.py",
+    "tools/lib/paths.py",
+    "tools/lib/raw_set.py"
+   ],
+   "external": [
+    "$RAW/capri/results/simini/sim_ini_21730"
+   ],
+   "outputs": [
+    "capri_data/2017/policy/mtr_year_data_2017.csv"
+   ]
+  },
+  {
+   "task": "build_mtr_inputs:year_2030",
+   "builder": "build_mtr_inputs",
+   "args": [
+    "--year",
+    "2030"
+   ],
+   "inputs": [
+    "tools/pipeline/capri_raw_manifest.json"
+   ],
+   "code": [
+    "capri_mod/__init__.py",
+    "capri_mod/csvio.py",
+    "capri_mod/paths.py",
+    "tools/build/build_cap14_entitlements.py",
+    "tools/build/build_mtr_inputs.py",
+    "tools/lib/paths.py",
+    "tools/lib/raw_set.py"
+   ],
+   "external": [
+    "$RAW/capri/results/simini/sim_ini_21730"
+   ],
+   "outputs": [
+    "capri_data/baselines/capri_ref/1730/policy/mtr_year_data_2030.csv"
    ]
   }
  ]

@@ -6623,6 +6623,7 @@
      "build_manure_trade_base",
      "build_mitigation_inputs",
      "build_model_premium_prices",
+     "build_mtr_inputs",
      "build_n_cascade",
      "build_n_leaching",
      "build_nh3_factors",
@@ -7039,6 +7040,7 @@
      "build_manure_trade_base",
      "build_mitigation_inputs",
      "build_model_premium_prices",
+     "build_mtr_inputs",
      "build_n_cascade",
      "build_n_leaching",
      "build_nh3_factors",
@@ -8716,6 +8718,7 @@
      "build_manure_trade_base",
      "build_mitigation_inputs",
      "build_model_premium_prices",
+     "build_mtr_inputs",
      "build_n_cascade",
      "build_n_leaching",
      "build_nh3_factors",
@@ -11538,6 +11541,7 @@
     ],
     "builders": [
      "build_cap_ceilings_2030",
+     "build_mtr_inputs",
      "build_price_trajectory_2030",
      "build_ration_trajectory_2030",
      "build_trim_demand"
@@ -11941,6 +11945,7 @@
    "read_by": {
     "model": [],
     "builders": [
+     "build_cap_ceilings_2030",
      "build_price_trajectory_2030",
      "build_ration_trajectory_2030"
     ],
@@ -12577,6 +12582,7 @@
     "model": [],
     "builders": [
      "build_cap_ceilings_2030",
+     "build_mtr_inputs",
      "build_price_trajectory_2030"
     ],
     "checks": [
@@ -12909,7 +12915,9 @@
    "notes": [],
    "read_by": {
     "model": [],
-    "builders": [],
+    "builders": [
+     "build_mtr_inputs"
+    ],
     "checks": [
      "tools/check/make_provenance.py"
     ],
@@ -13679,6 +13687,7 @@
      "build_manure_trade_base",
      "build_mitigation_inputs",
      "build_model_premium_prices",
+     "build_mtr_inputs",
      "build_n_cascade",
      "build_n_leaching",
      "build_nh3_factors",
@@ -13811,6 +13820,7 @@
      "build_manure_trade_base",
      "build_mitigation_inputs",
      "build_model_premium_prices",
+     "build_mtr_inputs",
      "build_n_cascade",
      "build_n_leaching",
      "build_nh3_factors",
@@ -14218,6 +14228,7 @@
     ],
     "builders": [
      "build_cap_ceilings_2030",
+     "build_mtr_inputs",
      "build_price_trajectory_2030"
     ],
     "checks": [
@@ -15044,6 +15055,7 @@
      "build_manure_trade_base",
      "build_mitigation_inputs",
      "build_model_premium_prices",
+     "build_mtr_inputs",
      "build_n_cascade",
      "build_n_leaching",
      "build_nh3_factors",
@@ -15375,6 +15387,7 @@
      "build_manure_trade_base",
      "build_mitigation_inputs",
      "build_model_premium_prices",
+     "build_mtr_inputs",
      "build_n_cascade",
      "build_n_leaching",
      "build_nh3_factors",
@@ -15696,6 +15709,9 @@
    "read_by": {
     "model": [],
     "builders": [
+     "build_cap_ceilings_2030",
+     "build_entitlement_dual",
+     "build_price_trajectory_2030",
      "build_ration_trajectory_2030"
     ],
     "checks": [
@@ -53104,6 +53120,7 @@
      "build_manure_trade_base",
      "build_mitigation_inputs",
      "build_model_premium_prices",
+     "build_mtr_inputs",
      "build_n_cascade",
      "build_n_leaching",
      "build_nh3_factors",
@@ -53356,6 +53373,7 @@
      "build_manure_trade_base",
      "build_mitigation_inputs",
      "build_model_premium_prices",
+     "build_mtr_inputs",
      "build_n_cascade",
      "build_n_leaching",
      "build_nh3_factors",
@@ -53518,6 +53536,7 @@
      "build_manure_trade_base",
      "build_mitigation_inputs",
      "build_model_premium_prices",
+     "build_mtr_inputs",
      "build_n_cascade",
      "build_n_leaching",
      "build_nh3_factors",
@@ -53738,6 +53757,7 @@
      "build_manure_trade_base",
      "build_mitigation_inputs",
      "build_model_premium_prices",
+     "build_mtr_inputs",
      "build_n_cascade",
      "build_n_leaching",
      "build_nh3_factors",
@@ -53940,6 +53960,7 @@
      "build_manure_trade_base",
      "build_mitigation_inputs",
      "build_model_premium_prices",
+     "build_mtr_inputs",
      "build_n_cascade",
      "build_n_leaching",
      "build_nh3_factors",
@@ -54192,6 +54213,7 @@
      "build_manure_trade_base",
      "build_mitigation_inputs",
      "build_model_premium_prices",
+     "build_mtr_inputs",
      "build_n_cascade",
      "build_n_leaching",
      "build_nh3_factors",
@@ -54337,6 +54359,7 @@
      "build_manure_trade_base",
      "build_mitigation_inputs",
      "build_model_premium_prices",
+     "build_mtr_inputs",
      "build_n_cascade",
      "build_n_leaching",
      "build_nh3_factors",
@@ -59113,7 +59136,7 @@
     "nature": "capri",
     "origins": "CAPRI",
     "builder": "build_entitlement_dual",
-    "sources": "$EXPORTS/res_2_1730greendeal_refdefaulta.zip; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/capreg/res_17AL; $RAW/capri/results/capreg/res_17AT; $RAW/capri/results/capreg/res_17BA; $RAW/capri/results/capreg/res_17BG; $RAW/capri/results/capreg/res_17BL; $RAW/capri/results/capreg/res_17CS; $RAW/capri/results/capreg/res_17CY; $RAW/capri/results/capreg/res_17CZ; $RAW/capri/results/capreg/res_17DE; $RAW/capri/results/capreg/res_17DK; $RAW/capri/results/capreg/res_17EE; $RAW/capri/results/capreg/res_17EL; $RAW/capri/results/capreg/res_17ES; $RAW/capri/results/capreg/res_17FI; $RAW/capri/results/capreg/res_17FR; $RAW/capri/results/capreg/res_17HR; $RAW/capri/results/capreg/res_17HU; $RAW/capri/results/capreg/res_17IR; $RAW/capri/results/capreg/res_17IT; $RAW/capri/results/capreg/res_17KO; $RAW/capri/results/capreg/res_17LT; $RAW/capri/results/capreg/res_17LV; $RAW/capri/results/capreg/res_17MK; $RAW/capri/results/capreg/res_17MO; $RAW/capri/results/capreg/res_17MT; $RAW/capri/results/capreg/res_17NL; $RAW/capri/results/capreg/res_17NO; $RAW/capri/results/capreg/res_17PL; $RAW/capri/results/capreg/res_17PT; $RAW/capri/results/capreg/res_17RO; $RAW/capri/results/capreg/res_17SE; $RAW/capri/results/capreg/res_17SI; $RAW/capri/results/capreg/res_17SK; $RAW/capri/results/capreg/res_17TU; $RAW/capri/results/capreg/res_17UK; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg; $SOURCES/gams/pol_input/mtr_until2013.gms; $SOURCES/gams/policy/policy_sets.gms; $SOURCES/gams/scen/Premiums/Coupling/CAP_2013_2020_CNDP.gms; $SOURCES/gams/scen/Premiums/Coupling/CAP_2013_2020_cscs.gms; $SOURCES/gams/scen/Premiums/Coupling/CAP_2013_2020_vcs.gms; $SOURCES/gams/scen/Premiums/Coupling/CNDP_2015_2020.gms; $SOURCES/gams/scen/Premiums/Coupling/CropSpecificPremium_2015_2020.gms; $SOURCES/gams/scen/Premiums/Coupling/vcs_2015_2020.gms; $SOURCES/gams/scen/Premiums/cap_2013_2020_transfers.gms; $SOURCES/gams/scen/base_scenarios/CAP_2014_2020.gms"
+    "sources": "$EXPORTS/res_2_1730greendeal_refdefaulta.zip; $RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/data_market_1730defaulta; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/capreg/res_17AL; $RAW/capri/results/capreg/res_17AT; $RAW/capri/results/capreg/res_17BA; $RAW/capri/results/capreg/res_17BG; $RAW/capri/results/capreg/res_17BL; $RAW/capri/results/capreg/res_17CS; $RAW/capri/results/capreg/res_17CY; $RAW/capri/results/capreg/res_17CZ; $RAW/capri/results/capreg/res_17DE; $RAW/capri/results/capreg/res_17DK; $RAW/capri/results/capreg/res_17EE; $RAW/capri/results/capreg/res_17EL; $RAW/capri/results/capreg/res_17ES; $RAW/capri/results/capreg/res_17FI; $RAW/capri/results/capreg/res_17FR; $RAW/capri/results/capreg/res_17HR; $RAW/capri/results/capreg/res_17HU; $RAW/capri/results/capreg/res_17IR; $RAW/capri/results/capreg/res_17IT; $RAW/capri/results/capreg/res_17KO; $RAW/capri/results/capreg/res_17LT; $RAW/capri/results/capreg/res_17LV; $RAW/capri/results/capreg/res_17MK; $RAW/capri/results/capreg/res_17MO; $RAW/capri/results/capreg/res_17MT; $RAW/capri/results/capreg/res_17NL; $RAW/capri/results/capreg/res_17NO; $RAW/capri/results/capreg/res_17PL; $RAW/capri/results/capreg/res_17PT; $RAW/capri/results/capreg/res_17RO; $RAW/capri/results/capreg/res_17SE; $RAW/capri/results/capreg/res_17SI; $RAW/capri/results/capreg/res_17SK; $RAW/capri/results/capreg/res_17TU; $RAW/capri/results/capreg/res_17UK; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
    },
    "notes": [],
    "read_by": {
@@ -59123,74 +59146,6 @@
     "builders": [],
     "checks": [],
     "tests": []
-   }
-  },
-  "pol_cap14_entitlement_levels": {
-   "file": "capri_data/2017/policy/cap14_entitlement_levels.csv",
-   "declared_in": "24_policy_more.sql",
-   "layout": [],
-   "comment": "CAPRI's trend levels of its production activities (DATA(ru, mpact, LEVL, TRD) of sim_ini_21730): the crops' sum is a region's entitlement limit (policy/def_endCut.gms), all of them scale the rural development rates (policy/rd_logic.gms) (tools/build/build_cap14_entitlements.py)",
-   "columns": [
-    {
-     "name": "region",
-     "type": "VARCHAR",
-     "not_null": true
-    },
-    {
-     "name": "activity",
-     "type": "VARCHAR",
-     "not_null": true
-    },
-    {
-     "name": "trd_kha",
-     "type": "DOUBLE",
-     "not_null": true
-    }
-   ],
-   "primary_key": [
-    "region",
-    "activity"
-   ],
-   "unique": [],
-   "foreign_keys": [],
-   "checks": [],
-   "units": [
-    {
-     "item": "trd_kha",
-     "unit": null,
-     "status": "open",
-     "basis": "cap14_entitlement_levels.trd_kha: 1000 ha (crops) or 1000 heads (animals)"
-    }
-   ],
-   "provenance": {
-    "nature": "capri",
-    "origins": "CAPRI",
-    "builder": "build_cap14_entitlements",
-    "sources": "$RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/pol_input/mtr_until2013.gms; $SOURCES/gams/policy/policy_sets.gms; $SOURCES/gams/scen/Premiums/Coupling/CAP_2013_2020_CNDP.gms; $SOURCES/gams/scen/Premiums/Coupling/CAP_2013_2020_cscs.gms; $SOURCES/gams/scen/Premiums/Coupling/CAP_2013_2020_vcs.gms; $SOURCES/gams/scen/Premiums/Coupling/CNDP_2015_2020.gms; $SOURCES/gams/scen/Premiums/Coupling/CropSpecificPremium_2015_2020.gms; $SOURCES/gams/scen/Premiums/Coupling/vcs_2015_2020.gms; $SOURCES/gams/scen/Premiums/cap_2013_2020_transfers.gms; $SOURCES/gams/scen/base_scenarios/CAP_2014_2020.gms"
-   },
-   "notes": [],
-   "read_by": {
-    "model": [
-     "capri_mod/policy/premiums.py",
-     "capri_mod/supply/entitlements.py"
-    ],
-    "builders": [
-     "build_cap_ceilings_2030",
-     "build_entitlement_dual",
-     "build_price_trajectory_2030"
-    ],
-    "checks": [
-     "tools/check/make_provenance.py"
-    ],
-    "tests": [
-     "capri_mod/tests/test_bps.py",
-     "capri_mod/tests/test_declared.py",
-     "capri_mod/tests/test_mtr.py",
-     "capri_mod/tests/test_nordic_aid.py",
-     "capri_mod/tests/test_premium_cut.py",
-     "capri_mod/tests/test_premiums.py",
-     "capri_mod/tests/test_rd.py"
-    ]
    }
   },
   "pol_cap14_national_ceilings": {
@@ -59325,7 +59280,7 @@
    "file": "capri_data/2017/policy/cap14_settings.csv",
    "declared_in": "24_policy_more.sql",
    "layout": [],
-   "comment": "The CAP 2014-2020 chain's settings: greening share, BPS years, SAPS member states, the endogenously cut schemes (dpEndCut) and the year of the trend levels (tools/build/build_cap14_entitlements.py)",
+   "comment": "The CAP 2014-2020 chain's settings: greening share, BPS years, SAPS member states, the endogenously cut schemes (dpEndCut) (tools/build/build_cap14_entitlements.py)",
    "columns": [
     {
      "name": "item",
@@ -60091,7 +60046,7 @@
    "file": "capri_data/2017/policy/mtr_base_data.csv",
    "declared_in": "24_policy_more.sql",
    "layout": [],
-   "comment": "sim_ini_21730's DATA the MTR port evaluates the premiums at: levels (BAS, TRD), the main yields (YILD) and young animals' inputs (SLGT) at BAS and Y (the simulation year's trend), the historical yields (HSTY) and the milk quota (QUTS COMI) by column (tools/build/build_mtr_inputs.py)",
+   "comment": "sim_ini_21730's DATA the MTR port evaluates the premiums at, in the base year's columns: levels (BAS), the main yields (YILD) and young animals' inputs (SLGT) at BAS, the historical yields (HSTY) and the milk quota (QUTS COMI) at BAS and the historical years (tools/build/build_mtr_inputs.py)",
    "columns": [
     {
      "name": "region",
@@ -60139,7 +60094,7 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_mtr_inputs",
+    "builder": "build_mtr_inputs:gams_gams",
     "sources": "$RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/pol_input/mtr_until2013.gms; $SOURCES/gams/policy/calc_mtr_top.gms; $SOURCES/gams/scen/base_scenarios/CAP_2014_2020.gms"
    },
    "notes": [],
@@ -60211,7 +60166,7 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_mtr_inputs",
+    "builder": "build_mtr_inputs:gams_gams",
     "sources": "$RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/pol_input/mtr_until2013.gms; $SOURCES/gams/policy/calc_mtr_top.gms; $SOURCES/gams/scen/base_scenarios/CAP_2014_2020.gms"
    },
    "notes": [],
@@ -60294,7 +60249,7 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_mtr_inputs",
+    "builder": "build_mtr_inputs:gams_gams",
     "sources": "$RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/pol_input/mtr_until2013.gms; $SOURCES/gams/policy/calc_mtr_top.gms; $SOURCES/gams/scen/base_scenarios/CAP_2014_2020.gms"
    },
    "notes": [],
@@ -60358,7 +60313,7 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_mtr_inputs",
+    "builder": "build_mtr_inputs:gams_gams",
     "sources": "$RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/pol_input/mtr_until2013.gms; $SOURCES/gams/policy/calc_mtr_top.gms; $SOURCES/gams/scen/base_scenarios/CAP_2014_2020.gms"
    },
    "notes": [],
@@ -60442,7 +60397,7 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_mtr_inputs",
+    "builder": "build_mtr_inputs:gams_gams",
     "sources": "$RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/pol_input/mtr_until2013.gms; $SOURCES/gams/policy/calc_mtr_top.gms; $SOURCES/gams/scen/base_scenarios/CAP_2014_2020.gms"
    },
    "notes": [],
@@ -60531,7 +60486,7 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_mtr_inputs",
+    "builder": "build_mtr_inputs:gams_gams",
     "sources": "$RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/pol_input/mtr_until2013.gms; $SOURCES/gams/policy/calc_mtr_top.gms; $SOURCES/gams/scen/base_scenarios/CAP_2014_2020.gms"
    },
    "notes": [],
@@ -60620,7 +60575,7 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_mtr_inputs",
+    "builder": "build_mtr_inputs:gams_gams",
     "sources": "$RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/pol_input/mtr_until2013.gms; $SOURCES/gams/policy/calc_mtr_top.gms; $SOURCES/gams/scen/base_scenarios/CAP_2014_2020.gms"
    },
    "notes": [],
@@ -60672,7 +60627,7 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_mtr_inputs",
+    "builder": "build_mtr_inputs:gams_gams",
     "sources": "$RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/pol_input/mtr_until2013.gms; $SOURCES/gams/policy/calc_mtr_top.gms; $SOURCES/gams/scen/base_scenarios/CAP_2014_2020.gms"
    },
    "notes": [],
@@ -60736,7 +60691,7 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_mtr_inputs",
+    "builder": "build_mtr_inputs:gams_gams",
     "sources": "$RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/pol_input/mtr_until2013.gms; $SOURCES/gams/policy/calc_mtr_top.gms; $SOURCES/gams/scen/base_scenarios/CAP_2014_2020.gms"
    },
    "notes": [],
@@ -60800,7 +60755,7 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_mtr_inputs",
+    "builder": "build_mtr_inputs:gams_gams",
     "sources": "$RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/pol_input/mtr_until2013.gms; $SOURCES/gams/policy/calc_mtr_top.gms; $SOURCES/gams/scen/base_scenarios/CAP_2014_2020.gms"
    },
    "notes": [],
@@ -60852,7 +60807,7 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_mtr_inputs",
+    "builder": "build_mtr_inputs:gams_gams",
     "sources": "$RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/pol_input/mtr_until2013.gms; $SOURCES/gams/policy/calc_mtr_top.gms; $SOURCES/gams/scen/base_scenarios/CAP_2014_2020.gms"
    },
    "notes": [],
@@ -60924,7 +60879,7 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_mtr_inputs",
+    "builder": "build_mtr_inputs:gams_gams",
     "sources": "$RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/pol_input/mtr_until2013.gms; $SOURCES/gams/policy/calc_mtr_top.gms; $SOURCES/gams/scen/base_scenarios/CAP_2014_2020.gms"
    },
    "notes": [],
@@ -60975,7 +60930,7 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_mtr_inputs",
+    "builder": "build_mtr_inputs:gams_gams",
     "sources": "$RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/pol_input/mtr_until2013.gms; $SOURCES/gams/policy/calc_mtr_top.gms; $SOURCES/gams/scen/base_scenarios/CAP_2014_2020.gms"
    },
    "notes": [],
@@ -61032,7 +60987,7 @@
    "provenance": {
     "nature": "capri",
     "origins": "CAPRI",
-    "builder": "build_mtr_inputs",
+    "builder": "build_mtr_inputs:gams_gams",
     "sources": "$RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/pol_input/mtr_until2013.gms; $SOURCES/gams/policy/calc_mtr_top.gms; $SOURCES/gams/scen/base_scenarios/CAP_2014_2020.gms"
    },
    "notes": [],
@@ -61042,6 +60997,145 @@
     ],
     "builders": [
      "build_cap_ceilings_2030",
+     "build_price_trajectory_2030"
+    ],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
+   }
+  },
+  "pol_mtr_year_data_2017": {
+   "file": "capri_data/2017/policy/mtr_year_data_2017.csv",
+   "declared_in": "24_policy_more.sql",
+   "layout": [],
+   "comment": "DATA of the premium chain in the simulation year's columns for a run of the base year itself (CAPRI's ex-post mode: TRD and Y are BAS, capmod/load_base_data_and_trends.gms l. 653-657, then pol_input/agenda.gms's historical yields at Y): the trend levels (LEVL TRD), the main yields (YILD) and young animals' inputs (SLGT) at Y, the historical yields (HSTY) and the milk quota (QUTS COMI) at TRD and Y (tools/build/build_mtr_inputs.py --year 2017)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "activity",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "item",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "column",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "activity",
+    "item",
+    "column"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "mtr_year_data_2017.value: by item (1000 ha or heads, kg or t per unit, 1000 t)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_mtr_inputs:year_2017",
+    "sources": "$RAW/capri/dat/estnlp/results; $RAW/capri/results/baseline/pmppar_21730<CC>defaulta; $RAW/capri/results/capmod/res_2_1730greendeal_refpol_endotech_all_inidefaulta; $RAW/capri/results/simini/sim_ini_21730; $SOURCES/gams/aggregation/defaultA.agg"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/policy/mtr.py"
+    ],
+    "builders": [
+     "build_cap_ceilings_2030"
+    ],
+    "checks": [
+     "tools/check/make_provenance.py"
+    ],
+    "tests": []
+   }
+  },
+  "pol_mtr_year_data_2030": {
+   "file": "capri_data/baselines/capri_ref/1730/policy/mtr_year_data_2030.csv",
+   "declared_in": "24_policy_more.sql",
+   "layout": [],
+   "comment": "sim_ini_21730's DATA of the premium chain in the simulation year's columns: the 2030 trend levels (LEVL TRD; the crops' sum each regional unit's entitlement limit, policy/def_endCut.gms), the main yields (YILD) and young animals' inputs (SLGT) at Y, the historical yields (HSTY) and the milk quota (QUTS COMI) at TRD and Y (tools/build/build_mtr_inputs.py --year 2030)",
+   "columns": [
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "activity",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "item",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "column",
+     "type": "VARCHAR",
+     "not_null": true
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "not_null": true
+    }
+   ],
+   "primary_key": [
+    "region",
+    "activity",
+    "item",
+    "column"
+   ],
+   "unique": [],
+   "foreign_keys": [],
+   "checks": [],
+   "units": [
+    {
+     "item": "value",
+     "unit": null,
+     "status": "open",
+     "basis": "mtr_year_data_2030.value: by item (1000 ha or heads, kg or t per unit, 1000 t)"
+    }
+   ],
+   "provenance": {
+    "nature": "capri",
+    "origins": "CAPRI",
+    "builder": "build_mtr_inputs:year_2030",
+    "sources": "$RAW/capri/results/simini/sim_ini_21730"
+   },
+   "notes": [],
+   "read_by": {
+    "model": [
+     "capri_mod/policy/mtr.py"
+    ],
+    "builders": [
+     "build_entitlement_dual",
      "build_price_trajectory_2030"
     ],
     "checks": [
@@ -63246,6 +63340,7 @@
      "build_milk_for_feeding_2030",
      "build_mitigation_inputs",
      "build_model_premium_prices",
+     "build_mtr_inputs",
      "build_n_cascade",
      "build_n_deposition_substitution",
      "build_n_leaching",
@@ -63501,6 +63596,7 @@
      "build_manure_trade_base",
      "build_mitigation_inputs",
      "build_model_premium_prices",
+     "build_mtr_inputs",
      "build_n_cascade",
      "build_n_leaching",
      "build_nh3_factors",
@@ -64452,6 +64548,7 @@
      "build_mineral_n_price",
      "build_mitigation_inputs",
      "build_model_premium_prices",
+     "build_mtr_inputs",
      "build_n_cascade",
      "build_n_deposition_substitution",
      "build_n_leaching",
@@ -64704,6 +64801,7 @@
      "build_milk_for_feeding_2030",
      "build_mitigation_inputs",
      "build_model_premium_prices",
+     "build_mtr_inputs",
      "build_n_cascade",
      "build_n_deposition_substitution",
      "build_n_leaching",
