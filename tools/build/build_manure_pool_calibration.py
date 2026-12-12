@@ -20,7 +20,8 @@ Checked 2 December 2026 against the dumps of three CAPRI runs on this baseline (
 v_mPoolPriceCal, identical in the three): MANN and MANP BL 509.29, DE -734.91, FR 847.79, NL -622.18 EUR per t, MANK
 none; here the same to 0.01 EUR per t (knowledge base plans/k248/).
 
-Output: capri_data/baselines/capri_ref/1730/environment/manure_pool_calibration_2030.csv, long: fout, item,
+Output: capri_data/baselines/capri_ref/17<YY>/environment/manure_pool_calibration_<year>.csv (2040 and 2050 the same
+calibration on the year's records, the haul cost inflated to the year), long: fout, item,
 pool, to_pool, value: item price_cal_eur_t (pool rows: Cal_k, EUR per t, CAPRI's 2030 money), price_cal (the same in
 the model's units, EUR 1000 of 2017 per t: / 1000 / deflator(2030)), base_flow_kt (link rows pool -> to_pool: T_kl at
 the calibration point, 1000 t; the links whose trade is at least CAPRI's p_mTradeAutarkyTol, 0.001), trade_cost (link
@@ -28,7 +29,7 @@ rows: CAPRI's 2030 p_mPoolTradeCost in the model's units, EUR 1000 of 2017 per t
 in the model's money it is 1 / deflator(2030) EUR per t of fresh manure; capri_data/2017/environment/manure_pool_costs.csv
 keeps 1 EUR, its value in 2017).
 
-    python tools/build/build_manure_pool_calibration.py [--year 2017]
+    python tools/build/build_manure_pool_calibration.py [--year 2030 | 2040 | 2050 | 2017]
 
 At the base year (--year 2017; KNOWN_ISSUES K252) the same calibration on the base year's records of the same files
 (p_priorMTrade postMode, p_manureExportsToThirdCountries and p_manurePoolPrice at "BAS", kept by
@@ -50,16 +51,25 @@ if str(ROOT) not in sys.path:
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
-from paths import BASELINE_DATA  # noqa: E402
+from paths import baseline_data  # noqa: E402  (a simulation year's folder)
 from _sources_io import read_source  # noqa: E402
 import _money  # noqa: E402
 from capri_mod.market.equations.manuremarket.declare_manure_market import (  # noqa: E402
     e_mPoolCSCal, e_mPoolClear, e_mPoolObjeCal, e_mPoolPriceCal, e_mPoolPriceEq)
 
-KEEP = DATA_DIR / "sources" / "raw" / "capri" / "results" / "fert" / "manure_pool_inputs_2030.parquet"
 COSTS = DATA_DIR / "2017" / "environment" / "manure_pool_costs.csv"
-OUT = BASELINE_DATA / "environment" / "manure_pool_calibration_2030.csv"
-SIMY = 2030
+#: the simulation years whose manure pool inputs tools/build/build_manure_pool_market.py extracts
+SIMULATION_YEARS = (2030, 2040, 2050)
+
+
+def keep_path(year: int) -> Path:
+    """The year's records of CAPRI's fertiliser distribution results (tools/build/build_manure_pool_market.py)."""
+    return DATA_DIR / "sources" / "raw" / "capri" / "results" / "fert" / f"manure_pool_inputs_{year}.parquet"
+
+
+def out_path(year: int) -> Path:
+    """The simulation year's output: baselines/capri_ref/17<YY>/environment/manure_pool_calibration_<year>.csv."""
+    return baseline_data(year) / "environment" / f"manure_pool_calibration_{year}.csv"
 #: define_manure_market_structure.gms l. 274, 281-282, 293: the loading cost (EUR per t fresh manure, not inflated),
 #: the haul cost of 2004 (EUR per t per km) and the mean nutrient content of fresh manure (%)
 FIX_LOAD_COST = 1.0
@@ -130,17 +140,16 @@ OUT_BAS = DATA_DIR / "2017" / "environment" / "manure_pool_calibration_2017.csv"
 def main() -> None:
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("--year", type=int, default=SIMY, help="2030 (CAPRI's 2030 baseline) or 2017 (the base year)")
+    ap.add_argument("--year", type=int, default=2030, choices=(2017,) + SIMULATION_YEARS,
+                    help="a simulation year (CAPRI's baseline of the year) or 2017 (the base year)")
     a = ap.parse_args()
-    if a.year not in (SIMY, 2017):
-        raise SystemExit(f"--year {a.year}: {SIMY} or 2017 (the base year)")
     # at the base year (KNOWN_ISSUES K252): CAPRI's calibration on the base year's records (p_priorMTrade postMode,
     # the third-country exports, the pool price at "BAS"; tools/build/build_manure_pool_market.py --year 2017), the
     # haul cost not inflated (p_infl^(2017 - 2017) = 1)
     base = a.year == 2017
-    src = read_source(KEEP_BAS if base else KEEP)
+    src = read_source(KEEP_BAS if base else keep_path(a.year))
     infl = _money.deflator(a.year)
-    out = OUT_BAS if base else OUT
+    out = OUT_BAS if base else out_path(a.year)
     pbas_item = "pool_price" if base else "pool_price_bas"
     km = pd.read_csv(COSTS, float_precision="round_trip")
     rows = []
@@ -167,7 +176,7 @@ def main() -> None:
         w = csv.writer(fh, lineterminator="\n")
         w.writerow(["fout", "item", "pool", "to_pool", "value"])
         w.writerows(rows)
-    print(f"{out.relative_to(ROOT)}: {len(rows)} records")
+    print(f"{out}: {len(rows)} records")
 
 
 if __name__ == "__main__":
