@@ -53,7 +53,7 @@ for CAPRI's |linear objective contribution|.
 Output (CAPRI codes, the format of tools/build/build_pmp_2030.py): capri_data/sources/intermediate/baseline_pmp/recipe_<Y>_quad_techn.parquet,
 recipe_<Y>_quad_pact.parquet
 
-    python tools/build/build_pmp_recipe.py --year 2030|2017
+    python tools/build/build_pmp_recipe.py --year 2030|2040|2050|2017
 """
 from __future__ import annotations
 import argparse, glob, math, re
@@ -81,10 +81,11 @@ P_INFL, EST_YEAR = 1.019, 2004
 #: CAPRI's technology factors of the outputs (intens/techf.gms l. 84-85): T1 yields 20% above the mean, T2 20% below
 TECH_YIELD_FACTOR = {"T1": 0.2, "T2": -0.2}
 #: CALYEA of the calibration's simulation year in p_pmpInflationFactor = p_infl**(CALYEA(simulationYear) - 2004)
-#: (define_pmp_terms.gms l. 38). 2030: 2030. Base year 2017: 2018, inferred from CAPRI's own CAPREG terms, not from
+#: (define_pmp_terms.gms l. 38). 2030: 2030 (2040 and 2050 their own year, checked against CAPRI's terms of those
+#: years by tools/check/pmp_recipe_check.py). Base year 2017: 2018, inferred from CAPRI's own CAPREG terms, not from
 #: the code (simulationYear is set by the GUI): with 14 years of inflation the recipe's 2017 group terms match CAPRI's
 #: within 1% in 100% of 1447 pairs, with 13 years in 3% (all off by 1/1.019); the estimated activity slopes the same.
-CAL_YEAR = {2017: 2018, 2030: 2030}
+CAL_YEAR = {2017: 2018, 2030: 2030, 2040: 2040, 2050: 2050}
 GRP = {"SWHE": "CERE", "DWHE": "CERE", "RYEM": "CERE", "BARL": "CERE", "OATS": "CERE", "MAIZ": "CER2", "OCER": "CER2",
        "PARI": "CER2", "RAPE": "OILS", "SUNF": "OILS", "SOYA": "OILS", "PULS": "OARA", "POTA": "OARA", "SUGB": "OARA",
        "MAIF": "FARA", "ROOF": "FARA", "OFAR": "FARA"}
@@ -247,8 +248,8 @@ def rents(year: int, dat: dict, region: str) -> dict:
 
 def land_quad(year: int) -> dict:
     """CAPRI's p_pmpQuadLandTypes per CAPRI region at the calibration point."""
-    f = (SRC / "pmp_quad_landtypes_2030.parquet" if year == 2030
-         else DATA_DIR / "sources" / "raw" / "capri" / "capreg" / "pmp_quad_landtypes_2017.parquet")
+    f = (DATA_DIR / "sources" / "raw" / "capri" / "capreg" / "pmp_quad_landtypes_2017.parquet" if year == 2017
+         else SRC / f"pmp_quad_landtypes_{year}.parquet")
     out = defaultdict(dict)
     for r in read_source(f).itertuples():
         out[r.region][(r.landtype1, r.landtype2)] = float(r.value)
@@ -521,7 +522,7 @@ def region_terms(c: str, Y: int, bas: dict, ydat: dict, vb: dict, vd: dict, pela
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--year", type=int, choices=(2017, 2030), default=2030)
+    ap.add_argument("--year", type=int, choices=(2017, 2030, 2040, 2050), default=2030)
     ap.add_argument("--no-land-nest", action="store_true", help="leave out the land-nest adjustment (step 2b)")
     a = ap.parse_args()
     Y = a.year

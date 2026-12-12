@@ -34,7 +34,7 @@ capri_data/baselines/capri_ref/1730/supply/pmp_capri_2030.csv (region, act_i, ac
 model's 2017 money: CAPRI's 2030 terms over CAPRI's inflation to 2030 (tools/lib/_money.deflator, the deflator the
 2030 prices take; KNOWN_ISSUES K108, 31 October 2026: before, in CAPRI's 2030 money)
 
-    python tools/build/build_pmp_capri_2030.py [--ref FILE]
+    python tools/build/build_pmp_capri_2030.py [--year 2030 | 2040 | 2050 | 2017] [--techn FILE --out FILE] [--ref FILE]
 """
 from __future__ import annotations
 import argparse, re, sys
@@ -48,7 +48,7 @@ import pandas as pd
 import functools as _ft
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
 from _grep import grep  # noqa: E402  (grep -E in Python: any system)
-from paths import SOURCES, BASELINE_REF  # noqa: E402  (CAPRI's material outside the repository)
+from paths import SOURCES, baseline_data, reference_dataout  # noqa: E402  (CAPRI's material, a year's folder and reference)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
@@ -56,12 +56,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 SRC = DATA_DIR / "sources" / "intermediate" / "baseline_pmp"
-OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "pmp_capri_2030.csv"
-REF = BASELINE_REF
-#: the mix columns' PMP terms (CAPRI's crop technologies): g_xx_extra (Q_XX - c) X^2 to add to the crop's diagonal, g_xz and g_zz, per model
-#: region and crop with both technologies, in the convention of OUT (g = Q x X^2 at CAPRI's 2030 level x, the model's
-#: 2017 money)
-OUT_MIX = DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "pmp_capri_2030_mix.csv"
+#: the outputs, in the year's supply folder: pmp_capri_<year>.csv (or --out), and the mix columns' PMP terms (CAPRI's
+#: crop technologies) beside it, <stem>_mix.csv: g_xx_extra (Q_XX - c) X^2 to add to the crop's diagonal, g_xz and g_zz,
+#: per model region and crop with both technologies, in the convention of the main output (g = Q x X^2 at CAPRI's
+#: level x of the year, the model's 2017 money)
 
 #: CAPRI's EPRD_TO_GRP (gams/sets.gms l. 2918) and group order (storage of p_pmpQuadPact)
 CAPRI_GRP = {"SWHE": "CERE", "DWHE": "CERE", "RYEM": "CERE", "BARL": "CERE", "OATS": "CERE",
@@ -88,11 +86,12 @@ def levels_2017_dumps(acts) -> dict:
                 out[m.group(1)].setdefault(m.group(2), float(m.group(3)))
     return out
 
-def ref_levels(ref: Path) -> dict:
+def ref_levels(ref, year: int = 2030) -> dict:
+    """{CAPRI region: {crop: LEVL}} of CAPRI's Green Deal reference of the simulation year (its dataOut listing)."""
     acts = "|".join(sorted(CAPRI_TO_MODEL))
-    pat = rf"^'[A-Z]{{2}}[0-9A-Z]{{6}}'\.''\.'({acts})'\.'LEVL'\.'2030'"
+    pat = rf"^'[A-Z]{{2}}[0-9A-Z]{{6}}'\.''\.'({acts})'\.'LEVL'\.'{year}'"
     txt = grep(pat, str(ref))
-    rx = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.''\.'([A-Z0-9]+)'\.'LEVL'\.'2030'\s+([-\d.Ee+]+)")
+    rx = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.''\.'([A-Z0-9]+)'\.'LEVL'\.'" + str(year) + r"'\s+([-\d.Ee+]+)")
     out = defaultdict(dict)
     for line in txt.splitlines():
         m = rx.match(line)
@@ -157,12 +156,14 @@ def mix_terms(region: str, techn: pd.DataFrame) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ref", type=Path, default=REF)
+    ap.add_argument("--ref", type=Path, default=None, help="CAPRI's reference listing of the year (default: "
+                    "paths.reference_dataout)")
     ap.add_argument("--techn", type=Path, default=None,
-                    help="CAPRI-format technology terms (default: CAPRI's 2030 export, pmp_quad_techn_2030.parquet); e.g. "
-                         "recipe_2017_quad_techn.parquet of tools/build/build_pmp_recipe.py")
-    ap.add_argument("--year", type=int, choices=(2017, 2030), default=2030,
-                    help="levels of the calibration point: 2030 CAPRI's 2030 reference, 2017 CAPRI's 2017 results")
+                    help="CAPRI-format technology terms (default: CAPRI's export of the year, pmp_quad_techn_<year>.parquet); "
+                         "e.g. recipe_2017_quad_techn.parquet of tools/build/build_pmp_recipe.py")
+    ap.add_argument("--year", type=int, choices=(2017, 2030, 2040, 2050), default=2030,
+                    help="levels of the calibration point: a simulation year CAPRI's reference of the year, 2017 CAPRI's "
+                         "2017 results")
     ap.add_argument("--out", type=Path, default=None)
     a = ap.parse_args()
     sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
@@ -170,11 +171,12 @@ def main() -> None:
     import _money
     # CAPRI's terms of the year's calibration are in its money of that year; the model's in 2017 money (K108)
     money = _money.deflator(a.year)
-    ap_t = a.techn or SRC / "pmp_quad_techn_2030.parquet"
+    ap_t = a.techn or SRC / f"pmp_quad_techn_{a.year}.parquet"
     techn = read_source(ap_t)
     pact = read_source(Path(str(ap_t).replace("_quad_techn", "_quad_pact")))
-    lev = ref_levels(a.ref) if a.year == 2030 else levels_2017_dumps(set(CAPRI_TO_MODEL))
-    OUT = a.out or (DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "pmp_capri_2030.csv")
+    lev = (levels_2017_dumps(set(CAPRI_TO_MODEL)) if a.year == 2017
+           else ref_levels(a.ref or reference_dataout(a.year), a.year))
+    OUT = a.out or (baseline_data(a.year) / "supply" / f"pmp_capri_{a.year}.csv")
     regions = mr.model_regions()
     code_to_group, groups = mr.capri_groups(regions)
     covered = {r for _, (_, rs) in groups.items() for r in rs}
@@ -238,8 +240,8 @@ def main() -> None:
     # the mix columns' block at the simulation year: CAPRI's (pmp_capri_2030_mix.csv) and, with --techn and --out, the
     # same terms' (pmp_recipe_2030_mix.csv beside pmp_recipe_2030.csv; until 9 December 2026 CAPRI's only, so a run
     # with supply.pmp_source "recipe" had no crop technologies: KB plans/PMP_CHECK_2026-12-06.md, the PMP switch)
-    if a.year == 2030 and (a.out is not None or a.techn is None):
-        out_mix = OUT_MIX if a.out is None else a.out.with_name(a.out.stem + "_mix.csv")
+    if a.year != 2017 and (a.out is not None or a.techn is None):
+        out_mix = OUT.with_name(OUT.stem + "_mix.csv")
         mx = pd.DataFrame(mix_rows, columns=["region", "activity", "g_xx_extra", "g_xz", "g_zz", "x", "capri_region"])
         mx.to_csv(out_mix, index=False)
         print(f"{out_mix.name}: {len(mx)} region x crop with both technologies, {mx.region.nunique()} model regions")

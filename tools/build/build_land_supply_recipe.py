@@ -23,7 +23,7 @@ FORE, ARTIF, OLND; sets.gms l. 3041) and their rents:
 Output (capri_data/sources/intermediate/baseline_pmp/): recipe_<Y>_quad_landtypes.parquet (the terms of the land types
 with land, CAPRI's p_pmpQuadLandTypes) and recipe_<Y>_land_posterior_ela.parquet (v_posterior_elasticity).
 
-    python tools/build/build_land_supply_recipe.py [--year 2030] [--regions MT000000,...]
+    python tools/build/build_land_supply_recipe.py [--year 2030 | 2040 | 2050] [--regions MT000000,...]
 """
 from __future__ import annotations
 
@@ -431,7 +431,7 @@ def m_land_supply_estim(lev: dict, d_area: dict, dens: list[tuple], start: dict 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--year", type=int, choices=(2030,), default=2030)
+    ap.add_argument("--year", type=int, choices=(2030, 2040, 2050), default=2030)
     ap.add_argument("--regions", default="", help="CAPRI regions to estimate (default all)")
     ap.add_argument("--out-dir", type=Path, default=SRC)
     a = ap.parse_args()

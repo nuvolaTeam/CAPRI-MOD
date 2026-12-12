@@ -10,7 +10,7 @@ With --year 2017 the recipe's 2017 terms are compared with CAPRI's base-year (CA
 (capri_data/sources/intermediate/capreg/pmp_quad_techn.parquet: the first technology's diagonal term, Q(T1, T1) or Q(T, T); the group
 terms pmp_quad_pact.parquet).
 
-    python tools/check/pmp_recipe_check.py [--year 2030|2017] [--out FILE]
+    python tools/check/pmp_recipe_check.py [--year 2030|2040|2050|2017] [--out FILE]   (each year against CAPRI's terms of that year)
 """
 from __future__ import annotations
 import sys
@@ -66,7 +66,7 @@ def main() -> None:
     if a.year == 2017:
         check_2017(a)
         return
-    ex = collapsed(_read_csv(SRC / "pmp_quad_techn_2030.parquet"))
+    ex = collapsed(_read_csv(SRC / f"pmp_quad_techn_{a.year}.parquet"))
     rc = collapsed(_read_csv(SRC / f"recipe_{a.year}_quad_techn.parquet"))
     j = pd.concat({"capri": ex, "recipe": rc}, axis=1).dropna()
     j["ratio"] = j.recipe / j.capri
@@ -75,12 +75,12 @@ def main() -> None:
     tab = pd.DataFrame({"regions": g.size(), "median": g.median(), "p10": g.quantile(0.1), "p90": g.quantile(0.9),
                         "within 1%": g.apply(lambda s: float(((s - 1).abs() < TOL).mean())),
                         "within 5%": g.apply(lambda s: float(((s - 1).abs() < 0.05).mean()))})
-    print("activity curvature, recipe / CAPRI's 2030 term")
+    print(f"activity curvature, recipe / CAPRI's {a.year} term")
     print(tab.round(3).to_string())
     print(f"all activities: {len(j)} region x activity pairs, within 1%: {((j.ratio - 1).abs() < TOL).mean():.1%}, "
           f"within 5%: {((j.ratio - 1).abs() < 0.05).mean():.1%}, "
           f"within 20%: {((j.ratio - 1).abs() < 0.2).mean():.1%}")
-    pe = _read_csv(SRC / "pmp_quad_pact_2030.parquet").set_index(["region", "group1", "group2"])["value"]
+    pe = _read_csv(SRC / f"pmp_quad_pact_{a.year}.parquet").set_index(["region", "group1", "group2"])["value"]
     pr = _read_csv(SRC / f"recipe_{a.year}_quad_pact.parquet").set_index(["region", "group1", "group2"])["value"]
     k = pd.concat({"capri": pe, "recipe": pr}, axis=1).dropna()
     d = k[k.index.get_level_values(1) == k.index.get_level_values(2)]
