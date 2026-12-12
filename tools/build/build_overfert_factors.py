@@ -35,6 +35,11 @@ OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / 
 #: the output per record year: the simulation year 2030; "BAS", the base year's for a base-year run (CAPRI's ex-post
 #: mode takes fertDistPriorYear "bas", capmod/load_fert_baseline.gms l. 140-141; KNOWN_ISSUES K252)
 OUTS = {"2030": OUT, "BAS": DATA_DIR / "2017" / "environment" / "crop_nut_need_mult_fact_2017.csv"}
+OUTS.update({year: DATA_DIR / "baselines" / "capri_greendeal_ref" / f"17{year[-2:]}" / "environment"
+             / f"crop_nut_need_mult_fact_{year}.csv" for year in ("2040", "2050")})
+#: the fertiliser distribution results each record year is read from: a simulation year's own calibration
+#: (priFertDist_<CC>17<YY>defaulta), the base year's from the 2030 one, which holds it ("BAS")
+SOURCE_CODE = {"2030": "1730", "BAS": "1730", "2040": "1740", "2050": "1750"}
 
 def main():
     ap = argparse.ArgumentParser()
@@ -42,13 +47,13 @@ def main():
     ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
     a = ap.parse_args()
     if a.year not in OUTS:
-        raise SystemExit(f"--year {a.year}: 2030 or BAS (the base year's, for a base-year run)")
+        raise SystemExit(f"--year {a.year}: 2030, 2040, 2050 or BAS (the base year's, for a base-year run)")
     out = OUTS[a.year]
     import sys
     sys.path.insert(0, str(ROOT / "tools" / "lib"))
     from raw_set import country_sources, symbol
     x = {}
-    for src in country_sources("results/fert/priFertDist_<CC>1730defaulta"):
+    for src in country_sources(f"results/fert/priFertDist_<CC>{SOURCE_CODE[a.year]}defaulta"):
         t = symbol(src, "p_CropNutNeedMultFact", a.raw)
         t = t[(t.d2.str.upper() == "NITF") & (t.d3.str.upper() == "T") & (t.d4 == a.year) & t.value.notna()]
         x.update({r: float(v) for r, v in zip(t.d1, t.value)})

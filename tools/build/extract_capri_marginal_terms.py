@@ -41,13 +41,16 @@ UV_PRODUCTS = {"PORK", "BEEF", "COMI", "POUM", "EGGS", "SGMT", "SGMI", "SWHE", "
                # the purchased feed bulks, priced in the supply model at the member state's UVAG (sets.gms OM_OBJE
                # l. 5135-5136; supply_model.gms LINEAR_ l. 4641-4643; KNOWN_ISSUES DEP-14)
                "FCER", "FPRO", "FENE", "FMIL", "FOTH"}
-#: region . [qualifier .] activity . item . 2030 ; only the per-unit rows (empty qualifier), not CUR (a near-duplicate),
-#: 'total', 'perUAA', 'perAWU' variants
-RX = re.compile(r"^'([^']*)'\.(?:'([^']*)'\.)?'([^']*)'\.'([^']*)'\.'2030'\s+(\S+?),?\s*$")
+def record_pattern(year: int):
+    """region . [qualifier .] activity . item . year ; only the per-unit rows (empty qualifier), not CUR (a
+    near-duplicate), 'total', 'perUAA', 'perAWU' variants."""
+    return re.compile(r"^'([^']*)'\.(?:'([^']*)'\.)?'([^']*)'\.'([^']*)'\.'" + str(year) + r"'\s+(\S+?),?\s*$")
 
 
-def main(src: str, tag: str) -> None:
-    out = DATA_DIR / "validation" / "greendeal_2030"
+def main(src: str, tag: str, year: int = 2030) -> None:
+    out = DATA_DIR / "validation" / f"greendeal_{year}"
+    out.mkdir(parents=True, exist_ok=True)
+    RX = record_pattern(year)
     terms, uv = [], []
     for line in lines(src):
         m = RX.match(line)
@@ -65,12 +68,18 @@ def main(src: str, tag: str) -> None:
         elif a == "UVAG" and (reg.endswith("000000") or reg == "TUR") and it in UV_PRODUCTS:   # TUR: Turkey's national row
             uv.append((reg, it, val))
     # plain CSV (xz-compressed until 14 November 2026: the project's inputs are CSV, the project lead)
-    with open(out / f"capri_marginal_terms_{tag}_2030.csv", "w", newline="") as f:
+    with open(out / f"capri_marginal_terms_{tag}_{year}.csv", "w", newline="") as f:
         w = csv.writer(f); w.writerow(["region", "activity", "item", "value"]); w.writerows(terms)
-    with open(out / f"capri_unit_values_{tag}_2030.csv", "w", newline="") as f:
+    with open(out / f"capri_unit_values_{tag}_{year}.csv", "w", newline="") as f:
         w = csv.writer(f); w.writerow(["region", "product", "uvag"]); w.writerows(uv)
     print(f"{len(terms)} marginal-term rows, {len(uv)} unit values -> {out}")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("src", help="CAPRI's reference dataOut listing (zip or text) of the year")
+    ap.add_argument("tag", help="the name's tag (ref)")
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2040, 2050))
+    a = ap.parse_args()
+    main(a.src, a.tag, a.year)
