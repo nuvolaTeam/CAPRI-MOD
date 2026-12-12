@@ -68,6 +68,13 @@ SRC_REF = SRC_DIR / "gd2030_ref_pbalance.parquet"
 SRC_INI = SRC_DIR / "gd2030_endotech_ini_pbalance.parquet"
 OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "p_balance_crop_coefs_2030.csv"
 
+
+def year_files(year: int):
+    """The reference's and the ini run's kept extracts and the output of a simulation year (2030's as above)."""
+    code = f"17{str(year)[-2:]}"
+    return (SRC_DIR / f"gd{year}_ref_pbalance.parquet", SRC_DIR / f"gd{year}_endotech_ini_pbalance.parquet",
+            DATA_DIR / "baselines" / "capri_greendeal_ref" / code / "environment" / f"p_balance_crop_coefs_{year}.csv")
+
 ITEMS = ("EXCRET", "MTRADE", "MINFER", "NETF", "CRESID", "EXPPRD", "RUNANI", "IMPORT", "SURTOT", "SURSOI")
 #: CAPRI's elementary crop activities (sets.gms MCACT), as tools/build/build_npk_balance_2030.py
 CROPS = ("SWHE", "DWHE", "RYEM", "BARL", "OATS", "MAIZ", "OCER", "PARI", "RAPE", "SUNF", "SOYA", "OOIL", "OIND", "NURS",
@@ -82,7 +89,12 @@ MODEL = {"MAIZ": ("MAIZ",), "TWIN": ("TWIN",)}   # (GRAS = GRAE + GRAI until 7 N
 #  (VSET and FALL the model's own since 7 November 2026; before SETA = FALL + VSET + ISET + GSET + TSET; ISET, GSET
 #  and TSET have no area in CAPRI's 2017 and 2030 data)
 
-RX = re.compile(r"^'([A-Z0-9]{8})'\.''\.'([A-Za-z0-9_]+)'\.'([A-Za-z0-9_]+)'\.'2030'\s+([-\d.Ee+]+)")
+def record_pattern(year: int = 2030):
+    """A region's dataOut record at the simulation year: region . '' . column . row . year value."""
+    return re.compile(r"^'([A-Z0-9]{8})'\.''\.'([A-Za-z0-9_]+)'\.'([A-Za-z0-9_]+)'\.'" + str(year) + r"'\s+([-\d.Ee+]+)")
+
+
+RX = record_pattern(2030)
 
 
 def _wanted(col: str, row: str, animals: bool) -> bool:
@@ -95,7 +107,7 @@ def _wanted(col: str, row: str, animals: bool) -> bool:
     return animals and col in ANIMALS and row in ("LEVL", "MANP", "MANN", "RUNANI")
 
 
-def extract(dump: Path, out: Path, animals: bool) -> int:
+def extract(dump: Path, out: Path, animals: bool, year: int = 2030) -> int:
     """The P balance rows of a CAPRI result dump (zip with one csv, or the csv) -> out (region, col, row, value)."""
     if dump.suffix == ".zip":
         import io
@@ -106,8 +118,9 @@ def extract(dump: Path, out: Path, animals: bool) -> int:
     else:
         lines = open(dump)
     rows = []
+    pattern = record_pattern(year)
     for line in lines:
-        m = RX.match(line)
+        m = pattern.match(line)
         if m and _wanted(m.group(2), m.group(3), animals):
             v = float(m.group(4))
             if v != 0.0:
@@ -221,12 +234,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ref", type=Path, help="a dump of the reference's dataOut, zip or text (default: the raw set)")
     ap.add_argument("--ini", type=Path, help="a dump of the ini run's dataOut (default: the raw set)")
-    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's reference) or 2017 (CAPREG's base year)")
+    ap.add_argument("--year", type=int, default=2030, choices=(2017, 2030, 2040, 2050),
+                    help="a simulation year (CAPRI's reference) or 2017 (CAPREG's base year)")
     ap.add_argument("--download", action="store_true", help="with --year 2017: read CAPREG's DATA2 from the raw set")
     a = ap.parse_args()
     from raw_set import ExportListing
-    a.ref = a.ref or ExportListing("markmarket_greendeal_1730et_base_1717.txt")      # REF_2030's dataOut
-    a.ini = a.ini or ExportListing("res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv")
+    from _calibration import MARKET_DUMP
+    reference_year = 2030 if a.year == 2017 else a.year
+    code = f"17{str(reference_year)[-2:]}"
+    a.ref = a.ref or ExportListing(f"{MARKET_DUMP[reference_year]}.txt")      # the reference's dataOut
+    a.ini = a.ini or ExportListing(f"res_2_{code}greendeal_refpol_endotech_all_inidefaulta.csv")
     if a.year == 2017:
         if a.download:
             print(extract_2017(), "records ->", SRC_17.relative_to(ROOT))
@@ -235,17 +252,17 @@ def main():
         out = DATA_DIR / "2017" / "environment" / "p_balance_crop_coefs_2017.csv"
         print(build(d17, out), "rows ->", out.relative_to(ROOT))
         return
-    if a.year != 2030:
-        raise SystemExit(f"--year {a.year}: 2030 or 2017")
+    src_ref, src_ini, out = year_files(a.year)
     if a.ref.exists():
-        print(extract(a.ref, SRC_REF, animals=False), "records ->", SRC_REF.relative_to(ROOT))
+        print(extract(a.ref, src_ref, animals=False, year=a.year), "records ->", src_ref.relative_to(ROOT))
     if a.ini.exists():
-        print(extract(a.ini, SRC_INI, animals=True), "records ->", SRC_INI.relative_to(ROOT))
-    ref = read(SRC_REF)
+        print(extract(a.ini, src_ini, animals=True, year=a.year), "records ->", src_ini.relative_to(ROOT))
+    ref = read(src_ref)
     check(ref, "reference", animals=False)
-    if SRC_INI.exists():
-        check(read(SRC_INI), "ini", animals=True)
-    print(build(ref), "rows ->", OUT.relative_to(ROOT))
+    if src_ini.exists():
+        check(read(src_ini), "ini", animals=True)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    print(build(ref, out), "rows ->", out.relative_to(ROOT))
 
 
 if __name__ == "__main__":
