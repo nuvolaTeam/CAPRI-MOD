@@ -40,10 +40,11 @@ Output: ad_option_<year>.csv in the year's folder (capri_data/2017/abatement/amm
 The year (--year, KNOWN_ISSUES K253): 2030 (the default), the Western Balkans' and Turkey's farm structure on CAPRI's
 2030 animals (farm_size_noneu_2030*.csv), the liquid and grazing shares written for the 2030 animals
 (n_cascade_factors_2030.csv) and CAPRI's inflation to 2030 (p_infl ** 13, taken back out by the model's deflator);
-2017, the base year: the farm structure on CAPREG's 2017 animals, n_cascade_factors_2017.csv, p_infl ** 0 = 1. The
-EU's heads by farm-size class are CAPRI's AD_basedata in both.
+2017, the base year: the farm structure on CAPREG's 2017 animals, n_cascade_factors_2017.csv, p_infl ** 0 = 1. 2040
+and 2050 as 2030, on the year's files (p_infl ** 23 and ** 33 over the year's deflator). The EU's heads by farm-size
+class are CAPRI's AD_basedata in every year.
 
-    python tools/build/build_ad_option.py [--year 2030 | 2017]
+    python tools/build/build_ad_option.py [--year 2030 | 2017 | 2040 | 2050]
 """
 from __future__ import annotations
 
@@ -333,7 +334,7 @@ def build(year=2030):
 if __name__ == "__main__":
     import argparse as _ap
     _p = _ap.ArgumentParser()
-    _p.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    _p.add_argument("--year", type=int, default=2030, choices=(2017, 2030, 2040, 2050))
     rows = build(_p.parse_args().year)
     print(len(rows), "rows,", len({r[0] for r in rows}), "regions")
     for r in rows:
