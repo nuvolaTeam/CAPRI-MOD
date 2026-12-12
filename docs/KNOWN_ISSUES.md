@@ -9,10 +9,11 @@ The data sourcing registry's log of checks, fixes and decisions (201 entries, mo
 [KNOWN_ISSUES_REGISTRY_LOG.md](dev/KNOWN_ISSUES_REGISTRY_LOG.md), verbatim, with the triage of its open entries against
 the code: they became K92-K96, joined K73, K80, K91, or were closed or historical.
 
-## Open (20)
+## Open (21)
 
 | # | Issue | Status |
 |---|---|---|
+| [K283](#k283) | Tyrol (AT330000) in the Green Deal: the model's grassland land type grows 116 kha (+44%) where CAPRI's stays at its base, and its cattle grow 1-8% where CAPRI's fall 3-33%: the idled histosol grassland counts toward the landscape floor and its cap grows with the grassland (CAPRI's idleHisto_), and the floor costs about 4.7 million EUR per ha there | open (a known difference, kept by the project lead's decision of 12 December 2026); a question to the CAPRI team |
 | [K280](#k280) | capri-mod's own GL demand calibration (M1, the port of arm/trim_elas.gms) against CAPRI's elas_2_1730: the elasticities within 1% (46,608 of 46,682 in the 21 regions checked; 99.84% in all 80), the commitments d and the B terms not where CAPRI's commitments' total F is inside its bounds: F is a flat direction of CAPRI's model (the elasticities and quantities hold along it), CAPRI's solver stops where it started (its previous file's F, %fileNameToRead%) in 15 of 80 regions and at F's lower bound, 0.1 of income, in 65 | open (11 December 2026): the port moves F to its lower bound after the solve (CAPRI's objective's minimum, beyond the port; kept by the lead's decision of 11 December, DEP-67, a question for the CAPRI team); d within 1% in 66 of 80 regions; the model reads CAPRI's terms by default (market.gl_terms) |
 | [K278](#k278) | CAPREG's base-year fertiliser estimation (m_fertDist, fert/fert_mod.gms) has several local optima, and IPOPT's end point depends on differences of 1e-15 in its inputs: read exactly (csvio.read_csv, the numbers of CAPRI's GDX bit for bit), Austria ends at objective -44731.30 with 587 of 1,345 posteriors within 1% of CAPREG's (pandas' default parser: -44403.64, CAPRI's optimum, 1,345 of 1,345); Germany 4,452 of 5,592 (4,612); Denmark unchanged (151 of 158). Uno's filter SQP (an active-set method like CAPRI's CONOPT) reaches CAPRI's optimum in Austria from the exact input (1,345 of 1,345, 28 s) and Denmark 153 of 158; Romania (infeasible at its first bounds, CAPRI's loop widens them) and Germany (21,012 variables, no return within an hour) not | narrowed (11 December 2026): the lead chose Uno where the model has at most 13,000 variables, IPOPT for the larger and as fallback (solve_loop_m_fertDist solver "uno+ipopt"): 35,695 of 39,661 posteriors within 1% in 34 member states against 29,616 with IPOPT alone; left: the member states on IPOPT (DE, FR, PL, UK, RO) |
 | [K271](#k271) | CAPRI's BULF and HEIF rows are herds in stock, not the sums of their split activities' levels (Spain's ES42 bulls 27.4 against BULL + BULH 138.3; their HERD is the members' sum, their LEVL ~0.77 and ~0.91 x HERD); the model's animals are CAPRI's stall places (K180), while the trajectories' factors were levels (the heifers' a herd-type row plus a level): level and herd growth differ by more than 1% in 50-84% of the regions for every animal whose days change | the herd factor (sum LEVL x DAYS, CAPRI's days of the simulation start) built behind the trajectory builders' --herd-days (8 December 2026, the project lead's "ok proceed"); the default after the 2030 tables that divide by the herd's growth are rebuilt on CAPRI's material outside the repository (ration factors per head, young animals, manure members, options' member tables); the CAPREG step that makes the rows herd-type not found |
@@ -8477,6 +8478,46 @@ the calibration point are the same either way; F changes the demand system's cur
 
 The model reads CAPRI's terms by default (market.gl_terms = "capri"); "recipe" reads the port's
 (tools/build/build_gl_demand.py --terms recipe).
+
+<a id="k283"></a>
+### K283: Tyrol's grassland in the Green Deal: the idled histosol grassland and the landscape floor (found 12 December 2026)
+
+Traced from Austria's land-area gap to CAPRI's Green Deal step (7.1-7.4%), most of it Tyrol (AT330000): the model's
+grassland land type GRAS 261 -> 377 kha, taken from other land, against CAPRI's 261 -> 261; the model's cattle
++1 to +8% against CAPRI's -3.5% (dairy cows) to -33% (suckler cows). The supply alone at CAPRI's Green Deal prices
+(tools/check/check_supply_gd.py) gives the same picture, so the cause is in the regional supply model.
+
+The regional NLP at the Green Deal's last solve (dumped with CAPRI_NLP_DUMP, re-solved, its multipliers read):
+
+- The landscape floor (e_setaLandscape, DATA(FALL, FLOOR) 17.995 kha) binds with a dual of about 4.67 million EUR
+  per ha: fallow's PMP is calibrated on 12 ha of base fallow and the floor asks for 17.5 kha. CAPRI's own run is in
+  the same corner (FALL's D_PMPL -5.87 million EUR per ha).
+- Idled histosol grassland counts toward the floor (CAPRI's setaFallow holds iHisGr; envind/no_histosols.gms sets
+  p_technFact(iHisGr, "LEVL", "T") = 1), and its cap grows with the grassland land: CAPRI's idleHisto_ writes
+  v_Miti x share x v_actLevl(GRSLND) x v_landshare(GRAS), which LANDSHARE_ makes v_Miti x share x GRAS; the model
+  writes the same link in linear form (the idled area at most MaxShare x share x the grassland land, 0.0014 x GRAS in
+  Tyrol).
+- Each kha of grassland land so adds 0.0014 kha of idle-able histosol, worth about 6,490 EUR per ha against the
+  floor (the cap's dual 4.64 million x 0.0014). The land market's marginal cost of grassland at the solution: the
+  calibration rent 331 + the land terms' 3,734 + the total land's 1,400 + the grassland balance's 1,088 (the grassland
+  activities take up the land at a loss) = about 6,550: the optimum expands grassland until both meet, for 0.16 kha
+  more idled histosol (0.53 against CAPRI's 0.37 kha). The regional report shows the grassland row's dual as 0: the
+  negative side of its range row (the balance as an equality, CAPRI's LandBalNoSlak_), clipped.
+
+Experiments at CAPRI's Green Deal prices (AT330000 and AT340000): with the grassland held at most at its base, or with
+the idled histosol cap on the base land instead of the current one, the grassland stays at its base as CAPRI's and the
+cattle fall, but further than CAPRI's (suckler cows -57% and -71% against -33%), and the arable land stays at 35 kha
+against CAPRI's 56.6 (CAPRI also expands its fodder maize by 46.5%, the model's stays at its lower bound). CAPRI's
+Tyrol solution has multipliers of 10^5 to 10^6 EUR per ha on several rows (arable land's D_AREA -124,032 against
+-1,733 in the reference; fertDistCres about -270,000 on the arable crops; cropDivGreening +34,000 to +132,000), where
+the model's nutrient rows barely bind (N_balance about 1 EUR per kg). Why CAPRI's grassland stays at its permanent
+grassland floor (D_permGrasGreening 1,405) although its equations hold the same histosol link is not established.
+
+Status: open, a known difference. The project lead kept the model as it is (12 December 2026): it solves CAPRI's
+equations; capping the idled histosol area on the base land would be a departure that fixes the grassland but not the
+cattle. The question went to the CAPRI team (whether the link is meant to be active in the Green Deal runs, and whether
+the floor's cost in regions with almost no base fallow is as intended). Diagnosis and scripts: the knowledge base's
+plans/land/tyrol_2026-12-12.
 
 <a id="k282"></a>
 ### K282: the flexible levy cut at the bound rate instead of the pair's own tariff (found and fixed 12 December 2026)
