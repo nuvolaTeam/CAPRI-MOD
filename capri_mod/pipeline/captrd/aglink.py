@@ -40,10 +40,11 @@ from typing import Dict, Iterable, List, Optional, Tuple
 import pandas as pd
 
 from capri_mod.pipeline.captrd.equations import load_aglink2023dgAgri as GE
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[3]
-SETS = ROOT / "capri_data" / "pipeline" / "captrd" / "sets" / "aglink2023dgAgri"
-GSETS = ROOT / "capri_data" / "pipeline" / "captrd" / "sets"
+SETS = DATA_DIR / "pipeline" / "captrd" / "sets" / "aglink2023dgAgri"
+GSETS = DATA_DIR / "pipeline" / "captrd" / "sets"
 NA = float("nan")
 
 #: l. 44-47

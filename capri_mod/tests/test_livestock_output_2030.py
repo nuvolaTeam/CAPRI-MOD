@@ -5,10 +5,11 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-T30 = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "livestock_output_by_product_coef_2030.csv"
-T17 = ROOT / "capri_data" / "2017" / "supply" / "livestock_output_by_product_coef.csv"
+T30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "livestock_output_by_product_coef_2030.csv"
+T17 = DATA_DIR / "2017" / "supply" / "livestock_output_by_product_coef.csv"
 
 
 def _young():
@@ -66,9 +67,9 @@ def test_the_projection_to_capris_2030_reference_takes_its_outputs_per_head():
     from capri_mod.data.inputs import trajectories_dir
     from capri_mod.model import CAPRIModel
     from capri_mod.projection import BaselineTrajectory, ProjectionModule
-    m = CAPRIModel(data_dir=str(ROOT / "capri_data"), verbose=False)
-    pm = ProjectionModule(m, BaselineTrajectory.from_file(str(ROOT / "capri_data" / "scenarios" / "capri_ref_2030")),
-                          capri_prices_dir=str(trajectories_dir(str(ROOT / "capri_data"), 2030)))
+    m = CAPRIModel(data_dir=str(DATA_DIR), verbose=False)
+    pm = ProjectionModule(m, BaselineTrajectory.from_file(str(DATA_DIR / "scenarios" / "capri_ref_2030")),
+                          capri_prices_dir=str(trajectories_dir(str(DATA_DIR), 2030)))
     data, _ = pm.project_data(2030)
     bp, t = data["livestock_output_by_product_coef"], pd.read_csv(T30, index_col=0, float_precision="round_trip")
     n = 0

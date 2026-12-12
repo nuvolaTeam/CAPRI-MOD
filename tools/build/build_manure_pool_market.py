@@ -65,13 +65,16 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from paths import BASELINE_DATA  # noqa: E402
 from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sources: Parquet)
 import _money  # noqa: E402
 
 OUT = BASELINE_DATA / "environment" / "manure_pool_market_2030.csv"
-KEEP = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "fert" / "manure_pool_inputs_2030.parquet"
+KEEP = DATA_DIR / "sources" / "raw" / "capri" / "results" / "fert" / "manure_pool_inputs_2030.parquet"
 #: manuremarket/declare_manure_market.gms l. 496
 POINT_SUP_ELAS = 0.01
 #: kt to t and EUR to EUR 1000: CAPRI's pool quantities in kt, prices in EUR per t; the model's in t and EUR 1000 per t
@@ -162,13 +165,13 @@ def _extract(folders) -> pd.DataFrame:
 # ---------------------------------------------------------------------------------------------------------------------
 # The base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md)
 # ---------------------------------------------------------------------------------------------------------------------
-KEEP_BAS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "fert" / "manure_pool_inputs_bas.parquet"
-OUT_BAS = ROOT / "capri_data" / "2017" / "environment" / "manure_pool_market_2017.csv"
+KEEP_BAS = DATA_DIR / "sources" / "raw" / "capri" / "results" / "fert" / "manure_pool_inputs_bas.parquet"
+OUT_BAS = DATA_DIR / "2017" / "environment" / "manure_pool_market_2017.csv"
 #: the model's calibration value of manure at the base year (CAPRI's p_dualValueManureCal, ManureNPK_.M at the
 #: calibration point, define_manure_trade_costs.gms l. 142-143), written by tools/run/base_year_manure_values.py
-DUAL_BAS = ROOT / "capri_data" / "2017" / "environment" / "manure_value_cal_2017.csv"
+DUAL_BAS = DATA_DIR / "2017" / "environment" / "manure_value_cal_2017.csv"
 #: CAPREG's 2017 excretion and UAAR (kept by tools/build/build_npk_balance_2030.py --year 2017)
-NPK_BAS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "fert" / "npk_bas.parquet"
+NPK_BAS = DATA_DIR / "sources" / "raw" / "capri" / "results" / "fert" / "npk_bas.parquet"
 BAS_SYMBOLS = ["p_priFertDist", "p_priorMTrade", "p_manureExports", "p_manureImports", "p_manurePoolPrice",
                "p_manureExportsToThirdCountries", "p_dualValueManureCal"]
 

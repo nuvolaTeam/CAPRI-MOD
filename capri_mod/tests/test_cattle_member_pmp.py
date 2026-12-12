@@ -10,9 +10,10 @@ import pandas as pd
 import pytest
 
 from capri_mod.supply.equations.supply_model.objective import QUADRA_cattle_members
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-SUP30 = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply"
+SUP30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply"
 
 
 def _calves():
@@ -69,7 +70,7 @@ def test_the_dairy_terms_per_head_are_the_dairy_tables():
     t = pd.read_csv(SUP30 / "pmp_capri_2030_cattle_members.csv", float_precision="round_trip")
     pa = pd.read_csv(SUP30 / "pmp_capri_2030_animals_members.csv", float_precision="round_trip").set_index(
         ["region", "animal"])
-    di = pd.read_csv(ROOT / "capri_data" / "2017" / "supply" / "dairy_intensity.csv", index_col=0,
+    di = pd.read_csv(DATA_DIR / "2017" / "supply" / "dairy_intensity.csv", index_col=0,
                      float_precision="round_trip")
     tq = t[t.animal == "DCOW"].set_index(["region", "member"])
     n = 0

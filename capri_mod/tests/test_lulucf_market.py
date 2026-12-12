@@ -12,10 +12,11 @@ import pytest
 
 from capri_mod.market import lulucf as ML
 from capri_mod.market.equations.market_model import lulucf as L
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-MKT = ROOT / "capri_data" / "2017" / "market"
-VAL = ROOT / "capri_data" / "validation" / "lulucf_market_2030" / "capri_ref_lulucf_market.csv"
+MKT = DATA_DIR / "2017" / "market"
+VAL = DATA_DIR / "validation" / "lulucf_market_2030" / "capri_ref_lulucf_market.csv"
 GASES = ("CO2BIO", "CO2SOI", "N2OSOI", "CO2BUR", "CH4BUR", "N2OBUR", "CO2HIS", "CH4HIS", "GLUC")
 
 

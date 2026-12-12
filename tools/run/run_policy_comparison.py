@@ -41,6 +41,9 @@ import pandas as pd
 _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
 
 CEREALS = ("SWHE", "DWHE", "BARL", "OATS", "RYEM", "MAIZ", "OCER", "PARI")
 OILSEEDS = ("RAPE", "SUNF", "SOYA", "OOIL")
@@ -74,7 +77,7 @@ def main() -> int:
     from capri_mod.model import CAPRIModel
     from capri_mod.scenarios import definition as SD
 
-    model = CAPRIModel(data_dir=str(_ROOT / "capri_data"), verbose=False)
+    model = CAPRIModel(data_dir=str(DATA_DIR), verbose=False)
     regions = list(model.data["areas"].index)
     if args.regions:
         regions = regions[:args.regions]

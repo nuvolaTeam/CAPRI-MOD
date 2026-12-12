@@ -9,22 +9,22 @@ Usage: python tools/check/compare_runs.py RUN_A.pkl [RUN_B.pkl] [--capri]
 import argparse
 import csv
 import pickle
-from pathlib import Path
 
 import numpy as np
 __import__("sys").path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[2]))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 from capri_mod.io_results import load_run  # a run pickle or a stored run, "store:ROOT:SCENARIO[:RUN_ID]"
 
 #: JRC121368 (EUR 30317 EN), the F2F and BDS targets and CAP 2014-2020 scenario, EU27, % change from the baseline in
 #: 2030: capri_data/validation/farm_to_fork_2030/jrc121368_eu27.csv, each figure with its table, page or text (and the
 #: chart readings marked as such). Until 13 November 2026 written here, rounded to half points, without sources. UAA
 #: ("+3% in this scenario", section 5.1.1) is reported, not in the 20-indicator mean (kept comparable with earlier runs)
-JRC121368_FILE = Path(__file__).resolve().parents[2] / "capri_data" / "validation" / "farm_to_fork_2030" / "jrc121368_eu27.csv"
+JRC121368_FILE = DATA_DIR / "validation" / "farm_to_fork_2030" / "jrc121368_eu27.csv"
 CAPRI = {r["indicator"]: float(r["value_pct"]) for r in csv.DictReader(open(JRC121368_FILE, newline="", encoding="utf-8"))}
 
 
 def _producer_prices():
-    f = Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "market" / "producer_prices.csv"
+    f = DATA_DIR / "2017" / "market" / "producer_prices.csv"
     try:
         return {r[""]: float(r["price"]) for r in csv.DictReader(open(f))}
     except Exception:

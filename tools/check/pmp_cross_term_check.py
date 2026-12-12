@@ -16,6 +16,9 @@ from pathlib import Path
 
 warnings.filterwarnings("ignore")
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 
 import pandas as pd
@@ -41,7 +44,7 @@ def run(mode: str, regions, shock: float) -> pd.DataFrame:
     from capri_mod import settings as _S
     import contextlib, io
     _S.activate(_S.current().replace({"supply.pmp_cross_terms": mode}))
-    m = CAPRIModel(data_dir=str(ROOT / "capri_data"), verbose=False)
+    m = CAPRIModel(data_dir=str(DATA_DIR), verbose=False)
     with contextlib.redirect_stdout(io.StringIO()):
         b = m.run(scenario="BASELINE", regions=regions, max_outer_iter=1)
         # the regional models alone at the shocked prices (no market feedback), with the baseline's policy settings

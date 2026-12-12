@@ -11,9 +11,10 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-REF = ROOT / "capri_data" / "scenarios" / "capri_ref_2030"
+REF = DATA_DIR / "scenarios" / "capri_ref_2030"
 
 
 def test_strict_factor_is_none_where_the_region_has_no_own_factor():
@@ -78,14 +79,14 @@ def test_the_trend_trajectory_carries_each_regions_factor():
     161.700 / 179.194, CAPRI's 2030 reference's factor; its heifers HEIF + HEIR (25.178 + 33.430 against 23.830 +
     33.885); its arable land CAPRI's ARAC, the sum of its crops (699.197 against 714.910, CAPRI's 2017 ARAC); every model
     region has the land types."""
-    r = pd.read_csv(ROOT / "capri_data" / "scenarios" / "captrd_2030" / "regional.csv")
+    r = pd.read_csv(DATA_DIR / "scenarios" / "captrd_2030" / "regional.csv")
     f = r.set_index(["block", "region", "item"]).factor
     ref = pd.read_csv(REF / "regional.csv").set_index(["block", "region", "item"]).factor
     assert f[("herds", "AT120000", "SWHE")] == pytest.approx(161.699861 / 179.193578, rel=1e-6)
     assert f[("herds", "AT120000", "SWHE")] == pytest.approx(ref[("herds", "AT120000", "SWHE")], rel=1e-6)
     assert f[("herds", "AT120000", "HFRS")] == pytest.approx((25.177628 + 33.429739) / (23.830089 + 33.885470), rel=1e-6)
     assert f[("land", "AT120000", "ARABLE")] == pytest.approx(699.197304 / 714.910494, rel=1e-6)
-    regions = pd.read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv").region
+    regions = pd.read_csv(DATA_DIR / "codes" / "regional_units.csv").region
     land = r[r.block == "land"]
     assert set(regions) <= set(land.region)
 

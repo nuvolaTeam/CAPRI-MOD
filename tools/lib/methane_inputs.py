@@ -14,6 +14,7 @@ data and its requirement call:
 """
 from __future__ import annotations
 
+import sys
 import csv
 from pathlib import Path
 
@@ -21,8 +22,11 @@ from capri_mod.data.definitions import capri_pairs, capri_set
 from capri_mod.environmental import methane_per_head as mph
 
 ROOT = Path(__file__).resolve().parents[2]
-ENV = ROOT / "capri_data" / "sources" / "intermediate" / "envind"
-AMMO = ROOT / "capri_data" / "2017" / "abatement" / "ammonia"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+ENV = DATA_DIR / "sources" / "intermediate" / "envind"
+AMMO = DATA_DIR / "2017" / "abatement" / "ammonia"
 
 
 def _src(name: str, keys: tuple) -> dict:

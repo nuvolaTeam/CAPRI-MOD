@@ -16,6 +16,7 @@ import pytest
 from capri_mod import io_results as IO
 from capri_mod.market.equilibrium import MarketEquilibrium
 from capri_mod.supply.supply_module import SupplyResult
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -163,7 +164,7 @@ def test_every_capri_code_of_the_items_is_capris():
     """results_items.csv: each CAPRI code is in CAPRI's COLS or ROWS (capri_data/codes/capri), in the dimension the
     item takes, with the place where CAPRI sets it."""
     def codes(f):
-        with open(ROOT / "capri_data" / "codes" / "capri" / f, newline="") as fh:
+        with open(DATA_DIR / "codes" / "capri" / f, newline="") as fh:
             return {r["code"] for r in csv.DictReader(fh)}
     sets = {"cols": codes("COLS.csv"), "rows": codes("ROWS.csv")}
     it = IO.results_items()

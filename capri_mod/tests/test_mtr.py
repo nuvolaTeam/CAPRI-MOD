@@ -11,6 +11,7 @@ import pytest
 
 from capri_mod.policy import bps, mtr
 from capri_mod.policy.premium_cut import EPS
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -47,9 +48,9 @@ def test_the_key_gives_capris_2030_bps_rates():
     """The member states whose BPS converges in a tunnel get CAPRI's 2030 rate from the ported key (13 November 2026:
     Belgium, Greece, Spain, Italy, Portugal and Ireland within 3e-5 at every unit; France within 0.6% but Corsica,
     its own BPS region, 5% low, KNOWN_ISSUES K142)."""
-    lev = pd.read_csv(ROOT / "capri_data" / "2017" / "policy" / "cap14_entitlement_levels.csv")
+    lev = pd.read_csv(DATA_DIR / "2017" / "policy" / "cap14_entitlement_levels.csv")
     ms = ("BL", "EL", "ES", "IT", "PT", "IR", "FR")
-    ru = set(pd.read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv").region)
+    ru = set(pd.read_csv(DATA_DIR / "codes" / "regional_units.csv").region)
     units = sorted(u for u in set(lev.region) & ru if u.startswith(ms))
     levels = {(r.region, r.activity): r.trd_kha for r in lev.itertuples() if r.region in set(units)}
     key = mtr.mtr_key(units, levels, 2030, 2017)

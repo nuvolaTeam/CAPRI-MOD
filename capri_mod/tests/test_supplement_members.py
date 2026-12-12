@@ -3,9 +3,10 @@ tools/build/build_supplement_effects.py)."""
 from pathlib import Path
 
 import pandas as pd
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-M = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"   # the 2030 run's (K253)
+M = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"   # the 2030 run's (K253)
 
 
 def test_supplement_members_give_the_table():

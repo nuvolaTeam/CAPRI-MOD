@@ -24,8 +24,9 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Optional
+from capri_mod.paths import DATA_DIR
 
-DEFAULT_PATH = Path(__file__).resolve().parent.parent / "capri_data" / "FITNESS_FOR_USE.json"
+DEFAULT_PATH = DATA_DIR / "FITNESS_FOR_USE.json"
 
 #: statuses whose numbers can be reported as levels without a caveat
 _CLEAN = {"validated"}

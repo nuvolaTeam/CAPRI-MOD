@@ -15,6 +15,7 @@ Other marketable and industrial crops, nurseries and flowers get no row (CAPRI c
     python tools/build/build_eu_producer_prices.py
 """
 from __future__ import annotations
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -22,10 +23,13 @@ import pandas as pd
 import functools as _ft
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-SUP = ROOT / "capri_data" / "2017" / "supply"
-DEST = ROOT / "capri_data" / "2017" / "market" / "producer_prices.csv"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+SUP = DATA_DIR / "2017" / "supply"
+DEST = DATA_DIR / "2017" / "market" / "producer_prices.csv"
 #: the rows no builder computes (set-aside's 0 by convention; the livestock rows of unrecorded origin, KNOWN_ISSUES K72)
-NO_BUILDER = ROOT / "capri_data" / "sources" / "raw" / "unsourced" / "producer_prices_no_builder.parquet"
+NO_BUILDER = DATA_DIR / "sources" / "raw" / "unsourced" / "producer_prices_no_builder.parquet"
 import sys as _sys  # noqa: E402
 _sys.path[:0] = [str(ROOT / "tools" / "lib"), str(ROOT)]
 import _sheep_goat as SG  # noqa: E402
@@ -38,7 +42,7 @@ def main() -> None:
     areas = _read_csv(SUP / "base_areas.csv", index_col=0)
     ylds = _read_csv(SUP / "yields.csv", index_col=0)
     herds = _read_csv(SUP / "animal_numbers.csv", index_col=0)
-    prices = read_source(ROOT / "capri_data" / "sources" / "intermediate" / "capreg" / "capreg_producer_prices.parquet", index_col=0)
+    prices = read_source(DATA_DIR / "sources" / "intermediate" / "capreg" / "capreg_producer_prices.parquet", index_col=0)
     # the EU-wide price over the units it was taken over before CAPRI's other 29 were listed (FALLBACK_UNITS, 4 November
     # 2026); over the EU's member states only, with a unit outside the EU at its own country's price, is the project
     # lead's decision of 31 October 2026 (docs/dev/SUPPLY_NONEU_DESIGN.md section 4), a separate change

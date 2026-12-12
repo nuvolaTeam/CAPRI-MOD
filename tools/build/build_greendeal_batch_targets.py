@@ -38,6 +38,9 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from paths import SOURCES, need  # noqa: E402  (CAPRI's material outside the repository)
 
@@ -45,7 +48,7 @@ from paths import SOURCES, need  # noqa: E402  (CAPRI's material outside the rep
 BATCH = "gui/batchfiles/greendeal_scen2"
 GUI_DEF = "gui/capri_gui_definition"
 GMS = SOURCES / "gams" / "pol_input" / "greendeal" / "greendeal_scenarios.gms"
-OUT = ROOT / "capri_data" / "scenarios" / "greendeal_group" / "greendeal_targets_by_year.csv"
+OUT = DATA_DIR / "scenarios" / "greendeal_group" / "greendeal_targets_by_year.csv"
 #: the batch's section of the series
 SECTION = "f2f"
 

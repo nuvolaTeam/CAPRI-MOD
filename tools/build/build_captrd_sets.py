@@ -15,11 +15,15 @@ Output: capri_data/pipeline/captrd/sets/<name>.csv (one column per dimension: d0
 """
 from __future__ import annotations
 
+import sys
 import argparse
 import csv
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 
 
 def _REFERENCE():
@@ -28,7 +32,7 @@ def _REFERENCE():
     _s.path.insert(0, str(ROOT / "tools" / "lib"))
     from paths import REFERENCE
     return REFERENCE
-OUT = ROOT / "capri_data" / "pipeline" / "captrd" / "sets"
+OUT = DATA_DIR / "pipeline" / "captrd" / "sets"
 
 # --- sets_captrd.gms, transcribed -----------------------------------------------------------------------------------
 GRPC = ["CERE", "OILS", "INDU", "VEGE", "FRUI", "FARA"]                                    # l. 208-214

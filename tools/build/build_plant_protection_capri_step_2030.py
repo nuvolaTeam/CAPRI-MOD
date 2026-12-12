@@ -62,16 +62,19 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "lib")]
 from paths import BASELINE_REF, BASE_YEAR, REFERENCE  # noqa: E402  (CAPRI's material outside the repository)
 from capri_mod.csvio import read_csv  # noqa: E402  (exact float reads, test_exact_io)
 from _grep import lines  # noqa: E402  (a listing's lines, plain or zipped)
 import _model_codes as _MC  # noqa: E402  (the model's activities and their CAPRI activities)
 
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "plant_protection_capri_step_2030.csv"
-UNITS = ROOT / "capri_data" / "codes" / "regional_units.csv"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "plant_protection_capri_step_2030.csv"
+UNITS = DATA_DIR / "codes" / "regional_units.csv"
 SIMINI = REFERENCE / "simini" / "simini_21730"          # tools/build/build_simini_reference.py
-PEST_PAR = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "pesticide_par_2030.csv"
+PEST_PAR = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "pesticide_par_2030.csv"
 SIM_YEAR = 2030
 
 

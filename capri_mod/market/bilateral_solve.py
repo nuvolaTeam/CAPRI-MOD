@@ -135,6 +135,11 @@ class BilateralSolveMixin(MarketStateMixin):
         if inp.exists(f"border_measures_{year}.csv"):
             bm = inp.csv(f"border_measures_{year}.csv", keep_default_na=False)
             bp = inp.csv(f"border_pairs_{year}.csv", keep_default_na=False)
+            # the pairs whose own specific tariff cuts the flexible levy (CAPRI's FlexLevy_ cuts at v_tarSpec of the
+            # pair, arm/market_model.gms l. 3258-3268): a preference of 0 (the EU's sugar from the LDCs) where
+            # p_doubleZero has none for sugar; the measure's DATA TARS elsewhere
+            lp = (inp.csv(f"border_levy_pairs_{year}.csv", keep_default_na=False)
+                  if inp.exists(f"border_levy_pairs_{year}.csv") else None)
             for t in bm.itertuples(index=False):
                 sc = out.get(t.commodity)
                 if sc is None:
@@ -151,6 +156,11 @@ class BilateralSolveMixin(MarketStateMixin):
                 live = sc.X0[ixb] > 0
                 b["kind"][ixb] = np.where(live, 1 if t.kind == "entry_price" else 2, b["kind"][ixb])
                 b["price"][ixb], b["tars"][ixb] = float(t.price), float(t.tars)
+                if t.kind == "flex_levy" and lp is not None:
+                    for u in lp[(lp.importer == t.importer) & (lp.commodity == t.commodity)].itertuples(index=False):
+                        cj = [ix[x] for x in str(u.exporter_regions).split("|") if x in ix and ix[x] not in excl]
+                        if cj:
+                            b["tars"][np.ix_(rows, cj)] = float(u.tars)
                 if t.kind == "entry_price":
                     for u in bp[(bp.importer == t.importer) & (bp.commodity == t.commodity)].itertuples(index=False):
                         cj = [ix[x] for x in str(u.exporter_regions).split("|") if x in ix]

@@ -52,8 +52,9 @@ from capri_mod.feed.equations import fedtrm_prior_pw as pp
 from capri_mod.feed.equations import req_or_man_fnc_req as rq
 from capri_mod.projection.equations import create_sim_ini_gdx_data as csd
 from capri_mod.projection.equations import load_base_data_and_trends as ly
+from capri_mod.paths import DATA_DIR
 
-REQ_PARAMS = Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "feed" / "req_or_man_params.csv"
+REQ_PARAMS = DATA_DIR / "2017" / "feed" / "req_or_man_params.csv"
 # the columns of DATA the requirement call reads besides the animal and crop activities
 OTHER_COLS = ("GRAE", "GRAI", "IHISGR", "FallGr", "OFAR", "MAIF", "INDM", "FEDM", "SHEP", "GOAT", "DRMA", "ENNE", "GROF")
 

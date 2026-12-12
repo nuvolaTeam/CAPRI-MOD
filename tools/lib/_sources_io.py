@@ -29,10 +29,13 @@ import pandas as pd
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists())
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 from capri_mod.csvio import read_csv  # noqa: E402
 from capri_mod.tableio import read_input, write_table  # noqa: E402
 
-SOURCES_DIR = ROOT / "capri_data" / "sources"
+SOURCES_DIR = DATA_DIR / "sources"
 CSV_SUFFIXES = (".csv.xz", ".csv.gz", ".csv")
 #: read_csv options read_input applies itself on Parquet, and options without effect on a Parquet table
 _NATIVE = {"usecols", "nrows", "dtype", "index_col"}

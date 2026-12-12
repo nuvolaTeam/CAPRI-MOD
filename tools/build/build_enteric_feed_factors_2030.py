@@ -49,16 +49,19 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "lib"), str(ROOT / "tools" / "build")]
 from _model_regions import region_to_capri  # noqa: E402
 from capri_mod.csvio import read_csv  # noqa: E402
 from build_feed_ration import CAPRI_TO_MODEL  # noqa: E402
 from build_ration_trajectory_2030 import capri_activities  # noqa: E402
 
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "enteric_feed_factors_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "enteric_feed_factors_2030.csv"
 #: CAPRI's Ym per cattle activity, its EMISCALC0 table (envind/create_rawdat_gascoeff_gdx.gms) as the base year's
 #: table carries it (tools/build/build_enteric_feed_factors.py)
-YM_TABLE = ROOT / "capri_data" / "2017" / "environment" / "enteric_feed_factors.csv"
+YM_TABLE = DATA_DIR / "2017" / "environment" / "enteric_feed_factors.csv"
 RAW_REPO = "nuvolaTeam/capri-mod-raw"
 RAW_EMIS = "results/permits/res_greendeal_refpol_endotech_all_ini_21730/p_emisFeed.parquet"
 RAW_DATA = "results/simini/sim_ini_21730/DATA.parquet"
@@ -68,7 +71,7 @@ CATACT = ("DCOL", "DCOH", "BULL", "BULH", "HEIL", "HEIH", "SCOW", "HEIR", "CAMF"
 MJ_PER_KG_CH4, MJ_PER_MCAL, YM_TOL = 55.65, 4.1868, 1e-6
 #: the recomputed FMIL GE against CAPRI's p_emisFeed, relative (K247; 2 December 2026: within 1e-12)
 CAPRI_FMIL_TOL = 1e-9
-DEFAULTS = ROOT / "capri_data" / "codes" / "model_default_products.csv"
+DEFAULTS = DATA_DIR / "codes" / "model_default_products.csv"
 
 
 def fmil_ge(T: dict, D: dict, c: str, ms: str, rows: list) -> float:

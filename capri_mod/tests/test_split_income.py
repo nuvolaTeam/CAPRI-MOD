@@ -7,9 +7,10 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 import pytest
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-SUP = ROOT / "capri_data" / "2017" / "supply"
+SUP = DATA_DIR / "2017" / "supply"
 
 
 def _read(name, **kw):

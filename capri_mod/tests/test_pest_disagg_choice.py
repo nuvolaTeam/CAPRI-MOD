@@ -4,6 +4,7 @@ settings file shows the setting's "agg5" while the Green Deal scenario's "none" 
 from __future__ import annotations
 
 from capri_mod.model import pest_disagg_choice
+from capri_mod.paths import DATA_DIR
 
 
 def test_the_call_then_the_scenario_then_the_setting():
@@ -15,9 +16,8 @@ def test_the_call_then_the_scenario_then_the_setting():
 def test_the_green_deal_scenario_has_the_module_off():
     """The Green Deal group's scenario folder sets pest_disagg "none" (CAPRI's Green Deal step ran without the
     module); with the default setting "agg5" the run takes the scenario's."""
-    from pathlib import Path
     import tomllib
-    root = Path(__file__).resolve().parents[2] / "capri_data" / "scenarios"
+    root = DATA_DIR / "scenarios"
     s = tomllib.loads((root / "greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00" / "settings.toml").read_text())
     pd_ = s.get("pest_disagg", (s.get("scenario") or {}).get("pest_disagg"))
     assert pd_ == "none"

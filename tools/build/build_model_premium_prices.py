@@ -26,6 +26,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 import sys as _sys_sio  # noqa: E402
 _sys_sio.path.insert(0, str(ROOT / "tools" / "lib"))
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
@@ -33,8 +36,8 @@ sys.path.insert(0, str(ROOT))
 from capri_mod.data.definitions import MS_CODE  # noqa: E402
 from capri_mod.tableio import read_input  # noqa: E402
 
-SRC = ROOT / "capri_data" / "sources" / "intermediate" / "capreg"
-SUP = ROOT / "capri_data" / "2017" / "supply"
+SRC = DATA_DIR / "sources" / "intermediate" / "capreg"
+SUP = DATA_DIR / "2017" / "supply"
 PREMIUM = SUP / "cap_premium_activity.csv"
 PRICES = SUP / "producer_prices_regional.csv"
 #: CAPRI's activity codes of crops the model names otherwise (the price columns): none since 4 December 2026 (TWIN ->

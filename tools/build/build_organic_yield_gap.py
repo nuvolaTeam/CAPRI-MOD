@@ -33,9 +33,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 GDX_SRC = "dat/pesticides/p_organic_yld_gap"     # the raw set's folder of CAPRI's file
 GMS = SOURCES / "gams/inputs/load_organic_yieldgap.gms"
-OUT = ROOT / "capri_data" / "2017" / "policy" / "organic_yield_gap.csv"
+OUT = DATA_DIR / "2017" / "policy" / "organic_yield_gap.csv"
 OUT_REG = OUT.with_name("organic_yield_gap_regions.csv")
 OUT_GRP = OUT.with_name("organic_yield_gap_groups.csv")
 

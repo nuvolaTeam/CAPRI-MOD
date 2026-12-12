@@ -32,6 +32,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 sys.path.insert(0, str(ROOT))
 from paths import REFERENCE  # noqa: E402  (CAPRI's material outside the repository)
@@ -45,9 +48,9 @@ def items(year: int) -> pd.DataFrame:
     """sim_ini's DATA(RU, "NECR", column, "Y") of the regional units (region, col, value), written to the kept extract
     where the reference export is at hand, read from it otherwise."""
     simini = REFERENCE / "simini" / f"simini_2{year % 100 + 1700}" / "DATA.csv.gz"
-    extract = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / f"sim_ini_2{year % 100 + 1700}" / \
+    extract = DATA_DIR / "sources" / "raw" / "capri" / "results" / f"sim_ini_2{year % 100 + 1700}" / \
         "necr_items.parquet"
-    units = set(pd.read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv", keep_default_na=False).region)
+    units = set(pd.read_csv(DATA_DIR / "codes" / "regional_units.csv", keep_default_na=False).region)
     if simini.exists():
         t = pd.read_csv(simini, keep_default_na=False, float_precision="round_trip",
                         dtype={"d0": str, "d1": str, "d2": str, "d3": str})
@@ -72,7 +75,7 @@ def main() -> None:
     if w["OCRO"].isna().any() or (w["OCRO"] <= 0).any():
         raise ValueError("a regional unit with NECR's level and no output")
     out = pd.DataFrame({"region": w.index, "levl_kha": w["LEVL"].values, "yield": w["OCRO"].values / 1000.0})
-    dst = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / f"1{year % 100 + 700}" / "supply" / \
+    dst = DATA_DIR / "baselines" / "capri_greendeal_ref" / f"1{year % 100 + 700}" / "supply" / \
         f"necr_{year}.csv"
     dst.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(dst, index=False)

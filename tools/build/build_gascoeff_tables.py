@@ -40,7 +40,10 @@ from _sources_io import write_source  # noqa: E402  (capri_data/sources: Parquet
 import pandas as pd  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "capri_data" / "sources" / "intermediate" / "envind"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+OUT = DATA_DIR / "sources" / "intermediate" / "envind"
 FILE = Path("envind") / "create_rawdat_gascoeff_gdx.gms"
 
 #: symbol -> (output file, the row label's index names, the column header's index names)

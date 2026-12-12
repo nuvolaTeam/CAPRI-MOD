@@ -49,6 +49,9 @@ def _read_csv(*a, **k):
     return pd.read_csv(*a, **k)
 
 _ROOT = Path(__file__).resolve().parents[2]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(_ROOT))
 from capri_mod.data.nested_tables import read_young_animals, write_young_animals  # noqa: E402
 MAP = {"DCOW": "DCOW", "SCOW": "SCOW", "BULF": "BULF", "HEIF": "HFRS", "HEIR": "HFRS",
@@ -83,7 +86,7 @@ def main() -> None:
     global BAL
     if "--national-values" in sys.argv:
         for name, bal in VARIANTS:
-            national_values(_ROOT / "capri_data" / "2017" / "supply" / name, bal)
+            national_values(DATA_DIR / "2017" / "supply" / name, bal)
         return
     for name, bal in VARIANTS:
         BAL = bal
@@ -98,7 +101,7 @@ def national_values(dest: Path, bal: dict) -> None:
     import importlib.util as _iu
     _sp = _iu.spec_from_file_location("_mr", _ROOT / "tools" / "lib" / "_model_regions.py")
     _mr = _iu.module_from_spec(_sp); _sp.loader.exec_module(_mr)
-    t = read_source(_ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta"
+    t = read_source(DATA_DIR / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta"
                     / "young_animal_prices.parquet", keep_default_na=False)
     t = t[(t["item"] == "UVAG") & (t.year == "BAS")]
     uv = {(r_[:2], p_): float(x_) for r_, p_, x_ in zip(t.region, t["product"], t.value)}
@@ -127,7 +130,7 @@ def build(dest_name: str) -> None:
     ap.add_argument("--old", default=None, help="earlier build (per CAPRI head) for Spain: its young_animals_2017.csv")
     args = ap.parse_args()
     import pandas as pd
-    herds = _read_csv(_ROOT / "capri_data" / "2017" / "supply" / "animal_numbers.csv", index_col=0)
+    herds = _read_csv(DATA_DIR / "2017" / "supply" / "animal_numbers.csv", index_col=0)
     items = {i for b in BAL.values() for i in b[0] | b[1]}
     # the regions' and the countries' rows, Turkey's national row TUR included (8 December 2026, K267)
     row = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6}|TUR)'\.'([A-Z0-9]{4})'\.'([A-Z0-9]{4})'\.'Y'\s+(-?\d[\d.Ee+\-]*)")
@@ -181,7 +184,7 @@ def build(dest_name: str) -> None:
     old_es = {}
     _old = Path(args.old) if args.old else None
     if _old and _old.exists():
-        md = _read_csv(_ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
+        md = _read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
         L30 = defaultdict(float)
         SUB = {"DCOL": "DCOW", "DCOH": "DCOW", "BULL": "BULF", "BULH": "BULF", "HEIL": "HFRS", "HEIH": "HFRS", "HEIR": "HFRS",
                "SCOW": "SCOW", "CAMR": "CALV", "CAFR": "CALV", "CAMF": "CALV", "CAFF": "CALV"}
@@ -237,7 +240,7 @@ def build(dest_name: str) -> None:
     # source: CAPRI 2017 regional results (res_17*): YCAM/YCAF/YBUL/YHEI/YCOW/YPIG outputs and ICAM/ICAF/IBUL/IHEI/ICOW/
     # IPIG inputs per 1000 head, LEVL weights; national UVAG; supply_model.gms INPANI_. Units: head per head; 1000 head
     # (base_net_export); EUR per head (value)
-    dest = _ROOT / "capri_data" / "2017" / "supply" / dest_name
+    dest = DATA_DIR / "2017" / "supply" / dest_name
     write_young_animals(dest, res)
     print(f"wrote {dest}: {len(res)} regions ({nat_used} from national rows)")
 

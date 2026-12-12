@@ -10,6 +10,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 from capri_mod.data.inputs import sim_name, year_dir  # noqa: E402
 
 #: the years a builder of a base-folder file of CAPRI's 2030 run takes: the 2030 run's (the default) and the base year's
@@ -18,7 +21,7 @@ YEARS = (2030, 2017)
 
 def ypath(rel_template: str, year: int) -> Path:
     """capri_data/<the year's folder>/<rel_template with "{SIMY}" the year> ("abatement/ammonia/x_{SIMY}.csv")."""
-    return year_dir(ROOT / "capri_data", int(year)) / sim_name(rel_template, int(year))
+    return year_dir(DATA_DIR, int(year)) / sim_name(rel_template, int(year))
 
 
 def mann_days(year: int) -> Path:
@@ -53,7 +56,7 @@ CAPREG_ANIMALS = ("DCOL", "DCOH", "DCOW", "BULL", "BULH", "BULF", "HEIL", "HEIH"
 #: the animals' rows kept (levels, manure N, days, milk yield, the herd)
 CAPREG_ANIMAL_ITEMS = ("LEVL", "MANN", "DAYS", "COMI", "YILD", "HERD")
 #: the kept extract of CAPREG's 2017 results that the base year's builders of K253 read
-CAPREG_Y = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "capreg" / "capreg_y_2017.parquet"
+CAPREG_Y = DATA_DIR / "sources" / "raw" / "capri" / "results" / "capreg" / "capreg_y_2017.parquet"
 
 
 def capreg_y(raw=None, refresh=False):
@@ -90,7 +93,7 @@ def capri_levels(year: int):
     capri_marginal_terms_ref_2030.csv, LEVL; the model's 2030 base); 2017, CAPREG's 2017 results at "Y" (capreg_y)."""
     import pandas as pd
     if int(year) == 2030:
-        terms = pd.read_csv(ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_marginal_terms_ref_2030.csv",
+        terms = pd.read_csv(DATA_DIR / "validation" / "greendeal_2030" / "capri_marginal_terms_ref_2030.csv",
                             header=None, names=["region", "act", "item", "value"], dtype=str)
         terms["value"] = pd.to_numeric(terms["value"], errors="coerce")
         return terms[terms["item"] == "LEVL"].pivot_table(index="region", columns="act", values="value")
@@ -101,10 +104,10 @@ def capri_levels(year: int):
 
 #: DATA(ru, UAAR | arbAct | GRSACT, LEVL, Y) of CAPRI's 2030 sim_ini (the DEP-8 options' levels; tools/build/
 #: build_buffer_strip_options.py extracts it)
-SIMINI_OPTION_LEVELS = (ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "sim_ini_21730"
+SIMINI_OPTION_LEVELS = (DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730"
                         / "mitigation_options_simini.parquet")
 #: DATA(ru, GROF, NMIN | NMAN, Y) of CAPRI's 2030 sim_ini (tools/build/build_landscape_options.py extracts it)
-SIMINI_GROF_N = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "grof_n_inputs_simini.parquet"
+SIMINI_GROF_N = DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "grof_n_inputs_simini.parquet"
 
 
 def option_levels(year: int):

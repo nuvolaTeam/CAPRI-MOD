@@ -33,13 +33,16 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 from _model_regions import EU_MS, national_code  # noqa: E402  (codes/eu_market_blocks.csv, capri_member_state_codes.csv)
 
-SRC = ROOT / "capri_data" / "sources" / "intermediate" / "capri_res" / "gd2030_endotech_ini_nbalance.parquet"
-MS_FILE = ROOT / "capri_data" / "codes" / "capri_member_state_codes.csv"
-DEST = ROOT / "capri_data" / "codes" / "regional_units.csv"
+SRC = DATA_DIR / "sources" / "intermediate" / "capri_res" / "gd2030_endotech_ini_nbalance.parquet"
+MS_FILE = DATA_DIR / "codes" / "capri_member_state_codes.csv"
+DEST = DATA_DIR / "codes" / "regional_units.csv"
 CODE = re.compile(r"^[A-Z]{2}[A-Z0-9]{6}$")
 
 

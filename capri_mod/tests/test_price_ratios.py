@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -23,9 +24,9 @@ def data():
     from capri_mod.model import CAPRIModel
     from capri_mod.projection import ProjectionModule, BaselineTrajectory
     with S.override({"projection.sim_year": 2030}), contextlib.redirect_stdout(io.StringIO()):
-        m = CAPRIModel(data_dir=str(ROOT / "capri_data"), verbose=False)
-        traj = BaselineTrajectory.from_file(str(ROOT / "capri_data" / "scenarios" / "capri_ref_2030"))
-        pmod = ProjectionModule(m, traj, capri_prices_dir=str(trajectories_dir(ROOT / "capri_data", 2030)))
+        m = CAPRIModel(data_dir=str(DATA_DIR), verbose=False)
+        traj = BaselineTrajectory.from_file(str(DATA_DIR / "scenarios" / "capri_ref_2030"))
+        pmod = ProjectionModule(m, traj, capri_prices_dir=str(trajectories_dir(DATA_DIR, 2030)))
         d, _ = pmod.project_data(2030)
     return d
 
@@ -35,7 +36,7 @@ def test_every_grown_crop_and_sold_animal_product_has_its_member_states_ratio(da
     maize, the fodder roots of CS, CY, LV, MO; CAPRI's 2030 reference grows none of them)."""
     from capri_mod.data.inputs import trajectories_dir
     from capri_mod.projection.prices import load_price_tables, CROP_PRODUCT, FODDER_PRODUCT, MARKET_PRODUCT, _ms
-    ratio = load_price_tables(trajectories_dir(ROOT / "capri_data", 2030))[0]
+    ratio = load_price_tables(trajectories_dir(DATA_DIR, 2030))[0]
     areas = data["areas"]
     miss = [(r, c) for c in areas.columns for r, a in areas[c].items()
             if (CROP_PRODUCT.get(c) or FODDER_PRODUCT.get(c)) and pd.notna(a) and a > 1e-6
@@ -75,10 +76,10 @@ def test_every_sold_animal_product_has_its_value_per_market():
     sys.path.insert(0, str(ROOT / "tools" / "build"))
     from build_livestock_output_coef import PRODUCT_MARKET
     from capri_mod.data.loaders import load_regional_animal_numbers
-    D = ROOT / "capri_data" / "2017" / "supply"
+    D = DATA_DIR / "2017" / "supply"
     q = pd.read_csv(D / "livestock_output_by_product_coef.csv", index_col=0)
     v = pd.read_csv(D / "livestock_product_value_by_market_coef.csv", index_col=0)
-    herds = load_regional_animal_numbers(str(ROOT / "capri_data"))
+    herds = load_regional_animal_numbers(str(DATA_DIR))
     miss = []
     for col in q.columns:
         act, prod = col.split(".", 1)

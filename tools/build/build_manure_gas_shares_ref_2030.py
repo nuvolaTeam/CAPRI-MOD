@@ -39,6 +39,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 sys.path[:0] = [str(ROOT / "tools" / d) for d in ("lib", "build")]
 from capri_mod.csvio import read_csv, to_csv  # noqa: E402
@@ -48,8 +51,8 @@ from build_manure_losses import CAPRI_TO_MODEL, at_base_year, capreg_animals_201
 
 REPO = "nuvolaTeam/capri-mod-raw"
 RAW = "capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut.parquet"
-KEEP = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "capmod" / "res_2_1730greendeal_ref" / "manure_gases.parquet"
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "manure_gas_shares_ref_2030.csv"
+KEEP = DATA_DIR / "sources" / "raw" / "capri" / "results" / "capmod" / "res_2_1730greendeal_ref" / "manure_gases.parquet"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "manure_gas_shares_ref_2030.csv"
 N2O = ("N2OMAN", "N2OAPP", "N2OGRA", "N2OLEA")
 NITROGEN = ("NH3MAN", "NH3APP", "NH3GRA", "NOXMAN", "NOXAPP", "NOXGRA", "GASANI", "RUNANI")
 ITEMS = ("LEVL", "MANN") + N2O + NITROGEN
@@ -82,7 +85,7 @@ def main() -> None:
     a = ap.parse_args()
     if a.year not in (2030, 2017):
         raise SystemExit(f"--year {a.year}: 2030 or 2017")
-    out_path = OUT if a.year == 2030 else ROOT / "capri_data" / "2017" / "environment" / "manure_gas_shares_ref_2017.csv"
+    out_path = OUT if a.year == 2030 else DATA_DIR / "2017" / "environment" / "manure_gas_shares_ref_2017.csv"
     if a.download:
         write_source(_extract(), KEEP, index=False)
         print(f"kept {KEEP.relative_to(ROOT)}")
@@ -106,7 +109,7 @@ def main() -> None:
                         num[m][col] += lev * d.get((act, it), 0.0) / (N2O_PER_N if it in N2O else 1.0)
         return {m: {c: num[m][c] / den[m] for c in COLS} for m in num if den[m] > 0}
 
-    areas = read_csv(ROOT / "capri_data" / "2017" / "supply" / "base_areas.csv", index_col=0)
+    areas = read_csv(DATA_DIR / "2017" / "supply" / "base_areas.csv", index_col=0)
     sp = importlib.util.spec_from_file_location("_mr", ROOT / "tools" / "lib" / "_model_regions.py")
     mr = importlib.util.module_from_spec(sp); sp.loader.exec_module(mr)
     _c2g, groups = mr.capri_groups(list(areas.index))

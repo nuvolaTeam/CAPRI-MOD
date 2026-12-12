@@ -43,6 +43,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 sys.path.insert(0, str(ROOT))
 from capri_mod.csvio import read_csv  # noqa: E402
@@ -50,20 +53,20 @@ from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sou
 
 REPO = "nuvolaTeam/capri-mod-raw"
 RAW = "capri/results/simini/sim_ini_21730/DATA.parquet"
-KEEP = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "onfarm_items.parquet"
+KEEP = DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "onfarm_items.parquet"
 ITEMS = ("GROF", "LOSF", "SEDF", "SEDM")
 YEARS = ("BAS", "TRD", "Y")
-OUT = {2017: ROOT / "capri_data" / "2017" / "supply" / "onfarm_share_2017.csv",
-       2030: ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "onfarm_share_2030.csv"}
+OUT = {2017: DATA_DIR / "2017" / "supply" / "onfarm_share_2017.csv",
+       2030: DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "onfarm_share_2030.csv"}
 
 
 def _member_states() -> list:
-    return sorted(set(read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv", keep_default_na=False)["capri_ms"]))
+    return sorted(set(read_csv(DATA_DIR / "codes" / "regional_units.csv", keep_default_na=False)["capri_ms"]))
 
 
 def _outputs() -> list:
     """CAPRI's outputs O (capri_data/codes/capri/O.csv) but straw, whose share is its region's (0.9 LOSF / GROF)."""
-    return [o for o in read_csv(ROOT / "capri_data" / "codes" / "capri" / "O.csv", keep_default_na=False)["code"]
+    return [o for o in read_csv(DATA_DIR / "codes" / "capri" / "O.csv", keep_default_na=False)["code"]
             if o != "STRA"]
 
 

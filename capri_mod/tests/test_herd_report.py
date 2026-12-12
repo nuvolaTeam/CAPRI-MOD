@@ -2,15 +2,14 @@
 from CAPRI's days of the year (supply/animal_days_<year>.csv, tools/build/build_animal_days.py)."""
 from __future__ import annotations
 
-from pathlib import Path
 
 import pandas as pd
 import pytest
 
 from capri_mod.supply.herd import DATA_HERD, animal_days, herd_report, model_animal_members
 
-ROOT = Path(__file__).resolve().parents[2]
-CAPREG_Y = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "capreg" / "capreg_y_2017.parquet"
+from capri_mod.paths import DATA_DIR
+CAPREG_Y = DATA_DIR / "sources" / "raw" / "capri" / "results" / "capreg" / "capreg_y_2017.parquet"
 
 
 def test_DATA_HERD_sums_level_times_days_and_stops_without_days():

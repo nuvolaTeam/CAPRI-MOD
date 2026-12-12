@@ -43,7 +43,10 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "capri_gnb_components_2030.csv"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "capri_gnb_components_2030.csv"
 ITEMS = {"MINFER", "EXCRET", "BIOFIX", "ATMOSD", "CRESID", "EXPPRD", "MTRADE", "IMPORT", "GASTOT", "SURTOT"}
 PAT = re.compile(r"'([^']+)'\.'perHa'\.'([^']+)'\.'NITF'\.'2030'\s+([-0-9.eE+]+)")
 # residue (and deposition) N not available to crops, NUTNED_ (kg/ha of UAA)
@@ -72,7 +75,7 @@ def main(src):
     print(len(rows), "rows ->", OUT.name)
 
 
-KEEP_BAS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "capreg" / "gnb_components_bas.parquet"
+KEEP_BAS = DATA_DIR / "sources" / "raw" / "capri" / "results" / "capreg" / "gnb_components_bas.parquet"
 #: CAPRI's permanent crop groups (PERM_NGRP: GRAS, PERM) and their crops (supply/define_ngrp_sets.gms)
 PERM_NGRP = {"GRAS", "PERM"}
 PERM_CROPS = ("GRAE", "GRAI", "OLIV", "TABO", "TAGR", "TWIN", "CITR", "APPL")
@@ -174,7 +177,7 @@ def main_bas(download: bool) -> None:
             rows.append([r, "nutNed_cres_loss_gasRunTot_perha", -s_ * per(cres)])
             if (r, "avail_CRES") in v:
                 rows.append([r, "nutNed_cres_unavailable_perha", -(1.0 - s_) * (1.0 - v[(r, "avail_CRES")]) * per(cres)])
-    out = ROOT / "capri_data" / "2017" / "environment" / "capri_gnb_components_2017.csv"
+    out = DATA_DIR / "2017" / "environment" / "capri_gnb_components_2017.csv"
     with open(out, "w", newline="") as f:
         w = csv.writer(f); w.writerow(["capri_region", "item", "kg_n_per_ha"]); w.writerows(rows)
     print(len(rows), "rows ->", out.name, f"({len(regions) - len(skipped)} regions; without a 2017 UAAR: {skipped})")

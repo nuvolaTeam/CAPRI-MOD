@@ -363,6 +363,12 @@ class NLPBlock:
                 # options stay at their calibrated shares (CONOPT starts at the calibrated point, a first-order point
                 # after costsavings0); IPOPT's interior start left that point along the options' joint direction
                 spec["amm"] = dict(spec["amm"], fixed=True)
+            # K276: outside CAPRI's %ghgAbatement% (its 2030 reference, the baseline's solves) the fertiliser options,
+            # the options on applied manure and the legume share stay at their initial share, 0, as CAPRI's reference has
+            # no mitigation technologies (supply.fert_options_without_ghg_abatement; abatement._options_at_ini)
+            _held = self._options_at_ini()
+            if _held:
+                spec["options_at_ini"] = tuple(_held)
             if spec.get("catc"):
                 # the Farm-to-Fork catch-crop requirement (e_minCoverCrops) as the option's lower bound; the option
                 # carries the winterCover_ row itself

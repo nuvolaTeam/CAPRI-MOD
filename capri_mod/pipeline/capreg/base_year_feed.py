@@ -164,6 +164,9 @@ def base_year_feed(inputs: BaseYearFeedInputs, log: list | None = None) -> fedtr
         PACT_TO_I=frozenset(capri_pairs("PACT_TO_I")), p_ingredientPrices=ingredient_prices,
         p_nutCont=nutrient_contents))
     state = distribution_state(inputs, DATA, technology, requirements, data_bas, p_feedQuant, exogenous_demand)
+    # every row's technology factors after prep_req's aggregation (the distribution holds the levels' only), for the
+    # manure call after it (capri_mod/pipeline/capreg/base_year_manure.py)
+    state.capreg_p_technFact = technology
     fedtrm.p_aprDistAnimReq_ALL(state)
     fedtrm.CAPREG_flag(state)
     fedtrm_prior_pw.fedtrm_prior_pw(state)

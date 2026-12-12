@@ -56,6 +56,7 @@ animal, sub-activity (CAPRI region|activity) and option:
                       storage and application (MITERRA, liquid/solid weighted)
 REGISTERED: other N gases are not subtracted in the cascade; RAINS liquid shares of 2020.
 """
+import sys
 import csv
 import importlib.util
 import json
@@ -70,7 +71,10 @@ _sys_nc.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent
 from _model_regions import national_code as _national_code  # noqa: E402  (TUR for Turkey's units, 4 November 2026)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-D = ROOT / "capri_data" / "2017" / "abatement" / "ammonia"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+D = DATA_DIR / "2017" / "abatement" / "ammonia"
 MODEL_ANIMAL = {"DCOL": "DCOW", "DCOH": "DCOW", "BULL": "BULF", "BULH": "BULF", "HEIL": "HFRS", "HEIH": "HFRS",
                 "HEIR": "HFRS", "SCOW": "SCOW", "CAMR": "CALV", "CAFR": "CALV", "CAMF": "CALV", "CAFF": "CALV",
                 "PIGF": "PIGF", "SOWS": "SOWS", "HENS": "HENS", "POUF": "POUF", "SHGF": "SHGF", "SHGM": "SHGM"}
@@ -129,7 +133,7 @@ def main(year=2030):
     import sys as _sys_sio
     _sys_sio.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))
     from _sources_io import read_source, write_source
-    eff = read_source(Path(__file__).resolve().parents[2] / "capri_data" / "sources" / "intermediate" / "ammonia"
+    eff = read_source(DATA_DIR / "sources" / "intermediate" / "ammonia"
                       / ("ammonia_technology_effects.parquet" if int(year) == 2030
                          else f"ammonia_technology_effects_{int(year)}.parquet"))   # build_ammonia_technologies.effects_path
     E = {(r.region, r.activity, r.technology, r.item): r.reduction for r in eff.itertuples()}

@@ -60,10 +60,13 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from _sources_io import read_source  # noqa: E402  (capri_data/sources: Parquet)
-OUT = ROOT / "capri_data" / "codes"
+OUT = DATA_DIR / "codes"
 CAPRI_SETS = ("PACT", "MPACT", "MCACT", "MAACT", "XX", "XX1", "RALL", "COLS", "ROWS")
 
 
@@ -169,7 +172,7 @@ def main():
         comms.append((c, cc, src))
 
     # regional units
-    with open(ROOT / "capri_data" / "codes" / "regional_units.csv", newline="") as fh:
+    with open(DATA_DIR / "codes" / "regional_units.csv", newline="") as fh:
         units = [r["region"] for r in csv.DictReader(fh)]
     miss = [u for u in units if u not in capri["RALL"]]
     if miss:
@@ -236,7 +239,7 @@ def main():
                      for y in filter(None, r["young_outputs"].split(";")) if y not in oyani]
     # the activities' technologies (the activity bounds sum CAPRI's per-technology bounds, set_supply_bounds.gms l. 26-27,
     # 42-43, 159-160): CAPRI's LEVL technologies at the 2030 simulation start, the same in every region, equal shares
-    fact = read_source(ROOT / "capri_data" / "sources" / "intermediate" / "technology" / "techn_fact_2030.parquet")
+    fact = read_source(DATA_DIR / "sources" / "intermediate" / "technology" / "techn_fact_2030.parquet")
     lv = fact[fact.row == "LEVL"]
     t_of = lv.groupby(["region", "activity"]).tech.agg(lambda s: tuple(sorted(s))).groupby(level="activity").agg(set)
     sh = lv.groupby(["activity", "tech"]).value.agg(lambda s: (s.min(), s.max()))
@@ -336,6 +339,9 @@ def main():
     # the data base activities and their high / low variants (sets.gms DACT_TO_PACT: DCOW = DCOL + DCOH, BULF, HEIF,
     # GRAS, the set-aside codes): Norway's rates per data activity reach the variants (policy/def_no_policy.gms l. 56-60)
     write(OUT / "capri" / "DACT_TO_PACT.csv", ("dact", "pact"), sorted(pairs("DACT_TO_PACT")))
+    # the fertiliser rates per crop (fert/calc_dist_per_crop.gms): the nutrients' report rows and the rows' positions
+    write(OUT / "capri" / "FNUT_TO_R.csv", ("fnut", "row"), pairs("FNUT_TO_R"))
+    write(OUT / "capri" / "DIST_TO_P.csv", ("fert_dist", "distpos"), pairs("DIST_TO_P"))
     # the region hierarchy policy/policy.gms breaks the premium declarations down and re-aggregates the declared
     # premiums along (the premium module): MAP_RR (a region and its members), R_RAGG (a region and the regions it
     # belongs to, itself included), the EU aggregates with premium declarations (REGAGGP, REGEU1015), the member states
@@ -394,6 +400,18 @@ def main():
     for s in ("CLIMALL", "CLIM", "CLIMCELS", "CLIMCOOL", "CLIMTEMP", "CLIMWARM", "EUGR", "ManSys", "CATACT"):
         write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.raw, s).items()))
     write(OUT / "capri" / "EUGR_TO_MS.csv", ("eugr", "region"), pairs("EUGR_TO_MS"))
+    # CAPREG's aggregation after its feed and fertiliser steps (capreg/aggreg_data.gms, supply/aggreg.gms; capri_mod/
+    # pipeline/capreg/equations/aggreg_data.py): the activities with several technologies, those technologies and
+    # their rows, the farm balance's positions; the ruminants of fert/calc_nexport.gms
+    for s in ("TACT", "T_TACT", "IOT", "FRMBAL", "MRUMI"):
+        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.raw, s).items()))
+    # the base-year fertiliser distribution's sets (fert/fert_mod.gms, fert/ferttrm_cor_tj.gms, supply/supply_model.gms
+    # NUTNED_ ... fertDistCres_; capri_mod/fert/equations/ferttrm_cor_tj.py): the crop groups, the crops whose residues
+    # go to the arable pool, the nutrients P and K, and the manure output of each nutrient
+    # with the land types without a slack and the positions of the flows (the estimation's start values, l. 1166-1300)
+    for s in ("NGRP", "noPermCact", "potPho", "landTypesNoSlak", "DISTPOS", "VEGPERM"):
+        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.raw, s).items()))
+    write(OUT / "capri" / "FOUT_T_N.csv", ("fout", "fnut"), pairs("FOUT_T_N"))
     # MITERRA's types of CAPRI's animal activities and their manure systems, for its shares and CH4 losses
     # (envind/ammo.gms with %storgrazInv% off; capri_mod/environmental/equations/ammo_ch4.py)
     for s in ("MDACT", "MACT", "ManuType", "POULTRY", "ani_Liq", "atGrazingExtra"):
@@ -403,6 +421,15 @@ def main():
     write(OUT / "capri" / "pesTSAgg.csv", ("code", "text"), list(read_set(a.raw, "pesTSAgg").items()))
     for s, cols in (("pact_to_atModel", ("pact", "atmodel")), ("atModel_to_PACT", ("atmodel", "pact")),
                     ("manuType_to_atModel", ("manutype", "atmodel")), ("ms_to_country", ("ms", "country"))):
+        write(OUT / "capri" / f"{s}.csv", cols, pairs(s))
+    # the N losses of envind/ammo.gms (envind/sets_ammo.gms, envind/Miterra/sets_miterra.gms; capri_mod/environmental/
+    # equations/ammo.py): MITERRA's regions and their map to CAPRI's (rs_to_reg, ammo.gms l. 1269), the regional units'
+    # member states, the matter and loss sets, the leaching items, the fertiliser types, the application measures, the
+    # housing, storage and application types, MITERRA's manure types of its animal types
+    for s in ("reg", "allmat", "emmat", "emmat_N", "emmatNall", "emmatNH3NOx", "emmatN2O", "emmatN2", "EMTYPE", "EMIMAN",
+              "NemiFact", "LFset", "ft", "ScenAppl", "ht", "stt", "ta", "ManType"):
+        write(OUT / "capri" / f"{s}.csv", ("code", "text"), list(read_set(a.raw, s).items()))
+    for s, cols in (("rs_to_reg", ("rs", "reg")), ("RU_MS", ("ru", "ms")), ("atModelMantype", ("atmodel", "mantype"))):
         write(OUT / "capri" / f"{s}.csv", cols, pairs(s))
     # the LULUCF block's sets (envind/lulucf_carbon_decl.gms, sets.gms; capri_mod/environmental/equations/
     # calc_lulucf_carbon.py): the IPCC land use classes, JRC's land use classes and climate zones, the land transitions
@@ -449,8 +476,8 @@ def main():
     write(OUT / "capri" / "RMTP.csv", ("code", "text"), list(rmtp.items()))
     write(OUT / "capri" / "RM_TO_RMTP.csv", ("rm", "rmtp"), rm_to_rmtp)
     write(OUT / "capri" / "RMEU_to_RM.csv", ("rmeu", "rm"), rmeu_to_rm)
-    write(ROOT / "capri_data" / "codes" / "rms.csv", ("rms",), [(r,) for r in rms])
-    write(ROOT / "capri_data" / "codes" / "rms_to_rm.csv", ("rms", "rm"), rms_to_rm)
+    write(DATA_DIR / "codes" / "rms.csv", ("rms",), [(r,) for r in rms])
+    write(DATA_DIR / "codes" / "rms_to_rm.csv", ("rms", "rm"), rms_to_rm)
     write(OUT / "model_commodities.csv", ("code", "capri_code", "mapping_source"), comms)
     differ = [(c, cc) for c, cc, _ in comms if c != cc]
     print(f"wrote {OUT.relative_to(ROOT)}: CAPRI's sets {', '.join(f'{s} {len(d)}' for s, d in capri.items())}; "

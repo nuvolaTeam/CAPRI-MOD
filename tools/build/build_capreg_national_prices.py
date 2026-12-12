@@ -27,10 +27,13 @@ from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repositor
 from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sources as Parquet)
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
 import build_capri_base as B  # noqa: E402
 
-OUT = ROOT / "capri_data" / "sources" / "intermediate" / "capreg" / "capreg_national_prices.parquet"
+OUT = DATA_DIR / "sources" / "intermediate" / "capreg" / "capreg_national_prices.parquet"
 #: the national row: '<MS>000000', or Turkey's 'TUR' (sets.gms; its dump res_17TU.txt), keyed by the two letters as the
 #: dumps are (TU: capri_mod.data.definitions.MS_CODE maps Turkey's units TR... to TU)
 REC = re.compile(r"^'(?:([A-Z]{2})000000|(TU)R)'\.'([A-Z0-9]+)'\.'MPRI'\.'Y'\s+([^,\s]+)")

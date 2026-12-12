@@ -23,6 +23,7 @@ import pytest
 
 from capri_mod.external_paths import REFERENCE, SOURCES
 from capri_mod.pipeline.captrd import aglink as A
+from capri_mod.paths import data_dir_of
 
 R = REFERENCE / "captrd_results" / "1770"
 TS, BASE = REFERENCE / "capreg_tseries" / "17", REFERENCE / "capreg_base" / "17"
@@ -45,7 +46,7 @@ def dgagri():
                         read_csv(f2, keep_default_na=False), s)
         parts.append(p[p.region == m][["region", "col", "row", "t", "value"]])
     pdata = pd.concat(parts, ignore_index=True)
-    src = A.ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "biofuel" / "biofuel_technology_params_"
+    src = data_dir_of(A.ROOT) / "sources" / "raw" / "capri" / "dat" / "biofuel" / "biofuel_technology_params_"
     dens = pd.read_parquet(f"{src}p_density.parquet").set_index("fuel").value.astype(float).to_dict()
     oil = pd.read_parquet(f"{src}p_oilEqu.parquet").set_index("fuel").value.astype(float).to_dict()
     dg, p, _ = A.run(SP / "aglink2023dgAgri_oriEUdata", SP / "AGLINK2019dgagri_oridata",

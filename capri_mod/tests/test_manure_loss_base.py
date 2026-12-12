@@ -7,6 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import pytest
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -15,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def env():
     from capri_mod.data.loaders import load_all_data
     from capri_mod.environmental.environmental_module import EnvironmentalModule
-    e = EnvironmentalModule(load_all_data(ROOT / "capri_data"))
+    e = EnvironmentalModule(load_all_data(DATA_DIR))
     yield e
     e.set_scenario_losses(False)
 
@@ -45,7 +46,7 @@ def test_the_cascade_at_initial_shares_is_capris_ini_run(env):
     capri_data/validation/n_cascade_capri_gd2030.csv): (GASANI + RUNANI) / MANN of DCOL, SOWS, PIGF, HENS, POUF within
     0.0015 of the cascade at the model's initial shares; the reference's up to 0.024 away (PL220000's pigs)."""
     R = defaultdict(dict)
-    with open(ROOT / "capri_data" / "validation" / "n_cascade_capri_gd2030.csv") as fh:
+    with open(DATA_DIR / "validation" / "n_cascade_capri_gd2030.csv") as fh:
         for r in csv.DictReader(fh):
             if r["key"] == "":
                 R[r["region"]][(r["col"], r["row"])] = float(r["value"])
@@ -167,7 +168,7 @@ def test_the_reference_gas_shares_are_capris_report():
     """manure_gas_shares_ref_2030.csv against CAPRI's 2030 reference: the stages within GASANI, gas_tot + run_tot the
     manure losses table's (GASANI + RUNANI) / MANN (the builder's check), every model region."""
     from capri_mod.csvio import read_csv
-    d = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+    d = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
     t = read_csv(d / "manure_gas_shares_ref_2030.csv", keep_default_na=False)
     ml = read_csv(d / "manure_housing_losses_2030.csv", keep_default_na=False)
     j = t.merge(ml, on=["region", "animal"])

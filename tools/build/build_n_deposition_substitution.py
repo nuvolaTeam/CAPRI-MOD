@@ -21,13 +21,17 @@ to capri_data/2017/environment/ (CAPRI's deposition per ha is the same at both p
 """
 from __future__ import annotations
 
+import sys
 import importlib.util
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-ENV = ROOT / "capri_data" / "2017" / "environment"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+ENV = DATA_DIR / "2017" / "environment"
 
 
 def main():

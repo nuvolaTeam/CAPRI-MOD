@@ -47,6 +47,9 @@ import pandas as pd
 import functools as _ft
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 
 #: indicators compared: model key -> CAPRI (region EU27yr19) activity or product
 HERDS = {"DCOW": "DCOW", "SCOW": "SCOW", "BULF": "BULF", "HFRS": "HEIF", "SHGM": "SHGM", "SHGF": "SHGF",
@@ -69,7 +72,7 @@ def _load(path):
 
 
 def premium_factors(regions):
-    eff = _read_csv(ROOT / "capri_data" / "validation" / "coupled_support_2030" / "capri_vcs_effect.csv")
+    eff = _read_csv(DATA_DIR / "validation" / "coupled_support_2030" / "capri_vcs_effect.csv")
     prme = eff[eff["item"] == "PRME"].set_index(["region", "activity"])[["ref", "novcs"]]
     levl = eff[eff["item"] == "LEVL"].set_index(["region", "activity"])["ref"]
     mr = _load(ROOT / "tools" / "lib" / "_model_regions.py")
@@ -129,14 +132,14 @@ def main():
     from capri_mod import settings as _S
     if a.verbose:
         _S.activate(_S.current().replace({"diagnostics.trace_outer": True}))
-    m = CAPRIModel(data_dir=str(ROOT / "capri_data"), verbose=False)
+    m = CAPRIModel(data_dir=str(DATA_DIR), verbose=False)
     t0 = time.time()
     fac = premium_factors(list(m.data["areas"].index))
     scen = PolicyScenario(name="WITHOUT_VCS", description="CAPRI cap_after_2014 without voluntary coupled support",
                           premium_factor_regional=fac)
-    traj = BaselineTrajectory.from_file(str(ROOT / "capri_data" / "scenarios" / "captrd_2030"))
+    traj = BaselineTrajectory.from_file(str(DATA_DIR / "scenarios" / "captrd_2030"))
     from capri_mod.data.inputs import trajectories_dir
-    pmod = ProjectionModule(m, traj, capri_prices_dir=str(trajectories_dir(ROOT / "capri_data", 2030)))
+    pmod = ProjectionModule(m, traj, capri_prices_dir=str(trajectories_dir(DATA_DIR, 2030)))
     _subset = [x for x in a.regions.split(",") if x] or None
     res = pmod.run(policy_scenario=scen, years=[2030], **({"regions": _subset} if _subset else {}))
     b, s = res.baseline[2030], res.scenario[2030]
@@ -150,7 +153,7 @@ def main():
         return o
     ab, as_ = agg(b), agg(s)
     db, ds = b["market"].domestic_prices.loc["EU27"], s["market"].domestic_prices.loc["EU27"]
-    eff = _read_csv(ROOT / "capri_data" / "validation" / "coupled_support_2030" / "capri_vcs_effect.csv")
+    eff = _read_csv(DATA_DIR / "validation" / "coupled_support_2030" / "capri_vcs_effect.csv")
     rows = []
     for k, ref in capri_eu(eff, "LEVL", HERDS).items():
         rows.append(("herd", k, 100 * (as_.get(k, 0) / ab[k] - 1) if ab.get(k) else np.nan, ref))

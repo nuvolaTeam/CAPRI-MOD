@@ -26,6 +26,9 @@ def _read_csv(path, *a, **k):
     k.setdefault("float_precision", "round_trip")
     return pd.read_csv(path, *a, **k)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 warnings.filterwarnings("ignore")
 
@@ -34,9 +37,9 @@ def main(year=2017):
     from capri_mod.data.loaders import load_all_data
     from capri_mod.environmental.environmental_module import EnvironmentalModule
     from capri_mod.data.definitions import ANIMALS
-    d = load_all_data(str(ROOT / "capri_data"))
+    d = load_all_data(str(DATA_DIR))
     e = EnvironmentalModule(d)
-    es = _read_csv(ROOT / "capri_data" / "sources" / "raw" / "eurostat" / "aei_pr_gnb_nitrogen.parquet")
+    es = _read_csv(DATA_DIR / "sources" / "raw" / "eurostat" / "aei_pr_gnb_nitrogen.parquet")
     es = es[es.year == year].pivot_table(index="geo", columns="indic_ag", values="value")
     H = d["animal_numbers"]
     rows = {}

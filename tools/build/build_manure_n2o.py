@@ -46,6 +46,9 @@ _sys_nc.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent
 from _model_regions import national_code as _national_code  # noqa: E402  (TUR for Turkey's units, 4 November 2026)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 ITEMS = ("LEVL", "MANN", "N2OMAN", "N2OAPP", "N2OGRA", "N2OLEA")
 ROW = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.'([A-Z0-9]+)'\.'(" + "|".join(ITEMS) + r")'\.'Y'\s+(-?\d[\d.]*(?:[Ee][+\-]?\d+)?)")
 N2ON = 28.0 / 44.0
@@ -107,11 +110,11 @@ def main():
     fac = pd.DataFrame(rows)
 
     # technology effects on N2O
-    amm = ROOT / "capri_data" / "2017" / "abatement" / "ammonia"
+    amm = DATA_DIR / "2017" / "abatement" / "ammonia"
     import sys as _sys_sio
     _sys_sio.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))
     from _sources_io import read_source, write_source
-    eff = read_source(Path(__file__).resolve().parents[2] / "capri_data" / "sources" / "intermediate" / "ammonia"
+    eff = read_source(DATA_DIR / "sources" / "intermediate" / "ammonia"
                       / ("ammonia_technology_effects.parquet" if a.year == 2030
                          else f"ammonia_technology_effects_{a.year}.parquet"))   # build_ammonia_technologies.effects_path
     eff = eff[eff["item"].isin(["N2OHOU", "N2OAPP"])]
@@ -135,7 +138,7 @@ def main():
     tech = pd.DataFrame([{"region": k[0], "animal": k[1], "technology": k[2], "r_hou": v_[1] / v_[0], "r_app": v_[2] / v_[0]}
                          for k, v_ in out.items() if v_[0] > 0])
     tech = tech[(tech["r_hou"].abs() > 1e-9) | (tech["r_app"].abs() > 1e-9)]
-    dest = ROOT / "capri_data" / "2017" / "environment"
+    dest = DATA_DIR / "2017" / "environment"
     if a.year == 2030:                                # the factors are CAPREG's 2017 (of no year): written once
         fac.to_csv(dest / "manure_n2o_factors.csv", index=False)
     tech.to_csv(ypath("environment/manure_n2o_tech_{SIMY}.csv", a.year), index=False)

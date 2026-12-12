@@ -22,8 +22,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 AGG = SOURCES / "gams/aggregation/defaultA.agg"
-OUT = ROOT / "capri_data" / "codes" / "eu_market_blocks.csv"
+OUT = DATA_DIR / "codes" / "eu_market_blocks.csv"
 BLOCKS = ("EU_WEST", "EU_EAST")
 SOURCE = "gams/aggregation/defaultA.agg"
 

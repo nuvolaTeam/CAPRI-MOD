@@ -26,10 +26,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from _sources_io import write_source_text  # noqa: E402  (capri_data/sources: Parquet)
 
-OUT = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat_local"
+OUT = DATA_DIR / "sources" / "raw" / "capri" / "dat_local"
 
 
 def main(raw=None) -> None:

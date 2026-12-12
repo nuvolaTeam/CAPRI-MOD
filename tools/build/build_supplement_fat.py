@@ -52,6 +52,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "tools" / "lib")); sys.path.insert(0, str(ROOT / "tools" / "build"))
 from paths import REFERENCE                                             # noqa: E402  (CAPRI's material outside the repository)
 import _capri_digest as G                                               # noqa: E402
@@ -60,9 +63,9 @@ from build_ammonia_technologies import graz_share, MITT                 # noqa: 
 from build_capri_crop_n_coefs import simini                             # noqa: E402  (sim_ini_21730's DATA at Y)
 from capri_mod.supply.equations.line_nitr import p_emisFeed_TotFAT_FEED  # noqa: E402
 
-M = ROOT / "capri_data" / "2017" / "abatement" / "mitigation"
-RATION = ROOT / "capri_data" / "2017" / "feed" / "feed_ration_2017.csv"
-F2O = ROOT / "capri_data" / "codes" / "capri" / "FEED_TO_O.csv"
+M = DATA_DIR / "2017" / "abatement" / "mitigation"
+RATION = DATA_DIR / "2017" / "feed" / "feed_ration_2017.csv"
+F2O = DATA_DIR / "codes" / "capri" / "FEED_TO_O.csv"
 SIMINI = REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"
 
 

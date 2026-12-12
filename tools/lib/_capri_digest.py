@@ -21,15 +21,19 @@ DRMA(ru, feed), the rations per head summed over the units as CAPRI writes it (n
 """
 from __future__ import annotations
 
+import sys
 import csv
 import re
 from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-ENV = ROOT / "capri_data" / "sources" / "intermediate" / "envind"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+ENV = DATA_DIR / "sources" / "intermediate" / "envind"
 #: fert/fertpar.gms's statements, converted to CSV by tools/build/convert_sources.py
-FERTPAR = ROOT / "capri_data" / "sources" / "raw" / "capri" / "gams" / "fert"
+FERTPAR = DATA_DIR / "sources" / "raw" / "capri" / "gams" / "fert"
 _ROW = re.compile(r"^'([^']*)'\.'([^']*)'\.'([^']*)'\.'Y'\s+(\S+)")
 
 

@@ -45,6 +45,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "lib")]
 from _sources_io import read_source  # noqa: E402
 from _money import BASE_YEAR  # noqa: E402
@@ -54,7 +57,7 @@ from capri_mod.supply.equations.define_greening_limits import DATA_landTypesSlak
 
 from _year_io import mann_days, option_levels, ypath  # noqa: E402
 
-RAW = ROOT / "capri_data" / "sources" / "raw" / "capri"
+RAW = DATA_DIR / "sources" / "raw" / "capri"
 
 
 def _calibrated(k1, m0, m1):

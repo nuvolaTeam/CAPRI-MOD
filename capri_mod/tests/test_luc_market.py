@@ -1,14 +1,14 @@
 """CAPRI's land-use-change estimation of the market outside the EU (luc_market; capri_mod/market/luc.py)."""
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from capri_mod.market.luc import LU_CLASSES, LucParams, final_classes, solve_region
+from capri_mod.paths import DATA_DIR
 
 #: CAPRI's 2030 calibration's files (the baseline's folder; until K253, 5 December 2026, in the base folder under
 #: names without the year: luc_market_<n>.csv, now luc_market_<n>_2030.csv, the base year's own beside them as _2017)
-MKT30 = Path(__file__).resolve().parents[2] / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market"
+MKT30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market"
 
 
 def _params():

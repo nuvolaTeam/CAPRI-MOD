@@ -10,9 +10,10 @@ import pandas as pd
 import pytest
 
 from capri_mod.market.equations.simu_calibration_to_supply import V_prodQuant_fx, p_hessNQSupp_trd_zero
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-TRD = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "rmssup_prod_trd_2030.csv"
+TRD = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "rmssup_prod_trd_2030.csv"
 
 
 def test_the_rules_as_capri_writes_them():
@@ -34,7 +35,7 @@ def test_the_trend_is_capris_and_covers_its_supply_regions():
     t = pd.read_csv(TRD, keep_default_na=False)
     assert t.rms.nunique() == 35 and {"NO000000", "UK000000", "TUR", "AL000000", "KO000000", "BL000000"} <= set(t.rms)
     assert not t.duplicated(["rms", "capri_x"]).any()
-    si = pd.read_parquet(ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "sim_ini_21730"
+    si = pd.read_parquet(DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730"
                          / "data_prod_grof_rmssup.parquet")
     cal = si[(si["item"] == "PROD") & (si["col"] == "CAL")].rename(columns={"capri_ms": "rms", "row": "capri_x"})
     j = t.merge(cal, on=["rms", "capri_x"])

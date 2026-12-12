@@ -45,6 +45,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 
@@ -61,7 +64,7 @@ SYMBOLS = {
     "p_emifacOrganicSoil": ("lulucf_organic_soil_ef_2030.csv", ("lu_class", "climzone", "ipcc_emi_coef")),
     "p_levlClimLuJRC": ("lulucf_land_climzone_jrc_2030.csv", ("region", "climzone", "lu_jrc")),
 }
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
 
 
 def union(sym: str) -> pd.DataFrame:
@@ -86,7 +89,7 @@ def main():
         raise SystemExit(f"--year {a.year}: 2030 or 2017")
     if not RECEIVED.exists():
         raise SystemExit(f"{RECEIVED} not found: the scratch files are needed (the files under capri_data stay)")
-    out = OUT if a.year == 2030 else ROOT / "capri_data" / "2017" / "environment"
+    out = OUT if a.year == 2030 else DATA_DIR / "2017" / "environment"
     out.mkdir(parents=True, exist_ok=True)
     for sym, (name, _) in SYMBOLS.items():
         t = union(sym)

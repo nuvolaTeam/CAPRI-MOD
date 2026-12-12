@@ -37,7 +37,10 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "capri_data" / "schema" / "schema.json"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR, data_dir_of  # noqa: E402  (the data root: capri_mod/paths.py)
+OUT = DATA_DIR / "schema" / "schema.json"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import validate_data as V  # noqa: E402
 
@@ -118,7 +121,7 @@ def build(root: Path = ROOT) -> dict:
     V.validate(root, verbose=False, con=con, declarations_only=True)
     declared = dict(con.execute("SELECT tbl, file FROM _declared").fetchall())
     where, lay, rules = {}, {}, []
-    for sql_file in sorted((root / "capri_data" / "schema").glob("*.sql")):
+    for sql_file in sorted((data_dir_of(root) / "schema").glob("*.sql")):
         for kind, arg, stmt in V.parse(sql_file.read_text(encoding="utf-8")):
             if kind == "table":
                 t = re.match(r"\s*CREATE\s+TABLE\s+(\w+)", stmt, re.I).group(1)

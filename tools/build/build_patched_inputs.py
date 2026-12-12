@@ -41,6 +41,9 @@ def _read_csv(*a, **k):
     return pd.read_csv(*a, **k)
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR, data_dir_of  # noqa: E402  (the data root: capri_mod/paths.py)
 
 STEPS = (
     ["build_crop_economics_2017.py", "{dump}"],
@@ -105,14 +108,14 @@ def main() -> int:
             out = set(skip(d, names))
             if Path(d) == ROOT:
                 out |= {"capri_reference", "build"} & set(names)
-            if Path(d) == ROOT / "capri_data" / "pipeline":
+            if Path(d) == DATA_DIR / "pipeline":
                 out |= {"store"} & set(names)
             return out
         shutil.copytree(ROOT, cp, symlinks=False, ignore=_ignore)
         if not run(cp, a.dump_dir, a.uploads):
             return 1
         diff = []
-        for p in sorted((cp / "capri_data").rglob("*")):
+        for p in sorted(data_dir_of(cp).rglob("*")):
             if p.is_file():
                 q = ROOT / p.relative_to(cp)
                 if not q.exists() or not same(p, q):

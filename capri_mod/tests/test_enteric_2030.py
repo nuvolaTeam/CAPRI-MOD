@@ -8,9 +8,10 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-T30 = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "enteric_feed_factors_2030.csv"
+T30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "enteric_feed_factors_2030.csv"
 
 
 def test_the_2030_table_is_capris_p_emisfeed_ge():
@@ -35,7 +36,7 @@ def test_every_cattle_herd_has_capris_2030_ge():
     BULH, the heifers' HEIL, HEIH and HEIR: CAPRI's p_emisFeed has its elementary activities, not the aggregates BULF
     and HEIF; the first table of 2 December 2026 had no bulls, which then fell back to the methane per head)."""
     from capri_mod.data.loaders import load_regional_animal_numbers
-    h = load_regional_animal_numbers(ROOT / "capri_data")
+    h = load_regional_animal_numbers(DATA_DIR)
     t = pd.read_csv(T30, keep_default_na=False)
     have = {(r, a) for r, a, m in zip(t.region, t.animal, t.member) if m == ""}
     miss = [(r, a) for r in h.index for a in ("DCOW", "SCOW", "BULF", "HFRS", "CALV")

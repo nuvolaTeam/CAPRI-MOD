@@ -51,6 +51,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "lib"), str(ROOT / "tools" / "build")]
 from paths import BASE_YEAR, REFERENCE, SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 from capri_mod.data.definitions import capri_pairs, capri_set  # noqa: E402
@@ -58,10 +61,10 @@ from capri_mod.supply.equations.define_inputs import DATA_IY_Y, TF_I, p_yieldGro
 from capri_mod.supply.equations.define_objc import IS_members, IobjCont  # noqa: E402
 import _model_regions as _MR  # noqa: E402  (the regional units and their member states)
 
-OUT17 = ROOT / "capri_data" / "2017" / "supply" / "livestock_input_cost.csv"
-OUT30 = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "livestock_input_cost_2030.csv"
+OUT17 = DATA_DIR / "2017" / "supply" / "livestock_input_cost.csv"
+OUT30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "livestock_input_cost_2030.csv"
 SIMINI = REFERENCE / "simini" / "simini_21730"
-YIELD_IY = ROOT / "capri_data" / "sources" / "raw" / "capri" / "gams" / "inputs" / "yieldIY_p_inputDemandFactor.parquet"
+YIELD_IY = DATA_DIR / "sources" / "raw" / "capri" / "gams" / "inputs" / "yieldIY_p_inputDemandFactor.parquet"
 SIM_YEAR = 2030
 #: the young animals bought (IS's young animals and the chicks ICHI, sets.gms l. 5051, 3338)
 YOUNG = ("ICAM", "ICAF", "IHEI", "ICOW", "IPIG", "IBUL", "ILAM", "ICHI")
@@ -248,7 +251,7 @@ def main() -> None:
     IY, FEED = input_sets()
     from capri_mod.data.loaders import load_regional_animal_numbers
     tot17, check = build_2017(src, IY, FEED)
-    t17 = write(tot17, load_regional_animal_numbers(str(ROOT / "capri_data")), OUT17)
+    t17 = write(tot17, load_regional_animal_numbers(str(DATA_DIR)), OUT17)
     rel = [abs(a / b - 1.0) for _, _, a, b in check if b]
     print(f"{OUT17.name}: {len(t17)} rows; the inputs at UVAG + YOUNG + FEED against CAPREG's TOIN: {len(rel)} rows, "
           f"max relative difference {max(rel):.2e}, {sum(x > 1e-6 for x in rel)} above 1e-6")

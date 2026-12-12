@@ -1,0 +1,6 @@
+code,text
+LFsurface,leaching of N from surface due to manure and fertilizer application
+LFsoil,leaching of N below soil without considering mitigation measures
+LFsoilRed,leaching of N below soil considering mitigation measures
+LFNmin, N added to N surplus due to mineralisation
+LFNacc, N accumulated in the soil

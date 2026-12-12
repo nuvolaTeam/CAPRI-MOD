@@ -36,6 +36,9 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 
 REF = "res_2_1730greendeal_refdefaulta"
@@ -70,7 +73,7 @@ def main() -> None:
     a = ap.parse_args()
     from capri_mod.data.loaders import load_all_data
     from capri_mod.market.market_module import MarketModule
-    data = load_all_data(ROOT / "capri_data")
+    data = load_all_data(DATA_DIR)
     data["market_year"] = 2030
     mm = MarketModule(data)
     regions, comms = list(mm.regions), list(mm.commodities)
@@ -169,7 +172,10 @@ def main() -> None:
             return float(e.consumption.loc[rg, cs].sum())
         if it in ("IMP", "EXP"):
             tf = e.trade_flows                   # index (exporter, importer)
-            m = [k for k in tf.index if (k[1] == rg if it == "IMP" else k[0] == rg) and k[0] != k[1]]
+            # the market regions only: the flows also carry the reporting row EU27 (the sum of the EU's two blocks),
+            # which counted an exporter's flows to the EU twice (until 12 December 2026)
+            m = [k for k in tf.index if (k[1] == rg if it == "IMP" else k[0] == rg) and k[0] != k[1]
+                 and k[0] in regions and k[1] in regions]
             return float(tf.loc[m, [x for x in cs if x in tf.columns]].to_numpy(dtype=float).sum()) if m else None
         return None
     rows = []

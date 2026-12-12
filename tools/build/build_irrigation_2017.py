@@ -47,15 +47,18 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from capri_mod.csvio import read_csv, to_csv  # noqa: E402
 from capri_mod.water.equations import water_database as W  # noqa: E402
 from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
-SRC = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "water"
+SRC = DATA_DIR / "sources" / "raw" / "capri" / "dat" / "water"
 KEEP = SRC / "irrigation_inputs_2017.parquet"
-DEST = ROOT / "capri_data" / "2017" / "environment" / "irrigation_2017.csv"
+DEST = DATA_DIR / "2017" / "environment" / "irrigation_2017.csv"
 REPO = "nuvolaTeam/capri-mod-raw"
 #: CAPREG's file per member state (the raw set's res_time_series_17<CC>, res_17<CC>)
 COUNTRIES = ("AL", "AT", "BA", "BG", "BL", "CS", "CY", "CZ", "DE", "DK", "EE", "EL", "ES", "FI", "FR", "HR", "HU", "IR",
@@ -126,7 +129,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--download", action="store_true", help="read the raw set (else the kept extract)")
     a = ap.parse_args()
-    reg = read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv")
+    reg = read_csv(DATA_DIR / "codes" / "regional_units.csv")
     units = list(reg.region)
     ms_of = dict(zip(reg.region, reg.capri_ms))
     nuts0 = sorted(set(ms_of.values()))

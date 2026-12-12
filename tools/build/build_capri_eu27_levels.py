@@ -27,7 +27,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "capri_data" / "validation"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+OUT = DATA_DIR / "validation"
 #: CAPREG's livestock activities whose growth 2017-2030 the check compares (compare_baseline_capri.py)
 ACTS_2017 = ["BULF", "HEIF", "HEIR", "PIGF", "POUF", "SOWS", "HENS"]
 #: the policy accounts dataOut holds under LEVL for the EU aggregate: not activity levels

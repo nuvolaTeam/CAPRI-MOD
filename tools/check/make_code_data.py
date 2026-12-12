@@ -36,7 +36,10 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "capri_data" / "schema" / "03_code_data.sql"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+OUT = DATA_DIR / "schema" / "03_code_data.sql"
 SKIP_CALLS = {"print", "round", "range", "warn", "format"}
 
 

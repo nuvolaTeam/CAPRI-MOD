@@ -12,11 +12,11 @@ from __future__ import annotations
 
 import csv
 from functools import lru_cache
-from pathlib import Path
 
 import pandas as pd
+from capri_mod.paths import DATA_DIR
 
-_FILE = Path(__file__).resolve().parents[2] / "capri_data" / "codes" / "model_codes_renamed.csv"
+_FILE = DATA_DIR / "codes" / "model_codes_renamed.csv"
 
 
 @lru_cache(maxsize=1)

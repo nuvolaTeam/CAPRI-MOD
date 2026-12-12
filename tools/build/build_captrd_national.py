@@ -21,6 +21,9 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 import gams_sets as G                                      # noqa: E402
 import gams_text as GT                                     # noqa: E402
@@ -28,8 +31,8 @@ from paths import SOURCES                                  # noqa: E402
 
 GAMS = SOURCES / "gams"
 NECP = SOURCES / "dat_local" / "baseline" / "necp_expert.gms"
-OUT_SETS = ROOT / "capri_data" / "pipeline" / "captrd" / "sets" / "national"
-OUT_DAT = ROOT / "capri_data" / "pipeline" / "captrd" / "dat"
+OUT_SETS = DATA_DIR / "pipeline" / "captrd" / "sets" / "national"
+OUT_DAT = DATA_DIR / "pipeline" / "captrd" / "dat"
 #: the lines of national_supports.gms holding the sets (1-based, inclusive)
 SET_LINES = [(48, 143), (1516, 1535)]
 SETS = ["xpCOLS", "xpDisAgg", "xpROWS", "Expert_to_cols", "Expert_to_rows", "absDairyRunr"]

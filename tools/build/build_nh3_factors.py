@@ -35,6 +35,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from paths import need  # noqa: E402  (CAPRI's material outside the repository)
 
 _ROOT = Path(__file__).resolve().parents[2]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(_ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
 from build_livestock_output_coef import CAPRI_TO_MODEL  # noqa: E402
 sys.path.insert(0, str(_ROOT))
@@ -80,7 +83,7 @@ def _lines(zip_path: Path | None, rows: Path | None):
 
 
 #: the base year's kept extract of CAPREG's 2017 results
-KEEP_2017 = _ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "capreg" / "nh3_rows_2017.parquet"
+KEEP_2017 = DATA_DIR / "sources" / "raw" / "capri" / "results" / "capreg" / "nh3_rows_2017.parquet"
 
 
 def capreg_rows(raw) -> list:
@@ -114,7 +117,7 @@ def main() -> None:
     args = ap.parse_args()
     import pandas as pd
     from capri_mod.data.inputs import year_dir
-    areas = _read_csv(_ROOT / "capri_data" / "2017" / "supply" / "base_areas.csv", index_col=0)
+    areas = _read_csv(DATA_DIR / "2017" / "supply" / "base_areas.csv", index_col=0)
     v = defaultdict(dict)
     if args.year == 2030:
         pat = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.''\.'([A-Z0-9]+)'\.'([A-Za-z0-9]+)'\.'2030'\s+(-?\d[\d.Ee+\-]*)")
@@ -169,7 +172,7 @@ def main() -> None:
     # source: CAPRI res_2_1730greendeal_refdefaulta dataOut: GNH3/MANN per animal (weighted by excreted N), NH3MIN/MINFER
     # per region; national rows where regional are missing. Units: kg NH3-N per kg N excreted (manure_share) or applied
     # as mineral fertiliser (mineral_share) (capri_data/schema/17_environment.sql)
-    dest = year_dir(_ROOT / "capri_data", args.year) / "environment" / f"nh3_factors_capri_{args.year}.csv"
+    dest = year_dir(DATA_DIR, args.year) / "environment" / f"nh3_factors_capri_{args.year}.csv"
     write_nh3_factors(dest, out)
     print(f"wrote {dest}: {len(out)} regions ({dict(src)})")
 

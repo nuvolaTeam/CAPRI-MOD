@@ -14,9 +14,10 @@ import os
 from pathlib import Path
 
 from capri_mod.settings import current as _settings
+from capri_mod.paths import DATA_DIR
 
 REPO = Path(__file__).resolve().parents[2]
-CATALOGUE_DIR = REPO / "capri_data" / "pipeline" / "catalogue"
+CATALOGUE_DIR = DATA_DIR / "pipeline" / "catalogue"
 
 
 def store_dir() -> Path:
@@ -24,7 +25,7 @@ def store_dir() -> Path:
     if env:
         return Path(env)
     s = str(_settings().get("pipeline.store_dir") or "")
-    return Path(s) if s else REPO / "capri_data" / "pipeline" / "store"
+    return Path(s) if s else DATA_DIR / "pipeline" / "store"
 
 
 def setting(key: str):

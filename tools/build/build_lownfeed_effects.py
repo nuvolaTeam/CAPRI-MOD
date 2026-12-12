@@ -76,8 +76,11 @@ from paths import REFERENCE, SOURCES  # noqa: E402  (CAPRI's material outside th
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-M = ROOT / "capri_data" / "2017" / "abatement" / "mitigation"
-SRC = ROOT / "capri_data" / "sources" / "intermediate" / "envind"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+M = DATA_DIR / "2017" / "abatement" / "mitigation"
+SRC = DATA_DIR / "sources" / "intermediate" / "envind"
 LEV = SRC / "res17_mann_crpr_expt.parquet"            # res_17's data, for build_supplement_effects.py
 SIMINI = REFERENCE / "simini" / "simini_21730"          # tools/build/build_simini_reference.py
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
@@ -204,12 +207,12 @@ def main():
     EXC = {(k[0], k[1]): v for k, v in X.items() if k[1] in acts and k[2] == "T" and k[3] == "Y"}
     D = {(r, c, i): v for (r, c, i, t), v in DATA.items() if c in acts and i == "LEVL" and t == "Y"}
     D.update(mann_crpr_expt_2030(acts))
-    cs = read_source(ROOT / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
+    cs = read_source(DATA_DIR / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
     cs = cs[cs.technology.str.lower() == "lownfeed"]
     MX = {(r.region, r.activity): float(r.level) for r in cs[cs.run == "max"].itertuples() if pd.notna(r.level)}
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.nested_tables import read_feed_rations
-    rations = read_feed_rations(ROOT / "capri_data" / "2017" / "feed" / "feed_ration_2017.csv")
+    rations = read_feed_rations(DATA_DIR / "2017" / "feed" / "feed_ration_2017.csv")
     NON_EU = ("AL", "BA", "CS", "KO", "MK", "MO", "TU", "UK", "NO")        # low_n_feed.gms l. 89: not MSnoEU
 
     def get(d, keys):

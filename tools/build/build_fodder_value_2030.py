@@ -36,13 +36,16 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from paths import BASELINE_REF  # noqa: E402  (CAPRI's material outside the repository)
 from _grep import lines  # noqa: E402  (a listing's lines, plain or zipped)
 import _money  # noqa: E402
 
-FB = ROOT / "capri_data" / "2017" / "feed" / "fodder_balance_2017.csv"
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "feed" / "fodder_value_2030.csv"
+FB = DATA_DIR / "2017" / "feed" / "fodder_balance_2017.csv"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "feed" / "fodder_value_2030.csv"
 FODDERS = ("FGRA", "FMAI", "FOFA", "FROO")
 
 

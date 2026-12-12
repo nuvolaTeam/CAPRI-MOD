@@ -55,11 +55,14 @@ from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sou
 from _market_regions import model_region, market_regions  # noqa: E402  (the market's grouping step: CAPRI region -> model region)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 SRC = {2017: ExportListing("market_base_1717.txt"),
        2030: ExportListing("markmarket_greendeal_1730et_base_1717.txt")}
 # the kept extracts, in the folder of the CAPRI dump they come from (sources/raw, DATA_LAYOUT.md)
-KEEP_DIR = {2017: ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "market_base_1717",
-            2030: ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "markmarket_greendeal_1730et_base_1717"}
+KEEP_DIR = {2017: DATA_DIR / "sources" / "raw" / "capri" / "results" / "market_base_1717",
+            2030: DATA_DIR / "sources" / "raw" / "capri" / "results" / "markmarket_greendeal_1730et_base_1717"}
 GAMS = SOURCES / "gams"
 MODEL = {
     "SWHE": ("WHEA",), "BARL": ("BARL",), "MAIZ": ("MAIZ",), "OCER": ("OCER",), "RYEM": ("RYEM",), "OATS": ("OATS",), "PARI": ("RICE",),
@@ -227,7 +230,7 @@ def build_trq(year, AGGREGATES):
         d[(r.importer, r.exporter, r.product)][r.item] = float(r.value)
     # CAPRI's policy blocks (codes/capri/RMTP.csv); the listing also reports aggregates (World, HI_INC, NONEU_EU,
     # the EU's market regions A_EU_*), which are not quota holders
-    with open(ROOT / "capri_data" / "codes" / "capri" / "RMTP.csv", newline="") as fh:
+    with open(DATA_DIR / "codes" / "capri" / "RMTP.csv", newline="") as fh:
         rmtp = {r["code"] for r in csv.DictReader(fh)}
     agg = defaultdict(lambda: defaultdict(float))
     for (i, j, p), v in d.items():
@@ -250,7 +253,7 @@ def build_trq(year, AGGREGATES):
             k[it] += q * v.get(it, 0.0)
     # each policy block's market regions as the model names them (RM_TO_RMTP; the EU's two as EU_WEST, EU_EAST)
     members = defaultdict(list)
-    with open(ROOT / "capri_data" / "codes" / "capri" / "RM_TO_RMTP.csv", newline="") as fh:
+    with open(DATA_DIR / "codes" / "capri" / "RM_TO_RMTP.csv", newline="") as fh:
         for r in csv.DictReader(fh):
             members[r["rmtp"]].append(model_region(r["rm"], eu_as_blocks=True))
     rows = [dict(importer=i, exporter=j, commodity=c, quota_kt=v["q"], ta_mfn=v["TAMFN"] / v["q"],
@@ -284,10 +287,10 @@ def build_trq_global(year):
     free = defaultdict(set)
     for r in dz.itertuples(index=False):
         free[(r.d0, r.d2)].add(r.d1)
-    with open(ROOT / "capri_data" / "codes" / "capri" / "RMTP.csv", newline="") as fh:
+    with open(DATA_DIR / "codes" / "capri" / "RMTP.csv", newline="") as fh:
         rmtp = {r["code"] for r in csv.DictReader(fh)}
     members = defaultdict(list)
-    with open(ROOT / "capri_data" / "codes" / "capri" / "RM_TO_RMTP.csv", newline="") as fh:
+    with open(DATA_DIR / "codes" / "capri" / "RM_TO_RMTP.csv", newline="") as fh:
         for r in csv.DictReader(fh):
             members[r["rmtp"]].append(model_region(r["rm"], eu_as_blocks=True))
     agg = defaultdict(lambda: defaultdict(float))
@@ -348,10 +351,10 @@ def build_border_measures(year=2030):
       policy_blocks.csv           region, block: each model market region's policy block (RM_TO_RMTP)"""
     from raw_set import ReferenceDir
     sim = ReferenceDir()                          # sim_ini_21730's listings from the raw set (9 December 2026)
-    with open(ROOT / "capri_data" / "codes" / "capri" / "RMTP.csv", newline="") as fh:
+    with open(DATA_DIR / "codes" / "capri" / "RMTP.csv", newline="") as fh:
         rmtp = {r["code"] for r in csv.DictReader(fh)}
     members = defaultdict(list)
-    with open(ROOT / "capri_data" / "codes" / "capri" / "RM_TO_RMTP.csv", newline="") as fh:
+    with open(DATA_DIR / "codes" / "capri" / "RM_TO_RMTP.csv", newline="") as fh:
         for r in csv.DictReader(fh):
             members[r["rmtp"]].append(model_region(r["rm"], eu_as_blocks=True))
     D = _read_csv(sim / "DATA.csv.gz", keep_default_na=False, usecols=["d0", "d1", "d2", "d3", "value"])
@@ -387,10 +390,53 @@ def build_border_measures(year=2030):
     # every model market region's policy block (RM_TO_RMTP): CAPRI defines the measures per pair of blocks, at the
     # block pair's CIF price (TransportCostsAgg_: transport costs weighted by the base flows)
     pd.DataFrame([dict(region=x, block=b_) for b_ in sorted(members) for x in members[b_]]).to_csv(
-        ROOT / "capri_data" / "2017" / "market" / "policy_blocks.csv", index=False)
+        DATA_DIR / "2017" / "market" / "policy_blocks.csv", index=False)
     print(f"{year} border measures: " + ", ".join(f"{r.importer} {r.commodity} {r.kind}" for r in bm.itertuples())
           + f"; {len(bp)} entry price pairs")
     return bm, bp
+
+
+def build_border_levy_pairs(year=2030):
+    """The pairs of policy blocks whose own specific tariff cuts the flexible levy at another value than the
+    measure's bound rate DATA TARS. CAPRI cuts the levy at the pair's specific tariff
+    (arm/market_model.gms l. 3258-3268):
+
+        FlexLevy_(RMTP,RMTP1,XXX) ..
+           v_flexLevy(RMTP,RMTP1,XXX)/DATA(RMTP,"MinBordP",XXX,"CUR")
+              =E= ncpcm(v_flexLevyNotCut(RMTP,RMTP1,XXX),v_tarSpec(RMTP,RMTP1,XXX),1.E-3*DATA(RMTP,"MinBordP",XXX,"CUR"))
+                                 /DATA(RMTP,"MinBordP",XXX,"CUR");
+
+    v_tarSpec is fixed outside the quotas (its bounds equal) at the pair's applied rate: the bound rate, or a
+    preference (the EU's sugar from AFR_LDC, ASOCE_LDC, BGD, ETH and NGA at 0, Everything But Arms, where p_doubleZero
+    has no entry for sugar). Under a quota it is the quota's rate (bilateral_trq_<year>.csv). From CAPRI's market data
+    of the calibration (results/baseline/data_market_1730defaulta, v_tarSpec: the levels whose bounds are equal);
+    the pairs of the importer with itself left out.
+    Output (capri_data/baselines/<BAS><SIM>/market/): border_levy_pairs_<year>.csv importer, exporter (policy blocks),
+    commodity, tars (EUR/t), exporter_regions."""
+    from raw_set import symbol
+    bm = _read_csv(data_year(year) / "market" / f"border_measures_{year}.csv", keep_default_na=False)
+    members = defaultdict(list)
+    with open(DATA_DIR / "codes" / "capri" / "RM_TO_RMTP.csv", newline="") as fh:
+        for r in csv.DictReader(fh):
+            members[r["rmtp"]].append(model_region(r["rm"], eu_as_blocks=True))
+    t = symbol("results/baseline/data_market_1730defaulta", "v_tarSpec")
+    t = t[(t["lower"] == t["upper"]) & (t.d1 != t.d2)]
+    inv = defaultdict(list)
+    for k, v in CAPRI.items():
+        inv[v].append(k)
+    rows = []
+    for m in bm[bm.kind == "flex_levy"].itertuples(index=False):
+        x = t[(t.d1 == m.importer) & t.d3.isin(inv.get(m.commodity, []))]
+        for r in x.itertuples(index=False):
+            if abs(float(r.level) - float(m.tars)) > 1e-9 and members.get(r.d2):
+                rows.append(dict(importer=m.importer, exporter=r.d2, commodity=m.commodity, tars=float(r.level),
+                                 exporter_regions="|".join(sorted(members[r.d2]))))
+    out = pd.DataFrame(rows, columns=["importer", "exporter", "commodity", "tars", "exporter_regions"])
+    out = out.sort_values(["importer", "commodity", "exporter"])
+    out.to_csv(data_year(year) / "market" / f"border_levy_pairs_{year}.csv", index=False)
+    print(f"{year} levy pairs with their own specific tariff: {len(out)} ("
+          + ", ".join(f"{c} {n}" for c, n in out.groupby("commodity").size().items()) + ")")
+    return out
 
 
 def main():
@@ -404,6 +450,7 @@ def main():
         build_trq_global(y)             # its global quotas
         build_raw_milk_prices(y)        # raw milk's market price (the reference price levels)
     build_border_measures(2030)         # entry prices and flexible levies (CAPRI's 2030 restart file only)
+    build_border_levy_pairs(2030)       # the pairs' own specific tariffs that cut the flexible levies
     write_rho()
 
 
@@ -421,7 +468,7 @@ def write_rho():
                                                  keep_default_na=False).d0]
     rows = [dict(commodity=m, capri=cs[0], region=r, rho1=rt[cs[0]][1], rho2=rt[cs[0]][2])
             for m, cs in MODEL.items() for r in rm]
-    pd.DataFrame(rows).to_csv(ROOT / "capri_data" / "2017" / "market" / "armington_rho.csv", index=False)
+    pd.DataFrame(rows).to_csv(DATA_DIR / "2017" / "market" / "armington_rho.csv", index=False)
     print(f"wrote armington_rho.csv: {len(rows)} rows ({len(MODEL)} commodities x {len(rm)} market regions)")
 
 

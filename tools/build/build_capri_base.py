@@ -58,7 +58,10 @@ import pandas as pd
 import functools as _ft
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 _ROOT = Path(__file__).resolve().parents[2]
-SUPPLY = _ROOT / "capri_data" / "2017" / "supply"
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+SUPPLY = DATA_DIR / "2017" / "supply"
 AREAS, LAND = SUPPLY / "base_areas.csv", SUPPLY / "land_availability.csv"
 HERDS, YIELDS = SUPPLY / "animal_numbers.csv", SUPPLY / "yields.csv"
 COSTS = SUPPLY / "variable_costs.csv"
@@ -73,7 +76,7 @@ AREA_COLS = ["SWHE", "DWHE", "RYEM", "BARL", "OATS", "MAIZ", "OCER", "PARI", "PU
              "RAPE", "SUNF", "SOYA", "OOIL", "OCRO", "OIND", "NURS", "FLOW"]
 LAND_COLS = ["ARABLE", "PERMANENT", "GRASSLAND", "FALLOW"]
 HERD_COLS = ["DCOW", "SCOW", "COWS", "BULF", "HEIF", "CALV", "PIGS", "PIGF", "HENS", "POUL", "SHGM", "SHGF", "OANI"]
-PRICES = _ROOT / "capri_data" / "sources" / "intermediate" / "capreg" / "capreg_producer_prices.parquet"
+PRICES = DATA_DIR / "sources" / "intermediate" / "capreg" / "capreg_producer_prices.parquet"
 
 # ---------------------------------------------------------------- crop map --
 #: model column -> CAPRI activities summed into it. Textile crops are CAPRI's one activity TEXT (cotton in the
@@ -144,7 +147,7 @@ def build_spec(capri: dict, regions) -> dict:
 
 def units() -> list:
     """The model's regions: CAPRI's regional units (codes/regional_units.csv)."""
-    with open(_ROOT / "capri_data" / "codes" / "regional_units.csv", newline="") as f:
+    with open(DATA_DIR / "codes" / "regional_units.csv", newline="") as f:
         return [r["region"] for r in csv.DictReader(f)]
 
 

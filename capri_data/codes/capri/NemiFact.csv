@@ -1,0 +1,12 @@
+code,text
+TypeShare,share of type in larger aggregate
+LossHous,loss factor for housing
+LossStor,loss factor for storage
+LossAppl,loss factor for application
+ReducFact,percentage reduction of losses by abatement measures
+Runoff,loss factor for runoff 
+Mineralis,mineralisation of N in kg per ha
+Accumul,share of N surplus to soil for accumulation
+Leach,share of N surplus to soil for leaching
+Denitri,share of N surplus to soil for denitrification
+BiofiltSh,share of biofiltration applied to types of animals

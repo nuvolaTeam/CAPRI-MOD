@@ -8,10 +8,11 @@ import pandas as pd
 import pytest
 
 from capri_mod.supply.equations import buffer_strips as B
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 # the 2030 tables (K253)
-MITI = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"
+MITI = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"
 TABLE = MITI / "buffer_strip_options_2030.csv"
 
 

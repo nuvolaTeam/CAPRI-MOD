@@ -6,6 +6,7 @@ animals, the member states' raw milk response and Norway's supply models need a 
 solves of a Farm-to-Fork run (tools/check/market_system_supply.py, MARKET_SYSTEM.md)."""
 import numpy as np
 import pytest
+from capri_mod.paths import data_dir_of
 
 
 @pytest.fixture(scope="module")
@@ -15,7 +16,7 @@ def solved_base():
     from capri_mod.data.loaders import load_all_data
     from capri_mod.market.market_module import MarketModule
     root = Path(__file__).resolve().parents[2]
-    mm = MarketModule(load_all_data(str(root / "capri_data")))
+    mm = MarketModule(load_all_data(str(data_dir_of(root))))
     exo = mm.capri_base_supply_rows()
     assert mm.solve(exogenous_supply=exo).converged
     return mm, exo

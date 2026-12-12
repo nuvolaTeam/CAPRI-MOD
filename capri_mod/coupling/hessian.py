@@ -13,6 +13,7 @@ import hashlib as _hashlib
 from pathlib import Path as _Path
 from capri_mod import statekit as _cst   # the state objects' helpers
 from capri_mod.data import inputs as _inputs_h
+from capri_mod.paths import DATA_DIR
 
 #: the packages whose code cannot change the supply models' price response: the market, the tests, the CAPTRD pipeline
 _NOT_SUPPLY_CODE = ("market", "tests", "pipeline")
@@ -48,7 +49,7 @@ def supply_data_fingerprint(data_dir=None) -> str:
     Part of the cached Hessian's key since 5 November 2026 (DEP-22): the 2030 feed PMP slopes changed the price
     response without moving the base totals the key already holds, so a Hessian measured on the old file would have
     been reused. Any change of those files means one new measurement."""
-    root = _Path(data_dir) if data_dir else _Path(__file__).resolve().parents[2] / "capri_data"
+    root = _Path(data_dir) if data_dir else DATA_DIR
     h = _hashlib.sha1()
     for f in sorted(root.rglob("*.csv")):
         rel = f.relative_to(root)
@@ -279,6 +280,9 @@ class HessianBlock:
                         (lambda s_: f"capri{_inputs_h.sim_year()}" if s_ == "capri" else s_)(
                             str(getattr(self.supply_module, "pmp_source", "capri"))),
                         tuple(getattr(self.supply_module, "pmp_capri_parts", ())),
+                        # capri-mod's own land-type terms (supply.land_terms "recipe"); CAPRI's keep the earlier keys
+                        *((("land_terms", "recipe"),)
+                          if str(getattr(self.supply_module, "land_terms", "capri")) == "recipe" else ()),
                         float(_settings().get("supply.nlp_cal_ridge")),
                         tuple(yani_goods),
                         # 28 October 2026 (the supply audit's finding S13, ARCHITECTURE_REFACTOR.md section 5.2): activities of a calibrated part without a positive own PMP term

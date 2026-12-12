@@ -923,7 +923,8 @@ def aglink_cases():
     from capri_mod.pipeline.captrd import prepare as P
     G = REFERENCE / "sets" / "simini_21730"
     S = A.Sets(G)
-    src = A.ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "biofuel" / "biofuel_technology_params_"
+    from capri_mod.paths import DATA_DIR
+    src = DATA_DIR / "sources" / "raw" / "capri" / "dat" / "biofuel" / "biofuel_technology_params_"
     dens = pd.read_parquet(f"{src}p_density.parquet").set_index("fuel").value.astype(float).to_dict()
     oil = pd.read_parquet(f"{src}p_oilEqu.parquet").set_index("fuel").value.astype(float).to_dict()
     dens, oil = {k.upper(): v for k, v in dens.items()}, {k.upper(): v for k, v in oil.items()}

@@ -18,12 +18,16 @@ Output: capri_data/sources/intermediate/ghgtech/capri_costsavings_2030.parquet
     python tools/build/extract_capri_costsavings.py [--raw DIR]   # DIR: a local copy of the raw set's capri/ folder
 """
 from __future__ import annotations
+import sys
 import argparse, re
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 PAT = re.compile(r"^'([^']*)'\.'([^']*)'\.'([^']*)'\.'([^']*)'\.(L|M)\s+(\S+?),?\s*$")
 
 
@@ -107,7 +111,7 @@ def main():
         for (reg, act, tech, tgt, r), d in read_raw(run, a.raw).items():
             rows.append((reg, act, tech, tgt, r, d["level"], d["marginal"]))
     out = pd.DataFrame(rows, columns=["region", "activity", "technology", "target", "run", "level", "marginal"])
-    dest = ROOT / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet"
+    dest = DATA_DIR / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet"
     import sys as _sys_sio
     _sys_sio.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
     from _sources_io import write_source

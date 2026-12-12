@@ -52,8 +52,11 @@ from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-KEEP_E = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "elas_2_1730defaulta" / "feed_demand_nonEU_elas_2030.parquet"
-KEEP_U_OF = {y: ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "data_market_1730defaulta"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+KEEP_E = DATA_DIR / "sources" / "raw" / "capri" / "results" / "elas_2_1730defaulta" / "feed_demand_nonEU_elas_2030.parquet"
+KEEP_U_OF = {y: DATA_DIR / "sources" / "raw" / "capri" / "results" / "data_market_1730defaulta"
              / f"feed_demand_nonEU_use_{y}.parquet" for y in (2030, 2017)}
 USES = ("HCON", "FEED", "PROC", "BIOF")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
@@ -72,7 +75,7 @@ def main():
     from capri_mod.data.inputs import year_dir
     year = a.year
     KEEP_U = KEEP_U_OF[year]
-    DEST = year_dir(ROOT / "capri_data", year) / "market" / f"feed_demand_nonEU_{year}.csv"
+    DEST = year_dir(DATA_DIR, year) / "market" / f"feed_demand_nonEU_{year}.csv"
     # the elasticities: the year's calibration's, the 2030 one's for the base year too (choice (b)): its extract
     assert elas_file(year) == elas_file(2030) == a.elas.stem, (elas_file(year), a.elas)
     from capri_mod.data.definitions import ALL_TRADE_REGIONS
@@ -110,7 +113,7 @@ def main():
     us = read_source(KEEP_U)
     # CAPRI's behavioural regions (RMS: the 80 regions of its processing functions, the same elasticity export);
     # the data also hold trade blocks and reporting sums of them (A_EU_*, EU, MED, MER, MER_OTH, URUPAR, WBA)
-    beh = set(_read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market"
+    beh = set(_read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market"
                          / "processing_nq_base_2030.csv").rms)
     rms_set = set(el.rms)
     is_eu = lambda r: r[:2] in EU and r.endswith("000000")

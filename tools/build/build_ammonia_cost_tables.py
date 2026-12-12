@@ -18,8 +18,12 @@ import csv
 import re
 import sys
 from pathlib import Path
+REPOSITORY = Path(__file__).resolve().parents[2]
+if str(REPOSITORY) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 
-OUT = Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "abatement" / "ammonia" / "costs"
+OUT = DATA_DIR / "2017" / "abatement" / "ammonia" / "costs"
 
 # table name -> (row-key column names, name of the column dimension)
 TABLES = {

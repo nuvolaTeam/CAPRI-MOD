@@ -19,8 +19,9 @@ from typing import Optional
 
 import pandas as pd
 from capri_mod.tableio import read_input
+from capri_mod.paths import DATA_DIR
 
-REPO_DATA = Path(__file__).resolve().parents[2] / "capri_data"
+REPO_DATA = DATA_DIR
 
 #: the builder of each input (tools/build), for the error message of a missing file
 BUILDERS = {
@@ -40,6 +41,9 @@ BUILDERS = {
     "gl_demand_goods_{SIMY}.csv": "build_gl_demand.py",
     "gl_demand_b_{SIMY}.csv": "build_gl_demand.py",
     "gl_demand_regions_{SIMY}.csv": "build_gl_demand.py",
+    "gl_demand_goods_{SIMY}_recipe.csv": "build_gl_demand.py --terms recipe",
+    "gl_demand_b_{SIMY}_recipe.csv": "build_gl_demand.py --terms recipe",
+    "gl_demand_regions_{SIMY}_recipe.csv": "build_gl_demand.py --terms recipe",
     "feed_bulks_eu_{SIMY}.csv": "build_feed_bulks.py",
     "feed_bulks_eu_share_{SIMY}.csv": "build_feed_bulks.py",
     "feed_bulks_grof_{SIMY}.csv": "build_feed_bulk_grof.py",

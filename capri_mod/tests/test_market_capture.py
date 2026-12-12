@@ -6,6 +6,7 @@ import importlib.util
 from pathlib import Path
 
 import pytest
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -18,7 +19,7 @@ def test_captured_market_solves_replay_bit_for_bit(tmp_path):
     spec = importlib.util.spec_from_file_location("replay_market", ROOT / "tools" / "check" / "replay_market.py")
     rp = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(rp)
-    mm = MarketModule(load_all_data(str(ROOT / "capri_data")))
+    mm = MarketModule(load_all_data(str(DATA_DIR)))
     exo = mm.capri_base_supply_rows()
     exo2 = exo.copy()
     exo2.loc[[r for r in exo2.index if str(r).startswith("FR")], "SWHE"] *= 1.1

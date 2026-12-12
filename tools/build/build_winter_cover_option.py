@@ -49,6 +49,7 @@ capri_levels), to capri_data/2017/abatement/mitigation/winter_cover_option_2017.
 """
 from __future__ import annotations
 
+import sys
 import importlib.util
 import json
 from pathlib import Path
@@ -58,6 +59,9 @@ import pandas as pd
 import functools as _ft
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 
 
 def _load(path):
@@ -76,7 +80,7 @@ def main(year=2030):
     wci = _read_csv(ypath("environment/wintercov_inishare_{SIMY}.csv", year)).set_index("region")["ini_share"]
     sav = {}
     if int(year) == 2030:
-        _s = pd.read_parquet(ROOT / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
+        _s = pd.read_parquet(DATA_DIR / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
         _s = _s[(_s["run"] == "ini") & (_s["technology"].str.upper() == "WINTERCOV")]
         sav = dict(zip(_s["region"], _s["marginal"].astype(float)))
     defl = deflator(year)
@@ -86,7 +90,7 @@ def main(year=2030):
     base = _load(ROOT / "tools" / "build" / "build_capri_base.py")
     crop_map = dict(base.CROP_MAP)
     capri_acts = sorted({x for v in crop_map.values() for x in v})
-    cover = _read_csv(ROOT / "capri_data" / "2017" / "supply" / "cover_crops.csv")
+    cover = _read_csv(DATA_DIR / "2017" / "supply" / "cover_crops.csv")
 
     def share_filled(c8, act):
         if (c8, act) in wcs0:

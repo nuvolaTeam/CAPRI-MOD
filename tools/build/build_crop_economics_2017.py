@@ -48,6 +48,9 @@ from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repositor
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 import sys as _sys
 _sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
 from _model_regions import CTRY as MS_CODE  # noqa: E402  CAPRI member-state codes (capri_member_state_codes.csv)
@@ -59,14 +62,14 @@ sys.path.insert(0, str(ROOT))
 from capri_mod.data import definitions as D  # noqa: E402
 
 #: CAPRI's regional producer prices as extracted (tools/build/extract_all_from_data2.py), CAPRI's codes
-PRICES_EXTRACT = ROOT / "capri_data" / "sources" / "intermediate" / "capreg" / "capreg_producer_prices_extract.parquet"
+PRICES_EXTRACT = DATA_DIR / "sources" / "intermediate" / "capreg" / "capreg_producer_prices_extract.parquet"
 
 ITEMS = ("LEVL", "YILD", "TOIN", "MPRI", "PRME", "MREV", "GRAS")
 #: CAPRI's grassland activities (the GRAS item is their grass output); the model's own since 7 November 2026
 GRASS = ("GRAE", "GRAI")
-GRASS_DM = ROOT / "capri_data" / "2017" / "supply" / "grass_dm_content.csv"
-PREMIUM = ROOT / "capri_data" / "2017" / "supply" / "crop_premium.csv"
-PAYMENTS = ROOT / "capri_data" / "2017" / "policy" / "cap_payments.csv"
+GRASS_DM = DATA_DIR / "2017" / "supply" / "grass_dm_content.csv"
+PREMIUM = DATA_DIR / "2017" / "supply" / "crop_premium.csv"
+PAYMENTS = DATA_DIR / "2017" / "policy" / "cap_payments.csv"
 
 
 def read(dump_dir: Path) -> dict:

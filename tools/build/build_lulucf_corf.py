@@ -26,12 +26,15 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from paths import REFERENCE  # noqa: E402  (CAPRI's material outside the repository)
 
 SRC = REFERENCE / "coco2" / "17" / "coco2_output.csv.gz"
 CRF_YRS = REFERENCE / "sets" / "simini_21730" / "crfYrs.csv"
-OUT = ROOT / "capri_data" / "2017" / "environment" / "lulucf_corf_coco2.csv"
+OUT = DATA_DIR / "2017" / "environment" / "lulucf_corf_coco2.csv"
 ROWS = ("CO2BIOfrom", "CO2BIOto")
 
 

@@ -47,13 +47,16 @@ from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of
 from _calibration import elas_file  # noqa: E402  (the calibration whose terms a year takes)
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 from capri_mod.csvio import read_csv, to_csv  # noqa: E402
 
 ELAS = ExportListing("elas_2_1730defaulta.csv")         # CAPRI's exports as listings of the raw set's files
 DATA = ExportListing("data_market_1730defaulta.csv")
 DUMP = ExportListing("markmarket_greendeal_1730et_base_1717.txt")
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "welfare_base_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "welfare_base_2030.csv"
 #: per year: the Hessians' file, DATA_CAL's column, the market solution's dump and its year (2017: CAPRI's ex-post mode)
 SOURCES = {2030: (ELAS, "CAL", DUMP, "2030"),
            2017: (ExportListing(f"{elas_file(2017)}.csv"), "BAS", ExportListing("market_base_1717.txt"), "2017")}
@@ -93,7 +96,7 @@ def main():
         raise SystemExit(f"--year {a.year}: the sources hold 2030 and the base year 2017; another simulation year needs "
                          f"CAPRI's market files of that year (KB plans/year2040, Y2)")
     elas, col, dump, dyear = SOURCES[a.year]
-    out_path = OUT if a.year == 2030 else ROOT / "capri_data" / str(a.year) / "market" / f"welfare_base_{a.year}.csv"
+    out_path = OUT if a.year == 2030 else DATA_DIR / str(a.year) / "market" / f"welfare_base_{a.year}.csv"
     own = own_terms(elas)
     pat = re.compile(r"^'([^']*)'\.'(" + "|".join(ITEMS) + r")'\.'([A-Za-z0-9_]+)'\.'" + col + r"'\s+(\S+)")
     d = {}
@@ -119,10 +122,10 @@ def main():
     # the GL demand system of the year (tools/build/build_gl_demand.py --year; KNOWN_ISSUES K253: the 2030 one in the
     # base folder without the year until 4 December 2026; the two years' files list the same regions and goods)
     from capri_mod.data.inputs import year_dir
-    gl_path = year_dir(ROOT / "capri_data", a.year) / "market" / f"gl_demand_goods_{a.year}.csv"
+    gl_path = year_dir(DATA_DIR, a.year) / "market" / f"gl_demand_goods_{a.year}.csv"
     g = read_csv(gl_path)
     mreg = dict(zip(g.rms, g.model_region))
-    r2m = read_csv(ROOT / "capri_data" / "codes" / "rms_to_rm.csv")
+    r2m = read_csv(DATA_DIR / "codes" / "rms_to_rm.csv")
     r2m = dict(zip(r2m.rms, r2m.rm))
     # the regions with supply models by default: the EU's member states and the default countries outside it (Norway),
     # the member states of FALLBACK_UNITS (tools/lib/_model_regions.py). Until 4 November 2026 every member state of

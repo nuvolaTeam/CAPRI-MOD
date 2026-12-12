@@ -20,7 +20,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repository)
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "capri_data" / "validation" / "n_cascade_capri_gd2030.csv"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+OUT = DATA_DIR / "validation" / "n_cascade_capri_gd2030.csv"
 ROWS = {"MANN", "DAYS", "NH3GRA", "NOXGRA", "N2OGRA", "NH3MAN", "NOXMAN", "N2OMAN", "NH3APP", "NOXAPP", "N2OAPP", "GASANI",
         "RUNANI"}
 REG_ROWS = {"MINFER", "NH3MIN", "GASMIN", "RUNMIN"}

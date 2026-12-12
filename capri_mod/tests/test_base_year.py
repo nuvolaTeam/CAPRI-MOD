@@ -8,9 +8,10 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / "capri_data"
+DATA = DATA_DIR
 
 
 def test_a_base_year_without_data_stops_naming_the_years_with_data():

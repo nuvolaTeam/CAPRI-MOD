@@ -43,6 +43,9 @@ from _grep import grep  # noqa: E402  (grep -E in Python: any system)
 from paths import SOURCES, BASELINE_REF  # noqa: E402  (CAPRI's material outside the repository)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 DUMPS = SOURCES / "capreg"
 REF = BASELINE_REF
 ITEMS = ("LEVL", "LABT", "LABF", "LABP", "PRME")
@@ -92,7 +95,7 @@ def main() -> None:
     mr = importlib.util.module_from_spec(sp); sp.loader.exec_module(mr)
     regions = mr.model_regions()
     to_c8 = mr.region_to_capri()
-    ratio = _read_csv(ROOT / "capri_data" / "2017" / "supply" / "capri_level_ratio.csv", index_col=0)
+    ratio = _read_csv(DATA_DIR / "2017" / "supply" / "capri_level_ratio.csv", index_col=0)
     data = {"": read_2017(), "_2030": read_2030()}
     # money terms of the 2030 reference in the model's 2017 money (CAPRI's 2030 PRME over its inflation to 2030;
     # tools/lib/_money, KNOWN_ISSUES K108, 31 October 2026)
@@ -153,9 +156,9 @@ def main() -> None:
         if len(rec) > 1:
             srows.append(rec)
     lab = pd.DataFrame(rows)
-    lab.to_csv(ROOT / "capri_data" / "2017" / "supply" / "labour_coef.csv", index=False)
+    lab.to_csv(DATA_DIR / "2017" / "supply" / "labour_coef.csv", index=False)
     sa = pd.DataFrame(srows).set_index("region")
-    sa.to_csv(ROOT / "capri_data" / "2017" / "supply" / "set_aside_split.csv")
+    sa.to_csv(DATA_DIR / "2017" / "supply" / "set_aside_split.csv")
     print(f"labour_coef.csv: {len(lab)} region x activity rows, {lab.region.nunique()} regions; "
           f"set_aside_split.csv: {len(sa)} regions, VSET premium median {sa['prem_vset'].median():.0f} EUR/ha")
 

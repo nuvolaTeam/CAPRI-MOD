@@ -758,3 +758,79 @@ CREATE TABLE amm_farm_size_noneu_sf_2017 (
 COMMENT ON TABLE amm_farm_size_noneu_sf_2017 IS 'CAPRI''s average farm size p_sf of the Western Balkans and Turkey''s units by LSU size class, from m_fsclass (envind/prep_farm_size_data_for_miti.gms l. 481; tools/build/build_farm_size_noneu.py) The base year''s (2017): on CAPREG''''s 2017 animals (KNOWN_ISSUES K253).';
 INSERT INTO value_units VALUES
   ('amm_farm_size_noneu_sf_2017', 'sf', NULL, 'open', 'livestock units per farm');
+
+-- file: capri_data/2017/abatement/ammonia/CorrND.csv
+CREATE TABLE amm_corrnd (
+    region VARCHAR NOT NULL,
+    item VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, item)
+);
+COMMENT ON TABLE amm_corrnd IS 'the Nitrates Directive''s correction factors per country (CorrND, MITERRA) (tools/build/build_ammonia_tech_inputs.py)';
+INSERT INTO value_units VALUES
+  ('amm_corrnd', 'value', NULL, 'open', 'CorrND value');
+
+-- file: capri_data/2017/abatement/ammonia/rCorrND.csv
+CREATE TABLE amm_rcorrnd (
+    region VARCHAR NOT NULL,
+    item VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, item)
+);
+COMMENT ON TABLE amm_rcorrnd IS 'the Nitrates Directive''s correction factors per region (rCorrND, MITERRA) (tools/build/build_ammonia_tech_inputs.py)';
+INSERT INTO value_units VALUES
+  ('amm_rcorrnd', 'value', NULL, 'open', 'rCorrND value');
+
+-- file: capri_data/2017/abatement/ammonia/FracNVZNuts2.csv
+CREATE TABLE amm_fracnvznuts2 (
+    region VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region)
+);
+COMMENT ON TABLE amm_fracnvznuts2 IS 'the share of nitrate vulnerable zones per region (FracNVZNuts2, MITERRA) (tools/build/build_ammonia_tech_inputs.py)';
+INSERT INTO value_units VALUES
+  ('amm_fracnvznuts2', 'value', NULL, 'open', 'FracNVZNuts2 value');
+
+-- file: capri_data/2017/abatement/ammonia/rLFManureBasis.csv
+CREATE TABLE amm_rlfmanurebasis (
+    region VARCHAR NOT NULL,
+    animal_mitt VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, animal_mitt)
+);
+COMMENT ON TABLE amm_rlfmanurebasis IS 'the runoff fractions of manure from housing and storage, basis (rLFManureBasis, MITERRA) (tools/build/build_ammonia_tech_inputs.py)';
+INSERT INTO value_units VALUES
+  ('amm_rlfmanurebasis', 'value', NULL, 'open', 'rLFManureBasis value');
+
+-- file: capri_data/2017/abatement/ammonia/rLFManureND.csv
+CREATE TABLE amm_rlfmanurend (
+    region VARCHAR NOT NULL,
+    animal_mitt VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, animal_mitt)
+);
+COMMENT ON TABLE amm_rlfmanurend IS 'the runoff fractions of manure from housing and storage under the Nitrates Directive (rLFManureND, MITERRA) (tools/build/build_ammonia_tech_inputs.py)';
+INSERT INTO value_units VALUES
+  ('amm_rlfmanurend', 'value', NULL, 'open', 'rLFManureND value');
+
+-- file: capri_data/2017/abatement/ammonia/reducBio.csv
+CREATE TABLE amm_reducbio (
+    region VARCHAR NOT NULL,
+    animal_mitt VARCHAR NOT NULL,
+    gas VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, animal_mitt, gas)
+);
+COMMENT ON TABLE amm_reducbio IS 'the abatement by biofiltration in percent (ReducBio, MITERRA) (tools/build/build_ammonia_tech_inputs.py)';
+INSERT INTO value_units VALUES
+  ('amm_reducbio', 'value', NULL, 'open', 'reducBio value');
+
+-- file: capri_data/2017/abatement/ammonia/ScalarArray.csv
+CREATE TABLE amm_scalararray (
+    item VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (item)
+);
+COMMENT ON TABLE amm_scalararray IS 'MITERRA''s scalars (ScalarArray: AFMATLFrest_ and others) (tools/build/build_ammonia_tech_inputs.py)';
+INSERT INTO value_units VALUES
+  ('amm_scalararray', 'value', NULL, 'open', 'ScalarArray value');

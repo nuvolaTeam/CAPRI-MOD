@@ -29,6 +29,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 SUP_ITEMS = {"LEVL", "PRME", "PROD", "YILD"}
 MKT_ITEMS = {"UVAP", "UVAG", "MAPR", "HCON", "IMPT", "EXPT"}
 REG = re.compile(r"^(EU27yr19|[A-Z]{2}[0-9A-Z]{6})$")
@@ -116,7 +119,7 @@ def main():
                       columns=["region", "activity", "item", "ref", "novcs"])
     df["pct_change"] = 100.0 * (df["novcs"] / df["ref"] - 1.0)
     df.loc[~(df["ref"].abs() > 1e-9), "pct_change"] = float("nan")
-    dest = ROOT / "capri_data" / "validation" / "coupled_support_2030"
+    dest = DATA_DIR / "validation" / "coupled_support_2030"
     dest.mkdir(parents=True, exist_ok=True)
     df.to_csv(dest / "capri_vcs_effect.csv", index=False)
     eu = df[(df.region == "EU27yr19") & (df.item == "LEVL")].set_index("activity")["pct_change"].dropna()

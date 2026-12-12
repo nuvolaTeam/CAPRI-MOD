@@ -16,7 +16,12 @@ All paths are relative to the repository. None names a folder of a particular ma
   reference folder" below; another folder with `CAPRI_REFERENCE`). Until 4 November 2026 it was `capri_reference/` at
   the repository root, with its README in git.
 
-The locations are defined once, in `tools/lib/paths.py` (`SOURCES`, `EXPORTS`, `REFERENCE`). The pipeline's
+The model's own data, `capri_data/`, are defined once too, in `capri_mod/paths.py` (`DATA_DIR`; another folder can
+be named by the environment variable `CAPRI_DATA_DIR`): the package, its tests, the tools (`tools/lib/paths.py`'s
+`DATA`), the web app and `dodo.py` take the data folder from there, as CAPRI takes its data and results folders from
+its settings; `capri_mod/tests/test_paths.py` checks that no file joins the path to `capri_data` by hand.
+
+The locations of CAPRI's material are defined once, in `tools/lib/paths.py` (`SOURCES`, `EXPORTS`, `REFERENCE`). The pipeline's
 declaration (`tools/pipeline/builders.json`) writes them as `$SOURCES`, `$EXPORTS` and `$REFERENCE`.
 
 If a file is missing:

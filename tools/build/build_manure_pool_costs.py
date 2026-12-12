@@ -24,6 +24,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 
 _ROOT = Path(__file__).resolve().parents[2]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(_ROOT))
 from capri_mod.data.nested_tables import write_manure_pools  # noqa: E402
 GMS = SOURCES / "gams/manuremarket/define_manure_market_structure.gms"
@@ -54,7 +57,7 @@ def main() -> None:
                                    "eur_per_t_n": (1.0 + 0.18 * km) / content * 100.0}
     # source: CAPRI define_manure_market_structure.gms (rManPool_centre, p_mPoolTradeCost) with nuts2_center_distance.gdx
     # (supplied by the project lead); units km and EUR per t N (capri_data/schema/17_environment.sql)
-    dest = _ROOT / "capri_data" / "2017" / "environment" / "manure_pool_costs.csv"
+    dest = DATA_DIR / "2017" / "environment" / "manure_pool_costs.csv"
     write_manure_pools(dest, centre, out)
     print(f"wrote {dest}: {len(centre)} pools, {len(out)} connected pairs")
 

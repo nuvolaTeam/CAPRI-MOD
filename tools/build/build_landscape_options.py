@@ -67,6 +67,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "lib")]
 from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 from gams_text import table  # noqa: E402
@@ -76,11 +79,11 @@ from capri_mod.data.definitions import capri_pairs, capri_set  # noqa: E402
 from capri_mod.supply.equations import landscape as L  # noqa: E402
 
 GMS = SOURCES / "gams" / "envind" / "landscape.gms"
-RAW = ROOT / "capri_data" / "sources" / "raw" / "capri"
+RAW = DATA_DIR / "sources" / "raw" / "capri"
 NUTS2 = RAW / "dat" / "envind" / "landscape_nuts2.parquet"
 SOC = RAW / "dat" / "envind" / "soc_data.parquet"
 from _year_io import SIMINI_GROF_N as GROF_N, grof_n, option_levels, ypath  # noqa: E402
-SAVINGS = ROOT / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_landscape_2030.parquet"
+SAVINGS = DATA_DIR / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_landscape_2030.parquet"
 
 
 def _extract():

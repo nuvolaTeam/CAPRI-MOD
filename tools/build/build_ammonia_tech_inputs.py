@@ -28,8 +28,12 @@ import csv
 import re
 import sys
 from pathlib import Path
+REPOSITORY = Path(__file__).resolve().parents[2]
+if str(REPOSITORY) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 
-OUT = Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "abatement" / "ammonia"
+OUT = DATA_DIR / "2017" / "abatement" / "ammonia"
 
 # column names per symbol (index dimensions), following ammo_tech.gms usage
 DIMS = {
@@ -120,10 +124,14 @@ def parse_dump(path: Path) -> dict:
 READ = {"ControlStrategies", "reducControlStrategies", "RCEmissions", "FracEmGrazing", "p_holdLSU", "p_nvzShare_lu",
         "NN_CorrFertFactDeviation", "bNumAniRAINS", "FracEmHouse", "FracEmStorage", "FracEmAppl", "EmFracFert",
         "reducEmHouse", "reducEmStorage", "rLFRest", "p_factRunStor", "p_fracStorType", "p_litRevAmmoTechsAdd",
-        "FracUseFert"}
+        "FracUseFert",
+        # the base year's emission losses (envind/ammo.gms at CAPREG's settings, capri_mod/environmental/equations/
+        # ammo.py; written again 11 December 2026): the NVZ shares and the Nitrates Directive's corrections, the
+        # manure runoff fractions, the biofiltration's reductions, the scalar AFMATLFrest
+        "CorrND", "rCorrND", "FracNVZNuts2", "rLFManureBasis", "rLFManureND", "reducBio", "ScalarArray"}
 
 
-MIRROR = Path(__file__).resolve().parents[2] / "capri_data" / "sources" / "raw" / "capri" / "dat" / "miterra"
+MIRROR = DATA_DIR / "sources" / "raw" / "capri" / "dat" / "miterra"
 
 
 def norway_mirror(symbols: dict, ammo_gms: Path) -> dict:
@@ -142,12 +150,24 @@ def norway_mirror(symbols: dict, ammo_gms: Path) -> dict:
         if name is None or name not in READ:
             continue
         f = [q for q in MIRROR.rglob("*_p_NO_*.parquet") if q.stem.split("_p_NO_")[1].lower() == mirror.lower()]
-        if len(f) != 1:
-            raise FileNotFoundError(f"the mirror of {name} (p_NO_{mirror}): {f}")
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))
-        from _sources_io import read_source
-        t = read_source(f[0], dtype=str, keep_default_na=False)        # capri_data/sources as Parquet
-        recs = [(("NO000000", *row[:-1]), float(row[-1])) for row in t.itertuples(index=False)]
+        if len(f) == 1:
+            from _sources_io import read_source
+            t = read_source(f[0], dtype=str, keep_default_na=False)        # capri_data/sources as Parquet
+            recs = [(("NO000000", *row[:-1]), float(row[-1])) for row in t.itertuples(index=False)]
+        else:
+            # the mirror from the raw set (dat/miterra/mirror_*_norway; the symbols written since 11 December 2026)
+            from raw_set import symbol, symbols_of
+            recs = None
+            for src in ("dat/miterra/mirror_miterra_inputs_norway", "dat/miterra/mirror_non_changeable_parameters_norway"):
+                names = {n.lower(): n for n in symbols_of(src).symbol}
+                if f"p_no_{mirror.lower()}" in names:
+                    t = symbol(src, names[f"p_no_{mirror.lower()}"])
+                    dims = [c for c in t.columns if c.startswith("d")]
+                    recs = [(("NO000000", *[str(r[c]) for c in dims]), float(r["value"])) for _i, r in t.iterrows()]
+                    break
+            if recs is None:
+                raise FileNotFoundError(f"the mirror of {name} (p_NO_{mirror}): not in the local extracts or the raw set")
         out[name] = [r for r in symbols[name] if r[0][0] != "NO000000"] + recs
     return out
 

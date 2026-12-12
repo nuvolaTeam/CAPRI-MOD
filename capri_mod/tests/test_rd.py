@@ -12,12 +12,13 @@ from capri_mod.policy import cap14_premiums as C
 from capri_mod.policy import rd
 from capri_mod.policy.declared import PolicyRegions, declared_premiums
 from capri_mod.policy.premium_cut import EPS, CeilingRegions, premiums
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def _levels():
-    lev = pd.read_csv(ROOT / "capri_data" / "2017" / "policy" / "cap14_entitlement_levels.csv")
+    lev = pd.read_csv(DATA_DIR / "2017" / "policy" / "cap14_entitlement_levels.csv")
     return {(r.region, r.activity): r.trd_kha for r in lev.itertuples()}
 
 
@@ -41,7 +42,7 @@ def test_the_rd_declared_premiums_follow_capris_2030_reference():
     a Natura 2000 rate at a unit, an agri-environment rate capped at 2000 EUR, a Swedish expert rate."""
     L = _levels()
     out = rd.rd_declarations(L, 2030, C.data()["groups"], base_weights=C.entitlement_weights())
-    ru = set(pd.read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv").region)
+    ru = set(pd.read_csv(DATA_DIR / "codes" / "regional_units.csv").region)
     units = sorted({u for u, _ in L} & ru)
     dp = declared_premiums(out["declarations"], C.data()["groups"], PolicyRegions.from_codes(units), L)
     ref = {("FR100000", "SWHE", "DPRD_LFA"): 19.769586287010732, ("AT110000", "DCOL", "DPRD_AE5"): 2000.0,
@@ -56,11 +57,11 @@ def test_the_rd_cuts_and_effective_premiums_with_the_weights_killed():
     EUR; the dairy cows' AE5 2000 EUR uncut). With rd_logic's livestock-unit weights the cut would differ."""
     L = _levels()
     out = rd.rd_declarations(L, 2030, C.data()["groups"], base_weights=C.entitlement_weights())
-    ru = set(pd.read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv").region)
+    ru = set(pd.read_csv(DATA_DIR / "codes" / "regional_units.csv").region)
     units = sorted(u for u in ru if capri_ms(u) == "AT000000")
     Lm = {k: v for k, v in L.items() if k[0] in units}
     dp = declared_premiums(out["declarations"], C.data()["groups"], PolicyRegions.from_codes(units), Lm)
-    mm = pd.read_csv(ROOT / "capri_data" / "codes" / "capri" / "MAP_RR.csv")
+    mm = pd.read_csv(DATA_DIR / "codes" / "capri" / "MAP_RR.csv")
     nuts1 = {r: [u for u in mm[mm.region == r].member if u in units] for r in ("AT100000", "AT200000", "AT300000")}
     ceil = {k: v for k, v in out["ceilings"].items() if k[0] == "AT000000" or k[0] in units or k[0] in nuts1}
     prmd = {k: v for k, v in dp["prmd"].items() if k[0] in units and v}

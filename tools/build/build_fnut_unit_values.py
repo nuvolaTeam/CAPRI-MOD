@@ -22,14 +22,17 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 sys.path.insert(0, str(ROOT))
 from paths import REFERENCE  # noqa: E402  (CAPRI's material outside the repository)
 from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
 SIMINI = REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"
-EXTRACT = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "fnut_uvap_uvab_bas.parquet"
-OUT = ROOT / "capri_data" / "2017" / "environment" / "fnut_unit_values_2017.csv"
+EXTRACT = DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "fnut_uvap_uvab_bas.parquet"
+OUT = DATA_DIR / "2017" / "environment" / "fnut_unit_values_2017.csv"
 FNUT = ("NITF", "PHOF", "POTF")                     # CAPRI's mineral fertilisers (sets.gms FNUT)
 ITEMS = ("UVAP", "UVAB")
 
@@ -39,7 +42,7 @@ def items() -> pd.DataFrame:
     to the kept extract where the reference export is at hand, read from it otherwise."""
     from capri_mod.data.definitions import capri_ms
     from capri_mod.data.loaders import load_regional_animal_numbers
-    ms = {capri_ms(r) for r in load_regional_animal_numbers(str(ROOT / "capri_data")).index}
+    ms = {capri_ms(r) for r in load_regional_animal_numbers(str(DATA_DIR)).index}
     if SIMINI.exists():
         t = pd.read_csv(SIMINI, keep_default_na=False, float_precision="round_trip",
                         dtype={"d0": str, "d1": str, "d2": str, "d3": str})

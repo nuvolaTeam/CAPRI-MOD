@@ -57,8 +57,11 @@ from paths import SOURCES, BASELINE_REF  # noqa: E402  (CAPRI's material outside
 from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sources as Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp" / "pmp_quad_techn_2030.parquet"
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "pmp_capri_2030_animals.csv"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+SRC = DATA_DIR / "sources" / "intermediate" / "baseline_pmp" / "pmp_quad_techn_2030.parquet"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "pmp_capri_2030_animals.csv"
 REF = BASELINE_REF
 #: model animal -> members; a tuple is an intensity pair whose split the model carries
 #: tuples: activities the model gives their own levels inside the animal (split columns), whose herd curvature is the
@@ -160,7 +163,7 @@ def main() -> None:
     for r in t.itertuples():
         Q[r.region][r.activity] = float(r.value)
     lev = ref_levels(a.ref) if a.year == 2030 else levels_2017_dumps(set(LEVEL_ACTS))
-    OUT = a.out or (ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "pmp_capri_2030_animals.csv")
+    OUT = a.out or (DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "pmp_capri_2030_animals.csv")
     if a.splits and a.out is None:
         OUT = OUT.with_name(OUT.stem + "_members.csv")
     members_of = MEMBERS_SPLITS if a.splits else MEMBERS
@@ -173,7 +176,7 @@ def main() -> None:
             nat[mr.national_code(r)].add(r)
     territory = [(sorted(cs), sorted(rs)) for _, (cs, rs) in groups.items()] + \
                 [([c], sorted(rs)) for c, rs in nat.items() if rs]
-    ratio = _read_csv(ROOT / "capri_data" / "2017" / "supply" / "capri_level_ratio.csv", index_col=0)
+    ratio = _read_csv(DATA_DIR / "2017" / "supply" / "capri_level_ratio.csv", index_col=0)
     rows, missing = [], defaultdict(list)
     for cs, rs in territory:
         for animal, members in members_of.items():

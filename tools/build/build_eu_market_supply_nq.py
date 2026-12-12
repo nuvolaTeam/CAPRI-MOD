@@ -53,6 +53,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build")]
 from capri_mod.csvio import read_csv, to_csv  # noqa: E402
@@ -69,10 +72,10 @@ def main():
     ap.add_argument("--year", type=int, default=2030, choices=sorted(DATA_COL))
     year = ap.parse_args().year
     from capri_mod.data.inputs import year_dir
-    out_dir = year_dir(ROOT / "capri_data", year) / "market"
+    out_dir = year_dir(DATA_DIR, year) / "market"
     OUT, OUT_BASE = out_dir / f"eu_market_supply_nq_{year}.csv", out_dir / f"eu_market_supply_base_{year}.csv"
     ELAS, DUMP = ExportListing(f"{elas_file(year)}.csv"), ExportListing(f"{MARKET_DUMP[year]}.txt")
-    com = read_csv(ROOT / "capri_data" / "codes" / "model_commodities.csv")
+    com = read_csv(DATA_DIR / "codes" / "model_commodities.csv")
     to_model = dict(zip(com.capri_code, com.code))
     to_model["MILK"] = "MILK"                                        # raw milk: the member state's dairy block
     ms_eu = set(EU_MS)

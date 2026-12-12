@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import importlib.util
 from pathlib import Path
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -21,7 +22,7 @@ def test_marketed_production_sums_the_eu_member_states_only():
     from capri_mod.data.definitions import EU_MS_BLOCK
     t = _tool()
     got = t.capri_marketed_production()
-    with open(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "market_prod_grof_2030.csv", newline="") as fh:
+    with open(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "market_prod_grof_2030.csv", newline="") as fh:
         rows = list(csv.DictReader(fh))
     eu = sum(float(r["prod_kt"]) for r in rows if r["product"] == "WHEA" and r["capri_ms"] in EU_MS_BLOCK)
     allc = sum(float(r["prod_kt"]) for r in rows if r["product"] == "WHEA")
@@ -44,7 +45,7 @@ def test_prices_against_capris_member_state_market_prices():
     producer unit value after a median deflator: CAPRI's own EU27yr19 maize PMRK (163 EUR/t) is below every member
     state's (214-220). Animals whose heads are not CAPRI's level unit are compared in CAPRI's units."""
     t = _tool()
-    with open(ROOT / "capri_data" / "validation" / "capri_ms_market_prices_2030_ref.csv", newline="") as fh:
+    with open(DATA_DIR / "validation" / "capri_ms_market_prices_2030_ref.csv", newline="") as fh:
         mz = [r for r in csv.DictReader(fh) if r["product"] == "MAIZ"]
     assert len(mz) >= 20 and min(float(r["pmrk_eur_t"]) for r in mz) > 200.0
     ref = sum(float(r["pmrk_eur_t"]) * float(r["grof_kt"]) for r in mz) / sum(float(r["grof_kt"]) for r in mz)
@@ -55,7 +56,7 @@ def test_prices_against_capris_member_state_market_prices():
     assert len(mp) == 1 and abs(mp[0][3] / mp[0][4] - 1.0) < 1e-12
     assert not any(r[0].startswith("price (relative)") or r[0].startswith("growth") for r in out)
     import pandas as pd
-    q = float(pd.read_csv(ROOT / "capri_data" / "2017" / "supply" / "capri_level_ratio.csv", index_col=0).at["DE210000", "BULF"])
+    q = float(pd.read_csv(DATA_DIR / "2017" / "supply" / "capri_level_ratio.csv", index_col=0).at["DE210000", "BULF"])
     bu = [r for r in out if r[0] == "activity (CAPRI units)" and r[1] == "BULF"]
     assert len(bu) == 1 and abs(bu[0][3] - 10.0 / q) < 1e-9        # the EU units only, in CAPRI's units
 

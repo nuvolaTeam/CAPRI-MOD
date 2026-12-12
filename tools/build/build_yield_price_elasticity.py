@@ -22,8 +22,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 GAMS = SOURCES / "gams"
-OUT = ROOT / "capri_data" / "2017" / "supply" / "yield_price_elasticity.csv"
+OUT = DATA_DIR / "2017" / "supply" / "yield_price_elasticity.csv"
 
 
 def set_members(text: str, name: str) -> list[str]:
@@ -41,7 +44,7 @@ def main() -> None:
     sets = (a.gams / "global" / "fromimpact" / "sets.gms").read_text(errors="ignore")
     groups = {"CERE": set_members(sets, "CERE_COLS"), "OILS": set_members(sets, "OILS_COLS")}
     src = (a.gams / "supply" / "yield_elas.gms").read_text(errors="ignore")
-    with open(ROOT / "capri_data" / "codes" / "model_activities.csv", newline="") as f:
+    with open(DATA_DIR / "codes" / "model_activities.csv", newline="") as f:
         to_model = {r["capri_codes"]: r["code"] for r in csv.DictReader(f) if r["kind"] == "crop"}
     rows = []
     for m in re.finditer(r"^\s*p_yieldElas\(\s*MS\s*,\s*(\"?)(\w+)\1\s*\)\s*=\s*([\d.Ee+-]+)\s*;", src, re.M):

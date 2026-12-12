@@ -65,7 +65,10 @@ from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repositor
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "capri_data" / "sources"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+SRC = DATA_DIR / "sources"
 ZONE_AGG = {"Boreal": "boreal", "CoolTempDry": "temperate", "CoolTempWet": "temperate", "WarmTempDry": "temperate",
             "WarmTempWet": "temperate", "TropicalDry": "tropical", "TropicalMoist": "tropical",
             "TropicalWet": "tropical", "TropicalMont": "tropical"}
@@ -186,11 +189,11 @@ def main():
 
     cs = read_source(SRC / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
     cs = cs[cs["technology"] == "FALLOW"]
-    terms = _read_csv(ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_marginal_terms_ref_2030.csv",
+    terms = _read_csv(DATA_DIR / "validation" / "greendeal_2030" / "capri_marginal_terms_ref_2030.csv",
                         header=None, names=["region", "act", "item", "value"], dtype=str)
     terms = terms[(terms["item"] == "LEVL") & terms["act"].isin(["CROP", "GRAS"])]
     lev = {(r.region, r.act): float(r.value) for r in terms.itertuples()}
-    pr = _read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories" / "capri_price_ratios_2030.csv")
+    pr = _read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories" / "capri_price_ratios_2030.csv")
     defl = float(pr["deflator"].median())
 
     mr = _load(ROOT / "tools" / "lib" / "_model_regions.py")

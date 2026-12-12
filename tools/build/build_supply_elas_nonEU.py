@@ -41,11 +41,14 @@ import pandas as pd
 import functools as _ft
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
-RAW = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results"
+RAW = DATA_DIR / "sources" / "raw" / "capri" / "results"
 from _calibration import ELAS_CALIBRATION  # noqa: E402  (the calibration whose terms a year takes)
 #: the extract of each calibration's p_elasSupp (tools/build/build_capri_supply_elas_market.py)
 ELAS_OF = {2030: RAW / "elas_2_1730defaulta" / "supply_elas_2030.parquet"}
@@ -60,7 +63,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--year", type=int, default=2017, choices=(2017, 2030))
     year = ap.parse_args().year
-    OUT = year_dir(ROOT / "capri_data", year) / "market" / f"supply_elas_region_{year}.csv"
+    OUT = year_dir(DATA_DIR, year) / "market" / f"supply_elas_region_{year}.csv"
     from recalibrate_trade_2017 import AGGREGATES
     from _market_regions import model_region  # the market's grouping step (tools/lib/_market_regions.py)
     from build_bilateral_market import MODEL as CAPRI_CODES          # model commodity -> CAPRI product(s)

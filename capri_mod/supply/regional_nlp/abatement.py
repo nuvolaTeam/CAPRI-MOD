@@ -275,7 +275,10 @@ class NLPAbatementBlock:
                 g_rows.append(Eff); lbg.append(-np.inf); ubg.append(float(ft["ecap"]))
             o = nx0 + sum(int(v.shape[0]) for v in new)
             new.append(phi)
-            lbx += [0.0] * len(T_); ubx += [float(t[4]) for t in T_]
+            # held at their initial share, 0, outside CAPRI's %ghgAbatement% (spec "options_at_ini", K276;
+            # supply/abatement._options_at_ini)
+            _held = "fert" in set(spec.get("options_at_ini") or ())
+            lbx += [0.0] * len(T_); ubx += [0.0 if _held else float(t[4]) for t in T_]
             self.abat["fert"] = {"techs": T_, "off": o, "beta_capri": dict(ft.get("beta_capri") or {})}
         if _mo:
             # the options on applied manure: per option o its cost (GHG_Mit_Cost_ on the targFertMan base, below), the
@@ -306,7 +309,8 @@ class NLPAbatementBlock:
                 self._mni_base = max(p_[5] for p_ in pend)
             o = nx0 + sum(int(v.shape[0]) for v in new)
             new.append(sm_all)
-            lbx += [0.0] * len(_mo); ubx += [float(o_["smax"]) for _, o_ in _mo]
+            _held = set(spec.get("options_at_ini") or ())             # at their initial share, 0 (K276)
+            lbx += [0.0] * len(_mo); ubx += [0.0 if k_ in _held else float(o_["smax"]) for k_, o_ in _mo]
             for i_, (k_, o_) in enumerate(_mo):
                 # relSubs0 x costParLin (the calibration's), CAPRI's beta increment (supply.fert_option_cal "capri")
                 self.abat[k_] = {"off": o + i_, "S0": float(o_["S0"]), "beta_capri": o_.get("beta_capri")}
@@ -393,7 +397,7 @@ class NLPAbatementBlock:
             g_rows.append(TotMit_([zl[0]])); lbg.append(-np.inf); ubg.append(1.0)
             o = nx0 + sum(int(v.shape[0]) for v in new)
             new.append(zl)
-            lbx += [0.0]; ubx += [float(ls["m1"])]
+            lbx += [0.0]; ubx += [0.0 if "legsh" in set(spec.get("options_at_ini") or ()) else float(ls["m1"])]   # K276
             self.abat["legsh"] = {"off": o, "subs0": float(ls["subs0"]), "x0": float(ls["x0"]), "fcg": ls.get("fcg")}
         # CAPRI's GWPCO2SEQ_ priced by the scenario's GLUC price (supply/regional_nlp/co2seq.py), after every option
         obj = self._co2seq_block(spec, y, obj)

@@ -29,13 +29,14 @@ from pathlib import Path
 
 from capri_mod.policy import premiums as _pm
 from capri_mod.policy.premium_cut import EPS
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def _members():
     """{model activity: [CAPRI activities]} (codes/model_activities.csv)."""
-    with open(ROOT / "capri_data" / "codes" / "model_activities.csv", newline="") as f:
+    with open(DATA_DIR / "codes" / "model_activities.csv", newline="") as f:
         return {r["code"]: [c for c in r["capri_codes"].split(";") if c] for r in csv.DictReader(f)}
 
 

@@ -23,7 +23,10 @@ __import__("sys").path.insert(0, str(__import__("pathlib").Path(__file__).resolv
 from capri_mod.io_results import load_run  # a run pickle or a stored run, "store:ROOT:SCENARIO[:RUN_ID]"
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-VAL = ROOT / "capri_data" / "validation"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+VAL = DATA_DIR / "validation"
 
 # (label, unit, outlook (table, item, factor), CAPRI (product, field) or level (act), CAPRI-mod source, note)
 #   CAPRI-mod source: ("act", code) 1000 ha / 1000 heads; ("out", code) regional supply 1000 t; ("prod", code) market

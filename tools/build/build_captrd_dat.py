@@ -36,8 +36,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat"
-OUT = ROOT / "capri_data" / "pipeline" / "captrd" / "dat"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+SRC = DATA_DIR / "sources" / "raw" / "capri" / "dat"
+OUT = DATA_DIR / "pipeline" / "captrd" / "dat"
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 #: the raw set's folder of CAPRI's dat/baseline/ageline.gdx (tools/lib/raw_set.py; until 9 December 2026 its parquet
@@ -48,7 +51,7 @@ AGELINE = "dat/baseline/ageline"
 def _records(rel: str, cols, upper: int):
     """The records of a converted source (capri_data/sources/<rel>, tools/build/convert_sources.py): the
     first `upper` columns upper-cased (GAMS labels are case-insensitive), the value as float."""
-    t = read_source(ROOT / "capri_data" / "sources" / rel, dtype=str, keep_default_na=False)   # Parquet (_sources_io)
+    t = read_source(DATA_DIR / "sources" / rel, dtype=str, keep_default_na=False)   # Parquet (_sources_io)
     rd = [list(t.columns)] + t.values.tolist()
     if rd[0] != cols:
         raise ValueError(f"{rel}: columns {rd[0]}, expected {cols}")

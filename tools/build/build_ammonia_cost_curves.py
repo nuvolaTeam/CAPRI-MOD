@@ -35,6 +35,7 @@ farm_size_noneu_2017.csv, to ammonia_cost_curves_2017.parquet beside it (the 203
 from __future__ import annotations
 
 import csv
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -44,10 +45,14 @@ import pandas as pd
 import functools as _ft
 
 import importlib.util as _ilu
+REPOSITORY = Path(__file__).resolve().parents[2]
+if str(REPOSITORY) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 _sp_mr = _ilu.spec_from_file_location("_mr", Path(__file__).resolve().parents[2] / "tools" / "lib" / "_model_regions.py")
 _mr = _ilu.module_from_spec(_sp_mr); _sp_mr.loader.exec_module(_mr)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
-D = Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "abatement" / "ammonia"
+D = DATA_DIR / "2017" / "abatement" / "ammonia"
 C = D / "costs"
 
 FS = ["0_5", "5_10", "10_15", "15_20", "20_50", "50_100", "100_200", "200_500", "h500"]
@@ -72,7 +77,7 @@ def _lc(s):
 
 def curves_path(year=2030):
     """The intermediate of the year: ammonia_cost_curves.parquet (2030), ammonia_cost_curves_<year>.parquet otherwise."""
-    d = Path(__file__).resolve().parents[2] / "capri_data" / "sources" / "intermediate" / "ammonia"
+    d = DATA_DIR / "sources" / "intermediate" / "ammonia"
     return d / ("ammonia_cost_curves.parquet" if int(year) == 2030 else f"ammonia_cost_curves_{int(year)}.parquet")
 
 

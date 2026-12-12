@@ -19,6 +19,7 @@ Output: capri_data/scenarios/capri_ref_2030/capri_baseline_surplus_2030.csv (a r
     python tools/build/build_capri_baseline_surplus.py
 """
 from __future__ import annotations
+import sys
 import importlib.util, json
 from collections import defaultdict
 from pathlib import Path
@@ -28,14 +29,17 @@ import pandas as pd
 import functools as _ft
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 
 
 def main():
     spec = importlib.util.spec_from_file_location("_mr", ROOT / "tools" / "lib" / "_model_regions.py")
     mr = importlib.util.module_from_spec(spec); spec.loader.exec_module(mr)
-    g = _read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "capri_gnb_components_2030.csv")
+    g = _read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "capri_gnb_components_2030.csv")
     sur = g[g["item"] == "SURTOT"].set_index("capri_region")["kg_n_per_ha"].astype(float)
-    t = _read_csv(ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_marginal_terms_ref_2030.csv",
+    t = _read_csv(DATA_DIR / "validation" / "greendeal_2030" / "capri_marginal_terms_ref_2030.csv",
                     header=None, names=["region", "act", "item", "value"], dtype=str)
     t = t[(t["act"] == "UAAR") & (t["item"] == "LEVL")]
     uaar = pd.to_numeric(t.set_index("region")["value"], errors="coerce")
@@ -65,7 +69,7 @@ def main():
                    else f"CAPRI 2030 reference, {ms} (CAPRI holds the country as one region)")
         rows.append({"region": reg, "surplus_kg_n_per_ha": v, "source": how})
     out = pd.DataFrame(rows)
-    dest = ROOT / "capri_data" / "scenarios" / "capri_ref_2030" / "capri_baseline_surplus_2030.csv"
+    dest = DATA_DIR / "scenarios" / "capri_ref_2030" / "capri_baseline_surplus_2030.csv"
     out.to_csv(dest, index=False)
     kinds = out["source"].str.extract(r"^(CAPRI 2030 reference, NUTS-2|CAPRI 2030 reference, national|"
                                       r"CAPRI 2030 reference, [A-Z]{2}000000|no CAPRI)")[0].value_counts()

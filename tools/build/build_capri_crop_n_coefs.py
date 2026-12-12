@@ -51,6 +51,9 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from paths import BASELINE_REF, SOURCES  # noqa: E402  (CAPRI's material outside the repository)
@@ -58,14 +61,14 @@ from _model_regions import MS_OF_PREFIX  # noqa: E402  (CAPRI's member state of 
 import gams_sets as G  # noqa: E402
 from capri_mod.supply.equations import fertned as FN, fertpar as FP, def_gascoeff as DG  # noqa: E402
 
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "capri_crop_n_coefs_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "capri_crop_n_coefs_2030.csv"
 OUT_PARTS = OUT.with_name("capri_crop_fertned_parts_2030.csv")
 #: fertned.gms's arguments per region, crop and nutrient (NITF, PHOF, POTF): O_HP (the year's yield, kg/ha), STRA (kg/ha),
 #: p_cropNeed of the main output and of straw (kg per t), MAXF and doubleMaxf (fertpar.gms), p_residRel of the main
 #: output (the fodder's with LOSF / GROF), residFnutPact, the region's straw losses and production (LOSF, GROF of STRA);
 #: in the order of capri_mod/supply/equations/fertned.py fertned_at_yields
 PARTS_COLS = FN.FERTNED_PARTS
-DEPOSITION = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv"
+DEPOSITION = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv"
 P1 = re.compile(r"'([^']+)'\.''\.'([^']+)'\.'(LEVL|YILD|NITF|NCRD|MANN)'\.'2030'\s+([-0-9.eE+]+)")
 P2 = re.compile(r"'([^']+)'\.'nutNed_biofix'\.'([^']+)'\.'NITF'\.'2030'\s+([-0-9.eE+]+)")
 P3 = re.compile(r"'([^']+)'\.''\.'EXPPRD'\.'NITF'\.'2030'\s+([-0-9.eE+]+)")
@@ -223,7 +226,7 @@ def capri_data_y(region: str, crop: str, D: dict, fleg: dict, T: dict, dep: floa
     return out
 
 
-KEEP17 = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "capreg" / "crop_n_data_2017.parquet"
+KEEP17 = DATA_DIR / "sources" / "raw" / "capri" / "results" / "capreg" / "crop_n_data_2017.parquet"
 #: CAPREG's DATA2 rows the base year's build reads (the first index: crops, nutrients, the straw's losses and
 #: production, the fodder legumes, the balance's deposition and removal, the UAA)
 KEEP17_ROWS = {"NITF", "PHOF", "POTF", "LOSF", "GROF", "FLEG", "ATMOSD", "EXPPRD", "UAAR"}
@@ -268,7 +271,7 @@ def main_2017(gams: Path, download: bool):
             exp[r] = x * uaar[r] / 1000.0                        # kg per ha of UAAR -> 1000 t
     fleg = {r: x for (r, a, b), x in C.items() if a == "FLEG" and b == "LEVL"}
     dep = {r: x for (r, a, b), x in C.items() if a == "ATMOSD" and b == "NITF"}
-    out = ROOT / "capri_data" / "2017" / "environment" / "capri_crop_n_coefs_2017.csv"
+    out = DATA_DIR / "2017" / "environment" / "capri_crop_n_coefs_2017.csv"
     write(v, exp, C, fleg, dep, T, out, out.with_name("capri_crop_fertned_parts_2017.csv"))
 
 

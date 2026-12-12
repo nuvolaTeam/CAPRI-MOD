@@ -33,8 +33,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of the raw set's files)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 DATA = ExportListing("data_market_1730defaulta.csv")
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "eu_ms_balance_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "eu_ms_balance_2030.csv"
 #: the column of DATA_CAL per year: the calibration point "CAL" at the simulation year 2030 (the file's), the base
 #: year's "BAS" (CAPRI's ex-post mode, arm/load_cal.gms l. 181)
 COLUMN = {2030: "CAL", 2017: "BAS"}
@@ -49,11 +52,11 @@ def main() -> None:
         raise SystemExit(f"--year {a.year}: this builder reads data_market_1730defaulta, which holds 2030 (CAL) and the "
                          f"base year 2017 (BAS); another simulation year needs its own market file (KB plans/year2040, Y2)")
     col = COLUMN[a.year]
-    out = OUT if a.year == 2030 else ROOT / "capri_data" / str(a.year) / "market" / f"eu_ms_balance_{a.year}.csv"
+    out = OUT if a.year == 2030 else DATA_DIR / str(a.year) / "market" / f"eu_ms_balance_{a.year}.csv"
     sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
     import build_bilateral_market as BM
     g2m = {g: m for m, gs in BM.MODEL.items() for g in gs}
-    bm = _read_csv(ROOT / "capri_data" / "codes" / "eu_market_blocks.csv")
+    bm = _read_csv(DATA_DIR / "codes" / "eu_market_blocks.csv")
     blocks = bm.set_index("ms")["block"].to_dict()                      # CAPRI's member states of the two blocks
     pat = re.compile(r"^'([A-Z]{2}000000)'\.'(" + "|".join(ITEMS) + r")'\.'([A-Za-z]+)'\.'" + col + r"'\s+([-\d.Ee+]+)")
     v = defaultdict(lambda: defaultdict(float))

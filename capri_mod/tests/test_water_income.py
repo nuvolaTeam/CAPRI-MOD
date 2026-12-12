@@ -6,9 +6,9 @@ import pandas as pd
 import pytest
 
 from capri_mod.csvio import read_csv
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = ROOT / "capri_data"
 
 
 @pytest.fixture(scope="module")
@@ -318,10 +318,9 @@ def test_DATA_UVAG_FODDO_and_p_onFarmShare_at_capris_2030_reference():
     (SEDF + SEDM + LOSF) / GROF = 0.62389 at 2030 (onfarm_share_2030.csv) and PSHW 49.6941 give UVAG(OFAR) =
     18.690, CAPRI's 18.69; the straw's form 0.9 LOSF / GROF of the region."""
     import pandas as pd
-    from pathlib import Path
     from capri_mod.coupling.equations.sol_simy import DATA_UVAG_FODDO
     from capri_mod.supply.equations.pmp import p_onFarmShare
-    root = Path(__file__).resolve().parents[2] / "capri_data"
+    root = DATA_DIR
     t = pd.read_csv(root / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "onfarm_share_2030.csv")
     s = float(t[(t.ms == "DK000000") & (t["product"] == "OFAR")].onfarm_share.iloc[0])
     assert s == pytest.approx(0.62389, abs=5e-6)

@@ -62,9 +62,12 @@ _sp_mr = _ilu.spec_from_file_location("_mr", Path(__file__).resolve().parents[2]
 _mr = _ilu.module_from_spec(_sp_mr); _sp_mr.loader.exec_module(_mr)
 
 ROOT = Path(__file__).resolve().parents[2]
-G = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "scen" / "ghgtech"
-A = ROOT / "capri_data" / "2017" / "abatement" / "ammonia"
-CLIM = ROOT / "capri_data" / "2017" / "environment" / "climate_zones.csv"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+G = DATA_DIR / "sources" / "raw" / "capri" / "dat" / "scen" / "ghgtech"
+A = DATA_DIR / "2017" / "abatement" / "ammonia"
+CLIM = DATA_DIR / "2017" / "environment" / "climate_zones.csv"
 
 FS = ["0_5", "5_10", "10_15", "15_20", "20_50", "50_100", "100_200", "200_500", "h500"]
 SIZE = {"0_5": (0, 5), "5_10": (5, 10), "10_15": (10, 15), "15_20": (15, 20), "20_50": (20, 50),

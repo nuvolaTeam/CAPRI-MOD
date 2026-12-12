@@ -41,6 +41,9 @@ import pandas as pd
 import functools as _ft
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 #: CAPRI RESIMP_T_O (global/fromimpact/sets.gms) mapped to model commodities, with the balance items CAPRI sums
 PARENTS = {"FPRI": {"SWHE": ("WHEA", "SWHE", "DWHE"), "BARL": ("BARL",), "MAIZ": ("MAIZ",),
                     "OCER": ("OCER",), "RYEM": ("RYEM",), "OATS": ("OATS",), "PARI": ("PARI",)},
@@ -53,15 +56,15 @@ def main():
     year = ap.parse_args().year
     sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "lib"), str(ROOT / "tools" / "build")]
     from capri_mod.data.inputs import year_dir
-    out_dir = year_dir(ROOT / "capri_data", year) / "market"
+    out_dir = year_dir(DATA_DIR, year) / "market"
     if year == 2030:
-        bal = json.load(open(ROOT / "capri_data" / "validation" / "capri_eu27_market_balance_2030_ref.json"))["products"]
+        bal = json.load(open(DATA_DIR / "validation" / "capri_eu27_market_balance_2030_ref.json"))["products"]
     else:
         # the member states' sum in CAPRI's ex-post market solution (build_feed_bulks.py eu_balance, its extract)
         from build_feed_bulks import eu_balance, read_values
         bal = eu_balance(year, read_values(year))
     # the EU's production: the model's two EU market regions, EU_WEST and EU_EAST (tools/build/build_bilateral_market.py)
-    breg = _read_csv(year_dir(ROOT / "capri_data", year) / "market" / f"bilateral_regions_{year}.csv")
+    breg = _read_csv(year_dir(DATA_DIR, year) / "market" / f"bilateral_regions_{year}.csv")
     rows = []
     for rp, par in PARENTS.items():
         p0 = math.fsum(breg.loc[(breg.commodity == rp) & (breg.region.isin(["EU_WEST", "EU_EAST"])), "prod_kt"])
