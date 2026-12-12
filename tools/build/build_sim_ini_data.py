@@ -84,6 +84,10 @@ def member_state_chain(country_code: str, year: int) -> dict:
                                   if key[3] in feeds}}
     for name, cells in symbols.items():
         out[name] = [(*key, value) for key, value in cells.items() if key[0] in regions and value != 0]
+    # the baseline feed calibration's solves that did not end optimal (reported, not hidden)
+    not_optimal = [(aggregate, solve["status"]) for aggregate, solve in result.log
+                   if solve.get("status") != "Solve_Succeeded"]
+    print(f"{country_code}: feed calibration {len(result.log)} solves, not optimal {not_optimal}", flush=True)
     return out
 
 
