@@ -749,7 +749,6 @@ INSERT INTO code_data_status VALUES
   ('capri_mod/environmental/equations/ammo.py', 'rLFrest_corrections', 6.850057, 'capri', 'keep', 'gams/envind/ammo.gms l. 310', 'CAPRI''''s number in its statement, as written there (BL400000''s LFsurface, Luxembourg''s)'),
   ('capri_mod/environmental/equations/ammo.py', 'rLFrest_corrections', 7.714014, 'capri', 'keep', 'gams/envind/ammo.gms l. 315', 'CAPRI''''s number in its statement, as written there (DEE30000''s LFNmin, from MITERRA''s original file)'),
   ('capri_mod/environmental/equations/ammo.py', 'rLFrest_corrections', 8.237927, 'capri', 'keep', 'gams/envind/ammo.gms l. 312', 'CAPRI''''s number in its statement, as written there (BL400000''s LFNmin, Luxembourg''s)'),
-  ('capri_mod/environmental/miterra_inputs.py', 'ROOT', 2.0, 'technical', 'keep', NULL, 'the repository root two folders above the file'),
   ('capri_mod/pipeline/capreg/base_year_ammo.py', 'CAPREG_SCEN_YEAR', 2000.0, 'capri', 'keep', 'gams/envind/Miterra/scenario_settings.gms l. 90', 'MITERRA''s scenario year in CAPREG, as CAPRI sets it'),
   ('capri_mod/environmental/equations/ammo_ch4.py', 'ScenYear', 2000.0, 'capri', 'keep', 'gams/capmod/create_sim_ini_gdx.gms l. 176-178', 'MITERRA''s scenario year of a capmod run up to a simulation year of 2010, as CAPRI sets it'),
   ('capri_mod/environmental/equations/ammo_ch4.py', 'ScenYear', 2010.0, 'capri', 'keep', 'gams/capmod/create_sim_ini_gdx.gms l. 176-178', 'the simulation year after which CAPRI takes MITERRA''s 2020 scenario year'),

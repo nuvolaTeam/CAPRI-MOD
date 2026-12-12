@@ -414,7 +414,7 @@ def build_border_levy_pairs(year=2030):
     Output (capri_data/baselines/<BAS><SIM>/market/): border_levy_pairs_<year>.csv importer, exporter (policy blocks),
     commodity, tars (EUR/t), exporter_regions."""
     from raw_set import symbol
-    bm = pd.read_csv(data_year(year) / "market" / f"border_measures_{year}.csv", keep_default_na=False)
+    bm = _read_csv(data_year(year) / "market" / f"border_measures_{year}.csv", keep_default_na=False)
     members = defaultdict(list)
     with open(DATA_DIR / "codes" / "capri" / "RM_TO_RMTP.csv", newline="") as fh:
         for r in csv.DictReader(fh):

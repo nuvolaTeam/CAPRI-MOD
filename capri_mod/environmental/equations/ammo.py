@@ -24,7 +24,7 @@ upper-cased, as GAMS compares labels without case. Keys:
     p_emiLoss      {(region, activity or "NETF", matter, emission type): share of the N}
     p_nitrBalance  {(region, factor): share}
 
-MITERRA's inputs are capri_mod/environmental/miterra_inputs.read_miterra_inputs()'s (labels upper-cased); CAPRI's sets
+MITERRA's inputs are capri_mod/pipeline/capreg/miterra_inputs.read_miterra_inputs()'s (labels upper-cased); CAPRI's sets
 come from capri_data/codes/capri. The CH4 factors and the two shares the methane uses are ported in ammo_ch4.py and
 called from here.
 """

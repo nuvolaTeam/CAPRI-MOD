@@ -83,7 +83,6 @@ INSERT INTO code_data VALUES
   ('capri_mod/environmental/equations/soil_erosion.py', 'p_Cmfactor_fallow', 0.2, 1, '143', 'return max(0.2, float(Cmtillrescov) * float(Cmsummercover))'),
   ('capri_mod/environmental/equations/soil_erosion.py', 'p_carbErosion', 0.02, 1, '262', 'share = 0.04 if c in ("GRAI", "GRAE") else 0.02'),
   ('capri_mod/environmental/equations/soil_erosion.py', 'p_carbErosion', 0.04, 1, '262', 'share = 0.04 if c in ("GRAI", "GRAE") else 0.02'),
-  ('capri_mod/environmental/miterra_inputs.py', 'ROOT', 2.0, 1, '17', 'ROOT = Path(__file__).resolve().parents[2]'),
   ('capri_mod/feed/equations/aggreg.py', 'EPS', 1e-300, 1, '26', 'EPS = 1e-300'),
   ('capri_mod/feed/equations/create_sim_ini_gdx.py', 'p_FeedShare_widened', 0.9999, 1, '64', 'if k[0] in ru and k[1] in st.MAACT and k[3] in rq.FEED and v > 0.9999:'),
   ('capri_mod/feed/equations/def_requirements.py', 'technical_progress', 0.995, 1, '221', '+ [(f, 1.005) for f in rq.FEED] + [("DRMN", 0.995), ("DRMX", 1.002)]'),

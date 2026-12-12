@@ -25,6 +25,15 @@ and `docs/KNOWN_ISSUES.md`.
 
 ---
 
+## 2026-12-12: three guards of the last cloud job fixed
+
+- The empty-file guard (test_schema_coverage_has_not_regressed) skips border_levy_pairs_<year>.csv: every pair in it is
+  duty-free in CAPRI's own data (v_tarSpec fixed at 0), so its numbers are zero by CAPRI, not by a lost read.
+- Two CSV reads made exact: build_bilateral_market.py's border measures and tools/lib/_trim_demand_inputs.py's feed
+  contents.
+- MITERRA's table reader moved from capri_mod/environmental/ to capri_mod/pipeline/capreg/miterra_inputs.py: only CAPREG's
+  base-year chain uses it, and the model's packages read files only through their data adapter (test_layers).
+
 ## 2026-12-12: the data folder defined in one place
 
 - **capri_mod/paths.py** (new): the data root `DATA_DIR` (the repository's `capri_data`, or the folder the environment

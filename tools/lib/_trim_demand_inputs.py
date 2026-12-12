@@ -45,7 +45,7 @@ def inputs() -> dict:
         grp = [(r["grp"], r["xx"]) for r in csv.DictReader(fh)]
     sets = {"RMS": s("RMS"), "RMSSUP": s("RMSSUP"), "MAP_RR": map_rr, "XX": _codes("XX"), "XX1": s("XX1"),
             "XXBiof": _codes("XXBiof"), "XXGRP_XX": grp, "XCERE": s("XCERE"), "XMEAT": s("XMEAT")}
-    cal = pd.read_csv(DATA_DIR / "2017" / "market" / "feed_cal_content.csv")
+    cal = pd.read_csv(DATA_DIR / "2017" / "market" / "feed_cal_content.csv", float_precision="round_trip")
     p_calContent = {str(a).upper(): float(b) for a, b in zip(cal.iloc[:, 0], cal.iloc[:, 1])}
     p_infl = float(symbol(SIMINI, "p_infl")["value"].iloc[0])
     return {"DATA": DATA, "p_demElaLit": p_demElaLit, "sets": sets, "p_calContent": p_calContent,

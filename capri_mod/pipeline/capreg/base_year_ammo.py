@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from capri_mod.data.definitions import capri_pairs, capri_set
 from capri_mod.environmental.equations import ammo as AM
-from capri_mod.environmental.miterra_inputs import read_miterra_inputs
+from capri_mod.pipeline.capreg.miterra_inputs import read_miterra_inputs
 
 #: CAPREG's MITERRA scenario year (envind/Miterra/scenario_settings.gms l. 90: %MODE% CAPREG) and %endoLeach%
 #: (capreg/set_global_variables.gms l. 113)

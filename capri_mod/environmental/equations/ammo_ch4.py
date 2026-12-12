@@ -10,7 +10,7 @@ The inputs are MITERRA's (capri_data/2017/abatement/ammonia: RCEmissions, bNumAn
 reducEmHouse, reducEmStorage; tools/build/build_ammonia_tech_inputs.py) and CAPRI's sets (capri_data/codes/capri:
 pact_to_atModel, manuType_to_atModel, ms_to_country, ani_Liq, atGrazingExtra, POULTRY, MDACT, DACT_TO_PACT). Labels
 are compared without case, as GAMS compares them (the inputs write NOx, LowEm; CAPRI's code NOX, lowEm), in the
-inputs' keys too (capri_mod/environmental/miterra_inputs.py upper-cases them). The keys of
+inputs' keys too (capri_mod/pipeline/capreg/miterra_inputs.py upper-cases them). The keys of
 p_Nemidat returned: (MS, AACT, GAS, ITEM, SYSTEM) upper-case, as methane_per_head.normalise_nemidat writes them.
 Not ported (not used by the methane): the N, NH3, NOx, N2O and N2 losses, the biofiltration, the runoff.
 """

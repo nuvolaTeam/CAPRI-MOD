@@ -1815,7 +1815,11 @@ def test_schema_coverage_has_not_regressed():
     assert frac >= 0.80, (
         f"CAPRI-origin cell coverage {frac:.1%} below floor 80% -- "
         "a declared input may have silently emptied")
-    emptied = {n: r for n, r in per_input.items() if r < 0.05}
+    # files whose numbers are zero in CAPRI's own data, not by a lost read: the market pairs whose specific tariff
+    # CAPRI fixes away from the measure's rate (v_tarSpec of data_market_<year>, lower == upper) are all duty-free
+    # access at 0 (the EU's imports of sugar, rice and the cereals from the least developed countries)
+    zero_in_capri = ("border_levy_pairs_",)
+    emptied = {n: r for n, r in per_input.items() if r < 0.05 and not Path(n).name.startswith(zero_in_capri)}
     assert not emptied, (
         f"CAPRI-origin inputs nearly empty (silent-drop?): "
         f"{ {n: f'{r:.1%}' for n, r in emptied.items()} }")

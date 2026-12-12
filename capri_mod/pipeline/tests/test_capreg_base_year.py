@@ -376,7 +376,7 @@ def test_the_second_call_keeps_the_split_activities_factors_of_the_first():
     cows' runoff of the base year holds the factors the first call copied to DCOL (l. 1145). Run alone, the second
     call gives about 10% less, as the first call's absence would (res_17: 0.0404 of the N excreted)."""
     from capri_mod.environmental.equations import ammo as AM
-    from capri_mod.environmental.miterra_inputs import read_miterra_inputs
+    from capri_mod.pipeline.capreg.miterra_inputs import read_miterra_inputs
     from capri_mod.pipeline.capreg import base_year_ammo as BA
     (_p, e, _nb), DATA, ru = _base_year_ammo("DK")
     capri = DATA[("DK000000", "DCOL", "RUNANI")] / DATA[("DK000000", "DCOL", "MANN")]
