@@ -12,7 +12,8 @@ Read from CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta, too
 rents at the same point (tools/build/build_land_rents.py): the multiplier = -D_sumEntl (the same for every eligible
 activity of a region; the largest taken), over CAPRI's inflation to 2030 (tools/lib/_money.deflator, KNOWN_ISSUES K108).
 CAPRI's dataOut holds no zero, so a model region without a record has the multiplier 0 (the file lists the regions of
-the model's entitlement data, cap14_entitlement_levels.csv, with their value, 0 included).
+the model's entitlement data, the regional units with trend levels in the year's mtr_year_data_<year>.csv, with their
+value, 0 included).
 
     python tools/build/build_entitlement_dual.py [--ref FILE]
 Writes capri_data/baselines/capri_ref/1730/policy/cap14_entitlement_dual_2030.csv: region, dual_eur_ha (EUR
@@ -36,7 +37,15 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
-LEVELS = DATA_DIR / "2017" / "policy" / "cap14_entitlement_levels.csv"
+
+
+def trend_regions(year) -> list:
+    """CAPRI's regional units (RU) with trend levels in the year's data (DATA "LEVL" "TRD", mtr_year_data_<year>.csv:
+    tools/build/build_mtr_inputs.py)."""
+    rows = pd.read_csv(data_year(year) / "policy" / f"mtr_year_data_{year}.csv", usecols=["region", "item", "column"],
+                       dtype=str, keep_default_na=False)
+    ru = set(pd.read_csv(DATA_DIR / "codes" / "capri" / "RU.csv", dtype=str, keep_default_na=False).code)
+    return sorted(set(rows.region[(rows.item == "LEVL") & (rows.column == "TRD")]) & ru)
 
 
 def read_duals(ref: Path, year: int = 2030) -> dict:
@@ -60,7 +69,7 @@ def main(argv=None) -> None:
     a = ap.parse_args(argv)
     duals = read_duals(Path(a.ref) if a.ref else reference_dataout(a.year), a.year)
     OUT = data_year(a.year) / "policy" / f"cap14_entitlement_dual_{a.year}.csv"
-    regions = sorted(set(pd.read_csv(LEVELS, usecols=["region"], dtype=str, keep_default_na=False).region))
+    regions = trend_regions(a.year)
     d = deflator(a.year)
     rows = [(r, duals.get(r, 0.0) / d) for r in regions]
     OUT.parent.mkdir(parents=True, exist_ok=True)

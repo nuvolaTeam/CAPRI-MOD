@@ -10,6 +10,7 @@ import pytest
 
 from capri_mod.data.definitions import capri_ms
 from capri_mod.policy import cap14_premiums as C
+from capri_mod.policy.mtr import trend_levels
 from capri_mod.policy.declared import PolicyRegions, declared_premiums, gams_sum
 from capri_mod.policy.premium_cut import EPS
 from capri_mod.paths import data_dir_of
@@ -84,16 +85,16 @@ def test_the_application_factors_and_the_entitlement_weights():
 
 def test_the_cap14_declared_premiums_follow_capris_2030_reference():
     """The coupled and area schemes' 2030 declarations (cap14_premiums) through policy.gms with the trend levels
-    (cap14_entitlement_levels.csv, all production activities): the declared premium equals CAPRI's 2030 reference
+    (mtr_year_data_2030.csv's, all production activities): the declared premium equals CAPRI's 2030 reference
     PRMD (dataOut, used as a check) at all 22564 unit x activity x scheme records and the 1893 member states'
     (re-aggregated) within 1e-6, none missing or extra at the units. Four written here: CAPRI's unit BL400000, its
     own NUTS 1 region, with Luxembourg's scheme; Latvia; a Finnish NUTS 1 region and Belgium's member-state row,
     re-aggregated by level."""
     root = Path(__file__).resolve().parents[2]
-    lev = pd.read_csv(data_dir_of(root) / "2017" / "policy" / "cap14_entitlement_levels.csv")
+    trend = trend_levels(2030)
     ru = set(pd.read_csv(data_dir_of(root) / "codes" / "regional_units.csv").region)
-    units = sorted(set(lev.region) & ru)
-    levels = {(r.region, r.activity): r.trd_kha for r in lev[lev.region.isin(units)].itertuples()}
+    units = sorted({r for r, _ in trend} & ru)
+    levels = {k: v for k, v in trend.items() if k[0] in set(units)}
     d1, _ = C.coupled_declarations(2030)
     d2, _ = C.area_declarations(2030)
     out = declared_premiums({**d1, **d2}, C.data()["groups"], PolicyRegions.from_codes(units), levels,
@@ -111,11 +112,10 @@ def test_the_complementary_national_payments_follow_capris_2030_reference():
     decoupled ones' the ceiling over the member state's trend level of the group's activities. Their declared premium
     equals CAPRI's 2030 reference PRMD at all 2377 unit x activity x scheme records within 1e-6 (13 November 2026);
     written here: Poland's decoupled tobacco and area payments, Bulgaria's coupled sheep and goat payment."""
-    root = Path(__file__).resolve().parents[2]
-    lev = pd.read_csv(data_dir_of(root) / "2017" / "policy" / "cap14_entitlement_levels.csv")
+    trend = trend_levels(2030)
     ms = ("PL000000", "BG000000")
-    units = sorted({r for r in lev.region if capri_ms(r) in ms and r not in ms})
-    levels = {(r.region, r.activity): r.trd_kha for r in lev.itertuples() if r.region in units}
+    units = sorted({r for r, _ in trend if capri_ms(r) in ms and r not in ms})
+    levels = {k: v for k, v in trend.items() if k[0] in units}
     decl, _ = C.coupled_declarations(2030, levels=levels)
     out = declared_premiums(decl, C.data()["groups"], PolicyRegions.from_codes(units), levels)
     ref = {("PL000000", "TOBA", "DCNDP_TOBA"): 620.384375, ("PL000000", "SWHE", "DCNDP_Area"): 14.55036,

@@ -19,11 +19,11 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.fixture(scope="module")
 def cut_2030():
-    lev = pd.read_csv(DATA_DIR / "2017" / "policy" / "cap14_entitlement_levels.csv")
+    trend = PM.trend_levels(2030)
     ru = set(pd.read_csv(DATA_DIR / "codes" / "regional_units.csv").region)
-    units = sorted(u for u in set(lev.region) & ru if capri_ms(u) in ("IR000000", "FI000000", "EL000000",
-                                                                       "DE000000", "FR000000"))
-    levels = {(r.region, r.activity): r.trd_kha for r in lev.itertuples() if r.region in set(units)}
+    units = sorted(u for u in {r for r, _ in trend} & ru if capri_ms(u) in ("IR000000", "FI000000", "EL000000",
+                                                                             "DE000000", "FR000000"))
+    levels = {k: v for k, v in trend.items() if k[0] in set(units)}
     yp = PM.year_premiums(units, levels, 2030, 2017)
     return yp.cut(levels)
 

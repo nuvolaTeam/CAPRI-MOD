@@ -31,7 +31,11 @@ Outputs
 They replace, in the payments engine (capri_mod/policy/policy_module.py), the participation shares 30% (ANC),
 20% (agri-environment) and 8% (organic) and the "approximate 2023-2027" national envelopes (PROXY_AUDIT S289, S292).
 
-    python tools/build/build_cap_ceilings_2030.py [--src CSV] [--gams DIR]
+    python tools/build/build_cap_ceilings_2030.py [--src CSV] [--gams DIR] [--year YEAR]
+
+--year 2040 or 2050: the same from CAPRI's reference of that year (res_2_17YYgreendeal_refdefaulta on the raw set:
+tools/lib/paths.reference_dataout), its records at that year and its money over the year's deflator, into the year's
+folder (capri_data/baselines/capri_ref/17YY/policy/<name>_<year>.csv; 12 December 2026).
 """
 from __future__ import annotations
 
@@ -44,7 +48,7 @@ from pathlib import Path
 
 import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
-from paths import BASELINE_REF, SOURCES  # noqa: E402  (CAPRI's material outside the repository)
+from paths import BASELINE_REF, SIMULATION_YEARS, SOURCES, data_year, reference_dataout  # noqa: E402  (CAPRI's material, the years)
 from _grep import lines  # noqa: E402  (a listing's lines, plain or zipped)
 from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
@@ -53,9 +57,6 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 SRC = BASELINE_REF
-OUT_CEIL = DATA_DIR / "baselines" / "capri_ref" / "1730" / "policy" / "cap_ceilings_2030.csv"
-OUT_SHARE = DATA_DIR / "baselines" / "capri_ref" / "1730" / "policy" / "premium_scheme_shares_2030.csv"
-OUT_OUTPUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "policy" / "premium_output_shares_2030.csv"
 SCHEMES = ("DPPIL1", "DPPIL2", "DPRD_LFA", "DPRD_N2K", "DPAE", "DPNAT", "DPTOTAL")
 SHARES = ("DPPIL1", "DPRD_LFA", "DPRD_N2K", "DPAE", "DPNAT")
 # model activity -> CAPRI activities (crops: tools/build/build_capri_base.CROP_MAP; animals: tools/build/build_livestock_units.ANIMALS)
@@ -72,15 +73,19 @@ def num(s: str) -> float:
     return 0.0 if s.upper() == "EPS" else float(s)
 
 
-def read(src: Path):
+def read(src: Path, year: int = 2030):
+    """(ceil, prme, levl) of the simulation year from the reference's dataOut listing: the schemes' budgets
+    {region: {scheme: million EUR}}, the premiums {region: {(activity, scheme): EUR per unit}} and the levels
+    {region: {activity: level}} (CAPRI's money of the year)."""
     ceil = defaultdict(dict)
     prme = defaultdict(dict)
     levl = defaultdict(dict)
-    rx_c = re.compile(r"^'([A-Z0-9_]{8})'\.''\.'CEILVAL'\.'([^']+)'\.'2030'\s+(\S+)")
-    rx_p = re.compile(r"^'([A-Z0-9_]{8})'\.'PRME'\.'([A-Z0-9]+)'\.'([^']+)'\.'2030'\s+(\S+)")
-    rx_l = re.compile(r"^'([A-Z0-9_]{8})'\.''\.'([A-Z0-9]+)'\.'LEVL'\.'2030'\s+(\S+)")
+    y = str(year)
+    rx_c = re.compile(r"^'([A-Z0-9_]{8})'\.''\.'CEILVAL'\.'([^']+)'\.'" + y + r"'\s+(\S+)")
+    rx_p = re.compile(r"^'([A-Z0-9_]{8})'\.'PRME'\.'([A-Z0-9]+)'\.'([^']+)'\.'" + y + r"'\s+(\S+)")
+    rx_l = re.compile(r"^'([A-Z0-9_]{8})'\.''\.'([A-Z0-9]+)'\.'LEVL'\.'" + y + r"'\s+(\S+)")
     for line in lines(src):
-        if "'2030'" not in line:
+        if f"'{y}'" not in line:
             continue
         m = rx_c.match(line)
         if m and m.group(2) in SCHEMES:
@@ -281,9 +286,11 @@ def chain_2017(gs):
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src", type=Path, default=SRC)
+    ap.add_argument("--src", type=Path, help="CAPRI's reference dataOut listing of the year (default: "
+                                            "paths.reference_dataout; 2030: BASELINE_REF)")
     ap.add_argument("--gams", type=Path, default=SOURCES / "gams")
-    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's reference) or 2017 (the base year)")
+    ap.add_argument("--year", type=int, default=2030, choices=[2017] + [int(y) for y in SIMULATION_YEARS],
+                    help="a simulation year (CAPRI's reference of the year) or 2017 (the base year)")
     ap.add_argument("--download", action="store_true", help="with --year 2017: CAPREG's non-EU premiums from the raw set")
     a = ap.parse_args()
     p2y = main_outputs(a.gams)
@@ -298,11 +305,14 @@ def main() -> None:
         gs = G.read(a.gams / "policy" / "policy_sets.gms", a.gams, {"BaseYear": "2017", "BAS": "17"})
         ceil, prme, levl = chain_2017(gs)
         money, (out_ceil, out_share, out_output), label = _money.deflator(2017), OUT17, "2017"
-    elif a.year == 2030:
-        ceil, prme, levl = read(a.src)
-        money, out_ceil, out_share, out_output, label = _money.deflator(2030), OUT_CEIL, OUT_SHARE, OUT_OUTPUT, "2030"
     else:
-        raise SystemExit(f"--year {a.year}: 2030 or 2017 (the base year)")
+        ceil, prme, levl = read(a.src or (SRC if a.year == 2030 else reference_dataout(a.year)), a.year)
+        label = str(a.year)
+        folder = data_year(a.year) / "policy"
+        folder.mkdir(parents=True, exist_ok=True)
+        money, out_ceil, out_share, out_output = (_money.deflator(a.year), folder / f"cap_ceilings_{label}.csv",
+                                                  folder / f"premium_scheme_shares_{label}.csv",
+                                                  folder / f"premium_output_shares_{label}.csv")
     # member states and their NUTS regions (not the EU aggregates EU, EU27yr19, EU_EAST, A_EU_WEST, ...)
     eu = sorted(r for r in ceil if re.fullmatch(r"[A-Z]{2}[0-9A-Z]{6}", r) and not r.startswith("EU"))
     c = pd.DataFrame({r: {s: ceil[r].get(s, 0.0) for s in SCHEMES} for r in eu}).T[list(SCHEMES)]

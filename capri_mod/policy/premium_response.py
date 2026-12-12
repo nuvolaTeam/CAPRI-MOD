@@ -91,7 +91,7 @@ class PremiumResponse:
 
     def __init__(self, year: int, base_year: int, weights, max_step: int, base_levels: dict, base_shifts=None,
                  splits=None, base_mix=None, techn_crops=None):
-        self.trend = _pm.trend_levels()
+        self.trend = _pm.trend_levels(year)
         self.units = _pm.eu_units(self.trend)
         self.yp = _pm.year_premiums(self.units, self.trend, year, base_year)
         self.weights = tuple(float(w) for w in weights)

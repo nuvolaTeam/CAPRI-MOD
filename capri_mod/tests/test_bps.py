@@ -47,10 +47,10 @@ def test_the_flat_rate_member_states_follow_capris_2030_reference():
     the 2030 rate (2020's) is the member state's 2020 BPS ceiling (K136's chain) x 1000 over its crops' trend levels,
     whatever the historical key (here random); CAPRI's 2030 reference has it at all 67 units within 1e-7 (13 November
     2026). The other member states need the MTR key (calc_mtr.gms, to port)."""
-    lev = pd.read_csv(DATA_DIR / "2017" / "policy" / "cap14_entitlement_levels.csv")
+    from capri_mod.policy.mtr import trend_levels
+    levels = trend_levels(2030)
     ru = set(pd.read_csv(DATA_DIR / "codes" / "regional_units.csv").region)
-    units = sorted(set(lev.region) & ru)
-    levels = {(r.region, r.activity): r.trd_kha for r in lev.itertuples()}
+    units = sorted({r for r, _ in levels} & ru)
     random.seed(1)
     key = {u: random.uniform(1, 100) for u in units}
     out = bps.bps_rates(units, levels, key, 2030)

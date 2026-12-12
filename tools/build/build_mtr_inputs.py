@@ -29,10 +29,15 @@ tables merge into the data, $ONMULTI in util/global_settings.gms; its assignment
         PSDPAY_MTR_EL (sim_ini's with mtr_until2013.gms's additions), DPAgEu10 (calc_mtr_top.gms), PSGG_TO_P
         (group|scheme), TRDWHE_REG, PSDPAY_MTR (the key's schemes), PSGROUP (the premium groups), DDTarget
   capri_data/<base year>/policy/mtr_base_data.csv      region, activity, item, column, value
-        DATA of sim_ini_21730 for the units and member states: LEVL at BAS and TRD, UAAR at BAS, the main outputs'
-        yields (PACT_TO_Y, item YILD summed) and the young animals' inputs (PACT_TO_I, item SLGT summed) at BAS and Y
-        (the simulation year's trend, for the year's policy.gms), HSTY
-        (the activities' and CERE's) and the milk quota (QUTS COMI) in every column
+        DATA of sim_ini_21730 for the units and member states in the base year's columns (premium_DATA): LEVL and
+        UAAR at BAS, the main outputs' yields (PACT_TO_Y, item YILD summed) and the young animals' inputs (PACT_TO_I,
+        item SLGT summed) at BAS, HSTY (the activities' and CERE's) and the milk quota (QUTS COMI) in the columns
+        other than the simulation year's (BAS, the historical years)
+  capri_data/<year folder>/policy/mtr_year_data_<year>.csv   region, activity, item, column, value    (--year)
+        the same DATA rows in the simulation year's columns: LEVL at TRD, YILD and SLGT at Y, HSTY and QUTS COMI at
+        TRD and Y, from the year's sim_ini (CAPRI's sim_ini_21730 for 2030, capri-mod's own for 2040 and 2050:
+        tools/lib/raw_set.sim_ini_source). For the base year (--year 2017) CAPRI's ex-post mode: DATA's TRD and Y
+        are its BAS, then the Agenda 2000 file's historical yields at Y (ex_post_DATA)
   capri_data/<base year>/policy/mtr_rules.csv          line, rule, labels, rhs, numbers, statement
         each rule line of mtr_until2013.gms with the rule of mtr.py that executes it and the statement's quoted
         labels (| separated), right-hand side and unquoted numbers
@@ -41,9 +46,11 @@ tables merge into the data, $ONMULTI in util/global_settings.gms; its assignment
         (mtr_until2013.gms), the years EU025000's and EU027000's declarations reach the member states (calc_mtr_top)
   capri_data/<base year>/policy/mtr_lu_units.csv       activity, value    p_LUUnits of sim_ini_21730 (per livestock unit)
   capri_data/<base year>/policy/mtr_modif.csv          region, activity, scheme, value
-        p_premModifFact of the simulation year (2030) above EPS (policy.gms l. 27): the Agenda 2000 premiums' shares
+        p_premModifFact of the simulation year (2030) above EPS (policy.gms l. 27): the Agenda 2000 premiums' shares.
+        pol_input/agenda.gms l. 1279-1340 sets them at every year from 1992 on from the base year's levels (BAS) and
+        constants, so the file serves every simulation year
 
-    python tools/build/build_mtr_inputs.py [--gams DIR] [--sets DIR] [--simini DIR]
+    python tools/build/build_mtr_inputs.py [--gams DIR] [--sets DIR] [--simini DIR] [--year YEAR]
 """
 from __future__ import annotations
 
@@ -61,7 +68,7 @@ from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/pa
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 sys.path.insert(0, str(ROOT / "tools" / "build"))
 sys.path.insert(0, str(ROOT))
-from paths import SOURCES  # noqa: E402
+from paths import BASE_YEAR, SIMULATION_YEARS, SOURCES, data_year  # noqa: E402  (the years and their folders)
 from build_cap14_entitlements import gams_table  # noqa: E402
 from capri_mod.csvio import read_csv, to_csv  # noqa: E402
 
@@ -85,6 +92,61 @@ RULES = {214: "ceiling_from_viii_eu_west", 215: "ceiling_from_viii", 216: "ceili
 RULE_LINES = set(RULES)
 #: the application types' names (policy_sets.gms) as GAMS identifiers: case-insensitive
 APPTYPES = {"perlevl", "perslgthd", "peryield", "perhisty", "perlivestockunit"}
+#: the columns of CAPRI's DATA that belong to the simulation year: its trend (TRD) and the year itself (Y)
+YEAR_COLUMNS = ("TRD", "Y")
+
+
+def premium_DATA(D: pd.DataFrame, mpact: set, p2y: pd.DataFrame, p2i: pd.DataFrame, year_columns: bool) -> pd.DataFrame:
+    """The rows of DATA (d0 region, d1 activity, d2 item, d3 column) the premium chain reads, as region, activity,
+    item, column, value, zeros dropped: of the base year's columns (year_columns False: the production activities'
+    levels LEVL and the UAA, UAAR, at BAS; the main outputs' yields, PACT_TO_Y summed as item YILD, and the young
+    animals' inputs, PACT_TO_I summed as item SLGT, at BAS; the historical yields HSTY and the milk quota QUTS COMI
+    in every column but TRD and Y) or of the simulation year's (year_columns True: the levels at TRD, the yields and
+    young animals' inputs at Y, HSTY and QUTS COMI at TRD and Y)."""
+    level_column, output_column = ("TRD", "Y") if year_columns else ("BAS", "BAS")
+    in_kind = D.d3.isin(YEAR_COLUMNS) if year_columns else ~D.d3.isin(YEAR_COLUMNS)
+    parts = []
+    levels = D[D.d1.isin(mpact) & (D.d2 == "LEVL") & (D.d3 == level_column)]
+    parts.append(pd.DataFrame({"region": levels.d0, "activity": levels.d1, "item": "LEVL", "column": levels.d3,
+                               "value": levels.value}))
+    if not year_columns:
+        uaa = D[(D.d1 == "UAAR") & (D.d2 == "LEVL") & (D.d3 == "BAS")]
+        parts.append(pd.DataFrame({"region": uaa.d0, "activity": "UAAR", "item": "LEVL", "column": "BAS",
+                                   "value": uaa.value}))
+    for activity_to_row, name in ((p2y.rename(columns={"o": "x"}), "YILD"), (p2i.rename(columns={"i": "x"}), "SLGT")):
+        rows = D[D.d3 == output_column].merge(activity_to_row, left_on=["d1", "d2"], right_on=["a", "x"])
+        rows = rows.groupby(["d0", "d1"], as_index=False).value.sum()
+        parts.append(pd.DataFrame({"region": rows.d0, "activity": rows.d1, "item": name, "column": output_column,
+                                   "value": rows.value}))
+    hist = D[(D.d2 == "HSTY") & in_kind]
+    parts.append(pd.DataFrame({"region": hist.d0, "activity": hist.d1, "item": "HSTY", "column": hist.d3,
+                               "value": hist.value}))
+    quota = D[(D.d1 == "QUTS") & (D.d2 == "COMI") & in_kind]
+    parts.append(pd.DataFrame({"region": quota.d0, "activity": "QUTS", "item": "COMI", "column": quota.d3,
+                               "value": quota.value}))
+    out = pd.concat(parts, ignore_index=True)
+    return out[out.value != 0]
+
+
+def ex_post_DATA(D: pd.DataFrame) -> pd.DataFrame:
+    r"""DATA of a simulation of the base year itself (CAPRI's ex-post mode): its TRD and Y columns are its BAS, then
+    the Agenda 2000 file's historical yields at Y as at every simulation start (tools/build/build_sim_ini_data.py
+    agenda_hsty, pol_input/agenda.gms l. 160-168). D: the base year's DATA (d0, d1, d2, d3, value), of which the
+    rows at BAS are taken.
+
+    CAPRI's GAMS (capmod/load_base_data_and_trends.gms l. 653-657):
+
+        $IF     %EXPOST%==ON       DATA(RS,ColsRead,RowsRead,"TRD")   = DATA(RS,ColsRead,RowsRead,"BAS");
+        $IF     %BAS%==%SIM%       DATA(RS,ColsRead,RowsRead,"TRD")   = DATA(RS,ColsRead,RowsRead,"BAS");
+
+        $IF     %EXPOST%==ON       DATA(RS,ColsRead,RowsRead,"Y")     = DATA(RS,ColsRead,RowsRead,"BAS");
+        $IF     %BAS%==%SIM%       DATA(RS,ColsRead,RowsRead,"Y")     = DATA(RS,ColsRead,RowsRead,"BAS");
+    """
+    from build_sim_ini_data import agenda_hsty
+    base_rows = D[D.d3 == "BAS"][["d0", "d1", "d2", "d3", "value"]]
+    rows = [tuple(r) for r in base_rows.itertuples(index=False)]
+    rows = (rows + [(r, a, i, "TRD", v) for r, a, i, _, v in rows] + [(r, a, i, "Y", v) for r, a, i, _, v in rows])
+    return pd.DataFrame(agenda_hsty(rows), columns=["d0", "d1", "d2", "d3", "value"])
 
 
 def statements(text: str):
@@ -119,25 +181,74 @@ def literal(expr: str):
     return None
 
 
+def set_readers(sets_dir):
+    """labels(name) and pairs(name) of the set listings in sets_dir (<set>.csv: d0[, d1])."""
+    def labels(name):
+        return [str(x) for x in read_csv(sets_dir / f"{name}.csv", keep_default_na=False).d0]
+
+    def pairs(name):
+        t = read_csv(sets_dir / f"{name}.csv", keep_default_na=False)
+        return list(zip(t.d0.astype(str), t.d1.astype(str)))
+    return labels, pairs
+
+
+def DATA_sets(labels, pairs):
+    """The sets premium_DATA takes: the regions (CAPRI's regional units RU and member states MS), the production
+    activities (MPACT), the activities' main outputs (PACT_TO_Y: columns a, o) and young animal inputs (PACT_TO_I of
+    IYANI: columns a, i)."""
+    regions = set(labels("RU")) | set(labels("MS"))
+    mpact = set(labels("MPACT"))
+    p2y = pd.DataFrame(pairs("PACT_TO_Y"), columns=["a", "o"])
+    p2i = pd.DataFrame(pairs("PACT_TO_I"), columns=["a", "i"])
+    p2i = p2i[p2i.i.isin(set(labels("IYANI")))]
+    return regions, mpact, p2y, p2i
+
+
+def year_data(a) -> None:
+    """--year: mtr_year_data_<year>.csv, DATA's rows of premium_DATA in the simulation year's columns, from the year's
+    sim_ini (a simulation year) or the base year's DATA in CAPRI's ex-post mode (the base year)."""
+    from raw_set import ReferenceDir, sim_ini_source
+    labels, pairs = set_readers(a.sets)
+    regions, mpact, p2y, p2i = DATA_sets(labels, pairs)
+    year = str(a.year)
+    # the base year's DATA: sim_ini_21730's BAS columns (CAPREG's base year), as the base year's other files
+    simini = a.simini or (ReferenceDir() if year == BASE_YEAR else ReferenceDir(sim_ini_source(year)))
+    D = read_csv(simini / "DATA.csv.gz", keep_default_na=False, usecols=["d0", "d1", "d2", "d3", "value"])
+    D = D[D.d0.isin(regions)]
+    D["value"] = D.value.astype(float)
+    if year == BASE_YEAR:
+        D = ex_post_DATA(D)
+    rows = premium_DATA(D, mpact, p2y, p2i, year_columns=True)
+    keys = ["region", "activity", "item", "column"]
+    if rows.duplicated(keys).any():
+        raise SystemExit(f"mtr_year_data_{year}.csv: a key written twice")
+    out = data_year(year) / "policy" / f"mtr_year_data_{year}.csv"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    to_csv(rows.sort_values(keys).reset_index(drop=True), out, index=False)
+    print(f"{out.relative_to(DATA_DIR)}: {len(rows)} rows "
+          + ", ".join(f"{i} {c} {n}" for (i, c), n in rows.groupby(["item", "column"]).size().items()))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--gams", type=Path, default=SOURCES / "gams")
     ap.add_argument("--sets", type=Path, help="a folder of the set listings (default: from the raw set)")
     ap.add_argument("--simini", type=Path, help="a folder of the sim_ini listings (default: from the raw set)")
     ap.add_argument("--base-year", default="2017")
+    ap.add_argument("--year", choices=(BASE_YEAR,) + SIMULATION_YEARS,
+                    help="write only mtr_year_data_<year>.csv, DATA's columns of that simulation year (default: the "
+                         "base year's files)")
     a = ap.parse_args()
     from raw_set import ReferenceDir      # sim_ini_21730's listings from the raw set (until 9 Dec 2026 capri_sources)
     a.sets = a.sets or ReferenceDir()
+    if a.year is not None:
+        year_data(a)
+        return
     a.simini = a.simini or ReferenceDir()
     out = DATA_DIR / a.base_year / "policy"
     text = (a.gams / MTR).read_text(encoding="latin-1")
 
-    def labels(name):
-        return [str(x) for x in read_csv(a.sets / f"{name}.csv", keep_default_na=False).d0]
-
-    def pairs(name):
-        t = read_csv(a.sets / f"{name}.csv", keep_default_na=False)
-        return list(zip(t.d0.astype(str), t.d1.astype(str)))
+    labels, pairs = set_readers(a.sets)
 
     canon_s = {s.lower(): s for s in labels("PSDPAY_T")}
     canon_i = {s.lower(): s for s in labels("PSPOS_GRP")}
@@ -326,35 +437,11 @@ def main() -> None:
     classes = pd.DataFrame(pm, columns=["class", "share"])
 
     # the base year's data
-    ru, ms = set(labels("RU")), set(labels("MS"))
-    regions = ru | ms
-    mpact = set(labels("MPACT"))
-    p2y = pd.DataFrame(pairs("PACT_TO_Y"), columns=["a", "o"])
-    p2i = pd.DataFrame(pairs("PACT_TO_I"), columns=["a", "i"])
-    iyani = set(labels("IYANI"))
-    p2i = p2i[p2i.i.isin(iyani)]
+    regions, mpact, p2y, p2i = DATA_sets(labels, pairs)
     D = read_csv(a.simini / "DATA.csv.gz", keep_default_na=False, usecols=["d0", "d1", "d2", "d3", "value"])
     D = D[D.d0.isin(regions)]
     D["value"] = D.value.astype(float)
-    parts = []
-    lv = D[D.d1.isin(mpact) & (D.d2 == "LEVL") & D.d3.isin(["BAS", "TRD"])]
-    parts.append(pd.DataFrame({"region": lv.d0, "activity": lv.d1, "item": "LEVL", "column": lv.d3,
-                               "value": lv.value}))
-    ua = D[(D.d1 == "UAAR") & (D.d2 == "LEVL") & (D.d3 == "BAS")]
-    parts.append(pd.DataFrame({"region": ua.d0, "activity": "UAAR", "item": "LEVL", "column": "BAS",
-                               "value": ua.value}))
-    for pp, name, col in ((p2y.rename(columns={"o": "x"}), "YILD", "BAS"), (p2i.rename(columns={"i": "x"}), "SLGT", "BAS"),
-                          (p2y.rename(columns={"o": "x"}), "YILD", "Y"), (p2i.rename(columns={"i": "x"}), "SLGT", "Y")):
-        x = D[D.d3 == col].merge(pp, left_on=["d1", "d2"], right_on=["a", "x"])
-        x = x.groupby(["d0", "d1"], as_index=False).value.sum()
-        parts.append(pd.DataFrame({"region": x.d0, "activity": x.d1, "item": name, "column": col, "value": x.value}))
-    hs = D[D.d2 == "HSTY"]
-    parts.append(pd.DataFrame({"region": hs.d0, "activity": hs.d1, "item": "HSTY", "column": hs.d3, "value": hs.value}))
-    qu = D[(D.d1 == "QUTS") & (D.d2 == "COMI")]
-    parts.append(pd.DataFrame({"region": qu.d0, "activity": "QUTS", "item": "COMI", "column": qu.d3,
-                               "value": qu.value}))
-    base = pd.concat(parts, ignore_index=True)
-    base = base[base.value != 0]
+    base = premium_DATA(D, mpact, p2y, p2i, year_columns=False)
 
     lu = read_csv(a.simini / "p_LUUnits.csv.gz", keep_default_na=False)
     lu = pd.DataFrame({"activity": lu.d0, "value": lu.value.astype(float)})

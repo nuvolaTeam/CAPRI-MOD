@@ -31,5 +31,5 @@ def p_entlLimit_Limit(LEVL):
      p_entlLimit(RU,dpEndCut,ddEndCut,"Limit") $ [PSDPAY_cutEndog(dpEndCut) and dpEndCut_to_ddEndCut( dpEndCut,ddEndCut)]=
                          SUM(mcact$(DDREG_MPACT(ddEndCut,MCACT)), DATA(ru,mcact,"levl","trd"));
 
-    Departures from CAPRI: the trend levels CAPRI's (cap14_entitlement_levels.csv, data read)."""
+    Departures from CAPRI: the trend levels CAPRI's (mtr_year_data_<year>.csv, data read)."""
     return sum(LEVL)

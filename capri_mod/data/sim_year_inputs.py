@@ -107,6 +107,9 @@ SIM_YEAR_INPUTS = (
     # policy
     "policy/cap_ceilings_{SIMY}.csv", "policy/cap14_entitlement_dual_{SIMY}.csv", "policy/premium_output_shares_{SIMY}.csv",
     "policy/premium_scheme_shares_{SIMY}.csv",
+    # CAPRI's DATA of the premium chain at the year's TRD and Y: the trend levels (the entitlement limit), the year's
+    # yields, young animals' inputs and historical yields (until 13 December 2026 the 2030 columns in the base files)
+    "policy/mtr_year_data_{SIMY}.csv",
     # supply
     "supply/capri_supply_elas_market_{SIMY}.csv", "supply/crop_inputs_{SIMY}.csv", "supply/input_coefs_{SIMY}.csv", "supply/land_market_{SIMY}.csv",
     "supply/land_market_{SIMY}_regions.csv", "supply/land_market_{SIMY}_recipe.csv",
@@ -221,6 +224,9 @@ BASE_RUN_INPUTS = (
     "environment/lulucf_soil_carbon_orig_{SIMY}.csv", "environment/p_balance_crop_coefs_{SIMY}.csv",
     "policy/cap_ceilings_{SIMY}.csv", "policy/premium_scheme_shares_{SIMY}.csv",
     "policy/premium_output_shares_{SIMY}.csv",
+    # the premium chain's DATA at TRD and Y in CAPRI's ex-post mode (the base year's, capmod/load_base_data_and_trends.gms
+    # l. 653-657)
+    "policy/mtr_year_data_{SIMY}.csv",
     # CAPRI's input costs per ha with the yield-dependent parts at the year's yield growth (1 at the base year, K253)
     "supply/plant_protection_cost_{SIMY}.csv",
     # CAPRI's on-farm share of the outputs at the year's "CUR" (the base year's PMP calibration: "BAS", supply/pmp.gms

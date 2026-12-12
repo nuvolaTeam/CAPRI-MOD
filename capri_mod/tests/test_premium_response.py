@@ -22,7 +22,7 @@ def _model_levels(trend, members, units):
 def pr():
     from capri_mod.policy import premiums as pm
     from capri_mod.policy.premium_response import _members
-    tr = pm.trend_levels()
+    tr = pm.trend_levels(2030)
     return PremiumResponse(2030, 2017, (0.55, 0.3, 0.15), 10, _model_levels(tr, _members(), pm.eu_units(tr)))
 
 
@@ -74,7 +74,7 @@ def test_the_models_own_dairy_split_moves_dcol_and_dcoh_apart():
     u = "FR240000"
     sp = model_splits({"dairy_intensity": di}, u)
     s = float(di.at[u, "share_low"])
-    tr = pm.trend_levels()
+    tr = pm.trend_levels(2030)
     base = _model_levels(tr, _members(), [u])
     p = PremiumResponse(2030, 2017, (0.55, 0.3, 0.15), 10, base, {u: {}}, {u: sp})
     X = base[u]["DCOW"]

@@ -76,7 +76,7 @@ def _ported_premiums_2030(p30: pd.DataFrame):
     from capri_mod.external_paths import REFERENCE
     from capri_mod.policy import norway as _nw
     from capri_mod.policy import premiums as _pm
-    trend = _pm.trend_levels()
+    trend = _pm.trend_levels(2030)
     prme = _pm.prme_table(2030, 2017)
     for (u, a, _s), v in _nw.norway_premiums(2030).items():
         prme[(u, a)] = prme.get((u, a), 0.0) + v

@@ -6,7 +6,7 @@ sumEntl_ and overShotEntl_ put in the regional model (l. 1885-1892; objective l.
     overshoot >= sumEntl - Limit,  overshoot >= 0
     objective - overshoot x Cut
 
-Limit is the sum of the region's trend levels (DATA "LEVL" "TRD"), Cut the member state's ceilings of the cut
+Limit is the sum of the region's trend levels (DATA "LEVL" "TRD" of the simulation year: crop_trend_levels), Cut the member state's ceilings of the cut
 schemes (dp_bps or DPBPS_SAPS, DPYOUNG, DPFIRHA, DPNATCO: dpEndCut) x 1000 / the sum of its regions' limits, EUR per
 ha: a hectare beyond the trend area earns no area payment. ms_cuts gives it in CAPRI's money of the simulation year,
 region_limit in the model's (over the year's money deflator, K174).
@@ -51,26 +51,33 @@ def _load(inp):
     transfers = inp.csv("cap14_pillar_transfers.csv", "policy")
     coupled = inp.csv("cap14_coupled_ceilings.csv", "policy")
     st = inp.csv("cap14_settings.csv", "policy", keep_default_na=False)
-    lev = inp.csv("cap14_entitlement_levels.csv", "policy", keep_default_na=False)
     settings = defaultdict(dict)
     for r in st.itertuples(index=False):
         settings[r.item][r.key] = float(r.value)
-    # the crops' trend levels (CAPRI's MCACT; the file holds all production activities' for the RD chain)
-    mcact = set(inp.csv("capri/MCACT.csv", "codes", keep_default_na=False).code)
-    levels = defaultdict(dict)
-    for r in lev.itertuples(index=False):
-        if r.activity in mcact:
-            levels[r.region][r.activity] = float(r.trd_kha)
     deducted = {str(c).strip().lower() for f in ("PSDPAY_vcs", "PSDPAY_cscs")
                 for c in inp.csv(f"capri/{f}.csv", "codes", keep_default_na=False).code}
     return {"nat": nat, "shares": shares, "transfers": transfers, "coupled": coupled, "deducted": deducted,
-            "settings": dict(settings),
-            "levels": dict(levels)}
+            "settings": dict(settings)}
 
 
 def data():
     """The run's CAP 2014-2020 inputs (capri_data/<base year>/policy/cap14_*.csv), read once per run."""
     return _inputs.current().cached("cap14_entitlements", _load)
+
+
+def crop_trend_levels(year: int) -> dict:
+    """{regional unit: {CAPRI crop activity (MCACT): trend level, 1000 ha}} of the simulation year, each region's limit
+    their sum (def_endCut.gms): CAPRI's DATA "LEVL" "TRD" of its regional units (capri_mod/policy/mtr.py trend_levels,
+    which holds all production activities' for the RD chain), read once per run and year."""
+    def load(inp):
+        from capri_mod.policy import mtr as _mtr
+        mcact = set(inp.csv("capri/MCACT.csv", "codes", keep_default_na=False).code)
+        levels = defaultdict(dict)
+        for (region, activity), level in _mtr.trend_levels(year).items():
+            if activity in mcact:
+                levels[region][activity] = level
+        return dict(levels)
+    return _inputs.current().cached(f"cap14_crop_trend_levels_{int(year)}", load)
 
 
 def _filled(values: dict, years, keep=(), fill=p_2013_1307_AnnexII) -> dict:
@@ -157,7 +164,7 @@ def ms_cuts(year: int, d=None) -> dict:
     d = data() if d is None else d
     cut_schemes = {s.lower() for s in d["settings"].get("cut_scheme", {})}
     limits = defaultdict(float)
-    for r, v in d["levels"].items():
+    for r, v in crop_trend_levels(year).items():
         limits[capri_ms(r)] += p_entlLimit_Limit(v.values())
     out = {}
     for ms, ceil in ms_ceilings(year, d).items():
@@ -179,7 +186,7 @@ def region_limit(region: str, acts, year: int):
     premiums CAPRI's over the same deflator (K108; ES420000 2030 soft wheat: CAPRI's PRME 182.93 EUR/ha, the model's
     143.23), so that a hectare beyond the limit loses its area payment, as in CAPRI, and not 1.28 times it."""
     inp = _inputs.current()
-    lev = data()["levels"].get(region)
+    lev = crop_trend_levels(year).get(region)
     cut = inp.cached(f"cap14_cuts_{year}", lambda _i: ms_cuts(year)).get(capri_ms(region))
     if not lev or cut is None:
         return None

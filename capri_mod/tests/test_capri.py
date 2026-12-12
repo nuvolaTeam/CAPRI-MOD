@@ -6302,7 +6302,7 @@ def test_entitlement_limit_in_the_2030_regional_model(model):
     from capri_mod.data.inputs import money_deflator
     dfl = money_deflator(2030)
     assert abs(e["cut"] - E.ms_cuts(2030)["IR000000"] / dfl) < 1e-9 and abs(e["cut"] * dfl - 186.55) < 0.01
-    lev = E.data()["levels"]["IR020000"]
+    lev = E.crop_trend_levels(2030)["IR020000"]
     assert abs(e["limit"] - sum(lev.values())) < 1e-6           # every crop of CAPRI's in IR020000 is a model column
     assert e["overshoot"] < 1e-3 * e["limit"], e
     labels = list(mo.ev.aug_labels)

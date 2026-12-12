@@ -25,6 +25,33 @@ and `docs/KNOWN_ISSUES.md`.
 
 ---
 
+## 2026-12-13: the premium chain's data of each simulation year
+
+The premium chain (capri_mod/policy: the declared premiums, the BPS key, the endogenous entitlement limit) read the
+columns of the simulation year, CAPRI's DATA at "TRD" and "Y", from 2030 files whatever the run's year:
+`mtr_base_data.csv` held sim_ini_21730's TRD and Y columns next to the base year's, and
+`cap14_entitlement_levels.csv` (the 2030 trend levels) duplicated its TRD levels. Now:
+
+- `tools/build/build_mtr_inputs.py --year YEAR` writes `mtr_year_data_<year>.csv` into the year's folder: the same
+  rows (the levels at TRD, the main yields and young animals' inputs at Y, the historical yields and the milk quota at
+  TRD and Y) from the year's sim_ini (CAPRI's for 2030, capri-mod's own for 2040 and 2050:
+  `tools/lib/raw_set.sim_ini_source`). For the base year (`--year 2017`) CAPRI's ex-post mode: TRD and Y are BAS
+  (capmod/load_base_data_and_trends.gms l. 653-657), then the Agenda 2000 file's historical yields at Y.
+  `mtr_base_data.csv` keeps the base year's columns (BAS, the historical years).
+- `capri_mod/policy/mtr.py` reads a year's columns from that file (`_base(d, year)`, `trend_levels(year)`); the
+  premium module's `year_data`, `trend_levels`, the BPS key's `base_payments` and the entitlement limit
+  (`capri_mod/supply/entitlements.py crop_trend_levels`) take the year. `cap14_entitlement_levels.csv` and the
+  `trend_year` setting are removed; the limit applies at every simulation year other than the base year (as before:
+  only 2030 had one).
+- `tools/build/build_cap_ceilings_2030.py --year 2040|2050` reads CAPRI's reference of that year.
+- `tools/build/build_entitlement_dual.py` lists the regions of the year's trend levels.
+
+Checked: `mtr_base_data.csv` and `mtr_year_data_2030.csv` together hold exactly the old file's 67,933 rows; the 2030
+outputs of the premium builders (the entitlement duals, the premium trajectory) and the 2017 ones (the ceilings and
+scheme shares of the base year, which now take the base year's own TRD and Y) are unchanged to the last digit; the
+modification factors (`mtr_modif.csv`) are pol_input/agenda.gms's from the base year's levels at every year from 1992
+on, so they serve every year.
+
 ## 2026-12-12: the historical yields of the Agenda 2000 file in our own sim_ini
 
 `build_sim_ini_data.py` ports pol_input/agenda.gms l. 160-168 (`agenda_hsty`): the oilseeds' and the cereal group's

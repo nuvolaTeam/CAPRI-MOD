@@ -15,7 +15,8 @@ the slaughtered share of the schemes per slaughtered head (policy.gms). Norway's
 (norway.py: no ceiling, so no cut); not ported here: the non-CAP payments (DPNONCAP, paid outside the EU in 2030,
 where the 2030 premium trajectory, capri_cap_premium_2030.csv, holds CAPRI's rates: checked 29 November 2026, KNOWN_ISSUES K198).
 
-The year's data (yields, young animals, historical yields) are sim_ini_21730's DATA "Y" (mtr_base_data.csv).
+The year's data (yields, young animals, historical yields) are DATA "Y" of the year's sim_ini (mtr_year_data_<year>.csv;
+at the base year the base year's own, CAPRI's ex-post mode), the levels the chain runs at DATA "TRD" (trend_levels).
 """
 from __future__ import annotations
 
@@ -34,16 +35,16 @@ from capri_mod.policy.equations.prmcut import DATA_PRME
 from capri_mod.policy.premium_cut import EPS, CeilingRegions, premiums
 
 
-def year_data(units, d=None, col: str = "Y"):
-    """{"yields", "hist", "slaughter"} of the units and their member states at the simulation year (DATA "Y"; col
-    "BAS" at the base year, where CAPRI's ex-post mode sets DATA "Y" to "BAS": capmod/load_base_data_and_trends.gms
-    l. 653-656, KNOWN_ISSUES K252)."""
+def year_data(units, year: int, d=None):
+    """{"yields", "hist", "slaughter"} of the units and their member states at the simulation year (DATA "Y" of the
+    year, mtr_year_data_<year>.csv; at the base year its "BAS", as CAPRI's ex-post mode sets DATA "Y" to "BAS":
+    capmod/load_base_data_and_trends.gms l. 653-656, KNOWN_ISSUES K252)."""
     d = d or _mtr.data()
-    base = _mtr._base(d)
+    base = _mtr._base(d, year)
     regions = set(units) | {capri_ms(u) for u in units}
     out = {"yields": {}, "hist": {}, "slaughter": {}}
     for (r, a, i, c), v in base.items():
-        if r not in regions or c != col:
+        if r not in regions or c != "Y":
             continue
         if i == "YILD":
             out["yields"][(r, a)] = v
@@ -92,7 +93,7 @@ def year_premiums(units, levels: dict, year: int, base_year: int, schemes=None) 
     irscow) at the units, policy.gms run at the year's trend levels {(unit, activity): level}."""
     schemes = set(schemes or ("coupled", "area", "bps", "rd", "nordic", "irscow"))
     groups = _c14.data()["groups"]
-    yd = year_data(units, col="BAS" if int(year) == int(base_year) else "Y")
+    yd = year_data(units, year)
     lu = {str(a): float(v) for a, v in zip(_mtr.data()["lu"].activity, _mtr.data()["lu"].value)}
     by_ms = defaultdict(list)
     for u in units:
@@ -142,12 +143,10 @@ def year_premiums(units, levels: dict, year: int, base_year: int, schemes=None) 
     return out
 
 
-def trend_levels(inp=None) -> dict:
-    """{(unit, activity): the 2030 trend level} the year's chain runs at (CAPRI's DATA TRD, cap14_entitlement_levels.csv)."""
-    from capri_mod.supply import inputs as _inputs
-    inp = inp or _inputs.current()
-    lev = inp.csv("cap14_entitlement_levels.csv", "policy", keep_default_na=False)
-    return {(str(r), str(a)): float(v) for r, a, v in zip(lev.region, lev.activity, lev.trd_kha)}
+def trend_levels(year: int) -> dict:
+    """{(unit, activity): the year's trend level} the year's chain runs at (CAPRI's DATA TRD of the regional units,
+    mtr_year_data_<year>.csv: capri_mod/policy/mtr.py trend_levels)."""
+    return _mtr.trend_levels(year)
 
 
 def eu_units(levels: dict, inp=None):
@@ -164,7 +163,7 @@ def prme_table(year: int, base_year: int, levels: dict = None, units=None) -> di
     """{(region, activity): PRME} the premium per activity unit over all ported schemes at the levels (the trend
     levels by default), for the units and their member states (the units' level-weighted average, as
     aggreg_ppepay.gms aggregates PRME)."""
-    levels = levels if levels is not None else trend_levels()
+    levels = levels if levels is not None else trend_levels(year)
     units = units if units is not None else eu_units(levels)
     yp = year_premiums(units, levels, year, base_year)
     terms = defaultdict(list)

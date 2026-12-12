@@ -21,10 +21,10 @@ def test_the_nordic_aid_follows_capris_2030_reference():
     all 198 unit x activity x scheme records within 1e-6 (13 November 2026, with sim_ini's 2030 milk yields). Written
     here: the milk aid per yield (FI130000's dairy cows: its Nordic regions' shares x EUR per ton, x 6.3685 t per cow,
     sim_ini's DATA "Y"), a sows' aid per livestock unit, the cereals' aid per ha, the suckler cows'."""
-    lev = pd.read_csv(DATA_DIR / "2017" / "policy" / "cap14_entitlement_levels.csv")
+    from capri_mod.policy.mtr import trend_levels
     ru = set(pd.read_csv(DATA_DIR / "codes" / "regional_units.csv").region)
     units = sorted(u for u in ru if capri_ms(u) in ("FI000000", "SE000000"))
-    levels = {(r.region, r.activity): r.trd_kha for r in lev.itertuples() if r.region in units}
+    levels = {k: v for k, v in trend_levels(2030).items() if k[0] in units}
     lu = pd.read_csv(DATA_DIR / "pipeline" / "captrd" / "dat" / "p_luunits.csv")
     decl, ceilings = N.nordic_declarations(2030)
     assert ceilings[("FI000000", "dpNoaMilk")]["CEILVAL"] == pytest.approx(225.22)

@@ -22,4 +22,3 @@ saps,LV000000,1.0,sim_ini_21730 set DPCAP14_SAPS
 saps,PL000000,1.0,sim_ini_21730 set DPCAP14_SAPS
 saps,RO000000,1.0,sim_ini_21730 set DPCAP14_SAPS
 saps,SK000000,1.0,sim_ini_21730 set DPCAP14_SAPS
-trend_year,TRD,2030.0,sim_ini_21730 set SIMY (the year of DATA's TRD levels)

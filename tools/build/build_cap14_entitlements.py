@@ -32,8 +32,7 @@ Outputs (capri_data/2017/policy/):
       the greening share of the national ceiling (p_dpGreeningShareCAP14, CAP_2014_2020.gms), the area schemes'
       rates per premium group (area_rate_PGSAPS: DPGREEN, DPYOUNG, DPFIRHA, DPNATCO, DPBPS_SAPS 1000), the BPS years
       (BPSYEARS, policy/policy_sets.gms), the member states under the single area payment scheme (DPCAP14_SAPS) and
-      the payment schemes cut endogenously (dpEndCut, def_endCut.gms) and the simulation year whose trend levels
-      the levels file holds (SIMY), the last three from sim_ini_21730's sets
+      the payment schemes cut endogenously (dpEndCut, def_endCut.gms), the last two from sim_ini_21730's sets
   cndp_decoupled_groups.csv    scheme, group, source
       the decoupled complementary national payments' premium groups (psdpay_to_psgroup of CAP_2013_2020_CNDP.gms):
       their rate per unit is the scheme's ceiling over the member state's levels of the group's activities, at run time
@@ -41,13 +40,10 @@ Outputs (capri_data/2017/policy/):
       the premium groups CAPRI's chain redefines at run time (pol_input/mtr_until2013.gms, included by
       CAP_2014_2020.gms: PSG_TO_A("PGFRM", MCACT) = PSG_TO_A("PGARAB", MCACT) + PSG_TO_A("PGGRAS", MCACT)): the group's
       crops become those of the groups on the right (sim_ini's PSG_TO_A is policy_sets.gms's, before the edit)
-  cap14_entitlement_levels.csv region, activity, trd_kha
-      DATA(ru, mpact, "LEVL", "TRD") of sim_ini_21730 for CAPRI's regional units (RU) and production activities
-      (MPACT; 1000 ha or heads): the crops' (MCACT) sum is each region's entitlement limit (def_endCut.gms,
-      p_entlLimit "Limit"), all the levels scale the rural development rates (rd_logic.gms, DATA "Y" at the chain's
-      call)
+The trend levels the limit is the sum of (DATA "LEVL" "TRD" of the regional units; cap14_entitlement_levels.csv of
+2030 until 13 December 2026) are each simulation year's: mtr_year_data_<year>.csv (tools/build/build_mtr_inputs.py).
 
-    python tools/build/build_cap14_entitlements.py [--gams DIR] [--sets DIR] [--simini DIR]
+    python tools/build/build_cap14_entitlements.py [--gams DIR] [--sets DIR]
 """
 from __future__ import annotations
 
@@ -170,11 +166,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--gams", type=Path, default=SOURCES / "gams", help="CAPRI's gams folder (star 3.0)")
     ap.add_argument("--sets", type=Path, help="a folder of the set listings (default: from the raw set)")
-    ap.add_argument("--simini", type=Path, help="a folder of the sim_ini listings (default: from the raw set)")
     a = ap.parse_args()
     from raw_set import ReferenceDir      # sim_ini_21730's listings from the raw set (until 9 Dec 2026 capri_sources)
     a.sets = a.sets or ReferenceDir()
-    a.simini = a.simini or ReferenceDir()
 
     cap = (a.gams / CAP14).read_text(errors="ignore")
     ann = gams_table(cap, "p_2013_1307_AnnexII")
@@ -230,18 +224,7 @@ def main() -> None:
                  for ms in read_csv(a.sets / "DPCAP14_SAPS.csv", keep_default_na=False).d0]
     settings += [("cut_scheme", dp, 1.0, "sim_ini_21730 set dpEndCut (policy/def_endCut.gms)")
                  for dp in read_csv(a.sets / "dpEndCut.csv", keep_default_na=False).d0]
-    simy = list(read_csv(a.sets / "SIMY.csv", keep_default_na=False).d0)
-    if len(simy) != 1:
-        raise SystemExit(f"SIMY: {simy}, one simulation year expected")
-    settings += [("trend_year", "TRD", float(simy[0]), "sim_ini_21730 set SIMY (the year of DATA's TRD levels)")]
     settings = pd.DataFrame(settings, columns=["item", "key", "value", "source"])
-
-    ru = set(read_csv(a.sets / "RU.csv", keep_default_na=False).d0)
-    mpact = set(read_csv(a.sets / "MPACT.csv", keep_default_na=False).d0)
-    D = read_csv(a.simini / "DATA.csv.gz", keep_default_na=False, usecols=["d0", "d1", "d2", "d3", "value"])
-    D = D[(D.d2 == "LEVL") & (D.d3 == "TRD") & D.d0.isin(ru) & D.d1.isin(mpact)]
-    levels = (D.rename(columns={"d0": "region", "d1": "activity", "value": "trd_kha"})
-              [["region", "activity", "trd_kha"]].sort_values(["region", "activity"]))
 
     mtr = (a.gams / MTR_UNTIL2013).read_text(errors="ignore")
     edits = []
@@ -261,13 +244,12 @@ def main() -> None:
                               (coupled, "cap14_coupled_ceilings.csv", ["region", "year", "scheme"]),
                               (rates, "cap14_coupled_rates.csv", ["region", "year", "scheme", "group"]),
                               (settings, "cap14_settings.csv", ["item", "key"]),
-                              (levels, "cap14_entitlement_levels.csv", ["region", "activity"]),
                               (edits, "premium_group_edits.csv", ["group", "from_group"]),
                               (pd.DataFrame(dgroups, columns=["scheme", "group", "source"]),
                                "cndp_decoupled_groups.csv", ["scheme", "group"])):
         to_csv(frame.sort_values(keys).reset_index(drop=True), OUT / name, index=False)
     print(f"cap14: {nat.ms.nunique()} national ceilings, {len(shares)} share cells, {len(transfers)} transfer cells, "
-          f"{coupled.scheme.nunique()} coupled schemes, {levels.region.nunique()} regions' trend levels")
+          f"{coupled.scheme.nunique()} coupled schemes")
 
 
 if __name__ == "__main__":

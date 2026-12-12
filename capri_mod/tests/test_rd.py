@@ -18,8 +18,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def _levels():
-    lev = pd.read_csv(DATA_DIR / "2017" / "policy" / "cap14_entitlement_levels.csv")
-    return {(r.region, r.activity): r.trd_kha for r in lev.itertuples()}
+    from capri_mod.policy.mtr import trend_levels
+    return trend_levels(2030)
 
 
 def test_the_rd_money_after_2013_is_the_2007_2013_average_and_eps_spend_keeps_a_region_out():

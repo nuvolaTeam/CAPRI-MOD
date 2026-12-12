@@ -283,20 +283,9 @@ CREATE TABLE pol_cap14_settings (
     source VARCHAR NOT NULL,
     PRIMARY KEY ("item", "key")
 );
-COMMENT ON TABLE pol_cap14_settings IS 'The CAP 2014-2020 chain''s settings: greening share, BPS years, SAPS member states, the endogenously cut schemes (dpEndCut) and the year of the trend levels (tools/build/build_cap14_entitlements.py)';
+COMMENT ON TABLE pol_cap14_settings IS 'The CAP 2014-2020 chain''s settings: greening share, BPS years, SAPS member states, the endogenously cut schemes (dpEndCut) (tools/build/build_cap14_entitlements.py)';
 INSERT INTO value_units VALUES
   ('pol_cap14_settings', 'value', NULL, 'open', 'cap14_settings.value: by item (a share, a year or 1 for a member)');
-
--- file: capri_data/2017/policy/cap14_entitlement_levels.csv
-CREATE TABLE pol_cap14_entitlement_levels (
-    region VARCHAR NOT NULL,
-    activity VARCHAR NOT NULL,
-    trd_kha DOUBLE NOT NULL,
-    PRIMARY KEY (region, activity)
-);
-COMMENT ON TABLE pol_cap14_entitlement_levels IS 'CAPRI''s trend levels of its production activities (DATA(ru, mpact, LEVL, TRD) of sim_ini_21730): the crops'' sum is a region''s entitlement limit (policy/def_endCut.gms), all of them scale the rural development rates (policy/rd_logic.gms) (tools/build/build_cap14_entitlements.py)';
-INSERT INTO value_units VALUES
-  ('pol_cap14_entitlement_levels', 'trd_kha', NULL, 'open', 'cap14_entitlement_levels.trd_kha: 1000 ha (crops) or 1000 heads (animals)');
 
 -- file: capri_data/2017/policy/cap14_coupled_rates.csv
 CREATE TABLE pol_cap14_coupled_rates (
@@ -672,9 +661,35 @@ CREATE TABLE pol_mtr_base_data (
     "value" DOUBLE NOT NULL,
     PRIMARY KEY (region, activity, item, "column")
 );
-COMMENT ON TABLE pol_mtr_base_data IS 'sim_ini_21730''s DATA the MTR port evaluates the premiums at: levels (BAS, TRD), the main yields (YILD) and young animals'' inputs (SLGT) at BAS and Y (the simulation year''s trend), the historical yields (HSTY) and the milk quota (QUTS COMI) by column (tools/build/build_mtr_inputs.py)';
+COMMENT ON TABLE pol_mtr_base_data IS 'sim_ini_21730''s DATA the MTR port evaluates the premiums at, in the base year''s columns: levels (BAS), the main yields (YILD) and young animals'' inputs (SLGT) at BAS, the historical yields (HSTY) and the milk quota (QUTS COMI) at BAS and the historical years (tools/build/build_mtr_inputs.py)';
 INSERT INTO value_units VALUES
   ('pol_mtr_base_data', 'value', NULL, 'open', 'mtr_base_data.value: by item (1000 ha or heads, kg or t per unit, 1000 t)');
+
+-- file: capri_data/2017/policy/mtr_year_data_2017.csv
+CREATE TABLE pol_mtr_year_data_2017 (
+    region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    item VARCHAR NOT NULL,
+    "column" VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, activity, item, "column")
+);
+COMMENT ON TABLE pol_mtr_year_data_2017 IS 'DATA of the premium chain in the simulation year''s columns for a run of the base year itself (CAPRI''s ex-post mode: TRD and Y are BAS, capmod/load_base_data_and_trends.gms l. 653-657, then pol_input/agenda.gms''s historical yields at Y): the trend levels (LEVL TRD), the main yields (YILD) and young animals'' inputs (SLGT) at Y, the historical yields (HSTY) and the milk quota (QUTS COMI) at TRD and Y (tools/build/build_mtr_inputs.py --year 2017)';
+INSERT INTO value_units VALUES
+  ('pol_mtr_year_data_2017', 'value', NULL, 'open', 'mtr_year_data_2017.value: by item (1000 ha or heads, kg or t per unit, 1000 t)');
+
+-- file: capri_data/baselines/capri_ref/1730/policy/mtr_year_data_2030.csv
+CREATE TABLE pol_mtr_year_data_2030 (
+    region VARCHAR NOT NULL,
+    activity VARCHAR NOT NULL,
+    item VARCHAR NOT NULL,
+    "column" VARCHAR NOT NULL,
+    "value" DOUBLE NOT NULL,
+    PRIMARY KEY (region, activity, item, "column")
+);
+COMMENT ON TABLE pol_mtr_year_data_2030 IS 'sim_ini_21730''s DATA of the premium chain in the simulation year''s columns: the 2030 trend levels (LEVL TRD; the crops'' sum each regional unit''s entitlement limit, policy/def_endCut.gms), the main yields (YILD) and young animals'' inputs (SLGT) at Y, the historical yields (HSTY) and the milk quota (QUTS COMI) at TRD and Y (tools/build/build_mtr_inputs.py --year 2030)';
+INSERT INTO value_units VALUES
+  ('pol_mtr_year_data_2030', 'value', NULL, 'open', 'mtr_year_data_2030.value: by item (1000 ha or heads, kg or t per unit, 1000 t)');
 
 -- file: capri_data/2017/policy/mtr_modif.csv
 CREATE TABLE pol_mtr_modif (

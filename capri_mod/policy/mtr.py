@@ -11,7 +11,8 @@ policy/calc_mtr.gms, then the pass CAP_2014_2020.gms l. 50-66 writes to policyIU
    BL000000, and l. 159-186 scales the EU-10's Agenda 2000 schemes to the SAPS budget (DPMTR's ceiling).
 3. The base-year payments (base_payments): policy.gms and prmcut.gms with the year's declarations at the base year's
    data (calc_mtr_top.gms l. 188-206: levels, the main yields and the young animals' inputs at BAS, the EU-10's and
-   BUR's levels at TRD; the historical yields at Y) and the payments per scheme (aggreg_ppepay.gms: million EUR).
+   BUR's levels at TRD; the historical yields at Y; TRD and Y the simulation year's, mtr_year_data_<year>.csv, the base
+   year's own in CAPRI's ex-post mode) and the payments per scheme (aggreg_ppepay.gms: million EUR).
 4. The decoupled budgets (decoupled_budgets): the modulation (calc_mtr_top.gms l. 220-230, by PSGG_TO_P and
    p_percAffByModulation's total), the national ceiling's correction (calc_mtr.gms l. 40-82), the budget of each
    decoupling target (l. 259-287) by the coupling degree of the year (mtr_until2013.gms l. 974-991) and the targets
@@ -31,6 +32,7 @@ run).
 from __future__ import annotations
 
 from collections import defaultdict
+from functools import partial
 
 from capri_mod.policy.declared import PolicyRegions, declared_premiums
 from capri_mod.policy.equations._gams import EPS, NA, as_number, nonzero
@@ -56,6 +58,11 @@ from capri_mod.policy.premium_cut import CeilingRegions, premiums
 from capri_mod.supply import inputs as _inputs
 
 
+def _year_data_table(inp, year: int):
+    """mtr_year_data_<year>.csv of the inputs (the base year's folder for the base year, the year's otherwise)."""
+    return inp.csv(f"mtr_year_data_{year}.csv", "policy", keep_default_na=False)
+
+
 def _load(inp):
     def csv(name, where="policy"):
         return inp.csv(name, where, keep_default_na=False)
@@ -78,6 +85,8 @@ def _load(inp):
         "target_rules": csv("mtr_dd_target_rules.csv"), "nuts": csv("mtr_dd_nuts.csv"),
         "modulation": csv("mtr_modulation.csv"), "classes": csv("mtr_modulation_classes.csv"),
         "base": csv("mtr_base_data.csv"), "modif": csv("mtr_modif.csv"), "lu": csv("mtr_lu_units.csv"),
+        "year_data": partial(_year_data_table, inp), "ru": set(codes("RU")),
+        "mpact": set(codes("MPACT")),
         "rules": csv("mtr_rules.csv"), "settings": csv("mtr_settings.csv"),
         "sets": dict(st), "members": dict(members), "ms": codes("MSAGG"), "aggregates": aggregates,
         "mcact": set(codes("MCACT")), "groups": csv("capri/PSG_TO_A.csv", "codes")}
@@ -331,13 +340,31 @@ def _units_of(d, ms_set):
     return [u for m in ms_set for u in d["members"].get(m, set()) if u != m]
 
 
-def _base(d) -> dict:
-    """{(region, activity, item, column): value} of mtr_base_data.csv."""
+def _base(d, year=None) -> dict:
+    """{(region, activity, item, column): value} of CAPRI's DATA the chain reads: the base year's columns
+    (mtr_base_data.csv: BAS and the historical years) and, for a year, that simulation year's (TRD and Y,
+    mtr_year_data_<year>.csv: the year's sim_ini, the base year's in CAPRI's ex-post mode; tools/build/
+    build_mtr_inputs.py), in the files' order of the keys."""
+    def table(b):
+        return {(str(r), str(a), str(i), str(c)): float(v)
+                for r, a, i, c, v in zip(b.region, b.activity, b.item, b.column, b.value)}
     if "_base" not in d:
-        b = d["base"]
-        d["_base"] = {(str(r), str(a), str(i), str(c)): float(v)
-                      for r, a, i, c, v in zip(b.region, b.activity, b.item, b.column, b.value)}
-    return d["_base"]
+        d["_base"] = table(d["base"])
+    if year is None:
+        return d["_base"]
+    key = ("_base", int(year))
+    if key not in d:
+        d[key] = dict(sorted({**d["_base"], **table(d["year_data"](int(year)))}.items()))
+    return d[key]
+
+
+def trend_levels(year: int, d: dict = None) -> dict:
+    """{(regional unit, production activity): level, 1000 ha or heads} of the simulation year: CAPRI's DATA "LEVL"
+    "TRD" of its regional units (RU) and production activities (MPACT), at which the year's premium chain runs
+    (policy/def_endCut.gms's limit, rd_logic.gms's rates)."""
+    d = d or data()
+    return {(r, a): v for (r, a, i, c), v in _base(d, year).items()
+            if i == "LEVL" and c == "TRD" and r in d["ru"] and a in d["mpact"]}
 
 
 def mtr_series(sim_year: int, base_year: int, d: dict = None) -> _Series:
@@ -476,10 +503,11 @@ def policy_inputs(Y: dict, schemes, d: dict = None):
     return decl, ceil
 
 
-def _unit_data(d, units, ms_of, col_levels: dict):
+def _unit_data(d, units, ms_of, col_levels: dict, sim_year: int):
     """levels, yields, historical yields and young animals' inputs of the units and their member states at the base
-    year (calc_mtr_top.gms l. 194-201), the levels of the EU-10's and BUR's at TRD."""
-    base = _base(d)
+    year (calc_mtr_top.gms l. 194-201), the levels of the EU-10's and BUR's at TRD and the historical yields at Y of
+    the simulation year."""
+    base = _base(d, sim_year)
     eu10 = set(_ms_members(d, "EU010000")) | set(_ms_members(d, "BUR"))
     regions = set(units) | set(ms_of.values())
     lev, yl, hs, sl = {}, {}, {}, {}
@@ -545,8 +573,9 @@ def _pass(d, units, decl, ceil, levels, *, yields=None, hist=None, slaughter=Non
     return res["prme"], weight
 
 
-def base_payments(Y: dict, units, d: dict = None) -> dict:
-    """{(unit, scheme): million EUR} of PSDPAY_MTR_EL at the base year's data (step 3; aggreg_ppepay.gms l. 109-110)."""
+def base_payments(Y: dict, units, sim_year: int, d: dict = None) -> dict:
+    """{(unit, scheme): million EUR} of PSDPAY_MTR_EL at the base year's data (step 3; aggreg_ppepay.gms l. 109-110),
+    with the simulation year's columns calc_mtr_top.gms reads (_unit_data)."""
     d = d or data()
     from capri_mod.data.definitions import capri_ms
     mtr_el = set(d["sets"]["PSDPAY_MTR_EL"])
@@ -558,7 +587,7 @@ def base_payments(Y: dict, units, d: dict = None) -> dict:
     out = {}
     for m, us in by_ms.items():
         ms_of = {u: m for u in us}
-        lev, yl, hs, sl = _unit_data(d, us, ms_of, None)
+        lev, yl, hs, sl = _unit_data(d, us, ms_of, None, sim_year)
         prme, _ = _pass(d, us, decl, ceil, lev, yields=yl, hist=hs, slaughter=sl, lu=lu)
         terms = defaultdict(lambda: ([], []))
         for (u, a, s), p in prme.items():
@@ -798,7 +827,7 @@ def mtr_key(units, levels: dict, sim_year: int, base_year: int, d: dict = None, 
     from capri_mod.data.definitions import capri_ms
     P = mtr_series(sim_year, base_year, d)
     Y = declarations_of_year(P, sim_year, d)
-    pay = base_payments(Y, units, d)
+    pay = base_payments(Y, units, sim_year, d)
     budget = decoupled_budgets(pay, Y, sim_year, units, d)
     decl, ceil = decoupled_declarations(budget, Y, units, d)
     by_ms = defaultdict(list)

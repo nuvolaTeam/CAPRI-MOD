@@ -29,9 +29,10 @@ class PolicyBlock:
 
             sum of the crop columns (CAPRI's MCACT) + the idled histosols - o <= the region's trend area
 
-        so a hectare beyond the trend area earns no area payment. In the simulation year of CAPRI's trend levels
-        (cap14_settings.csv trend_year), where the member state has a ceiling of a cut scheme (setting
-        supply.entitlement_limit). CAPRI has one overshoot per cut scheme with the same limit: their sum is this one
+        so a hectare beyond the trend area earns no area payment. In a simulation year other than the base year (its
+        trend levels CAPRI's DATA "TRD" of the year, capri_mod/supply/entitlements.py crop_trend_levels; a run of the
+        base year itself holds no limit, as before 13 December 2026), where the member state has a ceiling of a cut
+        scheme (setting supply.entitlement_limit). CAPRI has one overshoot per cut scheme with the same limit: their sum is this one
         column at the sum of the cuts. At the calibration point the crops are at their trend levels (CAPRI's TRD is
         its 2030 calibration level), the overshoot zero, a kink where the row's multiplier can be anything between 0
         and the cut. CAPRI's calibration holds the row (m_capMod, supply_model.gms l. 5447-5450; calibrate_supply.gms
@@ -44,15 +45,14 @@ class PolicyBlock:
         if not getattr(type(self), "entitlement_limit", False):
             return Qa, ca, Aa, ba, start
         sim = getattr(self.data, "sim_year", None)
-        d = _entl.data()
-        if sim is None or int(sim) != int(d["settings"]["trend_year"]["TRD"]):
+        if sim is None or str(int(sim)) == str(_inputs.base_year()):
             return Qa, ca, Aa, ba, start
         lim = _entl.region_limit(self.data.region_id, list(self.acts), int(sim))
         if lim is None:
             return Qa, ca, Aa, ba, start
         cut, limit, cols = lim
 
-        lev = d["levels"].get(self.data.region_id) or {}
+        lev = _entl.crop_trend_levels(int(sim)).get(self.data.region_id) or {}
         # CAPRI's sumEntl_ and overShotEntl_ (equations/supply_model/premiums.py); iHisCr and iHisGr are CAPRI crop
         # activities (MCACT): the idled histosols keep their entitlements
         from capri_mod.supply.equations.supply_model.premiums import overShotEntl_

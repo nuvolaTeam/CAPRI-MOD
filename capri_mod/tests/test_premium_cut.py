@@ -3,15 +3,12 @@ from a value or a quantity ceiling, a ceiling written EPS, the cut passed down t
 ceiling from its member states, the modification factor in place of the weight."""
 from __future__ import annotations
 
-from pathlib import Path
-
-import pandas as pd
 import pytest
 
 from capri_mod.data.definitions import capri_ms
 from capri_mod.policy import cap14_premiums as C
+from capri_mod.policy.mtr import trend_levels
 from capri_mod.policy.premium_cut import EPS, CeilingRegions, ceiling_cut, premiums
-from capri_mod.paths import data_dir_of
 
 
 def test_the_cut_is_one_over_the_largest_overshoot():
@@ -95,14 +92,13 @@ def test_the_coupled_support_cuts_follow_capris_2030_reference():
     cap14_premiums.py), the premium groups' activities, the trend levels: the cut of the crops' schemes in France and
     Spain equals CAPRI's 2030 reference (dataOut CUTT, used as a check): 328 and 151 unit x scheme pairs within 1e-5;
     three of them written here."""
-    root = Path(__file__).resolve().parents[2]
-    lev = pd.read_csv(data_dir_of(root) / "2017" / "policy" / "cap14_entitlement_levels.csv")
+    trend = trend_levels(2030)
     ref = {("FR100000", "vcs-61-France-Cereals"): 0.8249780174902113,
            ("FR100000", "vcs-81-France-Fruit and vegetables"): 0.13722371814383494,
            ("ES300000", "vcs-125-Spain-Grain legumes"): 0.0229490678925722}
     for ms in ("FR000000", "ES000000"):
-        units = [r for r in lev.region.unique() if capri_ms(r) == ms and r != ms]
-        levels = {(r.region, r.activity): r.trd_kha for r in lev[lev.region.isin(units)].itertuples()}
+        units = [r for r in dict.fromkeys(r for r, _ in trend) if capri_ms(r) == ms and r != ms]
+        levels = {k: v for k, v in trend.items() if k[0] in set(units)}
         prmd, weight, ceil = C.coupled_premiums(units, levels, 2030)
         out = premiums(levels, prmd, weight, ceil, CeilingRegions(member_states={ms: units}))
         for k, v in ref.items():
@@ -115,13 +111,12 @@ def test_the_area_schemes_premiums_follow_capris_2030_reference():
     (PGSAPS) where the member state has a 2030 ceiling of the scheme (K136's chain), cut to it with the trend levels:
     the premium per hectare equals CAPRI's 2030 reference PRME (dataOut, used as a check) at all 17928 unit x activity
     x scheme records within 1e-7; four of them written here (Poland a SAPS member state, Denmark one unit)."""
-    root = Path(__file__).resolve().parents[2]
-    lev = pd.read_csv(data_dir_of(root) / "2017" / "policy" / "cap14_entitlement_levels.csv")
+    trend = trend_levels(2030)
     ref = {("PL110000", "SWHE", "DPBPS_SAPS"): 119.55753491809446, ("PL110000", "SWHE", "DPGREEN"): 65.19316121640671,
            ("DEA10000", "GRAE", "DPFIRHA"): 19.988459143036692, ("DK000000", "BARL", "DPNATCO"): 0.9990719432299865}
     for ms in ("PL000000", "DE000000", "DK000000"):
-        units = [r for r in lev.region.unique() if capri_ms(r) == ms and r != ms] or [ms]
-        levels = {(r.region, r.activity): r.trd_kha for r in lev[lev.region.isin(units)].itertuples()}
+        units = [r for r in dict.fromkeys(r for r, _ in trend) if capri_ms(r) == ms and r != ms] or [ms]
+        levels = {k: v for k, v in trend.items() if k[0] in set(units)}
         prmd, weight, ceil = C.area_premiums(units, levels, 2030)
         out = premiums(levels, prmd, weight, ceil, CeilingRegions(member_states={ms: units}))
         for k, v in ref.items():

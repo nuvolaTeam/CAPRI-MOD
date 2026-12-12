@@ -33,6 +33,7 @@ Typical use
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
@@ -986,7 +987,7 @@ def calibration_of(settings: dict) -> dict:
         return (settings or {}).get(name) or {}
     baseline = str(section("run").get("baseline", "capri_ref"))
     pmp = str(section("supply").get("pmp_source", "capri"))
-    if pmp in ("capri", "capri2030"):
+    if pmp == "capri" or re.fullmatch(r"capri\d{4}", pmp):          # CAPRI's terms of a named year (until 4 December 2026)
         missing = [p for p in PMP_PARTS if p not in (section("supply").get("pmp_capri_parts") or PMP_PARTS)]
         pmp_terms = "CAPRI" if not missing else "CAPRI except " + ", ".join(missing) + " (own)"
     else:

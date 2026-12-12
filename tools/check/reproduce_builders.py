@@ -280,6 +280,10 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_norway_premiums", ["--gams", str(GAMS)], [GAMS / "policy" / "norw_pol.gms"]),
     ("build_mtr_inputs", ["--gams", str(GAMS)], [GAMS / "pol_input" / "mtr_until2013.gms", GAMS / "policy" / "calc_mtr_top.gms",
                                                 GAMS / "scen" / "base_scenarios" / "CAP_2014_2020.gms"]),   # sim_ini's listings: the raw set (ReferenceDir)
+    # DATA of the premium chain at the simulation year's TRD and Y: the year's sim_ini; the base year's in CAPRI's ex-post
+    # mode (13 December 2026: these columns were the 2030 ones in mtr_base_data.csv and cap14_entitlement_levels.csv)
+    ("build_mtr_inputs", ["--year", "2017"], []),
+    ("build_mtr_inputs", ["--year", "2030"], []),
     ("build_premium_policy_inputs", [], []),   # sim_ini's listings: the raw set (ReferenceDir)
     ("build_eu_market_blocks", ["--agg", str(GAMS / "aggregation" / "defaultA.agg")], [GAMS / "aggregation" / "defaultA.agg"]),
     ("build_organic_yield_gap", [], [GAMS]),                       # the raw set's dat/pesticides/p_organic_yld_gap
