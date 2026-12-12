@@ -52,10 +52,13 @@ def mann_days(raw=None, year="2030"):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))
     from raw_set import dataout
     acts = sorted(a.decode() for a in ANIMALS)
-    t = dataout(filters=[("d5", "=", year), ("d3", "in", acts)], raw=raw)
+    t = dataout(f"results/capmod/res_2_17{str(year)[-2:]}greendeal_refdefaulta",
+                filters=[("d5", "=", str(year)), ("d3", "in", acts)], raw=raw)
     it = ("MANN", "DAYS", "LEVL")
     t = t[t.d2.isin(it) | t.d3.isin(it) | t.d4.isin(it)]
-    with open(OUT.parents[2] / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv", "w", newline="") as g:
+    folder = OUT.parents[2] / "baselines" / "capri_greendeal_ref" / f"17{str(year)[-2:]}" / "abatement" / "ammonia"
+    folder.mkdir(parents=True, exist_ok=True)
+    with open(folder / f"capri_mann_days_{year}.csv", "w", newline="") as g:
         w = csv.writer(g); w.writerow(["region", "activity", "item", "value"])
         for r in zip(t.d1, t.d3, t.d4, t.value.astype(float)):
             w.writerow(r)
@@ -85,14 +88,16 @@ def mann_days_2017(raw=None):
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
+    year = "2030"
     if sys.argv[1:2] == ["--year"]:
-        assert sys.argv[2] in ("2017", "2030"), sys.argv[2]
-        if sys.argv[2] == "2017":
+        assert sys.argv[2] in ("2017", "2030", "2040", "2050"), sys.argv[2]
+        year = sys.argv[2]
+        if year == "2017":
             raw = Path(sys.argv[4]) if sys.argv[3:4] == ["--raw"] else None
             print("MANN/DAYS rows (2017):", mann_days_2017(raw))
             sys.exit(0)
         sys.argv = sys.argv[:1] + sys.argv[3:]
-    (OUT.parents[2] / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia").mkdir(parents=True, exist_ok=True)
     raw = Path(sys.argv[2]) if sys.argv[1:2] == ["--raw"] else None
-    print("p_Heads rows:", heads(raw))
-    print("MANN/DAYS rows:", mann_days(raw))
+    if year == "2030":                          # CAPRI's AD base data, of no simulation year: written by the 2030 run
+        print("p_Heads rows:", heads(raw))
+    print("MANN/DAYS rows:", mann_days(raw, year))

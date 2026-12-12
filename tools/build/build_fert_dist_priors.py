@@ -81,7 +81,7 @@ def ngrp(c: str) -> str:
     return GROUP.get(c, "OAFC")
 
 
-def check_dumps(raw, pri: pd.DataFrame):
+def check_dumps(raw, pri: pd.DataFrame, year: int = 2030):
     """Compare with CAPRI's priFertDist results (postModePerHa and accuracy, NITF, 2030) of every country on the raw
     set (results/fert/priFertDist_<CC>1730defaulta; until 9 December 2026 the six countries of the export
     priFertDist_1730defaulta.zip)."""
@@ -89,14 +89,14 @@ def check_dumps(raw, pri: pd.DataFrame):
     import pyarrow.parquet as pq
     from raw_set import raw_file
     got = {}
-    for src in country_sources("results/fert/priFertDist_<CC>1730defaulta"):
+    for src in country_sources(f"results/fert/priFertDist_<CC>17{str(year)[-2:]}defaulta"):
         t = pq.read_table(raw_file(f"{src}/p_priFertDist.parquet", raw), filters=[
             ("d2", "in", ["postModePerHa", "accuracy"]), ("d3", "in", ["MINE", "EXCR", "CRES"]), ("d4", "=", "NITF"),
-            ("d6", "=", "2030")]).to_pandas()
+            ("d6", "=", str(year))]).to_pandas()
         t = t[t.value.notna() & t.d5.str.fullmatch(r"[A-Z]+")]
         got.update({(r, st, d, g): float(v) for r, st, d, g, v in zip(t.d1, t.d2, t.d3, t.d5, t.value)})
     acc = [v for (r, s, d, g), v in got.items() if s == "accuracy"]
-    print(f"priFertDist results: {len(got)} values; accuracy 2030 min {min(acc):.3g} max {max(acc):.3g}")
+    print(f"priFertDist results: {len(got)} values; accuracy {year} min {min(acc):.3g} max {max(acc):.3g}")
     col = {"MINE": "mine_kg_ha", "EXCR": "excr_kg_ha", "CRES": "cres_kg_ha"}
     p = pri.set_index(["capri_region", "ngrp"])
     worst, n = 0.0, 0
@@ -111,7 +111,13 @@ def check_dumps(raw, pri: pd.DataFrame):
     print(f"postModePerHa against the extract: {n} values, worst relative difference {worst:.2e}")
 
 
-SRC = DATA_DIR / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta" / "fert_dist_dataout_2030.parquet"
+def source_extract(year: int = 2030) -> Path:
+    """The kept extract of the reference's fertiliser distribution records at a simulation year."""
+    return (DATA_DIR / "sources" / "raw" / "capri" / "results" / f"res_2_17{str(year)[-2:]}greendeal_refdefaulta"
+            / f"fert_dist_dataout_{year}.parquet")
+
+
+SRC = source_extract(2030)
 NGRPS = ("WHEA", "BARL", "MAIZ", "CERE", "RAPN", "SUNF", "SOYA", "PULS", "POTA", "SUGB", "MAIF", "ROOF", "OFAR",
          "GRAS", "OAFC", "VEGE", "PERM")
 #: CAPRI crops (MCACT) whose LEVL make up the group areas; GRAS = GRAE + GRAI
@@ -119,13 +125,14 @@ CROPS = tuple(sorted(set(GROUP) | {"OIND", "NURS", "TEXT", "TOBA", "FALL", "NECR
                                    "PARI", "OFRU", "TOMA", "OVEG", "FLOW", "OCRO", "NONF", "ROOF", "OFAR", "MAIF"}))
 
 
-def extract(raw=None) -> pd.DataFrame:
+def extract(raw=None, year: int = 2030) -> pd.DataFrame:
     """The 2030 reference's records used (tools/lib/raw_set.dataout; until 9 December 2026 grepped from the dump
     res_2_1730greendeal_refdefaulta.zip): the crops' fertDist flows of NITF and LEVL, AGGT's per-ha items of NITF."""
     from raw_set import dataout
     PERHA = ("nutNed_mine_loss_gasRunTot_perha", "fertDist_mine_perha", "nutNed_excr_unavailable_perha",
              "fertDist_excr_perha")
-    t = dataout(filters=[("d5", "=", "2030"), ("d4", "in", ["NITF", "LEVL"])], raw=raw)
+    t = dataout(f"results/capmod/res_2_17{str(year)[-2:]}greendeal_refdefaulta",
+                filters=[("d5", "=", str(year)), ("d4", "in", ["NITF", "LEVL"])], raw=raw)
     d2, d3, d4 = t.d2, t.d3, t.d4
     keep = ((d2.isin(["fertDist_mine", "fertDist_excr", "fertDist_cres"]) & d3.isin(CROPS) & (d4 == "NITF"))
             | ((d2 == "") & d3.isin(CROPS) & (d4 == "LEVL"))
@@ -274,18 +281,18 @@ def per_ha_regions(per_ha: dict) -> set:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
-    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's reference) or 2017 (the base year)")
+    ap.add_argument("--year", type=int, default=2030, choices=(2017, 2030, 2040, 2050),
+                    help="a simulation year (CAPRI's reference) or 2017 (the base year)")
     ap.add_argument("--download", action="store_true", help="with --year 2017: read the raw set (else the kept extract)")
     a = ap.parse_args()
     if a.year == 2017:
         return main_bas(a.download)
-    if a.year != 2030:
-        raise SystemExit(f"--year {a.year}: 2030 or 2017 (the base year)")
-    src = extract(a.raw)
-    SRC.parent.mkdir(parents=True, exist_ok=True)
-    write_source(src, SRC, index=False)
-    print(f"extracted {len(src)} rows -> {SRC.relative_to(ROOT)}")
-    src = read_source(SRC)
+    source_file = source_extract(a.year)
+    src = extract(a.raw, a.year)
+    source_file.parent.mkdir(parents=True, exist_ok=True)
+    write_source(src, source_file, index=False)
+    print(f"extracted {len(src)} rows -> {source_file.relative_to(ROOT)}")
+    src = read_source(source_file)
     v = {(r.region, r.item, r.product): r.value for r in src.itertuples(index=False)}
     # CAPRI's regions (RU: NUTS2, or the country where it has one region) and, for the model regions without a
     # CAPRI region of their own (Berlin, Hamburg, Bremen, ...), the country (NUTS0 code; level "nuts0")
@@ -328,14 +335,15 @@ def main():
         for c, x in area.items():
             mrows.append(dict(capri_region=r, model_crop=rev.get(c, c), ngrp=ngrp(c), area=x))
     pri = pd.DataFrame(rows).sort_values(["capri_region", "ngrp"])
-    pri.to_csv(ENV30 / "fert_dist_priors_2030.csv", index=False)
+    environment = ENV30.parent.parent / f"17{str(a.year)[-2:]}" / "environment"
+    pri.to_csv(environment / f"fert_dist_priors_{a.year}.csv", index=False)
     mg = pd.DataFrame(mrows).groupby(["capri_region", "model_crop", "ngrp"], as_index=False).area.sum()
     mg["share"] = mg.area / mg.groupby(["capri_region", "model_crop"]).area.transform("sum")
-    mg.drop(columns="area").to_csv(ENV30 / "fert_dist_crop_groups_2030.csv", index=False)
-    print(f"fert_dist_priors_2030.csv: {len(pri)} rows, {pri[pri.level == 'ru'].capri_region.nunique()} CAPRI regions in "
+    mg.drop(columns="area").to_csv(environment / f"fert_dist_crop_groups_{a.year}.csv", index=False)
+    print(f"fert_dist_priors_{a.year}.csv: {len(pri)} rows, {pri[pri.level == 'ru'].capri_region.nunique()} CAPRI regions in "
           f"{pri.capri_region.str[:2].nunique()} countries")
     print(f"mineral efficiency: median {pri.mine_eff.median():.3f}; manure availability median {pri.excr_avail.median():.3f}")
-    check_dumps(a.raw, pri)
+    check_dumps(a.raw, pri, a.year)
 
 
 if __name__ == "__main__":
