@@ -1,0 +1,117 @@
+"""capri-mod's own DATA of CAPRI's sim_ini at a simulation year: the year data CAPRI's baseline calibration writes to
+sim_ini_2<BAS><SIM> (capmod/create_sim_ini_gdx.gms l. 34, which includes capmod/load_base_data_and_trends.gms, and
+l. 146-149, 309-369), from CAPREG's base year and CAPTRD's trends of the year, every member state.
+
+CAPRI writes sim_ini at the end of its baseline calibration; the raw set holds CAPRI's for 2030 only (sim_ini_21730).
+The year data are the ports the feed chain runs (capri_mod/feed/chain.py year_data: capri_mod/projection/equations/
+load_base_data_and_trends.py and create_sim_ini_gdx_data.py), per member state, on CAPREG's 2017 results and the raw
+set's trends of the year (results/baseline/trends_17<YY>, tools/lib/feed_chain_inputs.py). Not yet in them: the
+positions create_sim_ini_gdx.gms sets from the market model's calibration (arm/market1.gms: the "CUR" and "CAL"
+columns, the market balance items at "BAS") and the aggregates it sets after l. 369 (UAAR and GRAS LEVL, l. 104-112);
+tools/check/check_sim_ini_data.py lists what differs from CAPRI's sim_ini_21730 at 2030.
+
+Output: capri_data/sources/intermediate/simini/sim_ini_2<BAS><SIM>/DATA.parquet in the raw set's layout of sim_ini's
+DATA (d1 region, d2 column, d3 row, d4 position, value, special): the member states' regions (the member state and
+its regional units), every position the ports write ("BAS", "TRD", "Y", "CAL").
+
+With --chain the whole feed chain runs (capri_mod/feed/chain.py feed_chain: the requirements, the baseline feed
+calibration, the simulation's start, create_sim_ini_gdx.gms l. 421-461): DATA takes the animals' days at "Y" of the
+start (DATA_DAYS_Y), and the start's symbols are written beside it in the same layout: p_animReq (region, activity,
+technology, item), p_animProdDays (region, activity, technology), p_minFeedShare and p_maxFeedShare (region,
+activity, technology, feed), p_animExcrProtCorrFact (region, activity, technology, "Y") and v_feedInpCoeff (region,
+activity, technology, feed: its level).
+
+    python tools/build/build_sim_ini_data.py [--year 2030 | 2040 | 2050] [--ms DK,AT] [--chain]
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+import time
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+sys.path[:0] = [str(ROOT / "tools" / folder) for folder in ("lib", "build")]
+from _sources_io import write_source  # noqa: E402  (capri_data/sources: Parquet)
+from paths import SOURCES, capri_year_code  # noqa: E402  (CAPRI's material, CAPRI's %BAS%%SIMY%)
+
+#: the countries with CAPREG's base-year results (capri_sources/reference/capreg_base/17/<CC>.csv.gz), CAPRI's codes
+CAPREG_BASE = SOURCES / "reference" / "capreg_base" / "17"
+
+
+def sim_ini_folder(year: int) -> Path:
+    """The folder of capri-mod's own sim_ini of a simulation year (sim_ini_2<BAS><SIM>, as CAPRI names its file)."""
+    return DATA_DIR / "sources" / "intermediate" / "simini" / f"sim_ini_2{capri_year_code(year)}"
+
+
+def member_state_year_data(country_code: str, year: int) -> list:
+    """The year data of one member state's regions: [(region, column, row, position, value)] of every nonzero cell."""
+    import feed_chain_inputs as fci
+    from capri_mod.feed import chain
+    inputs = fci.chain_inputs(country_code, year=year)
+    D, _S, member_regions, _exo, _techn_fact = chain.year_data(inputs)
+    return [(region, column, row, position, value)
+            for (position, column, row), cells in D.c.items()
+            for region, value in cells.items() if region in member_regions and value != 0]
+
+
+def member_state_chain(country_code: str, year: int) -> dict:
+    """The whole feed chain of one member state: {symbol: [(d1, ..., value)]} of DATA (the year data with the start's
+    days at "Y") and the start's symbols (module docstring), the member state's regions only."""
+    import feed_chain_inputs as fci
+    from capri_mod.data.definitions import capri_set
+    from capri_mod.feed import chain
+    feeds = frozenset(capri_set("FEED"))                 # CAPRI's feeds (capri_data/codes/capri)
+    result = chain.feed_chain(fci.chain_inputs(country_code, year=year))
+    regions = set(result.regions)
+    D = result.D
+    for (region, activity), days in result.si.DATA_DAYS_Y.items():
+        D.set(region, activity, "DAYS", "Y", days)
+    out = {"DATA": [(region, column, row, position, value)
+                    for (position, column, row), cells in D.c.items()
+                    for region, value in cells.items() if region in regions and value != 0]}
+    symbols = {"p_animReq": result.st.p_animReq, "p_animProdDays": result.st.p_animProdDays,
+               "p_minFeedShare": result.st.p_minFeedShare, "p_maxFeedShare": result.st.p_maxFeedShare,
+               "p_animExcrProtCorrFact": {(*key, "Y"): value for key, value in result.a.p_animExcrProtCorrFact_Y.items()},
+               # CAPRI's v_feedInpCoeff(RU, MAACT, A, FEED) is declared on the feeds; the chain's start also holds the
+               # feed groups' rows (FeedCons, FeedTotal, ...) it works with, which sim_ini does not store
+               "v_feedInpCoeff": {key: value for key, value in result.a.v_feedInpCoeff_L.items()
+                                  if key[3] in feeds}}
+    for name, cells in symbols.items():
+        out[name] = [(*key, value) for key, value in cells.items() if key[0] in regions and value != 0]
+    return out
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2040, 2050))
+    ap.add_argument("--ms", default="", help="countries (CAPRI's two-letter file codes, e.g. DK,TU); default all")
+    ap.add_argument("--chain", action="store_true", help="run the whole feed chain (module docstring)")
+    a = ap.parse_args()
+    countries = [c for c in a.ms.split(",") if c] or sorted(p.name.split(".")[0] for p in CAPREG_BASE.glob("*.csv.gz"))
+    rows_of, started = {}, time.time()
+    for country_code in countries:
+        symbols = (member_state_chain(country_code, a.year) if a.chain
+                   else {"DATA": member_state_year_data(country_code, a.year)})
+        for name, rows in symbols.items():
+            rows_of.setdefault(name, []).extend(rows)
+        print(f"{country_code}: " + ", ".join(f"{name} {len(rows)}" for name, rows in symbols.items())
+              + f" ({time.time() - started:.0f} s)", flush=True)
+    folder = sim_ini_folder(a.year)
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, rows in rows_of.items():
+        width = len(rows[0]) - 1 if rows else 1
+        keys = [f"d{i}" for i in range(1, width + 1)]
+        table = pd.DataFrame(rows, columns=keys + ["value"]).sort_values(keys)
+        table["special"] = ""
+        write_source(table, folder / f"{name}.parquet", index=False)
+        print(f"wrote {folder / name}.parquet: {len(table)} cells, {table.d1.nunique()} regions")
+
+
+if __name__ == "__main__":
+    main()

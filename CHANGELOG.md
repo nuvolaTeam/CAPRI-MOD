@@ -25,6 +25,20 @@ and `docs/KNOWN_ISSUES.md`.
 
 ---
 
+## 2026-12-12: capri-mod's own sim_ini of a simulation year, first steps (2040 and 2050)
+
+`tools/build/build_sim_ini_data.py --year` builds the year data CAPRI's baseline calibration writes to its sim_ini
+(capmod/create_sim_ini_gdx.gms with load_base_data_and_trends.gms), every member state, from CAPREG's base year and the
+raw set's CAPTRD trends of the year (`results/baseline/trends_17<YY>`; tools/lib/feed_chain_inputs.py reads them from
+the raw set for any year, the 2030 records equal to the local trends_1730.csv), through the ports the feed chain runs;
+with `--chain` the whole feed chain and the simulation start's symbols (p_animReq, p_animProdDays, p_minFeedShare,
+p_maxFeedShare, p_animExcrProtCorrFact, v_feedInpCoeff). Written to
+`capri_data/sources/intermediate/simini/sim_ini_2<BAS><SIM>/` in the raw set's layout (not yet in the pipeline).
+`tools/check/check_sim_ini_data.py` compares it with CAPRI's sim_ini of the year: at 2030 against sim_ini_21730 the
+cells both hold are within 1% in BAS 100.00%, TRD 98.92%, Y 99.95%, and in all of p_animReq (31,662), p_animProdDays,
+p_minFeedShare, p_maxFeedShare, p_animExcrProtCorrFact and v_feedInpCoeff (34,602; 64 only in CAPRI's); missing: the
+market model's columns (CAL, CUR) and the positions CAPRI sets after the year data.
+
 ## 2026-12-12: capri-mod's own calibration the default for 2030
 
 `supply.pmp_source`, `supply.land_terms` and `market.gl_terms` are `"recipe"` by default (the project lead, 12 December
