@@ -25,6 +25,23 @@ and `docs/KNOWN_ISSUES.md`.
 
 ---
 
+## 2026-12-12: capri-mod's own calibration the default for 2030
+
+`supply.pmp_source`, `supply.land_terms` and `market.gl_terms` are `"recipe"` by default (the project lead, 12 December
+2026: "we already tested our calibration and the results are good, switch to our calibration for 2030"). A 2030 run
+now reads capri-mod's own terms, built by the ports of CAPRI's calibrations from CAPRI's data and priors:
+`supply/pmp_recipe_2030*.csv` instead of `supply/pmp_capri_2030*.csv` (CAPRI's `pmppar_21730<CC>`),
+`supply/land_market_2030_recipe*.csv` instead of `supply/land_market_2030*.csv`, and `market/gl_demand_*_2030_recipe.csv`
+instead of `market/gl_demand_*_2030.csv` (CAPRI's `elas_2_1730`). Against CAPRI's terms: the PMP terms 99.84% within 1%
+(19 outside), the land terms about 54% (CAPRI's solver stops before the optimum of its own estimation; ours fits CAPRI's
+priors at least as well in all 245 units), the GL demand elasticities 99.84%, the supply elasticities 99.6% of the
+own-price pairs (outside: Germany's maize, other cereals and rapeseed, as with CAPRI's terms, and France's oats); the
+Green Deal 2030 run on them (job y's ckpt25own_gd) within 8.2e-5 of the baseline on CAPRI's terms and within 0.1
+points of its Green Deal results. CAPRI's terms stay in the repository and `"capri"` selects them. The rest of the 2030
+calibration is still read from CAPRI (the feed calibration, the fertiliser priors, the market's other terms). A 2040 or
+2050 run stops on the missing `pmp_recipe_<year>` until those years' recipe is built. test_capri.py's check of the
+intensity splits with CAPRI's terms sets `"capri"` itself.
+
 ## 2026-12-12: the baseline folder renamed capri_ref (was capri_greendeal_ref)
 
 `capri_data/baselines/capri_greendeal_ref` is now `capri_data/baselines/capri_ref`, and the run setting

@@ -5330,17 +5330,20 @@ def test_intensity_splits_take_the_2030_curvature_with_capris_2030_terms(data):
     """K61: at the 2030 market year with CAPRI's 2030 terms (pmp_source capri2030), the dairy, cattle and grassland
     splits take CAPRI's 2030 p_pmpQuadTechn of their two variants (q_<x>_capri2030); at 2017 the base year's."""
     from capri_mod.supply.supply_module import SupplyModule
-    sm = SupplyModule.__new__(SupplyModule)
-    assert sm.pmp_source == "capri" and sm.pmp_capri_parts == ("crops", "animals", "feed", "land")   # settings
-    di = data["dairy_intensity"].loc["AT110000"]
-    d30 = dict(data, market_year=2030)
-    out = sm._intensity_q_at(d30, di, ("q_low", "q_high"), "animals")
-    assert out["q_low"] == pytest.approx(float(di["q_low_capri2030"])) and "q_low_capri2030" not in out.index
-    out17 = sm._intensity_q_at(dict(data, market_year=2017), di, ("q_low", "q_high"), "animals")
-    assert out17["q_low"] == pytest.approx(float(di["q_low"]))
     from capri_mod import settings as S
-    with S.override({"supply.pmp_capri_parts": ["crops"]}):
-        assert sm._intensity_q_at(d30, di, ("q_low", "q_high"), "animals")["q_low"] == pytest.approx(float(di["q_low"]))
+    sm = SupplyModule.__new__(SupplyModule)
+    # CAPRI's terms: an option since 12 December 2026 (the default is capri-mod's own calibration, "recipe")
+    with S.override({"supply.pmp_source": "capri"}):
+        assert sm.pmp_source == "capri" and sm.pmp_capri_parts == ("crops", "animals", "feed", "land")   # settings
+        di = data["dairy_intensity"].loc["AT110000"]
+        d30 = dict(data, market_year=2030)
+        out = sm._intensity_q_at(d30, di, ("q_low", "q_high"), "animals")
+        assert out["q_low"] == pytest.approx(float(di["q_low_capri2030"])) and "q_low_capri2030" not in out.index
+        out17 = sm._intensity_q_at(dict(data, market_year=2017), di, ("q_low", "q_high"), "animals")
+        assert out17["q_low"] == pytest.approx(float(di["q_low"]))
+        with S.override({"supply.pmp_capri_parts": ["crops"]}):
+            assert sm._intensity_q_at(d30, di, ("q_low", "q_high"), "animals")["q_low"] == pytest.approx(
+                float(di["q_low"]))
 
 
 def test_fert_partial_slack_as_capris_greendeal_group(data):

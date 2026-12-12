@@ -202,14 +202,18 @@ ecosetaside_hold_tol = 1e-6
 # PMP terms: "capri" (CAPRI's exported terms of its baseline calibration at the simulation year, projection.sim_year:
 # pmppar_2<BAS><SIM>; CAPRI's recipe at its base-year point in a base-year run; "capri2030" until 4 December 2026) or "recipe"
 # (capri-mod's own with CAPRI's recipe); activities without a term are held at their level ("elasticity", the legacy
-# calibration from CAPRI's elasticities, removed 28 October 2026; the supply audit's finding S13, ARCHITECTURE_REFACTOR.md section 5.2)
-pmp_source = "capri"
+# calibration from CAPRI's elasticities, removed 28 October 2026; the supply audit's finding S13, ARCHITECTURE_REFACTOR.md section 5.2).
+# "recipe" by default since 12 December 2026 (the project lead: capri-mod's own calibration for 2030, tested against
+# CAPRI's terms: the recipe's terms 99.84% within 1%, the supply elasticities 99.6%, the Green Deal 2030 run within 0.1
+# points of the run on CAPRI's terms); "capri" until then, and still to reproduce CAPRI's terms exactly
+pmp_source = "recipe"
 # with "capri": which parts take CAPRI's terms
 pmp_capri_parts = ["crops", "animals", "feed", "land"]
 # the land market's land-type terms at the simulation year: "capri" (CAPRI's stored p_pmpQuadLandTypes) or "recipe"
 # (capri-mod's own: the port of CAPRI's land supply estimation solved to its optimum, which CAPRI's CONOPT stops short
-# of; land_market_<SIMY>_recipe.csv, tools/build/build_land_market.py --terms recipe)
-land_terms = "capri"
+# of; land_market_<SIMY>_recipe.csv, tools/build/build_land_market.py --terms recipe). "recipe" by default since
+# 12 December 2026 with pmp_source (the project lead), "capri" until then
+land_terms = "recipe"
 # PMP cross terms between activities: "capri" (CAPRI's structure, p_useCropSpecificQMatrix 0) or "none" (diagonal only)
 pmp_cross_terms = "capri"
 # CAPRI's land market (p_landIsFixedinScenario 0, Trustee_land variant): land types as variables
@@ -697,8 +701,9 @@ fd_max_iter = 100
 # The GL food demand system's terms (p_pdGL, p_pbGL): "capri" CAPRI's calibration of the run's year (elas_2_<BAS><SIM>,
 # tools/build/build_gl_demand.py); "recipe" capri-mod's own calibration at the 2030 point, the port of CAPRI's (the first block
 # of the market calibration, capri_mod/pipeline/market_calibration; gl_demand_*_2030_recipe.csv): the same elasticities
-# within 1% (own-price and income all), the commitments' total at CAPRI's bound where CAPRI's is (docs/KNOWN_ISSUES.md: the GL demand calibration's commitments)
-gl_terms = "capri"
+# within 1% (own-price and income all), the commitments' total at CAPRI's bound where CAPRI's is (docs/KNOWN_ISSUES.md: the GL demand calibration's commitments).
+# "recipe" by default since 12 December 2026 with supply.pmp_source (the project lead), "capri" until then
+gl_terms = "recipe"
 # The land rows of the non-EU regions' farm profit (ProfitAgr, reports/welfare.gms l. 296-328 with %supremaMrk%;
 # capri_mod/market/welfare.py _welfare_agr_land; register DEP-43): "capri" as CAPRI's code has them, the sign the
 # market's calibration gave them (arm/market1.gms l. 593) left as it is, so a higher rent raises the farms' profit
