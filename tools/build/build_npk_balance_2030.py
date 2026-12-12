@@ -87,7 +87,7 @@ import pandas as pd
 import functools as _ft
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
 from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
-from raw_set import reference_listing  # noqa: E402  (sim_ini_21730 on the raw set)
+from raw_set import reference_listing, sim_ini_source  # noqa: E402  (a year's sim_ini: CAPRI's 2030 on the raw set, else ours)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
@@ -95,6 +95,23 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 ENV = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment"
+#: the simulation years of CAPRI's Green Deal references on the raw set
+SIMULATION_YEARS = (2030, 2040, 2050)
+
+
+def environment_dir(year: int) -> Path:
+    """The year's environment folder (baselines/capri_ref/17<YY>/environment)."""
+    from paths import baseline_data
+    return baseline_data(year) / "environment"
+
+
+def src_path(year: int) -> Path:
+    """The kept extract of the year's reference dataOut records (npk_dataout_<year>.parquet)."""
+    from paths import capri_year_code
+    return (DATA_DIR / "sources" / "raw" / "capri" / "results" / f"res_2_{capri_year_code(year)}greendeal_refdefaulta"
+            / f"npk_dataout_{year}.parquet")
+
+
 ENV_BASE = DATA_DIR / "2017" / "environment"   # the files without a year in their name (DATA_LAYOUT (b))
 SRC = DATA_DIR / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta" / "npk_dataout_2030.parquet"
 sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
@@ -133,15 +150,17 @@ def _gms_csv(name):
     return read_source(GMS / name, dtype=str, keep_default_na=False)
 
 
-def extract(raw=None) -> pd.DataFrame:
-    """The records of the 2030 reference's dataOut used here (CAPRI's 2030 Green Deal reference on the raw set,
-    tools/lib/raw_set.dataout; until 9 December 2026 grepped from the dump res_2_1730greendeal_refdefaulta.zip): the
-    flows FLOWS of the crops and AGGT per nutrient, the crops' LEVL, nutrients, crop residues and manure, the balance
-    items BAL per nutrient, and UAAR's LEVL, at 2030."""
+def extract(raw=None, year: int = 2030) -> pd.DataFrame:
+    """The records of the year's reference dataOut used here (CAPRI's Green Deal reference of the year on the raw set,
+    res_2_17<YY>greendeal_refdefaulta, tools/lib/raw_set.dataout; until 9 December 2026 grepped from the dump
+    res_2_1730greendeal_refdefaulta.zip): the flows FLOWS of the crops and AGGT per nutrient, the crops' LEVL,
+    nutrients, crop residues and manure, the balance items BAL per nutrient, and UAAR's LEVL, at the year."""
     from raw_set import dataout
+    from paths import capri_year_code
     nu = ["NITF", "PHOF", "POTF"]
     cols = sorted(set(nu) | {"LEVL", "NCRD", "PCRD", "KCRD", "STRA", "MANN", "MANP", "MANK"})
-    t = dataout(filters=[("d5", "=", "2030"), ("d4", "in", cols)], raw=raw)
+    t = dataout(source=f"results/capmod/res_2_{capri_year_code(year)}greendeal_refdefaulta",
+                filters=[("d5", "=", str(year)), ("d4", "in", cols)], raw=raw)
     d2, d3, d4 = t.d2, t.d3, t.d4
     keep = ((d2.isin(FLOWS) & d3.isin(ELEM + ("AGGT",)) & d4.isin(nu))
             | ((d2 == "") & d3.isin(ELEM) & d4.isin(cols))
@@ -154,14 +173,19 @@ def extract(raw=None) -> pd.DataFrame:
                          "value": t.value.astype(float).values})
 
 
-def need_factors(keep: bool = False) -> dict:
-    """{(region, FNUT): (mult, add)}: CAPRI's NUTNED_ need factors of sim_ini_21730 (levels of v_cropNutNeedMultFact at
-    "T" and v_cropNutNeedAddFact), read from the raw set (tools/lib/raw_set.reference_listing, the layout of
+def need_factors(keep: bool = False, year: int = 2030) -> dict:
+    """{(region, FNUT): (mult, add)}: CAPRI's NUTNED_ need factors of the year's sim_ini (levels of
+    v_cropNutNeedMultFact at "T" and v_cropNutNeedAddFact; sim_ini_21730 on the raw set for 2030, capri-mod's own for
+    2040 and 2050, which loads them from CAPRI's baseline fertiliser calibration of the year as CAPRI does:
+    tools/build/build_sim_ini_data.py load_fert_baseline), read with tools/lib/raw_set.reference_listing (the layout of
     tools/build/build_simini_reference.py's export, read from capri_sources/reference until 9 December 2026); with
     keep (this builder's 2030 invocation only, the pipeline's one writer of the file) kept as NEED_FACTORS."""
-    m = pd.read_csv(reference_listing("v_cropNutNeedMultFact"), keep_default_na=False, float_precision="round_trip")
+    source = sim_ini_source(year)
+    m = pd.read_csv(reference_listing("v_cropNutNeedMultFact", source=source), keep_default_na=False,
+                    float_precision="round_trip")
     m = m[m.d2 == "T"][["d0", "d1", "level"]].rename(columns={"d0": "region", "d1": "fnut", "level": "mult"})
-    a_ = pd.read_csv(reference_listing("v_cropNutNeedAddFact"), keep_default_na=False, float_precision="round_trip")
+    a_ = pd.read_csv(reference_listing("v_cropNutNeedAddFact", source=source), keep_default_na=False,
+                     float_precision="round_trip")
     a_ = a_[["d0", "d1", "level"]].rename(columns={"d0": "region", "d1": "fnut", "level": "add"})
     t = m.merge(a_, on=["region", "fnut"], how="outer").sort_values(["region", "fnut"])
     if keep:
@@ -171,11 +195,12 @@ def need_factors(keep: bool = False) -> dict:
     return {(r, f): (float(m_), float(a_)) for r, f, m_, a_ in zip(t.region, t.fnut, t["mult"], t["add"])}
 
 
-def fout_uvag(keep: bool = False) -> dict:
+def fout_uvag(keep: bool = False, year: int = 2030) -> dict:
     """{(member state, FOUT): EUR per t}: CAPRI's base year unit values of the nutrients' outputs MANN, MANP, MANK,
-    sim_ini_21730's DATA(MS, "UVAG", FOUT, "BAS") (the raw set, tools/lib/raw_set.reference_listing); with keep (this
-    builder's 2030 invocation only) kept as FOUT_UVAG."""
-    t = pd.read_csv(reference_listing("DATA"), keep_default_na=False, float_precision="round_trip",
+    the year's sim_ini's DATA(MS, "UVAG", FOUT, "BAS") (the raw set's sim_ini_21730 for 2030, capri-mod's own for 2040
+    and 2050; tools/lib/raw_set.reference_listing); with keep (this builder's 2030 invocation only) kept as FOUT_UVAG."""
+    t = pd.read_csv(reference_listing("DATA", source=sim_ini_source(year)), keep_default_na=False,
+                    float_precision="round_trip",
                     dtype={"d0": str, "d1": str, "d2": str, "d3": str})
     t = t[(t.d1 == "UVAG") & t.d2.isin(tuple(MANX.values())) & (t.d3 == "BAS")]
     t = t[["d0", "d2", "value"]].rename(columns={"d0": "ms", "d2": "fout", "value": "uvag_bas"})
@@ -700,58 +725,65 @@ def main_bas(download: bool) -> None:
 def main():
     sys.path.insert(0, str(ROOT / "tools" / "lib"))
     import _money
-    money = _money.deflator(2030)
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
     ap.add_argument("--capreg-dir", type=Path, default=SOURCES / "capreg")
-    ap.add_argument("--out-dir", type=Path, default=ENV, help="where to write the outputs (default: the data folder)")
-    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's reference) or 2017 (the base year)")
+    ap.add_argument("--out-dir", type=Path, default=None, help="where to write the outputs (default: the year's folder)")
+    ap.add_argument("--year", type=int, default=2030, choices=(2017,) + SIMULATION_YEARS,
+                    help="a simulation year (CAPRI's reference of the year) or 2017 (the base year)")
     ap.add_argument("--download", action="store_true", help="with --year 2017: read the raw set (else the kept extract)")
     a = ap.parse_args()
     if a.year == 2017:
         return main_bas(a.download)
-    if a.year != 2030:
-        raise SystemExit(f"--year {a.year}: 2030 or 2017 (the base year)")
-    out = a.out_dir
+    year = a.year
+    money = _money.deflator(year)
+    environment = environment_dir(year)
+    out = a.out_dir or environment
     out.mkdir(parents=True, exist_ok=True)
-    src = extract(a.raw)
-    SRC.parent.mkdir(parents=True, exist_ok=True)
-    write_source(src, SRC, index=False)
-    print(f"extracted {len(src)} rows -> {SRC.relative_to(ROOT)}")
-    src = read_source(SRC, keep_default_na=False)
-    applied_share(src).to_csv(out / "manure_npk_applied_share_2030.csv", index=False)
+    src_file = src_path(year)
+    src = extract(a.raw, year)
+    src_file.parent.mkdir(parents=True, exist_ok=True)
+    write_source(src, src_file, index=False)
+    print(f"extracted {len(src)} rows -> {src_file}")
+    src = read_source(src_file, keep_default_na=False)
+    applied_share(src).to_csv(out / f"manure_npk_applied_share_{year}.csv", index=False)
     v = {(r.region, r.item, r.row, r.col): r.value for r in src.itertuples(index=False)}
     regions = sorted({r for r in src.region if len(r) == 8})
     nuts0 = {r for r in regions if r.endswith("000000") and
              any(x.startswith(r[:2]) and not x.endswith("000000") for x in regions)}
-    nf = need_factors(keep=True)
+    # the 2030 invocation keeps CAPRI's sim_ini extracts (the pipeline's one writer of them); 2040 and 2050 read the
+    # year's own sim_ini
+    nf = need_factors(keep=year == 2030, year=year)
     from capri_mod.coupling.equations.inflation_and_trend_interpolation import p_inflationFactor
-    fuv = fout_uvag(keep=True)
-    infl = p_inflationFactor(1.019, 2030, 2017)       # CAPRI's p_infl (pol_input/agenda.gms l. 46)
+    fuv = fout_uvag(keep=year == 2030, year=year)
+    infl = p_inflationFactor(1.019, year, 2017)       # CAPRI's p_infl (pol_input/agenda.gms l. 46)
     assert abs(infl / money - 1.0) < 1e-9, (infl, money)
-    # the crops with DATA(c, FNUT) at CAPRI's 2030 solution: fertned's crops with a main-output yield
-    fp_ = _read_csv(ENV / "capri_crop_fertned_parts_2030.csv", usecols=["capri_region", "crop", "o_hp"])
+    # the crops with DATA(c, FNUT) at CAPRI's solution of the year: fertned's crops with a main-output yield
+    fp_ = _read_csv(environment / f"capri_crop_fertned_parts_{year}.csv", usecols=["capri_region", "crop", "o_hp"])
     with_data = {(r_, c_) for r_, c_, o_ in zip(fp_.capri_region, fp_.crop, fp_.o_hp) if o_ > 0}
     cdf, rdf, pdf = tables(v, regions, nuts0, nf, with_data, fuv, infl, money)
-    cdf.to_csv(out / "npk_crop_coefs_2030.csv", index=False)
-    rdf.to_csv(out / "npk_region_2030.csv", index=False)
-    pdf.to_csv(out / "fert_dist_priors_npk_2030.csv", index=False)
-    print(f"npk_crop_coefs_2030.csv {len(cdf)} rows; npk_region_2030.csv {len(rdf)} rows; "
-          f"fert_dist_priors_npk_2030.csv {len(pdf)} rows")
+    cdf.to_csv(out / f"npk_crop_coefs_{year}.csv", index=False)
+    rdf.to_csv(out / f"npk_region_{year}.csv", index=False)
+    pdf.to_csv(out / f"fert_dist_priors_npk_{year}.csv", index=False)
+    print(f"npk_crop_coefs_{year}.csv {len(cdf)} rows; npk_region_{year}.csv {len(rdf)} rows; "
+          f"fert_dist_priors_npk_{year}.csv {len(pdf)} rows")
     for nut in ("N", "P", "K"):
         q = rdf[rdf.nutrient == nut]
         print(f"  {nut}: mineral efficiency median {q.mine_eff.median():.3f}, manure availability median "
               f"{q.excr_avail.median():.3f}, residue availability median {q.cres_avail.median():.3f}, "
               f"pool scale median {q.pool_scale.median():.3f}, price median {q.uvag_eur_t.median():.0f} EUR/t")
-    # the N priors must be those of fert_dist_priors_2030.csv
-    old = _read_csv(ENV / "fert_dist_priors_2030.csv")
+    # the N priors must be those of fert_dist_priors_<year>.csv
+    old = _read_csv(environment / f"fert_dist_priors_{year}.csv")
     m = pdf[pdf.nutrient == "N"].merge(old, on=["capri_region", "ngrp"], suffixes=("", "_old"))
     d = max((m[c] - m[c + "_old"]).abs().max() for c in ("mine_kg_ha", "excr_kg_ha", "cres_kg_ha"))
-    print(f"N priors against fert_dist_priors_2030.csv: {len(m)} rows, largest difference {d:.2e} kg/ha")
-    # manure P and K per model head (CAPRI 2017 regional totals / the model's herds)
+    print(f"N priors against fert_dist_priors_{year}.csv: {len(m)} rows, largest difference {d:.2e} kg/ha")
+    # manure P and K per model head (CAPRI 2017 regional totals / the model's herds): base-year coefficients, written
+    # with the 2030 invocation
+    if year != 2030:
+        return
     if a.capreg_dir.exists():
         import build_livestock_output_coef as B
-        out_base = ENV_BASE if a.out_dir == ENV else out
+        out_base = ENV_BASE if out == ENV else out
         for item, name in (("MANP", "livestock_manure_p_coef.csv"), ("MANK", "livestock_manure_k_coef.csv")):
             t = B.build(a.capreg_dir, item)
             t.to_csv(out_base / name)
