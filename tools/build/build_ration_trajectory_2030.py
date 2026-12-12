@@ -41,7 +41,12 @@ their member state's factor (national rows). The 2017 side is CAPRI's 2017 resul
 
 (region, animal, item, factor, level); factors in [0, 5] (feeds) and [0.2, 5] (requirements).
 
-    python tools/build/build_ration_trajectory_2030.py [--source capri_ref|chain] [--ref CSV] [--dump-dir DIR]
+    python tools/build/build_ration_trajectory_2030.py [--source capri_ref|chain] [--year 2030 | 2040 | 2050] [--ref CSV]
+        [--dump-dir DIR]
+
+The year (--year, capri_ref only): 2030 (the default) as above; 2040 and 2050 alike, the factors of CAPRI's reference
+run of the year (paths.reference_dataout) on the 2017 rations over the herds' growth of the year's trajectory
+(capri_ref_<year>), into baselines/capri_ref/1740 and 1750/trajectories under the year's names.
 """
 from __future__ import annotations
 import argparse, collections, importlib.util, re, sys
@@ -52,7 +57,7 @@ import pandas as pd
 import functools as _ft
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
 from _grep import grep  # noqa: E402  (grep -E in Python: any system)
-from paths import SOURCES, BASELINE_REF  # noqa: E402  (CAPRI's material outside the repository)
+from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
@@ -61,13 +66,14 @@ from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/pa
 import sys as _sys
 _sys.path[:0] = [str(ROOT)] + [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
 from _model_regions import CTRY as MS_CODE  # noqa: E402  CAPRI member-state codes (capri_member_state_codes.csv)
-TRAJ = DATA_DIR / "baselines" / "capri_ref" / "1730" / "trajectories"
-OUT = TRAJ / "capri_ref_ration_2030.csv"
-OUT_FODDER = TRAJ / "capri_ref_fodder_2030.csv"
-OUT_CHAIN = TRAJ / "chain_ration_2030.csv"
-OUT_CHAIN_FODDER = TRAJ / "chain_fodder_2030.csv"
-OUT_CHAIN_MEMBERS = TRAJ / "chain_ration_members_2030.csv"
-REF = BASELINE_REF
+
+
+def outputs(year: int = 2030) -> dict:
+    """The year's output files (its trajectories folder, each name with the year)."""
+    from capri_mod.data.inputs import year_dir
+    d = year_dir(DATA_DIR, year) / "trajectories"
+    return {k: d / f"{k}_{year}.csv" for k in ("capri_ref_ration", "capri_ref_fodder", "chain_ration", "chain_fodder",
+                                               "chain_ration_members")}
 ITEMS = ("LEVL", "DAYS", "ENNE", "CRPR", "DRMN", "DRMX", "CH4MAN", "CH4ENT")
 #: the bulls' and heifers' CAPRI activities of the factors (KNOWN_ISSUES K201): CAPRI's elementary activities in both
 #: years, as its requirement rows take them (REQSN_ and REQSE_: p_animReq x p_animProdDays of each activity,
@@ -93,12 +99,13 @@ def _load(name):
     return m
 
 
-def read_2030_capri(ref: Path, C2M: dict, want: set) -> dict:
-    """CAPRI's 2030 results of the activities: {(region, CAPRI activity): {item: value}}."""
+def read_2030_capri(ref: Path, C2M: dict, want: set, year: int = 2030) -> dict:
+    """CAPRI's results of the activities in its reference run of the year: {(region, CAPRI activity): {item: value}}."""
     out = collections.defaultdict(dict)
     acts_alt = "|".join(C2M)
-    txt = grep(rf"^'[A-Z]{{2}}[0-9A-Z]{{6}}'\.''\.'({acts_alt})'\.'[A-Z0-9]+'\.'2030'", str(ref))
-    p30 = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.''\.'([A-Z0-9]+)'\.'([A-Z0-9]+)'\.'2030'\s+(-?[\d.Ee+\-]+|[Ee][Pp][Ss])")
+    txt = grep(rf"^'[A-Z]{{2}}[0-9A-Z]{{6}}'\.''\.'({acts_alt})'\.'[A-Z0-9]+'\.'{year}'", str(ref))
+    p30 = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.''\.'([A-Z0-9]+)'\.'([A-Z0-9]+)'\.'" + str(year)
+                     + r"'\s+(-?[\d.Ee+\-]+|[Ee][Pp][Ss])")
     for line in txt.splitlines():
         m = p30.match(line)
         if m and m.group(3) in want:
@@ -222,8 +229,8 @@ def levl_sum(data: dict, yr: str, codes, animal: str, C2M: dict) -> float:
     return out
 
 
-def herd_growth(herds, traj, regs, animal: str):
-    """The model's herd growth to 2030 of a group of model regions: the trajectory's herd factor (capri_ref_2030, as
+def herd_growth(herds, traj, regs, animal: str, year: int = 2030):
+    """The model's herd growth to the year of a group of model regions: the trajectory's herd factor (capri_ref_<year>, as
     the projection applies it, capri_mod/projection/projection_module.py) weighted by the regions' 2017 herds
     (the model's, capri_mod/data/loaders.load_regional_animal_numbers: its animal names); None without herds."""
     if herds is None or traj is None or animal not in getattr(herds, "columns", ()):
@@ -233,7 +240,7 @@ def herd_growth(herds, traj, regs, animal: str):
         if r in herds.index:
             h = float(herds.at[r, animal] or 0.0)
             if h > 0:
-                num += h * float(traj.factor("herds", animal, 2030, region=r))
+                num += h * float(traj.factor("herds", animal, year, region=r))
                 den += h
     return num / den if den > 0 else None
 
@@ -249,18 +256,18 @@ def per_head_factor(t30k: float, v17: float, l30: float, l17: float, hg) -> floa
     return (t30k * l30) / (v17 * l17) / g if g > 0 and l17 > 0 else t30k / v17
 
 
-def ration_rows(data: dict, groups: dict, herds, C2M: dict, FEEDS, national, traj=None) -> list:
+def ration_rows(data: dict, groups: dict, herds, C2M: dict, FEEDS, national, traj=None, year: int = 2030) -> list:
     """The factors per head per group of regions and model animal (per_head_factor), then per member state where a model
     region has no regional rows (national(ms): the CAPRI regions of the member state's row)."""
     animals = sorted(set(C2M.values()))
     rows, covered = [], set()
     for g, (codes, regs) in groups.items():
         for an in animals:
-            t17, t30 = totals(data, "2017", codes, an, C2M, FEEDS), totals(data, "2030", codes, an, C2M, FEEDS)
+            t17, t30 = totals(data, "2017", codes, an, C2M, FEEDS), totals(data, "sim", codes, an, C2M, FEEDS)
             if not t17 or not t30:
                 continue
-            l17, l30 = levl_sum(data, "2017", codes, an, C2M), levl_sum(data, "2030", codes, an, C2M)
-            hg = herd_growth(herds, traj, regs, an)
+            l17, l30 = levl_sum(data, "2017", codes, an, C2M), levl_sum(data, "sim", codes, an, C2M)
+            hg = herd_growth(herds, traj, regs, an, year)
             for k, v17 in t17.items():
                 if v17 > 0 and k in t30:
                     f = min(max(per_head_factor(t30[k], v17, l30, l17, hg), 0.0 if not k.startswith("req_") else 0.2), 5.0)
@@ -274,11 +281,11 @@ def ration_rows(data: dict, groups: dict, herds, C2M: dict, FEEDS, national, tra
             if (r, an) in covered:
                 continue
             codes = national(ms)
-            t17, t30 = totals(data, "2017", codes, an, C2M, FEEDS), totals(data, "2030", codes, an, C2M, FEEDS)
+            t17, t30 = totals(data, "2017", codes, an, C2M, FEEDS), totals(data, "sim", codes, an, C2M, FEEDS)
             if not t17 or not t30:
                 continue
-            l17, l30 = levl_sum(data, "2017", codes, an, C2M), levl_sum(data, "2030", codes, an, C2M)
-            hg = herd_growth(herds, traj, [r], an)
+            l17, l30 = levl_sum(data, "2017", codes, an, C2M), levl_sum(data, "sim", codes, an, C2M)
+            hg = herd_growth(herds, traj, [r], an, year)
             for k, v17 in t17.items():
                 if v17 > 0 and k in t30:
                     f = per_head_factor(t30[k], v17, l30, l17, hg)
@@ -303,7 +310,7 @@ def member_rows(data: dict, groups: dict, herds, C2M: dict, FEEDS, national) -> 
     rows, covered = [], set()
 
     def one(codes, an):
-        t = totals(data, "2030", codes, an, C2M, FEEDS)
+        t = totals(data, "sim", codes, an, C2M, FEEDS)
         if not t:
             return []
         lv, st = {}, {}
@@ -311,7 +318,7 @@ def member_rows(data: dict, groups: dict, herds, C2M: dict, FEEDS, national) -> 
             if ma != an:
                 continue
             for c in codes:
-                d = data["2030"].get((c, ca), {})
+                d = data["sim"].get((c, ca), {})
                 l_, days = d.get("LEVL", 0.0), d.get("DAYS", 0.0)
                 if days > 0 and l_ > 0:
                     lv[ca] = lv.get(ca, 0.0) + l_
@@ -321,7 +328,7 @@ def member_rows(data: dict, groups: dict, herds, C2M: dict, FEEDS, national) -> 
         for ca, l_ in sorted(lv.items()):
             if l_ <= 0 or L <= 0 or S <= 0:
                 continue
-            tm = totals(data, "2030", codes, an, {ca: an}, FEEDS) or {}
+            tm = totals(data, "sim", codes, an, {ca: an}, FEEDS) or {}
             out += [(ca, "LEVL_share", l_ / L), (ca, "STALL_share", st[ca] / S), (ca, "STALL_years", st[ca] / l_)]
             for k, v in t.items():
                 if v > 0 and k in tm:
@@ -350,29 +357,33 @@ def member_rows(data: dict, groups: dict, herds, C2M: dict, FEEDS, national) -> 
 FCROP = {"GRAE": "GRAS", "GRAI": "GRAS", "MAIF": "MAIF", "OFAR": "OFAR", "ROOF": "ROOF"}
 
 
-def fodder_rows(ref: Path, dump_dir: Path, groups: dict, herds, fdat30: dict | None = None) -> list:
+def fodder_rows(ref: Path, dump_dir: Path, groups: dict, herds, fdat30: dict | None = None, year: int = 2030) -> list:
     """FODDER per ha (the fodder balance's usable fodder, u = fed quantity / area): CAPRI's FEDM over LEVL of the fodder
     crop, 2030 over 2017 (yield, losses and the non-feed use, e.g. silage maize for biogas in Germany: INDM 3.6 of 6.9
     Mt in Upper Bavaria's 2030 reference); per group, else member state. The model's fodder crop -> CAPRI's: GRAE and
     GRAI take the use per ha of CAPRI's whole grassland GRAS (CAPRI's FEDM of grass is not split by activity); (OFOD:
     OFAR alone until 7 November 2026)."""
     fcrop = FCROP
-    fdat = {"2017": {}, "2030": {}}
+    fdat = {"2017": {}, "sim": {}}
     if fdat30 is not None:                               # the chain's start (read_2030_chain)
-        fdat["2030"] = dict(fdat30)
+        fdat["sim"] = dict(fdat30)
         ref = None
-    pf30 = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.''\.'(FEDM|LEVL)'\.'(GRAS|MAIF|OFAR|ROOF)'\.'2030'\s+(-?[\d.Ee+\-]+)")
-    txt = grep(r"^'[A-Z]{2}[0-9A-Z]{6}'\.''\.'(FEDM|LEVL)'\.'(GRAS|MAIF|OFAR|ROOF)'\.'2030'", str(ref)) if ref else ""
+    pf30 = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.''\.'(FEDM|LEVL)'\.'(GRAS|MAIF|OFAR|ROOF)'\.'" + str(year)
+                      + r"'\s+(-?[\d.Ee+\-]+)")
+    txt = grep(r"^'[A-Z]{2}[0-9A-Z]{6}'\.''\.'(FEDM|LEVL)'\.'(GRAS|MAIF|OFAR|ROOF)'\.'" + str(year) + "'",
+               str(ref)) if ref else ""
     for line in txt.splitlines():
         m = pf30.match(line)
         if m:
-            fdat["2030"][(m.group(1), m.group(3), m.group(2))] = float(m.group(4))
-    pl30 = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.''\.'(GRAS|MAIF|OFAR|ROOF)'\.'LEVL'\.'2030'\s+(-?[\d.Ee+\-]+)")
-    txt = grep(r"^'[A-Z]{2}[0-9A-Z]{6}'\.''\.'(GRAS|MAIF|OFAR|ROOF)'\.'LEVL'\.'2030'", str(ref)) if ref else ""
+            fdat["sim"][(m.group(1), m.group(3), m.group(2))] = float(m.group(4))
+    pl30 = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.''\.'(GRAS|MAIF|OFAR|ROOF)'\.'LEVL'\.'" + str(year)
+                      + r"'\s+(-?[\d.Ee+\-]+)")
+    txt = grep(r"^'[A-Z]{2}[0-9A-Z]{6}'\.''\.'(GRAS|MAIF|OFAR|ROOF)'\.'LEVL'\.'" + str(year) + "'",
+               str(ref)) if ref else ""
     for line in txt.splitlines():
         m = pl30.match(line)
         if m:
-            fdat["2030"][(m.group(1), m.group(2), "LEVL")] = float(m.group(3))
+            fdat["sim"][(m.group(1), m.group(2), "LEVL")] = float(m.group(3))
     p17 = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.'(FEDM|GRAS|MAIF|OFAR|ROOF)'\.'(GRAS|MAIF|OFAR|ROOF|LEVL)'\.'Y'\s+(-?[\d.Ee+\-]+)")
     for f in sorted(dump_dir.glob("res_17*.txt")):
         for line in open(f, errors="ignore"):
@@ -386,13 +397,13 @@ def fodder_rows(ref: Path, dump_dir: Path, groups: dict, herds, fdat30: dict | N
 
     def u_ratio(codes, cc):
         num = {}
-        for yr in ("2017", "2030"):
+        for yr in ("2017", "sim"):
             fe = sum(fdat[yr].get((c, cc, "FEDM"), 0.0) for c in codes)
             lv = sum(fdat[yr].get((c, cc, "LEVL"), 0.0) for c in codes)
             if fe <= 0 or lv <= 0:
                 return None
             num[yr] = fe / lv
-        return min(max(num["2030"] / num["2017"], 0.2), 5.0)
+        return min(max(num["sim"] / num["2017"], 0.2), 5.0)
 
     frows, fcov = [], set()
     for g, (codes, regs) in groups.items():
@@ -414,35 +425,43 @@ def fodder_rows(ref: Path, dump_dir: Path, groups: dict, herds, fdat30: dict | N
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", choices=("capri_ref", "chain"), default="capri_ref")
-    ap.add_argument("--ref", type=Path, default=REF)
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2040, 2050),
+                    help="the simulation year (chain: 2030, the year the feed chain is ported for)")
+    ap.add_argument("--ref", type=Path, default=None,
+                    help="CAPRI's reference run of the year (dataOut listing; default paths.reference_dataout(year))")
     ap.add_argument("--dump-dir", type=Path, default=SOURCES / "capreg")
     ap.add_argument("--raw", type=Path, default=None, help="chain: a local copy of the raw dataset's capri/ folder")
     a = ap.parse_args()
+    if a.source == "chain" and a.year != 2030:
+        raise SystemExit("--source chain: the feed chain's start is ported for 2030 only")
+    from paths import reference_dataout
+    a.ref = a.ref or reference_dataout(a.year)
+    O = outputs(a.year)
     fr = _load("build_feed_ration")
     mr = _load("_model_regions")
     FEEDS, C2M = fr.FEEDS, capri_activities(fr.CAPRI_TO_MODEL)
     want = set(FEEDS) | set(ITEMS)
     data = {"2017": read_2017(a.dump_dir, C2M, want, fr)}
     if a.source == "chain":
-        data["2030"], units, fod30 = read_2030_chain(C2M, FEEDS, a.raw)
+        data["sim"], units, fod30 = read_2030_chain(C2M, FEEDS, a.raw)
         national = lambda ms: units.get(ms, [ms])                    # noqa: E731
-        out_path = OUT_CHAIN
+        out_path = O["chain_ration"]
     else:
-        data["2030"] = read_2030_capri(a.ref, C2M, want)
+        data["sim"] = read_2030_capri(a.ref, C2M, want, a.year)
         national = lambda ms: [ms]                                   # noqa: E731
-        out_path = OUT
+        out_path = O["capri_ref_ration"]
     herds = _read_csv(DATA_DIR / "2017" / "supply" / "animal_numbers.csv", index_col=0)
     c2g, groups = mr.capri_groups(list(herds.index))
     sys.path.insert(0, str(ROOT))
     from capri_mod.projection.trajectory import BaselineTrajectory
     from capri_mod.projection.projection_module import RATION_FACTOR_TRAJECTORY      # the projection's guard (K244)
     from capri_mod.data.inputs import sim_name
-    traj = BaselineTrajectory.from_file(DATA_DIR / "scenarios" / sim_name(RATION_FACTOR_TRAJECTORY, 2030))   # herds' growth
+    traj = BaselineTrajectory.from_file(DATA_DIR / "scenarios" / sim_name(RATION_FACTOR_TRAJECTORY, a.year))  # herds' growth
     # the herds' growth on the model's own herds (its animal names: CAPRI's HEIF is the model's HFRS)
     from capri_mod.data.loaders import load_regional_animal_numbers
-    rows = ration_rows(data, groups, load_regional_animal_numbers(DATA_DIR), C2M, FEEDS, national, traj)
-    fo_path = OUT_FODDER if a.source == "capri_ref" else OUT_CHAIN_FODDER
-    fo = pd.DataFrame(fodder_rows(a.ref, a.dump_dir, groups, herds, fod30 if a.source == "chain" else None),
+    rows = ration_rows(data, groups, load_regional_animal_numbers(DATA_DIR), C2M, FEEDS, national, traj, a.year)
+    fo_path = O["capri_ref_fodder"] if a.source == "capri_ref" else O["chain_fodder"]
+    fo = pd.DataFrame(fodder_rows(a.ref, a.dump_dir, groups, herds, fod30 if a.source == "chain" else None, a.year),
                       columns=["region", "crop", "factor", "level"])
     fo.to_csv(fo_path, index=False)
     print(f"wrote {fo_path.relative_to(ROOT)}: {len(fo)} rows; median {fo.groupby('crop')['factor'].median().round(3).to_dict()}")
@@ -451,8 +470,8 @@ def main():
     if a.source == "chain":
         mem = pd.DataFrame(member_rows(data, groups, herds, C2M, FEEDS, national),
                            columns=["region", "animal", "member", "item", "rel", "level"])
-        mem.to_csv(OUT_CHAIN_MEMBERS, index=False)
-        print(f"wrote {OUT_CHAIN_MEMBERS.relative_to(ROOT)}: {len(mem)} rows, "
+        mem.to_csv(O["chain_ration_members"], index=False)
+        print(f"wrote {O['chain_ration_members'].relative_to(ROOT)}: {len(mem)} rows, "
               f"{mem[['region', 'member']].drop_duplicates().shape[0]} region x member")
     med = out.groupby("item")["factor"].median().to_dict()
     print(f"wrote {out_path.relative_to(ROOT)}: {len(out)} rows, {out[['region', 'animal']].drop_duplicates().shape[0]} "
