@@ -19,13 +19,29 @@ from capri_mod.paths import DATA_DIR
 _NOT_SUPPLY_CODE = ("market", "tests", "pipeline")
 
 
+def _code_without_docstrings(source: str) -> str:
+    """A Python file's syntax tree as text, without its comments (the tree has none) and its docstrings (a string
+    statement first in a module, class or function body), positions left out: what the code does, not how it is
+    written down."""
+    import ast
+    tree = ast.parse(source)
+    for node in ast.walk(tree):
+        body = getattr(node, "body", None)
+        if (isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and body
+                and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant)
+                and isinstance(body[0].value.value, str)):
+            node.body = body[1:] or [ast.Pass()]
+    return ast.dump(tree, include_attributes=False)
+
+
 @_functools.lru_cache(maxsize=1)
 def supply_code_fingerprint() -> str:
     """A hash of the code that can change the supply models' price response: every .py file of capri_mod but the
-    market's, the tests' and the CAPTRD pipeline's (path and content). Part of the cached Hessian's key since 30 October
-    2026 (the project lead's decision): before, a change of that code reached the key only through a label added by
-    hand, so a change that alters the price response without moving the base could reuse a stale Hessian. Any edit
-    of those files, a comment included, means one new measurement."""
+    market's, the tests' and the CAPTRD pipeline's (path and syntax tree). Part of the cached Hessian's key since 30
+    October 2026 (the project lead's decision): before, a change of that code reached the key only through a label added
+    by hand, so a change that alters the price response without moving the base could reuse a stale Hessian. Any change
+    of the code means one new measurement; since 12 December 2026 (the project lead) its comments and docstrings do not
+    (the syntax tree without them, _code_without_docstrings; until then the files' text, a comment included)."""
     root = _Path(__file__).resolve().parents[1]
     h = _hashlib.sha1()
     for f in sorted(root.rglob("*.py")):
@@ -33,7 +49,7 @@ def supply_code_fingerprint() -> str:
         if rel.parts[0] in _NOT_SUPPLY_CODE or "__pycache__" in rel.parts:
             continue
         h.update(str(rel).encode())
-        h.update(f.read_bytes())
+        h.update(_code_without_docstrings(f.read_text(encoding="utf-8")).encode())
     return h.hexdigest()[:16]
 
 
