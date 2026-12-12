@@ -41,7 +41,7 @@ its 2030 Green Deal baseline res_2_1730greendeal_refdefaulta (tools/lib/paths.BA
 its calibration run refpol_endotech_all_ini until 9 November 2026). Output: capri_data/baselines/capri_ref/1730/supply/pmp_capri_2030_animals.csv
 (region, animal, g, x_capri, level_ratio, capri_regions)
 
-    python tools/build/build_animal_pmp_capri_2030.py [--ref FILE]
+    python tools/build/build_animal_pmp_capri_2030.py [--year 2030 | 2040 | 2050 | 2017] [--techn FILE --out FILE] [--splits] [--ref FILE]
 """
 from __future__ import annotations
 import argparse, re, sys
@@ -53,16 +53,15 @@ import pandas as pd
 import functools as _ft
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
 from _grep import grep  # noqa: E402  (grep -E in Python: any system)
-from paths import SOURCES, BASELINE_REF  # noqa: E402  (CAPRI's material outside the repository)
+from paths import SOURCES, baseline_data, reference_dataout  # noqa: E402  (CAPRI's material, a year's folder and reference)
 from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sources as Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
-SRC = DATA_DIR / "sources" / "intermediate" / "baseline_pmp" / "pmp_quad_techn_2030.parquet"
-OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "pmp_capri_2030_animals.csv"
-REF = BASELINE_REF
+#: CAPRI's exported terms of a year's calibration (tools/build/build_pmp_2030.py), the default --techn
+SRC = DATA_DIR / "sources" / "intermediate" / "baseline_pmp"
 #: model animal -> members; a tuple is an intensity pair whose split the model carries
 #: tuples: activities the model gives their own levels inside the animal (split columns), whose herd curvature is the
 #: harmonic 1 / sum(1 / q_j) of their terms (the Schur complement for a pair).
@@ -99,10 +98,11 @@ def levels_2017_dumps(acts) -> dict:
                 out[m.group(1)].setdefault(m.group(2), float(m.group(3)))
     return out
 
-def ref_levels(ref: Path) -> dict:
-    pat = rf"^'[A-Z]{{2}}[0-9A-Z]{{6}}'\.''\.'({'|'.join(LEVEL_ACTS)})'\.'LEVL'\.'2030'"
+def ref_levels(ref, year: int = 2030) -> dict:
+    """{CAPRI region: {activity: LEVL}} of CAPRI's Green Deal reference of the simulation year (its dataOut listing)."""
+    pat = rf"^'[A-Z]{{2}}[0-9A-Z]{{6}}'\.''\.'({'|'.join(LEVEL_ACTS)})'\.'LEVL'\.'{year}'"
     txt = grep(pat, str(ref))
-    rx = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.''\.'([A-Z]+)'\.'LEVL'\.'2030'\s+([-\d.Ee+]+)")
+    rx = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.''\.'([A-Z]+)'\.'LEVL'\.'" + str(year) + r"'\s+([-\d.Ee+]+)")
     out = defaultdict(dict)
     for line in txt.splitlines():
         m = rx.match(line)
@@ -141,12 +141,14 @@ def herd_curvature(q: dict, lev: dict, members) -> tuple:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ref", type=Path, default=REF)
+    ap.add_argument("--ref", type=Path, default=None, help="CAPRI's reference listing of the year (default: "
+                    "paths.reference_dataout)")
     ap.add_argument("--techn", type=Path, default=None,
-                    help="CAPRI-format technology terms (default: CAPRI's 2030 export, pmp_quad_techn_2030.parquet); e.g. "
-                         "recipe_2017_quad_techn.parquet of tools/build/build_pmp_recipe.py")
-    ap.add_argument("--year", type=int, choices=(2017, 2030), default=2030,
-                    help="levels of the calibration point: 2030 CAPRI's 2030 reference, 2017 CAPRI's 2017 results")
+                    help="CAPRI-format technology terms (default: CAPRI's export of the year, pmp_quad_techn_<year>.parquet); "
+                         "e.g. recipe_2017_quad_techn.parquet of tools/build/build_pmp_recipe.py")
+    ap.add_argument("--year", type=int, choices=(2017, 2030, 2040, 2050), default=2030,
+                    help="levels of the calibration point: a simulation year CAPRI's reference of the year, 2017 CAPRI's "
+                         "2017 results")
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--splits", action="store_true",
                     help="the cattle member splits' grouping (MEMBERS_SPLITS); default output name <stem>_animals_members.csv")
@@ -156,13 +158,14 @@ def main() -> None:
     import _money
     # CAPRI's terms of the year's calibration are in its money of that year; the model's in 2017 money (K108)
     money = _money.deflator(a.year)
-    t = read_source(a.techn or SRC)
+    t = read_source(a.techn or SRC / f"pmp_quad_techn_{a.year}.parquet")
     t = t[(t.tech1 == "T") & (t.tech2 == "T") & t.activity.isin(ACTS)]
     Q = defaultdict(dict)
     for r in t.itertuples():
         Q[r.region][r.activity] = float(r.value)
-    lev = ref_levels(a.ref) if a.year == 2030 else levels_2017_dumps(set(LEVEL_ACTS))
-    OUT = a.out or (DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "pmp_capri_2030_animals.csv")
+    lev = (levels_2017_dumps(set(LEVEL_ACTS)) if a.year == 2017
+           else ref_levels(a.ref or reference_dataout(a.year), a.year))
+    OUT = a.out or (baseline_data(a.year) / "supply" / f"pmp_capri_{a.year}_animals.csv")
     if a.splits and a.out is None:
         OUT = OUT.with_name(OUT.stem + "_members.csv")
     members_of = MEMBERS_SPLITS if a.splits else MEMBERS
