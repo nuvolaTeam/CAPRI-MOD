@@ -31,7 +31,11 @@ Outputs (as the 2017 files: model region x model animal, kg per head; empty wher
   capri_data/baselines/capri_greendeal_ref/1730/environment/livestock_manure_p_coef_2030.csv   P2O5
   capri_data/baselines/capri_greendeal_ref/1730/environment/livestock_manure_k_coef_2030.csv   K2O
 
-    python tools/build/build_livestock_manure_2030.py [--ref ZIP]
+    python tools/build/build_livestock_manure_2030.py [--year 2030 | 2040 | 2050] [--ref LISTING]
+
+The year (--year): 2030 (the default) as above; 2040 and 2050 alike from CAPRI's reference run of the year
+(paths.reference_dataout) over the model's base heads of the year (build_young_animals_2030.herds), into
+baselines/capri_greendeal_ref/1740 and 1750 under the year's names.
 """
 from __future__ import annotations
 
@@ -49,19 +53,17 @@ from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/pa
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 sys.path.insert(0, str(ROOT))
 from _grep import grep  # noqa: E402  (grep -E in Python: any system)
-from paths import BASELINE_REF  # noqa: E402  (CAPRI's material outside the repository)
+from paths import reference_dataout  # noqa: E402  (CAPRI's reference run of a year, its dataOut listing)
 
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
 #: CAPRI's 2030 animal activities (MAACT) -> the model's animals (DCOW, BULF and HEIF are the sums of their intensity
 #: variants in dataOut: not read, as tools/build/build_young_animals_2030.MAP)
 MAP = {"DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "SCOW", "BULL": "BULF", "BULH": "BULF",
        "HEIL": "HFRS", "HEIH": "HFRS", "HEIR": "HFRS", "CAMF": "CALV", "CAFF": "CALV", "CAMR": "CALV", "CAFR": "CALV",
        "SOWS": "SOWS", "PIGF": "PIGF", "HENS": "HENS", "POUF": "POUF", "SHGM": "SHGM", "SHGF": "SHGF"}
 #: CAPRI's manure item, CAPRI's nutrient (EXCRET's column), output file
-NUTRIENTS = (("MANN", "NITF", "livestock_manure_n_coef_2030.csv"),
-             ("MANP", "PHOF", "livestock_manure_p_coef_2030.csv"),
-             ("MANK", "POTF", "livestock_manure_k_coef_2030.csv"))
-_ROW = re.compile(r"^'([A-Z]{2}[A-Z0-9]{6})'\.''\.'([A-Z0-9]+)'\.'([A-Z]+)'\.'2030'\s+([^,\s]+)")
+NUTRIENTS = (("MANN", "NITF", "livestock_manure_n_coef_{year}.csv"),
+             ("MANP", "PHOF", "livestock_manure_p_coef_{year}.csv"),
+             ("MANK", "POTF", "livestock_manure_k_coef_{year}.csv"))
 
 
 def _tool(name):
@@ -76,15 +78,16 @@ def _num(tok: str) -> float:
     return 0.0 if t in ("EPS", "NA", "UNDF", "+INF", "-INF", "INF") else float(tok)
 
 
-def capri_2030(ref: Path):
+def capri_2030(ref: Path, year: int = 2030):
     """({(CAPRI region, model animal, manure item): LEVL x coefficient, t}, {(CAPRI region, nutrient): EXCRET, kt}) of
-    the baseline's dataOut at 2030."""
+    the baseline's dataOut at the year."""
     acts = "|".join(MAP)
-    txt = grep(rf"^'[A-Z]{{2}}[A-Z0-9]{{6}}'\.''\.'({acts})'\.'(LEVL|MANN|MANP|MANK)'\.'2030'"
-               rf"|^'[A-Z]{{2}}[A-Z0-9]{{6}}'\.''\.'EXCRET'\.'(NITF|PHOF|POTF)'\.'2030'", str(ref))
+    txt = grep(rf"^'[A-Z]{{2}}[A-Z0-9]{{6}}'\.''\.'({acts})'\.'(LEVL|MANN|MANP|MANK)'\.'{year}'"
+               rf"|^'[A-Z]{{2}}[A-Z0-9]{{6}}'\.''\.'EXCRET'\.'(NITF|PHOF|POTF)'\.'{year}'", str(ref))
+    row_pattern = re.compile(r"^'([A-Z]{2}[A-Z0-9]{6})'\.''\.'([A-Z0-9]+)'\.'([A-Z]+)'\.'" + str(year) + r"'\s+([^,\s]+)")
     v, excret = defaultdict(dict), {}
     for line in txt.splitlines():
-        m = _ROW.match(line)
+        m = row_pattern.match(line)
         if not m:
             continue
         r, row, col, x = m.group(1), m.group(2), m.group(3), _num(m.group(4))
@@ -103,20 +106,26 @@ def capri_2030(ref: Path):
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--ref", type=Path, default=BASELINE_REF, help="CAPRI's 2030 baseline (dataOut listing, zip)")
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2040, 2050))
+    ap.add_argument("--ref", type=Path, default=None,
+                    help="CAPRI's reference run of the year (dataOut listing; default paths.reference_dataout(year))")
     args = ap.parse_args()
+    year = args.year
+    from capri_mod.data.inputs import year_dir
+    out_dir = year_dir(DATA_DIR, year) / "environment"
     B = _tool("build_livestock_output_coef")
     Y = _tool("build_young_animals_2030")
-    totals, excret = capri_2030(args.ref)
-    herds = Y.herds_2030()
-    OUT.mkdir(parents=True, exist_ok=True)
+    totals, excret = capri_2030(args.ref or reference_dataout(year), year)
+    herds = Y.herds(year)
+    out_dir.mkdir(parents=True, exist_ok=True)
     for item, nut, name in NUTRIENTS:
+        name = name.format(year=year)
         t = {(r, a): x for (r, a, it), x in totals.items() if it == item}
         coef = B.per_head(t, herds)
         lost = [(r, a) for r in coef.index for a in coef.columns
                 if a in herds.columns and float(herds.at[r, a]) > 0 and not coef.at[r, a] > 0
                 and any(k[1] == a and k[0][:2] == r[:2] for k in t)]
-        coef.to_csv(OUT / name)
+        coef.to_csv(out_dir / name)
         # the model's 2030 base excretion against CAPRI's EXCRET, per member state (kt)
         worst, n = 0.0, 0
         for ms in sorted({r[:2] for r in coef.index}):
@@ -127,7 +136,7 @@ def main() -> None:
             mod = sum(float(herds.at[r, a]) * float(coef.at[r, a]) for r in regs for a in coef.columns
                       if a in herds.columns and coef.at[r, a] == coef.at[r, a]) / 1000.0
             worst, n = max(worst, abs(mod / e - 1.0)), n + 1
-        print(f"wrote {OUT / name}: {coef.notna().sum().sum()} coefficients; model 2030 heads x coefficient against "
+        print(f"wrote {out_dir / name}: {coef.notna().sum().sum()} coefficients; model {year} heads x coefficient against "
               f"CAPRI's EXCRET {nut} of {n} member states: worst {worst:.2e}; animals with CAPRI manure but no "
               f"coefficient: {lost[:8]}")
 

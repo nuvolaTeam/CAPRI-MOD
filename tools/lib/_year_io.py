@@ -17,6 +17,8 @@ from capri_mod.data.inputs import sim_name, year_dir  # noqa: E402
 
 #: the years a builder of a base-folder file of CAPRI's 2030 run takes: the 2030 run's (the default) and the base year's
 YEARS = (2030, 2017)
+#: the years a builder converted to every simulation year takes: the base year's and CAPRI's 2030, 2040 and 2050 runs'
+ALL_YEARS = (2017, 2030, 2040, 2050)
 
 
 def ypath(rel_template: str, year: int) -> Path:
@@ -89,11 +91,12 @@ def capreg_y(raw=None, refresh=False):
 
 def capri_levels(year: int):
     """CAPRI's activity levels LEVL of the year as a table region x activity (1000 ha, 1000 heads; UAAR among the
-    columns): 2030, CAPRI's 2030 Green Deal reference (capri_data/validation/greendeal_2030/
-    capri_marginal_terms_ref_2030.csv, LEVL; the model's 2030 base); 2017, CAPREG's 2017 results at "Y" (capreg_y)."""
+    columns): a simulation year, CAPRI's reference run of the year (capri_data/validation/greendeal_<year>/
+    capri_marginal_terms_ref_<year>.csv, LEVL; the model's base of the year); 2017, CAPREG's 2017 results at "Y"
+    (capreg_y)."""
     import pandas as pd
-    if int(year) == 2030:
-        terms = pd.read_csv(DATA_DIR / "validation" / "greendeal_2030" / "capri_marginal_terms_ref_2030.csv",
+    if int(year) != 2017:
+        terms = pd.read_csv(DATA_DIR / "validation" / f"greendeal_{int(year)}" / f"capri_marginal_terms_ref_{int(year)}.csv",
                             header=None, names=["region", "act", "item", "value"], dtype=str)
         terms["value"] = pd.to_numeric(terms["value"], errors="coerce")
         return terms[terms["item"] == "LEVL"].pivot_table(index="region", columns="act", values="value")

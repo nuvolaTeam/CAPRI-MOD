@@ -16,7 +16,11 @@ res_2_1730greendeal_refdefaulta), capri_data/validation/greendeal_2030/capri_mar
 (UAAR LEVL, weights).
 Output: capri_data/scenarios/capri_ref_2030/capri_baseline_surplus_2030.csv (a result of CAPRI's 2030 reference run, beside its trajectory) (region, surplus_kg_n_per_ha, source)
 
-    python tools/build/build_capri_baseline_surplus.py
+    python tools/build/build_capri_baseline_surplus.py [--year 2030 | 2040 | 2050]
+
+The year (--year): the simulation year whose reference run the surplus is taken from, its files under the year's
+names (baselines/capri_greendeal_ref/17<YY>/environment/capri_gnb_components_<year>.csv, validation/greendeal_<year>/
+capri_marginal_terms_ref_<year>.csv, scenarios/capri_ref_<year>/capri_baseline_surplus_<year>.csv).
 """
 from __future__ import annotations
 import sys
@@ -35,11 +39,16 @@ from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/pa
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2040, 2050))
+    year = ap.parse_args().year
+    from capri_mod.data.inputs import year_dir
     spec = importlib.util.spec_from_file_location("_mr", ROOT / "tools" / "lib" / "_model_regions.py")
     mr = importlib.util.module_from_spec(spec); spec.loader.exec_module(mr)
-    g = _read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "capri_gnb_components_2030.csv")
+    g = _read_csv(year_dir(DATA_DIR, year) / "environment" / f"capri_gnb_components_{year}.csv")
     sur = g[g["item"] == "SURTOT"].set_index("capri_region")["kg_n_per_ha"].astype(float)
-    t = _read_csv(DATA_DIR / "validation" / "greendeal_2030" / "capri_marginal_terms_ref_2030.csv",
+    t = _read_csv(DATA_DIR / "validation" / f"greendeal_{year}" / f"capri_marginal_terms_ref_{year}.csv",
                     header=None, names=["region", "act", "item", "value"], dtype=str)
     t = t[(t["act"] == "UAAR") & (t["item"] == "LEVL")]
     uaar = pd.to_numeric(t.set_index("region")["value"], errors="coerce")
@@ -55,7 +64,7 @@ def main():
             if sum(w) <= 0:
                 w = [1.0] * len(src)
             v = sum(wi * float(sur[c]) for wi, c in zip(w, src)) / sum(w)
-            how = ("CAPRI 2030 reference, NUTS-2 " + "+".join(src) + (" UAAR-weighted" if len(src) > 1 else "")
+            how = (f"CAPRI {year} reference, NUTS-2 " + "+".join(src) + (" UAAR-weighted" if len(src) > 1 else "")
                    )
         else:
             ms = mr.national_code(reg)
@@ -65,14 +74,14 @@ def main():
                 continue
             v = float(sur[ms])
             multi = any(ms[:2] == c[:2] and mr.regional_row(c) and c != ms for c in sur.index)
-            how = (f"CAPRI 2030 reference, national {ms} (region not modelled by CAPRI; REGISTERED)" if multi
-                   else f"CAPRI 2030 reference, {ms} (CAPRI holds the country as one region)")
+            how = (f"CAPRI {year} reference, national {ms} (region not modelled by CAPRI; REGISTERED)" if multi
+                   else f"CAPRI {year} reference, {ms} (CAPRI holds the country as one region)")
         rows.append({"region": reg, "surplus_kg_n_per_ha": v, "source": how})
     out = pd.DataFrame(rows)
-    dest = DATA_DIR / "scenarios" / "capri_ref_2030" / "capri_baseline_surplus_2030.csv"
+    dest = DATA_DIR / "scenarios" / f"capri_ref_{year}" / f"capri_baseline_surplus_{year}.csv"
     out.to_csv(dest, index=False)
-    kinds = out["source"].str.extract(r"^(CAPRI 2030 reference, NUTS-2|CAPRI 2030 reference, national|"
-                                      r"CAPRI 2030 reference, [A-Z]{2}000000|no CAPRI)")[0].value_counts()
+    kinds = out["source"].str.extract(rf"^(CAPRI {year} reference, NUTS-2|CAPRI {year} reference, national|"
+                                      rf"CAPRI {year} reference, [A-Z]{{2}}000000|no CAPRI)")[0].value_counts()
     print(f"wrote {dest.name}: {len(out)} regions\n{kinds.to_string()}")
     print("nine highest:", ", ".join(f"{r} {v:.0f}" for r, v in
                                      out.set_index("region")["surplus_kg_n_per_ha"].dropna().sort_values(ascending=False).head(10).items()))

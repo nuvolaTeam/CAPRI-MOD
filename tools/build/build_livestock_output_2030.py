@@ -25,7 +25,11 @@ Output (as the 2017 file livestock_output_by_product_coef.csv: model region x "A
 empty where the model has no such animal or CAPRI no such output)
   capri_data/baselines/capri_greendeal_ref/1730/supply/livestock_output_by_product_coef_2030.csv
 
-    python tools/build/build_livestock_output_2030.py [--ref ZIP]
+    python tools/build/build_livestock_output_2030.py [--year 2030 | 2040 | 2050] [--ref LISTING] [--out CSV]
+
+The year (--year): 2030 (the default) as above; 2040 and 2050 alike from CAPRI's reference run of the year
+(paths.reference_dataout) over the model's base heads of the year (build_young_animals_2030.herds), into
+baselines/capri_greendeal_ref/1740 and 1750 under the year's names.
 """
 from __future__ import annotations
 
@@ -45,14 +49,12 @@ from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/pa
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 sys.path.insert(0, str(ROOT))
 from _grep import grep  # noqa: E402  (grep -E in Python: any system)
-from paths import BASELINE_REF  # noqa: E402  (CAPRI's material outside the repository)
+from paths import reference_dataout  # noqa: E402  (CAPRI's reference run of a year, its dataOut listing)
 
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "livestock_output_by_product_coef_2030.csv"
 #: CAPRI's 2030 animal activities -> the model's animals (as tools/build/build_livestock_manure_2030.MAP)
 MAP = {"DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "SCOW", "BULL": "BULF", "BULH": "BULF",
        "HEIL": "HFRS", "HEIH": "HFRS", "HEIR": "HFRS", "CAMF": "CALV", "CAFF": "CALV", "CAMR": "CALV", "CAFR": "CALV",
        "SOWS": "SOWS", "PIGF": "PIGF", "HENS": "HENS", "POUF": "POUF", "SHGM": "SHGM", "SHGF": "SHGF"}
-_ROW = re.compile(r"^'([A-Z]{2}[A-Z0-9]{6})'\.''\.'([A-Z0-9]+)'\.'([A-Z_]+)'\.'2030'\s+([^,\s]+)")
 
 
 def _tool(name):
@@ -67,15 +69,16 @@ def _num(tok: str) -> float:
     return 0.0 if t in ("EPS", "NA", "UNDF", "+INF", "-INF", "INF") else float(tok)
 
 
-def capri_2030(ref: Path, products) -> dict:
+def capri_2030(ref: Path, products, year: int = 2030) -> dict:
     """{(CAPRI region, model animal, product): sum over the animal's CAPRI activities of LEVL x DATA(product), kt} of
-    the 2030 baseline's dataOut (LEVL in 1000 head, the products in kg per head; poultry per 1000 head in million head,
-    the same product)."""
+    the baseline's dataOut at the year (LEVL in 1000 head, the products in kg per head; poultry per 1000 head in
+    million head, the same product)."""
     acts = "|".join(MAP)
-    txt = grep(rf"^'[A-Z]{{2}}[A-Z0-9]{{6}}'\.''\.'({acts})'\.'(LEVL|{'|'.join(products)})'\.'2030'", str(ref))
+    txt = grep(rf"^'[A-Z]{{2}}[A-Z0-9]{{6}}'\.''\.'({acts})'\.'(LEVL|{'|'.join(products)})'\.'{year}'", str(ref))
+    row_pattern = re.compile(r"^'([A-Z]{2}[A-Z0-9]{6})'\.''\.'([A-Z0-9]+)'\.'([A-Z_]+)'\.'" + str(year) + r"'\s+([^,\s]+)")
     v = defaultdict(dict)
     for line in txt.splitlines():
-        m = _ROW.match(line)
+        m = row_pattern.match(line)
         if m:
             v[(m.group(1), m.group(2))][m.group(3)] = _num(m.group(4))
     totals = defaultdict(float)
@@ -89,14 +92,20 @@ def capri_2030(ref: Path, products) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--ref", type=Path, default=BASELINE_REF, help="CAPRI's 2030 baseline (dataOut listing, zip)")
-    ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2040, 2050))
+    ap.add_argument("--ref", type=Path, default=None,
+                    help="CAPRI's reference run of the year (dataOut listing; default paths.reference_dataout(year))")
+    ap.add_argument("--out", type=Path, default=None,
+                    help="default: the year's supply/livestock_output_by_product_coef_<year>.csv")
     args = ap.parse_args()
+    year = args.year
+    from capri_mod.data.inputs import year_dir
+    args.out = args.out or year_dir(DATA_DIR, year) / "supply" / f"livestock_output_by_product_coef_{year}.csv"
     B = _tool("build_livestock_output_coef")
     Y = _tool("build_young_animals_2030")
     products = B.FINAL_PRODUCTS
-    totals = capri_2030(args.ref, products)
-    herds = Y.herds_2030()
+    totals = capri_2030(args.ref or reference_dataout(year), products, year)
+    herds = Y.herds(year)
     cols = {}
     for p in products:
         coef = B.per_head({(r, a): x for (r, a, p_), x in totals.items() if p_ == p}, herds)
@@ -121,8 +130,8 @@ def main() -> None:
                           and a_ == a and p_ == p)
             if nat and nat > 1e-6:
                 worst, n = max(worst, abs(mod / nat - 1.0)), n + 1
-    print(f"wrote {args.out}: {out.notna().sum().sum()} coefficients in {len(out.columns)} columns; the model's 2030 "
-          f"heads x coefficient against CAPRI's 2030 production of {n} member state x product cells: worst {worst:.2e}")
+    print(f"wrote {args.out}: {out.notna().sum().sum()} coefficients in {len(out.columns)} columns; the model's {year} "
+          f"heads x coefficient against CAPRI's {year} production of {n} member state x product cells: worst {worst:.2e}")
 
 
 if __name__ == "__main__":
