@@ -25,6 +25,14 @@ and `docs/KNOWN_ISSUES.md`.
 
 ---
 
+## 2026-12-12: the market supply Hessian's cache ignores comments and docstrings
+
+The supply code's hash in the cached Hessian's key (capri_mod/coupling/hessian.py supply_code_fingerprint) is taken on
+each file's syntax tree without its docstrings (the tree has no comments), not on the file's text (the project lead, 12
+December 2026): an edit of comments or docstrings no longer means a new measurement (about 40 minutes); a change of the
+code still does. The settings enter the key as values, as before (a comment in defaults.toml never changed it).
+test_hessian_code_fingerprint.py. The change itself changes the hash once.
+
 ## 2026-12-12: capri-mod's own sim_ini of a simulation year, first steps (2040 and 2050)
 
 `tools/build/build_sim_ini_data.py --year` builds the year data CAPRI's baseline calibration writes to its sim_ini
