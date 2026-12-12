@@ -25,6 +25,20 @@ and `docs/KNOWN_ISSUES.md`.
 
 ---
 
+## 2026-12-12: the builders by simulation year, first part (2040 and 2050)
+
+- tools/lib/paths.py: SIMULATION_YEARS (2030, 2040, 2050), capri_year_code (CAPRI's %BAS%%SIMY%: 1740 for 2040),
+  baseline_data and data_year for any simulation year, reference_dataout (the year's Green Deal reference as the
+  dataOut listing the builders read). tools/lib/_calibration.py: the 2040 and 2050 calibrations (ELAS_CALIBRATION,
+  DATA_COL, MARKET_DUMP) and data_market_file. tools/lib/raw_set.py: the 2040 and 2050 exports on the raw set, and
+  dataout_listing, which lists a reference's dataOut as the 2030 export was delivered (its 2030 output is
+  byte-identical to res_2_1730greendeal_refdefaulta.zip's listing).
+- Thirteen builders take --year 2040 and 2050: build_pmp_2030, build_crushing_parameters, build_eu_market_supply_nq,
+  build_processing_seeds, build_use_components, build_processing_yields, build_sugar_processing, build_feed_energy,
+  build_capri_supply_elas_market, build_eu_ms_balance, build_dairy_processing, build_processing_nq,
+  build_biofuel_market. Each rebuilds its 2030 and 2017 files unchanged. The 2040 and 2050 files are not committed yet
+  (where they are kept is the project lead's decision).
+
 ## 2026-12-12: three guards of the last cloud job fixed
 
 - The empty-file guard (test_schema_coverage_has_not_regressed) skips border_levy_pairs_<year>.csv: every pair in it is

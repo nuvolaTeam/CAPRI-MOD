@@ -71,7 +71,7 @@ def main():
     SRC_KEEP = _RES / MARKET_DUMP[year] / f"sugar_processing_dataout_{year}.parquet"
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.inputs import year_dir
-    if year != 2030:
+    if year == 2017:                                    # the base year: sim_ini's BAS records
         SRC_KEEP = _RES / "sim_ini_21730" / "sugar_processing_bas.parquet"
         _simini_bas(SRC_KEEP, r"^(GROF|PRCM|MAPR|PRCY)$", r"^(SUGB|SUGA)$")
     elif DUMP.exists():

@@ -159,7 +159,7 @@ def eu_build(market: Path, year: str, elas: Path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--year", required=True, choices=["2017", "2030"])
+    ap.add_argument("--year", required=True, choices=["2017", "2030", "2040", "2050"])
     ap.add_argument("--market", type=Path, help="default: the year's market solution (tools/lib/_calibration.MARKET_DUMP) "
                                                  "as a listing of the raw set's file (tools/lib/raw_set.py)")
     ap.add_argument("--elas", type=Path, help="default: the year's elasticity file, likewise")
@@ -173,6 +173,7 @@ def main():
     rows = build(a.market, a.year, a.elas)
     out = eu_build(a.market, a.year, a.elas) + rows
     OUT = data_year(a.year) / "market" / f"crushing_parameters_{a.year}.csv"
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     with open(OUT, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=COLS)
         w.writeheader()

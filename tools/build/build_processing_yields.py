@@ -71,7 +71,7 @@ def main():
     KEEP = _RES / MARKET_DUMP[year] / f"processing_yields_dataout_{year}.parquet"
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.inputs import year_dir
-    if year != 2030:
+    if year == 2017:                                    # the base year: sim_ini's BAS records
         KEEP = _RES / "sim_ini_21730" / "processing_yields_bas.parquet"
         _simini_bas(KEEP, r"^(GROF|MAPR)$", r"^(OLIV|OLIO|PARI|RICE)$")
     elif DUMP.exists():

@@ -88,10 +88,12 @@ from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/pa
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from paths import data_year  # noqa: E402  (the year folders of capri_data)
 # the kept extracts, in the folders of the CAPRI dump and elasticity files they come from (DATA_LAYOUT.md)
-DUMP_DIR = {"2017": DATA_DIR / "sources" / "raw" / "capri" / "results" / "market_base_1717", "2030": DATA_DIR / "sources" / "raw" / "capri" / "results" / "markmarket_greendeal_1730et_base_1717"}
+from _calibration import MARKET_DUMP as _MARKET_DUMP  # noqa: E402  (each year's market solution)
+_RESULTS = DATA_DIR / "sources" / "raw" / "capri" / "results"
+DUMP_DIR = {str(year): _RESULTS / name for year, name in _MARKET_DUMP.items()}
 #: the extract of each calibration's biofuel processing Hessian (by the calibration's simulation year)
-ELAS_DIR = {"2030": DATA_DIR / "sources" / "raw" / "capri" / "results" / "elas_2_1730defaulta"}
-DEST = {y: data_year(y) / "market" for y in ("2017", "2030")}   # by market year (DATA_LAYOUT steps (b), (d))
+ELAS_DIR = {str(year): _RESULTS / f"elas_2_17{str(year)[-2:]}defaulta" for year in (2030, 2040, 2050)}
+DEST = {y: data_year(y) / "market" for y in DUMP_DIR}   # by market year (DATA_LAYOUT steps (b), (d))
 FUEL = {"BIOE": ("WHEA", "BARL", "MAIZ", "RYEM", "OATS", "OCER", "SUGA", "TWIN"),
         "BIOD": ("RAPO", "SUNO", "SOYO", "PLMO", "OTHO")}
 FOSSIL = {"BIOE": "GASL", "BIOD": "DISL"}                                    # arm_sets.gms fuelMatch
@@ -187,7 +189,7 @@ def calibrate_demand(ms, fuel, cal_share, quts, price_rel):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--year", required=True, choices=["2017", "2030"])
+    ap.add_argument("--year", required=True, choices=sorted(DUMP_DIR))
     ap.add_argument("--dump", type=Path, help="default: the year's market solution (tools/lib/_calibration.MARKET_DUMP) "
                                                "as a listing of the raw set's file (tools/lib/raw_set.py)")
     ap.add_argument("--elas", type=Path, help="default: the year's elasticity file, likewise")
@@ -212,9 +214,9 @@ def main():
         SRC.parent.mkdir(parents=True, exist_ok=True)
         write_source(src, SRC, index=False)
         print(f"extracted {len(src)} rows -> {SRC.relative_to(ROOT)}")
-    if a.elas.exists() and a.year == "2030":
-        # p_hessNQProc rows of the biofuels (own and cross terms, CAL); of no year (the calibration both years take):
-        # written by the 2030 invocation only, the pipeline's one writer of the file
+    if a.elas.exists() and a.year == cal:
+        # p_hessNQProc rows of the biofuels (own and cross terms, CAL) of the calibration the year takes (the 2030 one
+        # for 2017 and 2030): written by the run of the calibration's own year only, the pipeline's one writer of the file
         txt = open(a.elas, errors="ignore").read()
         i = txt.index("Parameter p_hessNQProc")
         j = txt.index("Parameter ", i + 10)

@@ -30,16 +30,32 @@ FOLDERS = ("lib", "build", "run", "check", "gams", "solvers")
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR as DATA  # noqa: E402
-#: the builders' baseline: CAPRI's 2030 Green Deal baseline projected from 2017 (run.baseline = "capri_greendeal_ref")
-BASELINE_DATA = DATA / "baselines" / "capri_greendeal_ref" / "1730"
 #: the base year whose folder the builders write (the 2017 data of CAPREG and COCO)
 BASE_YEAR = "2017"
+#: the simulation years whose CAPRI Green Deal reference material the raw set holds (CAPRI's %SIMY%)
+SIMULATION_YEARS = ("2030", "2040", "2050")
+
+
+def capri_year_code(year) -> str:
+    """CAPRI's %BAS%%SIMY% in its file names, the base year's last two digits and the simulation year's: "1730" for
+    2030, "1740" for 2040 (res_2_1730greendeal_refdefaulta, elas_2_1740defaulta); sim_ini and pmppar prefix a "2"
+    (sim_ini_21730, pmppar_21740<CC>)."""
+    return BASE_YEAR[-2:] + str(year)[-2:]
+
+
+def baseline_data(year) -> Path:
+    """The folder of a simulation year's baseline data: baselines/capri_greendeal_ref/<BAS><SIMY> (1730 for 2030)."""
+    return DATA / "baselines" / "capri_greendeal_ref" / capri_year_code(year)
+
+
+#: the builders' baseline: CAPRI's 2030 Green Deal baseline projected from 2017 (run.baseline = "capri_greendeal_ref")
+BASELINE_DATA = baseline_data("2030")
 
 
 def data_year(year) -> Path:
-    """The folder of a year's data the builders write: the base year's own (DATA/<year>), the 2030 baseline's
-    (BASELINE_DATA) for the other year a builder takes (its --year 2030)."""
-    return DATA / BASE_YEAR if str(year) == BASE_YEAR else BASELINE_DATA
+    """The folder of a year's data the builders write: the base year's own (DATA/<year>), a simulation year's baseline
+    folder (baseline_data) for the others (--year 2030, 2040, 2050)."""
+    return DATA / BASE_YEAR if str(year) == BASE_YEAR else baseline_data(year)
 
 
 #: CAPRI's material outside the repository (docs/EXTERNAL_SOURCES.md): capri_sources/ or $CAPRI_SOURCES
@@ -53,6 +69,18 @@ EXPORTS = SOURCES / "exports"
 #: 9 November 2026, docs/BASELINE_REPRODUCTION.md; until then the levels came from the scenario run
 #: res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv, CALIBRATION_REF below, which the N cascade checks still read)
 BASELINE_REF = EXPORTS / "res_2_1730greendeal_refdefaulta.zip"
+
+
+def reference_dataout(year):
+    """CAPRI's Green Deal reference of a simulation year as the dataOut listing the builders read: for 2030 the export
+    as delivered (BASELINE_REF), for 2040 and 2050 the raw set's res_2_17<YY>greendeal_refdefaulta listed as that export
+    is (tools/lib/raw_set.py ExportListing; no export of those years was delivered)."""
+    if str(year) == "2030":
+        return BASELINE_REF
+    from raw_set import ExportListing
+    return ExportListing(f"res_2_{capri_year_code(year)}greendeal_refdefaulta_dataOut.txt")
+
+
 #: CAPRI's 2030 Green Deal scenario run refpol_endotech_all_ini (the reference policy with the endogenous mitigation
 #: technologies at their initial shares; CAPRI writes its GHG abatement report to results/permits): a scenario from the
 #: same calibrated point, not CAPRI's calibration (that is sim_ini_21730, whose 2030 levels the baseline above

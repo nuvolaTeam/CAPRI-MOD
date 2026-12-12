@@ -233,6 +233,45 @@ EXPORTS_ON_RAW = {
     # CAPRI's estimated crop elasticities PELA (dat/estnlp/results.gdx; the dump capri_sources/estnlp held)
     "estnlp_PELA.txt": ("dat/estnlp/results", ("PELA",)),
 }
+# the same exports of CAPRI's 2040 and 2050 Green Deal references, named as the 2030 ones (no GUI export of them was
+# delivered: the names stand for the raw set's files of the year, read the same way)
+for _code in ("1740", "1750"):
+    EXPORTS_ON_RAW.update({
+        f"markmarket_greendeal_{_code}et_base_1717.txt": (f"results/capmod/res_2_{_code}greendeal_refdefaulta", ("dataOut",)),
+        f"data_market_{_code}defaulta.csv": (f"results/baseline/data_market_{_code}defaulta", None),
+        f"elas_2_{_code}defaulta.csv": (f"results/arm/elas_2_{_code}defaulta", None),
+        f"res_2_{_code}greendeal_refpol_endotech_all_inidefaulta.csv":
+            (f"results/capmod/res_2_{_code}greendeal_refpol_endotech_all_inidefaulta", ("dataOut",)),
+    })
+
+
+def dataout_listing(source: str, raw: Path | str | None = None) -> Path:
+    """dataOut of a CAPMOD result file of the raw set listed as the 2030 reference's export was delivered
+    (res_2_1730greendeal_refdefaulta.zip, res_2_1730greendeal_refdefaulta_dataOut.txt): one record a line in the file's
+    order, 'region'.'column'.'row'.'item'.'year' then the value as Python writes it (all its digits), Eps for an EPS
+    value, inf and -inf, NA; no header, no separators. Written once into the cache folder ($CAPRI_RAW_CACHE, default
+    ~/.cache/capri-mod/gdxdump), named by the source's SHA-256 in the manifest, and reused."""
+    import json
+    import os
+    man = json.loads((Path(__file__).resolve().parents[2] / "tools" / "pipeline" / "capri_raw_manifest.json").read_text())
+    sha = man["sources"][f"capri/{source}"]["sha256"]
+    cache = Path(os.environ.get("CAPRI_RAW_CACHE", Path.home() / ".cache" / "capri-mod" / "gdxdump"))
+    out = cache / f"{source.replace('/', '__')}__{sha[:16]}__export1__dataOut.txt"
+    if out.exists():
+        return out
+    cache.mkdir(parents=True, exist_ok=True)
+    table = symbol(source, "dataOut", raw)
+    special_text = {"value:EPS": "Eps", "value:+INF": "inf", "value:-INF": "-inf", "value:NA": "NA"}
+    keys = [table[c].astype(str).tolist() for c in ("d1", "d2", "d3", "d4", "d5")]
+    values = table["value"].tolist()
+    specials = table["special"].fillna("").astype(str).tolist() if "special" in table else [""] * len(table)
+    tmp = out.with_suffix(".part")
+    with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+        for j in range(len(values)):
+            key = ".".join("'" + column[j] + "'" for column in keys)
+            fh.write(key + " " + (special_text.get(specials[j]) or repr(float(values[j]))) + "\n")
+    tmp.rename(out)
+    return out
 
 
 def export_listing(name: str, raw: Path | str | None = None) -> Path:
@@ -242,6 +281,9 @@ def export_listing(name: str, raw: Path | str | None = None) -> Path:
     m = re.fullmatch(r"supply_elas_2_1720([A-Z]{2})defaulta\.txt", name)
     if m:
         return gdxdump_file(f"results/arm/supply_elas_2_1720{m[1]}defaulta", ["p_ElasSupp"], raw)
+    m = re.fullmatch(r"(res_2_17\d\dgreendeal_refdefaulta)_dataOut\.txt", name)
+    if m:                                       # a reference's dataOut as the 2030 export lists it (dataout_listing)
+        return dataout_listing(f"results/capmod/{m[1]}", raw)
     src, syms = EXPORTS_ON_RAW[name]
     return gdxdump_file(src, list(syms) if syms else None, raw)
 

@@ -78,11 +78,10 @@ if str(ROOT) not in sys.path:
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
 from build_noneu_market_supply_nq import EU_RM, UNITS, num, read_param  # noqa: E402
-from _calibration import DATA_COL  # noqa: E402  (a year's calibration point)
+from _calibration import DATA_COL, data_market_file  # noqa: E402  (a year's calibration point and file)
 
 #: the market calibration's data (the raw set's results/baseline/data_market_1730defaulta as the export's listing; until
 #: 9 December 2026 capri_sources/exports/data_market_1730defaulta.csv)
-DATA = ExportListing("data_market_1730defaulta.csv")
 CAL = DATA_DIR / "sources" / "raw" / "capri" / "dat" / "arm" / "nutrient_cont_usda_p_nutrientCont.parquet"
 OUT = DATA_DIR / "2017" / "market"
 #: arm/arm_sets.gms XX_ANIM_FEED (MEAT_DEF + EGGS + MILK)
@@ -136,10 +135,11 @@ def fit_region(feed_e: float, prod: dict, cal: dict, ppri: dict, ave: float, sha
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--data", type=Path, default=DATA)
+    ap.add_argument("--data", type=Path, help="default: the market data file of the year's calibration (data_market_file)")
     ap.add_argument("--cal", type=Path, default=CAL)
     ap.add_argument("--year", type=int, default=2030, choices=sorted(DATA_COL))
     a = ap.parse_args()
+    a.data = a.data or ExportListing(f"{data_market_file(a.year)}.csv")
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.inputs import year_dir
     out_dir = year_dir(DATA_DIR, a.year) / "market"
@@ -206,7 +206,7 @@ def main() -> None:
     print(f"feed_cal_content.csv: {len(cal)} products; noneu_feed_energy_{a.year}.csv: {len(reg_rows)} regions "
           f"(share raised in {len(raised)}: {raised}); noneu_feed_conv_{a.year}.csv: {len(conv_rows)} factors")
     # check: CAPRI's own fitted factors at the point (pv_feedConv.L, kcal fed per t of product)
-    capri = capri_feed_conv(a.data, "CUR" if a.year == 2030 else DATA_COL[a.year])
+    capri = capri_feed_conv(a.data, DATA_COL[a.year] if a.year == 2017 else "CUR")
     dev = [abs(float(c[4]) - capri[(c[0], c[1])]) / max(abs(capri[(c[0], c[1])]), 1.0)
            for c in conv_rows if (c[0], c[1]) in capri]
     print(f"  against CAPRI's pv_feedConv: {len(dev)} of {len(conv_rows)} factors, worst relative deviation "

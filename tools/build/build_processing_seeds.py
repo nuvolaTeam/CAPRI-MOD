@@ -40,9 +40,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
-DATA = ExportListing("data_market_1730defaulta.csv")
-#: the column of the calibration point by year (the ex-post mode's is the base year's, Data_CAL "BAS")
-DATA_COL = {2030: "CAL", 2017: "BAS"}
+from _calibration import DATA_COL, data_market_file  # noqa: E402  (the calibration point and file a year takes)
 CHAINS = {"RAPE": ("RAPO", "RAPC"), "SUNF": ("SUNO", "SUNC"), "SOYA": ("SOYO", "SOYC")}
 RHO_PROC = 0.01                       # arm/market1.gms l. 185: p_rhoProc(RMS,SED) = 0.01
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
@@ -60,6 +58,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--year", type=int, default=2030, choices=sorted(DATA_COL))
     year = ap.parse_args().year
+    DATA = ExportListing(f"{data_market_file(year)}.csv")
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.inputs import year_dir
     OUT = year_dir(DATA_DIR, year) / "market" / f"processing_seeds_{year}.csv"
