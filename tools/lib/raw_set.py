@@ -40,6 +40,14 @@ def symbol(source: str, name: str, raw: Path | str | None = None, columns: list[
     return pd.read_parquet(raw_file(f"{source}/{name}.parquet", raw), columns=columns)
 
 
+def raw_sources() -> set[str]:
+    """The names of the raw set's sources (capri/<folder>/<file stem>), from tools/pipeline/capri_raw_manifest.json: whether a
+    CAPRI file of a year is on the raw set (e.g. "capri/results/simini/sim_ini_21740")."""
+    import json
+    manifest = Path(__file__).resolve().parents[2] / "tools" / "pipeline" / "capri_raw_manifest.json"
+    return set(json.loads(manifest.read_text())["sources"])
+
+
 def country_sources(pattern: str) -> list[str]:
     """The raw set's CAPRI files whose folder (under capri/) matches `pattern` with "<CC>" a two-letter country code
     of CAPRI's (e.g. "results/capreg/res_17<CC>"), in the countries' order, from tools/pipeline/capri_raw_manifest.json."""

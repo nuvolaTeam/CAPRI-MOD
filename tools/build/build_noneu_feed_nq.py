@@ -53,8 +53,8 @@ if str(ROOT) not in sys.path:
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
 from _capri_nq import read_feed_hessian  # noqa: E402
-from build_noneu_market_supply_nq import DATA, num, read_param  # noqa: E402
-from _calibration import DATA_COL, elas_file  # noqa: E402  (a year's calibration point and terms)
+from build_noneu_market_supply_nq import num, read_param  # noqa: E402
+from _calibration import DATA_COL, data_market_file, elas_file  # noqa: E402  (a year's calibration point and terms)
 from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of the raw set's files)
 
 OUT = DATA_DIR / "2017" / "market"          # feed_cal_content.csv (of no year)
@@ -71,6 +71,7 @@ def main() -> None:
     from capri_mod.data.inputs import year_dir
     out_dir = year_dir(DATA_DIR, year) / "market"
     ELAS = ExportListing(f"{elas_file(year)}.csv")
+    DATA = ExportListing(f"{data_market_file(year)}.csv")      # the year's market data (Data_CAL)
     INPE = P_INFL ** (year - BASE_YEAR)
     col = DATA_COL[year]
     from _market_regions import model_region  # the market's grouping step (tools/lib/_market_regions.py)
@@ -154,7 +155,7 @@ def main() -> None:
     held = sum(1 for t in rows if t[3] == "")
     print(f"noneu_feed_nq_{year}.csv: {len(rows)} terms, {len(regs)} regions ({held} on prices the model does not "
           f"have); noneu_feed_base_{year}.csv: {len(base)} feed products")
-    if year == 2030:
+    if year != 2017:                   # a simulation year's terms: its own calibration's p_ElasFeed
         print(f"  p_ElasFeed reproduced on {n} product terms: worst relative deviation {worst:.2e}; FEDE terms "
               f"(elasticity x INPE): ratio {min(fede):.8f} to {max(fede):.8f} over {len(fede)}")
     else:
