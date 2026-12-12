@@ -7345,7 +7345,7 @@
   "capri_data/baselines/capri_ref/1730/trajectories/capri_price_ratios_2030.csv": {
    "description": "CAPRI's 2030 prices and premiums for the model's 2030 baseline, in 2017 money. (tools/build/build_price_trajectory_2030.py)",
    "kind": "reference",
-   "rows": 2156,
+   "rows": 2159,
    "columns": 6,
    "units": "to be established (value_units: open)",
    "read_by_model": [
@@ -7353,7 +7353,7 @@
    ],
    "origin": {
     "nature": "capri",
-    "builder": "build_price_trajectory_2030"
+    "builder": "build_price_ratios"
    }
   },
   "capri_data/baselines/capri_ref/1730/trajectories/capri_ref_fodder_2030.csv": {
@@ -14436,16 +14436,6 @@
     "nature": "source-extract"
    },
    "catalogue_note": "land-type elasticities of the recipe's land-nest adjustment (tools/build/build_pmp_recipe.py --year 2017); land_market_2017.csv holds the same terms per model region (not re-checked)"
-  },
-  "capri_data/sources/raw/capri/capri_baseline/capri_market_prices_1730.parquet": {
-   "description": "CAPRI's market prices PPRI and CPRI per region and product at the base point BAS (2017) and the 2030 calibration point CAL; no builder: per capri_data/DATA_DICTIONARY.md a gdxdump of results/baseline/data_market_1730defaulta.",
-   "kind": "reference",
-   "rows": 8840,
-   "columns": 5,
-   "units": "to be established (value_units: open)",
-   "origin": {
-    "nature": "source-extract"
-   }
   },
   "capri_data/sources/raw/capri/capri_baseline/capri_uvag_store_1730.parquet": {
    "description": "CAPRI's calibrated 2030 unit values p_uvagStore per region and product (uvag_2030); no builder: per capri_data/DATA_DICTIONARY.md a gdxdump of results/baseline/data_uvag1730defaulta.",

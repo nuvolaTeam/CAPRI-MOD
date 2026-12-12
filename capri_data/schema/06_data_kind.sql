@@ -954,7 +954,6 @@ INSERT INTO data_kind VALUES
   ('capri_data/sources/raw/capri/capreg/pmp_quad_landtypes_2017.parquet', 'calibrated', 'by rule: CAPRI''s PMP, land-market or curvature terms'),
   ('capri_data/sources/intermediate/capreg/pmp_quad_pact.parquet', 'calibrated', 'by rule: CAPRI''s PMP, land-market or curvature terms'),
   ('capri_data/sources/intermediate/capreg/pmp_quad_techn.parquet', 'calibrated', 'by rule: CAPRI''s PMP, land-market or curvature terms'),
-  ('capri_data/sources/raw/capri/capri_baseline/capri_market_prices_1730.parquet', 'reference', 'by rule: extract of CAPRI''s 2030 reference'),
   ('capri_data/sources/raw/capri/capri_baseline/capri_uvag_store_1730.parquet', 'reference', 'by rule: extract of CAPRI''s 2030 reference'),
   ('capri_data/sources/raw/capri/dat/biofuel/biofuel_technology_params_p_ByProduct.parquet', 'coefficients', 'by rule: CAPRI''s parameter tables (abatement, environment, fertiliser, policy)'),
   ('capri_data/sources/raw/capri/dat/biofuel/biofuel_technology_params_p_ExtrRates.parquet', 'coefficients', 'by rule: CAPRI''s parameter tables (abatement, environment, fertiliser, policy)'),

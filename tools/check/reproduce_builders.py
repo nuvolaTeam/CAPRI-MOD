@@ -201,7 +201,10 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_cattle_member_pmp_2030", ["--techn", f"{BP}/recipe_2030_quad_techn.parquet",
                                       "--out", f"{S30}/pmp_recipe_2030_cattle_members.csv"], []),
     ("build_feed_req_duals_2030", [], []),
-    ("build_price_trajectory_2030", [], [D17]),
+    # the price ratios and the deflator of the year (CAPREG's 2017 results and the market data from the raw set),
+    # then the premiums in 2017 money, which read the deflator from the ratios (12 December 2026: one builder before)
+    ("build_price_ratios", [], []),
+    ("build_price_trajectory_2030", [], []),
     ("build_dairy_intensity", [], [D17]),
     ("build_cattle_intensity", [], [D17]),
     ("build_animal_pmp_capri_2030", [], [REF]),

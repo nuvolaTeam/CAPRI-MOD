@@ -25,6 +25,25 @@ and `docs/KNOWN_ISSUES.md`.
 
 ---
 
+## 2026-12-12: the price ratios and the deflator by simulation year
+
+`tools/build/build_price_ratios.py --year {2030,2040,2050}` writes `capri_price_ratios_<year>.csv` (each product's
+real price ratio to 2017 and the deflator, the median ratio of the non-agricultural inputs' unit values), until now part
+of `build_price_trajectory_2030.py` and 2030 only. 26 builders read the deflator, so their 2040 and 2050 runs no longer
+wait for the premiums. `build_price_trajectory_2030.py` keeps the 2030 premiums and reads the deflator from the ratio
+file.
+
+Both builders read CAPREG's 2017 results from the raw set (`raw_set.capreg_data2`) instead of local gdxdump listings:
+the same UVAG, PRME and LEVL to the last digit (62,880 records compared). The oilcakes' producer prices come from the
+year's market data on the raw set (Data_CAL of data_market_17<YY>defaulta) instead of an extract of the 2030 file
+(`capri_market_prices_1730.parquet`, removed with its declarations: nothing else read it). Effect on 2030: the 102
+oilcake rows move by at most 3.7e-6 relative (the extract was rounded), and Turkey's three oilcakes get their ratio
+(CAPRI's market data has Turkey's "TUR" prices; the extract predated Turkey's national row). The deflator and the
+premium files are unchanged. Deflators: 2030 1.2772, 2040 1.5417, 2050 1.8610.
+
+`test_trajectory_own_factor.py`: Albania's and its neighbours' heifer factor is 1 to 1e-12 (1000/1000 through the
+builder's arithmetic gives 1.0000000000000002 since the stale files' rebuild).
+
 ## 2026-12-12: the run list says what each run starts from
 
 The results store's run list (RUNS.csv, `capri_mod/io_results.catalogue`) has four new columns, read from each run's

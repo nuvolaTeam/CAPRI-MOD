@@ -1165,19 +1165,6 @@ COMMENT ON TABLE src_pmp_quad_techn IS 'CAPRI''s 2017 own-activity PMP diagonal 
 INSERT INTO value_units VALUES
   ('src_pmp_quad_techn', 'value', NULL, 'open', 'pmp_quad_techn.value: unit to be established');
 
--- file: capri_data/sources/raw/capri/capri_baseline/capri_market_prices_1730.parquet
-CREATE TABLE src_capri_market_prices_1730 (
-    region VARCHAR NOT NULL,
-    "item" VARCHAR NOT NULL,
-    product VARCHAR NOT NULL,
-    point VARCHAR NOT NULL,
-    "value" DOUBLE NOT NULL,
-    PRIMARY KEY (region, "item", product, point)
-);
-COMMENT ON TABLE src_capri_market_prices_1730 IS 'CAPRI''s market prices PPRI and CPRI per region and product at the base point BAS (2017) and the 2030 calibration point CAL; no builder: per capri_data/DATA_DICTIONARY.md a gdxdump of results/baseline/data_market_1730defaulta.';
-INSERT INTO value_units VALUES
-  ('src_capri_market_prices_1730', 'value', NULL, 'open', 'capri_market_prices_1730.value: unit to be established');
-
 -- file: capri_data/sources/raw/capri/capri_baseline/capri_uvag_store_1730.parquet
 CREATE TABLE src_capri_uvag_store_1730 (
     region VARCHAR NOT NULL,

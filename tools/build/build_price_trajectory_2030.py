@@ -1,15 +1,11 @@
-"""CAPRI's 2030 prices and premiums for the model's 2030 baseline, in 2017 money.
+"""CAPRI's 2030 premiums for the model's 2030 baseline, in 2017 money.
 
-CAPRI's 2030 reference is in current prices. Every non-agricultural input (fuel, electricity,
-fertilisers, seed, plant protection, repairs, services) moves by one index, the same in every
-member state (2030/2017 = 1.28 in res_2_1730greendeal_refpol_endotech_all_ini); agricultural
-outputs move by their own projected prices. The model works in 2017 money with 2017 input costs,
-so a product's 2030 price in 2017 money is its CAPRI unit value ratio over that input index:
+CAPRI's 2030 reference is in current prices. The price ratios of the year and the deflator, the median ratio of the
+non-agricultural inputs' unit values (2030/2017 = 1.28 in CAPRI's 2030 reference), are written by
+tools/build/build_price_ratios.py (until 12 December 2026 by this builder): capri_price_ratios_2030.csv. This builder
+reads the deflator from that file.
 
-    real ratio(ms, product) = [UVAG 2030 / UVAG 2017](ms, product) / deflator(ms)
-    deflator(ms)            = median over the inputs of UVAG 2030 / UVAG 2017
-
-Premiums the same way: CAPRI's 2030 PRME per activity unit over the deflator (CAP payments are
+Premiums the same way as the prices: CAPRI's 2030 PRME per activity unit over the deflator (CAP payments are
 nominal and fall in 2030 in CAPRI's reference: soft wheat in Brittany EUR 288 -> 226 per ha).
 
 The purchased feed bulks (FCER, FPRO, FENE, FMIL, FOTH; since 23 November 2026, register DEP-14) like the products:
@@ -18,11 +14,6 @@ l. 4641-4643), and its 2030 baseline holds that UVAG at the trend's value, the b
 (capmod/load_base_data_and_trends.gms l. 693): in every EU member state the 2030 UVAG equals the 2017 one, so the real
 ratio is 1 / deflator (0.783); Norway's moves (its trend has the bulks' prices).
 
-Oilcakes (no UVAG in CAPRI's 2017 results): producer prices PPRI at the market baseline's base (2017)
-and 2030 calibration points, capri_data/sources/raw/capri/capri_baseline/capri_market_prices_1730.parquet.
-The reference run's 2030 output prices equal CAPRI's own calibrated 2030 baseline (p_uvagStore,
-results/baseline/data_uvag1730defaulta; capri_uvag_store_1730.parquet): ratio 1.000 for every traded product.
-
 Since 13 November 2026: the 2030 PRME of the regions the premium ports cover (capri_mod/policy/premiums.py,
 the EU's units and member states at CAPRI's trend levels; norway.py) replace the reference's rows; an activity the
 ports give no premium has none (CAPRI's reference has none either: Greece's dairy cows, LEVL > 0 and no PRME). The
@@ -30,12 +21,13 @@ data base activities DCOW, BULF and HEIF take their members' total premium on CA
 (H30 L17), _ported_premiums_2030). The reference's rows remain for the regions the ports do not cover. The ports'
 open points against the reference: docs/KNOWN_ISSUES.md K140, K142.
 
-Sources: capri_data/validation/greendeal_2030/capri_unit_values_ref_2030.csv and
-capri_marginal_terms_ref_2030.csv (tools/build/extract_capri_marginal_terms.py); CAPRI 2017 results
-res_17<MS>.txt (national UVAG, regional PRME and LEVL).
+Sources: capri_data/validation/greendeal_2030/capri_marginal_terms_ref_2030.csv
+(tools/build/extract_capri_marginal_terms.py); the deflator of capri_price_ratios_2030.csv
+(tools/build/build_price_ratios.py); CAPREG's 2017 results, regional PRME and LEVL: the raw set's
+results/capreg/res_17<CC> (DATA2 at "Y"; raw_set.capreg_data2; until 12 December 2026 from local gdxdump listings
+res_17<MS>.txt, the same records to the last digit).
 
 Written (capri_data/baselines/capri_ref/1730/trajectories/):
-  capri_price_ratios_2030.csv          ms, product, uvag_2017, uvag_2030, deflator, real_ratio
   capri_cap_premium_2030.csv           model region x CAPRI activity: PRME 2030 in 2017 money (per unit)
   capri_livestock_premium_ratio_2030.csv  model region x model animal: 2030/2017 premium ratio (real,
                                        2017 CAPRI activity levels as weights)
@@ -43,10 +35,10 @@ Written (capri_data/baselines/capri_ref/1730/trajectories/):
                                        money; sum of LEVL 2017 x PRME 2030 over the model's 2017 heads), for the
                                        animals CAPRI's 2017 data pay none (Croatia: KNOWN_ISSUES K210)
 
-    python tools/build/build_price_trajectory_2030.py [--dump-dir capri_sources/capreg]
+    python tools/build/build_price_trajectory_2030.py
 """
 from __future__ import annotations
-import argparse, glob, importlib.util, json, re, statistics
+import argparse, importlib.util, statistics
 from collections import defaultdict
 from pathlib import Path
 
@@ -55,8 +47,7 @@ import pandas as pd
 import functools as _ft
 import sys  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
-from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
-from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
+from raw_set import capreg_data2  # noqa: E402  (CAPREG's 2017 results on the raw set)
 import sys as _sys_nc  # noqa: E402
 _sys_nc.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[2] / "tools" / "lib"))
 from _model_regions import national_code as _national_code  # noqa: E402  (TUR for Turkey's units, 4 November 2026)
@@ -65,9 +56,6 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
-CAKES = ("SOYC", "RAPC", "SUNC")
-INPUTS = ("EFUL", "ELEC", "EGAS", "ELUB", "NITF", "PHOF", "POTF", "SEED", "PLAP", "REPM", "REPB", "INPO", "IPHA")
-ROW = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6}|TUR)'\.'([A-Za-z0-9_]+)'\.'([A-Za-z0-9_]+)'\.'Y'\s+(-?\d[\d.]*(?:[Ee][+\-]?\d+)?)")
 
 
 def _load(path):
@@ -135,56 +123,24 @@ def _ported_premiums_2030(p30: pd.DataFrame):
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--dump-dir", type=Path, default=SOURCES / "capreg")
-    args = ap.parse_args()
+    argparse.ArgumentParser().parse_args()
     val = DATA_DIR / "validation" / "greendeal_2030"
     out = DATA_DIR / "baselines" / "capri_ref" / "1730" / "trajectories"
-    uv30 = _read_csv(val / "capri_unit_values_ref_2030.csv")
     terms = _read_csv(val / "capri_marginal_terms_ref_2030.csv")
-    products = set(uv30["product"])
 
-    # --- CAPRI 2017: national UVAG, regional PRME and LEVL
-    uv17, prme17, levl17 = {}, defaultdict(dict), defaultdict(dict)
-    for f in glob.glob(str(args.dump_dir / "res_17*.txt")):
-        for line in open(f, errors="ignore"):
-            m = ROW.match(line)
-            if not m:
-                continue
-            reg, a, it, v = m.group(1), m.group(2), m.group(3), float(m.group(4))
-            if a == "UVAG" and (reg.endswith("000000") or reg == "TUR") and it in products:   # TUR: Turkey's row
-                uv17[(reg, it)] = v
-            elif it == "PRME":
-                prme17[reg][a] = v
-            elif it == "LEVL":
-                levl17[reg][a] = v
+    # --- CAPREG's 2017 results: regional PRME and LEVL
+    prme17, levl17 = defaultdict(dict), defaultdict(dict)
+    for row in capreg_data2(("PRME", "LEVL")).itertuples():
+        (prme17 if row.item == "PRME" else levl17)[row.region][row.activity] = float(row.value)
 
-    # --- price ratios per member state
-    rows, defl = [], {}
-    # the national rows: '<MS>000000' and Turkey's 'TUR' (left out until 4 November 2026); keyed by the two letters (TU)
-    nat = uv30[uv30["region"].str.endswith("000000") | (uv30["region"] == "TUR")]
-    for reg, g in nat.groupby("region"):
-        r_in = [float(x.uvag) / uv17[(reg, x.product)] for x in g.itertuples()
-                if x.product in INPUTS and uv17.get((reg, x.product), 0) > 0 and x.uvag > 0]
-        if len(r_in) < 3:
-            continue
-        defl[reg] = statistics.median(r_in)
-        for x in g.itertuples():
-            u17 = uv17.get((reg, x.product), 0.0)
-            if u17 > 0 and x.uvag > 0:
-                rows.append((reg[:2], x.product, u17, float(x.uvag), defl[reg], float(x.uvag) / u17 / defl[reg]))
-    # oilcakes: CAPRI's 2017 results carry no oilcake UVAG; the market baseline
-    # (results/baseline/data_market_1730defaulta: PPRI at the base point BAS = 2017 and at the 2030
-    # calibration point CAL) gives the same producer-price concept at both points
-    mk = read_source(DATA_DIR / "sources" / "raw" / "capri" / "capri_baseline" / "capri_market_prices_1730.parquet")
-    mk = mk[(mk["item"] == "PPRI") & mk["product"].isin(CAKES)].pivot_table(
-        index=["region", "product"], columns="point", values="value")
-    for (reg, prod), v in mk.iterrows():
-        if reg in defl and v.get("BAS", 0) > 0 and v.get("CAL", 0) > 0:
-            rows.append((reg[:2], prod, float(v["BAS"]), float(v["CAL"]), defl[reg],
-                         float(v["CAL"]) / float(v["BAS"]) / defl[reg]))
-    pr = pd.DataFrame(rows, columns=["ms", "product", "uvag_2017", "uvag_2030", "deflator", "real_ratio"])
-    pr.to_csv(out / "capri_price_ratios_2030.csv", index=False)
+    # --- the deflator per member state, from the year's price ratios (tools/build/build_price_ratios.py), by the two
+    # letters of its national row as there (TU for Turkey's "TUR")
+    ratios = _read_csv(out / "capri_price_ratios_2030.csv")
+    deflator_of_ms = ratios.groupby("ms")["deflator"].first().to_dict()
+
+    def deflator(region):
+        """The deflator of a model region's or CAPRI region's member state, None without one."""
+        return deflator_of_ms.get(_national_code(region)[:2])
 
     # --- premiums: 2030 PRME per unit (CAPRI regions and national rows) in 2017 money
     p30 = terms[terms["item"] == "PRME"].pivot_table(index="region", columns="activity", values="value")
@@ -225,9 +181,9 @@ def main() -> None:
     capn = pd.DataFrame(index=cap.index, columns=cols, dtype=float)
     for reg in cap.index:
         src = source(reg)
-        if src is None or (_national_code(src)) not in defl and mr.national_code(reg) not in defl:
+        if src is None or (deflator(src) is None and deflator(reg) is None):
             continue
-        df_ = defl.get(mr.national_code(reg), defl.get(_national_code(src)))
+        df_ = deflator(reg) if deflator(reg) is not None else deflator(src)
         for col in cols:
             a = COLMAP.get(col, col)
             v = p30.at[src, a] if a in p30.columns else float("nan")
@@ -243,7 +199,7 @@ def main() -> None:
     lsk30 = pd.DataFrame(index=herds.index, columns=sorted(set(c2m.values())), dtype=float)
     for reg in herds.index:
         src = source(reg)
-        df_ = defl.get(mr.national_code(reg))
+        df_ = deflator(reg)
         if src is None or df_ is None:
             continue
         lv = levl17.get(src, {}); p7 = prme17.get(src, {})
@@ -267,9 +223,9 @@ def main() -> None:
                 lsk30.at[reg, ma] = num[ma] / h17
     lsk.to_csv(out / "capri_livestock_premium_ratio_2030.csv")
     lsk30.to_csv(out / "capri_livestock_premium_2030.csv")
-    print(f"price ratios: {len(pr)} rows, deflator median {statistics.median(defl.values()):.4f} "
-          f"(range {min(defl.values()):.4f}-{max(defl.values()):.4f}); cap premiums {int(capn.notna().sum().sum())} cells; "
-          f"livestock premium ratios {int(lsk.notna().sum().sum())} cells")
+    print(f"deflator median {statistics.median(deflator_of_ms.values()):.4f} (range "
+          f"{min(deflator_of_ms.values()):.4f}-{max(deflator_of_ms.values()):.4f}); cap premiums "
+          f"{int(capn.notna().sum().sum())} cells; livestock premium ratios {int(lsk.notna().sum().sum())} cells")
 
 
 if __name__ == "__main__":

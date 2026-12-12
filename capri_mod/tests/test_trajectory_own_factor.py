@@ -34,7 +34,7 @@ def test_heifers_of_capris_replacement_heifers_alone_take_heirs_factor():
     r = pd.read_csv(REF / "regional.csv")
     h = r[(r.block == "yields") & (r.item == "HFRS")].set_index("region").factor
     for reg in ("AL000000", "BA000000", "MO000000", "SK010000", "SK020000", "SK030000", "SK040000"):
-        assert h[reg] == 1.0, reg
+        assert h[reg] == pytest.approx(1.0, rel=1e-12), reg       # 1000 / 1000 through the builder's arithmetic
     assert h["AT120000"] == pytest.approx(1.0467, abs=1e-4)          # HEIF's (HEIL, HEIH), as before
 
 
