@@ -46,6 +46,9 @@ import pandas as pd
 
 warnings.filterwarnings("ignore")
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "build"), str(ROOT / "tools" / "lib")]
 # the young-animal goods' CAPRI products (the builder's balances: produced items)
 from build_young_animals_2030 import BAL_BY_SEX  # noqa: E402
@@ -60,7 +63,7 @@ YANI_CODE = {"YANI:" + g: next(iter(items[0])) for g, items in BAL_BY_SEX.items(
 
 #: CAPRI's supply calibration's p_elasSupp and p_hessNqSupp per member state, kept in the repository
 #: (tools/build/extract_capri_supply_calibration.py; until 8 December 2026 read from the raw set)
-CAL_DIR = ROOT / "capri_data" / "validation" / "supply_calibration"
+CAL_DIR = DATA_DIR / "validation" / "supply_calibration"
 
 
 def _cal_table(name: str, year: int, ccs) -> pd.DataFrame:
@@ -131,7 +134,7 @@ def capri_yani_price_points(year: int, ccs) -> pd.DataFrame:
     from huggingface_hub import hf_hub_download
     import pyarrow.dataset as pds
     sim = str(year)[2:]
-    mvf = (ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / f"17{sim}" / "trajectories"
+    mvf = (DATA_DIR / "baselines" / "capri_greendeal_ref" / f"17{sim}" / "trajectories"
            / f"capri_young_animal_prices_{year}.csv")
     mv_ = pd.read_csv(mvf, keep_default_na=False, float_precision="round_trip")
     mv = {(m, p): float(x) for m, p, x in zip(mv_.ms, mv_["product"], mv_[f"ppri_{year}"])}
@@ -182,9 +185,9 @@ def model_elas(year: int, ms_list, feed_bulks: str = "", extra_settings=None) ->
     _S.activate(_S.current().replace({"projection.sim_year": int(year),
                                       **({"market.hessian_feed_bulks": feed_bulks} if feed_bulks else {}),
                                       **(extra_settings or {})}))
-    m = CAPRIModel(data_dir=str(ROOT / "capri_data"), verbose=False)
-    traj = BaselineTrajectory.from_file(str(ROOT / "capri_data" / "scenarios" / f"capri_ref_{year}"))
-    pmod = ProjectionModule(m, traj, capri_prices_dir=str(trajectories_dir(ROOT / "capri_data", year)))
+    m = CAPRIModel(data_dir=str(DATA_DIR), verbose=False)
+    traj = BaselineTrajectory.from_file(str(DATA_DIR / "scenarios" / f"capri_ref_{year}"))
+    pmod = ProjectionModule(m, traj, capri_prices_dir=str(trajectories_dir(DATA_DIR, year)))
     data, _ = pmod.project_data(year)
     pm = pmod._model_for(data)
     from capri_mod.data.definitions import REGION_TO_COUNTRY

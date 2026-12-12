@@ -60,10 +60,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC_DIR = ROOT / "capri_data" / "sources" / "intermediate" / "capri_res"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+SRC_DIR = DATA_DIR / "sources" / "intermediate" / "capri_res"
 SRC_REF = SRC_DIR / "gd2030_ref_pbalance.parquet"
 SRC_INI = SRC_DIR / "gd2030_endotech_ini_pbalance.parquet"
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "p_balance_crop_coefs_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "p_balance_crop_coefs_2030.csv"
 
 ITEMS = ("EXCRET", "MTRADE", "MINFER", "NETF", "CRESID", "EXPPRD", "RUNANI", "IMPORT", "SURTOT", "SURSOI")
 #: CAPRI's elementary crop activities (sets.gms MCACT), as tools/build/build_npk_balance_2030.py
@@ -229,7 +232,7 @@ def main():
             print(extract_2017(), "records ->", SRC_17.relative_to(ROOT))
         d17 = read(SRC_17)
         check(d17, "CAPREG 2017 (items per ha of UAAR)", animals=False, per_ha=True)
-        out = ROOT / "capri_data" / "2017" / "environment" / "p_balance_crop_coefs_2017.csv"
+        out = DATA_DIR / "2017" / "environment" / "p_balance_crop_coefs_2017.csv"
         print(build(d17, out), "rows ->", out.relative_to(ROOT))
         return
     if a.year != 2030:

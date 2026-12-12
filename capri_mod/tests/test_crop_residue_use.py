@@ -5,9 +5,10 @@ import pytest
 
 from capri_mod.csvio import read_csv
 from capri_mod.supply.equations.supply_model import n2o as N
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-TABLE = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "crop_residue_use_2030.csv"
+TABLE = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "crop_residue_use_2030.csv"
 
 
 def test_the_table_is_capris_n2oregio():
@@ -21,7 +22,7 @@ def test_the_table_is_capris_n2oregio():
                "UK000000", "NO000000"):
         assert t.at[ms, "crbu"] == 0.0
     assert (t.crfu == 0.0).all() and (t.crfe == 0.0).all()
-    units = read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv", keep_default_na=False)
+    units = read_csv(DATA_DIR / "codes" / "regional_units.csv", keep_default_na=False)
     assert set(units.capri_ms) <= set(t.index)
 
 

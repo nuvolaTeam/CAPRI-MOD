@@ -45,17 +45,20 @@ def _read_csv(*a, **k):
     return pd.read_csv(*a, **k)
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 #: the simulation year (--sim): its reference run res_2_17<yy>greendeal_refdefaulta, its trajectory capri_ref_<sim>
 #: (the year a parameter since 8 December 2026, INDEPENDENCE_ROADMAP: a builder touched keeps the year as a parameter)
 SIM = 2030
 
 
 def out_dir(sim: int) -> Path:
-    return ROOT / "capri_data" / "scenarios" / f"capri_ref_{sim}"
+    return DATA_DIR / "scenarios" / f"capri_ref_{sim}"
 
 
 def keep_path(sim: int) -> Path:
-    return (ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / f"res_2_17{str(sim)[2:]}greendeal_refdefaulta"
+    return (DATA_DIR / "sources" / "raw" / "capri" / "results" / f"res_2_17{str(sim)[2:]}greendeal_refdefaulta"
             / f"capri_ref_levl_yild_{sim}_2017.parquet")
 
 

@@ -36,16 +36,19 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from paths import REFERENCE  # noqa: E402  (CAPRI's material outside the repository)
 from capri_mod.supply.equations.ammo_tech import (                     # noqa: E402
     MaxShare_UreaSubst, othImpact_NH3SYN_UreaSubst, costParLin_UreaSubst, relSubs_ammTech, Subs_ammTech,
     pmpParsqr_UreaSubst, pmpParlin_UreaSubst)
 
-AMM = ROOT / "capri_data" / "2017" / "abatement" / "ammonia"
-PRICE = ROOT / "capri_data" / "2017" / "supply" / "mineral_n_price.csv"
+AMM = DATA_DIR / "2017" / "abatement" / "ammonia"
+PRICE = DATA_DIR / "2017" / "supply" / "mineral_n_price.csv"
 PINFL = REFERENCE / "simini" / "simini_21730" / "p_infl.csv.gz"
-OUT = ROOT / "capri_data" / "2017" / "abatement" / "mitigation" / "urea_subst_option.csv"
+OUT = DATA_DIR / "2017" / "abatement" / "mitigation" / "urea_subst_option.csv"
 BAS, YEAR_2007 = 2017, 2007
 
 

@@ -13,6 +13,7 @@ import pandas as pd
 import pytest
 
 from capri_mod.supply.equations.supply_model.markets import SUPBAL_split_outputs
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -58,7 +59,7 @@ def test_the_dairy_tables_beef_terms():
     """dbeef_rel is 0 at 2017 (CAPRI's DCOL and DCOH have the same beef per head in its 2017 results, to its data's
     rounding: 1.6e-11 at most) and CAPRI's 2030 difference is within a few percent of DCOW's beef per head in every
     unit (the builder's record: -2.4% to +2.8%)."""
-    di = pd.read_csv(ROOT / "capri_data" / "2017" / "supply" / "dairy_intensity.csv", index_col=0,
+    di = pd.read_csv(DATA_DIR / "2017" / "supply" / "dairy_intensity.csv", index_col=0,
                      float_precision="round_trip")
     assert len(di) == 250 and di["dbeef_rel"].abs().max() < 1e-9          # CAPRI's rounding
     assert di["dbeef_rel_2030"].notna().all() and di["dbeef_rel_2030"].abs().max() < 0.03
@@ -128,7 +129,7 @@ def test_the_milk_for_feeding_of_the_dairy_members():
     mff = IDM.milk_for_feeding_output(SimpleNamespace(data=data), res)
     assert mff["DCOW"][0] * X == pytest.approx(-members * 250.0, rel=1e-13)
     assert mff["DCOW"][1] == pytest.approx(c_a * 300.0) and mff["SCOW"] == pytest.approx((0.05 * 250.0, 0.05 * 300.0))
-    di = pd.read_csv(ROOT / "capri_data" / "2017" / "supply" / "dairy_intensity.csv", index_col=0,
+    di = pd.read_csv(DATA_DIR / "2017" / "supply" / "dairy_intensity.csv", index_col=0,
                      float_precision="round_trip")
     assert di["dcomf_rel"].abs().max() < 1e-9
     d30 = di["dcomf_rel_2030"].abs()

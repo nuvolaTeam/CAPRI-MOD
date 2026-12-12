@@ -12,9 +12,10 @@ from capri_mod.data.inputs import at_sim_year, sim_name, sim_year, year_dir
 from capri_mod.data.sim_year_inputs import (BUILDER_ONLY, SIM_YEAR_INPUTS, TRAJECTORY_INPUTS, check_sim_year_inputs,
                                             missing_sim_year_inputs)
 from capri_mod.settings import override
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / "capri_data"
+DATA = DATA_DIR
 
 #: "{SIMY}" names in the code that are not files of the year: data keys, columns, folder and trajectory names
 NOT_FILES = {"{SIMY}", "_{SIMY}", "catc_share_{SIMY}", "catc_cost_eur_ha_{SIMY}", "capri_ref_{SIMY}", "pmp_capri_{SIMY}", "land_market_{SIMY}",

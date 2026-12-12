@@ -44,12 +44,15 @@ from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repositor
 from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of the raw set's files)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 from capri_mod.data import definitions as D  # noqa: E402
 
-MKT = ROOT / "capri_data" / "2017" / "market"
+MKT = DATA_DIR / "2017" / "market"
 OUT = MKT / "world_prices.csv"
-CODES = ROOT / "capri_data" / "codes" / "model_commodities.csv"
+CODES = DATA_DIR / "codes" / "model_commodities.csv"
 FAO = ExportListing("fao_agg_17_datamarket.txt")
 DUMPS = SOURCES / "capreg"
 FAO_SRC = "FAO_agg_17_defaulta p_dataMarket 'World'.'PMRK'.'BAS'"

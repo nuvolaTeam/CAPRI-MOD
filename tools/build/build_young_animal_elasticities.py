@@ -14,7 +14,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "capri_data" / "2017" / "supply" / "capri_supply_elas_young_1720.csv"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+OUT = DATA_DIR / "2017" / "supply" / "capri_supply_elas_young_1720.csv"
 ITEMS = {"YCAM", "YCAF", "YBUL", "YHEI", "YCOW", "YPIG"}
 
 

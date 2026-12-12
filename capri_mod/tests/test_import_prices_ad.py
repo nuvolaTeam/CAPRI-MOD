@@ -4,6 +4,7 @@ levies), at the base and at random prices and sigmas: the 2017 market of a solve
 year has no entry prices nor levies) and the 2030 market calibrated at CAPRI's 2030 data (the border measures too)."""
 import numpy as np
 import pytest
+from capri_mod.paths import DATA_DIR
 
 
 @pytest.fixture(scope="module")
@@ -11,8 +12,7 @@ def market_2030():
     """The market of 2030 (data["market_year"]), its bilateral systems calibrated at CAPRI's 2030 market data."""
     from capri_mod.data.loaders import load_all_data
     from capri_mod.market.market_module import MarketModule
-    from pathlib import Path
-    d = load_all_data(str(Path(__file__).resolve().parents[2] / "capri_data"))
+    d = load_all_data(str(DATA_DIR))
     d["market_year"] = 2030
     mm = MarketModule(d)
     mm._bilateral_calibrate()

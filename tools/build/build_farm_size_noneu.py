@@ -56,6 +56,9 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 import gams_text as G  # noqa: E402
 import _model_regions as mr  # noqa: E402
@@ -63,9 +66,9 @@ from paths import SOURCES  # noqa: E402
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 from _year_io import YEARS, mann_days, ypath  # noqa: E402  (the year's files, K253)
 
-SRC = ROOT / "capri_data" / "sources"
-AMM = ROOT / "capri_data" / "2017" / "abatement" / "ammonia"
-LEVELS = ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_marginal_terms_ref_2030.csv"
+SRC = DATA_DIR / "sources"
+AMM = DATA_DIR / "2017" / "abatement" / "ammonia"
+LEVELS = DATA_DIR / "validation" / "greendeal_2030" / "capri_marginal_terms_ref_2030.csv"
 
 
 def _rd(path):

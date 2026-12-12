@@ -9,9 +9,10 @@ import pytest
 from capri_mod.supply.equations.leg_share import (
     othImpact_BioFix_LegSh_full, LegSh_costPar, othImpact_BioFix_LegSh, NUTNED_LegSh_needShare, p_fertCostGains)
 from capri_mod.supply.equations.fertpar import p_nitrFact_BioFix
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-TABLE = (ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"
+TABLE = (DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"
          / "legsh_option_2030.csv")
 
 
@@ -43,7 +44,7 @@ def test_legsh_table():
     the option has no effect (EL, HU, IT: grassland rate at least 0.15)."""
     t = pd.read_csv(TABLE, float_precision="round_trip").set_index("region")
     r = t.loc["DE210000"]
-    miti = pd.read_parquet(ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "scen" / "ghgtech"
+    miti = pd.read_parquet(DATA_DIR / "sources" / "raw" / "capri" / "dat" / "scen" / "ghgtech"
                            / "miti_data_jul15_p_ghgMiti.parquet")
     m = miti[(miti["region"] == "DE000000") & (miti["technology"] == "LegSh")].set_index("info")["value"]
     assert r["cost_lin_eur_ha"] == pytest.approx(float(m["costParLin"]) * (1 - r["fleg_share"]), rel=1e-9)

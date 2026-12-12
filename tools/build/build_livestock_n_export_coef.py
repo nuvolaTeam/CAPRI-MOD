@@ -24,6 +24,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 #: the bulls' and heifers' CAPRI activities of the N in products: the elementary ones (the module docstring)
 ELEMENTARY = {"BULF": ("BULL", "BULH"), "HFRS": ("HEIL", "HEIH", "HEIR")}
 
@@ -63,9 +66,9 @@ def main():
     sys.path.insert(0, str(ROOT)); sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
     import build_livestock_output_coef as B
     from capri_mod.data.loaders import load_regional_animal_numbers
-    herds = load_regional_animal_numbers(str(ROOT / "capri_data"))
+    herds = load_regional_animal_numbers(str(DATA_DIR))
     t = B.per_head(totals_2017(B, Path(a.dump_dir), capri_activities(B.CAPRI_TO_MODEL)), herds)
-    dest = ROOT / "capri_data" / "2017" / "environment" / "livestock_n_export_coef.csv"
+    dest = DATA_DIR / "2017" / "environment" / "livestock_n_export_coef.csv"
     t.to_csv(dest)
     print(f"{dest.name}: {t.shape[0]} regions x {t.shape[1]} animals; EU median kg N per head "
           f"{t.median().round(2).to_dict()}")

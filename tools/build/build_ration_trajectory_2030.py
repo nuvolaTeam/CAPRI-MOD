@@ -55,10 +55,13 @@ from _grep import grep  # noqa: E402  (grep -E in Python: any system)
 from paths import SOURCES, BASELINE_REF  # noqa: E402  (CAPRI's material outside the repository)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 import sys as _sys
 _sys.path[:0] = [str(ROOT)] + [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
 from _model_regions import CTRY as MS_CODE  # noqa: E402  CAPRI member-state codes (capri_member_state_codes.csv)
-TRAJ = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
+TRAJ = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
 OUT = TRAJ / "capri_ref_ration_2030.csv"
 OUT_FODDER = TRAJ / "capri_ref_fodder_2030.csv"
 OUT_CHAIN = TRAJ / "chain_ration_2030.csv"
@@ -428,16 +431,16 @@ def main():
         data["2030"] = read_2030_capri(a.ref, C2M, want)
         national = lambda ms: [ms]                                   # noqa: E731
         out_path = OUT
-    herds = _read_csv(ROOT / "capri_data" / "2017" / "supply" / "animal_numbers.csv", index_col=0)
+    herds = _read_csv(DATA_DIR / "2017" / "supply" / "animal_numbers.csv", index_col=0)
     c2g, groups = mr.capri_groups(list(herds.index))
     sys.path.insert(0, str(ROOT))
     from capri_mod.projection.trajectory import BaselineTrajectory
     from capri_mod.projection.projection_module import RATION_FACTOR_TRAJECTORY      # the projection's guard (K244)
     from capri_mod.data.inputs import sim_name
-    traj = BaselineTrajectory.from_file(ROOT / "capri_data" / "scenarios" / sim_name(RATION_FACTOR_TRAJECTORY, 2030))   # herds' growth
+    traj = BaselineTrajectory.from_file(DATA_DIR / "scenarios" / sim_name(RATION_FACTOR_TRAJECTORY, 2030))   # herds' growth
     # the herds' growth on the model's own herds (its animal names: CAPRI's HEIF is the model's HFRS)
     from capri_mod.data.loaders import load_regional_animal_numbers
-    rows = ration_rows(data, groups, load_regional_animal_numbers(ROOT / "capri_data"), C2M, FEEDS, national, traj)
+    rows = ration_rows(data, groups, load_regional_animal_numbers(DATA_DIR), C2M, FEEDS, national, traj)
     fo_path = OUT_FODDER if a.source == "capri_ref" else OUT_CHAIN_FODDER
     fo = pd.DataFrame(fodder_rows(a.ref, a.dump_dir, groups, herds, fod30 if a.source == "chain" else None),
                       columns=["region", "crop", "factor", "level"])

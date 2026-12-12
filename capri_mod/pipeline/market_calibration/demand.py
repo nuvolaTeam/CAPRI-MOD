@@ -1,4 +1,4 @@
-r"""M1: the calibration of the human consumption's Generalised Leontief demand system at the calibration point, per
+r"""The calibration of the human consumption's Generalised Leontief demand system at the calibration point, per
 region, as CAPRI's CAPMOD runs it in baseline mode (arm/trim_par.gms: arm/trimdem_decl.gms once, then
 arm/trim_elas.gms l. 540-843 per region of RMS_CAL, all of RMS).
 

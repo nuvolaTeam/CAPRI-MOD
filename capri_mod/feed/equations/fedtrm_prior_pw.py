@@ -15,13 +15,14 @@ from __future__ import annotations
 
 import csv
 from pathlib import Path
+from capri_mod.paths import DATA_DIR
 
 #: the requirements of the priors (l. 24-27: CAPRI's statements set ReqPrior)
 ReqPrior = ("ENNE", "CRPR", "DRMA")
 #: the rounds of the aggregates' corrections (l. 158: corrFeedAggrRound1 * corrFeedAggrRound10)
 N_ROUNDS = 10
 
-_PARAMS = Path(__file__).resolve().parents[3] / "capri_data" / "2017" / "feed" / "fedtrm_params.csv"
+_PARAMS = DATA_DIR / "2017" / "feed" / "fedtrm_params.csv"
 
 
 def load_p_FeedAggrPrior(path: Path = _PARAMS) -> dict:

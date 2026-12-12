@@ -45,13 +45,16 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))  # tools/lib/paths.py
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
-SRC = ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp"
+SRC = DATA_DIR / "sources" / "intermediate" / "baseline_pmp"
 QUAD = SRC / "pmp_quad_techn_2030.parquet"
 OUT_CNST = SRC / "pmp_cnst_techn_2030.parquet"
-OUT_FACT = ROOT / "capri_data" / "sources" / "intermediate" / "technology" / "techn_fact_2030.parquet"
+OUT_FACT = DATA_DIR / "sources" / "intermediate" / "technology" / "techn_fact_2030.parquet"
 TECHS = ("T1", "T2")
 
 

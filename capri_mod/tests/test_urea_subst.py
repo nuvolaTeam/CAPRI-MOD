@@ -9,6 +9,7 @@ import pytest
 from capri_mod.supply.equations.ammo_tech import (
     MaxShare_UreaSubst, othImpact_NH3SYN_UreaSubst, costParLin_UreaSubst, relSubs_ammTech, Subs_ammTech,
     pmpParsqr_UreaSubst, pmpParlin_UreaSubst)
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -35,11 +36,11 @@ def test_urea_subst_table():
     """The built table: Germany's row by the formulas, in the base year's money, CAPRI's base-year figure as it is (the
     real cost of every simulation year, register FIX-17: CAPRI does not inflate this cost, ammo_tech.gms l. 3355-3358;
     until 1 December 2026 the table held it over the 2030 deflator, CAPRI's form as coded)."""
-    t = pd.read_csv(ROOT / "capri_data" / "2017" / "abatement" / "mitigation" / "urea_subst_option.csv",
+    t = pd.read_csv(DATA_DIR / "2017" / "abatement" / "mitigation" / "urea_subst_option.csv",
                     float_precision="round_trip").set_index("ms")
-    fu = pd.read_csv(ROOT / "capri_data" / "2017" / "abatement" / "ammonia" / "FracUseFert.csv").pivot_table(
+    fu = pd.read_csv(DATA_DIR / "2017" / "abatement" / "ammonia" / "FracUseFert.csv").pivot_table(
         index="region", columns="fertiliser", values="value")
-    pr = pd.read_csv(ROOT / "capri_data" / "2017" / "supply" / "mineral_n_price.csv").set_index("capri_code")["eur_per_t_n"]
+    pr = pd.read_csv(DATA_DIR / "2017" / "supply" / "mineral_n_price.csv").set_index("capri_code")["eur_per_t_n"]
     r = t.loc["DE000000"]
     k = costParLin_UreaSubst(float(pr["DE"]), fu.at["DE000000", "Ureum"], fu.at["DE000000", "Other"], 1.019, 10)
     assert r["cost_lin_eur_t"] == pytest.approx(k, rel=1e-14)

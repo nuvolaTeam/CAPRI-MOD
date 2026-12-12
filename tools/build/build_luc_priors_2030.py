@@ -35,11 +35,14 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 sys.path.insert(0, str(ROOT))
 from capri_mod.csvio import read_csv  # noqa: E402  (exact float reads)
 
-ENV = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+ENV = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
 OUT = ENV / "luc_priors_2030.csv"
 RAW_REPO = "nuvolaTeam/capri-mod-raw"
 RAW_DATA = "results/simini/sim_ini_21730/DATA.parquet"
@@ -281,17 +284,17 @@ def main():
         raise SystemExit(f"--year {a.year}: 2030 or 2017")
     S = sets()
     LUCPOS = S[0]
-    env = ENV if a.year == 2030 else ROOT / "capri_data" / "2017" / "environment"
+    env = ENV if a.year == 2030 else DATA_DIR / "2017" / "environment"
     out_path = OUT if a.year == 2030 else env / "luc_priors_2017.csv"
     V = {r: dict(zip(g_["item"], g_["value"])) for r, g_ in read_csv(env / f"luc_{a.year}.csv").groupby("capri_region")}
-    units = [u for u in read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv", keep_default_na=False).region
+    units = [u for u in read_csv(DATA_DIR / "codes" / "regional_units.csv", keep_default_na=False).region
              if u in V]
     need = set(LUCPOS) | set(CLASSES) | {"ARTO"}
     if a.year == 2017:
         # CAPREG's base year: "BAS" and "Y" are the same data in CAPRI's ex-post mode (capmod/load_base_data_and_
         # trends.gms l. 653-656); the rows kept by build_capri_crop_n_coefs.py --year 2017
         from _sources_io import read_source
-        t = read_source(ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "capreg" / "crop_n_data_2017.parquet",
+        t = read_source(DATA_DIR / "sources" / "raw" / "capri" / "results" / "capreg" / "crop_n_data_2017.parquet",
                         dtype={"d1": str, "d2": str, "d3": str})
         t = t[t.d1.isin(units) & t.d2.isin(need) & (t.d3 == "LEVL")]
         D = {(r_.d1, r_.d2, y): float(r_.value) for r_ in t.itertuples(index=False) for y in ("BAS", "Y")}

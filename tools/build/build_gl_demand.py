@@ -24,7 +24,7 @@ simulation re-fits them there at its start (arm/prep_market.gms l. 749, recalibr
 as the model does (capri_mod/market/demand.py _gl_refit); the b terms are held.
 
 The terms (--terms): "capri" (the default) CAPRI's calibration as above; "recipe" (2030 only) capri-mod's own
-calibration of the same system at the same point, the port of CAPRI's (block M1 of the market calibration:
+calibration of the same system at the same point, the port of CAPRI's (the first block of the market calibration:
 tools/build/build_trim_demand.py, capri_data/sources/intermediate/market_calibration/trim_demand_2030.parquet), written
 with the suffix _recipe (gl_demand_goods_2030_recipe.csv, ...), read by the model with market.gl_terms = "recipe".
 
@@ -52,6 +52,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of the raw set's files)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 #: per year: CAPRI's GL parameters (their calibration at "CAL"), the market data file and the column of the calibration
 #: point (the ex-post mode's is the base year's, Data_CAL "BAS")
 from _calibration import elas_file  # noqa: E402  (the calibration whose terms a year takes)
@@ -90,7 +93,7 @@ def read_elas(year):
 
 
 #: capri-mod's own GL terms (tools/build/build_trim_demand.py)
-TRIM_DEMAND = ROOT / "capri_data" / "sources" / "intermediate" / "market_calibration" / "trim_demand_2030.parquet"
+TRIM_DEMAND = DATA_DIR / "sources" / "intermediate" / "market_calibration" / "trim_demand_2030.parquet"
 
 
 def read_trim_demand():
@@ -131,7 +134,7 @@ def model_maps():
 
 #: CAPRI's mapping of behavioural regions to market regions (set RMS_TO_RM of CAPRI's own instantiation), written by
 #: tools/build/build_code_lists.py with CAPRI's other code lists (by this builder until 3 November 2026)
-RMS_TO_RM = ROOT / "capri_data" / "codes" / "rms_to_rm.csv"
+RMS_TO_RM = DATA_DIR / "codes" / "rms_to_rm.csv"
 
 
 def rms_to_rm() -> dict:
@@ -151,7 +154,7 @@ def main() -> None:
     sfx = "_recipe" if terms == "recipe" else ""
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.inputs import year_dir
-    out = year_dir(ROOT / "capri_data", year) / "market"
+    out = year_dir(DATA_DIR, year) / "market"
     out.mkdir(parents=True, exist_ok=True)
     d, b = read_trim_demand() if terms == "recipe" else read_elas(year)
     r2m = rms_to_rm()

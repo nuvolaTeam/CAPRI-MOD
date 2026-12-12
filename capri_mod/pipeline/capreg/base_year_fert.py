@@ -19,11 +19,12 @@ import pandas as pd
 from capri_mod.csvio import read_csv
 
 from capri_mod.supply.equations import fertned as FN
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[3]
 #: fertned.gms's arguments per CAPREG region, crop and nutrient at 2017, from res_17's DATA2 and CAPRI's constants
 #: (tools/build/build_capri_crop_n_coefs.py --year 2017)
-FERTNED_PARTS_2017 = ROOT / "capri_data" / "2017" / "environment" / "capri_crop_fertned_parts_2017.csv"
+FERTNED_PARTS_2017 = DATA_DIR / "2017" / "environment" / "capri_crop_fertned_parts_2017.csv"
 
 
 def fertned_parts(path: Path = FERTNED_PARTS_2017) -> dict:

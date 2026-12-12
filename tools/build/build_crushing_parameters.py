@@ -45,7 +45,10 @@ from _model_regions import EU_MS  # noqa: E402  CAPRI's EU member states (codes/
 from paths import data_year  # noqa: E402  (the year folders of capri_data)
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = ROOT / "capri_data" / "2017" / "market"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+OUT_DIR = DATA_DIR / "2017" / "market"
 CHAINS = {"RAPE": ("RAPO", "RAPC"), "SUNF": ("SUNO", "SUNC"), "SOYA": ("SOYO", "SOYC")}
 COLS = ["region", "seed", "crush_kt", "oil_yield", "cake_yield", "elasticity", "elasticity_source", "crush_share_of_use",
         "capri_regions"]
@@ -57,7 +60,7 @@ def region_map():
     30 October 2026 the blocks' crushing was missed, ROW's oils and cakes falling short of CAPRI's production)."""
     from _market_regions import model_region      # the market's grouping step (tools/lib/_market_regions.py)
     eu = set(EU_MS)
-    with open(ROOT / "capri_data" / "codes" / "rms.csv", newline="") as f:
+    with open(DATA_DIR / "codes" / "rms.csv", newline="") as f:
         rms = [r["rms"] for r in csv.DictReader(f)]
     return {r: model_region(r) for r in rms if r not in eu}
 

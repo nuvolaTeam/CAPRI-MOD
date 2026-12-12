@@ -10,6 +10,7 @@ p_ElasDair exactly), food demand (p_ElasDem) and Armington parameters.
 """
 import sys, os, pickle, warnings
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[2])); warnings.simplefilter("ignore")
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 from capri_mod.model import CAPRIModel
 from capri_mod.market.market_module import MarketModule
 CAP = {}
@@ -19,7 +20,7 @@ def solve(self, exogenous_supply=None, *a, **k):
     CAP["seen"] = self.seen.eu_price_seen
     return _s(self, exogenous_supply, *a, **k)
 MarketModule.solve = solve
-m = CAPRIModel(data_dir=str(__import__("pathlib").Path(__file__).resolve().parents[2] / "capri_data"), verbose=False)
+m = CAPRIModel(data_dir=str(DATA_DIR), verbose=False)
 b = m.run(scenario="BASELINE", max_outer_iter=25)
 from capri_mod.scenarios.scenarios import carbon_tax_scenario
 m.run(custom_scenario=carbon_tax_scenario(0.0), max_outer_iter=2)   # market in scenario mode, no shock

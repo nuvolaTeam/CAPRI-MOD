@@ -60,10 +60,13 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from _sources_io import read_source  # noqa: E402  (capri_data/sources: Parquet)
-OUT = ROOT / "capri_data" / "codes"
+OUT = DATA_DIR / "codes"
 CAPRI_SETS = ("PACT", "MPACT", "MCACT", "MAACT", "XX", "XX1", "RALL", "COLS", "ROWS")
 
 
@@ -169,7 +172,7 @@ def main():
         comms.append((c, cc, src))
 
     # regional units
-    with open(ROOT / "capri_data" / "codes" / "regional_units.csv", newline="") as fh:
+    with open(DATA_DIR / "codes" / "regional_units.csv", newline="") as fh:
         units = [r["region"] for r in csv.DictReader(fh)]
     miss = [u for u in units if u not in capri["RALL"]]
     if miss:
@@ -236,7 +239,7 @@ def main():
                      for y in filter(None, r["young_outputs"].split(";")) if y not in oyani]
     # the activities' technologies (the activity bounds sum CAPRI's per-technology bounds, set_supply_bounds.gms l. 26-27,
     # 42-43, 159-160): CAPRI's LEVL technologies at the 2030 simulation start, the same in every region, equal shares
-    fact = read_source(ROOT / "capri_data" / "sources" / "intermediate" / "technology" / "techn_fact_2030.parquet")
+    fact = read_source(DATA_DIR / "sources" / "intermediate" / "technology" / "techn_fact_2030.parquet")
     lv = fact[fact.row == "LEVL"]
     t_of = lv.groupby(["region", "activity"]).tech.agg(lambda s: tuple(sorted(s))).groupby(level="activity").agg(set)
     sh = lv.groupby(["activity", "tech"]).value.agg(lambda s: (s.min(), s.max()))
@@ -473,8 +476,8 @@ def main():
     write(OUT / "capri" / "RMTP.csv", ("code", "text"), list(rmtp.items()))
     write(OUT / "capri" / "RM_TO_RMTP.csv", ("rm", "rmtp"), rm_to_rmtp)
     write(OUT / "capri" / "RMEU_to_RM.csv", ("rmeu", "rm"), rmeu_to_rm)
-    write(ROOT / "capri_data" / "codes" / "rms.csv", ("rms",), [(r,) for r in rms])
-    write(ROOT / "capri_data" / "codes" / "rms_to_rm.csv", ("rms", "rm"), rms_to_rm)
+    write(DATA_DIR / "codes" / "rms.csv", ("rms",), [(r,) for r in rms])
+    write(DATA_DIR / "codes" / "rms_to_rm.csv", ("rms", "rm"), rms_to_rm)
     write(OUT / "model_commodities.csv", ("code", "capri_code", "mapping_source"), comms)
     differ = [(c, cc) for c, cc, _ in comms if c != cc]
     print(f"wrote {OUT.relative_to(ROOT)}: CAPRI's sets {', '.join(f'{s} {len(d)}' for s, d in capri.items())}; "

@@ -27,6 +27,7 @@ from capri_mod.data import land_market_io as _land_market_io
 from capri_mod.data import nested_tables as _nested_tables
 from capri_mod.tableio import read_input
 from capri_mod.data.inputs import year_dir as _year_dir, sim_year as _sim_year, sim_name as _sim_name
+from capri_mod.paths import DATA_DIR
 
 
 
@@ -942,7 +943,7 @@ def load_regional_supply_elasticities(data_dir: Optional[Path] = None) -> pd.Dat
     Returns DataFrame [region × activity]; NaN where not estimated.
     """
     if data_dir is None:
-        data_dir = Path(__file__).parent.parent.parent / 'capri_data'
+        data_dir = DATA_DIR
     f = resolve_data_file(data_dir, "supply_elasticities_regional.csv")
     if f.exists():
         return read_input(f, index_col=0)

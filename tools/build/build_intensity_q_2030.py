@@ -24,6 +24,7 @@ K108, 31 October 2026: before, CAPRI's 2030 money)
 """
 from __future__ import annotations
 
+import sys
 import json
 from pathlib import Path
 
@@ -32,10 +33,13 @@ import pandas as pd
 import functools as _ft
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 import sys as _sys_sio  # noqa: E402
 _sys_sio.path.insert(0, str(ROOT / "tools" / "lib"))
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
-SRC = ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp"
+SRC = DATA_DIR / "sources" / "intermediate" / "baseline_pmp"
 ACTS = ("DCOL", "DCOH", "BULL", "BULH", "HEIL", "HEIH", "HEIR", "CAMF", "CAFF", "CAMR", "CAFR")
 FILES = {"capri2030": SRC / "pmp_quad_techn_2030.parquet", "recipe2030": SRC / "recipe_2030_quad_techn.parquet"}
 # (until 7 November 2026, also GRAE, GRAI, VSET, FALL, ROOF, OFAR, and the recipe's 2017 terms for the set-aside

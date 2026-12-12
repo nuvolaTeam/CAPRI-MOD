@@ -20,6 +20,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 import gams_sets as G                                      # noqa: E402
 import gams_text as GT                                     # noqa: E402
@@ -27,8 +30,8 @@ from paths import SOURCES                                  # noqa: E402
 
 GAMS = SOURCES / "gams"
 PARQ = SOURCES / "dat_parquet" / "coco" / "Agri_Prod" / "p_AgriProd.parquet"
-OUT_SETS = ROOT / "capri_data" / "pipeline" / "captrd" / "sets" / "agriprod"
-OUT_DAT = ROOT / "capri_data" / "pipeline" / "captrd" / "dat"
+OUT_SETS = DATA_DIR / "pipeline" / "captrd" / "sets" / "agriprod"
+OUT_DAT = DATA_DIR / "pipeline" / "captrd" / "dat"
 SETS = ["shepGoatOri", "agriprodOri", "agriprodCalc", "agriprod", "agriprod1", "agriprod2", "shepGoat", "agriProdAact",
         "agriProdCact", "agriProdMlk", "cols_TO_agriprod", "MSagriprod", "MSagriprod_map", "itemAgriProd", "mlkAgriProd",
         "agriprod_to_item", "facyr", "fac"]

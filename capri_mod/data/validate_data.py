@@ -38,7 +38,9 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+from capri_mod.paths import REPOSITORY_DIR, data_dir_of
+
+ROOT = REPOSITORY_DIR
 SHOW = 5          # examples shown per violation
 
 
@@ -181,6 +183,18 @@ def _ncols(path):
     return len(_header(path))
 
 
+def _data_path(name: str, data: Path, root: Path) -> Path:
+    """The file a declaration names: "capri_data/<...>" under the data folder data, any other name under the
+    repository root (a test's own file)."""
+    parts = Path(name).parts
+    return data.joinpath(*parts[1:]) if parts and parts[0] == "capri_data" else Path(root) / name
+
+
+def _data_name(path: Path, data: Path) -> str:
+    """The declarations' name "capri_data/<...>" of a file under the data folder data."""
+    return "capri_data/" + path.relative_to(data).as_posix()
+
+
 def validate(root=ROOT, verbose=True, con=None, declarations_only=False):
     """All declarations under root/capri_data/schema checked; returns the violations as (where, kind, message).
     con: the connection to build the database in (a new in-memory one by default; tools/check/make_schema_json.py
@@ -188,15 +202,16 @@ def validate(root=ROOT, verbose=True, con=None, declarations_only=False):
     lists (00_codes.sql) loaded, the rules are not run: the catalogue without the data checks."""
     import duckdb
     root = Path(root)
+    data = data_dir_of(root)
     con = con if con is not None else duckdb.connect()
     con.execute("CREATE TEMP TABLE _declared (file VARCHAR PRIMARY KEY, tbl VARCHAR)")   # for the rules
     found, declared = [], []
-    for sql_file in sorted((root / "capri_data" / "schema").glob("*.sql")):
+    for sql_file in sorted((data / "schema").glob("*.sql")):
         for kind, arg, stmt in parse(sql_file.read_text(encoding="utf-8")):
             if kind == "table":
                 con.execute(stmt)
                 table = re.match(r"\s*CREATE\s+TABLE\s+(\w+)", stmt, re.I).group(1)
-                path = root / arg
+                path = _data_path(arg, data, root)
                 declared.append(arg)
                 con.execute("INSERT INTO _declared VALUES (?, ?)", [arg, table])
                 if declarations_only and not sql_file.name.startswith("00_"):
@@ -219,12 +234,12 @@ def validate(root=ROOT, verbose=True, con=None, declarations_only=False):
                 con.execute(stmt)
     if declarations_only:
         return found
-    all_csv = sorted([str(p.relative_to(root)) for p in (root / "capri_data").rglob("*.csv") if "archive" not in p.parts]
-                     + [str(p.relative_to(root)) for p in (root / "capri_data" / "sources").rglob("*.parquet")])
+    all_csv = sorted([_data_name(p, data) for p in data.rglob("*.csv") if "archive" not in p.parts]
+                     + [_data_name(p, data) for p in (data / "sources").rglob("*.parquet")])
     found += [(f, "undeclared", "a data file under capri_data without a declaration") for f in all_csv
               if f not in set(declared)]
-    found += [(str(p.relative_to(root)), "format", "a Parquet file outside capri_data/sources: the model's inputs are CSV")
-              for p in (root / "capri_data").rglob("*.parquet") if "sources" not in p.relative_to(root / "capri_data").parts]
+    found += [(_data_name(p, data), "format", "a Parquet file outside capri_data/sources: the model's inputs are CSV")
+              for p in data.rglob("*.parquet") if "sources" not in p.relative_to(data).parts]
     found += catalogue_files(con, root)
     margin_found, margin_note = margins(root)
     found += margin_found
@@ -244,7 +259,7 @@ def catalogue_files(con, root):
         rows = con.execute("SELECT file FROM file_catalogue WHERE file NOT LIKE '%.csv' ORDER BY file").fetchall()
     except Exception:                                    # no catalogue declared (a partial copy)
         return []
-    return [(f, "catalogue", "catalogued file missing") for (f,) in rows if not (Path(root) / f).exists()]
+    return [(f, "catalogue", "catalogued file missing") for (f,) in rows if not _data_path(f, data_dir_of(root), root).exists()]
 
 
 #: the margin check (from the former MANIFEST.json validator, capri_mod/data/validate_data.py until 31 October 2026):
@@ -265,7 +280,7 @@ def margins(root):
     sys.path.insert(0, str(Path(root)))
     from capri_mod.data.loaders import resolve_data_file
     from capri_mod.tableio import read_input
-    D = Path(root) / "capri_data"
+    D = data_dir_of(root)
     try:
         y = read_input(resolve_data_file(D, "yields.csv"), index_col=0)
         c = read_input(resolve_data_file(D, "variable_costs.csv"), index_col=0)

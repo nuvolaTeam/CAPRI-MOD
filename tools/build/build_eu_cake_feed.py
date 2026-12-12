@@ -26,8 +26,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of the raw set's files)
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 SRC = ExportListing("fao_agg_17_datamarket.txt")
-OUT = ROOT / "capri_data" / "2017" / "market" / "eu_cake_feed_bas.csv"
+OUT = DATA_DIR / "2017" / "market" / "eu_cake_feed_bas.csv"
 CAKES = ("RAPC", "SUNC", "SOYC")
 
 

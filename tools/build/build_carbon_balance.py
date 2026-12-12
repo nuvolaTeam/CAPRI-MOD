@@ -64,31 +64,34 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "lib")]
 from paths import REFERENCE, SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
 SIMINI = REFERENCE / "simini" / "simini_21730"
 CAPREG = SOURCES / "results" / "capreg"
-RAW = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results"
+RAW = DATA_DIR / "sources" / "raw" / "capri" / "results"
 EXTRACT_SIMINI = RAW / "sim_ini_21730" / "carbon_balance_simini.parquet"
 EXTRACT_CAPREG = RAW / "capreg" / "carbon_balance_2017.parquet"
 CCEFA_GDX = SOURCES / "received" / "2026-11-28_ccefa" / "ccEfa.gdx"
-EXTRACT_CCEFA = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "envind" / "ccEfa.parquet"
-OUT_BASE = ROOT / "capri_data" / "2017" / "environment"
-OUT_Y = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+EXTRACT_CCEFA = DATA_DIR / "sources" / "raw" / "capri" / "dat" / "envind" / "ccEfa.parquet"
+OUT_BASE = DATA_DIR / "2017" / "environment"
+OUT_Y = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
 TABLES = ("p_shareCPFA1", "p_shareAmmAcids", "p_carbonContAA", "p_sharFAEE", "p_shareFattyAcids", "p_carbonContFA",
           "p_youngAnimWeight", "p_cSeqSlope", "p_dSOC", "p_cInput", "ipcc11_2", "p_NemiDAT")
 CAPREG_ITEMS = {("CRESID", "CARB"), ("INPGRA", "CARB"), ("INPAPP", "CARB"), ("UAAR", "LEVL")}
 
 
 def codes(name: str) -> list:
-    with open(ROOT / "capri_data" / "codes" / "capri" / f"{name}.csv", newline="") as fh:
+    with open(DATA_DIR / "codes" / "capri" / f"{name}.csv", newline="") as fh:
         return [r["code"] for r in csv.DictReader(fh)]
 
 
 def pairs(name: str) -> list:
-    with open(ROOT / "capri_data" / "codes" / "capri" / f"{name}.csv", newline="") as fh:
+    with open(DATA_DIR / "codes" / "capri" / f"{name}.csv", newline="") as fh:
         return [tuple(r.values()) for r in csv.DictReader(fh)]
 
 
@@ -279,7 +282,7 @@ def write_y(Y: dict, by: dict, pr: dict, out_dir: Path, year: int) -> None:
         write_source(pd.DataFrame(sorted((r[0], float(r[1])) for r in read_symbol(CCEFA_GDX, "p_ccEfa")),
                                   columns=["region", "value"]), EXTRACT_CCEFA, index=False)
     ccefa = {r.region: float(r.value) for r in read_source(EXTRACT_CCEFA, keep_default_na=False).itertuples()}
-    tc = read_source(ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "envind" / "tillageCover.parquet",
+    tc = read_source(DATA_DIR / "sources" / "raw" / "capri" / "dat" / "envind" / "tillageCover.parquet",
                      keep_default_na=False)
     sapm = {r.region: float(r.value) for r in tc.itertuples() if r.item == "CoverCrop"}
     srn2 = set(codes("SRNUTS2"))

@@ -40,10 +40,11 @@ import pandas as pd
 from capri_mod.csvio import read_csv
 from capri_mod.pipeline.captrd.equations import captrd as CG
 from capri_mod.pipeline.captrd.equations import prep_data_for_estimation as PD
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[3]
-SETS_DIR = ROOT / "capri_data" / "pipeline" / "captrd" / "sets"
-DAT_DIR = ROOT / "capri_data" / "pipeline" / "captrd" / "dat"
+SETS_DIR = DATA_DIR / "pipeline" / "captrd" / "sets"
+DAT_DIR = DATA_DIR / "pipeline" / "captrd" / "dat"
 
 
 def read_dat(path: Path = DAT_DIR) -> Dict[str, Dict]:

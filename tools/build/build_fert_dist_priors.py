@@ -59,8 +59,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-ENV = ROOT / "capri_data" / "2017" / "environment"
-ENV30 = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment"   # the 2030 outputs (DATA_LAYOUT step (b))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+ENV = DATA_DIR / "2017" / "environment"
+ENV30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"   # the 2030 outputs (DATA_LAYOUT step (b))
 GROUP = {"SWHE": "WHEA", "DWHE": "WHEA", "BARL": "BARL", "MAIZ": "MAIZ", "RYEM": "CERE", "OATS": "CERE",
          "OCER": "CERE", "RAPE": "RAPN", "NONF": "RAPN", "SUNF": "SUNF", "SOYA": "SOYA", "PULS": "PULS",
          "POTA": "POTA", "SUGB": "SUGB", "MAIF": "MAIF", "ROOF": "ROOF", "OFAR": "OFAR", "GRAE": "GRAS",
@@ -108,7 +111,7 @@ def check_dumps(raw, pri: pd.DataFrame):
     print(f"postModePerHa against the extract: {n} values, worst relative difference {worst:.2e}")
 
 
-SRC = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta" / "fert_dist_dataout_2030.parquet"
+SRC = DATA_DIR / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta" / "fert_dist_dataout_2030.parquet"
 NGRPS = ("WHEA", "BARL", "MAIZ", "CERE", "RAPN", "SUNF", "SOYA", "PULS", "POTA", "SUGB", "MAIF", "ROOF", "OFAR",
          "GRAS", "OAFC", "VEGE", "PERM")
 #: CAPRI crops (MCACT) whose LEVL make up the group areas; GRAS = GRAE + GRAI
@@ -132,7 +135,7 @@ def extract(raw=None) -> pd.DataFrame:
                          "value": t.value.astype(float).values})
 
 
-KEEP_BAS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "fert" / "fert_dist_priors_bas.parquet"
+KEEP_BAS = DATA_DIR / "sources" / "raw" / "capri" / "results" / "fert" / "fert_dist_priors_bas.parquet"
 REPO = "nuvolaTeam/capri-mod-raw"
 
 
@@ -253,7 +256,7 @@ def main_bas(download: bool) -> None:
             for c, x in levl[r].items():
                 rev = {c_: mc for mc, cs in MODEL.items() for c_ in cs}
                 mrows.append(dict(capri_region=n0, model_crop=rev.get(c, c), ngrp=ngrp(c), area=x))
-    env = ROOT / "capri_data" / "2017" / "environment"
+    env = DATA_DIR / "2017" / "environment"
     pri = pd.DataFrame(rows).sort_values(["capri_region", "ngrp"])
     pri.to_csv(env / "fert_dist_priors_2017.csv", index=False)
     mg = pd.DataFrame(mrows).groupby(["capri_region", "model_crop", "ngrp"], as_index=False).area.sum()

@@ -40,12 +40,15 @@ from _grep import grep  # noqa: E402  (grep -E in Python: any system)
 from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repository)
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "luc_2030.csv"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "luc_2030.csv"
 CLS = {"CRP": "CROP", "FOR": "FORE", "ART": "ARTIF", "GRS": "GRSLND", "WET": "WETLND", "RES": "RESLND"}
 LT = ("ARAC", "FRUN", "GRAS", "FORE", "OLND", "ARTIF", "INLW", "ARTO")
 
 
-CAPREG_2017 = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "capreg" / "crop_n_data_2017.parquet"
+CAPREG_2017 = DATA_DIR / "sources" / "raw" / "capri" / "results" / "capreg" / "crop_n_data_2017.parquet"
 
 
 def main():
@@ -65,7 +68,7 @@ def main():
         for r in {r for r, _ in v}:                     # CAPREG's one-year step: INI_i = sum_j T_ij
             for i in CLS:
                 v[(r, "INI" + i)] = sum(v.get((r, i + j), 0.0) for j in CLS)
-        out_path = ROOT / "capri_data" / "2017" / "environment" / "luc_2017.csv"
+        out_path = DATA_DIR / "2017" / "environment" / "luc_2017.csv"
     elif a.year != 2030:
         raise SystemExit(f"--year {a.year}: 2030 or 2017")
     else:

@@ -29,19 +29,22 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
 CAPREG = SOURCES / "results" / "capreg"
-RAW = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "capreg"
+RAW = DATA_DIR / "sources" / "raw" / "capri" / "results" / "capreg"
 EXTRACT_DATA, EXTRACT_DAMAGE = RAW / "pesticide_data.parquet", RAW / "pesticide_max_damage.parquet"
-OUT = ROOT / "capri_data" / "2017" / "supply"
+OUT = DATA_DIR / "2017" / "supply"
 
 
 def pesTSAgg() -> tuple:
     """CAPRI's five pesticide aggregates (sets.gms; under agg5 pestoAgg = pesModDis = pesTSAgg, l. 4646-4655)."""
-    with open(ROOT / "capri_data" / "codes" / "capri" / "pesTSAgg.csv", newline="") as fh:
+    with open(DATA_DIR / "codes" / "capri" / "pesTSAgg.csv", newline="") as fh:
         return tuple(r["code"] for r in csv.DictReader(fh))
 
 

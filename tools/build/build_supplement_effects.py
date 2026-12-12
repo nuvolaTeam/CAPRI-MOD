@@ -79,8 +79,11 @@ from paths import REFERENCE, SOURCES  # noqa: E402  (CAPRI's material outside th
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-M = ROOT / "capri_data" / "2017" / "abatement" / "mitigation"
-LEV = ROOT / "capri_data" / "sources" / "intermediate" / "envind" / "res17_mann_crpr_expt.parquet"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+M = DATA_DIR / "2017" / "abatement" / "mitigation"
+LEV = DATA_DIR / "sources" / "intermediate" / "envind" / "res17_mann_crpr_expt.parquet"
 #: CAPRI's 2017 regional results (CAPREG text dumps res_17<MS>.txt): the rations and feed data 3-NOP's effect needs
 DUMPS = SOURCES / "capreg"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
@@ -152,7 +155,7 @@ def nop_rows(mr, to_c8, L, rations, R, places):
     _sys.path.insert(0, str(ROOT / "tools" / "build"))
     import _capri_digest as G
     from build_ammonia_technologies import graz_share
-    codes = ROOT / "capri_data" / "codes" / "capri"
+    codes = DATA_DIR / "codes" / "capri"
     f2o = [(r["feed"], r["row"]) for r in _csv.DictReader(open(codes / "FEED_TO_O.csv"))]
     ms_ru = defaultdict(list)
     for r in _csv.DictReader(open(codes / "MS_RU.csv")):
@@ -224,7 +227,7 @@ def main():
     to_c8 = mr.region_to_capri()
     lv = read_source(LEV)
     L = {(r.region, r.activity): float(r.value) for r in lv[lv["item"] == "LEVL"].itertuples()}
-    cs = read_source(ROOT / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
+    cs = read_source(DATA_DIR / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
     cs = cs[(cs.run == "max") & cs.technology.isin(list(OPT))]
     MX = {(r.region, r.activity, r.technology): float(r.level) for r in cs.itertuples() if pd.notna(r.level)}
     nut = _read_csv(M / "p_nutCont.csv")
@@ -232,7 +235,7 @@ def main():
     tot_fat = RAPE_EE / 100.0 * RAPE_DM / 100.0
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.nested_tables import read_feed_rations
-    rations = read_feed_rations(ROOT / "capri_data" / "2017" / "feed" / "feed_ration_2017.csv")
+    rations = read_feed_rations(DATA_DIR / "2017" / "feed" / "feed_ration_2017.csv")
     R, places = capri_req_2030({x for v in MAP.values() for x in v})
 
     rows, mrows, nskip = [], [], 0

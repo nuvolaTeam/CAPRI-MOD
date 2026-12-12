@@ -91,11 +91,14 @@ from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repositor
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 import sys as _sys
 _sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
 from _model_regions import CTRY as MS_CODE  # noqa: E402  CAPRI member-state codes (capri_member_state_codes.csv)
-M = ROOT / "capri_data" / "2017" / "abatement" / "mitigation"
-A = ROOT / "capri_data" / "2017" / "abatement" / "ammonia"
+M = DATA_DIR / "2017" / "abatement" / "mitigation"
+A = DATA_DIR / "2017" / "abatement" / "ammonia"
 CURB = {"HR": 0.6, "LT": 0.6, "KO": 0.6, "SI": 0.2, "PL": 0.2}
 NEM = 600 ** 0.75 * 0.386 * 365
 NEL_KG = 0.4 * 4.0 + 1.47
@@ -130,7 +133,7 @@ def main():
     # calibration run's level + 2e-6 where that is smaller (costsavings_max_21730_jul15.gdx ->
     # capri_data/sources/intermediate/ghgtech/capri_costsavings_2030.parquet: genet_eff 0.001999 in every record, so 0.002 stays).
     # Written as column max_share; the model applies it with the setting fixGenetToIni (capri_mod/policy/endotech.py)
-    _cs = read_source(ROOT / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
+    _cs = read_source(DATA_DIR / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
     _cs = _cs[(_cs.technology.str.upper() == "GENET_EFF") & (_cs.run == "max")]
     EFF_MAX = {(r.region, r.activity): float(r.level) for r in _cs.itertuples() if pd.notna(r.level)}
 
@@ -141,7 +144,7 @@ def main():
     L = {(r.region, r.activity): float(r.value) for r in md[md.item == "LEVL"].itertuples()}
     rce = _read_csv(A / "RCEmissions.csv")
     R = {(r.region, r.animal_mitt, r.item): r.value for r in rce.itertuples()}
-    uv = read_source(ROOT / "capri_data" / "sources" / "raw" / "capri" / "capri_baseline" / "capri_uvag_store_1730.parquet")
+    uv = read_source(DATA_DIR / "sources" / "raw" / "capri" / "capri_baseline" / "capri_uvag_store_1730.parquet")
     UV = {(r.region, r.product): float(r.uvag_2030) for r in uv.itertuples()}
     # CAPRI's costs of the options are in its money of the simulation year (the 2030 UVAG of COMI, the floors of 20 and 2
     # EUR per place, breeding.gms l. 287-289, 335-341); the model's in 2017 money: over CAPRI's inflation to 2030
@@ -149,9 +152,9 @@ def main():
     # from the 2017 ration prices where CAPRI takes the simulation year's unit values (a price-year question, K108)
     import _money
     money = _money.deflator(2030)
-    mann = _read_csv(ROOT / "capri_data" / "2017" / "environment" / "livestock_manure_n_coef.csv", index_col=0)
-    prod = _read_csv(ROOT / "capri_data" / "2017" / "supply" / "livestock_output_by_product_coef.csv", index_col=0)
-    ci = _read_csv(ROOT / "capri_data" / "2017" / "supply" / "cattle_intensity.csv")
+    mann = _read_csv(DATA_DIR / "2017" / "environment" / "livestock_manure_n_coef.csv", index_col=0)
+    prod = _read_csv(DATA_DIR / "2017" / "supply" / "livestock_output_by_product_coef.csv", index_col=0)
+    ci = _read_csv(DATA_DIR / "2017" / "supply" / "cattle_intensity.csv")
     # the intensity pair's row (split "int": HEIL + HEIH, the fattening heifers); the file also holds the member
     # splits' rows (HEIR against HEIH, ...) since 22 October 2026
     if "split" in ci.columns:
@@ -159,7 +162,7 @@ def main():
     heif = {r.region: float(r.share_low) + float(r.share_high) for r in ci[ci.animal == "HFRS"].itertuples()}
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.nested_tables import read_feed_rations
-    rations = read_feed_rations(ROOT / "capri_data" / "2017" / "feed" / "feed_ration_2017.csv")
+    rations = read_feed_rations(DATA_DIR / "2017" / "feed" / "feed_ration_2017.csv")
     # CAPRI's cost per animal PLACE (GHG_Mit_Cost_: v_Miti x LEVL x DAYS / 365; the floors 2 and 20 EUR of
     # breeding.gms are per place) -> per model head: x places per model head = stock factor (DAYS / 365 per CAPRI
     # level unit, the sub-activities' level-weighted mean, ammonia_tech_model.csv) / capri_level_ratio (model heads per
@@ -172,7 +175,7 @@ def main():
     _g = _at.groupby(["region", "animal"])[["ws", "weight"]].sum()
     SF = (_g.ws / _g.weight).to_dict()
     SF_SUB = {(r.region, r.sub.partition("|")[2]): float(r.stock_factor) for r in _at.itertuples()}
-    _ratio = _read_csv(ROOT / "capri_data" / "2017" / "supply" / "capri_level_ratio.csv", index_col=0)
+    _ratio = _read_csv(DATA_DIR / "2017" / "supply" / "capri_level_ratio.csv", index_col=0)
 
     def per_head(floor_place, reg, an):
         """A floor per animal place in EUR per model head (None without the stock factor or the level ratio)."""

@@ -25,7 +25,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 
 ROOT = Path(__file__).resolve().parents[2]
-POL = ROOT / "capri_data" / "2017" / "policy"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+POL = DATA_DIR / "2017" / "policy"
 
 #: scen/Premiums/Greening/cap_2013_2020_greening.gms (star 3.0), as written there
 SETTINGS = [

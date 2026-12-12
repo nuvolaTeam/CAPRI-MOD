@@ -80,6 +80,9 @@ from _sources_io import read_source, source_records, write_source  # noqa: E402 
 from _calibration import DATA_COL, MARKET_DUMP, elas_file  # noqa: E402  (a year's calibration point and terms)
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
 from capri_mod.csvio import read_csv, to_csv  # noqa: E402
@@ -89,15 +92,15 @@ from _capri_nq import read_supply_hessian  # noqa: E402
 ELAS = ExportListing("elas_2_1730defaulta.csv")
 DATA = ExportListing("data_market_1730defaulta.csv")
 DUMP = ExportListing("markmarket_greendeal_1730et_base_1717.txt")
-RMS_TO_RM = ROOT / "capri_data" / "codes" / "rms_to_rm.csv"
-UNITS = ROOT / "capri_data" / "sources" / "intermediate" / "capri_res" / "gd2030_endotech_ini_nbalance.parquet"
+RMS_TO_RM = DATA_DIR / "codes" / "rms_to_rm.csv"
+UNITS = DATA_DIR / "sources" / "intermediate" / "capri_res" / "gd2030_endotech_ini_nbalance.parquet"
 
 
 def outputs(year: int) -> dict:
     """The year's output files (the year's market folder, each name with _<year>; K253) and its FEDE input."""
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.inputs import year_dir
-    d = year_dir(ROOT / "capri_data", year) / "market"
+    d = year_dir(DATA_DIR, year) / "market"
     return {k: d / f"{k}_{year}.csv" for k in ("noneu_market_supply_nq", "noneu_market_prod", "noneu_land_market",
                                                "noneu_land_mnl", "noneu_feed_energy")}
 #: CAPRI's land types of the MNL land supply (luEla, arm/arm_sets.gms) and the market's agricultural ones (luAgrMrk)

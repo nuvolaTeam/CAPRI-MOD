@@ -7,6 +7,7 @@ module once model is loaded (capri_mod.coupling.inject); the annotations are not
 from __future__ import annotations
 from capri_mod.coupling.equations.define_stepweights import p_stepWgtSpecial
 from capri_mod.coupling.equations.price_forecast import DATA_UVAG_forecast
+from capri_mod.paths import DATA_DIR
 
 
 class PriceStepBlock:
@@ -31,7 +32,7 @@ class PriceStepBlock:
         if not supply_results:
             return None
         if getattr(self.sv, "capri_stop", None) is None:
-            blocks = read_input(Path(getattr(self, "data_dir", None) or Path(__file__).resolve().parents[2] / "capri_data") / "codes" / "eu_market_blocks.csv")
+            blocks = read_input(Path(getattr(self, "data_dir", None) or DATA_DIR) / "codes" / "eu_market_blocks.csv")
             aggs = {b: list(g["ms"]) for b, g in blocks.groupby("block")}
             self.sv.capri_stop = CapriStopRule(aggs, yani_rows=(), no_abs_price_rows=(),
                                                ghg_abatement=bool(getattr(self.ev, "ghg_abatement", False)))

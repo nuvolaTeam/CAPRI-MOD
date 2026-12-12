@@ -8,9 +8,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 import pandas as pd
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-SUP = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply"      # the 2030 files (DATA_LAYOUT step (b))
+SUP = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply"      # the 2030 files (DATA_LAYOUT step (b))
 
 
 def _read(name):
@@ -39,9 +40,9 @@ def test_mix_tables_cover_the_same_crops_and_carry_capri_factors():
     # fertned.py p_technFact_MANN; K189): 0.4 x (MANN - deposition) / MANN with CAPRI's simulation MANN
     for c in ("manp_diff", "mank_diff"):
         assert set(crops[c].round(12)) <= {0.0, 0.4} and (crops[c] == 0.4).mean() > 0.95, c
-    cn = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+    cn = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
                      / "capri_crop_n_coefs_2030.csv", float_precision="round_trip").set_index(["capri_region", "crop"])
-    dep = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv",
+    dep = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv",
                       float_precision="round_trip").set_index("region").deposition_kg_n_per_ha
     de = tm[(tm.region == "DE210000") & (tm.activity == "SWHE")].iloc[0]
     M, d_ = float(cn.at[("DE210000", "SWHE"), "data_mann"]), float(dep["DE210000"])
@@ -59,7 +60,7 @@ def test_the_residues_n_factor_is_fertneds_at_the_moved_mann():
     from capri_mod.supply.fertilisation import FertilisationBlock as FB
     from capri_mod.supply.equations.fertned import fertned_at_yields
     tm = _read("techn_mix_2030.csv")
-    dep = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv",
+    dep = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv",
                       float_precision="round_trip").set_index("region").deposition_kg_n_per_ha
     D = npk.NPKData.get()
     n_ = 0
@@ -90,7 +91,7 @@ def test_mix_pmp_terms_reproduce_the_collapsed_curvature():
     spec = importlib.util.spec_from_file_location("bpc", ROOT / "tools" / "build" / "build_pmp_capri_2030.py")
     mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
     from capri_mod.tests._sources import read_source
-    techn = read_source(ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp" / "pmp_quad_techn_2030.parquet",
+    techn = read_source(DATA_DIR / "sources" / "intermediate" / "baseline_pmp" / "pmp_quad_techn_2030.parquet",
                         float_precision="round_trip")
     n = 0
     for region in ("DE110000", "FR240000", "RO040000", "ES610000"):
@@ -121,9 +122,9 @@ def es42_greendeal():
     from capri_mod.policy.endotech import effective
     from capri_mod.scenarios import definition
     R = "ES420000"
-    m = CAPRIModel(data_dir=str(ROOT / "capri_data"), verbose=False)
-    traj = BaselineTrajectory.from_file(str(ROOT / "capri_data" / "scenarios" / "capri_ref_2030"))
-    pmod = ProjectionModule(m, traj, capri_prices_dir=str(trajectories_dir(ROOT / "capri_data", 2030)))
+    m = CAPRIModel(data_dir=str(DATA_DIR), verbose=False)
+    traj = BaselineTrajectory.from_file(str(DATA_DIR / "scenarios" / "capri_ref_2030"))
+    pmod = ProjectionModule(m, traj, capri_prices_dir=str(trajectories_dir(DATA_DIR, 2030)))
     scen = definition.to_policy_scenario(definition.load("greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00"))
     scen.endotech = effective(scen.endotech)
     res = pmod.run(policy_scenario=scen, years=[2030], regions=[R])
@@ -162,7 +163,7 @@ def test_residue_pool_follows_the_technology_mix(es42_greendeal):
     scn = res.scenario[2030]["supply"][R].activities
     tm = pd.read_csv(SUP / "techn_mix_2030.csv", float_precision="round_trip")
     tm = tm[tm.region == R].set_index("activity")
-    co = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+    co = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
                      / "npk_crop_coefs_2030.csv", float_precision="round_trip")
     co = co[co.capri_region == R]
     cover = dict(getattr(rm.res, "cover_solved", None) or {})

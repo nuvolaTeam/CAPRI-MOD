@@ -9,6 +9,7 @@ import importlib.util
 from pathlib import Path
 
 import pytest
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -16,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # repository keeps them (capri_data/validation/supply_calibration, tools/build/extract_capri_supply_calibration.py);
 # the calibration run's dataOut (not kept): NETF of YCOW, GROF of ICOW (v_youngAnimUse), UVAG of YCOW and BEEF
 NETF, USE, UVAG_YCOW, UVAG_BEEF = -18.917367245414567, 187.12303300504942, 1206.3110346107962, 4558.329644651158
-CAL = ROOT / "capri_data" / "validation" / "supply_calibration"
+CAL = DATA_DIR / "validation" / "supply_calibration"
 
 
 def _capri(name):

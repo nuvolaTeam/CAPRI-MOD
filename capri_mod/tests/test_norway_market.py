@@ -14,6 +14,7 @@ import os
 import lzma
 import sys
 import types
+from capri_mod.paths import DATA_DIR
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
@@ -25,7 +26,6 @@ ROOT = Path(__file__).resolve().parents[2]
 #: CAPRI's material outside git (tools/lib/paths.py, docs/EXTERNAL_SOURCES.md): a check that needs it is skipped
 #: where it is absent
 SOURCES = Path(os.environ.get("CAPRI_SOURCES") or ROOT / "capri_sources")
-DATA_DIR = ROOT / "capri_data"
 MKT = DATA_DIR / "2017" / "market"
 
 
@@ -104,7 +104,7 @@ def test_norway_market_data_are_capris_no000000():
     fd = read_feed_demand(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "feed_demand_nonEU_2030.csv")
     assert not any(k.startswith("NO000000|") for k in fd)
     for se in (pd.read_csv(MKT / "supply_elas_region_2017.csv"),    # a base-year run's, and a 2030 run's (K255)
-               pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "supply_elas_region_2030.csv")):
+               pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "supply_elas_region_2030.csv")):
         assert (se.region == "NO000000").any()
 
 

@@ -61,6 +61,9 @@ import pandas as pd
 
 import functools as _ft
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))  # tools/lib/paths.py
 from _grep import grep  # noqa: E402  (grep -E in Python: any system)
 from paths import SOURCES, BASELINE_REF  # noqa: E402  (CAPRI's material outside the repository)
@@ -70,16 +73,16 @@ sys.path.insert(0, str(ROOT))
 from capri_mod.supply.equations.fertned import p_technFact_MANN  # noqa: E402  (fert/fertned.gms l. 324-335)
 
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
-FACT = ROOT / "capri_data" / "sources" / "intermediate" / "technology" / "techn_fact_2030.parquet"
-QUAD = ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp" / "pmp_quad_techn_2030.parquet"
+FACT = DATA_DIR / "sources" / "intermediate" / "technology" / "techn_fact_2030.parquet"
+QUAD = DATA_DIR / "sources" / "intermediate" / "baseline_pmp" / "pmp_quad_techn_2030.parquet"
 REF = BASELINE_REF
-PRME = (ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta"
+PRME = (DATA_DIR / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta"
         / "prme_schemes_2030.parquet")
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "techn_mix_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "techn_mix_2030.csv"
 #: CAPRI's simulation DATA(crop, NITF) and DATA(crop, MANN) (tools/build/build_capri_crop_n_coefs.py) and the deposition,
 #: for the residues' factor p_technFact(MANN, A) after fertned.gms
-CROP_N = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "capri_crop_n_coefs_2030.csv"
-DEPOSITION = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv"
+CROP_N = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "capri_crop_n_coefs_2030.csv"
+DEPOSITION = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv"
 #: the inputs with a technology factor (techf.gms l. 92-96, 104-105), the Green Deal's two apart
 REST = ("SEED", "REPM", "REPB", "ELEC", "EGAS", "EFUL", "ELUB")
 INPUTS = REST + ("INPO", "PLAP")

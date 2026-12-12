@@ -32,6 +32,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "lib")]
 from _sources_io import write_source  # noqa: E402  (capri_data/sources: Parquet)
 from _model_regions import UNITS  # noqa: E402  (capri_data/codes/regional_units.csv)
@@ -41,14 +44,14 @@ SUPPLY_PREFIXES = frozenset(u[:2] for u in UNITS)
 
 
 def keep_path(sim: int) -> Path:
-    return (ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "simini" / f"sim_ini_217{str(sim)[2:]}"
+    return (DATA_DIR / "sources" / "raw" / "capri" / "results" / "simini" / f"sim_ini_217{str(sim)[2:]}"
             / "animal_days.parquet")
 
 
 def model_animal_members() -> dict:
     """The model's animals and their CAPRI activities (codes/model_activities.csv; OANI, an index, has no days)."""
     from capri_mod.csvio import read_csv
-    m = read_csv(ROOT / "capri_data" / "codes" / "model_activities.csv", keep_default_na=False)
+    m = read_csv(DATA_DIR / "codes" / "model_activities.csv", keep_default_na=False)
     m = m[m.iloc[:, 1] == "animal"]
     return {r[0]: tuple(str(r[2]).split(";")) for r in m.itertuples(index=False) if r[0] != "OANI"}
 

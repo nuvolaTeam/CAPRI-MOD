@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from capri_mod.data.definitions import capri_pairs, capri_set
 from capri_mod.projection.equations.year_data.data_sets import Data, YearSets  # noqa: E402
+from capri_mod.paths import DATA_DIR
 
 
 
@@ -24,8 +25,7 @@ class ResidsParams:
     @classmethod
     def from_csv(cls, path=None):
         import csv
-        from pathlib import Path
-        path = path or Path(__file__).resolve().parents[4] / "capri_data" / "2017" / "supply" / \
+        path = path or DATA_DIR / "2017" / "supply" / \
             "biofuel_resids_params.csv"
         out = {"p_residYield": {}, "p_newEnergyCropYield": {}, "p_secgConv": {}}
         with open(path, newline="") as fh:

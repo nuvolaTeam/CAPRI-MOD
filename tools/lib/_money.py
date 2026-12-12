@@ -9,12 +9,16 @@ number the prices take, so that every term of a 2030 run is in one money.
 """
 from __future__ import annotations
 
+import sys
 from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 BASE_YEAR = 2017
 
 
@@ -24,7 +28,7 @@ def deflator(year: int) -> float:
     capri_price_ratios_<year>.csv (one value: CAPRI's p_infl is one index for every member state; an error if not)."""
     if int(year) == BASE_YEAR:
         return 1.0
-    p = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories" / f"capri_price_ratios_{int(year)}.csv"
+    p = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories" / f"capri_price_ratios_{int(year)}.csv"
     t = pd.read_csv(p, float_precision="round_trip")
     d = t["deflator"].astype(float)
     if d.empty or (d.max() - d.min()) > 1e-12 * d.max():

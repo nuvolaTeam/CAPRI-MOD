@@ -61,6 +61,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "lib")]
 from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 from gams_text import parameter_list  # noqa: E402
@@ -71,14 +74,14 @@ from capri_mod.supply.equations import buffer_strips as B  # noqa: E402
 from capri_mod.supply.equations.define_greening_limits import DATA_landTypesSlak_LEVL  # noqa: E402
 
 GMS = SOURCES / "gams" / "envind" / "bufferStrips.gms"
-RAW = ROOT / "capri_data" / "sources" / "raw" / "capri"
+RAW = DATA_DIR / "sources" / "raw" / "capri"
 #: the raw set's sources (tools/lib/raw_set.records, as tools/lib/_gdx.read_symbol reads the GDX)
 EXTRACTS = {"nvz_area": ("dat/envind/nvz", "p_nvzArea", ["region", "nvz", "landuse", "value"]),
             "nvz_slope_types": ("dat/envind/nvz", "p_slopeTypes", ["region", "nvz", "landuse", "slope", "value"]),
             "water_meters_per_ha": ("dat/envind/waterMetersPerHa", "p_waterTMeters", ["region", "water", "value"]),
             "soc_data": ("dat/envind/soc_data", "p_socData", ["region", "cols", "value"])}
 INI = "results/envind/costsavings_ini_21730_jul15"
-SAVINGS = ROOT / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_buffer_2030.parquet"
+SAVINGS = DATA_DIR / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_buffer_2030.parquet"
 from _year_io import SIMINI_OPTION_LEVELS as SIMINI, mann_days, option_levels, ypath  # noqa: E402
 
 

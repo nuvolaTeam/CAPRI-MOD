@@ -20,16 +20,20 @@ Outputs (capri_data/scenarios/greendeal_group/, the Green Deal group's data)
     python tools/build/build_mineral_redu_rules.py
 """
 from __future__ import annotations
+import sys
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 import sys as _sys_sio  # noqa: E402
 _sys_sio.path.insert(0, str(ROOT / "tools" / "lib"))
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
-DEST = ROOT / "capri_data" / "scenarios" / "greendeal_group"
-SRC = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "policy"
+DEST = DATA_DIR / "scenarios" / "greendeal_group"
+SRC = DATA_DIR / "sources" / "raw" / "capri" / "dat" / "policy"
 
 
 def main():

@@ -13,6 +13,7 @@ import pytest
 
 from capri_mod.data.definitions import capri_set
 from capri_mod.supply.equations.prep_cal import p_ordFeed, REQSE_M
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 FEED, FODDI = capri_set("FEED"), capri_set("FODDI")
@@ -79,9 +80,9 @@ def test_the_rule_gives_capris_2030_duals_at_the_models_2030_prices():
     United Kingdom's negative ones included)."""
     from capri_mod.feed.ration import RationModel
     from capri_mod.projection.prices import ration_bulk_price_index, load_feed_bulk_prices
-    traj = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
-    rm = RationModel(str(ROOT / "capri_data"), price_scale=ration_bulk_price_index(load_feed_bulk_prices(traj)))
-    v = pd.read_csv(ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_ref_req_duals_2030.csv",
+    traj = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
+    rm = RationModel(str(DATA_DIR), price_scale=ration_bulk_price_index(load_feed_bulk_prices(traj)))
+    v = pd.read_csv(DATA_DIR / "validation" / "greendeal_2030" / "capri_ref_req_duals_2030.csv",
                     keep_default_na=False)
     v = v[v.member == ""]
     assert len(v) == 2723 and (v.lam_enne < 0).any() and (v.lam_crpr < 0).any()

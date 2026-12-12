@@ -66,6 +66,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "lib"), str(ROOT / "tools" / "build")]
 from paths import BASELINE_REF, BASE_YEAR, REFERENCE, SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 from capri_mod.supply.equations.define_inputs import DATA_IY_Y, TF_I, p_yieldGrowth  # noqa: E402
@@ -77,11 +80,11 @@ import _model_regions as _MR  # noqa: E402  (the regional units and their member
 import gams_sets as G_  # noqa: E402  (CAPRI's sets from its GAMS files)
 from build_plant_protection_capri_step_2030 import UVAP_Y, p_inflationFactor, read_p_infl  # noqa: E402
 
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "input_coefs_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "input_coefs_2030.csv"
 #: the crops' yield-dependent inputs item by item (income I2): iy_uvag_eur_ha's terms
 OUT_ITEMS = OUT.with_name("crop_inputs_2030.csv")
 SIMINI = REFERENCE / "simini" / "simini_21730"
-YIELD_IY = ROOT / "capri_data" / "sources" / "raw" / "capri" / "gams" / "inputs" / "yieldIY_p_inputDemandFactor.parquet"
+YIELD_IY = DATA_DIR / "sources" / "raw" / "capri" / "gams" / "inputs" / "yieldIY_p_inputDemandFactor.parquet"
 SIM_YEAR = 2030
 #: CAPRI's directly yield-dependent inputs of the crops (sets.gms IY without the water and mitigation inputs; as
 #: build_plant_protection_cost.py)

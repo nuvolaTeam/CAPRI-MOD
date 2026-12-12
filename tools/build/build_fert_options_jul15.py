@@ -13,6 +13,7 @@ Output: capri_data/2017/abatement/fert_options_jul15.csv
   region (CAPRI code), option, costParLin, costParSqr, pmpParSqr, revenue, relSubs0, relSubs1,
   IniShare, MaxShare, QEmitt, QEmitt_noc
 """
+import sys
 import csv
 from collections import defaultdict
 from pathlib import Path
@@ -22,8 +23,11 @@ from _model_regions import national_code as _national_code  # noqa: E402  (TUR f
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "scen" / "ghgtech" / "miti_data_jul15_p_ghgMiti.parquet"
-OUT = ROOT / "capri_data" / "2017" / "abatement" / "fert_options_jul15.csv"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+SRC = DATA_DIR / "sources" / "raw" / "capri" / "dat" / "scen" / "ghgtech" / "miti_data_jul15_p_ghgMiti.parquet"
+OUT = DATA_DIR / "2017" / "abatement" / "fert_options_jul15.csv"
 COLS = ["costParLin", "costParSqr", "pmpParSqr", "revenue", "relSubs0", "relSubs1", "IniShare", "MaxShare", "QEmitt"]
 
 

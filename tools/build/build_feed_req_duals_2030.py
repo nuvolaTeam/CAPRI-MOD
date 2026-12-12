@@ -46,14 +46,17 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "lib"), str(ROOT / "tools" / "build")]
 from capri_mod.csvio import read_csv  # noqa: E402  (exact float reads)
 import _money  # noqa: E402
 from _model_regions import region_to_capri  # noqa: E402
 from build_feed_ration import CAPRI_TO_MODEL  # noqa: E402
 
-TRAJ = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
-OUT = ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_ref_req_duals_2030.csv"
+TRAJ = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
+OUT = DATA_DIR / "validation" / "greendeal_2030" / "capri_ref_req_duals_2030.csv"
 RAW_REPO = "nuvolaTeam/capri-mod-raw"
 RAW_REF = "results/capmod/res_2_1730greendeal_refdefaulta/dataOut.parquet"
 RAW_REQ = "results/simini/sim_ini_21730/p_animReq.parquet"

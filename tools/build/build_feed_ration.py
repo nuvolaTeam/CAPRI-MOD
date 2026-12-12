@@ -32,6 +32,9 @@ _sys_nc.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent
 from _model_regions import national_code as _national_code  # noqa: E402  (TUR for Turkey's units, 4 November 2026)
 
 _ROOT = Path(__file__).resolve().parents[2]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(_ROOT))
 
 FEEDS = ["FGRA", "FMAI", "FOFA", "FROO", "FCOM", "FSGM", "FSTR", "FCER",
@@ -177,7 +180,7 @@ def main() -> None:
     args = ap.parse_args()
 
     from capri_mod.data.loaders import load_regional_animal_numbers  # the one table needed (load_all_data read every model input, a dependency cycle in the data pipeline; 29 Oct 2026)
-    herds = load_regional_animal_numbers(str(_ROOT / "capri_data"))
+    herds = load_regional_animal_numbers(str(DATA_DIR))
 
     # CAPRI regions -> model regions in groups covering the same territory (tools/lib/_model_regions.py:
     # splits, merges, renamed regions); a group's CAPRI totals are spread over its model regions by
@@ -311,7 +314,7 @@ def main() -> None:
     import _money
     _m30 = _money.deflator(2030)
     slope_src_2030 = collections.defaultdict(dict)
-    _f30 = _ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp" / "pmp_feed_inp_coeff_2030.parquet"
+    _f30 = DATA_DIR / "sources" / "intermediate" / "baseline_pmp" / "pmp_feed_inp_coeff_2030.parquet"
     if _f30.exists():
         for row in source_records(_f30):
             if row["coef"] == "SLOP" and row["tech"] == "T":
@@ -333,7 +336,7 @@ def main() -> None:
     # Units (capri_data/schema/25_feed.sql): ration kg/head/yr; req per head per yr (ENNE energy units, CRPR kg, DMIN/DMAX
     # kg dry matter); content per kg fresh feed; price EUR/kg
     from capri_mod.data.nested_tables import write_feed_rations
-    dest = _ROOT / "capri_data" / "2017" / "feed" / "feed_ration_2017.csv"
+    dest = DATA_DIR / "2017" / "feed" / "feed_ration_2017.csv"
     write_feed_rations(dest, out)
     n = sum(len(v) for v in out.values())
     print(f"wrote {dest}: {len(out)} regions, {n} region x animal entries; skipped (missing contents): {len(gaps)}")

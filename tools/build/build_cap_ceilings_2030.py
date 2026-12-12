@@ -49,10 +49,13 @@ from _grep import lines  # noqa: E402  (a listing's lines, plain or zipped)
 from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 SRC = BASELINE_REF
-OUT_CEIL = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "policy" / "cap_ceilings_2030.csv"
-OUT_SHARE = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "policy" / "premium_scheme_shares_2030.csv"
-OUT_OUTPUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "policy" / "premium_output_shares_2030.csv"
+OUT_CEIL = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "policy" / "cap_ceilings_2030.csv"
+OUT_SHARE = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "policy" / "premium_scheme_shares_2030.csv"
+OUT_OUTPUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "policy" / "premium_output_shares_2030.csv"
 SCHEMES = ("DPPIL1", "DPPIL2", "DPRD_LFA", "DPRD_N2K", "DPAE", "DPNAT", "DPTOTAL")
 SHARES = ("DPPIL1", "DPRD_LFA", "DPRD_N2K", "DPAE", "DPNAT")
 # model activity -> CAPRI activities (crops: tools/build/build_capri_base.CROP_MAP; animals: tools/build/build_livestock_units.ANIMALS)
@@ -108,11 +111,11 @@ def main_outputs(gams: Path) -> dict:
 # The base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md)
 # ---------------------------------------------------------------------------------------------------------------------
 REPO = "nuvolaTeam/capri-mod-raw"
-BASE = ROOT / "capri_data" / "2017" / "policy"
+BASE = DATA_DIR / "2017" / "policy"
 OUT17 = (BASE / "cap_ceilings_2017.csv", BASE / "premium_scheme_shares_2017.csv", BASE / "premium_output_shares_2017.csv")
 #: CAPREG's 2017 premiums and levels of the regions outside the EU and Norway (DATA2 PRME and LEVL at "Y" of
 #: res_17<CC>), kept by --download
-KEEP_NONEU = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "capreg" / "prme_noneu_2017.parquet"
+KEEP_NONEU = DATA_DIR / "sources" / "raw" / "capri" / "results" / "capreg" / "prme_noneu_2017.parquet"
 
 
 def p_aggToPsdPay(gs) -> dict:
@@ -200,7 +203,7 @@ def chain_2017(gs):
     base = _mtr._base(d)
     lev = {(r, a): v for (r, a, i, c), v in base.items() if i == "LEVL" and c == "BAS" and v > 0}
     from capri_mod.csvio import read_csv
-    ru = set(read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv", keep_default_na=False).region)
+    ru = set(read_csv(DATA_DIR / "codes" / "regional_units.csv", keep_default_na=False).region)
     eu = set(_mtr._ms_members(d, "EU028000"))
     units = sorted(u for u in {u for u, _ in lev} & ru if capri_ms(u) in eu)
     levels = {k: v for k, v in lev.items() if k[0] in set(units)}
@@ -248,7 +251,7 @@ def chain_2017(gs):
             prme[r][(a, "DPNAT")] = prme[r][(a, "DPTOTAL")] = float(v)
     # the ceilings: each scheme's where CAPRI declares it, else the sum of the declared ones of the region's units
     # (the member state's and NUTS 1 region's dp_bps: its units' shares), then by aggregate
-    mp = read_csv(ROOT / "capri_data" / "codes" / "capri" / "MAP_RR.csv", keep_default_na=False)
+    mp = read_csv(DATA_DIR / "codes" / "capri" / "MAP_RR.csv", keep_default_na=False)
     members = dd(set)
     for r, m in zip(mp.region, mp.member):
         members[str(r)].add(str(m))

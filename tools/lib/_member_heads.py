@@ -26,9 +26,12 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 RAW_REPO = "nuvolaTeam/capri-mod-raw"
 RAW_DATA = "results/simini/sim_ini_21730/DATA.parquet"
-TRAJ = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
+TRAJ = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
 
 
 def _raw_file(raw, rel: str) -> Path:
@@ -59,11 +62,11 @@ def member_heads_per_levl_2030(acts=None, raw=None) -> dict:
     for x, an in capri_activities(CAPRI_TO_MODEL).items():      # the bulls' and heifers' elementary activities
         acts_of.setdefault(an, []).append(x)
     single = {an: xs[0] for an, xs in acts_of.items() if an not in with_members and len(xs) == 1}
-    herds = load_regional_animal_numbers(ROOT / "capri_data")
+    herds = load_regional_animal_numbers(DATA_DIR)
     shares += [(reg, an, x, 1.0) for reg in herds.index for an, x in single.items()]
     from capri_mod.projection.projection_module import RATION_FACTOR_TRAJECTORY
     from capri_mod.data.inputs import sim_name
-    traj = BaselineTrajectory.from_file(ROOT / "capri_data" / "scenarios" / sim_name(RATION_FACTOR_TRAJECTORY, 2030))
+    traj = BaselineTrajectory.from_file(DATA_DIR / "scenarios" / sim_name(RATION_FACTOR_TRAJECTORY, 2030))
     d = pd.read_parquet(_raw_file(raw, RAW_DATA), columns=["d1", "d2", "d3", "d4", "value"])
     d = d[(d.d3 == "LEVL") & (d.d4 == "Y")]
     L = {(r, a): float(v) for r, a, v in zip(d.d1, d.d2, d.value)}

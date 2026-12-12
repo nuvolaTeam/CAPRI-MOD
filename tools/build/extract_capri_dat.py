@@ -24,10 +24,13 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from _sources_io import write_source_text  # noqa: E402  (capri_data/sources: Parquet)
 
-OUT = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat"
+OUT = DATA_DIR / "sources" / "raw" / "capri" / "dat"
 #: (Parquet file under dat, output file name, the output's columns); the output in sources/raw/capri/dat/<the Parquet
 #: file's folder> (DATA_LAYOUT.md: the path mirrors the origin)
 _NC, _MI = "miterra/mirror_non_changeable_parameters_norway", "miterra/mirror_miterra_inputs_norway"

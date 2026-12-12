@@ -137,7 +137,7 @@ class BilateralSolveMixin(MarketStateMixin):
             bp = inp.csv(f"border_pairs_{year}.csv", keep_default_na=False)
             # the pairs whose own specific tariff cuts the flexible levy (CAPRI's FlexLevy_ cuts at v_tarSpec of the
             # pair, arm/market_model.gms l. 3258-3268): a preference of 0 (the EU's sugar from the LDCs) where
-            # p_doubleZero has none (KNOWN_ISSUES K282); the measure's DATA TARS elsewhere
+            # p_doubleZero has none for sugar; the measure's DATA TARS elsewhere
             lp = (inp.csv(f"border_levy_pairs_{year}.csv", keep_default_na=False)
                   if inp.exists(f"border_levy_pairs_{year}.csv") else None)
             for t in bm.itertuples(index=False):

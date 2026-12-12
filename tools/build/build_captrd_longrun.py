@@ -17,12 +17,15 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from paths import SOURCES                                  # noqa: E402
 
 PARQ = SOURCES / "dat_parquet" / "global" / "longrun_info_fac_defaulta" / "p_longRunInfoAll.parquet"
-OUT = ROOT / "capri_data" / "pipeline" / "captrd" / "dat" / "longrun_p_longruninfoall.csv"
+OUT = DATA_DIR / "pipeline" / "captrd" / "dat" / "longrun_p_longruninfoall.csv"
 
 
 def main() -> None:

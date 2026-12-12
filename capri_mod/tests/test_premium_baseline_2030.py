@@ -7,9 +7,10 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-TRAJ = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
+TRAJ = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
 
 
 @pytest.fixture(scope="module")
@@ -61,7 +62,7 @@ def test_the_animals_capris_2017_data_pay_none_take_capris_2030_premium_per_head
     (capri_livestock_premium_2030.csv); elsewhere the coefficient x the ratio, which equals it within 0.4% (Finland's
     calves: the 2017 coefficient from the res_17 dumps)."""
     from capri_mod.projection.prices import apply_capri_prices
-    lp = pd.read_csv(ROOT / "capri_data" / "2017" / "supply" / "livestock_premium_coef.csv", index_col=0)
+    lp = pd.read_csv(DATA_DIR / "2017" / "supply" / "livestock_premium_coef.csv", index_col=0)
     lsk = pd.read_csv(TRAJ / "capri_livestock_premium_ratio_2030.csv", index_col=0)
     a30 = pd.read_csv(TRAJ / "capri_livestock_premium_2030.csv", index_col=0)
     both = (lp * lsk).reindex_like(a30)

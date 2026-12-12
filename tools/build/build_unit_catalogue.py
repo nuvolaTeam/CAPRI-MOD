@@ -25,11 +25,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "capri_data" / "codes" / "units.csv"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+OUT = DATA_DIR / "codes" / "units.csv"
 
 #: the model's own units, those of its tables that CAPRI's catalogue does not have (hand-kept, one row per unit with
 #: the tables that use it): code, description, used_by
-MODEL_UNITS = ROOT / "capri_data" / "codes" / "model_units.csv"
+MODEL_UNITS = DATA_DIR / "codes" / "model_units.csv"
 
 
 def capri_units(gms: Path) -> list[tuple[str, str]]:

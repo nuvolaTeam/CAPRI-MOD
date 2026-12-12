@@ -24,12 +24,15 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from gams_text import parameter_records, read_text  # noqa: E402  (GAMS's parameter layout)
 from paths import SOURCES  # noqa: E402  (CAPRI's code outside the repository)
 from raw_set import symbol  # noqa: E402  (CAPRI's data on the raw set)
 
-OUT = ROOT / "capri_data" / "2017" / "feed" / "est_feed_prices_params.csv"
+OUT = DATA_DIR / "2017" / "feed" / "est_feed_prices_params.csv"
 CODE_FILE = Path("feed") / "est_feed_prices.gms"
 
 

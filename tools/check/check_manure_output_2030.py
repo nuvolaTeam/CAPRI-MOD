@@ -22,6 +22,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "lib")]
 from paths import BASELINE_REF, REFERENCE  # noqa: E402  (CAPRI's material outside the repository)
 from _grep import grep  # noqa: E402
@@ -30,7 +33,7 @@ from capri_mod.feed.equations import req_or_man_fnc as rm  # noqa: E402
 
 SIMINI = REFERENCE / "simini" / "simini_21730"
 SETS = REFERENCE / "sets" / "simini_21730"
-PARAMS = ROOT / "capri_data" / "2017" / "feed" / "req_or_man_params.csv"
+PARAMS = DATA_DIR / "2017" / "feed" / "req_or_man_params.csv"
 ANIMALS = ("DCOL", "DCOH", "SCOW", "BULL", "BULH", "HEIL", "HEIH", "HEIR", "CAMF", "CAFF", "CAMR", "CAFR", "SOWS", "PIGF",
            "HENS", "POUF", "SHGM", "SHGF")
 #: DATA columns the functions read besides the animals (the stocking rate's area, the sheep's and goats' herds)

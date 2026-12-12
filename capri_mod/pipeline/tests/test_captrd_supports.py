@@ -17,6 +17,7 @@ import pandas as pd
 import pytest
 
 from capri_mod.pipeline.captrd import supports as SU
+from capri_mod.paths import data_dir_of
 
 ROOT = Path(__file__).resolve().parents[3]
 R = REFERENCE / "captrd_results" / "1770"
@@ -41,7 +42,7 @@ def test_step1_supports_match_captrd():
     pty=set(map(tuple,pd.read_csv(SETS/"PACT_TO_Y.csv")[["d0","d1"]].values))
     mcact=set(pd.read_csv(SETS/"MCACT.csv").d0); grs=set(pd.read_csv(SETS/"GRSACT.csv").d0); mpact=set(pd.read_csv(SETS/"MPACT.csv").d0)
     feed=set(pd.read_csv(SETS/"FEED.csv").d0)
-    C=ROOT / 'capri_data' / 'pipeline' / 'captrd' / 'sets'
+    C=data_dir_of(ROOT) / 'pipeline' / 'captrd' / 'sets'
     nyd=set(pd.read_csv(C/"noyielddrop.csv").d0)
     yidx=[i for i in yl.index if (i[1],i[2]) in pty]
     levbas=pd.Series({i: st.at[(i[0],i[1],"LEVL"),"BAS"] if (i[0],i[1],"LEVL") in st.index else 0.0 for i in yidx})

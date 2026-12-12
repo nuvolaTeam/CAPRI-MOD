@@ -40,8 +40,11 @@ from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 from _calibration import MARKET_DUMP  # noqa: E402  (CAPRI's market solution of a year)
-_RES = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results"
+_RES = DATA_DIR / "sources" / "raw" / "capri" / "results"
 KEYS = {("GROF", "SUGB"), ("PRCM", "SUGB"), ("MAPR", "SUGA"), ("PRCY", "SUGA")}
 
 
@@ -86,7 +89,7 @@ def main():
             out.append(dict(ms=ms, beet_grof_kt=g, beet_prcm_kt=p, sugar_mapr_kt=s,
                             prcy=v.get((ms, "PRCY", "SUGA"), s / p if p else 0.0), sugar_per_beet=s / g))
     df = pd.DataFrame(out)
-    df.to_csv(year_dir(ROOT / "capri_data", year) / "market" / f"sugar_processing_{year}.csv", index=False)
+    df.to_csv(year_dir(DATA_DIR, year) / "market" / f"sugar_processing_{year}.csv", index=False)
     print(df.to_string(index=False, float_format=lambda x: f"{x:.3f}"))
     print(f"total: beet {df.beet_grof_kt.sum():.0f} kt, sugar {df.sugar_mapr_kt.sum():.0f} kt, "
           f"sugar per beet {df.sugar_mapr_kt.sum() / df.beet_grof_kt.sum():.4f}")

@@ -39,6 +39,9 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 
 
 _T_START = time.time()
@@ -202,20 +205,20 @@ def main():
     # 2026 the model was built on the subset's data alone, so the EU market had the whole EU's demand and the subset's
     # supply only
     _subset = [x for x in a.regions.split(",") if x] or None
-    m = CAPRIModel(data_dir=str(ROOT / "capri_data"), verbose=_rl.at("debug"))
+    m = CAPRIModel(data_dir=str(DATA_DIR), verbose=_rl.at("debug"))
     _rl.log("Data preparation done")
     t0 = time.time()
     # CAPRI simulates from its calibrated reference of the year (CAPMOD's reference run); the trend projection (CAPTRD)
     # is that calibration's input and stays available (--trajectory captrd)
     _sy = int(run_settings.get("projection.sim_year"))      # the simulation year (--year)
     _tf = {"capri_ref": f"capri_ref_{_sy}", "captrd": f"captrd_{_sy}"}.get(a.trajectory, a.trajectory)
-    traj = BaselineTrajectory.from_file(str(ROOT / "capri_data" / "scenarios" / _tf))
+    traj = BaselineTrajectory.from_file(str(DATA_DIR / "scenarios" / _tf))
     kw = {k: (v if k == "mineRedu" else int(v)) for k, v in (x.split("=") for x in a.targets.split(",") if x)}
     from capri_mod.data.inputs import trajectories_dir, base_year_run
     # the base year's prices: asked for (--base-prices), or a run of the base year (CAPRI's ex-post mode, %SIMY% =
     # %BASY%, has no trend prices; the base year has no trajectories folder). Until 9 December 2026 a base-year run
     # needed --base-prices, else it stopped on the simulation year's missing price files (feed_cereal_mix_2017.csv)
-    _pdir = None if (a.base_prices or base_year_run()) else str(trajectories_dir(ROOT / "capri_data", _sy))
+    _pdir = None if (a.base_prices or base_year_run()) else str(trajectories_dir(DATA_DIR, _sy))
     pmod = ProjectionModule(m, traj, capri_prices_dir=_pdir)
     from capri_mod.policy.endotech import JRC121368_ENDOTECH, effective
     _et = (dict(JRC121368_ENDOTECH) if a.endotech.lower() == "jrc121368"

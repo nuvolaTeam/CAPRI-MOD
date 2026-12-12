@@ -39,6 +39,7 @@ from typing import Optional
 
 import pandas as pd
 from capri_mod.data.definitions import NO_WORLD_PRICE, is_eu
+from capri_mod.paths import DATA_DIR
 
 DEFAULT_OUTPUT_ROOT = "outputs"
 
@@ -633,7 +634,7 @@ TABLE_COLUMNS = ("point", "block", "region", "dim5", "cols", "rows", "capri_regi
 
 def results_items() -> pd.DataFrame:
     """The declared items of the long table and CAPRI's code of each (capri_data/codes/results_items.csv)."""
-    p = Path(__file__).resolve().parents[1] / "capri_data" / "codes" / "results_items.csv"
+    p = DATA_DIR / "codes" / "results_items.csv"
     return pd.read_csv(p, dtype=str, keep_default_na=False)
 
 
@@ -659,7 +660,7 @@ def with_capri_codes(long: pd.DataFrame) -> pd.DataFrame:
     missing = sorted(set(key) - set(decl))
     if missing:
         raise ValueError(f"results_items.csv does not declare {len(missing)} item(s) of the results: {missing[:20]}")
-    with open(Path(__file__).resolve().parents[1] / "capri_data" / "codes" / "model_activities.csv", newline="") as f:
+    with open(DATA_DIR / "codes" / "model_activities.csv", newline="") as f:
         act = {r["code"]: r["capri_codes"] for r in _csv.DictReader(f) if ";" not in r["capri_codes"]}
     rm = {m: c for c, m in D.TRADE_REGION_OF_CAPRI.items()}
     out = long.copy()

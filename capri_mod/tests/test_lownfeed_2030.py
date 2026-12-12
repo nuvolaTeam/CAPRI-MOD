@@ -7,12 +7,13 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location("_lnf", ROOT / "tools" / "build" / "build_lownfeed_effects.py")
 LNF = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(LNF)
-CSV = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation" / "lownfeed_effects_2030.csv"
+CSV = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation" / "lownfeed_effects_2030.csv"
 
 # sim_ini_21730, DE210000, 'T': p_animReq / p_animReqLit of CRPR and ENNE, DATA MANN (BAS) and CRPR_EXPT (Y)
 DE21 = {"DCOL": dict(req=(2.2312, 114.7971), lit=(2.0268, 103.1713), excr=1.1009),

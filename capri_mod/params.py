@@ -12,11 +12,11 @@ convergence tolerances) stay in the code: they are not economics. A test checks 
 """
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Dict
+from capri_mod.paths import DATA_DIR
 
 #: the repository's file (the run's is <data_dir>/codes/model_parameters.csv, through capri_mod.data.inputs)
-FILE = Path(__file__).resolve().parents[1] / "capri_data" / "codes" / "model_parameters.csv"
+FILE = DATA_DIR / "codes" / "model_parameters.csv"
 
 
 def _load() -> Dict[tuple, float]:

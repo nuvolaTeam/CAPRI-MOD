@@ -27,6 +27,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from paths import SOURCES                                  # noqa: E402
 
@@ -34,8 +37,8 @@ MACRO = SOURCES / "dat_local" / "baseline" / "aglink2023macro.xlsx"
 MAPS = SOURCES / "dat_local" / "global" / "reg_mappings.xlsx"
 SSP = SOURCES / "dat_parquet" / "baseline" / "data_SSPV3_update" / "SSP_DATA.parquet"
 WPOP = SOURCES / "dat_parquet" / "arm" / "allpop" / "worldPop.parquet"
-OUT_SETS = ROOT / "capri_data" / "pipeline" / "captrd" / "sets" / "macro"
-OUT_DAT = ROOT / "capri_data" / "pipeline" / "captrd" / "dat"
+OUT_SETS = DATA_DIR / "pipeline" / "captrd" / "sets" / "macro"
+OUT_DAT = DATA_DIR / "pipeline" / "captrd" / "dat"
 #: the macro variables the file reads (l. 985-1001: POP, GDPR; l. 965-968, 1007-1014: SSP POP of IIASA, GDP of OECD)
 MACRO_VARS = ("POP", "GDPR")
 SSP_KEEP = (("IIASA", "SSP2", "POP"), ("OECD", "SSP2", "GDP"))

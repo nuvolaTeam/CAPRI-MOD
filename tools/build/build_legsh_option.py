@@ -65,6 +65,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "tools" / "lib")); sys.path.insert(0, str(ROOT / "tools" / "build"))
 from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 from _money import deflator                                             # noqa: E402
@@ -75,11 +78,11 @@ from build_pesticide_calibration_2030 import defr                       # noqa: 
 from capri_mod.supply.equations.leg_share import (                     # noqa: E402
     othImpact_BioFix_LegSh_full, LegSh_costPar, othImpact_BioFix_LegSh, NUTNED_LegSh_needShare, p_fertCostGains)
 
-MITI = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "scen" / "ghgtech" / "miti_data_jul15_p_ghgMiti.parquet"
-TECHF = ROOT / "capri_data" / "sources" / "intermediate" / "technology" / "techn_fact_2030.parquet"
-UNITS = ROOT / "capri_data" / "codes" / "regional_units.csv"
+MITI = DATA_DIR / "sources" / "raw" / "capri" / "dat" / "scen" / "ghgtech" / "miti_data_jul15_p_ghgMiti.parquet"
+TECHF = DATA_DIR / "sources" / "intermediate" / "technology" / "techn_fact_2030.parquet"
+UNITS = DATA_DIR / "codes" / "regional_units.csv"
 SIM, BAS = 2030, 2017
-NPK_BAS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "fert" / "npk_bas.parquet"
+NPK_BAS = DATA_DIR / "sources" / "raw" / "capri" / "results" / "fert" / "npk_bas.parquet"
 
 
 def _addfact() -> dict:

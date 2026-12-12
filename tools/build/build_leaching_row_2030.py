@@ -36,11 +36,14 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 
 from capri_mod.csvio import read_csv  # noqa: E402
 
-ENV = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+ENV = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
 OUT_SHARE = ENV / "leaching_row_share_nman_2030.csv"
 RAW_REPO = "nuvolaTeam/capri-mod-raw"
 RAW_DATA = "results/simini/sim_ini_21730/DATA.parquet"
@@ -68,8 +71,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", type=Path)
     a = ap.parse_args()
-    mcact = set(read_csv(ROOT / "capri_data" / "codes" / "capri" / "MCACT.csv", keep_default_na=False)["code"])
-    units = set(read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv", keep_default_na=False)["region"])
+    mcact = set(read_csv(DATA_DIR / "codes" / "capri" / "MCACT.csv", keep_default_na=False)["code"])
+    units = set(read_csv(DATA_DIR / "codes" / "regional_units.csv", keep_default_na=False)["region"])
     t = pd.read_parquet(raw_file(a.raw, RAW_DATA), columns=["d1", "d2", "d3", "d4", "value", "special"])
     t = t[t.d1.isin(units) & (t.d4 == "Y")]
     crops = t[t.d2.isin(mcact) & t.d3.isin(["NMAN", "LEVL"])]

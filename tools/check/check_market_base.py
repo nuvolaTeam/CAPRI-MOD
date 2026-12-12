@@ -29,8 +29,11 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
-MKT = ROOT / "capri_data" / "2017" / "market"
+MKT = DATA_DIR / "2017" / "market"
 
 
 def main():
@@ -41,7 +44,7 @@ def main():
     a = ap.parse_args()
     from capri_mod.data.loaders import load_all_data
     from capri_mod.market.market_module import MarketModule
-    data = load_all_data(ROOT / "capri_data")
+    data = load_all_data(DATA_DIR)
     data["market_year"] = 2030                         # CAPRI's 2030 market (the projection layer sets it in a run)
     mm = MarketModule(data)
     exo = mm.capri_base_supply_rows()

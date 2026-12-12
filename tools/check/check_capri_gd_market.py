@@ -36,6 +36,9 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 
 REF = "res_2_1730greendeal_refdefaulta"
@@ -70,7 +73,7 @@ def main() -> None:
     a = ap.parse_args()
     from capri_mod.data.loaders import load_all_data
     from capri_mod.market.market_module import MarketModule
-    data = load_all_data(ROOT / "capri_data")
+    data = load_all_data(DATA_DIR)
     data["market_year"] = 2030
     mm = MarketModule(data)
     regions, comms = list(mm.regions), list(mm.commodities)

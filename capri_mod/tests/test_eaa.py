@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import pandas as pd
 import pytest
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -154,7 +155,7 @@ def test_the_residues_unit_value_and_value():
     from capri_mod.data.inputs import money_deflator
     f = p_inflationFactor(1.019, 2030, 2017)
     assert f == pytest.approx(money_deflator(2030), rel=1e-9)
-    q = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" /
+    q = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" /
                     "npk_region_2030.csv").set_index(["capri_region", "nutrient"])
     assert q["fout_uvag_eur_t"].notna().all()
     uv = {n: float(q.at[("FR240000", n), "fout_uvag_eur_t"]) for n in ("N", "P", "K")}
@@ -162,7 +163,7 @@ def test_the_residues_unit_value_and_value():
     capri_2030 = {"N": 631.553275403158, "P": 1353.57092743057, "K": 570.246417311741}
     for n, v in capri_2030.items():
         assert DATA_UVAG_IO_SIMY(uv[n], f) == pytest.approx(v, rel=1e-9), n
-    c = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" /
+    c = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" /
                     "npk_crop_coefs_2030.csv").set_index(["capri_region", "model_crop", "nutrient"])
     kg = [float(c.at[("FR240000", "SWHE", n), "pool_kg_ha"]) for n in ("N", "P", "K")]
     assert DATA_TOOU_FOUT(kg, [capri_2030[n] for n in ("N", "P", "K")]) == pytest.approx(105.047816567923, rel=1e-6)
@@ -177,7 +178,7 @@ def test_the_accounts_at_producer_and_basic_prices_statements():
     from capri_mod.coupling.equations.sol_simy import (DATA_EAAB_GVAB, DATA_EAAB_IO, DATA_EAAP_GVAP, DATA_EAAP_IO,
                                                        DATA_EAAP_MGVA, DATA_EAAP_PRMDE, DATA_GEAAC_TOIN,
                                                        DATA_GEAAC_TOOU, DATA_NETF_FNUT)
-    t = pd.read_csv(ROOT / "capri_data" / "2017" / "environment" / "fnut_unit_values_2017.csv").set_index(["ms", "fnut"])
+    t = pd.read_csv(DATA_DIR / "2017" / "environment" / "fnut_unit_values_2017.csv").set_index(["ms", "fnut"])
     uvp = DATA_UVAP_IO_SIMY(float(t.at[("DE000000", "NITF"), "uvap_eur_t"]), 1.019 ** 13)
     assert uvp == pytest.approx(1110.35388516022, rel=1e-12)
     assert DATA_UVAB_IO_SIMY(float(t.at[("DE000000", "NITF"), "uvab_eur_t"]), 1.019 ** 13) == pytest.approx(uvp)

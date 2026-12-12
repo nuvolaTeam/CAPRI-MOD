@@ -8,6 +8,7 @@ Sources:
   - CAPRI commodity list: capri-model.org documentation
   - NUTS-2 codes: Eurostat (2021 classification)
 """
+from capri_mod.paths import DATA_DIR
 
 # ---------------------------------------------------------------------------
 # COMMODITIES
@@ -143,8 +144,7 @@ ALL_ACTIVITIES = CROPS + ANIMALS
 # ---------------------------------------------------------------------------
 def _load_units():
     import csv
-    from pathlib import Path
-    p = Path(__file__).resolve().parents[2] / "capri_data" / "codes" / "regional_units.csv"
+    p = DATA_DIR / "codes" / "regional_units.csv"
     with open(p, newline="") as f:
         return [(r["region"], r["capri_ms"], r["country"]) for r in csv.DictReader(f)]
 
@@ -189,8 +189,7 @@ def country_of(region: str) -> str:
 
 def _shared_rows(name: str) -> list:
     import csv
-    from pathlib import Path
-    with open(Path(__file__).resolve().parents[2] / "capri_data" / "codes" / name, newline="") as f:
+    with open(DATA_DIR / "codes" / name, newline="") as f:
         return list(csv.DictReader(f))
 
 
@@ -208,8 +207,7 @@ def _load_trade_regions() -> tuple:
     (NO000000) since K56; Egypt, Algeria, Saudi Arabia and Iran, trade regions here without any data until 29 October 2026,
     fold into ROW (KNOWN_ISSUES K45)."""
     import csv
-    from pathlib import Path
-    p = Path(__file__).resolve().parents[2] / "capri_data" / "codes" / "model_trade_regions.csv"
+    p = DATA_DIR / "codes" / "model_trade_regions.csv"
     with open(p, newline="") as f:
         rows = list(csv.DictReader(f))
     of_capri = {}
@@ -278,8 +276,7 @@ def _load_activity_classes():
     land market (model_land_types.csv, CAPRI's landTypesMrk). The list LAND_TYPES that stood here (ARABLE, PERMANENT,
     ...) was read by no code and is gone."""
     import csv
-    from pathlib import Path
-    d = Path(__file__).resolve().parents[2] / "capri_data" / "codes"
+    d = DATA_DIR / "codes"
     with open(d / "model_activity_classes.csv", newline="") as f:
         classes = {r["code"]: r for r in csv.DictReader(f)}
     with open(d / "model_land_types.csv", newline="") as f:
@@ -296,8 +293,7 @@ def _load_crosswalks():
     the model's where they differ (none since 4 December 2026, when the model took CAPRI's MAIZ, TWIN, SOWS, HENS,
     POUF: capri_data/codes/model_codes_renamed.csv), and each market commodity's CAPRI code."""
     import csv
-    from pathlib import Path
-    d = Path(__file__).resolve().parents[2] / "capri_data" / "codes"
+    d = DATA_DIR / "codes"
     with open(d / "model_activities.csv", newline="") as f:
         rows = list(csv.DictReader(f))
     acts = {c: r["code"] for r in rows for c in r["capri_codes"].split(";") if c != r["code"]}
@@ -320,8 +316,7 @@ def _load_pact_to_y():
     """CAPRI's PACT_TO_Y (capri_data/codes/capri/PACT_TO_Y.csv, written by tools/build/build_code_lists.py from
     sets.gms): {activity: its main output}."""
     import csv
-    from pathlib import Path
-    with open(Path(__file__).resolve().parents[2] / "capri_data" / "codes" / "capri" / "PACT_TO_Y.csv", newline="") as f:
+    with open(DATA_DIR / "codes" / "capri" / "PACT_TO_Y.csv", newline="") as f:
         return {r["pact"]: r["o"] for r in csv.DictReader(f)}
 
 
@@ -334,8 +329,7 @@ def _load_cattle_splits():
     """CAPRI's cattle activities inside the model's animals (capri_data/codes/model_cattle_splits.csv, declared):
     split -> (the CAPRI activity that gains the stalls z, the one that gives them up), in the table's order."""
     import csv
-    from pathlib import Path
-    with open(Path(__file__).resolve().parents[2] / "capri_data" / "codes" / "model_cattle_splits.csv", newline="") as f:
+    with open(DATA_DIR / "codes" / "model_cattle_splits.csv", newline="") as f:
         return {r["split"]: (r["gains"], r["gives"]) for r in csv.DictReader(f)}
 
 
@@ -347,8 +341,7 @@ def _load_price_follows():
     the refactor of the coupling's state): (activity, commodity) in the table's order, those of the EU's markets first-class
     (eu_market 1: beet follows sugar, durum wheat the wheat market) and all of them (Norway's step adds raw milk)."""
     import csv
-    from pathlib import Path
-    with open(Path(__file__).resolve().parents[2] / "capri_data" / "codes" / "model_price_follows.csv", newline="") as f:
+    with open(DATA_DIR / "codes" / "model_price_follows.csv", newline="") as f:
         rows = list(csv.DictReader(f))
     return (tuple((r["activity"], r["commodity"]) for r in rows if r["eu_market"] == "1"),
             tuple((r["activity"], r["commodity"]) for r in rows),
@@ -365,8 +358,7 @@ def _load_capri_set(name):
     """One of CAPRI's sets as written by tools/build/build_code_lists.py (capri_data/codes/capri/<name>.csv), its
     codes in the file's order."""
     import csv
-    from pathlib import Path
-    with open(Path(__file__).resolve().parents[2] / "capri_data" / "codes" / "capri" / f"{name}.csv", newline="") as f:
+    with open(DATA_DIR / "codes" / "capri" / f"{name}.csv", newline="") as f:
         return tuple(r["code"] for r in csv.DictReader(f))
 
 
@@ -379,8 +371,7 @@ def capri_set(name):
 def capri_pairs(name):
     """One of CAPRI's two-dimensional sets (capri_data/codes/capri/<name>.csv), its pairs in the file's order."""
     import csv
-    from pathlib import Path
-    with open(Path(__file__).resolve().parents[2] / "capri_data" / "codes" / "capri" / f"{name}.csv", newline="") as f:
+    with open(DATA_DIR / "codes" / "capri" / f"{name}.csv", newline="") as f:
         return tuple(tuple(r) for r in list(csv.reader(f))[1:])
 
 
@@ -397,8 +388,7 @@ TILLAGE_CROPS = tuple(a for a in CROPS if any(c in CAPRI_CFACTOR_ARAB for c in C
 def _load_cact_to_ngrp():
     """CAPRI's crop activity -> nutrient group (CACT_TO_NGRP, capri_data/codes/capri/CACT_TO_NGRP.csv)."""
     import csv
-    from pathlib import Path
-    with open(Path(__file__).resolve().parents[2] / "capri_data" / "codes" / "capri" / "CACT_TO_NGRP.csv", newline="") as f:
+    with open(DATA_DIR / "codes" / "capri" / "CACT_TO_NGRP.csv", newline="") as f:
         return {r["cact"]: r["ngrp"] for r in csv.DictReader(f)}
 
 
@@ -438,8 +428,7 @@ GHG_TYPES = [
 # ---------------------------------------------------------------------------
 def _load_ms_codes():
     import csv
-    from pathlib import Path
-    p = Path(__file__).resolve().parents[2] / "capri_data" / "codes" / "capri_member_state_codes.csv"
+    p = DATA_DIR / "codes" / "capri_member_state_codes.csv"
     with open(p, newline="") as f:
         return {r["nuts_prefix"]: r["capri_ms"] for r in csv.DictReader(f)}
 
@@ -456,8 +445,7 @@ def _load_market_codes():
     not read by their first two letters (BEL Belarus, BGD Bangladesh and SKOR South Korea would read as BL, BG and SK;
     MARKET_REGIONS_INVENTORY.md section 7, decision 1, before the market takes CAPRI's codes)."""
     import csv
-    from pathlib import Path
-    d = Path(__file__).resolve().parents[2] / "capri_data" / "codes" / "capri"
+    d = DATA_DIR / "codes" / "capri"
     codes = set()
     for name in ("RM.csv", "RMTP.csv"):
         with open(d / name, newline="") as f:

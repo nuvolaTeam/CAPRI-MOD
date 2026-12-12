@@ -7,6 +7,7 @@ from __future__ import annotations
 import pytest
 
 from capri_mod.policy.premium_response import PremiumResponse, merge
+from capri_mod.paths import data_dir_of
 
 
 SCALE = 0.3
@@ -69,7 +70,7 @@ def test_the_models_own_dairy_split_moves_dcol_and_dcoh_apart():
     import pandas as pd
     from capri_mod.policy import premiums as pm
     from capri_mod.policy.premium_response import ROOT, _members, model_splits
-    di = pd.read_csv(ROOT / "capri_data" / "2017" / "supply" / "dairy_intensity.csv", index_col=0)
+    di = pd.read_csv(data_dir_of(ROOT) / "2017" / "supply" / "dairy_intensity.csv", index_col=0)
     u = "FR240000"
     sp = model_splits({"dairy_intensity": di}, u)
     s = float(di.at[u, "share_low"])

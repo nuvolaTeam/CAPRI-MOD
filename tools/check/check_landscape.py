@@ -22,6 +22,9 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "lib")]
 
 FEAT = ["flowStrip", "hedge", "fieldMarg", "smallWet", "othWood", "othGras"]
@@ -35,9 +38,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tol", type=float, default=1e-12)
     a = ap.parse_args()
-    raw = ROOT / "capri_data" / "sources" / "raw" / "capri"
+    raw = DATA_DIR / "sources" / "raw" / "capri"
     # the 2030 tables (K253)
-    miti = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"
+    miti = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"
     tab = pd.read_csv(miti / "landscape_options_2030.csv", float_precision="round_trip")
     cut = pd.read_csv(miti / "landscape_buffer_maxshare_2030.csv", float_precision="round_trip")
     ms = pd.DataFrame([(r.upper(), m.upper()) for m, r in capri_pairs("MS_RU")], columns=["region", "ms"])
@@ -102,7 +105,7 @@ def main() -> int:
             run = run.mul(1 - fr, axis=0)
             # the cumulative reductions (the strips carry no leaching effect: 0)
             a0 = np.maximum(0.1, ini.sum(axis=1) + barea / 2)
-            tl = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"
+            tl = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"
                              / "tillage_options_2030.csv", float_precision="round_trip")      # CAPRI's 2030 run (K253)
             tsl = (tl["max_share"] * tl["no3slea"]).groupby(tl["region"]).sum().reindex(regs).fillna(0.0)
             tml = (tl["max_share"] * tl["no3mlea"]).groupby(tl["region"]).sum().reindex(regs).fillna(0.0)

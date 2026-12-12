@@ -38,6 +38,7 @@ from capri_mod.supply.equations.define_const_pmp_param import p_pmpFeedInpCoeff_
 from capri_mod.supply.equations.prep_cal import p_ordFeed, REQSE_M
 from capri_mod.data.definitions import capri_set
 from capri_mod.settings import current as _settings
+from capri_mod.paths import DATA_DIR
 
 #: CAPRI supply/pmp_elas.gms: FODDI (incl. straw, overridden) and named feeds
 FEED_ELAS = {"FGRA": -10.0, "FMAI": -10.0, "FOFA": -10.0, "FROO": -10.0, "FCOM": -10.0,
@@ -246,7 +247,7 @@ class RationModel:
         """scale: {(region, animal): (f_energy, f_protein, f_dry_matter)} - requirements of a projected year
         (capri_mod/projection: output per head follows the projected yield); the base ration is scaled by
         the largest factor so it stays feasible, and the ration is calibrated to it."""
-        root = Path(data_dir) if data_dir else Path(__file__).resolve().parents[2] / "capri_data"
+        root = Path(data_dir) if data_dir else DATA_DIR
         from capri_mod.data.nested_tables import read_feed_rations
         by = _base_year()                                                     # the run's base year (K52f)
         raw = read_feed_rations(root / by / "feed" / f"feed_ration_{by}.csv")      # a missing file stops the run

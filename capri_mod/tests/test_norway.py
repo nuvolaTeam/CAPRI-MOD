@@ -11,9 +11,10 @@ from pathlib import Path
 import pytest
 
 from capri_mod.policy import norway
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-REF = ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_marginal_terms_ref_2030.csv"
+REF = DATA_DIR / "validation" / "greendeal_2030" / "capri_marginal_terms_ref_2030.csv"
 
 
 def _reference(units, mpact):
@@ -30,7 +31,7 @@ def _reference(units, mpact):
 
 def test_norways_2030_premiums_are_capris_reference():
     d = norway.data()
-    with open(ROOT / "capri_data" / "codes" / "capri" / "MPACT.csv", newline="") as f:
+    with open(DATA_DIR / "codes" / "capri" / "MPACT.csv", newline="") as f:
         mpact = {r[0] for r in csv.reader(f)}
     prme, levl = _reference(set(d["units"]), mpact)
     tot = defaultdict(float)

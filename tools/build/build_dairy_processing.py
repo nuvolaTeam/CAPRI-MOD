@@ -52,12 +52,15 @@ from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-_RES = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+_RES = DATA_DIR / "sources" / "raw" / "capri" / "results"
 #: per year: CAPRI's market solution (its dataOut) and the year's label in it, and the rows kept from it
 DUMP = {2030: ExportListing("markmarket_greendeal_1730et_base_1717.txt"), 2017: ExportListing("market_base_1717.txt")}
 SRC_MY = {2030: _RES / "markmarket_greendeal_1730et_base_1717" / "dairy_dataout_2030.parquet",
           2017: _RES / "market_base_1717" / "dairy_dataout_2017.parquet"}
-SRC_E = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "elas_2_1730defaulta" / "dairy_elasticities_2030.parquet"
+SRC_E = DATA_DIR / "sources" / "raw" / "capri" / "results" / "elas_2_1730defaulta" / "dairy_elasticities_2030.parquet"
 PRODUCTS = ("BUTT", "SMIP", "CHES", "FRMI", "CREM", "COCM", "WMIO", "CASE", "WHEP")
 MLK = PRODUCTS + ("MILK",)
 ITEMS = ("PROD", "PROC", "PRCM", "GROF", "HCOM", "FEDM", "INDM", "LOSM", "PPRI", "FATS", "PROT", "CSEI",
@@ -162,7 +165,7 @@ def main():
     out = pd.DataFrame(rows)
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.inputs import year_dir
-    dest = year_dir(ROOT / "capri_data", year) / "market"
+    dest = year_dir(DATA_DIR, year) / "market"
     out.to_csv(dest / f"dairy_processing_{year}.csv", index=False)
     pd.DataFrame(hrows).to_csv(dest / f"dairy_hessian_{year}.csv", index=False)
 

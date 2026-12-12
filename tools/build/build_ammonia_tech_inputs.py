@@ -28,8 +28,12 @@ import csv
 import re
 import sys
 from pathlib import Path
+REPOSITORY = Path(__file__).resolve().parents[2]
+if str(REPOSITORY) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 
-OUT = Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "abatement" / "ammonia"
+OUT = DATA_DIR / "2017" / "abatement" / "ammonia"
 
 # column names per symbol (index dimensions), following ammo_tech.gms usage
 DIMS = {
@@ -127,7 +131,7 @@ READ = {"ControlStrategies", "reducControlStrategies", "RCEmissions", "FracEmGra
         "CorrND", "rCorrND", "FracNVZNuts2", "rLFManureBasis", "rLFManureND", "reducBio", "ScalarArray"}
 
 
-MIRROR = Path(__file__).resolve().parents[2] / "capri_data" / "sources" / "raw" / "capri" / "dat" / "miterra"
+MIRROR = DATA_DIR / "sources" / "raw" / "capri" / "dat" / "miterra"
 
 
 def norway_mirror(symbols: dict, ammo_gms: Path) -> dict:

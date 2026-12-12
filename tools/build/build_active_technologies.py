@@ -15,7 +15,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "capri_data" / "2017" / "abatement" / "active_technologies.csv"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+OUT = DATA_DIR / "2017" / "abatement" / "active_technologies.csv"
 PAT = re.compile(r"^\$ifi\s+not\s+SETGLOBAL\s+ghgTechActive(\w+)\s+\$SETGLOBAL\s+ghgTechActive\w+\s+(.+)$", re.I)
 
 

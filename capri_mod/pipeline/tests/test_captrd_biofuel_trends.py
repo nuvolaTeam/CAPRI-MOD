@@ -22,6 +22,7 @@ from capri_mod.pipeline.captrd import biofuel_trends as B
 from capri_mod.pipeline.captrd import prepare as P
 from capri_mod.pipeline.captrd import timesets as TS
 from capri_mod.pipeline.tests.test_captrd_aglink import A, aglink_p, dgagri, need  # noqa: F401
+from capri_mod.paths import data_dir_of
 
 R = REFERENCE / "captrd_results" / "1770"
 DAT = P.SETS_DIR.parent / "dat"
@@ -53,7 +54,7 @@ def run(aglink, const_bio=False):
     bm = _ref("BASM")
     bm = bm[bm.t == "2070"]
     basm = {(r, c, w): v for r, c, w, v in zip(bm.region, bm.col, bm.row, bm.value)}
-    src = A.ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "biofuel" / "biofuel_technology_params_"
+    src = data_dir_of(A.ROOT) / "sources" / "raw" / "capri" / "dat" / "biofuel" / "biofuel_technology_params_"
     dens = pd.read_parquet(f"{src}p_density.parquet").set_index("fuel").value.astype(float).to_dict()
     oil = pd.read_parquet(f"{src}p_oilEqu.parquet").set_index("fuel").value.astype(float).to_dict()
     ex = pd.read_csv(DAT / "p_extrrates.csv")

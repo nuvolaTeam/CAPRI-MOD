@@ -73,6 +73,9 @@ from raw_set import ExportListing  # noqa: E402  (CAPRI's exports, written from 
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
 from build_noneu_market_supply_nq import EU_RM, UNITS, num, read_param  # noqa: E402
 from _calibration import DATA_COL  # noqa: E402  (a year's calibration point)
@@ -80,8 +83,8 @@ from _calibration import DATA_COL  # noqa: E402  (a year's calibration point)
 #: the market calibration's data (the raw set's results/baseline/data_market_1730defaulta as the export's listing; until
 #: 9 December 2026 capri_sources/exports/data_market_1730defaulta.csv)
 DATA = ExportListing("data_market_1730defaulta.csv")
-CAL = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "arm" / "nutrient_cont_usda_p_nutrientCont.parquet"
-OUT = ROOT / "capri_data" / "2017" / "market"
+CAL = DATA_DIR / "sources" / "raw" / "capri" / "dat" / "arm" / "nutrient_cont_usda_p_nutrientCont.parquet"
+OUT = DATA_DIR / "2017" / "market"
 #: arm/arm_sets.gms XX_ANIM_FEED (MEAT_DEF + EGGS + MILK)
 ANIM = ("BEEF", "PORK", "SGMT", "POUM", "EGGS", "MILK")
 #: arm/feed_conv.gms: expected kg of maize per kg of product, the calories it is divided by, the relative std. deviation
@@ -139,12 +142,12 @@ def main() -> None:
     a = ap.parse_args()
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.inputs import year_dir
-    out_dir = year_dir(ROOT / "capri_data", a.year) / "market"
+    out_dir = year_dir(DATA_DIR, a.year) / "market"
     cal_all = calories(a.cal)
-    with open(ROOT / "capri_data" / "codes" / "capri" / "XX.csv", newline="") as f:
+    with open(DATA_DIR / "codes" / "capri" / "XX.csv", newline="") as f:
         xx = {r["code"] for r in csv.DictReader(f)}
     cal = {k: v for k, v in cal_all.items() if k in xx}
-    with open(ROOT / "capri_data" / "codes" / "rms_to_rm.csv", newline="") as f:
+    with open(DATA_DIR / "codes" / "rms_to_rm.csv", newline="") as f:
         rm_of = {r["rms"]: r["rm"] for r in csv.DictReader(f)}
     ctry = {r["region"][:2] for r in source_records(UNITS)}
     noneu = {r for r, m in rm_of.items() if m not in EU_RM}

@@ -39,6 +39,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 sys.path.insert(0, str(ROOT / "tools" / "build"))
 from extract_capri_vcs_pair import read_raw, _keep, REG, EU_MS  # noqa: E402  (the coupled-support pair's selection)
@@ -47,13 +50,13 @@ from extract_capri_vcs_pair import read_raw, _keep, REG, EU_MS  # noqa: E402  (t
 #: GDX files in capri_sources/exports
 REF = "results/capmod/res_2_1730greendeal_refdefaulta"
 SCEN = "results/capmod/res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA"
-OUT = ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_gd_effect.csv"
+OUT = DATA_DIR / "validation" / "greendeal_2030" / "capri_gd_effect.csv"
 #: the levels (LEVL) of CAPRI's regional units outside the EU and Norway (the UK, the Western Balkans, Turkey), apart:
 #: the file above holds the member states' (27 November 2026: for the GUI's regional maps of the comparison,
 #: capri_gradio results_data.gd_regional)
-OUT_OUT = ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_gd_effect_outside_eu.csv"
+OUT_OUT = DATA_DIR / "validation" / "greendeal_2030" / "capri_gd_effect_outside_eu.csv"
 #: those units (capri_data/codes/regional_units.csv: neither a member state's, by CAPRI's code, nor Norway's)
-OUTSIDE_UNITS = frozenset(u for u in pd.read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv", dtype=str).region
+OUTSIDE_UNITS = frozenset(u for u in pd.read_csv(DATA_DIR / "codes" / "regional_units.csv", dtype=str).region
                           if u[:2] not in EU_MS and u[:2] != "NO")
 #: CAPRI's N balance items (dataOut '' . item . NITF, 1000 t N), as tools/build/extract_gd2030_nbalance.py reads them,
 #: and the total surplus SURTOT

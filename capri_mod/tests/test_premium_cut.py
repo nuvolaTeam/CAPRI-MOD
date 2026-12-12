@@ -11,6 +11,7 @@ import pytest
 from capri_mod.data.definitions import capri_ms
 from capri_mod.policy import cap14_premiums as C
 from capri_mod.policy.premium_cut import EPS, CeilingRegions, ceiling_cut, premiums
+from capri_mod.paths import data_dir_of
 
 
 def test_the_cut_is_one_over_the_largest_overshoot():
@@ -95,7 +96,7 @@ def test_the_coupled_support_cuts_follow_capris_2030_reference():
     Spain equals CAPRI's 2030 reference (dataOut CUTT, used as a check): 328 and 151 unit x scheme pairs within 1e-5;
     three of them written here."""
     root = Path(__file__).resolve().parents[2]
-    lev = pd.read_csv(root / "capri_data" / "2017" / "policy" / "cap14_entitlement_levels.csv")
+    lev = pd.read_csv(data_dir_of(root) / "2017" / "policy" / "cap14_entitlement_levels.csv")
     ref = {("FR100000", "vcs-61-France-Cereals"): 0.8249780174902113,
            ("FR100000", "vcs-81-France-Fruit and vegetables"): 0.13722371814383494,
            ("ES300000", "vcs-125-Spain-Grain legumes"): 0.0229490678925722}
@@ -115,7 +116,7 @@ def test_the_area_schemes_premiums_follow_capris_2030_reference():
     the premium per hectare equals CAPRI's 2030 reference PRME (dataOut, used as a check) at all 17928 unit x activity
     x scheme records within 1e-7; four of them written here (Poland a SAPS member state, Denmark one unit)."""
     root = Path(__file__).resolve().parents[2]
-    lev = pd.read_csv(root / "capri_data" / "2017" / "policy" / "cap14_entitlement_levels.csv")
+    lev = pd.read_csv(data_dir_of(root) / "2017" / "policy" / "cap14_entitlement_levels.csv")
     ref = {("PL110000", "SWHE", "DPBPS_SAPS"): 119.55753491809446, ("PL110000", "SWHE", "DPGREEN"): 65.19316121640671,
            ("DEA10000", "GRAE", "DPFIRHA"): 19.988459143036692, ("DK000000", "BARL", "DPNATCO"): 0.9990719432299865}
     for ms in ("PL000000", "DE000000", "DK000000"):

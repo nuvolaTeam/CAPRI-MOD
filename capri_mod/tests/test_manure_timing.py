@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from pathlib import Path
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -15,7 +16,7 @@ def test_the_side_effects_of_timing_on_manure_are_capris_weighting():
     (res_greendeal_refpol_endotech_all_ini_21730.gdx, p_ghgMiti othImpact: -0.646061 and 0.8; FERTTIME's NMAN is 0, so
     its othImpact is the weighted literature effect), and its N2OAPP CAPRI's -0.112583 since the weights are CAPRI's
     base year's (KNOWN_ISSUES K261, 5 December 2026: within 0.002 with the 2030 run's weights before)."""
-    t = pd.read_csv(ROOT / "capri_data" / "2017" / "abatement" / "fert_side_effects.csv", float_precision="round_trip")
+    t = pd.read_csv(DATA_DIR / "2017" / "abatement" / "fert_side_effects.csv", float_precision="round_trip")
     v = t[(t.region == "NL410000") & (t.technology == "FERTTIME_MAN")].set_index("item")["value"]
     assert v["NH3APP"] == pytest.approx(-0.646061, abs=1e-6)
     assert v["NO3MRUN"] == pytest.approx(0.8, abs=1e-12)

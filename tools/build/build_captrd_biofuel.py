@@ -27,6 +27,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 import gams_sets as G                                      # noqa: E402
 import gams_text as GT                                     # noqa: E402
@@ -35,8 +38,8 @@ from paths import SOURCES                                  # noqa: E402
 GAMS = SOURCES / "gams"
 DAT = SOURCES / "dat_local" / "biofuel"
 PARQ = SOURCES / "dat_parquet" / "biofuel"
-OUT_SETS = ROOT / "capri_data" / "pipeline" / "captrd" / "sets" / "biofuel"
-OUT_DAT = ROOT / "capri_data" / "pipeline" / "captrd" / "dat"
+OUT_SETS = DATA_DIR / "pipeline" / "captrd" / "sets" / "biofuel"
+OUT_DAT = DATA_DIR / "pipeline" / "captrd" / "dat"
 SETS = ["AllUnit", "auxCols", "auxRows", "pCols", "pRows", "aux_to_pCols", "aux_to_pRows", "pYears", "allFermentaStocks",
         "FstGFermentaStocks", "fuelMatch", "fuelMap", "agFuels"]
 #: transcribed: biofuel_trends.gms l. 456-457 (its quoted text stops the set reader) and l. 201-202 (SET.MSALL: CAPRI's

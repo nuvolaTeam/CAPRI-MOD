@@ -39,10 +39,10 @@ worse than no result.
 from __future__ import annotations
 
 import csv
-from pathlib import Path
 from typing import Optional
 
 from capri_mod.policy.policy_module import PolicyScenario
+from capri_mod.paths import DATA_DIR
 
 #: settings capri-mod implements, with the values CAPRI's file allows
 _SUPPORTED = {
@@ -154,7 +154,7 @@ def farm_to_fork_scenario() -> PolicyScenario:
 #: CAPRI's Green Deal targets by simulation year of its production series: section "f2f" of the batch of CAPRI's
 #: Green Deal production runs (GUI/batchfiles/greendeal_scen2.txt, P. Witzke), the targets phased in 2025 / 2030 /
 #: 2035 / 2040 / 2050 (tools/build/build_greendeal_batch_targets.py; register DEP-20)
-TARGETS_BY_YEAR = (Path(__file__).resolve().parents[2] / "capri_data" / "scenarios" / "greendeal_group"
+TARGETS_BY_YEAR = (DATA_DIR / "scenarios" / "greendeal_group"
                    / "greendeal_targets_by_year.csv")
 
 

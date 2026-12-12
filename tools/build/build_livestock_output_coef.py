@@ -61,6 +61,9 @@ import pandas as pd
 _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
 
 FINAL_PRODUCTS = ("COMI", "BEEF", "PORK", "POUM", "EGGS", "SGMT", "SGMI")
 #: CAPRI's market revenue per activity unit. For crops it equals the model's
@@ -208,7 +211,7 @@ def _final_product_value_totals(dump_dir: Path, products=FINAL_PRODUCTS):
 def build(dump_dir: Path, value_item: str = None) -> pd.DataFrame:
     from capri_mod.data.loaders import load_regional_animal_numbers  # the one table needed (load_all_data read every model input, a dependency cycle in the data pipeline; 29 Oct 2026)
 
-    herds = load_regional_animal_numbers(str(_ROOT / "capri_data"))
+    herds = load_regional_animal_numbers(str(DATA_DIR))
     if value_item == "FINAL_VALUE":
         totals = _final_product_value_totals(dump_dir)
     elif value_item and value_item.startswith("FINAL_VALUE:"):          # one final product only
@@ -285,7 +288,7 @@ def per_head(totals: dict, herds: pd.DataFrame) -> pd.DataFrame:
 if __name__ == "__main__":
     src = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".")
     out = build(src)
-    dest = _ROOT / "capri_data" / "2017" / "supply" / "livestock_output_coef.csv"
+    dest = DATA_DIR / "2017" / "supply" / "livestock_output_coef.csv"
     out.to_csv(dest)
     print(f"wrote {dest} — {out.notna().sum().sum()} region x activity coefficients "
           f"(kt per 1000 head)")
@@ -296,7 +299,7 @@ if __name__ == "__main__":
     # a quantity that is not a marketed product - it left gross_margin
     # dominated by pigs and barely moving under policy.
     rev = build(src, REVENUE_ITEM)
-    dest2 = _ROOT / "capri_data" / "2017" / "supply" / "livestock_revenue_coef.csv"
+    dest2 = DATA_DIR / "2017" / "supply" / "livestock_revenue_coef.csv"
     rev.to_csv(dest2)
     print(f"wrote {dest2} — {rev.notna().sum().sum()} coefficients "
           f"(1000 EUR per 1000 head)")
@@ -307,7 +310,7 @@ if __name__ == "__main__":
     # heifers several-fold) revenue was inflated and costs were not - Brittany's
     # bulls earned an 88% margin (CAPRI 15-34%).
     cst = build(src, "TOIN")
-    dest3 = _ROOT / "capri_data" / "2017" / "supply" / "livestock_cost_coef.csv"
+    dest3 = DATA_DIR / "2017" / "supply" / "livestock_cost_coef.csv"
     cst.to_csv(dest3)
     print(f"wrote {dest3} — {cst.notna().sum().sum()} coefficients (1000 EUR per 1000 head)")
     # ...and REVENUE on the matching basis: CAPRI's total output TOOU (incl. the
@@ -315,7 +318,7 @@ if __name__ == "__main__":
     # CAPRI's own margin (GVAP); MREV omits calves, so MREV - TOIN made suckler
     # cows lose 11 times their revenue.
     tou = build(src, "TOOU")
-    dest4 = _ROOT / "capri_data" / "2017" / "supply" / "livestock_output_value_coef.csv"
+    dest4 = DATA_DIR / "2017" / "supply" / "livestock_output_value_coef.csv"
     tou.to_csv(dest4)
     print(f"wrote {dest4} — {tou.notna().sum().sum()} coefficients (1000 EUR per 1000 head)")
     # Manure N, final product value and purchased feed per head, the same way (LEVL x item / model heads). Written by
@@ -323,11 +326,11 @@ if __name__ == "__main__":
     # was retired once a rebuild without it reproduced every file): one writer per file
     # (docs/dev/DATA_PIPELINE_DOIT.md)
     man = build(src, "MANN")
-    dest5 = _ROOT / "capri_data" / "2017" / "environment" / "livestock_manure_n_coef.csv"
+    dest5 = DATA_DIR / "2017" / "environment" / "livestock_manure_n_coef.csv"
     man.to_csv(dest5)
     print(f"wrote {dest5} — {man.notna().sum().sum()} coefficients (t N per 1000 head)")
     fin = build(src, "FINAL_VALUE")
-    dest6 = _ROOT / "capri_data" / "2017" / "supply" / "livestock_product_value_coef.csv"
+    dest6 = DATA_DIR / "2017" / "supply" / "livestock_product_value_coef.csv"
     fin.to_csv(dest6)
     print(f"wrote {dest6} — {fin.notna().sum().sum()} coefficients (1000 EUR per 1000 head)")
     import pandas as _pd
@@ -335,6 +338,6 @@ if __name__ == "__main__":
     for item, suf in (("FCER", "cereals"), ("FPRO", "protein"), ("FENE", "energy")):
         t = build(src, item) / 1000.0
         feed.append(t.rename(columns=lambda c, s=suf: f"{c}_{s}"))
-    dest7 = _ROOT / "capri_data" / "2017" / "feed" / "livestock_feed_coef.csv"
+    dest7 = DATA_DIR / "2017" / "feed" / "livestock_feed_coef.csv"
     _pd.concat(feed, axis=1).to_csv(dest7)
     print(f"wrote {dest7} — purchased feed per head (FCER, FPRO, FENE)")

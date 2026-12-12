@@ -30,7 +30,10 @@ from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC_KEEP = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "fao_agg_17_datamarket" / "fao_agg_dairy_products_bas.parquet"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+SRC_KEEP = DATA_DIR / "sources" / "raw" / "capri" / "results" / "fao_agg_17_datamarket" / "fao_agg_dairy_products_bas.parquet"
 COMM = {"BUTT": "BUTT", "SMIP": "SMIP", "CHES": "CHES", "WHEP": "WHEP",
         # the switch-on of CAPRI's dairy block: CAPRI's other dairy products, traded bilaterally as in CAPRI (model codes = CAPRI codes)
         "FRMI": "FRMI", "CREM": "CREM", "COCM": "COCM", "WMIO": "WMIO", "CASE": "CASE"}
@@ -70,7 +73,7 @@ def main():
     # source: CAPRI FAO_agg p_dataMarket (fao_agg_17_datamarket), year BAS, items MAPR DOMM IMPT EXPT; unit 1000 t
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.nested_tables import write_balances
-    dest = ROOT / "capri_data" / "2017" / "market" / "dairy_world_baseline.csv"
+    dest = DATA_DIR / "2017" / "market" / "dairy_world_baseline.csv"
     write_balances(dest, res)
     for c in COMM.values():
         w = sum(v.get("production", 0.0) for k, v in res.items() if k.endswith("|" + c))

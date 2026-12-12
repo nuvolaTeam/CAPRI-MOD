@@ -43,12 +43,15 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 sys.path.insert(0, str(ROOT))
 from _grep import grep  # noqa: E402  (grep -E in Python: any system)
 from paths import BASELINE_REF  # noqa: E402  (CAPRI's material outside the repository)
 
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
 #: CAPRI's 2030 animal activities (MAACT) -> the model's animals (DCOW, BULF and HEIF are the sums of their intensity
 #: variants in dataOut: not read, as tools/build/build_young_animals_2030.MAP)
 MAP = {"DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "SCOW", "BULL": "BULF", "BULH": "BULF",

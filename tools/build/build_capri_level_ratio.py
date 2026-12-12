@@ -26,6 +26,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 
 
 def main() -> None:
@@ -46,7 +49,7 @@ def main() -> None:
     # only the herds' loader (the same table as load_all_data's, checked 29 October 2026): the whole data load made this
     # builder read about 80 model inputs, its own output and the yields among them (a cycle in the data pipeline)
     from capri_mod.data.loaders import load_regional_animal_numbers
-    herds = load_regional_animal_numbers(str(ROOT / "capri_data"))
+    herds = load_regional_animal_numbers(str(DATA_DIR))
     animals = sorted(set(CAPRI_TO_MODEL.values()) & set(herds.columns))
     sp = importlib.util.spec_from_file_location("_mr", ROOT / "tools" / "lib" / "_model_regions.py")
     mr = importlib.util.module_from_spec(sp); sp.loader.exec_module(mr)
@@ -72,7 +75,7 @@ def main() -> None:
                 if L > 0 and H > 0:
                     out.at[r, an] = H / L
                     src["national"] += 1
-    dest = ROOT / "capri_data" / "2017" / "supply" / "capri_level_ratio.csv"
+    dest = DATA_DIR / "2017" / "supply" / "capri_level_ratio.csv"
     out.to_csv(dest)
     print(f"wrote {dest.relative_to(ROOT)}: {dict(src)}; median ratio "
           + ", ".join(f"{an} {out[an].median():.3g}" for an in animals))

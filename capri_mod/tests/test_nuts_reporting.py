@@ -7,9 +7,10 @@ import pytest
 
 from capri_mod.csvio import read_csv
 from capri_mod.nuts_reporting import load_mapping, to_nuts2024
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-SUPPLY = ROOT / "capri_data" / "2017" / "supply"
+SUPPLY = DATA_DIR / "2017" / "supply"
 #: NUTS-2024 regions CAPRI has no unit for (build_general_set_structure.gms leaves them out)
 NO_UNIT = {"BE10", "DE30", "DE50", "DE60", "ES63", "ES64", "FRY1", "FRY2", "FRY3", "FRY4", "FRY5", "NO0B"}
 
@@ -30,14 +31,14 @@ def areas():
 
 def test_mapping_covers_units_and_current_nuts(m):
     from capri_mod.data.definitions import is_eu
-    ru = read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv")
+    ru = read_csv(DATA_DIR / "codes" / "regional_units.csv")
     # the reporting covers the EU's units and Norway's (build_nuts2024_reporting); the units of the UK, Turkey and the
     # Western Balkans (listed since 4 November 2026, SUPPLY_NONEU_DESIGN) are not in it
     ru = ru[[is_eu(x) or x == "NO000000" for x in ru.capri_ms]]
     units = ru.region
     assert set(m.capri_unit) == set(units)
     from capri_mod.tests._sources import read_source
-    n24 = read_source(ROOT / "capri_data" / "sources" / "raw" / "nuts" / "nuts2024.parquet", dtype=str)
+    n24 = read_source(DATA_DIR / "sources" / "raw" / "nuts" / "nuts2024.parquet", dtype=str)
     countries = set(ru.country)
     eu = {c for c, lv in zip(n24.code, n24.level) if str(lv) == "2" and c[:2] in countries and not c.endswith("ZZ")}
     eu |= {n for n in m.nuts2024 if n.startswith("NO")}                    # Norway: 2021 statistical regions

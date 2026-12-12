@@ -13,9 +13,10 @@ from capri_mod.supply.equations.digestibility import (
 from capri_mod.supply.equations.line_nitr import p_emisFeed_TotFAT_FEED
 from capri_mod.supply.equations.supply_model.feeding import SupplementPerc_
 from capri_mod.supply.equations.supply_model.mitigation import GHG_Mit_Cost_supplementSlack
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-M = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"   # the 2030 run's (K253)
+M = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"   # the 2030 run's (K253)
 
 
 def test_digestibility_and_fat_statements_are_capris():
@@ -45,7 +46,7 @@ def test_supplement_fat_table():
     s = pd.read_csv(M / "supplement_effects_2030.csv")
     lin = set(map(tuple, s.loc[s.option == "LINE_Tot", ["region", "animal"]].values))
     assert set(map(tuple, t[["region", "animal"]].drop_duplicates().values)) == lin
-    R = read_feed_rations(ROOT / "capri_data" / "2017" / "feed" / "feed_ration_2017.csv")
+    R = read_feed_rations(DATA_DIR / "2017" / "feed" / "feed_ration_2017.csv")
     for r in t.sample(400, random_state=0).itertuples():
         assert r.dm_content == pytest.approx(R[r.region][r.animal]["content"][r.feed]["DRMA"], rel=1e-12)
     assert np.allclose(t.tot_fat, t.ee * t.dm_content / 100.0, rtol=1e-12, atol=0.0)

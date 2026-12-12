@@ -37,7 +37,10 @@ from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-_RES = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+_RES = DATA_DIR / "sources" / "raw" / "capri" / "results"
 PAIRS = (("OLIV", "OLIO"), ("PARI", "RICE"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from _model_regions import EU_MS2 as _EU_FROM_DATA  # noqa: E402  (capri_data/codes/eu_market_blocks.csv)
@@ -90,7 +93,7 @@ def main():
                 out.append(dict(ms=ms, raw=raw, product=prod, raw_kt=g, product_kt=q, **{"yield": q / g}))
         out.append(dict(ms="_EU", raw=raw, product=prod, raw_kt=tr, product_kt=tp, **{"yield": tp / tr if tr else 0.0}))
     df = pd.DataFrame(out)
-    df.to_csv(year_dir(ROOT / "capri_data", year) / "market" / f"processing_yields_{year}.csv", index=False)
+    df.to_csv(year_dir(DATA_DIR, year) / "market" / f"processing_yields_{year}.csv", index=False)
     print(df.to_string(index=False, float_format=lambda x: f"{x:.3f}"))
 
 

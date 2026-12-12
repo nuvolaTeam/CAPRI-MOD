@@ -10,6 +10,7 @@ import pytest
 
 from capri_mod import io_results as IO
 from capri_mod.tests.test_results_long import _results
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location("results_data", ROOT / "capri_gradio" / "results_data.py")
@@ -147,7 +148,7 @@ def test_the_farm_to_fork_comparison_reads_jrc121368_with_its_sources(store):
     fixture's wheat-led cereals output rises 50% where the run holds it."""
     import pandas as pd
 
-    ref = pd.read_csv(ROOT / "capri_data" / "validation" / "farm_to_fork_2030" / "jrc121368_eu27.csv")
+    ref = pd.read_csv(DATA_DIR / "validation" / "farm_to_fork_2030" / "jrc121368_eu27.csv")
     assert ref["source"].str.startswith("JRC121368").all() and set(ref["kind"]) <= {"table", "text", "figure"}
     d = RD.f2f_jrc(store, "scen_a", IDS["r1"]).set_index("indicator")
     assert set(d.index) == set(ref["indicator"])

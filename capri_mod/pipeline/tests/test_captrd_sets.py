@@ -8,9 +8,10 @@ from capri_mod.external_paths import REFERENCE  # capri_sources/reference (docs/
 
 import pandas as pd
 import pytest
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[3]
-SETS = ROOT / "capri_data" / "pipeline" / "captrd" / "sets"
+SETS = DATA_DIR / "pipeline" / "captrd" / "sets"
 RES = REFERENCE / "captrd_results" / "1770"
 
 

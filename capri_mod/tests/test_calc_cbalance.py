@@ -2,14 +2,13 @@
 cropresidues.py, capri_mod/environmental/carbon_balance.py; reports/calc_cbalance.gms approach B). The full check
 against CAPRI's 2030 reference, every EU regional unit, is tools/check/check_calc_cbalance.py (it needs CAPRI's
 result file); here the statements and the data on their own."""
-from pathlib import Path
 
 import pytest
 
 from capri_mod.environmental.equations import calc_cbalance as CB
 from capri_mod.environmental.equations import cropresidues as CR
+from capri_mod.paths import DATA_DIR
 
-DATA_DIR = Path(__file__).resolve().parents[2] / "capri_data"
 
 
 def test_co2seq_denmark_at_capris_2030_reference():

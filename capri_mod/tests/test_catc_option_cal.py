@@ -6,9 +6,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-B30 = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730"
+B30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730"
 
 
 def _read(p):
@@ -24,7 +25,7 @@ def test_the_capri_columns_are_capris_statements():
     from _money import deflator
     t = _read(B30 / "abatement" / "mitigation" / "winter_cover_option_2030.csv").set_index("region")
     ini = _read(B30 / "environment" / "wintercov_inishare_2030.csv").set_index("region")["ini_share"]
-    sav = pd.read_parquet(ROOT / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
+    sav = pd.read_parquet(DATA_DIR / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
     sav = sav[(sav["run"] == "ini") & (sav["technology"].str.upper() == "WINTERCOV")].set_index("region")
     on = t[t["case_capri"] != "none"]
     assert len(on) >= 240
@@ -49,7 +50,7 @@ def test_the_capri_columns_are_capris_statements():
 
 def test_the_base_year_has_no_ini_run_term():
     """At 2017 no CAPRI ini calibration run: costsaving0 empty, so the setting reads the model's form there."""
-    t = _read(ROOT / "capri_data" / "2017" / "abatement" / "mitigation" / "winter_cover_option_2017.csv")
+    t = _read(DATA_DIR / "2017" / "abatement" / "mitigation" / "winter_cover_option_2017.csv")
     assert t["costsaving0_eur_ha"].isna().all()
     on = t[t["case_capri"] != "none"]
     assert np.allclose(on["pmp_lin_capri"], on["subs0_capri"] - on["cost_lin_eur_ha"]

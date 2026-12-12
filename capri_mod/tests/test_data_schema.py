@@ -5,6 +5,8 @@ import sys
 from pathlib import Path
 
 import pytest
+from capri_mod.paths import DATA_DIR
+from capri_mod.paths import data_dir_of
 
 ROOT = Path(__file__).resolve().parents[2]
 duckdb = pytest.importorskip("duckdb")
@@ -26,16 +28,16 @@ def test_the_data_meet_their_declarations(repo_violations):
 def _copy(tmp_path):
     """A checkout holding only the declarations and the files they name."""
     root = tmp_path / "repo"
-    for sql in (ROOT / "capri_data" / "schema").glob("*.sql"):
-        (root / "capri_data" / "schema").mkdir(parents=True, exist_ok=True)
-        shutil.copy(sql, root / "capri_data" / "schema" / sql.name)
+    for sql in (DATA_DIR / "schema").glob("*.sql"):
+        (data_dir_of(root) / "schema").mkdir(parents=True, exist_ok=True)
+        shutil.copy(sql, data_dir_of(root) / "schema" / sql.name)
         for kind, arg, _ in V.parse(sql.read_text()):
             if kind == "table":
                 (root / arg).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy(ROOT / arg, root / arg)
     # the catalogue's files that are not CSV (05_file_catalogue.sql: JSON files, a compressed CSV, a folder)
     con = duckdb.connect()
-    con.execute((ROOT / "capri_data" / "schema" / "05_file_catalogue.sql").read_text())
+    con.execute((DATA_DIR / "schema" / "05_file_catalogue.sql").read_text())
     for (f,) in con.execute("SELECT file FROM file_catalogue WHERE file NOT LIKE '%.csv'").fetchall():
         src, dst = ROOT / f, root / f
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -75,7 +77,7 @@ def test_each_kind_of_violation_is_found_with_its_line(tmp_path, repo_violations
 def test_a_wrong_header_and_a_wrong_type_are_found(tmp_path, repo_violations):
     root = _copy(tmp_path)
     base = repo_violations                                 # the repository's own violations, if any, left aside
-    sql = root / "capri_data" / "schema" / "99_test.sql"
+    sql = data_dir_of(root) / "schema" / "99_test.sql"
     (root / "t.csv").write_text("key,value\nA,1.5\nB,x\nC,\n")
     sql.write_text("-- file: t.csv\nCREATE TABLE t (key VARCHAR PRIMARY KEY, value DOUBLE NOT NULL CHECK (value >= 0));\n")
     found = [x for x in V.validate(root, verbose=False) if x not in base]
@@ -116,7 +118,7 @@ def test_the_model_reads_no_file_under_sources():
     folders, shared, codes, trajectories and the pipeline only (31 October 2026: the CAP premium and the regional
     prices built as inputs, CAPRI's supply elasticities moved; schema.json's reader scan)."""
     import json
-    t = json.loads((ROOT / "capri_data" / "schema" / "schema.json").read_text())["tables"]
+    t = json.loads((DATA_DIR / "schema" / "schema.json").read_text())["tables"]
     read = sorted(v["file"] for v in t.values() if v["file"].startswith("capri_data/sources/") and v["read_by"]["model"])
     assert not read, read
 

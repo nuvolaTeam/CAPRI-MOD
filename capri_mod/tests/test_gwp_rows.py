@@ -3,6 +3,7 @@ November 2026; register DEP-11; capri_mod/supply/regional_nlp/gwp_rows.py)."""
 import pytest
 
 from capri_mod.settings import current as _settings
+from capri_mod.paths import DATA_DIR
 
 REGION = "IR010000"
 
@@ -18,9 +19,8 @@ def test_gwp_rows_equal_the_accounts_at_a_tax_solution():
     is not compared here."""
     from capri_mod.model import CAPRIModel
     from capri_mod.scenarios.scenarios import carbon_tax_scenario
-    from pathlib import Path
     assert str(_settings().get("supply.ghg_tax_form")) == "capri_rows"
-    m = CAPRIModel(data_dir=str(Path(__file__).resolve().parents[2] / "capri_data"), verbose=False)
+    m = CAPRIModel(data_dir=str(DATA_DIR), verbose=False)
     m.run(scenario="BASELINE", regions=[REGION], max_outer_iter=2)
     m.run(custom_scenario=carbon_tax_scenario(50.0), regions=[REGION], max_outer_iter=2)
     res = m.seen.last_supply_results[REGION]
@@ -44,13 +44,12 @@ def test_the_leaching_rows_auxiliary_variables_leave_the_solution(tmp_path, monk
     (the carbon-tax checkpoint ran out of memory with the dense one, 30 November 2026)."""
     import pickle
     import numpy as np
-    from pathlib import Path
     from capri_mod.model import CAPRIModel
     from capri_mod.scenarios.scenarios import carbon_tax_scenario
     from capri_mod.supply.capri_regional_nlp import CapriRegionalNLP
     from capri_mod.supply.regional_nlp import aux_vars as AV
     monkeypatch.setenv("CAPRI_NLP_DUMP", str(tmp_path))
-    m = CAPRIModel(data_dir=str(Path(__file__).resolve().parents[2] / "capri_data"), verbose=False)
+    m = CAPRIModel(data_dir=str(DATA_DIR), verbose=False)
     m.run(scenario="BASELINE", regions=[REGION], max_outer_iter=2)
     m.run(custom_scenario=carbon_tax_scenario(50.0), regions=[REGION], max_outer_iter=1)
     d = pickle.load(open(tmp_path / f"{REGION}.pkl", "rb"))

@@ -4,6 +4,7 @@
 from pathlib import Path
 
 import pytest
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -23,7 +24,7 @@ def test_no3run_takes_the_whole_runoff_and_the_crops_the_surface_runoff():
 def env():
     from capri_mod.data.loaders import load_all_data
     from capri_mod.environmental.environmental_module import EnvironmentalModule
-    return EnvironmentalModule(load_all_data(ROOT / "capri_data"))
+    return EnvironmentalModule(load_all_data(DATA_DIR))
 
 
 def test_the_accounts_no3_rows(env):

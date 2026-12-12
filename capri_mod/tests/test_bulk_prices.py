@@ -9,9 +9,10 @@ import pytest
 
 from capri_mod.market.equations.set_prices import DATA_UVAG_FEED_TRD_Y
 from capri_mod.projection.prices import FEED_BULKS, ration_bulk_price_index
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-TRAJ = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
+TRAJ = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
 
 
 def test_the_laspeyres_statement_is_capris():
@@ -35,7 +36,7 @@ def test_the_2030_bulk_prices_are_the_values_capris_supply_models_hold():
     against 204.31 (CAPRI's 2030 reference, res_2_1730greendeal_refdefaulta dataOut)."""
     from capri_mod.data.inputs import trajectories_dir
     from capri_mod.projection.prices import load_feed_bulk_prices
-    rb = ration_bulk_price_index(load_feed_bulk_prices(trajectories_dir(ROOT / "capri_data", 2030)))
+    rb = ration_bulk_price_index(load_feed_bulk_prices(trajectories_dir(DATA_DIR, 2030)))
     pr = pd.read_csv(TRAJ / "capri_price_ratios_2030.csv", keep_default_na=False)
     d = float(pr["deflator"].iloc[0])
     for b in FEED_BULKS:
@@ -61,7 +62,7 @@ def test_the_supply_sides_bulk_price_follows_its_ingredients():
     """MarketModule.feed_bulk_uvag_ratio: 1 at the trend point; the ingredients' change weighted by their values, times
     the share of the bulk they cover (DE's FENE: FENI covers 72% of CAPRI's GROF, MOLA has no market)."""
     from capri_mod.model import CAPRIModel
-    m = CAPRIModel(data_dir=str(ROOT / "capri_data"), verbose=False)
+    m = CAPRIModel(data_dir=str(DATA_DIR), verbose=False)
     mm = m.market_module
     fb = mm._feed_bulk_params()
     assert mm.feed_bulk_uvag_ratio("DE000000", "FCER", {}) == pytest.approx(1.0, abs=1e-14)

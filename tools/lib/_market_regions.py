@@ -20,12 +20,16 @@ level gets EU27 for it; with the two blocks it reads the blocks instead (the agg
 """
 from __future__ import annotations
 
+import sys
 import csv
 from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CODES = ROOT / "capri_data" / "codes"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+CODES = DATA_DIR / "codes"
 #: CAPRI's EU aggregate in its market data, the level a one-EU builder reads the EU at
 EU_AGGREGATE = "EU27yr19"
 #: the model's one EU region
@@ -52,7 +56,7 @@ def eu_blocks() -> dict:
 @lru_cache(maxsize=1)
 def rms_to_rm() -> dict:
     """CAPRI's behavioural regions and their market region (RMS_TO_RM)."""
-    return {r["rms"]: r["rm"] for r in _rows(ROOT / "capri_data" / "codes" / "rms_to_rm.csv")}
+    return {r["rms"]: r["rm"] for r in _rows(DATA_DIR / "codes" / "rms_to_rm.csv")}
 
 
 @lru_cache(maxsize=1)

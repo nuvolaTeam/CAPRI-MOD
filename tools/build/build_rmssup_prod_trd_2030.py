@@ -39,6 +39,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from capri_mod.csvio import read_csv, to_csv  # noqa: E402
@@ -46,12 +49,12 @@ from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sou
 
 REPO = "nuvolaTeam/capri-mod-raw"
 RAW = "capri/results/arm/chk_market_data_greendeal_greendeal_scenarios"
-KEEP = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "arm" / "chk_market_data_greendeal" / "rmssup_prod_trd.parquet"
-SIMINI = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "data_prod_grof_rmssup.parquet"
+KEEP = DATA_DIR / "sources" / "raw" / "capri" / "results" / "arm" / "chk_market_data_greendeal" / "rmssup_prod_trd.parquet"
+SIMINI = DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "data_prod_grof_rmssup.parquet"
 #: the base year's (CAPRI's ex-post trend): DATA(RMSSUP, "PROD", XX, "BAS") of CAPRI's 2030 simulation start
 RAW_BAS = "capri/results/simini/sim_ini_21730"
-KEEP_BAS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "rmssup_prod_bas.parquet"
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "rmssup_prod_trd_2030.csv"
+KEEP_BAS = DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "rmssup_prod_bas.parquet"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "rmssup_prod_trd_2030.csv"
 
 
 def _extract() -> pd.DataFrame:
@@ -102,12 +105,12 @@ def main() -> None:
                          f"needs CAPRI's market data of that year (KB plans/year2040, Y2)")
     base = a.year == 2017
     keep = KEEP_BAS if base else KEEP
-    out_path = ROOT / "capri_data" / "2017" / "market" / "rmssup_prod_trd_2017.csv" if base else OUT
+    out_path = DATA_DIR / "2017" / "market" / "rmssup_prod_trd_2017.csv" if base else OUT
     if a.download:
         write_source(_extract_bas() if base else _extract(), keep, index=False)
         print(f"kept {keep.relative_to(ROOT)}")
     ex = read_source(keep)
-    com = read_csv(ROOT / "capri_data" / "codes" / "model_commodities.csv", keep_default_na=False)
+    com = read_csv(DATA_DIR / "codes" / "model_commodities.csv", keep_default_na=False)
     to_model = dict(zip(com.capri_code, com.code))
     out = pd.DataFrame({"rms": ex.rms, "capri_x": ex.capri_x, "x": ex.capri_x.map(to_model).fillna(""),
                         "prod_trd": ex.prod_trd.astype(float)}).sort_values(["rms", "capri_x"])

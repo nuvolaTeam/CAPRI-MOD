@@ -2,14 +2,14 @@
 DEP-43): its formula on CAPRI's own data (noneu_land_elas_2030.csv, noneu_land_market_2030.csv: p_elasLU, the trend point's land
 and rents, the input price index) and its Green Deal step's rents gives the step's ProfitLandUse per region and land
 type (capri_data/validation/greendeal_2030/noneu_landuse_welfare.csv, CAPRI's dataOut)."""
-from pathlib import Path
 
 import pandas as pd
 
 from capri_mod.market.equations.welfare import p_cnstLU, p_hessLU, p_welfareRes_ProfitLanduse
 from capri_mod.market.welfare import LU_ELA
+from capri_mod.paths import DATA_DIR
 
-DATA = Path(__file__).resolve().parents[2] / "capri_data"
+DATA = DATA_DIR
 
 
 def test_the_land_owners_surplus_is_capris_in_its_green_deal_step():

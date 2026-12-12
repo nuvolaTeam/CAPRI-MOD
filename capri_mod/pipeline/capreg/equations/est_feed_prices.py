@@ -34,8 +34,9 @@ from pathlib import Path
 
 import numpy as np
 from scipy.optimize import lsq_linear
+from capri_mod.paths import DATA_DIR
 
-PARAMS = Path(__file__).resolve().parents[4] / "capri_data" / "2017" / "feed" / "est_feed_prices_params.csv"
+PARAMS = DATA_DIR / "2017" / "feed" / "est_feed_prices_params.csv"
 
 #: GAMS's EPS in a comparison of a marginal: the smallest value that counts as not zero
 EPS = 1e-300

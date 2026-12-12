@@ -12,9 +12,10 @@ import pandas as pd
 import pytest
 
 from capri_mod.environmental.equations.calc_lulucf_carbon import LulucfSets, calc_lulucf_carbon, p_sharClimLuJRC
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-ENV = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+ENV = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
 FILES = {"p_levlClimLuJRC": "lulucf_land_climzone_jrc_2030.csv", "p_biomassJrc": "lulucf_biomass_jrc_2030.csv",
          "p_SOCfactorJRC": "lulucf_soc_factor_jrc_2030.csv", "p_soilCarbonOrig": "lulucf_soil_carbon_orig_2030.csv",
          "p_shareOrganicSoil": "lulucf_organic_soil_share_2030.csv", "p_emifacOrganicSoil": "lulucf_organic_soil_ef_2030.csv",

@@ -37,6 +37,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of the raw set's files)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 DATA = ExportListing("data_market_1730defaulta.csv")
 #: the column of the calibration point by year (the ex-post mode's is the base year's, Data_CAL "BAS")
 DATA_COL = {2030: "CAL", 2017: "BAS"}
@@ -59,7 +62,7 @@ def main() -> None:
     year = ap.parse_args().year
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.inputs import year_dir
-    OUT = year_dir(ROOT / "capri_data", year) / "market" / f"processing_seeds_{year}.csv"
+    OUT = year_dir(DATA_DIR, year) / "market" / f"processing_seeds_{year}.csv"
     sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build")]
     from _market_regions import model_region  # the market's grouping step (tools/lib/_market_regions.py)
     goods = set(CHAINS) | {x for oc in CHAINS.values() for x in oc}
@@ -71,10 +74,10 @@ def main() -> None:
         m = pat.match(line)
         if m and m.group(3) in goods:
             v[(m.group(1), m.group(2), m.group(3))] = num(m.group(4))
-    r2m = _read_csv(ROOT / "capri_data" / "codes" / "rms_to_rm.csv")      # CAPRI's RMS_TO_RM
+    r2m = _read_csv(DATA_DIR / "codes" / "rms_to_rm.csv")      # CAPRI's RMS_TO_RM
     r2m = dict(zip(r2m.rms, r2m.rm))
     # CAPRI's behavioural regions (set RMS; aggregates such as EU, MER or the trade blocks also carry data rows)
-    rms_set = set(_read_csv(ROOT / "capri_data" / "codes" / "rms.csv")["rms"])
+    rms_set = set(_read_csv(DATA_DIR / "codes" / "rms.csv")["rms"])
     rms_all = sorted({r for (r, it, g) in v if it == "PROC" and r in rms_set})
     mreg = model_region
     rows = []

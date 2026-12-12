@@ -30,7 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
-from paths import EXPORTS, REFERENCE, SOURCES  # noqa: E402
+from paths import DATA, EXPORTS, REFERENCE, SOURCES  # noqa: E402
 PIPELINE = ROOT / "tools" / "pipeline" / "builders.json"
 RAW_MANIFEST = ROOT / "tools" / "pipeline" / "capri_raw_manifest.json"   # the raw set's files, pinned by SHA-256
 
@@ -96,7 +96,7 @@ def task_build():
 
 def task_validate():
     """The data against their declarations (types, keys, references, ranges, rules)."""
-    decl = sorted((ROOT / "capri_data" / "schema").glob("*.sql"))
+    decl = sorted((DATA / "schema").glob("*.sql"))
     outs = sorted({str(ROOT / f) for t in _tasks() for f in t["outputs"]})
     return {"actions": [[sys.executable, str(ROOT / "tools" / "check" / "validate_data.py")]],
             "file_dep": [str(p) for p in decl] + [o for o in outs if o.endswith(".csv")],
