@@ -40,12 +40,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
-from paths import BASELINE_REF  # noqa: E402  (CAPRI's material outside the repository)
+from paths import SIMULATION_YEARS, data_year, reference_dataout  # noqa: E402  (the simulation years, folders, reference)
 from _grep import lines  # noqa: E402  (a listing's lines, plain or zipped)
 import _money  # noqa: E402
 
 FB = DATA_DIR / "2017" / "feed" / "fodder_balance_2017.csv"
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "feed" / "fodder_value_2030.csv"
 FODDERS = ("FGRA", "FMAI", "FOFA", "FROO")
 
 
@@ -54,12 +53,12 @@ def num(s: str) -> float:
     return 0.0 if s.upper() == "EPS" else float(s)
 
 
-def read(src: Path) -> dict:
-    """{(region, fodder): CAPRI's 2030 UVAG} for the non-tradable fodders."""
-    rx = re.compile(r"^'([A-Z0-9_]{8})'\.''\.'UVAG'\.'([A-Z]+)'\.'2030'\s+(\S+)")
+def read(src: Path, year: int = 2030) -> dict:
+    """{(region, fodder): CAPRI's UVAG at the simulation year} for the non-tradable fodders."""
+    rx = re.compile(r"^'([A-Z0-9_]{8})'\.''\.'UVAG'\.'([A-Z]+)'\.'" + str(year) + r"'\s+(\S+)")
     out = {}
     for line in lines(src):
-        if "'UVAG'" not in line or "'2030'" not in line:
+        if "'UVAG'" not in line or f"'{year}'" not in line:
             continue
         m = rx.match(line)
         if m and m.group(2) in FODDERS:
@@ -69,18 +68,20 @@ def read(src: Path) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src", type=Path, default=BASELINE_REF)
+    ap.add_argument("--year", type=int, default=2030, choices=[int(y) for y in SIMULATION_YEARS])
+    ap.add_argument("--src", type=Path, help="CAPRI's reference of the year (default: paths.reference_dataout)")
     a = ap.parse_args()
-    cap = read(a.src)
-    defl = float(_money.deflator(2030))
+    cap = read(a.src or reference_dataout(a.year), a.year)
+    defl = float(_money.deflator(a.year))
+    OUT = data_year(a.year) / "feed" / f"fodder_value_{a.year}.csv"
     pairs = pd.read_csv(FB, float_precision="round_trip")[["region", "fodder"]].drop_duplicates()
-    rows = [dict(region=r, fodder=f, value_eur_t=cap[(r, f)] / defl, uvag_capri_2030=cap[(r, f)])
+    rows = [dict(region=r, fodder=f, value_eur_t=cap[(r, f)] / defl, **{f"uvag_capri_{a.year}": cap[(r, f)]})
             for r, f in pairs.itertuples(index=False) if cap.get((r, f), 0.0) > 0]
     o = pd.DataFrame(rows).sort_values(["region", "fodder"])
     OUT.parent.mkdir(parents=True, exist_ok=True)
     o.to_csv(OUT, index=False)
-    print(f"fodder_value_2030.csv: {len(o)} region x fodder rows ({o.region.nunique()} regions) of {len(pairs)} in "
-          f"the fodder balance; deflator 2030 {defl:.4f}")
+    print(f"{OUT.name}: {len(o)} region x fodder rows ({o.region.nunique()} regions) of {len(pairs)} in "
+          f"the fodder balance; deflator {a.year} {defl:.4f}")
 
 
 if __name__ == "__main__":

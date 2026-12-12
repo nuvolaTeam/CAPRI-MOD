@@ -28,7 +28,7 @@ def deflator(year: int) -> float:
     capri_price_ratios_<year>.csv (one value: CAPRI's p_infl is one index for every member state; an error if not)."""
     if int(year) == BASE_YEAR:
         return 1.0
-    p = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories" / f"capri_price_ratios_{int(year)}.csv"
+    p = DATA_DIR / "baselines" / "capri_greendeal_ref" / f"17{str(int(year))[-2:]}" / "trajectories" / f"capri_price_ratios_{int(year)}.csv"
     t = pd.read_csv(p, float_precision="round_trip")
     d = t["deflator"].astype(float)
     if d.empty or (d.max() - d.min()) > 1e-12 * d.max():

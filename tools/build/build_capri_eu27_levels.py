@@ -41,8 +41,9 @@ from _model_regions import EU_MS2  # noqa: E402  (capri_data/codes/eu_market_blo
 EU27 = sorted(EU_MS2)
 
 
-def levels_2030(listing: Path):
-    pat = re.compile(r"^'EU27yr19'\.''\.'([^']+)'\.'LEVL'\.'2030' ([^,\s]+)")
+def levels_of_year(listing: Path, year: int = 2030):
+    """CAPRI's EU27 activity levels of the reference's simulation year (dataOut EU27yr19 LEVL at the year)."""
+    pat = re.compile(r"^'EU27yr19'\.''\.'([^']+)'\.'LEVL'\.'" + str(year) + r"' ([^,\s]+)")
     out = []
     with open(listing, encoding="latin-1") as fh:
         for line in fh:
@@ -78,14 +79,19 @@ def main():
     ap.add_argument("markmarket", type=Path, nargs="?", help="default: the 2030 reference's dataOut as a listing of the "
                                                               "raw set's file (tools/lib/raw_set.py)")
     ap.add_argument("capreg_dir", type=Path)
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2040, 2050),
+                    help="the simulation year of CAPRI's reference (2017's levels are written by the 2030 run)")
     a = ap.parse_args()
     from raw_set import ExportListing
-    a.markmarket = a.markmarket or ExportListing("markmarket_greendeal_1730et_base_1717.txt")
-    r30 = levels_2030(a.markmarket)
-    r17 = levels_2017(a.capreg_dir)
-    _write(OUT / "capri_eu27_levels_2030_ref.csv", r30)
-    _write(OUT / "capri_eu27_levels_2017_capreg.csv", r17)
-    print(f"{len(r30)} EU27 levels 2030, {len(r17)} EU27 levels 2017 -> {OUT.relative_to(ROOT)}")
+    from _calibration import MARKET_DUMP
+    a.markmarket = a.markmarket or ExportListing(f"{MARKET_DUMP[a.year]}.txt")
+    levels = levels_of_year(a.markmarket, a.year)
+    _write(OUT / f"capri_eu27_levels_{a.year}_ref.csv", levels)
+    if a.year == 2030:                      # the base year's levels, of no simulation year: written by the 2030 run
+        r17 = levels_2017(a.capreg_dir)
+        _write(OUT / "capri_eu27_levels_2017_capreg.csv", r17)
+        print(f"{len(r17)} EU27 levels 2017")
+    print(f"{len(levels)} EU27 levels {a.year} -> {OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
