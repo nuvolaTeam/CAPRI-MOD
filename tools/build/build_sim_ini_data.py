@@ -65,6 +65,77 @@ def member_state_year_data(country_code: str, year: int) -> list:
             for region, value in cells.items() if region in member_regions and value != 0]
 
 
+def agenda_hsty(data_rows: list) -> list:
+    r"""The historical yields at the simulation year that CAPRI's policy files set at the simulation start (the Agenda
+    2000 premium data, pol_input/agenda.gms l. 160-168), added to the DATA rows [(region, column, row, position,
+    value)]: the oilseeds' and the cereal group's crops' HSTY at "Y" from soft wheat's or the cereals', Finland's and
+    Sweden's other arable fodder from the cereals'. Returns the rows with them (a zero deletes, as in GAMS).
+
+    CAPRI's GAMS (pol_input/agenda.gms l. 160-168):
+
+        DATA(RS,"OILS","HSTY","Y") = DATA(RS,"SWHE","HSTY","Y");
+        DATA(RS, OILS ,"HSTY","Y") = DATA(RS,"SWHE","HSTY","Y");
+
+        DATA(RS,"OILS","HSTY","Y") $ (NOT DATA(RS,"SWHE","HSTY","Y")) = DATA(RS,"CERE","HSTY","Y");
+        DATA(RS, OILS ,"HSTY","Y") $ (NOT DATA(RS,"SWHE","HSTY","Y")) = DATA(RS,"CERE","HSTY","Y");
+        DATA(RS,PACT ,"HSTY","Y")  $ ((NOT DATA(RS,PACT,"HSTY","Y")) $ PSG_TO_A("PGGRCU",PACT)) = DATA(RS,"CERE","HSTY","Y");
+    *
+        DATA(RS, "OFAR","HSTY","Y") $ MAP_RR("FI000000",RS) = DATA(RS,"CERE","HSTY","Y");
+        DATA(RS, "OFAR","HSTY","Y") $ MAP_RR("SE000000",RS) = DATA(RS,"CERE","HSTY","Y");
+
+    The cereals' HSTY these rules take at "Y" is the region's CAPREG value, which capmod/load_base_data_and_trends.gms
+    l. 197-199 writes to "BAS", "Y" and "TRD" alike; the member states with regional units hold it at "BAS" and "TRD"
+    only by the time the year data are written (as CAPRI's sim_ini_21730), so the rules read it there. CAPRI's
+    sim_ini_21730 holds no HSTY at "Y" of the aggregate activities CERE and OILS of the member states (NUTS0, also
+    those of one regional unit, as Denmark): they are dropped after the rules (the step of CAPRI's simulation start that removes them is not traced yet). At 2030 the
+    rows then hold every HSTY cell of CAPRI's sim_ini_21730 and no other (12 December 2026)."""
+    from capri_mod.data.definitions import capri_pairs, capri_set
+    oilseeds = list(capri_set("OILS"))
+    cereal_group = [activity for group, activity in capri_pairs("PSG_TO_A") if group == "PGGRCU"]
+    members_of = {aggregate: {member for agg, member in capri_pairs("MAP_RR") if agg == aggregate}
+                  for aggregate in ("FI000000", "SE000000")}
+    member_states = set(capri_set("NUTS0"))
+    hsty, cereals_base = {}, {}
+    other_rows = []
+    for row in data_rows:
+        region, column, item, position, value = row
+        if item == "HSTY" and position == "Y":
+            hsty[(region, column)] = value
+        else:
+            other_rows.append(row)
+            if item == "HSTY" and column == "CERE" and position == "BAS":
+                cereals_base[region] = value
+    regions = sorted({region for region, _ in hsty} | {row[0] for row in data_rows})
+
+    def get(region, column):
+        if column == "CERE" and (region, column) not in hsty:
+            return cereals_base.get(region, 0.0)
+        return hsty.get((region, column), 0.0)
+
+    def put(region, column, value):
+        if value:
+            hsty[(region, column)] = value
+        else:
+            hsty.pop((region, column), None)
+    for region in regions:
+        put(region, "OILS", get(region, "SWHE"))
+        for crop in oilseeds:
+            put(region, crop, get(region, "SWHE"))
+        if not get(region, "SWHE"):
+            put(region, "OILS", get(region, "CERE"))
+            for crop in oilseeds:
+                put(region, crop, get(region, "CERE"))
+        for crop in cereal_group:
+            if not get(region, crop):
+                put(region, crop, get(region, "CERE"))
+        if region in members_of["FI000000"] or region in members_of["SE000000"]:
+            put(region, "OFAR", get(region, "CERE"))
+        if region in member_states:
+            for aggregate in ("CERE", "OILS"):
+                hsty.pop((region, aggregate), None)
+    return other_rows + [(region, column, "HSTY", "Y", value) for (region, column), value in sorted(hsty.items())]
+
+
 def load_fert_baseline(country_code: str, year: int) -> dict:
     r"""The fertiliser distribution's terms sim_ini holds at the simulation year, as CAPRI's simulation start loads them
     from the year's baseline fertiliser calibration of the member state (priFertDist_<CC>17<YY>defaulta on the raw
@@ -154,6 +225,7 @@ def main() -> None:
     for country_code in countries:
         symbols = (member_state_chain(country_code, a.year) if a.chain
                    else {"DATA": member_state_year_data(country_code, a.year)})
+        symbols["DATA"] = agenda_hsty(symbols["DATA"])
         symbols.update(load_fert_baseline(country_code, a.year))
         for name, rows in symbols.items():
             rows_of.setdefault(name, []).extend(rows)

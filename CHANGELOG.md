@@ -25,6 +25,14 @@ and `docs/KNOWN_ISSUES.md`.
 
 ---
 
+## 2026-12-12: the historical yields of the Agenda 2000 file in our own sim_ini
+
+`build_sim_ini_data.py` ports pol_input/agenda.gms l. 160-168 (`agenda_hsty`): the oilseeds' and the cereal group's
+crops' HSTY at "Y" from soft wheat's or the cereals', Finland's and Sweden's other arable fodder from the cereals'; the
+member states' (NUTS0) CERE and OILS at "Y" dropped as CAPRI's sim_ini holds none (the step that removes them is not
+traced yet). With it our own 2030 sim_ini holds every HSTY cell of CAPRI's sim_ini_21730 and no other: 6,030, equal to
+the last digit (4,945 before). The premium module reads these historical yields (the Agenda 2000 payments' key).
+
 ## 2026-12-12: our own calibration for 2040 and 2050, and the year's fertiliser terms in our own sim_ini
 
 - `build_sim_ini_data.py` writes the fertiliser distribution's terms the simulation start loads from the year's baseline
