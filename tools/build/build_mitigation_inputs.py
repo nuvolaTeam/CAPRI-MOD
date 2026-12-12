@@ -40,29 +40,33 @@ def write(name, header, rows, folder=None):
     return len(rows)
 
 
-def main(up: Path | None = None):
+def main(up: Path | None = None, year: int = 2030):
     OUT.mkdir(parents=True, exist_ok=True)
     rep = {}
     # 1) dairy milk yields from the baseline trends (COMI of the dairy activities, year Y)
     rows = []
     if up is None:
         from raw_set import symbol
-        d = symbol("results/baseline/trends_1730", "DATA2")
+        trends = f"results/baseline/trends_17{str(year)[-2:]}"
+        d = symbol(trends, "DATA2")
         d = d[d.d2.str.fullmatch("DCO[LHW]") & (d.d3 == "COMI") & (d.d4 == "Y")]
         if (d.special.fillna("") != "").any():
-            raise SystemExit("trends_1730 DATA2: a dairy COMI that is not a number")
+            raise SystemExit(f"{trends} DATA2: a dairy COMI that is not a number")
         rows = [[r, a, float(v)] for r, a, v in zip(d.d1, d.d2, d.value)]
     else:
         pat = re.compile(r"^'([^']+)'\.'(DCO[LHW])'\.'COMI'\.'Y'\s+([-+0-9.eE]+)")
-        with open(up / "trends_1730.csv", encoding="latin-1") as f:
+        with open(up / f"trends_17{str(year)[-2:]}.csv", encoding="latin-1") as f:
             for line in f:
                 m = pat.match(line)
                 if m:
                     rows.append([m.group(1), m.group(2), float(m.group(3))])
     from _year_io import ypath
-    y30 = ypath("abatement/mitigation/trends_milk_yield_{SIMY}.csv", 2030)
-    y30.parent.mkdir(parents=True, exist_ok=True)
-    rep["trends_milk_yield_2030"] = write(y30.stem, ["region", "activity", "milk_yield_kg"], rows, y30.parent)
+    milk_yield_file = ypath("abatement/mitigation/trends_milk_yield_{SIMY}.csv", year)
+    milk_yield_file.parent.mkdir(parents=True, exist_ok=True)
+    rep[milk_yield_file.stem] = write(milk_yield_file.stem, ["region", "activity", "milk_yield_kg"], rows,
+                                      milk_yield_file.parent)
+    if year != 2030:                    # the feeds' nutrient contents, of no simulation year: written by the 2030 run
+        return rep
     # (tillageCover, ccEfa and the winter-cover shares p_winterCoverShare0 were written here until 29 October 2026: read
     # by no code, the project lead's decision that the extractors write only what is read, KNOWN_ISSUES K102)
     # 4) nutrient contents of feedstuffs (positional table)
@@ -78,5 +82,11 @@ def main(up: Path | None = None):
 
 
 if __name__ == "__main__":
-    for k, n in main(Path(sys.argv[1]) if len(sys.argv) > 1 else None).items():
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("up", nargs="?", type=Path, help="a folder of CAPRI's listings (default: the raw set)")
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2040, 2050),
+                    help="the simulation year of CAPRI's baseline trends (trends_2<BAS><SIMY>)")
+    args = ap.parse_args()
+    for k, n in main(args.up, args.year).items():
         print(f"{k:26s} {n:6d} values")
