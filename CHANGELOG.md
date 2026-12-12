@@ -25,6 +25,20 @@ and `docs/KNOWN_ISSUES.md`.
 
 ---
 
+## 2026-12-12: the run list says what each run starts from
+
+The results store's run list (RUNS.csv, `capri_mod/io_results.catalogue`) has four new columns, read from each run's
+settings in its meta.json (`io_results.calibration_of`; a reference takes its scenario's):
+
+- `data`: whose database the baseline is built from ("CAPRI" for `capri_data/baselines/capri_*`);
+- `pmp_terms`: the supply models' PMP terms, "CAPRI" or "own" (capri-mod's recipe), or "CAPRI except <parts> (own)";
+  the supply elasticities follow from them;
+- `land_terms`: the land market's land-type terms, "CAPRI" or "own";
+- `demand_terms`: the market's GL demand terms (demand elasticities and commitments), "CAPRI" or "own".
+
+A setting a run's settings lack did not exist yet when it ran, and the code then took CAPRI's terms: "CAPRI". CAPRI's
+own runs are "CAPRI" throughout. Test: `test_results_long.py::test_the_catalogue_says_what_each_run_starts_from`.
+
 ## 2026-12-12: the market supply Hessian's cache ignores comments and docstrings
 
 The supply code's hash in the cached Hessian's key (capri_mod/coupling/hessian.py supply_code_fingerprint) is taken on

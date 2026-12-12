@@ -353,6 +353,39 @@ def test_runs_are_named_as_capri_names_its_result_files(tmp_path):
     assert rr.at["result_name", "value"] == "res_2_1730scen_b_2u_t"
 
 
+def test_the_catalogue_says_what_each_run_starts_from(tmp_path):
+    """RUNS.csv distinguishes the runs by what they start from (io_results.calibration_of on each scenario's settings,
+    its reference the same): the database (CAPRI's), the PMP terms, the land market's terms and the GL demand terms,
+    each CAPRI's or capri-mod's own; a setting a run's settings lack did not exist yet, the code then took CAPRI's."""
+    own = {"run": {"base_year": "2017", "baseline": "capri_ref"},
+           "supply": {"pmp_source": "recipe", "pmp_capri_parts": ["crops", "animals", "feed", "land"],
+                      "land_terms": "recipe"}, "market": {"gl_terms": "recipe"}}
+    assert IO.calibration_of(own) == {"data": "CAPRI", "pmp_terms": "own", "land_terms": "own", "demand_terms": "own"}
+    capri = {"run": {"baseline": "capri_greendeal_ref"}, "supply": {"pmp_source": "capri2030"}}
+    assert IO.calibration_of(capri) == {"data": "CAPRI", "pmp_terms": "CAPRI", "land_terms": "CAPRI",
+                                        "demand_terms": "CAPRI"}
+    mixed = {"supply": {"pmp_source": "capri", "pmp_capri_parts": ["crops", "animals"], "land_terms": "capri"},
+             "market": {"gl_terms": "recipe"}}
+    assert IO.calibration_of(mixed)["pmp_terms"] == "CAPRI except feed, land (own)"
+    assert IO.calibration_of(mixed)["demand_terms"] == "own"
+    B, S = (IO.with_capri_codes(IO.to_long(_results(s_), p)) for s_, p in ((1.0, "base"), (1.5, "scen")))
+    meta = {"conv": True, "it": 3, "seconds": 60, "market_converged": {"baseline": True, "scenario": True},
+            "nlp_nonoptimal": {}, "settings": own, "settings_changed": {}, "options": {"label": "o"}}
+    IO.write_run(B, S, scenario="scen_o", reference="ref_o", year=2030, fingerprint_parts={"code": "a"}, meta=meta,
+                 root=tmp_path, names={"result_name": "res_2_1730scen_o_o", "reference_result_name": "res_2_1730ref_o_o",
+                                       "label": "o", "series": "", "status": "ok"})
+    meta_capri = {**meta, "settings": capri, "options": {"label": "c"}}
+    IO.write_run(B, S, scenario="scen_c", reference="ref_c", year=2030, fingerprint_parts={"code": "b"},
+                 meta=meta_capri, root=tmp_path, names={"result_name": "res_2_1730scen_c_c",
+                                                        "reference_result_name": "res_2_1730ref_c_c", "label": "c",
+                                                        "series": "", "status": "ok"})
+    cat = pd.read_csv(tmp_path / "RUNS.csv", keep_default_na=False).set_index("result_name")
+    for name in ("res_2_1730scen_o_o", "res_2_1730ref_o_o"):
+        assert tuple(cat.loc[name, list(IO.CALIBRATION_COLUMNS)]) == ("CAPRI", "own", "own", "own")
+    for name in ("res_2_1730scen_c_c", "res_2_1730ref_c_c"):
+        assert tuple(cat.loc[name, list(IO.CALIBRATION_COLUMNS)]) == ("CAPRI", "CAPRI", "CAPRI", "CAPRI")
+
+
 def test_capris_own_runs_are_stored_beside_the_models_with_verifiable_ids(tmp_path):
     """tools/run/store_capri_run.py: a pair of CAPRI's runs (DATAOUT records d1..d5, value) stored as kinds
     capri_reference and capri_scenario; the ids recompute (verify_run); the reference is stored once; the year label

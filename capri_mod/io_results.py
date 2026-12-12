@@ -957,8 +957,47 @@ def run_record(meta: dict, rec: dict, units: Optional[list] = None) -> pd.DataFr
     return pd.DataFrame(rows, columns=["item", "value", "note"]).astype({"value": str})
 
 
-CATALOGUE_COLUMNS = ("seq", "created", "result_name", "kind", "scenario", "reference", "label", "series", "status",
-                     "run_id", "reference_run_id", "rows", "commit", "note")
+CATALOGUE_COLUMNS = ("seq", "created", "result_name", "kind", "scenario", "reference", "label", "data", "pmp_terms",
+                     "land_terms", "demand_terms", "series", "status", "run_id", "reference_run_id", "rows", "commit",
+                     "note")
+
+#: the catalogue's columns saying what a run starts from (calibration_of)
+CALIBRATION_COLUMNS = ("data", "pmp_terms", "land_terms", "demand_terms")
+
+#: the PMP terms' parts supply.pmp_capri_parts names (with supply.pmp_source "capri", the parts not named take
+#: capri-mod's own terms)
+PMP_PARTS = ("crops", "animals", "feed", "land")
+
+
+def calibration_of(settings: dict) -> dict:
+    """What a run of the model starts from, read from its settings (meta.json's "settings"), for the catalogue:
+
+    - data: whose database its baseline is built from: "CAPRI" for the baselines from CAPRI's results
+      (capri_data/baselines/capri_*, run.baseline), else the baseline's name;
+    - pmp_terms: the supply models' PMP terms (supply.pmp_source): "CAPRI" (CAPRI's terms of its baseline calibration;
+      "capri2030" until 4 December 2026), "own" (capri-mod's recipe), "CAPRI except <parts>" where
+      supply.pmp_capri_parts leaves parts to the recipe. The supply elasticities follow from these terms;
+    - land_terms: the land market's land-type terms (supply.land_terms): "CAPRI" or "own";
+    - demand_terms: the market's GL demand terms, its demand elasticities and commitments (market.gl_terms): "CAPRI"
+      or "own".
+
+    A setting the run's settings lack did not exist yet when it ran; the code then took CAPRI's: "CAPRI"."""
+    def section(name):
+        return (settings or {}).get(name) or {}
+    baseline = str(section("run").get("baseline", "capri_ref"))
+    pmp = str(section("supply").get("pmp_source", "capri"))
+    if pmp in ("capri", "capri2030"):
+        missing = [p for p in PMP_PARTS if p not in (section("supply").get("pmp_capri_parts") or PMP_PARTS)]
+        pmp_terms = "CAPRI" if not missing else "CAPRI except " + ", ".join(missing) + " (own)"
+    else:
+        pmp_terms = "own" if pmp == "recipe" else pmp
+
+    def own_or_capri(value):
+        return {"capri": "CAPRI", "recipe": "own"}.get(str(value), str(value))
+    return {"data": "CAPRI" if baseline.startswith("capri_") else baseline,
+            "pmp_terms": pmp_terms,
+            "land_terms": own_or_capri(section("supply").get("land_terms", "capri")),
+            "demand_terms": own_or_capri(section("market").get("gl_terms", "capri"))}
 
 
 def catalogue(root) -> pd.DataFrame:
@@ -993,6 +1032,22 @@ def catalogue(root) -> pd.DataFrame:
         r.loc[ref, "result_name"] = result_name(short_name(rec["reference"]), by, yr, n_units=n, label=lab)
         r.loc[ref, "note"] = r.loc[ref, "note"].map(lambda x: "; ".join(y for y in (x, "named afterwards from "
                                                                                  "its scenario's meta.json") if y))
+    # what each run starts from (calibration_of): a scenario's from its meta.json, its reference's the same (a reference
+    # is shared only by runs of the same settings: its id hashes them); CAPRI's own runs are CAPRI's throughout
+    for c in CALIBRATION_COLUMNS:
+        r[c] = ""
+    for i, rec in r.iterrows():
+        if rec["kind"] in CAPRI_KINDS:
+            for c in CALIBRATION_COLUMNS:
+                r.at[i, c] = "CAPRI"
+    for i, rec in r[r["kind"] == "scenario"].iterrows():
+        mf = meta_dir(root, rec["run_id"]) / "meta.json"
+        if not mf.exists():
+            continue
+        start = calibration_of(json.loads(mf.read_text()).get("settings") or {})
+        for rows in (r.index == i, (r["run_id"] == rec["reference_run_id"]) & (r["kind"] == "reference")):
+            for c in CALIBRATION_COLUMNS:
+                r.loc[rows, c] = start[c]
     for c in ("run_id", "reference_run_id"):
         r[c] = r[c].fillna("").astype(str).str[:12]
     r["commit"] = r["commit"].fillna("").astype(str).str[:10]
