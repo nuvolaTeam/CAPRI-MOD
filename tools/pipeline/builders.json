@@ -2017,7 +2017,8 @@
     "capri_data/codes/model_trade_regions.csv",
     "capri_data/codes/regional_units.csv",
     "capri_data/codes/rms_to_rm.csv",
-    "capri_mod/settings/defaults.toml"
+    "capri_mod/settings/defaults.toml",
+    "tools/pipeline/capri_raw_manifest.json"
    ],
    "code": [
     "capri_mod/__init__.py",
@@ -2060,6 +2061,7 @@
     "capri_mod/market/supply_fixings.py",
     "capri_mod/market/welfare.py",
     "capri_mod/params.py",
+    "capri_mod/paths.py",
     "capri_mod/policy/__init__.py",
     "capri_mod/policy/equations/__init__.py",
     "capri_mod/policy/equations/cap_2013_2020_transfers.py",
@@ -2134,13 +2136,15 @@
     "capri_mod/utils/mixins.py",
     "capri_mod/utils/utils.py",
     "tools/build/build_capri_crop_n_coefs.py",
+    "tools/lib/_grep.py",
     "tools/lib/_model_regions.py",
     "tools/lib/gams_sets.py",
-    "tools/lib/paths.py"
+    "tools/lib/paths.py",
+    "tools/lib/raw_set.py"
    ],
    "external": [
     "$EXPORTS/res_2_1730greendeal_refdefaulta.zip",
-    "$REFERENCE/simini/simini_21730/DATA.csv.gz",
+    "$RAW/capri/results/simini/sim_ini_21730",
     "$SOURCES/gams/envind/def_gascoeff.gms",
     "$SOURCES/gams/fert/fertpar.gms",
     "$SOURCES/gams/sets.gms"
@@ -2225,6 +2229,7 @@
     "capri_mod/market/supply_fixings.py",
     "capri_mod/market/welfare.py",
     "capri_mod/params.py",
+    "capri_mod/paths.py",
     "capri_mod/policy/__init__.py",
     "capri_mod/policy/equations/__init__.py",
     "capri_mod/policy/equations/cap_2013_2020_transfers.py",
@@ -2300,6 +2305,7 @@
     "capri_mod/utils/mixins.py",
     "capri_mod/utils/utils.py",
     "tools/build/build_capri_crop_n_coefs.py",
+    "tools/lib/_grep.py",
     "tools/lib/_model_regions.py",
     "tools/lib/_sources_io.py",
     "tools/lib/gams_sets.py",
@@ -12277,7 +12283,7 @@
     "$RAW/capri/results/capreg/res_17SK",
     "$RAW/capri/results/capreg/res_17TU",
     "$RAW/capri/results/capreg/res_17UK",
-    "/home/claude/capri-mod/capri_sources/reference/simini/simini_21730/DATA.csv.gz"
+    "$REFERENCE/simini/simini_21730/DATA.csv.gz"
    ],
    "outputs": [
     "capri_data/baselines/capri_ref/1730/trajectories/capri_cap_premium_2030.csv",
