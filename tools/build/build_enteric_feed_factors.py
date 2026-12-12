@@ -21,7 +21,10 @@ import csv, glob, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "capri_data" / "2017" / "environment"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+OUT = DATA_DIR / "2017" / "environment"
 FEED_TO_O = {
     "FCER": "SWHE DWHE RYEM BARL OATS MAIZ OCER PARI RICE",
     "FPRO": "PULS RAPO SUNO SOYO OLIO OTHO RAPC SUNC SOYC OLIC OTHC DDGS FPRI SFIS FFIS OAQU",
@@ -84,7 +87,7 @@ def main(gams, dumps):
         if vals:
             ym[a] = sum(vals) / len(vals)
     rce = {}
-    for r in csv.DictReader(open(ROOT / "capri_data" / "2017" / "abatement" / "ammonia" / "RCEmissions.csv")):
+    for r in csv.DictReader(open(DATA_DIR / "2017" / "abatement" / "ammonia" / "RCEmissions.csv")):
         rce[(r["region"], r["animal_mitt"], r["item"])] = float(r["value"])
     rows = []
     for f in sorted(glob.glob(str(Path(dumps) / "res_17*.txt"))):

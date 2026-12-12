@@ -6,6 +6,7 @@ import pytest
 
 from capri_mod.supply.equations.tillage import (
     p_tillageCover_shares, IniShare_till, MaxIncrease_till, relSubs_till, Subs_till, pmpParsqr_till, pmpParlin_till)
+from capri_mod.paths import DATA_DIR, data_dir_of
 
 
 def test_tillage_calibration_cases():
@@ -47,10 +48,10 @@ def test_tillage_options_table_is_capris():
     parameters by CAPRI's formulas (case 2)."""
     from pathlib import Path
     root = Path(__file__).resolve().parents[2]
-    t = pd.read_csv(root / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"
+    t = pd.read_csv(data_dir_of(root) / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation"
                     / "tillage_options_2030.csv",
                     float_precision="round_trip")
-    sav = pd.read_parquet(root / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
+    sav = pd.read_parquet(data_dir_of(root) / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
     lv = sav[(sav["run"] == "ini") & sav["technology"].isin(["ConsTill", "NoTill"])].set_index(
         ["region", "technology"])["level"]
     d = (t.set_index(["region", "technology"])["ini_share"] - lv).dropna().abs()
@@ -104,7 +105,7 @@ def test_tillage_effects_in_the_accounts():
     from capri_mod.environmental.nitrogen import NitrogenBlock
     from capri_mod.supply.equations.supply_model.n_flow import LEACHN_B2
     nb = NitrogenBlock.__new__(NitrogenBlock)
-    t = pd.read_csv(__import__("pathlib").Path(__file__).resolve().parents[2] / "capri_data" / "baselines"
+    t = pd.read_csv(DATA_DIR / "baselines"
                     / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation" / "tillage_options_2030.csv",
                     float_precision="round_trip")
     r = t[(t["region"] == "DE210000")].set_index("technology")
@@ -149,7 +150,7 @@ def test_capris_step_for_the_tillage_n2o_term():
     assert block((False, False))[0]._till_n2o is None
     assert block((True, True))[0]._till_n2o[1] == pytest.approx(-0.12 * 0.009)
     nb = NitrogenBlock.__new__(NitrogenBlock)
-    t = pd.read_csv(__import__("pathlib").Path(__file__).resolve().parents[2] / "capri_data" / "baselines"
+    t = pd.read_csv(DATA_DIR / "baselines"
                     / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation" / "tillage_options_2030.csv",
                     float_precision="round_trip")
     r = t[(t["region"] == "DE210000")].set_index("technology")

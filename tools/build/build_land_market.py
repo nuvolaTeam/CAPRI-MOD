@@ -35,6 +35,9 @@ def _read_csv(*a, **k):
     return pd.read_csv(*a, **k)
 
 _ROOT = Path(__file__).resolve().parents[2]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(_ROOT))
 sys.path[:0] = [str(_ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
 LT = ["ARAC", "GRAS", "FRUN", "FORE", "OLND", "ARTIF"]
@@ -58,7 +61,7 @@ def main() -> None:
     if args.terms == "recipe" and args.year != 2030:
         ap.error("--terms recipe needs --year 2030")
     import pandas as pd
-    areas = _read_csv(_ROOT / "capri_data" / "2017" / "supply" / "base_areas.csv", index_col=0)
+    areas = _read_csv(DATA_DIR / "2017" / "supply" / "base_areas.csv", index_col=0)
     # CAPRI regions -> model regions (tools/lib/_model_regions.py): on CAPRI's units, each region is its own CAPRI region
     import importlib.util as _ilu
     _sp = _ilu.spec_from_file_location("_mr", _ROOT / "tools" / "lib" / "_model_regions.py")
@@ -97,12 +100,12 @@ def main() -> None:
         level = defaultdict(dict)
         for c8, t, v in LEVROWS:
             level[c8][t] = v
-        for r in source_records(_ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp" / "recipe_2030_quad_landtypes.parquet"):
+        for r in source_records(DATA_DIR / "sources" / "intermediate" / "baseline_pmp" / "recipe_2030_quad_landtypes.parquet"):
             a, b, c8 = r["landtype1"], r["landtype2"], r["region"]
             if a in LT and b in LT and level.get(c8, {}).get(a) and level.get(c8, {}).get(b):
                 Q[c8][(a, b)] = float(r["value"])
     elif args.year == 2030:
-        for r in source_records(_ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp" / "pmp_quad_landtypes_2030.parquet"):
+        for r in source_records(DATA_DIR / "sources" / "intermediate" / "baseline_pmp" / "pmp_quad_landtypes_2030.parquet"):
             if r["landtype1"] in LT and r["landtype2"] in LT:
                 Q[r["region"]][(r["landtype1"], r["landtype2"])] = float(r["value"])
     else:

@@ -1,5 +1,5 @@
 """capri-mod's own calibration of the GL demand system of human consumption at the 2030 calibration point: the port of
-CAPRI's (capri_mod/pipeline/market_calibration/demand.py, block M1 of the market calibration: arm/trimdem_decl.gms,
+CAPRI's (capri_mod/pipeline/market_calibration/demand.py, the first block of the market calibration: arm/trimdem_decl.gms,
 arm/trimdem_ini.gms, arm/trim_elas.gms l. 540-843, m_trimDem) run for every region of RMS.
 
 Inputs (the raw set): CAPRI's market data at the calibration (results/baseline/data_market_1730defaulta Data_CAL: HCON,
@@ -12,7 +12,7 @@ Output (capri_data/sources/intermediate/market_calibration/): trim_demand_2030.p
 parameter (p_pdGL, p_pbGL, p_elasDem), i, j (blank for p_pdGL; "INCE" for the income elasticities), value; the
 solves' statistics in trim_demand_2030_solves.parquet (region, status, objective, max_violation, p_nTries,
 p_nInfesTrimPar, F_moved: the commitments' total where the step after the solve moved it to its lower bound, else
-empty; KNOWN_ISSUES K280).
+empty; docs/KNOWN_ISSUES.md: the GL demand calibration's commitments).
 
     python tools/build/build_trim_demand.py [--regions BL000000,...]
 """
@@ -25,12 +25,15 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "lib")]
 from _sources_io import write_source  # noqa: E402
 from _trim_demand_inputs import inputs  # noqa: E402  (shared with tools/check/check_trim_demand.py)
 from capri_mod.pipeline.market_calibration import demand as DM  # noqa: E402
 
-OUT = ROOT / "capri_data" / "sources" / "intermediate" / "market_calibration"
+OUT = DATA_DIR / "sources" / "intermediate" / "market_calibration"
 
 
 def main() -> None:

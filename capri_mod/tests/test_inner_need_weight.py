@@ -1,11 +1,10 @@
 """The standalone inner fertiliser model's group need follows its crops' own need (KNOWN_ISSUES K241): CAPRI's NUTNED_
 sums each crop's level x its own need over the group (supply/supply_model.gms l. 1094-1108), so a group's need per ha
 moves with its composition; at the priors' composition it is the group's distributed need at the priors."""
-from pathlib import Path
 
 import pytest
+from capri_mod.paths import DATA_DIR
 
-DATA_DIR = Path(__file__).resolve().parents[2] / "capri_data"
 
 
 @pytest.fixture(scope="module")

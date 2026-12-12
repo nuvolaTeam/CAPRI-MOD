@@ -46,6 +46,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build")]
 from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sources: Parquet)
@@ -53,7 +56,7 @@ from _model_regions import FALLBACK_UNITS, UNITS  # noqa: E402  (capri_data/code
 
 REPO = "nuvolaTeam/capri-mod-raw"
 RAW = "capri/results/baseline/results_1770/p_result.parquet"
-KEEP = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "baseline" / "results_1770" / \
+KEEP = DATA_DIR / "sources" / "raw" / "capri" / "results" / "baseline" / "results_1770" / \
     "captrd_series_levl_yild.parquet"
 #: the base year (CAPTRD's base mean BASM) and the simulation years (its series)
 YEARS = ("2017", "2030", "2040", "2050")
@@ -67,7 +70,7 @@ def _extract() -> pd.DataFrame:
     from huggingface_hub import hf_hub_download
     from capri_mod.csvio import read_csv
     from capri_mod.projection.captrd_import import trajectory_activities
-    land = set(read_csv(ROOT / "capri_data" / "codes" / "capri" / "cropC_to_landAgg.csv", keep_default_na=False).cols)
+    land = set(read_csv(DATA_DIR / "codes" / "capri" / "cropC_to_landAgg.csv", keep_default_na=False).cols)
     acts = sorted(set(trajectory_activities()) | land)
     with tempfile.TemporaryDirectory() as td:
         p = Path(hf_hub_download(REPO, RAW, repo_type="dataset", local_dir=td))
@@ -108,7 +111,7 @@ def main():
                                              f"set {RAW}; tools/build/build_captrd_trajectory.py)")
     added = K.add_model_keys(traj)
     from capri_mod.projection import scenario_io
-    out = ROOT / "capri_data" / "scenarios" / f"captrd_{a.year}"
+    out = DATA_DIR / "scenarios" / f"captrd_{a.year}"
     scenario_io.write(out, traj)
     print(f"{out.relative_to(ROOT)}: {sum(len(r) for r in traj['regional']['herds'].values())} level, "
           f"{sum(len(r) for r in traj['regional']['yields'].values())} yield and "

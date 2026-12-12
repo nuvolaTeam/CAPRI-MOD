@@ -30,6 +30,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from capri_mod.csvio import read_csv, to_csv  # noqa: E402
@@ -37,8 +40,8 @@ from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sou
 
 REPO = "nuvolaTeam/capri-mod-raw"
 RAW = "capri/results/simini/sim_ini_21730/N2OREGIO.parquet"
-KEEP = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "n2oregio.parquet"
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "crop_residue_use_2030.csv"
+KEEP = DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "n2oregio.parquet"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "crop_residue_use_2030.csv"
 ITEMS = ("CRBU", "CRFU", "CRFE")
 
 
@@ -63,12 +66,12 @@ def main() -> None:
     a = ap.parse_args()
     if a.year not in (2030, 2017):
         raise SystemExit(f"--year {a.year}: 2030 or 2017")
-    out_path = OUT if a.year == 2030 else ROOT / "capri_data" / "2017" / "environment" / "crop_residue_use_2017.csv"
+    out_path = OUT if a.year == 2030 else DATA_DIR / "2017" / "environment" / "crop_residue_use_2017.csv"
     if a.download:
         write_source(_extract(), KEEP, index=False)
         print(f"kept {KEEP.relative_to(ROOT)}")
     ex = read_source(KEEP)
-    ms = sorted(set(read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv", keep_default_na=False)["capri_ms"]))
+    ms = sorted(set(read_csv(DATA_DIR / "codes" / "regional_units.csv", keep_default_na=False)["capri_ms"]))
     out = ex.pivot_table(index="ms", columns="item", values="value", aggfunc="sum").reindex(columns=list(ITEMS))
     out = out.reindex(sorted(set(out.index) | set(ms)))
     out = out.fillna(0.0)                                   # GAMS stores no zero: an item or a code absent is 0

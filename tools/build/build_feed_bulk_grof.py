@@ -37,6 +37,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from paths import REFERENCE, need  # noqa: E402  (CAPRI's material outside the repository)
 
@@ -49,7 +52,7 @@ POINT = {2030: "TRD", 2017: "BAS"}
 def main(check: bool = False, year: int = 2030):
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.inputs import year_dir
-    M = year_dir(ROOT / "capri_data", year) / "market"
+    M = year_dir(DATA_DIR, year) / "market"
     OUT = M / f"feed_bulks_grof_{year}.csv"
     pairs = set()
     for f in (f"feed_bulks_eu_{year}.csv", f"feed_bulks_noneu_{year}.csv"):

@@ -59,11 +59,14 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "lib")]
 from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 from capri_mod.csvio import read_csv, to_csv  # noqa: E402
 
-OUT = ROOT / "capri_data" / "2017" / "policy"
+OUT = DATA_DIR / "2017" / "policy"
 CAP14 = Path("scen") / "base_scenarios" / "CAP_2014_2020.gms"
 TRANSFERS = Path("scen") / "Premiums" / "cap_2013_2020_transfers.gms"
 #: the coupled-support files of CAP_2014_2020.gms: each wrapper includes its data file and divides its ceilings

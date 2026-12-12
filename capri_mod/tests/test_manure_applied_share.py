@@ -6,6 +6,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -14,7 +15,7 @@ def test_the_input_is_capris_share_exactly():
     from capri_mod.csvio import read_csv
     from capri_mod.fert.npk import manure_applied_share
     from capri_mod.tests._sources import read_source
-    s = read_source(ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta" / "npk_dataout_2030.parquet", keep_default_na=False)
+    s = read_source(DATA_DIR / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta" / "npk_dataout_2030.parquet", keep_default_na=False)
     s = s[(s.item == "") & (s.row.isin(["EXCRET", "MTRADE"]))]
     v = {(t.region, t.row, t.col): float(t.value) for t in s.itertuples(index=False)}
     want = {(r, {"PHOF": "P", "POTF": "K", "NITF": "N"}[col]): max(0.0, 1.0 - v.get((r, "MTRADE", col), 0.0) / x)

@@ -19,12 +19,15 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "build")]
 from capri_mod.external_paths import SOURCES  # noqa: E402
 from build_cap14_entitlements import gams_table  # noqa: E402
 
 NORW_POL = Path("policy") / "norw_pol.gms"
-OUT = ROOT / "capri_data" / "2017" / "policy" / "norway_premiums.csv"
+OUT = DATA_DIR / "2017" / "policy" / "norway_premiums.csv"
 TABLES = {"p_norwPremPact_E": "pact", "p_norwPremOutput_E": "output"}
 
 

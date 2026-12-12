@@ -24,6 +24,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 sys.path.insert(0, str(ROOT))
@@ -31,7 +34,7 @@ from capri_mod.csvio import read_csv, to_csv  # noqa: E402
 
 import pandas as pd  # noqa: E402
 
-OUT = ROOT / "capri_data" / "scenarios" / "set_aside_10" / "set_aside_rates.csv"
+OUT = DATA_DIR / "scenarios" / "set_aside_10" / "set_aside_rates.csv"
 
 
 def _set_members(text: str, name: str) -> list:
@@ -79,7 +82,7 @@ def main():
     rate, acts, eps_ = parse(scen, sets)
     from capri_mod.data.definitions import CAPRI_TO_MODEL_ACTIVITY, CROPS, EU_MS_BLOCK
     model_acts = sorted({CAPRI_TO_MODEL_ACTIVITY.get(a, a) for a in acts} & set(CROPS))
-    units = read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv")
+    units = read_csv(DATA_DIR / "codes" / "regional_units.csv")
     eu = sorted(units.loc[units.capri_ms.isin(set(EU_MS_BLOCK)), "region"])
     df = pd.DataFrame([(r, a, rate) for r in eu for a in model_acts], columns=["region", "activity", "setr_pct"])
     OUT.parent.mkdir(parents=True, exist_ok=True)

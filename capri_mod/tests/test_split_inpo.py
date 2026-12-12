@@ -8,9 +8,10 @@ import pandas as pd
 import pytest
 
 from capri_mod.supply.livestock import LivestockBlock
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-SUP = ROOT / "capri_data" / "2017" / "supply"
+SUP = DATA_DIR / "2017" / "supply"
 
 
 def test_the_members_inpo_difference_is_capris():

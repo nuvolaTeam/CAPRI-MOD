@@ -35,6 +35,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT)] + [str(ROOT / "tools" / _d) for _d in ("lib", "build")]
 from paths import SOURCES  # noqa: E402
 from gams_text import read_text, table  # noqa: E402
@@ -42,8 +45,8 @@ from _sources_io import read_source, write_source  # noqa: E402
 
 GMS = SOURCES / "gams" / "reports" / "def_cbalance.gms"
 KLSRP_GDX = SOURCES / "received" / "2026-11-28_dep8" / "KLSRP_factors_NUTS2_crop.gdx"
-EXTRACT = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "envind" / "klsrp_factors_nuts2_crop.parquet"
-OUT = ROOT / "capri_data" / "2017" / "environment"
+EXTRACT = DATA_DIR / "sources" / "raw" / "capri" / "dat" / "envind" / "klsrp_factors_nuts2_crop.parquet"
+OUT = DATA_DIR / "2017" / "environment"
 #: CAPRI's idled histosols (idlHisAct)
 IDL_HIS = ("IHISCR", "IHISGR")
 

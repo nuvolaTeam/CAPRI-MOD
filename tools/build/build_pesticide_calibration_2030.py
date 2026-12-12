@@ -73,6 +73,9 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 sys.path.insert(0, str(ROOT / "tools" / "build"))
 sys.path.insert(0, str(ROOT))
@@ -80,9 +83,9 @@ from paths import REFERENCE  # noqa: E402  (CAPRI's material outside the reposit
 from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
 SIMINI = REFERENCE / "simini" / "simini_21730"
-RAW = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "sim_ini_21730"
+RAW = DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730"
 EXTRACT, MULT = RAW / "pesticide_cal_items.parquet", RAW / "crop_nut_need_mult_fact_techn.parquet"
-BASE = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730"
+BASE = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730"
 OUT = BASE / "supply"
 FNUT = {"NITF": "N", "PHOF": "P", "POTF": "K"}
 FOUT = {"NITF": "MANN", "PHOF": "MANP", "POTF": "MANK"}
@@ -262,7 +265,7 @@ def main() -> None:
     from capri_mod.supply.equations.define_inputs import DATA_IY_Y, TF_I, TF_I_trend, p_yieldGrowth
     from _sources_io import source_records
     IDF = {r_["activity"]: float(r_["value"]) for r_ in source_records(
-        ROOT / "capri_data" / "sources" / "raw" / "capri" / "gams" / "inputs" / "yieldIY_p_inputDemandFactor.parquet")
+        DATA_DIR / "sources" / "raw" / "capri" / "gams" / "inputs" / "yieldIY_p_inputDemandFactor.parquet")
         if r_["input"] == "PLAP"}
     TFI = TF_I(TF_I_trend(0.005, 2030, 2017))
 
@@ -276,20 +279,20 @@ def main() -> None:
     print(f"DEFR recovered for {len(DEFR)} regions; largest spread between a region's crop groups {spread:.1e}")
     assert spread < 1e-6, spread
     infl = p_inflationFactor(1.019, 2030, 2017)                 # CAPRI's p_infl (pol_input/agenda.gms l. 46)
-    tf = pd.read_parquet(ROOT / "capri_data" / "sources" / "intermediate" / "technology" / "techn_fact_2030.parquet")
+    tf = pd.read_parquet(DATA_DIR / "sources" / "intermediate" / "technology" / "techn_fact_2030.parquet")
     TF = {(r, c, w, a_): float(x) for r, c, w, a_, x in zip(tf.region, tf.activity, tf.row, tf.tech, tf.value)}
     nr = _read(BASE / "environment" / "npk_region_2030.csv")
     nr = nr[nr.level == "ru"]
     NR = {(r, n): (float(me), float(ca)) for r, n, me, ca in zip(nr.capri_region, nr.nutrient, nr.mine_eff, nr.cres_avail)}
     nc = _read(BASE / "environment" / "capri_crop_n_coefs_2030.csv")
     BIOFIX = {(r, c): float(b or 0.0) for r, c, b in zip(nc.capri_region, nc.crop, nc.biofix_rate)}
-    dep = _read(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv")
+    dep = _read(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv")
     DEP = dict(zip(dep.region, dep.deposition_kg_n_per_ha.astype(float)))
-    pa = _read(ROOT / "capri_data" / "2017" / "supply" / "pesticides_2017.csv")
+    pa = _read(DATA_DIR / "2017" / "supply" / "pesticides_2017.csv")
     APP = {(r, c, i): float(g) for r, c, i, g in zip(pa.region, pa.activity, pa["item"], pa.g_ha)}
-    pp = _read(ROOT / "capri_data" / "2017" / "supply" / "pesticide_prices_2017.csv")
+    pp = _read(DATA_DIR / "2017" / "supply" / "pesticide_prices_2017.csv")
     PRICE = {(r, i): float(u) for r, i, u in zip(pp.region, pp["item"], pp.uvag) if u != ""}
-    md = _read(ROOT / "capri_data" / "2017" / "supply" / "pesticide_max_damage_2017.csv")
+    md = _read(DATA_DIR / "2017" / "supply" / "pesticide_max_damage_2017.csv")
     MAXD = {(r, c, i, a_): float(x) for r, c, i, a_, x in zip(md.region, md.activity, md["item"], md.technology,
                                                                md.max_damage)}
     from capri_mod.data.definitions import CAPRI_TO_MODEL_ACTIVITY as MODEL_CROP

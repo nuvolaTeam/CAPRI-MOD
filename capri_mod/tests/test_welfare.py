@@ -1,13 +1,13 @@
 """CAPRI's welfare report (reports/welfare.gms; capri_mod/market/welfare.py, audit M7)."""
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
+from capri_mod.paths import DATA_DIR
 
-DATA = Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "market"
+DATA = DATA_DIR / "2017" / "market"
 #: the 2030 run's market inputs (the GL demand of CAPRI's 2030 calibration, KNOWN_ISSUES K253)
-DATA30 = Path(__file__).resolve().parents[2] / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market"
+DATA30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market"
 
 
 def _gl_entry(rms="DE000000"):
@@ -92,7 +92,7 @@ def test_market_welfare_at_base_and_after_a_supply_shock():
     rises, the EU's consumers lose and Brazil's farms gain."""
     from capri_mod.data.loaders import load_all_data
     from capri_mod.market.market_module import MarketModule
-    mm = MarketModule(load_all_data(str(Path(__file__).resolve().parents[2] / "capri_data")))
+    mm = MarketModule(load_all_data(str(DATA_DIR)))
     # CAPRI's base supply as a run passes it: one row per member state (the dairy block reads raw milk per member state;
     # until 12 November 2026 the two EU blocks' totals, whose milk no dairy received)
     exo = mm.capri_base_supply_rows()
@@ -113,7 +113,7 @@ def test_market_welfare_at_base_and_after_a_supply_shock():
     # the land owners at the calibration rents: their rent income at the trend point, land x rent of the types with an
     # own-rent elasticity (CAPRI's reports/welfare.gms l. 397-398, $ p_hessLU(RMS, luEla, luEla)), per trade region;
     # none for the EU (its supply models' ProfitLandUse)
-    D = Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "market"
+    D = DATA_DIR / "2017" / "market"
     lm = pd.read_csv(D.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "noneu_land_market_2030.csv",
                      keep_default_na=False)
     el = pd.read_csv(D.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "noneu_land_elas_2030.csv",
@@ -125,7 +125,7 @@ def test_market_welfare_at_base_and_after_a_supply_shock():
         assert abs(w0.at[reg, "ProfitLandUse"] - inc[reg]) < 1e-6 * inc[reg], (reg, w0.at[reg, "ProfitLandUse"], inc[reg])
     assert weu(w0, "ProfitLandUse") == 0.0
     from capri_mod.tests._sources import read_source
-    ref = read_source(Path(__file__).resolve().parents[2] / "capri_data" / "sources" / "raw" / "capri" / "results" / "ref2030_welfare.parquet")
+    ref = read_source(DATA_DIR / "sources" / "raw" / "capri" / "results" / "ref2030_welfare.parquet")
     ref = ref[(ref["col"].str.upper() == "CSSP") & (ref["row"].str.upper() == "INCE")].set_index("region")["value"]
     gl = pd.read_csv(DATA30 / "gl_demand_goods_2030.csv")
     eu_rms = sorted(set(gl.loc[gl.model_region == "EU27", "rms"]))

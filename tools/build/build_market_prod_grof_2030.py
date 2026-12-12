@@ -43,13 +43,16 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from raw_set import reference_listing  # noqa: E402  (sim_ini_21730 on the raw set)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
-KEEP_DIR = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "sim_ini_21730"
+KEEP_DIR = DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730"
 KEEP = KEEP_DIR / "data_prod_grof_rmssup.parquet"
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "market_prod_grof_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "market_prod_grof_2030.csv"
 #: the columns of DATA per year: (PROD's, GROF's); 2030 the calibration point and the trend, the base year 2017 "BAS" for
 #: both (CAPRI's ex-post mode)
 COLUMNS = {2030: ("CAL", "TRD"), 2017: ("BAS", "BAS")}
@@ -103,7 +106,7 @@ def main() -> None:
         raise SystemExit(f"--year {a.year}: sim_ini_21730 holds 2030 (CAL, TRD) and the base year 2017 (BAS); another "
                          f"simulation year needs its own simulation start (KB plans/year2040, Y3)")
     pcol, gcol = COLUMNS[a.year]
-    out_ = OUT if a.year == 2030 else ROOT / "capri_data" / str(a.year) / "market" / f"market_prod_grof_{a.year}.csv"
+    out_ = OUT if a.year == 2030 else DATA_DIR / str(a.year) / "market" / f"market_prod_grof_{a.year}.csv"
     if a.year == 2030:          # the 2030 invocation keeps the extract (both years' records)
         KEEP_DIR.mkdir(parents=True, exist_ok=True)
         write_source(extract(), KEEP, index=False)

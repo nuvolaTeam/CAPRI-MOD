@@ -3,16 +3,15 @@
 activities, and the projection takes it at the 2030 market year over the deflator (ProjectionModule.DATA_TOOU_Y)."""
 from __future__ import annotations
 
-from pathlib import Path
 
 import pandas as pd
 import pytest
 
 from capri_mod.csvio import read_csv
 
-ROOT = Path(__file__).resolve().parents[2]
-TAB = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "livestock_output_value_coef_2030.csv"
-KEEP = (ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta"
+from capri_mod.paths import DATA_DIR
+TAB = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "livestock_output_value_coef_2030.csv"
+KEEP = (DATA_DIR / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta"
         / "activity_toou_2030.parquet")
 MEMBERS = {"DCOW": ("DCOL", "DCOH"), "BULF": ("BULL", "BULH"), "HFRS": ("HEIL", "HEIH", "HEIR"),
            "CALV": ("CAMF", "CAFF", "CAMR", "CAFR")}
@@ -42,7 +41,7 @@ def test_the_loader_finds_the_years_table():
     """The table is in the loader's folder map (capri_mod/data/loaders.py _FILE_CATEGORY): without it the model read
     no table and the projection kept its own TOOU (found by the six-unit run of 9 December 2026)."""
     from capri_mod.data.loaders import resolve_data_file
-    p = resolve_data_file(ROOT / "capri_data", "livestock_output_value_coef_2030.csv")
+    p = resolve_data_file(DATA_DIR, "livestock_output_value_coef_2030.csv")
     assert p is not None and p.resolve() == TAB.resolve()
 
 

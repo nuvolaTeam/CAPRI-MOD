@@ -21,8 +21,11 @@ import csv, importlib.util, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))         # tools/lib/paths.py
-OUT = ROOT / "capri_data" / "2017" / "abatement" / "mitigation"
+OUT = DATA_DIR / "2017" / "abatement" / "mitigation"
 
 
 def _mod(name):

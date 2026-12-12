@@ -29,6 +29,7 @@ else its member state's. dsav in the model's 2017 money: CAPRI's 2030 marginals 
 """
 from __future__ import annotations
 
+import sys
 import importlib.util
 from pathlib import Path
 
@@ -46,6 +47,9 @@ def _read_csv(path, *a, **k):
     k.setdefault("float_precision", "round_trip")
     return pd.read_csv(path, *a, **k)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 
 
 def _model_regions():
@@ -59,15 +63,15 @@ def costsaving_drop(members: dict, technology: str) -> dict:
     """{(model region, model animal): dsav, EUR per model head adopting} for CAPRI's option `technology`
     (GENET_EFF, lowNFeed, LINE_Tot, Nitr_Tot as in the source file) over the model animals' CAPRI members
     {model animal: (CAPRI activity, ...)}. Missing where no member has both runs' records or no level ratio."""
-    cs = _read_csv(ROOT / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
+    cs = _read_csv(DATA_DIR / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
     cs = cs[cs.technology == technology]
     p = cs.pivot_table(index=["region", "activity"], columns="run", values=["level", "marginal"])
     rec = {k: (float(r[("level", "max")]), float(r[("marginal", "ini")]), float(r[("marginal", "max")]))
            for k, r in p.iterrows()
            if pd.notna(r.get(("level", "max"))) and pd.notna(r.get(("marginal", "ini"))) and pd.notna(r.get(("marginal", "max")))}
-    md = _read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
+    md = _read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
     lev = {(r.region, r.activity): float(r.value) for r in md[md["item"] == "LEVL"].itertuples()}
-    ratio = _read_csv(ROOT / "capri_data" / "2017" / "supply" / "capri_level_ratio.csv", index_col=0)
+    ratio = _read_csv(DATA_DIR / "2017" / "supply" / "capri_level_ratio.csv", index_col=0)
     mr = _model_regions()
     to_c8 = mr.region_to_capri()
     _sp = importlib.util.spec_from_file_location("_money", ROOT / "tools" / "lib" / "_money.py")
@@ -103,13 +107,13 @@ def costsaving_drop_members(members: dict, technology: str, herd_per_levl: dict)
     herd_per_levl[(CAPRI region, activity)] (the activity's 2030 model heads per level unit, tools/lib/_member_heads.py; costsaving_drop divides the members'
     sum by the model animal's capri_level_ratio). The member record is the region's, else its member state's, as
     costsaving_drop's. In the model's 2017 money."""
-    cs = _read_csv(ROOT / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
+    cs = _read_csv(DATA_DIR / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
     cs = cs[cs.technology == technology]
     p = cs.pivot_table(index=["region", "activity"], columns="run", values=["level", "marginal"])
     rec = {k: (float(r[("level", "max")]), float(r[("marginal", "ini")]), float(r[("marginal", "max")]))
            for k, r in p.iterrows()
            if pd.notna(r.get(("level", "max"))) and pd.notna(r.get(("marginal", "ini"))) and pd.notna(r.get(("marginal", "max")))}
-    md = _read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
+    md = _read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
     lev = {(r.region, r.activity): float(r.value) for r in md[md["item"] == "LEVL"].itertuples()}
     mr = _model_regions()
     to_c8 = mr.region_to_capri()
@@ -141,10 +145,10 @@ def costsaving0_members(members: dict, technology: str, herd_per_levl: dict) -> 
     l. 437-443, low_n_feed.gms l. 275-281 and breeding.gms l. 460-466 per model head (capri_mod/supply/equations/
     ghgmiti.py pmpParlin_animal_capri; supply.animal_option_cal "capri", register DEP-30). The member record is the
     region's, else its member state's, as costsaving_drop_members's; missing where CAPRI has no record (3-NOP)."""
-    cs = _read_csv(ROOT / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
+    cs = _read_csv(DATA_DIR / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
     cs = cs[(cs.technology == technology) & (cs.run == "ini")]
     rec = {(r.region, r.activity): float(r.marginal) for r in cs.itertuples() if pd.notna(r.marginal)}
-    md = _read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
+    md = _read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
     lev = {(r.region, r.activity): float(r.value) for r in md[md["item"] == "LEVL"].itertuples()}
     mr = _model_regions()
     to_c8 = mr.region_to_capri()

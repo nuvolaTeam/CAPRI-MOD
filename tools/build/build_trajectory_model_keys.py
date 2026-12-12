@@ -20,6 +20,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 #: model name -> CAPRI key, per block
 ALIASES = {
     # (the model's bulls and suckler cows are CAPRI's BULF and SCOW, so need no alias since 27 November 2026: the model
@@ -95,7 +98,7 @@ def add_model_keys(t: dict) -> dict:
 
 
 def main():
-    path = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "capri_data" / "scenarios" / "captrd_2030"
+    path = Path(sys.argv[1]) if len(sys.argv) > 1 else DATA_DIR / "scenarios" / "captrd_2030"
     sys.path.insert(0, str(ROOT))
     from capri_mod.projection import scenario_io
     t = scenario_io.read(path)

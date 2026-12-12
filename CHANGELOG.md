@@ -25,6 +25,31 @@ and `docs/KNOWN_ISSUES.md`.
 
 ---
 
+## 2026-12-12: three guards of the last cloud job fixed
+
+- The empty-file guard (test_schema_coverage_has_not_regressed) skips border_levy_pairs_<year>.csv: every pair in it is
+  duty-free in CAPRI's own data (v_tarSpec fixed at 0), so its numbers are zero by CAPRI, not by a lost read.
+- Two CSV reads made exact: build_bilateral_market.py's border measures and tools/lib/_trim_demand_inputs.py's feed
+  contents.
+- MITERRA's table reader moved from capri_mod/environmental/ to capri_mod/pipeline/capreg/miterra_inputs.py: only CAPREG's
+  base-year chain uses it, and the model's packages read files only through their data adapter (test_layers).
+
+## 2026-12-12: the data folder defined in one place
+
+- **capri_mod/paths.py** (new): the data root `DATA_DIR` (the repository's `capri_data`, or the folder the environment
+  variable `CAPRI_DATA_DIR` names), `CODES_DIR`, `CAPRI_CODES_DIR`, `data_file(...)` and `data_dir_of(repository)` (a
+  copy's own `capri_data`: the tests' copies, the builders' clean checkouts). CAPRI sets its data and results folders
+  once in its settings; capri-mod now does the same.
+- **Replaced**: every path to `capri_data` built by hand from a file's own location (`Path(__file__).resolve().parents[N]
+  / "capri_data"`, `ROOT / "capri_data"`): 48 lines in the package, 238 in its tests, 628 in the tools, the web app's
+  2 and `dodo.py`'s 1. They depended on the file's depth in the tree (parents[1] to parents[4]) and ignored a run pointed at
+  another data folder. `tools/lib/paths.py`'s `DATA` is now the package's `DATA_DIR`. The validator
+  (`capri_mod/data/validate_data.py`) names the files as before ("capri_data/...") from the data folder it checks.
+- **Test** `capri_mod/tests/test_paths.py`: no module, test or tool joins the path to `capri_data` by hand. No result
+  changes with the default data folder (the declarations regenerate without a data change; the validator 0 violations).
+
+---
+
 ## 2026-12-12: the EU's sugar levy cut at the pair's own tariff (K282); capri-mod's own GL demand terms built (M1, K280)
 
 - **K282, the flexible levy** (capri_mod/market/bilateral_solve.py; tools/build/build_bilateral_market.py

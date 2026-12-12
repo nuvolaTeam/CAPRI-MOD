@@ -69,6 +69,9 @@ from paths import EXPORTS, SOURCES  # noqa: E402  (CAPRI's material outside the 
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 #: CAPRI's directly yield-dependent inputs of crops present in the 2017 data (sets.gms IY = I not IS, without ICHI,
 #: water and mitiI: CIREST and IGEN)
 IY_CROP = ("CAOF", "SEED", "PLAP", "REPM", "REPB", "ELEC", "EGAS", "EFUL", "ELUB", "IRRO", "INPO", "SERI")
@@ -81,8 +84,8 @@ import _model_codes as _MC  # noqa: E402  the model's activities and their CAPRI
 ANIMALS = dict(_MC.ANIMALS)
 COLS = ["region", "activity", "plap_eur_ha", "inpo_eur_ha", "fert_eur_ha", "eful_eur_ha", "eful_inpo_eur_ha",
         "yd_rest_eur_ha", "yd_plap_eur_ha", "yd_inpo_eur_ha", "yield_growth", "inpo_toin_share", "capri_region"]
-YIELD_IY = ROOT / "capri_data" / "sources" / "raw" / "capri" / "gams" / "inputs" / "yieldIY_p_inputDemandFactor.parquet"
-YILD30 = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta" / "yild_2030_ref.parquet"
+YIELD_IY = DATA_DIR / "sources" / "raw" / "capri" / "gams" / "inputs" / "yieldIY_p_inputDemandFactor.parquet"
+YILD30 = DATA_DIR / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta" / "yild_2030_ref.parquet"
 
 
 def yields_2030(dump: Path) -> dict:
@@ -124,7 +127,7 @@ def main():
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.inputs import year_dir
     if a.out is None:
-        a.out = year_dir(ROOT / "capri_data", a.year) / "supply" / f"plant_protection_cost_{a.year}.csv"
+        a.out = year_dir(DATA_DIR, a.year) / "supply" / f"plant_protection_cost_{a.year}.csv"
     # the yield growth G of define_inputs.gms: CAPRI's 2030 reference yield over its 2017 yield; 1 at the base year
     # (l. 56-60: p_yieldGrowth = 1 where %BAS% = %SIM%)
     y30 = yields_2030(a.dump_2030) if a.year == 2030 else None

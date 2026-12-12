@@ -24,6 +24,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 DUMPS = SOURCES / "capreg"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import _model_codes as _MC  # noqa: E402  the model's activities and their CAPRI activities (codes/model_activities.csv)
@@ -42,7 +45,7 @@ def main() -> None:
     sp = importlib.util.spec_from_file_location("_mr", ROOT / "tools" / "lib" / "_model_regions.py")
     mr = importlib.util.module_from_spec(sp); sp.loader.exec_module(mr)
     to_c8 = mr.region_to_capri()
-    ratio = _read_csv(ROOT / "capri_data" / "2017" / "supply" / "capri_level_ratio.csv", index_col=0)
+    ratio = _read_csv(DATA_DIR / "2017" / "supply" / "capri_level_ratio.csv", index_col=0)
     rows = []
     for reg in mr.model_regions():
         for an, mem in ANIMALS.items():
@@ -60,7 +63,7 @@ def main() -> None:
     # region x animal, as capri_level_ratio.csv (empty: no CAPRI herd in the region or its member state)
     wide = out.pivot(index="region", columns="animal", values="lu_per_head").sort_index()
     wide.index.name = None
-    wide.to_csv(ROOT / "capri_data" / "2017" / "supply" / "livestock_units.csv")
+    wide.to_csv(DATA_DIR / "2017" / "supply" / "livestock_units.csv")
     nat = int((out.capri_region.str[2:] == "000000").sum())
     print(f"livestock_units.csv: {wide.shape[0]} regions x {wide.shape[1]} animals, {len(out)} values "
           f"({nat} from the member-state row); median LU per model head "

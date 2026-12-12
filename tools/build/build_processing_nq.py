@@ -45,6 +45,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of the raw set's files)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 DATA = ExportListing("data_market_1730defaulta.csv")
 DUMP = ExportListing("markmarket_greendeal_1730et_base_1717.txt")
 #: per year: the column of the calibration point (the ex-post mode's is the base year's, Data_CAL "BAS")
@@ -67,7 +70,7 @@ def main() -> None:
     year = ap.parse_args().year
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.inputs import year_dir
-    OUT = year_dir(ROOT / "capri_data", year) / "market"
+    OUT = year_dir(DATA_DIR, year) / "market"
     from _calibration import elas_file  # the calibration whose terms a year takes (tools/lib/_calibration.py)
     ELAS = ExportListing(f"{elas_file(year)}.csv")
     sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
@@ -88,7 +91,7 @@ def main() -> None:
             h.append((m.group(1), m.group(2), m.group(3), num(m.group(4))))
     regs = {r for r, _, _, _ in h}
     v = defaultdict(float)
-    r2m = _read_csv(ROOT / "capri_data" / "codes" / "rms_to_rm.csv")   # CAPRI's RMS_TO_RM (build_gl_demand.py)
+    r2m = _read_csv(DATA_DIR / "codes" / "rms_to_rm.csv")   # CAPRI's RMS_TO_RM (build_gl_demand.py)
     r2m = dict(zip(r2m.rms, r2m.rm))
     pat2 = re.compile(r"^'([^']*)'\.'(PROC|HCON|FEED|BIOF|PPRI|ARM1P)'\.'([A-Za-z]+)'\.'" + DATA_COL[year]
                       + r"'\s+(\S+)")

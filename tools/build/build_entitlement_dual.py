@@ -33,8 +33,11 @@ from _money import deflator  # noqa: E402  (CAPRI's 2030 money in the model's)
 from paths import BASELINE_REF  # noqa: E402  (CAPRI's material outside the repository)
 
 ROOT = Path(__file__).resolve().parents[2]
-LEVELS = ROOT / "capri_data" / "2017" / "policy" / "cap14_entitlement_levels.csv"
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "policy" / "cap14_entitlement_dual_2030.csv"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+LEVELS = DATA_DIR / "2017" / "policy" / "cap14_entitlement_levels.csv"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "policy" / "cap14_entitlement_dual_2030.csv"
 
 
 def read_duals(ref: Path) -> dict:

@@ -25,8 +25,11 @@ ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml"
 TOOLS = ROOT / "tools"
 FOLDERS = ("lib", "build", "run", "check", "gams", "solvers")
 
-#: the model's data: the base years' folders and the baselines' (docs/dev/DATA_LAYOUT.md step (d), 11 November 2026)
-DATA = ROOT / "capri_data"
+#: the model's data: the base years' folders and the baselines' (docs/dev/DATA_LAYOUT.md step (d), 11 November 2026),
+#: the package's one data root (capri_mod/paths.py: the repository's capri_data, or $CAPRI_DATA_DIR)
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR as DATA  # noqa: E402
 #: the builders' baseline: CAPRI's 2030 Green Deal baseline projected from 2017 (run.baseline = "capri_greendeal_ref")
 BASELINE_DATA = DATA / "baselines" / "capri_greendeal_ref" / "1730"
 #: the base year whose folder the builders write (the 2017 data of CAPREG and COCO)

@@ -42,7 +42,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+OUT = DATA_DIR / "sources" / "intermediate" / "baseline_pmp"
 SYMBOLS = {"p_pmpQuadTechn": ("pmp_quad_techn_2030.parquet", ["region", "activity", "tech1", "tech2", "value"]),
            "p_pmpQuadPact": ("pmp_quad_pact_2030.parquet", ["region", "group1", "group2", "value"]),
            "p_pmpQuadLandTypes": ("pmp_quad_landtypes_2030.parquet", ["region", "landtype1", "landtype2", "value"]),

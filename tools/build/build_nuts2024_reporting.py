@@ -28,6 +28,7 @@ Output: capri_data/codes/capri_units_nuts2024.csv (capri_unit, nuts2024, group, 
 """
 from __future__ import annotations
 
+import sys
 import argparse
 import csv
 import importlib.util
@@ -39,12 +40,15 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 import sys as _sys_sio  # noqa: E402
 _sys_sio.path.insert(0, str(ROOT / "tools" / "lib"))
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
-NUTS = ROOT / "capri_data" / "sources" / "raw" / "nuts"
-UAA = ROOT / "capri_data" / "sources" / "raw" / "eurostat" / "ef_lus_main_uaa_nuts2024.parquet"
-DEST = ROOT / "capri_data" / "codes" / "capri_units_nuts2024.csv"
+NUTS = DATA_DIR / "sources" / "raw" / "nuts"
+UAA = DATA_DIR / "sources" / "raw" / "eurostat" / "ef_lus_main_uaa_nuts2024.parquet"
+DEST = DATA_DIR / "codes" / "capri_units_nuts2024.csv"
 API = ("https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ef_lus_main?format=JSON&lang=EN"
        "&crops=UAA&unit=HA&statinfo=TOTAL&farmtype=TOTAL&so_eur=TOTAL&uaarea=TOTAL&time=")
 #: Eurostat's NUTS-2 change notes 2021 -> 2024 (sheet 'Changes NUTS-2'): the regions whose boundaries changed
@@ -106,7 +110,7 @@ def main():
     # the EU's units and Norway's (FALLBACK_UNITS): the units of the UK, Turkey and the Western Balkans, listed since 4
     # November 2026, are not in the NUTS-2024 reporting
     units = [u for u in mr.UNITS if u in mr.FALLBACK_UNITS]
-    _ru = pd.read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv", dtype=str)
+    _ru = pd.read_csv(DATA_DIR / "codes" / "regional_units.csv", dtype=str)
     ctry = {u: c for u, c in zip(_ru.region, _ru.country) if u in set(units)}
 
     t13 = read_source(NUTS / "nuts2013_2016.parquet").astype(object).fillna("").astype(str)

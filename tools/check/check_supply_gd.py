@@ -37,11 +37,14 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 
 from capri_mod.csvio import read_csv  # noqa: E402
 
-TABLE = ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_gd_market_2030.csv"
+TABLE = DATA_DIR / "validation" / "greendeal_2030" / "capri_gd_market_2030.csv"
 
 
 def _tables():

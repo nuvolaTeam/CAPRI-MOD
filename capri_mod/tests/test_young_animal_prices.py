@@ -8,9 +8,10 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-TRAJ = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
+TRAJ = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
 
 
 def test_the_prices_file_holds_capris_ppri_and_uvag_per_member_state():
@@ -19,7 +20,7 @@ def test_the_prices_file_holds_capris_ppri_and_uvag_per_member_state():
     1206.31 (CAPRI's 2030 reference, res_2_1730greendeal_refdefaulta dataOut), Portugal's 2204.47 against 2702.69."""
     t = pd.read_csv(TRAJ / "capri_young_animal_prices_2030.csv").set_index(["ms", "product"])
     pr = pd.read_csv(TRAJ / "capri_price_ratios_2030.csv")
-    yani = set(pd.read_csv(ROOT / "capri_data" / "codes" / "capri" / "xxOmYani.csv").code)
+    yani = set(pd.read_csv(DATA_DIR / "codes" / "capri" / "xxOmYani.csv").code)
     assert set(t.index) == {(m, p) for m in set(pr.ms) for p in yani}
     for r in pr[pr["product"].isin(yani)].itertuples():
         assert t.at[(r.ms, r.product), "ratio_uvag"] == pytest.approx(r.real_ratio, rel=1e-9)
@@ -39,8 +40,8 @@ def test_the_supply_takes_ppri_the_accounts_uvag_and_the_lambs_their_2030_value(
     yt = {"AT120000": {"cows": {"value_eur_head": 1180.85, "produce": {"HFRS": 0.57}, "use": {"DCOW": 0.27}},
                        "lambs": {"value_eur_head": 9.01, "produce": {"SHGM": 1.14}, "use": {"SHGF": 1.33}}}}
     d = {}
-    apply_capri_prices(d, trajectories_dir(ROOT / "capri_data", 2030), yt, {}, young_table_base=yt)
-    yp = load_young_animal_prices(trajectories_dir(ROOT / "capri_data", 2030))
+    apply_capri_prices(d, trajectories_dir(DATA_DIR, 2030), yt, {}, young_table_base=yt)
+    yp = load_young_animal_prices(trajectories_dir(DATA_DIR, 2030))
     f = d["young_animal_value_factor"]["AT120000"]
     assert f["cows"] == pytest.approx(yp[("AT", "YCOW")][0], rel=1e-15)
     assert f["lambs"] == pytest.approx(yp[("AT", "YLAM")][0], rel=1e-15)
@@ -61,8 +62,8 @@ def test_every_regions_young_animal_value_is_its_countrys_base_year_uvag():
     mr = iu.module_from_spec(sp)
     sp.loader.exec_module(mr)
     t = pd.read_csv(TRAJ / "capri_young_animal_prices_2030.csv").set_index(["ms", "product"]).uvag_bas
-    for f in (ROOT / "capri_data" / "2017" / "supply" / "young_animals_by_sex_2017.csv",
-              ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "young_animals_by_sex_2030.csv"):
+    for f in (DATA_DIR / "2017" / "supply" / "young_animals_by_sex_2017.csv",
+              DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "young_animals_by_sex_2030.csv"):
         n = 0
         for reg, rec in read_young_animals(f).items():
             cc = mr.national_code(reg)[:2]

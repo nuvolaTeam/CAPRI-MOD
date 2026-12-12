@@ -46,6 +46,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 sys.path.insert(0, str(ROOT))
 from capri_mod.csvio import read_csv  # noqa: E402
@@ -53,16 +56,16 @@ from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sou
 
 REPO = "nuvolaTeam/capri-mod-raw"
 RAW = "capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut.parquet"
-KEEP = (ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta"
+KEEP = (DATA_DIR / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta"
         / "young_animal_prices.parquet")
-TRAJ = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
+TRAJ = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
 OUT = TRAJ / "capri_young_animal_prices_2030.csv"
 ITEMS = ("UVAG", "PPRI", "PSHW", "UvagE")
 
 
 def _young_animals() -> list:
     """CAPRI's young animals (xxOmYani)."""
-    return list(read_csv(ROOT / "capri_data" / "codes" / "capri" / "xxOmYani.csv", keep_default_na=False)["code"])
+    return list(read_csv(DATA_DIR / "codes" / "capri" / "xxOmYani.csv", keep_default_na=False)["code"])
 
 
 def _extract() -> pd.DataFrame:

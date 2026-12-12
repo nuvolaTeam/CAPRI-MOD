@@ -9,6 +9,7 @@ from __future__ import annotations
 from capri_mod.data.inputs import sim_name as _sim_name
 from capri_mod.data.definitions import CROPS, MARKET_COMMODITIES, COMMODITY_CAPRI_CODE, CAPRI_MEMBERS
 from capri_mod.coupling.equations.simu_calibration_to_supply import p_itemsInIters_prod
+from capri_mod.paths import DATA_DIR
 
 
 class BridgeBlock:
@@ -167,7 +168,7 @@ class BridgeBlock:
         if tab is None:
             from pathlib import Path
             from capri_mod.data.loaders import resolve_data_file
-            base = Path(getattr(self, "data_dir", None) or Path(__file__).resolve().parents[2] / "capri_data")
+            base = Path(getattr(self, "data_dir", None) or DATA_DIR)
             t = read_input(resolve_data_file(base, _sim_name("market_prod_grof_{SIMY}.csv")))
             tab = {(r["capri_ms"], r["product"]): float(r["ratio"]) for _, r in t.iterrows()}
             self.par.prod_grof_cache = tab
@@ -243,7 +244,7 @@ class BridgeBlock:
         if tab is None:
             from pathlib import Path
             from capri_mod.data.loaders import resolve_data_file
-            base = Path(getattr(self, "data_dir", None) or Path(__file__).resolve().parents[2] / "capri_data")
+            base = Path(getattr(self, "data_dir", None) or DATA_DIR)
             f = resolve_data_file(base, _sim_name("dairy_processing_{SIMY}.csv"))   # the run's year (K253)
             dp = read_input(f)
             net = (dp["q_kt"].fillna(0.0) - dp["proc_kt"].fillna(0.0))
@@ -277,7 +278,7 @@ class BridgeBlock:
         if tab is None:
             from pathlib import Path
             from capri_mod.data.loaders import resolve_data_file
-            base = Path(getattr(self, "data_dir", None) or Path(__file__).resolve().parents[2] / "capri_data")
+            base = Path(getattr(self, "data_dir", None) or DATA_DIR)
             f = resolve_data_file(base, _sim_name("processing_yields_{SIMY}.csv"))   # the run's year (K253)
             py = read_input(f)
             tab = {(r["ms"], r["raw"]): float(r["yield"]) for _, r in py.iterrows()}

@@ -21,6 +21,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 sys.path.insert(0, str(ROOT))
@@ -28,7 +31,7 @@ from capri_mod.csvio import to_csv  # noqa: E402
 
 import pandas as pd  # noqa: E402
 
-OUT = ROOT / "capri_data" / "scenarios" / "greendeal_group" / "fert_partial_slack.csv"
+OUT = DATA_DIR / "scenarios" / "greendeal_group" / "fert_partial_slack.csv"
 
 
 def parse(text: str) -> pd.DataFrame:

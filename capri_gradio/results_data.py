@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 __import__("sys").path.insert(0, str(ROOT))
 from capri_mod import io_results as IO  # noqa: E402
 from capri_mod.data.definitions import CROPS  # noqa: E402
+from capri_mod.paths import CODES_DIR, DATA_DIR  # noqa: E402
 
 #: the dimensions of a stored row a view can filter on and pivot by, with the browser's names for them
 DIMS = {"region": "region", "rows": "item (rows)", "cols": "column (cols)", "dim5": "dim5"}
@@ -152,7 +153,7 @@ def run_choices(root) -> list:
 # --------------------------------------------------------------------------- #
 # Names beside the codes
 # --------------------------------------------------------------------------- #
-CODES = ROOT / "capri_data" / "codes"
+CODES = CODES_DIR
 
 
 def _texts(name: str) -> dict:
@@ -665,7 +666,7 @@ def gd_capri_effect_outside_eu() -> pd.DataFrame:
     tools/build/extract_capri_gd_pair.py): region, activity, item, ref, scen, pct_change. Apart from gd_capri_effect,
     which holds the member states."""
     from capri_mod.tableio import read_input
-    return read_input(Path(__file__).resolve().parents[1] / "capri_data" / "validation" / "greendeal_2030"
+    return read_input(DATA_DIR / "validation" / "greendeal_2030"
                       / "capri_gd_effect_outside_eu.csv")
 
 

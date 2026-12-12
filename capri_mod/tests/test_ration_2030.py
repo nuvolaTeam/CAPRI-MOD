@@ -5,9 +5,10 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-TRAJ = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
+TRAJ = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
 F30 = TRAJ / "capri_ref_ration_2030.csv"
 
 
@@ -17,7 +18,7 @@ def test_every_2017_ration_has_capris_2030_requirements(name):
     none of the 249 bull rations had one: the builder read CAPRI's aggregate BULF, which has no DAYS in the 2030
     reference)."""
     from capri_mod.data.nested_tables import read_feed_rations
-    raw = read_feed_rations(ROOT / "capri_data" / "2017" / "feed" / "feed_ration_2017.csv")
+    raw = read_feed_rations(DATA_DIR / "2017" / "feed" / "feed_ration_2017.csv")
     t = pd.read_csv(TRAJ / name, keep_default_na=False, float_precision="round_trip")
     for q in ("req_ENNE", "req_CRPR", "req_DMIN", "req_DMAX", "ghg_CH4MAN"):
         cov = set(map(tuple, t[t["item"] == q][["region", "animal"]].values))
@@ -38,7 +39,7 @@ def test_the_bulls_factor_is_capris_elementary_activities():
     t = pd.read_csv(F30, keep_default_na=False, float_precision="round_trip").set_index(["region", "animal", "item"])
     e30 = 52.4187798863137 * 203.129402299191 + 65.1807208083636 * 304.538179612978
     e17 = 53.2856491691183 * 204.93182621374 + 66.3852901325123 * 307.464378026377
-    hg = BaselineTrajectory.from_file(ROOT / "capri_data" / "scenarios" / "capri_ref_2030").factor(
+    hg = BaselineTrajectory.from_file(DATA_DIR / "scenarios" / "capri_ref_2030").factor(
         "herds", "BULF", 2030, region="DE210000")
     assert float(t.at[("DE210000", "BULF", "req_ENNE"), "factor"]) == pytest.approx(
         e30 * 33.0307 / (e17 * 43.0378) / hg, rel=1e-5)

@@ -30,6 +30,7 @@ to capri_data/2017/abatement/ammonia/ammonia_technologies_2017.csv and ammonia_t
 """
 from __future__ import annotations
 
+import sys
 import csv
 import importlib.util
 from pathlib import Path
@@ -39,7 +40,10 @@ import pandas as pd
 import functools as _ft
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-D = ROOT / "capri_data" / "2017" / "abatement" / "ammonia"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+D = DATA_DIR / "2017" / "abatement" / "ammonia"
 C = D / "costs"
 _spec = importlib.util.spec_from_file_location("cc", ROOT / "tools" / "build" / "build_ammonia_cost_curves.py")
 cc = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(cc)
@@ -93,7 +97,7 @@ def graz_share(ctry, act, RCE=None):
 
 def effects_path(year=2030):
     """The effects' intermediate of the year: ammonia_technology_effects.parquet (2030), _<year> otherwise."""
-    d = ROOT / "capri_data" / "sources" / "intermediate" / "ammonia"
+    d = DATA_DIR / "sources" / "intermediate" / "ammonia"
     return d / ("ammonia_technology_effects.parquet" if int(year) == 2030
                 else f"ammonia_technology_effects_{int(year)}.parquet")
 

@@ -42,6 +42,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 sys.path.insert(0, str(ROOT))
 from paths import SOURCES  # noqa: E402
@@ -104,7 +107,7 @@ def main() -> None:
     ap.add_argument("--base-year", default="2017")
     a = ap.parse_args()
     a.budget = a.budget or "results/policy/rd_budget"
-    out = ROOT / "capri_data" / a.base_year / "policy"
+    out = DATA_DIR / a.base_year / "policy"
     out.mkdir(parents=True, exist_ok=True)
 
     scheme_measures = set_literal(_text(a.gams / SECOND_PILLAR), "psDpay_RDP_rdMeasure")

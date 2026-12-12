@@ -9,6 +9,7 @@ feed_cal_content.csv). Labels upper case.
 """
 from __future__ import annotations
 
+import sys
 import csv
 from pathlib import Path
 
@@ -17,7 +18,10 @@ import pandas as pd
 from raw_set import symbol
 
 ROOT = Path(__file__).resolve().parents[2]
-CODES = ROOT / "capri_data" / "codes" / "capri"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+CODES = DATA_DIR / "codes" / "capri"
 SIMINI = "results/simini/sim_ini_21730"
 YEARS = (2017, 2030)
 
@@ -41,7 +45,7 @@ def inputs() -> dict:
         grp = [(r["grp"], r["xx"]) for r in csv.DictReader(fh)]
     sets = {"RMS": s("RMS"), "RMSSUP": s("RMSSUP"), "MAP_RR": map_rr, "XX": _codes("XX"), "XX1": s("XX1"),
             "XXBiof": _codes("XXBiof"), "XXGRP_XX": grp, "XCERE": s("XCERE"), "XMEAT": s("XMEAT")}
-    cal = pd.read_csv(ROOT / "capri_data" / "2017" / "market" / "feed_cal_content.csv")
+    cal = pd.read_csv(DATA_DIR / "2017" / "market" / "feed_cal_content.csv", float_precision="round_trip")
     p_calContent = {str(a).upper(): float(b) for a, b in zip(cal.iloc[:, 0], cal.iloc[:, 1])}
     p_infl = float(symbol(SIMINI, "p_infl")["value"].iloc[0])
     return {"DATA": DATA, "p_demElaLit": p_demElaLit, "sets": sets, "p_calContent": p_calContent,

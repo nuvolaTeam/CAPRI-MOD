@@ -33,12 +33,15 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from gams_text import read_text, table_records  # noqa: E402  (GAMS's table layout)
 from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 
-OUT = ROOT / "capri_data" / "2017" / "feed" / "req_or_man_params.csv"
-LU = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "policy" / "livestock_units_p_LUUnits.parquet"
+OUT = DATA_DIR / "2017" / "feed" / "req_or_man_params.csv"
+LU = DATA_DIR / "sources" / "raw" / "capri" / "dat" / "policy" / "livestock_units_p_LUUnits.parquet"
 
 
 def _code(text: str) -> list[str]:

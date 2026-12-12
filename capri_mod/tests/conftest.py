@@ -16,13 +16,12 @@ clears; the young-animal markets then take the model's own price update (couplin
 from __future__ import annotations
 
 import copy
-from pathlib import Path
 
 import pytest
 
 import capri_mod  # noqa: F401  (first: its thread limits before a test module imports NumPy, capri_mod/__init__.py)
+from capri_mod.paths import DATA_DIR
 
-DATA_DIR = Path(__file__).resolve().parents[2] / "capri_data"
 
 NO_HESSIAN = {"market.market_supply_nq": False}
 

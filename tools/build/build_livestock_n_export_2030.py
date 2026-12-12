@@ -35,12 +35,15 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 sys.path.insert(0, str(ROOT))
 from _grep import grep  # noqa: E402  (grep -E in Python: any system)
 from paths import BASELINE_REF, REFERENCE  # noqa: E402  (CAPRI's material outside the repository)
 
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "livestock_n_export_coef_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "livestock_n_export_coef_2030.csv"
 SIMINI = REFERENCE / "simini" / "simini_21730" / "DATA.csv.gz"
 #: CAPRI's ruminant activities in the model (sets.gms l. 3100-3101) and the subsets calc_nexport.gms uses
 #: (capmod.gms l. 182 DCOW, l. 188 BULF; sets.gms l. 3098 CALF); the others of MAACT are MNRUMI (sets.gms l. 3110)

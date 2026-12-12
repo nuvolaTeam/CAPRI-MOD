@@ -19,14 +19,17 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT)] + [str(ROOT / "tools" / _d) for _d in ("lib", "build")]
 import _money  # noqa: E402
 import _model_regions as _mr  # noqa: E402
 from _sources_io import source_records  # noqa: E402
 from capri_mod.csvio import read_csv  # noqa: E402
 
-SRC = ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp" / "pmp_feed_inp_coeff_2030.parquet"
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories" / "feed_slope_members_2030.csv"
+SRC = DATA_DIR / "sources" / "intermediate" / "baseline_pmp" / "pmp_feed_inp_coeff_2030.parquet"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories" / "feed_slope_members_2030.csv"
 #: CAPRI's activities of the model animals with more than one (build_feed_ration.py PMP_ACTS_2030)
 MEMBERS = {"DCOL": "DCOW", "DCOH": "DCOW", "BULL": "BULF", "BULH": "BULF", "HEIR": "HFRS", "HEIL": "HFRS",
            "HEIH": "HFRS", "CAMF": "CALV", "CAFF": "CALV", "CAMR": "CALV", "CAFR": "CALV"}
@@ -47,7 +50,7 @@ def member_slopes(records, reg8: dict, deflator: float) -> list:
 
 
 def main():
-    herds = read_csv(ROOT / "capri_data" / "2017" / "supply" / "animal_numbers.csv", index_col=0)
+    herds = read_csv(DATA_DIR / "2017" / "supply" / "animal_numbers.csv", index_col=0)
     _c2g, groups = _mr.capri_groups(list(herds.index))
     reg8 = {reg: min(codes) for codes, regs in groups.values() for reg in regs}
     rows = member_slopes(source_records(SRC), reg8, _money.deflator(2030))

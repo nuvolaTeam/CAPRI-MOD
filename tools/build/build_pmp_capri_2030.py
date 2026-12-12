@@ -52,13 +52,16 @@ from paths import SOURCES, BASELINE_REF  # noqa: E402  (CAPRI's material outside
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp"
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "pmp_capri_2030.csv"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+SRC = DATA_DIR / "sources" / "intermediate" / "baseline_pmp"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "pmp_capri_2030.csv"
 REF = BASELINE_REF
 #: the mix columns' PMP terms (CAPRI's crop technologies): g_xx_extra (Q_XX - c) X^2 to add to the crop's diagonal, g_xz and g_zz, per model
 #: region and crop with both technologies, in the convention of OUT (g = Q x X^2 at CAPRI's 2030 level x, the model's
 #: 2017 money)
-OUT_MIX = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "pmp_capri_2030_mix.csv"
+OUT_MIX = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "pmp_capri_2030_mix.csv"
 
 #: CAPRI's EPRD_TO_GRP (gams/sets.gms l. 2918) and group order (storage of p_pmpQuadPact)
 CAPRI_GRP = {"SWHE": "CERE", "DWHE": "CERE", "RYEM": "CERE", "BARL": "CERE", "OATS": "CERE",
@@ -171,7 +174,7 @@ def main() -> None:
     techn = read_source(ap_t)
     pact = read_source(Path(str(ap_t).replace("_quad_techn", "_quad_pact")))
     lev = ref_levels(a.ref) if a.year == 2030 else levels_2017_dumps(set(CAPRI_TO_MODEL))
-    OUT = a.out or (ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "pmp_capri_2030.csv")
+    OUT = a.out or (DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "pmp_capri_2030.csv")
     regions = mr.model_regions()
     code_to_group, groups = mr.capri_groups(regions)
     covered = {r for _, (_, rs) in groups.items() for r in rs}

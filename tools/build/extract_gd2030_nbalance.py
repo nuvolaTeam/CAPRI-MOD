@@ -24,7 +24,10 @@ from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of
 from _sources_io import write_source  # noqa: E402  (capri_data/sources: Parquet)
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "capri_data" / "sources" / "intermediate" / "capri_res" / "gd2030_endotech_ini_nbalance.parquet"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+OUT = DATA_DIR / "sources" / "intermediate" / "capri_res" / "gd2030_endotech_ini_nbalance.parquet"
 ITEMS = ("MINFER", "GASMIN", "RUNMIN", "NH3MIN", "EXPPRD", "IMPORT", "ATMOSD", "CRESID", "BIOFIX", "EXCRET", "GASANI",
          "RUNANI", "MTRADE", "SURSOI", "LEACHI")
 DUMP = str(ExportListing("res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv"))

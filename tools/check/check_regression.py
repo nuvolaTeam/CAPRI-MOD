@@ -55,8 +55,11 @@ warnings.filterwarnings("ignore")
 _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
 
-ANCHORS = _ROOT / "capri_data" / "validation" / "REGRESSION_ANCHORS.json"
+ANCHORS = DATA_DIR / "validation" / "REGRESSION_ANCHORS.json"
 
 
 def measure(data_dir: str) -> dict:

@@ -64,12 +64,15 @@ from _grep import grep  # noqa: E402  (grep -E in Python: any system)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 #: (column suffix, terms per model region): the base year's (CAPREG), CAPRI's 2030 calibration and capri-mod's
 #: recipe at 2030 (tools/build/build_intensity_q_2030.py); the model takes the suffix of its PMP source at the 2030 market
 #: year (KNOWN_ISSUES K61)
-Q_SOURCES = (("", ROOT / "capri_data" / "sources" / "intermediate" / "capreg" / "pmp_quad_techn.parquet"),
-             ("_capri2030", ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp" / "intensity_q_capri2030.parquet"),
-             ("_recipe2030", ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp" / "intensity_q_recipe2030.parquet"))
+Q_SOURCES = (("", DATA_DIR / "sources" / "intermediate" / "capreg" / "pmp_quad_techn.parquet"),
+             ("_capri2030", DATA_DIR / "sources" / "intermediate" / "baseline_pmp" / "intensity_q_capri2030.parquet"),
+             ("_recipe2030", DATA_DIR / "sources" / "intermediate" / "baseline_pmp" / "intensity_q_recipe2030.parquet"))
 ITEMS = ("LEVL", "COMI", "MANN", "MANP", "MANK", "ENNE", "CRPR", "DRMN", "DRMX", "INPO", "BEEF", "YCAM", "YCAF", "ICOW",
          "TOOU", "YANI", "RESTI", "PRME", "COMF")
 #: CAPRI's income items per head but the feed (calc_inc_indic.gms; TOIN = FEEDS + YANI + RESTI, rep_sets.gms CROWS),
@@ -156,7 +159,7 @@ def main():
     import sys
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.loaders import load_regional_animal_numbers  # the one table needed (load_all_data read every model input, a dependency cycle in the data pipeline; 29 Oct 2026)
-    herds = load_regional_animal_numbers(str(ROOT / "capri_data"))
+    herds = load_regional_animal_numbers(str(DATA_DIR))
     Q = {sfx: read_source(f)[lambda d: d["activity"].isin(["DCOL", "DCOH"])].pivot_table(
              index="model_region", columns="activity", values="value") for sfx, f in Q_SOURCES if f.exists()}
 
@@ -207,7 +210,7 @@ def main():
     new = ["dmanp_rel", "dmank_rel", "dinpo_rel"] + [c for c in out.columns if c.endswith("_2030") and c not in last]
     new += last                     # the cull-cow beef, the young animals and the income items (1 December 2026), last
     out = out[[c for c in out.columns if c not in new] + new]
-    dest = ROOT / "capri_data" / "2017" / "supply" / "dairy_intensity.csv"
+    dest = DATA_DIR / "2017" / "supply" / "dairy_intensity.csv"
     out.to_csv(dest)
     print(f"wrote {dest.name}: {len(out)} regions, {int((out.q_source == 'CAPRI p_pmpQuadTechn').sum())} with CAPRI's own "
           f"PMP terms; low-yield share median {out.share_low.median():.2f}; milk low-high / mean median "

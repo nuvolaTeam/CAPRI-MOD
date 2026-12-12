@@ -12,6 +12,7 @@ from capri_mod.data.definitions import capri_ms
 from capri_mod.policy import cap14_premiums as C
 from capri_mod.policy.declared import PolicyRegions, declared_premiums, gams_sum
 from capri_mod.policy.premium_cut import EPS
+from capri_mod.paths import data_dir_of
 
 
 def _regions():
@@ -89,8 +90,8 @@ def test_the_cap14_declared_premiums_follow_capris_2030_reference():
     own NUTS 1 region, with Luxembourg's scheme; Latvia; a Finnish NUTS 1 region and Belgium's member-state row,
     re-aggregated by level."""
     root = Path(__file__).resolve().parents[2]
-    lev = pd.read_csv(root / "capri_data" / "2017" / "policy" / "cap14_entitlement_levels.csv")
-    ru = set(pd.read_csv(root / "capri_data" / "codes" / "regional_units.csv").region)
+    lev = pd.read_csv(data_dir_of(root) / "2017" / "policy" / "cap14_entitlement_levels.csv")
+    ru = set(pd.read_csv(data_dir_of(root) / "codes" / "regional_units.csv").region)
     units = sorted(set(lev.region) & ru)
     levels = {(r.region, r.activity): r.trd_kha for r in lev[lev.region.isin(units)].itertuples()}
     d1, _ = C.coupled_declarations(2030)
@@ -111,7 +112,7 @@ def test_the_complementary_national_payments_follow_capris_2030_reference():
     equals CAPRI's 2030 reference PRMD at all 2377 unit x activity x scheme records within 1e-6 (13 November 2026);
     written here: Poland's decoupled tobacco and area payments, Bulgaria's coupled sheep and goat payment."""
     root = Path(__file__).resolve().parents[2]
-    lev = pd.read_csv(root / "capri_data" / "2017" / "policy" / "cap14_entitlement_levels.csv")
+    lev = pd.read_csv(data_dir_of(root) / "2017" / "policy" / "cap14_entitlement_levels.csv")
     ms = ("PL000000", "BG000000")
     units = sorted({r for r in lev.region if capri_ms(r) in ms and r not in ms})
     levels = {(r.region, r.activity): r.trd_kha for r in lev.itertuples() if r.region in units}

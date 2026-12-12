@@ -25,7 +25,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from raw_set import ExportListing  # noqa: E402  (CAPRI's PELA listing, written from the raw set)
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "capri_data" / "2017" / "supply" / "pmp_own_price_elasticities.csv"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+OUT = DATA_DIR / "2017" / "supply" / "pmp_own_price_elasticities.csv"
 YEAR = "2005"
 REC = re.compile(r"^'([^']+)'\.'([^']+)'\.'([^']+)'\.'(\d{4})'\s+([-\d.Ee+]+)")
 

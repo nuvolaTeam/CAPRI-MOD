@@ -53,6 +53,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from gams_preproc import preprocess                                     # noqa: E402
 from _money import deflator                                             # noqa: E402
@@ -63,11 +66,11 @@ from capri_mod.supply.equations.tillage import (                       # noqa: E
     p_tillageCover_shares, IniShare_till, MaxIncrease_till, relSubs_till, Subs_till, pmpParsqr_till, pmpParlin_till)
 
 GAMS = SOURCES / "gams"
-CODES = ROOT / "capri_data" / "codes" / "capri"
+CODES = DATA_DIR / "codes" / "capri"
 TILLAGE = GAMS / "envind" / "tillage.gms"
-COVER = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "envind" / "tillageCover.parquet"
-SAVINGS = ROOT / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet"
-LEVELS = ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_marginal_terms_ref_2030.csv"
+COVER = DATA_DIR / "sources" / "raw" / "capri" / "dat" / "envind" / "tillageCover.parquet"
+SAVINGS = DATA_DIR / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet"
+LEVELS = DATA_DIR / "validation" / "greendeal_2030" / "capri_marginal_terms_ref_2030.csv"
 TECHS = ("ConsTill", "NoTill")
 #: the Green Deal settings that select tillage.gms's branches (refpol_endotech_all_sup.gms, set_global_variables.gms)
 GLOBALS = {"premcapmittech": "off", "ghgtechcali": "off", "noyieldeffect": "1", "endoleach": "on",

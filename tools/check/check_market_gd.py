@@ -33,8 +33,11 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
-TABLE = ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_gd_market_2030.csv"
+TABLE = DATA_DIR / "validation" / "greendeal_2030" / "capri_gd_market_2030.csv"
 #: the feed bulks whose change is passed per member state, FMIL included: a run passes every bulk of CAPRI's FEED_TRD
 #: (coupling/feed.py, mm.seen.feed_bulk_index), and the market's EU dairy feed follows the FMIL bulk where the feed
 #: bulks cover the product (demand.py); until 16 November 2026 FMIL was left out here, so the dairy products' feed use
@@ -53,7 +56,7 @@ def main():
 
     from capri_mod.data.loaders import load_all_data
     from capri_mod.market.market_module import MarketModule
-    data = load_all_data(ROOT / "capri_data")
+    data = load_all_data(DATA_DIR)
     data["market_year"] = 2030                         # CAPRI's 2030 market (the projection layer sets it in a run)
     mm = MarketModule(data)
     # calibrated at the reference before any scenario input is set (a run calibrates at the baseline and keeps it)

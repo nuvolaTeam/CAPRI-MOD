@@ -60,12 +60,15 @@ from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repositor
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 import sys as _sys
 _sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
 from _model_regions import CTRY as MS_CODE  # noqa: E402  CAPRI member-state codes (capri_member_state_codes.csv)
 CTRY_CAPRI = MS_CODE
 #: CAPRI's p_winterCoverShare0 (dat/policy/wintercovershare.gms as CSV)
-WCS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "policy" / "wintercovershare_p_winterCoverShare0.parquet"
+WCS = DATA_DIR / "sources" / "raw" / "capri" / "dat" / "policy" / "wintercovershare_p_winterCoverShare0.parquet"
 
 
 def DATA_CATC_LEVL_BAS() -> float:
@@ -159,7 +162,7 @@ def unit_values(year: int = 2030) -> dict:
     (capri_unit_values_ref_2030.csv); 2017, CAPREG's 2017 results' UVAG at "Y" (the kept extract capreg_y_2017.parquet,
     tools/lib/_year_io.capreg_y; CAPRI's base data, what its ex-post run values the inputs at)."""
     if int(year) == 2030:
-        uv = _read_csv(ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_unit_values_ref_2030.csv")
+        uv = _read_csv(DATA_DIR / "validation" / "greendeal_2030" / "capri_unit_values_ref_2030.csv")
         return {(r, p): float(x) for r, p, x in zip(uv.region, uv["product"], uv.uvag)}
     from _year_io import capreg_y
     t = capreg_y()
@@ -188,7 +191,7 @@ def main():
     ap.add_argument("--gams-dir", type=Path, default=SOURCES / "gams")
     ap.add_argument("--dump-dir", type=Path, default=SOURCES / "capreg")
     a = ap.parse_args()
-    terms = _read_csv(ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_marginal_terms_ref_2030.csv",
+    terms = _read_csv(DATA_DIR / "validation" / "greendeal_2030" / "capri_marginal_terms_ref_2030.csv",
                         header=None, names=["region", "act", "item", "value"], dtype=str)
     terms["value"] = pd.to_numeric(terms["value"], errors="coerce")
     lev = terms[terms["item"] == "LEVL"].pivot_table(index="region", columns="act", values="value")
@@ -256,7 +259,7 @@ def main():
                           "share": sum(f * share(c8 or ms, x, True) for x, f in w),
                           "share0": sum(f * share(c8 or ms, x, False) for x, f in w)})
     out = pd.DataFrame(rows)
-    dest = ROOT / "capri_data" / "2017" / "supply"
+    dest = DATA_DIR / "2017" / "supply"
     out.to_csv(dest / "cover_crops.csv", index=False)
     s = pd.DataFrame(srows)
     s[(s["share"] > 0) | (s["share0"] > 0)].to_csv(dest / "winter_cover_share.csv", index=False)

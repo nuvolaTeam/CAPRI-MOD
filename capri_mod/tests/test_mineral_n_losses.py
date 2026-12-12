@@ -2,6 +2,7 @@
 RUNTOTNETF_, GASRUNTOTNETF_, l. 3335-3394; NUTNED_ l. 1143, 1196) and the 2030 base mineral N rates."""
 import numpy as np
 import pytest
+from capri_mod.paths import DATA_DIR
 
 
 def _netf_inputs(region):
@@ -71,8 +72,6 @@ def test_base_mineral_n_from_capris_2030_reference():
     sum over the region's crops is CAPRI's purchases (npk_region_2030.csv mine_kt; RO05 78.7 kt where CAPRI's 2017
     rates on the 2030 levels gave 61 kt); the setting that chose the 2017 NMIN table is retired."""
     import pandas as pd
-    from pathlib import Path
-    DATA_DIR = Path(__file__).resolve().parents[2] / "capri_data"
     from capri_mod.environmental.environmental_module import EnvironmentalModule
     from capri_mod.settings import current
     assert "environment.base_mineral_n" not in current()

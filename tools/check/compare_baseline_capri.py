@@ -43,6 +43,7 @@ Compared, EU27, model baseline of a run saved by tools/run/run_f2f.py against CA
 
 Usage: python tools/check/compare_baseline_capri.py RUN.pkl [--csv OUT.csv]
 """
+import sys
 import argparse
 import json
 import pickle
@@ -53,6 +54,9 @@ __import__("sys").path.insert(0, str(__import__("pathlib").Path(__file__).resolv
 from capri_mod.io_results import load_run  # a run pickle or a stored run, "store:ROOT:SCENARIO[:RUN_ID]"
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 ACT = {"SWHE": "SWHE", "DWHE": "DWHE", "RYEM": "RYEM", "BARL": "BARL", "OATS": "OATS", "MAIZ": "MAIZ",
        "OCER": "OCER", "PARI": "PARI", "RAPE": "RAPE", "SUNF": "SUNF", "SOYA": "SOYA", "OOIL": "OOIL",
        "SUGB": "SUGB", "POTA": "POTA", "PULS": "PULS", "TOMA": "TOMA", "OVEG": "OVEG", "APPL": "APPL",
@@ -94,7 +98,7 @@ def capri_marketed_production():
     import csv
     from capri_mod.data.definitions import EU_MS_BLOCK
     out = {}
-    with open(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "market_prod_grof_2030.csv", newline="") as fh:
+    with open(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "market_prod_grof_2030.csv", newline="") as fh:
         for r in csv.DictReader(fh):
             if r["capri_ms"] in EU_MS_BLOCK:
                 out[r["product"]] = out.get(r["product"], 0.0) + float(r["prod_kt"])
@@ -109,10 +113,10 @@ def _sum(d, expr, f):
 
 def rows(o):
     ref_lv = {}
-    for line in open(ROOT / "capri_data" / "validation" / "capri_eu27_levels_2030_ref.csv").read().splitlines()[1:]:
+    for line in open(DATA_DIR / "validation" / "capri_eu27_levels_2030_ref.csv").read().splitlines()[1:]:
         k, v = line.split(",")
         ref_lv[k] = float(v)
-    bal = json.load(open(ROOT / "capri_data" / "validation" / "capri_eu27_market_balance_2030_ref.json"))["products"]
+    bal = json.load(open(DATA_DIR / "validation" / "capri_eu27_market_balance_2030_ref.json"))["products"]
     ab = o["act"][0]
     out = []
     for m, c in ACT.items():
@@ -125,7 +129,7 @@ def rows(o):
     try:
         import pandas as _pd
         from capri_mod.data.definitions import is_eu
-        rat = _pd.read_csv(ROOT / "capri_data" / "2017" / "supply" / "capri_level_ratio.csv", index_col=0,
+        rat = _pd.read_csv(DATA_DIR / "2017" / "supply" / "capri_level_ratio.csv", index_col=0,
                            float_precision="round_trip")
         reg = (o.get("act_regional") or (None,))[0] or {}
         for m, c in ACT_RATIO.items():
@@ -144,10 +148,10 @@ def rows(o):
                 out.append(("activity (CAPRI units)", m, c, tot, r30))
         # the 2017 base the same way: the model's 2017 herds of the EU units (animal_numbers.csv) over the same ratio
         # against CAPREG's EU27 2017 levels (the sum over the member states of res_17<CC>'s LEVL)
-        an = _pd.read_csv(ROOT / "capri_data" / "2017" / "supply" / "animal_numbers.csv", index_col=0,
+        an = _pd.read_csv(DATA_DIR / "2017" / "supply" / "animal_numbers.csv", index_col=0,
                           float_precision="round_trip")
         l17 = {}
-        for line in open(ROOT / "capri_data" / "validation" / "capri_eu27_levels_2017_capreg.csv").read().splitlines()[1:]:
+        for line in open(DATA_DIR / "validation" / "capri_eu27_levels_2017_capreg.csv").read().splitlines()[1:]:
             k, v = line.split(",")
             l17[k] = float(v)
         for m, col, c, u in (("BULF", "BULF", "BULF", 1.0), ("HFRS", "HEIF", "HEIF+HEIR", 1.0), ("PIGF", "PIGF", "PIGF", 1.0),
@@ -193,7 +197,7 @@ def rows(o):
             out.append(("domestic use", m, c, float(cons[m]), ru))
     # market prices: CAPRI's member states' PMRK weighted by their production (by market use where the EU produces
     # none), as the model's EU27 row weights its blocks; the same money (the market works in CAPRI's 2030 prices)
-    fp = ROOT / "capri_data" / "validation" / "capri_ms_market_prices_2030_ref.csv"
+    fp = DATA_DIR / "validation" / "capri_ms_market_prices_2030_ref.csv"
     if fp.exists():
         import csv as _csv
         pm = {}

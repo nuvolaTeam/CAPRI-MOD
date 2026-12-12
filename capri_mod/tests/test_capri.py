@@ -15,6 +15,8 @@ from capri_mod.tests._sources import read_source, source_records  # noqa: E402
 from capri_mod.data.inputs import trajectories_dir  # noqa: E402
 import os
 import sys
+from capri_mod.paths import DATA_DIR
+from capri_mod.paths import data_dir_of
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
@@ -26,7 +28,6 @@ ROOT = Path(__file__).resolve().parents[2]
 #: CAPRI's material outside git (tools/lib/paths.py, docs/EXTERNAL_SOURCES.md): a check that needs it is skipped
 #: where it is absent
 SOURCES = Path(os.environ.get("CAPRI_SOURCES") or ROOT / "capri_sources")
-DATA_DIR = ROOT / "capri_data"
 
 
 def _german_units(n):
@@ -484,7 +485,7 @@ def test_manure_trade_opens_at_capris_calibrated_constants():
     counted twice, KNOWN_ISSUES K251); a direction it trades has no opening cost (its constant is calibrated to its
     trade); the slopes are CAPRI's, 50 / (GROF / 100) (ES410000, N: 32.07 EUR per t per kt). In the model's money (EUR
     1000, 2017, per t), the 2030 deflator being the dual's."""
-    t = pd.read_csv(ROOT / "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_pool_market_2030.csv",
+    t = pd.read_csv(data_dir_of(ROOT) / "baselines/capri_greendeal_ref/1730/environment/manure_pool_market_2030.csv",
                     float_precision="round_trip")
     money = (t.dual_cal_eur_t / (1000.0 * t.dual_cal)).median()
     assert abs(money - 1.2772) < 1e-3
@@ -1187,7 +1188,7 @@ def test_entry_price_and_flexible_levy_are_capris():
 
 
 def test_the_flexible_levy_is_cut_at_the_pairs_own_specific_tariff(data):
-    """KNOWN_ISSUES K282: CAPRI cuts the flexible levy at the pair's specific tariff, FlexLevy_ =
+    """The EU's sugar levy (docs/KNOWN_ISSUES.md): CAPRI cuts the flexible levy at the pair's specific tariff, FlexLevy_ =
     ncpcm(v_flexLevyNotCut, v_tarSpec(RMTP, RMTP1), Z) (arm/market_model.gms l. 3258-3268). The EU's sugar from the
     LDCs enters at a preference of 0 (v_tarSpec fixed at 0; p_doubleZero has no entry for sugar), so it pays no levy and
     its import price follows its CIF; the levy cut at the bound rate DATA TARS (661 EUR/t) held its import price at the
@@ -1443,8 +1444,8 @@ def test_option_costsaving_drop_follows_capri(model):
     import pandas as pd
     from pathlib import Path
     root = Path(__file__).resolve().parents[2]
-    cs = read_source(root / "capri_data" / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
-    md = pd.read_csv(root / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
+    cs = read_source(data_dir_of(root) / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
+    md = pd.read_csv(data_dir_of(root) / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
     ratio = model.data["capri_level_ratio"]
     lev = {(r.region, r.activity): float(r.value) for r in md[md["item"] == "LEVL"].itertuples()}
 
@@ -1628,7 +1629,7 @@ def test_data_headers_are_ascii():
     import pathlib
     import csv
     offenders = []
-    for p in (_repo_root() / "capri_data").rglob("*.csv"):
+    for p in (data_dir_of(_repo_root())).rglob("*.csv"):
         if p.stem.endswith("_original"):
             continue
         try:
@@ -1641,7 +1642,7 @@ def test_data_headers_are_ascii():
             offenders.append(f"{p.name}: {bad}")
     # the Parquet tables (capri_data/sources since 8 November 2026): their column names
     import pyarrow.parquet as _pq
-    for p in (_repo_root() / "capri_data").rglob("*.parquet"):
+    for p in (data_dir_of(_repo_root())).rglob("*.parquet"):
         bad = [h for h in _pq.read_schema(p).names if any(ord(ch) > 127 for ch in h)]
         if bad:
             offenders.append(f"{p.name}: {bad}")
@@ -1696,7 +1697,7 @@ def test_synthetic_base_activities_excluded_from_elasticity_wiring():
         return out
 
     root = _repo_root()
-    areas = pd.read_csv(root / "capri_data/2017/supply/base_areas.csv", index_col=0)
+    areas = pd.read_csv(data_dir_of(root) / "2017/supply/base_areas.csv", index_col=0)
     blocked = detect_synthetic_base_activities(areas)
     assert not blocked, (
         f"{sorted(blocked)} still look like placeholders (constant across "
@@ -1717,9 +1718,9 @@ def test_elasticity_provenance_is_complete():
     from capri_mod.utils.utils import calibrate_supply_elasticities
 
     root = _repo_root()
-    areas = pd.read_csv(root / "capri_data/2017/supply/base_areas.csv", index_col=0)
+    areas = pd.read_csv(data_dir_of(root) / "2017/supply/base_areas.csv", index_col=0)
     eps, prov, summary = build_elasticity_table(
-        root / "capri_data", list(areas.index), ALL_ACTIVITIES,
+        data_dir_of(root), list(areas.index), ALL_ACTIVITIES,
         calibrate_supply_elasticities(areas), base_areas=areas)
     assert prov.notna().all().all()
     # no literature defaults since 23 October 2026: a cell without a CAPRI value is NaN, labelled NO_CAPRI_VALUE
@@ -1751,7 +1752,7 @@ def test_schema_declares_every_input_and_all_files_exist():
     import pandas as pd
 
     root = _repo_root()
-    tables = json.loads((root / "capri_data/schema/schema.json").read_text())["tables"]
+    tables = json.loads((data_dir_of(root) / "schema/schema.json").read_text())["tables"]
     assert len(tables) >= 300, "declarations unexpectedly few"
 
     missing, unreadable, unknown = [], [], []
@@ -1788,7 +1789,7 @@ def test_schema_coverage_has_not_regressed():
     import pandas as pd
 
     root = _repo_root()
-    tables = json.loads((root / "capri_data/schema/schema.json").read_text())["tables"]
+    tables = json.loads((data_dir_of(root) / "schema/schema.json").read_text())["tables"]
     real_natures = {"capri", "capri-publication"}
 
     real = total = 0
@@ -1814,7 +1815,11 @@ def test_schema_coverage_has_not_regressed():
     assert frac >= 0.80, (
         f"CAPRI-origin cell coverage {frac:.1%} below floor 80% -- "
         "a declared input may have silently emptied")
-    emptied = {n: r for n, r in per_input.items() if r < 0.05}
+    # files whose numbers are zero in CAPRI's own data, not by a lost read: the market pairs whose specific tariff
+    # CAPRI fixes away from the measure's rate (v_tarSpec of data_market_<year>, lower == upper) are all duty-free
+    # access at 0 (the EU's imports of sugar, rice and the cereals from the least developed countries)
+    zero_in_capri = ("border_levy_pairs_",)
+    emptied = {n: r for n, r in per_input.items() if r < 0.05 and not Path(n).name.startswith(zero_in_capri)}
     assert not emptied, (
         f"CAPRI-origin inputs nearly empty (silent-drop?): "
         f"{ {n: f'{r:.1%}' for n, r in emptied.items()} }")
@@ -2480,7 +2485,7 @@ def test_permanent_crop_elasticities_match_capri(data):
     from capri_mod.utils.utils import calibrate_supply_elasticities
 
     areas = data["areas"]
-    eps, prov, _ = build_elasticity_table(Path(_repo_root()) / "capri_data", list(areas.index), ALL_ACTIVITIES,
+    eps, prov, _ = build_elasticity_table(data_dir_of(Path(_repo_root())), list(areas.index), ALL_ACTIVITIES,
                                           calibrate_supply_elasticities(areas), base_areas=areas)
     capri = {"APPL": 0.218, "OFRU": 0.189, "CITR": 0.184,
              "TAGR": 0.216, "TWIN": 0.176, "TOMA": 0.668, "OVEG": 0.663}
@@ -2859,7 +2864,7 @@ def test_fitness_for_use_is_consistent_with_the_model():
     from capri_mod.fitness import check
 
     root = _repo_root()
-    doc = json.load(open(root / "capri_data" / "FITNESS_FOR_USE.json", encoding="utf-8"))
+    doc = json.load(open(data_dir_of(root) / "FITNESS_FOR_USE.json", encoding="utf-8"))
     allowed = set(doc["_status_values"])
     entries = doc["outputs"]
     assert entries, "no outputs declared"
@@ -2872,7 +2877,7 @@ def test_fitness_for_use_is_consistent_with_the_model():
 
     # every region named in a scope must be a real NUTS-2 region or a real
     # trade region -- the model has both, and they are different sets
-    areas = pd.read_csv(root / "capri_data/2017/supply/base_areas.csv", index_col=0)
+    areas = pd.read_csv(data_dir_of(root) / "2017/supply/base_areas.csv", index_col=0)
     from capri_mod.data.definitions import ALL_TRADE_REGIONS
     known = set(areas.index) | set(ALL_TRADE_REGIONS)
     for key, e in entries.items():
@@ -3125,11 +3130,11 @@ def test_catch_crops_cost_is_capris_rule():
     spec = importlib.util.spec_from_file_location("bcc", ROOT / "tools" / "build" / "build_cover_crops.py")
     bcc = importlib.util.module_from_spec(spec); spec.loader.exec_module(bcc)
     rule = bcc.catc_costs(SOURCES / "capreg", _money.deflator(2030))
-    cc = pd.read_csv(ROOT / "capri_data" / "2017" / "supply" / "cover_crops.csv", float_precision="round_trip")
+    cc = pd.read_csv(DATA_DIR / "2017" / "supply" / "cover_crops.csv", float_precision="round_trip")
     assert set(cc.cost_source) == {"rule"}
     for r_, c_, x in zip(cc.region, cc.capri_region, cc.catc_cost_eur_ha_2030):
         assert abs(rule[c_] - x) <= 1e-9 * max(1.0, abs(x)), r_
-    t = pd.read_csv(ROOT / "capri_data" / "validation" / "greendeal_2030" / "capri_marginal_terms_ref_2030.csv",
+    t = pd.read_csv(DATA_DIR / "validation" / "greendeal_2030" / "capri_marginal_terms_ref_2030.csv",
                     header=None, names=["region", "act", "item", "value"], dtype=str)
     toin = {r_: float(v) / _money.deflator(2030) for r_, a_, i_, v in zip(t.region, t.act, t["item"], t.value)
             if a_ == "CATC" and i_ == "TOIN"}
@@ -3880,10 +3885,9 @@ def test_projection_trajectory_moves_every_livestock_yield(data):
     against CAPRI's 154). Every livestock activity whose output follows its yield must have a 2030 factor for every
     region that keeps it - its own, or the EU growth fallback - and dairy cows a regional one."""
     import json
-    from pathlib import Path
     from capri_mod.projection.projection_module import ProjectionModule
     from capri_mod.projection import scenario_io
-    t = scenario_io.read(Path(__file__).resolve().parents[2] / "capri_data" / "scenarios" / "capri_ref_2030")
+    t = scenario_io.read(DATA_DIR / "scenarios" / "capri_ref_2030")
     reg, gro = t["regional"]["yields"], t["growth"]["yields"]
     herds = data["animal_numbers"]
     for a in ProjectionModule.LIVESTOCK_YIELD:
@@ -4212,8 +4216,8 @@ def test_lamb_balance_links_sheep_activities():
 
 
 def test_the_gl_terms_of_capri_mod_s_own_calibration(data):
-    """market.gl_terms "recipe" (block M1 of the market calibration, capri_mod/pipeline/market_calibration; KNOWN_ISSUES
-    K280): the GL food demand reads capri-mod's own calibration (gl_demand_*_2030_recipe.csv). At the calibration point
+    """market.gl_terms "recipe" (the first block of the market calibration, capri_mod/pipeline/market_calibration;
+    docs/KNOWN_ISSUES.md: the GL demand calibration's commitments): the GL food demand reads capri-mod's own calibration (gl_demand_*_2030_recipe.csv). At the calibration point
     it gives the same demand as CAPRI's terms, and its price elasticities are CAPRI's within 1% (DE000000's pork); its
     commitments differ where CAPRI's solver stopped inside their bounds."""
     import numpy as np
@@ -4496,9 +4500,8 @@ def test_n_cascade_reproduces_capri():
     the gaseous total and the runoff, for the animal activities of DE11, NL22, PL22 and DK."""
     import csv
     from collections import defaultdict
-    from pathlib import Path
     from capri_mod.supply import n_cascade as nc
-    p = Path(__file__).resolve().parents[2] / "capri_data" / "validation" / "n_cascade_capri_gd2030.csv"
+    p = DATA_DIR / "validation" / "n_cascade_capri_gd2030.csv"
     R = defaultdict(dict)
     with open(p) as fh:
         for r in csv.DictReader(fh):
@@ -4535,8 +4538,7 @@ def test_ad_option_reproduces_capri():
     run's feed data, not in hand)."""
     import csv
     from collections import defaultdict
-    from pathlib import Path
-    root = Path(__file__).resolve().parents[2] / "capri_data"
+    root = DATA_DIR
     R = defaultdict(dict)
     with open(root / "validation" / "n_cascade_capri_gd2030.csv") as fh:
         for r in csv.DictReader(fh):
@@ -4569,10 +4571,9 @@ def test_ad_ch4_factor_and_dairy_switch():
     """Anaerobic digestion on manure CH4: 1 - (s / L(1-G)) (1 - QE_AD/QE_NOC) against the base share (CAPRI's
     MC_GHG_Miti_Factor); for dairy cows applied by default (ad_dairy_ch4 = "fix"), none with "capri" (CAPRI as coded,
     ad_data_and_cali.gms l. 588)."""
-    from pathlib import Path
     from capri_mod.environmental.environmental_module import EnvironmentalModule
     from capri_mod.supply import ammonia_techs as _at
-    d = (Path(__file__).resolve().parents[2] / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement"
+    d = (DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement"
          / "ammonia" / "ammonia_tech_model_2030.csv")
     tm = _at.load(d)
     env = EnvironmentalModule.__new__(EnvironmentalModule)
@@ -4602,9 +4603,8 @@ def test_n_leaching_follows_capri():
     "consistent")."""
     import csv
     from collections import defaultdict
-    from pathlib import Path
     from capri_mod.supply import n_cascade as nc, n_leaching as nl
-    root = Path(__file__).resolve().parents[2] / "capri_data"
+    root = DATA_DIR
     D = defaultdict(dict)
     for r in source_records(root / "sources" / "intermediate" / "capri_res" / "gd2030_endotech_ini_nbalance.parquet"):
         D[r["region"]][r["item"]] = float(r["value"])
@@ -5113,12 +5113,12 @@ def test_capri_land_rents_at_the_2030_calibration_point(model):
     reproduce the 2030 base. (Later rounds are at the baseline market's own prices, in CAPRI's market calibration: their drift is K120's.)"""
     from capri_mod.projection import ProjectionModule, BaselineTrajectory
     root = _repo_root()
-    traj = BaselineTrajectory.from_file(str(root / "capri_data" / "scenarios" / "capri_ref_2030"))
-    pmod = ProjectionModule(model, traj, capri_prices_dir=str(trajectories_dir(root / "capri_data", 2030)))
+    traj = BaselineTrajectory.from_file(str(data_dir_of(root) / "scenarios" / "capri_ref_2030"))
+    pmod = ProjectionModule(model, traj, capri_prices_dir=str(trajectories_dir(data_dir_of(root), 2030)))
     res = pmod.run(years=[2030], regions=["IR010000"], max_outer_iter=2)
     pm = getattr(pmod, "_last_projected_model", None) or model
     mo = pm.supply_module._models["IR010000"]
-    rents = pd.read_csv(root / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "land_rents_2030.csv", index_col=0).loc["IR010000"]
+    rents = pd.read_csv(data_dir_of(root) / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "land_rents_2030.csv", index_col=0).loc["IR010000"]
     rr = mo.ev.land_rent_rows
     assert abs(rr["arable_land"] - rents["rent_arac"]) < 1e-6 and abs(rr["grassland"] - rents["rent_gras"]) < 1e-6
     assert (getattr(mo.par, "nlp_cal", None) or {}).get("residual", 1.0) < 1e-6
@@ -6294,8 +6294,8 @@ def test_entitlement_limit_in_the_2030_regional_model(model):
     from capri_mod.supply import entitlements as E
 
     root = _repo_root()
-    traj = BaselineTrajectory.from_file(str(root / "capri_data" / "scenarios" / "capri_ref_2030"))
-    pmod = ProjectionModule(model, traj, capri_prices_dir=str(trajectories_dir(root / "capri_data", 2030)))
+    traj = BaselineTrajectory.from_file(str(data_dir_of(root) / "scenarios" / "capri_ref_2030"))
+    pmod = ProjectionModule(model, traj, capri_prices_dir=str(trajectories_dir(data_dir_of(root), 2030)))
     res = pmod.run(years=[2030], regions=["IR020000"], max_outer_iter=2)
     pm = getattr(pmod, "_last_projected_model", None) or model
     mo = pm.supply_module._models["IR020000"]
@@ -6324,8 +6324,8 @@ def test_milk_for_feeding_is_capris_balance(model):
     from capri_mod.projection import ProjectionModule, BaselineTrajectory
 
     root = _repo_root()
-    traj = BaselineTrajectory.from_file(str(root / "capri_data" / "scenarios" / "capri_ref_2030"))
-    pmod = ProjectionModule(model, traj, capri_prices_dir=str(trajectories_dir(root / "capri_data", 2030)))
+    traj = BaselineTrajectory.from_file(str(data_dir_of(root) / "scenarios" / "capri_ref_2030"))
+    pmod = ProjectionModule(model, traj, capri_prices_dir=str(trajectories_dir(data_dir_of(root), 2030)))
     pmod.run(years=[2030], regions=["ES410000"], max_outer_iter=1)
     pm = getattr(pmod, "_last_projected_model", None) or model
     mo = pm.supply_module._models["ES410000"]
@@ -6355,8 +6355,8 @@ def test_the_straw_balance_is_capris_and_slack_at_the_2030_base(model):
     from capri_mod.projection import ProjectionModule, BaselineTrajectory
 
     root = _repo_root()
-    traj = BaselineTrajectory.from_file(str(root / "capri_data" / "scenarios" / "capri_ref_2030"))
-    pmod = ProjectionModule(model, traj, capri_prices_dir=str(trajectories_dir(root / "capri_data", 2030)))
+    traj = BaselineTrajectory.from_file(str(data_dir_of(root) / "scenarios" / "capri_ref_2030"))
+    pmod = ProjectionModule(model, traj, capri_prices_dir=str(trajectories_dir(data_dir_of(root), 2030)))
     pmod.run(years=[2030], regions=["FR630000"], max_outer_iter=1)
     pm = getattr(pmod, "_last_projected_model", None) or model
     mo = pm.supply_module._models["FR630000"]
@@ -6382,8 +6382,8 @@ def test_the_entitlement_overshoot_keeps_its_cut_in_the_nlp_calibration(model):
     from capri_mod.projection import ProjectionModule, BaselineTrajectory
 
     root = _repo_root()
-    traj = BaselineTrajectory.from_file(str(root / "capri_data" / "scenarios" / "capri_ref_2030"))
-    pmod = ProjectionModule(model, traj, capri_prices_dir=str(trajectories_dir(root / "capri_data", 2030)))
+    traj = BaselineTrajectory.from_file(str(data_dir_of(root) / "scenarios" / "capri_ref_2030"))
+    pmod = ProjectionModule(model, traj, capri_prices_dir=str(trajectories_dir(data_dir_of(root), 2030)))
     pmod.run(years=[2030], regions=["PL110000"], max_outer_iter=1)
     pm = getattr(pmod, "_last_projected_model", None) or model
     mo = pm.supply_module._models["PL110000"]
@@ -6410,8 +6410,8 @@ def test_the_entitlement_row_keeps_capris_calibration_multiplier(model):
     root = _repo_root()
     assert E.cal_dual("PL110000", 2030) == pytest.approx(139.767416865383 / 1.2772161225411156, rel=1e-6)
     assert E.cal_dual("PL120000", 2030) < 1e-3                       # CAPRI's solve: 0.00019, about 0
-    traj = BaselineTrajectory.from_file(str(root / "capri_data" / "scenarios" / "capri_ref_2030"))
-    pmod = ProjectionModule(model, traj, capri_prices_dir=str(trajectories_dir(root / "capri_data", 2030)))
+    traj = BaselineTrajectory.from_file(str(data_dir_of(root) / "scenarios" / "capri_ref_2030"))
+    pmod = ProjectionModule(model, traj, capri_prices_dir=str(trajectories_dir(data_dir_of(root), 2030)))
     res = pmod.run(years=[2030], regions=["PL110000"], max_outer_iter=1)
     pm = getattr(pmod, "_last_projected_model", None) or model
     mo = pm.supply_module._models["PL110000"]

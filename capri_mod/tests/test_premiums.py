@@ -12,14 +12,15 @@ import pytest
 
 from capri_mod.data.definitions import capri_ms
 from capri_mod.policy import premiums as PM
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture(scope="module")
 def cut_2030():
-    lev = pd.read_csv(ROOT / "capri_data" / "2017" / "policy" / "cap14_entitlement_levels.csv")
-    ru = set(pd.read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv").region)
+    lev = pd.read_csv(DATA_DIR / "2017" / "policy" / "cap14_entitlement_levels.csv")
+    ru = set(pd.read_csv(DATA_DIR / "codes" / "regional_units.csv").region)
     units = sorted(u for u in set(lev.region) & ru if capri_ms(u) in ("IR000000", "FI000000", "EL000000",
                                                                        "DE000000", "FR000000"))
     levels = {(r.region, r.activity): r.trd_kha for r in lev.itertuples() if r.region in set(units)}

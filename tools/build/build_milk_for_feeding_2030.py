@@ -34,13 +34,16 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from paths import BASELINE_REF  # noqa: E402  (CAPRI's material outside the repository)
 from _grep import lines  # noqa: E402  (a listing's lines, plain or zipped)
 import _money  # noqa: E402
 
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "feed" / "milk_for_feeding_2030.csv"
-REGIONS = ROOT / "capri_data" / "codes" / "regional_units.csv"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "feed" / "milk_for_feeding_2030.csv"
+REGIONS = DATA_DIR / "codes" / "regional_units.csv"
 #: CAPRI's non-tradable milk outputs and the feeds they are fed as (FEED_TO_O)
 FEED_OF = {"COMF": "FCOM", "SGMF": "FSGM"}
 #: CAPRI's producing activities (PACT_TO_O) and the model's animal (DCOL and DCOH: DCOW's per head)

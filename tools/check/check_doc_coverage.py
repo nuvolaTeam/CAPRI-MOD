@@ -31,6 +31,7 @@ from pathlib import Path
 def check_readme_counts(root: Path) -> list:
     import re, json, sys as _sys
     _sys.path.insert(0, str(root))
+    from capri_mod.paths import data_dir_of
     from capri_mod.data.definitions import CROPS, ANIMALS, MARKET_COMMODITIES
     import ast as _ast
     # the tests as pytest collects them (both test folders of pyproject's testpaths, parametrized cases each counted),
@@ -52,7 +53,7 @@ def check_readme_counts(root: Path) -> list:
         "activities": len(CROPS) + len(ANIMALS),
         "crops": len(CROPS),
         "livestock": len(ANIMALS),
-        "declared data files": len(json.load(open(root / "capri_data" / "schema" / "schema.json"))["tables"]),
+        "declared data files": len(json.load(open(data_dir_of(root) / "schema" / "schema.json"))["tables"]),
     }
     patterns = {
         "tests": [r"\| Test suite \| (\d+) tests"],

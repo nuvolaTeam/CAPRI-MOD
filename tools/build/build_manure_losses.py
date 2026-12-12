@@ -33,6 +33,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from paths import EXPORTS  # noqa: E402  (CAPRI's material outside the repository)
 
 _ROOT = Path(__file__).resolve().parents[2]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 import sys as _sys
 _sys.path[:0] = [str(_ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
 from _model_regions import CTRY as MS_CODE  # noqa: E402  CAPRI member-state codes (capri_member_state_codes.csv)
@@ -81,7 +84,7 @@ def read(zpath: Path):
     return v
 
 
-KEEP17 = _ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "capreg" / "animals_levl_mann_2017.parquet"
+KEEP17 = DATA_DIR / "sources" / "raw" / "capri" / "results" / "capreg" / "animals_levl_mann_2017.parquet"
 
 
 def capreg_animals_2017(download: bool = False) -> dict:
@@ -170,7 +173,7 @@ def main() -> None:
                     den[m] += lev * mann
         return {m: num[m] / den[m] for m in num if den[m] > 0}
 
-    areas = _read_csv(_ROOT / "capri_data" / "2017" / "supply" / "base_areas.csv", index_col=0)
+    areas = _read_csv(DATA_DIR / "2017" / "supply" / "base_areas.csv", index_col=0)
     sp = importlib.util.spec_from_file_location("_mr", _ROOT / "tools" / "lib" / "_model_regions.py")
     mr = importlib.util.module_from_spec(sp); sp.loader.exec_module(mr)
     _c2g, groups = mr.capri_groups(list(areas.index))
@@ -186,8 +189,8 @@ def main() -> None:
             kind = "regional" if a in own else "national"
             rows.append(dict(region=reg, animal=a, loss_share=s, source=kind))
             src[kind] += 1
-    dest = (_ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "manure_housing_losses_2030.csv"
-            if args.year == 2030 else _ROOT / "capri_data" / "2017" / "environment" / "manure_housing_losses_2017.csv")
+    dest = (DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "manure_housing_losses_2030.csv"
+            if args.year == 2030 else DATA_DIR / "2017" / "environment" / "manure_housing_losses_2017.csv")
     pd.DataFrame(rows).to_csv(dest, index=False)
     print(f"wrote {dest}: {len(rows)} rows, {len({r['region'] for r in rows})} regions ({dict(src)})")
 

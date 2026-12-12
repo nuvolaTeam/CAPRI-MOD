@@ -55,6 +55,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 sys.path.insert(0, str(ROOT / "tools" / "build"))
 sys.path.insert(0, str(ROOT))
@@ -126,7 +129,7 @@ def main() -> None:
     from raw_set import ReferenceDir      # sim_ini_21730's listings from the raw set (until 9 Dec 2026 capri_sources)
     a.sets = a.sets or ReferenceDir()
     a.simini = a.simini or ReferenceDir()
-    out = ROOT / "capri_data" / a.base_year / "policy"
+    out = DATA_DIR / a.base_year / "policy"
     text = (a.gams / MTR).read_text(encoding="latin-1")
 
     def labels(name):

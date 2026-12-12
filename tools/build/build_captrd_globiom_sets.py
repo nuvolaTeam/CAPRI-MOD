@@ -29,6 +29,9 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 import gams_preproc as GP                                  # noqa: E402
 import gams_sets as G                                      # noqa: E402
@@ -36,7 +39,7 @@ from paths import REFERENCE, SOURCES                       # noqa: E402
 
 GAMS = SOURCES / "gams"
 SIMINI = REFERENCE / "sets" / "simini_21730"
-OUT = ROOT / "capri_data" / "pipeline" / "captrd" / "sets" / "globiom"
+OUT = DATA_DIR / "pipeline" / "captrd" / "sets" / "globiom"
 CONTROL = {"GlobiomVersion": "Globiom_EU", "BAS": "17", "BaseYear_lst2": "17"}
 #: the sets written, as convert_globiom.gms names them
 SETS = ["longYr", "longYrSel", "longYrSelWo00", "PROCPR", "GLOBIOMrows", "vegoil", "GLOBIOM_TO_ROWS", "GLOBIOMcols",
@@ -100,7 +103,7 @@ def main() -> None:
             hdr = next(r)
             k = sum(1 for h in hdr if h.startswith("d"))
             _write(OUT / f"{n.lower()}.csv", [tuple(row[:k]) for row in r])
-    p = ROOT / "capri_data" / "pipeline" / "captrd" / "dat" / "globiom_scenarios.csv"
+    p = DATA_DIR / "pipeline" / "captrd" / "dat" / "globiom_scenarios.csv"
     with open(p, "w", newline="") as fh:
         w = csv.writer(fh, lineterminator="\n")
         w.writerow(["scenario", "glo_scen", "file", "macro_scen", "bioen_scen", "iea_scen"])

@@ -43,6 +43,7 @@ CAMF, FI200000's and NO070000's POUF).
 """
 from __future__ import annotations
 
+import sys
 import csv
 from collections import defaultdict
 from pathlib import Path
@@ -55,7 +56,10 @@ _sys_nc.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent
 from _model_regions import national_code as _national_code  # noqa: E402  (TUR for Turkey's units, 4 November 2026)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-D = ROOT / "capri_data" / "2017" / "abatement" / "ammonia"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+D = DATA_DIR / "2017" / "abatement" / "ammonia"
 
 # MITERRA types of CAPRI's animal activities (ammo_tech.gms map_ani_liquid / map_ani_solid, l. 1704-1750)
 CATTLE = ("SCOW", "BULL", "BULH", "BULF", "HEIL", "HEIH", "HEIF", "HEIR", "CAMF", "CAFF", "CAMR", "CAFR")
@@ -112,7 +116,7 @@ def _effects(pairs, _unused, rows_a, frs, year=2030):
     from _sources_io import read_source, write_source
     _eff = ("ammonia_technology_effects.parquet" if int(year) == 2030
             else f"ammonia_technology_effects_{int(year)}.parquet")    # build_ammonia_technologies.effects_path
-    for r in read_source(Path(__file__).resolve().parents[2] / "capri_data" / "sources" / "intermediate" / "ammonia"
+    for r in read_source(DATA_DIR / "sources" / "intermediate" / "ammonia"
                          / _eff).itertuples():
         E[(r.region, r.activity)][(r.technology, r.item)] = float(r.reduction)
     LIT = defaultdict(dict)

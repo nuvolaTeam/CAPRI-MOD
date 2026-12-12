@@ -5,16 +5,16 @@ tools/build/build_ammonia_tech_inputs.py writes them (capri_data/2017/abatement/
 The labels are compared without case, as GAMS compares them (the files write NOx, LowEm, Ureum; CAPRI's code NOX,
 lowEm, ureum): every label but the region and the year is upper-cased here. The region codes and the years are kept.
 
-    from capri_mod.environmental.miterra_inputs import read_miterra_inputs
+    from capri_mod.pipeline.capreg.miterra_inputs import read_miterra_inputs
     M = read_miterra_inputs()          # {"RCEmissions": {(country, ATMODEL, ITEM): value}, ...}
 """
 from __future__ import annotations
 
 import csv
 from pathlib import Path
+from capri_mod.paths import DATA_DIR
 
-ROOT = Path(__file__).resolve().parents[2]
-AMMONIA = ROOT / "capri_data" / "2017" / "abatement" / "ammonia"
+AMMONIA = DATA_DIR / "2017" / "abatement" / "ammonia"
 
 #: CAPRI's parameter -> (file stem, its key columns in CAPRI's index order). "region" holds MITERRA's country or region
 #: (reg), "year" the scenario year; both kept as written, every other label upper-cased.

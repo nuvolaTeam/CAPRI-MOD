@@ -42,6 +42,7 @@ Output: capri_data/2017/abatement/fert_side_effects.csv (region, technology, ite
     python tools/build/build_fert_side_effects.py
 """
 from __future__ import annotations
+import sys
 import importlib.util, json
 from pathlib import Path
 
@@ -54,6 +55,9 @@ from _model_regions import national_code as _national_code  # noqa: E402  (TUR f
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 ITEMS = ("N2OSYN", "NH3SYN")
 NOX_MIN = ("NOXSYN",)
 MAN_ITEMS = ("NH3APP", "N2OAPP")
@@ -62,8 +66,8 @@ NO3_MAN = ("NO3MLEA", "NO3MRUN")
 #: the options on applied manure: CAPRI's technology -> the model's (target N2OMAN), and their items (mitiman)
 MAN_TECHS = {"NITR_INH": "NITR_INH_MAN", "FERTTIME": "FERTTIME_MAN"}
 MAN_NOX = ("NOXAPP",)
-RAW = ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "scen" / "ghgtech"
-INTER = ROOT / "capri_data" / "sources" / "intermediate" / "ghgtech"
+RAW = DATA_DIR / "sources" / "raw" / "capri" / "dat" / "scen" / "ghgtech"
+INTER = DATA_DIR / "sources" / "intermediate" / "ghgtech"
 
 
 def no3_records():
@@ -117,7 +121,7 @@ def man_weighted():
     mm = full[full["technology"].isin(sorted(MAN_TECHS)) & full["system"].isin(["LIQUID", "SOLID"])
               & full["item"].isin(items)].astype({"value": float})
     from _year_io import ypath
-    A = ROOT / "capri_data" / "2017" / "abatement" / "ammonia"
+    A = DATA_DIR / "2017" / "abatement" / "ammonia"
     fac = _read_csv(ypath("abatement/ammonia/n_cascade_factors_{SIMY}.csv", 2017))      # tsl: of no year (K253, K261)
     tsl = {(r.region[:2], r.activity): float(r.value) for r in fac[fac.factor == "tsl"].itertuples()
            if r.region.endswith("000000")}
@@ -153,7 +157,7 @@ def man_weighted():
 def main():
     spec = importlib.util.spec_from_file_location("_mr", ROOT / "tools" / "lib" / "_model_regions.py")
     mr = importlib.util.module_from_spec(spec); spec.loader.exec_module(mr)
-    raw = read_source(ROOT / "capri_data" / "sources" / "raw" / "capri" / "dat" / "scen" / "ghgtech" / "LitRevFertTech_p_litRevFertTechs.parquet")
+    raw = read_source(DATA_DIR / "sources" / "raw" / "capri" / "dat" / "scen" / "ghgtech" / "LitRevFertTech_p_litRevFertTechs.parquet")
     m = raw[(raw["system"] == "Mineral") & raw["item"].isin(ITEMS)][["region", "technology", "item", "value"]]
     mm = pd.DataFrame([(r, t_, i, v) for (r, t_, i), v in man_weighted().items()],
                       columns=["region", "technology", "item", "value"])
@@ -194,7 +198,7 @@ def main():
                         rows.append((reg, t, i, med[(ms, t, i)], ms + " median"))
                 n_med += 1
     out = pd.DataFrame(rows, columns=["region", "technology", "item", "value", "capri_region"])
-    dest = ROOT / "capri_data" / "2017" / "abatement" / "fert_side_effects.csv"
+    dest = DATA_DIR / "2017" / "abatement" / "fert_side_effects.csv"
     out.to_csv(dest, index=False)
     print(f"wrote {dest.name}: {out.region.nunique()} regions ({n_reg} regional, {n_nat} national entries, {n_med} country medians); "
           + ", ".join(f"{i} median {out[out.item == i].value.median():+.3f}" for i in ITEMS + NOX_MIN + MAN_ITEMS + MAN_NOX + NO3_MIN + NO3_MAN))

@@ -21,11 +21,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "capri_data" / "2017" / "supply" / "mineral_n_price.csv"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+OUT = DATA_DIR / "2017" / "supply" / "mineral_n_price.csv"
 
 
 def main(dump_dir: Path) -> None:
-    with open(ROOT / "capri_data" / "codes" / "capri_member_state_codes.csv", newline="") as f:
+    with open(DATA_DIR / "codes" / "capri_member_state_codes.csv", newline="") as f:
         codes = [(r["nuts_prefix"], r["capri_ms"]) for r in csv.DictReader(f)]
     rows = []
     for ms in sorted({c for _, c in codes}):

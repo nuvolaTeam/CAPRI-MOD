@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -28,6 +29,9 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import data_dir_of  # noqa: E402  (the data root: capri_mod/paths.py)
 
 
 def cell_coverage(path: Path) -> tuple[int, int]:
@@ -47,7 +51,7 @@ def main() -> None:
     ap.add_argument("--root", type=Path, default=ROOT)
     ap.add_argument("--json", type=Path, default=None)
     args = ap.parse_args()
-    tables = json.loads((args.root / "capri_data" / "schema" / "schema.json").read_text())["tables"]
+    tables = json.loads((data_dir_of(args.root) / "schema" / "schema.json").read_text())["tables"]
 
     report = {"files": {}, "by_nature": {}, "issues": []}
     nz_by_nature = Counter()

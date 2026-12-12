@@ -26,6 +26,9 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 
 
@@ -38,7 +41,7 @@ def main() -> None:
     from capri_mod.market.market_module import MarketModule
     from capri_mod.market.market_chain import build
     from capri_mod.market.market_bounds import capri_start_bounds
-    data = load_all_data(ROOT / "capri_data")
+    data = load_all_data(DATA_DIR)
     data["market_year"] = 2030
     mm = MarketModule(data)
     exo = mm.capri_base_supply_rows()

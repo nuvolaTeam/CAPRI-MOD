@@ -28,8 +28,9 @@ from typing import Any, Callable, Optional
 import pandas as pd
 
 from capri_mod.tableio import read_input
+from capri_mod.paths import DATA_DIR
 
-REPO_DATA = Path(__file__).resolve().parents[2] / "capri_data"
+REPO_DATA = DATA_DIR
 
 
 def year_of_file(name: str, base_year: str) -> Optional[str]:

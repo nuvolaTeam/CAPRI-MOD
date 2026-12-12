@@ -34,9 +34,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
-OUT = ROOT / "capri_data" / "2017" / "environment" / "manure_value_cal_2017.csv"
-START = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "manure_pool_market_2030.csv"
+OUT = DATA_DIR / "2017" / "environment" / "manure_value_cal_2017.csv"
+START = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "manure_pool_market_2030.csv"
 FOUT = {"N": "MANN", "P": "MANP", "K": "MANK"}
 
 
@@ -69,7 +72,7 @@ def base_pass(regions=None) -> dict:
     # the values are the first supply pass's, at the base prices, before the market: the market's supply functions
     # (market.market_supply_nq, a measured Hessian of hours for the EU) do not enter them, so they are not built
     with override({"projection.sim_year": 2017, "market.market_supply_nq": False}):
-        m = CAPRIModel(data_dir=str(ROOT / "capri_data"))
+        m = CAPRIModel(data_dir=str(DATA_DIR))
         m.run(scenario="BASELINE", regions=regions, max_outer_iter=1)
         for r, mo in getattr(m.supply_module, "_models", {}).items():
             mv = getattr(getattr(mo, "res", None), "manure_value", None) or {}

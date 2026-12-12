@@ -45,6 +45,9 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from paths import BASELINE_DATA  # noqa: E402
@@ -53,8 +56,8 @@ import _money  # noqa: E402
 from capri_mod.market.equations.manuremarket.declare_manure_market import (  # noqa: E402
     e_mPoolCSCal, e_mPoolClear, e_mPoolObjeCal, e_mPoolPriceCal, e_mPoolPriceEq)
 
-KEEP = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "fert" / "manure_pool_inputs_2030.parquet"
-COSTS = ROOT / "capri_data" / "2017" / "environment" / "manure_pool_costs.csv"
+KEEP = DATA_DIR / "sources" / "raw" / "capri" / "results" / "fert" / "manure_pool_inputs_2030.parquet"
+COSTS = DATA_DIR / "2017" / "environment" / "manure_pool_costs.csv"
 OUT = BASELINE_DATA / "environment" / "manure_pool_calibration_2030.csv"
 SIMY = 2030
 #: define_manure_market_structure.gms l. 274, 281-282, 293: the loading cost (EUR per t fresh manure, not inflated),
@@ -120,8 +123,8 @@ def calibrate(pools, es, third, price_bas, cost):
             {lk: float(x[2 * n + t]) for t, lk in enumerate(links)}, status)
 
 
-KEEP_BAS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "fert" / "manure_pool_inputs_bas.parquet"
-OUT_BAS = ROOT / "capri_data" / "2017" / "environment" / "manure_pool_calibration_2017.csv"
+KEEP_BAS = DATA_DIR / "sources" / "raw" / "capri" / "results" / "fert" / "manure_pool_inputs_bas.parquet"
+OUT_BAS = DATA_DIR / "2017" / "environment" / "manure_pool_calibration_2017.csv"
 
 
 def main() -> None:

@@ -20,11 +20,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 import gams_text as GT                                    # noqa: E402
 from paths import SOURCES                                 # noqa: E402
 
-OUT = ROOT / "capri_data" / "pipeline" / "captrd" / "dat"
+OUT = DATA_DIR / "pipeline" / "captrd" / "dat"
 SRC = SOURCES / "dat_local" / "baseline" / "dairy_targets_agri.gms"
 MLK = SOURCES / "dat_parquet" / "baseline" / "recent_mlk_yld" / "p_recentMlkYld.parquet"
 TABLES = ["p_cowMilkProd", "p_DcowMilkProd", "p_milkDeliveries", "p_nrCows", "p_dairyCowYield"]

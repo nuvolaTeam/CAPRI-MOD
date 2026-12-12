@@ -27,6 +27,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))
 from _grep import lines  # noqa: E402  (a listing's lines, plain or zipped)
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 ITEMS = {"LEVL", "MREV", "TOOU", "TOIN", "MANN", "PRME"}
 UV_PRODUCTS = {"PORK", "BEEF", "COMI", "POUM", "EGGS", "SGMT", "SGMI", "SWHE", "DWHE", "BARL", "RYEM", "OATS",
                "MAIZ", "OCER", "RAPE", "SUNF", "SOYA", "PULS", "SUGB", "POTA", "TOMA", "OVEG", "APPL", "OFRU",
@@ -44,7 +47,7 @@ RX = re.compile(r"^'([^']*)'\.(?:'([^']*)'\.)?'([^']*)'\.'([^']*)'\.'2030'\s+(\S
 
 
 def main(src: str, tag: str) -> None:
-    out = ROOT / "capri_data" / "validation" / "greendeal_2030"
+    out = DATA_DIR / "validation" / "greendeal_2030"
     terms, uv = [], []
     for line in lines(src):
         m = RX.match(line)

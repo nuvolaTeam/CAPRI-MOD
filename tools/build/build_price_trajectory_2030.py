@@ -62,6 +62,9 @@ _sys_nc.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent
 from _model_regions import national_code as _national_code  # noqa: E402  (TUR for Turkey's units, 4 November 2026)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 CAKES = ("SOYC", "RAPC", "SUNC")
 INPUTS = ("EFUL", "ELEC", "EGAS", "ELUB", "NITF", "PHOF", "POTF", "SEED", "PLAP", "REPM", "REPB", "INPO", "IPHA")
 ROW = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6}|TUR)'\.'([A-Za-z0-9_]+)'\.'([A-Za-z0-9_]+)'\.'Y'\s+(-?\d[\d.]*(?:[Ee][+\-]?\d+)?)")
@@ -92,7 +95,7 @@ def _ported_premiums_2030(p30: pd.DataFrame):
     for (u, a, _s), v in _nw.norway_premiums(2030).items():
         prme[(u, a)] = prme.get((u, a), 0.0) + v
     ported = sorted({r for r, _ in prme} & set(p30.index))
-    mpact = set(_read_csv(ROOT / "capri_data" / "codes" / "capri" / "MPACT.csv").code)
+    mpact = set(_read_csv(DATA_DIR / "codes" / "capri" / "MPACT.csv").code)
     out = p30.copy()
     for r in ported:
         for a in out.columns:
@@ -100,7 +103,7 @@ def _ported_premiums_2030(p30: pd.DataFrame):
                 v = prme.get((r, a))
                 out.at[r, a] = float(v) if v else float("nan")
     # the data base activities' members and their days
-    d2p = _read_csv(ROOT / "capri_data" / "codes" / "capri" / "DACT_TO_PACT.csv")
+    d2p = _read_csv(DATA_DIR / "codes" / "capri" / "DACT_TO_PACT.csv")
     members = defaultdict(list)
     for a, m in zip(d2p.dact, d2p.pact):
         members[str(a)].append(str(m))
@@ -137,8 +140,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dump-dir", type=Path, default=SOURCES / "capreg")
     args = ap.parse_args()
-    val = ROOT / "capri_data" / "validation" / "greendeal_2030"
-    out = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
+    val = DATA_DIR / "validation" / "greendeal_2030"
+    out = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
     uv30 = _read_csv(val / "capri_unit_values_ref_2030.csv")
     terms = _read_csv(val / "capri_marginal_terms_ref_2030.csv")
     products = set(uv30["product"])
@@ -175,7 +178,7 @@ def main() -> None:
     # oilcakes: CAPRI's 2017 results carry no oilcake UVAG; the market baseline
     # (results/baseline/data_market_1730defaulta: PPRI at the base point BAS = 2017 and at the 2030
     # calibration point CAL) gives the same producer-price concept at both points
-    mk = read_source(ROOT / "capri_data" / "sources" / "raw" / "capri" / "capri_baseline" / "capri_market_prices_1730.parquet")
+    mk = read_source(DATA_DIR / "sources" / "raw" / "capri" / "capri_baseline" / "capri_market_prices_1730.parquet")
     mk = mk[(mk["item"] == "PPRI") & mk["product"].isin(CAKES)].pivot_table(
         index=["region", "product"], columns="point", values="value")
     for (reg, prod), v in mk.iterrows():
@@ -193,7 +196,7 @@ def main() -> None:
     sys_path = str(ROOT)
     import sys; sys.path.insert(0, sys_path)
     from capri_mod.data.loaders import load_cap_premium, load_regional_animal_numbers  # the tables needed (load_all_data read every model input, a dependency cycle in the data pipeline; 29 Oct 2026)
-    cap = load_cap_premium(str(ROOT / "capri_data")); herds = load_regional_animal_numbers(str(ROOT / "capri_data"))
+    cap = load_cap_premium(str(DATA_DIR)); herds = load_regional_animal_numbers(str(DATA_DIR))
     mr = _load(ROOT / "tools" / "lib" / "_model_regions.py")
     loc = _load(ROOT / "tools" / "build" / "build_livestock_output_coef.py")
     c2m = loc.CAPRI_TO_MODEL
@@ -205,7 +208,7 @@ def main() -> None:
     # CAPRI activity (none since 4 December 2026, when the model took CAPRI's MAIZ and TWIN; CORN -> MAIZ, WINE -> TWIN
     # before; K145: until 13 November 2026 only CORN, so WINE's 2030 premium was left empty and the model kept the 2017
     # premium)
-    _ma = _read_csv(ROOT / "capri_data" / "codes" / "model_activities.csv")
+    _ma = _read_csv(DATA_DIR / "codes" / "model_activities.csv")
     COLMAP = {str(c): str(k) for c, k, kind in zip(_ma.code, _ma.capri_codes, _ma.kind)
               if kind == "crop" and ";" not in str(k) and str(k) != str(c)}
 

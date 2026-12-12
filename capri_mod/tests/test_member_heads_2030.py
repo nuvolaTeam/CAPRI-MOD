@@ -10,20 +10,21 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_the_lownfeed_members_heads_are_the_2030_runs_member_herds():
     from capri_mod.projection.trajectory import BaselineTrajectory
-    m = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation" / "lownfeed_effects_members_2030.csv",
+    m = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation" / "lownfeed_effects_members_2030.csv",
                     keep_default_na=False)
-    prof = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories" /
+    prof = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories" /
                        "chain_ration_members_2030.csv", keep_default_na=False)
     st = {(r.region, r.animal, r.member): float(r.rel) for r in prof[prof["item"] == "LEVL_share"].itertuples()}
     from capri_mod.data.loaders import load_regional_animal_numbers
-    herds = load_regional_animal_numbers(ROOT / "capri_data")          # the model's names (HFRS) and units
-    traj = BaselineTrajectory.from_file(ROOT / "capri_data" / "scenarios" / "capri_ref_2030")
+    herds = load_regional_animal_numbers(DATA_DIR)          # the model's names (HFRS) and units
+    traj = BaselineTrajectory.from_file(DATA_DIR / "scenarios" / "capri_ref_2030")
     n = 0
     for r in m.itertuples(index=False):
         if r.region not in ("DK000000", "FR520000", "NL220000", "DE210000") or (r.region, r.animal, r.member) not in st:
@@ -40,9 +41,9 @@ def test_a_single_activity_animals_heads_are_its_level_ratio():
     level grows as CAPRI's from 2017 to 2030 (the trajectory's factor), so its units per level unit are
     capri_level_ratio.csv's, 1 since the switch to CAPRI's activity levels (9 December 2026; until then the model's
     heads per CAPRI level, the poultry's 1000 and 186 the model's thousand head per CAPRI's million)."""
-    m = pd.read_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation" / "lownfeed_effects_members_2030.csv",
+    m = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "mitigation" / "lownfeed_effects_members_2030.csv",
                     keep_default_na=False)
-    r = pd.read_csv(ROOT / "capri_data" / "2017" / "supply" / "capri_level_ratio.csv", index_col=0)
+    r = pd.read_csv(DATA_DIR / "2017" / "supply" / "capri_level_ratio.csv", index_col=0)
     one = {"SCOW": "SCOW", "PIGF": "PIGF", "SOWS": "SOWS", "HENS": "HENS", "POUF": "POUF", "SHGM": "SHGM",
            "SHGF": "SHGF"}
     n = 0

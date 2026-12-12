@@ -6,24 +6,28 @@ without regional detail, whose code is the member state's (DK000000, EE000000, .
 are then the identity. The NUTS correspondence below is kept only for regions that are not CAPRI units (none in the
 model's data; the functions refuse a mixed list).
 """
+import sys
 from pathlib import Path
 import csv
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 # CAPRI member-state codes (sets.gms NUTS0: BL = Belgium and Luxembourg, IR, EL, UK), the table the model uses
 # (capri_mod.data.definitions.MS_CODE)
-with open(ROOT / "capri_data" / "codes" / "capri_member_state_codes.csv", newline="") as _f:
+with open(DATA_DIR / "codes" / "capri_member_state_codes.csv", newline="") as _f:
     MS_OF_PREFIX = {r["nuts_prefix"]: r["capri_ms"] for r in csv.DictReader(_f)}
 #: country prefix -> the two letters of CAPRI's member state (BE -> BL; TR -> TU, as in CAPREG's dump res_17TU)
 CTRY = {p: m[:2] for p, m in MS_OF_PREFIX.items()}
 _MS_SET = frozenset(MS_OF_PREFIX.values())
 
 
-with open(ROOT / "capri_data" / "codes" / "regional_units.csv", newline="") as _f:
+with open(DATA_DIR / "codes" / "regional_units.csv", newline="") as _f:
     UNITS = [r["region"] for r in csv.DictReader(_f)]
 # CAPRI's EU member states: those of its EU trade blocks (capri_data/codes/eu_market_blocks.csv, from
 # gams/aggregation/defaultA.agg), as eight-character codes (BL000000) and as their two-letter prefixes (BL)
-with open(ROOT / "capri_data" / "codes" / "eu_market_blocks.csv", newline="") as _f:
+with open(DATA_DIR / "codes" / "eu_market_blocks.csv", newline="") as _f:
     EU_MS = frozenset(r["ms"] for r in csv.DictReader(_f))
 EU_MS2 = frozenset(m[:2] for m in EU_MS)
 UNIT_SET = frozenset(UNITS)
@@ -53,7 +57,7 @@ def model_regions():
     the same, checked by tests). Until 29 October 2026 the model's whole data were loaded for this list, so every
     builder calling it opened about 80 model inputs, its own outputs among them (docs/dev/DATA_PIPELINE_DOIT.md)."""
     import csv
-    with open(ROOT / "capri_data" / "codes" / "regional_units.csv", newline="") as fh:
+    with open(DATA_DIR / "codes" / "regional_units.csv", newline="") as fh:
         return [r["region"] for r in csv.DictReader(fh)]
 
 
@@ -102,7 +106,7 @@ def _nuts_correspondence():
     sp = importlib.util.spec_from_file_location("_nested_tables", ROOT / "capri_mod" / "data" / "nested_tables.py")
     nt = importlib.util.module_from_spec(sp)
     sp.loader.exec_module(nt)
-    return nt.read_nuts_correspondence(ROOT / "capri_data" / "codes" / "nuts_version_correspondence.csv")
+    return nt.read_nuts_correspondence(DATA_DIR / "codes" / "nuts_version_correspondence.csv")
 
 
 def capri_groups(model_regions=None):

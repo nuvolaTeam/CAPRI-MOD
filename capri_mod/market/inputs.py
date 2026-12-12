@@ -19,8 +19,9 @@ from typing import Optional
 
 import pandas as pd
 from capri_mod.tableio import read_input
+from capri_mod.paths import DATA_DIR
 
-REPO_DATA = Path(__file__).resolve().parents[2] / "capri_data"
+REPO_DATA = DATA_DIR
 
 #: the builder of each input (tools/build), for the error message of a missing file
 BUILDERS = {

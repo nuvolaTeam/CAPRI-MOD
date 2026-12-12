@@ -21,8 +21,9 @@ from pathlib import Path
 import pandas as pd
 
 from capri_mod.tableio import read_input
+from capri_mod.paths import DATA_DIR
 
-_MAP = Path(__file__).resolve().parents[1] / "capri_data" / "codes" / "capri_units_nuts2024.csv"
+_MAP = DATA_DIR / "codes" / "capri_units_nuts2024.csv"
 
 
 def load_mapping(path: str | Path | None = None) -> pd.DataFrame:

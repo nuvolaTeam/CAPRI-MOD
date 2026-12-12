@@ -38,14 +38,17 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from paths import BASELINE_REF  # noqa: E402  (CAPRI's material outside the repository)
 from _grep import lines  # noqa: E402  (a listing's lines, plain or zipped)
 
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "price_transmission_2030.csv"
-CODES = ROOT / "capri_data" / "codes"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "price_transmission_2030.csv"
+CODES = DATA_DIR / "codes"
 #: the animals' final-product value per head by market (the parts the model's revenue moves with each market's price)
-VBM = ROOT / "capri_data" / "2017" / "supply" / "livestock_product_value_by_market_coef.csv"
+VBM = DATA_DIR / "2017" / "supply" / "livestock_product_value_by_market_coef.csv"
 #: CAPRI's EU member states (dataOut codes)
 EU_MS = ("AT", "BL", "BG", "CY", "CZ", "DE", "DK", "EE", "EL", "ES", "FI", "FR", "HR", "HU", "IR", "IT", "LT", "LV",
          "MT", "NL", "PL", "PT", "RO", "SE", "SI", "SK")

@@ -91,9 +91,12 @@ from raw_set import reference_listing  # noqa: E402  (sim_ini_21730 on the raw s
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-ENV = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
-ENV_BASE = ROOT / "capri_data" / "2017" / "environment"   # the files without a year in their name (DATA_LAYOUT (b))
-SRC = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta" / "npk_dataout_2030.parquet"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+ENV = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+ENV_BASE = DATA_DIR / "2017" / "environment"   # the files without a year in their name (DATA_LAYOUT (b))
+SRC = DATA_DIR / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta" / "npk_dataout_2030.parquet"
 sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
 from build_fert_dist_priors import GROUP, PERM_NGRP, NGRPS, ngrp  # noqa: E402
 
@@ -116,12 +119,12 @@ FLOWS = ("fertDist_mine", "fertDist_excr", "fertDist_cres", "perm_cres", "nutNed
 #: CAPRI's need factors of NUTNED_, fixed in simulation (supply/prep_sim.gms l. 30-31): sim_ini_21730's
 #: v_cropNutNeedMultFact(r, FNUT, "T") (the same for T1 and T2) and v_cropNutNeedAddFact(r, FNUT); the kept extract
 #: below where the reference export is not at hand
-NEED_FACTORS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "crop_nut_need_factors_2030.parquet"
+NEED_FACTORS = DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "crop_nut_need_factors_2030.parquet"
 #: CAPRI's base year unit values of the nutrients' outputs (MANN, MANP, MANK) per member state, sim_ini_21730's DATA
 #: (fout_uvag); the kept extract where the reference export is not at hand
-FOUT_UVAG = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "fout_uvag_bas.parquet"
+FOUT_UVAG = DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "fout_uvag_bas.parquet"
 BAL = ("EXCRET", "MTRADE", "GASANI", "RUNANI", "NETF", "UVAG")
-GMS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "gams"
+GMS = DATA_DIR / "sources" / "raw" / "capri" / "gams"
 
 
 def _gms_csv(name):
@@ -246,8 +249,8 @@ def applied_share(src: pd.DataFrame) -> pd.DataFrame:
 # The base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md)
 # ---------------------------------------------------------------------------------------------------------------------
 REPO = "nuvolaTeam/capri-mod-raw"
-KEEP_BAS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "fert" / "npk_bas.parquet"
-TECHF = ROOT / "capri_data" / "sources" / "intermediate" / "technology" / "techn_fact_2030.parquet"
+KEEP_BAS = DATA_DIR / "sources" / "raw" / "capri" / "results" / "fert" / "npk_bas.parquet"
+TECHF = DATA_DIR / "sources" / "intermediate" / "technology" / "techn_fact_2030.parquet"
 #: CAPREG's mineral N items of the base year's balance: gaseous and runoff losses, purchases (kg N per ha of UAAR)
 MINE_LOSS = ("GASMIN", "RUNMIN", "MINFER")
 

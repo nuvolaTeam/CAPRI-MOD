@@ -244,7 +244,7 @@ def commitments_to_bound(m: TrimDemModel, obj, Q, pos, pt: dict, feas_tol: float
 
     The off-diagonal B keep their signs for every F, so the lowest F is the larger of F's own lower bound and the
     commitments' bounds' limits. The point is kept when every row holds within feas_tol and the objective is not
-    above the solve's: the minimum of CAPRI's objective, which its solvers do not reach (beyond the port: K280).
+    above the solve's: the minimum of CAPRI's objective, which its solvers do not reach (beyond the port).
     Returns the new objective, or None (the levels left as they were)."""
     import numpy as np
     ca = m.ca

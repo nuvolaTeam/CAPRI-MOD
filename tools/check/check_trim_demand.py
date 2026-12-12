@@ -1,4 +1,4 @@
-"""M1 check: the port of CAPRI's calibration of the GL demand system (capri_mod/pipeline/market_calibration/demand.py)
+"""The check of the port of CAPRI's calibration of the GL demand system (capri_mod/pipeline/market_calibration/demand.py)
 against CAPRI's own (results/arm/elas_2_1730defaulta: p_ElasDem, p_pdGL, p_pbGL at "CAL"), per region.
 
 Inputs from the raw set: CAPRI's market data at the calibration (results/baseline/data_market_1730defaulta Data_CAL),

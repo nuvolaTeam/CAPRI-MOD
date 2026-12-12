@@ -21,6 +21,7 @@ PASS/FAIL against CAPRI itself.
 """
 import sys, warnings
 from pathlib import Path
+from capri_mod.paths import DATA_DIR
 warnings.filterwarnings("ignore")
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -134,7 +135,7 @@ def test_market_shock(model, regions):
 
 
 if __name__ == "__main__":
-    model = CAPRIModel(data_dir=str(ROOT / "capri_data"), verbose=False)
+    model = CAPRIModel(data_dir=str(DATA_DIR), verbose=False)
     test_regions = list(model.data["areas"].index[:5])
 
     r1 = test_supply_elasticities(model, test_regions[:2])

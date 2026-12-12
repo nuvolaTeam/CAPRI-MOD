@@ -1,4 +1,4 @@
-"""M1, the calibration of the GL demand system (capri_mod/pipeline/market_calibration): its statements on small cases,
+"""The calibration of the GL demand system (capri_mod/pipeline/market_calibration): its statements on small cases,
 and Belgium's and China's calibration from CAPRI's start against CAPRI's own (elas_2_1730defaulta at "CAL" on the raw
 set; tools/check/check_trim_demand.py runs every region)."""
 import math

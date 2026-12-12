@@ -37,10 +37,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
 
 GAMS = SOURCES / "gams"
-OUT = ROOT / "capri_data" / "scenarios" / "greendeal_group"   # the Green Deal group's data
+OUT = DATA_DIR / "scenarios" / "greendeal_group"   # the Green Deal group's data
 #: CAPRI's land types of p_organicTargetMS and the file's columns
 ORGANIC_COLS = {"ARA": "arable_pp", "J0000": "grassland_pp", "PECR": "permanent_pp"}
 

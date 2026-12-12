@@ -40,20 +40,21 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "tools" / "lib"), str(ROOT)]
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 from _model_regions import UNITS  # noqa: E402  (capri_data/codes/regional_units.csv)
 from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
 REPO = "nuvolaTeam/capri-mod-raw"
 RAW = "capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut.parquet"
-KEEP = (ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta"
+KEEP = (DATA_DIR / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta"
         / "activity_toou_2030.parquet")
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "livestock_output_value_coef_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "livestock_output_value_coef_2030.csv"
 
 
 def model_animal_members() -> dict:
     """The model's animals and their CAPRI activities (codes/model_activities.csv; OANI, an index, has no TOOU)."""
     from capri_mod.csvio import read_csv
-    m = read_csv(ROOT / "capri_data" / "codes" / "model_activities.csv", keep_default_na=False)
+    m = read_csv(DATA_DIR / "codes" / "model_activities.csv", keep_default_na=False)
     return {c: tuple(str(x).split(";")) for c, k, x in zip(m.code, m.kind, m.capri_codes) if k == "animal" and c != "OANI"}
 
 

@@ -101,7 +101,7 @@ def solve_loop_m_trimDem(st: dict, pt: dict, ori: dict, p_calContent: dict, XCER
                          log=None, move_commitments: bool = True) -> dict:
     r"""Solve m_trimDem as CAPRI's loop does (trim_elas.gms l. 815-820 and trim_elas_collect_solution.gms l. 31-135);
     the levels are left in st's variables. Returns the last solve's report with p_nTries and p_nInfesTrimPar. With
-    move_commitments (beyond the port, K280) a feasible solution's commitments' total is then moved to its bound along
+    move_commitments (beyond the port) a feasible solution's commitments' total is then moved to its bound along
     the direction that holds every elasticity (trim_elas_decl.commitments_to_bound).
 
     CAPRI's GAMS (trim_elas_collect_solution.gms l. 31-135, the branches):

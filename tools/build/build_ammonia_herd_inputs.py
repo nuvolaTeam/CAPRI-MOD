@@ -23,8 +23,12 @@ rewritten: it has no year), read from the kept extract capri_data/sources/raw/ca
 """
 import csv, sys
 from pathlib import Path
+REPOSITORY = Path(__file__).resolve().parents[2]
+if str(REPOSITORY) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 
-OUT = Path(__file__).resolve().parents[2] / "capri_data" / "2017" / "abatement" / "ammonia"
+OUT = DATA_DIR / "2017" / "abatement" / "ammonia"
 ANIMALS = {b"DCOL", b"DCOH", b"DCOW", b"BULL", b"BULH", b"BULF", b"HEIL", b"HEIH", b"HEIF", b"HEIR", b"SCOW",
            b"CAMF", b"CAFF", b"CAMR", b"CAFR", b"PIGF", b"SOWS", b"HENS", b"POUF", b"SHGM", b"SHGF"}
 

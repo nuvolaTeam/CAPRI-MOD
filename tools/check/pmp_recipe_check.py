@@ -13,6 +13,7 @@ terms pmp_quad_pact.parquet).
     python tools/check/pmp_recipe_check.py [--year 2030|2017] [--out FILE]
 """
 from __future__ import annotations
+import sys
 import argparse
 from pathlib import Path
 
@@ -31,10 +32,13 @@ def _read_csv(path, *a, **k):
     k.setdefault("float_precision", "round_trip")
     return pd.read_csv(path, *a, **k)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 #: the tolerance (8 December 2026, the project lead's "ok": 1% where the model and CAPRI use the same terms, each pair
 #: outside it explained; tools/check/supply_point_elas_check.py's TOL)
 TOL = 0.01
-SRC = ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp"
+SRC = DATA_DIR / "sources" / "intermediate" / "baseline_pmp"
 
 
 def collapsed(t: pd.DataFrame) -> pd.Series:
@@ -90,7 +94,7 @@ def main() -> None:
 
 
 def check_2017(a) -> None:
-    cap = _read_csv(ROOT / "capri_data" / "sources" / "intermediate" / "capreg" / "pmp_quad_techn.parquet")
+    cap = _read_csv(DATA_DIR / "sources" / "intermediate" / "capreg" / "pmp_quad_techn.parquet")
     rec = _read_csv(SRC / "recipe_2017_quad_techn.parquet")
     rec = rec[(rec.tech1 == rec.tech2) & rec.tech1.isin(["T1", "T"])].drop_duplicates(["region", "activity"]).copy()
     rec["model_region"] = rec.region            # the model's regions are CAPRI's units since 27 October 2026
@@ -105,7 +109,7 @@ def check_2017(a) -> None:
     print(f"all: {len(j)} pairs, within 1%: {((j.ratio - 1).abs() < TOL).mean():.1%}, "
           f"within 5%: {((j.ratio - 1).abs() < 0.05).mean():.1%}, "
           f"within 20%: {((j.ratio - 1).abs() < 0.2).mean():.1%}")
-    cp = _read_csv(ROOT / "capri_data" / "sources" / "intermediate" / "capreg" / "pmp_quad_pact.parquet")
+    cp = _read_csv(DATA_DIR / "sources" / "intermediate" / "capreg" / "pmp_quad_pact.parquet")
     rp = _read_csv(SRC / "recipe_2017_quad_pact.parquet")
     rp["model_region"] = rp.region
     k = cp.merge(rp, on=["model_region", "group1", "group2"])

@@ -63320,6 +63320,7 @@
      "capri_mod/tests/test_mtr.py",
      "capri_mod/tests/test_nordic_aid.py",
      "capri_mod/tests/test_nuts_reporting.py",
+     "capri_mod/tests/test_paths.py",
      "capri_mod/tests/test_premiums.py",
      "capri_mod/tests/test_rd.py",
      "capri_mod/tests/test_trajectory_own_factor.py"
@@ -98907,7 +98908,7 @@
   "literature/keep": 11,
   "numerical/keep": 65,
   "physical/keep": 18,
-  "technical/keep": 38
+  "technical/keep": 28
  },
  "other_notes": {}
 }

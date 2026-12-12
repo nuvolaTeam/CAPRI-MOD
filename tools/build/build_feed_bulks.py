@@ -66,8 +66,11 @@ from _calibration import MARKET_DUMP  # noqa: E402  (a year's CAPRI market solut
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 #: the kept extract of each year's dump
-SRC_OF = {y: ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / d / f"feed_bulks_dataout_{y}.parquet"
+SRC_OF = {y: DATA_DIR / "sources" / "raw" / "capri" / "results" / d / f"feed_bulks_dataout_{y}.parquet"
           for y, d in MARKET_DUMP.items()}
 SRC = SRC_OF[2030]
 GAMS = SOURCES / "gams"
@@ -123,7 +126,7 @@ def eu_balance(year: int, v: dict) -> dict:
     (capri_eu27_market_balance_2030_ref.json); another year: the member states' sum of the extract's use items (the
     ex-post solution's EU27yr19 rows carry none; at 2030 the sum equals EU27yr19 to the last digit)."""
     if year == 2030:
-        return json.load(open(ROOT / "capri_data" / "validation" / "capri_eu27_market_balance_2030_ref.json"))["products"]
+        return json.load(open(DATA_DIR / "validation" / "capri_eu27_market_balance_2030_ref.json"))["products"]
     bal: dict = {}
     for (r, it, p), q in v.items():
         if r in EU_MS and it in USE_ITEMS:
@@ -170,7 +173,7 @@ def rho_feed_caps(region: str) -> dict:
 BYPRODUCT_PARENTS = ("PARI",)
 #: the base year's use items: CAPRI's base data, sim_ini_21730's DATA at "BAS" (the ex-post market solution's dataOut
 #: lacks INDM for most member states, e.g. Germany's 3,147 kt of barley, so its use items understate the use)
-USE_SRC = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "feed_use_bas.parquet"
+USE_SRC = DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "feed_use_bas.parquet"
 
 
 def base_use_rows(regions: set, prods: list) -> list:
@@ -206,7 +209,7 @@ def main():
     src_file = SRC_OF[year]
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.inputs import year_dir
-    DEST = year_dir(ROOT / "capri_data", year) / "market"
+    DEST = year_dir(DATA_DIR, year) / "market"
     prods = sorted({p for v in BULKS.values() for p in v} | set(BULKS) | {x for g in GROUPS.values() for x in g}
                    | (set(BYPRODUCT_PARENTS) if year != 2030 else set()))
     if dump.exists():
@@ -290,7 +293,7 @@ def main():
     # the model has no producer price for it (0.2% of FCER).
     mix = (df[(df.bulk == "FCER") & df.commodity.isin(FEED_CEREAL_MIX)].groupby("commodity")["feed_kt"].sum()
            .reindex(FEED_CEREAL_MIX))
-    mix.rename("fedm_kt").rename_axis("cereal").to_csv(ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "feed" / "feed_cereal_mix_2030.csv")
+    mix.rename("fedm_kt").rename_axis("cereal").to_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "feed" / "feed_cereal_mix_2030.csv")
     print("feed_cereal_mix_2030.csv:", mix.to_dict())
     worst.sort(reverse=True)
     print(f"feed_bulks_eu.csv: {len(df)} rows, {df.ms.nunique()} member states; rho {rho}")

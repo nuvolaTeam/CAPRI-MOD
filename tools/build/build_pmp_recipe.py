@@ -71,7 +71,10 @@ _sys_nc.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent
 from _model_regions import national_code as _national_code  # noqa: E402  (TUR for Turkey's units, 4 November 2026)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "capri_data" / "sources" / "intermediate" / "baseline_pmp"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+SRC = DATA_DIR / "sources" / "intermediate" / "baseline_pmp"
 #: CAPRI's PMP estimates (dat/estnlp/results.gdx: VB, VD, PELA) on the raw set
 RAW_REPO, ESTNLP = "nuvolaTeam/capri-mod-raw", "capri/dat/estnlp/results"
 P_INFL, EST_YEAR = 1.019, 2004
@@ -200,7 +203,7 @@ def calibration_point(year: int) -> tuple:
     d = get(f"capri/results/capmod/res_2_{sy}greendeal_refdefaulta/dataOut.parquet")
     for r in d[(d.d2 == "") & (d.d5 == str(year))].itertuples():
         out[r.d1].setdefault((r.d3, r.d4), float(r.value))
-    young = set(pd.read_csv(ROOT / "capri_data" / "codes" / "capri" / "OYANI.csv", dtype=str).code)
+    young = set(pd.read_csv(DATA_DIR / "codes" / "capri" / "OYANI.csv", dtype=str).code)
     st = get(f"capri/results/baseline/data_uvag{sy}defaulta/p_uvagStore.parquet")
     for r in st[st.d2.isin(young) & (st.special.fillna("") == "")].itertuples():
         out[r.d1][("UVAG", r.d2)] = float(r.value)
@@ -234,7 +237,7 @@ def rents(year: int, dat: dict, region: str) -> dict:
     (tools/build/build_land_rents.py --year: the reported D_AREA, CAPRI's rule of cal_land_nests.gms l. 204-226 where it is
     not positive; before 23 October 2026 non-positive cells were left out here, and 2017 grassland had none)."""
     if year not in _RENTS:                    # 2030: set by main from the calibration point
-        f = ROOT / "capri_data" / "sources" / "intermediate" / "capri_land_rents" / f"land_rents_capri_{year}.parquet"
+        f = DATA_DIR / "sources" / "intermediate" / "capri_land_rents" / f"land_rents_capri_{year}.parquet"
         tab = defaultdict(dict)
         for r in read_source(f).itertuples():
             tab[r.capri_region][r.land_type] = float(r.rent_eur_ha)
@@ -245,7 +248,7 @@ def rents(year: int, dat: dict, region: str) -> dict:
 def land_quad(year: int) -> dict:
     """CAPRI's p_pmpQuadLandTypes per CAPRI region at the calibration point."""
     f = (SRC / "pmp_quad_landtypes_2030.parquet" if year == 2030
-         else ROOT / "capri_data" / "sources" / "raw" / "capri" / "capreg" / "pmp_quad_landtypes_2017.parquet")
+         else DATA_DIR / "sources" / "raw" / "capri" / "capreg" / "pmp_quad_landtypes_2017.parquet")
     out = defaultdict(dict)
     for r in read_source(f).itertuples():
         out[r.region][(r.landtype1, r.landtype2)] = float(r.value)

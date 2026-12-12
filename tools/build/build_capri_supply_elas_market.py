@@ -52,9 +52,12 @@ import _calibration  # noqa: E402  (the calibration whose terms a year takes)
 from _calibration import elas_file  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 RAW_REPO = "nuvolaTeam/capri-mod-raw"
 #: the extract kept of each calibration's p_elasSupp (by the calibration's simulation year)
-KEEP = {2030: ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "elas_2_1730defaulta" / "supply_elas_2030.parquet"}
+KEEP = {2030: DATA_DIR / "sources" / "raw" / "capri" / "results" / "elas_2_1730defaulta" / "supply_elas_2030.parquet"}
 
 
 def eu_member_states() -> set:
@@ -88,7 +91,7 @@ def main() -> None:
     ap.add_argument("--raw", type=Path, help="a local copy of the raw set (its capri/ folder) in place of the download")
     a = ap.parse_args()
     recs = raw_records(a.year, a.raw)
-    with open(year_dir(ROOT / "capri_data", a.year) / "supply" / f"capri_supply_elas_market_{a.year}.csv", "w",
+    with open(year_dir(DATA_DIR, a.year) / "supply" / f"capri_supply_elas_market_{a.year}.csv", "w",
               newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["region", "prod", "wrt", "value"])
@@ -98,10 +101,10 @@ def main() -> None:
     for r, p, q, v in recs:
         if p == q and r in eu:
             own[p][r] = float(v)
-    with open(ROOT / "capri_data" / "codes" / "model_commodities.csv", newline="") as f:
+    with open(DATA_DIR / "codes" / "model_commodities.csv", newline="") as f:
         comm = [(r["code"], r["capri_code"]) for r in csv.DictReader(f)]
     rows = [(c, cc, repr(statistics.median(own[cc].values())), len(own[cc])) for c, cc in comm if own.get(cc)]
-    out = year_dir(ROOT / "capri_data", a.year) / "market" / f"supply_elas_eu_{a.year}.csv"
+    out = year_dir(DATA_DIR, a.year) / "market" / f"supply_elas_eu_{a.year}.csv"
     with open(out, "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["commodity", "capri_code", "elasticity", "member_states"])

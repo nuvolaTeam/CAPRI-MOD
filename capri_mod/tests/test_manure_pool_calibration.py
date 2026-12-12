@@ -9,9 +9,10 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-CAL = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "manure_pool_calibration_2030.csv"
+CAL = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "manure_pool_calibration_2030.csv"
 #: CAPRI's v_mPoolPriceCal (EUR per t, its 2030 money), MANN and MANP; MANK none
 CAPRI_WEDGES = {"BL": 509.29, "DE": -734.91, "FR": 847.79, "NL": -622.18}
 
@@ -44,7 +45,7 @@ def test_the_calibration_point_is_a_spatial_price_equilibrium(fout):
     flow = {(a, b): v for it, a, b, v in zip(t["item"], t.pool, t.to_pool, t.value) if it == "base_flow_kt"}
     cost = {(a, b): v * 1000.0 * deflator(2030) for it, a, b, v in zip(t["item"], t.pool, t.to_pool, t.value)
             if it == "trade_cost"}
-    src = read_source(ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "fert" / "manure_pool_inputs_2030.parquet")
+    src = read_source(DATA_DIR / "sources" / "raw" / "capri" / "results" / "fert" / "manure_pool_inputs_2030.parquet")
     src = src[src.fout == fout]
     by = lambda it: src[src["item"] == it].groupby(src.capri_region.str[:2]).value.sum()   # noqa: E731
     es, third = by("base_net_export_kt"), by("third_country_kt")

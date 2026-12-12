@@ -42,11 +42,14 @@ from paths import BASELINE_REF  # noqa: E402  (CAPRI's material outside the repo
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
-KEEP = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta" / "capri_manure_trade_2030.parquet"
-DEST = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "manure_trade_2030.csv"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+KEEP = DATA_DIR / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta" / "capri_manure_trade_2030.parquet"
+DEST = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "manure_trade_2030.csv"
 
 
-KEEP_BAS = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "fert" / "manure_trade_bas.parquet"
+KEEP_BAS = DATA_DIR / "sources" / "raw" / "capri" / "results" / "fert" / "manure_trade_bas.parquet"
 
 
 def _trade_bas(download: bool) -> dict:
@@ -84,7 +87,7 @@ def main():
     if a.year not in (2030, 2017):
         raise SystemExit(f"--year {a.year}: 2030 or 2017")
     if a.year == 2017:
-        return write(_trade_bas(a.download), ROOT / "capri_data" / "2017" / "environment" / "manure_trade_2017.csv",
+        return write(_trade_bas(a.download), DATA_DIR / "2017" / "environment" / "manure_trade_2017.csv",
                      "CAPRI base year (ex-post) p_priorMTrade BAS / CAPREG EXCRET ")
     if a.src.exists():
         txt = grep(r"^'[A-Z0-9]{8}'\.''\.'(MTRADE|EXCRET)'\.'NITF'\.'2030'", str(a.src))
@@ -105,7 +108,7 @@ def write(v: dict, dest: Path, label: str) -> None:
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.loaders import load_regional_base_areas  # the tables needed (load_all_data read every model input, a dependency cycle in the data pipeline; 29 Oct 2026)
     from capri_mod.data.definitions import CROPS
-    A = load_regional_base_areas(str(ROOT / "capri_data"))
+    A = load_regional_base_areas(str(DATA_DIR))
     regs = list(A.index)
     code_to_group, groups = mr.capri_groups(regs)
     out = {}

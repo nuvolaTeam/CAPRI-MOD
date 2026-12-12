@@ -30,7 +30,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "capri_data" / "MANIFEST.json"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+OUT = DATA_DIR / "MANIFEST.json"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_schema_json as MS  # noqa: E402
 import validate_data as V  # noqa: E402

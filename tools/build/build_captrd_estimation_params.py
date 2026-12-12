@@ -28,12 +28,15 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sources: Parquet)
 
-OUT = ROOT / "capri_data" / "pipeline" / "captrd" / "params"
+OUT = DATA_DIR / "pipeline" / "captrd" / "params"
 SUB = "capri/results/simini/sim_ini_21730"
-KEEP = ROOT / "capri_data" / "sources" / "raw" / SUB / "captrd_estimation_params.parquet"
+KEEP = DATA_DIR / "sources" / "raw" / SUB / "captrd_estimation_params.parquet"
 #: symbol -> (output name, number of index dimensions)
 SYMBOLS = {"p_carcassShare": ("carcass_share", 1), "p_startWgt": ("start_wgt", 1),
            "p_NCNC_CONT": ("ncnc_cont", 2)}

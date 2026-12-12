@@ -36,6 +36,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from capri_mod.csvio import read_csv, to_csv  # noqa: E402
@@ -44,8 +47,8 @@ from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sou
 
 REPO = "nuvolaTeam/capri-mod-raw"
 RAW = "capri/results/simini/sim_ini_21730/DATA.parquet"
-KEEP = ROOT / "capri_data" / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "straw_items.parquet"
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "feed" / "straw_balance_2030.csv"
+KEEP = DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "straw_items.parquet"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "feed" / "straw_balance_2030.csv"
 
 
 def _extract(units, mcact) -> pd.DataFrame:
@@ -66,8 +69,8 @@ def main() -> None:
     ap.add_argument("--download", action="store_true", help="read the raw set (else the kept extract)")
     a = ap.parse_args()
     from capri_mod.data.definitions import CAPRI_TO_MODEL_ACTIVITY
-    units = list(read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv", keep_default_na=False)["region"])
-    mcact = set(read_csv(ROOT / "capri_data" / "codes" / "capri" / "MCACT.csv", keep_default_na=False)["code"])
+    units = list(read_csv(DATA_DIR / "codes" / "regional_units.csv", keep_default_na=False)["region"])
+    mcact = set(read_csv(DATA_DIR / "codes" / "capri" / "MCACT.csv", keep_default_na=False)["code"])
     if a.download:
         write_source(_extract(set(units), mcact), KEEP, index=False)
         print(f"kept {KEEP.relative_to(ROOT)}")

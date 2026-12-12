@@ -20,6 +20,7 @@ l. 140-141), written to capri_data/2017/environment/crop_nut_need_mult_fact_2017
 
 Usage:  python tools/build/build_overfert_factors.py [--year 2030 | BAS] [--raw DIR]   # DIR: a local copy of capri/
 """
+import sys
 import argparse
 import csv
 import importlib.util
@@ -27,10 +28,13 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "crop_nut_need_mult_fact_2030.csv"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "crop_nut_need_mult_fact_2030.csv"
 #: the output per record year: the simulation year 2030; "BAS", the base year's for a base-year run (CAPRI's ex-post
 #: mode takes fertDistPriorYear "bas", capmod/load_fert_baseline.gms l. 140-141; KNOWN_ISSUES K252)
-OUTS = {"2030": OUT, "BAS": ROOT / "capri_data" / "2017" / "environment" / "crop_nut_need_mult_fact_2017.csv"}
+OUTS = {"2030": OUT, "BAS": DATA_DIR / "2017" / "environment" / "crop_nut_need_mult_fact_2017.csv"}
 
 def main():
     ap = argparse.ArgumentParser()

@@ -44,13 +44,16 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 from capri_mod.csvio import read_csv  # noqa: E402  (exact float reads)
 
-MKT = ROOT / "capri_data" / "2017" / "market"
+MKT = DATA_DIR / "2017" / "market"
 #: the 2030 calibration's land market and supply functions (their year's folder since 5 December 2026, K253)
-MKT30 = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "market"
-OUT_CHECK = ROOT / "capri_data" / "validation" / "greendeal_2030" / "noneu_landuse_welfare.csv"
+MKT30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market"
+OUT_CHECK = DATA_DIR / "validation" / "greendeal_2030" / "noneu_landuse_welfare.csv"
 RAW_REPO = "nuvolaTeam/capri-mod-raw"
 RAW_ELAS = "results/simini/sim_ini_21730/p_elasLU.parquet"
 RAW_DATA = "results/simini/sim_ini_21730/DATA.parquet"
@@ -59,7 +62,7 @@ RAW_GD = ("results/capmod/res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp3
 RAW_REF = "results/capmod/res_2_1730greendeal_refdefaulta/dataOut.parquet"
 RAW_HESS = "results/arm/elas_2_1730defaulta/p_hessNQSupp.parquet"
 OUT_ORDER = MKT / "noneu_supply_order.csv"
-OUT_AGR = ROOT / "capri_data" / "validation" / "greendeal_2030" / "noneu_profitagr.csv"
+OUT_AGR = DATA_DIR / "validation" / "greendeal_2030" / "noneu_profitagr.csv"
 
 
 def label_order(h: pd.DataFrame) -> list:
@@ -112,7 +115,7 @@ def main():
     a = ap.parse_args()
     from capri_mod.data.inputs import year_dir
     year = a.year
-    mkt = year_dir(ROOT / "capri_data", year) / "market"
+    mkt = year_dir(DATA_DIR, year) / "market"
     OUT = mkt / f"noneu_land_elas_{year}.csv"
     point = "CAL" if year == 2030 else "BAS"          # the index's point: the 2030 calibration's, or the base data
     lm = read_csv(mkt / f"noneu_land_market_{year}.csv", keep_default_na=False)

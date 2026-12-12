@@ -24,6 +24,9 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 
 CEREALS = ("SWHE", "DWHE", "RYEM", "BARL", "OATS", "MAIZ", "OCER")
@@ -70,7 +73,7 @@ def main() -> None:
         except ValueError:
             sets[k] = v
     with override(sets):
-        mm = MarketModule(load_all_data(ROOT / "capri_data"))
+        mm = MarketModule(load_all_data(DATA_DIR))
         exo = mm.capri_base_supply_rows()
         assert mm.solve(exogenous_supply=exo).converged
         base = pickle.dumps(mm)

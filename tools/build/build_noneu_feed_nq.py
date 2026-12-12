@@ -48,13 +48,16 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
 from _capri_nq import read_feed_hessian  # noqa: E402
 from build_noneu_market_supply_nq import DATA, num, read_param  # noqa: E402
 from _calibration import DATA_COL, elas_file  # noqa: E402  (a year's calibration point and terms)
 from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of the raw set's files)
 
-OUT = ROOT / "capri_data" / "2017" / "market"          # feed_cal_content.csv (of no year)
+OUT = DATA_DIR / "2017" / "market"          # feed_cal_content.csv (of no year)
 #: CAPRI's inflation rate p_infl: INPE = p_infl ** (year - base year) (arm/market1.gms l. 254, capmod.gms l. 680)
 P_INFL, BASE_YEAR = 1.019, 2017
 
@@ -66,7 +69,7 @@ def main() -> None:
     year = ap.parse_args().year
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.inputs import year_dir
-    out_dir = year_dir(ROOT / "capri_data", year) / "market"
+    out_dir = year_dir(DATA_DIR, year) / "market"
     ELAS = ExportListing(f"{elas_file(year)}.csv")
     INPE = P_INFL ** (year - BASE_YEAR)
     col = DATA_COL[year]
@@ -85,7 +88,7 @@ def main() -> None:
     hess = read_feed_hessian(ELAS, lambda r: r in regs)
     # every non-EU behavioural region's feed at CAL, for the trade regions' totals (the members with supply models in
     # CAPRI, outside FeedBal_'s domain, included: their feed is held)
-    with open(ROOT / "capri_data" / "codes" / "rms_to_rm.csv", newline="") as f:
+    with open(DATA_DIR / "codes" / "rms_to_rm.csv", newline="") as f:
         rm_all = {r["rms"]: r["rm"] for r in csv.DictReader(f)}
     from build_noneu_market_supply_nq import EU_RM
     noneu_all = {r for r, m in rm_all.items() if m not in EU_RM}

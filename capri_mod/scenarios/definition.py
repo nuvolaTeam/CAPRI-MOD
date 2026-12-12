@@ -22,8 +22,9 @@ from pathlib import Path
 from typing import Dict, List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from capri_mod.paths import DATA_DIR
 
-ROOT = Path(__file__).resolve().parents[2] / "capri_data" / "scenarios"
+ROOT = DATA_DIR / "scenarios"
 #: the tables a scenario folder may hold, their columns, and the PolicyScenario field each fills
 TABLES = {
     "coupled_support.csv": (("activity", "value"), "coupled_support"),

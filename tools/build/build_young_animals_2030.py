@@ -36,14 +36,17 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 sys.path.insert(0, str(ROOT))
 from paths import REFERENCE  # noqa: E402  (CAPRI's material outside the repository)
 from capri_mod.data.nested_tables import read_young_animals, write_young_animals  # noqa: E402
 
-SUPPLY17 = ROOT / "capri_data" / "2017" / "supply"
-OUT = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "supply"
-TRAJ = ROOT / "capri_data" / "scenarios" / "capri_ref_2030"
+SUPPLY17 = DATA_DIR / "2017" / "supply"
+OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply"
+TRAJ = DATA_DIR / "scenarios" / "capri_ref_2030"
 #: CAPRI's 2030 animal activities (MAACT) -> the model's animals
 MAP = {"DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "SCOW", "BULL": "BULF", "BULH": "BULF",
        "HEIL": "HFRS", "HEIH": "HFRS", "HEIR": "HFRS", "CAMF": "CALV", "CAFF": "CALV", "CAMR": "CALV", "CAFR": "CALV",
@@ -97,7 +100,7 @@ def herds_2030():
     0.1 to 3.2 times the projected heads)."""
     from capri_mod.projection.trajectory import BaselineTrajectory
     from capri_mod.data.loaders import load_regional_animal_numbers
-    h = load_regional_animal_numbers(ROOT / "capri_data")
+    h = load_regional_animal_numbers(DATA_DIR)
     t = BaselineTrajectory.from_file(TRAJ)
     out = h.copy()
     for c in out.columns:

@@ -43,6 +43,9 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from paths import BASELINE_REF, EXPORTS, REFERENCE, SOURCES  # noqa: E402  (CAPRI's material: docs/EXTERNAL_SOURCES.md)
 
@@ -305,7 +308,7 @@ INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [
     ("build_fert_options_jul15", [], []),
     ("build_gl_demand", [], []),   # CAPRI's exports: the raw set (ExportListing)
     ("build_gl_demand", ["--year", "2017"], []),   # the ex-post point (K253)
-    ("build_trim_demand", [], []),   # the raw set: Data_CAL, p_demElaLit, sim_ini's sets (block M1, about 40 minutes)
+    ("build_trim_demand", [], []),   # the raw set: Data_CAL, p_demElaLit, sim_ini's sets (the GL demand calibration, about 40 minutes)
     ("build_gl_demand", ["--terms", "recipe"], []),   # capri-mod's own GL terms (trim_demand_2030.parquet)
     ("build_irrigation_2017", [], []),
     ("build_straw_balance_2030", [], []),
@@ -590,7 +593,7 @@ def parse_strace(log: Path, tmp: str) -> dict:
 def snapshot() -> dict:
     """Modification time of every file under capri_data (to see what a builder wrote, also where it wrote the same
     bytes)."""
-    return {str(f.relative_to(ROOT)): f.stat().st_mtime_ns for f in (ROOT / "capri_data").rglob("*") if f.is_file()}
+    return {str(f.relative_to(ROOT)): f.stat().st_mtime_ns for f in (DATA_DIR).rglob("*") if f.is_file()}
 
 
 def reset():

@@ -16,9 +16,12 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
-ENV = ROOT / "capri_data" / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+ENV = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
 
 # CAPRI's symbols in sim_ini: their key columns (the year t dropped where the port drops it)
 SYMBOLS = {"p_sharClimLuJRC": 3, "p_soilCarbon": 4, "p_SOCfactor": 3, "p_BioHisBur": 3}

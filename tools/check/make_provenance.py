@@ -28,6 +28,7 @@ capri_data/schema/02_provenance_notes.sql, which this script does not touch.
 """
 from __future__ import annotations
 
+import sys
 import argparse
 import json
 import re
@@ -35,8 +36,11 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 PIPELINE = ROOT / "tools" / "pipeline" / "builders.json"
-OUT = ROOT / "capri_data" / "schema" / "01_provenance.sql"
+OUT = DATA_DIR / "schema" / "01_provenance.sql"
 
 #: the origin of the files kept under capri_data/sources, by folder (each folder's README or builder states it)
 SOURCE_ORIGIN = {

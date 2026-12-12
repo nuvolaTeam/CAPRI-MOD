@@ -31,18 +31,21 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT))
 from capri_mod.csvio import read_csv  # noqa: E402
 
 REPO = "nuvolaTeam/capri-mod-raw"
-OUT = ROOT / "capri_data" / "validation" / "supply_calibration"
+OUT = DATA_DIR / "validation" / "supply_calibration"
 PARAMS = {"p_ElasSupp": "capri_p_elasSupp_{year}.csv", "p_hessNQSupp": "capri_p_hessNQSupp_{year}.csv"}
 
 
 def _countries() -> list:
     """The two letters of CAPRI's member states in the file names (capri_data/codes/regional_units.csv capri_ms; TUR
     as TU)."""
-    ms = set(read_csv(ROOT / "capri_data" / "codes" / "regional_units.csv", keep_default_na=False)["capri_ms"])
+    ms = set(read_csv(DATA_DIR / "codes" / "regional_units.csv", keep_default_na=False)["capri_ms"])
     return sorted({"TU" if m == "TUR" else m[:2] for m in ms if m})
 
 

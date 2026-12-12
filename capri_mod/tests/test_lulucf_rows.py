@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from capri_mod.paths import data_dir_of
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -22,8 +23,8 @@ ROOT = Path(__file__).resolve().parents[2]
 def by_ms():
     from capri_mod.data.definitions import capri_set
     from capri_mod.environmental.lulucf import r_ragg_member_states, read_inputs, supply_call, unit_accounts
-    t = pd.read_csv(ROOT / "capri_data/baselines/capri_greendeal_ref/1730/environment/luc_2030.csv")
-    with open(ROOT / "capri_data/codes/regional_units.csv", newline="") as fh:
+    t = pd.read_csv(data_dir_of(ROOT) / "baselines/capri_greendeal_ref/1730/environment/luc_2030.csv")
+    with open(data_dir_of(ROOT) / "codes/regional_units.csv", newline="") as fh:
         units = [r["region"] for r in csv.DictReader(fh)]
     D = {u: dict(zip(g.item, g.value)) for u, g in t.groupby("capri_region")}
     units = [u for u in units if u in D]
@@ -44,7 +45,7 @@ def by_ms():
                           {k: d[k] for k in ("ARAC", "FRUN", "GRAS", "CROP", "GRSLND")})
         for k, v in a["emissions"].items():
             out[rr[u][0]][k] += v
-    ref = pd.read_csv(ROOT / "capri_data/validation/greendeal_2030/capri_gd_effect.csv", keep_default_na=False)
+    ref = pd.read_csv(data_dir_of(ROOT) / "validation/greendeal_2030/capri_gd_effect.csv", keep_default_na=False)
     ref = ref[ref.item == "GROF"]
     capri = {(r.region, r.activity): float(r.ref) for r in ref.itertuples() if r.ref != ""}
     return out, capri

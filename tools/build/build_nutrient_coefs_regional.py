@@ -32,11 +32,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  
 from paths import SOURCES  # noqa: E402  (CAPRI's material outside the repository)
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
 import build_capri_base as B  # noqa: E402
 from _model_regions import CTRY as MS_CODE  # noqa: E402  CAPRI member-state codes (capri_member_state_codes.csv)
 
-OUT = ROOT / "capri_data" / "2017" / "supply" / "nutrient_coefs_regional.csv"
+OUT = DATA_DIR / "2017" / "supply" / "nutrient_coefs_regional.csv"
 #: CAPRI's DATA2 fertiliser items and the model's nutrient names (extract_all_from_data2.NUTRIENT_ITEMS)
 ITEMS = {"NITF": "N", "PHOF": "P2O5", "POTF": "K2O"}
 
