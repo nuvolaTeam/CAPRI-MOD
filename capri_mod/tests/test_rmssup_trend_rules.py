@@ -13,7 +13,7 @@ from capri_mod.market.equations.simu_calibration_to_supply import V_prodQuant_fx
 from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-TRD = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "rmssup_prod_trd_2030.csv"
+TRD = DATA_DIR / "baselines" / "capri_ref" / "1730" / "market" / "rmssup_prod_trd_2030.csv"
 
 
 def test_the_rules_as_capri_writes_them():

@@ -11,7 +11,7 @@ import pytest
 from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-SH30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "onfarm_share_2030.csv"
+SH30 = DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "onfarm_share_2030.csv"
 SH17 = DATA_DIR / "2017" / "supply" / "onfarm_share_2017.csv"
 
 
@@ -35,7 +35,7 @@ def test_the_shares_at_capris_2030_start_portugal_and_austria():
     t = pd.read_csv(SH30).set_index(["ms", "product"]).onfarm_share
     assert t[("PT000000", "BARL")] == pytest.approx((11.136986 + 2.222063 + 3.274170) / 51.192985, rel=1e-6)
     assert t[("AT000000", "BARL")] == pytest.approx((5.009382 + 3.482202 + 7.836346) / 575.994853, rel=1e-6)
-    b = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market"
+    b = pd.read_csv(DATA_DIR / "baselines" / "capri_ref" / "1730" / "market"
                     / "eu_market_supply_base_2030.csv").set_index(["ms", "x"]).prod_cal
     assert b[("PT000000", "BARL")] == pytest.approx(51.192985 * (1.0 - t[("PT000000", "BARL")]), rel=1e-4)
     assert (t >= 0).all() and (t < 1).all()                      # no NEG_OUTPUT at 2030

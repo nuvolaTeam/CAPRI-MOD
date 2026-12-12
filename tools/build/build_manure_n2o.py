@@ -25,10 +25,10 @@ Written in the year's folder:
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) writes manure_n2o_factors.csv (CAPREG's 2017 results: of no
 year) and manure_n2o_tech_2030.csv (the sub-activities' weights of CAPRI's 2030 reference) in
-capri_data/baselines/capri_greendeal_ref/1730/environment; 2017 writes manure_n2o_tech_2017.csv (CAPREG's 2017 weights,
+capri_data/baselines/capri_ref/1730/environment; 2017 writes manure_n2o_tech_2017.csv (CAPREG's 2017 weights,
 ammonia_tech_model_2017.csv and the effects of 2017) in capri_data/2017/environment.
 
-    python tools/build/build_manure_n2o.py [--dump-dir capri_sources/capreg] [--year 2030 | 2017]
+    python tools/build/build_manure_n2o.py [--dump-dir capri_sources/capreg] [--year 2030 | 2017 | 2040 | 2050]
 """
 from __future__ import annotations
 import argparse, glob, importlib.util, json, re
@@ -69,7 +69,7 @@ def _load(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dump-dir", type=Path, default=SOURCES / "capreg")
-    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    ap.add_argument("--year", type=int, default=2030, choices=(2017, 2030, 2040, 2050))
     a = ap.parse_args()
     from _year_io import ypath
     c2m = _load(ROOT / "tools" / "build" / "build_livestock_output_coef.py").CAPRI_TO_MODEL

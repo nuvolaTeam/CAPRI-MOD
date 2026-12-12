@@ -100,6 +100,6 @@ def test_a_file_carrying_another_year_lives_in_that_years_folder_a_period_does_n
     ri = RunInputs(base_year="2017")
     assert ri.path("cap_greening_2013_2020.csv", "policy").exists()
     p = ri.path("land_market_2030.csv", "supply")
-    assert p.parent.parent.name == "1730" and p.parent.parent.parent.name == "capri_greendeal_ref"
+    assert p.parent.parent.name == "1730" and p.parent.parent.parent.name == "capri_ref"
     assert p.parent.parent.parent.parent.name == "baselines"
     assert ri.path("land_market_2017.csv", "supply").parent.parent.name == "2017"

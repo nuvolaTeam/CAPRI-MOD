@@ -39,7 +39,7 @@ from build_bilateral_market import MODEL  # noqa: E402
 REF = "results/capmod/res_2_1730greendeal_refdefaulta"           # the raw set's folders (tools/lib/raw_set.py)
 SCEN = "results/capmod/res_2_1730greendeal_lnds8_org18_pest20_mine13crp_surp30_diet00_oth00defaultA"
 OUT = DATA_DIR / "validation" / "greendeal_2030" / "capri_gd_market_2030.csv"
-REGIONS = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "bilateral_regions_2030.csv"
+REGIONS = DATA_DIR / "baselines" / "capri_ref" / "1730" / "market" / "bilateral_regions_2030.csv"
 EU_BLOCKS = {"A_EU_WEST": "EU_WEST", "A_EU_EAST": "EU_EAST"}
 MARKET_ITEMS = ("PROD", "PMRK", "HCON", "FEDM", "IMPT", "EXPT", "DOMM", "PRCM", "INDM", "BIOF", "LOSM", "SEDM")
 BULKS = ("FCER", "FPRO", "FENE", "FOTH", "FMIL")

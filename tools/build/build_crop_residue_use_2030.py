@@ -10,7 +10,7 @@ Source: the raw set nuvolaTeam/capri-mod-raw, capri/results/simini/sim_ini_21730
 start); with --download the rows are kept in capri_data/sources/raw/capri/results/sim_ini_21730/n2oregio.parquet, so the
 builder reruns without it.
 
-Output: capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residue_use_2030.csv
+Output: capri_data/baselines/capri_ref/1730/environment/crop_residue_use_2030.csv
     ms (CAPRI's member state or region code), crbu, crfu, crfe (shares of the residues); one row per code of N2OREGIO
     and per member state of the model's units (capri_data/codes/regional_units.csv capri_ms), 0 where N2OREGIO holds
     none (GAMS's zero)
@@ -41,7 +41,7 @@ from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sou
 REPO = "nuvolaTeam/capri-mod-raw"
 RAW = "capri/results/simini/sim_ini_21730/N2OREGIO.parquet"
 KEEP = DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "n2oregio.parquet"
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "crop_residue_use_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "crop_residue_use_2030.csv"
 ITEMS = ("CRBU", "CRFU", "CRFE")
 
 

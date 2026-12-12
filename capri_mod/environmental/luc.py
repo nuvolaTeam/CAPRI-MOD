@@ -16,7 +16,7 @@ which is not CAPRI's system where f differs from 1 and the balances bind (in a 1
 off-diagonal transitions moved by up to 0.03 thousand ha, NL230000 GRSCRP 0.741 -> 0.771; the reference point the
 same).
 
-Data: capri_data/baselines/capri_greendeal_ref/1730/environment/luc_2030.csv (tools/build/build_luc_2030.py, CAPRI's 2030
+Data: capri_data/baselines/capri_ref/1730/environment/luc_2030.csv (tools/build/build_luc_2030.py, CAPRI's 2030
 reference: the initial classes, the annual factor, CAPRI's 2030 classes and OLND's shares) and luc_priors_2030.csv
 (tools/build/build_luc_priors_2030.py: CAPRI's simulation priors, supply/prep_sim_luc.gms l. 226-412, from CAPREG's
 base-year matrix and the EU default matrix; a spike density fixes its transition at the mode). The final classes are

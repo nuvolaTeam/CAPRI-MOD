@@ -23,7 +23,7 @@ Input, from the raw set nuvolaTeam/capri-mod-raw (a local copy of its capri/ fol
 huggingface_hub, its own token file, never printed): results/simini/sim_ini_21730/DATA.parquet (CAPRI's 2030
 simulation start, its DATA at "Y").
 
-Output: capri_data/baselines/capri_greendeal_ref/1730/environment/leaching_row_share_nman_2030.csv (capri_region,
+Output: capri_data/baselines/capri_ref/1730/environment/leaching_row_share_nman_2030.csv (capri_region,
 crop, share_nman: per 1000 ha).
 
     python tools/build/build_leaching_row_2030.py [--raw RAW_DIR]
@@ -43,7 +43,7 @@ sys.path.insert(0, str(ROOT))
 
 from capri_mod.csvio import read_csv  # noqa: E402
 
-ENV = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+ENV = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment"
 OUT_SHARE = ENV / "leaching_row_share_nman_2030.csv"
 RAW_REPO = "nuvolaTeam/capri-mod-raw"
 RAW_DATA = "results/simini/sim_ini_21730/DATA.parquet"

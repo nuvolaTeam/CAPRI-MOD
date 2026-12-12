@@ -25,8 +25,17 @@ import pandas as pd
 RAW_REPO = "nuvolaTeam/capri-mod-raw"
 
 
+#: the prefix of a source capri-mod builds itself in CAPRI's layout (capri_data/sources/intermediate/<rest>): its own
+#: sim_ini of a year where CAPRI's is not on the raw set (tools/build/build_sim_ini_data.py)
+OWN = "own/"
+
+
 def raw_file(rel: str, raw: Path | str | None = None) -> Path:
-    """The raw set's file capri/<rel>: under `raw` (a local copy of the capri/ folder), else downloaded."""
+    """The raw set's file capri/<rel>: under `raw` (a local copy of the capri/ folder), else downloaded; a source of
+    capri-mod's own (OWN + <path under capri_data/sources/intermediate>) from the repository's data folder."""
+    if rel.startswith(OWN):
+        from capri_mod.paths import DATA_DIR
+        return DATA_DIR / "sources" / "intermediate" / rel[len(OWN):]
     if raw is not None:
         return Path(raw) / rel
     from huggingface_hub import hf_hub_download
@@ -38,6 +47,23 @@ def symbol(source: str, name: str, raw: Path | str | None = None, columns: list[
     "results/capreg/pmppar_17AT"), in the file's order (GDX order: CAPRI's UEL order of the first dimension, then the
     next, ...)."""
     return pd.read_parquet(raw_file(f"{source}/{name}.parquet", raw), columns=columns)
+
+
+def sim_ini_source(year) -> str:
+    """The source of sim_ini of a simulation year: CAPRI's on the raw set (results/simini/sim_ini_2<BAS><SIM>) where it
+    is (2030), else capri-mod's own (OWN + simini/sim_ini_2<BAS><SIM>, tools/build/build_sim_ini_data.py)."""
+    from paths import capri_year_code
+    name = f"sim_ini_2{capri_year_code(year)}"
+    capri = f"results/simini/{name}"
+    return capri if f"capri/{capri}" in raw_sources() else f"{OWN}simini/{name}"
+
+
+def raw_sources() -> set[str]:
+    """The names of the raw set's sources (capri/<folder>/<file stem>), from tools/pipeline/capri_raw_manifest.json: whether a
+    CAPRI file of a year is on the raw set (e.g. "capri/results/simini/sim_ini_21740")."""
+    import json
+    manifest = Path(__file__).resolve().parents[2] / "tools" / "pipeline" / "capri_raw_manifest.json"
+    return set(json.loads(manifest.read_text())["sources"])
 
 
 def country_sources(pattern: str) -> list[str]:
@@ -233,6 +259,45 @@ EXPORTS_ON_RAW = {
     # CAPRI's estimated crop elasticities PELA (dat/estnlp/results.gdx; the dump capri_sources/estnlp held)
     "estnlp_PELA.txt": ("dat/estnlp/results", ("PELA",)),
 }
+# the same exports of CAPRI's 2040 and 2050 Green Deal references, named as the 2030 ones (no GUI export of them was
+# delivered: the names stand for the raw set's files of the year, read the same way)
+for _code in ("1740", "1750"):
+    EXPORTS_ON_RAW.update({
+        f"markmarket_greendeal_{_code}et_base_1717.txt": (f"results/capmod/res_2_{_code}greendeal_refdefaulta", ("dataOut",)),
+        f"data_market_{_code}defaulta.csv": (f"results/baseline/data_market_{_code}defaulta", None),
+        f"elas_2_{_code}defaulta.csv": (f"results/arm/elas_2_{_code}defaulta", None),
+        f"res_2_{_code}greendeal_refpol_endotech_all_inidefaulta.csv":
+            (f"results/capmod/res_2_{_code}greendeal_refpol_endotech_all_inidefaulta", ("dataOut",)),
+    })
+
+
+def dataout_listing(source: str, raw: Path | str | None = None) -> Path:
+    """dataOut of a CAPMOD result file of the raw set listed as the 2030 reference's export was delivered
+    (res_2_1730greendeal_refdefaulta.zip, res_2_1730greendeal_refdefaulta_dataOut.txt): one record a line in the file's
+    order, 'region'.'column'.'row'.'item'.'year' then the value as Python writes it (all its digits), Eps for an EPS
+    value, inf and -inf, NA; no header, no separators. Written once into the cache folder ($CAPRI_RAW_CACHE, default
+    ~/.cache/capri-mod/gdxdump), named by the source's SHA-256 in the manifest, and reused."""
+    import json
+    import os
+    man = json.loads((Path(__file__).resolve().parents[2] / "tools" / "pipeline" / "capri_raw_manifest.json").read_text())
+    sha = man["sources"][f"capri/{source}"]["sha256"]
+    cache = Path(os.environ.get("CAPRI_RAW_CACHE", Path.home() / ".cache" / "capri-mod" / "gdxdump"))
+    out = cache / f"{source.replace('/', '__')}__{sha[:16]}__export1__dataOut.txt"
+    if out.exists():
+        return out
+    cache.mkdir(parents=True, exist_ok=True)
+    table = symbol(source, "dataOut", raw)
+    special_text = {"value:EPS": "Eps", "value:+INF": "inf", "value:-INF": "-inf", "value:NA": "NA"}
+    keys = [table[c].astype(str).tolist() for c in ("d1", "d2", "d3", "d4", "d5")]
+    values = table["value"].tolist()
+    specials = table["special"].fillna("").astype(str).tolist() if "special" in table else [""] * len(table)
+    tmp = out.with_suffix(".part")
+    with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+        for j in range(len(values)):
+            key = ".".join("'" + column[j] + "'" for column in keys)
+            fh.write(key + " " + (special_text.get(specials[j]) or repr(float(values[j]))) + "\n")
+    tmp.rename(out)
+    return out
 
 
 def export_listing(name: str, raw: Path | str | None = None) -> Path:
@@ -242,6 +307,9 @@ def export_listing(name: str, raw: Path | str | None = None) -> Path:
     m = re.fullmatch(r"supply_elas_2_1720([A-Z]{2})defaulta\.txt", name)
     if m:
         return gdxdump_file(f"results/arm/supply_elas_2_1720{m[1]}defaulta", ["p_ElasSupp"], raw)
+    m = re.fullmatch(r"(res_2_17\d\dgreendeal_refdefaulta)_dataOut\.txt", name)
+    if m:                                       # a reference's dataOut as the 2030 export lists it (dataout_listing)
+        return dataout_listing(f"results/capmod/{m[1]}", raw)
     src, syms = EXPORTS_ON_RAW[name]
     return gdxdump_file(src, list(syms) if syms else None, raw)
 
@@ -290,10 +358,14 @@ class ReferenceDir:
         import json
         if name == "_acronyms.csv":                 # the file's acronym table (number, name, description), as kept
             return raw_file(f"{self.source}/_acronyms.csv", self._raw)
-        man = json.loads((Path(__file__).resolve().parents[2] / "tools" / "pipeline" / "capri_raw_manifest.json")
-                         .read_text())
-        sha = man["sources"][f"capri/{self.source}"]["sha256"]
         stem, gz = name.split(".")[0], name.endswith(".gz")
+        if self.source.startswith(OWN):             # capri-mod's own source: named by its symbol file's content
+            import hashlib
+            sha = hashlib.sha256(raw_file(f"{self.source}/{stem}.parquet").read_bytes()).hexdigest()
+        else:
+            man = json.loads((Path(__file__).resolve().parents[2] / "tools" / "pipeline" / "capri_raw_manifest.json")
+                             .read_text())
+            sha = man["sources"][f"capri/{self.source}"]["sha256"]
         cache = Path(os.environ.get("CAPRI_RAW_CACHE", Path.home() / ".cache" / "capri-mod" / "gdxdump"))
         out = cache / f"{self.source.replace('/', '__')}__{sha[:16]}__ref1__{stem}.csv{'.gz' if gz else ''}"
         if not out.exists():

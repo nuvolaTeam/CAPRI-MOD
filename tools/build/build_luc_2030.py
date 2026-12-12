@@ -10,7 +10,7 @@ year for changes, xxxxxx remaining) of CAPRI's solution. This builder checks CAP
   e_luClassFinal          sum_from T x f = class
 and records the step length f each region's solution implies (p_lucAnnualFac_sup).
 
-Output: capri_data/baselines/capri_greendeal_ref/1730/environment/luc_2030.csv  (capri_region, item, value): land types, classes, initial classes,
+Output: capri_data/baselines/capri_ref/1730/environment/luc_2030.csv  (capri_region, item, value): land types, classes, initial classes,
 transitions, the OLND shares shG/shW/shR and the step length f.
 
     python tools/build/build_luc_2030.py [--dump res_2_1730greendeal_refdefaulta.zip]
@@ -43,7 +43,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "luc_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "luc_2030.csv"
 CLS = {"CRP": "CROP", "FOR": "FORE", "ART": "ARTIF", "GRS": "GRSLND", "WET": "WETLND", "RES": "RESLND"}
 LT = ("ARAC", "FRUN", "GRAS", "FORE", "OLND", "ARTIF", "INLW", "ARTO")
 
@@ -53,8 +53,9 @@ CAPREG_2017 = DATA_DIR / "sources" / "raw" / "capri" / "results" / "capreg" / "c
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dump", type=Path, default=EXPORTS / "res_2_1730greendeal_refdefaulta.zip")
-    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's reference) or 2017 (CAPREG's base year)")
+    ap.add_argument("--dump", type=Path, help="CAPRI's reference of the year (default: paths.reference_dataout)")
+    ap.add_argument("--year", type=int, default=2030, choices=(2017, 2030, 2040, 2050),
+                    help="a simulation year (CAPRI's reference) or 2017 (CAPREG's base year)")
     a = ap.parse_args()
     trans = [i + j for i in CLS for j in CLS]
     ini = ["INI" + k for k in CLS]
@@ -69,13 +70,15 @@ def main():
             for i in CLS:
                 v[(r, "INI" + i)] = sum(v.get((r, i + j), 0.0) for j in CLS)
         out_path = DATA_DIR / "2017" / "environment" / "luc_2017.csv"
-    elif a.year != 2030:
-        raise SystemExit(f"--year {a.year}: 2030 or 2017")
     else:
+        sys.path.insert(0, str(ROOT / "tools" / "lib"))
+        from paths import data_year, reference_dataout
+        dump = a.dump or reference_dataout(a.year)
+        out_path = data_year(a.year) / "environment" / f"luc_{a.year}.csv"
         rows_ = "|".join(list(LT) + list(CLS.values()) + trans + ini)
-        pat = rf"^'[A-Z0-9]+'\.''\.'({rows_})'\.'LEVL'\.'2030'"
-        out = grep(pat, str(a.dump))
-        rx = re.compile(r"^'([A-Z0-9]+)'\.''\.'([A-Za-z]+)'\.'LEVL'\.'2030'\s+([-\d.Ee+]+)")
+        pat = rf"^'[A-Z0-9]+'\.''\.'({rows_})'\.'LEVL'\.'{a.year}'"
+        out = grep(pat, str(dump))
+        rx = re.compile(r"^'([A-Z0-9]+)'\.''\.'([A-Za-z]+)'\.'LEVL'\.'" + str(a.year) + r"'\s+([-\d.Ee+]+)")
         v = {}
         for line in out.splitlines():
             m = rx.match(line)

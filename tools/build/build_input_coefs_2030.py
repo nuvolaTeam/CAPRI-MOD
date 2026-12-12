@@ -46,7 +46,7 @@ p_inputDemandFactor (inputs/yieldIY.gms, capri_data/sources/raw/capri/gams/input
 sets.gms (PACT_TO_Y; IOE's members, to check none of the inputs has a price expectation); dataOut of
 res_2_1730greendeal_refdefaulta (tools/lib/paths.BASELINE_REF) for the check.
 
-Output: capri_data/baselines/capri_greendeal_ref/1730/supply/input_coefs_2030.csv and, beside it, crop_inputs_2030.csv
+Output: capri_data/baselines/capri_ref/1730/supply/input_coefs_2030.csv and, beside it, crop_inputs_2030.csv
 (region, activity, item, eur_ha): iy_uvag_eur_ha item by item, DATA(BAS, I) x (1 - f + f G) x UVAG(MS, I, Y) / 1000
 LEVL(Y)-weighted over the model crop's CAPRI activities, before TF_I, the items' sum asserted equal to the column (the
 EAA's inputs by item, income I2; reports/sol_simy.gms l. 685-687, 2549)
@@ -80,7 +80,7 @@ import _model_regions as _MR  # noqa: E402  (the regional units and their member
 import gams_sets as G_  # noqa: E402  (CAPRI's sets from its GAMS files)
 from build_plant_protection_capri_step_2030 import UVAP_Y, p_inflationFactor, read_p_infl  # noqa: E402
 
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "input_coefs_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "input_coefs_2030.csv"
 #: the crops' yield-dependent inputs item by item (income I2): iy_uvag_eur_ha's terms
 OUT_ITEMS = OUT.with_name("crop_inputs_2030.csv")
 SIMINI = REFERENCE / "simini" / "simini_21730"

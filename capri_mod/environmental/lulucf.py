@@ -1,6 +1,6 @@
 """CAPRI's LULUCF coefficients for the model's regional units: envind/calc_lulucf_carbon.gms's supply call
 (capmod.gms l. 794: RS the units, MSact CAPRI's member states, r_ragg the unit's member state), from CAPMOD's inputs
-(capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_*_2030.csv; tools/build/build_lulucf_parameters.py)
+(capri_data/baselines/capri_ref/1730/environment/lulucf_*_2030.csv; tools/build/build_lulucf_parameters.py)
 and COCO2's forest correction factors (capri_data/2017/environment/lulucf_corf_coco2.csv; tools/build/
 build_lulucf_corf.py). The statements are capri_mod/environmental/equations/calc_lulucf_carbon.py; this module reads
 their inputs and calls them.

@@ -16,7 +16,7 @@ here: the build stops otherwise), and the market file's values are sim_ini_21730
 record), so one file per symbol holds the union. They are the inputs of envind/calc_lulucf_carbon.gms, whose port
 derives what the supply model reads (the plan's step L1b).
 
-Output (capri_data/baselines/capri_greendeal_ref/1730/environment/), one row per record, the keys as CAPRI writes them,
+Output (capri_data/baselines/capri_ref/1730/environment/), one row per record, the keys as CAPRI writes them,
 the value as written (full precision):
     lulucf_crf_data_2030.csv            p_dataCrf(region, cols, item, year)           UNFCCC CRF data, adjusted (CAPRI's units)
     lulucf_biomass_jrc_2030.csv         p_bioMassJRC(region, lu_jrc, climzone)        biomass and litter stock, Mg C per ha
@@ -64,7 +64,7 @@ SYMBOLS = {
     "p_emifacOrganicSoil": ("lulucf_organic_soil_ef_2030.csv", ("lu_class", "climzone", "ipcc_emi_coef")),
     "p_levlClimLuJRC": ("lulucf_land_climzone_jrc_2030.csv", ("region", "climzone", "lu_jrc")),
 }
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment"
 
 
 def union(sym: str) -> pd.DataFrame:

@@ -7,7 +7,7 @@ import pytest
 from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-NECR_2030 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "necr_2030.csv"
+NECR_2030 = DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "necr_2030.csv"
 
 
 def test_necr_is_a_fixed_crop_on_permanent_land():
@@ -51,7 +51,7 @@ def test_necr_has_capris_2030_premium():
     298.788732117113 EUR per ha in 2030 money (res_2_1730greendeal_refdefaulta), 233.94 in the model's 2017 money (the
     ported premium module at CAPRI's trend levels, build_price_trajectory_2030.py); the EU's NECR area x premium 51.69
     EUR million (2017 money) in both."""
-    root = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730"
+    root = DATA_DIR / "baselines" / "capri_ref" / "1730"
     p = pd.read_csv(root / "trajectories" / "capri_cap_premium_2030.csv", index_col=0)["NECR"]
     assert p["DK000000"] == pytest.approx(233.9374886081534, rel=1e-12)
     assert p["DK000000"] == pytest.approx(298.788732117113 / 1.2772, rel=2e-5)

@@ -18,9 +18,9 @@ value per head stays the 2017 one (the projection layer applies CAPRI's 2030 / 2
 capri_mod/projection/prices.py).
 
 Outputs (capri_mod/data/nested_tables.py format, as the 2017 files)
-  capri_data/baselines/capri_greendeal_ref/1730/supply/young_animals_2030.csv (+ _coef.csv): calves and young cattle
+  capri_data/baselines/capri_ref/1730/supply/young_animals_2030.csv (+ _coef.csv): calves and young cattle
       pooled across the sexes (the cattle member splits off)
-  capri_data/baselines/capri_greendeal_ref/1730/supply/young_animals_by_sex_2030.csv (+ _coef.csv): per sex (the
+  capri_data/baselines/capri_ref/1730/supply/young_animals_by_sex_2030.csv (+ _coef.csv): per sex (the
       default)
 
     python tools/build/build_young_animals_2030.py [--simini-data DATA.csv.gz]
@@ -45,7 +45,7 @@ from paths import REFERENCE  # noqa: E402  (CAPRI's material outside the reposit
 from capri_mod.data.nested_tables import read_young_animals, write_young_animals  # noqa: E402
 
 SUPPLY17 = DATA_DIR / "2017" / "supply"
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply"
+OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply"
 TRAJ = DATA_DIR / "scenarios" / "capri_ref_2030"
 #: CAPRI's 2030 animal activities (MAACT) -> the model's animals
 MAP = {"DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "SCOW", "BULL": "BULF", "BULH": "BULF",
@@ -91,22 +91,27 @@ def capri_2030(path: Path) -> dict:
     return v
 
 
-def herds_2030():
-    """The model's 2030 base heads: the model's 2017 herd table (load_regional_animal_numbers: the model's codes,
-    poultry in 1000 head) x the 2030 reference trajectory's herd factor per region and column, as
-    capri_mod/projection/projection_module.py (project_data) projects data["animal_numbers"]. Until 18 November 2026
-    the raw table's columns were projected: heifers (HEIF) took CAPRI's factor of its fattening heifers HEIF, not the
-    factor of the model's heifers HFRS (HEIF and HEIR) the projection applies (all regions' heads 5% too high, a region's
-    0.1 to 3.2 times the projected heads)."""
+def herds(year: int = 2030):
+    """The model's base heads of a simulation year: the model's 2017 herd table (load_regional_animal_numbers: the
+    model's codes, poultry in 1000 head) x the year's reference trajectory's herd factor per region and column
+    (scenarios/capri_ref_<year>), as capri_mod/projection/projection_module.py (project_data) projects
+    data["animal_numbers"]. Until 18 November 2026 the raw table's columns were projected: heifers (HEIF) took CAPRI's
+    factor of its fattening heifers HEIF, not the factor of the model's heifers HFRS (HEIF and HEIR) the projection
+    applies (all regions' heads 5% too high, a region's 0.1 to 3.2 times the projected heads)."""
     from capri_mod.projection.trajectory import BaselineTrajectory
     from capri_mod.data.loaders import load_regional_animal_numbers
     h = load_regional_animal_numbers(DATA_DIR)
-    t = BaselineTrajectory.from_file(TRAJ)
+    t = BaselineTrajectory.from_file(DATA_DIR / "scenarios" / f"capri_ref_{int(year)}")
     out = h.copy()
     for c in out.columns:
         for r in out.index:
-            out.at[r, c] = float(h.at[r, c]) * t.factor("herds", c, 2030, region=r)
+            out.at[r, c] = float(h.at[r, c]) * t.factor("herds", c, int(year), region=r)
     return out
+
+
+def herds_2030():
+    """The model's 2030 base heads (herds(2030))."""
+    return herds(2030)
 
 
 def build(v, herds, bal, base17: dict) -> tuple:

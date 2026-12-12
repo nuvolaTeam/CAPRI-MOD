@@ -35,18 +35,18 @@ Outputs
   capri_data/2017/environment/crop_residue_ipcc.csv           activity, par, value  p_ipcc11_2 (cropresidues.gms)
   capri_data/2017/environment/carbon_balance_capreg_2017.csv  region, item, value   CAPREG's CRESID, INPGRA, INPAPP (1000 t
                                                                                     C), UAAR (1000 ha)
-  capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residues_2030.csv
+  capri_data/baselines/capri_ref/1730/environment/crop_residues_2030.csv
                                                               region, activity, crag_kg_dm_ha, crbg_kg_dm_ha,
                                                               stra_kg_ha (DATA(region, activity, STRA, "Y"))
-  capri_data/baselines/capri_greendeal_ref/1730/environment/wintercov_inishare_2030.csv
+  capri_data/baselines/capri_ref/1730/environment/wintercov_inishare_2030.csv
                                                               region, sapm_share, ccefa_share, ini_share   CAPRI's
                                                                                     winter cover IniShare (cover_crops.gms)
-  capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_animals_2030.csv
+  capri_data/baselines/capri_ref/1730/environment/carbon_animals_2030.csv
                                                               region, maact, item, value   DATA(region, MAACT, LEVL |
                                                                                     IYANI, "Y")
-  capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_dm_energy_2030.csv
+  capri_data/baselines/capri_ref/1730/environment/carbon_dm_energy_2030.csv
                                                               region, row, drma, enne   DATA(region, DRMA | ENNE, row, "Y")
-  capri_data/baselines/capri_greendeal_ref/1730/environment/manure_n_shares_2030.csv
+  capri_data/baselines/capri_ref/1730/environment/manure_n_shares_2030.csv
                                                               region, maact, item, system, value
                                                                                     p_NemiDAT(region, MAACT, "N", TypeShare |
                                                                                     Runoff, system)
@@ -79,7 +79,7 @@ EXTRACT_CAPREG = RAW / "capreg" / "carbon_balance_2017.parquet"
 CCEFA_GDX = SOURCES / "received" / "2026-11-28_ccefa" / "ccEfa.gdx"
 EXTRACT_CCEFA = DATA_DIR / "sources" / "raw" / "capri" / "dat" / "envind" / "ccEfa.parquet"
 OUT_BASE = DATA_DIR / "2017" / "environment"
-OUT_Y = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+OUT_Y = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment"
 TABLES = ("p_shareCPFA1", "p_shareAmmAcids", "p_carbonContAA", "p_sharFAEE", "p_shareFattyAcids", "p_carbonContFA",
           "p_youngAnimWeight", "p_cSeqSlope", "p_dSOC", "p_cInput", "ipcc11_2", "p_NemiDAT")
 CAPREG_ITEMS = {("CRESID", "CARB"), ("INPGRA", "CARB"), ("INPAPP", "CARB"), ("UAAR", "LEVL")}

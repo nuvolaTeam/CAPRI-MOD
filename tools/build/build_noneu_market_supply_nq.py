@@ -54,10 +54,10 @@ are not products (xx1Land), left out:
     trade_region, rms, capri_x, x, prod_kt, rmssup
 and the land market (build_land_market): capri_data/2017/market/noneu_land_market.csv, noneu_land_mnl.csv
 
-    python tools/build/build_noneu_market_supply_nq.py [--year 2030 | 2017]
+    python tools/build/build_noneu_market_supply_nq.py [--year 2030 | 2017 | 2040 | 2050]
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, the four files written to the baseline's year
-folder under the year's name (capri_data/baselines/capri_greendeal_ref/1730/market/noneu_market_supply_nq_2030.csv,
+folder under the year's name (capri_data/baselines/capri_ref/1730/market/noneu_market_supply_nq_2030.csv,
 noneu_market_prod_2030.csv, noneu_land_market_2030.csv, noneu_land_mnl_2030.csv; capri_data/2017/market/ without the
 year until 5 December 2026); 2017, the base year, as CAPRI's ex-post mode calibrates its market (its calibration point
 at Data_CAL "BAS", arm/load_cal.gms l. 170-245), to capri_data/2017/market/*_2017.csv: the Hessian of CAPRI's 2030
@@ -65,6 +65,9 @@ calibration (the project lead's choice (b); tools/lib/_calibration.py), the prod
 Data_CAL "BAS", FEDE at "BAS" (build_feed_energy.py --year 2017), INPE of CAPRI's ex-post market solution
 (market_base_1717: 1); the check against p_elasSupp is the 2030 calibration's at its own point, so for 2017 the
 terms' elasticities at the base point are reported, not checked. The land market at 2017: build_land_market's docstring.
+2040 and 2050 as 2030, each from its own calibration (elas_2_1740defaulta and data_market_1740defaulta at "CAL", INPE of
+its market solution markmarket_greendeal_1740et_base_1717 at 2040; likewise 1750) into baselines/capri_ref/
+1740 and 1750; their land market's point: build_land_market's docstring.
 """
 from __future__ import annotations
 
@@ -77,7 +80,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
 from raw_set import ExportListing  # noqa: E402  (CAPRI's exports as listings of the raw set's files)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
-from _calibration import DATA_COL, MARKET_DUMP, elas_file  # noqa: E402  (a year's calibration point and terms)
+from _calibration import DATA_COL, MARKET_DUMP, data_market_file, elas_file  # noqa: E402  (a year's calibration point and terms)
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
@@ -89,9 +92,6 @@ from capri_mod.csvio import read_csv, to_csv  # noqa: E402
 
 from _capri_nq import read_supply_hessian  # noqa: E402
 
-ELAS = ExportListing("elas_2_1730defaulta.csv")
-DATA = ExportListing("data_market_1730defaulta.csv")
-DUMP = ExportListing("markmarket_greendeal_1730et_base_1717.txt")
 RMS_TO_RM = DATA_DIR / "codes" / "rms_to_rm.csv"
 UNITS = DATA_DIR / "sources" / "intermediate" / "capri_res" / "gd2030_endotech_ini_nbalance.parquet"
 
@@ -105,6 +105,7 @@ def outputs(year: int) -> dict:
                                                "noneu_land_mnl", "noneu_feed_energy")}
 #: CAPRI's land types of the MNL land supply (luEla, arm/arm_sets.gms) and the market's agricultural ones (luAgrMrk)
 LU_ELA = ("FORE", "ARTIF", "OLND", "TCRP", "FODFAL", "FRUN")
+LU_AGR_MRK = ("TCRP", "FODFAL", "FRUN")
 #: CAPRI's EU market regions (trade blocks): their member states' supply is the supply models'
 EU_RM = ("A_EU_WEST", "A_EU_EAST", "EU27yr19")
 
@@ -137,6 +138,7 @@ def main():
     F = outputs(year)
     OUT, PROD_OUT, FEED_ENERGY = F["noneu_market_supply_nq"], F["noneu_market_prod"], F["noneu_feed_energy"]
     ELAS, DUMP, col = ExportListing(f"{elas_file(year)}.csv"), ExportListing(f"{MARKET_DUMP[year]}.txt"), DATA_COL[year]
+    DATA = ExportListing(f"{data_market_file(year)}.csv")
     from _market_regions import model_region  # the market's grouping step (tools/lib/_market_regions.py)
     from build_bilateral_market import CAPRI as CAPRI_TO_MODEL       # CAPRI product -> model commodity
     to_model = dict(CAPRI_TO_MODEL)
@@ -230,8 +232,8 @@ def main():
     print(f"wrote {OUT.relative_to(ROOT)}: {len(out)} terms, {out.rms.nunique()} CAPRI regions, "
           f"{out.trade_region.nunique()} trade regions; {len(used)} on model prices "
           f"({int((used.x == used.y).sum())} own-price, {int((used.x != used.y).sum())} cross)")
-    if year == 2030:
-        print(f"  p_elasSupp reproduced on {n} terms: worst relative deviation {worst:.2e}")
+    if year != 2017:
+        print(f"  the {year} calibration's p_elasSupp reproduced on {n} terms: worst relative deviation {worst:.2e}")
     else:
         ratio.sort()
         print(f"  the terms' elasticities at the base point over the 2030 calibration's p_elasSupp, {len(ratio)} terms: "
@@ -255,7 +257,10 @@ def build_land_market(data: dict, rm_of: dict, regions: set, model_region, year:
     agricultural types TCRP, FODFAL, FRUN free, each equal to the land's producer price (rentFromProdpriceLand_; no
     PSEd on land in the data), with supply equal to the land demand of ProdNQ_ (LndSupplyEqualsDemand_).
 
-    Sources: sim_ini_21730 (p_aLU, p_bLu, v_land, v_rentPerHa, DATA ARTO and INLW LEVL CUR), the market data
+    Sources: the year's market calibration (elas_2_17<YY>defaulta: p_aLU and p_bLu at "CAL", equal to sim_ini_21730's
+    "CUR" for 2030), the point it is calibrated at (the year's sim_ini where on the raw set: v_land, v_rentPerHa, DATA
+    ARTO and INLW LEVL CUR; else the market data's point at "CAL" with the fixed rents, the forest, artificial and other
+    land and ARTO and INLW of CAPRI's market solution of the year: the comment in the code) and the market data
     (Data_CAL PROD and PPRI of the land types). Checks: the MNL reproduces v_land at v_rentPerHa, the agricultural
     land equals PROD at CAL and the rents PPRI at CAL plus PSEd (the land types' or LAND's, arm/prep_market.gms
     l. 134: Switzerland's 1116.43 EUR/ha). In the change form the model uses, PSEd drops out (a constant).
@@ -272,29 +277,44 @@ def build_land_market(data: dict, rm_of: dict, regions: set, model_region, year:
     file in hand, and the 2030 constants would not reproduce the 2017 land at the 2017 rents. The model's choice
     (KNOWN_ISSUES K253)."""
     import numpy as np
-    from raw_set import ReferenceDir
-    sim = ReferenceDir()                          # sim_ini_21730's listings from the raw set (9 December 2026)
-    alu = read_csv(sim / "p_aLU.csv.gz", keep_default_na=False)
-    blu = read_csv(sim / "p_bLu.csv.gz", keep_default_na=False)
-    vl = read_csv(sim / "v_land.csv.gz", keep_default_na=False)
-    vr = read_csv(sim / "v_rentPerHa.csv.gz", keep_default_na=False)
-    sym = read_csv(sim / "p_useSymmetricMNL.csv.gz", keep_default_na=False)
-    D = read_csv(sim / "DATA.csv.gz", keep_default_na=False, usecols=["d0", "d1", "d2", "d3", "value"])
-    D = D[(D.d3 == "CUR") & (((D.d2.isin(("LEVL", "LEVL_1"))) & D.d1.isin(LU_ELA + ("ARTO", "INLW")))
-                             | ((D.d1 == "PSED") & D.d2.isin(("LAND",) + LU_ELA)))]
-    lev = {(t.d0, t.d1): float(t.value) for t in D.itertuples(index=False) if t.d2 == "LEVL"}
-    # the support to land (PSEd), the land types' own or else LAND's (arm/prep_market.gms l. 134-135)
-    pse = {(t.d0, t.d2): float(t.value) for t in D.itertuples(index=False) if t.d1 == "PSED"}
-    if any(t.d2 == "LEVL_1" for t in D.itertuples(index=False)):
-        raise SystemExit("LEVL_1 commitment areas in DATA: the asymmetric MNL differs from the symmetric one")
-    A = {(t.d0, t.d1): float(t.value) for t in alu[alu.d2 == "CUR"].itertuples(index=False)}
-    B = {(t.d0, t.d1, t.d2): float(t.value) for t in blu[blu.d3 == "CUR"].itertuples(index=False)}
-    L = {(t.d0, t.d1): float(t.level) for t in vl.itertuples(index=False)}
-    Rt = {(t.d0, t.d1): (float(t.level), float(t.lower) != float(t.upper)) for t in vr.itertuples(index=False)}
+    from raw_set import ReferenceDir, raw_sources, symbol
+    from paths import capri_year_code
+    # the MNL's terms of the year's market calibration (arm/trim_elas.gms: p_aLU and p_bLu at "CAL", the values
+    # capmod/set_start_val.gms l. 236 fixes v_aLU at; sim_ini_21730's p_aLU and p_bLu "CUR" equal those of
+    # elas_2_1730defaulta at "CAL" to the last digit, checked 12 December 2026); the base year takes the 2030 ones
+    calibration = f"results/arm/{elas_file(year)}"
+    alu, blu = symbol(calibration, "p_aLU"), symbol(calibration, "p_bLu")
+    A = {(t.d1, t.d2): float(t.value) for t in alu[alu.d3 == "CAL"].itertuples(index=False)}
+    B = {(t.d1, t.d2, t.d3): float(t.value) for t in blu[blu.d4 == "CAL"].itertuples(index=False)}
     rms_all = sorted({r for r, _ in A} & regions)
-    if year != 2030:
-        # the base year's point: CAPRI's ex-post market solution (LEVL, rents D_AREA at the year), its PSEd at "BAS"
-        pat = re.compile(r"^'([^']+)'\.''\.'(" + "|".join(LU_ELA + ("ARTO", "INLW")) + r")'\.'(LEVL|D_AREA)'\.'"
+    # the support to land (PSEd), the land types' own or else LAND's (arm/prep_market.gms l. 134-135)
+    pse = {(r, p): v for (r, it, p), v in data.items() if it == "PSED" and p in ("LAND",) + LU_ELA}
+    # the point the MNL is calibrated at, in three cases. (1) Where the year's sim_ini is on the raw set (sim_ini_21730
+    # for 2030): its v_land and v_rentPerHa (lower != upper a free rent) and DATA ARTO and INLW LEVL at "CUR". (2) The
+    # base year: CAPRI's ex-post market solution (market_base_1717: LEVL and rent D_AREA at 2017, ARTO and INLW LEVL),
+    # the base year's point by construction. (3) Otherwise (2040, 2050: sim_ini_21740 and _21750 are not on the raw
+    # set): the calibration point of the market data, the agricultural types' land PROD and rent PPRI + PSEd at "CAL"
+    # (their rents free, luAgrMrk, arm/set_start_val.gms l. 601-602), with the rents of FORE, ARTIF and OLND fixed at
+    # D_AREA (foreOlndArtif, l. 603 and 607: no carbon tax on land use change in CAPRI's reference), their land and
+    # ARTO and INLW from CAPRI's market solution of the year (its market dump). Built that way for 2030 the point
+    # gives sim_ini's to 5e-10 and the 2040 and 2050 MNL reproduces it to 1e-8 (12 December 2026); the market
+    # solution's own rents are 2e-5 off the calibration point at 2040 (the reference run's solution, not its start).
+    # A LEVL_1 commitment area would make the asymmetric MNL differ from the symmetric one (no such record in any).
+    simini = f"results/simini/sim_ini_2{capri_year_code(year)}"
+    if year != 2017 and f"capri/{simini}" in raw_sources():
+        sim = ReferenceDir(simini)
+        vl = read_csv(sim / "v_land.csv.gz", keep_default_na=False)
+        vr = read_csv(sim / "v_rentPerHa.csv.gz", keep_default_na=False)
+        D = read_csv(sim / "DATA.csv.gz", keep_default_na=False, usecols=["d0", "d1", "d2", "d3", "value"])
+        D = D[(D.d3 == "CUR") & D.d2.isin(("LEVL", "LEVL_1")) & D.d1.isin(LU_ELA + ("ARTO", "INLW"))]
+        if any(t.d2 == "LEVL_1" and float(t.value) for t in D.itertuples(index=False)):
+            raise SystemExit("LEVL_1 commitment areas in DATA: the asymmetric MNL differs from the symmetric one")
+        lev = {(t.d0, t.d1): float(t.value) for t in D.itertuples(index=False) if t.d2 == "LEVL"}
+        L = {(t.d0, t.d1): float(t.level) for t in vl.itertuples(index=False)}
+        Rt = {(t.d0, t.d1): (float(t.level), float(t.lower) != float(t.upper)) for t in vr.itertuples(index=False)}
+        point = f"v_rentPerHa and v_land of {sim.source.split('/')[-1]}"
+    else:
+        pat = re.compile(r"^'([^']+)'\.''\.'(" + "|".join(LU_ELA + ("ARTO", "INLW")) + r")'\.'(LEVL|LEVL_1|D_AREA)'\.'"
                          + str(year) + r"'\s+(\S+)")
         pt = {}
         with open(DUMP, encoding="latin-1") as fh:
@@ -302,11 +322,23 @@ def build_land_market(data: dict, rm_of: dict, regions: set, model_region, year:
                 m = pat.match(line)
                 if m and m.group(1) in regions:
                     pt[(m.group(1), m.group(2), m.group(3))] = num(m.group(4))
+        if any(it == "LEVL_1" and v for (_, _, it), v in pt.items()):
+            raise SystemExit("LEVL_1 commitment areas in the market solution: the asymmetric MNL differs from the "
+                             "symmetric one")
         lev = {(r, u): v for (r, u, it), v in pt.items() if it == "LEVL"}
         L = {(r, u): v for (r, u), v in lev.items() if u in LU_ELA}
-        Rt = {(r, u): (pt.get((r, u, "D_AREA"), 0.0), Rt.get((r, u), (0.0, False))[1]) for r in rms_all for u in LU_ELA}
-        pse = {(r, p): v for (r, it, p), v in data.items() if it == "PSED" and p in ("LAND",) + LU_ELA}
-        # the land types of the 2030 calibration (p_aLU's), each with land at the base year
+        Rt = {(r, u): (pt.get((r, u, "D_AREA"), 0.0), u in LU_AGR_MRK) for r in rms_all for u in LU_ELA}
+        point = f"D_AREA and LEVL {year} of {DUMP.name}"
+        if year != 2017:
+            for r in rms_all:
+                for u in LU_AGR_MRK:
+                    if (r, u) in L:
+                        L[(r, u)] = data.get((r, "PROD", u), 0.0)
+                        Rt[(r, u)] = (data.get((r, "PPRI", u), 0.0) + pse.get((r, u), pse.get((r, "LAND"), 0.0)), True)
+            point = (f"the agricultural types' PROD and PPRI + PSEd at {DATA_COL[year]}, the others' D_AREA and LEVL "
+                     f"{year} of {DUMP.name}")
+    if year == 2017:
+        # the base year: the 2030 calibration's land types, each with land at the base year, the constants re-fitted
         A30, A = A, {}
         for (r, u) in sorted(A30):
             avail = lev.get((r, "ARTO"), 0.0) - lev.get((r, "INLW"), 0.0)
@@ -343,11 +375,10 @@ def build_land_market(data: dict, rm_of: dict, regions: set, model_region, year:
     out = pd.DataFrame(rows, columns=["trade_region", "rms", "lu", "land_kha", "rent", "alu", "endogenous", "avail_kha"])
     to_csv(out.sort_values(["trade_region", "rms", "lu"]), LAND_OUT, index=False)
     to_csv(pd.DataFrame(mnl, columns=["rms", "lu", "lu1", "b"]).sort_values(["rms", "lu", "lu1"]), MNL_OUT, index=False)
-    print(f"wrote {LAND_OUT.relative_to(ROOT)}: {len(rms_all)} CAPRI regions, {int(out.endogenous.sum())} free rents "
-          f"(p_useSymmetricMNL records: {len(sym)}); {MNL_OUT.relative_to(ROOT)}: {len(mnl)} terms")
-    at = ("v_rentPerHa", "v_land", "CAL") if year == 2030 else (f"D_AREA {year}", f"LEVL {year}", "BAS")
-    print(f"  MNL at {at[0]} reproduces {at[1]}: worst relative deviation {worst_l:.2e}; agricultural land against "
-          f"PROD at {at[2]} {worst_d:.2e}; rents against PPRI + PSEd at {at[2]} {worst_p:.2e}")
+    print(f"wrote {LAND_OUT.relative_to(ROOT)}: {len(rms_all)} CAPRI regions, {int(out.endogenous.sum())} free rents; "
+          f"{MNL_OUT.relative_to(ROOT)}: {len(mnl)} terms")
+    print(f"  MNL at {point}: worst relative deviation of the land {worst_l:.2e}; agricultural "
+          f"land against PROD at {DATA_COL[year]} {worst_d:.2e}; rents against PPRI + PSEd at {DATA_COL[year]} {worst_p:.2e}")
     if max(worst_l, worst_d, worst_p) > 1e-6:
         raise SystemExit("the land market does not reproduce CAPRI's calibration point")
 

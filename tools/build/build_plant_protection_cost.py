@@ -49,7 +49,7 @@ Output: plant_protection_cost_<year>.csv in the year's supply folder
     python tools/build/build_plant_protection_cost.py [--year 2030 | 2017] [--dump-dir capri_sources/capreg] [--out FILE]
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, G the yield growth 2017 -> 2030, to the baseline's
-year folder (capri_data/baselines/capri_greendeal_ref/1730/supply/plant_protection_cost_2030.csv;
+year folder (capri_data/baselines/capri_ref/1730/supply/plant_protection_cost_2030.csv;
 capri_data/2017/supply/plant_protection_cost.csv until 5 December 2026); 2017, the base year, G = 1, as CAPRI's
 define_inputs.gms sets p_yieldGrowth at %BAS% = %SIM% (l. 56-60), to capri_data/2017/supply/plant_protection_cost_2017.csv:
 the same costs, the yd columns without the growth factor and yield_growth 1.
@@ -85,21 +85,29 @@ ANIMALS = dict(_MC.ANIMALS)
 COLS = ["region", "activity", "plap_eur_ha", "inpo_eur_ha", "fert_eur_ha", "eful_eur_ha", "eful_inpo_eur_ha",
         "yd_rest_eur_ha", "yd_plap_eur_ha", "yd_inpo_eur_ha", "yield_growth", "inpo_toin_share", "capri_region"]
 YIELD_IY = DATA_DIR / "sources" / "raw" / "capri" / "gams" / "inputs" / "yieldIY_p_inputDemandFactor.parquet"
-YILD30 = DATA_DIR / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta" / "yild_2030_ref.parquet"
+def yields_extract(year: int = 2030) -> Path:
+    """The kept extract of the reference's yields at a simulation year (yild_2030_ref.parquet for 2030)."""
+    return (DATA_DIR / "sources" / "raw" / "capri" / "results" / f"res_2_17{str(year)[-2:]}greendeal_refdefaulta"
+            / f"yild_{year}_ref.parquet")
 
 
-def yields_2030(dump: Path) -> dict:
-    """CAPRI's 2030 reference yields per CAPRI region and activity (kg/ha, YILD of res_2_1730greendeal_refdefaulta),
-    extracted from the dump when given, else read from the extract (capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/yild_2030_ref.parquet)."""
+YILD30 = yields_extract(2030)
+
+
+def yields_2030(dump: Path, year: int = 2030) -> dict:
+    """CAPRI's reference yields of the simulation year per CAPRI region and activity (kg/ha, YILD of
+    res_2_17<YY>greendeal_refdefaulta), extracted from the dump when given, else read from the extract
+    (capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/yild_2030_ref.parquet for 2030)."""
+    keep = yields_extract(year)
     if dump is not None and dump.exists():
-        out = grep(r"^'[A-Z0-9]{8}'\.''\.'[A-Z]+'\.'YILD'\.'2030'", str(dump))
-        rx = re.compile(r"^'([A-Z0-9]{8})'\.''\.'([A-Z]+)'\.'YILD'\.'2030'\s+([-\d.Ee+]+)")
+        out = grep(r"^'[A-Z0-9]{8}'\.''\.'[A-Z]+'\.'YILD'\.'" + str(year) + "'", str(dump))
+        rx = re.compile(r"^'([A-Z0-9]{8})'\.''\.'([A-Z]+)'\.'YILD'\.'" + str(year) + r"'\s+([-\d.Ee+]+)")
         rows = [m.groups() for m in map(rx.match, out.splitlines()) if m]
         df = pd.DataFrame(rows, columns=["capri_region", "activity", "yild_kg_ha"]).astype({"yild_kg_ha": float})
-        YILD30.parent.mkdir(parents=True, exist_ok=True)
-        write_source(df, YILD30, index=False)
-        print(f"extracted {len(df)} 2030 yields -> {YILD30.relative_to(ROOT)}")
-    df = read_source(YILD30)
+        keep.parent.mkdir(parents=True, exist_ok=True)
+        write_source(df, keep, index=False)
+        print(f"extracted {len(df)} {year} yields -> {keep.relative_to(ROOT)}")
+    df = read_source(keep)
     return {(r.capri_region, r.activity): float(r.yild_kg_ha) for r in df.itertuples(index=False)}
 
 
@@ -121,8 +129,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dump-dir", type=Path, default=SOURCES / "capreg")
     ap.add_argument("--out", type=Path, default=None)
-    ap.add_argument("--dump-2030", type=Path, default=EXPORTS / "res_2_1730greendeal_refdefaulta.zip")
-    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    ap.add_argument("--dump-2030", type=Path, help="CAPRI's reference listing of the simulation year (default: "
+                                                    "paths.reference_dataout)")
+    ap.add_argument("--year", type=int, default=2030, choices=(2017, 2030, 2040, 2050))
     a = ap.parse_args()
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.inputs import year_dir
@@ -130,7 +139,11 @@ def main():
         a.out = year_dir(DATA_DIR, a.year) / "supply" / f"plant_protection_cost_{a.year}.csv"
     # the yield growth G of define_inputs.gms: CAPRI's 2030 reference yield over its 2017 yield; 1 at the base year
     # (l. 56-60: p_yieldGrowth = 1 where %BAS% = %SIM%)
-    y30 = yields_2030(a.dump_2030) if a.year == 2030 else None
+    if a.year != 2017:
+        from paths import reference_dataout
+        y30 = yields_2030(a.dump_2030 or reference_dataout(a.year), a.year)
+    else:
+        y30 = None
     v = defaultdict(dict)            # region -> {(act, item): value}
     for f in glob.glob(str(a.dump_dir / "res_17*.txt")):
         for line in open(f, errors="ignore"):

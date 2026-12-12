@@ -99,7 +99,7 @@ COMMENT ON TABLE amm_rcemissions IS 'MITERRA emission and excretion coefficients
 INSERT INTO value_units VALUES
   ('amm_rcemissions', 'value', NULL, 'open', 'RCEmissions value');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/ad_option_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/ammonia/ad_option_2030.csv
 CREATE TABLE amm_ad_option_2030 (
     region VARCHAR NOT NULL,
     activity VARCHAR NOT NULL,
@@ -163,7 +163,7 @@ INSERT INTO value_units VALUES
   ('amm_ad_option_2017', 'slope', NULL, 'open', 'ad_option slope'),
   ('amm_ad_option_2017', 'vser', NULL, 'open', 'ad_option vser');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/ammonia_tech_model_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/ammonia/ammonia_tech_model_2030.csv
 CREATE TABLE amm_ammonia_tech_model_2030 (
     region VARCHAR NOT NULL,
     animal VARCHAR NOT NULL,
@@ -267,7 +267,7 @@ INSERT INTO value_units VALUES
   ('amm_ammonia_tech_model_2017', 'kappa2', NULL, 'open', 'ammonia_tech_model kappa2'),
   ('amm_ammonia_tech_model_2017', 'revenue', NULL, 'open', 'ammonia_tech_model revenue');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/ammonia_technologies_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/ammonia/ammonia_technologies_2030.csv
 CREATE TABLE amm_ammonia_technologies_2030 (
     region VARCHAR NOT NULL,
     activity VARCHAR NOT NULL,
@@ -333,7 +333,7 @@ COMMENT ON TABLE amm_bnumanirains IS 'animal numbers of the RAINS categories by 
 INSERT INTO value_units VALUES
   ('amm_bnumanirains', 'value', NULL, 'open', 'bNumAniRAINS value');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/capri_mann_days_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/ammonia/capri_mann_days_2030.csv
 CREATE TABLE amm_capri_mann_days_2030 (
     region VARCHAR NOT NULL,
     activity VARCHAR NOT NULL,
@@ -480,7 +480,7 @@ COMMENT ON TABLE amm_p_stortime IS 'storage time by country, months (ammo_cost.g
 INSERT INTO value_units VALUES
   ('amm_p_stortime', 'value', NULL, 'open', 'p_storTime value');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/n_cascade_effects_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/ammonia/n_cascade_effects_2030.csv
 CREATE TABLE amm_n_cascade_effects_2030 (
     region VARCHAR NOT NULL,
     activity VARCHAR NOT NULL,
@@ -506,7 +506,7 @@ COMMENT ON TABLE amm_n_cascade_effects_2017 IS 'the technologies'' effects on th
 INSERT INTO value_units VALUES
   ('amm_n_cascade_effects_2017', 'value', NULL, 'open', 'n_cascade_effects value');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/n_cascade_factors_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/ammonia/n_cascade_factors_2030.csv
 CREATE TABLE amm_n_cascade_factors_2030 (
     region VARCHAR NOT NULL,
     activity VARCHAR NOT NULL,
@@ -530,7 +530,7 @@ COMMENT ON TABLE amm_n_cascade_factors_2017 IS 'the N cascade factors per region
 INSERT INTO value_units VALUES
   ('amm_n_cascade_factors_2017', 'value', NULL, 'open', 'n_cascade_factors value');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/n_cascade_region_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/ammonia/n_cascade_region_2030.csv
 CREATE TABLE amm_n_cascade_region_2030 (
     region VARCHAR NOT NULL,
     factor VARCHAR NOT NULL,
@@ -552,7 +552,7 @@ COMMENT ON TABLE amm_n_cascade_region_2017 IS 'the regional N cascade factors (b
 INSERT INTO value_units VALUES
   ('amm_n_cascade_region_2017', 'value', NULL, 'open', 'n_cascade_region value');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/n_leaching_region_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/ammonia/n_leaching_region_2030.csv
 CREATE TABLE amm_n_leaching_region_2030 (
     region VARCHAR NOT NULL,
     leach_base DOUBLE,
@@ -705,7 +705,7 @@ INSERT INTO value_units VALUES
 -- No rule on the region codes: CAPRI's MITERRA files carry codes outside RALL (other NUTS versions: Turkish and
 -- Norwegian NUTS-2 regions, FR9x, HR03/HR04, SI01/SI02, LU000000), which the model's units do not read.
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/farm_size_noneu_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/ammonia/farm_size_noneu_2030.csv
 CREATE TABLE amm_farm_size_noneu_2030 (
     region VARCHAR NOT NULL,
     ad_activity VARCHAR NOT NULL,
@@ -737,7 +737,7 @@ INSERT INTO value_units VALUES
   ('amm_farm_size_noneu_2017', 'holdings', NULL, 'open', 'number of holdings'),
   ('amm_farm_size_noneu_2017', 'heads_per_hold', NULL, 'open', 'heads per holding');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/farm_size_noneu_2030_sf.csv
+-- file: capri_data/baselines/capri_ref/1730/abatement/ammonia/farm_size_noneu_2030_sf.csv
 CREATE TABLE amm_farm_size_noneu_sf_2030 (
     region VARCHAR NOT NULL,
     size_class VARCHAR NOT NULL,

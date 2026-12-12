@@ -19,7 +19,7 @@ Output (the year's market folder):
   feed_byproducts_<year>.csv   product, commodity, use (food|biofuel), base_kt, weight, prod0_kt
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, to
-capri_data/baselines/capri_greendeal_ref/1730/market/feed_byproducts_2030.csv (capri_data/2017/market/feed_byproducts.csv
+capri_data/baselines/capri_ref/1730/market/feed_byproducts_2030.csv (capri_data/2017/market/feed_byproducts.csv
 until 5 December 2026); 2017, the base year: the EU's production of CAPRI's 2017 bilateral market
 (bilateral_regions_2017.csv) over the parents' use in CAPRI's base data (sim_ini_21730's DATA at "BAS", the member
 states' sum: build_feed_bulks.py --year 2017 keeps it, feed_use_bas.parquet), to capri_data/2017/market/.
@@ -52,7 +52,7 @@ PARENTS = {"FPRI": {"SWHE": ("WHEA", "SWHE", "DWHE"), "BARL": ("BARL",), "MAIZ":
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    ap.add_argument("--year", type=int, default=2030, choices=(2017, 2030, 2040, 2050))
     year = ap.parse_args().year
     sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "lib"), str(ROOT / "tools" / "build")]
     from capri_mod.data.inputs import year_dir
@@ -60,9 +60,12 @@ def main():
     if year == 2030:
         bal = json.load(open(DATA_DIR / "validation" / "capri_eu27_market_balance_2030_ref.json"))["products"]
     else:
-        # the member states' sum in CAPRI's ex-post market solution (build_feed_bulks.py eu_balance, its extract)
+        # the base year: the member states' sum in CAPRI's ex-post market solution; 2040 and 2050: the EU27yr19 rows of
+        # the year's reference (build_feed_bulks.py eu_balance, its extract)
         from build_feed_bulks import eu_balance, read_values
-        bal = eu_balance(year, read_values(year))
+        from _calibration import MARKET_DUMP
+        from raw_set import ExportListing
+        bal = eu_balance(year, read_values(year), ExportListing(f"{MARKET_DUMP[year]}.txt"))
     # the EU's production: the model's two EU market regions, EU_WEST and EU_EAST (tools/build/build_bilateral_market.py)
     breg = _read_csv(year_dir(DATA_DIR, year) / "market" / f"bilateral_regions_{year}.csv")
     rows = []

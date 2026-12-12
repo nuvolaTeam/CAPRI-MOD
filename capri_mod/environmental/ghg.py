@@ -332,7 +332,7 @@ class GHGBlock:
         cattle's gross energy per kg of dry matter of each feed group (CAPRI's p_emisFeed(r, act, "T", FEED, "GE"),
         envind/gases.gms l. 367-376). In a run at the simulation year (the run's market year) CAPRI's own values of
         that year per region, model animal and CAPRI activity (enteric_feed_factors_<SIMY>.csv; at 2030
-        capri_data/baselines/capri_greendeal_ref/1730/environment/enteric_feed_factors_2030.csv,
+        capri_data/baselines/capri_ref/1730/environment/enteric_feed_factors_2030.csv,
         tools/build/build_enteric_feed_factors_2030.py; KNOWN_ISSUES K245), the key the
         region, a feed without CAPRI's GE counting no CH4 as in CAPRI (no "_mean"); else the base year's table per
         country (capri_data/2017/environment/enteric_feed_factors.csv, tools/build/build_enteric_feed_factors.py), the

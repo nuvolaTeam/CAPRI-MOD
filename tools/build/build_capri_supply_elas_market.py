@@ -15,7 +15,7 @@ capri_data/sources/raw/capri/results/elas_2_1730defaulta/supply_elas_2030.parque
 tools/build/build_supply_elas_nonEU.py):
     <the year's folder>/supply/capri_supply_elas_market_<year>.csv   region, prod, wrt, value
         (capri_data/2017/supply/ for 2017, capri_supply_elas_market_1717.csv until 4 December 2026;
-        capri_data/baselines/capri_greendeal_ref/1730/supply/ for 2030)
+        capri_data/baselines/capri_ref/1730/supply/ for 2030)
     <the year's folder>/market/supply_elas_eu_<year>.csv             commodity, capri_code, elasticity, member_states
 
 capri_supply_elas_market_<year>.csv: read by capri_mod/supply/capri_pmp.py under the run's year (sim_name): the
@@ -57,7 +57,8 @@ if str(ROOT) not in sys.path:
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 RAW_REPO = "nuvolaTeam/capri-mod-raw"
 #: the extract kept of each calibration's p_elasSupp (by the calibration's simulation year)
-KEEP = {2030: DATA_DIR / "sources" / "raw" / "capri" / "results" / "elas_2_1730defaulta" / "supply_elas_2030.parquet"}
+KEEP = {year: DATA_DIR / "sources" / "raw" / "capri" / "results" / f"elas_2_17{str(year)[-2:]}defaulta" / f"supply_elas_{year}.parquet"
+        for year in (2030, 2040, 2050)}
 
 
 def eu_member_states() -> set:
@@ -87,7 +88,7 @@ def raw_records(year: int, raw) -> list:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--year", type=int, default=2017, choices=(2017, 2030))
+    ap.add_argument("--year", type=int, default=2017, choices=(2017, 2030, 2040, 2050))
     ap.add_argument("--raw", type=Path, help="a local copy of the raw set (its capri/ folder) in place of the download")
     a = ap.parse_args()
     recs = raw_records(a.year, a.raw)

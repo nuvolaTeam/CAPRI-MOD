@@ -18,7 +18,7 @@ mineral_share, source, capri_nh3_total_ktN) in the year's environment folder, ca
 file until 31 October 2026; capri_data/2017/environment/nh3_factors_capri.csv without the year until 5 December 2026).
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, to
-capri_data/baselines/capri_greendeal_ref/1730/environment/; 2017, the base year, to capri_data/2017/environment/: the
+capri_data/baselines/capri_ref/1730/environment/; 2017, the base year, to capri_data/2017/environment/: the
 same factors from CAPREG's 2017 results (res_17<CC>/DATA2 of the raw set, "Y"; CAPRI's base data), the regional
 totals from their "Impact" column: CAPREG's DATA2 holds the regional items per ha of UAAR in "NITF" and the totals in
 "Impact" (Denmark's NH3TOT: 40.5 kg N per ha, 109.0 kt), where the 2030 dataOut holds the totals in "NITF" (76.1 kt,
@@ -56,20 +56,29 @@ def _read_csv(*a, **k):
 
 #: the rows used: per region (NUTS code) the activities' NH3 losses, levels and excreted N, and the mineral N applied
 #: with its NH3 loss and the total
-KEEP = re.compile(r"^'[A-Z]{2}[0-9A-Z]{6}'\.''\.'(?:[A-Z0-9]+'\.'(?:GNH3|LEVL|MANN)|(?:MINFER|NH3MIN|NH3TOT)'\.'NITF)'\.'2030' ")
+def keep_pattern(year: int = 2030):
+    """The rows used at the simulation year: per region the activities' NH3 losses, levels and excreted N, and the
+    mineral N applied with its NH3 loss and the total."""
+    return re.compile(r"^'[A-Z]{2}[0-9A-Z]{6}'\.''\.'(?:[A-Z0-9]+'\.'(?:GNH3|LEVL|MANN)|(?:MINFER|NH3MIN|NH3TOT)'\.'NITF)'\.'"
+                      + str(year) + "' ")
 
 
-def _lines(zip_path: Path | None, rows: Path | None):
+KEEP = keep_pattern(2030)
+
+
+def _lines(zip_path: Path | None, rows: Path | None, year: int = 2030):
     """The KEEP rows: of the 2030 reference's dataOut on the raw set (tools/lib/raw_set.ExportListing, as GAMS text), of
     a zip of that text (its .csv or .txt member; until 9 December 2026 the default, capri_sources/exports, whose zip
     holds a .txt since 8 December and stopped this builder), or of an extracted rows file."""
     if rows is not None:
         yield from open(need(rows, "--rows"), errors="ignore")
         return
+    keep = keep_pattern(year)
     if zip_path is None:
         from raw_set import ExportListing
-        for line in open(ExportListing("markmarket_greendeal_1730et_base_1717.txt"), encoding="latin-1", errors="ignore"):
-            if KEEP.match(line):
+        from _calibration import MARKET_DUMP
+        for line in open(ExportListing(f"{MARKET_DUMP[year]}.txt"), encoding="latin-1", errors="ignore"):
+            if keep.match(line):
                 yield line
         return
     import io
@@ -78,7 +87,7 @@ def _lines(zip_path: Path | None, rows: Path | None):
         name = next(n for n in z.namelist() if n.lower().endswith((".csv", ".txt")))
         with z.open(name) as fh:
             for line in io.TextIOWrapper(fh, encoding="latin-1", errors="ignore"):
-                if KEEP.match(line):
+                if keep.match(line):
                     yield line
 
 
@@ -112,16 +121,17 @@ def main() -> None:
     ap.add_argument("--zip", type=Path, default=None,
                     help="CAPRI's 2030 reference (dataOut as GAMS text, one file in the zip); default: the raw set")
     ap.add_argument("--rows", type=Path, default=None, help="the KEEP rows extracted beforehand (instead of --zip)")
-    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2040, 2050, 2017))
     ap.add_argument("--raw", type=Path, default=None, help="2017: a local copy of the raw set's capri/ folder")
     args = ap.parse_args()
     import pandas as pd
     from capri_mod.data.inputs import year_dir
     areas = _read_csv(DATA_DIR / "2017" / "supply" / "base_areas.csv", index_col=0)
     v = defaultdict(dict)
-    if args.year == 2030:
-        pat = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.''\.'([A-Z0-9]+)'\.'([A-Za-z0-9]+)'\.'2030'\s+(-?\d[\d.Ee+\-]*)")
-        for line in _lines(args.zip, args.rows):
+    if args.year != 2017:
+        pat = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.''\.'([A-Z0-9]+)'\.'([A-Za-z0-9]+)'\.'" + str(args.year)
+                         + r"'\s+(-?\d[\d.Ee+\-]*)")
+        for line in _lines(args.zip, args.rows, args.year):
             m = pat.match(line)
             if m:
                 v[m.group(1)][(m.group(2), m.group(3))] = float(m.group(4))

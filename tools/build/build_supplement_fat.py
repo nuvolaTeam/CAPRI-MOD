@@ -33,7 +33,7 @@ Output: supplement_fat_<year>.csv in the year's folder (capri_data/2017/abatemen
 5 December 2026)
     region, animal, feed, ee, dm_content, tot_fat
 
-The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, to capri_data/baselines/capri_greendeal_ref/1730/
+The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, to capri_data/baselines/capri_ref/1730/
 abatement/mitigation/supplement_fat_2030.csv; 2017, the base year: CAPRI's data at "BAS" of the same file (the base
 year's FEDM, INTF, DRMA and FLEG; CAPRI's ex-post run's DATA at "Y" is its base data, and INTF is there: the feed use
 weights FEDM + INTF as digestibility.gms takes them), for the region-animals of supplement_effects_2017.csv, to

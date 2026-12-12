@@ -23,7 +23,7 @@ INSERT INTO value_units VALUES
   ('mkt_bilateral_flows_2017', 'ta_pct', NULL, 'open', 'bilateral_flows_2017.ta_pct: unit to be established'),
   ('mkt_bilateral_flows_2017', 'tc', NULL, 'open', 'bilateral_flows_2017.tc: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/bilateral_flows_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/bilateral_flows_2030.csv
 CREATE TABLE mkt_bilateral_flows_2030 (
     commodity VARCHAR NOT NULL,
     importer VARCHAR NOT NULL,
@@ -58,7 +58,7 @@ INSERT INTO value_units VALUES
   ('mkt_bilateral_regions_2017', 'pmrk', NULL, 'open', 'bilateral_regions_2017.pmrk: unit to be established'),
   ('mkt_bilateral_regions_2017', 'prod_kt', NULL, 'open', 'bilateral_regions_2017.prod_kt: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/bilateral_regions_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/bilateral_regions_2030.csv
 CREATE TABLE mkt_bilateral_regions_2030 (
     commodity VARCHAR NOT NULL,
     region VARCHAR NOT NULL,
@@ -115,7 +115,7 @@ INSERT INTO value_units VALUES
   ('mkt_bilateral_trq_global_2017', 'ts_mfn', 'U_EuPerTon', 'builder', 'CAPRI p_trqGlobl TsMFN'),
   ('mkt_bilateral_trq_global_2017', 'ts_pref', 'U_EuPerTon', 'builder', 'CAPRI p_trqGlobl TsPref');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/bilateral_trq_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/bilateral_trq_2030.csv
 CREATE TABLE mkt_bilateral_trq_2030 (
     importer VARCHAR NOT NULL,
     exporter VARCHAR NOT NULL,
@@ -138,7 +138,7 @@ INSERT INTO value_units VALUES
   ('mkt_bilateral_trq_2030', 'ts_mfn', 'U_EuPerTon', 'builder', 'CAPRI p_trqBilat TsMFN'),
   ('mkt_bilateral_trq_2030', 'ts_pref', 'U_EuPerTon', 'builder', 'CAPRI p_trqBilat TsPref');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/bilateral_trq_global_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/bilateral_trq_global_2030.csv
 CREATE TABLE mkt_bilateral_trq_global_2030 (
     importer VARCHAR NOT NULL,
     commodity VARCHAR NOT NULL,
@@ -185,7 +185,7 @@ INSERT INTO value_units VALUES
   ('mkt_biofuel_feedstock_2017', 'rho', NULL, 'open', 'biofuel_feedstock_2017.rho: unit to be established'),
   ('mkt_biofuel_feedstock_2017', 'numeraire', NULL, 'open', 'biofuel_feedstock_2017.numeraire: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/biofuel_feedstock_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/biofuel_feedstock_2030.csv
 CREATE TABLE mkt_biofuel_feedstock_2030 (
     ms VARCHAR NOT NULL,
     region VARCHAR NOT NULL,
@@ -277,7 +277,7 @@ INSERT INTO value_units VALUES
   ('mkt_biofuel_market_2017', 'proc_hess', NULL, 'open', 'biofuel_market_2017.proc_hess: unit to be established'),
   ('mkt_biofuel_market_2017', 'inpe', NULL, 'open', 'biofuel_market_2017.inpe: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/biofuel_market_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/biofuel_market_2030.csv
 CREATE TABLE mkt_biofuel_market_2030 (
     ms VARCHAR NOT NULL,
     region VARCHAR NOT NULL,
@@ -357,7 +357,7 @@ INSERT INTO value_units VALUES
   ('mkt_biofuel_use_share_2017', 'use_kt', NULL, 'open', 'biofuel_use_share_2017.use_kt: unit to be established'),
   ('mkt_biofuel_use_share_2017', 'share', NULL, 'open', 'biofuel_use_share_2017.share: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/biofuel_use_share_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/biofuel_use_share_2030.csv
 CREATE TABLE mkt_biofuel_use_share_2030 (
     commodity VARCHAR NOT NULL,
     biof_kt DOUBLE NOT NULL,
@@ -392,7 +392,7 @@ INSERT INTO value_units VALUES
   ('mkt_crushing_parameters_2017', 'elasticity', NULL, 'open', 'crushing_parameters_2017.elasticity: unit to be established'),
   ('mkt_crushing_parameters_2017', 'crush_share_of_use', NULL, 'open', 'crushing_parameters_2017.crush_share_of_use: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/crushing_parameters_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/crushing_parameters_2030.csv
 CREATE TABLE mkt_crushing_parameters_2030 (
     region VARCHAR NOT NULL,
     seed VARCHAR NOT NULL,
@@ -413,7 +413,7 @@ INSERT INTO value_units VALUES
   ('mkt_crushing_parameters_2030', 'elasticity', NULL, 'open', 'crushing_parameters_2030.elasticity: unit to be established'),
   ('mkt_crushing_parameters_2030', 'crush_share_of_use', NULL, 'open', 'crushing_parameters_2030.crush_share_of_use: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/dairy_eu_balance_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/dairy_eu_balance_2030.csv
 CREATE TABLE mkt_dairy_eu_balance_2030 (
     product VARCHAR NOT NULL,
     prod_kt DOUBLE NOT NULL,
@@ -465,7 +465,7 @@ INSERT INTO value_units VALUES
   ('mkt_dairy_eu_balance_2017', 'capri_extra_eu_net_imports_kt', NULL, 'open', 'dairy_eu_balance_2017.capri_extra_eu_net_imports_kt: unit to be established'),
   ('mkt_dairy_eu_balance_2017', 'eta_hcom', NULL, 'open', 'dairy_eu_balance_2017.eta_hcom: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/dairy_eu_demand_elas_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/dairy_eu_demand_elas_2030.csv
 CREATE TABLE mkt_dairy_eu_demand_elas_2030 (
     row VARCHAR NOT NULL,
     col VARCHAR NOT NULL,
@@ -487,7 +487,7 @@ COMMENT ON TABLE mkt_dairy_eu_demand_elas_2017 IS 'CAPRI''s dairy processing, pe
 INSERT INTO value_units VALUES
   ('mkt_dairy_eu_demand_elas_2017', 'elas', NULL, 'open', 'dairy_eu_demand_elas_2017.elas: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/dairy_hessian_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/dairy_hessian_2030.csv
 CREATE TABLE mkt_dairy_hessian_2030 (
     ms VARCHAR NOT NULL,
     row VARCHAR NOT NULL,
@@ -511,7 +511,7 @@ COMMENT ON TABLE mkt_dairy_hessian_2017 IS 'CAPRI''s dairy processing, per membe
 INSERT INTO value_units VALUES
   ('mkt_dairy_hessian_2017', 'h', NULL, 'open', 'dairy_hessian_2017.h: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/dairy_processing_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/dairy_processing_2030.csv
 CREATE TABLE mkt_dairy_processing_2030 (
     ms VARCHAR NOT NULL,
     "item" VARCHAR NOT NULL,
@@ -553,7 +553,7 @@ INSERT INTO value_units VALUES
   ('mkt_dairy_processing_2017', 'prot_pct', NULL, 'open', 'dairy_processing_2017.prot_pct: unit to be established'),
   ('mkt_dairy_processing_2017', 'csei', NULL, 'open', 'dairy_processing_2017.csei: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/dairy_world_demand_elas_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/dairy_world_demand_elas_2030.csv
 CREATE TABLE mkt_dairy_world_demand_elas_2030 (
     rms VARCHAR NOT NULL,
     row VARCHAR NOT NULL,
@@ -577,7 +577,7 @@ COMMENT ON TABLE mkt_dairy_world_demand_elas_2017 IS 'CAPRI''s dairy block for t
 INSERT INTO value_units VALUES
   ('mkt_dairy_world_demand_elas_2017', 'elas', NULL, 'open', 'dairy_world_demand_elas_2017.elas: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/dairy_world_hessian_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/dairy_world_hessian_2030.csv
 CREATE TABLE mkt_dairy_world_hessian_2030 (
     rms VARCHAR NOT NULL,
     row VARCHAR NOT NULL,
@@ -601,7 +601,7 @@ COMMENT ON TABLE mkt_dairy_world_hessian_2017 IS 'CAPRI''s dairy block for the n
 INSERT INTO value_units VALUES
   ('mkt_dairy_world_hessian_2017', 'h', NULL, 'open', 'dairy_world_hessian_2017.h: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/dairy_world_processing_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/dairy_world_processing_2030.csv
 CREATE TABLE mkt_dairy_world_processing_2030 (
     trade_region VARCHAR NOT NULL,
     rms VARCHAR NOT NULL,
@@ -653,7 +653,7 @@ INSERT INTO value_units VALUES
   ('mkt_dairy_world_processing_2017', 'feed_kt', NULL, 'open', 'dairy_world_processing_2017.feed_kt: unit to be established'),
   ('mkt_dairy_world_processing_2017', 'net_imports_kt', NULL, 'open', 'dairy_world_processing_2017.net_imports_kt: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/eu_ms_balance_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/eu_ms_balance_2030.csv
 CREATE TABLE mkt_eu_ms_balance_2030 (
     ms VARCHAR NOT NULL,
     block VARCHAR NOT NULL,
@@ -693,7 +693,7 @@ INSERT INTO value_units VALUES
   ('mkt_eu_ms_balance_2017', 'proc_kt', NULL, 'open', 'eu_ms_balance_2017.proc_kt: unit to be established'),
   ('mkt_eu_ms_balance_2017', 'biof_kt', NULL, 'open', 'eu_ms_balance_2017.biof_kt: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/feed_byproducts_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/feed_byproducts_2030.csv
 CREATE TABLE mkt_feed_byproducts_2030 (
     product VARCHAR NOT NULL,
     commodity VARCHAR NOT NULL,
@@ -725,7 +725,7 @@ INSERT INTO value_units VALUES
   ('mkt_feed_byproducts_2017', 'weight', NULL, 'open', 'feed_byproducts_2017.weight: unit to be established'),
   ('mkt_feed_byproducts_2017', 'prod0_kt', NULL, 'open', 'feed_byproducts_2017.prod0_kt: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_b_2030_recipe.csv
+-- file: capri_data/baselines/capri_ref/1730/market/gl_demand_b_2030_recipe.csv
 CREATE TABLE mkt_gl_demand_b_2030_recipe (
     rms VARCHAR NOT NULL,
     i VARCHAR NOT NULL,
@@ -737,7 +737,7 @@ COMMENT ON TABLE mkt_gl_demand_b_2030_recipe IS 'capri-mod''s own calibration of
 INSERT INTO value_units VALUES
   ('mkt_gl_demand_b_2030_recipe', 'b', NULL, 'open', 'gl_demand_b_2030_recipe.b: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_goods_2030_recipe.csv
+-- file: capri_data/baselines/capri_ref/1730/market/gl_demand_goods_2030_recipe.csv
 CREATE TABLE mkt_gl_demand_goods_2030_recipe (
     rms VARCHAR NOT NULL,
     model_region VARCHAR NOT NULL,
@@ -757,7 +757,7 @@ INSERT INTO value_units VALUES
   ('mkt_gl_demand_goods_2030_recipe', 'use', NULL, 'open', 'gl_demand_goods_2030_recipe.use: unit to be established'),
   ('mkt_gl_demand_goods_2030_recipe', 'arm1p', NULL, 'open', 'gl_demand_goods_2030_recipe.arm1p: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_regions_2030_recipe.csv
+-- file: capri_data/baselines/capri_ref/1730/market/gl_demand_regions_2030_recipe.csv
 CREATE TABLE mkt_gl_demand_regions_2030_recipe (
     rms VARCHAR NOT NULL,
     model_region VARCHAR NOT NULL,
@@ -772,7 +772,7 @@ INSERT INTO value_units VALUES
   ('mkt_gl_demand_regions_2030_recipe', 'inha', NULL, 'open', 'gl_demand_regions_2030_recipe.inha: unit to be established'),
   ('mkt_gl_demand_regions_2030_recipe', 'max_rel_err', NULL, 'open', 'gl_demand_regions_2030_recipe.max_rel_err: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_b_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/gl_demand_b_2030.csv
 CREATE TABLE mkt_gl_demand_b_2030 (
     rms VARCHAR NOT NULL,
     i VARCHAR NOT NULL,
@@ -784,7 +784,7 @@ COMMENT ON TABLE mkt_gl_demand_b_2030 IS 'CAPRI''s food demand system (Generalis
 INSERT INTO value_units VALUES
   ('mkt_gl_demand_b_2030', 'b', NULL, 'open', 'gl_demand_b_2030.b: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_goods_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/gl_demand_goods_2030.csv
 CREATE TABLE mkt_gl_demand_goods_2030 (
     rms VARCHAR NOT NULL,
     model_region VARCHAR NOT NULL,
@@ -804,7 +804,7 @@ INSERT INTO value_units VALUES
   ('mkt_gl_demand_goods_2030', 'use', NULL, 'open', 'gl_demand_goods_2030.use: unit to be established'),
   ('mkt_gl_demand_goods_2030', 'arm1p', NULL, 'open', 'gl_demand_goods_2030.arm1p: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/gl_demand_regions_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/gl_demand_regions_2030.csv
 CREATE TABLE mkt_gl_demand_regions_2030 (
     rms VARCHAR NOT NULL,
     model_region VARCHAR NOT NULL,
@@ -866,7 +866,7 @@ INSERT INTO value_units VALUES
   ('mkt_gl_demand_regions_2017', 'inha', NULL, 'open', 'gl_demand_regions_2017.inha: unit to be established'),
   ('mkt_gl_demand_regions_2017', 'max_rel_err', NULL, 'open', 'gl_demand_regions_2017.max_rel_err: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/processing_nq_base_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/processing_nq_base_2030.csv
 CREATE TABLE mkt_processing_nq_base_2030 (
     rms VARCHAR NOT NULL,
     model_region VARCHAR NOT NULL,
@@ -898,7 +898,7 @@ INSERT INTO value_units VALUES
   ('mkt_processing_nq_base_2017', 'use_kt', NULL, 'open', 'processing_nq_base_2017.use_kt: unit to be established'),
   ('mkt_processing_nq_base_2017', 'inpe', NULL, 'open', 'processing_nq_base_2017.inpe: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/processing_nq_hessian_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/processing_nq_hessian_2030.csv
 CREATE TABLE mkt_processing_nq_hessian_2030 (
     rms VARCHAR NOT NULL,
     model_region VARCHAR NOT NULL,
@@ -932,7 +932,7 @@ INSERT INTO value_units VALUES
   ('mkt_processing_nq_hessian_2017', 'arm1p_x', NULL, 'open', 'processing_nq_hessian_2017.arm1p_x: unit to be established'),
   ('mkt_processing_nq_hessian_2017', 'arm1p_y', NULL, 'open', 'processing_nq_hessian_2017.arm1p_y: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/processing_seeds_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/processing_seeds_2030.csv
 CREATE TABLE mkt_processing_seeds_2030 (
     rms VARCHAR NOT NULL,
     model_region VARCHAR NOT NULL,
@@ -992,7 +992,7 @@ INSERT INTO value_units VALUES
   ('mkt_processing_seeds_2017', 'prod_cake_kt', NULL, 'open', 'processing_seeds_2017.prod_cake_kt: unit to be established'),
   ('mkt_processing_seeds_2017', 'rho_proc', NULL, 'open', 'processing_seeds_2017.rho_proc: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/sugar_processing_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/sugar_processing_2030.csv
 CREATE TABLE mkt_sugar_processing_2030 (
     ms VARCHAR NOT NULL,
     beet_grof_kt DOUBLE NOT NULL,
@@ -1028,7 +1028,7 @@ INSERT INTO value_units VALUES
   ('mkt_sugar_processing_2017', 'prcy', NULL, 'open', 'sugar_processing_2017.prcy: unit to be established'),
   ('mkt_sugar_processing_2017', 'sugar_per_beet', NULL, 'open', 'sugar_processing_2017.sugar_per_beet: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/use_components_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/use_components_2030.csv
 CREATE TABLE mkt_use_components_2030 (
     rms VARCHAR NOT NULL,
     model_region VARCHAR NOT NULL,
@@ -1068,7 +1068,7 @@ INSERT INTO value_units VALUES
   ('mkt_use_components_2017', 'biof_kt', NULL, 'open', 'use_components_2017.biof_kt: unit to be established'),
   ('mkt_use_components_2017', 'arm1_kt', NULL, 'open', 'use_components_2017.arm1_kt: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/welfare_base_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/welfare_base_2030.csv
 CREATE TABLE mkt_welfare_base_2030 (
     rms VARCHAR NOT NULL,
     model_region VARCHAR NOT NULL,
@@ -1124,7 +1124,7 @@ CREATE TABLE mkt_world_market_baseline_products (
 );
 COMMENT ON TABLE mkt_world_market_baseline_products IS 'the model products of world_market_baseline.csv and the CAPRI products whose FAO_agg balances each sums (tools/build/build_world_market_baseline.py MODEL; the "_products" of world_market_baseline.json until 31 October 2026)';
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/feed_demand_nonEU_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/feed_demand_nonEU_2030.csv
 CREATE TABLE mkt_feed_demand_noneu_2030 (
     region VARCHAR NOT NULL,
     commodity VARCHAR NOT NULL,
@@ -1146,7 +1146,7 @@ COMMENT ON TABLE mkt_feed_demand_noneu_2017 IS 'non-EU feed demand per model tra
 INSERT INTO value_units VALUES
   ('mkt_feed_demand_noneu_2017', 'feed_share', NULL, 'open', 'feed_demand_nonEU_2017.feed_share: a share (the builder)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/feed_demand_nonEU_2030_elasticities.csv
+-- file: capri_data/baselines/capri_ref/1730/market/feed_demand_nonEU_2030_elasticities.csv
 CREATE TABLE mkt_feed_demand_noneu_elasticities_2030 (
     region VARCHAR NOT NULL,
     commodity VARCHAR NOT NULL,
@@ -1170,7 +1170,7 @@ COMMENT ON TABLE mkt_feed_demand_noneu_elasticities_2017 IS 'CAPRI''s feed deman
 INSERT INTO value_units VALUES
   ('mkt_feed_demand_noneu_elasticities_2017', 'elasticity', NULL, 'open', 'feed_demand_nonEU_2017_elasticities.elasticity: an elasticity (the builder)');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/feed_demand_nonEU_2030_capri_regions.csv
+-- file: capri_data/baselines/capri_ref/1730/market/feed_demand_nonEU_2030_capri_regions.csv
 CREATE TABLE mkt_feed_demand_noneu_capri_regions_2030 (
     region VARCHAR NOT NULL,
     commodity VARCHAR NOT NULL,
@@ -1188,7 +1188,7 @@ CREATE TABLE mkt_feed_demand_noneu_capri_regions_2017 (
 );
 COMMENT ON TABLE mkt_feed_demand_noneu_capri_regions_2017 IS 'the CAPRI regions whose feed functions make a trade region''s feed demand of a product (tools/build/build_feed_demand_nonEU.py) The base year''s: the CAPRI regions with feed at Data_CAL BAS (KNOWN_ISSUES K253).';
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/border_measures_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/border_measures_2030.csv
 CREATE TABLE mkt_border_measures_2030 (
     importer VARCHAR NOT NULL,
     commodity VARCHAR NOT NULL,
@@ -1204,7 +1204,7 @@ INSERT INTO value_units VALUES
   ('mkt_border_measures_2030', 'price', 'U_EuPerTon', 'builder', 'CAPRI DATA TriggerP or MinBordP'),
   ('mkt_border_measures_2030', 'tars', 'U_EuPerTon', 'builder', 'CAPRI DATA TARS');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/border_pairs_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/border_pairs_2030.csv
 CREATE TABLE mkt_border_pairs_2030 (
     importer VARCHAR NOT NULL,
     exporter VARCHAR NOT NULL,
@@ -1219,7 +1219,7 @@ INSERT INTO value_units VALUES
   ('mkt_border_pairs_2030', 'entry_fac', 'U_ratio', 'builder', 'CAPRI p_entryPriceFac, a calibration factor of the entry price driver (dimensionless)'),
   ('mkt_border_pairs_2030', 'pref_trig', 'U_EuPerTon', 'builder', 'CAPRI p_trqBilat PrefTrigPrice');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/border_levy_pairs_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/border_levy_pairs_2030.csv
 CREATE TABLE mkt_border_levy_pairs_2030 (
     importer VARCHAR NOT NULL,
     exporter VARCHAR NOT NULL,
@@ -1250,7 +1250,7 @@ COMMENT ON TABLE mkt_raw_milk_prices_2017 IS 'CAPRI''s raw milk market price (DA
 INSERT INTO value_units VALUES
   ('mkt_raw_milk_prices_2017', 'pmrk', 'U_EuPerTon', 'builder', 'CAPRI DATA PMRK MILK');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/raw_milk_prices_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/raw_milk_prices_2030.csv
 CREATE TABLE mkt_raw_milk_prices_2030 (
     region VARCHAR NOT NULL,
     pmrk DOUBLE NOT NULL,
@@ -1260,7 +1260,7 @@ COMMENT ON TABLE mkt_raw_milk_prices_2030 IS 'CAPRI''s raw milk market price (DA
 INSERT INTO value_units VALUES
   ('mkt_raw_milk_prices_2030', 'pmrk', 'U_EuPerTon', 'builder', 'CAPRI DATA PMRK MILK');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/market/rmssup_prod_trd_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/market/rmssup_prod_trd_2030.csv
 CREATE TABLE mkt_rmssup_prod_trd_2030 (
     rms VARCHAR NOT NULL,
     capri_x VARCHAR NOT NULL,

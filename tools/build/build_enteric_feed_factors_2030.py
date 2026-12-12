@@ -35,7 +35,7 @@ with the three products given a default product (capri_data/codes/model_default_
 composition, WHEP the whey row's, CASE skimmed milk powder's); the other feeds' GE in both columns CAPRI's.
 environment.milk_products_ge chooses the column ("capri" the default).
 
-Output: capri_data/baselines/capri_greendeal_ref/1730/environment/enteric_feed_factors_2030.csv
+Output: capri_data/baselines/capri_ref/1730/environment/enteric_feed_factors_2030.csv
     region, animal, member, feed, ge_mcal_per_kg_dm, ym, ge_similar_products_mcal_per_kg_dm
 
     python tools/build/build_enteric_feed_factors_2030.py [--raw RAW_DIR]
@@ -58,7 +58,7 @@ from capri_mod.csvio import read_csv  # noqa: E402
 from build_feed_ration import CAPRI_TO_MODEL  # noqa: E402
 from build_ration_trajectory_2030 import capri_activities  # noqa: E402
 
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "enteric_feed_factors_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "enteric_feed_factors_2030.csv"
 #: CAPRI's Ym per cattle activity, its EMISCALC0 table (envind/create_rawdat_gascoeff_gdx.gms) as the base year's
 #: table carries it (tools/build/build_enteric_feed_factors.py)
 YM_TABLE = DATA_DIR / "2017" / "environment" / "enteric_feed_factors.csv"

@@ -5,7 +5,8 @@
 - CAPREG's p_technFact and p_rcEmissions: capri_sources/dat_parquet/capreg_tseries/<CC>_17/<symbol>.parquet;
 - CAPREG's requirement corrections: results/capreg/reqrel_17<CC>/p_animReqCorrFac1 of the raw dataset
   nuvolaTeam/capri-mod-raw (a local copy of its capri/ folder, else downloaded);
-- CAPRI's trends: capri_sources/exports/trends_1730.csv (CAPTRD's DATA2 at "Y" as CAPRI's baseline loads it).
+- CAPRI's trends of the simulation year: the raw set's results/baseline/trends_17<YY>/DATA2 (CAPTRD's DATA2 at "Y" as
+  CAPRI's baseline loads it; until 12 December 2026 capri_sources/exports/trends_1730.csv, the same 245,454 records).
 
     from feed_chain_inputs import chain_inputs
     ci = chain_inputs("DK")
@@ -45,6 +46,19 @@ def read_capreg(cc: str, regions: set) -> ly.Data:
         for r, c, w, t, v, *_ in rd:
             if r in regions and t == "Y":
                 D.set(r, c, w, "Y", float(v))
+    return D
+
+
+def read_trends_of_year(regions: set, year: int = 2030) -> ly.Data:
+    """CAPRI's trends of a simulation year (CAPTRD's DATA2 at "Y", results/baseline/trends_17<YY> of the raw set) of the
+    regions."""
+    from paths import capri_year_code
+    from raw_set import symbol
+    t = symbol(f"results/baseline/trends_{capri_year_code(year)}", "DATA2")
+    t = t[t.d1.isin(regions) & (t.d4 == "Y")]
+    D = ly.Data()
+    for r, c, w, v, special in zip(t.d1, t.d2, t.d3, t.value, t.special):
+        D.set(r, c, w, "Y", 0.0 if special else float(v))
     return D
 
 
@@ -98,12 +112,14 @@ def capreg_corrections(raw: Path, regions: set) -> dict:
     return out
 
 
-def chain_inputs(cc: str, raw: Path | None = None, others_bas: ly.Data | None = None) -> ChainInputs:
-    """ChainInputs of the member state cc (DK, DE, ...) from CAPRI's files (module docstring)."""
+def chain_inputs(cc: str, raw: Path | None = None, others_bas: ly.Data | None = None,
+                 year: int = 2030) -> ChainInputs:
+    """ChainInputs of the member state cc (DK, DE, ...) from CAPRI's files (module docstring), at the simulation year
+    (its trends)."""
     S = ly.YearSets.from_codes()
     _, mine = regions_of(cc, S)
-    return ChainInputs(MS=cc, capreg=read_capreg(cc, mine), trends=read_trends(mine | set(S.MSALL)),
+    return ChainInputs(MS=cc, capreg=read_capreg(cc, mine), trends=read_trends_of_year(mine | set(S.MSALL), year),
                        p_technFact=capreg_results(cc, "p_technFact", mine),
                        p_rcEmissions=capreg_results(cc, "p_rcEmissions", mine),
                        p_animReqCorrFac=capreg_corrections(raw_folder(raw), mine),
-                       others_bas=others_bas if others_bas is not None else ly.Data())
+                       others_bas=others_bas if others_bas is not None else ly.Data(), SIMY=int(year))

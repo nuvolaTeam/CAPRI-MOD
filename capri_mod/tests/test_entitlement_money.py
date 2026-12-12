@@ -24,7 +24,7 @@ def test_the_cut_is_capris_over_the_years_money_deflator():
     cut, limit, cols = E.region_limit("ES420000", acts, 2030)
     capri = E.ms_cuts(2030)["ES000000"]
     assert abs(capri - 118.06) < 0.01 and abs(cut - capri / dfl) < 1e-12
-    with open(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
+    with open(DATA_DIR / "baselines" / "capri_ref" / "1730" / "trajectories"
               / "capri_cap_premium_2030.csv", newline="") as fh:
         prem = {r["region"]: r for r in csv.DictReader(fh)}
     swhe = float(prem["ES420000"]["SWHE"])

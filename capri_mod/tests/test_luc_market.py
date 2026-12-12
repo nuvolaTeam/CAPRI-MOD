@@ -8,7 +8,7 @@ from capri_mod.paths import DATA_DIR
 
 #: CAPRI's 2030 calibration's files (the baseline's folder; until K253, 5 December 2026, in the base folder under
 #: names without the year: luc_market_<n>.csv, now luc_market_<n>_2030.csv, the base year's own beside them as _2017)
-MKT30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market"
+MKT30 = DATA_DIR / "baselines" / "capri_ref" / "1730" / "market"
 
 
 def _params():

@@ -10,7 +10,7 @@ no member state's milk, and Norway's raw milk came from the base table as read (
 market's calibration replaces by the milk delivered, calibration._capri_milk_point): Norway's dairy prices were up
 to 17% low, flows up to twice CAPRI's. K109's production gaps of the EU's processed products remain.) Its production,
 trade flows and market prices per region are compared with CAPRI's 2030 market data the market is calibrated on
-(capri_data/baselines/capri_greendeal_ref/1730/market/bilateral_regions_2030.csv: PMRK and PROD per market region; bilateral_flows_2030.csv:
+(capri_data/baselines/capri_ref/1730/market/bilateral_regions_2030.csv: PMRK and PROD per market region; bilateral_flows_2030.csv:
 ImportQ per pair; CAPRI's markmarket_greendeal_1730et_base_1717 dataOut, tools/build/build_bilateral_market.py).
 
 Prints, per region: the largest relative gaps of production and prices, and the flows' total absolute gap; then the
@@ -49,8 +49,8 @@ def main():
     mm = MarketModule(data)
     exo = mm.capri_base_supply_rows()
     eq = mm.solve(exogenous_supply=exo)
-    rg = pd.read_csv(MKT.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "bilateral_regions_2030.csv", float_precision="round_trip")
-    fl = pd.read_csv(MKT.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "bilateral_flows_2030.csv", float_precision="round_trip")
+    rg = pd.read_csv(MKT.parents[1] / "baselines" / "capri_ref" / "1730" / "market" / "bilateral_regions_2030.csv", float_precision="round_trip")
+    fl = pd.read_csv(MKT.parents[1] / "baselines" / "capri_ref" / "1730" / "market" / "bilateral_flows_2030.csv", float_precision="round_trip")
     rows = []
     for t in rg.itertuples(index=False):
         if t.region not in eq.production.index or t.commodity not in eq.production.columns:

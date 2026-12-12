@@ -69,7 +69,7 @@ def costsaving_drop(members: dict, technology: str) -> dict:
     rec = {k: (float(r[("level", "max")]), float(r[("marginal", "ini")]), float(r[("marginal", "max")]))
            for k, r in p.iterrows()
            if pd.notna(r.get(("level", "max"))) and pd.notna(r.get(("marginal", "ini"))) and pd.notna(r.get(("marginal", "max")))}
-    md = _read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
+    md = _read_csv(DATA_DIR / "baselines" / "capri_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
     lev = {(r.region, r.activity): float(r.value) for r in md[md["item"] == "LEVL"].itertuples()}
     ratio = _read_csv(DATA_DIR / "2017" / "supply" / "capri_level_ratio.csv", index_col=0)
     mr = _model_regions()
@@ -113,7 +113,7 @@ def costsaving_drop_members(members: dict, technology: str, herd_per_levl: dict)
     rec = {k: (float(r[("level", "max")]), float(r[("marginal", "ini")]), float(r[("marginal", "max")]))
            for k, r in p.iterrows()
            if pd.notna(r.get(("level", "max"))) and pd.notna(r.get(("marginal", "ini"))) and pd.notna(r.get(("marginal", "max")))}
-    md = _read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
+    md = _read_csv(DATA_DIR / "baselines" / "capri_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
     lev = {(r.region, r.activity): float(r.value) for r in md[md["item"] == "LEVL"].itertuples()}
     mr = _model_regions()
     to_c8 = mr.region_to_capri()
@@ -148,7 +148,7 @@ def costsaving0_members(members: dict, technology: str, herd_per_levl: dict) -> 
     cs = _read_csv(DATA_DIR / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet")
     cs = cs[(cs.technology == technology) & (cs.run == "ini")]
     rec = {(r.region, r.activity): float(r.marginal) for r in cs.itertuples() if pd.notna(r.marginal)}
-    md = _read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
+    md = _read_csv(DATA_DIR / "baselines" / "capri_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
     lev = {(r.region, r.activity): float(r.value) for r in md[md["item"] == "LEVL"].itertuples()}
     mr = _model_regions()
     to_c8 = mr.region_to_capri()

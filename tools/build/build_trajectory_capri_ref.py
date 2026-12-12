@@ -1,6 +1,6 @@
 """CAPRI's own 2030 reference as the projection's trajectory (the projection layer at CAPRI's reference): the scenario folder
 capri_data/scenarios/capri_ref_2030 (settings.toml, growth.csv, regional.csv; capri_mod/projection/scenario_io.py;
-capri_data/baselines/capri_greendeal_ref/1730/capri_ref_2030.json until 31 October 2026).
+capri_data/baselines/capri_ref/1730/capri_ref_2030.json until 31 October 2026).
 
 CAPRI compares its Green Deal scenarios with its 2030 Green Deal baseline (star 3.0: `res_2_1730greendeal_refdefaulta`,
 CAPMOD's simulation of the reference policy refpol_endotech_all_sup from its calibration run
@@ -59,9 +59,11 @@ def keep_path(sim: int) -> Path:
             / f"capri_ref_levl_yild_{sim}_2017.parquet")
 
 
-def ref_path(sim: int) -> Path:
-    """CAPRI's reference run of the year as exported (tools/lib/paths.BASELINE_REF for 2030)."""
-    return EXPORTS / f"res_2_17{str(sim)[2:]}greendeal_refdefaulta.zip"
+def ref_path(sim: int):
+    """CAPRI's reference run of the year as its dataOut listing: the export for 2030 (tools/lib/paths.BASELINE_REF), the
+    raw set's run listed alike for 2040 and 2050 (paths.reference_dataout)."""
+    from paths import reference_dataout
+    return reference_dataout(sim)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
 from _model_regions import FALLBACK_UNITS, UNITS  # noqa: E402  (capri_data/codes/regional_units.csv)
 #: the first two letters of the model's regional units (CAPRI's codes: BL, IR, EL, NO ...): the countries whose 2030
@@ -88,7 +90,8 @@ def extract(ref: Path, dump_dir: Path, sim: int = SIM) -> list:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--sim", type=int, default=SIM, help="the simulation year (its reference run and trajectory)")
+    ap.add_argument("--sim", "--year", dest="sim", type=int, default=SIM,
+                    help="the simulation year (its reference run and trajectory)")
     ap.add_argument("--ref", type=Path, default=None, help="CAPRI's reference run as exported (default: the year's)")
     ap.add_argument("--dump-dir", type=Path, default=SOURCES / "capreg")
     a = ap.parse_args()

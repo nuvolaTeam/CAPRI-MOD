@@ -26,7 +26,7 @@ Outputs (ms, product, onfarm_share; a row per member state and output with a pro
 data hold no seed or losses, above 1 where they exceed the production: CAPRI's NEG_OUTPUT, whose crops' levels its
 simulation fixes, supply/prep_sim.gms l. 338-349):
   capri_data/2017/supply/onfarm_share_2017.csv
-  capri_data/baselines/capri_greendeal_ref/1730/supply/onfarm_share_2030.csv
+  capri_data/baselines/capri_ref/1730/supply/onfarm_share_2030.csv
 
     python tools/build/build_onfarm_share.py [--download]
 
@@ -57,7 +57,7 @@ KEEP = DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730" / "o
 ITEMS = ("GROF", "LOSF", "SEDF", "SEDM")
 YEARS = ("BAS", "TRD", "Y")
 OUT = {2017: DATA_DIR / "2017" / "supply" / "onfarm_share_2017.csv",
-       2030: DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "onfarm_share_2030.csv"}
+       2030: DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "onfarm_share_2030.csv"}
 
 
 def _member_states() -> list:

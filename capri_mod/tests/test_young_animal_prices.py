@@ -11,7 +11,7 @@ import pytest
 from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-TRAJ = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
+TRAJ = DATA_DIR / "baselines" / "capri_ref" / "1730" / "trajectories"
 
 
 def test_the_prices_file_holds_capris_ppri_and_uvag_per_member_state():
@@ -63,7 +63,7 @@ def test_every_regions_young_animal_value_is_its_countrys_base_year_uvag():
     sp.loader.exec_module(mr)
     t = pd.read_csv(TRAJ / "capri_young_animal_prices_2030.csv").set_index(["ms", "product"]).uvag_bas
     for f in (DATA_DIR / "2017" / "supply" / "young_animals_by_sex_2017.csv",
-              DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "young_animals_by_sex_2030.csv"):
+              DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "young_animals_by_sex_2030.csv"):
         n = 0
         for reg, rec in read_young_animals(f).items():
             cc = mr.national_code(reg)[:2]

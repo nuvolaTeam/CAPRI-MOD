@@ -268,7 +268,7 @@ def test_eu_fish_and_other_oils_supply_as_capri_prodnq():
         own = sum(h for (x, y), h in P[rg].items() if x == "FFIS" and y == "FFIS")
         assert abs(float(sup.at[rg, "FFIS"]) - (q0 + own * 0.10)) < 1e-9
         assert float(sup.at[rg, "OTHO"]) == float(mm.par.base_production.at[rg, "OTHO"])    # its prices unchanged
-    t = read_csv("capri_data/baselines/capri_greendeal_ref/1730/market/eu_market_supply_nq_2030.csv")
+    t = read_csv("capri_data/baselines/capri_ref/1730/market/eu_market_supply_nq_2030.csv")
     fr = t[(t.ms == "FR000000") & (t.x == "OTHO") & (t.y == "OTHO")].iloc[0]
     assert abs(fr.h * fr.ppri_y / fr.inpe - fr.h_ratio) < 1e-9 and abs(fr.inpe - 1.019 ** 13) < 1e-3
 
@@ -303,7 +303,7 @@ def test_switzerlands_supply_terms_take_its_support_per_tonne_off_the_producer_p
     Switzerland only in the 2030 data), so a supply term per unit change of the market price ratio is
     h x (PPRI0 - support) / INPE; the rents, raw milk (the dairy block's price) and the other regions take none."""
     from capri_mod.csvio import read_csv
-    t = read_csv("capri_data/baselines/capri_greendeal_ref/1730/market/noneu_market_supply_nq_2030.csv", keep_default_na=False)
+    t = read_csv("capri_data/baselines/capri_ref/1730/market/noneu_market_supply_nq_2030.csv", keep_default_na=False)
     assert set(t[t.support_y > 0].rms) == {"CH"}
     soya = t[(t.rms == "CH") & (t.capri_x == "SOYA") & (t.capri_y == "SOYA")].iloc[0]
     assert soya.support_y == pytest.approx(233.571428571429, rel=1e-12)          # Data_CAL 'CH'.'PSED'.'SOYA'

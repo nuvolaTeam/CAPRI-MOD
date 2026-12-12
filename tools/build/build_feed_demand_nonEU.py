@@ -34,7 +34,7 @@ data_market_1730defaulta}/feed_demand_nonEU_{elas_2030,use_<year>}.parquet.
     python tools/build/build_feed_demand_nonEU.py [--year 2030 | 2017]
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, to the baseline's year folder
-(capri_data/baselines/capri_greendeal_ref/1730/market/; capri_data/2017/market/feed_demand_nonEU*.csv without the year
+(capri_data/baselines/capri_ref/1730/market/; capri_data/2017/market/feed_demand_nonEU*.csv without the year
 until 5 December 2026); 2017, the base year, to capri_data/2017/market/: the feed shares at Data_CAL "BAS" (CAPRI's
 ex-post calibration point) and the elasticities of CAPRI's 2030 calibration (the project lead's choice (b), as the
 base year's supply elasticities, supply_elas_region_2017.csv), read from the 2030 run's extract.
@@ -55,9 +55,18 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
-KEEP_E = DATA_DIR / "sources" / "raw" / "capri" / "results" / "elas_2_1730defaulta" / "feed_demand_nonEU_elas_2030.parquet"
-KEEP_U_OF = {y: DATA_DIR / "sources" / "raw" / "capri" / "results" / "data_market_1730defaulta"
-             / f"feed_demand_nonEU_use_{y}.parquet" for y in (2030, 2017)}
+_RESULTS = DATA_DIR / "sources" / "raw" / "capri" / "results"
+
+
+def elasticity_extract(calibration_year: int) -> Path:
+    """The kept p_ElasFeed rows of a calibration (elas_2_17<YY>defaulta), named by its simulation year."""
+    return _RESULTS / f"elas_2_17{str(calibration_year)[-2:]}defaulta" / f"feed_demand_nonEU_elas_{calibration_year}.parquet"
+
+
+#: the kept use rows of each year, in the folder of the market data file the year takes (data_market_1730defaulta for
+#: 2017 and 2030)
+KEEP_U_OF = {y: _RESULTS / f"data_market_17{str(2030 if y == 2017 else y)[-2:]}defaulta" / f"feed_demand_nonEU_use_{y}.parquet"
+             for y in (2017, 2030, 2040, 2050)}
 USES = ("HCON", "FEED", "PROC", "BIOF")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from _model_regions import EU_MS2 as _EU_FROM_DATA  # noqa: E402  (capri_data/codes/eu_market_blocks.csv)
@@ -66,25 +75,28 @@ EU = set(_EU_FROM_DATA)                                  # CAPRI's EU member sta
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--elas", type=Path, default=ExportListing("elas_2_1730defaulta.csv"))
-    ap.add_argument("--data", type=Path, default=ExportListing("data_market_1730defaulta.csv"))
-    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    ap.add_argument("--elas", type=Path, help="the elasticity file the year takes (default: _calibration.elas_file)")
+    ap.add_argument("--data", type=Path, help="the market data file the year takes (default: _calibration.data_market_file)")
+    ap.add_argument("--year", type=int, default=2030, choices=(2017, 2030, 2040, 2050))
     a = ap.parse_args()
     sys.path.insert(0, str(ROOT)); sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
-    from _calibration import DATA_COL, elas_file
+    from _calibration import DATA_COL, ELAS_CALIBRATION, data_market_file, elas_file
+    a.elas = a.elas or ExportListing(f"{elas_file(a.year)}.csv")
+    a.data = a.data or ExportListing(f"{data_market_file(a.year)}.csv")
+    calibration_year = ELAS_CALIBRATION[a.year]
     from capri_mod.data.inputs import year_dir
     year = a.year
     KEEP_U = KEEP_U_OF[year]
     DEST = year_dir(DATA_DIR, year) / "market" / f"feed_demand_nonEU_{year}.csv"
     # the elasticities: the year's calibration's, the 2030 one's for the base year too (choice (b)): its extract
-    assert elas_file(year) == elas_file(2030) == a.elas.stem, (elas_file(year), a.elas)
+    assert elas_file(year) == a.elas.stem, (elas_file(year), a.elas)
     from capri_mod.data.definitions import ALL_TRADE_REGIONS
     from _market_regions import model_region  # the market's grouping step (tools/lib/_market_regions.py)
     import build_bilateral_market as BM
     # every CAPRI market product the model trades (tools/build/build_bilateral_market.py MODEL: model -> CAPRI products)
     g2m = {g: m for m, gs in BM.MODEL.items() for g in gs}
     caps = set(g2m)
-    if a.elas.exists() and year == 2030:
+    if a.elas.exists() and year == calibration_year:
         rows, cur = [], None
         pat = re.compile(r"^'([^']+)'\.'([A-Z]+)'\.'([A-Z]+)'\.'CAL'\s+([-\d.Ee+]+)")
         for line in open(a.elas, encoding="latin-1"):
@@ -98,8 +110,8 @@ def main():
             m = pat.match(line)
             if m and m.group(2) in caps and m.group(3) in caps:
                 rows.append(dict(rms=m.group(1), feed=m.group(2), price_of=m.group(3), value=float(m.group(4))))
-        write_source(pd.DataFrame(rows), KEEP_E, index=False)
-        print(f"extracted {len(rows)} p_ElasFeed rows -> {KEEP_E.relative_to(ROOT)}")
+        write_source(pd.DataFrame(rows), elasticity_extract(calibration_year), index=False)
+        print(f"extracted {len(rows)} p_ElasFeed rows -> {elasticity_extract(calibration_year).relative_to(ROOT)}")
     if a.data.exists():
         rows = []
         pat = re.compile(r"^'([^']+)'\.'(" + "|".join(USES) + r")'\.'([A-Z]+)'\.'" + DATA_COL[year] + r"'\s+([-\d.Ee+]+)")
@@ -107,14 +119,15 @@ def main():
             m = pat.match(line)
             if m and m.group(3) in caps:
                 rows.append(dict(rms=m.group(1), item=m.group(2), product=m.group(3), value=float(m.group(4))))
+        KEEP_U.parent.mkdir(parents=True, exist_ok=True)
         write_source(pd.DataFrame(rows), KEEP_U, index=False)
         print(f"extracted {len(rows)} use rows -> {KEEP_U.relative_to(ROOT)}")
-    el = read_source(KEEP_E)
+    el = read_source(elasticity_extract(calibration_year))
     us = read_source(KEEP_U)
     # CAPRI's behavioural regions (RMS: the 80 regions of its processing functions, the same elasticity export);
     # the data also hold trade blocks and reporting sums of them (A_EU_*, EU, MED, MER, MER_OTH, URUPAR, WBA)
-    beh = set(_read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market"
-                         / "processing_nq_base_2030.csv").rms)
+    beh = set(_read_csv(year_dir(DATA_DIR, calibration_year) / "market"
+                         / f"processing_nq_base_{calibration_year}.csv").rms)
     rms_set = set(el.rms)
     is_eu = lambda r: r[:2] in EU and r.endswith("000000")
     mreg = model_region

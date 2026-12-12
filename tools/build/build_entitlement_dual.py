@@ -15,7 +15,7 @@ CAPRI's dataOut holds no zero, so a model region without a record has the multip
 the model's entitlement data, cap14_entitlement_levels.csv, with their value, 0 included).
 
     python tools/build/build_entitlement_dual.py [--ref FILE]
-Writes capri_data/baselines/capri_greendeal_ref/1730/policy/cap14_entitlement_dual_2030.csv: region, dual_eur_ha (EUR
+Writes capri_data/baselines/capri_ref/1730/policy/cap14_entitlement_dual_2030.csv: region, dual_eur_ha (EUR
 per ha, the model's 2017 money).
 """
 from __future__ import annotations
@@ -30,20 +30,20 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))
 from _grep import grep  # noqa: E402  (grep -E in Python: any system)
 from _money import deflator  # noqa: E402  (CAPRI's 2030 money in the model's)
-from paths import BASELINE_REF  # noqa: E402  (CAPRI's material outside the repository)
+from paths import SIMULATION_YEARS, data_year, reference_dataout  # noqa: E402  (the simulation years, folders, reference)
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 LEVELS = DATA_DIR / "2017" / "policy" / "cap14_entitlement_levels.csv"
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "policy" / "cap14_entitlement_dual_2030.csv"
 
 
-def read_duals(ref: Path) -> dict:
-    """{CAPRI region: the multiplier (CAPRI's 2030 money, EUR/ha)} from the dataOut listing's D_sumEntl records."""
-    pat = r"^'[A-Z]{2}[0-9A-Z]{6}'\.''\.'[A-Z0-9_]+'\.'D_sumEntl'\.'2030'"
-    rx = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.''\.'([A-Z0-9_]+)'\.'D_sumEntl'\.'2030'\s+([-\d.Ee+]+)")
+def read_duals(ref: Path, year: int = 2030) -> dict:
+    """{CAPRI region: the multiplier (CAPRI's money of the simulation year, EUR/ha)} from the dataOut listing's
+    D_sumEntl records."""
+    pat = r"^'[A-Z]{2}[0-9A-Z]{6}'\.''\.'[A-Z0-9_]+'\.'D_sumEntl'\.'" + str(year) + "'"
+    rx = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.''\.'([A-Z0-9_]+)'\.'D_sumEntl'\.'" + str(year) + r"'\s+([-\d.Ee+]+)")
     out = {}
     for line in grep(pat, str(ref)).splitlines():
         m = rx.match(line)
@@ -54,11 +54,14 @@ def read_duals(ref: Path) -> dict:
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--ref", default=str(BASELINE_REF), help="CAPRI's 2030 reference dataOut listing (zip or text)")
+    ap.add_argument("--year", type=int, default=2030, choices=[int(y) for y in SIMULATION_YEARS])
+    ap.add_argument("--ref", help="CAPRI's reference dataOut listing of the year (zip or text; default: "
+                                  "paths.reference_dataout)")
     a = ap.parse_args(argv)
-    duals = read_duals(Path(a.ref))
+    duals = read_duals(Path(a.ref) if a.ref else reference_dataout(a.year), a.year)
+    OUT = data_year(a.year) / "policy" / f"cap14_entitlement_dual_{a.year}.csv"
     regions = sorted(set(pd.read_csv(LEVELS, usecols=["region"], dtype=str, keep_default_na=False).region))
-    d = deflator(2030)
+    d = deflator(a.year)
     rows = [(r, duals.get(r, 0.0) / d) for r in regions]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows, columns=["region", "dual_eur_ha"]).to_csv(OUT, index=False)

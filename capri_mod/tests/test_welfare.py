@@ -7,7 +7,7 @@ from capri_mod.paths import DATA_DIR
 
 DATA = DATA_DIR / "2017" / "market"
 #: the 2030 run's market inputs (the GL demand of CAPRI's 2030 calibration, KNOWN_ISSUES K253)
-DATA30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market"
+DATA30 = DATA_DIR / "baselines" / "capri_ref" / "1730" / "market"
 
 
 def _gl_entry(rms="DE000000"):
@@ -63,8 +63,8 @@ def test_dairy_profit_is_the_integral_of_its_nq_function():
 
     class _D(DairyMixin):
         pass
-    dp = pd.read_csv(DATA.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "dairy_processing_2030.csv")
-    hh = pd.read_csv(DATA.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "dairy_hessian_2030.csv")
+    dp = pd.read_csv(DATA.parents[1] / "baselines" / "capri_ref" / "1730" / "market" / "dairy_processing_2030.csv")
+    hh = pd.read_csv(DATA.parents[1] / "baselines" / "capri_ref" / "1730" / "market" / "dairy_hessian_2030.csv")
     ms = "FR000000"
     g = dp[dp.ms == ms].set_index("item")
     a = _D()._dairy_algebra([(g, {(e.row, e.col): e.h for e in hh[hh.ms == ms].itertuples()}, None)])
@@ -114,9 +114,9 @@ def test_market_welfare_at_base_and_after_a_supply_shock():
     # own-rent elasticity (CAPRI's reports/welfare.gms l. 397-398, $ p_hessLU(RMS, luEla, luEla)), per trade region;
     # none for the EU (its supply models' ProfitLandUse)
     D = DATA_DIR / "2017" / "market"
-    lm = pd.read_csv(D.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "noneu_land_market_2030.csv",
+    lm = pd.read_csv(D.parents[1] / "baselines" / "capri_ref" / "1730" / "market" / "noneu_land_market_2030.csv",
                      keep_default_na=False)
-    el = pd.read_csv(D.parents[1] / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "noneu_land_elas_2030.csv",
+    el = pd.read_csv(D.parents[1] / "baselines" / "capri_ref" / "1730" / "market" / "noneu_land_elas_2030.csv",
                      keep_default_na=False)
     own = set(zip(el.rms[(el.lu == el.lu1) & (el.elas != 0.0)], el.lu[(el.lu == el.lu1) & (el.elas != 0.0)]))
     lm = lm[[(r, u) in own and a != 0.0 and b != 0.0 for r, u, a, b in zip(lm.rms, lm.lu, lm.land_kha, lm.rent)]]

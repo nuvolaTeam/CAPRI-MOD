@@ -29,11 +29,15 @@ manure_trade = true
 # base year of the data (only capri_data/2017 exists; 2030 runs go through the projection layer)
 base_year = "2017"
 # the baseline whose projection from the base year the run uses: its folder capri_data/baselines/<baseline>/
-# <BAS><SIM>, CAPRI's %BAS%%SIM% (1730; capri_mod.data.inputs.year_dir; docs/dev/DATA_LAYOUT.md step (d)). capri_greendeal_ref:
-# CAPRI's 2030 Green Deal baseline (res_2_1730greendeal_refdefaulta), the only one for now. CAPRI's equivalent: the
-# baseline a CAPMOD scenario starts from (CAPTRD's %results_in%/baseline/trends_<BAS><SIM>.gdx, e.g.
-# envind/bfp_sets_parameters.gms l. 54-59, and the baseline run calibrated to it)
-baseline = "capri_greendeal_ref"
+# <BAS><SIM>, CAPRI's %BAS%%SIM% (1730; capri_mod.data.inputs.year_dir; docs/dev/DATA_LAYOUT.md step (d)). capri_ref:
+# CAPRI's reference baseline, the one every scenario of a year starts from and is compared with: CAPRI's calibration of
+# the year and its reference run res_2_17<YY>greendeal_refdefaulta (the reference of CAPRI's Green Deal scenario set:
+# the post-2014 CAP with endogenous mitigation technologies, pol_input/greendeal/refpol_endotech_all_sup.gms, none of
+# the Green Deal targets); the folder was named capri_greendeal_ref until 12 December 2026 (project lead: renamed, the
+# baseline is not a Green Deal scenario). CAPRI's equivalent: the baseline a CAPMOD scenario starts from (CAPTRD's
+# %results_in%/baseline/trends_<BAS><SIM>.gdx, e.g. envind/bfp_sets_parameters.gms l. 54-59, and the baseline run
+# calibrated to it)
+baseline = "capri_ref"
 # worker processes for the regional solves: 0 = the machine's cores, 1 = in the main process, n = n workers (e.g.
 # --set run.n_workers=2). Results do not depend on it.
 n_workers = 0
@@ -162,13 +166,13 @@ manure_pool_price_update = "capri"
 # pools' trade costs; the default since 12 November 2026) or "schedules" (capri-mod's own: the regions' exact trade
 # schedules from their reduced costs, a Broyden-type response factor; the default before; DEP-17)
 manure_pool_form = "capri"
-# the "capri" form's slope of the regional excess supply (capri_data/baselines/capri_greendeal_ref/1730/environment/
+# the "capri" form's slope of the regional excess supply (capri_data/baselines/capri_ref/1730/environment/
 # manure_pool_market_2030.csv): "capri_code" (CAPRI's number as its code uses it: supply in t over the dual, with the
 # trade in kt, i.e. 1000 times the elasticity 0.01 written) or "capri_doc" (the elasticity 0.01 as written, supply and
 # trade in one unit)
 manure_pool_es_slope = "capri_code"
 # the "capri" form's calibration of the pool market (CAPRI's m_mPoolMarketCal, declare_manure_market.gms l. 168-211,
-# 300-395; capri_data/baselines/capri_greendeal_ref/1730/environment/manure_pool_calibration_2030.csv, tools/build/
+# 300-395; capri_data/baselines/capri_ref/1730/environment/manure_pool_calibration_2030.csv, tools/build/
 # build_manure_pool_calibration.py): "capri" (CAPRI's price wedges v_mPoolPriceCal in v_mPoolBenefits, l. 153-158, and
 # the links' trade at its calibration point as the lower bound of their change; the default since 2 December 2026,
 # KNOWN_ISSUES K248) or "none" (neither: the model's form until then, the links' costs not shifted by the wedges, the
@@ -198,14 +202,18 @@ ecosetaside_hold_tol = 1e-6
 # PMP terms: "capri" (CAPRI's exported terms of its baseline calibration at the simulation year, projection.sim_year:
 # pmppar_2<BAS><SIM>; CAPRI's recipe at its base-year point in a base-year run; "capri2030" until 4 December 2026) or "recipe"
 # (capri-mod's own with CAPRI's recipe); activities without a term are held at their level ("elasticity", the legacy
-# calibration from CAPRI's elasticities, removed 28 October 2026; the supply audit's finding S13, ARCHITECTURE_REFACTOR.md section 5.2)
-pmp_source = "capri"
+# calibration from CAPRI's elasticities, removed 28 October 2026; the supply audit's finding S13, ARCHITECTURE_REFACTOR.md section 5.2).
+# "recipe" by default since 12 December 2026 (the project lead: capri-mod's own calibration for 2030, tested against
+# CAPRI's terms: the recipe's terms 99.84% within 1%, the supply elasticities 99.6%, the Green Deal 2030 run within 0.1
+# points of the run on CAPRI's terms); "capri" until then, and still to reproduce CAPRI's terms exactly
+pmp_source = "recipe"
 # with "capri": which parts take CAPRI's terms
 pmp_capri_parts = ["crops", "animals", "feed", "land"]
 # the land market's land-type terms at the simulation year: "capri" (CAPRI's stored p_pmpQuadLandTypes) or "recipe"
 # (capri-mod's own: the port of CAPRI's land supply estimation solved to its optimum, which CAPRI's CONOPT stops short
-# of; land_market_<SIMY>_recipe.csv, tools/build/build_land_market.py --terms recipe)
-land_terms = "capri"
+# of; land_market_<SIMY>_recipe.csv, tools/build/build_land_market.py --terms recipe). "recipe" by default since
+# 12 December 2026 with pmp_source (the project lead), "capri" until then
+land_terms = "recipe"
 # PMP cross terms between activities: "capri" (CAPRI's structure, p_useCropSpecificQMatrix 0) or "none" (diagonal only)
 pmp_cross_terms = "capri"
 # CAPRI's land market (p_landIsFixedinScenario 0, Trustee_land variant): land types as variables
@@ -701,8 +709,9 @@ fd_max_iter = 100
 # The GL food demand system's terms (p_pdGL, p_pbGL): "capri" CAPRI's calibration of the run's year (elas_2_<BAS><SIM>,
 # tools/build/build_gl_demand.py); "recipe" capri-mod's own calibration at the 2030 point, the port of CAPRI's (the first block
 # of the market calibration, capri_mod/pipeline/market_calibration; gl_demand_*_2030_recipe.csv): the same elasticities
-# within 1% (own-price and income all), the commitments' total at CAPRI's bound where CAPRI's is (docs/KNOWN_ISSUES.md: the GL demand calibration's commitments)
-gl_terms = "capri"
+# within 1% (own-price and income all), the commitments' total at CAPRI's bound where CAPRI's is (docs/KNOWN_ISSUES.md: the GL demand calibration's commitments).
+# "recipe" by default since 12 December 2026 with supply.pmp_source (the project lead), "capri" until then
+gl_terms = "recipe"
 # The land rows of the non-EU regions' farm profit (ProfitAgr, reports/welfare.gms l. 296-328 with %supremaMrk%;
 # capri_mod/market/welfare.py _welfare_agr_land; register DEP-43): "capri" as CAPRI's code has them, the sign the
 # market's calibration gave them (arm/market1.gms l. 593) left as it is, so a higher rent raises the farms' profit

@@ -11,7 +11,7 @@ aggregated to the model animals weighted by excreted N (LEVL x MANN), as tools/b
 regions without regional rows take the national (CC000000) shares.
 
 Source: CAPRI's 2030 Green Deal reference results, res_2_1730greendeal_refdefaulta (dataOut).
-Output: capri_data/baselines/capri_greendeal_ref/1730/environment/manure_housing_losses_2030.csv
+Output: capri_data/baselines/capri_ref/1730/environment/manure_housing_losses_2030.csv
         region, animal, loss_share (kg N lost per kg N excreted), source (regional / national)
 
 At the base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md): CAPRI's
@@ -56,31 +56,45 @@ CAPRI_TO_MODEL = {"DCOL": "DCOW", "DCOH": "DCOW", "SCOW": "SCOW", "BULL": "BULF"
                   "CAMF": "CALV", "CAFF": "CALV", "CAMR": "CALV", "CAFR": "CALV",
                   "SOWS": "SOWS", "PIGF": "PIGF", "HENS": "HENS", "POUF": "POUF", "SHGM": "SHGM", "SHGF": "SHGF"}
 
-PAT = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.'([^']*)'\.'([A-Za-z0-9_]+)'\.'([A-Za-z0-9]+)'\.'2030'\s+(-?\d[\d.Ee+\-]*)")
+def record_pattern(year: int = 2030):
+    """A dataOut record of the reference at the simulation year: region . column . row . item . year value."""
+    return re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.'([^']*)'\.'([A-Za-z0-9_]+)'\.'([A-Za-z0-9]+)'\.'" + str(year)
+                      + r"'\s+(-?\d[\d.Ee+\-]*)")
 ANIM_ITEMS = {"LEVL", "MANN", "GASANI", "RUNANI"}
 REG_ITEMS = {"EXCRET", "MTRADE", "GASANI", "RUNANI"}
 
 
-def read(zpath: Path):
-    v = defaultdict(dict)
-    with zipfile.ZipFile(zpath) as z:
-        name = z.namelist()[0]
-        with z.open(name) as f:
+def _listing_lines(path):
+    """The reference listing's lines: the one member of the delivered zip, or a plain listing (2040, 2050)."""
+    if zipfile.is_zipfile(path):
+        with zipfile.ZipFile(path) as z:
+            with z.open(z.namelist()[0]) as f:
+                for raw in f:
+                    yield raw.decode("latin-1")
+    else:
+        with open(path, "rb") as f:
             for raw in f:
-                line = raw.decode("latin-1")
-                if "GASANI" not in line and "RUNANI" not in line and "'MANN'" not in line and "'LEVL'" not in line \
-                        and "EXCRET" not in line and "MTRADE" not in line and "fertDist_excr" not in line:
-                    continue
-                m = PAT.match(line)
-                if not m:
-                    continue
-                code, dim, a, b, val = m.groups()
-                if dim == "" and b in ANIM_ITEMS and a in CAPRI_TO_MODEL:
-                    v[code][(a, b)] = float(val)
-                elif dim == "" and a in REG_ITEMS and b == "NITF":
-                    v[code][(a, "REG")] = float(val)
-                elif dim == "fertDist_excr" and a == "AGGT" and b == "NITF":
-                    v[code][("fertDist_excr", "REG")] = float(val)
+                yield raw.decode("latin-1")
+
+
+def read(zpath: Path, year: int = 2030):
+    """{CAPRI region: {(activity or item, item or "REG"): value}} of the reference's manure records at the year."""
+    v = defaultdict(dict)
+    PAT = record_pattern(year)
+    for line in _listing_lines(zpath):
+        if "GASANI" not in line and "RUNANI" not in line and "'MANN'" not in line and "'LEVL'" not in line \
+                and "EXCRET" not in line and "MTRADE" not in line and "fertDist_excr" not in line:
+            continue
+        m = PAT.match(line)
+        if not m:
+            continue
+        code, dim, a, b, val = m.groups()
+        if dim == "" and b in ANIM_ITEMS and a in CAPRI_TO_MODEL:
+            v[code][(a, b)] = float(val)
+        elif dim == "" and a in REG_ITEMS and b == "NITF":
+            v[code][(a, "REG")] = float(val)
+        elif dim == "fertDist_excr" and a == "AGGT" and b == "NITF":
+            v[code][("fertDist_excr", "REG")] = float(val)
     return v
 
 
@@ -138,14 +152,17 @@ def at_base_year(v: dict, w17: dict, items) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--zip", type=Path, default=EXPORTS / "res_2_1730greendeal_refdefaulta.zip")
-    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's reference) or 2017 (the base year)")
+    ap.add_argument("--zip", type=Path, help="CAPRI's reference listing (default: the year's, paths.reference_dataout; "
+                                             "2017 rebases the 2030 reference's)")
+    ap.add_argument("--year", type=int, default=2030, help="a simulation year (CAPRI's reference) or 2017 (the base year)")
     ap.add_argument("--download", action="store_true", help="with --year 2017: read CAPREG's 2017 data from the raw set")
     args = ap.parse_args()
-    if args.year not in (2030, 2017):
-        raise SystemExit(f"--year {args.year}: 2030 or 2017")
+    if args.year not in (2030, 2040, 2050, 2017):
+        raise SystemExit(f"--year {args.year}: a simulation year (2030, 2040, 2050) or 2017")
     import pandas as pd
-    v = read(args.zip)
+    from paths import data_year, reference_dataout
+    reference_year = 2030 if args.year == 2017 else args.year
+    v = read(args.zip or reference_dataout(reference_year), reference_year)
     if args.year == 2017:
         v = at_base_year(v, capreg_animals_2017(args.download), ("GASANI", "RUNANI"))
     # CAPRI's identity, and the per-animal losses adding up to the regional ones
@@ -189,8 +206,7 @@ def main() -> None:
             kind = "regional" if a in own else "national"
             rows.append(dict(region=reg, animal=a, loss_share=s, source=kind))
             src[kind] += 1
-    dest = (DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "manure_housing_losses_2030.csv"
-            if args.year == 2030 else DATA_DIR / "2017" / "environment" / "manure_housing_losses_2017.csv")
+    dest = data_year(args.year) / "environment" / f"manure_housing_losses_{args.year}.csv"
     pd.DataFrame(rows).to_csv(dest, index=False)
     print(f"wrote {dest}: {len(rows)} rows, {len({r['region'] for r in rows})} regions ({dict(src)})")
 

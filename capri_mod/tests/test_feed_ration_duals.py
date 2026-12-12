@@ -80,7 +80,7 @@ def test_the_rule_gives_capris_2030_duals_at_the_models_2030_prices():
     United Kingdom's negative ones included)."""
     from capri_mod.feed.ration import RationModel
     from capri_mod.projection.prices import ration_bulk_price_index, load_feed_bulk_prices
-    traj = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
+    traj = DATA_DIR / "baselines" / "capri_ref" / "1730" / "trajectories"
     rm = RationModel(str(DATA_DIR), price_scale=ration_bulk_price_index(load_feed_bulk_prices(traj)))
     v = pd.read_csv(DATA_DIR / "validation" / "greendeal_2030" / "capri_ref_req_duals_2030.csv",
                     keep_default_na=False)

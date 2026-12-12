@@ -101,10 +101,10 @@ def test_norway_market_data_are_capris_no000000():
     wp = pd.read_csv(_mkt("dairy_world_processing_2030.csv"))
     assert set(wp.loc[wp.rms == "NO000000", "trade_region"]) == {"NO000000"}
     from capri_mod.data.nested_tables import read_feed_demand
-    fd = read_feed_demand(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "feed_demand_nonEU_2030.csv")
+    fd = read_feed_demand(DATA_DIR / "baselines" / "capri_ref" / "1730" / "market" / "feed_demand_nonEU_2030.csv")
     assert not any(k.startswith("NO000000|") for k in fd)
     for se in (pd.read_csv(MKT / "supply_elas_region_2017.csv"),    # a base-year run's, and a 2030 run's (K255)
-               pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "supply_elas_region_2030.csv")):
+               pd.read_csv(DATA_DIR / "baselines" / "capri_ref" / "1730" / "market" / "supply_elas_region_2030.csv")):
         assert (se.region == "NO000000").any()
 
 

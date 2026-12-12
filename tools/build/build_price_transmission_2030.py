@@ -22,7 +22,7 @@ Source: CAPRI's 2030 Green Deal baseline, dataOut of res_2_1730greendeal_refdefa
 run the model's 2030 base reproduces): UVAG, PPRI, MAPR, GROF of the EU member states, 2030.
 
 Output
-  capri_data/baselines/capri_greendeal_ref/1730/supply/price_transmission_2030.csv
+  capri_data/baselines/capri_ref/1730/supply/price_transmission_2030.csv
       ms, activity, commodity (the model's market commodity whose price change the activity's output takes), capri_item
       (CAPRI's output), capri_market (CAPRI's market product), uvag_2030, ppri_2030, factor, rule
   Only rows whose factor differs from 1 by more than 1e-9 are written (the model's factor is 1 where none is listed).
@@ -42,10 +42,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
-from paths import BASELINE_REF  # noqa: E402  (CAPRI's material outside the repository)
+from paths import SIMULATION_YEARS, data_year, reference_dataout  # noqa: E402  (the simulation years, folders, reference)
 from _grep import lines  # noqa: E402  (a listing's lines, plain or zipped)
 
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "price_transmission_2030.csv"
 CODES = DATA_DIR / "codes"
 #: the animals' final-product value per head by market (the parts the model's revenue moves with each market's price)
 VBM = DATA_DIR / "2017" / "supply" / "livestock_product_value_by_market_coef.csv"
@@ -74,12 +73,12 @@ def num(s: str) -> float:
     return 0.0 if s.upper() == "EPS" else float(s)
 
 
-def read(src: Path) -> dict:
-    """{(ms, item, field): value} of UVAG, PPRI, MAPR, GROF at 2030 for the EU member states."""
-    rx = re.compile(r"^'([A-Z]{2})000000'\.''\.'(UVAG|PPRI|MAPR|GROF)'\.'([A-Z]+)'\.'2030'\s+(\S+)")
+def read(src: Path, year: int = 2030) -> dict:
+    """{(ms, item, field): value} of UVAG, PPRI, MAPR, GROF at the simulation year for the EU member states."""
+    rx = re.compile(r"^'([A-Z]{2})000000'\.''\.'(UVAG|PPRI|MAPR|GROF)'\.'([A-Z]+)'\.'" + str(year) + r"'\s+(\S+)")
     out = {}
     for line in lines(src):
-        if "'2030'" not in line:
+        if f"'{year}'" not in line:
             continue
         m = rx.match(line)
         if m and m.group(1) in EU_MS:
@@ -89,9 +88,11 @@ def read(src: Path) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src", type=Path, default=BASELINE_REF)
+    ap.add_argument("--year", type=int, default=2030, choices=[int(y) for y in SIMULATION_YEARS])
+    ap.add_argument("--src", type=Path, help="CAPRI's reference of the year (default: paths.reference_dataout)")
     a = ap.parse_args()
-    cap = read(a.src)
+    cap = read(a.src or reference_dataout(a.year), a.year)
+    OUT = data_year(a.year) / "supply" / f"price_transmission_{a.year}.csv"
     with open(CODES / "model_commodities.csv", newline="") as f:
         comm = {r["code"]: r["capri_code"] for r in csv.DictReader(f)}
     capri_to_comm = {v: k for k, v in comm.items()}
@@ -131,7 +132,7 @@ def main() -> None:
                 fac, rule = p0 * mp / gp / u0, "set_prices.gms l. 79-83: x MAPR(RICE) / GROF(PARI)"
             if abs(fac - 1.0) > 1e-9:
                 rows.append(dict(ms=ms, activity=act, commodity=capri_to_comm[market], capri_item=item,
-                                 capri_market=market, uvag_2030=u0, ppri_2030=p0, factor=fac, rule=rule))
+                                 capri_market=market, **{f"uvag_{a.year}": u0, f"ppri_{a.year}": p0}, factor=fac, rule=rule))
         # the animals' outputs on the model's markets: the pairs of livestock_product_value_by_market_coef.csv
         for act, comm_ in pairs:
             key = (comm_, ("small" if act in SMALL_RUMINANTS else "cattle")) if comm_ == "MILK" else (comm_, None)
@@ -147,16 +148,16 @@ def main() -> None:
                     else "set_prices.gms l. 43-46: UVAG + PPRI change")
             if abs(fac - 1.0) > 1e-9:
                 rows.append(dict(ms=ms, activity=act, commodity=comm_, capri_item=item, capri_market=market,
-                                 uvag_2030=u0, ppri_2030=p0, factor=fac, rule=rule))
+                                 **{f"uvag_{a.year}": u0, f"ppri_{a.year}": p0}, factor=fac, rule=rule))
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    cols = ["ms", "activity", "commodity", "capri_item", "capri_market", "uvag_2030", "ppri_2030", "factor", "rule"]
+    cols = ["ms", "activity", "commodity", "capri_item", "capri_market", f"uvag_{a.year}", f"ppri_{a.year}", "factor", "rule"]
     with open(OUT, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols, lineterminator="\n")
         w.writeheader()
         for r in rows:
             w.writerow(r)
     big = [r for r in rows if abs(r["factor"] - 1.0) > 0.05]
-    print(f"price_transmission_2030.csv: {len(rows)} rows with a factor other than 1, {len(big)} beyond +-5%, "
+    print(f"{OUT.name}: {len(rows)} rows with a factor other than 1, {len(big)} beyond +-5%, "
           f"{len({r['ms'] for r in rows})} member states")
 
 

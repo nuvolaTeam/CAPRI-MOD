@@ -299,8 +299,8 @@ module), read through `capri_mod/params.py`.
 ```
 capri_data/
 ├── 2017/            the base year: supply/, market/, policy/, environment/, feed/, abatement/ (one per module)
-├── baselines/       a baseline's data per base and simulation year (capri_greendeal_ref/1730: CAPRI's 2030
-│                    Green Deal baseline)
+├── baselines/       a baseline's data per base and simulation year (capri_ref/1730: CAPRI's 2030
+│                    reference baseline, shared by every 2030 scenario)
 ├── codes/           CAPRI's codes and the model's: regional units, activities, market regions, NUTS crosswalks,
 │                    model_parameters.csv, results_items.csv
 ├── scenarios/       references, trajectories and scenarios as folders (settings.toml + CSV tables)

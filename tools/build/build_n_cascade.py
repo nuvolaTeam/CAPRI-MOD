@@ -34,12 +34,12 @@ value) and n_cascade_effects_<year>.csv (region, activity, technology, item, val
 
 The year (--year, KNOWN_ISSUES K253): the factors do not depend on it, the animals they are written for do: CAPRI's
 regions and activities with a level (data(rs, maact, "LEVL", "Y")), those of CAPRI's 2030 reference at 2030
-(capri_mann_days_2030.csv; capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia), CAPREG's 2017 ones at the
+(capri_mann_days_2030.csv; capri_data/baselines/capri_ref/1730/abatement/ammonia), CAPREG's 2017 ones at the
 base year (capri_mann_days_2017.csv; capri_data/2017/abatement/ammonia), with the options' effects of the year
 (build_ammonia_technologies.py --year). Eight pairs have a level at 2017 and none at 2030 (AT320000's hens, Finland's
 CAMF, FI200000's and NO070000's POUF).
 
-    python tools/build/build_n_cascade.py [--year 2030 | 2017]
+    python tools/build/build_n_cascade.py [--year 2030 | 2017 | 2040 | 2050]
 """
 from __future__ import annotations
 
@@ -271,7 +271,7 @@ def build(year=2030):
 if __name__ == "__main__":
     import argparse as _ap
     _p = _ap.ArgumentParser()
-    _p.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    _p.add_argument("--year", type=int, default=2030, choices=(2017, 2030, 2040, 2050))
     a, r = build(_p.parse_args().year)
     print(len(a), "activity factors,", len(r), "regional factors,", len({x[0] for x in r}), "regions")
     miss = sorted({x[0] for x in a} - {x[0] for x in r if x[1] == "run_surf"})

@@ -51,7 +51,7 @@ Inputs, each CAPRI's own (claude/pesticide_p1_audit_2026-11-27.md):
                                            tools/build/build_npk_balance_2030.py add_share_parts), N over P2O5 in the
                                            same group; the groups of a region agree within 2e-7 (defr())
 
-Outputs (capri_data/baselines/capri_greendeal_ref/1730/supply/)
+Outputs (capri_data/baselines/capri_ref/1730/supply/)
   pesticide_margins_2030.csv   region, activity, technology, no_damage_yld, marg_cost_nitf, marg_cost_phof,
                                marg_cost_potf, marg_cost_ferc (EUR per ha), negative_margin
   pesticide_par_2030.csv       region, activity, item, technology, appl_per_ha (kg per ha), max_damage, uvag,
@@ -85,7 +85,7 @@ from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sou
 SIMINI = REFERENCE / "simini" / "simini_21730"
 RAW = DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730"
 EXTRACT, MULT = RAW / "pesticide_cal_items.parquet", RAW / "crop_nut_need_mult_fact_techn.parquet"
-BASE = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730"
+BASE = DATA_DIR / "baselines" / "capri_ref" / "1730"
 OUT = BASE / "supply"
 FNUT = {"NITF": "N", "PHOF": "P", "POTF": "K"}
 FOUT = {"NITF": "MANN", "PHOF": "MANP", "POTF": "MANK"}
@@ -286,7 +286,7 @@ def main() -> None:
     NR = {(r, n): (float(me), float(ca)) for r, n, me, ca in zip(nr.capri_region, nr.nutrient, nr.mine_eff, nr.cres_avail)}
     nc = _read(BASE / "environment" / "capri_crop_n_coefs_2030.csv")
     BIOFIX = {(r, c): float(b or 0.0) for r, c, b in zip(nc.capri_region, nc.crop, nc.biofix_rate)}
-    dep = _read(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv")
+    dep = _read(DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv")
     DEP = dict(zip(dep.region, dep.deposition_kg_n_per_ha.astype(float)))
     pa = _read(DATA_DIR / "2017" / "supply" / "pesticides_2017.csv")
     APP = {(r, c, i): float(g) for r, c, i, g in zip(pa.region, pa.activity, pa["item"], pa.g_ha)}

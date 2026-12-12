@@ -23,7 +23,7 @@ rows (region <MS>000000 and TUR) of UVAG, UvagE and PSHW of the five bulks at 20
 capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/feed_bulk_prices.parquet, so the builder reruns
 without it.
 
-Output: capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_feed_bulk_prices_2030.csv
+Output: capri_data/baselines/capri_ref/1730/trajectories/capri_feed_bulk_prices_2030.csv
 (ms, product, uvag_2017, uvag_2030, uvage_2030, deflator, ratio_uvage; ms the two letters of capri_price_ratios_2030.csv,
 TU Turkey's)
 
@@ -51,7 +51,7 @@ REPO = "nuvolaTeam/capri-mod-raw"
 RAW = "capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut.parquet"
 KEEP = (DATA_DIR / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta"
         / "feed_bulk_prices.parquet")
-TRAJ = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
+TRAJ = DATA_DIR / "baselines" / "capri_ref" / "1730" / "trajectories"
 OUT = TRAJ / "capri_feed_bulk_prices_2030.csv"
 #: CAPRI's purchased feed bulks (the model's FEED_BULKS, capri_mod/projection/prices.py)
 BULKS = ("FCER", "FPRO", "FENE", "FMIL", "FOTH")

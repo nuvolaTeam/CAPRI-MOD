@@ -15,7 +15,7 @@ with Prod, Hcon, Feed, Proc, BioF: arm/define_col_store_set.gms l. 20), and its 
 the content of data_market_%BAS%%SIM% (arm/calibrate_market_data.gms l. 1864-1872), so the base year's balance is the
 "BAS" column of the same file.
 
-Output: capri_data/baselines/capri_greendeal_ref/1730/market/eu_ms_balance_2030.csv  ms, block, product, commodity, prod_kt, hcon_kt, feed_kt,
+Output: capri_data/baselines/capri_ref/1730/market/eu_ms_balance_2030.csv  ms, block, product, commodity, prod_kt, hcon_kt, feed_kt,
         proc_kt, biof_kt   (commodity: the model's market commodity, empty where it has none)
         at the base year: capri_data/2017/market/eu_ms_balance_2017.csv (the base year's folder), the same columns
 
@@ -36,23 +36,20 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
-DATA = ExportListing("data_market_1730defaulta.csv")
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "eu_ms_balance_2030.csv"
-#: the column of DATA_CAL per year: the calibration point "CAL" at the simulation year 2030 (the file's), the base
-#: year's "BAS" (CAPRI's ex-post mode, arm/load_cal.gms l. 181)
-COLUMN = {2030: "CAL", 2017: "BAS"}
+from _calibration import DATA_COL as COLUMN, data_market_file  # noqa: E402  (the year's calibration point and file:
+#                       "CAL" at a simulation year, the base year's "BAS", CAPRI's ex-post mode, arm/load_cal.gms l. 181)
+from paths import data_year  # noqa: E402  (the year folders of capri_data)
 ITEMS = ("PROD", "HCON", "FEED", "PROC", "BIOF")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's calibration point) or 2017 (the base year)")
+    ap.add_argument("--year", type=int, default=2030, choices=sorted(COLUMN),
+                    help="a simulation year (its calibration point) or 2017 (the base year)")
     a = ap.parse_args()
-    if a.year not in COLUMN:
-        raise SystemExit(f"--year {a.year}: this builder reads data_market_1730defaulta, which holds 2030 (CAL) and the "
-                         f"base year 2017 (BAS); another simulation year needs its own market file (KB plans/year2040, Y2)")
     col = COLUMN[a.year]
-    out = OUT if a.year == 2030 else DATA_DIR / str(a.year) / "market" / f"eu_ms_balance_{a.year}.csv"
+    DATA = ExportListing(f"{data_market_file(a.year)}.csv")
+    out = data_year(a.year) / "market" / f"eu_ms_balance_{a.year}.csv"
     sys.path[:0] = [str(ROOT / "tools" / _d) for _d in ("lib", "build", "run", "check")]
     import build_bilateral_market as BM
     g2m = {g: m for m, gs in BM.MODEL.items() for g in gs}

@@ -25,7 +25,7 @@ CAPRI's 2030 reference's (sources/raw/capri/results/markmarket_greendeal_1730et_
 item PROD.
 
 Output: the year's market folder, supply_elas_region_<year>.csv (capri_data/2017/market/ for 2017,
-capri_data/baselines/capri_greendeal_ref/1730/market/ for 2030)
+capri_data/baselines/capri_ref/1730/market/ for 2030)
     region, commodity, elasticity, capri_regions, prod_kt
 (only region-commodity pairs with a CAPRI value and CAPRI production; the market keeps its previous value elsewhere)
 
@@ -51,17 +51,17 @@ from _sources_io import read_source, source_records, write_source  # noqa: E402 
 RAW = DATA_DIR / "sources" / "raw" / "capri" / "results"
 from _calibration import ELAS_CALIBRATION  # noqa: E402  (the calibration whose terms a year takes)
 #: the extract of each calibration's p_elasSupp (tools/build/build_capri_supply_elas_market.py)
-ELAS_OF = {2030: RAW / "elas_2_1730defaulta" / "supply_elas_2030.parquet"}
-ELAS = {y: ELAS_OF[ELAS_CALIBRATION[y]] for y in (2017, 2030)}
-PROD = {2017: RAW / "market_base_1717" / "bilateral_dataout_2017.parquet",
-        2030: RAW / "markmarket_greendeal_1730et_base_1717" / "bilateral_dataout_2030.parquet"}
+ELAS_OF = {y: RAW / f"elas_2_17{str(y)[-2:]}defaulta" / f"supply_elas_{y}.parquet" for y in (2030, 2040, 2050)}
+ELAS = {y: ELAS_OF[ELAS_CALIBRATION[y]] for y in (2017, 2030, 2040, 2050)}
+from _calibration import MARKET_DUMP  # noqa: E402  (each year's market solution: the folder of its bilateral extract)
+PROD = {y: RAW / name / f"bilateral_dataout_{y}.parquet" for y, name in MARKET_DUMP.items()}
 
 
 def main():
     import argparse
     from capri_mod.data.inputs import year_dir
     ap = argparse.ArgumentParser()
-    ap.add_argument("--year", type=int, default=2017, choices=(2017, 2030))
+    ap.add_argument("--year", type=int, default=2017, choices=(2017, 2030, 2040, 2050))
     year = ap.parse_args().year
     OUT = year_dir(DATA_DIR, year) / "market" / f"supply_elas_region_{year}.csv"
     from recalibrate_trade_2017 import AGGREGATES

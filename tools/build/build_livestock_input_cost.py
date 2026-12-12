@@ -34,7 +34,7 @@ territory groups and the member state's remainder as the other per-head coeffici
 
 Outputs (region, animal, item, eur_head):
   capri_data/2017/supply/livestock_input_cost.csv
-  capri_data/baselines/capri_greendeal_ref/1730/supply/livestock_input_cost_2030.csv
+  capri_data/baselines/capri_ref/1730/supply/livestock_input_cost_2030.csv
 
     python tools/build/build_livestock_input_cost.py [DIR with res_17<CC>.txt]
 """
@@ -62,7 +62,7 @@ from capri_mod.supply.equations.define_objc import IS_members, IobjCont  # noqa:
 import _model_regions as _MR  # noqa: E402  (the regional units and their member states)
 
 OUT17 = DATA_DIR / "2017" / "supply" / "livestock_input_cost.csv"
-OUT30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "livestock_input_cost_2030.csv"
+OUT30 = DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "livestock_input_cost_2030.csv"
 SIMINI = REFERENCE / "simini" / "simini_21730"
 YIELD_IY = DATA_DIR / "sources" / "raw" / "capri" / "gams" / "inputs" / "yieldIY_p_inputDemandFactor.parquet"
 SIM_YEAR = 2030

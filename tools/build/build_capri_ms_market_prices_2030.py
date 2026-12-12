@@ -31,10 +31,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
-from paths import BASELINE_REF  # noqa: E402  (CAPRI's material outside the repository)
+from paths import SIMULATION_YEARS, reference_dataout  # noqa: E402  (the simulation years, a year's reference)
 from _grep import lines  # noqa: E402  (a listing's lines, plain or zipped)
 
-OUT = DATA_DIR / "validation" / "capri_ms_market_prices_2030_ref.csv"
 #: CAPRI's EU member states (dataOut codes; EU27yr19 without the United Kingdom)
 EU_MS = ("AT", "BL", "BG", "CY", "CZ", "DE", "DK", "EE", "EL", "ES", "FI", "FR", "HR", "HU", "IR", "IT", "LT", "LV",
          "MT", "NL", "PL", "PT", "RO", "SE", "SI", "SK")
@@ -48,12 +47,16 @@ def num(s: str) -> float:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src", type=Path, default=BASELINE_REF)
+    ap.add_argument("--year", type=int, default=2030, choices=[int(y) for y in SIMULATION_YEARS])
+    ap.add_argument("--src", type=Path, help="CAPRI's reference of the year as its dataOut listing (default: "
+                                             "tools/lib/paths.reference_dataout)")
     a = ap.parse_args()
-    rx = re.compile(r"^'([A-Z]{2})000000'\.''\.'(PMRK|GROF|DOMM)'\.'([A-Z0-9]+)'\.'2030'\s+(\S+)")
+    a.src = a.src or reference_dataout(a.year)
+    OUT = DATA_DIR / "validation" / f"capri_ms_market_prices_{a.year}_ref.csv"
+    rx = re.compile(r"^'([A-Z]{2})000000'\.''\.'(PMRK|GROF|DOMM)'\.'([A-Z0-9]+)'\.'" + str(a.year) + r"'\s+(\S+)")
     val = {}
     for line in lines(a.src):
-        if "'2030'" not in line:
+        if f"'{a.year}'" not in line:
             continue
         m = rx.match(line)
         if m and m.group(1) in EU_MS:

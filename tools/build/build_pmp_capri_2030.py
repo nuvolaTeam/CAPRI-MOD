@@ -29,8 +29,8 @@ exported from the project lead's CAPRI 2030 baseline calibration); CAPRI 2030 le
 baseline the model's trajectory is built from (res_2_1730greendeal_refdefaulta, tools/lib/paths.BASELINE_REF): with
 the model's base at those levels, Q = H there, CAPRI's own curvature (its calibration run refpol_endotech_all_ini until
 9 November 2026, when the base moved to the Green Deal baseline).
-Outputs: capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030_mix.csv (CAPRI's crop technologies' mix columns, mix_terms; at 2030, <out stem>_mix.csv beside --out, e.g. pmp_recipe_2030_mix.csv) and
-capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030.csv (region, act_i, act_j, g, x_i, x_j, capri_regions); g in the
+Outputs: capri_data/baselines/capri_ref/1730/supply/pmp_capri_2030_mix.csv (CAPRI's crop technologies' mix columns, mix_terms; at 2030, <out stem>_mix.csv beside --out, e.g. pmp_recipe_2030_mix.csv) and
+capri_data/baselines/capri_ref/1730/supply/pmp_capri_2030.csv (region, act_i, act_j, g, x_i, x_j, capri_regions); g in the
 model's 2017 money: CAPRI's 2030 terms over CAPRI's inflation to 2030 (tools/lib/_money.deflator, the deflator the
 2030 prices take; KNOWN_ISSUES K108, 31 October 2026: before, in CAPRI's 2030 money)
 
@@ -56,12 +56,12 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 SRC = DATA_DIR / "sources" / "intermediate" / "baseline_pmp"
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "pmp_capri_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "pmp_capri_2030.csv"
 REF = BASELINE_REF
 #: the mix columns' PMP terms (CAPRI's crop technologies): g_xx_extra (Q_XX - c) X^2 to add to the crop's diagonal, g_xz and g_zz, per model
 #: region and crop with both technologies, in the convention of OUT (g = Q x X^2 at CAPRI's 2030 level x, the model's
 #: 2017 money)
-OUT_MIX = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "pmp_capri_2030_mix.csv"
+OUT_MIX = DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "pmp_capri_2030_mix.csv"
 
 #: CAPRI's EPRD_TO_GRP (gams/sets.gms l. 2918) and group order (storage of p_pmpQuadPact)
 CAPRI_GRP = {"SWHE": "CERE", "DWHE": "CERE", "RYEM": "CERE", "BARL": "CERE", "OATS": "CERE",
@@ -174,7 +174,7 @@ def main() -> None:
     techn = read_source(ap_t)
     pact = read_source(Path(str(ap_t).replace("_quad_techn", "_quad_pact")))
     lev = ref_levels(a.ref) if a.year == 2030 else levels_2017_dumps(set(CAPRI_TO_MODEL))
-    OUT = a.out or (DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply" / "pmp_capri_2030.csv")
+    OUT = a.out or (DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply" / "pmp_capri_2030.csv")
     regions = mr.model_regions()
     code_to_group, groups = mr.capri_groups(regions)
     covered = {r for _, (_, rs) in groups.items() for r in rs}

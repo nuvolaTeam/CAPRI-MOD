@@ -73,7 +73,7 @@ def read(path, run):
     return rec
 
 
-def read_raw(run, raw=None):
+def read_raw(run, raw=None, year: int = 2030):
     """read's records from the raw set: v_Miti of costsavings_<run>_21730_jul15 for the options TECHS, where the level
     or the marginal is not GAMS's default 0 (or is Eps), in the file's order; a +Inf, -Inf or NA level or marginal is not
     a value (kept at 0, as read leaves it)."""
@@ -82,7 +82,7 @@ def read_raw(run, raw=None):
     _s.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
     import pyarrow.parquet as pq
     from raw_set import raw_file
-    f = raw_file(f"results/envind/costsavings_{run}_21730_jul15/v_Miti.parquet", raw)
+    f = raw_file(f"results/envind/costsavings_{run}_217{str(year)[-2:]}_jul15/v_Miti.parquet", raw)
     # CAPRI's labels as written (LegSh, lowNFeed, 3NOP_tot, ...): the options matched without case, as GAMS does
     techs = [x for x in pq.read_table(f, columns=["d3"]).column("d3").unique().to_pylist() if x.upper() in TECHS]
     t = pq.read_table(f, columns=["d1", "d2", "d3", "d4", "level", "marginal", "special"],
@@ -105,13 +105,15 @@ def read_raw(run, raw=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2040, 2050),
+                    help="the simulation year of CAPRI's mitigation calibration runs (costsavings_<run>_2<BAS><SIMY>)")
     a = ap.parse_args()
     rows = []
     for run in ("ini", "max"):
-        for (reg, act, tech, tgt, r), d in read_raw(run, a.raw).items():
+        for (reg, act, tech, tgt, r), d in read_raw(run, a.raw, a.year).items():
             rows.append((reg, act, tech, tgt, r, d["level"], d["marginal"]))
     out = pd.DataFrame(rows, columns=["region", "activity", "technology", "target", "run", "level", "marginal"])
-    dest = DATA_DIR / "sources" / "intermediate" / "ghgtech" / "capri_costsavings_2030.parquet"
+    dest = DATA_DIR / "sources" / "intermediate" / "ghgtech" / f"capri_costsavings_{a.year}.parquet"
     import sys as _sys_sio
     _sys_sio.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
     from _sources_io import write_source

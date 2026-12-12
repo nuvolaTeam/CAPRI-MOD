@@ -16,7 +16,7 @@ SCOW and SHGM (DCOL and DCOH give DCOW's per head, the model has DCOW), and data
 2030, tools/lib/_money).
 
 Output
-  capri_data/baselines/capri_greendeal_ref/1730/feed/milk_for_feeding_2030.csv
+  capri_data/baselines/capri_ref/1730/feed/milk_for_feeding_2030.csv
       region, product (COMF, SGMF), feed (FCOM, FSGM), animal (the model's producer: DCOW, SCOW for CAPRI's SCOW,
       SHGM), output_t_head (CAPRI's output per head, t), value_eur_t (EUR of 2017 per t), uvag_capri_2030 (CAPRI's
       UVAG, EUR of 2030 per t)
@@ -38,11 +38,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path.insert(0, str(ROOT / "tools" / "lib"))
-from paths import BASELINE_REF  # noqa: E402  (CAPRI's material outside the repository)
+from paths import SIMULATION_YEARS, data_year, reference_dataout  # noqa: E402  (the simulation years, folders, reference)
 from _grep import lines  # noqa: E402  (a listing's lines, plain or zipped)
 import _money  # noqa: E402
 
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "feed" / "milk_for_feeding_2030.csv"
 REGIONS = DATA_DIR / "codes" / "regional_units.csv"
 #: CAPRI's non-tradable milk outputs and the feeds they are fed as (FEED_TO_O)
 FEED_OF = {"COMF": "FCOM", "SGMF": "FSGM"}
@@ -55,13 +54,13 @@ def num(s: str) -> float:
     return 0.0 if s.upper() == "EPS" else float(s)
 
 
-def read(src: Path) -> tuple:
-    """({(region, activity, product): kg per head}, {(region, product): CAPRI's 2030 UVAG})."""
-    rx = re.compile(r"^'([A-Z0-9_]{8})'\.''\.'([A-Z0-9]+)'\.'(COMF|SGMF)'\.'2030'\s+(\S+)")
+def read(src: Path, year: int = 2030) -> tuple:
+    """({(region, activity, product): kg per head}, {(region, product): CAPRI's UVAG}) at the simulation year."""
+    rx = re.compile(r"^'([A-Z0-9_]{8})'\.''\.'([A-Z0-9]+)'\.'(COMF|SGMF)'\.'" + str(year) + r"'\s+(\S+)")
     out, uv = {}, {}
     acts = {a for d in PRODUCERS.values() for a in d}
     for line in lines(src):
-        if "'2030'" not in line or ("'COMF'" not in line and "'SGMF'" not in line):
+        if f"'{year}'" not in line or ("'COMF'" not in line and "'SGMF'" not in line):
             continue
         m = rx.match(line)
         if not m:
@@ -76,10 +75,12 @@ def read(src: Path) -> tuple:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src", type=Path, default=BASELINE_REF)
+    ap.add_argument("--year", type=int, default=2030, choices=[int(y) for y in SIMULATION_YEARS])
+    ap.add_argument("--src", type=Path, help="CAPRI's reference of the year (default: paths.reference_dataout)")
     a = ap.parse_args()
-    out, uv = read(a.src)
-    defl = float(_money.deflator(2030))
+    out, uv = read(a.src or reference_dataout(a.year), a.year)
+    defl = float(_money.deflator(a.year))
+    OUT = data_year(a.year) / "feed" / f"milk_for_feeding_{a.year}.csv"
     regs = sorted(set(pd.read_csv(REGIONS, dtype=str).iloc[:, 0]))
     rows = []
     for r in regs:
@@ -91,13 +92,13 @@ def main() -> None:
                 kg = out.get((r, ca, prod), 0.0)
                 if kg > 0:
                     rows.append(dict(region=r, product=prod, feed=FEED_OF[prod], animal=ma, output_t_head=kg / 1000.0,
-                                     value_eur_t=v / defl, uvag_capri_2030=v))
+                                     value_eur_t=v / defl, **{f"uvag_capri_{a.year}": v}))
     o = pd.DataFrame(rows).sort_values(["region", "product", "animal"])
     OUT.parent.mkdir(parents=True, exist_ok=True)
     o.to_csv(OUT, index=False)
-    print(f"milk_for_feeding_2030.csv: {len(o)} rows, {o.region.nunique()} regions "
+    print(f"{OUT.name}: {len(o)} rows, {o.region.nunique()} regions "
           f"({o[o['product'] == 'COMF'].region.nunique()} with COMF, {o[o['product'] == 'SGMF'].region.nunique()} with "
-          f"SGMF); deflator 2030 {defl:.4f}")
+          f"SGMF); deflator {a.year} {defl:.4f}")
 
 
 if __name__ == "__main__":

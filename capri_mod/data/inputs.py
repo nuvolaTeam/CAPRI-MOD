@@ -6,7 +6,7 @@ Every input is located in the data directory and base year of the run:
     <data_dir>/baselines/<baseline>/<BAS><SIM>/<area>/<file>
                                            a file of another year (its name carries it, "_2030"): the run's baseline
                                            (run.baseline) projected to that year, CAPRI's Green Deal reference
-                                           capri_data/baselines/capri_greendeal_ref/1730 (year_dir;
+                                           capri_data/baselines/capri_ref/1730 (year_dir;
                                            docs/dev/DATA_LAYOUT.md steps (b) and (d): capri_data/2030 from 10
                                            November 2026, under the base year's folder before)
     <data_dir>/codes/<file>                the codes and cross-vintage mappings (capri_data/shared until 10 November 2026)
@@ -58,7 +58,15 @@ def year_dir(root, year, base_year=None, baseline=None) -> Path:
     by = str(base_year) if base_year is not None else default_base_year()
     if str(year) == by:
         return Path(root) / by
-    return Path(root) / "baselines" / (baseline or default_baseline()) / f"{by[-2:]}{str(year)[-2:]}"
+    name = baseline or default_baseline()
+    # the folder's earlier name, as runs saved before 12 December 2026 record it in their settings
+    name = FORMER_BASELINE_NAMES.get(name, name)
+    return Path(root) / "baselines" / name / f"{by[-2:]}{str(year)[-2:]}"
+
+
+#: a baseline folder's former names -> its name (capri_greendeal_ref: CAPRI's reference baseline, renamed capri_ref on
+#: 12 December 2026, the project lead: the baseline is not a Green Deal scenario)
+FORMER_BASELINE_NAMES = {"capri_greendeal_ref": "capri_ref"}
 
 
 def sim_year() -> int:

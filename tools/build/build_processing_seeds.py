@@ -19,7 +19,7 @@ seed (PROC > 0) and produces its oil or cake.
     python tools/build/build_processing_seeds.py [--year 2030 | 2017]
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) CAPRI's 2030 calibration point, Data_CAL 'CAL', written to
-capri_data/baselines/capri_greendeal_ref/1730/market/processing_seeds_2030.csv (capri_data/2017/market/processing_seeds.csv until
+capri_data/baselines/capri_ref/1730/market/processing_seeds_2030.csv (capri_data/2017/market/processing_seeds.csv until
 4 December 2026); 2017, the base year, CAPRI's ex-post point, Data_CAL 'BAS' (arm/load_cal.gms l. 170-245: the
 ex-post mode's CAL is DATA_CAL 'BAS'; data_market_1730defaulta's 'BAS' records equal the 1717 copy's), written to
 capri_data/2017/market/processing_seeds_2017.csv.
@@ -40,9 +40,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
-DATA = ExportListing("data_market_1730defaulta.csv")
-#: the column of the calibration point by year (the ex-post mode's is the base year's, Data_CAL "BAS")
-DATA_COL = {2030: "CAL", 2017: "BAS"}
+from _calibration import DATA_COL, data_market_file  # noqa: E402  (the calibration point and file a year takes)
 CHAINS = {"RAPE": ("RAPO", "RAPC"), "SUNF": ("SUNO", "SUNC"), "SOYA": ("SOYO", "SOYC")}
 RHO_PROC = 0.01                       # arm/market1.gms l. 185: p_rhoProc(RMS,SED) = 0.01
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
@@ -60,6 +58,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--year", type=int, default=2030, choices=sorted(DATA_COL))
     year = ap.parse_args().year
+    DATA = ExportListing(f"{data_market_file(year)}.csv")
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.inputs import year_dir
     OUT = year_dir(DATA_DIR, year) / "market" / f"processing_seeds_{year}.csv"

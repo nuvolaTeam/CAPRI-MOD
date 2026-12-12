@@ -17,7 +17,7 @@ December 2026).
 The records used are kept in capri_data/sources/raw/capri/results/sim_ini_21730/ (rows filtered, values unchanged), so
 the table rebuilds without CAPRI's file.
 
-Output: capri_data/baselines/capri_greendeal_ref/1730/market/market_prod_grof_2030.csv
+Output: capri_data/baselines/capri_ref/1730/market/market_prod_grof_2030.csv
   capri_ms   CAPRI's country with supply models (RMSSUP)
   product    CAPRI's market product (XX)
   prod_kt    DATA(capri_ms, "Prod", product, "CAL")
@@ -52,7 +52,7 @@ from _sources_io import read_source, source_records, write_source  # noqa: E402 
 
 KEEP_DIR = DATA_DIR / "sources" / "raw" / "capri" / "results" / "sim_ini_21730"
 KEEP = KEEP_DIR / "data_prod_grof_rmssup.parquet"
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "market_prod_grof_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "market" / "market_prod_grof_2030.csv"
 #: the columns of DATA per year: (PROD's, GROF's); 2030 the calibration point and the trend, the base year 2017 "BAS" for
 #: both (CAPRI's ex-post mode)
 COLUMNS = {2030: ("CAL", "TRD"), 2017: ("BAS", "BAS")}

@@ -66,7 +66,7 @@ share and MaxShare stay the model animal's (its stock factor and level ratio; th
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, written as genetics_effects_2030.csv and genetics_effects_members_2030.csv (capri_data/2017/abatement/
 mitigation/genetics_effects*.csv until 5 December 2026) in capri_data/baselines/
-capri_greendeal_ref/1730/abatement/mitigation; 2017, the base year, written as genetics_effects_2017.csv and genetics_effects_members_2017.csv in capri_data/2017/abatement/
+capri_ref/1730/abatement/mitigation; 2017, the base year, written as genetics_effects_2017.csv and genetics_effects_members_2017.csv in capri_data/2017/abatement/
 mitigation: CAPRI's terms of these options come from its simulation year's calibration (the requirements of its 2030 feed
 calibration in sim_ini_21730, its ini and max calibration runs, the 2030 member heads per CAPRI level unit), and CAPRI's
 counterparts at the base year (an ex-post sim_ini, ini and max runs at 2017) are in no file in hand: the base year takes
@@ -140,7 +140,7 @@ def main():
     t = _read_csv(ypath("abatement/mitigation/trends_milk_yield_{SIMY}.csv", 2030))     # CAPRI's trends_1730 (K253)
     Y = {(r.region, r.activity): float(r.milk_yield_kg) for r in t.itertuples()}
     top = {x: sum(Y.get((c, x), 0.0) for c in ("DK000000", "PT000000", "SE000000", "FI000000")) / 4 for x in ("DCOL", "DCOH")}
-    md = _read_csv(A.parents[2] / "baselines" / "capri_greendeal_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
+    md = _read_csv(A.parents[2] / "baselines" / "capri_ref" / "1730" / "abatement" / "ammonia" / "capri_mann_days_2030.csv")
     L = {(r.region, r.activity): float(r.value) for r in md[md.item == "LEVL"].itertuples()}
     rce = _read_csv(A / "RCEmissions.csv")
     R = {(r.region, r.animal_mitt, r.item): r.value for r in rce.itertuples()}

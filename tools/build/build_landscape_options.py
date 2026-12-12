@@ -43,7 +43,7 @@ costsaving0 0 as at 2030 (the features in no CAPRI calibration run's model: fixe
 every CAPRI scenario file).
 
 Output: landscape_options_<year>.csv and landscape_buffer_maxshare_<year>.csv in the year's folder
-(capri_data/baselines/capri_greendeal_ref/1730/abatement/mitigation/ at 2030, capri_data/2017/abatement/mitigation/ at
+(capri_data/baselines/capri_ref/1730/abatement/mitigation/ at 2030, capri_data/2017/abatement/mitigation/ at
 2017; capri_data/2017/abatement/mitigation/landscape_options.csv and landscape_buffer_maxshare.csv until 5 December
 2026)
         landscape_options_<year>.csv

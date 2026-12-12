@@ -10,15 +10,15 @@ the run the model's 2030 base reproduces; its calibration run refpol_endotech_al
   - dataOut(R, '', activity, 'LEVL', '2030'): activity levels, to weight CAPRI activities into model activities.
 
 Outputs
-  capri_data/baselines/capri_greendeal_ref/1730/policy/cap_ceilings_2030.csv     CAPRI region x scheme budget (Mio EUR of 2017, K108): DPPIL1, DPPIL2, DPRD_LFA,
+  capri_data/baselines/capri_ref/1730/policy/cap_ceilings_2030.csv     CAPRI region x scheme budget (Mio EUR of 2017, K108): DPPIL1, DPPIL2, DPRD_LFA,
                                                     DPRD_N2K, DPAE, DPNAT (national payments: complementary
                                                     national direct payments, Norway's schemes), DPTOTAL (Eps -> 0)
-  capri_data/baselines/capri_greendeal_ref/1730/policy/premium_scheme_shares_2030.csv
+  capri_data/baselines/capri_ref/1730/policy/premium_scheme_shares_2030.csv
                                                     model region x activity: the share of the activity's premium per
                                                     unit paid under DPPIL1, DPRD_LFA, DPRD_N2K, DPAE and DPNAT
                                                     (each over DPTOTAL), level-weighted over the activity's CAPRI members; region
                                                     as tools/lib/_model_regions.region_to_capri, else its member state
-  capri_data/baselines/capri_greendeal_ref/1730/policy/premium_output_shares_2030.csv
+  capri_data/baselines/capri_ref/1730/policy/premium_output_shares_2030.csv
                                                     model region x activity x main output: the share of the activity's
                                                     premium per unit paid under each scheme for each main output of its
                                                     CAPRI members (CAPRI's PACT_TO_Y, sets.gms l. 5377-5445; for the
@@ -53,9 +53,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 SRC = BASELINE_REF
-OUT_CEIL = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "policy" / "cap_ceilings_2030.csv"
-OUT_SHARE = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "policy" / "premium_scheme_shares_2030.csv"
-OUT_OUTPUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "policy" / "premium_output_shares_2030.csv"
+OUT_CEIL = DATA_DIR / "baselines" / "capri_ref" / "1730" / "policy" / "cap_ceilings_2030.csv"
+OUT_SHARE = DATA_DIR / "baselines" / "capri_ref" / "1730" / "policy" / "premium_scheme_shares_2030.csv"
+OUT_OUTPUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "policy" / "premium_output_shares_2030.csv"
 SCHEMES = ("DPPIL1", "DPPIL2", "DPRD_LFA", "DPRD_N2K", "DPAE", "DPNAT", "DPTOTAL")
 SHARES = ("DPPIL1", "DPRD_LFA", "DPRD_N2K", "DPAE", "DPNAT")
 # model activity -> CAPRI activities (crops: tools/build/build_capri_base.CROP_MAP; animals: tools/build/build_livestock_units.ANIMALS)

@@ -25,6 +25,64 @@ and `docs/KNOWN_ISSUES.md`.
 
 ---
 
+## 2026-12-12: capri-mod's own sim_ini of a simulation year, first steps (2040 and 2050)
+
+`tools/build/build_sim_ini_data.py --year` builds the year data CAPRI's baseline calibration writes to its sim_ini
+(capmod/create_sim_ini_gdx.gms with load_base_data_and_trends.gms), every member state, from CAPREG's base year and the
+raw set's CAPTRD trends of the year (`results/baseline/trends_17<YY>`; tools/lib/feed_chain_inputs.py reads them from
+the raw set for any year, the 2030 records equal to the local trends_1730.csv), through the ports the feed chain runs;
+with `--chain` the whole feed chain and the simulation start's symbols (p_animReq, p_animProdDays, p_minFeedShare,
+p_maxFeedShare, p_animExcrProtCorrFact, v_feedInpCoeff). Written to
+`capri_data/sources/intermediate/simini/sim_ini_2<BAS><SIM>/` in the raw set's layout (not yet in the pipeline).
+`tools/check/check_sim_ini_data.py` compares it with CAPRI's sim_ini of the year: at 2030 against sim_ini_21730 the
+cells both hold are within 1% in BAS 100.00%, TRD 98.92%, Y 99.95%, and in all of p_animReq (31,662), p_animProdDays,
+p_minFeedShare, p_maxFeedShare, p_animExcrProtCorrFact and v_feedInpCoeff (34,602; 64 only in CAPRI's); missing: the
+market model's columns (CAL, CUR) and the positions CAPRI sets after the year data.
+
+## 2026-12-12: capri-mod's own calibration the default for 2030
+
+`supply.pmp_source`, `supply.land_terms` and `market.gl_terms` are `"recipe"` by default (the project lead, 12 December
+2026: "we already tested our calibration and the results are good, switch to our calibration for 2030"). A 2030 run
+now reads capri-mod's own terms, built by the ports of CAPRI's calibrations from CAPRI's data and priors:
+`supply/pmp_recipe_2030*.csv` instead of `supply/pmp_capri_2030*.csv` (CAPRI's `pmppar_21730<CC>`),
+`supply/land_market_2030_recipe*.csv` instead of `supply/land_market_2030*.csv`, and `market/gl_demand_*_2030_recipe.csv`
+instead of `market/gl_demand_*_2030.csv` (CAPRI's `elas_2_1730`). Against CAPRI's terms: the PMP terms 99.84% within 1%
+(19 outside), the land terms about 54% (CAPRI's solver stops before the optimum of its own estimation; ours fits CAPRI's
+priors at least as well in all 245 units), the GL demand elasticities 99.84%, the supply elasticities 99.6% of the
+own-price pairs (outside: Germany's maize, other cereals and rapeseed, as with CAPRI's terms, and France's oats); the
+Green Deal 2030 run on them (job y's ckpt25own_gd) within 8.2e-5 of the baseline on CAPRI's terms and within 0.1
+points of its Green Deal results. CAPRI's terms stay in the repository and `"capri"` selects them. The rest of the 2030
+calibration is still read from CAPRI (the feed calibration, the fertiliser priors, the market's other terms). A 2040 or
+2050 run stops on the missing `pmp_recipe_<year>` until those years' recipe is built. test_capri.py's check of the
+intensity splits with CAPRI's terms sets `"capri"` itself.
+
+## 2026-12-12: the baseline folder renamed capri_ref (was capri_greendeal_ref)
+
+`capri_data/baselines/capri_greendeal_ref` is now `capri_data/baselines/capri_ref`, and the run setting
+`baseline = "capri_ref"` (the project lead, 12 December 2026). The folder holds CAPRI's reference baseline, which every
+scenario of a year starts from and is compared with (the carbon tax as much as the Green Deal): CAPRI's calibration of
+the year and its reference run `res_2_17<YY>greendeal_refdefaulta`, the reference of CAPRI's Green Deal scenario set
+(the post-2014 CAP with endogenous mitigation technologies, none of the Green Deal targets). The old name suggested a
+Green Deal scenario. The 184 files moved unchanged (git: all renames at 100% similarity); the paths in the code, the
+tests, the pipeline's declarations, the schema and the documentation changed with them; the entries of this changelog
+before this one keep the name they were written with. Runs saved earlier name the old folder in their settings and
+manifests: `capri_mod.data.inputs.FORMER_BASELINE_NAMES` maps it, for the run settings and for
+`capri_mod.run_manifest.compare` (so a new run compares with an old one by its inputs' hashes).
+
+## 2026-12-12: the builders by simulation year, first part (2040 and 2050)
+
+- tools/lib/paths.py: SIMULATION_YEARS (2030, 2040, 2050), capri_year_code (CAPRI's %BAS%%SIMY%: 1740 for 2040),
+  baseline_data and data_year for any simulation year, reference_dataout (the year's Green Deal reference as the
+  dataOut listing the builders read). tools/lib/_calibration.py: the 2040 and 2050 calibrations (ELAS_CALIBRATION,
+  DATA_COL, MARKET_DUMP) and data_market_file. tools/lib/raw_set.py: the 2040 and 2050 exports on the raw set, and
+  dataout_listing, which lists a reference's dataOut as the 2030 export was delivered (its 2030 output is
+  byte-identical to res_2_1730greendeal_refdefaulta.zip's listing).
+- Thirteen builders take --year 2040 and 2050: build_pmp_2030, build_crushing_parameters, build_eu_market_supply_nq,
+  build_processing_seeds, build_use_components, build_processing_yields, build_sugar_processing, build_feed_energy,
+  build_capri_supply_elas_market, build_eu_ms_balance, build_dairy_processing, build_processing_nq,
+  build_biofuel_market. Each rebuilds its 2030 and 2017 files unchanged. The 2040 and 2050 files are not committed yet
+  (where they are kept is the project lead's decision).
+
 ## 2026-12-12: three guards of the last cloud job fixed
 
 - The empty-file guard (test_schema_coverage_has_not_regressed) skips border_levy_pairs_<year>.csv: every pair in it is

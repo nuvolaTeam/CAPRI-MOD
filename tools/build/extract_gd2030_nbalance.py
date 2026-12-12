@@ -9,7 +9,11 @@ Read by tools/build/build_regional_units.py (CAPRI's units of the run) and tools
 share). Until 29 October 2026 build_n_leaching.py wrote this file too, which made the unit list depend on the ammonia
 chain that depends on the unit list (a cycle; docs/dev/DATA_PIPELINE_DOIT.md); one extractor per source file.
 
-    python tools/build/extract_gd2030_nbalance.py [res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv]
+    python tools/build/extract_gd2030_nbalance.py [res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv] [--year 2030]
+
+The year (--year): 2030 (the default) as above; 2040 and 2050 the same run of the year (res_2_1740greendeal_refpol_
+endotech_all_inidefaulta, the raw set's, listed as the 2030 export is) at the year, to gd2040_endotech_ini_nbalance.
+parquet (likewise 2050) beside the 2030 file.
 """
 from __future__ import annotations
 
@@ -27,15 +31,24 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
-OUT = DATA_DIR / "sources" / "intermediate" / "capri_res" / "gd2030_endotech_ini_nbalance.parquet"
+def out_path(year: int = 2030) -> Path:
+    """The extract of a simulation year's run (gd<year>_endotech_ini_nbalance.parquet)."""
+    return DATA_DIR / "sources" / "intermediate" / "capri_res" / f"gd{int(year)}_endotech_ini_nbalance.parquet"
+
+
+OUT = out_path(2030)
 ITEMS = ("MINFER", "GASMIN", "RUNMIN", "NH3MIN", "EXPPRD", "IMPORT", "ATMOSD", "CRESID", "BIOFIX", "EXCRET", "GASANI",
          "RUNANI", "MTRADE", "SURSOI", "LEACHI")
-DUMP = str(ExportListing("res_2_1730greendeal_refpol_endotech_all_inidefaulta.csv"))
 
 
-def extract(dump):
-    """The run's regional N balance items -> OUT."""
-    pat = re.compile(r"'([A-Z]{2}[0-9A-Z]{6})'\.''\.'([^']+)'\.'([^']+)'\.'2030'\s+([-0-9.eE+]+)")
+def dump_of(year: int = 2030) -> str:
+    """CAPRI's Green Deal reference run with endogenous technologies ('ini') of a simulation year, its listing."""
+    return str(ExportListing(f"res_2_17{str(int(year))[-2:]}greendeal_refpol_endotech_all_inidefaulta.csv"))
+
+
+def extract(dump, year: int = 2030):
+    """The run's regional N balance items at the year -> out_path(year)."""
+    pat = re.compile(r"'([A-Z]{2}[0-9A-Z]{6})'\.''\.'([^']+)'\.'([^']+)'\.'" + str(int(year)) + r"'\s+([-0-9.eE+]+)")
     rows = []
     with open(dump) as fh:
         for line in fh:
@@ -46,10 +59,14 @@ def extract(dump):
             if (row == "NITF" and col in ITEMS) or (col == "UAAR" and row in ("LEVL", "N2OLEA")):
                 item = col if row == "NITF" else f"UAAR_{row}"
                 rows.append([reg, item, float(v)])
-    write_source(pd.DataFrame(rows, columns=["region", "item", "value"]), OUT, index=False)
+    write_source(pd.DataFrame(rows, columns=["region", "item", "value"]), out_path(year), index=False)
     return rows
 
 
 if __name__ == "__main__":
-    src = sys.argv[1] if len(sys.argv) > 1 else DUMP
-    print(len(extract(src)), "records ->", OUT)
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("dump", nargs="?", default=None, help="the run's listing (default: the year's, dump_of)")
+    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2040, 2050))
+    a = ap.parse_args()
+    print(len(extract(a.dump or dump_of(a.year), a.year)), "records ->", out_path(a.year))

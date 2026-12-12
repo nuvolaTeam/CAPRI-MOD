@@ -1,7 +1,7 @@
 -- The supply models' land rents, own-price supply elasticities, fertiliser coefficients and the mineral N price.
 -- Long files: the unit of each numeric column is in value_units, the column's name as the item.
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/land_rents_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/land_rents_2030.csv
 CREATE TABLE land_rents_2030 (
     region VARCHAR PRIMARY KEY REFERENCES regional_units (region),
     capri_source VARCHAR NOT NULL,                     -- the CAPRI region(s) the rents are from (free text)
@@ -128,7 +128,7 @@ COMMENT ON TABLE sup_capri_supply_elas_market_2017 IS 'Every record of CAPRI''s 
 INSERT INTO value_units VALUES
   ('sup_capri_supply_elas_market_2017', 'value', NULL, 'open', 'capri_supply_elas_market_2017.value: unit to be established');
 
--- file: capri_data/baselines/capri_greendeal_ref/1730/supply/capri_supply_elas_market_2030.csv
+-- file: capri_data/baselines/capri_ref/1730/supply/capri_supply_elas_market_2030.csv
 CREATE TABLE sup_capri_supply_elas_market_2030 (
     region VARCHAR NOT NULL,
     prod VARCHAR NOT NULL,

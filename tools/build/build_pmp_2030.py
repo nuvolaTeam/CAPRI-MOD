@@ -25,7 +25,10 @@ The linear terms p_pmpCnst and p_pmpCnstLandTypes were written to pmp_cnst_2030.
 until 30 October 2026; nothing read them (the model derives its linear terms from its own calibration, docs/
 PMP_CAPRI_2030.md) and they were removed, the project lead's decision (KNOWN_ISSUES K103).
 
-    python tools/build/build_pmp_2030.py [--raw DIR]      # DIR: a local copy of the raw set's capri/ folder
+    python tools/build/build_pmp_2030.py [--year 2030 | 2040 | 2050] [--raw DIR]   # DIR: a local copy of capri/
+
+--year (2030 the default): the simulation year whose calibration is read, pmppar_2<BAS><SIMY><CC>defaulta (21740
+for 2040), into the files named with the year; estnlp's VB and VD, of no year, by the 2030 run only.
 
 Read from the raw set (tools/lib/raw_set.py): results/baseline/pmppar_21730<CC>defaulta of every country and
 dat/estnlp/results (VB, VD: their levels; a record whose level is GAMS's default 0 left out, as gdxdump leaves it
@@ -40,31 +43,39 @@ import pandas as pd
 import sys  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
+from paths import SIMULATION_YEARS, capri_year_code  # noqa: E402  (the simulation years and their CAPRI codes)
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 OUT = DATA_DIR / "sources" / "intermediate" / "baseline_pmp"
-SYMBOLS = {"p_pmpQuadTechn": ("pmp_quad_techn_2030.parquet", ["region", "activity", "tech1", "tech2", "value"]),
-           "p_pmpQuadPact": ("pmp_quad_pact_2030.parquet", ["region", "group1", "group2", "value"]),
-           "p_pmpQuadLandTypes": ("pmp_quad_landtypes_2030.parquet", ["region", "landtype1", "landtype2", "value"]),
-           "p_pmpFeedInpCoeff": ("pmp_feed_inp_coeff_2030.parquet", ["region", "activity", "tech", "feed", "coef", "value"])}
+#: CAPRI's symbol -> (the file of the simulation year, its columns): {year} stands for the year
+SYMBOLS = {"p_pmpQuadTechn": ("pmp_quad_techn_{year}.parquet", ["region", "activity", "tech1", "tech2", "value"]),
+           "p_pmpQuadPact": ("pmp_quad_pact_{year}.parquet", ["region", "group1", "group2", "value"]),
+           "p_pmpQuadLandTypes": ("pmp_quad_landtypes_{year}.parquet", ["region", "landtype1", "landtype2", "value"]),
+           "p_pmpFeedInpCoeff": ("pmp_feed_inp_coeff_{year}.parquet", ["region", "activity", "tech", "feed", "coef", "value"])}
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
+    ap.add_argument("--year", default="2030", choices=SIMULATION_YEARS,
+                    help="the simulation year whose baseline calibration's terms are read (pmppar_2<BAS><SIMY><CC>)")
     a = ap.parse_args()
     from raw_set import country_sources, symbol
     OUT.mkdir(parents=True, exist_ok=True)
-    files = country_sources("results/baseline/pmppar_21730<CC>defaulta")
-    assert files, "no results/baseline/pmppar_21730<CC>defaulta in the raw set's manifest"
-    for sym, (name, header) in SYMBOLS.items():
+    pmppar_pattern = f"results/baseline/pmppar_2{capri_year_code(a.year)}<CC>defaulta"
+    files = country_sources(pmppar_pattern)
+    assert files, f"no {pmppar_pattern} in the raw set's manifest"
+    for sym, (name_template, header) in SYMBOLS.items():
+        name = name_template.format(year=a.year)
         parts = [symbol(f, sym, a.raw) for f in files]
         t = pd.concat(parts, ignore_index=True)
         t = t[[f"d{i}" for i in range(1, len(header))] + ["value"]]
         t.columns = header
         write_source(t, OUT / name, index=False)
         print(f"{name}: {len(t)} records from {len(files)} files")
+    if a.year != "2030":                    # CAPRI's estimates of no year: written by the 2030 run, the pipeline's one
+        return
     for sym, name, header in (("VB", "estnlp_vb.parquet", ["region", "group1", "group2", "level"]),
                               ("VD", "estnlp_vd.parquet", ["region", "activity", "level"])):
         t = symbol("dat/estnlp/results", sym, a.raw)

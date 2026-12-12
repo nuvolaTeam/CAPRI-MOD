@@ -140,9 +140,22 @@ def finish() -> dict:
     }
 
 
+def _current_paths(inputs: dict) -> dict:
+    """A manifest's inputs keyed by their current paths: a run's manifest from before 12 December 2026 names CAPRI's
+    reference baseline by its former folder, baselines/capri_greendeal_ref (capri_mod.data.inputs.FORMER_BASELINE_NAMES),
+    so two runs on the same files compare by hash, not as inputs only one of them read."""
+    from capri_mod.data.inputs import FORMER_BASELINE_NAMES
+    out = {}
+    for k, v in inputs.items():
+        for old, new in FORMER_BASELINE_NAMES.items():
+            k = k.replace(f"baselines/{old}/", f"baselines/{new}/")
+        out[k] = v
+    return out
+
+
 def compare(a: dict, b: dict) -> dict:
     """What differs between two manifests: commit, changed files, software, and the inputs by hash."""
-    ia, ib = a.get("inputs") or {}, b.get("inputs") or {}
+    ia, ib = (_current_paths(m.get("inputs") or {}) for m in (a, b))
     return {
         "commit": (a.get("git", {}).get("commit"), b.get("git", {}).get("commit")),
         "changed_files": (a.get("git", {}).get("changed_files"), b.get("git", {}).get("changed_files")),

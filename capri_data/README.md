@@ -18,7 +18,7 @@ capri_data/
 │   └── abatement/           mitigation options: ammonia/ (N cascade, AD, leaching, Nitrates Directive, costs/),
 │                            mitigation/ (feed, genetics, soil options), fertiliser options
 ├── baselines/               one folder per baseline, then one per projection <BAS><SIM> (run.baseline)
-│   └── capri_greendeal_ref/ CAPRI's Green Deal baseline (res_2_1730greendeal_refdefaulta)
+│   └── capri_ref/ CAPRI's Green Deal baseline (res_2_1730greendeal_refdefaulta)
 │       └── 1730/            its 2030 point, from the 2017 base: the same module folders as 2017/ (the files whose
 │                            name carries 2030: PMP terms, land market and rents, fertiliser priors, the 2030 market,
 │                            CAP ceilings ...) and trajectories/ (CAPRI's 2030 prices, premiums, rations and fodder,
@@ -57,7 +57,7 @@ CAPTRD's trends and the CAPMOD run calibrated to them); it is not a base year, s
 `baselines/`, named by its origin, then by its years as CAPRI names its results, %BAS%%SIM% (the last two digits of
 the base year and of the projection year: 1730, from 2017 to 2030). Another baseline (a Green Deal reference to 2040,
 CAPTRD-MOD's own projection) goes beside it, `baselines/<name>/<BAS><SIM>/`, and a run picks it with the setting
-`run.baseline` (default `capri_greendeal_ref`).
+`run.baseline` (default `capri_ref`).
 
 ## File resolution
 

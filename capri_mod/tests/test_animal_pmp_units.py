@@ -34,7 +34,7 @@ def test_bull_and_heifer_terms_convert_with_the_ratios_own_capri_level():
                         / "capri_ref_levl_yild_2030_2017.parquet")
     k = k[(k.capri_region == "DE210000") & (k.item == "LEVL") & (k.year.astype(str) == "2030")]
     lv = {r.activity: float(r.value) for r in k.itertuples()}
-    g = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "supply"
+    g = pd.read_csv(DATA_DIR / "baselines" / "capri_ref" / "1730" / "supply"
                     / "pmp_capri_2030_animals_members.csv").set_index(["region", "animal"])
     money = _money.deflator(2030)
     for animal, basis in mod.BASIS.items():

@@ -32,7 +32,7 @@ if str(ROOT) not in sys.path:
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 RAW_REPO = "nuvolaTeam/capri-mod-raw"
 RAW_DATA = "results/simini/sim_ini_21730/DATA.parquet"
-TRAJ = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "trajectories"
+TRAJ = DATA_DIR / "baselines" / "capri_ref" / "1730" / "trajectories"
 
 
 def _raw_file(raw, rel: str) -> Path:

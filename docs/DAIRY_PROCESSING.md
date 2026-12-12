@@ -34,7 +34,7 @@ region of its own since 21 October 2026 (KNOWN_ISSUES K56), is in the non-EU blo
 use). Builder checks: the fat and protein balances close in every member state (< 0.01%); the Hessian reproduces
 CAPRI's `p_ElasDair` own-price elasticities (largest difference 7e-5 over 79 checks). Since 5 December 2026 (KNOWN_ISSUES K253)
 the files carry the year in their names, `<name>_2030.csv` in the baseline's folder
-(capri_data/baselines/capri_greendeal_ref/1730/market) and `<name>_2017.csv` for the base year (`--year 2017`: CAPRI's
+(capri_data/baselines/capri_ref/1730/market) and `<name>_2017.csv` for the base year (`--year 2017`: CAPRI's
 ex-post market solution market_base_1717 with the 2030 calibration's Hessians and elasticities), and the market reads
 the run's year.
 

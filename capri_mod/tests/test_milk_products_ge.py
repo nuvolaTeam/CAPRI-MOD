@@ -13,7 +13,7 @@ import pytest
 from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-T30 = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "enteric_feed_factors_2030.csv"
+T30 = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "enteric_feed_factors_2030.csv"
 
 
 def test_the_two_columns_differ_only_in_the_milk_feeds():

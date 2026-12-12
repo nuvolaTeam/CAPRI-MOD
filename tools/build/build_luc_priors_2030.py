@@ -12,7 +12,7 @@ and CAPRI's 2030 reference's initial classes and annual factor (capri_data's env
 CAPRI's %initialLUfile% gives the initial land use, prep_sim_luc.gms l. 170-178, so p_lucAnnualFac_sup is CUR - INI =
 5).
 
-Output: capri_data/baselines/capri_greendeal_ref/1730/environment/luc_priors_2030.csv (capri_region, lucpos, mode:
+Output: capri_data/baselines/capri_ref/1730/environment/luc_priors_2030.csv (capri_region, lucpos, mode:
 1000 ha, per year for a change; density: gamma | spike).
 
 Checked (capri_mod/tests/test_capri.py test_luc_priors_give_capris_2030_transitions): with these priors CAPRI's
@@ -42,7 +42,7 @@ sys.path.insert(0, str(ROOT / "tools" / "lib"))
 sys.path.insert(0, str(ROOT))
 from capri_mod.csvio import read_csv  # noqa: E402  (exact float reads)
 
-ENV = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+ENV = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment"
 OUT = ENV / "luc_priors_2030.csv"
 RAW_REPO = "nuvolaTeam/capri-mod-raw"
 RAW_DATA = "results/simini/sim_ini_21730/DATA.parquet"

@@ -25,7 +25,7 @@ Outputs (the year's market folder, each name with _<year>):
     python tools/build/build_processing_nq.py [--year 2030 | 2017]
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, written to the baseline's year folder
-(capri_data/baselines/capri_greendeal_ref/1730/market/; capri_data/2017/market/ without the year in the names until
+(capri_data/baselines/capri_ref/1730/market/; capri_data/2017/market/ without the year in the names until
 5 December 2026); 2017, the base year, as CAPRI's ex-post mode (%BAS% = %SIM%) calibrates its market: the Hessian of
 the elasticity file the base year takes (tools/lib/_calibration.py: CAPRI's 2030 calibration, the project lead's
 choice (b) of 4 December 2026) on the ex-post calibration point, Data_CAL at "BAS" (arm/load_cal.gms l. 170-245), and
@@ -48,10 +48,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
-DATA = ExportListing("data_market_1730defaulta.csv")
-DUMP = ExportListing("markmarket_greendeal_1730et_base_1717.txt")
-#: per year: the column of the calibration point (the ex-post mode's is the base year's, Data_CAL "BAS")
-DATA_COL = {2030: "CAL", 2017: "BAS"}
+from _calibration import DATA_COL, MARKET_DUMP, data_market_file  # noqa: E402  (a year's calibration point, solution, file)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from _model_regions import EU_MS2 as _EU_FROM_DATA  # noqa: E402  (capri_data/codes/eu_market_blocks.csv)
 EU = set(_EU_FROM_DATA)                                  # CAPRI's EU member states, from the data
@@ -68,6 +65,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--year", type=int, default=2030, choices=sorted(DATA_COL))
     year = ap.parse_args().year
+    DATA = ExportListing(f"{data_market_file(year)}.csv")
+    DUMP = ExportListing(f"{MARKET_DUMP[year]}.txt")
     sys.path.insert(0, str(ROOT))
     from capri_mod.data.inputs import year_dir
     OUT = year_dir(DATA_DIR, year) / "market"
@@ -102,8 +101,8 @@ def main() -> None:
         if m and (m.group(1) in regs or m.group(2) == "ARM1P"):
             v[(m.group(1), m.group(2), m.group(3))] = num(m.group(4))
     inpe = {}
-    if year == 2030:                     # CAPRI's 2030 market dump: PPRI INPE at 2030 (the inflation factor applied)
-        pat3 = re.compile(r"^'([^']+)'\.''\.'PPRI'\.'INPE'\.'2030'\s+(\S+)")
+    if year != 2017:                     # a simulation year's market dump: PPRI INPE at the year (the inflation factor applied)
+        pat3 = re.compile(r"^'([^']+)'\.''\.'PPRI'\.'INPE'\.'" + str(year) + r"'\s+(\S+)")
         with open(DUMP, encoding="latin-1") as fh:
             for line in fh:
                 if "'PPRI'.'INPE'" in line:

@@ -11,7 +11,7 @@ NUTNED_: manure availability, mineral efficiency and manure applied per ha for C
 availability factor, fert/endoManAvail.gms)
 (= MINFER + EXCRET + BIOFIX + ATMOSD + CRESID - EXPPRD - MTRADE; supply_model.gms e_SURTOTHa).
 
-Output: capri_data/baselines/capri_greendeal_ref/1730/environment/capri_gnb_components_2030.csv (capri_region, item, kg_n_per_ha)
+Output: capri_data/baselines/capri_ref/1730/environment/capri_gnb_components_2030.csv (capri_region, item, kg_n_per_ha)
 Usage: python tools/build/build_capri_gnb_components.py <zip of res_2_1730greendeal_refdefaulta>
 
 At the base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md), the same
@@ -46,30 +46,48 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "capri_gnb_components_2030.csv"
+sys.path.insert(0, str(ROOT / "tools" / "lib"))
+from paths import data_year  # noqa: E402  (the year folders of capri_data)
+OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "capri_gnb_components_2030.csv"
 ITEMS = {"MINFER", "EXCRET", "BIOFIX", "ATMOSD", "CRESID", "EXPPRD", "MTRADE", "IMPORT", "GASTOT", "SURTOT"}
-PAT = re.compile(r"'([^']+)'\.'perHa'\.'([^']+)'\.'NITF'\.'2030'\s+([-0-9.eE+]+)")
-# residue (and deposition) N not available to crops, NUTNED_ (kg/ha of UAA)
-PAT2 = re.compile(r"'([^']+)'\.'(nutNed_cres_unavailable_perha|nutNed_cres_loss_gasRunTot_perha|fertDist_excr_perha|"
-                  r"nutNed_excr_unavailable_perha|fertDist_mine_perha|nutNed_mine_loss_gasRunTot_perha)'\.'AGGT'\.'NITF'\.'2030'\s+([-0-9.eE+]+)")
+def balance_patterns(year: int = 2030):
+    """The balance items per ha at the simulation year, and the residue (and deposition) N not available to crops,
+    NUTNED_ (kg/ha of UAA)."""
+    per_ha = re.compile(r"'([^']+)'\.'perHa'\.'([^']+)'\.'NITF'\.'" + str(year) + r"'\s+([-0-9.eE+]+)")
+    unavailable = re.compile(r"'([^']+)'\.'(nutNed_cres_unavailable_perha|nutNed_cres_loss_gasRunTot_perha|fertDist_excr_perha|"
+                             r"nutNed_excr_unavailable_perha|fertDist_mine_perha|nutNed_mine_loss_gasRunTot_perha)'\.'AGGT'\.'NITF'\.'"
+                             + str(year) + r"'\s+([-0-9.eE+]+)")
+    return per_ha, unavailable
 
 
-def main(src):
-    rows = []
-    with zipfile.ZipFile(src) as z:
-        with z.open(z.namelist()[0]) as fh:
+def _listing_lines(src):
+    """The reference listing's lines: the one member of the delivered zip, or a plain listing (2040, 2050)."""
+    if zipfile.is_zipfile(src):
+        with zipfile.ZipFile(src) as z:
+            with z.open(z.namelist()[0]) as fh:
+                for raw in fh:
+                    yield raw.decode("latin-1")
+    else:
+        with open(src, "rb") as fh:
             for raw in fh:
-                line = raw.decode("latin-1")
-                if "nutNed_" in line or "fertDist_" in line:
-                    m = PAT2.match(line)
-                    if m:
-                        rows.append([m.group(1), m.group(2), float(m.group(3))])
-                    continue
-                if "'perHa'" not in line:
-                    continue
-                m = PAT.match(line)
-                if m and m.group(2) in ITEMS:
-                    rows.append([m.group(1), m.group(2), float(m.group(3))])
+                yield raw.decode("latin-1")
+
+
+def main(src, year: int = 2030):
+    PAT, PAT2 = balance_patterns(year)
+    OUT = data_year(year) / "environment" / f"capri_gnb_components_{year}.csv"
+    rows = []
+    for line in _listing_lines(src):
+        if "nutNed_" in line or "fertDist_" in line:
+            m = PAT2.match(line)
+            if m:
+                rows.append([m.group(1), m.group(2), float(m.group(3))])
+            continue
+        if "'perHa'" not in line:
+            continue
+        m = PAT.match(line)
+        if m and m.group(2) in ITEMS:
+            rows.append([m.group(1), m.group(2), float(m.group(3))])
     with open(OUT, "w", newline="") as f:
         w = csv.writer(f); w.writerow(["capri_region", "item", "kg_n_per_ha"]); w.writerows(rows)
     print(len(rows), "rows ->", OUT.name)
@@ -186,13 +204,13 @@ def main_bas(download: bool) -> None:
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("src", nargs="?", help="the zip of res_2_1730greendeal_refdefaulta (2030)")
-    ap.add_argument("--year", type=int, default=2030)
+    ap.add_argument("src", nargs="?", help="CAPRI's reference listing of the year (the zip of res_2_1730greendeal_refdefaulta"
+                                           " for 2030; default: paths.reference_dataout)")
+    ap.add_argument("--year", type=int, default=2030, choices=(2017, 2030, 2040, 2050))
     ap.add_argument("--download", action="store_true")
     a = ap.parse_args()
     if a.year == 2017:
         main_bas(a.download)
-    elif a.year == 2030 and a.src:
-        main(a.src)
     else:
-        raise SystemExit("usage: <zip> (2030) or --year 2017 [--download]")
+        from paths import reference_dataout
+        main(a.src or reference_dataout(a.year), a.year)

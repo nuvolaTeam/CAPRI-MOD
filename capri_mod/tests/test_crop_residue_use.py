@@ -8,7 +8,7 @@ from capri_mod.supply.equations.supply_model import n2o as N
 from capri_mod.paths import DATA_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
-TABLE = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "crop_residue_use_2030.csv"
+TABLE = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "crop_residue_use_2030.csv"
 
 
 def test_the_table_is_capris_n2oregio():

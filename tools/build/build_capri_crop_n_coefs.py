@@ -16,11 +16,11 @@ Two sources:
   share at "BAS"), with CAPRI's tables read from its GAMS files (fertpar.gms: the RALL rates, p_nfixRate_gras, MAXF,
   doubleMaxf; def_gascoeff.gms: p_nutContCropOutput, Nindex; sets.gms: PACT_TO_Y, FODF, CERE).
 
-Output: capri_data/baselines/capri_greendeal_ref/1730/environment/capri_crop_n_coefs_2030.csv
+Output: capri_data/baselines/capri_ref/1730/environment/capri_crop_n_coefs_2030.csv
   capri_region, crop, levl, yild, nitf, ncrd, mann, biofix_t (dataOut, as before) and data_nitf (CAPRI's simulation
   DATA(crop, NITF), kg N/ha), biofix_rate (p_nitrFact(crop, BioFix)), data_mann (fertned's MANN, kg N/ha: a check on
   MANN, not used)
-        capri_data/baselines/capri_greendeal_ref/1730/environment/capri_crop_fertned_parts_2030.csv
+        capri_data/baselines/capri_ref/1730/environment/capri_crop_fertned_parts_2030.csv
   capri_region, crop, nutrient (NITF, PHOF, POTF) and fertned's arguments (PARTS_COLS), with which the model recomputes
   DATA(crop, FNUT) and MANN at its current yields as CAPRI's fertned.gms does after a yield change (KNOWN_ISSUES K189)
 Checks printed: the region's removal sum(levl x data_nitf) against CAPRI's EXPPRD; data_mann against MANN.
@@ -61,14 +61,14 @@ from _model_regions import MS_OF_PREFIX  # noqa: E402  (CAPRI's member state of 
 import gams_sets as G  # noqa: E402
 from capri_mod.supply.equations import fertned as FN, fertpar as FP, def_gascoeff as DG  # noqa: E402
 
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "capri_crop_n_coefs_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "capri_crop_n_coefs_2030.csv"
 OUT_PARTS = OUT.with_name("capri_crop_fertned_parts_2030.csv")
 #: fertned.gms's arguments per region, crop and nutrient (NITF, PHOF, POTF): O_HP (the year's yield, kg/ha), STRA (kg/ha),
 #: p_cropNeed of the main output and of straw (kg per t), MAXF and doubleMaxf (fertpar.gms), p_residRel of the main
 #: output (the fodder's with LOSF / GROF), residFnutPact, the region's straw losses and production (LOSF, GROF of STRA);
 #: in the order of capri_mod/supply/equations/fertned.py fertned_at_yields
 PARTS_COLS = FN.FERTNED_PARTS
-DEPOSITION = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv"
+DEPOSITION = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "n_deposition_regional_2030.csv"
 P1 = re.compile(r"'([^']+)'\.''\.'([^']+)'\.'(LEVL|YILD|NITF|NCRD|MANN)'\.'2030'\s+([-0-9.eE+]+)")
 P2 = re.compile(r"'([^']+)'\.'nutNed_biofix'\.'([^']+)'\.'NITF'\.'2030'\s+([-0-9.eE+]+)")
 P3 = re.compile(r"'([^']+)'\.''\.'EXPPRD'\.'NITF'\.'2030'\s+([-0-9.eE+]+)")

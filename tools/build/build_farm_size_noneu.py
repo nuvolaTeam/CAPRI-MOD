@@ -34,13 +34,14 @@ Written (capri_data/2017/abatement/ammonia/):
                           heads_per_hold (p_heads_per_hold)
   farm_size_noneu_sf.csv  region, size_class, sf (p_sf, LSU per farm)
 
-    python tools/build/build_farm_size_noneu.py [--gams-dir capri_sources/gams] [--year 2030 | 2017]
+    python tools/build/build_farm_size_noneu.py [--gams-dir capri_sources/gams] [--year 2030 | 2017 | 2040 | 2050]
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default), the animals of CAPRI's 2030 reference as above, written as
-farm_size_noneu_2030.csv and farm_size_noneu_2030_sf.csv in capri_data/baselines/capri_greendeal_ref/1730/abatement/
+farm_size_noneu_2030.csv and farm_size_noneu_2030_sf.csv in capri_data/baselines/capri_ref/1730/abatement/
 ammonia/; 2017, the base year: the animals' LEVL and DAYS of CAPREG's 2017 results (capri_mann_days_2017.csv, CAPRI's
 base data, its ex-post run's data(region, activity, "LEVL"/"DAYS", "y")), written as farm_size_noneu_2017.csv and
-farm_size_noneu_2017_sf.csv in capri_data/2017/abatement/ammonia/.
+farm_size_noneu_2017_sf.csv in capri_data/2017/abatement/ammonia/. 2040 and 2050 as 2030, from CAPRI's reference run
+of the year (its levels and days), into baselines/capri_ref/1740 and 1750.
 """
 from __future__ import annotations
 
@@ -64,11 +65,10 @@ import gams_text as G  # noqa: E402
 import _model_regions as mr  # noqa: E402
 from paths import SOURCES  # noqa: E402
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
-from _year_io import YEARS, mann_days, ypath  # noqa: E402  (the year's files, K253)
+from _year_io import ALL_YEARS, mann_days, ypath  # noqa: E402  (the year's files, K253)
 
 SRC = DATA_DIR / "sources"
 AMM = DATA_DIR / "2017" / "abatement" / "ammonia"
-LEVELS = DATA_DIR / "validation" / "greendeal_2030" / "capri_marginal_terms_ref_2030.csv"
 
 
 def _rd(path):
@@ -290,14 +290,16 @@ def estimate_best(region, T, H, L, tg, A, F, c):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--gams-dir", type=Path, default=SOURCES / "gams")
-    ap.add_argument("--year", type=int, default=2030, choices=YEARS)
+    ap.add_argument("--year", type=int, default=2030, choices=ALL_YEARS)
     a = ap.parse_args()
     c = capri_constants(a.gams_dir)
     tg, A, F = targets(c)
     lu = {r["act"].upper(): float(r["value"]) for r in _rd(SRC / "raw" / "capri" / "dat" / "policy" / "livestock_units_p_LUUnits.parquet")}
     md = _rd(mann_days(a.year))
-    if a.year == 2030:
-        t = pd.read_csv(LEVELS, dtype=str)
+    if a.year != 2017:
+        # the animals' levels of CAPRI's reference run of the year (extract_capri_marginal_terms.py)
+        t = pd.read_csv(DATA_DIR / "validation" / f"greendeal_{a.year}" / f"capri_marginal_terms_ref_{a.year}.csv",
+                        dtype=str)
         t = t[t["item"] == "LEVL"]
         lev = {(r.region, r.activity): float(r.value) for r in t.itertuples()}
     else:

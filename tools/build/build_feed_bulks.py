@@ -31,13 +31,13 @@ Outputs (capri_data/2017/market/)
   feed_bulks_eu_share.csv   commodity, feed_kt, use_kt, share  (EU27 2030 reference: FEDM / (HCOM + FEDM + INDM
                             + BIOF + LOSM + PRCM) of the product group, the part of EU use that is feed;
                             the dairy products' feed is the dairy block's FMIL, not listed)
-  capri_data/baselines/capri_greendeal_ref/1730/feed/feed_cereal_mix_2030.csv  cereal, fedm_kt  (EU27 FCER feed per cereal with a model producer
+  capri_data/baselines/capri_ref/1730/feed/feed_cereal_mix_2030.csv  cereal, fedm_kt  (EU27 FCER feed per cereal with a model producer
                             price; replaces a hand-entered table that had rye and oats inside OCER)
 
     python tools/build/build_feed_bulks.py [--year 2030 | 2017] [--dump FILE]
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, the three market files written to the baseline's
-year folder under the year's name (capri_data/baselines/capri_greendeal_ref/1730/market/feed_bulks_eu_2030.csv,
+year folder under the year's name (capri_data/baselines/capri_ref/1730/market/feed_bulks_eu_2030.csv,
 feed_bulks_noneu_2030.csv, feed_bulks_eu_share_2030.csv; capri_data/2017/market/ without the year until 5 December
 2026); 2017, the base year, from CAPRI's ex-post market solution (market_base_1717: FEED, ARM1P and the use items at
 2017, the 2017 calibration run's dataOut at Data_CAL "BAS"; kept as
@@ -121,12 +121,31 @@ from _market_regions import market_region  # noqa: E402  (CAPRI's RMS_TO_RM: mem
 FEED_CEREAL_MIX = ("SWHE", "BARL", "MAIZ", "RYEM", "OATS", "OCER")
 
 
-def eu_balance(year: int, v: dict) -> dict:
+#: the items of CAPRI's EU27 balance the 2030 file holds (capri_eu27_market_balance_2030_ref.json)
+EU27_BALANCE_ITEMS = ("GROF", "HCOM", "FEDM", "INDM", "BIOF", "LOSM", "IMPT", "EXPT", "UVAP")
+
+
+def eu27_balance_of_listing(dump, year: int) -> dict:
+    """{product: {item: kt}} of the reference's EU27yr19 rows at a simulation year, the items the 2030 file holds."""
+    pat = re.compile(r"^'EU27yr19'\.''\.'(" + "|".join(EU27_BALANCE_ITEMS) + r")'\.'([A-Za-z0-9]+)'\.'" + str(year)
+                     + r"'\s+([-\d.Ee+]+)")
+    bal: dict = {}
+    for line in grep(r"^'EU27yr19'\.''\.'(" + "|".join(EU27_BALANCE_ITEMS) + ")'", str(dump)).splitlines():
+        m = pat.match(line)
+        if m:
+            bal.setdefault(m.group(2), {})[m.group(1)] = float(m.group(3))
+    return bal
+
+
+def eu_balance(year: int, v: dict, dump=None) -> dict:
     """{product: {item: kt}}: CAPRI's EU27 balance of the year's market solution. 2030: the reference run's EU27yr19
-    (capri_eu27_market_balance_2030_ref.json); another year: the member states' sum of the extract's use items (the
-    ex-post solution's EU27yr19 rows carry none; at 2030 the sum equals EU27yr19 to the last digit)."""
+    (capri_eu27_market_balance_2030_ref.json); 2040 and 2050: the same rows of the year's reference
+    (eu27_balance_of_listing); the base year: the member states' sum of the extract's use items (the ex-post
+    solution's EU27yr19 rows carry none; at 2030 the sum equals EU27yr19 to the last digit)."""
     if year == 2030:
         return json.load(open(DATA_DIR / "validation" / "capri_eu27_market_balance_2030_ref.json"))["products"]
+    if year != 2017:
+        return eu27_balance_of_listing(dump, year)
     bal: dict = {}
     for (r, it, p), q in v.items():
         if r in EU_MS and it in USE_ITEMS:
@@ -194,7 +213,7 @@ def read_values(year: int) -> dict:
     """{(region, item, product): value} of the year's kept extracts (the base year's: the dump's FEED and ARM1P, the
     base data's use items)."""
     v = {(r.region, r.item, r.product): float(r.value) for r in read_source(SRC_OF[year]).itertuples()}
-    if year != 2030:
+    if year == 2017:
         v.update({(r.region, r.item, r.product): float(r.value) for r in read_source(USE_SRC).itertuples()})
     return v
 
@@ -211,7 +230,7 @@ def main():
     from capri_mod.data.inputs import year_dir
     DEST = year_dir(DATA_DIR, year) / "market"
     prods = sorted({p for v in BULKS.values() for p in v} | set(BULKS) | {x for g in GROUPS.values() for x in g}
-                   | (set(BYPRODUCT_PARENTS) if year != 2030 else set()))
+                   | (set(BYPRODUCT_PARENTS) if year == 2017 else set()))
     if dump.exists():
         txt = grep(r"^'[^']+'\.''\.'(FEED|ARM1P|" + "|".join(USE_ITEMS) + r")'\.'("
                               + "|".join(prods) + r")'\.'" + str(year) + "'", str(dump))
@@ -222,10 +241,10 @@ def main():
         # their use) are kept for them only (Norway only until 4 November 2026); at the base year the member states'
         # too (the EU's use, which the ex-post solution's EU27yr19 rows do not carry)
         rows = [r for r in rows if (r[0] in EU_MS or r[0] in ("A_EU_WEST", "A_EU_EAST") or r[0] in NONEU)
-                and (r[1] in ("FEED", "ARM1P") or (r[0] in NONEU and year == 2030))]
+                and (r[1] in ("FEED", "ARM1P") or (r[0] in NONEU and year != 2017))]
         write_source(pd.DataFrame(rows, columns=["region", "item", "product", "value"]), src_file, index=False)
         print(f"extracted {len(rows)} rows -> {src_file.relative_to(ROOT)}")
-        if year != 2030:
+        if year == 2017:
             use = base_use_rows(EU_MS | set(NONEU), prods)
             write_source(pd.DataFrame(use, columns=["region", "item", "product", "value"]), USE_SRC, index=False)
             print(f"extracted {len(use)} rows -> {USE_SRC.relative_to(ROOT)}")
@@ -268,7 +287,7 @@ def main():
                                    rho=rho_c[b], use_kt=use))
     pd.DataFrame(no).to_csv(DEST / f"feed_bulks_noneu_{year}.csv", index=False)
     print(f"feed_bulks_noneu_{year}.csv: {len(no)} rows ({len({r['ms'] for r in no})} countries outside the EU)")
-    bal = eu_balance(year, v)
+    bal = eu_balance(year, v, dump)
     sh = []
     for c, grp in GROUPS.items():
         # the residual feeds are used as feed only (CAPRI DOMM = FEED)
@@ -282,7 +301,7 @@ def main():
         if use > 0 and fed > 0:
             sh.append(dict(commodity=c, feed_kt=fed, use_kt=use, share=min(1.0, fed / use)))
     pd.DataFrame(sh).to_csv(DEST / f"feed_bulks_eu_share_{year}.csv", index=False)
-    if year != 2030:                                   # the cereal mix is the projection's (2030's) input only
+    if year == 2017:                                   # the cereal mix is the projection's input only (a simulation year's)
         worst.sort(reverse=True)
         print(f"feed_bulks_eu_{year}.csv: {len(df)} rows, {df.ms.nunique()} member states; rho {rho}")
         print("products against CAPRI's bulk total, worst: " + "; ".join(f"{ms} {b} {t:.0f}/{bt:.0f}"
@@ -293,8 +312,8 @@ def main():
     # the model has no producer price for it (0.2% of FCER).
     mix = (df[(df.bulk == "FCER") & df.commodity.isin(FEED_CEREAL_MIX)].groupby("commodity")["feed_kt"].sum()
            .reindex(FEED_CEREAL_MIX))
-    mix.rename("fedm_kt").rename_axis("cereal").to_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "feed" / "feed_cereal_mix_2030.csv")
-    print("feed_cereal_mix_2030.csv:", mix.to_dict())
+    mix.rename("fedm_kt").rename_axis("cereal").to_csv(year_dir(DATA_DIR, year) / "feed" / f"feed_cereal_mix_{year}.csv")
+    print(f"feed_cereal_mix_{year}.csv:", mix.to_dict())
     worst.sort(reverse=True)
     print(f"feed_bulks_eu.csv: {len(df)} rows, {df.ms.nunique()} member states; rho {rho}")
     print("products against CAPRI's bulk total, worst: " + "; ".join(f"{ms} {b} {t:.0f}/{bt:.0f}" for _, ms, b, t, bt in worst[:4]))

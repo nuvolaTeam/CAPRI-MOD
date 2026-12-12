@@ -75,16 +75,16 @@ UNTRACED = {
     # CAPRI's literal tables of its manure output functions (feed/feed_decl.gms; CAPRI's p_LUUnits; KNOWN_ISSUES K179)
     "capri_data/2017/feed/req_or_man_params.csv": ("build_req_or_man_params", "CAPRI"),
     # CAPRI's 2030 N in products per model head (calc_nexport.gms at 2030, KNOWN_ISSUES K202)
-    "capri_data/baselines/capri_greendeal_ref/1730/environment/livestock_n_export_coef_2030.csv": ("build_livestock_n_export_2030", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/environment/livestock_n_export_coef_2030.csv": ("build_livestock_n_export_2030", "CAPRI"),
     # CAPRI's 2030 outputs per model head (register DEP-13 step 2)
-    "capri_data/baselines/capri_greendeal_ref/1730/supply/livestock_output_by_product_coef_2030.csv": ("build_livestock_output_2030", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/supply/livestock_output_by_product_coef_2030.csv": ("build_livestock_output_2030", "CAPRI"),
     # CAPRI's 2030 premiums per model activity by its members' main outputs and scheme (income I4)
-    "capri_data/baselines/capri_greendeal_ref/1730/policy/premium_output_shares_2030.csv": ("build_cap_ceilings_2030", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/policy/premium_output_shares_2030.csv": ("build_cap_ceilings_2030", "CAPRI"),
     # CAPRI's directly yield-dependent crop inputs at 2030 item by item, the items of input_coefs_2030.csv's
     # iy_uvag_eur_ha (income I2)
-    "capri_data/baselines/capri_greendeal_ref/1730/supply/crop_inputs_2030.csv": ("build_input_coefs_2030", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/supply/crop_inputs_2030.csv": ("build_input_coefs_2030", "CAPRI"),
     # CAPRI's 2030 premium per model head, for the animals CAPRI's 2017 data pay none (KNOWN_ISSUES K210)
-    "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_livestock_premium_2030.csv":
+    "capri_data/baselines/capri_ref/1730/trajectories/capri_livestock_premium_2030.csv":
         ("build_price_trajectory_2030", "CAPRI"),
     # sim_ini_21730's NUTNED_ need factors, kept by the nutrient balance builder (register DEP-10 item 1b)
     "capri_data/sources/raw/capri/results/sim_ini_21730/crop_nut_need_factors_2030.parquet": ("build_npk_balance_2030", "CAPRI"),
@@ -92,21 +92,21 @@ UNTRACED = {
     "capri_data/sources/raw/capri/results/sim_ini_21730/fout_uvag_bas.parquet": ("build_npk_balance_2030", "CAPRI"),
     # CAPRI's on-farm share of the fodder crops' outputs, p_onFarmShare, and its kept extract (KNOWN_ISSUES K213)
     "capri_data/2017/supply/onfarm_share_2017.csv": ("build_onfarm_share", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/supply/onfarm_share_2030.csv": ("build_onfarm_share", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/supply/onfarm_share_2030.csv": ("build_onfarm_share", "CAPRI"),
     "capri_data/sources/raw/capri/results/sim_ini_21730/onfarm_items.parquet": ("build_onfarm_share", "CAPRI"),
     # CAPRI's 2030 feed bulk prices as its supply models hold them (UvagE), its kept extract (K268)
-    "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_feed_bulk_prices_2030.csv": ("build_feed_bulk_prices_2030", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/trajectories/capri_feed_bulk_prices_2030.csv": ("build_feed_bulk_prices_2030", "CAPRI"),
     "capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/feed_bulk_prices.parquet": ("build_feed_bulk_prices_2030", "CAPRI"),
     # CAPRI's animal days at the base and the 2030 simulation start, the trajectories' herd factors (K271)
     "capri_data/sources/raw/capri/results/simini/sim_ini_21730/animal_days.parquet": ("build_animal_days", "CAPRI"),
     # CAPRI's CAPTRD series (results_1770 p_result, LEVL and YILD), the trend trajectory's kept extract (K270)
     "capri_data/sources/raw/capri/results/baseline/results_1770/captrd_series_levl_yild.parquet": ("build_captrd_trajectory", "CAPRI"),
     # CAPRI's 2030 young-animal prices for the supply models (PPRI) and the accounts (UVAG), its kept extract (K267)
-    "capri_data/baselines/capri_greendeal_ref/1730/trajectories/capri_young_animal_prices_2030.csv": ("build_young_animal_prices_2030", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/trajectories/capri_young_animal_prices_2030.csv": ("build_young_animal_prices_2030", "CAPRI"),
     "capri_data/sources/raw/capri/results/res_2_1730greendeal_refdefaulta/young_animal_prices.parquet": ("build_young_animal_prices_2030", "CAPRI"),
     "capri_data/2017/supply/ms_farm_balance_2017.csv": ("build_ms_farm_balance", "CAPRI"),
     "capri_data/2017/supply/ms_unit_values_2017.csv": ("build_ms_farm_balance", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/supply/ms_farm_balance_2030.csv": ("build_ms_farm_balance", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/supply/ms_farm_balance_2030.csv": ("build_ms_farm_balance", "CAPRI"),
     "capri_data/sources/raw/capri/results/sim_ini_21730/ms_farm_balance_items.parquet": ("build_ms_farm_balance", "CAPRI"),
     # CAPRI's base year UVAP and UVAB of the mineral fertilisers and their kept extract (income I2b)
     "capri_data/2017/environment/fnut_unit_values_2017.csv": ("build_fnut_unit_values", "CAPRI"),
@@ -115,43 +115,43 @@ UNTRACED = {
     # with the sim_ini_21730 extracts it keeps
     "capri_data/codes/capri/pesTSAgg.csv": ("build_code_lists", "CAPRI"),
     # CAPRI's new energy crops at the simulation year and their kept extract (register DEP-9, KNOWN_ISSUES K138)
-    "capri_data/baselines/capri_greendeal_ref/1730/supply/necr_2030.csv": ("build_necr_2030", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/supply/necr_2030.csv": ("build_necr_2030", "CAPRI"),
     "capri_data/sources/raw/capri/results/sim_ini_21730/necr_items.parquet": ("build_necr_2030", "CAPRI"),
     # CAPRI's simulation priors of the EU units' land-use change (supply/prep_sim_luc.gms; KNOWN_ISSUES K223), from the
     # raw set (sim_ini_21730's DATA, the EU default matrix dat/envind/transition_matrix_EU28)
-    "capri_data/baselines/capri_greendeal_ref/1730/environment/luc_priors_2030.csv": ("build_luc_priors_2030", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/environment/luc_priors_2030.csv": ("build_luc_priors_2030", "CAPRI"),
     # CAPRI's 2030 PMP terms and levels of its cattle activities, from the raw set (DEP-9's G1, 1 December 2026)
-    "capri_data/baselines/capri_greendeal_ref/1730/supply/pmp_capri_2030_cattle_members.csv": ("build_cattle_member_pmp_2030", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/supply/pmp_capri_2030_cattle_members.csv": ("build_cattle_member_pmp_2030", "CAPRI"),
     # CAPREG's 2017 results for the base year's NH3 factors (KNOWN_ISSUES K253), from the raw set
     "capri_data/sources/raw/capri/results/capreg/nh3_rows_2017.parquet": ("build_nh3_factors", "CAPRI"),
     # CAPRI's land-use elasticities and its Green Deal step's land owners' surplus, from the raw set (register DEP-43)
-    "capri_data/baselines/capri_greendeal_ref/1730/market/noneu_land_elas_2030.csv": ("build_noneu_land_welfare", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/market/noneu_land_elas_2030.csv": ("build_noneu_land_welfare", "CAPRI"),
     "capri_data/2017/market/noneu_land_elas_2017.csv": ("build_noneu_land_welfare", "CAPRI"),
     "capri_data/2017/market/noneu_supply_order.csv": ("build_noneu_land_welfare", "CAPRI"),
     "capri_data/validation/greendeal_2030/noneu_landuse_welfare.csv": ("build_noneu_land_welfare", "CAPRI"),
     "capri_data/validation/greendeal_2030/noneu_profitagr.csv": ("build_noneu_land_welfare", "CAPRI"),
     "capri_data/validation/greendeal_2030/capri_ref_req_duals_2030.csv": ("build_feed_req_duals_2030", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/environment/leaching_row_share_nman_2030.csv": ("build_leaching_row_2030", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/environment/enteric_feed_factors_2030.csv": ("build_enteric_feed_factors_2030", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/environment/leaching_row_share_nman_2030.csv": ("build_leaching_row_2030", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/environment/enteric_feed_factors_2030.csv": ("build_enteric_feed_factors_2030", "CAPRI"),
     # CAPRI's 2030 market supply elasticities (elas_2_1730defaulta's p_elasSupp on the raw set) and their kept extract
     # (KNOWN_ISSUES K255)
-    "capri_data/baselines/capri_greendeal_ref/1730/market/supply_elas_eu_2030.csv": ("build_capri_supply_elas_market", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/market/supply_elas_eu_2030.csv": ("build_capri_supply_elas_market", "CAPRI"),
     "capri_data/sources/raw/capri/results/elas_2_1730defaulta/supply_elas_2030.parquet": ("build_capri_supply_elas_market", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/supply/capri_supply_elas_market_2030.csv": ("build_capri_supply_elas_market", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/supply/capri_supply_elas_market_2030.csv": ("build_capri_supply_elas_market", "CAPRI"),
     # CAPRI's base-period land of the market regions, for the market's LULUCF coefficients (register DEP-44), and
     # CAPRI's 2030 reference of their LULUCF items (the check of the market's LULUCF block)
     "capri_data/2017/market/luc_market_land_bas.csv": ("build_luc_market", "CAPRI"),
     "capri_data/validation/lulucf_market_2030/capri_ref_lulucf_market.csv": ("build_lulucf_market_validation", "CAPRI"),
     # CAPMOD's LULUCF inputs from its scratch files (the LULUCF plan's L1; KNOWN_ISSUES K189)
-    "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_crf_data_2030.csv": ("build_lulucf_parameters", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_biomass_jrc_2030.csv": ("build_lulucf_parameters", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_soc_factor_jrc_2030.csv": ("build_lulucf_parameters", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_soil_carbon_orig_2030.csv": ("build_lulucf_parameters", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_cn_ratio_2030.csv": ("build_lulucf_parameters", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/environment/lulucf_crf_data_2030.csv": ("build_lulucf_parameters", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/environment/lulucf_biomass_jrc_2030.csv": ("build_lulucf_parameters", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/environment/lulucf_soc_factor_jrc_2030.csv": ("build_lulucf_parameters", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/environment/lulucf_soil_carbon_orig_2030.csv": ("build_lulucf_parameters", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/environment/lulucf_cn_ratio_2030.csv": ("build_lulucf_parameters", "CAPRI"),
     "capri_data/2017/environment/lulucf_corf_coco2.csv": ("build_lulucf_corf", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_share_2030.csv": ("build_lulucf_parameters", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_organic_soil_ef_2030.csv": ("build_lulucf_parameters", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/environment/lulucf_land_climzone_jrc_2030.csv": ("build_lulucf_parameters", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/environment/lulucf_organic_soil_share_2030.csv": ("build_lulucf_parameters", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/environment/lulucf_organic_soil_ef_2030.csv": ("build_lulucf_parameters", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/environment/lulucf_land_climzone_jrc_2030.csv": ("build_lulucf_parameters", "CAPRI"),
     # the same records for a base-year run (build_lulucf_parameters.py --year 2017; KNOWN_ISSUES K252)
     "capri_data/2017/environment/lulucf_crf_data_2017.csv": ("build_lulucf_parameters", "CAPRI"),
     "capri_data/2017/environment/lulucf_biomass_jrc_2017.csv": ("build_lulucf_parameters", "CAPRI"),
@@ -168,7 +168,7 @@ UNTRACED = {
     "capri_data/2017/environment/carbon_century_slopes.csv": ("build_carbon_balance", "CAPRI"),
     "capri_data/2017/environment/carbon_century_options.csv": ("build_carbon_balance", "CAPRI"),
     "capri_data/2017/environment/carbon_balance_capreg_2017.csv": ("build_carbon_balance", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/environment/crop_residues_2030.csv": ("build_carbon_balance", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/environment/crop_residues_2030.csv": ("build_carbon_balance", "CAPRI"),
     # a base-year run's (--year 2017; KNOWN_ISSUES K252)
     "capri_data/2017/environment/crop_residues_2017.csv": ("build_carbon_balance", "CAPRI"),
     "capri_data/2017/environment/carbon_dm_energy_2017.csv": ("build_carbon_balance", "CAPRI"),
@@ -181,8 +181,8 @@ UNTRACED = {
     "capri_data/sources/raw/capri/results/fert/npk_bas.parquet": ("build_npk_balance_2030", "CAPRI"),
     "capri_data/sources/raw/capri/results/capreg/prme_noneu_2017.parquet": ("build_cap_ceilings_2030", "CAPRI"),
     "capri_data/sources/raw/capri/results/fert/manure_pool_inputs_bas.parquet": ("build_manure_pool_market", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_dm_energy_2030.csv": ("build_carbon_balance", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/environment/manure_n_shares_2030.csv": ("build_carbon_balance", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/environment/carbon_dm_energy_2030.csv": ("build_carbon_balance", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/environment/manure_n_shares_2030.csv": ("build_carbon_balance", "CAPRI"),
     "capri_data/sources/raw/capri/results/sim_ini_21730/carbon_balance_simini.parquet": ("build_carbon_balance", "CAPRI"),
     "capri_data/sources/raw/capri/results/capreg/carbon_balance_2017.parquet": ("build_carbon_balance", "CAPRI"),
     "capri_data/sources/raw/capri/dat/envind/ccEfa.parquet": ("build_carbon_balance", "CAPRI"),
@@ -209,16 +209,16 @@ UNTRACED = {
     "capri_data/codes/capri/OIL.csv": ("build_code_lists", "CAPRI"),
     "capri_data/codes/capri/xxOmYani.csv": ("build_code_lists", "CAPRI"),
     "capri_data/2017/environment/crop_residue_ipcc.csv": ("build_carbon_balance", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/environment/carbon_animals_2030.csv": ("build_carbon_balance", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/environment/wintercov_inishare_2030.csv": ("build_carbon_balance", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/environment/carbon_animals_2030.csv": ("build_carbon_balance", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/environment/wintercov_inishare_2030.csv": ("build_carbon_balance", "CAPRI"),
     "capri_data/2017/supply/pesticides_2017.csv": ("build_pesticides_2017", "CAPRI"),
     "capri_data/2017/supply/pesticide_prices_2017.csv": ("build_pesticides_2017", "CAPRI"),
     "capri_data/2017/supply/pesticide_max_damage_2017.csv": ("build_pesticides_2017", "CAPRI"),
     "capri_data/sources/raw/capri/results/capreg/pesticide_data.parquet": ("build_pesticides_2017", "CAPRI"),
     "capri_data/sources/raw/capri/results/capreg/pesticide_max_damage.parquet": ("build_pesticides_2017", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/supply/pesticide_margins_2030.csv":
+    "capri_data/baselines/capri_ref/1730/supply/pesticide_margins_2030.csv":
         ("build_pesticide_calibration_2030", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/supply/pesticide_par_2030.csv":
+    "capri_data/baselines/capri_ref/1730/supply/pesticide_par_2030.csv":
         ("build_pesticide_calibration_2030", "CAPRI"),
     "capri_data/sources/raw/capri/results/sim_ini_21730/pesticide_cal_items.parquet":
         ("build_pesticide_calibration_2030", "CAPRI"),
@@ -370,13 +370,13 @@ UNTRACED = {
     "capri_data/codes/capri/I.csv": ("build_code_lists", "CAPRI"),
     "capri_data/codes/capri/GRSACT.csv": ("build_code_lists", "CAPRI"),
     "capri_data/codes/capri/RUMI.csv": ("build_code_lists", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_ration_2030.csv": ("build_ration_trajectory_2030", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_ration_members_2030.csv": ("build_ration_trajectory_2030", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/trajectories/feed_slope_members_2030.csv": ("build_feed_slope_members_2030", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/trajectories/chain_fodder_2030.csv": ("build_ration_trajectory_2030", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/trajectories/chain_ration_2030.csv": ("build_ration_trajectory_2030", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/trajectories/chain_ration_members_2030.csv": ("build_ration_trajectory_2030", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/trajectories/feed_slope_members_2030.csv": ("build_feed_slope_members_2030", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/trajectories/chain_fodder_2030.csv": ("build_ration_trajectory_2030", "CAPRI"),
     # the animals' input costs in CAPRI's objective form (register DEP-13 step 3)
     "capri_data/2017/supply/livestock_input_cost.csv": ("build_livestock_input_cost", "CAPRI"),
-    "capri_data/baselines/capri_greendeal_ref/1730/supply/livestock_input_cost_2030.csv": ("build_livestock_input_cost", "CAPRI"),
+    "capri_data/baselines/capri_ref/1730/supply/livestock_input_cost_2030.csv": ("build_livestock_input_cost", "CAPRI"),
     "capri_data/codes/capri/CLIMALL.csv": ("build_code_lists", "CAPRI"),
     "capri_data/codes/capri/CLIM.csv": ("build_code_lists", "CAPRI"),
     "capri_data/codes/capri/CLIMCELS.csv": ("build_code_lists", "CAPRI"),

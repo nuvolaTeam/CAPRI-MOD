@@ -12,7 +12,7 @@ splits, merges, Ireland's several-to-several):
 so a split region gets its parent's share and rate, and trade between CAPRI regions of one group (Ireland: IR01 to
 IR02) stays in the group as gross flows.
 
-Replaces capri_data/baselines/capri_greendeal_ref/1730/environment/manure_trade_2030.csv, which had been written without a builder from
+Replaces capri_data/baselines/capri_ref/1730/environment/manure_trade_2030.csv, which had been written without a builder from
 `res_2_1730greendeal_refdefaulta` by CAPRI code: its Romanian and Irish regions (CAPRI's older codes) were missing,
 so 155 kt of CAPRI's net trade (Romania 125, Ireland 30) was not in the model's balances.
 
@@ -38,15 +38,20 @@ import pandas as pd
 import functools as _ft
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
 from _grep import grep  # noqa: E402  (grep -E in Python: any system)
-from paths import BASELINE_REF  # noqa: E402  (CAPRI's material outside the repository)
+from paths import data_year, reference_dataout  # noqa: E402  (the year folders, a year's reference)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 _read_csv = _ft.partial(pd.read_csv, float_precision="round_trip")   # floats to the last digit (K82)
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
-KEEP = DATA_DIR / "sources" / "raw" / "capri" / "results" / "res_2_1730greendeal_refdefaulta" / "capri_manure_trade_2030.parquet"
-DEST = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "manure_trade_2030.csv"
+def keep_path(year: int = 2030) -> Path:
+    """The kept extract of the reference's MTRADE and EXCRET at a simulation year."""
+    return (DATA_DIR / "sources" / "raw" / "capri" / "results" / f"res_2_17{str(year)[-2:]}greendeal_refdefaulta"
+            / f"capri_manure_trade_{year}.parquet")
+
+
+KEEP = keep_path(2030)
 
 
 KEEP_BAS = DATA_DIR / "sources" / "raw" / "capri" / "results" / "fert" / "manure_trade_bas.parquet"
@@ -79,26 +84,26 @@ def _trade_bas(download: bool) -> dict:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src", type=Path,
-                    default=BASELINE_REF)
-    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's reference) or 2017 (the base year)")
+    ap.add_argument("--src", type=Path, help="CAPRI's reference listing of the year (default: paths.reference_dataout)")
+    ap.add_argument("--year", type=int, default=2030, choices=(2017, 2030, 2040, 2050),
+                    help="a simulation year (CAPRI's reference) or 2017 (the base year)")
     ap.add_argument("--download", action="store_true", help="with --year 2017: read the raw set")
     a = ap.parse_args()
-    if a.year not in (2030, 2017):
-        raise SystemExit(f"--year {a.year}: 2030 or 2017")
     if a.year == 2017:
         return write(_trade_bas(a.download), DATA_DIR / "2017" / "environment" / "manure_trade_2017.csv",
                      "CAPRI base year (ex-post) p_priorMTrade BAS / CAPREG EXCRET ")
-    if a.src.exists():
-        txt = grep(r"^'[A-Z0-9]{8}'\.''\.'(MTRADE|EXCRET)'\.'NITF'\.'2030'", str(a.src))
-        pat = re.compile(r"^'([A-Z0-9]{8})'\.''\.'(MTRADE|EXCRET)'\.'NITF'\.'2030'\s+([-\d.Ee+]+)")
+    src_listing, keep = a.src or reference_dataout(a.year), keep_path(a.year)
+    if src_listing.exists():
+        txt = grep(r"^'[A-Z0-9]{8}'\.''\.'(MTRADE|EXCRET)'\.'NITF'\.'" + str(a.year) + "'", str(src_listing))
+        pat = re.compile(r"^'([A-Z0-9]{8})'\.''\.'(MTRADE|EXCRET)'\.'NITF'\.'" + str(a.year) + r"'\s+([-\d.Ee+]+)")
         rows = [m.groups() for m in map(pat.match, txt.splitlines()) if m]
-        KEEP.parent.mkdir(parents=True, exist_ok=True)
-        write_source(pd.DataFrame(rows, columns=["capri_region", "item", "kt_n"]), KEEP, index=False)
-        print(f"extracted {len(rows)} rows -> {KEEP.relative_to(ROOT)}")
-    src = read_source(KEEP)
+        keep.parent.mkdir(parents=True, exist_ok=True)
+        write_source(pd.DataFrame(rows, columns=["capri_region", "item", "kt_n"]), keep, index=False)
+        print(f"extracted {len(rows)} rows -> {keep.relative_to(ROOT)}")
+    src = read_source(keep)
     v = {(r.capri_region, r.item): float(r.kt_n) for r in src.itertuples()}
-    write(v, DEST, "CAPRI 2030 Green Deal baseline MTRADE/EXCRET ")
+    write(v, data_year(a.year) / "environment" / f"manure_trade_{a.year}.csv",
+          f"CAPRI {a.year} Green Deal baseline MTRADE/EXCRET ")
 
 
 def write(v: dict, dest: Path, label: str) -> None:

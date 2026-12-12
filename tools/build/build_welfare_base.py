@@ -20,7 +20,7 @@ Sources: CAPRI's 2030 market calibration (data_market_1730defaulta.csv: Data_CAL
 CPRI at CAL), its NQ Hessians (elas_2_1730defaulta.csv: p_hessNQProc, p_hessNQDairy, p_hessNQSupp at CAL) and the
 2030 processing margins of its market solution (markmarket_greendeal_1730et_base_1717.txt: PROCMARG at 2030).
 
-Output: capri_data/baselines/capri_greendeal_ref/1730/market/welfare_base_2030.csv  rms, model_region, component, value
+Output: capri_data/baselines/capri_ref/1730/market/welfare_base_2030.csv  rms, model_region, component, value
 
 At the base year (--year 2017; KNOWN_ISSUES K252, KB plans/year2040/K252C_BASE_YEAR_INPUTS_PLAN_2026-12-04.md), CAPRI's
 ex-post mode (%SIM% == %BAS%): the calibration point is DATA_CAL at "BAS" (arm/load_cal.gms l. 170-245, COL_STORE),
@@ -56,7 +56,7 @@ from capri_mod.csvio import read_csv, to_csv  # noqa: E402
 ELAS = ExportListing("elas_2_1730defaulta.csv")         # CAPRI's exports as listings of the raw set's files
 DATA = ExportListing("data_market_1730defaulta.csv")
 DUMP = ExportListing("markmarket_greendeal_1730et_base_1717.txt")
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "market" / "welfare_base_2030.csv"
+OUT = DATA_DIR / "baselines" / "capri_ref" / "1730" / "market" / "welfare_base_2030.csv"
 #: per year: the Hessians' file, DATA_CAL's column, the market solution's dump and its year (2017: CAPRI's ex-post mode)
 SOURCES = {2030: (ELAS, "CAL", DUMP, "2030"),
            2017: (ExportListing(f"{elas_file(2017)}.csv"), "BAS", ExportListing("market_base_1717.txt"), "2017")}

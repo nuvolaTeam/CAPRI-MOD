@@ -55,7 +55,7 @@ REF = BASELINE_REF                          # CAPRI's 2030 Green Deal baseline (
 SETS = REFERENCE / "sets" / "simini_21730"  # CAPRI's sets (docs/EXTERNAL_SOURCES.md), not in git
 BP = "capri_data/sources/intermediate/baseline_pmp"
 S = "capri_data/2017/supply"
-S30 = "capri_data/baselines/capri_greendeal_ref/1730/supply"   # the 2030 inputs (DATA_LAYOUT step (b), 10 November 2026)
+S30 = "capri_data/baselines/capri_ref/1730/supply"   # the 2030 inputs (DATA_LAYOUT step (b), 10 November 2026)
 
 #: (builder, arguments, external inputs that must exist). Order: REGIONAL_UNITS_BUILDERS.md section 3, then the rest.
 INVOCATIONS: list[tuple[str, list[str], list[Path]]] = [

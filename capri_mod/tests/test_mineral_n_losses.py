@@ -75,7 +75,7 @@ def test_base_mineral_n_from_capris_2030_reference():
     from capri_mod.environmental.environmental_module import EnvironmentalModule
     from capri_mod.settings import current
     assert "environment.base_mineral_n" not in current()
-    B = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment"
+    B = DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment"
     c = pd.read_csv(B / "npk_crop_coefs_2030.csv")
     c = c[(c.nutrient == "N") & (c.capri_region == "RO050000")]
     tot = float((c.mine_kg_ha.fillna(0) * c.levl_kha).sum()) / 1000.0      # kg/ha x kha = t; kt

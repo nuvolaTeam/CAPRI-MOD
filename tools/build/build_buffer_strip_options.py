@@ -23,9 +23,9 @@ Sources:
   ARAB as
   policy/define_greening_limits.gms l. 105 sets it with the ecological set-aside (active in the CAP after 2023
   reference, scen/Premiums/Greening/cap_2023_2027_GAECs.gms l. 23);
-- the animals' levels and manure N, LEVL x MANN of CAPRI's MAACT (capri_data/baselines/capri_greendeal_ref/1730/
+- the animals' levels and manure N, LEVL x MANN of CAPRI's MAACT (capri_data/baselines/capri_ref/1730/
   abatement/ammonia/capri_mann_days_2030.csv, as the ammonia options' port reads data(rs, maact, "mann", "y")), and
-  p_Nemidat's TypeShare of the member state (capri_data/baselines/capri_greendeal_ref/1730/environment/
+  p_Nemidat's TypeShare of the member state (capri_data/baselines/capri_ref/1730/environment/
   manure_n_shares_2030.csv).
 
 Money: CAPRI inflates costParLin, pmpParLin, pmpParSqr, Subs0 and Subs1 to the simulation year (l. 2338-2340); the
@@ -40,7 +40,7 @@ at 2030 (max(20, 13)), the money the same (the statements' base values), and cos
 are in no CAPRI calibration run's model (EPS in the 2030 ini run; off in every CAPRI scenario file, so in none of
 the base year either).
 
-Output: buffer_strip_options_<year>.csv in the year's folder (capri_data/baselines/capri_greendeal_ref/1730/abatement/
+Output: buffer_strip_options_<year>.csv in the year's folder (capri_data/baselines/capri_ref/1730/abatement/
 mitigation/buffer_strip_options_2030.csv, capri_data/2017/abatement/mitigation/buffer_strip_options_2017.csv;
 capri_data/2017/abatement/mitigation/buffer_strip_options.csv until 5 December 2026)
     region, technology, target, ini_share, max_share, cost_lin_eur_ha, costsaving0_eur_ha, max_increase, relsubs0,

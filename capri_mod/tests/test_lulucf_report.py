@@ -23,7 +23,7 @@ ITEMS = ("CO2BIO", "CO2BIOfrom", "CO2BIOto", "CO2SOI", "N2OSOI", "CO2BUR", "CH4B
 def by_ms():
     from capri_mod.data.definitions import capri_set
     from capri_mod.environmental.lulucf import r_ragg_member_states, read_inputs, report_call
-    t = pd.read_csv(data_dir_of(ROOT) / "baselines/capri_greendeal_ref/1730/environment/luc_2030.csv")
+    t = pd.read_csv(data_dir_of(ROOT) / "baselines/capri_ref/1730/environment/luc_2030.csv")
     with open(data_dir_of(ROOT) / "codes/regional_units.csv", newline="") as fh:
         units = [r["region"] for r in csv.DictReader(fh)]
     D = {u: dict(zip(g.item, g.value)) for u, g in t.groupby("capri_region")}
@@ -82,7 +82,7 @@ def test_the_runs_table_from_the_supply_results():
     from types import SimpleNamespace
     from capri_mod.data.definitions import capri_set
     from capri_mod.environmental.lulucf import lulucf_results
-    t = pd.read_csv(data_dir_of(ROOT) / "baselines/capri_greendeal_ref/1730/environment/luc_2030.csv")
+    t = pd.read_csv(data_dir_of(ROOT) / "baselines/capri_ref/1730/environment/luc_2030.csv")
     d = dict(zip(t[t.capri_region == "DK000000"].item, t[t.capri_region == "DK000000"].value))
     lucpos = set(capri_set("LUCpos"))
     luc = {"transitions": {k: v for k, v in d.items() if k in lucpos},
@@ -94,7 +94,7 @@ def test_the_runs_table_from_the_supply_results():
     for k in ("CO2BIO", "CO2HIS", "CH4HIS", "N2OSOI", "CO2BUR"):
         assert tab.loc["DK000000", k] == pytest.approx(ref[k], rel=1e-12)
     assert tab.loc["DK000000", "GLUC"] + ref["CO2SEQ"] == pytest.approx(ref["GLUC"], rel=1e-12)
-    h = pd.read_csv(DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "histosol_2030.csv").set_index("region").loc["DK000000"]
+    h = pd.read_csv(DATA_DIR / "baselines" / "capri_ref" / "1730" / "environment" / "histosol_2030.csv").set_index("region").loc["DK000000"]
     F = 0.1 * h["share_crop"] * d["CROP"]
     res.histosol_fallow = {"crop": F}
     tab2 = lulucf_results({"DK000000": res})

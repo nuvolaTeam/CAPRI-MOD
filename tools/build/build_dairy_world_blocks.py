@@ -28,7 +28,7 @@ Outputs (the year's market folder, each name with _<year>):
     python tools/build/build_dairy_world_blocks.py [--year 2030 | 2017]
 
 The year (--year, KNOWN_ISSUES K253): 2030 (the default) as above, written to the baseline's year folder
-(capri_data/baselines/capri_greendeal_ref/1730/market/; capri_data/2017/market/ without the year in the names until
+(capri_data/baselines/capri_ref/1730/market/; capri_data/2017/market/ without the year in the names until
 5 December 2026); 2017, the base year, as CAPRI's ex-post mode (%BAS% = %SIM%) calibrates its market: the quantities,
 contents and prices of CAPRI's base-year market solution (market_base_1717, the 2017 calibration run's dataOut, at
 DATA_CAL "BAS": arm/load_cal.gms l. 170-245) and the terms of the elasticity file the base year takes
@@ -53,10 +53,16 @@ if str(ROOT) not in sys.path:
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 _RES = DATA_DIR / "sources" / "raw" / "capri" / "results"
 #: per year: CAPRI's market solution (its dataOut) and the year's label in it, and the rows kept from it
-DUMP = {2030: ExportListing("markmarket_greendeal_1730et_base_1717.txt"), 2017: ExportListing("market_base_1717.txt")}
-SRC_MY = {2030: _RES / "markmarket_greendeal_1730et_base_1717" / "dairy_world_dataout_2030.parquet",
-          2017: _RES / "market_base_1717" / "dairy_world_dataout_2017.parquet"}
-SRC_E = DATA_DIR / "sources" / "raw" / "capri" / "results" / "elas_2_1730defaulta" / "dairy_world_elasticities_2030.parquet"
+from _calibration import ELAS_CALIBRATION, MARKET_DUMP, elas_file  # noqa: E402  (the calibration a year takes)
+DUMP = {year: ExportListing(f"{name}.txt") for year, name in MARKET_DUMP.items()}
+SRC_MY = {year: _RES / name / f"dairy_world_dataout_{year}.parquet" for year, name in MARKET_DUMP.items()}
+
+
+def elasticity_extract(year: int) -> Path:
+    """The extract of the world dairy elasticities of the calibration a year takes (elas_2_1730defaulta's for 2017 and
+    2030), named by that calibration's year: written by the run of that year only, the pipeline's one writer."""
+    calibration_year = ELAS_CALIBRATION[year]
+    return _RES / elas_file(calibration_year) / f"dairy_world_elasticities_{calibration_year}.parquet"
 PRODUCTS = ("BUTT", "SMIP", "CHES", "FRMI", "CREM", "COCM", "WMIO", "CASE", "WHEP")
 MLK = PRODUCTS + ("MILK",)
 ITEMS = ("PROD", "PROC", "FATS", "PROT", "PPRI", "HCON", "FEED", "Imports_noIntra", "Exports_noIntra")
@@ -85,10 +91,10 @@ def extract(dump: Path, elas: Path, year: int):
             m = pe.match(line)
             if m and m.group(2) in MLK and m.group(3) in MLK and (cur != "p_hessNQSupp" or m.group(2) == m.group(3) == "MILK"):
                 out.append((cur,) + m.groups())
-    # the elasticities' extract is of no year (the 2030 market calibration's, which both years take): written by the
-    # 2030 invocation only, the pipeline's one writer of the file
-    if year == 2030:
-        write_source(pd.DataFrame(out, columns=["param", "rms", "row", "col", "value"]), SRC_E, index=False)
+    # the elasticities' extract is the calibration's the year takes (the 2030 one for 2017 and 2030): written by the run
+    # of that calibration's own year only, the pipeline's one writer of the file
+    if year == ELAS_CALIBRATION[year]:
+        write_source(pd.DataFrame(out, columns=["param", "rms", "row", "col", "value"]), elasticity_extract(year), index=False)
     print(f"extracted {len(rows)} market rows, {len(out)} elasticity rows")
 
 
@@ -97,7 +103,6 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--year", type=int, default=2030, choices=sorted(DUMP))
     year = ap.parse_args().year
-    from _calibration import elas_file  # the calibration whose terms a year takes (tools/lib/_calibration.py)
     dump, elas = DUMP[year], ExportListing(f"{elas_file(year)}.csv")
     SRC_M = SRC_MY[year]
     if dump.exists() and elas.exists():
@@ -111,7 +116,7 @@ def main():
     eu_block = set(_read_csv(dest / f"dairy_processing_{year}.csv")["ms"])   # build_dairy_processing.py's
     src = read_source(SRC_M)
     v = {(r.region, r.item, r.product): float(r.value) for r in src.itertuples()}
-    el = read_source(SRC_E)
+    el = read_source(elasticity_extract(year))
     hrms = set(el.loc[el.param == "p_hessNQDairy", "rms"])
     rms_all = sorted(r for r in hrms if r not in eu_block and v.get((r, "PROD", "MILK"), 0) > 0
                      and v.get((r, "PPRI", "INPE")))
