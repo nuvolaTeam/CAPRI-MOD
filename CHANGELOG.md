@@ -25,6 +25,21 @@ and `docs/KNOWN_ISSUES.md`.
 
 ---
 
+## 2026-12-12: the feed calibration goes on after IPOPT's iteration limit
+
+`capri_mod/feed/equations/fedtrm_mod_pw.solve_m_hpdFeed`: where IPOPT stops at its iteration limit on a feasible
+point, the solve goes on once from that point and its multipliers with a small barrier (`CONTINUE_OPTIONS`), and keeps
+the continuation where it ends feasible. CAPRI's ITERLIM (10,000) counts CONOPT's iterations, and CONOPT goes on to its
+optimum within the SOLVE. Turkey's 2040 aggregate TUR (4,194 variables) stopped at 10,000 IPOPT iterations, 0.06% short
+of the optimum's objective, with two aggregate coefficients (FeedTotalSubRegionAvg of SHGF and PIGF, 19,067 and 17,005)
+drifting along a nearly flat direction; the continuation reached the optimum (128 and 144) in 67 iterations. In the
+2030 baseline and in CAPREG's base-year distribution no solve is continued (all 35 countries of each rerun; the base-year
+check's results identical to the last; TUR's 2030 solve converges in 7,173 iterations). Test:
+`test_fedtrm_cal_pw.py::test_a_solve_stopped_at_the_iteration_limit_goes_on_from_its_point`.
+
+`tools/build/build_sim_ini_data.py --ms`: a build of some countries replaces their regions' rows in the existing files
+and keeps the others' (until now it wrote the files with those countries only); it reports the continued solves.
+
 ## 2026-12-12: the price ratios and the deflator by simulation year
 
 `tools/build/build_price_ratios.py --year {2030,2040,2050}` writes `capri_price_ratios_<year>.csv` (each product's

@@ -3,6 +3,8 @@ feed/fedtrm_cal_pw.gms, feed/fedtrm_mod_pw.gms): GAMS's ncpcm, the GAMS variable
 CAPRI's region sets. The calibration's solution against CAPRI's: tools/check/check_fedtrm_cal_2030.py."""
 import math
 
+import pytest
+
 from capri_mod.data.definitions import capri_pairs, capri_set
 from capri_mod.feed.equations import fedtrm_cal_pw as cal
 from capri_mod.feed.equations import fedtrm_mod_pw as mp
@@ -60,3 +62,26 @@ def test_regional_levels_follow_capris_hierarchy():
     for ragg in n1:
         _, units = cal.RUNAGG_RUNR(de, "NUTS1", ragg)
         assert units and ragg not in units and all((ragg, u) in de.MAP_RR and u in de.RU for u in units)
+
+
+def test_a_solve_stopped_at_the_iteration_limit_goes_on_from_its_point(monkeypatch):
+    """solve_m_hpdFeed: where IPOPT stops at its iteration limit on a feasible point (CAPRI's ITERLIM counts CONOPT's
+    iterations, CONOPT goes on to its optimum within the SOLVE), the solve continues once from that point and its
+    multipliers with a small barrier (CONTINUE_OPTIONS), and keeps the continuation where it ends feasible. A small
+    problem with the limit at 3 iterations: the continuation ends at the optimum's objective (Turkey's 2040 aggregate
+    TUR stopped at 10,000 iterations, 0.06% short; the continuation reached the optimum in 67)."""
+    from types import SimpleNamespace
+
+    import casadi as ca
+
+    x, y = ca.SX.sym("x"), ca.SX.sym("y")
+    model = SimpleNamespace(ca=ca, X=[x, y], G=[x + y - 2.0], num=-((x - 3.0) ** 2 + (y + 1.0) ** 4 + 0.1 * x * y),
+                            den=None, x0=[0.5, 0.5], lbx=[0.0, -10.0], ubx=[10.0, 10.0],
+                            names=[("v_feedInpCoeff", "a"), ("v_feedInpCoeff", "b")],
+                            st=SimpleNamespace(v_feedInpCoeff=SimpleNamespace(L={})), const_rows=[])
+    optimum = mp.solve_m_hpdFeed(model)
+    assert optimum["status"] == "Solve_Succeeded" and not optimum["continued"]
+    monkeypatch.setitem(mp.IPOPT_OPTIONS, "ipopt.max_iter", 3)
+    stopped = mp.solve_m_hpdFeed(model)
+    assert stopped["continued"] and stopped["feasible"]
+    assert stopped["objective"] == pytest.approx(optimum["objective"], abs=1e-8)

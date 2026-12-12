@@ -29,6 +29,13 @@ Departures from CAPRI:
   An aggregate's re-solves (after its bounds are relaxed or its tiny coefficients fixed at 0) start from its previous
   solution, as CAPRI's do; CONOPT, an active-set method, stays near that point, while IPOPT's interior-point path
   starts again from a pushed-in point and a large barrier and can end at another of the distribution's local optima.
+  Where IPOPT stops at its iteration limit on a feasible point, the solve goes on once from that point and its
+  multipliers with CONTINUE_OPTIONS (a small barrier), kept where it ends feasible: CAPRI's ITERLIM counts CONOPT's
+  iterations, not IPOPT's, and CONOPT goes on to its optimum within the SOLVE. Turkey's 2040 aggregate TUR stopped at
+  10,000 IPOPT iterations, 0.06% short of its objective's optimum, with two aggregate coefficients
+  (FeedTotalSubRegionAvg of SHGF and PIGF) drifting along a nearly flat direction (19,067 against 128 at the optimum);
+  the continuation reached the optimum in 67 iterations (12 December 2026; its 2030 solve converged in 7,173). No
+  solve of the 2030 baseline or of CAPREG's base year reaches the limit (all 35 countries, 12 December 2026).
   With FedtrmState.warm_resolves (on by default) the re-solves use WARM_RESOLVE_OPTIONS so IPOPT stays near it: at
   the base year the gaps to CAPREG's feed fall from 10 to 3 of 45,400 coefficients (10 December 2026); a second start
   keeping the better objective raised them to 138, CAPRI's solutions being the optima its single start reaches. In
@@ -63,6 +70,9 @@ WARM_RESTARTS = 2
 #: IPOPT's options for an aggregate's re-solve from its previous solution (FedtrmState.warm_resolves; the module
 #: docstring): a small barrier and no push of the start into the interior, so the re-solve stays near it
 WARM_RESOLVE_OPTIONS = {"ipopt.mu_init": 1e-6, "ipopt.bound_push": 1e-9, "ipopt.bound_frac": 1e-9}
+#: IPOPT's options for continuing a solve that stopped at its iteration limit on a feasible point (the module
+#: docstring): from its point and multipliers, with the re-solves' small barrier, so it finishes near that point
+CONTINUE_OPTIONS = {**WARM_RESOLVE_OPTIONS, "ipopt.warm_start_init_point": "yes"}
 
 
 @dataclass
@@ -588,6 +598,17 @@ def solve_m_hpdFeed(m: HpdFeedModel, warm: bool = False) -> dict:
         stats = solver.stats()
         viol = violation_of([float(v) for v in res["x"].full().ravel()])
         warm_restarts += 1
+    continued = False
+    if viol <= FEAS_TOL and stats.get("return_status") == "Maximum_Iterations_Exceeded":
+        # IPOPT stopped at its iteration limit on a feasible point, short of the optimum (CONOPT would go on within the
+        # same SOLVE): once more from its point and multipliers with a small barrier, kept where it ends feasible
+        continuation = ca.nlpsol("m_hpdFeed_continued", "ipopt", {"x": x, "f": f, "g": g},
+                                 {**IPOPT_OPTIONS, **CONTINUE_OPTIONS})
+        res_c = continuation(x0=res["x"], lam_x0=res["lam_x"], lam_g0=res["lam_g"], lbx=m.lbx, ubx=m.ubx, lbg=0.0,
+                             ubg=0.0)
+        viol_c = violation_of([float(v) for v in res_c["x"].full().ravel()])
+        if viol_c <= FEAS_TOL and math.isfinite(float(res_c["f"])):
+            res, stats, viol, continued = res_c, continuation.stats(), viol_c, True
     xs = [float(v) for v in res["x"].full().ravel()]
     for (fam, key), v in zip(m.names, xs):
         getattr(m.st, fam).L[key] = v
@@ -595,7 +616,7 @@ def solve_m_hpdFeed(m: HpdFeedModel, warm: bool = False) -> dict:
         viol = max(viol, abs(c))
     return {"feasible": viol <= FEAS_TOL and math.isfinite(float(res["f"])), "status": stats.get("return_status"),
             "objective": -float(res["f"]), "iterations": stats.get("iter_count"), "max_violation": viol,
-            "warm_restarts": warm_restarts}
+            "warm_restarts": warm_restarts, "continued": continued}
 
 
 def _violation_function(m: HpdFeedModel, ca, x, g):

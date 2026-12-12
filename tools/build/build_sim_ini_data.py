@@ -37,7 +37,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from capri_mod.paths import DATA_DIR  # noqa: E402  (the data root: capri_mod/paths.py)
 sys.path[:0] = [str(ROOT / "tools" / folder) for folder in ("lib", "build")]
-from _sources_io import write_source  # noqa: E402  (capri_data/sources: Parquet)
+from _sources_io import read_source, write_source  # noqa: E402  (capri_data/sources: Parquet)
 from paths import SOURCES, capri_year_code  # noqa: E402  (CAPRI's material, CAPRI's %BAS%%SIMY%)
 
 #: the countries with CAPREG's base-year results (capri_sources/reference/capreg_base/17/<CC>.csv.gz), CAPRI's codes
@@ -87,14 +87,17 @@ def member_state_chain(country_code: str, year: int) -> dict:
     # the baseline feed calibration's solves that did not end optimal (reported, not hidden)
     not_optimal = [(aggregate, solve["status"]) for aggregate, solve in result.log
                    if solve.get("status") != "Solve_Succeeded"]
-    print(f"{country_code}: feed calibration {len(result.log)} solves, not optimal {not_optimal}", flush=True)
+    continued = [aggregate for aggregate, solve in result.log if solve.get("continued")]
+    print(f"{country_code}: feed calibration {len(result.log)} solves, not optimal {not_optimal}, continued after "
+          f"the iteration limit {continued}", flush=True)
     return out
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--year", type=int, default=2030, choices=(2030, 2040, 2050))
-    ap.add_argument("--ms", default="", help="countries (CAPRI's two-letter file codes, e.g. DK,TU); default all")
+    ap.add_argument("--ms", default="", help="countries (CAPRI's two-letter file codes, e.g. DK,TU); default all. "
+                    "Their rows replace theirs in the existing files, the other countries' are kept")
     ap.add_argument("--chain", action="store_true", help="run the whole feed chain (module docstring)")
     a = ap.parse_args()
     countries = [c for c in a.ms.split(",") if c] or sorted(p.name.split(".")[0] for p in CAPREG_BASE.glob("*.csv.gz"))
@@ -108,12 +111,19 @@ def main() -> None:
               + f" ({time.time() - started:.0f} s)", flush=True)
     folder = sim_ini_folder(a.year)
     folder.mkdir(parents=True, exist_ok=True)
+    # a build of some countries (--ms) replaces the rows of their regions (those of their DATA) in the existing files
+    rebuilt_regions = {row[0] for row in rows_of.get("DATA", [])}
     for name, rows in rows_of.items():
         width = len(rows[0]) - 1 if rows else 1
         keys = [f"d{i}" for i in range(1, width + 1)]
-        table = pd.DataFrame(rows, columns=keys + ["value"]).sort_values(keys)
+        table = pd.DataFrame(rows, columns=keys + ["value"])
         table["special"] = ""
-        write_source(table, folder / f"{name}.parquet", index=False)
+        existing = folder / f"{name}.parquet"
+        if a.ms and existing.exists():
+            kept = read_source(existing)
+            table = pd.concat([kept[~kept["d1"].isin(rebuilt_regions)], table], ignore_index=True)
+        table = table.sort_values(keys)
+        write_source(table, existing, index=False)
         print(f"wrote {folder / name}.parquet: {len(table)} cells, {table.d1.nunique()} regions")
 
 

@@ -147,8 +147,10 @@ def main() -> None:
         table.insert(0, "country", country_code)
         tables.append(table)
         infeasible = sum(1 for _, result in log if not result.get("feasible", True))
+        continued = [aggregate for aggregate, result in log if result.get("continued")]
         counts = table.groupby(["what", "result"]).size().to_dict()
-        print(f"{country_code}: {len(log)} solves, {infeasible} infeasible; "
+        print(f"{country_code}: {len(log)} solves, {infeasible} infeasible, continued after the iteration limit "
+              f"{continued}; "
               + "; ".join(f"{what} {result} {count}" for (what, result), count in sorted(counts.items())), flush=True)
         if args.out_dir:
             args.out_dir.mkdir(parents=True, exist_ok=True)
