@@ -25,8 +25,17 @@ import pandas as pd
 RAW_REPO = "nuvolaTeam/capri-mod-raw"
 
 
+#: the prefix of a source capri-mod builds itself in CAPRI's layout (capri_data/sources/intermediate/<rest>): its own
+#: sim_ini of a year where CAPRI's is not on the raw set (tools/build/build_sim_ini_data.py)
+OWN = "own/"
+
+
 def raw_file(rel: str, raw: Path | str | None = None) -> Path:
-    """The raw set's file capri/<rel>: under `raw` (a local copy of the capri/ folder), else downloaded."""
+    """The raw set's file capri/<rel>: under `raw` (a local copy of the capri/ folder), else downloaded; a source of
+    capri-mod's own (OWN + <path under capri_data/sources/intermediate>) from the repository's data folder."""
+    if rel.startswith(OWN):
+        from capri_mod.paths import DATA_DIR
+        return DATA_DIR / "sources" / "intermediate" / rel[len(OWN):]
     if raw is not None:
         return Path(raw) / rel
     from huggingface_hub import hf_hub_download
@@ -38,6 +47,15 @@ def symbol(source: str, name: str, raw: Path | str | None = None, columns: list[
     "results/capreg/pmppar_17AT"), in the file's order (GDX order: CAPRI's UEL order of the first dimension, then the
     next, ...)."""
     return pd.read_parquet(raw_file(f"{source}/{name}.parquet", raw), columns=columns)
+
+
+def sim_ini_source(year) -> str:
+    """The source of sim_ini of a simulation year: CAPRI's on the raw set (results/simini/sim_ini_2<BAS><SIM>) where it
+    is (2030), else capri-mod's own (OWN + simini/sim_ini_2<BAS><SIM>, tools/build/build_sim_ini_data.py)."""
+    from paths import capri_year_code
+    name = f"sim_ini_2{capri_year_code(year)}"
+    capri = f"results/simini/{name}"
+    return capri if f"capri/{capri}" in raw_sources() else f"{OWN}simini/{name}"
 
 
 def raw_sources() -> set[str]:
@@ -340,10 +358,14 @@ class ReferenceDir:
         import json
         if name == "_acronyms.csv":                 # the file's acronym table (number, name, description), as kept
             return raw_file(f"{self.source}/_acronyms.csv", self._raw)
-        man = json.loads((Path(__file__).resolve().parents[2] / "tools" / "pipeline" / "capri_raw_manifest.json")
-                         .read_text())
-        sha = man["sources"][f"capri/{self.source}"]["sha256"]
         stem, gz = name.split(".")[0], name.endswith(".gz")
+        if self.source.startswith(OWN):             # capri-mod's own source: named by its symbol file's content
+            import hashlib
+            sha = hashlib.sha256(raw_file(f"{self.source}/{stem}.parquet").read_bytes()).hexdigest()
+        else:
+            man = json.loads((Path(__file__).resolve().parents[2] / "tools" / "pipeline" / "capri_raw_manifest.json")
+                             .read_text())
+            sha = man["sources"][f"capri/{self.source}"]["sha256"]
         cache = Path(os.environ.get("CAPRI_RAW_CACHE", Path.home() / ".cache" / "capri-mod" / "gdxdump"))
         out = cache / f"{self.source.replace('/', '__')}__{sha[:16]}__ref1__{stem}.csv{'.gz' if gz else ''}"
         if not out.exists():
