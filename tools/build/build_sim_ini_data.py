@@ -21,6 +21,11 @@ technology, item), p_animProdDays (region, activity, technology), p_minFeedShare
 activity, technology, feed), p_animExcrProtCorrFact (region, activity, technology, "Y") and v_feedInpCoeff (region,
 activity, technology, feed: its level).
 
+In both modes the fertiliser distribution's terms the simulation start loads from the year's baseline fertiliser
+calibration (load_fert_baseline below): v_nutAvailFactExcr, v_cropNutNeedMultFact, v_cropNutNeedAddFact and
+v_ManureNPKintraTrade (none at 2030). The variables are written with their level as the column "level" (VARIABLES),
+the parameters with "value".
+
     python tools/build/build_sim_ini_data.py [--year 2030 | 2040 | 2050] [--ms DK,AT] [--chain]
 """
 from __future__ import annotations
@@ -58,6 +63,50 @@ def member_state_year_data(country_code: str, year: int) -> list:
     return [(region, column, row, position, value)
             for (position, column, row), cells in D.c.items()
             for region, value in cells.items() if region in member_regions and value != 0]
+
+
+def load_fert_baseline(country_code: str, year: int) -> dict:
+    r"""The fertiliser distribution's terms sim_ini holds at the simulation year, as CAPRI's simulation start loads them
+    from the year's baseline fertiliser calibration of the member state (priFertDist_<CC>17<YY>defaulta on the raw
+    set) for its regional units (CAPRI's RU): {symbol: [(region, ..., level)]} of the nonzero levels.
+
+    CAPRI's GAMS (capmod/load_fert_baseline.gms l. 125, 133-137):
+
+          fertDistPriorYear("%simy%") = yes;
+       ...
+       v_nutAvailFactCres.l(ru,FOUT)      = p_priNutAvailFact(ru,"postMode","CRES",FOUT,fertDistPriorYear)   ;
+       v_nutAvailFactExcr.l(ru,FOUT)      = p_priNutAvailFact(ru,"postMode","EXCR",FOUT,fertDistPriorYear)   ;
+       v_cropNutNeedMultFact.l(ru,FNUT,A) = p_cropNutNeedMultFact(ru,FNUT,A,fertDistPriorYear);
+       v_cropNutNeedAddFact.l(ru,FNUT)    = p_cropNutNeedAddFact(ru,FNUT,fertDistPriorYear)   ;
+       v_ManureNPKintraTrade.l(ru,ru1)    = p_ManureNPKintraTrade(ru,ru1,fertDistPriorYear)   ;
+
+    sim_ini does not hold v_nutAvailFactCres (CAPRI's sim_ini_21730 has no such symbol), so it is not written. At 2030
+    the other four equal CAPRI's sim_ini_21730 to the last digit (12 December 2026)."""
+    from capri_mod.data.definitions import capri_set
+    from raw_set import symbol
+    source = f"results/fert/priFertDist_{country_code}{capri_year_code(year)}defaulta"
+    regional_units = set(capri_set("RU"))
+    simulation_year = str(year)
+    availability = symbol(source, "p_priNutAvailFact")              # (ru, mode, EXCR or CRES, FOUT, year)
+    availability = availability[(availability.d2 == "postMode") & (availability.d3 == "EXCR")
+                                & (availability.d5 == simulation_year) & availability.d1.isin(regional_units)]
+    mult = symbol(source, "p_CropNutNeedMultFact")                   # (ru, FNUT, A, year)
+    mult = mult[(mult.d4 == simulation_year) & mult.d1.isin(regional_units)]
+    add = symbol(source, "p_CropNutNeedAddFact")                     # (ru, FNUT, year)
+    add = add[(add.d3 == simulation_year) & add.d1.isin(regional_units)]
+    trade = symbol(source, "p_ManureNPKintraTrade")                  # (ru, ru1, year)
+    trade = trade[(trade.d3 == simulation_year) & trade.d1.isin(regional_units)]
+    return {
+        "v_nutAvailFactExcr": [(r.d1, r.d4, float(r.value)) for r in availability.itertuples() if r.value != 0],
+        "v_cropNutNeedMultFact": [(r.d1, r.d2, r.d3, float(r.value)) for r in mult.itertuples() if r.value != 0],
+        "v_cropNutNeedAddFact": [(r.d1, r.d2, float(r.value)) for r in add.itertuples() if r.value != 0],
+        "v_ManureNPKintraTrade": [(r.d1, r.d2, float(r.value)) for r in trade.itertuples() if r.value != 0]}
+
+
+#: the symbols written as variables (their level as the column "level", as the raw set holds CAPRI's variables), the
+#: others as parameters ("value")
+VARIABLES = ("v_feedInpCoeff", "v_nutAvailFactExcr", "v_cropNutNeedMultFact",
+             "v_cropNutNeedAddFact", "v_ManureNPKintraTrade")
 
 
 def member_state_chain(country_code: str, year: int) -> dict:
@@ -105,6 +154,7 @@ def main() -> None:
     for country_code in countries:
         symbols = (member_state_chain(country_code, a.year) if a.chain
                    else {"DATA": member_state_year_data(country_code, a.year)})
+        symbols.update(load_fert_baseline(country_code, a.year))
         for name, rows in symbols.items():
             rows_of.setdefault(name, []).extend(rows)
         print(f"{country_code}: " + ", ".join(f"{name} {len(rows)}" for name, rows in symbols.items())
@@ -114,9 +164,11 @@ def main() -> None:
     # a build of some countries (--ms) replaces the rows of their regions (those of their DATA) in the existing files
     rebuilt_regions = {row[0] for row in rows_of.get("DATA", [])}
     for name, rows in rows_of.items():
-        width = len(rows[0]) - 1 if rows else 1
+        if not rows:
+            continue
+        width = len(rows[0]) - 1
         keys = [f"d{i}" for i in range(1, width + 1)]
-        table = pd.DataFrame(rows, columns=keys + ["value"])
+        table = pd.DataFrame(rows, columns=keys + ["level" if name in VARIABLES else "value"])
         table["special"] = ""
         existing = folder / f"{name}.parquet"
         if a.ms and existing.exists():

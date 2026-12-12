@@ -133,7 +133,10 @@ def reference_listing(name: str, raw: Path | str | None = None, source: str = SI
             w.writerow([k[j] for k in keys] + [repr(v[j]), int("value:EPS" in sp[j])])
     else:                                                                                    # a variable
         w.writerow(head + ["level", "eps", "lower", "upper", "marginal"])
-        cols = {c: t[c].astype(float).tolist() for c in ("level", "lower", "upper", "marginal")}
+        # capri-mod's own sim_ini holds a variable's level alone (tools/build/build_sim_ini_data.py): its bounds and
+        # marginal are written as nan
+        cols = {c: t[c].astype(float).tolist() if c in t.columns else [float("nan")] * len(t)
+                for c in ("level", "lower", "upper", "marginal")}
         for j in range(len(t)):
             w.writerow([k[j] for k in keys] + [repr(cols["level"][j]), int("level:EPS" in sp[j]),
                                                repr(cols["lower"][j]), repr(cols["upper"][j]),

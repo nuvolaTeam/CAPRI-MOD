@@ -25,6 +25,24 @@ and `docs/KNOWN_ISSUES.md`.
 
 ---
 
+## 2026-12-12: our own calibration for 2040 and 2050, and the year's fertiliser terms in our own sim_ini
+
+- `build_sim_ini_data.py` writes the fertiliser distribution's terms the simulation start loads from the year's baseline
+  fertiliser calibration (`capmod/load_fert_baseline.gms` l. 133-137, ported as `load_fert_baseline`):
+  v_nutAvailFactExcr, v_cropNutNeedMultFact, v_cropNutNeedAddFact, v_ManureNPKintraTrade, from CAPRI's
+  priFertDist_<CC>17<YY>defaulta of the year (the raw set) for the regional units. At 2030 they equal CAPRI's
+  sim_ini_21730 to the last digit (2,250 + 750 + 750 values). Variables are written with their level as "level";
+  `raw_set.reference_listing` reads a variable with its level alone.
+- The year's builders now run for 2040 and 2050 on these: `build_capri_crop_n_coefs.py --year` (sim_ini read from the
+  raw set for 2030 too: the same outputs), `build_npk_balance_2030.py --year`, `build_pmp_capri_2030.py --year`,
+  `build_animal_pmp_capri_2030.py --year`, `build_land_market.py --year`, `build_land_supply_recipe.py --year`,
+  `build_pmp_recipe.py --year`. Every 2017 and 2030 pipeline invocation's output is unchanged.
+- capri-mod's own 2040 PMP terms against CAPRI's 2040 terms (pmppar_21740; `tools/check/pmp_recipe_check.py --year
+  2040`, which compared every year with 2030's terms until now): 99.7% of 11,878 activity terms within 1%, 100% within
+  5%; the group diagonals 99.4% of 1,043 within 1%. Outside 1%: 31 terms, grassland (GRAE, GRAI) and Poland's fodder
+  roots (ratio 0.985). CALYEA of the year confirmed as the year itself. 2050's measured likewise.
+- The 2040 and 2050 files are built into a working folder outside git; they go into git with their declarations at Y4.
+
 ## 2026-12-12: the feed calibration goes on after IPOPT's iteration limit
 
 `capri_mod/feed/equations/fedtrm_mod_pw.solve_m_hpdFeed`: where IPOPT stops at its iteration limit on a feasible
