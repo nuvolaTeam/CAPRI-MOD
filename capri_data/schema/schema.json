@@ -57318,6 +57318,7 @@
     "builders": [],
     "checks": [],
     "tests": [
+     "capri_mod/tests/test_baseline_folder_name.py",
      "capri_mod/tests/test_pmp_held_cells.py"
     ]
    }
