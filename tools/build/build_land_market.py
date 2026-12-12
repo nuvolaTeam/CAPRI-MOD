@@ -8,7 +8,7 @@ regional row, else national). CAPRI's land-type constants (p_pmpCnstLandTypes,
 trustee-land variant) are not needed: the model recalibrates constants so the
 base land use is optimal, as for every PMP term.
 
-    python tools/build/build_land_market.py [--year 2017|2030] [--raw DIR]   # DIR: a local copy of the raw set's capri/
+    python tools/build/build_land_market.py [--year 2017|2030|2040|2050] [--terms capri|recipe] [--raw DIR]   # DIR: a local copy of the raw set's capri/
 
 The base year's land-type levels and matrix are read from the raw set (tools/lib/raw_set.py): CAPREG's DATA2 at "Y"
 (res_17<CC>) and pmppar_17<CC>'s p_pmpQuadLandTypes; until 9 December 2026 from local listings of the same files
@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "lib"))  # tools/lib/paths.py
 from _grep import grep  # noqa: E402  (grep -E in Python: any system)
-from paths import BASELINE_REF, data_year  # noqa: E402  (CAPRI's material outside the repository)
+from paths import data_year, reference_dataout  # noqa: E402  (a year's folder and CAPRI's reference of the year)
 from _sources_io import read_source, source_records, write_source  # noqa: E402  (capri_data/sources: Parquet)
 import sys as _sys_nc  # noqa: E402
 _sys_nc.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[2] / "tools" / "lib"))
@@ -46,20 +46,22 @@ LT = ["ARAC", "GRAS", "FRUN", "FORE", "OLND", "ARTIF"]
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", type=Path, help="a local copy of the raw set's capri/ folder (default: downloaded)")
-    ap.add_argument("--year", type=int, choices=(2017, 2030), default=2017,
-                    help="2017: CAPRI's base-year calibration (res_17 LEVL, pmppar_17 exports); 2030: its 2030 baseline "
-                         "calibration (LEVL of the 2030 reference, pmppar_21730 p_pmpQuadLandTypes, "
-                         "capri_data/sources/intermediate/baseline_pmp/pmp_quad_landtypes_2030.parquet)")
-    ap.add_argument("--ref", type=Path,
-                    default=BASELINE_REF)
+    ap.add_argument("--year", type=int, choices=(2017, 2030, 2040, 2050), default=2017,
+                    help="2017: CAPRI's base-year calibration (res_17 LEVL, pmppar_17 exports); a simulation year: its "
+                         "baseline calibration of the year (LEVL of the year's reference, pmppar_217<YY> "
+                         "p_pmpQuadLandTypes, capri_data/sources/intermediate/baseline_pmp/pmp_quad_landtypes_<year>.parquet)")
+    ap.add_argument("--ref", type=Path, default=None,
+                    help="CAPRI's reference listing of the simulation year (default: paths.reference_dataout)")
     ap.add_argument("--terms", choices=("capri", "recipe"), default="capri",
-                    help="2030 only: 'capri' CAPRI's stored p_pmpQuadLandTypes (land_market_2030), 'recipe' capri-mod's "
-                         "own estimate (tools/build/build_land_supply_recipe.py, recipe_2030_quad_landtypes.parquet: the "
-                         "port of CAPRI's land supply estimation solved to its optimum), as CAPRI stores its terms: only "
-                         "where both land types have a level (cal_land_nests.gms l. 660-664), to land_market_2030_recipe")
+                    help="a simulation year only: 'capri' CAPRI's stored p_pmpQuadLandTypes (land_market_<year>), "
+                         "'recipe' capri-mod's own estimate (tools/build/build_land_supply_recipe.py, "
+                         "recipe_<year>_quad_landtypes.parquet: the port of CAPRI's land supply estimation solved to its "
+                         "optimum), as CAPRI stores its terms: only where both land types have a level (cal_land_nests.gms "
+                         "l. 660-664), to land_market_<year>_recipe")
     args = ap.parse_args()
-    if args.terms == "recipe" and args.year != 2030:
-        ap.error("--terms recipe needs --year 2030")
+    if args.terms == "recipe" and args.year == 2017:
+        ap.error("--terms recipe needs a simulation year")
+    simulation_year = args.year != 2017
     import pandas as pd
     areas = _read_csv(DATA_DIR / "2017" / "supply" / "base_areas.csv", index_col=0)
     # CAPRI regions -> model regions (tools/lib/_model_regions.py): on CAPRI's units, each region is its own CAPRI region
@@ -75,10 +77,11 @@ def main() -> None:
         regs_g = _groups[g][1]
         return next(iter(regs_g)) if len(regs_g) == 1 else None
     # land-type levels (CAPRI code, land type, 1000 ha) of the calibration point
-    if args.year == 2030:
-        _pat = r"^'[A-Z]{2}[0-9A-Z]{6}'\.''\.'(ARAC|GRAS|FRUN|FORE|OLND|ARTIF)'\.'LEVL'\.'2030'"
-        _txt = grep(_pat, str(args.ref))
-        _rx = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.''\.'(ARAC|GRAS|FRUN|FORE|OLND|ARTIF)'\.'LEVL'\.'2030'\s+(-?\d[\d.Ee+\-]*)")
+    if simulation_year:
+        _pat = r"^'[A-Z]{2}[0-9A-Z]{6}'\.''\.'(ARAC|GRAS|FRUN|FORE|OLND|ARTIF)'\.'LEVL'\.'" + str(args.year) + "'"
+        _txt = grep(_pat, str(args.ref or reference_dataout(args.year)))
+        _rx = re.compile(r"^'([A-Z]{2}[0-9A-Z]{6})'\.''\.'(ARAC|GRAS|FRUN|FORE|OLND|ARTIF)'\.'LEVL'\.'" + str(args.year)
+                         + r"'\s+(-?\d[\d.Ee+\-]*)")
         LEVROWS = [(m.group(1), m.group(2), float(m.group(3))) for m in map(_rx.match, _txt.splitlines()) if m]
     else:
         from raw_set import capreg_data2
@@ -93,19 +96,19 @@ def main() -> None:
                 lev[reg][t] = lev[reg].get(t, 0.0) + v
                 r8of.setdefault(reg, set()).add(c8)
     Q = defaultdict(dict)
-    if args.year == 2030 and args.terms == "recipe":
+    if simulation_year and args.terms == "recipe":
         # CAPRI keeps a land-type term only where both land types have a level (cal_land_nests.gms l. 660-664):
         #   p_pmpQuadLandTypes(%regions%,landTypesMrk,landTypesMrk1) = v_pmpQuadLandTypes.l(...)
         #     $ (%data%(%regions%,landTypesMrk,"levl","y") $ %data%(%regions%,landTypesMrk1,"levl","y"));
         level = defaultdict(dict)
         for c8, t, v in LEVROWS:
             level[c8][t] = v
-        for r in source_records(DATA_DIR / "sources" / "intermediate" / "baseline_pmp" / "recipe_2030_quad_landtypes.parquet"):
+        for r in source_records(DATA_DIR / "sources" / "intermediate" / "baseline_pmp" / f"recipe_{args.year}_quad_landtypes.parquet"):
             a, b, c8 = r["landtype1"], r["landtype2"], r["region"]
             if a in LT and b in LT and level.get(c8, {}).get(a) and level.get(c8, {}).get(b):
                 Q[c8][(a, b)] = float(r["value"])
-    elif args.year == 2030:
-        for r in source_records(DATA_DIR / "sources" / "intermediate" / "baseline_pmp" / "pmp_quad_landtypes_2030.parquet"):
+    elif simulation_year:
+        for r in source_records(DATA_DIR / "sources" / "intermediate" / "baseline_pmp" / f"pmp_quad_landtypes_{args.year}.parquet"):
             if r["landtype1"] in LT and r["landtype2"] in LT:
                 Q[r["region"]][(r["landtype1"], r["landtype2"])] = float(r["value"])
     else:
@@ -199,8 +202,8 @@ def main() -> None:
         sh = model_area[r] / pa
         M = np.array([[Q[src].get((a, b), Q[src].get((b, a), 0.0)) for b in LT] for a in LT])
         M = 0.5 * (M + M.T) / max(sh, 1e-6)
-        if args.year == 2030:
-            # the part's share of its parent's 2030 land types (shares from the 2017 areas, REGISTERED)
+        if simulation_year:
+            # the part's share of its parent's land types of the year (shares from the 2017 areas, REGISTERED)
             bk = {t: sh * base_src.get(t, 0.0) for t in LT}
         else:
             bk = own_lt(r)
@@ -222,9 +225,10 @@ def main() -> None:
     from capri_mod.data import land_market_io as io
     dest = data_year(args.year) / "supply" / (f"land_market_{args.year}" + ("_recipe" if args.terms == "recipe" else ""))
     src_txt = ("CAPRI res_17 LEVL of land types; pmppar_17XX p_pmpQuadLandTypes" if args.year == 2017 else
-               "CAPRI 2030 reference LEVL of land types (res_2_1730greendeal_refdefaulta, the 2030 Green Deal baseline); "
-               + ("capri-mod's own land supply estimation (recipe_2030_quad_landtypes.parquet)" if args.terms == "recipe"
-                  else "pmppar_21730XX p_pmpQuadLandTypes of the 2030 baseline calibration (tools/build/build_pmp_2030.py)"))
+               f"CAPRI {args.year} reference LEVL of land types (its Green Deal baseline of the year); "
+               + (f"capri-mod's own land supply estimation (recipe_{args.year}_quad_landtypes.parquet)"
+                  if args.terms == "recipe"
+                  else f"p_pmpQuadLandTypes of the {args.year} baseline calibration (tools/build/build_pmp_2030.py)"))
     io.write(dest, out, LT)        # CSV (capri_mod/data/land_market_io.py); its source printed below (src_txt)
     print(f"wrote {dest}.csv ({src_txt}): {len(out)} regions | without CAPRI quad: {len(nodata)} | not positive definite: {len(notpd)} {notpd[:5]}")
 
