@@ -24,9 +24,10 @@ The year (--year, KNOWN_ISSUES K253): 2030 (the default), the animals' MANN and 
 cost curves on its herds (build_ammonia_cost_curves.py), to capri_data/baselines/capri_greendeal_ref/1730/abatement/
 ammonia/ammonia_technologies_2030.csv; 2017, the base year: CAPREG's 2017 MANN and DAYS and the cost curves of 2017,
 to capri_data/2017/abatement/ammonia/ammonia_technologies_2017.csv and ammonia_technology_effects_2017.parquet (the
-2030 intermediate keeps its name).
+2030 intermediate keeps its name). 2040 and 2050 as 2030, from the year's files (capri_mann_days_<year>.csv,
+farm_size_noneu_<year>.csv), the intermediates named with the year.
 
-    python tools/build/build_ammonia_technologies.py [--year 2030 | 2017]
+    python tools/build/build_ammonia_technologies.py [--year 2030 | 2017 | 2040 | 2050]
 """
 from __future__ import annotations
 
@@ -378,5 +379,5 @@ def _env_cov(rs, act, tl, ctry, cat, nvz, AP):
 if __name__ == "__main__":
     import argparse as _ap
     _p = _ap.ArgumentParser()
-    _p.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    _p.add_argument("--year", type=int, default=2030, choices=(2017, 2030, 2040, 2050))
     print(len(build(_p.parse_args().year)), "technology entries")

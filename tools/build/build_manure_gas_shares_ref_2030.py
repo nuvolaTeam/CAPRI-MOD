@@ -25,7 +25,11 @@ res_2_1730 and res_2_1740 equal within 4.4e-16 for GASANI and RUNANI, the 95th p
 model animal's weights CAPREG's 2017 LEVL x MANN (tools/build/build_manure_losses.py capreg_animals_2017, its kept
 extract). Output: capri_data/2017/environment/manure_gas_shares_ref_2017.csv.
 
-    python tools/build/build_manure_gas_shares_ref_2030.py [--download] [--year 2030 | 2017]
+    python tools/build/build_manure_gas_shares_ref_2030.py [--download] [--year 2030 | 2017 | 2040 | 2050]
+
+2040 and 2050 as 2030, from CAPRI's reference run of the year (res_2_1740greendeal_refdefaulta's dataOut at 2040, its
+extract kept as sources/raw/capri/results/capmod/res_2_1740greendeal_ref/manure_gases.parquet; likewise 1750), into
+baselines/capri_greendeal_ref/1740 and 1750.
 """
 from __future__ import annotations
 
@@ -50,9 +54,21 @@ from _model_regions import CTRY as MS_CODE  # noqa: E402  CAPRI member-state cod
 from build_manure_losses import CAPRI_TO_MODEL, at_base_year, capreg_animals_2017  # noqa: E402  CAPRI's animals
 
 REPO = "nuvolaTeam/capri-mod-raw"
-RAW = "capri/results/capmod/res_2_1730greendeal_refdefaulta/dataOut.parquet"
-KEEP = DATA_DIR / "sources" / "raw" / "capri" / "results" / "capmod" / "res_2_1730greendeal_ref" / "manure_gases.parquet"
-OUT = DATA_DIR / "baselines" / "capri_greendeal_ref" / "1730" / "environment" / "manure_gas_shares_ref_2030.csv"
+from paths import capri_year_code  # noqa: E402  (CAPRI's %BAS%%SIMY% of a year)
+
+
+def raw_dataout(year: int = 2030) -> str:
+    """The raw set's dataOut of CAPRI's reference run of a simulation year (res_2_17<YY>greendeal_refdefaulta)."""
+    return f"capri/results/capmod/res_2_{capri_year_code(year)}greendeal_refdefaulta/dataOut.parquet"
+
+
+def keep_path(year: int = 2030) -> Path:
+    """The kept extract of the reference run's manure rows at a simulation year."""
+    return (DATA_DIR / "sources" / "raw" / "capri" / "results" / "capmod" / f"res_2_{capri_year_code(year)}greendeal_ref"
+            / "manure_gases.parquet")
+
+
+RAW, KEEP = raw_dataout(2030), keep_path(2030)
 N2O = ("N2OMAN", "N2OAPP", "N2OGRA", "N2OLEA")
 NITROGEN = ("NH3MAN", "NH3APP", "NH3GRA", "NOXMAN", "NOXAPP", "NOXGRA", "GASANI", "RUNANI")
 ITEMS = ("LEVL", "MANN") + N2O + NITROGEN
@@ -63,14 +79,14 @@ COLS = {"n2o_hs": "N2OMAN", "n2o_appl": "N2OAPP", "n2o_graz": "N2OGRA", "n2o_lea
 N2O_PER_N = 44.0 / 28.0                                   # CAPRI's 44/28 (gases.gms)
 
 
-def _extract() -> pd.DataFrame:
-    """The reference's animal rows (region code, activity, item, value) of the items above."""
+def _extract(year: int = 2030) -> pd.DataFrame:
+    """The reference's animal rows (region code, activity, item, value) of the items above at the year."""
     import pyarrow.parquet as pq
     from huggingface_hub import hf_hub_download
     with tempfile.TemporaryDirectory() as td:
-        p = Path(hf_hub_download(REPO, RAW, repo_type="dataset", local_dir=td))
+        p = Path(hf_hub_download(REPO, raw_dataout(year), repo_type="dataset", local_dir=td))
         t = pq.read_table(p, columns=["d1", "d2", "d3", "d4", "d5", "value", "special"],
-                          filters=[("d2", "=", ""), ("d5", "=", "2030"), ("d4", "in", list(ITEMS)),
+                          filters=[("d2", "=", ""), ("d5", "=", str(year)), ("d4", "in", list(ITEMS)),
                                    ("d3", "in", sorted(CAPRI_TO_MODEL))]).to_pandas()
     if t["special"].fillna("").ne("").any():
         raise SystemExit("dataOut: special values among the manure rows")
@@ -81,15 +97,19 @@ def _extract() -> pd.DataFrame:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--download", action="store_true", help="read the raw set (else the kept extract)")
-    ap.add_argument("--year", type=int, default=2030, help="2030 (CAPRI's reference) or 2017 (the base year)")
+    ap.add_argument("--year", type=int, default=2030, choices=(2017, 2030, 2040, 2050),
+                    help="a simulation year (CAPRI's reference run of the year) or 2017 (the base year)")
     a = ap.parse_args()
-    if a.year not in (2030, 2017):
-        raise SystemExit(f"--year {a.year}: 2030 or 2017")
-    out_path = OUT if a.year == 2030 else DATA_DIR / "2017" / "environment" / "manure_gas_shares_ref_2017.csv"
-    if a.download:
-        write_source(_extract(), KEEP, index=False)
-        print(f"kept {KEEP.relative_to(ROOT)}")
-    ex = read_source(KEEP)
+    from capri_mod.data.inputs import year_dir
+    out_path = year_dir(DATA_DIR, a.year) / "environment" / f"manure_gas_shares_ref_{a.year}.csv"
+    # the reference run read: the year's, the base year's from the 2030 reference at CAPREG's 2017 animals; its extract
+    # read from the raw set with --download, or where not kept yet
+    ref_year = 2030 if a.year == 2017 else a.year
+    keep = keep_path(ref_year)
+    if a.download or not keep.exists():
+        write_source(_extract(ref_year), keep, index=False)
+        print(f"kept {keep.relative_to(ROOT)}")
+    ex = read_source(keep)
     v = defaultdict(dict)                                  # {CAPRI region: {(activity, item): value}}
     for r in ex.itertuples(index=False):
         v[r.region][(r.act, r.item)] = float(r.value)

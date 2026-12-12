@@ -29,8 +29,10 @@ The year (--year, KNOWN_ISSUES K253): 2030 (the default), the animals' MANN and 
 (capri_mann_days_2030.csv) and the Western Balkans' and Turkey's farm structure on its levels (farm_size_noneu_2030.csv),
 to the intermediate above; 2017, the base year: CAPREG's 2017 MANN and DAYS (capri_mann_days_2017.csv) and
 farm_size_noneu_2017.csv, to ammonia_cost_curves_2017.parquet beside it (the 2030 intermediate keeps its name).
+2040 and 2050 as 2030, from the year's files (capri_mann_days_<year>.csv, farm_size_noneu_<year>.csv), the
+intermediates named with the year.
 
-    python tools/build/build_ammonia_cost_curves.py [--year 2030 | 2017]
+    python tools/build/build_ammonia_cost_curves.py [--year 2030 | 2017 | 2040 | 2050]
 """
 from __future__ import annotations
 
@@ -261,7 +263,7 @@ def build(year=2030):
 if __name__ == "__main__":
     import argparse as _ap
     _p = _ap.ArgumentParser()
-    _p.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    _p.add_argument("--year", type=int, default=2030, choices=(2017, 2030, 2040, 2050))
     rows = build(_p.parse_args().year)
     print(len(rows), "cost curves")
     # never silent (K86): the model's regional units without any curve get no farm-size cost terms downstream

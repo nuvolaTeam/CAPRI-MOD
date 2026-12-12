@@ -10,7 +10,7 @@ The year (--year, KNOWN_ISSUES K253): 2030 (the default), CAPRI's 2030 reference
 them, to capri_data/baselines/capri_greendeal_ref/1730/abatement/ammonia/ammonia_tech_model_2030.csv; 2017, the base
 year: CAPREG's 2017 animals and the options of 2017, to capri_data/2017/abatement/ammonia/ammonia_tech_model_2017.csv.
 
-    python tools/build/build_ammonia_tech_model.py [--year 2030 | 2017]
+    python tools/build/build_ammonia_tech_model.py [--year 2030 | 2017 | 2040 | 2050]
 
 What CAPRI does and this builder reproduces (envind/ammo_tech.gms, supply/supply_model.gms):
 
@@ -121,7 +121,8 @@ def _ad_options(year=2030):
     from _year_io import ypath
     f = ypath("abatement/ammonia/ad_option_{SIMY}.csv", year)
     if not f.exists():
-        return {}
+        # no silent fallback: without the year's AD option the technologies would lack anaerobic digestion
+        raise SystemExit(f"{f}: missing (tools/build/build_ad_option.py --year {year})")
     return {(r["region"], r["activity"]): r for r in csv.DictReader(open(f))}
 
 
@@ -269,6 +270,6 @@ def main(year=2030):
 if __name__ == "__main__":
     import argparse as _ap
     _p = _ap.ArgumentParser()
-    _p.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    _p.add_argument("--year", type=int, default=2030, choices=(2017, 2030, 2040, 2050))
     rows = main(_p.parse_args().year)
     print(len(rows), "rows,", len({r[0] for r in rows}), "model regions")

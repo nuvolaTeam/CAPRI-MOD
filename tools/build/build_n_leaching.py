@@ -33,7 +33,7 @@ The year (--year, KNOWN_ISSUES K253): 2030 (the default), CAPRI's Green Deal ref
 options: the share at the data's own technology) and EXPPRD / IMPORT of capri_gnb_components_2017.csv (CAPREG's 2017
 balance), on CAPRI's regional units and member states (CAPREG's NUTS1 rows left out).
 
-    python tools/build/build_n_leaching.py [--year 2030 | 2017 [--raw DIR]]
+    python tools/build/build_n_leaching.py [--year 2030 | 2017 | 2040 | 2050 [--raw DIR]]
 """
 from __future__ import annotations
 
@@ -51,6 +51,12 @@ from _sources_io import read_source, source_records, write_source  # noqa: E402 
 SRC = DATA_DIR / "sources" / "intermediate" / "capri_res" / "gd2030_endotech_ini_nbalance.parquet"
 
 
+def run_nbalance(year: int = 2030) -> Path:
+    """The regional N balance of CAPRI's Green Deal reference run with endogenous technologies of a simulation year
+    (tools/build/extract_gd2030_nbalance.py --year)."""
+    return DATA_DIR / "sources" / "intermediate" / "capri_res" / f"gd{int(year)}_endotech_ini_nbalance.parquet"
+
+
 def capreg_nbalance(raw=None):
     """{region: {LEACHI, SURSOI}}: CAPREG's 2017 results' "NITF" column (res_17<CC>/DATA2, "Y"; the kept extract
     capri_data/sources/raw/capri/results/capreg/capreg_y_2017.parquet, tools/lib/_year_io.capreg_y) on CAPRI's regions."""
@@ -66,8 +72,8 @@ def capreg_nbalance(raw=None):
 def build(year=2030, raw=None):
     from _year_io import ypath
     d = {}
-    if int(year) == 2030:
-        for r in source_records(SRC):
+    if int(year) != 2017:
+        for r in source_records(run_nbalance(year)):
             d.setdefault(r["region"], {})[r["item"]] = float(r["value"])
     else:
         d = capreg_nbalance(raw)
@@ -99,7 +105,7 @@ def build(year=2030, raw=None):
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("--year", type=int, default=2030, choices=(2030, 2017))
+    ap.add_argument("--year", type=int, default=2030, choices=(2017, 2030, 2040, 2050))
     ap.add_argument("--raw", default=None, help="the raw set's capri folder: re-extract CAPREG's kept rows from it")
     a = ap.parse_args()
     rows = build(a.year, a.raw)
